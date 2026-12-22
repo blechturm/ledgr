@@ -112,6 +112,15 @@ to a pinned revision and distinguish package calls from project helpers,
 as in the [ML4T book guide](https://www.ml4trading.io/docs/backtest/book-guide/).
 Keep essential teaching available offline even if the book never appears.
 
+Where would [Diátaxis within pkgdown](ledgr_roadmap.md#teaching-scope)
+stop working for readers? Try the task links across [companion sites](#h120)
+first. If people still lose the path between packages or follow examples
+for incompatible versions, would a separate Quarto portal with versioned
+guides help? Could interactive cases let readers vary an assumption and
+inspect a changed fill or rank? Weigh the teaching benefit against keeping
+examples in sync. Keep package reference with each release and preserve a
+runnable offline path.
+
 <a id="h118"></a>
 ### 2026-12-22 [execution] Economic maturity and selective native acceleration
 

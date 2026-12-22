@@ -35,6 +35,7 @@ criteria and keeps package teaching in WS12.
 [Revision 45](#revision-45) adds the certified TTR corrections to stage D.
 [Revision 46](#revision-46) extends that work to built-ins and additional
 TTR forms after paired histories changed trades.
+[Revision 47](#revision-47) adopts Diátaxis within R2 and WS12.
 
 <a id="pit-scheduling"></a>
 
@@ -228,6 +229,9 @@ under the correctness exception. Wider certification stays in v0.3.1.
 [Revision 46](#revision-46) (2026-12-22) adds bounded-window regressions,
 scalar equivalence and a focused rolling calculation study to stage D.
 
+[Revision 47](#revision-47) (2026-12-22) clarifies page roles and installed
+discovery in the existing stage E pass. Scope and order stay fixed.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal.** A researcher can build a causal strategy with reusable
@@ -385,7 +389,7 @@ freeze still follows stage C.
 | D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). Deliver [helper bundles](#ws11-helpers) through the RFC and a reviewed cut, then repeat the [Cut 51 handoff](#ws11-portability). Close the [indicator numerical correctness work](#revision-46). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
 | C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
-| E. Documentation and onboarding | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
+| E. Documentation and onboarding | Start R2 and roxygen work early. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
 | F. Certification and publication | Prepare WS13 alongside B-D. After integrated evidence and E, rehearse end to end. Reserve the final cut for candidate preparation, certification and maintainer-approved promotion. |
 
 A finding that changes the product returns to its owning cut. Refresh
@@ -1382,6 +1386,25 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
   executed. Cuts before it still teach what they change (rule 7); the pass
   reorganizes and prunes rather than re-teaching each cut.
 
+<a id="ws12-diataxis"></a>
+
+**Diátaxis in the existing editorial pass.** Use the [styleguide](../vignette_styleguide.md#article-roles)
+and [R2 inventory](../rfc/README.md#r2-article-map) to give each page
+one primary reader question. Decide what to keep, combine or move in R2.
+Apply those decisions once after WS11b and WS14. Keep one executable
+Quarto source per example and check the existing Markdown renders.
+Use the same pkgdown site for a short learning path, task links,
+explanations and the generated reference. An Examples index can point
+to Minimum Variance and Survivorship Bias in place.
+
+During the existing discovery check, compare the documented install
+routes outside the checkout. Verify the essential guides in an archive
+built with vignettes. On a development install that omits them, verify
+package help and the instructions for obtaining the guides. Check both
+the site and installed paths before retiring a page. A site redirect
+cannot repair a broken installed lookup. [R2](../rfc/README.md#documentation-review)
+owns changes to the documentation contract and its tests.
+
 <a id="ws12-inspection-reporting"></a>
 
 **Teach inspection through the research examples.** Use the
@@ -1404,7 +1427,7 @@ The editorial pass applies R2 on the final API.
   explaining a trade or missed purchase. Name daily long-only equity
   research in R, close decisions and next-open execution. Show the data,
   decision and outcome in one portable DuckDB file. Point authors and
-  reviewers to the same worked example. Check rendered Start Here links.
+  reviewers to the same worked example. Check the rendered entry links.
 - **Quickstart.** First let the reader inspect an existing example without
   running its strategy. What inputs were used? Why did one purchase fill
   and another fail? Show decision and execution times, quantity and price.
@@ -1457,13 +1480,14 @@ is needed for a rerun.
       to the existing pages. Keep the [three essays](../ledgr_roadmap.md#teaching-scope)
       reachable at their current URLs until each move can be verified.
     - Build one learning path with the same small dataset and strategy.
-      Quickstart runs one backtest and inspects its first fill. Strategy
-      Basics edits that strategy and explains the context, parameters and
-      desired holdings. Portfolio Targets takes over the sizing and intent
-      material from Strategy Authoring Tools. Teach sweeps and promotion
-      in the sweep guide after readers can inspect a single run. Reuse
-      that small, redistributable example in Reading a Run. It can supply
-      the first step of the [research series](../ledgr_roadmap.md#research-series)
+      Inspect both recorded outcomes before building the run in Quickstart.
+      Edit that rule in Strategy Basics and connect the context and parameters
+      to desired holdings. Move sizing and intent from Strategy Authoring
+      Tools to Portfolio Targets. In Reading a Run trace a target to the next
+      open and explain the actual outcome. Then link to comparing candidates,
+      promotion, held-out evaluation and handoff. These are learning steps.
+      Combine them where useful and make each page runnable on its own.
+      Reuse the example for the [research series](../ledgr_roadmap.md#research-series)
       without requiring another strategy, data licence or external project.
     - Keep Minimum Variance focused on causal returns, optimizer weights and
       share targets. Introduce declarative scheduling there. Keep Survivorship
@@ -1474,16 +1498,22 @@ is needed for a rerun.
       in help. Rename The Accounting Model to Reading a Run and bring in the
       target-to-next-open-fill example from How Targets Become Fills and one
       worked metric-convention comparison. Move exact execution rules and
-      metric formulas and options into help. Retire the standalone TTR,
-      execution semantics and metric conventions guides after their content
-      has a home.
+      metric formulas and options into help. Preserve a linked explanation
+      of why a target can differ from a fill, including timing, affordability,
+      price basis and the failed-sale case above. Explain why a metric can
+      change with its context. R2 must resolve the installed TTR requirement
+      before the merge. Verify replacement coverage, links and checks before
+      retiring each guide. Keep a focused section where a full page adds little.
     - Replace the standalone Research Workflow guide with a short map on
       the article index linking single runs, code comparisons, sweeps and
-      held-out evaluation. Keep task guides for data import, indicators
+      held-out evaluation. Keep routes to data import, indicators
       and custom indicators, causal history, point-in-time inputs, sessions,
       corporate actions and adapter authoring, risk and costs, the experiment
       store, sweeps, selection integrity, walk-forward, look-ahead and
       reproducibility. Use task names readers can recognize in navigation.
+      In Sweeps, let readers compare and promote a candidate directly.
+      Link to help for exact arguments and result fields and to Selection
+      Integrity for why a chosen winner can mislead.
   - In Portfolio Targets, use one starting book with cash, a holding
     to keep and holdings to resize or sell. Show the resulting share targets
     for a full rebalance, a rebalance around a named holding and an adjustment
@@ -3067,6 +3097,18 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-47"></a>
+
+### Revision 47, 2026-12-22
+
+**Stage E · Diátaxis.** The maintainer adopts [four reader needs](../ledgr_roadmap.md#teaching-scope)
+for the existing [WS12 pass](#ws12-diataxis). R2 still decides individual
+page destinations, checks and contract amendments. Review installed
+coverage separately from editorial role. Keep essential explanations
+when pruning pages. Reuse the current toolchain, execution checks and
+cold read. No additional cut, release gate or external publication
+requirement. [Revision 44](#revision-44) still applies.
+
 <a id="revision-46"></a>
 
 ### Revision 46, 2026-12-22
@@ -3639,7 +3681,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 46](#revision-46). Credit accepted closeouts for completed work
+[revision 47](#revision-47). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
@@ -3682,7 +3724,7 @@ and refresh evidence whose inputs changed.
   manual and obtain sign-off for any retained M7 plots. Apply the
   [package teaching scope](../ledgr_roadmap.md#teaching-scope) even if
   nothing has been published externally.
-  Verify the README, rendered articles, site and installed links,
+  Verify the README, rendered articles, [site and installed discovery](#ws12-diataxis),
   v0.3.0 NEWS and standing claim limits. Pass the maintainer's cold read
   on the executed strategy examples and [portable experiment](#ws12-portability).
   Verify the [inspection examples](#ws12-inspection-reporting), helper

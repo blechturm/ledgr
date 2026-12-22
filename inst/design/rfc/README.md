@@ -121,7 +121,7 @@ preserves the prior routes and review chains.
 | <a id="test-lanes"></a>Test lanes that do not grow with features | **Closed** | [Synthesis](rfc_test_lanes_v0_2_x_synthesis.md) (Codex, final-review patches applied; [Type 1 final review](rfc_test_lanes_v0_2_x_final_review.md) PASS_WITH_PATCHES, Claude; [drafted brief](rfc_test_lanes_v0_2_x_synthesis_brief.md)); [Seed v2](rfc_test_lanes_v0_2_x_seed_v2.md) (Claude, 2026-12-02); [response review](rfc_test_lanes_v0_2_x_response_review.md) with the maintainer decisions; [Type 2 response](rfc_test_lanes_v0_2_x_response.md) (Codex; accepted with its [drafted brief](rfc_test_lanes_v0_2_x_response_brief.md)); [seed v1](rfc_test_lanes_v0_2_x_seed.md) | **Withdrawn 2026-12-03 by the maintainer:** it adds lanes, ceilings and control-plane checks; superseded by [a plain test suite](#test-suite-plain); M1 lapsed and no bound was reset at Cut 29's close. **Opened 2026-12-02** during Cut 29 (the fast lane grew from 70.8 s to 306 s locally and is also the CRAN set). **Former decisions:** two memberships (CRAN runs fast), explicit profile failing closed, the local reference ceiling binding with a CI cost report. **M2 decided (2026-12-02):** every cut close runs the whole review profile. **Accepted 2026-12-02** with its drafted briefs. **Historical route only:** revision 19 routed implementation to the governance cut. That route, M1 and the profile-based close rule lapsed with the withdrawal; no open obligation. |
 | <a id="strategy-authoring-api"></a>Strategy authoring API | **Obligations open** | [Accepted synthesis](rfc_strategy_authoring_api_v0_2_3_synthesis.md) (2026-10-28) and its [Section 7](rfc_strategy_authoring_api_v0_2_3_synthesis.md#7-future-obligations-and-downstream-consumers); [final review](rfc_strategy_authoring_api_v0_2_3_final_review.md); [maintainer decisions](rfc_strategy_authoring_api_v0_2_3_decisions.md); [completed Cut 7](../ledgr_v0_2_3_spec_packet/tickets.yml) | Cuts 7 and 9 delivered authoring and inspection. Sizing evidence is available in `R/sizing-evidence.R`. [Cut 44](#asset-precision-tradability) delivered quantity steps and [Cut 45](#portfolio-construction) delivered a decision-local basis. **Trigger:** a proposal promises independent capital, a decision graph, a new cash allocation rule or state storage changes justified by measurement. **Route:** Section 7 requires portfolio ownership before sleeves ([H011](../horizon.md#h011)), a provenance RFC before a general graph ([H010](../horizon.md#h010)), [execution policy](#execution-policy) for cash, and a measured storage RFC for state. [Restart from pulse one](#per-pulse-durable-records) superseded the research checkpoint split. Bound optional [factor evidence](../ledgr_roadmap.md#factor-research) and [score inspection](../ledgr_roadmap.md#external-predictions) to recorded values. Neither authorises a general decision graph. |
 | <a id="release-candidate-ci-evidence"></a>Release candidate, CI gate, and evidence reuse | **Obligations open** | [Accepted synthesis](rfc_release_candidate_ci_evidence_v0_2_3_synthesis.md) (Claude, 2026-10-28); [final review](rfc_release_candidate_ci_evidence_v0_2_3_final_review.md) (Codex); [seed v2](rfc_release_candidate_ci_evidence_v0_2_3_seed_v2.md), [seed v1](rfc_release_candidate_ci_evidence_v0_2_3_seed.md) (Codex); [Type 2 response](rfc_release_candidate_ci_evidence_v0_2_3_response.md) (Claude); [response review](rfc_release_candidate_ci_evidence_v0_2_3_response_review.md) (Codex); [decision bridge](../decisions.md#release-candidate-ci-evidence) | **Trigger:** before the WS13 cut. **Route:** the maintainer resolves the conflict between certification D3 G5's old isolated test profile and G8, D5's fast-profile example and D6's retired profile completeness, coverage threshold and local test budget, and the [plain suite](#test-suite-plain) and [release-gates contract](../contracts.md#contract-verification-release-gates). See the [decision bridge](../decisions.md#release-candidate-ci-evidence); existing minimal-dependency and platform checks stay. Cut 32 routes the conflict without choosing the certification gates. The v0.3.0 WS13 implementation cut, after that amendment, resolves synthesis Section 7 and registers Section 5 before coding. **Obligations:** amend the release-gates contract sentence on tag validity; replace the playbook's release order and green definition; split the CI matrix into the certification DAG; add the certification and publication workflows; make pkgdown dispatch-only; M4 minimum-environment manifest and the nightly G3 lane; the `release_evidence` ticket convention; the minimal ruleset and protected publication environment; always-ask agent rules for release commands; one rehearsal before the v0.3.0 publication cut. |
-| <a id="documentation-roles-pin-reset"></a>Documentation roles and pin reset | **Active** | [v0.2.2 teaching and reference audit](../audits/v0_2_2_teaching_reference_audit.md) (agent audit, not reviewed); [Documentation Contract](../contracts.md#documentation-contract) | **Opened 2026-10-28** with v0.2.3 Cut 1, as its trigger required ([cut decision (4)](../ledgr_v0_2_3_spec_packet/tickets.yml)); that cut carries no ticket for it. **Next stage:** a Type 2 seed for the page-role decision in [WS12](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-documentation-and-debt-r2-m1-m5-m7-h5b-u1-m6) on the current v0.3.0 tree. **Trigger:** first cut of the release after v0.2.2 (maintainer, 2026-10-06; deferred because v0.2.2 is already large). **Route:** a Type 2 decision on page roles (teaching, reference, design) and the pin types each role may carry, amending the Documentation Contract and settling the `ttr-indicators` contradiction (audit TR-1); then direct tickets for the audit's TR-2 to TR-6. Keep executing articles and the claim-boundary pins. Use the [R2 review questions](#documentation-review) and [revision 44](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44) for publication boundaries. |
+| <a id="documentation-roles-pin-reset"></a>Documentation roles and pin reset | **Active** | [v0.2.2 teaching and reference audit](../audits/v0_2_2_teaching_reference_audit.md) (agent audit, not reviewed); [Documentation Contract](../contracts.md#documentation-contract) | **Opened 2026-10-28** with v0.2.3 Cut 1, as its trigger required ([cut decision (4)](../ledgr_v0_2_3_spec_packet/tickets.yml)); that cut carries no ticket for it. **Next stage:** a Type 2 seed for page placement and checks under [Diátaxis in WS12](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-documentation-and-debt-r2-m1-m5-m7-h5b-u1-m6) on the current v0.3.0 tree. **Trigger:** first cut of the release after v0.2.2 (maintainer, 2026-10-06; deferred because v0.2.2 is already large). **Route:** a Type 2 decision on the [proposed destinations](#r2-article-map) and the pin types each role may carry, amending the Documentation Contract and settling the `ttr-indicators` contradiction (audit TR-1); then direct tickets for the audit's TR-2 to TR-6. Keep executing articles and the claim-boundary pins. Use the [R2 review questions](#documentation-review) and [revision 44](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44) for publication boundaries. |
 | <a id="persisted-data-execution-placement"></a>Persisted-data execution placement and DuckDB boundary | **Due** | [Next-release theme](../ledgr_roadmap.md#next-release); [exact verification spike](../spikes/fact_integrity_verification_spike/closeout.md); [membership-resolution spike](../spikes/duckdb_membership_resolution_spike/closeout.md); [rule-3 retrieval-memory evidence](../../../dev/bench/v0_2_2_snapshot_hash_rule3/evidence/ldg3019/summary.md) | **Due 2026-10-27:** the trigger fired with v0.2.2, and the placement decision remains in v0.3.0 under [WS9](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc). **Trigger (original):** after v0.2.2 and before any broad migration of hashing, fact resolution, validation, data preparation or result projection into DuckDB. **Route:** a focused RFC must bind R/DuckDB placement criteria and parity, identity and fallback gates before subsystem migration. Its inputs include the rule-3 close-review finding that whole-process verification peak grows about 125 MB per million bars at DuckDB retrieval rather than in the fixed-block R encoder. |
 | <a id="shorting-leverage-contract"></a>Shorting and leverage contract | **Obligations open** | [Strategy-authoring helpers: Future obligations](rfc_strategy_authoring_helpers_v0_1_8_x_synthesis.md#future-obligations-recorded) | **Trigger:** Palomar constraint expansion or any release claims short, leveraged, hedged or market-neutral helper semantics. **Route:** a dedicated shorting/leverage RFC before the owning ticket cut. Address gross and net exposures and financing. [Joint allocation and internal crossing](../horizon.md#h011) also require [ownership across mandates](#strategy-authoring-api). |
 | <a id="cross-asset-accounting-events"></a>Cross-asset accounting-critical events and non-spot accounting | **Obligations open** | [Asset availability Section 16](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#16-future-obligations-recorded); [cost API Section 14](rfc_public_transaction_cost_model_api_v0_1_9_x_synthesis.md#14-future-obligations-recorded); [typed-accounting synthesis Section 9](rfc_typed_accounting_event_boundary_v0_2_3_synthesis.md#9-future-obligations-and-speculative-deferrals) | **Trigger:** crypto, futures, margin, FX or derivatives work needs interest, borrow, funding, settlement or another accounting-critical event or source. **Route:** a focused cross-asset accounting RFC adds explicit typed fields and vocabulary entries and resets the current store schema; it coordinates with instrument and cost policy and does not add generic metadata. |
@@ -176,7 +176,10 @@ home.
 <a id="documentation-review"></a>
 ### Documentation roles and checks for R2
 
-Use these questions for the active [Type 2 seed](#documentation-roles-pin-reset).
+[Revision 47](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-47) adopts
+[Diátaxis](../vignette_styleguide.md#article-roles) as the editorial rule.
+The [Type 2 review](#documentation-roles-pin-reset) remains open. Use the
+map below as input to its seed. Placement and test changes remain proposals.
 Review the current tree against the [Documentation Contract](../contracts.md#documentation-contract)
 before changing article placement or retiring a check. The existing contract
 applies until amended.
@@ -192,10 +195,28 @@ applies until amended.
   Consider pkgdown-only articles for optional depth. Map each retired topic
   to its replacement and check installed paths, rendered links and anchors.
   Keep one executable source per example and regenerate rendered copies.
+- **What ships offline?** Start with roughly 8–12 essential installed
+  guides as a review estimate. Follow the workflow and all contractual
+  links even if that changes the count. There is no quota or cap.
+  Check the source archive separately from what R installs. For site-only
+  depth under `vignettes/articles/`, verify exclusion in `.Rbuildignore`.
+  Review the cost of Markdown twins here. Keep the current generation
+  and freshness checks until an explicit change is agreed.
+- **Which installation did the reader use?** Outside the checkout, in
+  clean sessions without `pkgload::load_all()`, try the advertised paths.
+  For an archive built with vignettes check `vignette(package = "ledgr")`,
+  named lookups and `system.file("doc", "quickstart.html", package = "ledgr")`.
+  Inspect actual content and links from Rscript. For a GitHub installation
+  without built guides, check `?ledgr` and directions to a build with
+  vignettes. Distinguish these routes in README and help. Describe a CRAN
+  route only when available.
 - **What would a broken example look like?** Recount the audit's checks.
   Exercise the installed candidate in a clean session. For the portable
   example, detect a changed fill or wrong reason for the missed purchase
   after reopening. Try a deliberately wrong expectation to check detection.
+  For how-to guides, check the task result. For explanations, check
+  the example that distinguishes the competing interpretations.
+  For reference, verify the documented rules against the public API.
   Move normative assertions to reference and behaviour tests before
   relaxing incidental prose or output pins. Preserve required wording,
   claim limits and article execution.
@@ -207,6 +228,60 @@ applies until amended.
   The [research series](../ledgr_roadmap.md#research-series) can reuse these
   examples. Its publication and the availability of external sites are
   outside the release checks.
+
+<a id="r2-article-map"></a>
+#### R2 working map of article destinations
+
+At `b23e039` there are 26 top-level Quarto sources and two under
+`vignettes/articles/`. Recheck the list against the frozen API. Each row
+links a source to a proposed reader question, prerequisite, destination,
+help topic and concept to explain or link. **Installed** includes a
+guide in the full offline build. **Site** suggests optional depth on
+pkgdown. **Keep URL** preserves the [essay route](../ledgr_roadmap.md#teaching-scope).
+These are review choices, independent of the page's job. R help owns
+reference throughout. Maintain this table in R2 without a second registry.
+
+| Current source | Primary job and reader question | Assumes | Proposed destination | Help topic | Related explanation |
+| --- | --- | --- | --- | --- | --- |
+| [quickstart](../../../vignettes/quickstart.qmd) | Tutorial · Why did one purchase fill and another fail? | Installation | Installed · inspect, build and reopen | `ledgr_run_open` | Decision and execution times |
+| [strategy-development](../../../vignettes/strategy-development.qmd) | Tutorial · How do I edit the rule? | Quickstart | Installed · Strategy Basics | `ledgr_strategy_context` | Intent versus execution |
+| [strategy-authoring-tools](../../../vignettes/strategy-authoring-tools.qmd) | Tutorial · How do I size and adjust holdings? | Strategy Basics | Installed · Portfolio Targets, with stateful patterns on site | `ledgr_target_rebalance` | Reserved holdings and budgets |
+| [metrics-and-accounting](../../../vignettes/metrics-and-accounting.qmd) | Tutorial · How do I trace a decision to the ledger? | Portfolio Targets | Installed · Reading a Run | `ledgr_results` | Actual fills and valuation |
+| [data-input-and-snapshots](../../../vignettes/data-input-and-snapshots.qmd) | How-to · How do I seal my own bars? | Quickstart | Installed · data import | `ledgr_snapshot_from_df` | Adjusted prices and units |
+| [indicators](../../../vignettes/indicators.qmd) | How-to · How do I declare and inspect a feature? | Strategy Basics | Installed · include a TTR example | `ledgr_feature_map` | Warmup and history dependence |
+| [ttr-indicators](../../../vignettes/ttr-indicators.qmd) | How-to · How do I use a TTR bundle? | Indicators | Merge example into Indicators after contract change | `ledgr_ind_ttr` | Readiness by output |
+| [custom-indicators](../../../vignettes/custom-indicators.qmd) | How-to · How do I supply a custom calculation? | Indicators | Site · custom features | `ledgr_indicator` | Causality and missing inputs |
+| [causal-history](../../../vignettes/causal-history.qmd) | How-to · How do I read a usable window? | Sealed snapshot | Installed · causal history, then link to PIT inputs | `ledgr_history_frame` | Carried inputs and vintages |
+| [point-in-time-inputs](../../../vignettes/point-in-time-inputs.qmd) | How-to · How do I supply dated facts? | Causal history | Site · PIT preparation, keep essential setup offline | `ledgr_facts` | When a fact becomes knowable |
+| [missing-data-and-sessions](../../../vignettes/missing-data-and-sessions.qmd) | How-to · How do I investigate a missing bar? | Dated facts | Installed · consider combining with causal history | `ledgr_run_explain` | Halts and stale marks |
+| [risk-and-cost](../../../vignettes/risk-and-cost.qmd) | How-to · How do I apply constraints and fees? | Portfolio Targets | Installed · risk and costs | `ledgr_risk_chain` | Intent and execution policy |
+| [execution-semantics](../../../vignettes/execution-semantics.qmd) | Explanation · Why can a target go unfilled? | One run | Reading a Run plus linked explanation | `ledgr_timing_next_open` | Affordability and price basis |
+| [metric-contexts-and-conventions](../../../vignettes/metric-contexts-and-conventions.qmd) | Explanation · Why can the same run give different metrics? | One run | Reading a Run comparison and help | `ledgr_metric_context` | Cadence and annualisation |
+| [research-workflow](../../../vignettes/research-workflow.qmd) | Tutorial · Which step follows a single run? | Quickstart | Route through article index and installed package help | `ledgr_experiment` | Iteration versus evaluation |
+| [sweeps](../../../vignettes/sweeps.qmd) | How-to · How do I compare and promote candidates? | One inspected run | Installed · sweeps | `ledgr_sweep` | Selection bias |
+| [selection-integrity](../../../vignettes/selection-integrity.qmd) | Explanation · Why might the winner disappoint? | Sweeps | Site · link from the installed selection example | `ledgr_dsr` | Multiple trials |
+| [walk-forward](../../../vignettes/walk-forward.qmd) | How-to · How do I evaluate a rule on held-out periods? | Sweeps | Installed · walk-forward | `ledgr_walk_forward` | Dependent folds |
+| [experiment-store](../../../vignettes/experiment-store.qmd) | How-to · How do I copy and reopen the evidence? | One run | Installed · store handoff | `ledgr_run_list` | Whole-file disclosure |
+| [reproducibility](../../../vignettes/reproducibility.qmd) | How-to · How do I repeat this run? | Store handoff | Installed · scripts, link to advanced package example | `ledgr_strategy_preflight` | Captured code and dependencies |
+| [leakage](../../../vignettes/leakage.qmd) | Explanation · How can future data enter a signal? | Indicators | Site · retain prevention advice offline | `ledgr_feature_contract_check` | Limits of causal checks |
+| [minimum-variance](../../../vignettes/minimum-variance.qmd) | Tutorial · How do I turn an estimate into targets? | Causal history and sizing | Site · worked example | `ledgr_align_weights` | Estimation exclusions and sales |
+| [survivorship-bias](../../../vignettes/survivorship-bias.qmd) | Explanation · How can the universe change the result? | Membership data | Site · worked example | `ledgr_facts` | Held leavers and selection bias |
+| [corporate-action-cash](../../../vignettes/corporate-action-cash.qmd) | How-to · How do I check a cash distribution? | Reading a Run | Site · cash events | `ledgr_corporate_action_summary` | Price basis and double counting |
+| [corporate-action-adapter-authoring](../../../vignettes/corporate-action-adapter-authoring.qmd) | How-to · How do I map provider events? | Cash events | Site · adapter authoring | `ledgr_facts` | Event timing |
+| [research-to-production](../../../vignettes/research-to-production.qmd) | Explanation · What does a research run establish? | One run | Keep URL · retain claim limits locally | `ledgr_run_info` | Research and deployment |
+| [articles/who-ledgr-is-for](../../../vignettes/articles/who-ledgr-is-for.qmd) | Explanation · Does ledgr suit my research? | None | Keep URL · summarise on homepage | `ledgr-package` | Supported uses |
+| [articles/why-r](../../../vignettes/articles/why-r.qmd) | Explanation · Why use R here? | None | Keep URL · background | `ledgr-package` | Strategy authoring |
+
+Review the [discovery paths](../contracts.md#contract-documentation-discovery)
+before renaming files. Prefer a title change when the installed name
+still works. [Indicator teaching](../contracts.md#contract-documentation-indicators)
+currently requires installed `ttr-indicators`. Resolve TR-1 and the
+filename and title checks before merging it. Trace both the old
+`ttr-and-adapter-indicators` redirect and the current URL to the final
+destination. Preserve the [executed strategy and history examples](../contracts.md#contract-documentation-strategy-context)
+and [required disclosures](../contracts.md#contract-documentation-terminal-disclosure)
+when redistributing content. If moving a guide breaks an essential offline
+task, keep it installed or move that task into a retained guide first.
 
 <a id="pit-review"></a>
 ### PIT input review

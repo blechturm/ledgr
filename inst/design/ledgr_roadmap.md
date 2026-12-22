@@ -127,7 +127,7 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | Correctness and code review | Verify both README claims, review fold state ownership, record the [terminal publication spike verdict](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) and resolve the two [research evidence questions](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation) in M1. |
 | Certified indicators | Resolve [numerical defects in built-ins and TTR](#indicator-numerics) before integrated measurement. |
 | Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
-| Package teaching | Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples, check [documentation discovery](#teaching-scope) and pass the maintainer's cold read. |
+| Package teaching | Apply Diátaxis to the existing WS12 pass. Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples, check [documentation discovery](#teaching-scope) and pass the maintainer's cold read. |
 | Publication | Freeze product and data formats, rebuild the Sharadar lake once, rehearse and promote one certified v0.3.0 candidate. |
 
 The [remaining order](ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order)
@@ -374,12 +374,22 @@ reader paths. The original evidence and rejected alternatives still apply.
     INCOMPLETE. The last-bar no-fill warning is settled within execution-core
     consolidation.
   - <a id="teaching-scope"></a>**Package teaching (2026-12-22).**
-    Keep the audience and supported uses on the homepage, precise behaviour
-    in help and the essential workflow discoverable offline. Use pkgdown
-    for navigation and additional guides. Keep *Why ledgr is built in R*,
-    *Design Philosophy: From Research to Production* and *Who ledgr is for*
-    accessible until each moves to blechturm.com. Check links and redirects
-    when moving it. [Revision 44](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44)
+    Adopt [Diátaxis](https://diataxis.fr/) within [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-diataxis).
+    Tutorials guide a first run and its inspection. How-to guides answer
+    specific research tasks. Explanations teach the reasons and limits.
+    R help owns exact behaviour and supplies the pkgdown reference.
+    Index worked examples by research question, reusing those same pages.
+    Keep the audience and supported uses on the homepage, and essential
+    workflows discoverable offline in a documented installation. Keep
+    Quarto, pkgdown and the existing release checks. [R2](rfc/README.md#documentation-review)
+    reviews placement, cross-links and tests under the [styleguide](vignette_styleguide.md#article-roles).
+    This changes how the frozen work is done. It adds no workstream,
+    publishing platform or release gate.
+
+    Keep *Why ledgr is built in R*, *Design Philosophy: From Research to
+    Production* and *Who ledgr is for* accessible until each moves to
+    blechturm.com. Check links and redirects when moving it.
+    [Revision 44](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44)
     removes the publication deadline.
   - **Plots (M7).** Keep only plots needed to explain one of the six
     tasks, for example the timing of a decision at the close and a fill
@@ -511,6 +521,15 @@ which ranks change when a filing arrives late or is revised. A later
 correction must leave earlier decisions reproducible. Prioritise market-level
 macroeconomic series and derived feature inputs where the same design
 supports them. Leave categories and sparse events for later needs.
+
+Apply the [teaching approach](#teaching-scope) to these examples in
+v0.3.1. Pair short guides to attaching fundamentals and external regressors
+with an explanation of availability versus fiscal dates. Reuse the worked
+value-plus-momentum example to show how one revision changes a rank.
+Link to the exact timing rules in help. For indicators, use the generated
+catalogue for reference and teach one representative recipe per task.
+Check whether readers can find a supported form without reading a long
+catalogue in a tutorial.
 
 <a id="indicator-coverage"></a>
 ##### Expand and consolidate technical indicator coverage

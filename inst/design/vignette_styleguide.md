@@ -1,27 +1,19 @@
 # ledgr Vignette Styleguide
 
-**Status:** Accepted styleguide from the v0.1.8.5 teachability cycle.
+**Status:** Accepted in v0.1.8.5, revised 2026-09-28 and 2026-12-22.
 **Owner:** Maintainer.
-**Canonicalization Point:** Canonized at the v0.1.8.5 release gate. Future
-documentation cycles may revise this file, but the rules below describe the
-accepted article bar that shipped with v0.1.8.5. Revised on 2026-09-28 after
-the v0.2.0.2 documentation review with the house rules, canonical homes and
-flow read, which address problems between articles rather than within one.
-**Scope:** Installed user-facing articles and vignettes. README guidance is
-adjacent but README may keep its existing render workflow unless the active
-packet explicitly migrates it.
+**Scope:** Installed vignettes and pkgdown articles. Apply the same entry
+path to README and the homepage. Preserve their existing render workflows.
 
-This design doc itself does not use Quarto callouts because it is an internal
-reference, not a user-facing article. The rules below apply to files in
-`vignettes/`.
+[WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-diataxis) adopts
+Diátaxis for the v0.3.0 editorial pass. The [Documentation Contract](contracts.md#documentation-contract)
+governs shipped behaviour, names, checks and mandatory wording.
+[R2](rfc/README.md#documentation-review) reviews individual moves and
+test changes. A new teaching title alone cannot retire a contracted path.
 
-This guide exists because v0.1.8.5 is not only a documentation-completeness
-release. It is a teachability release. Articles should help a serious user
-learn the ledgr workflow in the right order, with enough visual hierarchy to
-scan and enough precision to avoid wrong research habits.
-
-Quarto is the target source format for installed vignettes in this cycle.
-Where a file is still `.Rmd`, treat it as migration input.
+Use Quarto for articles. Keep a single executable source for each example.
+Render the site, installed guides and required Markdown copies from their
+sources. Never maintain a second hand-edited transcript.
 
 ---
 
@@ -32,24 +24,21 @@ The numbered sections carry the detail. Rules marked *checkable* can be
 enforced by search over the sources or rendered Markdown; enforce them with a
 documentation-contract block rather than by review.
 
-1. Strategies read whole vectors: `ctx$vec$close`,
-   `ctx$vec$feature(feature_id)`. `ctx$feature()` and `ctx$features()` are for
-   inspecting one instrument. The one exception is a strategy that reads
-   active aliases, which must loop over `ctx$features(id)`; show it with the
-   disclosure sentence in Section 9.
+1. Strategies read flat named columns such as `ctx$close`, `ctx$buyable`
+   and `ctx[["return_5"]]` for a declared feature. Use
+   `ledgr_pulse_features()` or `ledgr_pulse_wide()` for inspection and
+   `ledgr_history_frame()` or `ledgr_history_matrix()` for causal windows.
+   Follow [strategy context teaching](contracts.md#contract-documentation-strategy-context).
 
-   Teach strategies as named-vector manipulation before any strategy helper
-   appears. No document before Strategy Basics in the reading flow, including
-   the README and Quickstart, uses a strategy helper: those strategies start
-   from `ctx$flat()`, name the condition, and assign with it without
-   `which()`, as in `targets[rising] <- params$qty`. Strategy Basics teaches
-   that hand-built form first and then shows that the helpers return the same
-   named vectors, because a strategy only ever returns shares per instrument.
+   Teach named vectors before helpers. In README and Quickstart, start
+   from `ctx$flat()`, name the condition and assign directly, for example
+   `targets[rising] <- params$qty`. In Strategy Basics show how helpers
+   produce the same named share quantities for this example. Make the
+   default for existing holdings explicit before generalising.
 
-   After Strategy Basics, rules read features through the signal helpers,
-   which name what is read, and turn a named condition into a target with the
-   pipeline, whose `missing` argument states what a missing value, such as
-   warmup, means:
+   After Strategy Basics, use the signal helpers for fixed features and
+   the declared alias for a parameterised feature. With a registered
+   20-bar return, illustrate how the selection treats missing values.
 
    ```r
    rising <- ledgr_signal_return(ctx, lookback = 20) > 0
@@ -62,16 +51,12 @@ documentation-contract block rather than by review.
    `ledgr_target_rebalance()` instead. Later articles use the hand-built form
    only when manipulating the vector is the lesson.
 
-   Every hand-built rule handles warmup explicitly and never relies on R
-   skipping `NA` in an assignment, which is invisible to the reader and fails
-   once each instrument gets its own value. When every instrument shares one
-   history, gate the pulse with
-   `if (!ledgr_passed_warmup(ret)) return(ctx$flat())`; otherwise fold a named
-   mask into the condition, `known <- !is.na(ret)`, then
-   `rising <- known & ret > 0`. In availability-aware examples a hand-built
-   rule also applies eligibility through the surface the strategy-helper
-   contract defines (Cut 22, LDG-2906), so the same code is correct in dense
-   and ragged universes.
+   Handle warmup explicitly. For a common readiness check, show what the
+   strategy should hold when `ledgr_passed_warmup(ctx, ret)` is false.
+   For separate histories, name the mask, for example
+   `rising <- ctx$buyable & !is.na(ret) & ret > 0`. Explain whether
+   excluded holdings keep their quantity or receive a zero target.
+   Never rely on R skipping missing indices in an assignment.
 2. The reader sees every strategy the lesson depends on, and it executes. The
    first strategy a reader runs, in the README and Quickstart, is always
    visible. A later article may run a `ledgr_demo_*` strategy after one
@@ -98,49 +83,53 @@ documentation-contract block rather than by review.
 8. Output that looks alarming or impressive gets one sentence of
    interpretation. The common case is annualized metrics from a few bars of
    fixture data: say once that they are an artifact of the sample.
-9. A fact in Section 9's list is stated in its home article and linked from
-   everywhere else, not restated in other words.
-10. A concept is used without a gloss only after its home article in the
-    Section 12 reading flow. Before that, give a one-sentence gloss and link
-    the home.
+9. Link to the home of each fact in Section 9. Repeat required disclosures
+   verbatim wherever the contract requires them.
+10. Gloss a concept in one sentence and link its home unless a prior
+    tutorial or stated prerequisite already teaches it.
 11. No words a user cannot act on; Section 3 lists them. *Checkable.*
-12. Where Next starts with the next article in the reading flow.
+12. Where Next starts with the next step for this reader. Keep tutorials in
+    sequence and give task pages a direct route to help and explanation.
 
 ---
 
+<a id="article-roles"></a>
 ## 1. Article Job
 
-Every article has one primary job. State or demonstrate that job in the first
-section or first paragraph.
+Choose one primary [Diátaxis](https://diataxis.fr/) role by asking what
+the reader is trying to do. State or demonstrate that job in the opening.
+The same topic can serve four different needs.
 
-Good:
+| Role | Reader question | What the author supplies | What to check |
+| --- | --- | --- | --- |
+| Tutorial | Can I explain my first missed purchase? | Guide a beginner through one recorded run, a small change and an observable result. | The reader can reproduce and recognise the outcome from a clean start. |
+| How-to | How do I find rejected purchases in a saved run? | State prerequisites, give the shortest complete procedure and show how to check the answer. | The task works from the stated inputs, including a relevant failure case. |
+| Explanation | Why can a completed run contain an unfilled target? | Connect intent, the next open, price and available cash. Show what changes if a planned sale fails. | The reader can predict the outcome of a changed assumption and explain the limits. |
+| Reference | What exactly does `insufficient_cash_count` count? | Describe precise inputs, outputs, units, edge cases and conditions in roxygen for R help and pkgdown. | Compare the documented rule with observed behaviour and its contract. |
 
-```text
-You have an idea for a trading rule. How do you turn that hunch into evidence
-you can reopen, inspect, and explain later?
-```
-
-Weak:
-
-```text
-This article describes several ledgr functions related to research.
-```
-
-The article job is not the same as a function list. A function list belongs in
-reference documentation. An article should answer a workflow question.
+When a page changes jobs, keep the short explanation needed to proceed
+and link to the authoritative detail. For example, show how to compare
+and promote candidates in Sweeps, link to Selection Integrity for why
+selection can flatter a result and to `?ledgr_promote` for the call.
+A worked example can teach or explain. Index it by its research question
+without copying it or adding a fifth role. Keep internal design rationale
+in the design records.
 
 ---
 
 ## 2. Opening Pattern
 
-Use an inverted-pyramid opening:
+For a tutorial or how-to, open with the outcome.
 
 1. Name the user outcome.
 2. Explain why it matters.
 3. Show the path or artifact map.
 4. Only then introduce detailed vocabulary.
 
-The reader should know what they will be able to do before they see code.
+Before showing code, tell readers what they will be able to do.
+For an explanation, open with the puzzle and the observation that makes
+it worth explaining. A reader arriving from search needs enough context
+to follow the argument without reading the whole tutorial sequence.
 
 Good shape:
 
@@ -309,8 +298,8 @@ strategy <- function(ctx, params) {
 Acceptable illustrative snippet:
 
 ```r
-values <- ctx$features(instrument_id)
-passed_warmup(values)
+values <- ctx[["return_5"]]
+ledgr_passed_warmup(ctx, values)
 ```
 
 Weak:
@@ -368,8 +357,8 @@ crossover_shape <- function(ctx, params) {
 }
 ```
 
-For the full strategy contract, read
-`vignette("strategy-development", package = "ledgr")`.
+For a worked strategy, read `vignette("strategy-development", package = "ledgr")`.
+See `?ledgr_strategy_context` for the exact columns.
 ````
 
 Naming-collision footgun: if the shape-only block uses the same identifier
@@ -542,17 +531,18 @@ Articles should link forward and sideways intentionally.
 
 ### Canonical Homes
 
-Each topic has one home article. The home teaches it; every other article
-uses it with a link, or with a one-sentence gloss and a link when the home
-comes later in the reading flow.
+Give each reader question one home. Link to it from other articles, with
+a one-sentence gloss when needed. The table names existing teaching homes
+until R2 approves their [destinations](rfc/README.md#r2-article-map).
+Update the home and its inbound links together when a move lands.
 
 | Topic | Home article |
 | --- | --- |
 | Sealed snapshots, snapshot hashes, bars-first input | Importing And Sealing Market Data |
-| The strategy contract: `function(ctx, params)`, full target vectors, `ctx$flat()`, `ctx$hold()`, `ctx$vec` | Strategy Basics |
+| The strategy contract: `function(ctx, params)`, full target vectors, `ctx$flat()`, `ctx$hold()`, flat named columns | Strategy Basics |
 | One-pulse testing, the selection-weight-target helper pipeline, share sizing, strategy state | Strategy Authoring Tools |
 | Engine feature IDs, feature maps, aliases, active aliases, warmup, the warmup and zero-trade checklist | Indicators And Features |
-| Which indicators availability-aware runs accept | Indicators And Features |
+| How to check indicator eligibility for a declared session calendar | Indicators And Features |
 | TTR declarations, bundles, bundle naming, TTR warmup | TTR Indicators And Bundles |
 | Scalar `fn` and `series_fn` indicators, `gap_contract`, R and CSV adapters | Custom Indicators And External Features |
 | Ledger events, fills, trades, equity, metrics | The Accounting Model |
@@ -565,6 +555,9 @@ comes later in the reading flow.
 | Look-ahead and leakage, including the `lead(close)` example | Leakage |
 | DSR, PBO/CSCV, MinTRL, business-objective criteria | Selection Integrity |
 | Walk-forward folds and what they establish | Walk-Forward Evaluation |
+| Causal windows, carry and panel readiness | Reading Causal History |
+| Turning estimates into share targets | A Long-Only Minimum-Variance Strategy |
+| Mapping provider records to corporate actions | Authoring A Corporate-Action Adapter |
 | Availability-aware runs and what turns them on | Preparing Point-In-Time Inputs |
 | Session calendars, missing observations, trading status, stale marks, quarantine, `ledgr_run_explain()` and `ledgr_run_completion()` | Missing Data And Session Calendars |
 | The corporate-action lines in a result print | Cash Distributions |
@@ -576,21 +569,22 @@ comes later in the reading flow.
 ### Facts That Must Read The Same Everywhere
 
 These facts drifted apart between articles before. The home states each one;
-other articles link rather than paraphrase.
+other articles link to it. Preserve mandatory wording in every required location.
 
-- **Affordability** (How Targets Become Fills): dense fills do not check cash,
-  which can go negative; availability-aware runs refuse a cash-consuming fill
-  they cannot afford, with reason `insufficient_cash`.
-- **Availability-eligible indicators** (Indicators And Features, in its
-  support matrix): built-in SMA and returns, custom indicators declaring a
-  truthful `gap_contract = "strict_window"`, and single-output TTR SMA on
-  `close` declared with only `n`. Every other form, including recursive
-  indicators, TTR bundles and other TTR shapes, is refused.
-- **Active aliases** (Indicators And Features): use this sentence wherever an
-  active-alias strategy loops, so that it can be found and replaced when the
-  read ships: "ledgr has no alias-aware whole-universe feature read yet, so a
-  strategy that reads active aliases loops over `ctx$features(id)`. With
-  fixed feature IDs, use `ctx$vec$feature()`."
+- **Affordability** (How Targets Become Fills). Trace a rejected purchase
+  from target to `insufficient_cash`. A sale that fails cannot fund a
+  purchase. Explain why the run can still finish. Check the
+  [execution rules](contracts.md#contract-availability-affordability)
+  and [README cases](ledgr_v0_2_3_spec_packet/macro_plan.md#readme-execution-checks)
+  before claiming a difference between clocks.
+- **Indicators** (Indicators And Features). Teach one supported declaration
+  and how to recognise warmup, a gap and recovery. Link to function help
+  for the certified forms, numerical conventions and exact readiness rules.
+  Explain why first valid need not mean converged, and why changing older
+  observations must leave a genuinely bounded window unchanged.
+- **Active aliases** (Indicators And Features). Read a declared alias as
+  a flat named column. Link to `?ledgr_strategy_context` and
+  `?ledgr_feature_map` for the lookup rules.
 - **Promotion** (Sweeps): promotion records which candidate was selected and
   why; it is not validation.
 - **Selection diagnostics** (Selection Integrity): DSR, PBO/CSCV, MinTRL and
@@ -618,10 +612,9 @@ other articles link rather than paraphrase.
   target for a halted holding is recorded as not executed and dropped, not
   queued; a rule starting from `ctx$flat()` states zero again on every pulse
   and so sells at the first open after the halt, while a zero stated once
-  during the halt never sells. The helpers keep both. Increasing a holding
-  outside the universe, or a halted one, fails with an error. What ledgr
-  should do by default here is open design work; articles say so without
-  naming a release.
+  during the halt never sells. Name the helper and its leaver policy
+  when comparing with raw targets. Show which holdings are reserved and
+  why an attempted increase can fail. Link to `?ledgr_target_rebalance`.
 
 Use `?function_name` for function-level details.
 
@@ -690,55 +683,47 @@ did not prove, recorded the decision, and seen where to go next.
 
 ## 12. Reading Flow
 
-The current reading flow follows `_pkgdown.yml`:
+Use one small redistributable dataset and strategy for the WS12 learning path.
+These steps can share pages. Each page must run independently with its
+declared prerequisites. Show the setup the reader needs. Never depend on
+an earlier session, hidden project helpers or a source checkout.
 
-```text
-README
-  -> Start Here:
-       Who ledgr is for
-       Quickstart
-  -> Building Blocks:
-       Importing And Sealing Market Data
-       Strategy Basics
-       Indicators And Features
-       Leakage
-       The Accounting Model
-       Risk And Cost Execution Policy
-       Experiment Store
-       Reproducibility
-  -> Research Workflow:
-       Research Workflow
-       Exploratory Sweeps And Candidate Promotion
-       Selection Integrity
-       Walk-Forward Evaluation
-  -> Point-In-Time Evidence:
-       Preparing Point-In-Time Inputs
-       Missing Data And Session Calendars
-       Cash Distributions
-       Survivorship Bias And Point-In-Time Universes
-  -> Going Deeper:
-       Strategy Authoring Tools
-       TTR Indicators And Bundles
-       Custom Indicators And External Features
-       Authoring A Corporate-Action Adapter
-       Metric Contexts And Conventions
-       How Targets Become Fills
-  -> Design / Background:
-       Design Philosophy: From Research To Production
-       Why ledgr is built in R
-```
+1. In Quickstart inspect a saved fill and missed purchase before running
+   the strategy. Build the run and recover both answers from a copy.
+2. In Strategy Basics edit the visible rule and predict its targets.
+3. In Portfolio Targets decide what to keep, resize or sell.
+4. In Reading a Run trace intent through execution to a recorded outcome.
+5. Compare alternatives in a sweep.
+6. Promote one candidate and say what the choice establishes.
+7. Evaluate the selection rule on held-out periods.
+8. Hand off the closed file, inspect it and identify rerun dependencies.
 
-Each article should know where it sits in that flow. Repeated concepts should
-have one canonical home and short cross-links elsewhere.
+Keep explanations easy to reach from the step where a reader needs them.
+Preserve the reasons behind execution timing, price basis, affordability,
+metric conventions, leakage, survivorship and selection bias, and numerical
+limits. When combining pages, a linked section can be enough. Keep the
+exact rules in help.
 
-Concept articles should get the reader through one complete workflow decision.
-Technical companion articles can carry denser API detail, edge cases, and
-diagnostics, but should still link back to their concept article.
+### Navigation and distribution
+
+Use short curated pkgdown routes such as **Get Started**, **Learn**,
+**How-to**, **Concepts**, **Examples**, **Reference** and **News**.
+Get Started can link straight to Quickstart. Use the article index and
+short task lists where a menu would grow long. Link to the existing
+reference index. A menu label does not require a separate landing page.
+
+Decide distribution separately. Keep the essential learning path and
+common tasks usable offline with built vignettes. Put optional specialist
+depth under `vignettes/articles/` after the [R2 checks](rfc/README.md#documentation-review).
+Label site-only destinations, link installed guides from package help
+and keep browser-free discovery accurate for each documented install.
+Keep the [three essays](ledgr_roadmap.md#teaching-scope) reachable until
+their moves and redirects are verified. No tutorial depends on a blog.
 
 ### Release-Gate Roadmap Sections
 
-Articles that summarize the product arc, especially
-`research-to-production.qmd`, must be checked at every release gate. If an
+Check retained package articles that summarise the product arc at every
+release gate, including `research-to-production.qmd` while it ships. If an
 article has a "delivered so far" / "planned next" section, update it against
 `inst/design/ledgr_roadmap.md`, the active packet, and the release closeout
 before tagging the release.
@@ -799,6 +784,9 @@ For each article batch, reviewers should ask:
 12. If the article summarizes delivered/planned capabilities, was that section
     updated during the release gate?
 13. Does the article follow the house rules?
+14. Can the reader answer the opening question and reach the relevant
+    help, explanation or next step from this page?
+15. Do the links and example work from the advertised installation?
 
 Use the checklist at two points:
 
@@ -817,7 +805,8 @@ The checklist above works one article at a time. Problems between articles,
 such as a concept used before it is taught or one fact told two ways, only
 show up when someone reads the whole set in order. Once per release, and after
 any change to the reading flow, one reader who did not write the changes reads
-the README and every article in Section 12 order and asks:
+the README, follows the Section 12 learning path and visits every remaining
+article from its task, concept or example link. Ask the following questions.
 
 1. Is any concept used before its home article without a one-sentence gloss
    and a link?
@@ -826,7 +815,7 @@ the README and every article in Section 12 order and asks:
 3. Does every article follow the house rules?
 4. Is every line of the first result a reader sees explained, including the
    corporate-action lines?
-5. Does each Where Next lead to the next article, so that following them
-   reaches the end of the flow?
+5. Can a beginner follow the path through handoff, and can a returning
+   researcher find one task directly and look up its exact rules?
 
 Findings from the flow read are recorded and corrected like article findings.
