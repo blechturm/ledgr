@@ -747,6 +747,7 @@ test_that("uncertain calls require an agreeing fallback or absence on both sides
   expect_identical(rng$preflight$ambient_rng_symbols, "runif")
 })
 
+# LDG-3374. Omitted callbacks and assignments within a forced block used to refuse.
 test_that("ordinary function arguments and sequential local bindings survive admission", {
   prepare <- ledgr:::ledgr_strategy_prepare_definition
   ctx <- list(universe = 1:2, close = abs, hold = function() c(2, 0))
@@ -970,6 +971,7 @@ test_that("user masks and unknown promises refuse without reading their values",
   expect_identical(prepare(function(ctx, params) pi)$fn(NULL, NULL), base::pi)
 })
 
+# LDG-3374. A masked control operator can ignore an apparent assignment.
 test_that("only guaranteed evaluations establish bindings for later reads", {
   prepare <- ledgr:::ledgr_strategy_prepare_definition
   ctx <- list(hold = function() c(1, NA_real_))
@@ -1016,5 +1018,97 @@ test_that("only guaranteed evaluations establish bindings for later reads", {
   })) {
     expect_identical(fn(ctx, params), 9)
     expect_null(prepare(fn)$fn)
+  }
+})
+
+# LDG-3374, C1. Hidden rebindings gave ordinary calls the privileges of base syntax.
+test_that("assignments inside shadowed quotation and replacements cannot hide option reads", {
+  prepare <- ledgr:::ledgr_strategy_prepare_definition
+  for (fn in list(
+    function(ctx, params) {
+      quote <- function(e) e
+      quote(bquote <- function(e) e)
+      bquote(getOption("ledgr.qty"))
+    },
+    function(ctx, params) {
+      `names<-` <- function(x, value) value
+      names(quote) <- function(e) e
+      quote(getOption("ledgr.qty"))
+    },
+    function(ctx, params) {
+      bquote <- identity
+      bquote(quote <- identity)
+      quote(getOption("ledgr.qty"))
+    },
+    function(ctx, params) {
+      g <- function() { quote(bquote <- identity); bquote(getOption("ledgr.qty")) }
+      quote <- identity
+      g()
+    },
+    function(ctx, params) {
+      bquote(function(x) .(quote <- identity))
+      quote(getOption("ledgr.qty"))
+    },
+    function(ctx, params) {
+      `base::quote` <- identity
+      `base::quote`(getOption("ledgr.qty"))
+    },
+    function(ctx, params) {
+      `::` <- function(...) identity
+      base::quote(getOption("ledgr.qty"))
+    },
+    function(ctx, params) {
+      quote <- identity
+      quote(bquote <- function(a, b) b)
+      bquote(, getOption("ledgr.qty"))
+    }
+  )) {
+    expect_identical(withr::with_options(list(ledgr.qty = 2), fn(NULL, NULL)), 2)
+    expect_identical(withr::with_options(list(ledgr.qty = 7), fn(NULL, NULL)), 7)
+    a <- prepare(fn)
+    expect_null(a$fn)
+    expect_match(a$preflight$reason, "Direct workspace or option access: getOption", fixed = TRUE)
+  }
+  for (fn in list(
+    function(ctx, params) { quote(bquote <- identity); bquote(getOption("ledgr.qty")) },
+    function(ctx, params) { quote(quote <- identity); quote(getOption("ledgr.qty")) },
+    function(ctx, params) { bquote(quote <- identity); quote(getOption("ledgr.qty")) },
+    function(ctx, params) { quote <- identity; base::quote(bquote <- identity); bquote(getOption("ledgr.qty")) }
+  )) {
+    a <- prepare(fn)
+    expect_true(a$preflight$allowed, info = a$preflight$reason)
+    expect_identical(a$fn(NULL, NULL), quote(getOption("ledgr.qty")))
+  }
+})
+
+# LDG-3374, C1. A rebound quote can install a lazy operator or a different tilde.
+test_that("operators installed through a local quote lose their base evaluation rules", {
+  masked <- local({
+    x <- pi <- 9
+    list(
+      function(ctx, params) {
+        quote <- function(e) e
+        quote(`if` <- function(...) 0)
+        if (x <- 1) 2
+        x
+      },
+      function(ctx, params) {
+        quote <- function(e) e
+        quote(`~` <- function(a, b) b)
+        0 ~ pi
+      },
+      function(ctx, params) {
+        quote <- function(e) e
+        quote(any <- function(...) 0)
+        any(x <- 1)
+        x
+      }
+    )
+  })
+  for (fn in masked) {
+    expect_identical(fn(NULL, NULL), 9)
+    a <- ledgr:::ledgr_strategy_prepare_definition(fn)
+    expect_null(a$fn)
+    expect_match(a$preflight$reason, "resolves to user data", fixed = TRUE)
   }
 })

@@ -118,27 +118,66 @@ ledgr_strategy_scope <- function(definition) {
   # A default or nested closure may be forced after a later assignment.
   # Collect potential shadowing once per lexical frame, including writes
   # in defaults. Nested functions have their own frames.
-  potential_bindings <- function(expr) {
+  potential_bindings <- function(expr, parent) {
     found <- names(expr[[2L]])
-    scan <- function(x) {
+    pending <- list()
+    shadowed <- function(name) name %in% found || is_local(name, parent)
+    scan <- function(x, interpolation = FALSE) {
       if (is.call(x)) {
         op <- x[[1L]]
-        if (identical(op, quote(`function`)) || identical(op, quote(quote)) ||
-            identical(op, quote(base::quote))) return(invisible(NULL))
-        if (is.symbol(op) && as.character(op) %in% c("<-", "=", "for") &&
-            length(x) >= 2L && is.symbol(x[[2L]])) found <<- c(found, as.character(x[[2L]]))
+        if (interpolation) {
+          # bquote traverses even a literal function's text in the
+          # caller's frame. Only .() and ..() evaluate their contents.
+          if (is.symbol(op) && as.character(op) %in% c(".", "..")) interpolation <- FALSE
+        } else {
+          if (identical(op, quote(`function`))) return(invisible(NULL))
+          key <- NULL
+          if (identical(op, quote(quote)) || identical(op, quote(bquote))) key <- as.character(op)
+          else if (is.call(op) && identical(op[[1L]], quote(`::`)) &&
+                   ledgr_strategy_call_head_name(x) %in% c("base::quote", "base::bquote")) key <- "::"
+          if (!is.null(key) && !shadowed(key)) {
+            pending[[key]] <<- c(pending[[key]], list(x))
+            if (key == "quote" || (key == "::" && as.character(op[[3L]]) == "quote")) return(invisible(NULL))
+            matched <- tryCatch(match.call(base::bquote, x), error = function(e) NULL)
+            scan(matched$expr, TRUE)
+            scan(matched$splice)
+            return(invisible(NULL))
+          }
+          if (is.symbol(op) && as.character(op) %in% c("<-", "=", "for") && length(x) >= 2L) {
+            target <- x[[2L]]
+            # A replacement like names(quote) <- value writes quote.
+            while (is.call(target) && length(target) >= 2L) target <- target[[2L]]
+            if (is.symbol(target)) found <<- c(found, as.character(target))
+          }
+        }
       } else if (!is.pairlist(x)) return(invisible(NULL))
       for (i in seq_along(x)) {
-        if (!identical(x[[i]], quote(expr = ))) scan(x[[i]])
+        if (!identical(x[[i]], quote(expr = ))) scan(x[[i]], interpolation)
       }
     }
     scan(expr[[2L]])
     scan(expr[[3L]])
+    # A shadowed quote can itself install bquote (or vice versa).
+    # Only open deferred operands when their head can be non-base.
+    # Once shadowed, nested calls with that head are scanned directly.
+    repeat {
+      opened <- FALSE
+      for (name in names(pending)) {
+        if (!shadowed(name)) next
+        batch <- pending[[name]]
+        pending[[name]] <- NULL
+        for (node in batch) for (i in seq_along(node)[-1L]) {
+          if (!identical(node[[i]], quote(expr = ))) scan(node[[i]])
+        }
+        opened <- TRUE
+      }
+      if (!opened) break
+    }
     unique(c(found, character()))
   }
   is_local <- function(name, f) {
     while (!is.null(f)) {
-      if (is.null(f$potential)) f$potential <- potential_bindings(f$expr)
+      if (is.null(f$potential)) f$potential <- potential_bindings(f$expr, f$parent)
       if (name %in% f$potential) return(TRUE)
       f <- f$parent
     }
@@ -161,11 +200,14 @@ ledgr_strategy_scope <- function(definition) {
     if (is.symbol(op)) {
       head <- as.character(op)
       use(head, f, TRUE)
+      # A backticked name containing :: is still one ordinary symbol.
+      if (startsWith(head, "base::")) head <- ""
     } else {
       head <- ledgr_strategy_call_head_name(x)
-      if (is.na(head)) head <- ""
+      if (is.na(head) || !identical(op[[1L]], quote(`::`)) || is_local("::", f)) head <- ""
       visit(op, f)
     }
+    if (head %in% c("::", ":::") && is_local(head, f)) head <- ""
     if (head == "function") {
       scope(x, f)
       return(invisible(NULL))
