@@ -2436,6 +2436,16 @@ and `AAA` a held nonmember, each holding 5:
 <a id="contract-strategy-reproducibility"></a>
 ### Reproducibility And Preflight
 
+Supported strategies rely on standard R evaluation of language constructs
+and fundamental operators. Locally redefining how `function`, `$` or `@`
+evaluates its operands, for example, falls outside that model. Preflight
+may admit such code. A tier does not guarantee detection of every
+unsupported construct. Ordinary field access, nested functions and
+standard method dispatch keep their existing rules.
+
+Accepted change pending:
+[Cut 52 admission and recovery, including the WS85 authoring boundary](decisions.md#strategy-helper-bundles).
+
 - Strategy reproducibility is tiered:
   - Tier 1: self-contained `function(ctx, params)` style logic with explicit
     parameters and no unresolved external objects.

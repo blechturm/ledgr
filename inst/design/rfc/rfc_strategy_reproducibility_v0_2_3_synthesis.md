@@ -2,7 +2,7 @@
 
 Role: record, RFC stage 7 (decision synthesis) for WS11 in v0.3.0, retained v0.2.3 packet.
 Status: accepted 2026-12-22. The maintainer accepted the [focused verification framing and corrected synthesis](rfc_strategy_reproducibility_v0_2_3_final_review.md#confirmation) after the [Stage 8 corrections](#15-revision-note). Codex drafted the briefs for the maintainer ([briefs](../rfc_cycle.md#briefs)).
-Authority: Sections 1, 3 (SR1–SR11), 5–8, 11 (cut defaults) and 12 bind pending v0.3.0 work. Only the changes in [Section 5](#5-supersession-map) supersede the [accepted helper synthesis](rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md). [Cut 52](../ledgr_v0_2_3_spec_packet/tickets.yml) stays paused at WS85. The [contracts](../contracts.md) still describe the package as built.
+Authority: Sections 1, 3 (SR1–SR11), 5–8, 11 (cut defaults) and 12 bind pending v0.3.0 work. Only the changes in [Section 5](#5-supersession-map) supersede the [accepted helper synthesis](rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md). [Section 16](#16-supported-r-evaluation) amends the scope of Sections 1 and 3 at WS85 close. See [Cut 52](../ledgr_v0_2_3_spec_packet/tickets.yml) for implementation status. The [contracts](../contracts.md) still describe the package as built.
 Authorship: Claude Fable 5.2 (`claude-fable-5-2`), fresh read-only session on `release/v0.3.0` at `28d8053d` plus working files. I executed nothing. The Stage 8 corrections come from the same model in a later fresh read-only session on the same checkout. That session executed nothing either.
 
 **Stages and rotation.** The cycle ran these stages, all on 2026-12-22:
@@ -162,7 +162,7 @@ Why this is safe enough:
 
 D2 stands. Its duty is to refuse *detected* implicit data. A model-data name is outside detection, and the closed build is what keeps D2's purpose.
 
-**SR6. Direct reads of the workspace or of R options refuse (R2).**
+**SR6. Direct reads of the workspace or of R options refuse in [supported R code](#16-supported-r-evaluation) (R2).**
 - Refuse `.GlobalEnv`, `globalenv()`, `pos.to.env()`, `getOption()`, `options()` and `.Options`. This covers unqualified and `base::` spellings in bodies, defaults, nested functions, formulas and interpolations. It also covers every argument that is not a literal operand under SR5 item 3, such as the arguments of a shadowed `quote`.
 - Name the reference and point to `params`. Refuse before fingerprinting, registration or any side effect.
 - R2 binds the option forms. Global access breaks the Closed claim, because a rebuilt function would read the recipient's workspace.
@@ -484,3 +484,28 @@ Correction session checks and limits:
 - Read in part: `R/strategy-preflight.R:410-609` and `R/determinism.R`; the three test passages cited in Section 2; the Cut 52 record with LDG-3373 to LDG-3375 and LDG-3382 to LDG-3384; helper synthesis S1 to S13 and S18; the contract's reproducibility group.
 - Not read: the original seed, `probe.R`, the other three evidence files and everything not named here.
 - I ran nothing and reproduced no Stage 8 check. Every Stage 8 observation is cited from the review.
+
+## 16. Supported R evaluation
+
+**Maintainer amendment, 2026-12-22, after WS85 round 5.** Strategies and
+declared helpers must preserve standard R evaluation of language constructs
+and fundamental operators. Local redefinitions that change those semantics
+are unsupported. For example, a replacement for `function` can execute a
+body while defining it, and replacements for `$` and `@` can evaluate a
+field name as code. Admission can miss these cases. No tier certifies that
+the author stayed within this boundary.
+
+Apply Sections 1 and 3, including SR5 and SR6, within that model. Refuse
+all listed direct workspace and option reads in supported code, including
+executable arguments of a shadowed `quote` or `bquote`. Ordinary masks,
+nested functions, field access and method dispatch keep their existing
+rules and limits. Retain the existing checks and witnesses. This amendment
+adds no forbidden spelling and requires no new detector.
+
+[WS85 round 5 D1](../ledgr_v0_2_3_spec_packet/ws85_close_review_5.md#author-verification-and-routing)
+demonstrated three real option reads under redefined syntax. None of the
+748 inspected definitions used these rebindings. The maintainer chose
+to document this assumption and close WS85 without a fourth correction.
+Modelling arbitrary changes to R evaluation or promising to detect them
+adds complexity without a demonstrated research use. The independent
+verdict stands. Public activation and its evidence remain due in Cut 52.

@@ -370,6 +370,22 @@ Three properties still hold from earlier cycles: open-ended on next step;
 code citations expected, which catches phantom claims; constrained on scope.
 Briefs are not durable artifacts and are not templated.
 
+**Product relevance in review briefs (maintainer, 2026-12-22).** Ask
+which supported workflow a finding affects, what goes wrong and which
+promise is at stake. Distinguish three cases.
+
+- A correctness defect in supported use blocks close, even if rare.
+- Investigate a plausible advanced use. Where support is unclear, bring
+  the evidence and the product choice to the maintainer.
+- Pursue and record an artificial language counterexample only if it
+  materially challenges a product guarantee. Once the maintainer has
+  excluded a construct, stop looking for variants unless they also
+  affect supported use or call that boundary into question.
+
+A contrived reproducer can expose a real defect. Judge the affected
+behaviour, not how the example looks. Reviewers cannot waive a binding
+rule, an evidence gate or a required escalation.
+
 ---
 
 ## Spikes inside a cycle

@@ -84,9 +84,10 @@ acceptance. The maintainer paused the cut after [WS85 round 1](ws85_close_review
 on 2026-12-22. The maintainer accepted the [reproducibility decision](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md)
 the same day. The maintainer accepted the [revision 4 review](cut_review_52_rereview_3.md)
 framing, F1–F5 and patched revision 4 at `016f03b9` on 2026-12-22.
-WS85 remains paused after the authorised third correction.
-[Round 5](ws85_close_review_5.md) confirmed three cases of D1.
-WS86 has not started.
+The maintainer closed WS85 on 2026-12-22 after the third correction.
+[Round 5](ws85_close_review_5.md) stands as CHANGES_REQUIRED. The
+[authoring amendment](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#16-supported-r-evaluation)
+places D1 outside supported use. WS86 has not started.
 
 ## Start here
 

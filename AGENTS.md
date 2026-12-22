@@ -40,10 +40,10 @@ the execution contracts in `inst/design/contracts.md`.
 - Governance loop: the maintainer writes every operative brief and names its
   mode. `Type 1` verifies accepted direction and independently asks whether
   the inputs are right; `Type 2` challenges design; a Type 1 design concern
-  returns `NEEDS_TYPE_2`. Review is per workstream, not batch. Review ratios
-  are recorded, not gated; a third correction round goes to the maintainer.
-  Findings follow `inst/design/rfc_cycle.md`'s record rule. `tickets.yml` alone
-  sequences a cut; batches produce no evidence essay. Preserve consequential
+  returns `NEEDS_TYPE_2`. Review each workstream. Apply the product relevance
+  rule in [Briefs](inst/design/rfc_cycle.md#briefs). Record ratios without
+  gating. A third correction goes to the maintainer. Follow the RFC cycle's
+  record rule. Only `tickets.yml` sequences a cut. Batches need no essay. Keep
   rejection reasons, cite stable contract rule-group addresses, and do not
   treat acceptance alone as a change to shipped behavior.
 - Contracts and specifications define semantics; canonical R is the normative executable oracle for optimized or compiled paths; runtime default is separate and divergence fails closed pending RFC.

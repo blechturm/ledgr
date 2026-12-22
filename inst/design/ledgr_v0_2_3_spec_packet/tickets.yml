@@ -10966,7 +10966,7 @@ cuts:
   - id: 52
     name: "Recover the strategy that ran and reuse declared R helpers"
     cut: "2026-12-22"
-    status: "paused"
+    status: "in_progress"
     pause: >-
       Paused by the maintainer after WS85 round 1 on 2026-12-22.
       The maintainer accepted the corrected [reproducibility synthesis](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md)
@@ -10976,11 +10976,12 @@ cuts:
       Paused again after WS85 round 4. The maintainer authorised a
       bounded third correction for C1 and fresh focused verification
       on 2026-12-22. Paused after WS85 round 5 for maintainer
-      disposition of D1 before any fourth correction. No activation or WS86.
+      disposition of D1. The maintainer closed WS85 without a fourth
+      correction on 2026-12-22. WS86 remains planned.
     revision: "4, patched and accepted 2026-12-22 on release/v0.3.0, product baseline 28d8053d"
     accepted: >-
       The maintainer accepted the patched Cut 52 plan on 2026-12-22 at
-      016f03b9712ebabff73616369ac2eabf53ab6b51. WS85 is still open.
+      016f03b9712ebabff73616369ac2eabf53ab6b51.
     revision_pin: >-
       The accepted commit contains the patched revision, round 4 review,
       accepted RFC records and complete dev/spikes/strategy_reproducibility
@@ -10993,6 +10994,14 @@ cuts:
       2026-12-22. Require satisfied acceptance items and green independent
       fresh Claude CLI review per workstream. Preserve escalation rules,
       local commits only and final cut acceptance by the maintainer.
+      The maintainer accepted WS85 directly after round 5. This
+      exception leaves the delegated review rule intact for WS86-90.
+    review_briefs: >-
+      Apply ../rfc_cycle.md#briefs to all remaining reviews. Ask which
+      supported workflow and guarantee a finding affects. Block real
+      defects, investigate plausible advanced uses and pursue artificial
+      language cases only where they materially challenge the contract.
+      Preserve all mandatory correctness, evidence and speed gates.
     cut_review: >-
       Round 1, fresh Claude CLI Opus 5.5, PASS_AFTER_PATCHES in
       [cut_review_52.md](cut_review_52.md), with timing decision M1 and
@@ -11040,7 +11049,10 @@ cuts:
       final_review_v2's six corrections, as amended by R1-R2 and
       inst/design/rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md
       Sections 1, 3 (SR1-SR11), 5-8, 11 defaults and 12. Section 5 controls
-      conflicts. S references below include those amendments. The synthesis
+      conflicts. Apply the maintainer's Section 16 amendment to the
+      authoring assumptions of Sections 1 and 3 across strategies and
+      helpers. SR5 and SR6 remain mandatory within the supported model.
+      S references below include those amendments. The synthesis
       cites revision 3 line numbers at the WS85 pause. Apply macro_plan.md#ws11-helpers,
       rules 2, 4-7, 9-17 as amended, and the accepted portability synthesis.
       Preserve contract-snapshot-identity-and-verification, contract-snapshot-open-and-trust,
@@ -11149,7 +11161,7 @@ cuts:
       acceptance. No implementation on a draft.
     sequencing: >-
       Serial workstreams 85-90. Each needs its own independent Type 1 close
-      and delegated acceptance before the next or final submission. Gate by claim,
+      and acceptance before the next or final submission. Gate by claim,
       never by ticket count. Retain the review_gate accounting and findings
       rules above the workstream list. The third correction round stops for
       the maintainer. Prepare internal components in 85. In 86, before
@@ -12833,7 +12845,7 @@ workstreams:
   - id: 85
     name: "Prove ordinary strategy admission and freeze the comparison"
     cut: 52
-    status: "paused"
+    status: "complete"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3375 and before workstream 86", reason: "Separate MASK-1 and SOURCE-1 witnesses, safe lookup and round trips, admissible corpus, immutable oracles and executable timing controls before activation."}
@@ -12860,7 +12872,14 @@ workstreams:
       Round 5, fresh Claude CLI Fable 5.2 high, 745cc1d6 and 45531e70,
       CHANGES_REQUIRED in [ws85_close_review_5.md](ws85_close_review_5.md).
       All five C1 cases closed. Confirmed D1 for locally rebound
-      function, dollar and slot operators. Await maintainer disposition.
+      function, dollar and slot operators.
+    acceptance: >-
+      Accepted directly by the maintainer on 2026-12-22. Round 5
+      remains CHANGES_REQUIRED. D1 falls outside supported R evaluation
+      under [Section 16](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#16-supported-r-evaluation).
+      No fourth correction, new refusal or further review of D1.
+      Internal preparation at 745cc1d6, evidence at 45531e70 and
+      892240fb. No public activation, identity or format change.
     before_activation: >-
       Before LDG-3377 conversion obtain maintainer disposition of the 48
       classified cases in corpus-85-r4.csv and the test limits in the
@@ -23933,7 +23952,7 @@ tickets:
   - id: "LDG-3373"
     title: "Freeze base oracles and the strict timing protocol"
     workstream: 85
-    status: "paused"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -24022,7 +24041,7 @@ tickets:
   - id: "LDG-3374"
     title: "Resolve real bindings before reading them and refuse hidden inputs"
     workstream: 85
-    status: "paused"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3373"]
@@ -24111,12 +24130,13 @@ tickets:
         Correction 3 at 745cc1d6 refuses all five C1 cases, retains
         genuine quotation and passed 1068 expectations in the same five
         topics plus the boundary, frozen and economic checks.
-        The other 13 topics passed 1787 expectations. Round 5 D1
-        remains open. See ws85_close_review_5.md for three live cases.
+        The other 13 topics passed 1787 expectations. The maintainer
+        excluded the three live cases in ws85_close_review_5.md under
+        Section 16. Keep the shadowed quotation and direct-read tests.
   - id: "LDG-3375"
     title: "Verify executable source and freeze provider evidence"
     workstream: 85
-    status: "paused"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3374"]
@@ -24215,9 +24235,9 @@ tickets:
         Correction 2 at 717ddeed repeats those controls, extends the
         inventory to 733 and retains the -c2 component and profile data.
         Correction 3 at 745cc1d6 repeats those controls, extends the
-        inventory to 748 and retains the -c3 evidence. Refer the slower
-        formula observation and offset analysis in the benchmark README
-        to the reviewer. No public activation or integrated speed claim.
+        inventory to 748 and retains the -c3 evidence. Round 5 cleared
+        the slower formula observation and offset analysis for this
+        component comparison only. No public or integrated speed claim.
   - id: "LDG-3376"
     title: "Admit and rebuild genuine signal wrappers"
     workstream: 86
