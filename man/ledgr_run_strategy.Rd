@@ -25,7 +25,10 @@ identity, not safety. Stored source hash mismatches abort even when
 \item{sweep_id}{Saved sweep identifier.}
 }
 \value{
-A \code{ledgr_extracted_strategy} object, a list with fields:
+A \code{ledgr_extracted_strategy} object. Only run records include
+\code{strategy_params}, \code{strategy_params_hash}, \code{R_version} and
+\code{dependency_versions}. Both readers report direct research requirements
+in \code{strategy_record$requirements}. The fields are described below.
 \describe{
 \item{run_id, sweep_id}{The requested identifier, named for its store record.}
 \item{strategy_source_text}{Stored strategy source text, or \code{NA} if no

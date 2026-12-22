@@ -712,3 +712,110 @@ They match after normalizing line endings and trailing blank lines.
 verified all three articles. The report-only governance scan processed
 the amended packet. It reports repository-wide structural drift against
 its historical baseline. The WS86 result makes no release check claim.
+
+## WS87 inspection and promotion, 2026-12-22
+
+Product and tests at `c1054692`, base `83e3c20e`. Windows R 4.6.1.
+Use the WS86 installed-arm commands from the package root with the
+candidate first in R_LIBS. Set LEDGR_INTERNAL_DEBUG=1 before loading.
+The eight topics candidate-evidence, execution-and-feature-identity,
+fills-and-sweep-restoration, persistence-run-discovery,
+promotion-commit-and-audit, strategy-provenance, strategy-reproducibility
+and verification-store-and-codebase-gates passed 1,829 expectations.
+Both that run and the subsequent 310-expectation promotion and
+provenance run used the same installed executable code as c1054692.
+The latter added the real interrupt and scheduled retry test. The final
+condition reference was a help-only edit. These counts overlap.
+
+- In four fresh installed processes run `Rscript --vanilla handoff.R <dir> write`,
+  then `read`, `repeat` and `ascii` with the same initially empty absolute scratch
+  directory. Use LC_ALL=English_United States.utf8 for the first three
+  and LC_ALL=C for the fourth. The script creates disposable 1.0 and 2.0
+  research packages in that directory. Only the closed DuckDB file is
+  moved. A separate local RDS supplies an already constructed experiment
+  for the missing-B check. No installed research package is needed.
+- The recipient opened eleven saved sweeps before any committed run.
+  Inspection, printing, ordering and selection made zero calls to all six
+  traced boundaries (parse, build, requirements, providers, strategy call,
+  fold). Markers for script evaluation, function execution and package load
+  stayed absent. Missing package and invalid provider refused before parse.
+  Three hash-valid bad definitions reached parse and none reached build.
+  The source call was rejected and its script ran only as a positive control.
+  Both readers recovered the stored marker function without firing it.
+  The ordinary, signal and non-ASCII cases reproduced text, records and
+  digest. In C both readers inspected UTF-8 data and recovered ASCII,
+  refusing trusted non-ASCII with the encoding condition.
+- Before the UTF-8 correction, the author's unmarked native text and
+  DuckDB's marked text had identical bytes but different serialized hashes.
+  Marking before admission fixes both stores. This changes the source hash,
+  effective digest and derived keys for affected definitions. ASCII identity,
+  schema 131, sweep 8, promotion v4 and the seed rule stand. No old reader.
+- Promotion checked equality, both directions across an empty package set,
+  provider-only and version-only changes, missing A and missing B.
+  Each fresh success called the fold once, parsed and built no strategy,
+  retained the selected seed and recorded both identities. Version 2.0
+  filled four units where 1.0 had selected two. Only the supplied package
+  ran. The topic checks also isolate wrapper quantities with no parent,
+  a changed schedule, different selection views and notes, unaudited
+  terminal evidence and a failed audit write. A damaged DONE completion
+  with an equal audit returned successfully before LDG-3380. It now refuses.
+- Run `inert.R`, `versions.R` and `economics.R candidate`. The stored-path
+  control, eight version refusals, five negative controls and frozen economic
+  records passed. Before review, with debug off, `counts.R <scratch.csv>` reproduced
+  `counts-86.csv` byte for byte. `tools/debug-comparison.R --lib=<lib>`
+  matched 57 outputs across 12 workloads. No formal timing or H1 attempt.
+  The existing failed timing record stays open under LDG-3385.
+
+### Seven shapes and amended rule 17
+
+1. No frame per element. One parent record supplies source and schedule.
+2. No subset inside an ID loop. A repeated DONE promotion verifies its
+   completion against declared sessions or one distinct bar axis query.
+3. No new per-element parsing. Only explicit trust parses one definition.
+   Printing escapes controls in the source as a vector.
+4. No new row JSON. The new reader does not open candidate, return or
+   trade tables. Sweep reopen shares the same parent checks.
+5. The DONE check adds calendar work on audited repeats because the runner
+   returns early there. It reads no price planes. Fresh promotion and
+   ordinary run repeats do not enter this check. Account for repeat
+   promotion separately at cut close if measuring this added work.
+6. No new pairwise validator. Schedule, parameters and selection checks
+   compare stored records directly.
+7. No writes into environment-held vectors. No pulse or fill change,
+   new mode, worker change, compiled path or new runtime dependency.
+
+### WS87 correction 1
+
+Against c1054692 the only executable change adds two lines to signal
+printing. Both topic files passed with 312 expectations on the corrected
+install. The normal package build including vignettes and R CMD check
+--no-tests --no-manual --no-build-vignettes passed on the pre-review
+product. The earlier build omitting vignettes produced two missing-doc
+warnings. Tests ran separately. The initial full suite on an intermediate
+install saw the two new failures for UTF-8 and changed parameters. The
+topic runs on c1054692 and this correction include both fixes.
+
+Use the four handoff commands above. On the moved store the read process
+repeated inspection, ordering, selection and promotion with the research
+package installed but unloaded. No hook or namespace appeared until
+constructing the experiment with that package. Each promotion checked
+requirements once. The repeat process recreated both selections (one
+originally in memory, one from disk) using the saved ID and the same
+sort. Both preserved the entire audit including timestamp and rechecked
+admission with no fold. The escaped source control includes C1.
+
+Run the extended `counts.R <scratch.csv>` with debug off. Compare with
+[counts-87.csv](counts-87.csv). All shared cells agree with counts-86.
+The two sweep reads parsed zero and one definitions respectively.
+Audited repeat checked one execution admission, one bar axis and one
+completion, with zero folds. It serialized nine summary records (one
+selection plus eight rows). This inherited per-row work scales with the
+selection view. Include it and the new clock check in LDG-3385 attribution
+for repeated promotion, outside the frozen cells.
+
+For the identity control, on the installed WS86 arm run an ordinary
+strategy containing the literal `"caf\u00e9"` in a native UTF-8 session
+and close the file. Both that arm and WS87 reject inspection of the
+WS86 record with ledgr_strategy_hash_mismatch. On WS87 the same ID
+and function refuse with ledgr_run_hash_mismatch. The handoff proves
+the repaired writer's round trip. No old-format fallback.

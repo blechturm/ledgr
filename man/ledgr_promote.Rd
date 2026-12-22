@@ -19,7 +19,7 @@ ledgr_promote(
 
 \item{run_id}{Non-empty run identifier for the committed run.}
 
-\item{note}{Optional plain-text note. Stored by the promotion-context ticket.}
+\item{note}{Optional plain-text note included in the original selection audit.}
 
 \item{require_same_snapshot}{Logical. If \code{TRUE}, require the candidate
 provenance snapshot hash to match \code{exp}. Defaults to \code{TRUE}; train/test
@@ -70,6 +70,9 @@ the sweep or walk-forward session with this ledgr version.
 \section{Repeating a promotion}{
 
 Use the same selection, note and experiment for an existing promotion.
+To repeat after reopening, save the sweep under its original ID and
+select from the same rows in the same order. Changing the sweep ID or
+dropping its metadata changes the selection evidence.
 The original audit is preserved. Choose a fresh run ID for a different
 selection or if a completed run has no audit. Only the supplied
 experiment's strategy executes. A changed strategy warns and the audit

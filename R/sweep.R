@@ -714,7 +714,7 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
 #' @param exp A `ledgr_experiment`.
 #' @param candidate A `ledgr_sweep_candidate`.
 #' @param run_id Non-empty run identifier for the committed run.
-#' @param note Optional plain-text note. Stored by the promotion-context ticket.
+#' @param note Optional plain-text note included in the original selection audit.
 #' @param require_same_snapshot Logical. If `TRUE`, require the candidate
 #'   provenance snapshot hash to match `exp`. Defaults to `TRUE`; train/test
 #'   promotion must opt into cross-snapshot execution with `FALSE`.
@@ -755,6 +755,9 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
 #'
 #' @section Repeating a promotion:
 #' Use the same selection, note and experiment for an existing promotion.
+#' To repeat after reopening, save the sweep under its original ID and
+#' select from the same rows in the same order. Changing the sweep ID or
+#' dropping its metadata changes the selection evidence.
 #' The original audit is preserved. Choose a fresh run ID for a different
 #' selection or if a completed run has no audit. Only the supplied
 #' experiment's strategy executes. A changed strategy warns and the audit

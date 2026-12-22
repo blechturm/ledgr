@@ -424,6 +424,10 @@ test_that("a sweep alone carries a readable strategy and its reusable schedule",
     expect_identical(info$strategy_record$kind, if (key == "ordinary") "function" else "signal")
     expect_output(print(info), if (key == "ordinary") "stats::median" else "long 2")
     expect_output(print(info), "function (ctx", fixed = TRUE)
+    if (key == "signal") {
+      expect_output(print(info), "Signal function.*Receives ctx only")
+      expect_output(print(info), "Ineligible holdings.*Keep their current quantity")
+    }
     recovered <- ledgr::ledgr_sweep_strategy(snapshot, key, trust = TRUE)
     again <- ledgr::ledgr_experiment(snapshot, recovered$strategy_function, schedule = recovered$strategy_schedule,
       opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())

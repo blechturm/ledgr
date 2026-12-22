@@ -1,9 +1,9 @@
-# WS87. Rscript --vanilla handoff.R <empty scratch directory> write|read|ascii
+# WS87. Rscript --vanilla handoff.R <empty scratch directory> write|read|repeat|ascii
 # Fresh installed processes in order. The author alone has package version 1.
 library(ledgr)
 args <- commandArgs(TRUE)
 box <- normalizePath(args[1], winslash = "/", mustWork = TRUE)
-mode <- match.arg(args[2], c("write", "read", "ascii"))
+mode <- match.arg(args[2], c("write", "read", "repeat", "ascii"))
 marker <- file.path(box, "pulse")
 hook <- file.path(box, "loaded")
 script <- file.path(box, "research.R")
@@ -54,13 +54,13 @@ if (mode == "write") {
   writeLines(sprintf("file.create(%s)", deparse(marker)), script)
   wrong <- sprintf("source(%s)", deparse(script))
   changes <- list(broken = "function(", extra = paste("function(ctx, params) 1;", wrong),
-    effect = wrong, controls = "bad\033[31m\r\a\t\177", badprovider = "function(")
+    effect = wrong, controls = paste0("bad\033[31m\r\a\t\177", "\u009b"), badprovider = "function(")
   for (id in names(changes)) {
     ledgr_sweep_save(ledgr_sweep(make(plain), data.frame(goal = 1:2), seed = 41L), s, id)
     old <- DBI::dbGetQuery(con, "SELECT strategy_identity_json FROM sweeps WHERE sweep_id=?", params = list(id))
     data <- ledgr:::ledgr_json_read_config(old$strategy_identity_json)
     before <- data$identity
-    data$record$text_hash <- digest::digest(changes[[id]], algo = "sha256")
+    data$record$text_hash <- digest::digest(enc2utf8(changes[[id]]), algo = "sha256")
     if (id == "badprovider") data$record$providers <- list(median = "utils")
     data$identity <- ledgr:::ledgr_strategy_identity(data$record)
     DBI::dbExecute(con, "UPDATE sweeps SET strategy_source=?, strategy_identity_json=?,
@@ -103,6 +103,24 @@ for (name in targets) {
     tracer = substitute(counts[k] <<- counts[k] + 1L, list(k = name))))
 }
 con <- ledgr:::get_connection(s)
+if (mode == "repeat") {
+  # No serialized candidate. Rebuild the same selection in a fresh process.
+  b <- make(plain)
+  for (id in c("equal", "memory")) {
+    prior <- ledgr_run_promotion_context(b, id)
+    sw <- ledgr_sweep_open(s, prior$source_sweep$sweep_id)
+    pick <- ledgr_candidate(sw[order(-sw$total_return), ], 1L)
+    before <- counts
+    bt <- ledgr_promote(b, pick, id)
+    stopifnot(identical(ledgr_promotion_context(bt), prior),
+      identical(counts[1:2], before[1:2]), counts[3] == before[3]+1L,
+      identical(counts[5:6], before[5:6]))
+    close(bt)
+  }
+  ledgr_snapshot_close(s)
+  cat("FRESH REPEAT PASS\n")
+  quit("no")
+}
 stopifnot(!nrow(DBI::dbGetQuery(con, "SELECT * FROM runs")), !length(find.package("ws87research", quiet = TRUE)))
 ids <- ledgr_sweep_list(s)$sweep_id
 stopifnot(length(ids) == 11L)
@@ -114,7 +132,8 @@ for (id in ids) {
   invisible(capture.output(print(sw)))
   picks[[id]] <- ledgr_candidate(sw[order(-sw$total_return), ], 1L)
   stopifnot(info$hash_verified, is.null(info$strategy_function), sum(shown == "Stored source:") == 1L)
-  if (id == "controls") stopifnot(any(grepl("\\x1b", shown, fixed = TRUE)), !any(grepl("[[:cntrl:]]", shown)))
+  if (id == "controls") stopifnot(any(grepl("\\x1b", shown, fixed = TRUE)),
+                                  any(grepl("\\x9b", shown, fixed = TRUE)), !any(grepl("[[:cntrl:]]", shown)))
 }
 stopifnot(all(counts == 0L), !file.exists(marker), !file.exists(hook))
 print(counts)
@@ -160,7 +179,8 @@ promote <- function(ex, pick, id, differences, qty) {
   stopifnot(n == as.integer(length(differences) > 0L), identical(differences, audit$strategy_differences),
     identical(audit$selected_strategy$digest, pick$provenance$strategy_hash),
     identical(audit$executed_strategy$digest, ledgr_run_strategy(s, id)$strategy_identity),
-    identical(counts[1:2], before[1:2]), counts[5] > before[5], counts[6] == before[6]+1L,
+    identical(counts[1:2], before[1:2]), counts[3] == before[3]+1L,
+    counts[5] > before[5], counts[6] == before[6]+1L,
     identical(bt$config$engine$seed, pick$execution_seed), identical(ledgr_results(bt, "fills")$qty, qty))
 }
 b <- make(plain)
@@ -174,7 +194,17 @@ prior <- readRDS(file.path(box, "experiment.rds"))
 prior$snapshot <- s
 refuse(ledgr_promote(prior, picks$plain, "missing-b"), "ledgr_strategy_version_mismatch")
 stopifnot(!nrow(DBI::dbGetQuery(con, "SELECT * FROM runs WHERE run_id='missing-b'")))
+# Repeat with A's package installed but deliberately unloaded. A load
+# would leave both a namespace and a file, as constructing B proves.
 install(2L)
+stopifnot(length(find.package("ws87research")) == 1L, !file.exists(hook))
+before <- counts
+sw <- ledgr_sweep_open(s, "private")
+invisible(capture.output(print(sw), print(ledgr_sweep_strategy(s, "private"))))
+selected <- ledgr_candidate(sw[order(-sw$total_return), ], 1L)
+stopifnot(identical(before, counts))
+promote(b, selected, "installed-a", c("requirements", "text_hash"), 2)
+stopifnot(!file.exists(hook), !"ws87research" %in% loadedNamespaces())
 b2 <- make(private)
 stopifnot(file.exists(hook))
 refuse(ledgr_sweep_strategy(s, "private", TRUE), "ledgr_strategy_version_mismatch")
@@ -190,6 +220,10 @@ attr(environment(fn), "ledgr_providers") <- list()
 b3 <- make(fn)
 promote(b3, picks$provider, "provider-only", "providers", 2)
 stopifnot(!file.exists(marker))
+# The saved ID defaults to the in-memory ID. Repeat from disk next session.
+sw <- ledgr_sweep(b, data.frame(goal = 1:2), seed = 41L)
+ledgr_sweep_save(sw, s)
+promote(b, ledgr_candidate(sw[order(-sw$total_return), ], 1L), "memory", character(), 2)
 source(script)
 stopifnot(file.exists(marker), file.remove(marker))
 ledgr_snapshot_close(s)

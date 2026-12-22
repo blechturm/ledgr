@@ -11222,6 +11222,12 @@ cuts:
       reproduction and session identities. Old, missing or inconsistent
       markers refuse by class before use. Rebuild disposable fixtures per arm.
       One private lake rebuild at final format and data freeze only.
+      WS87, LDG-3379, c1054692. For non-ASCII definitions mark native
+      UTF-8 before hashing to match the text returned by DuckDB. This
+      repairs the WS86 writer within the pinned v1 identity rule and
+      changes affected text hashes, digests and derived keys. No schema
+      change or dual reader. Rebuild affected pre-release fixtures.
+      ASCII identifiers and the seed rule are unchanged.
     comparison: >-
       Prove byte-identical economics for unchanged admitted behaviour and
       actual seeds. Compare orders, events, fills, times, positions, cash,

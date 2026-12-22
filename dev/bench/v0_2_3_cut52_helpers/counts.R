@@ -18,6 +18,9 @@ targets <- c("strategy_preflight","strategy_source_info","strategy_register","re
              "sweep_provenance","sweep_candidate_execution","parallel_worker_setup",
              "walk_forward_candidate_key","candidate_reproduction_key","promotion_identity_check",
              "fold_envelope","deparse_one","json_read_nested","json_read_config")
+ws87 <- "ledgr_sweep_strategy" %in% getNamespaceExports("ledgr")
+if (ws87) targets <- c(targets, "candidate_summary_record", "run_completion_validate",
+                        "sweep_strategy_record", "bar_axis", "availability_session_source")
 targets <- intersect(paste0("ledgr_",targets),ls(ns,all.names=TRUE))
 counts <- setNames(integer(length(targets)),targets)
 for (name in targets) {
@@ -51,6 +54,12 @@ report <- rbind(
   measure("promote",close(ledgr_promote(ex,chosen,run_id="promoted"))),
   measure("walk",wf <- ledgr_walk_forward(ex,grid[2:4,,drop=FALSE],folds,ledgr_rule_argmax("annualized_return"))))
 invisible(lapply(wf$test_runs,close))
+if (ws87) {
+  report <- rbind(report,
+    measure("sweep_inspect", ledgr_sweep_strategy(s, "saved")),
+    measure("sweep_trust", ledgr_sweep_strategy(s, "saved", trust = TRUE)),
+    measure("promotion_repeat", close(ledgr_promote(ex, chosen, run_id = "promoted"))))
+}
 # Compare stored UTF-8 bytes for the same eight rows. Exclude database
 # allocation, row metadata and unrelated parent fields from this projection.
 con <- ledgr:::get_connection(s)
@@ -67,6 +76,20 @@ if ("ledgr_strategy_check" %in% targets) {
     value <- report$calls[report$operation==op & report$fn==paste0("ledgr_",fn)]
     stopifnot(length(value)==1L)
     value
+  }
+  if (ws87) {
+    stopifnot(calls("sweep_inspect","strategy_parse_definition")==0L,
+              calls("sweep_inspect","strategy_requirements")==0L,
+              calls("sweep_trust","strategy_parse_definition")==1L,
+              calls("sweep_trust","strategy_build")==1L,
+              calls("promotion_repeat","candidate_summary_record")==nrow(sw)+1L,
+              calls("promotion_repeat","run_completion_validate")==1L,
+              calls("promotion_repeat","strategy_check")==1L,
+              calls("promotion_repeat","fold_envelope")==0L)
+    prior <- read.csv(file.path(folder,"counts-86.csv"))
+    shared <- report[report$operation %in% prior$operation & report$fn %in% prior$fn,]
+    rownames(shared) <- NULL
+    stopifnot(identical(shared, prior))
   }
   stopifnot(length(fields)==2L,calls("construct","strategy_admit")==1L,
             calls("inspect","strategy_parse_definition")==0L,

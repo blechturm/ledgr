@@ -2706,6 +2706,9 @@ standard method dispatch keep their existing rules.
   run. Recover the shared declaration separately from the parameters
   and seed of a selected row. Sweep display and save help disclose the
   private code, settings and literals that travel with the file.
+  Signal inspection labels the inner function as receiving only `ctx`,
+  shows all three quantities and explains that ineligible positions keep
+  their current quantity.
 - With `trust = TRUE`, after integrity checks verify direct versions and
   providers, then parse. Require exactly one function definition before
   evaluation. Recovery rebuilds bindings and signal settings without calling

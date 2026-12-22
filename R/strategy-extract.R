@@ -100,7 +100,10 @@ ledgr_strategy_extract_warnings <- function(level, source_available) {
 #'   identity, not safety. Stored source hash mismatches abort even when
 #'   `trust = FALSE`.
 #'
-#' @return A `ledgr_extracted_strategy` object, a list with fields:
+#' @return A `ledgr_extracted_strategy` object. Only run records include
+#' `strategy_params`, `strategy_params_hash`, `R_version` and
+#' `dependency_versions`. Both readers report direct research requirements
+#' in `strategy_record$requirements`. The fields are described below.
 #' \describe{
 #'   \item{run_id, sweep_id}{The requested identifier, named for its store record.}
 #'   \item{strategy_source_text}{Stored strategy source text, or `NA` if no
@@ -301,7 +304,7 @@ print.ledgr_extracted_strategy <- function(x, ...) {
     encodeString(as.character(val[[1]]), quote = "")
   }
   line <- function(label, field) {
-    cat(sprintf("%-20s%s\n", paste0(label, ":"), field))
+    cat(sprintf("%-21s%s\n", paste0(label, ":"), field))
   }
   cat("ledgr Extracted Strategy\n")
   cat("========================\n\n")
@@ -309,6 +312,8 @@ print.ledgr_extracted_strategy <- function(x, ...) {
   record <- x$strategy_record
   line("Kind", encodeString(record$kind %||% value("strategy_type")))
   if (identical(record$kind, "signal")) {
+    line("Signal function", "Receives ctx only")
+    line("Ineligible holdings", "Keep their current quantity")
     line("Signal quantities", sprintf("long %.17g, flat %.17g, short %.17g",
                                       record$long_qty, record$flat_qty, record$short_qty))
   }
