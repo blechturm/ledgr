@@ -12786,6 +12786,13 @@ workstreams:
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3375 and before workstream 86", reason: "Separate MASK-1 and SOURCE-1 witnesses, safe lookup and round trips, admissible corpus, immutable oracles and executable timing controls before activation."}
+    close_review: >-
+      Round 1, fresh Claude CLI Opus 5.5, 8677f34a with evidence at
+      67d3422e. CHANGES_REQUIRED, NEEDS_TYPE_2 on F3. See
+      [ws85_close_review.md](ws85_close_review.md). Reproduced F1 and F3,
+      confirmed F2 by inspection. Pause for maintainer disposition on
+      formulas and quoted names before corrections and focused re-review.
+      No intermediate acceptance. WS86 has not started.
   - id: 86
     name: "Bind effective execution to every durable identity"
     cut: 52
@@ -23842,7 +23849,7 @@ tickets:
   - id: "LDG-3373"
     title: "Freeze base oracles and the strict timing protocol"
     workstream: 85
-    status: "complete"
+    status: "in_progress"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -23903,7 +23910,7 @@ tickets:
   - id: "LDG-3374"
     title: "Resolve real bindings before reading them and refuse hidden inputs"
     workstream: 85
-    status: "complete"
+    status: "in_progress"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3373"]
@@ -23942,7 +23949,7 @@ tickets:
   - id: "LDG-3375"
     title: "Verify executable source and freeze provider evidence"
     workstream: 85
-    status: "complete"
+    status: "in_progress"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3374"]
