@@ -12852,6 +12852,19 @@ workstreams:
       CHANGES_REQUIRED in [ws85_close_review_2.md](ws85_close_review_2.md).
       Correction 1 at 2e8e2df5 addresses slots, sequential assignments,
       shadowed formulas, recursion and evidence retention.
+      Round 3, fresh Claude CLI Fable 5.2 high, 09d77b48,
+      CHANGES_REQUIRED in [ws85_close_review_3.md](ws85_close_review_3.md).
+      Correction 2 at 717ddeed covers eager argument evaluation, shadowed
+      control syntax and the revised seven-shape walk.
+    before_activation: >-
+      Before LDG-3377 conversion obtain maintainer disposition of the 48
+      classified cases in corpus-85-r4.csv and the test limits in the
+      inventory, including numeric function slots and uncertain writes.
+      See ws85_close_review_2.md finding 7 and ws85_close_review_3.md
+      on the observed baseenv()$getOption and baseenv()[[".Options"]]
+      reads. They remain outside the closed SR6 spelling list pending
+      maintainer disposition. Do not silently extend the rule. Keep the
+      seven same-ID restart controls and the overlapping observer.
   - id: 86
     name: "Bind effective execution to every durable identity"
     cut: 52
@@ -24079,6 +24092,8 @@ tickets:
         for changed expectations, controls and evidence limits.
         Correction 1 at 2e8e2df5 passed 975 expectations in the same five
         topics and repeated expression, boundary and frozen checks.
+        Correction 2 at 717ddeed passed the same checks and 1019
+        expectations, with zero warnings, failures or skips.
   - id: "LDG-3375"
     title: "Verify executable source and freeze provider evidence"
     workstream: 85
@@ -24178,6 +24193,8 @@ tickets:
         Correction 1 at 2e8e2df5 adds the 715 inventory, reruns both
         provider orders, both locale matrices and the component study.
         See inventory-85-r4.csv and the -c1 records in the same folder.
+        Correction 2 at 717ddeed repeats those controls, extends the
+        inventory to 733 and retains the -c2 component and profile data.
   - id: "LDG-3376"
     title: "Admit and rebuild genuine signal wrappers"
     workstream: 86

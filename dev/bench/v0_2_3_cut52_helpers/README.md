@@ -332,8 +332,8 @@ Show matched work, calls and costs on every affected path at activation,
 including setup outside the gate clocks. Never count re-admission as free.
 
 The seven shapes above apply with these changes. **Quadratic validators**
-has no argument queue. Scope propagates names through lexical frames and
-checks possible local quotation bindings only for bare quotation. Parsing
+has no argument queue. Scope propagates names through lexical frames.
+The current shadowing checks are detailed under correction 2. Parsing
 and formatting are per definition, with no row frames, ID scans, JSON,
 market-sized validators or writes to pulse buffers. No user binding is
 cached. Under amended rule 17, no per-pulse or per-fill code changes.
@@ -383,3 +383,46 @@ hook on a timed pass. Maximum warm ratio 0.639 rounded up. Medians in
 microseconds in the table's order, public/internal, were 2489/1153,
 4485/1856, 9555/3856, 5587/2268, 1772/944, 1476/782, 2064/1036 and
 627642/17924. The pre-activation and integrated cost obligations stand.
+
+### Correction 2 after focused review, 717ddeed
+
+See [round 3](../../../inst/design/ledgr_v0_2_3_spec_packet/ws85_close_review_3.md).
+The same five installed strategy topics passed 1019 expectations with
+no failures, warnings or skips. Repeated both provider orders, eight
+locale cases, four economic pairs, 37 boundaries and six frozen definitions.
+All passed. Scoped preparation still has no caller on a public path.
+
+The 588 sources retain the same 48 classifications. The 639 sources
+retain the same tiers. In inventory-85-r4.csv the correction2 rows add
+18 inputs to the prior 715 without changing the prior tiers. Eight
+admissions and ten hazard refusals in test-strategy-reproducibility.R
+at :978–985, :994–1001 and :1013–1014. The historical public scanner
+warns for local ~, <- and = redefinitions. Unknown promises cannot
+establish a definite write. Move the assignment before the call. See
+WS85 before_activation for maintainer dispositions.
+
+1. **One-row frame per element, bound at the end.** No rows in admission.
+2. **Full-table subset inside a loop over ids.** No tables or ID loops.
+3. **Per-element parsing or formatting where a vectorised call exists.**
+   One source round trip per definition.
+4. **Per-row JSON on repetitive strings.** No JSON.
+5. **Work computed and discarded, or recomputed on every call.** The
+   check for shadowed quotation, formulas, control operators and eager
+   primitives now collects potential bindings once per inspected frame.
+   The set lives only for that admission. No cached workspace values.
+6. **Quadratic validators.** No cross-product or call-site proof queue.
+   Each potential-binding scan stops at nested functions. The analysis
+   cost depends on source size and lexical depth.
+7. **Scalar writes into an environment-held vector.** Short name lists
+   grow within lexical frames. No market data or pulse-buffer writes.
+
+Amended rule 17 holds. No fold, per-pulse or per-fill code changed.
+
+Same component and profile commands, -c2 records. In the table's order,
+median public/internal microseconds were 2315/1176, 4362/2111, 9665/4092,
+5113/2971, 1943/830, 1651/629, 2163/938 and 612776/14796. No slower
+pair. Maximum warm ratio 0.626 rounded up. Achieved 62.2–68.0 samples/s
+and the same product call counts as correction 1. Complete re-admission
+1410 versus old rebuild 1038 microseconds remains a comparison of
+different operations. WS87 must demonstrate the actual trusted path
+offset with all checks in place. No activation or public speed claim.
