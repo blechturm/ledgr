@@ -1,91 +1,90 @@
-# Static admission, before fingerprinting. A scope records bindings known at
-# the current statement. Function arguments are promises: seeing a formal
-# does not by itself prove that R will stop there in function position.
+# Static admission before fingerprinting. Values need definite bindings.
+# Calls can skip non-functions, including arguments supplied by dispatch.
 ledgr_strategy_scope <- function(definition) {
-  calls <- values <- ambiguous <- dynamic <- strings <- character()
-  packages <- exports <- operators <- character()
-  obligations <- list()
+  calls <- fallbacks <- values <- ambiguous <- dynamic <- strings <- character()
+  packages <- exports <- operators <- model <- ambient <- character()
   qualified_functions <- list()
+  defaults <- list()
   functionals <- ledgr_strategy_functionals()
   mutations <- character()
   supers <- FALSE
+  direct <- c(".GlobalEnv", ".Options", "globalenv", "pos.to.env", "getOption", "options")
 
-  # A local callable can be used as a value, but if the implementation
-  # calls a formal we must also know every invocation of that callable.
-  use <- function(name, frame, call = FALSE, site = NULL) {
+  # Record the frames of a call, not its arguments. A nested function
+  # can run after a later assignment has changed its outer binding.
+  use <- function(name, frame, call = FALSE, slot = FALSE) {
+    if (name %in% direct) ambient <<- c(ambient, name)
+    if (call) {
+      if (slot) frame$slots <- c(frame$slots, name)
+      if (name %in% frame$functions) frame$local_calls <- c(frame$local_calls, name)
+      else frame$calls <- c(frame$calls, name)
+      return(invisible(NULL))
+    }
     while (!is.null(frame)) {
-      if (name %in% frame$locals) {
-        child <- frame$functions[[name]]
-        if (!is.null(child)) {
-          if (is.null(site)) child$escaped <- TRUE
-          else child$sites <- c(child$sites, list(site))
-        } else if (call) {
-          if (name %in% frame$args && !name %in% frame$written) {
-            if (!name %in% frame$required) {
-              frame$required <- c(frame$required, name)
-              obligations[[length(obligations) + 1L]] <<- list(frame = frame, name = name)
-            }
-          } else ambiguous <<- c(ambiguous, name)
-        }
-        return(invisible(NULL))
-      }
+      if (name %in% frame$locals) return(invisible(NULL))
       if (name %in% frame$uncertain) ambiguous <<- c(ambiguous, name)
       frame$prior <- c(frame$prior, name)
       frame <- frame$parent
     }
-    if (call) calls <<- c(calls, name) else values <<- c(values, name)
+    values <<- c(values, name)
     invisible(NULL)
   }
 
-  # Only expressions that actually denote functions can discharge an
-  # argument obligation. Bare symbols are checked again at binding time.
-  prove <- function(arg, frame) {
-    if (is.symbol(arg)) {
-      use(as.character(arg), frame, TRUE)
-      return(TRUE)
-    }
-    if (!is.call(arg)) return(FALSE)
-    if (identical(arg[[1L]], quote(`function`))) return(TRUE)
-    if (!identical(arg[[1L]], quote(`::`)) || length(arg) != 3L) return(FALSE)
-    qualified_functions[[length(qualified_functions) + 1L]] <<- arg
-    TRUE
-  }
-
-  scope <- function(expr, parent, assigned = FALSE, site = NULL) {
+  scope <- function(expr, parent) {
     f <- new.env(parent = emptyenv())
     f$parent <- parent
-    f$args <- f$locals <- names(expr[[2L]])
-    f$functions <- list()
-    f$escaped <- !assigned && is.null(site)
-    f$sites <- if (is.null(site)) list() else list(site)
     f$expr <- expr
-    f$prior <- character()
+    f$locals <- names(expr[[2L]])
     for (i in seq_along(expr[[2L]])) {
-      if (!identical(expr[[2L]][[i]], quote(expr = ))) visit(expr[[2L]][[i]], f)
+      if (!identical(expr[[2L]][[i]], quote(expr = ))) {
+        default <- expr[[2L]][[i]]
+        defaults[[length(defaults) + 1L]] <<- default
+        visit(default, f)
+      }
     }
     visit(expr[[3L]], f, TRUE)
-    f
+    if (length(f$slots)) {
+      dynamic <<- c(dynamic, intersect(f$slots, f$dynamic_slots))
+      for (name in intersect(f$slots, names(f$qualified_slots))) {
+        qualified_functions <<- c(qualified_functions, f$qualified_slots[[name]])
+      }
+      if (!is.null(parent)) parent$slots <- c(parent$slots, setdiff(f$slots, f$locals))
+    }
+    # A prior local function is certain only if never invalidated. Keep
+    # free calls distinct from calls with a possible in-definition binding.
+    outside <- unique(c(f$calls, intersect(f$local_calls, f$nonfunctions)))
+    maybe <- outside[outside %in% c(f$locals, f$uncertain)]
+    free <- outside[!outside %in% maybe]
+    if (is.null(parent)) {
+      calls <<- c(calls, free)
+      fallbacks <<- c(fallbacks, maybe, f$fallbacks)
+    } else {
+      for (name in free) use(name, parent, TRUE)
+      for (name in unique(c(maybe, f$fallbacks))) {
+        if (name %in% parent$functions) parent$local_calls <- c(parent$local_calls, name)
+        else parent$fallbacks <- c(parent$fallbacks, name)
+      }
+    }
+    invisible(NULL)
   }
 
-  write <- function(name, f, certain, child = NULL) {
-    if (name %in% f$prior || name %in% f$required) ambiguous <<- c(ambiguous, name)
-    if (!is.null(f$functions[[name]])) {
-      if (!certain || is.null(child)) ambiguous <<- c(ambiguous, name)
-      f$functions[[name]] <- NULL
-    }
-    if (certain) {
-      f$locals <- c(f$locals, name)
-      if (!is.null(child)) f$functions[[name]] <- child
-    } else if (!name %in% f$locals) f$uncertain <- c(f$uncertain, name)
-    f$written <- c(f$written, name)
+  write <- function(name, f, certain, callable = FALSE, qualified = FALSE) {
+    if (name %in% f$prior) ambiguous <<- c(ambiguous, name)
+    if (!callable) {
+      f$nonfunctions <- c(f$nonfunctions, name)
+      if (!qualified) f$dynamic_slots <- c(f$dynamic_slots, name)
+      if (name %in% f$functions) f$functions <- setdiff(f$functions, name)
+    } else if (certain) f$functions <- c(f$functions, name)
+    if (certain) f$locals <- c(f$locals, name)
+    else if (!name %in% f$locals) f$uncertain <- c(f$uncertain, name)
   }
 
   # A branch has its own definite assignments only until the join.
   # The R frame itself is shared, so record all possible writes there.
-  branch <- function(x, f) {
+  branch <- function(x, f, formula) {
     before <- f$locals
     known <- f$functions
-    visit(x, f, TRUE)
+    visit(x, f, TRUE, formula)
     introduced <- setdiff(f$locals, before)
     f$uncertain <- c(f$uncertain, introduced)
     f$locals <- before
@@ -93,8 +92,60 @@ ledgr_strategy_scope <- function(definition) {
     introduced
   }
 
-  visit <- function(x, f, certain = FALSE) {
-    if (is.symbol(x)) return(use(as.character(x), f))
+  # Literal operands still participate in the all-text safety scan. Only
+  # bquote interpolations re-enter ordinary lexical analysis.
+  literal <- function(x, f, interpolate) {
+    if (is.symbol(x)) {
+      name <- as.character(x)
+      if (name %in% c(".GlobalEnv", ".Options")) ambient <<- c(ambient, name)
+    } else if (is.character(x)) strings <<- c(strings, x)
+    else if (is.call(x) || is.pairlist(x)) {
+      if (is.call(x) && identical(x[[1L]], quote(`::`)) && length(x) == 3L &&
+          is.character(x[[3L]]) && x[[3L]] %in% c(".GlobalEnv", ".Options")) {
+        ambient <<- c(ambient, x[[3L]])
+      }
+      eval_args <- interpolate && is.call(x) && is.symbol(x[[1L]]) &&
+        as.character(x[[1L]]) %in% c(".", "..")
+      for (i in seq_along(x)) {
+        if (identical(x[[i]], quote(expr = ))) next
+        if (eval_args && i > 1L) visit(x[[i]], f)
+        else literal(x[[i]], f, interpolate)
+      }
+    }
+    invisible(NULL)
+  }
+
+  # A default or nested closure may be forced after a later assignment.
+  # Only scan for potential shadowing when a bare quotation actually occurs.
+  binds <- function(x, name) {
+    if (is.call(x)) {
+      op <- x[[1L]]
+      if (identical(op, quote(`function`))) return(FALSE)
+      if (is.symbol(op) && as.character(op) %in% c("<-", "=", "for") &&
+          length(x) >= 2L && identical(x[[2L]], as.name(name))) return(TRUE)
+      if (identical(op, quote(quote)) || identical(op, quote(base::quote))) return(FALSE)
+    } else if (!is.pairlist(x)) return(FALSE)
+    for (i in seq_along(x)) {
+      if (!identical(x[[i]], quote(expr = )) && binds(x[[i]], name)) return(TRUE)
+    }
+    FALSE
+  }
+  is_local <- function(name, f) {
+    while (!is.null(f)) {
+      if (name %in% c(f$locals, f$uncertain) || binds(f$expr[[2L]], name) ||
+          binds(f$expr[[3L]], name)) return(TRUE)
+      f <- f$parent
+    }
+    FALSE
+  }
+
+  visit <- function(x, f, certain = FALSE, formula = FALSE) {
+    if (is.symbol(x)) {
+      name <- as.character(x)
+      if (!formula || name %in% c(".GlobalEnv", ".Options")) return(use(name, f))
+      model <<- c(model, name)
+      return(invisible(NULL))
+    }
     if (!is.call(x)) {
       if (is.character(x)) strings <<- c(strings, x)
       return(invisible(NULL))
@@ -103,16 +154,11 @@ ledgr_strategy_scope <- function(definition) {
     n <- length(x)
     if (is.symbol(op)) {
       head <- as.character(op)
-      use(head, f, TRUE, list(node = x, frame = f))
+      use(head, f, TRUE)
     } else {
       head <- ledgr_strategy_call_head_name(x)
       if (is.na(head)) head <- ""
-      if (is.call(op) && identical(op[[1L]], quote(`(`)) &&
-          is.call(op[[2L]]) && identical(op[[2L]][[1L]],quote(`function`))) {
-        use("(", f, TRUE)
-        use("function", f, TRUE)
-        scope(op[[2L]], f, site = list(node = x, frame = f))
-      } else visit(op, f)
+      visit(op, f)
     }
     if (head == "function") {
       scope(x, f)
@@ -125,22 +171,33 @@ ledgr_strategy_scope <- function(definition) {
       else {
         packages <<- c(packages, pkg)
         exports <<- c(exports, symbol)
+        if (pkg == "base" && symbol %in% direct) ambient <<- c(ambient, symbol)
         operators <<- c(operators, head)
       }
       return(invisible(NULL))
     }
+    quotation <- head %in% c("quote", "bquote", "base::quote", "base::bquote")
+    if (quotation && (startsWith(head, "base::") || !is_local(head, f))) {
+      # Resolution must still verify the unqualified head against base.
+      quasi <- head %in% c("bquote", "base::bquote")
+      if (quasi) {
+        matched <- tryCatch(match.call(base::bquote, x), error = function(e) NULL)
+        if (is.null(matched) || "where" %in% names(matched)) dynamic <<- c(dynamic, head)
+        if ("expr" %in% names(matched)) literal(matched$expr, f, TRUE)
+        if ("splice" %in% names(matched)) visit(matched$splice, f)
+      } else if (n == 2L) literal(x[[2L]], f, FALSE)
+      else dynamic <<- c(dynamic, head)
+      return(invisible(NULL))
+    }
+    if (quotation) formula <- FALSE
     if (head == "{" && n > 1L) {
-      for (i in 2:n) visit(x[[i]], f, certain)
+      for (i in 2:n) visit(x[[i]], f, certain, formula)
       return(invisible(NULL))
     }
     if (head %in% c("<-", "=", "<<-") && n == 3L) {
       lhs <- x[[2L]]
       rhs <- x[[3L]]
-      child <- NULL
-      if (is.call(rhs) && identical(rhs[[1L]], quote(`function`)) && is.symbol(lhs)) {
-        use("function", f, TRUE)
-        child <- scope(rhs, f, assigned = TRUE)
-      } else visit(rhs, f)
+      visit(rhs, f, formula = formula)
       if (head == "<<-") supers <<- TRUE
       if (is.call(lhs)) {
         # Replacement reads the object and invokes the setter, not just
@@ -156,33 +213,35 @@ ledgr_strategy_scope <- function(definition) {
         }
         if (is.symbol(lhs) && as.character(lhs) %in% f$locals) write(as.character(lhs), f, FALSE)
       } else if (is.symbol(lhs) && head != "<<-") {
-        write(as.character(lhs), f, certain, child)
+        qualified <- is.call(rhs) && identical(rhs[[1L]], quote(`::`)) && length(rhs) == 3L
+        if (qualified) f$qualified_slots[[as.character(lhs)]] <- c(f$qualified_slots[[as.character(lhs)]], list(rhs))
+        write(as.character(lhs), f, certain, is.call(rhs) && identical(rhs[[1L]], quote(`function`)), qualified)
       } else if (head != "<<-") dynamic <<- c(dynamic, head)
       return(invisible(NULL))
     }
     if (head == "if" && n >= 3L) {
-      visit(x[[2L]], f)
-      yes <- branch(x[[3L]], f)
+      visit(x[[2L]], f, formula = formula)
+      yes <- branch(x[[3L]], f, formula)
       if (n == 4L) {
-        no <- branch(x[[4L]], f)
+        no <- branch(x[[4L]], f, formula)
         # Both arms assign a value. This proves no callable binding.
         if (certain) f$locals <- c(f$locals, intersect(yes, no))
       }
       return(invisible(NULL))
     }
     if (head == "for" && n == 4L) {
-      visit(x[[3L]], f)
+      visit(x[[3L]], f, formula = formula)
       name <- as.character(x[[2L]])
       locals <- f$locals
       write(name, f, TRUE)
-      branch(x[[4L]], f)
+      branch(x[[4L]], f, formula)
       f$locals <- locals
       if (!name %in% locals) f$uncertain <- c(f$uncertain, name)
       return(invisible(NULL))
     }
     if (head %in% c("while", "repeat")) {
-      if (head == "while") visit(x[[2L]], f)
-      branch(x[[n]], f)
+      if (head == "while") visit(x[[2L]], f, formula = formula)
+      branch(x[[n]], f, formula)
       return(invisible(NULL))
     }
     if (head %in% c("attr<-", "base::attr<-") && n >= 2L && identical(x[[2L]], quote(ctx))) {
@@ -191,42 +250,33 @@ ledgr_strategy_scope <- function(definition) {
     functional <- if (is.symbol(op)) head else sub("^base::", "", head)
     if (functional %in% names(functionals) && n >= 2L) {
       arg <- ledgr_strategy_functional_target(x, functional, functionals[[functional]])
-      if (!prove(arg, f)) dynamic <<- c(dynamic, functional)
+      if (is.symbol(arg)) use(as.character(arg), f, TRUE, slot = TRUE)
+      else if (is.call(arg) && identical(arg[[1L]], quote(`::`)) && length(arg) == 3L) {
+        qualified_functions[[length(qualified_functions) + 1L]] <<- arg
+      } else if (!is.call(arg) || !identical(arg[[1L]], quote(`function`))) {
+        dynamic <<- c(dynamic, functional)
+      }
     }
     if (n > 1L) for (i in 2:n) {
       if (identical(x[[i]], quote(expr = ))) next
-      if (i == 3L && head %in% c("$", "@", "$<-", "@<-")) next
-      visit(x[[i]], f)
+      if (i == 3L && head %in% c("$", "@", "$<-", "@<-")) {
+        if (is.symbol(x[[i]]) && as.character(x[[i]]) %in% c(".GlobalEnv", ".Options")) {
+          ambient <<- c(ambient, as.character(x[[i]]))
+        }
+        next
+      }
+      visit(x[[i]], f, formula = formula || head %in% c("~", "base::~"))
     }
     invisible(NULL)
   }
 
   scope(definition, NULL)
-  # A call site's binding evidence must dominate every call, including
-  # omitted arguments. Reject indirection when we cannot enumerate calls.
-  # Passing a formal through another function adds a new obligation.
-  # Each (frame, formal) is enqueued once, regardless of declaration order.
-  index <- 0L
-  while (index < length(obligations)) {
-    index <- index + 1L
-    f <- obligations[[index]]$frame
-    name <- obligations[[index]]$name
-    if (f$escaped || !length(f$sites) || name %in% f$written) {
-      ambiguous <- c(ambiguous, name)
-      next
-    }
-    template <- eval(f$expr, baseenv())
-    for (site in f$sites) {
-      matched <- tryCatch(match.call(template, site$node), error = function(e) NULL)
-      ok <- if (is.null(matched)) FALSE else if (name %in% names(matched)) {
-        prove(matched[[name]], site$frame)
-      } else {
-        !identical(f$expr[[2L]][[name]], quote(expr = )) && prove(f$expr[[2L]][[name]], f)
-      }
-      if (!ok) ambiguous <- c(ambiguous, name)
-    }
-  }
-  list(calls = unique(calls), values = unique(values), ambiguous = unique(ambiguous),
+  # A separate ordinary use still needs a provider. Conversely, an
+  # ordinary use must not hide a one-sided fallback (e.g. detached stats).
+  optional <- setdiff(fallbacks, c(calls, values))
+  list(calls = unique(c(calls, fallbacks)), values = unique(values), ambiguous = unique(ambiguous),
+       fallbacks = unique(fallbacks), optional = optional, model = unique(model),
+       ambient = unique(ambient), defaults = defaults,
        dynamic = unique(dynamic), strings = unique(strings),
        mutations = mutations, supers = supers, qualified_functions = qualified_functions,
        qualified = list(package = packages, name = exports, operator = operators))

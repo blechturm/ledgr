@@ -659,7 +659,7 @@ test_that("the pulse-seed recipe gives the same results with one and two workers
 
 # LDG-3374. An unproved callable formal used to fall through to an
 # enclosing function and change the target after recovery.
-test_that("a local call is certain at every use or the definition refuses", {
+test_that("uncertain calls require an agreeing fallback or absence on both sides", {
   prepare <- ledgr:::ledgr_strategy_prepare_definition
   pick_qty <- function(...) 2
   trap <- function(ctx, params) {
@@ -667,8 +667,9 @@ test_that("a local call is certain at every use or the definition refuses", {
     c(AAA = tryCatch(g(0), error = function(e) 1))
   }
   expect_identical(trap(NULL, NULL), c(AAA = 2))
+  expect_false(prepare(trap)$preflight$allowed)
   expect_match(prepare(trap)$preflight$reason, "pick_qty", fixed = TRUE)
-  for (fn in list(
+  agreeing <- list(
     function(ctx, params) { weights <- weights(params); weights },
     function(ctx, params) { if (params$v) min <- function(...) 4; min(2, 1) },
     function(ctx, params) { min <- 1; min(2, 1) },
@@ -677,7 +678,26 @@ test_that("a local call is certain at every use or the definition refuses", {
     function(ctx, params) { g <- function(f) f(1); g() },
     function(ctx, params) { g <- function(f) f(1); h <- function(min) g(min); h(0) },
     function(ctx, params) { g <- function(f = 1) f(1); g() },
-    function(ctx, params) { g <- function(f) {f <- 1; f(1)}; g(base::min) },
+    function(ctx, params) { g <- function(f) {f <- 1; f(1)}; g(base::min) }
+  )
+  params <- list(weights = 2, v = FALSE)
+  for (i in seq_along(agreeing)) {
+    fn <- agreeing[[i]]
+    result <- prepare(fn)
+    expect_true(result$preflight$allowed, info = result$preflight$reason)
+    if (i <= 3L) {
+      expect_identical(fn(NULL, params), c(2, 1, 1)[i])
+      expect_identical(result$fn(NULL, params), fn(NULL, params))
+    } else {
+      original <- tryCatch(fn(NULL, params), error = identity)
+      built <- tryCatch(result$fn(NULL, params), error = identity)
+      expect_s3_class(original, "error")
+      expect_identical(class(built), class(original))
+      expect_identical(conditionMessage(built), conditionMessage(original))
+    }
+  }
+  expect_identical(prepare(agreeing[[1L]])$providers, list(weights = "stats"))
+  for (fn in list(
     function(ctx, params) { g <- function(x = ctx$.history) x; g() },
     function(ctx, params) { g <- function(x = Sys.time()) x; g() },
     function(ctx, params) { g <- function(x = set.seed(1)) x; g() },
@@ -685,6 +705,8 @@ test_that("a local call is certain at every use or the definition refuses", {
     function(ctx, params) { g <- function(x = { a <<- 1 }) x; g() },
     function(ctx, params) { g <- function() pick_qty; g() },
     function(ctx, params) { fn <- "min"; lapply(1:2, fn) },
+    function(ctx, params) { fn <- "min"; g <- function() sapply(1:2, fn); g() },
+    function(ctx, params) apply(params$x, 1, "min"),
     function(ctx, params) base::sapply(1:2, FUN = "min"),
     function(ctx, params) match.fun("min"),
     function(ctx, params) Map("min", 1:2),
@@ -715,6 +737,164 @@ test_that("a local call is certain at every use or the definition refuses", {
   expect_identical(rng$preflight$ambient_rng_symbols, "runif")
 })
 
+test_that("a private fallback refuses even when visible callers pass a function", {
+  prepare <- ledgr:::ledgr_strategy_prepare_definition
+  masked <- local({
+    min <- function(...) 99
+    list(
+      function(ctx, params) {
+        g <- function(min, n) if (n == 0) min(2, 1) else Recall(0, n - 1)
+        c(AAA = g(base::max, 1))
+      },
+      function(ctx, params) {
+        format.lot <- function(x, min, ...) min(2, 1)
+        format.lot(1, base::max)
+        c(AAA = format(structure(1, class = "lot"), 0))
+      },
+      function(ctx, params) { g <- function(min) min(2, 1); g(base::max) },
+      function(ctx, params) { if (params$v) min <- base::max; min(2, 1) },
+      function(ctx, params) { g <- function() min(2, 1); min <- 0; g() },
+      function(ctx, params) { min <- function(...) 1; g <- function() min(2, 1); min <- 0; g() }
+    )
+  })
+  for (i in seq_along(masked)) {
+    fn <- masked[[i]]
+    if (i <= 2L) expect_identical(fn(NULL, NULL), c(AAA = 99))
+    result <- prepare(fn)
+    expect_null(result$fn)
+    expect_match(result$preflight$reason, "min masks base::min", fixed = TRUE)
+  }
+  for (fn in list(
+    local({ min <- base::min; function(ctx, params) { min <- 0; min(1, 2) } }),
+    local({ min <- function(...) 99; function(ctx, params) {
+      min <- function(...) 1
+      g <- function(min) min(2, 1)
+      g(0)
+    } }),
+    function(ctx, params) { g <- function(f) Reduce(f, 1:2); g(base::min) },
+    function(ctx, params) { fun <- base::min; sapply(1:2, fun) },
+    function(ctx, params) { g <- function(pi) pi(1); g(base::min) }
+  )) expect_identical(prepare(fn)$fn(NULL, NULL), fn(NULL, NULL))
+  fn <- function(ctx, params) { g <- function(median) median(1:3); g(0) }
+  first <- prepare(fn)
+  expect_identical(first$providers, list(median = "stats"))
+  again <- prepare(first$fn, recorded = first$providers)
+  expect_identical(again$providers, first$providers)
+  expect_identical(again$fn(NULL, NULL), fn(NULL, NULL))
+})
+
+test_that("model columns are reported without lookup and formula code stays inspected", {
+  prepare <- ledgr:::ledgr_strategy_prepare_definition
+  d <- data.frame(y = 1:4, x = c(1, 3, 4, 5), z = factor(c("a", "a", "b", "b")))
+  for (fn in list(
+    function(ctx, params) stats::coef(stats::lm(y ~ x, data = params)),
+    function(ctx, params) stats::coef(stats::lm(y ~ x + z, data = params,
+                                               contrasts = list(z = "contr.sum")))
+  )) {
+    a <- prepare(fn)
+    expect_match(a$preflight$notes, "Model-data names not inspected: y, x", fixed = TRUE)
+    expect_identical(a$providers, list())
+    expect_identical(a$fn(NULL, d), fn(NULL, d))
+  }
+  box <- new.env(parent = baseenv())
+  reads <- 0L
+  makeActiveBinding("column", function() { reads <<- reads + 1L; 9 }, box)
+  fn <- function(ctx, params) stats::model.frame(~ column, data = params)
+  environment(fn) <- box
+  built <- prepare(fn)$fn
+  expect_identical(built(NULL, data.frame(column = 7))$column, 7)
+  expect_error(built(NULL, list()), "column")
+  expect_identical(reads, 0L)
+  expect_identical(fn(NULL, list())$column, 9)
+  expect_identical(reads, 1L)
+  collision <- local({ pi <- 9; function(ctx, params) stats::model.frame(~ pi, data = params)$pi })
+  expect_identical(collision(NULL, list()), 9)
+  expect_identical(prepare(collision)$fn(NULL, list()), base::pi)
+  fn <- function(ctx, params) stats::model.frame(~ median(x), data = params)[[1]]
+  a <- prepare(fn)
+  expect_identical(a$providers, list(median = "stats"))
+  expect_identical(prepare(a$fn, recorded = a$providers)$fn(NULL, d), stats::median(d$x))
+  for (bad in list(
+    local({ median <- function(x) 1; function(ctx, params) ~ median(x) }),
+    function(ctx, params) y ~ no_such_transform(x),
+    function(ctx, params) y ~ (function(x = Sys.time()) x)(z),
+    function(ctx, params) y ~ (function(x) missing_capture)(z),
+    function(ctx, params) y ~ base::Sys.time(),
+    function(ctx, params) stats::lm(y ~ x, data = params, weights = missing_weight),
+    function(ctx, params) subset(params, missing_column > 1)
+  )) expect_false(prepare(bad)$preflight$allowed)
+})
+
+test_that("only base quotation exempts literal operands from lookup", {
+  prepare <- ledgr:::ledgr_strategy_prepare_definition
+  for (fn in list(
+    function(ctx, params) quote(unbound_name),
+    function(ctx, params) base::quote(getOption("ledgr.qty")),
+    function(ctx, params) bquote(unbound_name + .(params$n)),
+    function(ctx, params) base::bquote(list(..(params$x)), splice = TRUE),
+    function(ctx, params) { quote <- function(x) x; base::quote(unbound_name) },
+    function(ctx, params) substitute(params)
+  )) {
+    params <- list(n = 2, x = list(1, 2))
+    expect_identical(prepare(fn)$fn(NULL, params), fn(NULL, params))
+  }
+  for (fn in list(
+    function(ctx, params) { quote <- function(x) x; quote(unbound_name) },
+    function(ctx, params) { g <- function(bquote) bquote(unbound_name); g(identity) },
+    function(ctx, params) bquote(.(missing_capture)),
+    function(ctx, params) base::bquote(list(..(missing_capture)), splice = TRUE),
+    function(ctx, params) bquote(text, splice = missing_capture),
+    function(ctx, params) bquote(text, where = NULL),
+    function(ctx, params) substitute(unbound_name),
+    function(ctx, params) quote(.history),
+    function(ctx, params) { g <- function(x = quote(.history)) x; g() },
+    function(ctx, params) y ~ .history
+  )) expect_false(prepare(fn)$preflight$allowed)
+})
+
+test_that("direct ambient access names the reference and the params remedy before execution", {
+  prepare <- ledgr:::ledgr_strategy_prepare_definition
+  check <- function(fn, name) {
+    a <- prepare(fn)
+    expect_null(a$fn)
+    expect_match(a$preflight$reason, paste("Direct workspace or option access:", name), fixed = TRUE)
+    expect_match(a$preflight$reason, "params", fixed = TRUE)
+  }
+  for (name in c(".GlobalEnv", "globalenv", "pos.to.env", "getOption", "options", ".Options")) {
+    for (ref in list(as.name(name), call("::", as.name("base"), as.name(name)))) {
+      for (expr in list(ref, as.call(list(ref)))) {
+        check(eval(substitute(function(ctx, params) EXPR, list(EXPR = expr))), name)
+      }
+      op <- as.call(list(ref))
+      check(eval(substitute(function(ctx, params) { g <- function(x = OP) x; g() }, list(OP = op))), name)
+      check(eval(substitute(function(ctx, params) { g <- function() OP; g() }, list(OP = op))), name)
+      check(eval(substitute(function(ctx, params) ~ OP, list(OP = op))), name)
+      check(eval(substitute(function(ctx, params) bquote(.(OP)), list(OP = op))), name)
+    }
+  }
+  for (fn in list(
+    function(ctx, params) sapply("ledgr.qty", getOption),
+    function(ctx, params) sapply("ledgr.qty", base::getOption),
+    function(ctx, params) { f <- getOption; f("ledgr.qty") },
+    function(ctx, params) { g <- function(n = getOption("ledgr.qty")) n; g() },
+    function(ctx, params) ~ base::getOption("ledgr.qty"),
+    function(ctx, params) bquote(.(getOption("ledgr.qty"))),
+    function(ctx, params) bquote(list(..(getOption("ledgr.qty"))), splice = TRUE),
+    function(ctx, params) bquote(text, splice = getOption("ledgr.qty")),
+    function(ctx, params) { quote <- function(x) x; quote(getOption("ledgr.qty")) },
+    function(ctx, params) { g <- function() quote(getOption("ledgr.qty")); quote <- identity; g() },
+    function(ctx, params) { if (params$v) bquote <- identity; bquote(getOption("ledgr.qty")) }
+  )) check(fn, "getOption")
+  check(function(ctx, params) quote(.GlobalEnv), ".GlobalEnv")
+  check(function(ctx, params) bquote(.Options), ".Options")
+  check(function(ctx, params) ~ .GlobalEnv, ".GlobalEnv")
+  withr::local_options(list(ledgr.ws85.test = FALSE))
+  check(function(ctx, params) options(ledgr.ws85.test = TRUE), "options")
+  expect_false(getOption("ledgr.ws85.test"))
+  fn <- function(ctx, params) c(AAA = params$qty)
+  expect_identical(prepare(fn)$fn(NULL, list(qty = 3)), c(AAA = 3))
+})
+
 test_that("user masks and unknown promises refuse without reading their values", {
   prepare <- ledgr:::ledgr_strategy_prepare_definition
   for (kind in c("active", "lazy")) {
@@ -723,7 +903,8 @@ test_that("user masks and unknown promises refuse without reading their values",
     hit <- function() { reads <<- reads + 1L; base::min }
     if (kind == "active") makeActiveBinding("min", hit, box)
     else delayedAssign("min", hit(), assign.env = box)
-    for (fn in list(function(ctx, params) min(1, 2), function(ctx, params) min)) {
+    for (fn in list(function(ctx, params) min(1, 2), function(ctx, params) min,
+                    function(ctx, params) { g <- function(min) min(2, 1); g(base::max) })) {
       environment(fn) <- box
       report <- prepare(fn)$preflight
       expect_false(report$allowed)

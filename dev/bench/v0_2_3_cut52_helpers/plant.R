@@ -9,11 +9,7 @@ if (length(args)) {
   library(ledgr)
   source(file.path(folder,"../timing/protocols/cut52-helpers-1/workloads.R"))
   add <- args[1]=="extra"
-  reads <- 0L
-  extra <- function() {
-    reads <<- reads+1L
-    sum(sqrt(seq_len(4000L)))
-  }
+  extra <- function() sum(sqrt(seq_len(4000L)))
   task <- function(n) {
     cost <- 0
     for (i in seq_len(n)) {
@@ -27,6 +23,13 @@ if (length(args)) {
     cost
   }
   stopifnot(ledgr_strategy_preflight(cut52_plain)$allowed)
+  # Count entry independently, on a separate untimed pass. No hook in
+  # either sampled arm. The planted function reports no counts itself.
+  reads <- 0L
+  trace("extra", tracer = quote(reads <<- reads + 1L), print = FALSE, where = globalenv())
+  invisible(task(100L))
+  untrace("extra", where = globalenv())
+  stopifnot(reads == if (add) 20L else 0L)
   f <- tempfile()
   Rprof(f,interval=.01)
   start <- as.numeric(Sys.time())
@@ -54,13 +57,7 @@ raw <- median(added$wall)/median(base$wall)
 ratio <- 1 + sum(added$cost)/sum(base$wall)
 bound <- limits$bound[limits$window==90 & limits$cell=="preflight_plain"]
 cat("Raw observation", raw,"isolated cost ratio",ratio,"bound",bound,"\n")
-stopifnot(all(base$reads==0),all(added$reads==2280),sum(base$samples)==0,
+stopifnot(all(base$reads==0),all(added$reads==20),sum(base$samples)==0,
           sum(added$samples)>0,all(report$preflight>0),
           cut52_verdict(ratio,bound)=="INVESTIGATE")
-review <- function(extra_calls,samples,offset) {
-  if ((extra_calls>0 || samples>0) && !offset) stop("Unpaid work")
-}
-review(sum(base$reads),sum(base$samples),FALSE)
-stopifnot(identical(tryCatch(review(sum(added$reads),sum(added$samples),FALSE),
-                             error=conditionMessage),"Unpaid work"))
-cat("BLOCKED planted cost inside the bound\n")
+cat("INVESTIGATE: submit both profiles and entry counts for independent slowdown_review\n")

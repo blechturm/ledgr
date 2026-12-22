@@ -38,28 +38,28 @@ ledgr_strategy_lookup <- function(env, symbols, calls, values) {
   list(found = found, problems = problems)
 }
 
-# The initial rule is ledgr, standard attached packages in the shared
-# order, then remaining priority packages. Cache only the stable prefix
-# through base; never cache the user's search path or a failed search.
+# SR3. Fixed precedence independent of attachments. Consult declarations
+# for a cold standard namespace so a miss never runs a package hook.
+ledgr_strategy_providers <- c("ledgr", "stats", "graphics", "grDevices",
+                              "utils", "datasets", "methods", "base")
 ledgr_strategy_default_providers <- local({
   table <- NULL
   function(symbols) {
     if (is.null(table)) {
-      order <- c("ledgr", ledgr_strategy_tier1_search_order())
-      prefix <- order[seq_len(match("base", order))]
-      if (all(prefix %in% loadedNamespaces())) {
-        table <<- new.env(hash = TRUE, parent = emptyenv())
-        for (pkg in rev(prefix)) {
-          keys <- if (pkg == "base") ls(baseenv(), all.names = TRUE) else getNamespaceExports(pkg)
-          list2env(stats::setNames(as.list(rep.int(pkg, length(keys))), keys), envir = table)
+      index <- new.env(hash = TRUE, parent = emptyenv())
+      for (pkg in rev(ledgr_strategy_providers)) {
+        keys <- if (pkg == "base") ls(baseenv(), all.names = TRUE)
+        else if (pkg %in% loadedNamespaces()) getNamespaceExports(pkg)
+        else parseNamespaceFile(pkg, R.home("library"))$exports
+        if (length(keys)) {
+          entries <- as.list(rep.int(pkg, length(keys)))
+          names(entries) <- keys
+          list2env(entries, envir = index)
         }
       }
+      table <<- index
     }
-    if (is.null(table)) return(vapply(symbols, ledgr_strategy_tier1_package, ""))
-    winners <- unlist(mget(symbols, table, ifnotfound = list(NA_character_), inherits = FALSE), use.names = TRUE)
-    missing <- is.na(winners)
-    if (any(missing)) winners[missing] <- vapply(symbols[missing], ledgr_strategy_tier1_package, "")
-    winners
+    unlist(mget(symbols, table, ifnotfound = list(NA_character_), inherits = FALSE), use.names = TRUE)
   }
 })
 
@@ -103,7 +103,7 @@ ledgr_strategy_verify_providers <- function(providers, env = NULL) {
   }
   for (name in names(providers)) {
     pkg <- providers[[name]]
-    if (!ledgr_strategy_package_is_tier1(pkg) || pkg == "base" || name == "function") {
+    if (!pkg %in% ledgr_strategy_providers || pkg == "base" || name == "function") {
       ledgr_strategy_wrong_provider(name, pkg)
     }
     value <- ledgr_strategy_export(pkg, name)
@@ -137,7 +137,9 @@ ledgr_strategy_resolve <- function(scope, env, recorded = NULL) {
       }
       pkg <- winners[[name]]
       actual <- original$found[[name]]
-      if (!is.null(actual) && !nzchar(actual$package) && !actual$imports) {
+      fallback <- name %in% scope$fallbacks
+      if (!is.null(actual) && !nzchar(actual$package) && !actual$imports &&
+          !(name %in% scope$optional && is.function(actual$value) && !is.na(pkg))) {
         if (is.function(actual$value)) {
           origin <- environment(actual$value)
           hint <- if (isNamespace(origin)) paste0(getNamespaceName(origin), "::", name) else "an explicit helper or pkg::fn"
@@ -149,8 +151,11 @@ ledgr_strategy_resolve <- function(scope, env, recorded = NULL) {
         }
         next
       }
-      if (is.na(pkg) || (is.null(actual) && pkg != "ledgr") ||
-          (!is.null(actual) && !actual$imports && actual$package != pkg)) {
+      # A value-only export (pi, for example) does not provide a
+      # function. With no original function either, lookup fails alike.
+      if (is.null(actual) && name %in% scope$optional &&
+          (is.na(pkg) || !is.function(ledgr_strategy_export(pkg, name)))) next
+      if (is.na(pkg) || (fallback && is.null(actual))) {
         from <- if (is.null(actual)) "unresolved" else actual$package
         hint <- if (!is.null(actual) && nzchar(from)) paste0(from, "::", name) else "an explicit helper or pkg::fn"
         problems[[name]] <- sprintf("%s resolves to %s, expected %s. Use %s or rename it.",
@@ -169,6 +174,11 @@ ledgr_strategy_resolve <- function(scope, env, recorded = NULL) {
       }
     } else {
       pkg <- providers[[name]] %||% "base"
+      if (pkg == "base" && name %in% scope$optional) {
+        # A base call or double absence was admitted. The enclosure
+        # agrees with the record. Never fill it from a new search.
+        next
+      }
       value <- if (pkg == "base") ledgr_strategy_export("base", name) else bindings[[name]]
     }
     if (name %in% scope$calls && !is.function(value)) {

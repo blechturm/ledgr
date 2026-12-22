@@ -59,7 +59,18 @@ if (args[1]=="write") {
     stopifnot(nzchar(Sys.setlocale("LC_CTYPE",loc)), l10n_info()[["UTF-8"]])
   }
   inputs <- lapply(texts,function(s) eval(parse(text=s,keep.source=FALSE)[[1]],baseenv()))
+  attributed <- function(key, value) {
+    x <- 1
+    attr(x, key) <- value
+    as.function(list(ctx=quote(expr=), params=quote(expr=), x))
+  }
+  attrs <- list(attributed("unit", "\u6771"), attributed("\u6771", "unit"))
   if (!utf8) stopifnot(Sys.setlocale("LC_CTYPE","C")=="C", !l10n_info()[["UTF-8"]])
+  for (fn in c(list(attributed("unit","ascii")), if (utf8) attrs)) {
+    a <- prepare(fn)
+    stopifnot(!a$preflight$allowed,grepl("round-trip exactly",a$preflight$reason,fixed=TRUE))
+  }
+  if (!utf8) for (fn in attrs) refuse(prepare(fn))
   for (i in seq_along(inputs)) {
     fn <- inputs[[i]]
     if (utf8) {

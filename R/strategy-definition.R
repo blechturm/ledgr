@@ -9,10 +9,18 @@ ledgr_strategy_encoding <- function(x, label) {
     }
   }
   visit <- function(node) {
+    # Call and formal tags are not entries in attributes().
+    if (is.call(node) || is.pairlist(node)) check(names(node))
+    attrs <- attributes(node)
+    if (length(attrs)) {
+      for (key in setdiff(names(attrs), c("srcref", "srcfile", "wholeSrcref"))) {
+        check(key)
+        visit(attrs[[key]])
+      }
+    }
     if (is.symbol(node)) check(as.character(node))
     else if (is.character(node)) check(node)
-    else if (is.call(node) || is.pairlist(node)) {
-      check(names(node))
+    else if (is.call(node) || is.pairlist(node) || is.list(node) || is.expression(node)) {
       for (i in seq_along(node)) {
         if (!identical(node[[i]], quote(expr = ))) visit(node[[i]])
       }
@@ -60,10 +68,17 @@ ledgr_strategy_policy <- function(expr, scope) {
   qualified <- scope$qualified
   free <- unique(c(scope$calls, scope$values))
   seen <- c(free, qualified$name)
+  if (length(scope$ambient)) {
+    return(paste("Direct workspace or option access:", paste(scope$ambient, collapse = ", "),
+                 "Use params for research settings."))
+  }
   if (scope$supers) return("Strategy uses global assignment (`<<-`).")
   if (length(scope$mutations)) return(paste("Unsupported context mutation", scope$mutations[1L]))
   # Keep the existing private-context checker for its complete set of
   # spelling rules. Visit defaults as well as the executable body.
+  # all.names() and the checker's name walk skip formal pairlists.
+  # Include their defaults explicitly in the all-text scan.
+  if (length(scope$defaults)) expr <- as.call(c(list(quote(`{`), expr), scope$defaults))
   private <- ledgr_strategy_private_context_access(expr, free, qualified, scope$strings)
   private <- unique(c(private, intersect(free, ledgr_pulse_context_future_carriers()),
                       intersect(free, ledgr_strategy_ledgr_internal_names())))
@@ -121,10 +136,11 @@ ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded =
     if (allowed) built <- ledgr_strategy_build(expr, resolutions$bindings)
   }
   tier <- if (!allowed) "tier_3" else if (length(packages) || length(rng)) "tier_2" else "tier_1"
-  notes <- c(if (length(rng)) paste("Ambient RNG calls:", paste(rng, collapse = ", ")),
+  notes <- c(if (length(scope$model)) paste("Model-data names not inspected:", paste(scope$model, collapse = ", ")),
+             if (length(rng)) paste("Ambient RNG calls:", paste(rng, collapse = ", ")),
              if (length(packages)) paste("Direct packages:",paste(packages, collapse = ", ")))
   reason <- if (!allowed) paste(unlist(problems, use.names = FALSE), collapse = " ") else
-    if (length(notes)) paste(notes, collapse = " ") else "Strategy is self-contained under static preflight."
+    if (length(notes)) paste(notes, collapse = " ") else "Static preflight checked source and lexical bindings."
   preflight <- structure(list(
     tier = tier, allowed = allowed, reason = reason,
     unresolved_symbols = sort(unique(c(names(resolutions$problems), scope$ambiguous, character())), method = "radix"),

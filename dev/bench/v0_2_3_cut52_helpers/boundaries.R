@@ -71,7 +71,8 @@ if (base) {
   old <- read.csv(file.path(stage,"response_evidence/recovery.csv"))
   stopifnot(all(observed[old$id]==old$tier),observed["private"]=="tier_1", read_count$n>0)
 } else {
-  allowed <- c("local_fn","qualified","qualified_lag","rounded","proven","provider","optional","constant","unused")
+  allowed <- c("local_fn","qualified","qualified_lag","rounded","proven","provider","optional","constant","unused",
+               "base","nested","conditional","rebound","lapse","other_call","alias","formal")
   expected <- ifelse(names(cases) %in% allowed, "tier_1","tier_3")
   expected[names(cases)=="qualified_lag"] <- "tier_2"
   stopifnot(all(observed==expected),read_count$n==0L)

@@ -1,4 +1,4 @@
-# Rscript --vanilla classify.R <base.csv> <current.csv> <changed.csv>
+# Rscript --vanilla classify.R <base.csv> <current.csv> <changed.csv> [historical.csv]
 args <- commandArgs(TRUE)
 old <- read.csv(args[1])
 new <- read.csv(args[2])
@@ -12,6 +12,17 @@ delta$class <- ifelse(delta$symbol %in% hazards,"hazard",NA_character_)
 strings <- grepl("dynamic lookup in sapply",new$reason[i],fixed=TRUE)
 delta$symbol[strings] <- "sapply"
 delta$class[strings] <- "documented limit"
-stopifnot(!anyNA(delta$class), sum(i)==41L, !any(old$tier=="tier_3" & new$tier!="tier_3"))
+if (length(args)==4L) {
+  historical <- read.csv(args[4])
+  ambient <- grepl("Direct workspace or option access: getOption",new$reason[i],fixed=TRUE)
+  delta$symbol[ambient] <- "getOption"
+  delta$class[ambient] <- "hazard"
+  key <- function(x) paste(x$file,x$line,x$column)
+  prior <- match(key(historical),key(delta))
+  stopifnot(nrow(historical)==41L,!anyNA(prior),sum(ambient)==8L,sum(ambient[prior])==1L,
+            all(historical$class==delta$class[prior]), all(ambient[-prior]),
+            all(historical$symbol==delta$symbol[prior] | ambient[prior]))
+} else stopifnot(sum(i)==41L)
+stopifnot(!anyNA(delta$class), !any(old$tier=="tier_3" & new$tier!="tier_3"))
 print(table(delta$class,delta$symbol))
 write.csv(delta,args[3],row.names=FALSE)
