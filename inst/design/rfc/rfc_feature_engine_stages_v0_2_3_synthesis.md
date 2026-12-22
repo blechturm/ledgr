@@ -421,6 +421,74 @@ The parent Section 4, AGENTS.md and the cited contract groups retain authority.
 This document implements nothing, edits no prior artifact and substitutes for
 neither independent final review nor either workstream close review.
 
+<a id="ttr-degenerate-windows"></a>
+## v0.3.0 amendment · Undefined TTR calculations
+
+**Maintainer direction, 2026-12-22.** [Revision 45](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-45)
+schedules a separate correctness cut for existing certified forms. Cut 24
+stays closed. The repair remains open.
+
+### Reproduce the change in fills
+
+On [583d04b](https://github.com/blechturm/ledgr/commit/583d04bb927ce02f9f2ad59f6025f6a9f6129a9b)
+with R 4.6.2 and TTR 0.24.4, start from the [adapter test fixture](../../../tests/testthat/test-context-ttr-adapter.R)
+and make two synthetic histories. All bars are observed.
+
+```r
+a <- ttr_bars(80L)
+a[41:60, c("open", "high", "low", "close")] <- a$close[40]
+a$volume[41:60] <- 0
+b <- a
+set.seed(1)
+b$volume[1:39] <- round(runif(39, 900, 1040), 4)
+stopifnot(identical(a[40:80, ], b[40:80, ]))
+```
+
+Seal each history separately. Run certified CMF(20) with 10,000 cash,
+zero costs and no output carry. Target one share only on bar 60 if
+`isTRUE(cmf > 0)`, otherwise target zero. The first run exposed +0.008291
+and bought on bar 61, then sold on bar 62. The second exposed −0.020433
+and never traded. Both denominators are exactly zero in the declared
+window. Residuals in rolling sums produced finite ratios. Test for the
+same invalid calculation and zero fills in both runs. Allow the raw numerical artefacts to vary across platforms.
+
+In separate runs on this fixture, 80 bars at price 100 caused RSI(14),
+CCI(20) and Bollinger %B(20) to fail after warmup. Setting every volume
+to zero did the same for CMF(20). On history `a` at bar 60, default CCI
+instead reached 66.67 and EMA-centred %B exceeded eight trillion. Both
+results reached the strategy.
+
+### Repair the selected output
+
+Determine whether a calculation is defined from its admitted inputs and
+variant within the current segment. A finite upstream result can still
+represent division by a mathematical zero.
+
+| Output | Undefined case | Preserve |
+| --- | --- | --- |
+| RSI | Both smoothed gains and losses are zero. For SMA check the last `n` changes across `n + 1` closes. | One-sided moves and Wilder state after earlier movement. |
+| CCI | Mean absolute deviation about the chosen centre is zero. Constant typical prices suffice for SMA. | An EMA centre can still differ from the flat price. |
+| Bollinger %B | Band width is zero, including constant closes over the dispersion window with either centre. | Valid `dn`, `mavg` and `up` in the same call. |
+| CMF | All volumes in the complete window are zero. | Individual zero-volume bars in a positive-volume window. |
+
+For a proven undefined result after warmup, publish `NA_real_` before
+generic validation. Require `ready = TRUE`, `calculation_valid = FALSE`
+and `missing_reason = "calculation_non_finite"` in the existing evidence.
+Preserve [warmup and strict validation](../contracts.md#contract-context-indicator-computation)
+and [segment and carry rules](../contracts.md#contract-context-strict-features).
+Unexpected post-warmup `NaN` and infinities still fail. Avoid blanket
+coercion, arbitrary tolerances and neutral signals. Share the decision
+between direct and cached TTR paths without changing other outputs or
+introducing a per-bar R callback.
+
+Exercise flat or zero-volume inputs from inception and after movement,
+integer and fractional volume, near-flat valid prices, recovery, segment
+restart and individual versus bundled outputs. Include both registered
+smoothing variants where applicable. Check the validity evidence as well
+as values. Keep direct TTR parity for defined cells and test undefined
+cells against independent expectations. Converting upstream `NaN` to
+`NA` in a reference alone misses finite artefacts.
+
 <a id="indicator-coverage"></a>
 ## v0.3.1 amendment · TTR and talib coverage
 
@@ -515,11 +583,9 @@ supplies counterexamples. Only ledgr tests can certify a form.
    outputs. TTR seeds SAR using the range dispersion of the entire input.
    Check the complete prefix, since a test of the last row can miss this.
    Test talib forms separately even where names match.
-2. Before widening TTR coverage, add regression cases for flat prices
-   (`RSI`, `CCI`, `BBands`) and zero volume (`CMF`). Inspect the selected
-   output after warmup under the existing validity rules. Reproduce any
-   apparent failure through ledgr before changing policy. Never silently
-   replace invalid values with a tradeable signal.
+2. Retain the [v0.3.0 regressions](#ttr-degenerate-windows) when
+   consolidating the catalogue. Generalise their independent validity
+   checks across both backends in v0.3.1.
 3. Validate period restrictions (talib `FRAMA` needs even periods), minimum
    callable lengths and each output's own readiness. Test one- and two-row
    inputs in isolation before admitting those boundaries. Keep derived
@@ -527,15 +593,21 @@ supplies counterexamples. Only ledgr tests can certify a form.
    pivot signals. Leave [exceptional forms](../horizon.md#h121) outside the
    routine batches until their individual rules are settled.
 
-### Evidence for the future cut
+<a id="indicator-certification"></a>
+### v0.3.1 · Shared certification framework
 
-Run parameterised tests for every certified form against direct calls to
-its own backend, with independent expected mappings and boundary cases.
-Cover short inputs, aligned missing values, first valid rows, gaps, history
-truncation, output selection and algorithm changes. Compare prefixes with
-full-series results to detect revisions. The existing [sampled checks](../contracts.md#contract-context-feature-path)
-alone cannot establish causality. Require no numerical equivalence between
-backends.
+Parameterise one test suite by backend, function, variant and output.
+Apply it to existing and proposed certified rows. Keep independent expected
+mappings and validity cases alongside direct calls to the selected backend.
+Require each form to pass its applicable checks before certification.
+
+| Property | Evidence |
+| --- | --- |
+| Causality | Append observations and compare every earlier output and validity flag with the original prefix. The [sampled checks](../contracts.md#contract-context-feature-path) alone can miss revisions. |
+| Bounded history | Hold the last `requires_bars` treated observations fixed and vary only older inputs. Compare the final calculation and validity with the isolated window, with output carry off. Include different prefixes that leave rolling residuals. |
+| Recursive history | Test declared seeding and restart against a fresh segment. Allow earlier observations in the same segment to affect later values. |
+| Domain and recovery | Exercise flat, nearly flat and zero-volume windows where relevant. Check first usable rows, gaps, carry evidence, recovery and short segments independently of backend parity. |
+| Output and variant | Compare defined cells with the same backend and settings. Check individual and bundled outputs, aligned missingness and algorithm changes. Backends may differ numerically. |
 
 Check alias identity, contradictory declarations, version provenance and
 missing optional packages. Preserve existing certified TTR results through
