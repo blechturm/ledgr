@@ -101,8 +101,9 @@ test_that("candidate risk parameters resolve independently and promotion preserv
   expect_identical(sweep$final_equity, c(1100, 1200, NA_real_))
   expect_identical(sweep$error_class[[3]], "ledgr_invalid_risk_model")
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "risk")
+  # LDG-3377. The saved parent also carries the strategy evidence.
   expect_identical(DBI::dbGetQuery(ledgr:::get_connection(snapshot),
-    "SELECT sweep_schema_version FROM sweeps WHERE sweep_id = 'risk'")$sweep_schema_version, 7L)
+    "SELECT sweep_schema_version FROM sweeps WHERE sweep_id = 'risk'")$sweep_schema_version, 8L)
   candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep_open(snapshot, "risk"), "high")
   run <- ledgr::ledgr_promote(exp, candidate, run_id = "risk-selected")
   on.exit(close(run), add = TRUE)

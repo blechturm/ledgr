@@ -18,6 +18,8 @@
 #' and other runtime behaviour. Preflight, experiment construction and
 #' trusted recovery can load namespaces and run package hooks. They never
 #' call the strategy. Inspect shared code before requesting trusted recovery.
+#' If preflight cannot load a package used by your strategy, install a
+#' trusted copy and check that its namespace loads before trying again.
 #'
 #' Tier 3 strategies fail before execution with condition classes
 #' `ledgr_strategy_tier3` and `ledgr_strategy_preflight_error`; there is no

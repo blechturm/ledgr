@@ -25,12 +25,13 @@ curves for all candidates. For sweep-promoted runs,
 metric context used to rank the candidate. The committed run's own metric
 context remains available from \code{ledgr_metric_context(bt)}.
 
-Records written by \code{ledgr_promotion_v4} carry \code{identity_check}: the
-candidate's and the promoting run's identity hashes (\code{candidate},
-\code{promoting}), the identities that differed (\code{mismatched}) and those the
-candidate's sweep did not record (\code{not_recorded}). Stored promotion context
-records must use the current \code{ledgr_promotion_v3} representation. Version 3
-also carries authored and candidate-resolved strategy-schedule identity.
+The current format is \code{ledgr_promotion_v4}. Its \code{identity_check} records
+both sides of the comparison (\code{candidate}, \code{promoting}), the identities
+that differed (\code{mismatched}) and those unavailable for comparison
+(\code{not_recorded}). Compare \code{selected_strategy} and \code{executed_strategy} to
+see which strategy was selected and which ran. \code{strategy_differences}
+names the components that changed. The audit also preserves authored
+and candidate-resolved strategy schedules.
 }
 \section{Articles}{
 

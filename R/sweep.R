@@ -738,9 +738,9 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
 #' promoting experiment's. It does not refuse a difference: it warns with
 #' `ledgr_promote_identity_mismatch`, naming the differing identities, and
 #' records both sides in the promotion context's `identity_check`. A
-#' walk-forward candidate, or a sweep saved before these identities were
-#' recorded, compares only the strategy and feature set and lists the rest as
-#' `not_recorded`.
+#' walk-forward candidate compares the strategy, feature set and any
+#' declared schedule. Identities unavailable for comparison appear in
+#' `not_recorded`. Older store formats cannot be opened.
 #'
 #' The default `require_same_snapshot = TRUE` protects same-snapshot replay. For
 #' train/test evaluation, pass a candidate selected on the train snapshot to a

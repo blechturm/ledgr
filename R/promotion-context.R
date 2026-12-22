@@ -327,12 +327,13 @@ ledgr_warning_classes <- function(warnings) {
 #' metric context used to rank the candidate. The committed run's own metric
 #' context remains available from `ledgr_metric_context(bt)`.
 #'
-#' Records written by `ledgr_promotion_v4` carry `identity_check`: the
-#' candidate's and the promoting run's identity hashes (`candidate`,
-#' `promoting`), the identities that differed (`mismatched`) and those the
-#' candidate's sweep did not record (`not_recorded`). Stored promotion context
-#' records must use the current `ledgr_promotion_v3` representation. Version 3
-#' also carries authored and candidate-resolved strategy-schedule identity.
+#' The current format is `ledgr_promotion_v4`. Its `identity_check` records
+#' both sides of the comparison (`candidate`, `promoting`), the identities
+#' that differed (`mismatched`) and those unavailable for comparison
+#' (`not_recorded`). Compare `selected_strategy` and `executed_strategy` to
+#' see which strategy was selected and which ran. `strategy_differences`
+#' names the components that changed. The audit also preserves authored
+#' and candidate-resolved strategy schedules.
 #'
 #' @section Articles:
 #' Exploratory sweeps and promotion:

@@ -11245,7 +11245,9 @@ cuts:
       on the final installed candidate after worker transport is final.
       Use a quiet dedicated window and record competing activity. Keep
       the 1.000 target and block confirmed regressions. This changes
-      when evidence is due, not the release standard.
+      when evidence is due, not the release standard. For LDG-3375
+      retain path counts and any observed per-call costs at activation.
+      Verify remaining timing offsets under LDG-3385 at cut close.
     ws86_timing_disposition: >-
       2026-12-22, maintainer. Preserve ws86-activation/attempt-1 as
       CHECK FAIL on 36d210b8 against 19c05266. Of 408 completed slots,
@@ -12924,6 +12926,13 @@ workstreams:
     depends_on_workstream: 85
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3378 and before workstream 87", reason: "One working format switch, exact providers and versions on every host, real signal recovery and independently verified walk-forward draws."}
+    close_review: >-
+      Round 1, fresh Claude CLI Fable 5.2 high, CHANGES_REQUIRED.
+      See [ws86_close_review_1.md](ws86_close_review_1.md). Corrected
+      promotion help and tier and leakage teaching, committed the failed
+      timing record and draws probe, completed matched counts and
+      checked storage costs. Full-suite findings and corrections in the
+      WS86 section of dev/bench/v0_2_3_cut52_helpers/README.md.
   - id: 87
     name: "Separate saved code recovery from selection and promotion"
     cut: 52
@@ -24469,9 +24478,10 @@ tickets:
         unseeded sessions. No metadata supplied by the row proves its own origin.
     evidence:
       - >-
-        At 36d210b8, Windows R 4.6.1 installed, debug on,
+        Installed product 36d210b8, Windows R 4.6.1, debug on.
         test-candidate-evidence.R and Rscript --vanilla
-        dev/bench/v0_2_3_cut52_helpers/draws.R passed. Independent bytes,
+        dev/bench/v0_2_3_cut52_helpers/draws.R (probe at 531afc75)
+        passed. Independent bytes,
         varied coordinates, separate stored and detached faults, seeded
         and unseeded cases. Eight distinct identities gave first test
         seed 600280818. A swapped linked run refused on both reads.

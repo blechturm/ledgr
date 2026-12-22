@@ -636,3 +636,53 @@ preparation before a candidate build or H1 trial. Reconcile the rule-5
 inputs and require matching roots between the actual arms at LDG-3385.
 Intermediate review retains the correctness, call count and architecture
 checks above.
+
+### Matched operations and storage after review
+
+Run `counts.R <output.csv>` in two fresh sessions with debug off, first
+with the installed 19c05266 library, then 36d210b8. The baseline matched
+every operation, name and count in `counts-base.csv`. See `counts-86.csv`
+for the candidate. A removed function has no row. These are parent
+counts. See `entries.R` for the worker checks and the rejection control.
+The times are descriptive milliseconds per operation from the preserved
+attempt, median seconds times 1,000 divided by the matrix batch size.
+The counters ran separately. No new timing attempt.
+
+| Path | Base ms | WS86 ms | Observed calls for one operation |
+| --- | ---: | ---: | --- |
+| Preflight | 1.8151 | 1.0170 | One public preflight each. One prepare and parse on the candidate. |
+| Construction | 57.4229 | 50.6241 | One admission. Snapshot connections 4 to 2, marker reads 6 to 4. |
+| Fresh run | 431.7457 | 409.1280 | Two preflights and one fingerprint replaced by one entry check. |
+| Same ID | 26.2862 | 25.8580 | One preflight and one fingerprint replaced by one entry check. |
+| Eight serial rows | 384.6312 | 385.3818 | Two preflights to one entry check, signature calls 10 to 0. |
+| Eight rows, two workers | 1121.0410 | 1128.6056 | Two parent preflights to one check, signature calls 2 to 0. |
+| Save | 92.3246 | 92.3952 | Risk validations 18 to 2. One parent identity and eight row checks. |
+| Reopen and select | 90.9962 | 64.3500 | Marker reads 4 to 1. Open checks eight rows, selection checks one candidate. |
+| Promotion | 455.1588 | 431.2292 | Three preflights and one fingerprint to one entry and one candidate check. |
+| Walk-forward | 806.1344 | 794.5750 | Five preflights and two fingerprints to three checks, session, train sweep and test run. |
+| Inspection | 27.5182 | 26.5208 | Two marker reads to one, one identity verification, zero definition parses. |
+| Trusted recovery | 29.6114 | 27.8422 | Two marker reads to one. One parse and build, two requirement and provider checks including reanalysis. |
+
+The combined selection clock includes reopening. The counters separate
+them. A selected row has to stand alone. It repeats nine component
+hashes and the aggregate, while only the parent stores readable code.
+For eight rows, UTF-8 bytes in `sweep_candidates.provenance_json`
+rose from 6,440 to 13,144, up 838 per row. The two new `sweeps` fields
+add 1,186 bytes once. These are logical field sizes before compression,
+excluding database allocation. Rerunning the base projection with no
+such fields gave zero. Counts document the tradeoffs. They do not prove
+a timing offset. Investigate the slower cells under LDG-3385.
+
+### Full suite and fixture changes
+
+The first debug suite used the 36d210b8 R sources but omitted `data/`
+from the scratch install. It reported eleven failures and errors in four
+topics. One was a missing shipped dataset. Reinstalling with `data/`
+restored it. The other ten exposed stale format references. The accepted
+LDG-3377 switch requires store 131 and saved sweep 8. Retain the old,
+future, malformed and bad-fingerprint checks on external attachment,
+the invalid risk row, promotion economics and the old sweep refusal.
+The two constructors now match all 3,026 catalogue properties from
+the independently amended schema-130 reference. See the fixture's
+`PROVENANCE.md` at 4d26fe83. The corrected format and demo topics passed
+313 expectations, external attachment and risk transformation 125.

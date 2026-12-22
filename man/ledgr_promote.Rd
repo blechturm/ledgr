@@ -52,9 +52,9 @@ valuation-policy, corporate-action-policy and opening identities with the
 promoting experiment's. It does not refuse a difference: it warns with
 \code{ledgr_promote_identity_mismatch}, naming the differing identities, and
 records both sides in the promotion context's \code{identity_check}. A
-walk-forward candidate, or a sweep saved before these identities were
-recorded, compares only the strategy and feature set and lists the rest as
-\code{not_recorded}.
+walk-forward candidate compares the strategy, feature set and any
+declared schedule. Identities unavailable for comparison appear in
+\code{not_recorded}. Older store formats cannot be opened.
 
 The default \code{require_same_snapshot = TRUE} protects same-snapshot replay. For
 train/test evaluation, pass a candidate selected on the train snapshot to a

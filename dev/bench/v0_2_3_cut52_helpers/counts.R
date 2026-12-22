@@ -6,7 +6,9 @@ ns <- asNamespace("ledgr")
 stopifnot(file.exists(file.path(getNamespaceInfo(ns,"path"),"Meta","package.rds")))
 targets <- c("strategy_preflight","strategy_source_info","strategy_register","register_strategy_fn",
              "function_fingerprint","strategy_spec","strategy_prepare_definition","strategy_tier1_package",
-             "strategy_validate_entry","strategy_verify_requirements","strategy_verify_providers",
+             "strategy_check","strategy_requirements","strategy_verify_providers","strategy_admit",
+             "strategy_build","strategy_digest","strategy_evidence","strategy_recover",
+             "strategy_validate_identity","candidate_strategy_check","strategy_check_row",
              "strategy_parse_definition","strategy_identity","strategy_recover_function",
              "strategy_extract_fetch","strategy_signature","strategy_schedule_inner",
              "snapshot_info","snapshot_ensure_verified","snapshot_hash","snapshot_connection",
@@ -49,6 +51,27 @@ report <- rbind(
   measure("promote",close(ledgr_promote(ex,chosen,run_id="promoted"))),
   measure("walk",wf <- ledgr_walk_forward(ex,grid[2:4,,drop=FALSE],folds,ledgr_rule_argmax("annualized_return"))))
 invisible(lapply(wf$test_runs,close))
+# Compare stored UTF-8 bytes for the same eight rows. Exclude database
+# allocation, row metadata and unrelated parent fields from this projection.
+con <- ledgr:::get_connection(s)
+rows <- DBI::dbGetQuery(con, paste("SELECT provenance_json FROM sweep_candidates",
+                                  "WHERE sweep_id = 'saved' ORDER BY candidate_row"))
+parent <- DBI::dbGetQuery(con, "SELECT * FROM sweeps WHERE sweep_id = 'saved'")
+stopifnot(nrow(rows)==8L,nrow(parent)==1L)
+bytes <- function(x) sum(nchar(enc2utf8(x),type="bytes"))
+fields <- intersect(c("strategy_source","strategy_identity_json"), names(parent))
+cat("Stored bytes: provenance",bytes(rows$provenance_json),"parent source and identity",
+    sum(vapply(parent[fields],bytes,0)),"fields",length(fields),"\n")
+if ("ledgr_strategy_check" %in% targets) {
+  calls <- function(op,fn) report$calls[report$operation==op & report$fn==paste0("ledgr_",fn)]
+  stopifnot(length(fields)==2L,calls("construct","strategy_admit")==1L,
+            calls("inspect","strategy_parse_definition")==0L,
+            calls("trust","strategy_parse_definition")==1L,
+            calls("walk","strategy_check")==1L+2L*length(wf$test_runs),
+            calls("save","strategy_check_row")==nrow(sw),
+            calls("open","strategy_check_row")==nrow(sw),
+            calls("promote","strategy_check")>=1L)
+} else stopifnot(!length(fields))
 ledgr_snapshot_close(s)
 stopifnot(all(sw$status=="DONE"),identical(sw$final_equity,sw2$final_equity),
           counts["ledgr_fold_envelope"]>=10,counts["ledgr_store_assert_current"]>0,

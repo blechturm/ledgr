@@ -257,7 +257,7 @@ be written with causal discipline.
 
 | Boundary | ledgr behavior |
 | --- | --- |
-| Strategy reads future rows | Strategy receives a pulse context, not a future table; an object captured from your session is noted by preflight, not blocked. |
+| Strategy reads future rows | The pulse context exposes only information available at the decision. Preflight refuses direct references to data captured from your session. |
 | Unknown feature ID | A flat context lookup fails loudly instead of returning warmup. |
 | Known feature in warmup | Values are explicitly `NA_real_` until usable. |
 | Invalid target shape | Missing or extra target instruments are rejected. |
@@ -284,7 +284,7 @@ actually knowable.
 | Restated data | Vendors may revise values after the simulated decision time. |
 | Research-loop leakage | Trying many ideas and reporting the best one turns the sample into training data. |
 | Semantically leaky `series_fn` | A shape-valid vector can still be future-aware internally. |
-| Captured session objects | A strategy can close over a data frame from your session and read rows the pulse context would not give it. |
+| Indirect access to future data | A package function can read information outside the pulse context. Check what it reads and when that information became available. Preflight cannot inspect every runtime lookup. |
 | Split-adjusted price levels | Split-adjusted bars restate history at today's share basis, so a rule that uses an absolute price level, such as a minimum price or a lot size, sees levels that did not exist before a later split. |
 
 ## Checklist Before Trusting A Run

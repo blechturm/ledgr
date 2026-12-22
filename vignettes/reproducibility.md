@@ -303,7 +303,10 @@ strategy.
 To check a decision while developing, call `ex$strategy(pulse, params)`
 on a matching pulse snapshot. This is the function the experiment
 admitted. A direct call does not apply the schedule, risk rules or
-execution costs.
+execution costs. For a new scheduled experiment, pass your original or
+recovered function and the schedule separately. The scheduled
+experiment’s `ex$strategy` already carries its schedule and cannot be
+passed to the constructor.
 
 ## What preflight can tell you
 

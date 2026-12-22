@@ -72,10 +72,12 @@ labelling, comparing and reopening runs, and
 `vignette("sweeps", package = "ledgr")` covers exploring a grid and
 promoting one candidate into a committed run.
 
-Self-contained `function(ctx, params)` strategies with explicit
-parameters get the strongest identity;
-`vignette("reproducibility", package = "ledgr")` explains the tiers and
-what each one can reproduce.
+Pass settings through `params` and use `ledgr_strategy_preflight()` to
+check the definition while you write it. The tier tells you what ledgr
+detected and which packages you may need. To establish reproduction, run
+the recovered strategy under a fresh ID with the same inputs and compare
+the fills and equity. See
+`vignette("reproducibility", package = "ledgr")` for the steps.
 
 ## The Planned Operational Boundary
 
