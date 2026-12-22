@@ -686,3 +686,22 @@ The two constructors now match all 3,026 catalogue properties from
 the independently amended schema-130 reference. See the fixture's
 `PROVENANCE.md` at 4d26fe83. The corrected format and demo topics passed
 313 expectations, external attachment and risk transformation 125.
+
+A fresh full run of all 77 topics passed 10,513 expectations with zero
+failures, errors, warnings or skips. Windows R 4.6.1, installed product
+36d210b8, fixture and test corrections at 4d26fe83 and 014c67b0. The
+last two corrected topics were read after their edits and also passed
+separately. The R source changes in 014c67b0 are roxygen comments only.
+Use `git archive` at the product pin with DESCRIPTION, NAMESPACE, R,
+src, man, inst/testdata and data, then `R CMD INSTALL --no-docs --no-html
+--no-multiarch -l <library> <unpacked>`. Set R_LIBS to that library and
+LEDGR_INTERNAL_DEBUG=1 before Rscript --vanilla from the project root.
+Run the test_dir command above without a filter. Aggregate the passed,
+failed, skipped, warning and error columns of as.data.frame(result).
+
+Roxygen2 8.1.1 regenerated the three affected help files in scratch.
+They match after normalizing line endings and trailing blank lines.
+`Rscript --vanilla tools/render-vignettes-gfm.R --check vignettes/leakage.qmd vignettes/research-to-production.qmd vignettes/reproducibility.qmd`
+verified all three articles. The report-only governance scan processed
+the amended packet. It reports repository-wide structural drift against
+its historical baseline. The WS86 result makes no release check claim.

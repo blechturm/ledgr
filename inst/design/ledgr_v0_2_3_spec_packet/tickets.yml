@@ -12933,6 +12933,12 @@ workstreams:
       timing record and draws probe, completed matched counts and
       checked storage costs. Full-suite findings and corrections in the
       WS86 section of dev/bench/v0_2_3_cut52_helpers/README.md.
+    verification: >-
+      Windows R 4.6.1, installed 36d210b8, debug on, all 77 topics.
+      10513 passed, zero failures, errors, skips or warnings after
+      the fixture and test corrections. See 4d26fe83 and 014c67b0.
+      Matched counts reproduced the baseline. Three revised articles
+      passed the renderer check. No change to measured product logic.
   - id: 87
     name: "Separate saved code recovery from selection and promotion"
     cut: 52
