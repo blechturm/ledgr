@@ -1086,7 +1086,7 @@ print.ledgr_run_info <- function(x, ...) {
   line("Feature Set Hash", value("feature_set_hash"))
   line("Risk Chain Hash", value("risk_chain_hash"))
   line("Config Hash", value("config_hash"))
-  line("Strategy Hash", value("strategy_source_hash"))
+  line("Source Hash", value("strategy_source_hash"))
   line("Params Hash", value("strategy_params_hash"))
   if (!is.null(x$strategy_schedule)) {
     cat(
@@ -1102,7 +1102,7 @@ print.ledgr_run_info <- function(x, ...) {
       sep = ""
     )
   }
-  line("Reproducibility", value("reproducibility_level"))
+  line("Preflight tier", value("reproducibility_level"))
   line("Fill Timing", value("execution_timing_convention"))
   line("Timing Version", value("execution_timing_version", "N/A"))
   elapsed <- x$elapsed_sec
@@ -1165,6 +1165,8 @@ ledgr_run_open <- function(snapshot, run_id) {
     opened$con,
     paste(
       "SELECT r.run_id, r.status, r.config_json, p.schedule_json, p.schedule_hash,",
+      "p.strategy_source, p.strategy_source_hash, p.strategy_identity_json,",
+      "p.strategy_type, p.strategy_source_capture_method, p.reproducibility_level,",
       "r.snapshot_id, r.snapshot_hash, r.snapshot_source, r.snapshot_locator,",
       "t.decision_pulse_count, t.scheduled_skip_count",
       ledgr_sql(opened$con, "FROM {run}runs r"),
@@ -1195,10 +1197,13 @@ ledgr_run_open <- function(snapshot, run_id) {
       rlang::abort(sprintf("Run '%s' has invalid config_json and cannot be reopened.", run_id), class = "ledgr_invalid_run", parent = e)
     }
   )
+  if (identical(cfg$strategy$id, "functional") || identical(row$strategy_type[[1L]], "functional")) {
+    ledgr_strategy_run_evidence(row, cfg)
+  }
   stored_schedule <- ledgr_strategy_schedule_from_record(
     row$schedule_json[[1]],
     row$schedule_hash[[1]],
-    config_json
+    cfg
   )
   if (!is.null(stored_schedule)) {
     ledgr_strategy_schedule_counts(

@@ -1,22 +1,23 @@
-#' Classify a functional strategy's reproducibility tier
+#' Check a strategy before running it
 #'
-#' `ledgr_strategy_preflight()` statically inspects a `function(ctx, params)`
-#' strategy before execution. It classifies the strategy into ledgr's
-#' reproducibility tiers:
+#' Run this while writing a strategy. It looks for common mistakes such as
+#' using a threshold from your workspace or calling a function masked by
+#' another package. Move settings into `params`, qualify package calls with
+#' `pkg::fn()` and read market data through the public pulse APIs.
 #'
-#' - `tier_1`: self-contained strategy logic using only explicit `params`,
-#'   base/recommended R references, and ledgr's exported public namespace.
-#' - `tier_2`: inspectable strategy logic that also uses package-qualified
-#'   calls outside the active R distribution, such as `pkg::fn()`, or resolved
-#'   immutable non-function closure objects that ledgr does not store as
-#'   standalone replayable artifacts.
-#' - `tier_3`: strategy logic with unresolved free symbols, user helpers,
-#'   forbidden nondeterministic calls, or global assignment that ledgr cannot
-#'   recover from stored run metadata.
+#' - `tier_1` means ledgr can rebuild the definition with ledgr and packages
+#'   distributed with R.
+#' - `tier_2` also needs recorded direct packages or contains detected
+#'   ambient random draws.
+#' - `tier_3` means ledgr refuses the strategy before registering a run.
 #'
-#' The preflight is static analysis, not proof of semantic reproducibility.
-#' Dynamic dispatch, mutable captured environments, and dynamically constructed
-#' code remain user responsibilities.
+#' Only use code and packages you trust. Preflight encourages reproducible
+#' programming habits. It cannot certify code safety or identical results.
+#' For example, a direct `getOption()` is refused but indirect reads can
+#' escape detection. You are responsible for external data, method dispatch
+#' and other runtime behaviour. Preflight, experiment construction and
+#' trusted recovery can load namespaces and run package hooks. They never
+#' call the strategy. Inspect shared code before requesting trusted recovery.
 #'
 #' Tier 3 strategies fail before execution with condition classes
 #' `ledgr_strategy_tier3` and `ledgr_strategy_preflight_error`; there is no
@@ -70,7 +71,7 @@
 #' @param strategy A function with signature `function(ctx, params)`.
 #' @return A `ledgr_strategy_preflight` object with fields `tier`, `allowed`,
 #'   `reason`, `unresolved_symbols`, `package_dependencies`,
-#'   `qualified_package_dependencies`, `attached_package_dependencies`,
+#'   `qualified_package_dependencies`, `providers`, `requirements`,
 #'   `worker_dependencies`, `ambient_rng_symbols`, and `notes`.
 #' @section Articles:
 #' Reproducibility model:
@@ -87,138 +88,7 @@ ledgr_strategy_preflight <- function(strategy) {
   if (!is.function(strategy)) {
     rlang::abort("`strategy` must be a function.", class = "ledgr_invalid_strategy_preflight")
   }
-  strategy <- ledgr_strategy_schedule_inner(strategy)
-  ledgr_strategy_signature(strategy)
-
-  if (isTRUE(attr(strategy, "ledgr_signal_strategy_wrapper", exact = TRUE))) {
-    return(structure(
-      list(
-        tier = "tier_2",
-        allowed = TRUE,
-        reason = "`ledgr_signal_strategy()` wrappers capture an inner signal function and quantity settings.",
-        unresolved_symbols = character(),
-        package_dependencies = character(),
-        qualified_package_dependencies = character(),
-        attached_package_dependencies = character(),
-        worker_dependencies = ledgr_strategy_worker_dependencies_fields(
-          require_namespace = character(),
-          attach = character()
-        ),
-        ambient_rng_symbols = character(),
-        notes = "`ledgr_signal_strategy()` is an explicit compatibility wrapper; inspect the original signal function for full reproducibility."
-      ),
-      class = "ledgr_strategy_preflight"
-    ))
-  }
-
-  analysis <- ledgr_strategy_preflight_analysis(strategy)
-  unresolved_symbols <- analysis$unresolved_symbols
-  package_dependencies <- analysis$package_dependencies
-  qualified_package_dependencies <- analysis$qualified_package_dependencies
-  attached_package_dependencies <- analysis$attached_package_dependencies
-  external_objects <- analysis$external_objects
-  rng_mutation_symbols <- analysis$rng_mutation_symbols
-  ambient_rng_symbols <- analysis$ambient_rng_symbols
-  forbidden_call_symbols <- analysis$forbidden_call_symbols
-  has_global_assignment <- analysis$has_global_assignment
-  unsupported_context_mutations <- analysis$unsupported_context_mutations
-  private_context_access <- analysis$private_context_access
-  notes <- analysis$notes
-
-  if (isTRUE(has_global_assignment)) {
-    tier <- "tier_3"
-    allowed <- FALSE
-    reason <- "Strategy uses global assignment (`<<-`), which ledgr cannot reproduce safely."
-  } else if (length(unsupported_context_mutations) > 0L) {
-    tier <- "tier_3"
-    allowed <- FALSE
-    reason <- sprintf(
-      "Strategy uses unsupported context mutation(s): %s.",
-      paste(unsupported_context_mutations, collapse = ", ")
-    )
-  } else if (length(private_context_access) > 0L) {
-    tier <- "tier_3"
-    allowed <- FALSE
-    reason <- sprintf(
-      paste(
-        "Strategy reaches private context internals: %s.",
-        "Read the context through its public fields and functions and",
-        "history through `ledgr_history_frame()`."
-      ),
-      paste(private_context_access, collapse = ", ")
-    )
-  } else if (length(forbidden_call_symbols) > 0L) {
-    tier <- "tier_3"
-    allowed <- FALSE
-    reason <- sprintf(
-      "Strategy uses forbidden nondeterministic call(s): %s.",
-      paste(forbidden_call_symbols, collapse = ", ")
-    )
-  } else if (length(rng_mutation_symbols) > 0L) {
-    tier <- "tier_3"
-    allowed <- FALSE
-    reason <- sprintf(
-      "Strategy mutates RNG state with forbidden call(s): %s.",
-      paste(rng_mutation_symbols, collapse = ", ")
-    )
-  } else if (length(unresolved_symbols) > 0L) {
-    tier <- "tier_3"
-    allowed <- FALSE
-    reason <- sprintf(
-      "Strategy references unresolved symbol(s): %s.",
-      paste(unresolved_symbols, collapse = ", ")
-    )
-  } else if (length(package_dependencies) > 0L || length(external_objects) > 0L || length(ambient_rng_symbols) > 0L) {
-    tier <- "tier_2"
-    allowed <- TRUE
-    reason_parts <- c(
-      if (length(package_dependencies) > 0L) {
-        sprintf(
-          "package dependenc%s outside the active R distribution: %s",
-          if (length(package_dependencies) == 1L) "y" else "ies",
-          paste(package_dependencies, collapse = ", ")
-        )
-      },
-      if (length(external_objects) > 0L) {
-        sprintf(
-          "resolved external object%s: %s",
-          if (length(external_objects) == 1L) "" else "s",
-          paste(external_objects, collapse = ", ")
-        )
-      },
-      if (length(ambient_rng_symbols) > 0L) {
-        sprintf(
-          "ambient RNG call%s: %s",
-          if (length(ambient_rng_symbols) == 1L) "" else "s",
-          paste(ambient_rng_symbols, collapse = ", ")
-        )
-      }
-    )
-    reason <- paste0("Strategy uses ", paste(reason_parts, collapse = "; "), ".")
-  } else {
-    tier <- "tier_1"
-    allowed <- TRUE
-    reason <- "Strategy is self-contained under ledgr's static preflight rules."
-  }
-
-  structure(
-    list(
-      tier = tier,
-      allowed = allowed,
-      reason = reason,
-      unresolved_symbols = unresolved_symbols,
-      package_dependencies = package_dependencies,
-      qualified_package_dependencies = qualified_package_dependencies,
-      attached_package_dependencies = attached_package_dependencies,
-      worker_dependencies = ledgr_strategy_worker_dependencies_fields(
-        require_namespace = qualified_package_dependencies,
-        attach = attached_package_dependencies
-      ),
-      ambient_rng_symbols = ambient_rng_symbols,
-      notes = notes
-    ),
-    class = "ledgr_strategy_preflight"
-  )
+  ledgr_strategy_prepare(strategy)$preflight
 }
 
 #' @export
@@ -232,7 +102,9 @@ print.ledgr_strategy_preflight <- function(x, ...) {
     cat("Unresolved Symbols: ", paste(x$unresolved_symbols, collapse = ", "), "\n", sep = "")
   }
   if (length(x$package_dependencies) > 0L) {
-    cat("Package Dependencies: ", paste(x$package_dependencies, collapse = ", "), "\n", sep = "")
+    versions <- x$requirements
+    packages <- if (length(versions)) paste(names(versions), unlist(versions)) else x$package_dependencies
+    cat("Package Dependencies: ", paste(packages, collapse = ", "), "\n", sep = "")
   }
   if (length(x$notes) > 0L) {
     cat("\nNotes:\n")
@@ -241,152 +113,6 @@ print.ledgr_strategy_preflight <- function(x, ...) {
     }
   }
   invisible(x)
-}
-
-ledgr_strategy_preflight_analysis <- function(strategy) {
-  globals <- codetools::findGlobals(strategy, merge = FALSE)
-  functions <- sort(unique(as.character(globals$functions)), method = "radix")
-  variables <- sort(unique(as.character(globals$variables)), method = "radix")
-  qualified <- ledgr_strategy_qualified_calls(body(strategy))
-  string_constants <- unique(ledgr_strategy_character_constants(body(strategy)))
-  forbidden_do_call_symbols <- ledgr_strategy_forbidden_do_call_targets(body(strategy))
-  unsupported_context_mutations <- ledgr_strategy_unsupported_context_mutations(body(strategy))
-  private_context_access <- ledgr_strategy_private_context_access(
-    body(strategy),
-    symbols = union(as.character(globals$functions), as.character(globals$variables)),
-    qualified = qualified,
-    string_constants = string_constants
-  )
-  raw_functions <- functions
-  global_assignment_lhs <- ledgr_strategy_global_assignment_lhs(body(strategy))
-  qualified_names <- if (nrow(qualified) > 0L) as.character(qualified$name) else character()
-  rng_mutation_symbols <- sort(unique(c(
-    intersect(raw_functions, ledgr_strategy_rng_mutation_functions()),
-    intersect(qualified_names, ledgr_strategy_rng_mutation_functions())
-  )), method = "radix")
-  ambient_rng_symbols <- sort(unique(c(
-    intersect(raw_functions, ledgr_strategy_ambient_rng_functions()),
-    intersect(qualified_names, ledgr_strategy_ambient_rng_functions())
-  )), method = "radix")
-  forbidden_call_symbols <- sort(unique(intersect(
-    c(raw_functions, qualified_names),
-    ledgr_determinism_forbidden_calls(allow_rng = TRUE)
-  )), method = "radix")
-  forbidden_call_symbols <- sort(
-    unique(c(forbidden_call_symbols, forbidden_do_call_symbols)),
-    method = "radix"
-  )
-  has_global_assignment <- ledgr_strategy_has_global_assignment(strategy)
-
-  functions <- setdiff(functions, ledgr_strategy_syntax_functions())
-  functions <- setdiff(functions, ledgr_strategy_dynamic_qualified_operator(qualified))
-  functions <- setdiff(functions, forbidden_call_symbols)
-
-  functions <- functions[!vapply(functions, ledgr_strategy_symbol_is_tier1, logical(1))]
-  unqualified_package_functions <- ledgr_strategy_unqualified_package_functions(
-    functions,
-    env = environment(strategy)
-  )
-  functions <- setdiff(functions, names(unqualified_package_functions))
-
-  variables <- setdiff(variables, c("ctx", "params", ledgr_strategy_literal_constants(), string_constants))
-  variables <- setdiff(variables, global_assignment_lhs)
-  variables <- variables[!vapply(variables, ledgr_strategy_symbol_is_tier1, logical(1))]
-  resolved_external_objects <- variables[
-    vapply(variables, ledgr_strategy_symbol_resolves_to_external_object, logical(1), env = environment(strategy))
-  ]
-  variables <- setdiff(variables, resolved_external_objects)
-
-  qualified_dependency_packages <- character()
-  if (nrow(qualified) > 0L) {
-    qualified_dependency_packages <- qualified$package[
-      !vapply(qualified$package, ledgr_strategy_package_is_tier1, logical(1))
-    ]
-  }
-  attached_dependency_packages <- unname(unqualified_package_functions)
-  dependency_packages <- sort(unique(c(
-    qualified_dependency_packages,
-    attached_dependency_packages
-  )), method = "radix")
-
-  dynamic_symbols <- intersect(
-    c("do.call", "get", "eval", "assign"),
-    union(as.character(globals$functions), as.character(globals$variables))
-  )
-  notes <- character()
-  if (length(dynamic_symbols) > 0L) {
-    notes <- c(
-      notes,
-      sprintf(
-        "Dynamic construct(s) detected (%s); static analysis cannot prove their runtime targets.",
-        paste(sort(dynamic_symbols, method = "radix"), collapse = ", ")
-      )
-    )
-  }
-  if (length(resolved_external_objects) > 0L) {
-    notes <- c(
-      notes,
-      sprintf(
-        "Resolved external object(s) detected (%s); ledgr stores the strategy source but not those objects.",
-        paste(sort(resolved_external_objects, method = "radix"), collapse = ", ")
-      )
-    )
-  }
-  mutable_external_objects <- resolved_external_objects[
-    vapply(resolved_external_objects, ledgr_strategy_symbol_resolves_to_mutable_external_object, logical(1), env = environment(strategy))
-  ]
-  if (length(mutable_external_objects) > 0L) {
-    notes <- c(
-      notes,
-      sprintf(
-        "Captured mutable external object(s) detected (%s); these remain Tier 2 when statically resolved, but may be mutated externally outside stored run metadata.",
-        paste(sort(mutable_external_objects, method = "radix"), collapse = ", ")
-      )
-    )
-  }
-  if (length(ambient_rng_symbols) > 0L) {
-    notes <- c(
-      notes,
-      sprintf(
-        "Ambient RNG call(s) detected (%s); static preflight allows execution but does not certify stochastic reproducibility without explicit ledgr seed helpers.",
-        paste(ambient_rng_symbols, collapse = ", ")
-      )
-    )
-  }
-  if (length(unqualified_package_functions) > 0L) {
-    notes <- c(
-      notes,
-      sprintf(
-        "Unqualified package call(s) detected (%s); parallel workers must attach package(s): %s.",
-        paste(sprintf("%s from %s", names(unqualified_package_functions), unname(unqualified_package_functions)), collapse = ", "),
-        paste(sort(
-          unique(unname(unqualified_package_functions)),
-          method = "radix"
-        ), collapse = ", ")
-      )
-    )
-  }
-
-  list(
-    unresolved_symbols = sort(unique(c(functions, variables)), method = "radix"),
-    package_dependencies = sort(unique(dependency_packages), method = "radix"),
-    qualified_package_dependencies = sort(
-      unique(qualified_dependency_packages),
-      method = "radix"
-    ),
-    attached_package_dependencies = sort(
-      unique(attached_dependency_packages),
-      method = "radix"
-    ),
-    external_objects = sort(unique(resolved_external_objects), method = "radix"),
-    rng_mutation_symbols = rng_mutation_symbols,
-    ambient_rng_symbols = ambient_rng_symbols,
-    forbidden_call_symbols = forbidden_call_symbols,
-    has_global_assignment = has_global_assignment,
-    unsupported_context_mutations = unsupported_context_mutations,
-    private_context_access = private_context_access,
-    notes = notes
-  )
 }
 
 # Dot-prefixed members of a ledgr pulse context. They are private runtime
@@ -647,55 +373,12 @@ ledgr_strategy_named_symbols <- function(expr) {
   list(used = unique(used), bound = unique(bound))
 }
 
-ledgr_strategy_has_global_assignment <- function(strategy) {
-  fn_body <- paste(deparse(strategy), collapse = "\n")
-  grepl("<<-", fn_body, fixed = TRUE)
-}
-
-ledgr_strategy_global_assignment_lhs <- function(expr) {
-  out <- character()
-  visit <- function(node) {
-    if (is.call(node) && length(node) >= 3L) {
-      op <- as.character(node[[1L]])
-      if (length(op) == 1L && identical(op, "<<-")) {
-        # `assign()`/`eval()` indirection is handled by the forbidden-call path.
-        lhs <- node[[2L]]
-        if (is.symbol(lhs)) {
-          out <<- c(out, as.character(lhs))
-        }
-      }
-    }
-    if (is.recursive(node)) {
-      for (i in seq_along(node)) {
-        visit(node[[i]])
-      }
-    }
-    invisible(NULL)
-  }
-  visit(expr)
-  sort(unique(out), method = "radix")
-}
-
 ledgr_strategy_rng_mutation_functions <- function() {
   c("set.seed", "RNGkind")
 }
 
 ledgr_strategy_ambient_rng_functions <- function() {
   c("runif", "rnorm", "sample")
-}
-
-ledgr_strategy_syntax_functions <- function() {
-  c(
-    "{", "(", "<-", "=", "if", "else", "for", "while", "repeat",
-    "break", "next", "return", "[", "[[", "$", "[<-", "[[<-", "$<-",
-    "@", "@<-", "::", ":::", ":", "+", "-", "*", "/", "^", "%%", "%/%",
-    "<", ">", "<=", ">=", "==", "!=", "&&", "||", "!", "&", "|",
-    "~", "%in%"
-  )
-}
-
-ledgr_strategy_literal_constants <- function() {
-  c("TRUE", "FALSE", "NULL", "NA", "NaN", "Inf")
 }
 
 ledgr_strategy_priority_packages <- local({
@@ -729,27 +412,6 @@ ledgr_strategy_package_is_tier1 <- function(package) {
     (identical(package, "ledgr") || package %in% ledgr_strategy_priority_packages())
 }
 
-ledgr_strategy_priority_package_has_symbol <- function(package, symbol) {
-  # A failed unqualified search used to load tools (and its hooks) even for
-  # symbols it does not export. Consult its declarations without loading it.
-  if (identical(package, "tools") && !package %in% loadedNamespaces()) {
-    exports <- parseNamespaceFile(package, dirname(find.package(package)))
-    if (!symbol %in% exports$exports &&
-        !any(vapply(exports$exportPatterns, grepl, logical(1), x = symbol))) {
-      return(FALSE)
-    }
-  }
-  available <- if (package %in% loadedNamespaces()) {
-    TRUE
-  } else {
-    suppressWarnings(suppressMessages(tryCatch(
-      requireNamespace(package, quietly = TRUE),
-      error = function(e) FALSE
-    )))
-  }
-  isTRUE(available) && ledgr_strategy_package_exports(package, symbol)
-}
-
 # Whether `package` exports `symbol`, looked up in the namespace's export table
 # rather than by building the list of every export.
 ledgr_strategy_package_exports <- function(package, symbol) {
@@ -757,192 +419,6 @@ ledgr_strategy_package_exports <- function(package, symbol) {
     return(exists(symbol, envir = baseenv(), inherits = FALSE))
   }
   exists(symbol, envir = getNamespaceInfo(package, "exports"), inherits = FALSE)
-}
-
-# Base and recommended packages in the order a default R session searches the
-# attached ones, then the rest alphabetically.
-ledgr_strategy_tier1_search_order <- function() {
-  packages <- ledgr_strategy_priority_packages()
-  attached <- c("stats", "graphics", "grDevices", "utils", "datasets", "methods", "base")
-  c(
-    intersect(attached, packages),
-    sort(setdiff(packages, attached), method = "radix")
-  )
-}
-
-# The package a Tier 1 strategy's unqualified symbol resolves to: ledgr's
-# exports first, then the exports of base and recommended R. Preflight and
-# trusted recovery share this rule, so a recovered strategy resolves exactly
-# what preflight allowed.
-ledgr_strategy_tier1_package <- function(symbol) {
-  if (!is.character(symbol) || length(symbol) != 1L || is.na(symbol) || !nzchar(symbol)) {
-    return(NA_character_)
-  }
-  if (ledgr_strategy_package_exports("ledgr", symbol)) {
-    return("ledgr")
-  }
-  for (package in ledgr_strategy_tier1_search_order()) {
-    if (ledgr_strategy_priority_package_has_symbol(package, symbol)) {
-      return(package)
-    }
-  }
-  NA_character_
-}
-
-ledgr_strategy_symbol_is_tier1 <- function(symbol) {
-  !is.na(ledgr_strategy_tier1_package(symbol))
-}
-
-ledgr_strategy_symbol_resolves_to_external_object <- function(symbol, env) {
-  if (!is.character(symbol) || length(symbol) != 1L || is.na(symbol) || !nzchar(symbol)) {
-    return(FALSE)
-  }
-  if (!is.environment(env) || !exists(symbol, envir = env, inherits = TRUE)) {
-    return(FALSE)
-  }
-  value <- tryCatch(get(symbol, envir = env, inherits = TRUE), error = function(e) NULL)
-  !is.function(value)
-}
-
-ledgr_strategy_symbol_resolves_to_mutable_external_object <- function(symbol, env) {
-  if (!is.character(symbol) || length(symbol) != 1L || is.na(symbol) || !nzchar(symbol)) {
-    return(FALSE)
-  }
-  if (!is.environment(env) || !exists(symbol, envir = env, inherits = TRUE)) {
-    return(FALSE)
-  }
-  value <- tryCatch(get(symbol, envir = env, inherits = TRUE), error = function(e) NULL)
-  is.environment(value) || inherits(value, c("externalptr", "connection"))
-}
-
-ledgr_strategy_worker_dependencies_fields <- function(require_namespace,
-                                                       attach) {
-  list(
-    require_namespace = sort(
-      unique(as.character(require_namespace)),
-      method = "radix"
-    ),
-    attach = sort(unique(as.character(attach)), method = "radix")
-  )
-}
-
-ledgr_strategy_unqualified_package_functions <- function(symbols, env) {
-  if (length(symbols) == 0L) {
-    return(stats::setNames(character(), character()))
-  }
-  packages <- vapply(
-    symbols,
-    ledgr_strategy_symbol_package_function,
-    character(1),
-    env = env
-  )
-  keep <- nzchar(packages) &
-    !vapply(packages, ledgr_strategy_package_is_tier1, logical(1))
-  sort(packages[keep], method = "radix")
-}
-
-ledgr_strategy_symbol_package_function <- function(symbol, env) {
-  if (!is.character(symbol) || length(symbol) != 1L || is.na(symbol) || !nzchar(symbol)) {
-    return("")
-  }
-  if (!is.environment(env) || !exists(symbol, envir = env, inherits = TRUE)) {
-    return("")
-  }
-  value <- tryCatch(get(symbol, envir = env, inherits = TRUE), error = function(e) NULL)
-  if (!is.function(value)) {
-    return("")
-  }
-  fn_env <- tryCatch(environment(value), error = function(e) NULL)
-  while (is.environment(fn_env)) {
-    namespace_name <- tryCatch(getNamespaceName(fn_env), error = function(e) "")
-    if (is.character(namespace_name) &&
-        length(namespace_name) == 1L &&
-        nzchar(namespace_name)) {
-      return(namespace_name)
-    }
-    env_name <- environmentName(fn_env)
-    if (is.character(env_name) &&
-        length(env_name) == 1L &&
-        startsWith(env_name, "namespace:")) {
-      return(sub("^namespace:", "", env_name))
-    }
-    if (identical(fn_env, emptyenv())) {
-      break
-    }
-    parent <- parent.env(fn_env)
-    if (identical(parent, fn_env)) {
-      break
-    }
-    fn_env <- parent
-  }
-  ""
-}
-
-ledgr_strategy_forbidden_do_call_targets <- function(expr) {
-  forbidden <- ledgr_determinism_forbidden_calls(allow_rng = TRUE)
-  out <- character()
-  visit <- function(node) {
-    if (is.call(node) && length(node) >= 2L && ledgr_strategy_call_head_name(node) %in% c("do.call", "base::do.call")) {
-      target <- ledgr_strategy_do_call_target_name(node[[2L]])
-      if (!is.null(target) && target$name %in% forbidden) {
-        out <<- c(out, sprintf("do.call(%s)", target$label))
-      }
-    }
-    if (is.recursive(node)) {
-      for (i in seq_along(node)) {
-        visit(node[[i]])
-      }
-    }
-  }
-  visit(expr)
-  sort(unique(out), method = "radix")
-}
-
-ledgr_strategy_do_call_target_name <- function(target) {
-  if (is.character(target) && length(target) == 1L && !is.na(target) && nzchar(target)) {
-    return(list(name = target, label = sprintf("\"%s\"", target)))
-  }
-  if (is.symbol(target)) {
-    name <- as.character(target)
-    if (length(name) == 1L && !is.na(name) && nzchar(name)) {
-      return(list(name = name, label = name))
-    }
-  }
-  if (is.call(target) && length(target) >= 3L) {
-    head <- as.character(target[[1L]])
-    if (length(head) == 1L && head %in% c("::", ":::")) {
-      package <- as.character(target[[2L]])
-      name <- as.character(target[[3L]])
-      if (length(package) == 1L && length(name) == 1L && nzchar(package) && nzchar(name)) {
-        return(list(name = name, label = sprintf("%s::%s", package, name)))
-      }
-    }
-  }
-  NULL
-}
-
-ledgr_strategy_unsupported_context_mutations <- function(expr) {
-  out <- character()
-  visit <- function(node) {
-    if (is.call(node) && length(node) >= 3L && ledgr_strategy_call_head_name(node) %in% c("<-", "=")) {
-      lhs <- node[[2L]]
-      if (ledgr_strategy_is_attr_ctx_call(lhs)) {
-        out <<- c(out, "attr(ctx, ...) <- ...")
-      }
-    }
-    if (is.call(node) && ledgr_strategy_call_head_name(node) %in% c("attr<-", "base::attr<-")) {
-      if (length(node) >= 2L && identical(as.character(node[[2L]]), "ctx")) {
-        out <<- c(out, "attr(ctx, ...) <- ...")
-      }
-    }
-    if (is.recursive(node)) {
-      for (i in seq_along(node)) {
-        visit(node[[i]])
-      }
-    }
-  }
-  visit(expr)
-  sort(unique(out), method = "radix")
 }
 
 ledgr_strategy_is_attr_ctx_call <- function(node) {
@@ -971,62 +447,6 @@ ledgr_strategy_call_head_name <- function(node) {
     }
   }
   NA_character_
-}
-
-ledgr_strategy_qualified_calls <- function(expr) {
-  out <- list()
-  visit <- function(node) {
-    if (is.call(node) && length(node) >= 3L) {
-      head <- as.character(node[[1]])
-      if (length(head) == 1L && head %in% c("::", ":::")) {
-        package <- as.character(node[[2]])
-        name <- as.character(node[[3]])
-        if (length(package) == 1L && length(name) == 1L) {
-          out[[length(out) + 1L]] <<- data.frame(
-            package = package,
-            name = name,
-            operator = head,
-            stringsAsFactors = FALSE
-          )
-        }
-      }
-    }
-    if (is.recursive(node)) {
-      for (i in seq_along(node)) {
-        visit(node[[i]])
-      }
-    }
-  }
-  visit(expr)
-  if (length(out) == 0L) {
-    return(data.frame(package = character(), name = character(), operator = character()))
-  }
-  unique(do.call(rbind, out))
-}
-
-ledgr_strategy_dynamic_qualified_operator <- function(qualified) {
-  if (nrow(qualified) > 0L) {
-    return(c("::", ":::"))
-  }
-  character()
-}
-
-ledgr_strategy_character_constants <- function(expr) {
-  out <- character()
-  visit <- function(node) {
-    if (is.character(node)) {
-      out <<- c(out, as.character(node))
-      return(invisible(NULL))
-    }
-    if (is.recursive(node)) {
-      for (i in seq_along(node)) {
-        visit(node[[i]])
-      }
-    }
-    invisible(NULL)
-  }
-  visit(expr)
-  out
 }
 
 ledgr_abort_strategy_preflight <- function(preflight) {

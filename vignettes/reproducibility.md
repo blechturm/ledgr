@@ -9,10 +9,10 @@ which sealed data, which strategy, which parameters, which features,
 which opening state, and which execution assumptions produced this run?
 ```
 
-By the end of this article you can tell which of your runs ledgr can
-replay exactly, which depend on code outside the run, and how to move a
-strategy into the self-contained tier. It is about provenance and replay
-boundaries, not whether a strategy has predictive edge.
+This article shows how to inspect what ran, rebuild the strategy and
+compare a fresh run against the original. Reusing the same completed ID
+returns the existing result. Only a fresh execution and comparison can
+show whether you reproduced it.
 
 > [!WARNING]
 >
@@ -165,13 +165,13 @@ ledgr_run_info(snapshot, "qty_10")
     Snapshot evidence:local match
     Feature Set Hash: de5d1af37415a1f7423cff4e673f917b944231a8767977d28edd092a775c9097
     Risk Chain Hash:  71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11
-    Config Hash:      8caaf06e938711a3655281b32ad4ca2aff28825ab5cad8f455e329d295b98488
-    Strategy Hash:    bacaf6e70817b64d2a9221bc85f88607caed1e47d1da0e4a1bad4f61567f2989
+    Config Hash:      d9b7d01146e6ed45a64f226539d124007d82b9f69a8f0651a88329649028c207
+    Source Hash:      bacaf6e70817b64d2a9221bc85f88607caed1e47d1da0e4a1bad4f61567f2989
     Params Hash:      3220f4b13aab31b2d35b6044d9d6e143ac6a8c9de9edd3353936006a683abdb9
-    Reproducibility:  tier_1
+    Preflight tier:   tier_1
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      2.440
+    Elapsed Sec:      2.280
 
 ## Extract Stored Strategy Source
 
@@ -187,8 +187,9 @@ stored
     ========================
 
     Run ID:           qty_10
-    Reproducibility:  tier_1
+    Preflight tier:   tier_1
     Source Hash:      bacaf6e70817b64d2a9221bc85f88607caed1e47d1da0e4a1bad4f61567f2989
+    Strategy identity:e442ed5426ca319ba576b27faa70f09566ffc506f75ee3767177eae62efe6e86
     Params Hash:      3220f4b13aab31b2d35b6044d9d6e143ac6a8c9de9edd3353936006a683abdb9
     Hash Verified:    TRUE
     Trust:            FALSE
@@ -282,39 +283,61 @@ ledgr_run(
 
     Use summary(bt) for metrics and evidence
 
-Hash verification proves stored-text identity, not code safety. A
-verified hash means the stored text matches the stored hash. It does not
-mean the source is safe to evaluate, economically sensible, or
-independent from external state.
+A recorded strategy gives you the text, settings and direct package
+requirements that ledgr saved. Check `stored$strategy_record` for the
+providers and signal quantities. Matching hashes check consistency. They
+cannot tell you who wrote the code or whether you should trust it.
 
-Runs created by older versions of ledgr, and strategy types whose source
-cannot be captured, may report `strategy_source_text = NA`. Those runs
-can still be inspected through `ledgr_run_info()` and result tables, but
-the strategy function cannot be recovered from provenance alone.
+Recovery rebuilds a callable function. It requires compatible R and
+ledgr installations and the recorded versions of direct external
+packages. You still manage their dependencies, system libraries and
+runtime settings. Use a current-format snapshot. Older stores are
+refused.
 
-Stored source is a strong audit artifact, but it is only one part of
-reproducibility. A strategy may call external packages. It may close
-over data objects. It may rely on package versions, system libraries, or
-runtime state outside ledgr’s database. That is why ledgr classifies
-strategies before execution.
+Reproduction goes one step further. Run the recovered strategy with the
+same snapshot, parameters, schedule, seed and execution settings under a
+fresh run ID. Compare the fills and equity against the original. Reusing
+the original ID can return an existing run without executing the
+strategy.
 
-## Reproducibility Tiers
+To check a decision while developing, call `ex$strategy(pulse, params)`
+on a matching pulse snapshot. This is the function the experiment
+admitted. A direct call does not apply the schedule, risk rules or
+execution costs.
 
-### Tier 1: Self-Contained
+## What preflight can tell you
 
-> [!NOTE]
->
-> ### Definition
->
-> Tier 1 means ledgr can inspect the strategy from stored source and
-> explicit parameters under its static preflight rules. The strategy
-> depends only on ledgr, base/recommended R, and declared run inputs.
+A common mistake is to try a threshold in the console, use it in a
+strategy, and forget to save it with the experiment. Your colleague can
+see the trades but has no way to know which threshold you used. Run
+`ledgr_strategy_preflight(strategy)` while you write the strategy. It
+looks for mistakes like this and tells you which inputs to make
+explicit.
 
+**Only run code you trust.** Preflight checks for common mistakes. It
+cannot make arbitrary R code safe. For example, ledgr can flag a direct
+call to `getOption()`, but an indirect read of the same setting may go
+undetected. R can choose methods at runtime, read files or change
+external state. A strategy that reads tomorrow’s prices from a file can
+pass a static check. Use the public pulse APIs for data available at the
+decision time. Keep research settings in `params` and spell out package
+calls with `pkg::fn()`.
 
-Tier 1 is self-contained under ledgr’s static preflight rules. The
-strategy can be understood from stored source and explicit parameters,
-using base/recommended R references and ledgr’s exported public
-namespace.
+When someone sends you a snapshot, inspect the stored text first. Review
+the functions and their dependencies before you request trusted recovery
+or run the code. Preflight, experiment construction and trusted recovery
+can load package namespaces and run their startup hooks. They do not
+call the strategy. ledgr provides no sandbox. You remain responsible for
+the code, the packages and the data they access.
+
+## What the tiers mean
+
+### Tier 1
+
+ledgr can rebuild the strategy from its stored definition using ledgr
+and packages distributed with R. The tier describes what preflight
+found. It cannot certify that two computers will produce the same
+result.
 
 ``` r
 tier_1_strategy <- function(ctx, params) {
@@ -331,24 +354,14 @@ ledgr_strategy_preflight(tier_1_strategy)
 
     Tier:    tier_1
     Allowed: TRUE
-    Reason:  Strategy is self-contained under ledgr's static preflight rules.
+    Reason:  Static preflight checked source and lexical bindings.
 
-### Tier 2: Inspectable With User-Managed Environment
+### Tier 2
 
-> [!WARNING]
->
-> ### Definition
->
-> Tier 2 means ledgr can inspect and run the strategy, but full replay
-> also depends on environment details outside ledgr’s store, such as
-> package installation, package versions, system libraries, or immutable
-> captured values.
-
-
-Tier 2 is inspectable but needs environment management outside ledgr.
-Examples include package-qualified calls outside the active R
-distribution and resolved immutable non-function objects captured from
-the strategy environment.
+The strategy also needs a direct package outside the R distribution,
+uses a detected random draw, or both. Preserve your R environment and
+use the documented seed controls. Preflight cannot find every random
+draw.
 
 #### Package Dependencies
 
@@ -366,27 +379,32 @@ ledgr_strategy_preflight(tier_2_strategy)
 
     Tier:    tier_2
     Allowed: TRUE
-    Reason:  Strategy uses package dependency outside the active R distribution: TTR.
-    Package Dependencies: TTR
+    Reason:  Direct packages: TTR
+    Package Dependencies: TTR 0.24.4
+
+    Notes:
+    - Direct packages: TTR
 
 The `TTR::SMA()` call is written this way on purpose. Namespace
 qualification tells ledgr which package supplies the function. That
 makes the dependency visible in the preflight result and keeps the
-strategy inspectable. The run can proceed, but ledgr cannot preserve the
-installed `TTR` version or its system requirements by itself.
+strategy inspectable. ledgr records the direct package version and
+checks it before execution. You still need to install that version and
+preserve its dependencies. A package rebuilt under the same version can
+behave differently. ledgr does not pin R, recommended packages or
+numerical libraries. A missing recommended package can cause an error
+when the strategy calls it.
 
-#### Captured Values
+#### A common refusal and its repair
 
-Resolved external scalar values are also Tier 2, not Tier 3. They are
-visible to the preflight because they exist in the strategy closure, but
-ledgr does not turn them into replayable run parameters. Prefer putting
-values that define the research question into `params`, especially for
-sweeps.
+Even a single number from your workspace can change a trading decision.
+The first strategy below is refused. The second takes the same threshold
+as a parameter, so it travels with the run.
 
 ``` r
 captured_threshold <- 100
 
-tier_2_captured <- function(ctx, params) {
+refused_capture <- function(ctx, params) {
   above <- ctx$close > captured_threshold
   targets <- ctx$flat()
   targets[above] <- params$qty
@@ -401,25 +419,20 @@ tier_1_parameterized <- function(ctx, params) {
 }
 
 list(
-  captured_value = ledgr_strategy_preflight(tier_2_captured)$tier,
+  captured_value = ledgr_strategy_preflight(refused_capture)$tier,
   explicit_parameter = ledgr_strategy_preflight(tier_1_parameterized)$tier
 )
 ```
 
     $captured_value
-    [1] "tier_2"
+    [1] "tier_3"
 
     $explicit_parameter
     [1] "tier_1"
 
-Both functions are inspectable, but only the second makes the threshold
-a declared run input. That is why the tier changes even though the
-arithmetic is the same.
-
-Captured mutable environments may be classified as Tier 2 because ledgr
-can resolve that the object exists. Do not treat that classification as
-approval. If the object can change between runs or workers, move the
-value into `params` or freeze it before running.
+Try `params = list(threshold = 100, qty = 1)` with the second function.
+Changing the threshold now gives you a different recorded experiment
+input.
 
 #### What ledgr Preserves And What You Own
 
@@ -441,14 +454,12 @@ must preserve the surrounding environment.
 >
 > ### Definition
 >
-> Tier 3 means the strategy depends on external state ledgr cannot recover
-> or execute safely. The run is rejected before execution; there is no
-> `force = TRUE` override.
+> Preflight found a problem that prevents admission. Fix it before running
+> the experiment. There is no override.
 
 
-Tier 3 is external state ledgr cannot recover or execute safely. Common
-examples are unqualified helper functions from the interactive session,
-wall-clock or process-environment calls such as `Sys.time()`,
+Common examples are unqualified helper functions from the interactive
+session, wall-clock or process-environment calls such as `Sys.time()`,
 `Sys.Date()`, and `Sys.getenv()`, and global assignment with `<<-`.
 
 ``` r
@@ -466,7 +477,7 @@ ledgr_strategy_preflight(tier_3_strategy)
 
     Tier:    tier_3
     Allowed: FALSE
-    Reason:  Strategy references unresolved symbol(s): my_helper.
+    Reason:  my_helper resolves to a user function. Use an explicit helper or pkg::fn.
     Unresolved Symbols: my_helper
 
 Tier 3 strategies fail before execution. There is no `force = TRUE`
@@ -495,12 +506,11 @@ ledgr_strategy_preflight(repaired_strategy)
 
     Tier:    tier_1
     Allowed: TRUE
-    Reason:  Strategy is self-contained under ledgr's static preflight rules.
+    Reason:  Static preflight checked source and lexical bindings.
 
-Preflight rejection comes first. A Tier 3 strategy stops before the run
-starts: before any pulse executes and before anything is written, so the
-preflight error is the first one you see. The condition class chain
-includes `ledgr_strategy_tier3` and `ledgr_strategy_preflight_error`.
+ledgr refuses a Tier 3 strategy before registering a run or executing a
+pulse. The error inherits from `ledgr_strategy_tier3` and
+`ledgr_strategy_preflight_error`.
 
 The most common hard rejections are:
 

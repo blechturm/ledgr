@@ -58,11 +58,11 @@ test_that("the preflight result has its contracted fields, and ledgr's exported 
     expect_identical(result$unresolved_symbols, character())
     expect_identical(result$package_dependencies, character())
     expect_identical(result$worker_dependencies$require_namespace, character())
-    expect_identical(result$worker_dependencies$attach, character())
+    expect_false("attach" %in% names(result$worker_dependencies))
   }
 })
 
-test_that("outside packages and captured values are Tier 2, with their worker dependencies named", {
+test_that("outside packages require versions, captures refuse and signals inherit the inner tier", {
   qualified <- ledgr::ledgr_strategy_preflight(function(ctx, params) {
     yyjsonr::write_json_str(list(a = 1))
     ctx$flat()
@@ -72,33 +72,41 @@ test_that("outside packages and captured values are Tier 2, with their worker de
   expect_identical(qualified$package_dependencies, "yyjsonr")
   expect_identical(qualified$qualified_package_dependencies, "yyjsonr")
   expect_identical(qualified$worker_dependencies$require_namespace, "yyjsonr")
-  expect_identical(qualified$attached_package_dependencies, character())
+  expect_false("attached_package_dependencies" %in% names(qualified))
+  expect_identical(qualified$requirements$yyjsonr, as.character(getNamespaceVersion("yyjsonr")))
 
   threshold <- 100
   captured <- ledgr::ledgr_strategy_preflight(function(ctx, params) ctx$flat() + (threshold > 0))
-  expect_identical(captured$tier, "tier_2")
-  expect_true(any(grepl("threshold", captured$notes, fixed = TRUE)))
+  expect_identical(captured$tier, "tier_3")
+  expect_true(any(grepl("threshold", captured$reason, fixed = TRUE)))
   external_env <- new.env()
   external_env$offset <- 0
   mutable <- ledgr::ledgr_strategy_preflight(function(ctx, params) ctx$flat() + external_env$offset)
-  expect_identical(mutable$tier, "tier_2")
-  expect_true(any(grepl("external_env", mutable$notes, fixed = TRUE)))
+  expect_identical(mutable$tier, "tier_3")
+  expect_true(any(grepl("external_env", mutable$reason, fixed = TRUE)))
   wrapped <- ledgr::ledgr_strategy_preflight(ledgr::ledgr_signal_strategy(function(ctx, params) c(AAA = "LONG")))
-  expect_identical(wrapped$tier, "tier_2")
+  expect_identical(wrapped$tier, "tier_1")
   expect_match(wrapped$reason, "ledgr_signal_strategy", fixed = TRUE)
 })
 
-test_that("an unqualified captured package function is Tier 2 and is attached on workers", {
+test_that("an unqualified captured package function refuses and names its explicit remedy", {
   skip_if_not_installed("TTR")
   SMA <- getExportedValue("TTR", "SMA")
   result <- ledgr::ledgr_strategy_preflight(function(ctx, params) {
     SMA(c(1, 2, 3), n = 2)
     ctx$flat()
   })
-  expect_identical(result$tier, "tier_2")
-  expect_identical(result$package_dependencies, "TTR")
-  expect_identical(result$attached_package_dependencies, "TTR")
-  expect_identical(result$worker_dependencies$attach, "TTR")
+  expect_identical(result$tier, "tier_3")
+  expect_false(result$allowed)
+  expect_match(result$reason, "TTR::SMA", fixed = TRUE)
+  expect_false("attached_package_dependencies" %in% names(result))
+  expect_false("attach" %in% names(result$worker_dependencies))
+  fixed <- ledgr::ledgr_strategy_preflight(function(ctx, params) {
+    TTR::SMA(c(1, 2, 3), n = 2)
+    ctx$flat()
+  })
+  expect_identical(fixed$tier, "tier_2")
+  expect_identical(fixed$worker_dependencies$require_namespace, "TTR")
   expect_identical(result$qualified_package_dependencies, character())
 })
 
@@ -267,6 +275,12 @@ test_that("preflight refuses each route to private context carriers, ledgr inter
     expect_match(result$reason, fragment, fixed = TRUE, label = fragment)
   }
 
+  # SR6. A string supplied as a function refuses, the same string as data passes.
+  expect_identical(ledgr::ledgr_strategy_preflight(function(ctx, params) {
+    s <- list(list(environment = "x"))
+    labels <- sapply(s, "[[", "environment")
+    ctx$flat() + 0 * length(labels)
+  })$tier, "tier_3")
   # Names that are data keep Tier 1.
   data_names <- list(
     fitted = function(ctx, params) {
@@ -280,7 +294,7 @@ test_that("preflight refuses each route to private context carriers, ledgr inter
     },
     labels = function(ctx, params) {
       s <- list(list(environment = "x"))
-      labels <- sapply(s, "[[", "environment")
+      labels <- sapply(s, `[[`, "environment")
       ctx$flat() + 0 * length(labels)
     },
     own_name = function(ctx, params) {
@@ -320,21 +334,27 @@ test_that("a run, a sweep and a walk-forward refuse a Tier 3 strategy as recorde
       ctx$flat()
     })
   for (id in names(cases)) {
-    exp <- seed_experiment(snapshot, cases[[id]])
-    expect_identical(refusal_of(ledgr::ledgr_run(exp, params = list())), refusal_record("strategy-surface", id), label = id)
-    refused <- tryCatch(ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1:2)), error = identity)
+    # LDG-3377. Admission moves to construction and names the concrete hazard.
+    exp <- function() seed_experiment(snapshot, cases[[id]])
+    detail <- c(tier3_user_helper = "my_helper", tier3_sys_time = "Sys.time",
+                tier3_do_call = "do.call", tier3_context_attribute = "attr(ctx",
+                tier3_global_assignment = "<<-")
+    refusal <- refusal_of(ledgr::ledgr_run(exp(), params = list()))
+    expect_identical(refusal[[1]], refusal_record("strategy-surface", id)[[1]], label = id)
+    expect_match(refusal[[2]], detail[[id]], fixed = TRUE, label = id)
+    refused <- tryCatch(ledgr::ledgr_sweep(exp(), ledgr::ledgr_strategy_grid(k = 1:2)), error = identity)
     expect_s3_class(refused, "ledgr_strategy_tier3")
   }
-  exp <- seed_experiment(snapshot, cases$tier3_global_assignment)
+  exp <- function() seed_experiment(snapshot, cases$tier3_global_assignment)
   folds <- ledgr::ledgr_folds_rolling(start = "2020-01-01", end = "2020-01-06", train_window = "3 days",
                                       test_window = "2 days")
-  walked <- tryCatch(ledgr::ledgr_walk_forward(exp, ledgr::ledgr_strategy_grid(k = 1:2), folds,
+  walked <- tryCatch(ledgr::ledgr_walk_forward(exp(), ledgr::ledgr_strategy_grid(k = 1:2), folds,
                                                ledgr::ledgr_rule_argmax("total_return"), seed = 1L), error = identity)
   expect_s3_class(walked, "ledgr_strategy_tier3")
   expect_identical(counter, 0L)
   expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, character())
   # No public entry offers an override.
-  expect_error(ledgr::ledgr_run(exp, force = TRUE))
+  expect_error(ledgr::ledgr_run(exp(), force = TRUE))
 })
 
 test_that("a sweep with two workers refuses a strategy that draws with runif", {
@@ -529,9 +549,9 @@ test_that("date and get are forbidden before run or sweep artifacts exist", {
     result <- ledgr::ledgr_strategy_preflight(strategy)
     expect_identical(result$tier, "tier_3")
     expect_false(result$allowed)
-    exp <- seed_experiment(snapshot, strategy)
-    expect_error(ledgr::ledgr_run(exp), class = "ledgr_strategy_tier3")
-    expect_error(ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1L)), class = "ledgr_strategy_tier3")
+    exp <- function() seed_experiment(snapshot, strategy)
+    expect_error(ledgr::ledgr_run(exp()), class = "ledgr_strategy_tier3")
+    expect_error(ledgr::ledgr_sweep(exp(), ledgr::ledgr_strategy_grid(k = 1L)), class = "ledgr_strategy_tier3")
   }
   expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, character())
 })

@@ -168,9 +168,9 @@ test_that("a target change is absolute at small magnitude and relative above it"
 # sells 4 on day 3, buys 6 BBB on day 4 and asks for 1 more BBB on day 6, the
 # final pulse.
 one_core_experiment <- function(snapshot) {
-  plan <- list("2020-01-01" = c(AAA = 10), "2020-01-03" = c(AAA = 6), "2020-01-04" = c(BBB = 6),
-               "2020-01-06" = c(BBB = 7))
   strategy <- function(ctx, params) {
+    plan <- list("2020-01-01" = c(AAA = 10), "2020-01-03" = c(AAA = 6), "2020-01-04" = c(BBB = 6),
+                 "2020-01-06" = c(BBB = 7))
     targets <- ctx$hold()
     step <- plan[[substr(ctx$ts_utc, 1L, 10L)]]
     if (!is.null(step)) targets[names(step)] <- step
@@ -389,9 +389,9 @@ test_that("the memory summary reads the fold's equity record with its values, UT
 reconcile <- function(prices, held, target) {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(prices), db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) target, cost_model = ledgr::ledgr_cost_zero(),
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) params$target, cost_model = ledgr::ledgr_cost_zero(),
     opening = ledgr::ledgr_opening(cash = 1e16, positions = held, cost_basis = stats::setNames(rep(1, length(held)), names(held))))
-  bt <- tryCatch(ledgr::ledgr_run(exp, run_id = "reconcile"), error = identity)
+  bt <- tryCatch(ledgr::ledgr_run(exp, params = list(target = target), run_id = "reconcile"), error = identity)
   out <- list(condition = if (inherits(bt, "error")) bt,
               status = store_rows(snapshot$db_path, "SELECT status FROM runs WHERE run_id = 'reconcile'")$status,
               ledger = store_rows(snapshot$db_path, "SELECT event_type, instrument_id FROM ledger_events ORDER BY event_seq"),

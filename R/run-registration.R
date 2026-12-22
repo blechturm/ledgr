@@ -82,6 +82,23 @@ ledgr_run_registration <- function(con,
     if (!identical(stored_cfg_hash, cfg_hash)) {
       rlang::abort("Existing run config_hash does not match this invocation.", class = "ledgr_run_hash_mismatch")
     }
+    if (identical(cfg$strategy$id, "functional")) {
+      key <- cfg$strategy$params$strategy_key
+      seal <- ledgr_get_strategy_admission(key)
+      prior <- ledgr_strategy_extract_fetch(con, run_id)
+      p <- stored_cfg$strategy$provenance
+      if (nrow(prior) != 1L || !identical(stored_cfg$strategy$id, "functional") ||
+          !identical(stored_cfg$strategy$params$strategy_key, key) ||
+          !is.list(p) || !identical(p[names(cfg$strategy$provenance)], cfg$strategy$provenance) ||
+          !identical(prior$strategy_source[[1L]], seal$source) ||
+          !identical(prior$strategy_identity_json[[1L]], seal$json) ||
+          !identical(prior$strategy_source_hash[[1L]], seal$record$text_hash) ||
+          !identical(prior$reproducibility_level[[1L]], seal$preflight$tier) ||
+          !identical(prior$strategy_type[[1L]], "functional") ||
+          !identical(prior$strategy_source_capture_method[[1L]], seal$method)) {
+        ledgr_strategy_mismatch()
+      }
+    }
     stored_metric_context_hash <- run_row$metric_context_hash[[1]]
     # Metric context is not execution identity, but a repeated call that supplies a
     # conflicting context is ambiguous. Fail loudly rather than silently ignoring it.
@@ -154,6 +171,12 @@ ledgr_run_registration <- function(con,
           NA_character_
         )
       )
+      # A visible CREATED attempt must already have its admission evidence.
+      tryCatch(
+        ledgr_write_strategy_provenance(con, run_id, cfg, created_at_utc = run_created_at_utc),
+        error = function(e) rlang::abort(conditionMessage(e),
+          class = "ledgr_run_provenance_failed", parent = e)
+      )
       ledgr_diagnostic_initialize_run(con, run_id)
       inserted_run <- DBI::dbGetQuery(
         con,
@@ -181,30 +204,4 @@ ledgr_run_registration <- function(con,
     metric_context = metric_context,
     metric_context_storage = metric_context_storage
   )
-}
-
-ledgr_run_registration_provenance <- function(con,
-                                              output_handler,
-                                              run_id,
-                                              cfg,
-                                              is_resume) {
-  if (isTRUE(is_resume)) {
-    return(invisible(FALSE))
-  }
-
-  run_created_at <- DBI::dbGetQuery(
-    con,
-    ledgr_sql(con, "SELECT created_at_utc FROM {run}runs WHERE run_id = ?"),
-    params = list(run_id)
-  )$created_at_utc[[1]]
-  tryCatch(
-    ledgr_write_strategy_provenance(con, run_id, cfg, created_at_utc = run_created_at),
-    error = function(e) {
-      output_handler$abort_run(
-        conditionMessage(e),
-        class = "ledgr_run_provenance_failed"
-      )
-    }
-  )
-  invisible(TRUE)
 }

@@ -8,23 +8,24 @@ test_that("store fingerprint membership is exact and serialization uses radix or
     "fact_schema", "feature_history_rule", "fold_list_schema", "fold_schema", "history_axis_rule",
     "history_cutoff_rule", "history_policy_schema", "history_treatment_rule", "identity_rule",
     "objective_criterion_schema", "pulse_seed_rule", "quantity_step_rule", "risk_schema", "saved_sweep_schema",
-    "selection_rule_schema",
-    "sizing_evidence_rule", "snapshot_content_hash_rule", "strategy_state_rule", "sweep_filter_schema",
+    "selection_rule_schema", "signal_mapping_rule",
+    "sizing_evidence_rule", "snapshot_content_hash_rule", "strategy_binding_rule",
+    "strategy_identity_rule", "strategy_state_rule", "sweep_filter_schema",
     "sweep_retention_schema", "timing_schema", "universe_rule_schema", "valuation_policy_schema",
     "walk_forward_candidate_schema", "walk_forward_schema")
   keys <- paste0("ledgr_", keys, "_version")
-  expected_types <- stats::setNames(rep("integer", 32), keys)
-  expected_types[c(10, 11, 22, 31, 32)] <- "character"
-  values <- c(2, 1, 1, 2, 1, 2, 130, 1, 1, '"v2"', '"v2"', 1, 1, 1, 1, 7,
-              1, 2, 1, 1, 7, '"v1"', 1, 5, 1, 1, 2, 1, 1, 2, '"v2"', '"v1"')
+  expected_types <- stats::setNames(rep("integer", 35), keys)
+  expected_types[c(10, 11, 22, 34, 35)] <- "character"
+  values <- c(2, 1, 1, 2, 1, 2, 131, 1, 1, '"v2"', '"v2"', 1, 1, 1, 1, 7,
+              1, 2, 1, 1, 8, '"v1"', 1, 1, 5, 1, 1, 1, 1, 2, 1, 1, 2, '"v3"', '"v2"')
   literal <- paste0("{", paste0('"', keys, '":', values, collapse = ","), "}")
   expect_identical(ledgr:::ledgr_store_current_fingerprint(), literal)
   bindings <- ledgr:::ledgr_store_format_bindings()
   expect_identical(vapply(bindings, typeof, character(1)), expected_types)
   expect_true(all(lengths(bindings) == 1L))
-  expect_identical(bindings$ledgr_experiment_store_schema_version, 130L)
+  expect_identical(bindings$ledgr_experiment_store_schema_version, 131L)
   expect_identical(bindings$ledgr_snapshot_content_hash_rule_version, 5L)
-  expect_identical(bindings$ledgr_saved_sweep_schema_version, 7L)
+  expect_identical(bindings$ledgr_saved_sweep_schema_version, 8L)
   expect_identical(bindings$ledgr_sizing_evidence_rule_version, 1L)
   expect_identical(bindings$ledgr_quantity_step_rule_version, 1L)
   expect_identical(bindings$ledgr_diagnostic_codec_rule_version, 2L)
@@ -120,7 +121,9 @@ test_that("staged history rejects changed snapshot, policy, axis, owner and vers
     availability_data = availability, availability_config = config, snapshot_hash = "staged-snapshot")
   substrate$feature_projection <- list(feature_engine_version = "test", feature_values = list())
   identity <- ledgr:::ledgr_history_stage_identity(substrate, "owner")
-  invariant <- list(history_substrate = substrate, pulses_posix = axis, availability_config = config,
+  admitted <- ledgr:::ledgr_strategy_admit(function(ctx, params) ctx$flat())
+  invariant <- list(exp = list(strategy = admitted$fn, strategy_admission = admitted),
+    strategy_hash = admitted$identity$digest, history_substrate = substrate, pulses_posix = axis, availability_config = config,
     snapshot_hash = "staged-snapshot", staged_owner_id = "owner", staged_invariant_identity = identity)
   ledgr:::ledgr_history_worker_clear()
   on.exit(ledgr:::ledgr_history_worker_clear(), add = TRUE)

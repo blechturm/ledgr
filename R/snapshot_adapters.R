@@ -764,7 +764,7 @@ ledgr_price_basis_normalize <- function(price_basis) {
   price_basis
 }
 
-ledgr_snapshot_price_basis <- function(snapshot) {
+ledgr_snapshot_price_basis <- function(snapshot, info = NULL) {
   if (!inherits(snapshot, "ledgr_snapshot")) {
     rlang::abort(
       "`snapshot` must be a ledgr_snapshot object.",
@@ -777,17 +777,17 @@ ledgr_snapshot_price_basis <- function(snapshot) {
   if (!is.null(metadata_price_basis)) {
     return(metadata_price_basis)
   }
-  opened <- ledgr_snapshot_connection(snapshot)
-  if (isTRUE(opened$opened_new)) {
-    on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  if (is.null(info)) {
+    opened <- ledgr_snapshot_connection(snapshot)
+    if (isTRUE(opened$opened_new)) on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+    info <- ledgr_snapshot_read_header(opened$con, snapshot$snapshot_id)
   }
-  info <- ledgr_snapshot_info(opened$con, snapshot$snapshot_id)
   metadata <- ledgr_snapshot_info_parse_meta(info$meta_json[[1L]])
   ledgr_price_basis_normalize(metadata$price_basis)
 }
 
-ledgr_snapshot_execution_price_basis <- function(snapshot) {
-  price_basis <- ledgr_snapshot_price_basis(snapshot)
+ledgr_snapshot_execution_price_basis <- function(snapshot, info = NULL) {
+  price_basis <- ledgr_snapshot_price_basis(snapshot, info)
   if (identical(price_basis, "distribution_adjusted")) {
     rlang::abort(
       paste0(

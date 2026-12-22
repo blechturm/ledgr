@@ -51,7 +51,7 @@ local-worker path. Larger counts run but are not part of the measured
 history-worker support claim. Worker count is not research identity.}
 
 \item{worker_packages}{Optional character vector of packages to attach on
-parallel training workers for unqualified package calls in strategy code.}
+training workers. Strategy code must qualify external calls with \code{pkg::fn()}.}
 
 \item{...}{Reserved for later walk-forward options; any argument refuses
 with \code{ledgr_invalid_args}. A retired run control (\code{execution_mode},

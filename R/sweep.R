@@ -28,7 +28,7 @@
 #'   sequential reference path. Values greater than `1` dispatch candidates
 #'   through the optional `mirai` backend.
 #' @param worker_packages Optional character vector of packages to attach on
-#'   parallel workers for unqualified package calls in strategy code.
+#'   parallel workers. Strategy code must qualify external calls with `pkg::fn()`.
 #' @param compiled_accounting_model Optional accounting accelerator selector.
 #'   `NULL` uses the canonical R accounting path. `"spot_fifo"` keeps the
 #'   selector's admission checks for memory-backed sweep candidates (fill
@@ -190,10 +190,8 @@ ledgr_sweep_impl <- function(exp,
     rlang::abort("`execution_seed_resolver` must be NULL or a function.", class = "ledgr_invalid_args")
   }
 
-  preflight <- ledgr_strategy_preflight(exp$strategy)
-  if (!isTRUE(preflight$allowed)) {
-    ledgr_abort_strategy_preflight(preflight)
-  }
+  admission <- ledgr_strategy_check(exp)
+  preflight <- admission$preflight
   if (workers > 1L) {
     ledgr_abort_strategy_ambient_rng_for_parallel(preflight)
   }
@@ -320,8 +318,7 @@ ledgr_sweep_impl <- function(exp,
 
   sweep_id <- ledgr_generate_sweep_id()
   rows <- vector("list", length(param_grid$params))
-  source_info <- ledgr_strategy_source_info(exp$strategy)
-  strategy_hash <- source_info$hash
+  strategy_hash <- admission$identity$digest
   strategy_name <- ledgr_sweep_strategy_name(exp$strategy)
   execution_seed_override <- ledgr_sweep_execution_seed_override(
     resolver = execution_seed_resolver,
@@ -390,13 +387,16 @@ ledgr_sweep_impl <- function(exp,
   attr(out, "seed_contract") <- ledgr_seed_contract_current()
   attr(out, "evaluation_scope") <- "exploratory"
   attr(out, "strategy_hash") <- strategy_hash
+  attr(out, "strategy_identity") <- admission$identity
+  attr(out, "strategy_source") <- admission$source
+  attr(out, "strategy_identity_json") <- admission$json
   strategy_schedule <- ledgr_strategy_schedule_declaration(exp$strategy)
   if (!is.null(strategy_schedule)) {
     attr(out, "strategy_schedule") <- strategy_schedule
     attr(out, "strategy_schedule_hash") <- ledgr_strategy_schedule_hash(strategy_schedule)
   }
   attr(out, "strategy_name") <- strategy_name
-  attr(out, "strategy_source_capture_method") <- source_info$capture_method
+  attr(out, "strategy_source_capture_method") <- admission$method
   attr(out, "strategy_preflight") <- preflight
   attr(out, "feature_union") <- feature_union
   attr(out, "feature_union_hash") <- ledgr_feature_set_hash(feature_union)
@@ -512,6 +512,9 @@ ledgr_candidate_default_impl <- function(results, which, allow_failed, ...) {
   }
   is_sweep_results <- inherits(results, "ledgr_sweep_results")
   view <- tibble::as_tibble(results)
+  # A selection can outlive its parent. Carry only compact evidence.
+  attr(view, "strategy_source") <- NULL
+  attr(view, "strategy_identity_json") <- NULL
   required <- c("candidate_id", "params", "execution_seed", "provenance")
   missing <- setdiff(required, names(view))
   if (length(missing) > 0L) {
@@ -545,6 +548,9 @@ ledgr_candidate_default_impl <- function(results, which, allow_failed, ...) {
   }
 
   sweep_meta <- ledgr_candidate_sweep_meta(results, is_sweep_results)
+  if (is_sweep_results && !identical(sweep_meta$evaluation_scope, "walk_forward")) {
+    ledgr_sweep_strategy_evidence(results)
+  }
   out <- list(
     candidate_id = as.character(row$candidate_id[[1]]),
     candidate_row = if ("candidate_row" %in% names(row)) as.integer(row$candidate_row[[1]]) else row_idx,
@@ -560,6 +566,7 @@ ledgr_candidate_default_impl <- function(results, which, allow_failed, ...) {
   if ("warnings" %in% names(row)) out$warnings <- row$warnings[[1]]
   if ("diagnostics" %in% names(row)) out$diagnostics <- row$diagnostics[[1]]
   if ("feature_fingerprints" %in% names(row)) out$feature_fingerprints <- row$feature_fingerprints[[1]]
+  ledgr_candidate_strategy_check(out)
   structure(out, class = c("ledgr_sweep_candidate", "list"))
 }
 
@@ -615,6 +622,7 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
       class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_args")
     )
   }
+  ledgr_candidate_strategy_check(candidate)
   schedule_identity <- provenance[c(
     "strategy_schedule", "schedule_hash",
     "resolved_schedule", "resolved_schedule_hash"
@@ -643,7 +651,8 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
         universe = meta$universe %||% NULL
       ),
       strategy = list(
-        strategy_hash = provenance$strategy_hash %||% meta$strategy_hash %||% NULL,
+        strategy_hash = provenance$strategy_hash,
+        strategy_identity = provenance$strategy_identity,
         strategy_name = meta$strategy_name %||% NULL,
         source_capture_method = meta$strategy_source_capture_method %||% NULL,
         preflight = meta$strategy_preflight %||% NULL
@@ -743,6 +752,12 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
 #' refused with `ledgr_seed_rule_mismatch` before any run is created; re-run
 #' the sweep or walk-forward session with this ledgr version.
 #'
+#' @section Repeating a promotion:
+#' Use the same selection, note and experiment for an existing promotion.
+#' The original audit is preserved. Choose a fresh run ID for a different
+#' selection or if a completed run has no audit. Only the supplied
+#' experiment's strategy executes. A changed strategy warns and the audit
+#' identifies which components differ.
 #' @section Articles:
 #' Exploratory sweeps and promotion:
 #' `vignette("sweeps", package = "ledgr")`
@@ -788,6 +803,7 @@ ledgr_promote_impl <- function(exp,
   }
   # Refuse an old or missing pulse-seed rule marker before any hold or run.
   ledgr_candidate_validate_seed_rule(candidate)
+  ledgr_candidate_strategy_check(candidate)
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
   if (identical(candidate$status, "INCOMPLETE")) {
@@ -821,13 +837,6 @@ ledgr_promote_impl <- function(exp,
   if (length(seed) != 1L || is.na(seed)) {
     seed <- NULL
   }
-  bt <- ledgr_run(
-    exp = exp,
-    params = candidate$params,
-    feature_params = candidate$feature_params %||% list(),
-    run_id = run_id,
-    seed = seed
-  )
   # Promotion records both sides' identities and warns on a difference; it
   # does not refuse (Cut 12 decision 4, LDG-3005).
   candidate_identities <- candidate$sweep_meta$execution_assumptions$promotion_identities %||%
@@ -838,18 +847,31 @@ ledgr_promote_impl <- function(exp,
   if (!is.null(candidate_schedule_hash)) {
     candidate_identities$schedule_hash <- candidate_schedule_hash
   }
-  # The committed config carries the hash; no store read is needed.
-  promoting_identities$feature_set_hash <- bt$config$features$feature_set_hash %||% NA_character_
-  identity_check <- ledgr_promotion_identity_check(candidate_identities, promoting_identities)
-  ledgr_promote_write_context_or_warn(bt, candidate, note, identity_check)
+  comparison <- function(feature_hash) {
+    promoting_identities$feature_set_hash <- feature_hash %||% NA_character_
+    ledgr_promotion_identity_check(candidate_identities, promoting_identities,
+                                   candidate$provenance$strategy_identity, exp$strategy_admission$identity)
+  }
+  audited <- ledgr_promotion_prior(exp$snapshot, run_id, candidate, note, comparison)
+  bt <- ledgr_run(
+    exp = exp,
+    params = candidate$params,
+    feature_params = candidate$feature_params %||% list(),
+    run_id = run_id,
+    seed = seed
+  )
+  identity_check <- comparison(bt$config$features$feature_set_hash)
+  if (!audited) ledgr_promote_write_context_or_warn(bt, candidate, note, identity_check)
   if (length(identity_check$mismatched) > 0L) {
     rlang::warn(
       sprintf(
         paste(
           "Promoted run '%s' differs from candidate '%s' in: %s.",
-          "Its results are not the candidate's; both identities are recorded in ledgr_promotion_context(bt)$identity_check."
+          "This run evaluates the selection under the supplied experiment.",
+          "Compare both strategies in ledgr_promotion_context(bt)$identity_check."
         ),
-        bt$run_id, candidate$candidate_id, paste(identity_check$mismatched, collapse = ", ")
+        bt$run_id, candidate$candidate_id,
+        paste(c(identity_check$mismatched, identity_check$strategy_differences), collapse = ", ")
       ),
       class = "ledgr_promote_identity_mismatch"
     )
@@ -954,10 +976,11 @@ print.ledgr_sweep_results <- function(x, ...) {
       sprintf("Metric context hash: %s.", attr(x, "metric_context_hash") %||% "<unknown>"),
       step_lines,
       saved_line,
+      "Saved sweeps include strategy source, signal settings and literals. Review before sharing.",
       "Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.",
       sprintf("Hidden columns (%d): %s", length(hidden), paste(hidden, collapse = ", "))
     ),
-    footer_requires_complete = c(rep(FALSE, 7L + length(count_lines) + length(step_lines)), TRUE),
+    footer_requires_complete = c(rep(FALSE, 8L + length(count_lines) + length(step_lines)), TRUE),
     ...
   )
 }
@@ -1005,7 +1028,7 @@ ledgr_candidate_sweep_meta <- function(results, is_sweep_results) {
   keys <- c(
     "sweep_id", "snapshot_id", "snapshot_hash", "scoring_range", "universe",
     "master_seed", "seed_contract", "evaluation_scope", "strategy_hash",
-    "strategy_name", "strategy_source_capture_method", "strategy_preflight",
+    "strategy_identity", "strategy_name", "strategy_source_capture_method", "strategy_preflight",
     "strategy_schedule", "strategy_schedule_hash",
     "feature_union", "feature_union_hash", "feature_engine_version", "metric_context",
     "metric_context_hash", "metric_context_version", "risk_chain_hash", "risk_plan_json",
@@ -1433,6 +1456,7 @@ ledgr_sweep_exp_payload <- function(exp) {
   risk_chain <- exp$risk_chain %||% ledgr_risk_none()
   list(
     strategy = exp$strategy,
+    strategy_admission = exp$strategy_admission,
     universe = exp$universe,
     opening = exp$opening,
     position_fact_unknown_basis = exp$position_fact_unknown_basis %||% character(),
@@ -1455,6 +1479,7 @@ ledgr_sweep_exp_payload <- function(exp) {
 }
 
 ledgr_sweep_eval_candidate_task <- function(task, stop_on_error = FALSE) {
+  if (!identical(task$strategy_hash, task$exp$strategy_admission$identity$digest)) ledgr_strategy_mismatch()
   feature_row <- task$candidate_feature_row
   strategy_schedule <- ledgr_strategy_schedule_declaration(task$exp$strategy)
   if (identical(feature_row$status[[1]], "failed")) {
@@ -1474,6 +1499,7 @@ ledgr_sweep_eval_candidate_task <- function(task, stop_on_error = FALSE) {
       provenance = ledgr_sweep_provenance(
         snapshot_hash = task$snapshot_hash,
         strategy_hash = task$strategy_hash,
+        strategy_identity = task$exp$strategy_admission$identity,
         feature_set_hash = feature_row$feature_set_hash[[1]],
         alias_map_json = feature_row$alias_map_json[[1]],
         alias_map_hash = feature_row$alias_map_hash[[1]],
@@ -1560,6 +1586,7 @@ ledgr_sweep_eval_candidate_task <- function(task, stop_on_error = FALSE) {
           provenance = ledgr_sweep_provenance(
             snapshot_hash = task$snapshot_hash,
             strategy_hash = task$strategy_hash,
+            strategy_identity = task$exp$strategy_admission$identity,
             feature_set_hash = feature_row$feature_set_hash[[1]],
             alias_map_json = feature_row$alias_map_json[[1]],
             alias_map_hash = feature_row$alias_map_hash[[1]],
@@ -1730,7 +1757,7 @@ ledgr_sweep_candidate_execution <- function(exp,
   cost_resolver <- ledgr_cost_resolver_from_plan_json(exp$cost_plan_json)
   risk_plan <- ledgr_risk_plan_compile(exp$risk_chain, params = params)
   strategy_fn <- ledgr_strategy_schedule_inner(exp$strategy)
-  signature <- ledgr_strategy_signature(strategy_fn)
+  signature <- "ctx_params"  # Checked once when admitting the experiment.
   schedule_sessions <- ledgr_strategy_schedule_sessions(history_substrate)
   schedule <- ledgr_compile_strategy_schedule(
     declaration = ledgr_strategy_schedule_declaration(exp$strategy),
@@ -1921,6 +1948,7 @@ ledgr_sweep_run_candidate <- function(exp,
     provenance = ledgr_sweep_provenance(
       snapshot_hash = snapshot_hash,
       strategy_hash = strategy_hash,
+      strategy_identity = exp$strategy_admission$identity,
       feature_set_hash = candidate_feature_row$feature_set_hash[[1]],
       alias_map_json = candidate_feature_row$alias_map_json[[1]],
       alias_map_hash = candidate_feature_row$alias_map_hash[[1]],
@@ -2127,6 +2155,7 @@ ledgr_sweep_row <- function(candidate_id,
 
 ledgr_sweep_provenance <- function(snapshot_hash,
                                    strategy_hash,
+                                   strategy_identity,
                                    feature_set_hash,
                                    alias_map_json = NA_character_,
                                    alias_map_hash = NA_character_,
@@ -2142,6 +2171,7 @@ ledgr_sweep_provenance <- function(snapshot_hash,
     provenance_version = ledgr_sweep_provenance_version,
     snapshot_hash = snapshot_hash,
     strategy_hash = strategy_hash,
+    strategy_identity = strategy_identity,
     feature_set_hash = feature_set_hash,
     alias_map_json = alias_map_json,
     alias_map_hash = alias_map_hash,

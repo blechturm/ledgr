@@ -112,9 +112,11 @@ construction.
 }
 \description{
 \code{ledgr_experiment()} bundles a sealed snapshot, strategy, features, opening
-state, and execution options into the experiment-first public object used by
-the v0.1.7 workflow. The constructor validates shape only; it does not run a
-strategy or write run artifacts.
+state and execution options. Construction checks the strategy and builds the
+function used for every decision. It may load package namespaces and run
+their hooks. It never calls the strategy or writes a run. With a matching
+\code{\link[=ledgr_pulse_snapshot]{ledgr_pulse_snapshot()}}, try \code{ex$strategy(pulse, params)} to check a single
+decision. See \code{\link[=ledgr_strategy_preflight]{ledgr_strategy_preflight()}} for checks and limitations.
 }
 \section{Articles}{
 

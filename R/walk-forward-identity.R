@@ -1,4 +1,5 @@
-ledgr_walk_forward_candidate_schema_version <- "v2"
+ledgr_walk_forward_candidate_schema_version <- "v3"
+ledgr_walk_forward_seed_contract <- "ledgr_walk_forward_seed_v2"
 
 ledgr_walk_forward_hash_payload <- function(payload) {
   digest::digest(as.character(canonical_json(payload)), algo = "sha256")
@@ -91,7 +92,8 @@ ledgr_walk_forward_candidate_key <- function(params_hash,
 ledgr_walk_forward_execution_seed <- function(master_seed,
                                               fold_seq,
                                               window,
-                                              candidate_key) {
+                                              params_hash,
+                                              feature_params_hash) {
   if (is.null(master_seed)) {
     return(NA_integer_)
   }
@@ -101,13 +103,13 @@ ledgr_walk_forward_execution_seed <- function(master_seed,
   master_seed <- ledgr_seed_normalize(master_seed)
   fold_seq <- ledgr_walk_forward_validate_positive_integer(fold_seq, "`fold_seq`")
   window <- match.arg(window, c("train", "test"))
-  candidate_key <- ledgr_walk_forward_hash_scalar(candidate_key, "`candidate_key`")
   ledgr_derive_seed(
     master_seed,
     list(
       fold_seq = fold_seq,
       window = window,
-      candidate_key = candidate_key
+      params_hash = ledgr_walk_forward_hash_scalar(params_hash, "`params_hash`"),
+      feature_params_hash = ledgr_walk_forward_hash_scalar(feature_params_hash, "`feature_params_hash`")
     )
   )
 }
@@ -142,7 +144,8 @@ ledgr_walk_forward_candidate_identity <- function(params_hash,
     master_seed = master_seed,
     fold_seq = fold_seq,
     window = window,
-    candidate_key = unseeded_candidate_key
+    params_hash = params_hash,
+    feature_params_hash = feature_params_hash
   )
   candidate_key <- ledgr_walk_forward_candidate_key(
     params_hash = params_hash,

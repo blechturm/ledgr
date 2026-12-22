@@ -12,7 +12,7 @@ ledgr_strategy_signature <- function(fn) {
 
   rlang::abort(
     paste0(
-      "Functional strategies must have signature function(ctx, params) in v0.1.7. ",
+      "Functional strategies must have signature function(ctx, params). ",
       "Use `params` as the second argument; `ctx$params` is not part of the strategy context. ",
       "Unsupported signature: function(",
       paste(args, collapse = ", "),
@@ -56,51 +56,6 @@ ledgr_strategy_params_info <- function(strategy_params = list()) {
   )
 }
 
-ledgr_strategy_source_info <- function(fn) {
-  fn <- ledgr_strategy_schedule_inner(fn)
-  source <- tryCatch(ledgr_deparse_one(fn), error = function(e) NA_character_)
-  preflight <- ledgr_strategy_preflight(fn)
-  if (!is.character(source) || length(source) != 1 || is.na(source) || !nzchar(source)) {
-    return(list(
-      source = NA_character_,
-      hash = NA_character_,
-      capture_method = "functional_no_source",
-      external_symbols = preflight$unresolved_symbols,
-      preflight = preflight
-    ))
-  }
-
-  list(
-    source = source,
-    hash = digest::digest(source, algo = "sha256"),
-    capture_method = "deparse_function",
-    external_symbols = preflight$unresolved_symbols,
-    preflight = preflight
-  )
-}
-
-ledgr_strategy_reproducibility_level <- function(strategy_type, signature = NULL, source_info = NULL) {
-  if (identical(strategy_type, "functional")) {
-    if (is.list(source_info) &&
-        inherits(source_info$preflight, "ledgr_strategy_preflight") &&
-        source_info$preflight$tier %in% c("tier_2", "tier_3")) {
-      return(source_info$preflight$tier)
-    }
-    if (identical(signature, "ctx_params") &&
-        is.list(source_info) &&
-        is.character(source_info$source) &&
-        length(source_info$source) == 1 &&
-        !is.na(source_info$source) &&
-        nzchar(source_info$source) &&
-        inherits(source_info$preflight, "ledgr_strategy_preflight") &&
-        identical(source_info$preflight$tier, "tier_1")) {
-      return("tier_1")
-    }
-    return("tier_2")
-  }
-  "tier_3"
-}
-
 ledgr_dependency_versions_json <- function() {
   # The core dependencies, then each feature adapter's backend package.
   packages <- unique(c("ledgr", "collapse", "duckdb", "DBI", "digest", "yyjsonr", "tibble",
@@ -120,6 +75,9 @@ ledgr_dependency_versions_json <- function() {
 
 ledgr_write_strategy_provenance <- function(con, run_id, cfg, created_at_utc = NULL) {
   provenance <- cfg$strategy$provenance
+  admission <- if (identical(provenance$strategy_type, "functional")) {
+    ledgr_get_strategy_admission(cfg$strategy$params$strategy_key)
+  }
   params_json <- cfg$strategy_params_json
   params_hash <- cfg$strategy_params_hash
   schedule_json <- ledgr_strategy_schedule_json(cfg$strategy_schedule)
@@ -134,11 +92,12 @@ ledgr_write_strategy_provenance <- function(con, run_id, cfg, created_at_utc = N
   DBI::dbExecute(
     con,
     ledgr_sql(con, "
-    INSERT OR REPLACE INTO {run}run_provenance (
+    INSERT INTO {run}run_provenance (
       run_id,
       strategy_type,
       strategy_source,
       strategy_source_hash,
+      strategy_identity_json,
       strategy_source_capture_method,
       strategy_params_json,
       strategy_params_hash,
@@ -149,13 +108,14 @@ ledgr_write_strategy_provenance <- function(con, run_id, cfg, created_at_utc = N
       R_version,
       dependency_versions_json,
       created_at_utc
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     "),
     params = list(
       run_id,
       provenance$strategy_type,
-      provenance$strategy_source,
+      admission$source %||% NA_character_,
       provenance$strategy_source_hash,
+      admission$json %||% NA_character_,
       provenance$strategy_source_capture_method,
       params_json,
       params_hash,

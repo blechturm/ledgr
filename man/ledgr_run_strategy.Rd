@@ -26,6 +26,10 @@ A \code{ledgr_extracted_strategy} object, a list with fields:
 \item{strategy_source_text}{Stored strategy source text, or \code{NA} if no
 source is available.}
 \item{strategy_source_hash}{Stored source hash, or \code{NA} if unavailable.}
+\item{strategy_identity}{Digest of the effective strategy.}
+\item{strategy_components}{Hashes of its individual components.}
+\item{strategy_record}{Kind, text hash, bindings, direct package
+requirements, rule versions and any signal quantities.}
 \item{strategy_params}{Decoded strategy parameter list.}
 \item{strategy_params_hash}{Stored strategy parameter hash.}
 \item{strategy_schedule}{Verified canonical schedule declaration, or
@@ -59,12 +63,10 @@ already trust and intentionally want ledgr to parse/evaluate: it verifies
 source identity before parsing/evaluating the stored text, but hash
 verification proves identity only; it is not a code-safety guarantee.
 
-A recovered function resolves exactly the unqualified names a Tier 1
-strategy may use (see \code{\link[=ledgr_strategy_preflight]{ledgr_strategy_preflight()}}): base R, ledgr's exported
-functions, and the exports of the recommended R packages, each bound from
-the package preflight resolves it to. It cannot reach objects in the global
-environment or ledgr's unexported functions; a strategy that needs those was
-not Tier 1 when it ran.
+Recovery uses the recorded providers and checks direct package versions.
+It can load namespaces and run package hooks. Review the text and
+dependencies before you opt in. No strategy body runs during recovery.
+A preflight tier describes detected dependencies. R code is not sandboxed.
 
 Every current run has a provenance row. Strategy types without capturable
 source may still return \code{NA} for \code{strategy_source_text}.

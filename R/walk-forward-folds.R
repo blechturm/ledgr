@@ -1,4 +1,4 @@
-ledgr_walk_forward_schema_version <- "v1"
+ledgr_walk_forward_schema_version <- "v2"
 ledgr_fold_schema_version <- "v2"
 ledgr_fold_list_schema_version <- "v2"
 

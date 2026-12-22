@@ -158,9 +158,11 @@ print.ledgr_opening <- function(x, ...) {
 #' Define a reusable ledgr experiment
 #'
 #' `ledgr_experiment()` bundles a sealed snapshot, strategy, features, opening
-#' state, and execution options into the experiment-first public object used by
-#' the v0.1.7 workflow. The constructor validates shape only; it does not run a
-#' strategy or write run artifacts.
+#' state and execution options. Construction checks the strategy and builds the
+#' function used for every decision. It may load package namespaces and run
+#' their hooks. It never calls the strategy or writes a run. With a matching
+#' [ledgr_pulse_snapshot()], try `ex$strategy(pulse, params)` to check a single
+#' decision. See [ledgr_strategy_preflight()] for checks and limitations.
 #'
 #' @param snapshot A sealed `ledgr_snapshot`.
 #' @param strategy A function with signature `function(ctx, params)`.
@@ -301,17 +303,20 @@ ledgr_experiment <- function(snapshot,
   }
   release <- ledgr_snapshot_hold(snapshot)
   on.exit(release(), add = TRUE)
-  sealed <- ledgr_experiment_validate_snapshot(snapshot)
+  opened <- ledgr_snapshot_connection(snapshot)
+  if (isTRUE(opened$opened_new)) on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+  sealed <- ledgr_experiment_validate_snapshot(snapshot, opened$con)
   price_basis <- sealed$price_basis
   ledgr_validate_corporate_action_policy(corporate_action_policy)
   history_policy <- ledgr_history_policy_normalize(history_policy)
   strategy_state <- ledgr_strategy_state_normalize(asset_state, portfolio_state)
 
-  universe_all <- ledgr_experiment_snapshot_universe(snapshot)
+  universe_all <- ledgr_experiment_snapshot_universe(snapshot, opened$con)
   availability <- ledgr_availability_validate_experiment(
     snapshot,
     universe,
-    valuation_policy
+    valuation_policy,
+    headers = ledgr_fact_headers_read(opened$con, snapshot$snapshot_id)
   )
   if (isTRUE(availability$active) && !is.null(opening$date_civil)) {
     opening$date <- ledgr_snapshot_resolve_civil_boundary(
@@ -344,6 +349,8 @@ ledgr_experiment <- function(snapshot,
       "ledgr_schedule_sessions_required"
     )
   }
+  admitted <- ledgr_strategy_admit(strategy)
+  strategy <- admitted$fn
   if (!is.null(schedule)) {
     attr(strategy, "ledgr_schedule") <- unclass(schedule)
     class(strategy) <- unique(c("ledgr_scheduled_strategy", class(strategy)))
@@ -376,6 +383,7 @@ ledgr_experiment <- function(snapshot,
   out <- list(
       snapshot = snapshot,
       strategy = strategy,
+      strategy_admission = admitted,
       schedule = schedule,
       features = features,
       features_mode = features_mode,
@@ -455,12 +463,9 @@ ledgr_snapshot_resolve_civil_boundary <- function(snapshot,
   ledgr_iso_utc(as.POSIXct(rows$boundary[[1L]], tz = "UTC"))
 }
 
-ledgr_experiment_validate_snapshot <- function(snapshot) {
-  opened <- ledgr_snapshot_connection(snapshot)
-  if (isTRUE(opened$opened_new)) {
-    on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  }
-  info <- ledgr_snapshot_info(opened$con, snapshot$snapshot_id)
+ledgr_experiment_validate_snapshot <- function(snapshot, con) {
+  # Verification requires the sealed header, not the display counts.
+  info <- ledgr_snapshot_read_header(con, snapshot$snapshot_id)
   if (!identical(info$status[[1]], "SEALED")) {
     rlang::abort(
       sprintf("`snapshot` must be SEALED; current status is %s.", info$status[[1]]),
@@ -468,23 +473,19 @@ ledgr_experiment_validate_snapshot <- function(snapshot) {
     )
   }
   snapshot_hash <- ledgr_snapshot_ensure_verified(
-    opened$con,
+    con,
     snapshot$snapshot_id
   )
   invisible(list(
-    price_basis = ledgr_snapshot_execution_price_basis(snapshot),
+    price_basis = ledgr_snapshot_execution_price_basis(snapshot, info),
     snapshot_hash = as.character(snapshot_hash)
   ))
 }
 
-ledgr_experiment_snapshot_universe <- function(snapshot) {
-  opened <- ledgr_snapshot_connection(snapshot)
-  if (isTRUE(opened$opened_new)) {
-    on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
-  }
+ledgr_experiment_snapshot_universe <- function(snapshot, con) {
   universe <- DBI::dbGetQuery(
-    opened$con,
-    ledgr_sql(opened$con, "SELECT instrument_id FROM {source}snapshot_instruments WHERE snapshot_id = ? ORDER BY instrument_id"),
+    con,
+    ledgr_sql(con, "SELECT instrument_id FROM {source}snapshot_instruments WHERE snapshot_id = ? ORDER BY instrument_id"),
     params = list(snapshot$snapshot_id)
   )$instrument_id
   universe <- as.character(universe)

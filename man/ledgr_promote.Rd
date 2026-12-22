@@ -66,6 +66,15 @@ needs \code{pulse_seed_contract = "ledgr_seed_v2"}. An old or missing marker is
 refused with \code{ledgr_seed_rule_mismatch} before any run is created; re-run
 the sweep or walk-forward session with this ledgr version.
 }
+\section{Repeating a promotion}{
+
+Use the same selection, note and experiment for an existing promotion.
+The original audit is preserved. Choose a fresh run ID for a different
+selection or if a completed run has no audit. Only the supplied
+experiment's strategy executes. A changed strategy warns and the audit
+identifies which components differ.
+}
+
 \section{Articles}{
 
 Exploratory sweeps and promotion:

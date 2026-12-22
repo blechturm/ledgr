@@ -126,8 +126,8 @@ ledgr_candidate_validate_seed_rule <- function(candidate) {
     )
   }
   if (identical(provenance$evaluation_scope, "walk_forward")) {
-    if (!identical(provenance$seed_contract, "ledgr_walk_forward_seed_v1")) {
-      refuse("seed_contract", provenance$seed_contract, "ledgr_walk_forward_seed_v1")
+    if (!identical(provenance$seed_contract, ledgr_walk_forward_seed_contract)) {
+      refuse("seed_contract", provenance$seed_contract, ledgr_walk_forward_seed_contract)
     }
     if (!identical(provenance$pulse_seed_contract, current)) {
       refuse("pulse_seed_contract", provenance$pulse_seed_contract, current)

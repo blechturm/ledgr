@@ -103,8 +103,8 @@ test_that("a carried position after fractional trading equals its lots and a lat
   snapshot <- availability_snapshot(list(AAA = rep(10, 14)),
     families = list(availability_terminal(day = 12L, label = "delisted")))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  targets <- c(.1, 1000.1, .1, .3, 10.1, 1000.1, .3)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    targets <- c(.1, 1000.1, .1, .3, 10.1, 1000.1, .3)
     z <- ctx$hold()
     k <- as.integer(as.Date(substr(ctx$ts_utc, 1, 10)) - as.Date("2020-01-04")) + 1L
     if (k >= 1L && k <= length(targets)) z[["AAA"]] <- targets[[k]]

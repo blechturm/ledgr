@@ -250,10 +250,13 @@ test_that("strategy cleanup finishes before its error receives pulse context", {
     })
     stop("primary failure", call. = FALSE)
   }
-  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 100),
-    cost_model = ledgr::ledgr_cost_zero())
+  expect_error(ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero()), class = "ledgr_strategy_tier3")
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   # Exercise the internal fold producer: public strategy preflight correctly
   # rejects private lookup access, which this unwind input needs.
+  exp$strategy <- strategy
   spec <- fold_input(exp)
   handler <- ledgr:::ledgr_output_handler(ledgr:::ledgr_output_sink_memory("cleanup"))
   error <- tryCatch(ledgr:::ledgr_fold_envelope(spec, handler), error = identity)

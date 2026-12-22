@@ -43,7 +43,7 @@ sequential reference path. Values greater than \code{1} dispatch candidates
 through the optional \code{mirai} backend.}
 
 \item{worker_packages}{Optional character vector of packages to attach on
-parallel workers for unqualified package calls in strategy code.}
+parallel workers. Strategy code must qualify external calls with \code{pkg::fn()}.}
 
 \item{compiled_accounting_model}{Optional accounting accelerator selector.
 \code{NULL} uses the canonical R accounting path. \code{"spot_fifo"} keeps the

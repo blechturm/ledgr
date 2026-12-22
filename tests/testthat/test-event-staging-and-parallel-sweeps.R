@@ -313,7 +313,8 @@ test_that("staged history descriptors refuse missing keys, changed owners and ch
   substrate <- ledgr:::ledgr_history_substrate_for_experiment(exp)
   substrate$feature_projection <- list(feature_engine_version = "test", feature_values = list())
   key <- ledgr:::ledgr_history_stage_identity(substrate, "owner")
-  invariant <- list(history_substrate = substrate, pulses_posix = substrate$axis,
+  invariant <- list(exp = ledgr:::ledgr_sweep_exp_payload(exp), strategy_hash = exp$strategy_admission$identity$digest,
+    history_substrate = substrate, pulses_posix = substrate$axis,
     availability_config = exp$availability, snapshot_hash = substrate$snapshot_hash,
     staged_owner_id = "owner", staged_invariant_identity = key)
   ledgr:::ledgr_history_worker_clear()

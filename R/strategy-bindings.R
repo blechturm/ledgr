@@ -11,12 +11,16 @@ ledgr_strategy_lookup <- function(env, symbols, calls, values) {
       namespace <- isNamespace(env)
       tag <- environmentName(env)
       attached <- startsWith(tag, "package:") && tag %in% search() &&
-        identical(env, as.environment(tag)) && environmentIsLocked(env) &&
+        identical(env, as.environment(tag)) &&
         substring(tag, 9L) %in% loadedNamespaces() &&
         identical(attr(env, "path"), getNamespaceInfo(substring(tag, 9L), "path"))
       pkg <- if (base) "base" else if (namespace) getNamespaceName(env) else if (attached) substring(tag, 9L) else ""
       active <- rlang::env_binding_are_active(env, here)
-      lazy <- if (base || namespace || imports || attached) active else rlang::env_binding_are_lazy(env, here)
+      # pkgload attaches an unlocked development package. Inspect its
+      # ordinary exports by value too, but never force a user promise.
+      lazy <- if (base || namespace || imports || (attached && environmentIsLocked(env))) {
+        active
+      } else rlang::env_binding_are_lazy(env, here)
       for (name in here) {
         if (active[[name]] || lazy[[name]]) {
           problems[[name]] <- if (active[[name]]) "active binding" else "unforced promise"

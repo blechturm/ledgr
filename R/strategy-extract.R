@@ -11,7 +11,7 @@ ledgr_strategy_extract_parse_json <- function(json, empty = list(), label = "JSO
 }
 
 ledgr_strategy_extract_fetch <- function(con, run_id, snapshot_id = NULL) {
-  ledgr_store_assert_current(con)
+  # The owning store open or run registration has checked the store marker.
   where <- "r.run_id = ?"
   params <- list(run_id)
   if (!is.null(snapshot_id)) {
@@ -27,6 +27,7 @@ ledgr_strategy_extract_fetch <- function(con, run_id, snapshot_id = NULL) {
       p.strategy_type,
       p.strategy_source,
       p.strategy_source_hash,
+      p.strategy_identity_json,
       p.strategy_source_capture_method,
       p.strategy_params_json,
       p.strategy_params_hash,
@@ -43,7 +44,7 @@ ledgr_strategy_extract_fetch <- function(con, run_id, snapshot_id = NULL) {
     ", format = TRUE),
     where
   )
-  tibble::as_tibble(DBI::dbGetQuery(con, sql, params = params))
+  DBI::dbGetQuery(con, sql, params = params)
 }
 
 ledgr_strategy_source_available <- function(source) {
@@ -84,12 +85,10 @@ ledgr_strategy_extract_warnings <- function(row, source_available) {
 #' source identity before parsing/evaluating the stored text, but hash
 #' verification proves identity only; it is not a code-safety guarantee.
 #'
-#' A recovered function resolves exactly the unqualified names a Tier 1
-#' strategy may use (see [ledgr_strategy_preflight()]): base R, ledgr's exported
-#' functions, and the exports of the recommended R packages, each bound from
-#' the package preflight resolves it to. It cannot reach objects in the global
-#' environment or ledgr's unexported functions; a strategy that needs those was
-#' not Tier 1 when it ran.
+#' Recovery uses the recorded providers and checks direct package versions.
+#' It can load namespaces and run package hooks. Review the text and
+#' dependencies before you opt in. No strategy body runs during recovery.
+#' A preflight tier describes detected dependencies. R code is not sandboxed.
 #'
 #' Every current run has a provenance row. Strategy types without capturable
 #' source may still return `NA` for `strategy_source_text`.
@@ -110,6 +109,10 @@ ledgr_strategy_extract_warnings <- function(row, source_available) {
 #'   \item{strategy_source_text}{Stored strategy source text, or `NA` if no
 #'   source is available.}
 #'   \item{strategy_source_hash}{Stored source hash, or `NA` if unavailable.}
+#'   \item{strategy_identity}{Digest of the effective strategy.}
+#'   \item{strategy_components}{Hashes of its individual components.}
+#'   \item{strategy_record}{Kind, text hash, bindings, direct package
+#'     requirements, rule versions and any signal quantities.}
 #'   \item{strategy_params}{Decoded strategy parameter list.}
 #'   \item{strategy_params_hash}{Stored strategy parameter hash.}
 #'   \item{strategy_schedule}{Verified canonical schedule declaration, or
@@ -193,6 +196,14 @@ ledgr_run_strategy <- function(snapshot, run_id, trust = FALSE) {
     hash_verified <- TRUE
   }
 
+  evidence <- NULL
+  cfg <- ledgr_json_read_config(row$config_json[[1L]])
+  if (identical(cfg$strategy$id, "functional") || identical(row$strategy_type[[1L]], "functional")) {
+    if (!hash_available) {
+      rlang::abort("The stored strategy has no source hash.", class = "ledgr_strategy_hash_unverified")
+    }
+    evidence <- ledgr_strategy_run_evidence(row, cfg)
+  }
   warnings <- ledgr_strategy_extract_warnings(row, source_available)
   if (source_available && !hash_available) {
     warnings <- c(warnings, "Stored strategy source has no hash; source identity cannot be verified.")
@@ -200,6 +211,9 @@ ledgr_run_strategy <- function(snapshot, run_id, trust = FALSE) {
 
   out <- list(
     run_id = run_id,
+    strategy_identity = evidence$identity$digest,
+    strategy_components = evidence$identity$components,
+    strategy_record = evidence$record,
     strategy_source_text = if (source_available) source else NA_character_,
     strategy_source_hash = if (hash_available) stored_hash else NA_character_,
     strategy_params = ledgr_strategy_extract_parse_json(row$strategy_params_json[[1]], empty = list(), label = "strategy_params_json"),
@@ -218,7 +232,7 @@ ledgr_run_strategy <- function(snapshot, run_id, trust = FALSE) {
   schedule <- ledgr_strategy_schedule_from_record(
     row$schedule_json[[1]],
     row$schedule_hash[[1]],
-    row$config_json[[1]]
+    cfg
   )
   out$strategy_schedule <- schedule
 
@@ -235,49 +249,26 @@ ledgr_run_strategy <- function(snapshot, run_id, trust = FALSE) {
         class = "ledgr_strategy_hash_unverified"
       )
     }
-    expr <- tryCatch(
-      parse(text = source, keep.source = FALSE),
-      error = function(e) {
-        rlang::abort(sprintf("Stored strategy source for run '%s' could not be parsed.", run_id), class = "ledgr_strategy_parse_failed", parent = e)
-      }
-    )
-    if (length(expr) != 1L) {
-      rlang::abort(sprintf("Stored strategy source for run '%s' must parse to exactly one expression.", run_id), class = "ledgr_strategy_parse_failed")
-    }
-    fn <- tryCatch(
-      ledgr_strategy_recover_function(expr[[1]]),
-      error = function(e) {
-        rlang::abort(sprintf("Stored strategy source for run '%s' could not be evaluated as a function.", run_id), class = "ledgr_strategy_eval_failed", parent = e)
-      }
-    )
-    if (!is.function(fn)) {
-      rlang::abort(sprintf("Stored strategy source for run '%s' did not evaluate to a function.", run_id), class = "ledgr_strategy_not_function")
-    }
-    out$strategy_function <- fn
+    out$strategy_function <- ledgr_strategy_recover(evidence)
   }
 
   structure(out, class = c("ledgr_extracted_strategy", "list"))
 }
 
-# Evaluates stored strategy source into a function that resolves exactly what
-# a Tier 1 strategy may use: base R, and the symbols it names from ledgr's
-# exports and base and recommended R, bound under the package preflight
-# resolves them to. Neither the global environment nor ledgr internals are
-# reachable.
-ledgr_strategy_recover_function <- function(expr) {
-  fn <- eval(expr, envir = new.env(parent = baseenv()))
-  if (!is.function(fn)) {
-    return(fn)
-  }
-  resolved <- new.env(parent = baseenv())
-  for (symbol in codetools::findGlobals(fn, merge = TRUE)) {
-    package <- ledgr_strategy_tier1_package(symbol)
-    if (!is.na(package) && !identical(package, "base")) {
-      assign(symbol, getExportedValue(package, symbol), envir = resolved)
-    }
-  }
-  environment(fn) <- new.env(parent = resolved)
-  fn
+ledgr_strategy_run_evidence <- function(row, cfg) {
+  p <- cfg$strategy$provenance
+  if (!identical(cfg$strategy$id, "functional") || !identical(row$strategy_type[[1L]], "functional") ||
+      !identical(row$strategy_source_hash[[1L]], p$strategy_source_hash) ||
+      !is.list(p) || !identical(p$strategy_type, "functional") ||
+      !identical(row$strategy_source_capture_method[[1L]], p$strategy_source_capture_method) ||
+      !identical(row$reproducibility_level[[1L]], p$reproducibility_level) ||
+      !isTRUE(p$reproducibility_level %in% c("tier_1", "tier_2"))) ledgr_strategy_mismatch()
+  evidence <- ledgr_strategy_evidence(row$strategy_source[[1L]], row$strategy_identity_json[[1L]],
+                                      cfg$strategy$params$strategy_key)
+  if (!identical(evidence$capture_method, p$strategy_source_capture_method) ||
+      !identical(evidence$record$text_hash, p$strategy_source_hash) ||
+      !identical(evidence$tier, p$reproducibility_level)) ledgr_strategy_mismatch()
+  evidence
 }
 
 #' Print extracted strategy metadata
@@ -290,7 +281,7 @@ print.ledgr_extracted_strategy <- function(x, ...) {
   value <- function(name, default = "NA") {
     val <- x[[name]]
     if (is.null(val) || length(val) == 0L || is.na(val[[1]])) return(default)
-    as.character(val[[1]])
+    encodeString(as.character(val[[1]]), quote = "")
   }
   line <- function(label, field) {
     cat(sprintf("%-18s%s\n", paste0(label, ":"), field))
@@ -298,8 +289,13 @@ print.ledgr_extracted_strategy <- function(x, ...) {
   cat("ledgr Extracted Strategy\n")
   cat("========================\n\n")
   line("Run ID", value("run_id"))
-  line("Reproducibility", value("reproducibility_level"))
+  line("Preflight tier", value("reproducibility_level"))
   line("Source Hash", value("strategy_source_hash"))
+  line("Strategy identity", value("strategy_identity"))
+  requirements <- x$strategy_record$requirements
+  if (length(requirements)) {
+    line("Direct packages", encodeString(paste(names(requirements), unlist(requirements), collapse = ", ")))
+  }
   line("Params Hash", value("strategy_params_hash"))
   line("Hash Verified", value("hash_verified", "FALSE"))
   line("Trust", value("trust", "FALSE"))
@@ -312,7 +308,7 @@ print.ledgr_extracted_strategy <- function(x, ...) {
   }
   if (length(x$warnings) > 0L) {
     cat("\nWarnings:\n")
-    for (warning in x$warnings) cat("- ", warning, "\n", sep = "")
+    for (warning in x$warnings) cat("- ", encodeString(warning), "\n", sep = "")
   }
   invisible(x)
 }

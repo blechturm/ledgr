@@ -106,7 +106,7 @@ ledgr_current_schema_definition <- function() {
       run_provenance = sql(
         "CREATE TABLE run_provenance(",
         "run_id VARCHAR PRIMARY KEY, strategy_type VARCHAR,",
-        "strategy_source VARCHAR, strategy_source_hash VARCHAR,",
+        "strategy_source VARCHAR, strategy_source_hash VARCHAR, strategy_identity_json VARCHAR,",
         "strategy_source_capture_method VARCHAR,",
         "strategy_params_json VARCHAR, strategy_params_hash VARCHAR,",
         "schedule_json VARCHAR, schedule_hash VARCHAR,",
@@ -138,6 +138,7 @@ ledgr_current_schema_definition <- function() {
         "metric_context_version INTEGER NOT NULL,",
         "cost_model_hash VARCHAR NOT NULL, cost_plan_json VARCHAR NOT NULL,",
         "risk_chain_hash VARCHAR, risk_plan_json VARCHAR,",
+        "strategy_source VARCHAR NOT NULL, strategy_identity_json VARCHAR NOT NULL,",
         "execution_assumptions_json VARCHAR NOT NULL,",
         "feature_union_hash VARCHAR NOT NULL,",
         "feature_engine_version VARCHAR NOT NULL,",

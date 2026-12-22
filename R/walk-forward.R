@@ -31,7 +31,7 @@
 #'   local-worker path. Larger counts run but are not part of the measured
 #'   history-worker support claim. Worker count is not research identity.
 #' @param worker_packages Optional character vector of packages to attach on
-#'   parallel training workers for unqualified package calls in strategy code.
+#'   training workers. Strategy code must qualify external calls with `pkg::fn()`.
 #' @param ... Reserved for later walk-forward options; any argument refuses
 #'   with `ledgr_invalid_args`. A retired run control (`execution_mode`,
 #'   `event_mode`, `db_live`, `checkpoint_every`, `telemetry_stride`) refuses
@@ -126,6 +126,7 @@ ledgr_walk_forward_impl <- function(exp,
   if (!inherits(exp, "ledgr_experiment")) {
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
   }
+  ledgr_strategy_check(exp)
   ledgr_refuse_retired_controls(names(exp$control), "in the experiment control")
   ledgr_quantity_step_policy(exp$quantity_step, "The experiment's `quantity_step`")
   grid <- ledgr_executable_grid_normalize(grid, arg = "grid")
@@ -186,6 +187,7 @@ ledgr_walk_forward_impl <- function(exp,
 
   session_identity <- ledgr_walk_forward_session_identity(exp, grid, folds, selection_rule, seed, opening_state_policy, no_selection)
   session_id <- session_identity$session_id
+  ledgr_walk_forward_check_prior(exp$snapshot, session_identity)
   fold_rows <- list()
   score_rows <- list()
   fold_results <- list()
@@ -323,6 +325,7 @@ ledgr_walk_forward_impl <- function(exp,
   )
   # Every session, seeded or not, names the pulse-seed rule its windows ran
   # under; candidates copy it from here (decision (7), review F2).
+  attr(out, "candidate_seed_contract") <- ledgr_walk_forward_seed_contract
   attr(out, "pulse_seed_contract") <- ledgr_seed_contract_current()
   ledgr_walk_forward_attach_locator(out, exp$snapshot, session_identity$snapshot_hash)
 }
@@ -425,6 +428,7 @@ ledgr_walk_forward_session_identity <- function(exp,
   )
   list(
     session_id = session_id,
+    strategy_hash = exp$strategy_admission$identity$digest,
     snapshot_hash = meta$snapshot_hash,
     experiment_hash = experiment_hash,
     param_grid_hash = param_grid_hash,
@@ -441,6 +445,7 @@ ledgr_walk_forward_base_config <- function(exp, meta) {
     snapshot = exp$snapshot,
     universe = exp$universe,
     strategy = exp$strategy,
+    admission = exp$strategy_admission,
     strategy_params = list(),
     feature_params = list(),
     backtest = ledgr_backtest_config(
@@ -1100,6 +1105,9 @@ ledgr_walk_forward_session_row <- function(identity,
       no_selection = no_selection,
       walk_forward_schema_version = ledgr_walk_forward_schema_version,
       candidate_schema_version = ledgr_walk_forward_candidate_schema_version,
+      strategy_hash = identity$strategy_hash,
+      candidate_seed_contract = ledgr_walk_forward_seed_contract,
+      pulse_seed_contract = ledgr_seed_contract_current(),
       identity_rule_version = ledgr_identity_rule_version
     ))),
     stringsAsFactors = FALSE

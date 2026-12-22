@@ -164,8 +164,8 @@ mapped aliases after warmup:
 
 ``` r
 crossover_strategy <- function(ctx, params) {
-  fast <- ctx[[crossover_ids[["sma_fast"]]]]
-  slow <- ctx[[crossover_ids[["sma_slow"]]]]
+  fast <- ctx$sma_fast
+  slow <- ctx$sma_slow
   ready <- is.finite(fast) & is.finite(slow)
 
   targets <- ctx$flat()
@@ -299,8 +299,8 @@ read returns a named value for every instrument in `ctx$universe` order:
 
 ``` r
 strategy <- function(ctx, params) {
-  ret_5 <- ctx[[ids[["ret_5"]]]]
-  sma_10 <- ctx[[ids[["sma_10"]]]]
+  ret_5 <- ctx$ret_5
+  sma_10 <- ctx$sma_10
   ready <- !is.na(ret_5) & !is.na(sma_10)
   qualifies <- ready & ret_5 > params$min_return & ctx$close > sma_10
 
@@ -320,21 +320,11 @@ That pattern keeps the signal logic readable:
 - The rest of the condition is the economic rule.
 - The strategy still returns ordinary target quantities.
 
-The rule reads the feature vectors directly because reading them is this
-section’s lesson. `ctx[[ids[["ret_5"]]]]` reads the same registered
-engine ID when code needs the concrete name rather than its active
-alias.
-
-Indexing flat feature columns by instrument would give the same targets,
-but it repeats per-instrument work at every pulse. Read each column once
-and index only for deliberate one-instrument inspection.
-
-The strategy reads `ids` from the code around it, so it closes over a
-value built from the feature map. The run records the registered feature
-definitions, but the stored strategy source refers to `ids` only by
-name. Keep the code that builds `features` and `ids` with your research
-record; `vignette("reproducibility", package = "ledgr")` explains why
-such a strategy is Tier 2.
+Read each flat feature column by its registered alias. This returns a
+vector aligned with the decision axis. Use the engine IDs outside the
+strategy for inspection. A strategy that refers to an `ids` object from
+the console fails preflight because that object would be missing from
+the recorded definition.
 
 ## Run The Example
 
@@ -575,7 +565,7 @@ pulse <- ledgr_pulse_snapshot(
   ts_utc = ...,
   features = features
 )
-target <- strategy(pulse, params)
+target <- exp$strategy(pulse, params)
 target
 all(target == 0)
 ```

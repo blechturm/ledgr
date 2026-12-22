@@ -177,6 +177,8 @@ ledgr_history_worker_stage <- function(invariant, identity) {
       class = c("ledgr_staged_history_mismatch", "ledgr_parallel_error")
     )
   }
+  admission <- ledgr_strategy_check(invariant$exp)
+  if (!identical(invariant$strategy_hash, admission$identity$digest)) ledgr_strategy_mismatch()
   invariant$pulses_iso <- format(
     as.POSIXct(invariant$pulses_posix, tz = "UTC"),
     "%Y-%m-%dT%H:%M:%SZ",

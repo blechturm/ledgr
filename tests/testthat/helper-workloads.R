@@ -180,9 +180,9 @@ slice4_snapshot <- function(snapshot_id, facts = NULL) {
 opening_book_run <- function() {
   snapshot <- slice4_snapshot("s4_opening")
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  plan <- list("2020-01-03T16:00:00Z" = c(A = 14), "2020-01-05T16:00:00Z" = c(B = 2),
-               "2020-01-08T16:00:00Z" = c(A = 0, C = 3))
   strategy <- function(ctx, params) {
+    plan <- list("2020-01-03T16:00:00Z" = c(A = 14), "2020-01-05T16:00:00Z" = c(B = 2),
+                 "2020-01-08T16:00:00Z" = c(A = 0, C = 3))
     targets <- ctx$hold()
     step <- plan[[ctx$ts_utc]]
     if (!is.null(step)) targets[names(step)] <- step
@@ -204,6 +204,7 @@ opening_book_run <- function() {
 # number of ledger rows the store kept; with `sweep`, the same experiment as
 # a one-candidate sweep instead: its status, error class and message.
 refused_run <- function(workload, sweep = FALSE) {
+  params <- list()
   if (identical(workload, "s4_cash_overflow")) {
     at <- function(k) as.POSIXct(paste(as.Date("2020-01-01") + k - 1L, "16:00:00"), tz = "UTC")
     dividend <- data.frame(fact_id = "d1", subtype = "ordinary_cash_dividend", parent_instrument_id = "A",
@@ -224,10 +225,10 @@ refused_run <- function(workload, sweep = FALSE) {
     snapshot <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = data.frame(instrument_id = "S"),
       facts = ledgr::ledgr_facts(session_facts(as.Date(pulses))), price_basis = "split_adjusted",
       snapshot_id = workload, db_path = tempfile(fileext = ".duckdb"))
-    sell <- startsWith(workload, "ovf_sell")
+    params$sell <- startsWith(workload, "ovf_sell")
     strategy <- function(ctx, params) {
       targets <- ctx$hold()
-      if (sell && identical(substr(ctx$ts_utc, 1L, 10L), "2024-01-01")) targets[["S"]] <- 0
+      if (params$sell && identical(substr(ctx$ts_utc, 1L, 10L), "2024-01-01")) targets[["S"]] <- 0
       targets
     }
     opening <- ledgr::ledgr_opening(cash = 1000, positions = c(S = 1e308), cost_basis = c(S = 1))
@@ -237,11 +238,11 @@ refused_run <- function(workload, sweep = FALSE) {
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, strategy, cost_model = ledgr::ledgr_cost_zero(), opening = opening)
   if (sweep) {
-    row <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())), seed = seed)
+    row <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = params)), seed = seed)
     return(list(status = row$status, class = row$error_class, message = row$error_msg))
   }
   condition <- tryCatch({
-    close(ledgr::ledgr_run(exp, run_id = run_id, seed = seed))
+    close(ledgr::ledgr_run(exp, params = params, run_id = run_id, seed = seed))
     NULL
   }, error = identity)
   list(condition = condition,

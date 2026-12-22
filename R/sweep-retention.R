@@ -1353,6 +1353,7 @@ ledgr_sweep_results_restore <- function(out, template) {
   attr_names <- c(
     "sweep_id", "snapshot_id", "snapshot_hash", "scoring_range", "universe",
     "master_seed", "seed_contract", "evaluation_scope", "strategy_hash",
+    "strategy_identity", "strategy_source", "strategy_identity_json",
     "strategy_name", "strategy_source_capture_method", "strategy_preflight",
     "feature_union", "feature_union_hash", "feature_engine_version",
     "candidate_features", "metric_context", "metric_context_hash",

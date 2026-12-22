@@ -784,7 +784,7 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   risk controls, cost estimation, or automatic candidate selection. Those
   remain separate future layers or RFC topics.
 - Risk-enabled sweep rows expose `risk_chain_hash`, and row-level provenance
-  carries `risk_plan_json`. Saved sweep schema 7 stores `risk_chain_hash` and
+  carries `risk_plan_json`. Saved sweep schema 8 stores `risk_chain_hash` and
   `risk_plan_json` on `sweeps` and `sweep_candidates`; any other saved-sweep
   schema value refuses with `ledgr_sweep_schema_incompatible`.
   Promotion must preserve the selected candidate's risk identity and re-execute
@@ -983,7 +983,7 @@ Accepted change pending:
   snapshot and config.
 - Row-level `provenance` is compact lineage, not full durable run provenance.
   Its structure is versioned by
-  `provenance_version = "ledgr_provenance_v2"` and includes snapshot hash,
+  `provenance_version = "ledgr_provenance_v3"` and includes snapshot hash,
   `strategy_hash`, feature-set hash, master seed, seed contract, and
   evaluation scope. For scheduled candidates it additionally carries the
   authored declaration and candidate-resolved schedule with distinct hashes.
@@ -1003,7 +1003,7 @@ Accepted change pending:
   `ledgr_candidate_missing_snapshot_hash`.
 - Runs created through `ledgr_promote()` store durable selection-audit metadata
   in `run_promotion_context` with
-  `promotion_context_version = "ledgr_promotion_v3"`. Promotion context records
+  `promotion_context_version = "ledgr_promotion_v4"`. Promotion context records
   the selected candidate, `sweep_id`, source sweep metadata, user note, and the
   compact selection-view summary passed to `ledgr_candidate()`. Version 2 adds
   `identity_check` (Cut 12 LDG-3005): the candidate's strategy, feature-set,
@@ -1014,7 +1014,11 @@ Accepted change pending:
   plus schedule identity when scheduled). Version 3 also preserves authored
   and resolved schedule identity.
   A difference warns with `ledgr_promote_identity_mismatch`; it does
-  not refuse. Current promotion records always carry version 3.
+  not refuse. Version 4 binds selected and executed effective strategy
+  identities and names their differing components. Repeating a promotion
+  requires the full audit to agree except for timestamp. Preserve the first
+  row. Refuse a different selection or a completed run without a matching
+  audit before mutation with `ledgr_selection_conflict`. Use a new run ID.
 - Promotion context is written only after the committed run succeeds. If the
   promotion-context write fails, ledgr warns and returns the committed run; it
   must not roll back a successful run.
@@ -1825,7 +1829,7 @@ Accepted change pending:
   location nor source kind changes execution identity. Check the recorded
   ID and root against decoded fields, never by hashing the decoded JSON.
 
-- Experiment-store schema 130 is the sole current store schema. It binds
+- Experiment-store schema 131 is the sole current store schema. It binds
   snapshot hash rule 5 and diagnostic codec rule 2. It retains
   the accounting event JSON envelope with the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
@@ -1944,7 +1948,7 @@ Accepted change pending:
 ### Completion And Resume Evidence
 
 - Sweep-candidate and walk-forward score evidence carries nullable canonical
-  `completion_json` and admits `INCOMPLETE` on those rows. Saved-sweep schema 7
+  `completion_json` and admits `INCOMPLETE` on those rows. Saved-sweep schema 8
   and candidate, sweep, run, and walk-forward identity formats remain
   distinct.
 - Availability-aware `DONE` and `INCOMPLETE` completion rows are terminal
@@ -2443,34 +2447,33 @@ may admit such code. A tier does not guarantee detection of every
 unsupported construct. Ordinary field access, nested functions and
 standard method dispatch keep their existing rules.
 
-Accepted change pending:
-[Cut 52 admission and recovery, including the WS85 authoring boundary](decisions.md#strategy-helper-bundles).
-
-- Strategy reproducibility is tiered:
-  - Tier 1: self-contained `function(ctx, params)` style logic with explicit
-    parameters and no unresolved external objects.
-  - Tier 2: logic that can be inspected but not fully replayed without external
-    context, including package-qualified calls outside the active R
-    distribution and resolved immutable non-function closure objects. Tier 2 is allowed,
-    but users own package installation, package version parity, and non-ledgr
-    environment management.
-  - Tier 3: environment-dependent logic whose execution identity cannot be
-    recovered from stored metadata.
-- Strategy preflight classifies functional strategies before execution. Tier 3
-  is a classed error in ordinary runs and sweep mode. Current public APIs do not
-  include a force override; Tier 3 must not be accepted silently or downgraded
-  to warning-only behavior. If a later explicit override is added, forced Tier 3
-  runs must still record `tier_3` in provenance.
-- Base R references are Tier 1-compatible when they are ordinary function calls
-  or constants and do not introduce hidden mutable state. This classification is
-  based on packages distributed with the active R installation, discovered from
-  package metadata such as `Priority: base` or `Priority: recommended`, not from
-  a hand-maintained package-name allowlist.
-- Package-qualified calls to packages outside the active R distribution, such
-  as `pkg::fn()`, and resolved immutable non-function closure objects are
-  Tier 2-compatible. Unqualified user helper calls such as `my_helper(ctx)` are
-  Tier 3 unless a later dependency-declaration contract records them
-  explicitly.
+- `ledgr_strategy_preflight()` checks ordinary strategy code for common mistakes.
+  `ledgr_experiment()` admits and rebuilds the executable definition once.
+  `ex$strategy(pulse, params)` is that callable on a matching pulse snapshot.
+  The schedule remains separate. ledgr never runs both definitions to compare them.
+  - Tier 1 can be rebuilt with ledgr and packages distributed with R.
+  - Tier 2 needs recorded direct external packages or contains detected
+    ambient draws. Users manage package installation, transitive dependencies,
+    system libraries and runtime settings.
+  - Tier 3 refuses before registration or candidate execution with
+    `ledgr_strategy_tier3`. There is no force override.
+- Qualification uses the active R distribution's base and recommended
+  package metadata. For unqualified names the binding rule uses ledgr,
+  stats, graphics, grDevices, utils, datasets, methods and base in that order.
+  Check original lexical bindings, including values, nested functions and
+  defaults. Resolve ordinary calls with R's function lookup. Refuse masks,
+  unproved fallbacks, user helpers, implicit captured data and user promises
+  or active bindings without reading them. Use explicit parameters or
+  `pkg::fn()`. Rebuild over the recorded providers with base as parent.
+- Under the [supported R evaluation rules](rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#16-supported-r-evaluation),
+  refuse direct `.GlobalEnv`, `globalenv()`, `pos.to.env()`, `getOption()`,
+  `options()` and `.Options`, including qualified calls, interpolations and
+  arguments of shadowed quotation. Literal operands of base quotation
+  and model-data names follow SR5. The private-carrier names, `.GlobalEnv`
+  and `.Options` remain forbidden even there. Report model-data names
+  without looking up columns. Supply complete model data and set contrasts,
+  missing-data handling, formatting and ordering explicitly where relevant.
+  Indirect reads and arbitrary runtime dispatch remain the author's risk.
 - Forbidden nondeterministic calls that cannot be represented safely in
   execution identity, including `Sys.time()`, `Sys.Date()`, `date()`, `get()`,
   `eval()`, `assign()`, and `Sys.getenv()`, are Tier 3 in preflight and must
@@ -2543,11 +2546,13 @@ Accepted change pending:
   `ambient_rng_symbols`, and `notes`, and has class
   `ledgr_strategy_preflight`. `allowed` is `TRUE` for
   `tier_1` and `tier_2`, and `FALSE` for `tier_3`.
-- Strategy preflight may include additive worker-dependency metadata.
-  `qualified_package_dependencies` identifies packages used through
-  `pkg::fn`, `attached_package_dependencies` identifies packages needed for
-  unqualified package calls on workers, and `worker_dependencies` carries the
-  `require_namespace` and `attach` sets consumed by parallel setup.
+- Preflight reports direct package requirements and frozen providers.
+  Check the admitted function, bindings and exact direct versions on each
+  execution entry, including repeats and restarts, and in every participating
+  worker before any candidate executes. A failed worker check stops the sweep.
+  User-requested worker attachments cannot supply a missing strategy binding.
+  Preflight, construction and trusted recovery may load namespaces and run
+  startup hooks. They never source scripts or invoke a strategy.
 - Ambient strategy RNG calls such as `runif()`, `rnorm()`, and `sample()` are
   Tier 2 for ordinary sequential runs, including a fresh nonterminal rerun,
   but they are not certified for parallel equivalence. Parallel equivalence is
@@ -2583,11 +2588,18 @@ Accepted change pending:
   do not depend on the platform, and reads it by index; there is no per-pulse
   hashing. The rule passes bounded empirical checks; it is not a claim of
   independent streams, and two pulses can share a seed.
+- Walk-forward session v2 records an independent strategy digest and both
+  seed markers, including when unseeded. Verify them before evaluation
+  and verify linked test runs on reopen and extraction. Candidate seed v2
+  uses only master seed, fold sequence, train or test role and the two
+  canonical parameter hashes. Candidate v3 still binds the actual seed,
+  strategy and execution assumptions. Code or cost changes alone do not
+  move the draw. Ordinary sweep and promotion seeds are unchanged.
 - The rule is versioned by one constant, `ledgr_pulse_seed_rule_version = 2`.
   It is recorded as `seed_contract = "ledgr_seed_v2"` on sweep results and
   sweep candidates, as `pulse_seed_contract = "ledgr_seed_v2"` on walk-forward
   results and walk-forward candidates (whose `seed_contract` keeps naming the
-  unchanged candidate-seed derivation, `ledgr_walk_forward_seed_v1`), and as
+  candidate-seed derivation, `ledgr_walk_forward_seed_v2`), and as
   `engine.pulse_seed_rule = 2` in a seeded run configuration. An unseeded
   configuration carries no rule field. The constant is part of the
   experiment-store format fingerprint. Changing the rule bumps the constant.
@@ -2639,7 +2651,7 @@ Accepted change pending:
 - Candidate validation: `ledgr_promote()` checks the candidate's pulse-seed
   rule marker before any snapshot hold or run is created. A sweep candidate
   needs `seed_contract = "ledgr_seed_v2"`. A walk-forward candidate, seeded or
-  not, needs `seed_contract = "ledgr_walk_forward_seed_v1"` and
+  not, needs `seed_contract = "ledgr_walk_forward_seed_v2"` and
   `pulse_seed_contract = "ledgr_seed_v2"`, copied from its results object. An
   old or missing marker is refused with `ledgr_seed_rule_mismatch` (also
   `ledgr_invalid_args`); re-run the sweep or walk-forward session. A seeded run
@@ -2654,6 +2666,20 @@ Accepted change pending:
 <a id="contract-strategy-provenance"></a>
 ### Provenance And Recovery
 
+- The v1 effective strategy digest binds canonical component hashes of
+  kind, definition text hash, binding rule v1, provider map, exact direct
+  package versions, signal mapping rule and each of long, flat and short
+  quantities. Inapplicable components are explicit. A signal stores its
+  inner definition and mapping v1 (`signal_strategy`), calls the inner
+  function with `ctx` only and preserves ineligible positions. Ordinary
+  definitions use `deparse_function`. Admission requires an exact source
+  round trip except for source locations. Pass lossy literals via `params`.
+- Registration writes run and strategy evidence atomically. The registry,
+  config strategy key, candidate provenance, reproduction key v3, promotion
+  and walk-forward use the effective digest. Run and saved sweep parents
+  each store one readable definition and identity record. Rows carry compact
+  components and digest. Verify those independently and against the parent
+  when present. Reject inconsistent, stale and missing evidence before use.
 - Run provenance stores `strategy_source_hash`,
   `strategy_params_hash`, captured strategy source where available,
   dependency versions, R version, and reproducibility tier. Experiment
@@ -2662,9 +2688,12 @@ Accepted change pending:
   only between runs created under the same `R_version`.
 - `ledgr_run_strategy(trust = FALSE)` is inspection-only: it returns stored
   source text and metadata without parsing, evaluating, or executing source.
-  `trust = TRUE` verifies the stored source hash before parsing/evaluating the
-  source into a function object. Hash verification proves stored-text identity,
-  not safety.
+  Trusted recovery verifies evidence, checks requirements and providers,
+  then accepts a single function definition and reconstructs its admitted
+  bindings and signal settings. It never uses the reader's workspace as
+  a fallback. Inspect the text and dependencies first. Matching hashes
+  cannot establish safety. Reproduction requires a fresh execution and
+  comparison of economic results.
 - Canonical JSON currently serializes both `NULL` and `NA` as JSON `null`;
   users who need to distinguish those parameter values must encode that
   distinction explicitly.

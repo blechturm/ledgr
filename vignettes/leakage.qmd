@@ -216,13 +216,11 @@ strategy <- function(ctx, params) {
 Everything this rule reads comes from `ctx`: today's close and open for every
 instrument. Nothing in it can reach tomorrow's bar.
 
-This boundary prevents one common class of leakage. It does not cleanse
-contaminated data that were already handed to ledgr, and it does not stop a
-strategy from reading data it was not handed. A function can close over an
-object from your session, such as the full bars table or a column of
-precomputed signals, and index it by `ctx$ts_utc`. Preflight classifies such a
-strategy as Tier 2 and records a note naming the captured object; it does not
-refuse it, and ledgr cannot tell whether that object holds future rows.
+A strategy that reads a bars table directly from your workspace fails
+preflight. That catches a common mistake. It cannot catch every route
+to future data. R code can read a file, and a column you supplied may
+already contain tomorrow's information. Review the data and code you use.
+Restrict decisions to what you could have known at that pulse.
 
 ## The Feature Boundary
 

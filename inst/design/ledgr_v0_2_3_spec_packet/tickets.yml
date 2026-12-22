@@ -24278,7 +24278,7 @@ tickets:
   - id: "LDG-3377"
     title: "Switch admission, identity and every persisted consumer together"
     workstream: 86
-    status: "planned"
+    status: "in_progress"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3376"]
@@ -24411,7 +24411,7 @@ tickets:
   - id: "LDG-3378"
     title: "Separate walk-forward draws from strategy evidence"
     workstream: 86
-    status: "planned"
+    status: "in_progress"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3377"]

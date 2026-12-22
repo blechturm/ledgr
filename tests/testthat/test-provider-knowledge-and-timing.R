@@ -242,10 +242,10 @@ test_that("quotation-only and lifetime-inactive instruments are decision restric
     knowledge_time = as.POSIXct("2020-01-02 15:00:00", tz = "UTC")))
   snapshot <- availability_snapshot(list(AAA = rep(10, 4), BBB = rep(20, 4)), families = list(status, inactive))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  experiment <- function(buy = NULL) {
+  experiment <- function() {
     ledgr::ledgr_experiment(snapshot, function(ctx, params) {
       target <- ctx$hold()
-      if (!is.null(buy) && ctx$ts_utc == "2020-01-03T16:00:00Z") target[[buy]] <- 1
+      if (!is.null(params$buy) && ctx$ts_utc == "2020-01-03T16:00:00Z") target[[params$buy]] <- 1
       target
     }, opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   }
@@ -260,7 +260,7 @@ test_that("quotation-only and lifetime-inactive instruments are decision restric
   decisions <- d[d$stage == "decision" & d$instrument_id == "BBB", ]
   expect_identical(decisions$reason_code, c("decision_recorded", rep("lifetime_inactive", 3L)))
   for (id in c("AAA", "BBB")) {
-    expect_error(ledgr::ledgr_run(experiment(id), run_id = paste0("buy-", id)), paste0("current quantity or be zero: ", id),
+    expect_error(ledgr::ledgr_run(experiment(), params = list(buy = id), run_id = paste0("buy-", id)), paste0("current quantity or be zero: ", id),
       class = "ledgr_restricted_target")
   }
 })

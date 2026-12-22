@@ -15,7 +15,7 @@ test_that("promotion records the original row and reordered selection view after
   run <- ledgr::ledgr_promote(exp, candidate, run_id = "selected", note = "chosen from reversed rows")
   on.exit(close(run), add = TRUE)
   audit <- ledgr::ledgr_promotion_context(run)
-  expect_identical(audit$promotion_context_version, "ledgr_promotion_v3")
+  expect_identical(audit$promotion_context_version, "ledgr_promotion_v4")
   expect_identical(audit$source, "ledgr_promote")
   expect_identical(audit$note, "chosen from reversed rows")
   expect_identical(audit$selected_candidate$candidate_id, "two")
@@ -30,6 +30,15 @@ test_that("promotion records the original row and reordered selection view after
   on.exit(close(direct), add = TRUE)
   expect_null(ledgr::ledgr_promotion_context(direct))
   expect_null(ledgr::ledgr_run_promotion_context(exp, "direct"))
+  # LDG-3377. Repeating the selection must preserve even the first timestamp.
+  again <- ledgr::ledgr_promote(exp, candidate, run_id = "selected", note = "chosen from reversed rows")
+  on.exit(close(again), add = TRUE)
+  expect_identical(ledgr::ledgr_promotion_context(again), audit)
+  expect_error(ledgr::ledgr_promote(exp, candidate, run_id = "selected", note = "second story"),
+    class = "ledgr_selection_conflict")
+  expect_error(ledgr::ledgr_promote(exp, candidate, run_id = "direct"), class = "ledgr_selection_conflict")
+  expect_identical(ledgr::ledgr_promotion_context(run), audit)
+  expect_null(ledgr::ledgr_promotion_context(direct))
 })
 
 test_that("a changed opening warns, records identity differences and still commits", {

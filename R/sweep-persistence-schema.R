@@ -1,6 +1,7 @@
 ledgr_sweep_storage_json_columns <- c(
   "retention_json",
   "metric_context_json",
+  "strategy_identity_json",
   "execution_assumptions_json",
   "candidate_features_json",
   "grid_json",
@@ -30,6 +31,7 @@ ledgr_sweep_storage_parent_row <- function(sweep,
                                            created_at_utc = as.POSIXct(Sys.time(), tz = "UTC"),
                                            engine_version = as.character(utils::packageVersion("ledgr"))) {
   ledgr_sweep_storage_assert_sweep(sweep)
+  strategy <- ledgr_sweep_strategy_evidence(sweep)
   cost_model_hash <- attr(sweep, "cost_model_hash", exact = TRUE)
   cost_plan_json <- attr(sweep, "cost_plan_json", exact = TRUE)
   if (!ledgr_sweep_storage_scalar_chr(cost_model_hash) ||
@@ -77,6 +79,7 @@ ledgr_sweep_storage_parent_row <- function(sweep,
     cost_plan_json = ledgr_sweep_storage_json(cost_plan_json),
     risk_chain_hash = risk_identity$risk_chain_hash,
     risk_plan_json = ledgr_sweep_storage_json(risk_identity$risk_plan_json),
+    strategy_source = strategy$source, strategy_identity_json = strategy$json,
     execution_assumptions_json = ledgr_sweep_storage_json(attr(sweep, "execution_assumptions", exact = TRUE)),
     feature_union_hash = as.character(attr(sweep, "feature_union_hash", exact = TRUE)),
     feature_engine_version = as.character(attr(sweep, "feature_engine_version", exact = TRUE)),
@@ -100,8 +103,11 @@ ledgr_sweep_storage_candidate_rows <- function(sweep,
   cost_model_hash <- attr(sweep, "cost_model_hash", exact = TRUE)
   metric_context_hash <- attr(sweep, "metric_context_hash", exact = TRUE)
   sweep_risk_identity <- ledgr_sweep_storage_sweep_risk_identity(sweep)
+  # Every row still checks its own hashes, schedule and parameters. Avoid
+  # reconstructing a sweep (including all its parent metadata) per row.
+  columns <- as.data.frame(sweep)
   rows <- lapply(seq_len(nrow(sweep)), function(i) {
-    row <- sweep[i, , drop = FALSE]
+    row <- columns[i, , drop = FALSE]
     candidate_row <- as.integer(row$candidate_row[[1]])
     feature_row <- feature_rows[[i]]
     provenance <- row$provenance[[1]]
@@ -111,7 +117,8 @@ ledgr_sweep_storage_candidate_rows <- function(sweep,
         class = c("ledgr_sweep_storage_invalid_provenance", "ledgr_invalid_args")
       )
     }
-    ledgr_sweep_storage_validate_candidate_identity(
+    ledgr_strategy_check_row(provenance, attr(sweep, "strategy_identity", exact = TRUE))
+    risk_identity <- ledgr_sweep_storage_validate_candidate_identity(
       row = row,
       feature_row = feature_row,
       provenance = provenance,
@@ -119,7 +126,6 @@ ledgr_sweep_storage_candidate_rows <- function(sweep,
       metric_context_hash = metric_context_hash,
       sweep_risk_identity = sweep_risk_identity
     )
-    risk_identity <- ledgr_sweep_storage_candidate_risk_identity(row, provenance)
     list(
       sweep_id = as.character(sweep_id),
       candidate_id = as.character(row$candidate_id[[1]]),
@@ -155,7 +161,7 @@ ledgr_sweep_storage_candidate_rows <- function(sweep,
       cost_model_hash = as.character(cost_model_hash),
       metric_context_hash = as.character(metric_context_hash),
       risk_chain_hash = risk_identity$risk_chain_hash,
-      risk_plan_json = ledgr_sweep_storage_json(risk_identity$risk_plan_json)
+      risk_plan_json = risk_identity$risk_plan_json
     )
   })
   tibble::as_tibble(do.call(rbind.data.frame, c(rows, stringsAsFactors = FALSE)))
@@ -273,13 +279,12 @@ ledgr_sweep_storage_records <- function(x) {
 
 ledgr_sweep_storage_grid_records <- function(sweep) {
   lapply(seq_len(nrow(sweep)), function(i) {
-    row <- sweep[i, , drop = FALSE]
     list(
-      candidate_id = as.character(row$candidate_id[[1]]),
-      candidate_row = as.integer(row$candidate_row[[1]]),
-      params = row$params[[1]],
-      feature_params = row$feature_params[[1]] %||% list(),
-      execution_seed = as.integer(row$execution_seed[[1]])
+      candidate_id = as.character(sweep$candidate_id[[i]]),
+      candidate_row = as.integer(sweep$candidate_row[[i]]),
+      params = sweep$params[[i]],
+      feature_params = sweep$feature_params[[i]] %||% list(),
+      execution_seed = as.integer(sweep$execution_seed[[i]])
     )
   })
 }
@@ -360,7 +365,7 @@ ledgr_sweep_storage_validate_candidate_identity <- function(row,
       class = c("ledgr_sweep_storage_invalid_identity", "ledgr_invalid_args")
     )
   }
-  risk_identity <- ledgr_sweep_storage_candidate_risk_identity(row, provenance)
+  risk_identity <- ledgr_sweep_storage_candidate_risk_identity(row, provenance, sweep_risk_identity)
   if (!identical(risk_identity$risk_chain_hash, sweep_risk_identity$risk_chain_hash)) {
     rlang::abort(
       paste0(
@@ -379,7 +384,7 @@ ledgr_sweep_storage_validate_candidate_identity <- function(row,
       class = c("ledgr_sweep_storage_identity_mismatch", "ledgr_invalid_args")
     )
   }
-  invisible(TRUE)
+  invisible(risk_identity)
 }
 
 ledgr_sweep_storage_sweep_risk_identity <- function(sweep) {
@@ -406,12 +411,17 @@ ledgr_sweep_storage_sweep_risk_identity <- function(sweep) {
   ledgr_sweep_storage_validate_risk_identity(risk_chain_hash, risk_plan_json)
 }
 
-ledgr_sweep_storage_candidate_risk_identity <- function(row, provenance) {
+ledgr_sweep_storage_candidate_risk_identity <- function(row, provenance, parent) {
   row_hash <- if ("risk_chain_hash" %in% names(row)) as.character(row$risk_chain_hash[[1]]) else NULL
   provenance_hash <- provenance$risk_chain_hash %||% NULL
   risk_chain_hash <- row_hash %||% provenance_hash
   risk_plan_json <- provenance$risk_plan_json %||% NULL
-  out <- ledgr_sweep_storage_validate_risk_identity(risk_chain_hash, risk_plan_json)
+  # Byte-identical pairs inherit the already checked digest. Other
+  # spellings still need canonical validation and parent comparison.
+  out <- if (identical(risk_chain_hash, parent$risk_chain_hash) &&
+             identical(risk_plan_json, parent$risk_plan_json)) {
+    parent
+  } else ledgr_sweep_storage_validate_risk_identity(risk_chain_hash, risk_plan_json)
   if (!is.null(row_hash) && !is.null(provenance_hash) &&
       !identical(as.character(row_hash), as.character(provenance_hash))) {
     rlang::abort(
@@ -491,4 +501,17 @@ ledgr_sweep_storage_json_scalar <- function(x, integer = FALSE) {
     return(as.logical(x))
   }
   NULL
+}
+
+ledgr_sweep_strategy_evidence <- function(sweep) {
+  source <- attr(sweep, "strategy_source", exact = TRUE)
+  json <- attr(sweep, "strategy_identity_json", exact = TRUE)
+  key <- attr(sweep, "strategy_hash", exact = TRUE)
+  evidence <- ledgr_strategy_evidence(source, json, key)
+  if (!identical(evidence$capture_method, attr(sweep, "strategy_source_capture_method", exact = TRUE)) ||
+      !identical(evidence$identity, attr(sweep, "strategy_identity", exact = TRUE)) ||
+      !identical(key, attr(sweep, "execution_assumptions", exact = TRUE)$promotion_identities$strategy_hash)) {
+    ledgr_strategy_mismatch()
+  }
+  list(source = source, json = json)
 }

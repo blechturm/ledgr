@@ -5,6 +5,10 @@
 #' contract: the returned strategy maps signals to a full named numeric target
 #' vector before the shared StrategyResult validator runs.
 #'
+#' Preflight checks the inner function, including defaults. Put settings
+#' in the three quantity arguments. ledgr records them even when the signal
+#' never chooses that direction. Rebuilding restores the same mapping.
+#'
 #' Only eligible instruments (`ctx$buyable`) are mapped from their
 #' signals. Every ineligible instrument, a held nonmember or a target-restricted
 #' member, keeps its current quantity, whatever signal it received. On an empty
@@ -207,9 +211,9 @@ ledgr_signal_settings <- function(wrapper) {
   values
 }
 
-ledgr_strategy_prepare_signal <- function(wrapper) {
+ledgr_strategy_prepare_signal <- function(wrapper, recorded = NULL) {
   settings <- ledgr_signal_settings(wrapper)
-  result <- ledgr_strategy_prepare_definition(settings$fn, "signal function")
+  result <- ledgr_strategy_prepare_definition(settings$fn, "signal function", recorded)
   result$preflight$reason <- paste("ledgr_signal_strategy() calls the signal function with ctx only.",
                                    result$preflight$reason)
   result$quantities <- settings[-1L]

@@ -105,18 +105,13 @@ ledgr_parallel_worker_dependencies <- function(preflight,
   if (is.null(qualified)) {
     qualified <- preflight$package_dependencies %||% character()
   }
-  attached <- preflight$attached_package_dependencies %||% character()
   qualified <- ledgr_parallel_normalize_worker_packages(
     qualified,
     arg = "`preflight$qualified_package_dependencies`"
   )
-  attached <- ledgr_parallel_normalize_worker_packages(
-    attached,
-    arg = "`preflight$attached_package_dependencies`"
-  )
   out <- list(
     require_namespace = qualified,
-    attach = sort(unique(c(attached, user_packages)), method = "radix"),
+    attach = user_packages,
     user_packages = user_packages
   )
   out$all_packages <- sort(
@@ -409,7 +404,7 @@ ledgr_parallel_mirai_stage_history <- function(invariant,
                                                workers = 1L) {
   workers <- ledgr_parallel_workers_normalize(workers)
   everywhere <- getExportedValue("mirai", "everywhere")
-  everywhere(
+  checked <- everywhere(
     {
       get(
         "ledgr_history_worker_stage",
@@ -423,5 +418,12 @@ ledgr_parallel_mirai_stage_history <- function(invariant,
     staged_identity = identity,
     .min = workers
   )
+  results <- checked[]
+  failed <- which(!vapply(results, identical, logical(1), TRUE))
+  if (length(results) < workers || length(failed)) {
+    detail <- if (length(failed)) paste(as.character(results[[failed[[1L]]]]), collapse = " ")
+    rlang::abort(paste("Worker preparation failed before candidate execution.", detail),
+                 class = c("ledgr_parallel_worker_failed", "ledgr_parallel_error"))
+  }
   invisible(TRUE)
 }

@@ -58,6 +58,7 @@ ledgr_strategy_same_definition <- function(x, y) {
 
 ledgr_strategy_build <- function(expr, bindings) {
   env <- list2env(bindings, parent = baseenv())
+  attr(env, "ledgr_providers") <- attr(bindings, "ledgr_providers", exact = TRUE)
   lockEnvironment(env, bindings = TRUE)
   fn <- eval(expr, envir = baseenv())
   environment(fn) <- env
@@ -98,17 +99,23 @@ ledgr_strategy_policy <- function(expr, scope) {
   NULL
 }
 
-ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded = NULL) {
-  original <- ledgr_strategy_definition(fn)
-  ledgr_strategy_encoding(original, label)
-  text <- ledgr_deparse_one(fn)
-  expr <- tryCatch(ledgr_strategy_parse_definition(text, label),
-                   ledgr_strategy_parse_failed = function(e) NULL,
-                   ledgr_strategy_not_function = function(e) NULL)
+ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded = NULL, parsed = NULL) {
+  if (is.null(recorded)) recorded <- attr(environment(fn), "ledgr_providers", exact = TRUE)
   problems <- list()
-  if (is.null(expr) || (!ledgr_strategy_same_definition(original, expr) &&
-                        !ledgr_strategy_same_definition(utils::removeSource(original), expr))) {
-    problems$source <- sprintf("%s cannot round-trip exactly. Use an exactly representable expression or params.",label)
+  if (is.null(parsed)) {
+    original <- ledgr_strategy_definition(fn)
+    ledgr_strategy_encoding(original, label)
+    text <- ledgr_deparse_one(fn)
+    expr <- tryCatch(ledgr_strategy_parse_definition(text, label),
+                     ledgr_strategy_parse_failed = function(e) NULL,
+                     ledgr_strategy_not_function = function(e) NULL)
+    if (is.null(expr) || (!ledgr_strategy_same_definition(original, expr) &&
+                          !ledgr_strategy_same_definition(utils::removeSource(original), expr))) {
+      problems$source <- sprintf("%s cannot round-trip exactly. Use an exactly representable expression or params.", label)
+    }
+  } else {
+    expr <- original <- parsed
+    text <- NULL
   }
   scope <- ledgr_strategy_scope(if (length(problems)) original else expr)
   # Also include private fields inside a default even when the name is
@@ -134,7 +141,10 @@ ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded =
       }
     }
     allowed <- !length(problems)
-    if (allowed) built <- ledgr_strategy_build(expr, resolutions$bindings)
+    if (allowed && is.null(parsed)) {
+      attr(resolutions$bindings, "ledgr_providers") <- resolutions$providers
+      built <- ledgr_strategy_build(expr, resolutions$bindings)
+    }
   }
   tier <- if (!allowed) "tier_3" else if (length(packages) || length(rng)) "tier_2" else "tier_1"
   notes <- c(if (length(scope$model)) paste("Model-data names not inspected:", paste(scope$model, collapse = ", ")),

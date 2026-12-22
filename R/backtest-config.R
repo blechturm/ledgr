@@ -31,24 +31,20 @@ ledgr_backtest_config <- function(start, end, initial_cash = 100000, final_execu
   out
 }
 
-ledgr_strategy_spec <- function(strategy) {
+ledgr_strategy_spec <- function(strategy, admission) {
   if (is.function(strategy)) {
     strategy_schedule <- ledgr_strategy_schedule_declaration(strategy)
     signature <- ledgr_strategy_signature(strategy)
-    source_info <- ledgr_strategy_source_info(strategy)
-    if (!isTRUE(source_info$preflight$allowed)) {
-      ledgr_abort_strategy_preflight(source_info$preflight)
-    }
-    key <- ledgr_register_strategy_fn(strategy)
+    key <- admission$identity$digest
+    assign(key, admission, envir = ledgr_strategy_registry)
     out <- list(
       id = "functional",
       params = list(strategy_key = key, call_signature = signature),
       provenance = list(
         strategy_type = "functional",
-        strategy_source = source_info$source,
-        strategy_source_hash = source_info$hash,
-        strategy_source_capture_method = source_info$capture_method,
-        reproducibility_level = ledgr_strategy_reproducibility_level("functional", signature, source_info)
+        strategy_source_hash = admission$record$text_hash,
+        strategy_source_capture_method = admission$method,
+        reproducibility_level = admission$preflight$tier
       )
     )
     if (!is.null(strategy_schedule)) out$strategy_schedule <- strategy_schedule
@@ -122,6 +118,7 @@ ledgr_refuse_dots <- function(dot_names, n, fn) {
 ledgr_config <- function(snapshot,
                          universe,
                          strategy,
+                         admission = NULL,
                          strategy_params = list(),
                          backtest,
                          features = list(),
@@ -190,7 +187,7 @@ ledgr_config <- function(snapshot,
   strategy_params_info <- ledgr_strategy_params_info(strategy_params)
   feature_params_info <- ledgr_strategy_params_info(feature_params)
   alias_map_info <- ledgr_alias_map_storage(alias_map, identity_map = alias_identity_map)
-  strat <- ledgr_strategy_spec(strategy)
+  strat <- ledgr_strategy_spec(strategy, admission)
   if (!is.null(strat$strategy_schedule) && !isTRUE(availability$active)) {
     ledgr_schedule_abort(
       "A strategy schedule requires an availability-aware experiment with declared sessions.",

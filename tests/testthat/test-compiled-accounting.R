@@ -126,10 +126,10 @@ test_that("a spot_fifo sweep accounts multi-lot partial closes exactly as the ca
   # partial closes and re-openings, A and C flat at the end.
   snapshot <- slice4_snapshot("s5_compiled_lots")
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  days <- format(as.POSIXct(paste(as.Date("2020-01-01") + 0:9, "16:00:00"), tz = "UTC"), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
-  plan <- list(c(A = 4, B = 3), c(A = 9, C = 2), c(A = 6, B = 7), c(A = 12, C = 5), c(A = 3, B = 2), c(A = 8, C = 1),
-               c(A = 2, B = 6), c(A = 10, C = 4), c(A = 5, B = 1), c(A = 0, C = 0))
   strategy <- function(ctx, params) {
+    days <- format(as.POSIXct(paste(as.Date("2020-01-01") + 0:9, "16:00:00"), tz = "UTC"), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+    plan <- list(c(A = 4, B = 3), c(A = 9, C = 2), c(A = 6, B = 7), c(A = 12, C = 5), c(A = 3, B = 2), c(A = 8, C = 1),
+                 c(A = 2, B = 6), c(A = 10, C = 4), c(A = 5, B = 1), c(A = 0, C = 0))
     targets <- ctx$hold()
     step <- plan[[match(ctx$ts_utc, days)]]
     targets[names(step)] <- step

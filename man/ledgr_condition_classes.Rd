@@ -360,7 +360,11 @@
 \alias{ledgr_diagnostic_resource_exhausted}
 \alias{ledgr_strategy_ambient_rng_not_supported}
 \alias{ledgr_strategy_ambient_rng_parallel}
-\alias{ledgr_strategy_eval_failed}
+\alias{ledgr_strategy_encoding_unsupported}
+\alias{ledgr_strategy_provider_unavailable}
+\alias{ledgr_strategy_version_mismatch}
+\alias{ledgr_signal_wrapper_invalid}
+\alias{ledgr_selection_conflict}
 \alias{ledgr_strategy_hash_mismatch}
 \alias{ledgr_strategy_hash_unverified}
 \alias{ledgr_strategy_not_function}
@@ -1325,7 +1329,16 @@ validation or decoding exhausted the database engine's available memory.
 rng not supported boundary.
 \item \code{ledgr_strategy_ambient_rng_parallel} reports the strategy ambient rng
 parallel boundary.
-\item \code{ledgr_strategy_eval_failed} reports the strategy eval failed boundary.
+\item \code{ledgr_strategy_encoding_unsupported} requires a native UTF-8 session
+for non-ASCII strategy code.
+\item \code{ledgr_strategy_provider_unavailable} means a recorded binding is
+unavailable or changed. Inspect the stored definition and its providers.
+\item \code{ledgr_strategy_version_mismatch} names a missing or changed direct
+package. Restore its recorded version before execution or trusted recovery.
+\item \code{ledgr_signal_wrapper_invalid} rejects a modified signal wrapper.
+Rebuild it with \code{\link[=ledgr_signal_strategy]{ledgr_signal_strategy()}}.
+\item \code{ledgr_selection_conflict} protects the original selection record.
+Use a fresh run ID for a different selection.
 \item \code{ledgr_strategy_hash_mismatch} reports the strategy hash mismatch
 boundary.
 \item \code{ledgr_strategy_hash_unverified} reports the strategy hash unverified

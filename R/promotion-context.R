@@ -1,4 +1,4 @@
-ledgr_promotion_context_version <- "ledgr_promotion_v3"
+ledgr_promotion_context_version <- "ledgr_promotion_v4"
 
 # Identities ledgr_promote() compares between a candidate's sweep and the
 # promoting experiment (LDG-3005). They are hashes, so they survive a saved
@@ -7,7 +7,7 @@ ledgr_promotion_context_version <- "ledgr_promotion_v3"
 ledgr_promotion_identities <- function(exp, strategy_hash = NULL) {
   hash <- function(x) digest::digest(canonical_json(x), algo = "sha256")
   out <- list(
-    strategy_hash = strategy_hash %||% ledgr_strategy_source_info(exp$strategy)$hash,
+    strategy_hash = strategy_hash %||% exp$strategy_admission$identity$digest,
     universe_hash = hash(list(
       instrument_ids = as.character(exp$universe),
       universe_rule = if (is.null(exp$universe_rule)) NULL else unclass(exp$universe_rule)
@@ -25,10 +25,8 @@ ledgr_promotion_identities <- function(exp, strategy_hash = NULL) {
   out
 }
 
-# Compares the candidate's recorded identities with the promoting run's. A
-# field either side did not record (a sweep saved before LDG-3005) is not
-# compared.
-ledgr_promotion_identity_check <- function(candidate, promoting) {
+# Detached rows carry the same strategy components as a full sweep.
+ledgr_promotion_identity_check <- function(candidate, promoting, selected, executed) {
   fields <- union(names(promoting), names(candidate))
   recorded <- vapply(fields, function(f) is.character(candidate[[f]]) && length(candidate[[f]]) == 1L, logical(1))
   differs <- vapply(fields, function(f) recorded[[f]] && !identical(candidate[[f]], promoting[[f]]), logical(1))
@@ -43,8 +41,52 @@ ledgr_promotion_identity_check <- function(candidate, promoting) {
     candidate = candidate[intersect(fields[recorded], names(candidate))],
     promoting = promoting,
     mismatched = fields[differs],
-    not_recorded = fields[!recorded]
+    not_recorded = fields[!recorded],
+    selected_strategy = selected,
+    executed_strategy = executed,
+    strategy_differences = ledgr_strategy_differences(selected, executed)
   )
+}
+
+ledgr_strategy_differences <- function(a, b) {
+  fields <- ledgr_strategy_component_names
+  fields[unlist(a$components, use.names = FALSE) != unlist(b$components, use.names = FALSE)]
+}
+
+# S14. Read before execution. A committed result cannot retrospectively
+# acquire a selection, even when publication stopped before DONE.
+ledgr_promotion_prior <- function(snapshot, run_id, candidate, note, comparison) {
+  # ledgr_promote_impl already holds the checked snapshot connection.
+  con <- snapshot_state(snapshot)$con
+  row <- DBI::dbGetQuery(con, ledgr_sql(con, "
+    SELECT r.status, r.config_json, a.*, c.run_id AS completion_id
+    FROM {run}runs r
+    LEFT JOIN {run}run_promotion_context a ON r.run_id = a.run_id
+    LEFT JOIN {run}run_completion c ON r.run_id = c.run_id
+    WHERE r.run_id = ?"), params = list(run_id))
+  if (!nrow(row)) return(FALSE)
+  conflict <- function() {
+    rlang::abort(sprintf("Run '%s' cannot accept this selection. Promote under a fresh run ID.", run_id),
+                 class = "ledgr_selection_conflict")
+  }
+  if (nrow(row) != 1L) conflict()
+  if (is.na(row$run_id[[1L]])) {
+    if (!is.na(row$completion_id[[1L]]) || !row$status[[1L]] %in% c("CREATED", "FAILED", "RUNNING")) conflict()
+    return(FALSE)
+  }
+  # The normal run admission will independently require the exact same
+  # execution config, including its feature set, before reuse or restart.
+  config <- ledgr_json_read_config(row$config_json[[1L]])
+  check <- comparison(config$features$feature_set_hash)
+  if (!identical(row$promotion_context_version[[1L]], ledgr_promotion_context_version) ||
+      !identical(row$source[[1L]], "ledgr_promote") ||
+      !identical(row$note[[1L]], note %||% NA_character_) ||
+      !identical(row$selected_candidate_json[[1L]], as.character(ledgr_selected_candidate_json(candidate))) ||
+      !identical(row$source_sweep_json[[1L]], as.character(ledgr_source_sweep_json(candidate, check))) ||
+      !identical(row$candidate_summary_json[[1L]], as.character(ledgr_candidate_summary_json(candidate$selection_view)))) {
+    conflict()
+  }
+  TRUE
 }
 
 ledgr_promote_write_context_or_warn <- function(bt, candidate, note = NULL, identity_check = NULL) {
@@ -81,7 +123,7 @@ ledgr_write_promotion_context <- function(bt, candidate, note = NULL, identity_c
   DBI::dbExecute(
     con,
     ledgr_sql(con, "
-    INSERT OR REPLACE INTO {run}run_promotion_context (
+    INSERT INTO {run}run_promotion_context (
       run_id,
       promotion_context_version,
       source,
@@ -285,7 +327,7 @@ ledgr_warning_classes <- function(warnings) {
 #' metric context used to rank the candidate. The committed run's own metric
 #' context remains available from `ledgr_metric_context(bt)`.
 #'
-#' Records written by `ledgr_promotion_v3` carry `identity_check`: the
+#' Records written by `ledgr_promotion_v4` carry `identity_check`: the
 #' candidate's and the promoting run's identity hashes (`candidate`,
 #' `promoting`), the identities that differed (`mismatched`) and those the
 #' candidate's sweep did not record (`not_recorded`). Stored promotion context
@@ -377,8 +419,18 @@ ledgr_parse_promotion_context <- function(row) {
 }
 
 ledgr_parse_identity_check <- function(record) {
-  if (is.null(record)) return(NULL)
+  if (!is.list(record)) ledgr_strategy_mismatch()
+  ledgr_strategy_validate_identity(record$selected_strategy, record$candidate$strategy_hash)
+  ledgr_strategy_validate_identity(record$executed_strategy, record$promoting$strategy_hash)
+  differences <- ledgr_strategy_differences(record$selected_strategy, record$executed_strategy)
+  if (!"strategy_differences" %in% names(record) ||
+      !identical(differences, as.character(unlist(record$strategy_differences, use.names = FALSE)))) {
+    ledgr_strategy_mismatch()
+  }
   list(
+    selected_strategy = record$selected_strategy,
+    executed_strategy = record$executed_strategy,
+    strategy_differences = differences,
     candidate = lapply(record$candidate, as.character),
     promoting = lapply(record$promoting, as.character),
     mismatched = as.character(unlist(record$mismatched, use.names = FALSE)),

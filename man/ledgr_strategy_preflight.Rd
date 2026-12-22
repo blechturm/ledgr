@@ -2,7 +2,7 @@
 % Please edit documentation in R/strategy-preflight.R
 \name{ledgr_strategy_preflight}
 \alias{ledgr_strategy_preflight}
-\title{Classify a functional strategy's reproducibility tier}
+\title{Check a strategy before running it}
 \usage{
 ledgr_strategy_preflight(strategy)
 }
@@ -12,30 +12,31 @@ ledgr_strategy_preflight(strategy)
 \value{
 A \code{ledgr_strategy_preflight} object with fields \code{tier}, \code{allowed},
 \code{reason}, \code{unresolved_symbols}, \code{package_dependencies},
-\code{qualified_package_dependencies}, \code{attached_package_dependencies},
+\code{qualified_package_dependencies}, \code{providers}, \code{requirements},
 \code{worker_dependencies}, \code{ambient_rng_symbols}, and \code{notes}.
 }
 \description{
-\code{ledgr_strategy_preflight()} statically inspects a \verb{function(ctx, params)}
-strategy before execution. It classifies the strategy into ledgr's
-reproducibility tiers:
+Run this while writing a strategy. It looks for common mistakes such as
+using a threshold from your workspace or calling a function masked by
+another package. Move settings into \code{params}, qualify package calls with
+\code{pkg::fn()} and read market data through the public pulse APIs.
 }
 \details{
 \itemize{
-\item \code{tier_1}: self-contained strategy logic using only explicit \code{params},
-base/recommended R references, and ledgr's exported public namespace.
-\item \code{tier_2}: inspectable strategy logic that also uses package-qualified
-calls outside the active R distribution, such as \code{pkg::fn()}, or resolved
-immutable non-function closure objects that ledgr does not store as
-standalone replayable artifacts.
-\item \code{tier_3}: strategy logic with unresolved free symbols, user helpers,
-forbidden nondeterministic calls, or global assignment that ledgr cannot
-recover from stored run metadata.
+\item \code{tier_1} means ledgr can rebuild the definition with ledgr and packages
+distributed with R.
+\item \code{tier_2} also needs recorded direct packages or contains detected
+ambient random draws.
+\item \code{tier_3} means ledgr refuses the strategy before registering a run.
 }
 
-The preflight is static analysis, not proof of semantic reproducibility.
-Dynamic dispatch, mutable captured environments, and dynamically constructed
-code remain user responsibilities.
+Only use code and packages you trust. Preflight encourages reproducible
+programming habits. It cannot certify code safety or identical results.
+For example, a direct \code{getOption()} is refused but indirect reads can
+escape detection. You are responsible for external data, method dispatch
+and other runtime behaviour. Preflight, experiment construction and
+trusted recovery can load namespaces and run package hooks. They never
+call the strategy. Inspect shared code before requesting trusted recovery.
 
 Tier 3 strategies fail before execution with condition classes
 \code{ledgr_strategy_tier3} and \code{ledgr_strategy_preflight_error}; there is no

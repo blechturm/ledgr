@@ -152,6 +152,7 @@ ledgr_run_experiment <- function(exp,
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
   }
   ledgr_refuse_retired_controls(names(exp$control), "in the experiment control")
+  ledgr_strategy_check(exp)
   release <- ledgr_snapshot_hold(exp$snapshot)
   on.exit(release(), add = TRUE)
   compiled_accounting_model <- ledgr_public_compiled_accounting_model(compiled_accounting_model)
@@ -201,6 +202,7 @@ ledgr_run_experiment <- function(exp,
     snapshot = exp$snapshot,
     universe = exp$universe,
     strategy = exp$strategy,
+    admission = exp$strategy_admission,
     strategy_params = params_info$value,
     feature_params = feature_params_info$value,
     backtest = ledgr_backtest_config(

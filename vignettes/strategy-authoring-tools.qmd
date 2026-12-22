@@ -574,9 +574,9 @@ You may also return one short `intent_reason` with the targets, such as
 predictions, ranks, selections or weights.
 
 You might be tempted to call `trend_momentum()` from inside
-`weekly_trend_momentum()` instead of repeating the rule. Don't: ledgr only runs
-self-contained strategies, and a call to your own function defined outside the
-strategy, such as `trend_momentum()`, is rejected before the run starts.
+`weekly_trend_momentum()` instead of repeating the rule. Preflight rejects a call to a
+function found only in your workspace. Keep a small helper inside the
+strategy or call a package function by its qualified name.
 `vignette("reproducibility", package = "ledgr")` explains why.
 
 Calling the strategy function directly still tests one decision in isolation. There
@@ -1037,7 +1037,7 @@ then sizes against exactly that resolution.
 #| label: pattern-basis
 
 capped_rotation <- function(ctx, params) {
-  candidates <- setdiff(ctx$universe[ctx$buyable], params$core)
+  candidates <- base::setdiff(ctx$universe[ctx$buyable], params$core)
   picks <- ledgr_select_top(ctx$return_5, n = params$n, within = candidates)
   exit <- ctx$held & !(ctx$universe %in% c(picks, params$core))
   if (!length(picks)) return(ledgr_target_adjust(ctx, exit = exit))
@@ -1059,7 +1059,7 @@ rotation_params <- list(core = "DEMO_01", n = 2, invested = 0.9, entrant_cap = 1
 picks <- ledgr_select_top(
   book_pulse$return_5,
   n = 2,
-  within = setdiff(book_pulse$universe[book_pulse$buyable], "DEMO_01")
+  within = base::setdiff(book_pulse$universe[book_pulse$buyable], "DEMO_01")
 )
 ledgr_adjust_basis(
   book_pulse,
@@ -1135,4 +1135,4 @@ ledgr_snapshot_close(snapshot)
 - `vignette("sweeps", package = "ledgr")` compares parameter values such as
   `invested` and parameterized schedules systematically.
 - `vignette("reproducibility", package = "ledgr")` explains preflight tiers and
-  why strategies must be self-contained.
+  how to make strategy inputs explicit.

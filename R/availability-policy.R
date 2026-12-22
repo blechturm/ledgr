@@ -188,8 +188,8 @@ ledgr_price_basis_display <- function(value, default) {
   paste0(value, if (isTRUE(default)) " (assumed default; the snapshot declares none)" else " (declared)")
 }
 
-ledgr_availability_activation <- function(snapshot, valuation_policy = NULL) {
-  headers <- ledgr_snapshot_fact_headers(snapshot)
+ledgr_availability_activation <- function(snapshot, valuation_policy = NULL,
+                                          headers = ledgr_snapshot_fact_headers(snapshot)) {
   # Corporate-action facts are sealed evidence, not an availability provider.
   # Activating on that family alone would incorrectly require a full session
   # calendar and a staleness policy before settlement policy is even chosen.
@@ -220,8 +220,9 @@ ledgr_validate_valuation_policy <- function(x) {
 
 ledgr_availability_validate_experiment <- function(snapshot,
                                                     universe,
-                                                    valuation_policy) {
-  activation <- ledgr_availability_activation(snapshot, valuation_policy)
+                                                    valuation_policy,
+                                                    headers = ledgr_snapshot_fact_headers(snapshot)) {
+  activation <- ledgr_availability_activation(snapshot, valuation_policy, headers)
   if (!isTRUE(activation$active)) {
     if (inherits(universe, "ledgr_universe_rule")) {
       rlang::abort(

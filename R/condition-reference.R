@@ -1007,7 +1007,16 @@
 #'   rng not supported boundary.
 #' - `ledgr_strategy_ambient_rng_parallel` reports the strategy ambient rng
 #'   parallel boundary.
-#' - `ledgr_strategy_eval_failed` reports the strategy eval failed boundary.
+#' - `ledgr_strategy_encoding_unsupported` requires a native UTF-8 session
+#'   for non-ASCII strategy code.
+#' - `ledgr_strategy_provider_unavailable` means a recorded binding is
+#'   unavailable or changed. Inspect the stored definition and its providers.
+#' - `ledgr_strategy_version_mismatch` names a missing or changed direct
+#'   package. Restore its recorded version before execution or trusted recovery.
+#' - `ledgr_signal_wrapper_invalid` rejects a modified signal wrapper.
+#'   Rebuild it with [ledgr_signal_strategy()].
+#' - `ledgr_selection_conflict` protects the original selection record.
+#'   Use a fresh run ID for a different selection.
 #' - `ledgr_strategy_hash_mismatch` reports the strategy hash mismatch
 #'   boundary.
 #' - `ledgr_strategy_hash_unverified` reports the strategy hash unverified
@@ -1268,7 +1277,8 @@
 #' @aliases ledgr_diagnostic_resource_exhausted
 #' @aliases ledgr_strategy_ambient_rng_not_supported
 #' @aliases ledgr_strategy_ambient_rng_parallel
-#' @aliases ledgr_strategy_eval_failed
+#' @aliases ledgr_strategy_encoding_unsupported ledgr_strategy_provider_unavailable
+#' @aliases ledgr_strategy_version_mismatch ledgr_signal_wrapper_invalid ledgr_selection_conflict
 #' @aliases ledgr_strategy_hash_mismatch
 #' @aliases ledgr_strategy_hash_unverified
 #' @aliases ledgr_strategy_not_function

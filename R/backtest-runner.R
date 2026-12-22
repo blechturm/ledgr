@@ -401,14 +401,6 @@ ledgr_run_fold_impl <- function(config,
     function(message, class) rlang::abort(message, class = class)
   } else output_handler$abort_run
 
-  ledgr_run_registration_provenance(
-    con = con,
-    output_handler = output_handler,
-    run_id = run_id,
-    cfg = cfg,
-    is_resume = is_resume
-  )
-
   # Coverage failures after successful registration belong to the attempt.
   ledgr_run_snapshot_guard(
     con = con,
@@ -650,7 +642,6 @@ ledgr_run_fold_impl <- function(config,
       "ledgr_schedule_no_decision"
     )
   }
-  strategy_preflight <- ledgr_strategy_preflight(strategy_fn)
   output_handler$record_run_status("RUNNING", NA_character_)
 
   strategy_state_declaration <- ledgr_strategy_state_from_identity(cfg$strategy_state)

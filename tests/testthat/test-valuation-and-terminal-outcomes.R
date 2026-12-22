@@ -312,8 +312,8 @@ test_that("terminal labels match exactly and default, haircut, write-off and str
 # units in the last place away from 0.3; a delisting disposes of all of it.
 # Before Cut 44 this refused with ledgr_lot_state_invariant.
 test_that("a delisting after fractional trading disposes the whole position and leaves the instrument flat", {
-  targets <- c(.1, 1000.1, .1, .3, 10.1, 1000.1, .3)
   strategy <- function(ctx, params) {
+    targets <- c(.1, 1000.1, .1, .3, 10.1, 1000.1, .3)
     z <- ctx$hold()
     k <- as.integer(as.Date(substr(ctx$ts_utc, 1, 10)) - as.Date("2020-01-01")) + 1L
     if (k <= length(targets)) z[["AAA"]] <- targets[[k]]
