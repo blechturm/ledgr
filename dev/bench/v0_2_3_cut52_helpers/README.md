@@ -476,3 +476,163 @@ the private check. The profiles support an offset but cannot identify
 the cause of a single 1.15 ms difference. This compares different
 internal duties before activation. No retry, frozen-clock result or
 public speed claim.
+
+## WS86 activation, 2026-12-22
+
+Reference `19c05266`, signal preparation `fe4716be`, tests alone
+`ec9d5919`, public switch `36d210b8`. Windows R 4.6.1, installed arms.
+From the root set `R_LIBS` to the arm library and `LEDGR_INTERNAL_DEBUG=1`
+before launching R. Run the scripts here with `Rscript --vanilla`.
+Use the frozen timing runner separately with debug off.
+Run testthat::test_dir("tests/testthat", package = "ledgr",
+load_package = "installed", reporter = "summary") with the topic filters
+below or the whole suite. At ec9d5919 use the 24 changed topic files.
+At activation the 33-topic check passed 5,106 expectations and the
+final focused check passed 2,054 across ten topics. These runs overlap.
+The latter covered candidate-evidence, promotion-commit-and-audit,
+strategy-provenance, strategy-reproducibility, fills-and-sweep-restoration,
+walk-forward-fold-lifecycle, execution-entry-points, verification-store-and-codebase-gates,
+event-staging-and-parallel-sweeps and persistence-run-discovery.
+
+### Controls and changed expectations
+
+- LDG-3377, SR6 and the test conversion ruling. The corrected inventory
+  in `corpus-85-r4.csv` includes the 38 external observers and eight
+  direct option controls, one shared case. See the test-only diff at
+  `ec9d5919` for the individual replacements. An ordinary condition
+  now carries the same fields to a calling handler in the test. Named
+  restart markers select the same failed attempt, interrupt or reasons.
+  These test signals are outside the reproducibility promise. The ticket's
+  eight locations retain the same decisions, retry and comparison checks.
+  The original forbidden forms remain negative examples in the strategy
+  topics. The 24 affected topics passed 3,980 expectations on the old
+  public path. `tools/debug-comparison.R --lib=<library>` matched all
+  57 outputs of 12 workloads there and after activation.
+- SR1–SR6 and S9. A captured plan, date, threshold or target formerly
+  read through an enclosing frame now fails admission. See the activation
+  diff for helper-workloads, fold-core, compiled-accounting, provider
+  timing, valuation and walk-forward lifecycle. The same values now
+  travel via params or literal local assignments. Context inspection
+  checks private access refusal at construction and separately exercises
+  the original function at the fold boundary. The two worker fixtures
+  carry admission and the strategy digest. The string callback now uses
+  a function value. Preflight and reproducibility assert the new tier,
+  provider, refusal class and remedy at the earlier boundary. Keep
+  workspace, shadowing, active and lazy bindings as adverse controls.
+- S3, S6, S11 and S16. In strategy-provenance the deliberately wrong
+  source hash still fails. Parser controls now update the other identity
+  copies together to reach the parser. Non-function text never executes.
+  In candidate-evidence a damaged session now refuses at extraction.
+  Independently damage an extracted row for the original promotion
+  refusal, with no new run. Promotion and discovery tests distinguish
+  text hash from effective identity. Store fixtures exercise current and
+  stale markers without translating old records.
+- Run `tools/render-vignettes-gfm.R` on the indicators, leakage,
+  reproducibility and strategy-authoring-tools QMDs. The examples keep
+  the captured threshold refusal and pass it explicitly, qualify the
+  masked operation and describe preflight as advice and enforced checks
+  for trusted research code. Inspect before trusting. No sandbox,
+  transitive environment lock or automatic replay guarantee.
+
+### Public checks
+
+- `economics.R candidate` matches the pre-switch normalized record in
+  `economics.txt`, including diagnostics, cash, positions, ledger,
+  fills, trades, returns, availability and completion. Deliberate
+  changes to the economics fail. On 10 through 18, LONG one, LONG two
+  and FLAT end at 1,007, 1,014 and 1,000. See strategy-provenance for
+  alternating live wrappers, the trading default, no-op repeat, conflict,
+  mapping tamper, three directions, exact quantities and eligibility.
+- `activation.R` removes the author script and starts a clean recipient.
+  Unqualified stats lag buys two, qualified dplyr lag buys one. Reject
+  the masked and lossy forms. Keep the earlier binding after redefinition,
+  trade the exact expression and the signal, check serial and worker
+  economics and re-admit the recovered functions with the same digest.
+  Run `providers.R nnet` and `providers.R mgcv` in separate processes.
+  `models.R` contrasts implicit and explicit model settings, missing
+  data, digits, radix order, literal quotation and interpolation.
+- `entries.R` counts one prepare, parse and identity at construction.
+  One parent check and requirement check per entry for one and eight
+  rows and for both calls to the same ID. Each worker checks once at
+  two and eight rows. With one recorded dplyr version changed to 0.0.0
+  both workers enter verification and neither executes a candidate.
+  `versions.R` independently forces eight serial and recovery refusals
+  and compares seven tables before and after.
+- LDG-3378. The candidate-evidence topic derives the draw independently
+  from canonical bytes. Vary master seed, fold, window and the strategy
+  and feature parameter hashes separately. Vary execution assumptions
+  at fixed coordinates. Check seeded and unseeded markers on extraction
+  and promotion. Run `draws.R`. Eight different
+  sessions and strategy hashes produced the same first test seed
+  600280818 for fixed coordinates, including a simulated direct version
+  change and separate LONG, FLAT and SHORT quantity changes. Substituting
+  another strategy's linked run failed on reopen and extraction. A valid
+  repeat reached fold evaluation. Missing and stale candidate seed
+  markers refused before the first fold.
+
+### Seven shapes and macro rule 17, amended
+
+1. **One-row frame per element, bound at the end.** Admission carries
+   one sealed object. No new market or candidate row assembly.
+2. **Full-table subset inside a loop over ids.** Look up the run,
+   session or promotion by key. No new scan per instrument or pulse.
+3. **Per-element parsing or formatting where a vectorised call exists.**
+   Parse the definition at admission and at explicit recovery. Validate
+   providers and versions at entry, outside the fold.
+4. **Per-row JSON on repetitive strings.** Store readable evidence on
+   the parent. Keep compact candidate evidence and decode distinct
+   plans together. No new per-pulse JSON.
+5. **Work computed and discarded, or recomputed on every call.** Reuse
+   prepared code across the grid. Check the executing process anew.
+   Verify stored evidence before reuse. No source work inside a pulse.
+6. **Quadratic validators.** Nine fixed components, direct provider and
+   package sets, keyed checks and grouped plan validation. No new
+   pairwise comparison of rows.
+7. **Scalar writes into an environment-held vector.** The sealed
+   environment holds immutable admission data. No new pulse state.
+
+The shared fold, instruments, event buffers and accounting are unchanged.
+No extra execution mode or compiled stage. Rule 5 is unchanged. The
+experiment store advances from 130 to 131 with no old-format reader.
+
+### Timing attempt 1
+
+Use the unchanged `dev/bench/timing` scripts, protocol
+`protocols/cut52-helpers-1` and record
+`records/cut52-helpers-1/ws86-activation/attempt-1`. Run
+`runner.R --protocol=<protocol> --base=19c05266c99693b8524e58fd34af0d61e86d17bb --candidate=36d210b8788d0bac894b7df150a9f7342d174f5b --label=ws86-activation --cells=<WS86 list in protocol.md>`.
+Then `check.R --protocol=<protocol> --record=<record>` and
+`exchange.R --window=86 --record=<record> --aa-record=<calibration/attempt-1> --candidate=<full candidate SHA>`.
+Windows i9-12900K, High performance, 0xFFFF. All 408 slots completed,
+12 alternating pairs per operation. The shared checker failed on the
+500 by 1,260 fold. The exchange script correctly refused to write
+verdicts. No retry and no substitution for a passing gate. The following
+ratios above one are diagnostic medians from raw.csv compared with
+limits.csv, not exchange verdicts.
+
+| Operation | Candidate / base | Frozen ceiling |
+| --- | ---: | ---: |
+| fold_10x7200 | 1.00605749 | 1.00646578 |
+| fold_500x1260 | 1.02341084 | 1.00493846 |
+| sweep1_plain | 1.00195143 | 1.00794818 |
+| sweep2_plain | 1.00674781 | 1.01311066 |
+| save_plain | 1.00076474 | 1.02000000 |
+
+The wide fold median was 2.867399 s versus 2.801806 s per two
+executions. The corresponding whole run ratio of 0.97954145 cannot
+offset it. The outer bound is 1.02. No speed claim. In 9 of 12 pairs the wide fold was slower.
+Host samples before slots show median CPU utilisation 7% and maximum
+68% here versus 4% and 26% at calibration. These samples do not locate
+contention within a fold. The cause remains open.
+
+The maintainer amended Cut 52 on 2026-12-22. Retain the failed attempt,
+with no retry. LDG-3385 must revisit these five paths on the full WS90
+window in quiet conditions, including any persisting wide-fold slowdown.
+Full performance and H1 memory checks are due at cut close. Scratch
+preparation supplies no resource verdict. The 19c05266 build verified
+cold with the same family and corporate action censuses as the Cut 51
+reference, but a different rule-5 root. The historical pin check stopped
+preparation before a candidate build or H1 trial. Reconcile the rule-5
+inputs and require matching roots between the actual arms at LDG-3385.
+Intermediate review retains the correctness, call count and architecture
+checks above.

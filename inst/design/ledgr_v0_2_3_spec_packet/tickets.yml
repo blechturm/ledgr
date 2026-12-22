@@ -11232,6 +11232,31 @@ cuts:
       coordinates independently and compare economics at the same actual
       seed. Use fresh IDs to prove execution and separate same-ID probes to
       prove idempotence. Never count faulty recovery or a cache hit as parity.
+    measurement_amendment: >-
+      Maintainer decision 2026-12-22, Cut 52 revision 4 as amended.
+      Supersedes the intermediate timing, profiling and H1 schedule,
+      including earlier review instructions and the calendar in the frozen
+      protocol. Its inputs, windows, limits and calibration remain immutable.
+      Keep economic and identity controls, call counts, seven-shape and
+      rule 17 checks and independent review at each affected workstream.
+      Use short targeted measurements where warranted. Profile suspected
+      regressions. Intermediate close needs no formal timing or H1 run.
+      At WS90, LDG-3385 owns one full comparison and one paired H1 gate
+      on the final installed candidate after worker transport is final.
+      Use a quiet dedicated window and record competing activity. Keep
+      the 1.000 target and block confirmed regressions. This changes
+      when evidence is due, not the release standard.
+    ws86_timing_disposition: >-
+      2026-12-22, maintainer. Preserve ws86-activation/attempt-1 as
+      CHECK FAIL on 36d210b8 against 19c05266. Of 408 completed slots,
+      fold_500x1260 had ratio 1.02341084 above 1.00493846 and 1.02.
+      Background activity differed from calibration. Neither interference
+      nor a product cause is established. No exchange verdicts and no retry.
+      Carry the failure and the four other ratios above one to LDG-3385
+      for controlled comparison and attribution where warranted. See
+      dev/bench/v0_2_3_cut52_helpers/README.md under WS86. No intermediate
+      speed or memory claim. The scheduled full WS90 comparison is a
+      distinct final gate, never a replacement for the failed record.
     timing_evidence: >-
       M1, F1-F2. On 2026-12-22 Rscript --vanilla dev/bench/timing/check.R
       --aa against records/cut22-feature-1/aa-cut-base/attempt-1 and
@@ -11283,35 +11308,30 @@ cuts:
       checker first. Never substitute the eight-pair script or an A/A pass.
       Above min(frozen cell limit, 1.02) fails on the unrounded ratio.
     slowdown_review: >-
-      Investigate every ratio above 1.000, including H1 observations.
-      A within-limit observation closes only with matched work and
-      independent review of before/after function samples and call counts
-      showing either no added work or work removed on that same path
-      offsetting the addition. Follow the manual's profile method, same
-      installed arms, matched cells, alternating fresh processes, at least
-      two per arm and Rprof at 10 ms. Use controlled invocation counters
-      as well as samples. Include worker and non-R costs when implicated.
-      For H1 apply the same investigation without a three-trial time
-      threshold. Preserve any slower observation. Insufficient resolution,
-      unexplained extra cost or confirmed regression blocks close, even
-      below the cap. A clean profile cannot rescue a failed timing gate.
-      These are attribution runs, never retries of the timed record.
-      Do not claim equal speed or a speedup from unresolved noise.
+      At cut close investigate every ratio above 1.000, including H1,
+      against matched work, invocation counts, the affected code and
+      measured noise. Record the disposition of each. Use detailed
+      profiles for suspected regressions, including a persistent wide-fold
+      slowdown or unexplained added work. Follow the manual's method on
+      the same installed arms, matched cells, alternating fresh processes,
+      at least two per arm and Rprof at 10 ms. Include worker and non-R
+      costs where implicated. No time threshold from three H1 trials.
+      Preserve slower observations. Independent review must resolve
+      suspected regressions before cut close. A clean profile cannot
+      rescue a failed final gate. Attribution runs are never timing
+      retries. Do not claim equal speed or a speedup from unresolved noise.
     timing_records: >-
       Preserve raw slots, host checks, commands, work strings, spread
       and every attempt. Wrong work, missing pairs or invalid records
       block close. A valid regression needs a correction and a new
       identified candidate. No pruning, re-pairing, retry to green or
       correctness concession. A later gate attempt requires a recorded
-      maintainer disposition under the manual. Distinct labels per
-      workstream and final comparison. Use --cells for the subsets
-      frozen in protocol.md. Measure activation and core flows at 86,
-      selection and trusted reads at 87, repair at 88, and the full
-      matrix including all core and composed cells at both 89 and 90
-      against fixed 19c05266. For a change outside its frozen window,
-      escalate before close or record the affected cell for the full
-      comparison at 90. Never expand a window after calibration or
-      count an omitted cell as a pass.
+      maintainer disposition under the manual. At WS90 compare all
+      26 core and composed cells against fixed 19c05266 using the
+      registered full window, its own frozen limits and a distinct
+      label. No WS86 retry or formal WS87, WS88 or WS89 window.
+      Never expand a window after calibration or count an omitted
+      cell as a pass.
     timing_cells: >-
       Separate preflight and construction, full run and fold on both sizing
       shapes, ordinary and signal controls, one and two-worker sweeps,
@@ -11332,8 +11352,8 @@ cuts:
       correct base action exists. No unsupported speed claim for new actions.
     timing_arms: >-
       F3-F4. One immutable protocol per cut (AGENTS.md:116). Register
-      composed cells now and select them for candidate gates only from
-      89. Do not depend on overlay-only args$.arm. In the workload use
+      composed cells now and measure them at the WS90 gate. Do not depend
+      on overlay-only args$.arm. In the workload use
       the installed timing_arm.txt commit stamp to select 19c05266's
       ordinary comparator in both calibration arms and the base gate arm.
       Any other build must take the declared helpers path in composed
@@ -11365,10 +11385,9 @@ cuts:
       (workers - 1) * staged_invariant_bytes / total_private_commit.
       At or above 10 percent route to the maintainer. Retain WS9 follow-up.
       Replace historical expected pins and rounded checks for this measurement.
-      Publish aggregates only. Run at the first worker transport change in
-      86 and repeat after any affecting change including composition. Reuse
-      only with unchanged measured inputs and code. Missing evidence blocks
-      the affected close.
+      Publish aggregates only. Run once at WS90 on the final transport
+      including composition. Reuse only with unchanged measured inputs
+      and code. Missing evidence blocks cut close.
     verification: >-
       tests/README.md and S18 as revised by reproducibility Section 8
       bind. Revision 3 evidence describes the earlier pin only. Verify
@@ -24273,8 +24292,11 @@ tickets:
       - >-
         Internal admission in R/signal-strategy.R. Installed Windows R
         4.6.1 debug on, strategy-decision-axis and strategy-provenance
-        passed 235 expectations. Integrated identity and recovery due
-        with LDG-3377 and LDG-3378.
+        passed 235 expectations. At 36d210b8 the nine-bar cases in
+        strategy-provenance, economics.R candidate and activation.R
+        passed, including workers, exact direction settings, changed
+        mapping rejection and recovery after script removal. Commands
+        and controls in dev/bench/v0_2_3_cut52_helpers/README.md, WS86.
   - id: "LDG-3377"
     title: "Switch admission, identity and every persisted consumer together"
     workstream: 86
@@ -24407,7 +24429,19 @@ tickets:
       retry recorded buy_two and hold, the other no reasons, same config
       hash. Feasibility only. The revised analyser and full fixtures
       remain untested.
-    evidence: []
+    evidence:
+      - >-
+        Test-only ec9d5919 passed 3980 expectations on the old public
+        path. Activation 36d210b8, Windows R 4.6.1 installed, debug on.
+        See dev/bench/v0_2_3_cut52_helpers/README.md WS86 for topic runs,
+        conversions, public probes, negative controls and seven shapes.
+        Before and after, debug-comparison.R matched 57 outputs. Verified
+        admission on each participating worker before any candidate, eight
+        version refusals, fresh recipient economics, binding and source
+        controls, public help and four rendered articles. The experiment
+        store advances to 131, saved sweep to 8, provenance and candidate
+        key to v3 and promotion evidence to v4. Snapshot rule 5 unchanged.
+        See ws86_timing_disposition and LDG-3385 for the failed attempt.
   - id: "LDG-3378"
     title: "Separate walk-forward draws from strategy evidence"
     workstream: 86
@@ -24433,7 +24467,16 @@ tickets:
         Carry verified rules through extraction. Independently refuse a stale
         candidate marker at promotion and a stale pulse rule for seeded and
         unseeded sessions. No metadata supplied by the row proves its own origin.
-    evidence: []
+    evidence:
+      - >-
+        At 36d210b8, Windows R 4.6.1 installed, debug on,
+        test-candidate-evidence.R and Rscript --vanilla
+        dev/bench/v0_2_3_cut52_helpers/draws.R passed. Independent bytes,
+        varied coordinates, separate stored and detached faults, seeded
+        and unseeded cases. Eight distinct identities gave first test
+        seed 600280818. A swapped linked run refused on both reads.
+        A valid repeat reached the fold. Bad prior session markers
+        failed with zero fold calls. See the WS86 command record.
   - id: "LDG-3379"
     title: "Make run and sweep inspection inert and recovery explicit"
     workstream: 87
@@ -24668,6 +24711,14 @@ tickets:
       installed candidate. Record per-cell verdicts, unrounded ratios, matched
       work, private aggregates and residual limits. Keep unresolved failures
       open. Rerun affected evidence after any later correction.
+      Reconcile ws86-activation/attempt-1 against the final window.
+      Before H1 verify the current paired rule-5 root. Scratch preparation
+      for 19c05266 passed cold verification with matching W1 censuses
+      but differed from the historical pre-Cut 51 root. Reconcile the
+      source identity before measuring. Do not waive cross-arm equality.
+      Address both isolated folds, both ordinary sweeps and save_plain
+      separately, including the wide-fold failure. Retain the original
+      result even if the final candidate passes. Apply slowdown_review.
     acceptance:
       - >-
         Consolidate reproducibility Section 12 (contract-strategy-reproducibility,

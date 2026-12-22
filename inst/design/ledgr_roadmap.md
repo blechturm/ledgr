@@ -158,7 +158,9 @@ closed on 2026-12-22. The admitted definition is what runs. A matching
 fresh execution establishes reproduction. [Cut 52](ledgr_v0_2_3_spec_packet/tickets.yml)
 revision 4 was accepted at `016f03b9`. The maintainer closed WS85 under
 the [standard R evaluation boundary](rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#16-supported-r-evaluation).
-The admission checks are internal. Public activation remains due in WS86.
+WS86 activates admission on public paths. Under the 2026-12-22 amendment,
+each workstream retains correctness and independent review. Run the full
+timing and memory gates on the final candidate at Cut 52 close.
 Admission, identity, reusable helpers and trusted recovery from runs and
 saved sweeps remain in scope. Require unchanged economics for unchanged admitted
 behaviour and seeds, and no speed regressions before closing the cut.

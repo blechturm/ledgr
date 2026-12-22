@@ -1043,12 +1043,14 @@ maintainer accepted the [revision 4 review](cut_review_52_rereview_3.md)
 framing, F1–F5 and patched revision 4 at `016f03b9`. The maintainer
 closed WS85 after [round 5](ws85_close_review_5.md) under the
 [standard R evaluation boundary](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#16-supported-r-evaluation).
-Teach that preflight can miss unsupported syntax redefinitions. Keep
-the corpus disposition before conversion and the integrated gates at
-activation. The maintainer requires **no
-speed regressions**. For this cut the measurement cannot wait for milestone
-timing under rule 16. WS9 supplies paired evidence before close and retains
-the integrated release measurements. Keep the memory limits separate.
+Teach that preflight can miss unsupported syntax redefinitions.
+The maintainer amended Cut 52 on 2026-12-22. Keep correctness, invocation
+counts, architecture checks and independent review at each workstream.
+Use short targeted measurements where warranted. Run the full calibrated
+comparison and H1 memory gate once at cut close on the final candidate
+in a quiet window. Preserve the WS86 wide-fold failure for investigation
+there. Require **no speed regressions** before closing the cut. WS9 retains
+the integrated release measurements under rule 16.
 Repeat the closed-file handoff with helpers, including a sweep-only copy.
 WS12 teaches both workflows and WS13 repeats them independently on a second
 host using the installed package and rendered instructions.
