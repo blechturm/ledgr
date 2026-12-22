@@ -8,6 +8,9 @@
   it claims no implementation.
 - Amended by the maintainer on 2026-12-22 for [PIT scheduling](#pit-scheduling)
   only. The first CRAN release no longer gates external regressors.
+- On 2026-12-22 the maintainer adopted [PIT correctness by default](#pit-default)
+  as the v0.3.1 design objective. Amendment 2 extends Section 8 for numeric
+  observations only.
 - Mode: **Decision synthesis**, RFC cycle stage 7. Codex, 2026-11-04;
   different author from seed v2. Brief drafted by Claude and approved by the
   maintainer.
@@ -422,6 +425,8 @@ discretion (`inst/design/rfc_cycle.md:163`).
 
 > [Scheduling amendment, 2026-12-22](#pit-scheduling). The former CRAN
 > prerequisite below is historical. The technical rules stand.
+> [Amendment 2, 2026-12-22](#pit-default) adds the v0.3.1 design requirements
+> for numeric observations.
 
 When observable data enters scope after CRAN, the External Data And
 Point-In-Time Regressors RFC must:
@@ -497,3 +502,73 @@ retain their conditional design obligations.
 No new mechanism is authorised by this amendment. The closed lean-core
 work stays closed. There is no change to the v0.3.0 cut sequence, shipped
 contracts or the separate prerequisites for a first CRAN release.
+
+<a id="pit-default"></a>
+
+## Amendment 2 · PIT correctness by default, 2026-12-22
+
+The maintainer set this objective for [v0.3.1](../ledgr_roadmap.md#pit-inputs)
+on 2026-12-22. The [External Data And Point-In-Time Regressors RFC](README.md#instrument-master-data)
+must address the following requirements for numeric observations. The same
+resolution rules apply to strategy reads, derived inputs and inspection.
+A researcher can supply revisions together without first constructing
+a daily panel for every decision.
+
+### Which values can enter a decision?
+
+- **Time and evidence.** Keep the observation period, each version's
+  publication evidence and the vendor acquisition distinct. Bind each field
+  to its own availability rule, allowing fields to share filing evidence.
+  Honour a documented instant. For a date alone, use the next trading
+  session on the declared calendar by default. Label an estimated lag as
+  an explicit assumption. Unknown availability leaves the value unavailable.
+  A period end or a vendor's last edit alone cannot establish publication.
+- **Periods and revisions.** Within each instrument, series and fiscal
+  period, resolve the latest version known at the cutoff. Refuse ambiguous
+  precedence. Then order by fiscal period. Count lookbacks on each issuer's
+  fiscal calendar, preserving gaps. A later amendment to an older quarter
+  cannot displace a newer quarter. Distinguish history knowable at the
+  current cutoff from a sequence of values computed at their original
+  decision cutoffs. Derived features retain their own decision vintage.
+- **Eligibility and carry.** Apply each field's eligibility rule to
+  its resolved version.
+  Require an explicit field policy for carry and its age limit. Distinguish
+  age since period end from age since publication and declare which limits
+  carry. A published withdrawal or a false or unknown eligibility flag
+  blocks carry until fresh eligible evidence arrives. An unpublished
+  change cannot suppress an earlier value. Never silently substitute zero
+  or fall back to a superseded value.
+- **Execution boundary.** Use the existing cutoff-bound reader. Research
+  observations cannot add pulses, alter the execution calendar, create
+  quotes or volume, or confer tradability. Evaluate market-level numeric
+  series on their own observation axis under the same rules where feasible.
+
+### What can a researcher verify?
+
+Include stable instrument and series keys, acquisition provenance, values,
+revisions and interpretation policies in snapshot or experiment identity
+according to ownership.
+Reopening a run must recover the eligible value, period, revision, source,
+timing evidence, ages and eligibility at the chosen decision, or explain
+absence. Distinguish lack of coverage, no known observation, a reported
+missing value, exclusion, expiry and incompatible share units where the
+evidence permits. No strategy-visible reason may reveal a future filing.
+Inspection establishes what was available. Evidence of which inputs
+drove a rank belongs with
+[factor research](../ledgr_roadmap.md#factor-research).
+
+A sealed acquisition supports reconstruction within that capture. Disclose
+vendor edits and missing earlier vintages where known. Reconstructing what
+a provider distributed on a past date requires archived evidence. A full
+history of vendor captures remains [a separate question](../horizon.md#h107).
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | [Section 8](#8-future-obligations-recorded), numeric data requirements | Amended | Section 8 together with [Amendment 2](#pit-default) and the [review cases](README.md#pit-review) |
+| This synthesis | Ownership, sole reader, fifth scenario and family checks | Unchanged | Sections 1–3, 4.2–4.3 and 5 |
+| This synthesis | CRAN independence and v0.3.0 exclusion | Unchanged | [Amendment 1](#pit-scheduling) |
+| This synthesis | Physical layout, public access, identity and format decisions | Unchanged | [Section 8](#8-future-obligations-recorded) leaves these to the data RFC |
+
+The [decision bridge](../decisions.md#lean-core-observable-data) points to
+the existing data route. This amendment sets design requirements only.
+The lean-core cycle stays closed and shipped contracts stay unchanged.

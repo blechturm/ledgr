@@ -219,6 +219,11 @@ an extra session can cancel in final equity. How would the comparison
 distinguish what the vendor supplied at the time from what a strategy
 could know at each pulse?
 
+The [v0.3.1 design](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-default)
+preserves the sealed input vintage. If a vendor silently edits or removes
+a row between downloads, can we bound when the change first appeared?
+When would retaining a history of captures justify the additional storage?
+
 <a id="h106"></a>
 ### 2026-12-21 [ux] Selective research export, import and consolidation
 
@@ -3484,10 +3489,19 @@ boundary: immutable snapshots for replay, append-only logs for live observation.
 <a id="h052"></a>
 ### 2026-05-26 [data] External point-in-time regressor snapshots
 
-The [numeric data workflow](ledgr_roadmap.md#pit-inputs) has moved to the
-[External Data RFC](rfc/README.md#instrument-master-data) independently of
-CRAN. When would market-level series, coded categories or sparse events
-need different observation axes, revision rules or missing-value evidence?
+[PIT correctness by default](ledgr_roadmap.md#pit-inputs) for numeric
+observations now belongs to the [External Data RFC](rfc/README.md#instrument-master-data),
+independently of CRAN. Which market-level series fit the same rules?
+Would survey forecasts, coded categories or sparse events need different
+observation axes, revision rules or missing-value evidence?
+
+**ML4T follow-up, 2026-12-22.**
+[Auxiliary data tests](https://github.com/ml4t/backtest/blob/7c9b04fe1b256042b4fa04f1c791d088cc563609/tests/test_runtime_auxiliary.py)
+separate publication from eligibility. If an analyst withdraws coverage
+and another later resumes it, what evidence links the two series? For a
+macro release with several estimates, should a researcher be able to ask
+for the initial estimate even after revisions? How much archived
+[acquisition history](#h107) would support that claim?
 
 **ML4T follow-up, 2026-12-20.**
 For each instrument and observation, which vintage was published by the

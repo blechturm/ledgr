@@ -15,8 +15,10 @@ reusable R functions to v0.3.0. On 2026-12-22 the maintainer
 [package-wide inspection audit](#inspection-reporting-ux) and the
 [terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike).
 
-On 2026-12-22 the maintainer also adopted the [research sequence](#later-direction)
-and [decoupled PIT fundamentals from CRAN](#pit-fundamentals-and-cran).
+On 2026-12-22 the maintainer also adopted the [research sequence](#later-direction),
+[decoupled PIT fundamentals from CRAN](#pit-fundamentals-and-cran)
+and set [PIT correctness by default](#pit-inputs) as the design objective
+for v0.3.1.
 
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
@@ -430,13 +432,23 @@ decision and accounts for changes in ownership?
 <a id="pit-inputs"></a>
 #### v0.3.1 · Point-in-time fundamentals and external regressors
 
+**PIT correctness by default** is the design objective for v0.3.1. A researcher
+supplies observations and revisions once. At each decision ledgr resolves
+which values were knowable and eligible from the sealed inputs. Reopening
+the run must explain each value or its absence without rebuilding an
+as-of join by hand or rerunning the strategy.
+
 Start with vendor-neutral numeric observations by instrument. Use Sharadar
 SF1 as the reference case, with provider-specific mapping outside the fold.
+Resolve revisions within each fiscal period before selecting recent periods.
+An amendment can change what we know today about an earlier quarter.
+Features at past decisions retain the information available then. Publishing
+a regressor creates no trading pulse and supplies no executable price.
+
 The [data RFC](rfc/README.md#instrument-master-data) decides sealing, identity,
-storage and access. Distinguish fiscal period, publication and revision
-times. Specify conservative eligibility for date-only filings, acquisition
-history and vendor corrections, observation age and reasons for missing
-values. Preserve what each derived feature could know at its own decision.
+storage and access under the [PIT design requirements](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-default).
+Distinguish documented publication times, conservative date rules and
+explicit lag assumptions. Report the limits of the captured vendor history.
 
 Design the share-unit boundary with v0.3.2. Reconcile reported share counts
 and per-share values with split-adjusted prices before admitting ratios
