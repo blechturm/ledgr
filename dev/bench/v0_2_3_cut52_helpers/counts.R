@@ -1,0 +1,57 @@
+# Rscript --vanilla counts.R <output.csv>. Installed arm only. No timing claims.
+library(ledgr)
+folder <- dirname(normalizePath(sub("^--file=", "", grep("^--file=",commandArgs(),value=TRUE)[1])))
+source(file.path(folder,"../timing/protocols/cut52-helpers-1/workloads.R"))
+ns <- asNamespace("ledgr")
+stopifnot(file.exists(file.path(getNamespaceInfo(ns,"path"),"Meta","package.rds")))
+targets <- c("strategy_preflight","strategy_source_info","strategy_register","register_strategy_fn",
+             "function_fingerprint","strategy_spec","strategy_prepare_definition","strategy_tier1_package",
+             "strategy_validate_entry","strategy_verify_requirements","strategy_verify_providers",
+             "strategy_parse_definition","strategy_identity","strategy_recover_function",
+             "strategy_extract_fetch","strategy_signature","strategy_schedule_inner",
+             "snapshot_info","snapshot_ensure_verified","snapshot_hash","snapshot_connection",
+             "strategy_provenance","store_assert_current","store_read_markers","run_store_open",
+             "sweep_storage_candidate_rows","sweep_storage_json","sweep_storage_validate_candidate_identity",
+             "sweep_storage_validate_risk_identity","sweep_reconstruct","sweep_reconstruct_risk_identity",
+             "sweep_provenance","sweep_candidate_execution","parallel_worker_setup",
+             "walk_forward_candidate_key","candidate_reproduction_key","promotion_identity_check",
+             "fold_envelope","deparse_one","json_read_nested","json_read_config")
+targets <- intersect(paste0("ledgr_",targets),ls(ns,all.names=TRUE))
+counts <- setNames(integer(length(targets)),targets)
+for (name in targets) {
+  hook <- substitute(counts[label] <<- counts[label]+1L,list(label=name))
+  invisible(trace(name,hook,where=ns,print=FALSE))
+}
+measure <- function(op,expr) {
+  before <- counts
+  force(expr)
+  delta <- counts - before
+  data.frame(operation=op,fn=names(delta),calls=as.integer(delta))
+}
+book <- cut45_book(10L,252L)
+s <- ledgr_snapshot_from_df(book,snapshot_id="speed",price_basis="split_adjusted",db_path=tempfile(fileext=".duckdb"))
+run <- function(id) ledgr_run(ex,params=list(goal=1L),seed=42,run_id=id)
+grid <- data.frame(goal=1:8)
+folds <- ledgr_folds_rolling("2020-01-01","2020-03-30",train_window="30 days",test_window="30 days")
+report <- rbind(
+  measure("preflight",ledgr::ledgr_strategy_preflight(cut52_plain)),
+  measure("construct",ex <- cut52_make(s,"plain",TRUE)),
+  measure("run",close(run("source"))),
+  measure("repeat",close(run("source"))),
+  measure("inspect",ledgr_run_strategy(s,"source")),
+  measure("trust",ledgr_run_strategy(s,"source",trust=TRUE)),
+  measure("sweep_single",ledgr_sweep(ex,grid[1,,drop=FALSE],seed=42,stop_on_error=TRUE)),
+  measure("sweep1",sw <- ledgr_sweep(ex,grid,seed=42,stop_on_error=TRUE)),
+  measure("sweep2",sw2 <- ledgr_sweep(ex,grid,workers=2L,seed=42,stop_on_error=TRUE)),
+  measure("save",ledgr_sweep_save(sw,s,sweep_id="saved")),
+  measure("open",saved <- ledgr_sweep_open(s,"saved")),
+  measure("select",chosen <- ledgr_candidate(saved,1L)),
+  measure("promote",close(ledgr_promote(ex,chosen,run_id="promoted"))),
+  measure("walk",wf <- ledgr_walk_forward(ex,grid[2:4,,drop=FALSE],folds,ledgr_rule_argmax("annualized_return"))))
+invisible(lapply(wf$test_runs,close))
+ledgr_snapshot_close(s)
+stopifnot(all(sw$status=="DONE"),identical(sw$final_equity,sw2$final_equity),
+          counts["ledgr_fold_envelope"]>=10,counts["ledgr_store_assert_current"]>0,
+          report$calls[report$fn=="ledgr_strategy_preflight" & report$operation=="preflight"]==1L)
+write.csv(report,commandArgs(TRUE)[1],row.names=FALSE)
+cat("COUNTS PASS\n")
