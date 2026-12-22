@@ -24801,6 +24801,9 @@ tickets:
       Outside the frozen cells, attribute selection-view serialization
       on both fresh and repeated promotion and the additional clock and
       completion check on audited DONE repeats (WS87 counts-87.csv).
+      Also attribute the mandatory fresh root and evidence checks on a
+      warm live retry of a FAILED run with committed completion. Use
+      WS88 retry-counts.R on both arms outside the frozen cells.
     acceptance:
       - >-
         Consolidate reproducibility Section 12 (contract-strategy-reproducibility,

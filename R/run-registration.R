@@ -118,13 +118,18 @@ ledgr_run_registration <- function(con,
     }
   }
 
+  # Route before binding. Even a missing external source must leave
+  # committed evidence and the interrupted attempt's status untouched.
+  # Recovery rechecks completion in its own transaction.
+  publish <- is_resume && !run_row$status[[1L]] %in% c("DONE", "INCOMPLETE") &&
+    !is.null(ledgr_run_completion_read(con, run_id))
   # Only an identified, matching unfinished attempt can acquire a failure.
   # Knowledge refusal is a precondition, even for an existing attempt.
   bound <- NULL
   admitted <- FALSE
   on.exit({
     if (!admitted) {
-      if (is_resume && !is.null(exit_state) &&
+      if (is_resume && !publish && !is.null(exit_state) &&
           !inherits(exit_state$condition, "ledgr_fact_knowledge_missing")) {
         ledgr_run_fold_exit_guard(exit_state, con, run_id)
       }
@@ -196,6 +201,7 @@ ledgr_run_registration <- function(con,
     con = con, release = bound$release,
     run_id = run_id,
     is_resume = is_resume,
+    publish = publish,
     is_done = is_resume && identical(run_row$status[[1]], "DONE"),
     status = if (is_resume) as.character(run_row$status[[1]]) else "CREATED",
     config_json = config_json,

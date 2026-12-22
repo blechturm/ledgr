@@ -396,6 +396,20 @@ test_that("a substituted split source cannot change any destination or redirect 
       expect_identical(recovery_store_rows(copy), before)
     }
   }
+  # The same missing source must not mark an interrupted publication
+  # FAILED during registration, before the recovery transaction starts.
+  local({
+    con <- disposable_connection(path)
+    DBI::dbExecute(con, "UPDATE runs SET status = 'RUNNING', error_msg = 'lost' WHERE run_id = 'split'")
+  })
+  before <- recovery_store_rows(path)
+  retry <- function() ledgr:::ledgr_run_config(cfg, run_id = "split", history_substrate = substrate,
+    snapshot_source = source$db_path)
+  expect_error(retry(), class = "ledgr_snapshot_source_unavailable")
+  expect_identical(recovery_store_rows(path), before)
+  expect_true(file.rename(good, source$db_path))
+  retry()
+  expect_identical(store_rows(path, "SELECT status FROM runs WHERE run_id = 'split'")$status, "DONE")
 })
 
 # A valuation stop happens before the failed pulse's equity row. Recreate
@@ -569,4 +583,33 @@ test_that("publication refuses uncommitted attempts and contradictory proof with
     })
     expect_identical(recovery_store_rows(path), before)
   })
+})
+
+test_that("publication preserves array types in custom indicators on both entry points", {
+  s <- availability_snapshot(list(A = 10:15, B = 14:19), knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  ind <- ledgr::ledgr_indicator("levels", function(window, params) mean(window$close) + params$levels[[1L]],
+    requires_bars = 2, params = list(levels = list(1L, 2.5)), history_class = "bounded", required_fields = "close")
+  ex <- ledgr::ledgr_experiment(s, function(ctx, params) c(A = 1, B = 2),
+    features = ledgr::ledgr_feature_map(levels = ind, ret = ledgr::ledgr_ind_returns(1)),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  run <- function() ledgr::ledgr_run(ex, params = list(label = 'quoted "[1,2]"', nested = list(list(3L))),
+                                     run_id = "indicator")
+  bt <- run()
+  on.exit(close(bt), add = TRUE)
+  equity <- ledgr::ledgr_results(bt, "equity")
+  con <- disposable_connection(s$db_path)
+  for (entry in c("store", "live", "damaged")) {
+    DBI::dbExecute(con, "UPDATE runs SET status = 'FAILED'")
+    DBI::dbExecute(con, "DELETE FROM equity_curve")
+    if (entry == "damaged") {
+      DBI::dbExecute(con, "UPDATE runs SET config_json = replace(config_json, '[1,2.5]', '[1.0,2.5]')")
+      expect_error(ledgr::ledgr_state_reconstruct("indicator", con), class = "ledgr_run_hash_mismatch")
+      expect_identical(DBI::dbReadTable(con, "runs")$status, "FAILED")
+    } else {
+      if (entry == "live") close(run()) else ledgr::ledgr_state_reconstruct("indicator", con)
+      expect_identical(ledgr::ledgr_results(bt, "equity"), equity)
+      expect_identical(DBI::dbReadTable(con, "runs")$status, "DONE")
+    }
+  }
 })

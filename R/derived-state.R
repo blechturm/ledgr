@@ -35,23 +35,32 @@ ledgr_recover_run <- function(con, run_id, record, requested_hash = NULL) {
   })
 }
 
-# R simplifies JSON arrays: [1,2.5] becomes c(1, 2.5), which writes as
-# [1.0,2.5]. Use the two canonical parameter blocks already stored by the
-# writer, checking the complete config bytes before applying rule 7.
+# yyjsonr simplifies numeric arrays, so [1,2.5] can become [1.0,2.5].
+# On a lossy read, prefix each nonempty array with an empty object to
+# force a list. Skip quoted strings (including escaped quotes). Remove
+# exactly the inserted member before using the ordinary rule-7 hash.
+ledgr_publication_identity <- function(cfg, json) {
+  if (identical(ledgr_json_write_canonical_v2(cfg), json)) return(cfg)
+  marked <- gsub(r"("(?:[^"\\]++|\\.)*+"(*SKIP)(*F)|\[(?!\]))", "[{},", json, perl = TRUE)
+  unmark <- function(x) {
+    if (!is.list(x) || !length(x)) return(x)
+    if (is.null(names(x))) x <- x[-1L]
+    lapply(x, unmark)
+  }
+  exact <- unmark(ledgr_json_read_nested(marked))
+  if (!identical(ledgr_json_write_canonical_v2(exact), json)) {
+    rlang::abort("Cannot verify the stored run config bytes.", class = "ledgr_run_hash_mismatch")
+  }
+  exact
+}
+
 ledgr_check_publication_config <- function(input, run_id, requested_hash) {
   cfg <- input$config
   ledgr_execution_timing_require_current(cfg)
   ledgr_policy_schema_require_current(cfg, run_id)
   ledgr_history_identity_require_current(cfg$history)
-  if (!ledgr_binding_text(cfg$strategy_params_json) || !ledgr_binding_text(cfg$feature_params_json)) {
-    rlang::abort("Stored parameter evidence is missing.", class = "ledgr_invalid_config")
-  }
-  cfg$strategy_params <- structure(cfg$strategy_params_json, class = "json")
-  cfg$feature_params <- structure(cfg$feature_params_json, class = "json")
-  payload <- ledgr_json_write_canonical_v2_verbatim(config_hash_payload(cfg))
-  attr(payload, "ledgr_canonical_json") <- TRUE
-  if (!identical(ledgr_json_write_canonical_v2_verbatim(cfg), input$json) ||
-      !identical(digest::digest(payload, algo = "sha256"), input$hash) ||
+  identity <- ledgr_publication_identity(cfg, input$json)
+  if (!identical(config_hash(identity), input$hash) ||
       (!is.null(requested_hash) && !identical(input$hash, requested_hash))) {
     rlang::abort("Stored config does not match the registered config_hash.", class = "ledgr_run_hash_mismatch")
   }
@@ -79,7 +88,10 @@ ledgr_rebuild_derived_state <- function(con, run_id, input, requested_hash) {
     provider, start_ts_utc, end_ts_utc, cfg$backtest$final_execution_ts_utc
   )
   proof <- ledgr_run_completion_read(con, run_id)
-  if (is.null(proof) || input$status == "CREATED") {
+  if (input$status == "CREATED" && !is.null(proof)) {
+    ledgr_run_terminal_evidence_abort("CREATED status contradicts a committed terminal fold.")
+  }
+  if (is.null(proof)) {
     ledgr_run_terminal_evidence_abort(
       "No committed terminal fold to publish. Use ledgr_run() with the original experiment and run ID."
     )

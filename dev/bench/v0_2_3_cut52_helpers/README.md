@@ -925,3 +925,63 @@ Regenerated the two help topics and the experiment-store article.
 `Rscript --vanilla tools/render-vignettes-gfm.R --check vignettes/experiment-store.qmd`
 passed. The 2026-12-22 amendment reserves timing and H1 for LDG-3385.
 The earlier wide-fold and H1 questions remain open.
+
+### WS88 correction 1
+
+The initial implementation was fe318121. Its full installed debug suite
+passed 10,693 expectations across 77 topics. The package check with the
+WS87 flags passed, including examples. The independent review and an
+additional split-store probe then found two gaps.
+
+- The custom indicator in test-state-reconstruction.R admitted a mixed
+  list. On fe318121 both entries raised ledgr_run_hash_mismatch. Preserve
+  singleton and mixed arrays across the whole config when decoding would
+  change bytes. Verify the exact bytes and use config_hash() as written.
+  The witness also checks quoted brackets, nested lists and a numeric
+  type-only change to the stored array. No change to writers or identity.
+  The test indicator receives the full params list as its second argument.
+- With a committed RUNNING row, moving the external source away before a
+  live retry changed the row to FAILED in registration on fe318121.
+  The routing read now precedes attachment and prevents this write. A
+  fresh connection sees the unchanged store and retry after restoring
+  the file reaches DONE. No additional read on fresh or DONE runs.
+
+Run `Rscript --vanilla dev/bench/v0_2_3_cut52_helpers/retry-counts.R`
+from the root on each installed arm, debug off. Use the same plain
+10 by 252 book, seed 42, goal 1, warm handle, FAILED status, committed
+DONE proof and deleted equity. Count only the live retry. All three
+matched their original equity exactly. A dash means no such function.
+
+| Calls | 19c05266 | WS87 (121c1123) | WS88 corrected |
+| --- | ---: | ---: | ---: |
+| prove_source / snapshot_hash | 1 / 0 | 1 / 0 | 2 / 1 |
+| store_assert_current | 18 | 18 | 19 |
+| store_transaction | 0 | 0 | 1 |
+| run_completion_read / run_completion_validate | 1 / 1 | 1 / 1 | 2 / 1 |
+| strategy_preflight / strategy_check | 1 / – | 0 / 1 | 0 / 1 |
+| strategy_extract_fetch / feature_defs_from_config | 0 / 1 | 1 / 1 | 2 / 0 |
+| run_terminal_recovery_equity / check_publication_config | 1 / – | 1 / – | – / 1 |
+| replay_accounting_events / run_equity_prefix_commit | 1 / 1 | 1 / 1 | 1 / 1 |
+| publish_status / time_now | – / 6 | – / 6 | 1 / 1 |
+| fold_envelope / call_strategy_fn | 0 / 0 | 0 / 0 | 0 / 0 |
+
+Counts of named helpers describe the call path. The earlier implementation
+owned its transaction inside prefix commit. The live retry still starts
+the runner clock. The store-only path starts none. Attribute the extra
+proof, marker, completion and strategy evidence reads separately at
+LDG-3385. Registration can hit the warm cache. Publication always proves
+the root again inside its transaction. The new list walk is limited to
+lossy config reads and has no per-pulse or per-event work. The seven
+shapes and rule 17 assessment above otherwise stands.
+
+Repeating the topic command with
+`|persistence-fold-evidence|persistence-run-discovery` appended to its
+filter passed 1,026 expectations on the corrected install. The first
+draft of the new test incorrectly indexed the whole params argument as
+the levels vector. Corrected the callback to use params$levels and kept
+the mixed values, both entry points and the negative control. Reran the
+WS88 installed handoff, counts, economics, version refusals, Cut 51
+recovery and debug comparison above with the same results. Both installs
+passed `R CMD build --no-build-vignettes` followed by
+`R CMD check --no-tests --no-manual --no-build-vignettes --ignore-vignettes`
+including examples. Tests and the changed article ran separately.
