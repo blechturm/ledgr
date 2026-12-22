@@ -21,6 +21,8 @@ scope and reusable R functions in WS11–13.
 UX audit to WS11 and its teaching follow-up to WS12.
 [Revision 38](#revision-38) adds two research evidence checks and a
 measurement spike to M1.
+[Revision 39](#revision-39) adds README verification and explicit fold
+state ownership to M1.
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -178,6 +180,10 @@ the public API is frozen.
 [research evidence checks and measurement spike](#research-validation)
 in stage D before integrated measurement.
 
+[Revision 39](#revision-39) (2026-12-22) makes the
+[README checks](#readme-execution-checks) and
+[fold state ownership table](#fold-state-audit) part of the stage D audit.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal.** A researcher can build a causal strategy with reusable
@@ -322,7 +328,7 @@ and do not allocate ticket or workstream numbers.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks. [Cut 51](tickets.yml) delivered the [portability repair](#ws11-portability). Repeat the handoff with helpers before freeze. Resolve the separate [helper bundles RFC](#ws11-helpers) and deliver it through a reviewed cut. Complete the [inspection and reporting audit](#ws11-inspection-reporting), decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit) and the [research evidence checks and measurement spike](#research-validation). |
+| D. Research workflow and public API | Complete WS11's six tasks. [Cut 51](tickets.yml) delivered the [portability repair](#ws11-portability). Repeat the handoff with helpers before freeze. Resolve the separate [helper bundles RFC](#ws11-helpers) and deliver it through a reviewed cut. Complete the [inspection and reporting audit](#ws11-inspection-reporting), decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [README checks](#readme-execution-checks), [fold state ownership review and terminal publication spike](#fold-state-audit) and [research evidence checks and measurement spike](#research-validation). |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. Run [revision 35](#revision-35)'s PMwR slice with these measurements and again on the frozen build. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation, onboarding and marketing | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute the handoff and helper examples and obtain the maintainer's cold read. |
@@ -1030,6 +1036,30 @@ collation (H5b) before regenerating help. Credit existing work in the
 defensive-code and complexity audit (M1), including tolerances, store-open
 retry and large tests. Complete any product corrections before the freeze.
 
+<a id="readme-execution-checks"></a>
+
+**M1 README verification (stage D).** Check the two fixed-basket claims
+in [README.Rmd](../../../README.Rmd) against the installed candidate and
+the [execution contract](../contracts.md#contract-availability-targets).
+Use `ledgr_snapshot_from_df()`, `ledgr_experiment()` and `ledgr_run()`.
+Repeat each case with equivalent declared sessions. Start flat with
+known cash, one tradable instrument, a valid next open, zero costs and
+no risk steps. Return literal named quantities so sizing cannot mask
+either result. Show that a funded purchase fills as a control.
+
+- Request a new short. Expect `ledgr_short_exposure_unsupported` before
+  any fill on that pulse.
+- Separately request a purchase costing more than the available cash.
+  Expect `no_fill` with `insufficient_cash`, unchanged cash and holdings,
+  and the corresponding count in `ledgr_run_completion()`.
+
+Record the candidate, inputs, observed error or decision and what can be
+reopened for each case. Distinguish a failed run from a rejected fill.
+If the prose is stale, correct the source and regenerate
+[README.md](../../../README.md). If behaviour conflicts with the contract,
+route the defect for review, add regression coverage and repeat the probes
+before freeze. Use these results for the stage E site check.
+
 <a id="fold-state-audit"></a>
 
 **M1 fold state audit (stage D).** Keep the
@@ -1041,10 +1071,20 @@ updated them through environment fields. Review the following candidates
 against the current [fold](../../../R/fold-loop.R).
 
 - Adapt the [stage analysis](../../../dev/lean_core/parity/stage_state.R)
-  to the production envelope. Refresh the stage headers from a map of
-  reads and writes, including conditional reads, calls through local
-  helpers and mutations of environment fields. Use it for development
-  review only. Keep source inspection out of the product test suite.
+  to the production envelope. Record a compact ownership table from
+  initialisation through P1–P5 and terminal publication. For each state
+  group, name its owner, authoritative value, derived views, permitted
+  writers by phase, readers and handoff invariant. Cover the lot book,
+  positions and cash, entitlements and settlements, marks and equity,
+  declared strategy state, fill and rejection buffers, diagnostics and
+  progress counters.
+- Compare that table with actual writes, including `<<-`, conditional
+  paths, local helpers and environment fields. For example, trace how P1
+  installs settled balances and P4 updates the book, refreshes affected
+  positions from `book$net_by_inst` and applies fill cash flows. Explain
+  shared writes by phase, resolve unexpected writers and refresh the
+  stage headers. Keep the table and source inspection in development
+  review. Add no runtime ownership layer or source-based product tests.
 - Check whether the local aliases `pre_events` and `retains`, the empty
   `tick()` callback and its plumbing, and the `n_committed` counter can
   be removed. Preserve the sink’s entry events, capacity checks and the
@@ -1052,7 +1092,9 @@ against the current [fold](../../../R/fold-loop.R).
 - Consider sharing the exceptional stop handling in P1–P3. Keep each
   stage’s evidence and preserve the [counting rules](../contracts.md#contract-execution-fold-core).
   A P1 stop precedes the equity row and does not count as processed.
-  P2 and P3 stops count. Add no call on successful pulses.
+  P2 and P3 stops count. Record which writes survive each stop and
+  distinguish exceptions that roll back the fold transaction. Add no
+  call on successful pulses.
 - Measure whether the cumulative fill offsets in `loop_layout()` can
   replace `hd_fill_start` for both explicit and implicit fill sequences.
   Check exact ordering across empty pulses and publication batches.
@@ -1179,9 +1221,10 @@ weights supplied by the example separately from facts read back.
 
 After WS11, close the reference-help audit (M5) and the six plots (M7)
 under the [roadmap sign-off rules](../ledgr_roadmap.md#existing-commitments-carried-forward).
-Update the design manual for the switched core. Correct the README's
-obsolete claims about shorting and overspending in fixed baskets. Teach
-how to find a refusal, compare candidates, read a held-out result and
+Update the design manual for the switched core. Check the rendered README
+and site against the [M1 results](#readme-execution-checks) for short
+targets and unaffordable purchases. Teach how to find a refusal,
+compare candidates, read a held-out result and
 reopen the same evidence. Execute every retained article, verify installed
 help and site links, and obtain the maintainer's cold read described below.
 Include upgrade and rebuild guidance and the
@@ -2930,6 +2973,18 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-39"></a>
+
+### Revision 39, 2026-12-22
+
+WS12 M1 verifies [two README claims](#readme-execution-checks) through
+the public API and records [who may change fold state](#fold-state-audit)
+before integrated measurement. Keep the existing execution frame and
+publication spike. This revision opens no cut and changes no contract.
+[Generated tests](../horizon.md#h111), [future corporate action cases](../horizon.md#h112),
+[interface snapshots](../horizon.md#h113) and additional
+[peer comparison checks](../horizon.md#h024) remain outside v0.3.0.
+
 <a id="revision-38"></a>
 
 ### Revision 38, 2026-12-22
@@ -3354,7 +3409,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 38](#revision-38). Credit accepted closeouts for completed work
+[revision 39](#revision-39). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
@@ -3372,8 +3427,10 @@ and refresh evidence whose inputs changed.
   Deliver [reusable R functions](#ws11-helpers) with the accepted identity
   and recovery checks. Complete the [inspection audit](#ws11-inspection-reporting)
   and record the RFC disposition. Record C3 placement and C10 boundary
-  decisions and close justified API repairs and the M1 audit. Record the outcome
-  of [each evidence check and the measurement spike](#research-validation).
+  decisions and close justified API repairs and the M1 audit. Record
+  [both README outcomes and any corrections](#readme-execution-checks),
+  the [ownership table and resolution of unexpected writes](#fold-state-audit)
+  and the outcome of [each evidence check and the measurement spike](#research-validation).
   Close confirmed defects with regression evidence before freeze.
 - **Integrated evidence.** Freeze the v0.3.0 product and formats, rebuild
   the production lake once and verify the resulting stores. Reproduce

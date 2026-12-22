@@ -40,10 +40,54 @@ H numbers identify notes independently of the macro plan's inventory codes.
 The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
-records H110. The dated ML4T links illustrate that engine’s approach to
+records H110–H113. The dated ML4T links illustrate that engine’s approach to
 the questions raised for ledgr.
 
 ## Open
+
+<a id="h113"></a>
+### 2026-12-22 [infrastructure] Detecting changes to the public R interface
+
+Once particular interfaces are declared stable, would a small reviewed
+[compatibility snapshot](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/compatibility/test_stable_boundary.py)
+of exports, formal arguments, defaults and promised result columns and
+types make accidental changes visible? Which observable conditions
+deserve the same treatment? Could a deliberate change show its rationale
+beside the diff while leaving internal helpers and incidental print
+formatting free to change? Preserve the [pre-CRAN policy](rfc_cycle.md#pre-cran-compatibility-policy)
+and keep file migration promises separate.
+
+<a id="h112"></a>
+### 2026-12-22 [execution] Positions and pending trades across corporate actions
+
+For a future share-changing action between the decision close and the
+next open, which quantities, pending instructions, lot bases and marks
+change together? Could a small table of [action sequences](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/test_corporate_actions.py)
+cover a split, a distribution and a merger, including entitlement dates,
+cash in lieu and a stale mark whose age must survive a unit change?
+Compare continuous execution, carried state and replay while preserving
+what was known at each decision.
+
+If the second of two simultaneous actions fails, could a retry reveal a
+partial update or double credit? [H076](#h076) asks how prices are stored.
+This question concerns transitions in the account.
+
+<a id="h111"></a>
+### 2026-12-22 [infrastructure] Generated tests for accounting and causality
+
+Which [accounting properties](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/property/test_pnl_invariants.py)
+could small, seeded trade sequences check independently of the fold?
+Try opening lots, partial FIFO closes, fractional quantities and fees.
+Compare cash, remaining basis and realised P&L with simple arithmetic.
+Could failures be reduced to a small replayable example with the seed
+and inputs preserved?
+
+Where should reordering instruments or scaling capital and quantities
+preserve results? Exclude order-dependent cash allocation, rounding and
+fixed costs where they break the premise. Could changing only later
+bars reveal a change to an earlier decision? Compare a committed run,
+reopened evidence and a matching sweep on shared outputs, including
+cases with actual fills.
 
 <a id="h110"></a>
 ### 2026-12-22 [research] Reuse verified evidence within one operation
@@ -805,8 +849,10 @@ This entry authorizes no API, RFC, article or release scope.
 ### 2026-10-21 [infrastructure] Execution extension guide after consolidation
 
 After the switch and subsequent changes, which extension practices are stable
-enough for a maintainer guide? Distinguish current invariants from earlier
-implementation notes.
+enough for a maintainer guide? Could the [M1 ownership table](ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit)
+explain where an extension may write and what survives a stop? Compare
+[ML4T’s ownership tests](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/contracts/test_broker_state_ownership.py).
+Which handoffs warrant behavioural examples as the fold evolves?
 
 <details>
 <summary>Original note (H079)</summary>
@@ -1621,6 +1667,13 @@ come only from accepted [comparison records](https://github.com/ml4t/backtest/bl
 Would deliberately corrupting a fill price, timestamp or holding break
 the corresponding check even if final equity still matched? ML4T could
 be an optional peer alongside the six already named.
+
+In `ledgr-bench`, would [negative controls](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/contracts/test_exact_validation_comparator.py)
+catch changed intent, a missing trade, a valuation gap or mismatched
+execution settings even when end values agree? Could publication refuse
+stale versions, changed input hashes and incomplete time coverage?
+Keep this separate from [WS3’s PMwR record](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35)
+and ledgr’s exact internal comparisons.
 
 <details>
 <summary>Original note (H024)</summary>

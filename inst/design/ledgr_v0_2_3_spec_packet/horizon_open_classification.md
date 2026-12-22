@@ -177,3 +177,6 @@ related, narrower outcome belongs to [v0.3.0](../ledgr_roadmap.md#next-release).
 | ID | Original heading | Class | Post-audit evidence | Destination |
 | --- | --- | --- | --- | --- |
 | H110 | 2026-12-22 [research] Reuse verified evidence within one operation | genuine | [Revision 38](macro_plan.md#revision-38) covers two correctness probes and a filter measurement spike. Wider changes to retained evidence, diagnostics and walk-forward processing remain open. | [Question](../horizon.md#h110) |
+| H111 | 2026-12-22 [infrastructure] Generated tests for accounting and causality | genuine | [M1](macro_plan.md#revision-39) checks specific examples. Generated economic cases and independent oracles remain open. | [Question](../horizon.md#h111) |
+| H112 | 2026-12-22 [execution] Positions and pending trades across corporate actions | genuine | [H076](../horizon.md#h076) covers price basis. Interactions between future actions, pending trades and recovery remain open. | [Question](../horizon.md#h112) |
+| H113 | 2026-12-22 [infrastructure] Detecting changes to the public R interface | genuine | The [M1 review](macro_plan.md#revision-39) creates no compatibility guarantee. The scope of future public interface checks remains open. | [Question](../horizon.md#h113) |
