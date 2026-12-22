@@ -10966,14 +10966,15 @@ cuts:
   - id: 52
     name: "Recover the strategy that ran and reuse declared R helpers"
     cut: "2026-12-22"
-    status: "in_progress"
+    status: "paused"
     pause: >-
       Paused by the maintainer after WS85 round 1 on 2026-12-22.
       The maintainer accepted the corrected [reproducibility synthesis](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md)
       and focused review framing the same day. The maintainer accepted
       the round 4 cut review framing and F1-F5, then the patched revision.
       Resumed 2026-12-22 by the maintainer for revised WS85 only.
-      Require a full independent close before WS86.
+      Paused again after WS85 round 4 for maintainer disposition
+      before a third correction. No activation or WS86.
     revision: "4, patched and accepted 2026-12-22 on release/v0.3.0, product baseline 28d8053d"
     accepted: >-
       The maintainer accepted the patched Cut 52 plan on 2026-12-22 at
@@ -12830,7 +12831,7 @@ workstreams:
   - id: 85
     name: "Prove ordinary strategy admission and freeze the comparison"
     cut: 52
-    status: "in_progress"
+    status: "paused"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3375 and before workstream 86", reason: "Separate MASK-1 and SOURCE-1 witnesses, safe lookup and round trips, admissible corpus, immutable oracles and executable timing controls before activation."}
@@ -12839,15 +12840,8 @@ workstreams:
       67d3422e. CHANGES_REQUIRED, NEEDS_TYPE_2 on F3. See
       [ws85_close_review.md](ws85_close_review.md). Reproduced F1 and F3,
       confirmed F2 by inspection. SR4 settles F1 and SR5 settles F3.
-      Both corrections and the independent F2 sentinel remain due. After
-      revision 4 acceptance require a fresh Claude CLI full Type 1 close
-      of revised LDG-3374 and LDG-3375, plus LDG-3373's stored-path
-      sentinel, workload checks and planted-cost evidence. Reassess
-      inputs, replacement rules, controls and costs. Carry forward only
-      freeze, calibration, exact-source and locale results where a diff
-      against the evidence pin shows the relevant code and inputs unchanged.
-      Rerun affected checks. Preserve the third-correction rule. WS86
-      has not started.
+      Revision 4 required a full Type 1 close on resumption, including
+      the independent F2 sentinel, workload checks and planted cost.
       Round 2, fresh Claude CLI Fable 5.2 high, 1fb32d2f,
       CHANGES_REQUIRED in [ws85_close_review_2.md](ws85_close_review_2.md).
       Correction 1 at 2e8e2df5 addresses slots, sequential assignments,
@@ -12856,6 +12850,10 @@ workstreams:
       CHANGES_REQUIRED in [ws85_close_review_3.md](ws85_close_review_3.md).
       Correction 2 at 717ddeed covers eager argument evaluation, shadowed
       control syntax and the revised seven-shape walk.
+      Round 4, fresh Claude CLI Fable 5.2 high, d289a36d,
+      CHANGES_REQUIRED in [ws85_close_review_4.md](ws85_close_review_4.md).
+      Confirmed C1 in five installed cases including two direct option
+      reads. Await maintainer disposition before a third correction.
     before_activation: >-
       Before LDG-3377 conversion obtain maintainer disposition of the 48
       classified cases in corpus-85-r4.csv and the test limits in the
@@ -12865,6 +12863,11 @@ workstreams:
       reads. They remain outside the closed SR6 spelling list pending
       maintainer disposition. Do not silently extend the rule. Keep the
       seven same-ID restart controls and the overlapping observer.
+      See round 4 for non-builtin calls, indirect control rebinding and
+      dependence on R's builtin table. Attribute the observed internal
+      scope increase (170 to 245 microseconds between separate component
+      runs, noise uncalibrated) in preflight and construction. No public
+      regression conclusion from this comparison.
   - id: 86
     name: "Bind effective execution to every durable identity"
     cut: 52
@@ -23921,7 +23924,7 @@ tickets:
   - id: "LDG-3373"
     title: "Freeze base oracles and the strict timing protocol"
     workstream: 85
-    status: "in_progress"
+    status: "paused"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -24010,7 +24013,7 @@ tickets:
   - id: "LDG-3374"
     title: "Resolve real bindings before reading them and refuse hidden inputs"
     workstream: 85
-    status: "in_progress"
+    status: "paused"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3373"]
@@ -24094,10 +24097,12 @@ tickets:
         topics and repeated expression, boundary and frozen checks.
         Correction 2 at 717ddeed passed the same checks and 1019
         expectations, with zero warnings, failures or skips.
+        The other 13 baseline topics passed 1787 expectations on the
+        same build. Round 4 C1 remains open despite these checks.
   - id: "LDG-3375"
     title: "Verify executable source and freeze provider evidence"
     workstream: 85
-    status: "in_progress"
+    status: "paused"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3374"]

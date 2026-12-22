@@ -156,7 +156,8 @@ A package is optional. The [helper RFC](rfc/README.md#strategy-helper-bundles)
 and the [reproducibility RFC](rfc/README.md#strategy-reproducibility)
 closed on 2026-12-22. The admitted definition is what runs. A matching
 fresh execution establishes reproduction. [Cut 52](ledgr_v0_2_3_spec_packet/tickets.yml)
-revision 4 was accepted at `016f03b9`. WS85 resumed on 2026-12-22.
+revision 4 was accepted at `016f03b9`. WS85 is paused for maintainer
+disposition after [round 4](ledgr_v0_2_3_spec_packet/ws85_close_review_4.md).
 Admission, identity, reusable helpers and trusted recovery from runs and
 saved sweeps remain in scope. Require unchanged economics for unchanged admitted
 behaviour and seeds, and no speed regressions before closing the cut.
