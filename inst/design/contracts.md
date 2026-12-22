@@ -1924,7 +1924,7 @@ Accepted change pending:
   `target_after_risk`, the strategy target in `target_before_risk`, the
   holding in `quantity`, `position_before` and `position_after`, and no
   price or execution time (LR-02).
-- Early exit (Cut 10, LDG-2975). Once a fresh attempt begins, an invocation that
+- Early exit (Cut 10, LDG-2975). On an admitted attempt, an invocation that
   ends by an error or an interrupt condition without having written a terminal
   status records the row `FAILED`, with the condition's message or
   `Run interrupted before completion.` as `error_msg`, and the condition still
@@ -1972,8 +1972,9 @@ Accepted change pending:
   commits the intended terminal status without replaying the fold or
   duplicating evidence. Both publication entry points use the same
   [recovery transaction](#contract-result-reconstruction). A refusal
-  leaves the prior status and error intact. Malformed or inconsistent
-  completion bounds fail closed with `ledgr_run_terminal_evidence_invalid`.
+  during publication leaves the prior status and error intact. Malformed
+  or inconsistent completion bounds fail closed with
+  `ledgr_run_terminal_evidence_invalid`.
 - Availability-aware sweep-candidate and walk-forward score
   `completion_json` records `affected_instrument_ids` as an array and an
   `assumptions` object holding the five valuation flags. Freeze and terminal
@@ -2140,7 +2141,11 @@ Accepted change pending:
   locator and metric context before changing the attempt. A conflict raises
   `ledgr_run_hash_mismatch`. Check the expected root and source fact
   knowledge before registration or reuse. A failed source proof marks only
-  a matching unfinished attempt FAILED. A knowledge refusal changes nothing.
+  a matching unfinished attempt FAILED. This live admission rule also
+  applies to a RUNNING or FAILED row with committed completion. It precedes
+  publication. A refusal in the publication transaction or anywhere in
+  store-only reconstruction writes nothing. A knowledge refusal changes
+  nothing.
   DONE returns after admission. INCOMPLETE repeat and reopen validate the
   exact committed prefix against the bound calendar without rewriting it.
 

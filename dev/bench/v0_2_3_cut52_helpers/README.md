@@ -869,8 +869,8 @@ reconnect, missing and contradictory proof, caller transactions and
 failure at commit after observing all three writes. The two entry points
 reject a stop at the wrong pulse without changing the prior error.
 A singleton list and mixed integer/double list exercise exact identity.
-The reader checks the full config using the stored canonical parameter
-blocks before hashing the rule-7 payload. A separate two-feature run
+At fe318121 the reader used the stored canonical parameter blocks.
+Correction 1 below supersedes that approach. A separate two-feature run
 (SMA and returns, mixed integer/string list) recovered identical equity.
 No identity, format, dependency or execution change.
 
@@ -942,9 +942,9 @@ additional split-store probe then found two gaps.
   The test indicator receives the full params list as its second argument.
 - With a committed RUNNING row, moving the external source away before a
   live retry changed the row to FAILED in registration on fe318121.
-  The routing read now precedes attachment and prevents this write. A
-  fresh connection sees the unchanged store and retry after restoring
-  the file reaches DONE. No additional read on fresh or DONE runs.
+  At 8f0055a0 the routing read preceded attachment and prevented this write. A
+  fresh connection saw the unchanged store. Correction 2 below restores
+  the Cut 51 live admission rule after the full suite caught this change.
 
 Run `Rscript --vanilla dev/bench/v0_2_3_cut52_helpers/retry-counts.R`
 from the root on each installed arm, debug off. Use the same plain
@@ -985,3 +985,32 @@ recovery and debug comparison above with the same results. Both installs
 passed `R CMD build --no-build-vignettes` followed by
 `R CMD check --no-tests --no-manual --no-build-vignettes --ignore-vignettes`
 including examples. Tests and the changed article ran separately.
+
+### WS88 correction 2
+
+The focused review passed 8f0055a0, but its registration guard change
+broke three existing expectations in test-persistence-run-lifecycle.R.
+The unchanged Cut 51 cases at lines 86 and 171 deliberately retain
+completion under RUNNING. A failed or interrupted source proof in live
+admission must record FAILED. The WS88 no-write rule covers the shared
+publication transaction and the entire store-only call. It does not
+replace the earlier live admission rule (contracts.md, contract-persistence-run-lifecycle,
+LDG-3368 and S15). Restored the registration and runner files from
+fe318121. The live retry still checks completion after admission and
+before the attempt guard. Kept the F1 and F2 corrections.
+
+The new split test at 8f0055a0 had expected the store-only refusal rule
+during live registration too. Kept the missing file, RUNNING status,
+old error and whole-store comparison. Check the store-only refusal first
+and compare every row unchanged. Then verify that live admission records
+FAILED and the missing-source error, compare every other field and row
+unchanged and restore the file. The same retry then publishes DONE.
+Neither existing Cut 51 test changed. The in-flight suite on 8f0055a0
+also picked up the new split assertions against the superseded binary.
+Its result is diagnostic only.
+
+On a separate corrected install, append `|persistence-run-lifecycle`
+to the correction 1 topic filter. All 1,148 expectations passed. The
+live retry counts above matched again, as did economics, both handoff
+processes, version refusals, shared counts and Cut 51 recovery. No new
+work on the pulse path. The final clean suite is recorded in tickets.yml.

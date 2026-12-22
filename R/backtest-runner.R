@@ -387,8 +387,12 @@ ledgr_run_fold_impl <- function(config,
   if (isTRUE(registration$is_done)) {
     return(ledgr_run_fold_return(exit_state, run_id, db_path))
   }
-  # No attempt failure handler outside the recovery transaction.
-  if (registration$publish) {
+  # A repeat still goes through full registration. If the fold committed,
+  # finish from the bound store before preparing features or starting an
+  # attempt. The lookup only routes the request. Recheck proof in the write
+  # transaction, with no attempt failure handler outside it.
+  if (is_resume && registration$status != "INCOMPLETE" &&
+      !is.null(ledgr_run_completion_read(con, run_id))) {
     ledgr_recover_run(con, run_id, source, registration$config_hash)
     return(ledgr_run_fold_return(exit_state, run_id, db_path))
   }

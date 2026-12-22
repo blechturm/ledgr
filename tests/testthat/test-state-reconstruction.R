@@ -396,8 +396,8 @@ test_that("a substituted split source cannot change any destination or redirect 
       expect_identical(recovery_store_rows(copy), before)
     }
   }
-  # The same missing source must not mark an interrupted publication
-  # FAILED during registration, before the recovery transaction starts.
+  # Store-only refusal leaves every row intact. Live registration records
+  # its own source failure before publication, as for an embedded source.
   local({
     con <- disposable_connection(path)
     DBI::dbExecute(con, "UPDATE runs SET status = 'RUNNING', error_msg = 'lost' WHERE run_id = 'split'")
@@ -405,7 +405,18 @@ test_that("a substituted split source cannot change any destination or redirect 
   before <- recovery_store_rows(path)
   retry <- function() ledgr:::ledgr_run_config(cfg, run_id = "split", history_substrate = substrate,
     snapshot_source = source$db_path)
+  local({
+    con <- disposable_connection(path)
+    expect_error(ledgr::ledgr_state_reconstruct("split", con), class = "ledgr_snapshot_source_unavailable")
+  })
+  expect_identical(recovery_store_rows(path), before)
   expect_error(retry(), class = "ledgr_snapshot_source_unavailable")
+  failed <- store_rows(path, "SELECT status, error_msg FROM runs WHERE run_id = 'split'")
+  expect_identical(failed$status, "FAILED")
+  expect_match(failed$error_msg, "missing")
+  runs <- which(vapply(before, function(x) "config_json" %in% names(x) && "error_msg" %in% names(x), logical(1)))
+  expect_length(runs, 1L)
+  before[[runs]][before[[runs]]$run_id == "split", names(failed)] <- failed
   expect_identical(recovery_store_rows(path), before)
   expect_true(file.rename(good, source$db_path))
   retry()
