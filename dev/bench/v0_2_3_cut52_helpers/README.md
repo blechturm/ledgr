@@ -426,3 +426,53 @@ and the same product call counts as correction 1. Complete re-admission
 1410 versus old rebuild 1038 microseconds remains a comparison of
 different operations. WS87 must demonstrate the actual trusted path
 offset with all checks in place. No activation or public speed claim.
+
+### Correction 3 after maintainer disposition, 745cc1d6
+
+Repeated [round 4](../../../inst/design/ledgr_v0_2_3_spec_packet/ws85_close_review_4.md)
+A–E on installed Windows R 4.6.1. All five formerly admitted definitions
+now refuse. A and C name getOption, B and E name x, D names pi. The
+five installed strategy topics passed 1068 expectations without failures,
+warnings or skips. Repeated the 37 boundaries, four economic pairs, six
+frozen definitions, both provider orders and eight Windows/Linux locale
+cases using the revision 4 commands above. All passed.
+
+The 588 comparison retains all 48 classifications. The 639 inventory
+and all prior 733 tiers are unchanged after accounting for the two
+test comment lines. In inventory-85-r4.csv, correction3 adds 15 inputs
+from test-strategy-reproducibility.R. Eight hazards at 1028–1060 refuse,
+four genuine literals at 1073–1076 pass. At 1089–1100 the isolated scan
+refuses two and misses the enclosing pi binding at 1095. The live test
+refuses all three. No change to the activation dispositions.
+
+The seven-shape assessment for correction 2 still applies. For shapes
+5–7 the frame scan now follows replacement roots. It defers quotation
+operands by head (quote, bquote or the namespace operator). It inspects
+interpolations immediately and reopens a batch only if the head can be
+shadowed. Each head can open once per frame. An interpolation may be
+visited again as ordinary code. Pending lists grow with the definition,
+never with pulses or market data. Rule 17 is unchanged.
+
+Repeated components.R and admission.R with suffix -c3. In table order,
+median public/internal microseconds were 1946/1460, 5093/2056, 8675/4364,
+4954/2845, 2075/918, 1759/875, 2046/1244 and 609047/14310. Profiles
+achieved 61.2–67.6 samples/s with the same traced counts as correction 1.
+Scope measured 231 microseconds. Full re-admission took 1310 versus
+1043 for the old rebuild. Keep the integrated WS86 and WS87 checks.
+
+**Slower observation retained for independent review.** Formula warm
+pair 1 took 143.223/144.370 ms for 80 Tier 1 admissions per arm, ratio
+1.008007. Pairs 2 and 3 gave 0.387177 and 0.421467. No other slower pair.
+On the identical formula, the two 250-call profiles saw 32/17 and 35/20
+entry samples. Old analysis accounted for 31 and 34. Internal scope took
+6 and 3, resolution 2 and 1, policy 7 and 12. Counts confirm one of
+each plus build per preparation. Zero build samples do not imply free work.
+For a separate untimed check repeat the admission.R ten-call trace on
+formula alone in each installed arm with parts set to ledgr_strategy_
+plus qualified_calls, forbidden_do_call_targets, has_global_assignment
+and private_context_access. Counts were 10/10/10/10 against 0/0/0/10.
+The integrated scan removes three separate walks on this path and retains
+the private check. The profiles support an offset but cannot identify
+the cause of a single 1.15 ms difference. This compares different
+internal duties before activation. No retry, frozen-clock result or
+public speed claim.

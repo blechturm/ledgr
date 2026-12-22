@@ -24100,7 +24100,10 @@ tickets:
         Correction 2 at 717ddeed passed the same checks and 1019
         expectations, with zero warnings, failures or skips.
         The other 13 baseline topics passed 1787 expectations on the
-        same build. Round 4 C1 remains open despite these checks.
+        same build. Round 4 identified C1 despite these checks.
+        Correction 3 at 745cc1d6 refuses all five C1 cases, retains
+        genuine quotation and passed 1068 expectations in the same five
+        topics plus the boundary, frozen and economic checks.
   - id: "LDG-3375"
     title: "Verify executable source and freeze provider evidence"
     workstream: 85
@@ -24202,6 +24205,10 @@ tickets:
         See inventory-85-r4.csv and the -c1 records in the same folder.
         Correction 2 at 717ddeed repeats those controls, extends the
         inventory to 733 and retains the -c2 component and profile data.
+        Correction 3 at 745cc1d6 repeats those controls, extends the
+        inventory to 748 and retains the -c3 evidence. Refer the slower
+        formula observation and offset analysis in the benchmark README
+        to the reviewer. No public activation or integrated speed claim.
   - id: "LDG-3376"
     title: "Admit and rebuild genuine signal wrappers"
     workstream: 86
