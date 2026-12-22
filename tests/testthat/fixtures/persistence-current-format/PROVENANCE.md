@@ -1,7 +1,7 @@
 # Schema catalogue reference
 
 `schema-current-golden-rows.csv` and `schema-current-golden.csv` are the
-schema-130 catalogue reference. Its baseline is the accepted schema-126
+schema-131 catalogue reference. Its baseline is the accepted schema-126
 catalogue frozen at `a603b657` (LDG-3291). LDG-3320 adds two non-null
 `TIMESTAMP` columns to `sweeps` at ordinals 22 and 23: `scoring_start_utc`
 and `scoring_end_utc`, with no defaults. The normalized diff against the
@@ -11,6 +11,29 @@ of following column properties shift, and the fixture version becomes 127.
 Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
+
+## Schema 131 (Cut 52, LDG-3377)
+
+The authority is the accepted S3, S6 and S11 switch in LDG-3377.
+Extract both schema-130 CSVs from `2740df26` using the archive command
+below with the current fixture paths. Apply these three additions to the
+frozen column properties in order. All are VARCHAR with no default.
+
+| Table | Ordinal | Column | Nullable |
+| --- | ---: | --- | --- |
+| run_provenance | 5 | strategy_identity_json | yes |
+| sweeps | 17 | strategy_source | no |
+| sweeps | 18 | strategy_identity_json | no |
+
+For each insertion shift the following ordinals in the table and global
+column positions. Copy the six attributes of the former column at that
+ordinal with the new name and position. All 3,008 old properties remain
+apart from those shifts. The version becomes 131 throughout. Only the
+column count (2,478 to 2,496) and column digest change in the summary.
+Compute SHA-256 over canonical NDJSON of the five projected column
+fields, checking the same calculation against the frozen digest first.
+No constructor output supplies expected rows. Both the in-memory and
+file constructors must reproduce the 3,026 properties.
 
 ## Schema 130 (Cut 51, LDG-3366)
 
