@@ -575,11 +575,8 @@ You may also return one short `intent_reason` with the targets, such as
 `"rebalanced"`. ledgr stores it as a decision note, not as a general
 store for predictions, ranks, selections or weights.
 
-You might be tempted to call `trend_momentum()` from inside
-`weekly_trend_momentum()` instead of repeating the rule. Preflight
-rejects a call to a function found only in your workspace. Keep a small
-helper inside the strategy or call a package function by its qualified
-name. `vignette("reproducibility", package = "ledgr")` explains why.
+To reuse a function from your workspace, declare it in `helpers` as
+shown below. An undeclared workspace function fails preflight.
 
 Calling the strategy function directly still tests one decision in
 isolation. There is no previous state here, so `decisions_seen` starts
@@ -825,6 +822,99 @@ empty:
 
     #> # A tibble: 0 x 1
     #> # i 1 variable: decision_date <date>
+
+## Reuse a rule from your own script
+
+Suppose you use the same return threshold in several strategies. Keep
+the comparison in one small function. Pass it the return known at the
+decision and the threshold you want to test. Save this definition in
+`rules.R` in your project.
+
+``` r
+above_cutoff <- function(x, cutoff) !is.na(x) & x > cutoff
+```
+
+Source only a file you wrote or reviewed. Sourcing executes all its
+top-level code immediately. Give ledgr the functions by name, including
+any helpers they call. The same list can serve several experiments.
+
+``` r
+source("rules.R", local = TRUE)
+rules <- list(above_cutoff = above_cutoff)
+
+buy_risers <- function(ctx, params) {
+  take <- ctx$buyable & above_cutoff(ctx$return_5, params$cutoff)
+  targets <- ctx$flat()
+  targets[take] <- params$qty
+  targets
+}
+
+ledgr_strategy_preflight(buy_risers, helpers = rules)
+#> ledgr Strategy Preflight
+#> =========================
+#>
+#> Tier:    tier_1
+#> Allowed: TRUE
+#> Reason:  Static preflight checked source and lexical bindings.
+#> Included helpers: above_cutoff
+#> Unused helpers: none
+```
+
+Check one decision in the experiment you intend to run. This example
+buys ten shares of each buyable riser on Tuesdays and requests zero for
+the rest. A missing return fails the comparison.
+
+``` r
+ex <- ledgr_experiment(
+  snapshot, buy_risers, helpers = rules, features = features,
+  schedule = ledgr_schedule_weekday("tuesday"),
+  opening = ledgr_opening(10000), cost_model = ledgr_cost_zero()
+)
+settings <- list(cutoff = 0, qty = 10)
+decision <- ledgr_pulse_snapshot(
+  ex, ts_utc = ledgr_utc("2019-03-12 16:00:00"), params = settings
+)
+ex$schedule
+#> $type_id
+#> [1] "weekday"
+#>
+#> $version
+#> [1] 1
+#>
+#> $args
+#> $args$day
+#> [1] "tuesday"
+#>
+#>
+#> attr(,"class")
+#> [1] "ledgr_strategy_schedule_rule" "list"
+ex$strategy(decision, settings)
+#> DEMO_01 DEMO_02 DEMO_03 DEMO_04
+#>       0      10       0       0
+close(decision)
+```
+
+This checks the admitted function with the opening book. Calling it
+directly skips the scheduler, portfolio history, risk checks and fills.
+A console call to `buy_risers()` can see later edits or a package that
+masks a name. The experiment keeps the definition it admitted.
+
+After editing, source your script again, rebuild `rules`, rerun
+preflight and construct a new experiment. A visibly different function
+conflicts even for an unused entry. Remove that entry or rename the
+function if it clashes with a package. A wrapper whose text stayed the
+same can hide a changed dependency. Include that dependency explicitly.
+Pass data and settings as arguments. A list of functions cannot make
+tomorrow’s data safe to use today.
+
+For code shared across projects, put the function in `R/above_cutoff.R`
+in a local R package, export it, test it and install a versioned build.
+Use `myrules::above_cutoff(ctx$return_5, params$cutoff)` inside the
+strategy and omit that entry from the list. Keep the package source and
+the dependency lockfile with your project. A colleague needs that
+package version to recover the strategy. A snapshot stores reachable
+script definitions, including literals, but does not bundle installed
+packages.
 
 ## Patterns You Can Reuse
 

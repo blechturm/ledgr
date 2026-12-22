@@ -7,8 +7,21 @@ mode <- match.arg(args[2], c("write", "read", "repeat", "ascii", "publish-write"
 marker <- file.path(box, "pulse")
 hook <- file.path(box, "loaded")
 script <- file.path(box, "research.R")
-original <- file.path(box, "author.duckdb")
-moved <- file.path(box, "recipient.duckdb")
+trap <- file.path(box, "sentinel.R")
+original <- file.path(box, "sender", "author.duckdb")
+moved <- file.path(box, "recipient", "received.duckdb")
+if (mode %in% c("write", "publish-write")) {
+  stopifnot(dir.create(dirname(original)), dir.create(dirname(moved)))
+}
+handoff <- function() {
+  incoming <- file.path(dirname(moved), basename(original))
+  stopifnot(file.copy(original, incoming), file.rename(incoming, moved),
+            identical(unname(tools::md5sum(original)), unname(tools::md5sum(moved))),
+            file.remove(original), !file.exists(original))
+}
+if (!mode %in% c("write", "publish-write")) {
+  stopifnot(!file.exists(original), !file.exists(script), file.exists(moved))
+}
 make <- function(fn) ledgr_experiment(s, fn, opening = ledgr_opening(1000), cost_model = ledgr_cost_zero())
 plain <- function(ctx, params) c(AAA = params$goal)
 private <- function(ctx, params) c(AAA = ws87research::size(params$goal))
@@ -34,12 +47,19 @@ if (mode == "publish-write") {
   source("tests/testthat/helper-data.R")
   s <- availability_snapshot(list(A = c(NA, 10, 10, 10), B = c(20, 21, NA, NA), C = 10:13),
                              db_path = original, knowledge_time = NULL)
+  # WS90 runs publication with all three kinds, including an empty prefix.
   for (id in c("A", "B", "C")) {
-    ex <- ledgr_experiment(s, function(ctx, params) {
-      ws87research::size(1)
-      ctx$hold()
-    }, opening = ledgr_opening(1000, positions = setNames(2, id), cost_basis = setNames(9, id)),
-    valuation_policy = ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr_cost_zero())
+    fn <- switch(id,
+      A = function(ctx, params) keep_book(ctx),
+      B = ledgr_signal_strategy(function(ctx) {
+        ws87research::size(1)
+        stats::setNames(ifelse(ctx$position == 2, "LONG", "FLAT"), ctx$universe)
+      }, long_qty = 2),
+      C = function(ctx, params) { ws87research::size(1); ctx$hold() })
+    h <- if (id == "A") list(keep_book = function(ctx) { ws87research::size(1); ctx$hold() }) else list()
+    ex <- ledgr_experiment(s, fn, helpers = h,
+      opening = ledgr_opening(1000, positions = setNames(2, id), cost_basis = setNames(9, id)),
+      valuation_policy = ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr_cost_zero())
     close(ledgr_run(ex, run_id = id))
   }
   con <- ledgr:::get_connection(s)
@@ -47,7 +67,8 @@ if (mode == "publish-write") {
   DBI::dbExecute(con, "UPDATE run_telemetry SET status = (SELECT status FROM runs WHERE runs.run_id=run_telemetry.run_id)")
   DBI::dbExecute(con, "DELETE FROM equity_curve")
   ledgr_snapshot_close(s)
-  stopifnot(file.exists(hook), file.remove(hook), file.rename(original, moved))
+  stopifnot(file.exists(hook), file.remove(hook))
+  handoff()
   cat("PUBLICATION WRITE PASS\n")
   quit("no")
 }
@@ -101,6 +122,19 @@ if (mode == "write") {
   unicode <- function(ctx, params) { "caf\u00e9"; c(AAA = params$goal) }
   defs <- list(plain = plain, private = private, sentinel = sentinel, provider = provider,
     unicode = unicode, signal = ledgr_signal_strategy(function(ctx) "LONG", long_qty = 2))
+  writeLines(c("unit_order <- function(n) c(AAA = n)",
+               "private_order <- function(n) c(AAA = ws87research::size(n))"), script)
+  source(script, keep.source = TRUE)
+  stopifnot(file.remove(script))
+  Sys.setenv(R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep))
+  for (id in c("composed", "composed_private")) {
+    fn <- if (id == "composed") function(ctx, params) unit_order(params$goal) else
+      function(ctx, params) private_order(params$goal)
+    h <- list(unit_order = unit_order, private_order = private_order)
+    ex <- ledgr_experiment(s, fn, opening = ledgr_opening(1000), cost_model = ledgr_cost_zero(), helpers = h)
+    sw <- ledgr_sweep(ex, data.frame(goal = 1:2), seed = 41L, workers = 2L, stop_on_error = TRUE)
+    ledgr_sweep_save(sw, s, id)
+  }
   saveRDS(make(private), file.path(box, "experiment.rds"))
   for (id in names(defs)) {
     sw <- ledgr_sweep(make(defs[[id]]), data.frame(goal = 1:2), seed = 41L, stop_on_error = TRUE)
@@ -110,8 +144,8 @@ if (mode == "write") {
   # Plant coherent text changes, including in compact row evidence. Neither
   # an integrity failure nor a stale child digest can explain a refusal.
   con <- ledgr:::get_connection(s)
-  writeLines(sprintf("file.create(%s)", deparse(marker)), script)
-  wrong <- sprintf("source(%s)", deparse(script))
+  writeLines(sprintf("file.create(%s)", deparse(marker)), trap)
+  wrong <- sprintf("source(%s)", deparse(trap))
   changes <- list(broken = "function(", extra = paste("function(ctx, params) 1;", wrong),
     effect = wrong, controls = paste0("bad\033[31m\r\a\t\177", "\u009b"), badprovider = "function(")
   for (id in names(changes)) {
@@ -134,7 +168,7 @@ if (mode == "write") {
     }
   }
   ledgr_snapshot_close(s)
-  stopifnot(file.rename(original, moved))
+  handoff()
   cat("WRITE PASS\n")
   quit("no")
 }
@@ -182,7 +216,7 @@ if (mode == "repeat") {
 }
 stopifnot(!nrow(DBI::dbGetQuery(con, "SELECT * FROM runs")), !length(find.package("ws87research", quiet = TRUE)))
 ids <- ledgr_sweep_list(s)$sweep_id
-stopifnot(length(ids) == 11L)
+stopifnot(length(ids) == 13L, !exists("unit_order"), !exists("private_order"))
 picks <- list()
 for (id in ids) {
   sw <- ledgr_sweep_open(s, id)
@@ -197,6 +231,7 @@ for (id in ids) {
 stopifnot(all(counts == 0L), !file.exists(marker), !file.exists(hook))
 print(counts)
 refuse(ledgr_sweep_strategy(s, "private", TRUE), "ledgr_strategy_version_mismatch")
+refuse(ledgr_sweep_strategy(s, "composed_private", TRUE), "ledgr_strategy_version_mismatch")
 refuse(ledgr_sweep_strategy(s, "badprovider", TRUE), "ledgr_strategy_provider_unavailable")
 stopifnot(counts[1] == 0L)
 for (id in c("broken", "extra", "effect")) {
@@ -205,7 +240,7 @@ for (id in c("broken", "extra", "effect")) {
 }
 stopifnot(counts[1] == 3L, counts[2] == 0L, !file.exists(marker))
 cat("PASSIVE AND PRE-EVALUATION REFUSALS PASS\n")
-for (id in c("plain", "unicode", "signal", "sentinel")) {
+for (id in c("plain", "unicode", "signal", "sentinel", "composed")) {
   recovered <- ledgr_sweep_strategy(s, id, TRUE)
   ex <- make(recovered$strategy_function)
   stopifnot(!file.exists(marker), identical(ex$strategy_admission$source, recovered$strategy_source_text),
@@ -245,6 +280,7 @@ promote <- function(ex, pick, id, differences, qty) {
 b <- make(plain)
 promote(b, picks$plain, "equal", character(), 2)
 promote(b, picks$private, "missing-a", c("requirements", "text_hash"), 2)
+promote(b, picks$composed_private, "helper-a", c("kind", "requirements", "text_hash"), 2)
 promote(b, picks$effect, "malformed-a", "text_hash", 2)
 promote(b, picks$sentinel, "silent-a", "text_hash", 2)
 stopifnot(!file.exists(hook), !file.exists(marker), !"ws87research" %in% loadedNamespaces())
@@ -283,7 +319,7 @@ stopifnot(!file.exists(marker))
 sw <- ledgr_sweep(b, data.frame(goal = 1:2), seed = 41L)
 ledgr_sweep_save(sw, s)
 promote(b, ledgr_candidate(sw[order(-sw$total_return), ], 1L), "memory", character(), 2)
-source(script)
+source(trap)
 stopifnot(file.exists(marker), file.remove(marker))
 ledgr_snapshot_close(s)
 cat("RECOVERY AND PROMOTION PASS\n")

@@ -1,5 +1,21 @@
 # ledgr 0.3.0
 
+## Reusable strategies and shared experiments
+
+- Source your own R script and pass a named `helpers` list to
+  `ledgr_strategy_preflight()` and `ledgr_experiment()`. Preflight checks
+  visible definitions and reports unused names. Runs and saved sweeps keep
+  one readable function containing only the helpers the strategy uses.
+- Inspect a saved sweep with `ledgr_sweep_strategy()` even before promotion.
+  Both strategy readers require explicit trust to recover executable code.
+  Review the entire file before sharing it, including code and literals.
+- Promotion records the selected and executed strategy identities. A change
+  in strategy can change the trades. Use a fresh run ID and compare results
+  before claiming reproduction.
+- Preflight refuses undeclared workspace dependencies and direct option
+  reads. Supply explicit settings and qualified package calls. Rebuild
+  older experiment stores from their inputs for this pre-CRAN release.
+
 ## Run storage
 
 - Public runs now record the snapshot ID and sealed hash alongside their

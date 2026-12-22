@@ -97,6 +97,13 @@
 #'   targets
 #' }
 #' ledgr_strategy_preflight(strategy)
+#' above_cutoff <- function(x, threshold) !is.na(x) & x > threshold
+#' rule <- function(ctx, params) {
+#'   target <- ctx$flat()
+#'   target[above_cutoff(ctx$close, params$threshold)] <- 1
+#'   target
+#' }
+#' ledgr_strategy_preflight(rule, helpers = list(above_cutoff = above_cutoff))
 #' @export
 ledgr_strategy_preflight <- function(strategy, helpers = list()) {
   if (!is.function(strategy)) {

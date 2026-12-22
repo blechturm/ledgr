@@ -64,9 +64,29 @@ source(file.path(repo, "tests/testthat/helper-data.R"))
 path <- if (role == "inspect") "study.duckdb" else old
 record <- function(name) file.path(root, kind, paste0(name, ".rds"))
 ids <- c("bars", "sessions", "stopped")
-experiment <- function(s) ledgr_experiment(s,
-  function(ctx, params) c(AAA = params$qty),
-  cost_model = ledgr_cost_fixed_fee(0.25), opening = ledgr_opening(1000))
+# WS90 repeats this same matrix with script-free recipients. Bare stores
+# use the original path. Never recover the strategy on an inspection read.
+bundled <- identical(Sys.getenv("LEDGR_HANDOFF_HELPERS"), "1")
+if (bundled && role == "create" && pop) {
+  script <- file.path(getwd(), "orders.R")
+  writeLines("order_size <- function(qty) c(AAA = qty)", script)
+  source(script, keep.source = TRUE)
+  stopifnot(file.remove(script))
+}
+experiment <- function(s) {
+  if (!bundled) return(ledgr_experiment(s, function(ctx, params) c(AAA = params$qty),
+    cost_model = ledgr_cost_fixed_fee(0.25), opening = ledgr_opening(1000)))
+  if (role == "inspect") {
+    stopifnot(!exists("order_size"), !file.exists(file.path(root, kind, "orders.R")))
+    fn <- ledgr_run_strategy(s, "sessions", trust = TRUE)$strategy_function
+    helpers <- list()
+  } else {
+    fn <- function(ctx, params) order_size(params$qty)
+    helpers <- list(order_size = order_size)
+  }
+  ledgr_experiment(s, fn, helpers = helpers, cost_model = ledgr_cost_fixed_fee(0.25),
+                   opening = ledgr_opening(1000))
+}
 create <- function(id) {
   prices <- if (id == "stopped") list(AAA = c(10, NA, NA, NA), C = 1:4) else list(AAA = 10:18)
   bars <- constant_bars(prices)
@@ -153,6 +173,11 @@ inspect <- function() {
     if (pop && id == "sessions") {
       sw <- ledgr_sweep_open(s, "audit")
       wf <- ledgr_walk_forward_open(s, readRDS(record("session")))
+      if (bundled) {
+        for (info in list(ledgr_run_strategy(s, "sessions"), ledgr_sweep_strategy(s, "audit"))) {
+          stopifnot(is.null(info$strategy_function), identical(info$strategy_record$kind, "composed_helpers"))
+        }
+      }
       note <- out$sessions$results$selected$promotion
       stopifnot(note$note == "row two", note$source_sweep$sweep_id == "audit",
                 note$selected_candidate$candidate_id == "two",
@@ -191,7 +216,7 @@ if (file.exists(record("baseline"))) compare(stable(prior$public), stable(readRD
 invisible(ledgr:::ledgr_current_schema_catalogue())
 seen <- new.env()
 seen$hits <- seen$writes <- character()
-seen$fold <- seen$callbacks <- 0L
+seen$fold <- seen$callbacks <- seen$parsed <- 0L
 watch <- function(label, ...) {
   if (any(grepl(old, c(...), fixed = TRUE))) seen$hits <- c(seen$hits, label)
 }
@@ -213,6 +238,7 @@ observe("file.access", quote(.GlobalEnv$watch("access", names)))
 observe("normalizePath", quote(.GlobalEnv$watch("normalize", path)))
 observe("rapi_startup", quote(.GlobalEnv$watch("open", dbdir)), duck)
 observe("rapi_prepare", quote(.GlobalEnv$sql(query)), duck)
+if (bundled) observe("ledgr_strategy_parse_definition", quote(seen$parsed <- seen$parsed + 1L), asNamespace("ledgr"))
 observe("ledgr_call_strategy_fn", quote(seen$callbacks <- seen$callbacks + 1L), asNamespace("ledgr"))
 observe("ledgr_fold_envelope", quote(seen$fold <- seen$fold + 1L), asNamespace("ledgr"))
 # Exercise all detectors on a disposable decoy in this cwd, never the source.
@@ -233,10 +259,12 @@ compare(durable(), prior$tables)
 elapsed <- function(expr) unname(system.time(force(expr), gcFirst = FALSE)[["elapsed"]])
 first <- elapsed(compare(inspect(), prior$public))
 again <- elapsed(compare(inspect(), prior$public))
+stopifnot(seen$parsed == 0L)
 recovery <- 0
 if (pop) {
   s <- ledgr_snapshot_open(path, "sessions")
   exp <- experiment(s)
+  if (bundled) stopifnot(seen$parsed > 0L)
   close(ledgr_run(exp, list(qty = 1), run_id = "sessions", seed = 8))
   conflict <- tryCatch(ledgr_run(exp, list(qty = 2), run_id = "sessions", seed = 8), error = identity)
   stopifnot(inherits(conflict, "ledgr_run_hash_mismatch"))

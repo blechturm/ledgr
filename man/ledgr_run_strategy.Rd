@@ -70,6 +70,10 @@ parsing a single function definition. Loading packages can run hooks.
 Recovery never calls the strategy. Preflight checks for common mistakes.
 R code is not sandboxed.
 
+For a \code{composed_helpers} record the text includes the reachable helpers
+in a single function. Use the recovered function directly. The original
+script and the author's list are unnecessary.
+
 A sweep needs no committed run. Its strategy and schedule are shared.
 Get the parameters and execution seed for a specific row with
 \code{ledgr_candidate(ledgr_sweep_open(snapshot, sweep_id), 1L)} using the

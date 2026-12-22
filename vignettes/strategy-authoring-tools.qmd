@@ -573,11 +573,8 @@ You may also return one short `intent_reason` with the targets, such as
 `"rebalanced"`. ledgr stores it as a decision note, not as a general store for
 predictions, ranks, selections or weights.
 
-You might be tempted to call `trend_momentum()` from inside
-`weekly_trend_momentum()` instead of repeating the rule. Preflight rejects a call to a
-function found only in your workspace. Keep a small helper inside the
-strategy or call a package function by its qualified name.
-`vignette("reproducibility", package = "ledgr")` explains why.
+To reuse a function from your workspace, declare it in `helpers` as
+shown below. An undeclared workspace function fails preflight.
 
 Calling the strategy function directly still tests one decision in isolation. There
 is no previous state here, so `decisions_seen` starts at zero:
@@ -756,6 +753,102 @@ friday_decisions
 close(friday_run)
 ledgr_snapshot_close(calendar_snapshot)
 ```
+
+## Reuse a rule from your own script
+
+Suppose you use the same return threshold in several strategies. Keep
+the comparison in one small function. Pass it the return known at the
+decision and the threshold you want to test. Save this definition in
+`rules.R` in your project.
+
+```{r}
+#| label: threshold-file
+#| eval: false
+
+above_cutoff <- function(x, cutoff) !is.na(x) & x > cutoff
+```
+
+```{r}
+#| label: prepare-private-script
+#| include: false
+
+script_dir <- tempfile()
+dir.create(script_dir)
+writeLines("above_cutoff <- function(x, cutoff) !is.na(x) & x > cutoff",
+           file.path(script_dir, "rules.R"))
+knitr::opts_knit$set(root.dir = script_dir)
+```
+
+Source only a file you wrote or reviewed. Sourcing executes all its
+top-level code immediately. Give ledgr the functions by name, including
+any helpers they call. The same list can serve several experiments.
+
+```{r}
+#| label: declare-rules
+
+source("rules.R", local = TRUE)
+rules <- list(above_cutoff = above_cutoff)
+
+buy_risers <- function(ctx, params) {
+  take <- ctx$buyable & above_cutoff(ctx$return_5, params$cutoff)
+  targets <- ctx$flat()
+  targets[take] <- params$qty
+  targets
+}
+
+ledgr_strategy_preflight(buy_risers, helpers = rules)
+```
+
+```{r}
+#| label: leave-private-script
+#| include: false
+
+knitr::opts_knit$set(root.dir = NULL)
+unlink(file.path(script_dir, "rules.R"))
+unlink(script_dir, recursive = TRUE)
+```
+
+Check one decision in the experiment you intend to run. This example
+buys ten shares of each buyable riser on Tuesdays and requests zero for
+the rest. A missing return fails the comparison.
+
+```{r}
+#| label: check-bundled-decision
+
+ex <- ledgr_experiment(
+  snapshot, buy_risers, helpers = rules, features = features,
+  schedule = ledgr_schedule_weekday("tuesday"),
+  opening = ledgr_opening(10000), cost_model = ledgr_cost_zero()
+)
+settings <- list(cutoff = 0, qty = 10)
+decision <- ledgr_pulse_snapshot(
+  ex, ts_utc = ledgr_utc("2019-03-12 16:00:00"), params = settings
+)
+ex$schedule
+ex$strategy(decision, settings)
+close(decision)
+```
+
+This checks the admitted function with the opening book. Calling it
+directly skips the scheduler, portfolio history, risk checks and fills.
+A console call to `buy_risers()` can see later edits or a package that
+masks a name. The experiment keeps the definition it admitted.
+
+After editing, source your script again, rebuild `rules`, rerun preflight
+and construct a new experiment. A visibly different function conflicts
+even for an unused entry. Remove that entry or rename the function if it
+clashes with a package. A wrapper whose text stayed the same can hide a
+changed dependency. Include that dependency explicitly. Pass data and
+settings as arguments. A list of functions cannot make tomorrow's data
+safe to use today.
+
+For code shared across projects, put the function in `R/above_cutoff.R`
+in a local R package, export it, test it and install a versioned build.
+Use `myrules::above_cutoff(ctx$return_5, params$cutoff)` inside the
+strategy and omit that entry from the list. Keep the package source and
+the dependency lockfile with your project. A colleague needs that package
+version to recover the strategy. A snapshot stores reachable script
+definitions, including literals, but does not bundle installed packages.
 
 ## Patterns You Can Reuse
 

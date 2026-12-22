@@ -207,7 +207,7 @@ info
     Preflight tier:   tier_1
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      1.930
+    Elapsed Sec:      1.800
 
 `ledgr_run_info()` is the detailed metadata view. It includes compact
 telemetry, status, identity hashes, and reproducibility tier. The hashes
@@ -642,6 +642,48 @@ shows the cash refusal on the decision that requested the purchase.
 The recipient needs only the new file and compatible software to inspect
 these recorded answers. A new experiment needs its own strategy and
 dependencies. Review any supplied code before choosing to execute it.
+
+### Check the copy on another computer
+
+Start a fresh R session with compatible ledgr, R and DuckDB versions.
+Use a writable copy of the closed file and keep the original untouched.
+For the example above, put the received file in your project under
+`shared.duckdb`. Check the recorded fill before deciding whether to
+recover any code.
+
+``` r
+library(ledgr)
+s <- ledgr_snapshot_open("shared.duckdb", "prices", verify = TRUE)
+original <- ledgr_run_open(s, "cash_limit")
+ledgr_run_fills(original)
+evidence <- ledgr_run_strategy(s, "cash_limit")
+print(evidence)
+close(original)
+ledgr_snapshot_close(s)
+```
+
+Expect one share at 11. For a sweep-only file, use `ledgr_sweep_list(s)`
+and `ledgr_sweep_strategy(s, sweep_id)` while the snapshot is open.
+Print the result to inspect escaped text without evaluating the
+strategy. A hash checks consistency. It cannot establish who wrote the
+file. Never source unfamiliar text. Only request `trust = TRUE` after
+reviewing the code and dependencies. Loading a package can execute its
+startup hooks.
+
+Promotion uses the experiment you supply. If you select a row from
+strategy A and promote it with strategy B, ledgr warns about the change
+and records both identities. Inspect `ledgr_promotion_context()` on the
+new run. This answers how B trades with the chosen settings. To
+reproduce A, recover A, restore its schedule, features, parameters,
+opening book, execution settings and seed, run under a fresh ID and
+compare results. See the worked comparison in
+`vignette("reproducibility", package = "ledgr")`.
+
+Before sharing, check the literal values in reachable helpers,
+parameters and notes for secrets or confidential research. Removing a
+script from your computer leaves the stored definitions intact. Use a
+separate project store from the start if only part of your research can
+be shared.
 
 ## Where Next
 

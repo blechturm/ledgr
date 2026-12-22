@@ -60,9 +60,9 @@ feature list declares which derived values are available to the
 strategy. The opening state declares cash and any starting positions.
 
 That shape matters because each part has a different reproducibility
-role. Market data are sealed. Parameters are stored and hashed. Strategy
-source is captured when possible. Results are derived from ledger events
-rather than remembered from an in-memory session.
+role. Market data are sealed. Parameters are stored and hashed. ledgr
+records the effective strategy definition. Results are derived from
+ledger events rather than remembered from an in-memory session.
 
 ## Why `params` Is The Boundary
 
@@ -105,6 +105,7 @@ exp <- ledgr_experiment(
 bt <- ledgr_run(
   exp,
   params = list(min_return = 0, qty = 10),
+  seed = 41L,
   run_id = "qty_10"
 )
 ```
@@ -117,10 +118,9 @@ explains it.
 ## The Provenance Model
 
 For completed runs, ledgr stores run provenance alongside the result
-tables. The provenance record includes the captured strategy source
-where available, source hash, parameter JSON and parameter hash,
-dependency-version metadata, ledgr version, R version, and
-reproducibility tier.
+tables. The provenance record includes the effective strategy text,
+source hash, parameter JSON and parameter hash, dependency-version
+metadata, ledgr version, R version, and reproducibility tier.
 
 If the strategy has a declarative schedule, provenance also stores its
 canonical declaration and schedule hash. The inner strategy source hash
@@ -165,13 +165,13 @@ ledgr_run_info(snapshot, "qty_10")
     Snapshot evidence:local match
     Feature Set Hash: de5d1af37415a1f7423cff4e673f917b944231a8767977d28edd092a775c9097
     Risk Chain Hash:  71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11
-    Config Hash:      d9b7d01146e6ed45a64f226539d124007d82b9f69a8f0651a88329649028c207
+    Config Hash:      be5ff50fb875be9b34f26965b833f3dee603de42d559ba37b0f3418f006b9462
     Source Hash:      bacaf6e70817b64d2a9221bc85f88607caed1e47d1da0e4a1bad4f61567f2989
     Params Hash:      3220f4b13aab31b2d35b6044d9d6e143ac6a8c9de9edd3353936006a683abdb9
     Preflight tier:   tier_1
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      2.300
+    Elapsed Sec:      1.890
 
 ## Extract Stored Strategy Source
 
@@ -180,7 +180,7 @@ The default is intentionally read-only:
 
 ``` r
 stored <- ledgr_run_strategy(snapshot, "qty_10", trust = FALSE)
-stored
+print(stored)
 ```
 
     ledgr Extracted Strategy
@@ -206,16 +206,6 @@ stored
     }
 
 ``` r
-writeLines(stored$strategy_source_text)
-```
-
-    function (ctx, params)
-    {
-        rising <- ledgr_signal_return(ctx, lookback = 5) > params$min_return
-        ledgr_target_quantity(ledgr_selection(ctx, where = rising, missing = "exclude"), ctx, params$qty)
-    }
-
-``` r
 names(stored[c("R_version", "ledgr_version", "dependency_versions")])
 ```
 
@@ -229,11 +219,12 @@ dependencies[order(tolower(dependencies), method = "radix")]
     [1] "collapse" "DBI"      "digest"   "duckdb"   "ledgr"    "R"        "tibble"
     [8] "TTR"      "yyjsonr"
 
-The compact print emphasizes source identity. The field names above show
-where the recorded runtime and dependency versions live without making
-this article’s render depend on whichever package versions happen to be
-installed today. Those versions are metadata, not a promise that every
-external system library can be reconstructed.
+Printing the record escapes terminal controls. Avoid writing raw source
+text from another researcher directly to your console. The field names
+above show where the recorded runtime and dependency versions live
+without making this article’s render depend on whichever package
+versions happen to be installed today. Those versions are metadata, not
+a promise that every external system library can be reconstructed.
 
 `trust = FALSE` returns source text and metadata without parsing,
 evaluating, or executing the stored source. In this mode, the source
@@ -264,34 +255,30 @@ rerun_exp <- ledgr_experiment(
   schedule = trusted$strategy_schedule
 )
 
-ledgr_run(
+rerun <- ledgr_run(
   rerun_exp,
   params = trusted$strategy_params,
+  seed = 41L,
   run_id = "qty_10_rerun"
 )
+
+same_results <- function(what) {
+  first <- ledgr_results(bt, what)
+  second <- ledgr_results(rerun, what)
+  first$run_id <- second$run_id <- NULL
+  identical(first, second)
+}
+
+stopifnot(same_results("fills"), same_results("equity"))
+close(rerun)
 ```
 
-    ledgr Backtest Results
-    ======================
-
-    Run ID:                            qty_10_rerun
-    Period:                            2019-01-01 to 2019-06-28
-    Execution Clock:                   bar_native
-    Opening Cash:                      $10000.00
-    Final Equity:                      $10119.69
-    Total Return:                      1.20%
-    Max Drawdown:                      -0.82%
-    Closed Trades:                     20
-      Cash refusals (insufficient_cash): 0
-    Sizing coverage (pooled):          N/A
-    Final actual invested exposure:    8.52%
-    Sizing intent coverage:            unavailable (raw quantity targets)
-    Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-
-    Economic events: NOT SUPPLIED - returns may omit distributions
-    Price basis: UNDECLARED - distribution double counting cannot be ruled out
-
-    Use summary(bt) for metrics and evidence
+**Recorded** means the file holds the original evidence. **Recoverable**
+means this installation can reconstruct the function. **Reproduced**
+means a fresh execution matched the results you compared. Here we
+matched all fill and equity columns except the new run ID, using the
+same seed. That comparison makes no claim about other machines or other
+inputs.
 
 A recorded strategy gives you the text, settings and direct package
 requirements that ledgr saved. Check `stored$strategy_record` for the
@@ -342,6 +329,55 @@ or run the code. Preflight, experiment construction and trusted recovery
 can load package namespaces and run their startup hooks. They do not
 call the strategy. ledgr provides no sandbox. You remain responsible for
 the code, the packages and the data they access.
+
+### Make R defaults explicit
+
+A generic called inside a package can dispatch to a method defined in
+the current workspace. Even a qualified package call can see that
+method. Preflight cannot discover all run-time lookups, indirect option
+reads or registered methods. A missing model column can even resolve to
+a base value with the same name. Check column names in the supplied data
+before fitting a model.
+
+``` r
+training <- data.frame(
+  y = c(1, 1, 3, 3, NA_real_),
+  group = factor(c("a", "a", "b", "b", "a"), levels = c("a", "b"))
+)
+stopifnot(all(c("y", "group") %in% names(training)))
+fit <- stats::lm(
+  y ~ group, data = training, contrasts = list(group = "contr.sum"),
+  na.action = stats::na.omit
+)
+format(stats::coef(fit), digits = 3)
+```
+
+    (Intercept)      group1
+           " 2"        "-1"
+
+``` r
+sort(c("a", "B"), method = "radix")
+```
+
+    [1] "B" "a"
+
+In ledgr’s controls, explicit digits and contrasts kept fills equal when
+the corresponding options changed. Radix sorting kept the same order and
+an explicit missing-data policy kept the same residual count in separate
+R checks. Those last two checks compared values only. Always build your
+training set from information available by the decision date.
+
+Keep the R build, locale, time zone and numeric libraries with your
+research notes. Use a native UTF-8 session for non-ASCII strategies. R
+versions and locales can change how code is printed or names are
+ordered. Feature and indicator fingerprints can also change. The same
+package version may have been rebuilt differently. A missing provider or
+a changed direct version can stop trusted recovery or execution later. A
+branch that first runs months into a backtest can still fail on a
+missing column or an indirect dependency. Exercise those branches early.
+Restore the recorded installation or inspect the evidence as text. For
+an older store format, rebuild from the original inputs with the current
+release. There is no migration.
 
 ## What the tiers mean
 
@@ -471,7 +507,7 @@ must preserve the surrounding environment.
 > the experiment. There is no override.
 
 
-Common examples are unqualified helper functions from the interactive
+Common examples are undeclared helper functions from the interactive
 session, wall-clock or process-environment calls such as `Sys.time()`,
 `Sys.Date()`, and `Sys.getenv()`, and global assignment with `<<-`.
 

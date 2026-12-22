@@ -151,10 +151,14 @@ bars <- data.frame(
   volume = 1000
 )
 snapshot <- ledgr_snapshot_from_df(bars)
+size_order <- function(price, limit) as.numeric(price < limit)
 strategy <- function(ctx, params) {
-  stats::setNames(rep(0, length(ctx$universe)), ctx$universe)
+  stats::setNames(size_order(ctx$close, params$limit), ctx$universe)
 }
-exp <- ledgr_experiment(opening = ledgr_opening(cash = 100000), snapshot, strategy, cost_model = ledgr_cost_zero())
+exp <- ledgr_experiment(
+  snapshot, strategy, helpers = list(size_order = size_order),
+  opening = ledgr_opening(cash = 100000), cost_model = ledgr_cost_zero()
+)
 inherits(exp, "ledgr_experiment")
 ledgr_snapshot_close(snapshot)
 }
