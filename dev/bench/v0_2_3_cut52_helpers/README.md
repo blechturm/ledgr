@@ -180,3 +180,161 @@ same installed build. Inclusive times overlap. No speed claim follows.
 No changes on the fold, per-pulse, per-fill or result-reader paths.
 The existing public checker accepts either qualified-call representation
 through a length check. Activation is deliberately deferred to WS86.
+
+## WS85 revision 4, internal only, 2026-12-22
+
+Product 5a8ebeb7, tests 8f0bb18e. Use the installed setup above. Candidate
+from the 016f03b9 archive plus the three strategy R files at this pin.
+No public caller, format, identity, schema, dependency or clock changed.
+Against 67d3422e, git diff is empty for dev/bench/timing, exchange.R,
+faults.R, limits.csv, work.txt, economics.R, economics.txt and the provenance
+topic. Retain the freeze and calibration. Reran source and locale checks.
+
+### Independent controls (LDG-3373)
+
+- Run `boundaries.R base` and `risks.R` on 19c05266. Both reproduced the
+  historical failures above. In particular a malformed payload still runs
+  on trust. WS87 owns that repair. Run `inert.R` and `economics.R base`
+  on **both** installs (both still store 130). All frozen hashes matched.
+  All five adverse checks fired. A marker inside the actual stored function
+  fired on the run, stayed absent after reset through verified inspection
+  and trusted reconstruction, then fired on calling the recovered function.
+  This covers invocation, not the wrong-shape defence.
+- From the root run dev/bench/v0_2_3_cut51_portability/recovery.R and
+  handoff.R <new-dir> on the installed candidate. Four hashes, zero equal
+  writes, one repair, equity 1001. Eight cells, zero old-path hits.
+- Source the unchanged protocol workloads.R and pass cut52_plain,
+  cut52_signal (inner), cut52_reference("transition"), cut52_reference("schur")
+  and r_floor_transition to ledgr:::ledgr_strategy_prepare_definition.
+  Repeat with the returned fn and recorded providers. All Tier 1, provider
+  counts 0, 0, 0, 4 and 1. The private H1 strategy literal isolated by parsing
+  the worker script also passed both checks (Tier 1, 0). No private data
+  loaded. No worker transport, integrated timing or helper claim.
+- `plant.R`, reference install, debug off, outside the gate. Four fresh
+  alternating processes. The same 11,400 preflights, 10 ms Rprof. A
+  separate trace counted entries on 100 calls per process and was removed
+  before sampling. The planted arm adds 4,000 square roots every fifth
+  call. No compensating removal. Independent reviewer to adjudicate both.
+
+| Arm | Wall s | Added s | Entries per 100 | Extra samples | Preflight samples |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Clean | 28.48524 | 0 | 0 | 0 | 1832 |
+| Plant | 27.07903 | 0.08575249 | 20 | 1 | 1735 |
+| Clean | 26.68593 | 0 | 0 | 0 | 1717 |
+| Plant | 28.30525 | 0.09059644 | 20 | 4 | 1808 |
+
+Raw ratio 1.003863, isolated 1.003196, bound 1.007007. The checker
+requests investigation. Neither the samples nor the ratios alone prove
+no added work. The original self-count and simulated verdict are retired.
+
+### Changed expectations and sources (LDG-3374, LDG-3375)
+
+- Run the five installed topics above (load_package="installed", summary
+  reporter, debug on). 956 expectations, no failures, warnings or skips.
+  In test-strategy-reproducibility.R SR4 reclassifies the nine unchanged
+  calls at old lines 672–680. Three return the same values directly and
+  built, six the same error class and message. The private trap, Recall
+  and local dispatch still have conflicting landings and must refuse,
+  including when all named callers pass functions. Both dispatch witnesses
+  return 99 directly. User promises and active bindings read zero times.
+  The new generated default control first tested a placeholder because
+  substitute skipped a formal pairlist. bquote now inserts the actual call.
+- `boundaries.R internal` passed 37 cases including all 16 recovery rows.
+  SR4 now admits base, nested, conditional, rebound, lapse, other_call,
+  alias and formal. The last is the documented runtime string limit.
+  The visible string, attached mask, private fallback and conflicting
+  weights remain refused. Two binding reads on base, none internally.
+- `expressions.R` checked four pairs of independently named runs, original
+  and internally prepared, using the existing public engine. Ordinary
+  and explicit-contrast lm, quote and bquote each bought one at 11 and
+  ended at 1007 with matching paths. Topic tests separately check model
+  names, missing data, masks, provider recovery, defaults, interpolation,
+  shadowing, direct access and its params remedy. A missing column can
+  still bind base pi. No workspace column lookup during admission.
+- `providers.R nnet` and `providers.R mgcv` passed. SR3 withdraws both
+  unqualified multinom providers. Both attachment orders refuse, and both
+  qualified fits run. A detached ordinary median is supplied, a one-sided
+  fallback refuses. A verified stats binding survives a visible mask.
+  Changed, missing and omitted records or bindings refuse. Direct research
+  versions use loaded namespaces. Loading them can run package hooks.
+- Repeat the eight locale.R invocations above. All passed, including
+  non-ASCII attribute keys and values. The first Windows C read exposed
+  that call and formal tags still need separate inspection. Restored that
+  check before rerunning both platforms. UTF-8 and ASCII attribute-loss
+  cases refuse for failed round trips. C refuses non-ASCII before deparse.
+
+### Corpus reconciliation
+
+Run corpus.R twice per source tree with the reference install in base
+mode and the revised install in internal mode. Match file, line, column
+and arity. Run classify.R before.csv after.csv corpus-85-r4.csv
+corpus-85.csv on the 588. These inventories overlap. Do not sum them.
+
+- 19c05266 (588). Tests 402/12/105, vignettes 51/4/7, research 7/0/0.
+  All 41 historical refusals retained, plus seven SR6 hazards. Of the
+  48 total, 47 hazards and one documented string limit. Eight getOption
+  reads include an existing observer at test-persistence-fold-evidence.R:145.
+  Preserve the 38 observer controls and all same-ID restart assertions.
+- 28d8053d (639). Also reran the old internal analyser on this tree.
+  Tests 430/17/122 to 436/14/119 plus the unchanged deliberate missing
+  package. Other groups unchanged. Exactly seven new SR6 refusals (rows
+  in the 588 comparison) and ten SR4 admissions in the reproducibility
+  topic at 665 and 672–680. The scanner lacks the trap's enclosing
+  pick_qty at 665. Its live test still refuses. No formulas here.
+  Against public preflight, the 48 plus eight further refusals and one
+  missing package are deliberate test inputs. See provenance:213,252
+  (lossy literal and missing package hazards), reproducibility:687–692
+  (dynamic lookup limits) and :741 (unresolved capture hazard).
+- 8f0bb18e (703). Tests 463/14/156 plus one missing package, other groups
+  as above. Against public preflight, 79 new Tier 3 and the missing package.
+  Beyond the 48, provenance:213,252 remain. In reproducibility, :707–714
+  and :847–848 are dynamic or unsupported evaluation limits, :819–821,
+  :850, :876–886, :888–890, :892 and :922 are hazards (unknown or
+  forbidden formula code, private carrier, direct ambient reads, capture).
+  The two public refusals now allowed at :834–835 are valid base quotation.
+  Data masks with unknown weights or subset columns still refuse at
+  :823–824. No new refusal in non-test sources beyond the two known
+  examples. No defect identified. Maintainer disposition before activation.
+
+### Preparation cost and review
+
+Run components.R components-85-r4.csv and admission.R <arm> <mode> <csv>
+with debug off. Use fresh processes in base/internal order three times for
+cold, three for warm and twice for profile. Combine all batches with pair
+number in admission-85-r4.csv. A blank namespace list reads as NA.
+Inputs and tiers matched. Medians in microseconds per call follow.
+
+| Input | Public preflight, base | Internal preparation, revised |
+| --- | ---: | ---: |
+| Plain | 1939 | 1187 |
+| Transition | 4728 | 2110 |
+| Schur | 8863 | 3751 |
+| R floor | 5678 | 2588 |
+| Formula | 2005 | 1132 |
+| Quotation | 1423 | 687 |
+| Agreeing fallback | 2306 | 1216 |
+| Cold unknown | 620682 | 14755 |
+
+The cold miss loaded 19 namespaces on base and none internally. No slower
+pair (maximum warm ratio 0.751 rounded up). The separate profiles counted
+ten entries on ten untimed calls per input and process. At 10 ms, 976
+base entry samples included 61 tier1 package searches. 436 internal entry
+samples included 93 scope and 51 resolution samples. Before the final
+binding edit a harness smoke pair also had no slower observation.
+These are different operations. No public speed or recovery claim.
+
+Retain the path-specific offset plan above. components-85-r4.csv measures
+signal inner 1101, recorded re-admission 1269 and original rebuild 1096
+microseconds. The latter two have different duties. Charge text and digest
+reproduction, exact checking, provider verification and building **on**
+trusted recovery at 87. Offset with removed search and redundant reads.
+Show matched work, calls and costs on every affected path at activation,
+including setup outside the gate clocks. Never count re-admission as free.
+
+The seven shapes above apply with these changes. **Quadratic validators**
+has no argument queue. Scope propagates names through lexical frames and
+checks possible local quotation bindings only for bare quotation. Parsing
+and formatting are per definition, with no row frames, ID scans, JSON,
+market-sized validators or writes to pulse buffers. No user binding is
+cached. Under amended rule 17, no per-pulse or per-fill code changes.
+All new checks end at the internal preparation boundary.

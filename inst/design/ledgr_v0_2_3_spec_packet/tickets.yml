@@ -23980,6 +23980,14 @@ tickets:
         0.09075761 and 0.09611344 seconds over matched 29.89004 and 28.49517
         baseline seconds gave isolated ratio 1.003201. Counts 0/2280/0/2280,
         extra samples 0/5/0/9. BLOCKED despite passing the ratio check.
+      - >-
+        Revision 4 at 8f0bb18e. See dev/bench/v0_2_3_cut52_helpers/README.md
+        under WS85 revision 4 for commands, cross-arm stored invocation,
+        economics, adverse controls, workload admission and Cut 51 checks.
+        No changes to the protocol, calibration, limits or economic oracle.
+        Fresh reference plant.R profiles and independent trace, raw ratio
+        1.003863, isolated 1.003196, bound 1.007007. Refer both controls
+        to the independent reviewer under slowdown_review.
   - id: "LDG-3374"
     title: "Resolve real bindings before reading them and refuse hidden inputs"
     workstream: 85
@@ -24056,6 +24064,13 @@ tickets:
         Windows R 4.6.1 installed, debug on, baseline_topics command
         with filter="^strategy-(reproducibility|provenance|preflight|supported-surface|decision-axis)$".
         606 expectations passed, zero warnings, skips or failures.
+      - >-
+        Revised SR3-SR6 at 8f0bb18e. Same five installed topics, summary
+        reporter, debug on, 956 expectations and zero failures, warnings
+        or skips. boundaries.R internal passed all 37 including the 16
+        historical definitions. expressions.R matched four pairs of runs.
+        See the revision 4 section of dev/bench/v0_2_3_cut52_helpers/README.md
+        for changed expectations, controls and evidence limits.
   - id: "LDG-3375"
     title: "Verify executable source and freeze provider evidence"
     workstream: 85
@@ -24144,6 +24159,14 @@ tickets:
         preflight preparation 1117 versus public 2575 microseconds on
         the descriptive book. README lists offsets and seven shapes.
         Integrated evidence and matched costs remain due on activation.
+      - >-
+        8f0bb18e, same installed setup. providers.R passed both orders,
+        locale.R passed all eight including constant attributes. See
+        dev/bench/v0_2_3_cut52_helpers/README.md, corpus-85-r4.csv,
+        components-85-r4.csv and admission-85-r4.csv. The historical
+        41 refusals plus seven direct option hazards require maintainer
+        disposition before activation. Separate 639 and 703 inventories
+        reconciled. Internal preparation only. No public speed claim.
   - id: "LDG-3376"
     title: "Admit and rebuild genuine signal wrappers"
     workstream: 86
