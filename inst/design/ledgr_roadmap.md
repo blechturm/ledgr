@@ -10,7 +10,8 @@ alone sequences an accepted cut.
 The maintainer chose v0.3.0 on 2026-12-20 and accepted the
 [remaining scope](#next-release) and [dispositions](#next-release-scope-dispositions).
 On 2026-12-21 the maintainer chose self-contained files and committed
-reusable R functions to v0.3.0. These decisions change no package behavior.
+reusable R functions to v0.3.0. On 2026-12-22 the maintainer
+[froze release scope](#scope-freeze). These decisions change no package behavior.
 
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
@@ -77,6 +78,17 @@ There is no intervening v0.2.3 release. The packet directory, its
 `packet: "v0.2.3"` key, RFCs, review and benchmark paths, cut numbers,
 workstream IDs and LDG sequence stay intact. Continue in the same packet.
 
+<a id="scope-freeze"></a>
+
+**Scope frozen, 2026-12-22.** Finish the commitments below. Admit new
+work only to fix a demonstrated correctness or data-integrity defect,
+remove a material obstacle to one of the [six research tasks](#research-ux-completion)
+or meet a requirement for reliable certification or publication. Record
+the evidence and the smallest sufficient change in the existing review
+process. Park other ideas in [Horizon](horizon.md#open) or a later release.
+[Revision 40](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-40) applies
+this decision to uncut work. The product and format freeze comes later.
+
 **Lead with what the researcher can explain.** A daily, long-only equity
 strategy decides at the close for the next open. Show how to reopen a
 result, check the inputs and explain a fill or a missed purchase without
@@ -93,9 +105,10 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | Release outcome | v0.3.0 scope |
 | --- | --- |
 | Economic evidence | Preserve the Cut 48–50 disclosures, terminal check and settlement decision. |
-| Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, complete the [inspection and reporting UX audit](#inspection-reporting-ux), repair demonstrated gaps and decide the core and adapter boundary. |
+| Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, check [inspection and material disclosures](#inspection-reporting-ux) across the six tasks, repair material gaps and decide the core and adapter boundary. |
+| Correctness and code review | Verify both README claims, review fold state ownership and resolve the two [research evidence questions](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation) in M1. |
 | Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
-| Teaching and marketing | Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples and pass the maintainer's cold read. |
+| Teaching and marketing | Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples, pass the maintainer's cold read and complete the [blog migration](#teaching-scope). |
 | Publication | Freeze product and data formats, rebuild the Sharadar lake once, rehearse and promote one certified v0.3.0 candidate. |
 
 The [remaining order](ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order)
@@ -157,21 +170,19 @@ must settle the interface, identity and recovery rules before implementation.
 No automatic script execution or capture of the user's session is implied.
 
 <a id="inspection-reporting-ux"></a>
-**Package-wide inspection and reporting UX audit (maintainer, 2026-12-21).**
-Researchers should be able to tell what an object represents, what happened
-and which caveats matter from a concise display. When a result needs
-investigation, show how to reach and reuse the underlying evidence.
-Apply this to every `print()` and `summary()` method, public objects that
-use R's defaults and the inspection functions behind them.
+**Inspection and reporting, narrowed 2026-12-22.** Use the six tasks
+above to check the displays and readers researchers actually use. Can
+they distinguish no request, an open holding and a cash refusal, see
+material warnings even on a narrow display, and extract the evidence in R?
+Include reopened results, selection and helper inspection.
 
 [WS11](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)
-will assess whether specialised functions, focused summary options or
-structured reports best serve each task. Include the distinction between
-interpreting a result, extracting a table and explaining one decision.
+records the gaps and resolves material problems. Keep the
+[focused RFC route](rfc/README.md#inspection-reporting-api) for any
+necessary change to public semantics, disclosures or evidence boundaries.
 [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-inspection-reporting)
-will teach the resulting workflow. The audit is committed to v0.3.0.
-An [inspection API RFC](rfc/README.md#inspection-reporting-api) depends
-on the findings. No interface or export removal has been selected.
+teaches the verified paths. The package-wide display inventory and broader
+reporting design move to [H115](horizon.md#h115).
 
 - Use the [Research Strategy UX Brief](ledgr_v0_2_2_spec_packet/research_strategy_ux_brief.md)
   as design input, not as a wholesale accepted API. Reconcile its goals with
@@ -216,7 +227,9 @@ reader paths. The original evidence and rejected alternatives still apply.
   measured problem and a separate decision. Resolve the
   [R and DuckDB placement RFC](rfc/README.md#persisted-data-execution-placement)
   before any broad move of work into DuckDB. The decision is in scope.
-  A subsystem migration would need its own evidence and cut.
+  Limit shared-memory work to the existing WS9 measurement and feasibility
+  checks. Any implementation or change to defaults must meet the
+  [scope freeze](#scope-freeze) and follow its existing decision route.
 - **Explicit export tiering (maintainer, 2026-10-26):** after this release's
   cleanup work (the prove-or-retire pass over thin surfaces, the
   one-result-reader merge and the export-shape repairs) and before the first
@@ -284,31 +297,29 @@ reader paths. The original evidence and rejected alternatives still apply.
     against a single run during integrated verification.
   - **Debt:**
     - the defensive-code and complexity audit, including the large test
-      files;
+      files, [README probes](ledgr_v0_2_3_spec_packet/macro_plan.md#readme-execution-checks)
+      and [fold ownership review](ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit).
+      Defer [terminal publication extraction](horizon.md#h114). Revisit
+      [filter validation cost](horizon.md#h110) only if integrated
+      measurements show a material problem.
     - the documentation surface: Rd pages without examples, `dontrun` pages,
       `@inheritParams`;
     - the roxygen collation pin.
   - **Print:** the run-list "INCOMPLETE" footer prints only when a run is
     INCOMPLETE. The last-bar no-fill warning is settled within execution-core
     consolidation.
-  - **Plotting pass:** restored from `7aad7e1f`. It is a direct-ticket
-    documentation workstream, and each plot needs maintainer sign-off at the
-    cut before any is drawn. The six candidates, in priority order:
-    1. *How Targets Become Fills*: decisions at the close and fills at the
-       next open.
-    2. *Selection Integrity*, K-Ratio: smooth and noisy paths with nearly
-       equal endpoints.
-    3. *Selection Integrity*, PBO: in-sample rank per segment for the
-       rotating and stable panels.
-    4. *Indicators And Features*: SMA warmup.
-    5. *Missing Data And Session Calendars*: a session timeline.
-    6. *Risk And Cost*: targets before and after the risk chain.
-
-    Each plot replaces prose or a table, runs from the article's executed
-    objects, follows the existing ggplot2 style, has a caption and alt text,
-    and keeps the article's source length flat. Excluded: a first-run equity
-    plot in the README or Quickstart, a Sweeps parameter heatmap, and a
-    Walk-Forward degradation chart while the example has two folds.
+  - <a id="teaching-scope"></a>**Teaching and blog migration (2026-12-22).**
+    Move *Why ledgr is built in R*, *Design Philosophy: From Research to
+    Production* and *Who ledgr is for* to blechturm.com before release.
+    Keep a short audience and scope statement on the homepage. Verify
+    the package links and redirects to all three published essays.
+  - **Plots (M7).** Keep only plots needed to explain one of the six
+    tasks, for example the timing of a decision at the close and a fill
+    at the next open. Obtain maintainer sign-off at the cut before drawing
+    each retained plot. Replace prose or a table with output from executed
+    article objects, use the existing ggplot2 style, include a caption and
+    alt text and keep source length flat. There is no minimum plot count.
+    [H116](horizon.md#h116) retains the other candidates.
 - **Private spot-crypto proof.** Keep the adapter, downloader and vendor
   data private for v0.3.0. After the core release, the separate
   `ledgr.crypto2` packet owns a public sister package with a
@@ -345,6 +356,7 @@ commitment above.
 | [Execution policy](rfc/README.md#execution-policy) | v0.2.3 delivery of the policy RFC | amended | [Affordability](#existing-commitments-carried-forward) retains disclosure and defers policy design |
 | [Peer synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes) | Location and v0.3.0 scheduling of the peer study (maintainer, 2026-12-21) | amended | [Macro plan revision 35](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): `blechturm/ledgr-bench`, with one PMwR slice in v0.3.0 |
 | [Product review decisions](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-36) | Portable handoff, strategy composition and validation (maintainer, 2026-12-21) | amended | [Research UX completion](#research-ux-completion) commits both outcomes and limits the release to the single-file workflow. |
+| [Scope freeze](#scope-freeze) | Inspection, M1 experiments and plotting (2026-12-22) | amended | [Revision 40](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-40) narrows the audit and plots, retains the blog migration and separates correctness checks from deferred experiments. |
 
 The [2026-12-20 horizon audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
 records the remaining questions and the evidence for retiring earlier

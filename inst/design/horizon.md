@@ -40,10 +40,43 @@ H numbers identify notes independently of the macro plan's inventory codes.
 The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
-records H110–H113. The dated ML4T links illustrate that engine’s approach to
+records H110–H116. The dated ML4T links illustrate that engine’s approach to
 the questions raised for ledgr.
 
 ## Open
+
+<a id="h116"></a>
+### 2026-12-22 [ux] Additional teaching plots
+
+Which illustrations would replace a table or paragraph and help a reader
+predict a result? Revisit close-to-open timing, smooth and noisy paths
+for the K-Ratio, in-sample rank by segment for PBO, SMA warmup, a session
+timeline and targets before and after risk steps. Check what the
+[retained examples](ledgr_roadmap.md#teaching-scope) already explain
+before adding figures.
+
+<a id="h115"></a>
+### 2026-12-22 [ux] Inspection and reporting beyond the six workflows
+
+Where do readers still get lost after the [six-task review](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)?
+Would a broader inventory of print, summary, format and default displays
+and inspection exports expose recurring gaps? Compare dedicated readers,
+selectable summary sections and structured reports against actual calls.
+Would any reduce unrelated reads while keeping units, ordering, missing
+values and warnings clear on narrow displays and large objects? See the
+[earlier audit design](https://github.com/blechturm/ledgr/blob/899403b8873e5a9bdb84a1ec25aa4fce482cde46/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting).
+
+<a id="h114"></a>
+### 2026-12-22 [execution] Extract terminal publication after the fold
+
+Could a publisher receive completed records once without copying whole
+buffers or retaining the hashed frame? Would grouping layout, diagnostic
+expansion and bounded writes reduce shared state while preserving the
+single transaction, event order, rollback, stop behaviour and exact run
+and sweep evidence? The [earlier experiment design](https://github.com/blechturm/ledgr/blob/899403b8873e5a9bdb84a1ec25aa4fce482cde46/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit)
+compares paired timings, allocations and peak memory. [H104](#h104)
+concerns work on every pulse. Which aliases, callbacks, counters or fill
+offsets still complicate ownership after the [M1 review](ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit)?
 
 <a id="h113"></a>
 ### 2026-12-22 [infrastructure] Detecting changes to the public R interface
@@ -92,9 +125,14 @@ cases with actual fills.
 <a id="h110"></a>
 ### 2026-12-22 [research] Reuse verified evidence within one operation
 
-Beyond the [v0.3.0 probes and filter spike](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation),
-where would preparing evidence once simplify the code or save measurable
-work? Could retained equity and trades share candidate row boundaries?
+The [v0.3.0 checks](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation)
+cover candidate order and panel provenance. Unless integrated measurements
+show material cost from repeated validation, the
+[filter experiment](https://github.com/blechturm/ledgr/blob/899403b8873e5a9bdb84a1ec25aa4fce482cde46/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation)
+stays here. Could one preparation per `ledgr_sweep_filter()` call reduce
+hashes, serializations and candidate scans while preserving ordered
+results, refusals and provenance? Where else would reuse save work?
+Could retained equity and trades share candidate row boundaries?
 Could DSR pass its verified panel directly to clustering while preserving
 each diagnostic's own sample limits, numerical checks and errors?
 
@@ -185,9 +223,8 @@ or moving economic decisions into the driver?
 The [Cut 27 experiments](../../dev/spikes/explicit_state/README.md)
 found repeated copies when passing the entire record through P5 or
 writing through grouped environments. The row-only alternative remains
-untested. It concerns work on every pulse, distinct from the
-[terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit)
-after the loop.
+untested. It concerns work on every pulse. [H114](#h114) asks about
+publication once after the loop.
 
 <a id="h101"></a>
 <a id="2026-12-20-execution-deferred-portfolio-weight-execution"></a>
