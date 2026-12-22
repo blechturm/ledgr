@@ -95,7 +95,7 @@ Its [supersession map](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supers
 amends the closed helper decision. [Cut 52](../ledgr_v0_2_3_spec_packet/tickets.yml)
 revision 4 incorporates the [accepted review findings](../ledgr_v0_2_3_spec_packet/cut_review_52_rereview_3.md).
 The maintainer accepted the patched plan at `016f03b9`. WS85 resumed
-and paused again after [round 4](../ledgr_v0_2_3_spec_packet/ws85_close_review_4.md).
+and paused again after [round 5](../ledgr_v0_2_3_spec_packet/ws85_close_review_5.md).
 
 **Routing check, 2026-12-21.** The maintainer accepted the
 [snapshot portability synthesis](rfc_snapshot_portability_v0_2_3_synthesis.md).

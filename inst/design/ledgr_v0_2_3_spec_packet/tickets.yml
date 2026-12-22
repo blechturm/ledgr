@@ -10966,7 +10966,7 @@ cuts:
   - id: 52
     name: "Recover the strategy that ran and reuse declared R helpers"
     cut: "2026-12-22"
-    status: "in_progress"
+    status: "paused"
     pause: >-
       Paused by the maintainer after WS85 round 1 on 2026-12-22.
       The maintainer accepted the corrected [reproducibility synthesis](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md)
@@ -10975,7 +10975,8 @@ cuts:
       Resumed 2026-12-22 by the maintainer for revised WS85 only.
       Paused again after WS85 round 4. The maintainer authorised a
       bounded third correction for C1 and fresh focused verification
-      on 2026-12-22. No activation or WS86.
+      on 2026-12-22. Paused after WS85 round 5 for maintainer
+      disposition of D1 before any fourth correction. No activation or WS86.
     revision: "4, patched and accepted 2026-12-22 on release/v0.3.0, product baseline 28d8053d"
     accepted: >-
       The maintainer accepted the patched Cut 52 plan on 2026-12-22 at
@@ -12832,7 +12833,7 @@ workstreams:
   - id: 85
     name: "Prove ordinary strategy admission and freeze the comparison"
     cut: 52
-    status: "in_progress"
+    status: "paused"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3375 and before workstream 86", reason: "Separate MASK-1 and SOURCE-1 witnesses, safe lookup and round trips, admissible corpus, immutable oracles and executable timing controls before activation."}
@@ -12856,6 +12857,10 @@ workstreams:
       Confirmed C1 in five installed cases including two direct option
       reads. The maintainer authorised correction 3 for lexical
       shadowing and replacement targets, retaining the existing contract.
+      Round 5, fresh Claude CLI Fable 5.2 high, 745cc1d6 and 45531e70,
+      CHANGES_REQUIRED in [ws85_close_review_5.md](ws85_close_review_5.md).
+      All five C1 cases closed. Confirmed D1 for locally rebound
+      function, dollar and slot operators. Await maintainer disposition.
     before_activation: >-
       Before LDG-3377 conversion obtain maintainer disposition of the 48
       classified cases in corpus-85-r4.csv and the test limits in the
@@ -12866,10 +12871,12 @@ workstreams:
       maintainer disposition. Do not silently extend the rule. Keep the
       seven same-ID restart controls and the overlapping observer.
       See round 4 for non-builtin calls, indirect control rebinding and
-      dependence on R's builtin table. Attribute the observed internal
-      scope increase (170 to 245 microseconds between separate component
-      runs, noise uncalibrated) in preflight and construction. No public
-      regression conclusion from this comparison.
+      dependence on R's builtin table. Attribute internal scope
+      (170, 245, 231 microseconds), quotation (629 to 875) and signal
+      inner (1083 to 1304) in preflight and construction. Separate
+      component runs, noise uncalibrated. Round 5 reviewed the single
+      slower formula pair and offsets. Keep the integrated gates.
+      No public regression conclusion from this comparison.
   - id: 86
     name: "Bind effective execution to every durable identity"
     cut: 52
@@ -23926,7 +23933,7 @@ tickets:
   - id: "LDG-3373"
     title: "Freeze base oracles and the strict timing protocol"
     workstream: 85
-    status: "in_progress"
+    status: "paused"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -24015,7 +24022,7 @@ tickets:
   - id: "LDG-3374"
     title: "Resolve real bindings before reading them and refuse hidden inputs"
     workstream: 85
-    status: "in_progress"
+    status: "paused"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3373"]
@@ -24104,10 +24111,12 @@ tickets:
         Correction 3 at 745cc1d6 refuses all five C1 cases, retains
         genuine quotation and passed 1068 expectations in the same five
         topics plus the boundary, frozen and economic checks.
+        The other 13 topics passed 1787 expectations. Round 5 D1
+        remains open. See ws85_close_review_5.md for three live cases.
   - id: "LDG-3375"
     title: "Verify executable source and freeze provider evidence"
     workstream: 85
-    status: "in_progress"
+    status: "paused"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3374"]
