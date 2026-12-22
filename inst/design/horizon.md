@@ -39,10 +39,42 @@ The [roadmap](ledgr_roadmap.md#next-release) sets scope. The
 H numbers identify notes independently of the macro plan's inventory codes.
 The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
-records H101–H109 separately. The dated ML4T links illustrate that engine’s
+records H101–H112 separately. The dated ML4T links illustrate that engine’s
 approach to the questions raised for ledgr.
 
 ## Open
+
+<a id="h112"></a>
+### 2026-12-21 [infrastructure] Detect same-version research package changes
+
+Could ledgr recognize a locally rebuilt package whose version did not
+change, including an edit to a private callee? Compare what a researcher
+can establish from a source revision, build metadata or a content check
+across machines and workers. A single exported function misses private
+dependencies. What would work without embedding package source or promising
+environment parity? [D4](rfc/rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md#d4-require-exact-direct-research-package-versions)
+requires direct versions and disclosure of this limit for v0.3.0.
+
+<a id="h111"></a>
+### 2026-12-21 [research] Repeated-seed studies
+
+How could a researcher repeat a stochastic experiment over a declared set
+of seeds and inspect the distribution of outcomes without losing the run
+behind each observation? Distinguish variability across realizations from
+selection across parameter candidates. How should failed repeats, pairing,
+selection and promotion be reported so that picking a lucky seed is visible?
+See [shared draws](#h110).
+
+<a id="h110"></a>
+### 2026-12-21 [research] Common random numbers across candidates
+
+When would it help to give different parameter candidates the same random
+inputs for paired comparisons? Equal seeds alone can misalign draws when
+strategies branch, skip pulses or use different calendars. Consider how a
+researcher would declare the pairing, tell when it holds and distinguish
+paired results from independent replications. [D3](rfc/rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md#d3-separate-evidence-identity-from-random-draws)
+keeps candidate-specific draws for v0.3.0. [Ambient RNG detection](#h086)
+is a separate question.
 
 <a id="h109"></a>
 ### 2026-12-21 [research] External feedback and university teaching

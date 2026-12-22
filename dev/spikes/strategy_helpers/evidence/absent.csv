@@ -1,0 +1,6 @@
+"id","version","inspected","tier_warning","old","reused","fresh","status","same_source","same_config","same_results"
+"inline","absent",TRUE,FALSE,"2/2/1","2/2/1","2/2/1","DONE",TRUE,TRUE,TRUE
+"list_call","absent",TRUE,TRUE,"2/2/1","ledgr_strategy_tier3","ledgr_strategy_tier3","",NA,NA,NA
+"package_call","absent",TRUE,TRUE,"2/2/1","2/2/1","ledgr_strategy_error","FAILED",NA,NA,NA
+"package_fit","absent",TRUE,TRUE,"56/49/14/14/6/4/1/2/18/15/5","56/49/14/14/6/4/1/2/18/15/5","ledgr_strategy_error","FAILED",NA,NA,NA
+"masked","absent",TRUE,FALSE,"2","2","1","DONE",TRUE,TRUE,FALSE

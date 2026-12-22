@@ -1,0 +1,3 @@
+"a","b","same_source","same_config","same_results"
+"inline","slower",FALSE,FALSE,FALSE
+"inline","package_call",FALSE,FALSE,TRUE

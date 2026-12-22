@@ -1,0 +1,11 @@
+"id","tier","symbol","worker","registered","qty","equity","package_recorded","helper_body"
+"inline","tier_1","","",TRUE,"2/2/1",10001.124141686,FALSE,TRUE
+"slower","tier_1","","",TRUE,"1/1/1",10000.5545935718,FALSE,TRUE
+"sourced","tier_3","move_book","",FALSE,"ledgr_strategy_tier3",NA,NA,NA
+"captured","tier_3","move_it","",FALSE,"ledgr_strategy_tier3",NA,NA,NA
+"list_call","tier_2","","",TRUE,"2/2/1",10001.124141686,FALSE,FALSE
+"package_call","tier_2","","booktoolsprobe",TRUE,"2/2/1",10001.124141686,FALSE,FALSE
+"schur","tier_3","fit_blocks","",FALSE,"ledgr_strategy_tier3",NA,NA,NA
+"package_fit","tier_2","","booktoolsprobe",TRUE,"56/49/14/14/6/4/1/2/18/15/5",10032.6801398952,FALSE,FALSE
+"mutable","tier_3","","",FALSE,"ledgr_strategy_tier3",NA,NA,NA
+"masked","tier_1","","",TRUE,"2",10001.0725361916,FALSE,FALSE

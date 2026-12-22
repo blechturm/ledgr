@@ -1,0 +1,4 @@
+"id","qty","end","same_config","same_source","same_audit_strategy","mismatched","warnings"
+"unchanged","1",1007,TRUE,TRUE,TRUE,"",""
+"changed_capture","2",1014,FALSE,TRUE,TRUE,"",""
+"changed_body","3",1021,FALSE,FALSE,FALSE,"strategy_hash","ledgr_promote_identity_mismatch"

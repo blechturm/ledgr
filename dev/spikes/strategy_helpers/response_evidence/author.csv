@@ -1,0 +1,17 @@
+"id","functions","variables","tier","packages","qty","end"
+"assign_weights","{/<-/c","","tier_1","","2",1014
+"assign_signal","{/<-/c","","tier_1","","2",1014
+"local_value","{/<-/c","","tier_1","","2",1014
+"default","{/<-/c/weights","","tier_1","","2",1014
+"local_fn","$/*/{/<-/c","","tier_1","","2",1014
+"qualified","::/c","","tier_1","","1",1007
+"attached_lag","[/c/lag","","tier_1","","1",1007
+"qualified_lag","::/[/c","","tier_2","dplyr","1",1007
+"attached_set",":/c/length/setdiff","","tier_1","","3",1021
+"captured_gamma","*/c","gamma","tier_1","","2",1014
+"captured_pi","c/floor","pi","tier_1","","2",1014
+"string","{/<-/c","threshold","tier_1","","2",1014
+"plain","c","threshold","tier_2","","2",1014
+"operator","$/%in%/+/as.numeric/c","","tier_1","","1",1007
+"precise","+/>/as.numeric/c","","tier_1","","2",1014
+"rounded","+/>/as.numeric/c","","tier_1","","1",1007

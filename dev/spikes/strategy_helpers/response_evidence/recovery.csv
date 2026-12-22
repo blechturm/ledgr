@@ -1,0 +1,17 @@
+"id","tier","warning","original","recovered","same_source","same_config"
+"assign_signal","tier_1",FALSE,"2","ledgr_strategy_error",NA,NA
+"assign_weights","tier_1",FALSE,"2","ledgr_strategy_error",NA,NA
+"attached_lag","tier_1",FALSE,"1","2",TRUE,TRUE
+"attached_set","tier_1",FALSE,"3","3",TRUE,TRUE
+"captured_gamma","tier_1",FALSE,"2","ledgr_strategy_error",NA,NA
+"captured_pi","tier_1",FALSE,"2","3",TRUE,FALSE
+"default","tier_1",FALSE,"2","1",TRUE,TRUE
+"local_fn","tier_1",FALSE,"2","2",TRUE,TRUE
+"local_value","tier_1",FALSE,"2","ledgr_strategy_error",NA,NA
+"operator","tier_1",FALSE,"1","2",TRUE,TRUE
+"plain","tier_2",TRUE,"2","ledgr_strategy_tier3",NA,NA
+"precise","tier_1",FALSE,"2","1",TRUE,TRUE
+"qualified","tier_1",FALSE,"1","1",TRUE,TRUE
+"qualified_lag","tier_2",TRUE,"1","1",TRUE,TRUE
+"rounded","tier_1",FALSE,"1","1",TRUE,TRUE
+"string","tier_1",FALSE,"2","ledgr_strategy_error",NA,NA

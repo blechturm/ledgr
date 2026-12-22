@@ -76,6 +76,12 @@ Windows and Ubuntu WSL passed on one host. [WS11](macro_plan.md#ws11-portability
 repeats with helpers. [WS13](macro_plan.md#ws13-portability) verifies the
 handoff on a second machine.
 
+The [helper bundles RFC](../rfc/README.md#strategy-helper-bundles) closed
+on 2026-12-22. [Cut 52](tickets.yml) revision 3 includes the four accepted
+patches from the [final review](cut_review_52_rereview_2.md). The maintainer
+accepted the cut on 2026-12-22 and delegated intermediate workstream
+acceptance. Implementation and verification are in progress.
+
 ## Start here
 
 - [Tickets](tickets.yml) for current status, decisions, reviews and evidence.

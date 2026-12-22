@@ -19,6 +19,8 @@ and adds a recorded PMwR slice to WS3.
 scope and reusable R functions in WS11–13.
 [Revision 37](#revision-37) adds the package-wide inspection and reporting
 UX audit to WS11 and its teaching follow-up to WS12.
+[Revision 38](#revision-38) records the helper decisions and the requirement
+to prevent speed regressions in Cut 52.
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -171,6 +173,8 @@ decision and keeps portability and reusable helpers in v0.3.0.
 
 [Revision 37](#revision-37) (2026-12-21) adds the inspection audit before
 the public API is frozen.
+[Revision 38](#revision-38) (2026-12-22) records the accepted helper design
+and the Cut 52 performance requirement.
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
@@ -316,7 +320,7 @@ and do not allocate ticket or workstream numbers.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks. [Cut 51](tickets.yml) delivered the [portability repair](#ws11-portability). Repeat the handoff with helpers before freeze. Resolve the separate [helper bundles RFC](#ws11-helpers) and deliver it through a reviewed cut. Complete the [inspection and reporting audit](#ws11-inspection-reporting), decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
+| D. Research workflow and public API | Complete WS11's six tasks. [Cut 51](tickets.yml) delivered the [portability repair](#ws11-portability). Repeat the handoff with helpers before freeze. Implement [Cut 52](tickets.yml) to deliver the accepted [helper design](#ws11-helpers) without speed regressions. Complete the [inspection and reporting audit](#ws11-inspection-reporting), decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. Run [revision 35](#revision-35)'s PMwR slice with these measurements and again on the frozen build. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation, onboarding and marketing | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute the handoff and helper examples and obtain the maintainer's cold read. |
@@ -993,15 +997,86 @@ before cutting that change. Record the reason if no RFC is needed.
 
 <a id="ws11-helpers"></a>
 
-**U3 and R4. Reusable R functions.** Cut 50 preflight accepted an inline
-helper, refused a sourced function called by name and a captured function,
-and classified an external package call as Tier 2. Repeat those checks
-with a transition function and a substantial estimator such as Schur.
-Record where ordinary composition breaks down and what a package adds.
-Use that evidence in the [helper RFC](../rfc/README.md#strategy-helper-bundles).
-The outcome is committed. The interface still requires an accepted design.
+**U3 and R4. Reusable R functions.** The [Cut 51 probe](../../../dev/spikes/strategy_helpers/probe_findings.md)
+repeated the Cut 50 checks with a transition function and a Schur-complement
+estimator. Sourced names failed preflight. Package calls worked with matching
+installations. Changing a private function changed purchases under the old
+identity. The [helper RFC](../rfc/README.md#strategy-helper-bundles) opened
+on 2026-12-21. The maintainer accepted the framing of the [Type 2 response](../rfc/rfc_strategy_helper_bundles_v0_2_3_response.md)
+to [seed v1](../rfc/rfc_strategy_helper_bundles_v0_2_3_seed.md) that day.
+Following [stage 4](../rfc/rfc_strategy_helper_bundles_v0_2_3_response_review.md),
+the maintainer accepted one readable source block for inspection on 2026-12-21.
+The maintainer accepted the [first charter review](../../../dev/spikes/strategy_helpers/charter_review.md)
+framing, [composition charter revision 2](../../../dev/spikes/strategy_helpers/charter_v2.md)
+and the [focused re-review](../../../dev/spikes/strategy_helpers/charter_v2_review.md)
+framing on 2026-12-21. The [spike](../../../dev/spikes/strategy_helpers/composition/README.md)
+preserved the transition pair's behavior in two callers through a nested
+edit, fresh recovery and workers. Removing the private scope changed trades.
+The maintainer accepted the [independent review](../../../dev/spikes/strategy_helpers/composition/review.md)
+framing on 2026-12-21. [Seed v2](../rfc/rfc_strategy_helper_bundles_v0_2_3_seed_v2.md)
+proposes one composed function. The [additional Type 2 response](../rfc/rfc_strategy_helper_bundles_v0_2_3_response_v2.md)
+is provisional and based on a summary only. The maintainer's [Stage 6 decisions](../rfc/rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md)
+replace the seed's implicit data exception and source-based walk-forward draws.
+They require exact direct research package versions for execution, readable
+source once per saved sweep and a separate path to finish verified publication
+without executing code. [Stage 8](../rfc/rfc_strategy_helper_bundles_v0_2_3_final_review.md)
+found seven issues in the first draft. The maintainer accepted the
+[focused Type 2 framing](../rfc/rfc_strategy_helper_bundles_v0_2_3_response_v3.md)
+and [D7–D9](../rfc/rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions_v2.md)
+on 2026-12-21. Keep signal wrappers recoverable. Promotion uses the supplied
+experiment's strategy and preserves the first selection audit. Recover
+saved strategy code separately through explicit trust.
+[Independent verification](../rfc/rfc_strategy_helper_bundles_v0_2_3_final_review_v2.md) of
+[revision 2](../rfc/rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md)
+returned **PASS_AFTER_PATCHES**. The maintainer accepted the review framing,
+revision 2 and [U1–U3](../rfc/rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md#helper-decisions-u1-u3)
+on 2026-12-22. The RFC is closed. Verified empty-prefix recovery returns
+opening positions and empty series. Draw coordinates use strategy and feature
+parameters and exclude wrapper quantities. Count `ledgr_sweep_strategy()` in WS11b.
 
-After the decision, demonstrate two strategies reusing an explicitly
+[Cut 52](tickets.yml) was accepted on 2026-12-22. The maintainer requires **no
+speed regressions**. For this cut the measurement cannot wait for milestone
+timing under rule 16. WS9 supplies paired evidence before close and retains
+the integrated release measurements. Keep the memory limits separate.
+Repeat the closed-file handoff with helpers, including a sweep-only copy.
+WS12 teaches both workflows and WS13 repeats them independently on a second
+host using the installed package and rendered instructions.
+The causal estimator and wider WS11 checks remain due.
+
+<a id="ws11-mask-1"></a>
+
+**MASK-1. Tier 1 function masking. Open correctness obligation, 2026-12-21.**
+WS11 owns this defect separately within the helper cycle. The unbundled
+[reproducer](../rfc/rfc_strategy_helper_bundles_v0_2_3_seed.md#mask-1) bought two shares locally and one
+after trusted recovery under the same hashes. Serial and two-worker sweeps
+also diverged. Cut 52 must apply S2 and S18 separately and require
+independent evidence of correction before the v0.3.0 freeze even if bundle
+scope changes. Use a strategy without helpers declared. Check actual bindings
+at admission, fresh workers and fresh execution after recovery. Ambiguous
+calls must refuse before side effects. Keep valid unmasked, qualified and
+local definitions working. Reusing an existing completed ID proves no replay.
+The [stage 4 probe](../../../dev/spikes/strategy_helpers/response_review_findings.md)
+extends the evidence to attached packages, operators, defaults, same-name
+assignments and value captures. Check active and lazy bindings without
+triggering them.
+
+<a id="ws11-source-1"></a>
+
+**SOURCE-1. Numeric source precision. Open finding, 2026-12-21.**
+[Distinct strategies](../../../dev/spikes/strategy_helpers/response_evidence/literals.csv)
+bought two shares and one with identical stored text and run config hashes.
+Same-ID reuse returned the first result for the second request. Trusted
+recovery changed the first trade. Cut 52 must prove lossless source round
+trips and retain the unbundled reproduction independently of MASK-1.
+
+**Promotion audit. Open finding, 2026-12-21.**
+A [changed Tier 2 capture](../../../dev/spikes/strategy_helpers/response_evidence/promotion.csv)
+changed the promoted trade without warning. [D2 and D3](../rfc/rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md#d2-refuse-implicit-user-data-consistently)
+require refusal of that capture at admission and a separate audit witness
+for different valid experiments. Keep execution identity distinct from
+the inputs that determine [walk-forward draws](../../../dev/spikes/strategy_helpers/response_evidence/walk.csv).
+
+**Bundle checks.** Demonstrate two strategies reusing an explicitly
 declared bundle. Change a nested function and remove the author's script.
 Check that old code remains inspectable, changes to effective code affect
 identity and fresh sessions and workers use the intended definitions.
@@ -2865,6 +2940,18 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-38"></a>
+
+### Revision 38, 2026-12-22
+
+The maintainer accepted [helper synthesis revision 2](../rfc/rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md)
+and all three [remaining decisions](../rfc/rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md#helper-decisions-u1-u3).
+[WS11](#ws11-helpers) retains the correctness and handoff evidence.
+The maintainer requires no speed regressions in this work. [Cut 52](tickets.yml)
+retains the 1.000 target and uses measured noise for each comparable
+operation. Investigate every slowdown and block any confirmed regression.
+Rule 16 continues to govern other work.
+
 <a id="revision-37"></a>
 
 ### Revision 37, 2026-12-21
@@ -3280,7 +3367,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 37](#revision-37). Credit accepted closeouts for completed work
+[revision 38](#revision-38). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
@@ -3295,8 +3382,9 @@ and refresh evidence whose inputs changed.
   The H10 decision is recorded in [Cut 50](tickets.yml). Resolve findings from the six workflows.
   Demonstrate the [portable handoff](#ws11-portability) without the original
   path and refusal of mismatched reconstruction without changing results.
-  Deliver [reusable R functions](#ws11-helpers) with the accepted identity
-  and recovery checks. Complete the [inspection audit](#ws11-inspection-reporting)
+  Close the [Tier 1 masking defect](#ws11-mask-1) independently. Deliver
+  [reusable R functions](#ws11-helpers) with the accepted identity and
+  recovery checks. Complete the [inspection audit](#ws11-inspection-reporting)
   and record the RFC disposition. Record C3 placement and C10 boundary
   decisions and close justified API repairs and the M1 audit.
 - **Integrated evidence.** Freeze the v0.3.0 product and formats, rebuild

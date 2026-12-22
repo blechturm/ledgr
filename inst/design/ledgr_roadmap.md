@@ -153,8 +153,14 @@ Teach sourcing a trusted script locally, explicitly bundling its functions
 and inspecting them with a stored result. Teach a small personal R package
 as a separate progression, including package source and version management.
 A package is optional. The [helper RFC](rfc/README.md#strategy-helper-bundles)
-must settle the interface, identity and recovery rules before implementation.
+closed on 2026-12-22. [Cut 52](ledgr_v0_2_3_spec_packet/tickets.yml) is in progress
+covering admission, identity, reusable helpers and trusted recovery from
+runs and saved sweeps. Require unchanged economics for unchanged admitted
+behaviour and seeds, and no speed regressions before closing the cut.
 No automatic script execution or capture of the user's session is implied.
+[WS11 tracks MASK-1](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-mask-1)
+separately in this cycle. Resolve the Tier 1 function masking defect before
+freeze, including for strategies that declare no helpers.
 
 <a id="inspection-reporting-ux"></a>
 **Package-wide inspection and reporting UX audit (maintainer, 2026-12-21).**
@@ -360,8 +366,9 @@ credits with ledger reconstruction. The first independent exercises informed
 [WS11](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-portability).
 [Cut 51](ledgr_v0_2_3_spec_packet/tickets.yml) closed on 2026-12-21.
 It made embedded runs independent of the original path and verified recovery
-against the recorded snapshot. Helper bundles and the remaining workflow
-checks are still due.
+against the recorded snapshot. The [helper design](#reusable-r-functions)
+was accepted on 2026-12-22. [Cut 52](ledgr_v0_2_3_spec_packet/tickets.yml)
+was accepted with the review patches. The remaining research workflow checks are still due.
 
 ## Later direction
 

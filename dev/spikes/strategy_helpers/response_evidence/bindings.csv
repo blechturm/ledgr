@@ -1,0 +1,3 @@
+"kind","active","lazy","reads_after_flags","reads_after_preflight","tier"
+"active",TRUE,FALSE,0,1,"tier_3"
+"lazy",FALSE,TRUE,0,1,"tier_3"
