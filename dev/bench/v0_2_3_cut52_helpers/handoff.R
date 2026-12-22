@@ -1,0 +1,196 @@
+# WS87. Rscript --vanilla handoff.R <empty scratch directory> write|read|ascii
+# Fresh installed processes in order. The author alone has package version 1.
+library(ledgr)
+args <- commandArgs(TRUE)
+box <- normalizePath(args[1], winslash = "/", mustWork = TRUE)
+mode <- match.arg(args[2], c("write", "read", "ascii"))
+marker <- file.path(box, "pulse")
+hook <- file.path(box, "loaded")
+script <- file.path(box, "research.R")
+original <- file.path(box, "author.duckdb")
+moved <- file.path(box, "recipient.duckdb")
+make <- function(fn) ledgr_experiment(s, fn, opening = ledgr_opening(1000), cost_model = ledgr_cost_zero())
+plain <- function(ctx, params) c(AAA = params$goal)
+private <- function(ctx, params) c(AAA = ws87research::size(params$goal))
+lib <- .libPaths()
+install <- function(v) {
+  path <- file.path(box, paste0("v", v))
+  pkg <- file.path(path, "src")
+  stopifnot(dir.create(file.path(pkg, "R"), recursive = TRUE))
+  writeLines(c("Package: ws87research", paste0("Version: ", v, ".0"),
+    "Title: Probe", "Description: Disposable research function.", "License: MIT",
+    "Author: Probe", "Maintainer: Probe <probe@example.org>"), file.path(pkg, "DESCRIPTION"))
+  writeLines("export(size)", file.path(pkg, "NAMESPACE"))
+  writeLines(c(sprintf(".onLoad <- function(...) file.create(%s)", deparse(hook)),
+    sprintf("size <- function(x) x * %d", v)), file.path(pkg, "R", "size.R"))
+  status <- system2(file.path(R.home("bin"), "R"), c("CMD", "INSTALL", "--no-test-load",
+    "--no-help", "-l", shQuote(path), shQuote(pkg)), stdout = TRUE, stderr = TRUE)
+  if (!is.null(attr(status, "status"))) stop(paste(status, collapse = "\n"))
+  .libPaths(c(path, lib))
+}
+if (mode == "write") {
+  install(1L)
+  px <- as.numeric(10:18)
+  bars <- data.frame(instrument_id = "AAA", ts_utc = ledgr_utc("2020-01-01 16:00:00") + 86400 * 0:8,
+    open = px, high = px, low = px, close = px, volume = 10000)
+  s <- ledgr_snapshot_from_df(bars, snapshot_id = "fixture", db_path = original)
+  sentinel <- eval(substitute(function(ctx, params) {
+    file.create(PATH)
+    c(AAA = params$goal)
+  }, list(PATH = marker)))
+  provider <- function(ctx, params) { plot; c(AAA = params$goal) }
+  unicode <- function(ctx, params) { "caf\u00e9"; c(AAA = params$goal) }
+  defs <- list(plain = plain, private = private, sentinel = sentinel, provider = provider,
+    unicode = unicode, signal = ledgr_signal_strategy(function(ctx) "LONG", long_qty = 2))
+  saveRDS(make(private), file.path(box, "experiment.rds"))
+  for (id in names(defs)) {
+    sw <- ledgr_sweep(make(defs[[id]]), data.frame(goal = 1:2), seed = 41L, stop_on_error = TRUE)
+    ledgr_sweep_save(sw, s, id)
+  }
+  stopifnot(file.exists(marker), file.exists(hook), file.remove(marker, hook))
+  # Plant coherent text changes, including in compact row evidence. Neither
+  # an integrity failure nor a stale child digest can explain a refusal.
+  con <- ledgr:::get_connection(s)
+  writeLines(sprintf("file.create(%s)", deparse(marker)), script)
+  wrong <- sprintf("source(%s)", deparse(script))
+  changes <- list(broken = "function(", extra = paste("function(ctx, params) 1;", wrong),
+    effect = wrong, controls = "bad\033[31m\r\a\t\177", badprovider = "function(")
+  for (id in names(changes)) {
+    ledgr_sweep_save(ledgr_sweep(make(plain), data.frame(goal = 1:2), seed = 41L), s, id)
+    old <- DBI::dbGetQuery(con, "SELECT strategy_identity_json FROM sweeps WHERE sweep_id=?", params = list(id))
+    data <- ledgr:::ledgr_json_read_config(old$strategy_identity_json)
+    before <- data$identity
+    data$record$text_hash <- digest::digest(changes[[id]], algo = "sha256")
+    if (id == "badprovider") data$record$providers <- list(median = "utils")
+    data$identity <- ledgr:::ledgr_strategy_identity(data$record)
+    DBI::dbExecute(con, "UPDATE sweeps SET strategy_source=?, strategy_identity_json=?,
+      execution_assumptions_json=replace(execution_assumptions_json,?,?) WHERE sweep_id=?",
+      params = list(changes[[id]], ledgr:::ledgr_json_write_canonical_v2(data), before$digest, data$identity$digest, id))
+    for (field in c("digest", "text_hash", "providers")) {
+      key <- function(x) if (field == "digest") x$digest else x$components[[field]]
+      needle <- function(x) paste0('"', field, '":"', key(x), '"')
+      if (field == "digest") needle <- key
+      DBI::dbExecute(con, "UPDATE sweep_candidates SET provenance_json=replace(provenance_json,?,?) WHERE sweep_id=?",
+        params = list(needle(before), needle(data$identity), id))
+    }
+  }
+  ledgr_snapshot_close(s)
+  stopifnot(file.rename(original, moved))
+  cat("WRITE PASS\n")
+  quit("no")
+}
+s <- ledgr_snapshot_open(moved, "fixture")
+refuse <- function(expr, cls) {
+  err <- tryCatch({force(expr); NULL}, error = identity)
+  if (!inherits(err, cls)) stop("Expected ", cls, ", got ", paste(class(err), collapse = "/"), ": ", err$message)
+}
+if (mode == "ascii") {
+  stopifnot(!l10n_info()[["UTF-8"]])
+  for (reader in list(ledgr_run_strategy, ledgr_sweep_strategy)) {
+    stopifnot(reader(s, "unicode")$hash_verified, reader(s, "plain", TRUE)$hash_verified)
+    refuse(reader(s, "unicode", TRUE), "ledgr_strategy_encoding_unsupported")
+  }
+  ledgr_snapshot_close(s)
+  cat("ASCII PASS\n")
+  quit("no")
+}
+ns <- asNamespace("ledgr")
+targets <- c("strategy_parse_definition", "strategy_build", "strategy_requirements",
+             "strategy_verify_providers", "call_strategy_fn", "fold_envelope")
+counts <- setNames(integer(length(targets)), targets)
+for (name in targets) {
+  invisible(trace(paste0("ledgr_", name), where = ns, print = FALSE,
+    tracer = substitute(counts[k] <<- counts[k] + 1L, list(k = name))))
+}
+con <- ledgr:::get_connection(s)
+stopifnot(!nrow(DBI::dbGetQuery(con, "SELECT * FROM runs")), !length(find.package("ws87research", quiet = TRUE)))
+ids <- ledgr_sweep_list(s)$sweep_id
+stopifnot(length(ids) == 11L)
+picks <- list()
+for (id in ids) {
+  sw <- ledgr_sweep_open(s, id)
+  info <- ledgr_sweep_strategy(s, id)
+  shown <- capture.output(print(info))
+  invisible(capture.output(print(sw)))
+  picks[[id]] <- ledgr_candidate(sw[order(-sw$total_return), ], 1L)
+  stopifnot(info$hash_verified, is.null(info$strategy_function), sum(shown == "Stored source:") == 1L)
+  if (id == "controls") stopifnot(any(grepl("\\x1b", shown, fixed = TRUE)), !any(grepl("[[:cntrl:]]", shown)))
+}
+stopifnot(all(counts == 0L), !file.exists(marker), !file.exists(hook))
+print(counts)
+refuse(ledgr_sweep_strategy(s, "private", TRUE), "ledgr_strategy_version_mismatch")
+refuse(ledgr_sweep_strategy(s, "badprovider", TRUE), "ledgr_strategy_provider_unavailable")
+stopifnot(counts[1] == 0L)
+for (id in c("broken", "extra", "effect")) {
+  refuse(ledgr_sweep_strategy(s, id, TRUE),
+    if (id == "effect") "ledgr_strategy_not_function" else "ledgr_strategy_parse_failed")
+}
+stopifnot(counts[1] == 3L, counts[2] == 0L, !file.exists(marker))
+cat("PASSIVE AND PRE-EVALUATION REFUSALS PASS\n")
+for (id in c("plain", "unicode", "signal", "sentinel")) {
+  recovered <- ledgr_sweep_strategy(s, id, TRUE)
+  ex <- make(recovered$strategy_function)
+  stopifnot(!file.exists(marker), identical(ex$strategy_admission$source, recovered$strategy_source_text),
+    identical(ex$strategy_admission$record, recovered$strategy_record),
+    identical(ex$strategy_admission$identity$digest, recovered$strategy_identity))
+  close(ledgr_run(ex, params = list(goal = 2L), run_id = id))
+  if (id == "sentinel") stopifnot(file.exists(marker), file.remove(marker))
+  before <- counts
+  inspect <- ledgr_run_strategy(s, id)
+  invisible(capture.output(print(inspect)))
+  stopifnot(identical(counts, before), !file.exists(marker))
+  trusted <- ledgr_run_strategy(s, id, TRUE)
+  stopifnot(identical(trusted$strategy_identity, recovered$strategy_identity), !file.exists(marker),
+    counts[1] == before[1]+1L, counts[2] == before[2]+1L, identical(counts[5:6], before[5:6]))
+  if (id == "sentinel") {
+    trusted$strategy_function(NULL, list(goal = 1))
+    stopifnot(file.exists(marker), file.remove(marker))
+  }
+}
+promote <- function(ex, pick, id, differences, qty) {
+  before <- counts
+  n <- 0L
+  bt <- withCallingHandlers(ledgr_promote(ex, pick, id), warning = function(w) {
+    stopifnot(inherits(w, "ledgr_promote_identity_mismatch"))
+    n <<- n + 1L
+    invokeRestart("muffleWarning")
+  })
+  on.exit(close(bt))
+  audit <- ledgr_promotion_context(bt)$identity_check
+  stopifnot(n == as.integer(length(differences) > 0L), identical(differences, audit$strategy_differences),
+    identical(audit$selected_strategy$digest, pick$provenance$strategy_hash),
+    identical(audit$executed_strategy$digest, ledgr_run_strategy(s, id)$strategy_identity),
+    identical(counts[1:2], before[1:2]), counts[5] > before[5], counts[6] == before[6]+1L,
+    identical(bt$config$engine$seed, pick$execution_seed), identical(ledgr_results(bt, "fills")$qty, qty))
+}
+b <- make(plain)
+promote(b, picks$plain, "equal", character(), 2)
+promote(b, picks$private, "missing-a", c("requirements", "text_hash"), 2)
+promote(b, picks$effect, "malformed-a", "text_hash", 2)
+promote(b, picks$sentinel, "silent-a", "text_hash", 2)
+stopifnot(!file.exists(hook), !file.exists(marker), !"ws87research" %in% loadedNamespaces())
+refuse(make(private), "ledgr_strategy_version_mismatch")
+prior <- readRDS(file.path(box, "experiment.rds"))
+prior$snapshot <- s
+refuse(ledgr_promote(prior, picks$plain, "missing-b"), "ledgr_strategy_version_mismatch")
+stopifnot(!nrow(DBI::dbGetQuery(con, "SELECT * FROM runs WHERE run_id='missing-b'")))
+install(2L)
+b2 <- make(private)
+stopifnot(file.exists(hook))
+refuse(ledgr_sweep_strategy(s, "private", TRUE), "ledgr_strategy_version_mismatch")
+promote(b2, picks$plain, "empty-a", c("requirements", "text_hash"), 4)
+promote(b2, picks$private, "version-only", "requirements", 4)
+# Same R text with base::plot in place of graphics::plot. Construct
+# the prior verified environment through the trusted binding path.
+p <- ledgr_sweep_strategy(s, "provider")
+stopifnot(identical(p$strategy_record$providers, list(plot = "graphics")))
+fn <- function(ctx, params) { plot; c(AAA = params$goal) }
+environment(fn) <- new.env(parent = baseenv())
+attr(environment(fn), "ledgr_providers") <- list()
+b3 <- make(fn)
+promote(b3, picks$provider, "provider-only", "providers", 2)
+stopifnot(!file.exists(marker))
+source(script)
+stopifnot(file.exists(marker), file.remove(marker))
+ledgr_snapshot_close(s)
+cat("RECOVERY AND PROMOTION PASS\n")

@@ -29,8 +29,9 @@ promotion must opt into cross-snapshot execution with \code{FALSE}.}
 A committed \code{ledgr_backtest}.
 }
 \description{
-Replays a selected sweep candidate through \code{ledgr_run()} so the result becomes
-a durable experiment-store run artifact.
+Evaluate the selected inputs under the supplied experiment. Its strategy,
+signal quantities, schedule, features and opening apply. Only its research
+packages are required. The selection supplies the quantity-step policy.
 }
 \details{
 \code{ledgr_promote()} commits a selected sweep candidate by calling

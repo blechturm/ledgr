@@ -2,9 +2,12 @@
 % Please edit documentation in R/strategy-extract.R
 \name{ledgr_run_strategy}
 \alias{ledgr_run_strategy}
-\title{Extract stored strategy source for a run}
+\alias{ledgr_sweep_strategy}
+\title{Inspect or recover a strategy from a run or saved sweep}
 \usage{
 ledgr_run_strategy(snapshot, run_id, trust = FALSE)
+
+ledgr_sweep_strategy(snapshot, sweep_id, trust = FALSE)
 }
 \arguments{
 \item{snapshot}{A sealed \code{ledgr_snapshot} object. Use
@@ -18,11 +21,13 @@ only. If \code{TRUE}, verify the stored source hash before parsing/evaluating
 the source into a function object. Hash verification proves stored-text
 identity, not safety. Stored source hash mismatches abort even when
 \code{trust = FALSE}.}
+
+\item{sweep_id}{Saved sweep identifier.}
 }
 \value{
 A \code{ledgr_extracted_strategy} object, a list with fields:
 \describe{
-\item{run_id}{Run identifier.}
+\item{run_id, sweep_id}{The requested identifier, named for its store record.}
 \item{strategy_source_text}{Stored strategy source text, or \code{NA} if no
 source is available.}
 \item{strategy_source_hash}{Stored source hash, or \code{NA} if unavailable.}
@@ -30,8 +35,8 @@ source is available.}
 \item{strategy_components}{Hashes of its individual components.}
 \item{strategy_record}{Kind, text hash, bindings, direct package
 requirements, rule versions and any signal quantities.}
-\item{strategy_params}{Decoded strategy parameter list.}
-\item{strategy_params_hash}{Stored strategy parameter hash.}
+\item{strategy_params}{Decoded run parameters. Sweep parameters belong to each candidate.}
+\item{strategy_params_hash}{Stored run parameter hash.}
 \item{strategy_schedule}{Verified canonical schedule declaration, or
 \code{NULL} for an unscheduled run. To rebuild the run, pass this field to
 \code{\link[=ledgr_experiment]{ledgr_experiment()}} as \code{schedule = strategy_schedule}.}
@@ -39,8 +44,8 @@ requirements, rule versions and any signal quantities.}
 \item{strategy_type}{Stored strategy type.}
 \item{strategy_source_capture_method}{How source was captured.}
 \item{R_version}{R version recorded with the run.}
-\item{ledgr_version}{ledgr version recorded with the run.}
-\item{dependency_versions}{Decoded dependency-version metadata.}
+\item{ledgr_version}{ledgr version recorded with the run or sweep.}
+\item{dependency_versions}{Decoded run dependency-version metadata.}
 \item{trust}{Whether trusted recovery was requested.}
 \item{hash_verified}{Whether stored source matched its stored hash.}
 \item{warnings}{Character vector of provenance warnings.}
@@ -49,27 +54,24 @@ requirements, rule versions and any signal quantities.}
 }
 }
 \description{
-Inspects strategy provenance stored in a ledgr experiment store. By default
-this function returns source text and metadata only. It does not parse,
-evaluate, or execute the stored source unless \code{trust = TRUE}. Stored source
-hash mismatches abort in all modes because a mismatch means the stored
-artifact is corrupt.
+By default both readers verify the source hash and identity as data.
+Printing shows the stored code with terminal controls escaped. Inspecting
+never parses or runs that code, reads a script or loads research packages.
+A matching hash does not make code safe. Review private code, settings and
+literals before sharing a file or pasting the printed result.
 }
 \details{
-\code{trust = FALSE} is the safe provenance-inspection path. It can tell you which
-source text and parameter artifacts produced a completed run without running
-that source. \code{trust = TRUE} is a recovery path for experiment stores you
-already trust and intentionally want ledgr to parse/evaluate: it verifies
-source identity before parsing/evaluating the stored text, but hash
-verification proves identity only; it is not a code-safety guarantee.
+Only request \code{trust = TRUE} for a store and dependencies you trust.
+Recovery verifies exact direct package versions and providers before
+parsing a single function definition. Loading packages can run hooks.
+Recovery never calls the strategy. Preflight checks for common mistakes.
+R code is not sandboxed.
 
-Recovery uses the recorded providers and checks direct package versions.
-It can load namespaces and run package hooks. Review the text and
-dependencies before you opt in. No strategy body runs during recovery.
-A preflight tier describes detected dependencies. R code is not sandboxed.
-
-Every current run has a provenance row. Strategy types without capturable
-source may still return \code{NA} for \code{strategy_source_text}.
+A sweep needs no committed run. Its strategy and schedule are shared.
+Get the parameters and execution seed for a specific row with
+\code{ledgr_candidate(ledgr_sweep_open(snapshot, sweep_id), 1L)} using the
+desired row number. \code{\link[=ledgr_promote]{ledgr_promote()}} uses your supplied experiment
+and does not require trusted recovery.
 }
 \section{Articles}{
 

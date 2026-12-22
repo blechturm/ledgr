@@ -2,7 +2,7 @@
 % Please edit documentation in R/strategy-extract.R
 \name{print.ledgr_extracted_strategy}
 \alias{print.ledgr_extracted_strategy}
-\title{Print extracted strategy metadata}
+\title{Print extracted strategy metadata and source}
 \usage{
 \method{print}{ledgr_extracted_strategy}(x, ...)
 }
@@ -15,5 +15,5 @@
 Invisibly returns \code{x}.
 }
 \description{
-Print extracted strategy metadata
+Print extracted strategy metadata and source
 }

@@ -5,10 +5,11 @@
 #' committed runs: they store scalar candidate rows and retained return rows
 #' and retained closed-trade rows when present, but not ledgers, fills, or
 #' per-instrument artifacts. Saving includes the strategy definition,
-#' signal code and settings, package requirements and literal values.
-#' Review private code and data before sharing the file.
-#' Promotion from a reopened saved sweep re-executes the selected candidate from
-#' its reproduction key against the sealed snapshot.
+#' signal code, reachable helper definitions, settings, package requirements
+#' and literal values. Review private code and data before saving or sharing.
+#' [ledgr_sweep_strategy()] inspects the saved definition without running it.
+#' [ledgr_promote()] evaluates the selected inputs under the experiment you
+#' supply. It never recovers the saved strategy.
 #'
 #' @param sweep A `ledgr_sweep_results` object.
 #' @param snapshot A sealed `ledgr_snapshot` object locating the experiment
@@ -87,23 +88,7 @@ ledgr_sweep_open <- function(snapshot, sweep_id) {
 
   opened <- ledgr_run_store_open(db_path)
   on.exit(ledgr_run_store_close(opened), add = TRUE)
-  ledgr_sweep_assert_schema_compatible(opened$con, write = FALSE)
-
-  parent <- ledgr_sweep_fetch_parent(opened$con, sweep_id)
-  ledgr_sweep_assert_parent_snapshot(parent, snapshot, opened$con)
-  ledgr_sweep_assert_parent_schema_version(parent)
-  ledgr_snapshot_ensure_verified(
-    opened$con, snapshot$snapshot_id,
-    corruption_class = c(
-      "ledgr_sweep_snapshot_hash_mismatch",
-      "ledgr_invalid_args"
-    ),
-    corruption_message = sprintf(
-      "Saved sweep snapshot hash mismatch for snapshot: %s",
-      snapshot$snapshot_id
-    )
-  )
-
+  parent <- ledgr_sweep_read_parent(opened$con, snapshot, sweep_id)
   candidates <- ledgr_sweep_fetch_candidates(opened$con, sweep_id)
   returns <- ledgr_sweep_fetch_returns(opened$con, sweep_id, candidates)
   trades <- ledgr_sweep_fetch_trades(opened$con, sweep_id, candidates)
@@ -400,6 +385,19 @@ ledgr_sweep_assert_parent_schema_version <- function(parent) {
   invisible(TRUE)
 }
 
+ledgr_sweep_read_parent <- function(con, snapshot, sweep_id) {
+  ledgr_sweep_assert_schema_compatible(con, write = FALSE)
+  parent <- ledgr_sweep_fetch_parent(con, sweep_id)
+  ledgr_sweep_assert_parent_snapshot(parent, snapshot, con)
+  ledgr_sweep_assert_parent_schema_version(parent)
+  ledgr_snapshot_ensure_verified(
+    con, snapshot$snapshot_id,
+    corruption_class = c("ledgr_sweep_snapshot_hash_mismatch", "ledgr_invalid_args"),
+    corruption_message = sprintf("Saved sweep snapshot hash mismatch for snapshot: %s", snapshot$snapshot_id)
+  )
+  parent
+}
+
 ledgr_sweep_fetch_parent <- function(con, sweep_id) {
   row <- DBI::dbGetQuery(con, ledgr_sql(con, "SELECT * FROM {run}sweeps WHERE sweep_id = ?"), params = list(sweep_id))
   if (nrow(row) != 1L) {
@@ -496,8 +494,7 @@ ledgr_sweep_reconstruct_feature_fingerprints <- function(json) {
   value
 }
 
-ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, universe = character()) {
-  parent <- parent[1, , drop = FALSE]
+ledgr_sweep_strategy_record <- function(parent) {
   execution_assumptions <- ledgr_json_read_nested(
     parent$execution_assumptions_json[[1]]
   )
@@ -505,16 +502,26 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, univers
   json <- parent$strategy_identity_json[[1L]]
   evidence <- ledgr_strategy_evidence(source, json, execution_assumptions$promotion_identities$strategy_hash)
   parent_schedule <- execution_assumptions$strategy_schedule %||% NULL
+  if (!is.null(parent_schedule)) parent_schedule <- unclass(ledgr_schedule_validate(parent_schedule))
   parent_schedule_hash <- execution_assumptions$schedule_hash %||% NULL
-  if (!identical(
-    ledgr_strategy_schedule_hash(parent_schedule),
-    parent_schedule_hash
-  )) {
+  computed <- if (!is.null(parent_schedule)) ledgr_strategy_schedule_hash_validated(parent_schedule)
+  if (!identical(computed, parent_schedule_hash) ||
+      !identical(computed, execution_assumptions$promotion_identities$schedule_hash)) {
     ledgr_schedule_abort(
       "Saved sweep strategy schedule does not match its recorded hash.",
       "ledgr_schedule_identity_mismatch"
     )
   }
+  list(assumptions = execution_assumptions, evidence = evidence,
+       schedule = parent_schedule, schedule_hash = parent_schedule_hash)
+}
+
+ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, universe = character()) {
+  record <- ledgr_sweep_strategy_record(parent)
+  execution_assumptions <- record$assumptions
+  evidence <- record$evidence
+  parent_schedule <- record$schedule
+  parent_schedule_hash <- record$schedule_hash
   risk_identity <- ledgr_sweep_reconstruct_risk_identity(parent, candidates)
   distinct <- unique(candidates$provenance_json)
   decoded <- lapply(distinct, ledgr_json_read_nested)
@@ -604,8 +611,8 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, univers
     attr(out, "strategy_schedule_hash") <- parent_schedule_hash
   }
   attr(out, "strategy_identity") <- evidence$identity
-  attr(out, "strategy_source") <- source
-  attr(out, "strategy_identity_json") <- json
+  attr(out, "strategy_source") <- evidence$source
+  attr(out, "strategy_identity_json") <- parent$strategy_identity_json[[1L]]
   attr(out, "strategy_source_capture_method") <- evidence$capture_method
   attr(out, "strategy_preflight") <- NULL
   attr(out, "feature_union_hash") <- as.character(parent$feature_union_hash[[1]])

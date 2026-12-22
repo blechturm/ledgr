@@ -42,6 +42,9 @@ ledgr_strategy_identity <- function(record) {
 ledgr_strategy_admit <- function(strategy) {
   prepared <- ledgr_strategy_prepare(strategy)
   if (!prepared$preflight$allowed) ledgr_abort_strategy_preflight(prepared$preflight)
+  # DuckDB returns non-ASCII text marked UTF-8. Match that representation
+  # before hashing, even when deparse returned unmarked native UTF-8.
+  prepared$source <- enc2utf8(prepared$source)
   qty <- prepared$quantities
   record <- list(
     binding_rule = ledgr_strategy_binding_rule_version,

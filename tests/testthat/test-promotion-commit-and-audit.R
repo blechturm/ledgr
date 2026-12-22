@@ -90,6 +90,8 @@ test_that("a promotion-context database failure warns and leaves the committed r
   expect_identical(ledgr::ledgr_run_info(snapshot, "audit-failure")$status, "DONE")
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1002)
   expect_null(ledgr::ledgr_promotion_context(run))
+  expect_error(ledgr::ledgr_promote(exp, candidate, run_id = "audit-failure"), class = "ledgr_selection_conflict")
+  expect_null(ledgr::ledgr_promotion_context(run))
 })
 
 test_that("each changed candidate identity warns, is recorded as the only mismatch and still commits", {
@@ -176,4 +178,109 @@ test_that("promotion refuses a candidate from another snapshot unless the caller
       class = "ledgr_candidate_missing_snapshot_hash")
   }
   expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), 0L)
+})
+
+test_that("a selection supplies inputs while the experiment supplies the signal quantities", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  make <- function(qty) ledgr::ledgr_experiment(snapshot,
+    ledgr::ledgr_signal_strategy(function(ctx) "LONG", long_qty = qty),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  a <- make(1)
+  b <- make(2)
+  sw <- ledgr::ledgr_sweep(a, data.frame(row.names = 1), seed = 42L)
+  plain <- as.data.frame(sw)
+  attributes(plain) <- attributes(plain)[c("names", "row.names", "class")]
+  ledgr::ledgr_sweep_save(sw, snapshot, "signals")
+  views <- list(memory = sw, detached = plain, saved = ledgr::ledgr_sweep_open(snapshot, "signals"))
+  for (id in names(views)) {
+    picked <- suppressMessages(ledgr::ledgr_candidate(views[[id]], 1L))
+    if (id == "detached") expect_null(picked$sweep_meta)
+    bt <- NULL
+    expect_warning(bt <- ledgr::ledgr_promote(b, picked, id), "long_qty",
+      class = "ledgr_promote_identity_mismatch")
+    on.exit(close(bt), add = TRUE)
+    check <- ledgr::ledgr_promotion_context(bt)$identity_check
+    expect_identical(check$strategy_differences, "long_qty")
+    expect_identical(check$selected_strategy$digest, attr(sw, "strategy_hash"))
+    expect_identical(check$executed_strategy$digest, ledgr::ledgr_run_strategy(snapshot, id)$strategy_identity)
+    expect_identical(bt$config$engine$seed, picked$execution_seed)
+    expect_identical(ledgr::ledgr_results(bt, "fills")$qty, 2)
+    expect_identical(tail(ledgr::ledgr_results(bt, "equity")$equity, 1), 1004)
+    close(bt)
+  }
+})
+
+# LDG-3380. The DONE fast return accepted an equal audit with a broken completion.
+test_that("only a genuinely unfinished run can acquire its first selection on restart", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$qty),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  sw <- ledgr::ledgr_sweep(exp, data.frame(qty = c(1, 2)), seed = 9L)
+  picked <- ledgr::ledgr_candidate(sw, 1L)
+  close(ledgr::ledgr_run(exp, params = picked$params, seed = picked$execution_seed, run_id = "interrupted"))
+  con <- ledgr:::get_connection(snapshot)
+  promote <- function(candidate = picked) ledgr::ledgr_promote(exp, candidate, "interrupted")
+  for (state in c("DONE", "RUNNING", "FAILED")) {
+    DBI::dbExecute(con, "UPDATE runs SET status = ?", params = list(state))
+    expect_error(promote(), class = "ledgr_selection_conflict")
+    expect_null(ledgr::ledgr_run_promotion_context(exp, "interrupted"))
+  }
+  DBI::dbExecute(con, "DELETE FROM run_completion")
+  expect_error(promote(ledgr::ledgr_candidate(sw, 2L)), class = "ledgr_run_hash_mismatch")
+  expect_null(ledgr::ledgr_run_promotion_context(exp, "interrupted"))
+  bt <- promote()
+  on.exit(close(bt), add = TRUE)
+  audit <- ledgr::ledgr_promotion_context(bt)
+  expect_identical(audit$selected_candidate$candidate_id, picked$candidate_id)
+  expect_identical(tail(ledgr::ledgr_results(bt, "equity")$equity, 1), 1002)
+  # Same selected row and economics, different selection view.
+  other <- ledgr::ledgr_candidate(sw[2:1, ], 2L)
+  expect_error(promote(other), class = "ledgr_selection_conflict")
+  DBI::dbExecute(con, "UPDATE run_completion SET complete_performance = FALSE")
+  expect_error(promote(), class = "ledgr_run_terminal_evidence_invalid")
+  DBI::dbExecute(con, "UPDATE runs SET status = 'FAILED'")
+  expect_error(promote(other), class = "ledgr_selection_conflict")
+  DBI::dbExecute(con, "DELETE FROM run_completion")
+  expect_error(promote(), class = "ledgr_selection_conflict")
+  expect_identical(ledgr::ledgr_promotion_context(bt), audit)
+})
+
+test_that("a real interrupted promotion retries with its original inputs and checks the audit on reuse", {
+  snapshot <- session_snapshot(list(AAA = c(10, 11, 12, 13)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) {
+    if (!is.null(findRestart("ledgr.test.promotion_interrupt"))) rlang::interrupt()
+    c(AAA = params$qty)
+  }
+  make <- function(day) ledgr::ledgr_experiment(snapshot, strategy,
+    schedule = ledgr::ledgr_schedule_dates(as.Date(day)), opening = ledgr::ledgr_opening(1000),
+    cost_model = ledgr::ledgr_cost_zero())
+  a <- make("2021-01-04")
+  b <- make("2021-01-05")
+  sw <- ledgr::ledgr_sweep(a, data.frame(qty = 2), seed = 41L)
+  selected <- ledgr::ledgr_candidate(sw)
+  withRestarts({
+    got <- tryCatch(ledgr::ledgr_promote(b, selected, "retry"), interrupt = identity)
+    expect_s3_class(got, "interrupt")
+  }, ledgr.test.promotion_interrupt = identity)
+  expect_identical(ledgr::ledgr_run_info(snapshot, "retry")$status, "FAILED")
+  expect_null(ledgr::ledgr_run_promotion_context(b, "retry"))
+  bt <- NULL
+  expect_warning(bt <- ledgr::ledgr_promote(b, selected, "retry"), "schedule_hash",
+    class = "ledgr_promote_identity_mismatch")
+  on.exit(close(bt), add = TRUE)
+  audit <- ledgr::ledgr_promotion_context(bt)
+  expect_identical(audit$identity_check$mismatched, "schedule_hash")
+  expect_identical(ledgr::ledgr_results(bt, "fills")$price, 12)
+  expect_identical(ledgr::ledgr_results(bt, "fills")$qty, 2)
+  expect_warning(close(ledgr::ledgr_promote(b, selected, "retry")), class = "ledgr_promote_identity_mismatch")
+  expect_identical(ledgr::ledgr_promotion_context(bt), audit)
+  ledgr::ledgr_sweep_save(sw, snapshot, "different-source")
+  other <- ledgr::ledgr_candidate(ledgr::ledgr_sweep_open(snapshot, "different-source"))
+  expect_error(ledgr::ledgr_promote(b, other, "retry"), class = "ledgr_selection_conflict")
+  expect_identical(ledgr::ledgr_promotion_context(bt), audit)
 })

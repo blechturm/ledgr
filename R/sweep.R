@@ -707,8 +707,9 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
 
 #' Promote a sweep candidate to a committed run
 #'
-#' Replays a selected sweep candidate through `ledgr_run()` so the result becomes
-#' a durable experiment-store run artifact.
+#' Evaluate the selected inputs under the supplied experiment. Its strategy,
+#' signal quantities, schedule, features and opening apply. Only its research
+#' packages are required. The selection supplies the quantity-step policy.
 #'
 #' @param exp A `ledgr_experiment`.
 #' @param candidate A `ledgr_sweep_candidate`.
@@ -976,7 +977,7 @@ print.ledgr_sweep_results <- function(x, ...) {
       sprintf("Metric context hash: %s.", attr(x, "metric_context_hash") %||% "<unknown>"),
       step_lines,
       saved_line,
-      "Saved sweeps include strategy source, signal settings and literals. Review before sharing.",
+      "Review before saving or sharing. Private strategy source, signals, reachable helpers, settings and literals travel with the file.",
       "Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.",
       sprintf("Hidden columns (%d): %s", length(hidden), paste(hidden, collapse = ", "))
     ),

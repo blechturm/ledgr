@@ -188,6 +188,7 @@ reference:
       - ledgr_run_compare
       - print.ledgr_comparison
       - ledgr_run_strategy
+      - ledgr_sweep_strategy
       - print.ledgr_extracted_strategy
       - print.ledgr_run_info
       - ledgr_run_open

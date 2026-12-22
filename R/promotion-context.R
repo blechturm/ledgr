@@ -86,6 +86,31 @@ ledgr_promotion_prior <- function(snapshot, run_id, candidate, note, comparison)
       !identical(row$candidate_summary_json[[1L]], as.character(ledgr_candidate_summary_json(candidate$selection_view)))) {
     conflict()
   }
+  # An audit can only follow a successful commit. Never turn a lost
+  # completion into permission to erase that run and start again.
+  if (is.na(row$completion_id[[1L]]) || !row$status[[1L]] %in% c("DONE", "INCOMPLETE", "FAILED", "RUNNING")) {
+    conflict()
+  }
+  # The runner validates other terminal evidence on entry. Its DONE
+  # fast return skips this check, so prove that case here before reuse.
+  if (identical(row$status[[1L]], "DONE")) {
+    if (!identical(config$data$snapshot_id, snapshot$snapshot_id)) conflict()
+    window <- config$backtest
+    provider <- if (ledgr_availability_config_active(config)) {
+      ledgr_availability_session_source(con, snapshot$snapshot_id)
+    } else {
+      # Read the same distinct axis as execution without hydrating bars.
+      axis <- ledgr_bar_axis(snapshot, config$universe$instrument_ids, window$start_ts_utc,
+                             window$final_execution_ts_utc %||% window$end_ts_utc)
+      list(sessions = ledgr_bar_native_sessions(axis))
+    }
+    calendar <- ledgr_availability_run_calendar(provider, window$start_ts_utc,
+                                                window$end_ts_utc, window$final_execution_ts_utc)
+    completion <- ledgr_run_completion_validate(
+      ledgr_run_completion_read(con, run_id, required = TRUE), run_id, calendar
+    )
+    if (!identical(completion$intended_terminal_status[[1L]], "DONE")) conflict()
+  }
   TRUE
 }
 

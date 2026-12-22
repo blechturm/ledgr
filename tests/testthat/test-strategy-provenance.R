@@ -99,6 +99,8 @@ test_that("a signal trades its own default and keeps that mapping through recove
   expect_error(ledgr::ledgr_run(two, run_id = "one"), class = "ledgr_run_hash_mismatch")
   expect_identical(ledgr::ledgr_run_strategy(snapshot, "one")$strategy_identity, keys[["one"]])
   con <- ledgr:::get_connection(snapshot)
+  DBI::dbExecute(con, "UPDATE run_provenance SET strategy_params_json = '[1]' WHERE run_id = 'two'")
+  expect_error(ledgr::ledgr_run_strategy(snapshot, "two", TRUE), class = "ledgr_strategy_hash_mismatch")
   DBI::dbExecute(con, "UPDATE run_provenance SET strategy_identity_json =
     replace(strategy_identity_json, '\"mapping_rule\":1', '\"mapping_rule\":2') WHERE run_id = 'one'")
   expect_error(ledgr::ledgr_run_open(snapshot, "one"), class = "ledgr_strategy_hash_mismatch")
@@ -383,4 +385,63 @@ test_that("a non-function source is rejected before evaluation", {
   expect_error(parse_definition("function(ctx, params) 1; stop('unexpected')", "root"),
                class = "ledgr_strategy_parse_failed")
   expect_error(parse_definition("function(", "root"), class = "ledgr_strategy_parse_failed")
+})
+
+test_that("a sweep alone carries a readable strategy and its reusable schedule", {
+  snapshot <- session_snapshot(list(AAA = c(10, 11, 12, 13)))
+  path <- ledgr:::ledgr_run_store_snapshot_path(snapshot)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  id <- snapshot$snapshot_id
+  schedule <- ledgr::ledgr_schedule_dates(as.Date(c("2021-01-04", "2021-01-06")))
+  strategies <- list(
+    ordinary = function(ctx, params) c(AAA = median(params$qty)),
+    signal = ledgr::ledgr_signal_strategy(function(ctx) "LONG", long_qty = 2))
+  # LDG-3379. Native UTF-8 and DuckDB's marked text used to hash differently.
+  if (l10n_info()[["UTF-8"]]) {
+    strategies$ordinary <- function(ctx, params) {
+      "caf\u00e9"
+      c(AAA = median(params$qty))
+    }
+  }
+  for (key in names(strategies)) {
+    exp <- ledgr::ledgr_experiment(snapshot, strategies[[key]], schedule = schedule,
+      opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+    sw <- ledgr::ledgr_sweep(exp, data.frame(qty = 1:2))
+    ledgr::ledgr_sweep_save(sw, snapshot, key)
+    expect_output(print(sw), "before saving or sharing")
+  }
+  ledgr::ledgr_snapshot_close(snapshot)
+  moved <- tempfile(fileext = ".duckdb")
+  expect_true(file.rename(path, moved))
+  snapshot <- ledgr::ledgr_snapshot_open(moved, id)
+  expect_error(ledgr::ledgr_sweep_strategy(snapshot, "missing"), class = "ledgr_sweep_not_found")
+  expect_error(ledgr::ledgr_sweep_strategy(snapshot, "signal", trust = 1), class = "ledgr_invalid_args")
+  for (key in names(strategies)) {
+    info <- ledgr::ledgr_sweep_strategy(snapshot, key)
+    expect_null(info$strategy_function)
+    expect_true(info$hash_verified)
+    expect_identical(info$strategy_schedule, unclass(schedule))
+    expect_identical(info$strategy_record$kind, if (key == "ordinary") "function" else "signal")
+    expect_output(print(info), if (key == "ordinary") "stats::median" else "long 2")
+    expect_output(print(info), "function (ctx", fixed = TRUE)
+    recovered <- ledgr::ledgr_sweep_strategy(snapshot, key, trust = TRUE)
+    again <- ledgr::ledgr_experiment(snapshot, recovered$strategy_function, schedule = recovered$strategy_schedule,
+      opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+    expect_identical(again$strategy_admission$source, info$strategy_source_text)
+    expect_identical(again$strategy_admission$record, info$strategy_record)
+    expect_identical(again$strategy_admission$identity$digest, info$strategy_identity)
+    row <- ledgr::ledgr_candidate(ledgr::ledgr_sweep_open(snapshot, key), 2L)
+    expect_equal(row$params$qty, 2, tolerance = 0)
+  }
+  con <- ledgr:::get_connection(snapshot)
+  expect_identical(nrow(DBI::dbGetQuery(con, "SELECT * FROM runs")), 0L)
+  DBI::dbExecute(con, "UPDATE sweeps SET execution_assumptions_json =
+    replace(execution_assumptions_json, '2021-01-04', '2021-01-05') WHERE sweep_id = 'ordinary'")
+  expect_error(ledgr::ledgr_sweep_strategy(snapshot, "ordinary"), class = "ledgr_schedule_identity_mismatch")
+  DBI::dbExecute(con, "UPDATE sweeps SET strategy_source = 'changed' WHERE sweep_id = 'ordinary'")
+  DBI::dbExecute(con, "UPDATE sweeps SET strategy_identity_json =
+    replace(strategy_identity_json, '\"mapping_rule\":1', '\"mapping_rule\":2') WHERE sweep_id = 'signal'")
+  for (key in names(strategies)) for (trust in c(FALSE, TRUE)) {
+    expect_error(ledgr::ledgr_sweep_strategy(snapshot, key, trust), class = "ledgr_strategy_hash_mismatch")
+  }
 })

@@ -1001,6 +1001,11 @@ Accepted change pending:
   `require_same_snapshot = FALSE`, which permits promotion on the experiment's
   snapshot. A missing or `NA` candidate snapshot hash refuses with
   `ledgr_candidate_missing_snapshot_hash`.
+- Promotion uses only the supplied experiment's strategy, direct packages,
+  signal quantities, schedule, features and opening. It applies the selected
+  strategy and feature parameters, execution seed, cost and risk plans and
+  quantity steps. It never recovers the selected strategy. A missing package
+  required only by the selection does not block promotion.
 - Runs created through `ledgr_promote()` store durable selection-audit metadata
   in `run_promotion_context` with
   `promotion_context_version = "ledgr_promotion_v4"`. Promotion context records
@@ -1019,6 +1024,12 @@ Accepted change pending:
   requires the full audit to agree except for timestamp. Preserve the first
   row. Refuse a different selection or a completed run without a matching
   audit before mutation with `ledgr_selection_conflict`. Use a new run ID.
+  This includes committed completion under FAILED or RUNNING. An equal
+  repeat rechecks admission and completion. Missing or malformed completion
+  cannot authorize replacing an audit. Only a genuinely unfinished attempt
+  with no completion and no audit can earn its first audit on successful
+  restart after matching admission. Never backfill an audit after a failed
+  write. Selection evidence stays outside economic identity.
 - Promotion context is written only after the committed run succeeds. If the
   promotion-context write fails, ledgr warns and returns the committed run; it
   must not roll back a successful run.
@@ -2686,12 +2697,20 @@ standard method dispatch keep their existing rules.
   execution must not treat R6 strategy objects as supported Tier 2 strategies.
 - `strategy_source_hash` is R-version-sensitive and should be compared directly
   only between runs created under the same `R_version`.
-- `ledgr_run_strategy(trust = FALSE)` is inspection-only: it returns stored
-  source text and metadata without parsing, evaluating, or executing source.
-  Trusted recovery verifies evidence, checks requirements and providers,
-  then accepts a single function definition and reconstructs its admitted
-  bindings and signal settings. It never uses the reader's workspace as
-  a fallback. Inspect the text and dependencies first. Matching hashes
+- Mark admitted strategy text as UTF-8 before hashing so the source read
+  back from DuckDB has the same representation.
+- `ledgr_run_strategy()` and `ledgr_sweep_strategy()` inspect by default.
+  Both verify the stored definition and identity as data. They never parse
+  or evaluate research code, read scripts or load research packages during
+  inspection. Printing escapes terminal controls. A saved sweep needs no
+  run. Recover the shared declaration separately from the parameters
+  and seed of a selected row. Sweep display and save help disclose the
+  private code, settings and literals that travel with the file.
+- With `trust = TRUE`, after integrity checks verify direct versions and
+  providers, then parse. Require exactly one function definition before
+  evaluation. Recovery rebuilds bindings and signal settings without calling
+  the strategy. Package hooks can run. The reader's workspace never
+  supplies fallback bindings. Inspect the text and dependencies first. Matching hashes
   cannot establish safety. Reproduction requires a fresh execution and
   comparison of economic results.
 - Canonical JSON currently serializes both `NULL` and `NA` as JSON `null`;

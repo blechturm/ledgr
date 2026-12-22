@@ -1016,15 +1016,17 @@
 #' - `ledgr_signal_wrapper_invalid` rejects a modified signal wrapper.
 #'   Rebuild it with [ledgr_signal_strategy()].
 #' - `ledgr_selection_conflict` protects the original selection record.
-#'   Use a fresh run ID for a different selection.
-#' - `ledgr_strategy_hash_mismatch` reports the strategy hash mismatch
-#'   boundary.
-#' - `ledgr_strategy_hash_unverified` reports the strategy hash unverified
-#'   boundary.
-#' - `ledgr_strategy_not_function` reports the strategy not function
-#'   boundary.
-#' - `ledgr_strategy_parse_failed` reports the strategy parse failed
-#'   boundary.
+#'   Use a fresh run ID for a different selection, changed note or
+#'   completed run without an audit. A failed audit write cannot be retried.
+#' - `ledgr_strategy_hash_mismatch` rejects missing or inconsistent strategy
+#'   evidence. Restore the original store or rebuild from trusted code.
+#' - `ledgr_strategy_hash_unverified` means the stored definition lacks a
+#'   verifiable identity. Do not recover it.
+#' - `ledgr_strategy_not_function` rejects a stored expression that is
+#'   not a function definition before it can be evaluated.
+#' - `ledgr_strategy_parse_failed` rejects invalid syntax or an expression
+#'   count other than one during recovery. Inspect the text without trust
+#'   with [ledgr_run_strategy()] or [ledgr_sweep_strategy()].
 #' - `ledgr_strategy_preflight_error` reports the strategy preflight error
 #'   boundary.
 #' - `ledgr_strategy_source_unavailable` reports the strategy source

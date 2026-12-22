@@ -43,10 +43,11 @@ snapshot's experiment store. Saved sweeps are candidate evidence, not
 committed runs: they store scalar candidate rows and retained return rows
 and retained closed-trade rows when present, but not ledgers, fills, or
 per-instrument artifacts. Saving includes the strategy definition,
-signal code and settings, package requirements and literal values.
-Review private code and data before sharing the file.
-Promotion from a reopened saved sweep re-executes the selected candidate from
-its reproduction key against the sealed snapshot.
+signal code, reachable helper definitions, settings, package requirements
+and literal values. Review private code and data before saving or sharing.
+\code{\link[=ledgr_sweep_strategy]{ledgr_sweep_strategy()}} inspects the saved definition without running it.
+\code{\link[=ledgr_promote]{ledgr_promote()}} evaluates the selected inputs under the experiment you
+supply. It never recovers the saved strategy.
 }
 \section{Functions}{
 \itemize{
