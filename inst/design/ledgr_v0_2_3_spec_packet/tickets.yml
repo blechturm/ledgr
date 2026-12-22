@@ -13013,10 +13013,28 @@ workstreams:
   - id: 89
     name: "Compose declared helpers into an ordinary executable strategy"
     cut: 52
-    status: "planned"
+    status: "complete"
     depends_on_workstream: 88
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3383 and before workstream 90", reason: "Two independent callers reuse causal helpers with preserved scope, provenance, execution and recovery through the existing core."}
+    close_review: >-
+      Fresh Claude CLI Fable 5.2 high, Type 1 REVISE at e2ef7c3b.
+      [Round 1](ws89_close_review_1.md) led to stronger tests and
+      evidence in d7b070d4. Fresh focused Type 1 PASS at d7b070d4,
+      [round 2](ws89_close_review_2.md). Isolated the shape refusal
+      with canonical text and verified six reruns on e2ef7c3b. No
+      product change or differing result. No further round requested.
+    acceptance: >-
+      Accepted 2026-12-22 under the maintainer's intermediate workstream
+      delegation. LDG-3382 and LDG-3383 complete. WS90 is next.
+      LDG-3385 retains timing and H1, including the observed transition
+      call and Schur worker payload costs. Cut 52 remains open.
+    verification: >-
+      Installed e2ef7c3b on Windows R 4.6.1, debug on, all 78 topics,
+      10,770 passed with zero warnings, errors, failures or skips.
+      Only the composition topic changed subsequently. Its final 83
+      checks passed. Package check with examples OK. See the WS89 close
+      evidence in dev/bench/v0_2_3_cut52_helpers/README.md.
   - id: 90
     name: "Prove the handoff, teaching and release limits"
     cut: 52
@@ -24694,7 +24712,7 @@ tickets:
   - id: "LDG-3382"
     title: "Declare and compose reachable helper definitions once"
     workstream: 89
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: []
@@ -24739,20 +24757,24 @@ tickets:
         Product e2ef7c3b, Windows R 4.6.1 installed, debug on.
         tests/testthat/test-strategy-composition.R via testthat::test_dir
         with package ledgr, installed loading and filter strategy-composition.
-        The 81 checks at correction 1 cover exact names, signal and malformed
+        The 83 checks at close cover exact names, signal and malformed
         refusals, every original scope, unsafe bindings, conflicting functions,
         shifted retained source including defaults and nested closures, the
         same-text limit, and unused-method disclosure. All pass.
       - >-
-        Same command. The diamond, bad branches, bound data, private fields,
-        local min, typed lookup controls, omitted and empty lists and effective
-        edit cases pass. Stored kind, trusted recovery, re-admission, malformed
-        shape and capture-method controls pass. See ws89_close_review_1.md
-        for the strengthened assertions under SR4, SR7 and S7-S11.
+        Same command. Branch and default traversal, cycles, nested calls,
+        bound data, private fields, forbidden operations and original
+        fallback checks pass. See ws89_close_review_1.md for the strengthened
+        assertions under SR4, SR7 and S7-S11.
+      - >-
+        Same command. Diamond, local min, value lookup, effective edits,
+        omitted and empty lists, stored kind, trusted recovery and re-admission
+        pass. Both wrong capture pairings and canonical wrong shape refuse.
+        See ws89_close_review_2.md for the discriminating fault control.
   - id: "LDG-3383"
     title: "Prove causal reuse, fresh execution and parity"
     workstream: 89
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3382"]
@@ -24806,12 +24828,12 @@ tickets:
         pulse calls, conflicting and rebuilt unused lists and frozen code.
       - >-
         Same environment. expressions.R, corpus.R and classify.R pass.
-        No incremental refusals on 588 pinned and 788 current inputs.
+        No incremental refusals on 588 pinned and 789 current inputs.
         helper-locale.R confirms the strategy guard and separately reports
         locale-dependent feature and indicator fingerprints for maintainer
         disposition. No feature or indicator change authorized here.
       - >-
-        Same README, debug off. counts.R matches 816 records. helper-cost.R
+        Same README, installed e2ef7c3b, debug off. counts.R matches 816 records. helper-cost.R
         and helper-profile.R compare installed 19c05266 and the candidate.
         Record the eight-entry delta, evidence and worker payload, transition
         call and Schur transfer observations for LDG-3385. See the seven

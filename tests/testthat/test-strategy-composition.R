@@ -208,9 +208,10 @@ test_that("a stored composition needs trust, keeps its kind and rejects inconsis
   expect_identical(make(fn)$strategy_admission$identity$digest, info$strategy_identity)
   # Valid text and digest, wrong kind for the shape. Reach the trusted
   # decoder independently of any store or JSON consistency failure.
-  source <- "function(ctx, params) c(AAA = 3)"
-  record <- info$strategy_record
-  record$text_hash <- digest::digest(source, algo = "sha256")
+  ordinary <- make(function(ctx, params) c(AAA = 3))$strategy_admission
+  source <- ordinary$source
+  record <- ordinary$record
+  record$kind <- "composed_helpers"
   identity <- ledgr:::ledgr_strategy_identity(record)
   data <- list(capture_method = "composed_helpers", identity = identity, record = record, tier = "tier_1")
   verify <- function(data) ledgr:::ledgr_strategy_evidence(source,
@@ -219,6 +220,13 @@ test_that("a stored composition needs trust, keeps its kind and rejects inconsis
   expect_error(ledgr:::ledgr_strategy_recover(evidence), class = "ledgr_strategy_hash_mismatch")
   data$capture_method <- "deparse_function"
   expect_error(verify(data), class = "ledgr_strategy_hash_mismatch")
+  identity <- ordinary$identity
+  data$record <- ordinary$record
+  data$identity <- identity
+  data$capture_method <- "composed_helpers"
+  expect_error(verify(data), class = "ledgr_strategy_hash_mismatch")
+  data$capture_method <- "deparse_function"
+  expect_identical(ledgr:::ledgr_strategy_recover(verify(data))(NULL, list()), c(AAA = 3))
 })
 
 test_that("dispatch alone does not include a method in the stored definition", {

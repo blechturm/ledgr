@@ -1182,3 +1182,22 @@ e2ef7c3b using the same settings. Byte counts were unchanged.
 The e2ef7c3b profile measured 7.07 us for the transition call and 155 us
 for Schur serialization. Retain the Schur call reversal between batches
 as well. The slower component observations remain inputs to LDG-3385.
+
+### WS89 close after focused PASS
+
+Using the same installed e2ef7c3b product and commands above, all six
+preliminary controls were repeated. Economics matched economics.txt,
+eight version refusals passed, Cut 51 recovery passed with zero equal
+writes and one repair, 816 counts agreed after line ending normalization,
+debug comparison matched 57 outputs across 12 workloads and the two
+locale sessions produced the same guards and fingerprint difference.
+
+The final topic run passed 83 checks. Using the ordinary admission's
+canonical text made the malformed shape control independent of the text
+round trip. See ws89_close_review_2.md for the discriminating fault.
+Both capture pairings now have separate negatives. No product file
+changed. The added ordinary positive makes 789 current inputs on the
+final corpus rerun. Tests 559/22/138 plus the same intentional missing
+package. Other groups, the 58 differences from the historical base,
+the 24 ambient reasons and the pinned classification are unchanged.
+The current WS88 and WS89 reports still agree byte for byte.
