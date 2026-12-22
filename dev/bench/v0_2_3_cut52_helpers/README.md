@@ -1052,8 +1052,8 @@ Use debug on for correctness unless specified. Each command is a separate
   then `B/classify.R <old> <new> <delta> B/corpus-85.csv` on the 588 pin.
   Tests 402/12/105, vignettes 51/4/7, research 7/0/0 (tiers 1/2/3).
   Same 47 hazards including eight getOption and one documented sapply limit.
-  On the current 786 inputs, installed WS88 and WS89 public reports agree
-  byte for byte. Tests 557/22/137 plus one intentional missing-package
+  On the correction 1 inventory of 788 inputs, installed WS88 and WS89 public reports agree
+  byte for byte. Tests 558/22/138 plus one intentional missing-package
   refusal, vignettes 54/4/4, research 7/0/0. No new refusal relative to
   WS88. Against 19c05266 on this same tree, 58 additional Tier 3 cases
   comprise the vignette capture, three wrapper controls, one lossy source
@@ -1111,19 +1111,74 @@ measured 180 and 305 us, an incremental 125 us. Retain the
 slower observations for LDG-3385 along with the WS86 wide-fold failure and
 H1 question. The measurement amendment leaves the formal gates open.
 
-### Seven shapes
+### Seven shapes and amended rule 17
 
-1. No frame per element. Construct language objects once at admission.
-2. No table subset inside an ID loop. Index the short author list by name.
-3. Parse each reachable definition once and check the whole block once.
+1. **One-row frame per element, bound at the end.** No new data frames.
+   Construct language objects once at admission.
+2. **Full-table subset inside a loop over ids.** No table scans. Index the
+   short author list by name.
+3. **Per-element parsing or formatting where a vectorised call exists.**
+   Parse each reachable definition once and check the whole block once.
    Only trusted recovery parses stored text.
-4. No per-row JSON. Keep one parent record and compact candidate components.
-5. Cache each lexical analysis and completed subtree. Revisit failed paths
-   for diagnostics. Recheck at construction. The ordinary R block creates
+4. **Per-row JSON on repetitive strings.** Keep one parent record and
+   compact candidate components. No new per-row JSON.
+5. **Work computed and discarded, or recomputed on every call.** Cache
+   each lexical analysis and completed subtree. Revisit failed paths for
+   diagnostics. Recheck at construction. The ordinary R block creates
    local functions at invocation as in the pinned reference.
-6. No growing-data pair comparisons. SR7 explicitly requires each distinct
-   author scope against all listed names, even unused. Batch the name
-   lookup per scope. The cost scales with user code, never market rows.
-7. No new writes to environment-held data vectors on execution paths.
-   Mutable graph bookkeeping is confined to admission. No new dependency,
-   compiled code, execution mode, worker branch or format fallback.
+6. **Quadratic validators.** No growing-data pair comparisons. SR7 requires
+   each distinct author scope against all listed names, even unused. Batch
+   the name lookup per scope. The cost scales with code, never market rows.
+7. **Scalar writes into an environment-held vector.** No new such writes on
+   execution paths. Mutable graph bookkeeping is confined to admission.
+
+**Macro rule 17 as amended.** Reviewed the diff from 46a3c374. No banned
+calls added per pulse or fill. No new analysis, package resolution,
+fingerprinting, parsing or wrapping on those paths. No change to the fold
+call graph, engine count, worker branches, compiled code or dependencies.
+
+### WS89 correction 1
+
+The installed product is e2ef7c3b. No product file changed in this round.
+Windows R 4.6.1, LEDGR_INTERNAL_DEBUG=1 before loading ledgr, candidate
+library first. Run from the repository root in an installed session.
+
+```r
+library(ledgr)
+testthat::test_dir("tests/testthat", package = "ledgr",
+  load_package = "installed", reporter = "summary", stop_on_failure = TRUE)
+```
+
+All 78 topics at e2ef7c3b passed, 10,770 expectations with no warnings,
+errors, skips or failures. This includes the 62-check composition topic.
+The only subsequent suite change strengthens that topic. The same command
+with `filter = "strategy-composition"` passes all 81 expectations. The
+shifted script changes both raw source references. The stored positive,
+shape and method negatives and non-discovery by dispatch pass. See
+`ws89_close_review_1.md` in the packet for each test change and its authority.
+`R CMD build --no-build-vignettes` then `R CMD check --no-tests --no-manual
+--no-build-vignettes --ignore-vignettes` on e2ef7c3b finished OK including
+examples. Repeated the expression and corpus commands after the correction.
+The 788 comparison above uses these final sources. WS88 is 46a3c374.
+The two-process composition check ran on the installed e2ef7c3b code.
+The unchanged counts, debug, version, economics, locale and Cut 51 checks
+above used the preliminary build from the same 46a3c374 base as the first
+cost table, before scope deduplication and the root-default error diagnostic.
+
+Repeated the complete targeted cost command with installed 19c05266 and
+e2ef7c3b using the same settings. Byte counts were unchanged.
+
+| Shape and operation (CPU us) | Pin ordinary | WS89 ordinary | Pair | Eight | Delta |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Transition preflight | 3500 | 2000 | 5500 | 6000 | 250 |
+| Construction | 71667 | 65833 | 68333 | 69167 | 1667 |
+| Strategy call | 5.5 | 7 | 7 | 7 | -0.5 |
+| Serialize experiment payload | 25 | 16.67 | 16.67 | 16.67 | -8.33 |
+| Schur preflight | 7250 | 3500 | 9750 | 10500 | 0 |
+| Construction | 75417 | 67917 | 78750 | 77083 | -2500 |
+| Strategy call | 675 | 700 | 700 | 700 | 0 |
+| Serialize experiment payload | 58.33 | 233.33 | 233.33 | 233.33 | 8.33 |
+
+The e2ef7c3b profile measured 7.07 us for the transition call and 155 us
+for Schur serialization. Retain the Schur call reversal between batches
+as well. The slower component observations remain inputs to LDG-3385.

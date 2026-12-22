@@ -24734,7 +24734,21 @@ tickets:
         min. Refuse a listed min conflicting with base::min, even if
         unused (LDG-3383). Only reachable definitions enter text,
         dependencies, digest and disclosure.
-    evidence: []
+    evidence:
+      - >-
+        Product e2ef7c3b, Windows R 4.6.1 installed, debug on.
+        tests/testthat/test-strategy-composition.R via testthat::test_dir
+        with package ledgr, installed loading and filter strategy-composition.
+        The 81 checks at correction 1 cover exact names, signal and malformed
+        refusals, every original scope, unsafe bindings, conflicting functions,
+        shifted retained source including defaults and nested closures, the
+        same-text limit, and unused-method disclosure. All pass.
+      - >-
+        Same command. The diamond, bad branches, bound data, private fields,
+        local min, typed lookup controls, omitted and empty lists and effective
+        edit cases pass. Stored kind, trusted recovery, re-admission, malformed
+        shape and capture-method controls pass. See ws89_close_review_1.md
+        for the strengthened assertions under SR4, SR7 and S7-S11.
   - id: "LDG-3383"
     title: "Prove causal reuse, fresh execution and parity"
     workstream: 89
@@ -24780,7 +24794,28 @@ tickets:
         ledgr_static_function_signature (R/determinism.R:52-61).
         Trace affected feature and indicator callers. Preserve their
         current scope and report any separate defect to the maintainer.
-    evidence: []
+    evidence:
+      - >-
+        Installed e2ef7c3b, Windows R 4.6.1, debug on. From the package root
+        run Rscript --vanilla with the scripts and arguments in
+        dev/bench/v0_2_3_cut52_helpers/README.md WS89. composition.R write
+        then read passed both reusable pairs, two callers each, the causal
+        perturbation, full economic projections, fresh and repaired runs,
+        sweeps with one and two workers, saved selection, promotion,
+        walk-forward and recovered code alone. See also LDG-3382 for live
+        pulse calls, conflicting and rebuilt unused lists and frozen code.
+      - >-
+        Same environment. expressions.R, corpus.R and classify.R pass.
+        No incremental refusals on 588 pinned and 788 current inputs.
+        helper-locale.R confirms the strategy guard and separately reports
+        locale-dependent feature and indicator fingerprints for maintainer
+        disposition. No feature or indicator change authorized here.
+      - >-
+        Same README, debug off. counts.R matches 816 records. helper-cost.R
+        and helper-profile.R compare installed 19c05266 and the candidate.
+        Record the eight-entry delta, evidence and worker payload, transition
+        call and Schur transfer observations for LDG-3385. See the seven
+        shapes and rule 17 there. No intermediate timing or H1 verdict.
   - id: "LDG-3384"
     title: "Repeat the closed-file handoff and teach the workflow"
     workstream: 90

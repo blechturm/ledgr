@@ -49,9 +49,11 @@ bad <- list(function() bquote(.(threshold)), function() bquote(..(threshold), sp
             function() { quote <- identity; quote(getOption("digits")) })
 threshold <- 4
 masked <- function(x) x
-for (fn in bad) {
-  report <- ledgr_strategy_preflight(function(ctx,params) compute_fn(), list(compute_fn=fn))
-  stopifnot(!report$allowed)
+reasons <- c(rep("threshold resolves to user data", 3), "where = <env>", "option access: .GlobalEnv",
+             "masked resolves to a user function", "option access: getOption")
+for (i in seq_along(bad)) {
+  report <- ledgr_strategy_preflight(function(ctx,params) compute_fn(), list(compute_fn=bad[[i]]))
+  stopifnot(!report$allowed, grepl(reasons[i], report$reason, fixed=TRUE))
 }
 for (name in c("quote","bquote")) {
   box <- new.env(parent=baseenv())
