@@ -4,7 +4,7 @@ Role: record, independent ticket-cut review for v0.3.0.
 Status: accepted 2026-12-22.
 Authority: The maintainer accepted the [brief and response together](../rfc_cycle.md#briefs)
 and all five findings. [Cut 52](tickets.yml) revision 4 incorporates the
-patches and awaits cut acceptance. WS85 remains paused.
+patches and was accepted at `016f03b9` on 2026-12-22. WS85 subsequently resumed.
 Mode: Type 1
 Scope: Coverage and inputs, followed by the Type 2 challenge.
 Reviewer: Claude CLI 2.1.346, Fable 5.2 (`claude-fable-5-2`), high effort,

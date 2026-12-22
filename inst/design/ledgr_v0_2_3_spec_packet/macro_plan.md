@@ -1040,7 +1040,8 @@ after [WS85 round 1](ws85_close_review.md). The maintainer accepted the
 the same day. Run the admitted definition from the start. Check direct
 conflicts on every listed helper and carry only reachable code. The
 maintainer accepted the [revision 4 review](cut_review_52_rereview_3.md)
-framing and F1–F5. The patched draft awaits cut acceptance. The maintainer requires **no
+framing, F1–F5 and patched revision 4 at `016f03b9`. Implementation
+resumed at WS85. The maintainer requires **no
 speed regressions**. For this cut the measurement cannot wait for milestone
 timing under rule 16. WS9 supplies paired evidence before close and retains
 the integrated release measurements. Keep the memory limits separate.

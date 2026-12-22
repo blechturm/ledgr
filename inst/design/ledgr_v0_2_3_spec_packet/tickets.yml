@@ -10966,20 +10966,23 @@ cuts:
   - id: 52
     name: "Recover the strategy that ran and reuse declared R helpers"
     cut: "2026-12-22"
-    status: "paused"
+    status: "in_progress"
     pause: >-
       Paused by the maintainer after WS85 round 1 on 2026-12-22.
       The maintainer accepted the corrected [reproducibility synthesis](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md)
       and focused review framing the same day. The maintainer accepted
-      the round 4 cut review framing and F1-F5. The patched revision
-      awaits cut acceptance. No implementation while paused. Return to
-      WS85 before WS86.
-    revision: "4, patched draft 2026-12-22 on release/v0.3.0, product baseline 28d8053d"
+      the round 4 cut review framing and F1-F5, then the patched revision.
+      Resumed 2026-12-22 by the maintainer for revised WS85 only.
+      Require a full independent close before WS86.
+    revision: "4, patched and accepted 2026-12-22 on release/v0.3.0, product baseline 28d8053d"
+    accepted: >-
+      The maintainer accepted the patched Cut 52 plan on 2026-12-22 at
+      016f03b9712ebabff73616369ac2eabf53ab6b51. WS85 is still open.
     revision_pin: >-
-      Pin acceptance to the commit containing this patched revision,
-      round 4 review, accepted RFC records and the complete
-      dev/spikes/strategy_reproducibility study. The review records the
-      pre-patch hashes. Keep 19c05266 as the frozen comparison base.
+      The accepted commit contains the patched revision, round 4 review,
+      accepted RFC records and complete dev/spikes/strategy_reproducibility
+      study. The review records the pre-patch hashes. Keep 19c05266 as
+      the frozen comparison base.
     revision_3: "3, accepted 2026-12-22 on release/v0.3.0 at 19c05266c99693b8524e58fd34af0d61e86d17bb"
     delegation: >-
       The maintainer accepted the reviewed revision with P1 and L1-L3
@@ -11129,9 +11132,10 @@ cuts:
       prior findings, counts and escalation rules. Type 1 checked inputs,
       coverage, sequencing and evidence. Type 2 challenged grouping,
       review points, fixture conversion and comparators. See round 4 for
-      the Section 7 reconciliation and decisions by workstream. Confirm
-      the patches against F1-F5 before acceptance. The classified corpus
-      still requires a separate maintainer disposition before activation.
+      the Section 7 reconciliation and decisions by workstream. F1-F5
+      were checked against the patched tickets before acceptance. The
+      classified corpus still requires a separate maintainer disposition
+      before activation.
       Escalate new design concerns as NEEDS_TYPE_2. Any further choice of
       architecture, public semantics, oracle or evidence boundary needs
       Type 2 before the affected implementation. Confirm each existing
@@ -12826,7 +12830,7 @@ workstreams:
   - id: 85
     name: "Prove ordinary strategy admission and freeze the comparison"
     cut: 52
-    status: "paused"
+    status: "in_progress"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3375 and before workstream 86", reason: "Separate MASK-1 and SOURCE-1 witnesses, safe lookup and round trips, admissible corpus, immutable oracles and executable timing controls before activation."}
@@ -23900,7 +23904,7 @@ tickets:
   - id: "LDG-3373"
     title: "Freeze base oracles and the strict timing protocol"
     workstream: 85
-    status: "paused"
+    status: "in_progress"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -23979,7 +23983,7 @@ tickets:
   - id: "LDG-3374"
     title: "Resolve real bindings before reading them and refuse hidden inputs"
     workstream: 85
-    status: "paused"
+    status: "in_progress"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3373"]
@@ -24055,7 +24059,7 @@ tickets:
   - id: "LDG-3375"
     title: "Verify executable source and freeze provider evidence"
     workstream: 85
-    status: "paused"
+    status: "in_progress"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3374"]
