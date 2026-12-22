@@ -7,6 +7,60 @@
 # fills, and the pin's recorded refusals
 # (fixtures/strategy-surface/refusals.csv; PROVENANCE.md there).
 
+# LDG-3376. A wrapper label used to bypass inspection of its settings and inner code.
+test_that("a signal wrapper cannot confer trust on a modified binding or a disguised strategy", {
+  prepare <- ledgr:::ledgr_strategy_prepare_signal
+  signal <- function(ctx) "LONG"
+  fake <- function(ctx, params) c(AAA = 1)
+  attr(fake, "ledgr_signal_strategy_wrapper") <- TRUE
+  expect_error(prepare(fake), class = "ledgr_signal_wrapper_invalid")
+  reads <- 0L
+  for (key in c("fn", "long_qty", "flat_qty", "short_qty")) {
+    wrapper <- ledgr::ledgr_signal_strategy(signal)
+    env <- environment(wrapper)
+    assign(key, if (key == "fn") function(ctx) "SHORT" else 7, env)
+    expect_error(prepare(wrapper), class = "ledgr_signal_wrapper_invalid")
+    rm(list = key, envir = env)
+    makeActiveBinding(key, function() { reads <<- reads + 1L; 1 }, env)
+    expect_error(prepare(wrapper), class = "ledgr_signal_wrapper_invalid")
+    rm(list = key, envir = env)
+    delayedAssign(key, { reads <<- reads + 1L; 1 }, assign.env = env)
+    expect_error(prepare(wrapper), class = "ledgr_signal_wrapper_invalid")
+  }
+  expect_identical(reads, 0L)
+  hidden <- "LONG"
+  helper <- function(x) "LONG"
+  for (inner in list(function(ctx) params$direction, function(ctx) hidden,
+                     function(ctx) helper(ctx), function(ctx, x = getOption("qty")) x)) {
+    rejected <- prepare(ledgr::ledgr_signal_strategy(inner))
+    expect_identical(rejected$preflight$tier, "tier_3")
+    expect_null(rejected$fn)
+  }
+  rng <- prepare(ledgr::ledgr_signal_strategy(function(ctx) {
+    if (runif(1) > 0.5) "LONG" else "FLAT"
+  }))
+  expect_identical(rng$preflight$tier, "tier_2")
+  expect_identical(rng$preflight$ambient_rng_symbols, "runif")
+})
+
+# LDG-3376. The wrapper source alone lost the signal definition and all three settings.
+test_that("a rebuilt signal maps exact quantities and holds ineligible positions", {
+  prepare <- ledgr:::ledgr_strategy_prepare_signal
+  inner <- function(ctx, params = "LONG") c(A = params, B = "FLAT", C = "SHORT")
+  wrapper <- ledgr::ledgr_signal_strategy(inner, 1 + 2^-52, 0.125, -2.25)
+  admitted <- prepare(wrapper)
+  expect_identical(admitted$preflight$tier, "tier_1")
+  expect_identical(admitted$quantities, list(long_qty = 1 + 2^-52, flat_qty = 0.125, short_qty = -2.25))
+  ctx <- list(universe = LETTERS[1:4], buyable = c(TRUE, TRUE, TRUE, FALSE), position = 1:4)
+  expected <- c(A = 1 + 2^-52, B = 0.125, C = -2.25, D = 4)
+  expect_identical(wrapper(ctx, list()), expected)
+  expect_identical(admitted$fn(ctx, list()), expected)
+  empty <- prepare(ledgr::ledgr_signal_strategy(function(ctx, params) character()))
+  expect_identical(empty$fn(list(universe = character(), buyable = logical()), list()),
+                   stats::setNames(numeric(), character()))
+  expect_error(empty$fn(ctx, list()), class = "ledgr_invalid_strategy_result")
+})
+
 # AAA and BBB on five daily bars from 2020-01-01 (closes 10 + k and 20 + k).
 provenance_snapshot <- function(db_path = tempfile(fileext = ".duckdb")) {
   ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 10 + 1:5, BBB = 20 + 1:5)), db_path = db_path)

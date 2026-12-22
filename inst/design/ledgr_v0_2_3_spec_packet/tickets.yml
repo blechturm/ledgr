@@ -10977,7 +10977,7 @@ cuts:
       bounded third correction for C1 and fresh focused verification
       on 2026-12-22. Paused after WS85 round 5 for maintainer
       disposition of D1. The maintainer closed WS85 without a fourth
-      correction on 2026-12-22. WS86 remains planned.
+      correction on 2026-12-22 and authorised WS86.
     revision: "4, patched and accepted 2026-12-22 on release/v0.3.0, product baseline 28d8053d"
     accepted: >-
       The maintainer accepted the patched Cut 52 plan on 2026-12-22 at
@@ -12881,13 +12881,15 @@ workstreams:
       Internal preparation at 745cc1d6, evidence at 45531e70 and
       892240fb. No public activation, identity or format change.
     before_activation: >-
-      Before LDG-3377 conversion obtain maintainer disposition of the 48
-      classified cases in corpus-85-r4.csv and the test limits in the
-      inventory, including numeric function slots and uncertain writes.
+      On 2026-12-22 before LDG-3377 conversion the maintainer accepted
+      the 48 cases in corpus-85-r4.csv (47 hazards, one documented limit)
+      and inventory limits including numeric function slots and uncertain
+      writes. Convert controls preserving every observation and assertion.
       See ws85_close_review_2.md finding 7 and ws85_close_review_3.md
       on the observed baseenv()$getOption and baseenv()[[".Options"]]
-      reads. They remain outside the closed SR6 spelling list pending
-      maintainer disposition. Do not silently extend the rule. Keep the
+      reads. The maintainer keeps indirect access outside the closed
+      SR6 spelling list. Teach author responsibility, practical preflight
+      checks and trust limits. R code is not sandboxed. Keep the
       seven same-ID restart controls and the overlapping observer.
       See round 4 for non-builtin calls, indirect control rebinding and
       dependence on R's builtin table. Attribute internal scope
@@ -12899,7 +12901,7 @@ workstreams:
   - id: 86
     name: "Bind effective execution to every durable identity"
     cut: 52
-    status: "planned"
+    status: "in_progress"
     depends_on_workstream: 85
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3378 and before workstream 87", reason: "One working format switch, exact providers and versions on every host, real signal recovery and independently verified walk-forward draws."}
@@ -24241,7 +24243,7 @@ tickets:
   - id: "LDG-3376"
     title: "Admit and rebuild genuine signal wrappers"
     workstream: 86
-    status: "planned"
+    status: "in_progress"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -24267,7 +24269,12 @@ tickets:
         negative controls. Check the constructor and mapping rule together
         at review. Any semantic edit requires a version decision. No
         closure-source hash or body inspection in tests (tests/README.md:58-61).
-    evidence: []
+    evidence:
+      - >-
+        Internal admission in R/signal-strategy.R. Installed Windows R
+        4.6.1 debug on, strategy-decision-axis and strategy-provenance
+        passed 235 expectations. Integrated identity and recovery due
+        with LDG-3377 and LDG-3378.
   - id: "LDG-3377"
     title: "Switch admission, identity and every persisted consumer together"
     workstream: 86

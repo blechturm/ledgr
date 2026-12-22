@@ -65,6 +65,11 @@ ledgr_signal_strategy <- function(fn, long_qty = 1, flat_qty = 0, short_qty = -1
   force(flat_qty)
   force(short_qty)
 
+  # Keep the original values in the constructor frame so a later edit to
+  # an otherwise valid setting cannot change what gets admitted.
+  original <- list(fn = fn, long_qty = long_qty, flat_qty = flat_qty, short_qty = short_qty)
+  lockBinding("original", environment())
+
   out <- function(ctx, params) {
     universe <- ctx$universe
     if (!is.character(universe) || anyNA(universe) || any(!nzchar(universe))) {
@@ -164,4 +169,52 @@ ledgr_signal_strategy <- function(fn, long_qty = 1, flat_qty = 0, short_qty = -1
   }
   attr(out, "ledgr_signal_strategy_wrapper") <- TRUE
   out
+}
+
+# The constructor owns the only mapping implementation. Compare with its
+# template once at admission, never inside the pulse loop.
+ledgr_signal_template <- local({
+  template <- NULL
+  function() {
+    if (is.null(template)) template <<- ledgr_signal_strategy(function(ctx) "FLAT")
+    template
+  }
+})
+
+ledgr_signal_settings <- function(wrapper) {
+  invalid <- function() {
+    rlang::abort("Invalid or modified signal wrapper. Rebuild it with ledgr_signal_strategy().",
+                 class = "ledgr_signal_wrapper_invalid")
+  }
+  env <- environment(wrapper)
+  template <- ledgr_signal_template()
+  fields <- c("fn", "long_qty", "flat_qty", "short_qty")
+  keys <- c(fields, "original", "validate_qty", "out")
+  if (!identical(attr(wrapper, "ledgr_signal_strategy_wrapper", exact = TRUE), TRUE) ||
+      typeof(wrapper) != "closure" || identical(env, emptyenv()) ||
+      !identical(parent.env(env), environment(ledgr_signal_strategy)) ||
+      !identical(formals(wrapper), formals(template)) || !identical(body(wrapper), body(template)) ||
+      !setequal(ls(env, all.names = TRUE), keys) ||
+      any(rlang::env_binding_are_active(env, keys)) || any(rlang::env_binding_are_lazy(env, keys)) ||
+      !bindingIsLocked("original", env) || !identical(env$out, wrapper) ||
+      typeof(env$validate_qty) != "closure" || !identical(environment(env$validate_qty), env)) invalid()
+  values <- mget(fields, env, inherits = FALSE)
+  if (!identical(values, env$original, num.eq = FALSE, single.NA = FALSE) ||
+      typeof(values$fn) != "closure" ||
+      !all(vapply(values[-1L], function(x) {
+        is.double(x) && is.null(attributes(x)) && length(x) == 1L && is.finite(x)
+      }, logical(1)))) invalid()
+  values
+}
+
+ledgr_strategy_prepare_signal <- function(wrapper) {
+  settings <- ledgr_signal_settings(wrapper)
+  result <- ledgr_strategy_prepare_definition(settings$fn, "signal function")
+  result$preflight$reason <- paste("ledgr_signal_strategy() calls the signal function with ctx only.",
+                                   result$preflight$reason)
+  result$quantities <- settings[-1L]
+  if (result$preflight$allowed) {
+    result$fn <- ledgr_signal_strategy(result$fn, settings$long_qty, settings$flat_qty, settings$short_qty)
+  }
+  result
 }
