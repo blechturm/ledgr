@@ -137,7 +137,7 @@ ledgr_recorded_source <- function(row, cfg, handle = NULL) {
 ledgr_run_source_row <- function(con, run_id) {
   DBI::dbGetQuery(con, ledgr_sql(con, paste(
     "SELECT snapshot_id, snapshot_hash, snapshot_source, snapshot_locator,",
-    "config_json, status FROM {run}runs WHERE run_id = ?"
+    "config_json, config_hash, status FROM {run}runs WHERE run_id = ?"
   )), params = list(run_id))
 }
 

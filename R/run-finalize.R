@@ -92,11 +92,12 @@ ledgr_run_completion_validate <- function(completion, run_id, calendar, stored_s
   complete_performance <- isTRUE(completion$complete_performance[[1L]])
   stop_reason <- as.character(completion$stop_reason[[1L]])
   if (identical(terminal_status, "DONE")) {
-    if (!complete_performance || !has_end ||
+    if (!complete_performance || !is.na(stop_reason) || !has_end ||
         as.numeric(achieved_end) != as.numeric(intended_end)) {
       ledgr_run_terminal_evidence_abort("DONE completion evidence must cover the full intended horizon.")
     }
-  } else if (complete_performance || length(stop_reason) != 1L || is.na(stop_reason) || !nzchar(stop_reason)) {
+  } else if (!identical(completion$complete_performance[[1L]], FALSE) ||
+             length(stop_reason) != 1L || is.na(stop_reason) || !nzchar(stop_reason)) {
     ledgr_run_terminal_evidence_abort("INCOMPLETE completion evidence requires a stop reason and incomplete performance.")
   }
   completion
@@ -122,102 +123,26 @@ ledgr_run_completion_validate_finalized <- function(con, completion, run_id, cal
     )
   }
 
-  ledgr_run_completion_require_stop(con, completion, run_id)
+  ledgr_run_completion_require_stop(con, completion, run_id, calendar, length(expected))
 }
 
-ledgr_run_completion_require_stop <- function(con, completion, run_id) {
-  stop_reason <- as.character(completion$stop_reason[[1L]])
-  stop_rows <- ledgr_diagnostic_decode(
-    con,
-    run_id,
-    outcome = "stopped",
-    reason_code = stop_reason
-  )
-  if (nrow(stop_rows) < 1L) {
+ledgr_run_completion_require_stop <- function(con, completion, run_id, calendar, valued) {
+  stop_rows <- ledgr_diagnostic_decode(con, run_id, outcome = "stopped")
+  # Valuation stops precede the equity row. Risk and affordability stops
+  # follow it. A matching reason at a different pulse cannot prove a prefix.
+  reason <- completion$stop_reason[[1L]]
+  stage <- switch(reason, risk_mark_unavailable = "risk",
+                  affordability_reconciliation_failed = "affordability", "valuation")
+  index <- valued + as.integer(stage == "valuation")
+  pulses <- calendar$pulses_posix
+  if (!nrow(stop_rows) || index < 1L || index > length(pulses) ||
+      !isTRUE(all(stop_rows$stage == stage & stop_rows$reason_code == reason &
+                  as.numeric(stop_rows$ts_utc) == as.numeric(pulses[[index]])))) {
     ledgr_run_terminal_evidence_abort(
-      "Finalized INCOMPLETE evidence does not contain its recorded stop diagnostic."
+      "INCOMPLETE evidence does not contain its recorded stop diagnostic at the expected pulse."
     )
   }
   invisible(TRUE)
-}
-
-ledgr_run_terminal_recovery_equity <- function(con,
-                                               run_id,
-                                               completion,
-                                               calendar,
-                                               bars_mat,
-                                               instrument_ids,
-                                               initial_cash,
-                                               availability_provider,
-                                               source_pulses_posix = calendar$pulses_posix,
-                                               pulse_columns = NULL) {
-  achieved_end <- as.POSIXct(completion$achieved_end_utc[[1L]], tz = "UTC")
-  if (is.na(achieved_end)) return(ledgr_fold_equity_record(0L))
-  pulses <- as.POSIXct(calendar$pulses_posix, tz = "UTC")
-  keep <- which(pulses <= achieved_end)
-  valuation_state <- ledgr_availability_valuation_state(
-    bars_mat,
-    instrument_ids,
-    source_pulses_posix,
-    as.integer(availability_provider$valuation_policy$max_sessions),
-    ledgr_availability_exhausted_choice(availability_provider$valuation_policy),
-    pulse_columns = pulse_columns
-  )
-  events <- DBI::dbGetQuery(
-    con,
-    paste(
-      ledgr_sql(con, "SELECT * FROM {run}ledger_events"),
-      "WHERE run_id = ? ORDER BY event_seq"
-    ),
-    params = list(run_id)
-  )
-  replay <- ledgr_replay_accounting_events(
-    ledgr_prepare_accounting_events(events, instrument_ids),
-    initial_cash = initial_cash
-  )
-  positions <- ledgr_accounting_positions_at_pulses(
-    replay,
-    pulses[keep],
-    instrument_ids
-  )
-  event_at <- findInterval(
-    as.numeric(pulses[keep]),
-    as.numeric(replay$prepared$ts_utc)
-  )
-  has_event <- event_at > 0L
-  cash <- rep(as.numeric(initial_cash), length(keep))
-  realized <- numeric(length(keep))
-  basis <- numeric(length(keep))
-  cash[has_event] <- replay$cash_after[event_at[has_event]]
-  realized[has_event] <- replay$event_realized[event_at[has_event]]
-  basis[has_event] <- replay$event_cost_basis[event_at[has_event]]
-
-  # The recovered rows as a frozen equity record (Synthesis 3.6). The
-  # committed ledger is prepared and replayed once; valuation alone advances
-  # pulse by pulse because its stale/frozen state is sequential.
-  positions_value <- vapply(seq_along(keep), function(j) {
-    i <- keep[[j]]
-    pulse_positions <- positions[, j]
-    held <- instrument_ids[pulse_positions != 0]
-    if (length(held) == 0L) {
-      return(0)
-    } else {
-      valuation <- valuation_state$advance(i, held, held = rep(TRUE, length(held)))
-      if (any(!valuation$priced[held])) {
-        ledgr_run_terminal_evidence_abort(
-          "Committed terminal evidence cannot reconstruct every achieved valuation row."
-        )
-      }
-      sum(
-        pulse_positions[match(held, instrument_ids)] *
-          as.numeric(valuation$mark[held])
-      )
-    }
-  }, numeric(1L))
-  ledgr_carrier_new(list(
-    ts = as.numeric(pulses[keep]), cash = cash, positions_value = positions_value,
-    realized_pnl = realized, cost_basis = basis, n = length(keep)
-  ), "equity", NA_integer_)
 }
 
 # The equity-curve frame of a fold equity record's valued prefix.
@@ -383,60 +308,59 @@ ledgr_run_equity_prefix_merge <- function(prior,
   merged
 }
 
+# The caller owns the transaction, including any terminal status write.
 ledgr_run_equity_prefix_commit <- function(con,
                                            run_id,
                                            current,
                                            calendar,
                                            achieved_end_utc = NULL,
                                            record_status = NULL) {
-  DBI::dbWithTransaction(con, {
-    current <- ledgr_run_equity_prefix_normalize(
-      current,
-      run_id,
-      calendar,
-      "Current"
+  current <- ledgr_run_equity_prefix_normalize(
+    current,
+    run_id,
+    calendar,
+    "Current"
+  )
+  prior <- current[0, , drop = FALSE]
+  if (is.null(achieved_end_utc)) {
+    prior <- ledgr_run_equity_prefix_read(con, run_id)
+    candidate_timestamp <- c(
+      as.numeric(as.POSIXct(prior$ts_utc, tz = "UTC")),
+      as.numeric(current$ts_utc)
     )
-    prior <- current[0, , drop = FALSE]
-    if (is.null(achieved_end_utc)) {
-      prior <- ledgr_run_equity_prefix_read(con, run_id)
-      candidate_timestamp <- c(
-        as.numeric(as.POSIXct(prior$ts_utc, tz = "UTC")),
-        as.numeric(current$ts_utc)
-      )
-      if (length(candidate_timestamp) == 0L) {
-        achieved_end_utc <- as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC")
-      } else {
-        achieved_end_utc <- as.POSIXct(
-          max(candidate_timestamp),
-          origin = "1970-01-01",
-          tz = "UTC"
-        )
-      }
+    if (length(candidate_timestamp) == 0L) {
+      achieved_end_utc <- as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC")
     } else {
-      expected <- ledgr_run_equity_prefix_expected(calendar, achieved_end_utc)
-      current_timestamp <- as.numeric(current$ts_utc[!duplicated(current$ts_utc)])
-      if (!identical(current_timestamp, as.numeric(expected))) {
-        prior <- ledgr_run_equity_prefix_read(con, run_id)
-      }
+      achieved_end_utc <- as.POSIXct(
+        max(candidate_timestamp),
+        origin = "1970-01-01",
+        tz = "UTC"
+      )
     }
-    merged <- ledgr_run_equity_prefix_merge(
-      prior,
-      current,
-      run_id,
-      calendar,
-      achieved_end_utc
-    )
-    DBI::dbExecute(
-      con,
-      ledgr_sql(con, "DELETE FROM {run}equity_curve WHERE run_id = ?"),
-      params = list(run_id)
-    )
-    if (nrow(merged) > 0L) {
-      ledgr_store_append(con, "equity_curve", merged)
+  } else {
+    expected <- ledgr_run_equity_prefix_expected(calendar, achieved_end_utc)
+    current_timestamp <- as.numeric(current$ts_utc[!duplicated(current$ts_utc)])
+    if (!identical(current_timestamp, as.numeric(expected))) {
+      prior <- ledgr_run_equity_prefix_read(con, run_id)
     }
-    if (is.function(record_status)) record_status()
-    invisible(merged)
-  })
+  }
+  merged <- ledgr_run_equity_prefix_merge(
+    prior,
+    current,
+    run_id,
+    calendar,
+    achieved_end_utc
+  )
+  DBI::dbExecute(
+    con,
+    ledgr_sql(con, "DELETE FROM {run}equity_curve WHERE run_id = ?"),
+    params = list(run_id)
+  )
+  if (nrow(merged) > 0L) {
+    ledgr_store_append(con, "equity_curve", merged)
+  }
+  if (is.function(record_status)) record_status()
+  invisible(merged)
 }
 
 ledgr_run_finalize <- function(con,
@@ -453,8 +377,8 @@ ledgr_run_finalize <- function(con,
   finalization_error <- tryCatch({
     post_start <- ledgr_time_now()
     eq_df <- ledgr_run_fold_equity_frame(run_id, fold_equity)
-    # Fresh evidence comes from publication; recovery evidence has already
-    # been read and validated at the restart boundary.
+    # The fresh fold just wrote this evidence. Recovery validates stored
+    # evidence independently inside its own transaction.
     if (.ledgr_debug) {
       completion <- ledgr_run_completion_validate(completion, run_id, calendar)
     }
@@ -466,16 +390,10 @@ ledgr_run_finalize <- function(con,
         "Fold status disagrees with terminal completion evidence."
       )
     }
-    ledgr_run_equity_prefix_commit(
-      con = con,
-      run_id = run_id,
-      current = eq_df,
-      calendar = calendar,
-      achieved_end_utc = completion$achieved_end_utc[[1L]],
-      record_status = function() {
-        output_handler$record_run_status(terminal_status, NA_character_)
-      }
-    )
+    ledgr_store_transaction(con, function() {
+      ledgr_run_equity_prefix_commit(con, run_id, eq_df, calendar, completion$achieved_end_utc[[1L]],
+        record_status = function() output_handler$record_run_status(terminal_status, NA_character_))
+    })
     NULL
   }, error = function(e) e)
   if (!is.null(finalization_error)) {

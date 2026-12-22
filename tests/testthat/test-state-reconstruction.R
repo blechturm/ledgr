@@ -397,3 +397,176 @@ test_that("a substituted split source cannot change any destination or redirect 
     }
   }
 })
+
+# A valuation stop happens before the failed pulse's equity row. Recreate
+# the crash window after the fold transaction, before status publication.
+test_that("a proven interrupted publication preserves the opening or valued book and all later fills", {
+  for (empty in c(TRUE, FALSE)) local({
+    snapshot <- availability_snapshot(list(A = c(10, 11, 12, 13),
+      B = if (empty) c(NA, NA, 20, 20) else c(20, 21, NA, NA)), knowledge_time = NULL)
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      x <- ctx$hold()
+      if (ctx$ts_utc == "2020-01-02T16:00:00Z") x[["A"]] <- 1
+      x
+    }, opening = ledgr::ledgr_opening(1000, positions = c(B = 2), cost_basis = c(B = 19)),
+      valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"),
+      cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp, params = list(one = list(3L), mixed = list(1L, 2.5)), run_id = "publish")
+    on.exit(close(bt), add = TRUE)
+    equity <- ledgr::ledgr_results(bt, "equity")
+    fills <- ledgr::ledgr_run_fills(bt)
+    expect_identical(equity$equity, if (empty) numeric() else c(1040, 1042))
+    expect_identical(fills$instrument_id, if (empty) character() else "A")
+    path <- bt$db_path
+    original <- store_rows(path, "SELECT * FROM ledger_events ORDER BY event_seq")
+    read_state <- function() ledgr::ledgr_state_reconstruct("publish", disposable_connection(path))
+    for (status in c("FAILED", "RUNNING")) {
+      local({
+        con <- disposable_connection(path)
+        DBI::dbExecute(con, "UPDATE runs SET status = ?, error_msg = 'lost'", params = list(status))
+        DBI::dbExecute(con, "UPDATE run_telemetry SET status = ?", params = list(status))
+        DBI::dbExecute(con, "DELETE FROM equity_curve")
+      })
+      before <- store_rows(path, "SELECT * FROM run_telemetry")
+      state <- read_state()
+      expect_identical(state$positions, data.frame(instrument_id = c("A", "B"), qty = c(0, 2)))
+      expect_identical(state$cash$cash, if (empty) numeric() else c(1000, 1000))
+      expect_identical(state$equity_curve$equity, equity$equity)
+      expect_identical(store_rows(path, "SELECT status, error_msg FROM runs"),
+        data.frame(status = "INCOMPLETE", error_msg = NA_character_))
+      before$status <- "INCOMPLETE"
+      expect_identical(store_rows(path, "SELECT * FROM run_telemetry"), before)
+      expect_identical(store_rows(path, "SELECT * FROM ledger_events ORDER BY event_seq"), original)
+      expect_identical(ledgr::ledgr_run_fills(bt), fills)
+      expect_identical(ledgr::ledgr_results(bt, "equity"), equity)
+      after <- recovery_store_rows(path)
+      expect_identical(read_state(), state)
+      expect_identical(recovery_store_rows(path), after)
+    }
+    if (!empty) {
+      local({
+        con <- disposable_connection(path)
+        DBI::dbExecute(con, "UPDATE runs SET status = 'FAILED', error_msg = 'lost'")
+        DBI::dbExecute(con, paste("UPDATE run_completion SET achieved_end_utc = intended_start_utc,",
+                                  "last_fully_valued_ts_utc = intended_start_utc"))
+      })
+      before <- recovery_store_rows(path)
+      expect_error(read_state(), class = "ledgr_run_terminal_evidence_invalid")
+      expect_error(ledgr::ledgr_run(exp, params = list(one = list(3L), mixed = list(1L, 2.5)), run_id = "publish"),
+                   class = "ledgr_run_terminal_evidence_invalid")
+      expect_identical(recovery_store_rows(path), before)
+    }
+  })
+})
+
+test_that("an empty prefix still needs a matching stop and cannot establish DONE", {
+  s <- availability_snapshot(list(A = c(NA, 10, 10), B = rep(1, 3)), knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  ex <- ledgr::ledgr_experiment(s, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(100, positions = c(A = 2), cost_basis = c(A = 9)),
+    cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"))
+  close(ledgr::ledgr_run(ex, run_id = "empty"))
+  con <- disposable_connection(s$db_path)
+  DBI::dbExecute(con, "INSERT INTO equity_curve SELECT run_id, intended_start_utc, 0, 0, 0, 0, 0 FROM run_completion")
+  expect_identical(nrow(ledgr::ledgr_state_reconstruct("empty", con)$cash), 0L)
+  expect_identical(nrow(DBI::dbReadTable(con, "equity_curve")), 0L)
+  DBI::dbExecute(con, "UPDATE runs SET status = 'RUNNING'")
+  DBI::dbExecute(con, "UPDATE run_completion SET intended_terminal_status = 'DONE', complete_performance = TRUE, stop_reason = NULL")
+  expect_error(ledgr::ledgr_state_reconstruct("empty", con), class = "ledgr_run_terminal_evidence_invalid")
+  DBI::dbExecute(con, paste("UPDATE run_completion SET intended_terminal_status = 'INCOMPLETE',",
+    "complete_performance = FALSE, stop_reason = 'valuation_horizon_exhausted'"))
+  DBI::dbExecute(con, "DELETE FROM run_diagnostics WHERE outcome = 'stopped'")
+  for (status in c("FAILED", "INCOMPLETE")) {
+    DBI::dbExecute(con, "UPDATE runs SET status = ?", params = list(status))
+    expect_error(ledgr::ledgr_state_reconstruct("empty", con), class = "ledgr_diagnostic_corrupt")
+    expect_identical(DBI::dbReadTable(con, "runs")$status, status)
+  }
+})
+
+test_that("publication rolls back as a unit and a scheduled run can reopen after a lost telemetry write", {
+  s <- availability_snapshot(list(A = c(10, 11, 12, 13)), knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  ex <- ledgr::ledgr_experiment(s, function(ctx, params) c(A = 1),
+    schedule = ledgr::ledgr_schedule_dates(as.Date("2020-01-01")),
+    opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
+  execute <- DBI::dbExecute
+  testthat::with_mocked_bindings({
+    expect_error(ledgr::ledgr_run(ex, run_id = "crash"), "lost publication")
+  }, dbExecute = function(conn, statement, ...) {
+    if (grepl("DELETE FROM .*equity_curve WHERE run_id =", statement)) stop("lost publication")
+    execute(conn, statement, ...)
+  }, .package = "DBI")
+  path <- s$db_path
+  recover <- function() ledgr::ledgr_state_reconstruct("crash", disposable_connection(path))
+  expect_identical(store_rows(path, "SELECT status FROM runs")$status, "FAILED")
+  expect_identical(store_rows(path, "SELECT status FROM run_telemetry")$status, "FAILED")
+  expect_error(ledgr::ledgr_run_open(s, "crash"), class = "ledgr_run_not_complete")
+  before <- recovery_store_rows(path)
+  testthat::with_mocked_bindings({
+    expect_error(recover(), "before commit")
+  }, dbCommit = function(conn, ...) {
+    expect_identical(DBI::dbGetQuery(conn, "SELECT status FROM runs")$status, "DONE")
+    expect_identical(DBI::dbGetQuery(conn, "SELECT status FROM run_telemetry")$status, "DONE")
+    expect_identical(DBI::dbGetQuery(conn, "SELECT equity FROM equity_curve ORDER BY ts_utc")$equity,
+      c(100, 100, 101, 102))
+    stop("before commit")
+  }, .package = "DBI")
+  expect_identical(recovery_store_rows(path), before)
+  local({
+    con <- disposable_connection(path)
+    DBI::dbExecute(con, "DELETE FROM run_telemetry")
+    DBI::dbExecute(con, "UPDATE runs SET status = 'RUNNING'")
+    DBI::dbBegin(con)
+    DBI::dbExecute(con, "UPDATE runs SET error_msg = 'mine'")
+    expect_error(ledgr::ledgr_state_reconstruct("crash", con), class = "ledgr_invalid_con")
+    expect_identical(DBI::dbReadTable(con, "runs")$error_msg, "mine")
+    DBI::dbRollback(con)
+  })
+  fail <- function(...) stop("research code or execution entered")
+  testthat::with_mocked_bindings({
+    state <- recover()
+  }, ledgr_strategy_check = fail, ledgr_strategy_requirements = fail, ledgr_strategy_parse_definition = fail,
+    ledgr_strategy_build = fail, ledgr_fold_envelope = fail, ledgr_run_restart_nonterminal = fail, .package = "ledgr")
+  expect_identical(state$equity_curve$equity, c(100, 100, 101, 102))
+  info <- ledgr::ledgr_run_info(s, "crash")
+  expect_identical(info$status, "DONE")
+  expect_identical(info$decision_pulse_count, 1L)
+  expect_identical(info$scheduled_skip_count, 3L)
+  expect_true(is.na(info$elapsed_sec))
+  expect_true(is.na(store_rows(path, "SELECT updated_at_utc FROM run_telemetry")$updated_at_utc))
+  close(ledgr::ledgr_run_open(s, "crash"))
+  expect_identical(recover(), state)
+})
+
+test_that("publication refuses uncommitted attempts and contradictory proof without mutating the store", {
+  bt <- result_backtest(list(A = c(10, 11, 12)), function(ctx, params) c(A = 1))
+  original <- bt$db_path
+  close(bt)
+  for (fault in c("missing", "config", "hash", "calendar", "created", "source", "fill")) local({
+    path <- tempfile(fileext = ".duckdb")
+    expect_true(file.copy(original, path))
+    local({
+      con <- disposable_connection(path)
+      DBI::dbExecute(con, "UPDATE runs SET status = 'FAILED'")
+      DBI::dbExecute(con, "DELETE FROM equity_curve")
+      DBI::dbExecute(con, switch(fault,
+        missing = "DELETE FROM run_completion",
+        config = "UPDATE runs SET config_json = replace(config_json, '1000', '2000')",
+        hash = "UPDATE runs SET config_hash = 'other'",
+        calendar = "UPDATE run_completion SET intended_end_utc = intended_start_utc",
+        created = "UPDATE runs SET status = 'CREATED'",
+        source = "UPDATE snapshot_bars SET close = 42",
+        fill = "UPDATE run_completion SET last_executed_ts_utc = NULL"))
+    })
+    before <- recovery_store_rows(path)
+    local({
+      con <- disposable_connection(path)
+      expect_error(ledgr::ledgr_state_reconstruct("result", con),
+        regexp = if (fault == "missing") "ledgr_run" else NULL,
+        class = switch(fault, config = , hash = "ledgr_run_hash_mismatch", source = "LEDGR_SNAPSHOT_CORRUPTED",
+          "ledgr_run_terminal_evidence_invalid"))
+    })
+    expect_identical(recovery_store_rows(path), before)
+  })
+})

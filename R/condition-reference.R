@@ -215,6 +215,8 @@
 #' `ledgr_run_terminal_evidence_invalid` is raised when persisted terminal
 #' completion evidence is malformed, disagrees with the run calendar or stored
 #' status, or does not match the finalized equity prefix and stop diagnostic.
+#' [ledgr_state_reconstruct()] also raises it if the fold never committed.
+#' In that case restart through [ledgr_run()] with the original experiment.
 #'
 #' `ledgr_run_explanation_unavailable` is raised when a run has no retained
 #' decision trace for the requested instrument and timestamp. ledgr does not
@@ -944,7 +946,8 @@
 #'   boundary.
 #' - `ledgr_risk_plan_parameter_missing` reports the risk plan parameter
 #'   missing boundary.
-#' - `ledgr_run_hash_mismatch` means the request conflicts with the registered run.
+#' - `ledgr_run_hash_mismatch` means the request or the stored configuration
+#'   at publication conflicts with the registered run identity.
 #' - `ledgr_run_snapshot_mismatch` means the run, config, handle or source
 #'   disagrees on snapshot identity, or the bound snapshot is absent.
 #' - `ledgr_snapshot_source_unavailable` means the external snapshot file
@@ -1013,6 +1016,7 @@
 #'   unavailable or changed. Inspect the stored definition and its providers.
 #' - `ledgr_strategy_version_mismatch` names a missing or changed direct
 #'   package. Restore its recorded version before execution or trusted recovery.
+#'   [ledgr_state_reconstruct()] can finish a committed fold without it.
 #' - `ledgr_signal_wrapper_invalid` rejects a modified signal wrapper.
 #'   Rebuild it with [ledgr_signal_strategy()].
 #' - `ledgr_selection_conflict` protects the original selection record.

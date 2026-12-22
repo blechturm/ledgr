@@ -16,17 +16,31 @@ A list with \code{positions}, \code{cash}, \code{pnl}, and \code{equity_curve}.
 }
 \description{
 Recomputes one run's equity curve from its recorded ledger and verified
-snapshot, repairing missing, partial or incorrect equity rows atomically.
+snapshot. It can repair the equity curve or finish publishing a committed fold.
 }
 \details{
 This operation can write to the run store. For inspection use
 \code{ledgr_results(bt, "equity")}. Recovery always recomputes the complete
 snapshot hash, even after verification. It checks the recorded source,
-replays the ledger and compares ordered rows within one transaction.
-Equal rows are left untouched. A refusal leaves the projection unchanged.
-An active or aborted caller transaction raises \code{ledgr_invalid_con}.
-Recovery never runs strategy code. Snapshot verification cannot detect
-a consistent edit to ledger events, config or results.
+replays the ledger and checks completion against the run calendar.
+A refusal leaves the store unchanged. An active or aborted caller
+transaction raises \code{ledgr_invalid_con}. Snapshot verification cannot
+detect a consistent edit to ledger events, config or results.
+\itemize{
+\item \strong{Repair.} For \code{DONE} or \code{INCOMPLETE}, only missing, partial or incorrect
+equity rows are replaced. An equal projection is left untouched.
+\item \strong{Finish publication.} For \code{FAILED} or \code{RUNNING} after the fold committed,
+verify the stored identity and publish equity, the intended terminal status
+and status telemetry in one transaction. This needs neither the strategy
+nor its packages. It creates no selection audit. \code{\link[=ledgr_run_open]{ledgr_run_open()}} only
+opens a terminal run. If the fold never committed, use \code{\link[=ledgr_run]{ledgr_run()}} with
+the original experiment and run ID to restart from the beginning.
+}
+
+A verified \code{INCOMPLETE} stop before the first valuation returns opening
+positions and zero-row cash, P&L and equity tables. No timestamp is
+invented. Fills after the last valued pulse remain in the ledger and
+fills and do not enter the returned state.
 
 An availability-aware run is rebuilt on its session calendar up to its last
 fully valued pulse, valuing each holding at its last observed close, which

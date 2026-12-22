@@ -333,13 +333,25 @@ not need it because snapshot and run helpers open, verify, and close the
 required connections for their own operations.
 
 Use `ledgr_results(bt, "equity")` for ordinary inspection.
-**Explicit recovery can replace stored equity.** Give
+**Explicit recovery can write to the file.** Give
 `ledgr_state_reconstruct(run_id, con)` a writable connection outside a
 transaction. It recomputes the full sealed snapshot hash every time, replays
 the recorded ledger, and returns positions, cash, profit and loss and the
-equity curve through the last fully valued pulse. It leaves equal rows alone
-and replaces a missing, partial or incorrect curve in one transaction.
-A failed check leaves the curve unchanged. A valid snapshot cannot establish
+equity curve through the last fully valued pulse.
+
+- **Repair a terminal run.** For `DONE` or `INCOMPLETE`, recovery replaces
+  a missing, partial or incorrect equity curve. It leaves equal rows alone.
+- **Finish interrupted publication.** If the fold committed before a crash
+  left the run `FAILED` or `RUNNING`, recovery verifies the stored identity,
+  calendar and completion. It publishes equity, status and status telemetry
+  together without loading your research packages or calling your strategy.
+  It cannot supply a missing promotion audit. If the fold never committed,
+  restart from the beginning with `ledgr_run()` and the original experiment
+  and run ID.
+
+A stop before the first valuation returns the opening positions and empty
+cash, P&L and equity tables. Later fills remain in the ledger and fills.
+A failed check leaves the store unchanged. A valid snapshot cannot establish
 that nobody edited the ledger. A consistent edit can change the rebuilt result.
 
 ```{r}

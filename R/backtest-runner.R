@@ -387,6 +387,15 @@ ledgr_run_fold_impl <- function(config,
   if (isTRUE(registration$is_done)) {
     return(ledgr_run_fold_return(exit_state, run_id, db_path))
   }
+  # A repeat still goes through full registration. If the fold committed,
+  # finish from the bound store before preparing features or starting an
+  # attempt. The lookup only routes the request. Recheck proof in the write
+  # transaction, with no attempt failure handler outside it.
+  if (is_resume && registration$status != "INCOMPLETE" &&
+      !is.null(ledgr_run_completion_read(con, run_id))) {
+    ledgr_recover_run(con, run_id, source, registration$config_hash)
+    return(ledgr_run_fold_return(exit_state, run_id, db_path))
+  }
   guard_handler <- NULL
   # Registered after the connection-closing handler but run before it.
   on.exit(ledgr_run_fold_exit_guard(exit_state, con, run_id, guard_handler), add = TRUE, after = FALSE)
@@ -450,34 +459,13 @@ ledgr_run_fold_impl <- function(config,
   pulses_iso <- calendar$pulses_iso
   history_axis <- history_substrate$axis
 
-  terminal_completion <- if (is_resume) {
-    ledgr_run_completion_read(
-      con,
-      run_id,
-      required = identical(registration$status, "INCOMPLETE")
-    )
-  } else {
-    NULL
-  }
-  if (!is.null(terminal_completion)) {
-    terminal_completion <- ledgr_run_completion_validate(
-      terminal_completion,
-      run_id,
-      calendar,
-      stored_status = registration$status
-    )
-  }
   if (identical(registration$status, "INCOMPLETE")) {
-    ledgr_run_completion_validate_finalized(
-      con,
-      terminal_completion,
-      run_id,
-      calendar
+    completion <- ledgr_run_completion_validate(
+      ledgr_run_completion_read(con, run_id, required = TRUE), run_id, calendar, registration$status
     )
+    ledgr_run_completion_validate_finalized(con, completion, run_id, calendar)
     return(ledgr_run_fold_return(exit_state, run_id, db_path))
   }
-  terminal_recovery <- !is.null(terminal_completion) &&
-    registration$status %in% c("RUNNING", "FAILED")
 
   feature_defs <- ledgr_feature_defs_from_config(cfg)
   active_alias_map <- ledgr_alias_map_from_config(cfg)
@@ -494,19 +482,15 @@ ledgr_run_fold_impl <- function(config,
     params = list(ledgr_experiment_store_schema_version, run_id)
   )
 
-  restart <- if (isTRUE(terminal_recovery)) {
-    list(next_event_seq = NA_integer_)
-  } else {
-    ledgr_run_restart_nonterminal(
-      con = con,
-      run_id = run_id,
-      is_restart = is_resume,
-      start_ts_utc = start_ts_utc,
-      opening_positions = opening_positions,
-      opening_cost_basis = opening_cost_basis,
-      opening_lots = opening_carried$lots
-    )
-  }
+  restart <- ledgr_run_restart_nonterminal(
+    con = con,
+    run_id = run_id,
+    is_restart = is_resume,
+    start_ts_utc = start_ts_utc,
+    opening_positions = opening_positions,
+    opening_cost_basis = opening_cost_basis,
+    opening_lots = opening_carried$lots
+  )
   next_event_seq <- restart$next_event_seq
   if (.ledgr_debug && !is.na(next_event_seq) && next_event_seq > 1L) {
     output_handler$debug_seed_event_boundary(next_event_seq - 1L, start_ts_utc)
@@ -593,39 +577,6 @@ ledgr_run_fold_impl <- function(config,
     schedule$decision_pulse_count,
     schedule$scheduled_skip_count
   )
-
-  if (isTRUE(terminal_recovery)) {
-    recovery_equity <- ledgr_run_terminal_recovery_equity(
-      con = con,
-      run_id = run_id,
-      completion = terminal_completion,
-      calendar = calendar,
-      bars_mat = history_substrate$bars,
-      instrument_ids = instrument_ids,
-      initial_cash = initial_cash,
-      availability_provider = availability_provider,
-      source_pulses_posix = history_axis,
-      pulse_columns = unname(history_substrate$pulse_index[
-        ledgr_projection_pulse_names(pulses_posix)
-      ])
-    )
-    ledgr_run_finalize(
-      con = con,
-      output_handler = output_handler,
-      run = list(
-        run_id = run_id
-      ),
-      calendar = calendar,
-      fold = list(
-        telemetry = telemetry,
-        processed = recovery_equity$n,
-        status = as.character(terminal_completion$intended_terminal_status[[1L]]),
-        equity_facts = recovery_equity
-      ),
-      completion = terminal_completion
-    )
-    return(ledgr_run_fold_return(exit_state, run_id, db_path))
-  }
 
   strategy <- ledgr_strategy_from_config(cfg)
   strategy_fn <- strategy$fn
@@ -743,15 +694,11 @@ ledgr_run_fold_impl <- function(config,
   if (!isTRUE(full_run)) {
     if (fold_result$equity_facts$n > 0L) {
       partial_error <- tryCatch({
-        ledgr_run_equity_prefix_commit(
-          con = con,
-          run_id = run_id,
-          current = ledgr_run_fold_equity_frame(
-            run_id,
-            fold_result$equity_facts
-          ),
-          calendar = calendar
-        )
+        ledgr_store_transaction(con, function() {
+          ledgr_run_equity_prefix_commit(
+            con, run_id, ledgr_run_fold_equity_frame(run_id, fold_result$equity_facts), calendar
+          )
+        })
         NULL
       }, error = identity)
       if (!is.null(partial_error)) {

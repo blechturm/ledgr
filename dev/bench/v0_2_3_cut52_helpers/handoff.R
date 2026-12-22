@@ -1,9 +1,9 @@
-# WS87. Rscript --vanilla handoff.R <empty scratch directory> write|read|repeat|ascii
+# WS87. Rscript --vanilla handoff.R <empty scratch directory> write|read|repeat|ascii or publish-write|publish-read
 # Fresh installed processes in order. The author alone has package version 1.
 library(ledgr)
 args <- commandArgs(TRUE)
 box <- normalizePath(args[1], winslash = "/", mustWork = TRUE)
-mode <- match.arg(args[2], c("write", "read", "repeat", "ascii"))
+mode <- match.arg(args[2], c("write", "read", "repeat", "ascii", "publish-write", "publish-read"))
 marker <- file.path(box, "pulse")
 hook <- file.path(box, "loaded")
 script <- file.path(box, "research.R")
@@ -27,6 +27,65 @@ install <- function(v) {
     "--no-help", "-l", shQuote(path), shQuote(pkg)), stdout = TRUE, stderr = TRUE)
   if (!is.null(attr(status, "status"))) stop(paste(status, collapse = "\n"))
   .libPaths(c(path, lib))
+}
+# WS88 uses a separate box. Only a closed database crosses to the reader.
+if (mode == "publish-write") {
+  install(1L)
+  source("tests/testthat/helper-data.R")
+  s <- availability_snapshot(list(A = c(NA, 10, 10, 10), B = c(20, 21, NA, NA), C = 10:13),
+                             db_path = original, knowledge_time = NULL)
+  for (id in c("A", "B", "C")) {
+    ex <- ledgr_experiment(s, function(ctx, params) {
+      ws87research::size(1)
+      ctx$hold()
+    }, opening = ledgr_opening(1000, positions = setNames(2, id), cost_basis = setNames(9, id)),
+    valuation_policy = ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr_cost_zero())
+    close(ledgr_run(ex, run_id = id))
+  }
+  con <- ledgr:::get_connection(s)
+  DBI::dbExecute(con, "UPDATE runs SET status = CASE WHEN run_id='B' THEN 'RUNNING' ELSE 'FAILED' END")
+  DBI::dbExecute(con, "UPDATE run_telemetry SET status = (SELECT status FROM runs WHERE runs.run_id=run_telemetry.run_id)")
+  DBI::dbExecute(con, "DELETE FROM equity_curve")
+  ledgr_snapshot_close(s)
+  stopifnot(file.exists(hook), file.remove(hook), file.rename(original, moved))
+  cat("PUBLICATION WRITE PASS\n")
+  quit("no")
+}
+if (mode == "publish-read") {
+  stopifnot(!length(find.package("ws87research", quiet = TRUE)))
+  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = moved)
+  forbid <- c("strategy_parse_definition", "strategy_build", "strategy_requirements",
+              "strategy_verify_providers", "call_strategy_fn", "fold_envelope", "time_now")
+  targets <- c(forbid, "store_transaction", "snapshot_hash", "run_completion_validate",
+               "check_publication_config", "replay_accounting_events", "run_equity_prefix_commit",
+               "publish_status", "repair_equity")
+  counts <- setNames(integer(length(targets)), targets)
+  for (name in targets) {
+    invisible(trace(paste0("ledgr_", name), where = asNamespace("ledgr"), print = FALSE,
+      tracer = substitute(counts[k] <<- counts[k] + 1L, list(k = name))))
+  }
+  expected <- list(A = numeric(), B = c(1040, 1042), C = c(1020, 1022, 1024, 1026))
+  for (id in names(expected)) {
+    for (op in c("publish", "equal", "damaged")) {
+      if (op == "damaged") DBI::dbExecute(con, "DELETE FROM equity_curve WHERE run_id=?", params = list(id))
+      counts[] <- 0L
+      state <- ledgr_state_reconstruct(id, con)
+      stopifnot(identical(state$equity_curve$equity, expected[[id]]),
+                identical(state$positions$instrument_id[state$positions$qty == 2], id),
+                all(counts[forbid] == 0L), !file.exists(hook),
+                all(counts[c("store_transaction", "snapshot_hash", "run_completion_validate")] == 1L),
+                counts["check_publication_config"] == (op == "publish" || id == "A"),
+                counts["replay_accounting_events"] == (id != "A"),
+                all(counts[c("run_equity_prefix_commit", "publish_status")] == (op == "publish")),
+                counts["repair_equity"] == (op != "publish"))
+      if (op == "publish") published <- state else stopifnot(identical(state, published))
+      if (id == "A" && op == "equal") break
+    }
+  }
+  DBI::dbDisconnect(con, shutdown = TRUE)
+  stopifnot(!file.exists(hook), !"ws87research" %in% loadedNamespaces())
+  cat("PUBLICATION READ PASS\n")
+  quit("no")
 }
 if (mode == "write") {
   install(1L)

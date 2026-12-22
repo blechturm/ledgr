@@ -163,7 +163,12 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
   opened <- ledgr::ledgr_run_open(snapshot, bt$run_id)
   on.exit(close(opened), add = TRUE)
   expect_identical(nrow(ledgr::ledgr_results(opened, "equity")), 0L)
-  expect_error(ledgr::ledgr_state_reconstruct(bt$run_id, ledgr:::get_connection(snapshot)),
-    "no fully valued pulse", class = "ledgr_invalid_run")
+  state <- ledgr::ledgr_state_reconstruct(bt$run_id, ledgr:::get_connection(snapshot))
+  expect_identical(state$positions, data.frame(instrument_id = c("AAA", "CLOCK"), qty = c(2, 0)))
+  empty <- data.frame(ts_utc = character(), cash = numeric(), positions_value = numeric(),
+    equity = numeric(), realized_pnl = numeric(), unrealized_pnl = numeric())
+  expect_identical(state$equity_curve, empty)
+  expect_identical(state$cash, empty[c("ts_utc", "cash")])
+  expect_identical(state$pnl, empty[c("ts_utc", "realized_pnl", "unrealized_pnl")])
   expect_identical(ledgr::ledgr_results(bt, "equity"), equity)
 })

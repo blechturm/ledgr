@@ -201,13 +201,13 @@ info
     Snapshot evidence:local match
     Feature Set Hash: 790156753ee13f87911742cd1a70cfcf05124271e95c0f352b4ca10370601860
     Risk Chain Hash:  71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11
-    Config Hash:      cb5b6e79b5827b76206ac46356d08d872bd2a688907f65770800afb14a0be3de
-    Strategy Hash:    9a45781308ca40a59b51ee10b4a4039f520322cc511b5dfa3e11ba34b5fb5b87
+    Config Hash:      29a1c1f384f4fbad3463d8c24b21166090d1ce03735e38974deba5c2b09989af
+    Source Hash:      9a45781308ca40a59b51ee10b4a4039f520322cc511b5dfa3e11ba34b5fb5b87
     Params Hash:      69e7ad01d1e85237d7f1593f9505f7c45d29bb55766b05abe6c067f0324ba47e
-    Reproducibility:  tier_1
+    Preflight tier:   tier_1
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      2.170
+    Elapsed Sec:      1.930
 
 `ledgr_run_info()` is the detailed metadata view. It includes compact
 telemetry, status, identity hashes, and reproducibility tier. The hashes
@@ -454,15 +454,28 @@ usually do not need it because snapshot and run helpers open, verify,
 and close the required connections for their own operations.
 
 Use `ledgr_results(bt, "equity")` for ordinary inspection. **Explicit
-recovery can replace stored equity.** Give
+recovery can write to the file.** Give
 `ledgr_state_reconstruct(run_id, con)` a writable connection outside a
 transaction. It recomputes the full sealed snapshot hash every time,
 replays the recorded ledger, and returns positions, cash, profit and
-loss and the equity curve through the last fully valued pulse. It leaves
-equal rows alone and replaces a missing, partial or incorrect curve in
-one transaction. A failed check leaves the curve unchanged. A valid
-snapshot cannot establish that nobody edited the ledger. A consistent
-edit can change the rebuilt result.
+loss and the equity curve through the last fully valued pulse.
+
+- **Repair a terminal run.** For `DONE` or `INCOMPLETE`, recovery
+  replaces a missing, partial or incorrect equity curve. It leaves equal
+  rows alone.
+- **Finish interrupted publication.** If the fold committed before a
+  crash left the run `FAILED` or `RUNNING`, recovery verifies the stored
+  identity, calendar and completion. It publishes equity, status and
+  status telemetry together without loading your research packages or
+  calling your strategy. It cannot supply a missing promotion audit. If
+  the fold never committed, restart from the beginning with
+  `ledgr_run()` and the original experiment and run ID.
+
+A stop before the first valuation returns the opening positions and
+empty cash, P&L and equity tables. Later fills remain in the ledger and
+fills. A failed check leaves the store unchanged. A valid snapshot
+cannot establish that nobody edited the ledger. A consistent edit can
+change the rebuilt result.
 
 ``` r
 con <- ledgr_db_init(db_path)

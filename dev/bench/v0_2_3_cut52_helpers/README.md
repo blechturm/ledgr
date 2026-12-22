@@ -846,3 +846,82 @@ On the corrected product, `R CMD build --no-build-vignettes` followed by
 `R CMD check --no-tests --no-manual --no-build-vignettes --ignore-vignettes`
 returned Status OK, including examples. The earlier normal build
 covered packaged vignettes. No timing or memory verdict at WS87.
+
+## WS88 publication and repair (LDG-3381)
+
+Windows, R 4.6.1, installed candidate against fc18de5c. Run from the
+checkout with the installed library first in R_LIBS. Set
+LEDGR_INTERNAL_DEBUG=1 before loading ledgr except for counts.R (0).
+The old install refused the new first-stop case and left an interrupted
+run unpublished. The installed candidate passed the three topics below
+with 541 expectations and zero failures, warnings, errors or skips.
+
+```r
+x <- testthat::test_dir("tests/testthat", package = "ledgr",
+  filter = "state-reconstruction|persistence-completion-evidence|persistence-telemetry-and-recovery",
+  load_package = "installed", reporter = "summary", stop_on_failure = TRUE)
+colSums(as.data.frame(x)[c("passed", "failed", "skipped", "warning", "error")])
+```
+
+The tests cover FAILED and RUNNING, first and later valuation stops,
+a later fill, a scheduled crash through the writer, terminal repair,
+reconnect, missing and contradictory proof, caller transactions and
+failure at commit after observing all three writes. The two entry points
+reject a stop at the wrong pulse without changing the prior error.
+A singleton list and mixed integer/double list exercise exact identity.
+The reader checks the full config using the stored canonical parameter
+blocks before hashing the rule-7 payload. A separate two-feature run
+(SMA and returns, mixed integer/string list) recovered identical equity.
+No identity, format, dependency or execution change.
+
+Run these in separate installed processes. Use a new empty directory
+for the two publication commands and a scratch CSV for counts.
+
+```text
+Rscript --vanilla dev/bench/v0_2_3_cut52_helpers/handoff.R <dir> publish-write
+Rscript --vanilla dev/bench/v0_2_3_cut52_helpers/handoff.R <dir> publish-read
+Rscript --vanilla dev/bench/v0_2_3_cut51_portability/recovery.R
+Rscript --vanilla dev/bench/v0_2_3_cut52_helpers/economics.R candidate
+Rscript --vanilla dev/bench/v0_2_3_cut52_helpers/versions.R
+Rscript --vanilla tools/debug-comparison.R --lib=<library>
+Rscript --vanilla dev/bench/v0_2_3_cut52_helpers/counts.R <output.csv>
+```
+
+Both handoff processes passed. Only the closed DuckDB moved. The reader
+had no author package and its load hook never fired. Eight calls covered
+three publications, three equal repairs and two deleted nonempty curves.
+Each took one transaction, one root computation and one completion check.
+Only publication committed a prefix and wrote status. The three
+publications and the empty repair verified config identity. Six populated
+calls replayed accounting once each. Zero strategy parses, builds,
+requirement checks, provider checks, calls, folds or ledgr clocks.
+The Cut 51 probe observed four hashes, zero equal writes, one repair and
+equity 1001 despite a concurrent close change to 42. Economics matched
+economics.txt, all eight version refusals held, and debug off/on matched
+57 outputs across 12 workloads. All 816 count rows match counts-87.csv
+after normalizing line endings.
+
+### Seven shapes and amended rule 17
+
+1. **One-row frame per element, bound at the end.** Removed the separate
+   pulse replay. Assemble a single curve from indexed accounting vectors.
+2. **Full-table subset inside a loop over ids.** Read ordered events once
+   and align marks on the run axis. Scope evidence queries by run ID.
+3. **Per-element parsing or formatting where a vectorised call exists.**
+   Match timestamp vectors and format only the public result.
+4. **Per-row JSON on repetitive strings.** One registered config per
+   proof. The preliminary read selects the attachment outside the transaction.
+5. **Work computed and discarded, or recomputed on every call.** The
+   fresh root and binding recheck are required even on a warm handle.
+   Publication skips feature preparation. Empty prefixes skip mark planes
+   and accounting. Schedule counts allow reopening after lost telemetry.
+6. **Quadratic validators.** One stopped slice and direct bounds checks.
+   No pairwise comparisons or repeated history searches.
+7. **Scalar writes into an environment-held vector.** No new such writes.
+   No new work per pulse or fill, compiled path, worker change or second
+   engine. Existing execution admission still precedes a live retry.
+
+Regenerated the two help topics and the experiment-store article.
+`Rscript --vanilla tools/render-vignettes-gfm.R --check vignettes/experiment-store.qmd`
+passed. The 2026-12-22 amendment reserves timing and H1 for LDG-3385.
+The earlier wide-fold and H1 questions remain open.

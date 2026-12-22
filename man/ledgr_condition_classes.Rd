@@ -642,6 +642,8 @@ engine's fixed tolerance.
 \code{ledgr_run_terminal_evidence_invalid} is raised when persisted terminal
 completion evidence is malformed, disagrees with the run calendar or stored
 status, or does not match the finalized equity prefix and stop diagnostic.
+\code{\link[=ledgr_state_reconstruct]{ledgr_state_reconstruct()}} also raises it if the fold never committed.
+In that case restart through \code{\link[=ledgr_run]{ledgr_run()}} with the original experiment.
 
 \code{ledgr_run_explanation_unavailable} is raised when a run has no retained
 decision trace for the requested instrument and timestamp. ledgr does not
@@ -1266,7 +1268,8 @@ missing candidate ids boundary.
 boundary.
 \item \code{ledgr_risk_plan_parameter_missing} reports the risk plan parameter
 missing boundary.
-\item \code{ledgr_run_hash_mismatch} means the request conflicts with the registered run.
+\item \code{ledgr_run_hash_mismatch} means the request or the stored configuration
+at publication conflicts with the registered run identity.
 \item \code{ledgr_run_snapshot_mismatch} means the run, config, handle or source
 disagrees on snapshot identity, or the bound snapshot is absent.
 \item \code{ledgr_snapshot_source_unavailable} means the external snapshot file
@@ -1335,6 +1338,7 @@ for non-ASCII strategy code.
 unavailable or changed. Inspect the stored definition and its providers.
 \item \code{ledgr_strategy_version_mismatch} names a missing or changed direct
 package. Restore its recorded version before execution or trusted recovery.
+\code{\link[=ledgr_state_reconstruct]{ledgr_state_reconstruct()}} can finish a committed fold without it.
 \item \code{ledgr_signal_wrapper_invalid} rejects a modified signal wrapper.
 Rebuild it with \code{\link[=ledgr_signal_strategy]{ledgr_signal_strategy()}}.
 \item \code{ledgr_selection_conflict} protects the original selection record.

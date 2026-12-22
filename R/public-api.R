@@ -138,7 +138,7 @@ ledgr_db_init <- function(db_path) {
 #' Reconstruct derived state for a run
 #'
 #' Recomputes one run's equity curve from its recorded ledger and verified
-#' snapshot, repairing missing, partial or incorrect equity rows atomically.
+#' snapshot. It can repair the equity curve or finish publishing a committed fold.
 #'
 #' @param run_id Run identifier.
 #' @param con A writable DuckDB connection outside a transaction.
@@ -147,11 +147,24 @@ ledgr_db_init <- function(db_path) {
 #' This operation can write to the run store. For inspection use
 #' `ledgr_results(bt, "equity")`. Recovery always recomputes the complete
 #' snapshot hash, even after verification. It checks the recorded source,
-#' replays the ledger and compares ordered rows within one transaction.
-#' Equal rows are left untouched. A refusal leaves the projection unchanged.
-#' An active or aborted caller transaction raises `ledgr_invalid_con`.
-#' Recovery never runs strategy code. Snapshot verification cannot detect
-#' a consistent edit to ledger events, config or results.
+#' replays the ledger and checks completion against the run calendar.
+#' A refusal leaves the store unchanged. An active or aborted caller
+#' transaction raises `ledgr_invalid_con`. Snapshot verification cannot
+#' detect a consistent edit to ledger events, config or results.
+#'
+#' * **Repair.** For `DONE` or `INCOMPLETE`, only missing, partial or incorrect
+#'   equity rows are replaced. An equal projection is left untouched.
+#' * **Finish publication.** For `FAILED` or `RUNNING` after the fold committed,
+#'   verify the stored identity and publish equity, the intended terminal status
+#'   and status telemetry in one transaction. This needs neither the strategy
+#'   nor its packages. It creates no selection audit. [ledgr_run_open()] only
+#'   opens a terminal run. If the fold never committed, use [ledgr_run()] with
+#'   the original experiment and run ID to restart from the beginning.
+#'
+#' A verified `INCOMPLETE` stop before the first valuation returns opening
+#' positions and zero-row cash, P&L and equity tables. No timestamp is
+#' invented. Fills after the last valued pulse remain in the ledger and
+#' fills and do not enter the returned state.
 #'
 #' An availability-aware run is rebuilt on its session calendar up to its last
 #' fully valued pulse, valuing each holding at its last observed close, which
@@ -216,24 +229,13 @@ ledgr_state_reconstruct <- function(run_id, con) {
   preliminary <- ledgr_recovery_input(con, run_id)
   bound <- ledgr_bind_source(con, preliminary$record)
   on.exit(bound$release(), add = TRUE)
-  ledgr_store_transaction(bound$con, function() {
-    ledgr_store_assert_current(bound$con)
-    if (preliminary$record$kind == "external") {
-      ledgr_store_assert_current(bound$con, preliminary$record$locator,
-                                 catalog = ledgr_source_database(bound$con)$name)
-    }
-    input <- ledgr_recovery_input(bound$con, run_id)
-    if (!identical(input$record, preliminary$record)) ledgr_snapshot_mismatch()
-    ledgr_prove_source(bound$con, force = TRUE)
-    rebuilt <- ledgr_rebuild_derived_state(bound$con, run_id, input)
-    ledgr_reconstructed_state(rebuilt, input$config$universe$instrument_ids)
-  })
+  ledgr_recover_run(bound$con, run_id, preliminary$record)
 }
 
 ledgr_reconstructed_state <- function(rebuilt, universe) {
   eq <- rebuilt$equity_curve
+  eq$ts_utc <- ledgr_projection_pulse_names(eq$ts_utc)
   if (nrow(eq) > 0) {
-    eq$ts_utc <- ledgr_projection_pulse_names(eq$ts_utc)
     eq$cash <- as.numeric(eq$cash)
     eq$positions_value <- as.numeric(eq$positions_value)
     eq$equity <- as.numeric(eq$equity)

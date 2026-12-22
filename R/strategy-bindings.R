@@ -90,8 +90,10 @@ ledgr_strategy_requirements <- function(packages, recorded = NULL) {
                         error = function(e) "<not installed>")
     expected <- if (is.null(recorded)) "<installed>" else recorded[[pkg]]
     if (version == "<not installed>" || (!is.null(recorded) && !identical(version, expected))) {
-      rlang::abort(sprintf("Strategy needs %s %s, found %s. Restore the package or inspect the stored text without trust.",
-                           pkg, expected, version), class = "ledgr_strategy_version_mismatch")
+      rlang::abort(sprintf(paste(
+        "Strategy needs %s %s, found %s. Restore the package or inspect the stored text without trust.",
+        "If the fold already committed, use ledgr_state_reconstruct(run_id, con) to finish publication."
+      ), pkg, expected, version), class = "ledgr_strategy_version_mismatch")
     }
     versions[[pkg]] <- version
   }

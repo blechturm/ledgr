@@ -1924,15 +1924,16 @@ Accepted change pending:
   `target_after_risk`, the strategy target in `target_before_risk`, the
   holding in `quantity`, `position_before` and `position_after`, and no
   price or execution time (LR-02).
-- Early exit (Cut 10, LDG-2975). Once a run row exists, an invocation that
+- Early exit (Cut 10, LDG-2975). Once a fresh attempt begins, an invocation that
   ends by an error or an interrupt condition without having written a terminal
   status records the row `FAILED`, with the condition's message or
   `Run interrupted before completion.` as `error_msg`, and the condition still
   reaches the caller. This applies to rows that are `CREATED`, `RUNNING` or
   already `FAILED` from an earlier attempt; `DONE` and `INCOMPLETE` rows are
-  never changed. A `CREATED`, `RUNNING` or `FAILED` row with matching identity
-  starts a fresh attempt at pulse one after the atomic replacement described
-  above. Opening positions are posted exactly once in the new attempt.
+  never changed. A `CREATED`, `RUNNING` or `FAILED` row with matching
+  identity and no committed completion starts a fresh attempt at pulse one
+  after the atomic replacement described above. Opening positions are posted
+  exactly once in the new attempt.
   Corporate-action entitlement therefore binds exactly as a fresh fold: the
   position after every event at or before the pulse before the entitlement
   pulse, so a fill executed at the entitlement session's open is not
@@ -1969,8 +1970,10 @@ Accepted change pending:
   tail, changing status, or rewriting projections. A `RUNNING` or `FAILED`
   row with valid committed completion evidence performs finalization only and
   commits the intended terminal status without replaying the fold or
-  duplicating evidence. Malformed or inconsistent terminal evidence fails
-  closed with `ledgr_run_terminal_evidence_invalid`.
+  duplicating evidence. Both publication entry points use the same
+  [recovery transaction](#contract-result-reconstruction). A refusal
+  leaves the prior status and error intact. Malformed or inconsistent
+  completion bounds fail closed with `ledgr_run_terminal_evidence_invalid`.
 - Availability-aware sweep-candidate and walk-forward score
   `completion_json` records `affected_instrument_ids` as an array and an
   `assumptions` object holding the five valuation flags. Freeze and terminal
@@ -2112,11 +2115,13 @@ Accepted change pending:
 - A failure after the fold has committed but before equity and `DONE`
   finalization records `FAILED` with the original error. Valid committed
   completion evidence permits publication recovery without strategy execution;
-  otherwise the next invocation atomically replaces derived attempt output and
-  restarts the same run identity from pulse one. It must not mix attempts, and
+  if completion is absent the next admitted execution atomically replaces
+  derived attempt output and restarts the same run identity from pulse one.
+  It must not mix attempts, and
   its ordered economic evidence must equal a clean run.
   Best-effort failed telemetry must not mask the original error; successful
-  `DONE` finalization precedes non-transactional telemetry persistence.
+  `DONE` finalization of a fresh fold precedes non-transactional telemetry
+  persistence. Recovery publishes status telemetry in its transaction.
 - Infrastructure-owned temporary names used by snapshot ingestion and eager
   result reads must preserve the caller's `.Random.seed`, including its
   absence, and must not change the caller's next random draw.
@@ -3462,18 +3467,32 @@ standard method dispatch keep their existing rules.
   Inside one owned transaction recheck the store, run and source agreement,
   recompute the complete rule-5 root of that source against the registered
   root even on a warm hit, read its marks and the run ledger, rebuild and
-  compare, and finish any repair. If a consistent view cannot be established,
+  compare, and finish any repair or publication. If a consistent view cannot be established,
   refuse. A failure leaves persistent rows unchanged, including on reconnect.
-- Validate terminal evidence against the run calendar. Refuse an empty valued
-  prefix. Use all required closes on the prepared bar timestamps for bar-native
+- For a `FAILED` or `RUNNING` row, verify the registered config identity
+  and committed completion against the bound source and calendar. Publish
+  the exact equity prefix, intended status and status telemetry together.
+  Clear the attempt error, derive schedule counts from the declaration and
+  calendar, preserve measured clocks and never invent missing observations.
+  No strategy execution, research package loading or inferred selection.
+  Without committed completion, refuse and direct the caller to full
+  admission through `ledgr_run()`. A contradictory proof cannot authorize
+  publication or a new attempt. `ledgr_run_open()` remains read-only.
+- Validate terminal evidence against the run calendar. An `INCOMPLETE`
+  stop must agree in stage, reason and pulse, including before the first
+  valuation. In that case verify the config and return the opening positions
+  with typed zero-row cash, P&L and equity tables and no synthetic timestamp.
+  This applies to publication and repair. An empty `DONE` prefix is invalid.
+  Use all required closes on the prepared bar timestamps for bar-native
   runs. On declared sessions, use each held instrument's last observed close
   through the pulse, including eligible pre-window history, as in the fold.
   Never look ahead, re-execute strategy code or change execution times.
   The state and cash and position checks end at the last fully valued pulse.
   A later fill, including one on an INCOMPLETE run, stays in ledger and fills.
-- Compare all ordered equity values and timestamp instants exactly. On
-  equality write nothing. Otherwise replace only the run's equity rows
-  atomically, including a missing or partial projection. Refuse detected
+- For an already terminal run, compare all ordered equity values and
+  timestamp instants exactly. On equality write nothing. Otherwise replace
+  only the run's equity rows atomically, including a missing or partial
+  projection. Refuse detected
   contradictions. The ledger remains authoritative. Snapshot proof does
   not authenticate ledger events. A coherent edit to those events can
   therefore change reconstructed results.

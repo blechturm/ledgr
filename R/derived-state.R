@@ -4,7 +4,8 @@ ledgr_recovery_input <- function(con, run_id) {
     rlang::abort(sprintf("run_id not found in runs table: %s", run_id), class = "ledgr_invalid_args")
   }
   json <- row$config_json[[1L]]
-  cfg <- if (ledgr_binding_text(json)) tryCatch(ledgr_json_read_config(json), error = function(e) NULL)
+  # Preserve singleton JSON arrays for the registered identity.
+  cfg <- if (ledgr_binding_text(json)) tryCatch(ledgr_json_read_nested(json), error = function(e) NULL)
   if (!is.list(cfg) || !is.list(cfg$backtest) || !is.list(cfg$universe)) {
     rlang::abort("Reconstruction requires a stored run config.", class = "ledgr_invalid_run")
   }
@@ -14,15 +15,54 @@ ledgr_recovery_input <- function(con, run_id) {
       !is.character(ids) || !length(ids) || anyNA(ids) || any(!nzchar(ids)) || anyDuplicated(ids)) {
     rlang::abort("Reconstruction requires finite initial cash and unique instrument IDs.", class = "ledgr_invalid_run")
   }
-  list(record = ledgr_recorded_source(row, cfg), config = cfg, status = row$status[[1L]])
+  list(record = ledgr_recorded_source(row, cfg), config = cfg, json = json,
+       hash = row$config_hash[[1L]], status = row$status[[1L]])
+}
+
+# Both callers have bound the source outside the transaction. An execution
+# request has also passed live admission and must still match that request.
+ledgr_recover_run <- function(con, run_id, record, requested_hash = NULL) {
+  ledgr_store_transaction(con, function() {
+    ledgr_store_assert_current(con)
+    if (record$kind == "external") {
+      ledgr_store_assert_current(con, record$locator, catalog = ledgr_source_database(con)$name)
+    }
+    input <- ledgr_recovery_input(con, run_id)
+    if (!identical(input$record, record)) ledgr_snapshot_mismatch()
+    ledgr_prove_source(con, force = TRUE)
+    rebuilt <- ledgr_rebuild_derived_state(con, run_id, input, requested_hash)
+    ledgr_reconstructed_state(rebuilt, input$config$universe$instrument_ids)
+  })
+}
+
+# R simplifies JSON arrays: [1,2.5] becomes c(1, 2.5), which writes as
+# [1.0,2.5]. Use the two canonical parameter blocks already stored by the
+# writer, checking the complete config bytes before applying rule 7.
+ledgr_check_publication_config <- function(input, run_id, requested_hash) {
+  cfg <- input$config
+  ledgr_execution_timing_require_current(cfg)
+  ledgr_policy_schema_require_current(cfg, run_id)
+  ledgr_history_identity_require_current(cfg$history)
+  if (!ledgr_binding_text(cfg$strategy_params_json) || !ledgr_binding_text(cfg$feature_params_json)) {
+    rlang::abort("Stored parameter evidence is missing.", class = "ledgr_invalid_config")
+  }
+  cfg$strategy_params <- structure(cfg$strategy_params_json, class = "json")
+  cfg$feature_params <- structure(cfg$feature_params_json, class = "json")
+  payload <- ledgr_json_write_canonical_v2_verbatim(config_hash_payload(cfg))
+  attr(payload, "ledgr_canonical_json") <- TRUE
+  if (!identical(ledgr_json_write_canonical_v2_verbatim(cfg), input$json) ||
+      !identical(digest::digest(payload, algo = "sha256"), input$hash) ||
+      (!is.null(requested_hash) && !identical(input$hash, requested_hash))) {
+    rlang::abort("Stored config does not match the registered config_hash.", class = "ledgr_run_hash_mismatch")
+  }
+  invisible(TRUE)
 }
 
 # Called only within the recovery transaction, after proof of the bound source.
-ledgr_rebuild_derived_state <- function(con, run_id, input) {
+ledgr_rebuild_derived_state <- function(con, run_id, input, requested_hash) {
   cfg <- input$config
   record <- input$record
   instrument_ids <- cfg$universe$instrument_ids
-  initial_cash <- as.numeric(cfg$backtest$initial_cash)
   start_ts_utc <- cfg$backtest$start_ts_utc
   end_ts_utc <- cfg$backtest$end_ts_utc
   availability_active <- ledgr_availability_config_active(cfg)
@@ -38,19 +78,81 @@ ledgr_rebuild_derived_state <- function(con, run_id, input) {
   calendar <- ledgr_availability_run_calendar(
     provider, start_ts_utc, end_ts_utc, cfg$backtest$final_execution_ts_utc
   )
-  completion <- ledgr_run_completion_validate(
-    ledgr_run_completion_read(con, run_id, required = TRUE), run_id, calendar, input$status
-  )
+  proof <- ledgr_run_completion_read(con, run_id)
+  if (is.null(proof) || input$status == "CREATED") {
+    ledgr_run_terminal_evidence_abort(
+      "No committed terminal fold to publish. Use ledgr_run() with the original experiment and run ID."
+    )
+  }
+  completion <- ledgr_run_completion_validate(proof, run_id, calendar, input$status)
   terminal <- completion$intended_terminal_status[[1L]]
-  if (input$status %in% c("DONE", "INCOMPLETE") && !identical(input$status, terminal)) {
+  publish <- input$status %in% c("FAILED", "RUNNING")
+  if (!publish && !identical(input$status, terminal)) {
     ledgr_run_terminal_evidence_abort("Run status disagrees with terminal completion evidence.")
   }
   pulses <- ledgr_run_equity_prefix_expected(calendar, completion$achieved_end_utc[[1L]])
-  if (!length(pulses)) {
-    rlang::abort("The run has no fully valued pulse to reconstruct.", class = "ledgr_invalid_run")
+  if (publish || !length(pulses) || !is.null(requested_hash)) {
+    ledgr_check_publication_config(input, run_id, requested_hash)
   }
-  if (terminal == "INCOMPLETE") ledgr_run_completion_require_stop(con, completion, run_id)
+  if (terminal == "INCOMPLETE") {
+    ledgr_run_completion_require_stop(con, completion, run_id, calendar, length(pulses))
+  }
+  if (publish) {
+    prior <- ledgr_strategy_extract_fetch(con, run_id)
+    if (identical(cfg$strategy$id, "functional")) {
+      ledgr_strategy_run_evidence(prior, cfg)
+      if (!identical(prior$strategy_params_hash, cfg$strategy_params_hash) ||
+          !identical(prior$strategy_params_json, cfg$strategy_params_json)) ledgr_strategy_mismatch()
+    }
+    if (terminal == "DONE" && nrow(DBI::dbGetQuery(con, ledgr_sql(con,
+        "SELECT 1 FROM {run}run_diagnostics WHERE run_id = ? AND outcome = 'stopped' LIMIT 1"),
+        params = list(run_id)))) {
+      ledgr_run_terminal_evidence_abort("DONE completion contradicts a recorded stop.")
+    }
+    declaration <- ledgr_strategy_schedule_from_record(prior$schedule_json, prior$schedule_hash, cfg)
+    schedule <- ledgr_compile_strategy_schedule(declaration, cfg$strategy_params, provider$sessions, calendar$pulses_posix)
+  }
+  rebuilt <- ledgr_replay_valued_prefix(con, run_id, cfg, provider, pulses, completion)
+  if (publish) {
+    ledgr_run_equity_prefix_commit(con, run_id, rebuilt$equity_curve, calendar, completion$achieved_end_utc[[1L]],
+      record_status = function() ledgr_publish_status(con, run_id, terminal, schedule))
+  } else {
+    ledgr_repair_equity(con, run_id, rebuilt$equity_curve)
+  }
+  rebuilt
+}
 
+ledgr_publish_status <- function(con, run_id, terminal, schedule) {
+  DBI::dbExecute(con, ledgr_sql(con, "UPDATE {run}runs SET status = ?, error_msg = NULL WHERE run_id = ?"),
+    params = list(terminal, run_id))
+  # A crash can precede the first telemetry write. A completed scheduled
+  # run needs both counts to reopen. Preserve any measured clocks and
+  # pulse count. Never manufacture an observation of elapsed time.
+  DBI::dbExecute(con, ledgr_sql(con, "
+    INSERT INTO {run}run_telemetry (run_id, status, decision_pulse_count, scheduled_skip_count)
+    VALUES (?, ?, ?, ?)
+    ON CONFLICT (run_id) DO UPDATE SET status = excluded.status,
+      decision_pulse_count = excluded.decision_pulse_count,
+      scheduled_skip_count = excluded.scheduled_skip_count"),
+    params = list(run_id, terminal, schedule$decision_pulse_count, schedule$scheduled_skip_count))
+  invisible(TRUE)
+}
+
+ledgr_replay_valued_prefix <- function(con, run_id, cfg, provider, pulses, completion) {
+  if (!length(pulses)) {
+    fills <- DBI::dbGetQuery(con, ledgr_sql(con,
+      "SELECT 1 FROM {run}ledger_events WHERE run_id = ? AND event_type = 'FILL' LIMIT 1"),
+      params = list(run_id))
+    if (nrow(fills) || !is.na(completion$last_executed_ts_utc[[1L]])) {
+      ledgr_run_terminal_evidence_abort("Execution cannot precede the first valued pulse.")
+    }
+    return(list(positions = ledgr_config_opening_positions(cfg),
+                equity_curve = ledgr_run_fold_equity_frame(run_id, ledgr_fold_equity_record(0L))))
+  }
+  instrument_ids <- cfg$universe$instrument_ids
+  initial_cash <- as.numeric(cfg$backtest$initial_cash)
+  start_ts_utc <- cfg$backtest$start_ts_utc
+  end_ts_utc <- cfg$backtest$end_ts_utc
   events <- DBI::dbGetQuery(
     con,
     ledgr_sql(con, "
@@ -71,7 +173,7 @@ ledgr_rebuild_derived_state <- function(con, run_id, input) {
   }
 
   ids_sql <- paste(DBI::dbQuoteString(con, instrument_ids), collapse = ", ")
-  if (availability_active) {
+  if (ledgr_availability_config_active(cfg)) {
     # Marks come from history starting at the data start, as in the fold.
     history_pulses <- ledgr_availability_calendar(
       provider,
@@ -84,7 +186,7 @@ ledgr_rebuild_derived_state <- function(con, run_id, input) {
       history_pulses = history_pulses
     )
   } else {
-    marks <- ledgr_derived_state_dense_close_map(con, ids_sql, instrument_ids, pulses, start_ts, end_ts, record$id)
+    marks <- ledgr_derived_state_dense_close_map(con, ids_sql, instrument_ids, pulses, start_ts, end_ts, cfg$data$snapshot_id)
   }
 
   # The rebuild covers events through its last pulse. An INCOMPLETE run can hold
@@ -92,6 +194,11 @@ ledgr_rebuild_derived_state <- function(con, run_id, input) {
   # last_executed_ts_utc) that no equity row values; the identities and the
   # returned state describe the valued prefix. A continued test window can
   # also execute its last decision after the last valued close.
+  fills <- events$ts_utc[events$event_type == "FILL"]
+  last_fill <- if (length(fills)) max(as.numeric(fills)) else NA_real_
+  if (!identical(last_fill, as.numeric(completion$last_executed_ts_utc))) {
+    ledgr_run_terminal_evidence_abort("Terminal completion disagrees with the last recorded fill.")
+  }
   last_pulse <- as.numeric(as.POSIXct(pulses[[length(pulses)]], tz = "UTC"))
   events <- events[as.numeric(as.POSIXct(events$ts_utc, tz = "UTC")) <= last_pulse, , drop = FALSE]
 
@@ -155,6 +262,15 @@ ledgr_rebuild_derived_state <- function(con, run_id, input) {
     }
   }
 
+  touched_ids <- unique(prepared$instrument_id[
+    !is.na(prepared$instrument_id) & nzchar(prepared$instrument_id)
+  ])
+  positions <- if (length(touched_ids) > 0L) replay$positions[touched_ids] else numeric()
+
+  list(positions = positions, equity_curve = eq_df)
+}
+
+ledgr_repair_equity <- function(con, run_id, eq_df) {
   stored <- ledgr_run_equity_prefix_read(con, run_id)
   # DuckDB timestamps can carry different display zones. Compare instants
   # and all values in run order, without tolerance or presentation metadata.
@@ -163,22 +279,9 @@ ledgr_rebuild_derived_state <- function(con, run_id, input) {
   expected$ts_utc <- as.numeric(expected$ts_utc)
   if (!identical(stored, expected)) {
     DBI::dbExecute(con, ledgr_sql(con, "DELETE FROM {run}equity_curve WHERE run_id = ?"), params = list(run_id))
-    ledgr_store_append(con, "equity_curve", eq_df)
+    if (nrow(eq_df)) ledgr_store_append(con, "equity_curve", eq_df)
   }
-
-  touched_ids <- unique(prepared$instrument_id[
-    !is.na(prepared$instrument_id) & nzchar(prepared$instrument_id)
-  ])
-  positions <- if (length(touched_ids) > 0L) replay$positions[touched_ids] else numeric()
-
-  structure(
-    list(
-      positions = positions,
-      cash = eq_df$cash[[nrow(eq_df)]],
-      equity_curve = eq_df
-    ),
-    class = "ledgr_derived_state"
-  )
+  invisible(TRUE)
 }
 
 # Dense reconstruction requires a finite close for every instrument at every
