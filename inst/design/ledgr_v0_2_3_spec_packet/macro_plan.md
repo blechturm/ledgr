@@ -33,6 +33,8 @@ architecture questions within the existing freeze.
 [Revision 44](#revision-44) removes external publishing from release
 criteria and keeps package teaching in WS12.
 [Revision 45](#revision-45) adds the certified TTR corrections to stage D.
+[Revision 46](#revision-46) extends that work to built-ins and additional
+TTR forms after paired histories changed trades.
 
 <a id="pit-scheduling"></a>
 
@@ -223,6 +225,9 @@ from the timing of the three essay moves and other outreach.
 [Revision 45](#revision-45) (2026-12-22) admits four existing TTR families
 under the correctness exception. Wider certification stays in v0.3.1.
 
+[Revision 46](#revision-46) (2026-12-22) adds bounded-window regressions,
+scalar equivalence and a focused rolling calculation study to stage D.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal.** A researcher can build a causal strategy with reusable
@@ -377,7 +382,7 @@ freeze still follows stage C.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). Deliver [helper bundles](#ws11-helpers) through the RFC and a reviewed cut, then repeat the [Cut 51 handoff](#ws11-portability). Close the [certified TTR defects](#revision-45). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
+| D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). Deliver [helper bundles](#ws11-helpers) through the RFC and a reviewed cut, then repeat the [Cut 51 handoff](#ws11-portability). Close the [indicator numerical correctness work](#revision-46). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
 | C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation and onboarding | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
@@ -3062,6 +3067,36 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-46"></a>
+
+### Revision 46, 2026-12-22
+
+**Stage D · Indicator numerical correctness.** Extend [revision 45](#revision-45)
+under the [correctness exception](../ledgr_roadmap.md#scope-freeze).
+Changing one older bar caused a built-in RSI trade. On a flat window,
+rounding in built-in EMA(10) also triggered a purchase. The [feature-engine
+amendment](../rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-numerics)
+records the cases and which comparisons must be exact.
+
+1. Reproduce the failures in permanent tests. Retain the four TTR repairs.
+   Correct MFI and MACD period handling. Repair built-in RSI, reconcile
+   EMA with its scalar calculation and constant inputs, and consolidate
+   SMA on the strict window calculation. Keep returns as a control.
+2. Run a focused [spike](../spike_protocol.md) on bounded TTR SMA,
+   runMean, SMA-smoothed ATR and SMA-based MACD. Compare candidate
+   calculations with isolated windows on ordinary data and exact ties.
+   Record preparation time and peak memory. Require a reviewed disposition
+   for each affected form before stage C. A form that still depends on
+   older observations cannot retain bounded certification unchanged.
+3. Record the flat native RSI convention, MACD period policy, changes to
+   feature identity and any authorised differences from the existing pin.
+   Recheck affected run, sweep, precompute and inspection evidence before
+   integrated measurement. Keep the strategy API and fold unchanged.
+
+This extends the earlier adapter-only scope. The shared framework, new
+catalogue rows and wider debug checks remain in v0.3.1. Use the existing
+cut review and ticket process.
+
 <a id="revision-45"></a>
 
 ### Revision 45, 2026-12-22
@@ -3604,7 +3639,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 45](#revision-45). Credit accepted closeouts for completed work
+[revision 46](#revision-46). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
@@ -3615,10 +3650,11 @@ and refresh evidence whose inputs changed.
   WS14a, the plain-suite rebuild and WS17 remain closed. Retain the
   contract review, fault-campaign decisions and accepted reasons for
   remaining rule-17 findings.
-- **Certified TTR outputs.** Close [revision 45](#revision-45) with
-  regression evidence for all four families. Both sealed CMF runs must
-  expose the same invalid cell and produce no fills under the test rule.
-  Verify recovery and preserve valid outputs on the corrected build.
+- **Indicator correctness.** Close [revision 45](#revision-45) and
+  [revision 46](#revision-46) with regression evidence and the rolling study
+  decisions. Both sealed CMF runs must expose the same invalid cell and
+  produce no fills under the test rule. Verify recovery, valid sibling
+  outputs and the expected decisions and fills on the paired histories.
 - **Research workflow.** Verify cash refusals and the run-list warning.
   The H10 decision is recorded in [Cut 50](tickets.yml). Resolve material
   findings from the six workflows under the [scope freeze](../ledgr_roadmap.md#scope-freeze).

@@ -14,7 +14,7 @@ reusable R functions to v0.3.0. On 2026-12-22 the maintainer
 [froze release scope](#scope-freeze) and restored the
 [package-wide inspection audit](#inspection-reporting-ux) and the
 [terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike).
-The [certified TTR repairs](#ttr-corrections) qualify under the correctness
+The [indicator repairs](#indicator-numerics) qualify under the correctness
 exception.
 
 On 2026-12-22 the maintainer also adopted the [research sequence](#later-direction),
@@ -125,7 +125,7 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | Economic evidence | Preserve the Cut 48–50 disclosures, terminal check and settlement decision. |
 | Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, complete the [package-wide inspection and reporting audit](#inspection-reporting-ux), repair material gaps and decide the core and adapter boundary. |
 | Correctness and code review | Verify both README claims, review fold state ownership, record the [terminal publication spike verdict](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) and resolve the two [research evidence questions](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation) in M1. |
-| Certified indicators | Fix undefined calculations in [four existing TTR families](#ttr-corrections) before integrated measurement. |
+| Certified indicators | Resolve [numerical defects in built-ins and TTR](#indicator-numerics) before integrated measurement. |
 | Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
 | Package teaching | Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples, check [documentation discovery](#teaching-scope) and pass the maintainer's cold read. |
 | Publication | Freeze product and data formats, rebuild the Sharadar lake once, rehearse and promote one certified v0.3.0 candidate. |
@@ -135,17 +135,27 @@ and [release criteria](ledgr_v0_2_3_spec_packet/macro_plan.md#7-release-definiti
 apply to this scope. The original theme decision and the changes to its
 commitments are listed in the [dispositions](#next-release-scope-dispositions).
 
+<a id="certified-ttr-corrections"></a>
 <a id="ttr-corrections"></a>
-### Certified TTR corrections
+<a id="indicator-numerics"></a>
+### Indicator numerical correctness
 
-Valid flat prices and zero volume can abort a run or produce a finite
-signal for an undefined ratio. In paired sealed runs, volume outside
-CMF's declared window changed a trade. Require the [adapter fixes and
-regressions](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#ttr-degenerate-windows)
-for RSI, CCI, Bollinger %B and CMF in v0.3.0. Preserve valid sibling
-outputs and the existing missingness contract. [Revision 45](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-45)
-places this work before integrated measurement and the product freeze.
-The catalogue size and optional dependency policy stay unchanged.
+Paired sealed runs showed that observations outside a declared window
+could change a trade. A flat price also triggered a purchase against
+built-in EMA. Under [revision 46](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-46),
+resolve the [demonstrated defects](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-numerics)
+before integrated measurement and the product freeze.
+
+- Retain [revision 45](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-45)
+  for TTR RSI, CCI, Bollinger %B and CMF. Add MFI and MACD dependency
+  inference. Preserve valid sibling outputs and strict missingness rules.
+- Correct built-in RSI and EMA, consolidate SMA and test returns as a
+  control. Require paired histories and isolated-window checks.
+- Measure and decide how to handle TTR SMA, runMean and the bounded
+  SMA variants of ATR and MACD. Record any certification changes.
+
+Keep optional dependencies and the single fold. Catalogue expansion and
+general certification tooling remain [v0.3.1 work](#indicator-coverage).
 
 ### Research UX completion
 
@@ -419,6 +429,7 @@ commitment above.
 | [Terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) | Revision 40 deferral (2026-12-22) | superseded | [Revision 42](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-42) requires the M1 experiment and verdict. The extraction remains optional. |
 | [Package teaching](#teaching-scope) | Revision 40 blog migration deadline (2026-12-22) | superseded | [Revision 44](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44) retains the documentation checks and separates external publishing from certification. |
 | [Certified TTR corrections](#ttr-corrections) | Four existing families (2026-12-22) | amended | [Revision 45](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-45) admits demonstrated defects under the freeze. The shared framework follows in v0.3.1. |
+| [Indicator numerical correctness](#indicator-numerics) | Revision 45 adapter-only scope (2026-12-22) | amended | [Revision 46](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-46) retains the original repairs and adds the built-in and TTR findings. |
 
 The [2026-12-20 horizon audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
 records the remaining questions and the evidence for retiring earlier
@@ -521,12 +532,14 @@ at least one form qualifies. The planned totals include earlier rows.
 | First v0.3.1 batch | 33 | 84 | Add 15 TTR functions and 84 talib candidates, including all seven in issue #2. |
 | Further coverage if capacity allows | 40 | 139 | Add 7 and 55 respectively after checking field mappings, outputs and short segments. |
 
-In v0.3.1, generalise the four regression cases into a [shared certification
+In v0.3.1, generalise the numerical regressions into a [shared certification
 framework](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-certification).
-Apply it to existing and proposed forms on each backend before admitting
-new rows. Test both causality and independence from older observations
-outside bounded windows. The counts are candidates. Neither the framework
-nor a coverage target gates the PIT release.
+Cover built-ins, TTR and talib. Generate tests for causality, independence
+from older history, valid domains and agreement with the reference.
+Add sampled debug comparisons and document each form's numerical
+conventions. Require applicable checks before admitting a row. The counts
+are candidates. The framework and coverage targets remain independent
+of the PIT release gate.
 
 The [feature-engine amendment](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-coverage)
 covers catalogue consolidation, certification and generated reference

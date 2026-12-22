@@ -321,6 +321,21 @@ still asks whether a one-caller extraction reduces risk or only adds surface.
   arithmetic that consumes fills in that order. Avoid speculative wrappers,
   duplicate implementations and restrictions imposed solely by a prospective
   compiler.
+- **Preserve the declared window.** For a bounded indicator, start with
+  the admitted observations in one isolated window and the canonical R
+  calculation. Vary earlier observations while keeping that window fixed.
+  Compare the final value and validity exactly on the same runtime.
+  Separately append later bars and check every earlier result. Recursive
+  indicators need their own seed and restart checks.
+- **Check arithmetic before timing it.** Subtracting two cumulative sums
+  can leave rounding errors from bars outside the window. Expanding a
+  recurrence into weights can change the order of arithmetic within it.
+  Exercise a constant input, a genuine small change and an exact threshold
+  tie. For example, an RSI of 50 must leave `RSI > 50` false. Check the
+  actual decision as well as the value. Preserve domain rules and valid
+  sibling outputs. A tolerance can help quantify drift but cannot excuse
+  a changed decision. Use the [indicator review cases](../rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-numerics)
+  when changing a rolling calculation.
 - **Compute at the frequency of change** (maintainer, 2026-10-30). Compute
   an expensive value at the lowest frequency at which its inputs can change
   (per run, per pulse, per fill, per event) and carry it forward, rather
@@ -946,6 +961,9 @@ One diagnostic block per pulse versus one frame per instrument:
 - Is any value computed at a higher frequency than it changes, or computed
   again by a second consumer? Is a cache standing in for hoisting?
 - Is any value computed on a hot path never read on the common branch?
+- For a bounded feature, do the isolated window, scalar reference and
+  prepared series agree across different earlier histories? Can rounding
+  change a threshold comparison, the validity of a cell or a fill?
 - Does the change add a second path to an answer the code already computes?
   Name its canonical path, its registered differential test and its removal
   or merge condition. Does it add an availability/dense branch? The codebase

@@ -66,13 +66,13 @@ may mark the extreme. A strategy may act only on information already known.
 The [RFC exclusions](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-screen)
 cover the default TTR forms that changed earlier values.
 
-The [four TTR repairs](ledgr_roadmap.md#ttr-corrections) and [shared
-certification tests](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-certification)
-have moved into release planning. For the remaining cases, how often do
-flat prices or zero-volume stretches occur in real research universes?
-Which upstream calculations need an independent reference near a singularity
-even when the denominator is nonzero? Keep genuinely small price moves
-distinct from a constant window.
+The [built-in and TTR repairs](ledgr_roadmap.md#indicator-numerics) and
+[shared certification tests](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-certification)
+have moved into release planning. How often do exact ties, flat prices
+or zero-volume stretches change decisions in real research universes?
+Which near-zero denominators warrant a higher-precision reference?
+Would sampled isolated-window checks on production runs catch enough
+additional failures to justify their cost on large sweeps?
 
 <a id="h120"></a>
 ### 2026-12-22 [adapters] Finding and maintaining companion packages

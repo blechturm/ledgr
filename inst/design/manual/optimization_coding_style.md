@@ -5,7 +5,11 @@
 productionization (LDG-2732); rules revised 2026-10-30 after the v0.2.3
 PMwR, JSON and shape audits and an external review; the hot-loop
 POSIXct, kernel-to-context, boundary-helper and test-scaffolding rules
-added 2026-11-03 after the WS20 timestamp re-parse.
+added 2026-11-03 after the WS20 timestamp re-parse; the lean-core rules
+(remove before adding, frame size, the hashed-frame pattern,
+plain-operand gates, exact-by-construction fast paths, lean-loop
+mechanism prices) added 2026-11-16 from Cuts 15-19 and their spikes
+(macro plan WS16, “Optimization manual update”).
 
 **Authority:** Synthesis plus implementation trace. Binding rules remain
 in the v0.1.8.9 spec (column-buffer write rule), `../contracts.md`, the
@@ -71,6 +75,10 @@ representation and the placement of loops.
 | O(n^2) membership conflict validator run at seal | 95.1% of the traced seal at 30,300 rows (about 1,200 s extrapolated from slices) | production grouped sweeps; 6,000 randomized equivalence comparisons passed; full-scale seal timing remains a Batch 8 measurement | sealing probe and LDG-2728/2729/2730 |
 | per-bar timestamp loop in the ingest dry run | 17 s for 426,191 bars | vectorised call already exists: 0.02 s | sealing probe |
 | one scalar `ledgr_utc(ctx$ts_utc)` re-parse per pulse, added by a review correction | about 0.3 s of a 9.8 s run (500 x 1,260), which cancelled the whole gain from retiring the context frames | numeric epoch passed from the decision packet: run 10.25 s to 9.31 s, decide-stage samples 123 to 75 | WS20 correction 5e21ba51, measured against cc73a9d8 with the fill-heavy probe (`../../../dev/bench/v0_2_3_fill_heavy_profile/`) |
+| sizing helper’s set operations through base `setdiff()`, `union()`, `intersect()` | helper batches 5.09-7.13 s | match-based index logic on plain character operands, `collapse::fmatch()` from 32 IDs: helper 0.51-0.70 of the pin at 10 to 1,166 instruments | Cut 17, LDG-3233 (`../../../dev/bench/v0_2_3_helper/`, record `cut17-helper-1/ldg3233-close-6`) |
+| package checks called per pulse by the lean loop (targets, sizing evidence, risk plan, cost resolver, state patch) | about 107 us per pulse on slice2_10x7200 (LDG-3234 `package_costs.csv`) | lean-owned plain accept paths, every other input delegated to the package function, with the cut’s hand-off removals: lean fold -2.0 to -10.2% on the five record shapes against Cut 16’s record | Cut 18, LDG-3235/3236 (record `cut18-loop-1/ws36-final`); `../ledgr_v0_2_3_spec_packet/lean_core_interface.md` Section 19.10 |
+| twelve state variables added to the lean envelope’s frame, and five mark columns written per decision row on runs that never use them | pulse loop +3.7 to +3.9% on three shapes, 7 of 7 rounds slower | state in one environment, mark columns written only on marked runs and filled once at publish otherwise: +1.5% residual | Cut 19, LDG-3240 (`../../../dev/lean_core/parity/evidence/cut19/timing/`, `s3env/`) |
+| the lean envelope’s ~140 bindings searched one by one on every name lookup in every stage | pulse loop 282 / 325 / 571 / 556 us per pulse | body evaluated in a hashed environment: 232 / 285 / 540 / 510, 40-47 us saved per pulse, results identical | hashed-frame spike (`../../../dev/spikes/hashed_frame/closeout.md`) |
 
 After the production diagnostic block, the profiled 757-pulse spike
 attributed 67.6% of captured in-loop samples to valuation, 20.7% to
@@ -170,6 +178,7 @@ one-caller extraction reduces risk or only adds surface.
   fold. The pulse loop reads by index and advances cursors; it does not
   filter, sort, split, or subset a data frame. Canonical sparse tables
   remain the durable input; compiled planes are transient.
+
 - **Data flows from the kernel to the context, never back** (maintainer,
   2026-11-03). The kernel never reads a value from what it hands the
   strategy (`ctx`, its views, its display fields). When the kernel needs
@@ -178,10 +187,12 @@ one-caller extraction reduces risk or only adds surface.
   `ctx$ts_utc`, the strategy-facing ISO string, although the decision
   packet already held the epoch. This rule alone would have prevented
   the regression, whatever the type of the value.
+
 - **Frames manifest at boundaries only.** Public results, persistence
   chunks, and inspection surfaces are data frames or tibbles. Inside the
   fold and inside compile steps, state lives in typed atomic vectors,
   matrices, or CSR-style flat segment vectors with offsets.
+
 - **Write by index into preallocated typed buffers.** Atomic columns
   (numeric, integer, logical, character, epoch) use
   `collapse::setv(col, i, value, vind1 = TRUE)`. List columns need
@@ -194,6 +205,7 @@ one-caller extraction reduces risk or only adds surface.
   bug is why earlier guidance sent character writes through base
   replacement, and that detour is what shape 7 describes. Never grow a
   vector or list by appending.
+
 - **By-reference writes need exclusive ownership** (2026-10-30).
   `setv()` changes its target in place for every holder of a reference;
   a second reference does not preserve the old value (`copyv()` copies
@@ -205,11 +217,13 @@ one-caller extraction reduces risk or only adds surface.
   buffer is reused: hand out a copy or a value that is never written
   again. Returning a carrier from a stage transfers ownership; the
   caller does not keep writing to what it passed in.
+
 - **Advance, do not recompute.** Point-in-time state changes at known
   boundaries. Keep a cursor per instrument or per header over sorted
   boundary times; advance it for non-decreasing cutoffs and re-seek with
   `findInterval()` when a cutoff goes backwards, so answers never depend
   on query order.
+
 - **Pay validation once and carry its guarantees forward.** Import,
   sealing, loading, and the execution-mode guard form a dependency
   chain. Once that chain has accepted a sealed snapshot, downstream code
@@ -225,6 +239,7 @@ one-caller extraction reduces risk or only adds surface.
   guarantees are module-test properties and debug assertions under R1.
   Keep R3’s contracted economic refusals. Sealing and hash verification
   remain mandatory.
+
 - **Boundary helpers stay at the boundary** (maintainer, 2026-11-03).
   Normalisers and validators written for untrusted input never run per
   pulse, fill or event on values a boundary already accepted. That
@@ -235,6 +250,7 @@ one-caller extraction reduces risk or only adds surface.
   costs about 250 us on one trusted ISO string. The per-stage
   `ledgr_carrier_problem()` checks in the Cut 7 fill-heavy profile have
   the same shape.
+
 - **Keep timestamps as timestamps.** POSIXct formatting is an
   external-boundary operation for display, serialization, or a contract
   that explicitly binds canonical text. Equality, ordering, grouping,
@@ -243,6 +259,7 @@ one-caller extraction reduces risk or only adds surface.
   `ledgr_iso_utc()`, or `ledgr_normalize_ts_utc()` element by element
   over bars, facts, events, or instrument-by-pulse axes. If text is
   genuinely required, format the whole vector once and reuse it.
+
 - **No POSIXct in the hot loop** (maintainer, 2026-11-03). Code that
   runs once per pulse, fill or event reads time only as a numeric epoch
   taken from a prepared run axis or packet. It never constructs,
@@ -256,12 +273,14 @@ one-caller extraction reduces risk or only adds surface.
   prepared once for the whole axis before the loop and indexed by
   position. Conversion back belongs to result readers and other
   boundaries.
+
 - **Tests do not make the product compute things** (maintainer,
   2026-11-03). Tests pin behaviour and output, not private per-pulse
   fields the product does not consume. A hot-path field whose only
   reader is a test is test scaffolding that runs in production. The WS20
   correction’s `cutoff_num` existed because a review witness pinned it;
   nothing in `R/` read it, and computing it cost 0.3 s per run.
+
 - **No JSON on per-pulse or per-fill paths** (maintainer, 2026-10-30).
   Fold, planning, accounting and reader hot paths carry typed vectors.
   Canonical JSON is allowed only for identity hashing and cold,
@@ -271,11 +290,13 @@ one-caller extraction reduces risk or only adds surface.
   per-pulse padding of an empty `asset_state` entry for every instrument
   on the availability path (`../../../dev/spikes/pmwr-performance/`,
   `../../../dev/spikes/ws4a-carrier-probe/`).
+
 - **Base-R representations in the execution kernel** (maintainer,
   2026-10-30). The rule binds the internal execution kernel of fold,
   planning, accounting and reader paths: the code between the strategy
   and result boundaries that runs per pulse, fill, event or instrument.
   The kernel uses prevalidated positional representations:
+
   - typed atomic vectors, with times as numeric epochs;
   - matrices, as dense instrument x pulse planes within the memory
     budget;
@@ -300,10 +321,12 @@ one-caller extraction reduces risk or only adds surface.
   one vector update per bar) and collapse (typed vectors, `setv()` by
   index) are the reference pattern
   (`../../../dev/spikes/pmwr-performance/`).
+
 - **Clarity is a design goal of every representation change**
   (maintainer, 2026-10-30). Vectorized code is denser than a per-element
   loop, and positions fail silently where names fail loudly, so clarity
   is designed in rather than hoped for:
+
   1.  **One carrier contract.** Every typed column the fold carries is
       documented in one table (name, type, axis, unit, invariant). The
       constructor points to it.
@@ -323,6 +346,34 @@ one-caller extraction reduces risk or only adds surface.
       stages.
   6.  **Explain the indexing.** Every non-obvious mask, offset or
       segment expression carries a one-line comment saying why.
+
+- **Preserve future acceleration options.** Where it also improves
+  clarity, testability or current R performance, separate numerical
+  operations from economic policy. Keep inputs, outputs and state
+  ownership explicit. Use typed representations and preserve
+  deterministic operation order. For example, keep the rule that
+  determines fill order separate from the arithmetic that consumes fills
+  in that order. Avoid speculative wrappers, duplicate implementations
+  and restrictions imposed solely by a prospective compiler.
+
+- **Preserve the declared window.** For a bounded indicator, start with
+  the admitted observations in one isolated window and the canonical R
+  calculation. Vary earlier observations while keeping that window
+  fixed. Compare the final value and validity exactly on the same
+  runtime. Separately append later bars and check every earlier result.
+  Recursive indicators need their own seed and restart checks.
+
+- **Check arithmetic before timing it.** Subtracting two cumulative sums
+  can leave rounding errors from bars outside the window. Expanding a
+  recurrence into weights can change the order of arithmetic within it.
+  Exercise a constant input, a genuine small change and an exact
+  threshold tie. For example, an RSI of 50 must leave `RSI > 50` false.
+  Check the actual decision as well as the value. Preserve domain rules
+  and valid sibling outputs. A tolerance can help quantify drift but
+  cannot excuse a changed decision. Use the [indicator review
+  cases](../rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-numerics)
+  when changing a rolling calculation.
+
 - **Compute at the frequency of change** (maintainer, 2026-10-30).
   Compute an expensive value at the lowest frequency at which its inputs
   can change (per run, per pulse, per fill, per event) and carry it
@@ -341,13 +392,19 @@ one-caller extraction reduces risk or only adds surface.
   per fill, positions recomputed from lots per fill, FIFO replayed in
   fold, finalisation and every reader, unchanged state re-encoded per
   pulse, terminal recovery replaying per pulse
-  (`../../../dev/spikes/json-hot-path-audit/`).
+  (`../../../dev/spikes/json-hot-path-audit/`). A value that is the same
+  on every row of a run is filled once at publish, not written per row:
+  Cut 19 first wrote five mark columns on every decision row of runs
+  that have no marks; it now writes them only on marked runs and fills
+  the constant values once at publish on the others (LDG-3240).
+
 - **Preserve the production rule, move the loop to compile time.** When
   a resolver is replaced, resolve each segment once at build time with
   the exact production predicate (applicability, supersession,
   precedence, stable tie order), and prove parity by comparing full
   views arm-to-arm at shuffled cutoffs rather than by re-deriving the
   rule.
+
 - **A fast path names its canonical path, its differential and its
   exit.** A second path that answers a question the code already answers
   (a same-clock cursor beside a two-clock resolver, a sparse or
@@ -366,6 +423,7 @@ one-caller extraction reduces risk or only adds surface.
   and paths, with their oracles and conditions, are listed in
   `../ledgr_v0_2_2_spec_packet/history_representation_map.md`; a change
   that adds a history fast path or representation adds its row there.
+
 - **Make the identity boundary explicit.** Anything that participates in
   `config_hash`, snapshot hash, or run identity is off limits to an
   optimization. Each parity comparison writes down its own exclusions:
@@ -375,6 +433,7 @@ one-caller extraction reduces risk or only adds surface.
   Pulse plumbing R8 explicitly authorizes mode removal and its
   configuration/store identity changes; no other identity or API change
   is implied.
+
 - **Measure before and after with the arc’s clocks.** Wall around the
   measured call in a fresh process, externally sampled peak working set,
   profiler shares as a decomposition only, and cold versus warm clocks
@@ -385,14 +444,136 @@ one-caller extraction reduces risk or only adds surface.
   `../spike_protocol.md` section 10. Small-fixture numbers never appear
   in a ranking, and no manual article, vignette, or release note turns
   them into a public claim.
+
 - **Probe before prose.** A performance claim about package behaviour
   that no probe executed is returned. The order is smallest runnable
   fork, run it, let failures generate at most ten cases, then freeze
   expected answers.
+
 - **In the lean core.** Pass immutable references/indexes and fresh
   computed values; do not copy N-wide packets or reuse computed-output
   buffers. Write compact records carrying P3 effects; expand bounded
   committed chunks under R7-R10 and freeze recorder captures.
+
+- **Remove work before adding machinery** (maintainer, 2026-11-14, macro
+  plan WS16 point 8). Before adding a compiled kernel, a cache or a
+  fast-path framework, remove the work and the abstractions that are not
+  needed. Stage 2b (`../../../dev/spikes/r_floor/stage2b/README.md`)
+  shows why: a plain-R loop that keeps every guarantee ran at 108 and
+  345 us per pulse where the lean loop took 286 and 611. The difference
+  sat in the order planner, the declared-state update and the context
+  build, call wrapper and stage hand-offs, not in any guarantee. Cut 18
+  then removed hand-offs and moved checks with no behaviour change.
+  Compiled execution stays a WS14 decision through a focused Type 2
+  review.
+
+- **Frame size is a per-pulse cost** (Cut 19, 2026-11-15). R keeps the
+  variables of a function call in an unhashed list and searches it one
+  binding at a time. Closures defined inside a function, like the lean
+  loop’s stages inside `lean_fold_envelope`, search that frame for every
+  name they use: their own state, and every base or package function
+  they call before R reaches the hashed namespaces. A name bound early
+  is found quickly. A name bound late, or not bound at all (`length`,
+  `is.null`, every `ledgr_*` function), passes every binding. Each
+  binding added to the envelope’s frame cost about 1 us per pulse spread
+  over every stage (twelve `NULL` bindings: 12.4 us per pulse on 20 x
+  23,400; 3.3 us when bound first, where only names outside the frame
+  pass them;
+  `../../../dev/lean_core/parity/evidence/cut19/s3env/stages.R`). The
+  scratch demo `s3env/frame_demo.R` times a small closure that reads one
+  frame variable and calls two base functions: about 310 ns per call
+  with no extra bindings, 2,220 ns with 140, and 360 ns at any count
+  when the frame is hashed. Keep the frame small. Group related state in
+  one environment rather than adding bindings, as Cut 19 did for slice
+  3, or use the hashed-frame pattern below.
+
+- **The hashed-frame pattern** (maintainer, 2026-11-16; Cut 20,
+  `dev/lean_core/loop.R`, interface Section 19.12). A large envelope
+  whose stages run per pulse keeps its body as an ordinary function but
+  runs it in a hashed environment (the compile call is shown without the
+  `topLevelEnvironment` workaround below):
+
+  ``` r
+  lean_envelope_code <- compiler::compile(body(lean_fold_envelope_plain),
+                                          env = environment(lean_fold_envelope_plain))
+  lean_fold_envelope <- function(execution, output_handler) {
+    if (.lean_debug) return(lean_fold_envelope_plain(execution, output_handler))
+    eval(lean_envelope_code, new.env(hash = TRUE, parent = environment()))
+  }
+  ```
+
+  The body is compiled once, so its stage functions stay byte-compiled.
+  The parent is the call frame, so the arguments resolve as before. A
+  lookup in the hashed environment costs the same at any number of
+  bindings. In the spike (`../../../dev/spikes/hashed_frame/`), the
+  pulse loop dropped by 40 to 47 us per pulse, 7 to 17% on the four
+  comparison shapes, with identical results on 54 gate workloads with
+  debug off and on.
+
+  - Use it for a function whose frame holds many bindings and whose
+    nested closures run per pulse, fill or event. A small function gains
+    nothing.
+  - Inside the evaluated body, `on.exit()` is registered on the eval
+    context and runs when that context exits, normally or during
+    unwinding; `return()` exits that eval context, and the wrapper
+    returns its value. Do not use `missing()`, `sys.call()`,
+    `sys.function()`, `match.call()`, `nargs()` or `parent.frame()`
+    directly at the body’s top level. Ordinary calls and lexical `<<-`
+    updates from nested stage closures retain their intended state
+    semantics. A nested function still has its own function frame, but
+    code inspecting its caller, including a helper called from the
+    body’s top level, can observe the hashed environment and eval
+    frames. Top-level `stop()` and `rlang::abort()` can consequently
+    record a different condition call; rlang backtraces and caller
+    environments are not identical. Audit any value that retains a call
+    or environment before treating it as a compared or persisted result.
+    A static scan for the six calls does not prove those indirect cases
+    (`../../../dev/lean_core/parity/hashed_frame_witness.R`, part C,
+    records the differences).
+  - With the debug flag on, the envelope runs as the plain function.
+    Then `debug()` and `debugonce()` step through it, and every parity
+    run covers both forms: hashed with debug off, plain with debug on. A
+    test-only adapter also runs the hashed body with the debug
+    assertions on, since a fault only the hashed code has passes both
+    normal modes (Cut 20 cut review R1). With debug off, the call stack
+    shows two extra `eval()` lines; the stages and the envelope’s state
+    stay reachable from `traceback()` and `recover()`
+    (`../../../dev/spikes/hashed_frame/debug_probe.R`).
+  - `compiler::compile()` called while `sys.source()` runs refuses a
+    namespace above the target environment. Clear the
+    `topLevelEnvironment` option for that call.
+  - The wrapper keeps the seat’s name, so installs and identity checks
+    are unchanged; tools that read the envelope’s body, or text edits to
+    it, name the plain function.
+
+- **Fast-path gates test plain character source operands** (Cut 17,
+  2026-11-14). A fast path that replaces `setdiff()`, `union()`,
+  `intersect()` or `match()` with index logic or `collapse::fmatch()`
+  runs only when every operand it receives from a caller is a plain
+  character vector: `is.character()` and no attributes. Test the source
+  operand, not a value derived from it: a derived value can lose a
+  matrix’s dimensions or hide a classed `names()`. Uniqueness comes from
+  a check already made on that value (`anyDuplicated()` at entry).
+  Everything else keeps the base operation, which dispatches through
+  `mtfrm()` for classed objects. Strings marked `"bytes"` are plain, but
+  `fmatch()` refuses them where `match()` accepts them. Ledgr’s own
+  universe is trusted: it is not rescanned for encodings on every call;
+  only caller operands are. Each of the close review’s three correction
+  rounds found one more operand gated on a derived value
+  (LDG-3232/3233).
+
+- **Exact by construction: a plain accept path, the rest delegated**
+  (Cut 18, 2026-11-14). A lean replacement for a package check accepts
+  only the plain common input, returns the package function’s value
+  there, and sends every other input to that package function. The
+  package function keeps every refusal with its class, message, payload
+  and precedence. Values that cannot change during the run (a universe
+  predicate, a resolver’s identity, the state’s declared names) are
+  evaluated once at setup. With debug on, every result is compared with
+  the package function’s on every pulse. This is the general fast-path
+  rule above, with the canonical path kept as the fallback;
+  `../ledgr_v0_2_3_spec_packet/lean_core_interface.md` Section 19.10
+  lists each replacement, its accept path and its fallback.
 
 ## Reference Costs
 
@@ -454,6 +635,33 @@ depends on the operation:
 - Never order ids with the locale default. `order(ids)` and `sort(ids)`
   are 40 to 64x slower than `radixorder()` or `order(method = "radix")`
   and depend on the session locale.
+
+**Lean-loop mechanisms.** What the loop’s own machinery costs, measured
+2026-11-12 in the skeleton-floor spike
+(`../../../dev/spikes/skeleton_floor/README.md`, compiled, P-cores), in
+nanoseconds per operation, independent of vector length from 1,000 to
+100,000 elements. The `<<-` prices were taken in the envelope’s frame of
+that time, so they include its name lookups (see “Frame size is a
+per-pulse cost”).
+
+| mechanism | ns per operation |
+|----|---:|
+| local write | 50 |
+| empty function call | 50 to 100 |
+| `<<-` element or column write (does not copy) | 300 to 400 |
+| `<<-` matrix-row write | 600 |
+| list hand-off between stages | 400 |
+| hook call | 400 |
+| `tryCatch()` with a prebuilt handler / with none | 3,350 / 1,100 |
+| `withCallingHandlers()`, same handler | 950 |
+| one `tryCatch()` around a whole loop, per iteration | about 100 |
+| `e$x[[j]] <- v` into a vector held in an environment (copies) | 1,400 / 18,000 / 118,000 at 1,000 / 10,000 / 100,000 |
+
+The whole skeleton (state containers, stage functions, hand-offs,
+recording, hooks) cost 26 to 63 us per pulse above the R floor, 12 to
+19% of the lean loop at that time; running the body in one frame instead
+of named stages saved 13 to 21 us, which is the price of the required
+stage functions, not a proposal to drop them.
 
 ## Sealed Snapshot Guarantee Graph
 
@@ -834,6 +1042,9 @@ One diagnostic block per pulse versus one frame per instrument:
   computed again by a second consumer? Is a cache standing in for
   hoisting?
 - Is any value computed on a hot path never read on the common branch?
+- For a bounded feature, do the isolated window, scalar reference and
+  prepared series agree across different earlier histories? Can rounding
+  change a threshold comparison, the validity of a cell or a fill?
 - Does the change add a second path to an answer the code already
   computes? Name its canonical path, its registered differential test
   and its removal or merge condition. Does it add an availability/dense
@@ -844,6 +1055,17 @@ One diagnostic block per pulse versus one frame per instrument:
   arm-to-arm with locators excluded explicitly?
 - Which clock is the number: cold end to end, or warm iteration over a
   reused snapshot? Is the profiler share labelled as a decomposition?
+- Lean core: could unneeded work or an abstraction be removed before
+  this kernel, cache or fast path is added?
+- Lean core: does the change add bindings to a large frame whose
+  closures run per pulse? Can the state join an existing environment, or
+  does the frame run hashed?
+- Does a set-operation or `fmatch()` fast path gate on every caller
+  operand being plain character (`is.character()`, no attributes),
+  tested on the source operand rather than a derived one?
+- Does a lean replacement accept only a plain input and send every other
+  input, and every refusal, to the package function it replaces?
+- Is a value that is the same on every row of a run written per row?
 
 ## Source Links
 
@@ -869,6 +1091,15 @@ One diagnostic block per pulse versus one frame per instrument:
   decision 17)
 - `performance_arc_v0_1_8_x.qmd`, `benchmark_methodology.qmd`,
   `execution_fold_core.qmd`
+- Lean-core findings (2026-11-16 update):
+  `../../../dev/spikes/skeleton_floor/README.md`,
+  `../../../dev/spikes/r_floor/stage2b/README.md`,
+  `../../../dev/spikes/hashed_frame/closeout.md`,
+  `../../../dev/lean_core/parity/evidence/cut19/` (`s3env/`, `timing/`),
+  `../../../dev/bench/v0_2_3_helper/`,
+  `../ledgr_v0_2_3_spec_packet/lean_core_interface.md` Sections
+  19.10-19.11, and the LDG-3232/3233, LDG-3234/3235 and LDG-3240
+  evidence in `../ledgr_v0_2_3_spec_packet/tickets.yml`
 
 ## Where Next
 
