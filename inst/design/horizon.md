@@ -58,14 +58,17 @@ before adding figures.
 <a id="h114"></a>
 ### 2026-12-22 [execution] Extract terminal publication after the fold
 
-Could a publisher receive completed records once without copying whole
-buffers or retaining the hashed frame? Would grouping layout, diagnostic
-expansion and bounded writes reduce shared state while preserving the
-single transaction, event order, rollback, stop behaviour and exact run
-and sweep evidence? The [earlier experiment design](https://github.com/blechturm/ledgr/blob/899403b8873e5a9bdb84a1ec25aa4fce482cde46/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit)
-compares paired timings, allocations and peak memory. [H104](#h104)
-concerns work on every pulse. Which aliases, callbacks, counters or fill
-offsets still complicate ownership after the [M1 review](ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit)?
+Which local aliases, callbacks, counters or fill offsets still complicate
+ownership after the [M1 review](ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit)?
+Could simplifying stop handling preserve each stage's evidence and
+counting rules without extra work on successful pulses?
+
+**Partly promoted, 2026-12-22.** [Revision 42](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-42)
+returns the [terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike)
+to v0.3.0. The experiment asks whether a publisher can consume completed
+records once without copying whole buffers or retaining the hashed frame.
+Shipping the extraction remains optional. [H104](#h104) concerns work
+on each pulse.
 
 <a id="h113"></a>
 ### 2026-12-22 [infrastructure] Detecting changes to the public R interface
@@ -212,8 +215,9 @@ or moving economic decisions into the driver?
 The [Cut 27 experiments](../../dev/spikes/explicit_state/README.md)
 found repeated copies when passing the entire record through P5 or
 writing through grouped environments. The row-only alternative remains
-untested. It concerns work on every pulse. [H114](#h114) asks about
-publication once after the loop.
+untested. It concerns work on every pulse. The
+[terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike)
+examines publication once after the loop.
 
 <a id="h101"></a>
 <a id="2026-12-20-execution-deferred-portfolio-weight-execution"></a>

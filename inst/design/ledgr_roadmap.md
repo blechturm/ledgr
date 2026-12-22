@@ -12,7 +12,8 @@ The maintainer chose v0.3.0 on 2026-12-20 and accepted the
 On 2026-12-21 the maintainer chose self-contained files and committed
 reusable R functions to v0.3.0. On 2026-12-22 the maintainer
 [froze release scope](#scope-freeze) and restored the
-[package-wide inspection audit](#inspection-reporting-ux).
+[package-wide inspection audit](#inspection-reporting-ux) and the
+[terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike).
 
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
@@ -89,7 +90,8 @@ the evidence and the smallest sufficient change in the existing review
 process. Park other ideas in [Horizon](horizon.md#open) or a later release.
 [Revision 40](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-40) applies
 this decision to uncut work. [Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41)
-restores the full inspection audit. Any resulting proposals remain
+restores the full inspection audit. [Revision 42](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-42)
+restores the terminal publication spike. Any resulting proposals remain
 subject to this freeze. The product and format freeze comes later.
 
 **Lead with what the researcher can explain.** A daily, long-only equity
@@ -109,7 +111,7 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | --- | --- |
 | Economic evidence | Preserve the Cut 48–50 disclosures, terminal check and settlement decision. |
 | Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, complete the [package-wide inspection and reporting audit](#inspection-reporting-ux), repair material gaps and decide the core and adapter boundary. |
-| Correctness and code review | Verify both README claims, review fold state ownership and resolve the two [research evidence questions](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation) in M1. |
+| Correctness and code review | Verify both README claims, review fold state ownership, record the [terminal publication spike verdict](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) and resolve the two [research evidence questions](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation) in M1. |
 | Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
 | Teaching and marketing | Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples, pass the maintainer's cold read and complete the [blog migration](#teaching-scope). |
 | Publication | Freeze product and data formats, rebuild the Sharadar lake once, rehearse and promote one certified v0.3.0 candidate. |
@@ -304,7 +306,11 @@ reader paths. The original evidence and rejected alternatives still apply.
     - the defensive-code and complexity audit, including the large test
       files, [README probes](ledgr_v0_2_3_spec_packet/macro_plan.md#readme-execution-checks)
       and [fold ownership review](ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit).
-      Defer [terminal publication extraction](horizon.md#h114). Revisit
+      In M1, compare current publication with one isolated extraction
+      after the fold loop. Record the [spike verdict](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike)
+      before integrated measurements. Shipping the extraction is optional
+      and requires a separate reviewed cut under the scope freeze.
+      Leave other [fold cleanup](horizon.md#h114) parked. Revisit
       [filter validation cost](horizon.md#h110) only if integrated
       measurements show a material problem.
     - the documentation surface: Rd pages without examples, `dontrun` pages,
@@ -362,7 +368,8 @@ commitment above.
 | [Peer synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes) | Location and v0.3.0 scheduling of the peer study (maintainer, 2026-12-21) | amended | [Macro plan revision 35](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): `blechturm/ledgr-bench`, with one PMwR slice in v0.3.0 |
 | [Product review decisions](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-36) | Portable handoff, strategy composition and validation (maintainer, 2026-12-21) | amended | [Research UX completion](#research-ux-completion) commits both outcomes and limits the release to the single-file workflow. |
 | [Scope freeze](#scope-freeze) | Inspection, M1 experiments and plotting (2026-12-22) | amended | [Revision 40](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-40) narrowed the audit and plots, retained the blog migration and separated correctness checks from deferred experiments. |
-| [Inspection and reporting](#inspection-reporting-ux) | Revision 40 inspection limit (2026-12-22) | superseded | [Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41) restores the full WS11a audit. All other scope decisions stand. |
+| [Inspection and reporting](#inspection-reporting-ux) | Revision 40 inspection limit (2026-12-22) | superseded | [Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41) restores the full WS11a audit. |
+| [Terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) | Revision 40 deferral (2026-12-22) | superseded | [Revision 42](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-42) requires the M1 experiment and verdict. The extraction remains optional. |
 
 The [2026-12-20 horizon audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
 records the remaining questions and the evidence for retiring earlier
