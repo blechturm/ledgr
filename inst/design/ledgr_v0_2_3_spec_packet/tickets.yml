@@ -12848,6 +12848,10 @@ workstreams:
       against the evidence pin shows the relevant code and inputs unchanged.
       Rerun affected checks. Preserve the third-correction rule. WS86
       has not started.
+      Round 2, fresh Claude CLI Fable 5.2 high, 1fb32d2f,
+      CHANGES_REQUIRED in [ws85_close_review_2.md](ws85_close_review_2.md).
+      Correction 1 at 2e8e2df5 addresses slots, sequential assignments,
+      shadowed formulas, recursion and evidence retention.
   - id: 86
     name: "Bind effective execution to every durable identity"
     cut: 52
@@ -23988,6 +23992,8 @@ tickets:
         Fresh reference plant.R profiles and independent trace, raw ratio
         1.003863, isolated 1.003196, bound 1.007007. Refer both controls
         to the independent reviewer under slowdown_review.
+        Round 2 cleared clean without a speed claim and blocked the
+        plant on independent entries with no offset. See the review.
   - id: "LDG-3374"
     title: "Resolve real bindings before reading them and refuse hidden inputs"
     workstream: 85
@@ -24071,6 +24077,8 @@ tickets:
         historical definitions. expressions.R matched four pairs of runs.
         See the revision 4 section of dev/bench/v0_2_3_cut52_helpers/README.md
         for changed expectations, controls and evidence limits.
+        Correction 1 at 2e8e2df5 passed 975 expectations in the same five
+        topics and repeated expression, boundary and frozen checks.
   - id: "LDG-3375"
     title: "Verify executable source and freeze provider evidence"
     workstream: 85
@@ -24167,6 +24175,9 @@ tickets:
         41 refusals plus seven direct option hazards require maintainer
         disposition before activation. Separate 639 and 703 inventories
         reconciled. Internal preparation only. No public speed claim.
+        Correction 1 at 2e8e2df5 adds the 715 inventory, reruns both
+        provider orders, both locale matrices and the component study.
+        See inventory-85-r4.csv and the -c1 records in the same folder.
   - id: "LDG-3376"
     title: "Admit and rebuild genuine signal wrappers"
     workstream: 86

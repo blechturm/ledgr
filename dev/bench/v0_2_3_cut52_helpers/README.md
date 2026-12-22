@@ -338,3 +338,48 @@ and formatting are per definition, with no row frames, ID scans, JSON,
 market-sized validators or writes to pulse buffers. No user binding is
 cached. Under amended rule 17, no per-pulse or per-fill code changes.
 All new checks end at the internal preparation boundary.
+
+### Correction 1 after the independent review, 2e8e2df5
+
+The [round 2 record](../../../inst/design/ledgr_v0_2_3_spec_packet/ws85_close_review_2.md)
+gives each witness, observed result and disposition. The reviewer cleared
+the clean control without a speed claim and blocked the plant on the
+independent entry counts with no offset. The nominal 10 ms setting gave
+about 64 preflight samples/s on Windows. The plant's input and clean
+reference are unchanged. Keep both original runs and their limitations.
+
+Repeat the five topics and the affected commands above. On the first
+review pin, the other 13 baseline_topics and revision_2_checks topics
+together passed 1787 expectations (same debug install, no warnings,
+failures or skips). On the correction the five strategy topics passed
+975, again clean. Both provider orders, eight locale cases, expression
+economics, 37 boundaries and all six frozen definitions passed again.
+No execution path changed. The seven-shape walk and amended rule 17
+still apply. Growing name vectors in frames depend on source size only.
+
+inventory-85-r4.csv keeps pairs of before and after tiers per source,
+in scanner order, one character per line:column (V is version mismatch).
+Before is public 19c05266 except for the 639 inputs where it is the old
+internal analysis at 28d8053d. After is the reviewed analysis for the
+703 and the corrected analysis for the other rows. Static classification
+is a lower bound. Original 588 and 639 results unchanged. At correction1
+(2e8e2df5), 715 literals include 12 more test cases. Of 83 newly
+refused against public preflight plus the same missing package, all
+previous classifications stand. One new numeric slot limit at :718 and
+three unsafe uncertain bindings at :775–777 in the reproducibility topic.
+The original public scanner warns about local assignment to syntactic
+function ~. The synthetic scope lacks the author's pi binding. The live
+test at :854 is decisive. Classify any unknown delta manually before
+updating the checker. A defect blocks activation.
+
+Repeat components.R and admission.R as above, outputs suffixed -c1.
+profiles-85-r4-c1.csv joins the .samples and .calls tables by function
+for each arm, pair and input. A blank sample entry means unseen, a blank
+call count means untraced. Samples count stacks containing the function.
+The requested 10 ms gave 61.6–66.8 samples/s, averaging 64.5 on each
+arm. Counted 140/140 entry calls, 140 old analyses and 320 package
+searches versus 140 each of scope, resolution, policy and build. No
+hook on a timed pass. Maximum warm ratio 0.639 rounded up. Medians in
+microseconds in the table's order, public/internal, were 2489/1153,
+4485/1856, 9555/3856, 5587/2268, 1772/944, 1476/782, 2064/1036 and
+627642/17924. The pre-activation and integrated cost obligations stand.
