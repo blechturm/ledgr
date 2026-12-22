@@ -346,19 +346,24 @@ test_that("a basis kept from an earlier live pulse refuses on the next one", {
   book <- basis_book("rotation")
   withr::defer(ledgr::ledgr_snapshot_close(book$snapshot))
   seen <- new.env()
-  strategy <- function(ctx, params) {
+  withCallingHandlers({
+    strategy <- function(ctx, params) {
+      signalCondition(structure(list(ctx = ctx),
+        class = c("basis_pulse", "condition")))
+      ctx$hold()
+    }
+    exp <- ledgr::ledgr_experiment(book$snapshot, strategy, opening = book$opening, cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp, run_id = "kept-basis")
+    withr::defer(close(bt))
+    expect_identical(seen$class, "ledgr_invalid_adjust_basis")
+  }, basis_pulse = function(event) {
     if (is.null(seen$basis)) {
-      seen$basis <- ledgr::ledgr_adjust_basis(ctx, "BBB", capital_base = "total_equity")
+      seen$basis <- ledgr::ledgr_adjust_basis(event$ctx, "BBB", capital_base = "total_equity")
     } else if (is.null(seen$class)) {
       seen$class <- tryCatch({
-        ledgr::ledgr_target_adjust(ctx, weights = c(BBB = 0.1), basis = seen$basis)
+        ledgr::ledgr_target_adjust(event$ctx, weights = c(BBB = 0.1), basis = seen$basis)
         "accepted"
       }, error = function(e) class(e)[[1L]])
     }
-    ctx$hold()
-  }
-  exp <- ledgr::ledgr_experiment(book$snapshot, strategy, opening = book$opening, cost_model = ledgr::ledgr_cost_zero())
-  bt <- ledgr::ledgr_run(exp, run_id = "kept-basis")
-  withr::defer(close(bt))
-  expect_identical(seen$class, "ledgr_invalid_adjust_basis")
+  })
 })

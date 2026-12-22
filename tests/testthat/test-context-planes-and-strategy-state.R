@@ -104,13 +104,13 @@ test_that("a failed attempt that advanced declared state restarts from its decla
   snapshot <- availability_snapshot(list(AAA = rep(10, 4)))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    if (isTRUE(getOption("ledgr.test_state_failure")) && ctx$state$count == 2L) stop("state advanced")
+    if (!is.null(findRestart("ledgr.test_state_failure")) && ctx$state$count == 2L) stop("state advanced")
     ledgr::ledgr_strategy_result(c(AAA = ctx$state$count), count = ctx$state$count + 1L)
   }, portfolio_state = list(count = 0L), opening = ledgr::ledgr_opening(cash = 100),
     cost_model = ledgr::ledgr_cost_zero())
-  withr::local_options(ledgr.test_state_failure = TRUE)
-  expect_error(ledgr::ledgr_run(exp, run_id = "state-retry"), "state advanced", fixed = TRUE)
-  options(ledgr.test_state_failure = FALSE)
+  withRestarts(
+    expect_error(ledgr::ledgr_run(exp, run_id = "state-retry"), "state advanced", fixed = TRUE),
+    ledgr.test_state_failure = identity)
   bt <- ledgr::ledgr_run(exp, run_id = "state-retry")
   on.exit(close(bt), add = TRUE)
   d <- ledgr::ledgr_results(bt, "diagnostics")
@@ -124,36 +124,40 @@ test_that("nonfinite and nondeterministic replacements fail both sinks at the sa
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env(parent = emptyenv())
   seen$pulses <- character()
-  strategies <- list(function(ctx, params) {
-    seen$pulses <- c(seen$pulses, ctx$ts_utc)
-    value <- if (ctx$state$value == 0) 1 else Inf
-    list(targets = ctx$hold(), state_update = list(value = value))
-  }, function(ctx, params) {
-    seen$pulses <- c(seen$pulses, ctx$ts_utc)
-    value <- if (ctx$state$value == 0) 1 else function(x) x
-    list(targets = ctx$hold(), state_update = list(value = value))
-  })
-  for (i in seq_along(strategies)) {
-    strategy <- strategies[[i]]
-    exp <- ledgr::ledgr_experiment(snapshot, strategy, portfolio_state = list(value = 0),
-      opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
-    id <- paste0("invalid-replacement-", i)
-    seen$pulses <- character()
-    expect_error(ledgr::ledgr_run(exp, run_id = id),
-      class = "ledgr_invalid_strategy_state")
-    con <- ledgr:::get_connection(snapshot)
-    d <- DBI::dbGetQuery(con, "SELECT ts_utc, stage, reason_code FROM run_diagnostics WHERE run_id = ?", params = list(id))
-    expect_identical(d$ts_utc, as.POSIXct("2020-01-02 16:00:00", tz = "UTC"))
-    expect_identical(d$stage, "accounting")
-    expect_identical(d$reason_code, "fold_exception")
-    expect_identical(seen$pulses, c("2020-01-01T16:00:00Z", "2020-01-02T16:00:00Z"))
-    seen$pulses <- character()
-    sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())))
-    expect_identical(sweep$status, "FAILED")
-    expect_identical(sweep$error_class, "ledgr_invalid_strategy_state")
-    expect_match(sweep$error_msg, "value", fixed = TRUE)
-    expect_identical(seen$pulses, c("2020-01-01T16:00:00Z", "2020-01-02T16:00:00Z"))
-  }
+  withCallingHandlers({
+    strategies <- list(function(ctx, params) {
+      signalCondition(structure(list(value = ctx$ts_utc),
+        class = c("decision_observed", "condition")))
+      value <- if (ctx$state$value == 0) 1 else Inf
+      list(targets = ctx$hold(), state_update = list(value = value))
+    }, function(ctx, params) {
+      signalCondition(structure(list(value = ctx$ts_utc),
+        class = c("decision_observed", "condition")))
+      value <- if (ctx$state$value == 0) 1 else function(x) x
+      list(targets = ctx$hold(), state_update = list(value = value))
+    })
+    for (i in seq_along(strategies)) {
+      strategy <- strategies[[i]]
+      exp <- ledgr::ledgr_experiment(snapshot, strategy, portfolio_state = list(value = 0),
+        opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+      id <- paste0("invalid-replacement-", i)
+      seen$pulses <- character()
+      expect_error(ledgr::ledgr_run(exp, run_id = id),
+        class = "ledgr_invalid_strategy_state")
+      con <- ledgr:::get_connection(snapshot)
+      d <- DBI::dbGetQuery(con, "SELECT ts_utc, stage, reason_code FROM run_diagnostics WHERE run_id = ?", params = list(id))
+      expect_identical(d$ts_utc, as.POSIXct("2020-01-02 16:00:00", tz = "UTC"))
+      expect_identical(d$stage, "accounting")
+      expect_identical(d$reason_code, "fold_exception")
+      expect_identical(seen$pulses, c("2020-01-01T16:00:00Z", "2020-01-02T16:00:00Z"))
+      seen$pulses <- character()
+      sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())))
+      expect_identical(sweep$status, "FAILED")
+      expect_identical(sweep$error_class, "ledgr_invalid_strategy_state")
+      expect_match(sweep$error_msg, "value", fixed = TRUE)
+      expect_identical(seen$pulses, c("2020-01-01T16:00:00Z", "2020-01-02T16:00:00Z"))
+    }
+  }, decision_observed = function(event) { seen$pulses <- c(seen$pulses, event$value) })
 })
 
 test_that("an empty axis still updates portfolio state and a reentering asset receives its declared default", {

@@ -256,22 +256,25 @@ test_that("the strategy sees decision-time values only, and the fill takes the n
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env()
   seen$values <- list()
-  strategy <- function(ctx, params) {
-    fields <- c("cash", "equity", "open", "high", "low", "close", "volume", "position", "holding_value")
-    seen$values[[ctx$ts_utc]] <- unlist(lapply(fields, function(f) ctx[[f]]))
-    targets <- ctx$hold()
-    targets[["AAA"]] <- 1
-    targets
-  }
-  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
-                                 cost_model = ledgr::ledgr_cost_zero())
-  bt <- ledgr::ledgr_run(exp, run_id = "decision-time")
-  on.exit(close(bt), add = TRUE)
-  first <- seen$values[["2020-01-01T00:00:00Z"]]
-  expect_false(any(first %in% c(777, 778)))
-  expect_true(all(c(10, 11, 1000) %in% first))
-  fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
-  expect_identical(fills$price[[1L]], 777)
+  withCallingHandlers({
+    strategy <- function(ctx, params) {
+      fields <- c("cash", "equity", "open", "high", "low", "close", "volume", "position", "holding_value")
+      signalCondition(structure(list(key = ctx$ts_utc, value = unlist(lapply(fields, function(f) ctx[[f]]))),
+        class = c("decision_observed", "condition")))
+      targets <- ctx$hold()
+      targets[["AAA"]] <- 1
+      targets
+    }
+    exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
+                                   cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp, run_id = "decision-time")
+    on.exit(close(bt), add = TRUE)
+    first <- seen$values[["2020-01-01T00:00:00Z"]]
+    expect_false(any(first %in% c(777, 778)))
+    expect_true(all(c(10, 11, 1000) %in% first))
+    fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
+    expect_identical(fills$price[[1L]], 777)
+  }, decision_observed = function(event) { seen$values[[event$key]] <- event$value })
 })
 
 test_that("an exception diagnostic after a rolled-back pulse continues the durable diagnostic sequence", {
@@ -583,69 +586,72 @@ test_that("a scheduled skip writes one skip row, decides and plans nothing, and 
   calls <- new.env()
   calls$ts <- character()
   # Each decision buys one more of everything; held BBB from the opening.
-  strategy <- function(ctx, params) {
-    calls$ts <- c(calls$ts, substr(ctx$ts_utc, 1L, 10L))
-    targets <- ctx$hold()
-    targets[] <- targets + 1
-    targets
-  }
-  opening <- ledgr::ledgr_opening(cash = 1000, positions = c(BBB = 2), cost_basis = c(BBB = 20))
-  make <- function(schedule) {
-    ledgr::ledgr_experiment(snapshot, strategy, opening = opening, cost_model = ledgr::ledgr_cost_zero(),
-                            valuation_policy = ledgr::ledgr_valuation_stale(3), schedule = schedule)
-  }
-  bt <- ledgr::ledgr_run(make(ledgr::ledgr_schedule_week_start()), run_id = "weekly")
-  on.exit(close(bt), add = TRUE)
-  expect_identical(calls$ts, c("2024-01-08", "2024-01-15"))
-  run <- run_tables(bt)
-  d <- run$diagnostics
-  skips <- d[d$reason_code == "scheduled_skip", ]
-  skip_days <- format(as.Date(skips$ts_utc))
-  expect_identical(skip_days, format(schedule_days[-c(4L, 9L)]))
-  expect_identical(unique(skips[c("instrument_id", "stage", "outcome", "reasons", "detail_json")]),
-                   data.frame(instrument_id = "", stage = "decision", outcome = "skipped", reasons = "scheduled_skip",
-                              detail_json = "{}", row.names = 1L))
-  # No decision or execution row on a skip, and every pulse reconciles.
-  decided <- d[d$stage %in% c("decision", "execution") & d$reason_code != "scheduled_skip", ]
-  expect_false(any(format(as.Date(decided$ts_utc)) %in% skip_days))
-  expect_identical(sum(d$stage == "reconciliation"), 10L)
-  # BBB's stale marks on the skipped sessions 5 and 6 (its close of 24, one
-  # and two sessions old) are written as valuation evidence.
-  marks <- d[d$stage == "valuation", ]
-  expect_identical(format(as.Date(marks$ts_utc)), c("2024-01-09", "2024-01-10"))
-  expect_identical(list(marks$instrument_id, marks$outcome, marks$reason_code, marks$mark_source),
-                   list(c("BBB", "BBB"), c("marked", "marked"), c("", ""), c("stale_close", "stale_close")))
-  expect_identical(list(marks$quantity, marks$price, marks$mark_age), list(c(2, 2), c(24, 24), 1:2))
-  # The two decisions fill at the next session's opening: AAA at 15 and 20, BBB at 30.
-  expect_identical(list(run$fills$instrument_id, run$fills$price), list(c("AAA", "AAA", "BBB"), c(15, 20, 30)))
-  info <- ledgr::ledgr_run_info(snapshot, "weekly")
-  expect_identical(c(info$pulse_count, info$decision_pulse_count, info$scheduled_skip_count), c(10L, 2L, 8L))
-  # The same decisions taken by hand on every pulse give the same economics.
-  manual <- function(ctx, params) {
-    targets <- ctx$hold()
-    if (substr(ctx$ts_utc, 1L, 10L) %in% c("2024-01-08", "2024-01-15")) targets[] <- targets + 1
-    targets
-  }
-  by_hand <- local({
-    hand <- ledgr::ledgr_experiment(snapshot, manual, opening = opening, cost_model = ledgr::ledgr_cost_zero(),
-                                    valuation_policy = ledgr::ledgr_valuation_stale(3))
-    b <- ledgr::ledgr_run(hand, run_id = "by-hand")
-    on.exit(close(b), add = TRUE)
-    run_tables(b)
-  })
-  economic <- function(x) x[setdiff(names(x), c("event_id", "run_id"))]
-  expect_identical(economic(by_hand$ledger), economic(run$ledger))
-  expect_identical(by_hand$equity, run$equity)
-  # The sweep candidate under the same schedule ends on the same equity.
-  sweep <- ledgr::ledgr_sweep(make(ledgr::ledgr_schedule_week_start()), ledgr::ledgr_grid_named(one = list(strategy = list())))
-  expect_identical(sweep$final_equity, run$equity$equity[[10L]])
-  valuation <- ledgr::ledgr_valuation_summary(bt)
-  expect_identical(valuation$valuation_state, "stale")
-  expect_identical(valuation$stale_instrument_sessions, 2L)
-  expect_identical(valuation$longest_stale_age, 2L)
-  expect_identical(sweep$valuation_state, "stale")
-  expect_identical(sweep$frozen_instrument_sessions, 0L)
-  expect_identical(sweep$assumed_terminal_outcomes, 0L)
+  withCallingHandlers({
+    strategy <- function(ctx, params) {
+      signalCondition(structure(list(value = substr(ctx$ts_utc, 1L, 10L)),
+        class = c("decision_observed", "condition")))
+      targets <- ctx$hold()
+      targets[] <- targets + 1
+      targets
+    }
+    opening <- ledgr::ledgr_opening(cash = 1000, positions = c(BBB = 2), cost_basis = c(BBB = 20))
+    make <- function(schedule) {
+      ledgr::ledgr_experiment(snapshot, strategy, opening = opening, cost_model = ledgr::ledgr_cost_zero(),
+                              valuation_policy = ledgr::ledgr_valuation_stale(3), schedule = schedule)
+    }
+    bt <- ledgr::ledgr_run(make(ledgr::ledgr_schedule_week_start()), run_id = "weekly")
+    on.exit(close(bt), add = TRUE)
+    expect_identical(calls$ts, c("2024-01-08", "2024-01-15"))
+    run <- run_tables(bt)
+    d <- run$diagnostics
+    skips <- d[d$reason_code == "scheduled_skip", ]
+    skip_days <- format(as.Date(skips$ts_utc))
+    expect_identical(skip_days, format(schedule_days[-c(4L, 9L)]))
+    expect_identical(unique(skips[c("instrument_id", "stage", "outcome", "reasons", "detail_json")]),
+                     data.frame(instrument_id = "", stage = "decision", outcome = "skipped", reasons = "scheduled_skip",
+                                detail_json = "{}", row.names = 1L))
+    # No decision or execution row on a skip, and every pulse reconciles.
+    decided <- d[d$stage %in% c("decision", "execution") & d$reason_code != "scheduled_skip", ]
+    expect_false(any(format(as.Date(decided$ts_utc)) %in% skip_days))
+    expect_identical(sum(d$stage == "reconciliation"), 10L)
+    # BBB's stale marks on the skipped sessions 5 and 6 (its close of 24, one
+    # and two sessions old) are written as valuation evidence.
+    marks <- d[d$stage == "valuation", ]
+    expect_identical(format(as.Date(marks$ts_utc)), c("2024-01-09", "2024-01-10"))
+    expect_identical(list(marks$instrument_id, marks$outcome, marks$reason_code, marks$mark_source),
+                     list(c("BBB", "BBB"), c("marked", "marked"), c("", ""), c("stale_close", "stale_close")))
+    expect_identical(list(marks$quantity, marks$price, marks$mark_age), list(c(2, 2), c(24, 24), 1:2))
+    # The two decisions fill at the next session's opening: AAA at 15 and 20, BBB at 30.
+    expect_identical(list(run$fills$instrument_id, run$fills$price), list(c("AAA", "AAA", "BBB"), c(15, 20, 30)))
+    info <- ledgr::ledgr_run_info(snapshot, "weekly")
+    expect_identical(c(info$pulse_count, info$decision_pulse_count, info$scheduled_skip_count), c(10L, 2L, 8L))
+    # The same decisions taken by hand on every pulse give the same economics.
+    manual <- function(ctx, params) {
+      targets <- ctx$hold()
+      if (substr(ctx$ts_utc, 1L, 10L) %in% c("2024-01-08", "2024-01-15")) targets[] <- targets + 1
+      targets
+    }
+    by_hand <- local({
+      hand <- ledgr::ledgr_experiment(snapshot, manual, opening = opening, cost_model = ledgr::ledgr_cost_zero(),
+                                      valuation_policy = ledgr::ledgr_valuation_stale(3))
+      b <- ledgr::ledgr_run(hand, run_id = "by-hand")
+      on.exit(close(b), add = TRUE)
+      run_tables(b)
+    })
+    economic <- function(x) x[setdiff(names(x), c("event_id", "run_id"))]
+    expect_identical(economic(by_hand$ledger), economic(run$ledger))
+    expect_identical(by_hand$equity, run$equity)
+    # The sweep candidate under the same schedule ends on the same equity.
+    sweep <- ledgr::ledgr_sweep(make(ledgr::ledgr_schedule_week_start()), ledgr::ledgr_grid_named(one = list(strategy = list())))
+    expect_identical(sweep$final_equity, run$equity$equity[[10L]])
+    valuation <- ledgr::ledgr_valuation_summary(bt)
+    expect_identical(valuation$valuation_state, "stale")
+    expect_identical(valuation$stale_instrument_sessions, 2L)
+    expect_identical(valuation$longest_stale_age, 2L)
+    expect_identical(sweep$valuation_state, "stale")
+    expect_identical(sweep$frozen_instrument_sessions, 0L)
+    expect_identical(sweep$assumed_terminal_outcomes, 0L)
+  }, decision_observed = function(event) { calls$ts <- c(calls$ts, event$value) })
 })
 
 test_that("scheduled skips bind and settle dividends and a failed scheduled attempt restarts to clean economics", {
@@ -657,14 +663,14 @@ test_that("scheduled skips bind and settle dividends and a failed scheduled atte
   snapshot <- availability_snapshot(list(AAA = rep(10, 6)), families = list(action))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    if (isTRUE(getOption("ledgr.test.scheduled_failure"))) stop("scheduled attempt failed")
+    if (!is.null(findRestart("ledgr.test.scheduled_failure"))) stop("scheduled attempt failed")
     ctx$hold()
   }, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),
     schedule = ledgr::ledgr_schedule_week_start(), cost_model = ledgr::ledgr_cost_zero())
   clean <- ledgr::ledgr_run(exp, run_id = "clean-schedule")
   on.exit(close(clean), add = TRUE)
-  withr::with_options(list(ledgr.test.scheduled_failure = TRUE),
-    expect_error(ledgr::ledgr_run(exp, run_id = "restart-schedule"), "scheduled attempt failed", fixed = TRUE))
+  withRestarts(
+    expect_error(ledgr::ledgr_run(exp, run_id = "restart-schedule"), "scheduled attempt failed", fixed = TRUE), ledgr.test.scheduled_failure = identity)
   expect_identical(ledgr::ledgr_run_info(snapshot, "restart-schedule")$status, "FAILED")
   restarted <- ledgr::ledgr_run(exp, run_id = "restart-schedule")
   on.exit(close(restarted), add = TRUE)

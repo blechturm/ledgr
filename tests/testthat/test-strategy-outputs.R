@@ -110,13 +110,13 @@ test_that("an intent reason is one portfolio row per invoked pulse and changes n
   # option leaves the strategy, its params and so the config identical.
   strategy <- function(ctx, params) {
     day <- substr(ctx$ts_utc, 1L, 10L)
-    reason <- if (!isTRUE(getOption("ledgr.test_reasons")) || day == "2020-01-02") NULL else
+    reason <- if (is.null(findRestart("ledgr.test_reasons")) || day == "2020-01-02") NULL else
       if (day == "2020-01-01") "buy_two" else "hold"
     ledgr::ledgr_strategy_result(c(AAA = 2), intent_reason = reason)
   }
   exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
                                  cost_model = ledgr::ledgr_cost_zero())
-  with <- withr::with_options(list(ledgr.test_reasons = TRUE), ledgr::ledgr_run(exp, run_id = "with-reasons"))
+  with <- withRestarts(ledgr::ledgr_run(exp, run_id = "with-reasons"), ledgr.test_reasons = identity)
   on.exit(close(with), add = TRUE)
   without <- ledgr::ledgr_run(exp, run_id = "without-reasons")
   on.exit(close(without), add = TRUE)
@@ -241,13 +241,13 @@ test_that("a rerun after an interrupted attempt records every invoked reason onc
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   strategy <- function(ctx, params) {
     day <- substr(ctx$ts_utc, 1L, 10L)
-    if (isTRUE(getOption("ledgr.test_interrupt")) && day == "2020-01-02") rlang::interrupt()
+    if (!is.null(findRestart("ledgr.test_interrupt")) && day == "2020-01-02") rlang::interrupt()
     ledgr::ledgr_strategy_result(c(AAA = 1), intent_reason = paste0("pulse_", day))
   }
   exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
                                  cost_model = ledgr::ledgr_cost_zero())
-  interrupted <- withr::with_options(list(ledgr.test_interrupt = TRUE),
-    tryCatch(ledgr::ledgr_run(exp, run_id = "interrupted"), interrupt = function(e) "interrupted"))
+  interrupted <- withRestarts(
+    tryCatch(ledgr::ledgr_run(exp, run_id = "interrupted"), interrupt = function(e) "interrupted"), ledgr.test_interrupt = identity)
   expect_identical(interrupted, "interrupted")
   bt <- ledgr::ledgr_run(exp, run_id = "interrupted")
   on.exit(close(bt), add = TRUE)
@@ -1199,24 +1199,27 @@ test_that("an instrument excluded from a history read still receives its target 
                                days = as.Date("2021-01-04") + 0:4)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   excluded <- new.env()
-  strategy <- function(ctx, params) {
-    read <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = 3)
-    info <- ledgr::ledgr_history_info(read)
-    excluded[[ctx$ts_utc]] <- info$excluded_ids
-    targets <- ctx$hold()
-    targets[["AAA"]] <- 1
-    targets
-  }
-  exp <- ledgr::ledgr_experiment(snapshot, strategy, universe = ledgr::ledgr_universe_members("u"),
-    history_policy = ledgr::ledgr_history_policy(price_carry = NULL), valuation_policy = ledgr::ledgr_valuation_stale(3),
-    opening = ledgr::ledgr_opening(cash = 1000, positions = c(BBB = 5), cost_basis = c(BBB = 20)),
-    cost_model = ledgr::ledgr_cost_zero())
-  bt <- ledgr::ledgr_run(exp, run_id = "excluded")
-  on.exit(close(bt), add = TRUE)
-  expect_true("BBB" %in% excluded[["2021-01-07T21:00:00Z"]])
-  fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
-  expect_identical(fills$instrument_id, "AAA")
-  expect_identical(fills$qty, 1)
+  withCallingHandlers({
+    strategy <- function(ctx, params) {
+      read <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = 3)
+      info <- ledgr::ledgr_history_info(read)
+      signalCondition(structure(list(key = ctx$ts_utc, value = info$excluded_ids),
+        class = c("decision_observed", "condition")))
+      targets <- ctx$hold()
+      targets[["AAA"]] <- 1
+      targets
+    }
+    exp <- ledgr::ledgr_experiment(snapshot, strategy, universe = ledgr::ledgr_universe_members("u"),
+      history_policy = ledgr::ledgr_history_policy(price_carry = NULL), valuation_policy = ledgr::ledgr_valuation_stale(3),
+      opening = ledgr::ledgr_opening(cash = 1000, positions = c(BBB = 5), cost_basis = c(BBB = 20)),
+      cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp, run_id = "excluded")
+    on.exit(close(bt), add = TRUE)
+    expect_true("BBB" %in% excluded[["2021-01-07T21:00:00Z"]])
+    fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
+    expect_identical(fills$instrument_id, "AAA")
+    expect_identical(fills$qty, 1)
+  }, decision_observed = function(event) { excluded[[event$key]] <- event$value })
 })
 
 # The fold checks each target with its run-constant axis predicate and axis

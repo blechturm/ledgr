@@ -17,26 +17,29 @@ test_that("a Date cutoff settles a due dividend at that session close just as th
   snapshot <- availability_snapshot(families = list(dividend))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env()
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    if (is.null(seen$first)) seen$first <- c(cash = ctx$cash, equity = ctx$equity, quantity = ctx$position[["AAA"]])
-    ctx$hold()
-  }, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
-    cost_model = ledgr::ledgr_cost_zero())
-  con <- ledgr:::get_connection(snapshot)
-  counts <- function() {
-    vapply(c("runs", "ledger_events", "equity_curve", "run_diagnostics"), function(table) {
-      DBI::dbGetQuery(con, paste("SELECT COUNT(*) AS n FROM", table))$n
-    }, numeric(1))
-  }
-  before <- counts()
-  pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = as.Date("2020-01-01"))
-  expect_identical(pulse$ts_utc, "2020-01-01T16:00:00Z")
-  expect_identical(c(cash = pulse$cash, equity = pulse$equity, quantity = pulse$position[["AAA"]]),
-    c(cash = 101, equity = 121, quantity = 2))
-  expect_identical(counts(), before)
-  expect_null(seen$first)
-  close(ledgr::ledgr_run(exp))
-  expect_identical(seen$first, c(cash = 101, equity = 121, quantity = 2))
+  withCallingHandlers({
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      signalCondition(structure(list(value = c(cash = ctx$cash, equity = ctx$equity, quantity = ctx$position[["AAA"]])),
+        class = c("decision_observed", "condition")))
+      ctx$hold()
+    }, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+      cost_model = ledgr::ledgr_cost_zero())
+    con <- ledgr:::get_connection(snapshot)
+    counts <- function() {
+      vapply(c("runs", "ledger_events", "equity_curve", "run_diagnostics"), function(table) {
+        DBI::dbGetQuery(con, paste("SELECT COUNT(*) AS n FROM", table))$n
+      }, numeric(1))
+    }
+    before <- counts()
+    pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = as.Date("2020-01-01"))
+    expect_identical(pulse$ts_utc, "2020-01-01T16:00:00Z")
+    expect_identical(c(cash = pulse$cash, equity = pulse$equity, quantity = pulse$position[["AAA"]]),
+      c(cash = 101, equity = 121, quantity = 2))
+    expect_identical(counts(), before)
+    expect_null(seen$first)
+    close(ledgr::ledgr_run(exp))
+    expect_identical(seen$first, c(cash = 101, equity = 121, quantity = 2))
+  }, decision_observed = function(event) { if (is.null(seen$first)) seen$first <- event$value })
 })
 
 # AAA and BBB on eight daily bars from 2020-01-01, closing 110 + k and 120 + k.
@@ -98,18 +101,21 @@ test_that("inspection refuses unresolved parameterized maps and factories, and r
   expect_identical(unique(check$feature_id), c("sma_2", "sma_4"))
 
   seen <- new.env()
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    seen[[ctx$ts_utc]] <- ctx$fast
-    ctx$flat()
-  }, features = map, opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero())
-  close(ledgr::ledgr_run(exp, feature_params = list(fast_n = 2L), run_id = "resolved"))
-  pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-05T00:00:00Z", feature_params = list(fast_n = 2L))
-  # Day 5: SMA(2) of 114 and 115.
-  expect_identical(pulse$fast, c(AAA = 114.5, BBB = 124.5))
-  expect_identical(seen[["2020-01-05T00:00:00Z"]], pulse$fast)
-  for (field in c("feature_params", "active_alias_map", "alias_map_json", "alias_map_hash", "alias_map_version")) {
-    expect_error(pulse[[field]], class = "ledgr_unknown_context_field", label = field)
-  }
+  withCallingHandlers({
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      signalCondition(structure(list(key = ctx$ts_utc, value = ctx$fast),
+        class = c("decision_observed", "condition")))
+      ctx$flat()
+    }, features = map, opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero())
+    close(ledgr::ledgr_run(exp, feature_params = list(fast_n = 2L), run_id = "resolved"))
+    pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-05T00:00:00Z", feature_params = list(fast_n = 2L))
+    # Day 5: SMA(2) of 114 and 115.
+    expect_identical(pulse$fast, c(AAA = 114.5, BBB = 124.5))
+    expect_identical(seen[["2020-01-05T00:00:00Z"]], pulse$fast)
+    for (field in c("feature_params", "active_alias_map", "alias_map_json", "alias_map_hash", "alias_map_version")) {
+      expect_error(pulse[[field]], class = "ledgr_unknown_context_field", label = field)
+    }
+  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
 })
 
 test_that("long and wide pulse views name and order rows and columns as contracted and equal the flat reads", {
@@ -164,28 +170,31 @@ test_that("a pulse snapshot is the context a run starting at the cutoff passes i
   snapshot <- inspection_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env()
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    if (is.null(seen$first)) seen$first <- list(cash = ctx$cash, equity = ctx$equity, hold = ctx$hold(), fast = ctx$fast,
-                                                buyable = ctx$buyable)
-    ctx$hold()
-  }, features = ledgr::ledgr_feature_map(fast = ledgr::ledgr_ind_sma(3)),
-  opening = ledgr::ledgr_opening(cash = 100, positions = c(BBB = 2, AAA = 1), cost_basis = c(BBB = 120, AAA = 110)),
-  cost_model = ledgr::ledgr_cost_zero())
-  pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-01T00:00:00Z")
-  expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, character())
-  close(ledgr::ledgr_run(exp, run_id = "first-pulse"))
-  expect_identical(pulse$cash, seen$first$cash)
-  expect_identical(pulse$equity, seen$first$equity)
-  # 100 + 2 * 121 + 1 * 111.
-  expect_identical(pulse$equity, 453)
-  expect_identical(pulse$hold(), seen$first$hold)
-  expect_identical(pulse$fast, seen$first$fast)
-  expect_identical(pulse$buyable, seen$first$buyable)
-  expect_output(print(pulse), "Pulse Snapshot", fixed = TRUE)
+  withCallingHandlers({
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      signalCondition(structure(list(value = list(cash = ctx$cash, equity = ctx$equity, hold = ctx$hold(), fast = ctx$fast,
+        buyable = ctx$buyable)),
+        class = c("decision_observed", "condition")))
+      ctx$hold()
+    }, features = ledgr::ledgr_feature_map(fast = ledgr::ledgr_ind_sma(3)),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(BBB = 2, AAA = 1), cost_basis = c(BBB = 120, AAA = 110)),
+    cost_model = ledgr::ledgr_cost_zero())
+    pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-01T00:00:00Z")
+    expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, character())
+    close(ledgr::ledgr_run(exp, run_id = "first-pulse"))
+    expect_identical(pulse$cash, seen$first$cash)
+    expect_identical(pulse$equity, seen$first$equity)
+    # 100 + 2 * 121 + 1 * 111.
+    expect_identical(pulse$equity, 453)
+    expect_identical(pulse$hold(), seen$first$hold)
+    expect_identical(pulse$fast, seen$first$fast)
+    expect_identical(pulse$buyable, seen$first$buyable)
+    expect_output(print(pulse), "Pulse Snapshot", fixed = TRUE)
 
-  expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T00:00:00Z", universe = "AAA"), class = "ledgr_invalid_args")
-  expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T00:00:00Z", cash = 5), class = "ledgr_invalid_args")
-  expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T12:00:00Z"), class = "ledgr_history_outside_axis")
+    expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T00:00:00Z", universe = "AAA"), class = "ledgr_invalid_args")
+    expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T00:00:00Z", cash = 5), class = "ledgr_invalid_args")
+    expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T12:00:00Z"), class = "ledgr_history_outside_axis")
+  }, decision_observed = function(event) { if (is.null(seen$first)) seen$first <- event$value })
 })
 
 test_that("a pulse snapshot whose observe-and-settle stops before the context refuses", {

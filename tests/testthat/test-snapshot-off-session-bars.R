@@ -46,32 +46,35 @@ test_that("an off-session bar is sealed and recorded outside the hash, and is ne
 
   seen <- new.env()
   seen$ts <- character()
-  spy <- function(ctx, params) {
-    seen$ts <- c(seen$ts, ctx$ts_utc)
-    ctx$hold()
-  }
-  bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, spy, opening = ledgr::ledgr_opening(cash = 1000),
-                                                 cost_model = ledgr::ledgr_cost_zero()), run_id = "off-session")
-  on.exit(close(bt), add = TRUE)
-  expect_identical(seen$ts, sprintf("2024-01-0%dT16:00:00Z", 1:5))
-  expect_false(any(as.numeric(ledgr::ledgr_results(bt, "equity")$ts_utc) == as.numeric(saturday)))
-  expect_true(any(startsWith(utils::capture.output(summary(bt)), "Off-session bars: 1 sealed bar in the snapshot")))
+  withCallingHandlers({
+    spy <- function(ctx, params) {
+      signalCondition(structure(list(value = ctx$ts_utc),
+        class = c("decision_observed", "condition")))
+      ctx$hold()
+    }
+    bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, spy, opening = ledgr::ledgr_opening(cash = 1000),
+                                                   cost_model = ledgr::ledgr_cost_zero()), run_id = "off-session")
+    on.exit(close(bt), add = TRUE)
+    expect_identical(seen$ts, sprintf("2024-01-0%dT16:00:00Z", 1:5))
+    expect_false(any(as.numeric(ledgr::ledgr_results(bt, "equity")$ts_utc) == as.numeric(saturday)))
+    expect_true(any(startsWith(utils::capture.output(summary(bt)), "Off-session bars: 1 sealed bar in the snapshot")))
 
-  # The record is outside the hash: removing it leaves verification passing.
-  DBI::dbExecute(con, "DELETE FROM snapshot_observation_quarantine WHERE reason = 'off_session_bar'")
-  ledgr:::ledgr_snapshot_verified_reset()
-  expect_silent(ledgr:::ledgr_snapshot_validate(snapshot))
-  expect_identical(ledgr::ledgr_snapshot_info(snapshot)$off_session_bar_count, 0L)
+    # The record is outside the hash: removing it leaves verification passing.
+    DBI::dbExecute(con, "DELETE FROM snapshot_observation_quarantine WHERE reason = 'off_session_bar'")
+    ledgr:::ledgr_snapshot_verified_reset()
+    expect_silent(ledgr:::ledgr_snapshot_validate(snapshot))
+    expect_identical(ledgr::ledgr_snapshot_info(snapshot)$off_session_bar_count, 0L)
 
-  clean <- off_session_snapshot()
-  on.exit(ledgr::ledgr_snapshot_close(clean), add = TRUE)
-  expect_identical(ledgr::ledgr_snapshot_info(clean)$off_session_bar_count, 0L)
-  expect_identical(nrow(ledgr::ledgr_snapshot_quarantine(clean)), 0L)
-  clean_bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(clean, function(ctx, params) ctx$hold(),
-                                                       opening = ledgr::ledgr_opening(cash = 1000),
-                                                       cost_model = ledgr::ledgr_cost_zero()), run_id = "on-session")
-  on.exit(close(clean_bt), add = TRUE)
-  expect_false(any(startsWith(utils::capture.output(summary(clean_bt)), "Off-session bars")))
+    clean <- off_session_snapshot()
+    on.exit(ledgr::ledgr_snapshot_close(clean), add = TRUE)
+    expect_identical(ledgr::ledgr_snapshot_info(clean)$off_session_bar_count, 0L)
+    expect_identical(nrow(ledgr::ledgr_snapshot_quarantine(clean)), 0L)
+    clean_bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(clean, function(ctx, params) ctx$hold(),
+                                                         opening = ledgr::ledgr_opening(cash = 1000),
+                                                         cost_model = ledgr::ledgr_cost_zero()), run_id = "on-session")
+    on.exit(close(clean_bt), add = TRUE)
+    expect_false(any(startsWith(utils::capture.output(summary(clean_bt)), "Off-session bars")))
+  }, decision_observed = function(event) { seen$ts <- c(seen$ts, event$value) })
 })
 
 test_that("under quarantine an off-session record sits beside a quarantined row and keeps the supplied text", {

@@ -370,40 +370,43 @@ test_that("a seeded run hands each pulse its rule-2 seed, an unseeded run NULL, 
   snapshot <- seed_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env()
-  strategy <- function(ctx, params) {
-    seen[[paste(params$tag, ctx$ts_utc)]] <- if (is.null(ctx$pulse_seed)) NA_integer_ else ctx$pulse_seed
-    ctx$flat()
-  }
-  seeds_of <- function(tag) {
-    keys <- sort(grep(paste0("^", tag, " "), ls(seen), value = TRUE))
-    unname(unlist(mget(keys, envir = seen)))
-  }
-  exp <- seed_experiment(snapshot, strategy)
-  close(ledgr::ledgr_run(exp, params = list(tag = "straight"), run_id = "straight", seed = 7L))
-  close(ledgr::ledgr_run(exp, params = list(tag = "unseeded"), run_id = "unseeded"))
-  straight <- seeds_of("straight")
-  expect_length(straight, 6L)
-  expect_identical(straight[1:3], c(373418371L, 879019655L, 530954868L))
-  expect_identical(seeds_of("unseeded"), rep(NA_integer_, 6L))
+  withCallingHandlers({
+    strategy <- function(ctx, params) {
+      signalCondition(structure(list(key = paste(params$tag, ctx$ts_utc), value = if (is.null(ctx$pulse_seed)) NA_integer_ else ctx$pulse_seed),
+        class = c("decision_observed", "condition")))
+      ctx$flat()
+    }
+    seeds_of <- function(tag) {
+      keys <- sort(grep(paste0("^", tag, " "), ls(seen), value = TRUE))
+      unname(unlist(mget(keys, envir = seen)))
+    }
+    exp <- seed_experiment(snapshot, strategy)
+    close(ledgr::ledgr_run(exp, params = list(tag = "straight"), run_id = "straight", seed = 7L))
+    close(ledgr::ledgr_run(exp, params = list(tag = "unseeded"), run_id = "unseeded"))
+    straight <- seeds_of("straight")
+    expect_length(straight, 6L)
+    expect_identical(straight[1:3], c(373418371L, 879019655L, 530954868L))
+    expect_identical(seeds_of("unseeded"), rep(NA_integer_, 6L))
 
-  # A run whose opening starts on day 3 has four pulses: positions 1 to 4.
-  windowed <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e5, date = "2020-01-03"),
-                                      cost_model = ledgr::ledgr_cost_zero())
-  close(ledgr::ledgr_run(windowed, params = list(tag = "window"), run_id = "window", seed = 7L))
-  expect_identical(seeds_of("window"), straight[1:4])
+    # A run whose opening starts on day 3 has four pulses: positions 1 to 4.
+    windowed <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e5, date = "2020-01-03"),
+                                        cost_model = ledgr::ledgr_cost_zero())
+    close(ledgr::ledgr_run(windowed, params = list(tag = "window"), run_id = "window", seed = 7L))
+    expect_identical(seeds_of("window"), straight[1:4])
 
-  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(only = list(strategy = list(tag = "sweep"))), seed = 7L)
-  expect_identical(attr(sweep, "seed_contract"), "ledgr_seed_v2")
-  candidate <- ledgr::ledgr_candidate(sweep, "only")
-  expect_identical(candidate$provenance$seed_contract, "ledgr_seed_v2")
-  close(ledgr::ledgr_run(exp, params = list(tag = "same_seed"), run_id = "same-seed", seed = candidate$execution_seed))
-  expect_identical(seeds_of("sweep"), seeds_of("same_seed"))
-  promoted <- ledgr::ledgr_promote(exp, candidate, run_id = "promoted")
-  close(promoted)
-  # The promotion runs the candidate's params, so it writes the sweep's keys again.
-  expect_identical(seeds_of("sweep"), seeds_of("same_seed"))
-  expect_identical(promoted$config$engine$seed, candidate$execution_seed)
-  expect_identical(promoted$config$engine$pulse_seed_rule, 2L)
+    sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(only = list(strategy = list(tag = "sweep"))), seed = 7L)
+    expect_identical(attr(sweep, "seed_contract"), "ledgr_seed_v2")
+    candidate <- ledgr::ledgr_candidate(sweep, "only")
+    expect_identical(candidate$provenance$seed_contract, "ledgr_seed_v2")
+    close(ledgr::ledgr_run(exp, params = list(tag = "same_seed"), run_id = "same-seed", seed = candidate$execution_seed))
+    expect_identical(seeds_of("sweep"), seeds_of("same_seed"))
+    promoted <- ledgr::ledgr_promote(exp, candidate, run_id = "promoted")
+    close(promoted)
+    # The promotion runs the candidate's params, so it writes the sweep's keys again.
+    expect_identical(seeds_of("sweep"), seeds_of("same_seed"))
+    expect_identical(promoted$config$engine$seed, candidate$execution_seed)
+    expect_identical(promoted$config$engine$pulse_seed_rule, 2L)
+  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
 })
 
 test_that("a fresh rerun of a failed seeded attempt restarts the seeded stream at pulse one, as the pin recorded", {
@@ -537,16 +540,19 @@ test_that("scheduled decisions retain seeds of their calendar positions across s
   snapshot <- session_snapshot(list(AAA = c(10, 11, 12, 13)))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env()
-  strategy <- function(ctx, params) {
-    seen[[ctx$ts_utc]] <- ctx$pulse_seed
-    ctx$hold()
-  }
-  exp <- ledgr::ledgr_experiment(snapshot, strategy,
-    schedule = ledgr::ledgr_schedule_dates(as.Date(c("2021-01-04", "2021-01-06"))),
-    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
-  close(ledgr::ledgr_run(exp, seed = 7L))
-  expect_identical(sort(ls(seen)), c("2021-01-04T21:00:00Z", "2021-01-06T21:00:00Z"))
-  expect_identical(unname(unlist(mget(sort(ls(seen)), seen))), c(373418371L, 530954868L))
+  withCallingHandlers({
+    strategy <- function(ctx, params) {
+      signalCondition(structure(list(key = ctx$ts_utc, value = ctx$pulse_seed),
+        class = c("decision_observed", "condition")))
+      ctx$hold()
+    }
+    exp <- ledgr::ledgr_experiment(snapshot, strategy,
+      schedule = ledgr::ledgr_schedule_dates(as.Date(c("2021-01-04", "2021-01-06"))),
+      opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+    close(ledgr::ledgr_run(exp, seed = 7L))
+    expect_identical(sort(ls(seen)), c("2021-01-04T21:00:00Z", "2021-01-06T21:00:00Z"))
+    expect_identical(unname(unlist(mget(sort(ls(seen)), seen))), c(373418371L, 530954868L))
+  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
 })
 
 test_that("seeded synthetic bars and PIT inputs pin their RNG kind independently of the caller", {

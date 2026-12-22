@@ -10,20 +10,23 @@ test_that("ledgr_run refuses an empty run_id and non-list params with the record
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   called <- new.env()
   called$n <- 0L
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    called$n <- called$n + 1L
-    ctx$hold()
-  }, opening = ledgr::ledgr_opening(cash = 5000), cost_model = ledgr::ledgr_cost_zero())
-  pin <- fixture_table("fold-entry", "refusals.csv")
-  expect_recorded <- function(expr, id) {
-    refused <- tryCatch(expr, error = identity)
-    expect_identical(c(paste(class(refused), collapse = "/"), conditionMessage(refused)),
-                     unlist(pin[pin$id == id, c("class", "message")], use.names = FALSE), label = id)
-  }
-  expect_recorded(ledgr::ledgr_run(exp, run_id = ""), "run_id_empty")
-  expect_recorded(ledgr::ledgr_run(exp, params = "bad", run_id = "bad-params"), "params_not_list")
-  expect_identical(called$n, 0L)
-  expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), 0L)
+  withCallingHandlers({
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      signalCondition(structure(list(),
+        class = c("strategy_called", "condition")))
+      ctx$hold()
+    }, opening = ledgr::ledgr_opening(cash = 5000), cost_model = ledgr::ledgr_cost_zero())
+    pin <- fixture_table("fold-entry", "refusals.csv")
+    expect_recorded <- function(expr, id) {
+      refused <- tryCatch(expr, error = identity)
+      expect_identical(c(paste(class(refused), collapse = "/"), conditionMessage(refused)),
+                       unlist(pin[pin$id == id, c("class", "message")], use.names = FALSE), label = id)
+    }
+    expect_recorded(ledgr::ledgr_run(exp, run_id = ""), "run_id_empty")
+    expect_recorded(ledgr::ledgr_run(exp, params = "bad", run_id = "bad-params"), "params_not_list")
+    expect_identical(called$n, 0L)
+    expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), 0L)
+  }, strategy_called = function(event) { called$n <- called$n + 1L })
 })
 
 test_that("a run without params hands the strategy an empty list on every pulse", {
@@ -31,13 +34,16 @@ test_that("a run without params hands the strategy an empty list on every pulse"
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env()
   seen$params <- list()
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    seen$params[[length(seen$params) + 1L]] <- params
-    ctx$flat()
-  }, opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero())
-  bt <- ledgr::ledgr_run(exp, run_id = "no-params")
-  on.exit(close(bt), add = TRUE)
-  expect_identical(seen$params, rep(list(list()), 3L))
+  withCallingHandlers({
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      signalCondition(structure(list(value = params),
+        class = c("decision_observed", "condition")))
+      ctx$flat()
+    }, opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp, run_id = "no-params")
+    on.exit(close(bt), add = TRUE)
+    expect_identical(seen$params, rep(list(list()), 3L))
+  }, decision_observed = function(event) { seen$params[[length(seen$params) + 1L]] <- event$value })
 })
 
 test_that("a run on a subset universe of a sealed snapshot completes and stores its snapshot ID", {

@@ -18,15 +18,18 @@ indicator_experiment <- function(features, strategy = function(ctx, params) ctx$
 # run's refusal.
 indicator_values <- function(features, id) {
   seen <- new.env()
-  exp <- indicator_experiment(features, function(ctx, params) {
-    seen[[ctx$ts_utc]] <- ctx[[params$id]][["AAA"]]
-    ctx$flat()
-  })
-  on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
-  bt <- tryCatch(ledgr::ledgr_run(exp, params = list(id = id), run_id = "values"), error = identity)
-  if (inherits(bt, "error")) return(bt)
-  close(bt)
-  unname(unlist(mget(sort(ls(seen)), envir = seen)))
+  withCallingHandlers({
+    exp <- indicator_experiment(features, function(ctx, params) {
+      signalCondition(structure(list(key = ctx$ts_utc, value = ctx[[params$id]][["AAA"]]),
+        class = c("decision_observed", "condition")))
+      ctx$flat()
+    })
+    on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
+    bt <- tryCatch(ledgr::ledgr_run(exp, params = list(id = id), run_id = "values"), error = identity)
+    if (inherits(bt, "error")) return(bt)
+    close(bt)
+    unname(unlist(mget(sort(ls(seen)), envir = seen)))
+  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
 }
 
 test_that("an indicator definition refuses invalid IDs, functions, widths, params and impure functions as recorded", {
@@ -183,15 +186,18 @@ test_that("post-warmup NA is accepted on the fn path, while NaN and Inf fail the
   for (value in c("nan", "inf")) {
     calls <- new.env()
     calls$n <- 0L
-    exp <- indicator_experiment(list(probe(value)), function(ctx, params) {
-      calls$n <- calls$n + 1L
-      ctx$flat()
-    })
-    expect_error(ledgr::ledgr_run(exp, run_id = "bad-output"), class = "ledgr_invalid_feature_output")
-    runs <- ledgr::ledgr_run_list(exp$snapshot)
-    expect_identical(runs$status[runs$run_id == "bad-output"], "FAILED")
-    expect_identical(calls$n, 0L)
-    ledgr::ledgr_snapshot_close(exp$snapshot)
+    withCallingHandlers({
+      exp <- indicator_experiment(list(probe(value)), function(ctx, params) {
+        signalCondition(structure(list(),
+          class = c("strategy_called", "condition")))
+        ctx$flat()
+      })
+      expect_error(ledgr::ledgr_run(exp, run_id = "bad-output"), class = "ledgr_invalid_feature_output")
+      runs <- ledgr::ledgr_run_list(exp$snapshot)
+      expect_identical(runs$status[runs$run_id == "bad-output"], "FAILED")
+      expect_identical(calls$n, 0L)
+      ledgr::ledgr_snapshot_close(exp$snapshot)
+    }, strategy_called = function(event) { calls$n <- calls$n + 1L })
   }
 })
 

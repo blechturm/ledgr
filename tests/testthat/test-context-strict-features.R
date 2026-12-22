@@ -271,12 +271,15 @@ test_that("a custom indicator with a built-in ID runs its own function, in any o
   registry <- ledgr::ledgr_indicator_list()
   read <- function(feature, run_id) {
     seen <- new.env()
-    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-      seen[[ctx$ts_utc]] <- ctx[["sma_3"]][["AAA"]]
-      ctx$flat()
-    }, features = list(feature), opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
-    close(ledgr::ledgr_run(exp, run_id = run_id))
-    unname(unlist(mget(sort(ls(seen)), envir = seen)))
+    withCallingHandlers({
+      exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+        signalCondition(structure(list(key = ctx$ts_utc, value = ctx[["sma_3"]][["AAA"]]),
+          class = c("decision_observed", "condition")))
+        ctx$flat()
+      }, features = list(feature), opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+      close(ledgr::ledgr_run(exp, run_id = run_id))
+      unname(unlist(mget(sort(ls(seen)), envir = seen)))
+    }, decision_observed = function(event) { seen[[event$key]] <- event$value })
   }
   # Day 3 to 5: SMA(3) of 101 to 103, 102 to 104, 103 to 105.
   expect_identical(read(ledgr::ledgr_ind_sma(3), "builtin-first"), c(NA, NA, 102, 103, 104))
@@ -299,22 +302,25 @@ test_that("feature values reach the strategy identically in a run and in a sweep
                                days = as.Date("2021-01-04") + c(0:4, 7))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env()
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    seen[[paste(params$route, ctx$ts_utc)]] <- c(ctx$sma, ctx$ret, ctx$last)
-    ctx$hold()
-  }, universe = ledgr::ledgr_universe_members("u"),
-  features = ledgr::ledgr_feature_map(sma = ledgr::ledgr_ind_sma(2), ret = ledgr::ledgr_ind_returns(1),
-    last = ledgr::ledgr_indicator("last_close", fn = function(window) tail(window$close, 1L), requires_bars = 2,
-                                  history_class = "bounded", required_fields = "close")),
-  valuation_policy = ledgr::ledgr_valuation_stale(5), opening = ledgr::ledgr_opening(cash = 100),
-  cost_model = ledgr::ledgr_cost_zero())
-  close(ledgr::ledgr_run(exp, params = list(route = "run"), run_id = "route-run"))
-  ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(only = list(strategy = list(route = "sweep"))))
-  keys <- sort(grep("^run ", ls(seen), value = TRUE))
-  expect_length(keys, 6L)
-  for (key in keys) {
-    expect_identical(seen[[sub("^run ", "sweep ", key)]], seen[[key]], label = key)
-  }
-  # Session 4 (2021-01-07): AAA's SMA(2) of 11 carried and 13 is 12.
-  expect_identical(seen[["run 2021-01-07T21:00:00Z"]][["AAA"]], 12)
+  withCallingHandlers({
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      signalCondition(structure(list(key = paste(params$route, ctx$ts_utc), value = c(ctx$sma, ctx$ret, ctx$last)),
+        class = c("decision_observed", "condition")))
+      ctx$hold()
+    }, universe = ledgr::ledgr_universe_members("u"),
+    features = ledgr::ledgr_feature_map(sma = ledgr::ledgr_ind_sma(2), ret = ledgr::ledgr_ind_returns(1),
+      last = ledgr::ledgr_indicator("last_close", fn = function(window) tail(window$close, 1L), requires_bars = 2,
+                                    history_class = "bounded", required_fields = "close")),
+    valuation_policy = ledgr::ledgr_valuation_stale(5), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+    close(ledgr::ledgr_run(exp, params = list(route = "run"), run_id = "route-run"))
+    ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(only = list(strategy = list(route = "sweep"))))
+    keys <- sort(grep("^run ", ls(seen), value = TRUE))
+    expect_length(keys, 6L)
+    for (key in keys) {
+      expect_identical(seen[[sub("^run ", "sweep ", key)]], seen[[key]], label = key)
+    }
+    # Session 4 (2021-01-07): AAA's SMA(2) of 11 carried and 13 is 12.
+    expect_identical(seen[["run 2021-01-07T21:00:00Z"]][["AAA"]], 12)
+  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
 })

@@ -319,7 +319,7 @@ entitlement_run <- function(subtype, effective, known = NA_integer_, window = NU
 # from 2020-01-01 (closes 30 + k / 4, 45 - k / 5 and 12 + k %% 3; open =
 # close, high and low 1 apart), seed 21, 10,000 cash, zero cost. The strategy
 # targets A 5 on day 2, C 3 or 2 from a draw on day 3, B 2 on day 4 and A 1
-# on day 7. The first attempt fails on day 5 (option ledgr.s5_fail); a fresh
+# on day 7. The first attempt fails on day 5 (restart marker ledgr.s5_fail); a fresh
 # invocation under the same run ID then completes. Returns both attempts'
 # statuses and the completed run's tables.
 seeded_restart_run <- function() {
@@ -334,7 +334,7 @@ seeded_restart_run <- function() {
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   strategy <- function(ctx, params) {
     target <- ctx$hold()
-    if (isTRUE(getOption("ledgr.s5_fail")) && identical(ctx$ts_utc, "2020-01-05T16:00:00Z")) stop("s5 probe failure")
+    if (!is.null(findRestart("ledgr.s5_fail")) && identical(ctx$ts_utc, "2020-01-05T16:00:00Z")) stop("s5 probe failure")
     if (identical(ctx$ts_utc, "2020-01-02T16:00:00Z")) target[["A"]] <- 5
     if (identical(ctx$ts_utc, "2020-01-03T16:00:00Z")) target[["C"]] <- if (stats::runif(1L) > 0.5) 3 else 2
     if (identical(ctx$ts_utc, "2020-01-04T16:00:00Z")) target[["B"]] <- 2
@@ -343,8 +343,8 @@ seeded_restart_run <- function() {
   }
   exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e4),
                                  cost_model = ledgr::ledgr_cost_zero())
-  withr::with_options(list(ledgr.s5_fail = TRUE),
-    try(close(ledgr::ledgr_run(exp, run_id = "s5-s5_restart_plain", seed = 21L)), silent = TRUE))
+  withRestarts(
+    try(close(ledgr::ledgr_run(exp, run_id = "s5-s5_restart_plain", seed = 21L)), silent = TRUE), ledgr.s5_fail = identity)
   first <- ledgr::ledgr_run_list(snapshot)$status
   bt <- ledgr::ledgr_run(exp, run_id = "s5-s5_restart_plain", seed = 21L)
   on.exit(close(bt), add = TRUE)

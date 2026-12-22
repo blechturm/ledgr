@@ -204,12 +204,15 @@ test_that("an empty decision axis gives zero-length named results and the wrappe
   expect_true(ledgr::ledgr_passed_warmup(ctx, numeric()))
   calls <- new.env()
   calls$n <- 0L
-  wrapper <- ledgr::ledgr_signal_strategy(function(ctx, params) {
-    calls$n <- calls$n + 1L
-    stats::setNames(character(), character())
-  }, long_qty = 1)
-  expect_identical(wrapper(ctx, list()), empty)
-  expect_identical(calls$n, 1L)
+  withCallingHandlers({
+    wrapper <- ledgr::ledgr_signal_strategy(function(ctx, params) {
+      signalCondition(structure(list(),
+        class = c("strategy_called", "condition")))
+      stats::setNames(character(), character())
+    }, long_qty = 1)
+    expect_identical(wrapper(ctx, list()), empty)
+    expect_identical(calls$n, 1L)
+  }, strategy_called = function(event) { calls$n <- calls$n + 1L })
 })
 
 test_that("the context warmup form checks eligible values only and passes with none eligible", {

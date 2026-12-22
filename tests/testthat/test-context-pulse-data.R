@@ -42,32 +42,35 @@ flat_experiment <- function(strategy = function(ctx, params) ctx$hold(), opening
 
 test_that("a run's context is a flat view of asset columns, aliases and engine IDs on its universe, and a saved view keeps its pulse", {
   saved <- new.env()
-  exp <- flat_experiment(function(ctx, params) {
-    saved[[ctx$ts_utc]] <- ctx
-    targets <- ctx$hold()
-    targets[["AAA"]] <- 2
-    targets
-  })
-  on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
-  close(ledgr::ledgr_run(exp, run_id = "flat"))
-  day3 <- saved[["2020-01-03T00:00:00Z"]]
-  expect_true(all(c("open", "high", "low", "close", "volume", "position", "held", "member", "buyable", "holding_value",
-                    "entry_price", "entry_at", "exit_at", "bars_since_entry", "bars_since_exit", "trend") %in% names(day3)))
-  expect_identical(day3$universe, c("AAA", "BBB"))
-  expect_identical(day3$close, c(AAA = 13, BBB = 23))
-  expect_identical(day3$volume, c(AAA = 1000, BBB = 1000))
-  # Day 1's target of 2 filled at day 2's open of 12.
-  expect_identical(day3$position, c(AAA = 2, BBB = 0))
-  expect_identical(day3$held, c(AAA = TRUE, BBB = FALSE))
-  expect_identical(day3$holding_value, c(AAA = 26, BBB = 0))
-  expect_identical(day3$cash, 1000 - 24)
-  expect_identical(day3$trend, c(AAA = 12.5, BBB = 22.5))
-  expect_identical(day3[["sma_2"]], day3$trend)
-  # Day 1's view, read now, still shows day 1, also for columns it never read.
-  day1 <- saved[["2020-01-01T00:00:00Z"]]
-  expect_identical(day1$close, c(AAA = 11, BBB = 21))
-  expect_identical(day1$position, c(AAA = 0, BBB = 0))
-  expect_identical(day1$trend, c(AAA = NA_real_, BBB = NA_real_))
+  withCallingHandlers({
+    exp <- flat_experiment(function(ctx, params) {
+      signalCondition(structure(list(key = ctx$ts_utc, value = ctx),
+        class = c("decision_observed", "condition")))
+      targets <- ctx$hold()
+      targets[["AAA"]] <- 2
+      targets
+    })
+    on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
+    close(ledgr::ledgr_run(exp, run_id = "flat"))
+    day3 <- saved[["2020-01-03T00:00:00Z"]]
+    expect_true(all(c("open", "high", "low", "close", "volume", "position", "held", "member", "buyable", "holding_value",
+                      "entry_price", "entry_at", "exit_at", "bars_since_entry", "bars_since_exit", "trend") %in% names(day3)))
+    expect_identical(day3$universe, c("AAA", "BBB"))
+    expect_identical(day3$close, c(AAA = 13, BBB = 23))
+    expect_identical(day3$volume, c(AAA = 1000, BBB = 1000))
+    # Day 1's target of 2 filled at day 2's open of 12.
+    expect_identical(day3$position, c(AAA = 2, BBB = 0))
+    expect_identical(day3$held, c(AAA = TRUE, BBB = FALSE))
+    expect_identical(day3$holding_value, c(AAA = 26, BBB = 0))
+    expect_identical(day3$cash, 1000 - 24)
+    expect_identical(day3$trend, c(AAA = 12.5, BBB = 22.5))
+    expect_identical(day3[["sma_2"]], day3$trend)
+    # Day 1's view, read now, still shows day 1, also for columns it never read.
+    day1 <- saved[["2020-01-01T00:00:00Z"]]
+    expect_identical(day1$close, c(AAA = 11, BBB = 21))
+    expect_identical(day1$position, c(AAA = 0, BBB = 0))
+    expect_identical(day1$trend, c(AAA = NA_real_, BBB = NA_real_))
+  }, decision_observed = function(event) { saved[[event$key]] <- event$value })
 })
 
 test_that("unknown, retired and private context names refuse with the recorded class and message", {
@@ -139,22 +142,25 @@ test_that("a shrinking decision axis leaks no names from an earlier context", {
                                membership = list("1" = c("AAA", "BBB"), "3" = "AAA"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   saved <- new.env()
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    saved[[ctx$ts_utc]] <- ctx
-    ctx$hold()
-  }, universe = ledgr::ledgr_universe_members("u"), features = ledgr::ledgr_feature_map(signal = ledgr::ledgr_ind_sma(2)),
-  valuation_policy = ledgr::ledgr_valuation_stale(1), opening = ledgr::ledgr_opening(cash = 100),
-  cost_model = ledgr::ledgr_cost_zero())
-  close(ledgr::ledgr_run(exp, run_id = "shrink"))
-  early <- saved[["2021-01-05T21:00:00Z"]]
-  later <- saved[["2021-01-06T21:00:00Z"]]
-  expect_identical(early$universe, c("AAA", "BBB"))
-  expect_identical(later$universe, "AAA")
-  expect_identical(later$close, c(AAA = 12))
-  expect_identical(later$signal, c(AAA = 11.5))
-  expect_identical(later$member, c(AAA = TRUE))
-  expect_error(later$signal[["BBB"]], "subscript out of bounds", fixed = TRUE)
-  expect_identical(early$member, c(AAA = TRUE, BBB = TRUE))
+  withCallingHandlers({
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      signalCondition(structure(list(key = ctx$ts_utc, value = ctx),
+        class = c("decision_observed", "condition")))
+      ctx$hold()
+    }, universe = ledgr::ledgr_universe_members("u"), features = ledgr::ledgr_feature_map(signal = ledgr::ledgr_ind_sma(2)),
+    valuation_policy = ledgr::ledgr_valuation_stale(1), opening = ledgr::ledgr_opening(cash = 100),
+    cost_model = ledgr::ledgr_cost_zero())
+    close(ledgr::ledgr_run(exp, run_id = "shrink"))
+    early <- saved[["2021-01-05T21:00:00Z"]]
+    later <- saved[["2021-01-06T21:00:00Z"]]
+    expect_identical(early$universe, c("AAA", "BBB"))
+    expect_identical(later$universe, "AAA")
+    expect_identical(later$close, c(AAA = 12))
+    expect_identical(later$signal, c(AAA = 11.5))
+    expect_identical(later$member, c(AAA = TRUE))
+    expect_error(later$signal[["BBB"]], "subscript out of bounds", fixed = TRUE)
+    expect_identical(early$member, c(AAA = TRUE, BBB = TRUE))
+  }, decision_observed = function(event) { saved[[event$key]] <- event$value })
 })
 
 test_that("entry and exit facts and bar ages follow the fills; additions and partial exits keep the entry anchor", {
@@ -164,26 +170,29 @@ test_that("entry and exit facts and bar ages follow the fills; additions and par
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 10 + 1:6)), db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env()
-  strategy <- function(ctx, params) {
-    seen[[ctx$ts_utc]] <- list(position = ctx$position[["AAA"]], entry_price = ctx$entry_price[["AAA"]],
-                               entry_at = ctx$entry_at[["AAA"]], exit_at = ctx$exit_at[["AAA"]],
-                               since_entry = ctx$bars_since_entry[["AAA"]], since_exit = ctx$bars_since_exit[["AAA"]])
-    day <- as.integer(substr(ctx$ts_utc, 9L, 10L))
-    c(AAA = c(2, 3, 1, 0, 1, 1)[[day]])
-  }
-  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 10000),
-                                 cost_model = ledgr::ledgr_cost_zero())
-  close(ledgr::ledgr_run(exp, run_id = "facts"))
-  facts <- mget(sprintf("2020-01-%02dT00:00:00Z", 1:6), envir = seen)
-  field <- function(name) unname(vapply(facts, function(x) as.numeric(x[[name]]), numeric(1)))
-  at <- function(day) as.numeric(as.POSIXct(sprintf("2020-01-%02d", day), tz = "UTC"))
-  expect_identical(field("position"), c(0, 2, 3, 1, 0, 1))
-  # Remaining FIFO basis over held quantity: 24 / 2, 37 / 3, 13 / 1.
-  expect_identical(field("entry_price")[2:4], c(12, 37 / 3, 13))
-  expect_identical(field("entry_at"), c(NA, at(2), at(2), at(2), NA, at(6)))
-  expect_identical(field("exit_at"), c(NA, NA, NA, NA, at(5), at(5)))
-  expect_identical(field("since_entry")[c(2, 3, 4, 6)], c(0, 1, 2, 0))
-  expect_identical(field("since_exit")[5:6], c(0, 1))
+  withCallingHandlers({
+    strategy <- function(ctx, params) {
+      signalCondition(structure(list(key = ctx$ts_utc, value = list(position = ctx$position[["AAA"]], entry_price = ctx$entry_price[["AAA"]],
+        entry_at = ctx$entry_at[["AAA"]], exit_at = ctx$exit_at[["AAA"]],
+        since_entry = ctx$bars_since_entry[["AAA"]], since_exit = ctx$bars_since_exit[["AAA"]])),
+        class = c("decision_observed", "condition")))
+      day <- as.integer(substr(ctx$ts_utc, 9L, 10L))
+      c(AAA = c(2, 3, 1, 0, 1, 1)[[day]])
+    }
+    exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 10000),
+                                   cost_model = ledgr::ledgr_cost_zero())
+    close(ledgr::ledgr_run(exp, run_id = "facts"))
+    facts <- mget(sprintf("2020-01-%02dT00:00:00Z", 1:6), envir = seen)
+    field <- function(name) unname(vapply(facts, function(x) as.numeric(x[[name]]), numeric(1)))
+    at <- function(day) as.numeric(as.POSIXct(sprintf("2020-01-%02d", day), tz = "UTC"))
+    expect_identical(field("position"), c(0, 2, 3, 1, 0, 1))
+    # Remaining FIFO basis over held quantity: 24 / 2, 37 / 3, 13 / 1.
+    expect_identical(field("entry_price")[2:4], c(12, 37 / 3, 13))
+    expect_identical(field("entry_at"), c(NA, at(2), at(2), at(2), NA, at(6)))
+    expect_identical(field("exit_at"), c(NA, NA, NA, NA, at(5), at(5)))
+    expect_identical(field("since_entry")[c(2, 3, 4, 6)], c(0, 1, 2, 0))
+    expect_identical(field("since_exit")[5:6], c(0, 1))
+  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
 })
 
 test_that("a supplied opening and a non-fill close carry no invented entry or exit", {
@@ -203,28 +212,31 @@ test_that("a supplied opening and a non-fill close carry no invented entry or ex
     price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env()
-  strategy <- function(ctx, params) {
-    seen[[ctx$ts_utc]] <- c(position = ctx$position[["A"]], entry_at = ctx$entry_at[["A"]], exit_at = ctx$exit_at[["A"]])
-    targets <- ctx$hold()
-    if (ctx$ts_utc == "2020-01-01T16:00:00Z") targets[["A"]] <- 4
-    targets
-  }
-  exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
-                                 cost_model = ledgr::ledgr_cost_zero())
-  close(ledgr::ledgr_run(exp, run_id = "acquired"))
-  bought <- seen[["2020-01-03T16:00:00Z"]]
-  expect_identical(unname(bought), c(4, as.numeric(pulses[[2L]]), NA))
-  after <- seen[["2020-01-05T16:00:00Z"]]
-  expect_identical(unname(after), c(0, NA, NA))
+  withCallingHandlers({
+    strategy <- function(ctx, params) {
+      signalCondition(structure(list(key = ctx$ts_utc, value = c(position = ctx$position[["A"]], entry_at = ctx$entry_at[["A"]], exit_at = ctx$exit_at[["A"]])),
+        class = c("decision_observed", "condition")))
+      targets <- ctx$hold()
+      if (ctx$ts_utc == "2020-01-01T16:00:00Z") targets[["A"]] <- 4
+      targets
+    }
+    exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1000),
+                                   cost_model = ledgr::ledgr_cost_zero())
+    close(ledgr::ledgr_run(exp, run_id = "acquired"))
+    bought <- seen[["2020-01-03T16:00:00Z"]]
+    expect_identical(unname(bought), c(4, as.numeric(pulses[[2L]]), NA))
+    after <- seen[["2020-01-05T16:00:00Z"]]
+    expect_identical(unname(after), c(0, NA, NA))
 
-  # An opening holding is a non-fill opening: its entry is unknown.
-  opened <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
-    opening = ledgr::ledgr_opening(cash = 1000, positions = c(A = 2), cost_basis = c(A = 9)), cost_model = ledgr::ledgr_cost_zero())
-  ctx <- ledgr::ledgr_pulse_snapshot(opened, ts_utc = "2020-01-02T16:00:00Z")
-  expect_identical(names(ctx$entry_at), "A")
-  expect_identical(as.numeric(ctx$entry_at), NA_real_)
-  expect_identical(as.numeric(ctx$exit_at), NA_real_)
-  expect_identical(ctx$entry_price, c(A = 9))
+    # An opening holding is a non-fill opening: its entry is unknown.
+    opened <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+      opening = ledgr::ledgr_opening(cash = 1000, positions = c(A = 2), cost_basis = c(A = 9)), cost_model = ledgr::ledgr_cost_zero())
+    ctx <- ledgr::ledgr_pulse_snapshot(opened, ts_utc = "2020-01-02T16:00:00Z")
+    expect_identical(names(ctx$entry_at), "A")
+    expect_identical(as.numeric(ctx$entry_at), NA_real_)
+    expect_identical(as.numeric(ctx$exit_at), NA_real_)
+    expect_identical(ctx$entry_price, c(A = 9))
+  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
 })
 
 test_that("history frames and matrices return the hand values, their carry evidence and selection, and refuse malformed requests", {
@@ -337,30 +349,33 @@ test_that("a finite lookback is the exact suffix of the whole history, and empty
 
 test_that("bar history is restated at the cutoff and an earlier returned frame never changes", {
   frames <- new.env()
-  exp <- history_experiment(strategy = function(ctx, params) {
-    read <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = Inf, instruments = "decision_axis", layout = "long",
-                                       min_observations = 0)
-    frames[[ctx$ts_utc]] <- read
-    ctx$hold()
-  })
-  on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
-  close(ledgr::ledgr_run(exp, run_id = "restated"))
-  at6 <- frames[[history_iso[[6L]]]]
-  at7 <- frames[[history_iso[[7L]]]]
-  ccc6 <- at6[at6$instrument_id == "CCC", ]
-  ccc7 <- at7[at7$instrument_id == "CCC", ]
-  # At session 6 CCC's inactivity is not yet known: its close is carried.
-  expect_identical(ccc6$value[[6L]], 35)
-  expect_true(ccc6$input_carried[[6L]])
-  # At session 7 it is known from session 6 on, so both are not expected.
-  expect_identical(nrow(ccc7), 7L)
-  expect_identical(ccc7$value[6:7], c(NA_real_, NA_real_))
-  expect_identical(ccc7$barrier_reason[6:7], c("lifetime_inactive", "lifetime_inactive"))
-  expect_identical(ccc7$missing_reason[6:7], c("not_expected", "not_expected"))
-  # The frame the strategy kept from session 6 equals a fresh read there.
-  ctx6 <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = history_iso[[6L]])
-  expect_identical(at6, ledgr::ledgr_history_frame(ctx6, bar = "close", lookback = Inf, instruments = "decision_axis",
-                                                   layout = "long", min_observations = 0))
+  withCallingHandlers({
+    exp <- history_experiment(strategy = function(ctx, params) {
+      read <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = Inf, instruments = "decision_axis", layout = "long",
+                                         min_observations = 0)
+      signalCondition(structure(list(key = ctx$ts_utc, value = read),
+        class = c("decision_observed", "condition")))
+      ctx$hold()
+    })
+    on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
+    close(ledgr::ledgr_run(exp, run_id = "restated"))
+    at6 <- frames[[history_iso[[6L]]]]
+    at7 <- frames[[history_iso[[7L]]]]
+    ccc6 <- at6[at6$instrument_id == "CCC", ]
+    ccc7 <- at7[at7$instrument_id == "CCC", ]
+    # At session 6 CCC's inactivity is not yet known: its close is carried.
+    expect_identical(ccc6$value[[6L]], 35)
+    expect_true(ccc6$input_carried[[6L]])
+    # At session 7 it is known from session 6 on, so both are not expected.
+    expect_identical(nrow(ccc7), 7L)
+    expect_identical(ccc7$value[6:7], c(NA_real_, NA_real_))
+    expect_identical(ccc7$barrier_reason[6:7], c("lifetime_inactive", "lifetime_inactive"))
+    expect_identical(ccc7$missing_reason[6:7], c("not_expected", "not_expected"))
+    # The frame the strategy kept from session 6 equals a fresh read there.
+    ctx6 <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = history_iso[[6L]])
+    expect_identical(at6, ledgr::ledgr_history_frame(ctx6, bar = "close", lookback = Inf, instruments = "decision_axis",
+                                                     layout = "long", min_observations = 0))
+  }, decision_observed = function(event) { frames[[event$key]] <- event$value })
 })
 
 test_that("feature history is a vintage view: a late-known inactive interval changes only later cells", {
@@ -467,23 +482,26 @@ test_that("a Tier 1 history estimator aligns its solution into full execution ta
 
 test_that("sweep and walk-forward strategy history reads retain the run's hand values at the same cutoff", {
   seen <- new.env()
-  exp <- history_experiment(strategy = function(ctx, params) {
-    if (ctx$ts_utc == "2021-01-08T21:00:00Z") {
-      seen[[params$tag]] <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = 3, instruments = "BBB")$BBB
-    }
-    ctx$hold()
-  })
-  on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
-  close(ledgr::ledgr_run(exp, params = list(tag = "run")))
-  ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list(tag = "sweep"))))
-  folds <- ledgr::ledgr_folds_rolling(start = history_days[[1L]], end = history_days[[8L]],
-    train_window = "3 days", test_window = "3 days")
-  wf <- ledgr::ledgr_walk_forward(exp, ledgr::ledgr_grid_named(one = list(strategy = list(tag = "wf"))),
-    folds, ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
-  expect_identical(seen$run, c(22, 22, 25))
-  expect_identical(seen$sweep, c(22, 22, 25))
-  expect_identical(seen$wf, c(22, 22, 25))
+  withCallingHandlers({
+    exp <- history_experiment(strategy = function(ctx, params) {
+      if (ctx$ts_utc == "2021-01-08T21:00:00Z") {
+        signalCondition(structure(list(key = params$tag, value = ledgr::ledgr_history_frame(ctx, bar = "close", lookback = 3, instruments = "BBB")$BBB),
+          class = c("decision_observed", "condition")))
+      }
+      ctx$hold()
+    })
+    on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
+    close(ledgr::ledgr_run(exp, params = list(tag = "run")))
+    ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list(tag = "sweep"))))
+    folds <- ledgr::ledgr_folds_rolling(start = history_days[[1L]], end = history_days[[8L]],
+      train_window = "3 days", test_window = "3 days")
+    wf <- ledgr::ledgr_walk_forward(exp, ledgr::ledgr_grid_named(one = list(strategy = list(tag = "wf"))),
+      folds, ledgr::ledgr_rule_argmax("annualized_return"))
+    on.exit(lapply(wf$test_runs, close), add = TRUE)
+    expect_identical(seen$run, c(22, 22, 25))
+    expect_identical(seen$sweep, c(22, 22, 25))
+    expect_identical(seen$wf, c(22, 22, 25))
+  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
 })
 
 test_that("min_observations defaults to the lookback and counts treated finite values; passed_warmup records min_instruments", {

@@ -635,27 +635,30 @@ test_that("a lifetime terminal posts one disposition before the decision, at its
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env()
   seen$aaa <- numeric()
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    seen$aaa <- c(seen$aaa, ctx$position[["AAA"]])
-    ctx$hold()
-  }, cost_model = ledgr::ledgr_cost_fixed_fee(2),
-  opening = ledgr::ledgr_opening(cash = 1000, positions = c(AAA = 5), cost_basis = c(AAA = 8)))
-  bt <- ledgr::ledgr_run(exp, run_id = "terminal")
-  on.exit(close(bt), add = TRUE)
-  run <- run_tables(bt)
-  disposition <- run$ledger[run$ledger$event_type == "DISPOSITION", ]
-  expect_identical(nrow(disposition), 1L)
-  expect_identical(format(disposition$ts_utc, "%Y-%m-%d %H:%M", tz = "UTC"), "2020-01-04 16:00")
-  expect_identical(list(disposition$instrument_id, disposition$source, disposition$terminal_event),
-                   list("AAA", "lifetime_terminal_disposition", "delisted"))
-  expect_false(is.na(disposition$source_fact_id))
-  expect_identical(c(disposition$qty, disposition$price, disposition$fee), c(5, 12, 0))
-  expect_identical(c(disposition$cash_delta, disposition$position_delta), c(5 * 12, -5))
-  expect_identical(c(disposition$position_before, disposition$realized_model_pnl), c(5, 5 * (12 - 8)))
-  # Posted before the day-4 decision, which already sees no AAA; not a fill.
-  expect_identical(seen$aaa, c(5, 5, 5, 0, 0))
-  expect_identical(nrow(run$fills), 0L)
-  expect_identical(run$equity$cash[[4L]], 1000 + 60)
+  withCallingHandlers({
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      signalCondition(structure(list(value = ctx$position[["AAA"]]),
+        class = c("decision_observed", "condition")))
+      ctx$hold()
+    }, cost_model = ledgr::ledgr_cost_fixed_fee(2),
+    opening = ledgr::ledgr_opening(cash = 1000, positions = c(AAA = 5), cost_basis = c(AAA = 8)))
+    bt <- ledgr::ledgr_run(exp, run_id = "terminal")
+    on.exit(close(bt), add = TRUE)
+    run <- run_tables(bt)
+    disposition <- run$ledger[run$ledger$event_type == "DISPOSITION", ]
+    expect_identical(nrow(disposition), 1L)
+    expect_identical(format(disposition$ts_utc, "%Y-%m-%d %H:%M", tz = "UTC"), "2020-01-04 16:00")
+    expect_identical(list(disposition$instrument_id, disposition$source, disposition$terminal_event),
+                     list("AAA", "lifetime_terminal_disposition", "delisted"))
+    expect_false(is.na(disposition$source_fact_id))
+    expect_identical(c(disposition$qty, disposition$price, disposition$fee), c(5, 12, 0))
+    expect_identical(c(disposition$cash_delta, disposition$position_delta), c(5 * 12, -5))
+    expect_identical(c(disposition$position_before, disposition$realized_model_pnl), c(5, 5 * (12 - 8)))
+    # Posted before the day-4 decision, which already sees no AAA; not a fill.
+    expect_identical(seen$aaa, c(5, 5, 5, 0, 0))
+    expect_identical(nrow(run$fills), 0L)
+    expect_identical(run$equity$cash[[4L]], 1000 + 60)
+  }, decision_observed = function(event) { seen$aaa <- c(seen$aaa, event$value) })
 })
 
 test_that("a fill's fee is split over its close and open legs in proportion to their quantities, close leg first", {

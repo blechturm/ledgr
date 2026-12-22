@@ -62,24 +62,27 @@ test_that("alias and concrete-ID reads agree in a run, and each sweep candidate 
   snapshot <- resolution_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env()
-  strategy <- function(ctx, params) {
-    concrete <- ctx[[paste0("sma_", params$n)]]
-    if (!identical(ctx$signal, concrete) || !identical(ctx[["signal"]], concrete)) stop("alias and concrete ID disagree")
-    seen[[paste(params$n, ctx$ts_utc)]] <- ctx$signal[["AAA"]]
-    ctx$flat()
-  }
-  exp <- ledgr::ledgr_experiment(snapshot, strategy, features = ledgr::ledgr_feature_map(signal = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))),
-                                 opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero())
-  close(ledgr::ledgr_run(exp, params = list(n = 2), feature_params = list(n = 2L), run_id = "resolved"))
-  expect_identical(seen[["2 2020-01-05T00:00:00Z"]], 114.5)
-  rm(list = ls(seen), envir = seen)
-  grid <- ledgr::ledgr_grid_named(two = list(strategy = list(n = 2), feature = list(n = 2L)),
-                                  three = list(strategy = list(n = 3), feature = list(n = 3L)))
-  sweep <- ledgr::ledgr_sweep(exp, grid)
-  expect_identical(sweep$status, c("DONE", "DONE"))
-  # Day 5: SMA(2) of 114 and 115 is 114.5; SMA(3) of 113 to 115 is 114.
-  expect_identical(seen[["2 2020-01-05T00:00:00Z"]], 114.5)
-  expect_identical(seen[["3 2020-01-05T00:00:00Z"]], 114)
+  withCallingHandlers({
+    strategy <- function(ctx, params) {
+      concrete <- ctx[[paste0("sma_", params$n)]]
+      if (!identical(ctx$signal, concrete) || !identical(ctx[["signal"]], concrete)) stop("alias and concrete ID disagree")
+      signalCondition(structure(list(key = paste(params$n, ctx$ts_utc), value = ctx$signal[["AAA"]]),
+        class = c("decision_observed", "condition")))
+      ctx$flat()
+    }
+    exp <- ledgr::ledgr_experiment(snapshot, strategy, features = ledgr::ledgr_feature_map(signal = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))),
+                                   opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero())
+    close(ledgr::ledgr_run(exp, params = list(n = 2), feature_params = list(n = 2L), run_id = "resolved"))
+    expect_identical(seen[["2 2020-01-05T00:00:00Z"]], 114.5)
+    rm(list = ls(seen), envir = seen)
+    grid <- ledgr::ledgr_grid_named(two = list(strategy = list(n = 2), feature = list(n = 2L)),
+                                    three = list(strategy = list(n = 3), feature = list(n = 3L)))
+    sweep <- ledgr::ledgr_sweep(exp, grid)
+    expect_identical(sweep$status, c("DONE", "DONE"))
+    # Day 5: SMA(2) of 114 and 115 is 114.5; SMA(3) of 113 to 115 is 114.
+    expect_identical(seen[["2 2020-01-05T00:00:00Z"]], 114.5)
+    expect_identical(seen[["3 2020-01-05T00:00:00Z"]], 114)
+  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
 })
 
 test_that("a feature read of an instrument off the current decision axis fails", {

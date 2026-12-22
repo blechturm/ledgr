@@ -24,7 +24,7 @@ test_that("restarted acquisition and spin-off composition bind only the processe
       venue_id = "V", knowledge_time = NULL)
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-      if (isTRUE(getOption("ledgr.test.entitlement_failure")) && ctx$ts_utc == "2020-01-03T16:00:00Z") stop("entitlement restart")
+      if (!is.null(findRestart("ledgr.test.entitlement_failure")) && ctx$ts_utc == "2020-01-03T16:00:00Z") stop("entitlement restart")
       target <- ctx$hold()
       if (ctx$ts_utc == "2020-01-02T16:00:00Z") target[["BBB"]] <- 5
       target
@@ -33,8 +33,8 @@ test_that("restarted acquisition and spin-off composition bind only the processe
       cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"),
       corporate_action_policy = ledgr::ledgr_corporate_actions_research())
     if (stop_day > 1) {
-      withr::with_options(list(ledgr.test.entitlement_failure = TRUE),
-        expect_error(ledgr::ledgr_run(exp, run_id = "entitlement-restart"), "entitlement restart", fixed = TRUE))
+      withRestarts(
+        expect_error(ledgr::ledgr_run(exp, run_id = "entitlement-restart"), "entitlement restart", fixed = TRUE), ledgr.test.entitlement_failure = identity)
       expect_identical(ledgr::ledgr_run_info(snapshot, "entitlement-restart")$status, "FAILED")
     }
     bt <- ledgr::ledgr_run(exp, run_id = "entitlement-restart")
@@ -142,33 +142,36 @@ test_that("durable restarts preserve carried entry and exit anchors and absolute
   for (carried in c(FALSE, TRUE)) {
     seen <- new.env(parent = emptyenv())
     seen$rows <- list()
-    strategy <- function(ctx, params) {
-      if (isTRUE(getOption("ledgr.test.anchor_failure")) && ctx$ts_utc == "2020-01-04T00:00:00Z") stop("anchor restart")
-      seen$rows[[ctx$ts_utc]] <- list(entry = as.numeric(ctx$entry_at), exit = as.numeric(ctx$exit_at),
-        age_entry = as.numeric(ctx$bars_since_entry), age_exit = as.numeric(ctx$bars_since_exit),
-        price = unname(ctx$entry_price))
-      day <- as.integer(substr(ctx$ts_utc, 9L, 10L))
-      c(AAA = c(3, 1, 0, 1, 1, 1)[[day]])
-    }
-    opening <- if (carried) ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)) else
-      ledgr::ledgr_opening(cash = 100)
-    if (carried) opening$carried <- list(lots = NULL, pending = NULL, frozen = character(),
-      position_facts = list(instrument_id = "AAA", entry_at = "2020-01-01T00:00:00Z", exit_at = "2020-01-01T00:00:00Z"))
-    exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = opening, cost_model = ledgr::ledgr_cost_zero())
-    id <- paste0("anchors-", carried)
-    withr::with_options(list(ledgr.test.anchor_failure = TRUE),
-      expect_error(ledgr::ledgr_run(exp, run_id = id), "anchor restart", fixed = TRUE))
-    seen$rows <- list()
-    bt <- ledgr::ledgr_run(exp, run_id = id)
-    on.exit(close(bt), add = TRUE)
-    field <- function(name) unname(vapply(seen$rows, `[[`, numeric(1), name))
-    at <- as.numeric(as.POSIXct("2020-01-01", tz = "UTC")) + 86400 * 0:5
-    expect_identical(field("entry"), if (carried) at[c(1, 1, 1, NA, 5, 5)] else at[c(NA, 2, 2, NA, 5, 5)])
-    expect_identical(field("exit"), if (carried) at[c(1, 1, 1, 4, 4, 4)] else at[c(NA, NA, NA, 4, 4, 4)])
-    expect_identical(field("age_entry"), if (carried) c(0, 1, 2, NA, 0, 1) else c(NA, 0, 1, NA, 0, 1))
-    expect_identical(field("age_exit"), if (carried) c(0, 1, 2, 0, 1, 2) else c(Inf, Inf, Inf, 0, 1, 2))
-    expect_identical(field("price"), if (carried) c(10, 32 / 3, 12, NA, 15, 15) else c(NA, 12, 12, NA, 15, 15))
-    close(bt)
+    withCallingHandlers({
+      strategy <- function(ctx, params) {
+        if (!is.null(findRestart("ledgr.test.anchor_failure")) && ctx$ts_utc == "2020-01-04T00:00:00Z") stop("anchor restart")
+        signalCondition(structure(list(key = ctx$ts_utc, value = list(entry = as.numeric(ctx$entry_at), exit = as.numeric(ctx$exit_at),
+          age_entry = as.numeric(ctx$bars_since_entry), age_exit = as.numeric(ctx$bars_since_exit),
+          price = unname(ctx$entry_price))),
+          class = c("anchor_observed", "condition")))
+        day <- as.integer(substr(ctx$ts_utc, 9L, 10L))
+        c(AAA = c(3, 1, 0, 1, 1, 1)[[day]])
+      }
+      opening <- if (carried) ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)) else
+        ledgr::ledgr_opening(cash = 100)
+      if (carried) opening$carried <- list(lots = NULL, pending = NULL, frozen = character(),
+        position_facts = list(instrument_id = "AAA", entry_at = "2020-01-01T00:00:00Z", exit_at = "2020-01-01T00:00:00Z"))
+      exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = opening, cost_model = ledgr::ledgr_cost_zero())
+      id <- paste0("anchors-", carried)
+      withRestarts(
+        expect_error(ledgr::ledgr_run(exp, run_id = id), "anchor restart", fixed = TRUE), ledgr.test.anchor_failure = identity)
+      seen$rows <- list()
+      bt <- ledgr::ledgr_run(exp, run_id = id)
+      on.exit(close(bt), add = TRUE)
+      field <- function(name) unname(vapply(seen$rows, `[[`, numeric(1), name))
+      at <- as.numeric(as.POSIXct("2020-01-01", tz = "UTC")) + 86400 * 0:5
+      expect_identical(field("entry"), if (carried) at[c(1, 1, 1, NA, 5, 5)] else at[c(NA, 2, 2, NA, 5, 5)])
+      expect_identical(field("exit"), if (carried) at[c(1, 1, 1, 4, 4, 4)] else at[c(NA, NA, NA, 4, 4, 4)])
+      expect_identical(field("age_entry"), if (carried) c(0, 1, 2, NA, 0, 1) else c(NA, 0, 1, NA, 0, 1))
+      expect_identical(field("age_exit"), if (carried) c(0, 1, 2, 0, 1, 2) else c(Inf, Inf, Inf, 0, 1, 2))
+      expect_identical(field("price"), if (carried) c(10, 32 / 3, 12, NA, 15, 15) else c(NA, 12, 12, NA, 15, 15))
+      close(bt)
+    }, anchor_observed = function(event) { seen$rows[[event$key]] <- event$value })
   }
 })
 

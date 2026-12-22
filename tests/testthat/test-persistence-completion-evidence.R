@@ -86,17 +86,17 @@ test_that("interruptions before a stopping pulse and at the final pulse restart 
     snapshot <- availability_snapshot(list(AAA = if (stopping) c(10, 10, NA, NA) else rep(10, 4), CLOCK = rep(1, 4)))
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
     exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-      if (isTRUE(getOption("ledgr.test.completion_interrupt")) &&
+      if (!is.null(findRestart("ledgr.test.completion_interrupt")) &&
         ctx$ts_utc == if (params$stopping) "2020-01-02T16:00:00Z" else "2020-01-04T16:00:00Z") rlang::interrupt()
       ctx$hold()
     }, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),
       valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr::ledgr_cost_zero())
     clean <- ledgr::ledgr_run(exp, params = list(stopping = stopping), run_id = "clean")
     on.exit(close(clean), add = TRUE)
-    withr::with_options(list(ledgr.test.completion_interrupt = TRUE), {
+    withRestarts({
       got <- tryCatch(ledgr::ledgr_run(exp, params = list(stopping = stopping), run_id = "restarted"), interrupt = identity)
       expect_s3_class(got, "interrupt")
-    })
+    }, ledgr.test.completion_interrupt = identity)
     expect_identical(ledgr::ledgr_run_info(snapshot, "restarted")$status, "FAILED")
     restarted <- ledgr::ledgr_run(exp, params = list(stopping = stopping), run_id = "restarted")
     on.exit(close(restarted), add = TRUE)

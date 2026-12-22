@@ -43,50 +43,53 @@ test_that("result wrappers expose all seven raw tables with UTC times and reject
 test_that("unchanged targets explain as no action and explanations survive reopen without callbacks", {
   calls <- new.env(parent = emptyenv())
   calls$n <- 0L
-  strategy <- function(ctx, params) {
-    calls$n <- calls$n + 1L
-    ctx$hold()
-  }
-  bt <- result_backtest(list(AAA = c(10, 11, 12)), strategy)
-  n <- calls$n
-  diag <- tibble::as_tibble(bt, what = "diagnostics")
-  expect_true(nrow(diag) > 0L)
-  expect_identical(diag$diagnostic_seq, seq_len(nrow(diag)))
-  expect_identical(names(diag), c("run_id", "diagnostic_seq", "ts_utc", "instrument_id", "stage", "outcome",
-    "reason_code", "reasons", "target", "quantity", "price", "mark_source", "mark_age", "decision_ts_utc",
-    "execution_ts_utc", "event_seq", "target_before_risk", "target_after_risk", "position_before", "position_after",
-    "feature_identity_json", "detail_json"))
-  decisions <- diag[diag$stage == "decision", ]
-  expect_identical(decisions$instrument_id, rep("AAA", 3))
-  expect_identical(decisions$target, rep(0, 3))
-  expect_identical(decisions$position_before, rep(0, 3))
-  expect_type(diag$mark_age, "integer")
-  expect_type(diag$price, "double")
-  explained <- ledgr::ledgr_run_explain(bt, "AAA", "2020-01-01")
-  expect_identical(explained$execution_outcome, "no_action")
-  expect_identical(explained$execution_reason, "no_target_change")
-  expect_false("no_target_change" %in% diag$reason_code)
-  close(bt)
-  snapshot <- ledgr::ledgr_snapshot_open(bt$db_path, bt$config$data$snapshot_id)
-  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  reopened <- ledgr::ledgr_run_open(snapshot, bt$run_id)
-  on.exit(close(reopened), add = TRUE)
-  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = bt$db_path)
-  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
-  queries <- c("SELECT * FROM runs ORDER BY run_id", "SELECT * FROM ledger_events ORDER BY event_seq",
-    "SELECT * FROM run_completion", "SELECT * FROM run_diagnostic_summary", "SELECT * FROM run_diagnostic_coverage",
-    "SELECT * FROM equity_curve ORDER BY ts_utc", "SELECT * FROM run_diagnostics ORDER BY diagnostic_seq",
-    "SELECT * FROM run_diagnostic_pulses ORDER BY ts_utc", "SELECT * FROM run_diagnostic_anchors ORDER BY event_seq")
-  stored <- lapply(queries, function(sql) DBI::dbGetQuery(con, sql))
-  expect_identical(ledgr::ledgr_run_explain(reopened, "AAA", "2020-01-01"), explained)
-  invisible(ledgr::ledgr_run_compare(snapshot))
-  invisible(capture.output(print(reopened)))
-  invisible(capture.output(print(ledgr::ledgr_run_completion(reopened))))
-  invisible(capture.output(summary(reopened)))
-  expect_identical(lapply(queries, function(sql) DBI::dbGetQuery(con, sql)), stored)
-  expect_identical(calls$n, n)
-  expect_error(ledgr::ledgr_run_explain(reopened, "AAA", "2019-01-01"),
-    class = "ledgr_run_explanation_unavailable")
+  withCallingHandlers({
+    strategy <- function(ctx, params) {
+      signalCondition(structure(list(),
+        class = c("strategy_called", "condition")))
+      ctx$hold()
+    }
+    bt <- result_backtest(list(AAA = c(10, 11, 12)), strategy)
+    n <- calls$n
+    diag <- tibble::as_tibble(bt, what = "diagnostics")
+    expect_true(nrow(diag) > 0L)
+    expect_identical(diag$diagnostic_seq, seq_len(nrow(diag)))
+    expect_identical(names(diag), c("run_id", "diagnostic_seq", "ts_utc", "instrument_id", "stage", "outcome",
+      "reason_code", "reasons", "target", "quantity", "price", "mark_source", "mark_age", "decision_ts_utc",
+      "execution_ts_utc", "event_seq", "target_before_risk", "target_after_risk", "position_before", "position_after",
+      "feature_identity_json", "detail_json"))
+    decisions <- diag[diag$stage == "decision", ]
+    expect_identical(decisions$instrument_id, rep("AAA", 3))
+    expect_identical(decisions$target, rep(0, 3))
+    expect_identical(decisions$position_before, rep(0, 3))
+    expect_type(diag$mark_age, "integer")
+    expect_type(diag$price, "double")
+    explained <- ledgr::ledgr_run_explain(bt, "AAA", "2020-01-01")
+    expect_identical(explained$execution_outcome, "no_action")
+    expect_identical(explained$execution_reason, "no_target_change")
+    expect_false("no_target_change" %in% diag$reason_code)
+    close(bt)
+    snapshot <- ledgr::ledgr_snapshot_open(bt$db_path, bt$config$data$snapshot_id)
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    reopened <- ledgr::ledgr_run_open(snapshot, bt$run_id)
+    on.exit(close(reopened), add = TRUE)
+    con <- DBI::dbConnect(duckdb::duckdb(), dbdir = bt$db_path)
+    on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+    queries <- c("SELECT * FROM runs ORDER BY run_id", "SELECT * FROM ledger_events ORDER BY event_seq",
+      "SELECT * FROM run_completion", "SELECT * FROM run_diagnostic_summary", "SELECT * FROM run_diagnostic_coverage",
+      "SELECT * FROM equity_curve ORDER BY ts_utc", "SELECT * FROM run_diagnostics ORDER BY diagnostic_seq",
+      "SELECT * FROM run_diagnostic_pulses ORDER BY ts_utc", "SELECT * FROM run_diagnostic_anchors ORDER BY event_seq")
+    stored <- lapply(queries, function(sql) DBI::dbGetQuery(con, sql))
+    expect_identical(ledgr::ledgr_run_explain(reopened, "AAA", "2020-01-01"), explained)
+    invisible(ledgr::ledgr_run_compare(snapshot))
+    invisible(capture.output(print(reopened)))
+    invisible(capture.output(print(ledgr::ledgr_run_completion(reopened))))
+    invisible(capture.output(summary(reopened)))
+    expect_identical(lapply(queries, function(sql) DBI::dbGetQuery(con, sql)), stored)
+    expect_identical(calls$n, n)
+    expect_error(ledgr::ledgr_run_explain(reopened, "AAA", "2019-01-01"),
+      class = "ledgr_run_explanation_unavailable")
+  }, strategy_called = function(event) { calls$n <- calls$n + 1L })
 })
 
 test_that("an executed decision explains its fill, resulting position and completion, and history orders those rows", {

@@ -53,23 +53,26 @@ test_that("spot_fifo canonicalizes a fractional opening close to an exactly zero
     db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env(parent = emptyenv())
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    seen$position <- c(seen$position, unname(ctx$position))
-    c(AAA = 0)
-  },
-    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 0.1 + 0.2), cost_basis = c(AAA = 1)),
-    cost_model = ledgr::ledgr_cost_zero())
-  for (model in list(NULL, "spot_fifo")) {
-    seen$position <- numeric()
-    sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())),
-      compiled_accounting_model = model, retain = ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed"))
-    expect_identical(sweep$status, "DONE")
-    expect_identical(sweep$final_equity, 100.3)
-    trades <- ledgr::ledgr_sweep_trades(sweep)
-    expect_identical(nrow(trades), 1L)
-    expect_identical(trades$realized_pnl, 0)
-    expect_identical(seen$position, c(0.1 + 0.2, 0, 0, 0))
-  }
+  withCallingHandlers({
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      signalCondition(structure(list(value = unname(ctx$position)),
+        class = c("decision_observed", "condition")))
+      c(AAA = 0)
+    },
+      opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 0.1 + 0.2), cost_basis = c(AAA = 1)),
+      cost_model = ledgr::ledgr_cost_zero())
+    for (model in list(NULL, "spot_fifo")) {
+      seen$position <- numeric()
+      sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())),
+        compiled_accounting_model = model, retain = ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed"))
+      expect_identical(sweep$status, "DONE")
+      expect_identical(sweep$final_equity, 100.3)
+      trades <- ledgr::ledgr_sweep_trades(sweep)
+      expect_identical(nrow(trades), 1L)
+      expect_identical(trades$realized_pnl, 0)
+      expect_identical(seen$position, c(0.1 + 0.2, 0, 0, 0))
+    }
+  }, decision_observed = function(event) { seen$position <- c(seen$position, event$value) })
 })
 
 test_that("a spot_fifo sweep refuses a corporate-action plan's CASHFLOW kind at fold entry", {
@@ -103,16 +106,19 @@ test_that("an accounting model other than spot_fifo fails closed before any cand
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   called <- new.env()
   called$n <- 0L
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    called$n <- called$n + 1L
-    ctx$hold()
-  }, opening = ledgr::ledgr_opening(cash = 5000), cost_model = ledgr::ledgr_cost_zero())
-  refused <- tryCatch(ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(a = list(strategy = list())),
-                                         compiled_accounting_model = "futures_margin"), error = identity)
-  pin <- fixture_table("fold-entry", "refusals.csv")
-  expect_identical(c(paste(class(refused), collapse = "/"), conditionMessage(refused)),
-                   unlist(pin[pin$id == "unsupported_accounting_model", c("class", "message")], use.names = FALSE))
-  expect_identical(called$n, 0L)
+  withCallingHandlers({
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      signalCondition(structure(list(),
+        class = c("strategy_called", "condition")))
+      ctx$hold()
+    }, opening = ledgr::ledgr_opening(cash = 5000), cost_model = ledgr::ledgr_cost_zero())
+    refused <- tryCatch(ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(a = list(strategy = list())),
+                                           compiled_accounting_model = "futures_margin"), error = identity)
+    pin <- fixture_table("fold-entry", "refusals.csv")
+    expect_identical(c(paste(class(refused), collapse = "/"), conditionMessage(refused)),
+                     unlist(pin[pin$id == "unsupported_accounting_model", c("class", "message")], use.names = FALSE))
+    expect_identical(called$n, 0L)
+  }, strategy_called = function(event) { called$n <- called$n + 1L })
 })
 
 test_that("a spot_fifo sweep accounts multi-lot partial closes exactly as the canonical R path", {

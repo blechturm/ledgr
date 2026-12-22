@@ -28,25 +28,28 @@ test_that("a frozen holding stays on the axis, valued at its last close, restric
                                days = as.Date("2021-01-04") + 0:4)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   seen <- new.env()
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
-    seen[[ctx$ts_utc]] <- list(buyable = ctx$buyable, holding_value = ctx$holding_value, universe = ctx$universe)
-    ctx$hold()
-  }, universe = ledgr::ledgr_universe_members("u"), valuation_policy = ledgr::ledgr_valuation_stale(1),
-  opening = ledgr::ledgr_opening(cash = 100, positions = c(BBB = 2), cost_basis = c(BBB = 20)),
-  cost_model = ledgr::ledgr_cost_zero())
-  bt <- ledgr::ledgr_run(exp, run_id = "frozen")
-  on.exit(close(bt), add = TRUE)
-  explained <- as.data.frame(ledgr::ledgr_run_explain(bt, "BBB"))
-  expect_identical(explained$mark_source, c("current_close", "stale_close", "frozen_close", "frozen_close", "frozen_close"))
-  expect_identical(as.numeric(explained$mark_age), c(0, 1, 2, 3, 4))
-  expect_identical(explained$target_restriction_reason[3:5], rep("valuation_frozen", 3L))
-  fifth <- seen[["2021-01-08T21:00:00Z"]]
-  expect_identical(fifth$universe, c("AAA", "BBB"))
-  expect_identical(fifth$buyable, c(AAA = TRUE, BBB = FALSE))
-  # Equity includes the frozen value, 2 * 20.
-  expect_identical(fifth$holding_value, c(AAA = 0, BBB = 40))
-  equity <- as.data.frame(ledgr::ledgr_results(bt, "equity"))
-  expect_identical(equity$equity[[5L]], 140)
+  withCallingHandlers({
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      signalCondition(structure(list(key = ctx$ts_utc, value = list(buyable = ctx$buyable, holding_value = ctx$holding_value, universe = ctx$universe)),
+        class = c("decision_observed", "condition")))
+      ctx$hold()
+    }, universe = ledgr::ledgr_universe_members("u"), valuation_policy = ledgr::ledgr_valuation_stale(1),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(BBB = 2), cost_basis = c(BBB = 20)),
+    cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp, run_id = "frozen")
+    on.exit(close(bt), add = TRUE)
+    explained <- as.data.frame(ledgr::ledgr_run_explain(bt, "BBB"))
+    expect_identical(explained$mark_source, c("current_close", "stale_close", "frozen_close", "frozen_close", "frozen_close"))
+    expect_identical(as.numeric(explained$mark_age), c(0, 1, 2, 3, 4))
+    expect_identical(explained$target_restriction_reason[3:5], rep("valuation_frozen", 3L))
+    fifth <- seen[["2021-01-08T21:00:00Z"]]
+    expect_identical(fifth$universe, c("AAA", "BBB"))
+    expect_identical(fifth$buyable, c(AAA = TRUE, BBB = FALSE))
+    # Equity includes the frozen value, 2 * 20.
+    expect_identical(fifth$holding_value, c(AAA = 0, BBB = 40))
+    equity <- as.data.frame(ledgr::ledgr_results(bt, "equity"))
+    expect_identical(equity$equity[[5L]], 140)
+  }, decision_observed = function(event) { seen[[event$key]] <- event$value })
 })
 
 test_that("the warmup guard refuses zero-length input and the context form passes with no eligible ID", {
