@@ -171,7 +171,7 @@ ledgr_run_info(snapshot, "qty_10")
     Preflight tier:   tier_1
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      2.280
+    Elapsed Sec:      2.300
 
 ## Extract Stored Strategy Source
 
@@ -186,14 +186,24 @@ stored
     ledgr Extracted Strategy
     ========================
 
-    Run ID:           qty_10
-    Preflight tier:   tier_1
-    Source Hash:      bacaf6e70817b64d2a9221bc85f88607caed1e47d1da0e4a1bad4f61567f2989
-    Strategy identity:e442ed5426ca319ba576b27faa70f09566ffc506f75ee3767177eae62efe6e86
-    Params Hash:      3220f4b13aab31b2d35b6044d9d6e143ac6a8c9de9edd3353936006a683abdb9
-    Hash Verified:    TRUE
-    Trust:            FALSE
-    Source Available: TRUE
+    Run ID:              qty_10
+    Kind:                function
+    Preflight tier:      tier_1
+    Source Hash:         bacaf6e70817b64d2a9221bc85f88607caed1e47d1da0e4a1bad4f61567f2989
+    Strategy identity:   e442ed5426ca319ba576b27faa70f09566ffc506f75ee3767177eae62efe6e86
+    Providers:           ledgr::ledgr_selection, ledgr::ledgr_signal_return, ledgr::ledgr_target_quantity
+    Direct packages:     none
+    Params Hash:         3220f4b13aab31b2d35b6044d9d6e143ac6a8c9de9edd3353936006a683abdb9
+    Hash Verified:       TRUE
+    Trust:               FALSE
+    Source Available:    TRUE
+
+    Stored source:
+    function (ctx, params)
+    {
+        rising <- ledgr_signal_return(ctx, lookback = 5) > params$min_return
+        ledgr_target_quantity(ledgr_selection(ctx, where = rising, missing = "exclude"), ctx, params$qty)
+    }
 
 ``` r
 writeLines(stored$strategy_source_text)

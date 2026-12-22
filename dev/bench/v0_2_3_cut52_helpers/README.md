@@ -786,8 +786,8 @@ condition reference was a help-only edit. These counts overlap.
 
 ### WS87 correction 1
 
-Against c1054692 the only executable change adds two lines to signal
-printing. Both topic files passed with 312 expectations on the corrected
+Against c1054692 the only executable changes add two lines to signal
+printing and align the labels. Both topic files passed with 312 expectations on the corrected
 install. The normal package build including vignettes and R CMD check
 --no-tests --no-manual --no-build-vignettes passed on the pre-review
 product. The earlier build omitting vignettes produced two missing-doc
@@ -819,3 +819,30 @@ and close the file. Both that arm and WS87 reject inspection of the
 WS86 record with ledgr_strategy_hash_mismatch. On WS87 the same ID
 and function refuse with ledgr_run_hash_mismatch. The handoff proves
 the repaired writer's round trip. No old-format fallback.
+
+### WS87 closing checks
+
+The second all-topic attempt used the c1054692 install and picked up
+two new signal display expectations during the run. Only those two
+failed. The clean run kept the 121c1123 product and tests together.
+Windows R 4.6.1, debug on, installed package, 77 topics, 10597
+expectations passed with no failures, errors, warnings or skips.
+Run from the package root with the installed arm first in R_LIBS.
+
+```r
+library(ledgr)
+x <- testthat::test_dir("tests/testthat", package = "ledgr",
+                        load_package = "installed", reporter = "summary",
+                        stop_on_failure = TRUE)
+colSums(as.data.frame(x)[c("passed", "failed", "skipped", "warning", "error")])
+```
+
+On the corrected install the four handoff processes passed. Run the
+repeat again with `Rscript --vanilla -e "options(warn=2); source('handoff.R')" <dir> repeat`.
+Both equal selections passed with warnings as errors. Regenerated
+`vignettes/reproducibility.md` and passed
+`Rscript --vanilla tools/render-vignettes-gfm.R --check vignettes/reproducibility.qmd`.
+On the corrected product, `R CMD build --no-build-vignettes` followed by
+`R CMD check --no-tests --no-manual --no-build-vignettes --ignore-vignettes`
+returned Status OK, including examples. The earlier normal build
+covered packaged vignettes. No timing or memory verdict at WS87.

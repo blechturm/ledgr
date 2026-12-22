@@ -1090,7 +1090,7 @@ recovery changed the first trade. Cut 52 must prove lossless source round
 trips and retain the unbundled reproduction independently of MASK-1.
 
 **Promotion audit. Storage and repeat guard activated in WS86.**
-WS87 verifies the selection and promotion workflow.
+WS87 verified the [selection and promotion workflow](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws87-inspection-and-promotion-2026-12-22).
 A [changed Tier 2 capture](../../../dev/spikes/strategy_helpers/response_evidence/promotion.csv)
 changed the promoted trade without warning. [D2 and D3](../rfc/rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md#d2-refuse-implicit-user-data-consistently)
 require refusal of that capture at admission and a separate audit witness

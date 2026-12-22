@@ -12957,10 +12957,31 @@ workstreams:
   - id: 87
     name: "Separate saved code recovery from selection and promotion"
     cut: 52
-    status: "planned"
+    status: "complete"
     depends_on_workstream: 86
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3380 and before workstream 88", reason: "Inspection is inert, trust is explicit, only B executes and no repeat invents or changes the first selection."}
+    close_review: >-
+      Round 1, fresh Claude CLI Fable 5.2 high, Type 1 CHANGES_REQUIRED
+      at c1054692. See [ws87_close_review_1.md](ws87_close_review_1.md).
+      Corrected signal display, help and evidence in 121c1123. Round 2,
+      fresh Claude CLI Fable 5.2 high, focused Type 1 PASS at 121c1123.
+      See [ws87_close_review_2.md](ws87_close_review_2.md). Refreshed
+      the rendered article and carried promotion costs to LDG-3385.
+    acceptance: >-
+      Accepted 2026-12-22 under the maintainer's intermediate workstream
+      delegation. LDG-3379 and LDG-3380 complete. Accepted the UTF-8
+      writer correction under the pinned v1 rule. The WS86 writer could
+      fail its own readback. Affected non-ASCII text hashes, digests and
+      keys change. Rebuild those pre-release fixtures. See Cut 52 identity.
+      WS88 is next. Timing and H1 remain open for LDG-3385.
+    verification: >-
+      Windows R 4.6.1, installed 121c1123, debug on, all 77 topics.
+      10597 passed, zero failures, errors, skips or warnings.
+      Four fresh handoff processes, repeat with warnings as errors and
+      reproducibility article check passed. See the WS87 sections of
+      dev/bench/v0_2_3_cut52_helpers/README.md for the two package
+      checks, economic and debug comparisons, matched counts and limits.
   - id: 88
     name: "Finish verified publication without research code"
     cut: 52
@@ -24511,7 +24532,7 @@ tickets:
   - id: "LDG-3379"
     title: "Make run and sweep inspection inert and recovery explicit"
     workstream: 87
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -24538,11 +24559,24 @@ tickets:
         reproduction and locale checks in trusted-path timings. SR10
         text-only reads parse, evaluate and load nothing for either kind
         of store. Recheck the stored-path sentinel at both readers.
-    evidence: []
+    evidence:
+      - >-
+        c1054692 and 121c1123. Shared checked inspection and explicit
+        recovery for run and sweep. See test-strategy-provenance.R and
+        dev/bench/v0_2_3_cut52_helpers/README.md, WS87. Four installed
+        handoff processes cover a moved file with eleven sweeps and no
+        runs, unloaded and absent packages, invalid definitions, a stored
+        script path, controls, signal mapping and UTF-8 and C locales.
+        Inspection made zero research calls or loads. Trusted ordinary
+        and signal recovery reproduced the stored identity.
+      - >-
+        Updated help, contract and rendered reproducibility example.
+        Helper cases belong to WS89. Final trusted-path timings remain
+        with LDG-3385 under measurement_amendment.
   - id: "LDG-3380"
     title: "Run only the supplied experiment and preserve the first selection"
     workstream: 87
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3379"]
@@ -24568,7 +24602,21 @@ tickets:
         Reject malformed completion. Keep insert-only writes after success,
         post-commit warning on failure and no backfill. A truly nonterminal
         restart may earn its first audit after full matching admission.
-    evidence: []
+    evidence:
+      - >-
+        c1054692 and 121c1123. See test-promotion-commit-and-audit.R
+        and dev/bench/v0_2_3_cut52_helpers/handoff.R. Detached, live
+        and moved selections exercise quantity, provider and version
+        differences, missing requirements and changed schedule. Only
+        the supplied experiment executed. The changed version filled
+        four units against the original two. The selected seed persisted.
+      - >-
+        Reopening and selecting the same ordered rows under the same ID
+        preserved the whole audit and timestamp with zero folds, also
+        with warnings as errors. Changed selection and damaged or missing
+        terminal evidence refused reuse. A real interrupted nonterminal
+        attempt could earn its first audit after admission. Call counts
+        and cost attribution are in the WS87 evidence and LDG-3385.
   - id: "LDG-3381"
     title: "Publish a proven terminal fold without strategy execution"
     workstream: 88
@@ -24750,6 +24798,9 @@ tickets:
       Address both isolated folds, both ordinary sweeps and save_plain
       separately, including the wide-fold failure. Retain the original
       result even if the final candidate passes. Apply slowdown_review.
+      Outside the frozen cells, attribute selection-view serialization
+      on both fresh and repeated promotion and the additional clock and
+      completion check on audited DONE repeats (WS87 counts-87.csv).
     acceptance:
       - >-
         Consolidate reproducibility Section 12 (contract-strategy-reproducibility,
