@@ -83,3 +83,100 @@ unchanged package, including the matching examples and tests.
   The private H1 consumer uses a qualified monthly strategy. Rebuild scratch
   inputs per arm. Keep vendor data and local paths out of public evidence.
   Never change the archived strategy-helper studies or historical gates.
+
+## WS85 pre-activation verification at 8677f34a
+
+Installed the product files from git archive with R CMD INSTALL
+--no-multiarch --no-html --no-docs -l <arm-lib> <archive-root>.
+The five installed topics in tickets.yml cover original public behaviour
+and the added internal tests. Rscript --vanilla, fresh processes as above.
+
+- Run `providers.R nnet` and `providers.R mgcv`. Both orders passed.
+  The two recorded multinom exports survived reconstruction and
+  re-admission. Missing, changed, omitted and wrong exports refused.
+- Run `boundaries.R internal`. All 37 cases passed. In particular
+  dplyr's lag and setdiff refused while the qualified functions ran through
+  analysis. Preflight read neither user binding. No fingerprint or registry
+  invocation is reachable from this internal check.
+- Run `locale.R write <dir> utf8`, then write ascii, read utf8 and
+  read ascii using the same directory per OS, LC_ALL set before launch.
+  All eight passed on Windows R 4.6.1 (English_United States.utf8, C)
+  and Ubuntu-24.04 WSL R 4.6.0 (C.UTF-8, C), DuckDB 2.0.1.
+  In the first Windows probe readRDS itself converted symbol names to
+  ASCII lookalikes under C. The corrected probe keeps text as raw bytes
+  and constructs the original symbols before switching the probe back to C.
+  The package changes no locale. RDS is only test transport.
+- Run `corpus.R <same-archive> <after.csv> internal` then
+  `classify.R <before.csv> <after.csv> corpus-85.csv`. No historical
+  refusal became admissible. Tests 406/15/98, vignettes 51/4/7, research
+  7/0/0. Of 41 new refusals, 38 test closures write to outside observers,
+  one uses a string callback and two examples rely on captured_threshold
+  or a masked setdiff. Keep the fixtures and expected observations intact
+  at activation. Replace external observers with explicit local checks,
+  outcomes or ordinary R conditions caught by the test. Use a function
+  value in sapply, params for the threshold, and base::setdiff. Retain
+  separate negative controls. Conditional locals used later on the same
+  branch and values defined in both arms now pass. The plain numeric
+  fallback forwarded through a second function was caught in author review
+  and now refuses even if the first callable formal is declared earlier.
+
+### Cost offsets to verify on activation
+
+Run `components.R components-85.csv` with debug off. Three wall batches
+per case, medians per call, separate from the timing windows. The old
+public preflight and new internal preparation were both present on the
+same installed build. Inclusive times overlap. No speed claim follows.
+
+- Ordinary preflight 2,575 microseconds, internal preparation 1,117.
+  Replace separate tree scans and repeated symbol searches. Signal
+  inner preparation 1,082. For construction, reuse snapshot admission
+  proof within the held operation and eliminate redundant connection
+  and store checks (six marker reads and four connection lookups).
+  Never reuse a previous operation's admission.
+- For run, repeat, signal execution and promotion, carry prepared code
+  and identity in place of re-analysis, fingerprint and capture. The
+  baseline counts for ordinary runs are 2/1/3 preflights for fresh,
+  repeat and promotion and one registration apiece. For signals also
+  eliminate the fingerprint of the outer wrapper and repeated settings
+  discovery. Recheck providers and versions on entry. Plain binding check
+  13 microseconds, one median binding 67, one yyjsonr requirement 42.
+- Worker setup and sweep share one admitted definition and verified
+  requirement set instead of discovering and attaching dependencies and
+  running two parent preflights. Keep fresh verification on each worker.
+  Replace per-candidate signature and schedule extraction (10 and 11
+  calls at eight rows) with prepared values and compact comparisons.
+  For walk-forward remove five preflights and repeated invariant
+  construction across training and test. Preserve seed and row checks.
+- For save, group identical provenance and risk evidence (63 storage
+  JSON calls, 18 risk validations on eight rows). Reopen by decoding
+  identical bytes once (45 nested JSON reads). For selection reuse
+  validated parent evidence within extraction and avoid repeated row
+  slicing and scalar conversions. Detached rows need independent checks.
+- For inspection remove duplicate current-store reads within one open
+  and decode only required fields once. Trusted recovery also replaces
+  global search and rebuild (1,125 microseconds) with recorded providers,
+  one parse (14) and one build (4). Re-admitting the resulting function
+  separately cost 1,296. For repair reuse the same fresh proof within
+  one transaction and avoid nested opens. No cache across operations.
+- These are candidate offsets. Each activation must still measure calls
+  and costs on both arms and pass every applicable M1 gate. The profile
+  and new-operation obligations remain with the corresponding close.
+
+### Seven shapes and macro rule 17, amended
+
+1. **One-row frame per element, bound at the end.** No row construction.
+2. **Full-table subset inside a loop over ids.** No table or ID scans.
+3. **Per-element parsing or formatting where a vectorised call exists.**
+   One parse per admitted definition. The source walk includes defaults.
+4. **Per-row JSON on repetitive strings.** No JSON added here.
+5. **Work computed and discarded, or recomputed on every call.** One
+   static analysis and one isolated closure per prepared definition.
+   Recheck the live lexical chain on admission, never cache user bindings.
+6. **Quadratic validators.** One queue entry per callable formal. Scope
+   walk and provider checks depend on code, independent of market size.
+7. **Scalar writes into an environment-held vector.** No pulse buffers.
+   The short-lived scope frames record local names and calls only.
+
+No changes on the fold, per-pulse, per-fill or result-reader paths.
+The existing public checker accepts either qualified-call representation
+through a length check. Activation is deliberately deferred to WS86.

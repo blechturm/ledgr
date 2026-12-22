@@ -23903,7 +23903,7 @@ tickets:
   - id: "LDG-3374"
     title: "Resolve real bindings before reading them and refuse hidden inputs"
     workstream: 85
-    status: "in_progress"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3373"]
@@ -23927,11 +23927,22 @@ tickets:
         calls. Preserve legitimate locals, literals, provider constants, qualified
         calls, declared state and RNG tiering. Direct users to params, causal
         features or explicit code. Check unrelated attachments remain harmless.
-    evidence: []
+    evidence:
+      - >-
+        8677f34a, 2026-12-22. dev/bench/v0_2_3_cut52_helpers/README.md
+        WS85, boundaries.R internal, test-strategy-reproducibility.R.
+        All 16 recovery rows plus 21 controls. Private two versus one,
+        forwarded numerical argument, same-name masks and unsafe lookup
+        refuse. Proven callables and legitimate locals allowed. Zero
+        active or lazy reads. Original public routes still in force.
+      - >-
+        Windows R 4.6.1 installed, debug on, baseline_topics command
+        with filter="^strategy-(reproducibility|provenance|preflight|supported-surface|decision-axis)$".
+        606 expectations passed, zero warnings, skips or failures.
   - id: "LDG-3375"
     title: "Verify executable source and freeze provider evidence"
     workstream: 85
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3374"]
@@ -23972,7 +23983,20 @@ tickets:
         cost, show with matched call counts and per-call costs that the
         offset covers it on that path, even if the measured ratio is at
         or below 1.000. Preserve all checks and the integrated M1 gates.
-    evidence: []
+    evidence:
+      - >-
+        8677f34a. Same installed suite, test-strategy-provenance.R.
+        Literal collision and attributed value refuse. Exact types, NA
+        kinds and comment controls pass. See WS85 commands and results
+        in dev/bench/v0_2_3_cut52_helpers/README.md. locale.R passed
+        both directions on Windows and WSL. providers.R passed both
+        attachment orders and missing or changed provider controls.
+        corpus-85.csv classifies 41 new refusals among 588 inputs.
+      - >-
+        components-85.csv and counts-base.csv, same folder. Internal
+        preflight preparation 1117 versus public 2575 microseconds on
+        the descriptive book. README lists offsets and seven shapes.
+        Integrated evidence and matched costs remain due on activation.
   - id: "LDG-3376"
     title: "Admit and rebuild genuine signal wrappers"
     workstream: 86
