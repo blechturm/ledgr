@@ -80,7 +80,11 @@ The [helper bundles RFC](../rfc/README.md#strategy-helper-bundles) closed
 on 2026-12-22. [Cut 52](tickets.yml) revision 3 includes the four accepted
 patches from the [final review](cut_review_52_rereview_2.md). The maintainer
 accepted the cut on 2026-12-22 and delegated intermediate workstream
-acceptance. Implementation and verification are in progress.
+acceptance. The maintainer paused the cut after [WS85 round 1](ws85_close_review.md)
+on 2026-12-22. The maintainer accepted the [reproducibility decision](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md)
+the same day. The maintainer accepted the [revision 4 review](cut_review_52_rereview_3.md)
+framing and F1–F5 on 2026-12-22. The patched draft awaits cut acceptance.
+WS85 remains paused and requires a full Type 1 close. WS86 has not started.
 
 ## Start here
 

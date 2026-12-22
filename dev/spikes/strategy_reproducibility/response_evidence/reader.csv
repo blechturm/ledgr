@@ -1,0 +1,9 @@
+"id","tier","qty","final","same_source","same_config"
+"contrast","tier_1",2,1014,TRUE,TRUE
+"control","tier_1",2,1014,TRUE,TRUE
+"explicit","tier_1",4,1028,TRUE,TRUE
+"fixed_contrast","tier_1",1,1007,TRUE,TRUE
+"indirect","tier_1",8,1056,TRUE,TRUE
+"method","tier_1",1,1007,TRUE,TRUE
+"option","tier_1",7,1049,TRUE,TRUE
+"qualified","tier_2",2,1014,TRUE,TRUE

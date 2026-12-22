@@ -1,0 +1,9 @@
+"id","field","ws85","prepared","qty","final"
+"method",2,"tier_1",1,2,1014
+"option",2,"tier_1",2,2,1014
+"qualified",2,"tier_2",2,2,1014
+"indirect",4,"tier_1",4,4,1028
+"contrast",1,"tier_3",NA,1,1007
+"fixed_contrast",1,"tier_3",NA,1,1007
+"explicit",4,"tier_1",4,4,1028
+"control",2,"tier_1",2,2,1014

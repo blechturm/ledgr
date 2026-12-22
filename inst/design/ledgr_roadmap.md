@@ -153,9 +153,12 @@ Teach sourcing a trusted script locally, explicitly bundling its functions
 and inspecting them with a stored result. Teach a small personal R package
 as a separate progression, including package source and version management.
 A package is optional. The [helper RFC](rfc/README.md#strategy-helper-bundles)
-closed on 2026-12-22. [Cut 52](ledgr_v0_2_3_spec_packet/tickets.yml) is in progress
-covering admission, identity, reusable helpers and trusted recovery from
-runs and saved sweeps. Require unchanged economics for unchanged admitted
+and the [reproducibility RFC](rfc/README.md#strategy-reproducibility)
+closed on 2026-12-22. The admitted definition is what runs. A matching
+fresh execution establishes reproduction. [Cut 52](ledgr_v0_2_3_spec_packet/tickets.yml)
+remains paused at WS85 pending acceptance of patched revision 4.
+Admission, identity, reusable helpers and trusted recovery from runs and
+saved sweeps remain in scope. Require unchanged economics for unchanged admitted
 behaviour and seeds, and no speed regressions before closing the cut.
 No automatic script execution or capture of the user's session is implied.
 [WS11 tracks MASK-1](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-mask-1)

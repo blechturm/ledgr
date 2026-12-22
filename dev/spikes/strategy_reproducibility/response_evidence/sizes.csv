@@ -1,0 +1,13 @@
+"group","tier","Freq"
+"dev","ledgr_strategy_version_mismatch",0
+"tests","ledgr_strategy_version_mismatch",1
+"vignettes","ledgr_strategy_version_mismatch",0
+"dev","tier_1",7
+"tests","tier_1",430
+"vignettes","tier_1",51
+"dev","tier_2",0
+"tests","tier_2",17
+"vignettes","tier_2",4
+"dev","tier_3",0
+"tests","tier_3",122
+"vignettes","tier_3",7

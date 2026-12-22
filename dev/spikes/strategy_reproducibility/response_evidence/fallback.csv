@@ -1,0 +1,7 @@
+"id","name","original","rebuilt","same_target","reads"
+"same","min","base","base",TRUE,0
+"private","min","user","base",FALSE,0
+"missing","missing_fun","absent","absent",NA,0
+"stats","median","stats","user",TRUE,0
+"active","min","active binding","base",NA,0
+"lazy","min","unforced promise","base",NA,0

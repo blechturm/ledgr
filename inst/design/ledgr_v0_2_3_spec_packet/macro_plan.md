@@ -1034,7 +1034,13 @@ on 2026-12-22. The RFC is closed. Verified empty-prefix recovery returns
 opening positions and empty series. Draw coordinates use strategy and feature
 parameters and exclude wrapper quantities. Count `ledgr_sweep_strategy()` in WS11b.
 
-[Cut 52](tickets.yml) was accepted on 2026-12-22. The maintainer requires **no
+[Cut 52](tickets.yml) revision 3 was accepted on 2026-12-22 and paused
+after [WS85 round 1](ws85_close_review.md). The maintainer accepted the
+[reproducibility decision](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)
+the same day. Run the admitted definition from the start. Check direct
+conflicts on every listed helper and carry only reachable code. The
+maintainer accepted the [revision 4 review](cut_review_52_rereview_3.md)
+framing and F1–F5. The patched draft awaits cut acceptance. The maintainer requires **no
 speed regressions**. For this cut the measurement cannot wait for milestone
 timing under rule 16. WS9 supplies paired evidence before close and retains
 the integrated release measurements. Keep the memory limits separate.
@@ -1049,12 +1055,15 @@ The causal estimator and wider WS11 checks remain due.
 WS11 owns this defect separately within the helper cycle. The unbundled
 [reproducer](../rfc/rfc_strategy_helper_bundles_v0_2_3_seed.md#mask-1) bought two shares locally and one
 after trusted recovery under the same hashes. Serial and two-worker sweeps
-also diverged. Cut 52 must apply S2 and S18 separately and require
-independent evidence of correction before the v0.3.0 freeze even if bundle
-scope changes. Use a strategy without helpers declared. Check actual bindings
-at admission, fresh workers and fresh execution after recovery. Ambiguous
-calls must refuse before side effects. Keep valid unmasked, qualified and
-local definitions working. Reusing an existing completed ID proves no replay.
+also diverged. Apply S2 and S18 as revised by
+[SR3–SR4](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#3-decisions)
+and [Section 8](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#8-evidence-owed-before-freeze).
+Require independent unbundled evidence before the v0.3.0 freeze even if
+helper scope changes. Check admission, fresh workers and fresh execution
+after recovery. Refuse conflicting or unsafe fallbacks before side effects.
+For uncertain local calls admit the same verified function or absence on
+both sides. Preserve unmasked, qualified and local definitions.
+Reusing an existing completed ID proves no replay.
 The [stage 4 probe](../../../dev/spikes/strategy_helpers/response_review_findings.md)
 extends the evidence to attached packages, operators, defaults, same-name
 assignments and value captures. Check active and lazy bindings without

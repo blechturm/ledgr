@@ -2,7 +2,7 @@
 
 Role: record, RFC stage 7 revision for WS11 U3 and R4, v0.3.0 in the retained v0.2.3 packet.
 Status: accepted 2026-12-22
-Authority: pending v0.3.0 implementation. The [contracts](../contracts.md) still describe the package as built.
+Authority: pending v0.3.0 implementation. The [contracts](../contracts.md) still describe the package as built. **Partly superseded 2026-12-22.** See the [strategy reproducibility map](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map).
 Authorship: Claude Opus 5.5 (`claude-opus-5-5`), fresh CLI session. Codex drafted the brief at the maintainer's request ([briefs](../rfc_cycle.md#briefs)). Read-only review of `release/v0.3.0` at `19c05266` plus local untracked RFC records. I executed nothing.
 
 **Revision note, 2026-12-21.** This replaces the [revision 1 draft](rfc_strategy_helper_bundles_v0_2_3_synthesis.md), which stays a historical record. It covers all seven [Stage 8 findings](rfc_strategy_helper_bundles_v0_2_3_final_review.md) (F1–F7), the [focused Type 2 response](rfc_strategy_helper_bundles_v0_2_3_response_v3.md) (R3-1 to R3-4) and the maintainer's decisions: [D1–D6](rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md) and [D7–D9](rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions_v2.md). Decision numbers changed. Section 4 maps revision 1's numbers to the new ones.
@@ -107,7 +107,7 @@ Format markers (F7):
 
 **S1. Repairs independent of helpers.** S2–S6, S9 and S11–S17 apply to every functional strategy, with or without helpers. Composition (S7, S8, S10) reuses S2, S3 and S5. That is a design dependency, not a cut order, which belongs to `tickets.yml`. MASK-1, SOURCE-1 and the [promotion audit](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-source-1) each keep an unbundled witness. If helpers slip, everything else still ships.
 
-**S2. Admission checks actual bindings, not names (MASK-1, D2, F3).**
+**S2. Admission checks actual bindings, not names (MASK-1, D2, F3).** **[Update, 2026-12-22](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)** SR1, SR3 and SR4 replace scope equivalence, provider search and the uncertain-call rule. Value lookup stands.
 1. Analyse the root, every nested function and every formal default. Use R's function lookup for call position and value lookup for value position, including syntax names and operators. Check the original environment of each definition and the proposed isolated and composed scopes. Include enclosing user bindings, attached packages, defaults, caller locals and reachable helpers. Preserve the same meaning in each scope or refuse. Apply existing forbidden-call, private-context, mutation and causal-access checks throughout.
 2. **A name is certainly local only in these cases:**
    - in call position, an unconditional `name <- function(...)` before first use that is never rebound to a non-function in that scope;
@@ -120,7 +120,7 @@ Format markers (F7):
 5. A user function binding is an undeclared helper: Tier 3, or S8 when helpers are declared. User data follows S4.
 6. Verify each binding safely before reading its value. Complete admission before fingerprinting or registration.
 
-**S3. One binding construction from recorded providers (F4).**
+**S3. One binding construction from recorded providers (F4).** **[Update, 2026-12-22](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)** SR3–SR4 fix the provider set and include non-base fallbacks.
 - At admission, record a **provider map**: each free unqualified name bound to a provider other than base, with its package, sorted.
 - Build the executable closure from the source text and that map. Bind names by `getExportedValue(package, symbol)`, with base as the parent. Never repeat the search.
 - The experiment holds this closure. Runs, sweep workers, promotion, walk-forward and trusted recovery use the same builder.
@@ -129,7 +129,7 @@ Format markers (F7):
 - The map enters S6. Recommended-package versions stay unrecorded, as D4 allows, and that limit is disclosed.
 - Revision 1's exit test of byte-identical source, key and `config_hash` is withdrawn. S17 replaces it with economic parity.
 
-**S4. Refuse implicit user data (D2).**
+**S4. Refuse implicit user data (D2).** **[Update, 2026-12-22](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)** SR5 bounds model-data detection. SR6 adds direct workspace and option refusals.
 - Tier 2 loses "resolved immutable non-function closure objects" ([reproducibility](../contracts.md#contract-strategy-reproducibility), `inst/design/contracts.md:2439-2448,2459-2463`).
 - Refuse implicit user-data bindings with the symbol and a remedy. Verified provider constants and the managed settings below remain admissible.
   - `params` for settings;
@@ -165,7 +165,7 @@ Format markers (F7):
 - Each selectable row carries compact component hashes, bound to the overall digest, sufficient to distinguish text, kind, binding rule, providers, requirements, mapping version and each signal quantity. Represent empty sets and inapplicable components explicitly. Compute the overall digest from the versioned, canonical component hashes. Check internal agreement and agreement with parent evidence wherever present. A detached row must support the same comparison without `sweep_meta` (`R/sweep.R:513-558`). Missing, inconsistent or stale required evidence refuses before execution. Never copy source into rows.
 - Store the readable components (kind, settings, providers, versions) once beside the text, in run provenance and on the saved-sweep parent, so a difference can be explained.
 
-**S7. Interface: an explicit named list (D1).**
+**S7. Interface: an explicit named list (D1).** **[Update, 2026-12-22](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)** SR7 defines conflicts for every listed name.
 - `helpers = list(name = fn, ...)` goes on `ledgr_experiment()` and `ledgr_strategy_preflight()` only. Omission or an empty list means no new composition. An ordinary author function gets ordinary admission. Verified recovered code retains its kind under S11.
 - There is no constructor class, file argument, sourcing or workspace discovery.
 - Names are unique and syntactic. Values are plain closures without meaningful attributes.
@@ -177,7 +177,7 @@ Format markers (F7):
 - Construction repeats every check and freezes the result.
 - Helpers apply to functional strategies only, not wrappers (D7), indicators or policies.
 
-**S8. What a declared graph may contain.** Follow the original scope of each definition.
+**S8. What a declared graph may contain.** Follow the original scope of each definition. **[Update, 2026-12-22](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)** SR7 replaces dependency comparison with a direct definition check, including unused entries.
 - Follow free references in call and value positions, all branches, nested functions and defaults. Compose, hash and disclose only reachable helpers. An absent binding may be supplied by an explicit declaration. Preserve intentional local meanings.
 - Admit each reachable definition independently in its own environment. Reject free `ctx` and `params` in helpers.
 - Compare present bindings with declarations by executable definition and resolved dependencies, never by address. A stale binding refuses with “rebuild the list”.
@@ -207,7 +207,7 @@ Format markers (F7):
 - **Trusted recovery.** Rebuild the same way and return a usable `function(ctx, params)`, with the schedule separate. Re-admission under the same R version must reproduce the digest.
 - **Preflight.** Report the inner function's tier, packages and ambient RNG, so worker refusals still apply. Helpers stay off wrappers.
 
-**S10. Composition shape (D1).** Keep revision 1 S8:
+**S10. Composition shape (D1).** Keep revision 1 S8: **[Update, 2026-12-22](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)** SR4 checks called formals against the composed scope.
 
 ```r
 function(ctx, params) {
@@ -222,7 +222,7 @@ function(ctx, params) {
 - The result passes S2–S5 again as a whole.
 - [Inference] The spike's factory form encloses the caller (`dev/spikes/strategy_helpers/composition/compose.R:4-11`). Stage 8 confirmed that a caller-local `min` changes the spike form but not a handwritten S10 form, for one example only.
 
-**S11. Run inspection and trusted reconstruction.**
+**S11. Run inspection and trusted reconstruction.** **[Update, 2026-12-22](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)** SR9 governs tier display.
 - `ledgr_run_strategy(trust = FALSE)` adds kind, settings, providers and direct versions. It never parses, evaluates, reads a script or loads research packages ([provenance](../contracts.md#contract-strategy-provenance)). Printing escapes terminal control characters.
 - The `trust = TRUE` order is:
   1. verify the text hash and the digest components;
@@ -244,7 +244,7 @@ function(ctx, params) {
 - A mismatch names the package and both versions, and points to reading or S15.
 - Disclose what is not covered: same-version rebuilds ([H112](../horizon.md#h112)), transitive dependencies, R and numeric libraries, and recommended-package versions.
 
-**S13. Saved sweeps carry source; promotion runs the supplied experiment (D5, D8, F2, R3-3).**
+**S13. Saved sweeps carry source; promotion runs the supplied experiment (D5, D8, F2, R3-3).** **[Update, 2026-12-22](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)** SR9 governs tier display.
 - **What is stored.** Store the text, text hash, capture method, kind, settings, tier, provider map, versions and digest once on the parent. Rows carry the compact digest and component hashes required by S6. Before saving or sharing, disclose in the save documentation and sweep display that private source, signals, reachable helpers, settings and literals travel with the file.
 - **Text-only access.** Validates records and the text hash as data. It never parses, evaluates or loads packages.
 - **Explicit recovery from a saved sweep.** This includes a file with no committed runs. It is the sweep counterpart of `ledgr_run_strategy()` and shares its reader (U3). `trust = TRUE` follows S11 against the saved strategy's own packages and providers. It returns code and schedule and runs no pulse.
@@ -316,7 +316,7 @@ Further rules:
 - **Parity claimed.** Admitted strategies whose behaviour is unchanged, run with unchanged seeds, produce byte-identical economic evidence in runs, sweeps at any worker count, and promotion.
 - **Parity not claimed.** Strategy keys, `config_hash`, candidate and reproduction keys all change once. Seeded walk-forward economics change once, recorded through the seed marker.
 
-**S18. Evidence before freeze.** There is no numeric refusal-rate gate. All items are unbundled unless stated.
+**S18. Evidence before freeze.** There is no numeric refusal-rate gate. All items are unbundled unless stated. **[Update, 2026-12-22](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)** Section 8 of the later decision revises MASK-1, provider and helper witnesses and adds controls.
 
 - **MASK-1:**
   - every row of `recovery.csv`;
@@ -443,7 +443,7 @@ Revision 1 to revision 2 numbers. S1 stays S1, extended. The others:
   - [Reproducibility](../../../vignettes/reproducibility.qmd) teaches captured values at lines 277-346.
   - The authoring article attaches dplyr and calls `setdiff` (`vignettes/strategy-authoring-tools.qmd:78,1040`).
   - Assertions change in `tests/testthat/test-strategy-reproducibility.R:78-88`, which covers captures and the wrapper tier.
-- **More refusals.** With dplyr attached: `lag`, `filter`, `setdiff`, `intersect` and `union`. Also NSE column names that collide with bindings, precise literals, formals called where a fallback exists, and reuse of a promoted run ID.
+- **More refusals.** With dplyr attached: `lag`, `filter`, `setdiff`, `intersect` and `union`. Also NSE column names that collide with bindings, precise literals, formals called where a fallback exists, and reuse of a promoted run ID. **[Update, 2026-12-22](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)** The column-collision refusal is withdrawn. SR4 distinguishes differing fallbacks from agreeing ones.
 - **One new public access point** for sweep recovery, against WS11b's export reduction (U3).
 - **More work in shared code.** A typed signal case in the shared reader and builder, and a provider map at admission and recovery.
 - **Recipients missing A’s exact packages** can inspect A and finish verified publication. They can still promote with a valid B that does not require the missing packages. They cannot reconstruct or execute A.
@@ -483,7 +483,7 @@ Each default stands unless the cut records a reason to change it.
    - Field `strategy_identity`.
    - Reuse `ledgr_strategy_tier3`, `ledgr_run_hash_mismatch` and `ledgr_promote_identity_mismatch`.
    - Add one class each for: version mismatch, unavailable provider, invalid wrapper, conflicting selection.
-2. **S2.2 detail.** Only the listed certain-local forms are accepted. Everything else refuses.
+2. **S2.2 detail.** Only the listed certain-local forms are accepted. Everything else refuses. **[Update, 2026-12-22](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)** SR4 replaces this default.
 3. **Dynamic lookup.** Refuse character `FUN` arguments to the apply family, `match.fun()`, and `Map`, `Reduce` and `Filter` with strings.
 4. **Wrapper tier.** Report the inner function's tier, with a reason naming the wrapper.
 5. **Wrapper recognition.** Template comparison or data stamped by the constructor, provided the S9 invariants hold.

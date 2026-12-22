@@ -1,0 +1,4 @@
+"case","tier","providers","added"
+"standard","tier_1","head utils median stats",""
+"qualified","tier_2","","R6 dplyr generics tidyselect"
+"unknown","tier_3","","KernSmooth MASS Matrix boot class cluster foreign grid lattice mgcv nlme nnet parallel rpart spatial splines stats4 survival tcltk"

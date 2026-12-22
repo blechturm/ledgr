@@ -10966,8 +10966,21 @@ cuts:
   - id: 52
     name: "Recover the strategy that ran and reuse declared R helpers"
     cut: "2026-12-22"
-    status: "in_progress"
-    revision: "3, accepted 2026-12-22 on release/v0.3.0 at 19c05266c99693b8524e58fd34af0d61e86d17bb"
+    status: "paused"
+    pause: >-
+      Paused by the maintainer after WS85 round 1 on 2026-12-22.
+      The maintainer accepted the corrected [reproducibility synthesis](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md)
+      and focused review framing the same day. The maintainer accepted
+      the round 4 cut review framing and F1-F5. The patched revision
+      awaits cut acceptance. No implementation while paused. Return to
+      WS85 before WS86.
+    revision: "4, patched draft 2026-12-22 on release/v0.3.0, product baseline 28d8053d"
+    revision_pin: >-
+      Pin acceptance to the commit containing this patched revision,
+      round 4 review, accepted RFC records and the complete
+      dev/spikes/strategy_reproducibility study. The review records the
+      pre-patch hashes. Keep 19c05266 as the frozen comparison base.
+    revision_3: "3, accepted 2026-12-22 on release/v0.3.0 at 19c05266c99693b8524e58fd34af0d61e86d17bb"
     delegation: >-
       The maintainer accepted the reviewed revision with P1 and L1-L3
       and delegated intermediate workstream acceptance to Codex on
@@ -10990,6 +11003,15 @@ cuts:
       offsets at every activation and LDG-3373 freezes windows and
       limits and tests slowdown detection separately. Review framing
       and patched cut accepted with the delegation above.
+      Round 4, 2026-12-22, fresh Claude CLI Fable 5.2 at high effort,
+      PASS_AFTER_PATCHES on revision 4 (ed7306ee) in
+      [cut_review_52_rereview_3.md](cut_review_52_rereview_3.md).
+      The maintainer accepted the review framing and F1-F5 on 2026-12-22.
+      Applied in revision 4. WS85 gets a full close, broader component
+      measurements and explicit SR6 and provider controls. WS86 separates
+      fixture conversion from activation. WS89 checks SR7 conflicts and
+      unused-list costs. WS87, WS88 and WS90 retain their review points.
+      No implementation or workstream acceptance follows from this review.
     verification_note: >-
       After submitting revision 3, repeated locale_recheck in fresh
       Ubuntu-24.04 WSL R 4.6.0 processes via wsl.exe --distribution
@@ -11000,14 +11022,20 @@ cuts:
     opening: >-
       The maintainer accepted the review framing, corrected synthesis revision 2
       and U1-U3 on 2026-12-22 and requires no speed regressions. RFC closed.
-      Make the ordinary strategy safe
-      to reproduce first. Keep MASK-1, SOURCE-1 and promotion independently
+      Run the admitted definition from the first execution. Record what
+      ran and support trusted rebuilding. Claim reproduction only after
+      a fresh execution on a new ID matches the original in comparison.
+      Keep MASK-1, SOURCE-1 and promotion independently
       provable even if helpers slip. A declared bundle should then need only
       the same admission, identity, execution and recovery machinery.
     authority: >-
       inst/design/rfc/rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md
       Sections 2 (S1-S18), 7 (U1-U3), 8 and 11, including D1-D9 and
-      final_review_v2's six corrections. Apply macro_plan.md#ws11-helpers,
+      final_review_v2's six corrections, as amended by R1-R2 and
+      inst/design/rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md
+      Sections 1, 3 (SR1-SR11), 5-8, 11 defaults and 12. Section 5 controls
+      conflicts. S references below include those amendments. The synthesis
+      cites revision 3 line numbers at the WS85 pause. Apply macro_plan.md#ws11-helpers,
       rules 2, 4-7, 9-17 as amended, and the accepted portability synthesis.
       Preserve contract-snapshot-identity-and-verification, contract-snapshot-open-and-trust,
       contract-execution-fold-core, contract-persistence-completion-evidence,
@@ -11097,16 +11125,16 @@ cuts:
       These size the work and exercise the checkers. Neither old limits
       nor these observations certify any Cut 52 result.
     before_acceptance: >-
-      One independent Claude CLI cut review before code, per the
-      maintainer's explicit choice for Cut 52. Type 1 checks coverage,
-      baseline, input validity, achievable sequencing and evidence. Escalate
-      design concerns as NEEDS_TYPE_2. Then review grouping and review points
-      in Type 2. Require a Type 2 decision per workstream first on any
-      architecture, public semantics, oracle or evidence boundary it chooses.
-      Challenge S2-S6, S9-S10, S13-S16, the Section 8 choices and timing
-      comparators before accepting the cut. Record which decisions this
-      resolves for each workstream. Any further design choice needs Type 2
-      before the affected implementation. Confirm each relied-on existing
+      Round 4 completed the independent review of revision 4. Preserve
+      prior findings, counts and escalation rules. Type 1 checked inputs,
+      coverage, sequencing and evidence. Type 2 challenged grouping,
+      review points, fixture conversion and comparators. See round 4 for
+      the Section 7 reconciliation and decisions by workstream. Confirm
+      the patches against F1-F5 before acceptance. The classified corpus
+      still requires a separate maintainer disposition before activation.
+      Escalate new design concerns as NEEDS_TYPE_2. Any further choice of
+      architecture, public semantics, oracle or evidence boundary needs
+      Type 2 before the affected implementation. Confirm each existing
       oracle and checker against the unchanged base under rule 11, including
       current test topics and the historical comparison controls. Record
       commands, surprises and resolutions in the review revision. A new
@@ -11117,8 +11145,10 @@ cuts:
       and delegated acceptance before the next or final submission. Gate by claim,
       never by ticket count. Retain the review_gate accounting and findings
       rules above the workstream list. The third correction round stops for
-      the maintainer. Prepare internal components in 85. Switch the shared
-      writers and readers together in 86. Keep all existing public flows
+      the maintainer. Prepare internal components in 85. In 86, before
+      switching public behaviour, isolate and verify the test-only conversion
+      in LDG-3377. Then switch the shared writers and readers together.
+      Keep all existing public flows
       coherent at each close. Later work adds behaviour on the same format.
       An escalation pauses work for the maintainer. Only an explicit
       maintainer deferral of helpers can drop 89. In that case amend
@@ -11127,7 +11157,17 @@ cuts:
       and verify every S1 repair, portable handoff and all applicable
       gates. No automatic reduction of v0.3.0 scope.
     defaults: >-
-      Adopt Section 8 in full. Capture methods deparse_function,
+      Adopt helper Section 8 except item 2, replaced by SR4. Adopt all six
+      reproducibility Section 11 defaults. Print "Preflight tier" and say
+      what was inspected. List uninspected model names in notes. Ordinary
+      lookup for one-argument substitute (locals resolve, unbound names
+      refuse). Qualified recommended packages retain S12 with no presence
+      or version gate and may fail late. In higher-order function slots
+      apply SR6 to direct references first, reject literal strings and
+      visibly non-function locals, check other names under SR4 and
+      disclose strings arriving through formals at runtime.
+      Keep ex$strategy callable and the schedule in ex$schedule.
+      Capture methods deparse_function,
       composed_helpers and signal_strategy. Field strategy_identity.
       Retain ledgr_strategy_tier3, ledgr_run_hash_mismatch and
       ledgr_promote_identity_mismatch. Proposed distinct conditions
@@ -11136,7 +11176,8 @@ cuts:
       constructor template plus verified ordinary bindings. Use full v4
       equality except timestamp. Preserve terminal lock and staleness rules.
       Store-only status telemetry shares the transaction and adds no clocks.
-      For masking, implicit data, unsafe lookup, source round-trip failure
+      For masking, implicit data, unsafe lookup, source round-trip failure,
+      direct workspace or option access
       and stale bindings report named reasons in preflight and refuse
       admission with ledgr_strategy_tier3. Use ledgr_invalid_args
       for malformed declarations. Use ledgr_strategy_encoding_unsupported
@@ -11310,7 +11351,10 @@ cuts:
       only with unchanged measured inputs and code. Missing evidence blocks
       the affected close.
     verification: >-
-      tests/README.md and the whole S18 matrix bind. Extend topic cases by
+      tests/README.md and S18 as revised by reproducibility Section 8
+      bind. Revision 3 evidence describes the earlier pin only. Verify
+      changed rules internally at 85, on public paths at activation and
+      with composition at 89. Extend topic cases by
       contract claim. Record every changed expectation with its authority,
       intact fixture, old failure or adverse control and a positive witness.
       Use dev probes for boundary counters with positive controls, never
@@ -11325,7 +11369,7 @@ cuts:
       performance records. No new dependency proposed. No script loading,
       environment capture, arbitrary data bundles, wrapper helpers, helper
       registry, package archival, shared draws or transport redesign. Keep
-      H110-H112 parked. WS9 retains integrated timings, WS12 wider teaching,
+      H110-H113 parked. WS9 retains integrated timings, WS12 wider teaching,
       WS13 independent installed handoff and release-only terminal check.
 review_gate:
   status: "retired"
@@ -12782,7 +12826,7 @@ workstreams:
   - id: 85
     name: "Prove ordinary strategy admission and freeze the comparison"
     cut: 52
-    status: "in_progress"
+    status: "paused"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3375 and before workstream 86", reason: "Separate MASK-1 and SOURCE-1 witnesses, safe lookup and round trips, admissible corpus, immutable oracles and executable timing controls before activation."}
@@ -12790,9 +12834,16 @@ workstreams:
       Round 1, fresh Claude CLI Opus 5.5, 8677f34a with evidence at
       67d3422e. CHANGES_REQUIRED, NEEDS_TYPE_2 on F3. See
       [ws85_close_review.md](ws85_close_review.md). Reproduced F1 and F3,
-      confirmed F2 by inspection. Pause for maintainer disposition on
-      formulas and quoted names before corrections and focused re-review.
-      No intermediate acceptance. WS86 has not started.
+      confirmed F2 by inspection. SR4 settles F1 and SR5 settles F3.
+      Both corrections and the independent F2 sentinel remain due. After
+      revision 4 acceptance require a fresh Claude CLI full Type 1 close
+      of revised LDG-3374 and LDG-3375, plus LDG-3373's stored-path
+      sentinel, workload checks and planted-cost evidence. Reassess
+      inputs, replacement rules, controls and costs. Carry forward only
+      freeze, calibration, exact-source and locale results where a diff
+      against the evidence pin shows the relevant code and inputs unchanged.
+      Rerun affected checks. Preserve the third-correction rule. WS86
+      has not started.
   - id: 86
     name: "Bind effective execution to every durable identity"
     cut: 52
@@ -23849,7 +23900,7 @@ tickets:
   - id: "LDG-3373"
     title: "Freeze base oracles and the strict timing protocol"
     workstream: 85
-    status: "in_progress"
+    status: "paused"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -23866,6 +23917,17 @@ tickets:
         of candidate code. Show a wrong trade, stale marker, different selection,
         unwanted evaluation and missing work are detected.
       - >-
+        F2. Separately exercise stored strategy or source as the sentinel
+        on both installed arms. Inert reads must leave it untouched. Show
+        intentional evaluation of that same stored payload trips the
+        detector on each arm. An unrelated harness trap is insufficient.
+        Leave frozen economic hashes, windows, limits and calibration intact.
+        At 85 run every frozen ordinary definition, both cut52_reference
+        shapes, the signal inner and the private H1 strategy through the
+        revised internal analyser. Keep H1 inputs private. Confirm each
+        remaining kind at activation before timing it. Stop for the
+        maintainer on refusal. Never edit the recorded protocol.
+      - >-
         Before calibration freeze matrix.csv, thresholds.csv, workloads.R
         and protocol.md under the shared runner, plus the separate
         dev/bench/v0_2_3_cut52_helpers/exchange.R. List each window's
@@ -23881,6 +23943,13 @@ tickets:
         noise limit. Show that call counts and profile samples detect it
         and that slowdown_review blocks the unexplained cost even when
         the ratio passes. Keep test hooks out of the measured arms.
+        WS85 review note at line 80. The plant.R record below shows
+        Rprof samples, a self-count and a simulated block. It cannot
+        establish independent detection and review. Count calls outside
+        the planted function, compare matched clean and planted profiles,
+        and have the independent reviewer apply slowdown_review to both.
+        Record the clean control and the block on unexplained added work.
+        The local review() stub cannot supply that verdict.
     evidence:
       - >-
         2026-12-22. See the baseline fields above and
@@ -23910,24 +23979,61 @@ tickets:
   - id: "LDG-3374"
     title: "Resolve real bindings before reading them and refuse hidden inputs"
     workstream: 85
-    status: "in_progress"
+    status: "paused"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3373"]
     scope: >-
-      S1-S4, MASK-1. Prepare one scope analysis for preflight, construction,
+      S1-S4, SR1 and SR3-SR6, MASK-1. Prepare one scope analysis for preflight, construction,
       re-admission and generated code. Resolve calls and values in original
       and isolated scopes, including syntax, operators, nested functions and
       defaults. Inspect binding flags first. Apply existing mutation, forbidden
       call, private context, RNG and causal checks recursively.
     acceptance:
       - >-
-        Allow only S2.2 certain locals. Reject conditional, rebound or ambiguous
-        calls, same-name assignments, fallback through non-function formals
-        and dynamic strings in apply-family FUN, match.fun, Map, Reduce and
-        Filter. Exercise all recovery.csv cases, the Stage 8 error-handler
-        witness, four fallback scopes and a proven callable argument. Active and
-        lazy user bindings record zero reads. Ordinary package lazy loading works.
+        SR4 replaces call-site argument proof and its queue. Retain the
+        certain local function and value rules. For called formals and
+        conditional, rebound, non-function or later locals, follow call
+        lookup outward through the definition. Compare original and built
+        fallbacks by verified function identity. Admit agreement (record
+        non-base providers) or absence on both sides (same error if used).
+        Refuse conflicting, undeclared or unsafe fallbacks even if a caller
+        passes a function. Unresolved ordinary free calls still refuse.
+      - >-
+        Reclassify boundaries.R internal and test-strategy-reproducibility.R
+        at 660-697 under SR4 with fixtures intact. Retain all 16 recovery.csv
+        cases and the four fallback scopes (helper case at 89). Keep a
+        function argument with an agreeing or absent fallback. Exercise
+        function-slot controls including apply, match.fun, Map, Reduce
+        and Filter. Refuse both F1 cases (Recall and local dispatch), the
+        error-handler trap, attached and operator masks. Show equal direct
+        and built outcomes for agreeing min, a recorded stats fallback,
+        weights assigned from an agreeing call and double absence. Keep the
+        conflicting weights case. Active and lazy user bindings record zero
+        reads. Ordinary package lazy loading works.
+      - >-
+        SR5. Skip lookup and recording only for model-data symbols in
+        value position on either side of ~. Report them in notes. Inspect
+        heads, masks, qualified calls, nested functions and defaults.
+        Cover ordinary and explicit-contrast models, missing columns with
+        no workspace read, a base-name collision and provider recovery.
+        Keep unresolved data masks and formula calls refusing. Exempt
+        only expr of verified base quote and bquote. Inspect shadowed or
+        uncertain calls normally. Check .(), ..(), splice and all other
+        executable arguments. Refuse supplied where. Keep the private
+        scan and .GlobalEnv and .Options checks even in literal text.
+      - >-
+        SR6. Refuse direct references to .GlobalEnv, globalenv, pos.to.env,
+        getOption, options and .Options in call and value positions,
+        including base:: forms, before side effects. SR6 takes precedence
+        over SR4 in function slots. Require the named SR6 reason for
+        sapply("ledgr.qty", getOption), its base:: form and f <- getOption
+        followed by f("ledgr.qty"). An unrelated local-binding refusal
+        cannot pass. Keep SR5's literal and model-data boundaries and
+        its all-text checks. Exercise bodies, defaults, nested functions,
+        formulas, interpolations and an option read in a locally rebound
+        quote. Show the params remedy and a permitted function argument.
+        No strategy invocation during checks.
       - >-
         Give symbol, provider and remedy before fingerprint or registration.
         Refuse implicit data, undeclared user functions and unqualified third-party
@@ -23949,7 +24055,7 @@ tickets:
   - id: "LDG-3375"
     title: "Verify executable source and freeze provider evidence"
     workstream: 85
-    status: "in_progress"
+    status: "paused"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3374"]
@@ -23972,16 +24078,46 @@ tickets:
         control. Witness the internal round trips here. At activation
         require stable ASCII digests on the same R version, exact UTF-8
         trusted results, the locale_rule refusals and inert inspection.
+        WS85 review note at line 83. Apply locale_rule before deparse
+        to non-ASCII names and values in constant attributes too, excluding
+        source references. In a non-UTF-8 session require the named
+        ledgr_strategy_encoding_unsupported refusal. Retain the S5 source
+        mismatch for attributes lost on round-trip in UTF-8 and an ASCII
+        attributed control. Never strip semantic attributes to gain admission.
       - >-
-        Record sorted non-base free providers and exact loaded versions for
-        qualified direct research packages excluding base, recommended and
-        ledgr. Bind verified exports above base once. Test nnet and mgcv in
-        both orders for multinom. A missing or changed recorded binding refuses
-        even with a substitute. Retain the verified provider on re-admission.
-        Classify corpus refusals before activating the policy.
+        SR3. After locals, formals and reachable helpers, use ledgr exports,
+        stats, graphics, grDevices, utils, datasets, methods and base in
+        that order. At 85 remove the remaining package walk only from
+        internal resolution (R/strategy-bindings.R:58,61). Public lookup
+        stays unchanged until LDG-3377. Unknown names load no namespace.
+        With stats detached, ordinary free median must still bind to
+        stats::median, record stats and survive recovery. Contrast a
+        visible mask and keep SR4's separate uncertain-call check.
+        Refuse unqualified multinom in both attachment
+        orders. Exercise qualified nnet and mgcv calls against their own
+        exports. Record sorted non-base providers including SR4 fallbacks
+        and exact loaded versions for direct research packages under S12.
+        Bind verified exports above base once. Retain recorded providers
+        on re-admission. Missing or altered bindings refuse despite substitutes.
       - >-
-        Before closing 85 measure descriptive per-call costs of prepared
-        components. Identify every path gaining work, including preflight,
+        Rerun the corpus at the corrected pin. Retain the 588-input WS85
+        classification (41 new refusals) separately from the later 639
+        literal inventory. Reconcile changes by source, including SR6,
+        formulas and data masks. Classify each new refusal as hazard,
+        defect or documented limit. Obtain maintainer disposition of the
+        classified refusals before activation. No numerical quota.
+      - >-
+        Before closing 85 remeasure component costs on the corrected pin.
+        Compare both installed arms on the same ordinary inputs, including
+        cut52_reference("transition"), cut52_reference("schur"),
+        r_floor_transition, a formula, a quotation and an SR4 agreeing
+        fallback. Include cold unknown-name lookup. Separate internal
+        preparation from current public calls. At activation measure
+        comparable preflight and construction on both arms with matched
+        work and per-call costs. At 89 add the eight-entry case in LDG-3383.
+        Apply slowdown_review to slower comparisons. These measurements
+        supplement the frozen M1 protocol without changing cells or limits.
+        Identify every path gaining work, including preflight,
         construction, trusted recovery, run entry, worker setup, sweep
         candidate comparisons, save, reopen, selection, promotion and
         walk-forward. Name an offset on each affected path, such as
@@ -24043,7 +24179,10 @@ tickets:
     dependencies: ["LDG-3376"]
     scope: >-
       S2-S6, S9, S11-S13 and S17. Activate the shared admission and closure
-      builder. Remove attachment metadata and inference. Switch all writers,
+      builder after the test-only step below. Remove the public package
+      walk (R/strategy-preflight.R:777-790) at this switch and repeat the
+      detached-provider, mask and unknown-name checks on public paths.
+      Remove attachment metadata and inference. Switch all writers,
       readers, gates and active consumers in one format change with LDG-3378,
       including run recovery, saved parents, selectable rows and v4 audit
       storage. LDG-3378 builds on these fields. Both close together at 86.
@@ -24057,6 +24196,18 @@ tickets:
       the sweep reader. LDG-3380 completes and verifies the selection
       workflow against this storage and guard. No partial format.
     acceptance:
+      - >-
+        First make a test-only commit on the unactivated public paths.
+        Convert the eight SR6 controls below and the 38 external-observer
+        closures identified in corpus-85.csv, accounting for overlap and
+        the corrected corpus. Keep original inputs, fault points, expected
+        observations and assertions. Record authority and before/after
+        evidence per changed expectation. Run affected topics with debug on
+        and tools/debug-comparison.R on this commit before the switch.
+        Verify the intended failures, interrupts, reasons and condition
+        delivery. Stop for the maintainer if a control cannot be preserved.
+        Repeat the same checks after activation. Keep the public switch
+        and LDG-3378 together.
       - >-
         Use the versioned canonical component hashes of kind, text hash,
         binding rule, providers, exact direct set, mapping version and each
@@ -24091,12 +24242,66 @@ tickets:
         candidate-specific key and parameter checks. Count calls with
         positive controls as the grid grows, including a changed worker.
       - >-
-        Update failing examples, tests and guidance at activation, including
+        SR1-SR2 and SR9-SR11. From first use ex$strategy(pulse, params)
+        returns the admitted decision for ordinary and signal strategies
+        on a matching pulse snapshot. No automatic dual execution. Preserve
+        tier and reproducibility_level keys. Explain Tier 1 rebuild needs,
+        Tier 2 direct packages or detected draws and Tier 3 refusal before
+        registration. Remove self-contained claims. Disclose possible
+        namespace hooks at preflight, construction and trusted recovery.
+        Never call the strategy, source files, read active bindings or force
+        user promises during those checks. Undetected
+        failures follow normal failure handling without workspace fallback,
+        target repair or successful publication.
+      - >-
+        Apply SR5-SR6 on public paths. Compare ordinary and explicit-contrast
+        models and literal quote/bquote economics. Retain the four Tier 3
+        controls in test-strategy-reproducibility.R:121,189,237,259 and
+        the .GlobalEnv control in test-strategy-preflight.R:43. Add the
+        shadowed call and interpolation cases. Show params passes. Compare
+        fills across changed digits, contrasts, missing-data policy and
+        collation with explicit settings including radix. Contrast with the
+        implicit cases. Prior evidence for the last two is scalar only.
+      - >-
+        Verify the converted controls against their original assertions
+        after activation. Keep negative examples of the refused inputs.
+        Demonstrate that each trigger fires at the intended decision.
+      - >-
+        Update remaining examples, tests and guidance at activation, including
         unqualified masked setdiff in strategy-authoring-tools.qmd and
         captured values in reproducibility.qmd. Preserve a refusing example
         and its explicit remedy. Run affected examples and tests before 86
         closes. Update public help at each later activation. LDG-3384 owns
         the integrated teaching and handoff.
+    sr6_controls: >-
+      Inventory at 28d8053d, tests/testthat, function start lines. Seven
+      getOption restart fixtures: helper-workloads.R:335 (day 5, seed 21),
+      test-context-planes-and-strategy-state.R:106 (count 2), test-fold-core.R:659
+      (scheduled failure), test-persistence-completion-evidence.R:88
+      (both interrupt dates), test-persistence-fold-evidence.R:26 and :145
+      (entitlement and both carried-anchor cases), test-strategy-outputs.R:242
+      (interrupt). Use a test-local withRestarts marker around attempt one
+      and findRestart in the fixture to select the same stop or interrupt.
+      Preserve clean comparisons, fault point, status, same ID, strategy,
+      params, seed and restart assertions. For :145 (already Tier 3 in the
+      scan) collect the same five actual context fields via a test-local
+      condition handler outside the closure instead of captured seen state.
+      Keep all per-pulse expected values. The eighth, test-strategy-outputs.R:111,
+      uses a marker on one of two IDs to vary reasons only. Retain identical
+      config hashes, fills, equity, diagnostics checks, explain and reopen.
+      Named restarts are ambient test controls outside SR6's closed list.
+      They confer no reproducibility guarantee. No product hook or waiver.
+      Escalate any lost assertion or unavailable control to the maintainer.
+    control_check: >-
+      2026-12-22, read-only inventory via response_review_probe.R:219-238
+      and all.names on captured bodies. Four Tier 1, three Tier 2, one
+      Tier 3 getOption. In a separate Windows R 4.6.1 debug process,
+      Rscript --vanilla - with installed WS85 preparation and three
+      synthetic bars, named restart markers triggered a day-two error
+      and interrupt. Both IDs were FAILED, then completed on retry. One
+      retry recorded buy_two and hold, the other no reasons, same config
+      hash. Feasibility only. The revised analyser and full fixtures
+      remain untested.
     evidence: []
   - id: "LDG-3378"
     title: "Separate walk-forward draws from strategy evidence"
@@ -24134,7 +24339,7 @@ tickets:
     scope: >-
       S11-S13 and U3. Share one reader behind ledgr_run_strategy and
       ledgr_sweep_strategy(snapshot, sweep_id, trust = FALSE). Show one
-      readable source block, kind, settings, tier, providers and versions.
+      readable source block, kind, settings, Preflight tier, providers and versions.
       Escape terminal controls. Disclose private contents before save and
       sharing in sweep display and help.
     acceptance:
@@ -24150,7 +24355,10 @@ tickets:
         with zero evaluations. Return executable code, parameters and schedule
         separately. Re-admit recovered code alone with the same kind, providers
         and digest for ordinary and signal strategies and repeat for helpers
-        in 89. A label alone grants no authority.
+        in 89. A label alone grants no authority. Include text and digest
+        reproduction and locale checks in trusted-path timings. SR10
+        text-only reads parse, evaluate and load nothing for either kind
+        of store. Recheck the stored-path sentinel at both readers.
     evidence: []
   - id: "LDG-3380"
     title: "Run only the supplied experiment and preserve the first selection"
@@ -24232,19 +24440,32 @@ tickets:
       all offending paths and a corrected list call. Recheck at construction.
     acceptance:
       - >-
-        Resolve calls and values across all branches, defaults and nested
-        functions in each original scope. Compare executable definitions and
-        resolved dependencies. Accept absent bindings explicitly supplied.
-        Refuse stale lists with rebuild guidance, cycles, namespace closures,
-        captured data, mutation, dynamic lookup, free ctx or params and collisions
-        that alter meaning. No helpers on policies, indicators or wrappers.
+        SR7. Check every declared name, including unused names, from the
+        root and every listed definition's original scope by safe lookup.
+        An absent binding is supplied. Refuse active or lazy user bindings
+        unread. A visible primitive conflicts with a closure. Compare two
+        closures by formals and body after removing only source references.
+        Never compare addresses, enclosures or resolved dependencies for
+        freshness. Never substitute visible code. Report differing visible
+        definitions, package functions included, at preflight and refuse at
+        construction with the name and rebuild or rename guidance.
+      - >-
+        Independently admit reachable helpers. Resolve calls and values in
+        all branches, defaults and nested functions. Apply SR4 against the
+        composed fallback including a same-named helper. No discovery by
+        method dispatch. Refuse cycles, namespace closures, captured
+        data, mutation, dynamic lookup, free ctx or params and SR7
+        conflicts on any listed name. No helpers on policies, indicators
+        or wrappers.
       - >-
         Insert each reachable definition once in radix name order and invoke
         the root in its own frame without generated identifiers. Apply S2-S5
         again to the whole. Preserve original default and local lookup. Exercise
-        root-local min, flat insertion fault, diamond, base names, function
-        values, nonfunction fall-through and private context. Only reachable
-        definitions enter text, dependencies, digest and disclosure.
+        root-local min, flat insertion fault, diamond, function values,
+        nonfunction fall-through and private context. Preserve a local
+        min. Refuse a listed min conflicting with base::min, even if
+        unused (LDG-3383). Only reachable definitions enter text,
+        dependencies, digest and disclosure.
     evidence: []
   - id: "LDG-3383"
     title: "Prove causal reuse, fresh execution and parity"
@@ -24260,16 +24481,33 @@ tickets:
       Change later data and verify the earlier decisions do not change.
     acceptance:
       - >-
+        Check ex$strategy(pulse, params) for compositions. Reject listed
+        min = function() NULL against base::min and conflicts on both used
+        and unused entries. Redefine unused allocate while only score is
+        called, then rebuild the list. Require refusal first, then unchanged
+        identity and requirements. With source retention on, accept re-source
+        and comment-only edits. Show the same-text wrapper limit.
+      - >-
         Show both buys and sales, nested edits, unused edits, source removal,
-        redefinition after admission and stale-list refusal. Verify changed
-        effective identity, stable admitted code and inspectable old evidence.
+        redefinition after admission and stale-list refusal. Verify identity
+        changes for effective edits only, stable admitted code and inspectable
+        old evidence.
         Compare complete economics on new IDs, retries, one and two workers,
         saved selection, promotion, walk-forward and recovered code alone.
       - >-
-        Run corpus preflight on tests, vignettes and the research exercise.
+        Repeat the pinned and current corpus checks on tests, vignettes
+        and the research exercise. Reconcile all direct option reads and
+        formula or masking cases with 85-86. Repeat Section 8 expression
+        controls with helpers including a helper shadowing quote or bquote.
         Report counts and classify every new refusal as hazard, defect or
         documented limit for maintainer disposition. No numerical refusal quota.
         Measure construction, closure calls, worker transfer and evidence bytes.
+        For LDG-3375 compare the same ordinary reference on both installed
+        arms. On the candidate measure preflight and construction with a
+        reachable-only list and again with eight entries including unused
+        helpers. Hold reachable work, identity and requirements fixed
+        between lists. Report the incremental SR7 cost separately. The
+        base has no helper-list API. Keep the frozen comparators intact.
         Record locale sensitivity of the shared deparse in
         ledgr_static_function_signature (R/determinism.R:52-61).
         Trace affected feature and indicator callers. Preserve their
@@ -24303,6 +24541,15 @@ tickets:
         unproven causality of explicit inputs, equal seeds, B versus replication,
         repair versus publication and older-store rebuilds. Obtain maintainer cold
         read of examples. Give WS13 rendered instructions for a second host.
+      - >-
+        Teach recorded, recoverable and reproduced (fresh ID, compared
+        and matched). Demonstrate ex$strategy(pulse, params) using a matching
+        ledgr_pulse_snapshot and ex$schedule. Explain why the console can
+        differ. Cover SR8 limits including dispatch into workspace methods
+        inside packages, indirect options, missing columns sharing base
+        names, run-time lookup and helper freshness. Show explicit digits,
+        contrasts, missing-data policy, radix ordering, data references
+        and qualified packages. Explain late failures and tier limits.
     evidence: []
   - id: "LDG-3385"
     title: "Certify no speed regressions and consolidate the cut"
@@ -24318,7 +24565,9 @@ tickets:
       open. Rerun affected evidence after any later correction.
     acceptance:
       - >-
-        Consolidate all synthesis Section 11 groups including RNG, preflight,
+        Consolidate reproducibility Section 12 (contract-strategy-reproducibility,
+        contract-execution-preflight, contract-strategy-provenance) and
+        helper Section 11 groups including RNG, preflight,
         decision axis, provenance, execution identity, candidate evidence,
         promotion, lifecycle and reconstruction. Update current-format and store
         verification rules and affected pins. Reconcile pending notices and

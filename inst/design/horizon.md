@@ -39,10 +39,20 @@ The [roadmap](ledgr_roadmap.md#next-release) sets scope. The
 H numbers identify notes independently of the macro plan's inventory codes.
 The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
-records H101–H112 separately. The dated ML4T links illustrate that engine’s
+records H101–H113 separately. The dated ML4T links illustrate that engine’s
 approach to the questions raised for ledgr.
 
 ## Open
+
+<a id="h113"></a>
+### 2026-12-22 [research] Explaining differences between fresh strategy runs
+
+The [reproducibility synthesis](rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#11-open-questions-obligations-and-speculation)
+separates recovering code from matching a result. When a rerun differs,
+would selected process settings beside the R version help explain why
+without changing identity? Other possibilities include detecting workspace
+methods for called generics, supporting specific formula specials or data
+masks, and checking helper freshness against declared dependencies.
 
 <a id="h112"></a>
 ### 2026-12-21 [infrastructure] Detect same-version research package changes

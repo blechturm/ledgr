@@ -1,0 +1,4 @@
+"file","line","column","tier","use"
+"vignettes/minimum-variance.qmd",211,17,"tier_2","cov@stats"
+"vignettes/minimum-variance.qmd",443,26,"tier_2","cov@stats"
+"tests/testthat/test-strategy-provenance.R",242,21,"tier_2","head@utils median@stats"
