@@ -866,7 +866,7 @@ test_that("direct ambient access names the reference and the params remedy befor
         check(eval(substitute(function(ctx, params) EXPR, list(EXPR = expr))), name)
       }
       op <- as.call(list(ref))
-      check(eval(substitute(function(ctx, params) { g <- function(x = OP) x; g() }, list(OP = op))), name)
+      check(eval(bquote(function(ctx, params) { g <- function(x = .(op)) x; g() })), name)
       check(eval(substitute(function(ctx, params) { g <- function() OP; g() }, list(OP = op))), name)
       check(eval(substitute(function(ctx, params) ~ OP, list(OP = op))), name)
       check(eval(substitute(function(ctx, params) bquote(.(OP)), list(OP = op))), name)
