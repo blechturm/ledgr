@@ -35,6 +35,9 @@
 Paths and line numbers below refer to this worktree; RFC short names refer to
 the linked inputs above. Contract citations use stable rule-group addresses.
 
+The [v0.3.1 amendment](#indicator-coverage) records later scope. The original
+rules and exclusions below apply to Cut 24.
+
 ## Evidence boundary
 
 The measuring step justifies trying stage 3, not shipping an assumed speedup.
@@ -417,3 +420,69 @@ no-lookahead execution remain mandatory; interactive tools remain read-only.
 The parent Section 4, AGENTS.md and the cited contract groups retain authority.
 This document implements nothing, edits no prior artifact and substitutes for
 neither independent final review nor either workstream close review.
+
+<a id="indicator-coverage"></a>
+## v0.3.1 amendment · TTR and talib coverage
+
+**Maintainer direction, 2026-12-22.** The [roadmap](../ledgr_roadmap.md#indicator-coverage)
+schedules wider coverage for both backends. Cut 24 stays closed. This
+amendment extends the adapter set and catalogue for a future cut only.
+The [indicator contract](../contracts.md#contract-context-indicator-computation)
+and [TTR rules](../contracts.md#contract-context-ttr-adapter) describe current
+behaviour.
+
+### One catalogue for calculation and reference
+
+Extend the fixed adapter list with `talib` after `TTR`. Keep both in
+`Suggests` and load each only when needed. Use `ledgr_ind_talib()` as the
+proposed constructor for [issue #2](https://github.com/blechturm/ledgr/issues/2).
+Return ordinary indicators through the existing preparation and segment
+path. Preserve the strategy API, single fold and snapshot checks. Keep
+registration private.
+
+Group forms that share an input shape and calling convention. Consolidate
+duplicated TTR rules into package-owned descriptions and reuse those fields
+for talib. Key each form by backend, canonical function, selected output
+and algorithm variant. Record required fields, parameter mapping, readiness,
+dependency width, history class and input carry. Keep backend-specific
+calls and derivations in their adapters. For example, TTR's volume argument
+and derived MACD histogram still need their own handling.
+
+Use those descriptions for validation, parameter sweeps, inspection,
+test cases and searchable reference tables. Show a runnable example,
+input fields, arguments, outputs, warmup, gap behaviour and certification
+status. Canonicalise aliases before constructing IDs. Include the backend
+version and calculation settings in feature identity. Share a raw call
+only for compatible outputs on the same segment within one preparation.
+
+### Decide support per form
+
+- **Certified.** Infer declarations from the catalogue and reconstruct the
+  canonical definition during certification. For talib, check the supported
+  package version and map named arguments to `talib::lookback()`. Verify the
+  first usable row against the backend. A lookback of 19 on clean data
+  means row 20. SMA and EMA can share that boundary while only SMA has a
+  bounded history.
+- **Unregistered.** Allow compatible calls under the custom rules. Require
+  explicit declarations where inference is unavailable and default to
+  history-dependent behaviour. Preserve existing TTR validation.
+- **Excluded.** Explain and refuse known incompatible or non-causal forms
+  through the adapter, including attempts through an alias. A turning point
+  identified using future prices cannot be traded at the earlier extreme.
+  Leave [special cases](../horizon.md#h121) for separate consideration.
+
+### Evidence for the future cut
+
+Run parameterised tests for every certified form against direct calls to
+its own backend, with independent expected mappings and boundary cases.
+Cover short inputs, aligned missing values, first valid rows, gaps, history
+truncation, output selection and algorithm changes. Compare prefixes with
+full-series results to detect revisions. The existing [sampled checks](../contracts.md#contract-context-feature-path)
+alone cannot establish causality. Require no numerical equivalence between
+backends.
+
+Check alias identity, contradictory declarations, version provenance and
+missing optional packages. Preserve existing certified TTR results through
+consolidation. Exercise both adapters in sealed runs and parameter sweeps,
+including inspection after reopening. Record the inventory and reasons for
+deferrals alongside the generated reference.

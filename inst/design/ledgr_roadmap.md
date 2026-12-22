@@ -18,7 +18,8 @@ reusable R functions to v0.3.0. On 2026-12-22 the maintainer
 On 2026-12-22 the maintainer also adopted the [research sequence](#later-direction),
 [decoupled PIT fundamentals from CRAN](#pit-fundamentals-and-cran)
 and set [PIT correctness by default](#pit-inputs) as the design objective
-for v0.3.1. The [v0.3.3 reference strategy](#factor-research) extends that
+for v0.3.1. The same release schedules [broader TTR and talib coverage](#indicator-coverage)
+as a secondary workstream. The [v0.3.3 reference strategy](#factor-research) extends that
 work through portfolio construction and realised exposures.
 
 This page answers which releases exist, what each release delivered or owns,
@@ -476,6 +477,28 @@ which ranks change when a filing arrives late or is revised. A later
 correction must leave earlier decisions reproducible. Prioritise market-level
 macroeconomic series and derived feature inputs where the same design
 supports them. Leave categories and sparse events for later needs.
+
+<a id="indicator-coverage"></a>
+##### Expand and consolidate technical indicator coverage
+
+Schedule broader `TTR` support and the optional [`talib` adapter](https://github.com/blechturm/ledgr/issues/2)
+as an independent v0.3.1 workstream. Researchers should be able to choose a
+backend, see which inputs and history an indicator needs, and reproduce its
+values in a sealed run. Keep both packages optional. PIT fundamentals and
+external regressors remain the primary outcome and can ship independently.
+
+Inventory both packages by family. Start with moving averages, momentum,
+trend, volatility and channels, volume, rolling statistics and price
+transformations. Use the seven functions in issue #2 as initial examples,
+then expand both backends wherever the same input and output rules apply.
+Aim provisionally for 38–54 TTR and 64–93 talib functions with a certified
+form. Count each function once per backend, regardless of aliases, outputs
+or variants. Revise these estimates after the inventory. No count or
+exceptional indicator gates the release.
+
+The [feature-engine amendment](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-coverage)
+covers catalogue consolidation, certification and generated reference
+tables. Record [remaining cases](horizon.md#h121) separately.
 
 <a id="equity-continuity"></a>
 #### v0.3.2 · Corporate actions and economic continuity

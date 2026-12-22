@@ -42,10 +42,26 @@ H numbers identify notes independently of the macro plan's inventory codes.
 The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
-records H110–H120. The dated ML4T links illustrate that engine’s approach to
+records H110–H121. The dated ML4T links illustrate that engine’s approach to
 the questions raised for ledgr.
 
 ## Open
+
+<a id="h121"></a>
+### 2026-12-22 [adapters] Which indicators need a different treatment?
+
+After the [v0.3.1 inventory](ledgr_roadmap.md#indicator-coverage), which
+remaining TTR and talib functions would add enough research value to justify
+special handling? Consider paired series on different calendars, candlestick
+codes and indicators that revise past turning points. Could a strategy use
+a pivot on the day it was confirmed while a chart marks the earlier extreme?
+Keep the two dates visible and check what a researcher could have known at
+each decision.
+
+Use the [catalogue](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-coverage)
+to distinguish missing coverage from deliberate exclusions. Revisit upstream
+changes and recurring requests before building bespoke adapters or expanding
+the public interface.
 
 <a id="h120"></a>
 ### 2026-12-22 [adapters] Finding and maintaining companion packages
