@@ -15,6 +15,8 @@ if (mode=="cold") inputs <- list(unknown=function(ctx, params) no_such_ledgr_pro
 entry <- if (arm=="base") "ledgr_strategy_preflight" else "ledgr_strategy_prepare_definition"
 run <- get(entry, asNamespace("ledgr"))
 report <- if (arm=="base") identity else function(x) x$preflight
+parts <- if (arm=="base") c("ledgr_strategy_preflight_analysis","ledgr_strategy_tier1_package") else
+  c("ledgr_strategy_scope","ledgr_strategy_resolve","ledgr_strategy_policy","ledgr_strategy_build")
 measure <- function(name) {
   fn <- inputs[[name]]
   if (mode!="cold") invisible(run(fn))
@@ -32,24 +34,35 @@ measure <- function(name) {
   if (arm=="internal") stopifnot(!length(added))
   samples <- if (mode=="profile") readLines(profile) else character()
   hits <- function(key) sum(grepl(paste0('"',key,'"'),samples,fixed=TRUE))
+  if (mode=="profile") {
+    stacks <- strsplit(samples[startsWith(samples,'"')],'" "',fixed=TRUE)
+    functions <- lapply(stacks,function(x) unique(sub('" *$',"",sub('^"',"",x))))
+    tab <- as.data.frame(table(unlist(functions)),stringsAsFactors=FALSE)
+    names(tab) <- c("fn","samples")
+    write.csv(data.frame(name,tab),paste0(args[3],".",name,".samples"),row.names=FALSE)
+  }
   data.frame(arm,mode,name,n,elapsed,us=elapsed*1e6/n,tier=a$tier,
              namespaces=paste(sort(added),collapse=" "),entry_samples=hits("run"),
-             search_samples=hits("ledgr_strategy_tier1_package"),
-             scope_samples=hits("ledgr_strategy_scope"),resolve_samples=hits("ledgr_strategy_resolve"))
+             samples_per_sec=if (mode=="profile") length(stacks)/elapsed else NA_real_)
 }
 out <- do.call(rbind,lapply(names(inputs),measure))
 out$calls <- NA_integer_
 if (mode=="profile") {
   # Count entry on an independent untimed pass after Rprof stops.
-  counts <- 0L
-  trace(entry,tracer=quote(counts <<- counts+1L),print=FALSE,where=asNamespace("ledgr"))
+  counts <- setNames(integer(length(parts)+1L),c(entry,parts))
+  for (key in names(counts)) {
+    tracer <- substitute(counts[K] <<- counts[K]+1L,list(K=key))
+    trace(key,tracer=tracer,print=FALSE,where=asNamespace("ledgr"))
+  }
   checked <- get(entry,asNamespace("ledgr"))
   for (i in seq_along(inputs)) {
-    counts <- 0L
+    counts[] <- 0L
     for (j in 1:10) checked(inputs[[i]])
-    out$calls[i] <- counts
+    out$calls[i] <- counts[entry]
+    write.csv(data.frame(fn=names(counts),calls=unname(counts)),
+              paste0(args[3],".",names(inputs)[i],".calls"),row.names=FALSE)
   }
-  untrace(entry,where=asNamespace("ledgr"))
+  for (key in names(counts)) untrace(key,where=asNamespace("ledgr"))
   stopifnot(all(out$calls==10L))
 }
 write.csv(out,args[3],row.names=FALSE)

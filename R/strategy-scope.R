@@ -68,11 +68,11 @@ ledgr_strategy_scope <- function(definition) {
     invisible(NULL)
   }
 
-  write <- function(name, f, certain, callable = FALSE, qualified = FALSE) {
+  write <- function(name, f, certain, callable = FALSE, nonfunction = FALSE) {
     if (name %in% f$prior) ambiguous <<- c(ambiguous, name)
     if (!callable) {
       f$nonfunctions <- c(f$nonfunctions, name)
-      if (!qualified) f$dynamic_slots <- c(f$dynamic_slots, name)
+      if (nonfunction) f$dynamic_slots <- c(f$dynamic_slots, name)
       if (name %in% f$functions) f$functions <- setdiff(f$functions, name)
     } else if (certain) f$functions <- c(f$functions, name)
     if (certain) f$locals <- c(f$locals, name)
@@ -116,7 +116,7 @@ ledgr_strategy_scope <- function(definition) {
   }
 
   # A default or nested closure may be forced after a later assignment.
-  # Only scan for potential shadowing when a bare quotation actually occurs.
+  # Look for shadowing before giving a bare name special syntax.
   binds <- function(x, name) {
     if (is.call(x)) {
       op <- x[[1L]]
@@ -190,6 +190,17 @@ ledgr_strategy_scope <- function(definition) {
       return(invisible(NULL))
     }
     if (quotation) formula <- FALSE
+    if (head %in% c("~", "base::~")) {
+      formula <- head == "base::~" || !is_local("~", f)
+      # Formula construction does not execute assignments in the model.
+      certain <- FALSE
+    }
+    # A promise need not be forced. Its block is sequential if entered,
+    # but a write cannot establish a definite binding outside that block.
+    if (!certain && head %in% c("{", "if")) {
+      branch(x, f, formula)
+      return(invisible(NULL))
+    }
     if (head == "{" && n > 1L) {
       for (i in 2:n) visit(x[[i]], f, certain, formula)
       return(invisible(NULL))
@@ -197,7 +208,7 @@ ledgr_strategy_scope <- function(definition) {
     if (head %in% c("<-", "=", "<<-") && n == 3L) {
       lhs <- x[[2L]]
       rhs <- x[[3L]]
-      visit(rhs, f, formula = formula)
+      visit(rhs, f, certain, formula)
       if (head == "<<-") supers <<- TRUE
       if (is.call(lhs)) {
         # Replacement reads the object and invokes the setter, not just
@@ -215,12 +226,13 @@ ledgr_strategy_scope <- function(definition) {
       } else if (is.symbol(lhs) && head != "<<-") {
         qualified <- is.call(rhs) && identical(rhs[[1L]], quote(`::`)) && length(rhs) == 3L
         if (qualified) f$qualified_slots[[as.character(lhs)]] <- c(f$qualified_slots[[as.character(lhs)]], list(rhs))
-        write(as.character(lhs), f, certain, is.call(rhs) && identical(rhs[[1L]], quote(`function`)), qualified)
+        write(as.character(lhs), f, certain, is.call(rhs) && identical(rhs[[1L]], quote(`function`)),
+              is.atomic(rhs) || is.null(rhs))
       } else if (head != "<<-") dynamic <<- c(dynamic, head)
       return(invisible(NULL))
     }
     if (head == "if" && n >= 3L) {
-      visit(x[[2L]], f, formula = formula)
+      visit(x[[2L]], f, TRUE, formula)
       yes <- branch(x[[3L]], f, formula)
       if (n == 4L) {
         no <- branch(x[[4L]], f, formula)
@@ -253,10 +265,14 @@ ledgr_strategy_scope <- function(definition) {
       if (is.symbol(arg)) use(as.character(arg), f, TRUE, slot = TRUE)
       else if (is.call(arg) && identical(arg[[1L]], quote(`::`)) && length(arg) == 3L) {
         qualified_functions[[length(qualified_functions) + 1L]] <<- arg
-      } else if (!is.call(arg) || !identical(arg[[1L]], quote(`function`))) {
+      } else if (is.character(arg)) {
         dynamic <<- c(dynamic, functional)
       }
     }
+    # Only propagate definite writes through strict primitives. Ordinary
+    # calls can ignore promises, and && and || can skip the second one.
+    strict <- certain && !formula && head %in% c("(", "length", "!", ">", ">=", "<", "<=", "==", "!=") &&
+      !is_local(head, f)
     if (n > 1L) for (i in 2:n) {
       if (identical(x[[i]], quote(expr = ))) next
       if (i == 3L && head %in% c("$", "@", "$<-", "@<-")) {
@@ -265,7 +281,7 @@ ledgr_strategy_scope <- function(definition) {
         }
         next
       }
-      visit(x[[i]], f, formula = formula || head %in% c("~", "base::~"))
+      visit(x[[i]], f, strict, formula)
     }
     invisible(NULL)
   }

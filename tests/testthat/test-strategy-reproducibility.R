@@ -685,6 +685,12 @@ test_that("uncertain calls require an agreeing fallback or absence on both sides
     fn <- agreeing[[i]]
     result <- prepare(fn)
     expect_true(result$preflight$allowed, info = result$preflight$reason)
+    if (i == 5L) {
+      # Keep the original recursive fixture for admission. Exercise its
+      # alias path below with a finite call, independent of stack limits.
+      expect_true(is.function(result$fn))
+      next
+    }
     if (i <= 3L) {
       expect_identical(fn(NULL, params), c(2, 1, 1)[i])
       expect_identical(result$fn(NULL, params), fn(NULL, params))
@@ -697,6 +703,9 @@ test_that("uncertain calls require an agreeing fallback or absence on both sides
     }
   }
   expect_identical(prepare(agreeing[[1L]])$providers, list(weights = "stats"))
+  alias <- function(ctx, params) { g <- function(f) f(1); f <- g; g(base::min); f(base::max) }
+  expect_identical(alias(NULL, params), 1)
+  expect_identical(prepare(alias)$fn(NULL, params), 1)
   for (fn in list(
     function(ctx, params) { g <- function(x = ctx$.history) x; g() },
     function(ctx, params) { g <- function(x = Sys.time()) x; g() },
@@ -706,6 +715,7 @@ test_that("uncertain calls require an agreeing fallback or absence on both sides
     function(ctx, params) { g <- function() pick_qty; g() },
     function(ctx, params) { fn <- "min"; lapply(1:2, fn) },
     function(ctx, params) { fn <- "min"; g <- function() sapply(1:2, fn); g() },
+    function(ctx, params) { fn <- 1; sapply(1:2, fn) },
     function(ctx, params) apply(params$x, 1, "min"),
     function(ctx, params) base::sapply(1:2, FUN = "min"),
     function(ctx, params) match.fun("min"),
@@ -735,6 +745,37 @@ test_that("uncertain calls require an agreeing fallback or absence on both sides
   rng <- prepare(function(ctx, params) { g <- function(x = stats::runif(1)) x; g() })
   expect_identical(rng$preflight$tier, "tier_2")
   expect_identical(rng$preflight$ambient_rng_symbols, "runif")
+})
+
+test_that("ordinary function arguments and sequential local bindings survive admission", {
+  prepare <- ledgr:::ledgr_strategy_prepare_definition
+  ctx <- list(universe = 1:2, close = abs, hold = function() c(2, 0))
+  params <- data.frame(y = 1:3, x = 1:3)
+  for (fn in list(
+    function(ctx, params) outer(1:2, 1:2)[1, 1],
+    function(ctx, params) tapply(1:3, 1:3),
+    function(ctx, params) vapply(ctx$universe, ctx$close, numeric(1)),
+    function(ctx, params) { agg <- mean; sapply(1:2, agg) },
+    function(ctx, params) {
+      b <- tryCatch({ fit <- stats::lm(y ~ x, data = params); stats::coef(fit)[[2L]] },
+                    error = function(e) 0)
+      c(AAA = b)
+    },
+    function(ctx, params) {
+      x <- ctx$hold()
+      if (length(i <- which(x > 0)) > 0) x[i] <- 0
+      x
+    }
+  )) {
+    result <- prepare(fn)
+    expect_true(result$preflight$allowed, info = result$preflight$reason)
+    expect_identical(result$fn(ctx, params), fn(ctx, params))
+  }
+  for (fn in list(
+    function(ctx, params) { g <- function(x) 1; g({ v <- 1; v }); v },
+    function(ctx, params) { if (params$v && (i <- TRUE)) 1; i },
+    function(ctx, params) { g <- function(x) 1; if (g(i <- 1)) i }
+  )) expect_false(prepare(fn)$preflight$allowed)
 })
 
 test_that("a private fallback refuses even when visible callers pass a function", {
@@ -810,6 +851,9 @@ test_that("model columns are reported without lookup and formula code stays insp
   collision <- local({ pi <- 9; function(ctx, params) stats::model.frame(~ pi, data = params)$pi })
   expect_identical(collision(NULL, list()), 9)
   expect_identical(prepare(collision)$fn(NULL, list()), base::pi)
+  shadow <- local({ pi <- 9; function(ctx, params) { `~` <- function(a, b) b; c(AAA = 0 ~ pi) } })
+  expect_identical(shadow(NULL, NULL), c(AAA = 9))
+  expect_match(prepare(shadow)$preflight$reason, "pi resolves to user data", fixed = TRUE)
   fn <- function(ctx, params) stats::model.frame(~ median(x), data = params)[[1]]
   a <- prepare(fn)
   expect_identical(a$providers, list(median = "stats"))
