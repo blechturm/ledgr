@@ -123,7 +123,7 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, complete the [package-wide inspection and reporting audit](#inspection-reporting-ux), repair material gaps and decide the core and adapter boundary. |
 | Correctness and code review | Verify both README claims, review fold state ownership, record the [terminal publication spike verdict](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) and resolve the two [research evidence questions](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation) in M1. |
 | Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
-| Teaching and marketing | Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples, pass the maintainer's cold read and complete the [blog migration](#teaching-scope). |
+| Package teaching | Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples, check [documentation discovery](#teaching-scope) and pass the maintainer's cold read. |
 | Publication | Freeze product and data formats, rebuild the Sharadar lake once, rehearse and promote one certified v0.3.0 candidate. |
 
 The [remaining order](ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order)
@@ -257,7 +257,7 @@ reader paths. The original evidence and rejected alternatives still apply.
   distinction today, and let the export lock test encode the tier so no
   export lands untiered. Source: the horizon entry
   ["Explicit export tiering before CRAN"](horizon.md#2026-10-26-ux-explicit-export-tiering-before-cran).
-- **Core boundary and sister packages (maintainer, 2026-10-26):** measure,
+- <a id="companion-boundary"></a>**Core boundary and sister packages (maintainer, 2026-10-26):** measure,
   then decide, what stays in core and what incubates as a private sister
   package in ledgr-research.
   - Measure four inputs: an export census, a coupling and size map per
@@ -267,6 +267,16 @@ reader paths. The original evidence and rejected alternatives still apply.
     one-way rule that sister packages use only public API, versioning and
     graduation criteria.
   - The decision precedes export tiering and moves no code by itself.
+  - **Companion guidance (2026-12-22).** Keep sealing, point-in-time
+    eligibility, the single fold, accounting and reconstruction in core.
+    Test vendor mappings and optional integrations privately against public
+    functions in `ledgr-research`. In the ADR, weigh independent demand,
+    dependency cost and maintenance against keeping a worked example.
+    For a public companion, identify who maintains it, supported ledgr
+    versions, the minimum installation and a tested example reachable
+    from both documentation sites. Core must work without the companion.
+    Apply this first to the separate `ledgr.crypto2` project. Keep
+    Sharadar private. Further [package boundaries](horizon.md#h120) stay open.
 
   Source: the horizon entry
   ["Core boundary and incubated sister packages"](horizon.md#2026-10-26-architecture-core-boundary-and-incubated-sister-packages).
@@ -330,11 +340,14 @@ reader paths. The original evidence and rejected alternatives still apply.
   - **Print:** the run-list "INCOMPLETE" footer prints only when a run is
     INCOMPLETE. The last-bar no-fill warning is settled within execution-core
     consolidation.
-  - <a id="teaching-scope"></a>**Teaching and blog migration (2026-12-22).**
-    Move *Why ledgr is built in R*, *Design Philosophy: From Research to
-    Production* and *Who ledgr is for* to blechturm.com before release.
-    Keep a short audience and scope statement on the homepage. Verify
-    the package links and redirects to all three published essays.
+  - <a id="teaching-scope"></a>**Package teaching (2026-12-22).**
+    Keep the audience and supported uses on the homepage, precise behaviour
+    in help and the essential workflow discoverable offline. Use pkgdown
+    for navigation and additional guides. Keep *Why ledgr is built in R*,
+    *Design Philosophy: From Research to Production* and *Who ledgr is for*
+    accessible until each moves to blechturm.com. Check links and redirects
+    when moving it. [Revision 44](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44)
+    removes the publication deadline.
   - **Plots (M7).** Keep only plots needed to explain one of the six
     tasks, for example the timing of a decision at the close and a fill
     at the next open. Obtain maintainer sign-off at the cut before drawing
@@ -381,6 +394,7 @@ commitment above.
 | [Scope freeze](#scope-freeze) | Inspection, M1 experiments and plotting (2026-12-22) | amended | [Revision 40](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-40) narrowed the audit and plots, retained the blog migration and separated correctness checks from deferred experiments. |
 | [Inspection and reporting](#inspection-reporting-ux) | Revision 40 inspection limit (2026-12-22) | superseded | [Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41) restores the full WS11a audit. |
 | [Terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) | Revision 40 deferral (2026-12-22) | superseded | [Revision 42](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-42) requires the M1 experiment and verdict. The extraction remains optional. |
+| [Package teaching](#teaching-scope) | Revision 40 blog migration deadline (2026-12-22) | superseded | [Revision 44](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44) retains the documentation checks and separates external publishing from certification. |
 
 The [2026-12-20 horizon audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
 records the remaining questions and the evidence for retiring earlier
@@ -611,6 +625,43 @@ open without assigning a release. Revisit shared memory on measured need.
   [native kernel](rfc/README.md#compiled-execution-envelope) needs fresh
   evidence against the current R kernel. The historical compiled sweep
   numbers cannot qualify it.
+
+<a id="research-series"></a>
+### Public research series and adoption
+
+**Editorial guidance only.** No release, certification or CRAN decision
+depends on marketing, an external site, a companion launch or audience
+response. Keep the existing package demonstrations and claim checks.
+Versions below identify capabilities a story can use, with no publication
+deadline.
+
+Use the ledgr page on blechturm.com as a starting point for reproducible
+investment research in R. Offer a first example alongside the article feed
+and a short route to installation and help. Lead each article with a
+question, link to a runnable example and send readers to the relevant
+pkgdown guide and function help. An early
+engineering story could revisit PMwR after the core rewrite. Wait for the
+[qualified post-release comparison](rfc/README.md#benchmark-methodology)
+in `ledgr-bench` and show workloads where either engine wins. The internal
+WS3 record alone cannot support that article.
+
+Follow one equity strategy through the existing research sequence.
+
+| Capability available | Question for a worked example |
+| --- | --- |
+| v0.3.0 | Can I reopen a simple momentum run and explain a fill and a missed purchase without running the strategy again? |
+| [v0.3.1](#pit-inputs) | Which value and profitability ranks change when a late filing or revision becomes known? |
+| [v0.3.2](#equity-continuity) | What do I own after a spin-off puts a new security outside my universe? |
+| [v0.3.3](#factor-research) | Why did the executed sector exposure exceed the requested cap? Trace the retained holdings, prices and trades. |
+| [v0.3.4](#external-predictions) | Can an external score beat the factor baseline under the same allocation rules, and was it available in time? |
+| [v0.4.x](#ml-research) | Which training data, code and fitted artifact produced that score? |
+
+Build readership now. Invite experienced users to try tagged examples
+through v0.3.2 under the [pre-CRAN policy](rfc_cycle.md#pre-cran-compatibility-policy).
+Ask whether they can reproduce, explain and change a decision. Consider
+broader outreach once the factor workflow works end to end, then reach
+ML practitioners with external predictions. Reuse the material before
+investing in a [book or separate example repository](horizon.md#h119).
 
 ### Canonical R and native acceleration
 

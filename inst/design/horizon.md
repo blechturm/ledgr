@@ -42,10 +42,41 @@ H numbers identify notes independently of the macro plan's inventory codes.
 The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
-records H110–H118. The dated ML4T links illustrate that engine’s approach to
+records H110–H120. The dated ML4T links illustrate that engine’s approach to
 the questions raised for ledgr.
 
 ## Open
+
+<a id="h120"></a>
+### 2026-12-22 [adapters] Finding and maintaining companion packages
+
+After `ledgr.crypto2`, which integrations would users install and upgrade
+independently? Compare a worked example with a separate solver, model
+framework or visualisation package. Look for actual reuse, heavy optional
+dependencies and distinct release cycles. Keep selection diagnostics close
+to the evidence they need while the public interface is unsettled.
+
+Could one ecosystem page link tasks to compatible package versions,
+installation instructions and runnable examples across pkgdown sites?
+Try consistent naming and navigation before adding a metapackage. The
+[C10 decision](ledgr_roadmap.md#companion-boundary) owns the dependency
+direction and graduation rules.
+
+<a id="h119"></a>
+### 2026-12-22 [ux] A Quarto book and reusable research examples
+
+Once several stages of the [equity example](ledgr_roadmap.md#research-series)
+are stable, would readers benefit from a separate Quarto book on reproducible
+investment research in R? The factor workflow offers a useful point to
+reassess. Explore a progression from point-in-time inputs to portfolio
+construction, selection bias, held-out evaluation and model provenance.
+
+Could a versioned examples repository serve articles, chapters and larger
+experiments without duplicating package tutorials? Try one small standalone
+case that runs with public data or a synthetic fixture. Link the explanation
+to a pinned revision and distinguish package calls from project helpers,
+as in the [ML4T book guide](https://www.ml4trading.io/docs/backtest/book-guide/).
+Keep essential teaching available offline even if the book never appears.
 
 <a id="h118"></a>
 ### 2026-12-22 [execution] Economic maturity and selective native acceleration

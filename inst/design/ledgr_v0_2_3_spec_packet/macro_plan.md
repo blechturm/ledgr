@@ -30,13 +30,15 @@ reporting audit.
 [Revision 42](#revision-42) restores the terminal publication spike to M1.
 [Revision 43](#revision-43) clarifies sweep measurements and the parked
 architecture questions within the existing freeze.
+[Revision 44](#revision-44) removes external publishing from release
+criteria and keeps package teaching in WS12.
 
 <a id="pit-scheduling"></a>
 
 **Scheduling clarification, 2026-12-22.** The maintainer's
 [observable-data amendment](../rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-scheduling)
-changes only the later release sequence. The scope and release criteria of
-v0.3.0 remain at [revision 43](#revision-43).
+changes only the later release sequence. For v0.3.0 apply the separate
+[teaching amendment](#revision-44).
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -214,6 +216,9 @@ integrated WS3 and WS9 measurements.
 work in WS3 from job dispatch in WS9b and refines the
 [sweep architecture seed](#sweep-architecture-seed).
 
+[Revision 44](#revision-44) (2026-12-22) separates package documentation
+from the timing of the three essay moves and other outreach.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal.** A researcher can build a causal strategy with reusable
@@ -371,7 +376,7 @@ freeze still follows stage C.
 | D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). Deliver [helper bundles](#ws11-helpers) through the RFC and a reviewed cut, then repeat the [Cut 51 handoff](#ws11-portability). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
 | C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
-| E. Documentation, onboarding and marketing | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, obtain the maintainer's cold read and [complete the blog migration](../ledgr_roadmap.md#teaching-scope). |
+| E. Documentation and onboarding | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
 | F. Certification and publication | Prepare WS13 alongside B-D. After integrated evidence and E, rehearse end to end. Reserve the final cut for candidate preparation, certification and maintainer-approved promotion. |
 
 A finding that changes the product returns to its owning cut. Refresh
@@ -1095,8 +1100,9 @@ reopening may execute user code. No wholesale environment capture.
 
 - **WS11b.** Use H4 to settle the core and sister-package boundary (C10)
   and cut only export repairs (H1) justified under the scope freeze.
-  Keep the one-way public API boundary for private adapters. The boundary
-  decision moves no code.
+  Keep the one-way public API boundary for private adapters. Include
+  [companion compatibility and discovery](../ledgr_roadmap.md#companion-boundary)
+  in the same ADR. The decision moves no code and requires no package launch.
   Defer the export-tier mechanism and rollout (C9) to the CRAN decision.
 
 ### WS12. Documentation and debt (R2, M1, M5, M7, H5b, U1, M6)
@@ -1360,10 +1366,9 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
   after WS11b settles the surviving API and after WS14, before the release
   rehearsal, so every executed article runs against the final core. Its
   input is R2, widened into a rethink of the documentation approach: the R2
-  Type 2 decision also decides which pages ledgr keeps at all, and moves
-  background writing such as `why-r` and `who-ledgr-is-for` to the
-  maintainer's blechturm.com, with the package linking to it rather than
-  carrying it. The pass works deletion first, reads every kept page as a
+  Type 2 decision also decides which pages ledgr keeps and how to route
+  background writing under [revision 44](#revision-44).
+  The pass works deletion first, reads every kept page as a
   first-time learner, gives each kept page one role and keeps all code
   executed. Cuts before it still teach what they change (rule 7); the pass
   reorganizes and prunes rather than re-teaching each cut.
@@ -1437,17 +1442,20 @@ is needed for a rerun.
     [R2 decision](../rfc/README.md#documentation-roles-pin-reset). Give each
     page one teaching job. Place exact behavior in reference help before
     removing it from a tutorial, and preserve its detecting checks.
-    - Move Why ledgr is built in R, Design Philosophy: From Research to
-      Production and Who ledgr is for to the maintainer's blog. Keep a short
-      statement of audience and supported uses on the pkgdown homepage and
-      link to all three essays published on blechturm.com. Verify those
-      links and the moved article redirects before release.
+    - Keep a short statement of audience and supported uses on the pkgdown
+      homepage. Preserve browser-free discovery of the essential installed
+      guides. Apply the [R2 review questions](../rfc/README.md#documentation-review)
+      to the existing pages. Keep the [three essays](../ledgr_roadmap.md#teaching-scope)
+      reachable at their current URLs until each move can be verified.
     - Build one learning path with the same small dataset and strategy.
       Quickstart runs one backtest and inspects its first fill. Strategy
       Basics edits that strategy and explains the context, parameters and
       desired holdings. Portfolio Targets takes over the sizing and intent
       material from Strategy Authoring Tools. Teach sweeps and promotion
-      in the sweep guide after readers can inspect a single run.
+      in the sweep guide after readers can inspect a single run. Reuse
+      that small, redistributable example in Reading a Run. It can supply
+      the first step of the [research series](../ledgr_roadmap.md#research-series)
+      without requiring another strategy, data licence or external project.
     - Keep Minimum Variance focused on causal returns, optimizer weights and
       share targets. Introduce declarative scheduling there. Keep Survivorship
       Bias focused on the same strategy across two universes and one held
@@ -2785,7 +2793,8 @@ the first bounded pass.
 [Revision 32](#revision-32) supersedes the earlier direction to publish
 the peer benchmark on blechturm.com with the release announcement. Keep
 the methodology, comparability and reproducibility requirements for the
-separate study. The background essays in WS12 remain in scope.
+separate study. [Revision 44](#revision-44) also separates the essays
+from WS12 completion.
 
 - **Amendment (maintainer, 2026-11-02, ID matching):** no per-pulse ID
   matching inside the fold. Internal reads use integer positions prepared once
@@ -3049,6 +3058,23 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-44"></a>
+
+### Revision 44, 2026-12-22
+
+The maintainer removed marketing deliverables from all release gates.
+This supersedes [revision 40](#revision-40)'s requirement to publish and
+link three essays before the tag, including earlier WS12 directions.
+WS12 and WS13 still verify the documentation that ships, its navigation,
+executed examples and claims in NEWS and the draft GitHub Release.
+If no essay has moved, the existing pages suffice. When an essay moves,
+check its destination, update incoming links and verify the old URL redirects.
+
+The [editorial plan](../ledgr_roadmap.md#research-series) runs independently.
+Keep the [WS3 PMwR record](#revision-35) and all conditions on external
+benchmark claims. Neither a public comparison nor audience feedback is
+required for certification. This change opens no cut and changes no contract.
+
 <a id="revision-43"></a>
 
 ### Revision 43, 2026-12-22
@@ -3110,7 +3136,7 @@ that time.
 | Revisions 34 and 39 | Keep README probes and explicit fold ownership. [Revision 42](#revision-42) restores the publication spike. Optional cleanup stays in [H114](../horizon.md#h114). |
 | Revision 37 inspection | The limit to six tasks and deferral to [H115](../horizon.md#h115) were superseded by [revision 41](#revision-41). |
 | Revision 38 research validation | Resolve both correctness questions before freeze. [H110](../horizon.md#h110) holds the experiment unless integrated evidence shows material cost. |
-| WS12 teaching | Retain the three blog moves and links. Apply the [M7 sign-off rule](../ledgr_roadmap.md#teaching-scope) only to essential plots. Defer others to [H116](../horizon.md#h116). |
+| WS12 teaching | The three blog moves and links were retained here. [Revision 44](#revision-44) removes that deadline. Apply the [M7 sign-off rule](../ledgr_roadmap.md#teaching-scope) only to essential plots. Defer others to [H116](../horizon.md#h116). |
 
 Retain helpers, portable handoff, integrated parity and resource checks,
 the existing shared-memory measurements, the four PMwR rows and full
@@ -3425,8 +3451,9 @@ stay after release.
   shrink-only test from the next drafted cut; WS14a reviews the surviving
   core once for deletion and lands one subtraction cut before WS14 measures.
   The documentation gets one editorial pass at the end of the plan (WS12),
-  fed by a widened R2 decision that moves background articles to
-  blechturm.com. The test suite gets the same review and its own cut, run with the product
+  fed by a widened R2 decision. [Revision 44](#revision-44) governs the
+  timing of background article moves. The test suite gets the same review
+  and its own cut, run with the product
   frozen, after the product cut: the fold-core tests are rebuilt from the
   contracts and retire the old ones only after a mutant comparison shows
   the new suite detects everything the old one did; the rest is pruned.
@@ -3554,7 +3581,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 43](#revision-43). Credit accepted closeouts for completed work
+[revision 44](#revision-44). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
@@ -3589,9 +3616,9 @@ and refresh evidence whose inputs changed.
   Validate [revision 35](#revision-35)'s PMwR record; it sets no
   threshold.
 - **Teaching.** Close R2, U1, M5 and H5b, update reference help and the
-  manual and obtain sign-off for any retained M7 plots. Complete the
-  [blog migration](../ledgr_roadmap.md#teaching-scope) and verify links
-  and redirects to all three published essays on blechturm.com.
+  manual and obtain sign-off for any retained M7 plots. Apply the
+  [package teaching scope](../ledgr_roadmap.md#teaching-scope) even if
+  nothing has been published externally.
   Verify the README, rendered articles, site and installed links,
   v0.3.0 NEWS and standing claim limits. Pass the maintainer's cold read
   on the executed strategy examples and [portable experiment](#ws12-portability).
