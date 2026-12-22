@@ -32,5 +32,53 @@ for (i in seq_along(cases)) {
   a <- ledgr:::ledgr_strategy_prepare_definition(fn)
   stopifnot(a$preflight$allowed,identical(run(fn,paste0("direct",i)),run(a$fn,paste0("built",i))))
 }
+# WS89 additions to expressions.R and models.R. Same four economic controls.
+score_root <- function(ctx, params) score_fn(ctx, params)
+for (i in seq_along(cases)) {
+  fn <- cases[[i]]
+  bundle <- list(score_fn = fn)
+  built <- ledgr_experiment(s,score_root,opening=ledgr_opening(1000),cost_model=ledgr_cost_zero(),helpers=bundle)
+  id <- paste0("helper", i)
+  stopifnot(identical(run(fn, paste0("reference",i)),run(built$strategy, id)))
+  recovered <- ledgr_run_strategy(s, id, trust=TRUE)$strategy_function
+  stopifnot(identical(recovered(NULL, list()), c(AAA=1)))
+}
+bad <- list(function() bquote(.(threshold)), function() bquote(..(threshold), splice=TRUE),
+            function() bquote(column, splice=threshold), function() bquote(column, where=list()),
+            function() y ~ .GlobalEnv$x, function() y ~ masked(x),
+            function() { quote <- identity; quote(getOption("digits")) })
+threshold <- 4
+masked <- function(x) x
+for (fn in bad) {
+  report <- ledgr_strategy_preflight(function(ctx,params) compute_fn(), list(compute_fn=fn))
+  stopifnot(!report$allowed)
+}
+for (name in c("quote","bquote")) {
+  box <- new.env(parent=baseenv())
+  box[[name]] <- eval(quote(function(x) x),box)
+  root <- eval(parse(text=paste0("function(ctx,params) ",name,"(getOption('digits'))")),box)
+  report <- ledgr_strategy_preflight(root, as.list(box))
+  stopifnot(!report$allowed, grepl("option access",report$reason), identical(name,report$reachable))
+}
+provider <- function() {
+  d <- data.frame(y=1:3,x=1:3)
+  stats::coef(stats::lm(y ~ poly(x,1),data=d))
+}
+root <- function(ctx,params) { model_fn(); c(AAA=1) }
+fit <- ledgr_experiment(s,root,opening=ledgr_opening(1000),cost_model=ledgr_cost_zero(),
+                        helpers=list(model_fn=provider))
+close(ledgr_run(fit,run_id="provider"))
+stored <- ledgr_run_strategy(s,"provider",trust=TRUE)
+stopifnot(stored$strategy_record$providers$poly=="stats",
+          identical(stored$strategy_function(NULL,list()), c(AAA=1)))
+reads <- 0L
+missing_model <- function() stats::lm(y ~ absent_column, data=data.frame(y=1:3))
+makeActiveBinding("absent_column",function() { reads <<- reads + 1L; 1:3 },environment())
+broken <- ledgr_experiment(s,root,opening=ledgr_opening(1000),cost_model=ledgr_cost_zero(),
+                           helpers=list(model_fn=missing_model))
+failure <- tryCatch(ledgr_run(broken,run_id="broken"),error=identity)
+stopifnot(inherits(failure,"error"), grepl("absent_column",conditionMessage(failure)), reads==0L,
+          ledgr_run_info(s,"broken")$status=="FAILED")
+cat("HELPER EXPRESSIONS PASS\n")
 ledgr_snapshot_close(s)
 cat("EXPRESSION ECONOMICS PASS: four pairs\n")

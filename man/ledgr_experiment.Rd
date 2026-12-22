@@ -22,7 +22,8 @@ ledgr_experiment(
   corporate_action_policy = ledgr_corporate_actions_research(),
   history_policy = ledgr_history_policy(),
   quantity_step = NULL,
-  ...
+  ...,
+  helpers = list()
 )
 }
 \arguments{
@@ -101,6 +102,12 @@ refuses with \code{ledgr_invalid_quantity_step}.}
 \code{telemetry_stride} are refused with class \code{ledgr_retired_control}: ledgr
 runs one execution and write path. Any other argument refuses with
 \code{ledgr_invalid_args}.}
+
+\item{helpers}{An explicitly named list of plain R functions used by
+a functional strategy. Supply this argument by its full name. Check
+the list with \code{\link[=ledgr_strategy_preflight]{ledgr_strategy_preflight()}} and rebuild it after edits.
+Construction stores the reachable definitions with the strategy.
+Signal wrappers, indicators and policies do not accept helpers.}
 }
 \value{
 A \code{ledgr_experiment} object. Its \code{data_identity$price_basis} field

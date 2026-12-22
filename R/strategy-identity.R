@@ -9,13 +9,29 @@ ledgr_strategy_mismatch <- function() {
                class = "ledgr_strategy_hash_mismatch")
 }
 
-ledgr_strategy_prepare <- function(strategy) {
+ledgr_strategy_prepare <- function(strategy, helpers = list()) {
   fn <- ledgr_strategy_schedule_inner(strategy)
   ledgr_strategy_signature(fn)
-  if (!is.null(attr(fn, "ledgr_signal_strategy_wrapper", exact = TRUE))) {
+  if (!is.list(helpers) || is.object(helpers) || is.null(helpers)) {
+    rlang::abort("Supply helpers as a named list of plain R functions.", class = "ledgr_invalid_args")
+  }
+  signal <- !is.null(attr(fn, "ledgr_signal_strategy_wrapper", exact = TRUE))
+  if (length(helpers)) {
+    if (signal) rlang::abort("Signal wrappers do not accept helpers.", class = "ledgr_invalid_args")
+    return(ledgr_strategy_compose(fn, helpers))
+  }
+  if (signal) {
     ledgr_strategy_prepare_signal(fn)
   } else {
-    ledgr_strategy_prepare_definition(fn)
+    prior <- attr(environment(fn), "ledgr_composition", exact = TRUE)
+    if (is.null(prior)) return(ledgr_strategy_prepare_definition(fn))
+    if (!is.list(prior) || !is.character(prior$names) || !length(prior$names) ||
+        !ledgr_strategy_scalar(prior$digest)) ledgr_strategy_mismatch()
+    if (!identical(ledgr_composed_names(ledgr_strategy_definition(fn)), prior$names)) ledgr_strategy_mismatch()
+    prepared <- ledgr_strategy_prepare_definition(fn, composed = prior$names)
+    prepared$composed <- prior$names
+    prepared$expected <- prior$digest
+    prepared
   }
 }
 
@@ -39,8 +55,8 @@ ledgr_strategy_identity <- function(record) {
        version = ledgr_strategy_identity_rule_version)
 }
 
-ledgr_strategy_admit <- function(strategy) {
-  prepared <- ledgr_strategy_prepare(strategy)
+ledgr_strategy_admit <- function(strategy, helpers = list()) {
+  prepared <- ledgr_strategy_prepare(strategy, helpers)
   if (!prepared$preflight$allowed) ledgr_abort_strategy_preflight(prepared$preflight)
   # DuckDB returns non-ASCII text marked UTF-8. Match that representation
   # before hashing, even when deparse returned unmarked native UTF-8.
@@ -49,7 +65,7 @@ ledgr_strategy_admit <- function(strategy) {
   record <- list(
     binding_rule = ledgr_strategy_binding_rule_version,
     flat_qty = qty$flat_qty,
-    kind = if (is.null(qty)) "function" else "signal",
+    kind = if (length(prepared$composed)) "composed_helpers" else if (is.null(qty)) "function" else "signal",
     long_qty = qty$long_qty,
     mapping_rule = if (!is.null(qty)) ledgr_signal_mapping_rule_version,
     providers = prepared$providers,
@@ -58,7 +74,15 @@ ledgr_strategy_admit <- function(strategy) {
     text_hash = digest::digest(prepared$source, algo = "sha256")
   )
   identity <- ledgr_strategy_identity(record)
-  method <- if (is.null(qty)) "deparse_function" else "signal_strategy"
+  if (length(prepared$composed)) {
+    if (!is.null(prepared$expected) && !identical(prepared$expected, identity$digest)) ledgr_strategy_mismatch()
+    attr(environment(prepared$fn), "ledgr_composition") <- list(names = prepared$composed, digest = identity$digest)
+  }
+  if (length(helpers)) {
+    # List diagnostics belong only to author preflight, never worker transport.
+    prepared$preflight[c("reachable", "unused", "problems", "helper_call")] <- NULL
+  }
+  method <- switch(record$kind, signal = "signal_strategy", composed_helpers = "composed_helpers", "deparse_function")
   json <- ledgr_json_write_canonical_v2(list(capture_method = method,
     identity = identity, record = record, tier = prepared$preflight$tier))
   seal <- list2env(list(fn = prepared$fn, source = prepared$source, preflight = prepared$preflight,
@@ -114,7 +138,8 @@ ledgr_strategy_validate_identity <- function(identity, key) {
   empty <- ledgr_strategy_component(NULL)
   signal <- identical(parts$kind, ledgr_strategy_component("signal"))
   expected <- if (signal) ledgr_strategy_component(ledgr_signal_mapping_rule_version) else empty
-  if ((!signal && !identical(parts$kind, ledgr_strategy_component("function"))) ||
+  if ((!signal && !identical(parts$kind, ledgr_strategy_component("function")) &&
+       !identical(parts$kind, ledgr_strategy_component("composed_helpers"))) ||
       !identical(parts$mapping_rule, expected) ||
       any((unlist(parts[c("flat_qty", "long_qty", "short_qty")]) == empty) == signal)) {
     ledgr_strategy_mismatch()
@@ -145,8 +170,9 @@ ledgr_strategy_evidence <- function(source, json, key) {
       ledgr_strategy_mismatch()
     }
     record[names(qty)] <- lapply(qty, as.double)
-  } else if (!identical(data$capture_method, "deparse_function") ||
-             !identical(record$kind, "function") || !is.null(record$mapping_rule) ||
+  } else if (!((identical(data$capture_method, "deparse_function") && identical(record$kind, "function")) ||
+               (identical(data$capture_method, "composed_helpers") && identical(record$kind, "composed_helpers"))) ||
+             !is.null(record$mapping_rule) ||
              !all(vapply(qty, is.null, logical(1)))) ledgr_strategy_mismatch()
   if (!identical(data$identity$digest, key) ||
       !identical(data$identity, ledgr_strategy_identity(record))) ledgr_strategy_mismatch()
@@ -168,8 +194,14 @@ ledgr_strategy_recover <- function(evidence) {
   # Recheck dependencies against its executable scope without a second
   # round trip through source text or building another wrapper.
   inner <- if (record$kind == "signal") ledgr_signal_settings(fn)$fn else fn
-  if (record$kind == "function") ledgr_strategy_signature(fn)
-  prepared <- ledgr_strategy_prepare_definition(inner, recorded = record$providers, parsed = expr)
+  if (record$kind != "signal") ledgr_strategy_signature(fn)
+  composed <- NULL
+  if (record$kind == "composed_helpers") {
+    composed <- ledgr_composed_names(expr)
+    attr(environment(fn), "ledgr_composition") <- list(names = composed, digest = evidence$identity$digest)
+  }
+  prepared <- ledgr_strategy_prepare_definition(inner, recorded = record$providers, parsed = expr,
+                                                 composed = composed)
   if (!prepared$preflight$allowed || !identical(prepared$preflight$tier, evidence$tier) ||
       !identical(prepared$requirements, record$requirements) ||
       !identical(prepared$providers, record$providers) ||

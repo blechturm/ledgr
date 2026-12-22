@@ -2483,9 +2483,22 @@ standard method dispatch keep their existing rules.
   stats, graphics, grDevices, utils, datasets, methods and base in that order.
   Check original lexical bindings, including values, nested functions and
   defaults. Resolve ordinary calls with R's function lookup. Refuse masks,
-  unproved fallbacks, user helpers, implicit captured data and user promises
+  unproved fallbacks, undeclared user helpers, implicit captured data and user promises
   or active bindings without reading them. Use explicit parameters or
   `pkg::fn()`. Rebuild over the recorded providers with base as parent.
+- Only `ledgr_strategy_preflight()` and `ledgr_experiment()` accept a named
+  `helpers` list for functional strategies. Use the full argument name at
+  construction. Reserve the two strategy arguments and R's dots names.
+  [SR7](rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md) checks each
+  declared name from every original scope, including unused entries.
+  Refuse unsafe bindings unread and conflicting visible functions. Compare
+  closure formals and bodies without source references. A visible primitive
+  conflicts with a closure. Same-text wrappers can hide changed dependencies.
+  The list supplies absent names and always supplies the code incorporated.
+  Follow free calls and values through defaults, branches and nested functions.
+  Refuse cycles and free context or parameters in reachable helpers. Pass
+  those inputs explicitly. Recheck at construction. Only reachable helpers
+  contribute code, dependencies and identity. No method discovery.
 - Under the [supported R evaluation rules](rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#16-supported-r-evaluation),
   refuse direct `.GlobalEnv`, `globalenv()`, `pos.to.env()`, `getOption()`,
   `options()` and `.Options`, including qualified calls, interpolations and
@@ -2693,7 +2706,11 @@ standard method dispatch keep their existing rules.
   quantities. Inapplicable components are explicit. A signal stores its
   inner definition and mapping v1 (`signal_strategy`), calls the inner
   function with `ctx` only and preserves ineligible positions. Ordinary
-  definitions use `deparse_function`. Admission requires an exact source
+  definitions use `deparse_function`. For `composed_helpers`, store one
+  function containing the reachable definitions once in radix name order
+  and a separate call frame for the root. Verify the complete definition.
+  Empty or omitted lists preserve ordinary admission and the verified kind
+  of recovered code. Admission requires an exact source
   round trip except for source locations. Pass lossy literals via `params`.
 - Registration writes run and strategy evidence atomically. The registry,
   config strategy key, candidate provenance, reproduction key v3, promotion

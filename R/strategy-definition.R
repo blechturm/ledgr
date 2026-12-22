@@ -99,7 +99,8 @@ ledgr_strategy_policy <- function(expr, scope) {
   NULL
 }
 
-ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded = NULL, parsed = NULL) {
+ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded = NULL, parsed = NULL,
+                                               declared = NULL, composed = NULL) {
   if (is.null(recorded)) recorded <- attr(environment(fn), "ledgr_providers", exact = TRUE)
   problems <- list()
   if (is.null(parsed)) {
@@ -117,7 +118,7 @@ ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded =
     expr <- original <- parsed
     text <- NULL
   }
-  scope <- ledgr_strategy_scope(if (length(problems)) original else expr)
+  scope <- ledgr_strategy_scope(if (length(problems)) original else expr, declared, composed)
   # Also include private fields inside a default even when the name is
   # hidden from all.names() by the pairlist of formals.
   reason <- ledgr_strategy_policy(original, scope)
@@ -126,12 +127,20 @@ ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded =
   packages <- packages[!vapply(packages, ledgr_strategy_package_is_tier1, logical(1))]
   rng <- sort(intersect(c(scope$calls,scope$values,scope$qualified$name),
                         ledgr_strategy_ambient_rng_functions()), method = "radix")
+  if (length(declared)) {
+    # Helper edges are verified by the graph walk in each original scope.
+    # Keep the ordinary policy scan above, including the private carriers.
+    edges <- intersect(c(scope$calls, scope$values), declared)
+    helper_values <- intersect(scope$values, declared)
+    scope$calls <- setdiff(scope$calls, declared)
+    scope$values <- setdiff(scope$values, declared)
+  }
   resolutions <- ledgr_strategy_resolve(scope, environment(fn), recorded)
   problems <- c(problems, resolutions$problems)
   allowed <- !length(problems)
   versions <- list()
   built <- NULL
-  if (allowed) {
+  if (allowed && !length(declared)) {
     versions <- ledgr_strategy_requirements(packages)
     for (arg in scope$qualified_functions) {
       pkg <- as.character(arg[[2L]])
@@ -160,6 +169,15 @@ ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded =
     ambient_rng_symbols = rng, notes = c(notes, character()),
     providers = resolutions$providers, requirements = versions
   ), class = "ledgr_strategy_preflight")
-  list(preflight = preflight, fn = built, source = text, providers = resolutions$providers,
-       requirements = versions)
+  result <- list(preflight = preflight, fn = built, source = text, providers = resolutions$providers,
+                 requirements = versions)
+  if (length(declared)) {
+    result$hints <- resolutions$hints
+    result$edges <- edges
+    result$fallbacks <- intersect(edges, scope$fallbacks)
+    result$values <- helper_values
+    result$free <- c(scope$calls, scope$values)
+    result$expr <- expr
+  }
+  result
 }

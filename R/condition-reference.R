@@ -1035,7 +1035,10 @@
 #'   boundary.
 #' - `ledgr_strategy_source_unavailable` reports the strategy source
 #'   unavailable boundary.
-#' - `ledgr_strategy_tier3` reports the strategy tier3 boundary.
+#' - `ledgr_strategy_tier3` refuses an unsupported strategy or helper.
+#'   Inspect [ledgr_strategy_preflight()] for offending paths. Rebuild a
+#'   stale list or rename conflicting functions. Malformed helper lists
+#'   raise `ledgr_invalid_args`.
 #' - `ledgr_sweep_candidate_not_found` reports sweep candidate was not found.
 #' - `ledgr_sweep_storage_identity_mismatch` reports the sweep storage
 #'   identity mismatch boundary.

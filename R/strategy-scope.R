@@ -1,6 +1,6 @@
 # Static admission before fingerprinting. Values need definite bindings.
 # Calls can skip non-functions, including arguments supplied by dispatch.
-ledgr_strategy_scope <- function(definition) {
+ledgr_strategy_scope <- function(definition, declared = NULL, composed = NULL) {
   calls <- fallbacks <- values <- ambiguous <- dynamic <- strings <- character()
   packages <- exports <- operators <- model <- ambient <- character()
   qualified_functions <- list()
@@ -35,6 +35,12 @@ ledgr_strategy_scope <- function(definition) {
     f$parent <- parent
     f$expr <- expr
     f$locals <- names(expr[[2L]])
+    # S10 installs all definitions before entering the root. A helper may
+    # refer to a later one by value, even in a default.
+    if (is.null(parent) && length(composed)) {
+      f$locals <- c(f$locals, composed)
+      f$functions <- composed
+    }
     for (i in seq_along(expr[[2L]])) {
       if (!identical(expr[[2L]][[i]], quote(expr = ))) {
         default <- expr[[2L]][[i]]
@@ -176,6 +182,7 @@ ledgr_strategy_scope <- function(definition) {
     unique(c(found, character()))
   }
   is_local <- function(name, f) {
+    if (length(declared) && name %in% declared) return(TRUE)
     while (!is.null(f)) {
       if (is.null(f$potential)) f$potential <- potential_bindings(f$expr, f$parent)
       if (name %in% f$potential) return(TRUE)

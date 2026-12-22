@@ -1014,3 +1014,116 @@ to the correction 1 topic filter. All 1,148 expectations passed. The
 live retry counts above matched again, as did economics, both handoff
 processes, version refusals, shared counts and Cut 51 recovery. No new
 work on the pulse path. The final clean suite is recorded in tickets.yml.
+
+## WS89 declared helpers (LDG-3382 and LDG-3383)
+
+Run from the root with R 4.6.1 and the installed library first in R_LIBS.
+Use debug on for correctness unless specified. Each command is a separate
+`Rscript --vanilla` process. Here B denotes this folder.
+
+- `B/composition.R write <empty-dir>`, then `B/composition.R read <same-dir>`.
+  The writer sources a disposable copy of the research exercise with source
+  retention and removes it. Two strategies each reuse the transition and
+  Schur pairs. The frozen ordinary functions and the first compositions
+  have identical source. The second callers have independent inlined
+  controls. Both trade in both directions. Multiplying one instrument's
+  OHLC after pulse 35 by 1.5 preserves all 140 earlier decision rows per
+  caller and changes later Schur targets. History comes through the public
+  pulse API. No extra fold, script lookup or method discovery.
+- For both first callers, compare equity, fills, ledger, diagnostics, trades,
+  returns, availability and completion exactly after verifying and removing
+  run/event IDs. Compare fresh IDs, DONE repeats, FAILED publication repair,
+  one and two workers, both candidate promotions, saved selection and
+  promotion, and each walk-forward test run. The sweep itself retains
+  summary metrics. Compare those directly and obtain full records through
+  promotion. From the moved database the reader recovers each run and saved
+  sweep without author code, re-admits with the same digest and reproduces
+  the full records. Scratch RDS files are independent comparison results.
+- `B/expressions.R` repeats four pairs with helpers, including explicit
+  contrasts and base quotation. Both interpolations, splice, supplied
+  where, explicit global and masked formula calls, rebound and listed
+  quotation heads refuse unsafe arguments. A formula provider survives
+  recovery. A missing column fails the run with zero active binding reads.
+  `B/economics.R candidate`, `B/versions.R` and Cut 51 `recovery.R` pass.
+  Debug off `B/counts.R <output.csv>` matches all 816 records in counts-87
+  after line ending normalization. Debug comparison matches 57 outputs
+  across 12 workloads.
+- `B/corpus.R <source> <csv> base|public`, using installed 19c05266 for base,
+  then `B/classify.R <old> <new> <delta> B/corpus-85.csv` on the 588 pin.
+  Tests 402/12/105, vignettes 51/4/7, research 7/0/0 (tiers 1/2/3).
+  Same 47 hazards including eight getOption and one documented sapply limit.
+  On the current 786 inputs, installed WS88 and WS89 public reports agree
+  byte for byte. Tests 557/22/137 plus one intentional missing-package
+  refusal, vignettes 54/4/4, research 7/0/0. No new refusal relative to
+  WS88. Against 19c05266 on this same tree, 58 additional Tier 3 cases
+  comprise the vignette capture, three wrapper controls, one lossy source
+  and 53 reproducibility controls (21 ambient, 13 uncertain locals, 11
+  dynamic lookups and eight other capture, forbidden or private probes).
+  All 24 direct ambient reasons remain in strategy tests, including 19
+  getOption and one options. The inventory isolates literals without
+  lists. The live tests above cover the actual masks, models and bundles.
+- `B/helper-locale.R` in English_United States.utf8 and C accepts ASCII
+  twice and refuses the non-ASCII helper in C. Separate finding for the
+  maintainer, outside strategy scope. The same escaped literal in an
+  ordinary function body yields UTF-8 bytes 195/169 versus ASCII
+  `<U+00E9>` and fingerprints e156a40e versus 2bffa41b. This can change
+  feature and indicator identity across locales. The shared deparse feeds
+  R/determinism.R:52-61,78,153-168 through function-valued parameters,
+  captures and direct function bodies. See R/features-engine.R:132-148,
+  R/feature-alias-map.R:46-73, R/indicator.R:290-308 and
+  R/indicator-adapters.R:43-60. No changes to those identities here.
+
+### Targeted costs and amended rule 17
+
+`B/helper-cost.R base|candidate` and `B/helper-profile.R base|candidate`
+with debug off, 19c05266 versus the first installed WS89 build. Same
+ordinary references on both arms. Candidate pair and eight hold code,
+identity, requirements and serialized size fixed. Six unused entries
+mention digest. Seven alternating warm batches, median process CPU
+microseconds per operation. Delta is the median paired eight less pair.
+The host also ran tests. These are exploratory costs, with no speed verdict.
+
+| Shape and operation | Pin ordinary | WS89 ordinary | Pair | Eight | Delta |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Transition preflight | 4250 | 1750 | 5750 | 6000 | 750 |
+| Construction | 77083 | 67500 | 72083 | 72083 | 0 |
+| Strategy call | 5.5 | 7 | 8 | 7 | -1 |
+| Serialize experiment payload | 25 | 16.67 | 25 | 16.67 | -8.33 |
+| Schur preflight | 7750 | 3750 | 10250 | 10500 | 250 |
+| Construction | 78333 | 70833 | 79167 | 75833 | -2917 |
+| Strategy call | 750 | 700 | 675 | 675 | 25 |
+| Serialize experiment payload | 58.33 | 241.67 | 241.67 | 233.33 | -8.33 |
+
+Transition function / worker experiment bytes are 5229/8118 on the pin,
+1024/8247 ordinary and 1248/8474 composed. Schur is 14469/17358,
+31249/40580 and 31462/40809. Candidate source plus identity JSON bytes
+are 1384 to 1392 and 2046 to 2054. Measure the actual
+`ledgr_sweep_exp_payload` before dispatch, excluding the other task fields,
+socket costs and worker work. The separate profile found 5.38 versus
+6.68 us per transition call, concentrated in move_book, limit_step and
+context access. Schur serialization took 58.13 versus 149.38 us.
+The ordinary candidate carries four verified ledgr exports and admission
+evidence. The pair adds just 229 bytes. No new lookups in the fold.
+Isolated SR7 declaration checks cost 180 versus 340 us for two and
+eight entries, largely source normalization. The final implementation
+checks for shared scopes against distinct environments only. Its repeat
+measured 180 and 305 us, an incremental 125 us. Retain the
+slower observations for LDG-3385 along with the WS86 wide-fold failure and
+H1 question. The measurement amendment leaves the formal gates open.
+
+### Seven shapes
+
+1. No frame per element. Construct language objects once at admission.
+2. No table subset inside an ID loop. Index the short author list by name.
+3. Parse each reachable definition once and check the whole block once.
+   Only trusted recovery parses stored text.
+4. No per-row JSON. Keep one parent record and compact candidate components.
+5. Cache each lexical analysis and completed subtree. Revisit failed paths
+   for diagnostics. Recheck at construction. The ordinary R block creates
+   local functions at invocation as in the pinned reference.
+6. No growing-data pair comparisons. SR7 explicitly requires each distinct
+   author scope against all listed names, even unused. Batch the name
+   lookup per scope. The cost scales with user code, never market rows.
+7. No new writes to environment-held data vectors on execution paths.
+   Mutable graph bookkeeping is confined to admission. No new dependency,
+   compiled code, execution mode, worker branch or format fallback.

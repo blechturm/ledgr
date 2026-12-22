@@ -218,6 +218,11 @@ print.ledgr_opening <- function(x, ...) {
 #'   value. Targets a strategy returns itself are executed as given and are
 #'   not put on the grid. Any other value, an unknown or repeated name
 #'   refuses with `ledgr_invalid_quantity_step`.
+#' @param helpers An explicitly named list of plain R functions used by
+#'   a functional strategy. Supply this argument by its full name. Check
+#'   the list with [ledgr_strategy_preflight()] and rebuild it after edits.
+#'   Construction stores the reachable definitions with the strategy.
+#'   Signal wrappers, indicators and policies do not accept helpers.
 #' @param ... Takes no further arguments. The retired controls
 #'   `execution_mode`, `event_mode`, `db_live`, `checkpoint_every` and
 #'   `telemetry_stride` are refused with class `ledgr_retired_control`: ledgr
@@ -276,7 +281,8 @@ ledgr_experiment <- function(snapshot,
                              corporate_action_policy = ledgr_corporate_actions_research(),
                              history_policy = ledgr_history_policy(),
                              quantity_step = NULL,
-                             ...) {
+                             ...,
+                             helpers = list()) {
   ledgr_refuse_dots(...names(), ...length(), "ledgr_experiment()")
   if (missing(opening) || is.null(opening)) {
     rlang::abort(
@@ -349,7 +355,7 @@ ledgr_experiment <- function(snapshot,
       "ledgr_schedule_sessions_required"
     )
   }
-  admitted <- ledgr_strategy_admit(strategy)
+  admitted <- ledgr_strategy_admit(strategy, helpers)
   strategy <- admitted$fn
   if (!is.null(schedule)) {
     attr(strategy, "ledgr_schedule") <- unclass(schedule)

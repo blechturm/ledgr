@@ -71,10 +71,22 @@
 #' strategy preflight.
 #'
 #' @param strategy A function with signature `function(ctx, params)`.
+#' @param helpers A named list of plain R functions, for example
+#'   `list(score = score, allocate = allocate)`. Names must be unique and
+#'   syntactic. Reserve `ctx`, `params`, `...` and `..1`-style names. Declare
+#'   dependencies too. Pass context and settings as
+#'   arguments. For package functions use `pkg::fn()` in the strategy.
+#'   Rebuild the list after editing or sourcing your script. A visible
+#'   definition that differs from the list conflicts even if unused.
+#'   This comparison ignores comments and enclosing environments. It
+#'   cannot detect a change behind a wrapper with identical code.
 #' @return A `ledgr_strategy_preflight` object with fields `tier`, `allowed`,
 #'   `reason`, `unresolved_symbols`, `package_dependencies`,
 #'   `qualified_package_dependencies`, `providers`, `requirements`,
 #'   `worker_dependencies`, `ambient_rng_symbols`, and `notes`.
+#'   With helpers, `reachable` and `unused` name the functions included
+#'   and omitted. `problems` lists paths to conflicts and `helper_call`
+#'   suggests a list to rebuild. No helper is called.
 #' @section Articles:
 #' Reproducibility model:
 #' `vignette("reproducibility", package = "ledgr")`
@@ -86,11 +98,11 @@
 #' }
 #' ledgr_strategy_preflight(strategy)
 #' @export
-ledgr_strategy_preflight <- function(strategy) {
+ledgr_strategy_preflight <- function(strategy, helpers = list()) {
   if (!is.function(strategy)) {
     rlang::abort("`strategy` must be a function.", class = "ledgr_invalid_strategy_preflight")
   }
-  ledgr_strategy_prepare(strategy)$preflight
+  ledgr_strategy_prepare(strategy, helpers)$preflight
 }
 
 #' @export
@@ -100,6 +112,12 @@ print.ledgr_strategy_preflight <- function(x, ...) {
   cat("Tier:    ", x$tier, "\n", sep = "")
   cat("Allowed: ", if (isTRUE(x$allowed)) "TRUE" else "FALSE", "\n", sep = "")
   cat("Reason:  ", x$reason, "\n", sep = "")
+  if (!is.null(x$reachable)) {
+    show_names <- function(label, n) cat(label, if (length(n)) paste(n, collapse = ", ") else "none", "\n", sep = "")
+    show_names("Included helpers: ", x$reachable)
+    show_names("Unused helpers: ", x$unused)
+    if (length(x$providers)) show_names("Providers: ", paste0(unlist(x$providers), "::", names(x$providers)))
+  }
   if (length(x$unresolved_symbols) > 0L) {
     cat("Unresolved Symbols: ", paste(x$unresolved_symbols, collapse = ", "), "\n", sep = "")
   }

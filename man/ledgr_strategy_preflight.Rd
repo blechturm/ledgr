@@ -4,16 +4,29 @@
 \alias{ledgr_strategy_preflight}
 \title{Check a strategy before running it}
 \usage{
-ledgr_strategy_preflight(strategy)
+ledgr_strategy_preflight(strategy, helpers = list())
 }
 \arguments{
 \item{strategy}{A function with signature \verb{function(ctx, params)}.}
+
+\item{helpers}{A named list of plain R functions, for example
+\code{list(score = score, allocate = allocate)}. Names must be unique and
+syntactic. Reserve \code{ctx}, \code{params}, \code{...} and \code{..1}-style names. Declare
+dependencies too. Pass context and settings as
+arguments. For package functions use \code{pkg::fn()} in the strategy.
+Rebuild the list after editing or sourcing your script. A visible
+definition that differs from the list conflicts even if unused.
+This comparison ignores comments and enclosing environments. It
+cannot detect a change behind a wrapper with identical code.}
 }
 \value{
 A \code{ledgr_strategy_preflight} object with fields \code{tier}, \code{allowed},
 \code{reason}, \code{unresolved_symbols}, \code{package_dependencies},
 \code{qualified_package_dependencies}, \code{providers}, \code{requirements},
 \code{worker_dependencies}, \code{ambient_rng_symbols}, and \code{notes}.
+With helpers, \code{reachable} and \code{unused} name the functions included
+and omitted. \code{problems} lists paths to conflicts and \code{helper_call}
+suggests a list to rebuild. No helper is called.
 }
 \description{
 Run this while writing a strategy. It looks for common mistakes such as

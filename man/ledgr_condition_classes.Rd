@@ -1357,7 +1357,10 @@ with \code{\link[=ledgr_run_strategy]{ledgr_run_strategy()}} or \code{\link[=led
 boundary.
 \item \code{ledgr_strategy_source_unavailable} reports the strategy source
 unavailable boundary.
-\item \code{ledgr_strategy_tier3} reports the strategy tier3 boundary.
+\item \code{ledgr_strategy_tier3} refuses an unsupported strategy or helper.
+Inspect \code{\link[=ledgr_strategy_preflight]{ledgr_strategy_preflight()}} for offending paths. Rebuild a
+stale list or rename conflicting functions. Malformed helper lists
+raise \code{ledgr_invalid_args}.
 \item \code{ledgr_sweep_candidate_not_found} reports sweep candidate was not found.
 \item \code{ledgr_sweep_storage_identity_mismatch} reports the sweep storage
 identity mismatch boundary.

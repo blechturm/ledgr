@@ -125,6 +125,7 @@ ledgr_strategy_verify_providers <- function(providers, env = NULL) {
 ledgr_strategy_resolve <- function(scope, env, recorded = NULL) {
   symbols <- unique(c(scope$calls, scope$values))
   problems <- providers <- bindings <- list()
+  hints <- character()
   if (is.null(recorded)) {
     original <- ledgr_strategy_lookup(env, symbols, scope$calls, scope$values)
     winners <- ledgr_strategy_default_providers(symbols)
@@ -148,6 +149,7 @@ ledgr_strategy_resolve <- function(scope, env, recorded = NULL) {
           !(name %in% scope$optional && is.function(actual$value) && !is.na(pkg))) {
         if (is.function(actual$value)) {
           origin <- environment(actual$value)
+          if (typeof(actual$value) == "closure" && !isNamespace(origin)) hints <- c(hints, name)
           hint <- if (isNamespace(origin)) paste0(getNamespaceName(origin), "::", name) else "an explicit helper or pkg::fn"
           expected <- if (is.na(pkg)) "" else sprintf(" instead of %s::%s", pkg, name)
           problems[[name]] <- sprintf("%s resolves to a user function%s. Use %s.", name, expected, hint)
@@ -162,6 +164,7 @@ ledgr_strategy_resolve <- function(scope, env, recorded = NULL) {
       if (is.null(actual) && name %in% scope$optional &&
           (is.na(pkg) || !is.function(ledgr_strategy_export(pkg, name)))) next
       if (is.na(pkg) || (fallback && is.null(actual))) {
+        if (is.null(actual) && name %in% scope$calls) hints <- c(hints, name)
         from <- if (is.null(actual)) "unresolved" else actual$package
         hint <- if (!is.null(actual) && nzchar(from)) paste0(from, "::", name) else "an explicit helper or pkg::fn"
         problems[[name]] <- sprintf("%s resolves to %s, expected %s. Use %s or rename it.",
@@ -192,5 +195,5 @@ ledgr_strategy_resolve <- function(scope, env, recorded = NULL) {
     }
   }
   order <- order(names(providers) %||% character(), method = "radix")
-  list(providers = providers[order], bindings = bindings[order], problems = problems)
+  list(providers = providers[order], bindings = bindings[order], problems = problems, hints = hints)
 }
