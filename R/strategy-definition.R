@@ -1,0 +1,138 @@
+# Admission and trusted reconstruction share the same source shape. No
+# user expression is evaluated to discover whether it returns a function.
+ledgr_strategy_encoding <- function(x, label) {
+  if (l10n_info()[["UTF-8"]]) return(invisible(NULL))
+  check <- function(s) {
+    if (any(grepl("[^\\x01-\\x7f]", s, perl = TRUE, useBytes = TRUE))) {
+      rlang::abort(sprintf("Non-ASCII content in %s. Use an R session with a native UTF-8 locale.", label),
+                   class = "ledgr_strategy_encoding_unsupported")
+    }
+  }
+  visit <- function(node) {
+    if (is.symbol(node)) check(as.character(node))
+    else if (is.character(node)) check(node)
+    else if (is.call(node) || is.pairlist(node)) {
+      check(names(node))
+      for (i in seq_along(node)) {
+        if (!identical(node[[i]], quote(expr = ))) visit(node[[i]])
+      }
+    }
+  }
+  visit(x)
+}
+
+ledgr_strategy_parse_definition <- function(text, label) {
+  ledgr_strategy_encoding(text, label)
+  parsed <- tryCatch(parse(text = text, keep.source = FALSE, encoding = "UTF-8"),
+    error = function(e) rlang::abort(sprintf("Cannot parse %s.", label),
+                                    class = "ledgr_strategy_parse_failed", parent = e))
+  if (length(parsed) != 1L) {
+    rlang::abort(sprintf("%s must contain exactly one expression.", label),
+                 class = "ledgr_strategy_parse_failed")
+  }
+  expr <- parsed[[1L]]
+  ledgr_strategy_encoding(expr, label)
+  if (!is.call(expr) || !identical(expr[[1L]], quote(`function`)) ||
+      length(expr) != 4L || !is.pairlist(expr[[2L]]) || !is.null(expr[[4L]])) {
+    rlang::abort(sprintf("%s must be a single function definition.", label),
+                 class = "ledgr_strategy_not_function")
+  }
+  expr
+}
+
+ledgr_strategy_definition <- function(fn) {
+  as.call(list(quote(`function`), formals(fn), body(fn), NULL))
+}
+
+ledgr_strategy_same_definition <- function(x, y) {
+  identical(x, y, num.eq = FALSE, single.NA = FALSE, ignore.srcref = FALSE)
+}
+
+ledgr_strategy_build <- function(expr, bindings) {
+  env <- list2env(bindings, parent = baseenv())
+  lockEnvironment(env, bindings = TRUE)
+  fn <- eval(expr, envir = baseenv())
+  environment(fn) <- env
+  fn
+}
+
+ledgr_strategy_policy <- function(expr, scope) {
+  qualified <- scope$qualified
+  free <- unique(c(scope$calls, scope$values))
+  seen <- c(free, qualified$name)
+  if (scope$supers) return("Strategy uses global assignment (`<<-`).")
+  if (length(scope$mutations)) return(paste("Unsupported context mutation", scope$mutations[1L]))
+  # Keep the existing private-context checker for its complete set of
+  # spelling rules. Visit defaults as well as the executable body.
+  private <- ledgr_strategy_private_context_access(expr, free, qualified, scope$strings)
+  private <- unique(c(private, intersect(free, ledgr_pulse_context_future_carriers()),
+                      intersect(free, ledgr_strategy_ledgr_internal_names())))
+  if (length(private)) {
+    return(paste("Strategy reaches private context internals:", paste(private, collapse = ", "),
+                 "Use public context fields or ledgr_history_frame()."))
+  }
+  forbidden <- intersect(seen, c(ledgr_determinism_forbidden_calls(TRUE), ledgr_strategy_rng_mutation_functions()))
+  if (length(forbidden)) return(paste("Forbidden calls or RNG mutation:", paste(forbidden, collapse = ", ")))
+  if (length(scope$dynamic)) {
+    return(paste("Use an explicit function instead of dynamic lookup in", paste(scope$dynamic, collapse = ", ")))
+  }
+  if (length(scope$ambiguous)) {
+    return(paste("Uncertain local binding. Rename or qualify",paste(scope$ambiguous, collapse = ", ")))
+  }
+  NULL
+}
+
+ledgr_strategy_prepare_definition <- function(fn, label = "strategy", recorded = NULL) {
+  original <- ledgr_strategy_definition(fn)
+  ledgr_strategy_encoding(original, label)
+  text <- ledgr_deparse_one(fn)
+  expr <- tryCatch(ledgr_strategy_parse_definition(text, label),
+                   ledgr_strategy_parse_failed = function(e) NULL,
+                   ledgr_strategy_not_function = function(e) NULL)
+  problems <- list()
+  if (is.null(expr) || (!ledgr_strategy_same_definition(original, expr) &&
+                        !ledgr_strategy_same_definition(utils::removeSource(original), expr))) {
+    problems$source <- sprintf("%s cannot round-trip exactly. Use an exactly representable expression or params.",label)
+  }
+  scope <- ledgr_strategy_scope(if (is.null(expr)) original else expr)
+  # Also include private fields inside a default even when the name is
+  # hidden from all.names() by the pairlist of formals.
+  reason <- ledgr_strategy_policy(original, scope)
+  if (!is.null(reason)) problems$policy <- reason
+  packages <- sort(unique(scope$qualified$package), method = "radix")
+  packages <- packages[!vapply(packages, ledgr_strategy_package_is_tier1, logical(1))]
+  rng <- sort(intersect(c(scope$calls,scope$values,scope$qualified$name),
+                        ledgr_strategy_ambient_rng_functions()), method = "radix")
+  resolutions <- ledgr_strategy_resolve(scope, environment(fn), recorded)
+  problems <- c(problems, resolutions$problems)
+  allowed <- !length(problems)
+  versions <- list()
+  built <- NULL
+  if (allowed) {
+    versions <- ledgr_strategy_requirements(packages)
+    for (arg in scope$qualified_functions) {
+      pkg <- as.character(arg[[2L]])
+      name <- as.character(arg[[3L]])
+      if (!is.function(ledgr_strategy_export(pkg, name))) {
+        problems[[name]] <- sprintf("%s::%s is not a callable argument.", pkg, name)
+      }
+    }
+    allowed <- !length(problems)
+    if (allowed) built <- ledgr_strategy_build(expr, resolutions$bindings)
+  }
+  tier <- if (!allowed) "tier_3" else if (length(packages) || length(rng)) "tier_2" else "tier_1"
+  notes <- c(if (length(rng)) paste("Ambient RNG calls:", paste(rng, collapse = ", ")),
+             if (length(packages)) paste("Direct packages:",paste(packages, collapse = ", ")))
+  reason <- if (!allowed) paste(unlist(problems, use.names = FALSE), collapse = " ") else
+    if (length(notes)) paste(notes, collapse = " ") else "Strategy is self-contained under static preflight."
+  preflight <- structure(list(
+    tier = tier, allowed = allowed, reason = reason,
+    unresolved_symbols = sort(unique(c(names(resolutions$problems), scope$ambiguous, character())), method = "radix"),
+    package_dependencies = packages, qualified_package_dependencies = packages,
+    worker_dependencies = list(require_namespace = packages),
+    ambient_rng_symbols = rng, notes = c(notes, character()),
+    providers = resolutions$providers, requirements = versions
+  ), class = "ledgr_strategy_preflight")
+  list(preflight = preflight, fn = built, source = text, providers = resolutions$providers,
+       requirements = versions)
+}

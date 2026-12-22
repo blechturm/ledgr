@@ -206,3 +206,61 @@ test_that("trusted recovery reproduces the run and resolves what Tier 1 allows a
     expect_error(fn(list(flat = function() c(AAA = 0)), list()), sub("[(].*$", "", body), fixed = TRUE)
   }
 })
+
+# LDG-3375. Previously two different literal values shared one executable text.
+test_that("the admitted function retains exact literal types and only loses source locations", {
+  prepare <- ledgr:::ledgr_strategy_prepare_definition
+  bad <- prepare(function(ctx, params) 1.0000000000000002, "step")
+  expect_false(bad$preflight$allowed)
+  expect_match(bad$preflight$reason, "step")
+  expect_match(bad$preflight$reason, "params")
+  expect_null(bad$fn)
+  for (fn in list(function(ctx, params) 1L, function(ctx, params) 1, function(ctx, params) NA,
+                  function(ctx, params) NA_integer_, function(ctx, params) NA_real_,
+                  function(ctx, params) NA_character_, function(ctx, params) 1 + .Machine$double.eps)) {
+    expected <- fn(NULL, NULL)
+    expect_identical(prepare(fn)$fn(NULL, NULL), expected)
+  }
+  attributed <- as.function(list(ctx = quote(expr = ), params = quote(expr = ), structure(1, units = "shares")))
+  expect_false(prepare(attributed)$preflight$allowed)
+  script <- tempfile(fileext = ".R")
+  on.exit(unlink(script), add = TRUE)
+  box <- new.env(parent = baseenv())
+  for (comment in c("# first", "# second")) {
+    writeLines(c("pick <- function(ctx, params) {", comment,
+                 "  g <- function(x = 1L) { x }", "  g()", "}"), script)
+    sys.source(script, envir = box, keep.source = TRUE)
+    result <- prepare(box$pick)
+    expect_identical(result$fn(NULL, NULL), 1L)
+    if (comment == "# first") text <- result$source
+    else expect_identical(result$source, text)
+  }
+})
+
+test_that("qualified requirements use loaded versions, while providers are sorted and isolated", {
+  prepare <- ledgr:::ledgr_strategy_prepare_definition
+  result <- prepare(function(ctx, params) {
+    yyjsonr::write_json_str(list(a = 1))
+    median(c(1, 2)) + head(1:3, 1)
+  })
+  expect_identical(result$requirements, list(yyjsonr = unname(as.character(getNamespaceVersion("yyjsonr")))))
+  expect_identical(result$providers, list(head = "utils", median = "stats"))
+  expect_identical(result$fn(NULL, NULL), 2.5)
+  expect_identical(prepare(result$fn, recorded = result$providers)$providers, result$providers)
+  expect_error(ledgr:::ledgr_strategy_requirements("yyjsonr", list(yyjsonr = "0.0.0")),
+               class = "ledgr_strategy_version_mismatch")
+  expect_error(prepare(function(ctx, params) ledgrMissingResearchPackage::pick()),
+               class = "ledgr_strategy_version_mismatch")
+  expect_error(ledgr:::ledgr_strategy_verify_providers(list(median = "utils")),
+               class = "ledgr_strategy_provider_unavailable")
+  expect_error(ledgr:::ledgr_strategy_verify_providers(list(median = "stats"), new.env(parent = baseenv())),
+               class = "ledgr_strategy_provider_unavailable")
+})
+
+test_that("a non-function source is rejected before evaluation", {
+  parse_definition <- ledgr:::ledgr_strategy_parse_definition
+  expect_error(parse_definition("stop('unexpected')", "root"), class = "ledgr_strategy_not_function")
+  expect_error(parse_definition("function(ctx, params) 1; stop('unexpected')", "root"),
+               class = "ledgr_strategy_parse_failed")
+  expect_error(parse_definition("function(", "root"), class = "ledgr_strategy_parse_failed")
+})

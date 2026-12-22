@@ -23842,7 +23842,7 @@ tickets:
   - id: "LDG-3373"
     title: "Freeze base oracles and the strict timing protocol"
     workstream: 85
-    status: "planned"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -23874,11 +23874,36 @@ tickets:
         noise limit. Show that call counts and profile samples detect it
         and that slowdown_review blocks the unexplained cost even when
         the ratio passes. Keep test hooks out of the measured arms.
-    evidence: []
+    evidence:
+      - >-
+        2026-12-22. See the baseline fields above and
+        dev/bench/v0_2_3_cut52_helpers/README.md for the unchanged archive,
+        consumer inventory, calls, counts and independent adverse cases.
+        economics.R base, boundaries.R base and risks.R passed. The Stage 4
+        gut changed all three expected files. All 588 corpus inputs counted.
+      - >-
+        Protocol and work frozen at 7d44897b. From dev/bench/timing,
+        Rscript --vanilla runner.R --protocol=protocols/cut52-helpers-1
+        --base=19c05266 --candidate=19c05266 --label=calibration
+        on the registered host per timing above. Set rec to
+        records/cut52-helpers-1/calibration/attempt-1. check.R with the same
+        protocol and --record=<rec> --aa returned A/A VALID, 624 slots.
+        In the companion folder run exchange.R --window=selftest, then
+        --window=aa --record=<rec> and faults.R <rec> with absolute paths.
+        Hash 06b25ea839ec0bdf3f355c562a6a58fb843aba6617bab014a8c0e7c0abce5245.
+        Limits frozen in 7e89a737. All 75 bounds and work and arm faults caught.
+      - >-
+        plant.R, four alternating fresh processes outside the gates,
+        10 ms Rprof, 11400 preflights each. First added 15000 roots per
+        extra call, isolated ratio 1.00989, raw 1.04418, above the 1.007007
+        limit. At 4000 roots the raw ratio was 0.9850881. Added elapsed
+        0.09075761 and 0.09611344 seconds over matched 29.89004 and 28.49517
+        baseline seconds gave isolated ratio 1.003201. Counts 0/2280/0/2280,
+        extra samples 0/5/0/9. BLOCKED despite passing the ratio check.
   - id: "LDG-3374"
     title: "Resolve real bindings before reading them and refuse hidden inputs"
     workstream: 85
-    status: "planned"
+    status: "in_progress"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3373"]

@@ -12,7 +12,7 @@ if (length(args)) {
   reads <- 0L
   extra <- function() {
     reads <<- reads+1L
-    sum(sqrt(seq_len(15000L)))
+    sum(sqrt(seq_len(4000L)))
   }
   task <- function(n) {
     cost <- 0

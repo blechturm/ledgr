@@ -656,3 +656,88 @@ test_that("the pulse-seed recipe gives the same results with one and two workers
   equity <- as.data.frame(ledgr::ledgr_results(committed, "equity"))
   expect_identical(equity$equity[[nrow(equity)]], one$final_equity[[2L]])
 })
+
+# LDG-3374. An unproved callable formal used to fall through to an
+# enclosing function and change the target after recovery.
+test_that("a local call is certain at every use or the definition refuses", {
+  prepare <- ledgr:::ledgr_strategy_prepare_definition
+  pick_qty <- function(...) 2
+  trap <- function(ctx, params) {
+    g <- function(pick_qty) pick_qty(2, 1)
+    c(AAA = tryCatch(g(0), error = function(e) 1))
+  }
+  expect_identical(trap(NULL, NULL), c(AAA = 2))
+  expect_match(prepare(trap)$preflight$reason, "pick_qty", fixed = TRUE)
+  for (fn in list(
+    function(ctx, params) { weights <- weights(params); weights },
+    function(ctx, params) { if (params$v) min <- function(...) 4; min(2, 1) },
+    function(ctx, params) { min <- 1; min(2, 1) },
+    function(ctx, params) { g <- function(f) f(1); g(base::min); g(0) },
+    function(ctx, params) { g <- function(f) f(1); f <- g; g(base::min); f(0) },
+    function(ctx, params) { g <- function(f) f(1); g() },
+    function(ctx, params) { g <- function(f = 1) f(1); g() },
+    function(ctx, params) { g <- function(f) {f <- 1; f(1)}; g(base::min) },
+    function(ctx, params) { g <- function(x = ctx$.history) x; g() },
+    function(ctx, params) { g <- function(x = Sys.time()) x; g() },
+    function(ctx, params) { g <- function(x = set.seed(1)) x; g() },
+    function(ctx, params) { g <- function(x = { attr(ctx, "x") <- 1 }) x; g() },
+    function(ctx, params) { g <- function(x = { a <<- 1 }) x; g() },
+    function(ctx, params) { g <- function() pick_qty; g() },
+    function(ctx, params) { fn <- "min"; lapply(1:2, fn) },
+    function(ctx, params) base::sapply(1:2, FUN = "min"),
+    function(ctx, params) match.fun("min"),
+    function(ctx, params) Map("min", 1:2),
+    function(ctx, params) Filter("is.na", 1:2),
+    function(ctx, params) Reduce("min", 1:2)
+  )) {
+    result <- prepare(fn)
+    expect_identical(result$preflight$tier, "tier_3")
+    expect_null(result$fn)
+  }
+  for (fn in list(
+    function(ctx, params) { g <- function(f) f(2, 1); g(function(a, b) a) },
+    function(ctx, params) { g <- function(f = base::max) f(2, 1); g() },
+    function(ctx, params) { g <- function(f) f(2, 1); g(max) },
+    function(ctx, params) { g <- function(x) x; g(2) },
+    function(ctx, params) { if (TRUE) x <- 2 else x <- 1; x },
+    function(ctx, params) { x <- 2; x <- x + 1; x - 1 },
+    function(ctx, params) { x <- c(1, 2); x[1] <- 2; x[1] }
+  )) {
+    result <- prepare(fn)
+    expect_true(result$preflight$allowed, info = result$preflight$reason)
+    expect_identical(result$fn(NULL, NULL), 2)
+  }
+  rng <- prepare(function(ctx, params) { g <- function(x = stats::runif(1)) x; g() })
+  expect_identical(rng$preflight$tier, "tier_2")
+  expect_identical(rng$preflight$ambient_rng_symbols, "runif")
+})
+
+test_that("user masks and unknown promises refuse without reading their values", {
+  prepare <- ledgr:::ledgr_strategy_prepare_definition
+  for (kind in c("active", "lazy")) {
+    box <- new.env(parent = baseenv())
+    reads <- 0L
+    hit <- function() { reads <<- reads + 1L; base::min }
+    if (kind == "active") makeActiveBinding("min", hit, box)
+    else delayedAssign("min", hit(), assign.env = box)
+    for (fn in list(function(ctx, params) min(1, 2), function(ctx, params) min)) {
+      environment(fn) <- box
+      report <- prepare(fn)$preflight
+      expect_false(report$allowed)
+      expect_match(report$reason, "min", fixed = TRUE)
+      expect_identical(reads, 0L)
+    }
+    expect_identical(box$min, base::min)
+    expect_identical(reads, 1L)
+  }
+  for (fn in list(
+    local({ pi <- 1; function(ctx, params) pi }),
+    local({ `+` <- function(...) 1; function(ctx, params) 1 + 2 }),
+    local({ `[<-` <- function(...) 1; function(ctx, params) { x <- 1; x[1] <- 3; x } }),
+    local({ `if` <- function(...) 1; function(ctx, params) if (TRUE) 1 else 2 }),
+    local({ threshold <- 2; function(ctx, params) { label <- "threshold"; threshold } })
+  )) expect_false(prepare(fn)$preflight$allowed)
+  fn <- local({ min <- 42; function(ctx, params) min(1, 2) })
+  expect_identical(prepare(fn)$fn(NULL, NULL), 1)
+  expect_identical(prepare(function(ctx, params) pi)$fn(NULL, NULL), base::pi)
+})

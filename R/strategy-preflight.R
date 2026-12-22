@@ -597,7 +597,7 @@ ledgr_strategy_private_context_access <- function(expr,
     named$bound
   )
   out <- c(out, sprintf("%s (not exported)", internal_hits))
-  if (nrow(qualified) > 0L) {
+  if (length(qualified$name)) {
     hit <- (qualified$package %in% c("base", "utils", "methods") & qualified$name %in% env_fns$base) |
       (qualified$package == "rlang" & qualified$name %in% env_fns$rlang)
     out <- c(out, sprintf("%s%s%s()", qualified$package[hit], qualified$operator[hit], qualified$name[hit]))
