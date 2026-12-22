@@ -28,7 +28,8 @@ deferred nonessential plots and retained the blog migration.
 [Revision 41](#revision-41) restores the full WS11 inspection and
 reporting audit.
 [Revision 42](#revision-42) restores the terminal publication spike to M1.
-The rest of the freeze stands.
+[Revision 43](#revision-43) clarifies sweep measurements and the parked
+architecture questions within the existing freeze.
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -201,6 +202,10 @@ to stage D.
 [Revision 42](#revision-42) (2026-12-22) restores the
 [terminal publication spike](#terminal-publication-spike) before the
 integrated WS3 and WS9 measurements.
+
+[Revision 43](#revision-43) (2026-12-22) separates repeated candidate
+work in WS3 from job dispatch in WS9b and refines the
+[sweep architecture seed](#sweep-architecture-seed).
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
@@ -459,6 +464,16 @@ Cut 27. Use matched builds for ratios. Preserve the earlier records.
   Record dispatch, computation, collection and retained output separately.
   Preserve strategy-first execution. Repeated one-candidate sessions answer
   a different question from a grid.
+- On representative cells of those grids, profile one worker to separate
+  sweep preparation, candidate initialisation, P1 market and valuation
+  work, context construction, strategy calls, portfolio transitions and
+  accounting, and diagnostic and result construction. Distinguish work
+  done once, once per distinct input and once per candidate. Use phase
+  clocks and operation counts alongside uninstrumented wall times.
+  [Cut 41, A-27](../../../dev/bench/v0_2_3_cut41_reading_removals/reading/reading_pass_list.md#2-for-the-sweep-architecture-rfc)
+  attributed 10.4 of 25.7 seconds to P1 on one three-candidate workload.
+  Separate the shareable part from book-dependent work where measurable.
+  Record any unresolved share. P1 time alone cannot establish potential savings.
 - Share workloads with WS9, report wall time and process peaks together,
   and refresh affected records after changes. Keep the protocol and
   comparison labels in the [benchmark manual](../manual/benchmark_methodology.qmd)
@@ -765,15 +780,34 @@ belong here.
   counts, workload sizes, limits and practical worker guidance. Apply the
   [paired H1 gate and shared-memory trigger](../contracts.md#contract-verification-release-gates)
   where required. A four-worker measurement alone does not extend support.
-- Measure staging and dispatch before deciding on daemon reuse across
-  folds (H9), candidate batching or a default change. Retain the current
-  architecture unless a material residual justifies a separate decision
-  and cut under the [scope freeze](../ledgr_roadmap.md#scope-freeze).
-  A default change requires Type 2 review. Preserve candidate
-  isolation, failure handling and the existing dispatcher. Weigh any
-  dispatch saving against additional live memory and rerun affected cells.
-  The [batching spike](../../../dev/spikes/pulse-first-batch/) found a
-  saving from batching and none from pulse-first execution.
+- Separate worker start-up across folds (H9, daemon reuse), replication
+  of immutable inputs at staging (H1) and dispatch per job. If dispatch
+  has no material effect on WS3 wall time, record that finding and skip
+  the job-size comparison.
+- Where dispatch is material, compare the current one-candidate job with
+  4 and 16 candidates per `mirai` job. Include 64 only where enough jobs
+  remain to use the workers. Hold the grid, worker count, staging and
+  retention fixed. Within each job call the existing candidate evaluator
+  sequentially, with one live fold per worker. Keep strategy-first order
+  and avoid forced garbage collection per job.
+- For that comparison record wall time, candidates per second, parent and
+  worker private peaks, worker utilisation and the spread of finish times.
+  Check exact results and RNG equivalence, grid order, isolation, attribution
+  of warnings and failures on mixed-success jobs, and discard-all interruption
+  with worker cleanup. Weigh dispatch savings against memory and idle time.
+  Retain the existing dispatcher and defaults. Any production change
+  requires a material residual, a separate decision and a cut under the
+  [scope freeze](../ledgr_roadmap.md#scope-freeze). A default change
+  requires Type 2 review. Rerun affected cells after changes.
+- The [historical spike](../../../dev/spikes/pulse-first-batch/REPORT.md)
+  found workload-dependent gains from shared pulse preparation and larger
+  jobs. Pulse-first execution missed its integration threshold. The
+  [harness](../../../dev/spikes/pulse-first-batch/benchmarks/run-benchmarks.R#L57-L65)
+  used pulse-first execution at every width and the
+  [worker](../../../dev/spikes/pulse-first-batch/R/parallel.R#L71-L87)
+  forced garbage collection twice per job. Changing width also changed
+  market reuse and collection frequency. The dispatch saving alone remains
+  unmeasured on the retained fold.
 
 **Prior measurements and routing**
 
@@ -1879,26 +1913,49 @@ public behavior except the explicit pulse-plumbing ledger differences.
      feature path, since the sweep's feature preparation (precompute
      payload, per-instrument split and rebuild) is what the RFC may change.
   e. The switch.
-  f. **Sweep-architecture RFC (maintainer, 2026-11-16).** After the switch
+  f. <a id="sweep-architecture-seed"></a>**Sweep-architecture RFC (maintainer, 2026-11-16).** After the switch
      makes the lean core the only engine, a seed on making large sweeps and
      simulations fast with every guarantee kept. Its design principle: pay
      for each guarantee once, at the narrowest point that still enforces it
      (preparation, promotion or the boundary), and not per pulse when that
      is not needed. Measure first, on a large sweep shape (thousands of
      candidates) and the WS14 checkpoint's phase clocks, before any design
-     is chosen. Questions for the seed:
-     - **Shared preparation:** a candidate pays only for what its
-       parameters change; the prepared axis, marks, execution views and
-       fact masks are shared, as features already are.
+     is chosen. The [RFC register](../rfc/README.md#sweep-architecture)
+     keeps the trigger and load-test protocol. [Revision 43](#revision-43)
+     distinguishes five options for [independent books](../horizon.md#h117).
+     Evaluate the simplest option that addresses the measured cost.
+
+     1. **Worker jobs.** Use WS9b's evidence on grouping sequential
+        evaluations. Job size can change without keeping several books live.
+     2. **Candidate initialisation.** Identify immutable work repeated for
+        identical resolved schedules, feature projections and corporate-action
+        clock mappings. Reuse it only for matching inputs and causal cutoffs.
+     3. **Market and context inputs.** Test sharing immutable membership and
+        lifetime facts, price-source indices, market slices and static execution
+        inputs. Each book must include held nonmembers in its context
+        axis when required. Keep frozen marks, entitlements, settlement,
+        mutable provider cursors and strategy contexts local to each book.
+     4. **Numerical operations within stages.** If material cost remains,
+        test individual operations over independent books. Use the same
+        implementation for one book and for many. Check numerical order,
+        exact parity, memory and single-book performance.
+     5. **Pulse-first execution.** Require evidence of additional benefit
+        before changing loop order or holding multiple portfolios live as
+        arrays over a shared pulse axis. Account for the peak cost of all
+        live books and the historical spike's failed integration threshold.
+
+     Preserve one economic fold and the strategy API throughout. Keep
+     individual callbacks and their observable order, strategy state, RNG,
+     orders, fills, costs, accounting and evidence isolated per candidate.
+     Preserve causal access, refusals and reconstruction.
+
      - **Results:** metrics by default for a sweep, with a candidate's full
        durable record produced by an exact deterministic rerun at
        promotion. This must have a product reason, not a benchmark one
        (WS14: no public ephemeral mode merely to create a benchmark
        counterfactual).
-     - **Batching:** N candidates through one loop over the shared pulse
-       axis, with their state stored as arrays across candidates.
-     - **Order:** workers after single-core speed; compiled kernels only by
-       the maintainer's named decision.
+     - **Order.** Address single-core cost before scaling workers. Compiled
+       kernels require the maintainer's named decision.
      - **Future simulation use (maintainer, 2026-11-27; design input
        only):** consider repeated episodes and learning environments when
        evaluating reusable preparation, isolated mutable candidate state,
@@ -1909,7 +1966,6 @@ public behavior except the explicit pulse-plumbing ledger differences.
        protocol for this scenario. Preserve one fold and the existing
        evidence/reconstruction guarantees; no new ephemeral public mode
        is implied. See the [parked session idea](../horizon.md#2026-11-27-execution-incremental-simulation-sessions).
-     Route: rfc/README.md row `sweep-architecture`.
 - **Optimization manual update (maintainer, 2026-11-15).** Right after the
   hashed-frame spike, one documentation pass brings
   `inst/design/manual/optimization_coding_style.qmd` (last changed
@@ -2982,6 +3038,22 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-43"></a>
+
+### Revision 43, 2026-12-22
+
+The maintainer clarified stage C within the existing release scope.
+[WS3](#ws3-peer-benchmark-suite-x4-full-scope) attributes repeated work on
+the existing grids. [WS9b](#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc)
+isolates job size only if dispatch costs are material. These are measurements
+only. This revision opens no cut, adds no release gate and changes no
+contract, strategy API, execution order, worker support or default.
+
+The [sweep architecture seed](#sweep-architecture-seed) remains parked
+until WS9 identifies a material bottleneck requiring a design decision.
+[H117](../horizon.md#h117) records the open question. The large sweep
+protocol and the separate peer comparison retain their existing routes.
+
 <a id="revision-42"></a>
 
 ### Revision 42, 2026-12-22
@@ -3471,7 +3543,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 42](#revision-42). Credit accepted closeouts for completed work
+[revision 43](#revision-43). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.

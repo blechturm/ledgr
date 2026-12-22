@@ -40,10 +40,27 @@ H numbers identify notes independently of the macro plan's inventory codes.
 The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
-records H110–H116. The dated ML4T links illustrate that engine’s approach to
+records H110–H117. The dated ML4T links illustrate that engine’s approach to
 the questions raised for ledgr.
 
 ## Open
+
+<a id="h117"></a>
+### 2026-12-22 [execution] Shared preparation and partial batching across independent books
+
+How much repeated work can independent books avoid while retaining
+strategy-first execution, the existing strategy API and one economic fold?
+
+Which preparation steps, causal market inputs, feature projections and
+valuation facts can candidates share with only one portfolio live per
+worker? If numerical operations still dominate, could the same stage
+implementation serve one book and several while preserving callback order,
+candidate-local state, RNG and exact evidence reconstruction?
+
+[WS3 and WS9b](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-43) provide
+the measurement route. The [parked sweep architecture seed](rfc/README.md#sweep-architecture)
+covers any future design decision. See [H089](#h089) for repeated episodes
+and [H104](#h104) for incremental stage results.
 
 <a id="h116"></a>
 ### 2026-12-22 [ux] Additional teaching plots
