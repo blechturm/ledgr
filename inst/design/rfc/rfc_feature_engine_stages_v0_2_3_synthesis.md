@@ -431,6 +431,36 @@ The [indicator contract](../contracts.md#contract-context-indicator-computation)
 and [TTR rules](../contracts.md#contract-context-ttr-adapter) describe current
 behaviour.
 
+<a id="c10-indicators"></a>
+### C10 case study · Certified adapters in core
+
+The [maintainer decision](../ledgr_roadmap.md#c10-indicators) keeps the
+adapters and their certification rules in ledgr. Upstream packages own
+the indicator calculations. Core owns eligibility, readiness, history,
+identity and replay. A user who installs neither optional dependency must
+still be able to inspect and run built-ins.
+
+Record the following comparison in the C10 boundary ADR.
+
+- Count exported constructors and helpers separately from catalogue rows.
+  Measure adapter code, tests, documentation and the CI cost of checking
+  neither package, each alone and both together. Use the existing TTR
+  implementation as the baseline. Label proposed talib costs as estimates.
+- Trace the [private adapter list](../../../R/feature-adapters.R) through
+  certification, parameter binding, segment dispatch, inspection and
+  dependency provenance. A companion can build custom definitions with
+  `ledgr_indicator()`. The public `ledgr_indicator_register()` stores
+  instances and confers no backend certification. A companion must use
+  public calls only. No new public registration API is planned.
+- Check the [feature-engine identity](../../../R/features-engine.R) before
+  and after a catalogue-only change. Compare built-in, TTR and talib
+  definitions separately. Record any invalidation of unrelated prepared
+  features and its cost before considering narrower dependencies. Preserve
+  invalidation for every calculation change that affects a result.
+
+Separate [research tools](../horizon.md#h120) can be explored independently.
+The decision adds no package dependency or runtime change to Cut 24.
+
 ### One catalogue for calculation and reference
 
 Extend the fixed adapter list with `talib` after `TTR`. Keep both in
@@ -460,9 +490,10 @@ only for compatible outputs on the same segment within one preparation.
 - **Certified.** Infer declarations from the catalogue and reconstruct the
   canonical definition during certification. For talib, check the supported
   package version and map named arguments to `talib::lookback()`. Verify the
-  first usable row against the backend. A lookback of 19 on clean data
-  means row 20. SMA and EMA can share that boundary while only SMA has a
-  bounded history.
+  first usable row per output against the backend. For SMA(20) a lookback
+  of 19 on clean data means row 20. EMA(20) can share that boundary while
+  depending on earlier history. For `VOLUME`, a call-level lookback of 19
+  hides distinct first rows of 1 and 20.
 - **Unregistered.** Allow compatible calls under the custom rules. Require
   explicit declarations where inference is unavailable and default to
   history-dependent behaviour. Preserve existing TTR validation.
@@ -470,6 +501,31 @@ only for compatible outputs on the same segment within one preparation.
   through the adapter, including attempts through an alias. A turning point
   identified using future prices cannot be traded at the earlier extreme.
   Leave [special cases](../horizon.md#h121) for separate consideration.
+
+<a id="indicator-screen"></a>
+### What the compatibility screen changes
+
+Use the [measured rows and review notes](../../../dev/spikes/indicator_compatibility/inventory.csv)
+to select forms for the [two batches](../ledgr_roadmap.md#indicator-coverage).
+The [upstream probe](../../../dev/spikes/indicator_compatibility/probe_findings.md)
+supplies counterexamples. Only ledgr tests can certify a form.
+
+1. Refuse the default TTR `DPO`, `SAR` and `ZigZag` through the adapter,
+   including the unregistered fallback. Appending bars changed earlier
+   outputs. TTR seeds SAR using the range dispersion of the entire input.
+   Check the complete prefix, since a test of the last row can miss this.
+   Test talib forms separately even where names match.
+2. Before widening TTR coverage, add regression cases for flat prices
+   (`RSI`, `CCI`, `BBands`) and zero volume (`CMF`). Inspect the selected
+   output after warmup under the existing validity rules. Reproduce any
+   apparent failure through ledgr before changing policy. Never silently
+   replace invalid values with a tradeable signal.
+3. Validate period restrictions (talib `FRAMA` needs even periods), minimum
+   callable lengths and each output's own readiness. Test one- and two-row
+   inputs in isolation before admitting those boundaries. Keep derived
+   candles separate from executable prices. Use the confirmation bar for
+   pivot signals. Leave [exceptional forms](../horizon.md#h121) outside the
+   routine batches until their individual rules are settled.
 
 ### Evidence for the future cut
 

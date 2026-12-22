@@ -50,18 +50,21 @@ the questions raised for ledgr.
 <a id="h121"></a>
 ### 2026-12-22 [adapters] Which indicators need a different treatment?
 
-After the [v0.3.1 inventory](ledgr_roadmap.md#indicator-coverage), which
-remaining TTR and talib functions would add enough research value to justify
-special handling? Consider paired series on different calendars, candlestick
-codes and indicators that revise past turning points. Could a strategy use
-a pivot on the day it was confirmed while a chart marks the earlier extreme?
-Keep the two dates visible and check what a researcher could have known at
-each decision.
+The [inventory](../../dev/spikes/indicator_compatibility/inventory.csv)
+leaves 14 TTR and 11 talib functions needing individual treatment beyond
+the [planned batches](ledgr_roadmap.md#indicator-coverage). Which justify
+bespoke support? Compare guarding short nested calls such as TTR
+`williamsAD` with exposing distinct readiness rows for talib `VOLUME`.
+Consider the three TTR and five talib calls requiring additional inputs
+separately. How should paired histories align when only one market trades?
+Who supplies causal returns and time-varying periods?
 
-Use the [catalogue](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-coverage)
-to distinguish missing coverage from deliberate exclusions. Revisit upstream
-changes and recurring requests before building bespoke adapters or expanding
-the public interface.
+Could the 61 candle patterns and confirmed pivots support a useful research
+workflow? Preserve code polarity and settings. For `FRACTAL`, distinguish
+the earlier extreme from the later bar when it becomes knowable. A chart
+may mark the extreme. A strategy may act only on information already known.
+The [RFC exclusions](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-screen)
+cover the default TTR forms that changed earlier values.
 
 <a id="h120"></a>
 ### 2026-12-22 [adapters] Finding and maintaining companion packages
@@ -71,6 +74,13 @@ independently? Compare a worked example with a separate solver, model
 framework or visualisation package. Look for actual reuse, heavy optional
 dependencies and distinct release cycles. Keep selection diagnostics close
 to the evidence they need while the public interface is unsettled.
+
+The [indicator decision](ledgr_roadmap.md#c10-indicators) keeps certification
+and both adapters in core. Would independent demand justify a technical
+analysis companion for visual comparison, signal recipes or ML feature
+sets? Try a worked example using only public ledgr calls. Revisit external
+backend registration only if a real integration needs it and can preserve
+certification, provenance and replay across package versions.
 
 Could one ecosystem page link tasks to compatible package versions,
 installation instructions and runnable examples across pkgdown sites?

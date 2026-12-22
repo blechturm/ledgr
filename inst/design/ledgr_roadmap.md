@@ -278,6 +278,13 @@ reader paths. The original evidence and rejected alternatives still apply.
     from both documentation sites. Core must work without the companion.
     Apply this first to the separate `ledgr.crypto2` project. Keep
     Sharadar private. Further [package boundaries](horizon.md#h120) stay open.
+  - <a id="c10-indicators"></a>**C10 case study, 2026-12-22.** Keep the
+    certified TTR and talib adapters in ledgr core. Both backends remain
+    optional. Record this placement in the boundary ADR using the
+    [feature-engine case study](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#c10-indicators).
+    Measure the public surface, private coupling and maintenance cost against
+    a companion using only public functions. C10 records the decision in
+    v0.3.0. Adapter expansion belongs to [v0.3.1](#indicator-coverage).
 
   Source: the horizon entry
   ["Core boundary and incubated sister packages"](horizon.md#2026-10-26-architecture-core-boundary-and-incubated-sister-packages).
@@ -481,20 +488,25 @@ supports them. Leave categories and sparse events for later needs.
 <a id="indicator-coverage"></a>
 ##### Expand and consolidate technical indicator coverage
 
-Schedule broader `TTR` support and the optional [`talib` adapter](https://github.com/blechturm/ledgr/issues/2)
-as an independent v0.3.1 workstream. Researchers should be able to choose a
-backend, see which inputs and history an indicator needs, and reproduce its
-values in a sealed run. Keep both packages optional. PIT fundamentals and
-external regressors remain the primary outcome and can ship independently.
+Extend the core `TTR` adapter and add the [`talib` adapter](https://github.com/blechturm/ledgr/issues/2)
+under the [C10 decision](#c10-indicators). Keep both packages in `Suggests`.
+Users can install ledgr and run built-in indicators without either package.
+Researchers choosing a backend should see its input and history requirements
+and reproduce its values in a sealed run. This secondary workstream can ship
+independently of PIT fundamentals and external regressors, which remain primary.
 
-Inventory both packages by family. Start with moving averages, momentum,
-trend, volatility and channels, volume, rolling statistics and price
-transformations. Use the seven functions in issue #2 as initial examples,
-then expand both backends wherever the same input and output rules apply.
-Aim provisionally for 38–54 TTR and 64–93 talib functions with a certified
-form. Count each function once per backend, regardless of aliases, outputs
-or variants. Revise these estimates after the inventory. No count or
-exceptional indicator gates the release.
+The [compatibility screen](../../dev/spikes/indicator_compatibility/probe_findings.md)
+replaces the preliminary estimates. Count a function once per backend when
+at least one form qualifies. The planned totals include earlier rows.
+
+| Stage | TTR | talib | Scope |
+| --- | ---: | ---: | --- |
+| Current catalogue | 18 | 0 | Recheck flat prices and zero volume before expanding. |
+| First v0.3.1 batch | 33 | 84 | Add 15 TTR functions and 84 talib candidates, including all seven in issue #2. |
+| Further coverage if capacity allows | 40 | 139 | Add 7 and 55 respectively after checking field mappings, outputs and short segments. |
+
+These are candidates for certification. No count, package launch or
+exceptional indicator gates the PIT release. Keep v0.3.0 scope frozen.
 
 The [feature-engine amendment](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-coverage)
 covers catalogue consolidation, certification and generated reference
