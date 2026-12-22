@@ -34,7 +34,9 @@ paragraph below each dated heading for the remaining question. Expand the
 original note for its rationale and alternatives. Its version estimates,
 API sketches and descriptions of earlier builds are historical.
 
-The [roadmap](ledgr_roadmap.md#next-release) sets scope. The
+The [roadmap](ledgr_roadmap.md#next-release) sets scope. Its
+[2026-12-22 research sequence](ledgr_roadmap.md#later-direction) takes
+precedence over version estimates in the original notes. The
 [RFC pipeline](rfc/README.md#rfc-pipeline) records accepted obligations.
 H numbers identify notes independently of the macro plan's inventory codes.
 The original classification covers H001–H100. The
@@ -122,6 +124,10 @@ and keep file migration promises separate.
 <a id="h112"></a>
 ### 2026-12-22 [execution] Positions and pending trades across corporate actions
 
+[Recipient settlement](ledgr_roadmap.md#equity-continuity) covers
+entitlements and holdings. How should those rules extend to outstanding
+orders once an [order lifecycle](rfc/README.md#oms-order-lifecycle) exists?
+
 For a future share-changing action between the decision close and the
 next open, which quantities, pending instructions, lot bases and marks
 change together? Could a small table of [action sequences](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/test_corporate_actions.py)
@@ -202,8 +208,9 @@ long-lived archives and [H107](#h107) for using a new vintage.
 <a id="h107"></a>
 ### 2026-12-21 [research] Re-evaluate old experiments on a new data vintage
 
-Could a researcher select a collection, resolve the latest eligible data
-once and create linked runs without changing old results? First reproduce
+[Comparing vintages](ledgr_roadmap.md#research-consolidation) remains
+conditional. Could a researcher select a collection, resolve the latest
+eligible data once and create linked runs without changing old results? First reproduce
 the original. Then hold code, parameters, warm-up, scoring interval and
 execution boundaries fixed against revised history. Show incompatible inputs
 and the first changed decision, fill or mark. Measure an extended window
@@ -619,9 +626,9 @@ This entry authorizes no implementation.
 <a id="2026-11-04-research-snapshot-trial-accounting"></a>
 ### 2026-11-04 [research] Snapshot-scoped trial accounting and snapshot-chain holdout
 
-Should trials be counted across a snapshot or snapshot chain? [H038](#h038)
-first asks what constitutes one selection session and what recording changes
-are acceptable.
+The [conditional validation work](ledgr_roadmap.md#research-consolidation)
+raises a counting question. Should trials span snapshots, data revisions
+or a whole search? [H038](#h038) asks what constitutes one selection session.
 
 **2026-12-21 follow-up. PBO across experiments.** Suppose a researcher
 tries three ranking rules in separate sweeps, tests a hand-written variant
@@ -986,8 +993,11 @@ or release scope.
 <a id="h076"></a>
 ### 2026-10-20 [data] Raw bars with point-in-time adjustment
 
-How should as-traded prices, splits and decision-time adjustments coexist?
-Exact stored prices do not undo retrospective split adjustment.
+[Fundamental ratios](ledgr_roadmap.md#pit-inputs) need compatible price
+and share units. [Recipient settlement](ledgr_roadmap.md#equity-continuity)
+also needs a consistent basis. When would either require as-traded bars
+and splits acting directly on positions? Exact stored prices alone do
+not undo retrospective adjustment.
 
 <details>
 <summary>Original note (H076)</summary>
@@ -1189,9 +1199,10 @@ or release commitment.
 <a id="h010"></a>
 ### 2026-10-10 [research] Durable factor and decision evidence
 
-Intent notes and stored outcomes explain an order. LFB-028 asks which factors,
-ranks, forecasts and intermediate allocations to retain. A general decision
-graph needs a provenance RFC.
+The [factor](ledgr_roadmap.md#factor-research) and [external prediction](ledgr_roadmap.md#external-predictions)
+workflows need bounded evidence of values used in a decision. Which
+intermediate allocations or transformations beyond those records would
+justify a general provenance RFC under LFB-028?
 
 **ML4T follow-up, 2026-12-20.**
 Could [recorded strategy values](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/results.md)
@@ -1630,8 +1641,9 @@ its non-claims rather than imply a retrospective point-in-time guarantee.
 <a id="h021"></a>
 ### 2026-09-26 [research] Fitted imputers after the simple missingness policy
 
-Causal treatment and missingness evidence exist. A fitted imputer still needs a
-training boundary, fit identity and leakage tests when a workflow requires one.
+[Fitted preprocessing](ledgr_roadmap.md#ml-research) needs a training
+boundary. When may an imputer be reused across windows or candidates?
+How can a reader detect leakage from revised inputs or a later fit?
 
 <details>
 <summary>Original note (H021)</summary>
@@ -1934,9 +1946,11 @@ planned homes rather than entering this release.
 <a id="h028"></a>
 ### 2026-06-14 [architecture] General ML-strategy preparedness (QRF ranking as the motivating spike)
 
-Can a ranking model reproduce fits across delayed labels, embargoes, refits and
-inference? Causal panels and candidate selection provide inputs. See H039 for
-the general model lifecycle.
+Can a long-only ranking model reproduce selections from both
+[imported predictions](ledgr_roadmap.md#external-predictions) and a
+[reconstructed fit](ledgr_roadmap.md#ml-research)? Which additional
+assumptions would the original long-short example need under the
+[shorting contract](rfc/README.md#shorting-leverage-contract)?
 
 **ML4T follow-up, 2026-12-20.**
 Can a [prepared score panel](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/test_prepared_features.py)
@@ -2619,9 +2633,11 @@ such an archive possible later.
 <a id="h039"></a>
 ### 2026-06-09 [research] ML-first capability shape for v0.2.x
 
-Causal history is available. Model-artifact identity, fitting hooks, prediction
-vintages and label checks still need a concrete learning workflow. H028
-supplies a ranking case.
+[Imported predictions](ledgr_roadmap.md#external-predictions) bind
+external model identity. [Managed fits](ledgr_roadmap.md#ml-research)
+add persistence and refitting. What artifacts and environment evidence
+must travel with a run to reproduce inference across machines? Which
+failures should invalidate a fit or prevent its reuse? See [H028](#h028).
 
 <details>
 <summary>Original note (H039)</summary>
@@ -2788,8 +2804,10 @@ Non-commitments:
 <a id="h041"></a>
 ### 2026-06-09 [research] Cross-sectional indicators are a v0.2.x capability cluster
 
-Strategies can rank across a causal panel. A reusable cross-sectional indicator
-still needs universe, refit, dependency, seed and artifact semantics.
+The [factor workflow](ledgr_roadmap.md#factor-research) covers ranks,
+eligibility and reusable panels. What dependency, seed and artifact
+semantics would a learned cross-sectional transform require beyond
+these deterministic operations?
 
 <details>
 <summary>Original note (H041)</summary>
@@ -3466,9 +3484,10 @@ boundary: immutable snapshots for replay, append-only logs for live observation.
 <a id="h052"></a>
 ### 2026-05-26 [data] External point-in-time regressor snapshots
 
-Dated market facts and history do not supply a general vintage-aware regressor
-store. Revisit publication, revision and as-of lookup when a real external
-series is needed.
+The [numeric data workflow](ledgr_roadmap.md#pit-inputs) has moved to the
+[External Data RFC](rfc/README.md#instrument-master-data) independently of
+CRAN. When would market-level series, coded categories or sparse events
+need different observation axes, revision rules or missing-value evidence?
 
 **ML4T follow-up, 2026-12-20.**
 For each instrument and observation, which vintage was published by the

@@ -1,5 +1,7 @@
 # RFC: Lean Core Skeleton (v0.2.3), Maintainer Decisions
 
+- Amended by the maintainer on 2026-12-22 for [PIT scheduling](#pit-scheduling)
+  in D1's fifth scenario only.
 - Stage: maintainer decisions (stage 6), 2026-11-04. Input to the synthesis.
 - Amended 2026-11-04: D1 is narrowed by the accepted
   [core extension architecture synthesis](rfc_core_extension_architecture_v0_2_3_synthesis.md) Section 6; see the
@@ -15,6 +17,8 @@
 > for the exact replacement scope. Other accepted rules remain in force.
 
 ## D1. Built for what comes next, without building it
+
+> [2026-12-22 amendment](#pit-scheduling). The fifth scenario's CRAN timing is superseded.
 
 **Amended 2026-11-04:** the locality claim and the Check below are replaced
 by the [amendment](#amendment-maintainer-2026-11-04-core-extension-architecture); the statement and the table remain.
@@ -87,6 +91,8 @@ statement, the four-row table and D2 are unchanged.
 
 ## Amendment (2026-11-04): observable data
 
+> [2026-12-22 amendment](#pit-scheduling). The fifth scenario's CRAN timing is superseded.
+
 The maintainer accepted the
 [lean core observable data synthesis](rfc_lean_core_observable_data_v0_2_3_synthesis.md)
 on 2026-11-04, after its independent Type 1 final review
@@ -111,3 +117,13 @@ primitives wherever their arithmetic applies. A proposed strategy-boundary
 or lot-kernel change needs its own contract, explicit disposition of any
 conflicting accepted boundary and parity for unchanged behavior; it is
 never made silently. D2 and the other D1 constraints are unchanged.
+
+<a id="pit-scheduling"></a>
+
+## Amendment · PIT scheduling, 2026-12-22
+
+The maintainer accepted the [observable-data scheduling amendment](rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-scheduling)
+and its supersession table on 2026-12-22. In the fifth D1 row above,
+the External Data And Point-In-Time Regressors RFC follows the
+[v0.3.1 roadmap](../ledgr_roadmap.md#pit-inputs) independently of CRAN.
+The access owners, five-scenario check, remaining D1 rules and D2 stand.

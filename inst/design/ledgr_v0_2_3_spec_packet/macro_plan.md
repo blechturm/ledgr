@@ -30,6 +30,13 @@ reporting audit.
 [Revision 42](#revision-42) restores the terminal publication spike to M1.
 [Revision 43](#revision-43) clarifies sweep measurements and the parked
 architecture questions within the existing freeze.
+
+<a id="pit-scheduling"></a>
+
+**Scheduling clarification, 2026-12-22.** The maintainer's
+[observable-data amendment](../rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-scheduling)
+changes only the later release sequence. The scope and release criteria of
+v0.3.0 remain at [revision 43](#revision-43).
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -1619,9 +1626,10 @@ public behavior except the explicit pulse-plumbing ledger differences.
   table's preparation, P1 and P2-view rows. Install its Section 4 design
   amendments at acceptance before coding those interfaces. Its written
   guard and fifth scenario apply at every family close through the existing
-  affected-owner procedure. No hold remains until the External Data RFC;
-  that RFC owns the later data design after CRAN (undecided: rule 9). FIFO and the stage
-  recorder were not held. Other WS16 prerequisites remain in force.
+  affected-owner procedure. No hold remains. Under the
+  [2026-12-22 clarification](#pit-scheduling) the External Data RFC owns
+  the later design independently of CRAN. FIFO and the stage recorder
+  were not held. Other WS16 prerequisites remain in force.
 - **One family per cut (maintainer, 2026-11-04).** Each family after the
   first checkpoint is its own cut (measure, cut, Codex cut review,
   implement), so each closes with its own budgets and review before the
@@ -3026,11 +3034,14 @@ snapshots, selective export and import, collections, a browser and
 cross-vintage re-evaluation in [later direction](../ledgr_roadmap.md#later-direction).
 The one-file handoff includes all research in the store.
 
-Shorting and leverage; orders and the OMS (after PIT fundamentals); trained
-model lifecycle; derivatives and FX; compiled-default changes; PIT
-fundamentals (after CRAN, which is undecided: rule 9); public `ledgr.crypto2` (separate packet); a cash
-default (demand-driven); a decision-graph recorder; state-storage redesign
-without a measured case; telemetry redesign (H7); vectorbt or LEAN rows.
+The [2026-12-22 clarification](#pit-scheduling) places PIT fundamentals
+and external regressors in [v0.3.1](../ledgr_roadmap.md#pit-inputs),
+independently of CRAN. They remain outside v0.3.0, as do shorting and
+leverage, orders and the OMS (after PIT fundamentals), trained model
+lifecycle, derivatives and FX, compiled-default changes, public
+`ledgr.crypto2` (separate packet), a cash default (demand-driven), a
+decision-graph recorder, state-storage redesign without a measured case,
+telemetry redesign (H7) and vectorbt or LEAN rows.
 
 The 2026-11-27 transition-policy scenarios do not add RL algorithms, a torch
 dependency, fitted-policy artifact support, interactive simulation sessions,
