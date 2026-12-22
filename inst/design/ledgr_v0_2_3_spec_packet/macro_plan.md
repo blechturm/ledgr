@@ -23,8 +23,10 @@ UX audit to WS11 and its teaching follow-up to WS12.
 measurement spike to M1.
 [Revision 39](#revision-39) adds README verification and explicit fold
 state ownership to M1.
-[Revision 40](#revision-40) freezes scope. It narrows WS11 and M1,
-defers nonessential plots and retains the blog migration.
+[Revision 40](#revision-40) froze scope, narrowed WS11 and M1,
+deferred nonessential plots and retained the blog migration.
+[Revision 41](#revision-41) restores the full WS11 inspection and
+reporting audit. The rest of the freeze stands.
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -190,6 +192,10 @@ in stage D before integrated measurement.
 [scope freeze](../ledgr_roadmap.md#scope-freeze) to the remaining work
 and release criteria.
 
+[Revision 41](#revision-41) (2026-12-22) restores the
+[package-wide inspection and reporting audit](#ws11-inspection-reporting)
+to stage D.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal.** A researcher can build a causal strategy with reusable
@@ -336,13 +342,14 @@ demonstrated correctness or data-integrity defect, a material obstacle
 to one of the six research tasks, or a requirement for reliable
 certification or publication. Record the evidence and smallest remedy
 in the existing review. Other findings go to [Horizon](../horizon.md#open)
-or a later release. The product freeze still follows stage C.
+or a later release. [Revision 41](#revision-41) restores the full
+inspection audit within this scope. The product freeze still follows stage C.
 
 | Stage | Work and exit condition |
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks and [inspection checks](#ws11-inspection-reporting). Deliver [helper bundles](#ws11-helpers) through the RFC and a reviewed cut, then repeat the [Cut 51 handoff](#ws11-portability). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit) and [both research checks](#research-validation). |
+| D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). Deliver [helper bundles](#ws11-helpers) through the RFC and a reviewed cut, then repeat the [Cut 51 handoff](#ws11-portability). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit) and [both research checks](#research-validation). |
 | C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation, onboarding and marketing | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, obtain the maintainer's cold read and [complete the blog migration](../ledgr_roadmap.md#teaching-scope). |
@@ -960,27 +967,48 @@ case as a regression test. A reader given a stable path to the original
 store can assess discoverability but cannot verify the portability claim.
 
 - **WS11a.** Reconcile the export census, coupling map and private adapter
-  evidence for the C10 boundary decision. Use the existing H4 work and
-  check actual callers in the six tasks. Keep the boundary evidence
-  separate from the inspection review below. A count of tutorial uses
-  alone cannot justify removal.
+  evidence with the current API. For each H4 area record what to keep,
+  simplify, retire or defer, with a working replacement for any removal.
+  Check indicator development, result readers and selection inspection.
+  A count of tutorial uses alone cannot justify removal.
 
 <a id="ws11-inspection-reporting"></a>
 
-**WS11a. Inspection and reporting in the six research tasks.** Use the
-[Type 2 brief](../rfc_cycle.md#review-modes-workstreams-and-routes) and
-[existing audit](ws11_surface_audit.md) to trace the displays and readers
-used in each [task](../ledgr_roadmap.md#research-ux-completion). For each
-task, record the question, what the user sees, the public call that
-extracts the evidence in R and any material omission or misleading result.
+**WS11a. Package-wide inspection and reporting UX audit.** Extend the
+[surface audit](ws11_surface_audit.md) across the six research tasks.
+Give this audit its own [Type 2 brief](../rfc_cycle.md#review-modes-workstreams-and-routes).
+Ask what a researcher needs to notice, which public call answers their
+next question and how they obtain the evidence in R. Review the API as well
+as the console output.
 
-- Compare a flat target, an open holding and an unaffordable purchase.
-  All three can have zero closed trades. Can the reader distinguish them
-  and explain the outcome after reopening the file?
-- Check material warnings and selection status on relevant incomplete,
-  filtered and truncated results at 80 columns and wider. Verify the
-  underlying values without parsing console output. Include the helper
-  and handoff paths before WS11b settles the API.
+1. Inventory all `print()`, `summary()` and related formatting methods,
+   public objects that fall back to default display, and specialised
+   inspection exports. Recount at audit time. Cut 50 registers 61 print,
+   two summary and one format method in [NAMESPACE](../../../NAMESPACE).
+   Include inputs, strategies, experiments, snapshots, runs, result tables,
+   sweeps, walk-forward and validation objects.
+2. Capture actual output and return values at 80 columns and wider.
+   Include ordinary, empty, large, filtered and truncated examples, failures,
+   incomplete runs and reopened results. Check which facts disappear at
+   narrow widths and which sections grow with instruments or candidates.
+   Revisit a three-bar run without supplied corporate actions and compare
+   a flat target, an open holding and a cash refusal. All three can have
+   zero closed trades. Can a reader tell them apart and find out why?
+3. Map each research question to the default display, focused detail,
+   retained evidence and public extraction path. Record return class,
+   visibility, units, ordering, missingness and the cost and source
+   dependencies of each read. Check that the user can reuse values
+   without parsing console text. Prefer short, relevant guidance when
+   an exception warrants investigation. Keep large tables, identifiers
+   and detailed provenance accessible without crowding the first view.
+4. Compare dedicated readers with selectable summary sections, reusable
+   structured reports and combinations of these. Trace completion,
+   valuation, corporate actions, sizing and metrics alongside
+   `ledgr_results()` and `ledgr_run_explain()`. Assess discoverability,
+   naming, autocomplete, programmatic use and unnecessary reads.
+   A focused request should not load unrelated evidence. Check actual
+   callers and distinctive semantics before recommending consolidation.
+   Use the [spike protocol](../spike_protocol.md) for any runnable comparison.
 
 Preserve [selection disclosures](../contracts.md#contract-promotion-selection-status),
 [completion and valuation evidence](../contracts.md#contract-result-completion-and-valuation),
@@ -990,12 +1018,13 @@ material warnings survive display truncation and reflect the filtered
 object. Apply the [accepted source rules](../rfc/rfc_snapshot_portability_v0_2_3_synthesis.md#reader-dependencies).
 Inspection executes no user code and changes no persistent evidence.
 
-Close with findings for the six tasks and the RFC disposition. Show
-before and after evidence for material repairs. Route presentation fixes
-through reviewed cuts and use the [focused RFC route](../rfc/README.md#inspection-reporting-api)
-before changing public semantics, required disclosures or evidence
-boundaries. Record why no RFC is needed if none is opened. Defer the
-package-wide inventory and reporting alternatives to [H115](../horizon.md#h115).
+Return a findings table with representative before-and-after displays,
+reasons to keep, simplify, consolidate or defer each surface, and proposed
+tickets. Recheck the portable and helper workflows before WS11b settles
+the API. Route presentation fixes within existing contracts through
+reviewed cuts. If public semantics, a contract or an evidence boundary
+would change, take the [focused RFC route](../rfc/README.md#inspection-reporting-api)
+before cutting that change. Record the reason if no RFC is needed.
 
 <a id="ws11-helpers"></a>
 
@@ -2918,6 +2947,21 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-41"></a>
+
+### Revision 41, 2026-12-22
+
+The maintainer restored [revision 37](#revision-37)'s full
+[WS11a inspection and reporting audit](#ws11-inspection-reporting)
+for v0.3.0. Use the six research tasks to test the package-wide inventory
+and compare reporting alternatives. Record the findings and RFC decision
+before WS11b settles the API. WS12 teaches the retained paths.
+
+This supersedes only the inspection row of [revision 40](#revision-40).
+The [scope freeze](../ledgr_roadmap.md#scope-freeze) still governs
+proposed changes arising from the audit. This decision opens no cut
+and selects no API redesign or export removal.
+
 <a id="revision-40"></a>
 
 ### Revision 40, 2026-12-22
@@ -2930,7 +2974,7 @@ that time.
 | Earlier commitment | Disposition |
 | --- | --- |
 | Revisions 34 and 39 | Keep README probes and explicit fold ownership. Defer terminal publication extraction and optional cleanup to [H114](../horizon.md#h114). |
-| Revision 37 inspection | Limit the audit to the six tasks and material disclosures. Park wider design in [H115](../horizon.md#h115). |
+| Revision 37 inspection | The limit to six tasks and deferral to [H115](../horizon.md#h115) were superseded by [revision 41](#revision-41). |
 | Revision 38 research validation | Resolve both correctness questions before freeze. [H110](../horizon.md#h110) holds the experiment unless integrated evidence shows material cost. |
 | WS12 teaching | Retain the three blog moves and links. Apply the [M7 sign-off rule](../ledgr_roadmap.md#teaching-scope) only to essential plots. Defer others to [H116](../horizon.md#h116). |
 
@@ -2965,8 +3009,8 @@ The public API, format, identity and performance thresholds stand.
 ### Revision 37, 2026-12-21
 
 The maintainer added the [package-wide inspection and reporting UX audit](https://github.com/blechturm/ledgr/blob/899403b8873e5a9bdb84a1ec25aa4fce482cde46/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)
-to v0.3.0. [Revision 40](#revision-40) limits the [stage D review](#ws11-inspection-reporting)
-to the six workflows and material disclosures.
+to v0.3.0. [Revision 41](#revision-41) restores the full
+[stage D audit](#ws11-inspection-reporting) after revision 40 narrowed it.
 Stage E owns [teaching the retained paths](#ws12-inspection-reporting).
 The [possible RFC](../rfc/README.md#inspection-reporting-api) stays parked
 until the audit establishes a design question. This decision opens no cut
@@ -3375,7 +3419,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 40](#revision-40). Credit accepted closeouts for completed work
+[revision 41](#revision-41). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
@@ -3392,8 +3436,9 @@ and refresh evidence whose inputs changed.
   Demonstrate the [portable handoff](#ws11-portability) without the original
   path and refusal of mismatched reconstruction without changing results.
   Deliver [reusable R functions](#ws11-helpers) with the accepted identity
-  and recovery checks. Complete the [inspection audit](#ws11-inspection-reporting)
-  and record the RFC disposition. Record C3 placement and C10 boundary
+  and recovery checks. Complete the [package-wide inspection and reporting
+  audit](#ws11-inspection-reporting), deliver its findings table and
+  record the RFC disposition. Record C3 placement and C10 boundary
   decisions and close justified API repairs and the M1 audit. Record
   [both README outcomes and any corrections](#readme-execution-checks),
   the [ownership table and resolution of unexpected writes](#fold-state-audit)

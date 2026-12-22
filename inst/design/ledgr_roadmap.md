@@ -11,7 +11,8 @@ The maintainer chose v0.3.0 on 2026-12-20 and accepted the
 [remaining scope](#next-release) and [dispositions](#next-release-scope-dispositions).
 On 2026-12-21 the maintainer chose self-contained files and committed
 reusable R functions to v0.3.0. On 2026-12-22 the maintainer
-[froze release scope](#scope-freeze). These decisions change no package behavior.
+[froze release scope](#scope-freeze) and restored the
+[package-wide inspection audit](#inspection-reporting-ux).
 
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
@@ -87,7 +88,9 @@ or meet a requirement for reliable certification or publication. Record
 the evidence and the smallest sufficient change in the existing review
 process. Park other ideas in [Horizon](horizon.md#open) or a later release.
 [Revision 40](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-40) applies
-this decision to uncut work. The product and format freeze comes later.
+this decision to uncut work. [Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41)
+restores the full inspection audit. Any resulting proposals remain
+subject to this freeze. The product and format freeze comes later.
 
 **Lead with what the researcher can explain.** A daily, long-only equity
 strategy decides at the close for the next open. Show how to reopen a
@@ -105,7 +108,7 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | Release outcome | v0.3.0 scope |
 | --- | --- |
 | Economic evidence | Preserve the Cut 48–50 disclosures, terminal check and settlement decision. |
-| Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, check [inspection and material disclosures](#inspection-reporting-ux) across the six tasks, repair material gaps and decide the core and adapter boundary. |
+| Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, complete the [package-wide inspection and reporting audit](#inspection-reporting-ux), repair material gaps and decide the core and adapter boundary. |
 | Correctness and code review | Verify both README claims, review fold state ownership and resolve the two [research evidence questions](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation) in M1. |
 | Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
 | Teaching and marketing | Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples, pass the maintainer's cold read and complete the [blog migration](#teaching-scope). |
@@ -170,19 +173,21 @@ must settle the interface, identity and recovery rules before implementation.
 No automatic script execution or capture of the user's session is implied.
 
 <a id="inspection-reporting-ux"></a>
-**Inspection and reporting, narrowed 2026-12-22.** Use the six tasks
-above to check the displays and readers researchers actually use. Can
-they distinguish no request, an open holding and a cash refusal, see
-material warnings even on a narrow display, and extract the evidence in R?
-Include reopened results, selection and helper inspection.
+**Package-wide inspection and reporting UX audit (maintainer, 2026-12-21).**
+Researchers should be able to tell what an object represents, what happened
+and which caveats matter from a concise display. When a result needs
+investigation, show how to reach and reuse the underlying evidence.
+Apply this to every `print()` and `summary()` method, public objects that
+use R's defaults and the inspection functions behind them.
 
 [WS11](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)
-records the gaps and resolves material problems. Keep the
-[focused RFC route](rfc/README.md#inspection-reporting-api) for any
-necessary change to public semantics, disclosures or evidence boundaries.
+will assess whether specialised functions, focused summary options or
+structured reports best serve each task. Include the distinction between
+interpreting a result, extracting a table and explaining one decision.
 [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-inspection-reporting)
-teaches the verified paths. The package-wide display inventory and broader
-reporting design move to [H115](horizon.md#h115).
+will teach the resulting workflow. The audit is committed to v0.3.0.
+An [inspection API RFC](rfc/README.md#inspection-reporting-api) depends
+on the findings. No interface or export removal has been selected.
 
 - Use the [Research Strategy UX Brief](ledgr_v0_2_2_spec_packet/research_strategy_ux_brief.md)
   as design input, not as a wholesale accepted API. Reconcile its goals with
@@ -356,7 +361,8 @@ commitment above.
 | [Execution policy](rfc/README.md#execution-policy) | v0.2.3 delivery of the policy RFC | amended | [Affordability](#existing-commitments-carried-forward) retains disclosure and defers policy design |
 | [Peer synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes) | Location and v0.3.0 scheduling of the peer study (maintainer, 2026-12-21) | amended | [Macro plan revision 35](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): `blechturm/ledgr-bench`, with one PMwR slice in v0.3.0 |
 | [Product review decisions](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-36) | Portable handoff, strategy composition and validation (maintainer, 2026-12-21) | amended | [Research UX completion](#research-ux-completion) commits both outcomes and limits the release to the single-file workflow. |
-| [Scope freeze](#scope-freeze) | Inspection, M1 experiments and plotting (2026-12-22) | amended | [Revision 40](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-40) narrows the audit and plots, retains the blog migration and separates correctness checks from deferred experiments. |
+| [Scope freeze](#scope-freeze) | Inspection, M1 experiments and plotting (2026-12-22) | amended | [Revision 40](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-40) narrowed the audit and plots, retained the blog migration and separated correctness checks from deferred experiments. |
+| [Inspection and reporting](#inspection-reporting-ux) | Revision 40 inspection limit (2026-12-22) | superseded | [Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41) restores the full WS11a audit. All other scope decisions stand. |
 
 The [2026-12-20 horizon audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
 records the remaining questions and the evidence for retiring earlier

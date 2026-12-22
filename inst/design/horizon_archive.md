@@ -7352,7 +7352,22 @@ API or v0.2.3 implementation.
 ## v0.3.0 planning reconciliation
 
 The [classification](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#classification-table)
-records the evidence. The following seven notes retain their original wording.
+records the evidence. The following notes retain their original wording.
+
+<a id="v030-h115"></a>
+
+Promoted on 2026-12-22 to the [WS11a inspection and reporting audit](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)
+under [revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41).
+
+### 2026-12-22 [ux] Inspection and reporting beyond the six workflows
+
+Where do readers still get lost after the [six-task review](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)?
+Would a broader inventory of print, summary, format and default displays
+and inspection exports expose recurring gaps? Compare dedicated readers,
+selectable summary sections and structured reports against actual calls.
+Would any reduce unrelated reads while keeping units, ordering, missing
+values and warnings clear on narrow displays and large objects? See the
+[earlier audit design](https://github.com/blechturm/ledgr/blob/899403b8873e5a9bdb84a1ec25aa4fce482cde46/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting).
 
 <a id="v030-h095"></a>
 

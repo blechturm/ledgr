@@ -55,17 +55,6 @@ timeline and targets before and after risk steps. Check what the
 [retained examples](ledgr_roadmap.md#teaching-scope) already explain
 before adding figures.
 
-<a id="h115"></a>
-### 2026-12-22 [ux] Inspection and reporting beyond the six workflows
-
-Where do readers still get lost after the [six-task review](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)?
-Would a broader inventory of print, summary, format and default displays
-and inspection exports expose recurring gaps? Compare dedicated readers,
-selectable summary sections and structured reports against actual calls.
-Would any reduce unrelated reads while keeping units, ordering, missing
-values and warnings clear on narrow displays and large objects? See the
-[earlier audit design](https://github.com/blechturm/ledgr/blob/899403b8873e5a9bdb84a1ec25aa4fce482cde46/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting).
-
 <a id="h114"></a>
 ### 2026-12-22 [execution] Extract terminal publication after the fold
 
@@ -5066,6 +5055,14 @@ These exact headings preserve links into bodies moved to
 authority. Earlier redirects record the destination at the time of the
 move. Consult the [classification](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#classification-table)
 for present routes, including the later peer study and CRAN tiering decision.
+
+<a id="h115"></a>
+### 2026-12-22 [ux] Inspection and reporting beyond the six workflows
+
+Promoted to [WS11a](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting).
+[Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41) restores
+the package-wide audit for v0.3.0. The [inspection API RFC](rfc/README.md#inspection-reporting-api)
+depends on the findings. [Original note](horizon_archive.md#v030-h115).
 
 <a id="h095"></a>
 <a id="2026-11-03-ux-showcase-exact-decision-explanations"></a>
