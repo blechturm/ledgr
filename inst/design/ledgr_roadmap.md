@@ -18,7 +18,8 @@ reusable R functions to v0.3.0. On 2026-12-22 the maintainer
 On 2026-12-22 the maintainer also adopted the [research sequence](#later-direction),
 [decoupled PIT fundamentals from CRAN](#pit-fundamentals-and-cran)
 and set [PIT correctness by default](#pit-inputs) as the design objective
-for v0.3.1.
+for v0.3.1. The [v0.3.3 reference strategy](#factor-research) extends that
+work through portfolio construction and realised exposures.
 
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
@@ -482,21 +483,37 @@ explicit unsupported outcomes outside the admitted cases.
 <a id="factor-research"></a>
 #### v0.3.3 · Factor research
 
-Construct reusable panels with universe and missingness masks, ranks,
-percentiles, standardisation, winsorisation and multi-factor combinations.
-Use group-relative ranks where historical classifications permit them.
-Make a past selection inspectable through optional [factor and rank evidence](horizon.md#h010)
+**Explain how a factor ranking became a portfolio.** Continue the value,
+profitability and momentum example with a long-only, sector-constrained
+allocation. Compare exposures before the decision, at the requested
+weights and after execution. Explain the effect of retained positions,
+rounding, prices and rejected trades on the result.
+
+Build [reusable factor panels](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#factor-panels)
+that distinguish research and selection masks, native execution
+eligibility and held exposure. A stock can leave the ranking while the
+portfolio still owns it. Keep missingness explicit. Cover ranks,
+percentiles, winsorisation, standardisation, rank-based normal scores,
+neutralisation and multi-factor combinations. Group-relative work requires
+classifications known at the decision. Preserve optional
+[factor and rank evidence](horizon.md#h010)
 (LFB-028). A general decision graph still needs its own
 [provenance decision](rfc/README.md#strategy-authoring-api).
 
-Evaluate a small diagnostic set drawn from rank correlation with forward
-returns, quantile returns, turnover, decay, exposures and coverage. Apply
-the core-boundary decision before placing diagnostics in ledgr or a
-companion package. Keep future returns out of strategy inputs.
+Use an [external R optimiser](rfc/rfc_portfolio_construction_v0_2_3_synthesis.md#factor-allocation)
+with the existing sizing basis. Keep solver choice in the strategy and
+execution in the shared fold. Show input coverage, rank persistence and
+exposure drift. Evaluate a small further set drawn from quantile migration,
+cross-factor correlation, turnover, decay, quantile returns and rank
+correlation with forward returns. Apply the core-boundary decision before
+placing diagnostics in ledgr or a companion package. Keep future returns
+out of strategy inputs.
 
 <a id="external-predictions"></a>
 #### v0.3.4 · Externally trained models
 
+Reuse the [factor panels](#factor-research) as predictors and compare the
+imported scores with the factor baseline under the same allocation rules.
 Export [causal training rows](rfc/README.md#feature-data-projection-follow-ups)
 with a knowledge cutoff per row, forward labels, label availability and
 training-window and embargo eligibility. Fit externally in R or Python.
@@ -517,7 +534,10 @@ Use the preceding experiments to decide whether a consolidation release
 is worthwhile. Candidates include comparing factor specifications and
 [data vintages](horizon.md#h107), tracing predictions to selections, counting
 [related trials](horizon.md#h093) across sweeps and extending selection-bias
-diagnostics. Address [sweep throughput](horizon.md#h117) and memory only
+diagnostics. Review [infeasible allocations](horizon.md#h042) if the
+reference strategy needs constraint relaxation. Any change to execution
+policy stays with the [execution RFC](rfc/README.md#execution-policy).
+Address [sweep throughput](horizon.md#h117) and memory only
 where those workflows demonstrate a material constraint.
 
 <a id="ml-research"></a>
@@ -550,8 +570,8 @@ direction.
 
 | Release family | Research question and likely work |
 | --- | --- |
-| v0.5.x | Could the strategy execute? Order lifecycle, persistent and partial orders, liquidity, impact, capacity, cash allocation and interactions with corporate actions. |
-| v0.6.x | What does the portfolio cost to finance? Borrow, shorting, leverage, collateral, margin, sleeves and long-short construction. Revisit bounded shorting earlier if factor research requires it, subject to the [shorting contract](rfc/README.md#shorting-leverage-contract). |
+| v0.5.x | Could the strategy execute? Order lifecycle, persistent and partial orders, [average daily volume limits and realised participation](horizon.md#h058), impact, capacity, cash allocation and interactions with corporate actions. |
+| v0.6.x | What does the portfolio cost to finance? Borrow, shorting, leverage, collateral, margin, gross and net exposures and long-short construction. Explore [joint allocation and internal crossing across sleeves](horizon.md#h011) once ownership is defined. Revisit bounded shorting earlier if factor research requires it, subject to the [shorting contract](rfc/README.md#shorting-leverage-contract). |
 | v0.7.x | How do mixed assets settle? Currencies, FX, futures, multipliers and rolls. [Non-spot accounting](rfc/README.md#cross-asset-accounting-events) precedes new economic events. Options may need a separate cycle. |
 | v0.8.x | What changes within a session? Calendars, timestamps, intrabar fills, latency and large histories. Measure scale earlier without promising intraday execution. |
 | v0.9.x | Can a paper adapter reconcile external orders, fills and account state? |

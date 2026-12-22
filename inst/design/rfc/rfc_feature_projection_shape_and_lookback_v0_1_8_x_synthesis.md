@@ -5,6 +5,8 @@ Status: superseded in part
 Authority: binding only for its operative remainder.
 Replacement: 2026-09-28 [historical-projection v11](rfc_point_in_time_historical_projection_v0_2_x_synthesis_v11.md).
 Operative remainder: feature-projection rules outside the v11 sections named below remain accepted.
+The maintainer amended [Section 7's factor panel handoff](#factor-panels)
+on 2026-12-22. Earlier supersessions stand.
 
 **Status:** Accepted synthesis - binding planning direction for v0.1.8.6
 feature-projection materialization work and later lookback/export/storage
@@ -334,6 +336,9 @@ future RFC obligations:
 
 ## 7. Future Obligations Recorded
 
+> [Amendment, 2026-12-22](#factor-panels) specifies the v0.3.3 factor
+> research questions for the downstream RFC.
+
 These are separate later design or implementation obligations:
 
 - **5.4 multi-feature/tensor windows.** Multi-feature matrices, tensors, or
@@ -450,3 +455,64 @@ seed v1, response, response review, seed v2, and synthesis. Maintainer
 decisions were skipped because no product-level binary choice was escalated.
 Final review is pending. The horizon entry is drafted in this synthesis and
 should be applied only after final review accepts the artifact.
+
+<a id="factor-panels"></a>
+
+## Amendment · Factor panels and historical evidence, 2026-12-22
+
+The maintainer adopted the [factor workflow](../ledgr_roadmap.md#factor-research)
+for the [feature and data projection route](README.md#feature-data-projection-follow-ups).
+The focused RFC should explain which observations determined a past
+score, which names could be selected and what the portfolio still owned.
+
+### Populations at the decision
+
+Use stable IDs on the existing [decision axis](../contracts.md#contract-strategy-decision-axis).
+Distinguish four overlapping populations and explain exclusions. Use
+`ctx$buyable` as the sole native eligibility mask. Research, selection
+and exposure masks describe the analysis and cannot grant permission to
+trade. Keep fill outcomes separate from information at the decision.
+
+| Population | Question | Example |
+| --- | --- | --- |
+| Research | Which observations enter the cross-sectional calculation? | A halted member with a known filing may remain in a declared reference population. |
+| Selection | Which names can the strategy choose for new exposure? | A missing score or a strategy screen can exclude a buyable name. |
+| Execution eligibility | Which actions do the current restrictions and prices permit? | A restricted holding may permit an exit. Admission cannot promise a next-open fill. |
+| Exposure | Which holdings contribute to portfolio risk? | A held index leaver still contributes even when excluded from the ranking. |
+
+[strand's separate treatment of signals and risk factors](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/Simulation.R#L491-L541)
+motivates the distinction. Keep native [target admission](../contracts.md#contract-context-prepared-views)
+authoritative. Report the weight of holdings with missing exposures
+when a factor or classification is unavailable. Treat missing, excluded
+and economically neutral values separately.
+
+### Transformations and review cases
+
+- Bind the raw input vintage, grouping, population and transformation order
+  to the [original decision cutoff](rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-default).
+  Only use sector or industry assignments then known and in force.
+  A later filing or reclassification must leave earlier ranks unchanged.
+- Specify deterministic ties, near ties after residualisation, missing
+  values, constant or undersized groups and insufficient regression rank.
+  Exercise within-sector ranks, inverse-normal scores, regression
+  neutralisation and a composite. Check input permutation invariance by
+  ID. Show which population fits each transform and which receives scores.
+- With optional evidence enabled, recover raw and transformed scores,
+  parameters, ranks, masks and selection for a past rebalance. Distinguish
+  an absent input from evidence never recorded. Preserve the
+  [provenance boundary](README.md#strategy-authoring-api).
+- Measure coverage, stale or revised inputs and rank persistence. Compare
+  consecutive ranks on common eligible IDs and report entrants and exits
+  separately. Test a membership change with unchanged raw scores.
+  Use the panel in the [constrained allocation](rfc_portfolio_construction_v0_2_3_synthesis.md#factor-allocation)
+  and reuse the same decision vintages for [v0.3.4 training rows](../ledgr_roadmap.md#external-predictions).
+  Keep labels and forward-return diagnostics outside strategy reads.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | [Section 7](#7-future-obligations-recorded), factor panel handoff | Amended | Section 7 with [this amendment](#factor-panels) |
+| This synthesis | Window, export, interchange and event API decisions | Unchanged | [Section 7](#7-future-obligations-recorded) |
+| Historical projection | Existing supersessions and shipped reads | Unchanged | [Record header](#rfc-synthesis-feature-projection-shape-materialization-policy-and-lookback-access) and [pulse data](../contracts.md#contract-context-pulse-data) |
+
+This handoff sets design scope only. It adds no v0.3.0 work, public API,
+stored representation or second history reader.

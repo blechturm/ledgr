@@ -1216,6 +1216,14 @@ transformed and ranked it, and why an instrument was selected? Where do
 reference and intended weights diverge? Can a reader distinguish a
 missing value from a value that was never recorded?
 
+**strand follow-up, 2026-12-22.**
+How much of a sector exposure change came from selection, sizing,
+execution or a later change in prices or classifications? Compare
+[strand's optimisation summary](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/PortOpt.R#L441-L526)
+with its [end-of-day exposures](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/Simulation.R#L1056-L1110).
+When would those comparisons require intermediate values beyond the
+[reference allocation](rfc/rfc_portfolio_construction_v0_2_3_synthesis.md#factor-allocation)?
+
 <details>
 <summary>Original note (H010)</summary>
 
@@ -1260,6 +1268,15 @@ authorizes no API, schema, ticket or release commitment.
 A local budget cannot assign parts of one position to different mandates.
 Revisit ownership and attribution on a second real use case or a
 separate-capital accounting claim.
+
+**strand follow-up, 2026-12-22.**
+If several mandates hold the same security, how would joint optimisation
+respect each budget and allocate financing, costs and partial fills?
+In [strand's internal crossing](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/Simulation.R#L802-L891),
+opposing orders can transfer between sleeves. With orders of +1,000,
+−700 and +200 shares, only +500 reach the market. What transfer price
+and allocation rules reconcile gross and net exposures, cash and P&L
+to the account? Sweep candidates remain independent experiments.
 
 <details>
 <summary>Original note (H011)</summary>
@@ -2258,6 +2275,14 @@ Non-commitments:
 Ordinary R can optimize in a strategy with a selective budget. How should
 shared helpers, solver adapters and risk steps divide that work?
 
+**strand follow-up, 2026-12-22.**
+Which parts of a [constrained factor allocation](rfc/rfc_portfolio_construction_v0_2_3_synthesis.md#factor-allocation)
+would a second strategy reuse? Could two solvers consume the same
+[budget and current weights](rfc/README.md#portfolio-construction) while
+reporting their own feasibility and tolerance evidence? Compare
+[strand's linear objective](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/PortOpt.R#L583-L597)
+and the [constraint question](#h042).
+
 <details>
 <summary>Original note (H032)</summary>
 
@@ -2814,6 +2839,14 @@ eligibility and reusable panels. What dependency, seed and artifact
 semantics would a learned cross-sectional transform require beyond
 these deterministic operations?
 
+**strand follow-up, 2026-12-22.**
+How sensitive are selections to near ties after
+[residualisation and rank normalisation](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/utilities.R#L324-L467)?
+Would [input statistics](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/CrossSection.R#L199-L235)
+help distinguish signal decay from a mapping change or a batch of revised
+filings? Compare rank persistence on common names with changes in coverage
+and quantile membership.
+
 <details>
 <summary>Original note (H041)</summary>
 
@@ -2918,6 +2951,15 @@ Non-commitments:
 Which additional portfolio constraints belong in a risk chain or solver?
 Long-only and maximum-weight steps exist. Short or leveraged helpers require
 their own contract.
+
+**strand follow-up, 2026-12-22.**
+A sector starts at 24% against a 20% cap and the maximum sale today
+reduces exposure by one percentage point. Should the strategy refuse,
+preserve the book, require improvement or permit a declared relaxation?
+Compare [strand's relaxation rule](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/PortOpt.R#L1242-L1281).
+Which constraints must remain hard? Could a reader recover the original
+and relaxed bounds, starting exposure, proposed weights, solver outcome
+and realised exposure, including [liquidity effects](#h058)?
 
 <details>
 <summary>Original note (H042)</summary>
@@ -3806,6 +3848,15 @@ per instrument and bar? If available volume cuts the quantity, how should
 [quantity-dependent impact and fees](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/test_final_execution_affordability.py)
 be recomputed before checking cash? Can the evidence separate a liquidity
 constraint from an affordability refusal?
+
+**strand follow-up, 2026-12-22.**
+How should a strategy limit positions and orders using
+[average daily volume known at the decision](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/PortOpt.R#L875-L935)?
+How much can actually fill under an execution interval's
+[participation cap](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/Simulation.R#L802-L825)?
+Can a reader separate forecast error, shared volume consumption, price
+movement and the effect of a [relaxed constraint](#h042) without exposing
+future volume to the strategy?
 
 <details>
 <summary>Original note (H058)</summary>
