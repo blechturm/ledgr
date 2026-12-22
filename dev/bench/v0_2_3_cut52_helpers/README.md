@@ -663,6 +663,11 @@ The counters ran separately. No new timing attempt.
 | Inspection | 27.5182 | 26.5208 | Two marker reads to one, one identity verification, zero definition parses. |
 | Trusted recovery | 29.6114 | 27.8422 | Two marker reads to one. One parse and build, two requirement and provider checks including reanalysis. |
 
+Same-ID reuse adds one stored strategy fetch. Save, open, selection,
+inspection and trusted recovery each add one config JSON read. Construction
+and trusted recovery each add one signature check. These additions count
+even on paths whose observed median fell.
+
 The combined selection clock includes reopening. The counters separate
 them. A selected row has to stand alone. It repeats nine component
 hashes and the aggregate, while only the parent stores readable code.
@@ -689,9 +694,11 @@ the independently amended schema-130 reference. See the fixture's
 
 A fresh full run of all 77 topics passed 10,513 expectations with zero
 failures, errors, warnings or skips. Windows R 4.6.1, installed product
-36d210b8, fixture and test corrections at 4d26fe83 and 014c67b0. The
-last two corrected topics were read after their edits and also passed
-separately. The R source changes in 014c67b0 are roxygen comments only.
+36d210b8. The rerun began at 4d26fe83. During the run the two stale
+version controls in snapshot-open-and-trust and target-risk-transformation
+were corrected before testthat reached those topics. Both also passed
+separately. Commit 014c67b0 contains those edits. Its R source changes
+are roxygen comments only.
 Use `git archive` at the product pin with DESCRIPTION, NAMESPACE, R,
 src, man, inst/testdata and data, then `R CMD INSTALL --no-docs --no-html
 --no-multiarch -l <library> <unpacked>`. Set R_LIBS to that library and

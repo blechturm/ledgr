@@ -1058,7 +1058,9 @@ The causal estimator and wider WS11 checks remain due.
 
 <a id="ws11-mask-1"></a>
 
-**MASK-1. Tier 1 function masking. Open correctness obligation, 2026-12-21.**
+**MASK-1. Tier 1 function masking. Unbundled repair verified in WS86.**
+See the [activation checks](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws86-activation-2026-12-22).
+WS89 repeats the relevant cases with composed helpers.
 WS11 owns this defect separately within the helper cycle. The unbundled
 [reproducer](../rfc/rfc_strategy_helper_bundles_v0_2_3_seed.md#mask-1) bought two shares locally and one
 after trusted recovery under the same hashes. Serial and two-worker sweeps
@@ -1078,14 +1080,17 @@ triggering them.
 
 <a id="ws11-source-1"></a>
 
-**SOURCE-1. Numeric source precision. Open finding, 2026-12-21.**
+**SOURCE-1. Numeric source precision. Unbundled repair verified in WS86.**
+The activation checks reject the lossy literal and recover the exact
+expression. Keep the composed checks at WS89.
 [Distinct strategies](../../../dev/spikes/strategy_helpers/response_evidence/literals.csv)
 bought two shares and one with identical stored text and run config hashes.
 Same-ID reuse returned the first result for the second request. Trusted
 recovery changed the first trade. Cut 52 must prove lossless source round
 trips and retain the unbundled reproduction independently of MASK-1.
 
-**Promotion audit. Open finding, 2026-12-21.**
+**Promotion audit. Storage and repeat guard activated in WS86.**
+WS87 verifies the selection and promotion workflow.
 A [changed Tier 2 capture](../../../dev/spikes/strategy_helpers/response_evidence/promotion.csv)
 changed the promoted trade without warning. [D2 and D3](../rfc/rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md#d2-refuse-implicit-user-data-consistently)
 require refusal of that capture at admission and a separate audit witness

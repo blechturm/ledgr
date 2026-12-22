@@ -12922,7 +12922,7 @@ workstreams:
   - id: 86
     name: "Bind effective execution to every durable identity"
     cut: 52
-    status: "in_progress"
+    status: "complete"
     depends_on_workstream: 85
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3378 and before workstream 87", reason: "One working format switch, exact providers and versions on every host, real signal recovery and independently verified walk-forward draws."}
@@ -12933,6 +12933,15 @@ workstreams:
       timing record and draws probe, completed matched counts and
       checked storage costs. Full-suite findings and corrections in the
       WS86 section of dev/bench/v0_2_3_cut52_helpers/README.md.
+      Round 2, fresh Claude CLI Fable 5.2 high, focused Type 1 PASS
+      at ce3becc7. See [ws86_close_review_2.md](ws86_close_review_2.md).
+      All round 1 findings and the count gap closed. Tightened the
+      selection and promotion controls and reproduced both count CSVs.
+    acceptance: >-
+      Accepted 2026-12-22 under the maintainer's intermediate
+      workstream delegation. LDG-3376 through LDG-3378 complete.
+      WS87 is next. The failed timing record remains open for LDG-3385
+      under measurement_amendment. No timing or memory certification.
     verification: >-
       Windows R 4.6.1, installed 36d210b8, debug on, all 77 topics.
       10513 passed, zero failures, errors, skips or warnings after
@@ -24277,7 +24286,7 @@ tickets:
   - id: "LDG-3376"
     title: "Admit and rebuild genuine signal wrappers"
     workstream: 86
-    status: "in_progress"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -24315,7 +24324,7 @@ tickets:
   - id: "LDG-3377"
     title: "Switch admission, identity and every persisted consumer together"
     workstream: 86
-    status: "in_progress"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3376"]
@@ -24460,7 +24469,7 @@ tickets:
   - id: "LDG-3378"
     title: "Separate walk-forward draws from strategy evidence"
     workstream: 86
-    status: "in_progress"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3377"]

@@ -87,8 +87,9 @@ framing, F1–F5 and patched revision 4 at `016f03b9` on 2026-12-22.
 The maintainer closed WS85 on 2026-12-22 after the third correction.
 [Round 5](ws85_close_review_5.md) stands as CHANGES_REQUIRED. The
 [authoring amendment](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#16-supported-r-evaluation)
-places D1 outside supported use. WS86 activated the shared strategy
-identity and is under independent review. The 2026-12-22
+places D1 outside supported use. WS86 closed after the
+[initial review](ws86_close_review_1.md) and a [focused pass](ws86_close_review_2.md).
+WS87 is next. The 2026-12-22
 [measurement amendment](tickets.yml) retains the failed wide-fold result
 and moves the full timing and memory gates to WS90 at cut close.
 

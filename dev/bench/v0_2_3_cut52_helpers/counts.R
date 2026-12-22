@@ -63,14 +63,20 @@ fields <- intersect(c("strategy_source","strategy_identity_json"), names(parent)
 cat("Stored bytes: provenance",bytes(rows$provenance_json),"parent source and identity",
     sum(vapply(parent[fields],bytes,0)),"fields",length(fields),"\n")
 if ("ledgr_strategy_check" %in% targets) {
-  calls <- function(op,fn) report$calls[report$operation==op & report$fn==paste0("ledgr_",fn)]
+  calls <- function(op,fn) {
+    value <- report$calls[report$operation==op & report$fn==paste0("ledgr_",fn)]
+    stopifnot(length(value)==1L)
+    value
+  }
   stopifnot(length(fields)==2L,calls("construct","strategy_admit")==1L,
             calls("inspect","strategy_parse_definition")==0L,
             calls("trust","strategy_parse_definition")==1L,
             calls("walk","strategy_check")==1L+2L*length(wf$test_runs),
             calls("save","strategy_check_row")==nrow(sw),
             calls("open","strategy_check_row")==nrow(sw),
-            calls("promote","strategy_check")>=1L)
+            calls("select","candidate_strategy_check")==1L,
+            calls("promote","candidate_strategy_check")==1L,
+            calls("promote","strategy_check")==1L)
 } else stopifnot(!length(fields))
 ledgr_snapshot_close(s)
 stopifnot(all(sw$status=="DONE"),identical(sw$final_equity,sw2$final_equity),

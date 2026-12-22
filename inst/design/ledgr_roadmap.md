@@ -158,7 +158,7 @@ closed on 2026-12-22. The admitted definition is what runs. A matching
 fresh execution establishes reproduction. [Cut 52](ledgr_v0_2_3_spec_packet/tickets.yml)
 revision 4 was accepted at `016f03b9`. The maintainer closed WS85 under
 the [standard R evaluation boundary](rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#16-supported-r-evaluation).
-WS86 activates admission on public paths. Under the 2026-12-22 amendment,
+WS86 activated admission on public paths. Under the 2026-12-22 amendment,
 each workstream retains correctness and independent review. Run the full
 timing and memory gates on the final candidate at Cut 52 close.
 Admission, identity, reusable helpers and trusted recovery from runs and
@@ -166,8 +166,8 @@ saved sweeps remain in scope. Require unchanged economics for unchanged admitted
 behaviour and seeds, and no speed regressions before closing the cut.
 No automatic script execution or capture of the user's session is implied.
 [WS11 tracks MASK-1](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-mask-1)
-separately in this cycle. Resolve the Tier 1 function masking defect before
-freeze, including for strategies that declare no helpers.
+separately in this cycle. WS86 verified unbundled strategies. Repeat
+the controls with helper composition before freeze.
 
 <a id="inspection-reporting-ux"></a>
 **Package-wide inspection and reporting UX audit (maintainer, 2026-12-21).**
