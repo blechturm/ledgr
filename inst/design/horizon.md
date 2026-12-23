@@ -47,6 +47,26 @@ the questions raised for ledgr.
 
 ## Open
 
+<a id="h129"></a>
+### 2026-12-23 [ux] A shared visual style for blechturm.com and ledgr
+
+The [roadmap](ledgr_roadmap.md#pkgdown-alignment) schedules the pkgdown
+refresh after v0.3.0 and before active promotion. Which visual cues
+should stay consistent as a reader moves from a research article to a
+tutorial and then to function help?
+
+Try Georgia for prose and headings, system sans for navigation and
+metadata, and monospace for code. Compare the publication's 720px reading
+column with a wider layout for examples and reference tables. Try the
+publication's paper and link colours in light mode (`#f8f8f8`, `#336699`)
+and dark mode (`#1b1b1b`, `#6097ce`). Compare code blocks, callouts and
+figures side by side. Keep pkgdown's sidebar for finding a section quickly.
+
+Would the same choices help readers move between the benchmark report
+and [companion sites](#h120)? Start with a few local theme settings.
+Revisit a shared template only if maintaining them separately becomes
+a problem.
+
 <a id="h128"></a>
 ### 2026-12-23 [execution] Accounting and result reconstruction
 
@@ -150,6 +170,9 @@ additional failures to justify their cost on large sweeps?
 
 <a id="h120"></a>
 ### 2026-12-22 [adapters] Finding and maintaining companion packages
+
+**Working title, 2026-12-23.** `ledgrwerks` is a possible name for the
+companion family. Individual package names remain open.
 
 After `ledgr.crypto2`, which integrations would users install and upgrade
 independently? Compare a worked example with a separate solver, model

@@ -765,6 +765,26 @@ open without assigning a release. Revisit shared memory on measured need.
   evidence against the current R kernel. The historical compiled sweep
   numbers cannot qualify it.
 
+<a id="pkgdown-alignment"></a>
+### Post-release chore · Align pkgdown with blechturm.com
+
+**Maintainer decision, 2026-12-23.** After v0.3.0 ships, refresh the
+ledgr documentation site before starting [active promotion](#research-series).
+Deploy the styling independently from `main` without waiting for v0.3.1.
+This sits outside [WS12](#teaching-scope) and adds no package release,
+certification or CRAN gate.
+
+Use the existing pkgdown theme settings and local CSS. Carry over
+blechturm.com's typography, colours and navigation styling in light
+and dark modes. Keep the hex logo, search, reference index, in-page navigation
+and stable links. Use generous spacing for tutorials and explanations.
+Keep function signatures and argument tables easy to scan.
+
+Check the rendered homepage, Quickstart, a long article and a function
+reference on desktop and mobile. Verify contrast, keyboard focus, code
+copying, wide tables and plot legibility in both modes. Keep further
+[visual design questions](horizon.md#h129) separate from the refresh.
+
 <a id="research-series"></a>
 ### Public research series and adoption
 
@@ -795,8 +815,9 @@ Follow one equity strategy through the existing research sequence.
 | [v0.3.4](#external-predictions) | Can an external score beat the factor baseline under the same allocation rules, and was it available in time? |
 | [v0.4.x](#ml-research) | Which training data, code and fitted artifact produced that score? |
 
-Build readership now. Invite experienced users to try tagged examples
-through v0.3.2 under the [pre-CRAN policy](rfc_cycle.md#pre-cran-compatibility-policy).
+After the [pkgdown refresh](#pkgdown-alignment), invite experienced users
+to try tagged examples through v0.3.2 under the
+[pre-CRAN policy](rfc_cycle.md#pre-cran-compatibility-policy).
 Ask whether they can reproduce, explain and change a decision. Consider
 broader outreach once the factor workflow works end to end, then reach
 ML practitioners with external predictions. Reuse the material before
