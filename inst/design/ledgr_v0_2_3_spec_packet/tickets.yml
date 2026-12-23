@@ -13048,6 +13048,12 @@ workstreams:
       pass. Local handoff and all 624 timing slots complete. No close.
       The maintainer cold read and disposition of two H1 failures and
       the 11.105 percent transport fraction remain open. No retry.
+    close_review: >-
+      Round 1, fresh Claude CLI Fable 5.2 high, Type 1, 2026-12-23.
+      [Five findings](ws90_close_review_1.md). F1 confirmed a direct-call
+      regression on ordinary script strategies despite passing calibrated
+      operations. M1 blocks acceptance. Corrected the article, script
+      execution, recipient assertions and reporting. No engine change.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -24939,7 +24945,10 @@ tickets:
         dev/bench/v0_2_3_cut52_helpers/README.md and the frozen
         dev/bench/timing/records/cut52-helpers-1/ws90-final/attempt-1.
         24 TARGET, two INVESTIGATE within measured variation after matched
-        profiling. Retain the WS86 failure. No equal-speed claim.
+        profiling. Retain the WS86 failure. Separate direct-call probes
+        confirm loss of R bytecode on the admitted strategy. M1 remains
+        open. Revisit the audited DONE repeat cost with the maintainer.
+        No equal-speed claim.
         H1 FAIL on run parent private (1.132087) and sweep tree private
         (1.139224) against 1.10. Three other limits and all economics pass.
         Shared-memory decision triggered. Refer both misses and the 11.105

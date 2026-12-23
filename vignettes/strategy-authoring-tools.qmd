@@ -767,15 +767,21 @@ decision and the threshold you want to test. Save this definition in
 above_cutoff <- function(x, cutoff) !is.na(x) & x > cutoff
 ```
 
+Set the path to your copy of the script.
+
+```{r}
+#| label: rules-path
+
+rules_path <- "rules.R"
+```
+
 ```{r}
 #| label: prepare-private-script
 #| include: false
 
-script_dir <- tempfile()
-dir.create(script_dir)
-writeLines(c("above_cutoff <-", deparse(above_cutoff)), file.path(script_dir, "rules.R"))
+rules_path <- tempfile(fileext = ".R")
+writeLines(c("above_cutoff <-", deparse(above_cutoff)), rules_path)
 rm(above_cutoff)
-knitr::opts_knit$set(root.dir = script_dir)
 ```
 
 Source only a file you wrote or reviewed. Sourcing executes all its
@@ -785,7 +791,7 @@ any helpers they call. The same list can serve several experiments.
 ```{r}
 #| label: declare-rules
 
-source("rules.R", local = TRUE)
+source(rules_path, local = TRUE)
 rules <- list(above_cutoff = above_cutoff)
 
 buy_risers <- function(ctx, params) {
@@ -802,9 +808,7 @@ ledgr_strategy_preflight(buy_risers, helpers = rules)
 #| label: leave-private-script
 #| include: false
 
-knitr::opts_knit$set(root.dir = NULL)
-unlink(file.path(script_dir, "rules.R"))
-unlink(script_dir, recursive = TRUE)
+unlink(rules_path)
 ```
 
 Check one decision in the experiment you intend to run. This example

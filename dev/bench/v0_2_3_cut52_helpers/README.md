@@ -1223,7 +1223,9 @@ and a fresh scratch directory per group.
 - `P/handoff.R <scratch>` with LEDGR_HANDOFF_HELPERS=0 then 1. Both
   HANDOFF_PASS. For each, bare and populated stores times original intact,
   absent, replaced by another store or invalid text. All sixteen had zero
-  hits on the old path. Retain the path and SQL positive controls.
+  hits on the old path. The four bare scenarios are repeated controls.
+  Only populated sender stores exercise helper composition before copying.
+  Retain the path and SQL positive controls.
   The composed author removes the script before execution. Fresh recipients
   inspect, recover, compare original evidence and execute on writable copies.
 - `B/handoff.R <box> write`, then read, repeat and ascii in separate sessions
@@ -1411,7 +1413,8 @@ Counts are separate invocations. Zeros in a profile can reflect sampling.
   made 14,400 calls. Decision samples rose 196 to 217, including GC 1 to
   12 and pulse context 51 to 71. Strategy-call samples fell 102 to 94.
   The wide fold made 2,520 calls per arm. Publication samples stayed at
-  95 and decisions moved 56 to 65. Fold and pulse sources did not change.
+  95 and decisions moved 56 to 65, with strategy-call samples up 26 to 38
+  and decision GC up 1 to 9. Fold and pulse sources did not change.
   Neither current result explains the historical 1.023411 failure.
 - Schur's 5.59 ms gap per seven folds compares with 19/41 ms standard
   deviations. Both arms made 1,764 strategy calls. Decisions moved
@@ -1542,3 +1545,67 @@ and the 10% decision remain open. No new gate attempt authorized.
 
 WS90 also requires the maintainer's cold read of the three rendered
 examples. Keep both tickets and Cut 52 open pending disposition.
+
+### WS90 independent review, correction 1
+
+**F1, confirmed direct-call regression.** Under M1 this blocks acceptance
+even with all registered cells below their ceilings. No change to a timing
+input, rerun, inferred end-to-end slowdown or waiver. The two isolated
+fold dispositions concern those complete cells only.
+
+Run `B/call-probe.R script|factory|nested` separately with debug off and
+the installed arms in base/candidate/base/candidate order per input. The
+script defines an ordinary flat transition. Factory returns the same
+flat rule from a compiled R function. Nested is the ordinary transition
+control on both arms. Trace the existing strategy call boundary once per
+pulse to observe the callable and the February 4 context in a real
+70-session run. Remove tracing before measuring. All twelve runs have
+the same economic digest. Isolate direct calls on the pulse snapshot
+and retained fold context separately. Each uses its own book. Compare
+like contexts across arms. The rows below give CPU us per call, medians
+of three 60,000-call batches per fresh process. The package build was
+also active. Absolute times are descriptive.
+
+| Input | Snapshot base | Snapshot candidate | Fold input base | Fold input candidate |
+| --- | ---: | ---: | ---: | ---: |
+| Script | 4.00, 4.00 | 5.00, 5.00 | 3.67, 3.83 | 4.67, 4.83 |
+| Factory | 4.00, 4.00 | 5.00, 5.50 | 3.83, 3.67 | 4.83, 5.00 |
+| Nested | 4.50, 4.67 | 6.00, 6.00 | 4.83, 4.83 | 6.33, 6.00 |
+
+At the live boundary, `compiler::disassemble()` identified R bytecode
+for all base strategies. The script starts interpreted on both arms.
+The candidate rebuilds the expression in R/strategy-definition.R:59–65
+and the locked private function remained interpreted even after warmup.
+Recreating the same body in a locked base-parent environment and applying
+`compiler::cmpfun()` there brought candidate script calls on the fold
+input to 3.67 us in both processes. The uncompiled isolated controls
+took 4.83 and 5.00 us. The same direction holds for factory and nested
+controls. R bytecode state accounts for the observed gap in these cases.
+No claim that all strategies have this cost. The compiler intervention
+is a probe only. Admitting compiled code would require checking effects
+on admission, execution, identity, transport and recovery, including
+the cost of compilation. Preserve this blocker for maintainer disposition.
+
+**F2–F5.** The Tier 3 example now declares the same helper list at
+preflight and construction, links the script article and includes an
+explicit weights column in the modeling example. Rendered with Quarto.
+The recipient probe checks that the sender directory vanished and
+independently asserts the fill at 11 and cash refusal in the second
+process. PASS. Corrected the repeated bare controls and wide-fold
+sample breakdown above. The installed Windows filter
+`snapshot-identity-and-verification|documentation-strategy-context`
+passed 302 expectations, including the rule-5 delimiter, signed-zero,
+extreme timestamp and double byte pin at
+tests/testthat/test-snapshot-identity-and-verification.R:725.
+
+**Full package check after F3.** A normal Windows `R CMD build .` built
+all 26 vignettes. Both hosts then caught a missing rules.R in the
+extracted strategy-authoring script. Knitr's root.dir did not apply
+when R sourced the extracted code. Pass the file path explicitly.
+Re-rendered, rebuilt normally, verified the extracted path and ran
+`R CMD check --no-manual --no-build-vignettes ledgr_0.3.0.tar.gz` on
+the same corrected archive with tests, examples and vignette execution
+enabled. Windows and Ubuntu WSL both finished Status OK. The separate
+`Rscript --vanilla dev/build-site.R` check in a scratch copy stopped at
+the previously retired LEDGR_LAST_BAR_NO_FILL entry in _pkgdown.yml.
+WS12 already owns the index repair and site rerun. No site publication.

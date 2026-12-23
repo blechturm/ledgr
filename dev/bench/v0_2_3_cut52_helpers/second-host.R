@@ -14,9 +14,20 @@ execute <- function(code) {
   writeLines(code, path)
   processx::run(file.path(R.home("bin"), "Rscript"), c("--vanilla", path), wd = box)
 }
-execute(c("library(ledgr)", chunk("closed-file-handoff"),
-          "stopifnot(file.copy(copy, 'shared.duckdb'))"))
+sender <- execute(c("library(ledgr)", chunk("closed-file-handoff"),
+          "stopifnot(file.copy(copy, 'shared.duckdb'))",
+          "cat('SENDER_DIR=', normalizePath(folder, winslash = '/'), sep = '')"))
+path <- sub(".*SENDER_DIR=", "", sender$stdout)
+stopifnot(grepl("SENDER_DIR=", sender$stdout), nzchar(path), !dir.exists(path))
 stopifnot(identical(list.files(box), "shared.duckdb"))
-execute(c(chunk("second-host"),
-          "stopifnot(evidence$hash_verified, !evidence$trust)"))
+recipient <- chunk("second-host")
+end <- which(recipient == "close(original)")
+stopifnot(length(end) == 1L)
+execute(append(recipient, c(
+  "fills <- ledgr_run_fills(original)",
+  "why <- ledgr_run_explain(original, 'AAA')",
+  "stopifnot(nrow(fills) == 1L, fills$price == 11,",
+  "          'insufficient_cash' %in% why$execution_reason,",
+  "          evidence$hash_verified, !evidence$trust)"
+), after = end - 1L))
 cat("Published sender and recipient chunks passed in fresh local processes.\n")

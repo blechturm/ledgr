@@ -171,7 +171,7 @@ ledgr_run_info(snapshot, "qty_10")
     Preflight tier:   tier_1
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      1.890
+    Elapsed Sec:      1.730
 
 ## Extract Stored Strategy Source
 
@@ -345,8 +345,9 @@ training <- data.frame(
   group = factor(c("a", "a", "b", "b", "a"), levels = c("a", "b"))
 )
 stopifnot(all(c("y", "group") %in% names(training)))
+training$w <- rep(1, nrow(training))
 fit <- stats::lm(
-  y ~ group, data = training, contrasts = list(group = "contr.sum"),
+  y ~ group, data = training, weights = training$w, contrasts = list(group = "contr.sum"),
   na.action = stats::na.omit
 )
 format(stats::coef(fit), digits = 3)
@@ -529,11 +530,35 @@ ledgr_strategy_preflight(tier_3_strategy)
     Reason:  my_helper resolves to a user function. Use an explicit helper or pkg::fn.
     Unresolved Symbols: my_helper
 
-Tier 3 strategies fail before execution. There is no `force = TRUE`
-override on `ledgr_run()` or `ledgr_sweep()`. Move scalar configuration
-into `params`, qualify package calls, or place a small helper inside the
-strategy body so its source is captured. Do not put function objects in
-`params`; run parameters must remain JSON-safe values.
+Declare the helper in both preflight and the experiment. See [Strategy
+Authoring
+Tools](strategy-authoring-tools.html#reuse-a-rule-from-your-own-script)
+for a script you can reuse.
+
+``` r
+rules <- list(my_helper = my_helper)
+ledgr_strategy_preflight(tier_3_strategy, helpers = rules)
+```
+
+    ledgr Strategy Preflight
+    =========================
+
+    Tier:    tier_1
+    Allowed: TRUE
+    Reason:  Static preflight checked source and lexical bindings.
+    Included helpers: my_helper
+    Unused helpers: none
+
+``` r
+repaired <- ledgr_experiment(
+  snapshot, tier_3_strategy, helpers = rules,
+  opening = ledgr_opening(10000), cost_model = ledgr_cost_zero()
+)
+```
+
+You can also define a small helper inside the strategy. Keep scalar
+configuration in `params` and qualify package calls. Parameters must be
+JSON-safe values. Functions belong in the strategy or its helper list.
 
 ``` r
 repaired_strategy <- function(ctx, params) {
@@ -571,7 +596,7 @@ The most common hard rejections are:
 | global assignment | `x <<- 1` | strategy mutates state outside the run artifact |
 | context mutation | `attr(ctx, "secret") <- 1` | strategy mutates ledgr’s execution context |
 | private context internals | `ctx$.history` or `environment(ctx$feature)` | the private carriers hold prepared data beyond the pulse; read history with `ledgr_history_frame()` |
-| unresolved helper | `my_helper(ctx)` | helper source is not stored as part of the strategy |
+| unresolved helper | `my_helper(ctx)` | declare `helpers = list(my_helper = my_helper)` or define it inside the strategy |
 
 Recommended-R functions such as `stats::median()` remain Tier
 1-compatible when called explicitly or resolved through R’s

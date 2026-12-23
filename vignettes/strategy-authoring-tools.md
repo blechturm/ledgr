@@ -834,12 +834,18 @@ decision and the threshold you want to test. Save this definition in
 above_cutoff <- function(x, cutoff) !is.na(x) & x > cutoff
 ```
 
+Set the path to your copy of the script.
+
+``` r
+rules_path <- "rules.R"
+```
+
 Source only a file you wrote or reviewed. Sourcing executes all its
 top-level code immediately. Give ledgr the functions by name, including
 any helpers they call. The same list can serve several experiments.
 
 ``` r
-source("rules.R", local = TRUE)
+source(rules_path, local = TRUE)
 rules <- list(above_cutoff = above_cutoff)
 
 buy_risers <- function(ctx, params) {
