@@ -289,7 +289,7 @@ The rejection at `:380` stands and now extends to argument proof.
 Stage 9 closed on 2026-12-22 with maintainer acceptance of the corrected synthesis.
 - The affected helper sections carry supersession notices ([cycle rule](../rfc_cycle.md#file-naming-conventions)).
 - The [decision bridge row](../decisions.md#strategy-helper-bundles) lists this synthesis beside the helper sources.
-- The [pipeline row](README.md#strategy-reproducibility) records closure. [H113](../horizon.md#h113) preserves the speculative ideas.
+- The [pipeline row](README.md#strategy-reproducibility) records closure. [H125](../horizon.md#h125) preserves the speculative ideas.
 
 ## 6. Retained obligations
 
@@ -300,7 +300,7 @@ Stage 9 closed on 2026-12-22 with maintainer acceptance of the corrected synthes
 - **Economic parity** for unchanged admitted behaviour and actual seeds (S17; `tickets.yml:11172-11181`).
 - **WS85 F2.** A detector that exercises the stored path on both arms, with the frozen hashes unchanged.
 - **Corpus disposition.** The maintainer still owes a disposition of the classified refusals (S18 `:365`; WS85 review `:84`). The direct option reads that SR6 newly refuses join it (Section 2).
-- **Speed.** The [no-regression rule](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-38), M1 and the cost offsets due at each activation (`tickets.yml:11193-11246`, `23989-23999`).
+- **Speed.** The [no-regression rule](../ledgr_v0_2_3_spec_packet/macro_plan.md#cut-52-speed), M1 and the cost offsets due at each activation (`tickets.yml:11193-11246`, `23989-23999`).
 - **Tests.** Every changed expectation needs its authority, an intact fixture, an adverse control and a positive witness (`tickets.yml:11319-11322`; [tests rules](../../../tests/README.md#rules-for-a-test-file)).
 - **Failure and restart controls.** Existing tests switch a failed or interrupted first attempt on through a process option and then restart under the same run ID. SR6 refuses that read. The same-ID failure and restart assertions stay. `params` is no remedy for these tests, because changing parameters between attempts changes the recorded inputs. The cut revision disposes each affected control, and this synthesis chooses no replacement trigger. A control that cannot keep its assertions goes to the maintainer.
 - **WS9, WS12 and WS13** duties as accepted.
@@ -447,7 +447,7 @@ Read in part:
 - `R/strategy-preflight.R`, `R/strategy-extract.R`, `R/determinism.R`, `R/experiment.R`, `R/backtest-config.R`, `R/backtest-runner.R` and `R/pulse-snapshot.R`;
 - the contract's reproducibility, preflight and provenance groups;
 - the WS85 test block (`tests/testthat/test-strategy-reproducibility.R:660-746`);
-- macro plan WS11 and revision 38;
+- macro plan WS11 and the Cut 52 performance requirement;
 - the decision bridge, the pipeline rows and the two cited vignette passages.
 
 Not read:

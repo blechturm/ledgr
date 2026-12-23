@@ -152,7 +152,7 @@ function(ctx, params) {
   - a nonterminal restart (the identity check at `R/run-registration.R:81-84` precedes deletion at `R/backtest-runner.R:505-517`);
   - a DONE or INCOMPLETE repeat.
 - A mismatch names the package and both versions, and points to `ledgr_run_open()` and S12.
-- Disclose what is not covered: same-version rebuilds ([H112](../horizon.md#h112)), transitive dependencies, R and numeric libraries, and recommended-package updates.
+- Disclose what is not covered: same-version rebuilds ([H124](../horizon.md#h124)), transitive dependencies, R and numeric libraries, and recommended-package updates.
 
 **S11. Saved sweeps carry source (D5).**
 - The parent row stores source text, hash, capture method, tier and direct versions once. Candidate rows are unchanged.
@@ -192,7 +192,7 @@ function(ctx, params) {
 - It excludes source text, versions, metric, cost, risk, schedule and quantity-step identity, and the evidence key.
 - `candidate_key` keeps the strategy and the actual seed as evidence.
 - Single-run, ordinary sweep (`R/sweep.R:1287-1293`), pulse-seed, unseeded and promotion seed rules are unchanged.
-- Seeded walk-forward economics change once, recorded in `seed_contract` (`inst/design/contracts.md:2576-2583`). Equal seeds are neither aligned draws nor independent replications ([H110](../horizon.md#h110), [H111](../horizon.md#h111)).
+- Seeded walk-forward economics change once, recorded in `seed_contract` (`inst/design/contracts.md:2576-2583`). Equal seeds are neither aligned draws nor independent replications ([H122](../horizon.md#h122), [H123](../horizon.md#h123)).
 
 **S15. Formats, versions and parity.**
 - Bump the experiment store format and its fingerprint pins, the saved-sweep schema, candidate reproduction key v3, walk-forward candidate schema and provenance, and promotion context v4.
@@ -234,7 +234,7 @@ function(ctx, params) {
 - **A high-precision second source form.** It changes faithful text and hashes and adds a platform-dependent parse.
 - **Source-based walk-forward draws.** Rejected by D3.
 - **Advisory versions.** The retry evidence rules them out.
-- **A blanket development-package ban or content fingerprints.** Rejected by D4; see H112.
+- **A blanket development-package ban or content fingerprints.** Rejected by D4; see H124.
 - **Requiring a committed run to share code.** Rejected by D5.
 - **A new finish export, or a writing `ledgr_run_open()`.** Export pressure, and the open contract forbids mutation.
 - **A refusal-rate release gate.** The roadmap excludes adoption targets; S16 uses corpus classification instead.
@@ -279,7 +279,7 @@ Each default stands unless the cut records a reason to change it.
 
 None. v0.3.0 owns every binding item above. On acceptance, update [decisions.md](../decisions.md) and the [pipeline](README.md#strategy-helper-bundles).
 
-Possible later horizon entries, non-binding: declared data artifacts as a relaxation of D2, recursive helpers, package-closure helpers, and recording recommended-package versions. H110–H112 already hold draws, repeated seeds and same-version detection.
+Possible later horizon entries, non-binding: declared data artifacts as a relaxation of D2, recursive helpers, package-closure helpers, and recording recommended-package versions. H122–H124 already hold draws, repeated seeds and same-version detection.
 
 ## 8. Contract rule groups affected on implementation
 

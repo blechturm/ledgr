@@ -34,17 +34,20 @@ paragraph below each dated heading for the remaining question. Expand the
 original note for its rationale and alternatives. Its version estimates,
 API sketches and descriptions of earlier builds are historical.
 
-The [roadmap](ledgr_roadmap.md#next-release) sets scope. The
+The [roadmap](ledgr_roadmap.md#next-release) sets scope. Its
+[2026-12-22 research sequence](ledgr_roadmap.md#later-direction) takes
+precedence over version estimates in the original notes. The
 [RFC pipeline](rfc/README.md#rfc-pipeline) records accepted obligations.
 H numbers identify notes independently of the macro plan's inventory codes.
 The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
-records H101–H113 separately. The dated ML4T links illustrate that engine’s
-approach to the questions raised for ledgr.
+records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
+records H110–H125. The dated ML4T links illustrate that engine’s approach to
+the questions raised for ledgr.
 
 ## Open
 
-<a id="h113"></a>
+<a id="h125"></a>
 ### 2026-12-22 [research] Explaining differences between fresh strategy runs
 
 The [reproducibility synthesis](rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#11-open-questions-obligations-and-speculation)
@@ -54,7 +57,7 @@ without changing identity? Other possibilities include detecting workspace
 methods for called generics, supporting specific formula specials or data
 masks, and checking helper freshness against declared dependencies.
 
-<a id="h112"></a>
+<a id="h124"></a>
 ### 2026-12-21 [infrastructure] Detect same-version research package changes
 
 Could ledgr recognize a locally rebuilt package whose version did not
@@ -65,7 +68,7 @@ dependencies. What would work without embedding package source or promising
 environment parity? [D4](rfc/rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md#d4-require-exact-direct-research-package-versions)
 requires direct versions and disclosure of this limit for v0.3.0.
 
-<a id="h111"></a>
+<a id="h123"></a>
 ### 2026-12-21 [research] Repeated-seed studies
 
 How could a researcher repeat a stochastic experiment over a declared set
@@ -73,9 +76,9 @@ of seeds and inspect the distribution of outcomes without losing the run
 behind each observation? Distinguish variability across realizations from
 selection across parameter candidates. How should failed repeats, pairing,
 selection and promotion be reported so that picking a lucky seed is visible?
-See [shared draws](#h110).
+See [shared draws](#h122).
 
-<a id="h110"></a>
+<a id="h122"></a>
 ### 2026-12-21 [research] Common random numbers across candidates
 
 When would it help to give different parameter candidates the same random
@@ -85,6 +88,219 @@ researcher would declare the pairing, tell when it holds and distinguish
 paired results from independent replications. [D3](rfc/rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md#d3-separate-evidence-identity-from-random-draws)
 keeps candidate-specific draws for v0.3.0. [Ambient RNG detection](#h086)
 is a separate question.
+<a id="h121"></a>
+### 2026-12-22 [adapters] Which indicators need a different treatment?
+
+The [inventory](../../dev/spikes/indicator_compatibility/inventory.csv)
+leaves 14 TTR and 11 talib functions needing individual treatment beyond
+the [planned batches](ledgr_roadmap.md#indicator-coverage). Which justify
+bespoke support? Compare guarding short nested calls such as TTR
+`williamsAD` with exposing distinct readiness rows for talib `VOLUME`.
+Consider the three TTR and five talib calls requiring additional inputs
+separately. How should paired histories align when only one market trades?
+Who supplies causal returns and time-varying periods?
+
+Could the 61 candle patterns and confirmed pivots support a useful research
+workflow? Preserve code polarity and settings. For `FRACTAL`, distinguish
+the earlier extreme from the later bar when it becomes knowable. A chart
+may mark the extreme. A strategy may act only on information already known.
+The [RFC exclusions](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-screen)
+cover the default TTR forms that changed earlier values.
+
+The [built-in and TTR repairs](ledgr_roadmap.md#indicator-numerics) and
+[shared certification tests](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-certification)
+have moved into release planning. How often do exact ties, flat prices
+or zero-volume stretches change decisions in real research universes?
+Which near-zero denominators warrant a higher-precision reference?
+Would sampled isolated-window checks on production runs catch enough
+additional failures to justify their cost on large sweeps?
+
+<a id="h120"></a>
+### 2026-12-22 [adapters] Finding and maintaining companion packages
+
+After `ledgr.crypto2`, which integrations would users install and upgrade
+independently? Compare a worked example with a separate solver, model
+framework or visualisation package. Look for actual reuse, heavy optional
+dependencies and distinct release cycles. Keep selection diagnostics close
+to the evidence they need while the public interface is unsettled.
+
+The [indicator decision](ledgr_roadmap.md#c10-indicators) keeps certification
+and both adapters in core. Would independent demand justify a technical
+analysis companion for visual comparison, signal recipes or ML feature
+sets? Try a worked example using only public ledgr calls. Revisit external
+backend registration only if a real integration needs it and can preserve
+certification, provenance and replay across package versions.
+
+Could one ecosystem page link tasks to compatible package versions,
+installation instructions and runnable examples across pkgdown sites?
+Try consistent naming and navigation before adding a metapackage. The
+[C10 decision](ledgr_roadmap.md#companion-boundary) owns the dependency
+direction and graduation rules.
+
+<a id="h119"></a>
+### 2026-12-22 [ux] A Quarto book and reusable research examples
+
+Once several stages of the [equity example](ledgr_roadmap.md#research-series)
+are stable, would readers benefit from a separate Quarto book on reproducible
+investment research in R? The factor workflow offers a useful point to
+reassess. Explore a progression from point-in-time inputs to portfolio
+construction, selection bias, held-out evaluation and model provenance.
+
+Could a versioned examples repository serve articles, chapters and larger
+experiments without duplicating package tutorials? Try one small standalone
+case that runs with public data or a synthetic fixture. Link the explanation
+to a pinned revision and distinguish package calls from project helpers,
+as in the [ML4T book guide](https://www.ml4trading.io/docs/backtest/book-guide/).
+Keep essential teaching available offline even if the book never appears.
+
+Where would [Diátaxis within pkgdown](ledgr_roadmap.md#teaching-scope)
+stop working for readers? Try the task links across [companion sites](#h120)
+first. If people still lose the path between packages or follow examples
+for incompatible versions, would a separate Quarto portal with versioned
+guides help? Could interactive cases let readers vary an assumption and
+inspect a changed fill or rank? Weigh the teaching benefit against keeping
+examples in sync. Keep package reference with each release and preserve a
+runnable offline path.
+
+<a id="h118"></a>
+### 2026-12-22 [execution] Economic maturity and selective native acceleration
+
+Which operations stay stable as ledgr adds short selling, leverage,
+outstanding orders, intraday execution, corporate actions or new asset
+classes? Could lot arithmetic, valuation, ordered cash scans, affordability
+checks or reconciliation be accelerated independently of the policies
+that supply their inputs?
+
+Would the time saved after data transfers justify ongoing verification?
+Could a new capability narrow an accelerator's use, or make it worth
+retiring, while the same fold continues to work in canonical R? The
+[former spot-FIFO implementation](horizon_archive.md#open-036) required
+changes across eleven R files and assertions across eight test files.
+
+See [H094](#h094) for generation from R, [H077](#h077) for combining
+planning and application, [H117](#h117) for shared preparation and the
+[compiled execution route](rfc/README.md#compiled-execution-envelope)
+for any implementation proposal.
+
+<a id="h117"></a>
+### 2026-12-22 [execution] Shared preparation and partial batching across independent books
+
+How much repeated work can independent books avoid while retaining
+strategy-first execution, the existing strategy API and one economic fold?
+
+Which preparation steps, causal market inputs, feature projections and
+valuation facts can candidates share with only one portfolio live per
+worker? If numerical operations still dominate, could the same stage
+implementation serve one book and several while preserving callback order,
+candidate-local state, RNG and exact evidence reconstruction?
+
+[WS3 and WS9b](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-43) provide
+the measurement route. The [parked sweep architecture seed](rfc/README.md#sweep-architecture)
+covers any future design decision. See [H089](#h089) for repeated episodes
+and [H104](#h104) for incremental stage results. Use a prepared grid to
+assess batching. [H007](#h007) covers repeated independent calls and
+the extra evidence a durable book retains.
+
+<a id="h116"></a>
+### 2026-12-22 [ux] Additional teaching plots
+
+Which illustrations would replace a table or paragraph and help a reader
+predict a result? Revisit close-to-open timing, smooth and noisy paths
+for the K-Ratio, in-sample rank by segment for PBO, SMA warmup, a session
+timeline and targets before and after risk steps. Check what the
+[retained examples](ledgr_roadmap.md#teaching-scope) already explain
+before adding figures.
+
+<a id="h114"></a>
+### 2026-12-22 [execution] Extract terminal publication after the fold
+
+Which local aliases, callbacks, counters or fill offsets still complicate
+ownership after the [M1 review](ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit)?
+Could simplifying stop handling preserve each stage's evidence and
+counting rules without extra work on successful pulses?
+
+**Partly promoted, 2026-12-22.** [Revision 42](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-42)
+returns the [terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike)
+to v0.3.0. The experiment asks whether a publisher can consume completed
+records once without copying whole buffers or retaining the hashed frame.
+Shipping the extraction remains optional. [H104](#h104) concerns work
+on each pulse. Can [H007](#h007) use the publication measurements to
+separate diagnostic construction, durable writes and verification from
+work repeated earlier in the run?
+
+<a id="h113"></a>
+### 2026-12-22 [infrastructure] Detecting changes to the public R interface
+
+Once particular interfaces are declared stable, would a small reviewed
+[compatibility snapshot](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/compatibility/test_stable_boundary.py)
+of exports, formal arguments, defaults and promised result columns and
+types make accidental changes visible? Which observable conditions
+deserve the same treatment? Could a deliberate change show its rationale
+beside the diff while leaving internal helpers and incidental print
+formatting free to change? Preserve the [pre-CRAN policy](rfc_cycle.md#pre-cran-compatibility-policy)
+and keep file migration promises separate.
+
+<a id="h112"></a>
+### 2026-12-22 [execution] Positions and pending trades across corporate actions
+
+[Recipient settlement](ledgr_roadmap.md#equity-continuity) covers
+entitlements and holdings. How should those rules extend to outstanding
+orders once an [order lifecycle](rfc/README.md#oms-order-lifecycle) exists?
+
+For a future share-changing action between the decision close and the
+next open, which quantities, pending instructions, lot bases and marks
+change together? Could a small table of [action sequences](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/test_corporate_actions.py)
+cover a split, a distribution and a merger, including entitlement dates,
+cash in lieu and a stale mark whose age must survive a unit change?
+Compare continuous execution, carried state and replay while preserving
+what was known at each decision.
+
+If the second of two simultaneous actions fails, could a retry reveal a
+partial update or double credit? [H076](#h076) asks how prices are stored.
+This question concerns transitions in the account.
+
+<a id="h111"></a>
+### 2026-12-22 [infrastructure] Generated tests for accounting and causality
+
+Which [accounting properties](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/property/test_pnl_invariants.py)
+could small, seeded trade sequences check independently of the fold?
+Try opening lots, partial FIFO closes, fractional quantities and fees.
+Compare cash, remaining basis and realised P&L with simple arithmetic.
+Could failures be reduced to a small replayable example with the seed
+and inputs preserved?
+
+Where should reordering instruments or scaling capital and quantities
+preserve results? Exclude order-dependent cash allocation, rounding and
+fixed costs where they break the premise. Could changing only later
+bars reveal a change to an earlier decision? Compare a committed run,
+reopened evidence and a matching sweep on shared outputs, including
+cases with actual fills.
+
+<a id="h110"></a>
+### 2026-12-22 [research] Reuse verified evidence within one operation
+
+The [v0.3.0 checks](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation)
+cover candidate order and panel provenance. Unless integrated measurements
+show material cost from repeated validation, the
+[filter experiment](https://github.com/blechturm/ledgr/blob/899403b8873e5a9bdb84a1ec25aa4fce482cde46/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation)
+stays here. Could one preparation per `ledgr_sweep_filter()` call reduce
+hashes, serializations and candidate scans while preserving ordered
+results, refusals and provenance? Where else would reuse save work?
+Could retained equity and trades share candidate row boundaries?
+Could DSR pass its verified panel directly to clustering while preserving
+each diagnostic's own sample limits, numerical checks and errors?
+
+For walk-forward research, could fold payloads use already checked fields,
+task construction consume normalized seeds and candidate extraction reuse
+the selected run verified in the same consistent database read? Keep
+checks on new windows, scores, worker inputs and every linked run. A new
+public call or store read needs fresh verification. Avoid shared caches
+and public switches that bypass validation.
+
+During [run preparation](#h007), which verified store metadata can a
+helper receive directly while the same consistent read remains valid?
+Where must a change of connection, transaction or source invalidate it?
+Keep this question separate from the filter experiment above.
 
 <a id="h109"></a>
 ### 2026-12-21 [research] External feedback and university teaching
@@ -116,8 +332,9 @@ long-lived archives and [H107](#h107) for using a new vintage.
 <a id="h107"></a>
 ### 2026-12-21 [research] Re-evaluate old experiments on a new data vintage
 
-Could a researcher select a collection, resolve the latest eligible data
-once and create linked runs without changing old results? First reproduce
+[Comparing vintages](ledgr_roadmap.md#research-consolidation) remains
+conditional. Could a researcher select a collection, resolve the latest
+eligible data once and create linked runs without changing old results? First reproduce
 the original. Then hold code, parameters, warm-up, scoring interval and
 execution boundaries fixed against revised history. Show incompatible inputs
 and the first changed decision, fill or mark. Measure an extended window
@@ -125,6 +342,11 @@ separately. Selecting a new winner asks another question. A correction and
 an extra session can cancel in final equity. How would the comparison
 distinguish what the vendor supplied at the time from what a strategy
 could know at each pulse?
+
+The [v0.3.1 design](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-default)
+preserves the sealed input vintage. If a vendor silently edits or removes
+a row between downloads, can we bound when the change first appeared?
+When would retaining a history of captures justify the additional storage?
 
 <a id="h106"></a>
 ### 2026-12-21 [ux] Selective research export, import and consolidation
@@ -166,9 +388,9 @@ or moving economic decisions into the driver?
 The [Cut 27 experiments](../../dev/spikes/explicit_state/README.md)
 found repeated copies when passing the entire record through P5 or
 writing through grouped environments. The row-only alternative remains
-untested. It concerns work on every pulse, distinct from the
-[terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit)
-after the loop.
+untested. It concerns work on every pulse. The
+[terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike)
+examines publication once after the loop.
 
 <a id="h101"></a>
 <a id="2026-12-20-execution-deferred-portfolio-weight-execution"></a>
@@ -533,9 +755,9 @@ This entry authorizes no implementation.
 <a id="2026-11-04-research-snapshot-trial-accounting"></a>
 ### 2026-11-04 [research] Snapshot-scoped trial accounting and snapshot-chain holdout
 
-Should trials be counted across a snapshot or snapshot chain? [H038](#h038)
-first asks what constitutes one selection session and what recording changes
-are acceptable.
+The [conditional validation work](ledgr_roadmap.md#research-consolidation)
+raises a counting question. Should trials span snapshots, data revisions
+or a whole search? [H038](#h038) asks what constitutes one selection session.
 
 **2026-12-21 follow-up. PBO across experiments.** Suppose a researcher
 tries three ranking rules in separate sweeps, tests a hand-written variant
@@ -597,8 +819,23 @@ entry's session-identity framing.
 <a id="2026-11-03-execution-quickr-kernel-generator"></a>
 ### 2026-11-03 [execution] quickr as a build-time generator for numerical kernels
 
-Would generating numerical kernels at build time justify the toolchain and
-reproducibility costs? The spike supplies evidence only. The fold uses R FIFO.
+Could one readable R function serve as the independently executable oracle
+and the source for a generated native kernel? When a [measured need](#h118)
+arises, how would ahead-of-time generation during package development or
+build, runtime compilation and improvements in GNU R compare?
+
+Consider language restrictions, missing values, numerical equivalence,
+state ownership, debugging and reproducible builds across platforms.
+Would reduced source duplication justify compilation latency, generated
+code review and dependence on the toolchain? Compare whole calls. In the
+[quickr FIFO experiment](../../dev/spikes/lean_fifo/README.md#compiled-with-quickr)
+the larger workload took 7.5 microseconds per block for arithmetic alone,
+81 with the wrapper and 190 in lean R.
+
+Keep ordinary R independently runnable and avoid adopting a compiler's
+subset in advance. The [compiler experiments](../../dev/spikes/compiler-native-functions/REPORT.md)
+supply evidence only. The fold uses R FIFO and the existing decision
+against a new compiler dependency stands.
 
 <details>
 <summary>Original note (H094)</summary>
@@ -830,8 +1067,10 @@ This entry authorizes no API, RFC, article or release scope.
 ### 2026-10-21 [infrastructure] Execution extension guide after consolidation
 
 After the switch and subsequent changes, which extension practices are stable
-enough for a maintainer guide? Distinguish current invariants from earlier
-implementation notes.
+enough for a maintainer guide? Could the [M1 ownership table](ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit)
+explain where an extension may write and what survives a stop? Compare
+[ML4T’s ownership tests](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/contracts/test_broker_state_ownership.py).
+Which handoffs warrant behavioural examples as the fold evolves?
 
 <details>
 <summary>Original note (H079)</summary>
@@ -883,8 +1122,11 @@ or release scope.
 <a id="h076"></a>
 ### 2026-10-20 [data] Raw bars with point-in-time adjustment
 
-How should as-traded prices, splits and decision-time adjustments coexist?
-Exact stored prices do not undo retrospective split adjustment.
+[Fundamental ratios](ledgr_roadmap.md#pit-inputs) need compatible price
+and share units. [Recipient settlement](ledgr_roadmap.md#equity-continuity)
+also needs a consistent basis. When would either require as-traded bars
+and splits acting directly on positions? Exact stored prices alone do
+not undo retrospective adjustment.
 
 <details>
 <summary>Original note (H076)</summary>
@@ -1008,9 +1250,20 @@ side. This entry authorizes no adapter, API, data commitment or release scope.
 <a id="h007"></a>
 ### 2026-10-12 [execution] Close the gap between the committed run and the ephemeral sweep
 
-Would one store connection per composite call still help? Measure on the
-current fold with terminal writes. The old run versus compiled sweep timings no
-longer describe either path.
+What sets the minimum cost of a short, inspectable run? Use the
+[matched short runs](ledgr_v0_2_3_spec_packet/macro_plan.md#short-run-costs)
+to separate costs per public call and per book from work that grows with
+pulses, instruments, retained records or earlier books in the store.
+Which operations support explanations, recovery and verification?
+Which could we remove while preserving those guarantees?
+
+Could [reuse within an operation](#h110) reduce metadata queries or
+schema discovery? Would one connection per composite call still help
+once opens belonging to separate public calls are counted separately?
+What would a longer connection lifetime cost in isolation, safe store
+replacement and prompt closure? Leave changes to connection lifetime
+and storage design here. See [H114](#h114) for publication and
+[H117](#h117) for shared preparation across candidates.
 
 <details>
 <summary>Original note (H007)</summary>
@@ -1086,9 +1339,10 @@ or release commitment.
 <a id="h010"></a>
 ### 2026-10-10 [research] Durable factor and decision evidence
 
-Intent notes and stored outcomes explain an order. LFB-028 asks which factors,
-ranks, forecasts and intermediate allocations to retain. A general decision
-graph needs a provenance RFC.
+The [factor](ledgr_roadmap.md#factor-research) and [external prediction](ledgr_roadmap.md#external-predictions)
+workflows need bounded evidence of values used in a decision. Which
+intermediate allocations or transformations beyond those records would
+justify a general provenance RFC under LFB-028?
 
 **ML4T follow-up, 2026-12-20.**
 Could [recorded strategy values](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/docs/user-guide/results.md)
@@ -1096,6 +1350,14 @@ show which supplied prediction the strategy actually used, how it
 transformed and ranked it, and why an instrument was selected? Where do
 reference and intended weights diverge? Can a reader distinguish a
 missing value from a value that was never recorded?
+
+**strand follow-up, 2026-12-22.**
+How much of a sector exposure change came from selection, sizing,
+execution or a later change in prices or classifications? Compare
+[strand's optimisation summary](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/PortOpt.R#L441-L526)
+with its [end-of-day exposures](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/Simulation.R#L1056-L1110).
+When would those comparisons require intermediate values beyond the
+[reference allocation](rfc/rfc_portfolio_construction_v0_2_3_synthesis.md#factor-allocation)?
 
 <details>
 <summary>Original note (H010)</summary>
@@ -1141,6 +1403,15 @@ authorizes no API, schema, ticket or release commitment.
 A local budget cannot assign parts of one position to different mandates.
 Revisit ownership and attribution on a second real use case or a
 separate-capital accounting claim.
+
+**strand follow-up, 2026-12-22.**
+If several mandates hold the same security, how would joint optimisation
+respect each budget and allocate financing, costs and partial fills?
+In [strand's internal crossing](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/Simulation.R#L802-L891),
+opposing orders can transfer between sleeves. With orders of +1,000,
+−700 and +200 shares, only +500 reach the market. What transfer price
+and allocation rules reconcile gross and net exposures, cash and P&L
+to the account? Sweep candidates remain independent experiments.
 
 <details>
 <summary>Original note (H011)</summary>
@@ -1527,8 +1798,9 @@ its non-claims rather than imply a retrospective point-in-time guarantee.
 <a id="h021"></a>
 ### 2026-09-26 [research] Fitted imputers after the simple missingness policy
 
-Causal treatment and missingness evidence exist. A fitted imputer still needs a
-training boundary, fit identity and leakage tests when a workflow requires one.
+[Fitted preprocessing](ledgr_roadmap.md#ml-research) needs a training
+boundary. When may an imputer be reused across windows or candidates?
+How can a reader detect leakage from revised inputs or a later fit?
 
 <details>
 <summary>Original note (H021)</summary>
@@ -1646,6 +1918,13 @@ come only from accepted [comparison records](https://github.com/ml4t/backtest/bl
 Would deliberately corrupting a fill price, timestamp or holding break
 the corresponding check even if final equity still matched? ML4T could
 be an optional peer alongside the six already named.
+
+In `ledgr-bench`, would [negative controls](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/contracts/test_exact_validation_comparator.py)
+catch changed intent, a missing trade, a valuation gap or mismatched
+execution settings even when end values agree? Could publication refuse
+stale versions, changed input hashes and incomplete time coverage?
+Keep this separate from [WS3’s PMwR record](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35)
+and ledgr’s exact internal comparisons.
 
 <details>
 <summary>Original note (H024)</summary>
@@ -1824,9 +2103,11 @@ planned homes rather than entering this release.
 <a id="h028"></a>
 ### 2026-06-14 [architecture] General ML-strategy preparedness (QRF ranking as the motivating spike)
 
-Can a ranking model reproduce fits across delayed labels, embargoes, refits and
-inference? Causal panels and candidate selection provide inputs. See H039 for
-the general model lifecycle.
+Can a long-only ranking model reproduce selections from both
+[imported predictions](ledgr_roadmap.md#external-predictions) and a
+[reconstructed fit](ledgr_roadmap.md#ml-research)? Which additional
+assumptions would the original long-short example need under the
+[shorting contract](rfc/README.md#shorting-leverage-contract)?
 
 **ML4T follow-up, 2026-12-20.**
 Can a [prepared score panel](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/test_prepared_features.py)
@@ -2128,6 +2409,14 @@ Non-commitments:
 
 Ordinary R can optimize in a strategy with a selective budget. How should
 shared helpers, solver adapters and risk steps divide that work?
+
+**strand follow-up, 2026-12-22.**
+Which parts of a [constrained factor allocation](rfc/rfc_portfolio_construction_v0_2_3_synthesis.md#factor-allocation)
+would a second strategy reuse? Could two solvers consume the same
+[budget and current weights](rfc/README.md#portfolio-construction) while
+reporting their own feasibility and tolerance evidence? Compare
+[strand's linear objective](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/PortOpt.R#L583-L597)
+and the [constraint question](#h042).
 
 <details>
 <summary>Original note (H032)</summary>
@@ -2509,9 +2798,11 @@ such an archive possible later.
 <a id="h039"></a>
 ### 2026-06-09 [research] ML-first capability shape for v0.2.x
 
-Causal history is available. Model-artifact identity, fitting hooks, prediction
-vintages and label checks still need a concrete learning workflow. H028
-supplies a ranking case.
+[Imported predictions](ledgr_roadmap.md#external-predictions) bind
+external model identity. [Managed fits](ledgr_roadmap.md#ml-research)
+add persistence and refitting. What artifacts and environment evidence
+must travel with a run to reproduce inference across machines? Which
+failures should invalidate a fit or prevent its reuse? See [H028](#h028).
 
 <details>
 <summary>Original note (H039)</summary>
@@ -2678,8 +2969,18 @@ Non-commitments:
 <a id="h041"></a>
 ### 2026-06-09 [research] Cross-sectional indicators are a v0.2.x capability cluster
 
-Strategies can rank across a causal panel. A reusable cross-sectional indicator
-still needs universe, refit, dependency, seed and artifact semantics.
+The [factor workflow](ledgr_roadmap.md#factor-research) covers ranks,
+eligibility and reusable panels. What dependency, seed and artifact
+semantics would a learned cross-sectional transform require beyond
+these deterministic operations?
+
+**strand follow-up, 2026-12-22.**
+How sensitive are selections to near ties after
+[residualisation and rank normalisation](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/utilities.R#L324-L467)?
+Would [input statistics](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/CrossSection.R#L199-L235)
+help distinguish signal decay from a mapping change or a batch of revised
+filings? Compare rank persistence on common names with changes in coverage
+and quantile membership.
 
 <details>
 <summary>Original note (H041)</summary>
@@ -2785,6 +3086,15 @@ Non-commitments:
 Which additional portfolio constraints belong in a risk chain or solver?
 Long-only and maximum-weight steps exist. Short or leveraged helpers require
 their own contract.
+
+**strand follow-up, 2026-12-22.**
+A sector starts at 24% against a 20% cap and the maximum sale today
+reduces exposure by one percentage point. Should the strategy refuse,
+preserve the book, require improvement or permit a declared relaxation?
+Compare [strand's relaxation rule](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/PortOpt.R#L1242-L1281).
+Which constraints must remain hard? Could a reader recover the original
+and relaxed bounds, starting exposure, proposed weights, solver outcome
+and realised exposure, including [liquidity effects](#h058)?
 
 <details>
 <summary>Original note (H042)</summary>
@@ -3356,9 +3666,19 @@ boundary: immutable snapshots for replay, append-only logs for live observation.
 <a id="h052"></a>
 ### 2026-05-26 [data] External point-in-time regressor snapshots
 
-Dated market facts and history do not supply a general vintage-aware regressor
-store. Revisit publication, revision and as-of lookup when a real external
-series is needed.
+[PIT correctness by default](ledgr_roadmap.md#pit-inputs) for numeric
+observations now belongs to the [External Data RFC](rfc/README.md#instrument-master-data),
+independently of CRAN. Which market-level series fit the same rules?
+Would survey forecasts, coded categories or sparse events need different
+observation axes, revision rules or missing-value evidence?
+
+**ML4T follow-up, 2026-12-22.**
+[Auxiliary data tests](https://github.com/ml4t/backtest/blob/7c9b04fe1b256042b4fa04f1c791d088cc563609/tests/test_runtime_auxiliary.py)
+separate publication from eligibility. If an analyst withdraws coverage
+and another later resumes it, what evidence links the two series? For a
+macro release with several estimates, should a researcher be able to ask
+for the initial estimate even after revisions? How much archived
+[acquisition history](#h107) would support that claim?
 
 **ML4T follow-up, 2026-12-20.**
 For each instrument and observation, which vintage was published by the
@@ -3663,6 +3983,15 @@ per instrument and bar? If available volume cuts the quantity, how should
 [quantity-dependent impact and fees](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/test_final_execution_affordability.py)
 be recomputed before checking cash? Can the evidence separate a liquidity
 constraint from an affordability refusal?
+
+**strand follow-up, 2026-12-22.**
+How should a strategy limit positions and orders using
+[average daily volume known at the decision](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/PortOpt.R#L875-L935)?
+How much can actually fill under an execution interval's
+[participation cap](https://github.com/strand-tech/strand/blob/5a3459e47c953d22d63d47ce9e829951f9ca3c96/R/Simulation.R#L802-L825)?
+Can a reader separate forecast error, shared volume consumption, price
+movement and the effect of a [relaxed constraint](#h042) without exposing
+future volume to the strategy?
 
 <details>
 <summary>Original note (H058)</summary>
@@ -5001,6 +5330,14 @@ These exact headings preserve links into bodies moved to
 authority. Earlier redirects record the destination at the time of the
 move. Consult the [classification](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#classification-table)
 for present routes, including the later peer study and CRAN tiering decision.
+
+<a id="h115"></a>
+### 2026-12-22 [ux] Inspection and reporting beyond the six workflows
+
+Promoted to [WS11a](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting).
+[Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41) restores
+the package-wide audit for v0.3.0. The [inspection API RFC](rfc/README.md#inspection-reporting-api)
+depends on the findings. [Original note](horizon_archive.md#v030-h115).
 
 <a id="h095"></a>
 <a id="2026-11-03-ux-showcase-exact-decision-explanations"></a>

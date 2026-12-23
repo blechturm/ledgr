@@ -19,8 +19,33 @@ and adds a recorded PMwR slice to WS3.
 scope and reusable R functions in WS11–13.
 [Revision 37](#revision-37) adds the package-wide inspection and reporting
 UX audit to WS11 and its teaching follow-up to WS12.
-[Revision 38](#revision-38) records the helper decisions and the requirement
-to prevent speed regressions in Cut 52.
+[Revision 38](#revision-38) adds two research evidence checks and a
+measurement spike to M1.
+[Revision 39](#revision-39) adds README verification and explicit fold
+state ownership to M1.
+[Revision 40](#revision-40) froze scope, narrowed WS11 and M1,
+deferred nonessential plots and retained the blog migration.
+[Revision 41](#revision-41) restores the full WS11 inspection and
+reporting audit.
+[Revision 42](#revision-42) restores the terminal publication spike to M1.
+[Revision 43](#revision-43) clarifies sweep measurements and the parked
+architecture questions within the existing freeze.
+[Revision 44](#revision-44) removes external publishing from release
+criteria and keeps package teaching in WS12.
+[Revision 45](#revision-45) adds the certified TTR corrections to stage D.
+[Revision 46](#revision-46) extends that work to built-ins and additional
+TTR forms after paired histories changed trades.
+[Revision 47](#revision-47) adopts Diátaxis within R2 and WS12.
+[Revision 48](#revision-48) separates the cost of retaining research
+evidence from avoidable work in short runs.
+[Revision 49](#revision-49) sets the tone for the existing WS12 introduction.
+
+<a id="pit-scheduling"></a>
+
+**Scheduling clarification, 2026-12-22.** The maintainer's
+[observable-data amendment](../rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-scheduling)
+changes only the later release sequence. For v0.3.0 apply the separate
+[teaching amendment](#revision-44).
 See the [release criteria](#7-release-definition-of-done).
 
 Keep `ledgr_v0_2_3_spec_packet/`, `packet: "v0.2.3"`, the RFC and evidence
@@ -173,8 +198,48 @@ decision and keeps portability and reusable helpers in v0.3.0.
 
 [Revision 37](#revision-37) (2026-12-21) adds the inspection audit before
 the public API is frozen.
-[Revision 38](#revision-38) (2026-12-22) records the accepted helper design
-and the Cut 52 performance requirement.
+
+[Revision 38](#revision-38) (2026-12-22) places the
+[research evidence checks and measurement spike](#research-validation)
+in stage D before integrated measurement.
+
+[Revision 39](#revision-39) (2026-12-22) makes the
+[README checks](#readme-execution-checks) and
+[fold state ownership table](#fold-state-audit) part of the stage D audit.
+
+[Revision 40](#revision-40) (2026-12-22) applies the
+[scope freeze](../ledgr_roadmap.md#scope-freeze) to the remaining work
+and release criteria.
+
+[Revision 41](#revision-41) (2026-12-22) restores the
+[package-wide inspection and reporting audit](#ws11-inspection-reporting)
+to stage D.
+
+[Revision 42](#revision-42) (2026-12-22) restores the
+[terminal publication spike](#terminal-publication-spike) before the
+integrated WS3 and WS9 measurements.
+
+[Revision 43](#revision-43) (2026-12-22) separates repeated candidate
+work in WS3 from job dispatch in WS9b and refines the
+[sweep architecture seed](#sweep-architecture-seed).
+
+[Revision 44](#revision-44) (2026-12-22) separates package documentation
+from the timing of the three essay moves and other outreach.
+
+[Revision 45](#revision-45) (2026-12-22) admits four existing TTR families
+under the correctness exception. Wider certification stays in v0.3.1.
+
+[Revision 46](#revision-46) (2026-12-22) adds bounded-window regressions,
+scalar equivalence and a focused rolling calculation study to stage D.
+
+[Revision 47](#revision-47) (2026-12-22) clarifies page roles and installed
+discovery in the existing stage E pass. Scope and order stay fixed.
+
+[Revision 48](#revision-48) (2026-12-23) connects the M1 lifecycle review
+to the existing WS3 and WS9 comparison against v0.2.2.
+
+[Revision 49](#revision-49) (2026-12-23) applies the same descriptive
+opening to the README and pkgdown homepage during stage E.
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
@@ -316,14 +381,24 @@ a cut is accepted, `tickets.yml` alone sequences it. Inventory IDs (C1, X3,
 following order governs the remaining work. The letters group outcomes
 and do not allocate ticket or workstream numbers.
 
+**Scope frozen, 2026-12-22.** Finish the work below. Under the
+[roadmap](../ledgr_roadmap.md#scope-freeze), an addition must address a
+demonstrated correctness or data-integrity defect, a material obstacle
+to one of the six research tasks, or a requirement for reliable
+certification or publication. Record the evidence and smallest remedy
+in the existing review. Other findings go to [Horizon](../horizon.md#open)
+or a later release. The [full inspection audit](#revision-41) and the
+[terminal publication spike](#revision-42) are in scope. The product
+freeze still follows stage C.
+
 | Stage | Work and exit condition |
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks. [Cut 51](tickets.yml) delivered the [portability repair](#ws11-portability). WS90 repeated the local handoff with helpers. Close [Cut 52](tickets.yml) against the [helper design](#ws11-helpers) and its speed and memory gates. Complete the [inspection and reporting audit](#ws11-inspection-reporting), decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
-| C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. Run [revision 35](#revision-35)'s PMwR slice with these measurements and again on the frozen build. |
+| D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). Close [Cut 52](tickets.yml) on [reusable helpers](#ws11-helpers) under the [speed rule](#cut-52-speed) and memory gate. WS90 repeated the [Cut 51 handoff](#ws11-portability) locally. Close the [indicator numerical correctness work](#revision-46). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
+| C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, including [short independent runs](#short-run-costs). Settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
-| E. Documentation, onboarding and marketing | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute the handoff and helper examples and obtain the maintainer's cold read. |
+| E. Documentation and onboarding | Start R2 and roxygen work early. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
 | F. Certification and publication | Prepare WS13 alongside B-D. After integrated evidence and E, rehearse end to end. Reserve the final cut for candidate preparation, certification and maintainer-approved promotion. |
 
 A finding that changes the product returns to its owning cut. Refresh
@@ -423,10 +498,62 @@ Cut 27. Use matched builds for ratios. Preserve the earlier records.
   Record dispatch, computation, collection and retained output separately.
   Preserve strategy-first execution. Repeated one-candidate sessions answer
   a different question from a grid.
+- On representative cells of those grids, profile one worker to separate
+  sweep preparation, candidate initialisation, P1 market and valuation
+  work, context construction, strategy calls, portfolio transitions and
+  accounting, and diagnostic and result construction. Distinguish work
+  done once, once per distinct input and once per candidate. Use phase
+  clocks and operation counts alongside uninstrumented wall times.
+  [Cut 41, A-27](../../../dev/bench/v0_2_3_cut41_reading_removals/reading/reading_pass_list.md#2-for-the-sweep-architecture-rfc)
+  attributed 10.4 of 25.7 seconds to P1 on one three-candidate workload.
+  Separate the shareable part from book-dependent work where measurable.
+  Record any unresolved share. P1 time alone cannot establish potential savings.
 - Share workloads with WS9, report wall time and process peaks together,
   and refresh affected records after changes. Keep the protocol and
   comparison labels in the [benchmark manual](../manual/benchmark_methodology.qmd)
   current when clocks or labels change.
+
+<a id="short-run-costs"></a>
+
+**Short independent runs (stage C).** Include `12x90_N100` in the
+matched comparison of installed v0.2.2 and the retained build. Use the
+shared timing harness and [revision 35](#revision-35)'s workload and
+clock boundaries. Verify equivalent inputs, decisions, fills and balances.
+Time 100 independent durable books with distinct IDs on one reusable
+preparation per arm. Materialize fills, cash, holdings and equity inside
+both clocks. Report cold and warm elapsed times, variation, milliseconds
+per book and peak memory.
+Keep the peer record separate.
+
+Distinguish these books from 100 separate one-candidate sweeps and the
+existing grid of 100 candidates on one prepared experiment. Describe
+what each retains. The elapsed difference between workflows with
+different outputs cannot isolate the cost of durability.
+
+Profile separately from uninstrumented timings. Compare early and late
+books and repeat with a fresh store in a warm process to distinguish
+store growth from warm-up. Attribute the **difference between versions**
+as well as total time per book.
+
+- Time store open and checks, history preparation, registration and
+  resume, P1–P5, terminal publication, result reads and close. Count
+  queries and appends. Measure transactions and checkpoints separately
+  where possible.
+- Record rows by evidence category and average persisted bytes per book
+  estimated from store growth at comparable checkpoints. Describe any
+  differences in coverage, including diagnostics and provenance. Report
+  construction, persistence and integrity verification time separately.
+- Identify repeated work within each phase. Count it as avoidable only
+  where the same evidence and guarantees can be preserved. Report
+  overlaps and unresolved costs explicitly. A phase total or a repeated
+  query count alone cannot establish savings.
+
+Assess the effect on [research tasks](../ledgr_roadmap.md#research-ux-completion),
+especially editing a strategy, running it and inspecting a trade. Apply
+[rule 16](#1-planning-rules) before certification. For a material miss,
+record the cause, user impact and correction with repeat measurements,
+or the maintainer's explicit disposition of the residual cost. Route
+deferred work to [H007](../horizon.md#h007).
 
 The [separate peer project](../rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes)
 owns peer provisioning, the full post-consolidation reruns, authoring
@@ -721,7 +848,10 @@ belong here.
   with the current preparation, retrieval and validation evidence. State
   what stays in R, when DuckDB work is justified, and how parity, identity
   and refusal behavior will be checked. No broad migration follows from
-  this decision alone.
+  this decision alone. Use [WS3's short runs](#short-run-costs) to
+  assess repeated metadata reads, schema discovery on small appends,
+  transactions and checkpoints as the store grows. Identify which
+  operations protect durability or integrity and which duplicate work.
 - **WS9b.** On the WS3 workloads measure phase peaks for the parent and
   concurrent workers, including private commit and working set. Verify
   chunk-bounded result reconstruction, large cold reads, worker parity,
@@ -729,14 +859,34 @@ belong here.
   counts, workload sizes, limits and practical worker guidance. Apply the
   [paired H1 gate and shared-memory trigger](../contracts.md#contract-verification-release-gates)
   where required. A four-worker measurement alone does not extend support.
-- Measure staging and dispatch before deciding on daemon reuse across
-  folds (H9), candidate batching or a default change. Retain the current
-  architecture unless a material residual justifies a separate decision
-  and cut. A default change requires Type 2 review. Preserve candidate
-  isolation, failure handling and the existing dispatcher. Weigh any
-  dispatch saving against additional live memory and rerun affected cells.
-  The [batching spike](../../../dev/spikes/pulse-first-batch/) found a
-  saving from batching and none from pulse-first execution.
+- Separate worker start-up across folds (H9, daemon reuse), replication
+  of immutable inputs at staging (H1) and dispatch per job. If dispatch
+  has no material effect on WS3 wall time, record that finding and skip
+  the job-size comparison.
+- Where dispatch is material, compare the current one-candidate job with
+  4 and 16 candidates per `mirai` job. Include 64 only where enough jobs
+  remain to use the workers. Hold the grid, worker count, staging and
+  retention fixed. Within each job call the existing candidate evaluator
+  sequentially, with one live fold per worker. Keep strategy-first order
+  and avoid forced garbage collection per job.
+- For that comparison record wall time, candidates per second, parent and
+  worker private peaks, worker utilisation and the spread of finish times.
+  Check exact results and RNG equivalence, grid order, isolation, attribution
+  of warnings and failures on mixed-success jobs, and discard-all interruption
+  with worker cleanup. Weigh dispatch savings against memory and idle time.
+  Retain the existing dispatcher and defaults. Any production change
+  requires a material residual, a separate decision and a cut under the
+  [scope freeze](../ledgr_roadmap.md#scope-freeze). A default change
+  requires Type 2 review. Rerun affected cells after changes.
+- The [historical spike](../../../dev/spikes/pulse-first-batch/REPORT.md)
+  found workload-dependent gains from shared pulse preparation and larger
+  jobs. Pulse-first execution missed its integration threshold. The
+  [harness](../../../dev/spikes/pulse-first-batch/benchmarks/run-benchmarks.R#L57-L65)
+  used pulse-first execution at every width and the
+  [worker](../../../dev/spikes/pulse-first-batch/R/parallel.R#L71-L87)
+  forced garbage collection twice per job. Changing width also changed
+  market reuse and collection frequency. The dispatch saving alone remains
+  unmeasured on the retained fold.
 
 **Prior measurements and routing**
 
@@ -750,6 +900,7 @@ belong here.
   inputs at two, four and, where feasible, eight workers with enough
   candidates to use them. Check private peaks, shared pages, elapsed time,
   materialisation during lookup, interruption cleanup and exact results.
+  Stop at the existing feasibility comparison and worker guidance.
   No dependency, support or default change is authorised.
 - **Inspection (same decision).** WS9a investigates repeated preparation
   of availability data and selective retrieval. WS9b measures cold and
@@ -1034,6 +1185,13 @@ on 2026-12-22. The RFC is closed. Verified empty-prefix recovery returns
 opening positions and empty series. Draw coordinates use strategy and feature
 parameters and exclude wrapper quantities. Count `ledgr_sweep_strategy()` in WS11b.
 
+<a id="cut-52-speed"></a>
+
+**Cut 52 performance requirement.** The maintainer requires no speed
+regressions in this work. [Cut 52](tickets.yml) retains the 1.000 target and uses
+measured noise for each comparable operation. Investigate every slowdown and block any confirmed regression.
+Rule 16 continues to govern other work.
+
 [Cut 52](tickets.yml) revision 3 was accepted on 2026-12-22 and paused
 after [WS85 round 1](ws85_close_review.md). The maintainer accepted the
 [reproducibility decision](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)
@@ -1114,8 +1272,10 @@ identical economics for unchanged inputs and code. Neither inspection nor
 reopening may execute user code. No wholesale environment capture.
 
 - **WS11b.** Use H4 to settle the core and sister-package boundary (C10)
-  and cut justified export repairs (H1). Keep the one-way public API
-  boundary for private adapters. The boundary decision moves no code.
+  and cut only export repairs (H1) justified under the scope freeze.
+  Keep the one-way public API boundary for private adapters. Include
+  [companion compatibility and discovery](../ledgr_roadmap.md#companion-boundary)
+  in the same ADR. The decision moves no code and requires no package launch.
   Defer the export-tier mechanism and rollout (C9) to the CRAN decision.
 
 ### WS12. Documentation and debt (R2, M1, M5, M7, H5b, U1, M6)
@@ -1127,6 +1287,40 @@ collation (H5b) before regenerating help. Credit existing work in the
 defensive-code and complexity audit (M1), including tolerances, store-open
 retry and large tests. Complete any product corrections before the freeze.
 
+**M1 run lifecycle review (stage D).** Trace a fresh book from registration
+through execution alongside a restart. Check when a restart needs to reset
+diagnostic summaries and whether a fresh book repeats registration's
+initialization. Trace repeated store marker reads within one operation.
+Identify which checks protect a new trust boundary. Pass the counts
+and [publication measurements](#terminal-publication-spike)
+to [WS3](#short-run-costs) without widening the extraction spike.
+Preserve recovery after interruption, atomic writes, corruption detection
+and independent verification on new calls and store reads.
+
+<a id="readme-execution-checks"></a>
+
+**M1 README verification (stage D).** Check the two fixed-basket claims
+in [README.Rmd](../../../README.Rmd) against the installed candidate and
+the [execution contract](../contracts.md#contract-availability-targets).
+Use `ledgr_snapshot_from_df()`, `ledgr_experiment()` and `ledgr_run()`.
+Repeat each case with equivalent declared sessions. Start flat with
+known cash, one tradable instrument, a valid next open, zero costs and
+no risk steps. Return literal named quantities so sizing cannot mask
+either result. Show that a funded purchase fills as a control.
+
+- Request a new short. Expect `ledgr_short_exposure_unsupported` before
+  any fill on that pulse.
+- Separately request a purchase costing more than the available cash.
+  Expect `no_fill` with `insufficient_cash`, unchanged cash and holdings,
+  and the corresponding count in `ledgr_run_completion()`.
+
+Record the candidate, inputs, observed error or decision and what can be
+reopened for each case. Distinguish a failed run from a rejected fill.
+If the prose is stale, correct the source and regenerate
+[README.md](../../../README.md). If behaviour conflicts with the contract,
+route the defect for review, add regression coverage and repeat the probes
+before freeze. Use these results for the stage E site check.
+
 <a id="fold-state-audit"></a>
 
 **M1 fold state audit (stage D).** Keep the
@@ -1134,25 +1328,34 @@ retry and large tests. Complete any product corrections before the freeze.
 and the fold’s ownership of run-long buffers. The
 [Cut 27 experiments](../../../dev/spikes/explicit_state/README.md)
 found repeated copies when stages passed those buffers in a list or
-updated them through environment fields. Review the following candidates
-against the current [fold](../../../R/fold-loop.R).
+updated them through environment fields. Bound this review to ownership
+and handoffs in the current [fold](../../../R/fold-loop.R).
 
 - Adapt the [stage analysis](../../../dev/lean_core/parity/stage_state.R)
-  to the production envelope. Refresh the stage headers from a map of
-  reads and writes, including conditional reads, calls through local
-  helpers and mutations of environment fields. Use it for development
-  review only. Keep source inspection out of the product test suite.
-- Check whether the local aliases `pre_events` and `retains`, the empty
-  `tick()` callback and its plumbing, and the `n_committed` counter can
-  be removed. Preserve the sink’s entry events, capacity checks and the
-  point at which P5 commits fills before reconciliation.
-- Consider sharing the exceptional stop handling in P1–P3. Keep each
-  stage’s evidence and preserve the [counting rules](../contracts.md#contract-execution-fold-core).
-  A P1 stop precedes the equity row and does not count as processed.
-  P2 and P3 stops count. Add no call on successful pulses.
-- Measure whether the cumulative fill offsets in `loop_layout()` can
-  replace `hd_fill_start` for both explicit and implicit fill sequences.
-  Check exact ordering across empty pulses and publication batches.
+  to the production envelope. Record a compact ownership table from
+  initialisation through P1–P5 and terminal publication. For each state
+  group, name its owner, authoritative value, derived views, permitted
+  writers by phase, readers and handoff invariant. Cover the lot book,
+  positions and cash, entitlements and settlements, marks and equity,
+  declared strategy state, fill and rejection buffers, diagnostics and
+  progress counters.
+- Compare that table with actual writes, including `<<-`, conditional
+  paths, local helpers and environment fields. For example, trace how P1
+  installs settled balances and P4 updates the book, refreshes affected
+  positions from `book$net_by_inst` and applies fill cash flows. Explain
+  shared writes by phase, resolve unexpected writers and refresh the
+  stage headers. Keep the table and source inspection in development
+  review. Add no runtime ownership layer or source-based product tests.
+- Record which writes survive each stop. Under the
+  [counting rules](../contracts.md#contract-execution-fold-core), a P1
+  stop precedes the equity row and does not count as processed. P2 and
+  P3 stops count. Distinguish exceptions that roll back the transaction.
+
+Record the table and disposition of unexpected writes. Use the ownership
+map to identify which completed records publication needs. Other fold
+cleanup remains in [H114](../horizon.md#h114).
+
+<a id="terminal-publication-spike"></a>
 
 **Terminal publication spike (stage D, v0.3.0).** Can publication leave
 the shared execution frame without changing results or costing time or
@@ -1179,6 +1382,43 @@ A green result can inform a separately reviewed cut. Any product change
 needs accepted tickets and the applicable parity and performance checks
 before the integrated measurements.
 [H104](../horizon.md#h104) keeps incremental stage results separate.
+
+<a id="research-validation"></a>
+
+**M1 research evidence checks (stage D, v0.3.0).**
+Resolve two open correctness questions independently of timing. Both
+come from source inspection. Neither has a recorded reproduction yet.
+
+1. **Panel candidate order.** Starting with a valid two-candidate panel,
+   change only `candidate_ids` (swap the IDs), leaving matrix columns,
+   labels and hash intact. Does a public diagnostic accept contradictory
+   IDs or report a statistic against the wrong candidate? Trace
+   [panel validation](../../../R/sweep-retention.R) and check an unchanged
+   panel and a legitimate reordered subset as controls. Require agreement
+   with the ordered matrix columns at entry.
+2. **Mixed diagnostic sources.** Change only a later summary row's
+   `panel_hash` to a different valid panel's hash. Can
+   [a diagnostic threshold](../../../R/business-objective.R) record the
+   first hash and pass [filtering](../../../R/sweep-filter.R) against
+   that first panel? Exercise DSR and minimum track record, including
+   missing hashes and a valid single-source control. Require one
+   non-empty, non-missing panel identity across the rows before taking
+   the snapshot. Keep the separate comparison with the sweep's actual panel.
+
+Record the public calls and observed results for each question. For a
+confirmed defect, add a failing regression case and route the smallest
+correction through a reviewed cut before freeze. Otherwise record what
+rules it out or what remains unresolved. Preserve the [panel identity
+definition](../contracts.md#contract-result-return-panels) and
+[objective provenance](../contracts.md#contract-result-business-objectives).
+Repeat affected measurements on the corrected build.
+
+Record a verdict for each correctness question in M1. Defer the
+[filter validation experiment](../horizon.md#h110). Revisit it in v0.3.0
+only if integrated WS3 or WS9 evidence shows material time or memory
+cost from repeated validation. Apply rule 16 and the scope freeze to
+that finding. No dedicated filter benchmark or prototype is required
+to close M1 or to establish whether the trigger fired.
 
 [Cut 47 review](ws77_close_review.md) follow-ups for WS12:
 - Repair the pkgdown reference index before the early WS13 site check.
@@ -1215,11 +1455,14 @@ a positive `insufficient_cash_count` together. Reopen the run and use
 `ledgr_results(bt, "diagnostics")` to explain the same refusal. Label
 weights supplied by the example separately from facts read back.
 
-After WS11, close the reference-help audit (M5) and the six plots (M7)
-under the [roadmap sign-off rules](../ledgr_roadmap.md#existing-commitments-carried-forward).
-Update the design manual for the switched core. Correct the README's
-obsolete claims about shorting and overspending in fixed baskets. Teach
-how to find a refusal, compare candidates, read a held-out result and
+After WS11, close the reference-help audit (M5). Apply the
+[teaching and plot rules](../ledgr_roadmap.md#teaching-scope) to M7.
+Keep only essential illustrations of the six tasks with maintainer
+sign-off. Defer the rest to [H116](../horizon.md#h116).
+Update the design manual for the switched core. Check the rendered README
+and site against the [M1 results](#readme-execution-checks) for short
+targets and unaffordable purchases. Teach how to find a refusal,
+compare candidates, read a held-out result and
 reopen the same evidence. Execute every retained article, verify installed
 help and site links, and obtain the maintainer's cold read described below.
 Include upgrade and rebuild guidance and the
@@ -1306,13 +1549,31 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
   after WS11b settles the surviving API and after WS14, before the release
   rehearsal, so every executed article runs against the final core. Its
   input is R2, widened into a rethink of the documentation approach: the R2
-  Type 2 decision also decides which pages ledgr keeps at all, and moves
-  background writing such as `why-r` and `who-ledgr-is-for` to the
-  maintainer's blechturm.com, with the package linking to it rather than
-  carrying it. The pass works deletion first, reads every kept page as a
+  Type 2 decision also decides which pages ledgr keeps and how to route
+  background writing under [revision 44](#revision-44).
+  The pass works deletion first, reads every kept page as a
   first-time learner, gives each kept page one role and keeps all code
   executed. Cuts before it still teach what they change (rule 7); the pass
   reorganizes and prunes rather than re-teaching each cut.
+
+<a id="ws12-diataxis"></a>
+
+**Diátaxis in the existing editorial pass.** Use the [styleguide](../vignette_styleguide.md#article-roles)
+and [R2 inventory](../rfc/README.md#r2-article-map) to give each page
+one primary reader question. Decide what to keep, combine or move in R2.
+Apply those decisions once after WS11b and WS14. Keep one executable
+Quarto source per example and check the existing Markdown renders.
+Use the same pkgdown site for a short learning path, task links,
+explanations and the generated reference. An Examples index can point
+to Minimum Variance and Survivorship Bias in place.
+
+During the existing discovery check, compare the documented install
+routes outside the checkout. Verify the essential guides in an archive
+built with vignettes. On a development install that omits them, verify
+package help and the instructions for obtaining the guides. Check both
+the site and installed paths before retiring a page. A site redirect
+cannot repair a broken installed lookup. [R2](../rfc/README.md#documentation-review)
+owns changes to the documentation contract and its tests.
 
 <a id="ws12-inspection-reporting"></a>
 
@@ -1332,11 +1593,17 @@ throughout the [portable handoff](../ledgr_roadmap.md#portable-experiments).
 The implementing cuts supply working help, examples and NEWS under rule 6.
 The editorial pass applies R2 on the final API.
 
-- **README and pkgdown homepage.** Lead with reopening a backtest and
-  explaining a trade or missed purchase. Name daily long-only equity
-  research in R, close decisions and next-open execution. Show the data,
-  decision and outcome in one portable DuckDB file. Point authors and
-  reviewers to the same worked example. Check rendered Start Here links.
+- **README and pkgdown homepage.** Follow the package name with a short
+  description in ordinary prose. Omit the slogan. For example, “ledgr is
+  an R framework for reproducible backtesting and quantitative investment
+  research.” State the current scope of daily long-only equities, decisions
+  at the close and execution at the next open.
+- **First example.** Show what a reader can inspect in one saved DuckDB
+  file without rerunning the strategy. Use the same example as Quickstart
+  to connect the sealed inputs and requested quantity to a fill or a
+  missed purchase. Read the outcome and any refusal reason from the
+  reopened run. Link authors and reviewers to the same walkthrough and
+  check the rendered links.
 - **Quickstart.** First let the reader inspect an existing example without
   running its strategy. What inputs were used? Why did one purchase fill
   and another fail? Show decision and execution times, quantity and price.
@@ -1383,16 +1650,21 @@ is needed for a rerun.
     [R2 decision](../rfc/README.md#documentation-roles-pin-reset). Give each
     page one teaching job. Place exact behavior in reference help before
     removing it from a tutorial, and preserve its detecting checks.
-    - Move Why ledgr is built in R, Design Philosophy: From Research to
-      Production and Who ledgr is for to the maintainer's blog. Keep a short
-      statement of audience and supported uses on the pkgdown homepage and
-      link to the published essays.
+    - Keep a short statement of audience and supported uses on the pkgdown
+      homepage. Preserve browser-free discovery of the essential installed
+      guides. Apply the [R2 review questions](../rfc/README.md#documentation-review)
+      to the existing pages. Keep the [three essays](../ledgr_roadmap.md#teaching-scope)
+      reachable at their current URLs until each move can be verified.
     - Build one learning path with the same small dataset and strategy.
-      Quickstart runs one backtest and inspects its first fill. Strategy
-      Basics edits that strategy and explains the context, parameters and
-      desired holdings. Portfolio Targets takes over the sizing and intent
-      material from Strategy Authoring Tools. Teach sweeps and promotion
-      in the sweep guide after readers can inspect a single run.
+      Inspect both recorded outcomes before building the run in Quickstart.
+      Edit that rule in Strategy Basics and connect the context and parameters
+      to desired holdings. Move sizing and intent from Strategy Authoring
+      Tools to Portfolio Targets. In Reading a Run trace a target to the next
+      open and explain the actual outcome. Then link to comparing candidates,
+      promotion, held-out evaluation and handoff. These are learning steps.
+      Combine them where useful and make each page runnable on its own.
+      Reuse the example for the [research series](../ledgr_roadmap.md#research-series)
+      without requiring another strategy, data licence or external project.
     - Keep Minimum Variance focused on causal returns, optimizer weights and
       share targets. Introduce declarative scheduling there. Keep Survivorship
       Bias focused on the same strategy across two universes and one held
@@ -1402,16 +1674,22 @@ is needed for a rerun.
       in help. Rename The Accounting Model to Reading a Run and bring in the
       target-to-next-open-fill example from How Targets Become Fills and one
       worked metric-convention comparison. Move exact execution rules and
-      metric formulas and options into help. Retire the standalone TTR,
-      execution semantics and metric conventions guides after their content
-      has a home.
+      metric formulas and options into help. Preserve a linked explanation
+      of why a target can differ from a fill, including timing, affordability,
+      price basis and the failed-sale case above. Explain why a metric can
+      change with its context. R2 must resolve the installed TTR requirement
+      before the merge. Verify replacement coverage, links and checks before
+      retiring each guide. Keep a focused section where a full page adds little.
     - Replace the standalone Research Workflow guide with a short map on
       the article index linking single runs, code comparisons, sweeps and
-      held-out evaluation. Keep task guides for data import, indicators
+      held-out evaluation. Keep routes to data import, indicators
       and custom indicators, causal history, point-in-time inputs, sessions,
       corporate actions and adapter authoring, risk and costs, the experiment
       store, sweeps, selection integrity, walk-forward, look-ahead and
       reproducibility. Use task names readers can recognize in navigation.
+      In Sweeps, let readers compare and promote a candidate directly.
+      Link to help for exact arguments and result fields and to Selection
+      Integrity for why a chosen winner can mislead.
   - In Portfolio Targets, use one starting book with cash, a holding
     to keep and holdings to resize or sell. Show the resulting share targets
     for a full rebalance, a rebalance around a named holding and an adjustment
@@ -1571,9 +1849,10 @@ public behavior except the explicit pulse-plumbing ledger differences.
   table's preparation, P1 and P2-view rows. Install its Section 4 design
   amendments at acceptance before coding those interfaces. Its written
   guard and fifth scenario apply at every family close through the existing
-  affected-owner procedure. No hold remains until the External Data RFC;
-  that RFC owns the later data design after CRAN (undecided: rule 9). FIFO and the stage
-  recorder were not held. Other WS16 prerequisites remain in force.
+  affected-owner procedure. No hold remains. Under the
+  [2026-12-22 clarification](#pit-scheduling) the External Data RFC owns
+  the later design independently of CRAN. FIFO and the stage recorder
+  were not held. Other WS16 prerequisites remain in force.
 - **One family per cut (maintainer, 2026-11-04).** Each family after the
   first checkpoint is its own cut (measure, cut, Codex cut review,
   implement), so each closes with its own budgets and review before the
@@ -1865,26 +2144,49 @@ public behavior except the explicit pulse-plumbing ledger differences.
      feature path, since the sweep's feature preparation (precompute
      payload, per-instrument split and rebuild) is what the RFC may change.
   e. The switch.
-  f. **Sweep-architecture RFC (maintainer, 2026-11-16).** After the switch
+  f. <a id="sweep-architecture-seed"></a>**Sweep-architecture RFC (maintainer, 2026-11-16).** After the switch
      makes the lean core the only engine, a seed on making large sweeps and
      simulations fast with every guarantee kept. Its design principle: pay
      for each guarantee once, at the narrowest point that still enforces it
      (preparation, promotion or the boundary), and not per pulse when that
      is not needed. Measure first, on a large sweep shape (thousands of
      candidates) and the WS14 checkpoint's phase clocks, before any design
-     is chosen. Questions for the seed:
-     - **Shared preparation:** a candidate pays only for what its
-       parameters change; the prepared axis, marks, execution views and
-       fact masks are shared, as features already are.
+     is chosen. The [RFC register](../rfc/README.md#sweep-architecture)
+     keeps the trigger and load-test protocol. [Revision 43](#revision-43)
+     distinguishes five options for [independent books](../horizon.md#h117).
+     Evaluate the simplest option that addresses the measured cost.
+
+     1. **Worker jobs.** Use WS9b's evidence on grouping sequential
+        evaluations. Job size can change without keeping several books live.
+     2. **Candidate initialisation.** Identify immutable work repeated for
+        identical resolved schedules, feature projections and corporate-action
+        clock mappings. Reuse it only for matching inputs and causal cutoffs.
+     3. **Market and context inputs.** Test sharing immutable membership and
+        lifetime facts, price-source indices, market slices and static execution
+        inputs. Each book must include held nonmembers in its context
+        axis when required. Keep frozen marks, entitlements, settlement,
+        mutable provider cursors and strategy contexts local to each book.
+     4. **Numerical operations within stages.** If material cost remains,
+        test individual operations over independent books. Use the same
+        implementation for one book and for many. Check numerical order,
+        exact parity, memory and single-book performance.
+     5. **Pulse-first execution.** Require evidence of additional benefit
+        before changing loop order or holding multiple portfolios live as
+        arrays over a shared pulse axis. Account for the peak cost of all
+        live books and the historical spike's failed integration threshold.
+
+     Preserve one economic fold and the strategy API throughout. Keep
+     individual callbacks and their observable order, strategy state, RNG,
+     orders, fills, costs, accounting and evidence isolated per candidate.
+     Preserve causal access, refusals and reconstruction.
+
      - **Results:** metrics by default for a sweep, with a candidate's full
        durable record produced by an exact deterministic rerun at
        promotion. This must have a product reason, not a benchmark one
        (WS14: no public ephemeral mode merely to create a benchmark
        counterfactual).
-     - **Batching:** N candidates through one loop over the shared pulse
-       axis, with their state stored as arrays across candidates.
-     - **Order:** workers after single-core speed; compiled kernels only by
-       the maintainer's named decision.
+     - **Order.** Address single-core cost before scaling workers. Compiled
+       kernels require the maintainer's named decision.
      - **Future simulation use (maintainer, 2026-11-27; design input
        only):** consider repeated episodes and learning environments when
        evaluating reusable preparation, isolated mutable candidate state,
@@ -1895,7 +2197,6 @@ public behavior except the explicit pulse-plumbing ledger differences.
        protocol for this scenario. Preserve one fold and the existing
        evidence/reconstruction guarantees; no new ephemeral public mode
        is implied. See the [parked session idea](../horizon.md#2026-11-27-execution-incremental-simulation-sessions).
-     Route: rfc/README.md row `sweep-architecture`.
 - **Optimization manual update (maintainer, 2026-11-15).** Right after the
   hashed-frame spike, one documentation pass brings
   `inst/design/manual/optimization_coding_style.qmd` (last changed
@@ -2707,7 +3008,8 @@ the first bounded pass.
 [Revision 32](#revision-32) supersedes the earlier direction to publish
 the peer benchmark on blechturm.com with the release announcement. Keep
 the methodology, comparability and reproducibility requirements for the
-separate study. The background essays in WS12 remain in scope.
+separate study. [Revision 44](#revision-44) also separates the essays
+from WS12 completion.
 
 - **Amendment (maintainer, 2026-11-02, ID matching):** no per-pulse ID
   matching inside the fold. Internal reads use integer positions prepared once
@@ -2956,11 +3258,14 @@ snapshots, selective export and import, collections, a browser and
 cross-vintage re-evaluation in [later direction](../ledgr_roadmap.md#later-direction).
 The one-file handoff includes all research in the store.
 
-Shorting and leverage; orders and the OMS (after PIT fundamentals); trained
-model lifecycle; derivatives and FX; compiled-default changes; PIT
-fundamentals (after CRAN, which is undecided: rule 9); public `ledgr.crypto2` (separate packet); a cash
-default (demand-driven); a decision-graph recorder; state-storage redesign
-without a measured case; telemetry redesign (H7); vectorbt or LEAN rows.
+The [2026-12-22 clarification](#pit-scheduling) places PIT fundamentals
+and external regressors in [v0.3.1](../ledgr_roadmap.md#pit-inputs),
+independently of CRAN. They remain outside v0.3.0, as do shorting and
+leverage, orders and the OMS (after PIT fundamentals), trained model
+lifecycle, derivatives and FX, compiled-default changes, public
+`ledgr.crypto2` (separate packet), a cash default (demand-driven), a
+decision-graph recorder, state-storage redesign without a measured case,
+telemetry redesign (H7) and vectorbt or LEAN rows.
 
 The 2026-11-27 transition-policy scenarios do not add RL algorithms, a torch
 dependency, fitted-policy artifact support, interactive simulation sessions,
@@ -2968,24 +3273,209 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-49"></a>
+
+### Revision 49, 2026-12-23
+
+**Stage E · Package introduction.** Use an understated description
+without a slogan. Let the [recorded decision](#ws12-portability) show
+what the reader can verify. Apply this direction in the existing
+[R2 review](../rfc/README.md#documentation-review) and WS12 cold read.
+The wording is illustrative. Keep the planned example, checks and
+[publication boundaries](#revision-44). This adds no cut, release gate
+or marketing deliverable.
+
+<a id="revision-48"></a>
+
+### Revision 48, 2026-12-23
+
+**Stages D and C · Short runs.** Preliminary development timings at
+`f40f158` suggest a warm regression against v0.2.2 on `12x90_N100`.
+Recheck it on the retained build. M1 identifies repeated lifecycle work.
+[WS3](#short-run-costs) measures what the research record costs to build,
+retain and verify, and WS9a uses the findings for C3.
+
+The [scope freeze](../ledgr_roadmap.md#scope-freeze) governs any remedy.
+Record the evidence and smallest justified change in the existing review.
+Preserve the single fold and the full durable record. This clarification
+opens no cut or general optimization pass and adds no speed threshold
+or release gate. [Revision 35](#revision-35)'s peer clocks and
+[revision 43](#revision-43)'s grid measurements stand.
+
+<a id="revision-47"></a>
+
+### Revision 47, 2026-12-22
+
+**Stage E · Diátaxis.** The maintainer adopts [four reader needs](../ledgr_roadmap.md#teaching-scope)
+for the existing [WS12 pass](#ws12-diataxis). R2 still decides individual
+page destinations, checks and contract amendments. Review installed
+coverage separately from editorial role. Keep essential explanations
+when pruning pages. Reuse the current toolchain, execution checks and
+cold read. No additional cut, release gate or external publication
+requirement. [Revision 44](#revision-44) still applies.
+
+<a id="revision-46"></a>
+
+### Revision 46, 2026-12-22
+
+**Stage D · Indicator numerical correctness.** Extend [revision 45](#revision-45)
+under the [correctness exception](../ledgr_roadmap.md#scope-freeze).
+Changing one older bar caused a built-in RSI trade. On a flat window,
+rounding in built-in EMA(10) also triggered a purchase. The [feature-engine
+amendment](../rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-numerics)
+records the cases and which comparisons must be exact.
+
+1. Reproduce the failures in permanent tests. Retain the four TTR repairs.
+   Correct MFI and MACD period handling. Repair built-in RSI, reconcile
+   EMA with its scalar calculation and constant inputs, and consolidate
+   SMA on the strict window calculation. Keep returns as a control.
+2. Run a focused [spike](../spike_protocol.md) on bounded TTR SMA,
+   runMean, SMA-smoothed ATR and SMA-based MACD. Compare candidate
+   calculations with isolated windows on ordinary data and exact ties.
+   Record preparation time and peak memory. Require a reviewed disposition
+   for each affected form before stage C. A form that still depends on
+   older observations cannot retain bounded certification unchanged.
+3. Record the flat native RSI convention, MACD period policy, changes to
+   feature identity and any authorised differences from the existing pin.
+   Recheck affected run, sweep, precompute and inspection evidence before
+   integrated measurement. Keep the strategy API and fold unchanged.
+
+This extends the earlier adapter-only scope. The shared framework, new
+catalogue rows and wider debug checks remain in v0.3.1. Use the existing
+cut review and ticket process.
+
+<a id="revision-45"></a>
+
+### Revision 45, 2026-12-22
+
+**Stage D · Certified TTR corrections.** The maintainer admits a reviewed
+correctness cut under the [scope freeze](../ledgr_roadmap.md#scope-freeze).
+In two sealed runs, changing only volume before the CMF window reversed
+the sign of the signal and changed the fills. The [feature-engine amendment](../rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#ttr-degenerate-windows)
+records the reproduction and expected results for CMF, RSI, CCI and
+Bollinger %B. Include the failing cases in the cut and verify the repair
+before stage C measures the retained product.
+
+Keep the change in the TTR adapter. Check the existing feature parity
+evidence, record the identity impact and measure preparation cost on
+ordinary and degenerate inputs. Refresh affected evidence. Preserve the
+generic validator, strategy API and fold. Leave new catalogue rows and
+the [shared certification tests](../rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-certification)
+to v0.3.1.
+
+<a id="revision-44"></a>
+
+### Revision 44, 2026-12-22
+
+The maintainer removed marketing deliverables from all release gates.
+This supersedes [revision 40](#revision-40)'s requirement to publish and
+link three essays before the tag, including earlier WS12 directions.
+WS12 and WS13 still verify the documentation that ships, its navigation,
+executed examples and claims in NEWS and the draft GitHub Release.
+If no essay has moved, the existing pages suffice. When an essay moves,
+check its destination, update incoming links and verify the old URL redirects.
+
+The [editorial plan](../ledgr_roadmap.md#research-series) runs independently.
+Keep the [WS3 PMwR record](#revision-35) and all conditions on external
+benchmark claims. Neither a public comparison nor audience feedback is
+required for certification. This change opens no cut and changes no contract.
+
+<a id="revision-43"></a>
+
+### Revision 43, 2026-12-22
+
+The maintainer clarified stage C within the existing release scope.
+[WS3](#ws3-peer-benchmark-suite-x4-full-scope) attributes repeated work on
+the existing grids. [WS9b](#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc)
+isolates job size only if dispatch costs are material. These are measurements
+only. This revision opens no cut, adds no release gate and changes no
+contract, strategy API, execution order, worker support or default.
+
+The [sweep architecture seed](#sweep-architecture-seed) remains parked
+until WS9 identifies a material bottleneck requiring a design decision.
+[H117](../horizon.md#h117) records the open question. The large sweep
+protocol and the separate peer comparison retain their existing routes.
+
+<a id="revision-42"></a>
+
+### Revision 42, 2026-12-22
+
+The maintainer restored [revision 34](#revision-34)'s
+[terminal publication spike](#terminal-publication-spike) to WS12 M1.
+Record the verdict in stage D before WS3 and WS9 measure the retained
+product. Shipping the extraction is optional. A favourable result alone
+does not authorise a product change.
+
+This supersedes only [revision 40](#revision-40)'s deferral of the spike.
+The [scope freeze](../ledgr_roadmap.md#scope-freeze) and
+[revision 41](#revision-41) stand. Other [fold cleanup](../horizon.md#h114)
+stays parked and the [filter experiment](#research-validation) remains
+conditional. This revision opens no cut and changes no contract.
+
+<a id="revision-41"></a>
+
+### Revision 41, 2026-12-22
+
+The maintainer restored [revision 37](#revision-37)'s full
+[WS11a inspection and reporting audit](#ws11-inspection-reporting)
+for v0.3.0. Use the six research tasks to test the package-wide inventory
+and compare reporting alternatives. Record the findings and RFC decision
+before WS11b settles the API. WS12 teaches the retained paths.
+
+This supersedes only the inspection row of [revision 40](#revision-40).
+The [scope freeze](../ledgr_roadmap.md#scope-freeze) still governs
+proposed changes arising from the audit. This decision opens no cut
+and selects no API redesign or export removal.
+
+<a id="revision-40"></a>
+
+### Revision 40, 2026-12-22
+
+The maintainer [froze v0.3.0 scope](../ledgr_roadmap.md#scope-freeze).
+The [remaining order](#remaining-order) and [release criteria](#7-release-definition-of-done)
+apply these changes. Earlier revision entries below describe the scope at
+that time.
+
+| Earlier commitment | Disposition |
+| --- | --- |
+| Revisions 34 and 39 | Keep README probes and explicit fold ownership. [Revision 42](#revision-42) restores the publication spike. Optional cleanup stays in [H114](../horizon.md#h114). |
+| Revision 37 inspection | The limit to six tasks and deferral to [H115](../horizon.md#h115) were superseded by [revision 41](#revision-41). |
+| Revision 38 research validation | Resolve both correctness questions before freeze. [H110](../horizon.md#h110) holds the experiment unless integrated evidence shows material cost. |
+| WS12 teaching | The three blog moves and links were retained here. [Revision 44](#revision-44) removes that deadline. Apply the [M7 sign-off rule](../ledgr_roadmap.md#teaching-scope) only to essential plots. Defer others to [H116](../horizon.md#h116). |
+
+Retain helpers, portable handoff, integrated parity and resource checks,
+the existing shared-memory measurements, the four PMwR rows and full
+certification. No new cut, contract change or general optimisation pass.
+
+<a id="revision-39"></a>
+
+### Revision 39, 2026-12-22
+
+WS12 M1 verifies [two README claims](#readme-execution-checks) through
+the public API and records [who may change fold state](#fold-state-audit)
+before integrated measurement. [Revision 40](#revision-40) retained
+the execution frame. [Revision 42](#revision-42) restored the publication
+spike. Revision 39 opened no cut and changed no contract.
+[Generated tests](../horizon.md#h111), [future corporate action cases](../horizon.md#h112),
+[interface snapshots](../horizon.md#h113) and additional
+[peer comparison checks](../horizon.md#h024) remain outside v0.3.0.
+
 <a id="revision-38"></a>
 
 ### Revision 38, 2026-12-22
 
-The maintainer accepted [helper synthesis revision 2](../rfc/rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md)
-and all three [remaining decisions](../rfc/rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md#helper-decisions-u1-u3).
-[WS11](#ws11-helpers) retains the correctness and handoff evidence.
-The maintainer requires no speed regressions in this work. [Cut 52](tickets.yml)
-retains the 1.000 target and uses measured noise for each comparable
-operation. Investigate every slowdown and block any confirmed regression.
-Rule 16 continues to govern other work.
+Stage D added [two correctness probes and a measurement spike](https://github.com/blechturm/ledgr/blob/899403b8873e5a9bdb84a1ec25aa4fce482cde46/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation)
+to the WS12 audit. [Revision 40](#revision-40) retains both probes
+and makes the experiment conditional on integrated measurements.
+The public API, format, identity and performance thresholds stand.
 
 <a id="revision-37"></a>
 
 ### Revision 37, 2026-12-21
 
-The maintainer added the [package-wide inspection and reporting UX audit](../ledgr_roadmap.md#inspection-reporting-ux)
-to v0.3.0. Stage D owns [the audit and API assessment](#ws11-inspection-reporting).
+The maintainer added the [package-wide inspection and reporting UX audit](https://github.com/blechturm/ledgr/blob/899403b8873e5a9bdb84a1ec25aa4fce482cde46/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)
+to v0.3.0. [Revision 41](#revision-41) restores the full
+[stage D audit](#ws11-inspection-reporting) after revision 40 narrowed it.
 Stage E owns [teaching the retained paths](#ws12-inspection-reporting).
 The [possible RFC](../rfc/README.md#inspection-reporting-api) stays parked
 until the audit establishes a design question. This decision opens no cut
@@ -3179,10 +3669,10 @@ driver in ledgr retires through Amendment 1's gate, as amended above.
 
 ### Revision 34, 2026-12-21
 
-Stage D includes the [M1 fold state audit and terminal publication
-spike](#fold-state-audit). The spike is part of v0.3.0. Shipping the
-extraction is optional. [Revision 32](#revision-32) still governs the
-release sequence and criteria. WS14 and WS17 remain closed.
+Stage D includes the [M1 fold state audit](#fold-state-audit) and
+[terminal publication spike](#terminal-publication-spike). [Revision 42](#revision-42)
+restores the experiment deferred by [revision 40](#revision-40).
+Shipping the extraction is optional. WS14 and WS17 remain closed.
 
 <a id="revision-33"></a>
 
@@ -3266,8 +3756,9 @@ stay after release.
   shrink-only test from the next drafted cut; WS14a reviews the surviving
   core once for deletion and lands one subtraction cut before WS14 measures.
   The documentation gets one editorial pass at the end of the plan (WS12),
-  fed by a widened R2 decision that moves background articles to
-  blechturm.com. The test suite gets the same review and its own cut, run with the product
+  fed by a widened R2 decision. [Revision 44](#revision-44) governs the
+  timing of background article moves. The test suite gets the same review
+  and its own cut, run with the product
   frozen, after the product cut: the fold-core tests are rebuilt from the
   contracts and retire the old ones only after a mutant comparison shows
   the new suite detects everything the old one did; the rest is pruned.
@@ -3395,7 +3886,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 38](#revision-38). Credit accepted closeouts for completed work
+[revision 49](#revision-49). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
@@ -3406,26 +3897,41 @@ and refresh evidence whose inputs changed.
   WS14a, the plain-suite rebuild and WS17 remain closed. Retain the
   contract review, fault-campaign decisions and accepted reasons for
   remaining rule-17 findings.
+- **Indicator correctness.** Close [revision 45](#revision-45) and
+  [revision 46](#revision-46) with regression evidence and the rolling study
+  decisions. Both sealed CMF runs must expose the same invalid cell and
+  produce no fills under the test rule. Verify recovery, valid sibling
+  outputs and the expected decisions and fills on the paired histories.
 - **Research workflow.** Verify cash refusals and the run-list warning.
-  The H10 decision is recorded in [Cut 50](tickets.yml). Resolve findings from the six workflows.
+  The H10 decision is recorded in [Cut 50](tickets.yml). Resolve material
+  findings from the six workflows under the [scope freeze](../ledgr_roadmap.md#scope-freeze).
   Demonstrate the [portable handoff](#ws11-portability) without the original
   path and refusal of mismatched reconstruction without changing results.
-  Close the [Tier 1 masking defect](#ws11-mask-1) independently. Deliver
-  [reusable R functions](#ws11-helpers) with the accepted identity and
-  recovery checks. Complete the [inspection audit](#ws11-inspection-reporting)
-  and record the RFC disposition. Record C3 placement and C10 boundary
-  decisions and close justified API repairs and the M1 audit.
+  Retain independent [Tier 1 masking evidence](#ws11-mask-1).
+  Deliver [reusable R functions](#ws11-helpers) with the accepted identity
+  and recovery checks. Complete the [package-wide inspection and reporting
+  audit](#ws11-inspection-reporting), deliver its findings table and
+  record the RFC disposition. Record C3 placement and C10 boundary
+  decisions and close justified API repairs and the M1 audit. Record
+  [both README outcomes and any corrections](#readme-execution-checks),
+  the [ownership table and resolution of unexpected writes](#fold-state-audit),
+  the [terminal publication spike verdict](#terminal-publication-spike)
+  and the outcome of [both research evidence checks](#research-validation).
+  Close confirmed defects with regression evidence before freeze.
 - **Integrated evidence.** Freeze the v0.3.0 product and formats, rebuild
   the production lake once and verify the resulting stores. Reproduce
   the dense oracle, recorded pin outcomes and v0.2.2 reference or record
   explicit dispositions. Accept the WS3 and WS9 record, including warm
-  books, real grids, read costs, worker budgets and any remaining material
-  costs. Check the terminal fixture on the committed candidate.
+  books, [short-run costs and their disposition](#short-run-costs), real
+  grids, read costs, worker budgets and any remaining material costs.
+  Check the terminal fixture on the committed candidate.
   Validate [revision 35](#revision-35)'s PMwR record; it sets no
   threshold.
-- **Teaching.** Close R2, U1, M5 and H5b, the six signed-off plots,
-  reference and manual updates, and background moves to blechturm.com.
-  Verify the README, rendered articles, site and installed links,
+- **Teaching.** Close R2, U1, M5 and H5b, update reference help and the
+  manual and obtain sign-off for any retained M7 plots. Apply the
+  [package teaching scope](../ledgr_roadmap.md#teaching-scope) even if
+  nothing has been published externally.
+  Verify the README, rendered articles, [site and installed discovery](#ws12-diataxis),
   v0.3.0 NEWS and standing claim limits. Pass the maintainer's cold read
   on the executed strategy examples and [portable experiment](#ws12-portability).
   Verify the [inspection examples](#ws12-inspection-reporting), helper

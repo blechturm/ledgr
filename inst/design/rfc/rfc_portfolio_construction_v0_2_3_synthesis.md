@@ -6,6 +6,10 @@ Status: accepted by the maintainer on 2026-12-06 after the independent
 (Claude Fable 5, PASS; link patch applied). Not cut or implemented.
 Authority: Sections 2-7 and the accepted
 [maintainer decisions M1-M3](rfc_portfolio_construction_v0_2_3_maintainer_decisions.md).
+The maintainer amended [Section 7's downstream workflow](#factor-allocation)
+on 2026-12-22. The implementation status above and in Section 8 is
+historical. [Cut 45](../decisions.md#portfolio-construction) delivered the
+basis on 2026-12-19.
 
 **Mode:** Decision synthesis (stage 7). **Date:** 2026-12-06.
 **Author:** Codex, a separate instance from the seed v2 author.
@@ -263,6 +267,9 @@ the optional path with its implementation.
 
 ## 7. Future obligations and routing
 
+> [Amendment, 2026-12-22](#factor-allocation) adds a factor allocation
+> example for the downstream design. The sizing decision stands.
+
 No new future RFC is a prerequisite. Preserve the existing
 [strategy API handoff](rfc_strategy_authoring_api_v0_2_3_synthesis.md#7-future-obligations-and-downstream-consumers):
 before separate-capital sleeves are promised, portfolio construction must
@@ -289,3 +296,58 @@ Maintainer acceptance is recorded in the
 [decisions bridge](../decisions.md#portfolio-construction) under the
 [RFC cycle](../rfc_cycle.md). The owning `tickets.yml` cut and product
 implementation follow separately; neither has started.
+
+<a id="factor-allocation"></a>
+
+## Amendment · Constrained factor allocation, 2026-12-22
+
+The maintainer adopted a long-only, sector-constrained allocation as the
+[v0.3.3 reference workflow](../ledgr_roadmap.md#factor-research). Use the
+[factor panel](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#factor-panels)
+at the decision close. Keep the optimiser in ordinary R strategy code.
+It proposes weights. Native ledgr code retains sizing, risk, order planning,
+fills and accounting. Cut 45 stays closed.
+
+### Review one rebalance
+
+1. Select the resize set and explicit exits. Obtain the budget and current
+   weights once with `ledgr_adjust_basis()`. Include retained positions in
+   whole-account constraints. State the denominator for every limit.
+2. Maximise a composite score subject to sector, name and turnover limits.
+   Report the starting exposure, bounds, solver status, tolerance and
+   requested weights. Demonstrate an infeasible case with an explicit
+   failure outcome. Never silently weaken a bound.
+3. For a feasible solution, pass the named weights and the same basis
+   to `ledgr_target_adjust()`.
+   Compare the starting book, intended weights, sized and post-risk
+   targets and realised holdings. Use the same factor vintage and
+   classification for the comparison. Separate changes in quantities
+   from price moves and later changes in factor inputs. Explain a gap
+   from rounding or a rejected purchase using recorded evidence.
+4. Reopen the example and reconcile the reported sector and factor
+   exposures to the holdings. Report uncovered exposure separately.
+   Repeat with an imported score in [v0.3.4](../ledgr_roadmap.md#external-predictions)
+   under the same constraints and cutoff rules.
+
+For example, with equity of 100 and a retained index leaver worth 12 in
+a sector capped at 20% of equity, only 8 of additional sector exposure
+fits if no other holding uses the cap. With a remaining-equity budget
+of 88 the optimiser may allocate at most 8/88 of that budget to the
+sector. Applying 20% to the remaining budget would put 29.6 in the
+sector (12 + 0.20 × 88). Recheck the realised exposure after execution.
+
+[Constraint relaxation](../horizon.md#h042) and [liquidity](../horizon.md#h058)
+remain later questions. A strategy may constrain intended trades using
+historical volume. Actual participation and partial fills belong to
+[execution policy](README.md#execution-policy). [Internal crossing](../horizon.md#h011)
+requires explicit ownership and financing rules. Independent sweep
+candidates cannot share capital, positions or fills.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | [Section 7](#7-future-obligations-and-routing), later allocation diagnostics | Amended | Section 7 with [this reference workflow](#factor-allocation) |
+| This synthesis | Sizing basis, target verbs and proof | Unchanged | Sections 2–4 and [Cut 45](README.md#portfolio-construction) |
+| This synthesis | Ownership, shorting, cash allocation and other deferrals | Unchanged | [Section 7](#7-future-obligations-and-routing) |
+
+The [decision bridge](../decisions.md#portfolio-construction) records the
+handoff. No solver dependency, execution change or v0.3.0 ticket follows.

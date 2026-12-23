@@ -35,6 +35,9 @@
 Paths and line numbers below refer to this worktree; RFC short names refer to
 the linked inputs above. Contract citations use stable rule-group addresses.
 
+The [v0.3.1 amendment](#indicator-coverage) records later scope. The original
+rules and exclusions below apply to Cut 24.
+
 ## Evidence boundary
 
 The measuring step justifies trying stage 3, not shipping an assumed speedup.
@@ -417,3 +420,309 @@ no-lookahead execution remain mandatory; interactive tools remain read-only.
 The parent Section 4, AGENTS.md and the cited contract groups retain authority.
 This document implements nothing, edits no prior artifact and substitutes for
 neither independent final review nor either workstream close review.
+
+<a id="ttr-degenerate-windows"></a>
+## v0.3.0 amendment · Undefined TTR calculations
+
+**Maintainer direction, 2026-12-22.** [Revision 45](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-45)
+schedules a separate correctness cut for existing certified forms. Cut 24
+stays closed. The repair remains open.
+
+### Reproduce the change in fills
+
+On [583d04b](https://github.com/blechturm/ledgr/commit/583d04bb927ce02f9f2ad59f6025f6a9f6129a9b)
+with R 4.6.2 and TTR 0.24.4, start from the [adapter test fixture](../../../tests/testthat/test-context-ttr-adapter.R)
+and make two synthetic histories. All bars are observed.
+
+```r
+a <- ttr_bars(80L)
+a[41:60, c("open", "high", "low", "close")] <- a$close[40]
+a$volume[41:60] <- 0
+b <- a
+set.seed(1)
+b$volume[1:39] <- round(runif(39, 900, 1040), 4)
+stopifnot(identical(a[40:80, ], b[40:80, ]))
+```
+
+Seal each history separately. Run certified CMF(20) with 10,000 cash,
+zero costs and no output carry. Target one share only on bar 60 if
+`isTRUE(cmf > 0)`, otherwise target zero. The first run exposed +0.008291
+and bought on bar 61, then sold on bar 62. The second exposed −0.020433
+and never traded. Both denominators are exactly zero in the declared
+window. Residuals in rolling sums produced finite ratios. Test for the
+same invalid calculation and zero fills in both runs. Allow the raw numerical artefacts to vary across platforms.
+
+In separate runs on this fixture, 80 bars at price 100 caused RSI(14),
+CCI(20) and Bollinger %B(20) to fail after warmup. Setting every volume
+to zero did the same for CMF(20). On history `a` at bar 60, default CCI
+instead reached 66.67 and EMA-centred %B exceeded eight trillion. Both
+results reached the strategy.
+
+### Repair the selected output
+
+Determine whether a calculation is defined from its admitted inputs and
+variant within the current segment. A finite upstream result can still
+represent division by a mathematical zero.
+
+| Output | Undefined case | Preserve |
+| --- | --- | --- |
+| RSI | Both smoothed gains and losses are zero. For SMA check the last `n` changes across `n + 1` closes. | One-sided moves and Wilder state after earlier movement. |
+| CCI | Mean absolute deviation about the chosen centre is zero. Constant typical prices suffice for SMA. | An EMA centre can still differ from the flat price. |
+| Bollinger %B | Band width is zero, including constant closes over the dispersion window with either centre. | Valid `dn`, `mavg` and `up` in the same call. |
+| CMF | All volumes in the complete window are zero. | Individual zero-volume bars in a positive-volume window. |
+
+For a proven undefined result after warmup, publish `NA_real_` before
+generic validation. Require `ready = TRUE`, `calculation_valid = FALSE`
+and `missing_reason = "calculation_non_finite"` in the existing evidence.
+Preserve [warmup and strict validation](../contracts.md#contract-context-indicator-computation)
+and [segment and carry rules](../contracts.md#contract-context-strict-features).
+Unexpected post-warmup `NaN` and infinities still fail. Avoid blanket
+coercion, arbitrary tolerances and neutral signals. Share the decision
+between direct and cached TTR paths without changing other outputs or
+introducing a per-bar R callback.
+
+Exercise flat or zero-volume inputs from inception and after movement,
+integer and fractional volume, near-flat valid prices, recovery, segment
+restart and individual versus bundled outputs. Include both registered
+smoothing variants where applicable. Check the validity evidence as well
+as values. Use direct TTR parity for defined cells subject to the reviewed
+[corrections](#indicator-numerics). Check undefined cells independently.
+Converting upstream `NaN` to `NA` in a reference alone misses finite artefacts.
+
+<a id="indicator-numerics"></a>
+## v0.3.0 amendment · Bounded windows and numerical correctness
+
+**Maintainer direction, 2026-12-22.** [Revision 46](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-46)
+extends the [four TTR repairs](#ttr-degenerate-windows) to the findings
+below. This is pending work under the existing [indicator contract](../contracts.md#contract-context-indicator-computation).
+Keep the generic validator and shared preparation path.
+
+### What the cut must demonstrate
+
+For a bounded form, hold the last `requires_bars` admitted observations
+fixed on the expected-session axis. With output carry off, changing or
+removing earlier observations must give the same calculated value and
+validity **exactly on the same runtime** once ready. Test warmup and
+restarts separately. Apply this comparison to treated inputs where carry
+is eligible and raw inputs where it is excluded. Appending future bars
+tests a different property.
+
+Use the mathematical specification to check the canonical scalar R
+function, then compare the prepared built-in series with that reference.
+An upstream call on an isolated window supplies a separate comparison
+for adapters. Check domain and threshold cases independently. A tolerance
+cannot guarantee that a strict comparison gives the same target.
+
+### Paired runs to retain
+
+The following synthetic cases ran on [6a759f8](https://github.com/blechturm/ledgr/commit/6a759f8cacdff2830f79fddcac70af0a422803ce)
+with R 4.6.2 and TTR 0.24.4. Use the same sealing, costs and one-bar
+target rule as the [CMF case](#ttr-degenerate-windows), changing the
+predicate as indicated. Check both the cell and the actual fills. Treat
+the observed rounding errors as diagnostics. Assert the intended result.
+
+- **Built-in RSI(14).** Construct the two close histories below. Set open
+  equal to close, high and low one unit above and below, and volume to
+  1,000. Only bar 39 changes. On bar 60, seven gains and seven matching
+  losses imply exactly 50. The observed values straddled 50 and only A
+  bought. Require zero fills in both runs for `RSI > 50`.
+
+```r
+set.seed(1)
+a <- c(round(runif(39, 90, 110), 2),
+       rep(c(100, 100.10), length.out = 21), rep(100, 20))
+b <- a
+a[39] <- 100.01
+b[39] <- 100.04
+stopifnot(identical(a[40:80], b[40:80]))
+```
+
+- **Built-in EMA(10).** Set closes 40–60 to 100. The weighted series
+  returned 99.999999999999986, while the scalar recurrence returned 100.
+  Require exactly 100 and no purchase for `close > EMA`. This discrepancy
+  occurred within a single window.
+- **TTR MFI(14).** Start from `ttr_bars(80L)`. Round volumes to integers.
+  On bars 46–60 set open and close to 100, high to 101, low to 99 and
+  volume to 1,000. For seeds 15 and 8 separately, set volumes 1–45 to
+  `round(runif(45, 900, 1100))` after `set.seed(seed)`. The runs gave
+  0 and 85.71. Both directional flows are zero. Preserve TTR's explicit
+  result of 50 and require no fills for `MFI < 20`. Test one-sided flows,
+  zero volume and the valid range [0, 100]. Clipping masks this defect.
+- **TTR MACD signal with SMA smoothing.** Use `ttr_bars(80L)` and change
+  only bar 40 by adding 10 to all four prices. With periods (26, 12, 9)
+  the declared 20 bars were identical at bar 60. The signal alone gave
+  4.712804 and 5.094597, changing fills for `signal < 5`. The two
+  histories differ inside the true 34-bar window. Either support reversed
+  periods using `max(nFast, nSlow) + nSig - 1` for the shared call or
+  refuse them consistently before calculation. Resolve this in cut review.
+  Cover short segments, all outputs, bundles and resolved sweep parameters.
+  For supported periods vary only bars **outside the corrected window**
+  when asserting equality.
+
+### Repair and review boundaries
+
+- Replace the built-in RSI difference of cumulative sums with a
+  window-local calculation. Decide and document the flat-window convention
+  separately. Today both native paths return 100 when both gains and
+  losses are zero. Keep native and TTR RSI semantics explicit.
+- Make the scalar and series EMA agree in arithmetic order and preserve
+  constant inputs in both. The ordered vector prototype needs measurement
+  and boundary checks. Consolidate SMA on the existing strict window mean.
+  The certified path already passed, while the constructor's `series_fn`
+  drifted. Retain returns unchanged as a control.
+- For the rolling study, generate the first 26 closes with
+  `round(runif(26, 4.25, 5.75) * 20, 4)` after setting seed 2 or 1.
+  Use `c(rep(c(99, 101), 16), 100, 100)` on bars 27–60.
+  SMA(20) and runMean(20) must equal 100. The TTR SMA comparison `close > SMA`
+  produced a round trip in one run and no fills in the other. Also test
+  constant OHLC of 100 on bars 27–60 with seeds 18 and 1. Set the first
+  26 highs and lows to 101% and 99% of close rounded to four decimals.
+  Require zero for SMA-smoothed ATR(20) and all three outputs of
+  SMA-based MACD(12, 26, 9).
+  Preserve legitimate recursive state in the default variants.
+- Compare isolated recalculation, stable rolling algorithms and selective
+  recalculation under the [spike protocol](../spike_protocol.md). Require
+  evidence of window independence even away from known singularities.
+  Measure cost before choosing the implementation. Resolve or withdraw
+  an unsupported bounded claim through review. Never silently widen a
+  dependency, round signals or alter strategy comparisons.
+- Check the [feature parity corpus](../../../dev/feature_parity/README.md)
+  and engine identity. Record each approved correction to historical or
+  direct-backend expectations with a witness and preserve unrelated checks.
+  Apply the [numerical review rules](../manual/optimization_coding_style.md#rules)
+  to subsequent optimizations.
+
+<a id="indicator-coverage"></a>
+## v0.3.1 amendment · TTR and talib coverage
+
+**Maintainer direction, 2026-12-22.** The [roadmap](../ledgr_roadmap.md#indicator-coverage)
+schedules wider coverage for both backends. Cut 24 stays closed. This
+amendment extends the adapter set and catalogue for a future cut only.
+The [indicator contract](../contracts.md#contract-context-indicator-computation)
+and [TTR rules](../contracts.md#contract-context-ttr-adapter) describe current
+behaviour.
+
+<a id="c10-indicators"></a>
+### C10 case study · Certified adapters in core
+
+The [maintainer decision](../ledgr_roadmap.md#c10-indicators) keeps the
+adapters and their certification rules in ledgr. Upstream packages own
+the indicator calculations. Core owns eligibility, readiness, history,
+identity and replay. A user who installs neither optional dependency must
+still be able to inspect and run built-ins.
+
+Record the following comparison in the C10 boundary ADR.
+
+- Count exported constructors and helpers separately from catalogue rows.
+  Measure adapter code, tests, documentation and the CI cost of checking
+  neither package, each alone and both together. Use the existing TTR
+  implementation as the baseline. Label proposed talib costs as estimates.
+- Trace the [private adapter list](../../../R/feature-adapters.R) through
+  certification, parameter binding, segment dispatch, inspection and
+  dependency provenance. A companion can build custom definitions with
+  `ledgr_indicator()`. The public `ledgr_indicator_register()` stores
+  instances and confers no backend certification. A companion must use
+  public calls only. No new public registration API is planned.
+- Check the [feature-engine identity](../../../R/features-engine.R) before
+  and after a catalogue-only change. Compare built-in, TTR and talib
+  definitions separately. Record any invalidation of unrelated prepared
+  features and its cost before considering narrower dependencies. Preserve
+  invalidation for every calculation change that affects a result.
+
+Separate [research tools](../horizon.md#h120) can be explored independently.
+The decision adds no package dependency or runtime change to Cut 24.
+
+### One catalogue for calculation and reference
+
+Extend the fixed adapter list with `talib` after `TTR`. Keep both in
+`Suggests` and load each only when needed. Use `ledgr_ind_talib()` as the
+proposed constructor for [issue #2](https://github.com/blechturm/ledgr/issues/2).
+Return ordinary indicators through the existing preparation and segment
+path. Preserve the strategy API, single fold and snapshot checks. Keep
+registration private.
+
+Group forms that share an input shape and calling convention. Consolidate
+duplicated TTR rules into package-owned descriptions and reuse those fields
+for talib. Key each form by backend, canonical function, selected output
+and algorithm variant. Record required fields, parameter mapping, readiness,
+dependency width, history class and input carry. Keep backend-specific
+calls and derivations in their adapters. For example, TTR's volume argument
+and derived MACD histogram still need their own handling.
+
+Use those descriptions for validation, parameter sweeps, inspection,
+test cases and searchable reference tables. Show a runnable example,
+input fields, arguments, outputs, warmup, gap behaviour and certification
+status. Canonicalise aliases before constructing IDs. Include the backend
+version and calculation settings in feature identity. Share a raw call
+only for compatible outputs on the same segment within one preparation.
+
+### Decide support per form
+
+- **Certified.** Infer declarations from the catalogue and reconstruct the
+  canonical definition during certification. For talib, check the supported
+  package version and map named arguments to `talib::lookback()`. Verify the
+  first usable row per output against the backend. For SMA(20) a lookback
+  of 19 on clean data means row 20. EMA(20) can share that boundary while
+  depending on earlier history. For `VOLUME`, a call-level lookback of 19
+  hides distinct first rows of 1 and 20.
+- **Unregistered.** Allow compatible calls under the custom rules. Require
+  explicit declarations where inference is unavailable and default to
+  history-dependent behaviour. Preserve existing TTR validation.
+- **Excluded.** Explain and refuse known incompatible or non-causal forms
+  through the adapter, including attempts through an alias. A turning point
+  identified using future prices cannot be traded at the earlier extreme.
+  Leave [special cases](../horizon.md#h121) for separate consideration.
+
+<a id="indicator-screen"></a>
+### What the compatibility screen changes
+
+Use the [measured rows and review notes](../../../dev/spikes/indicator_compatibility/inventory.csv)
+to select forms for the [two batches](../ledgr_roadmap.md#indicator-coverage).
+The [upstream probe](../../../dev/spikes/indicator_compatibility/probe_findings.md)
+supplies counterexamples. Only ledgr tests can certify a form.
+
+1. Refuse the default TTR `DPO`, `SAR` and `ZigZag` through the adapter,
+   including the unregistered fallback. Appending bars changed earlier
+   outputs. TTR seeds SAR using the range dispersion of the entire input.
+   Check the complete prefix, since a test of the last row can miss this.
+   Test talib forms separately even where names match.
+2. Retain the [v0.3.0 regressions](#indicator-numerics) during catalogue
+   consolidation. Apply the same certification properties to built-ins
+   and both optional backends.
+3. Validate period restrictions (talib `FRAMA` needs even periods), minimum
+   callable lengths and each output's own readiness. Test one- and two-row
+   inputs in isolation before admitting those boundaries. Keep derived
+   candles separate from executable prices. Use the confirmation bar for
+   pivot signals. Leave [exceptional forms](../horizon.md#h121) outside the
+   routine batches until their individual rules are settled.
+
+<a id="indicator-certification"></a>
+### v0.3.1 · Shared certification framework
+
+Generate deterministic cases for built-ins, TTR and talib from the existing
+catalogue. For each function, variant and output record its domain, bounds,
+exceptional cases, reference calculation and equivalence rule. Use those
+descriptions for tests and reference documentation. Keep expectations
+independent of the code being certified. Require each form to pass its
+applicable checks before admission.
+
+| Property | Evidence |
+| --- | --- |
+| Causality | Append observations and compare every earlier output and validity flag with the original prefix. The [sampled checks](../contracts.md#contract-context-feature-path) alone can miss revisions. |
+| Bounded history | Hold the last `requires_bars` treated observations fixed and vary only older inputs. Compare the ready calculation and validity exactly with the isolated window on the same runtime, with output carry off. Include different prefixes that leave rolling residuals. |
+| Recursive history | Test declared seeding and restart against a fresh segment. Allow earlier observations in the same segment to affect later values. |
+| Domain and recovery | Exercise flat, nearly flat and zero-volume windows where relevant. Check first usable rows, gaps, carry evidence, recovery and short segments independently of backend parity. |
+| Reference equivalence | Compare built-ins with the scalar R oracle and adapters with isolated backend calls under the reviewed conventions. Check scalar, series, cached and bundled outputs where applicable. |
+| Mathematical properties | Test constant preservation, nonnegative range and dispersion, oscillator bounds, and scale invariance where defined. Express accuracy for scale tests separately from exact window independence. |
+| Execution | Verify values, missingness and decision boundaries across runs, sweeps, explicit precompute and inspection after reopening. |
+
+Check alias identity, contradictory declarations, version provenance and
+missing optional packages. Preserve corrected behaviour through consolidation.
+Record the inventory and reasons for deferrals alongside the generated reference.
+
+Run the full property tests during certification and CI. In debug, extend
+the existing sampled checks to compare bounded built-ins and registered
+forms with isolated windows and their references. Keep production domain
+checks, undefined-result handling and causality checks. Measure additional
+production comparisons before deciding whether to enable them. Keep these
+checks in preparation and preserve one fold.

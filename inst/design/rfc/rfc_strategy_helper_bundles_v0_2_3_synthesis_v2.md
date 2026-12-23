@@ -242,7 +242,7 @@ function(ctx, params) {
   - at a nonterminal restart, where the identity check at `R/run-registration.R:81-84` precedes the deletion at `R/backtest-runner.R:505-517`;
   - on a DONE or INCOMPLETE repeat.
 - A mismatch names the package and both versions, and points to reading or S15.
-- Disclose what is not covered: same-version rebuilds ([H112](../horizon.md#h112)), transitive dependencies, R and numeric libraries, and recommended-package versions.
+- Disclose what is not covered: same-version rebuilds ([H124](../horizon.md#h124)), transitive dependencies, R and numeric libraries, and recommended-package versions.
 
 **S13. Saved sweeps carry source; promotion runs the supplied experiment (D5, D8, F2, R3-3).** **[Update, 2026-12-22](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map)** SR9 governs tier display.
 - **What is stored.** Store the text, text hash, capture method, kind, settings, tier, provider map, versions and digest once on the parent. Rows carry the compact digest and component hashes required by S6. Before saving or sharing, disclose in the save documentation and sweep display that private source, signals, reachable helpers, settings and literals travel with the file.
@@ -295,7 +295,7 @@ Further rules:
 - **Evidence key.** `candidate_key` still binds the digest and the actual seed, so a changed strategy changes evidence even when draws are equal.
 - **Marker checks.** Persist the candidate-seed rule and effective strategy digest in each session at creation, including unseeded sessions. Validate stored markers on read and at extraction before constructing a candidate. Propagate the verified rule to the candidate and check it again on promotion (`R/rng.R:128-135`). Do not stamp a constant onto extracted evidence as at `R/walk-forward-inspection.R:240,304`. Check the unchanged pulse rule separately.
 - **Session integrity.** Verify every linked test run’s digest against the independently stored session digest on reopen and extraction (`R/walk-forward-inspection.R:385-423,540-570`). A mismatch or missing digest refuses. A candidate cannot supply its own verification reference.
-- **Unchanged rules.** Single-run, ordinary sweep, pulse, unseeded and promotion seed rules do not change. Equal seeds are not aligned draws ([H110](../horizon.md#h110), [H111](../horizon.md#h111)).
+- **Unchanged rules.** Single-run, ordinary sweep, pulse, unseeded and promotion seed rules do not change. Equal seeds are not aligned draws ([H122](../horizon.md#h122), [H123](../horizon.md#h123)).
 
 **S17. Formats, versions and parity (F4, F7).**
 
@@ -507,7 +507,7 @@ Possible horizon entries:
 - recording recommended-package versions;
 - environment archival.
 
-H110–H112 already hold shared draws, repeated seeds and same-version detection.
+H122–H124 already hold shared draws, repeated seeds and same-version detection.
 
 ## 11. Contract rule groups affected on implementation
 

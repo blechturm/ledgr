@@ -11444,7 +11444,7 @@ cuts:
       performance records. No new dependency proposed. No script loading,
       environment capture, arbitrary data bundles, wrapper helpers, helper
       registry, package archival, shared draws or transport redesign. Keep
-      H110-H113 parked. WS9 retains integrated timings, WS12 wider teaching,
+      H122-H125 parked. WS9 retains integrated timings, WS12 wider teaching,
       WS13 independent installed handoff and release-only terminal check.
 review_gate:
   status: "retired"

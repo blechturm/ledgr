@@ -102,7 +102,7 @@ model settings and stable ordering. No process fingerprint or R sandbox.
 
 Keep S5–S6 identity, S9 signals, S12 exact direct research package versions,
 promotion and publication safeguards, draw rules, idempotence, causal APIs,
-one fold and pre-CRAN format policy. The [speed gate](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-38)
+one fold and pre-CRAN format policy. The [speed gate](../ledgr_v0_2_3_spec_packet/macro_plan.md#cut-52-speed)
 still covers setup and recovery. No performance gain has been measured.
 No ticket is cancelled by this draft. The main savings are inside admission.
 

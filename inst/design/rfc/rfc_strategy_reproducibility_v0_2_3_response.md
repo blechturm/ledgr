@@ -198,7 +198,7 @@ Constraints the brief asked to preserve:
   - the contract's reproducibility and preflight groups;
   - `R/experiment.R`, `R/backtest-config.R`, `R/backtest-runner.R`, `R/sweep.R`, `R/parallel-workers.R` and `R/pulse-snapshot.R`;
   - the two WS85 test blocks, the Cut 52 README and `corpus-85.csv`;
-  - macro plan WS11 and revision 38.
+  - macro plan WS11 and the Cut 52 performance requirement.
 - Not read:
   - the Cut 52 ticket bodies, decisions D7 to D9, the earlier responses and final reviews;
   - the composition spike, the horizon entries and the rest of the test suite.

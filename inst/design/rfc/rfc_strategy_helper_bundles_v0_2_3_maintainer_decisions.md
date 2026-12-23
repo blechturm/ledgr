@@ -120,8 +120,8 @@ Synthesis must distinguish the operations without presupposing a new API.
 
 ## Boundaries
 
-[Shared draws](../horizon.md#h110), [repeated-seed studies](../horizon.md#h111)
-and [same-version package detection](../horizon.md#h112) are exploratory.
+[Shared draws](../horizon.md#h122), [repeated-seed studies](../horizon.md#h123)
+and [same-version package detection](../horizon.md#h124) are exploratory.
 No cut numbers or workstream sequence have been accepted. Stage 7 weighs
 the remaining design questions. Stage 8 verification and maintainer
 acceptance precede consolidation.

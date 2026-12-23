@@ -10,7 +10,19 @@ alone sequences an accepted cut.
 The maintainer chose v0.3.0 on 2026-12-20 and accepted the
 [remaining scope](#next-release) and [dispositions](#next-release-scope-dispositions).
 On 2026-12-21 the maintainer chose self-contained files and committed
-reusable R functions to v0.3.0. These decisions change no package behavior.
+reusable R functions to v0.3.0. On 2026-12-22 the maintainer
+[froze release scope](#scope-freeze) and restored the
+[package-wide inspection audit](#inspection-reporting-ux) and the
+[terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike).
+The [indicator repairs](#indicator-numerics) qualify under the correctness
+exception.
+
+On 2026-12-22 the maintainer also adopted the [research sequence](#later-direction),
+[decoupled PIT fundamentals from CRAN](#pit-fundamentals-and-cran)
+and set [PIT correctness by default](#pit-inputs) as the design objective
+for v0.3.1. The same release schedules [broader TTR and talib coverage](#indicator-coverage)
+as a secondary workstream. The [v0.3.3 reference strategy](#factor-research) extends that
+work through portfolio construction and realised exposures.
 
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
@@ -67,6 +79,10 @@ name commit `7539be45`; its packet is the durable release record.
 | v0.2.2 | Released 2026-10-27 | Long-window point-in-time research, causal history, recursive indicators, scheduling, current-only persistence, and release evidence. | [packet](ledgr_v0_2_2_spec_packet/); [tickets](ledgr_v0_2_2_spec_packet/tickets.yml) |
 | v0.3.0 | In development | Reopen a daily equity backtest and explain a trade or a missed purchase from the record. Keep sealed data, experiments and declared R helpers together in one portable file. | [existing v0.2.3 packet](ledgr_v0_2_3_spec_packet/) |
 
+For the planned sequence after v0.3.0, see [fundamentals](#pit-inputs),
+[corporate actions](#equity-continuity), [factor research](#factor-research),
+[external predictions](#external-predictions) and [managed ML](#ml-research).
+
 <a id="next-release"></a>
 
 ## Current planning release
@@ -77,12 +93,28 @@ There is no intervening v0.2.3 release. The packet directory, its
 `packet: "v0.2.3"` key, RFCs, review and benchmark paths, cut numbers,
 workstream IDs and LDG sequence stay intact. Continue in the same packet.
 
-**Lead with what the researcher can explain.** A daily, long-only equity
-strategy decides at the close for the next open. Show how to reopen a
-result, check the inputs and explain a fill or a missed purchase without
-running strategy code. Single-file portability remains a headline feature.
-The researcher can revisit their own work or hand a copy to an authorised
-colleague. A rerun needs compatible code, data and runtime dependencies.
+<a id="scope-freeze"></a>
+
+**Scope frozen, 2026-12-22.** Finish the commitments below. Admit new
+work only to fix a demonstrated correctness or data-integrity defect,
+remove a material obstacle to one of the [six research tasks](#research-ux-completion)
+or meet a requirement for reliable certification or publication. Record
+the evidence and the smallest sufficient change in the existing review
+process. Park other ideas in [Horizon](horizon.md#open) or a later release.
+[Revision 40](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-40) applies
+this decision to uncut work. [Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41)
+restores the full inspection audit. [Revision 42](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-42)
+restores the terminal publication spike. Any resulting proposals remain
+subject to this freeze. The product and format freeze comes later.
+
+**Research use.** ledgr is an R framework for reproducible backtesting
+and quantitative investment research. In v0.3.0 a daily, long-only
+equity strategy decides at the close for the next open. The researcher
+can keep the sealed data, decisions and accounting together in one
+DuckDB file and give a closed copy to an authorised colleague. Both can
+reopen the experiment, check the inputs and explain a fill or a missed
+purchase without running the strategy. A rerun needs compatible code,
+data and runtime dependencies.
 
 Build for the maintainer's research first. Use real-data work, independent
 agent exercises, adversarial product review and the maintainer's cold read
@@ -93,15 +125,39 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | Release outcome | v0.3.0 scope |
 | --- | --- |
 | Economic evidence | Preserve the Cut 48–50 disclosures, terminal check and settlement decision. |
-| Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, complete the [inspection and reporting UX audit](#inspection-reporting-ux), repair demonstrated gaps and decide the core and adapter boundary. |
+| Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, complete the [package-wide inspection and reporting audit](#inspection-reporting-ux), repair material gaps and decide the core and adapter boundary. |
+| Correctness and code review | Verify both README claims, review fold state ownership, record the [terminal publication spike verdict](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) and resolve the two [research evidence questions](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation) in M1. |
+| Certified indicators | Resolve [numerical defects in built-ins and TTR](#indicator-numerics) before integrated measurement. |
 | Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
-| Teaching and marketing | Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples and pass the maintainer's cold read. |
+| Package teaching | Apply Diátaxis to the existing WS12 pass. Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples, check [documentation discovery](#teaching-scope) and pass the maintainer's cold read. |
 | Publication | Freeze product and data formats, rebuild the Sharadar lake once, rehearse and promote one certified v0.3.0 candidate. |
 
 The [remaining order](ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order)
 and [release criteria](ledgr_v0_2_3_spec_packet/macro_plan.md#7-release-definition-of-done)
 apply to this scope. The original theme decision and the changes to its
 commitments are listed in the [dispositions](#next-release-scope-dispositions).
+
+<a id="certified-ttr-corrections"></a>
+<a id="ttr-corrections"></a>
+<a id="indicator-numerics"></a>
+### Indicator numerical correctness
+
+Paired sealed runs showed that observations outside a declared window
+could change a trade. A flat price also triggered a purchase against
+built-in EMA. Under [revision 46](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-46),
+resolve the [demonstrated defects](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-numerics)
+before integrated measurement and the product freeze.
+
+- Retain [revision 45](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-45)
+  for TTR RSI, CCI, Bollinger %B and CMF. Add MFI and MACD dependency
+  inference. Preserve valid sibling outputs and strict missingness rules.
+- Correct built-in RSI and EMA, consolidate SMA and test returns as a
+  control. Require paired histories and isolated-window checks.
+- Measure and decide how to handle TTR SMA, runMean and the bounded
+  SMA variants of ATR and MACD. Record any certification changes.
+
+Keep optional dependencies and the single fold. Catalogue expansion and
+general certification tooling remain [v0.3.1 work](#indicator-coverage).
 
 ### Research UX completion
 
@@ -230,7 +286,9 @@ reader paths. The original evidence and rejected alternatives still apply.
   measured problem and a separate decision. Resolve the
   [R and DuckDB placement RFC](rfc/README.md#persisted-data-execution-placement)
   before any broad move of work into DuckDB. The decision is in scope.
-  A subsystem migration would need its own evidence and cut.
+  Limit shared-memory work to the existing WS9 measurement and feasibility
+  checks. Any implementation or change to defaults must meet the
+  [scope freeze](#scope-freeze) and follow its existing decision route.
 - **Explicit export tiering (maintainer, 2026-10-26):** after this release's
   cleanup work (the prove-or-retire pass over thin surfaces, the
   one-result-reader merge and the export-shape repairs) and before the first
@@ -241,7 +299,7 @@ reader paths. The original evidence and rejected alternatives still apply.
   distinction today, and let the export lock test encode the tier so no
   export lands untiered. Source: the horizon entry
   ["Explicit export tiering before CRAN"](horizon.md#2026-10-26-ux-explicit-export-tiering-before-cran).
-- **Core boundary and sister packages (maintainer, 2026-10-26):** measure,
+- <a id="companion-boundary"></a>**Core boundary and sister packages (maintainer, 2026-10-26):** measure,
   then decide, what stays in core and what incubates as a private sister
   package in ledgr-research.
   - Measure four inputs: an export census, a coupling and size map per
@@ -251,6 +309,23 @@ reader paths. The original evidence and rejected alternatives still apply.
     one-way rule that sister packages use only public API, versioning and
     graduation criteria.
   - The decision precedes export tiering and moves no code by itself.
+  - **Companion guidance (2026-12-22).** Keep sealing, point-in-time
+    eligibility, the single fold, accounting and reconstruction in core.
+    Test vendor mappings and optional integrations privately against public
+    functions in `ledgr-research`. In the ADR, weigh independent demand,
+    dependency cost and maintenance against keeping a worked example.
+    For a public companion, identify who maintains it, supported ledgr
+    versions, the minimum installation and a tested example reachable
+    from both documentation sites. Core must work without the companion.
+    Apply this first to the separate `ledgr.crypto2` project. Keep
+    Sharadar private. Further [package boundaries](horizon.md#h120) stay open.
+  - <a id="c10-indicators"></a>**C10 case study, 2026-12-22.** Keep the
+    certified TTR and talib adapters in ledgr core. Both backends remain
+    optional. Record this placement in the boundary ADR using the
+    [feature-engine case study](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#c10-indicators).
+    Measure the public surface, private coupling and maintenance cost against
+    a companion using only public functions. C10 records the decision in
+    v0.3.0. Adapter expansion belongs to [v0.3.1](#indicator-coverage).
 
   Source: the horizon entry
   ["Core boundary and incubated sister packages"](horizon.md#2026-10-26-architecture-core-boundary-and-incubated-sister-packages).
@@ -285,6 +360,7 @@ reader paths. The original evidence and rejected alternatives still apply.
   [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
   - **CRAN (amended 2026-12-20).** v0.3.0 is a pre-CRAN release.
     The former below-0.3.0 target lapses. Whether to submit remains open.
+    [PIT fundamentals](#pit-fundamentals-and-cran) proceed independently.
     Export tiering, the first-release NEWS collapse and CRAN-only preparation
     wait for that decision. Keep the [pre-CRAN policy](rfc_cycle.md#pre-cran-compatibility-policy)
     and the existing platform and minimum-dependency checks.
@@ -298,31 +374,52 @@ reader paths. The original evidence and rejected alternatives still apply.
     against a single run during integrated verification.
   - **Debt:**
     - the defensive-code and complexity audit, including the large test
-      files;
+      files, [README probes](ledgr_v0_2_3_spec_packet/macro_plan.md#readme-execution-checks)
+      and [fold ownership review](ledgr_v0_2_3_spec_packet/macro_plan.md#fold-state-audit).
+      In M1, compare current publication with one isolated extraction
+      after the fold loop. Record the [spike verdict](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike)
+      before integrated measurements. Shipping the extraction is optional
+      and requires a separate reviewed cut under the scope freeze.
+      Leave other [fold cleanup](horizon.md#h114) parked. Revisit
+      [filter validation cost](horizon.md#h110) only if integrated
+      measurements show a material problem.
     - the documentation surface: Rd pages without examples, `dontrun` pages,
       `@inheritParams`;
     - the roxygen collation pin.
   - **Print:** the run-list "INCOMPLETE" footer prints only when a run is
     INCOMPLETE. The last-bar no-fill warning is settled within execution-core
     consolidation.
-  - **Plotting pass:** restored from `7aad7e1f`. It is a direct-ticket
-    documentation workstream, and each plot needs maintainer sign-off at the
-    cut before any is drawn. The six candidates, in priority order:
-    1. *How Targets Become Fills*: decisions at the close and fills at the
-       next open.
-    2. *Selection Integrity*, K-Ratio: smooth and noisy paths with nearly
-       equal endpoints.
-    3. *Selection Integrity*, PBO: in-sample rank per segment for the
-       rotating and stable panels.
-    4. *Indicators And Features*: SMA warmup.
-    5. *Missing Data And Session Calendars*: a session timeline.
-    6. *Risk And Cost*: targets before and after the risk chain.
+  - <a id="teaching-scope"></a>**Package teaching (2026-12-23).**
+    In the [WS12 editorial pass](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-49),
+    introduce ledgr in plain prose without a slogan. Describe who can use
+    the package and what it supports, then show what a reader can learn
+    from the saved decision. Keep claims about the strategy's merits
+    separate from what the record establishes.
 
-    Each plot replaces prose or a table, runs from the article's executed
-    objects, follows the existing ggplot2 style, has a caption and alt text,
-    and keeps the article's source length flat. Excluded: a first-run equity
-    plot in the README or Quickstart, a Sweeps parameter heatmap, and a
-    Walk-Forward degradation chart while the example has two folds.
+    Adopt [Diátaxis](https://diataxis.fr/) within [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-diataxis).
+    Tutorials guide a first run and its inspection. How-to guides answer
+    specific research tasks. Explanations teach the reasons and limits.
+    R help owns exact behaviour and supplies the pkgdown reference.
+    Index worked examples by research question, reusing those same pages.
+    Keep the audience and supported uses on the homepage, and essential
+    workflows discoverable offline in a documented installation. Keep
+    Quarto, pkgdown and the existing release checks. [R2](rfc/README.md#documentation-review)
+    reviews placement, cross-links and tests under the [styleguide](vignette_styleguide.md#article-roles).
+    This changes how the frozen work is done. It adds no workstream,
+    publishing platform or release gate.
+
+    Keep *Why ledgr is built in R*, *Design Philosophy: From Research to
+    Production* and *Who ledgr is for* accessible until each moves to
+    blechturm.com. Check links and redirects when moving it.
+    [Revision 44](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44)
+    removes the publication deadline.
+  - **Plots (M7).** Keep only plots needed to explain one of the six
+    tasks, for example the timing of a decision at the close and a fill
+    at the next open. Obtain maintainer sign-off at the cut before drawing
+    each retained plot. Replace prose or a table with output from executed
+    article objects, use the existing ggplot2 style, include a caption and
+    alt text and keep source length flat. There is no minimum plot count.
+    [H116](horizon.md#h116) retains the other candidates.
 - **Private spot-crypto proof.** Keep the adapter, downloader and vendor
   data private for v0.3.0. After the core release, the separate
   `ledgr.crypto2` packet owns a public sister package with a
@@ -359,6 +456,12 @@ commitment above.
 | [Execution policy](rfc/README.md#execution-policy) | v0.2.3 delivery of the policy RFC | amended | [Affordability](#existing-commitments-carried-forward) retains disclosure and defers policy design |
 | [Peer synthesis](rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes) | Location and v0.3.0 scheduling of the peer study (maintainer, 2026-12-21) | amended | [Macro plan revision 35](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35): `blechturm/ledgr-bench`, with one PMwR slice in v0.3.0 |
 | [Product review decisions](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-36) | Portable handoff, strategy composition and validation (maintainer, 2026-12-21) | amended | [Research UX completion](#research-ux-completion) commits both outcomes and limits the release to the single-file workflow. |
+| [Scope freeze](#scope-freeze) | Inspection, M1 experiments and plotting (2026-12-22) | amended | [Revision 40](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-40) narrowed the audit and plots, retained the blog migration and separated correctness checks from deferred experiments. |
+| [Inspection and reporting](#inspection-reporting-ux) | Revision 40 inspection limit (2026-12-22) | superseded | [Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41) restores the full WS11a audit. |
+| [Terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) | Revision 40 deferral (2026-12-22) | superseded | [Revision 42](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-42) requires the M1 experiment and verdict. The extraction remains optional. |
+| [Package teaching](#teaching-scope) | Revision 40 blog migration deadline (2026-12-22) | superseded | [Revision 44](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44) retains the documentation checks and separates external publishing from certification. |
+| [Certified TTR corrections](#ttr-corrections) | Four existing families (2026-12-22) | amended | [Revision 45](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-45) admits demonstrated defects under the freeze. The shared framework follows in v0.3.1. |
+| [Indicator numerical correctness](#indicator-numerics) | Revision 45 adapter-only scope (2026-12-22) | amended | [Revision 46](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-46) retains the original repairs and adds the built-in and TTR findings. |
 
 The [2026-12-20 horizon audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
 records the remaining questions and the evidence for retiring earlier
@@ -380,32 +483,240 @@ was accepted with the review patches. The remaining research workflow checks are
 
 ## Later direction
 
+**Maintainer decision, 2026-12-22.** The [v0.3.0 freeze](#scope-freeze)
+stands. v0.3.1 through v0.3.4 have named research outcomes and a dependency
+order. v0.3.5 is conditional. The v0.4.x theme is agreed, with its individual
+increments proposed. Beyond that the sequence is indicative. Each design
+still needs its own review and cut. No release date, new public API or
+stored format follows from this plan.
+
+### PIT fundamentals and CRAN
+
+**Point-in-time (PIT) fundamentals and external regressors are independent
+of CRAN.** Their RFC, implementation and release may proceed before any
+submission, even if ledgr never goes to CRAN. The first release using them
+is planned for [v0.3.1](#pit-inputs). This [scheduling amendment](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-scheduling)
+supersedes the former CRAN prerequisite only.
+
+Review CRAN readiness late in v0.3.x. Submission remains undecided. Retain
+the [pre-CRAN policy](rfc_cycle.md#pre-cran-compatibility-policy), export
+tiering, compatibility policy, NEWS and platform obligations at their
+[existing milestones](#existing-commitments-carried-forward). The
+[execution-policy RFC](rfc/README.md#execution-policy) remains due before
+a default change or first CRAN release, whichever comes first.
+
+### v0.3.x · Quantitative equity research
+
+Build on v0.3.0's inspectable, portable daily equity experiments. Follow
+one question through the series. Does a value and momentum strategy still
+select the same companies when it uses only the filings available at each
+decision and accounts for changes in ownership?
+
+<a id="pit-inputs"></a>
+#### v0.3.1 · Point-in-time fundamentals and external regressors
+
+**PIT correctness by default** is the design objective for v0.3.1. A researcher
+supplies observations and revisions once. At each decision ledgr resolves
+which values were knowable and eligible from the sealed inputs. Reopening
+the run must explain each value or its absence without rebuilding an
+as-of join by hand or rerunning the strategy.
+
+Start with vendor-neutral numeric observations by instrument. Use Sharadar
+SF1 as the reference case, with provider-specific mapping outside the fold.
+Resolve revisions within each fiscal period before selecting recent periods.
+An amendment can change what we know today about an earlier quarter.
+Features at past decisions retain the information available then. Publishing
+a regressor creates no trading pulse and supplies no executable price.
+
+The [data RFC](rfc/README.md#instrument-master-data) decides sealing, identity,
+storage and access under the [PIT design requirements](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-default).
+Distinguish documented publication times, conservative date rules and
+explicit lag assumptions. Report the limits of the captured vendor history.
+
+Design the share-unit boundary with v0.3.2. Reconcile reported share counts
+and per-share values with split-adjusted prices before admitting ratios
+that depend on them. Exclude incompatible inputs explicitly. This work can
+proceed on the current price basis while [as-traded bars](horizon.md#h076)
+remain a separate decision.
+
+Demonstrate book-to-market, profitability and value plus momentum. Show
+which ranks change when a filing arrives late or is revised. A later
+correction must leave earlier decisions reproducible. Prioritise market-level
+macroeconomic series and derived feature inputs where the same design
+supports them. Leave categories and sparse events for later needs.
+
+Apply the [teaching approach](#teaching-scope) to these examples in
+v0.3.1. Pair short guides to attaching fundamentals and external regressors
+with an explanation of availability versus fiscal dates. Reuse the worked
+value-plus-momentum example to show how one revision changes a rank.
+Link to the exact timing rules in help. For indicators, use the generated
+catalogue for reference and teach one representative recipe per task.
+Check whether readers can find a supported form without reading a long
+catalogue in a tutorial.
+
+<a id="indicator-coverage"></a>
+##### Expand and consolidate technical indicator coverage
+
+Extend the core `TTR` adapter and add the [`talib` adapter](https://github.com/blechturm/ledgr/issues/2)
+under the [C10 decision](#c10-indicators). Keep both packages in `Suggests`.
+Users can install ledgr and run built-in indicators without either package.
+Researchers choosing a backend should see its input and history requirements
+and reproduce its values in a sealed run. This secondary workstream can ship
+independently of PIT fundamentals and external regressors, which remain primary.
+
+The [compatibility screen](../../dev/spikes/indicator_compatibility/probe_findings.md)
+replaces the preliminary estimates. Count a function once per backend when
+at least one form qualifies. The planned totals include earlier rows.
+
+| Stage | TTR | talib | Scope |
+| --- | ---: | ---: | --- |
+| Current catalogue | 18 | 0 | Retain the [v0.3.0 corrections](#ttr-corrections) as regression cases. |
+| First v0.3.1 batch | 33 | 84 | Add 15 TTR functions and 84 talib candidates, including all seven in issue #2. |
+| Further coverage if capacity allows | 40 | 139 | Add 7 and 55 respectively after checking field mappings, outputs and short segments. |
+
+In v0.3.1, generalise the numerical regressions into a [shared certification
+framework](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-certification).
+Cover built-ins, TTR and talib. Generate tests for causality, independence
+from older history, valid domains and agreement with the reference.
+Add sampled debug comparisons and document each form's numerical
+conventions. Require applicable checks before admitting a row. The counts
+are candidates. The framework and coverage targets remain independent
+of the PIT release gate.
+
+The [feature-engine amendment](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-coverage)
+covers catalogue consolidation, certification and generated reference
+tables. Record [remaining cases](horizon.md#h121) separately.
+
+<a id="equity-continuity"></a>
+#### v0.3.2 · Corporate actions and economic continuity
+
+Extend existing dividend and terminal policies to actual recipient holdings
+for supported stock acquisitions, mixed acquisitions and spin-offs. The
+[exact-quantity RFC](rfc/README.md#exact-equity-quantity-settlement) precedes
+the cut. Resolve parent consumption or survival, recipient identity and
+valuation outside the universe, basis allocation, fractional entitlements
+and cash legs together. Verify atomic posting, refusal, replay and
+walk-forward continuity when a held security changes between decisions.
+
+Derive causal total-return features from sealed prices and distributions
+without counting cash twice. Keep dividend receivables conditional on a
+demonstrated need and reliable payment and knowledge clocks. Treat raw
+prices and split events as a separate feasibility decision. Preserve
+explicit unsupported outcomes outside the admitted cases.
+
+<a id="factor-research"></a>
+#### v0.3.3 · Factor research
+
+**Explain how a factor ranking became a portfolio.** Continue the value,
+profitability and momentum example with a long-only, sector-constrained
+allocation. Compare exposures before the decision, at the requested
+weights and after execution. Explain the effect of retained positions,
+rounding, prices and rejected trades on the result.
+
+Build [reusable factor panels](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#factor-panels)
+that distinguish research and selection masks, native execution
+eligibility and held exposure. A stock can leave the ranking while the
+portfolio still owns it. Keep missingness explicit. Cover ranks,
+percentiles, winsorisation, standardisation, rank-based normal scores,
+neutralisation and multi-factor combinations. Group-relative work requires
+classifications known at the decision. Preserve optional
+[factor and rank evidence](horizon.md#h010)
+(LFB-028). A general decision graph still needs its own
+[provenance decision](rfc/README.md#strategy-authoring-api).
+
+Use an [external R optimiser](rfc/rfc_portfolio_construction_v0_2_3_synthesis.md#factor-allocation)
+with the existing sizing basis. Keep solver choice in the strategy and
+execution in the shared fold. Show input coverage, rank persistence and
+exposure drift. Evaluate a small further set drawn from quantile migration,
+cross-factor correlation, turnover, decay, quantile returns and rank
+correlation with forward returns. Apply the core-boundary decision before
+placing diagnostics in ledgr or a companion package. Keep future returns
+out of strategy inputs.
+
+<a id="external-predictions"></a>
+#### v0.3.4 · Externally trained models
+
+Reuse the [factor panels](#factor-research) as predictors and compare the
+imported scores with the factor baseline under the same allocation rules.
+Export [causal training rows](rfc/README.md#feature-data-projection-follow-ups)
+with a knowledge cutoff per row, forward labels, label availability and
+training-window and embargo eligibility. Fit externally in R or Python.
+Bind imported predictions to the supplied model identity, input vintage,
+training window, producer and availability time. Reopen a decision and
+identify the eligible score that drove it.
+
+Test a delayed label, a revised input and a prediction produced too late.
+Keep labels training-only and reject ineligible scores. A timestamp on
+an imported score cannot prove the external fit was leakage-free. Settle
+identity and leakage rules with the [ML design](rfc/README.md#ml-architecture)
+before use. The external producer still owns fitting and model storage.
+
+<a id="research-consolidation"></a>
+#### v0.3.5 · Conditional research validation
+
+Use the preceding experiments to decide whether a consolidation release
+is worthwhile. Candidates include comparing factor specifications and
+[data vintages](horizon.md#h107), tracing predictions to selections, counting
+[related trials](horizon.md#h093) across sweeps and extending selection-bias
+diagnostics. Review [infeasible allocations](horizon.md#h042) if the
+reference strategy needs constraint relaxation. Any change to execution
+policy stays with the [execution RFC](rfc/README.md#execution-policy).
+Address [sweep throughput](horizon.md#h117) and memory only
+where those workflows demonstrate a material constraint.
+
+<a id="ml-research"></a>
+### v0.4.x · Reproducible machine learning
+
+Move from consuming predictions to managing the fitted artifacts behind
+them. Start with a long-only [quantile regression forest](horizon.md#h028)
+that predicts the cross-sectional rank of 21-day forward returns. Compare
+its selections with the factor baseline, then test monthly refits on a
+rolling window. Verify that imported scores and in-process predictions
+from the same fit produce the same eligible ranks. The first workflow must enforce
+all required cutoff, label, embargo, preprocessing and failure rules from
+the start. Later increments generalise them.
+
+| Proposed increment | Research outcome |
+| --- | --- |
+| v0.4.0 | Persist and identify a fitted artifact, reconstruct inference and reproduce a complete supervised strategy. |
+| v0.4.1 | Schedule rolling and expanding-window refits outside the pulse loop. Record which fit each walk-forward window used and how failures were handled. |
+| v0.4.2 | Generalise fitted transforms and imputation with training-only state and leakage checks. |
+| v0.4.3 | Evaluate model and hyperparameter selection, reusing fits only when their inputs, training rules and identity agree. |
+| v0.4.4 | Inspect model versions, prediction attribution and decisions across the research workflow. |
+
+ledgr owns time eligibility, artifact lineage, scheduling, failure policy
+and research evidence. Model libraries own estimation, solver internals,
+hardware execution and model-specific diagnostics. Preserve one fold and
+the existing strategy boundary. A general model registry is outside this
+direction.
+
+### Indicative direction beyond v0.4.x
+
+| Release family | Research question and likely work |
+| --- | --- |
+| v0.5.x | Could the strategy execute? Order lifecycle, persistent and partial orders, [average daily volume limits and realised participation](horizon.md#h058), impact, capacity, cash allocation and interactions with corporate actions. |
+| v0.6.x | What does the portfolio cost to finance? Borrow, shorting, leverage, collateral, margin, gross and net exposures and long-short construction. Explore [joint allocation and internal crossing across sleeves](horizon.md#h011) once ownership is defined. Revisit bounded shorting earlier if factor research requires it, subject to the [shorting contract](rfc/README.md#shorting-leverage-contract). |
+| v0.7.x | How do mixed assets settle? Currencies, FX, futures, multipliers and rolls. [Non-spot accounting](rfc/README.md#cross-asset-accounting-events) precedes new economic events. Options may need a separate cycle. |
+| v0.8.x | What changes within a session? Calendars, timestamps, intrabar fills, latency and large histories. Measure scale earlier without promising intraday execution. |
+| v0.9.x | Can a paper adapter reconcile external orders, fills and account state? |
+| v1.0.0 | Can a small live strategy operate reliably? Reassess the core and adapter boundary before committing to live scope. |
+
+The [2026-12-20 decision](#next-release-scope-dispositions) still supersedes
+the old [OMS version assignments](rfc/rfc_ledgr_oms_seed_synthesis.md#2-roadmap-sequencing).
+Preserve the economic prerequisites. Coordinate execution policy with the
+order management system (OMS). The OMS precedes paper trading and reconciliation, which precede
+live trading. Version labels alone confer no execution capability.
+
+### Independent work and retained boundaries
+
+The separate public `ledgr.crypto2` adapter and `ledgr-bench` study may
+proceed independently after v0.3.0. Neither gates the research series.
+The PMwR slice stays in [WS3](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35).
 Keep [research organisation](horizon.md#h105), [selective sharing and
 import](horizon.md#h106), the [research browser](horizon.md#h067),
-[re-evaluation on new vintages](horizon.md#h107), [shared storage](horizon.md#h108),
-[long-lived archives](horizon.md#h103) and [external research sessions](horizon.md#h109)
-open without assigning a release.
-
-**Maintainer amendment, 2026-12-20.** The version labels in
-[OMS sequencing](rfc/rfc_ledgr_oms_seed_synthesis.md#2-roadmap-sequencing)
-no longer schedule the OMS or its public liquidity and execution API for
-v0.2.x, or a paper adapter for v0.3.0. Keep the economic prerequisites and
-coordinate the execution policy with the order lifecycle. The OMS precedes
-a paper adapter, which precedes a live adapter. Small-scale live trading
-remains a v1.0.0 direction. No additional trading capability follows from
-the release number.
-
-Short selling and leverage, new asset classes, exact equity quantity
-settlement, broader portfolio construction, point-in-time regressors,
-optional prediction evidence (LFB-028), fitted models and production
-observability stay with their future designs. Revisit shared memory or
-further compiled acceleration only on measured need. A separate public
-crypto adapter and the peer study can proceed independently after v0.3.0;
-the peer study's PMwR slice starts earlier under
-[macro plan revision 35](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35).
-
-The following dependencies clarify the later direction without assigning
-another release or committing the [parked designs](horizon.md#open).
+[shared storage](horizon.md#h108), [long-lived archives](horizon.md#h103),
+[external research sessions](horizon.md#h109) and production observability
+open without assigning a release. Revisit shared memory on measured need.
 
 - **Research evidence.** A stored explanation answers what happened to
   a request. Recovering arbitrary factors or a model decision graph needs
@@ -424,6 +735,66 @@ another release or committing the [parked designs](horizon.md#open).
   [native kernel](rfc/README.md#compiled-execution-envelope) needs fresh
   evidence against the current R kernel. The historical compiled sweep
   numbers cannot qualify it.
+
+<a id="research-series"></a>
+### Public research series and adoption
+
+**Editorial guidance only.** No release, certification or CRAN decision
+depends on marketing, an external site, a companion launch or audience
+response. Keep the existing package demonstrations and claim checks.
+Versions below identify capabilities a story can use, with no publication
+deadline.
+
+Use the ledgr page on blechturm.com as a starting point for reproducible
+investment research in R. Offer a first example alongside the article feed
+and a short route to installation and help. Lead each article with a
+question, link to a runnable example and send readers to the relevant
+pkgdown guide and function help. An early
+engineering story could revisit PMwR after the core rewrite. Wait for the
+[qualified post-release comparison](rfc/README.md#benchmark-methodology)
+in `ledgr-bench` and show workloads where either engine wins. The internal
+WS3 record alone cannot support that article.
+
+Follow one equity strategy through the existing research sequence.
+
+| Capability available | Question for a worked example |
+| --- | --- |
+| v0.3.0 | Can I reopen a simple momentum run and explain a fill and a missed purchase without running the strategy again? |
+| [v0.3.1](#pit-inputs) | Which value and profitability ranks change when a late filing or revision becomes known? |
+| [v0.3.2](#equity-continuity) | What do I own after a spin-off puts a new security outside my universe? |
+| [v0.3.3](#factor-research) | Why did the executed sector exposure exceed the requested cap? Trace the retained holdings, prices and trades. |
+| [v0.3.4](#external-predictions) | Can an external score beat the factor baseline under the same allocation rules, and was it available in time? |
+| [v0.4.x](#ml-research) | Which training data, code and fitted artifact produced that score? |
+
+Build readership now. Invite experienced users to try tagged examples
+through v0.3.2 under the [pre-CRAN policy](rfc_cycle.md#pre-cran-compatibility-policy).
+Ask whether they can reproduce, explain and change a decision. Consider
+broader outreach once the factor workflow works end to end, then reach
+ML practitioners with external predictions. Reuse the material before
+investing in a [book or separate example repository](horizon.md#h119).
+
+### Canonical R and native acceleration
+
+Keep one economic fold. Contracts define behaviour and canonical R remains
+the executable oracle. Developers must be able to implement, test and ship
+every new economic capability in R without waiting for accelerator support.
+[Execution policy](rfc/rfc_core_extension_architecture_v0_2_3_synthesis.md#3-mechanisms-and-their-limits)
+stays in the fold. A new capability may narrow where an accelerator applies.
+
+Assess [maturity](horizon.md#h118) for each numerical operation. For example,
+the arithmetic for consuming an ordered lot can remain stable while rules
+for borrowing, settlement or corporate actions evolve. Check the assumptions
+about inputs, state and ordering against foreseeable extensions before
+committing to a native implementation.
+
+First remove redundant work, share immutable preparation where safe and
+improve representation and allocation in R. Pursue a native kernel only
+when a measured bottleneck limits a real research workflow and the expected
+end-to-end benefit justifies ongoing maintenance and verification. Use the
+[compiled execution review](rfc/README.md#compiled-execution-review)
+to weigh those costs and plan for withdrawal. [Generation from R](horizon.md#h094)
+remains an open question. This direction schedules no implementation and
+changes no dependency or runtime default.
 
 ## Boundary
 

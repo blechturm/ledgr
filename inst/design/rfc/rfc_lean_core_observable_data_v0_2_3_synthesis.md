@@ -6,6 +6,11 @@
   the Section 4 amendments in D, K, X, M, `decisions.md` and the pipeline,
   and cleared the WS16 partial hold. It binds the design constraints below;
   it claims no implementation.
+- Amended by the maintainer on 2026-12-22 for [PIT scheduling](#pit-scheduling)
+  only. The first CRAN release no longer gates external regressors.
+- On 2026-12-22 the maintainer adopted [PIT correctness by default](#pit-default)
+  as the v0.3.1 design objective. Amendment 2 extends Section 8 for numeric
+  observations only.
 - Mode: **Decision synthesis**, RFC cycle stage 7. Codex, 2026-11-04;
   different author from seed v2. Brief drafted by Claude and approved by the
   maintainer.
@@ -34,6 +39,9 @@
   **Pipeline** = `inst/design/rfc/README.md`. Other paths are repository-relative.
 
 ## 1. Decision
+
+> [Scheduling amendment, 2026-12-22](#pit-scheduling). The former CRAN
+> prerequisite below is historical. The technical rules stand.
 
 Adopt seed v2's written guard and fifth affected-owner scenario, with the
 clarifications and exact amendments in Section 4. Keep preparation as the
@@ -150,6 +158,9 @@ boundaries and does not implement the future capability prematurely.
 
 ## 4. Exact Amendments For Acceptance
 
+> [Scheduling amendment, 2026-12-22](#pit-scheduling). The former CRAN
+> prerequisite below is historical. The technical rules stand.
+
 These are proposed amendment texts, not edits installed by this task.
 Preserve earlier accepted text and provenance. At acceptance append dated
 amendments to D, K and X, with the header and section notices below; record
@@ -179,6 +190,9 @@ affected section headings named below:
 > for the exact replacement scope. Other accepted rules remain in force.
 
 ### 4.1 D1
+
+> [Scheduling amendment, 2026-12-22](#pit-scheduling). The former CRAN
+> prerequisite below is historical. The technical rules stand.
 
 Target D1's scenario table (`D:26`) and the operative D1 Check in its
 core-extension amendment (`D:68`). Put notices at D1 and that amendment.
@@ -280,6 +294,9 @@ Append under `## Amendment (2026-11-04): observable data`:
 
 ### 4.4 Macro Gate
 
+> [Scheduling amendment, 2026-12-22](#pit-scheduling). The former CRAN
+> prerequisite below is historical. The technical rules stand.
+
 Replace M WS16's entire "Observable data guard" bullet (`M:702`) with:
 
 > - **Observable data guard (2026-11-04).** Acceptance of the
@@ -293,6 +310,9 @@ Replace M WS16's entire "Observable data guard" bullet (`M:702`) with:
 >   recorder were not held. Other WS16 prerequisites remain in force.
 
 ### 4.5 Acceptance Routing
+
+> [Scheduling amendment, 2026-12-22](#pit-scheduling). The former CRAN
+> prerequisite below is historical. The technical rules stand.
 
 These register changes locate the decision; they create no additional gate.
 In `inst/design/decisions.md`, add this row to the existing five-column table:
@@ -341,6 +361,9 @@ the roadmap and tickets retain their current authority. Acceptance routing
 follows `inst/design/rfc_cycle.md:192`; this task writes none of those targets.
 
 ## 5. Gate Outcome
+
+> [Scheduling amendment, 2026-12-22](#pit-scheduling). The former CRAN
+> prerequisite below is historical. The technical rules stand.
 
 **Until acceptance: retain the active partial hold. At acceptance: clear it
 entirely for this RFC, installing Section 4's amendments in the same acceptance
@@ -400,6 +423,11 @@ discretion (`inst/design/rfc_cycle.md:163`).
 
 ## 8. Future Obligations Recorded
 
+> [Scheduling amendment, 2026-12-22](#pit-scheduling). The former CRAN
+> prerequisite below is historical. The technical rules stand.
+> [Amendment 2, 2026-12-22](#pit-default) adds the v0.3.1 design requirements
+> for numeric observations.
+
 When observable data enters scope after CRAN, the External Data And
 Point-In-Time Regressors RFC must:
 
@@ -449,3 +477,98 @@ an independent Type 1 final review of the source claims and exact amendment
 scope, followed by maintainer acceptance and stage-9 routing. This author's
 checks do not substitute for that review. This single-file task installs no
 amendment, changes no tracked file and makes no commit.
+
+<a id="pit-scheduling"></a>
+
+## Amendment 1 · PIT scheduling, 2026-12-22
+
+The maintainer accepted the [post-v0.3.0 research sequence](../ledgr_roadmap.md#pit-fundamentals-and-cran)
+on 2026-12-22. CRAN submission remains undecided. Waiting for publication
+would leave the data work dependent on an unrelated distribution decision.
+The [External Data And Point-In-Time Regressors RFC](README.md#instrument-master-data)
+is due for v0.3.1, independently of CRAN submission, acceptance or release.
+The initial scope is numeric instrument observations. The other scenarios
+retain their conditional design obligations.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Sections 1, 4.1, 4.4, 4.5, 5 and 8, timing relative to CRAN | Superseded | [PIT fundamentals and CRAN](../ledgr_roadmap.md#pit-fundamentals-and-cran) |
+| [Skeleton decisions](rfc_lean_core_skeleton_v0_2_3_maintainer_decisions.md#pit-scheduling) | D1 fifth scenario, timing in the November observable-data amendment | Superseded | [v0.3.1](../ledgr_roadmap.md#pit-inputs) |
+| [Macro plan](../ledgr_v0_2_3_spec_packet/macro_plan.md#pit-scheduling) | WS16 observable-data guard and Section 5, CRAN timing only | Amended | v0.3.0 exclusion retained, [later sequence](../ledgr_roadmap.md#later-direction) applies |
+| [Pipeline](README.md#instrument-master-data) and [decision bridge](../decisions.md#lean-core-observable-data) | Timing and status of the downstream data work | Amended | External Data RFC under the existing data route for v0.3.1 |
+| This synthesis | Ownership, sole reader, cutoff semantics, interface guard and family checks | Unchanged | Sections 1–3, 4.2–4.3 and 5 |
+| This synthesis | Ingestion, vintage, basis, identity, storage, access and proof decisions | Unchanged | [Section 8](#8-future-obligations-recorded) |
+
+No new mechanism is authorised by this amendment. The closed lean-core
+work stays closed. There is no change to the v0.3.0 cut sequence, shipped
+contracts or the separate prerequisites for a first CRAN release.
+
+<a id="pit-default"></a>
+
+## Amendment 2 · PIT correctness by default, 2026-12-22
+
+The maintainer set this objective for [v0.3.1](../ledgr_roadmap.md#pit-inputs)
+on 2026-12-22. The [External Data And Point-In-Time Regressors RFC](README.md#instrument-master-data)
+must address the following requirements for numeric observations. The same
+resolution rules apply to strategy reads, derived inputs and inspection.
+A researcher can supply revisions together without first constructing
+a daily panel for every decision.
+
+### Which values can enter a decision?
+
+- **Time and evidence.** Keep the observation period, each version's
+  publication evidence and the vendor acquisition distinct. Bind each field
+  to its own availability rule, allowing fields to share filing evidence.
+  Honour a documented instant. For a date alone, use the next trading
+  session on the declared calendar by default. Label an estimated lag as
+  an explicit assumption. Unknown availability leaves the value unavailable.
+  A period end or a vendor's last edit alone cannot establish publication.
+- **Periods and revisions.** Within each instrument, series and fiscal
+  period, resolve the latest version known at the cutoff. Refuse ambiguous
+  precedence. Then order by fiscal period. Count lookbacks on each issuer's
+  fiscal calendar, preserving gaps. A later amendment to an older quarter
+  cannot displace a newer quarter. Distinguish history knowable at the
+  current cutoff from a sequence of values computed at their original
+  decision cutoffs. Derived features retain their own decision vintage.
+- **Eligibility and carry.** Apply each field's eligibility rule to
+  its resolved version.
+  Require an explicit field policy for carry and its age limit. Distinguish
+  age since period end from age since publication and declare which limits
+  carry. A published withdrawal or a false or unknown eligibility flag
+  blocks carry until fresh eligible evidence arrives. An unpublished
+  change cannot suppress an earlier value. Never silently substitute zero
+  or fall back to a superseded value.
+- **Execution boundary.** Use the existing cutoff-bound reader. Research
+  observations cannot add pulses, alter the execution calendar, create
+  quotes or volume, or confer tradability. Evaluate market-level numeric
+  series on their own observation axis under the same rules where feasible.
+
+### What can a researcher verify?
+
+Include stable instrument and series keys, acquisition provenance, values,
+revisions and interpretation policies in snapshot or experiment identity
+according to ownership.
+Reopening a run must recover the eligible value, period, revision, source,
+timing evidence, ages and eligibility at the chosen decision, or explain
+absence. Distinguish lack of coverage, no known observation, a reported
+missing value, exclusion, expiry and incompatible share units where the
+evidence permits. No strategy-visible reason may reveal a future filing.
+Inspection establishes what was available. Evidence of which inputs
+drove a rank belongs with
+[factor research](../ledgr_roadmap.md#factor-research).
+
+A sealed acquisition supports reconstruction within that capture. Disclose
+vendor edits and missing earlier vintages where known. Reconstructing what
+a provider distributed on a past date requires archived evidence. A full
+history of vendor captures remains [a separate question](../horizon.md#h107).
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | [Section 8](#8-future-obligations-recorded), numeric data requirements | Amended | Section 8 together with [Amendment 2](#pit-default) and the [review cases](README.md#pit-review) |
+| This synthesis | Ownership, sole reader, fifth scenario and family checks | Unchanged | Sections 1–3, 4.2–4.3 and 5 |
+| This synthesis | CRAN independence and v0.3.0 exclusion | Unchanged | [Amendment 1](#pit-scheduling) |
+| This synthesis | Physical layout, public access, identity and format decisions | Unchanged | [Section 8](#8-future-obligations-recorded) leaves these to the data RFC |
+
+The [decision bridge](../decisions.md#lean-core-observable-data) points to
+the existing data route. This amendment sets design requirements only.
+The lean-core cycle stays closed and shipped contracts stay unchanged.

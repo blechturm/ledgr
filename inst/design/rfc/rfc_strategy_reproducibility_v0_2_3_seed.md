@@ -172,7 +172,7 @@ separately. Removing stale-binding comparison does not require sharing more.
 Preserve sealed inputs, causal ledgr APIs, one fold, idempotence and identical
 economics for unchanged admitted behaviour and effective inputs. Compare
 fresh executions across serial runs, workers and trusted recovery. Reusing
-a completed ID proves no replay. Keep the [speed rule](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-38)
+a completed ID proves no replay. Keep the [speed rule](../ledgr_v0_2_3_spec_packet/macro_plan.md#cut-52-speed)
 including setup and recovery. The proposal has no measured speed result.
 
 Provenance records what ran. Recoverability asks whether we can rebuild it.
