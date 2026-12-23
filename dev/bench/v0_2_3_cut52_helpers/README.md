@@ -1278,6 +1278,10 @@ classification reside under dev only. No test fixture or expectation changed.
 
 ### Paired H1 resource check — FAIL
 
+**Original protocol, retained as measured.** The commands below reproduce
+the historical method only. Both failures stand. See the
+[revision 2 decision](#h1-memory-protocol-decision) before any new work.
+
 The private registration pins the same two product commits as the public
 comparison, with separate adapter libraries from d51ebe63. Build W1 per
 arm with `run_build.R <lib> <research-root> <input> <census> build,witness,census`.
@@ -1546,6 +1550,23 @@ and the 10% decision remain open. No new gate attempt authorized.
 
 WS90 also requires the maintainer's cold read of the three rendered
 examples. Keep both tickets and Cut 52 open pending disposition.
+
+### H1 memory protocol decision
+
+The maintainer accepted [H1 memory revision 2](../../../inst/design/manual/benchmark_methodology.qmd#h1-memory-revision-2)
+for new comparisons under the [release contract](../../../inst/design/contracts.md#contract-verification-release-gates).
+The [allocation profiles](memory-diagnosis.md) and [phase measurements](memory-phases.md)
+explain why the sampling method matters. On a single unchanged baseline
+sweep trace, shifting a 320 ms clock gave peaks from 3,269 to 4,218 MiB.
+The late run footprint still warrants attention. All diagnostics are unscored.
+
+The original run parent private ratio of 1.132087 and sweep tree private
+ratio of 1.139224 remain **FAIL** against 1.10. Preserve the three passes,
+original records and separate 11.105% transport referral. No waiver or
+new attempt. The original launcher uses the last poll for OS counters and
+the checker accepts average intervals up to 0.5 s. The diagnostic monitor
+tracks selected R processes only. Neither meets revision 2. Qualify the
+private tools under LDG-3385 before a separately authorized comparison.
 
 ### WS90 independent review, correction 1
 

@@ -3986,17 +3986,25 @@ Accepted change pending:
 - Release-ticket execution should follow `inst/design/release_ci_playbook.md`.
   Main-branch CI and tag-triggered CI are separate gates; a release tag is not
   valid until the tag workflow is green.
-- A change to causal-history preparation, worker transport or fold memory is
-  measured with the paired history resource protocol (v12 Section 10, Cut 16
-  decision (9)) on the registered H1 Sharadar workload and host: one
-  full-history `ledgr_run()` and one two-candidate `ledgr_sweep()` on two
-  local workers, a baseline arm built fresh from the pre-change code and the
-  candidate arm run alternately three times each, the worker and every
-  descendant process sampled about every 0.2 seconds, and medians compared.
-  Single-run parent working set and private commit, two-worker parent working
-  set and private commit, and summed parent-plus-daemon private commit each
-  pass at no more than 1.10 times the paired baseline; summed working set is
-  disclosed as a lower bound and is not gated. A miss is corrected or receives
+- Changes to causal-history preparation, worker transport or fold memory
+  require the paired H1 resource check on the registered Sharadar workload
+  and Windows host. For each of a full-history `ledgr_run()` and a
+  two-candidate `ledgr_sweep()` on two local workers, alternate three fresh
+  processes per arm against a freshly built pre-change baseline.
+- **H1 memory revision 2.** For new comparisons the maintainer replaces
+  only the sampling and peak definitions of [history v12 Section 10](rfc/rfc_point_in_time_historical_projection_v0_2_x_synthesis_v12.md#10-detecting-evidence-and-release-gates)
+  and Cut 16 decision (9). Use the same monitor and boundaries on both arms.
+  For each stage take the parent process's Windows lifetime peaks for
+  working set and private commit through completion of all measured work.
+  For the sweep also take the maximum same-tick sum of current private
+  commit across the parent and every live descendant. Never sum individual
+  lifetime peaks. Disclose the sampled peak of summed working set as a
+  lower bound only. Apply the [H1 measurement rules](manual/benchmark_methodology.qmd#h1-memory-revision-2)
+  for coverage, cadence and record validity.
+- Each of these five limits passes separately when the candidate median of
+  three peaks is at most **1.10 times** the corresponding baseline median,
+  using unrounded bytes. Incomplete evidence blocks certification. Preserve
+  prior records under their original protocol. A miss requires correction or
   an explicit maintainer exception with a user-visible limit and a routed
   follow-up.
 - The same record shows that sequential, current-dispatch and

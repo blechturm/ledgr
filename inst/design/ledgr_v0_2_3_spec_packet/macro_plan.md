@@ -1051,6 +1051,12 @@ comparison and H1 memory gate once at cut close on the final candidate
 in a quiet window. Preserve the WS86 wide-fold failure for investigation
 there. Require **no speed regressions** before closing the cut. WS9 retains
 the integrated release measurements under rule 16.
+The [first WS90 H1 comparison](../../../dev/bench/v0_2_3_cut52_helpers/README.md#paired-h1-resource-check--fail)
+failed on run parent and sweep tree private commit. Both misses remain
+open. The maintainer adopted [H1 memory revision 2](../manual/benchmark_methodology.qmd#h1-memory-revision-2)
+for future comparisons, retaining the 10% limit. See Cut 52
+`memory_amendment` in [tickets.yml](tickets.yml) before any new attempt.
+
 WS90 repeated the closed-file handoff locally, including a sweep-only copy.
 See [the recipient instructions](../../../vignettes/experiment-store.md#check-the-copy-on-another-computer).
 WS12 teaches both workflows and WS13 repeats them independently on a second

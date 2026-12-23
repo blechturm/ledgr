@@ -11393,13 +11393,16 @@ cuts:
       Never edit an already recorded protocol or switch comparators.
     resource_gate: >-
       Worker transport changes trigger contract-verification-release-gates.
-      Use the Cut 51 workstream 82 paired setup and the corrected private
-      H1 protocol. Register 19c05266 and candidate builds and daemon libraries,
+      Retain the Cut 51 workstream 82 paired setup with
+      [H1 memory revision 2](../manual/benchmark_methodology.qmd#h1-memory-revision-2)
+      for any newly authorized comparison. Register 19c05266 and candidate
+      builds and daemon libraries,
       fresh schema 130/131 stores, same frozen Sharadar W1 inputs, census
       and rule-5 root. Alternate three fresh runs per arm for full-history
-      run and two-candidate two-worker sweep. Sample parent and descendants
-      about every 0.2 s. Require unrounded median ratios <= 1.10 for each
-      parent working set and private commit and summed sweep private commit.
+      run and two-candidate two-worker sweep. Use Windows lifetime parent
+      peaks for working set and private commit in each stage and the peak
+      concurrent private commit of the entire sweep tree. Require all five
+      unrounded ratios of median peaks in bytes to be <= 1.10.
       Disclose summed working set as a lower bound. Report elapsed times
       from unrounded seconds on both arms (h1_worker.R:77,87 rounds).
       H1's three memory trials cannot certify speed. Investigate slower
@@ -11410,9 +11413,18 @@ cuts:
       (workers - 1) * staged_invariant_bytes / total_private_commit.
       At or above 10 percent route to the maintainer. Retain WS9 follow-up.
       Replace historical expected pins and rounded checks for this measurement.
-      Publish aggregates only. Run once at WS90 on the final transport
-      including composition. Reuse only with unchanged measured inputs
-      and code. Missing evidence blocks cut close.
+      Publish aggregates only. Measure the final transport including
+      composition. Reuse only with unchanged protocol, inputs and code.
+      Missing evidence blocks cut close.
+    memory_amendment: >-
+      Maintainer decision following the WS90 focused memory diagnostics.
+      Revision 2 supersedes the earlier 0.2 s sampler and sampled parent
+      maxima for future H1 comparisons only. Preserve the original FAIL
+      against 19c05266 on 22613550. Neither the unscored traces nor the
+      revised rule disposes of either miss. Keep the 11.105 percent
+      transport decision open. No exception, timing change or gate retry
+      authorized. LDG-3385 owns qualification of the private monitor and
+      checker before a separately authorized comparison.
     verification: >-
       tests/README.md and S18 as revised by reproducibility Section 8
       bind. Revision 3 evidence describes the earlier pin only. Verify
@@ -24953,6 +24965,10 @@ tickets:
       Also attribute the mandatory fresh root and evidence checks on a
       warm live retry of a FAILED run with committed completion. Use
       WS88 retry-counts.R on both arms outside the frozen cells.
+      Apply memory_amendment. Before measuring, verify the revision 2
+      tools on controlled fixtures with a short overlap, staggered peaks
+      and a late parent peak. Reject missing coverage, stale counters,
+      coarse sampling, mixed revisions and a one-byte excess at the limit.
     acceptance:
       - >-
         Consolidate reproducibility Section 12 (contract-strategy-reproducibility,
@@ -24999,3 +25015,10 @@ tickets:
         and two workers matched frozen work. Identity and storage unchanged.
         No formal gate rerun. Keep the prior M1 and H1 results and all
         outstanding close obligations above.
+      - >-
+        [Focused memory diagnostics](../../../dev/bench/v0_2_3_cut52_helpers/memory-phases.md).
+        All 18 completed observations matched the reference summaries.
+        Both builds show brief sweep transfer peaks. The candidate held
+        more memory for longer late in the original run pairs. Cause
+        unresolved. These are unscored. The old private checker and
+        the diagnostic monitor cannot certify revision 2.

@@ -402,6 +402,64 @@ boundary clocks separately. Per-function samples supplement these gated
 comparisons; WS16 is excepted from the milestone-only rule. Paired gates use
 the unchanged shared harness/protocol rules.
 
+### H1 memory revision 2
+
+The [release contract](../contracts.md#contract-verification-release-gates)
+applies this section to new paired H1 comparisons. The private resource
+monitor is separate from the timing harness. The [Cut 52 traces](../../../dev/bench/v0_2_3_cut52_helpers/memory-phases.md)
+showed transfer peaks lasting 44–93 ms above 4 GiB. Sampling every 0.2 s
+can miss the overlap entirely. The 4 GiB level describes that observation
+only. Keep the same five 1.10 limits.
+
+**Register before measuring.** Freeze the revision, monitor, checker, host
+settings, installed builds and libraries, workload, verified input identities
+and process boundaries together. Run base/candidate, candidate/base,
+base/candidate for each stage in fresh processes. Preserve the existing
+origin, economic equality, dispatch, read-side and host checks. Use the same
+unprofiled workload on both arms. Keep raw records private.
+
+**Parent peaks (four limits).** The parent is the R process running the H1
+workload, excluding the launcher and observer. Read Windows
+`PeakWorkingSetSize` and `PeakPagefileUsage` in bytes for both run and
+sweep. Capture a final reading while the parent is alive after all work,
+including worker teardown, result reads, snapshot close and summary writes.
+Use a completion handshake or equivalent synchronized observation before
+exit. Retain the maximum observed value of each lifetime counter and verify
+successful exit. The lifetime includes startup and verified open. A periodic
+maximum of current usage or an arbitrary last poll cannot substitute.
+
+**Process coverage.** For both stages track the parent and all descendants
+recursively from launch through teardown, including helpers and both sweep
+daemons. Identify processes by PID and creation time. Record lifetime
+boundaries and membership independently of slow host scans.
+
+**Concurrent sweep peak (fifth limit).** At each tick
+sum current `PagefileUsage` in bytes across that tick's live tree, then
+take the largest sum. Do the same for `WorkingSetSize` for disclosure.
+Keep individual process rows and the winning tick. A worker that finishes
+early contributes only while alive. Never align separate maxima or carry
+forward a missing reading. Use the arm's median sweep tree private peak
+as `total_private_commit` in the separate shared-memory decision.
+
+**Resolution and completeness.** Target a 5 ms interval. Record monotonic
+tick times and the span from first to last counter read. For each trial
+require median spacing at most 10 ms, no coverage gap over 20 ms including
+the edges, and at most 5 ms from first to last read within a tick. The gap bound
+is less than half the shortest observed overlap. These are measurement
+quality checks. A short-lived helper entirely between ticks stays in the
+lifecycle log. For each sweep require evidence of both workers through
+transfer and execution. Report actual median and maximum gaps, maximum span and
+descendant counts. Report the timestamp and process contributions at peak.
+
+**Check before scoring.** Recompute the peaks from raw records. Refuse a
+mixed revision, missing final counter, incomplete process coverage, failed
+read for a live member, deficient cadence, unsuccessful exit, mismatched
+work or missing or duplicate trial. Keep invalid attempts visible. Compare
+each median in bytes using `10 * candidate <= 11 * base` before display
+rounding. Never drop a trial, substitute a diagnostic, rescore an old
+record or pool revisions. A later attempt needs a recorded maintainer
+decision and its own registration. Report elapsed time separately.
+
 ## In-Process Comparisons Of Lean-Core Code
 
 The lean core (`dev/lean_core/`) is sourced, not installed. Small changes to
