@@ -317,8 +317,10 @@ reader paths. The original evidence and rejected alternatives still apply.
     For a public companion, identify who maintains it, supported ledgr
     versions, the minimum installation and a tested example reachable
     from both documentation sites. Core must work without the companion.
-    Apply this first to the separate `ledgr.crypto2` project. Keep
-    Sharadar private. Further [package boundaries](horizon.md#h120) stay open.
+    Apply this first to the separate `ledgr.crypto2` project. Keep the
+    Sharadar adapter private through v0.3.0.
+    [Reassess it after release](#provider-partnerships).
+    Further [package boundaries](horizon.md#h120) stay open.
   - <a id="c10-indicators"></a>**C10 case study, 2026-12-22.** Keep the
     certified TTR and talib adapters in ledgr core. Both backends remain
     optional. Record this placement in the boundary ADR using the
@@ -527,8 +529,10 @@ the run must explain each value or its absence without rebuilding an
 as-of join by hand or rerunning the strategy. Preserve enough revision
 history to rebuild each later training row at its original decision cutoff.
 
-Start with vendor-neutral numeric observations by instrument. Use Sharadar
-SF1 as the reference case, with provider-specific mapping outside the fold.
+Start with vendor-neutral numeric observations by instrument. Use the
+existing private Sharadar adapter as the reference implementation for
+mapping SF1 into these inputs. Keep provider-specific mapping outside
+the fold. Decide [public distribution](#provider-partnerships) separately.
 Resolve revisions within each fiscal period before selecting recent periods.
 An amendment can change what we know today about an earlier quarter.
 Features at past decisions retain the information available then. Publishing
@@ -769,6 +773,17 @@ import](horizon.md#h106), the [research browser](horizon.md#h067),
 [external research sessions](horizon.md#h109) and production observability
 open without assigning a release. Revisit shared memory on measured need.
 
+<a id="provider-partnerships"></a>
+
+- **Data provider partnerships (2026-12-23).** After v0.3.0 ships, explore
+  [developer access in exchange for adapter maintenance](horizon.md#h132)
+  with Sharadar first. Use the [v0.3.1 fundamentals work](#pit-inputs) to
+  assess whether the private adapter merits a public companion. Check
+  written permissions, independent demand, maintenance capacity and the
+  [companion criteria](#companion-boundary), including use of public ledgr
+  functions only. Keep the adapter private unless those checks support
+  publication. Neither a partnership nor a public adapter is required for
+  core releases or certification.
 - **Research evidence.** A stored explanation answers what happened to
   a request. Recovering arbitrary factors or a model decision graph needs
   a [recording decision](rfc/README.md#strategy-authoring-api). External

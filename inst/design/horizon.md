@@ -47,6 +47,28 @@ the questions raised for ledgr.
 
 ## Open
 
+<a id="h132"></a>
+### 2026-12-23 [adapters] Developer access for maintaining a provider integration
+
+Would a commercial data provider offer renewable full-history access
+in exchange for maintaining an open-source R adapter? Start with
+[Sharadar](ledgr_roadmap.md#provider-partnerships). Show how a late
+filing changes a value rank using [SF1](ledgr_roadmap.md#pit-inputs).
+Could a tested example, documentation and feedback on data quality
+help subscribers use their own accounts and API keys?
+
+What would written permission cover for local snapshots, private
+integration tests and publishing examples or derived research? Keep
+credentials and licensed rows out of public tests. Use synthetic
+fixtures there. What separate rights would [sample data](#h131) need for
+redistribution, including rows in a shared experiment file?
+
+Would a non-exclusive pilot justify the [maintenance cost](#h120)?
+Consider supported versions, responses to schema changes and how to
+wind down support if access ends. Preserve editorial independence and
+avoid open-ended support commitments. What would make a second
+provider worth adding?
+
 <a id="h131"></a>
 ### 2026-12-23 [data] Real equity prices for offline tutorials
 
