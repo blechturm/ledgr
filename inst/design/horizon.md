@@ -52,9 +52,12 @@ the questions raised for ledgr.
 
 Would a commercial data provider offer renewable full-history access
 in exchange for maintaining an open-source R adapter? The
-[roadmap](ledgr_roadmap.md#provider-partnerships) puts StockFit first
-for outreach and Sharadar second. Could a technical discussion clarify
-the open questions before starting a time-limited trial?
+[roadmap](ledgr_roadmap.md#provider-partnerships) places the discussion
+with Andy at StockFit on the second business day after the post-v0.3.0
+pkgdown refresh is live and verified, with Sharadar second. Could we
+agree on scope and retention rights then, reserving the seven-day trial
+for when the [comparative spike](rfc/README.md#pit-provider-spike) is
+ready to run?
 
 Use [StockFit’s GE example](https://developer.stockfit.io/blog/point-in-time-fundamentals-api)
 to ask which fiscal 2022 revenue figure a researcher could have used

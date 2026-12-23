@@ -534,7 +534,9 @@ private Sharadar adapter as the primary reference implementation for
 mapping SF1 into these inputs. Use StockFit as a second design reference.
 Before accepting the data RFC, run the [comparative spike](rfc/README.md#pit-provider-spike)
 on SF1 as-reported rows and [StockFit’s per-fact revision history](https://developer.stockfit.io/blog/point-in-time-fundamentals-api).
-Keep both mappings outside the fold.
+Keep both mappings outside the fold. Use the same synthetic amendment
+and incomplete-history cases in ledgr and ML4T to compare researcher
+code, responsibility for correctness checks and evidence after reopening.
 
 Test the same fiscal period before and after a later filing changes one
 fact and introduces another. Can both representations recover the earlier
@@ -787,11 +789,16 @@ open without assigning a release. Revisit shared memory on measured need.
 
 <a id="provider-partnerships"></a>
 
-- **Data provider partnerships (2026-12-23).** Approach StockFit first
-  about [developer access in exchange for adapter maintenance](horizon.md#h132).
-  A technical conversation can precede v0.3.0. Approach Sharadar second,
-  after v0.3.0 ships. Use the [v0.3.1 fundamentals work](#pit-inputs) to
-  assess each integration separately. Keep adapters private unless written
+- **Data provider partnerships (2026-12-23).** Contact Andy at StockFit
+  on the second business day after the [post-v0.3.0 pkgdown refresh](#pkgdown-alignment)
+  is live and verified. Approach Sharadar second. Use the first conversation
+  to agree on the [v0.3.1 comparison](rfc/README.md#pit-provider-spike)
+  and clarify retention rights. Before starting the seven-day
+  trial, prepare the synthetic cases, SEC filings and runner and set
+  aside time to evaluate the results.
+  If the evaluation succeeds, discuss [renewable developer access in
+  exchange for adapter maintenance](horizon.md#h132).
+  Assess each integration separately. Keep adapters private unless written
   permissions, independent demand, maintenance capacity and the
   [companion criteria](#companion-boundary) support publication. Use only
   public ledgr functions. Neither a new agreement nor a public adapter
