@@ -797,6 +797,10 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
 Accepted change pending:
 [objective-filtered walk-forward identity](decisions.md#objective-filtered-walk-forward-identity).
 
+- Use the [effective strategy digest](#contract-strategy-provenance) for
+  execution identity. The definition hash alone cannot distinguish signal
+  quantities or direct requirements. Keep the schedule separate. The digest
+  does not enter the pulse or walk-forward candidate draw coordinates.
 - Walk-forward evidence adds two identity layers over existing run and sweep
   identity. `candidate_key` identifies one fold/window/candidate evaluation and
   includes strategy, feature, alias, metric-context, cost, risk, seed, fold, and
@@ -888,6 +892,12 @@ Accepted change pending:
 <a id="contract-execution-preflight"></a>
 ### Strategy Preflight
 
+- `ledgr_strategy_preflight(strategy, helpers = list())` and experiment
+  construction share the [admission rules](#contract-strategy-reproducibility).
+  A standalone report cannot authorize later execution. Refuse Tier 3 before
+  registration, worker dispatch or candidate output. Recheck the locked
+  admission at execution boundaries, including live retries and on workers.
+  Keep provider and definition checks outside the fold.
 - Strategy preflight runs before entering the fold core. Sweep mode inherits
   the public preflight semantics: Tier 1 and Tier 2 strategies may execute, and
   Tier 3 strategies must stop before any fold execution or output handler side
@@ -984,7 +994,8 @@ Accepted change pending:
 - Row-level `provenance` is compact lineage, not full durable run provenance.
   Its structure is versioned by
   `provenance_version = "ledgr_provenance_v3"` and includes snapshot hash,
-  `strategy_hash`, feature-set hash, master seed, seed contract, and
+  the effective `strategy_hash`, compact component hashes, feature-set
+  hash, master seed, seed contract, and
   evaluation scope. For scheduled candidates it additionally carries the
   authored declaration and candidate-resolved schedule with distinct hashes.
 - `ledgr_candidate()` is the canonical extraction helper for a promotion-ready
@@ -1858,7 +1869,7 @@ Accepted change pending:
   corporate-action provenance distinguishes assumed from evidenced knowledge
   (Cut 17 LDG-3085). Neither `runs` nor `run_telemetry` has an
   `execution_mode` column (LR-12). Saved sweeps persist both scoring bounds.
-  Schema-128 and earlier stores are older stores. One opener and
+  Schema 130 and earlier stores are older stores. One opener and
   one gate compare its version and canonical format fingerprint before any
   package-owned persistent read or write. `mode = "create"` may initialize an
   empty file transactionally with the marker written last; every non-empty
@@ -2354,6 +2365,7 @@ manipulation, or as a helper pipeline, means the same thing on both.
   `index_leavers` policy. Adjust leaves unmentioned positions unchanged.
   Positive unavailable requests preserve quantity and report
   `sizing_unavailable`; zero weights target zero without a price lookup.
+  The admitted and recovered signal wrappers use the same mapping rule.
   `ledgr_signal_strategy()` requires a signal for every eligible ID, may omit
   or include ineligible ones, and fails with `ledgr_invalid_strategy_result`
   otherwise. A frozen holding is a target-restricted member: the helpers keep
@@ -2450,7 +2462,8 @@ and `AAA` a held nonmember, each holding 5:
   `ledgr_signal_strategy()` is an explicit convenience wrapper that maps signals
   to normal targets before validation. It maps eligible IDs only and holds
   every ineligible ID at its current quantity (see "Decision Axis And
-  Eligibility").
+  Eligibility"). Nonempty helper lists on signal wrappers refuse. Pass
+  a plain two-argument strategy to compose helpers.
 - Functional strategies and configured strategy-list compatibility surfaces use
   the same target validator. Legacy R6 strategy objects are not reauthorized by
   this contract.
@@ -2468,7 +2481,8 @@ may admit such code. A tier does not guarantee detection of every
 unsupported construct. Ordinary field access, nested functions and
 standard method dispatch keep their existing rules.
 
-- `ledgr_strategy_preflight()` checks ordinary strategy code for common mistakes.
+- `ledgr_strategy_preflight()` checks the strategy and declared helpers for
+  common mistakes.
   `ledgr_experiment()` admits and rebuilds the executable definition once.
   `ex$strategy(pulse, params)` is that callable on a matching pulse snapshot.
   The schedule remains separate. ledgr never runs both definitions to compare them.
@@ -2508,6 +2522,9 @@ standard method dispatch keep their existing rules.
   without looking up columns. Supply complete model data and set contrasts,
   missing-data handling, formatting and ordering explicitly where relevant.
   Indirect reads and arbitrary runtime dispatch remain the author's risk.
+  A generic called inside a package can use a workspace method. A missing
+  data column can resolve to a base binding. Verify names and dependencies
+  yourself. Preflight cannot prove safety, causality or future success.
 - Forbidden nondeterministic calls that cannot be represented safely in
   execution identity, including `Sys.time()`, `Sys.Date()`, `date()`, `get()`,
   `eval()`, `assign()`, and `Sys.getenv()`, are Tier 3 in preflight and must
@@ -2719,7 +2736,7 @@ standard method dispatch keep their existing rules.
   components and digest. Verify those independently and against the parent
   when present. Reject inconsistent, stale and missing evidence before use.
 - Run provenance stores `strategy_source_hash`,
-  `strategy_params_hash`, captured strategy source where available,
+  `strategy_params_hash`, the admitted definition,
   dependency versions, R version, and reproducibility tier. Experiment
   execution must not treat R6 strategy objects as supported Tier 2 strategies.
 - `strategy_source_hash` is R-version-sensitive and should be compared directly
@@ -4043,7 +4060,8 @@ Accepted change pending:
   checks these connection boundaries; runtime store refusals remain.
 - The format fingerprint enumerates every namespace binding matching
   `^ledgr_[a-z_]+_(schema|rule)_version$` whose value is a length-one atomic
-  scalar. A dedicated serializer applies radix key order without depending on
+  scalar. This includes strategy identity, strategy binding and signal
+  mapping rules (all v1). A dedicated serializer applies radix key order without depending on
   locale collation. Its independent literal oracle fails when a matching
   binding is omitted, an extra binding appears or either replacement constant
   keeps its former name.

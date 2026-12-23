@@ -13026,7 +13026,7 @@ workstreams:
       product change or differing result. No further round requested.
     acceptance: >-
       Accepted 2026-12-22 under the maintainer's intermediate workstream
-      delegation. LDG-3382 and LDG-3383 complete. WS90 is next.
+      delegation. LDG-3382 and LDG-3383 complete. WS90 follows.
       LDG-3385 retains timing and H1, including the observed transition
       call and Schur worker payload costs. Cut 52 remains open.
     verification: >-
@@ -13038,10 +13038,16 @@ workstreams:
   - id: 90
     name: "Prove the handoff, teaching and release limits"
     cut: 52
-    status: "planned"
+    status: "in_progress"
     depends_on_workstream: 89
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3385 and before Cut 52 closes", reason: "Reproduce the installed workflow and all comparable clocks, resource gates, contracts and release evidence against the final tree."}
+    verification: >-
+      2026-12-23. See dev/bench/v0_2_3_cut52_helpers/README.md under WS90.
+      Product 22613550. Windows and WSL checks and both full debug suites
+      pass. Local handoff and all 624 timing slots complete. No close.
+      The maintainer cold read and disposition of two H1 failures and
+      the 11.105 percent transport fraction remain open. No retry.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -24841,7 +24847,7 @@ tickets:
   - id: "LDG-3384"
     title: "Repeat the closed-file handoff and teach the workflow"
     workstream: 90
-    status: "planned"
+    status: "in_progress"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -24875,11 +24881,19 @@ tickets:
         names, run-time lookup and helper freshness. Show explicit digits,
         contrasts, missing-data policy, radix ordering, data references
         and qualified packages. Explain late failures and tier limits.
-    evidence: []
+    evidence:
+      - >-
+        22613550 plus the executable article correction. Both Cut 51
+        matrices, sweep-only handoff, publication for all three kinds,
+        removed script, missing packages, explicit recovery, promotion
+        under B and separate sessions for the rendered recipient example
+        passed locally. Three articles rendered. Maintainer cold read
+        outstanding. WS13 retains independent second-host verification.
+        See dev/bench/v0_2_3_cut52_helpers/README.md under WS90.
   - id: "LDG-3385"
     title: "Certify no speed regressions and consolidate the cut"
     workstream: 90
-    status: "planned"
+    status: "in_progress"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3384"]
@@ -24919,4 +24933,17 @@ tickets:
         before push. Record exact commands and results and review accounting.
         No close on missing evidence or speed regression. Leave the final
         release-only terminal check to certification.
-    evidence: []
+    evidence:
+      - >-
+        19c05266 versus 22613550. See the WS90 section of
+        dev/bench/v0_2_3_cut52_helpers/README.md and the frozen
+        dev/bench/timing/records/cut52-helpers-1/ws90-final/attempt-1.
+        24 TARGET, two INVESTIGATE within measured variation after matched
+        profiling. Retain the WS86 failure. No equal-speed claim.
+        H1 FAIL on run parent private (1.132087) and sweep tree private
+        (1.139224) against 1.10. Three other limits and all economics pass.
+        Shared-memory decision triggered. Refer both misses and the 11.105
+        percent ratio to the maintainer. Keep WS9 follow-up. No waiver.
+        Debug suites passed 10791 Windows and 10790 WSL. Both package
+        checks OK. No changed test expectation. WS13 retains terminal
+        certification. Record review accounting at cut close.

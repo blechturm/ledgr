@@ -763,7 +763,6 @@ decision and the threshold you want to test. Save this definition in
 
 ```{r}
 #| label: threshold-file
-#| eval: false
 
 above_cutoff <- function(x, cutoff) !is.na(x) & x > cutoff
 ```
@@ -774,8 +773,8 @@ above_cutoff <- function(x, cutoff) !is.na(x) & x > cutoff
 
 script_dir <- tempfile()
 dir.create(script_dir)
-writeLines("above_cutoff <- function(x, cutoff) !is.na(x) & x > cutoff",
-           file.path(script_dir, "rules.R"))
+writeLines(c("above_cutoff <-", deparse(above_cutoff)), file.path(script_dir, "rules.R"))
+rm(above_cutoff)
 knitr::opts_knit$set(root.dir = script_dir)
 ```
 

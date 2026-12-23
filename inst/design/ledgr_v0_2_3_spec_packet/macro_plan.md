@@ -320,7 +320,7 @@ and do not allocate ticket or workstream numbers.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks. [Cut 51](tickets.yml) delivered the [portability repair](#ws11-portability). Repeat the handoff with helpers before freeze. Implement [Cut 52](tickets.yml) to deliver the accepted [helper design](#ws11-helpers) without speed regressions. Complete the [inspection and reporting audit](#ws11-inspection-reporting), decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
+| D. Research workflow and public API | Complete WS11's six tasks. [Cut 51](tickets.yml) delivered the [portability repair](#ws11-portability). WS90 repeated the local handoff with helpers. Close [Cut 52](tickets.yml) against the [helper design](#ws11-helpers) and its speed and memory gates. Complete the [inspection and reporting audit](#ws11-inspection-reporting), decide the core boundary, repair demonstrated gaps and complete the WS12 code audit, including the [fold state review and terminal publication spike](#fold-state-audit). |
 | C. Performance and resources | Prepare the WS3 and WS9 protocols early. Measure the retained product after B and D, settle worker budgets and any justified changes, then repeat affected checks. Run [revision 35](#revision-35)'s PMwR slice with these measurements and again on the frozen build. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation, onboarding and marketing | Start R2 and roxygen work early. Finish WS12 on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute the handoff and helper examples and obtain the maintainer's cold read. |
@@ -908,7 +908,7 @@ suggests the following checks within the existing audit.
 The maintainer accepted [synthesis revision 2](../rfc/rfc_snapshot_portability_v0_2_3_synthesis.md)
 on 2026-12-21. [Cut 51](tickets.yml) closed the same day. It delivered the
 [repair](../rfc/README.md#snapshot-portability) and recorded local evidence for Sections 6–8.
-Repeat the combined handoff after helper bundles land, before the format freeze.
+WS90 repeated the combined handoff locally. Retain independent verification at WS13.
 On Cut 50, a verified copy could list old runs and
 execute a new one while completion and explanations consulted the author's
 path. Changing the working directory alone broke a relative-path case.
@@ -1051,7 +1051,8 @@ comparison and H1 memory gate once at cut close on the final candidate
 in a quiet window. Preserve the WS86 wide-fold failure for investigation
 there. Require **no speed regressions** before closing the cut. WS9 retains
 the integrated release measurements under rule 16.
-Repeat the closed-file handoff with helpers, including a sweep-only copy.
+WS90 repeated the closed-file handoff locally, including a sweep-only copy.
+See [the recipient instructions](../../../vignettes/experiment-store.md#check-the-copy-on-another-computer).
 WS12 teaches both workflows and WS13 repeats them independently on a second
 host using the installed package and rendered instructions.
 The causal estimator and wider WS11 checks remain due.
@@ -1060,7 +1061,7 @@ The causal estimator and wider WS11 checks remain due.
 
 **MASK-1. Tier 1 function masking. Unbundled repair verified in WS86.**
 See the [activation checks](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws86-activation-2026-12-22).
-WS89 repeats the relevant cases with composed helpers.
+WS89 repeated the relevant cases with composed helpers.
 WS11 owns this defect separately within the helper cycle. The unbundled
 [reproducer](../rfc/rfc_strategy_helper_bundles_v0_2_3_seed.md#mask-1) bought two shares locally and one
 after trusted recovery under the same hashes. Serial and two-worker sweeps
@@ -1082,12 +1083,12 @@ triggering them.
 
 **SOURCE-1. Numeric source precision. Unbundled repair verified in WS86.**
 The activation checks reject the lossy literal and recover the exact
-expression. Keep the composed checks at WS89.
+expression. WS89 repeated the composed checks.
 [Distinct strategies](../../../dev/spikes/strategy_helpers/response_evidence/literals.csv)
 bought two shares and one with identical stored text and run config hashes.
 Same-ID reuse returned the first result for the second request. Trusted
-recovery changed the first trade. Cut 52 must prove lossless source round
-trips and retain the unbundled reproduction independently of MASK-1.
+recovery changed the first trade. Keep the lossless source round-trip controls
+and unbundled reproduction independent of MASK-1.
 
 **Promotion audit. Storage and repeat guard activated in WS86.**
 WS87 verified the [selection and promotion workflow](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws87-inspection-and-promotion-2026-12-22).

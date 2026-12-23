@@ -126,8 +126,8 @@ source substitution. Public binding of external sources and repository
 management are outside v0.3.0. The maintainer accepted the
 [portability design](rfc/rfc_snapshot_portability_v0_2_3_synthesis.md)
 on 2026-12-21. [Cut 51](ledgr_v0_2_3_spec_packet/tickets.yml) delivered the
-[WS11 repair](rfc/README.md#snapshot-portability). Repeat the handoff with
-helper bundles before freeze. Independent verification remains due.
+[WS11 repair](rfc/README.md#snapshot-portability). WS90 repeated the handoff with
+helpers on one host. WS13 still owes independent second-host verification.
 
 Use one redistributable example to show what data was used, why a trade
 filled and why another did not. Teach one file per project intended for
@@ -158,7 +158,8 @@ closed on 2026-12-22. The admitted definition is what runs. A matching
 fresh execution establishes reproduction. [Cut 52](ledgr_v0_2_3_spec_packet/tickets.yml)
 revision 4 was accepted at `016f03b9`. The maintainer closed WS85 under
 the [standard R evaluation boundary](rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#16-supported-r-evaluation).
-WS86 activated admission on public paths. Under the 2026-12-22 amendment,
+WS86–89 delivered admission, inspection, publication and helper composition.
+WS90 verified the local handoff and published the worked examples. Under the 2026-12-22 amendment,
 each workstream retains correctness and independent review. Run the full
 timing and memory gates on the final candidate at Cut 52 close.
 Admission, identity, reusable helpers and trusted recovery from runs and
@@ -166,8 +167,8 @@ saved sweeps remain in scope. Require unchanged economics for unchanged admitted
 behaviour and seeds, and no speed regressions before closing the cut.
 No automatic script execution or capture of the user's session is implied.
 [WS11 tracks MASK-1](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-mask-1)
-separately in this cycle. WS86 verified unbundled strategies. Repeat
-the controls with helper composition before freeze.
+separately in this cycle. WS86 verified unbundled strategies and WS89
+repeated the controls with helper composition.
 
 <a id="inspection-reporting-ux"></a>
 **Package-wide inspection and reporting UX audit (maintainer, 2026-12-21).**
