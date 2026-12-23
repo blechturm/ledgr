@@ -532,7 +532,8 @@ history to rebuild each later training row at its original decision cutoff.
 Start with vendor-neutral numeric observations by instrument. Keep the
 private Sharadar adapter as the primary reference implementation for
 mapping SF1 into these inputs. Use StockFit as a second design reference.
-Compare SF1 as-reported rows with [StockFit’s per-fact revision history](https://developer.stockfit.io/blog/point-in-time-fundamentals-api).
+Before accepting the data RFC, run the [comparative spike](rfc/README.md#pit-provider-spike)
+on SF1 as-reported rows and [StockFit’s per-fact revision history](https://developer.stockfit.io/blog/point-in-time-fundamentals-api).
 Keep both mappings outside the fold.
 
 Test the same fiscal period before and after a later filing changes one
@@ -550,7 +551,9 @@ a regressor creates no trading pulse and supplies no executable price.
 The [data RFC](rfc/README.md#instrument-master-data) decides sealing, identity,
 storage and access under the [PIT design requirements](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-default).
 Distinguish documented publication times, conservative date rules and
-explicit lag assumptions. Report the limits of the captured vendor history.
+explicit lag assumptions. Apply the [historical evidence requirements](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-revision-evidence)
+to distinguish an original report from the latest revision knowable
+at a cutoff. Report the limits of the captured vendor history.
 
 Check that the [timing evidence](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#event-time-evidence)
 can distinguish an announced date, a revision and the eventual event.

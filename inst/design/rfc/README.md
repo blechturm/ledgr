@@ -89,6 +89,10 @@ cycle obligation remains.
 
 ## RFC Pipeline
 
+**PIT evidence, 2026-12-23.** The maintainer added [Amendment 4](rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-revision-evidence)
+and the [Sharadar and StockFit spike](#pit-provider-spike) to the
+v0.3.1 data review. The lean-core cycle stays closed.
+
 **Financial calendars, 2026-12-23.** The maintainer assigned
 [event timing evidence](rfc_lean_core_observable_data_v0_2_3_synthesis.md#event-time-evidence)
 to the PIT design review, [session features](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#session-features)
@@ -170,7 +174,7 @@ preserves the prior routes and review chains.
 | <a id="strategy-helper-bundles"></a>Declared user strategy-helper bundles | **Closed** | [Independent verification](rfc_strategy_helper_bundles_v0_2_3_final_review_v2.md), [Synthesis revision 2](rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md), [Supplementary decisions](rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions_v2.md), [Focused Type 2 response](rfc_strategy_helper_bundles_v0_2_3_response_v3.md), [Stage 8 review](rfc_strategy_helper_bundles_v0_2_3_final_review.md), [Historical synthesis draft](rfc_strategy_helper_bundles_v0_2_3_synthesis.md), [Stage 6 decisions](rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md), [Type 2 response to the v2 summary](rfc_strategy_helper_bundles_v0_2_3_response_v2.md), [Seed v2](rfc_strategy_helper_bundles_v0_2_3_seed_v2.md), [Stage 4 review](rfc_strategy_helper_bundles_v0_2_3_response_review.md), [extended probe](../../../dev/spikes/strategy_helpers/response_review_findings.md), [Type 2 response](rfc_strategy_helper_bundles_v0_2_3_response.md), [Seed v1](rfc_strategy_helper_bundles_v0_2_3_seed.md), [executed probe](../../../dev/spikes/strategy_helpers/probe_findings.md), [Release commitment](../ledgr_roadmap.md#reusable-r-functions), [WS11 U3 and R4](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-helpers), [research UX brief](../ledgr_v0_2_2_spec_packet/research_strategy_ux_brief.md), [deferred dependency contract](../ledgr_v0_1_7_2_spec_packet/ledgr_strategy_spec.md#10-sweep-dependency-contract), [preflight contract](../contracts.md#contract-strategy-reproducibility) | **Trigger fired 2026-10-27** with v0.2.2. **Committed to v0.3.0 on 2026-12-21.** The maintainer accepted the review framing on 2026-12-21. The maintainer accepted one readable source block for inspection on 2026-12-21. The maintainer accepted the [first charter review](../../../dev/spikes/strategy_helpers/charter_review.md) framing. The maintainer accepted [charter revision 2](../../../dev/spikes/strategy_helpers/charter_v2.md) and its [focused re-review](../../../dev/spikes/strategy_helpers/charter_v2_review.md) framing on 2026-12-21. The [composition spike](../../../dev/spikes/strategy_helpers/composition/README.md) was green for the transition pair. The maintainer accepted the [independent execution review](../../../dev/spikes/strategy_helpers/composition/review.md) framing on 2026-12-21. The maintainer settled the product choices on 2026-12-21. The additional response used a summary only. The synthesis used repository evidence. Stage 8 returned `NEEDS_TYPE_2`. The maintainer accepted the focused response framing and D7–D9 on 2026-12-21. Fresh Claude and Codex sessions produced revision 2 and its verification. **PASS_AFTER_PATCHES**. The maintainer accepted the framing, corrected revision 2 and [U1–U3](rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md#helper-decisions-u1-u3) on 2026-12-22. The cycle is closed. [Cut 52](../ledgr_v0_2_3_spec_packet/tickets.yml) was accepted for v0.3.0 on 2026-12-22. No later RFC is required by this decision. **Separate correctness evidence.** WS86 and WS89 verified [MASK-1](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-mask-1) with and without composition. | The [reproducibility decision](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map) supersedes parts of revision 2.
 | <a id="inspection-reporting-api"></a>Inspection and reporting API | **Parked** | [v0.3.0 scope](../ledgr_roadmap.md#inspection-reporting-ux), [WS11 audit](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting), [result reads](../contracts.md#contract-result-read-surfaces), [API naming Section 8](rfc_api_naming_consistency_v0_1_9_5_synthesis.md#8-future-obligations-recorded) | Open a focused Type 2 RFC if WS11 proposes consolidating public readers or changing public semantics, required disclosures or evidence boundaries. Compare dedicated readers, selectable summaries, structured reports and hybrids against actual callers before cutting the change. Use the same cycle for any family contraction under [public API follow-ups](#public-api-follow-ups). Presentation fixes within existing contracts can proceed through reviewed cuts. |
 | <a id="execution-policy"></a>Execution policy, liquidity and capacity | **Obligations open** | [Cost API Section 14](rfc_public_transaction_cost_model_api_v0_1_9_x_synthesis.md#14-future-obligations-recorded); [OMS synthesis Section 14 liquidity/execution item](rfc_ledgr_oms_seed_synthesis.md#14-future-obligations-on-record); strategy-grammar spike stage 1 (`spike/strategy-grammar` at `55511d2f`); [core extension architecture Section 3.1](rfc_core_extension_architecture_v0_2_3_synthesis.md#31-timing-and-protective-parameters) (2026-11-04) | **Trigger:** before changing the default or the first CRAN release, whichever comes first. [Revision 32](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-32) supersedes the 2026-10-27 timing decision. [Cut 48](../ledgr_v0_2_3_spec_packet/tickets.yml) implemented WS10 disclosure of primary cash refusals in v0.3.0. Scaling and partial fills wait for the policy decision. The spike's nine translated strategies hit 39 `insufficient_cash` rejections across six strategies when sized to full investment at the decision close and filled at the next open. Rejection is all-or-nothing in stable-ID order. At the time of the spike it was visible only in diagnostics. **Route:** one focused RFC.<br>- It decides [OMS synthesis](rfc_ledgr_oms_seed_synthesis.md#13-open-questions-promoted-to-spec-cut) Q16 (cash insufficiency) and Q18 (simulated partial fills), stating each outcome in the OMS lifecycle vocabulary.<br>- It consumes or explicitly re-defers the Section 14 partial-fill, no-fill, volume-clipping and participation-cap obligations.<br>- Separate decision-time limits based on historical average volume from [realised participation](../horizon.md#h058). Preserve the distinction between an infeasible allocation, an authorised [relaxation](../horizon.md#h042) and a constrained fill.<br>- Disclosing the existing refusals needs no RFC.<br>- OMS lifecycle, paper/live and unified-event work remain with `oms-order-lifecycle`. Before any stop, bracket, trailing or other protective-order capability is cut, this route also binds the timing contract and the protective-parameter declaration surface of that Section 3.1. |
-| <a id="instrument-master-data"></a>Instrument master, PIT regressors and snapshot administration | **Obligations open** | [Feature projection Section 7](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#7-future-obligations-recorded); [Asset availability Section 16](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#16-future-obligations-recorded); [Observable-data synthesis Section 8](rfc_lean_core_observable_data_v0_2_3_synthesis.md#8-future-obligations-recorded) | **Trigger:** a committed workflow needs identity mutation, PIT regressor facts, provider administration or lineage beyond current contracts. **Route:** the owning data RFC must preserve the accepted PIT and provider boundaries. The External Data And Point-In-Time Regressors RFC is due for [v0.3.1](../ledgr_roadmap.md#pit-inputs), independently of CRAN under the [2026-12-22 amendment](rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-scheduling). Apply Section 8 and [PIT correctness by default](rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-default) to numeric observations. Cover the [review cases](#pit-review) and share-unit compatibility with [equity settlement](#exact-equity-quantity-settlement). Other data families remain conditional. No hold on v0.3.0. |
+| <a id="instrument-master-data"></a>Instrument master, PIT regressors and snapshot administration | **Obligations open** | [Feature projection Section 7](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#7-future-obligations-recorded); [Asset availability Section 16](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#16-future-obligations-recorded); [Observable-data synthesis Section 8](rfc_lean_core_observable_data_v0_2_3_synthesis.md#8-future-obligations-recorded) | **Trigger:** a committed workflow needs identity mutation, PIT regressor facts, provider administration or lineage beyond current contracts. **Route:** the owning data RFC must preserve the accepted PIT and provider boundaries. The External Data And Point-In-Time Regressors RFC is due for [v0.3.1](../ledgr_roadmap.md#pit-inputs), independently of CRAN under the [2026-12-22 amendment](rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-scheduling). Apply Section 8 and [PIT correctness by default](rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-default) to numeric observations. Apply the [historical evidence requirements](rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-revision-evidence) in the [review cases](#pit-review) and [provider spike](#pit-provider-spike). Cover share-unit compatibility with [equity settlement](#exact-equity-quantity-settlement). Other data families remain conditional. No hold on v0.3.0. |
 | <a id="ml-architecture"></a>ML strategy and fitted-imputer architecture | **Obligations open** | [Asset availability Section 16](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#16-future-obligations-recorded); [historical-projection v12 Section 11](rfc_point_in_time_historical_projection_v0_2_x_synthesis_v12.md#11-deferred-work-and-reopening); [decision-focused-learning probe](../ledgr_v0_2_2_spec_packet/decision_focused_learning_ux_probe.md) | Causal history shipped in v0.2.2. **Trigger:** a workflow requires fitted transforms, model identity, refitting or embargo-aware training. **Route:** a focused ML/preprocessing RFC must consume the accepted causality and model-lifecycle obligations. Apply the [R modelling amendment](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#ml-workflows) and the probe's row cutoffs, delayed labels, embargo, refit policy, fitted-artifact identity and solver reconstruction. [v0.3.4](../ledgr_roadmap.md#external-predictions) requires supplied model identity, score lineage and temporal eligibility with external fitting. [v0.4.x](../ledgr_roadmap.md#ml-research) adds managed artifacts, inference reconstruction, refits and fitted preprocessing. Apply safeguards at first use. Run the [inference spike](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#inference-spike) before v0.4.0 architecture acceptance. Feature export and training-frame APIs remain with [projection](#feature-data-projection-follow-ups). |
 | <a id="public-api-follow-ups"></a>Public API extensions deferred by naming and helper RFCs | **Obligations open** | [API naming Section 8](rfc_api_naming_consistency_v0_1_9_5_synthesis.md#8-future-obligations-recorded); [strategy-authoring helpers: Future obligations](rfc_strategy_authoring_helpers_v0_1_8_x_synthesis.md#future-obligations-recorded) | **Trigger:** streaming results, generic reopen, family contraction or a declarative strategy constructor enters committed scope. **Route:** one focused API RFC for the triggered surface; do not infer it from naming consistency alone. |
 | <a id="availability-follow-ups"></a>Availability calendar, provider and live-feed follow-ups | **Obligations open** | [Asset availability Section 16](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#16-future-obligations-recorded); [Cut 7 history-selection handoff](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/strategy_authoring_closeout.md) | **Trigger:** multi-venue calendars, live-feed recovery, broad provider adapters, representation measurement, or a workflow needing more specific current-axis restriction reasons than `target_restricted` enters committed scope. **Route:** the owning focused availability/history-disclosure RFC or charter must consume the applicable accepted handoff. Maintainer decision 2026-11-03: context-frame retirement preserves today's generic `ledgr_history_frame()` `admissibility_reason`; it does not define the richer reason vocabulary. |
@@ -348,21 +352,42 @@ task, keep it installed or move that task into a retained guide first.
 
 Use these cases in the [External Data And Point-In-Time Regressors RFC](#instrument-master-data)
 to test [PIT correctness by default](rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-default).
-They concern v0.3.1. The existing execution and accounting boundaries stand.
+For v0.3.1 apply [Amendment 4, 2026-12-23](rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-revision-evidence).
+The existing execution and accounting boundaries stand.
 
 - **Late amendment.** Q1 revenue of 100 and Q2 revenue of 120 are known
   in August. A September amendment raises Q1 to 105. The latest quarter
   remains Q2. Growth at the September decision becomes 14.29%, while the
   August feature remains 20%. Repeat with shuffled filings, a missing
   quarter and issuers on different fiscal calendars. Reject conflicting
-  versions whose precedence cannot be established.
+  versions whose precedence cannot be established. At the same September
+  cutoff, a comparison with Q1 as originally reported still gives 20%.
+- **Incomplete history.** Give one source an original and a final value,
+  another the dated intermediate revision as well. At a cutoff between
+  revisions, require evidence for the selected interpretation. The first
+  source can support the original without proving the intermediate value.
+  Repeat with a vendor correction and a changed mapping under the same
+  filing identifier. Reopen the earlier capture independently.
 - **Independent fields.** Release earnings before the open and equity
   later. At a synthetic cutoff between publication and the open, only
   earnings are visible and the opening quote stays hidden. Exercise the
   reader without adding a pulse. Compare a date-only filing before a
   holiday, an assumed release lag and an unknown publication time.
   Adding a macro release between pulses must leave the pulse sequence,
-  execution opportunities and quotes unchanged.
+  execution opportunities and quotes unchanged. Place SEC acceptance
+  before the close, dissemination and vendor delivery after it, and local
+  acquisition the next day. Neither public nor vendor availability permits
+  use at that close. Repeat with missing timestamps.
+- **Partial filing.** Change one field, introduce a second and omit an
+  unchanged third. Check each side of the filing cutoff. Compare an
+  explicit zero with a provider default of uncertain origin. Appending
+  the filing must not reveal the new field through earlier absence reasons.
+- **Derived quarter.** Reconstruct Q4 revenue from a full year and nine
+  months. Change one input later and check the original feature vintage.
+  Try a recast annual total against unrecast interim figures, different
+  currency scales and a 53-week year with a normalised period key.
+  Explain any refusal. Check that a current vendor ratio cannot leak
+  through a historical read of its components.
 - **Carry and withdrawal.** Contrast a gap, a known missing value, an
   expired value and a published exclusion. A withdrawal blocks carry
   only once known. Check that later eligible evidence restores coverage.
@@ -374,6 +399,49 @@ They concern v0.3.1. The existing execution and accounting boundaries stand.
   cutoffs in a run, sweep and walk-forward window, including a filing
   before the window starts. Reopen the original run without the provider
   or strategy and recover the same evidence.
+
+<a id="pit-provider-spike"></a>
+### v0.3.1 comparative spike · Sharadar SF1 and StockFit
+
+Before accepting the [data RFC](#instrument-master-data), run a bounded
+comparison under the [spike protocol](../spike_protocol.md). Can one
+cutoff-bound reader answer the same historical question from either
+representation and explain when the evidence runs out?
+
+Probe first whether each source identifies the same issuer, field,
+fiscal period and basis. If the inputs cannot be aligned, stop that
+comparison and record the missing evidence. Do not treat a mismatch in
+definitions as a revision error. Build the smallest runnable comparison
+before fixing expected results.
+
+- Keep [Sharadar SF1](https://sharadar.com/docs/fundamentals) as the
+  primary reference. Separate filing-dated AR observations from
+  period-indexed MR values. Check what survives same-day catch-up
+  filings. Never splice today's MR values into earlier AR rows.
+- For [StockFit](https://developer.stockfit.io/blog/point-in-time-fundamentals-api),
+  expand the normalised statements' per-fact `sources` and `before`
+  chains once at ingestion. Check first appearances, changes in ordinary
+  filings as well as amendments, and reconstructed quarters. Compare
+  `acceptedAt` with evidence of delivery. Check `derived` fields and
+  the unadjusted share basis requested with `splitAdjust=false`. Contrast
+  the [raw as-reported endpoint](https://api.stockfit.io/docs/reference/v1/financials/as-reported)
+  with the statement trail. Do not assume equivalent history from its name.
+- Append a later filing to each history. Diff earlier values, absence
+  reasons, derived features and decisions at unchanged cutoffs. Require
+  invariance when the new filing adds no earlier eligible information.
+- Draw a small sample from GE and 3M recasts, Apple amendments and
+  concept changes, ServiceNow's split, Costco's irregular periods,
+  a late filer and a 10-K/A. Check both mappings against the original
+  SEC filings at matched cutoffs. Report what each can establish, which
+  assumptions were needed and which questions remain unanswered.
+
+Use synthetic fixtures for public checks. Keep credentials and licensed
+rows private. Separate synthetic results, documentation claims and
+authorised empirical checks. If access or retention rights limit a
+comparison, report that part as inconclusive. No subscription, provider
+agreement or public adapter is a prerequisite for release. Feed the
+protocol's runner, diff check, demonstrated failure and short closeout
+into the RFC. The existing fold and v0.3.0 scope stand.
 
 ### Compiled execution review
 

@@ -13,6 +13,8 @@
   observations only.
 - On 2026-12-23 the maintainer accepted [Amendment 3](#event-time-evidence)
   for the Section 8 timing review.
+- On 2026-12-23 the maintainer accepted [Amendment 4](#pit-revision-evidence)
+  on historical fundamentals and the comparative spike for v0.3.1.
 - Mode: **Decision synthesis**, RFC cycle stage 7. Codex, 2026-11-04;
   different author from seed v2. Brief drafted by Claude and approved by the
   maintainer.
@@ -430,6 +432,8 @@ discretion (`inst/design/rfc_cycle.md:163`).
 > [Amendment 2, 2026-12-22](#pit-default) adds the v0.3.1 design requirements
 > for numeric observations.
 > [Amendment 3, 2026-12-23](#event-time-evidence) adds a timing case.
+> [Amendment 4, 2026-12-23](#pit-revision-evidence) extends the numeric
+> input requirements for historical fundamentals.
 
 When observable data enters scope after CRAN, the External Data And
 Point-In-Time Regressors RFC must:
@@ -509,6 +513,9 @@ contracts or the separate prerequisites for a first CRAN release.
 <a id="pit-default"></a>
 
 ## Amendment 2 · PIT correctness by default, 2026-12-22
+
+> [Amendment 4, 2026-12-23](#pit-revision-evidence) qualifies revision
+> selection and reconstruction by the evidence available for each field.
 
 The maintainer set this objective for [v0.3.1](../ledgr_roadmap.md#pit-inputs)
 on 2026-12-22. The [External Data And Point-In-Time Regressors RFC](README.md#instrument-master-data)
@@ -597,3 +604,68 @@ or v0.3.0 work.
 | --- | --- | --- | --- |
 | This synthesis | Section 8, timing review | Amended | [Section 8](#8-future-obligations-recorded) with [Amendment 3](#event-time-evidence) |
 | This synthesis | Numeric input scope and eligibility | Unchanged | [Amendment 2](#pit-default) |
+
+<a id="pit-revision-evidence"></a>
+
+## Amendment 4 · Evidence for historical fundamentals, 2026-12-23
+
+The maintainer accepted these requirements for the [v0.3.1 data RFC](README.md#instrument-master-data).
+Apply them to [numeric inputs](#pit-default) and their [review cases](README.md#pit-review).
+Use the [Sharadar and StockFit comparison](README.md#pit-provider-spike)
+to test the design before accepting that RFC.
+
+### What can the source establish?
+
+- **Revision coverage.** Describe the evidence for each series, field
+  and covered period. Distinguish original reports, dated revisions,
+  the latest restatement and archived provider captures. The first and
+  last values alone cannot establish intermediate revisions. Where the
+  requested history cannot be established, leave the value unavailable
+  and explain the gap on inspection.
+  Never infer a revision date from the fiscal period or last edit.
+- **Research question.** Distinguish the first reported value from the
+  latest revision knowable at a cutoff. Retain the latter as the default
+  where supported. Never silently substitute one for the other. Decide
+  in the RFC whether separate series suffice or a selection rule is
+  needed. Bind the interpretation to identity and recover it on inspection.
+- **Time and source.** Distinguish filing acceptance, public dissemination,
+  provider availability and local acquisition. Preserve the evidence,
+  precision and assumptions used to resolve eligibility at the existing
+  decision cutoff. Acceptance alone cannot prove delivery. Retain the
+  [date-only and unknown-time rules](#pit-default). Separate issuer
+  filings from vendor corrections and mapping changes. Reconstructing a
+  provider's historical output still requires captures from that time.
+- **Missingness.** Distinguish a fact first introduced later, an unchanged
+  fact omitted from an amendment, an explicit withdrawal and a reported
+  zero. Preserve a provider's zero and disclose any ambiguity about
+  imputation. Do not invent a missing value or certify an unverified zero
+  as issuer-reported. Keep future evidence out of strategy-visible reasons.
+
+### Which values can be combined?
+
+- **Origin and derivation.** Trace reported values to the source record,
+  filing identifier, concept and unit where available. Distinguish
+  vendor-derived and researcher-derived values. Require evidence for
+  the calculation and input vintages before admitting a historical
+  derivation. Otherwise recompute from eligible inputs at the requested
+  cutoff or explain its absence. A derived quarter cannot precede the last
+  required input. Preserve the version calculated at each decision.
+- **Comparability.** Keep provider period keys distinct from actual fiscal
+  dates and durations. Retain evidence of reporting scope, currency,
+  scale and share basis. Require compatible inputs or an explicit,
+  reproducible conversion for operations that depend on them. Explain
+  missing evidence or conflicts, including recast continuing operations
+  and per-share figures on opposite sides of a split.
+
+Resolve vendor encodings at ingestion through adapters. Keep financial
+formulas outside core and use one cutoff-bound reader for strategy,
+derivation and inspection. The data RFC still decides representation,
+public access and storage. This amendment opens no new execution path,
+provider dependency or v0.3.0 work.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 8, numeric observations | Amended | [Section 8](#8-future-obligations-recorded) with [Amendment 4](#pit-revision-evidence) |
+| This synthesis | Amendment 2, revision selection and reconstruction | Amended | [PIT defaults](#pit-default) with [source and basis requirements](#pit-revision-evidence) |
+| This synthesis | Scheduling and event timing | Unchanged | [Amendment 1](#pit-scheduling) and [Amendment 3](#event-time-evidence) |
+| RFC pipeline | Numeric input review | Amended | [Review cases](README.md#pit-review) and [comparative spike](README.md#pit-provider-spike) |
