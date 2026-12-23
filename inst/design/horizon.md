@@ -47,6 +47,39 @@ the questions raised for ledgr.
 
 ## Open
 
+<a id="h128"></a>
+### 2026-12-23 [execution] Accounting and result reconstruction
+
+The [long, narrow profile](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-50)
+showed FIFO lot processing during execution and accounting replay when
+reading fills. Which facts must a reader reconstruct independently?
+Could related inspection calls [reuse verified results](#h110) within
+one operation while preserving independent integrity checks, exact
+answers and refusals? How would retaining additional facts affect
+publication time, store size and peak memory?
+
+<a id="h127"></a>
+### 2026-12-23 [execution] Pulse context and strategy calls
+
+Context construction and `$` access together appeared in about 14% of
+samples in the [exploratory `10x7200` profile](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-50).
+How much time goes to allocation, S3 dispatch and repeated feature lookups
+inside a strategy call? Which immutable market inputs could the existing
+API expose more cheaply while preserving causal visibility, isolation
+between books and reproducible callbacks?
+
+<a id="h126"></a>
+### 2026-12-23 [execution] Feature preparation across wide universes
+
+In the [exploratory `1166x252` profile](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-50),
+feature series computation accounted for about 40% of all samples,
+with TTR calls alone accounting for 12% of all samples.
+How much of the surrounding work comes from segmentation, indexing and
+allocation? Could a single book prepare
+expected-session and terminal masks across the panel, then reuse immutable
+inputs by index without changing point-in-time availability, bounded
+history or indicator values? See [H117](#h117) for reuse across books.
+
 <a id="h125"></a>
 ### 2026-12-22 [research] Explaining differences between fresh strategy runs
 
@@ -177,6 +210,11 @@ retiring, while the same fold continues to work in canonical R? The
 [former spot-FIFO implementation](horizon_archive.md#open-036) required
 changes across eleven R files and assertions across eight test files.
 
+If a kernel took zero time, how much faster could the whole run be
+on each [workload](ledgr_v0_2_3_spec_packet/macro_plan.md#workload-costs)?
+How much of that gain would remain after moving data into and out of
+native code?
+
 See [H094](#h094) for generation from R, [H077](#h077) for combining
 planning and application, [H117](#h117) for shared preparation and the
 [compiled execution route](rfc/README.md#compiled-execution-envelope)
@@ -199,7 +237,8 @@ the measurement route. The [parked sweep architecture seed](rfc/README.md#sweep-
 covers any future design decision. See [H089](#h089) for repeated episodes
 and [H104](#h104) for incremental stage results. Use a prepared grid to
 assess batching. [H007](#h007) covers repeated independent calls and
-the extra evidence a durable book retains.
+the extra evidence a durable book retains. [H126](#h126) asks what one
+book could prepare more cheaply before considering reuse across books.
 
 <a id="h116"></a>
 ### 2026-12-22 [ux] Additional teaching plots
@@ -868,7 +907,8 @@ This entry authorizes no implementation.
 
 How many instruments and minute bars fit in memory at a useful speed? An
 intraday measurement cell informs this question without certifying general
-intraday support.
+intraday support. How much of the cost per minute bar comes from
+[building and reading the strategy context](#h127) as pulse counts rise?
 
 <details>
 <summary>Original note (H096)</summary>
@@ -1263,7 +1303,9 @@ once opens belonging to separate public calls are counted separately?
 What would a longer connection lifetime cost in isolation, safe store
 replacement and prompt closure? Leave changes to connection lifetime
 and storage design here. See [H114](#h114) for publication and
-[H117](#h117) for shared preparation across candidates.
+[H117](#h117) for shared preparation across candidates. Within one book,
+how much time goes to [feature preparation](#h126) and how much to
+[reconstructing accounting results](#h128)?
 
 <details>
 <summary>Original note (H007)</summary>

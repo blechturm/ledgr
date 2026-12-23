@@ -39,6 +39,7 @@ TTR forms after paired histories changed trades.
 [Revision 48](#revision-48) separates the cost of retaining research
 evidence from avoidable work in short runs.
 [Revision 49](#revision-49) sets the tone for the existing WS12 introduction.
+[Revision 50](#revision-50) clarifies how WS3 interprets costs across workloads.
 
 <a id="pit-scheduling"></a>
 
@@ -240,6 +241,9 @@ to the existing WS3 and WS9 comparison against v0.2.2.
 
 [Revision 49](#revision-49) (2026-12-23) applies the same descriptive
 opening to the README and pkgdown homepage during stage E.
+
+[Revision 50](#revision-50) (2026-12-23) applies the distinction between
+retained evidence and avoidable work to the existing stage C workloads.
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
@@ -512,6 +516,24 @@ Cut 27. Use matched builds for ratios. Preserve the earlier records.
   and refresh affected records after changes. Keep the protocol and
   comparison labels in the [benchmark manual](../manual/benchmark_methodology.qmd)
   current when clocks or labels change.
+
+<a id="workload-costs"></a>
+
+**Interpreting costs across workloads (stage C).** Use the existing
+measurements to distinguish costs that grow with pulses, instruments,
+distinct features, trading activity or retained records from the cost
+of starting each book. Where profiles allow, separate feature preparation
+from indicator calls, context construction and access from user strategy
+code, order planning from accounting, and terminal publication from replay
+during result reads.
+
+Judge potential savings against end-to-end time for that workload.
+Report overlapping samples and unresolved costs as such. Apply the
+[short-run distinction](#short-run-costs) between work that preserves
+research evidence and work that can be removed with the same guarantees.
+A gap to a peer alone establishes neither the cause nor the time ledgr
+could save. Horizon holds the open questions about [features](../horizon.md#h126),
+[context access](../horizon.md#h127) and [accounting replay](../horizon.md#h128).
 
 <a id="short-run-costs"></a>
 
@@ -3273,6 +3295,23 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-50"></a>
+
+### Revision 50, 2026-12-23
+
+**Stage C · Workload costs.** Exploratory sampling at `f40f158` covered
+one warm run for each of two [revision 35](#revision-35) workloads.
+P1–P5 accounted for about 61% of samples on `10x7200` and 9% on
+`1166x252`. Feature series computation accounted for about 4% and 40%
+respectively. Both profiles include result retrieval and predate Cut 52.
+They suggest [questions for WS3](#workload-costs). They cannot establish
+the cause of the PMwR gap or the later strategy invocation regression.
+
+Use the evidence already planned for stage C. This adds no workload, profiling
+run, implementation cut, speed target or release gate. All [Cut 52](#cut-52-speed)
+and WS90 acceptance criteria remain unchanged. Rule 16 and the
+[scope freeze](../ledgr_roadmap.md#scope-freeze) still apply.
+
 <a id="revision-49"></a>
 
 ### Revision 49, 2026-12-23
@@ -3886,7 +3925,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 49](#revision-49). Credit accepted closeouts for completed work
+[revision 50](#revision-50). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
