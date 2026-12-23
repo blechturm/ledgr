@@ -41,6 +41,7 @@ evidence from avoidable work in short runs.
 [Revision 49](#revision-49) sets the tone for the existing WS12 introduction.
 [Revision 50](#revision-50) clarifies how WS3 interprets costs across workloads.
 [Revision 51](#revision-51) adds three research questions to the WS11 audit.
+[Revision 52](#revision-52) clarifies the R2 review and WS12 example checks.
 
 <a id="pit-scheduling"></a>
 
@@ -248,6 +249,9 @@ retained evidence and avoidable work to the existing stage C workloads.
 
 [Revision 51](#revision-51) (2026-12-23) asks WS11 to assess aligned
 series, indicator testing and candidate comparisons across folds.
+
+[Revision 52](#revision-52) (2026-12-23) covers consistency across guides,
+visible examples, research iteration and troubleshooting navigation.
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
@@ -1634,6 +1638,42 @@ the site and installed paths before retiring a page. A site redirect
 cannot repair a broken installed lookup. [R2](../rfc/README.md#documentation-review)
 owns changes to the documentation contract and its tests.
 
+<a id="r2-research-teaching"></a>
+
+**R2 review and WS12 verification.** In the existing Type 2 review,
+decide where each research lesson belongs and how to check it. Apply
+the decisions in WS12 on the installed candidate.
+
+- **Check shared claims.** Check that articles agree with each other,
+  R help and the execution contracts. Correct the claim in
+  [Walk-Forward Evaluation](../../../vignettes/walk-forward.qmd) that
+  every window restarts indicator warm-up. Reconcile it with
+  [Reading Causal History](../../../vignettes/causal-history.qmd),
+  [walk-forward help](../../../man/ledgr_walk_forward.Rd) and the
+  [history and scoring rules](../contracts.md#contract-execution-window-start).
+  Show a feature that uses eligible history before scoring begins.
+  Explain separately how the opening policy affects portfolio carry.
+  Check the same behaviour as the [regression test](../../../tests/testthat/test-scoring-and-feature-start.R).
+- **Run what readers see.** Run each essential example in a fresh R session
+  outside the checkout using only visible code and documented prerequisites.
+  Check the advertised result independently of rendering.
+  In Reading Causal History and [Minimum Variance](../../../vignettes/minimum-variance.qmd),
+  show how to obtain the exact snapshot and define `snapshot_path`.
+  A visible, expandable setup chunk can keep that step brief.
+- **Preserve research iteration.** Keep the worked comparison and
+  research note from [Research Workflow](../../../vignettes/research-workflow.qmd)
+  wherever R2 places them. Change a rule on the same sealed inputs, label
+  and compare both committed runs, then distinguish a code change from a
+  parameter sweep. Show how to record the hypothesis, reason for the
+  change and limits of an in-sample comparison.
+- **Review the teaching and navigation.** For each proposed article,
+  ask which research question it answers, which mistake it helps prevent,
+  what readers can verify and how they could apply it to their own data.
+  Use [WS11 findings](#ws11-inspection-reporting) to decide whether readers
+  starting from symptoms such as a missing trade or an all-`NA` indicator
+  need a troubleshooting index or can find the answer through existing
+  links. Record the reasoning in R2 and check the chosen routes in WS12.
+
 <a id="ws12-inspection-reporting"></a>
 
 **Teach inspection through the research examples.** Use the
@@ -1739,9 +1779,10 @@ is needed for a rerun.
       change with its context. R2 must resolve the installed TTR requirement
       before the merge. Verify replacement coverage, links and checks before
       retiring each guide. Keep a focused section where a full page adds little.
-    - Replace the standalone Research Workflow guide with a short map on
-      the article index linking single runs, code comparisons, sweeps and
-      held-out evaluation. Keep routes to data import, indicators
+    - Link single runs, code comparisons, sweeps and held-out evaluation
+      through a short map on the article index. Let [R2](#r2-research-teaching)
+      decide whether to retain Research Workflow or move its worked example
+      and research note. Keep routes to data import, indicators
       and custom indicators, causal history, point-in-time inputs, sessions,
       corporate actions and adapter authoring, risk and costs, the experiment
       store, sweeps, selection integrity, walk-forward, look-ahead and
@@ -3332,6 +3373,15 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-52"></a>
+
+### Revision 52, 2026-12-23
+
+**Stage E · Research teaching.** Apply the [R2 and WS12 checks](#r2-research-teaching)
+within the existing Diátaxis review and editorial pass. R2 decides article
+placement and troubleshooting navigation. The [scope freeze](../ledgr_roadmap.md#scope-freeze)
+stands. This adds no workstream, cut or release gate.
+
 <a id="revision-51"></a>
 
 ### Revision 51, 2026-12-23
@@ -3971,7 +4021,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 51](#revision-51). Credit accepted closeouts for completed work
+[revision 52](#revision-52). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
