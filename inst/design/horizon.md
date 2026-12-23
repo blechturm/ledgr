@@ -156,7 +156,9 @@ candidate-local state, RNG and exact evidence reconstruction?
 [WS3 and WS9b](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-43) provide
 the measurement route. The [parked sweep architecture seed](rfc/README.md#sweep-architecture)
 covers any future design decision. See [H089](#h089) for repeated episodes
-and [H104](#h104) for incremental stage results.
+and [H104](#h104) for incremental stage results. Use a prepared grid to
+assess batching. [H007](#h007) covers repeated independent calls and
+the extra evidence a durable book retains.
 
 <a id="h116"></a>
 ### 2026-12-22 [ux] Additional teaching plots
@@ -181,7 +183,9 @@ returns the [terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#
 to v0.3.0. The experiment asks whether a publisher can consume completed
 records once without copying whole buffers or retaining the hashed frame.
 Shipping the extraction remains optional. [H104](#h104) concerns work
-on each pulse.
+on each pulse. Can [H007](#h007) use the publication measurements to
+separate diagnostic construction, durable writes and verification from
+work repeated earlier in the run?
 
 <a id="h113"></a>
 ### 2026-12-22 [infrastructure] Detecting changes to the public R interface
@@ -251,6 +255,11 @@ the selected run verified in the same consistent database read? Keep
 checks on new windows, scores, worker inputs and every linked run. A new
 public call or store read needs fresh verification. Avoid shared caches
 and public switches that bypass validation.
+
+During [run preparation](#h007), which verified store metadata can a
+helper receive directly while the same consistent read remains valid?
+Where must a change of connection, transaction or source invalidate it?
+Keep this question separate from the filter experiment above.
 
 <a id="h109"></a>
 ### 2026-12-21 [research] External feedback and university teaching
@@ -1200,9 +1209,20 @@ side. This entry authorizes no adapter, API, data commitment or release scope.
 <a id="h007"></a>
 ### 2026-10-12 [execution] Close the gap between the committed run and the ephemeral sweep
 
-Would one store connection per composite call still help? Measure on the
-current fold with terminal writes. The old run versus compiled sweep timings no
-longer describe either path.
+What sets the minimum cost of a short, inspectable run? Use the
+[matched short runs](ledgr_v0_2_3_spec_packet/macro_plan.md#short-run-costs)
+to separate costs per public call and per book from work that grows with
+pulses, instruments, retained records or earlier books in the store.
+Which operations support explanations, recovery and verification?
+Which could we remove while preserving those guarantees?
+
+Could [reuse within an operation](#h110) reduce metadata queries or
+schema discovery? Would one connection per composite call still help
+once opens belonging to separate public calls are counted separately?
+What would a longer connection lifetime cost in isolation, safe store
+replacement and prompt closure? Leave changes to connection lifetime
+and storage design here. See [H114](#h114) for publication and
+[H117](#h117) for shared preparation across candidates.
 
 <details>
 <summary>Original note (H007)</summary>

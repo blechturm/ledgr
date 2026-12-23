@@ -36,6 +36,8 @@ criteria and keeps package teaching in WS12.
 [Revision 46](#revision-46) extends that work to built-ins and additional
 TTR forms after paired histories changed trades.
 [Revision 47](#revision-47) adopts Diátaxis within R2 and WS12.
+[Revision 48](#revision-48) separates the cost of retaining research
+evidence from avoidable work in short runs.
 
 <a id="pit-scheduling"></a>
 
@@ -232,6 +234,9 @@ scalar equivalence and a focused rolling calculation study to stage D.
 [Revision 47](#revision-47) (2026-12-22) clarifies page roles and installed
 discovery in the existing stage E pass. Scope and order stay fixed.
 
+[Revision 48](#revision-48) (2026-12-23) connects the M1 lifecycle review
+to the existing WS3 and WS9 comparison against v0.2.2.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal.** A researcher can build a causal strategy with reusable
@@ -387,7 +392,7 @@ freeze still follows stage C.
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
 | D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). Deliver [helper bundles](#ws11-helpers) through the RFC and a reviewed cut, then repeat the [Cut 51 handoff](#ws11-portability). Close the [indicator numerical correctness work](#revision-46). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
-| C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
+| C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, including [short independent runs](#short-run-costs). Settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation and onboarding | Start R2 and roxygen work early. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
 | F. Certification and publication | Prepare WS13 alongside B-D. After integrated evidence and E, rehearse end to end. Reserve the final cut for candidate preparation, certification and maintainer-approved promotion. |
@@ -503,6 +508,48 @@ Cut 27. Use matched builds for ratios. Preserve the earlier records.
   and refresh affected records after changes. Keep the protocol and
   comparison labels in the [benchmark manual](../manual/benchmark_methodology.qmd)
   current when clocks or labels change.
+
+<a id="short-run-costs"></a>
+
+**Short independent runs (stage C).** Include `12x90_N100` in the
+matched comparison of installed v0.2.2 and the retained build. Use the
+shared timing harness and [revision 35](#revision-35)'s workload and
+clock boundaries. Verify equivalent inputs, decisions, fills and balances.
+Time 100 independent durable books with distinct IDs on one reusable
+preparation per arm. Materialize fills, cash, holdings and equity inside
+both clocks. Report cold and warm elapsed times, variation, milliseconds
+per book and peak memory.
+Keep the peer record separate.
+
+Distinguish these books from 100 separate one-candidate sweeps and the
+existing grid of 100 candidates on one prepared experiment. Describe
+what each retains. The elapsed difference between workflows with
+different outputs cannot isolate the cost of durability.
+
+Profile separately from uninstrumented timings. Compare early and late
+books and repeat with a fresh store in a warm process to distinguish
+store growth from warm-up. Attribute the **difference between versions**
+as well as total time per book.
+
+- Time store open and checks, history preparation, registration and
+  resume, P1–P5, terminal publication, result reads and close. Count
+  queries and appends. Measure transactions and checkpoints separately
+  where possible.
+- Record rows by evidence category and average persisted bytes per book
+  estimated from store growth at comparable checkpoints. Describe any
+  differences in coverage, including diagnostics and provenance. Report
+  construction, persistence and integrity verification time separately.
+- Identify repeated work within each phase. Count it as avoidable only
+  where the same evidence and guarantees can be preserved. Report
+  overlaps and unresolved costs explicitly. A phase total or a repeated
+  query count alone cannot establish savings.
+
+Assess the effect on [research tasks](../ledgr_roadmap.md#research-ux-completion),
+especially editing a strategy, running it and inspecting a trade. Apply
+[rule 16](#1-planning-rules) before certification. For a material miss,
+record the cause, user impact and correction with repeat measurements,
+or the maintainer's explicit disposition of the residual cost. Route
+deferred work to [H007](../horizon.md#h007).
 
 The [separate peer project](../rfc/rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes)
 owns peer provisioning, the full post-consolidation reruns, authoring
@@ -797,7 +844,10 @@ belong here.
   with the current preparation, retrieval and validation evidence. State
   what stays in R, when DuckDB work is justified, and how parity, identity
   and refusal behavior will be checked. No broad migration follows from
-  this decision alone.
+  this decision alone. Use [WS3's short runs](#short-run-costs) to
+  assess repeated metadata reads, schema discovery on small appends,
+  transactions and checkpoints as the store grows. Identify which
+  operations protect durability or integrity and which duplicate work.
 - **WS9b.** On the WS3 workloads measure phase peaks for the parent and
   concurrent workers, including private commit and working set. Verify
   chunk-bounded result reconstruction, large cold reads, worker parity,
@@ -1126,6 +1176,16 @@ article roles, reconcile the research UX brief (U1) and pin roxygen
 collation (H5b) before regenerating help. Credit existing work in the
 defensive-code and complexity audit (M1), including tolerances, store-open
 retry and large tests. Complete any product corrections before the freeze.
+
+**M1 run lifecycle review (stage D).** Trace a fresh book from registration
+through execution alongside a restart. Check when a restart needs to reset
+diagnostic summaries and whether a fresh book repeats registration's
+initialization. Trace repeated store marker reads within one operation.
+Identify which checks protect a new trust boundary. Pass the counts
+and [publication measurements](#terminal-publication-spike)
+to [WS3](#short-run-costs) without widening the extraction spike.
+Preserve recovery after interruption, atomic writes, corruption detection
+and independent verification on new calls and store reads.
 
 <a id="readme-execution-checks"></a>
 
@@ -3097,6 +3157,23 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-48"></a>
+
+### Revision 48, 2026-12-23
+
+**Stages D and C · Short runs.** Preliminary development timings at
+`f40f158` suggest a warm regression against v0.2.2 on `12x90_N100`.
+Recheck it on the retained build. M1 identifies repeated lifecycle work.
+[WS3](#short-run-costs) measures what the research record costs to build,
+retain and verify, and WS9a uses the findings for C3.
+
+The [scope freeze](../ledgr_roadmap.md#scope-freeze) governs any remedy.
+Record the evidence and smallest justified change in the existing review.
+Preserve the single fold and the full durable record. This clarification
+opens no cut or general optimization pass and adds no speed threshold
+or release gate. [Revision 35](#revision-35)'s peer clocks and
+[revision 43](#revision-43)'s grid measurements stand.
+
 <a id="revision-47"></a>
 
 ### Revision 47, 2026-12-22
@@ -3681,7 +3758,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 47](#revision-47). Credit accepted closeouts for completed work
+[revision 48](#revision-48). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
@@ -3716,8 +3793,9 @@ and refresh evidence whose inputs changed.
   the production lake once and verify the resulting stores. Reproduce
   the dense oracle, recorded pin outcomes and v0.2.2 reference or record
   explicit dispositions. Accept the WS3 and WS9 record, including warm
-  books, real grids, read costs, worker budgets and any remaining material
-  costs. Check the terminal fixture on the committed candidate.
+  books, [short-run costs and their disposition](#short-run-costs), real
+  grids, read costs, worker budgets and any remaining material costs.
+  Check the terminal fixture on the committed candidate.
   Validate [revision 35](#revision-35)'s PMwR record; it sets no
   threshold.
 - **Teaching.** Close R2, U1, M5 and H5b, update reference help and the
