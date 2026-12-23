@@ -24,6 +24,9 @@ for v0.3.1. The same release schedules [broader TTR and talib coverage](#indicat
 as a secondary workstream. The [v0.3.3 reference strategy](#factor-research) extends that
 work through portfolio construction and realised exposures.
 
+On 2026-12-24 the maintainer scheduled a bounded [decision preview spike](#decision-preview)
+for v0.3.1. Implementation is conditional and the release can ship without it.
+
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
 obligations, or parked ideas. Historical planning prose is preserved in
@@ -581,6 +584,38 @@ Link to the exact timing rules in help. For indicators, use the generated
 catalogue for reference and teach one representative recipe per task.
 Check whether readers can find a supported form without reading a long
 catalogue in a tutorial.
+
+<a id="decision-preview"></a>
+##### Preview one portfolio decision
+
+When a revised filing changes a rank in the value-plus-momentum example,
+does the strategy request a different position? Does that change survive
+the risk limits? Use this case for a bounded [spike](spike_protocol.md).
+Keep PIT fundamentals and external regressors primary.
+
+Test the first decision at a specified cutoff given an opening portfolio
+and initial strategy state. Try one terminal pulse in memory with no
+execution opportunity. Preserve sealed history through the cutoff, the
+parent session calendar, the original strategy schedule and the seed.
+Reuse the fold for settlement, valuation, sizing, validation and risk.
+Keep the ordinary run window rules intact.
+
+Show holdings after settlement, requested and post-risk quantities and
+proposed changes by instrument. Retain unchanged positions, restrictions,
+valuation warnings and available sizing and intent evidence. Distinguish
+a hold from a scheduled skip or a stop. Leave historical state reconstruction,
+execution prices, fees, affordability and broker orders outside the preview.
+
+Compare with the first decision of an equivalent ordinary run. Vary the
+next open and add a later filing revision. Neither may change the earlier
+decision. Check that the strategy runs once when due and never on a skip.
+Verify that invalid state updates fail and persistent ledgr state stays
+untouched.
+
+**Implement in v0.3.1 only if** a small output extension to the shared fold
+passes these checks without slowing ordinary runs or sweeps. Defer the API
+if it needs a second decision path, a new execution mode in the loop or a
+redesign of state ownership. Record the findings either way.
 
 <a id="indicator-coverage"></a>
 ##### Expand and consolidate technical indicator coverage
