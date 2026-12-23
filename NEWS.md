@@ -34,9 +34,9 @@
 - Explicit state reconstruction now verifies the complete snapshot on every
   call and repairs equity atomically. It refuses active or aborted caller
   transactions. The seal does not authenticate the ledger or results.
-- Store schema 130 replaces schema 129. Rebuild older stores from their
-  inputs. There is no migration. The snapshot hash and execution identity
-  rules are unchanged.
+- This release uses store schema 131 and saved-sweep format 8. Rebuild
+  older stores from their inputs. There is no migration. Snapshot hashes
+  are unchanged. Strategy identity now includes the helpers a strategy uses.
 
 ## Dividend cash and ledger replay
 

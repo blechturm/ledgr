@@ -1,0 +1,67 @@
+WS90 R3. Windows R 4.6.1, debug off. Warm component probe, CPU microseconds.
+One fresh process per arm. Unmodified helper-cost.R. Trailing spaces removed.
+
+$arm
+[1] "base"
+
+$strategy
+[1] "transition"
+
+$bytes
+         reference
+fn            5229
+transfer      8118
+evidence        NA
+
+check reference 4250 us
+make reference 84166.67 us
+call reference 5.5 us
+transfer reference 33.33 us
+$arm
+[1] "base"
+
+$strategy
+[1] "schur"
+
+$bytes
+         reference
+fn           14469
+transfer     17358
+evidence        NA
+
+check reference 9000 us
+make reference 97916.67 us
+call reference 825 us
+transfer reference 66.67 us
+$arm
+[1] "candidate"
+
+$strategy
+[1] "transition"
+
+$bytes
+         reference  pair eight
+fn            5038  5262  5262
+transfer     16212 16439 16439
+evidence      1384  1392  1392
+
+check reference 2000, pair 6750, eight 7000, delta 500 us
+make reference 80000, pair 84583.33, eight 89583.33, delta 416.67 us
+call reference 7, pair 7, eight 7, delta 0.5 us
+transfer reference 58.33, pair 66.67, eight 66.67, delta 0 us
+$arm
+[1] "candidate"
+
+$strategy
+[1] "schur"
+
+$bytes
+         reference  pair eight
+fn           43023 43236 43236
+transfer     64094 64323 64323
+evidence      2046  2054  2054
+
+check reference 4500, pair 12750, eight 13250, delta 750 us
+make reference 90833.33, pair 98750, eight 107083.33, delta 416.67 us
+call reference 850, pair 900, eight 875, delta -25 us
+transfer reference 300, pair 266.67, eight 325, delta 50 us

@@ -95,17 +95,20 @@ WS87 closed after the [initial review](ws87_close_review_1.md) and a
 [d89ef2a2](ws88_close_review_3.md). The second pass covered the restored
 Cut 51 admission rule.
 WS89 closed after the [initial review](ws89_close_review_1.md) and
-[focused pass](ws89_close_review_2.md). WS90 stays open after the
+[focused pass](ws89_close_review_2.md). WS90 remained open after the
 [initial review](ws90_close_review_1.md), [second review](ws90_close_review_2.md)
 and [evidence pass](ws90_close_review_3.md). The [admission correction](ws90_admission_review.md)
 addressed the direct-call regression. The corrected build passed the
 [revision 3 memory check](../../../dev/bench/v0_2_3_cut52_helpers/README.md#h1-revision-3-attempt-1).
 The [Schur fold exception](../../../dev/bench/v0_2_3_cut52_helpers/README.md#schur-fold-exception)
 preserves the calibrated failure. WS9b owns the Schur and worker transport
-follow-ups. WS9a owns repeated promotion costs. The maintainer moved the
+follow-ups. WS9a owns first signal setup and repeated promotion costs. The maintainer moved the
 three-article cold read to WS12. Cut 52 retains technical documentation
 checks. The [final close review](ws90_close_review_4.md) returned REVISE.
-See [LDG-3385](tickets.yml) for evidence and outstanding dispositions.
+The [maintainer accepted R1–R4](ws90_close_review_4.md#maintainer-disposition).
+WS90 and Cut 52 closed after the NEWS correction, first-use decision,
+installed helper comparison and evidence accounting. All 13 tickets
+are complete. See [LDG-3385](tickets.yml) for the retained results.
 
 ## Start here
 

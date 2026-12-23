@@ -2328,3 +2328,71 @@ sources respectively. The first comparison found missing review metadata.
 After separating the accepted status from the REVISE verdict, both reports
 had the same 1,610 structural findings ignoring line numbers. The 1,607
 above belongs to the earlier tree. The report is informational.
+
+### WS90 close dispositions
+
+The maintainer accepted [R1–R4](../../../inst/design/ledgr_v0_2_3_spec_packet/ws90_close_review_4.md#maintainer-disposition).
+The following checks supplement the evidence above. No new gate attempts.
+
+**R1.** On Windows R 4.6.1 extract the checked archive above twice.
+Replace only `NEWS.md` in the second source tree. Run
+`R CMD build --no-build-vignettes <second-source>` to retain the rendered
+articles and extract the result. The rebuilt archive SHA-256 was
+`f2af8b71b739370ca50851b80a8f3290becc27a3033e23b45262694751ea995d`.
+All 638 file paths matched. SHA-256 comparisons found only NEWS and
+DESCRIPTION changed. The latter differed only in its Packaged timestamp.
+The full checks above apply to the earlier archive.
+
+With the same debug and incoming settings, run
+`R CMD check --no-manual --no-build-vignettes --no-tests --no-examples --no-vignettes ledgr_0.3.0.tar.gz`.
+Status OK. In a fresh R process with that check installation first on
+`R_LIBS`, verify the installed NEWS against the package namespace values
+for store 131 and saved-sweep format 8. Both matched. With `src` the
+extracted rebuilt package, run
+`testthat::test_dir(file.path(src, "tests/testthat"), package="ledgr", load_package="installed", filter="documentation-terminal-disclosure", reporter="summary", stop_on_failure=TRUE)`.
+All five expectations passed.
+
+**R2.** The [spike](../../spikes/strategy_bytecode/README.md) measured first
+signal setup at 50/50 ms on base, 90/90 before explicit compilation and
+80/100 on the fork. [Independent review](../../spikes/strategy_bytecode/review.md)
+observed medians of 55, 85 and 85 ms respectively. The maintainer accepted
+the observed first-use cost for Cut 52. Keep the inner checks. The cold
+cost on the installed candidate and its cause remain uncertain. Neither
+the plain construction cell nor warm repeats settle it. [WS9a](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#cut-52-signal-setup)
+owns the fresh-process comparison.
+
+**R3.** Windows R 4.6.1 at `1b49b7b6`, from the repository root.
+Use the [attribution installations](#ws90-admission-attribution) with
+`LEDGR_INTERNAL_DEBUG=0` and the matching library first on `R_LIBS`.
+Verified the source archive commit IDs, resolved library paths and
+schema pairs (130/7 and 131/8). Run
+`Rscript --vanilla dev/bench/v0_2_3_cut52_helpers/helper-cost.R base`
+then the same command with `candidate`, one fresh process per arm.
+The [probe](helper-cost.R) uses a four-instrument, 70-day fixture.
+Warm construction CPU ms per experiment, median of seven batches of
+24, alternating traversal within the candidate. [Process outputs](helper-cost-final.txt)
+also retain preflight, call, serialization and size observations.
+
+| Strategy | Base inline 19c05266 | Candidate inline e4c46f11 | Two helpers | Eight declared | Pair minus candidate inline |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Transition | 84.17 | 80.00 | 84.58 | 89.58 | +4.58 |
+| Schur | 97.92 | 90.83 | 98.75 | 107.08 | +7.92 |
+
+Relative to the base inline example the pair added 0.42 and 0.83 ms.
+Use the same-build columns to isolate the additional declaration work.
+The pair also added 4.75 and 8.25 ms in standalone preflight. These
+overlapping measurements cannot be added. In both examples the median
+**paired** eight-minus-two construction difference was +0.42 ms, one
+batch tick. Differences of column medians give a different statistic.
+Six unused helpers left identity, JSON, preflight evidence and measured
+sizes unchanged. All candidate forms returned identical targets for
+the probed pulse. Pair payloads added 227 and 229 serialized bytes over
+candidate inline, with eight additional evidence bytes each. These
+post-compilation sizes supersede no historical measurement. The larger
+base-to-candidate payload and isolated call costs remain visible for
+WS9. A single process per arm cannot establish a speed change or price
+first use. No offset, rescore or equal-speed claim.
+
+**R4.** `1b49b7b6` retains the named records and independent review.
+[Cut 52](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml) records
+the verdict count and final dispositions, including the Schur exception.

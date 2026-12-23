@@ -10966,7 +10966,35 @@ cuts:
   - id: 52
     name: "Recover the strategy that ran and reuse declared R helpers"
     cut: "2026-12-22"
-    status: "in_progress"
+    status: "closed"
+    closeout: >-
+      The maintainer accepted the [final review](ws90_close_review_4.md)
+      framing and R1–R4 and authorized closure after their resolution.
+      WS85–90 completed LDG-3373 through LDG-3385. Runs and saved sweeps
+      retain the admitted strategy and its reachable helpers. Recovery
+      requires explicit trust. Store 131 and saved sweep 8 refuse older
+      formats. NEWS is the only package edit since the two full checks.
+      [Close evidence](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws90-close-dispositions)
+      supplements the full results. H1 revision 3 passed. Preserve the
+      Schur FAIL under schur_fold_exception and the separate first-use
+      decision below. WS9a owns signal setup and audited repeat costs.
+      WS9b owns Schur and worker transport. WS12 owns the cold read and
+      site. WS13 retains second-host verification and release certification.
+    review_accounting: >-
+      24 independent Claude CLI verdicts over 13 completed tickets
+      (1.846, measured only). Four cut reviews and 5, 2, 2, 3, 2 and 6
+      for WS85 through WS90 respectively. Count the joint final review
+      once. No own-session verdicts or dropped tickets. Separate RFC
+      and spike reviews are outside this count. Type 1 findings changed
+      admission, signal recovery, publication, workflow tests, compilation,
+      teaching and evidence. Type 2 challenges in cut review changed
+      timing calibration and locale controls. WS85's design referral
+      led to the reproducibility decision and revision 4. The maintainer
+      chose M1, accepted revisions 3 and 4, authorized the bounded WS85
+      correction and closed it at the standard R boundary. WS86–89 closed
+      under delegation. Maintainer decisions covered preflight limits,
+      measurement at cut close, bytecode, H1 measurement and staging,
+      Schur, repeated promotion, the WS12 handoff and final R1–R4.
     pause: >-
       Paused by the maintainer after WS85 round 1 on 2026-12-22.
       The maintainer accepted the corrected [reproducibility synthesis](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md)
@@ -11395,6 +11423,15 @@ cuts:
       no rescore or retry. WS9b compares the handwritten rule on 19c05266
       and the retained build, and the composed rule on the retained build.
       Require identical economics. Report fold and full run separately.
+    first_signal_setup: >-
+      R2, maintainer decision for Cut 52 only. Accept the observed extra
+      first signal construction cost in a fresh process (about 30 ms in
+      independent spike review). Keep the inner signal checks. The cost
+      also appeared before explicit compilation. Its cause and size on
+      the installed release build remain uncertain. Plain construction
+      does not measure it. Keep M1 for comparable operations, without
+      netting warm gains against first use. [WS9a](macro_plan.md#cut-52-signal-setup)
+      measures it separately. No new gate attempt or general setup waiver.
     teaching_review: >-
       Maintainer amendment to Cut 52 and LDG-3384. Move the personal
       cold read of Strategy Authoring Tools, Reproducibility and
@@ -13103,7 +13140,11 @@ workstreams:
   - id: 90
     name: "Prove the handoff, teaching and release limits"
     cut: 52
-    status: "in_progress"
+    status: "complete"
+    acceptance: >-
+      Maintainer accepted the final review framing and R1–R4 under
+      the third-correction rule. LDG-3384 and LDG-3385 complete.
+      The independent verdict remains REVISE. See Cut 52 closeout.
     depends_on_workstream: 89
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3385 and before Cut 52 closes", reason: "Reproduce the installed workflow and all comparable clocks, resource gates, contracts and release evidence against the final tree."}
@@ -13113,8 +13154,8 @@ workstreams:
       Product e4c46f11, unchanged in c6b0c8f3. Installed handoff passed
       on Windows and Ubuntu WSL, including a Windows-to-WSL copy.
       All five H1 revision 3 limits passed. The maintainer retained
-      staged copies and repeated promotion checks and accepted only
-      the recorded Schur miss. Preserve FAIL. WS9 owns follow-up.
+      staged copies and repeated promotion checks and accepted the
+      recorded Schur miss. Preserve FAIL. WS9 owns follow-up.
       The normal source build passed both full checks and all 26
       vignette scripts per platform. See LDG-3384 and LDG-3385.
       WS12 owns the personal cold read. WS13 retains independent
@@ -13146,10 +13187,11 @@ workstreams:
       invocation and the scoped Schur exception. WS90 remains open.
       [Final close review](ws90_close_review_4.md), fresh Claude CLI
       Fable 5.2 high, Type 1 REVISE at c6b0c8f3 plus local evidence.
-      Framing provisional. R1 concerns NEWS. R2 and R3 concern first
-      signal and composed setup. R4 calls for landing the evidence and
-      review record. Refer the correction round to the maintainer.
-      Keep both tickets and Cut 52 open. Count this invocation once.
+      The maintainer accepted the framing and all four findings.
+      R1 corrected the NEWS pins. R2 records first_signal_setup.
+      R3 measured both composed examples on the installed builds.
+      R4 landed the evidence and review in 1b49b7b6, with final
+      accounting in this cut's closeout. No engine change or retry.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -24949,7 +24991,7 @@ tickets:
   - id: "LDG-3384"
     title: "Repeat the closed-file handoff and teach the workflow"
     workstream: 90
-    status: "in_progress"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -25003,10 +25045,14 @@ tickets:
         The separate site build still stops on the retired topic in
         _pkgdown.yml. [WS12](macro_plan.md#ws12-site-repair) owns the
         existing repair and rerun. No site publication or second-host claim.
+      - >-
+        [R1 verification](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws90-close-dispositions).
+        NEWS names store 131 and saved-sweep format 8. The rebuilt
+        archive differs only in NEWS and the packaging timestamp.
   - id: "LDG-3385"
     title: "Certify no speed regressions and consolidate the cut"
     workstream: 90
-    status: "in_progress"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3384"]
@@ -25200,3 +25246,13 @@ tickets:
         First signal construction needs disposition and composed
         construction needs evidence on the corrected build or explicit
         acceptance of the spike comparison. See R1 for LDG-3384.
+      - >-
+        [R2–R4 dispositions](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws90-close-dispositions).
+        Maintainer accepted first signal setup for this cut and assigned
+        measurement to WS9a. On e4c46f11 the helper pair added 4.58 ms
+        for transition and 7.92 ms for Schur versus same-build inline
+        construction. Identical targets. Additional unused helpers changed
+        neither identity nor payload size. Descriptive only. No timing
+        or H1 retry. Evidence commit 1b49b7b6 and Cut 52 review accounting
+        complete R4. Earlier open items retain their original dispositions
+        at measurement time. Cut 52 closeout records the final decisions.

@@ -401,7 +401,7 @@ freeze still follows stage C.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). Close [Cut 52](tickets.yml) on [reusable helpers](#ws11-helpers) under the [speed rule](#cut-52-speed) and memory gate. WS90 repeated the [Cut 51 handoff](#ws11-portability) locally. Close the [indicator numerical correctness work](#revision-46). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
+| D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). [Cut 52](tickets.yml) closed on [reusable helpers](#ws11-helpers) and the local [Cut 51 handoff](#ws11-portability). See the [performance decisions](#cut-52-speed). Close the [indicator numerical correctness work](#revision-46). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
 | C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, including [short independent runs](#short-run-costs). Settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation and onboarding | Start R2 and roxygen work early. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
@@ -876,6 +876,14 @@ belong here.
   assess repeated metadata reads, schema discovery on small appends,
   transactions and checkpoints as the store grows. Identify which
   operations protect durability or integrity and which duplicate work.
+- <a id="cut-52-signal-setup"></a>**Cut 52 first signal setup.** WS9a
+  compares the first `ledgr_experiment()` with `ledgr_signal_strategy()`
+  in fresh processes on `19c05266` and the retained build. Separate
+  first use from warm repeats and plain construction. Keep inner signal
+  checks. The maintainer accepted the [observed first-use cost](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws90-close-dispositions)
+  for Cut 52 only. Check the sourced script on the retained build with
+  `dev/bench/v0_2_3_cut52_helpers/call-probe.R script verify` as well.
+  The nested timing harness cannot establish compilation at first call.
 - **Cut 52 repeated promotion.** As part of WS9a, measure the cost of
   [reacquiring the snapshot connection](../../../dev/bench/v0_2_3_cut52_helpers/repeat-diagnosis.md#maintainer-decision)
   when promoting the same selection to an already completed run. Consider
@@ -1253,13 +1261,12 @@ framing, F1–F5 and patched revision 4 at `016f03b9`. The maintainer
 closed WS85 after [round 5](ws85_close_review_5.md) under the
 [standard R evaluation boundary](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#16-supported-r-evaluation).
 Teach that preflight can miss unsupported syntax redefinitions.
-The maintainer amended Cut 52 on 2026-12-22. Keep correctness, invocation
-counts, architecture checks and independent review at each workstream.
-Use short targeted measurements where warranted. Run the full calibrated
-comparison and H1 memory gate once at cut close on the final candidate
-in a quiet window. Preserve the WS86 wide-fold failure for investigation
-there. Require **no speed regressions** before closing the cut.
-The maintainer accepted only the unresolved `fold_schur` miss on
+The 2026-12-22 amendment kept correctness, invocation counts, architecture
+checks and independent review at each workstream. WS90 ran the full
+calibrated comparison and H1 memory gate. The WS86 wide-fold miss did
+not recur. [Cut 52 closed](ws90_close_review_4.md#maintainer-disposition)
+with a separate [first signal setup decision](#cut-52-signal-setup).
+The maintainer accepted one unresolved calibrated miss, `fold_schur` on
 `e4c46f11` under Cut 52 `schur_fold_exception` in [tickets.yml](tickets.yml).
 The result stays FAIL. WS9 retains the integrated measurements under rule 16.
 The [first WS90 H1 comparison](../../../dev/bench/v0_2_3_cut52_helpers/README.md#paired-h1-resource-check--fail)

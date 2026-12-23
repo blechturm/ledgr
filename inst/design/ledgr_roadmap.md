@@ -215,12 +215,11 @@ fresh execution establishes reproduction. [Cut 52](ledgr_v0_2_3_spec_packet/tick
 revision 4 was accepted at `016f03b9`. The maintainer closed WS85 under
 the [standard R evaluation boundary](rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#16-supported-r-evaluation).
 WS86–89 delivered admission, inspection, publication and helper composition.
-WS90 verified the local handoff and published the worked examples. Under the 2026-12-22 amendment,
-each workstream retains correctness and independent review. Run the full
-timing and memory gates on the final candidate at Cut 52 close.
-Admission, identity, reusable helpers and trusted recovery from runs and
-saved sweeps remain in scope. Require unchanged economics for unchanged admitted
-behaviour and seeds, and no speed regressions before closing the cut.
+WS90 verified the local handoff and worked examples. [Cut 52 closed](ledgr_v0_2_3_spec_packet/ws90_close_review_4.md#maintainer-disposition)
+with trusted recovery from runs and saved sweeps. The final candidate
+passed all five memory limits. WS9a retains [first signal setup](ledgr_v0_2_3_spec_packet/macro_plan.md#cut-52-signal-setup)
+and repeated promotion costs. The maintainer accepted the observed
+first-use cost for this cut only.
 The [Schur fold exception](../../dev/bench/v0_2_3_cut52_helpers/README.md#schur-fold-exception)
 accepts one unresolved timing miss on `e4c46f11`. WS9b will revisit it
 on the retained build. The performance limits stay in force.
@@ -483,7 +482,7 @@ credits with ledger reconstruction. The first independent exercises informed
 It made embedded runs independent of the original path and verified recovery
 against the recorded snapshot. The [helper design](#reusable-r-functions)
 was accepted on 2026-12-22. [Cut 52](ledgr_v0_2_3_spec_packet/tickets.yml)
-was accepted with the review patches. The remaining research workflow checks are still due.
+closed with the local handoff verified. The remaining research workflow checks are still due.
 
 ## Later direction
 

@@ -1,7 +1,7 @@
 # WS90 and Cut 52 final close review
 
 Role: record, independent Type 1 review.
-Status: under review, subject to maintainer acceptance of the framing.
+Status: accepted. The maintainer accepted the framing and R1–R4.
 Authority: maintainer request after the WS12 teaching amendment.
 Reviewer: fresh Claude CLI Fable 5.2, high effort, read-only. One invocation.
 Range: `c6b0c8f3` plus the uncommitted WS90 evidence, reviewed before
@@ -142,3 +142,22 @@ candidate the ordinary and composed Schur payloads were 40,580 and
 40,809 bytes. Treat these as separate measurements. The test suites
 reported zero skips and the same one-expectation difference as before
 the correction. Its specific cause has not been established.
+
+## Maintainer disposition
+
+The maintainer accepted the brief and response together, accepted all
+four findings and authorized WS90 and Cut 52 closure after resolution.
+The independent verdict remains **REVISE**. The corrections concern
+release notes, measurement and evidence. No engine change or gate retry.
+
+- **R1.** NEWS now names store 131 and saved-sweep format 8. The rebuilt
+  archive passed the focused Windows check and the disclosure test.
+- **R2.** Accept the observed first signal setup cost for this cut.
+  Preserve the inner checks. [WS9a](macro_plan.md#cut-52-signal-setup)
+  will measure first use independently of warm construction.
+- **R3.** The [installed comparison](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws90-close-dispositions)
+  covers transition and Schur on both builds, with identical strategy
+  results for the inline and composed examples.
+- **R4.** Commit `1b49b7b6` contains the evidence, corrected admission
+  review status and independent review. [Cut 52](tickets.yml) records
+  final review accounting. LDG-3384 and LDG-3385 are complete.

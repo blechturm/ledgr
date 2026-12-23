@@ -127,7 +127,7 @@ returned **PASS_AFTER_PATCHES**. The maintainer accepted the framing, corrected 
 on 2026-12-22. The cycle is closed. [Cut 52](../ledgr_v0_2_3_spec_packet/tickets.yml)
 was accepted for v0.3.0 on 2026-12-22. No later RFC is required by this decision.
 [MASK-1](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-mask-1)
-and [SOURCE-1](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-source-1) were verified in WS86 and WS89. Cut 52 remains open.
+and [SOURCE-1](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-source-1) were verified in WS86 and WS89. [Cut 52 closed](../ledgr_v0_2_3_spec_packet/ws90_close_review_4.md#maintainer-disposition).
 [Placement](#persisted-data-execution-placement) remains due.
 The [inspection and reporting UX audit](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)
 is in v0.3.0. Its [possible API cycle](#inspection-reporting-api) stays
