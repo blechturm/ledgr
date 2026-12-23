@@ -101,5 +101,18 @@ All three left the original audit intact.
   would lose refusals. Leave it separate.
 
 Only the warm embedded, bar-native DONE case was profiled. This diagnosis
-does not extend to other clocks, scales or statuses. Route a correction
-or WS9 follow-up to the maintainer. WS90 and Cut 52 remain open.
+does not extend to other clocks, scales or statuses.
+
+## Maintainer decision
+
+Keep the verification work in Cut 52. Repeating a completed promotion
+must preserve the first audit, verify the selection and repeat admission.
+Validate completion against an independently derived calendar. Keep all refusals.
+The 67 of 96 samples concern the calendar query path alone. They do
+not quantify the effect on a complete promotion. M1 remains unchanged.
+
+[WS9a](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc)
+will measure the repeated connection work alongside other metadata reads.
+Consider reuse of the checked connection only for a material benefit
+with the same integrity checks. No change to production code or additional
+timing gate follows from this decision.

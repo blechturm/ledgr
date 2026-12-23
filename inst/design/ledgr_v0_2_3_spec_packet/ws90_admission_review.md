@@ -1,7 +1,7 @@
 # WS90 admission correction review
 
 Role: record, independent Type 1 code review, 2026-12-23.
-Status: under review, subject to maintainer acceptance of the framing.
+Status: accepted. The maintainer accepted the admission review framing.
 Reviewer: fresh Claude CLI Fable 5.2, high effort, read-only.
 Authority: maintainer request following the bytecode spike and M1 clarification.
 Range: `da9abdd0..e4c46f11`. One invocation. No blocking findings or re-review.

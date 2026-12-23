@@ -1204,6 +1204,10 @@ The current WS88 and WS89 reports still agree byte for byte.
 
 ## WS90 handoff and certification, 2026-12-23
 
+See the [final candidate evidence](#ws90-final-candidate-evidence) for
+the current review. The attempts below retain their original builds,
+verdicts and outstanding decisions at the time of each observation.
+
 LDG-3384 and LDG-3385. Product pin `226135504704105d11bc15ce0f10b995aad04ef9`
 against `19c05266c99693b8524e58fd34af0d61e86d17bb`. The diff from WS89
 (`21121cef`) in R is roxygen only. The subsequent correction to the QMD
@@ -1458,7 +1462,9 @@ Fresh and repeated promotion serialize one selected record plus the
 eight-row selection. The complete view grew from 12,984 to 20,056 bytes.
 The new repeat proves the DONE clock and completion before returning
 the first audit unchanged. The baseline replaced that row. The additional
-axis read is material in these profiles. Keep this cost visible to WS9.
+axis read is material in these profiles. The maintainer
+[retained these checks](repeat-diagnosis.md#maintainer-decision) and
+assigned the repeated connection work to WS9a.
 The warm retry now proves the source twice, hashes once, fetches strategy
 evidence twice and skips feature reconstruction. Both arms publish the
 same prefix once without a strategy call or fold. Counts explain the
@@ -1548,10 +1554,15 @@ and 2,031/2,043 for sweep (all outside fold). These profiles cannot
 resolve short-lived worker peak overlap. The original memory verdict
 and the 10% decision remain open. No new gate attempt authorized.
 
-WS90 also requires the maintainer's cold read of the three rendered
-examples. Keep both tickets and Cut 52 open pending disposition.
+At this point WS90 also required the maintainer's cold read of the three
+rendered examples. The later Cut 52 `teaching_review` amendment moves the
+personal read to WS12. Technical verification stays in WS90.
 
 ### H1 memory protocol decision
+
+**Current rule.** Use [native H1 memory counters](#native-h1-memory-counters)
+for any newly authorized comparison. The following revision 2 evidence
+records the earlier decision, its invalid attempt and the investigation.
 
 The maintainer accepted [H1 memory revision 2](../../../inst/design/manual/benchmark_methodology.qmd#h1-memory-revision-2)
 for new comparisons under the [release contract](../../../inst/design/contracts.md#contract-verification-release-gates).
@@ -1565,8 +1576,240 @@ ratio of 1.139224 remain **FAIL** against 1.10. Preserve the three passes,
 original records and separate 11.105% transport referral. No waiver or
 new attempt. The original launcher uses the last poll for OS counters and
 the checker accepts average intervals up to 0.5 s. The diagnostic monitor
-tracks selected R processes only. Neither meets revision 2. Qualify the
-private tools under LDG-3385 before a separately authorized comparison.
+tracks selected R processes only. Neither meets revision 2.
+
+### H1 revision 2 fixture qualification
+
+LDG-3385, Windows R 4.6.1, mirai 2.7.4 and Python 3.13.2. In the private
+research repository use `experiments/v0_2_2-reference/h1/rev2` as V.
+Three consecutive `python -B V/qualify.py Rscript.exe` invocations passed
+with absolute paths. Replaying all six raw records from disk reproduced
+the results. The shared worker parsed the H1 workload and executed only
+the controlled fixtures. No W1 inputs, gate attempt or rescore.
+
+| Three fresh processes per stage | Run | Two-worker sweep | Limit |
+|---|---:|---:|---:|
+| Largest median spacing, ms | 5.123 | 5.020 | 10 |
+| Maximum gap including edges, ms | 6.336 | 9.414 | 20 |
+| Longest read span, ms | 0.099 | 0.929 | 5 |
+| Descendants observed per process | 2 | 4 | All |
+
+Both parent counters retained the late allocation after release. Each sweep
+captured 10–11 complete ticks in a 52.5–57.5 ms overlap and tracked a
+non-R helper launched by a daemon. The staggered replay stayed 46.85 MiB
+below the sum of separate highs. Each exercise rejected 31 adverse controls
+covering stale or missing counters, membership, cadence, exit, identity,
+trial order, host, economics and revision. A synthetic twelve-trial check
+accepted exactly 1.10 and rejected one byte over using integer medians.
+
+Qualification covers the private monitor and checker. The unprofiled H1
+path relies on both daemons loading before staging and returning results
+before teardown (R/sweep.R:198–205,352–366 and R/parallel-workers.R:197–212).
+See the [first W1 attempt](#h1-revision-2-attempt-1) for the limit of
+this qualification.
+
+### H1 revision 2 attempt 1
+
+**INVALID, no score.** The maintainer authorized one fresh comparison
+after fixture qualification and the pull through `c6b0c8f3`. The first
+baseline run completed, but the frozen checker refused its trace. No
+candidate trial, sweep, dispatch or reader supplement ran. Preserve both
+original failures and the 11.105% transport referral. No waiver or retry.
+
+Fresh Windows R 4.6.1 installs from `19c05266` and `e4c46f11` with
+separate adapter libraries from `d51ebe63`. The release amendments since
+the candidate did not change package code. Before registration the lake
+path guard refused preparation from scratch. Launching the same read-only
+build from the research worktree into new private folders passed. Both
+arms completed `run_build.R` with `build,witness,census`. Both sealed W1
+stores matched the cold-verified rule-5 reference, source fingerprint,
+5,481,906 bars, 1,166 instruments, 7,213 sessions and all witness and
+census tables. Only the expected product commits and schemas 130/131
+differed in identity. Preparation ran in parallel outside measurement.
+
+Private registration SHA-256
+`93672086aac9e23131313bfb789067d1e21e737b677bba4fa34f0b3d8a579bb1`
+pins the qualified tools, driver, runtime, libraries, stores, checks,
+boundaries and alternating order. From the new private record, use
+`python -B driver.py register <reference> <Rscript>` then
+`python -B driver.py measure` once. The latter stopped in
+`check.inspect` at the gap check. Replaying that check from disk
+reproduced the refusal. Raw evidence and `invalid.json` remain private.
+
+High performance, inherited 0xFFFF, no other R process observed in
+22 host scans. The parent exited 0 after the completion handshake.
+Installed origins, reference economics, 8,798 fill rows and 7,213 equity
+rows matched, including both file digests. Four descendants were recorded.
+
+Of 3,358 ticks, median spacing was 5.0982 ms and the longest counter
+read span was 0.6310 ms. One interval starting 16.534 s after launch
+lasted **20.9998 ms** against the 20 ms maximum. The wall clock agreed
+at 21.0048 ms. The two adjacent reads took 0.0664 and 0.0384 ms, with
+the same two live processes. The delay fell between reads. The record
+cannot distinguish scheduling, waits or observer overhead.
+
+See the [sustained observer investigation](#sustained-observer-investigation).
+A new comparison requires a separate maintainer decision and registration.
+
+### Sustained observer investigation
+
+The original observer reproduced a gap of **21.2138 ms** while the R
+parent was sleeping. Both busy controls passed. Two further idle cases
+with call timing exceeded 20 ms. In one, a requested 1 ms wait on the
+Windows job completion port took 17.2312 ms within a 21.2595 ms interval.
+Neither traced violation overlapped a host scan. Time inside a wait also
+includes any delay before the observer resumes. The W1 trace lacks those
+timestamps, so its specific cause remains unknown.
+
+Private `experiments/v0_2_2-reference/h1/observer_probe`, Windows R 4.6.1
+and Python 3.13.2, High performance, R affinity 0xFFFF. Run `probe.py`
+in the recorded order, then `replay.py` on all 26 traces. The cases
+lasted 32–75 seconds with an idle parent, one allocating parent, or a
+parent and two mirai workers allocating concurrently. A separate 2-second
+control localized an injected 25 ms pause and failed as intended.
+189,673 ticks including that control. No competing R process observed.
+
+| Synthetic observer configuration | Valid traces | Worst gap (ms) | Worst span (ms) | Median observer CPU (% of one core) |
+|---|---:|---:|---:|---:|
+| Original | 2/3 | 21.2138 | 0.2764 | — |
+| Original with call timing | 7/9 | 21.2595 | 0.6345 | 8.82 |
+| 1 ms sleep and poll | 5/5 | 19.2583 | 1.3350 | 16.83 |
+| Sampling thread on one logical processor | 2/4 | 34.0540 | 5.1701 | 8.05 |
+| Sampling thread one priority step above normal | 4/4 | 17.6404 | 1.2228 | 9.28 |
+
+CPU recording began with the paired variations and covers six of the
+nine traced defaults. The three variations include the same call timing.
+Pinning breached both limits in the sweep. Short polling cost more CPU
+and came within 0.75 ms of the gap limit. Above-normal priority kept
+the original waits and passed all four cases, but its worst paired sweep
+gap grew from 12.27 to 16.19 ms. These small, unequal samples cannot
+establish a reliable pass rate.
+
+The investigation initially favored testing sampling-thread priority.
+Revision 3 retires that proposal. No priority change, W1 retry, memory
+verdict or speed claim.
+
+### Native H1 memory counters
+
+The maintainer chose [revision 3](../../../inst/design/manual/benchmark_methodology.qmd#h1-memory-revision-3)
+for future comparisons. Keep the four synchronized parent lifetime peaks.
+Use Windows `PeakJobMemoryUsed` for the sweep and its arm median for the
+extra-copy referral. The native job peak survives worker exit. It measures
+commit charged to the job and carries no timestamp or breakdown by process.
+Keep working-set samples for context only. Shared pages can be counted
+twice there and can be absent from the job commit charge.
+
+Private `experiments/v0_2_2-reference/h1/rev3`, Windows x64 Python 3.13.2,
+R 4.6.1, mirai 2.7.4 and DuckDB 2.0.1. Three consecutive
+`python -B V/qualify.py Rscript.exe` runs with absolute paths passed.
+With no memory polls, two children exited before their parent. After job
+teardown the peak increase over an empty control was as follows.
+
+| Allocation in two children | Increase across three runs (MiB) |
+|---|---:|
+| Staggered private buffers, 96 MiB each | 95.78–96.19 |
+| Same buffers overlapping for at least 35 ms | 192.23–192.52 |
+| Two views of one 96 MiB pagefile-backed mapping | 0.24–0.37 |
+| Two views of one 96 MiB file-backed mapping | 0.38–1.11 |
+
+The late R allocation, two mirai workers and a non-R grandchild passed
+coverage checks. DuckDB's parent private peak rose from about 120 to
+419 MiB for a 1,000 versus 16 million row table, read after disconnect.
+Each exercise rejected 24 adverse records. The synthetic 12-slot check
+accepted exactly 1.10 and rejected one byte over on the job median.
+
+The sustained 35-second idle, allocating parent and two-worker cases
+also passed with High performance and 0xFFFF. Replaying all 15 R records
+from disk reproduced the checks. Removing the sweep disclosures in memory
+left every job peak unchanged. Neither the old metric nor total physical
+RAM is assumed identical to job commit. Reassess coverage if transport
+starts using shared mappings. No release workload ran. Both historical
+misses, the invalid attempt and the 11.105% referral remain on record.
+
+### H1 revision 3 attempt 1
+
+**PASS on all five memory limits for `e4c46f11`. Retain staged copies.**
+The maintainer authorized one fresh comparison after qualification. The
+[original FAIL](#paired-h1-resource-check--fail) on `22613550` and the
+[invalid revision 2 attempt](#h1-revision-2-attempt-1) stand. This result
+does not identify the cause of the earlier misses. Both the candidate
+and peak definitions changed since the original measurement.
+
+Fresh Windows R 4.6.1 installs from `19c05266` and `e4c46f11`, separate
+adapter libraries from `d51ebe63`, mirai 2.7.4 and DuckDB 2.0.1. No
+package change through `c6b0c8f3`. Both arms ran the private
+`run_build.R <lib> <research-root> <w1> <verified> build,witness,census`
+in parallel before measurement. Both matched the cold-verified rule-5
+reference, source fingerprint, witness and census tables (5,481,906 bars,
+1,166 instruments, 7,213 sessions). Only commit and schema 130/131
+differed in identity.
+
+Private registration SHA-256
+`c10e72156bc204f953b4a918ba3e4bb654e9ea231b5893d656d46c733fd2c0e2`.
+The frozen driver used `python -B driver.py register <reference> <Rscript>`,
+then `measure` and `replay`. See [revision 3](../../../inst/design/manual/benchmark_methodology.qmd#h1-memory-revision-3).
+Debug off, High performance, mask 0xFFFF. Run then sweep, each in
+base/candidate, candidate/base, base/candidate order. All 12 fresh jobs
+reconciled at exit. Four descendants per run, six per sweep including
+both successful R workers. No other R process observed. All live parent
+reads, completion handshakes and worker coverage checks passed.
+
+| Median peak in bytes | Base | Candidate | Ratio | Result |
+| --- | ---: | ---: | ---: | --- |
+| Run parent working set | 1459224576 | 1427402752 | 0.9781926479834726 | pass |
+| Run parent private commit | 1759989760 | 1788350464 | 1.0161141301185752 | pass |
+| Sweep parent working set | 2591547392 | 2559438848 | 0.9876102809853612 | pass |
+| Sweep parent private commit | 2686668800 | 2748825600 | 1.023135266989366 | pass |
+| Sweep job commit | 4453806080 | 4456812544 | 1.0006750325330733 | pass |
+
+Independent extraction of the five peaks from the raw records reproduced
+the medians and integer comparisons. Each passed `10 * candidate <= 11 * base`.
+The largest sampled sums of working sets per sweep in bytes were
+4,311,867,392 / 4,127,678,464 / 4,150,759,424 on base and
+3,991,388,160 / 3,769,139,200 / 3,793,887,232 on candidate. These
+observations can miss peaks and count shared pages more than once.
+
+With two workers the extra copy was 494,773,720 / 494,800,432 bytes,
+11.1090% / 11.1021% of the respective median sweep job commits.
+Both cross the separate 10% referral threshold. The maintainer retained
+staged copies in Cut 52 and assigned the shared-memory assessment to
+[WS9b](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc).
+The increase in staged bytes was 26,712. This workload measures the final transport
+with the registered H1 strategy. It does not isolate a helper's cost.
+
+| Operation seconds in trial order | Base | Candidate | Median ratio |
+| --- | --- | --- | ---: |
+| Run | 12.140000000000001, 12.08, 12.039999999999999 | 12.09, 12.18, 12.020000000000001 | 1.0008278145695364 |
+| Sweep | 15.610000000000001, 15.75, 15.890000000000001 | 15.470000000000001, 15.720000000000001, 15.94 | 0.9980952380952381 |
+
+The run median rose 0.01 s. The candidate was slower only in pair 2.
+The sweep median fell 0.03 s with a slower third pair. Keep these
+observations for M1. Three trials cannot certify speed or settle a
+regression. No timing gate ran.
+
+All runs matched reference status, final equity and canonical hashes
+for 8,798 fills and 7,213 equity rows. Both sweep candidates completed
+with matching final equities and trade counts in all six trials.
+The separate `supplement/h1/h1_worker.R` sweeps agreed within each arm
+on economics, execution seeds and hashes after removing the per-sweep
+ID. Across arms only strategy and reproduction-key hashes changed.
+Sequential / staged / current dispatch took 17.08 / 15.02 / 14.85 s
+on base and 17.01 / 14.85 / 14.91 s on candidate. Keep the slower
+current-dispatch observation with M1. These single calls include setup.
+
+`reads.R` used copies of run 1. Sampled reader peaks in MiB include
+resident inputs. They measure working set / private commit during each
+call. Keep individual explanation costs with WS9.
+
+| Read | Rows | Base | Candidate |
+| --- | ---: | ---: | ---: |
+| Diagnostics | 204405 | 443.08 / 618.43 | 450.41 / 620.70 |
+| One decision | 1 | 500.41 / 535.48 | 500.67 / 520.38 |
+| Instrument history | 228 | 603.68 / 631.11 | 625.64 / 649.67 |
+
+`parity.R` passed. Disk replay reproduced comparison SHA-256
+`d935448cf54e959124e13b120e8a0dc3c254d5ae764766d1db1258c88cc74db3`.
+No retry, exception or speed certification. WS90 remains open.
 
 ### WS90 independent review, correction 1
 
@@ -1762,3 +2005,326 @@ specified. B below is `dev/bench/v0_2_3_cut52_helpers`.
   findings. Linux, vignettes and final gate evidence remain due before
   push or release as required by LDG-3385. [Independent review](../../../inst/design/ledgr_v0_2_3_spec_packet/ws90_admission_review.md)
   passed for the correction. WS90 remains open.
+
+### WS90 admission timing attempt 2
+
+**Speed certification failed.** The maintainer authorized a full window
+after the admission correction. Preserve the [first attempt](#frozen-timing-and-attribution)
+and the direct-call finding. The [second attempt](../timing/records/cut52-helpers-1/ws90-final/attempt-2/session.csv)
+used the same commands with PIN `e4c46f115142052c7a0075b218213e6c25598474`,
+W set to `D/ws90-final/attempt-2` and the recorded maintainer disposition
+under Cut 52 `timing_certification`. Baseline `19c05266`, harness `c6b0c8f3`,
+same calibration, host settings, workload and bounds. Inputs verified
+before and after. All 624 slots completed and matched the frozen work.
+The [host record](../timing/records/cut52-helpers-1/ws90-final/attempt-2/host.csv)
+shows no foreign R session. Maximum recorded slot CPU load was 45% at
+slot 449. All observations remain in the comparison.
+
+The shared 1.02 check passed. The [calibrated verdicts](../timing/records/cut52-helpers-1/ws90-final/attempt-2/verdicts.csv)
+give 24 TARGET, one INVESTIGATE and one FAIL. Median seconds cover the
+entire timed batch in each fresh process.
+
+| Cell | Calls | Base s | Candidate s | Ratio | Bound | Result |
+| --- | ---: | ---: | ---: | ---: | ---: | --- |
+| fold_schur | 7 | 3.065004 | 3.085633 | 1.0067305121959103 | 1.0047866777682184 | FAIL |
+| repair_plain | 50 | 3.041167 | 3.049654 | 1.0027907789521266 | 1.0082411753409277 | INVESTIGATE |
+
+The full Schur run met target (0.956471). Its result cannot offset
+the isolated fold failure. See the [subsequent attribution](#ws90-admission-attribution).
+
+### WS90 admission attribution
+
+**Schur remains a failed gate.** No confirmed regression in completed-run
+repair or the H1 observations. These are findings for independent review.
+No new timing window, memory comparison, calibration or product change.
+
+Use the [attempt 2](#ws90-admission-timing-attempt-2) commits and settings.
+The runner's temporary installs had expired. For the public probes install
+fresh Git archives with the runner's flags and `timing_arm.txt` stamp.
+For H1 verify and reuse the revision 3 installs and W1 inputs. Use separate
+stores. Run from the repository root with Windows R 4.6.1, debug off,
+High performance, 0xFFFF and the appropriate installed library. Restore
+the prior plan afterwards. Every reported profile and count matched its
+reference work. No outside R session was recorded in either public cell
+in the original timing window.
+
+For each public cell run `Rscript --vanilla B/attribution.R <cell> counts <new.csv>`
+on each arm, then `profile` in base/candidate/base/candidate order, fresh
+processes. B is this directory. The [aggregate file](profiles-90-admission.csv)
+gives calls per batch or parent operation and the sum of two 10 ms
+profiles per arm by innermost stage. Function rows are inclusive.
+Absent functions contribute zero. A missing sample does not prove a
+function never ran. For the separate allocation pass use a disposable
+copy with `Rprofmem(raw, threshold = 0)` and `Rprofmem(NULL)` in place
+of Rprof. Keep numeric byte lines containing the quoted `ws90_measured`
+frame and sum the leading counts by exact frame name. These are R
+allocation records, excluding new-page markers and native allocations.
+They do not measure peak memory.
+
+#### Schur decision path
+
+- The candidate was slower in 9/12 pairs. The median paired differences
+  were +20.45 ms with base first and +30.17 ms with candidate first.
+  The gate compares medians by ratio. Their difference was +20.63 ms
+  per seven folds, about 2.95 ms per fold. Across-slot population
+  standard deviations were 17.12/27.31 ms. The previous candidate split
+  pairs 6/6. The current result warrants investigation in both orders.
+- `workloads.R:175-185,196-212` runs the kind witness before the fold
+  clock. Both arms made 1,764 strategy calls, seven config reads and
+  49 appends, with zero admission, preflight or provider checks inside.
+  The shared call site and loop are unchanged (`R/fold-loop.R:444,778-788`).
+  Samples were 409/401 overall, 208/195 in decisions, 188/172 under
+  the strategy, 110/97 in history matrix access and 20/16 in fit_blocks.
+  Application rose 43/52 including lot_fill 32/40. Publication rose
+  71/73 including append 58/64. Validation stayed 50/50. Application
+  increased in both pairs (27 to 29 and 16 to 23). Its source was
+  unchanged and it recorded 2,836,624 allocation bytes on each arm.
+  R allocation bytes were 112,110,800/112,109,784 overall and
+  exactly 52,114,024 in the strategy on each arm.
+  The sampling resolution cannot locate a 20.63 ms gap across seven
+  folds. The change in application samples does not establish a cause.
+- Run `B/admission-components.R <arm>` and `B/schur-live.R` twice per
+  arm in alternating fresh processes. Baseline compiled by call 25,
+  candidate by call one. Both were compiled throughout the observed
+  second-run checkpoints. The 32 recursively inspected instruction
+  sequences matched the nested reference, including local closures.
+  This compares instructions, not constant pools or environments.
+  The candidate locks the resolved bindings (`R/strategy-definition.R:59-65`)
+  and compiles after identity (`R/strategy-identity.R:88-99`).
+- The live probe preserves the first result and alternates the actual
+  and handwritten functions on the same warmed context in four batches
+  of 12 calls, reversing order on adjacent pulses. All 252 first targets
+  agreed in each process and the economics matched the untouched run.
+  Across pulses 13–252, median paired actual minus reference costs were
+  −0.04/−1.63 microseconds on base and −2.73/−2.10 on candidate.
+  [Process observations](admission-observations.txt) include the
+  compilation checkpoints, allocation summaries and warm medians.
+  Actual versus reference in microseconds per call was 589.77 versus
+  592.81 and 599.61 versus 599.38 on base, 594.27 versus 596.54 and
+  589.80 versus 592.21 on candidate. The two base functions have the
+  same definition. Their differences illustrate within-process variation.
+  Repeated calls cannot measure first access or whole-fold wall time.
+  The probe found no repeatable helper penalty. The gate miss is
+  unexplained. Do not waive it or change the execution path on this evidence.
+
+#### Completed curve repair
+
+The candidate was slower in 8/12 pairs. The +8.49 ms gap per 50 repairs
+is inside the frozen bound, against 42.60/49.79 ms population standard
+deviations. The original base/base ratio was 1.003591, the prior candidate
+0.987570. Neither is used to change the limit.
+
+Both arms made 100 input reads, 150 marker reads and 50 each of source
+proof, completion validation, curve read and append. No strategy call,
+strategy fetch, publication config check or status publication ran.
+The new recovery, replay and repair frames split existing work on this
+nonempty DONE case (`R/derived-state.R:24-38,99-132,285-298`). The
+separate FAILED publication path is outside this conclusion.
+
+Profiles gave 393/394 samples, source proof 134/134, recovery input
+20/18, marker reads 27/38, curve read 10/15 and append 38/44. The
+transaction accounted for 352/346. R allocation records totaled
+62,285,168/62,355,536 bytes. The two JSON readers each accounted for
+49,600 bytes per batch. The candidate preserves singleton arrays
+(`R/config-canonical-json.R:11-24`). In the component probe both readers
+agreed on each arm's own config. Six alternating 10,000-decode batches
+gave process medians of 8–9 microseconds per decode across readers
+and arms. No evidence that this difference explains the observed gap.
+Keep the checks and reader semantics. No confirmed repair regression.
+
+#### H1 run and two-worker sweeps
+
+Use private `h1/attribute.R`, hooks and copies of the revision 3 supplement
+in separate scratch. Count once per arm, then profile twice per arm in
+alternating fresh processes. For the dispatch control preserve the
+sequential and staged predecessors and instrument only the third call.
+For production staging use a fresh sweep and start both daemon profilers
+before transfer. Stop them after collection. Check the installed daemon
+paths and both profile files. All accepted runs matched the original
+summaries except timing, including fill and equity hashes. Sweep
+projections matched each arm's saved references exactly, including keys
+after removing the invocation ID. Parent and daemon samples overlap.
+
+| Work | Parent samples, base/candidate | Worker samples, base/candidate |
+| --- | ---: | ---: |
+| Monthly run | 1594 / 1515 | — |
+| Unstaged dispatch control | 1926 / 1903 | 2116 / 2112 |
+| Staged sweep | 2004 / 2033 | 2132 / 2142 |
+
+- Run median +0.01 s. Paired differences were −0.05, +0.10 and −0.02 s.
+  Both executed one fold and 344 strategy calls. Two parent preflights
+  became one entry check with provider verification. Strategy samples
+  were 37/37, outside-fold samples 890/835 and feature computation
+  412/373. No repeated admission or confirmed slowdown.
+- The single +0.06 s “current” observation is the supplement's unstaged
+  control. It replaces both staging functions in that process. Its
+  worker setup took 59/59 samples and parallel evaluation 1060/1058,
+  including 141/141 request samples. No evidence of extra submissions.
+  One observation cannot establish a dispatch regression.
+- Production staged sweep median −0.03 s, third pair +0.05 s. Internal
+  engine medians went from 5.20/6.35 to 5.23/6.41 s. These overlapping
+  intervals cover the fold only (`R/sweep.R:1891-1893`). Worker fold
+  samples excluding outside-fold work totaled 1469/1467. Worker decisions
+  rose 181/189, application fell 115/86. These small shifts do not
+  establish a worker regression.
+- The parent now waits for worker preparation and checks replies before
+  dispatch (`R/parallel-workers.R:406-427`, `R/history-substrate.R:180-181`).
+  Staging rose 147/249 samples, including request 144/146 and collection
+  3/103. Parallel submission through collection fell 920/824
+  (`R/sweep.R:352-366,1645-1652`). The split is consistent with waiting
+  earlier. The extra check must stay. Neither native transfer time nor
+  scheduler delay can be isolated from these stacks. Keep WS9b follow-up.
+
+**Excluded diagnostics.** Tracing three exported Schur helpers altered
+their binding identities and preflight refused. Use internal counters
+only. An initial broad trace of the unstaged baseline failed exact
+reference equality. Exclude it and use the narrower sweep hooks on both
+arms. All original equality checks still bind. No gates were run here.
+
+### Schur fold exception
+
+The maintainer accepts the residual risk of the isolated `fold_schur`
+miss in [WS90 attempt 2](#ws90-admission-timing-attempt-2) for Cut 52
+on `e4c46f11` against `19c05266`. The [calibrated verdict](../timing/records/cut52-helpers-1/ws90-final/attempt-2/verdicts.csv)
+remains **FAIL**. The median rose 0.673% against a 0.479% allowance,
+about 2.95 ms per fold on this fixture. Nine of twelve pairs were slower.
+The [investigation](#schur-decision-path) found no repeatable penalty in
+the helper calls and did not establish the cause. The maintainer accepts
+that uncertainty at this magnitude. No equal-speed claim follows.
+
+See `schur_fold_exception` in [Cut 52](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml).
+This disposition concerns one cell in one record. All thresholds stand.
+[WS9b](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc)
+will measure the handwritten rule on `19c05266` and the retained build,
+and the composed rule on the retained build. The [accepted review finding](../../../inst/design/ledgr_v0_2_3_spec_packet/ws90_timing_attribution_review.md#maintainer-disposition)
+separates build and helper costs while preserving the original comparison.
+Use identical inputs and economics. Report isolated fold and full run
+separately. No new gate attempt or cut closure follows from this exception.
+
+### WS90 final candidate evidence
+
+LDG-3384 and LDG-3385. Source `c6b0c8f3becbc6358a1e6d08c1eb0cc193c7fafd`.
+The diff from the measured `e4c46f11` is confined to development and
+design records. The build excludes both directories. No new product,
+test, data, example, dependency, identity or format change. The
+[contract and architecture review](#contract-and-architecture-review)
+applies with the [admission correction](#ws90-admission-correction).
+The one extra compiler call occurs at admission. The eight public
+handoff cases per setting below exercise the installed package.
+
+**What carries forward.** The [decision bridge](../../../inst/design/decisions.md#strategy-helper-bundles)
+stays through release closeout. The checks cover the following claims.
+
+| Claim | Contract and evidence |
+| --- | --- |
+| Checks precede execution, admitted code runs under the recorded identity and inspection stays inert | [Preflight](../../../inst/design/contracts.md#contract-execution-preflight), [RNG and reproducibility](../../../inst/design/contracts.md#contract-strategy-reproducibility), [recovery](../../../inst/design/contracts.md#contract-strategy-provenance), [WS86](#ws86-activation-2026-12-22) and [WS89](#ws89-declared-helpers-ldg-3382-and-ldg-3383) |
+| Strategies retain the supported decision interface and equal-seed economics | [Surface](../../../inst/design/contracts.md#contract-strategy-supported-surface), [decision axis](../../../inst/design/contracts.md#contract-strategy-decision-axis), [identity](../../../inst/design/contracts.md#contract-execution-identity), [public checks](#public-checks) and [admission controls](#ws90-admission-correction) |
+| Promoting under a different experiment preserves the selection and runs the supplied strategy | [Candidate evidence](../../../inst/design/contracts.md#contract-promotion-candidate-evidence), [promotion](../../../inst/design/contracts.md#contract-promotion-commit), [WS87](#ws87-inspection-and-promotion-2026-12-22) and [repeat diagnosis](repeat-diagnosis.md#maintainer-decision) |
+| Committed results can be published and reconstructed without research code | [Lifecycle](../../../inst/design/contracts.md#contract-persistence-run-lifecycle), [completion](../../../inst/design/contracts.md#contract-persistence-completion-evidence), [reconstruction](../../../inst/design/contracts.md#contract-result-reconstruction) and [WS88](#ws88-publication-and-repair-ldg-3381) |
+| New format pins and refusal conditions apply to moved stores | [Current format](../../../inst/design/contracts.md#contract-persistence-current-format), [store checks](../../../inst/design/contracts.md#contract-verification-store-and-codebase-gates) and [installed handoff](#installed-handoff) |
+
+**Performance dispositions.** No new speed or resource trial. The
+[attempt 2 record](../timing/records/cut52-helpers-1/ws90-final/attempt-2/verdicts.csv)
+has all 312 pairs with matching work and successful outcomes. All ten
+archived harness and protocol files matched their sources byte for byte.
+The [WS86 failure](#ws86-activation-2026-12-22) remains. Its five
+above-target operations are reconciled below against the same base.
+Ratios here are rounded for display.
+
+| Operation | WS86 | WS90 attempt 1 | WS90 attempt 2 |
+| --- | ---: | ---: | ---: |
+| Long fold | 1.006057 | 1.000610 | 0.994266 |
+| Wide fold | 1.023411 | 0.998319 | 0.997546 |
+| Serial plain sweep | 1.001951 | 0.986361 | 0.972851 |
+| Two-worker plain sweep | 1.006748 | 0.985354 | 0.999445 |
+| Save plain sweep | 1.000765 | 0.985648 | 0.996947 |
+
+The [first comparison](#frozen-timing-and-attribution) missed a real
+direct-call problem. The [live script check](#ws90-admission-correction)
+now verifies compiled execution from the first call. In attempt 2,
+24 operations met target. [Curve repair](#completed-curve-repair)
+remained within its calibrated bound. The [Schur fold](#schur-fold-exception)
+remains FAIL with one explicit maintainer exception. No claim of equal
+speed. The [five revision 3 memory limits](#h1-revision-3-attempt-1)
+passed. The original failures and invalid revision 2 attempt stand.
+Only private aggregates are published. See [H1 timing attribution](#h1-run-and-two-worker-sweeps)
+for the run, dispatch control and staged sweep. [WS9a and WS9b](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc)
+retain repeated connection costs, reader costs, staged copies and the
+three-way Schur comparison. No benefit from another cell offsets a miss.
+
+**Installed verification.** Use a clean `git archive` of the source above.
+Set `LEDGR_INTERNAL_DEBUG=1` before loading ledgr. Windows R 4.6.1 and
+Ubuntu 24.04 WSL R 4.6.0 used DuckDB 2.0.1. On Windows run
+`R CMD INSTALL --no-docs --no-html -l <empty-library> <source>` and
+put that library first on `R_LIBS`. From the repository root run
+`Rscript --vanilla tools/debug-comparison.R --lib=<library>`.
+All 57 outputs across 12 workloads matched. With the installed
+`test_dir` command under [package checks](#package-checks) and filter
+`snapshot-identity-and-verification|documentation-strategy-context`,
+302 expectations passed without warnings, failures, errors or skips.
+
+On both platforms repeat the [installed handoff commands](#installed-handoff)
+above. On WSL put the check installation first on `R_LIBS`, use
+`LC_ALL=C.UTF-8` except for the ASCII process and use Linux-local
+temporary directories. Both matrices passed on each platform. Sixteen
+cases per OS recorded zero old-path hits, including the repeated bare
+controls. The sweep-only write, passive read, refusal, trusted recovery,
+promotion, fresh repeat, ASCII, publication write and publication read
+checks passed on each OS. Separate sender and recipient sessions ran
+the published chunks successfully on each OS.
+
+For the additional Windows-to-WSL check, take the helper-enabled Windows
+matrix's closed `populated/author-only-51.duckdb`. Copy it to a fresh Linux
+recipient directory as `study.duckdb` and compare the files with `cmp`.
+Place the sender's `create.rds` and `session.rds` in a separate
+`<box>/populated` for the checker. From the recipient directory, set
+`LEDGR_HANDOFF_HELPERS=1` and run
+`Rscript --vanilla <P>/handoff.R <box> <source> inspect populated Windows-to-WSL`
+with absolute paths. Inspection, repeat, recovery and the writable variation
+passed with zero old-path hits. The RDS files supply test expectations only.
+All these checks used one physical machine. [WS13](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws13-portability)
+owns the independent machine and the terminal release check.
+
+**Package verification.** Build once on Windows with `R CMD build <source>`.
+The archive contained all 26 rendered articles. The Windows and Linux
+copies of `ledgr_0.3.0.tar.gz` shared SHA-256
+`4cedc21bf4444367a0fa232afe66178d20f122bf425fff8e68aa140b3112271f`.
+Run `R CMD check --no-manual --no-build-vignettes ledgr_0.3.0.tar.gz`
+in separate scratch directories with debug on, using the existing WSL
+Cut 47 DuckDB library and a private en_US.UTF-8 locale as above. The
+build renders the articles. The checks run the extracted scripts.
+
+| Platform | Full debug suite | Vignette scripts | Examples | R CMD check |
+| --- | ---: | ---: | --- | --- |
+| Windows 11, R 4.6.1 | 10,793 passed | 26/26 | OK | Status OK |
+| Ubuntu 24.04.4 WSL, R 4.6.0 | 10,792 passed | 26/26 | OK | Status OK |
+
+Both fresh test processes reported zero failures, warnings and skips.
+The checks used `_R_CHECK_CRAN_INCOMING_=false`. Neither check rebuilt
+the HTML a second time. No test fixture or expectation changed.
+
+On Windows, with the isolated installation first and Quarto on PATH,
+`Rscript --vanilla tools/render-vignettes-gfm.R --check vignettes/strategy-authoring-tools.qmd vignettes/reproducibility.qmd vignettes/experiment-store.qmd`
+reproduced the three tracked Markdown articles. The [recipient
+instructions](../../../vignettes/experiment-store.md#check-the-copy-on-another-computer)
+remain available to WS13.
+
+The separate local `Rscript --vanilla dev/build-site.R` on a scratch
+checkout stopped at `build_reference_index()`. The retired topic
+`LEDGR_LAST_BAR_NO_FILL` remains in `_pkgdown.yml`. This reproduces the
+[existing WS12 repair](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-site-repair)
+from Cut 47. The only index change since `19c05266` adds
+`ledgr_sweep_strategy`. No site was published. WS12 owns the index
+repair, site rerun and the maintainer's cold read of Strategy Authoring
+Tools, Reproducibility and Experiment Store on the final API. The
+[Cut 52 amendment](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
+leaves teaching accuracy, disclosures, rendering and execution here.
+
+**Governance.** Use `Rscript --vanilla tools/governance-report.R --root=<root> --tracked=<manifest>`
+on the archived tree with `git ls-files --cached` and the working tree
+with `git ls-files --cached --others --exclude-standard` in the YAML
+`tracked` list. At submission for review the report covered 651 and 652
+sources respectively. The first comparison found missing review metadata.
+After separating the accepted status from the REVISE verdict, both reports
+had the same 1,610 structural findings ignoring line numbers. The 1,607
+above belongs to the earlier tree. The report is informational.

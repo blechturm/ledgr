@@ -78,7 +78,11 @@ if (argv[2] == "counts") {
     "sweep_provenance","sweep_candidate_execution","parallel_worker_setup",
     "walk_forward_candidate_key","candidate_reproduction_key","promotion_identity_check",
     "candidate_summary_record","run_completion_validate","bar_axis","availability_session_source",
-    "deparse_one","json_read_nested","json_read_config","snapshot_ensure_sealed")
+    "deparse_one","json_read_nested","json_read_config","snapshot_ensure_sealed","recovery_input","prove_source","run_completion_read","store_append",
+    "run_equity_prefix_read","recover_run","replay_valued_prefix","repair_equity","rebuild_derived_state",
+    "check_publication_config","publish_status","strategy_run_evidence","run_source_row",
+    "strategy_schedule_from_record","derived_state_dense_close_map","derived_state_availability_marks",
+    "run_equity_prefix_expected","reconstructed_state")
   targets <- intersect(paste0("ledgr_", targets), ls(ns, all.names = TRUE))
   counts <- setNames(integer(length(targets)), targets)
   for (name in targets) {
@@ -109,7 +113,7 @@ if (argv[2] == "counts") {
     stage <- if (is.na(k)) "outside_fold" else s[k]
     if (daemon) stage <- paste0("worker/", stage)
     if (!is.na(k)) s <- head(s, k)
-    fn <- unique(grep("^ledgr_|^(fn|pulse_context|feature_fn|schedule_fn|settle|<GC>)$", s, value = TRUE))
+    fn <- unique(grep("^ledgr_|^(fit_blocks|conditional|solve.default|cov|solve|dbGetQuery|dbExecute|dbAppendTable|dbFetch|fn|pulse_context|feature_fn|schedule_fn|settle|<GC>)$", s, value = TRUE))
     data.frame(stage = stage, fn = c("samples", fn))
   }
   d <- do.call(rbind, lapply(stacks, classify))

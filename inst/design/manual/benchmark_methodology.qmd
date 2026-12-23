@@ -402,10 +402,61 @@ boundary clocks separately. Per-function samples supplement these gated
 comparisons; WS16 is excepted from the milestone-only rule. Paired gates use
 the unchanged shared harness/protocol rules.
 
-### H1 memory revision 2
+### H1 memory revision 3
 
 The [release contract](../contracts.md#contract-verification-release-gates)
-applies this section to new paired H1 comparisons. The private resource
+uses five Windows high-water marks. The operating system records the peaks
+continuously. A late observer wakeup no longer determines a memory verdict.
+See the [controlled measurements](../../../dev/bench/v0_2_3_cut52_helpers/README.md#native-h1-memory-counters).
+
+**Register before measuring.** Freeze the revision, observer, checker, host
+settings, installed builds and worker libraries, unprofiled workload,
+verified input identities and process boundaries together. Use fresh processes
+in base/candidate, candidate/base, base/candidate order per stage. Preserve
+origin, host, economic equality, dispatch parity and reader checks. Keep
+raw records private. The timing harness remains separate.
+
+**Four parent peaks.** For both run and sweep assign the suspended R parent
+to a fresh Windows Job Object before resuming it. Keep the launcher and
+observer outside the job. After worker teardown, result reads, snapshot close
+and summary writes, hold the live parent for a synchronized final read of
+`PeakWorkingSetSize` and `PeakPagefileUsage` in bytes. Bind the acknowledgement
+to that read and verify exit success. These [process counters](https://learn.microsoft.com/en-us/windows/win32/api/psapi/ns-psapi-process_memory_counters_ex)
+include startup and verified open.
+
+**Fifth peak.** Keep all descendants in the job, including helpers. Record
+PID, creation and exit times, exit status, both sweep workers through
+transfer and execution, and reconcile membership to the final job census.
+After the last exit, while the job handle is still open, query
+[`PeakJobMemoryUsed`](https://learn.microsoft.com/en-us/windows/win32/api/winnt/ns-winnt-jobobject_extended_limit_information)
+in bytes. Score this job-wide commit peak for the sweep. Use each arm's
+median sweep job peak for the extra-copy referral. A value at or above
+10% goes to the maintainer. Job commit does not measure total physical RAM
+or all shared mappings. Treat a change to shared transport as a reason to
+review that coverage before relying on this measure.
+
+**Disclosures.** Report elapsed seconds separately. Report the largest
+observed sum of current working sets in a sweep, or mark it unavailable.
+Shared pages can appear more than once. Sampling may miss the highest sum.
+Diagnostic polling has no cadence requirement and cannot supply a missing
+counter. Native peaks give no timestamp or per-process breakdown at peak.
+Use separate traces for attribution.
+
+**Check before scoring.** Reject missing or stale counters, incomplete jobs,
+failed parent or worker exits, mismatched work or pins, mixed revisions and
+missing, duplicate or reordered trials. Recompute the five comparisons
+from the raw counter records in integer bytes. Each requires
+`10 * candidate_median <= 11 * base_median` before rounding. Keep invalid
+attempts visible. Never drop trials, pool revisions or rescore older
+records. A later attempt needs its own maintainer decision and registration.
+
+### H1 memory revision 2
+
+**Historical.** Retained for the [invalidated comparison](../../../dev/bench/v0_2_3_cut52_helpers/README.md#h1-revision-2-attempt-1).
+Revision 3 supersedes these rules for future comparisons.
+
+The [release contract](../contracts.md#contract-verification-release-gates)
+applied this section to revision 2 comparisons. The private resource
 monitor is separate from the timing harness. The [Cut 52 traces](../../../dev/bench/v0_2_3_cut52_helpers/memory-phases.md)
 showed transfer peaks lasting 44–93 ms above 4 GiB. Sampling every 0.2 s
 can miss the overlap entirely. The 4 GiB level describes that observation

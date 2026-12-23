@@ -3991,16 +3991,16 @@ Accepted change pending:
   and Windows host. For each of a full-history `ledgr_run()` and a
   two-candidate `ledgr_sweep()` on two local workers, alternate three fresh
   processes per arm against a freshly built pre-change baseline.
-- **H1 memory revision 2.** For new comparisons the maintainer replaces
+- **H1 memory revision 3.** For new comparisons the maintainer replaces
   only the sampling and peak definitions of [history v12 Section 10](rfc/rfc_point_in_time_historical_projection_v0_2_x_synthesis_v12.md#10-detecting-evidence-and-release-gates)
   and Cut 16 decision (9). Use the same monitor and boundaries on both arms.
   For each stage take the parent process's Windows lifetime peaks for
   working set and private commit through completion of all measured work.
-  For the sweep also take the maximum same-tick sum of current private
-  commit across the parent and every live descendant. Never sum individual
-  lifetime peaks. Disclose the sampled peak of summed working set as a
-  lower bound only. Apply the [H1 measurement rules](manual/benchmark_methodology.qmd#h1-memory-revision-2)
-  for coverage, cadence and record validity.
+  For the sweep use Windows `PeakJobMemoryUsed` for the whole job from
+  launch through teardown. Never substitute individual peaks or periodic
+  sums. Disclose sampled summed working set separately when available.
+  Apply the [H1 measurement rules](manual/benchmark_methodology.qmd#h1-memory-revision-3)
+  for process coverage, counter reads and record validity.
 - Each of these five limits passes separately when the candidate median of
   three peaks is at most **1.10 times** the corresponding baseline median,
   using unrounded bytes. Incomplete evidence blocks certification. Preserve
@@ -4010,7 +4010,7 @@ Accepted change pending:
 - The same record shows that sequential, current-dispatch and
   staged-dispatch sweeps agree on final equity, trade count, execution seed
   and the snapshot, strategy and reproduction-key hashes; reports
-  `(workers - 1) * staged_invariant_bytes / total_private_commit`, below
+  `(workers - 1) * staged_invariant_bytes / median_sweep_job_commit`, below
   10 percent of which shared-memory transport stays rejected and at or above
   which it is routed to a maintainer decision rather than implemented; and
   records the read-side peak of the full decision trace through

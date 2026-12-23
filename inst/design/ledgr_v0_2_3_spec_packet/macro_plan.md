@@ -40,6 +40,7 @@ TTR forms after paired histories changed trades.
 evidence from avoidable work in short runs.
 [Revision 49](#revision-49) sets the tone for the existing WS12 introduction.
 [Revision 50](#revision-50) clarifies how WS3 interprets costs across workloads.
+[Revision 51](#revision-51) uses Windows lifetime counters for H1 memory.
 
 <a id="pit-scheduling"></a>
 
@@ -300,9 +301,10 @@ a cut is accepted, `tickets.yml` alone sequences it. Inventory IDs (C1, X3,
    records, none) and updates tests, examples, teaching and `NEWS.md` in the
    same cut.
 7. **Teaching is acceptance.** The strategy API is accepted when its pattern
-   article executes and every example passes the maintainer's cold read; a
+   article executes and every example passes the maintainer's cold read. A
    later cut that changes a taught behavior updates its example in the same
-   cut.
+   cut. For Cut 52 alone, the maintainer moved the personal read to WS12
+   under [teaching_review](tickets.yml). Execution stays in Cut 52.
 8. **The release ends in promotion, not engineering.** A full release
    rehearsal runs before the final cut. The final cut contains only
    candidate preparation, certification and promotion; a product defect
@@ -874,6 +876,13 @@ belong here.
   assess repeated metadata reads, schema discovery on small appends,
   transactions and checkpoints as the store grows. Identify which
   operations protect durability or integrity and which duplicate work.
+- **Cut 52 repeated promotion.** As part of WS9a, measure the cost of
+  [reacquiring the snapshot connection](../../../dev/bench/v0_2_3_cut52_helpers/repeat-diagnosis.md#maintainer-decision)
+  when promoting the same selection to an already completed run. Consider
+  using the checked connection for the calendar query only if the measured
+  benefit warrants it. Preserve store checks at every connection boundary,
+  independent completion verification, the first audit, all refusals and
+  identical economics. If the cost is negligible, leave the path alone.
 - **WS9b.** On the WS3 workloads measure phase peaks for the parent and
   concurrent workers, including private commit and working set. Verify
   chunk-bounded result reconstruction, large cold reads, worker parity,
@@ -881,6 +890,26 @@ belong here.
   counts, workload sizes, limits and practical worker guidance. Apply the
   [paired H1 gate and shared-memory trigger](../contracts.md#contract-verification-release-gates)
   where required. A four-worker measurement alone does not extend support.
+- **Cut 52 transport decision.** Retain staged copies in Cut 52. The
+  [two-worker H1 comparison](../../../dev/bench/v0_2_3_cut52_helpers/README.md#h1-revision-3-attempt-1)
+  put one extra copy at 11.1090% of baseline and 11.1021% of candidate
+  sweep job commit. WS9b will assess shared memory against measured
+  replication cost, worker capacity and elapsed time on the retained
+  workloads. Account separately for shared mappings that escape job
+  commit or appear in several working sets. Recommend a change only
+  for a material benefit under the scope freeze. No implementation
+  or dependency is authorized by the referral.
+- **Cut 52 Schur follow-up.** WS9b will revisit the
+  [isolated Schur fold miss](../../../dev/bench/v0_2_3_cut52_helpers/README.md#schur-fold-exception)
+  during integrated measurements. Use the same Schur fixture and require
+  identical economics across [three comparisons](ws90_timing_attribution_review.md#maintainer-disposition).
+  Measure the handwritten rule on `19c05266` and the retained release build
+  to isolate the build change. Compare handwritten and composed rules on
+  the retained build to isolate helper composition. Compare the baseline
+  handwritten rule with the retained composed rule to see whether the
+  original gap persists. Report isolated fold and full run separately for
+  each comparison. Route any confirmed regression for correction before
+  release. The Cut 52 exception does not carry forward.
 - Separate worker start-up across folds (H9, daemon reuse), replication
   of immutable inputs at staging (H1) and dispatch per job. If dispatch
   has no material effect on WS3 wall time, record that finding and skip
@@ -1229,13 +1258,16 @@ counts, architecture checks and independent review at each workstream.
 Use short targeted measurements where warranted. Run the full calibrated
 comparison and H1 memory gate once at cut close on the final candidate
 in a quiet window. Preserve the WS86 wide-fold failure for investigation
-there. Require **no speed regressions** before closing the cut. WS9 retains
-the integrated release measurements under rule 16.
+there. Require **no speed regressions** before closing the cut.
+The maintainer accepted only the unresolved `fold_schur` miss on
+`e4c46f11` under Cut 52 `schur_fold_exception` in [tickets.yml](tickets.yml).
+The result stays FAIL. WS9 retains the integrated measurements under rule 16.
 The [first WS90 H1 comparison](../../../dev/bench/v0_2_3_cut52_helpers/README.md#paired-h1-resource-check--fail)
-failed on run parent and sweep tree private commit. Both misses remain
-open. The maintainer adopted [H1 memory revision 2](../manual/benchmark_methodology.qmd#h1-memory-revision-2)
-for future comparisons, retaining the 10% limit. See Cut 52
-`memory_amendment` in [tickets.yml](tickets.yml) before any new attempt.
+failed on run parent and sweep tree private commit. The revision 2 attempt
+was invalid. Both records stand. The [authorized revision 3 comparison](../../../dev/bench/v0_2_3_cut52_helpers/README.md#h1-revision-3-attempt-1)
+on `e4c46f11` passed all five 10% limits. The maintainer retained staged
+copies and assigned the shared-memory assessment to [WS9b](#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc).
+See Cut 52 `memory_amendment` and `timing_certification` in [tickets.yml](tickets.yml).
 
 WS90 repeated the closed-file handoff locally, including a sweep-only copy.
 See [the recipient instructions](../../../vignettes/experiment-store.md#check-the-copy-on-another-computer).
@@ -1441,6 +1473,8 @@ only if integrated WS3 or WS9 evidence shows material time or memory
 cost from repeated validation. Apply rule 16 and the scope freeze to
 that finding. No dedicated filter benchmark or prototype is required
 to close M1 or to establish whether the trigger fired.
+
+<a id="ws12-site-repair"></a>
 
 [Cut 47 review](ws77_close_review.md) follow-ups for WS12:
 - Repair the pkgdown reference index before the early WS13 site check.
@@ -1658,6 +1692,11 @@ For the maintainer's cold read, start at the homepage. Find both outcomes,
 explain them from the copy and identify what would be disclosed and what
 is needed for a rerun.
 
+- **Cut 52 cold read.** During this editorial pass on the final API, the
+  maintainer reads the examples in Strategy Authoring Tools, Reproducibility
+  and Experiment Store. Record the sign-off in WS12 before release. This
+  replaces the separate LDG-3384 read. Cut 52 retains the technical checks
+  and disclosures. WS13 retains independent second-host verification.
 - **Dedicated teaching editorial pass (maintainer, 2026-11-27).** WS12 owns
   a continuous first-reader pass through Quickstart, Strategy Basics,
   Strategy Authoring Tools and their handoffs to Causal History, Minimum
@@ -3295,6 +3334,17 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-51"></a>
+
+### Revision 51, 2026-12-23
+
+**Cut 52 · H1 measurement.** Keep the four Windows parent peaks and
+use the native job commit peak for the sweep. The [controlled exercise](../../../dev/bench/v0_2_3_cut52_helpers/README.md#native-h1-memory-counters)
+distinguished staggered and overlapping allocations after worker exit.
+Observer scheduling no longer gates memory. Keep the paired setup, all
+five limits, transport referral, reader checks and separate speed gates.
+No prior verdict changes. A new attempt needs separate authorization.
+
 <a id="revision-50"></a>
 
 ### Revision 50, 2026-12-23
@@ -3925,7 +3975,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 50](#revision-50). Credit accepted closeouts for completed work
+[revision 51](#revision-51). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.

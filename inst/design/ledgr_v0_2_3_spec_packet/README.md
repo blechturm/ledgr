@@ -97,10 +97,15 @@ Cut 51 admission rule.
 WS89 closed after the [initial review](ws89_close_review_1.md) and
 [focused pass](ws89_close_review_2.md). WS90 stays open after the
 [initial review](ws90_close_review_1.md), [second review](ws90_close_review_2.md)
-and [evidence pass](ws90_close_review_3.md). The direct strategy call
-regression, two memory misses and maintainer decisions remain open. The 2026-12-22
-[measurement amendment](tickets.yml) retains the failed wide-fold result
-and moves the full timing and memory gates to WS90 at cut close.
+and [evidence pass](ws90_close_review_3.md). The [admission correction](ws90_admission_review.md)
+addressed the direct-call regression. The corrected build passed the
+[revision 3 memory check](../../../dev/bench/v0_2_3_cut52_helpers/README.md#h1-revision-3-attempt-1).
+The [Schur fold exception](../../../dev/bench/v0_2_3_cut52_helpers/README.md#schur-fold-exception)
+preserves the calibrated failure. WS9b owns the Schur and worker transport
+follow-ups. WS9a owns repeated promotion costs. The maintainer moved the
+three-article cold read to WS12. Cut 52 retains technical documentation
+checks. The [final close review](ws90_close_review_4.md) returned REVISE.
+See [LDG-3385](tickets.yml) for evidence and outstanding dispositions.
 
 ## Start here
 

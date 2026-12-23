@@ -1,0 +1,221 @@
+WS90 public admission diagnostics. No timing verdict.
+Fresh processes per script. Each section gives its original log name.
+direct = admission-components.R, live = schur-live.R, alloc = allocation pass.
+Profile sample rows below are extracts from per-process CSV files.
+Tracing messages retained. Trailing spaces removed.
+
+[direct-base-1.log]
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+1 FALSE FALSE
+25 TRUE FALSE
+252 TRUE FALSE
+kind 4d4bddd7132cc5b4dc9feb2390dca15a482bd01fed249c305ea63db7ef81a3f3
+253 TRUE FALSE
+277 TRUE FALSE
+504 TRUE FALSE
+second 4d4bddd7132cc5b4dc9feb2390dca15a482bd01fed249c305ea63db7ef81a3f3
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+codes 32 21,49,13,8,4,105,4,12,8,4,4,4,4,4,4,4,4,4,4,4,72,4,7,4,10,4,7,4,4,4,4,4 8ed194b56d8cd945315044f75909b589c958e3d0a4822b90506eadb81c79c520
+codes 32 21,49,13,8,4,105,4,12,8,4,4,4,4,4,4,4,4,4,4,4,72,4,7,4,10,4,7,4,4,4,4,4 8ed194b56d8cd945315044f75909b589c958e3d0a4822b90506eadb81c79c520
+same instructions TRUE
+       [,1] [,2] [,3] [,4] [,5] [,6]
+actual  590  610  570  610  610  610
+nested  610  610  660  610  610  610
+actual nested
+   610    610
+config bytes 2741 identical decoding on this input TRUE
+       [,1] [,2] [,3] [,4] [,5] [,6]
+config   10    9    9    8    9    9
+nested    8    9    8    9    8    8
+config nested
+     9      8
+
+[direct-candidate-1.log]
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+1 TRUE TRUE
+25 TRUE TRUE
+252 TRUE TRUE
+kind 4d4bddd7132cc5b4dc9feb2390dca15a482bd01fed249c305ea63db7ef81a3f3
+253 TRUE TRUE
+277 TRUE TRUE
+504 TRUE TRUE
+second 4d4bddd7132cc5b4dc9feb2390dca15a482bd01fed249c305ea63db7ef81a3f3
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+codes 32 21,49,13,8,4,105,4,12,8,4,4,4,4,4,4,4,4,4,4,4,72,4,7,4,10,4,7,4,4,4,4,4 8ed194b56d8cd945315044f75909b589c958e3d0a4822b90506eadb81c79c520
+codes 32 21,49,13,8,4,105,4,12,8,4,4,4,4,4,4,4,4,4,4,4,72,4,7,4,10,4,7,4,4,4,4,4 8ed194b56d8cd945315044f75909b589c958e3d0a4822b90506eadb81c79c520
+same instructions TRUE
+       [,1] [,2] [,3] [,4] [,5] [,6]
+actual  620  580  570  590  610  610
+nested  590  590  600  620  600  570
+actual nested
+   600    595
+config bytes 2638 identical decoding on this input TRUE
+       [,1] [,2] [,3] [,4] [,5] [,6]
+config   10   10    7    7    9    8
+nested    8    9    8   10    8    9
+config nested
+   8.5    8.5
+
+[direct-base-2.log]
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+1 FALSE FALSE
+25 TRUE FALSE
+252 TRUE FALSE
+kind 4d4bddd7132cc5b4dc9feb2390dca15a482bd01fed249c305ea63db7ef81a3f3
+253 TRUE FALSE
+277 TRUE FALSE
+504 TRUE FALSE
+second 4d4bddd7132cc5b4dc9feb2390dca15a482bd01fed249c305ea63db7ef81a3f3
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+codes 32 21,49,13,8,4,105,4,12,8,4,4,4,4,4,4,4,4,4,4,4,72,4,7,4,10,4,7,4,4,4,4,4 8ed194b56d8cd945315044f75909b589c958e3d0a4822b90506eadb81c79c520
+codes 32 21,49,13,8,4,105,4,12,8,4,4,4,4,4,4,4,4,4,4,4,72,4,7,4,10,4,7,4,4,4,4,4 8ed194b56d8cd945315044f75909b589c958e3d0a4822b90506eadb81c79c520
+same instructions TRUE
+       [,1] [,2] [,3] [,4] [,5] [,6]
+actual  570  630  610  620  610  610
+nested  630  590  640  600  600  610
+actual nested
+   610    605
+config bytes 2741 identical decoding on this input TRUE
+       [,1] [,2] [,3] [,4] [,5] [,6]
+config   10    8    9    9    8    8
+nested    8    9    8    8   10    7
+config nested
+   8.5    8.0
+
+[direct-candidate-2.log]
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+1 TRUE TRUE
+25 TRUE TRUE
+252 TRUE TRUE
+kind 4d4bddd7132cc5b4dc9feb2390dca15a482bd01fed249c305ea63db7ef81a3f3
+253 TRUE TRUE
+277 TRUE TRUE
+504 TRUE TRUE
+second 4d4bddd7132cc5b4dc9feb2390dca15a482bd01fed249c305ea63db7ef81a3f3
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+codes 32 21,49,13,8,4,105,4,12,8,4,4,4,4,4,4,4,4,4,4,4,72,4,7,4,10,4,7,4,4,4,4,4 8ed194b56d8cd945315044f75909b589c958e3d0a4822b90506eadb81c79c520
+codes 32 21,49,13,8,4,105,4,12,8,4,4,4,4,4,4,4,4,4,4,4,72,4,7,4,10,4,7,4,4,4,4,4 8ed194b56d8cd945315044f75909b589c958e3d0a4822b90506eadb81c79c520
+same instructions TRUE
+       [,1] [,2] [,3] [,4] [,5] [,6]
+actual  640  630  570  590  600  610
+nested  600  600  660  590  610  610
+actual nested
+   605    605
+config bytes 2638 identical decoding on this input TRUE
+       [,1] [,2] [,3] [,4] [,5] [,6]
+config    9    9    8    9    8    8
+nested    8    7    9    8    9    8
+config nested
+   8.5    8.0
+
+[live-base-1.log]
+19c05266 4d4bddd7132cc5b4dc9feb2390dca15a482bd01fed249c305ea63db7ef81a3f3
+median paired us -0.03973643 trimmed -0.4104546 warm medians 589.7681 592.8079 positive 120 order 0.2930562 -0.7053216
+
+[live-candidate-1.log]
+e4c46f11 4d4bddd7132cc5b4dc9feb2390dca15a482bd01fed249c305ea63db7ef81a3f3
+median paired us -2.726912 trimmed -1.506673 warm medians 594.2682 596.5432 positive 111 order -5.493561 -0.7003546
+
+[live-base-2.log]
+19c05266 4d4bddd7132cc5b4dc9feb2390dca15a482bd01fed249c305ea63db7ef81a3f3
+median paired us -1.634161 trimmed -0.5326648 warm medians 599.6078 599.3793 positive 113 order -1.952052 -1.435479
+
+[live-candidate-2.log]
+e4c46f11 4d4bddd7132cc5b4dc9feb2390dca15a482bd01fed249c305ea63db7ef81a3f3
+median paired us -2.096097 trimmed -1.52323 warm medians 589.7979 592.2069 positive 113 order -1.783172 -2.349416
+
+[alloc-fold_schur-base.log]
+ws90_measured 251593 112110800
+ledgr_call_strategy_fn 227348 52114024
+fit_blocks 9 19520
+ledgr_history_matrix 215481 49790664
+p4_apply 3997 2836624
+loop_publish 12538 49382896
+loop_validate 1176 3111416
+ledgr_recovery_input 0 0
+ledgr_run_source_row 0 0
+ledgr_json_read_nested 0 0
+ledgr_json_read_config 14 3472
+ledgr_prove_source 0 0
+ledgr_store_append 3978 5812768
+ledgr_rebuild_derived_state 0 0
+ledgr_run_completion_validate 0 0
+MATCH fold|schur|7|943f9017919e0a38dfe42914110ab9629c583eaa6e1cf5968c17cf4d606a8f7e
+
+[alloc-fold_schur-candidate.log]
+ws90_measured 251590 112109784
+ledgr_call_strategy_fn 227348 52114024
+fit_blocks 9 19520
+ledgr_history_matrix 215481 49790664
+p4_apply 3997 2836624
+loop_publish 12535 49381880
+loop_validate 1176 3111408
+ledgr_recovery_input 0 0
+ledgr_run_source_row 0 0
+ledgr_json_read_nested 0 0
+ledgr_json_read_config 14 3472
+ledgr_prove_source 0 0
+ledgr_store_append 3978 5812768
+ledgr_rebuild_derived_state 0 0
+ledgr_run_completion_validate 0 0
+MATCH fold|schur|7|943f9017919e0a38dfe42914110ab9629c583eaa6e1cf5968c17cf4d606a8f7e
+
+[alloc-repair_plain-base.log]
+ws90_measured 27888 62285168
+ledgr_call_strategy_fn 0 0
+fit_blocks 0 0
+ledgr_history_matrix 0 0
+p4_apply 0 0
+loop_publish 0 0
+loop_validate 0 0
+ledgr_recovery_input 900 1800800
+ledgr_run_source_row 700 1751200
+ledgr_json_read_nested 0 0
+ledgr_json_read_config 200 49600
+ledgr_prove_source 5330 3770792
+ledgr_store_append 2250 3708000
+ledgr_rebuild_derived_state 18560 53170648
+ledgr_run_completion_validate 459 1093584
+MATCH repair|plain|50|8d33883aff07a07b4e80d287f444ece459a7de74192c628fa9679f3aef2cf29d
+
+[alloc-repair_plain-candidate.log]
+ws90_measured 27907 62355536
+ledgr_call_strategy_fn 0 0
+fit_blocks 0 0
+ledgr_history_matrix 0 0
+p4_apply 0 0
+loop_publish 0 0
+loop_validate 0 0
+ledgr_recovery_input 900 1800800
+ledgr_run_source_row 700 1751200
+ledgr_json_read_nested 200 49600
+ledgr_json_read_config 0 0
+ledgr_prove_source 5329 3770544
+ledgr_store_append 2250 3708000
+ledgr_rebuild_derived_state 18585 53302328
+ledgr_run_completion_validate 100 206400
+MATCH repair|plain|50|8d33883aff07a07b4e80d287f444ece459a7de74192c628fa9679f3aef2cf29d
+
+[observed-fold_schur-profile1-base.csv]
+"cell","pin","mode","stage","fn","value"
+"fold_schur","19c05266c99693b8524e58fd34af0d61e86d17bb","profile","p4_apply","samples",27
+
+[observed-fold_schur-profile1-candidate.csv]
+"cell","pin","mode","stage","fn","value"
+"fold_schur","e4c46f115142052c7a0075b218213e6c25598474","profile","p4_apply","samples",29
+
+[observed-fold_schur-profile2-base.csv]
+"cell","pin","mode","stage","fn","value"
+"fold_schur","19c05266c99693b8524e58fd34af0d61e86d17bb","profile","p4_apply","samples",16
+
+[observed-fold_schur-profile2-candidate.csv]
+"cell","pin","mode","stage","fn","value"
+"fold_schur","e4c46f115142052c7a0075b218213e6c25598474","profile","p4_apply","samples",23

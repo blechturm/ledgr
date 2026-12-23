@@ -221,6 +221,9 @@ timing and memory gates on the final candidate at Cut 52 close.
 Admission, identity, reusable helpers and trusted recovery from runs and
 saved sweeps remain in scope. Require unchanged economics for unchanged admitted
 behaviour and seeds, and no speed regressions before closing the cut.
+The [Schur fold exception](../../dev/bench/v0_2_3_cut52_helpers/README.md#schur-fold-exception)
+accepts one unresolved timing miss on `e4c46f11`. WS9b will revisit it
+on the retained build. The performance limits stay in force.
 No automatic script execution or capture of the user's session is implied.
 [WS11 tracks MASK-1](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-mask-1)
 separately in this cycle. WS86 verified unbundled strategies and WS89
@@ -260,9 +263,10 @@ on the findings. No interface or export removal has been selected.
   - One patterns article gives each pattern its plain-English rule, the
     economics of why it is traded, the executed code and what happens to
     holdings it does not mention. The cold-read strategies are its core.
-  - Teaching is an acceptance criterion of the implementation cut, not a
-    follow-up: a pattern is done when its article example executes and
-    passes the maintainer's cold read.
+  - Each implementation cut teaches and executes the examples it changes.
+    The maintainer's cold read is part of acceptance. For Cut 52 alone,
+    the maintainer moved that read to [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-diataxis)
+    on the final API. Sign-off remains due before release.
   - Guides for users of backtrader, bt and zipline follow the deferred
     peer authoring study.
 

@@ -11375,6 +11375,42 @@ cuts:
       the sourced top-level script on the actual fold in addition to the
       registered workloads. Preserve frozen inputs, limits and previous
       failures. No new timing or memory gate attempt authorized.
+    timing_certification: >-
+      Maintainer decision after H1 revision 3. Preserve ws90-final/attempt-1
+      on 22613550, including its out-of-window direct-call regression.
+      Certify the admission correction e4c46f11 against 19c05266 with
+      one full ws90-final/attempt-2. Keep the 26 cells, 12 pairs, original
+      calibration and thresholds. Apply slowdown_review and keep any
+      failure. No further attempt, changed limits or memory retry.
+    schur_fold_exception: >-
+      Maintainer decision after WS90 admission attribution. For Cut 52
+      only, accept the unresolved timing risk in fold_schur in
+      cut52-helpers-1/ws90-final/attempt-2 on e4c46f11 against 19c05266.
+      The calibrated result stays FAIL, 1.0067305121959103 against
+      1.0047866777682184. This cell alone no longer blocks Cut 52 on
+      that build. The gap was about 2.95 ms per fold. Neither a cause
+      nor equal speed was established. No offset from other cells.
+      Keep M1, all frozen limits, independent review and the block on
+      confirmed regressions. No extension to later builds or measurements,
+      no rescore or retry. WS9b compares the handwritten rule on 19c05266
+      and the retained build, and the composed rule on the retained build.
+      Require identical economics. Report fold and full run separately.
+    teaching_review: >-
+      Maintainer amendment to Cut 52 and LDG-3384. Move the personal
+      cold read of Strategy Authoring Tools, Reproducibility and
+      Experiment Store to WS12's editorial pass on the final API.
+      Require it once before release. Cut 52 still owns accurate teaching,
+      disclosures, rendering, execution and handoff verification.
+      WS13 retains independent second-host verification.
+    repeated_promotion: >-
+      Maintainer decision after WS90 diagnosis. Keep the stronger checks
+      when repeating a promotion under the same run ID. Require selection
+      agreement and fresh admission. For DONE, validate completion against
+      the independently derived calendar and preserve the original audit.
+      Keep all existing refusals. The profiles identified additional work
+      without establishing a speed regression. M1 stands. WS9a will
+      measure the cost of reacquiring the connection before proposing
+      any change. No Cut 52 optimization, new gate or exception.
     timing_arms: >-
       F3-F4. One immutable protocol per cut (AGENTS.md:116). Register
       composed cells now and measure them at the WS90 gate. Do not depend
@@ -11394,37 +11430,37 @@ cuts:
     resource_gate: >-
       Worker transport changes trigger contract-verification-release-gates.
       Retain the Cut 51 workstream 82 paired setup with
-      [H1 memory revision 2](../manual/benchmark_methodology.qmd#h1-memory-revision-2)
+      [H1 memory revision 3](../manual/benchmark_methodology.qmd#h1-memory-revision-3)
       for any newly authorized comparison. Register 19c05266 and candidate
       builds and daemon libraries,
       fresh schema 130/131 stores, same frozen Sharadar W1 inputs, census
       and rule-5 root. Alternate three fresh runs per arm for full-history
       run and two-candidate two-worker sweep. Use Windows lifetime parent
       peaks for working set and private commit in each stage and the peak
-      concurrent private commit of the entire sweep tree. Require all five
+      job commit (PeakJobMemoryUsed) of the entire sweep. Require all five
       unrounded ratios of median peaks in bytes to be <= 1.10.
-      Disclose summed working set as a lower bound. Report elapsed times
+      Disclose sampled summed working set or its absence. Report elapsed times
       from unrounded seconds on both arms (h1_worker.R:77,87 rounds).
       H1's three memory trials cannot certify speed. Investigate slower
       observations under M1 and block confirmed regressions. Use only
       the shared harness for timing gates. Keep sequential, current and
       staged parity, across-arm economic checks and explicit changed keys.
       Measure diagnostics and individual explanation peaks and report
-      (workers - 1) * staged_invariant_bytes / total_private_commit.
+      (workers - 1) * staged_invariant_bytes / median_sweep_job_commit.
       At or above 10 percent route to the maintainer. Retain WS9 follow-up.
       Replace historical expected pins and rounded checks for this measurement.
       Publish aggregates only. Measure the final transport including
       composition. Reuse only with unchanged protocol, inputs and code.
       Missing evidence blocks cut close.
     memory_amendment: >-
-      Maintainer decision following the WS90 focused memory diagnostics.
-      Revision 2 supersedes the earlier 0.2 s sampler and sampled parent
-      maxima for future H1 comparisons only. Preserve the original FAIL
-      against 19c05266 on 22613550. Neither the unscored traces nor the
-      revised rule disposes of either miss. Keep the 11.105 percent
-      transport decision open. No exception, timing change or gate retry
-      authorized. LDG-3385 owns qualification of the private monitor and
-      checker before a separately authorized comparison.
+      Revision 3 keeps revision 2's live parent handshake and replaces
+      the sampled sweep sum with the Windows job peak after teardown.
+      No sampling deadline for native peaks. Preserve the original FAIL
+      against 19c05266 on 22613550, the invalid revision 2 attempt on
+      e4c46f11 and the 11.105 percent transport referral. After qualification
+      the maintainer separately authorized one fresh revision 3 comparison
+      on e4c46f11. See LDG-3385 for the result. No rescore, exception,
+      timing change or further attempt authorized.
     verification: >-
       tests/README.md and S18 as revised by reproducibility Section 8
       bind. Revision 3 evidence describes the earlier pin only. Verify
@@ -13072,11 +13108,17 @@ workstreams:
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3385 and before Cut 52 closes", reason: "Reproduce the installed workflow and all comparable clocks, resource gates, contracts and release evidence against the final tree."}
     verification: >-
-      2026-12-23. See dev/bench/v0_2_3_cut52_helpers/README.md under WS90.
-      Product 22613550. Windows and WSL checks and both full debug suites
-      pass. Local handoff and all 624 timing slots complete. No close.
-      The maintainer cold read and disposition of two H1 failures and
-      the 11.105 percent transport fraction remain open. No retry.
+      [Final candidate evidence](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws90-final-candidate-evidence).
+      Original checks and first comparison on 22613550 are historical.
+      Product e4c46f11, unchanged in c6b0c8f3. Installed handoff passed
+      on Windows and Ubuntu WSL, including a Windows-to-WSL copy.
+      All five H1 revision 3 limits passed. The maintainer retained
+      staged copies and repeated promotion checks and accepted only
+      the recorded Schur miss. Preserve FAIL. WS9 owns follow-up.
+      The normal source build passed both full checks and all 26
+      vignette scripts per platform. See LDG-3384 and LDG-3385.
+      WS12 owns the personal cold read. WS13 retains independent
+      second-host and terminal checks. No new gate attempt authorized.
     close_review: >-
       Round 1, fresh Claude CLI Fable 5.2 high, Type 1, 2026-12-23.
       [Five findings](ws90_close_review_1.md). F1 confirmed a direct-call
@@ -13096,7 +13138,18 @@ workstreams:
       After maintainer disposition, [admission correction review](ws90_admission_review.md),
       fresh Claude CLI Fable 5.2 high, Type 1, da9abdd0..e4c46f11, PASS.
       Verified the script correction and investigated snapshot-form setup.
-      Review framing provisional. No change to the WS90 close decision.
+      The maintainer accepted the admission review framing.
+      On e4c46f11 H1 revision 3 passed and staged copies were retained.
+      [Timing attribution review](ws90_timing_attribution_review.md),
+      Type 1 REVISE. Maintainer accepted the framing and R1. WS9b now
+      separates build and helper effects. See LDG-3385 for this same
+      invocation and the scoped Schur exception. WS90 remains open.
+      [Final close review](ws90_close_review_4.md), fresh Claude CLI
+      Fable 5.2 high, Type 1 REVISE at c6b0c8f3 plus local evidence.
+      Framing provisional. R1 concerns NEWS. R2 and R3 concern first
+      signal and composed setup. R4 calls for landing the evidence and
+      review record. Refer the correction round to the maintainer.
+      Keep both tickets and Cut 52 open. Count this invocation once.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -24919,8 +24972,9 @@ tickets:
         namespace hooks. Cover refusal remedies, version limits, R and
         locale sensitivity,
         unproven causality of explicit inputs, equal seeds, B versus replication,
-        repair versus publication and older-store rebuilds. Obtain maintainer cold
-        read of examples. Give WS13 rendered instructions for a second host.
+        repair versus publication and older-store rebuilds. Give WS13 rendered
+        instructions for a second host. WS12 owns the maintainer cold read
+        under teaching_review.
       - >-
         Teach recorded, recoverable and reproduced (fresh ID, compared
         and matched). Demonstrate ex$strategy(pulse, params) using a matching
@@ -24936,9 +24990,19 @@ tickets:
         matrices, sweep-only handoff, publication for all three kinds,
         removed script, missing packages, explicit recovery, promotion
         under B and separate sessions for the rendered recipient example
-        passed locally. Three articles rendered. Maintainer cold read
-        outstanding. WS13 retains independent second-host verification.
+        passed locally. Three articles rendered. The maintainer assigned
+        the cold read to WS12. WS13 retains independent second-host verification.
         See dev/bench/v0_2_3_cut52_helpers/README.md under WS90.
+      - >-
+        [Final installed handoff](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws90-final-candidate-evidence).
+        c6b0c8f3, same product as e4c46f11. All 16 cases per OS passed
+        on Windows and Ubuntu WSL with zero old-path hits. Sweep-only
+        recovery, repeat, publication, published chunks and a populated
+        Windows helper store copied to WSL passed on this machine.
+        The Windows GFM freshness check reproduced all three articles.
+        The separate site build still stops on the retired topic in
+        _pkgdown.yml. [WS12](macro_plan.md#ws12-site-repair) owns the
+        existing repair and rerun. No site publication or second-host claim.
   - id: "LDG-3385"
     title: "Certify no speed regressions and consolidate the cut"
     workstream: 90
@@ -24965,10 +25029,11 @@ tickets:
       Also attribute the mandatory fresh root and evidence checks on a
       warm live retry of a FAILED run with committed completion. Use
       WS88 retry-counts.R on both arms outside the frozen cells.
-      Apply memory_amendment. Before measuring, verify the revision 2
-      tools on controlled fixtures with a short overlap, staggered peaks
-      and a late parent peak. Reject missing coverage, stale counters,
-      coarse sampling, mixed revisions and a one-byte excess at the limit.
+      Apply memory_amendment. Before measuring, verify the revision 3
+      tools with a short overlap, staggered peaks, shared mappings, worker
+      exit, native DuckDB allocation and a late parent peak. Reject missing
+      coverage, stale or absent counters, mixed revisions and a one-byte
+      excess at the limit.
     acceptance:
       - >-
         Consolidate reproducibility Section 12 (contract-strategy-reproducibility,
@@ -24984,8 +25049,9 @@ tickets:
         rule-5 fixtures, tools/debug-comparison.R, governance, documentation,
         build and R CMD check on Windows plus Linux tests and check under WSL
         before push. Record exact commands and results and review accounting.
-        No close on missing evidence or speed regression. Leave the final
-        release-only terminal check to certification.
+        No close on missing evidence or speed regression.
+        Apply schur_fold_exception only to the named calibrated miss.
+        Leave the final release-only terminal check to certification.
     evidence:
       - >-
         19c05266 versus 22613550. See the WS90 section of
@@ -25022,3 +25088,115 @@ tickets:
         more memory for longer late in the original run pairs. Cause
         unresolved. These are unscored. The old private checker and
         the diagnostic monitor cannot certify revision 2.
+      - >-
+        [H1 revision 2 fixture qualification](../../../dev/bench/v0_2_3_cut52_helpers/README.md#h1-revision-2-fixture-qualification).
+        Three fresh synthetic run/sweep pairs passed with both daemons,
+        recursive helper coverage, short overlap, staggered peaks and late
+        parent peaks. Six raw replays matched. Each exercise rejected 31
+        adverse controls and the separate one-byte excess at the limit.
+        No production change, W1 attempt, rescore or waiver. Both original
+        failures and the transport decision remain open.
+      - >-
+        [H1 revision 2 attempt 1](../../../dev/bench/v0_2_3_cut52_helpers/README.md#h1-revision-2-attempt-1).
+        After qualification the maintainer authorized one new registered
+        comparison, 19c05266 versus e4c46f11. Fresh W1 builds, witnesses
+        and cold censuses matched. INVALID, no score. Baseline run 1
+        matched economic evidence but one 20.9998 ms sampling gap exceeded
+        20 ms. Stopped before the candidate. Keep the refusal, previous
+        failures, transport referral and outstanding close checks. No
+        further attempt without a new maintainer decision and registration.
+      - >-
+        [Sustained observer investigation](../../../dev/bench/v0_2_3_cut52_helpers/README.md#sustained-observer-investigation).
+        Replayed 26 synthetic traces under unchanged limits. Reproduced
+        a 21.2138 ms gap while R slept. Two instrumented misses localized
+        to the wait path. W1 cause unresolved. Sampling-thread priority
+        passed four exploratory cases. Revision 3 supersedes that proposal.
+        No change to the registered observer, gate retry or waiver.
+      - >-
+        [Native H1 memory counters](../../../dev/bench/v0_2_3_cut52_helpers/README.md#native-h1-memory-counters).
+        Revision 3 qualified on three synthetic rounds and three sustained
+        cases. Native job peaks distinguished overlapping and staggered
+        private allocations after child exit. Shared mappings require
+        separate interpretation. R, mirai and DuckDB controls passed.
+        Replayed 15 R records. Each round rejected 24 invalid records
+        and a one-byte excess. All five limits retained. No W1 retry,
+        new resource verdict, exception or transport disposition.
+      - >-
+        [H1 revision 3 attempt 1](../../../dev/bench/v0_2_3_cut52_helpers/README.md#h1-revision-3-attempt-1).
+        Authorized comparison complete. 19c05266 versus e4c46f11,
+        identical verified W1 inputs. All 12 jobs valid. All five
+        native memory limits PASS. Largest ratio 1.023135266989366
+        on sweep parent private commit. Economics, dispatch, expected
+        identity differences, reader checks and disk replay passed.
+        Extra copy 11.1090 percent on base and 11.1021 on candidate.
+        Refer shared-memory transport to the maintainer and keep WS9
+        transport and explanation work. Preserve earlier records.
+        Run median 12.08 to 12.09 s and single current-dispatch call
+        14.85 to 14.91 s remain with slowdown_review. H1 uses the
+        registered ordinary strategy. Keep composed checks separate.
+        No speed certification or cut close.
+      - >-
+        Maintainer disposition of the H1 transport referral. Keep staged
+        copies for Cut 52. The extra copy exceeds 10 percent on both arms
+        with essentially the same fraction. All five revision 3 memory
+        limits passed. WS9b owns the shared-memory assessment alongside
+        worker budgets, including shared mappings outside job commit.
+        No transport change or new dependency. Keep reader costs with WS9.
+      - >-
+        [WS90 admission timing attempt 2](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws90-admission-timing-attempt-2).
+        Speed certification FAIL. 19c05266 versus e4c46f11, 624 valid
+        slots, matching work. Shared check passed. Frozen WS90 limits
+        gave 24 TARGET, fold_schur FAIL (1.006731 vs 1.004787) and
+        repair_plain INVESTIGATE (1.002791 vs 1.008241). Preserve
+        attempt 2. Attribute both and the H1 observations under
+        slowdown_review. No further attempt authorized. WS90 stays open.
+      - >-
+        [WS90 admission attribution](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws90-admission-attribution).
+        Separate counts and two alternating profiles per arm on both
+        public cells and H1 run, staged sweep and dispatch control.
+        Schur remains FAIL. Slower in 9/12 pairs despite matching
+        warmed instruction sequences, calls and strategy allocation
+        bytes. No repeatable helper penalty isolated. Completed curve
+        repair remains inside the frozen bound. Neither it nor H1
+        showed a confirmed regression. Keep worker readiness checks
+        and WS9b follow-up. Pending independent review and maintainer
+        disposition. No product change, waiver, rescore or gate retry.
+      - >-
+        [Schur fold exception](../../../dev/bench/v0_2_3_cut52_helpers/README.md#schur-fold-exception).
+        Maintainer accepted this isolated miss under schur_fold_exception.
+        WS9b takes the follow-up. Preserve FAIL and keep LDG-3385 open.
+      - >-
+        [Timing attribution review](ws90_timing_attribution_review.md).
+        Type 1 REVISE, fresh Claude CLI Fable 5.2, high effort, one
+        invocation. Maintainer accepted the framing and R1. WS9b now
+        separates build and helper costs against the fixed handwritten
+        baseline and tracks the combined difference. FAIL and the scoped
+        exception stand. No gate retry or workstream closure.
+      - >-
+        [Repeated promotion diagnosis](../../../dev/bench/v0_2_3_cut52_helpers/repeat-diagnosis.md#maintainer-decision).
+        Same-ID DONE repeats preserved the first audit and matched economics.
+        Changed selection, missing completion and altered start all refused.
+        Maintainer accepted the verification work under repeated_promotion.
+        WS9a owns the connection cost follow-up. No speed claim.
+      - >-
+        [Final candidate evidence](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws90-final-candidate-evidence).
+        Reconciled the five above-target WS86 operations with both
+        WS90 windows. All five met target in attempt 2. Retained
+        earlier failures and all dispositions. No gate rerun.
+        Contract groups and decision bridge checked. The admission
+        correction changes none of the durable pins. Fresh installed
+        rule-5 and documentation topics passed 302 expectations.
+        Debug on and off matched 57 outputs. Report-only governance
+        comparison against c6b0c8f3 showed no new structural findings.
+        Normal Windows build, same archive on both platforms. R CMD check
+        --no-manual --no-build-vignettes Status OK on Windows R 4.6.1
+        and Ubuntu WSL R 4.6.0. Full debug suites passed 10793 and 10792
+        expectations, zero failures, warnings or skips. Examples and
+        all 26 vignette scripts passed on each. WS13 retains release
+        certification. Record the review ratio once at cut close.
+      - >-
+        [Final review](ws90_close_review_4.md), REVISE. Review record,
+        accepted admission header and named evidence included together.
+        First signal construction needs disposition and composed
+        construction needs evidence on the corrected build or explicit
+        acceptance of the spike comparison. See R1 for LDG-3384.
