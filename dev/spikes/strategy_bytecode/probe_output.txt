@@ -1,0 +1,20 @@
+installed 226135504704105d11bc15ce0f10b995aad04ef9
+admitted bytecode before/warm/copy FALSE FALSE TRUE serialized bytes original/copy 637 2147 identical default/including bytecode TRUE FALSE
+recovered bytecode before/warm/copy FALSE FALSE TRUE serialized bytes original/copy 637 2147 identical default/including bytecode TRUE FALSE
+R 4.6.1 ledgr 0.3.0 platform x86_64-w64-mingw32
+226135504704105d11bc15ce0f10b995aad04ef9 R 4.6.1 x86_64-w64-mingw32 optimize 2
+script admitted before/copy/roundtrip FALSE TRUE TRUE bytes 637 2147 targets identical
+script recovered before/copy/roundtrip FALSE TRUE TRUE bytes 637 2147 targets identical
+plain admitted before/copy/roundtrip FALSE TRUE TRUE bytes 389 1243 targets identical
+plain recovered before/copy/roundtrip FALSE TRUE TRUE bytes 389 1243 targets identical
+batch 1 script ms/compile CPU elapsed 1.400 1.400
+batch 1 plain ms/compile CPU elapsed 0.850 0.800
+batch 2 plain ms/compile CPU elapsed 0.750 0.700
+batch 2 script ms/compile CPU elapsed 1.450 1.500
+batch 3 script ms/compile CPU elapsed 1.600 1.550
+batch 3 plain ms/compile CPU elapsed 0.800 0.850
+batch 4 plain ms/compile CPU elapsed 0.800 0.800
+batch 4 script ms/compile CPU elapsed 1.450 1.400
+preflight_plain historical ms/action base candidate 1.828 1.030
+construct_plain historical ms/action base candidate 49.323 43.152
+trust_plain historical ms/action base candidate 24.542 22.864
