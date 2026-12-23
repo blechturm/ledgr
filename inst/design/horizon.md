@@ -51,14 +51,28 @@ the questions raised for ledgr.
 ### 2026-12-23 [adapters] Developer access for maintaining a provider integration
 
 Would a commercial data provider offer renewable full-history access
-in exchange for maintaining an open-source R adapter? Start with
-[Sharadar](ledgr_roadmap.md#provider-partnerships). Show how a late
-filing changes a value rank using [SF1](ledgr_roadmap.md#pit-inputs).
-Could a tested example, documentation and feedback on data quality
-help subscribers use their own accounts and API keys?
+in exchange for maintaining an open-source R adapter? The
+[roadmap](ledgr_roadmap.md#provider-partnerships) puts StockFit first
+for outreach and Sharadar second. Could a technical discussion clarify
+the open questions before starting a time-limited trial?
+
+Use [StockFit’s GE example](https://developer.stockfit.io/blog/point-in-time-fundamentals-api)
+to ask which fiscal 2022 revenue figure a researcher could have used
+at each decision. Can the SEC accession number and acceptance
+timestamp explain each change? Can we distinguish a later filing from
+a vendor correction or a change in normalisation? Which derived metrics
+need recalculation, and how do split adjustments affect per-share values?
+
+Compare with [Sharadar SF1](ledgr_roadmap.md#pit-inputs) on a late
+filing that changes a value rank. Could worked examples, documentation
+and feedback on data quality help subscribers use their own accounts
+and API keys?
 
 What would written permission cover for local snapshots, private
-integration tests and publishing examples or derived research? Keep
+integration tests and publishing examples or derived research? Under
+[StockFit’s terms](https://developer.stockfit.io/terms), what separate
+permission would allow retention and reuse of sealed inputs for
+regression tests after a trial or subscription ends? Keep
 credentials and licensed rows out of public tests. Use synthetic
 fixtures there. What separate rights would [sample data](#h131) need for
 redistribution, including rows in a shared experiment file?
@@ -66,8 +80,8 @@ redistribution, including rows in a shared experiment file?
 Would a non-exclusive pilot justify the [maintenance cost](#h120)?
 Consider supported versions, responses to schema changes and how to
 wind down support if access ends. Preserve editorial independence and
-avoid open-ended support commitments. What would make a second
-provider worth adding?
+avoid open-ended support commitments. What would justify maintaining
+both integrations?
 
 <a id="h131"></a>
 ### 2026-12-23 [data] Real equity prices for offline tutorials

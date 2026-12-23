@@ -529,10 +529,19 @@ the run must explain each value or its absence without rebuilding an
 as-of join by hand or rerunning the strategy. Preserve enough revision
 history to rebuild each later training row at its original decision cutoff.
 
-Start with vendor-neutral numeric observations by instrument. Use the
-existing private Sharadar adapter as the reference implementation for
-mapping SF1 into these inputs. Keep provider-specific mapping outside
-the fold. Decide [public distribution](#provider-partnerships) separately.
+Start with vendor-neutral numeric observations by instrument. Keep the
+private Sharadar adapter as the primary reference implementation for
+mapping SF1 into these inputs. Use StockFit as a second design reference.
+Compare SF1 as-reported rows with [StockFit’s per-fact revision history](https://developer.stockfit.io/blog/point-in-time-fundamentals-api).
+Keep both mappings outside the fold.
+
+Test the same fiscal period before and after a later filing changes one
+fact and introduces another. Can both representations recover the earlier
+value, leave the new fact absent until reported and explain the source
+of each version? Distinguish SEC acceptance from availability through
+the provider. Record gaps in the evidence. Use synthetic cases for public
+tests and distinguish them from checks against licensed data.
+
 Resolve revisions within each fiscal period before selecting recent periods.
 An amendment can change what we know today about an earlier quarter.
 Features at past decisions retain the information available then. Publishing
@@ -775,15 +784,15 @@ open without assigning a release. Revisit shared memory on measured need.
 
 <a id="provider-partnerships"></a>
 
-- **Data provider partnerships (2026-12-23).** After v0.3.0 ships, explore
-  [developer access in exchange for adapter maintenance](horizon.md#h132)
-  with Sharadar first. Use the [v0.3.1 fundamentals work](#pit-inputs) to
-  assess whether the private adapter merits a public companion. Check
-  written permissions, independent demand, maintenance capacity and the
-  [companion criteria](#companion-boundary), including use of public ledgr
-  functions only. Keep the adapter private unless those checks support
-  publication. Neither a partnership nor a public adapter is required for
-  core releases or certification.
+- **Data provider partnerships (2026-12-23).** Approach StockFit first
+  about [developer access in exchange for adapter maintenance](horizon.md#h132).
+  A technical conversation can precede v0.3.0. Approach Sharadar second,
+  after v0.3.0 ships. Use the [v0.3.1 fundamentals work](#pit-inputs) to
+  assess each integration separately. Keep adapters private unless written
+  permissions, independent demand, maintenance capacity and the
+  [companion criteria](#companion-boundary) support publication. Use only
+  public ledgr functions. Neither a new agreement nor a public adapter
+  is required for core releases or certification.
 - **Research evidence.** A stored explanation answers what happened to
   a request. Recovering arbitrary factors or a model decision graph needs
   a [recording decision](rfc/README.md#strategy-authoring-api). External
