@@ -13081,6 +13081,10 @@ workstreams:
       the small top-level script path. Escalate M1 and the criterion
       for a corrected candidate, H1, transport, audited repeat and
       cold read to the maintainer. Keep both tickets in progress.
+      After maintainer disposition, [admission correction review](ws90_admission_review.md),
+      fresh Claude CLI Fable 5.2 high, Type 1, da9abdd0..e4c46f11, PASS.
+      Verified the script correction and investigated snapshot-form setup.
+      Review framing provisional. No change to the WS90 close decision.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -24986,3 +24990,12 @@ tickets:
         After correction 1, both full package
         checks OK. No changed test expectation. WS13 retains terminal
         certification. Record review accounting at cut close.
+      - >-
+        Admission correction e4c46f11, verification and review under
+        [WS90 admission correction](../../../dev/bench/v0_2_3_cut52_helpers/README.md#ws90-admission-correction).
+        One compile on admission, including trusted re-admission, none
+        during recovery. The sourced script failed verification on
+        22613550 and passed on e4c46f11. Five shapes, copied stores
+        and two workers matched frozen work. Identity and storage unchanged.
+        No formal gate rerun. Keep the prior M1 and H1 results and all
+        outstanding close obligations above.

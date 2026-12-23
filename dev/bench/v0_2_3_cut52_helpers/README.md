@@ -1666,3 +1666,78 @@ The two rendered article changes are in 2f731471. No change under R,
 src, DESCRIPTION or NAMESPACE since 22613550. Reran `B/second-host.R`
 with a sender-side existence assertion before emitting the path. Both
 fresh local processes passed.
+
+### WS90 admission correction
+
+Maintainer M1 decision in `tickets.yml`, Cut 52 `timing_admission`. Windows x64,
+R 4.6.1, installed `e4c46f11`, same dependencies as WS90. No change to public
+API, identity, durable bytes, reader or seed rules. The only product diff
+from `22613550` is R/strategy-identity.R:88–96. Strategies keep their locked
+providers. The complete composed rule or checked inner signal compiles after
+evidence creation. Trusted recovery does not pay for a discarded compile.
+
+**M1 scope.** The [spike](../../spikes/strategy_bytecode/README.md) measured
+transition construction at 53 → 56.67 ms against WS90 and 54.67 → 55.33 ms
+against the separate base inline reference. The latter difference was one
+batch tick. Helper preflight was 5.25/5.75 ms versus inline 3.63/3.63.
+These are small-fixture observations on the fork. Report the new work
+separately on the final candidate. All comparable operations retain M1,
+including shared setup, first signal construction and composed execution.
+No timing or memory retry. No inference of equal speed.
+
+**Reproduction.** Use fresh processes from the repository root with R_LIBS
+pointing at the named installed tree and LEDGR_INTERNAL_DEBUG=0, unless
+specified. B below is `dev/bench/v0_2_3_cut52_helpers`.
+
+- `Rscript --vanilla B/call-probe.R script verify` failed at live call one
+  on `22613550` (interpreted). With the fix, the function was compiled at
+  entry and identical including bytecode at calls 1/25/70. The 70-pulse
+  fills and equity digest matched [the frozen script](../../spikes/strategy_bytecode/evidence/work.csv).
+- Replayed [cases.R](../../spikes/strategy_bytecode/cases.R) write then read,
+  then [workers.R](../../spikes/strategy_bytecode/workers.R), in fresh sessions
+  per script on installed `22613550` and `e4c46f11`. In scratch only, use copies
+  of common.R, cases.R and workers.R. Set root to the repository path,
+  lib to argv[3] in common.R and pins in build.R to the two full commit
+  stamps, named ws90 and candidate. Invoke each script with arguments
+  `<arm> <new-arm-directory> <library>` followed for cases.R by write or
+  read, reusing that directory for all three commands per arm. Compared every
+  RDS against its original sender with `identical()` and each CSV against
+  the frozen WS90 or fork row excluding the arm label. All five shapes matched
+  across both builds and sessions, including exact public evidence after invocation ID
+  normalization. One explicit compile per admission, zero during preflight,
+  recovery and execution. Both daemons saw bytecode at first use, 12/12
+  observations versus 0/12. Serialized closure 2,147 versus 637 bytes.
+  In-memory invariant 124,408 versus 105,888 bytes. No wire-size claim.
+- `Rscript --vanilla B/second-host.R` passed locally. The independent physical
+  host remains with WS13. `tools/debug-comparison.R --lib=<library>`
+  matched all 57 outputs across 12 workloads with debug off and on.
+- Review follow-up on R/pulse-snapshot.R:236–263. Using the script probe
+  book at 2020-02-04T16:00:00Z, trace explicit compiler calls as in cases.R.
+  Preflight 0, admission 1, inspection of an experiment 0, snapshot form 1
+  for the internal placeholder. Separately, with tracing off, in fresh
+  base/candidate/base/candidate processes, warm one view then time 20
+  `ledgr_pulse_snapshot(s, universe = sprintf("I%03d", 1:4), ts_utc = ts)`
+  calls including reading universe, time, position, cash, flat targets
+  and closing each view. Same work digest. Elapsed ms/view from proc.time
+  148.5/143/149/143. Concurrent debug suite, no gate or speed claim.
+- Seven shapes and rule 17. No frames, table subsets, element formatting,
+  per-row JSON, pairwise checks or environment buffer writes added. The
+  checked signal wrapper is rebuilt once to retain its validated settings.
+  No repeated compile per pulse or candidate. No fold, preparation of bars,
+  hydration, finalisation or result-reader change.
+- Windows installed debug suite, LEDGR_INTERNAL_DEBUG=1 before loading
+  ledgr, same test_dir command as [Package checks](#package-checks).
+  10,793 passed, zero warnings, failures, errors or skips. Initial scratch
+  install omitted data/ and failed the demo lookup at
+  test-fact-inspection-and-calendar-adapters.R:142. Reinstalled from the
+  commit including both datasets and ran the entire suite unchanged.
+  The targeted run had flagged two ignored testthat arguments. The new
+  assertions now pass num.eq directly to base identical. All pre-existing
+  expectations retained.
+- Windows `R CMD build --no-build-vignettes` and
+  `R CMD check --no-tests --no-manual --no-build-vignettes --ignore-vignettes`
+  returned Status OK with examples. Ticket YAML parsed. Report-only
+  `Rscript --vanilla tools/governance-report.R --root=.` retained 1,607
+  findings. Linux, vignettes and final gate evidence remain due before
+  push or release as required by LDG-3385. [Independent review](../../../inst/design/ledgr_v0_2_3_spec_packet/ws90_admission_review.md)
+  passed for the correction. WS90 remains open.
