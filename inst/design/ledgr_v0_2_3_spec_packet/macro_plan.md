@@ -40,6 +40,7 @@ TTR forms after paired histories changed trades.
 evidence from avoidable work in short runs.
 [Revision 49](#revision-49) sets the tone for the existing WS12 introduction.
 [Revision 50](#revision-50) clarifies how WS3 interprets costs across workloads.
+[Revision 51](#revision-51) adds three research questions to the WS11 audit.
 
 <a id="pit-scheduling"></a>
 
@@ -244,6 +245,9 @@ opening to the README and pkgdown homepage during stage E.
 
 [Revision 50](#revision-50) (2026-12-23) applies the distinction between
 retained evidence and avoidable work to the existing stage C workloads.
+
+[Revision 51](#revision-51) (2026-12-23) asks WS11 to assess aligned
+series, indicator testing and candidate comparisons across folds.
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
@@ -1151,6 +1155,39 @@ as the console output.
    A focused request should not load unrelated evidence. Check actual
    callers and distinctive semantics before recommending consolidation.
    Use the [spike protocol](../spike_protocol.md) for any runnable comparison.
+
+<a id="ws11-research-questions"></a>
+
+**Three questions for the inspection audit.** Revisit the
+[earlier exercises](../../../dev/spikes/research_ux/design_inputs.md)
+on the current build. Start each comparison with a working example
+using only the public API.
+
+1. **Can I plot prices and several indicators together?** Compare separate
+   history reads with one dated table of closes and both
+   [Bollinger bands](../../../dev/spikes/research_ux/technical.R).
+   Align by instrument and session. Check that narrowing the displayed
+   range preserves earlier warm-up inputs, missing sessions and the
+   experiment's carry policy. Distinguish prices restated at the cutoff
+   from feature values as known at each decision.
+2. **Can I test an indicator on the inputs my strategy will see?** Use the
+   [missing-session median](../../../dev/spikes/research_ux/indicator.R)
+   to compare `ledgr_indicator_dev()` with an experiment pulse at the same
+   cutoff, first without carry and then under defaults. Show which bars or
+   expected sessions each window uses. Can the author explain a different
+   value or an `NA` and reproduce the strategy's inputs? Decide whether
+   clearer guidance suffices or the workflow needs a change.
+3. **Can I see which candidates were tested out of sample?** Extend the
+   [selection exercise](../../../dev/spikes/research_ux/selection.R)
+   across multiple folds, varying both strategy and feature parameters.
+   Compare the current recipe with a table by fold and candidate showing
+   the selection criterion, training score, selection status and held-out
+   result. Verify candidate identity across windows and distinguish an
+   unevaluated candidate from a failed test or a zero return.
+
+For each question, record the evidence and a reasoned decision in the
+WS11 findings table. Keep or teach the existing recipe, propose the
+smallest justified repair, or defer it under the [scope freeze](../ledgr_roadmap.md#scope-freeze).
 
 Preserve [selection disclosures](../contracts.md#contract-promotion-selection-status),
 [completion and valuation evidence](../contracts.md#contract-result-completion-and-valuation),
@@ -3295,6 +3332,15 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-51"></a>
+
+### Revision 51, 2026-12-23
+
+**Stage D · Research inspection.** Include [three research questions](#ws11-research-questions)
+in the existing [WS11 audit](#ws11-inspection-reporting) for tasks 1, 2
+and 5. Carry the chosen recipes into [WS12](#ws12-inspection-reporting).
+This amendment selects no API and adds no workstream, cut or release gate.
+
 <a id="revision-50"></a>
 
 ### Revision 50, 2026-12-23
@@ -3925,7 +3971,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 50](#revision-50). Credit accepted closeouts for completed work
+[revision 51](#revision-51). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
