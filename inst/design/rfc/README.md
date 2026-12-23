@@ -457,6 +457,32 @@ reasons for absence at each cutoff. Report three things side by side.
 Record equivalent results and limitations on either side. Separate gaps
 in the source history from differences in framework behaviour.
 
+<a id="pit-agent-adapter"></a>
+**Independent agent experiment.** Can a fresh coding agent add a third
+fundamentals source using only the documented public interface? Once the
+two reference mappings run, check that the proposed public calls can
+take a synthetic example through ingestion, sealing and a historical read.
+If a private call is essential, stop and record the gap for the data RFC.
+
+Give an agent uninvolved in either mapping only the public API docs,
+adapter guide, conformance checks, synthetic Sharadar and StockFit
+examples and a third synthetic feed with its own format and field guide.
+Withhold private code, design discussions and reviewer cases. Ask for
+a runnable adapter, a short usage example and a statement of supported
+history and limitations. Keep ledgr and the checks unchanged. Record
+the first unaided result before offering any help.
+
+Have an independent reviewer replay the [PIT cases](#pit-review) with
+unseen variations on a late amendment and a missing revision. Compare
+values, absence reasons and filing evidence at matched cutoffs after
+reopening the saved run. Check that the adapter flags ambiguous timing
+instead of inferring delivery from filing acceptance. Record time spent,
+human interventions and unsupported assumptions. Distinguish gaps in the
+guide or public API from implementation errors and questions only the
+provider can answer. Feed the findings into the RFC and the
+[extensibility discussion](../horizon.md#h133). A third production
+adapter and a new release gate are outside scope.
+
 Use synthetic fixtures for public checks. Keep credentials and licensed
 rows private. Separate synthetic results, documentation claims and
 authorised empirical checks. If access or retention rights limit a

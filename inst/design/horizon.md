@@ -47,6 +47,29 @@ the questions raised for ledgr.
 
 ## Open
 
+<a id="h133"></a>
+### 2026-12-23 [adapters] Agent-friendly extensibility
+
+Could a provider or community contributor use a coding agent to build
+and maintain an adapter without routine help from the ledgr maintainer?
+A subscriber should be able to supply a key, create a sealed snapshot
+and start research. Keep eligibility, sealing and replay in ledgr under
+the [companion boundary](ledgr_roadmap.md#companion-boundary).
+
+Use the [independent agent experiment](rfc/README.md#pit-agent-adapter)
+to learn what an outsider needs. Would a public contract, a short guide
+with agent instructions, contrasting examples and runnable conformance
+checks on synthetic data suffice? Would a package template or explicit
+capability declarations reduce repeated work?
+
+Which changes can automated checks catch when the API still works but
+a field changes meaning? Providers can explain source semantics and
+human reviewers can assess the evidence behind each claim. Could
+[partners](#h132) maintain their own mappings while ledgr maintains
+the shared checks? Explore whether the same approach would help
+[other integrations](#h120) such as portfolio optimisers, model
+interfaces, indicators and brokers.
+
 <a id="h132"></a>
 ### 2026-12-23 [adapters] Developer access for maintaining a provider integration
 
