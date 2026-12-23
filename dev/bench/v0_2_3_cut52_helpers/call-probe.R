@@ -1,6 +1,14 @@
 # WS90 review F1. Development probe, installed arms only. No timing gate.
 library(ledgr)
 source("dev/bench/timing/protocols/cut52-helpers-1/workloads.R")
+if (identical(commandArgs(TRUE)[2L], "private")) {
+  load_workloads <- function() {
+    workloads <- new.env()
+    sys.source("dev/bench/timing/protocols/cut52-helpers-1/workloads.R", envir = workloads)
+    workloads$cut52_make
+  }
+  cut52_make <- load_workloads()
+}
 s <- ledgr_snapshot_from_df(cut45_book(4L, 70L), snapshot_id = "fixture",
                              price_basis = "split_adjusted")
 kind <- match.arg(commandArgs(TRUE)[1], c("nested", "script", "factory"))
@@ -41,6 +49,24 @@ economics <- cut52_economics(ledgr_run(ex, params, seed = 42L, run_id = "observe
 untrace("ledgr_call_strategy_fn", where = ns)
 cat("economic digest", cut52_hash(economics), "snapshot", class(p), "live", class(actual), "\n")
 stopifnot(identical(body(invoked), body(fn)), identical(formals(invoked), formals(fn)))
+if (identical(commandArgs(TRUE)[2L], "scope")) {
+  # Vary parent and lock separately. Reparse for each closure so a previous
+  # evaluation cannot share the same body object. No change to admission.
+  for (scope in c("global", "global_child", "base_child")) {
+    for (locked in if (scope == "global") FALSE else c(FALSE, TRUE)) {
+      env <- switch(scope, global = globalenv(), global_child = new.env(parent = globalenv()),
+                    base_child = new.env(parent = baseenv()))
+      f <- eval(parse(text = paste(deparse(fn), collapse = "\n"), keep.source = FALSE), env)
+      if (locked) lockEnvironment(env, bindings = TRUE)
+      before <- compiled(f)
+      for (i in 1:100) stopifnot(identical(f(actual, params), fn(actual, params)))
+      cat(scope, "locked", locked, "initial", before, "warm", compiled(f), "\n")
+    }
+  }
+  close(p)
+  ledgr_snapshot_close(s)
+  quit("no")
+}
 # Only this pure kernel. Empty bindings, identical AST. Hold compiler state fixed
 # while varying the parent, then force bytecode in both enclosures.
 expr <- as.call(list(quote(`function`), formals(fn), body(fn), NULL))

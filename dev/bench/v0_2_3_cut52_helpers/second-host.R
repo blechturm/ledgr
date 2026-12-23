@@ -15,6 +15,7 @@ execute <- function(code) {
   processx::run(file.path(R.home("bin"), "Rscript"), c("--vanilla", path), wd = box)
 }
 sender <- execute(c("library(ledgr)", chunk("closed-file-handoff"),
+          "stopifnot(dir.exists(folder))",
           "stopifnot(file.copy(copy, 'shared.duckdb'))",
           "cat('SENDER_DIR=', normalizePath(folder, winslash = '/'), sep = '')"))
 path <- sub(".*SENDER_DIR=", "", sender$stdout)

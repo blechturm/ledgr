@@ -13054,6 +13054,10 @@ workstreams:
       regression on ordinary script strategies despite passing calibrated
       operations. M1 blocks acceptance. Corrected the article, script
       execution, recipient assertions and reporting. No engine change.
+      [Round 2](ws90_close_review_2.md), focused Type 1, REVISE.
+      F2–F5 cleared. Reproduced F1's coverage gap and recorded controls.
+      The registered workloads miss the script's compilation difference.
+      No delegated acceptance or new gate attempt.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -24946,13 +24950,16 @@ tickets:
         dev/bench/timing/records/cut52-helpers-1/ws90-final/attempt-1.
         24 TARGET, two INVESTIGATE within measured variation after matched
         profiling. Retain the WS86 failure. Separate direct-call probes
-        confirm loss of R bytecode on the admitted strategy. M1 remains
+        confirm loss of R bytecode for a small top-level script. The frozen
+        window alone cannot certify a fix. See call-observations.txt and
+        correction 2 for the matched private-environment controls. M1 remains
         open. Revisit the audited DONE repeat cost with the maintainer.
         No equal-speed claim.
         H1 FAIL on run parent private (1.132087) and sweep tree private
         (1.139224) against 1.10. Three other limits and all economics pass.
         Shared-memory decision triggered. Refer both misses and the 11.105
         percent ratio to the maintainer. Keep WS9 follow-up. No waiver.
-        Debug suites passed 10791 Windows and 10790 WSL. Both package
+        Before review, debug suites passed 10791 Windows and 10790 WSL.
+        After correction 1, both full package
         checks OK. No changed test expectation. WS13 retains terminal
         certification. Record review accounting at cut close.

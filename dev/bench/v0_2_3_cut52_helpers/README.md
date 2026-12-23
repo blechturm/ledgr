@@ -1208,8 +1208,9 @@ LDG-3384 and LDG-3385. Product pin `226135504704105d11bc15ce0f10b995aad04ef9`
 against `19c05266c99693b8524e58fd34af0d61e86d17bb`. The diff from WS89
 (`21121cef`) in R is roxygen only. The subsequent correction to the QMD
 executes the displayed definition and writes that object into the example
-script. Rendered Markdown, installed code, inputs and timing protocol are
-unchanged. No migration, additional runtime path or dependency.
+script. Correction 1 below subsequently re-rendered the strategy and
+reproducibility articles with changes. Installed package code, benchmark
+inputs and timing protocol are unchanged. No migration, additional runtime path or dependency.
 
 ### Installed handoff
 
@@ -1609,3 +1610,59 @@ enabled. Windows and Ubuntu WSL both finished Status OK. The separate
 `Rscript --vanilla dev/build-site.R` check in a scratch copy stopped at
 the previously retired LEDGR_LAST_BAR_NO_FILL entry in _pkgdown.yml.
 WS12 already owns the index repair and site rerun. No site publication.
+
+### WS90 independent review, correction 2
+
+**The registered operations miss a common compilation difference.**
+Windows R 4.6.1, debug off, same installed arms, at the repository root.
+Use `Rscript --vanilla` with each of the arguments below. See
+[call-observations.txt](call-observations.txt) for the original twelve
+process outputs and these additional controls (stdout, trailing space
+removed). These are attribution observations only. No timing gate retry.
+
+- `B/call-probe.R nested private` loads the strategy factory with
+  `sys.source` into a fresh environment as in timing/measure.R:54–55.
+  Same nested rule and digest, one process per arm. Neither callable
+  had bytecode at the live boundary or after warmup. Top-level sourcing
+  in correction 1 had produced an already compiled baseline closure.
+- `B/call-boundary.R <shape>` invokes the pinned workload itself in
+  that scope with op=run and n=1 per arm. Trace just the callable
+  received at selected pulse numbers. Ignore elapsed time. The composed
+  cases also run the protocol's kind check. Both arms started without
+  bytecode and produced identical pairwise work strings. By pulse 25
+  and at the last pulse, plain and transition stayed interpreted, while
+  schur, 10x7200 and 500x1260 were compiled on both arms. The two
+  composed checks and their subsequent runs agreed. No extrapolation
+  to every cell, worker, R version or strategy. The long fold uses
+  a different body. Multiplying the small script's cost by that fold's
+  pulse count would be misleading.
+- `B/call-probe.R script scope` reparses the same flat script body
+  separately in each environment per arm. Only the global environment
+  itself gave a compiled closure after 100 calls. Children of global
+  and base stayed interpreted with either lock setting. Locking alone
+  does not explain the gap. This isolates an observed dependence on
+  enclosure for this script, without assuming a general JIT rule.
+- The original controls named global and global_bc both use a **child**
+  of global. After warmup, the two unforced children stayed interpreted
+  and the two forced controls stayed compiled in every process. On
+  candidate fold input the script's global child took 4.67/4.67 us,
+  its compiled counterpart 4.00/3.83 us. The build overlapped those
+  measurements. Use the observed direction and compilation states,
+  not exact magnitudes or any implied whole-run percentage.
+
+M1 remains open. Any fix needs an independently checked top-level
+script witness alongside the unchanged registered window. Check
+construction costs too. No relaxation of the private environment or
+permission to load code from stored data follows from this evidence.
+A new candidate and gate attempts require maintainer disposition.
+
+**Record corrections.** The full debug suite totals above precede
+correction 1. Its corrected package checks ran testthat and all 26
+vignette scripts on both hosts. Windows reported 10,791 passes. WSL
+reported tests OK. Both checked the corrected Windows build of
+ledgr_0.3.0.tar.gz, SHA-256
+`ea0a02b1e5ad6ae87686e6311893bfe1e0961c78b076008a2f3acad3b900b8af`.
+The two rendered article changes are in 2f731471. No change under R,
+src, DESCRIPTION or NAMESPACE since 22613550. Reran `B/second-host.R`
+with a sender-side existence assertion before emitting the path. Both
+fresh local processes passed.

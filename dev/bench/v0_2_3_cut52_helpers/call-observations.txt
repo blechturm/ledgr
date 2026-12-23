@@ -1,0 +1,303 @@
+## call-factory-base-1.log
+initial compiled TRUE locked FALSE parent R_GlobalEnv
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+fold compiled TRUE same callable TRUE
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup TRUE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   4.000000    5.666667    5.000000    4.000000    3.833333
+fold compiled after warmup TRUE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   3.833333    5.333333    4.833333    4.000000    3.833333
+
+## call-factory-base-2.log
+initial compiled TRUE locked FALSE parent R_GlobalEnv
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+fold compiled TRUE same callable TRUE
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup TRUE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   4.000000    5.333333    5.333333    3.666667    3.833333
+fold compiled after warmup TRUE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   3.666667    5.000000    5.166667    4.000000    3.833333
+
+## call-factory-candidate-1.log
+initial compiled FALSE locked TRUE parent base
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+fold compiled FALSE same callable TRUE
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   5.000000    4.833333    4.833333    4.000000    3.666667
+fold compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   4.833333    5.000000    5.000000    3.833333    3.833333
+
+## call-factory-candidate-2.log
+initial compiled FALSE locked TRUE parent base
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+fold compiled FALSE same callable TRUE
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   5.500000    5.333333    5.166667    3.833333    3.833333
+fold compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   5.000000    4.666667    4.833333    3.666667    3.666667
+
+## call-nested-base-1.log
+initial compiled TRUE locked FALSE parent R_GlobalEnv
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+fold compiled TRUE same callable TRUE
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup TRUE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   4.500000    6.166667    6.500000    4.666667    4.666667
+fold compiled after warmup TRUE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   4.833333    6.333333    6.333333    4.666667    4.500000
+
+## call-nested-base-2.log
+initial compiled TRUE locked FALSE parent R_GlobalEnv
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+fold compiled TRUE same callable TRUE
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup TRUE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   4.666667    6.000000    6.500000    4.500000    4.666667
+fold compiled after warmup TRUE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   4.833333    6.166667    6.333333    4.666667    5.000000
+
+## call-nested-candidate-1.log
+initial compiled FALSE locked TRUE parent base
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+fold compiled FALSE same callable TRUE
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   6.000000    6.333333    6.166667    4.500000    4.666667
+fold compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   6.333333    6.000000    6.333333    4.500000    4.833333
+
+## call-nested-candidate-2.log
+initial compiled FALSE locked TRUE parent base
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+fold compiled FALSE same callable TRUE
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   6.000000    6.166667    6.333333    4.666667    4.666667
+fold compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   6.000000    6.000000    6.333333    4.666667    4.500000
+
+## call-script-base-1.log
+initial compiled FALSE locked FALSE parent package:ledgr
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+fold compiled TRUE same callable TRUE
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup TRUE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   4.000000    5.000000    5.166667    4.166667    3.666667
+fold compiled after warmup TRUE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   3.666667    5.000000    4.666667    4.000000    3.666667
+
+## call-script-base-2.log
+initial compiled FALSE locked FALSE parent package:ledgr
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+fold compiled TRUE same callable TRUE
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup TRUE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   4.000000    5.000000    5.000000    3.666667    4.000000
+fold compiled after warmup TRUE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   3.833333    5.000000    4.666667    3.666667    3.666667
+
+## call-script-candidate-1.log
+initial compiled FALSE locked TRUE parent base
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+fold compiled FALSE same callable TRUE
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   5.000000    5.666667    5.000000    4.166667    3.666667
+fold compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   4.666667    4.666667    4.833333    4.000000    3.666667
+
+## call-script-candidate-2.log
+initial compiled FALSE locked TRUE parent base
+Tracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+fold compiled FALSE same callable TRUE
+Untracing function "ledgr_call_strategy_fn" in package
+"namespace:ledgr"
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   5.000000    4.666667    5.000000    4.166667    3.666667
+fold compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   4.833333    4.666667    5.000000    3.833333    3.666667
+
+## boundary-10x7200-base.log
+19c05266c99693b8524e58fd34af0d61e86d17bb 10x7200
+call 1 compiled FALSE global FALSE locked FALSE
+call 25 compiled TRUE global FALSE locked FALSE
+call 7200 compiled TRUE global FALSE locked FALSE
+calls 7200 work run|10x7200|1|7ca886d70a886a9db914414a440986e4ca5d1bfbc7a31644799c0952cf722e59
+
+## boundary-10x7200-candidate.log
+226135504704105d11bc15ce0f10b995aad04ef9 10x7200
+call 1 compiled FALSE global FALSE locked TRUE
+call 25 compiled TRUE global FALSE locked TRUE
+call 7200 compiled TRUE global FALSE locked TRUE
+calls 7200 work run|10x7200|1|7ca886d70a886a9db914414a440986e4ca5d1bfbc7a31644799c0952cf722e59
+
+## boundary-500x1260-base.log
+19c05266c99693b8524e58fd34af0d61e86d17bb 500x1260
+call 1 compiled FALSE global FALSE locked FALSE
+call 25 compiled TRUE global FALSE locked FALSE
+call 1260 compiled TRUE global FALSE locked FALSE
+calls 1260 work run|500x1260|1|fd6078df4484217ec50e21c8217db50760e20b7dcce1c009ac8c097479ccacb6
+
+## boundary-500x1260-candidate.log
+226135504704105d11bc15ce0f10b995aad04ef9 500x1260
+call 1 compiled FALSE global FALSE locked TRUE
+call 25 compiled TRUE global FALSE locked TRUE
+call 1260 compiled TRUE global FALSE locked TRUE
+calls 1260 work run|500x1260|1|fd6078df4484217ec50e21c8217db50760e20b7dcce1c009ac8c097479ccacb6
+
+## boundary-plain-base.log
+19c05266c99693b8524e58fd34af0d61e86d17bb plain
+call 1 compiled FALSE global FALSE locked FALSE
+call 25 compiled FALSE global FALSE locked FALSE
+call 252 compiled FALSE global FALSE locked FALSE
+calls 252 work run|plain|1|3ca203c931752378b159193c40ae0e7f2185a6369b18f199abb8f03cb5de076d
+
+## boundary-plain-candidate.log
+226135504704105d11bc15ce0f10b995aad04ef9 plain
+call 1 compiled FALSE global FALSE locked TRUE
+call 25 compiled FALSE global FALSE locked TRUE
+call 252 compiled FALSE global FALSE locked TRUE
+calls 252 work run|plain|1|3ca203c931752378b159193c40ae0e7f2185a6369b18f199abb8f03cb5de076d
+
+## boundary-schur-base.log
+19c05266c99693b8524e58fd34af0d61e86d17bb schur
+call 1 compiled FALSE global FALSE locked FALSE
+call 25 compiled TRUE global FALSE locked FALSE
+call 252 compiled TRUE global FALSE locked FALSE
+call 253 compiled TRUE global FALSE locked FALSE
+call 277 compiled TRUE global FALSE locked FALSE
+call 504 compiled TRUE global FALSE locked FALSE
+calls 504 work run|schur|1|80c50922c936cc4f569cc69c978af3cac9689b3c4226aa516becb71ba6e1c5d4
+
+## boundary-schur-candidate.log
+226135504704105d11bc15ce0f10b995aad04ef9 schur
+call 1 compiled FALSE global FALSE locked TRUE
+call 25 compiled TRUE global FALSE locked TRUE
+call 252 compiled TRUE global FALSE locked TRUE
+call 253 compiled TRUE global FALSE locked TRUE
+call 277 compiled TRUE global FALSE locked TRUE
+call 504 compiled TRUE global FALSE locked TRUE
+calls 504 work run|schur|1|80c50922c936cc4f569cc69c978af3cac9689b3c4226aa516becb71ba6e1c5d4
+
+## boundary-transition-base.log
+19c05266c99693b8524e58fd34af0d61e86d17bb transition
+call 1 compiled FALSE global FALSE locked FALSE
+call 25 compiled FALSE global FALSE locked FALSE
+call 252 compiled FALSE global FALSE locked FALSE
+call 253 compiled FALSE global FALSE locked FALSE
+call 277 compiled FALSE global FALSE locked FALSE
+call 504 compiled FALSE global FALSE locked FALSE
+calls 504 work run|transition|1|9e8874aaadb19c869ca320bb83c21da55b6afc3d347a2aaefec78241757eb8d5
+
+## boundary-transition-candidate.log
+226135504704105d11bc15ce0f10b995aad04ef9 transition
+call 1 compiled FALSE global FALSE locked TRUE
+call 25 compiled FALSE global FALSE locked TRUE
+call 252 compiled FALSE global FALSE locked TRUE
+call 253 compiled FALSE global FALSE locked TRUE
+call 277 compiled FALSE global FALSE locked TRUE
+call 504 compiled FALSE global FALSE locked TRUE
+calls 504 work run|transition|1|9e8874aaadb19c869ca320bb83c21da55b6afc3d347a2aaefec78241757eb8d5
+
+## scope-base.log
+initial compiled FALSE locked FALSE parent package:ledgr
+fold compiled TRUE same callable TRUE
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+global locked FALSE initial FALSE warm TRUE
+global_child locked FALSE initial FALSE warm FALSE
+global_child locked TRUE initial FALSE warm FALSE
+base_child locked FALSE initial FALSE warm FALSE
+base_child locked TRUE initial FALSE warm FALSE
+
+## scope-candidate.log
+initial compiled FALSE locked TRUE parent base
+fold compiled FALSE same callable TRUE
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+global locked FALSE initial FALSE warm TRUE
+global_child locked FALSE initial FALSE warm FALSE
+global_child locked TRUE initial FALSE warm FALSE
+base_child locked FALSE initial FALSE warm FALSE
+base_child locked TRUE initial FALSE warm FALSE
+
+## private-base.log
+initial compiled FALSE locked FALSE parent
+fold compiled FALSE same callable TRUE
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   6.166667    5.833333    6.166667    4.500000    4.666667
+fold compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   6.000000    6.000000    5.666667    4.666667    4.500000
+
+## private-candidate.log
+initial compiled FALSE locked TRUE parent base
+fold compiled FALSE same callable TRUE
+economic digest fa3dce15eb1643a923ca824669d39d32313355f19e79bbd5d171d706319f9a3f snapshot ledgr_pulse_context live ledgr_pulse_context
+snapshot compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   6.000000    5.833333    6.166667    4.333333    4.500000
+fold compiled after warmup FALSE FALSE FALSE TRUE TRUE
+   admitted      global    isolated   global_bc isolated_bc
+   5.833333    5.666667    6.000000    4.666667    4.333333
