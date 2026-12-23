@@ -11358,6 +11358,23 @@ cuts:
       per-call closure cost, transport and stored bytes, first use, sweep-only
       recovery and empty-prefix publication separately where no equivalent
       correct base action exists. No unsupported speed claim for new actions.
+    timing_admission: >-
+      M1 clarification, maintainer decision 2026-12-23 after the
+      [bytecode spike](../../../dev/spikes/strategy_bytecode/README.md).
+      Only helper-specific validation and bundle assembly at construction
+      are new work. Measure and report their incremental cost separately
+      against the scope-equivalent inline reference. Investigate disproportionate
+      growth. Do not exempt shared setup, move work outside a clock or offset
+      a regression with a gain elsewhere. Existing preflight, construction,
+      trusted recovery and every comparable operation retain the 1.000 target,
+      measured noise review and block on any confirmed regression. Compare
+      composed execution, fold and sweeps with the frozen inline equivalents.
+      Authorize compilation of the checked user function once at admission,
+      after deriving identity. For signals compile the inner function only.
+      Keep preflight, recovery, storage and worker checks unchanged. Verify
+      the sourced top-level script on the actual fold in addition to the
+      registered workloads. Preserve frozen inputs, limits and previous
+      failures. No new timing or memory gate attempt authorized.
     timing_arms: >-
       F3-F4. One immutable protocol per cut (AGENTS.md:116). Register
       composed cells now and measure them at the WS90 gate. Do not depend

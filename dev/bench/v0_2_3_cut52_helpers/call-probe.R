@@ -36,7 +36,16 @@ cat("initial compiled", compiled(fn), "locked", environmentIsLocked(environment(
     "parent", environmentName(parent.env(environment(fn))), "\n")
 # Observe real input and callable at the execution boundary, without changing either.
 ns <- asNamespace("ledgr")
+verify <- identical(commandArgs(TRUE)[2L], "verify")
+calls <- 0L
 capture <- function(f, context) {
+  if (verify) {
+    calls <<- calls + 1L
+    if (calls %in% c(1L, 25L, 70L)) {
+      cat("live call", calls, "compiled", compiled(f), "\n")
+      stopifnot(compiled(f), identical(f, fn, ignore.bytecode = FALSE))
+    }
+  }
   if (identical(context$ts_utc, "2020-02-04T16:00:00Z")) {
     actual <<- context
     invoked <<- f
@@ -49,6 +58,19 @@ economics <- cut52_economics(ledgr_run(ex, params, seed = 42L, run_id = "observe
 untrace("ledgr_call_strategy_fn", where = ns)
 cat("economic digest", cut52_hash(economics), "snapshot", class(p), "live", class(actual), "\n")
 stopifnot(identical(body(invoked), body(fn)), identical(formals(invoked), formals(fn)))
+if (verify) {
+  # The registered timing workload loads into a child of globalenv().
+  # A small sourced script in globalenv() exposed the regression instead.
+  stopifnot(kind == "script", identical(environment(simple), globalenv()),
+            calls == 70L, environmentIsLocked(environment(fn)),
+            identical(parent.env(environment(fn)), baseenv()))
+  frozen <- read.csv("dev/spikes/strategy_bytecode/evidence/work.csv")
+  expected <- unique(frozen$work[frozen$arm == "ws90" & frozen$shape == "script"])
+  stopifnot(identical(cut52_hash(economics), expected))
+  close(p)
+  ledgr_snapshot_close(s)
+  quit("no")
+}
 if (identical(commandArgs(TRUE)[2L], "scope")) {
   # Vary parent and lock separately. Reparse for each closure so a previous
   # evaluation cannot share the same body object. No change to admission.

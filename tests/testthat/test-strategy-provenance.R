@@ -55,6 +55,11 @@ test_that("a rebuilt signal maps exact quantities and holds ineligible positions
   expected <- c(A = 1 + 2^-52, B = 0.125, C = -2.25, D = 4)
   expect_identical(wrapper(ctx, list()), expected)
   expect_identical(admitted$fn(ctx, list()), expected)
+  # LDG-3385. Rebuilding the wrapper around a compiled inner function must
+  # preserve non-default quantities, including the low bit of long_qty.
+  sealed <- ledgr:::ledgr_strategy_admit(wrapper)
+  expect_true(identical(sealed$fn(ctx, list()), expected, num.eq = FALSE))
+  expect_true(identical(sealed$record[names(admitted$quantities)], admitted$quantities, num.eq = FALSE))
   empty <- prepare(ledgr::ledgr_signal_strategy(function(ctx, params) character()))
   expect_identical(empty$fn(list(universe = character(), buyable = logical()), list()),
                    stats::setNames(numeric(), character()))

@@ -85,6 +85,15 @@ ledgr_strategy_admit <- function(strategy, helpers = list()) {
   method <- switch(record$kind, signal = "signal_strategy", composed_helpers = "composed_helpers", "deparse_function")
   json <- ledgr_json_write_canonical_v2(list(capture_method = method,
     identity = identity, record = record, tier = prepared$preflight$tier))
+  # Private rebuilding loses the bytecode of small sourced rules. Compile
+  # only the executable, once, after recording its readable definition.
+  if (record$kind == "signal") {
+    settings <- ledgr_signal_settings(prepared$fn)
+    prepared$fn <- ledgr_signal_strategy(compiler::cmpfun(settings$fn), settings$long_qty,
+                                        settings$flat_qty, settings$short_qty)
+  } else {
+    prepared$fn <- compiler::cmpfun(prepared$fn)
+  }
   seal <- list2env(list(fn = prepared$fn, source = prepared$source, preflight = prepared$preflight,
                        record = record, identity = identity, method = method, json = json), parent = emptyenv())
   lockEnvironment(seal, bindings = TRUE)
