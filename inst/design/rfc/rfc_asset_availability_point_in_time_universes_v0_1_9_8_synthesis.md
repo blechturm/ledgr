@@ -5,6 +5,8 @@ Status: amended 2026-12-23
 Authority: accepted synthesis; binds only its stated scope.
 Amendments: 2026-12-23 [ML workflows](#ml-workflows), accepted by the
 maintainer for Section 16's future design work. Section 8 still applies.
+On 2026-12-23 the maintainer also accepted [calendar inputs at inference](#calendar-inference)
+for the Section 16 preprocessing handoff.
 
 **Status:** Accepted by the maintainer on 2026-09-08 after Codex final review
 and three in-place final-review patch sets. Binding for the first
@@ -1037,6 +1039,7 @@ named gate on the implementation rather than by the spike's prototype form.
 
 > The [2026-12-23 amendment](#ml-workflows) specifies the handoff for
 > fitted preprocessing and ML. Other obligations stand.
+> [Calendar inputs, 2026-12-23](#calendar-inference) adds a replay case.
 
 - Corporate-action and terminal-event accounting, and resolved terminal
   economics, owned by the accounting-critical-event sibling RFC.
@@ -1187,6 +1190,8 @@ This entry does not authorize any of the above; it records the direction.
 <a id="ml-workflows"></a>
 ## Amendment · R modelling and external inference, 2026-12-23
 
+> [Calendar inputs, 2026-12-23](#calendar-inference) extends preprocessing.
+
 The maintainer accepted this direction for the [ML and preprocessing RFC](README.md#ml-architecture).
 Keep the [four fitting regimes](#8-history-features-and-gaps) and apply
 their safeguards at first use. The [training panel](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#training-interchange)
@@ -1249,3 +1254,26 @@ result only informs a separate companion package decision.
 
 This amendment schedules future design and measurement. It opens no
 v0.3.0 work and selects no model runtime, dependency or storage backend.
+
+<a id="calendar-inference"></a>
+## Amendment · Calendar inputs at inference, 2026-12-23
+
+From the first [managed fit](../ledgr_roadmap.md#ml-research) using
+[session features](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#session-features),
+reconstruct each row with its original calendar evidence. Bind selected
+inputs and the researcher's transformation to the fitted artifact.
+Record the cycle origin and period or the locale and factor levels where
+they affect the result. Fit any learned preprocessing on the permitted
+training partition only. Conventional feature engineering stays with
+the researcher's R workflow or external model pipeline.
+
+Score overlapping dates on either side of a refit. Verify that shifting
+the window leaves session coordinates unchanged. For the same fit and
+decision, compare transformed inputs and predictions across batch scoring,
+strategy inference and replay after a calendar revision. Different fits
+may legitimately produce different predictions.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 16, preprocessing and replay | Amended | [ML workflows](#ml-workflows) with [this amendment](#calendar-inference) |
+| This synthesis | Fitting regimes and inference spike | Unchanged | [Section 8](#8-history-features-and-gaps) and [inference spike](#inference-spike) |

@@ -11,6 +11,8 @@
 - On 2026-12-22 the maintainer adopted [PIT correctness by default](#pit-default)
   as the v0.3.1 design objective. Amendment 2 extends Section 8 for numeric
   observations only.
+- On 2026-12-23 the maintainer accepted [Amendment 3](#event-time-evidence)
+  for the Section 8 timing review.
 - Mode: **Decision synthesis**, RFC cycle stage 7. Codex, 2026-11-04;
   different author from seed v2. Brief drafted by Claude and approved by the
   maintainer.
@@ -427,6 +429,7 @@ discretion (`inst/design/rfc_cycle.md:163`).
 > prerequisite below is historical. The technical rules stand.
 > [Amendment 2, 2026-12-22](#pit-default) adds the v0.3.1 design requirements
 > for numeric observations.
+> [Amendment 3, 2026-12-23](#event-time-evidence) adds a timing case.
 
 When observable data enters scope after CRAN, the External Data And
 Point-In-Time Regressors RFC must:
@@ -572,3 +575,25 @@ history of vendor captures remains [a separate question](../horizon.md#h107).
 The [decision bridge](../decisions.md#lean-core-observable-data) points to
 the existing data route. This amendment sets design requirements only.
 The lean-core cycle stays closed and shipped contracts stay unchanged.
+
+<a id="event-time-evidence"></a>
+
+## Amendment 3 · Evidence for event timing, 2026-12-23
+
+During the [v0.3.1 data review](README.md#instrument-master-data), check
+whether the proposed clocks and revision history can represent a filing
+expected on Friday and moved to Monday. Separate the time each plan
+became known, the planned date, the event itself and the availability of
+its value. A later filing date alone supplies no advance notice. An
+announced date makes no reported value available early.
+
+Apply the same distinction to supported [corporate actions](../ledgr_roadmap.md#equity-continuity)
+in v0.3.2. Counting [trading sessions](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#session-features)
+until a future event requires an eligible announcement and a schedule
+covering the interval. This review adds no event feed, public interface
+or v0.3.0 work.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 8, timing review | Amended | [Section 8](#8-future-obligations-recorded) with [Amendment 3](#event-time-evidence) |
+| This synthesis | Numeric input scope and eligibility | Unchanged | [Amendment 2](#pit-default) |

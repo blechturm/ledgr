@@ -47,6 +47,21 @@ the questions raised for ledgr.
 
 ## Open
 
+<a id="h130"></a>
+### 2026-12-23 [research] Which session features help a ranking model?
+
+The [panel design](ledgr_roadmap.md#session-features) keeps financial time
+in core. Which [session coordinates](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#session-features)
+do researchers actually reuse? Compare an ordinary month-end date with
+the last scheduled trading session, a short session and the gap before
+a long weekend. How much advance schedule evidence do vendors preserve?
+
+A shared month-end dummy adds the same amount to every stock's score in
+an additive model. Would an interaction with momentum change the
+[within-date ranking](#h028) out of sample? Compare that with a tree
+that can condition splits on the calendar. Can a worked example show
+why a fixed 21-session cycle drifts relative to civil months?
+
 <a id="h129"></a>
 ### 2026-12-23 [ux] A shared visual style for blechturm.com and ledgr
 
@@ -186,6 +201,12 @@ analysis companion for visual comparison, signal recipes or ML feature
 sets? Try a worked example using only public ledgr calls. Revisit external
 backend registration only if a real integration needs it and can preserve
 certification, provenance and replay across package versions.
+
+Would a `ledgr.recipes` companion earn its upkeep? Try ordinary
+`recipes` and `timetk` first on [session features](#h130). Look for
+repeated work around historical populations, neutralisation or
+session-aware lags that public ledgr calls and standard steps leave
+unresolved. Keep calendar resolution in core even if an adapter emerges.
 
 Could one ecosystem page link tasks to compatible package versions,
 installation instructions and runnable examples across pkgdown sites?

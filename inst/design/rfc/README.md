@@ -89,6 +89,13 @@ cycle obligation remains.
 
 ## RFC Pipeline
 
+**Financial calendars, 2026-12-23.** The maintainer assigned
+[event timing evidence](rfc_lean_core_observable_data_v0_2_3_synthesis.md#event-time-evidence)
+to the PIT design review, [session features](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#session-features)
+to factor panels and export, and [scoring parity](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#calendar-inference)
+to the ML follow-up. Core resolves financial time. R packages handle
+conventional encodings. The existing routes and v0.3.0 scope stand.
+
 **ML direction, 2026-12-23.** The maintainer assigned [panel interchange](#feature-data-projection-follow-ups)
 and [fitting and inference](#ml-architecture) to the existing follow-ups.
 Both remain open. The [prior-art review](#ml-prior-art) starts with

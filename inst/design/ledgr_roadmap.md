@@ -539,6 +539,10 @@ storage and access under the [PIT design requirements](rfc/rfc_lean_core_observa
 Distinguish documented publication times, conservative date rules and
 explicit lag assumptions. Report the limits of the captured vendor history.
 
+Check that the [timing evidence](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#event-time-evidence)
+can distinguish an announced date, a revision and the eventual event.
+Leave session features to [panel design](#session-features).
+
 Design the share-unit boundary with v0.3.2. Reconcile reported share counts
 and per-share values with split-adjusted prices before admitting ratios
 that depend on them. Exclude incompatible inputs explicitly. This work can
@@ -611,6 +615,8 @@ prices and split events as a separate feasibility decision. Preserve
 explicit unsupported outcomes outside the admitted cases. Preserve the
 cash, recipient holdings and terminal outcomes needed to construct later
 forward-return labels, including for names that leave the universe.
+For supported actions, distinguish when an announcement became known
+from the effective and settlement dates.
 
 <a id="factor-research"></a>
 #### v0.3.3 · Factor research
@@ -641,6 +647,14 @@ correlation with forward returns. Apply the core-boundary decision before
 placing diagnostics in ledgr or a companion package. Keep future returns
 out of strategy inputs.
 
+<a id="session-features"></a>
+**Financial calendars.** Design a small, optional set of
+[session features](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#session-features)
+for strategies and panels. ledgr core owns the venue date, trading-session
+index and schedule known at the decision. Start with the last scheduled
+session of a month. Leave civil date parts, holiday dummies, cyclical
+encodings and Fourier terms to the R ecosystem.
+
 During panel design, [compare existing ML workflows](rfc/README.md#ml-prior-art).
 Reuse historical row identities and vintages while keeping training and
 scoring populations explicit. Check that the design can express a changing
@@ -663,6 +677,11 @@ with a 21-session forward return rank, a quantile regression forest using
 Fit both outside ledgr. Compare the two models under identical economic
 rules. Separately round-trip one fixed set of scores through both paths
 and verify the same eligible ranks, selections and trades.
+
+Export selected session features with their calendar provenance so
+Python can use the same values directly. Show how to derive conventional
+predictors in R with `recipes` or `timetk` without adding a core dependency.
+Keep dates and indices out of the default predictor set.
 
 Bind imported predictions to the supplied model identity, input vintage,
 training window, producer and availability time. Reopen a decision and
@@ -699,6 +718,9 @@ from the same fit produce the same eligible ranks. The first workflow must enfor
 all required cutoff, label, embargo, preprocessing and failure rules from
 the start. Later increments generalise them.
 
+From the first managed fit, [reproduce calendar inputs](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#calendar-inference)
+and the researcher's preprocessing at scoring time, including across refits.
+
 Before accepting the v0.4.0 architecture, [test synchronous inference](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#inference-spike)
 with a portfolio-dependent predictor. For fixed market inputs, prefer
 scores prepared per fitted window when causally equivalent. Consider a
@@ -726,7 +748,7 @@ direction.
 | v0.5.x | Could the strategy execute? Order lifecycle, persistent and partial orders, [average daily volume limits and realised participation](horizon.md#h058), impact, capacity, cash allocation and interactions with corporate actions. |
 | v0.6.x | What does the portfolio cost to finance? Borrow, shorting, leverage, collateral, margin, gross and net exposures and long-short construction. Explore [joint allocation and internal crossing across sleeves](horizon.md#h011) once ownership is defined. Revisit bounded shorting earlier if factor research requires it, subject to the [shorting contract](rfc/README.md#shorting-leverage-contract). |
 | v0.7.x | How do mixed assets settle? Currencies, FX, futures, multipliers and rolls. [Non-spot accounting](rfc/README.md#cross-asset-accounting-events) precedes new economic events. Options may need a separate cycle. |
-| v0.8.x | What changes within a session? Calendars, timestamps, intrabar fills, latency and large histories. Measure scale earlier without promising intraday execution. |
+| v0.8.x | What changes within a session? Calendars, time since venue open, time to scheduled close, timestamps, intrabar fills, latency and large histories. Measure scale earlier without promising intraday execution. |
 | v0.9.x | Can a paper adapter reconcile external orders, fills and account state? |
 | v1.0.0 | Can a small live strategy operate reliably? Reassess the core and adapter boundary before committing to live scope. |
 
