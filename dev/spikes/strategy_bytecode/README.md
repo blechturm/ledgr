@@ -1,47 +1,41 @@
 # Strategy bytecode at admission
 
 Role: experimental record, Cut 52 WS90. [Accepted charter with B1](charter_v2.md).
-**Inconclusive under “One disposition”.** Admission restores live bytecode.
-Adverse first signal setup and worker observations remain unresolved.
+**Inconclusive under charter lines 125–126.** Admission restores bytecode,
+but we cannot rule out a construction regression for composed strategies.
+[Independent execution review](review.md) reproduced the result.
 No production recommendation, timing retry, M1 exception or cut close.
 
 ## Reproduce
 
-From the repository root with Git, Rtools, the package and benchmark dependencies
-on the library path, Windows x64 R 4.6.1, default JIT and optimize 2, debug off,
-run each command separately. The checker builds the packages again from Git
-in scratch. Allow several minutes. The runner alone takes a new output directory.
-
-```
-Rscript.exe --vanilla dev/spikes/strategy_bytecode/run.R <new-directory>
-Rscript.exe --vanilla dev/spikes/strategy_bytecode/check.R
-Rscript.exe --vanilla dev/spikes/strategy_bytecode/check.R --gut
-```
-
-[Build](build.R) and [only change](admit.patch). First ran the sourced script
-against WS90 and fork, then extended to five shapes on 4 instruments × 70
-sessions from the [registered inputs](../../bench/timing/protocols/cut52-helpers-1/workloads.R).
-[Checker](check.R) compares all six [tables](evidence/) including work, bytecode,
-sample positions by design and transfer sizes. Only clock values and profile
-counts vary. It checks package edits before and after, including on failure.
-The executor collected fresh processes in batches with the same scripts,
-building each library once. The checker repeats from scratch.
+Windows x64, R 4.6.1, default JIT, optimize 2, debug off, Git, Rtools and
+benchmark dependencies. From the repository root use `Rscript.exe --vanilla`
+with `dev/spikes/strategy_bytecode/check.R`, then repeat with `--gut`.
+[run.R](run.R) alone takes a new output directory. [Build](build.R) and
+[only change](admit.patch). First ran the sourced script against WS90 and fork,
+then five shapes on 4 instruments × 70 sessions from the
+[registered inputs](../../bench/timing/protocols/cut52-helpers-1/workloads.R).
+[Checker](check.R) guards package edits and diffs six tables except clocks and
+profile counts. After the pilot we collected clocks, separate profiles, then
+instrumented cases with one build per arm. Replay runs those cases first.
 
 ## Inventory and observations
 
 - [Cases](evidence/cases.csv). One explicit compile per admission, including
   re-admission. None at preflight or recovery. Trusted copies began interpreted.
   The fork ran compiled at calls 1, 25 and 70 in every case, including the inner
-  signal. Only the larger WS90 rule changed state by 25. No new diagnostic seen.
+  signal. Only the larger WS90 rule changed state by 25. Neither reviewer nor
+  executor saw a new diagnostic. Printed notes were observed on console only.
   A closed copy opened in a fresh process without the script, inert by default.
   [Exact comparison](run.R) covered snapshot hash, strategy record, providers,
   readable source, schedule, fills, equity, returns, trades, availability,
   diagnostics, ledger and I001 explanation after checking and removing invocation
   IDs and the event ID prefix. Default schedule and quantities only.
 - [Workers](evidence/workers.csv). Both daemons saw compiled code before first
-  use, 12/12 samples versus 0/12. No observed change through four candidates.
-  Closure serialization grew 637 → 2,147 bytes, staged object 105,888 → 124,408.
-  These measure different objects. No wire-byte or daemon compile-count claim.
+  use, 12/12 samples versus 0/12. Four candidates.
+  Serialized closure 637 → 2,147 bytes. Staged invariant in memory 105,888 →
+  124,408 bytes (22613550 R/sweep.R:1406). Wire bytes and daemon compilation
+  counts were not measured.
 - **Gut** removed the ordinary compile in a disposable install. First-call
   bytecode flipped true → false on script, plain, large and transition.
   Signal stayed true. All identities and work matched. Economics alone missed
@@ -52,22 +46,32 @@ building each library once. The checker repeats from scratch.
   medians fell 4.92 → 4.08 µs, repeat controls 5.08 → 3.75. Median absolute
   within-state gaps were 0.33 and 0.25. Separately against fixed base both
   primary medians were 3.83, controls 3.92 → 4.08. No resolved advantage there.
-- [Clocks](evidence/clocks.csv) in ms/action, two alternating fresh pairs per
-  comparison. Tick per batch divided by n. [Work](evidence/work.csv) matched.
-  Reused one unchanged sealed book per process. Warm includes construction,
-  fresh run, fills and equity reads, excluding ingestion. Changed inputs require
-  new preparation. Against base, script repeated warm 573–577 → 547–553,
-  construction 54–56 → 50, trust 41–42 → 39–41. Against WS90 construction
-  47–49 → 50. [Separate 10 ms parent profiles](evidence/profiles.csv) saw
-  2 → 27 construction samples containing cmpfun, including possible JIT.
-- Signal first setup cost 80/100 versus base 50/50, also elevated on WS90.
-  Repeated construction reversed direction. Base signal preflight returns a
-  marker verdict (19c05266 R/strategy-preflight.R:93), with no equivalent
-  inner validation or trusted reconstruction. Helper list preflight cost
-  5.25/5.75 versus 3.63/3.63 for the inline reference, already elevated on
-  WS90. No compilation there. Composed construction 56/54.67 versus 54.67
-  both times. Keep these costs visible separately per tickets.yml:11351–60.
-  Sweep including transport took 1,080/1,060 versus base 1,030/1,030.
-  Profiled repeats reversed that direction, yet remained slower against WS90.
-  Parent samples cannot assign daemon or non-R costs. Resolve before promotion.
-  No general inference about other rules, hosts, cold startup or M1 compliance.
+- [Clocks](evidence/clocks.csv), ms/action. Two fresh pairs per comparison,
+  WS90 then fork twice, base then fork twice. Fork always second. 10 ms / n
+  resolution. [Work](evidence/work.csv) matched. Warm includes construction,
+  fresh run and fills and equity reads on one unchanged sealed book per process.
+  Changed inputs require fresh preparation. Against base, script repeated
+  warm 573–577 → 547–553, trust 41–42 → 39–41. No cold claim.
+
+Median repeated construction in ms, 15 actions/process, separate comparisons.
+
+| Rule | WS90 → fork | Fixed base → fork |
+| --- | ---: | ---: |
+| Script | 48 → 50 | 55 → 50 |
+| Plain | 48 → 48.33 | 53 → 49 |
+| Large | 49 → 53.33 | 58 → 52.33 |
+| Signal | 48.33 → 49.67 | 53.33 → 49 |
+| Transition | 53 → 56.67 | 54.67 → 55.33 |
+
+[Parent profiles](evidence/profiles.csv), 10 ms, showed 2 → 27 construction
+samples containing cmpfun against WS90, including possible JIT. The transition
+increment repeated in review. Its small gap to the inline reference is one
+batch tick here. Report separately pending M1 comparability (tickets.yml:11351–60).
+Two pairs cannot settle it. Avoid claiming equal speed or offsetting with run gains.
+
+Signal first setup was 80/100 versus base 50/50, already 90/90 on WS90.
+Base preflight only checks the marker (19c05266 R/strategy-preflight.R:93).
+Helper preflight was 5.25/5.75 versus inline 3.63/3.63, also elevated on WS90.
+Keep both visible outside the patch attribution. Sweep including transport took
+1,080/1,060 versus base 1,030/1,030. Profiled repeats and independent replay
+reversed that direction. Parent profiles cannot separate worker and non-R costs.
