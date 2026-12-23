@@ -42,6 +42,7 @@ evidence from avoidable work in short runs.
 [Revision 50](#revision-50) clarifies how WS3 interprets costs across workloads.
 [Revision 51](#revision-51) adds three research questions to the WS11 audit.
 [Revision 52](#revision-52) clarifies the R2 review and WS12 example checks.
+[Revision 53](#revision-53) adds an offline demo project spike to WS12.
 
 <a id="pit-scheduling"></a>
 
@@ -253,6 +254,9 @@ series, indicator testing and candidate comparisons across folds.
 [Revision 52](#revision-52) (2026-12-23) covers consistency across guides,
 visible examples, research iteration and troubleshooting navigation.
 
+[Revision 53](#revision-53) (2026-12-23) asks whether preparing a demo
+on first use can simplify setup while preserving independent inspection.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal.** A researcher can build a causal strategy with reusable
@@ -410,7 +414,7 @@ freeze still follows stage C.
 | D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). Close [Cut 52](tickets.yml) on [reusable helpers](#ws11-helpers) under the [speed rule](#cut-52-speed) and memory gate. WS90 repeated the [Cut 51 handoff](#ws11-portability) locally. Close the [indicator numerical correctness work](#revision-46). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
 | C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, including [short independent runs](#short-run-costs). Settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
-| E. Documentation and onboarding | Start R2 and roxygen work early. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
+| E. Documentation and onboarding | Start R2 and roxygen work early. Probe [first-use demo setup](#ws12-demo-project) alongside R2. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
 | F. Certification and publication | Prepare WS13 alongside B-D. After integrated evidence and E, rehearse end to end. Reserve the final cut for candidate preparation, certification and maintainer-approved promotion. |
 
 A finding that changes the product returns to its owning cut. Refresh
@@ -1684,6 +1688,36 @@ for analysis. Include a reopened run and a filtered candidate table.
 Execute the advertised calls and check their return values, rendered
 output and help links. Keep specialist detail in focused examples and
 reference help. Check the path in the maintainer's cold read.
+
+<a id="ws12-demo-project"></a>
+
+**WS12 spike · First-use demo project.** Can a reader start an example
+offline in one call and repeat it without inheriting another run's state?
+Follow the [spike protocol](../spike_protocol.md). Probe the installed
+package outside the checkout before proposing any helper.
+
+- Compare fresh setup with building a template once per R session in
+  `tempdir()`. Use the small synthetic teaching case and bundled
+  `ledgr_demo_bars` with deterministic recipes. Use the existing snapshot,
+  run and sweep paths. Prepare only what the example requests. Opening a
+  snapshot must never trigger a strategy or sweep.
+- Close the template before copying. Give each example a fresh writable
+  copy. Repeat fixed IDs, change one copy and check that the template and
+  the next copy retain the original answers. Leave the package library
+  and user projects untouched.
+- Measure cold preparation through the first useful result and repeat
+  use separately, including copy, open and verification costs. Record
+  closed DuckDB size, temporary disk use and the impact on the source
+  tarball and installed package.
+- Show exactly when a recipe executes strategy code. Preparing a run
+  locally cannot satisfy the [inspection-first handoff](#ws12-portability).
+  Verify the fill and missed purchase from the supplied closed copy in
+  a fresh session without the original, regeneration or strategy execution.
+
+Keep visible setup if reuse offers little benefit or compromises isolation
+or inspection. Record the recommendation for R2. Leave persistent caching
+for a demonstrated need and [real market data](../horizon.md#h131) for
+later investigation.
 
 <a id="ws12-portability"></a>
 
@@ -3373,6 +3407,15 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-53"></a>
+
+### Revision 53, 2026-12-23
+
+**WS12 · Demo preparation.** Compare [offline setup on first use](#ws12-demo-project)
+with fresh setup for the existing learning path. The spike selects no
+public API, bundled database or stored format. The [scope freeze](../ledgr_roadmap.md#scope-freeze)
+stands. No new cut or release gate.
+
 <a id="revision-52"></a>
 
 ### Revision 52, 2026-12-23
@@ -4021,7 +4064,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 52](#revision-52). Credit accepted closeouts for completed work
+[revision 53](#revision-53). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.

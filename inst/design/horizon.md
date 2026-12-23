@@ -47,6 +47,30 @@ the questions raised for ledgr.
 
 ## Open
 
+<a id="h131"></a>
+### 2026-12-23 [data] Real equity prices for offline tutorials
+
+Could a small, frozen sample of daily OHLCV bars support a portfolio
+lesson that benefits from real market history? Keep the
+[WS12 demo spike](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-demo-project)
+synthetic and independent of data access. A teaching sample makes no
+claim to [survivorship-complete coverage](#h002).
+
+Does [Taiwan's daily release](https://data.gov.tw/dataset/11549) have
+a historical archive under the same [open licence](https://data.gov.tw/en/license)?
+Compare [Korean equities](https://www.data.go.kr/data/15094808/openapi.do)
+and their third-party share-alike terms with [IEX historical trades](https://www.iex.io/legal/hist-data-terms).
+How would venue-only opens and volumes affect the example?
+
+Trace rights from the original provider through derived bars, perpetual
+CRAN and mirror distribution, and readers sharing a whole experiment.
+Free access alone gives no such assurance. Exclude Yahoo data absent
+explicit permission. Compare a compact package dataset with a separately
+licensed download. How much history fits after compression, with source,
+attribution, retrieval date, transformations and checksums preserved?
+Document selection bias, currency, sessions, price adjustments and
+corporate-action coverage before interpreting returns.
+
 <a id="h130"></a>
 ### 2026-12-23 [research] Which session features help a ranking model?
 
