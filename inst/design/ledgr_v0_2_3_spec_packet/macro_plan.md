@@ -38,6 +38,7 @@ TTR forms after paired histories changed trades.
 [Revision 47](#revision-47) adopts Diátaxis within R2 and WS12.
 [Revision 48](#revision-48) separates the cost of retaining research
 evidence from avoidable work in short runs.
+[Revision 49](#revision-49) sets the tone for the existing WS12 introduction.
 
 <a id="pit-scheduling"></a>
 
@@ -236,6 +237,9 @@ discovery in the existing stage E pass. Scope and order stay fixed.
 
 [Revision 48](#revision-48) (2026-12-23) connects the M1 lifecycle review
 to the existing WS3 and WS9 comparison against v0.2.2.
+
+[Revision 49](#revision-49) (2026-12-23) applies the same descriptive
+opening to the README and pkgdown homepage during stage E.
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
@@ -1483,11 +1487,17 @@ throughout the [portable handoff](../ledgr_roadmap.md#portable-experiments).
 The implementing cuts supply working help, examples and NEWS under rule 6.
 The editorial pass applies R2 on the final API.
 
-- **README and pkgdown homepage.** Lead with reopening a backtest and
-  explaining a trade or missed purchase. Name daily long-only equity
-  research in R, close decisions and next-open execution. Show the data,
-  decision and outcome in one portable DuckDB file. Point authors and
-  reviewers to the same worked example. Check the rendered entry links.
+- **README and pkgdown homepage.** Follow the package name with a short
+  description in ordinary prose. Omit the slogan. For example, “ledgr is
+  an R framework for reproducible backtesting and quantitative investment
+  research.” State the current scope of daily long-only equities, decisions
+  at the close and execution at the next open.
+- **First example.** Show what a reader can inspect in one saved DuckDB
+  file without rerunning the strategy. Use the same example as Quickstart
+  to connect the sealed inputs and requested quantity to a fill or a
+  missed purchase. Read the outcome and any refusal reason from the
+  reopened run. Link authors and reviewers to the same walkthrough and
+  check the rendered links.
 - **Quickstart.** First let the reader inspect an existing example without
   running its strategy. What inputs were used? Why did one purchase fill
   and another fail? Show decision and execution times, quantity and price.
@@ -3157,6 +3167,18 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-49"></a>
+
+### Revision 49, 2026-12-23
+
+**Stage E · Package introduction.** Use an understated description
+without a slogan. Let the [recorded decision](#ws12-portability) show
+what the reader can verify. Apply this direction in the existing
+[R2 review](../rfc/README.md#documentation-review) and WS12 cold read.
+The wording is illustrative. Keep the planned example, checks and
+[publication boundaries](#revision-44). This adds no cut, release gate
+or marketing deliverable.
+
 <a id="revision-48"></a>
 
 ### Revision 48, 2026-12-23
@@ -3758,7 +3780,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 48](#revision-48). Credit accepted closeouts for completed work
+[revision 49](#revision-49). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.

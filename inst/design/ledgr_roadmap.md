@@ -107,12 +107,14 @@ restores the full inspection audit. [Revision 42](ledgr_v0_2_3_spec_packet/macro
 restores the terminal publication spike. Any resulting proposals remain
 subject to this freeze. The product and format freeze comes later.
 
-**Lead with what the researcher can explain.** A daily, long-only equity
-strategy decides at the close for the next open. Show how to reopen a
-result, check the inputs and explain a fill or a missed purchase without
-running strategy code. Single-file portability remains a headline feature.
-The researcher can revisit their own work or hand a copy to an authorised
-colleague. A rerun needs compatible code, data and runtime dependencies.
+**Research use.** ledgr is an R framework for reproducible backtesting
+and quantitative investment research. In v0.3.0 a daily, long-only
+equity strategy decides at the close for the next open. The researcher
+can keep the sealed data, decisions and accounting together in one
+DuckDB file and give a closed copy to an authorised colleague. Both can
+reopen the experiment, check the inputs and explain a fill or a missed
+purchase without running the strategy. A rerun needs compatible code,
+data and runtime dependencies.
 
 Build for the maintainer's research first. Use real-data work, independent
 agent exercises, adversarial product review and the maintainer's cold read
@@ -373,7 +375,13 @@ reader paths. The original evidence and rejected alternatives still apply.
   - **Print:** the run-list "INCOMPLETE" footer prints only when a run is
     INCOMPLETE. The last-bar no-fill warning is settled within execution-core
     consolidation.
-  - <a id="teaching-scope"></a>**Package teaching (2026-12-22).**
+  - <a id="teaching-scope"></a>**Package teaching (2026-12-23).**
+    In the [WS12 editorial pass](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-49),
+    introduce ledgr in plain prose without a slogan. Describe who can use
+    the package and what it supports, then show what a reader can learn
+    from the saved decision. Keep claims about the strategy's merits
+    separate from what the record establishes.
+
     Adopt [Diátaxis](https://diataxis.fr/) within [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-diataxis).
     Tutorials guide a first run and its inspection. How-to guides answer
     specific research tasks. Explanations teach the reasons and limits.

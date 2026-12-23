@@ -184,6 +184,15 @@ Review the current tree against the [Documentation Contract](../contracts.md#doc
 before changing article placement or retiring a check. The existing contract
 applies until amended.
 
+- **What can a reader verify?** Apply [revision 49](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-49)
+  in the existing homepage review. Do the README and pkgdown introduce
+  the research use and supported scope in plain prose without a slogan?
+  Follow the link to the saved example. Can a reader tell what the
+  strategy requested, what happened and which evidence supports the
+  explanation? Distinguish inspecting a record from rerunning code or
+  judging investment merit. Retain the description of the deterministic
+  core and its adapters to other R packages. Leave the exact wording
+  to WS12.
 - **Where does the reader start?** Trace one small example from Quickstart
   through a strategy edit, portfolio targets and Reading a Run. Can a reader
   find the next task and the precise function contract from each step?
