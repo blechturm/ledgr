@@ -95,7 +95,10 @@ WS87 closed after the [initial review](ws87_close_review_1.md) and a
 [d89ef2a2](ws88_close_review_3.md). The second pass covered the restored
 Cut 51 admission rule.
 WS89 closed after the [initial review](ws89_close_review_1.md) and
-[focused pass](ws89_close_review_2.md). WS90 verification is in progress. The 2026-12-22
+[focused pass](ws89_close_review_2.md). WS90 stays open after the
+[initial review](ws90_close_review_1.md), [second review](ws90_close_review_2.md)
+and [evidence pass](ws90_close_review_3.md). The direct strategy call
+regression, two memory misses and maintainer decisions remain open. The 2026-12-22
 [measurement amendment](tickets.yml) retains the failed wide-fold result
 and moves the full timing and memory gates to WS90 at cut close.
 

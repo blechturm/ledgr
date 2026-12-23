@@ -13058,6 +13058,12 @@ workstreams:
       F2–F5 cleared. Reproduced F1's coverage gap and recorded controls.
       The registered workloads miss the script's compilation difference.
       No delegated acceptance or new gate attempt.
+      [Round 3](ws90_close_review_3.md), fresh Claude CLI Fable 5.2 high,
+      focused Type 1 on fa684697. Evidence corrections PASS. WS90 and
+      Cut 52 cannot close. The five probed run shapes do not certify
+      the small top-level script path. Escalate M1 and the criterion
+      for a corrected candidate, H1, transport, audited repeat and
+      cold read to the maintainer. Keep both tickets in progress.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"

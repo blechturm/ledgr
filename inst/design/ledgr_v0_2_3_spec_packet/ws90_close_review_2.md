@@ -1,6 +1,7 @@
 # Workstream 90 close review, round 2
 
 Role: record, independent Type 1 review, 2026-12-23.
+Status: open, subject to maintainer disposition.
 Reviewer: Claude CLI Fable 5.2, high effort, fresh read-only session.
 Authority: Cut 52 intermediate delegation, subject to green review.
 
