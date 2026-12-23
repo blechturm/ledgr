@@ -7,6 +7,8 @@ Replacement: 2026-09-28 [historical-projection v11](rfc_point_in_time_historical
 Operative remainder: feature-projection rules outside the v11 sections named below remain accepted.
 The maintainer amended [Section 7's factor panel handoff](#factor-panels)
 on 2026-12-22. Earlier supersessions stand.
+On 2026-12-23 the maintainer accepted the [training interchange amendment](#training-interchange)
+to the Section 7 export handoff.
 
 **Status:** Accepted synthesis - binding planning direction for v0.1.8.6
 feature-projection materialization work and later lookback/export/storage
@@ -338,6 +340,8 @@ future RFC obligations:
 
 > [Amendment, 2026-12-22](#factor-panels) specifies the v0.3.3 factor
 > research questions for the downstream RFC.
+> [Amendment, 2026-12-23](#training-interchange) specifies the v0.3.4
+> research export questions under 5.5.
 
 These are separate later design or implementation obligations:
 
@@ -460,6 +464,9 @@ should be applied only after final review accepts the artifact.
 
 ## Amendment · Factor panels and historical evidence, 2026-12-22
 
+> The [2026-12-23 amendment](#training-interchange) follows these panels
+> into training and scoring. The factor population rules stand.
+
 The maintainer adopted the [factor workflow](../ledgr_roadmap.md#factor-research)
 for the [feature and data projection route](README.md#feature-data-projection-follow-ups).
 The focused RFC should explain which observations determined a past
@@ -516,3 +523,50 @@ and economically neutral values separately.
 
 This handoff sets design scope only. It adds no v0.3.0 work, public API,
 stored representation or second history reader.
+
+<a id="training-interchange"></a>
+## Amendment · Training panels and prediction interchange, 2026-12-23
+
+The maintainer accepted this scope for the [research export RFC](README.md#feature-data-projection-follow-ups).
+Start from [v0.3.3 factor panels](#factor-panels). In [v0.3.4](../ledgr_roadmap.md#external-predictions)
+make the same research question answerable in ordinary R and in an
+external process with no R runtime. Specify the following logical content
+before deciding how many tables or files carry it.
+
+| Content | What must survive interchange |
+| --- | --- |
+| Observations | Stable row and instrument IDs, decision time, original knowledge cutoff and input vintage. |
+| Predictors | Named, typed values in declared order and explicit missingness. Keep IDs, clocks and population masks out of model inputs by default. |
+| Labels | Training-only outcomes, horizon, outcome interval and first known time. For a forward rank, identify the historical comparison population and treatment of exits. |
+| Splits | Row membership and role per window, fit cutoff, overlap exclusions and embargo policy. Keep the final evaluation separate from tuning. |
+| Manifest | Bind the snapshot, panel content, feature and label definitions, schema and split rules to the export. |
+| Predictions | Join scores by stable ID and scoring window. Bind the manifest, supplied model identity, input vintage, training window, producer and score availability. |
+
+Resolve each feature at its own decision cutoff. A correction visible
+at fit time cannot change that earlier row. Admit a label only when the
+outcome is known at the fit cutoff and the split permits it. Keep each
+decision's cross-section together. Count a 21-session horizon on the
+trading calendar, even if the number of rows changes daily. Determine
+purging and embargo separately from label maturity.
+
+Test R data frames and explicit resampling splits against an external
+round trip. Evaluate Parquet and DuckDB as candidates. Preserve IDs,
+time zones, timestamp precision, numeric types and missing values.
+Shuffle rows and confirm alignment by ID. Reject duplicate keys,
+incompatible schemas, wrong vintages and late scores. Distinguish a
+declared missing score from a lost row. Keep labels out of scoring inputs
+and the strategy context.
+
+Different fits may disagree. With the same supplied scores, require the
+same eligibility, ranks, selections and economic results after import.
+The [ML RFC](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#ml-workflows)
+owns model identity, training safeguards and the limits of external evidence.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 7, export and training follow-up | Amended | [Section 7](#7-future-obligations-recorded) with [this amendment](#training-interchange) |
+| This synthesis | Populations and transformations | Unchanged | [Factor panels](#factor-panels) |
+| This synthesis | Window, PIT provider and event schema obligations | Unchanged | [Section 7](#7-future-obligations-recorded) |
+
+This records future design work only. It selects no public API, package
+dependency or storage format and changes no v0.3.0 behaviour.

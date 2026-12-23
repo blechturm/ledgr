@@ -1,8 +1,10 @@
 # RFC Synthesis: Asset Availability And Point-In-Time Universes
 
 Role: record; RFC-cycle synthesis and durable decision record.
-Status: accepted
+Status: amended 2026-12-23
 Authority: accepted synthesis; binds only its stated scope.
+Amendments: 2026-12-23 [ML workflows](#ml-workflows), accepted by the
+maintainer for Section 16's future design work. Section 8 still applies.
 
 **Status:** Accepted by the maintainer on 2026-09-08 after Codex final review
 and three in-place final-review patch sets. Binding for the first
@@ -1033,6 +1035,9 @@ named gate on the implementation rather than by the spike's prototype form.
 
 ## 16. Future Obligations Recorded
 
+> The [2026-12-23 amendment](#ml-workflows) specifies the handoff for
+> fitted preprocessing and ML. Other obligations stand.
+
 - Corporate-action and terminal-event accounting, and resolved terminal
   economics, owned by the accounting-critical-event sibling RFC.
 - OMS semantics: persistent orders, partial fills, cancellation.
@@ -1092,6 +1097,9 @@ Decisions Seed v2 left open and this synthesis binds:
 ---
 
 ## 18. Accepted Post-Synthesis Horizon Entry
+
+> For current ML sequencing see the [2026-12-23 amendment](#ml-workflows).
+> The original Horizon entry below records the earlier schedule.
 
 ```text
 ### 2026-09-08 [data] Asset availability post-v0.1.9.8 direction
@@ -1175,3 +1183,69 @@ This entry does not authorize any of the above; it records the direction.
   gate 16 (4.4, 10.3, 14, 17). The architecture and inconclusive spike verdict
   are unchanged; no new RFC cycle, spec packet, ticket, or implementation is
   opened.
+
+<a id="ml-workflows"></a>
+## Amendment · R modelling and external inference, 2026-12-23
+
+The maintainer accepted this direction for the [ML and preprocessing RFC](README.md#ml-architecture).
+Keep the [four fitting regimes](#8-history-features-and-gaps) and apply
+their safeguards at first use. The [training panel](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#training-interchange)
+supplies admissible rows and splits. Keep model fitting, refitting and
+trade decisions on separate schedules.
+
+- **R first.** Start with ordinary R fit and predict functions. Allow a
+  researcher to use a fitted workflow or a custom statistical model
+  without requiring a particular framework. Model libraries estimate
+  parameters. ledgr governs historical eligibility, lineage and execution.
+- **Preprocessing.** Compute causal rolling and within-date features once
+  for both training and scoring. Fit frozen transforms such as imputation
+  or scaling on each permitted training partition, including inner splits.
+  Carry that fitted state with the model and apply it unchanged at scoring.
+- **External fits in [v0.3.4](../ledgr_roadmap.md#external-predictions).**
+  Validate the supplied identity, split, vintage and prediction times.
+  Reject a score unavailable at the decision. Record what the producer
+  attests separately from what ledgr can verify. The producer owns the
+  fit and its storage. Imported scores cannot establish how it trained.
+- **Managed fits in [v0.4.x](../ledgr_roadmap.md#ml-research).** Distinguish
+  inspecting stored scores, repeating inference from an immutable fitted
+  artifact and retraining from a recipe. Bind the fit, preprocessing,
+  inputs, training policy, seed, environment and deployment window.
+  Decide reuse, reconstruction and failure rules before relying on them.
+  A live worker handle cannot identify a model. Keep one strategy API
+  and one economic fold.
+
+<a id="inference-spike"></a>
+### Inference spike before v0.4.0 architecture acceptance
+
+Can a persistent Python worker serve a portfolio-dependent prediction at
+each rebalance cheaply enough to justify an optional adapter? Follow the
+[spike protocol](../spike_protocol.md). First check whether the actual
+holdings or remaining risk budget can change the prediction with market
+inputs fixed. If the example can use prepared scores, stop and revisit
+the use case. This is separate from [sweep memory](../horizon.md#h092).
+
+Test a strategy calling `predict()` once per rebalance on the whole
+cross-section. Compare native R prediction, reticulate and a persistent
+`mizu`/`pymizu` worker with the model loaded once. For market-only
+controls compare precomputed lookup and batched `mizu` inference per
+fit window. Never supply future portfolio state to a batch. Use a linear
+model to isolate overhead, a random forest for the reference workload
+and a small neural network for heavier inference.
+
+Measure startup separately from synchronous latency and whole-run cost.
+Include matrix construction, conversion, transfer, prediction, collection
+and peak memory, including concurrent sweeps. Compare the same Python fit
+on identical inputs across transports. Check scores by ID, resulting
+trades, worker loss, cleanup and reconstruction. Report model differences
+separately. If the bridge offers no material benefit over simpler eligible
+paths or cannot preserve results, leave it parked. Even a favourable
+result only informs a separate companion package decision.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 16, fitted preprocessing and ML | Amended | [Section 16](#16-future-obligations-recorded) with [this amendment](#ml-workflows) |
+| This synthesis | Section 18, historical ML timing | Superseded | [Research sequence](../ledgr_roadmap.md#later-direction) |
+| This synthesis | Causality and estimation populations | Unchanged | [Section 8](#8-history-features-and-gaps) |
+
+This amendment schedules future design and measurement. It opens no
+v0.3.0 work and selects no model runtime, dependency or storage backend.

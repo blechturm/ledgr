@@ -490,6 +490,11 @@ increments proposed. Beyond that the sequence is indicative. Each design
 still needs its own review and cut. No release date, new public API or
 stored format follows from this plan.
 
+**Maintainer decision, 2026-12-23.** R is the reference environment for
+[model development](#external-predictions). A language-neutral panel lets
+other tools use the same observations and splits. Keep training and refits
+outside the economic fold. This direction adds no work to v0.3.0.
+
 ### PIT fundamentals and CRAN
 
 **Point-in-time (PIT) fundamentals and external regressors are independent
@@ -519,7 +524,8 @@ decision and accounts for changes in ownership?
 supplies observations and revisions once. At each decision ledgr resolves
 which values were knowable and eligible from the sealed inputs. Reopening
 the run must explain each value or its absence without rebuilding an
-as-of join by hand or rerunning the strategy.
+as-of join by hand or rerunning the strategy. Preserve enough revision
+history to rebuild each later training row at its original decision cutoff.
 
 Start with vendor-neutral numeric observations by instrument. Use Sharadar
 SF1 as the reference case, with provider-specific mapping outside the fold.
@@ -602,7 +608,9 @@ Derive causal total-return features from sealed prices and distributions
 without counting cash twice. Keep dividend receivables conditional on a
 demonstrated need and reliable payment and knowledge clocks. Treat raw
 prices and split events as a separate feasibility decision. Preserve
-explicit unsupported outcomes outside the admitted cases.
+explicit unsupported outcomes outside the admitted cases. Preserve the
+cash, recipient holdings and terminal outcomes needed to construct later
+forward-return labels, including for names that leave the universe.
 
 <a id="factor-research"></a>
 #### v0.3.3 · Factor research
@@ -633,6 +641,11 @@ correlation with forward returns. Apply the core-boundary decision before
 placing diagnostics in ledgr or a companion package. Keep future returns
 out of strategy inputs.
 
+During panel design, [compare existing ML workflows](rfc/README.md#ml-prior-art).
+Reuse historical row identities and vintages while keeping training and
+scoring populations explicit. Check that the design can express a changing
+universe and delayed labels before choosing an interchange format.
+
 <a id="external-predictions"></a>
 #### v0.3.4 · Externally trained models
 
@@ -640,7 +653,17 @@ Reuse the [factor panels](#factor-research) as predictors and compare the
 imported scores with the factor baseline under the same allocation rules.
 Export [causal training rows](rfc/README.md#feature-data-projection-follow-ups)
 with a knowledge cutoff per row, forward labels, label availability and
-training-window and embargo eligibility. Fit externally in R or Python.
+training-window and embargo eligibility. Offer ordinary R data frames and
+explicit resampling splits. Keep the choice of estimator and modelling
+framework with the researcher.
+
+Demonstrate the [same panel](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#training-interchange)
+with a 21-session forward return rank, a quantile regression forest using
+`ranger` and a comparable scikit-learn ranking exercise in Python.
+Fit both outside ledgr. Compare the two models under identical economic
+rules. Separately round-trip one fixed set of scores through both paths
+and verify the same eligible ranks, selections and trades.
+
 Bind imported predictions to the supplied model identity, input vintage,
 training window, producer and availability time. Reopen a decision and
 identify the eligible score that drove it.
@@ -675,6 +698,12 @@ rolling window. Verify that imported scores and in-process predictions
 from the same fit produce the same eligible ranks. The first workflow must enforce
 all required cutoff, label, embargo, preprocessing and failure rules from
 the start. Later increments generalise them.
+
+Before accepting the v0.4.0 architecture, [test synchronous inference](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#inference-spike)
+with a portfolio-dependent predictor. For fixed market inputs, prefer
+scores prepared per fitted window when causally equivalent. Consider a
+`mizu` adapter in a companion package only if the comparison warrants it.
+The R workflow must remain usable without Python or a worker pool.
 
 | Proposed increment | Research outcome |
 | --- | --- |

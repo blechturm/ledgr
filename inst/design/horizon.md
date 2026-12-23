@@ -739,9 +739,15 @@ is not v0.2.3 work, and it waits behind the fold-core cleanup and CRAN.
 <a id="2026-11-05-adapters-mizu-python-bridge"></a>
 ### 2026-11-05 [adapters] mizu: shared-memory sweep staging and a Python model bridge
 
-Do measured worker copies justify shared memory? A Python model bridge is a
-separate adapter and provenance question. Neither follows from worker
-benchmarking.
+Do measured worker copies justify shared memory for sweeps?
+
+**Inference question promoted, 2026-12-23.** The maintainer scheduled a
+[separate spike](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#inference-spike)
+before v0.4.0 architecture acceptance. If a score depends on the portfolio
+we actually hold, what does one synchronous cross-section cost through
+`mizu` and `pymizu`? Would isolation or sharing a fitted model across
+workers justify a companion adapter? Keep transport out of the strategy
+definition. The sweep comparison cannot answer this question.
 
 <details>
 <summary>Original note (H092)</summary>
@@ -1843,6 +1849,9 @@ its non-claims rather than imply a retrospective point-in-time guarantee.
 [Fitted preprocessing](ledgr_roadmap.md#ml-research) needs a training
 boundary. When may an imputer be reused across windows or candidates?
 How can a reader detect leakage from revised inputs or a later fit?
+For the [ML design](rfc/README.md#ml-architecture), compare a rolling
+z-score with one frozen on a training fold. Can an R recipe and a Python
+pipeline both show which rows determined the frozen parameters?
 
 <details>
 <summary>Original note (H021)</summary>
@@ -2150,6 +2159,12 @@ Can a long-only ranking model reproduce selections from both
 [reconstructed fit](ledgr_roadmap.md#ml-research)? Which additional
 assumptions would the original long-short example need under the
 [shorting contract](rfc/README.md#shorting-leverage-contract)?
+
+**Panel handoff, 2026-12-23.** The [R reference exercise](ledgr_roadmap.md#external-predictions)
+pairs a quantile forest with a Python ranking model. Can a researcher
+switch from a plain R model to tidymodels, mlr3 or scikit-learn without
+reconstructing historical splits? Where could a changing universe turn a
+session gap into a row gap? See the [interchange questions](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#training-interchange).
 
 **ML4T follow-up, 2026-12-20.**
 Can a [prepared score panel](https://github.com/ml4t/backtest/blob/5b796f69eaf4e04164afa8e97ef04b558d7b0052/tests/test_prepared_features.py)
@@ -2845,6 +2860,11 @@ external model identity. [Managed fits](ledgr_roadmap.md#ml-research)
 add persistence and refitting. What artifacts and environment evidence
 must travel with a run to reproduce inference across machines? Which
 failures should invalidate a fit or prevent its reuse? See [H028](#h028).
+
+Can two strategies share predictions when only the allocation rule
+changes? Which inputs, fitted transforms and cutoffs would make reuse
+unsafe? A score that depends on a candidate's own positions raises the
+[sequential inference question](#h092).
 
 <details>
 <summary>Original note (H039)</summary>
@@ -3836,7 +3856,10 @@ therefore a v0.2.x+ documentation/education arc, not near-term v0.1.8 work.
 
 Scheduling and indicator adapters cover parts of the old list. Pairs, event
 strategies, additional backends and model-serving integrations still need
-individual use cases.
+individual use cases. Under the [2026-12-23 ML direction](rfc/README.md#ml-prior-art),
+could pins and vetiver recover a particular fit and its input schema?
+Which [research records](#h039) must still travel separately for someone
+to inspect a score without loading the model?
 
 <details>
 <summary>Original note (H054)</summary>
