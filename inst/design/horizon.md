@@ -47,6 +47,49 @@ the questions raised for ledgr.
 
 ## Open
 
+<a id="h136"></a>
+### 2026-12-24 [adapters] Read-only research inspection over MCP
+
+Could a client without local R execution use the Model Context Protocol
+(MCP) to compare saved runs or explain a missed purchase? What would it
+gain over direct use of the [inspection API](ledgr_roadmap.md#inspection-reporting-ux)
+or a [research browser](#h067)? Can it distinguish missing evidence from
+a decision the strategy actually made?
+
+Keep any candidate [companion](ledgr_roadmap.md#companion-boundary) local,
+with bounded results from explicitly configured stores via public readers.
+Exclude writes, arbitrary SQL or R execution, strategy runs and broker
+access. Keep economic interpretation in ledgr. The [roadmap](ledgr_roadmap.md#agent-research)
+leaves implementation open.
+
+<a id="h135"></a>
+### 2026-12-24 [ux] Skills for researchers using ledgr
+
+Which failures remain after improving public help and examples? Could a
+short skill show when to use a workflow, a plausible mistake and how to
+check the result against recorded evidence? For example, can an agent
+explain why promoting a sweep winner leaves validation outstanding?
+
+How should an agent discover version-matched instructions without needing
+the source checkout or maintainer guidance? Could [auditr](#h134) detect
+stale examples, missed skill activation and unnecessary context? Compare
+research workflows with [adapter development](#h133).
+
+<a id="h134"></a>
+### 2026-12-24 [research] Measuring agent research errors with auditr
+
+Can the [post-release evaluation](ledgr_roadmap.md#agent-research) detect
+a script that runs cleanly but uses today's constituents or lets a late
+filing amendment change an earlier decision? Which outcomes can independent
+checks establish from withheld fixtures, and which claims need human review?
+
+Repeat matched tasks in fresh sessions with the same model, runner, inputs
+and budget. Compare installed docs alone, improved docs, then the same docs
+with skills. Track first-attempt and eventual correctness, silent errors,
+replay, human help, time and tokens. Would a from-scratch R comparison on
+the same economic questions isolate what ledgr itself contributes? Could
+a separate inspection comparison establish whether [MCP](#h136) helps?
+
 <a id="h133"></a>
 ### 2026-12-23 [adapters] Agent-friendly extensibility
 

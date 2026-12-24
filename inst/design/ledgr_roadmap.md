@@ -856,6 +856,37 @@ open without assigning a release. Revisit shared memory on measured need.
   evidence against the current R kernel. The historical compiled sweep
   numbers cannot qualify it.
 
+<a id="agent-research"></a>
+### After v0.3.0 · Agent-assisted research
+
+**Maintainer decision, 2026-12-24.** Revive `auditr` after v0.3.0 ships.
+Use it to find where agents using ledgr produce plausible but wrong
+research and to test whether focused skills help. This work leaves the
+[scope freeze](#scope-freeze) and [inspection audit](#inspection-reporting-ux)
+unchanged. The versions below identify opportunities to test against
+available capabilities. No package release, certification or CRAN
+submission depends on this work.
+
+- **Baseline first.** Reuse the separate [auditr](https://github.com/blechturm/auditr)
+  package for versioned tasks, scripts, reports, logs and feedback. Start
+  with installed public docs and synthetic data. Have an independent
+  reviewer replay the scripts against withheld cases and check the economic
+  results. Keep artifact checks and agent feedback separate from that verdict.
+- **Pilot three or four user skills.** Version them alongside ledgr. Start
+  with recurring failures in strategy authoring, sweep selection, validation
+  or run inspection. Point to installed help and runnable examples for the
+  tested version. Compare [matched attempts](horizon.md#h134) with and
+  without skills. Fix general API and documentation problems at source.
+- **v0.3.1–v0.3.2.** Preserve the unaided [PIT adapter experiment](rfc/README.md#pit-agent-adapter).
+  Test an adapter skill separately with a fresh agent. Expand coverage only
+  where [skills](horizon.md#h135) reduce observed errors or effort without
+  sacrificing correctness.
+- **v0.3.3–v0.3.4.** Revisit a [local, read-only MCP companion](horizon.md#h136)
+  if the public inspection API can answer the questions and direct R access
+  leaves a demonstrated gap. No server implementation is scheduled.
+- **v0.4.x.** Extend the evaluation to [ML research](#ml-research) as
+  training and prediction evidence becomes available.
+
 <a id="pkgdown-alignment"></a>
 ### Post-release chore · Align pkgdown with blechturm.com
 
