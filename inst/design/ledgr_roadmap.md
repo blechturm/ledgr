@@ -14,8 +14,8 @@ reusable R functions to v0.3.0. On 2026-12-22 the maintainer
 [froze release scope](#scope-freeze) and restored the
 [package-wide inspection audit](#inspection-reporting-ux) and the
 [terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike).
-The [indicator repairs](#indicator-numerics) qualify under the correctness
-exception.
+The [indicator contract](#indicator-numerics) addresses demonstrated
+correctness defects and the maintainer's explicit adapter decisions.
 
 On 2026-12-22 the maintainer also adopted the [research sequence](#later-direction),
 [decoupled PIT fundamentals from CRAN](#pit-fundamentals-and-cran)
@@ -130,7 +130,7 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | Economic evidence | Preserve the Cut 48–50 disclosures, terminal check and settlement decision. |
 | Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, complete the [package-wide inspection and reporting audit](#inspection-reporting-ux), repair material gaps and decide the core and adapter boundary. |
 | Correctness and code review | Verify both README claims, review fold state ownership, record the [terminal publication spike verdict](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) and resolve the two [research evidence questions](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation) in M1. |
-| Certified indicators | Resolve [numerical defects in built-ins and TTR](#indicator-numerics) before integrated measurement. |
+| Indicators | Correct native calculations, verify [TTR integration and history](#indicator-numerics) and record what each committed run prepared before integrated measurement. |
 | Resource guidance | Compare ledgr with v0.2.2, verify parity and report time and memory by workload and worker count. |
 | Package teaching | Apply Diátaxis to the existing WS12 pass. Start with a recorded decision. Teach the handoff, the helper script and the personal package path. Execute the retained examples, check [documentation discovery](#teaching-scope) and pass the maintainer's cold read. |
 | Publication | Freeze product and data formats, rebuild the Sharadar lake once, rehearse and promote one certified v0.3.0 candidate. |
@@ -145,22 +145,25 @@ commitments are listed in the [dispositions](#next-release-scope-dispositions).
 <a id="indicator-numerics"></a>
 ### Indicator numerical correctness
 
-Paired sealed runs showed that observations outside a declared window
-could change a trade. A flat price also triggered a purchase against
-built-in EMA. Under [revision 46](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-46),
-resolve the [demonstrated defects](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-numerics)
-before integrated measurement and the product freeze.
+Paired sealed histories changed trades even when the advertised window
+was identical. [Cut 53](ledgr_v0_2_3_spec_packet/tickets.yml) closed on 2026-12-22
+under the [accepted contract](rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#1-decision)
+and [revision 55](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-55).
 
-- Retain [revision 45](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-45)
-  for TTR RSI, CCI, Bollinger %B and CMF. Add MFI and MACD dependency
-  inference. Preserve valid sibling outputs and strict missingness rules.
-- Correct built-in RSI and EMA, consolidate SMA and test returns as a
-  control. Require paired histories and isolated-window checks.
-- Measure and decide how to handle TTR SMA, runMean and the bounded
-  SMA variants of ATR and MACD. Record any certification changes.
+- Native RSI, EMA and SMA now follow the scalar window rules. Returns
+  remained the control.
+- TTR adapters preserve provider arithmetic. MACD readiness is corrected.
+  Fourteen formerly bounded rows and one-period WMA use eligible segment
+  history. [Paired checks](../../dev/feature_parity/evidence/ldg3390/README.md)
+  compare each history with its own reference, including validity.
+- Adapters refuse stale provider versions and all forms of DPO, SAR and
+  ZigZag. Causal custom definitions remain available.
+- Store 132 records the calculation and history rules used by each
+  committed run. WS11 makes this evidence discoverable without loading
+  the provider. WS12 teaches its limits.
 
-Keep optional dependencies and the single fold. Catalogue expansion and
-general certification tooling remain [v0.3.1 work](#indicator-coverage).
+WS3 and WS9 retain integrated measurement. New functions and general
+certification tooling remain [v0.3.1 work](#indicator-coverage).
 
 ### Research UX completion
 
@@ -328,7 +331,7 @@ reader paths. The original evidence and rejected alternatives still apply.
     [Reassess it after release](#provider-partnerships).
     Further [package boundaries](horizon.md#h120) stay open.
   - <a id="c10-indicators"></a>**C10 case study, 2026-12-22.** Keep the
-    certified TTR and talib adapters in ledgr core. Both backends remain
+    verified TTR and talib adapters in ledgr core. Both backends remain
     optional. Record this placement in the boundary ADR using the
     [feature-engine case study](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#c10-indicators).
     Measure the public surface, private coupling and maintenance cost against
@@ -470,6 +473,7 @@ commitment above.
 | [Package teaching](#teaching-scope) | Revision 40 blog migration deadline (2026-12-22) | superseded | [Revision 44](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44) retains the documentation checks and separates external publishing from certification. |
 | [Certified TTR corrections](#ttr-corrections) | Four existing families (2026-12-22) | amended | [Revision 45](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-45) admits demonstrated defects under the freeze. The shared framework follows in v0.3.1. |
 | [Indicator numerical correctness](#indicator-numerics) | Revision 45 adapter-only scope (2026-12-22) | amended | [Revision 46](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-46) retains the original repairs and adds the built-in and TTR findings. |
+| [External indicator contract](rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#12-authority-changes) | Revisions 45–46 and v0.3.1 adapter checks (2026-12-22) | amended | [Revision 55](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-55) withdraws local provider repairs and fixed trade outcomes. Retain the cases, native corrections and MACD readiness. Verify adapter integration and record the calculation used. |
 
 The [2026-12-20 horizon audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
 records the remaining questions and the evidence for retiring earlier
@@ -636,18 +640,19 @@ at least one form qualifies. The planned totals include earlier rows.
 
 | Stage | TTR | talib | Scope |
 | --- | ---: | ---: | --- |
-| Current catalogue | 18 | 0 | Retain the [v0.3.0 corrections](#ttr-corrections) as regression cases. |
+| Current catalogue | 18 | 0 | Retain the [native regressions, MACD readiness and reclassification witnesses](#indicator-numerics). |
 | First v0.3.1 batch | 33 | 84 | Add 15 TTR functions and 84 talib candidates, including all seven in issue #2. |
 | Further coverage if capacity allows | 40 | 139 | Add 7 and 55 respectively after checking field mappings, outputs and short segments. |
 
-In v0.3.1, generalise the numerical regressions into a [shared certification
-framework](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-certification).
-Cover built-ins, TTR and talib. Generate tests for causality, independence
-from older history, valid domains and agreement with the reference.
-Add sampled debug comparisons and document each form's numerical
-conventions. Require applicable checks before admitting a row. The counts
-are candidates. The framework and coverage targets remain independent
-of the PIT release gate.
+In v0.3.1 apply the [amended verification rules](rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#12-authority-changes)
+to the [shared framework](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-certification).
+Check causality, readiness, recovery and execution for every row. Built-ins
+retain domain and mathematical checks. For TTR and talib, compare with the
+provider on the eligible segment or the isolated window as declared.
+Require a recorded basis and exact ordinary and minimum-period checks
+before promising bounded history. Preserve the WMA split. Keep sampled
+debug comparisons to native and bounded adapter rows. The counts are
+candidates. Coverage and tooling remain independent of the PIT release gate.
 
 The [feature-engine amendment](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-coverage)
 covers catalogue consolidation, certification and generated reference

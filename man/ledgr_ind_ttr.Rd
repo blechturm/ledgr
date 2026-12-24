@@ -34,7 +34,7 @@ from the TTR function, explicit arguments, and output column.}
 \item{requires_bars}{Explicit warmup length. Required for unknown TTR
 functions. For known functions this is inferred from explicit arguments.}
 
-\item{stable_after}{First stable row. Defaults to \code{requires_bars}.}
+\item{stable_after}{First eligible row, which can still be missing. Defaults to \code{requires_bars}.}
 
 \item{history_class}{Optional history class for a TTR form that is not a
 registered package catalogue row. Registered forms take their class from
@@ -63,12 +63,31 @@ functions where you want several outputs, prefer
 \code{ledgr_ind_ttr_outputs()}.
 }
 \details{
-Registered TTR forms are catalogued per function, selected output
-and algorithm-changing argument (for example \code{maType} or \code{wilder}). Each
-row declares its history class, required bar fields and dependency width
-and is certified by package tests. Any other argument combination, or a
-\code{requires_bars} that differs from the catalogue width, is an unregistered
-form that follows the custom-definition rules of \code{\link[=ledgr_indicator]{ledgr_indicator()}}.
+Registered forms declare their required fields, carry policy and
+history by function, output and arguments. Other forms, including a changed
+\code{requires_bars}, follow the custom rules of \code{\link[=ledgr_indicator]{ledgr_indicator()}}. Verification
+checks input selection and agreement with TTR. It does not establish that
+a provider formula is correct or that all versions agree.
+
+Each period has minimum 1. MACD uses \code{max(nFast, nSlow) + nSig - 1} for
+all outputs in either order. For history-dependent forms this is a readiness
+minimum. Earlier bars in the same available segment can affect the value.
+A gap in required inputs or an inactive interval restarts the segment.
+This includes SMA, runMean, EMA, RSI, MACD, BBands, CCI, MFI, CMF,
+the ATR \code{atr} column and WMA at period 1. The first ready value can be
+missing. An ordinary \code{NA} is calculation-invalid. A post-warmup \code{NaN} or
+infinity stops preparation.
+
+Bounded forms use a fixed window. ATR's other columns use the current bar
+and previous close. ROC and momentum use a pair of closes. Aroon uses the
+positions of extrema over \code{n + 1} rows and DonchianChannel uses window
+extremes. For runSD, runVar, runMAD and WMA from period 2 the bounded
+claim rests on comparisons with isolated TTR windows alone.
+
+Both constructors refuse DPO, SAR and ZigZag because they can use future
+bars. Use \code{\link[=ledgr_indicator]{ledgr_indicator()}} for an explicitly causal calculation.
+A concrete adapter records the TTR version at resolution. Rebuild the
+definition after changing TTR versions before calculating again.
 }
 \section{Articles}{
 

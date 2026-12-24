@@ -1,0 +1,15 @@
+"pkg","tag","f","mode","at","raw","pulse","callbacks","status","first_after_gap","fills"
+"TTR","flow15","MFI","segment",60,"26.666666666666671","26.666666666666671",80,"ran",NA,0
+"TTR","flow15","MFI","window",60,"50","50",80,"ran",NA,0
+"TTR","flow8","MFI","segment",60,"168.42105263157896","168.42105263157896",80,"ran",NA,2
+"TTR","flow8","MFI","window",60,"50","50",80,"ran",NA,0
+"TTR","quiet","CMF","segment",60,"-Inf","unseen",0,"ledgr_invalid_feature_output",NA,NA
+"TTR","quiet","CMF","window",60,"NaN","unseen",0,"ledgr_invalid_feature_output",NA,NA
+"TTR","quiet","CCI","segment",60,"66.6666666666667","66.6666666666667",80,"ran",NA,2
+"TTR","quiet","CCI","window",60,"-66.666666666666657","-66.666666666666657",80,"ran",NA,0
+"TTR","gap","MFI","segment",60,"54.329948521767321","54.329948521767321",80,"ran",15,0
+"TTR","gap","MFI","window",60,"54.329948521767321","54.329948521767321",80,"ran",15,0
+"TTR","tie1","BBands","segment",80,"-Inf","unseen",0,"ledgr_invalid_feature_output",NA,NA
+"TTR","tie1","BBands","window",80,"NaN","unseen",0,"ledgr_invalid_feature_output",NA,NA
+"TTR","tie2","BBands","segment",80,"Inf","unseen",0,"ledgr_invalid_feature_output",NA,NA
+"TTR","tie2","BBands","window",80,"NaN","unseen",0,"ledgr_invalid_feature_output",NA,NA

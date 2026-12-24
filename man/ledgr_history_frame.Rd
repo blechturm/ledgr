@@ -84,7 +84,7 @@ volume never carries. The ordinary wide result records compact carried
 counts per instrument. The explicit long diagnostic layout adds cell
 evidence from the feature preparation: \code{calculated}
 means the required inputs were admitted, \code{ready} that the cell reached its
-segment's first-valid row, and \code{calculation_valid} a ready, finite value.
+segment's first eligible row, and \code{calculation_valid} a ready, finite value.
 A cell whose own required input was carried is \code{input_carried}; a value
 carried from an earlier valid cell is \code{output_carried}, with that cell's
 source time and age. \code{missing_reason} separates \code{not_ready} (warm-up or

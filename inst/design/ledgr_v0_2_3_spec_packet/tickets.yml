@@ -11519,6 +11519,137 @@ cuts:
       registry, package archival, shared draws or transport redesign. Keep
       H122-H125 parked. WS9 retains integrated timings, WS12 wider teaching,
       WS13 independent installed handoff and release-only terminal check.
+  - id: 53
+    name: "Correct native indicators and record the provider calculations used by each run"
+    cut: "2026-12-22"
+    status: "closed"
+    closeout: >-
+      The maintainer accepted the [WS95 review](ws95_close_review.md)
+      and closed Cut 53 on 2026-12-22. All seven tickets are complete.
+      [Integrated evidence](../../../dev/feature_parity/evidence/ldg3390/README.md)
+      reconciles all 319 differences against independent references.
+      Calculation identities changed as recorded in LDG-3390. Sealed
+      snapshot identity is unchanged. Store 132 records actual preparation
+      outside economic identity and refuses older formats. WS11 owns
+      public inspection, WS3 and WS9 integrated cost measurement, WS12
+      broader teaching and WS13 independent verification.
+    review_accounting: >-
+      Nine independent Codex verdicts over seven completed tickets
+      (1.286, measured only). Two cut reviews and 1, 1, 3, 1 and 1 for
+      WS91 through WS95 respectively. No dropped tickets or own-session
+      verdicts. Exclude separate RFC and spike reviews. Cut review changed
+      opening, recovery and identity coverage. WS93 corrected conflicting
+      saved histories in two rounds. WS95 resolved F1 within its review.
+    revision: "3, accepted against 24299fa7 on release/v0.3.0"
+    accepted: "2026-12-22 by the maintainer after the focused independent review. Start with WS91."
+    workstreams: [91, 92, 93, 94, 95]
+    authority: >-
+      [Macro revision 55](macro_plan.md#revision-55) amends revisions 45 and 46.
+      [Accepted synthesis revision 3](../rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md)
+      Sections 4-10, 12 and 14, with
+      [D1-D2](../rfc/rfc_external_indicator_contract_v0_2_3_maintainer_decisions.md),
+      [D3-D4](../rfc/rfc_external_indicator_contract_v0_2_3_maintainer_decisions_v2.md),
+      [P1-P3](../rfc/rfc_external_indicator_contract_v0_2_3_maintainer_decisions_v3.md)
+      and [D5-D6](../rfc/rfc_external_indicator_contract_v0_2_3_maintainer_decisions_v4.md).
+      Retain the [numerical amendment](../rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-numerics)
+      only as reconciled in Section 12. See the [rule groups](../decisions.md#external-indicator-contract),
+      [strict features](../contracts.md#contract-context-strict-features),
+      [feature path](../contracts.md#contract-context-feature-path),
+      [identity](../contracts.md#contract-execution-identity),
+      [fold evidence](../contracts.md#contract-persistence-fold-evidence),
+      [completion evidence](../contracts.md#contract-persistence-completion-evidence)
+      and [publication recovery](../contracts.md#contract-result-reconstruction).
+    evidence: >-
+      [Live probe](../../../dev/spikes/indicator_numerics/probe_findings.md),
+      [initial rolling study](../../../dev/spikes/indicator_numerics/README.md),
+      [independent reproduction](../../../dev/spikes/indicator_numerics/review.md),
+      [unchanged-base measurements](cut53_baseline.md),
+      [behaviour](../../../dev/spikes/external_indicator_behaviour/README.md),
+      [execution](../../../dev/spikes/external_indicator_execution/README.md),
+      [reviewed rolling study](../../../dev/spikes/external_indicator_rolling/review.md),
+      [Stage 4](../../../dev/spikes/external_indicator_contract/probe_findings.md),
+      [sealed RSI and stale TTR](../rfc/rfc_external_indicator_contract_v0_2_3_final_review.md),
+      [sealed WMA](../rfc/rfc_external_indicator_contract_v0_2_3_final_review_v2.md)
+      and [minimum periods, cost and history](../rfc/rfc_external_indicator_contract_v0_2_3_final_review_v3.md).
+      Older bars can change fills. The local reducer experiment selects no
+      product algorithm. Never round a signal or pin a provider residual.
+    baseline_review: >-
+      The rule 11 baseline caught all eight applicable faults. The separate
+      original study review reproduced all three CSVs and caught the gutted
+      path. Name the reviewer in any freeze commit.
+    baseline_limits: >-
+      The diagnostic observer and matched prices ran only in scratch.
+      WS91 must cover rebuild_coverage.R as well as runner.R and identity.R.
+      Preserve the original checker on the historical pair. Identical current
+      arms otherwise fail the pin's 52 refusal classes and 48 routes. For
+      unrounded pairs use the frozen structural fields from the two existing
+      records with declarations off as in [the baseline](cut53_baseline.md).
+      Never derive expectations from candidate output. Retain the refusal
+      and missing-evidence controls and both identity modes. A version-only
+      probe verified old-cache refusal within format 131. WS95 repeats
+      both arms for costs, with fragmented histories on declared sessions
+      and a missing-bar refusal on the rectangular bar-native clock
+      (R/history-substrate.R:94-111). No timing or memory certification here.
+    cut_review: >-
+      Round 1, fresh Codex, CHANGES_REQUIRED on revision 2 in
+      [cut_review_53.md](cut_review_53.md). The maintainer accepted the
+      framing and F1-F3 on 2026-12-22. Revision 3 assigns the opening-event
+      correction to WS93, recovery evidence to WS94 and separate identity
+      controls to WS91 and WS95. Round 2, fresh Codex, PASS on
+      revision 3. Focused Type 1 and Type 2 re-review found F1-F3 covered
+      with no new findings. The maintainer accepted the framing, verdict
+      and revision 3 on 2026-12-22. No product correction is claimed.
+    proposed_decisions: >-
+      Apply Section 15 defaults as assigned below. Keep flat native RSI at
+      100. Use a second WMA catalogue variant and retain the other periods.
+      Recognize adapter functions during existing certification. Use
+      ledgr_indicator_provider_version_mismatch for stale versions. Write a
+      small run-keyed feature table outside config_json after preparation.
+      Keep the existing NaN refusal class. Add instrument and first session
+      only where segment coordinates are already available without another
+      pass. Fix empty optional argument handling in the same constructor work.
+      No translation of definitions or stores from older builds.
+    sequencing: >-
+      Serial WS91 (3386), WS92 (3387), WS93 (3388, 3389, 3391),
+      WS94 (3392), WS95 (3390). Preserve the original ticket numbers.
+      Dependencies determine order. Each workstream needs accepted independent
+      Type 1 close review before the next or closure. Challenge the inputs,
+      revert a representative defect, inspect the seven optimization shapes
+      and explain each expectation change. Design concerns return NEEDS_TYPE_2.
+      Third correction to maintainer. Record verdicts once without gating
+      the ratio. Complete before stage C and the product and format freeze.
+    comparison: >-
+      On the same runtime with output carry off, alter and delete only earlier
+      inputs. For every retained bounded row require exact window value and
+      validity, using scalar R for native and an isolated provider call for
+      adapters. For a provider series compare with its own eligible segment
+      since the last restart. Independently build expected inputs, treated
+      when eligible and raw when excluded. Append future bars and compare
+      the entire shared prefix. Check both clocks, gaps, input and output
+      carry, recovery, singles, bundles, caches, readiness, decisions and
+      fills. A new bounded counterexample stops work for explicit maintainer
+      disposition with the witness. Never relax, withdraw or relabel silently.
+    identity: >-
+      Keep snapshot content and hashes unchanged. Expect a new feature engine
+      hash. Bind affected helpers and update the census. Native RSI and EMA
+      add an integer calculation revision in params. Native SMA changes through
+      its emitted series function. No TTR token. Check both clocks and aliases.
+      Changed MACD widths and rebuilt provider versions change both clocks'
+      fingerprints and config identities. Class alone affects declared-session
+      identity only. The preparation record stays outside economic identity.
+      Bump experiment-store schema 131 to 132 with the format fingerprint.
+      Refuse old stores with ledgr_store_rebuild_required. No migration,
+      fallback reader or compatibility argument. Develop on fresh fixtures.
+    release_impact: >-
+      Product tests, contracts, calculation identity, stored format, reference,
+      examples, teaching, NEWS and performance evidence. New refusals cover
+      stale versions and known non-causal TTR names. Restore zero events
+      on preparation refusal with opening positions. Record actual feature
+      choices before strategy entry. No new dependency, strategy API, execution
+      mode, validator policy, provider arithmetic repair, per-window production
+      comparison or new indicator function. WS11 owns discovery and the reader,
+      WS12 wider teaching and WS13 independent evidence. Rule 16 applies.
+      WS3 and WS9 retain integrated measurement. Upstream filing is separate.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -13192,6 +13323,77 @@ workstreams:
       R3 measured both composed examples on the installed builds.
       R4 landed the evidence and review in 1b49b7b6, with final
       accounting in this cut's closeout. No engine change or retry.
+  - id: 91
+    name: "Restore the feature comparison on today's inputs"
+    cut: 53
+    status: "complete"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3386", reason: "Verify both baselines, fault sensitivity and the separate returns payloads and old store before native identities change."}
+    close_review: >-
+      Fresh Codex Type 1 PASS, no findings. Independently verified both
+      comparisons, a perturbed value, identities, returns fixtures and
+      the extracted store. The maintainer directed progression to WS92
+      after the Codex-drafted brief and verdict were reported.
+  - id: 92
+    name: "Make native indicator preparation agree with the scalar rules"
+    cut: 53
+    status: "complete"
+    depends_on_workstream: 91
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3387", reason: "Revert each native correction independently and check real trades, the returns control and identity."}
+    close_review: >-
+      Fresh Codex Type 1 PASS, no findings. Independently checked 23,177
+      windows, four reversions, fills, alias and reuse controls, census,
+      counts, all 165 differences and the seven optimization shapes.
+      The maintainer accepted the review and WS92 on 2026-12-22.
+  - id: 93
+    name: "Verify TTR history, readiness and admission"
+    cut: 53
+    status: "complete"
+    depends_on_workstream: 92
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3391", reason: "Check provider history, minimum periods, restart and refusals, including atomic opening publication after successful preparation and zero events on refusal."}
+    close_review: >-
+      Codex Type 1 PASS after two corrections. Codex drafted
+      the brief asking whether WS93 meets the accepted card and whether
+      its inputs and evidence are sound. Initial review and first focused
+      review both required changes for one history contradiction across
+      inspection and execution. Saved SMA and explicit-width MACD could
+      cause trades after inactivity. The final focused review verified
+      both refusals and rebuilds, a genuine custom width, all 107 current
+      cases and both fingerprints for 39 conflicting and 68 unchanged
+      saved cases. The initial reviewer also reproduced the offline
+      screen, reverted the MACD resolver and checked the seven shapes.
+      The maintainer accepted the framing and WS93 on 2026-12-22.
+  - id: 94
+    name: "Record the features prepared for a committed run"
+    cut: 53
+    status: "complete"
+    depends_on_workstream: 93
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3392", reason: "Check actual preparation choices across fresh attempts, terminal repeats, publication recovery and reopening with TTR absent."}
+    close_review: >-
+      Codex Type 1 PASS, no findings. Codex drafted the brief
+      asking whether WS94 meets the accepted card and whether its inputs
+      and evidence are sound. The independent reviewer reproduced the
+      provider-free copy check and 1,271 expectations, verified interrupted
+      INCOMPLETE publication at both entry points from both statuses,
+      checked the schema delta and seven optimization shapes, and reverted
+      attempt cleanup to expose stale evidence and a failed restart.
+      The maintainer accepted the framing and WS94 on 2026-12-22.
+  - id: 95
+    name: "Verify indicator decisions and release evidence across paths"
+    cut: 53
+    status: "complete"
+    depends_on_workstream: 94
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3390, before cut close", reason: "Verify each form and the separate engine, definition and store controls, costs and public explanation against the complete candidate."}
+    close_review: >-
+      [Independent Codex Type 1 PASS](ws95_close_review.md). Verified
+      the corrected distinction between provider versions at resolution
+      and registration. The maintainer accepted the Codex-drafted framing,
+      the resolution of F1 and WS95 on 2026-12-22.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -25256,3 +25458,418 @@ tickets:
         or H1 retry. Evidence commit 1b49b7b6 and Cut 52 review accounting
         complete R4. Earlier open items retain their original dispositions
         at measurement time. Cut 52 closeout records the final decisions.
+  - id: "LDG-3386"
+    title: "Recover the parity and reuse witnesses without changing their meaning"
+    workstream: 91
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      Limit changes to dev/feature_parity and evidence. Move history and
+      entry recording outside strategies using calling handlers (corpus.R:324,
+      runner.R:584, rebuild_coverage.R:44, identity.R:155). Preserve the historical
+      arm and add the matched Cut 44 input control. Keep the unrounded
+      base-to-candidate lane and the original unmatched differences.
+      No admission exception or output rounding.
+    acceptance:
+      - >-
+        On d5b3a151 show observer equivalence with no declarations.
+        Against 24299fa7 account for ten history, two precompute and six
+        refusal digest differences on exact prices. Match the historical
+        seal by rounding only the two current fixtures' incoming OHLC
+        to eight decimals. Retain all 694 cases, 52 prior declarations,
+        refusal classes, fields, call counts and absence of writes.
+      - >-
+        Save full-precision base observations, identities, precompute
+        and census. Unchanged-engine reuse must match fresh. Reproduce
+        checker sensitivity including missing evidence, perturbed
+        calculations and lost refusal observations. Preserve fault controls
+        and the comparison population. No blanket digest replacement.
+      - >-
+        Before WS92 retain the closed format-131 store with its run and
+        sweep and, separately, a serialized returns-only precompute per
+        clock from 24299fa7. Use ledgr_ind_returns(1L), a fixed grid and
+        full-precision fixtures. Record inputs, snapshot hash, universe,
+        clock, history policy, range, grid, fingerprints and engine version
+        so WS95 can recreate the same comparison on fresh stores. Prove
+        reuse on independently sealed matching fixtures equals fresh
+        preparation. Keep the existing SMA-containing payload, both identity
+        checker modes and their controls on compatible pairs. Do not require
+        the whole identity set to agree across the cut.
+    evidence:
+      - >-
+        [Comparisons](../../../dev/feature_parity/evidence/ldg3386/COMMANDS.md)
+        on d5b3a151 and 24299fa7. Identical pin bytes without declarations.
+        All 694 cases pass with the matched inputs and 52 frozen declarations.
+        Full prices retain exactly the 10 history, 2 precompute and 6 refusal
+        differences. Both clocks confirm zero refused entries and no writes
+        by refused sweeps or precomputes.
+      - >-
+        [Checks](../../../dev/feature_parity/evidence/ldg3386/checks.txt)
+        and [faults](../../../dev/feature_parity/evidence/ldg3386/faults.csv).
+        Independent full repeats agree on all 12,051 rows. Both comparisons
+        detect altered or missing observations. Eight applicable faults caught,
+        385 count cells checked and 328 census rows retained. Both identity
+        modes and controls pass within format 131.
+      - >-
+        [Returns inputs](../../../dev/feature_parity/evidence/ldg3386/returns.csv),
+        both serialized payloads, the mixed SMA payload and the closed store
+        are saved together. Reopened the extracted run and sweep. Fresh and
+        reused results match at 30 and 24 entries. Feature and simulated
+        engine mismatches refuse before entry. WS95 owns the actual engine
+        change and separate format-131 refusal.
+  - id: "LDG-3387"
+    title: "Remove native RSI, EMA and SMA arithmetic drift"
+    workstream: 92
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3386"]
+    scope: >-
+      First add failing permanent topic cases from the amendment and probe.
+      Compute gains and losses from the window only. Match scalar EMA's
+      order in a vectorized recurrence over offsets and preserve constants
+      exactly in both paths. Share the existing strict SMA calculation
+      (R/features-engine.R:272-286). Update affected bindings and evidence.
+      Bind integer calculation revisions in native RSI and EMA params.
+      Native SMA changes through its series function. Keep flat RSI at 100.
+    acceptance:
+      - >-
+        Changing bar 39 alone leaves both RSI(14) results exactly 50
+        and zero fills for RSI > 50. Cover gain-only, loss-only and
+        no-move windows. Native EMA(10) equals constant 100 and 100.10
+        with no purchase for close > EMA. Verify nonconstant controls
+        including a real cross, one-period and short inputs.
+      - >-
+        Scalar, raw series and actual prepared cells agree exactly on
+        the corrected rules, including strict SMA ties. Test prefixes,
+        suffixes and readiness. Returns and custom lookalikes unchanged.
+        Verify changed fingerprints and config hashes on both clocks under
+        aliases. Keep the returns fingerprint unchanged. Check seed 37's
+        decision against the scalar mean of stored doubles on this runtime,
+        retaining constant and integer ties without a portable fill pin.
+        Record the affected fingerprint and engine comparisons.
+    evidence:
+      - >-
+        [Strict-feature cases](../../../tests/testthat/test-context-strict-features.R)
+        on both clocks. Both RSI values equal 50 and both constant EMA
+        prices hold, with no fills on those instruments. A genuine cross
+        trades. Short inputs, period one, flat and directional changes
+        pass. Each independent reversion fails the new cases.
+      - >-
+        [Window, identity and engine results](../../../dev/feature_parity/evidence/ldg3387/README.md).
+        Scalar checks, readiness, earlier and later inputs, the stored
+        seed-37 mean and alias controls pass. Only the corrected native
+        forms change emitted identities. The census and counts pass.
+        Retained 165 observation differences by case and component for
+        WS95 without changing historical expectations.
+  - id: "LDG-3388"
+    title: "Verify TTR history and retain the provider's calculation"
+    workstream: 93
+    status: "complete"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3387"]
+    scope: >-
+      First run the widened offline comparisons on the unchanged catalogue.
+      Gather counterexamples together before reclassification. Retain dated
+      failures. Stop for disposition of any new contradiction. Extend shared
+      test-context-ttr-adapter cases, with the basis and minimum periods beside
+      them and in reference help. Apply synthesis Sections 5 and 9 in the
+      existing lookup and segment path. Never mask or recompute provider values.
+    acceptance:
+      - >-
+        Move SMA, non-cumulative runMean, three SMA MACD outputs, four default
+        BBands outputs, default CCI, MFI, CMF, SMA ATR atr and SMA RSI to
+        history_dependent. Keep SMA RSI at n + 1 and excluded carry. Split
+        WMA using a second variant selected by period value at resolution.
+        Both 1 and 1L keep ttr_wma_1, one required close, eligible carry and
+        default stable_after 1. Periods >= 2 remain bounded. Verify 18 bounded
+        and 27 history-dependent rows across 18 functions, unchanged IDs,
+        other widths and carry families, aliases, parameter resolution,
+        contradiction refusals and custom treatment of non-catalogue forms.
+      - >-
+        Record each retained basis or explicitly state reliance on shared
+        checks only. Include Stage 4, Spike 3 ties, sealed RSI (both OHLC
+        variants) and WMA pairs, flat after movement and an offset coprime
+        to width. Compare older-input changes and deletion, full common
+        prefixes, ordinary and minimum periods per N2. Exercise WMA(1) and
+        WMA(2) at the first two positions, missing inputs, recovery, terminal
+        and nonterminal inactive intervals. Check gap restarts against fresh
+        segments, short inputs, input and output carry, ready and valid planes,
+        used_before_window and public selection counts in wide and long reads.
+      - >-
+        Compare every variant and output to direct TTR on independently
+        selected inputs, including sibling outputs and bundles. Keep raw
+        post-warmup NaN and infinity visible to the refusal check. Ordinary
+        NA is ready and invalid with calculation_non_finite. Preserve the
+        existing ordinary tests. Include flat, zero-volume and CCI, runSD
+        and runVar minimum cases without pinning a provider convention.
+        Where coordinates already exist, name instrument and first offending
+        session on NaN refusal without a new pass. Otherwise retain the
+        current message and document why. A wrong column, history or
+        classification must fail the checks.
+    evidence:
+      - >-
+        [Catalogue](../../../R/indicator-ttr.R) records the fourteen moves
+        and WMA period split. The engine census replacement proof passed
+        for 163 bound and 166 excluded helpers.
+      - >-
+        [Screen and candidate checks](../../../dev/feature_parity/evidence/ldg3388/README.md).
+        All 264 retained bounded comparisons matched. Preserved older-input
+        witnesses and short MACD failures. Sealed RSI and WMA decisions
+        and fills match each history's own provider call. The [TTR reference](../../../man/ledgr_ind_ttr.Rd)
+        records the basis and limits.
+      - >-
+        [Adapter cases](../../../tests/testthat/test-context-ttr-adapter.R)
+        verify 45 rows, minimum periods, sibling outputs, missingness,
+        carry and recovery. NaN errors name the instrument and first
+        offending session using the segment's existing row index.
+  - id: "LDG-3389"
+    title: "Correct MACD readiness for both period orders"
+    workstream: 93
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3388"]
+    scope: >-
+      Update the public warmup rule, resolver and catalogue together
+      (R/indicator-ttr.R:28,739-741,1069-1072). Preserve argument order,
+      provider arithmetic and the ledgr histogram derivation macd minus
+      signal. Use max(nFast,nSlow) + nSig - 1 as the common input and
+      readiness minimum for inferred widths. Both smoothings use segment history.
+    acceptance:
+      - >-
+        Require 34 bars for (26,12,9) on all outputs under both smoothings.
+        Keep the bar-40 pair and signal < 5 rule. Check values, decisions
+        and fills against each history's own provider call. The original
+        fill pair is descriptive. No independence claim beyond 34 bars.
+        Check ordinary, equal, reversed and short periods, short segments,
+        each minimum period independently, invalid and overflowing widths,
+        both percent settings, explicit widths, bundles and resolved sweeps.
+    evidence:
+      - >-
+        [MACD and resolved sweep cases](../../../tests/testthat/test-context-ttr-adapter.R).
+        Both period orders, both smoothings, both percent settings,
+        equal and short periods, overrides, refusals and bundles agree.
+        The reversed pair waits 34 bars. The bar-40 change and bar-60
+        decision use direct TTR for each history, including actual fills.
+  - id: "LDG-3391"
+    title: "Refuse stale and non-causal adapters and keep refused preparations free of opening events"
+    workstream: 93
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3389"]
+    scope: >-
+      Apply P1, P2 and N1 at existing construction and certification points.
+      Recognize adapter-built definitions from the adapter's own functions
+      during candidate matching, never from ID or provider-shaped params.
+      No added provider call or classification pass. Preserve a hand-written
+      indicator's custom contract and sampled checks. Handle empty optional
+      argument names for an otherwise valid unregistered function.
+      Correct the confirmed [opening event defect](cut53_baseline.md#opening-position-counterexample)
+      on the shared durable preparation path (R/backtest-runner.R:485-542,
+      R/run-resume.R:13-54). Retain registration, trust checks and terminal
+      recovery. Keep attempt replacement atomic and publish opening postings
+      and anchors together only for successful preparation, before the fold.
+      No extra preparation pass or special case for TTR.
+    acceptance:
+      - >-
+        After name resolution and before any provider calculation or
+        parameterized return, both constructors refuse every DPO, SAR and
+        ZigZag form. Check case aliases, explicit defaults, no optional
+        arguments, alternate arguments, saved definitions and attempted
+        fallback. Explain the explicit causal custom route. Keep the sealed
+        prefix witnesses and an allowed control.
+      - >-
+        Record version at concrete resolution. A stale version raises
+        ledgr_indicator_provider_version_mismatch naming feature and both
+        versions before strategy entry. No rewritten version or fall-through
+        to custom. Check declared-session admission with no run and later
+        preparation on both clocks with a registered durable run FAILED
+        and no strategy call, events or equity. Cover factories, unresolved
+        parameters, sweep, precompute and pulse inspection. Retain no writes
+        for refused sweeps and precompute, and ledgr_missing_optional_dependency
+        for missing TTR. Verify a rebuilt definition has new identity and a
+        custom lookalike is unaffected. Test an older serialized definition
+        without adding compatibility handling.
+      - >-
+        Retain cash controls. On both clocks add one AAA share at basis 10.
+        Check a first post-registration refusal and same-ID retry, including
+        the existing lookahead witness and a stale adapter reaching preparation.
+        Require the original condition, FAILED, zero strategy entries, ledger
+        events, opening anchors and equity. A fresh attempt that refuses
+        preparation must leave no output from an earlier failed fold. Use
+        a transient preparation refusal to prove same-ID recovery without
+        changing config. Compare with a clean success, including exactly one
+        opening posting and matching anchor for this holding. Check rollback
+        on a failed replacement, and retain the separate later fill-write
+        failure and retry test (test-fold-accounting.R:532-568).
+    evidence:
+      - >-
+        [Constructor checks](../../../tests/testthat/test-context-ttr-adapter.R)
+        verify both constructors refuse DPO, SAR and ZigZag before
+        deferral or provider calculation.
+      - >-
+        [Saved definitions](../../../dev/feature_parity/evidence/ldg3388/saved.R)
+        from WS92 refuse the three non-causal names, an injected version
+        mismatch and missing TTR. Incompatible catalogue claims refuse
+        consistently under both fingerprints. Unchanged WMA(2) resolves.
+      - >-
+        [Preparation, retry and rollback](../../../tests/testthat/test-context-feature-path.R)
+        on both clocks with cash and one-share controls. No events,
+        anchors, equity or strategy entry on refusal. Successful recovery
+        matches clean success. A failed anchor write preserves the prior
+        attempt. Refused precompute and sweep leave every table unchanged.
+  - id: "LDG-3392"
+    title: "Persist the actual feature choices of a committed run"
+    workstream: 94
+    status: "complete"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3391"]
+    scope: >-
+      Capture the existing preparation classification and write one small
+      table in the same store keyed by run and resolved feature ID, once
+      after successful preparation and before the first pulse. Reuse config
+      and provenance. Do not retain declaration origins, display text,
+      per-pulse values or extra sweep records. No second certification,
+      provider invocation, public reader or duplicate execution path.
+    acceptance:
+      - >-
+        On both clocks recover actual kind (native, verified adapter or
+        custom), effective history, required fields and input carry. Resolve
+        ID, fingerprint, parameters, selected output, period, readiness,
+        policy, requested version and installed environment from the
+        combined records. Distinguish attested facts from author claims.
+        Check aliases, custom lookalikes, ttr_wma_1, saved definitions and
+        an experiment with no features. The stored choice must match
+        preparation. Reopen a closed copy in a fresh process with TTR
+        absent from all library paths. Verify absence and recover the same
+        record without executing strategy or provider code. No claim about
+        signals consulted.
+      - >-
+        On an admitted fresh attempt without committed completion, clear
+        obsolete evidence with the prior attempt, replace it on successful
+        preparation and leave none on refusal. Extend the WS93 nonzero
+        opening tests through failure after a pulse, refusal and successful
+        restart. Verify config identity excludes the record, current format
+        and fingerprint change, old stores refuse, snapshot hashes stay
+        fixed and the portable single-file workflow survives.
+      - >-
+        With a resolved feature, preserve the original rows exactly and
+        skip preparation on matching DONE and achieved INCOMPLETE repeats
+        and on publication-only recovery from FAILED or RUNNING with valid
+        committed completion. Check both recovery entry points, including
+        failed publication and retry. Observe preparation directly, since
+        factories or parameters may resolve before registration. A changed
+        config under the same ID refuses with ledgr_run_hash_mismatch.
+        Extend test-persistence-completion-evidence.R:32-60 and
+        test-persistence-telemetry-and-recovery.R:38-79.
+    evidence:
+      - >-
+        [Both clocks and portable copy](../../../dev/feature_parity/evidence/ldg3392/README.md).
+        Verified concrete IDs, author claims, first-pulse visibility and
+        reopening without TTR. No records for empty runs or sweeps.
+        Matched preparation, classification and provider counts.
+      - >-
+        [Attempt replacement](../../../tests/testthat/test-context-feature-path.R)
+        verified refused and replaced attempts and rollback. Identical
+        snapshot and config hashes, changed engine and format fingerprint,
+        schema 131 refused without mutation. The 329-helper census passed.
+      - >-
+        [Terminal repeats](../../../tests/testthat/test-persistence-completion-evidence.R)
+        and [publication recovery](../../../tests/testthat/test-persistence-telemetry-and-recovery.R)
+        preserve records on both terminal statuses and both recovery
+        entries from FAILED and RUNNING. Across WS94, debug-on topic runs
+        passed 5,112 expectations without warnings or skips.
+  - id: "LDG-3390"
+    title: "Verify identities, decisions, preparation costs and release teaching"
+    workstream: 95
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3392"]
+    scope: >-
+      Close on the complete candidate. Retain observations and per-form
+      dispositions under synthesis Sections 5-10. Explain each approved
+      difference by case and component, with independent expected values
+      and a failing control. No global repin, new tolerance or provider
+      repair. Record the N1 refusal outcomes and N2 minimum-period evidence.
+    acceptance:
+      - >-
+        On both clocks take the sealed witnesses through run, sweep,
+        explicit precompute, validated reuse and pulse inspection after
+        reopening. Compare values, readiness, validity, applicable targets
+        and fills against the correct reference. Rerun parity, catalogue,
+        fault and binding checks. Test stale-version refusal separately
+        from cache validation. Check completed-ID return, fresh reuse and
+        current-format stored run and sweep reads.
+      - >-
+        On both clocks use WS91's unmodified returns payload against a
+        freshly sealed matching format-132 fixture. Prove the snapshot,
+        definition, clock, history, range, universe and grid still match
+        and the engine differs. Expect ledgr_precomputed_engine_mismatch
+        before strategy entry. With the same current engine and grid,
+        change only the returns period and expect ledgr_precomputed_feature_mismatch
+        before entry. Verify matching reuse against fresh results. In a
+        separate check require ledgr_store_rebuild_required on the actual
+        closed 131 store. Never use an old-store open to test the engine
+        or the changed SMA payload to prove unchanged definitions.
+      - >-
+        For class-only changes to fourteen ordinary forms and WMA(1), prove
+        equal bar-native values, fingerprints and config hashes. A moved
+        bar-native value returns NEEDS_TYPE_2. Verify changed declared-session
+        feature fingerprints, set and config hashes, evidence and inactive-gap
+        effects. WMA periods >= 2 keep identity. Separately test reversed
+        MACD width changes, provider version, native calculation revisions
+        and aliases on both clocks. Account for engine and format changes.
+      - >-
+        Report matched preparation, peak memory and an end-to-end control
+        on both clocks including native EMA, ordinary and degenerate inputs,
+        bundles and fragmented histories. Count cache groups for aligned
+        segments separately from validation. BBands keeps two, SMA MACD one,
+        SMA ATR moves from one to two like default ATR. Explain material
+        costs and route residuals to WS3 and WS9. Run the debug suite,
+        debug comparison, package build and check and governance report.
+      - >-
+        Reconcile the four pending contract groups, rule table, reference,
+        executable examples, teaching and NEWS. Retain the bridge through
+        release closeout. Teach arithmetic ownership, period versus readiness
+        and history, restarts, thresholds, minimum inputs, version and name
+        refusals and custom windows. Date TTR 0.24.4 examples for constant
+        100.10 SMA, native versus both provider RSI variants, sealed RSI,
+        CMF and MFI pairs and first WMA(1) cell. Do not promise future
+        provider results. Hand the stored facts and limits to WS11 and WS12.
+    evidence:
+      - >-
+        [Sealed paths](../../../dev/feature_parity/evidence/ldg3390/paths.csv)
+        matched references on 42 histories and 2,598 cells. Verified stale
+        refusal, completed repeats, stored reads and cache reuse. All 12,051
+        observations matched the independent reference and repeat, with
+        319 explained changes, 52 scalar twins and fault controls.
+      - >-
+        [Returns controls](../../../dev/feature_parity/evidence/ldg3390/returns.csv)
+        matched WS91 inputs except engine. Old engine and period-only changes
+        refused before strategy entry. [The actual closed store](../../../dev/feature_parity/evidence/ldg3390/paths.R)
+        refused separately without mutation.
+      - >-
+        [Per-form identities](../../../dev/feature_parity/evidence/ldg3390/forms.csv)
+        verified 108 provider cases per build, including class-only,
+        width and version changes. [Native aliases](../../../dev/feature_parity/evidence/ldg3390/aliases.csv)
+        matched the predicted identity changes. All 17 emitted differences
+        matched the separate projection.
+      - >-
+        [Measurements and reproduction](../../../dev/feature_parity/evidence/ldg3390/README.md)
+        record both clocks, cache groups and residual costs for WS3 and
+        WS9. Debug comparison passed 57 outputs across 12 workloads.
+        Build and R CMD check passed, including examples, vignettes and
+        13,030 debug-on checks with zero failures, warnings or skips. The
+        governance rerun found no remaining ticket evidence findings.
+      - >-
+        [Dated examples](../../../vignettes/ttr-indicators.qmd) passed rendering.
+        Reconciled the four contract groups, rule table, reference, teaching
+        and NEWS. The decision bridge remains through release closeout.
+        WS11 and WS12 retain the reader and wider teaching.

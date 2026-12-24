@@ -1,0 +1,21 @@
+ERROR ttr_macd_12_1_9_macd rsi not enough non-NA values
+ERROR ttr_macd_12_1_9_macd rsi_spread not enough non-NA values
+ERROR ttr_macd_12_1_9_macd wma n = 12 is outside valid range: [1, 10]
+ERROR ttr_macd_12_1_9_signal rsi not enough non-NA values
+ERROR ttr_macd_12_1_9_signal rsi_spread not enough non-NA values
+ERROR ttr_macd_12_1_9_signal wma n = 12 is outside valid range: [1, 10]
+ERROR ttr_macd_12_1_9_histogram rsi not enough non-NA values
+ERROR ttr_macd_12_1_9_histogram rsi_spread not enough non-NA values
+ERROR ttr_macd_12_1_9_histogram wma n = 12 is outside valid range: [1, 10]
+ERROR ttr_macd_12_1_9_false_macd rsi not enough non-NA values
+ERROR ttr_macd_12_1_9_false_macd rsi_spread not enough non-NA values
+ERROR ttr_macd_12_1_9_false_macd wma n = 12 is outside valid range: [1, 10]
+ERROR ttr_macd_12_1_9_sma_macd rsi not enough non-NA values
+ERROR ttr_macd_12_1_9_sma_macd rsi_spread not enough non-NA values
+ERROR ttr_macd_12_1_9_sma_macd wma n = 12 is outside valid range: [1, 10]
+ERROR ttr_macd_12_1_9_sma_signal rsi not enough non-NA values
+ERROR ttr_macd_12_1_9_sma_signal rsi_spread not enough non-NA values
+ERROR ttr_macd_12_1_9_sma_signal wma n = 12 is outside valid range: [1, 10]
+ERROR ttr_macd_12_1_9_sma_histogram rsi not enough non-NA values
+ERROR ttr_macd_12_1_9_sma_histogram rsi_spread not enough non-NA values
+ERROR ttr_macd_12_1_9_sma_histogram wma n = 12 is outside valid range: [1, 10]

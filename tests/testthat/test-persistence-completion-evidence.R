@@ -34,6 +34,7 @@ test_that("incomplete terminal evidence reopens and repeats unchanged without re
     venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    features = list(ledgr::ledgr_ind_sma(2)),
     opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 8)),
     cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(1, exhausted = "refuse"))
   bt <- ledgr::ledgr_run(exp, run_id = "prefix")
@@ -47,6 +48,8 @@ test_that("incomplete terminal evidence reopens and repeats unchanged without re
   expect_identical(equity$equity, c(120, 120))
   expect_identical(format(equity$ts_utc, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
     c("2020-01-01T16:00:00Z", "2020-01-02T16:00:00Z"))
+  features <- DBI::dbReadTable(con, "run_features")
+  expect_identical(features$feature_id, "sma_2")
   no_work <- function(...) stop("terminal replay or rewrite")
   testthat::with_mocked_bindings({
     repeat_bt <- ledgr::ledgr_run(exp, run_id = "prefix")
@@ -55,7 +58,8 @@ test_that("incomplete terminal evidence reopens and repeats unchanged without re
     on.exit(close(opened), add = TRUE)
     expect_identical(ledgr::ledgr_results(opened, "equity")$equity, c(120, 120))
   }, ledgr_fold_envelope = no_work, ledgr_run_restart_nonterminal = no_work,
-    ledgr_run_equity_prefix_commit = no_work, .package = "ledgr")
+    ledgr_history_compute_feature_series = no_work, ledgr_run_equity_prefix_commit = no_work, .package = "ledgr")
+  expect_identical(DBI::dbReadTable(con, "run_features"), features)
   expect_identical(DBI::dbReadTable(con, "run_completion"), completion)
   expect_identical(DBI::dbReadTable(con, "equity_curve"), equity)
   for (sql in c("DELETE FROM equity_curve WHERE ts_utc = (SELECT MIN(ts_utc) FROM equity_curve)",

@@ -1,0 +1,6 @@
+"arm","name","first","hit","shifted","alone"
+"base","bands",2,0,2,4
+"base","ema_bands",2,0,2,4
+"base","macd",1,0,1,3
+"base","atr",2,0,2,4
+"base","sma_atr",1,0,1,4

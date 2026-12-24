@@ -1851,7 +1851,15 @@ Accepted change pending:
   location nor source kind changes execution identity. Check the recorded
   ID and root against decoded fields, never by hashing the decoded JSON.
 
-- Experiment-store schema 131 is the sole current store schema. It binds
+- After preparation and before the first pulse, `run_features` records one
+  row per resolved feature of a committed run on either clock. The key is
+  run ID and feature ID. Preparation supplies kind (`native`,
+  `verified_adapter` or `custom`), history class, required fields and
+  input-carry family. These rows add no config or snapshot identity.
+  A matching completed ID preserves them. Opening stored results needs
+  neither provider nor strategy. The rows establish preparation, not which
+  values a strategy read. They contain no per-pulse values or display text.
+- Experiment-store schema 132 is the sole current store schema. It binds
   snapshot hash rule 5 and diagnostic codec rule 2. It retains
   the accounting event JSON envelope with the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
@@ -1869,7 +1877,7 @@ Accepted change pending:
   corporate-action provenance distinguishes assumed from evidenced knowledge
   (Cut 17 LDG-3085). Neither `runs` nor `run_telemetry` has an
   `execution_mode` column (LR-12). Saved sweeps persist both scoring bounds.
-  Schema 130 and earlier stores are older stores. One opener and
+  Schema 131 and earlier stores are older stores. One opener and
   one gate compare its version and canonical format fingerprint before any
   package-owned persistent read or write. `mode = "create"` may initialize an
   empty file transactionally with the marker written last; every non-empty
@@ -3089,12 +3097,19 @@ standard method dispatch keep their existing rules.
   Invalid declarations refuse with `ledgr_invalid_indicator_declaration`.
 - For a bounded definition `requires_bars` is the dependency width and the
   window handed to `fn`; `stable_after`, at least `requires_bars`, is the
-  first-valid boundary and implies no convergence. No other width field
-  exists.
+  first eligible position. Readiness implies neither a finite value nor
+  convergence. For a history-dependent definition `requires_bars` is an
+  input minimum. Earlier eligible rows can affect the answer.
+- Native SMA, EMA and RSI use only the declared window. Scalar R on
+  stored doubles defines the answer including threshold ties. SMA uses
+  `mean()`. EMA preserves constants. Flat native RSI returns 100. Their
+  calculation revisions change fingerprints and config hashes on both
+  clocks, including through aliases. Returns are unchanged.
 - Package built-ins and registered TTR forms take exact declarations from one
   package catalogue keyed by function, selected output and algorithm-changing
-  argument. Registered package tests certify every row on fixed hostile
-  fixtures; rows carry no runtime tolerance. A TTR form outside the catalogue,
+  argument and, for WMA, period. Package tests check every row on hostile
+  fixtures, including minimum periods and restarts. Catalogue rows carry
+  no runtime tolerance. A TTR form outside the catalogue,
   including a known function with an unregistered argument or a different
   `requires_bars`, follows the custom rules. Catalogue rows also mark the
   return and volatility families: a row whose value depends on
@@ -3165,7 +3180,7 @@ standard method dispatch keep their existing rules.
   input on the common axis. A missing input beyond the carry horizon or a
   lifetime-inactive interval ends the segment; the next segment restarts and
   warms up again. Restart, not skip, is the gap policy. `stable_after` is the
-  first-valid position after each start or restart.
+  first eligible position after each start or restart.
 - Return- and volatility-family catalogue rows never consume a carried price:
   their calculated output is `NA_real_` wherever a required input is missing
   or would have been carried; optional output carry may still fill such a
@@ -3215,12 +3230,33 @@ standard method dispatch keep their existing rules.
   fields for fingerprints and diagnostics.
 - TTR warmup inference is allowed only for functions listed by
   `ledgr_ind_ttr_warmup_rules()`. Each listed rule must be deterministic from
-  explicit arguments alone and is the catalogue dependency width. Aroon depends
+  explicit arguments alone. The minimum period is one. MACD uses
+  `max(nFast, nSlow) + nSig - 1` for every output in either order. Aroon depends
   on `n + 1` rows even though TTR returns a partial-window value at row `n`.
+- The adapter preserves provider arithmetic, including finite residuals.
+  Verification covers inputs, output selection, alignment and agreement
+  with that provider on the promised history. It makes no claim of
+  mathematical correctness, convergence or equality across versions.
+  There is no runtime shadow calculation or indicator-specific repair.
+- SMA, non-cumulative runMean, EMA, RSI, MACD, BBands, CCI, CMF, MFI,
+  ATR `atr` and WMA(1) use eligible segments. The remaining registered
+  ATR columns, ROC, momentum, aroon, DonchianChannel, runSD, runVar,
+  runMAD and WMA from period two are bounded. For the last four the
+  evidence is empirical comparison with isolated windows.
+- Both constructors refuse every form of DPO, SAR and ZigZag with
+  `ledgr_invalid_args` before deferral or provider execution. A custom
+  causal window can use `ledgr_indicator()`.
+- Resolved adapter definitions bind the provider version. Check it at
+  concrete declared-session admission (no run on refusal) and fresh
+  preparation, including resolved factories and both clocks. A mismatch
+  raises `ledgr_indicator_provider_version_mismatch` before strategy entry.
+  Registered durable attempts record `FAILED`. A completed ID may require
+  resolution before registration but skips fresh preparation on return.
+  Custom provider metadata remains the author's claim.
 - Registered TTR forms are package catalogue rows keyed by function, output and
   algorithm-changing argument (`maType`, `wilder`); each row declares its
-  history class, required fields and input-carry family and is certified by
-  package tests. Any other argument combination or a different
+  history class, required fields and input-carry family. WMA also keys
+  on the period split. Any other argument combination or a different
   `requires_bars` follows the custom rules. Multi-output bundles flatten to
   ordinary catalogue rows, one per output.
 - TTR adapter parity tests must cover every listed warmup rule and every
@@ -3263,8 +3299,8 @@ standard method dispatch keep their existing rules.
   equal the `series_fn` value on the full causal prefix exactly, or within a
   declared nonzero tolerance that enters its fingerprint, or preparation
   refuses with `ledgr_indicator_gap_parity`. History-dependent pairs are not
-  refuted, and built-ins and catalogue rows are certified by package tests,
-  not runtime refutation. The checks never recompute all prefixes: their cost
+  refuted. Package tests compare built-ins and catalogue adapters to their
+  respective references. Production probes sample prefixes. Their cost
   is a fixed number of recomputations of one instrument per definition.
   Passing them does not prove a definition causal.
 - A durable `ledgr_run()` prepares features after it registers the run, so a
@@ -3897,8 +3933,13 @@ Accepted change pending:
   visible use.
 - Installed documentation must not expose stale retired article paths such as
   `ttr-and-adapter-indicators`; pkgdown redirects may retain the retired path.
+- Teach strict native windows, provider arithmetic, restart and threshold
+  effects, minimum inputs, version and name refusals and the custom window
+  route. Date the TTR examples and distinguish version at resolution from
+  installed versions at registration. Stored inspection uses the record,
+  never a new provider call or classification pass.
 - Indicator teaching distinguishes bounded and history-dependent definitions,
-  teaches `stable_after` as first-valid rather than converged, and cites the
+  distinguishes period, `stable_after` readiness, validity and convergence, and cites the
   measured gap-recovery ranges as evidence instead of promising convergence.
   It states that declared-session preparation runs sampled causality and
   `fn`/`series_fn` checks, that a passing check is not a proof of causality,

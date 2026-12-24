@@ -5,6 +5,7 @@
 # accepted DDL is the cut's decision (2), PROVENANCE.md beside the fixtures).
 # Schema 130 adds the immutable run source (LDG-3366).
 # LDG-3377 adds the run identity and saved parent source and identity in 131.
+# LDG-3392 adds run_features in 132.
 
 test_that("both schema constructors produce the frozen current catalogue and typed storage", {
   memory <- disposable_connection()
@@ -14,7 +15,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
   golden <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden-rows.csv"),
     colClasses = c("integer", rep("character", 3), "integer", "character", "character"),
     na.strings = character(), check.names = FALSE)
-  expect_identical(unique(golden$schema_version), 131L)
+  expect_identical(unique(golden$schema_version), 132L)
   counts <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden.csv"),
     colClasses = c("integer", "character", "character", "integer", "character"), na.strings = character())
   for (con in list(memory, file)) {
@@ -22,7 +23,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
     expect_identical(rows, golden[c("dimension", "object", "position", "attribute", "value")])
     expect_identical(as.integer(table(factor(rows$dimension, levels = counts$dimension))), counts$rows)
     expect_true(ledgr:::ledgr_validate_schema(con))
-    expect_identical(ledgr:::ledgr_experiment_store_version(con), 131L)
+    expect_identical(ledgr:::ledgr_experiment_store_version(con), 132L)
     expect_false("execution_mode" %in% DBI::dbListFields(con, "runs"))
     expect_false("execution_mode" %in% DBI::dbListFields(con, "run_telemetry"))
     expect_false("hydration_start_utc" %in% DBI::dbListFields(con, "walk_forward_folds"))
@@ -160,7 +161,7 @@ test_that("noncurrent markers refuse with their cause and never repair a populat
     list("123", "older", 123L), list("124", "older", 124L), list("125", "older", 125L),
     list("126", "older", 126L), list("127", "older", 127L), list("128", "older", 128L),
     list("999", "newer", 999L), list("129", "older", 129L), list("130", "older", 130L),
-    list("131", "missing_marker", 131L))
+    list("131", "older", 131L), list("132", "missing_marker", 132L))
   for (case in cases) {
     local({
       con <- disposable_connection()

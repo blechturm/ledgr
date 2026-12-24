@@ -646,11 +646,10 @@ so it needs `requires_bars` sessions from the relisting before it is ready
 again and never averages prices from before the delisting with prices after
 it.
 
-`stable_after` is the first-valid boundary: the first session after a start
-or a restart at which ledgr exposes a value. It is not a convergence promise.
-A history-dependent indicator that restarts after a gap is valid again once
-it passes `stable_after`, yet it can still differ from the value an
-uninterrupted series would have produced. In ledgr's conformance
+`stable_after` is the first eligible position after a start or restart.
+Check `ready` and `calculation_valid` separately in `ledgr_history_frame()`.
+An ordinary `NA` can be ready and invalid. Even a finite value can differ
+from the uninterrupted series. In ledgr's conformance
 measurements (TTR 0.24.4, one missing session at three positions), the
 restarted series needed 40 to 47 observations to come within a scaled
 `1e-6` of the uninterrupted series for TTR EMA with `n = 10`, 59 to 72 for

@@ -92,6 +92,19 @@ hash must equal its own fixture snapshot's.
 
 ## Commands
 
+For Cut 53 use the [two comparisons and saved inputs](evidence/ldg3386/COMMANDS.md).
+The historical pin takes the original fixtures. Pass `--prices=legacy8`
+only to the current arm and its fault campaign when comparing with that pin.
+For base against candidate, run both with full prices (the default) and
+pass `--pair=current` to the checker. This keeps all 694 cases in the
+comparison, including the 52 whose historical refusals changed.
+
+The [complete Cut 53 comparison](evidence/ldg3390/README.md) preserves
+those historical results. Use `--pair=cut53` with the independent reference
+and full prices, `counts.R --cut=53` for the four restart cells, and
+`faults.R --cut53=<root>` to check captured fault arms. These options
+leave the historical pins and default comparison unchanged.
+
     Rscript dev/feature_parity/install_arm.R --repo=<git tree> --commit=<sha> --lib=<new dir>
     Rscript dev/feature_parity/runner.R --arm=<label> --lib=<library> --out=<dir> --debug=<0|1>
     Rscript dev/feature_parity/runner.R --arm=<label> --source=<tree> --out=<dir> --debug=<0|1>

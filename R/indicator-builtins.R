@@ -25,7 +25,7 @@ ledgr_ind_sma <- function(n) {
       mean(window$close)
     },
     series_fn = function(bars, params) {
-      ledgr_rolling_mean(bars$close, as.integer(params$n))
+      ledgr_strict_sma_series(bars$close, params$n)
     },
     requires_bars = as.integer(n),
     stable_after = as.integer(n),
@@ -60,7 +60,8 @@ ledgr_ind_ema <- function(n) {
     id = sprintf("ema_%d", n),
     fn = function(window) {
       alpha <- 2 / (n + 1)
-      ema <- window$close[1]
+      ema <- as.numeric(window$close[1])
+      if (isTRUE(all(window$close == ema))) return(ema)
 
       for (i in 2:nrow(window)) {
         ema <- alpha * window$close[i] + (1 - alpha) * ema
@@ -74,7 +75,7 @@ ledgr_ind_ema <- function(n) {
     },
     requires_bars = as.integer(n + 1),
     stable_after = as.integer(n + 1),
-    params = list(n = n),
+    params = list(n = n, calculation = 1L),
     source = "ledgr",
     gap_contract = "strict_window"
   ))
@@ -122,7 +123,7 @@ ledgr_ind_rsi <- function(n = 14L) {
     },
     requires_bars = as.integer(n + 1),
     stable_after = as.integer(n + 1),
-    params = list(n = n),
+    params = list(n = n, calculation = 1L),
     source = "ledgr",
     gap_contract = "strict_window"
   ))

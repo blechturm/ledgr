@@ -22,6 +22,8 @@
 #   Rscript faults.R --lib=<arm library> --pin=<pin runner out dir> --declared=<csv|none> --scratch=<dir> --evidence=<dir>
 local({
   argv <- commandArgs(TRUE)
+  prices <- grep("^--prices=", argv, value = TRUE)
+  stopifnot(length(prices) <= 1L)
   arg <- function(name) sub(paste0("^--", name, "="), "", grep(paste0("^--", name, "="), argv, value = TRUE)[[1L]])
   here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]),
                                 winslash = "/"))
@@ -31,12 +33,21 @@ local({
   evidence <- arg("evidence")
   dir.create(scratch, recursive = TRUE, showWarnings = FALSE)
   dir.create(evidence, recursive = TRUE, showWarnings = FALSE)
-  declared <- arg("declared")
+  # --cut53=<runner-output-root> checks the already captured full and
+  # faults/<name> arms. The reference is the independent projected runner.
+  captured <- any(startsWith(argv, "--cut53="))
+  declared <- if (captured) "cut53" else arg("declared")
+  recorded <- function(dir, name) {
+    p <- read.csv(file.path(dir, "provenance.csv"), colClasses = "character")
+    stopifnot(identical(p$value[p$field == "fault"], name),
+              identical(p$value[p$field == "library"], lib_label))
+    0L
+  }
   lib_label <- normalizePath(arg("lib"), winslash = "/")
   check <- function(name, candidate, pin_dir = pin, declared_option = "none") {
     out <- suppressWarnings(system2(rscript, c(file.path(here, "check.R"), paste0("--pin=", pin_dir),
                                                paste0("--candidate=", candidate),
-                                               paste0("--declared=", declared_option)), stdout = TRUE, stderr = TRUE))
+                                               if (captured) "--pair=cut53" else paste0("--declared=", declared_option)), stdout = TRUE, stderr = TRUE))
     status <- attr(out, "status") %||% 0L
     writeLines(c(sprintf("check.R --pin=<pin> --candidate=<%s>: exit %d", name, status), out),
                file.path(evidence, paste0(name, ".txt")))
@@ -60,8 +71,11 @@ local({
   sets <- list()
   # The unfaulted library must pass the comparison the faults are judged by.
   unfaulted <- file.path(scratch, "unfaulted")
-  status <- system2(rscript, c(file.path(here, "runner.R"), "--arm=unfaulted", paste0("--lib=", arg("lib")),
-                               paste0("--out=", unfaulted), "--debug=0"))
+  status <- if (captured) {
+    unfaulted <- file.path(arg("cut53"), "full")
+    recorded(unfaulted, "none")
+  } else system2(rscript, c(file.path(here, "runner.R"), "--arm=unfaulted", paste0("--lib=", arg("lib")),
+                               paste0("--out=", unfaulted), "--debug=0", prices))
   r <- if (identical(as.integer(status), 0L)) check("unfaulted", unfaulted, declared_option = declared) else
     list(status = NA_integer_, signals = paste("runner.R failed with exit", status))
   rows$unfaulted <- data.frame(control = "unfaulted", expected_exit = 0L, exit = r$status, expected_signal = "",
@@ -81,8 +95,11 @@ local({
       next
     }
     out <- file.path(scratch, f)
-    status <- system2(rscript, c(file.path(here, "runner.R"), paste0("--arm=pin_", f), paste0("--lib=", arg("lib")),
-                                 paste0("--out=", out), paste0("--fault=", f), "--debug=0"))
+    status <- if (captured) {
+      out <- file.path(arg("cut53"), "faults", f)
+      recorded(out, f)
+    } else system2(rscript, c(file.path(here, "runner.R"), paste0("--arm=pin_", f), paste0("--lib=", arg("lib")),
+                                 paste0("--out=", out), paste0("--fault=", f), "--debug=0", prices))
     if (!identical(as.integer(status), 0L)) {
       rows[[f]] <- data.frame(control = f, expected_exit = 1L, exit = NA_integer_, expected_signal = faults[[f]],
                               signals = paste("runner.R failed with exit", status), ok = FALSE,

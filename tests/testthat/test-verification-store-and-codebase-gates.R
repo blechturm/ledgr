@@ -16,14 +16,14 @@ test_that("store fingerprint membership is exact and serialization uses radix or
   keys <- paste0("ledgr_", keys, "_version")
   expected_types <- stats::setNames(rep("integer", 35), keys)
   expected_types[c(10, 11, 22, 34, 35)] <- "character"
-  values <- c(2, 1, 1, 2, 1, 2, 131, 1, 1, '"v2"', '"v2"', 1, 1, 1, 1, 7,
+  values <- c(2, 1, 1, 2, 1, 2, 132, 1, 1, '"v2"', '"v2"', 1, 1, 1, 1, 7,
               1, 2, 1, 1, 8, '"v1"', 1, 1, 5, 1, 1, 1, 1, 2, 1, 1, 2, '"v3"', '"v2"')
   literal <- paste0("{", paste0('"', keys, '":', values, collapse = ","), "}")
   expect_identical(ledgr:::ledgr_store_current_fingerprint(), literal)
   bindings <- ledgr:::ledgr_store_format_bindings()
   expect_identical(vapply(bindings, typeof, character(1)), expected_types)
   expect_true(all(lengths(bindings) == 1L))
-  expect_identical(bindings$ledgr_experiment_store_schema_version, 131L)
+  expect_identical(bindings$ledgr_experiment_store_schema_version, 132L)
   expect_identical(bindings$ledgr_snapshot_content_hash_rule_version, 5L)
   expect_identical(bindings$ledgr_saved_sweep_schema_version, 8L)
   expect_identical(bindings$ledgr_sizing_evidence_rule_version, 1L)

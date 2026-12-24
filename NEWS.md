@@ -1,5 +1,17 @@
 # ledgr 0.3.0
 
+## Indicator calculations and stored evidence
+
+- Native SMA, EMA and RSI now use strict windows. Tiny differences can
+  change trades near a threshold. TTR indicators retain provider arithmetic
+  and use the eligible history their output needs. See `vignette("ttr-indicators")`
+  for restart, flat-price and minimum-period examples.
+- MACD now needs `max(nFast, nSlow) + nSig - 1` bars in either order.
+  Rebuild resolved definitions after a TTR version change. DPO, SAR and
+  ZigZag are refused because they can use future information.
+- Rebuild older stores and recompute saved feature payloads. Format 132
+  retains each prepared run feature's classification for later inspection.
+
 ## Reusable strategies and shared experiments
 
 - Source your own R script and pass a named `helpers` list to

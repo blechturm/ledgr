@@ -1,7 +1,7 @@
 # Schema catalogue reference
 
 `schema-current-golden-rows.csv` and `schema-current-golden.csv` are the
-schema-131 catalogue reference. Its baseline is the accepted schema-126
+schema-132 catalogue reference. Its baseline is the accepted schema-126
 catalogue frozen at `a603b657` (LDG-3291). LDG-3320 adds two non-null
 `TIMESTAMP` columns to `sweeps` at ordinals 22 and 23: `scoring_start_utc`
 and `scoring_end_utc`, with no defaults. The normalized diff against the
@@ -11,6 +11,22 @@ of following column properties shift, and the fixture version becomes 127.
 Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
+
+## Schema 132 (Cut 53, LDG-3392)
+
+Start with both frozen schema-131 CSVs at `24299fa7`. Insert the table
+`run_features` before `run_promotion_context` in each applicable dimension.
+Its six columns in order are run_id, feature_id, kind, history_class,
+required_fields and input_carry. Each is VARCHAR NOT NULL with no default.
+Add one primary key on (run_id, feature_id). Reindex each attribute block
+and set schema_version to 132. This adds 1 table, 36 column and 7 constraint
+properties. All 3,026 previous properties survive apart from positions
+and the version. There is no index change.
+
+Recompute each count and SHA-256 from the five fields starting with dimension
+in CSV order, position as an integer, compact UTF-8 JSON records separated
+by LF without a final LF. This independently reproduced all four old hashes
+first. No output from the schema constructors supplied expected rows.
 
 ## Schema 131 (Cut 52, LDG-3377)
 

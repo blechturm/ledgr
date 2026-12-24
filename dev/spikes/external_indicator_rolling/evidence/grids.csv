@@ -1,0 +1,7 @@
+"method","seed","ready","cent_ties","cent_buy","cent_sell","cent_other","stored_sign_diff","halfway","rounded_diff","scalar_diff","first_at","close","mean","residual_steps"
+"columns",87,7181,42,0,0,0,36,361,0,0,NA,"NA","NA",NA
+"columns",2,7181,39,0,0,0,34,401,0,0,NA,"NA","NA",NA
+"columns",37,7181,34,1,0,0,30,365,0,0,3316,"100.04000000000001","100.03999999999999",-11
+"external",87,7181,42,0,0,0,36,361,0,0,NA,"NA","NA",NA
+"external",2,7181,39,0,0,0,34,401,0,0,NA,"NA","NA",NA
+"external",37,7181,34,1,0,0,30,365,0,0,3316,"100.04000000000001","100.03999999999999",-11

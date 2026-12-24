@@ -44,6 +44,8 @@ evidence from avoidable work in short runs.
 [Revision 52](#revision-52) clarifies the R2 review and WS12 example checks.
 [Revision 53](#revision-53) adds an offline demo project spike to WS12.
 [Revision 54](#revision-54) uses Windows lifetime counters for H1 memory.
+[Revision 55](#revision-55) applies the accepted external indicator
+contract to stage D, inspection, teaching and release evidence.
 
 <a id="pit-scheduling"></a>
 
@@ -261,6 +263,10 @@ on first use can simplify setup while preserving independent inspection.
 [Revision 54](#revision-54) (2026-12-23) retains the Cut 52 H1 decision
 recorded as revision 51 in `1b49b7b6`. Only its number changed at merge.
 
+[Revision 55](#revision-55) records the 2026-12-22 indicator decision
+after revision 54 in this checkout. It replaces the proposed provider
+repairs in revisions 45 and 46. Native corrections and evidence stay due.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal.** A researcher can build a causal strategy with reusable
@@ -416,7 +422,7 @@ freeze still follows stage C.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). [Cut 52](tickets.yml) closed on [reusable helpers](#ws11-helpers) and the local [Cut 51 handoff](#ws11-portability). See the [performance decisions](#cut-52-speed). Close the [indicator numerical correctness work](#revision-46). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
+| D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). [Cut 52](tickets.yml) closed on [reusable helpers](#ws11-helpers) and the local [Cut 51 handoff](#ws11-portability). See the [performance decisions](#cut-52-speed). [Cut 53](#revision-55) closed indicator correctness and capture. WS11 retains public inspection. Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
 | C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, including [short independent runs](#short-run-costs). Settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation and onboarding | Start R2 and roxygen work early. Probe [first-use demo setup](#ws12-demo-project) alongside R2. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
@@ -494,6 +500,10 @@ Pin the RNG kind wherever ledgr seeds; restore the caller's RNG with
 <a id="ws3-peer-benchmark-suite-x4-full-scope"></a>
 
 ### WS3. Integrated ledgr performance and parity (X4)
+
+Include [Cut 53's paired observations](../../../dev/feature_parity/evidence/ldg3390/README.md)
+in integrated measurement. Recheck flat bar-native preparation and runs,
+fragmented histories and the extra SMA ATR group under controlled load.
 
 [Revision 32](#revision-32) keeps the ledgr evidence in v0.3.0. Cut 2
 closed the dense prerequisite with oracle `cbf25359` and a descriptive
@@ -878,6 +888,10 @@ freezes behavior (synthesis Section 6).
 
 ### WS9. Memory and worker budgets (C5, H9, H11; C3 RFC)
 
+Recheck the [Cut 53 run heap increases](../../../dev/feature_parity/evidence/ldg3390/README.md)
+under the integrated process and worker budget. Include the native and
+declared-session controls. R heap estimates exclude native allocations.
+
 [Revision 32](#revision-32) confirms the 2026-12-10 direction. Measure
 before proposing changes. LDG-3210 closed in Cut 43 under WS17. The final
 worker budgets and the cost of reading results on the retained build still
@@ -1175,6 +1189,16 @@ Ask what a researcher needs to notice, which public call answers their
 next question and how they obtain the evidence in R. Review the API as well
 as the console output.
 
+Under [revision 55](#revision-55), include discovery and the user-facing
+reader for the committed run's prepared features. Start from the
+[format 132 record and inspection limits](../../../dev/feature_parity/evidence/ldg3390/README.md).
+On a copied file with
+no TTR installed, identify the actual kind, provider and version evidence,
+parameters, selected output, period, readiness, history, inputs and carry.
+Distinguish custom claims from attested facts. Read stored evidence only.
+Route new semantics or additional required disclosures through the
+[inspection RFC trigger](../rfc/README.md#inspection-reporting-api).
+
 1. Inventory all `print()`, `summary()` and related formatting methods,
    public objects that fall back to default display, and specialised
    inspection exports. Recount at audit time. Cut 50 registers 61 print,
@@ -1388,6 +1412,12 @@ reopening may execute user code. No wholesale environment capture.
   Defer the export-tier mechanism and rollout (C9) to the CRAN decision.
 
 ### WS12. Documentation and debt (R2, M1, M5, M7, H5b, U1, M6)
+
+Use [revision 55](#revision-55) and the [dated examples](../../../vignettes/ttr-indicators.qmd) in the WS12 teaching pass. Start with a
+saved run and show how to read its feature record. Separate the provider
+version at resolution from the installed environment, and preparation from
+proof of what drove a trade. Keep the contract examples in the implementing
+cut. Check the final reader and teaching together.
 
 [Revision 32](#revision-32) retains the teaching and debt commitments.
 Resolve [R2](../rfc/README.md#documentation-roles-pin-reset) on the current
@@ -1904,6 +1934,12 @@ is needed for a rerun.
 
 [Revision 32](#revision-32) separates early repair of the release checks
 from the final publication cut.
+
+Before making a cross-platform indicator claim, verify the
+[accepted evidence obligation](../rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#16-later-obligations-and-handoffs)
+on a second runtime and real data. WS13 takes the first opportunity.
+Carry any unclaimed scope to first CRAN preparation. A same-runtime
+comparison alone supports no cross-platform assertion.
 
 <a id="ws13-portability"></a>
 
@@ -3456,6 +3492,45 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-55"></a>
+
+### Revision 55, 2026-12-22
+
+**Stage D · Which indicator did the run prepare?** This entry follows
+revision 54 in the merged plan. The date is the maintainer's acceptance
+of [external indicator contract revision 3](../rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md).
+Its [authority table](../rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#12-authority-changes)
+and [N1–N2](../rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#14-confirmed-interpretations) bind.
+[Cut 53](tickets.yml) closed under revision 3 on 2026-12-22.
+The [integrated evidence](../../../dev/feature_parity/evidence/ldg3390/README.md)
+covers correctness and identity. WS3 and WS9 retain integrated measurement.
+The trade witnesses justify the correctness changes.
+The maintainer explicitly included all argument forms of the three
+non-causal TTR names in this release.
+
+| Target artifact | Addressed section or group | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| [Revision 45](#revision-45) | Four local TTR repairs and adapter-only limit | superseded | Compare each sealed history with its own eligible TTR series. Preserve the cases, generic validator, parity, identity and cost evidence. |
+| [Revision 46](#revision-46) | Item 1, retained repairs and MFI correction | superseded | Keep native RSI, EMA, SMA, returns control and MACD readiness. Withdraw provider repairs and fixed arithmetic targets. Items 2 and 3 stand. [Section 5](../rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#5-ttr-support-in-v030) gives the reviewed dispositions. |
+| [Release criteria](#7-release-definition-of-done) | Identical invalid CMF cells and no fills | superseded | Verify decisions against the applicable reference. Retain the paired trade witness without fixing its outcome. |
+
+1. Validate native windows against scalar R and adapters against the
+   requested provider. Reclassify fourteen TTR rows and one-period WMA.
+   Verify exact bounded independence of value and validity, segment
+   restarts, minimum periods, MACD readiness, all execution paths and
+   the two clocks. Bring a new bounded counterexample to the maintainer.
+   No local provider arithmetic fixes or extra per-window production calls.
+2. Refuse stale provider versions at the first existing certification
+   opportunity and every adapter form of TTR DPO, SAR and ZigZag. Keep the
+   optional dependency boundary, strategy API and one fold.
+3. Record what preparation selected per resolved feature in a committed
+   run. Bump the store format, reject older stores and keep snapshot
+   content identity. Verify identity effects separately from the format
+   bump. Measure matched preparation, memory and an end-to-end control
+   under rule 16. WS11 owns discovery, WS12 teaching and WS13 independent
+   evidence under [Section 16](../rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#16-later-obligations-and-handoffs).
+   The general framework and new adapter functions stay in v0.3.1.
+
 <a id="revision-54"></a>
 
 ### Revision 54, 2026-12-23
@@ -3556,6 +3631,9 @@ requirement. [Revision 44](#revision-44) still applies.
 
 ### Revision 46, 2026-12-22
 
+> [Revision 55](#revision-55) supersedes item 1's local TTR repairs
+> including MFI. The native work, MACD readiness and items 2–3 stand.
+
 **Stage D · Indicator numerical correctness.** Extend [revision 45](#revision-45)
 under the [correctness exception](../ledgr_roadmap.md#scope-freeze).
 Changing one older bar caused a built-in RSI trade. On a flat window,
@@ -3585,6 +3663,9 @@ cut review and ticket process.
 <a id="revision-45"></a>
 
 ### Revision 45, 2026-12-22
+
+> [Revision 55](#revision-55) withdraws the repairs and adapter-only
+> scope. The dated witnesses and verification obligations remain.
 
 **Stage D · Certified TTR corrections.** The maintainer admits a reviewed
 correctness cut under the [scope freeze](../ledgr_roadmap.md#scope-freeze).
@@ -4135,11 +4216,12 @@ and refresh evidence whose inputs changed.
   WS14a, the plain-suite rebuild and WS17 remain closed. Retain the
   contract review, fault-campaign decisions and accepted reasons for
   remaining rule-17 findings.
-- **Indicator correctness.** Close [revision 45](#revision-45) and
-  [revision 46](#revision-46) with regression evidence and the rolling study
-  decisions. Both sealed CMF runs must expose the same invalid cell and
-  produce no fills under the test rule. Verify recovery, valid sibling
-  outputs and the expected decisions and fills on the paired histories.
+- **Indicator correctness.** Close [revision 55](#revision-55) with
+  native regressions, MACD readiness, the reclassification witnesses,
+  version and non-causal refusals, and verified feature records in the
+  new format. Check recovery and valid siblings. Compare each history's
+  values, decisions and fills with its own applicable reference. Account
+  for identity changes and preparation costs before measurement.
 - **Research workflow.** Verify cash refusals and the run-list warning.
   The H10 decision is recorded in [Cut 50](tickets.yml). Resolve material
   findings from the six workflows under the [scope freeze](../ledgr_roadmap.md#scope-freeze).

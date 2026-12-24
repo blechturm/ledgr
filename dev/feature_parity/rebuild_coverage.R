@@ -40,15 +40,14 @@ local({
   grid <- ledgr::ledgr_grid_named(a = list(strategy = list(tag = "a", features = ids)))
   for (clock in c("bar_native", "declared_sessions")) {
     build <- if (identical(clock, "bar_native")) fx_bar_native else fx_declared
-    seen <- new.env()
-    fx <- build(file.path(out, paste0(clock, ".duckdb")), fx_spy(seen), features)
+    fx <- build(file.path(out, paste0(clock, ".duckdb")), fx_spy, features)
     entry(clock, "run", close(ledgr::ledgr_run(fx$exp, params = list(tag = "run", features = ids), run_id = "run")))
     entry(clock, "sweep", ledgr::ledgr_sweep(fx$exp, grid))
     pre <- NULL
     entry(clock, "precompute", pre <- ledgr::ledgr_precompute_features(fx$exp, grid))
     entry(clock, "precompute_reuse", ledgr::ledgr_sweep(fx$exp, grid, precomputed_features = pre))
     entry(clock, "inspect", ledgr::ledgr_pulse_snapshot(fx$exp, ts_utc = fx$axis[[20L]], params = list(tag = "inspect")))
-    dated <- build(file.path(out, paste0(clock, "_dated.duckdb")), fx_spy(seen), features,
+    dated <- build(file.path(out, paste0(clock, "_dated.duckdb")), fx_spy, features,
                    opening_date = as.Date(fx$axis[[10L]]))
     entry(clock, "dated_run", close(ledgr::ledgr_run(dated$exp, params = list(tag = "dated", features = ids),
                                                      run_id = "dated")))

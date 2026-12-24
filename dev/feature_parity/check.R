@@ -32,6 +32,9 @@
 # keeps its per-arm rule. The file must hold exactly the declared cases, each
 # complete, unique and not refusing, or the check refuses. --declared=none
 # compares every case with the pin (the pin repeat, pin-only controls).
+# --pair=current compares two full-precision arms directly, including all
+# 52 cases. Only the frozen structural expectations use the declarations.
+# --pair=cut53 adds only the separately derived route changes in LDG-3390.
 #   Rscript check.R --pin=<pin out> --candidate=<out> --write-declared=<csv>   (records it once)
 #
 # Exit 0 and "CHECK PASS": every case identical and matching the corpus.
@@ -158,6 +161,19 @@ local({
     cat("wrote", length(unique(paste(out$family, out$case))), "declared cases to", arg("write-declared"), "\n")
     quit(save = "no", status = 0L)
   }
+  pair <- arg("pair", "historical")
+  if (!pair %in% c("historical", "current", "cut53")) refuse("unknown comparison pair")
+  if (pair != "historical") {
+    if (!is.null(arg("declared")) || !is.null(arg("expected")) || !is.null(arg("declared-cases"))) {
+      refuse("the current pair uses the two frozen records without overrides")
+    }
+    for (dir in c(arg("pin"), arg("candidate"))) {
+      path <- file.path(dir, "provenance.csv")
+      if (!file.exists(path)) refuse("missing provenance: ", path)
+      p <- utils::read.csv(path, colClasses = "character")
+      if (!identical(p$value[p$field == "fixture_prices"], "full")) refuse("expected full prices in ", path)
+    }
+  }
   declared_arg <- arg("declared", file.path(here, "declared_expected.csv"))
   declared <- NULL
   if (!identical(declared_arg, "none")) {
@@ -188,6 +204,27 @@ local({
   expected <- utils::read.csv(expected_file, stringsAsFactors = FALSE, na.strings = character(),
                               colClasses = "character")
   expected$key <- paste(expected$family, expected$case, expected$component, sep = " | ")
+  if (pair != "historical") {
+    overlay <- expected$component %in% structural &
+      paste(expected$family, expected$case, sep = " | ") %in% declared_cases
+    at <- match(expected$key[overlay], declared$key)
+    required <- declared$key[declared$component %in% structural]
+    if (length(declared_cases) != 52L || length(required) != 52L * 4L ||
+        anyDuplicated(at) || !setequal(expected$key[overlay], required)) {
+      refuse("invalid structural overlay")
+    }
+    expected$value[overlay] <- declared$value[at]
+    if (pair == "cut53") {
+      delta <- read_csv_commented(file.path(here, "evidence", "ldg3390", "delta.csv"), "Cut 53 delta")
+      routes <- subset(delta, component == "route" & base != reference)
+      ix <- match(paste(routes$family, routes$case, "route", sep = " | "), expected$key)
+      if (length(ix) != 57L || anyNA(ix) || anyDuplicated(ix) ||
+          !identical(expected$value[ix], routes$base)) refuse("invalid Cut 53 routes")
+      expected$value[ix] <- routes$reference
+    }
+    # No declared exceptions in the arm-to-arm comparison, including hand-offs.
+    declared <- NULL
+  }
   corpus_cases <- unique(paste(expected$family, expected$case, sep = " | "))
   for (arm in list(list("pin", pin), list("candidate", cand))) {
     have <- unique(arm[[2L]]$case_key)

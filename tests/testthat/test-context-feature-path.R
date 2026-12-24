@@ -294,3 +294,276 @@ test_that("a grid of more than twenty candidates without a precompute payload wa
   expect_warning(ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1:21)), class = "ledgr_missing_precomputed_features_warning")
   expect_no_warning(ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1:20)))
 })
+
+# LDG-3391. Registration can precede feature refusal on either clock.
+# Count strategy entries independently of the durable ledger.
+path_attempt <- function(snapshot, features, holding = TRUE) {
+  opening <- if (holding) ledgr::ledgr_opening(1000, positions = c(AAA = 1), cost_basis = c(AAA = 10)) else
+    ledgr::ledgr_opening(1000)
+  ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    signalCondition(structure(list(), class = c("strategy_called", "condition")))
+    ctx$hold()
+  }, features = features, opening = opening, cost_model = ledgr::ledgr_cost_zero())
+}
+
+path_attempt_rows <- function(snapshot, id) {
+  con <- DBI::dbConnect(duckdb::duckdb(), snapshot$db_path, read_only = TRUE)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
+  read <- function(columns, table) {
+    DBI::dbGetQuery(con, paste("SELECT", columns, "FROM", table, "WHERE run_id = ? ORDER BY ALL"), params = list(id))
+  }
+  list(status = read("status", "runs")$status,
+       features = read("feature_id, kind, history_class, required_fields, input_carry", "run_features"),
+       events = read("event_seq, source, instrument_id, position_delta, ts_utc", "ledger_events"),
+       anchors = read("event_seq, phase, instrument_id, net, ts_utc", "run_diagnostic_anchors"),
+       equity = read("ts_utc, equity", "equity_curve"),
+       coverage = read("logical_count", "run_diagnostic_coverage")$logical_count)
+}
+
+path_empty_attempt <- function(snapshot, id) {
+  rows <- path_attempt_rows(snapshot, id)
+  expect_identical(rows$status, "FAILED")
+  expect_equal(rows$coverage, 0)
+  expect_identical(nrow(rows$features), 0L)
+  expect_identical(c(nrow(rows$events), nrow(rows$anchors), nrow(rows$equity)), c(0L, 0L, 0L))
+}
+
+test_that("a preparation refusal leaves no opening, even on a retry or after a failed fold", {
+  for (declared in c(FALSE, TRUE)) local({
+    snapshot <- if (declared) path_snapshot() else
+      ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 101:108)), db_path = tempfile(fileext = ".duckdb"))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot))
+    calls <- 0L
+    run <- function(exp, id) withCallingHandlers(ledgr::ledgr_run(exp, run_id = id),
+      strategy_called = function(e) calls <<- calls + 1L)
+    for (holding in c(FALSE, TRUE)) {
+      id <- if (holding) "shares" else "cash"
+      exp <- path_attempt(snapshot, list(demeaned()), holding)
+      for (attempt in 1:2) {
+        expect_error(run(exp, id), class = "ledgr_feature_lookahead_detected")
+        expect_identical(calls, 0L)
+        path_empty_attempt(snapshot, id)
+      }
+    }
+
+    exp <- path_attempt(snapshot, list(ledgr::ledgr_ind_sma(2)))
+    # A fold error occurs after the opening transaction. Failing the
+    # next anchor write must roll back both the deletion and new posting.
+    local({
+      testthat::local_mocked_bindings(ledgr_execute_fold = function(...) stop("fold refused"), .package = "ledgr")
+      expect_error(run(exp, "retry"), "fold refused")
+    })
+    prior <- path_attempt_rows(snapshot, "retry")
+    expect_identical(prior$events$source, "opening_position")
+    expect_equal(prior$anchors$net, 1)
+    expect_identical(prior$features, data.frame(feature_id = "sma_2", kind = "native",
+      history_class = "bounded", required_fields = "close", input_carry = "eligible"))
+    local({
+      append <- DBI::dbAppendTable
+      testthat::local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
+        if (inherits(name, "Id") && identical(name@name[["table"]], "run_diagnostic_anchors")) stop("anchor write")
+        append(conn, name, value, ...)
+      }, .package = "DBI")
+      expect_error(run(exp, "retry"), "anchor write")
+    })
+    expect_identical(path_attempt_rows(snapshot, "retry"), prior)
+    local({
+      testthat::local_mocked_bindings(ledgr_history_compute_feature_series = function(...) {
+        rlang::abort("transient", class = "transient_preparation")
+      }, .package = "ledgr")
+      for (id in c("retry", "first")) {
+        expect_error(run(exp, id), class = "transient_preparation")
+        path_empty_attempt(snapshot, id)
+      }
+    })
+    expect_identical(calls, 0L)
+    # LDG-3392. A second strategy call proves one pulse finished. The
+    # opening and preparation rows must already exist before strategy entry.
+    for (id in c("retry", "replace")) {
+      local({
+        observer <- disposable_connection(snapshot$db_path)
+        entries <- 0L
+        call <- ledgr:::ledgr_call_strategy_fn
+        testthat::with_mocked_bindings({
+          expect_error(run(exp, id), "second pulse")
+        }, ledgr_call_strategy_fn = function(...) {
+          entries <<- entries + 1L
+          if (entries == 2L) stop("second pulse")
+          expect_identical(DBI::dbGetQuery(observer, "SELECT feature_id FROM run_features WHERE run_id = ?",
+            params = list(id))$feature_id, "sma_2")
+          call(...)
+        }, .package = "ledgr")
+        expect_identical(entries, 2L)
+      })
+      failed <- path_attempt_rows(snapshot, id)
+      expect_identical(failed$status, "FAILED")
+      expect_identical(failed$features, prior$features)
+      expect_identical(failed$events, prior$events)
+    }
+    # Distinguish stale evidence from a successful replacement and make
+    # the rollback check sensitive to a partial update.
+    local({
+      con <- DBI::dbConnect(duckdb::duckdb(), snapshot$db_path)
+      on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
+      DBI::dbExecute(con, "UPDATE run_features SET kind = 'custom' WHERE run_id = 'replace'")
+    })
+    stale <- path_attempt_rows(snapshot, "replace")
+    expect_identical(stale$features$kind, "custom")
+    local({
+      append <- DBI::dbAppendTable
+      testthat::local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
+        if (inherits(name, "Id") && identical(name@name[["table"]], "run_features")) stop("feature write")
+        append(conn, name, value, ...)
+      }, .package = "DBI")
+      expect_error(run(exp, "replace"), "feature write")
+      expect_identical(path_attempt_rows(snapshot, "replace"), stale)
+      expect_error(run(exp, "initial"), "feature write")
+      expect_identical(nrow(path_attempt_rows(snapshot, "initial")$events), 0L)
+      expect_identical(nrow(path_attempt_rows(snapshot, "initial")$features), 0L)
+    })
+    testthat::with_mocked_bindings({
+      expect_error(run(exp, "retry"), "preparation refused")
+      path_empty_attempt(snapshot, "retry")
+    }, ledgr_history_compute_feature_series = function(...) stop("preparation refused"), .package = "ledgr")
+    for (id in c("first", "retry", "replace", "clean")) close(run(exp, id))
+    clean <- path_attempt_rows(snapshot, "clean")
+    expect_identical(clean$status, "DONE")
+    expect_identical(clean$events$source, "opening_position")
+    expect_equal(clean$events$position_delta, 1)
+    expect_equal(clean$anchors$phase, 0)
+    expect_equal(clean$anchors$net, 1)
+    for (field in c("instrument_id", "ts_utc", "event_seq")) expect_identical(clean$events[[field]], clean$anchors[[field]])
+    expect_identical(path_attempt_rows(snapshot, "retry"), clean)
+    expect_identical(path_attempt_rows(snapshot, "first"), clean)
+    expect_identical(path_attempt_rows(snapshot, "replace"), clean)
+    expect_identical(clean$features, prior$features)
+    expect_gt(calls, 0L)
+  })
+})
+
+test_that("stale adapters refuse at admission or fresh preparation and never enter a strategy", {
+  skip_if_not_installed("TTR")
+  current <- ledgr::ledgr_ind_ttr("SMA", input = "close", n = 3)
+  stale <- current
+  stale$params$ttr_version <- "0.0.0"
+  saved <- unserialize(serialize(stale, NULL))
+  fingerprint <- ledgr:::ledgr_indicator_fingerprint
+  expect_false(identical(fingerprint(saved), fingerprint(current)))
+  mismatch <- "ledgr_indicator_provider_version_mismatch"
+  for (declared in c(FALSE, TRUE)) local({
+    snapshot <- if (declared) path_snapshot() else
+      ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 101:108)), db_path = tempfile(fileext = ".duckdb"))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot))
+    if (declared) {
+      expect_error(path_attempt(snapshot, list(saved)), class = mismatch)
+      expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, character())
+    }
+    # The factory bypasses admission. Its concrete output still has to
+    # match the provider before the first calculation.
+    exp <- path_attempt(snapshot, function(params) list(saved))
+    grid <- ledgr::ledgr_grid_named(one = list(strategy = list()))
+    calls <- 0L
+    store <- function() {
+      con <- DBI::dbConnect(duckdb::duckdb(), snapshot$db_path, read_only = TRUE)
+      on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
+      tables <- sort(DBI::dbListTables(con))
+      stats::setNames(vapply(tables, function(t) digest::digest(DBI::dbReadTable(con, t)), ""), tables)
+    }
+    before <- store()
+    withCallingHandlers({
+      expect_error(ledgr::ledgr_precompute_features(exp, grid), class = mismatch)
+      expect_identical(store(), before)
+      expect_error(ledgr::ledgr_sweep(exp, grid, stop_on_error = TRUE), class = mismatch)
+      expect_identical(store(), before)
+      at <- if (declared) "2020-01-08T16:00:00Z" else "2020-01-08T00:00:00Z"
+      expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = at), class = mismatch)
+      expect_identical(ledgr::ledgr_run_list(snapshot)$run_id, character())
+      # A definition can become stale between admission and preparation.
+      admitted <- path_attempt(snapshot, list(current))
+      admitted$features[[1]] <- saved
+      expect_error(ledgr::ledgr_run(admitted, run_id = "later"), class = mismatch)
+      path_empty_attempt(snapshot, "later")
+      for (attempt in 1:2) {
+        e <- expect_error(ledgr::ledgr_run(exp, run_id = "stale"), class = mismatch)
+        for (text in c(saved$id, "0.0.0", current$params$ttr_version)) expect_match(conditionMessage(e), text, fixed = TRUE)
+        path_empty_attempt(snapshot, "stale")
+      }
+    }, strategy_called = function(e) calls <<- calls + 1L)
+    expect_identical(calls, 0L)
+    expect_identical(saved$params$ttr_version, "0.0.0")
+    # Same ID, source and params, but author code: the ordinary sampled
+    # lookahead check still runs instead of a provider refusal.
+    custom <- ledgr::ledgr_indicator(saved$id, function(window) 0, requires_bars = 3,
+      series_fn = function(bars, params) bars$close - mean(bars$close), params = saved$params, source = "TTR")
+    expect_identical(ledgr:::ledgr_feature_certify(custom)$certification, "custom")
+    expect_error(ledgr::ledgr_run(path_attempt(snapshot, list(custom)), run_id = "author"),
+                 class = "ledgr_feature_lookahead_detected")
+    path_empty_attempt(snapshot, "author")
+  })
+})
+
+# LDG-3392. This strategy ignores every feature. Preparation evidence
+# describes what was available, even when no signal was consulted.
+test_that("a durable run records the actual resolved choices once on either clock", {
+  skip_if_not_installed("TTR")
+  version <- as.character(utils::packageVersion("TTR"))
+  params <- ledgr::ledgr_ind_ttr("SMA", "close", n = 2)$params
+  params$ttr_version <- "0.0.0"
+  author <- ledgr::ledgr_indicator("ttr_sma_2", function(window) mean(window$close),
+    requires_bars = 2, params = params, source = "TTR", required_fields = "close", history_class = "bounded")
+  pair <- ledgr::ledgr_ind_ttr_outputs("ATR", "hlc", n = 2, outputs = c("atr", "tr"),
+    naming = c(atr = "average", tr = "range_today"))
+  map <- ledgr::ledgr_feature_map(weighted = ledgr::ledgr_ind_ttr("WMA", "close", n = ledgr::ledgr_param("n")),
+    relative = ledgr::ledgr_ind_returns(1), purported = author, pair)
+  expected <- data.frame(
+    run_id = "choices",
+    feature_id = c("average", "range_today", "return_1", "ttr_sma_2", "ttr_wma_1"),
+    kind = c("verified_adapter", "verified_adapter", "native", "custom", "verified_adapter"),
+    history_class = c("history_dependent", "bounded", "bounded", "bounded", "history_dependent"),
+    required_fields = c("high,low,close", "high,low,close", "close", "close", "close"),
+    input_carry = c("excluded", "excluded", "excluded", "eligible", "eligible"))
+  for (declared in c(FALSE, TRUE)) local({
+    snapshot <- if (declared) path_snapshot() else
+      ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 101:108)), db_path = tempfile(fileext = ".duckdb"))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot))
+    exp <- path_attempt(snapshot, map)
+    run <- function(n) ledgr::ledgr_run(exp, run_id = "choices", feature_params = list(n = n))
+    grid <- ledgr::ledgr_grid_named(one = list(strategy = list(), feature = list(n = 1)))
+    payload <- ledgr::ledgr_precompute_features(exp, grid)
+    sweep <- ledgr::ledgr_sweep(exp, grid, precomputed_features = payload, stop_on_error = TRUE)
+    expect_identical(sweep$status, "DONE")
+    close(ledgr::ledgr_run(path_attempt(snapshot, list()), run_id = "empty"))
+    con <- disposable_connection(snapshot$db_path)
+    rows <- function() DBI::dbGetQuery(con, "SELECT * FROM run_features ORDER BY feature_id")
+    expect_identical(nrow(rows()), 0L)
+    close(run(1))
+    expect_identical(rows(), expected)
+    record <- DBI::dbGetQuery(con, paste(
+      "SELECT config_json, config_hash, dependency_versions_json FROM runs",
+      "JOIN run_provenance USING (run_id) WHERE run_id = 'choices'"))
+    cfg <- ledgr:::ledgr_json_read_nested(record$config_json)
+    defs <- cfg$features$defs
+    names(defs) <- vapply(defs, function(d) d$id, "")
+    expect_setequal(names(defs), expected$feature_id)
+    expect_identical(ledgr:::ledgr_alias_map_from_config(cfg)[["weighted"]], "ttr_wma_1")
+    expect_true(all(nzchar(vapply(defs, function(d) d$fingerprint, ""))))
+    expect_identical(defs$average$params$output, "atr")
+    expect_identical(defs$range_today$params$output, "tr")
+    expect_equal(defs$average$params$args$n, 2)
+    expect_equal(defs$average$requires_bars, 3)
+    expect_equal(defs$ttr_wma_1$stable_after, 1)
+    expect_equal(cfg$history$price_carry, 5)
+    expect_null(cfg$history$output_carry)
+    expect_identical(defs$ttr_sma_2$params$ttr_version, "0.0.0")
+    expect_identical(defs$ttr_wma_1$params$ttr_version, version)
+    expect_identical(ledgr:::ledgr_json_read_nested(record$dependency_versions_json)$TTR, version)
+    expect_identical(ledgr:::config_hash(ledgr:::ledgr_publication_identity(cfg, record$config_json)),
+                     record$config_hash)
+    no_work <- function(...) stop("terminal run prepared again")
+    testthat::with_mocked_bindings({
+      close(run(1))
+      expect_error(run(2), class = "ledgr_run_hash_mismatch")
+    }, ledgr_history_compute_feature_series = no_work, ledgr_run_restart_nonterminal = no_work, .package = "ledgr")
+    expect_identical(rows(), expected)
+  })
+})

@@ -114,6 +114,82 @@ indicators. The TTR-backed examples below are skipped when `TTR` is not
 installed. In your own project, install TTR with `install.packages("TTR")`
 before creating TTR-backed indicators.
 
+### Which numbers drive the trade?
+
+Use a native indicator when you want ledgr's window arithmetic. Choose
+TTR when you want the answer from that provider. A verified adapter checks
+the inputs, selected output and agreement with the provider. You decide
+whether the formula makes sense for the data, especially after a halt.
+
+The period is an argument. `stable_after` tells you when the first cell
+is ready. The history class tells you which earlier observations can affect
+it. On a declared calendar, a bounded calculation uses its last required
+sessions. A provider series can use the whole eligible segment. Missing
+required inputs after carry or an inactive interval restart the segment.
+Moving the scoring start preserves earlier inputs. Trimming the snapshot
+can change the answer.
+
+These observations are from December 2026 with TTR 0.24.4. Recheck them
+on your own version and platform.
+
+- At a constant 100.10, native SMA(20) equalled the close. TTR SMA(20)
+  gave 100.09999999999998. Buying above the average and returning to cash
+  produced two fills. ledgr passes finite values through without rounding.
+- Native RSI(14) uses 15 closes and gives 100 on a flat window. On a
+  constant series both TTR's default Wilder smoothing and its SMA variant
+  gave `NaN`. After movement followed by a plateau, the default gave
+  about 79.90 while the SMA variant still gave `NaN`. Post-warmup `NaN`
+  or infinity stops preparation.
+- In two sealed histories with the same last 15 closes, changing only
+  the first close moved SMA-smoothed TTR RSI across 50 on day 16.
+  A strict buy rule changed from zero fills to two.
+- Earlier volume changed CMF(20) from about 0.00829 to -0.02043 on the
+  same 20 zero-volume bars. MFI(14) gave 0 or 85.71 on the same flat
+  period. Decide explicitly how your strategy handles thin trading.
+- Periods start at one. WMA(1) returned ordinary `NA` on the first bar
+  of each segment. That cell was ready and calculation-invalid. On closes
+  101 through 110, dropping day one removed both fills from a day-two
+  signal. Read the close directly if that is the quantity you want.
+
+```{r}
+#| label: inspect-provider-threshold
+#| eval: !expr requireNamespace("TTR", quietly = TRUE)
+
+closes <- rep(100.10, 80)
+window_mean <- mean(tail(closes, 20))
+provider_mean <- tail(TTR::SMA(closes, n = 20), 1)
+print(c(window_mean, provider_mean), digits = 17)
+closes[80] > c(window_mean, provider_mean)
+```
+
+SMA, runMean, EMA, both RSI and MACD variants, BBands, CCI, MFI, CMF,
+ATR's `atr` and WMA(1) use segment history. WMA from period two, ROC,
+momentum, aroon, DonchianChannel, runSD, runVar, runMAD and the other
+ATR columns are bounded. For WMA and the three running dispersion
+functions the evidence is comparison with isolated windows.
+
+A resolved adapter stores the TTR version in `params$ttr_version`.
+Run provenance separately records the packages installed when the run
+was registered. For a verified adapter, ledgr checks the resolved version
+against the installed version before fresh calculation. For a custom
+indicator, a provider name or version in `params` is the author's claim.
+A prepared feature record alone cannot tell you why a strategy traded.
+
+If TTR changes after you resolve a definition, fresh calculation refuses
+with `ledgr_indicator_provider_version_mismatch`. Rebuild the definition
+and check the new results. Stored results remain readable without TTR.
+Both constructors refuse DPO, SAR and ZigZag because they can use future
+information. For your own causal window, spell out the inputs you use.
+
+```{r}
+#| label: explicit-close-window
+
+close_range <- ledgr_indicator(
+  "close_range_5", function(window) diff(range(window$close)),
+  requires_bars = 5, history_class = "bounded", required_fields = "close"
+)
+```
+
 ### Single-Output TTR Indicators
 
 ```{r}
@@ -279,12 +355,11 @@ ledgr_ind_ttr_warmup_rules() |>
   select(ttr_fn, input, formula)
 ```
 
-For MACD, ledgr verifies the supported warmup rules against direct TTR output.
-TTR computes the signal EMA internally even when you select only the `macd`
-column. In a pulse-by-pulse backtest, all supported MACD outputs are therefore
-first callable at `nSlow + nSig - 1`. The same rule is verified for `macd`,
-`signal`, the derived ledgr `histogram`, and both `percent = TRUE` and
-`percent = FALSE`.
+All three MACD outputs require `max(nFast, nSlow) + nSig - 1` rows,
+including `macd` itself. TTR calculates the signal even if you select
+only the first column. Both (12, 26, 9) and (26, 12, 9) need 34 rows.
+The order still changes the calculation. This holds for either smoothing
+and either value of `percent`.
 
 When a function is absent from the table, the constructor's error explains the
 measurement route: run the TTR function over at least 50 representative bars,

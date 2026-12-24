@@ -1,0 +1,11 @@
+"pkg","tag","f","mode","at","raw","pulse","callbacks","status","first_after_gap","fills"
+"talib","flow15","MFI","segment",60,"0","0",80,"ran",NA,2
+"talib","flow15","MFI","window",60,"0","0",80,"ran",NA,2
+"talib","flow8","MFI","segment",60,"0","0",80,"ran",NA,2
+"talib","flow8","MFI","window",60,"0","0",80,"ran",NA,2
+"talib","quiet","CMF","segment",60,"0","0",80,"ran",NA,0
+"talib","quiet","CMF","window",60,"0","0",80,"ran",NA,0
+"talib","quiet","CCI","segment",60,"0","0",80,"ran",NA,0
+"talib","quiet","CCI","window",60,"0","0",80,"ran",NA,0
+"talib","gap","MFI","segment",60,"54.329948521767321","54.329948521767321",80,"ran",15,0
+"talib","gap","MFI","window",60,"54.329948521767321","54.329948521767321",80,"ran",15,0

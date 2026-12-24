@@ -40,6 +40,7 @@ test_that("a post-fold error survives telemetry failure and committed completion
     venue_id = "V", knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    features = list(ledgr::ledgr_ind_sma(2)),
     opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   con <- disposable_connection(snapshot$db_path)
   execute <- DBI::dbExecute
@@ -70,11 +71,38 @@ test_that("a post-fold error survives telemetry failure and committed completion
   expect_identical(nrow(DBI::dbReadTable(con, "equity_curve")), 0L)
   events <- DBI::dbReadTable(con, "ledger_events")
   expect_identical(events$cash_delta[events$event_type == "FILL"], -10)
-  testthat::with_mocked_bindings({
-    bt <- ledgr::ledgr_run(exp, run_id = "recover")
-    on.exit(close(bt), add = TRUE)
-    expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(100, 4))
-  }, ledgr_fold_envelope = function(...) stop("recovery replayed strategy"), .package = "ledgr")
+  features <- DBI::dbReadTable(con, "run_features")
+  expect_identical(features$feature_id, "sma_2")
+  no_work <- function(...) stop("recovery repeated preparation or fold")
+  testthat::local_mocked_bindings(ledgr_history_compute_feature_series = no_work,
+    ledgr_fold_envelope = no_work, ledgr_run_restart_nonterminal = no_work, .package = "ledgr")
+  # Exercise a failed publication and a successful retry at both entry
+  # points. RUNNING models a crash after the completion commit.
+  status <- function() DBI::dbGetQuery(con, "SELECT status, error_msg FROM runs")
+  for (reconstruct in c(FALSE, TRUE)) for (from in c("FAILED", "RUNNING")) {
+    if (status()$status == "DONE") {
+      DBI::dbExecute(con, "UPDATE runs SET status = ?, error_msg = ?",
+        params = list(from, if (from == "FAILED") "publication failed" else NA_character_))
+      DBI::dbExecute(con, "DELETE FROM equity_curve")
+    }
+    prior <- status()
+    expect_identical(prior$status, from)
+    recover <- function() {
+      if (reconstruct) return(ledgr::ledgr_state_reconstruct("recover", con)$equity_curve$equity)
+      bt <- ledgr::ledgr_run(exp, run_id = "recover")
+      on.exit(close(bt))
+      ledgr::ledgr_results(bt, "equity")$equity
+    }
+    testthat::with_mocked_bindings({
+      expect_error(recover(), "publication interrupted")
+    }, ledgr_publish_status = function(...) stop("publication interrupted"), .package = "ledgr")
+    expect_identical(status(), prior)
+    expect_identical(nrow(DBI::dbReadTable(con, "equity_curve")), 0L)
+    expect_identical(DBI::dbReadTable(con, "run_features"), features)
+    expect_identical(recover(), rep(100, 4))
+    expect_identical(DBI::dbReadTable(con, "run_features"), features)
+    expect_identical(DBI::dbReadTable(con, "runs")$status, "DONE")
+  }
   expect_identical(DBI::dbReadTable(con, "ledger_events"), events)
   expect_identical(DBI::dbGetQuery(con, "SELECT status FROM runs")$status, "DONE")
 })

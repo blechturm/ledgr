@@ -898,7 +898,7 @@ ledgr_history_context_view <- function(ctx) {
 #' counts per instrument. The explicit long diagnostic layout adds cell
 #' evidence from the feature preparation: `calculated`
 #' means the required inputs were admitted, `ready` that the cell reached its
-#' segment's first-valid row, and `calculation_valid` a ready, finite value.
+#' segment's first eligible row, and `calculation_valid` a ready, finite value.
 #' A cell whose own required input was carried is `input_carried`; a value
 #' carried from an earlier valid cell is `output_carried`, with that cell's
 #' source time and age. `missing_reason` separates `not_ready` (warm-up or

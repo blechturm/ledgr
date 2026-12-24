@@ -5,8 +5,8 @@
 # every route.
 # contracts.md#contract-context-strict-features
 #
-# Independent references: hand window arithmetic on literal closes written
-# beside each expectation, and the pin's recorded refusals
+# Independent references: hand window arithmetic on literal closes,
+# isolated scalar windows, the mean of sealed closes and the pin's recorded refusals
 # (fixtures/features/refusals.csv; PROVENANCE.md there).
 
 # The long history of feature `name` for AAA at the last of `days`, on
@@ -25,6 +25,156 @@ strict_cells <- function(close, feature, policy = ledgr::ledgr_history_policy(),
   as.data.frame(ledgr::ledgr_history_frame(ctx, feature = "f", lookback = Inf, instruments = "decision_axis",
                                            layout = "long", min_observations = 0))
 }
+
+# LDG-3387: prefix sums leaked older bars into RSI and raw SMA. Expanded
+# EMA weights changed rounding, even on a flat price. Use isolated windows.
+test_that("native series agree exactly with isolated windows at their own widths", {
+  x <- c(100.01, 98.42, 105.15, 98.99, 102.21, 100.1, 100.1, 100.1, 100.1, 100.1, 100.10000001, 101)
+  for (n in c(1L, 3L)) {
+    for (def in list(ledgr::ledgr_ind_sma(n), ledgr::ledgr_ind_ema(n), ledgr::ledgr_ind_rsi(n),
+                     ledgr::ledgr_ind_returns(n))) {
+      w <- def$requires_bars
+      expect_identical(def$stable_after, w)
+      series <- function(z) def$series_fn(data.frame(close = z), def$params)
+      ref <- rep(NA_real_, length(x))
+      for (i in seq.int(w, length(x))) {
+        window <- x[seq.int(i - w + 1L, i)]
+        ref[i] <- def$fn(data.frame(close = window))
+      }
+      expect_identical(series(x), ref, info = def$id)
+      expect_identical(series(head(x, w - 1L)), rep(NA_real_, w - 1L))
+      expect_identical(series(c(x, 500, 3))[seq_along(x)], ref)
+      expect_identical(series(c(1e6, 10, x))[2L + seq.int(w, length(x))], ref[seq.int(w, length(x))])
+      cells <- strict_cells(x, def, ledgr::ledgr_history_policy(output_carry = NULL))
+      expect_identical(cells$value, ref, info = def$id)
+      expect_identical(cells$ready, seq_along(x) >= w)
+      expect_identical(cells$calculation_valid, !is.na(ref))
+    }
+  }
+
+  # Three changes per window. Loss-free includes a completely flat window.
+  rsi <- ledgr::ledgr_ind_rsi(3)
+  expect_identical(rsi$series_fn(data.frame(close = c(1:4, 4, 4, 4, 3, 2, 1)), rsi$params),
+                   c(NA, NA, NA, 100, 100, 100, 100, 0, 0, 0))
+  ema <- ledgr::ledgr_ind_ema(3)
+  expect_identical(ema$fn(data.frame(close = c(10, 14, 8, 11))), 10.5)
+  # Even one step can drift when the two rounded products are added.
+  flat <- data.frame(close = rep(99.99, 11))
+  ema <- ledgr::ledgr_ind_ema(10)
+  expect_identical(ema$fn(flat), 99.99)
+  expect_identical(ema$series_fn(flat, ema$params)[11], 99.99)
+  expect_identical(ema$params$calculation, 1L)
+  expect_identical(rsi$params$calculation, 1L)
+})
+
+test_that("native windows forget earlier prices and ignore later sessions", {
+  # Stage 4 history, a flat spell, the Stage 8 cancellation case and the
+  # seed-37 tie. Offset 41 is coprime to all four window widths.
+  path <- function(seed) withr::with_seed(seed, 100 * exp(cumsum(rnorm(900, 0, 0.016))))
+  ticks <- withr::with_seed(37, (10000 + cumsum(sample(-2:2, 7200, replace = TRUE))) / 100)
+  tail_prices <- c(rep(100.10, 25), 56.45, 51.82, 71, 78.31, 65.61, 51.58, 66.58, 53.87,
+                   50.2, 56.27, 67.63, 79.25, 51.57, 54.98, 72.7, 51.82, 52, 53, 54, 55,
+                   ticks[3257:3336])
+  x <- path(17)
+  changed <- replace(x, 1:41, path(234)[1:41])
+  for (def in list(ledgr::ledgr_ind_sma(20), ledgr::ledgr_ind_ema(10), ledgr::ledgr_ind_rsi(14),
+                   ledgr::ledgr_ind_returns(1))) {
+    series <- function(z) def$series_fn(data.frame(close = z), def$params)
+    all_prices <- c(x, tail_prices)
+    w <- def$requires_bars
+    expected <- vapply(seq.int(w, length(all_prices)), function(i) {
+      def$fn(data.frame(close = all_prices[seq.int(i - w + 1L, i)]))
+    }, 0)
+    ref <- c(rep(NA_real_, w - 1L), expected)
+    expect_identical(series(all_prices), ref, info = def$id)
+    expect_identical(series(x), ref[seq_along(x)], info = def$id)
+    retained <- seq.int(41L + w, length(x))
+    expect_identical(series(changed)[retained], ref[retained], info = def$id)
+    expect_identical(series(x[-(1:41)])[retained - 41L], ref[retained], info = def$id)
+    # Change only the first price of the cancellation case, then remove
+    # everything through that price. The next 15 closes nearly balance.
+    from <- length(x) + 26L
+    at <- seq.int(from + w, length(all_prices))
+    expect_identical(series(replace(all_prices, from, 51.82))[at], ref[at], info = def$id)
+    expect_identical(series(all_prices[-seq_len(from)])[at - from], ref[at], info = def$id)
+  }
+})
+
+# LDG-3387: a changed bar outside RSI's window, or a constant price above
+# a rounded-down EMA, used to buy and sell. Hold for one pulse only.
+test_that("strict native comparisons trade only on real crosses on both clocks", {
+  a <- c(withr::with_seed(1, round(runif(39, 90, 110), 2)), rep(c(100, 100.10), length.out = 21), rep(100, 20))
+  a[39] <- 100.01
+  b <- replace(a, 39, 100.04)
+  ticks <- withr::with_seed(37, (10000 + cumsum(sample(-2:2, 7200, replace = TRUE))) / 100)
+  prefix <- withr::with_seed(1, round(runif(26, 4.25, 5.75) * 20, 4))
+  prices <- list(A = a, B = b, Flat = rep(100, 80), Decimal = rep(100.10, 80),
+                 Cross = replace(rep(100, 80), 60, 100.00000001),
+                 Tie = c(prefix, rep(c(99, 101), 16), rep(100, 22)),
+                 Boundary = ticks[3257:3336])
+  rsi <- ledgr::ledgr_ind_rsi(14)
+  ema <- ledgr::ledgr_ind_ema(10)
+  sma <- ledgr::ledgr_ind_sma(20)
+  features <- ledgr::ledgr_feature_map(strength = rsi, smooth = ema, average = sma)
+  strategy <- function(ctx, params) {
+    y <- ctx$flat()
+    if (ctx$ts_utc == params$at) {
+      signalCondition(structure(list(rsi = ctx$strength, ema = ctx$smooth, sma = ctx$average),
+                                class = c("decision_observed", "condition")))
+      y[c("A", "B")] <- as.numeric(ctx$strength[c("A", "B")] > 50)
+      for (id in c("Flat", "Decimal", "Cross")) y[id] <- as.numeric(ctx$close[[id]] > ctx$smooth[[id]])
+      for (id in c("Tie", "Boundary")) y[id] <- as.numeric(ctx$close[[id]] > ctx$average[[id]])
+    }
+    y
+  }
+  check_clock <- function(declared) {
+    days <- as.Date("2020-01-01") + 0:79
+    if (declared) {
+      snapshot <- session_snapshot(prices, days = days)
+      universe <- ledgr::ledgr_universe_members("u")
+    } else {
+      bars <- constant_bars(prices)
+      bars$high <- bars$close + 1
+      bars$low <- bars$close - 1
+      snapshot <- ledgr::ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"),
+                                                price_basis = "split_adjusted")
+      universe <- names(prices)
+    }
+    on.exit(ledgr::ledgr_snapshot_close(snapshot))
+    exp <- ledgr::ledgr_experiment(snapshot, strategy, features = features, universe = universe,
+      opening = ledgr::ledgr_opening(10000), cost_model = ledgr::ledgr_cost_zero(),
+      history_policy = ledgr::ledgr_history_policy(output_carry = NULL))
+    at <- if (declared) "2020-02-29T21:00:00Z" else "2020-02-29T00:00:00Z"
+    pulse <- NULL
+    bt <- withCallingHandlers(ledgr::ledgr_run(exp, params = list(at = at), run_id = "threshold"),
+                              decision_observed = function(e) pulse <<- e)
+    on.exit(close(bt), add = TRUE, after = FALSE)
+    fills <- ledgr::ledgr_run_fills(bt)
+    expect_identical(unname(pulse$rsi[c("A", "B")]), c(50, 50))
+    expect_identical(unname(pulse$ema[c("Flat", "Decimal")]), c(100, 100.10))
+    expect_identical(unname(pulse$sma[c("Flat", "Tie")]), c(100, 100))
+    for (id in names(prices)) {
+      kind <- switch(id, A = , B = "rsi", Tie = , Boundary = "sma", "ema")
+      def <- list(rsi = rsi, sma = sma, ema = ema)[[kind]]
+      value <- pulse[[kind]]
+      bars <- data.frame(close = prices[[id]])
+      scalar <- def$fn(bars[(61L - def$requires_bars):60L, , drop = FALSE])
+      expect_identical(def$series_fn(bars, def$params)[60], scalar, info = id)
+      expect_identical(value[[id]], scalar, info = id)
+    }
+    # The seed-37 tie is in cents. Compare stored doubles on this runtime.
+    stored <- DBI::dbGetQuery(ledgr:::get_connection(snapshot),
+      "SELECT close FROM snapshot_bars WHERE instrument_id = 'Boundary' ORDER BY ts_utc")$close
+    expect_identical(stored, prices$Boundary)
+    limit <- mean(stored[41:60])
+    expect_identical(pulse$sma[["Boundary"]], limit)
+    expected <- c("Cross", if (stored[60] > limit) "Boundary")
+    expect_identical(sort(fills$instrument_id[fills$side == "BUY"]), sort(expected))
+    expect_identical(sort(fills$instrument_id[fills$side == "SELL"]), sort(expected))
+  }
+  check_clock(FALSE)
+  check_clock(TRUE)
+})
 
 test_that("a volume-dependent feature never calculates with a carried volume across a missing print", {
   feature <- ledgr::ledgr_indicator("volume_sum", function(window) sum(window$volume), requires_bars = 2,

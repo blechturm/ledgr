@@ -31,6 +31,8 @@ local({
   lib <- arg("lib")
   src <- arg("source")
   fault <- arg("fault", "none")
+  prices <- arg("prices", "full")
+  if (!prices %in% c("full", "legacy8")) stop("--prices must be full or legacy8")
   debug <- arg("debug")
   if (is.null(out) || is.null(arg("arm")) || (is.null(lib) == is.null(src)) || !identical(debug, "0") && !identical(debug, "1")) {
     stop("usage: runner.R --arm=<label> (--lib=<dir> | --source=<dir>) --out=<dir> --debug=<0|1> [--fault=<name>]")
@@ -72,7 +74,7 @@ local({
   prov <- data.frame(
     field = c("arm", "library", "source", "namespace_path", "installed_marker", "source_commit",
               "source_status_R", "r_source_hashes", "r_version", "ttr_version", "fault", "field_selector", "debug",
-              "direct_path"),
+              "direct_path", "fixture_prices"),
     value = c(arg("arm"), lib %||% "", src %||% "", getNamespaceInfo(ns, "path"),
               if (is.null(lib)) "" else marker(lib),
               if (is.null(src)) "" else paste(git("rev-parse", "HEAD"), collapse = ""),
@@ -80,7 +82,7 @@ local({
               r_hashes, R.version.string, as.character(utils::packageVersion("TTR")), fault,
               exists("ledgr_history_feature_fields", envir = ns, inherits = FALSE),
               if (exists("ledgr_debug", envir = ns, inherits = FALSE)) as.character(as.integer(ns$ledgr_debug())) else "0 (no flag)",
-              exists("ledgr_history_feature_direct", envir = ns, inherits = FALSE)),
+              exists("ledgr_history_feature_direct", envir = ns, inherits = FALSE), prices),
     stringsAsFactors = FALSE)
   utils::write.csv(prov, file.path(out, "provenance.csv"), row.names = FALSE)
   direct_path <- exists("ledgr_history_feature_direct", envir = ns, inherits = FALSE)
@@ -329,13 +331,13 @@ local({
   }
   wrap("ledgr_history_compute_feature_series", function(orig) function(substrate, definitions,
                                                                       calculation_start = NULL,
-                                                                      calculation_end = NULL) {
+                                                                      calculation_end = NULL, ...) {
     rec$prep <- rec$prep + 1L
     expect <- gate_predicate(substrate, definitions, calculation_start, calculation_end)
     rec$gate_expected <- c(rec$gate_expected,
       paste0("#", rec$prep, " cells=", paste(expect$cells, collapse = ","),
              " untreated=", paste(expect$untreated, collapse = ",")))
-    orig(substrate, definitions, calculation_start, calculation_end)
+    orig(substrate, definitions, calculation_start, calculation_end, ...)
   })
   if (direct_path) {
     wrap("ledgr_history_feature_direct", function(orig) function(cert, inputs, ...) {
@@ -574,14 +576,13 @@ local({
   history <- function(seen, snapshot) {
     dig(frames_logical(mget(sort(ls(seen), method = "radix"), envir = seen), snapshot))
   }
-  e2e <- function(clock, build) {
+  e2e <- function(clock, build, seen, calls) {
     features <- fx_e2e_features()
     ids <- vapply(features, function(f) f$id, "")
     grid <- function(prefix) ledgr::ledgr_grid_named(
       a = list(strategy = list(tag = paste0(prefix, "_a"), features = ids)),
       b = list(strategy = list(tag = paste0(prefix, "_b"), features = ids)))
-    seen <- new.env()
-    fx <- build(file.path(db_dir, paste0(clock, ".duckdb")), fx_spy(seen), features)
+    fx <- build(file.path(db_dir, paste0(clock, ".duckdb")), fx_spy, features, prices = prices)
     on.exit(ledgr::ledgr_snapshot_close(fx$snapshot), add = TRUE)
     case <- function(name) paste(clock, name, sep = "|")
     sweep_core <- function(x) {
@@ -620,8 +621,8 @@ local({
         fx$snapshot)))
     }
     # A scoring start after the data start.
-    dated <- build(file.path(db_dir, paste0(clock, "_dated.duckdb")), fx_spy(seen), features,
-                   opening_date = as.Date(fx$axis[[10L]]))
+    dated <- build(file.path(db_dir, paste0(clock, "_dated.duckdb")), fx_spy, features,
+                   opening_date = as.Date(fx$axis[[10L]]), prices = prices)
     on.exit(ledgr::ledgr_snapshot_close(dated$snapshot), add = TRUE)
     if (!is.null(observe("e2e", case("dated_run"),
         close(ledgr::ledgr_run(dated$exp, params = list(tag = "dated", features = ids), run_id = "dated"))))) {
@@ -630,9 +631,11 @@ local({
     rm(list = ls(seen), envir = seen)
     # A preparation refusal: before any candidate or fold, a FAILED durable
     # run with no strategy call, events or equity.
-    bad <- build(file.path(db_dir, paste0(clock, "_refuse.duckdb")), fx_spy(seen),
-                 c(features, list(fx_lookahead_feature())))
+    bad <- build(file.path(db_dir, paste0(clock, "_refuse.duckdb")), fx_spy,
+                 c(features, list(fx_lookahead_feature())), prices = prices)
     on.exit(ledgr::ledgr_snapshot_close(bad$snapshot), add = TRUE)
+    if (fault == "none") stopifnot(calls$n > 0L, length(ls(seen)) == 0L)
+    calls$n <- 0L
     observe("e2e", case("refuse_run"),
             ledgr::ledgr_run(bad$exp, params = list(tag = "refuse", features = ids), run_id = "refuse"))
     con <- ns$get_connection(bad$snapshot)
@@ -641,13 +644,22 @@ local({
     } else NA
     emit("e2e", case("refuse_run"), "store", paste0(
       "status=", ledgr::ledgr_run_info(bad$snapshot, "refuse")$status,
-      ";events=", count("ledger_events"), ";equity=", count("equity_curve"), ";strategy_calls=", length(ls(seen))))
+      ";events=", count("ledger_events"), ";equity=", count("equity_curve"), ";strategy_calls=", calls$n))
+    calls$n <- 0L
     observe("e2e", case("refuse_sweep"), ledgr::ledgr_sweep(bad$exp, grid("bad"), stop_on_error = TRUE))
     observe("e2e", case("refuse_precompute"), ledgr::ledgr_precompute_features(bad$exp, grid("bad")))
-    emit("e2e", case("refuse_sweep"), "store", paste0("strategy_calls=", length(ls(seen))))
+    emit("e2e", case("refuse_sweep"), "store", paste0("strategy_calls=", calls$n))
   }
-  e2e("bar_native", fx_bar_native)
-  e2e("declared_sessions", fx_declared)
+  observe_clock <- function(clock, build) {
+    seen <- new.env(parent = emptyenv())
+    calls <- new.env(parent = emptyenv())
+    calls$n <- 0L
+    withCallingHandlers(e2e(clock, build, seen, calls),
+      oracle_entry = function(e) calls$n <- calls$n + 1L,
+      oracle_history = function(e) seen[[e$key]] <- e$frame)
+  }
+  observe_clock("bar_native", fx_bar_native)
+  observe_clock("declared_sessions", fx_declared)
 
   obs <- do.call(rbind, rows)
   utils::write.csv(obs, file.path(out, "observations.csv"), row.names = FALSE)

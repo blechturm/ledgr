@@ -252,7 +252,7 @@ ledgr_history_feature_segment_general <- function(cert, inputs, fields, rows) {
       ledgr_call_feature_series_fn(def$series_fn, frame, params),
       m,
       stable_after,
-      def$id
+      def$id, inputs, rows
     ))
   }
   value <- rep(NA_real_, m)
@@ -389,12 +389,15 @@ ledgr_history_feature_bounds <- function(substrate, calculation_start, calculati
 ledgr_history_compute_feature_series <- function(substrate,
                                                  definitions,
                                                  calculation_start = NULL,
-                                                 calculation_end = NULL) {
+                                                 calculation_end = NULL,
+                                                 preparation = NULL) {
   ledgr_history_substrate_require(substrate)
   definitions <- lapply(definitions, function(def) {
     if (inherits(def, "ledgr_indicator")) ledgr_precompute_feature_def_from_indicator(def) else def
   })
   certified <- lapply(definitions, ledgr_feature_certify)
+  # Only the committed runner requests the choices used by this calculation.
+  if (!is.null(preparation)) preparation$certified <- certified
   n_inst <- length(substrate$instrument_ids)
   n_axis <- length(substrate$axis)
   out <- lapply(certified, function(cert) {

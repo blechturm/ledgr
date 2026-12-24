@@ -162,7 +162,7 @@ test_that("a caller's catalogue, aliases and temporary tables cannot redirect a 
       catalog <- DBI::dbGetQuery(con, "SELECT current_database() db")$db
       prefix <- paste0(DBI::dbQuoteIdentifier(con, catalog), ".main.")
       tables <- DBI::dbGetQuery(con, "SELECT table_name FROM duckdb_tables() WHERE NOT internal")$table_name
-      expect_length(tables, 35L)
+      expect_length(tables, 36L)
       for (table in tables) {
         DBI::dbExecute(con, paste("CREATE TEMP TABLE", table, "AS SELECT 73 AS sentinel"))
         expect_equal(DBI::dbGetQuery(con, paste("SELECT * FROM", table))$sentinel, 73)

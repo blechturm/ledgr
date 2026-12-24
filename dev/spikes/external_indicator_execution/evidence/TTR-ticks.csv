@@ -1,0 +1,5 @@
+"pkg","shape","mode","ready","ties","false_buys","missed_buys","other_buys","r_mean_diffs","r_mean_flips","first","close","tick_sum","value","r_mean"
+"TTR","ticks","segment",233,0,0,0,0,217,0,NA,"NA",NA,"NA","NA"
+"TTR","ticks","window",233,0,0,0,0,191,0,NA,"NA",NA,"NA","NA"
+"TTR","long_ticks","segment",7181,42,11,0,0,7107,11,1429,"98.620000000000005",197240,"98.619999999999948","98.620000000000005"
+"TTR","long_ticks","window",7181,42,18,0,0,6064,18,377,"99.609999999999999",199220,"99.609999999999971","99.609999999999999"

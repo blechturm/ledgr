@@ -1,0 +1,5 @@
+"pkg","shape","mode","ready","ties","false_buys","missed_buys","other_buys","r_mean_diffs","r_mean_flips","first","close","tick_sum","value","r_mean"
+"talib","ticks","segment",233,0,0,0,0,212,0,NA,"NA",NA,"NA","NA"
+"talib","ticks","window",233,0,0,0,0,191,0,NA,"NA",NA,"NA","NA"
+"talib","long_ticks","segment",7181,42,11,0,0,6802,11,377,"99.609999999999999",199220,"99.609999999999985","99.609999999999999"
+"talib","long_ticks","window",7181,42,18,0,0,6064,18,377,"99.609999999999999",199220,"99.609999999999971","99.609999999999999"

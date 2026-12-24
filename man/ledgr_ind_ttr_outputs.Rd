@@ -42,7 +42,7 @@ vector whose names are backend outputs and whose values are feature IDs.
 \item{requires_bars}{Explicit warmup length. Required for unknown TTR
 functions. For known functions this is inferred from explicit arguments.}
 
-\item{stable_after}{First stable row. Defaults to \code{requires_bars}.}
+\item{stable_after}{First eligible row, which can still be missing. Defaults to \code{requires_bars}.}
 
 \item{history_class, tolerance, input_carry}{Optional declarations for unregistered TTR
 forms, forwarded to \code{\link[=ledgr_ind_ttr]{ledgr_ind_ttr()}} for every output.}

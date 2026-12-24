@@ -1,0 +1,6 @@
+"arm","name","first","hit","shifted","alone"
+"candidate","bands",2,0,2,4
+"candidate","ema_bands",2,0,2,4
+"candidate","macd",1,0,1,3
+"candidate","atr",2,0,2,4
+"candidate","sma_atr",2,0,2,4

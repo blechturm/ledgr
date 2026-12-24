@@ -175,8 +175,8 @@ must be greater than or equal to `requires_bars`.
 For a three-bar moving average, both are usually `3`. For indicators
 with a longer settling period, `stable_after` can be larger. ledgr
 treats rows before `stable_after` as warmup and exposes them as
-`NA_real_`. `stable_after` is the first valid row, not a promise that a
-recursive indicator has converged.
+`NA_real_`. `stable_after` is the first eligible row. A ready cell can still be missing, and a recursive
+indicator can still be settling.
 
 Warmup `NA` is expected. After warmup, `NA` says the indicator is
 undefined at that bar: the strategy reads `NA`, and the history evidence

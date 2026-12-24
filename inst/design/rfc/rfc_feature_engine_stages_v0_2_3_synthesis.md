@@ -38,6 +38,11 @@ the linked inputs above. Contract citations use stable rule-group addresses.
 The [v0.3.1 amendment](#indicator-coverage) records later scope. The original
 rules and exclusions below apply to Cut 24.
 
+**Amendment accepted 2026-12-22.** The maintainer accepted
+[external indicator contract revision 3](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#12-authority-changes).
+Its Section 12 table governs the amended clauses below. The historical
+examples remain evidence. Cut 24 and C10 stand.
+
 ## Evidence boundary
 
 The measuring step justifies trying stage 3, not shipping an assumed speedup.
@@ -424,6 +429,11 @@ neither independent final review nor either workstream close review.
 <a id="ttr-degenerate-windows"></a>
 ## v0.3.0 amendment · Undefined TTR calculations
 
+> **Superseded in part, 2026-12-22.** [Section 12](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#12-authority-changes)
+> withdraws the selected-output repairs and the fixed invalid CMF cell
+> and zero-fill expectations. Keep the paired histories as dated evidence.
+> Compare each with its own eligible TTR series and apply generic validity.
+
 **Maintainer direction, 2026-12-22.** [Revision 45](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-45)
 schedules a separate correctness cut for existing certified forms. Cut 24
 stays closed. The repair remains open.
@@ -460,6 +470,9 @@ results reached the strategy.
 
 ### Repair the selected output
 
+> **Superseded 2026-12-22.** [Provider values and generic validation](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#5-ttr-support-in-v030)
+> replace the local repairs below. No later cut owes these repairs.
+
 Determine whether a calculation is defined from its admitted inputs and
 variant within the current segment. A finite upstream result can still
 represent division by a mathematical zero.
@@ -492,6 +505,11 @@ Converting upstream `NaN` to `NA` in a reference alone misses finite artefacts.
 <a id="indicator-numerics"></a>
 ## v0.3.0 amendment · Bounded windows and numerical correctness
 
+> **Amended 2026-12-22.** The [supersession table](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#12-authority-changes)
+> retains the native cases, returns control, parity, identity and MACD
+> readiness. Exact independence applies to retained bounded forms.
+> Treat the former TTR numerical targets below as historical proposals.
+
 **Maintainer direction, 2026-12-22.** [Revision 46](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-46)
 extends the [four TTR repairs](#ttr-degenerate-windows) to the findings
 below. This is pending work under the existing [indicator contract](../contracts.md#contract-context-indicator-computation).
@@ -514,6 +532,11 @@ for adapters. Check domain and threshold cases independently. A tolerance
 cannot guarantee that a strict comparison gives the same target.
 
 ### Paired runs to retain
+
+> **Amended 2026-12-22.** Keep the witnesses. [Sections 5–6](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#5-ttr-support-in-v030)
+> replace MFI 50 and range expectations, fixed provider ties, zeros and
+> fills, and older-price independence for SMA MACD. Its width is a
+> readiness minimum.
 
 The following synthetic cases ran on [6a759f8](https://github.com/blechturm/ledgr/commit/6a759f8cacdff2830f79fddcac70af0a422803ce)
 with R 4.6.2 and TTR 0.24.4. Use the same sealing, costs and one-bar
@@ -561,6 +584,10 @@ stopifnot(identical(a[40:80], b[40:80]))
 
 ### Repair and review boundaries
 
+> **Amended 2026-12-22.** [Sections 7–9](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#7-identity)
+> retain the native and identity work and withdraw the choice among
+> local TTR recalculations. Keep the bans on silent widening and rounding.
+
 - Replace the built-in RSI difference of cumulative sums with a
   window-local calculation. Decide and document the flat-window convention
   separately. Today both native paths return 100 when both gains and
@@ -594,6 +621,10 @@ stopifnot(identical(a[40:80], b[40:80]))
 
 <a id="indicator-coverage"></a>
 ## v0.3.1 amendment · TTR and talib coverage
+
+> **Amended 2026-12-22.** [Sections 12 and 16](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#12-authority-changes)
+> govern the screen, adapter evidence and debug comparisons. Keep the
+> C10 placement, optional dependencies and coverage sequence.
 
 **Maintainer direction, 2026-12-22.** The [roadmap](../ledgr_roadmap.md#indicator-coverage)
 schedules wider coverage for both backends. Cut 24 stays closed. This
@@ -676,6 +707,11 @@ only for compatible outputs on the same segment within one preparation.
 <a id="indicator-screen"></a>
 ### What the compatibility screen changes
 
+> **Amended 2026-12-22.** [P1](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#6-other-changes-that-ship)
+> brings item 1's TTR refusal into v0.3.0 for all argument forms of DPO,
+> SAR and ZigZag, including aliases and fallback. Test talib separately.
+> Items 2 and 3 stand with the revised references and retained regressions.
+
 Use the [measured rows and review notes](../../../dev/spikes/indicator_compatibility/inventory.csv)
 to select forms for the [two batches](../ledgr_roadmap.md#indicator-coverage).
 The [upstream probe](../../../dev/spikes/indicator_compatibility/probe_findings.md)
@@ -698,6 +734,14 @@ supplies counterexamples. Only ledgr tests can certify a form.
 
 <a id="indicator-certification"></a>
 ### v0.3.1 · Shared certification framework
+
+> **Amended 2026-12-22.** Apply the [adapter property table](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#12-authority-changes)
+> and [debug obligations](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#16-later-obligations-and-handoffs).
+> Keep all built-in properties. For adapters retain integration, validity
+> and recovery checks. Drop mathematical guarantees, domain conventions
+> and exceptional-value targets. Compare bounded forms to isolated windows
+> and provider series to eligible segments. Only bounded adapters receive
+> sampled isolated-window debug comparisons.
 
 Generate deterministic cases for built-ins, TTR and talib from the existing
 catalogue. For each function, variant and output record its domain, bounds,

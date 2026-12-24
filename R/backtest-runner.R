@@ -482,18 +482,17 @@ ledgr_run_fold_impl <- function(config,
     params = list(ledgr_experiment_store_schema_version, run_id)
   )
 
-  restart <- ledgr_run_restart_nonterminal(
-    con = con,
-    run_id = run_id,
-    is_restart = is_resume,
-    start_ts_utc = start_ts_utc,
-    opening_positions = opening_positions,
-    opening_cost_basis = opening_cost_basis,
-    opening_lots = opening_carried$lots
-  )
-  next_event_seq <- restart$next_event_seq
-  if (.ledgr_debug && !is.na(next_event_seq) && next_event_seq > 1L) {
-    output_handler$debug_seed_event_boundary(next_event_seq - 1L, start_ts_utc)
+  # A retry that refuses preparation owns no output, even if a prior
+  # failed fold published rows. Once replacement starts, its transaction
+  # owns rollback and must leave the prior attempt intact on write failure.
+  preparing <- is_resume
+  if (is_resume) {
+    on.exit({
+      if (preparing) DBI::dbWithTransaction(con, {
+        ledgr_run_clear_attempt(con, run_id)
+        ledgr_diagnostic_initialize_run(con, run_id)
+      })
+    }, add = TRUE, after = FALSE)
   }
 
   prepared_control <- ledgr_run_prepare_control(control)
@@ -529,16 +528,21 @@ ledgr_run_fold_impl <- function(config,
   preflight_start <- ledgr_time_now()
   run_feature_series <- NULL
   run_feature_matrix <- NULL
+  prepared_features <- NULL
   runtime_projection <- NULL
   feature_engine_version <- ledgr_feature_engine_version()
   if (length(feature_defs) > 0) {
     def_ids <- vapply(feature_defs, function(d) d$id, character(1))
+    preparation <- new.env(parent = emptyenv())
     run_feature_matrix <- ledgr_history_compute_feature_series(
       substrate = history_substrate,
       definitions = stats::setNames(feature_defs, def_ids),
       calculation_start = ledgr_history_calculation_start(history_substrate),
-      calculation_end = end_ts_utc
+      calculation_end = end_ts_utc,
+      preparation = preparation
     )
+    prepared_features <- ledgr_run_feature_rows(run_id, preparation$certified)
+    preparation <- NULL
   }
   runtime_projection <- ledgr_projection_from_feature_matrix(
     feature_matrix = run_feature_matrix %||% list(),
@@ -593,7 +597,6 @@ ledgr_run_fold_impl <- function(config,
       "ledgr_schedule_no_decision"
     )
   }
-  output_handler$record_run_status("RUNNING", NA_character_)
 
   strategy_state_declaration <- ledgr_strategy_state_from_identity(cfg$strategy_state)
   strategy_state_default_scalars <- ledgr_strategy_state_default_scalars(
@@ -625,6 +628,23 @@ ledgr_run_fold_impl <- function(config,
   )
   raw_sizing_notice_written <- FALSE
 
+  preparing <- FALSE
+  restart <- ledgr_run_restart_nonterminal(
+    con = con,
+    run_id = run_id,
+    is_restart = is_resume,
+    start_ts_utc = start_ts_utc,
+    opening_positions = opening_positions,
+    opening_cost_basis = opening_cost_basis,
+    opening_lots = opening_carried$lots,
+    prepared_features = prepared_features
+  )
+  next_event_seq <- restart$next_event_seq
+  if (.ledgr_debug && !is.na(next_event_seq) && next_event_seq > 1L) {
+    output_handler$debug_seed_event_boundary(next_event_seq - 1L, start_ts_utc)
+  }
+
+  output_handler$record_run_status("RUNNING", NA_character_)
   fold_execution <- ledgr_execution_spec(
     run_id = run_id,
     instrument_ids = instrument_ids,

@@ -1,0 +1,8 @@
+"fn","explicit","short_stage","short_status","short_calls","long_stage","long_status","long_calls","pulse_changes","first","short_value","long_value"
+"DPO",FALSE,"constructor","simpleError",0,"constructor","simpleError",0,NA,NA,"NA","NA"
+"SAR",FALSE,"constructor","simpleError",0,"constructor","simpleError",0,NA,NA,"NA","NA"
+"ZigZag",FALSE,"constructor","simpleError",0,"constructor","simpleError",0,NA,NA,"NA","NA"
+"DPO",TRUE,"run","ledgr_feature_lookahead_detected",0,"run","ledgr_feature_lookahead_detected",0,NA,NA,"NA","NA"
+"SAR",TRUE,"run","ledgr_feature_lookahead_detected",0,"run","ledgr_feature_lookahead_detected",0,NA,NA,"NA","NA"
+"ZigZag",TRUE,"run","ledgr_feature_lookahead_detected",0,"run","ledgr_feature_lookahead_detected",0,NA,NA,"NA","NA"
+"WMA",TRUE,"run","ran",313,"run","ran",900,0,NA,"NA","NA"

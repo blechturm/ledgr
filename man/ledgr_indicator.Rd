@@ -32,7 +32,7 @@ function declares a second argument, ledgr also passes the indicator's
 
 \item{params}{Named list of deterministic parameters for fingerprinting.}
 
-\item{stable_after}{Number of bars after which the indicator output is stable.}
+\item{stable_after}{First eligible row. A ready value can still be missing.}
 
 \item{series_fn}{Optional vectorized indicator function:
 function(bars, params) -> numeric vector aligned to \code{bars}.}
@@ -84,8 +84,8 @@ the indicator is calculated. A bounded definition depends only on its
 last \code{requires_bars} expected sessions: \code{fn} receives exactly that window
 and an incomplete window is missing. A history-dependent definition is
 calculated once per contiguous segment of available input and restarts
-after a gap. \code{stable_after} is the first-valid boundary after each start
-or restart; it does not promise convergence. A delisting ends bounded
+after a gap. \code{stable_after} is the readiness boundary after each start
+or restart and implies no convergence. A delisting ends bounded
 windows as well as carry: after every relisting a bounded definition
 restarts. The declarations enter the availability-aware feature
 identity; dense execution ignores them. An indicator whose \code{id} matches a

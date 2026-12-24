@@ -150,15 +150,17 @@ local({
   old <- arg("old")
   if (!is.null(old)) {
     old_pre <- readRDS(file.path(old, "precompute.rds"))
-    calls <- new.env()
-    calls$n <- 0L
-    counting <- function(ctx, params) { calls$n <- calls$n + 1L; ctx$hold() }
-    exp2 <- fx_bar_native(file.path(db_dir, "bar_native_old.duckdb"), counting, features)
+    calls <- 0L
+    exp2 <- fx_bar_native(file.path(db_dir, "bar_native_old.duckdb"), fx_spy, features)
     reused <- NULL
-    refusal <- tryCatch({ reused <- ledgr::ledgr_sweep(exp2$exp, pre_grid, precomputed_features = old_pre); "none" },
-                        error = function(e) class(e)[[1L]])
+    refusal <- tryCatch({
+      reused <- withCallingHandlers(
+        ledgr::ledgr_sweep(exp2$exp, pre_grid, precomputed_features = old_pre),
+        oracle_entry = function(e) calls <<- calls + 1L)
+      "none"
+    }, error = function(e) class(e)[[1L]])
     rec("old_precompute:refusal", refusal)
-    rec("old_precompute:strategy_calls", calls$n)
+    rec("old_precompute:strategy_calls", calls)
     # Under an unchanged engine (Cut 23 decision 5b) the old precompute is
     # reused; its logical result is compared with fresh preparation.
     if (!is.null(reused)) {
@@ -169,6 +171,7 @@ local({
       rec("old_precompute:reused_table", dig(core(reused)))
       rec("old_precompute:fresh_table", dig(core(ledgr::ledgr_sweep(exp2$exp, pre_grid))))
     }
+    ledgr::ledgr_snapshot_close(exp2$snapshot)
     old_ids <- utils::read.csv(file.path(old, "identities.csv"), stringsAsFactors = FALSE)
     snap <- ledgr::ledgr_snapshot_open(file.path(old, "db", "bar_native.duckdb"),
                                        old_ids$value[old_ids$name == "saved_sweep:snapshot_id"])

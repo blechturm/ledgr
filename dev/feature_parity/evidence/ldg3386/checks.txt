@@ -1,0 +1,210 @@
+[pin_equivalent]
+cases 694 (refusing on the pin 99), observations pin 11791 candidate 11791
+declared: none
+CHECK PASS
+
+[unmatched]
+SIGNAL history 10  (candidate differs from pin; first: e2e | bar_native|run)
+SIGNAL precompute 2  (candidate differs from pin; first: e2e | bar_native|precompute)
+SIGNAL refusal 6  (candidate differs from pin; first: e2e | bar_native|refuse_run)
+cases 694 (refusing on the pin 99), observations pin 11791 candidate 12051
+declared: 52 cases compared with declared_expected.csv
+CHECK FAIL: 3 signal(s)
+
+[matched_check]
+cases 694 (refusing on the pin 99), observations pin 11791 candidate 12051
+declared: 52 cases compared with declared_expected.csv
+CHECK PASS
+
+[wrong_prices]
+REFUSED: expected full prices in  <scratch>/matched/provenance.csv
+
+[archive_check]
+cases 694 (refusing on the pin 47), observations pin 12051 candidate 12051
+declared: none
+CHECK PASS
+
+[current_controls]
+exit 2 missing provenance
+exit 0 CHECK PASS
+exit 2 lacks component(s) history
+exit 1 SIGNAL history 1
+exit 2 lacks component(s) precompute
+exit 1 SIGNAL precompute 1
+exit 2 lacks component(s) refusal
+exit 1 SIGNAL refusal 1
+exit 2 lacks component(s) refusal_class
+exit 1 SIGNAL refusal_class 1
+exit 2 lacks component(s) store
+exit 1 SIGNAL store 1
+exit 2 lacks component(s) values
+exit 1 SIGNAL values 1
+exit 2 lacks component(s) calculated_count
+exit 1 SIGNAL calculated_count 1
+exit 2 lacks component(s) handoffs
+exit 1 SIGNAL handoffs 1
+
+[matched_controls]
+exit 0 CHECK PASS
+exit 2 lacks component(s) history
+exit 1 SIGNAL history 1
+exit 2 lacks component(s) precompute
+exit 1 SIGNAL precompute 1
+exit 2 lacks component(s) refusal
+exit 1 SIGNAL refusal 1
+exit 2 lacks component(s) refusal_class
+exit 1 SIGNAL refusal_class 1
+exit 2 lacks component(s) store
+exit 1 SIGNAL store 1
+exit 2 lacks component(s) values
+exit 1 SIGNAL values 1
+exit 2 lacks component(s) calculated_count
+exit 1 SIGNAL calculated_count 1
+exit 2 lacks component(s) handoffs
+exit 1 SIGNAL handoffs 1
+
+[sem_compare]
+competing_first        cases 14  cells 6224  NA 6224  finite    0
+competing_second       cases 14  cells 6224  NA 6224  finite    0
+custom_volume_strict   cases 10  cells 3060  NA 1005  finite 2055
+runsd_one              cases 14  cells 3112  NA 3112  finite    0
+cases 52 identical 52
+declared_expected.csv values equal the pin fn-twin digests: 52 of 52
+SEMANTICS PASS
+
+[refusals]
+bar_native run ledgr_feature_lookahead_detected 0 calls 35 35 tables, unchanged FALSE
+bar_native sweep ledgr_feature_lookahead_detected 0 calls 35 35 tables, unchanged TRUE
+bar_native precompute ledgr_feature_lookahead_detected 0 calls 35 35 tables, unchanged TRUE
+bar_native positive 30 calls
+declared_sessions run ledgr_feature_lookahead_detected 0 calls 35 35 tables, unchanged FALSE
+declared_sessions sweep ledgr_feature_lookahead_detected 0 calls 35 35 tables, unchanged TRUE
+declared_sessions precompute ledgr_feature_lookahead_detected 0 calls 35 35 tables, unchanged TRUE
+declared_sessions positive 24 calls
+
+[census]
+reachable: 328  bound by the engine version: 162
+bound but not reachable:
+kind
+  engine excluded
+     162      166
+CENSUS CHECK PASS
+
+[counts]
+calculated-count cells: expected 385, observed 385, positive 296
+COUNTS CHECK PASS
+
+[counts_fault]
+calculated-count cells: expected 385, observed 385, positive 296
+  case   start outcome  definition instrument count_expected count_observed
+ dense default      ok custom_last        D01             59             60
+ dense default      ok custom_last        D02             59             60
+ dense default      ok custom_last        D03             59             60
+ dense default      ok custom_last        D04             59             60
+ dense default      ok       ema_3        D01             57             58
+ dense default      ok       ema_3        D02             57             58
+ dense default      ok       ema_3        D03             57             58
+ dense default      ok       ema_3        D04             57             58
+ dense default      ok    return_1        D01             59             60
+ dense default      ok    return_1        D02             59             60
+COUNTS CHECK FAIL
+
+[rebuild_assert]
+clock            entry calls            ids
+        bar_native              run     1 return_1,sma_3
+        bar_native            sweep     0
+        bar_native       precompute     0
+        bar_native precompute_reuse     0
+        bar_native          inspect     0
+        bar_native        dated_run     1 return_1,sma_3
+ declared_sessions              run     1 return_1,sma_3
+ declared_sessions            sweep     0
+ declared_sessions       precompute     0
+ declared_sessions precompute_reuse     0
+ declared_sessions          inspect     0
+ declared_sessions        dated_run     1 return_1,sma_3
+REBUILD ASSERT PASS
+
+[rebuild_edit_assert]
+clock            entry calls            ids
+        bar_native              run     2 return_1,sma_3
+        bar_native            sweep     0
+        bar_native       precompute     0
+        bar_native precompute_reuse     0
+        bar_native          inspect     0
+        bar_native        dated_run     2 return_1,sma_3
+ declared_sessions              run     2 return_1,sma_3
+ declared_sessions            sweep     0
+ declared_sessions       precompute     0
+ declared_sessions precompute_reuse     0
+ declared_sessions          inspect     0
+ declared_sessions        dated_run     2 return_1,sma_3
+REBUILD ASSERT FAIL
+
+[archive_same]
+expected identities: 156 compared (identity_names_unchanged_engine.csv)
+identities compared: 156, equal: 156 (engine version included)
+engine version base 16dd14da05abc8b0fa83661ee90c9dafbaac76b2d0b819d16b6d5be93cc38e33 candidate 16dd14da05abc8b0fa83661ee90c9dafbaac76b2d0b819d16b6d5be93cc38e33 expected prefix 16dd14da
+old precompute: none strategy calls 30 | reused table df047686a7aa973ee3bd614e42bb6a7015bc8e14fc6212af33b4b638157a5ed6 fresh table df047686a7aa973ee3bd614e42bb6a7015bc8e14fc6212af33b4b638157a5ed6
+old store: run readable equity rows 30 sweep list 1
+old stored sweep keeps its engine version: 16dd14da05abc8b0fa83661ee90c9dafbaac76b2d0b819d16b6d5be93cc38e33 (saved with 16dd14da05abc8b0fa83661ee90c9dafbaac76b2d0b819d16b6d5be93cc38e33 )
+IDENTITY CHECK PASS
+
+[id_controls]
+none                   unchanged-engine exit 0  IDENTITY CHECK PASS
+changed_engine         unchanged-engine exit 1  IDENTITY CHECK FAIL  (edited: candidate; identity fingerprint:sma_20)
+missing_identity       unchanged-engine exit 1  IDENTITY CHECK FAIL  (edited: candidate; identity fingerprint:sma_20)
+duplicate_identity     unchanged-engine exit 1  IDENTITY CHECK FAIL  (edited: candidate; identity fingerprint:sma_20)
+missing_both           unchanged-engine exit 1  IDENTITY CHECK FAIL  (edited: base+candidate; identity fingerprint:sma_20)
+renamed_both           unchanged-engine exit 1  IDENTITY CHECK FAIL  (edited: base+candidate; identity fingerprint:sma_20)
+none                   changed-engine   exit 1  IDENTITY CHECK FAIL
+CONTROLS PASS
+
+[id_change_check]
+expected identities: 155 compared besides the engine version (identity_names_changed_engine.csv)
+identities compared: 155, equal: 155
+engine version base 16dd14da05abc8b0fa83661ee90c9dafbaac76b2d0b819d16b6d5be93cc38e33 candidate 7376459043db35df14a2bef681a9028e9f4a0d78790e9494cc37a39046026b88
+old precompute: ledgr_precomputed_engine_mismatch strategy calls 0
+old store: run readable equity rows 30 sweep list 1
+old stored sweep keeps its engine version: 16dd14da05abc8b0fa83661ee90c9dafbaac76b2d0b819d16b6d5be93cc38e33 (saved with 16dd14da05abc8b0fa83661ee90c9dafbaac76b2d0b819d16b6d5be93cc38e33 )
+IDENTITY CHECK PASS
+
+[id_change_controls]
+none                   changed-engine exit 0  IDENTITY CHECK PASS
+missing_both           changed-engine exit 1  IDENTITY CHECK FAIL  (edited: base+candidate; identity fingerprint:sma_20)
+renamed_both           changed-engine exit 1  IDENTITY CHECK FAIL  (edited: base+candidate; identity fingerprint:sma_20)
+missing_one            changed-engine exit 1  IDENTITY CHECK FAIL  (edited: candidate; identity fingerprint:sma_20)
+duplicate_identity     changed-engine exit 1  IDENTITY CHECK FAIL  (edited: candidate; identity fingerprint:sma_20)
+engine_removed         changed-engine exit 1  IDENTITY CHECK FAIL  (edited: candidate; identity fingerprint:sma_20)
+CONTROLS PASS
+
+[emitted]
+emitted identities required: 134, compared: 134, equal: 134
+EMITTED PIN PASS
+
+[emitted_ctrl]
+none               exit 0  EMITTED PIN PASS
+fn_body            exit 1  EMITTED PIN FAIL
+params             exit 1  EMITTED PIN FAIL
+declarations       exit 1  EMITTED PIN FAIL
+form_removed_both  exit 1  EMITTED PIN FAIL
+duplicate          exit 1  EMITTED PIN FAIL
+CONTROLS PASS
+
+[version]
+Validated stored schema 131 on extracted copy
+DuckDB 2.0.1 DBI 1.3.0 digest 0.6.39
+
+[returns2]
+bar_native ledgr_precomputed_feature_mismatch 0 entries
+bar_native reuse matches fresh, 30 entries each
+declared_sessions ledgr_precomputed_feature_mismatch 0 entries
+declared_sessions reuse matches fresh, 24 entries each
+
+[archive_engine]
+bar_native ledgr_precomputed_feature_mismatch 0 entries
+bar_native ledgr_precomputed_engine_mismatch 0 entries
+bar_native reuse matches fresh, 30 entries each
+declared_sessions ledgr_precomputed_feature_mismatch 0 entries
+declared_sessions ledgr_precomputed_engine_mismatch 0 entries
+declared_sessions reuse matches fresh, 24 entries each

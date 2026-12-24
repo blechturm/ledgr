@@ -311,6 +311,13 @@ ledgr_current_schema_definition <- function() {
         "provenance_json VARCHAR NOT NULL,",
         "PRIMARY KEY(snapshot_id, quarantine_id))"
       ),
+      run_features = sql(
+        "CREATE TABLE run_features(",
+        "run_id VARCHAR NOT NULL, feature_id VARCHAR NOT NULL,",
+        "kind VARCHAR NOT NULL, history_class VARCHAR NOT NULL,",
+        "required_fields VARCHAR NOT NULL, input_carry VARCHAR NOT NULL,",
+        "PRIMARY KEY(run_id, feature_id))"
+      ),
       run_completion = sql(
         "CREATE TABLE run_completion(",
         "run_id VARCHAR PRIMARY KEY, intended_start_utc TIMESTAMP NOT NULL,",

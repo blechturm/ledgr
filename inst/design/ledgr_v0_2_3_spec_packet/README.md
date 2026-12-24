@@ -110,6 +110,13 @@ WS90 and Cut 52 closed after the NEWS correction, first-use decision,
 installed helper comparison and evidence accounting. All 13 tickets
 are complete. See [LDG-3385](tickets.yml) for the retained results.
 
+The [external indicator RFC](../rfc/README.md#external-indicator-contract)
+and [Cut 53](tickets.yml) closed on 2026-12-22. All seven tickets under
+[revision 55](macro_plan.md#revision-55) are complete. See the accepted
+[WS95 review](ws95_close_review.md) and [integrated evidence](../../../dev/feature_parity/evidence/ldg3390/README.md).
+WS11 retains public inspection of the recorded calculations. Filing
+upstream is a separate choice.
+
 ## Start here
 
 - [Tickets](tickets.yml) for current status, decisions, reviews and evidence.

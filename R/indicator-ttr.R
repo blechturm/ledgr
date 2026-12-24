@@ -25,7 +25,7 @@ ledgr_ind_ttr_warmup_rules <- function() {
       "close", "close", "close", "close"
     ),
     formula = c(
-      "n + 1", "n", "n", "n + 1", "nSlow + nSig - 1",
+      "n + 1", "n", "n", "n + 1", "max(nFast, nSlow) + nSig - 1",
       "n", "n + 1", "n + 1", "n", "n",
       "n + 1", "n", "n + 1", "n",
       "n", "n", "n", "n"
@@ -66,7 +66,7 @@ ledgr_ind_ttr_warmup_rules <- function() {
 #'   from the TTR function, explicit arguments, and output column.
 #' @param requires_bars Explicit warmup length. Required for unknown TTR
 #'   functions. For known functions this is inferred from explicit arguments.
-#' @param stable_after First stable row. Defaults to `requires_bars`.
+#' @param stable_after First eligible row, which can still be missing. Defaults to `requires_bars`.
 #' @param history_class Optional history class for a TTR form that is not a
 #'   registered package catalogue row. Registered forms take their class from
 #'   the catalogue; a contradicting declaration refuses. An undeclared
@@ -79,12 +79,31 @@ ledgr_ind_ttr_warmup_rules <- function() {
 #'   and refuse a declaration.
 #' @param ... Explicit arguments forwarded to the TTR function.
 #'
-#' @details Registered TTR forms are catalogued per function, selected output
-#'   and algorithm-changing argument (for example `maType` or `wilder`). Each
-#'   row declares its history class, required bar fields and dependency width
-#'   and is certified by package tests. Any other argument combination, or a
-#'   `requires_bars` that differs from the catalogue width, is an unregistered
-#'   form that follows the custom-definition rules of [ledgr_indicator()].
+#' @details Registered forms declare their required fields, carry policy and
+#' history by function, output and arguments. Other forms, including a changed
+#' `requires_bars`, follow the custom rules of [ledgr_indicator()]. Verification
+#' checks input selection and agreement with TTR. It does not establish that
+#' a provider formula is correct or that all versions agree.
+#'
+#' Each period has minimum 1. MACD uses `max(nFast, nSlow) + nSig - 1` for
+#' all outputs in either order. For history-dependent forms this is a readiness
+#' minimum. Earlier bars in the same available segment can affect the value.
+#' A gap in required inputs or an inactive interval restarts the segment.
+#' This includes SMA, runMean, EMA, RSI, MACD, BBands, CCI, MFI, CMF,
+#' the ATR `atr` column and WMA at period 1. The first ready value can be
+#' missing. An ordinary `NA` is calculation-invalid. A post-warmup `NaN` or
+#' infinity stops preparation.
+#'
+#' Bounded forms use a fixed window. ATR's other columns use the current bar
+#' and previous close. ROC and momentum use a pair of closes. Aroon uses the
+#' positions of extrema over `n + 1` rows and DonchianChannel uses window
+#' extremes. For runSD, runVar, runMAD and WMA from period 2 the bounded
+#' claim rests on comparisons with isolated TTR windows alone.
+#'
+#' Both constructors refuse DPO, SAR and ZigZag because they can use future
+#' bars. Use [ledgr_indicator()] for an explicitly causal calculation.
+#' A concrete adapter records the TTR version at resolution. Rebuild the
+#' definition after changing TTR versions before calculating again.
 #'
 #' @return A `ledgr_indicator` object.
 #' @examples
@@ -220,8 +239,8 @@ ledgr_ind_ttr <- function(ttr_fn,
         class = "ledgr_invalid_args"
       )
     }
-    inferred_requires <- as.integer(requires_bars)
-    id_args <- sort(names(args), method = "radix")
+    inferred_requires <- requires_bars
+    id_args <- sort(names(args) %||% character(), method = "radix")
   }
 
   if (is.null(requires_bars)) {
@@ -248,7 +267,7 @@ ledgr_ind_ttr <- function(ttr_fn,
     args = args
   )
   ledgr_ttr_validate_output_contract(params, requires_bars)
-  indicator_params <- params
+  functions <- ledgr_ttr_functions(params)
   catalogue_row <- ledgr_ttr_catalogue_row(ttr_fn, input, output, args, requires_bars)
   if (!is.null(catalogue_row)) {
     if (!is.null(history_class) &&
@@ -287,13 +306,8 @@ ledgr_ind_ttr <- function(ttr_fn,
 
   indicator <- ledgr_indicator(
     id = id,
-    fn = function(window, params = indicator_params) {
-      selected <- ledgr_ttr_call(window, params)
-      as.numeric(utils::tail(selected, 1L))
-    },
-    series_fn = function(bars, params = indicator_params) {
-      ledgr_ttr_call(bars, params)
-    },
+    fn = functions$fn,
+    series_fn = functions$series_fn,
     requires_bars = requires_bars,
     stable_after = stable_after,
     params = params,
@@ -307,6 +321,21 @@ ledgr_ind_ttr <- function(ttr_fn,
     return(indicator)
   }
   ledgr_indicator_apply_catalogue(indicator, catalogue_row)
+}
+
+# Keep the emitted functions identical across construction and recognition,
+# including definitions serialized before this check. No provider evaluation.
+ledgr_ttr_functions <- function(indicator_params) {
+  force(indicator_params)
+  list(
+    fn = function(window, params = indicator_params) {
+      selected <- ledgr_ttr_call(window, params)
+      as.numeric(utils::tail(selected, 1L))
+    },
+    series_fn = function(bars, params = indicator_params) {
+      ledgr_ttr_call(bars, params)
+    }
+  )
 }
 
 ledgr_ttr_declaration_args <- function(history_class, tolerance, input_carry = NULL) {
@@ -374,7 +403,10 @@ ledgr_ttr_catalogue_variant <- function(ttr_fn, args) {
       rest[[name]] <- NULL
     }
   }
-  if (length(rest) == 0L) return("default")
+  if (length(rest) == 0L) {
+    if (ttr_fn == "WMA" && args$n == 1) return("n=1")
+    return("default")
+  }
   for (variant in names(spec$variants)) {
     wanted <- spec$variants[[variant]]
     if (setequal(names(rest), names(wanted)) &&
@@ -438,7 +470,7 @@ ledgr_ttr_catalogue_row <- function(ttr_fn, input, output, args, requires_bars) 
 #'   `outputs = names(naming)` when renaming a subset.
 #' @param requires_bars Explicit warmup length. Required for unknown TTR
 #'   functions. For known functions this is inferred from explicit arguments.
-#' @param stable_after First stable row. Defaults to `requires_bars`.
+#' @param stable_after First eligible row, which can still be missing. Defaults to `requires_bars`.
 #' @param history_class,tolerance,input_carry Optional declarations for unregistered TTR
 #'   forms, forwarded to [ledgr_ind_ttr()] for every output.
 #' @param ... Explicit arguments forwarded to the TTR function.
@@ -574,7 +606,7 @@ ledgr_ind_ttr_outputs <- function(ttr_fn,
         class = "ledgr_invalid_args"
       )
     }
-    inferred_requires <- as.integer(requires_bars)
+    inferred_requires <- requires_bars
   }
 
   if (is.null(requires_bars)) {
@@ -642,11 +674,22 @@ ledgr_ttr_normalize_fn <- function(ttr_fn) {
     rlang::abort("`ttr_fn` must be a non-empty character scalar.", class = "ledgr_invalid_args")
   }
   exports <- getNamespaceExports("TTR")
-  exact <- exports[exports == ttr_fn]
-  if (length(exact) == 1L) return(exact)
-  insensitive <- exports[tolower(exports) == tolower(ttr_fn)]
-  if (length(insensitive) == 1L) return(insensitive)
-  rlang::abort(sprintf("TTR does not export a function named `%s`.", ttr_fn), class = "ledgr_invalid_args")
+  matched <- exports[exports == ttr_fn]
+  if (!length(matched)) matched <- exports[tolower(exports) == tolower(ttr_fn)]
+  if (length(matched) != 1L) {
+    rlang::abort(sprintf("TTR does not export a function named `%s`.", ttr_fn), class = "ledgr_invalid_args")
+  }
+  ledgr_ttr_check_causal(matched)
+  matched
+}
+
+ledgr_ttr_check_causal <- function(name) {
+  if (tolower(name) %in% c("dpo", "sar", "zigzag")) {
+    rlang::abort(
+      sprintf("TTR::%s can use future bars. For an explicitly causal calculation use ledgr_indicator().", name),
+      class = "ledgr_invalid_args"
+    )
+  }
 }
 
 ledgr_ttr_normalize_input <- function(input) {
@@ -737,14 +780,17 @@ ledgr_ttr_infer_requires_bars <- function(ttr_fn, args, output = NULL) {
     runVar = integer_arg("n"),
     runMAD = integer_arg("n"),
     MACD = {
-      integer_arg("nSlow") + integer_arg("nSig") - 1L
+      # Add in double precision before checking the final integer width.
+      period <- max(integer_arg("nFast"), integer_arg("nSlow"))
+      ledgr_ttr_validate_positive_integer(as.double(period) + integer_arg("nSig") - 1, "MACD width")
     },
     rlang::abort(sprintf("No warmup rule for TTR::%s.", ttr_fn), class = "ledgr_invalid_args")
   )
 }
 
 ledgr_ttr_validate_positive_integer <- function(value, label) {
-  if (!is.numeric(value) || length(value) != 1L || is.na(value) || !is.finite(value) || value < 1 || (value %% 1) != 0) {
+  if (!is.numeric(value) || length(value) != 1L || is.na(value) || !is.finite(value) || value < 1 ||
+      value > .Machine$integer.max || (value %% 1) != 0) {
     rlang::abort(sprintf("%s must be an integer >= 1.", label), class = "ledgr_invalid_args")
   }
   as.integer(value)
@@ -777,7 +823,7 @@ ledgr_ttr_example_call <- function(ttr_fn, input, required_args) {
 }
 
 ledgr_ttr_default_id <- function(ttr_fn, id_args, args, output) {
-  id_args <- c(id_args, sort(setdiff(names(args), id_args), method = "radix"))
+  id_args <- c(id_args, sort(setdiff(names(args) %||% character(), id_args), method = "radix"))
   arg_values <- character(0)
   if (length(id_args) > 0L) {
     arg_values <- vapply(id_args, function(name) {
@@ -871,6 +917,9 @@ ledgr_ttr_validate_output_contract <- function(params, requires_bars) {
 }
 
 ledgr_ttr_synthetic_bars <- function(requires_bars) {
+  if (requires_bars > .Machine$integer.max - 5L) {
+    rlang::abort("The TTR validation sample exceeds the integer size limit.", class = "ledgr_invalid_args")
+  }
   n <- max(50L, as.integer(requires_bars) + 5L)
   x <- seq_len(n)
   data.frame(
@@ -1036,6 +1085,7 @@ ledgr_feature_adapter_ttr <- function() {
       "ledgr_feature_adapter_ttr", "ledgr_feature_adapter_ttr_rows", "ledgr_feature_adapter_ttr_candidates",
       "ledgr_feature_adapter_ttr_certified", "ledgr_feature_adapter_ttr_segment",
       "ledgr_ttr_build_input", "ledgr_ind_ttr", "ledgr_ind_ttr_warmup_rules", "ledgr_ttr_declaration_args",
+      "ledgr_ttr_functions", "ledgr_ttr_check_causal",
       "ledgr_ttr_required_fields", "ledgr_ttr_catalogue_spec", "ledgr_ttr_catalogue_variant",
       "ledgr_ttr_catalogue_row", "ledgr_ttr_normalize_fn", "ledgr_ttr_normalize_input",
       "ledgr_ttr_normalize_output", "ledgr_ttr_normalize_args", "ledgr_ttr_match_rule",
@@ -1054,8 +1104,8 @@ ledgr_feature_adapter_ttr_rows <- function(row) {
   hlcv <- "high,low,close,volume"
   rows <- list(
     row("TTR", "RSI", "value", "default", "history_dependent", close, "excluded", "n + 1"),
-    row("TTR", "RSI", "value", "maType=SMA", "bounded", close, "excluded", "n + 1"),
-    row("TTR", "SMA", "value", "default", "bounded", close, "eligible", "n"),
+    row("TTR", "RSI", "value", "maType=SMA", "history_dependent", close, "excluded", "n + 1"),
+    row("TTR", "SMA", "value", "default", "history_dependent", close, "eligible", "n"),
     row("TTR", "EMA", "value", "default", "history_dependent", close, "eligible", "n"),
     row("TTR", "EMA", "value", "wilder=TRUE", "history_dependent", close, "eligible", "n")
   )
@@ -1064,21 +1114,22 @@ ledgr_feature_adapter_ttr_rows <- function(row) {
     rows[[length(rows) + 1L]] <- row("TTR", "ATR", output, "maType=SMA", "bounded", hlc, "excluded", "n + 1")
   }
   rows[[length(rows) + 1L]] <- row("TTR", "ATR", "atr", "default", "history_dependent", hlc, "excluded", "n + 1")
-  rows[[length(rows) + 1L]] <- row("TTR", "ATR", "atr", "maType=SMA", "bounded", hlc, "excluded", "n + 1")
+  rows[[length(rows) + 1L]] <- row("TTR", "ATR", "atr", "maType=SMA", "history_dependent", hlc, "excluded", "n + 1")
   for (output in c("macd", "signal", "histogram")) {
-    rows[[length(rows) + 1L]] <- row("TTR", "MACD", output, "default", "history_dependent", close, "eligible", "nSlow + nSig - 1")
-    rows[[length(rows) + 1L]] <- row("TTR", "MACD", output, "maType=SMA", "bounded", close, "eligible", "nSlow + nSig - 1")
+    rows[[length(rows) + 1L]] <- row("TTR", "MACD", output, "default", "history_dependent", close, "eligible", "max(nFast, nSlow) + nSig - 1")
+    rows[[length(rows) + 1L]] <- row("TTR", "MACD", output, "maType=SMA", "history_dependent", close, "eligible", "max(nFast, nSlow) + nSig - 1")
   }
   rows <- c(rows, list(
+    row("TTR", "WMA", "value", "n=1", "history_dependent", close, "eligible", "n"),
     row("TTR", "WMA", "value", "default", "bounded", close, "eligible", "n"),
     row("TTR", "ROC", "value", "default", "bounded", close, "excluded", "n + 1"),
     row("TTR", "momentum", "value", "default", "bounded", close, "excluded", "n + 1"),
-    row("TTR", "CCI", "value", "default", "bounded", hlc, "excluded", "n"),
+    row("TTR", "CCI", "value", "default", "history_dependent", hlc, "excluded", "n"),
     row("TTR", "CCI", "value", "maType=EMA", "history_dependent", hlc, "excluded", "n")
   ))
   for (output in c("dn", "mavg", "up", "pctB")) {
     carry <- if (identical(output, "mavg")) "eligible" else "excluded"
-    rows[[length(rows) + 1L]] <- row("TTR", "BBands", output, "default", "bounded", close, carry, "n")
+    rows[[length(rows) + 1L]] <- row("TTR", "BBands", output, "default", "history_dependent", close, carry, "n")
     rows[[length(rows) + 1L]] <- row("TTR", "BBands", output, "maType=EMA", "history_dependent", close, carry, "n")
   }
   for (output in c("aroonUp", "aroonDn", "oscillator")) {
@@ -1088,9 +1139,9 @@ ledgr_feature_adapter_ttr_rows <- function(row) {
     rows[[length(rows) + 1L]] <- row("TTR", "DonchianChannel", output, "default", "bounded", hl, "eligible", "n")
   }
   c(rows, list(
-    row("TTR", "MFI", "value", "default", "bounded", hlcv, "excluded", "n + 1"),
-    row("TTR", "CMF", "value", "default", "bounded", hlcv, "eligible", "n"),
-    row("TTR", "runMean", "value", "default", "bounded", close, "eligible", "n"),
+    row("TTR", "MFI", "value", "default", "history_dependent", hlcv, "excluded", "n + 1"),
+    row("TTR", "CMF", "value", "default", "history_dependent", hlcv, "eligible", "n"),
+    row("TTR", "runMean", "value", "default", "history_dependent", close, "eligible", "n"),
     row("TTR", "runSD", "value", "default", "bounded", close, "excluded", "n"),
     row("TTR", "runVar", "value", "default", "bounded", close, "excluded", "n"),
     row("TTR", "runMAD", "value", "default", "bounded", close, "excluded", "n")
@@ -1103,9 +1154,29 @@ ledgr_feature_adapter_ttr_rows <- function(row) {
 ledgr_feature_adapter_ttr_candidates <- function(def) {
   params <- def$params
   if (!(is.list(params) && is.character(params$ttr_fn) &&
-        length(params$ttr_fn) == 1L && is.list(params$args %||% list()) &&
-        requireNamespace("TTR", quietly = TRUE))) {
+        length(params$ttr_fn) == 1L && is.list(params$args %||% list()))) {
     return(list())
+  }
+  # Only adapter closures attest a provider. A custom author's params, ID
+  # and source label make no such claim. Keep canonical identity matching
+  # below even for a definition whose functions have been substituted.
+  functions <- ledgr_ttr_functions(params)
+  adapter <- identical(def$fn, functions$fn, ignore.environment = TRUE) &&
+    identical(def$series_fn, functions$series_fn, ignore.environment = TRUE)
+  if (!requireNamespace("TTR", quietly = TRUE)) {
+    if (!adapter) return(list())
+    rlang::abort("Package 'TTR' is required to compute this TTR indicator.", class = "ledgr_missing_optional_dependency")
+  }
+  if (adapter) {
+    ledgr_ttr_check_causal(params$ttr_fn)
+    installed <- as.character(utils::packageVersion("TTR"))
+    if (!identical(params$ttr_version, installed)) {
+      rlang::abort(
+        sprintf("Feature %s requires TTR %s. Installed TTR is %s. Rebuild the indicator.",
+                def$id, params$ttr_version, installed),
+        class = "ledgr_indicator_provider_version_mismatch"
+      )
+    }
   }
   indicator <- tryCatch(
     do.call(
@@ -1124,8 +1195,23 @@ ledgr_feature_adapter_ttr_candidates <- function(def) {
     ),
     error = function(e) NULL
   )
-  if (inherits(indicator, "ledgr_indicator") &&
-      identical(indicator$history_source, "catalogue")) {
+  # A saved form can leave or enter the catalogue when a width changes.
+  # Its effective rules must agree on both clocks regardless of whether
+  # the original author or the catalogue supplied them.
+  registered <- inherits(indicator, "ledgr_indicator") && identical(indicator$history_source, "catalogue")
+  conflict <- if (registered) {
+    !identical(def$history_class, indicator$history_class) ||
+      !identical(def$input_carry, indicator$input_carry) ||
+      !identical(def$required_fields, indicator$required_fields) ||
+      !identical(def$tolerance, indicator$tolerance)
+  } else identical(def$history_source, "catalogue")
+  if (adapter && conflict) {
+    ledgr_indicator_abort_declaration(
+      sprintf("Feature %s no longer matches the TTR catalogue. Rebuild the indicator.", def$id),
+      contradiction = TRUE
+    )
+  }
+  if (registered) {
     return(list(list(adapter = "TTR", certification = "catalogue", kind = "ttr", indicator = indicator)))
   }
   list()
@@ -1172,6 +1258,6 @@ ledgr_feature_adapter_ttr_segment <- function(cert, inputs, fields, rows, cache 
     ledgr_ttr_select_output(raw, params$output, params$ttr_fn),
     m,
     as.integer(def$stable_after),
-    def$id
+    def$id, inputs, rows
   )
 }

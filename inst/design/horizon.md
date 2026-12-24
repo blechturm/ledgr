@@ -301,12 +301,15 @@ Could the 61 candle patterns and confirmed pivots support a useful research
 workflow? Preserve code polarity and settings. For `FRACTAL`, distinguish
 the earlier extreme from the later bar when it becomes knowable. A chart
 may mark the extreme. A strategy may act only on information already known.
-The [RFC exclusions](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-screen)
-cover the default TTR forms that changed earlier values.
+The [accepted indicator contract](rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#16-later-obligations-and-handoffs)
+covers all adapter forms of TTR DPO, SAR and ZigZag. If an upstream
+release changes a function, would reviewed evidence on that version
+justify lifting a refusal or restoring a bounded claim? No ongoing
+monitoring or upstream submission is scheduled.
 
-The [built-in and TTR repairs](ledgr_roadmap.md#indicator-numerics) and
-[shared certification tests](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#indicator-certification)
-have moved into release planning. How often do exact ties, flat prices
+The [native corrections and verified adapters](ledgr_roadmap.md#indicator-numerics)
+and [shared checks](rfc/README.md#external-indicator-obligations) have
+moved into release planning. How often do exact ties, flat prices
 or zero-volume stretches change decisions in real research universes?
 Which near-zero denominators warrant a higher-precision reference?
 Would sampled isolated-window checks on production runs catch enough

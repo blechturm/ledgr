@@ -2,7 +2,7 @@
 #
 # Substrates and definition sets start from the measuring step's fixtures
 # (dev/spikes/feature_stage1_probe/fixtures.R: six substrates, fifteen sets)
-# and add the RFC's case list: every catalogue row (every supported warmup
+# and add the RFC's case list: every original catalogue row (every supported warmup
 # rule and documented or derived output, MACD histogram included),
 # stable_after greater than requires_bars, an unregistered ohlc form, an
 # empty history, and the public entry points (runs, implicit sweeps,
@@ -146,10 +146,13 @@ fx_def <- function(x) ns$ledgr_precompute_feature_def_from_indicator(x)
 fx_bundle <- function(b) lapply(ns$ledgr_indicator_bundle_indicators(b), fx_def)
 fx_ttr <- function(...) fx_def(ledgr::ledgr_ind_ttr(...))
 
-# One definition per package catalogue row: the four built-ins and every TTR
+# One definition per original package catalogue row: the four built-ins and every TTR
 # family, output and algorithm variant (ledgr_indicator_history_catalogue()).
 fx_catalogue_rows <- function() {
   rows <- ns$ledgr_indicator_history_catalogue()
+  # Keep the 694 historical cases on identical inputs. The additional
+  # WMA(1) variant has separate minimum, restart and sealed path controls.
+  rows <- rows[!(rows$family == "WMA" & rows$variant == "n=1"), ]
   rules <- ledgr::ledgr_ind_ttr_warmup_rules()
   builtin <- list(sma = ledgr::ledgr_ind_sma, ema = ledgr::ledgr_ind_ema,
                   rsi = ledgr::ledgr_ind_rsi, returns = ledgr::ledgr_ind_returns)
@@ -318,22 +321,30 @@ fx_lookahead_feature <- function() {
     series_fn = function(bars) rev(cummax(rev(as.numeric(bars$close)))), required_fields = "close")
 }
 
-# A strategy that records the long history of every feature at each pulse
-# under "<tag> <ts_utc> <feature>" and holds. The strategy preflight refuses
-# free function symbols, so `seen` is captured, not looked up.
-fx_spy <- function(seen) {
-  function(ctx, params) {
-    for (f in params$features) {
-      seen[[paste(params$tag, ctx$ts_utc, f)]] <- ledgr::ledgr_history_frame(
-        ctx, feature = f, lookback = Inf, instruments = "decision_axis",
-        min_observations = 0L, layout = "long")
-    }
-    ctx$hold()
+# Keep the recorder outside strategy scope. Entry is observable even if the
+# first history read fails. Rebuild coverage exercises the same reads.
+fx_spy <- function(ctx, params) {
+  signalCondition(structure(list(), class = c("oracle_entry", "condition")))
+  for (f in params$features) {
+    frame <- ledgr::ledgr_history_frame(
+      ctx, feature = f, lookback = Inf, instruments = "decision_axis",
+      min_observations = 0L, layout = "long")
+    signalCondition(structure(list(key = paste(params$tag, ctx$ts_utc, f), frame = frame),
+                              class = c("oracle_history", "condition")))
   }
+  ctx$hold()
+}
+
+# Reproduce the old seal's input precision only for the historical comparison.
+fx_prices <- function(bars, prices) {
+  if (identical(prices, "full")) return(bars)
+  stopifnot(identical(prices, "legacy8"))
+  for (field in c("open", "high", "low", "close")) bars[[field]] <- round(bars[[field]], 8L)
+  bars
 }
 
 # Bar-native clock: a fixed basket of three dense instruments.
-fx_bar_native <- function(db_path, strategy, features, opening_date = NULL) {
+fx_bar_native <- function(db_path, strategy, features, opening_date = NULL, prices = "full") {
   days <- as.Date("2021-02-01") + 0:29
   k <- seq_along(days)
   bars <- do.call(rbind, lapply(1:3, function(j) {
@@ -343,7 +354,7 @@ fx_bar_native <- function(db_path, strategy, features, opening_date = NULL) {
                open = close - 0.3, high = close + 1 + cos(k)^2, low = close - 1 - sin(k)^2,
                close = close, volume = 1000 * j + 10 * k, stringsAsFactors = FALSE)
   }))
-  snapshot <- ledgr::ledgr_snapshot_from_df(bars, db_path = db_path)
+  snapshot <- ledgr::ledgr_snapshot_from_df(fx_prices(bars, prices), db_path = db_path)
   exp <- ledgr::ledgr_experiment(
     snapshot = snapshot, strategy = strategy, universe = c("AAA", "BBB", "CCC"),
     features = features, cost_model = ledgr::ledgr_cost_zero(),
@@ -354,7 +365,7 @@ fx_bar_native <- function(db_path, strategy, features, opening_date = NULL) {
 # Declared-session clock: 24 venue sessions; BBB has no print on three of
 # them; CCC's known_inactive fact is effective at session 14 and becomes
 # known at session 16; a membership universe of all three.
-fx_declared <- function(db_path, strategy, features, opening_date = NULL) {
+fx_declared <- function(db_path, strategy, features, opening_date = NULL, prices = "full") {
   calendar <- seq(as.Date("2021-01-04"), by = "day", length.out = 34)
   days <- calendar[!weekdays(calendar) %in% c("Saturday", "Sunday")][1:24]
   utc <- function(d) as.POSIXct(paste(d, "21:00:00"), tz = "UTC")
@@ -383,7 +394,7 @@ fx_declared <- function(db_path, strategy, features, opening_date = NULL) {
       knowledge_time = utc(days[[16]]) - 6.5 * 3600, assertion = "known_inactive",
       terminal_event = NA_character_)))
   snapshot <- ledgr::ledgr_snapshot_from_df(
-    bars, data.frame(instrument_id = c("AAA", "BBB", "CCC")),
+    fx_prices(bars, prices), data.frame(instrument_id = c("AAA", "BBB", "CCC")),
     db_path = db_path, facts = facts, price_basis = "split_adjusted")
   exp <- ledgr::ledgr_experiment(
     snapshot, strategy, universe = ledgr::ledgr_universe_members("u"), features = features,

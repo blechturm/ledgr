@@ -58,7 +58,7 @@ ledgr_feature_engine_version <- function() {
     "ledgr_indicator_capture_overrides", "ledgr_indicator",
     "ledgr_precompute_feature_def_from_indicator", "ledgr_precompute_unique_feature_defs",
     # calculation and output selection
-    "ledgr_rolling_mean", "ledgr_bounded_ema_series", "ledgr_simple_rsi_series",
+    "ledgr_bounded_ema_series", "ledgr_simple_rsi_series",
     "ledgr_call_feature_series_fn", "ledgr_call_feature_fn",
     "ledgr_normalize_feature_series_output", "ledgr_normalize_feature_scalar_output",
     "ledgr_strict_sma_series", "ledgr_history_feature_segment", "ledgr_history_feature_segment_general",
@@ -170,17 +170,6 @@ ledgr_abort_duplicate_feature_ids <- function(ids) {
   )
 }
 
-ledgr_rolling_mean <- function(x, n) {
-  x <- as.numeric(x)
-  n <- as.integer(n)
-  out <- rep(NA_real_, length(x))
-  if (length(x) < n) return(out)
-  cs <- c(0, cumsum(x))
-  idx <- n:length(x)
-  out[idx] <- (cs[idx + 1L] - cs[idx - n + 1L]) / n
-  out
-}
-
 ledgr_bounded_ema_series <- function(x, n) {
   x <- as.numeric(x)
   n <- as.integer(n)
@@ -190,12 +179,20 @@ ledgr_bounded_ema_series <- function(x, n) {
 
   alpha <- 2 / (n + 1)
   decay <- 1 - alpha
-  weights <- c(
-    alpha * decay^(0:(stable_after - 2L)),
-    decay^(stable_after - 1L)
-  )
-  out <- as.numeric(stats::filter(x, filter = weights, sides = 1))
-  out[seq_len(stable_after - 1L)] <- NA_real_
+  # Iterate over offsets, advancing all windows in scalar arithmetic order.
+  # Only an entirely constant window bypasses the rounded recurrence.
+  starts <- seq_len(length(x) - n)
+  first <- x[starts]
+  ema <- first
+  constant <- rep(TRUE, length(starts))
+  for (offset in seq_len(n)) {
+    price <- x[starts + offset]
+    constant <- constant & price == first
+    ema <- alpha * price + decay * ema
+  }
+  flat <- which(constant)
+  ema[flat] <- first[flat]
+  out[starts + n] <- ema
   out
 }
 
@@ -209,13 +206,10 @@ ledgr_simple_rsi_series <- function(x, n) {
   changes <- diff(x)
   gains <- pmax(changes, 0)
   losses <- abs(pmin(changes, 0))
-  avg_gain <- ledgr_rolling_mean(gains, n)
-  avg_loss <- ledgr_rolling_mean(losses, n)
-
-  idx <- stable_after:length(x)
-  gain <- avg_gain[idx - 1L]
-  loss <- avg_loss[idx - 1L]
-  out[idx] <- ifelse(loss == 0, 100, 100 - (100 / (1 + gain / loss)))
+  # A prefix sum can leave a residual from a change outside the window.
+  gain <- ledgr_strict_sma_series(gains, n)
+  loss <- ledgr_strict_sma_series(losses, n)
+  out[-1L] <- ifelse(loss == 0, 100, 100 - (100 / (1 + gain / loss)))
   out
 }
 
@@ -227,7 +221,8 @@ ledgr_call_feature_fn <- function(fn, bars_df, params) {
   if (length(formals(fn)) >= 2L) fn(bars_df, params) else fn(bars_df)
 }
 
-ledgr_normalize_feature_series_output <- function(value, expected_n, stable_after, feature_id) {
+ledgr_normalize_feature_series_output <- function(value, expected_n, stable_after, feature_id,
+                                                  inputs = NULL, rows = NULL) {
   if (!is.numeric(value) || !is.atomic(value) || !is.null(dim(value))) {
     rlang::abort(sprintf("Feature %s returned a non-numeric or non-vector series.", feature_id), class = "ledgr_invalid_feature_output")
   }
@@ -245,8 +240,14 @@ ledgr_normalize_feature_series_output <- function(value, expected_n, stable_afte
   if (any(is.infinite(value) & non_warmup)) {
     rlang::abort(sprintf("Feature %s returned infinite values.", feature_id), class = "ledgr_invalid_feature_output")
   }
-  if (any(is.nan(value) & non_warmup)) {
-    rlang::abort(sprintf("Feature %s returned NaN outside the warmup period.", feature_id), class = "ledgr_invalid_feature_output")
+  first_nan <- match(TRUE, is.nan(value) & non_warmup, nomatch = 0L)
+  if (first_nan) {
+    where <- if (is.null(rows)) "" else sprintf(
+      " Instrument %s at %s.", inputs$instrument_id,
+      format(inputs$axis[[rows[[first_nan]]]], "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+    )
+    rlang::abort(sprintf("Feature %s returned NaN outside the warmup period.%s", feature_id, where),
+                 class = "ledgr_invalid_feature_output")
   }
   # Post-warmup NA is accepted: the cell is ready but not calculation-valid
   # (Cut 25, maintainer decision 2026-11-04), as on the scalar fn path.
