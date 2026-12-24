@@ -9,6 +9,8 @@ The maintainer amended [Section 7's factor panel handoff](#factor-panels)
 on 2026-12-22. Earlier supersessions stand.
 On 2026-12-23 the maintainer accepted the [training interchange amendment](#training-interchange)
 to the Section 7 export handoff.
+On 2026-12-23 the maintainer also accepted [session features](#session-features)
+for the Section 7 panel and export work.
 
 **Status:** Accepted synthesis - binding planning direction for v0.1.8.6
 feature-projection materialization work and later lookback/export/storage
@@ -342,6 +344,7 @@ future RFC obligations:
 > research questions for the downstream RFC.
 > [Amendment, 2026-12-23](#training-interchange) specifies the v0.3.4
 > research export questions under 5.5.
+> [Session features, 2026-12-23](#session-features) applies to both.
 
 These are separate later design or implementation obligations:
 
@@ -466,6 +469,7 @@ should be applied only after final review accepts the artifact.
 
 > The [2026-12-23 amendment](#training-interchange) follows these panels
 > into training and scoring. The factor population rules stand.
+> [Session features, 2026-12-23](#session-features) adds the calendar case.
 
 The maintainer adopted the [factor workflow](../ledgr_roadmap.md#factor-research)
 for the [feature and data projection route](README.md#feature-data-projection-follow-ups).
@@ -527,6 +531,8 @@ stored representation or second history reader.
 <a id="training-interchange"></a>
 ## Amendment · Training panels and prediction interchange, 2026-12-23
 
+> [Session features, 2026-12-23](#session-features) specifies calendar provenance.
+
 The maintainer accepted this scope for the [research export RFC](README.md#feature-data-projection-follow-ups).
 Start from [v0.3.3 factor panels](#factor-panels). In [v0.3.4](../ledgr_roadmap.md#external-predictions)
 make the same research question answerable in ordinary R and in an
@@ -570,3 +576,52 @@ owns model identity, training safeguards and the limits of external evidence.
 
 This records future design work only. It selects no public API, package
 dependency or storage format and changes no v0.3.0 behaviour.
+
+<a id="session-features"></a>
+## Amendment · Financial calendar features, 2026-12-23
+
+For [v0.3.3](../ledgr_roadmap.md#session-features), design one optional
+projection of the [declared calendar](../contracts.md#contract-availability-activation-and-calendar)
+for strategy reads and factor panels. Reuse the parent session axis.
+Prepare shared values once per calendar and knowledge vintage, then
+align instruments by session. A missing bar, suspension, change in
+membership or shorter training window must never renumber sessions.
+
+- Carry the venue-local session date and a trading-session index with
+  a stable, recorded origin across splits, exports and inference.
+  Keep these as metadata unless explicitly selected.
+- Start with the last scheduled session of a month. Consider the first
+  session, sessions remaining in a period, a shortened session and days
+  to the next scheduled open. Require coverage of the relevant interval.
+  Observed `bar_native` timestamps alone cannot establish venue schedules.
+  Refuse an unsupported request or expose an explicit unknown with its
+  reason. Never infer a closure from missing prices or a panel boundary.
+- Resolve the schedule at the original decision cutoff. Preserve the
+  source, vintage and knowledge basis. An assumed effective time supplies
+  no evidence of advance publication. Reuse [event timing evidence](rfc_lean_core_observable_data_v0_2_3_synthesis.md#event-time-evidence)
+  for any later event-relative features.
+
+**Review case.** At Thursday's close, Friday the 31st is scheduled to
+open. The exchange cancels Friday's session that evening.
+Thursday's scheduled month-end flag must remain false when the panel is
+rebuilt, even though Thursday was the last realised session. Move the
+announcement before the decision and expect true. Withhold the schedule
+beyond Thursday and require an unknown or refusal. The realised execution
+axis alone cannot answer these questions. Existing strategy scheduling
+stays unchanged.
+
+In [v0.3.4](../ledgr_roadmap.md#external-predictions), carry selected
+values, definitions, index origin and calendar provenance in the existing
+interchange. Verify identical values by row ID in R and Python after
+shuffling rows and changing window boundaries. Show ordinary date parts
+and cyclical terms with `recipes` or `timetk` in R. Use the session index
+for a trading-time cycle. Panel row numbers count instruments as well as
+sessions. Leave encoding and predictor selection to the researcher.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 7, calendar inputs and export | Amended | [Factor panels](#factor-panels) and [training interchange](#training-interchange) with [this amendment](#session-features) |
+| This synthesis | Populations, labels and splits | Unchanged | [Factor panels](#factor-panels) and [training interchange](#training-interchange) |
+
+This sets future design scope only. It adds no v0.3.0 work and selects
+no API, storage layout or package dependency.

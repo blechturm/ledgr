@@ -40,7 +40,10 @@ TTR forms after paired histories changed trades.
 evidence from avoidable work in short runs.
 [Revision 49](#revision-49) sets the tone for the existing WS12 introduction.
 [Revision 50](#revision-50) clarifies how WS3 interprets costs across workloads.
-[Revision 51](#revision-51) uses Windows lifetime counters for H1 memory.
+[Revision 51](#revision-51) adds three research questions to the WS11 audit.
+[Revision 52](#revision-52) clarifies the R2 review and WS12 example checks.
+[Revision 53](#revision-53) adds an offline demo project spike to WS12.
+[Revision 54](#revision-54) uses Windows lifetime counters for H1 memory.
 
 <a id="pit-scheduling"></a>
 
@@ -246,6 +249,18 @@ opening to the README and pkgdown homepage during stage E.
 [Revision 50](#revision-50) (2026-12-23) applies the distinction between
 retained evidence and avoidable work to the existing stage C workloads.
 
+[Revision 51](#revision-51) (2026-12-23) asks WS11 to assess aligned
+series, indicator testing and candidate comparisons across folds.
+
+[Revision 52](#revision-52) (2026-12-23) covers consistency across guides,
+visible examples, research iteration and troubleshooting navigation.
+
+[Revision 53](#revision-53) (2026-12-23) asks whether preparing a demo
+on first use can simplify setup while preserving independent inspection.
+
+[Revision 54](#revision-54) (2026-12-23) retains the Cut 52 H1 decision
+recorded as revision 51 in `1b49b7b6`. Only its number changed at merge.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal.** A researcher can build a causal strategy with reusable
@@ -404,7 +419,7 @@ freeze still follows stage C.
 | D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). [Cut 52](tickets.yml) closed on [reusable helpers](#ws11-helpers) and the local [Cut 51 handoff](#ws11-portability). See the [performance decisions](#cut-52-speed). Close the [indicator numerical correctness work](#revision-46). Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
 | C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, including [short independent runs](#short-run-costs). Settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
-| E. Documentation and onboarding | Start R2 and roxygen work early. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
+| E. Documentation and onboarding | Start R2 and roxygen work early. Probe [first-use demo setup](#ws12-demo-project) alongside R2. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
 | F. Certification and publication | Prepare WS13 alongside B-D. After integrated evidence and E, rehearse end to end. Reserve the final cut for candidate preparation, certification and maintainer-approved promotion. |
 
 A finding that changes the product returns to its owning cut. Refresh
@@ -1189,6 +1204,39 @@ as the console output.
    callers and distinctive semantics before recommending consolidation.
    Use the [spike protocol](../spike_protocol.md) for any runnable comparison.
 
+<a id="ws11-research-questions"></a>
+
+**Three questions for the inspection audit.** Revisit the
+[earlier exercises](../../../dev/spikes/research_ux/design_inputs.md)
+on the current build. Start each comparison with a working example
+using only the public API.
+
+1. **Can I plot prices and several indicators together?** Compare separate
+   history reads with one dated table of closes and both
+   [Bollinger bands](../../../dev/spikes/research_ux/technical.R).
+   Align by instrument and session. Check that narrowing the displayed
+   range preserves earlier warm-up inputs, missing sessions and the
+   experiment's carry policy. Distinguish prices restated at the cutoff
+   from feature values as known at each decision.
+2. **Can I test an indicator on the inputs my strategy will see?** Use the
+   [missing-session median](../../../dev/spikes/research_ux/indicator.R)
+   to compare `ledgr_indicator_dev()` with an experiment pulse at the same
+   cutoff, first without carry and then under defaults. Show which bars or
+   expected sessions each window uses. Can the author explain a different
+   value or an `NA` and reproduce the strategy's inputs? Decide whether
+   clearer guidance suffices or the workflow needs a change.
+3. **Can I see which candidates were tested out of sample?** Extend the
+   [selection exercise](../../../dev/spikes/research_ux/selection.R)
+   across multiple folds, varying both strategy and feature parameters.
+   Compare the current recipe with a table by fold and candidate showing
+   the selection criterion, training score, selection status and held-out
+   result. Verify candidate identity across windows and distinguish an
+   unevaluated candidate from a failed test or a zero return.
+
+For each question, record the evidence and a reasoned decision in the
+WS11 findings table. Keep or teach the existing recipe, propose the
+smallest justified repair, or defer it under the [scope freeze](../ledgr_roadmap.md#scope-freeze).
+
 Preserve [selection disclosures](../contracts.md#contract-promotion-selection-status),
 [completion and valuation evidence](../contracts.md#contract-result-completion-and-valuation),
 and [result and explanation semantics](../contracts.md#contract-result-read-surfaces).
@@ -1638,6 +1686,42 @@ the site and installed paths before retiring a page. A site redirect
 cannot repair a broken installed lookup. [R2](../rfc/README.md#documentation-review)
 owns changes to the documentation contract and its tests.
 
+<a id="r2-research-teaching"></a>
+
+**R2 review and WS12 verification.** In the existing Type 2 review,
+decide where each research lesson belongs and how to check it. Apply
+the decisions in WS12 on the installed candidate.
+
+- **Check shared claims.** Check that articles agree with each other,
+  R help and the execution contracts. Correct the claim in
+  [Walk-Forward Evaluation](../../../vignettes/walk-forward.qmd) that
+  every window restarts indicator warm-up. Reconcile it with
+  [Reading Causal History](../../../vignettes/causal-history.qmd),
+  [walk-forward help](../../../man/ledgr_walk_forward.Rd) and the
+  [history and scoring rules](../contracts.md#contract-execution-window-start).
+  Show a feature that uses eligible history before scoring begins.
+  Explain separately how the opening policy affects portfolio carry.
+  Check the same behaviour as the [regression test](../../../tests/testthat/test-scoring-and-feature-start.R).
+- **Run what readers see.** Run each essential example in a fresh R session
+  outside the checkout using only visible code and documented prerequisites.
+  Check the advertised result independently of rendering.
+  In Reading Causal History and [Minimum Variance](../../../vignettes/minimum-variance.qmd),
+  show how to obtain the exact snapshot and define `snapshot_path`.
+  A visible, expandable setup chunk can keep that step brief.
+- **Preserve research iteration.** Keep the worked comparison and
+  research note from [Research Workflow](../../../vignettes/research-workflow.qmd)
+  wherever R2 places them. Change a rule on the same sealed inputs, label
+  and compare both committed runs, then distinguish a code change from a
+  parameter sweep. Show how to record the hypothesis, reason for the
+  change and limits of an in-sample comparison.
+- **Review the teaching and navigation.** For each proposed article,
+  ask which research question it answers, which mistake it helps prevent,
+  what readers can verify and how they could apply it to their own data.
+  Use [WS11 findings](#ws11-inspection-reporting) to decide whether readers
+  starting from symptoms such as a missing trade or an all-`NA` indicator
+  need a troubleshooting index or can find the answer through existing
+  links. Record the reasoning in R2 and check the chosen routes in WS12.
+
 <a id="ws12-inspection-reporting"></a>
 
 **Teach inspection through the research examples.** Use the
@@ -1648,6 +1732,36 @@ for analysis. Include a reopened run and a filtered candidate table.
 Execute the advertised calls and check their return values, rendered
 output and help links. Keep specialist detail in focused examples and
 reference help. Check the path in the maintainer's cold read.
+
+<a id="ws12-demo-project"></a>
+
+**WS12 spike · First-use demo project.** Can a reader start an example
+offline in one call and repeat it without inheriting another run's state?
+Follow the [spike protocol](../spike_protocol.md). Probe the installed
+package outside the checkout before proposing any helper.
+
+- Compare fresh setup with building a template once per R session in
+  `tempdir()`. Use the small synthetic teaching case and bundled
+  `ledgr_demo_bars` with deterministic recipes. Use the existing snapshot,
+  run and sweep paths. Prepare only what the example requests. Opening a
+  snapshot must never trigger a strategy or sweep.
+- Close the template before copying. Give each example a fresh writable
+  copy. Repeat fixed IDs, change one copy and check that the template and
+  the next copy retain the original answers. Leave the package library
+  and user projects untouched.
+- Measure cold preparation through the first useful result and repeat
+  use separately, including copy, open and verification costs. Record
+  closed DuckDB size, temporary disk use and the impact on the source
+  tarball and installed package.
+- Show exactly when a recipe executes strategy code. Preparing a run
+  locally cannot satisfy the [inspection-first handoff](#ws12-portability).
+  Verify the fill and missed purchase from the supplied closed copy in
+  a fresh session without the original, regeneration or strategy execution.
+
+Keep visible setup if reuse offers little benefit or compromises isolation
+or inspection. Record the recommendation for R2. Leave persistent caching
+for a demonstrated need and [real market data](../horizon.md#h131) for
+later investigation.
 
 <a id="ws12-portability"></a>
 
@@ -1748,9 +1862,10 @@ is needed for a rerun.
       change with its context. R2 must resolve the installed TTR requirement
       before the merge. Verify replacement coverage, links and checks before
       retiring each guide. Keep a focused section where a full page adds little.
-    - Replace the standalone Research Workflow guide with a short map on
-      the article index linking single runs, code comparisons, sweeps and
-      held-out evaluation. Keep routes to data import, indicators
+    - Link single runs, code comparisons, sweeps and held-out evaluation
+      through a short map on the article index. Let [R2](#r2-research-teaching)
+      decide whether to retain Research Workflow or move its worked example
+      and research note. Keep routes to data import, indicators
       and custom indicators, causal history, point-in-time inputs, sessions,
       corporate actions and adapter authoring, risk and costs, the experiment
       store, sweeps, selection integrity, walk-forward, look-ahead and
@@ -3341,9 +3456,9 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
-<a id="revision-51"></a>
+<a id="revision-54"></a>
 
-### Revision 51, 2026-12-23
+### Revision 54, 2026-12-23
 
 **Cut 52 · H1 measurement.** Keep the four Windows parent peaks and
 use the native job commit peak for the sweep. The [controlled exercise](../../../dev/bench/v0_2_3_cut52_helpers/README.md#native-h1-memory-counters)
@@ -3351,6 +3466,33 @@ distinguished staggered and overlapping allocations after worker exit.
 Observer scheduling no longer gates memory. Keep the paired setup, all
 five limits, transport referral, reader checks and separate speed gates.
 No prior verdict changes. A new attempt needs separate authorization.
+
+<a id="revision-53"></a>
+
+### Revision 53, 2026-12-23
+
+**WS12 · Demo preparation.** Compare [offline setup on first use](#ws12-demo-project)
+with fresh setup for the existing learning path. The spike selects no
+public API, bundled database or stored format. The [scope freeze](../ledgr_roadmap.md#scope-freeze)
+stands. No new cut or release gate.
+
+<a id="revision-52"></a>
+
+### Revision 52, 2026-12-23
+
+**Stage E · Research teaching.** Apply the [R2 and WS12 checks](#r2-research-teaching)
+within the existing Diátaxis review and editorial pass. R2 decides article
+placement and troubleshooting navigation. The [scope freeze](../ledgr_roadmap.md#scope-freeze)
+stands. This adds no workstream, cut or release gate.
+
+<a id="revision-51"></a>
+
+### Revision 51, 2026-12-23
+
+**Stage D · Research inspection.** Include [three research questions](#ws11-research-questions)
+in the existing [WS11 audit](#ws11-inspection-reporting) for tasks 1, 2
+and 5. Carry the chosen recipes into [WS12](#ws12-inspection-reporting).
+This amendment selects no API and adds no workstream, cut or release gate.
 
 <a id="revision-50"></a>
 
@@ -3982,7 +4124,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 51](#revision-51). Credit accepted closeouts for completed work
+[revision 54](#revision-54). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.

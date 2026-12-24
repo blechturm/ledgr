@@ -24,6 +24,9 @@ for v0.3.1. The same release schedules [broader TTR and talib coverage](#indicat
 as a secondary workstream. The [v0.3.3 reference strategy](#factor-research) extends that
 work through portfolio construction and realised exposures.
 
+On 2026-12-24 the maintainer scheduled a bounded [decision preview spike](#decision-preview)
+for v0.3.1. Implementation is conditional and the release can ship without it.
+
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
 obligations, or parked ideas. Historical planning prose is preserved in
@@ -320,8 +323,10 @@ reader paths. The original evidence and rejected alternatives still apply.
     For a public companion, identify who maintains it, supported ledgr
     versions, the minimum installation and a tested example reachable
     from both documentation sites. Core must work without the companion.
-    Apply this first to the separate `ledgr.crypto2` project. Keep
-    Sharadar private. Further [package boundaries](horizon.md#h120) stay open.
+    Apply this first to the separate `ledgr.crypto2` project. Keep the
+    Sharadar adapter private through v0.3.0.
+    [Reassess it after release](#provider-partnerships).
+    Further [package boundaries](horizon.md#h120) stay open.
   - <a id="c10-indicators"></a>**C10 case study, 2026-12-22.** Keep the
     certified TTR and talib adapters in ledgr core. Both backends remain
     optional. Record this placement in the boundary ADR using the
@@ -530,8 +535,22 @@ the run must explain each value or its absence without rebuilding an
 as-of join by hand or rerunning the strategy. Preserve enough revision
 history to rebuild each later training row at its original decision cutoff.
 
-Start with vendor-neutral numeric observations by instrument. Use Sharadar
-SF1 as the reference case, with provider-specific mapping outside the fold.
+Start with vendor-neutral numeric observations by instrument. Keep the
+private Sharadar adapter as the primary reference implementation for
+mapping SF1 into these inputs. Use StockFit as a second design reference.
+Before accepting the data RFC, run the [comparative spike](rfc/README.md#pit-provider-spike)
+on SF1 as-reported rows and [StockFit’s per-fact revision history](https://developer.stockfit.io/blog/point-in-time-fundamentals-api).
+Keep both mappings outside the fold. Use the same synthetic amendment
+and incomplete-history cases in ledgr and ML4T to compare researcher
+code, responsibility for correctness checks and evidence after reopening.
+
+Test the same fiscal period before and after a later filing changes one
+fact and introduces another. Can both representations recover the earlier
+value, leave the new fact absent until reported and explain the source
+of each version? Distinguish SEC acceptance from availability through
+the provider. Record gaps in the evidence. Use synthetic cases for public
+tests and distinguish them from checks against licensed data.
+
 Resolve revisions within each fiscal period before selecting recent periods.
 An amendment can change what we know today about an earlier quarter.
 Features at past decisions retain the information available then. Publishing
@@ -540,7 +559,13 @@ a regressor creates no trading pulse and supplies no executable price.
 The [data RFC](rfc/README.md#instrument-master-data) decides sealing, identity,
 storage and access under the [PIT design requirements](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-default).
 Distinguish documented publication times, conservative date rules and
-explicit lag assumptions. Report the limits of the captured vendor history.
+explicit lag assumptions. Apply the [historical evidence requirements](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-revision-evidence)
+to distinguish an original report from the latest revision knowable
+at a cutoff. Report the limits of the captured vendor history.
+
+Check that the [timing evidence](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#event-time-evidence)
+can distinguish an announced date, a revision and the eventual event.
+Leave session features to [panel design](#session-features).
 
 Design the share-unit boundary with v0.3.2. Reconcile reported share counts
 and per-share values with split-adjusted prices before admitting ratios
@@ -562,6 +587,38 @@ Link to the exact timing rules in help. For indicators, use the generated
 catalogue for reference and teach one representative recipe per task.
 Check whether readers can find a supported form without reading a long
 catalogue in a tutorial.
+
+<a id="decision-preview"></a>
+##### Preview one portfolio decision
+
+When a revised filing changes a rank in the value-plus-momentum example,
+does the strategy request a different position? Does that change survive
+the risk limits? Use this case for a bounded [spike](spike_protocol.md).
+Keep PIT fundamentals and external regressors primary.
+
+Test the first decision at a specified cutoff given an opening portfolio
+and initial strategy state. Try one terminal pulse in memory with no
+execution opportunity. Preserve sealed history through the cutoff, the
+parent session calendar, the original strategy schedule and the seed.
+Reuse the fold for settlement, valuation, sizing, validation and risk.
+Keep the ordinary run window rules intact.
+
+Show holdings after settlement, requested and post-risk quantities and
+proposed changes by instrument. Retain unchanged positions, restrictions,
+valuation warnings and available sizing and intent evidence. Distinguish
+a hold from a scheduled skip or a stop. Leave historical state reconstruction,
+execution prices, fees, affordability and broker orders outside the preview.
+
+Compare with the first decision of an equivalent ordinary run. Vary the
+next open and add a later filing revision. Neither may change the earlier
+decision. Check that the strategy runs once when due and never on a skip.
+Verify that invalid state updates fail and persistent ledgr state stays
+untouched.
+
+**Implement in v0.3.1 only if** a small output extension to the shared fold
+passes these checks without slowing ordinary runs or sweeps. Defer the API
+if it needs a second decision path, a new execution mode in the loop or a
+redesign of state ownership. Record the findings either way.
 
 <a id="indicator-coverage"></a>
 ##### Expand and consolidate technical indicator coverage
@@ -614,6 +671,8 @@ prices and split events as a separate feasibility decision. Preserve
 explicit unsupported outcomes outside the admitted cases. Preserve the
 cash, recipient holdings and terminal outcomes needed to construct later
 forward-return labels, including for names that leave the universe.
+For supported actions, distinguish when an announcement became known
+from the effective and settlement dates.
 
 <a id="factor-research"></a>
 #### v0.3.3 · Factor research
@@ -644,6 +703,14 @@ correlation with forward returns. Apply the core-boundary decision before
 placing diagnostics in ledgr or a companion package. Keep future returns
 out of strategy inputs.
 
+<a id="session-features"></a>
+**Financial calendars.** Design a small, optional set of
+[session features](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#session-features)
+for strategies and panels. ledgr core owns the venue date, trading-session
+index and schedule known at the decision. Start with the last scheduled
+session of a month. Leave civil date parts, holiday dummies, cyclical
+encodings and Fourier terms to the R ecosystem.
+
 During panel design, [compare existing ML workflows](rfc/README.md#ml-prior-art).
 Reuse historical row identities and vintages while keeping training and
 scoring populations explicit. Check that the design can express a changing
@@ -666,6 +733,11 @@ with a 21-session forward return rank, a quantile regression forest using
 Fit both outside ledgr. Compare the two models under identical economic
 rules. Separately round-trip one fixed set of scores through both paths
 and verify the same eligible ranks, selections and trades.
+
+Export selected session features with their calendar provenance so
+Python can use the same values directly. Show how to derive conventional
+predictors in R with `recipes` or `timetk` without adding a core dependency.
+Keep dates and indices out of the default predictor set.
 
 Bind imported predictions to the supplied model identity, input vintage,
 training window, producer and availability time. Reopen a decision and
@@ -702,6 +774,9 @@ from the same fit produce the same eligible ranks. The first workflow must enfor
 all required cutoff, label, embargo, preprocessing and failure rules from
 the start. Later increments generalise them.
 
+From the first managed fit, [reproduce calendar inputs](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#calendar-inference)
+and the researcher's preprocessing at scoring time, including across refits.
+
 Before accepting the v0.4.0 architecture, [test synchronous inference](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#inference-spike)
 with a portfolio-dependent predictor. For fixed market inputs, prefer
 scores prepared per fitted window when causally equivalent. Consider a
@@ -729,7 +804,7 @@ direction.
 | v0.5.x | Could the strategy execute? Order lifecycle, persistent and partial orders, [average daily volume limits and realised participation](horizon.md#h058), impact, capacity, cash allocation and interactions with corporate actions. |
 | v0.6.x | What does the portfolio cost to finance? Borrow, shorting, leverage, collateral, margin, gross and net exposures and long-short construction. Explore [joint allocation and internal crossing across sleeves](horizon.md#h011) once ownership is defined. Revisit bounded shorting earlier if factor research requires it, subject to the [shorting contract](rfc/README.md#shorting-leverage-contract). |
 | v0.7.x | How do mixed assets settle? Currencies, FX, futures, multipliers and rolls. [Non-spot accounting](rfc/README.md#cross-asset-accounting-events) precedes new economic events. Options may need a separate cycle. |
-| v0.8.x | What changes within a session? Calendars, timestamps, intrabar fills, latency and large histories. Measure scale earlier without promising intraday execution. |
+| v0.8.x | What changes within a session? Calendars, time since venue open, time to scheduled close, timestamps, intrabar fills, latency and large histories. Measure scale earlier without promising intraday execution. |
 | v0.9.x | Can a paper adapter reconcile external orders, fills and account state? |
 | v1.0.0 | Can a small live strategy operate reliably? Reassess the core and adapter boundary before committing to live scope. |
 
@@ -750,6 +825,22 @@ import](horizon.md#h106), the [research browser](horizon.md#h067),
 [external research sessions](horizon.md#h109) and production observability
 open without assigning a release. Revisit shared memory on measured need.
 
+<a id="provider-partnerships"></a>
+
+- **Data provider partnerships (2026-12-23).** Contact Andy at StockFit
+  on the second business day after the [post-v0.3.0 pkgdown refresh](#pkgdown-alignment)
+  is live and verified. Approach Sharadar second. Use the first conversation
+  to agree on the [v0.3.1 comparison](rfc/README.md#pit-provider-spike)
+  and clarify retention rights. Before starting the seven-day
+  trial, prepare the synthetic cases, SEC filings and runner and set
+  aside time to evaluate the results.
+  If the evaluation succeeds, discuss [renewable developer access in
+  exchange for adapter maintenance](horizon.md#h132).
+  Assess each integration separately. Keep adapters private unless written
+  permissions, independent demand, maintenance capacity and the
+  [companion criteria](#companion-boundary) support publication. Use only
+  public ledgr functions. Neither a new agreement nor a public adapter
+  is required for core releases or certification.
 - **Research evidence.** A stored explanation answers what happened to
   a request. Recovering arbitrary factors or a model decision graph needs
   a [recording decision](rfc/README.md#strategy-authoring-api). External
@@ -767,6 +858,57 @@ open without assigning a release. Revisit shared memory on measured need.
   [native kernel](rfc/README.md#compiled-execution-envelope) needs fresh
   evidence against the current R kernel. The historical compiled sweep
   numbers cannot qualify it.
+
+<a id="agent-research"></a>
+### After v0.3.0 · Agent-assisted research
+
+**Maintainer decision, 2026-12-24.** Revive `auditr` after v0.3.0 ships.
+Use it to find where agents using ledgr produce plausible but wrong
+research and to test whether focused skills help. This work leaves the
+[scope freeze](#scope-freeze) and [inspection audit](#inspection-reporting-ux)
+unchanged. The versions below identify opportunities to test against
+available capabilities. No package release, certification or CRAN
+submission depends on this work.
+
+- **Baseline first.** Reuse the separate [auditr](https://github.com/blechturm/auditr)
+  package for versioned tasks, scripts, reports, logs and feedback. Start
+  with installed public docs and synthetic data. Have an independent
+  reviewer replay the scripts against withheld cases and check the economic
+  results. Keep artifact checks and agent feedback separate from that verdict.
+- **Pilot three or four user skills.** Version them alongside ledgr. Start
+  with recurring failures in strategy authoring, sweep selection, validation
+  or run inspection. Point to installed help and runnable examples for the
+  tested version. Compare [matched attempts](horizon.md#h134) with and
+  without skills. Fix general API and documentation problems at source.
+- **v0.3.1–v0.3.2.** Preserve the unaided [PIT adapter experiment](rfc/README.md#pit-agent-adapter).
+  Test an adapter skill separately with a fresh agent. Expand coverage only
+  where [skills](horizon.md#h135) reduce observed errors or effort without
+  sacrificing correctness.
+- **v0.3.3–v0.3.4.** Revisit a [local, read-only MCP companion](horizon.md#h136)
+  if the public inspection API can answer the questions and direct R access
+  leaves a demonstrated gap. No server implementation is scheduled.
+- **v0.4.x.** Extend the evaluation to [ML research](#ml-research) as
+  training and prediction evidence becomes available.
+
+<a id="pkgdown-alignment"></a>
+### Post-release chore · Align pkgdown with blechturm.com
+
+**Maintainer decision, 2026-12-23.** After v0.3.0 ships, refresh the
+ledgr documentation site before starting [active promotion](#research-series).
+Deploy the styling independently from `main` without waiting for v0.3.1.
+This sits outside [WS12](#teaching-scope) and adds no package release,
+certification or CRAN gate.
+
+Use the existing pkgdown theme settings and local CSS. Carry over
+blechturm.com's typography, colours and navigation styling in light
+and dark modes. Keep the hex logo, search, reference index, in-page navigation
+and stable links. Use generous spacing for tutorials and explanations.
+Keep function signatures and argument tables easy to scan.
+
+Check the rendered homepage, Quickstart, a long article and a function
+reference on desktop and mobile. Verify contrast, keyboard focus, code
+copying, wide tables and plot legibility in both modes. Keep further
+[visual design questions](horizon.md#h129) separate from the refresh.
 
 <a id="research-series"></a>
 ### Public research series and adoption
@@ -798,8 +940,9 @@ Follow one equity strategy through the existing research sequence.
 | [v0.3.4](#external-predictions) | Can an external score beat the factor baseline under the same allocation rules, and was it available in time? |
 | [v0.4.x](#ml-research) | Which training data, code and fitted artifact produced that score? |
 
-Build readership now. Invite experienced users to try tagged examples
-through v0.3.2 under the [pre-CRAN policy](rfc_cycle.md#pre-cran-compatibility-policy).
+After the [pkgdown refresh](#pkgdown-alignment), invite experienced users
+to try tagged examples through v0.3.2 under the
+[pre-CRAN policy](rfc_cycle.md#pre-cran-compatibility-policy).
 Ask whether they can reproduce, explain and change a decision. Consider
 broader outreach once the factor workflow works end to end, then reach
 ML practitioners with external predictions. Reuse the material before

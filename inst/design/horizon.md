@@ -47,6 +47,170 @@ the questions raised for ledgr.
 
 ## Open
 
+<a id="h136"></a>
+### 2026-12-24 [adapters] Read-only research inspection over MCP
+
+Could a client without local R execution use the Model Context Protocol
+(MCP) to compare saved runs or explain a missed purchase? What would it
+gain over direct use of the [inspection API](ledgr_roadmap.md#inspection-reporting-ux)
+or a [research browser](#h067)? Can it distinguish missing evidence from
+a decision the strategy actually made?
+
+Keep any candidate [companion](ledgr_roadmap.md#companion-boundary) local,
+with bounded results from explicitly configured stores via public readers.
+Exclude writes, arbitrary SQL or R execution, strategy runs and broker
+access. Keep economic interpretation in ledgr. The [roadmap](ledgr_roadmap.md#agent-research)
+leaves implementation open.
+
+<a id="h135"></a>
+### 2026-12-24 [ux] Skills for researchers using ledgr
+
+Which failures remain after improving public help and examples? Could a
+short skill show when to use a workflow, a plausible mistake and how to
+check the result against recorded evidence? For example, can an agent
+explain why promoting a sweep winner leaves validation outstanding?
+
+How should an agent discover version-matched instructions without needing
+the source checkout or maintainer guidance? Could [auditr](#h134) detect
+stale examples, missed skill activation and unnecessary context? Compare
+research workflows with [adapter development](#h133).
+
+<a id="h134"></a>
+### 2026-12-24 [research] Measuring agent research errors with auditr
+
+Can the [post-release evaluation](ledgr_roadmap.md#agent-research) detect
+a script that runs cleanly but uses today's constituents or lets a late
+filing amendment change an earlier decision? Which outcomes can independent
+checks establish from withheld fixtures, and which claims need human review?
+
+Repeat matched tasks in fresh sessions with the same model, runner, inputs
+and budget. Compare installed docs alone, improved docs, then the same docs
+with skills. Track first-attempt and eventual correctness, silent errors,
+replay, human help, time and tokens. Would a from-scratch R comparison on
+the same economic questions isolate what ledgr itself contributes? Could
+a separate inspection comparison establish whether [MCP](#h136) helps?
+
+<a id="h133"></a>
+### 2026-12-23 [adapters] Agent-friendly extensibility
+
+Could a provider or community contributor use a coding agent to build
+and maintain an adapter without routine help from the ledgr maintainer?
+A subscriber should be able to supply a key, create a sealed snapshot
+and start research. Keep eligibility, sealing and replay in ledgr under
+the [companion boundary](ledgr_roadmap.md#companion-boundary).
+
+Use the [independent agent experiment](rfc/README.md#pit-agent-adapter)
+to learn what an outsider needs. Would a public contract, a short guide
+with agent instructions, contrasting examples and runnable conformance
+checks on synthetic data suffice? Would a package template or explicit
+capability declarations reduce repeated work?
+
+Which changes can automated checks catch when the API still works but
+a field changes meaning? Providers can explain source semantics and
+human reviewers can assess the evidence behind each claim. Could
+[partners](#h132) maintain their own mappings while ledgr maintains
+the shared checks? Explore whether the same approach would help
+[other integrations](#h120) such as portfolio optimisers, model
+interfaces, indicators and brokers.
+
+<a id="h132"></a>
+### 2026-12-23 [adapters] Developer access for maintaining a provider integration
+
+Would a commercial data provider offer renewable full-history access
+in exchange for maintaining an open-source R adapter? The
+[roadmap](ledgr_roadmap.md#provider-partnerships) places the discussion
+with Andy at StockFit on the second business day after the post-v0.3.0
+pkgdown refresh is live and verified, with Sharadar second. Could we
+agree on scope and retention rights then, reserving the seven-day trial
+for when the [comparative spike](rfc/README.md#pit-provider-spike) is
+ready to run?
+
+Use [StockFit’s GE example](https://developer.stockfit.io/blog/point-in-time-fundamentals-api)
+to ask which fiscal 2022 revenue figure a researcher could have used
+at each decision. Can the SEC accession number and acceptance
+timestamp explain each change? Can we distinguish a later filing from
+a vendor correction or a change in normalisation? Which derived metrics
+need recalculation, and how do split adjustments affect per-share values?
+
+Compare with [Sharadar SF1](ledgr_roadmap.md#pit-inputs) on a late
+filing that changes a value rank. Could worked examples, documentation
+and feedback on data quality help subscribers use their own accounts
+and API keys?
+
+What would written permission cover for local snapshots, private
+integration tests and publishing examples or derived research? Under
+[StockFit’s terms](https://developer.stockfit.io/terms), what separate
+permission would allow retention and reuse of sealed inputs for
+regression tests after a trial or subscription ends? Keep
+credentials and licensed rows out of public tests. Use synthetic
+fixtures there. What separate rights would [sample data](#h131) need for
+redistribution, including rows in a shared experiment file?
+
+Would a non-exclusive pilot justify the [maintenance cost](#h120)?
+Consider supported versions, responses to schema changes and how to
+wind down support if access ends. Preserve editorial independence and
+avoid open-ended support commitments. What would justify maintaining
+both integrations?
+
+<a id="h131"></a>
+### 2026-12-23 [data] Real equity prices for offline tutorials
+
+Could a small, frozen sample of daily OHLCV bars support a portfolio
+lesson that benefits from real market history? Keep the
+[WS12 demo spike](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-demo-project)
+synthetic and independent of data access. A teaching sample makes no
+claim to [survivorship-complete coverage](#h002).
+
+Does [Taiwan's daily release](https://data.gov.tw/dataset/11549) have
+a historical archive under the same [open licence](https://data.gov.tw/en/license)?
+Compare [Korean equities](https://www.data.go.kr/data/15094808/openapi.do)
+and their third-party share-alike terms with [IEX historical trades](https://www.iex.io/legal/hist-data-terms).
+How would venue-only opens and volumes affect the example?
+
+Trace rights from the original provider through derived bars, perpetual
+CRAN and mirror distribution, and readers sharing a whole experiment.
+Free access alone gives no such assurance. Exclude Yahoo data absent
+explicit permission. Compare a compact package dataset with a separately
+licensed download. How much history fits after compression, with source,
+attribution, retrieval date, transformations and checksums preserved?
+Document selection bias, currency, sessions, price adjustments and
+corporate-action coverage before interpreting returns.
+
+<a id="h130"></a>
+### 2026-12-23 [research] Which session features help a ranking model?
+
+The [panel design](ledgr_roadmap.md#session-features) keeps financial time
+in core. Which [session coordinates](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#session-features)
+do researchers actually reuse? Compare an ordinary month-end date with
+the last scheduled trading session, a short session and the gap before
+a long weekend. How much advance schedule evidence do vendors preserve?
+
+A shared month-end dummy adds the same amount to every stock's score in
+an additive model. Would an interaction with momentum change the
+[within-date ranking](#h028) out of sample? Compare that with a tree
+that can condition splits on the calendar. Can a worked example show
+why a fixed 21-session cycle drifts relative to civil months?
+
+<a id="h129"></a>
+### 2026-12-23 [ux] A shared visual style for blechturm.com and ledgr
+
+The [roadmap](ledgr_roadmap.md#pkgdown-alignment) schedules the pkgdown
+refresh after v0.3.0 and before active promotion. Which visual cues
+should stay consistent as a reader moves from a research article to a
+tutorial and then to function help?
+
+Try Georgia for prose and headings, system sans for navigation and
+metadata, and monospace for code. Compare the publication's 720px reading
+column with a wider layout for examples and reference tables. Try the
+publication's paper and link colours in light mode (`#f8f8f8`, `#336699`)
+and dark mode (`#1b1b1b`, `#6097ce`). Compare code blocks, callouts and
+figures side by side. Keep pkgdown's sidebar for finding a section quickly.
+
+Would the same choices help readers move between the benchmark report
+and [companion sites](#h120)? Start with a few local theme settings.
+Revisit a shared template only if maintaining them separately becomes
+a problem.
+
 <a id="h128"></a>
 ### 2026-12-23 [execution] Accounting and result reconstruction
 
@@ -151,6 +315,9 @@ additional failures to justify their cost on large sweeps?
 <a id="h120"></a>
 ### 2026-12-22 [adapters] Finding and maintaining companion packages
 
+**Working title, 2026-12-23.** `ledgrwerks` is a possible name for the
+companion family. Individual package names remain open.
+
 After `ledgr.crypto2`, which integrations would users install and upgrade
 independently? Compare a worked example with a separate solver, model
 framework or visualisation package. Look for actual reuse, heavy optional
@@ -163,6 +330,12 @@ analysis companion for visual comparison, signal recipes or ML feature
 sets? Try a worked example using only public ledgr calls. Revisit external
 backend registration only if a real integration needs it and can preserve
 certification, provenance and replay across package versions.
+
+Would a `ledgr.recipes` companion earn its upkeep? Try ordinary
+`recipes` and `timetk` first on [session features](#h130). Look for
+repeated work around historical populations, neutralisation or
+session-aware lags that public ledgr calls and standard steps leave
+unresolved. Keep calendar resolution in core even if an adapter emerges.
 
 Could one ecosystem page link tasks to compatible package versions,
 installation instructions and runnable examples across pkgdown sites?

@@ -1,6 +1,6 @@
 # ledgr Vignette Styleguide
 
-**Status:** Accepted in v0.1.8.5, revised 2026-09-28 and 2026-12-22.
+**Status:** Accepted in v0.1.8.5, revised 2026-09-28, 2026-12-22 and 2026-12-23.
 **Owner:** Maintainer.
 **Scope:** Installed vignettes and pkgdown articles. Apply the same entry
 path to README and the homepage. Preserve their existing render workflows.
@@ -119,28 +119,29 @@ in the design records.
 
 ## 2. Opening Pattern
 
-For a tutorial or how-to, open with the outcome.
+When a research problem motivates the lesson, let readers encounter it
+before introducing the ledgr feature that helps them solve it. Show an
+unexpected result, a familiar obstacle or the consequence of a plausible
+assumption. Introduce each concept when it helps answer the question.
+For a straightforward task, a direct statement of the goal is enough.
 
-1. Name the user outcome.
-2. Explain why it matters.
-3. Show the path or artifact map.
-4. Only then introduce detailed vocabulary.
+For a tutorial or how-to, tell readers what they will be able to do and
+why it matters. Outline the steps or name the evidence they will use
+before showing code. Save detailed vocabulary until readers need it.
 
-Before showing code, tell readers what they will be able to do.
+For example, Quickstart could open with a missed purchase.
+
+> Your strategy targeted ten shares, but your portfolio still holds one.
+> What happened at the next open? Use the saved run to check the price,
+> the cash available and the reason the purchase failed. You can do this
+> without running the strategy again.
+
 For an explanation, open with the puzzle and the observation that makes
 it worth explaining. A reader arriving from search needs enough context
 to follow the argument without reading the whole tutorial sequence.
 
-Good shape:
-
-```text
-You have an idea...
-Here is the evidence loop...
-By the end, you will have...
-```
-
-Avoid starting with a table of contents in prose. A section list is useful for
-maintainers; it rarely teaches a user.
+Avoid opening with a list of sections. Show readers what they can
+investigate first.
 
 ---
 
@@ -787,6 +788,8 @@ For each article batch, reviewers should ask:
 14. Can the reader answer the opening question and reach the relevant
     help, explanation or next step from this page?
 15. Do the links and example work from the advertised installation?
+16. Can readers tell why a capability is useful before learning how
+    ledgr implements it?
 
 Use the checklist at two points:
 
