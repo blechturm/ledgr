@@ -1,0 +1,5 @@
+"runtime","phase","platform","locale","ledgr","duckdb","yyjsonr","debug"
+"4.6.0","send","x86_64-w64-mingw32","English_United States.utf8","0.3.0","2.0.1","0.1.22","1"
+"4.6.1","send","x86_64-w64-mingw32","English_United States.utf8","0.3.0","2.0.1","0.1.22","1"
+"4.6.0","receive","x86_64-w64-mingw32","English_United States.utf8","0.3.0","2.0.1","0.1.22","1"
+"4.6.1","receive","x86_64-w64-mingw32","English_United States.utf8","0.3.0","2.0.1","0.1.22","1"
