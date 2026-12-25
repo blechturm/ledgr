@@ -1,0 +1,17 @@
+"arm","sweep","candidate","live_type","read_type","same_parameters","same_fills","same_equity","swept","original","restored","qty_before","qty_after","point_rows","full_rows","point_candidates","full_candidates","repeat_equal","full_equal","layouts_equal"
+"json","first","front","double","list",FALSE,FALSE,FALSE,1003,1003,1006,1,2,1,5,1,5,TRUE,TRUE,TRUE
+"json","first","back","double","list",FALSE,TRUE,TRUE,1006,1006,1006,2,2,1,5,1,5,TRUE,TRUE,TRUE
+"json","first","vector","double","double",TRUE,TRUE,TRUE,1003,1003,1003,1,1,1,5,1,5,TRUE,TRUE,TRUE
+"json","first","pair","list","double",FALSE,FALSE,FALSE,1006,1006,1003,2,1,1,5,1,5,TRUE,TRUE,TRUE
+"json","first","scalar","integer","integer",TRUE,TRUE,TRUE,1003,1003,1003,1,1,1,5,1,5,TRUE,TRUE,TRUE
+"json","second","front","double","list",FALSE,FALSE,FALSE,1009,1009,1006,3,2,1,3,1,3,TRUE,TRUE,TRUE
+"json","second","scalar","integer","integer",TRUE,TRUE,TRUE,1012,1012,1012,4,4,1,3,1,3,TRUE,TRUE,TRUE
+"json","second","mixed","list","double",FALSE,TRUE,TRUE,1006,1006,1006,2,2,1,3,1,3,TRUE,TRUE,TRUE
+"typed","first","front","double","double",TRUE,TRUE,TRUE,1003,1003,1003,1,1,2,9,1,5,TRUE,TRUE,TRUE
+"typed","first","back","double","double",TRUE,TRUE,TRUE,1006,1006,1006,2,2,2,9,1,5,TRUE,TRUE,TRUE
+"typed","first","vector","double","double",TRUE,TRUE,TRUE,1003,1003,1003,1,1,2,9,1,5,TRUE,TRUE,TRUE
+"typed","first","pair","list","list",TRUE,TRUE,TRUE,1006,1006,1006,2,2,2,9,1,5,TRUE,TRUE,TRUE
+"typed","first","scalar","integer","integer",TRUE,TRUE,TRUE,1003,1003,1003,1,1,1,9,1,5,TRUE,TRUE,TRUE
+"typed","second","front","double","double",TRUE,TRUE,TRUE,1009,1009,1009,3,3,2,7,1,3,TRUE,TRUE,TRUE
+"typed","second","scalar","integer","integer",TRUE,TRUE,TRUE,1012,1012,1012,4,4,1,7,1,3,TRUE,TRUE,TRUE
+"typed","second","mixed","list","list",TRUE,TRUE,TRUE,1006,1006,1006,2,2,4,7,1,3,TRUE,TRUE,TRUE
