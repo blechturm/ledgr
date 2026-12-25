@@ -4,6 +4,7 @@
 prototype preserved identity and restoration on the ten tested inputs.
 Whole R serialization version 2 restored the values and economics but
 failed the cross-version byte and re-encoding requirements.
+The maintainer accepted the [independent review](review.md) framing.
 
 ## Observations
 
@@ -14,12 +15,15 @@ The [in-memory observation](observe.R#L4) took `params_info$value` after
 unchanged [strategy admission](../../../R/backtest.R#L176). Each receiver
 ran the originals and both senders' decoded values with explicit distinct
 IDs, seed 12 and one sealed five-bar snapshot. Compare full fills and
-equity within each receiver. Only `weights` drove trades.
+equity within each receiver. Only `weights` drove trades. For optional,
+date, factor and mixed settings the extra fields are covered by value
+and re-encoding checks alone. Their trades cannot establish fidelity.
 
 - [Pairs](evidence/pairs.csv). Both arms distinguished reversed named
   weights and vector versus list. Each difference moved quantity from
   one to two and final equity from 1,003 to 1,006. `1:2` and `c(1L, 2L)`
-  were `identical()` and encoded equally. No observed equality conflict.
+  were the only equal construction pair. Both pass through the same
+  integer conversion in the typed arm. This leaves equality policy open.
 - [Exchange](evidence/exchange.csv). Both arms preserved R values,
   re-admission, fills and equity across both directions and same-version
   repeats. Only byte 10 differed for every cross-version base comparison,
@@ -30,8 +34,9 @@ equity within each receiver. Only `weights` drove trades.
   typed prototype uses tags, big-endian lengths and numbers, ordered names
   and UTF-8 strings. The first fork rejected nested NULL, Date and factor.
   Explicit handling restored those inputs, including unused factor levels.
-  This cost about 60 lines for a narrow trusted domain. Unsupported shapes
-  still fail. The comparison never required changing admission.
+  This cost about 60 lines for a narrow trusted domain. The encoder has
+  no POSIXct, ordered-factor or matrix support. These and non-ASCII text
+  were untested. The comparison never required changing admission.
 
 ## Cost observations
 
@@ -52,11 +57,16 @@ supported types and whether JSON has one compelling role. No conclusion
 about untrusted files, other operating systems, R versions beyond this
 pair or [storage](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#representation-order).
 
-[PARAM-1](probe_findings.md) stays open. Trace [derived IDs](../../../R/run-registration.R#L20),
-[grid admission](../../../R/param-grid.R#L253), [feature checks](../../../R/precompute-features.R#L233)
-versus [preparation](../../../R/precompute-features.R#L542), [save](../../../R/sweep-persistence-schema.R#L153),
-[reopen](../../../R/sweep-persistence.R#L568), [promotion](../../../R/sweep.R#L860)
-and [selection records](../../../R/promotion-context.R#L260) separately.
+[PARAM-1](probe_findings.md) stays open. [Derived IDs](../../../R/run-registration.R#L20)
+can reuse the affected hash. [Grid admission](../../../R/param-grid.R#L253)
+checks JSON and keeps the inputs. [Feature checks](../../../R/precompute-features.R#L233)
+hash JSON directly while [preparation](../../../R/precompute-features.R#L542)
+takes the admission hash. [Saving](../../../R/sweep-persistence-schema.R#L153)
+encodes both parameter lists, [reopening](../../../R/sweep-persistence.R#L568)
+parses them and [promotion](../../../R/sweep.R#L860) passes them to a new run.
+The [selection record](../../../R/promotion-context.R#L260) encodes them again.
+The [Spike 2 probe](../native_persistence/probe_findings.md) confirmed
+that promotion after reopening can trade differently.
 
 Use the recorded versions and locale, R library paths visible to both
 children and Windows R under `ProgramFiles`. Run `Rscript --vanilla

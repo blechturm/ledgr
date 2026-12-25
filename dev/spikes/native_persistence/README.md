@@ -51,8 +51,20 @@ scope unchanged. Scratch databases and R transport files are discarded.
 No production path was deleted.
 
 **RFC boundary.** Preserve ordering and type wherever observable. The fork
-exercised nonempty finite numeric vectors and flat lists of numeric scalars
-in named fields. The [two policy questions](../../../inst/design/rfc/README.md#parameter-decisions)
+exercised small integers and halves in scalars, double vectors and unnamed
+flat lists. The [two policy questions](../../../inst/design/rfc/README.md#parameter-decisions)
 remain open, including other classes, missing values and deeper nesting.
 Full sweep recovery, hostile-file handling, identity and production promotion
 still need separate evidence. This experiment selects no package schema.
+
+<a id="review"></a>
+## Review
+
+[Independent review](review.md) passed with findings. The [public extension](probe_findings.md#extension)
+confirmed order loss in a named list and a feature promotion refusal.
+The typed arm still lacks decimal precision, signed zero, named lists,
+multi-item integer and partially named vectors, and an isolated field-order
+test. [The runner](runner.R#L98-L113) now lets comparison failures reach
+the CSV. [The checker](check.R#L38-L46) prints every changed line.
+The unchanged frozen CSV reproduced. Reversing item order failed on lines
+10–13, 15 and 17. Both checks reported unchanged package scope.

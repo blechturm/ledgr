@@ -38,9 +38,10 @@ check <- function() {
     a <- readLines(file.path(recorded, file))
     b <- readLines(file.path(out, file))
     if (identical(a, b)) next
-    i <- seq_len(min(length(a), length(b)))
-    j <- c(which(a[i] != b[i]), length(i) + 1L)[1L]
-    message(file, " at line ", j, "\nrecorded ", a[j], "\nobserved ", b[j])
+    i <- seq_len(max(length(a), length(b)))
+    for (j in i[is.na(a[i]) | is.na(b[i]) | a[i] != b[i]]) {
+      message(file, " at line ", j, "\nrecorded ", a[j], "\nobserved ", b[j])
+    }
     changed <- c(changed, file)
   }
   if (length(changed)) stop("Evidence differs in ", paste(changed, collapse = ", "))

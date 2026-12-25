@@ -464,7 +464,7 @@ On every eligible initial scheduled-skip view, debug compares the full-path and 
 
 <a id="contract-execution-walk-forward-folds"></a>
 ### Walk-Forward Fold Lifecycle
-
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - No selection (Cut 10, LDG-2974). `ledgr_walk_forward(no_selection = )`
   decides what a fold does when no training candidate has a finite, `DONE`
   selection metric. Under the default `"previous"` the fold runs its test
@@ -795,7 +795,7 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
 ### Execution And Feature Identity
 
 Accepted change pending:
-[objective-filtered walk-forward identity](decisions.md#objective-filtered-walk-forward-identity).
+[objective-filtered walk-forward identity](decisions.md#objective-filtered-walk-forward-identity) and [inspection and reporting](decisions.md#inspection-reporting-api).
 
 - Use the [effective strategy digest](#contract-strategy-provenance) for
   execution identity. The definition hash alone cannot distinguish signal
@@ -1050,7 +1050,7 @@ Accepted change pending:
 
 <a id="contract-promotion-selection-status"></a>
 ### Selection Status And Eligibility
-
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Every selection surface reports attempted, done, incomplete and failed
   counts: run-list and comparison prints, sweep prints, `ledgr_sweep_review()`
   (as `counts`) and walk-forward prints, per window. Typed `stop_reason` and
@@ -1342,7 +1342,7 @@ Accepted change pending:
 
 <a id="contract-availability-activation-and-calendar"></a>
 ### Activation And Session Calendar
-
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Every experiment prepares the same execution substrate and fold path. A
   snapshot that declares membership, sessions, trading-status or lifetime
   facts, or an experiment that declares a valuation policy, requires the
@@ -1374,7 +1374,7 @@ Accepted change pending:
 
 <a id="contract-availability-units-and-universe"></a>
 ### Units, Price Basis And Universe
-
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - ledgr accounts in split-adjusted share units: no split event acts on a
   position, so quantities, fills and marks are consistent only when bars are
   back-adjusted for splits. An availability-aware experiment on a snapshot
@@ -1439,7 +1439,7 @@ Accepted change pending:
 
 <a id="contract-availability-disclosure"></a>
 ### Plan And Result Disclosure
-
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - A scheduled experiment plan exposes the canonical declaration as
   `strategy_schedule`. Experiment and plan printing use exactly
   `Strategy schedule: <label>`. Scheduled run information, backtest printing
@@ -1841,7 +1841,7 @@ Accepted change pending:
 
 <a id="contract-persistence-current-format"></a>
 ### Current Store Format
-
+Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-grid) and [inspection and reporting](decisions.md#inspection-reporting-api).
 - Registration writes `runs.snapshot_id`, `snapshot_hash`, `snapshot_source`
   and `snapshot_locator` once with config and config hash. The ID, root and
   kind are required. The locator is NULL for embedded runs and an absolute
@@ -1897,7 +1897,7 @@ Accepted change pending:
 
 <a id="contract-persistence-fold-evidence"></a>
 ### Fold Evidence And Early Exit
-
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Availability-aware direct runs preserve one logical decision trace row per
   invoked axis ID plus ordered risk, execution, reconciliation, and stop
   evidence. Exact current-close clean fills may use certified compact pairs.
@@ -1977,7 +1977,7 @@ Accepted change pending:
 
 <a id="contract-persistence-completion-evidence"></a>
 ### Completion And Resume Evidence
-
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Sweep-candidate and walk-forward score evidence carries nullable canonical
   `completion_json` and admits `INCOMPLETE` on those rows. Saved-sweep schema 8
   and candidate, sweep, run, and walk-forward identity formats remain
@@ -2042,7 +2042,7 @@ Accepted change pending:
 
 <a id="contract-persistence-run-discovery"></a>
 ### Run Discovery And Summaries
-
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Run list and info report the registered `snapshot_hash`. In list,
   `snapshot_source` (character) and `snapshot_evidence_invalid` (logical)
   precede `schedule_evidence_invalid`. In info they precede completion.
@@ -2148,7 +2148,7 @@ Accepted change pending:
 
 <a id="contract-persistence-run-lifecycle"></a>
 ### Run Open And Metadata Lifecycle
-
+Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-grid) and [inspection and reporting](decisions.md#inspection-reporting-api).
 - Reopen checks the registered snapshot ID and root against the config.
   Embedded DONE additionally requires a matching sealed header before a
   handle is returned. A disagreement raises `ledgr_run_snapshot_mismatch`.
@@ -3324,7 +3324,7 @@ standard method dispatch keep their existing rules.
 
 <a id="contract-result-read-surfaces"></a>
 ### Result Reads And Explanations
-
+Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-grid) and [inspection and reporting](decisions.md#inspection-reporting-api).
 - Check handle, config and registered snapshot identity on each operation.
   Ledger, equity, returns, metrics, bar-native fills and trades use local
   evidence alone. Metrics consult the completion row directly and withhold
@@ -3399,7 +3399,7 @@ standard method dispatch keep their existing rules.
 
 <a id="contract-result-completion-and-valuation"></a>
 ### Completion And Valuation Disclosure
-
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - `ledgr_run_completion(bt)$insufficient_cash_count` counts validated
   logical diagnostics for that run with stage `execution`, outcome
   `no_fill` and primary `reason_code` of `insufficient_cash`. Count each
@@ -3463,7 +3463,7 @@ standard method dispatch keep their existing rules.
 
 <a id="contract-result-corporate-actions"></a>
 ### Corporate Actions And Valuation
-
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Public run and summary output labels the four existing fidelity states as
   `Economic events: NOT SUPPLIED`, `NONE`, `MODELED`, or `UNSUPPORTED`.
   This asset-neutral headline does not rename

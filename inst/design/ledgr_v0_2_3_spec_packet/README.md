@@ -123,6 +123,18 @@ upstream is a separate choice.
 - [Macro plan](macro_plan.md) for the remaining release sequence.
 - [WS11 research exercise](ws11_research_exercise.md) for the draft assignments
   and handoff supporting the [public surface audit](ws11_surface_audit.md).
+- [Revision 56](macro_plan.md#revision-56) for the open [PARAM-1 blocker](macro_plan.md#param-1),
+  [Spike 1](../../../dev/spikes/parameter_identity/README.md),
+  [Spike 2](../../../dev/spikes/native_persistence/README.md),
+  [Spike 3](../../../dev/spikes/canonical_bytes/README.md),
+  [reuse follow-up](../../../dev/spikes/native_reuse/README.md) and
+  the [accepted representation synthesis](../rfc/rfc_native_representation_v0_2_3_synthesis.md).
+- [WS11a gallery](../../../dev/audit/ws11a/README.md), [Round 2 findings](../../../dev/audit/ws11a/round2.md)
+  and [JSON audit](../../../dev/audit/ws11a/json/README.md) inform the
+  [accepted inspection synthesis](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md).
+  [Revision 57](macro_plan.md#revision-57) routes its open obligations.
+  The [walk-forward grid decision](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d2-retain-the-effective-walk-forward-grid)
+  binds with [native amendment 1](../rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids).
 - [Lean-core interface](lean_core_interface.md) and [rules ledger](lean_core_rules_ledger.md)
   for the lean-core implementation and switch.
 - [Horizon classification](horizon_open_classification.md) for the active

@@ -1,8 +1,9 @@
 # Identity cost observations · Windows R 4.6.1
 
-[Profile](profile.R) on the [evidence build](evidence/environment.csv#L2).
-Reuse the [Cut 43 broad fixture](../../bench/v0_2_3_cut43_diagnostic_records/run.R#L461-L473),
-100 instruments × 500 pulses, with one constant position size per run.
+[Profile](profile.R) on the [evidence build](evidence/environment.csv#L2)
+with debug enabled before package load. Reuse the synthetic
+[Cut 43 broad fixture](../../bench/v0_2_3_cut43_diagnostic_records/run.R#L461-L473),
+100 short identifiers × 500 pulses, with one constant position size per run.
 One warm committed run through handle close took 605.6 ms. Constructing
 a grid and sweeping eight different sizes on one worker took 989.1 ms.
 Both started from the existing snapshot and experiment. These single
@@ -58,3 +59,11 @@ This is a scale estimate for these shapes. It overcharges hits and includes
 non-identity uses. It is neither a measured speedup nor a bound for all
 JSON work. The [accepted clarification](charter_v2.md#L102-L112) stops
 the 1,000-candidate extrapolation here.
+
+**Review F1–F3.** This estimate prices just 40 of 121 sweep lookups.
+The other 81 (34 keys), all direct uncached writes, different universes,
+larger grids and cache resets remain unpriced. The actual workflow delta
+is unknown. Debug can affect both counts and time. The [independent repeat](review.md)
+confirmed the counts on the same shape. Neither observation estimates
+production performance. [Later batching notes](serialization_notes.md)
+address a string loop separately and do not revise these figures.

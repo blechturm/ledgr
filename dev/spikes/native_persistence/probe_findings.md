@@ -29,3 +29,30 @@ passed it to `ledgr_run()`. A better parser alone cannot recover the input.
 This reproduces the [review's F4](../parameter_identity/review.md) without
 an ID collision. Verification and an unchanged displayed score cannot
 establish that promotion executes the original parameters.
+
+<a id="extension"></a>
+## Public extension after review · F2–F4
+
+Run `Rscript --vanilla <absolute-path>/probe_extension.R` on the same
+build. The [extension](probe_extension.R) uses the same five bars. After
+the first available SMA, target ten times the decimal weight or the first
+list element. Sweep the SMA window, save, promote live, close, copy, verify,
+reopen and promote under fresh IDs. All execution seeds and scores matched.
+
+| Weight | Window supplied | Reopened input | Live → reopened final equity |
+| --- | --- | --- | --- |
+| `0.1` | `2L` | Both exact | 1,002 → 1,002 |
+| `0.1` | `3L` | Both exact | 1,001 → 1,001 |
+| `list(front=1, back=2)` | `2L` | `list(back=2, front=1)` | 1,002 → 1,004 |
+| `0.1` | `c(window=2L)` | `n = list(window=2L)` | 1,002 → refused |
+
+The two controls matched under `identical(num.eq = FALSE)` on parameters
+and agreed on full fills and equity. The longer window changed timing.
+The list remained a list. Reordering alone doubled quantity from one to two.
+A named scalar, as returned by a single-bracket lookup in a named vector,
+passed [feature resolution](../../../R/feature-parameters.R#L118-L136)
+and both live executions. After [reopening](../../../R/sweep-persistence.R#L569),
+promotion refused with `ledgr_param_non_scalar`. This is a loss of a
+previously accepted input, independent of silent changes to trades.
+These observations extend the public probe only. They do not expand
+the isolated typed comparison or establish general decimal fidelity.

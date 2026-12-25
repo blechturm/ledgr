@@ -87,7 +87,7 @@ study <- function() {
     rows <- lapply(seq_along(x), function(i) {
       r <- runs[[i]]
       data.frame(process = id, arm, input = names(x)[i], bytes = length(raw[[i]]),
-                 same_bytes_as_first = repeat_equal[[i]], qty = r$fills$qty,
+                 sha256 = hashed[[i]], same_bytes_as_first = repeat_equal[[i]], qty = r$fills$qty,
                  final = tail(r$equity$equity, 1L))
     })
     write.csv(do.call(rbind, rows), file.path(scratch, paste0(id, arm, ".csv")), row.names = FALSE)

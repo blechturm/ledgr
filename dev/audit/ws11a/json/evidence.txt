@@ -1,0 +1,143 @@
+R version 4.6.1 (2026-06-24 ucrt)
+ledgr 0.3.0
+duckdb 2.0.1
+yyjsonr 0.1.22
+Traced entry counts in order ledgr_fold_reconciliation_detail ledgr_json_write_canonical_v2 canonical_json .ledgr_json_cache_key ledgr_json_read_config ledgr_json_read_nested ledgr_completion_json
+
+Clock bars pulses 6
+create+seal             0 5 4 4 0 1 0
+run                     6 15 25 25 1 7 0
+diagnostics             0 0 0 0 3 0 0
+point explanation       0 2 3 3 1 0 1
+all explanations        0 0 3 3 2 0 1
+Reconciliations 6 explanation rows 6 distinct feature identities 1
+
+Clock bars pulses 12
+create+seal             0 2 4 4 0 1 0
+run                     12 14 25 25 1 7 0
+diagnostics             0 0 0 0 3 0 0
+point explanation       0 1 3 3 1 0 1
+all explanations        0 0 3 3 2 0 1
+Reconciliations 12 explanation rows 12 distinct feature identities 1
+flat run                12 15 25 25 1 7 0
+Flat fills 0
+
+Clock sessions pulses 6
+facts                   0 11 24 24 0 10 0
+create+seal             0 9 33 33 0 20 0
+run                     6 8 25 25 1 7 0
+diagnostics             0 0 0 0 3 0 0
+point explanation       0 1 3 3 1 0 1
+all explanations        0 0 3 3 2 0 1
+Reconciliations 6 explanation rows 6 distinct feature identities 1
+
+Clock sessions pulses 12
+facts                   0 3 30 30 0 16 0
+create+seal             0 10 39 39 0 26 0
+run                     12 14 25 25 1 7 0
+diagnostics             0 0 0 0 3 0 0
+point explanation       0 1 3 3 1 0 1
+all explanations        0 0 3 3 2 0 1
+Reconciliations 12 explanation rows 12 distinct feature identities 1
+experiment cost_plan_json, risk_plan_json
+config strategy_params_json, feature_params_json, alias_map_json
+config cost cost_plan_json
+config risk risk_plan_json
+ledger -
+returns -
+equity -
+fills -
+trades -
+availability -
+diagnostics feature_identity_json, detail_json
+explanation feature_identity_json
+completion -
+actions -
+valuation -
+snapshot list meta_json
+snapshot info meta_json
+quarantine original_row_json, provenance_json
+sessions history        0 0 0 0 0 13 0
+sessions rows -
+sessions evidence provenance_json
+membership history      0 0 0 0 0 3 0
+membership rows -
+membership evidence provenance_json
+sweep 3                 36 50 36 36 0 5 3
+live sweep completion_json
+live provenance alias_map_json, cost_plan_json, risk_plan_json
+save sweep              0 20 27 27 1 2 0
+reopen sweep            0 10 14 14 1 18 0
+saved sweep completion_json
+sweep attributes cost_plan_json, risk_plan_json, strategy_identity_json
+sweep info cost_plan_json, risk_plan_json
+saved provenance alias_map_json, cost_plan_json, risk_plan_json
+promotion               12 23 48 48 1 10 0
+read promotion          0 10 0 0 1 3 0
+selected feature_params_json, params_json, provenance_json, risk_plan_json
+source risk_plan_json
+selection view row feature_params_json, params_json, provenance_json, risk_plan_json
+inside selected provenance alias_map_json, cost_plan_json, risk_plan_json
+Selected parameters after decoding qty
+walk forward            44 81 198 198 14 36 8
+reopen scores           0 21 12 12 4 16 0
+scores completion_json
+Score rows 72 distinct completion 4
+inventory               0 0 3 3 11 0 0
+run list schedule_json
+info                    0 10 0 0 4 3 0
+run info strategy_params_json, schedule_json, dependency_versions_json, config_json
+inside run config cost cost_plan_json
+Cost plan after decoding args cost_schema_version steps type_id version
+comparison -
+Fields 45 tables 18 types VARCHAR
+field | rows | non-null | distinct | characters
+run_diagnostics.feature_identity_json 60 0 0 0
+run_diagnostics.detail_json 60 60 13 9421
+run_promotion_context.selected_candidate_json 1 1 1 2641
+run_promotion_context.source_sweep_json 1 1 1 3897
+run_promotion_context.candidate_summary_json 1 1 1 7931
+run_provenance.strategy_identity_json 5 5 1 5545
+run_provenance.strategy_params_json 5 5 2 49
+run_provenance.schedule_json 5 1 1 61
+run_provenance.dependency_versions_json 5 5 1 740
+runs.config_json 5 5 5 14989
+runs.metric_context_json 5 5 1 1120
+snapshot_equity_corporate_actions.civil_time_json 1 1 1 2
+snapshot_equity_corporate_actions.provenance_json 1 1 1 55
+snapshot_fact_families.metadata_json 6 6 5 427
+snapshot_instruments.meta_json 1 1 1 16
+snapshot_lifetime.civil_time_json 1 1 1 2
+snapshot_lifetime.provenance_json 1 1 1 55
+snapshot_membership.civil_time_json 1 1 1 2
+snapshot_membership.provenance_json 1 1 1 55
+snapshot_membership_sets.civil_time_json 1 1 1 2
+snapshot_membership_sets.provenance_json 1 1 1 55
+snapshot_observation_quarantine.original_row_json 1 1 1 116
+snapshot_observation_quarantine.provenance_json 1 1 1 35
+snapshot_sessions.provenance_json 12 12 1 648
+snapshot_trading_status.civil_time_json 1 1 1 2
+snapshot_trading_status.provenance_json 1 1 1 55
+snapshots.meta_json 1 1 1 255
+sweep_candidates.completion_json 3 3 1 1800
+sweep_candidates.metrics_json 3 3 3 802
+sweep_candidates.params_json 3 3 3 27
+sweep_candidates.feature_params_json 3 3 1 6
+sweep_candidates.warnings_json 3 3 1 6
+sweep_candidates.feature_fingerprints_json 3 3 1 6
+sweep_candidates.provenance_json 3 3 1 5283
+sweep_candidates.risk_plan_json 3 3 1 159
+sweeps.retention_json 1 1 1 63
+sweeps.metric_context_json 1 1 1 224
+sweeps.cost_plan_json 1 1 1 177
+sweeps.risk_plan_json 1 1 1 53
+sweeps.strategy_identity_json 1 1 1 1109
+sweeps.execution_assumptions_json 1 1 1 837
+sweeps.candidate_features_json 1 1 1 1288
+sweeps.grid_json 1 1 1 379
+walk_forward_scores.completion_json 72 72 4 43200
+walk_forward_sessions.meta_json 1 1 1 379
+Matched grid fields 15 metric values 27
+          stage stored details chars
+ reconciliation     12       5  2590
+         sizing      1       1     2

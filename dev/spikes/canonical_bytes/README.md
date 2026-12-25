@@ -1,8 +1,8 @@
 # Spike 3 · Does typed JSON earn a place in experiment identity?
 
 **Red · No JSON advantage shown under the [comparative rule](charter_v2.md#L116-L131).**
-Both writers qualified on admitted inputs. The measured speed difference
-was small at observed call volumes and the JSON arm still needed ledgr's
+Both writers qualified on nine admitted plain inputs. The measured speed difference
+was small for the priced calls and the JSON arm still needed ledgr's
 type and order rules. This verdict leaves the choice to the RFC.
 
 **What ran.** The [inventory](dependencies.md) came first. The smallest
@@ -29,10 +29,11 @@ The equivalent Latin-1 text [failed admission](evidence/admission.csv#L10)
 with an invalid UTF-8 error in today's writer. Neither arm received it.
 The RFC must decide that boundary.
 
-**Trade-off.** [The profile](cost.md) found a real per-call advantage for
+**Trade-off.** [The debug-on profile](cost.md) found a per-call advantage for
 compiled JSON over the R prototype on a 100-name slice, roughly half a
-millisecond once in a 606 ms run. The sweep made zero full config hashes.
-The agreed early stop applied. JSON delegated formatting but still needed
+millisecond once in a synthetic 606 ms run. The eight-candidate sweep made
+zero full config hashes. Only 40 of 121 lookups were priced before the
+early stop. JSON delegated formatting but still needed
 ordered entries, explicit tags, shape, UTF-8 handling and version tests.
 Native framing uses more R code and reuses the Spike 1 writer. No clear
 maintenance saving justifies keeping the dependency solely for this job.
@@ -41,8 +42,8 @@ maintenance saving justifies keeping the dependency solely for this job.
 in the compared libraries. No cross-formatter, cross-platform or general
 type claim follows. Duplicate names were untested. No native cost or risk
 plan was included. This does not establish full identity, seed stability
-or reconstruction from stored rows. Demote the need for readable hash
-bytes as an inspection argument. No package path was deleted. PARAM-1 stays open.
+or reconstruction from stored rows. Whether readable hash inputs help
+inspection remains a product choice. No package path was deleted. PARAM-1 stays open.
 
 **Reproduce.** With the [recorded build](probe_findings.md), set `R_LIBS`
 for both child runtimes and run `Rscript --vanilla <absolute-path>/check.R`.
@@ -51,3 +52,13 @@ for both child runtimes and run `Rscript --vanilla <absolute-path>/check.R`.
 233 of `pairs.csv`, bytes and hashes became equal for unequal inputs with
 different trades. Both checks left package scope unchanged. Use
 `runner.R <absolute-output-directory> [profile]` for fresh observations.
+
+<a id="reconciliation"></a>
+**After [independent review](review.md).** The comparison at `c4393f9c`
+recorded byte equality within each invocation. The new [digest column](evidence/observed.csv)
+also checks future reruns against this reconciliation. The original bytes
+cannot be established retroactively. All earlier cells matched before the
+addition. The checker reproduced all four CSVs. The same gut failed on the
+four pairs above and on observations 4, 22, 40 and 58 despite unchanged
+lengths. Both checks left package scope unchanged. [Exploratory timings](serialization_notes.md)
+remain separate from the verdict.

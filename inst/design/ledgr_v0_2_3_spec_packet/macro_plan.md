@@ -46,6 +46,9 @@ evidence from avoidable work in short runs.
 [Revision 54](#revision-54) uses Windows lifetime counters for H1 memory.
 [Revision 55](#revision-55) applies the accepted external indicator
 contract to stage D, inspection, teaching and release evidence.
+[Revision 56](#revision-56) records the PARAM-1 blocker and the native
+representation decision. [Revision 57](#revision-57) routes the accepted
+inspection and reporting design through those boundaries.
 
 <a id="pit-scheduling"></a>
 
@@ -265,7 +268,11 @@ recorded as revision 51 in `1b49b7b6`. Only its number changed at merge.
 
 [Revision 55](#revision-55) records the 2026-12-22 indicator decision
 after revision 54 in this checkout. It replaces the proposed provider
-repairs in revisions 45 and 46. Native corrections and evidence stay due.
+repairs in revisions 45 and 46. [Cut 53](tickets.yml) closed that work.
+
+[Revision 56](#revision-56) (2026-12-22) places identity and representation
+in stage D. [PARAM-1](#param-1) blocks release.
+[Revision 57](#revision-57) records the inspection handoffs at those cuts.
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
@@ -415,14 +422,15 @@ to one of the six research tasks, or a requirement for reliable
 certification or publication. Record the evidence and smallest remedy
 in the existing review. Other findings go to [Horizon](../horizon.md#open)
 or a later release. The [full inspection audit](#revision-41) and the
-[terminal publication spike](#revision-42) are in scope. The product
+[terminal publication spike](#revision-42) are in scope. The maintainer
+also admitted [native representation and PARAM-1](#revision-56). The product
 freeze still follows stage C.
 
 | Stage | Work and exit condition |
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). [Cut 52](tickets.yml) closed on [reusable helpers](#ws11-helpers) and the local [Cut 51 handoff](#ws11-portability). See the [performance decisions](#cut-52-speed). [Cut 53](#revision-55) closed indicator correctness and capture. WS11 retains public inspection. Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
+| D. Research workflow and public API | Resolve [PARAM-1](#param-1) and follow the [representation order](#representation-order) with [inspection revision 3](#revision-57). Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). [Cut 52](tickets.yml) closed on [reusable helpers](#ws11-helpers) and the local [Cut 51 handoff](#ws11-portability). See the [performance decisions](#cut-52-speed). [Cut 53](#revision-55) closed indicator correctness and capture. WS11 retains public inspection. Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
 | C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, including [short independent runs](#short-run-costs). Settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation and onboarding | Start R2 and roxygen work early. Probe [first-use demo setup](#ws12-demo-project) alongside R2. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
@@ -501,9 +509,28 @@ Pin the RNG kind wherever ledgr seeds; restore the caller's RNG with
 
 ### WS3. Integrated ledgr performance and parity (X4)
 
-Include [Cut 53's paired observations](../../../dev/feature_parity/evidence/ldg3390/README.md)
-in integrated measurement. Recheck flat bar-native preparation and runs,
-fragmented histories and the extra SMA ATR group under controlled load.
+<a id="cut-53-short-runs"></a>
+
+**Cut 53 short runs.** The [original flat bar-native comparison](../../../dev/feature_parity/evidence/ldg3390/README.md#diagnostic-costs)
+showed 500 to 570 ms (+14%, three warm runs per build during a package
+build). A post-close replay of [cost.R](../../../dev/feature_parity/evidence/ldg3390/cost.R)
+alternated the installed `24299fa7` and WS94 builds in both orders. Across
+six fresh processes per build with three warm runs each, run medians
+were 595 and 585 ms, means 602 and 608 ms and preparation medians 260 ms
+on both. With ordinary prices and the same eight outputs (omit BBands),
+both builds had a median of 610 ms over 12 warm runs each. The replay did not
+reproduce the 14% gap. These diagnostics establish no speed verdict.
+
+Recheck flat and ordinary prices with identical definitions under controlled
+load. Keep the original ordinary basket and fragmented histories as separate
+controls. In the [short-run profile](#short-run-costs), prioritize repeated
+registration, certification and engine fingerprinting across independent
+books (about 96, 71 and 29 ms respectively on the instrumented candidate).
+Separate those costs from the native EMA calculation (0.54 ms) and the
+extra SMA ATR group (11 to 18 provider calls including causality checks,
+4.79 to 6.05 ms). Preserve scalar arithmetic and distinct history rules.
+The profile used eight warm runs per build. Timings can overlap and do
+not explain the original 70 ms difference.
 
 [Revision 32](#revision-32) keeps the ledgr evidence in v0.3.0. Cut 2
 closed the dense prerequisite with oracle `cbf25359` and a descriptive
@@ -905,6 +932,18 @@ belong here.
   assess repeated metadata reads, schema discovery on small appends,
   transactions and checkpoints as the store grows. Identify which
   operations protect durability or integrity and which duplicate work.
+- **Cut 53 preparation and storage (WS9a).** Use the [WS3 profile](#cut-53-short-runs)
+  to test whether repeated setup can be reduced without changing identity,
+  certification, registration or refusal behavior. Next isolate the
+  once-per-run [feature record](../../../R/run-resume.R#L4-L47). Building
+  eight rows took 0.26 ms and the DuckDB append 9.42 ms at the median.
+  Separate append overhead from transaction cost. Preserve atomic publication
+  with opening events and safe retries. Lower priority is repeated provider
+  lookup. Total `packageVersion()` calls rose from 17 to 24 per run
+  (8.87 to 11.45 ms). Check whether [TTR certification](../../../R/indicator-ttr.R#L1162-L1187)
+  can reuse the installed version within one preparation while still
+  refusing stale definitions before strategy entry. Measure end-to-end
+  benefit before recommending changes.
 - <a id="cut-52-signal-setup"></a>**Cut 52 first signal setup.** WS9a
   compares the first `ledgr_experiment()` with `ledgr_signal_strategy()`
   in fresh processes on `19c05266` and the retained build. Separate
@@ -1189,6 +1228,37 @@ Ask what a researcher needs to notice, which public call answers their
 next question and how they obtain the evidence in R. Review the API as well
 as the console output.
 
+The [accepted representation rules](#representation-order) constrain the
+[accepted inspection design](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#3-decisions).
+[Revision 57](#revision-57) maps the joint obligations.
+[Decision D1](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d1-a-bounded-hybrid)
+adopts `summary(bt, what = ...)` and retires the three focused exports at
+implementation. The [JSON audit](../../../dev/audit/ws11a/json/README.md)
+and [Round 2](../../../dev/audit/ws11a/round2.md) establish the starting point.
+[Decision D2](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d2-retain-the-effective-walk-forward-grid) requires explicit grid access on a copied
+walk-forward session. Settle the public spelling and presentation before
+native cut 2. Teach how to connect scores to settings and what the copy
+shares in WS12. Check the handoff in WS13.
+
+**Interactive consumption is a design goal.** Starting with the
+[Round 1 gallery](../../../dev/audit/ws11a/README.md), ask whether a
+researcher can reuse the same public R values in a script, a report and
+a responsive explorer. Keep formatting separate from evidence. A caller
+should be able to change the date range, instrument, run or candidate
+without parsing console text, reading internal tables or repeating the
+experiment. Preserve warm-up history, decision-time meaning, identifiers,
+material warnings and reasons for missing evidence when narrowing a view.
+
+Collect an unaided account before asking each researcher to change one
+selection. Record the calls, what can be reused, what gets fetched again
+and how much comes back compared with what is displayed. Distinguish an
+initial verified open from successive reads, and filtering in R from work
+avoided by the reader. A short display alone says nothing about read cost.
+Route demonstrated performance questions to WS3 and WS9. Keep verification
+intact and apply the [scope freeze](../ledgr_roadmap.md#scope-freeze).
+[Quarto reports](../horizon.md#h137) and a [Shiny explorer](../horizon.md#h067)
+are future consumers. Neither is a v0.3.0 deliverable.
+
 Under [revision 55](#revision-55), include discovery and the user-facing
 reader for the committed run's prepared features. Start from the
 [format 132 record and inspection limits](../../../dev/feature_parity/evidence/ldg3390/README.md).
@@ -1196,8 +1266,11 @@ On a copied file with
 no TTR installed, identify the actual kind, provider and version evidence,
 parameters, selected output, period, readiness, history, inputs and carry.
 Distinguish custom claims from attested facts. Read stored evidence only.
-Route new semantics or additional required disclosures through the
-[inspection RFC trigger](../rfc/README.md#inspection-reporting-api).
+Apply the [preparation rules](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#36-inspect-a-colleagues-file)
+to `ledgr_run_preparation(snapshot, run_id)`. Prove the distinction between
+an empty set, unavailable preparation and missing required evidence. If
+status and configuration cannot distinguish the cases, report unavailable
+and take any proposed storage marker to the maintainer.
 
 1. Inventory all `print()`, `summary()` and related formatting methods,
    public objects that fall back to default display, and specialised
@@ -1219,13 +1292,13 @@ Route new semantics or additional required disclosures through the
    without parsing console text. Prefer short, relevant guidance when
    an exception warrants investigation. Keep large tables, identifiers
    and detailed provenance accessible without crowding the first view.
-4. Compare dedicated readers with selectable summary sections, reusable
-   structured reports and combinations of these. Trace completion,
+4. Verify the [chosen overview and focused reads](#revision-57) against
+   the dedicated readers and the caller inventory. Trace completion,
    valuation, corporate actions, sizing and metrics alongside
    `ledgr_results()` and `ledgr_run_explain()`. Assess discoverability,
    naming, autocomplete, programmatic use and unnecessary reads.
    A focused request should not load unrelated evidence. Check actual
-   callers and distinctive semantics before recommending consolidation.
+   callers and distinctive semantics before removing any export.
    Use the [spike protocol](../spike_protocol.md) for any runnable comparison.
 
 <a id="ws11-research-questions"></a>
@@ -1258,7 +1331,8 @@ using only the public API.
    unevaluated candidate from a failed test or a zero return.
 
 For each question, record the evidence and a reasoned decision in the
-WS11 findings table. Keep or teach the existing recipe, propose the
+WS11 findings table. Verify the accepted comparison. For gaps outside
+the accepted scope, teach an existing recipe, propose the
 smallest justified repair, or defer it under the [scope freeze](../ledgr_roadmap.md#scope-freeze).
 
 Preserve [selection disclosures](../contracts.md#contract-promotion-selection-status),
@@ -1273,9 +1347,9 @@ Return a findings table with representative before-and-after displays,
 reasons to keep, simplify, consolidate or defer each surface, and proposed
 tickets. Recheck the portable and helper workflows before WS11b settles
 the API. Route presentation fixes within existing contracts through
-reviewed cuts. If public semantics, a contract or an evidence boundary
-would change, take the [focused RFC route](../rfc/README.md#inspection-reporting-api)
-before cutting that change. Record the reason if no RFC is needed.
+reviewed cuts. The [inspection RFC](../rfc/README.md#inspection-reporting-api)
+closed through Stage 9. Apply the evidence boundaries, proofs and remaining
+spec questions in [revision 57](#revision-57).
 
 <a id="ws11-helpers"></a>
 
@@ -1410,6 +1484,11 @@ reopening may execute user code. No wholesale environment capture.
   [companion compatibility and discovery](../ledgr_roadmap.md#companion-boundary)
   in the same ADR. The decision moves no code and requires no package launch.
   Defer the export-tier mechanism and rollout (C9) to the CRAN decision.
+  Compare `ledgr_walk_forward_folds()` and `ledgr_walk_forward_scores()`
+  with one session open, including work and strict refusals. Assess the
+  experiment-bound `ledgr_run_promotion_context()` separately. Settle
+  `strategy_identity` naming for digest and record. Require a working
+  alternative before removing any of these readers.
 
 ### WS12. Documentation and debt (R2, M1, M5, M7, H5b, U1, M6)
 
@@ -1762,6 +1841,11 @@ for analysis. Include a reopened run and a filtered candidate table.
 Execute the advertised calls and check their return values, rendered
 output and help links. Keep specialist detail in focused examples and
 reference help. Check the path in the maintainer's cold read.
+Teach the reusable overview, four focused reads and explicit printing in
+functions and loops. Show the guarded lookup from execution to decision,
+window and carry limits, comparison qualifiers, session discovery,
+preparation and the explicit grid read. Explain what sharing discloses,
+including settings for candidates never selected.
 
 <a id="ws12-demo-project"></a>
 
@@ -1948,7 +2032,10 @@ with a clean session, installed candidate, closed public example and
 rendered instructions. An independent agent may perform this check.
 Without the sender's paths, scripts or R session, verify the inputs, locate
 the run and explain both the fill and missed purchase before any execution.
-Inspect the declared helpers. Then explicitly rerun the trusted example
+Inspect the declared helpers. Discover the walk-forward session, read its
+comparison and explicit grid, and inspect run preparation without research
+dependencies. Check unchanged bytes, released connections and no callbacks
+or repairs. Then explicitly rerun the trusted example
 with its stated dependencies and add a separate run. Compare identity,
 trade evidence and source isolation with [WS11](#ws11-portability).
 Check the README, built homepage, installed guides, NEWS and draft GitHub
@@ -3492,6 +3579,210 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-57"></a>
+
+### Revision 57, 2026-12-22
+
+**Stage D · Inspection and reporting.** The maintainer accepted
+[revision 3](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#3-decisions) and the
+[F1-only verification](../rfc/rfc_inspection_reporting_api_v0_2_3_final_review_v3.md).
+[Stage 9](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#stage-9-acceptance)
+closes design. [Revision 56](#representation-order) still sets the native
+boundaries. [PARAM-1](#param-1) still blocks release. Only [tickets.yml](tickets.yml)
+sequences a cut.
+
+[Section 3.3](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#33-native-result-fields) settles the public names.
+Its five rulings govern where the register differs. In particular,
+`feature_identity_source` appears only on explanations.
+At each native cut prove parity for every moved field in the
+[register](../rfc/rfc_inspection_reporting_api_v0_2_3_native_fields.md). Add any newly found path
+before removal. Keep internal fields private and preserve missingness,
+ordering, types and refusal behavior on live and reopened results.
+
+| Trigger | Required work |
+| --- | --- |
+| Native cut 1 | Repair effective selection including both previous-selection records. Apply D15 to public parameters and promotion evidence. Distinguish `candidate_seed_contract` and `pulse_seed_contract` on both scopes, reproduction keys and promotion evidence. Include the session grid owner in the relation probe. |
+| With or after that repair | Deliver `wf$candidate_comparison` with the [row qualifiers and link checks](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#35-see-who-reached-the-test). Any recorded test requires one test evaluation, the selected training evaluation and the linked run to agree on both fingerprints, even after scoring fails. Verify before opening, by-ID reads or extraction expose results. Retain the valid invocation failure with training rows only. Exercise damaged copies too. Measure eager construction at 1,000 candidates. |
+| Before native cut 2 freezes layouts | WS11a names the explicit grid reader and fixes its presentation. Measure full typed diagnostics at scale and return material memory growth to the maintainer. Decide the explanation change grouping. |
+| Native cut 2 | Deliver the typed experiment results and [D2 grid](../rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids) together. Prove explicit access, ordinary reads without grid payload, integrity and copied-file behavior. |
+| Native cut 3 | Apply the snapshot names. Resolve the proposed `source_metadata` layout through the D11 adapter probe. |
+| WS11a before WS11b | Deliver the overview, four independent reads, bounded displays, decision and attempt association, session list and preparation reader. Record callers and live and reopened displays at 80 and 120 columns. Route the fallback prints, `time_in_market` error and warm-up help through direct reviewed work under [Section 3.7](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#37-routes-outside-this-rfc). |
+| WS11b, WS12 and WS13 | Settle overlap and naming, teach the workflow and verify the copy under [Section 10](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#10-future-obligations-and-horizon). |
+
+Use all eight [spec questions](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#9-open-questions-promoted-to-the-spec-cut)
+at the receiving cuts. Apply [Section 7](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#7-proof-and-measurement-before-the-cut)
+including refusal before I/O, component parity and independent failure,
+silent assignment and zero store entries on offline reprint. Escalate a
+legitimate second execution for one decision to the maintainer. Measure
+cold and repeated reads, proofs, decoded and used rows, time and memory.
+Route redundant overview work and repeated explanation costs to WS3 and
+WS9. Record ratios without gating. At implementation update the
+[affected contracts](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#8-contracts-to-amend-on-implementation)
+and [NEWS](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#11-disclosures-for-news) with each change.
+
+<a id="revision-56"></a>
+
+### Revision 56, 2026-12-22
+
+**Stage D · Parameter identity and native representation.** The
+[roadmap decision](../ledgr_roadmap.md#native-representation) admits the
+repair under the correctness exception and adds the broader representation
+work explicitly. Retain the rest of the freeze. This is planning authority.
+The [execution](../contracts.md#contract-execution-identity),
+[canonical bytes](../contracts.md#contract-json-durable-bytes) and
+[result](../contracts.md#contract-result-read-surfaces) contracts still bind.
+
+<a id="param-1"></a>
+
+**PARAM-1 · Open release blocker.** The [installed-package probe](../../../dev/spikes/parameter_identity/probe_findings.md)
+changed the order of a named vector, then separately changed a numeric
+vector to a list. Within each pair, the recorded parameter bytes,
+parameter hash and config hash agreed. Fresh runs bought one and two
+shares, ending at 1,003 and 1,006. Asking for B under A's completed ID
+silently returned A. The identity input lost information before hashing.
+
+**Saved-candidate reproduction, confirmed 2026-12-22.** The
+[Spike 2 probe](../../../dev/spikes/native_persistence/probe_findings.md)
+reproduced [Spike 1 review F4](../../../dev/spikes/parameter_identity/review.md)
+using the public named grid, save, reopen and promote path. On a verified
+copy the displayed scores and seeds survived, yet two promoted quantities
+changed in opposite directions and a third candidate lost parameter type.
+The [public extension](../../../dev/spikes/native_persistence/probe_findings.md#extension)
+isolated named-list reordering and a labelled SMA window that worked live
+but refused after reopening. Retain the successful plain scalar controls.
+The [identity probe](../../../dev/spikes/canonical_bytes/probe_findings.md)
+also found equal config hashes for the two list orders despite different trades.
+Use explicit fresh run IDs to separate this defect from reuse. Require
+the same admitted inputs and economic results across live and reopened
+promotion under unchanged settings, or a clear refusal before execution for
+inputs excluded by the accepted contract. Check derived IDs separately.
+
+**Stage 4 evidence, 2026-12-22.** The [extended probes](../../../dev/spikes/parameter_identity/probe_stage4_findings.md)
+confirmed incorrect reuse with omitted IDs, divergent field order across
+grid paths, class loss on promotion and stale walk-forward test runs.
+Include custom indicator parameters and direct captures in the repair.
+Each reproduced incorrect run reuse and acceptance of stale precomputed
+features. Keep the changed-scalar controls. Address duplicate walk-forward
+evaluations alongside candidate identity. Two labels for equal inputs
+produced duplicate score keys and a database error after a test run was
+written. Resolve their admission before any write.
+
+**Walk-forward carry, 2026-12-22.** The [previous-selection probe](../../../dev/spikes/parameter_identity/probe_previous.R)
+found two distinct feature settings sharing strategy arguments. After a
+training selection of SMA 2, the default fallback chose SMA 3 or SMA 2
+by grid order under one session identity. Final equity was 1,002.25 or
+1,001.25. Include this in PARAM-1. Verify the [existing previous-selection
+rule](../contracts.md#L468-L474) against both effective records in both
+orders. Duplicate rejection alone cannot distinguish these candidates.
+
+**Promotion audit, 2026-12-22.** [Revision 3 verification](../rfc/rfc_native_representation_v0_2_3_final_review_v3.md)
+reproduced successful walk-forward promotions without an audit when either
+selected metric is missing. Equal repeats then refuse. Track alongside
+PARAM-1 for the first repair. Preserve missing metrics, source fold and
+both parameter records on the first write. Keep genuine failed-write and
+no-backfill behavior. The maintainer accepted the review framing and F1.
+
+Close only with a reviewed repair. For each case, prove that accepted
+inputs reaching the strategy with different meaning have distinct identity
+and a conflicting ID refuses before mutation. If the accepted contract
+normalizes or rejects an input, demonstrate that at admission and apply
+the same semantics throughout. Verify valid identical repeats, recovery,
+and agreement between recorded inputs and actual execution. Trace shared
+parameter handling into feature preparation, schedules, sweeps, promotion,
+workers and walk-forward. Check affected paths without assuming they all
+reproduce the run defect. A spike verdict cannot clear this blocker.
+
+<a id="representation-order"></a>
+
+**Order within D.**
+
+1. [Spike 1](../../../dev/spikes/parameter_identity/README.md) closed with
+   a bounded green verdict. The maintainer accepted the independent review
+   framing. The [equality and recovery questions](../rfc/README.md#parameter-decisions)
+   are resolved in [Section 3](../rfc/rfc_native_representation_v0_2_3_synthesis.md#3-decisions).
+2. [Spike 2 on native persistence](../../../dev/spikes/native_persistence/README.md)
+   used Spike 1 and the [WS11a JSON audit](../../../dev/audit/ws11a/json/README.md).
+   Selective reads preserved the tested numeric inputs in the typed projection.
+   The maintainer accepted the [review](../../../dev/spikes/native_persistence/review.md)
+   framing. The synthesis covers typed reconciliation, completion at
+   evaluation scope, promotion evidence, parameters and sealed facts.
+   Check repeated work, size, read and write
+   costs and evidence fidelity. Keep the M1 [publication study](#terminal-publication-spike)
+   separate and refresh any overlapping measurements on the retained path.
+3. [Spike 3](../../../dev/spikes/canonical_bytes/README.md) ran under
+   [revision 2](../../../dev/spikes/canonical_bytes/charter_v2.md), accepted with
+   the [five clarifications](../../../dev/spikes/canonical_bytes/charter_v2_review.md).
+   Both writers qualified on nine plain inputs. The observed speed gap
+   did not justify JSON solely for identity on the priced calls. The
+   maintainer accepted the [execution review framing](../../../dev/spikes/canonical_bytes/review.md).
+   Findings are reconciled. The [dependency inventory](../../../dev/spikes/canonical_bytes/dependencies.md)
+   and Latin-1 refusal inform the seed. [Batching observations](../../../dev/spikes/canonical_bytes/serialization_notes.md)
+   are exploratory only.
+4. The [representation RFC](../rfc/README.md#native-representation) closed
+   through Stage 9 on 2026-12-22.
+   The independent [Stage 3 response](../rfc/rfc_native_representation_v0_2_3_response.md)
+   recommends revising the [seed](../rfc/rfc_native_representation_v0_2_3_seed.md).
+   The maintainer accepted the Stage 3 framing. The [Stage 4 review](../rfc/rfc_native_representation_v0_2_3_response_review.md)
+   informed [seven accepted product decisions](../rfc/rfc_native_representation_v0_2_3_maintainer_decisions.md).
+   The [prior-art research](../../../dev/spikes/parameter_identity/prior_art.md)
+   led to a [bounded green reuse spike](../../../dev/spikes/native_reuse/README.md).
+   The maintainer accepted the [execution review](../../../dev/spikes/native_reuse/review.md)
+   framing and chose fixed construction for all admitted values (D8).
+   [Follow-up observations](../../../dev/spikes/native_reuse/probe_review_findings.md)
+   and [Stage 5 seed v2](../rfc/rfc_native_representation_v0_2_3_seed_v2.md)
+   informed the [synthesis](../rfc/rfc_native_representation_v0_2_3_synthesis.md).
+   The maintainer accepted the original synthesis framing and [D9–D15](../rfc/rfc_native_representation_v0_2_3_maintainer_decisions.md#stage-7-resolutions).
+   The maintainer accepted the [Stage 8 framing and four findings](../rfc/rfc_native_representation_v0_2_3_final_review.md)
+   against revision 2. [Revision 3 verification](../rfc/rfc_native_representation_v0_2_3_final_review_v3.md)
+   confirmed those corrections. The maintainer accepted its framing and
+   the missing-metric finding. Revision 4 passed [focused verification](../rfc/rfc_native_representation_v0_2_3_final_review_v3.md#focused-confirmation).
+   The maintainer accepted that framing and revision 4 on 2026-12-22.
+   [Section 3](../rfc/rfc_native_representation_v0_2_3_synthesis.md#3-decisions)
+   binds with [amendment 1](../rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids).
+   Include the session grid owner in the existing relation layout probe.
+   Use the proof gates, amendment map, open
+   spec questions and release disclosures in Sections 7–9 and 11. The
+   [pipeline](../rfc/README.md#native-representation) carries Section 10.
+   The three boundaries below are relative to the synthesis. They assign
+   no ticket numbers or implementation authority.
+
+   - First repair [PARAM-1](#param-1). Use constructed effective records,
+     one bounded typed parameter relation and pinned XDR version 2 bodies
+     hashed with `digest` and SHA-256. Require the fail-closed engine check.
+     Verify candidate draws, reuse, recovery, both previous-selection
+     records, promotion audit with missing train or test metrics and exact
+     repeat. Probe snapshot risk alongside this first repair (D7).
+     Replace exposed parameter text under D15. Disclose changed
+     identities and draws under the same master seed. Preserve replay at
+     fixed execution seed and calendar. Close the blocker only after proof.
+   - Move remaining experiment evidence and results to typed records.
+     Apply the [accepted names](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#33-native-result-fields)
+     and prove parity. Probe layouts before freezing them. Cover the
+     [store gate](../../../R/store-gate.R#L14), pulse reconciliation,
+     evaluation completion, selective reads and copied-file inspection.
+     Store the complete effective walk-forward grid once per published
+     session and deliver explicit native R access. Verify membership, copy,
+     partial sessions, atomic replacement and corruption refusals. Measure
+     save, file size, memory, ordinary open and explicit grid read under
+     [the grid amendment](../rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids). No payload on ordinary reads.
+   - Move snapshot inputs and provenance, hash market data in SQL, verify
+     sealing and portability and remove remaining JSON and the direct
+     `yyjsonr` dependency. Probe
+     maintained adapters and representative Sharadar inputs before schema
+     freeze. Escalate disproportionate cost before changing scope.
+5. Name superseded rules and preserved guarantees explicitly, including
+   diagnostic bytes, snapshot verification, promotion equality, seed
+   coordinates and identity versions. No silent loss of evidence or change
+   to economics for unchanged effective inputs. Verify the surviving
+   R values against the [Round 2 findings](../../../dev/audit/ws11a/round2.md)
+   and [accepted inspection design](#revision-57) before WS11b.
+6. Land approved changes through reviewed cuts before integrated WS3/WS9
+   measurement and the format freeze. Coordinate version bumps and classed
+   refusal of older stores, without migration or fallback readers. Repeat
+   the one-file handoff, filtered explanation and identity checks. WS12
+   teaches the retained surfaces. The single production lake rebuild
+   stays after freeze.
+
 <a id="revision-55"></a>
 
 ### Revision 55, 2026-12-22
@@ -4205,7 +4496,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 54](#revision-54). Credit accepted closeouts for completed work
+[revision 57](#revision-57). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
@@ -4216,6 +4507,11 @@ and refresh evidence whose inputs changed.
   WS14a, the plain-suite rebuild and WS17 remain closed. Retain the
   contract review, fault-campaign decisions and accepted reasons for
   remaining rule-17 findings.
+- **Identity and representation.** Close [PARAM-1](#param-1) with
+  execution and reuse evidence. Complete [revision 56](#revision-56).
+  Verify typed research results and selective reads on a closed copy.
+  Verify removal of JSON and the direct `yyjsonr` dependency.
+  Refresh affected performance evidence.
 - **Indicator correctness.** Close [revision 55](#revision-55) with
   native regressions, MACD readiness, the reclassification witnesses,
   version and non-causal refusals, and verified feature records in the
@@ -4231,7 +4527,7 @@ and refresh evidence whose inputs changed.
   Deliver [reusable R functions](#ws11-helpers) with the accepted identity
   and recovery checks. Complete the [package-wide inspection and reporting
   audit](#ws11-inspection-reporting), deliver its findings table and
-  record the RFC disposition. Record C3 placement and C10 boundary
+  verify the [revision 57 proofs](#revision-57). Record C3 placement and C10 boundary
   decisions and close justified API repairs and the M1 audit. Record
   [both README outcomes and any corrections](#readme-execution-checks),
   the [ownership table and resolution of unexpected writes](#fold-state-audit),

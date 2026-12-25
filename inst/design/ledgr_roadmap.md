@@ -16,6 +16,8 @@ reusable R functions to v0.3.0. On 2026-12-22 the maintainer
 [terminal publication spike](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike).
 The [indicator contract](#indicator-numerics) addresses demonstrated
 correctness defects and the maintainer's explicit adapter decisions.
+[Parameter identity and native representation](#native-representation)
+are now release commitments. PARAM-1 blocks v0.3.0.
 
 On 2026-12-22 the maintainer also adopted the [research sequence](#later-direction),
 [decoupled PIT fundamentals from CRAN](#pit-fundamentals-and-cran)
@@ -108,7 +110,10 @@ process. Park other ideas in [Horizon](horizon.md#open) or a later release.
 this decision to uncut work. [Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41)
 restores the full inspection audit. [Revision 42](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-42)
 restores the terminal publication spike. Any resulting proposals remain
-subject to this freeze. The product and format freeze comes later.
+subject to this freeze. [Revision 56](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-56)
+adds the demonstrated identity repair and the maintainer's explicit
+representation decision. [Revision 57](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-57)
+records the accepted inspection design. The product and format freeze comes later.
 
 **Research use.** ledgr is an R framework for reproducible backtesting
 and quantitative investment research. In v0.3.0 a daily, long-only
@@ -128,6 +133,7 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | Release outcome | v0.3.0 scope |
 | --- | --- |
 | Economic evidence | Preserve the Cut 48–50 disclosures, terminal check and settlement decision. |
+| Parameter identity and representation | Close [PARAM-1](#native-representation). Deliver native R results, typed storage and the accepted private identity writer. Remove JSON and the direct `yyjsonr` dependency. |
 | Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, complete the [package-wide inspection and reporting audit](#inspection-reporting-ux), repair material gaps and decide the core and adapter boundary. |
 | Correctness and code review | Verify both README claims, review fold state ownership, record the [terminal publication spike verdict](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) and resolve the two [research evidence questions](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation) in M1. |
 | Indicators | Correct native calculations, verify [TTR integration and history](#indicator-numerics) and record what each committed run prepared before integrated measurement. |
@@ -139,6 +145,38 @@ The [remaining order](ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order)
 and [release criteria](ledgr_v0_2_3_spec_packet/macro_plan.md#7-release-definition-of-done)
 apply to this scope. The original theme decision and the changes to its
 commitments are listed in the [dispositions](#next-release-scope-dispositions).
+
+<a id="native-representation"></a>
+### Parameter identity and native representation
+
+**Release blocker · PARAM-1 (open, 2026-12-22).** [Two executed examples](../../dev/spikes/parameter_identity/probe_findings.md)
+produced the same recorded inputs and configuration hash within each pair
+but different trades. Reusing the first run ID returned the wrong result
+for the second request. A [saved sweep on a verified copy](../../dev/spikes/native_persistence/probe_findings.md)
+also promoted two candidates into different trades from the displayed
+results, even with fresh IDs. The [extended probe](../../dev/spikes/native_persistence/probe_findings.md#extension)
+also found that reopening can reorder a list and make an accepted feature
+window impossible to promote. The release must distinguish inputs that affect
+execution, or apply the same explicit admission rule to identity, execution
+and recovery. Preserve valid repeat runs. This repair is mandatory whatever
+encoding survives. The [Stage 4 probes](../../dev/spikes/parameter_identity/probe_stage4_findings.md)
+also reproduced incorrect results under automatic run IDs, with reused
+custom indicator features and in walk-forward evaluation.
+
+**Maintainer decision, 2026-12-22.** Remove JSON from ordinary research
+data, public R results and execution paths in v0.3.0. Use typed DuckDB
+records and native R values that a researcher can filter, join and inspect.
+The maintainer accepted [synthesis revision 4](rfc/rfc_native_representation_v0_2_3_synthesis.md#3-decisions)
+on 2026-12-22. Remove JSON entirely and drop the direct `yyjsonr` dependency.
+Use pinned R serialization privately for fingerprints. Keep research
+records queryable and preserve exact parameter values through reuse,
+walk-forward selection and promotion.
+
+[Revision 56](ledgr_v0_2_3_spec_packet/macro_plan.md#representation-order)
+carries the delivery order and [Stage 9](rfc/README.md#native-representation)
+tracks the remaining obligations. Preserve portable one-file handoff, causal
+execution, verified evidence and read-only inspection without running
+strategy code. Current contracts bind until explicitly superseded.
 
 <a id="certified-ttr-corrections"></a>
 <a id="ttr-corrections"></a>
@@ -242,14 +280,24 @@ investigation, show how to reach and reuse the underlying evidence.
 Apply this to every `print()` and `summary()` method, public objects that
 use R's defaults and the inspection functions behind them.
 
-[WS11](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)
-will assess whether specialised functions, focused summary options or
-structured reports best serve each task. Include the distinction between
-interpreting a result, extracting a table and explaining one decision.
-[WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-inspection-reporting)
-will teach the resulting workflow. The audit is committed to v0.3.0.
-An [inspection API RFC](rfc/README.md#inspection-reporting-api) depends
-on the findings. No interface or export removal has been selected.
+[WS11a](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)
+will complete the audit under [inspection revision 3](rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#3-decisions),
+accepted 2026-12-22. A researcher can reuse the planned `summary(bt)` value
+or ask for completion, valuation, actions or sizing via `what`. The three
+dedicated summary exports retire when those reads land. Keep extraction
+and explanations distinct. Show how to investigate a missed purchase,
+compare candidates and discover sessions and preparation on a copied file
+without rerunning research or parsing console text.
+
+[Section 3.3](rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#33-native-result-fields) settles public
+names for the native rewrite. Each cut must preserve the evidence it moves.
+[Native cut 2](rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids)
+will store one effective grid per walk-forward session. A recipient can
+explicitly inspect every admitted candidate's settings, including those
+never selected. [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-inspection-reporting)
+will teach the reads and what a copy discloses. WS13 verifies the handoff.
+[Quarto reports](horizon.md#h137) and a [read-only Shiny explorer](horizon.md#h067)
+remain future consumers. Current exports and stored evidence remain unchanged.
 
 - Use the [Research Strategy UX Brief](ledgr_v0_2_2_spec_packet/research_strategy_ux_brief.md)
   as design input, not as a wholesale accepted API. Reconcile its goals with
@@ -474,6 +522,7 @@ commitment above.
 | [Certified TTR corrections](#ttr-corrections) | Four existing families (2026-12-22) | amended | [Revision 45](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-45) admits demonstrated defects under the freeze. The shared framework follows in v0.3.1. |
 | [Indicator numerical correctness](#indicator-numerics) | Revision 45 adapter-only scope (2026-12-22) | amended | [Revision 46](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-46) retains the original repairs and adds the built-in and TTR findings. |
 | [External indicator contract](rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#12-authority-changes) | Revisions 45–46 and v0.3.1 adapter checks (2026-12-22) | amended | [Revision 55](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-55) withdraws local provider repairs and fixed trade outcomes. Retain the cases, native corrections and MACD readiness. Verify adapter integration and record the calculation used. |
+| [Parameter identity and native representation](#native-representation) | Scope freeze (2026-12-22) | amended | [Revision 56](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-56) admits PARAM-1 and the bounded representation change. Other additions remain subject to the freeze. |
 
 The [2026-12-20 horizon audit](ledgr_v0_2_3_spec_packet/horizon_open_classification.md)
 records the remaining questions and the evidence for retiring earlier

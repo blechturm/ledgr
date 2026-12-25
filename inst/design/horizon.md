@@ -47,6 +47,63 @@ the questions raised for ledgr.
 
 ## Open
 
+<a id="h141"></a>
+### 2026-12-22 [ux] Follow-up reads for inspection
+
+Revisit a multi-series history reader if combining series is a recurring
+task, a reverse lookup from execution time if the guarded recipe proves
+awkward, or keyed and filtered trace reads if measured costs justify them.
+[Inspection Section 10](rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#10-future-obligations-and-horizon)
+leaves these open as possibilities alongside [Quarto](#h137) and
+[Shiny](#h067). None is scheduled.
+
+<a id="h140"></a>
+### 2026-12-22 [research] Verifying experiment identity outside R
+
+The [native representation synthesis, Section 10](rfc/rfc_native_representation_v0_2_3_synthesis.md#10-future-obligations-and-horizon)
+leaves two possibilities beyond v0.3.0. If a recipient needs to verify a
+fingerprint independently of R, investigate what they can check with a
+published format. If researchers comparing experiments need to locate
+changes inside a component, investigate a difference report on typed values.
+Revisit each with a concrete recipient or comparison. Neither expands the
+accepted validation and mismatch reporting duties. The first-CRAN policy
+decision stays in the [pipeline](rfc/README.md#native-representation).
+See also [replicates](#h138) and [additional value classes](#h139).
+
+<a id="h139"></a>
+### 2026-12-22 [research] More R parameter types
+
+Which real strategy inputs would benefit from matrices, arrays, data
+frames or ordered factors beyond the [v0.3.0 value scope](rfc/rfc_native_representation_v0_2_3_maintainer_decisions.md)?
+Include matrices and data frames captured directly by custom indicators
+when a concrete workflow warrants revisiting D10. Consider dimensions,
+names and ordering, equality and faithful inspection
+in a copied file without loading user code. Avoid general object restoration.
+
+<a id="h138"></a>
+### 2026-12-22 [research] Explicit Monte Carlo replicates
+
+Would researchers benefit from repeated draws for one effective candidate
+within a sweep? How would they declare a replicate index, reproduce each
+attempt and distinguish variation across draws from variation across
+parameters? Consider selection and aggregation. Compare separate seeded
+sweeps and [common random numbers](#h122). Renaming a candidate must
+remain independent of its draws under the [v0.3.0 decision](rfc/rfc_native_representation_v0_2_3_maintainer_decisions.md).
+
+<a id="h137"></a>
+### 2026-12-22 [ux] Quarto reports for saved research
+
+Could a researcher turn a saved experiment into a shareable Quarto report
+with plots and formatted tables, or embed just one section in their own
+analysis? Try an equity curve, a candidate comparison and an explanation
+of a missed trade. Which assumptions, provenance, selection limits and
+warnings need to travel with each figure or table? What might a researcher
+need to omit before sharing?
+
+Explore optional rendering over the same [public R evidence](ledgr_roadmap.md#inspection-reporting-ux)
+as the [interactive explorer](#h067). Keep the report independent of console
+layout and usable without executing the original strategy.
+
 <a id="h136"></a>
 ### 2026-12-24 [adapters] Read-only research inspection over MCP
 
@@ -4588,6 +4645,13 @@ justify a companion package, and what decision history is still missing?
 Could it expose [collections and comparisons](#h105) while keeping writes
 in explicit R workflows?
 
+Could a researcher open a portable copy, switch runs, zoom a chart and
+follow one decision back to its evidence through public R readers alone?
+What can be reused between selections, and how much unrelated data would a
+click load on a large store? Preserve the verified, read-only boundary
+without running stored code. Share the interpretation and disclosures of
+[Quarto reports](#h137) while keeping Shiny optional.
+
 <details>
 <summary>Original note (H067)</summary>
 
@@ -5578,7 +5642,8 @@ for present routes, including the later peer study and CRAN tiering decision.
 Promoted to [WS11a](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting).
 [Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41) restores
 the package-wide audit for v0.3.0. The [inspection API RFC](rfc/README.md#inspection-reporting-api)
-depends on the findings. [Original note](horizon_archive.md#v030-h115).
+closed with delivery pending under [revision 57](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-57).
+[Original note](horizon_archive.md#v030-h115).
 
 <a id="h095"></a>
 <a id="2026-11-03-ux-showcase-exact-decision-explanations"></a>
