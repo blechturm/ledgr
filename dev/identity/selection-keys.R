@@ -32,15 +32,57 @@ observe <- function(grid, metric) {
   stopifnot(length(best) > 0L, identical(sort(best, method = "radix")[1L], wf$folds$selected_candidate_key[1L]))
   if (metric == "sharpe_ratio") stopifnot(length(best) == nrow(grid),
     identical(wf$folds$selection_source, c("train","previous")), all(is.na(score$metric_value[score$fold_seq == 2])))
-  runs <- lapply(wf$test_runs, function(bt) {
+  inspect <- function(bt) {
+    state <- ledgr_state_reconstruct(bt$run_id, ledgr:::get_connection(s))
     d <- ledgr_results(bt, "diagnostics")
     ledger <- ledgr_results(bt, "ledger")
     stopifnot(all(ledger$run_id == bt$run_id), !anyDuplicated(ledger$event_id))
     list(params = bt$config$params, features = bt$config$feature_params, seed = bt$config$engine$seed,
+      positions = state$positions, cash = state$cash,
       opening = bt$config$opening, ledger = ledger[setdiff(names(ledger), c("event_id", "run_id"))], fills = ledgr_results(bt, "fills"),
       equity = ledgr_results(bt, "equity"), decisions = d[setdiff(names(d),
         c("feature_identity_json", "detail_json", "feature_identity", "detail", "run_id"))])
-  })
+  }
+  runs <- lapply(wf$test_runs, inspect)
+  if (metric == "sharpe_ratio" && nrow(grid) == 8L) {
+    check <- function() {
+      got <- ledgr_walk_forward_open(s, wf$session_id)
+      # Fallback reuses the pair. Fold-specific keys include the new calendar.
+      keys <- got$folds$selected_candidate_key
+      selected <- score[score$candidate_key == keys[score$fold_seq], ]
+      stopifnot(identical(keys, wf$folds$selected_candidate_key),
+                identical(keys[1L], sort(best, method = "radix")[1L]),
+                identical(selected$fold_seq, 1:2),
+                length(unique(selected$params_hash)) == 1L,
+                length(unique(selected$feature_params_hash)) == 1L,
+                identical(got$folds$selection_source, c("train", "previous")),
+                identical(got$scores, wf$scores))
+      reread <- lapply(got$folds$test_run_id, function(id) {
+        bt <- ledgr_run_open(s, id)
+        on.exit(close(bt))
+        inspect(bt)
+      })
+      # The old JSON read sorted opening names and lost vector types.
+      # Require exact opening on live runs across versions, on both physical
+      # copies within each version, and between live and read on native.
+      if (old) for (j in 1:2) {
+        stopifnot(identical(reread[[j]]$opening$cash, runs[[j]]$opening$cash),
+                  identical(as.numeric(unlist(reread[[j]]$opening$positions)),
+                            as.numeric(runs[[j]]$opening$positions)))
+        stopifnot(identical(reread[[j]][-match("opening", names(reread[[j]]))],
+                            runs[[j]][-match("opening", names(runs[[j]]))], num.eq = FALSE))
+      } else stopifnot(identical(reread, unname(runs), num.eq = FALSE))
+      reread
+    }
+    invisible(lapply(wf$test_runs, close))
+    persisted <- check()
+    path <- s$db_path
+    ledgr_snapshot_close(s)
+    copy <- tempfile(fileext = ".duckdb")
+    stopifnot(file.copy(path, copy))
+    s <- ledgr_snapshot_open(copy, verify = TRUE)
+    stopifnot(identical(check(), persisted, num.eq = FALSE))
+  }
   stopifnot(metric != "sharpe_ratio" || identical(runs[[1]]$params, runs[[2]]$params))
   list(id = wf$session_id, scores = score[order(score$fold_seq, score$params_hash),
     c("fold_seq","params_hash","feature_params_hash","metric_value","status","execution_seed")],

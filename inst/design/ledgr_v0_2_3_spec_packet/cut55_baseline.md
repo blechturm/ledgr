@@ -1,7 +1,8 @@
 # Cut 55 · Field and format baseline
 
 Role: record, LDG-3402 controls on release/v0.3.0 at df69f65b
-Status: working
+Status: consolidated
+Receiver: [Integrated qualification](../../../dev/identity/native-boundary.md).
 Authority: [Cut 55](tickets.yml) and the [accepted field register](../rfc/rfc_inspection_reporting_api_v0_2_3_native_fields.md) govern.
 This crosswalk gives current producers, physical keys, independent checks
 and receiving tickets. It confers no implementation authority.

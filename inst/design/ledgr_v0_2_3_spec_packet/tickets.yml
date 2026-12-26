@@ -11904,6 +11904,24 @@ cuts:
       each passing workstream locally. Escalate new design choices, any
       proposed relaxation and a third correction. The maintainer retains
       final cut acceptance. No push.
+    close_review: >-
+      All workstreams verified. Awaiting maintainer acceptance. The
+      [installed comparison](../../../dev/identity/native-boundary.md#session-peak-investigation)
+      locates the walk-forward peak increase inside the training sweep.
+      WS9a owns profiling. [H1](../../../dev/identity/native-boundary.md#h1-revision-3)
+      passed all five limits. Refer the separate 11.10% extra worker copy
+      to the maintainer under contract-verification-release-gates.
+      Recommend retaining staged copies with WS9b assessment.
+    review_accounting: >-
+      Sixteen independent verdicts over twelve completed tickets (1.333,
+      measured only). Two Codex cut reviews and 2, 2, 2, 3, 2, 1 and 2
+      Claude verdicts on WS102 through WS108. No dropped tickets or
+      own-session verdicts. Type 1 changed evidence, session integrity,
+      ordered preparation, record bindings, diagnostics and detached
+      audits. Type 2 changed the exact-tie qualification rule and settled
+      D4 complete score sets. The maintainer decided ties, required fields,
+      accepted the revision and WS102, delegated intermediate acceptance
+      and decided D4. Final acceptance and transport still pending.
     release_impact: >-
       Update the [contract map](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#8-contracts-to-amend-on-implementation),
       native Section 8, classed conditions, public help, tests, examples
@@ -13809,11 +13827,15 @@ workstreams:
   - id: 108
     name: "Qualify the complete second native boundary"
     cut: 55
-    status: "pending"
+    status: "complete"
     depends_on_workstream: 107
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3413, before cut close", reason: "Assess release readiness against the unchanged controls, measured resource limits and the remaining native and inspection obligations."}
-    review_result: "Pending"
+    review_result: >-
+      [Type 1 close review](ws108_close_review.md) PASS and focused confirmation
+      PASS by fresh Claude CLI Opus at high effort after Fable reached its limit.
+      Codex accepted the framing, findings and WS108 under delegation.
+      The maintainer retains transport disposition and final cut acceptance.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -27428,7 +27450,7 @@ tickets:
   - id: "LDG-3413"
     title: "Qualify the complete experiment boundary for v0.3.0"
     workstream: 108
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3412"]
@@ -27474,4 +27496,8 @@ tickets:
         explanation and grid disclosure. Keep all remaining native, WS11a,
         WS11b and WS12–13 obligations visible. Record review accounting
         and obtain maintainer acceptance before cut close.
-    evidence: []
+    evidence:
+      - "[Final census](../../../dev/identity/native-boundary.md#ownership-and-negative-controls) reconciles the field register and hashes with the 42-table catalogue, typed refusals and remaining sealed work."
+      - "[Paired controls](../../../dev/identity/native-boundary.md#execution-and-inspection-controls) verify seeded economics, stale inputs, copies, split recovery and the exact-tie case. The copied read counted zero strategy or codec calls."
+      - "[Installed observations](../../../dev/identity/native-boundary.md#cost-observations) and [H1](../../../dev/identity/native-boundary.md#h1-revision-3) record reader work, heap, process and file costs. Five limits passed on attempt one with matching replay."
+      - "[Package verification](../../../dev/identity/native-boundary.md#package-verification) records debug, archive and governance checks and the remaining work."

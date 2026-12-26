@@ -991,6 +991,22 @@ belong here.
   completion block, index costs, typed binding query and eager comparison
   (2–4 ms repeated on 2,000 rows). Compare against the delivered readers.
   These synthetic observations are neither ceilings nor H1 evidence.
+- **Cut 55 measurements.** [The installed comparison](../../../dev/identity/native-boundary.md#cost-observations)
+  found faster 1,000-row saves and reopens alongside slower synthetic
+  sweep execution. WS3 and WS9a will isolate setup, repeated seed and
+  linked-run checks, grid binding, schedule validation, detached audit
+  records and promotion. With 18,018 scores the expanded native table
+  retained 5.90 MB against 4.27 MB. Price the roughly 90 MB temporary
+  heap estimate separately. On the two-fold 1,000-pair example the
+  process working set rose from 361.5 to 568.0 MB and private peak
+  from 383.0 to 601.7 MB. WS9a should start inside the training sweep.
+  The higher peak appeared before grid publication or any reopen.
+  Include cold cash digests and histories alongside points. Preserve
+  all corruption checks.
+  [H1](../../../dev/identity/native-boundary.md#h1-revision-3) passed all
+  five limits. The extra staged copy is 11.10% of job commit on both
+  installations. Keep worker overlap, capacity and shared mappings on
+  the WS9b agenda. No transport change in this cut.
 - **Cut 54 measurements.** [The paired observations](../../../dev/identity/qualification.md#end-to-end-observations)
   put 1,000-row save at 1.07 to 1.34 seconds and reopen at 0.30 to
   0.78 on a short synthetic sweep. WS3 and WS9 own realistic grid,
