@@ -1,0 +1,9 @@
+"check","result"
+"value: BBB refused for insufficient_cash (true claim)",TRUE
+"value: BBB refused for no_price (planted wrong reason)",FALSE
+"value: AAA refused for insufficient_cash (planted wrong instrument)",FALSE
+"text pin on print(bt): supports the true BBB claim",TRUE
+"text pin on print(bt): also supports the planted AAA claim",TRUE
+"text pin on diagnostics print at width 80 finds the reason",FALSE
+"print snapshot: print(bt) identical at width 80 and 120",TRUE
+"value: sale of AAA filled before refused purchase",TRUE

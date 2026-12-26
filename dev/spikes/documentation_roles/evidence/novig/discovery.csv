@@ -1,0 +1,44 @@
+"kind","name","title","resolves"
+"help_ref","vignette(""metrics-and-accounting""","",FALSE
+"help_ref","system.file(""doc"", ""metrics-and-accounting.html""","",FALSE
+"help_ref","vignette(""survivorship-bias""","",FALSE
+"help_ref","system.file(""doc"", ""survivorship-bias.html""","",FALSE
+"help_ref","vignette(""quickstart""","",FALSE
+"help_ref","system.file(""doc"", ""quickstart.html""","",FALSE
+"help_ref","vignette(""research-workflow""","",FALSE
+"help_ref","system.file(""doc"", ""research-workflow.html""","",FALSE
+"help_ref","vignette(""data-input-and-snapshots""","",FALSE
+"help_ref","system.file(""doc"", ""data-input-and-snapshots.html""","",FALSE
+"help_ref","vignette(""point-in-time-inputs""","",FALSE
+"help_ref","system.file(""doc"", ""point-in-time-inputs.html""","",FALSE
+"help_ref","vignette(""strategy-development""","",FALSE
+"help_ref","system.file(""doc"", ""strategy-development.html""","",FALSE
+"help_ref","vignette(""strategy-authoring-tools""","",FALSE
+"help_ref","system.file(""doc"", ""strategy-authoring-tools.html""","",FALSE
+"help_ref","vignette(""indicators""","",FALSE
+"help_ref","system.file(""doc"", ""indicators.html""","",FALSE
+"help_ref","vignette(""ttr-indicators""","",FALSE
+"help_ref","system.file(""doc"", ""ttr-indicators.html""","",FALSE
+"help_ref","vignette(""custom-indicators""","",FALSE
+"help_ref","system.file(""doc"", ""custom-indicators.html""","",FALSE
+"help_ref","vignette(""risk-and-cost""","",FALSE
+"help_ref","system.file(""doc"", ""risk-and-cost.html""","",FALSE
+"help_ref","vignette(""metric-contexts-and-conventions""","",FALSE
+"help_ref","system.file(""doc"", ""metric-contexts-and-conventions.html""","",FALSE
+"help_ref","vignette(""execution-semantics""","",FALSE
+"help_ref","system.file(""doc"", ""execution-semantics.html""","",FALSE
+"help_ref","vignette(""experiment-store""","",FALSE
+"help_ref","system.file(""doc"", ""experiment-store.html""","",FALSE
+"help_ref","vignette(""sweeps""","",FALSE
+"help_ref","system.file(""doc"", ""sweeps.html""","",FALSE
+"help_ref","vignette(""selection-integrity""","",FALSE
+"help_ref","system.file(""doc"", ""selection-integrity.html""","",FALSE
+"help_ref","vignette(""walk-forward""","",FALSE
+"help_ref","system.file(""doc"", ""walk-forward.html""","",FALSE
+"help_ref","vignette(""causal-history""","",FALSE
+"help_ref","system.file(""doc"", ""causal-history.html""","",FALSE
+"help_ref","vignette(""reproducibility""","",FALSE
+"help_ref","system.file(""doc"", ""reproducibility.html""","",FALSE
+"help_ref","vignette(""minimum-variance""","",FALSE
+"help_ref","system.file(""doc"", ""minimum-variance.html""","",FALSE
+"package_help_mentions_build_vignettes","build_vignettes|vignettes","",FALSE

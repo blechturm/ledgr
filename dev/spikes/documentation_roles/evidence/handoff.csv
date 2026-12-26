@@ -1,0 +1,7 @@
+"step","ok","detail"
+"closed_store_bytes",TRUE,"9973760"
+"file_read_only",TRUE,""
+"open_verify_read_only",FALSE,"duckdb_error IO Error: Cannot open file ""E:\ledgr-tmp\r2-docs\probe-handoff1\moved\received.duckdb"": Access is denied.
+
+ℹ Context: rapi_startup
+ℹ Error type: IO"
