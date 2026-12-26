@@ -358,6 +358,19 @@ matters. Each row receives its own derived `execution_seed`. The default sweep
 is scalar-only: it keeps candidate summary rows but not per-pulse return
 series.
 
+The master seed combines with both effective parameter records. Changing
+a label or row order keeps the draws. An older version of ledgr can
+derive a different execution seed from the same master seed. To replay
+pulse draws, keep the recorded execution seed and the same pulse
+calendar. Promoting a four-day test to a full year carries the seed,
+but the same date can occupy a different position in that year.
+
+Use aliases such as `fast` and `slow` in your strategy. Generated bundle
+feature IDs can change when a definition changes. Check the effective
+settings in `sweep$params` and `sweep$feature_params` after running the
+sweep. A name on a scalar window such as `c(days = 5L)` is stripped
+when only ledgr constructors consume it.
+
 ```{r}
 #| label: run-scalar-sweep
 

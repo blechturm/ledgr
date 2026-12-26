@@ -162,6 +162,9 @@ and recovery. Preserve valid repeat runs. This repair is mandatory whatever
 encoding survives. The [Stage 4 probes](../../dev/spikes/parameter_identity/probe_stage4_findings.md)
 also reproduced incorrect results under automatic run IDs, with reused
 custom indicator features and in walk-forward evaluation.
+[Cut 54 verification](../../dev/identity/qualification.md) records the first
+repair, its storage costs and the open two-worker resource decision.
+The release blocker stays open until accepted close.
 
 **Maintainer decision, 2026-12-22.** Remove JSON from ordinary research
 data, public R results and execution paths in v0.3.0. Use typed DuckDB

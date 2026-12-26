@@ -13590,10 +13590,16 @@ workstreams:
   - id: 101
     name: "Verify the complete boundary and release impact"
     cut: 54
-    status: "planned"
+    status: "review_pending"
     depends_on_workstream: 100
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3401, before cut close", reason: "Decide whether the blocker can close against the unchanged controls, economic evidence, versions and public disclosure."}
+    review_result: >-
+      [Independent Type 1 review](ws101_close_review.md) requested the
+      governance scan record and the final Ubuntu result. Fresh Claude
+      CLI Fable at high effort passed both corrections and the extended
+      indicator trace. No product findings. Review acceptance and the
+      failed two-worker limit remain with the maintainer.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -26623,7 +26629,7 @@ tickets:
   - id: "LDG-3401"
     title: "Prove the first native boundary and reconcile PARAM-1"
     workstream: 101
-    status: "planned"
+    status: "review_pending"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3400"]
@@ -26659,3 +26665,22 @@ tickets:
         pre-CRAN rebuild and D15. Teach aliases and fixed-seed replay limits.
         Record reviewed evidence per item and leave later native, inspection,
         teaching and handoff obligations visible.
+    evidence:
+      - >-
+        [Verification matrix](../../../dev/identity/qualification.md)
+        consolidates all fourteen obligations, including independent
+        old installs, faults and [live worker traps](../../../dev/identity/trace.R).
+        Future-only changes preserved both training windows. Verified
+        closed copies retained complete fills and equity.
+      - >-
+        [Matched observations](../../../dev/identity/observations.csv)
+        and [registered H1](../../../dev/identity/qualification.md#h1-attempt-1)
+        record costs and the failed sweep job limit. WS3 and WS9 own
+        follow-up. No retry or change to the limit. [Package checks](../../../dev/identity/qualification.md#package-checks)
+        passed on Windows and Ubuntu. Focused governance scans passed.
+        The known full site index repair stays with WS12.
+      - >-
+        [NEWS](../../../NEWS.md), [guide](../../../vignettes/sweeps.qmd)
+        and [contracts](../contracts.md#contract-native-parameter-identity)
+        distinguish this boundary from later representation, inspection
+        and teaching work. PARAM-1 remains open pending accepted close.

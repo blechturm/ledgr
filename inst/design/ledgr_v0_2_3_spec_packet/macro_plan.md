@@ -966,6 +966,17 @@ belong here.
   counts, workload sizes, limits and practical worker guidance. Apply the
   [paired H1 gate and shared-memory trigger](../contracts.md#contract-verification-release-gates)
   where required. A four-worker measurement alone does not extend support.
+- **Cut 54 measurements.** [The paired observations](../../../dev/identity/qualification.md#end-to-end-observations)
+  put 1,000-row save at 1.07 to 1.34 seconds and reopen at 0.30 to
+  0.78 on a short synthetic sweep. WS3 and WS9 own realistic grid,
+  publication and restoration costs, including repeated fingerprint
+  work and measured file growth. Preserve full mapping and refusals.
+  [H1 attempt 1](../../../dev/identity/qualification.md#h1-attempt-1)
+  missed two-worker job commit at 1.1330. WS9b owns the overlap
+  investigation with the existing shared-memory assessment. One extra
+  staged copy is 12.57% of baseline and 11.10% of candidate job peak.
+  Measure the overlap frequency, peak and worker envelope before
+  recommending a change. No new transport or dependency is authorized.
 - **Cut 52 transport decision.** Retain staged copies in Cut 52. The
   [two-worker H1 comparison](../../../dev/bench/v0_2_3_cut52_helpers/README.md#h1-revision-3-attempt-1)
   put one extra copy at 11.1090% of baseline and 11.1021% of candidate

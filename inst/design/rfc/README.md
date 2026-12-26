@@ -147,7 +147,9 @@ The maintainer accepted [native representation revision 4](rfc_native_representa
 and the [focused verification framing](rfc_native_representation_v0_2_3_final_review_v3.md#focused-confirmation)
 on 2026-12-22. The cycle closed through Stage 9 with
 [obligations open](#native-representation).
-[PARAM-1](../ledgr_v0_2_3_spec_packet/macro_plan.md#param-1) still blocks v0.3.0.
+[PARAM-1](../ledgr_v0_2_3_spec_packet/macro_plan.md#param-1) still blocks v0.3.0
+pending accepted [first-boundary verification](../../../dev/identity/qualification.md).
+The session-grid amendment and later boundaries remain open.
 The [inspection and reporting RFC](#inspection-reporting-api) closed on 2026-12-22.
 The maintainer accepted the [F1-only verification](rfc_inspection_reporting_api_v0_2_3_final_review_v3.md)
 and [revision 3](rfc_inspection_reporting_api_v0_2_3_synthesis.md). [Stage 9](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#stage-9-acceptance)

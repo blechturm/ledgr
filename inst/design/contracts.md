@@ -2325,6 +2325,11 @@ Run, sweep and promotion owners are live. Intermediate stores remain disposable.
 <a id="contract-json-durable-bytes"></a>
 ### Durable Canonical Bytes
 
+- This rule applies to the remaining text projections. For execution
+  identity rule 8, the [native writer](#contract-native-parameter-identity)
+  binds parameter, indicator and captured data values. Only their
+  fingerprints enter the residual identity projection. Never encode the
+  restored records as JSON to check an identity or an equal repeat.
 - Canonical JSON is produced by `canonical_json()`.
 - Named vectors and named lists are sorted by key with radix ordering before
   serialization, independent of `LC_COLLATE`.
@@ -2339,7 +2344,7 @@ Run, sweep and promotion owners are live. Intermediate stores remain disposable.
   `ledgr_canonical_json_rule_version = 1L` in the store format fingerprint.
   Stores written without that rule marker are rebuilt; there is no
   compatibility fallback.
-- Config hashes, strategy-state JSON, and snapshot metadata JSON must use this
+- Residual config hashes, strategy-state JSON and snapshot metadata use this
   canonical path when deterministic identity matters.
 
 <a id="contract-json-session-local-keys"></a>

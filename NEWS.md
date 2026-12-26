@@ -29,7 +29,27 @@
   reads. Supply explicit settings and qualified package calls. Rebuild
   older experiment stores from their inputs for this pre-CRAN release.
 
-## Run storage
+## Parameter identity and run storage
+
+- Budget extra memory for parallel sweeps. On a Windows history with
+  5.48 million bars, the median peak committed memory for the whole
+  two-worker job rose from 3.94 to 4.46 GB (+13.3%). Worker transfers can
+  overlap. This is one workload, not a memory ceiling. Use `workers = 1L`
+  when memory is tight.
+
+- Config hashes, derived run IDs, walk-forward session IDs, generated
+  candidate labels and bundle feature IDs can change. Use stable aliases
+  in strategy code. Regenerate grids and precomputed features. Rebuild
+  pre-CRAN experiment stores. This change preserves sealed snapshot hashes.
+- Read `params` and `feature_params` as R lists or list-columns. A
+  length-one feature argument used only by ledgr constructors loses its
+  incidental name. Values supplied to research code keep their names.
+  Custom indicator window and series functions receive sorted top-level
+  keys. Positional reads at that level can change meaning.
+- Use whole dates and whole-second UTC timestamps. Ordered factors,
+  arrays, data frames, NaN and infinities are invalid settings. Repeated
+  top-level indicator keys and captures outside the supported form refuse,
+  including captured matrices and data frames.
 
 - Runs now distinguish settings that previously collided, such as a
   vector and a list or two orders of the same named weights. Inspect the
@@ -49,12 +69,12 @@
   Session readers check selections against the test run even after a
   scoring failure.
 - Promotion context v5 retains ordered native settings and missing scores.
+  Repeating an identical promotion returns the run with its first audit.
   Use `selected_position` to locate the choice in `candidate_summary`.
   Keep `feature_params` in detached tables unless all feature inputs are empty.
 - Saved sweeps retain typed settings and the complete feature mapping, even
   when saving a subset. Check the full grid before sharing. Duplicate
   effective settings now stop before evaluation and identify both rows.
-
 - Public runs now record the snapshot ID and sealed hash alongside their
   results. Reopening a closed copy uses the file you opened, even if the
   original still exists. Reusing an ID with a different snapshot is refused.

@@ -120,7 +120,7 @@ upstream is a separate choice.
 [Cut 54 revision 2](tickets.yml) is open for the first native boundary. The
 [unchanged baseline](cut54_baseline.md) links the storage and snapshot
 measurements. [PARAM-1](macro_plan.md#param-1) remains open pending
-implementation and accepted proof. The maintainer accepted the framing and
+accepted proof. The maintainer accepted the framing and
 all four [independent findings](cut_review_54.md), the focused re-review
 and revision 2. [WS96](ws96_close_review.md) closed after qualifying
 the constructor and identity writer. [WS97](ws97_close_review.md) closed
@@ -128,8 +128,8 @@ after qualifying isolated storage. [WS98](ws98_close_review.md) closed
 after the live run switch. [WS99](ws99_close_review.md) closed after
 verification of grid admission, both draw scopes and saved sweep
 membership. [WS100](ws100_close_review.md) closed after verification of
-walk-forward selection, fallback and promotion. WS101 retains release-blocker
-verification.
+walk-forward selection, fallback and promotion. [WS101 evidence](../../../dev/identity/qualification.md)
+covers the first boundary and records the two-worker resource miss.
 
 ## Start here
 
