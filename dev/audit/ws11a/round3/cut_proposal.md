@@ -1,6 +1,7 @@
 # WS11a inspection delivery · Proposed cut
 
-Status: proposal for maintainer consideration and independent cut review. Drafted by
+Status: proposal for independent cut review. The maintainer settled M1 to M6 on
+2026-12-26 (see [decisions](README.md#f--maintainer-decisions)); revision 1 applies them. Drafted by
 Claude Opus 5.5, 2026-12-26, against `release/v0.3.0` at `f7ec41ef`. No LDG, workstream
 or cut number is allocated; identifiers below are local (`W11A-*`, `T-*`). The draft
 records follow [tickets.yml](../../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
@@ -20,7 +21,9 @@ contracts:
 4. Bounded, first-screen displays for the explanation, promotion, sweep review, sweep and grid;
    one compact settings renderer; corrected help for reconciliation joins and quantity steps.
 5. The `time_in_market` refusal and the warm-up help corrections.
-6. Conditional on M1 and M4: `run_id` on five result tables; readable generated labels.
+6. `run_id` on five result tables (M1); short candidate labels with parameter columns in
+   sweep prints (M4).
+7. Run provenance that records the packages a run used, in three labelled groups (M6).
 
 No storage, schema, identity, execution or economics change. No new dependency. New exports:
 `ledgr_walk_forward_list()` and `ledgr_run_preparation()` only (both accepted). Retired:
@@ -34,8 +37,8 @@ splits into disjoint file sets so independent tracks can run after acceptance.
 | Workstream | Content | Track | Starts | Review point |
 | --- | --- | --- | --- | --- |
 | W11A-A | Summary value, focused reads, retirements, point hint | 1 | after acceptance | Type 1 after T-A3 |
-| W11A-D | Display and help repairs; conditional M1, M4 | 1 | after W11A-A | Type 1 after T-D3 |
-| W11A-C | Preparation reader | 2 | after acceptance | Type 1 after T-C1, with W11A-E |
+| W11A-D | Display and help repairs; M1 and M4 | 1 | after W11A-A | Type 1 after T-D3 |
+| W11A-C | Preparation reader; provenance of used packages (M6) | 2 | after acceptance; T-C2 after native cut 3 | Type 1 after T-C2, with W11A-E |
 | W11A-E | `time_in_market`, warm-up help | 2 | after acceptance | joint with W11A-C |
 | W11A-B | Comparison and session list | 3 | after Cut 56 closes | Type 1 after T-B2 |
 | W11A-F | Qualification and integration | — | after A to E | Type 1 cut close |
@@ -92,17 +95,29 @@ Full scope and acceptance criteria are in [cut_draft.yml](cut_draft.yml).
   with definitions and no rows: `ledgr_run_preparation_unavailable`. No definitions: typed
   zero rows. Version evidence from each definition (`params$ttr_version`), never from run
   provenance. Run info links to the reader and does not load it.
+- **T-C2 Record the packages a run used (S, M6).** Replace the fixed list in
+  `ledgr_dependency_versions()` ([strategy-provenance.R:35-50](../../../../R/strategy-provenance.R#L35-L50))
+  with three labelled groups: engine (R, ledgr and the imports that compute results),
+  feature providers used by the run's prepared definitions with their direct imports,
+  and a reference to the strategy's direct requirements already in
+  `strategy_record$requirements`. Never load an unused adapter package to read its
+  version. Help says full environment capture belongs to renv or a similar tool. Lands
+  after native cut 3 removes `yyjsonr` from the same list. Changes what new runs store,
+  not execution identity.
 - **T-D1 Explanation, promotion and sweep displays (M).** Explanation print with the
   outcome and reason visible at 80 columns, labelled decision and attempt times and an
   outcome tally. Bounded promotion print. Review issue print leading with status,
   `stop_reason`, `error_class`, `error_msg`. Sweep footer names `$issues` when any row
   failed or warned; hidden columns wrapped. Grid print within 80 columns.
-- **T-D2 One settings renderer and help corrections (S).** One private renderer for sweep,
-  review, grid and comparison prints. Quantity-step line says it governs the sizing
+- **T-D2 One settings renderer and help corrections (S).** Sweep and review prints show
+  one column per parameter (M4). One private renderer for the prints that cannot
+  (grid, promotion). Quantity-step line says it governs the sizing
   verbs and that raw and risk targets stay literal. Reconciliation help explains the
   marker join and the decision-time join. Number formatting in touched prints only.
-- **T-D3 Conditional (S).** M1: `run_id` first on equity, fills, trades, availability and
-  returns. M4: readable labels for generated grids when unique and short, hash otherwise.
+- **T-D3 Run IDs and short labels (S).** M1: `run_id` first on equity, fills, trades,
+  availability and returns. M4: generated grids label each candidate `c` plus the first
+  7 hex characters of a hash of its parameter pair, lengthened only on a collision
+  within the grid. Author-named grids keep their names.
 - **T-E1 Direct repairs (S).** Check `metric %in% names(registry)` before indexing and list
   eligible metrics in the classed refusal. Correct
   [experiment.R:9-13](../../../../R/experiment.R#L9-L13),
@@ -147,7 +162,8 @@ Tests follow [tests/README.md](../../../../tests/README.md): extend the nearest 
 | [Execution identity](../../../../inst/design/contracts.md#contract-execution-identity) | The `candidate_key` correction of synthesis Section 8. Still unapplied: [contracts.md:818-820](../../../../inst/design/contracts.md#L818) says the key includes fold and window-role inputs; Round 3 saw unseeded keys recur in all four folds ([naive_join](evidence/naive_join.txt)). Correct identity help with it. |
 | [Current format](../../../../inst/design/contracts.md#contract-persistence-current-format) | `run_features` reader and its three answers, FAILED without rows is unavailable. Session list reads no linked run. |
 | Sizing (quantity steps) | One sentence: whole-unit steps govern the sizing verbs; risk outputs stay literal. |
-| M1 if adopted | `run_id` on every run result table. |
+| M1 | `run_id` on every run result table. |
+| [Run provenance](../../../../inst/design/contracts.md#L2963) (M6) | "dependency versions" becomes the packages the run used, in the three groups, with renv named for environment capture. |
 
 ## NEWS (change list)
 
@@ -160,7 +176,11 @@ Synthesis Section 11 bullets 1 to 4 and 6, plus:
 - Walk-forward selection on an ineligible metric such as `time_in_market` refuses with
   a classed error that lists eligible metrics.
 - Corrected warm-up help: walk-forward windows and runs warm features from earlier history.
-- If adopted: `run_id` on all run result tables; readable generated labels.
+- `run_id` is the first column of every run result table.
+- Generated grids name candidates with a short label such as `c81865c7`; sweep prints show
+  one column per parameter. Labels are names only.
+- Run provenance lists the packages the run used: engine, feature providers and the
+  strategy's direct requirements. Use renv or a similar tool to capture an environment.
 
 ## Overlap with native cut 3 and Cut 56
 
@@ -168,7 +188,7 @@ Synthesis Section 11 bullets 1 to 4 and 6, plus:
 | --- | --- | --- | --- |
 | A | `R/backtest-results.R`, `R/availability-results.R`, `R/valuation-summary.R`, `R/corporate-action-results.R`, `R/sizing-evidence.R`, `R/condition-reference.R`, `NAMESPACE`, `man/`, tests, 6 vignettes, `_pkgdown.yml` | Proof path via `R/snapshot-source.R`, unchanged here; native cut 3 may change it | Implement independently; revalidate after native 3 |
 | B | `R/walk-forward-inspection.R`, new `R/walk-forward-comparison.R`, new `R/walk-forward-list.R`, end of `ledgr_walk_forward()` in `R/walk-forward.R` | Cut 56 edits `R/walk-forward.R:628-685` and `R/sweep.R` | Wait for Cut 56 close |
-| C | new `R/run-preparation.R`, `R/run-store.R` help | Run provenance (M6) is adjacent, not edited | Independent |
+| C | new `R/run-preparation.R`, `R/run-store.R` help, `R/strategy-provenance.R` (T-C2) | Native cut 3 edits the same package list to drop `yyjsonr` | T-C1 independent; T-C2 after native 3 |
 | D | `R/availability-results.R` print, `R/promotion-context.R`, `R/sweep-review.R`, `R/sweep.R` print section, `R/walk-forward-grid.R`, `R/backtest-results.R` help | `R/sweep.R` shared with Cut 56 (different region) | After A; rebase on Cut 56 |
 | E | `R/walk-forward-selection.R`, `R/experiment.R`, `R/walk-forward.R` roxygen, one vignette | `R/walk-forward.R` roxygen only | Independent; trivial rebase |
 | F | all | final tree | After A to E; repeat on native 3 tree |
@@ -179,11 +199,15 @@ Shared integration points: `NAMESPACE`, `R/condition-reference.R`, condition ind
 ## Identity, storage, compatibility
 
 No stored format, schema, identity or hash changes. M4 changes labels of newly built
-generated grids only; labels carry no identity weight. Retired exports have no aliases
+generated grids only; labels carry no identity weight (the grid hash uses the parameter
+fingerprints alone, [walk-forward-identity.R:160-164](../../../../R/walk-forward-identity.R#L160-L164)).
+M6 changes the content of the versions record new runs store, under its own binding,
+not execution identity. Retired exports have no aliases
 under the [pre-CRAN policy](../../../../inst/design/rfc_cycle.md#pre-cran-compatibility-policy).
 
 ## Not in this cut
 
 `summary(sweep)`, plotting helpers, multi-series history, reverse-lookup arguments, caches,
 the by-ID reader overlap (WS11b), the explanation's `sizing_unavailable` default (F16, WS11b),
-risk-step policy (M5), provenance loading (M6), teaching (WS12) and second-host handoff (WS13).
+risk-step policy (M5, execution-policy RFC), values in the comparison table (would reverse D3),
+teaching including renv (WS12) and second-host handoff (WS13).

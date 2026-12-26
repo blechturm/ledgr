@@ -6,7 +6,7 @@ cut:
   id: "W11A"
   name: "Deliver the accepted inspection readers and first-screen displays"
   status: "proposed"
-  revision: "1 against f7ec41ef on release/v0.3.0"
+  revision: "1 against f7ec41ef on release/v0.3.0, with maintainer decisions M1-M6 of 2026-12-26"
   workstreams: ["W11A-A", "W11A-B", "W11A-C", "W11A-D", "W11A-E", "W11A-F"]
   opening: >-
     Drafted by Claude for the maintainer from the WS11a Round 3 audit
@@ -30,12 +30,14 @@ cut:
     producers and boundaries. Comparison is eager and query-free. Preparation
     reports unavailable where status and config cannot separate states (M2).
     Displays may reorder and shorten, never omit a contracted disclosure.
-    Conditional tickets wait for M1 and M4. No new dependency, cache,
+    M1 run_id on five tables, M4 short labels with parameter columns, M6
+    record what the run used; renv teaching to WS12. No new dependency, cache,
     summary(sweep), plotting helper or reporting framework.
   identity: >-
     None. No hash, generated ID, stored field or execution path changes.
-    M4 changes labels of newly generated grids only; labels carry no identity
-    weight under D3.
+    M4 changes labels of newly generated grids only; the grid hash uses
+    parameter fingerprints alone. M6 changes the stored versions record of
+    new runs, not execution identity.
   sequencing: >-
     Track 1 W11A-A then W11A-D; track 2 W11A-C and W11A-E; track 3 W11A-B after
     Cut 56 closes. W11A-F last. Serial fallback A, C, E, D, B, F. Parallel
@@ -65,7 +67,7 @@ workstreams:
     name: "Feature preparation reader"
     status: "proposed"
     depends_on_workstream: null
-    review: {mode: "Type 1", point: "After T-C1 and T-E1", reason: "Verify the three answers on every run status and route, copied without TTR."}
+    review: {mode: "Type 1", point: "After T-C2 and T-E1", reason: "Verify the three answers on every run status and route, copied without TTR, and that provenance lists only used packages."}
   - id: "W11A-D"
     name: "First-screen displays and help corrections"
     status: "proposed"
@@ -282,6 +284,34 @@ tickets:
         and TTR is not loaded; md5 unchanged.
     evidence: []
 
+  - id: "T-C2"
+    title: "Record the packages a run used"
+    workstream: "W11A-C"
+    status: "proposed"
+    priority: "P2"
+    effort: "S"
+    dependencies: ["T-C1"]
+    scope: >-
+      Maintainer decision M6. Replace the fixed package list in
+      ledgr_dependency_versions() (R/strategy-provenance.R:35-50) after native
+      cut 3 removes yyjsonr from it. No wholesale environment capture.
+    acceptance:
+      - >-
+        New runs record three labelled groups: engine (R, ledgr and the imports
+        that compute results), feature providers used by the run's prepared
+        definitions with their direct imports, and the strategy's direct
+        requirements as recorded in strategy_record$requirements.
+      - >-
+        A run without adapter features records no adapter package and does not
+        load one: with TTR installed, "TTR" %in% loadedNamespaces() stays FALSE
+        after registration. A run with a TTR feature records TTR and its direct
+        imports.
+      - >-
+        ledgr_run_info() and ledgr_run_strategy() show the groups. Help states
+        what each group establishes and that environment capture belongs to renv
+        or a similar tool. Execution identity, hashes and economics unchanged.
+    evidence: []
+
   - id: "T-D1"
     title: "Show reasons first in explanation, promotion, review and sweep prints"
     workstream: "W11A-D"
@@ -318,12 +348,15 @@ tickets:
     effort: "S"
     dependencies: ["T-D1"]
     scope: >-
-      Replace ledgr_sweep_params_summary and ledgr_walk_forward_preview with one
-      display-only renderer used by sweep, review, grid and comparison prints.
+      Sweep and review prints show one column per parameter (M4). Replace
+      ledgr_sweep_params_summary and ledgr_walk_forward_preview with one
+      display-only renderer for the prints that cannot (grid, promotion).
     acceptance:
       - >-
-        The 13 records in round3/evidence/settings_renderers.csv render the same
-        way in every print; dates render as dates; strings are quoted once.
+        A sweep over three or more parameters prints each parameter as its own
+        column at 80 columns, with the rest summarised by the tibble print. The 13
+        records in round3/evidence/settings_renderers.csv render the same way in
+        grid and promotion prints; dates render as dates; strings are quoted once.
       - >-
         Quantity-step disclosure states that whole-unit steps govern the sizing
         verbs and that raw and risk targets stay literal. Reconciliation help
@@ -332,22 +365,24 @@ tickets:
     evidence: []
 
   - id: "T-D3"
-    title: "Conditional on M1 and M4"
+    title: "Add run_id to run results and shorten generated labels"
     workstream: "W11A-D"
     status: "proposed"
     priority: "P2"
     effort: "S"
     dependencies: ["T-D2"]
     scope: >-
-      Only the parts the maintainer adopts.
+      Maintainer decisions M1 and M4.
     acceptance:
       - >-
         M1: run_id is the first column of equity, fills, trades, availability and
-        returns, live and reopened, including zero rows.
+        returns, live and reopened, including zero rows. A list_rbind() of two
+        runs keeps both IDs.
       - >-
-        M4: generated grids label each candidate from its compact settings when
-        the result is unique and at most 40 characters, otherwise the existing
-        hash label. No identity input changes.
+        M4: generated grids label each candidate "c" plus the first 7 hex
+        characters of a hash of its parameter pair, lengthened only on a
+        collision within the grid. The same parameter pair gets the same label in
+        any grid. Author-named grids keep their names. No identity input changes.
     evidence: []
 
   - id: "T-E1"
@@ -376,7 +411,7 @@ tickets:
     status: "proposed"
     priority: "P1"
     effort: "M"
-    dependencies: ["T-A3", "T-B2", "T-C1", "T-D3", "T-E1"]
+    dependencies: ["T-A3", "T-B2", "T-C2", "T-D3", "T-E1"]
     scope: >-
       Fresh installations of the base and candidate. Rerun on the native cut 3
       tree if it lands before close.

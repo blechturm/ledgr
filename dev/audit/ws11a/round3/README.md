@@ -107,7 +107,7 @@ ledger, diagnostics and reconciliation have it ([run_id_tables](evidence/run_id_
 keeps the single-run class. Fills join decisions by `event_seq`, which repeats across runs.
 Cost is one pointer per row: +16% on equity (62.9 to 73.2 KB), +11% on availability at
 12,600 rows. Zero-row tables bind. Candidate tables already carry `candidate_id`; run
-identity stays distinct. **Recommend adopting** as the first column of all five tables.
+identity stays distinct. **Recommended and adopted (M1)** as the first column of all five tables.
 Alternatives: teach `names_to` only, or an attribute (lost on bind, rejected by D3's reasoning).
 Impact: five readers, help, result contract, tests that compare column sets. Freeze: within the
 accepted R2 candidate; no identity or storage change.
@@ -223,6 +223,34 @@ Routine choices are in the cut proposal. These need you.
 | M5 | Risk transforms produce fractional fills under whole-unit steps | F14 | (a) disclose literal raw and risk targets; (b) floor risk output to steps | (a) now in WD; (b) to the execution-policy RFC | No |
 | M6 | Every run loads and records every adapter package | F13 | (a) record only used adapters; (b) leave | Route to the owner of strategy provenance after native cut 3 (yyjsonr is in the same list). WS11a only stops presenting it as feature evidence | No |
 
+**Maintainer decisions, 2026-12-26.** These settle the cut's scope. Implementation still
+needs independent cut review and acceptance.
+
+- **M1 adopted.** `run_id` becomes the first column of equity, fills, trades, availability
+  and returns.
+- **M2 adopted.** A FAILED run with definitions and no preparation rows, CREATED, and
+  RUNNING without rows report `ledgr_run_preparation_unavailable`. No stored marker.
+- **M3 adopted.** The summary print is a lead block of at most 8 lines followed by every
+  existing section.
+- **M4 resolved as option E**, after comparing tidymodels, vectorbt, Backtesting.py, Optuna
+  and Freqtrade. Each gives candidates a short name with no meaning and shows parameter
+  values as columns. Value-encoded labels (option b above) were rejected because they become
+  unreadable beyond two parameters. Generated grids label each candidate `c` plus the first
+  7 hex characters of a hash of its parameter pair, lengthened only on a collision within
+  the grid. Author-named grids keep their names. The sweep and review prints show one
+  column per parameter instead of one compact string. Walk-forward tables keep fingerprints
+  and labels; settings come from the grid join, so D3 stands. Values in the comparison table
+  (reversing D3) remain a later option if the join proves a burden in teaching.
+- **M5 adopted.** WD corrects the quantity-step disclosure. Whether risk output should
+  respect quantity steps goes to the execution-policy RFC.
+- **M6 resolved: record what the run used.** Provenance lists three labelled groups: the
+  engine (R, ledgr and the imports that compute results), the feature providers the run's
+  prepared definitions use with their direct imports, and the strategy's direct
+  requirements already recorded under Cut 52. Unused adapter packages are neither loaded
+  nor listed. Full environment capture is renv's job, and ledgr teaches it rather than
+  duplicating it. The ticket sits in W11A-C after native cut 3 removes `yyjsonr` from the
+  same list. This stays consistent with the macro plan's "No wholesale environment capture".
+
 ## G · Parallel work and WS12 handoff
 
 **Can start after cut acceptance, independent of native cut 3:** WA (summary), WC
@@ -250,6 +278,13 @@ after native cut 3 changes snapshot proof and hashing paths.
 - Teach `ledgr_walk_forward_list()` and `ledgr_run_preparation()` on a received file, with
   what preparation cannot show (use, motive, predictions).
 - Rewrite the warm-up passages only after WE corrects the help.
+- Teach runtime environment management (M6). A run records the packages it used, not the
+  whole library. To rebuild an environment, keep a project lockfile with renv or a similar
+  tool, and commit it next to the experiment store. Show the three provenance groups in
+  `ledgr_run_info()` and what each group does not establish. The Experiment Store guide and
+  the sharing workflow (WS13 handoff) are the natural places.
+- Teach candidate labels as names only (M4). Settings come from parameter columns in sweeps
+  and from the grid join in walk-forward sessions.
 
 ## Evidence limits
 
