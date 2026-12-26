@@ -1,8 +1,11 @@
 # Cut 56 · Independent review of revision 1
 
-**CHANGES_REQUIRED.** One Type 1 finding and one Type 2 finding. Provisional
-under [Briefs](../rfc_cycle.md#briefs) until the maintainer accepts the
-Codex-drafted framing and response together. Only [tickets.yml](tickets.yml)
+Role: record, independent ticket-cut review for v0.3.0
+Status: accepted at Cut 56 close on 2026-12-22. Original verdict retained below.
+Authority: Codex drafted the brief under [Briefs](../rfc_cycle.md#briefs). Only [tickets.yml](tickets.yml) sequences work.
+
+**CHANGES_REQUIRED.** One Type 1 finding and one Type 2 finding. Both were
+resolved in [revision 2](cut_review_56_rereview_1.md). Only [tickets.yml](tickets.yml)
 sequences work. No implementation authority.
 
 Fresh Codex reviewer `cut56_review`, 2026-12-22. Reviewed `release/v0.3.0`

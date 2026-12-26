@@ -1,7 +1,10 @@
 # Cut 56 · Focused re-review of revision 2
 
-**PASS, provisional** under [Briefs](../rfc_cycle.md#briefs) pending
-maintainer acceptance of the Codex-drafted framing and response together.
+Role: record, independent ticket-cut review for v0.3.0
+Status: accepted at Cut 56 close on 2026-12-22. Original verdict retained below.
+Authority: Codex drafted the brief under [Briefs](../rfc_cycle.md#briefs). Only [tickets.yml](tickets.yml) sequences work.
+
+**PASS** under [Briefs](../rfc_cycle.md#briefs).
 Independent Codex review, 2026-12-22, working draft at `ed259ed0`.
 Scope limited to [F1 and F2](cut_review_56.md).
 
