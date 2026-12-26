@@ -1,7 +1,7 @@
 # WS109 independent close review
 
 Role: record, non-binding.
-Status: under review. Provisional pending maintainer acceptance of the framing and response.
+Status: accepted at Cut 56 close on 2026-12-22. Original verdict retained below.
 Authority: [Cut 56 and LDG-3414 through LDG-3416](tickets.yml) govern.
 
 Codex drafted the Type 1 brief under the instruction to review until
@@ -42,4 +42,4 @@ aggregate evidence. The reviewer could not inspect private inputs or
 run code and relied on the recorded executions. Added the three matching
 [condition digests](../../../dev/bench/cut56/condition.csv) and spelled
 out the common generated sweep ID exclusion. No open review finding.
-Final acceptance remains with the maintainer.
+The maintainer accepted WS109 and closed Cut 56 on 2026-12-22.

@@ -147,13 +147,13 @@ experiment records, selective reads and portable grids. All five H1 limits
 passed. WS9a took the training sweep memory investigation and WS9b owns
 worker transport. The sealed snapshot boundary remains open.
 
-[Cut 56 revision 2](tickets.yml) addresses the [cut review](cut_review_56.md).
-The [investigation](../../../dev/spikes/sweep_cost/README.md) isolated
-the cost of constructing and combining native candidate rows in sweeps
-and walk-forward training. [WS9a](macro_plan.md#sweep-assembly) retains
-the separate fold timing observation. [Focused verification](cut_review_56_rereview_1.md) passed.
-[WS109 results](../../../dev/bench/cut56/README.md#installed-result)
-and the [close review](ws109_close_review.md) await maintainer acceptance.
+The maintainer accepted WS109 and closed [Cut 56 revision 2](tickets.yml)
+after the [cut review](cut_review_56.md), [focused verification](cut_review_56_rereview_1.md)
+and [close review](ws109_close_review.md). [Installed results](../../../dev/bench/cut56/README.md#installed-result)
+show lower elapsed time and peak memory on both short grids. [WS9a](macro_plan.md#sweep-assembly)
+retains the separate fold observation and WS9b retains worker transport.
+Next in the [representation order](macro_plan.md#representation-order)
+is sealed snapshot provenance, verification and final JSON removal.
 
 ## Start here
 

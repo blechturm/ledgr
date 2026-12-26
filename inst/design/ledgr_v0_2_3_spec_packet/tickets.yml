@@ -11943,7 +11943,7 @@ cuts:
   - id: 56
     name: "Reduce the cost of assembling sweep and walk-forward results"
     cut: "2026-12-22"
-    status: "in_progress"
+    status: "closed"
     revision: "2 against ed259ed0 on release/v0.3.0"
     workstreams: [109]
     opening: >-
@@ -11953,8 +11953,7 @@ cuts:
       memory while keeping every native result. The maintainer
       requested implementation after a green cut review.
       [Focused verification](cut_review_56_rereview_1.md) passed both
-      findings. Proceed under that instruction. Review framing and
-      final acceptance remain with the maintainer.
+      findings before implementation.
     authority: >-
       [WS9a](macro_plan.md#sweep-assembly) under the existing
       [scope freeze](macro_plan.md#remaining-order) and rules 2, 5, 6 and 16.
@@ -12002,25 +12001,30 @@ cuts:
       base qualification before acceptance and covers test economics.
       F2 adopts measured bulk allocation from plain records and requires
       H1. [Controls](../../../dev/bench/cut56/README.md) record both.
-      Apply [Briefs](../rfc_cycle.md#briefs). At WS109
-      close require fresh independent Type 1 review, the seven optimization
-      shapes and end-to-end evidence. Return NEEDS_TYPE_2 for a design
-      issue. Third correction to the maintainer. Account for reviews once
-      at close without gating the ratio. Cut 55 delegation has expired.
-    verification: >-
-      [WS109](ws109_close_review.md) passed independent review and
-      focused confirmation. Implementation and evidence complete.
-      Await maintainer acceptance of framing, responses and Cut 56.
-      Keep the staged-copy referral in WS9b and residual fold time
-      in WS9a with WS3. The registered supplemental parity assertion
-      compared different snapshot IDs. The fixed-input control matched
-      and accounted for every original digest without a measured retry.
+      [Focused review](cut_review_56_rereview_1.md) passed revision 2.
+    closeout: >-
+      The maintainer accepted WS109 and closed Cut 56 on 2026-12-22
+      after the [Type 1 close review and focused confirmation](ws109_close_review.md).
+      LDG-3414 through LDG-3416 are complete. [Installed verification](../../../dev/bench/cut56/README.md#installed-result)
+      passed on f7ec41ef. Both short-grid timing ratios were below 1.000,
+      all four process peak medians fell and all five H1 limits passed.
+      The supplemental comparison used different generated snapshot IDs.
+      The fixed-input control matched and explained every original digest
+      without a measured retry. Keep the staged-copy referral in WS9b
+      and residual fold time in WS9a with WS3.
+    review_accounting: >-
+      Four independent verdicts over three completed tickets (1.333,
+      measured only). Two Codex cut reviews and two Claude CLI Opus
+      verdicts on WS109. Fable returned no verdict. No dropped tickets
+      or own-session verdicts. Type 1 strengthened baseline controls
+      and documented the identity and condition probes. Type 2 changed
+      allocation and added worker qualification. The maintainer directed
+      implementation on green, requested preallocation research and
+      accepted WS109 and the cut at close.
     release_impact: >-
-      Internal performance, product tests and performance records only.
-      Check help, examples and teaching for accuracy and record the
-      outcome. Update NEWS for a retained improvement without generalizing
-      the synthetic numbers. No public API, package version, dependency,
-      contract or format change.
+      NEWS records the narrower performance improvement. Examples,
+      both platform checks and all 26 guides passed. No public API,
+      package version, dependency, execution, identity or format change.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -13927,14 +13931,15 @@ workstreams:
   - id: 109
     name: "Assemble native candidate rows once for sweeps and training"
     cut: 56
-    status: "in_progress"
+    status: "complete"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3416, before Cut 56 close", reason: "Determine independently whether both workflows retain their full results and the measured savings survive on the installed product."}
     review_result: >-
       [Type 1 close review](ws109_close_review.md) PASS and focused
       PASS by fresh Claude CLI Opus at high effort after Fable reached
-      its limit. Both low findings resolved. Await maintainer acceptance.
+      its limit. Both low findings resolved. The maintainer
+      accepted WS109 and closed Cut 56 on 2026-12-22.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"

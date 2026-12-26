@@ -172,8 +172,8 @@ repair, its storage costs and the accepted two-worker memory exception.
 experiment evidence and portable session grids. All five H1 limits passed.
 The [training sweep investigation](../../dev/spikes/sweep_cost/README.md)
 identified a temporary memory peak when combining candidate results.
-[Cut 56 verification](../../dev/bench/cut56/README.md#installed-result)
-shows lower time and process peaks on both short grids. [WS9a](ledgr_v0_2_3_spec_packet/macro_plan.md#sweep-assembly)
+Cut 56 closed with [lower time and process peaks](../../dev/bench/cut56/README.md#installed-result)
+on both short grids. [WS9a](ledgr_v0_2_3_spec_packet/macro_plan.md#sweep-assembly)
 retains the separate fold timing follow-up.
 WS9b retains worker transport. The sealed snapshot boundary and dependency
 removal remain open.

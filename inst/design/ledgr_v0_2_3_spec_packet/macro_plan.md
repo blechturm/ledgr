@@ -1015,8 +1015,8 @@ belong here.
   reproduced the increase without a session. The standalone 1,000-row
   sweep took 11.03 to 12.94 seconds across Cut 55. In the first training
   window, working set rose from 230 to 479 MB at the [final bind](../../../R/sweep.R#L394).
-  [Cut 56](tickets.yml) now assembles plain records into typed columns
-  once. [Installed checks](../../../dev/bench/cut56/README.md#installed-result)
+  [Cut 56](tickets.yml) closed on 2026-12-22. Sweeps and training
+  now assemble plain records into typed columns once. [Installed checks](../../../dev/bench/cut56/README.md#installed-result)
   show warm ratios 0.700 and 0.754 on the two short grids with default
   retention. All four process peaks fell. Retained panel assembly remains
   unmeasured. WS9b retains staged transport at 11.08% of job commit.
