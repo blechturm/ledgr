@@ -246,7 +246,7 @@ ledgr_risk_plan_json <- function(risk_chain = NULL) {
 }
 
 ledgr_risk_chain_hash <- function(risk_chain = NULL) {
-  digest::digest(ledgr_risk_plan_json(risk_chain), algo = "sha256")
+  ledgr_record_hash("ledgr.risk", ledgr_risk_plan_payload(risk_chain))
 }
 
 ledgr_risk_plan_reconstruct <- function(risk_plan_json) {

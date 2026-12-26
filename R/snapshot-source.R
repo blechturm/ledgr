@@ -126,6 +126,7 @@ ledgr_recorded_source <- function(row, cfg, handle = NULL) {
   record <- list(id = row$snapshot_id[[1L]], root = row$snapshot_hash[[1L]],
                  kind = row$snapshot_source[[1L]], locator = row$snapshot_locator[[1L]])
   if (!ledgr_snapshot_config_agrees(cfg, record$id, record$root) ||
+      !ledgr_snapshot_config_agrees(ledgr_run_header_source(row), record$id, record$root) ||
       (!is.null(handle) && !ledgr_snapshot_config_agrees(handle, record$id, record$root)) ||
       !(identical(record$kind, "embedded") && is.na(record$locator) ||
         identical(record$kind, "external") && ledgr_external_path(record$locator))) {
@@ -137,7 +138,7 @@ ledgr_recorded_source <- function(row, cfg, handle = NULL) {
 ledgr_run_source_row <- function(con, run_id) {
   DBI::dbGetQuery(con, ledgr_sql(con, paste(
     "SELECT snapshot_id, snapshot_hash, snapshot_source, snapshot_locator,",
-    "config_json, config_hash, status FROM {run}runs WHERE run_id = ?"
+    "config_snapshot_id, config_snapshot_hash, config_binding, config_hash, status FROM {run}runs WHERE run_id = ?"
   )), params = list(run_id))
 }
 

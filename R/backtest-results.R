@@ -573,7 +573,7 @@ ledgr_run_schedule_evidence <- function(con, run_id) {
   row <- DBI::dbGetQuery(
     con,
     paste(
-      "SELECT p.schedule_json, p.schedule_hash, r.config_json,",
+      "SELECT p.schedule_type, p.schedule_day, p.schedule_text, p.schedule_dates, p.schedule_version, p.schedule_hash, r.config_schedule_hash, r.config_binding,",
       "t.decision_pulse_count, t.scheduled_skip_count",
       ledgr_sql(con, "FROM {run}runs r"),
       ledgr_sql(con, "LEFT JOIN {run}run_provenance p ON p.run_id = r.run_id"),
@@ -583,11 +583,7 @@ ledgr_run_schedule_evidence <- function(con, run_id) {
     params = list(run_id)
   )
   if (nrow(row) != 1L) return(NULL)
-  declaration <- ledgr_strategy_schedule_from_record(
-    row$schedule_json[[1]],
-    row$schedule_hash[[1]],
-    row$config_json[[1]]
-  )
+  declaration <- ledgr_run_schedule_read(row)
   if (is.null(declaration)) return(NULL)
   counts <- ledgr_strategy_schedule_counts(
     row$decision_pulse_count[[1]],

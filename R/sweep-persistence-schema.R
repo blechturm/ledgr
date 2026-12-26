@@ -413,7 +413,7 @@ ledgr_sweep_storage_validate_risk_identity <- function(risk_chain_hash, risk_pla
     )
   }
   canonical_plan <- as.character(canonical_json(risk_plan_json))
-  if (!identical(digest::digest(canonical_plan, algo = "sha256"), as.character(risk_chain_hash))) {
+  if (!identical(ledgr_record_hash("ledgr.risk", ledgr_json_read_config(canonical_plan)), as.character(risk_chain_hash))) {
     rlang::abort(
       "Saved sweep risk_chain_hash must match risk_plan_json.",
       class = c("ledgr_sweep_storage_identity_mismatch", "ledgr_invalid_args")

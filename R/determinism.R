@@ -159,5 +159,5 @@ ledgr_function_fingerprint <- function(fn,
     formals = ledgr_stable_payload(as.list(formals(fn)), paste0(label, " formals")),
     captures = captures
   )
-  digest::digest(canonical_json(payload), algo = "sha256")
+  ledgr_record_hash("ledgr.function", payload)
 }

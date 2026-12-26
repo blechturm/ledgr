@@ -94,7 +94,7 @@ Timing and transaction costs are explicit parts of experiment
 construction: `ledgr_experiment()` takes a `timing_model` and a
 `cost_model`. Use `ledgr_cost_zero()` when a zero-cost baseline is
 intentional; that choice is still recorded as a cost model, with its own
-`cost_model_hash` and `cost_plan_json`, so a no-cost run is not confused
+`cost_model_hash` and `cost_plan`, so a no-cost run is not confused
 with an omitted-cost run. `vignette("risk-and-cost", package = "ledgr")`
 teaches the spread convention, fees and target-risk layers.
 

@@ -7,7 +7,7 @@ test_that("owned ordered all-pass plans round-trip and reject forged authority",
   objective <- ledgr::ledgr_business_objective(dd, count)
   expect_identical(objective$composition, "all_pass")
   expect_identical(vapply(objective$criteria, `[[`, character(1), "criterion_id"), c("max_drawdown", "min_trades"))
-  rebuilt <- ledgr:::ledgr_business_objective_from_plan_json(objective$plan_json)
+  rebuilt <- ledgr:::ledgr_business_objective_from_plan(objective$plan)
   expect_identical(rebuilt$business_objective_hash, objective$business_objective_hash)
   expect_false(identical(ledgr::ledgr_business_objective(count, dd)$business_objective_hash, objective$business_objective_hash))
   expect_false(identical(ledgr::ledgr_business_objective(ledgr::ledgr_objective_max_drawdown(0.21), count)$business_objective_hash,

@@ -77,7 +77,7 @@ test_that("no-op risk forms share identity and unresolved parameters refuse befo
   omitted <- make()
   for (exp in list(make(risk_chain = NULL), make(risk_chain = ledgr::ledgr_risk_none()))) {
     expect_identical(exp$risk_chain_hash, omitted$risk_chain_hash)
-    expect_identical(exp$risk_plan_json, omitted$risk_plan_json)
+    expect_identical(exp$risk_plan, omitted$risk_plan)
   }
   chain <- make(risk_chain = ledgr::ledgr_risk_chain(ledgr::ledgr_risk_max_weight(ledgr::ledgr_param("cap")),
     ledgr::ledgr_risk_max_weight(ledgr::ledgr_param("later"))))
@@ -114,7 +114,8 @@ test_that("candidate risk parameters resolve independently and promotion preserv
   expect_identical(ledgr::ledgr_results(run, "fills")$qty, 20)
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1200)
   expect_identical(run$config$risk_chain$risk_chain_hash, candidate$provenance$risk_chain_hash)
-  expect_identical(run$config$risk_chain$risk_plan_json, candidate$provenance$risk_plan_json)
+  expect_identical(as.character(ledgr:::canonical_json(run$config$risk_chain$risk_plan)),
+                   candidate$provenance$risk_plan_json)
   unresolved <- list(cap = ledgr::ledgr_param("other"))
   # References are declarations, never data. Invalid data fails admission even
   # with stop_on_error off. The valid number 2 above still fails per candidate.

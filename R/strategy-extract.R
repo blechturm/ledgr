@@ -1,15 +1,3 @@
-ledgr_strategy_extract_parse_json <- function(json, empty = list(), label = "JSON") {
-  if (is.null(json) || length(json) != 1L || is.na(json) || !nzchar(json)) {
-    return(empty)
-  }
-  tryCatch(
-    ledgr_json_read_config(json),
-    error = function(e) {
-      rlang::abort(sprintf("Stored %s could not be parsed.", label), class = "ledgr_invalid_run", parent = e)
-    }
-  )
-}
-
 ledgr_strategy_extract_fetch <- function(con, run_id, snapshot_id = NULL) {
   # The owning store open or run registration has checked the store marker.
   where <- "r.run_id = ?"
@@ -27,23 +15,24 @@ ledgr_strategy_extract_fetch <- function(con, run_id, snapshot_id = NULL) {
       p.strategy_type,
       p.strategy_source,
       p.strategy_source_hash,
-      p.strategy_identity_json,
+      p.identity_binding,
       p.strategy_source_capture_method,
       p.strategy_params_hash,
-      p.schedule_json,
+      p.schedule_type, p.schedule_version, p.schedule_day, p.schedule_text, p.schedule_dates,
       p.schedule_hash,
       p.reproducibility_level,
       p.ledgr_version,
       p.R_version,
-      p.dependency_versions_json,
-      r.config_json
+      p.versions_binding,
+      r.config_binding, r.config_hash, r.config_schedule_hash
     FROM {run}runs r
     LEFT JOIN {run}run_provenance p ON p.run_id = r.run_id
     WHERE %s
     ", format = TRUE),
     where
   )
-  DBI::dbGetQuery(con, sql, params = params)
+  row <- DBI::dbGetQuery(con, sql, params = params)
+  ledgr_run_attach_evidence(con, row)
 }
 
 ledgr_strategy_source_available <- function(source) {
@@ -180,7 +169,8 @@ ledgr_run_strategy <- function(snapshot, run_id, trust = FALSE) {
     )
   }
 
-  cfg <- ledgr_json_read_config(row$config_json[[1L]])
+  cfg <- ledgr_run_config_read(opened$con, run_id, row)
+  ledgr_run_config_check(cfg, row$config_hash)
   source <- row$strategy_source[[1L]]
   hash <- row$strategy_source_hash[[1L]]
   if (ledgr_strategy_source_available(source) && ledgr_strategy_scalar(hash) &&
@@ -196,7 +186,7 @@ ledgr_run_strategy <- function(snapshot, run_id, trust = FALSE) {
     evidence <- ledgr_strategy_run_evidence(row, cfg)
     if (!identical(row$strategy_params_hash[[1L]], cfg$strategy_params_hash)) ledgr_strategy_mismatch()
   }
-  schedule <- ledgr_strategy_schedule_from_record(row$schedule_json[[1L]], row$schedule_hash[[1L]], cfg)
+  schedule <- ledgr_strategy_schedule_from_record(row, cfg)
   out <- list(
     run_id = run_id,
     strategy_params = ledgr_parameter_read(opened$con, "run", run_id, 1L, "strategy",
@@ -204,7 +194,7 @@ ledgr_run_strategy <- function(snapshot, run_id, trust = FALSE) {
     strategy_params_hash = row$strategy_params_hash[[1L]],
     R_version = row$R_version[[1L]],
     ledgr_version = row$ledgr_version[[1L]],
-    dependency_versions = ledgr_strategy_extract_parse_json(row$dependency_versions_json[[1L]], label = "dependency_versions_json")
+    dependency_versions = ledgr_run_versions(opened$con, row)
   )
   if (is.null(evidence)) {
     evidence <- list(source = source, record = list(text_hash = hash), tier = row$reproducibility_level[[1L]],
@@ -277,7 +267,7 @@ ledgr_strategy_run_evidence <- function(row, cfg) {
       !identical(row$strategy_source_capture_method[[1L]], p$strategy_source_capture_method) ||
       !identical(row$reproducibility_level[[1L]], p$reproducibility_level) ||
       !isTRUE(p$reproducibility_level %in% c("tier_1", "tier_2"))) ledgr_strategy_mismatch()
-  evidence <- ledgr_strategy_evidence(row$strategy_source[[1L]], row$strategy_identity_json[[1L]],
+  evidence <- ledgr_strategy_verify_record(row$strategy_source[[1L]], row$evidence[[1L]],
                                       cfg$strategy$params$strategy_key)
   if (!identical(evidence$capture_method, p$strategy_source_capture_method) ||
       !identical(evidence$record$text_hash, p$strategy_source_hash) ||

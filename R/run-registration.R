@@ -7,12 +7,6 @@ ledgr_run_registration <- function(con,
                                    source = ledgr_declared_source(cfg, NULL),
                                    exit_state = NULL,
                                    preparation = NULL) {
-  # The experiment's indicator objects travel with the config for dispatch
-  # only; they are not part of the stored config.
-  stored <- ledgr_parameter_residual(cfg)
-  stored$db_path <- NULL
-  stored$data$snapshot_db_path <- NULL
-  config_json <- canonical_json(stored)
   if (!identical(snapshot_id, source$id)) ledgr_snapshot_mismatch()
   cfg_hash <- config_hash(cfg)
 
@@ -22,7 +16,7 @@ ledgr_run_registration <- function(con,
     } else {
       run_id <- paste0(
         "run_",
-        substr(digest::digest(paste0(cfg_hash, ":", if (is.null(seed)) "NULL" else seed), algo = "sha256"), 1, 16)
+        substr(ledgr_record_hash("ledgr.run_id", list(cfg_hash, seed)), 1, 16)
       )
     }
   }
@@ -37,9 +31,9 @@ ledgr_run_registration <- function(con,
 
   run_row <- DBI::dbGetQuery(
     con,
-    ledgr_sql(con, "SELECT run_id, status, config_hash, config_json, snapshot_id, snapshot_hash,
+    ledgr_sql(con, "SELECT run_id, status, config_hash, config_binding, snapshot_id, snapshot_hash,
             snapshot_source, snapshot_locator, metric_context_hash, metric_context_version,
-            metric_context_json FROM {run}runs WHERE run_id = ?"),
+            context_binding, feature_set_hash, config_schedule_hash, config_snapshot_id, config_snapshot_hash FROM {run}runs WHERE run_id = ?"),
     params = list(run_id)
   )
   if (nrow(run_row) > 0) {
@@ -59,7 +53,7 @@ ledgr_run_registration <- function(con,
   is_resume <- nrow(run_row) > 0
 
   if (is_resume) {
-    stored_cfg <- ledgr_json_read_config(run_row$config_json[[1]])
+    stored_cfg <- ledgr_run_config_read(con, run_id, run_row)
     stored_snapshot_hash <- stored_cfg[["data"]][["snapshot_hash"]]
     if (!identical(
       stored_cfg[["identity_rule_version"]],
@@ -77,8 +71,13 @@ ledgr_run_registration <- function(con,
     ledgr_execution_timing_require_current(stored_cfg)
     ledgr_history_identity_require_current(stored_cfg$history)
     record <- ledgr_recorded_source(run_row, stored_cfg)
+    if (!identical(run_row$feature_set_hash, stored_cfg$features$feature_set_hash)) {
+      rlang::abort("Stored feature set disagrees with configuration.", class = "ledgr_invalid_run")
+    }
     stored_cfg_hash <- run_row$config_hash[[1]]
+    ledgr_run_config_check(stored_cfg, stored_cfg_hash)
     stored_cfg <- ledgr_run_parameters(con, run_id, stored_cfg)
+    if (run_row$status %in% c("DONE", "INCOMPLETE")) ledgr_run_check_fields(con, run_id, stored_cfg)
     if (!identical(stored_cfg_hash, cfg_hash)) ledgr_run_conflict(stored_cfg, cfg)
     # Config identity sorts definitions by ID. The stored table uses the
     # original ordinals, so compare bindings by ID after verifying each row.
@@ -97,13 +96,16 @@ ledgr_run_registration <- function(con,
       key <- cfg$strategy$params$strategy_key
       seal <- ledgr_get_strategy_admission(key)
       prior <- ledgr_strategy_extract_fetch(con, run_id)
+      if (nrow(prior) != 1L || !identical(prior$strategy_type, "functional")) ledgr_strategy_mismatch()
+      ledgr_strategy_schedule_from_record(prior, stored_cfg)
+      ledgr_run_versions(con, prior)
       p <- stored_cfg$strategy$provenance
       if (nrow(prior) != 1L || !identical(stored_cfg$strategy$id, "functional") ||
           !identical(stored_cfg$strategy$params$strategy_key, key) ||
           !is.list(p) || !identical(p[names(cfg$strategy$provenance)], cfg$strategy$provenance) ||
           !identical(prior$strategy_params_hash[[1L]], cfg$strategy_params_hash) ||
           !identical(prior$strategy_source[[1L]], seal$source) ||
-          !identical(prior$strategy_identity_json[[1L]], seal$json) ||
+          !identical(prior$evidence[[1L]], seal$evidence) ||
           !identical(prior$strategy_source_hash[[1L]], seal$record$text_hash) ||
           !identical(prior$reproducibility_level[[1L]], seal$preflight$tier) ||
           !identical(prior$strategy_type[[1L]], "functional") ||
@@ -118,12 +120,12 @@ ledgr_run_registration <- function(con,
       rlang::abort("Existing run metric_context_hash does not match this invocation.", class = "ledgr_run_hash_mismatch")
     }
     if (!identical(run_row$metric_context_version[[1L]], metric_context_storage$version) ||
-        !ledgr_binding_text(run_row$metric_context_json[[1L]])) {
+        !ledgr_binding_text(run_row$context_binding[[1L]])) {
       rlang::abort("Existing run metric context is incomplete or invalid.", class = "ledgr_invalid_metric_context")
     }
     # Labels can differ without changing metric identity. Validate the
-    # stored metric record against its own hash, not the invocation's JSON.
-    ledgr_run_metric_context_from_row(run_row)
+    # stored metric record against its own hash, not the invocation's label.
+    ledgr_run_metric_context_from_row(con, run_row)
     if (!identical(record, source)) {
       rlang::abort("Existing run snapshot binding does not match this invocation.",
                    class = "ledgr_run_hash_mismatch")
@@ -152,44 +154,28 @@ ledgr_run_registration <- function(con,
   if (!is_resume) {
     run_created_at_utc <- as.POSIXct(Sys.time(), tz = "UTC")
     DBI::dbWithTransaction(con, {
-      DBI::dbExecute(
-        con,
-        ledgr_sql(con, "
-      INSERT INTO {run}runs (
-        run_id,
-        created_at_utc,
-        engine_version,
-        config_json,
-        config_hash,
-        snapshot_id, snapshot_hash, snapshot_source, snapshot_locator,
-        metric_context_json,
-        metric_context_hash,
-        metric_context_version,
-        status,
-        error_msg
-      ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-        "),
-        params = list(
-          run_id,
-          run_created_at_utc,
-          engine_version,
-          config_json,
-          cfg_hash,
-          snapshot_id, source$root, source$kind, source$locator,
-          metric_context_storage$json,
-          metric_context_storage$hash,
-          metric_context_storage$version,
-          "CREATED",
-          NA_character_
-        )
-      )
-      ledgr_run_parameter_write(con, run_id, cfg)
-      # A visible CREATED attempt must already have its admission evidence.
-      tryCatch(
-        ledgr_write_strategy_provenance(con, run_id, cfg, created_at_utc = run_created_at_utc),
+      bindings <- tryCatch(
+        ledgr_write_strategy_provenance(con, run_id, cfg, metric_context, run_created_at_utc),
         error = function(e) rlang::abort(conditionMessage(e),
           class = "ledgr_run_provenance_failed", parent = e)
       )
+      DBI::dbExecute(con, ledgr_sql(con, "
+        INSERT INTO {run}runs (
+          run_id, created_at_utc, engine_version, config_binding, config_hash,
+          config_snapshot_id, config_snapshot_hash, config_schedule_hash,
+          feature_set_hash, timing_type, availability_active, provider_version, execution_timing_version,
+          snapshot_id, snapshot_hash, snapshot_source, snapshot_locator,
+          context_binding, metric_context_hash, metric_context_version, status, error_msg
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, 'CREATED', NULL)"),
+        params = list(run_id, run_created_at_utc, engine_version, bindings$config, cfg_hash,
+          cfg$data$snapshot_id, cfg$data$snapshot_hash,
+          ledgr_strategy_schedule_hash(cfg$strategy_schedule) %||% NA_character_,
+          cfg$features$feature_set_hash, cfg$timing_model$type_id, isTRUE(cfg$availability$active),
+          cfg$availability$provider_version %||% NA_character_,
+          cfg$availability$execution_timing_version %||% NA_integer_,
+          snapshot_id, source$root, source$kind, source$locator,
+          bindings$context, metric_context_storage$hash, metric_context_storage$version))
+      ledgr_run_parameter_write(con, run_id, cfg)
       ledgr_diagnostic_initialize_run(con, run_id)
       inserted_run <- DBI::dbGetQuery(
         con,
@@ -211,7 +197,6 @@ ledgr_run_registration <- function(con,
     is_resume = is_resume,
     is_done = is_resume && identical(run_row$status[[1]], "DONE"),
     status = if (is_resume) as.character(run_row$status[[1]]) else "CREATED",
-    config_json = config_json,
     config_hash = cfg_hash,
     engine_version = engine_version,
     metric_context = metric_context,

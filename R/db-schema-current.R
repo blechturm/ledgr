@@ -39,7 +39,10 @@ ledgr_current_schema_definition <- function() {
       runs = sql(
         "CREATE TABLE runs(",
         "run_id VARCHAR PRIMARY KEY, created_at_utc TIMESTAMP NOT NULL,",
-        "engine_version VARCHAR, config_json VARCHAR, config_hash VARCHAR,",
+        "engine_version VARCHAR, config_binding VARCHAR, config_hash VARCHAR,",
+        "config_snapshot_id VARCHAR, config_snapshot_hash VARCHAR, config_schedule_hash VARCHAR,",
+        "feature_set_hash VARCHAR, timing_type VARCHAR, availability_active BOOLEAN,",
+        "provider_version VARCHAR, execution_timing_version INTEGER,",
         "snapshot_id VARCHAR NOT NULL, snapshot_hash VARCHAR NOT NULL,",
         "snapshot_source VARCHAR NOT NULL, snapshot_locator VARCHAR,",
         "status VARCHAR NOT NULL, error_msg VARCHAR,",
@@ -47,7 +50,7 @@ ledgr_current_schema_definition <- function() {
         "archived BOOLEAN DEFAULT(CAST('f' AS BOOLEAN)) NOT NULL,",
         "archived_at_utc TIMESTAMP, archive_reason VARCHAR,",
         "schema_version INTEGER DEFAULT(109) NOT NULL,",
-        "metric_context_json VARCHAR, metric_context_hash VARCHAR,",
+        "context_binding VARCHAR, metric_context_hash VARCHAR,",
         "metric_context_version INTEGER,",
         "CHECK ((snapshot_source = 'embedded' AND snapshot_locator IS NULL)",
         "OR (snapshot_source = 'external' AND snapshot_locator IS NOT NULL",
@@ -116,12 +119,13 @@ ledgr_current_schema_definition <- function() {
       run_provenance = sql(
         "CREATE TABLE run_provenance(",
         "run_id VARCHAR PRIMARY KEY, strategy_type VARCHAR,",
-        "strategy_source VARCHAR, strategy_source_hash VARCHAR, strategy_identity_json VARCHAR,",
+        "strategy_source VARCHAR, strategy_source_hash VARCHAR, identity_binding VARCHAR,",
         "strategy_source_capture_method VARCHAR,",
         "strategy_params_hash VARCHAR,",
-        "schedule_json VARCHAR, schedule_hash VARCHAR,",
+        "schedule_type VARCHAR, schedule_version INTEGER, schedule_day INTEGER,",
+        "schedule_text VARCHAR, schedule_dates VARCHAR[], schedule_hash VARCHAR,",
         "reproducibility_level VARCHAR, ledgr_version VARCHAR,",
-        "R_version VARCHAR, dependency_versions_json VARCHAR,",
+        "R_version VARCHAR, versions_binding VARCHAR,",
         "created_at_utc TIMESTAMP)"
       ),
       run_telemetry = sql(
@@ -349,7 +353,7 @@ ledgr_current_schema_definition <- function() {
         "CREATE TABLE run_features(",
         "run_id VARCHAR NOT NULL, feature_id VARCHAR NOT NULL,",
         "kind VARCHAR NOT NULL, history_class VARCHAR NOT NULL,",
-        "required_fields VARCHAR NOT NULL, input_carry VARCHAR NOT NULL,",
+        "required_fields VARCHAR[] NOT NULL, input_carry VARCHAR NOT NULL,",
         "PRIMARY KEY(run_id, feature_id))"
       ),
       run_completion = sql(

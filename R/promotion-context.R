@@ -5,16 +5,15 @@ ledgr_promotion_context_version <- "ledgr_promotion_v5"
 # sweep's JSON round trip unchanged. Cost and risk are not compared: promotion
 # replays the candidate's own.
 ledgr_promotion_identities <- function(exp, strategy_hash = NULL) {
-  hash <- function(x) digest::digest(canonical_json(x), algo = "sha256")
   out <- list(
     strategy_hash = strategy_hash %||% exp$strategy_admission$identity$digest,
-    universe_hash = hash(list(
+    universe_hash = ledgr_record_hash("ledgr.universe", list(
       instrument_ids = as.character(exp$universe),
       universe_rule = if (is.null(exp$universe_rule)) NULL else unclass(exp$universe_rule)
     )),
-    valuation_policy_hash = hash(if (is.null(exp$valuation_policy)) NULL else unclass(exp$valuation_policy)),
-    corporate_action_policy_hash = hash(ledgr_corporate_action_policy_identity(exp$corporate_action_policy)),
-    opening_hash = hash(ledgr_config_normalize_opening(exp$opening, exp$opening$cash))
+    valuation_policy_hash = ledgr_record_hash("ledgr.valuation_policy", if (is.null(exp$valuation_policy)) NULL else unclass(exp$valuation_policy)),
+    corporate_action_policy_hash = ledgr_record_hash("ledgr.corporate_action_policy", ledgr_corporate_action_policy_identity(exp$corporate_action_policy)),
+    opening_hash = ledgr_record_hash("ledgr.opening", ledgr_config_normalize_opening(exp$opening, exp$opening$cash))
   )
   schedule_hash <- ledgr_strategy_schedule_hash(
     ledgr_strategy_schedule_declaration(exp$strategy)
@@ -59,7 +58,7 @@ ledgr_promotion_prior <- function(snapshot, run_id, candidate, note, comparison)
   # ledgr_promote_impl already holds the checked snapshot connection.
   con <- snapshot_state(snapshot)$con
   row <- DBI::dbGetQuery(con, ledgr_sql(con, "
-    SELECT r.status, r.config_json, a.*, c.run_id AS completion_id
+    SELECT r.status, r.feature_set_hash, r.config_binding, a.*, c.run_id AS completion_id
     FROM {run}runs r
     LEFT JOIN {run}run_promotion_context a ON r.run_id = a.run_id
     LEFT JOIN {run}run_completion c ON r.run_id = c.run_id
@@ -76,8 +75,7 @@ ledgr_promotion_prior <- function(snapshot, run_id, candidate, note, comparison)
   }
   # The normal run admission will independently require the exact same
   # execution config, including its feature set, before reuse or restart.
-  config <- ledgr_json_read_config(row$config_json[[1L]])
-  check <- comparison(config$features$feature_set_hash)
+  check <- comparison(row$feature_set_hash[[1L]])
   if (!identical(row$promotion_context_version[[1L]], ledgr_promotion_context_version) ||
       !identical(row$source[[1L]], "ledgr_promote") ||
       !identical(row$note[[1L]], note %||% NA_character_) ||
@@ -100,6 +98,7 @@ ledgr_promotion_prior <- function(snapshot, run_id, candidate, note, comparison)
   # The runner validates other terminal evidence on entry. Its DONE
   # fast return skips this check, so prove that case here before reuse.
   if (identical(row$status[[1L]], "DONE")) {
+    config <- ledgr_run_config_read(con, run_id, row)
     if (!identical(config$data$snapshot_id, snapshot$snapshot_id)) conflict()
     window <- config$backtest
     provider <- if (ledgr_availability_config_active(config)) {

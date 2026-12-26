@@ -290,7 +290,7 @@ ledgr_cost_plan_json <- function(cost_model) {
 }
 
 ledgr_cost_model_hash <- function(cost_model) {
-  digest::digest(ledgr_cost_plan_json(cost_model), algo = "sha256")
+  ledgr_record_hash("ledgr.cost", ledgr_cost_model_payload(cost_model))
 }
 
 ledgr_cost_model_unspecified <- function(arg = "cost_model") {

@@ -1,8 +1,4 @@
-ledgr_walk_forward_candidate_schema_version <- "v4"
-
-ledgr_walk_forward_hash_payload <- function(payload) {
-  digest::digest(as.character(canonical_json(payload)), algo = "sha256")
-}
+ledgr_walk_forward_candidate_schema_version <- "v5"
 
 ledgr_walk_forward_hash_scalar <- function(x, arg) {
   if (!is.character(x) || length(x) != 1L || is.na(x) || !nzchar(x)) {
@@ -54,7 +50,8 @@ ledgr_walk_forward_candidate_payload <- function(params_hash,
     execution_seed = ledgr_walk_forward_nullable_seed(execution_seed),
     candidate_schema_version = ledgr_walk_forward_candidate_schema_version
   )
-  if (!is.null(schedule_identity)) out$strategy_schedule <- schedule_identity
+  out["strategy_schedule"] <- list(schedule_identity)
+  out["sizing"] <- list(NULL)
   # The quantity-step policy is bound by name and absent for whole units,
   # so a whole-unit candidate key is unchanged (quantity-step.R).
   if (!is.null(quantity_step)) {
@@ -74,7 +71,7 @@ ledgr_walk_forward_candidate_key <- function(params_hash,
                                              execution_seed = NA_integer_,
                                              schedule_identity = NULL,
                                              quantity_step = NULL) {
-  ledgr_walk_forward_hash_payload(ledgr_walk_forward_candidate_payload(
+  ledgr_record_hash("ledgr.walk_candidate", ledgr_walk_forward_candidate_payload(
     params_hash = params_hash,
     feature_params_hash = feature_params_hash,
     strategy_hash = strategy_hash,
@@ -175,14 +172,13 @@ ledgr_walk_forward_experiment_hash <- function(config) {
   }
   payload <- config_hash_payload(config)
   payload <- ledgr_walk_forward_experiment_payload_drop_separate_identity(payload)
-  ledgr_walk_forward_hash_payload(payload)
+  ledgr_record_hash("ledgr.experiment", payload)
 }
 
 ledgr_walk_forward_experiment_payload_drop_separate_identity <- function(payload) {
   payload$cost_model <- NULL
   payload$risk_chain <- NULL
   payload$metric_context <- NULL
-  payload$metric_context_json <- NULL
   payload$metric_context_hash <- NULL
   payload$metric_context_version <- NULL
   if (is.list(payload$engine)) {
@@ -237,7 +233,7 @@ ledgr_walk_forward_session_id <- function(snapshot_hash,
                                           opening_state_policy = "carry_test_state",
                                           ledgr_version = as.character(utils::packageVersion("ledgr")),
                                           no_selection = "fail") {
-  ledgr_walk_forward_hash_payload(ledgr_walk_forward_session_payload(
+  payload <- ledgr_walk_forward_session_payload(
     snapshot_hash = snapshot_hash,
     experiment_hash = experiment_hash,
     param_grid_hash = param_grid_hash,
@@ -250,7 +246,9 @@ ledgr_walk_forward_session_id <- function(snapshot_hash,
     opening_state_policy = opening_state_policy,
     ledgr_version = ledgr_version,
     no_selection = no_selection
-  ))
+  )
+  payload["no_selection"] <- list(payload[["no_selection"]])
+  ledgr_record_hash("ledgr.walk_session", payload)
 }
 
 ledgr_walk_forward_opening_state_policy <- function(x) {
@@ -267,4 +265,21 @@ ledgr_walk_forward_opening_state_policy <- function(x) {
     )
   }
   x
+}
+
+# The header alone must bind the ID on read and before replacement. Reuse
+# the writer projection, including the recorded package version and NULL seed.
+ledgr_walk_forward_verify_header <- function(row, requested, meta) {
+  invalid <- function() rlang::abort("Walk-forward session identity mismatch.",
+                                     class = "ledgr_walk_forward_invalid_session")
+  if (nrow(row) != 1L || !identical(row$session_id, requested) ||
+      !isTRUE(meta$no_selection %in% c("previous", "fail"))) invalid()
+  key <- tryCatch(ledgr_walk_forward_session_id(
+    row$snapshot_hash, row$experiment_hash, row$param_grid_hash, row$fold_list_hash,
+    row$selection_rule_hash, row$metric_context_hash, row$cost_model_hash, row$risk_chain_hash,
+    if (!is.na(row$master_seed)) row$master_seed, row$opening_state_policy, row$ledgr_version,
+    meta$no_selection
+  ), ledgr_invalid_args = function(e) invalid())
+  if (!identical(key, requested)) invalid()
+  invisible(TRUE)
 }

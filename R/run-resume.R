@@ -9,7 +9,7 @@ ledgr_run_feature_rows <- function(run_id, certified) {
       switch(x$certification, builtin = "native", catalogue = "verified_adapter", custom = "custom")
     }, ""),
     history_class = vapply(certified, function(x) x$declarations$history_class, ""),
-    required_fields = vapply(certified, function(x) paste(x$declarations$required_fields, collapse = ","), ""),
+    required_fields = I(unname(lapply(certified, function(x) x$declarations$required_fields))),
     input_carry = vapply(certified, function(x) x$declarations$input_carry, ""),
     row.names = NULL
   )

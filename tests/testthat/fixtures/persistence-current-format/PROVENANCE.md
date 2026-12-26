@@ -12,6 +12,21 @@ Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
 
+## Schema 134, LDG-3405
+
+Start with the LDG-3403 files at 6f25eec9. Verify all four digests first.
+For runs rename the config and metric context JSON columns to config_binding
+and context_binding. Insert config_snapshot_id, config_snapshot_hash,
+config_schedule_hash, feature_set_hash, timing_type, availability_active,
+provider_version and execution_timing_version after config_hash (BOOLEAN for
+active, INTEGER for timing version, otherwise VARCHAR). In run_provenance
+rename strategy_identity_json and dependency_versions_json to identity_binding
+and versions_binding. Replace schedule_json by schedule_type, schedule_version,
+schedule_day, schedule_text and schedule_dates (VARCHAR, INTEGER, INTEGER,
+VARCHAR, VARCHAR[]). All additions are nullable without defaults. Change
+run_features.required_fields to VARCHAR[], retaining NOT NULL. Reindex
+ordinals and each property block (+72 rows), digest as for schema 132.
+
 ## Schema 134 (Cut 55, LDG-3403)
 
 Start with df69f65b and reproduce all four hashes as in schema 132.

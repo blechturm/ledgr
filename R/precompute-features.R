@@ -694,7 +694,7 @@ ledgr_feature_set_hash <- function(feature_fingerprints) {
     rlang::abort("`feature_fingerprints` must be a character vector of non-empty strings.", class = "ledgr_invalid_args")
   }
   normalized <- sort(unique(unname(feature_fingerprints)), method = "radix")
-  digest::digest(canonical_json(list(feature_fingerprints = normalized)), algo = "sha256")
+  ledgr_record_hash("ledgr.feature_set", normalized)
 }
 
 ledgr_condition_class <- function(condition) {

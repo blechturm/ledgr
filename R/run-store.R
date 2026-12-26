@@ -1,3 +1,9 @@
+ledgr_run_private_fields <- c(
+  "config_binding", "config_schedule_hash", "versions_binding", "timing_type",
+  "availability_active", "provider_version", "execution_timing_version",
+  "schedule_type", "schedule_version", "schedule_day", "schedule_text", "schedule_dates"
+)
+
 ledgr_run_store_open <- function(db_path) {
   if (!is.character(db_path) || length(db_path) != 1 || is.na(db_path) || !nzchar(db_path)) {
     rlang::abort("`db_path` must be a non-empty character scalar.", class = "ledgr_invalid_args")
@@ -113,35 +119,26 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
     "status", "archived", "archived_at_utc", "archive_reason", "tags",
     "reproducibility_level", "strategy_type", "strategy_source_hash",
     "strategy_source_capture_method",
-    "strategy_params_hash", "schedule_json", "schedule_hash",
+    "strategy_params_hash", "strategy_schedule", "schedule_hash",
     "ledgr_version", "R_version",
-    "dependency_versions_json", "config_hash",
+    "config_hash",
     "feature_set_hash",
     "elapsed_sec", "pulse_count", "decision_pulse_count",
     "scheduled_skip_count", "error_msg", "final_equity", "max_drawdown",
-    "total_return", "n_trades", "config_json", "schema_version"
+    "total_return", "n_trades", "schema_version", ledgr_run_private_fields
   )
 
   ensure_col("tags", NA_character_)
   for (col in setdiff(canonical_cols, names(out))) {
     ensure_col(col, NA)
   }
-  # Inspect each distinct config once, including malformed neighbours.
-  # A local snapshot with the same ID says nothing about an external run.
-  json <- unique(out$config_json)
-  configs <- lapply(json, function(x) {
-    if (!ledgr_binding_text(x)) return(NULL)
-    tryCatch(ledgr_json_read_config(x), error = function(e) NULL)
-  })
-  at <- match(out$config_json, json)
-  out$feature_set_hash <- vapply(configs, ledgr_run_store_config_feature_set_hash, character(1))[at]
-  out$snapshot_evidence_invalid <- vapply(seq_len(nrow(out)), function(i) {
-    cfg <- configs[[at[[i]]]]
-    if (!ledgr_snapshot_config_agrees(cfg, out$snapshot_id[[i]], out$snapshot_hash[[i]])) return(TRUE)
-    if (out$snapshot_source[[i]] == "external") return(NA)
-    !identical(out$header_status[[i]], "SEALED") ||
-      !identical(out$header_root[[i]], out$snapshot_hash[[i]])
-  }, logical(1))
+  # Compare only the immutable discovery projection. In particular this
+  # must not read configuration, code, parameter nodes or metric records.
+  agree <- !is.na(out$config_binding) & nzchar(out$config_binding) & !is.na(out$config_snapshot_id) & !is.na(out$config_snapshot_hash) &
+    out$config_snapshot_id == out$snapshot_id & out$config_snapshot_hash == out$snapshot_hash
+  out$snapshot_evidence_invalid <- !agree | ifelse(out$snapshot_source == "external", NA,
+    is.na(out$header_status) | out$header_status != "SEALED" |
+    is.na(out$header_root) | out$header_root != out$snapshot_hash)
   canonical_cols <- c(canonical_cols, "snapshot_source", "snapshot_evidence_invalid")
   out$archived[is.na(out$archived)] <- FALSE
   out$n_trades <- rep(0L, nrow(out))
@@ -172,9 +169,9 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
     prov_cols <- c(
       "run_id", "reproducibility_level", "strategy_type",
       "strategy_source_hash", "strategy_source_capture_method",
-      "strategy_params_hash", "schedule_json",
-      "schedule_hash", "ledgr_version",
-      "R_version", "dependency_versions_json"
+      "strategy_params_hash", "schedule_type", "schedule_version", "schedule_day",
+      "schedule_text", "schedule_dates", "schedule_hash", "ledgr_version",
+      "R_version", "versions_binding"
     )
     provenance <- DBI::dbGetQuery(
       con,
@@ -206,16 +203,17 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
       out[[col]] <- telemetry[[col]][telem_idx]
     }
 
-    equity <- DBI::dbGetQuery(
-      con,
-      sprintf(
-        ledgr_sql(con, "SELECT run_id, ts_utc, equity FROM {run}equity_curve WHERE run_id IN (%s) ORDER BY run_id, ts_utc", format = TRUE),
-        run_id_sql
-      )
-    )
-    if (nrow(equity) > 0L) {
-      equity_stats <- ledgr_run_store_equity_stats(equity, run_ids)
-      eq_idx <- match(as.character(out$run_id), as.character(equity_stats$run_id))
+    # Return one row per run, including for long equity histories.
+    equity_stats <- DBI::dbGetQuery(con, sprintf(ledgr_sql(con, paste(
+      "WITH curve AS (SELECT run_id, ts_utc, equity, max(equity) OVER",
+      "(PARTITION BY run_id ORDER BY ts_utc ROWS UNBOUNDED PRECEDING) AS peak",
+      "FROM {run}equity_curve WHERE run_id IN (%s))",
+      "SELECT run_id, first(equity ORDER BY ts_utc) AS first_equity,",
+      "last(equity ORDER BY ts_utc) AS final_equity,",
+      "min(equity / nullif(peak, 0) - 1) AS max_drawdown FROM curve GROUP BY run_id"
+    ), format = TRUE), run_id_sql))
+    if (nrow(equity_stats) > 0L) {
+      eq_idx <- match(out$run_id, equity_stats$run_id)
       out$final_equity <- equity_stats$final_equity[eq_idx]
       out$max_drawdown <- equity_stats$max_drawdown[eq_idx]
       out$total_return <- ifelse(
@@ -245,66 +243,6 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
   }
   out <- out[, canonical_cols, drop = FALSE]
   tibble::as_tibble(out)
-}
-
-ledgr_run_store_equity_stats <- function(equity, run_ids) {
-  run_key <- as.character(equity$run_id)
-  row_groups <- split(
-    seq_len(nrow(equity)),
-    factor(run_key, levels = run_ids),
-    drop = FALSE
-  )
-  first_equity <- rep(NA_real_, length(run_ids))
-  final_equity <- rep(NA_real_, length(run_ids))
-  max_drawdown <- rep(NA_real_, length(run_ids))
-  for (i in seq_along(run_ids)) {
-    eq <- as.numeric(equity$equity[row_groups[[i]]])
-    if (length(eq) == 0L) next
-    running_max <- cummax(eq)
-    drawdown <- ifelse(
-      is.na(running_max) | running_max == 0,
-      NA_real_,
-      eq / running_max - 1
-    )
-    first_equity[[i]] <- eq[[1L]]
-    final_equity[[i]] <- eq[[length(eq)]]
-    max_drawdown[[i]] <- suppressWarnings(min(drawdown, na.rm = TRUE))
-  }
-  max_drawdown[is.infinite(max_drawdown)] <- NA_real_
-  data.frame(
-    run_id = run_ids,
-    first_equity = first_equity,
-    final_equity = final_equity,
-    max_drawdown = max_drawdown
-  )
-}
-
-ledgr_run_store_config_feature_set_hash <- function(cfg) {
-  if (!is.list(cfg) || !is.list(cfg$features)) return(NA_character_)
-  value <- cfg$features$feature_set_hash
-  if (is.character(value) && length(value) == 1L && !is.na(value) && nzchar(value)) {
-    return(value)
-  }
-  NA_character_
-}
-
-ledgr_run_store_config_risk_chain_hash <- function(config_json) {
-  # Read-time projection from the committed current config. Malformed or
-  # unavailable config evidence remains visibly absent to this result reader.
-  if (is.null(config_json) || length(config_json) != 1L ||
-      is.na(config_json) || !nzchar(config_json)) {
-    return(NA_character_)
-  }
-  cfg <- tryCatch(
-    ledgr_json_read_config(config_json),
-    error = function(e) NULL
-  )
-  if (!is.list(cfg) || !is.list(cfg$risk_chain)) return(NA_character_)
-  value <- cfg$risk_chain$risk_chain_hash
-  if (is.character(value) && length(value) == 1L && !is.na(value) && nzchar(value)) {
-    return(value)
-  }
-  NA_character_
 }
 
 ledgr_run_store_format_ts <- function(x) {
@@ -487,7 +425,7 @@ ledgr_compare_runs_select <- function(rows,
                                       metric_stats = NULL,
                                       metric_context = NULL) {
   out <- rows
-  timing <- lapply(out$config_json, ledgr_execution_timing_from_json)
+  timing <- lapply(seq_len(nrow(out)), function(i) ledgr_run_header_timing(out, i))
   out$execution_timing_version <- vapply(
     timing,
     function(x) as.integer(x$execution_timing_version),
@@ -601,21 +539,20 @@ ledgr_print_curated_tibble <- function(title,
   invisible(x)
 }
 
-ledgr_run_info_from_row <- function(row, db_path) {
+ledgr_run_info_from_row <- function(row, db_path, cfg) {
   if (nrow(row) != 1L) {
     rlang::abort("`row` must contain exactly one run.", class = "ledgr_internal_error")
   }
-  info <- as.list(row[1, , drop = TRUE])
-  info$risk_chain_hash <- ledgr_run_store_config_risk_chain_hash(info$config_json)
-  timing <- ledgr_execution_timing_from_json(info$config_json)
+  info <- as.list(row[setdiff(names(row), ledgr_run_private_fields)])
+  info$risk_chain_hash <- cfg$risk_chain$risk_chain_hash
+  timing <- ledgr_run_header_timing(row, 1L)
+  if (!identical(timing, ledgr_execution_timing_provenance(cfg))) {
+    timing <- ledgr_execution_timing_provenance(NULL)
+  }
   info$execution_timing_version <- timing$execution_timing_version
   info$execution_timing_convention <- timing$execution_timing_convention
   info$execution_timing_source <- timing$execution_timing_source
-  info$strategy_schedule <- ledgr_strategy_schedule_from_record(
-    info$schedule_json,
-    info$schedule_hash,
-    info$config_json
-  )
+  info["strategy_schedule"] <- list(ledgr_strategy_schedule_from_record(row, cfg))
   if (!is.null(info$strategy_schedule) &&
       info$status %in% c("DONE", "INCOMPLETE")) {
     counts <- ledgr_strategy_schedule_counts(
@@ -889,19 +826,23 @@ ledgr_run_list <- function(snapshot, include_archived = FALSE) {
   opened <- ledgr_run_store_open(db_path)
   on.exit(ledgr_run_store_close(opened), add = TRUE)
   out <- ledgr_run_store_fetch(opened$con, include_archived = include_archived, snapshot_id = snapshot_id)
-  out$schedule_evidence_invalid <- vapply(seq_len(nrow(out)), function(i) {
-    tryCatch({
-      schedule <- ledgr_strategy_schedule_from_record(
-        out$schedule_json[[i]], out$schedule_hash[[i]], out$config_json[[i]]
-      )
+  schedules <- vector("list", nrow(out))
+  invalid <- logical(nrow(out))
+  for (i in seq_len(nrow(out))) {
+    schedules[i] <- list(tryCatch({
+      schedule <- ledgr_run_schedule_read(out, i)
       if (!is.null(schedule) && out$status[[i]] %in% c("DONE", "INCOMPLETE")) {
         ledgr_strategy_schedule_counts(out$decision_pulse_count[[i]], out$scheduled_skip_count[[i]])
       }
-      FALSE
-    }, ledgr_schedule_identity_mismatch = function(cnd) TRUE)
-  }, logical(1))
-  detail_cols <- c("config_json", "dependency_versions_json")
-  out <- out[setdiff(names(out), detail_cols)]
+      schedule
+    }, ledgr_schedule_identity_mismatch = function(cnd) {
+      invalid[[i]] <<- TRUE
+      NULL
+    }))
+  }
+  out$strategy_schedule <- schedules
+  out$schedule_evidence_invalid <- invalid
+  out <- out[setdiff(names(out), ledgr_run_private_fields)]
   completion <- ledgr_run_completion_info_many(opened$con, out$run_id)
   out$completion_evidence_available <- vapply(
     completion, `[[`, logical(1), "completion_evidence_available"
@@ -1040,12 +981,19 @@ ledgr_run_info <- function(snapshot, run_id) {
   }
 
   fields <- c("snapshot_source", "snapshot_evidence_invalid")
-  info <- ledgr_run_info_from_row(row[setdiff(names(row), fields)], db_path)
-  cfg <- ledgr_json_read_config(info$config_json)
-  info$config <- ledgr_run_parameters(opened$con, run_id, cfg)
+  if (!ledgr_binding_text(row$config_binding)) ledgr_run_schedule_read(row)
+  detail <- ledgr_run_detail(opened$con, row)
+  cfg <- detail$cfg
+  info <- ledgr_run_info_from_row(row[setdiff(names(row), fields)], db_path, cfg)
+  if (!identical(row$feature_set_hash, cfg$features$feature_set_hash)) {
+    rlang::abort("Stored feature set disagrees with configuration.", class = "ledgr_invalid_run")
+  }
+  info$config <- ledgr_run_research_config(ledgr_run_parameters(opened$con, run_id, cfg))
   if (!identical(info$strategy_params_hash, info$config$strategy_params_hash)) ledgr_strategy_mismatch()
+  ledgr_run_config_check(info$config, info$config_hash)
   info$params <- info$config$params
-  info$config_json <- NULL
+  info$dependency_versions <- detail$versions
+  if (info$status %in% c("DONE", "INCOMPLETE")) ledgr_run_check_fields(opened$con, run_id, cfg)
   info$promotion_context <- ledgr_fetch_promotion_context(opened$con, run_id)
   info[fields] <- as.list(row[fields])
   ledgr_diagnostic_discovery_summary(opened$con, run_id)
@@ -1171,10 +1119,11 @@ ledgr_run_open <- function(snapshot, run_id) {
   row <- DBI::dbGetQuery(
     opened$con,
     paste(
-      "SELECT r.run_id, r.status, r.config_json, p.strategy_params_hash, p.schedule_json, p.schedule_hash,",
-      "p.strategy_source, p.strategy_source_hash, p.strategy_identity_json,",
+      "SELECT r.run_id, r.status, r.config_binding, r.config_hash, r.config_schedule_hash, p.strategy_params_hash,",
+      "p.schedule_type, p.schedule_version, p.schedule_day, p.schedule_text, p.schedule_dates, p.schedule_hash,",
+      "p.strategy_source, p.strategy_source_hash, p.identity_binding, p.versions_binding, p.R_version, p.ledgr_version,",
       "p.strategy_type, p.strategy_source_capture_method, p.reproducibility_level,",
-      "r.snapshot_id, r.snapshot_hash, r.snapshot_source, r.snapshot_locator,",
+      "r.snapshot_id, r.snapshot_hash, r.snapshot_source, r.snapshot_locator, r.config_snapshot_id, r.config_snapshot_hash,",
       "t.decision_pulse_count, t.scheduled_skip_count",
       ledgr_sql(opened$con, "FROM {run}runs r"),
       ledgr_sql(opened$con, "LEFT JOIN {run}run_provenance p ON p.run_id = r.run_id"),
@@ -1193,25 +1142,13 @@ ledgr_run_open <- function(snapshot, run_id) {
       class = "ledgr_run_not_complete"
     )
   }
-  config_json <- row$config_json[[1]]
-  if (is.null(config_json) || is.na(config_json) || !nzchar(config_json)) {
-    rlang::abort(sprintf("Run '%s' has no stored config_json and cannot be reopened.", run_id), class = "ledgr_invalid_run")
-  }
-
-  cfg <- tryCatch(
-    ledgr_json_read_config(config_json),
-    error = function(e) {
-      rlang::abort(sprintf("Run '%s' has invalid config_json and cannot be reopened.", run_id), class = "ledgr_invalid_run", parent = e)
-    }
-  )
+  detail <- ledgr_run_detail(opened$con, row, source = TRUE)
+  cfg <- detail$cfg
+  row <- detail$row
   if (identical(cfg$strategy$id, "functional") || identical(row$strategy_type[[1L]], "functional")) {
     ledgr_strategy_run_evidence(row, cfg)
   }
-  stored_schedule <- ledgr_strategy_schedule_from_record(
-    row$schedule_json[[1]],
-    row$schedule_hash[[1]],
-    cfg
-  )
+  stored_schedule <- ledgr_strategy_schedule_from_record(row, cfg)
   if (!is.null(stored_schedule)) {
     ledgr_strategy_schedule_counts(
       row$decision_pulse_count[[1]],
@@ -1223,9 +1160,6 @@ ledgr_run_open <- function(snapshot, run_id) {
   if (!identical(row$strategy_params_hash[[1L]], cfg$strategy_params_hash)) ledgr_strategy_mismatch()
   cfg$db_path <- ledgr_store_path(opened$con)
   cfg$data$snapshot_db_path <- if (record$kind == "external") record$locator else cfg$db_path
-  if (is.list(cfg$alias_map_order) && length(cfg$alias_map_order) == 0L) {
-    cfg$alias_map_order <- character()
-  }
   required_config_fields <- c(
     "db_path", "engine", "universe", "backtest", "timing_model",
     "cost_model", "risk_chain", "corporate_actions", "strategy"
@@ -1234,7 +1168,7 @@ ledgr_run_open <- function(snapshot, run_id) {
   if (length(missing_config_fields) > 0L) {
     rlang::abort(
       sprintf(
-        "Run '%s' has incomplete config_json and cannot be reopened. Use ledgr_run_info() to inspect available metadata.",
+        "Run '%s' has incomplete configuration and cannot be reopened. Use ledgr_run_info() to inspect available metadata.",
         run_id
       ),
       class = "ledgr_invalid_run"
@@ -1244,9 +1178,11 @@ ledgr_run_open <- function(snapshot, run_id) {
   tryCatch(
     validate_ledgr_config(cfg),
     error = function(e) {
-      rlang::abort(sprintf("Run '%s' has invalid config_json and cannot be reopened.", run_id), class = "ledgr_invalid_run", parent = e)
+      rlang::abort(sprintf("Run '%s' has invalid configuration and cannot be reopened.", run_id), class = "ledgr_invalid_run", parent = e)
     }
   )
+  ledgr_run_config_check(cfg, row$config_hash)
+  ledgr_run_check_fields(opened$con, run_id, cfg)
   if (identical(status, "DONE")) ledgr_check_embedded_header(opened$con, record)
   if (identical(status, "INCOMPLETE")) {
     if (!ledgr_availability_config_active(cfg)) {

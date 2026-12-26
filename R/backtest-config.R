@@ -127,9 +127,9 @@ ledgr_config <- function(snapshot,
                          alias_identity_map = NULL,
                          timing_model = ledgr_timing_next_open(),
                          cost_model_hash = NULL,
-                         cost_plan_json = NULL,
+                         cost_plan = NULL,
                          risk_chain_hash = NULL,
-                         risk_plan_json = NULL,
+                         risk_plan = NULL,
                          db_path = NULL,
                          control = list(),
                          run_id = NULL,
@@ -181,10 +181,10 @@ ledgr_config <- function(snapshot,
   force(snapshot_hash)
 
   timing_model <- ledgr_experiment_normalize_timing_model(timing_model)
-  cost_identity <- ledgr_config_cost_identity(cost_model_hash, cost_plan_json)
-  risk_identity <- ledgr_config_risk_identity(risk_chain_hash, risk_plan_json)
+  cost_identity <- ledgr_config_cost_identity(cost_model_hash, cost_plan)
+  risk_identity <- ledgr_config_risk_identity(risk_chain_hash, risk_plan)
 
-  alias_map_info <- ledgr_alias_map_storage(alias_map, identity_map = alias_identity_map)
+  alias_map_info <- ledgr_alias_map_storage(alias_map, identity_map = alias_identity_map, encode = FALSE)
   strat <- ledgr_strategy_spec(strategy, admission)
   if (!is.null(strat$strategy_schedule) && !isTRUE(availability$active)) {
     ledgr_schedule_abort(
@@ -233,11 +233,11 @@ ledgr_config <- function(snapshot,
     ),
     cost_model = list(
       cost_model_hash = cost_identity$cost_model_hash,
-      cost_plan_json = cost_identity$cost_plan_json
+      cost_plan = cost_identity$cost_plan
     ),
     risk_chain = list(
       risk_chain_hash = risk_identity$risk_chain_hash,
-      risk_plan_json = risk_identity$risk_plan_json
+      risk_plan = risk_identity$risk_plan
     ),
     features = if (length(features) > 0) {
       defs <- lapply(features, function(feat) {
@@ -251,15 +251,15 @@ ledgr_config <- function(snapshot,
             stable_after = feat$stable_after,
             fingerprint = ledgr_indicator_fingerprint(feat, params_hash)
           )
+          declarations <- ledgr_feature_def_declarations(feat)
+          def$required_fields <- declarations$required_fields
           if (isTRUE(availability$active)) {
             # Only calculation-affecting declarations enter the stored
             # definition and therefore config identity.
-            declarations <- ledgr_feature_def_declarations(feat)
             if (!is.null(declarations$gap_contract)) {
               def$gap_contract <- declarations$gap_contract
             }
             def$history_class <- declarations$history_class
-            def$required_fields <- declarations$required_fields
             def$input_carry <- declarations$input_carry
             def$tolerance <- declarations$tolerance
             def$fingerprint <- ledgr_active_feature_fingerprint(def)
@@ -290,7 +290,8 @@ ledgr_config <- function(snapshot,
     strategy_params_hash = ledgr_parameter_hash(strategy_params, "strategy"),
     feature_params = feature_params,
     feature_params_hash = ledgr_parameter_hash(feature_params, "feature"),
-    alias_map_json = alias_map_info$alias_map_json,
+    alias_map = alias_map_info$alias_map,
+    alias_identity_map = alias_map_info$alias_identity_map,
     alias_map_hash = alias_map_info$alias_map_hash,
     alias_map_version = alias_map_info$alias_map_version,
     alias_map_order = alias_map_info$alias_map_order,
@@ -342,43 +343,35 @@ ledgr_config <- function(snapshot,
   config
 }
 
-ledgr_config_cost_identity <- function(cost_model_hash = NULL, cost_plan_json = NULL) {
-  if (is.null(cost_model_hash) || is.null(cost_plan_json)) {
-    rlang::abort("`cost_model_hash` and `cost_plan_json` are required.", class = "ledgr_invalid_args")
+ledgr_config_cost_identity <- function(cost_model_hash = NULL, cost_plan = NULL) {
+  if (is.null(cost_model_hash) || is.null(cost_plan)) {
+    rlang::abort("`cost_model_hash` and `cost_plan` are required.", class = "ledgr_invalid_args")
   }
   if (!is.character(cost_model_hash) || length(cost_model_hash) != 1L ||
       is.na(cost_model_hash) || !grepl("^[0-9a-f]{64}$", cost_model_hash)) {
     rlang::abort("`cost_model_hash` must be NULL or a 64-character lowercase hex string.", class = "ledgr_invalid_args")
   }
-  if (!is.character(cost_plan_json) || length(cost_plan_json) != 1L ||
-      is.na(cost_plan_json) || !nzchar(cost_plan_json)) {
-    rlang::abort("`cost_plan_json` must be NULL or a non-empty character scalar.", class = "ledgr_invalid_args")
-  }
   list(
     cost_model_hash = cost_model_hash,
-    cost_plan_json = cost_plan_json
+    cost_plan = cost_plan
   )
 }
 
-ledgr_config_risk_identity <- function(risk_chain_hash = NULL, risk_plan_json = NULL) {
-  if (is.null(risk_chain_hash) && is.null(risk_plan_json)) {
+ledgr_config_risk_identity <- function(risk_chain_hash = NULL, risk_plan = NULL) {
+  if (is.null(risk_chain_hash) && is.null(risk_plan)) {
     risk_chain_hash <- ledgr_risk_chain_hash(ledgr_risk_none())
-    risk_plan_json <- ledgr_risk_plan_json(ledgr_risk_none())
+    risk_plan <- ledgr_risk_plan_payload(ledgr_risk_none())
   }
-  if (is.null(risk_chain_hash) || is.null(risk_plan_json)) {
-    rlang::abort("`risk_chain_hash` and `risk_plan_json` must be supplied together.", class = "ledgr_invalid_args")
+  if (is.null(risk_chain_hash) || is.null(risk_plan)) {
+    rlang::abort("`risk_chain_hash` and `risk_plan` must be supplied together.", class = "ledgr_invalid_args")
   }
   if (!is.character(risk_chain_hash) || length(risk_chain_hash) != 1L ||
       is.na(risk_chain_hash) || !grepl("^[0-9a-f]{64}$", risk_chain_hash)) {
     rlang::abort("`risk_chain_hash` must be a 64-character lowercase hex string.", class = "ledgr_invalid_args")
   }
-  if (!is.character(risk_plan_json) || length(risk_plan_json) != 1L ||
-      is.na(risk_plan_json) || !nzchar(risk_plan_json)) {
-    rlang::abort("`risk_plan_json` must be a non-empty character scalar.", class = "ledgr_invalid_args")
-  }
   list(
     risk_chain_hash = risk_chain_hash,
-    risk_plan_json = risk_plan_json
+    risk_plan = risk_plan
   )
 }
 
@@ -434,7 +427,7 @@ ledgr_config_normalize_opening <- function(opening, initial_cash) {
 print.ledgr_config <- function(x, ...) {
   cat("ledgr_config\n")
   cat("============\n")
-  cat("Database:    ", x$db_path, "\n", sep = "")
+  if (!is.null(x$db_path)) cat("Database:    ", x$db_path, "\n", sep = "")
   snapshot_id <- if (is.list(x$data) && !is.null(x$data$snapshot_id)) x$data$snapshot_id else NA_character_
   cat("Snapshot ID: ", snapshot_id, "\n", sep = "")
   cat("Universe:    ", paste(x$universe$instrument_ids, collapse = ", "), "\n", sep = "")

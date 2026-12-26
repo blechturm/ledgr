@@ -213,7 +213,7 @@ test_that("the config validator names each missing or invalid field and refuses 
   refuses(c("engine", "tz"), "Europe/Vienna", "engine.tz")
   refuses(c("engine", "seed"), 1.2, "engine.seed")
   refuses(c("cost_model", "cost_model_hash"), "not-a-hash", "cost_model.cost_model_hash")
-  refuses(c("cost_model", "cost_plan_json"), "{}", "cost_model.cost_model_hash")
+  refuses(c("cost_model", "cost_plan"), "{}", "cost_model.cost_model_hash")
   refuses(c("timing_model", "type_id"), "market", "timing_model.type_id")
   refuses(c("backtest", "pulse"), "INTRADAY", "backtest.pulse")
   # The causal-history identity is required, never inferred.

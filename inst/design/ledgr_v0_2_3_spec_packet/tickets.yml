@@ -13754,11 +13754,14 @@ workstreams:
   - id: 103
     name: "Bind and restore native run evidence"
     cut: 55
-    status: "pending"
+    status: "complete"
     depends_on_workstream: 102
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3405, before WS104", reason: "Challenge the identity projection, shared components, interrupted publication and copied-run answers before changing diagnostics."}
-    review_result: "Pending"
+    review_result: >-
+      [Independent Type 1 review](ws103_close_review.md) requested corrections.
+      Fresh Claude CLI Fable at high effort passed F1-F6 on focused review.
+      Codex accepted the framing, both responses and WS103 under delegation.
   - id: 104
     name: "Publish typed diagnostics and separate reconciliation"
     cut: 55
@@ -26964,7 +26967,7 @@ tickets:
   - id: "LDG-3404"
     title: "Move shared identity projections and native research records"
     workstream: 103
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3403"]
@@ -27022,11 +27025,16 @@ tickets:
         sealed encodings at their existing boundary. Keep unmoved experiment
         owners readable under their current sole writer until their switch.
         No new text bridge. Validate workers consume parent identities.
-    evidence: []
+    evidence:
+      - "[Selection and copy controls](cut55_baseline.md#ws103-installed-comparisons) passed on installed arms. Both strict and near optima held. Exact ties selected k=1 then 3, with identical per-pair results through fallback. [Runner](../../../dev/identity/selection-keys.R)."
+      - "[XDR checks](../../../tests/testthat/test-native-run-record.R) pin ordered bytes, types, explicit absence, component and candidate/session envelopes. Four stale markers refused. Rule 5 roots, seeds and worker answers held. NEWS and walk-forward help disclose the tie consequence."
+      - "[Component tests](../../../tests/testthat/test-strategy-provenance.R), composition, feature identity, cost and risk topics passed with the installed build."
+      - "[Header verification](../../../R/walk-forward-identity.R) shares the projection and uses recorded versions. [Lifecycle tests](../../../tests/testthat/test-walk-forward-fold-lifecycle.R) passed."
+      - "[Snapshot controls](../../../tests/testthat/test-snapshot-identity-and-verification.R) and event staging with parallel sweeps passed. The [interim plan probe](ws103_close_review.md) exercised both kinds of fee and risk binding."
   - id: "LDG-3405"
     title: "Publish, discover and reconstruct typed runs and provenance"
     workstream: 103
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3404"]
@@ -27065,7 +27073,10 @@ tickets:
         cost and risk parameters and helper source. No strategy, feature or
         helper execution on inspection. Prove no read changes file bytes,
         leaks a connection or consults the original path.
-    evidence: []
+    evidence:
+      - "[Run records](../../../R/run-record.R), [catalogue](../../../tests/testthat/fixtures/persistence-current-format/PROVENANCE.md) and [copied-run controls](../../../tests/testthat/test-native-run-record.R) cover ordered fields, detached paths, damaged bindings, unchanged bytes and payload-free listing."
+      - "[Close probes](ws103_close_review.md) cover publication, recovery, calculated metrics and promotions. The 31-topic installed debug-on pass preceded review fixes. Targeted installed reruns followed. [End-to-end observations](cut55_baseline.md#ws103-installed-comparisons) retain the measured read costs."
+      - "[Recovery](../../../tests/testthat/test-state-reconstruction.R) preserved all stored rows on damaged versions, fields and context. [Copied handles](../../../tests/testthat/test-native-run-record.R) verified portability after moving the original."
   - id: "LDG-3406"
     title: "Replace hot-path diagnostic text without changing logical rows"
     workstream: 104

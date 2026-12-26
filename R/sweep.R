@@ -403,7 +403,7 @@ ledgr_sweep_impl <- function(exp,
   attr(out, "strategy_hash") <- strategy_hash
   attr(out, "strategy_identity") <- admission$identity
   attr(out, "strategy_source") <- admission$source
-  attr(out, "strategy_identity_json") <- admission$json
+  attr(out, "strategy_identity_json") <- ledgr_json_write_canonical_v2(admission$evidence)
   strategy_schedule <- ledgr_strategy_schedule_declaration(exp$strategy)
   if (!is.null(strategy_schedule)) {
     attr(out, "strategy_schedule") <- strategy_schedule
@@ -428,9 +428,9 @@ ledgr_sweep_impl <- function(exp,
   attr(out, "metric_context_hash") <- ledgr_metric_context_hash(metric_context)
   attr(out, "metric_context_version") <- as.integer(metric_context$metric_context_version)
   attr(out, "cost_model_hash") <- exp$cost_model_hash %||% NULL
-  attr(out, "cost_plan_json") <- exp$cost_plan_json %||% NULL
+  attr(out, "cost_plan_json") <- ledgr_cost_plan_json(exp$cost_model)
   attr(out, "risk_chain_hash") <- exp$risk_chain_hash %||% ledgr_risk_chain_hash(exp$risk_chain %||% ledgr_risk_none())
-  attr(out, "risk_plan_json") <- exp$risk_plan_json %||% ledgr_risk_plan_json(exp$risk_chain %||% ledgr_risk_none())
+  attr(out, "risk_plan_json") <- ledgr_risk_plan_json(exp$risk_chain)
   attr(out, "sweep_retention") <- retain
   if (identical(retain$returns, "completed")) {
     attr(out, "sweep_returns") <- ledgr_sweep_collect_retained_returns(results, sweep_id)
@@ -645,6 +645,8 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
   }
   ledgr_candidate_strategy_check(candidate)
   ledgr_candidate_validate_seed_rule(candidate)
+  cost <- ledgr_candidate_cost_identity(candidate)
+  risk <- ledgr_candidate_risk_identity(candidate)
   schedule_identity <- provenance[c(
     "strategy_schedule", "schedule_hash",
     "resolved_schedule", "resolved_schedule_hash"
@@ -687,14 +689,8 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
         alias_map_hash = provenance$alias_map_hash %||% NULL,
         alias_map_version = provenance$alias_map_version %||% NULL
       ),
-      cost = list(
-        cost_model_hash = provenance$cost_model_hash %||% meta$cost_model_hash %||% NULL,
-        cost_plan_json = provenance$cost_plan_json %||% meta$cost_plan_json %||% NULL
-      ),
-      risk = list(
-        risk_chain_hash = provenance$risk_chain_hash %||% meta$risk_chain_hash %||% NULL,
-        risk_plan_json = provenance$risk_plan_json %||% meta$risk_plan_json %||% NULL
-      ),
+      cost = list(cost_model_hash = cost$cost_model_hash, cost_plan = cost$cost_plan),
+      risk = list(risk_chain_hash = risk$risk_chain_hash, risk_plan = risk$risk_plan),
       engine = list(
         feature_engine_version = meta$feature_engine_version %||% ledgr_feature_engine_version(),
         provenance_version = provenance$provenance_version %||% NULL
@@ -1068,6 +1064,9 @@ ledgr_candidate_sweep_meta <- function(results, is_sweep_results) {
     "metric_context_hash", "metric_context_version", "risk_chain_hash", "risk_plan_json",
     "execution_assumptions"
   )
+  if (identical(attr(results, "evaluation_scope"), "walk_forward")) {
+    keys[keys == "risk_plan_json"] <- "risk_plan"
+  }
   optional_keys <- c("strategy_schedule", "strategy_schedule_hash")
   keys <- keys[
     !keys %in% optional_keys |
@@ -1080,7 +1079,7 @@ ledgr_promote_experiment_with_candidate_risk <- function(exp, candidate) {
   risk_identity <- ledgr_candidate_risk_identity(candidate)
   exp$risk_chain <- risk_identity$risk_chain
   exp$risk_chain_hash <- risk_identity$risk_chain_hash
-  exp$risk_plan_json <- risk_identity$risk_plan_json
+  exp$risk_plan <- ledgr_risk_plan_payload(risk_identity$risk_chain)
   exp
 }
 
@@ -1106,132 +1105,46 @@ ledgr_promote_experiment_with_candidate_cost <- function(exp, candidate) {
   cost_identity <- ledgr_candidate_cost_identity(candidate)
   exp$cost_model <- cost_identity$cost_model
   exp$cost_model_hash <- cost_identity$cost_model_hash
-  exp$cost_plan_json <- cost_identity$cost_plan_json
+  exp$cost_plan <- ledgr_cost_model_payload(cost_identity$cost_model)
   exp
 }
 
+# A linked candidate takes its native plans directly from the selected
+# run. Only the saved sweep owner still carries its own text fields.
+ledgr_candidate_plan <- function(candidate, key) {
+  p <- candidate$provenance
+  if (identical(p$evaluation_scope, "walk_forward")) return(p[[key]])
+  field <- paste0(key, "_json")
+  ledgr_json_read_config(p[[field]] %||% candidate$sweep_meta[[field]])
+}
+
 ledgr_candidate_cost_identity <- function(candidate) {
-  provenance <- candidate$provenance
-  if (!is.list(provenance)) {
-    provenance <- list()
-  }
-  meta <- candidate$sweep_meta
-  if (!is.list(meta)) {
-    meta <- list()
-  }
-  row <- candidate$row
-  cost_model_hash <- provenance$cost_model_hash %||% meta$cost_model_hash %||% NULL
-  cost_plan_json <- provenance$cost_plan_json %||% meta$cost_plan_json %||% NULL
-  if (is.null(cost_model_hash) && is.data.frame(row) && "cost_model_hash" %in% names(row)) {
-    cost_model_hash <- as.character(row$cost_model_hash[[1]])
-  }
-  if (is.null(cost_model_hash) || is.null(cost_plan_json)) {
-    rlang::abort(
-      "Candidate cost_model_hash and cost_plan_json are required for promotion.",
-      class = c("ledgr_candidate_cost_identity_mismatch", "ledgr_invalid_args")
-    )
-  }
-  if (!is.character(cost_model_hash) || length(cost_model_hash) != 1L ||
-    is.na(cost_model_hash) || !grepl("^[0-9a-f]{64}$", cost_model_hash)) {
-    rlang::abort(
-      "Candidate cost_model_hash is missing or invalid.",
-      class = c("ledgr_candidate_cost_identity_mismatch", "ledgr_invalid_args")
-    )
-  }
-  if (!is.character(cost_plan_json) || length(cost_plan_json) != 1L ||
-    is.na(cost_plan_json) || !nzchar(cost_plan_json)) {
-    rlang::abort(
-      "Candidate cost_plan_json is missing or invalid.",
-      class = c("ledgr_candidate_cost_identity_mismatch", "ledgr_invalid_args")
-    )
-  }
-  cost_model <- tryCatch(
-    ledgr_cost_plan_reconstruct(cost_plan_json),
-    error = function(e) {
-      rlang::abort(
-        "Candidate cost_plan_json cannot be reconstructed.",
-        class = c("ledgr_candidate_cost_identity_mismatch", "ledgr_invalid_args"),
-        parent = e
-      )
-    }
-  )
-  # The stored cost_plan_json is the durable byte identity. Reconstructing a
-  # singleton cost model can normalize it to a chain-shaped runtime model, so
-  # validate by hashing the canonicalized stored bytes rather than the model.
-  canonical_plan <- as.character(canonical_json(cost_plan_json))
-  if (!identical(digest::digest(canonical_plan, algo = "sha256"), cost_model_hash)) {
-    rlang::abort(
-      "Candidate cost_model_hash does not match cost_plan_json.",
-      class = c("ledgr_candidate_cost_identity_mismatch", "ledgr_invalid_args")
-    )
-  }
-  list(
-    cost_model = cost_model,
-    cost_model_hash = cost_model_hash,
-    cost_plan_json = canonical_plan
-  )
+  hash <- candidate$provenance$cost_model_hash %||% candidate$sweep_meta$cost_model_hash %||%
+    candidate$row$cost_model_hash[[1L]]
+  invalid <- function(e = NULL) rlang::abort("Candidate cost plan disagrees with its identity.",
+    class = c("ledgr_candidate_cost_identity_mismatch", "ledgr_invalid_args"), parent = e)
+  tryCatch({
+    plan <- ledgr_candidate_plan(candidate, "cost_plan")
+    model <- ledgr_cost_model_from_payload(plan)
+    if (!plan$type_id %in% c("zero", "chain")) model <- ledgr_cost_step_from_payload(plan)
+    if (!identical(ledgr_record_hash("ledgr.cost", plan), hash) ||
+        !identical(ledgr_cost_model_hash(model), hash)) invalid()
+    list(cost_model = model, cost_model_hash = hash, cost_plan = ledgr_cost_model_payload(model))
+  }, error = invalid)
 }
 
 ledgr_candidate_risk_identity <- function(candidate) {
-  provenance <- candidate$provenance
-  if (!is.list(provenance)) {
-    provenance <- list()
-  }
-  meta <- candidate$sweep_meta
-  if (!is.list(meta)) {
-    meta <- list()
-  }
-  row <- candidate$row
-  risk_chain_hash <- provenance$risk_chain_hash %||% meta$risk_chain_hash %||% NULL
-  risk_plan_json <- provenance$risk_plan_json %||% meta$risk_plan_json %||% NULL
-  if (is.null(risk_chain_hash) && is.data.frame(row) && "risk_chain_hash" %in% names(row)) {
-    risk_chain_hash <- as.character(row$risk_chain_hash[[1]])
-  }
-  if (is.null(risk_chain_hash) && is.null(risk_plan_json)) {
-    risk_chain <- ledgr_risk_none()
-    return(list(
-      risk_chain = risk_chain,
-      risk_chain_hash = ledgr_risk_chain_hash(risk_chain),
-      risk_plan_json = ledgr_risk_plan_json(risk_chain)
-    ))
-  }
-  if (!is.character(risk_chain_hash) || length(risk_chain_hash) != 1L ||
-    is.na(risk_chain_hash) || !grepl("^[0-9a-f]{64}$", risk_chain_hash)) {
-    rlang::abort(
-      "Candidate risk_chain_hash is missing or invalid.",
-      class = c("ledgr_candidate_risk_identity_mismatch", "ledgr_invalid_args")
-    )
-  }
-  if (!is.character(risk_plan_json) || length(risk_plan_json) != 1L ||
-    is.na(risk_plan_json) || !nzchar(risk_plan_json)) {
-    rlang::abort(
-      "Candidate risk_plan_json is missing or invalid.",
-      class = c("ledgr_candidate_risk_identity_mismatch", "ledgr_invalid_args")
-    )
-  }
-  risk_chain <- tryCatch(
-    ledgr_risk_plan_reconstruct(risk_plan_json),
-    error = function(e) {
-      rlang::abort(
-        "Candidate risk_plan_json cannot be reconstructed.",
-        class = c("ledgr_candidate_risk_identity_mismatch", "ledgr_invalid_args"),
-        parent = e
-      )
-    }
-  )
-  canonical_plan <- ledgr_risk_plan_json(risk_chain)
-  if (!identical(canonical_plan, as.character(canonical_json(risk_plan_json))) ||
-    !identical(ledgr_risk_chain_hash(risk_chain), risk_chain_hash)) {
-    rlang::abort(
-      "Candidate risk_chain_hash does not match risk_plan_json.",
-      class = c("ledgr_candidate_risk_identity_mismatch", "ledgr_invalid_args")
-    )
-  }
-  list(
-    risk_chain = risk_chain,
-    risk_chain_hash = risk_chain_hash,
-    risk_plan_json = canonical_plan
-  )
+  hash <- candidate$provenance$risk_chain_hash %||% candidate$sweep_meta$risk_chain_hash %||%
+    candidate$row$risk_chain_hash[[1L]]
+  invalid <- function(e = NULL) rlang::abort("Candidate risk plan disagrees with its identity.",
+    class = c("ledgr_candidate_risk_identity_mismatch", "ledgr_invalid_args"), parent = e)
+  tryCatch({
+    plan <- ledgr_candidate_plan(candidate, "risk_plan")
+    chain <- ledgr_risk_model_from_payload(plan)
+    if (!identical(ledgr_record_hash("ledgr.risk", plan), hash) ||
+        !identical(ledgr_risk_chain_hash(chain), hash)) invalid()
+    list(risk_chain = chain, risk_chain_hash = hash, risk_plan = ledgr_risk_plan_payload(chain))
+  }, error = invalid)
 }
 
 ledgr_candidate_validate_same_snapshot <- function(exp, candidate) {
@@ -1298,7 +1211,7 @@ ledgr_generate_sweep_id <- function() {
     counter = .ledgr_sweep_id_state$counter,
     time = ledgr_normalize_ts_utc(Sys.time())
   )
-  paste0("sweep_", substr(digest::digest(canonical_json(payload), algo = "sha256"), 1L, 16L))
+  paste0("sweep_", substr(ledgr_record_hash("ledgr.sweep_id", payload), 1L, 16L))
 }
 
 ledgr_sweep_candidate_tasks <- function(exp,
@@ -1480,10 +1393,10 @@ ledgr_sweep_exp_payload <- function(exp) {
     position_fact_unknown_basis = exp$position_fact_unknown_basis %||% character(),
     timing_model = exp$timing_model,
     cost_model_hash = exp$cost_model_hash %||% NULL,
-    cost_plan_json = exp$cost_plan_json %||% NULL,
+    cost_plan_json = ledgr_cost_plan_json(exp$cost_model),
     risk_chain = risk_chain,
     risk_chain_hash = exp$risk_chain_hash %||% ledgr_risk_chain_hash(risk_chain),
-    risk_plan_json = exp$risk_plan_json %||% ledgr_risk_plan_json(risk_chain),
+    risk_plan_json = ledgr_risk_plan_json(risk_chain),
     availability = exp$availability %||% NULL,
     universe_rule = exp$universe_rule %||% NULL,
     valuation_policy = exp$valuation_policy %||% NULL,
@@ -1972,7 +1885,7 @@ ledgr_sweep_run_candidate <- function(exp,
       alias_map_hash = candidate_feature_row$alias_map_hash[[1]],
       alias_map_version = candidate_feature_row$alias_map_version[[1]],
       cost_model_hash = exp$cost_model_hash %||% NULL,
-      cost_plan_json = exp$cost_plan_json %||% NULL,
+      cost_plan_json = exp$cost_plan_json,
       risk_chain_hash = exp$risk_chain_hash,
       risk_plan_json = exp$risk_plan_json,
       master_seed = master_seed,

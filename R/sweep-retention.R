@@ -898,21 +898,11 @@ ledgr_return_panel_long_from_matrix <- function(matrix, labels, ts_utc, sweep_id
 }
 
 ledgr_return_panel_hash <- function(matrix, labels, value) {
-  payload <- list(
-    schema = "ledgr_return_panel_v1",
-    value = value,
-    candidate_ids = unname(colnames(matrix)),
-    labels = unname(as.character(labels)),
-    returns = unname(lapply(seq_len(nrow(matrix)), function(i) {
-      unname(lapply(as.numeric(matrix[i, ]), function(x) {
-        if (is.na(x)) {
-          return("NA_REAL")
-        }
-        x
-      }))
-    }))
-  )
-  digest::digest(canonical_json(payload), algo = "sha256")
+  ledgr_record_hash("ledgr.return_panel", list(
+    value = value, candidate_ids = unname(colnames(matrix)),
+    labels = unname(as.character(labels)), size = dim(matrix),
+    returns = as.double(matrix)
+  ), 2L)
 }
 
 ledgr_return_panel_validate <- function(x) {

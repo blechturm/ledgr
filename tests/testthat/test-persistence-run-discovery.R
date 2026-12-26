@@ -131,7 +131,7 @@ test_that("scheduled completed readers verify declarations and counts while unfi
   expect_identical(failed$error_msg, "original")
   expect_true(is.na(failed$decision_pulse_count))
   expect_identical(failed$strategy_schedule$type_id, "week_start")
-  DBI::dbExecute(con, "UPDATE run_provenance SET schedule_json = NULL WHERE run_id = 'scheduled'")
+  DBI::dbExecute(con, "UPDATE run_provenance SET schedule_type = NULL WHERE run_id = 'scheduled'")
   expect_error(ledgr::ledgr_run_info(snapshot, "scheduled"), class = "ledgr_schedule_identity_mismatch")
 })
 
@@ -166,14 +166,14 @@ test_that("inventories flag invalid schedules and print flagged IDs outside the 
   close(ledgr::ledgr_run_open(snapshot, "healthy"))
 
   DBI::dbExecute(con, "UPDATE run_telemetry SET scheduled_skip_count = 7 WHERE run_id = 'z-bad'")
-  DBI::dbExecute(con, "UPDATE run_provenance SET schedule_json = NULL, schedule_hash = NULL WHERE run_id = 'z-bad'")
+  DBI::dbExecute(con, "UPDATE run_provenance SET schedule_type = NULL, schedule_hash = NULL WHERE run_id = 'z-bad'")
   expect_identical(ledgr::ledgr_run_list(snapshot)$schedule_evidence_invalid, c(FALSE, FALSE, FALSE, TRUE))
   expect_error(ledgr::ledgr_run_info(snapshot, "z-bad"), class = "ledgr_schedule_identity_mismatch")
   expect_error(ledgr::ledgr_run_open(snapshot, "z-bad"), class = "ledgr_schedule_identity_mismatch")
 
   other <- unclass(ledgr::ledgr_schedule_month_start())
-  DBI::dbExecute(con, "UPDATE run_provenance SET schedule_json = ?, schedule_hash = ? WHERE run_id = 'z-bad'",
-    params = list(as.character(ledgr:::canonical_json(other)), ledgr:::ledgr_strategy_schedule_hash(other)))
+  DBI::dbExecute(con, "UPDATE run_provenance SET schedule_type = ?, schedule_hash = ? WHERE run_id = 'z-bad'",
+    params = list(other$type_id, ledgr:::ledgr_strategy_schedule_hash(other)))
   expect_identical(ledgr::ledgr_run_list(snapshot)$schedule_evidence_invalid, c(FALSE, FALSE, FALSE, TRUE))
   expect_error(ledgr::ledgr_run_info(snapshot, "z-bad"), "disagrees with the run configuration", fixed = TRUE,
     class = "ledgr_schedule_identity_mismatch")
@@ -271,9 +271,9 @@ test_that("inventory reports local disagreements and comparison refuses just the
   expect_identical(good$final_equity, c(1001, 1001))
   expect_identical(good$total_return, rep(1001 / 1000 - 1, 2L))
   expect_true(isTRUE(attr(good, "fill_timing_comparable")))
-  DBI::dbExecute(con, "UPDATE runs SET config_json = replace(config_json, 'study', 'other') WHERE run_id = 'bad-id'")
-  DBI::dbExecute(con, "UPDATE runs SET config_json = replace(config_json, snapshot_hash, 'wrong') WHERE run_id = 'bad-root'")
-  DBI::dbExecute(con, "UPDATE runs SET config_json = '{', status = 'FAILED' WHERE run_id = 'unreadable'")
+  DBI::dbExecute(con, "UPDATE runs SET config_snapshot_id = 'other' WHERE run_id = 'bad-id'")
+  DBI::dbExecute(con, "UPDATE runs SET config_snapshot_hash = 'wrong' WHERE run_id = 'bad-root'")
+  DBI::dbExecute(con, "UPDATE runs SET config_binding = '', status = 'FAILED' WHERE run_id = 'unreadable'")
   listed <- ledgr::ledgr_run_list(s)
   expect_identical(listed$run_id, c("bad-id", "bad-root", "ok", "unreadable"))
   expect_identical(listed$snapshot_source, rep("embedded", 4L))
@@ -304,7 +304,7 @@ test_that("inventory reports local disagreements and comparison refuses just the
   default <- ledgr::ledgr_run_compare(s)
   expect_identical(default$run_id, "ok")
   expect_equal(attr(default, "selection_counts")$failed, 1)
-  DBI::dbExecute(con, "UPDATE runs SET config_json = NULL WHERE run_id = 'unreadable'")
+  DBI::dbExecute(con, "UPDATE runs SET config_binding = NULL WHERE run_id = 'unreadable'")
   expect_identical(ledgr::ledgr_run_list(s)$snapshot_evidence_invalid, c(FALSE, TRUE))
 
   # A genuinely sealed replacement with the same ID and different prices.

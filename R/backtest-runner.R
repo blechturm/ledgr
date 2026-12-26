@@ -497,7 +497,7 @@ ledgr_run_fold_impl <- function(config,
 
   prepared_control <- ledgr_run_prepare_control(control)
   max_pulses <- prepared_control$max_pulses
-  cost_resolver <- ledgr_cost_resolver_from_plan_json(cfg$cost_model$cost_plan_json)
+  cost_resolver <- ledgr_cost_resolver_from_model(ledgr_cost_model_from_payload(cfg$cost_model$cost_plan))
 
   processed <- 0L
   # Run-level clocks only; sampled per-stage fold telemetry is retired (LR-27).
@@ -616,7 +616,7 @@ ledgr_run_fold_impl <- function(config,
     full_positions[matched_positions] <- as.numeric(current_positions[matched_positions])
   }
   state_env$current$positions <- full_positions
-  risk_chain <- ledgr_risk_plan_reconstruct(cfg$risk_chain$risk_plan_json)
+  risk_chain <- ledgr_risk_model_from_payload(cfg$risk_chain$risk_plan)
   risk_plan <- ledgr_risk_plan_compile(risk_chain, params = strategy_params)
   corporate_action_plan <- ledgr_corporate_action_plan(
     rows = corporate_action_rows,

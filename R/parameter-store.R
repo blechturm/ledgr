@@ -3,7 +3,7 @@
 ledgr_parameter_invalid <- function(kind, reason, cause = NULL) {
   parent <- if (kind %in% c("sweep", "sweep_indicator")) {
     "ledgr_sweep_schema_incompatible"
-  } else if (kind %in% c("run", "run_indicator")) {
+  } else if (kind %in% c("run", "run_indicator", "run_record")) {
     "ledgr_invalid_run"
   }
   rlang::abort(paste("Invalid stored parameter evidence.", reason),
@@ -31,7 +31,8 @@ ledgr_parameter_publication_error <- function(kind, reason) {
 
 ledgr_parameter_keys <- function(kind, id, member, role, fingerprint,
                                  refuse = ledgr_parameter_invalid) {
-  allowed <- switch(kind, run = , sweep = , promotion = c("strategy", "feature"),
+  allowed <- switch(kind, run_record = c("config", "context", "versions", "identity"),
+                    run = , sweep = , promotion = c("strategy", "feature"),
                     run_indicator = , sweep_indicator = "indicator")
   if (is.null(allowed) || !ledgr_binding_text(id) || !length(member) || !is.integer(member) ||
       !is.character(role) || !is.character(fingerprint) ||

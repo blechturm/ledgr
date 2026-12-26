@@ -113,8 +113,8 @@ test_that("run info, reopened summaries and comparisons disclose timing conventi
   # boundary, reads as an unknown convention and is never inferred.
   close(ledgr::ledgr_run(ledgr::ledgr_experiment(declared_snapshot, function(ctx, params) c(AAA = 2),
     opening = ledgr::ledgr_opening(cash = 1000), cost_model = ledgr::ledgr_cost_zero()), run_id = "other"))
-  DBI::dbExecute(ledgr:::get_connection(declared_snapshot), paste("UPDATE runs SET config_json = replace(config_json,",
-    "'\"execution_timing_version\":2', '\"execution_timing_version\":3') WHERE run_id = 'other'"))
+  DBI::dbExecute(ledgr:::get_connection(declared_snapshot),
+    "UPDATE runs SET execution_timing_version = 3 WHERE run_id = 'other'")
   expect_identical(ledgr::ledgr_run_info(declared_snapshot, "other")[timing],
     list(execution_timing_version = NA_integer_, execution_timing_convention = "unknown"))
   mixed <- ledgr::ledgr_run_compare(declared_snapshot)

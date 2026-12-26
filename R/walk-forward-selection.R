@@ -63,7 +63,7 @@ ledgr_selection_rule_payload <- function(rule) {
 }
 
 ledgr_selection_rule_hash <- function(rule) {
-  digest::digest(as.character(canonical_json(ledgr_selection_rule_payload(rule))), algo = "sha256")
+  ledgr_record_hash("ledgr.selection", ledgr_selection_rule_payload(rule))
 }
 
 ledgr_validate_selection_rule <- function(rule) {

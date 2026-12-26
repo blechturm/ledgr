@@ -1,5 +1,5 @@
 config_hash <- function(config) {
-  digest::digest(canonical_json(config_hash_payload(config)), algo = "sha256")
+  ledgr_record_hash("ledgr.execution", config_hash_payload(config), ledgr_identity_rule_version)
 }
 
 config_hash_payload <- function(config) {
@@ -19,7 +19,7 @@ config_hash_payload <- function(config) {
   }
   if (!is.list(config$risk_chain) ||
       is.null(config$risk_chain$risk_chain_hash) ||
-      is.null(config$risk_chain$risk_plan_json)) {
+      is.null(config$risk_chain$risk_plan)) {
     rlang::abort(
       "Config field risk_chain must contain current risk identity.",
       class = "ledgr_invalid_config"
@@ -32,7 +32,7 @@ config_hash_payload <- function(config) {
   payload$sweep_retention <- NULL
   if (is.list(payload$data)) {
     payload$data$snapshot_db_path <- NULL
-    # Rule 8 retains content-based snapshot identity
+    # Rule 9 retains content-based snapshot identity
     # from rule 4 and the unified canonical execution semantics of rule 5,
     # without the retired execution-mode and checkpoint fields (LR-12, LR-20).
     payload$data$snapshot_id <- NULL
@@ -48,6 +48,14 @@ config_hash_payload <- function(config) {
     payload$features$feature_set_hash <- NULL
   }
   if (is.list(payload$features) && is.list(payload$features$defs) && length(payload$features$defs) > 0L) {
+    # Dense preparation now records the field vector for verification.
+    # Its historical identity binds the base fingerprint only.
+    if (!isTRUE(payload$availability$active)) {
+      payload$features$defs <- lapply(payload$features$defs, function(def) {
+        def$required_fields <- NULL
+        def
+      })
+    }
     feature_ids <- vapply(payload$features$defs, function(def) {
       if (is.list(def) && is.character(def$id) && length(def$id) == 1L && !is.na(def$id)) {
         return(def$id)
@@ -61,6 +69,6 @@ config_hash_payload <- function(config) {
   payload
 }
 
-# Rule 8 binds constructed strategy, feature and definition fingerprints.
+# Rule 9 binds constructed strategy, feature and definition fingerprints.
 # Exact-price execution, snapshot content and the exclusions above remain.
-ledgr_identity_rule_version <- 8L
+ledgr_identity_rule_version <- 9L

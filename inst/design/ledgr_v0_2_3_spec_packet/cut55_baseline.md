@@ -255,3 +255,52 @@ An unmarked database containing a sentinel raised
 `ledgr_store_rebuild_required` with cause `missing_marker`. A newly
 initialized database validated. The entire persistence-current-format
 topic passed by the same test_dir invocation.
+
+## WS103 installed comparisons
+
+Use the [selection runner](../../../dev/identity/selection-keys.R) with
+two fresh R 4.6.1 processes, internal debug off, DuckDB 2.0.1 and UTC.
+Point R_LIBS to the 6f25eec9 installation first, then the WS103 build.
+Use the same empty output directory and pass old then new. This is a
+cross-version control, separate from the unchanged candidate seed rule.
+
+- Four training days, four test days, master seed 42. A strict annualized
+  return winner and a near winner (gap 9.126777111845286e-10) both selected
+  k = 2 in both installations. The eight finite equal Sharpe scores selected
+  k = 1 (340989ee...) then k = 3 (0baaf581...). Both were the first key
+  in radix order, also on the reversed grid. One versus three shares at
+  14 closed the first test at 1,000. The next training window had no
+  finite Sharpe. The previous pair carried one versus three shares to
+  1,003 versus 1,009. Each of the eight independent fixed-pair runs
+  matched across builds including seed, opening, ledger economics, fills,
+  decisions and equity through both folds. Each selected branch matched
+  its fixed pair. Run IDs and dependent event IDs are labels.
+- Reused the small store.R fixture with the old cross-version equality
+  loop separated from the same-build close and verified copy check.
+  Root 8e3ea9d9..., ledger, fills, equity and all 26 logical diagnostics
+  matched exactly. Only the feature identity changed in the explanation.
+  Sorted by fold, window, pair and metric, all 90 scores retained values,
+  pair fingerprints, status, completion and execution seed. Training labels
+  stayed fixed. Test labels are generated test IDs. Session, fold and
+  candidate keys and feature, alias, metric, cost and risk hashes changed.
+  Reopening the older schema-134 file refused the four changed markers
+  (execution, strategy, candidate, session), leaving its checksum intact.
+  A separate moved-run test checked the whole configuration and file
+  checksum with the original absent. Substituting volume for close refused.
+  Disabling the field check in a disposable process admitted that fault.
+- Debug-off observations in seconds on the same small book, four fresh
+  run IDs per installation. Warm medians for registration and execution,
+  repeat, info, open, trace and equity were 0.50/0.11/0.11/0.08/0.13/0.06
+  before and 0.57/0.18/0.13/0.11/0.19/0.06 after (run timed before close).
+  Both files occupied 20,197,376 bytes. Three separate owner reads took
+  0.92 s for 15 repetitions against 0.36 s grouped with identical results.
+  Batched detail reduced warm open from 0.17 to 0.11 s. These small,
+  concurrent observations expose residual setup and read costs for WS9.
+  They do not replace the integrated measurements in LDG-3413.
+- Seven shapes. No frame per node, run lookup by key, vectorized label
+  conversion, no per-row JSON for the moved owners, one bounded scan of
+  related detail roles, indexed definition matching, typed block appends.
+  The recursive visitor is for heterogeneous bounded records only.
+  Equity summaries now return one SQL row per run. Existing close-count
+  accounting replay remains in the inventory cost. No new FIFO algorithm,
+  pulse work, user callback or retained candidate history.

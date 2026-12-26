@@ -54,14 +54,6 @@ ledgr_execution_timing_provenance <- function(config) {
   unknown("unsupported_execution_timing_version")
 }
 
-ledgr_execution_timing_from_json <- function(config_json) {
-  if (is.null(config_json) || length(config_json) != 1L ||
-      is.na(config_json) || !nzchar(config_json)) {
-    return(ledgr_execution_timing_provenance(NULL))
-  }
-  config <- tryCatch(ledgr_json_read_config(config_json), error = function(e) NULL)
-  ledgr_execution_timing_provenance(config)
-}
 
 ledgr_execution_timing_require_current <- function(config) {
   if (!ledgr_availability_config_active(config)) return(invisible(TRUE))

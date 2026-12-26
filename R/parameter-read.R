@@ -129,8 +129,10 @@ ledgr_parameter_restore <- function(rows, counts, kind, role, fingerprint) {
     values[[i]] <- value
   }
   tryCatch(lapply(seq_along(roots), function(j) {
-    value <- ledgr_parameter_value(values[[roots[[j]]]], role[[j]])
-    hash <- ledgr_parameter_hex(ledgr_parameter_fingerprint(value, role[[j]]))
+    record <- kind == "run_record"
+    value <- ledgr_parameter_value(values[[roots[[j]]]], if (record) "indicator" else role[[j]])
+    hash <- if (record) ledgr_run_record_hash(value, role[[j]]) else
+      ledgr_parameter_hex(ledgr_parameter_fingerprint(value, role[[j]]))
     if (!identical(hash, fingerprint[[j]])) invalid()
     value
   }), ledgr_invalid_parameter_value = function(e) invalid())

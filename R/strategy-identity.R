@@ -1,6 +1,6 @@
 # Effective strategy identity (S3, S6). Only the parent stores readable
 # evidence. The nine fixed components travel with a selectable candidate.
-ledgr_strategy_identity_rule_version <- 1L
+ledgr_strategy_identity_rule_version <- 2L
 ledgr_strategy_binding_rule_version <- 1L
 ledgr_signal_mapping_rule_version <- 1L
 
@@ -35,18 +35,12 @@ ledgr_strategy_prepare <- function(strategy, helpers = list()) {
   }
 }
 
-# The component names and the two map key sets are in radix order.
-# Write this fixed shape directly with the canonical writer.
 ledgr_strategy_component <- function(value) {
-  digest::digest(ledgr_json_write_canonical_v2(list(
-    value = value, version = ledgr_strategy_identity_rule_version
-  )), algo = "sha256", serialize = FALSE)
+  ledgr_record_hash("ledgr.strategy_component", value, ledgr_strategy_identity_rule_version)
 }
 
 ledgr_strategy_digest <- function(components) {
-  digest::digest(ledgr_json_write_canonical_v2(list(
-    components = components, version = ledgr_strategy_identity_rule_version
-  )), algo = "sha256", serialize = FALSE)
+  ledgr_record_hash("ledgr.strategy", components, ledgr_strategy_identity_rule_version)
 }
 
 ledgr_strategy_identity <- function(record) {
@@ -83,8 +77,8 @@ ledgr_strategy_admit <- function(strategy, helpers = list()) {
     prepared$preflight[c("reachable", "unused", "problems", "helper_call")] <- NULL
   }
   method <- switch(record$kind, signal = "signal_strategy", composed_helpers = "composed_helpers", "deparse_function")
-  json <- ledgr_json_write_canonical_v2(list(capture_method = method,
-    identity = identity, record = record, tier = prepared$preflight$tier))
+  evidence <- list(capture_method = method, identity = identity, record = record,
+                   tier = prepared$preflight$tier)
   # Private rebuilding loses the bytecode of small sourced rules. Compile
   # only the executable, once, after recording its readable definition.
   if (record$kind == "signal") {
@@ -95,7 +89,7 @@ ledgr_strategy_admit <- function(strategy, helpers = list()) {
     prepared$fn <- compiler::cmpfun(prepared$fn)
   }
   seal <- list2env(list(fn = prepared$fn, source = prepared$source, preflight = prepared$preflight,
-                       record = record, identity = identity, method = method, json = json), parent = emptyenv())
+                       record = record, identity = identity, method = method, evidence = evidence), parent = emptyenv())
   lockEnvironment(seal, bindings = TRUE)
   seal
 }
@@ -161,6 +155,11 @@ ledgr_strategy_validate_identity <- function(identity, key) {
 ledgr_strategy_evidence <- function(source, json, key) {
   if (!ledgr_strategy_scalar(source) || !ledgr_strategy_scalar(json)) ledgr_strategy_mismatch()
   data <- tryCatch(ledgr_json_read_config(json), error = function(e) ledgr_strategy_mismatch())
+  ledgr_strategy_verify_record(source, data, key)
+}
+
+ledgr_strategy_verify_record <- function(source, data, key) {
+  if (!ledgr_strategy_scalar(source)) ledgr_strategy_mismatch()
   if (!is.list(data) || !identical(names(data), c("capture_method", "identity", "record", "tier")) ||
       !is.list(data$identity) ||
       !ledgr_strategy_scalar(data$tier) || !data$tier %in% c("tier_1", "tier_2")) ledgr_strategy_mismatch()

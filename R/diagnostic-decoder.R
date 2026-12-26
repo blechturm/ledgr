@@ -132,11 +132,11 @@ ledgr_diagnostic_persisted_state <- function(con, coverage, summaries) {
 ledgr_diagnostic_run_axis <- function(con, run_id) {
   row <- ledgr_diagnostic_db_get_query(
     con,
-    ledgr_sql(con, "SELECT run_id, snapshot_id, config_json FROM {run}runs WHERE run_id = ?"),
+    ledgr_sql(con, "SELECT run_id, snapshot_id, config_binding FROM {run}runs WHERE run_id = ?"),
     params = list(run_id)
   )
   if (nrow(row) != 1L) return(NULL)
-  config <- ledgr_json_read_config(row$config_json[[1L]])
+  config <- ledgr_run_config_read(con, run_id, row)
   axis <- as.character(config$universe$instrument_ids)
   rule <- config$availability$universe_rule %||% NULL
   opening <- ledgr_config_opening_positions(config)

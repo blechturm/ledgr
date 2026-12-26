@@ -13,7 +13,7 @@ ledgr_metric_context_hash(x)
 A SHA-256 hash string.
 }
 \description{
-Hashes use ledgr's canonical JSON representation of the normalized metric
+Hashes use the versioned typed representation of the normalized metric
 context. Reserved provider fields that are \code{NULL} are omitted from the hash
 input.
 }

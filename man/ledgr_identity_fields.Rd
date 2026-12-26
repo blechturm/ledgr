@@ -5,7 +5,7 @@
 \alias{ledgr_identity}
 \title{ledgr identity fields}
 \description{
-ledgr stores several hashes and JSON payloads so runs, sweeps, promotion
+ledgr stores hashes and typed records so runs, sweeps, promotion
 records, and walk-forward artifacts can say what executed without
 confusing runtime lookup details with concrete feature identity.
 }
@@ -17,7 +17,7 @@ sensitive to execution inputs such as snapshot identity, universe, strategy,
 parameters, feature definitions, timing model, cost identity, opening state,
 and seed.
 
-Every run records \code{identity_rule_version}. Rule 8 binds separate typed
+Every run records \code{identity_rule_version}. Rule 9 binds separate typed
 fingerprints for strategy settings, feature settings and each concrete
 indicator's parameters. It preserves the exact next-open price after cost
 steps, the history policy and the sealed snapshot hash. Two snapshot IDs
@@ -36,7 +36,7 @@ records the resolved feature definitions produced from those inputs.
 
 \section{Alias identity}{
 
-\code{alias_map_json} stores the active alias map used for runtime lookup, plus
+\code{alias_map} stores the active alias map used for runtime lookup, plus
 declaration-level identity mappings when available. The concrete lookup map
 lets flat \code{ctx[[alias]]} columns resolve to feature IDs after reopening.
 
@@ -50,20 +50,20 @@ is not part of \code{config_hash}.
 
 \section{Cost identity}{
 
-\code{cost_plan_json} is the canonical serializable cost-model plan stored in the
-execution config. \code{cost_model_hash} is the SHA-256 hash of that plan. These
+\code{cost_plan} is the typed cost-model plan stored in the
+execution config. \code{cost_model_hash} is the SHA-256 hash of its typed envelope. These
 fields are execution identity for runs and sweep candidates. Walk-forward
 candidate and session identity also include \code{cost_model_hash}.
 }
 
 \section{Target-risk identity}{
 
-\code{risk_plan_json} is the canonical serializable target-risk plan stored in the
-execution config. \code{risk_chain_hash} is the SHA-256 hash of that plan. These
+\code{risk_plan} is the typed target-risk plan stored in the
+execution config. \code{risk_chain_hash} is the SHA-256 hash of its typed envelope. These
 fields are execution identity and participate in \code{config_hash}.
 
 Sweeps expose \code{risk_chain_hash} on candidate rows and carry
-\code{risk_plan_json} in row-level provenance and reproduction keys. Saved sweeps
+\code{risk_plan} in reproduction keys. Saved sweeps
 store both fields on the parent sweep row and candidate rows. Saved sweeps
 carry the current schema and exact risk identity; other schemas are invalid.
 }

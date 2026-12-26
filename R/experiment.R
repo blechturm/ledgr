@@ -383,11 +383,11 @@ ledgr_experiment <- function(snapshot,
   risk_chain <- ledgr_experiment_normalize_risk_chain(risk_chain)
   cost_identity <- list(
     cost_model_hash = ledgr_cost_model_hash(cost_model),
-    cost_plan_json = ledgr_cost_plan_json(cost_model)
+    cost_plan = ledgr_cost_model_payload(cost_model)
   )
   risk_identity <- ledgr_config_risk_identity(
     risk_chain_hash = ledgr_risk_chain_hash(risk_chain),
-    risk_plan_json = ledgr_risk_plan_json(risk_chain)
+    risk_plan = ledgr_risk_plan_payload(risk_chain)
   )
 
   out <- list(
@@ -402,10 +402,10 @@ ledgr_experiment <- function(snapshot,
       timing_model = timing_model,
       cost_model = cost_model,
       cost_model_hash = cost_identity$cost_model_hash,
-      cost_plan_json = cost_identity$cost_plan_json,
+      cost_plan = cost_identity$cost_plan,
       risk_chain = risk_chain,
       risk_chain_hash = risk_identity$risk_chain_hash,
-      risk_plan_json = risk_identity$risk_plan_json,
+      risk_plan = risk_identity$risk_plan,
       metric_context = metric_context,
       corporate_action_policy = corporate_action_policy,
       history_policy = history_policy,

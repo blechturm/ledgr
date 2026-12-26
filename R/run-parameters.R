@@ -1,4 +1,4 @@
-# Config rule 8. Only role fingerprints cross the residual JSON boundary.
+# Config rule 9. Only role fingerprints enter the execution record.
 ledgr_parameter_hash <- function(value, role) {
   ledgr_parameter_hex(ledgr_parameter_fingerprint(value, role))
 }

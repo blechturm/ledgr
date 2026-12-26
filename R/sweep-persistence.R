@@ -668,7 +668,7 @@ ledgr_sweep_reconstruct_risk_identity <- function(parent, candidates) {
   parent_hash <- ledgr_sweep_required_chr(parent$risk_chain_hash[[1]], "parent risk_chain_hash")
   parent_plan <- ledgr_sweep_required_chr(parent$risk_plan_json[[1]], "parent risk_plan_json")
   parent_plan <- as.character(canonical_json(parent_plan))
-  if (!identical(digest::digest(parent_plan, algo = "sha256"), parent_hash)) {
+  if (!identical(ledgr_record_hash("ledgr.risk", ledgr_json_read_config(parent_plan)), parent_hash)) {
     rlang::abort(
       "Saved sweep parent risk_chain_hash does not match risk_plan_json.",
       class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store")

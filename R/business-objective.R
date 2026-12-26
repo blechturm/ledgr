@@ -10,7 +10,7 @@ ledgr_objective_criterion_schema_version <- 1L
 #'
 #' @param ... Criterion steps created by the `ledgr_objective_*()` functions.
 #' @return A `ledgr_business_objective` object with ordered `criteria`,
-#'   canonical `plan_json`, and `business_objective_hash` fields.
+#'   canonical `plan`, and `business_objective_hash` fields.
 #' @examples
 #' objective <- ledgr_business_objective(
 #'   ledgr_objective_max_drawdown(0.20),
@@ -39,14 +39,13 @@ ledgr_business_objective <- function(...) {
   }
 
   payload <- ledgr_business_objective_payload(criteria)
-  plan_json <- as.character(canonical_json(payload))
   structure(
     list(
       business_objective_schema_version = ledgr_business_objective_schema_version,
       composition = "all_pass",
       criteria = unname(criteria),
-      plan_json = plan_json,
-      business_objective_hash = digest::digest(plan_json, algo = "sha256")
+      plan = payload,
+      business_objective_hash = ledgr_record_hash("ledgr.objective", payload)
     ),
     class = c("ledgr_business_objective", "list")
   )
@@ -272,8 +271,8 @@ ledgr_objective_criterion_new <- function(criterion_id,
     params = params,
     evidence_snapshot = evidence_snapshot
   )
-  plan_json <- tryCatch(
-    as.character(canonical_json(payload)),
+  fingerprint <- tryCatch(
+    ledgr_record_hash("ledgr.criterion", payload),
     error = function(e) {
       rlang::abort(
         "Objective criterion parameters must be canonically serializable.",
@@ -290,7 +289,7 @@ ledgr_objective_criterion_new <- function(criterion_id,
       params = params,
       evidence_snapshot = evidence_snapshot,
       evaluate = ledgr_objective_evaluator(criterion_id, params, evidence_snapshot),
-      criterion_hash = digest::digest(plan_json, algo = "sha256")
+      criterion_hash = fingerprint
     ),
     class = c(paste0("ledgr_objective_", criterion_id), "ledgr_objective_criterion", "list")
   )
@@ -322,7 +321,7 @@ ledgr_business_objective_validate <- function(x) {
       !identical(x$composition, "all_pass") ||
       !is.list(x$criteria) ||
       length(x$criteria) == 0L ||
-      !is.character(x$plan_json) || length(x$plan_json) != 1L || is.na(x$plan_json) ||
+      !is.list(x$plan) ||
       !is.character(x$business_objective_hash) || length(x$business_objective_hash) != 1L) {
     rlang::abort(
       "`x` has an invalid ledgr business-objective shape.",
@@ -330,12 +329,12 @@ ledgr_business_objective_validate <- function(x) {
     )
   }
   criteria <- lapply(x$criteria, ledgr_objective_criterion_validate)
-  expected_json <- as.character(canonical_json(ledgr_business_objective_payload(criteria)))
-  expected_hash <- digest::digest(expected_json, algo = "sha256")
-  if (!identical(x$plan_json, expected_json) ||
+  expected <- ledgr_business_objective_payload(criteria)
+  expected_hash <- ledgr_record_hash("ledgr.objective", expected)
+  if (!identical(x$plan, expected, num.eq = FALSE) ||
       !identical(x$business_objective_hash, expected_hash)) {
     rlang::abort(
-      "Business-objective plan JSON or hash does not match its criterion steps.",
+      "Business-objective plan record or hash does not match its criterion steps.",
       class = c("ledgr_business_objective_hash_mismatch", "ledgr_invalid_business_objective", "ledgr_invalid_args")
     )
   }
@@ -370,16 +369,13 @@ ledgr_objective_criterion_validate <- function(x, verify_hash = TRUE) {
     params
   )
   if (isTRUE(verify_hash)) {
-    expected <- digest::digest(
-      as.character(canonical_json(list(
+    expected <- ledgr_record_hash("ledgr.criterion", list(
         criterion_schema_version = x$criterion_schema_version,
         criterion_id = x$criterion_id,
         evidence_key = x$evidence_key,
         params = params,
         evidence_snapshot = snapshot
-      ))),
-      algo = "sha256"
-    )
+    ))
     if (!identical(x$criterion_hash, expected)) {
       rlang::abort(
         "Objective criterion hash does not match its serialized payload.",
@@ -393,30 +389,14 @@ ledgr_objective_criterion_validate <- function(x, verify_hash = TRUE) {
   x
 }
 
-ledgr_business_objective_from_plan_json <- function(plan_json) {
-  if (!is.character(plan_json) || length(plan_json) != 1L || is.na(plan_json) || !nzchar(plan_json)) {
-    rlang::abort(
-      "`plan_json` must be a non-empty character scalar.",
-      class = c("ledgr_invalid_business_objective", "ledgr_invalid_args")
-    )
-  }
-  payload <- tryCatch(
-    ledgr_json_read_nested(plan_json),
-    error = function(e) {
-      rlang::abort(
-        "`plan_json` is not valid business-objective JSON.",
-        class = c("ledgr_invalid_business_objective", "ledgr_invalid_args"),
-        parent = e
-      )
-    }
-  )
+ledgr_business_objective_from_plan <- function(payload) {
   if (!is.list(payload) ||
       !identical(as.integer(payload$business_objective_schema_version), ledgr_business_objective_schema_version) ||
       !identical(payload$composition, "all_pass") ||
       !is.list(payload$criteria) ||
       length(payload$criteria) == 0L) {
     rlang::abort(
-      "`plan_json` has an invalid business-objective payload.",
+      "`plan` has an invalid business-objective payload.",
       class = c("ledgr_invalid_business_objective", "ledgr_invalid_args")
     )
   }
@@ -424,7 +404,7 @@ ledgr_business_objective_from_plan_json <- function(plan_json) {
     if (!is.list(step) ||
         !identical(as.integer(step$criterion_schema_version), ledgr_objective_criterion_schema_version)) {
       rlang::abort(
-        "`plan_json` contains an invalid objective criterion payload.",
+        "`plan` contains an invalid objective criterion payload.",
         class = c("ledgr_invalid_objective_criterion", "ledgr_invalid_business_objective", "ledgr_invalid_args")
       )
     }
@@ -678,7 +658,7 @@ ledgr_objective_validate_snapshot <- function(criterion_id, snapshot, params) {
   }
   source_payload <- snapshot
   source_payload$source_hash <- NULL
-  expected_hash <- digest::digest(as.character(canonical_json(source_payload)), algo = "sha256")
+  expected_hash <- ledgr_record_hash("ledgr.objective_evidence", source_payload)
   if (!identical(snapshot$source_hash, expected_hash)) {
     rlang::abort(
       "Diagnostic-threshold source hash does not match its evidence snapshot.",
@@ -735,7 +715,7 @@ ledgr_objective_diagnostic_snapshot <- function(x, column) {
     ),
     records = records
   )
-  snapshot$source_hash <- digest::digest(as.character(canonical_json(snapshot)), algo = "sha256")
+  snapshot$source_hash <- ledgr_record_hash("ledgr.objective_evidence", snapshot)
   snapshot
 }
 

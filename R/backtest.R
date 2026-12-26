@@ -79,8 +79,8 @@ ledgr_run_config <- function(config,
 #' `DONE` and `INCOMPLETE` runs remain idempotent.
 #' @section Identity:
 #' Run identity fields, including `config_hash`, `feature_set_hash`,
-#' `cost_model_hash`, `cost_plan_json`, `risk_chain_hash`, and
-#' `risk_plan_json`, are summarized in
+#' `cost_model_hash`, `cost_plan`, `risk_chain_hash`, and
+#' `risk_plan`, are summarized in
 #' [ledgr_identity_fields].
 #' @section Articles:
 #' Strategy authoring:
@@ -228,9 +228,9 @@ ledgr_run_experiment <- function(exp,
     alias_identity_map = feature_result$alias_identity_map,
     timing_model = exp$timing_model,
     cost_model_hash = exp$cost_model_hash,
-    cost_plan_json = exp$cost_plan_json,
+    cost_plan = exp$cost_plan,
     risk_chain_hash = exp$risk_chain_hash,
-    risk_plan_json = exp$risk_plan_json,
+    risk_plan = exp$risk_plan,
     control = exp$control %||% list(),
     db_path = exp$snapshot$db_path,
     run_id = run_id,

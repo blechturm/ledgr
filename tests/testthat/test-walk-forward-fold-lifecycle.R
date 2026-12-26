@@ -184,13 +184,12 @@ test_that("a carried opening refuses positions that are not exactly the nets of 
   on.exit(close(bt), add = TRUE)
   disposed <- ledgr::ledgr_results(bt, "ledger")
   expect_identical(disposed$qty[disposed$event_type == "DISPOSITION"], 0.6000000000000001)
-  stored <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT config_json FROM runs WHERE run_id = ?",
-    params = list("three-lots"))$config_json
+  stored <- stored_record(ledgr:::get_connection(snapshot), "three-lots")
   # Reopening validates the stored configuration again (its carried check).
   reopened <- ledgr::ledgr_run_open(snapshot, "three-lots")
   on.exit(close(reopened), add = TRUE)
   expect_identical(reopened$run_id, "three-lots")
-  opening <- ledgr:::ledgr_json_read_config(stored)$opening
+  opening <- stored$opening
   expect_identical(unname(unlist(opening$positions)), 0.6000000000000001)
   expect_identical(unlist(opening$carried$lots$qty), c(.1, .2, .3))
   zero <- run(carried(c(AAA = 0.5, BBB = 0), c(AAA = .5)), "explicit-zero")
@@ -599,14 +598,16 @@ test_that("a fold before any training selection runs no test and the next fold o
   text <- paste(capture.output(print(wf)), collapse = "\n")
   expect_match(text, "Fold selections: 1 from training, 0 reused from an earlier fold, 1 without a candidate.", fixed = TRUE)
   expect_match(text, "1 fold(s) had no candidate before any training selection and ran no test window.", fixed = TRUE)
-  # The policy is stored in session meta; a session without it reads "fail".
+  # The default is fail. Removing a previously bound nondefault policy changes identity.
   expect_identical(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)$no_selection, "previous")
   con <- ledgr:::get_connection(snapshot)
   meta <- DBI::dbGetQuery(con, "SELECT meta_json FROM walk_forward_sessions")$meta_json
   expect_match(meta, '"no_selection":"previous",', fixed = TRUE)
   DBI::dbExecute(con, "UPDATE walk_forward_sessions SET meta_json = ?",
     params = list(sub('"no_selection":"previous",', "", meta, fixed = TRUE)))
-  expect_identical(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)$no_selection, "fail")
+  expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id),
+               class = "ledgr_walk_forward_invalid_session")
+  DBI::dbExecute(con, "UPDATE walk_forward_sessions SET meta_json = ?", params = list(meta))
   # Under "fail" the session ends FAILED and its fold records no selection source.
   expect_error(ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("sharpe_ratio"),
     no_selection = "fail"), class = "ledgr_walk_forward_no_selection")

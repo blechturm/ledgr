@@ -79,6 +79,11 @@ paper/live trading, or a selection-integrity correction. Walk-forward
 evidence is only as survivorship-safe as the sealed snapshot and universe
 semantics it evaluates.
 
+Exact training ties use the lowest candidate key in radix order. Version
+0.3.0 changes the key encoding. When training scores tie exactly, a different
+winner can change held-out trades and the state carried into later folds.
+A near tie still selects the better score.
+
 With the default \code{opening_state_policy = "carry_test_state"}, test windows
 are path-dependent: each completed selected test run can seed the next test
 opening state. Per-fold test metrics are therefore not independent. Carrying

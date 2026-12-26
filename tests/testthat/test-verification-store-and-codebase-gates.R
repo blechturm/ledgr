@@ -10,15 +10,15 @@ test_that("every version has exactly one binding of the declared type in both lo
     experiment_store_schema = 134L, fact_schema = 1L, feature_history_rule = 1L,
     fold_list_schema = "v2", fold_schema = "v2", history_axis_rule = 1L,
     history_cutoff_rule = 1L, history_policy_schema = 1L, history_substrate = 1L,
-    history_treatment_rule = 1L, identity_encoding_rule = 1L, identity_rule = 8L,
+    history_treatment_rule = 1L, identity_encoding_rule = 1L, identity_rule = 9L,
     metric_context = 1L, objective_criterion_schema = 1L, parameter_value_rule = 1L,
     promotion_context = "ledgr_promotion_v5", pulse_seed_rule = 2L, quantity_step_rule = 1L,
     risk_schema = 1L, saved_sweep_schema = 9L, schedule = 1L, selection_rule_schema = "v1",
     signal_mapping_rule = 1L, sizing_evidence_rule = 1L, snapshot_content_hash_rule = 5L,
-    strategy_binding_rule = 1L, strategy_identity_rule = 1L, strategy_state_rule = 1L,
+    strategy_binding_rule = 1L, strategy_identity_rule = 2L, strategy_state_rule = 1L,
     sweep_filter_schema = 1L, sweep_provenance = "ledgr_provenance_v4", sweep_retention_schema = 2L,
     timing_schema = 1L, universe_rule_schema = 1L, valuation_policy_schema = 2L,
-    walk_forward_candidate_schema = "v4", walk_forward_schema = "v3"
+    walk_forward_candidate_schema = "v5", walk_forward_schema = "v4"
   )
   names(expected) <- paste0("ledgr_", names(expected), "_version")
   expect_identical(ledgr:::ledgr_store_format_bindings(), expected)

@@ -356,8 +356,10 @@ test_that("a preparation refusal leaves no opening, even on a retry or after a f
     prior <- path_attempt_rows(snapshot, "retry")
     expect_identical(prior$events$source, "opening_position")
     expect_equal(prior$anchors$net, 1)
-    expect_identical(prior$features, data.frame(feature_id = "sma_2", kind = "native",
-      history_class = "bounded", required_fields = "close", input_carry = "eligible"))
+    fields <- data.frame(feature_id = "sma_2", kind = "native", history_class = "bounded",
+                         required_fields = "close", input_carry = "eligible")
+    fields$required_fields <- list("close")
+    expect_identical(prior$features, fields)
     local({
       append <- DBI::dbAppendTable
       testthat::local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
@@ -520,8 +522,9 @@ test_that("a durable run records the actual resolved choices once on either cloc
     feature_id = c("average", "range_today", "return_1", "ttr_sma_2", "ttr_wma_1"),
     kind = c("verified_adapter", "verified_adapter", "native", "custom", "verified_adapter"),
     history_class = c("history_dependent", "bounded", "bounded", "bounded", "history_dependent"),
-    required_fields = c("high,low,close", "high,low,close", "close", "close", "close"),
+    required_fields = I(list(c("high", "low", "close"), c("high", "low", "close"), "close", "close", "close")),
     input_carry = c("excluded", "excluded", "excluded", "eligible", "eligible"))
+  expected$required_fields <- unclass(expected$required_fields)
   for (declared in c(FALSE, TRUE)) local({
     snapshot <- if (declared) path_snapshot() else
       ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 101:108)), db_path = tempfile(fileext = ".duckdb"))
@@ -539,9 +542,9 @@ test_that("a durable run records the actual resolved choices once on either cloc
     close(run(1))
     expect_identical(rows(), expected)
     record <- DBI::dbGetQuery(con, paste(
-      "SELECT config_json, config_hash, dependency_versions_json FROM runs",
+      "SELECT config_binding, config_hash, versions_binding FROM runs",
       "JOIN run_provenance USING (run_id) WHERE run_id = 'choices'"))
-    cfg <- ledgr:::ledgr_json_read_nested(record$config_json)
+    cfg <- stored_record(con, "choices")
     expect_true(all(vapply(cfg$features$defs, function(d) {
       !"params" %in% names(d) && nzchar(d$params_hash)
     }, TRUE)))
@@ -559,8 +562,8 @@ test_that("a durable run records the actual resolved choices once on either cloc
     expect_null(cfg$history$output_carry)
     expect_identical(defs$ttr_sma_2$params$ttr_version, "0.0.0")
     expect_identical(defs$ttr_wma_1$params$ttr_version, version)
-    expect_identical(ledgr:::ledgr_json_read_nested(record$dependency_versions_json)$TTR, version)
-    expect_identical(ledgr:::config_hash(ledgr:::ledgr_publication_identity(cfg, record$config_json)),
+    expect_identical(stored_record(con, "choices", "versions")$TTR, version)
+    expect_identical(ledgr:::config_hash(cfg),
                      record$config_hash)
     no_work <- function(...) stop("terminal run prepared again")
     testthat::with_mocked_bindings({

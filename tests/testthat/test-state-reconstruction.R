@@ -420,7 +420,7 @@ test_that("a substituted split source cannot change any destination or redirect 
   failed <- store_rows(path, "SELECT status, error_msg FROM runs WHERE run_id = 'split'")
   expect_identical(failed$status, "FAILED")
   expect_match(failed$error_msg, "missing")
-  runs <- which(vapply(before, function(x) "config_json" %in% names(x) && "error_msg" %in% names(x), logical(1)))
+  runs <- which(vapply(before, function(x) "config_binding" %in% names(x) && "error_msg" %in% names(x), logical(1)))
   expect_length(runs, 1L)
   before[[runs]][before[[runs]]$run_id == "split", names(failed)] <- failed
   expect_identical(recovery_store_rows(path), before)
@@ -520,6 +520,7 @@ test_that("publication rolls back as a unit and a scheduled run can reopen after
   on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
   ex <- ledgr::ledgr_experiment(s, function(ctx, params) c(A = 1),
     schedule = ledgr::ledgr_schedule_dates(as.Date("2020-01-01")),
+    features = list(ledgr::ledgr_ind_sma(2)),
     opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
   execute <- DBI::dbExecute
   testthat::with_mocked_bindings({
@@ -533,6 +534,28 @@ test_that("publication rolls back as a unit and a scheduled run can reopen after
   expect_identical(store_rows(path, "SELECT status FROM runs")$status, "FAILED")
   expect_identical(store_rows(path, "SELECT status FROM run_telemetry")$status, "FAILED")
   expect_error(ledgr::ledgr_run_open(s, "crash"), class = "ledgr_run_not_complete")
+  # LDG-3405. Refuse before publishing any status, telemetry or curve.
+  local({
+    con <- disposable_connection(path)
+    expect_identical(DBI::dbExecute(con, "UPDATE run_features SET required_fields = ['volume']"), 1)
+    damaged <- recovery_store_rows(path)
+    expect_error(recover(), class = "ledgr_invalid_run")
+    expect_identical(recovery_store_rows(path), damaged)
+    expect_identical(DBI::dbGetQuery(con, "SELECT status FROM runs")$status, "FAILED")
+    DBI::dbExecute(con, "UPDATE run_features SET required_fields = ['close']")
+    for (field in c("versions_binding", "context_binding")) {
+      table <- if (field == "versions_binding") "run_provenance" else "runs"
+      prior <- DBI::dbGetQuery(con, paste("SELECT", field, "FROM", table))[[1L]]
+      update <- paste("UPDATE", table, "SET", field, "= ?")
+      DBI::dbExecute(con, update, params = list(strrep("f", 64L)))
+      damaged <- recovery_store_rows(path)
+      expect_error(recover(), class = if (field == "versions_binding") {
+        "ledgr_parameter_evidence_invalid"
+      } else "ledgr_invalid_metric_context")
+      expect_identical(recovery_store_rows(path), damaged)
+      DBI::dbExecute(con, update, params = list(prior))
+    }
+  })
   before <- recovery_store_rows(path)
   testthat::with_mocked_bindings({
     expect_error(recover(), "before commit")
@@ -581,9 +604,13 @@ test_that("publication refuses uncommitted attempts and contradictory proof with
       con <- disposable_connection(path)
       DBI::dbExecute(con, "UPDATE runs SET status = 'FAILED'")
       DBI::dbExecute(con, "DELETE FROM equity_curve")
-      DBI::dbExecute(con, switch(fault,
+      if (fault == "config") {
+        cfg <- stored_record(con, "result")
+        expect_equal(cfg$backtest$initial_cash, 1000)
+        cfg$backtest$initial_cash <- 2000
+        stored_record(con, "result", value = cfg)
+      } else DBI::dbExecute(con, switch(fault,
         missing = "DELETE FROM run_completion",
-        config = "UPDATE runs SET config_json = replace(config_json, '1000', '2000')",
         hash = "UPDATE runs SET config_hash = 'other'",
         calendar = "UPDATE run_completion SET intended_end_utc = intended_start_utc",
         created = "UPDATE runs SET status = 'CREATED'",

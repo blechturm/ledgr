@@ -57,8 +57,7 @@ validate_ledgr_config <- function(config) {
     invisible(TRUE)
   }
 
-  db_path <- cfg_get(c("db_path"))
-  assert_scalar_chr(db_path, "db_path")
+  if ("db_path" %in% names(config)) assert_scalar_chr(config$db_path, "db_path")
 
   seed <- config$engine$seed
   if (!is.null(seed) &&
@@ -306,44 +305,42 @@ validate_ledgr_config <- function(config) {
   }
 
   cost_model_hash <- cfg_get(c("cost_model", "cost_model_hash"))
-  cost_plan_json <- cfg_get(c("cost_model", "cost_plan_json"))
+  cost_plan <- cfg_get(c("cost_model", "cost_plan"))
   assert_scalar_chr(cost_model_hash, "cost_model.cost_model_hash")
-  assert_scalar_chr(cost_plan_json, "cost_model.cost_plan_json")
   if (!grepl("^[0-9a-f]{64}$", cost_model_hash)) {
     rlang::abort("Config field cost_model.cost_model_hash must be a 64-character lowercase hex string.", class = "ledgr_invalid_config")
   }
   reconstructed_hash <- tryCatch(
-    digest::digest(cost_plan_json, algo = "sha256"),
+    ledgr_record_hash("ledgr.cost", cost_plan),
     error = function(e) NA_character_
   )
   if (!identical(reconstructed_hash, cost_model_hash)) {
-    rlang::abort("Config field cost_model.cost_model_hash must match cost_model.cost_plan_json.", class = "ledgr_invalid_config")
+    rlang::abort("Config field cost_model.cost_model_hash must match cost_model.cost_plan.", class = "ledgr_invalid_config")
   }
   tryCatch(
-    ledgr_cost_plan_reconstruct(cost_plan_json),
+    ledgr_cost_model_from_payload(cost_plan),
     error = function(e) {
-      rlang::abort("Config field cost_model.cost_plan_json is not a valid ledgr cost plan.", class = "ledgr_invalid_config", parent = e)
+      rlang::abort("Config field cost_model.cost_plan is not a valid ledgr cost plan.", class = "ledgr_invalid_config", parent = e)
     }
   )
 
   risk_chain_hash <- cfg_get(c("risk_chain", "risk_chain_hash"))
-  risk_plan_json <- cfg_get(c("risk_chain", "risk_plan_json"))
+  risk_plan <- cfg_get(c("risk_chain", "risk_plan"))
   assert_scalar_chr(risk_chain_hash, "risk_chain.risk_chain_hash")
-  assert_scalar_chr(risk_plan_json, "risk_chain.risk_plan_json")
   if (!grepl("^[0-9a-f]{64}$", risk_chain_hash)) {
     rlang::abort("Config field risk_chain.risk_chain_hash must be a 64-character lowercase hex string.", class = "ledgr_invalid_config")
   }
   reconstructed_risk_hash <- tryCatch(
-    digest::digest(risk_plan_json, algo = "sha256"),
+    ledgr_record_hash("ledgr.risk", risk_plan),
     error = function(e) NA_character_
   )
   if (!identical(reconstructed_risk_hash, risk_chain_hash)) {
-    rlang::abort("Config field risk_chain.risk_chain_hash must match risk_chain.risk_plan_json.", class = "ledgr_invalid_config")
+    rlang::abort("Config field risk_chain.risk_chain_hash must match risk_chain.risk_plan.", class = "ledgr_invalid_config")
   }
   tryCatch(
-    ledgr_risk_plan_reconstruct(risk_plan_json),
+    ledgr_risk_model_from_payload(risk_plan),
     error = function(e) {
-      rlang::abort("Config field risk_chain.risk_plan_json is not a valid ledgr risk plan.", class = "ledgr_invalid_config", parent = e)
+      rlang::abort("Config field risk_chain.risk_plan is not a valid ledgr risk plan.", class = "ledgr_invalid_config", parent = e)
     }
   )
 
@@ -373,8 +370,17 @@ validate_ledgr_config <- function(config) {
   }
   assert_scalar_chr(config[["strategy_params_hash"]], "strategy_params_hash")
   assert_scalar_chr(config[["feature_params_hash"]], "feature_params_hash")
-  if (!is.null(config$alias_map_json) && !is.na(config$alias_map_json)) {
-    assert_scalar_chr(config$alias_map_json, "alias_map_json")
+  if (!is.null(config$alias_map) || !is.null(config$alias_identity_map)) {
+    if (!identical(names(config$alias_map), config$alias_map_order) ||
+        !setequal(names(config$alias_map), names(config$alias_identity_map)) ||
+        anyDuplicated(names(config$alias_map)) || anyDuplicated(names(config$alias_identity_map))) {
+      rlang::abort("Invalid alias keys or order.", class = "ledgr_invalid_config")
+    }
+    maps <- ledgr_alias_map_storage(config$alias_map, config$alias_identity_map, encode = FALSE)
+    if (!identical(maps$alias_map_hash, config$alias_map_hash) ||
+        !identical(maps$alias_map_version, config$alias_map_version)) {
+      rlang::abort("Invalid alias identity.", class = "ledgr_invalid_config")
+    }
   }
   if (!is.null(config$alias_map_hash) && !is.na(config$alias_map_hash)) {
     assert_scalar_chr(config$alias_map_hash, "alias_map_hash")

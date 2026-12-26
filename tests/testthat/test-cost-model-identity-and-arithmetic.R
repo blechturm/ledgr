@@ -36,12 +36,18 @@ test_that("saved candidates, promotion and direct runs preserve cost identity an
   on.exit(close(promoted), add = TRUE)
   direct <- ledgr::ledgr_run(exp, params = list(qty = 2), seed = candidate$execution_seed, run_id = "cost-direct")
   on.exit(close(direct), add = TRUE)
-  plan <- promoted$config$cost_model$cost_plan_json
-  hash <- digest::digest(as.character(plan), algo = "sha256")
+  plan <- promoted$config$cost_model$cost_plan
+  ordered <- list(args = list(), cost_schema_version = 1L, steps = list(
+    list(args = list(bps = 20), stage = "price_transform", type_id = "spread_bps", version = 1L),
+    list(args = list(amount = 2), stage = "fee_adder", type_id = "fixed_fee", version = 1L)
+  ), type_id = "chain", version = 1L)
+  bytes <- serialize(list("ledgr.cost", 1L, ordered), NULL, version = 2L, xdr = TRUE)
+  hash <- digest::digest(bytes[-(1:14)], algo = "sha256", serialize = FALSE)
   expect_identical(promoted$config$cost_model$cost_model_hash, hash)
   expect_identical(direct$config$cost_model, promoted$config$cost_model)
   expect_identical(candidate$provenance$cost_model_hash, hash)
-  expect_identical(candidate$provenance$cost_plan_json, plan)
+  expect_identical(ledgr:::ledgr_json_read_config(candidate$provenance$cost_plan_json), ordered)
+  expect_identical(plan, ledgr:::ledgr_cost_model_payload(model))
   expect_identical(exp$cost_model_hash, hash)
   fills <- ledgr::ledgr_results(promoted, "fills")
   expect_identical(fills$qty, 2)

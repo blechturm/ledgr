@@ -48,6 +48,11 @@
 #' evidence is only as survivorship-safe as the sealed snapshot and universe
 #' semantics it evaluates.
 #'
+#' Exact training ties use the lowest candidate key in radix order. Version
+#' 0.3.0 changes the key encoding. When training scores tie exactly, a different
+#' winner can change held-out trades and the state carried into later folds.
+#' A near tie still selects the better score.
+#'
 #' With the default `opening_state_policy = "carry_test_state"`, test windows
 #' are path-dependent: each completed selected test run can seed the next test
 #' opening state. Per-fold test metrics are therefore not independent. Carrying
@@ -462,9 +467,9 @@ ledgr_walk_forward_base_config <- function(exp, meta) {
     features = list(),
     timing_model = exp$timing_model,
     cost_model_hash = exp$cost_model_hash,
-    cost_plan_json = exp$cost_plan_json,
+    cost_plan = exp$cost_plan,
     risk_chain_hash = exp$risk_chain_hash,
-    risk_plan_json = exp$risk_plan_json,
+    risk_plan = exp$risk_plan,
     db_path = exp$snapshot$db_path,
     run_id = NULL,
     opening = exp$opening,
@@ -534,11 +539,9 @@ ledgr_walk_forward_candidate_identities <- function(param_grid,
       risk_chain_hash = risk_chain_hash,
       strategy_hash = strategy_hash,
       execution_seed = as.integer(identity$execution_seed),
-      strategy_schedule_json = if (is.null(schedule_identity)) NA_character_ else
-        ledgr_strategy_schedule_json(schedule_identity$strategy_schedule),
+      strategy_schedule = I(list(schedule_identity$strategy_schedule)),
       schedule_hash = schedule_identity$schedule_hash %||% NA_character_,
-      resolved_schedule_json = if (is.null(schedule_identity$resolved_schedule)) NA_character_ else
-        ledgr_strategy_schedule_json(schedule_identity$resolved_schedule),
+      resolved_schedule = I(list(schedule_identity$resolved_schedule)),
       resolved_schedule_hash = schedule_identity$resolved_schedule_hash %||% NA_character_,
       stringsAsFactors = FALSE
     )
@@ -553,16 +556,16 @@ ledgr_walk_forward_alias_map_hash_value <- function(x) {
   # v0.1.9.4 keeps no-alias normalization local so Batch 3 identity helpers
   # remain strict. Move this into R/walk-forward-identity.R when extraction
   # helpers also need to construct walk-forward candidate identity.
-  digest::digest(as.character(canonical_json(list())), algo = "sha256")
+  ledgr_record_hash("ledgr.alias_map", NULL)
 }
 
 ledgr_walk_forward_test_identity <- function(train_identity, master_seed, fold_seq, quantity_step = NULL) {
   schedule_identity <- NULL
   if (!is.na(train_identity$schedule_hash[[1]])) {
     schedule_identity <- list(
-      strategy_schedule = ledgr_json_read_config(train_identity$strategy_schedule_json[[1]]),
+      strategy_schedule = train_identity$strategy_schedule[[1]],
       schedule_hash = train_identity$schedule_hash[[1]],
-      resolved_schedule = ledgr_json_read_config(train_identity$resolved_schedule_json[[1]]),
+      resolved_schedule = train_identity$resolved_schedule[[1]],
       resolved_schedule_hash = train_identity$resolved_schedule_hash[[1]]
     )
   }

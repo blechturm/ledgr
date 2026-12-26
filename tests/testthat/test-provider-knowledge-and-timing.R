@@ -356,6 +356,7 @@ test_that("a private split run checks knowledge in the proved source before any 
   expect_equal(store_rows(cfg$db_path, "SELECT count(*) n FROM runs")$n, 0)
   # A conflicting same-ID fact in the destination must not veto a valid source.
   cfg$data <- bt$config$data
+  cfg$data$snapshot_db_path <- clean$db_path
   with_store(cfg$db_path, function(con) {
     DBI::dbExecute(con, paste("INSERT INTO snapshot_lifetime VALUES",
       "(?, 'f', 'AAA', CURRENT_TIMESTAMP, NULL, NULL, 'known_active', NULL, '{}', '{}')"),

@@ -104,7 +104,7 @@ ledgr_sweep_filter <- function(sweep_results, objective) {
       ),
       input_identity = identity,
       objective = list(
-        plan_json = objective$plan_json,
+        plan = objective$plan,
         business_objective_hash = objective$business_objective_hash
       )
     )

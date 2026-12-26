@@ -221,7 +221,9 @@ test_that("a run in its own store reads over a separate snapshot store and refus
   # The snapshot store is released so that the run store can attach it.
   ledgr::ledgr_snapshot_close(snapshot)
   config$db_path <- run_path
-  expect_identical(config$data$snapshot_db_path, snapshot_path)
+  expect_false("snapshot_db_path" %in% names(config$data))
+  expect_identical(same_store$db_path, snapshot_path)
+  config$data$snapshot_db_path <- snapshot_path
   ledgr:::ledgr_run_config(config, run_id = "split-run", history_substrate = substrate,
     snapshot_source = snapshot_path)
   bt <- ledgr:::new_ledgr_backtest("split-run", run_path, config)

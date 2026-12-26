@@ -226,10 +226,14 @@ ledgr_state_reconstruct <- function(run_id, con) {
   ledgr_store_assert_current(con)
   # ATTACH and DETACH surround the transaction. This first lookup only
   # selects an attachment. Re-read the authoritative record inside it.
-  preliminary <- ledgr_recovery_input(con, run_id)
-  bound <- ledgr_bind_source(con, preliminary$record)
+  row <- ledgr_run_source_row(con, run_id)
+  if (nrow(row) != 1L) {
+    rlang::abort(sprintf("run_id not found in runs table: %s", run_id), class = "ledgr_invalid_args")
+  }
+  record <- ledgr_recorded_source(row, ledgr_run_header_source(row))
+  bound <- ledgr_bind_source(con, record)
   on.exit(bound$release(), add = TRUE)
-  ledgr_recover_run(bound$con, run_id, preliminary$record)
+  ledgr_recover_run(bound$con, run_id, record)
 }
 
 ledgr_reconstructed_state <- function(rebuilt, universe) {

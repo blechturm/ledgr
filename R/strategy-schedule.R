@@ -308,13 +308,9 @@ ledgr_strategy_schedule_hash <- function(declaration) {
 }
 
 ledgr_strategy_schedule_hash_validated <- function(declaration) {
-  digest::digest(canonical_json(unclass(declaration)), algo = "sha256")
+  ledgr_record_hash("ledgr.schedule", unclass(declaration))
 }
 
-ledgr_strategy_schedule_json <- function(declaration) {
-  if (is.null(declaration)) return(NULL)
-  as.character(canonical_json(unclass(ledgr_schedule_validate(declaration))))
-}
 
 ledgr_strategy_schedule_identity <- function(declaration, strategy_params = list()) {
   if (is.null(declaration)) return(NULL)
@@ -428,60 +424,8 @@ ledgr_strategy_schedule_label <- function(declaration) {
   sprintf("strategy parameter `%s`", declaration$args$name)
 }
 
-ledgr_strategy_schedule_from_json <- function(json, hash = NULL) {
-  json_missing <- is.null(json) || length(json) != 1L || is.na(json) || !nzchar(json)
-  hash_missing <- is.null(hash) || length(hash) != 1L || is.na(hash) || !nzchar(hash)
-  if (json_missing && hash_missing) {
-    return(NULL)
-  }
-  if (json_missing || hash_missing || !is.character(json) || !is.character(hash)) {
-    ledgr_schedule_abort(
-      "Stored strategy schedule JSON and hash must either both be present or both be absent.",
-      "ledgr_schedule_identity_mismatch"
-    )
-  }
-  declaration <- tryCatch(
-    ledgr_json_read_config(json),
-    error = function(e) {
-      ledgr_schedule_abort(
-        "Stored strategy schedule JSON could not be parsed.",
-        "ledgr_schedule_identity_mismatch",
-        parent = e
-      )
-    }
-  )
-  declaration <- tryCatch(
-    unclass(ledgr_schedule_validate(declaration)),
-    error = function(e) {
-      ledgr_schedule_abort(
-        "Stored strategy schedule declaration is invalid.",
-        "ledgr_schedule_identity_mismatch",
-        parent = e
-      )
-    }
-  )
-  computed <- ledgr_strategy_schedule_hash(declaration)
-  if (!identical(computed, hash)) {
-    ledgr_schedule_abort(
-      "Stored strategy schedule does not match its recorded hash.",
-      "ledgr_schedule_identity_mismatch"
-    )
-  }
-  declaration
-}
-
-ledgr_strategy_schedule_from_record <- function(json, hash, config_json) {
-  schedule <- ledgr_strategy_schedule_from_json(json, hash)
-  stored_config <- tryCatch(
-    if (is.list(config_json)) config_json else if (ledgr_binding_text(config_json)) ledgr_json_read_config(config_json) else NULL,
-    error = function(e) {
-      ledgr_schedule_abort(
-        "Stored run configuration could not be parsed while verifying its strategy schedule.",
-        "ledgr_schedule_identity_mismatch",
-        parent = e
-      )
-    }
-  )
+ledgr_strategy_schedule_from_record <- function(row, stored_config) {
+  schedule <- ledgr_run_schedule_read(row)
   if (!is.list(stored_config)) {
     ledgr_schedule_abort("Stored run configuration is not an object.", "ledgr_schedule_identity_mismatch")
   }

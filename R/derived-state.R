@@ -3,9 +3,7 @@ ledgr_recovery_input <- function(con, run_id) {
   if (nrow(row) != 1L) {
     rlang::abort(sprintf("run_id not found in runs table: %s", run_id), class = "ledgr_invalid_args")
   }
-  json <- row$config_json[[1L]]
-  # Preserve singleton JSON arrays for the registered identity.
-  cfg <- if (ledgr_binding_text(json)) tryCatch(ledgr_json_read_nested(json), error = function(e) NULL)
+  cfg <- ledgr_run_config_read(con, run_id, row)
   if (!is.list(cfg) || !is.list(cfg$backtest) || !is.list(cfg$universe)) {
     rlang::abort("Reconstruction requires a stored run config.", class = "ledgr_invalid_run")
   }
@@ -15,7 +13,7 @@ ledgr_recovery_input <- function(con, run_id) {
       !is.character(ids) || !length(ids) || anyNA(ids) || any(!nzchar(ids)) || anyDuplicated(ids)) {
     rlang::abort("Reconstruction requires finite initial cash and unique instrument IDs.", class = "ledgr_invalid_run")
   }
-  list(record = ledgr_recorded_source(row, cfg), config = cfg, json = json,
+  list(record = ledgr_recorded_source(row, cfg), config = cfg,
        hash = row$config_hash[[1L]], status = row$status[[1L]])
 }
 
@@ -35,33 +33,13 @@ ledgr_recover_run <- function(con, run_id, record, requested_hash = NULL) {
   })
 }
 
-# yyjsonr simplifies numeric arrays, so [1,2.5] can become [1.0,2.5].
-# On a lossy read, prefix each nonempty array with an empty object to
-# force a list. Skip quoted strings (including escaped quotes). Remove
-# exactly the inserted member before using the rule-8 residual hash.
-ledgr_publication_identity <- function(cfg, json) {
-  if (identical(ledgr_json_write_canonical_v2(cfg), json)) return(cfg)
-  marked <- gsub(r"("(?:[^"\\]++|\\.)*+"(*SKIP)(*F)|\[(?!\]))", "[{},", json, perl = TRUE)
-  unmark <- function(x) {
-    if (!is.list(x) || !length(x)) return(x)
-    if (is.null(names(x))) x <- x[-1L]
-    lapply(x, unmark)
-  }
-  exact <- unmark(ledgr_json_read_nested(marked))
-  if (!identical(ledgr_json_write_canonical_v2(exact), json)) {
-    rlang::abort("Cannot verify the stored run config bytes.", class = "ledgr_run_hash_mismatch")
-  }
-  exact
-}
-
 ledgr_check_publication_config <- function(input, run_id, requested_hash) {
   cfg <- input$config
   ledgr_execution_timing_require_current(cfg)
   ledgr_policy_schema_require_current(cfg, run_id)
   ledgr_history_identity_require_current(cfg$history)
   ledgr_strategy_state_from_identity(cfg$strategy_state)
-  identity <- ledgr_publication_identity(cfg, input$json)
-  if (!identical(config_hash(identity), input$hash) ||
+  if (!identical(config_hash(cfg), input$hash) ||
       (!is.null(requested_hash) && !identical(input$hash, requested_hash))) {
     rlang::abort("Stored config does not match the registered config_hash.", class = "ledgr_run_hash_mismatch")
   }
@@ -110,8 +88,13 @@ ledgr_rebuild_derived_state <- function(con, run_id, input, requested_hash) {
   if (terminal == "INCOMPLETE") {
     ledgr_run_completion_require_stop(con, completion, run_id, calendar, length(pulses))
   }
+  # A committed fold owns preparation evidence even when status
+  # publication was interrupted. Verify it before any repair or write.
+  ledgr_run_check_fields(con, run_id, cfg)
   if (publish) {
     prior <- ledgr_strategy_extract_fetch(con, run_id)
+    ledgr_run_versions(con, prior)
+    ledgr_run_metric_context_from_db(con, run_id)
     if (identical(cfg$strategy$id, "functional")) {
       ledgr_strategy_run_evidence(prior, cfg)
       if (!identical(prior$strategy_params_hash, cfg$strategy_params_hash)) ledgr_strategy_mismatch()
@@ -121,7 +104,7 @@ ledgr_rebuild_derived_state <- function(con, run_id, input, requested_hash) {
         params = list(run_id)))) {
       ledgr_run_terminal_evidence_abort("DONE completion contradicts a recorded stop.")
     }
-    declaration <- ledgr_strategy_schedule_from_record(prior$schedule_json, prior$schedule_hash, cfg)
+    declaration <- ledgr_strategy_schedule_from_record(prior, cfg)
     schedule <- ledgr_compile_strategy_schedule(declaration, cfg$params, provider$sessions, calendar$pulses_posix)
   }
   rebuilt <- ledgr_replay_valued_prefix(con, run_id, cfg, provider, pulses, completion)
@@ -181,7 +164,7 @@ ledgr_replay_valued_prefix <- function(con, run_id, cfg, provider, pulses, compl
   start_ts <- as.POSIXct(start_iso, tz = "UTC", format = "%Y-%m-%dT%H:%M:%SZ")
   end_ts <- as.POSIXct(end_iso, tz = "UTC", format = "%Y-%m-%dT%H:%M:%SZ")
   if (is.na(start_ts) || is.na(end_ts)) {
-    rlang::abort("runs.config_json includes invalid backtest timestamps.", class = "ledgr_invalid_run")
+    rlang::abort("The stored configuration includes invalid backtest timestamps.", class = "ledgr_invalid_run")
   }
 
   ids_sql <- paste(DBI::dbQuoteString(con, instrument_ids), collapse = ", ")

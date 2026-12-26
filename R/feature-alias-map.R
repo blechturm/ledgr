@@ -20,7 +20,7 @@ ledgr_alias_identity_map_from_feature_map <- function(feature_map) {
 
 ledgr_alias_feature_identity <- function(x) {
   payload <- ledgr_alias_feature_identity_payload(x)
-  digest::digest(canonical_json(payload), algo = "sha256")
+  ledgr_record_hash("ledgr.alias_feature", payload)
 }
 
 ledgr_alias_feature_identity_payload <- function(x) {
@@ -90,7 +90,7 @@ ledgr_normalize_alias_map <- function(alias_map) {
   stats::setNames(unname(alias_map), names(alias_map))
 }
 
-ledgr_alias_map_storage <- function(alias_map, identity_map = NULL) {
+ledgr_alias_map_storage <- function(alias_map, identity_map = NULL, encode = TRUE) {
   alias_map <- ledgr_normalize_alias_map(alias_map)
   if (is.null(alias_map)) {
     return(list(
@@ -130,12 +130,12 @@ ledgr_alias_map_storage <- function(alias_map, identity_map = NULL) {
     alias_map_version = ledgr_alias_map_version(),
     mappings = identity_mappings
   )
-  json <- canonical_json(json_payload)
+  json <- if (encode) canonical_json(json_payload)
   list(
     alias_map = alias_map,
     alias_identity_map = identity_map,
     alias_map_json = json,
-    alias_map_hash = digest::digest(canonical_json(hash_payload), algo = "sha256"),
+    alias_map_hash = ledgr_record_hash("ledgr.alias_map", hash_payload),
     alias_map_version = ledgr_alias_map_version(),
     alias_map_order = names(alias_map)
   )
@@ -169,10 +169,7 @@ ledgr_alias_map_from_json <- function(alias_map_json, alias_map_order = NULL) {
 }
 
 ledgr_alias_map_from_config <- function(config) {
-  ledgr_alias_map_from_json(
-    config$alias_map_json,
-    alias_map_order = config$alias_map_order
-  )
+  config$alias_map
 }
 
 ledgr_feature_lookup_map <- function(feature_map = NULL, active_alias_map = NULL) {

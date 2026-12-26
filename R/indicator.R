@@ -300,7 +300,7 @@ ledgr_indicator_fingerprint <- function(indicator, params_hash = ledgr_parameter
     stable_after = indicator$stable_after,
     params_hash = params_hash
   )
-  digest::digest(canonical_json(payload), algo = "sha256")
+  ledgr_record_hash("ledgr.indicator", payload)
 }
 
 ledgr_indicator_capture_overrides <- function(indicator, member) {

@@ -1,5 +1,16 @@
 # ledgr 0.3.0
 
+## Experiment identity and portable runs
+
+- Execution identity rule 9 changes fingerprints, generated run IDs and
+  walk-forward keys. Rebuild older stores and prepared features.
+  Exact training ties still select the lowest candidate key. A change in
+  key order can therefore change the winner, its held-out trades and the
+  opening state of later folds. Close but unequal scores remain distinct.
+- Run configurations, metric settings, preparation fields and strategy
+  evidence now use typed storage. The configuration on a live or reopened
+  backtest and in run information excludes local paths.
+
 ## Indicator calculations and stored evidence
 
 - Native SMA, EMA and RSI now use strict windows. Tiny differences can
@@ -62,7 +73,7 @@
   and indicators. Top-level keys are sorted before use. Nested order is
   preserved. Use explicit UTC times and pass small static settings through
   `params` instead of capturing matrices or data frames in indicators.
-  Rebuild stores and precomputed features for identity rule 8.
+  Rebuild stores and precomputed features for identity rule 9.
 - Sweeps and walk-forward runs now derive random draws from both effective
   parameter records. Renaming or reordering candidates keeps their draws.
   The same master seed can produce different trades than earlier versions.

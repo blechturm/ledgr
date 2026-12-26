@@ -32,7 +32,7 @@ ledgr_call_strategy_fn <- function(fn, ctx, params = list(), signature = NULL) {
   rlang::abort("Unknown functional strategy signature.", class = "ledgr_invalid_strategy_signature")
 }
 
-ledgr_dependency_versions_json <- function() {
+ledgr_dependency_versions <- function() {
   # The core dependencies, then each feature adapter's backend package.
   packages <- unique(c("ledgr", "collapse", "duckdb", "DBI", "digest", "yyjsonr", "tibble",
                        unname(vapply(ledgr_feature_adapters(), function(adapter) adapter$package, character(1)))))
@@ -46,61 +46,26 @@ ledgr_dependency_versions_json <- function() {
     }
   }
 
-  unname(canonical_json(versions))
+  versions
 }
 
-ledgr_write_strategy_provenance <- function(con, run_id, cfg, created_at_utc = NULL) {
-  provenance <- cfg$strategy$provenance
-  admission <- if (identical(provenance$strategy_type, "functional")) {
+ledgr_write_strategy_provenance <- function(con, run_id, cfg, context, created_at_utc) {
+  p <- cfg$strategy$provenance
+  admission <- if (identical(p$strategy_type, "functional")) {
     ledgr_get_strategy_admission(cfg$strategy$params$strategy_key)
   }
-  params_hash <- cfg$strategy_params_hash
-  schedule_json <- ledgr_strategy_schedule_json(cfg$strategy_schedule)
-  schedule_hash <- ledgr_strategy_schedule_hash(cfg$strategy_schedule)
-  if (!is.list(provenance)) {
-    rlang::abort(
-      "Config field strategy.provenance is required.",
-      class = "ledgr_invalid_config"
-    )
-  }
-
-  DBI::dbExecute(
-    con,
-    ledgr_sql(con, "
-    INSERT INTO {run}run_provenance (
-      run_id,
-      strategy_type,
-      strategy_source,
-      strategy_source_hash,
-      strategy_identity_json,
-      strategy_source_capture_method,
-      strategy_params_hash,
-      schedule_json,
-      schedule_hash,
-      reproducibility_level,
-      ledgr_version,
-      R_version,
-      dependency_versions_json,
-      created_at_utc
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
-    "),
-    params = list(
-      run_id,
-      provenance$strategy_type,
-      admission$source %||% NA_character_,
-      provenance$strategy_source_hash,
-      admission$json %||% NA_character_,
-      provenance$strategy_source_capture_method,
-      params_hash,
-      schedule_json %||% NA_character_,
-      schedule_hash %||% NA_character_,
-      provenance$reproducibility_level,
-      as.character(utils::packageVersion("ledgr")),
-      as.character(getRversion()),
-      ledgr_dependency_versions_json(),
-      created_at_utc %||% as.POSIXct(Sys.time(), tz = "UTC")
-    )
-  )
-
-  invisible(TRUE)
+  versions <- ledgr_dependency_versions()
+  bindings <- ledgr_run_record_write(con, run_id, cfg, context, admission$evidence, versions)
+  row <- c(list(run_id = run_id, strategy_type = p$strategy_type,
+    strategy_source = admission$source %||% NA_character_,
+    strategy_source_hash = p$strategy_source_hash,
+    identity_binding = bindings$identity %||% NA_character_,
+    strategy_source_capture_method = p$strategy_source_capture_method,
+    strategy_params_hash = cfg$strategy_params_hash),
+    ledgr_run_schedule_columns(cfg$strategy_schedule),
+    list(reproducibility_level = p$reproducibility_level, ledgr_version = versions$ledgr,
+         R_version = versions$R, versions_binding = bindings$versions,
+         created_at_utc = created_at_utc))
+  ledgr_store_append(con, "run_provenance", tibble::as_tibble(row))
+  bindings
 }

@@ -317,7 +317,7 @@ test_that("a data-frame grid and the equivalent strategy grid give the same cand
 
 # A walk-forward candidate carries its own cost and risk into promotion, and
 # its locator attributes are verified at resolution (contracts.md#contract-execution-identity).
-test_that("walk-forward candidates carry version-4 provenance with their cost and risk, and refuse a changed locator", {
+test_that("walk-forward candidates carry version-5 provenance with their cost and risk, and refuse a changed locator", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))),
     db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
@@ -329,13 +329,13 @@ test_that("walk-forward candidates carry version-4 provenance with their cost an
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
   on.exit(lapply(wf$test_runs, close), add = TRUE)
   candidate <- ledgr::ledgr_candidate(wf, 1L)
-  expect_identical(candidate$provenance$provenance_version, "ledgr_walk_forward_candidate_v4")
+  expect_identical(candidate$provenance$provenance_version, "ledgr_walk_forward_candidate_v5")
   expect_identical(candidate$provenance[c("cost_model_hash", "risk_chain_hash")],
     list(cost_model_hash = exp$cost_model_hash, risk_chain_hash = exp$risk_chain_hash))
   swept <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(exp, data.frame(row.names = 1)), 1L)
   for (base in list(swept, candidate)) {
     for (version in list("ledgr_provenance_v1", "ledgr_provenance_v2", "ledgr_walk_forward_candidate_v1",
-                         "ledgr_walk_forward_candidate_v2", "ledgr_walk_forward_candidate_v3", "ledgr_provenance_v3", NULL)) {
+                         "ledgr_walk_forward_candidate_v2", "ledgr_walk_forward_candidate_v3", "ledgr_walk_forward_candidate_v4", "ledgr_provenance_v3", NULL)) {
       old <- base
       old$provenance$provenance_version <- version
       e <- expect_error(ledgr::ledgr_candidate_reproduction_key(old), class = "ledgr_sweep_schema_incompatible")

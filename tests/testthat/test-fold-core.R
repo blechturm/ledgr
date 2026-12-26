@@ -281,10 +281,11 @@ test_that("an exception diagnostic after a rolled-back pulse continues the durab
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = ":memory:")
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   ledgr:::ledgr_create_schema(con)
-  DBI::dbExecute(con, paste("INSERT INTO runs (run_id, created_at_utc, engine_version, config_json, config_hash,",
+  DBI::dbExecute(con, paste("INSERT INTO runs (run_id, created_at_utc, engine_version, config_binding, config_hash,",
                             "status, snapshot_id, snapshot_hash, snapshot_source)",
-                            "VALUES ('seq', ?, '0', '{}', 'h', 'CREATED', 'id', 'root', 'embedded')"),
+                            "VALUES ('seq', ?, '0', NULL, 'h', 'CREATED', 'id', 'root', 'embedded')"),
                  params = list(as.POSIXct("2020-01-01", tz = "UTC")))
+  stored_record(con, "seq", value = list())
   # A registered attempt has its empty summary; the exception evidence is
   # validated against it.
   ledgr:::ledgr_diagnostic_initialize_run(con, "seq")

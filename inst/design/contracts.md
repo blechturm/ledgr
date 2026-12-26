@@ -753,9 +753,8 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
 <a id="contract-execution-cost-model"></a>
 ### Cost-Model Identity And Arithmetic
 
-- Cost-model identity is part of execution identity. `cost_plan_json` is the
-  canonical serialized cost plan, and `cost_model_hash` is the SHA-256 hash of
-  that plan. Sweep persistence and walk-forward candidate/session identity
+- Cost-model identity is part of execution identity. `cost_plan` is the
+  typed cost plan. `cost_model_hash` binds its `ledgr.cost` envelope. Sweep persistence and walk-forward candidate/session identity
   consume these fields. Cost-grid sweep composition remains separate future
   work.
 - Cost resolution applies price transforms first. Notional fees use the
@@ -778,9 +777,8 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   objects: `ledgr_risk_none()`, `ledgr_risk_chain()`,
   `ledgr_risk_long_only()`, and `ledgr_risk_max_weight()`. Arbitrary
   user-supplied risk callbacks are not part of the public contract.
-- Target-risk identity is part of execution identity. `risk_plan_json` is the
-  canonical serialized risk plan, and `risk_chain_hash` is the SHA-256 hash of
-  that plan. Omitted `risk_chain`, `risk_chain = NULL`, and
+- Target-risk identity is part of execution identity. `risk_plan` is the
+  typed risk plan. `risk_chain_hash` binds its `ledgr.risk` envelope. Omitted `risk_chain`, `risk_chain = NULL`, and
   `risk_chain = ledgr_risk_none()` normalize to the same no-op risk plan for
   new configs. Parameterized risk arguments use `ledgr_param()` and resolve
   through ordinary candidate params; there is no separate risk-parameter grid.
@@ -828,16 +826,29 @@ Accepted change pending:
   both the recorded `snapshot_id` and `snapshot_hash`; `db_path` may differ.
   A mismatch refuses with `ledgr_walk_forward_snapshot_override_mismatch`
   before promotion or execution.
+- Rule 9 uses the guarded XDR v2 body for experiment identity. Each
+  envelope contains its domain, integer version and typed payload in
+  that order. Order ledgr maps by UTF-8 bytes and keep sequences and
+  explicit absence. Keep user ordering inside the constructed parameter
+  fingerprints. The execution domain uses 9, strategy and component 2,
+  feature engine 4, active feature 3, staged history and return panel 2.
+  Remaining new domains use 1. Snapshot rule 5 and draw rules stay fixed.
+  Candidate v5 and session v4 carry their schema in their payloads.
+  Verify session identity from the header, including the recorded package
+  version, seed, policy and grid hash, on open and before replacement.
+  Exact training ties still select the lowest candidate key. Only such
+  a tie can change the selected pair across key versions at fixed scores.
+  Carried state and later fallback selections can follow that change.
 - Config and feature identity fields must keep their layers distinct.
   `config_hash` identifies the logical execution config after removing
   store-local and run-local fields such as DuckDB paths, `run_id`, and
   declaration-order diagnostics. Every run records `identity_rule_version`.
-  Under identity rule 8 the config carries the sealed
+  Under identity rule 9 the config carries the sealed
   `data.snapshot_hash` and `config_hash` drops the store-local
   `data.snapshot_id`, so identical content sealed under two snapshot IDs gives
   equal identity and different content under one reused ID does not; the
   walk-forward `experiment_hash` and `session_id` follow, and each session
-  records the rule in its `meta_json`. Rule 8 binds the typed parameters
+  records the rule in its `meta_json`. Rule 9 binds the typed parameters
   of each role and indicator through the [native rules](#contract-native-parameter-identity).
   It preserves rule 7, which carries rule 6's execution fields and
   means exact-price execution (see
@@ -865,8 +876,8 @@ Accepted change pending:
   `ledgr_invalid_config`, and a retired key in `engine.control` with
   `ledgr_retired_control`; neither is dropped silently. Declared and assumed
   price bases remain distinct; worker and resource controls are excluded.
-  Every config and session carries identity rule 8 as the exact integer
-  `8L`; a missing, differently typed or different rule is refused rather
+  Every config and session carries identity rule 9 as the exact integer
+  `9L`; a missing, differently typed or different rule is refused rather
   than coerced, inferred or migrated.
   `feature_set_hash` identifies resolved
   concrete feature definitions by feature fingerprints. `feature_params_hash`
@@ -2092,12 +2103,26 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 - `ledgr_run_list()` and `ledgr_run_info()` are read-only experiment-store
   discovery APIs. In a current store, row absence for unfinished telemetry is
   missing/`NA`, not corruption.
-- The current run inventory includes physical `schedule_json`,
+- Configuration, metric context, source identity and dependency versions
+  occupy distinct bound records in the typed node relation. Run registration
+  publishes them with the parameter owners in one transaction. Restoration
+  checks the owner's binding and each independent identity before use.
+  An omitted metric option resolves at registration. A missing stored
+  context, including a missing binding, hash and version together, refuses
+  with `ledgr_invalid_metric_context`. An explicit reporting override
+  still uses its own settings. Recovery checks the committed preparation,
+  metric and version records before publishing an interrupted attempt.
+  Live, moved and reopened `bt$config` and `info$config` contain the same
+  research fields. Runtime paths remain on handles and source bindings.
+  Inventory uses header projections without hydrating those records.
+  Compare preparation `required_fields` as ordered OHLCV lists against the
+  concrete declarations. The field list must be nonempty and unique.
+- The run inventory includes a `strategy_schedule` list column,
   `schedule_hash`, `decision_pulse_count`, and `scheduled_skip_count` columns.
-  `ledgr_run_info()` additionally exposes the verified canonical declaration
+  `ledgr_run_info()` exposes the verified declaration
   as `strategy_schedule`. For a scheduled completed (`DONE` or `INCOMPLETE`)
   run, `ledgr_run_info()` and `ledgr_run_open()` require both provenance fields, exact agreement with
-  `config_json`, and finite
+  the recorded configuration, and finite
   non-negative integer counts; missing, malformed or inconsistent evidence
   refuses with `ledgr_schedule_identity_mismatch` rather than hiding the
   schedule or printing unknown counts. Failed and unfinished scheduled runs
@@ -2229,7 +2254,7 @@ and candidate draws use the constructed records. Pulse draws retain rule 2.
   calculation, dispatch or registration, preserving the condition and path.
   An indicator capture must already have the observable constructed value.
   Static code signatures and constructor-owned data identities stay distinct.
-- Config rule 8 binds the role fingerprints, including definition settings.
+- Config rule 9 binds the role fingerprints, including definition settings.
   Resolved bundle IDs use the first eight hex digits of the rule 1
   `ledgr.bundle` envelope over constructor and resolved arguments.
   Literal alias arguments preserve type. Precompute checks the effective
@@ -2328,7 +2353,7 @@ Run, sweep and promotion owners are live. Intermediate stores remain disposable.
 ### Durable Canonical Bytes
 
 - This rule applies to the remaining text projections. For execution
-  identity rule 8, the [native writer](#contract-native-parameter-identity)
+  identity rule 9, the [native writer](#contract-native-parameter-identity)
   binds parameter, indicator and captured data values. Only their
   fingerprints enter the residual identity projection. Never encode the
   restored records as JSON to check an identity or an equal repeat.
@@ -2346,7 +2371,7 @@ Run, sweep and promotion owners are live. Intermediate stores remain disposable.
   `ledgr_canonical_json_rule_version = 1L` in the store format fingerprint.
   Stores written without that rule marker are rebuilt; there is no
   compatibility fallback.
-- Residual config hashes, strategy-state JSON and snapshot metadata use this
+- Sealed snapshot metadata uses this
   canonical path when deterministic identity matters.
 
 <a id="contract-json-session-local-keys"></a>
@@ -2796,9 +2821,9 @@ standard method dispatch keep their existing rules.
   do not depend on the platform, and reads it by index; there is no per-pulse
   hashing. The rule passes bounded empirical checks; it is not a claim of
   independent streams, and two pulses can share a seed.
-- Walk-forward session v3 records an independent strategy digest and both
+- Walk-forward session v4 records an independent strategy digest and both
   seed markers, including when unseeded. Verify them before evaluation
-  and verify linked test runs on reopen and extraction. Candidate v4
+  and verify linked test runs on reopen and extraction. Candidate v5
   binds the actual seed, strategy and execution assumptions.
 - Both scopes record `candidate_seed_contract = "ledgr_candidate_seed_v1"`
   and `pulse_seed_contract = "ledgr_seed_v2"` on results and in candidate
@@ -3288,7 +3313,7 @@ standard method dispatch keep their existing rules.
   constructor-owned captured values through `params$data_hash`; public source or
   adapter labels do not authorize that private route.
 - Bar-native indicator fingerprints omit declared-session history
-  declarations. Under identity rule 8, as under rules 5 through 7, a declared-session feature fingerprint binds the bar-native
+  declarations. Under identity rule 9, as under rules 5 through 7, a declared-session feature fingerprint binds the bar-native
   fingerprint (functions, captures, `id`, `requires_bars`, `stable_after` and
   `params`, which carry the TTR version and algorithm arguments) together with
   the history class, gap behavior, required fields, input-carry family,

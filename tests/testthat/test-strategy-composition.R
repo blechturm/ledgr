@@ -17,9 +17,9 @@ test_that("a bundle is explicit, functional and exact at the experiment boundary
   make <- function(...) ledgr::ledgr_experiment(s, root, opening = ledgr::ledgr_opening(1000),
                                               cost_model = ledgr::ledgr_cost_zero(), ...)
   expect_error(make(help = list(a = id)), class = "ledgr_invalid_args")
-  expect_identical(make()$strategy_admission$json, make(helpers = list())$strategy_admission$json)
+  expect_identical(make()$strategy_admission$evidence, make(helpers = list())$strategy_admission$evidence)
   unused <- make(helpers = list(unused_fn = function(x) x + captured))
-  expect_identical(unused$strategy_admission$json, make()$strategy_admission$json)
+  expect_identical(unused$strategy_admission$evidence, make()$strategy_admission$evidence)
   expect_null(unused$strategy_admission$preflight$unused)
 })
 
@@ -48,7 +48,7 @@ test_that("a diamond uses one definition, preserving helper defaults and root lo
   pulse <- ledgr::ledgr_pulse_snapshot(ex, ts_utc = "2020-01-03T16:00:00Z")
   # Flat insertion would let the root's min leak into leaf_fn.
   expect_identical(ex$strategy(pulse, list(x = 9)), c(AAA = 18))
-  expect_identical(ex$strategy_admission$json, make(rev(bundle[-4]))$strategy_admission$json)
+  expect_identical(ex$strategy_admission$evidence, make(rev(bundle[-4]))$strategy_admission$evidence)
   hits <- gregexpr("leaf_fn <-", ex$strategy_admission$source, fixed = TRUE)[[1]]
   expect_equal(sum(hits > 0L), 1)
   expect_false(grepl("ignore_fn", ex$strategy_admission$source))
@@ -175,11 +175,11 @@ test_that("a default can use a later definition and a rebuilt unused entry chang
     cost_model = ledgr::ledgr_cost_zero(), helpers = h)
   ex <- make(bundle)
   expect_identical(ex$strategy(NULL), c(AAA = 6))
-  expect_identical(make(list(), ex$strategy)$strategy_admission$json, ex$strategy_admission$json)
+  expect_identical(make(list(), ex$strategy)$strategy_admission$evidence, ex$strategy_admission$evidence)
   allocate <- function(x) digest::digest(x)
   expect_error(make(bundle), "allocate", class = "ledgr_strategy_tier3")
   bundle$allocate <- allocate
-  expect_identical(make(bundle)$strategy_admission$json, ex$strategy_admission$json)
+  expect_identical(make(bundle)$strategy_admission$evidence, ex$strategy_admission$evidence)
   edit <- ex$strategy
   body(edit)[[2]][[3]][[3]] <- quote(999)
   expect_error(make(list(), edit), class = "ledgr_strategy_hash_mismatch")

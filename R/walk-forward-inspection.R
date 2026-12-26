@@ -225,9 +225,9 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
     alias_map_hash = train_rows$alias_map_hash[[1]],
     alias_map_version = cfg$alias_map_version %||% NA_integer_,
     cost_model_hash = cost_identity$cost_model_hash,
-    cost_plan_json = cost_identity$cost_plan_json,
+    cost_plan = cost_identity$cost_plan,
     risk_chain_hash = risk_identity$risk_chain_hash,
-    risk_plan_json = risk_identity$risk_plan_json,
+    risk_plan = risk_identity$risk_plan,
     master_seed = as.integer(data$session$master_seed[[1]]),
     params_hash = cfg$strategy_params_hash,
     feature_params_hash = cfg$feature_params_hash,
@@ -311,9 +311,9 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
   attr(candidate_row, "metric_context_hash") <- data$session$metric_context_hash[[1]]
   attr(candidate_row, "metric_context_version") <- as.integer(run$metric_context_version %||% NA_integer_)
   attr(candidate_row, "cost_model_hash") <- cost_identity$cost_model_hash
-  attr(candidate_row, "cost_plan_json") <- cost_identity$cost_plan_json
+  attr(candidate_row, "cost_plan") <- cost_identity$cost_plan
   attr(candidate_row, "risk_chain_hash") <- risk_identity$risk_chain_hash
-  attr(candidate_row, "risk_plan_json") <- risk_identity$risk_plan_json
+  attr(candidate_row, "risk_plan") <- risk_identity$risk_plan
   attr(candidate_row, "walk_forward_train_metrics") <- train_metrics
   attr(candidate_row, "walk_forward_test_metrics") <- test_metrics
   class(candidate_row) <- c("ledgr_sweep_results", class(candidate_row))
@@ -398,6 +398,7 @@ ledgr_walk_forward_read_session <- function(snapshot, session_id, extract = NULL
   }
   ledgr_walk_forward_verify_snapshot_hash(snapshot, session$snapshot_hash[[1]])
   meta <- ledgr_walk_forward_parse_session_meta(session$meta_json[[1]])
+  ledgr_walk_forward_verify_header(session, session_id, meta)
   folds <- tibble::as_tibble(DBI::dbGetQuery(
     opened$con,
     ledgr_sql(opened$con, "SELECT * FROM {run}walk_forward_folds WHERE session_id = ? ORDER BY fold_seq"),
@@ -504,9 +505,11 @@ ledgr_walk_forward_read_run_config <- function(con, snapshot, run_id) {
   row <- DBI::dbGetQuery(
     con,
     paste(
-      "SELECT r.run_id, r.status, r.config_json, p.strategy_params_hash, r.metric_context_hash, r.metric_context_version,",
-      "r.snapshot_id, r.snapshot_hash, r.snapshot_source, r.snapshot_locator,",
-      "p.strategy_type, p.strategy_source, p.strategy_source_hash, p.strategy_identity_json,",
+      "SELECT r.run_id, r.status, r.config_binding, r.config_hash, p.strategy_params_hash, r.metric_context_hash, r.metric_context_version,",
+      "r.snapshot_id, r.snapshot_hash, r.snapshot_source, r.snapshot_locator, r.config_snapshot_id, r.config_snapshot_hash,",
+      "p.strategy_type, p.strategy_source, p.strategy_source_hash, p.identity_binding,",
+      "p.schedule_type, p.schedule_version, p.schedule_day, p.schedule_text, p.schedule_dates, p.schedule_hash,",
+      "p.versions_binding, p.R_version, p.ledgr_version, r.config_schedule_hash,",
       ledgr_sql(con, "p.strategy_source_capture_method, p.reproducibility_level FROM {run}runs r"),
       ledgr_sql(con, "LEFT JOIN {run}run_provenance p ON p.run_id = r.run_id"),
       "WHERE r.run_id = ? AND r.snapshot_id = ?"
@@ -521,12 +524,10 @@ ledgr_walk_forward_read_run_config <- function(con, snapshot, run_id) {
     rlang::abort(sprintf("Linked walk-forward run '%s' is not terminal.", run_id),
                  class = c("ledgr_walk_forward_evidence_invalid", "ledgr_walk_forward_invalid_session"))
   }
-  cfg <- tryCatch(
-    ledgr_json_read_config(row$config_json[[1]]),
-    error = function(e) {
-      rlang::abort(sprintf("Linked walk-forward run '%s' has invalid config_json.", run_id), class = "ledgr_walk_forward_invalid_session", parent = e)
-    }
-  )
+  detail <- ledgr_run_detail(con, row, source = TRUE)
+  cfg <- detail$cfg
+  row <- detail$row
+  ledgr_strategy_schedule_from_record(row, cfg)
   record <- ledgr_recorded_source(row, cfg)
   # Session test runs are committed by ledgr_run_window in the session
   # file. A changed link cannot redirect inspection to an external store.
@@ -536,17 +537,16 @@ ledgr_walk_forward_read_run_config <- function(con, snapshot, run_id) {
   if (!identical(row$strategy_params_hash[[1L]], cfg$strategy_params_hash)) ledgr_strategy_mismatch()
   cfg$db_path <- ledgr_store_path(con)
   cfg$data$snapshot_db_path <- cfg$db_path
-  if (is.list(cfg$alias_map_order) && length(cfg$alias_map_order) == 0L) {
-    cfg$alias_map_order <- character()
-  }
   class(cfg) <- unique(c("ledgr_config", class(cfg)))
   tryCatch(
     validate_ledgr_config(cfg),
     error = function(e) {
-      rlang::abort(sprintf("Linked walk-forward run '%s' has invalid config_json.", run_id), class = "ledgr_walk_forward_invalid_session", parent = e)
+      rlang::abort(sprintf("Linked walk-forward run '%s' has invalid configuration.", run_id), class = "ledgr_walk_forward_invalid_session", parent = e)
     }
   )
   evidence <- ledgr_strategy_run_evidence(row, cfg)
+  ledgr_run_config_check(cfg, row$config_hash)
+  ledgr_run_check_fields(con, run_id, cfg)
   list(
     strategy_identity = evidence$identity,
     run_id = row$run_id[[1]],
@@ -646,28 +646,20 @@ ledgr_walk_forward_verify_run_identity <- function(session, run, cost_identity, 
 
 ledgr_walk_forward_config_cost_identity <- function(cfg) {
   cost_hash <- cfg$cost_model$cost_model_hash
-  cost_plan <- cfg$cost_model$cost_plan_json
-  ledgr_cost_plan_reconstruct(cost_plan)
-  # The stored cost_plan_json is the durable byte identity. Reconstructing a
-  # singleton cost model can normalize it to a chain-shaped runtime model, so
-  # validate by hashing the canonicalized stored bytes rather than the model.
-  canonical_plan <- as.character(canonical_json(cost_plan))
-  if (!identical(digest::digest(canonical_plan, algo = "sha256"), cost_hash)) {
-    rlang::abort("Linked walk-forward run cost identity does not match cost_plan_json.", class = "ledgr_walk_forward_invalid_session")
+  plan <- cfg$cost_model$cost_plan
+  if (!identical(ledgr_record_hash("ledgr.cost", plan), cost_hash)) {
+    rlang::abort("Linked walk-forward run cost identity mismatch.", class = "ledgr_walk_forward_invalid_session")
   }
-  list(cost_model_hash = cost_hash, cost_plan_json = canonical_plan)
+  list(cost_model_hash = cost_hash, cost_plan = plan)
 }
 
 ledgr_walk_forward_config_risk_identity <- function(cfg) {
   risk_hash <- cfg$risk_chain$risk_chain_hash
-  risk_plan <- cfg$risk_chain$risk_plan_json
-  risk <- ledgr_risk_plan_reconstruct(risk_plan)
-  canonical_plan <- ledgr_risk_plan_json(risk)
-  if (!identical(canonical_plan, as.character(canonical_json(risk_plan))) ||
-      !identical(ledgr_risk_chain_hash(risk), risk_hash)) {
-    rlang::abort("Linked walk-forward run risk identity does not match risk_plan_json.", class = "ledgr_walk_forward_invalid_session")
+  plan <- cfg$risk_chain$risk_plan
+  if (!identical(ledgr_record_hash("ledgr.risk", plan), risk_hash)) {
+    rlang::abort("Linked walk-forward run risk identity mismatch.", class = "ledgr_walk_forward_invalid_session")
   }
-  list(risk_chain_hash = risk_hash, risk_plan_json = canonical_plan)
+  list(risk_chain_hash = risk_hash, risk_plan = plan)
 }
 
 ledgr_walk_forward_selected_from_rows <- function(folds, scores, selection_metric = NULL) {
@@ -910,10 +902,11 @@ ledgr_walk_forward_check_prior <- function(snapshot, identity) {
   # The session entry already holds the checked snapshot connection.
   con <- snapshot_state(snapshot)$con
   prior <- DBI::dbGetQuery(con,
-    ledgr_sql(con, "SELECT meta_json FROM {run}walk_forward_sessions WHERE session_id = ?"),
+    ledgr_sql(con, "SELECT * FROM {run}walk_forward_sessions WHERE session_id = ?"),
     params = list(identity$session_id))
   if (nrow(prior)) {
     meta <- ledgr_walk_forward_parse_session_meta(prior$meta_json[[1L]])
+    ledgr_walk_forward_verify_header(prior, identity$session_id, meta)
     if (!identical(meta$strategy_hash, identity$strategy_hash)) ledgr_strategy_mismatch()
   }
   invisible(TRUE)

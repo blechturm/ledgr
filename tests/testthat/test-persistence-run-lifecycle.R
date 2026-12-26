@@ -65,7 +65,11 @@ test_that("embedded registration drops both paths and preserves each declared pa
   for (value in cases) {
     bt <- ledgr::ledgr_run(exp, params = list(p = value))
     row <- store_rows(bt$db_path, "SELECT * FROM runs WHERE run_id = ?", list(bt$run_id))
-    cfg <- ledgr:::ledgr_json_read_config(row$config_json)
+    cfg <- local({
+      con <- DBI::dbConnect(duckdb::duckdb(), bt$db_path, read_only = TRUE)
+      on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
+      stored_record(con, bt$run_id)
+    })
     expect_false("db_path" %in% names(cfg))
     expect_false("snapshot_db_path" %in% names(cfg$data))
     expect_identical(row$snapshot_id, "study")
@@ -91,13 +95,12 @@ test_that("a conflict never changes an unfinished attempt and a failed proof nev
   close(ledgr::ledgr_run(exp, run_id = "repeat"))
   con <- ledgr:::get_connection(s)
   DBI::dbExecute(con, "UPDATE runs SET status = 'RUNNING'")
-  context <- DBI::dbReadTable(con, "runs")$metric_context_json
-  DBI::dbExecute(con, "UPDATE runs SET metric_context_json = ?",
-    params = list(ledgr:::ledgr_metric_context_json(ledgr::ledgr_metric_crypto())))
+  context <- stored_record(con, "repeat", "context")
+  stored_record(con, "repeat", "context", ledgr:::ledgr_metric_context_record(ledgr::ledgr_metric_crypto()))
   damaged <- DBI::dbReadTable(con, "runs")
   expect_error(ledgr::ledgr_run(exp, run_id = "repeat"), class = "ledgr_invalid_metric_context")
   expect_identical(DBI::dbReadTable(con, "runs"), damaged)
-  DBI::dbExecute(con, "UPDATE runs SET metric_context_json = ?", params = list(context))
+  stored_record(con, "repeat", "context", context)
   DBI::dbExecute(con, "UPDATE snapshots SET snapshot_hash = 'other'")
   before <- DBI::dbReadTable(con, "runs")
   evidence <- DBI::dbReadTable(con, "ledger_events")
@@ -130,6 +133,7 @@ test_that("a split terminal repeat uses only its recorded calendar and preserves
   substrate <- ledgr:::ledgr_history_substrate_for_experiment(exp)
   ledgr::ledgr_snapshot_close(s)
   source <- s$db_path
+  cfg$data$snapshot_db_path <- source
   cfg$db_path <- tempfile(fileext = ".duckdb")
   invoke <- function(path = source) ledgr:::ledgr_run_config(cfg, run_id = "separate",
     history_substrate = substrate, snapshot_source = path)

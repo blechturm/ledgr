@@ -1,4 +1,4 @@
-ledgr_walk_forward_schema_version <- "v3"
+ledgr_walk_forward_schema_version <- "v4"
 ledgr_fold_schema_version <- "v2"
 ledgr_fold_list_schema_version <- "v2"
 
@@ -479,7 +479,7 @@ ledgr_fold_payload <- function(fold) {
 }
 
 ledgr_fold_id <- function(fold) {
-  digest::digest(as.character(canonical_json(ledgr_fold_payload(fold))), algo = "sha256")
+  ledgr_record_hash("ledgr.fold", ledgr_fold_payload(fold))
 }
 
 ledgr_validate_fold <- function(fold) {
@@ -573,7 +573,7 @@ ledgr_validate_fold_list_without_hash <- function(folds) {
 }
 
 ledgr_fold_list_hash <- function(folds) {
-  digest::digest(as.character(canonical_json(ledgr_fold_list_payload(folds))), algo = "sha256")
+  ledgr_record_hash("ledgr.fold_list", ledgr_fold_list_payload(folds))
 }
 
 ledgr_experiment_window <- function(exp,

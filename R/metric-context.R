@@ -319,7 +319,7 @@ ledgr_metric_context_resolve <- function(x = NULL) {
 
 #' Hash a metric context
 #'
-#' Hashes use ledgr's canonical JSON representation of the normalized metric
+#' Hashes use the versioned typed representation of the normalized metric
 #' context. Reserved provider fields that are `NULL` are omitted from the hash
 #' input.
 #'
@@ -388,18 +388,12 @@ ledgr_metric_context_rf_period_return <- function(context, bars_per_year = NULL)
 }
 
 ledgr_metric_context_hash_from_context <- function(context) {
-  digest::digest(canonical_json(ledgr_metric_context_payload(context)), algo = "sha256")
-}
-
-ledgr_metric_context_json <- function(context) {
-  context <- ledgr_metric_context_resolve(context)
-  unname(canonical_json(ledgr_metric_context_record(context)))
+  ledgr_record_hash("ledgr.metric_context", ledgr_metric_context_payload(context))
 }
 
 ledgr_metric_context_storage <- function(context) {
   context <- ledgr_metric_context_resolve(context)
   list(
-    json = ledgr_metric_context_json(context),
     hash = ledgr_metric_context_hash_from_context(context),
     version = as.integer(context$metric_context_version)
   )
@@ -526,22 +520,9 @@ ledgr_metric_context_record <- function(context) {
   out
 }
 
-ledgr_metric_context_from_json <- function(json) {
-  if (!is.character(json) || length(json) != 1L || is.na(json) || !nzchar(json)) {
-    return(ledgr_metric_context_resolve(NULL))
-  }
-  payload <- tryCatch(
-    ledgr_json_read_nested(json),
-    error = function(e) {
-      rlang::abort("Stored metric_context_json is not valid JSON.", class = "ledgr_invalid_metric_context", parent = e)
-    }
-  )
-  ledgr_metric_context_from_record(payload)
-}
-
 ledgr_metric_context_from_record <- function(payload) {
   if (!is.list(payload)) {
-    rlang::abort("Stored metric context must be a JSON object.", class = "ledgr_invalid_metric_context")
+    rlang::abort("Stored metric context must be a typed record.", class = "ledgr_invalid_metric_context")
   }
   version <- suppressWarnings(as.integer(payload$metric_context_version))
   if (!identical(version, ledgr_metric_context_version())) {
@@ -652,31 +633,25 @@ ledgr_run_metric_context_from_db <- function(con, run_id) {
   }
   row <- DBI::dbGetQuery(
     con,
-    ledgr_sql(con, "SELECT metric_context_json, metric_context_hash, metric_context_version FROM {run}runs WHERE run_id = ?"),
+    ledgr_sql(con, "SELECT run_id, context_binding, metric_context_hash, metric_context_version FROM {run}runs WHERE run_id = ?"),
     params = list(run_id)
   )
   if (nrow(row) != 1L) {
     rlang::abort(sprintf("Run not found: %s", run_id), class = "ledgr_run_not_found")
   }
-  ledgr_run_metric_context_from_row(row)
+  ledgr_run_metric_context_from_row(con, row)
 }
 
-ledgr_run_metric_context_from_row <- function(row) {
-  json <- row$metric_context_json[[1]]
-  if (is.null(json) || is.na(json) || !nzchar(json)) {
-    return(ledgr_metric_context_resolve(NULL))
-  }
-  context <- ledgr_metric_context_from_json(json)
-  stored_version <- suppressWarnings(as.integer(row$metric_context_version[[1]]))
-  if (!is.na(stored_version) &&
-      !identical(stored_version, ledgr_metric_context_version())) {
-    rlang::abort("Stored metric_context_version does not match metric_context_json.", class = "ledgr_invalid_metric_context")
-  }
-  stored_hash <- row$metric_context_hash[[1]]
-  if (is.character(stored_hash) && length(stored_hash) == 1L && !is.na(stored_hash) && nzchar(stored_hash) &&
-    !identical(stored_hash, ledgr_metric_context_hash(context))) {
-    rlang::abort("Stored metric_context_hash does not match metric_context_json.", class = "ledgr_invalid_metric_context")
-  }
+ledgr_run_metric_context_from_row <- function(con, row) {
+  key <- row$context_binding[[1L]]
+  invalid <- function() rlang::abort("Stored metric context disagrees with its identity.",
+                                     class = "ledgr_invalid_metric_context")
+  record <- tryCatch(ledgr_run_record_read(con, row$run_id, "context", key),
+                     ledgr_parameter_evidence_invalid = function(e) invalid())
+  context <- ledgr_metric_context_from_record(record)
+  if (!identical(record, ledgr_metric_context_record(context), num.eq = FALSE) ||
+      !identical(row$metric_context_version, ledgr_metric_context_version()) ||
+      !identical(row$metric_context_hash, ledgr_metric_context_hash(context))) invalid()
   context
 }
 

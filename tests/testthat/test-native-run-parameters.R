@@ -140,8 +140,7 @@ test_that("the factory, both callbacks and reopened definitions use the same con
     expect_identical(def$params_hash, ledgr:::ledgr_parameter_hash(def$params, "indicator"))
     expect_identical(cfg$strategy_params_hash, info$strategy_params_hash)
   }
-  json <- DBI::dbGetQuery(ledgr:::get_connection(s), "SELECT config_json FROM runs")$config_json
-  residual <- ledgr:::ledgr_json_read_config(json)
+  residual <- stored_record(ledgr:::get_connection(s), x$run_id)
   expect_false(any(c("params", "feature_params", "strategy_params") %in% names(residual)))
   expect_false("params" %in% names(residual$features$defs[[1L]]))
   expect_false("config_json" %in% names(info))
@@ -328,7 +327,9 @@ test_that("a nonterminal restart keeps its admission and starts again on pulse o
   owners <- function() lapply(c("parameter_owners", "parameter_nodes"),
     function(tab) DBI::dbGetQuery(con, paste("SELECT * FROM", tab, "ORDER BY ALL")))
   before <- owners()
-  expect_identical(nrow(before[[1L]]), 3L)
+  expect_identical(sum(before[[1L]]$owner_kind != "run_record"), 3L)
+  expect_setequal(before[[1L]]$role[before[[1L]]$owner_kind == "run_record"],
+                  c("config", "context", "identity", "versions"))
   expect_identical(ledgr::ledgr_run_info(s, "restart")$params, args)
   bt <- run()
   on.exit(close(bt), add = TRUE)

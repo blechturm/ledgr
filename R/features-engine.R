@@ -10,7 +10,7 @@ ledgr_feature_engine_version <- function() {
   # adapter's `bind` (R/feature-adapters.R; Cut 24); the helpers it calls
   # are bound by their own entries, never by a recursive walk. The census
   # (dev/feature_parity/census.csv) classifies every reached helper and proves
-  # each row by replacement. Bound too: the fingerprint, determinism and JSON
+  # each row by replacement. Bound too: the fingerprint, determinism and identity
   # helpers certification compares claimed identities with. Not bound: the
   # read-side helpers (the evidence decoders, the recomputing
   # single-definition read entry, the bar-history readers), which produce no
@@ -35,8 +35,7 @@ ledgr_feature_engine_version <- function() {
     "ledgr_history_required_field_admission",
     "ledgr_precompute_fetch_bars_frame",
     # certification and declarations
-    "canonical_json", "ledgr_canonical_json_encode", ".ledgr_json_cache_get",
-    ".ledgr_json_cache_set", ".ledgr_json_cache_key", "ledgr_function_fingerprint",
+    "ledgr_record_projection", "ledgr_record_hash", "ledgr_function_fingerprint",
     "ledgr_assert_indicator_fn_pure", "ledgr_assert_indicator_safe",
     "ledgr_parameter_value", "ledgr_parameter_text", "ledgr_parameter_step", "ledgr_parameter_abort",
     "ledgr_parameter_hash", "ledgr_parameter_hex", "ledgr_parameter_fingerprint",
@@ -90,14 +89,13 @@ ledgr_feature_engine_version <- function() {
   code <- lapply(mget(bound, envir = environment(), inherits = TRUE), function(fn) {
     c(ledgr_deparse_one(formals(fn)), ledgr_deparse_one(body(fn)))
   })
-  digest::digest(canonical_json(list(
-    namespace = "ledgr-feature-engine-v3",
+  ledgr_record_hash("ledgr.feature_engine", list(
     parameter_rule = ledgr_parameter_value_rule_version,
     encoding_rule = ledgr_identity_encoding_rule_version,
     history_rule_version = ledgr_feature_history_rule_version,
     substrate_version = ledgr_history_substrate_version,
     code = code
-  )), algo = "sha256")
+  ), 4L)
 }
 
 # Canonical feature identity under rule 5: the base fingerprint
@@ -108,9 +106,7 @@ ledgr_active_feature_fingerprint <- function(feature_def) {
   base <- feature_def$fingerprint
   if (is.null(base)) base <- ledgr_feature_def_fingerprint(feature_def)
   declarations <- ledgr_feature_def_declarations(feature_def)
-  digest::digest(
-    canonical_json(list(
-      schema = "ledgr_active_feature_v2",
+  ledgr_record_hash("ledgr.active_feature", list(
       base_fingerprint = as.character(base),
       history_rule_version = ledgr_feature_history_rule_version,
       history_class = declarations$history_class,
@@ -119,9 +115,7 @@ ledgr_active_feature_fingerprint <- function(feature_def) {
       input_carry = declarations$input_carry,
       tolerance = declarations$tolerance,
       history_semantics = "expected_sessions_cutoff_causal"
-    )),
-    algo = "sha256"
-  )
+  ), 3L)
 }
 
 ledgr_feature_def_fingerprint <- function(feature_def) {
@@ -154,7 +148,7 @@ ledgr_feature_def_fingerprint <- function(feature_def) {
     params_hash = ledgr_parameter_hash(feature_def$params, "indicator")
   )
 
-  digest::digest(canonical_json(payload), algo = "sha256")
+  ledgr_record_hash("ledgr.indicator", payload)
 }
 
 ledgr_duplicate_feature_ids <- function(ids) {

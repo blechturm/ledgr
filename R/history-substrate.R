@@ -136,9 +136,7 @@ ledgr_history_utc_many <- function(x) {
 
 ledgr_history_stage_identity <- function(substrate, owner_id) {
   ledgr_history_substrate_require(substrate)
-  digest::digest(
-    canonical_json(list(
-      type = "ledgr_history_worker_stage_v1",
+  ledgr_record_hash("ledgr.history_worker_stage", list(
       owner_id = as.character(owner_id),
       snapshot_hash = substrate$snapshot_hash,
       policy_identity = substrate$policy_identity,
@@ -150,9 +148,7 @@ ledgr_history_stage_identity <- function(substrate, owner_id) {
       axis = ledgr_projection_pulse_names(substrate$axis),
       feature_engine_version = substrate$feature_projection$feature_engine_version,
       feature_ids = names(substrate$feature_projection$feature_values)
-    )),
-    algo = "sha256"
-  )
+  ), 2L)
 }
 
 ledgr_history_worker_stage <- function(invariant, identity) {

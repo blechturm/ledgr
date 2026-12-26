@@ -1,5 +1,8 @@
 ledgr_run_prepare_config <- function(config) {
   validate_ledgr_config(config)
+  if (is.null(config$db_path)) {
+    rlang::abort("Running a configuration requires db_path.", class = "ledgr_invalid_config")
+  }
 
   cfg <- config
   ledgr_execution_timing_require_current(cfg)

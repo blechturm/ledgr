@@ -106,8 +106,10 @@ test_that("a signal trades its own default and keeps that mapping through recove
   con <- ledgr:::get_connection(snapshot)
   DBI::dbExecute(con, "UPDATE run_provenance SET strategy_params_hash = 'changed' WHERE run_id = 'two'")
   expect_error(ledgr::ledgr_run_strategy(snapshot, "two", TRUE), class = "ledgr_strategy_hash_mismatch")
-  DBI::dbExecute(con, "UPDATE run_provenance SET strategy_identity_json =
-    replace(strategy_identity_json, '\"mapping_rule\":1', '\"mapping_rule\":2') WHERE run_id = 'one'")
+  evidence <- stored_record(con, "one", "identity")
+  expect_identical(evidence$record$mapping_rule, 1L)
+  evidence$record$mapping_rule <- 2L
+  stored_record(con, "one", "identity", evidence)
   expect_error(ledgr::ledgr_run_open(snapshot, "one"), class = "ledgr_strategy_hash_mismatch")
   expect_error(ledgr::ledgr_run_strategy(snapshot, "one", trust = TRUE), class = "ledgr_strategy_hash_mismatch")
   expect_error(ledgr::ledgr_run(one, run_id = "one"), class = "ledgr_strategy_hash_mismatch")
@@ -134,19 +136,16 @@ rewrite_stored_source <- function(db_path, run_id, source, hash) {
   # LDG-3377 S11. To exercise parsing after integrity checks, replace all
   # copies of the text identity together. Leave deliberately bad hashes bad.
   if (!identical(hash, digest::digest(source, algo = "sha256"))) return(invisible(NULL))
-  stored <- DBI::dbGetQuery(con, paste(
-    "SELECT strategy_identity_json, config_json FROM run_provenance",
-    "JOIN runs USING (run_id) WHERE run_id = ?"), params = list(run_id))
-  evidence <- ledgr:::ledgr_json_read_config(stored$strategy_identity_json)
-  cfg <- ledgr:::ledgr_json_read_config(stored$config_json)
+  evidence <- stored_record(con, run_id, "identity")
+  cfg <- stored_record(con, run_id)
   evidence$record$text_hash <- hash
   evidence$identity <- ledgr:::ledgr_strategy_identity(evidence$record)
   cfg$strategy$params$strategy_key <- evidence$identity$digest
   cfg$strategy$provenance$strategy_source_hash <- hash
-  DBI::dbExecute(con, "UPDATE run_provenance SET strategy_identity_json = ? WHERE run_id = ?",
-    params = list(ledgr:::ledgr_json_write_canonical_v2(evidence), run_id))
-  DBI::dbExecute(con, "UPDATE runs SET config_json = ? WHERE run_id = ?",
-    params = list(ledgr:::ledgr_json_write_canonical_v2(cfg), run_id))
+  stored_record(con, run_id, "identity", evidence)
+  stored_record(con, run_id, value = cfg)
+  DBI::dbExecute(con, "UPDATE runs SET config_hash = ? WHERE run_id = ?",
+    params = list(ledgr:::config_hash(cfg), run_id))
 }
 
 test_that("a run passes its params to the strategy, list() by default, and stores the strategy's provenance", {

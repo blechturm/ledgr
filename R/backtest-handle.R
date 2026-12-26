@@ -26,7 +26,7 @@ new_ledgr_backtest <- function(run_id, db_path, config) {
     list(
       run_id = run_id,
       db_path = db_path,
-      config = config,
+      config = ledgr_run_research_config(config),
       .state = state
     ),
     class = c("ledgr_backtest", "ledgr_run")
@@ -215,8 +215,7 @@ ledgr_backtest_read_connection <- function(bt, supplied = NULL) {
   ledgr_store_assert_current(con)
   row <- ledgr_run_source_row(con, bt$run_id)
   if (nrow(row) != 1L) rlang::abort("Run not found.", class = "ledgr_run_not_found")
-  json <- row$config_json[[1L]]
-  cfg <- if (ledgr_binding_text(json)) tryCatch(ledgr_json_read_config(json), error = function(e) NULL)
+  cfg <- ledgr_run_header_source(row)
   record <- ledgr_recorded_source(row, cfg, bt$config)
 
   # Local results never acquire a source. The first dependent reader binds
