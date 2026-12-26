@@ -10,6 +10,9 @@ author. The response, from Codex `gpt-6.2-sol` at high effort with a
 **REVISE_SEED**. This review and the response both stay provisional until the maintainer has read
 brief, response and review together and accepted the framing.
 
+**Maintainer acceptance, 2026-12-26.** The maintainer accepted the framing of the response, this
+review and seed v2.
+
 **Verdict.** I accept the response's framing. Five of six findings change seed v2. F1 the maintainer
 decided against after comparing both versions in code. The evidence is checkable: Codex's
 [rerunnable probe](../../../dev/spikes/documentation_roles/response/check.R) reproduced the seed's

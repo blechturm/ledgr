@@ -10,7 +10,8 @@ open to the synthesis), **[A]** an accepted response finding, **[P]** a proposal
 Evidence lives in the [seed probe](../../../dev/spikes/documentation_roles/probe_findings.md)
 (E1–E8) and the [response probe](../../../dev/spikes/documentation_roles/response/evidence.csv).
 Observed at `release/v0.3.0` `2b5a36fd`. The maintainer authorized a length above the 300-line
-budget. Nothing here changes a contract, test, page or ticket.
+budget. Nothing here changes a contract, test, page or ticket. The maintainer accepted the framing
+of the response, the Stage 4 review and this seed on 2026-12-26. Synthesis is the next stage.
 
 ## 1. Answer
 
