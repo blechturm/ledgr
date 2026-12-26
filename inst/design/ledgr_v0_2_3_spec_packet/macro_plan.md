@@ -51,6 +51,8 @@ representation decision. [Revision 57](#revision-57) routes the accepted
 inspection and reporting design through those boundaries.
 [Revision 58](#revision-58) separates reconciliation and routes reader costs.
 [Revision 59](#revision-59) accepts the R2 documentation decisions.
+[Revision 60](#revision-60) adds first-screen checks and links the WS11a
+sweep sensitivity question to the WS12 teaching example.
 
 <a id="pit-scheduling"></a>
 
@@ -1363,12 +1365,41 @@ and take any proposed storage marker to the maintainer.
    callers and distinctive semantics before removing any export.
    Use the [spike protocol](../spike_protocol.md) for any runnable comparison.
 
+**What can a reader see on the first screen?** In the before-and-after
+gallery, aim to answer these questions in the first 15–20 lines at 80
+columns. Compare with 120 columns. Record what moves out of view. The
+line count is a design target. Keep all required disclosures.
+
+- **Backtest.** Did the requested window finish? What happened to equity
+  and exposure? Can the reader spot a cash refusal or withheld performance?
+- **Sweep.** How many candidates finished, failed or remain incomplete?
+  Which settings and metrics are shown, and what determines row order?
+  Can a reader find an issue outside the visible rows?
+- **Walk-forward.** Which criterion governed selection? For each visible
+  fold, keep the selected candidate, selection source and held-out outcome
+  visible together. Flag reuse, missing tests and material window warnings.
+
+Check alignment, precision and consistent terms across these views. Show
+returns and drawdowns as percentages and differences between returns in
+percentage points. Keep ratios in their own units. Prefer compact settings
+and economic outcomes in the first view. Preserve full identifiers,
+numerical values and evidence states in the public R objects.
+
+Test whether a reader can follow a short hint to the relevant public
+evidence. Try a refused purchase, an incomplete run, a truncated sweep
+and a reused selection. For a refusal, check both decision keys in the
+`ledgr_run_explain()` hint. For an incomplete run, try
+`summary(bt, what = "completion")`. Can the reader find hidden issues
+in `review$issues` after `ledgr_sweep_review()` and trace a reused choice
+in `wf$candidate_comparison`? Verify the calls against the returned
+values without adding unrelated reads to a printer.
+
 <a id="ws11-research-questions"></a>
 
-**Three questions for the inspection audit.** Revisit the
+**Four questions for the inspection audit.** Revisit the
 [earlier exercises](../../../dev/spikes/research_ux/design_inputs.md)
-on the current build. Start each comparison with a working example
-using only the public API.
+for questions 1–3 on the current build. Start each comparison with a
+working example using only the public API.
 
 1. **Can I plot prices and several indicators together?** Compare separate
    history reads with one dated table of closes and both
@@ -1391,6 +1422,17 @@ using only the public API.
    the selection criterion, training score, selection status and held-out
    result. Verify candidate identity across windows and distinguish an
    unevaluated candidate from a failed test or a zero return.
+4. **Can I understand the parameter space beyond the best candidate?**
+   Start with a small sweep over two ordered parameters and repeat the
+   analysis on the reopened sweep. Describe the distribution of a chosen
+   metric across completed candidates with an observed value. Account for
+   failed and incomplete rows, unavailable scores and warnings, including
+   warnings on completed rows. Vary one parameter at a time with the other
+   fixed. Can a reader distinguish an isolated peak from a region of
+   similar scores? Try a heatmap with ordinary R tools. Distinguish
+   untested combinations from failed trials and observed zeroes. Compare
+   the settings, scores and exceptions before and after reopening. Pass
+   the recipe and its limits to [WS12](#ws12-sweep-sensitivity).
 
 For each question, record the evidence and a reasoned decision in the
 WS11 findings table. Verify the accepted comparison. For gaps outside
@@ -1912,6 +1954,18 @@ functions and loops. Show the guarded lookup from execution to decision,
 window and carry limits, comparison qualifiers, session discovery,
 preparation and the explicit grid read. Explain what sharing discloses,
 including settings for candidates never selected.
+
+<a id="ws12-sweep-sensitivity"></a>
+
+**How sensitive is the best result to the settings?** In the existing
+sweep and promotion guide, use the [WS11a recipe](#ws11-research-questions)
+to compare two settings with similar peak scores but different neighbours.
+Show the explicit ranking criterion, then vary one parameter while holding
+the others fixed. Use the public result rows to explain which trials
+contribute to the comparison and how to inspect exclusions and warnings.
+Ask what selecting the highest in-sample score hides. Explain selection
+bias and why a broad region of strong scores still needs held-out evaluation.
+Check the conclusions against the returned values under the R2 example rules.
 
 <a id="ws12-demo-project"></a>
 
@@ -3648,6 +3702,22 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-60"></a>
+
+### Revision 60, 2026-12-26
+
+**Stages D and E · Inspection and teaching.** Extend the existing
+[WS11a gallery](#ws11-inspection-reporting) with first-screen, unit and
+navigation checks. Add the [fourth audit question](#ws11-research-questions)
+on sweep sensitivity and carry its findings into the
+[WS12 example](#ws12-sweep-sensitivity). Reuse completed audit work and
+record any remaining checks in the same findings table.
+
+[Parameter-space diagnostics](../horizon.md#h142) and
+[flexible metric summaries](../horizon.md#h143) remain open questions.
+The [scope freeze](../ledgr_roadmap.md#scope-freeze) stands. This adds
+no API, dependency, cut or release gate.
 
 <a id="revision-59"></a>
 
