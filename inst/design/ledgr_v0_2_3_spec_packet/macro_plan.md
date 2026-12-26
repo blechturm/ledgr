@@ -3655,8 +3655,9 @@ WS11a reviews two candidates:
 - compact settings in the sweep print, consistent with the walk-forward grid.
 
 purrr joins Suggests in the WS12 cut. The [revision 53 demo spike](#ws12-demo-project) is retired
-because visible setup on bundled data answers its question. The maintainer adopts the revised
-styleguide with the WS12 cut.
+because visible setup on bundled data answers its question. The maintainer adopted the R2
+documentation rules in the [styleguide](../vignette_styleguide.md#documentation-rules) on
+2026-12-26, so earlier cuts write to them. Page moves follow at the WS12 cut.
 
 This revision opens no cut and adds no release gate. The contract amendments land with the WS12 cut.
 
