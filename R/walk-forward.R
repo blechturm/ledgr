@@ -201,6 +201,12 @@ ledgr_walk_forward_impl <- function(exp,
   score_rows <- list()
   fold_results <- list()
   selected_tests <- list()
+  # Until the result reaches its caller, this frame owns the test handles.
+  # A failed publication must release them without masking its cause.
+  handed_off <- FALSE
+  on.exit(if (!handed_off) {
+    invisible(lapply(selected_tests, function(test_run) try(close(test_run), silent = TRUE)))
+  }, add = TRUE, after = FALSE)
   carried_opening <- exp$opening
   terminal_status <- "DONE"
   terminal_error <- NULL
@@ -297,20 +303,17 @@ ledgr_walk_forward_impl <- function(exp,
     status = terminal_status,
     no_selection = no_selection
   )
-  ledgr_walk_forward_write_session(exp, session_row, fold_table, parts$evaluations, score_table)
+  ledgr_walk_forward_write_session(exp, session_row, fold_table, parts$evaluations, score_table,
+                                   resolved$candidate_features)
   if (nrow(score_table)) score_table <- ledgr_walk_forward_join_scores(parts$evaluations, score_table)
 
-  if (!is.null(terminal_error)) {
-    invisible(lapply(selected_tests, function(test_run) {
-      try(close(test_run), silent = TRUE)
-    }))
-    stop(terminal_error)
-  }
+  if (!is.null(terminal_error)) stop(terminal_error)
 
   out <- structure(
     list(
       session_id = session_id,
       status = terminal_status,
+      selection_metric = selection_rule$metric %||% NA_character_,
       opening_state_policy = opening_state_policy,
       no_selection = no_selection,
       workers = workers,
@@ -340,7 +343,9 @@ ledgr_walk_forward_impl <- function(exp,
   # under; candidates copy it from here (decision (7), review F2).
   attr(out, "candidate_seed_contract") <- ledgr_candidate_seed_contract()
   attr(out, "pulse_seed_contract") <- ledgr_seed_contract_current()
-  ledgr_walk_forward_attach_locator(out, exp$snapshot, session_identity$snapshot_hash)
+  out <- ledgr_walk_forward_attach_locator(out, exp$snapshot, session_identity$snapshot_hash)
+  handed_off <- TRUE
+  out
 }
 
 #' @export
@@ -1143,18 +1148,16 @@ ledgr_walk_forward_session_row <- function(identity,
       format = "%Y-%m-%dT%H:%M:%SZ"
     ),
     ledgr_version = as.character(utils::packageVersion("ledgr")),
-    meta_json = as.character(canonical_json(list(
-      status = status,
-      cold_start_distorted = isTRUE(cold_start_distorted),
-      selection_metric = selection_metric %||% NULL,
-      no_selection = no_selection,
-      walk_forward_schema_version = ledgr_walk_forward_schema_version,
-      candidate_schema_version = ledgr_walk_forward_candidate_schema_version,
-      strategy_hash = identity$strategy_hash,
-      candidate_seed_contract = ledgr_candidate_seed_contract(),
-      pulse_seed_contract = ledgr_seed_contract_current(),
-      identity_rule_version = ledgr_identity_rule_version
-    ))),
+    status = status,
+    cold_start_distorted = isTRUE(cold_start_distorted),
+    selection_metric = selection_metric %||% NA_character_,
+    no_selection = no_selection,
+    walk_forward_schema_version = ledgr_walk_forward_schema_version,
+    candidate_schema_version = ledgr_walk_forward_candidate_schema_version,
+    strategy_hash = identity$strategy_hash,
+    candidate_seed_contract = ledgr_candidate_seed_contract(),
+    pulse_seed_contract = ledgr_seed_contract_current(),
+    identity_rule_version = ledgr_identity_rule_version,
     stringsAsFactors = FALSE
   )
 }
@@ -1167,11 +1170,12 @@ ledgr_walk_forward_bind_rows <- function(rows) {
   tibble::as_tibble(do.call(rbind, rows))
 }
 
-ledgr_walk_forward_write_session <- function(exp, session_row, fold_rows, evaluations, score_rows) {
+ledgr_walk_forward_write_session <- function(exp, session_row, fold_rows, evaluations, score_rows, grid) {
   opened <- ledgr_run_store_open(exp$snapshot$db_path)
   on.exit(ledgr_run_store_close(opened), add = TRUE)
   session_id <- session_row$session_id[[1]]
   ledgr_store_transaction(opened$con, function() {
+    session_row <- ledgr_walk_forward_publish_grid(opened$con, session_row, grid)
     DBI::dbExecute(opened$con, ledgr_sql(opened$con, "DELETE FROM {run}walk_forward_scores WHERE session_id = ?"), params = list(session_id))
     DBI::dbExecute(opened$con, ledgr_sql(opened$con, "DELETE FROM {run}walk_forward_evaluations WHERE session_id = ?"), params = list(session_id))
     DBI::dbExecute(opened$con, ledgr_sql(opened$con, "DELETE FROM {run}walk_forward_folds WHERE session_id = ?"), params = list(session_id))

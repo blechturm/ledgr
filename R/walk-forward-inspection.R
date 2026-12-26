@@ -9,7 +9,10 @@
 #'   `ledgr_walk_forward_results` list. Reopened sessions do not rehydrate live
 #'   backtest objects in `test_runs`; that field contains linked test `run_id`
 #'   strings. The reopened object includes the same programmatic `degradation`
-#'   table fields used by print. `ledgr_walk_forward_scores()` and
+#'   table fields used by print. `selection_metric` names the recorded
+#'   criterion, or is `NA_character_` when absent. Use
+#'   [ledgr_walk_forward_grid()] to inspect all admitted settings.
+#'   `ledgr_walk_forward_scores()` and
 #'   `ledgr_walk_forward_folds()` return tibbles. Score rows carry the same
 #'   typed completion fields as [ledgr_sweep()]. Each metric belongs to one
 #'   evaluation by session, fold, window and candidate key. Each recorded
@@ -45,6 +48,7 @@
 #'
 #' reopened <- ledgr_walk_forward_open(snapshot, wf$session_id)
 #' reopened$status
+#' ledgr_walk_forward_grid(snapshot, wf$session_id)
 #' ledgr_walk_forward_scores(snapshot, wf$session_id)
 #' ledgr_walk_forward_folds(snapshot, wf$session_id)
 #'
@@ -57,6 +61,7 @@ ledgr_walk_forward_open <- function(snapshot, session_id) {
     list(
       session_id = data$session$session_id[[1]],
       status = data$status,
+      selection_metric = data$session$selection_metric,
       opening_state_policy = data$session$opening_state_policy[[1]],
       no_selection = data$meta$no_selection,
       cold_start_distorted = isTRUE(data$meta$cold_start_distorted),
@@ -200,7 +205,7 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
   source_fold_seq <- as.integer(fold_seq)
   if (identical(selection_source, "previous")) {
     earlier <- data$folds$fold_seq < fold_seq
-    sources <- if ("selection_source" %in% names(data$folds)) data$folds$selection_source else rep("train", nrow(data$folds))
+    sources <- data$folds$selection_source
     trained <- data$folds$fold_seq[earlier & as.character(sources) %in% "train"]
     source_fold_seq <- if (length(trained)) as.integer(max(trained)) else NA_integer_
   }
@@ -388,27 +393,38 @@ ledgr_walk_forward_resolve_candidate_snapshot <- function(results, snapshot = NU
   list(snapshot = snapshot, close = TRUE)
 }
 
-ledgr_walk_forward_read_session <- function(snapshot, session_id, extract = NULL) {
-  ledgr_walk_forward_validate_snapshot(snapshot)
-  release <- ledgr_snapshot_hold(snapshot)
-  on.exit(release(), add = TRUE)
+ledgr_walk_forward_check_id <- function(session_id) {
   if (!is.character(session_id) || length(session_id) != 1L || is.na(session_id) || !nzchar(session_id)) {
     rlang::abort("`session_id` must be a non-empty character scalar.", class = "ledgr_invalid_args")
   }
-  opened <- ledgr_run_store_open(ledgr_run_store_snapshot_path(snapshot))
-  on.exit(ledgr_run_store_close(opened), add = TRUE)
+}
 
+ledgr_walk_forward_header <- function(con, snapshot, session_id) {
   session <- DBI::dbGetQuery(
-    opened$con,
-    ledgr_sql(opened$con, "SELECT * FROM {run}walk_forward_sessions WHERE session_id = ?"),
+    con,
+    ledgr_sql(con, "SELECT * FROM {run}walk_forward_sessions WHERE session_id = ?"),
     params = list(session_id)
   )
   if (nrow(session) != 1L) {
     rlang::abort(sprintf("Walk-forward session not found: %s", session_id), class = "ledgr_walk_forward_session_not_found")
   }
   ledgr_walk_forward_verify_snapshot_hash(snapshot, session$snapshot_hash[[1]])
-  meta <- ledgr_walk_forward_parse_session_meta(session$meta_json[[1]])
+  meta <- ledgr_walk_forward_session_meta(session)
   ledgr_walk_forward_verify_header(session, session_id, meta)
+  list(session = session, meta = meta)
+}
+
+ledgr_walk_forward_read_session <- function(snapshot, session_id, extract = NULL) {
+  ledgr_walk_forward_validate_snapshot(snapshot)
+  release <- ledgr_snapshot_hold(snapshot)
+  on.exit(release(), add = TRUE)
+  ledgr_walk_forward_check_id(session_id)
+  opened <- ledgr_run_store_open(ledgr_run_store_snapshot_path(snapshot))
+  on.exit(ledgr_run_store_close(opened), add = TRUE)
+
+  header <- ledgr_walk_forward_header(opened$con, snapshot, session_id)
+  session <- header$session
+  meta <- header$meta
   folds <- tibble::as_tibble(DBI::dbGetQuery(
     opened$con,
     ledgr_sql(opened$con, "SELECT * FROM {run}walk_forward_folds WHERE session_id = ? ORDER BY fold_seq"),
@@ -465,8 +481,8 @@ ledgr_walk_forward_validate_snapshot <- function(snapshot) {
 }
 
 ledgr_walk_forward_verify_snapshot_hash <- function(snapshot, expected_hash) {
-  meta <- ledgr_precompute_snapshot_meta(snapshot)
-  if (!identical(meta$snapshot_hash, as.character(expected_hash))) {
+  header <- ledgr_feature_snapshot_header(snapshot)
+  if (!identical(header$snapshot_hash[[1L]], as.character(expected_hash))) {
     rlang::abort(
       "Walk-forward session snapshot hash does not match `snapshot`.",
       class = "ledgr_walk_forward_snapshot_hash_mismatch"
@@ -474,16 +490,19 @@ ledgr_walk_forward_verify_snapshot_hash <- function(snapshot, expected_hash) {
   }
 }
 
-ledgr_walk_forward_parse_session_meta <- function(meta_json) {
-  if (!is.character(meta_json) || length(meta_json) != 1L || is.na(meta_json) || !nzchar(meta_json)) {
-    rlang::abort("Walk-forward session meta_json is missing.", class = "ledgr_walk_forward_invalid_session")
+ledgr_walk_forward_session_meta <- function(row) {
+  fields <- c("status", "cold_start_distorted", "selection_metric", "no_selection",
+              "walk_forward_schema_version", "candidate_schema_version", "strategy_hash",
+              "candidate_seed_contract", "pulse_seed_contract", "identity_rule_version")
+  if (nrow(row) != 1L || !all(fields %in% names(row)) ||
+      !row$status %in% c("DONE", "FAILED", "PARTIAL", "INTERRUPTED") ||
+      !identical(row$cold_start_distorted, identical(row$opening_state_policy, "flat_test_state")) ||
+      !is.character(row$selection_metric) ||
+      (!is.na(row$selection_metric) && !nzchar(row$selection_metric))) {
+    rlang::abort("Invalid walk-forward session metadata.", class = "ledgr_walk_forward_invalid_session")
   }
-  meta <- tryCatch(
-    ledgr_json_read_nested(meta_json),
-    error = function(e) {
-      rlang::abort("Walk-forward session meta_json is invalid.", class = "ledgr_walk_forward_invalid_session", parent = e)
-    }
-  )
+  meta <- as.list(row[fields])
+  if (is.na(meta$selection_metric)) meta$selection_metric <- NULL
   if (!identical(meta[["walk_forward_schema_version"]], ledgr_walk_forward_schema_version)) {
     rlang::abort("Walk-forward session schema version is not supported.", class = "ledgr_walk_forward_invalid_session")
   }
@@ -510,14 +529,10 @@ ledgr_walk_forward_parse_session_meta <- function(meta_json) {
     rlang::abort("Missing or stale walk-forward strategy or seed evidence.",
                  class = "ledgr_walk_forward_invalid_session")
   }
-  if (is.null(meta$no_selection)) meta$no_selection <- "fail"
   meta
 }
 
-# The selection source of one fold row; folds from a store without the
-# column were selected in training.
 ledgr_walk_forward_fold_source <- function(fold) {
-  if (!"selection_source" %in% names(fold)) return("train")
   source <- as.character(fold$selection_source[[1L]])
   if (is.na(source)) NA_character_ else source
 }
@@ -667,7 +682,7 @@ ledgr_walk_forward_verify_linked_runs <- function(con, snapshot, session, folds,
 }
 
 ledgr_walk_forward_verify_run_identity <- function(session, run, cost_identity, risk_identity) {
-  meta <- ledgr_walk_forward_parse_session_meta(session$meta_json[[1L]])
+  meta <- ledgr_walk_forward_session_meta(session)
   if (!identical(run$strategy_identity$digest, meta$strategy_hash)) {
     rlang::abort("Linked run strategy differs from the session.", class = "ledgr_walk_forward_invalid_session")
   }
@@ -911,7 +926,7 @@ ledgr_walk_forward_check_prior <- function(snapshot, identity) {
     ledgr_sql(con, "SELECT * FROM {run}walk_forward_sessions WHERE session_id = ?"),
     params = list(identity$session_id))
   if (nrow(prior)) {
-    meta <- ledgr_walk_forward_parse_session_meta(prior$meta_json[[1L]])
+    meta <- ledgr_walk_forward_session_meta(prior)
     ledgr_walk_forward_verify_header(prior, identity$session_id, meta)
     if (!identical(meta$strategy_hash, identity$strategy_hash)) ledgr_strategy_mismatch()
   }

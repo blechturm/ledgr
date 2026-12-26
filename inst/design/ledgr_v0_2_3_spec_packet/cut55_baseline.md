@@ -475,3 +475,54 @@ retest, as did the other thirteen on the first pass.
 WS9 should also measure repeated schedule validation and hashing on
 large filtered views with schedules and price the duplicated risk plan
 in self-contained promotion records alongside detached reconstruction.
+
+## WS107 session grids
+
+Before fixing the layout, run the installed WS106 D build with debug
+off. A bulk probe of 1,000 integer strategy and 1,000 empty feature
+records using the existing sweep owner wrote 3,000 nodes in 0.09 s
+and reconstructed identical values in 0.21 s. Reuse the bounded
+relation. Keep only the membership, header count and an ordered binding
+in addition to the existing session envelope. Protect the strategy
+hash too, after a valid-looking replacement escaped the first grid
+reader on seeded and unseeded sessions.
+
+On Windows R 4.6.1 use [book and trial](../../../dev/spikes/inspection_cost/fixtures.R)
+lines 3 to 33, n = 1,000, folds = 1 then 2, fresh embedded files. Wrap
+the session writer in system.time, checkpoint, inspect database_size,
+close, copy and open verified. Compare the reopened scores to the live
+ones and every grid column after session_id to the admitted map.
+Debug off. Initial product build before the added strategy check,
+print abbreviation and rollback handle fix. Descriptive only.
+
+| Build and folds | Trial s | Publish s | Checkpoint s | Used / free blocks | File bytes | Ordinary open s | Explicit grid s |
+| --- | ---: | ---: | ---: | --- | ---: | ---: | ---: |
+| WS106 one | 23.08 | 0.11 | 0.01 | 58 / 0 | 15216640 | 0.25 | unavailable |
+| WS107 one | 22.90 | 0.25 | 0.00 | 61 / 4 | 17051648 | 0.24 | 0.31 |
+| WS106 two | 41.34 | 0.15 | 0.00 | 66 / 11 | 20197376 | 0.40 | unavailable |
+| WS107 two | 42.59 | 0.23 | 0.00 | 69 / 8 | 20197376 | 0.36 | 0.33 |
+
+Blocks are 262144 bytes. Both copies matched. Both stored 2,000 roots
+and 4,000 nodes. The grid occupied 906128 bytes by object.size each.
+Ordinary objects went from 3416872 to 3417072 and 6621816 to 6622016
+bytes. First print clipped the distinguishing suffix of generated labels.
+Show both ends. Retain the publication cost and grid decode observations
+for WS9. No speed claim from these single runs.
+
+Optimization check. Project primitive membership columns once. Bind the
+unordered grid separately from display order. Bulk write existing owner
+and node buffers. One anti join checks recorded training pairs. The
+existing grouped reader bounds payloads and reconstructs heterogeneous
+records once per explicit request. No per-candidate query, repeated
+frame, cache, fold expansion or pairwise scan. Limit printing to six
+settings and two fields per record. Ordinary reads check their own
+evidence including linked test roots.
+
+The reused owner helper hashes one binding per slot in R, 2,000 calls
+on publication and again on explicit retrieval here. Include those calls
+in WS9. These digests check consistency, with no claim of authenticating
+a file against deliberate changes. The final installed rerun passed
+all seven topics with debug on, then native selection passed again with
+the absent criterion and current source column. The help example ran
+from the corrected Rd source. Injection at both grid appends exposed a
+handle left to finalization. Now both test handles close on each failure.

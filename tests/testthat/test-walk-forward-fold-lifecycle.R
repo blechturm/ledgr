@@ -274,11 +274,12 @@ test_that("a failed test run restarts through the ordinary runner without duplic
   # Before the retry: the fold whose selected test run failed is stored FAILED
   # with its selection, in a FAILED session.
   stored <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), paste("SELECT f.session_id, f.status, f.selection_source,",
-    "f.selected_candidate_key, s.meta_json FROM walk_forward_folds f JOIN walk_forward_sessions s USING (session_id)"))
+    "f.selected_candidate_key, s.status AS session_status FROM walk_forward_folds f JOIN walk_forward_sessions s USING (session_id)"))
   expect_identical(stored$status, "FAILED")
   expect_identical(stored$selection_source, "train")
   expect_match(stored$selected_candidate_key, "^[0-9a-f]{64}$")
-  expect_match(stored$meta_json, '"status":"FAILED"', fixed = TRUE)
+  expect_identical(stored$session_status, "FAILED")
+  expect_identical(nrow(ledgr::ledgr_walk_forward_grid(snapshot, stored$session_id)), 1L)
   training_only <- ledgr::ledgr_walk_forward_open(snapshot, stored$session_id)
   expect_identical(unique(training_only$scores$window), "train")
   expect_identical(training_only$folds$test_run_id, failed$run_id)
@@ -319,7 +320,7 @@ test_that("cleanup failures preserve a session interruption after closing comple
 # LDG-3304, mined regression LTB-1877: ISO parsing discarded the creation time
 # of day. Whole-second persistence permits only the fractional second loss.
 test_that("session creation retains its UTC time of day", {
-  fields <- as.list(stats::setNames(rep("identity", 9), c("session_id", "snapshot_hash", "experiment_hash",
+  fields <- as.list(stats::setNames(rep("identity", 10), c("strategy_hash", "session_id", "snapshot_hash", "experiment_hash",
     "param_grid_hash", "fold_list_hash", "selection_rule_hash", "metric_context_hash", "cost_model_hash", "risk_chain_hash")))
   before <- floor(as.numeric(Sys.time()))
   row <- ledgr:::ledgr_walk_forward_session_row(fields, master_seed = NULL,
@@ -603,21 +604,22 @@ test_that("a fold before any training selection runs no test and the next fold o
   # The default is fail. Removing a previously bound nondefault policy changes identity.
   expect_identical(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)$no_selection, "previous")
   con <- ledgr:::get_connection(snapshot)
-  meta <- DBI::dbGetQuery(con, "SELECT meta_json FROM walk_forward_sessions")$meta_json
-  expect_match(meta, '"no_selection":"previous",', fixed = TRUE)
-  DBI::dbExecute(con, "UPDATE walk_forward_sessions SET meta_json = ?",
-    params = list(sub('"no_selection":"previous",', "", meta, fixed = TRUE)))
+  meta <- DBI::dbGetQuery(con, "SELECT * FROM walk_forward_sessions")
+  expect_identical(meta$no_selection, "previous")
+  expect_error(DBI::dbExecute(con, "UPDATE walk_forward_sessions SET no_selection = NULL"), class = "duckdb_error")
+  DBI::dbExecute(con, "UPDATE walk_forward_sessions SET no_selection = 'fail'")
   expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id),
                class = "ledgr_walk_forward_invalid_session")
-  DBI::dbExecute(con, "UPDATE walk_forward_sessions SET meta_json = ?", params = list(meta))
+  DBI::dbExecute(con, "UPDATE walk_forward_sessions SET no_selection = 'previous'")
   # Under "fail" the session ends FAILED and its fold records no selection source.
   expect_error(ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("sharpe_ratio"),
     no_selection = "fail"), class = "ledgr_walk_forward_no_selection")
-  failed <- DBI::dbGetQuery(con, paste("SELECT f.status, f.selection_source, s.meta_json FROM walk_forward_folds f",
+  failed <- DBI::dbGetQuery(con, paste("SELECT f.status, f.selection_source, s.status AS session_status, s.session_id FROM walk_forward_folds f",
     "JOIN walk_forward_sessions s USING (session_id) WHERE s.session_id <> ?"), params = list(wf$session_id))
   expect_identical(failed$status, "FAILED")
   expect_identical(failed$selection_source, NA_character_)
-  expect_match(failed$meta_json, '"status":"FAILED"', fixed = TRUE)
+  expect_identical(failed$session_status, "FAILED")
+  expect_identical(nrow(ledgr::ledgr_walk_forward_grid(snapshot, failed$session_id)), 1L)
 })
 
 test_that("an incomplete test run marks fold and session PARTIAL, ends the carry chain and withholds rate metrics", {
@@ -698,6 +700,7 @@ test_that("an interrupted session reopens PARTIAL with its completed fold", {
   expect_length(session, 1L)
   reopened <- ledgr::ledgr_walk_forward_open(snapshot, session)
   expect_identical(reopened$status, "PARTIAL")
+  expect_identical(ledgr::ledgr_walk_forward_grid(snapshot, session)$params, list(list()))
   expect_identical(reopened$folds$fold_seq, 1L)
   expect_identical(reopened$folds$status, "DONE")
   expect_identical(as.vector(table(reopened$scores$window)), c(9L, 9L))

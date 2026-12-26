@@ -12,6 +12,15 @@ Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
 
+## Schema 134, LDG-3411
+
+Starting from 11352356, replace the session metadata column by the ten
+typed fields (only the criterion may be absent), member count and
+ordered binding. Add walk_forward_grid with session and integer member
+as primary key, label and two fingerprints. Reuse the parameter tables.
+Derive the new catalogue properties from those declarations and the
+two-part fold primary key template. Reorder and rehash as below.
+
 ## Schema 134, LDG-3409 and LDG-3410
 
 Transform the frozen d3151584 catalogue by column name. Keep table,

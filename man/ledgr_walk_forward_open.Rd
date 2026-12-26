@@ -22,7 +22,10 @@ ledgr_walk_forward_folds(snapshot, session_id)
 \code{ledgr_walk_forward_results} list. Reopened sessions do not rehydrate live
 backtest objects in \code{test_runs}; that field contains linked test \code{run_id}
 strings. The reopened object includes the same programmatic \code{degradation}
-table fields used by print. \code{ledgr_walk_forward_scores()} and
+table fields used by print. \code{selection_metric} names the recorded
+criterion, or is \code{NA_character_} when absent. Use
+\code{\link[=ledgr_walk_forward_grid]{ledgr_walk_forward_grid()}} to inspect all admitted settings.
+\code{ledgr_walk_forward_scores()} and
 \code{ledgr_walk_forward_folds()} return tibbles. Score rows carry the same
 typed completion fields as \code{\link[=ledgr_sweep]{ledgr_sweep()}}. Each metric belongs to one
 evaluation by session, fold, window and candidate key. Each recorded
@@ -63,6 +66,7 @@ wf <- ledgr_walk_forward(
 
 reopened <- ledgr_walk_forward_open(snapshot, wf$session_id)
 reopened$status
+ledgr_walk_forward_grid(snapshot, wf$session_id)
 ledgr_walk_forward_scores(snapshot, wf$session_id)
 ledgr_walk_forward_folds(snapshot, wf$session_id)
 

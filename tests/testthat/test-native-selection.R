@@ -145,7 +145,7 @@ test_that("a test scored after commit retains its run obligation on a failed fol
   expect_identical(rows$assumptions_available, rep(FALSE, 9L))
   expect_error(ledgr::ledgr_candidate(x, 1L), class = "ledgr_walk_forward_candidate_not_found")
   ledgr::ledgr_snapshot_close(s)
-  for (damage in c("link", "other", "record", "test", "both", "orphan", "time", "criterion",
+  for (damage in c("link", "other", "two", "record", "test", "both", "orphan", "time", "criterion",
                    "criterion_only", "noncriterion")) selection_expect_invalid(s, x, damage)
 })
 
@@ -362,11 +362,19 @@ test_that("complete sessions publish atomically and projections join on the full
   session <- read("walk_forward_sessions")
   folds <- read("walk_forward_folds")
   bad <- rbind(met, met[1L, ])
+  grid <- ledgr::ledgr_walk_forward_grid(s, wf$session_id)
   failure <- expect_error(ledgr:::ledgr_walk_forward_write_session(selection_experiment(s),
-    session, folds, transform(ev, candidate_label = "replaced"), bad), "duplicate key",
+    session, folds, transform(ev, candidate_label = "replaced"), bad, grid), "duplicate key",
     fixed = TRUE, class = "duckdb_error")
   expect_identical(failure$error_type, "CONSTRAINT")
   expect_identical(read("walk_forward_sessions"), session)
+  expect_identical(ledgr::ledgr_walk_forward_grid(s, wf$session_id), grid)
+  DBI::dbExecute(con, "UPDATE walk_forward_sessions SET selection_metric=NULL")
+  unscored <- ledgr::ledgr_walk_forward_open(s, wf$session_id)
+  expect_identical(unscored$selection_metric, NA_character_)
+  expect_identical(unscored$scores, wf$scores)
+  expect_identical(ledgr::ledgr_walk_forward_grid(s, wf$session_id), grid)
+  DBI::dbExecute(con, "UPDATE walk_forward_sessions SET selection_metric='sharpe_ratio'")
   expect_identical(read("walk_forward_folds"), folds)
   expect_identical(read("walk_forward_evaluations"), ev)
   expect_identical(read("walk_forward_scores"), met)
@@ -399,4 +407,204 @@ test_that("complete sessions publish atomically and projections join on the full
   expect_identical(join(ev[0L, ], read("walk_forward_scores")[0L, ]), wf$scores[0L, ])
   expect_true(anyNA(wf$scores$metric_value))
   expect_match(paste(capture.output(print(wf)), collapse = "\n"), "4 train evaluations attempted")
+})
+
+# LDG-3411/3412. Admission is independent of observed scores and test runs.
+test_that("a portable grid records all admitted settings once and only its reader hydrates them", {
+  s <- selection_book()
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  run <- function(labels, windows) {
+    grid <- do.call(ledgr::ledgr_grid_named, setNames(lapply(windows, function(n) {
+      list(strategy = list(), feature = list(n = n))
+    }), labels))
+    folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-12T23:59:59Z",
+      train_window = "4 days", test_window = "4 days")
+    wf <- ledgr::ledgr_walk_forward(selection_experiment(s), grid, folds,
+      ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 42L)
+    on.exit(lapply(wf$test_runs, close))
+    expect_identical(wf$selection_metric, "sharpe_ratio")
+    wf$session_id
+  }
+  labels <- c("sch\u00f6n", "alpha")
+  expect_error(run(rep("same", 2L), 2:3), class = "ledgr_duplicate_executable_grid_labels")
+  con <- ledgr:::get_connection(s)
+  expect_equal(DBI::dbGetQuery(con, "SELECT count(*) n FROM walk_forward_grid")$n, 0)
+  id <- run(rev(labels), 2:3)
+  expect_identical(ledgr::ledgr_walk_forward_grid(s, id)$candidate_label, rev(labels))
+  expect_identical(run(labels, 3:2), id)
+  expect_identical(run(labels, 3:2), id)
+  expect_equal(DBI::dbGetQuery(con, "SELECT count(*) n FROM parameter_owners WHERE owner_kind='walk_grid'")$n, 4)
+  ledgr::ledgr_snapshot_close(s)
+  copy <- selection_copy(s)
+  on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
+  calls <- character()
+  original <- ledgr:::ledgr_parameter_read
+  testthat::local_mocked_bindings(
+    ledgr_parameter_read = function(con, kind, ...) {
+      calls <<- c(calls, kind)
+      original(con, kind, ...)
+    },
+    ledgr_store_append = function(...) stop("unexpected write"),
+    ledgr_walk_forward_eval_fold = function(...) stop("unexpected execution"),
+    .package = "ledgr")
+  wf <- ledgr::ledgr_walk_forward_open(copy, id)
+  expect_identical(wf$selection_metric, "sharpe_ratio")
+  expect_identical(ledgr::ledgr_walk_forward_folds(copy, id), wf$folds)
+  expect_identical(ledgr::ledgr_walk_forward_scores(copy, id), wf$scores)
+  expect_identical(ledgr::ledgr_candidate(wf, 2L)$feature_params, list(n = 2L))
+  expect_true("run" %in% calls)
+  expect_false("walk_grid" %in% calls)
+  calls <- character()
+  grid <- ledgr::ledgr_walk_forward_grid(copy, id)
+  expect_identical(calls, "walk_grid")
+  expect_s3_class(grid, "tbl_df")
+  expect_identical(names(grid), c("session_id", "candidate_label", "params_hash",
+                                 "feature_params_hash", "params", "feature_params"))
+  expect_identical(grid$session_id, rep(id, 2L))
+  expect_identical(grid$candidate_label, labels)
+  expect_identical(grid$params, list(list(), list()))
+  expect_identical(grid$feature_params, list(list(n = 3L), list(n = 2L)))
+  expect_length(unique(grid$params_hash), 1L)
+  expect_length(unique(grid$feature_params_hash), 2L)
+  ledgr::ledgr_snapshot_close(copy)
+  text <- capture.output(print(grid))
+  expect_equal(sum(grepl(id, text, fixed = TRUE)), 1L)
+  expect_true(any(grepl(labels[1L], text, fixed = TRUE)))
+  expect_true(any(grepl("n=3", text, fixed = TRUE)))
+  expect_lte(length(capture.output(print(grid[rep(1:2, 20L), ]))), 9L)
+})
+
+test_that("grid evidence rejects missing, extra, malformed, swapped and foreign settings", {
+  s <- selection_book()
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  wf <- selection_walk(s)
+  invisible(lapply(wf$test_runs, close))
+  id <- wf$session_id
+  ledgr::ledgr_snapshot_close(s)
+  # In each case change only one family, leaving ordinary evidence intact.
+  mutations <- list(
+    "DELETE FROM parameter_owners WHERE owner_kind='walk_grid' AND member=1",
+    "DELETE FROM parameter_nodes WHERE owner_kind='walk_grid' AND member=2 AND role='strategy'",
+    "UPDATE parameter_nodes SET size=10 WHERE owner_kind='walk_grid' AND node=1",
+    "UPDATE parameter_nodes SET ints=[5] WHERE owner_kind='walk_grid' AND kind='integer'",
+    "UPDATE parameter_owners SET binding='foreign' WHERE owner_kind='walk_grid'",
+    "UPDATE parameter_nodes SET parent_id='foreign' WHERE owner_kind='walk_grid' AND role='feature'",
+    "INSERT INTO parameter_nodes SELECT * REPLACE (3 AS member) FROM parameter_nodes WHERE owner_kind='walk_grid' AND member=2",
+    "INSERT INTO parameter_owners SELECT * REPLACE (3 AS member) FROM parameter_owners WHERE owner_kind='walk_grid' AND member=1",
+    "UPDATE parameter_nodes SET ints=[5-ints[1]] WHERE owner_kind='walk_grid' AND kind='integer'")
+  check <- function(sql, cls, ordinary = TRUE) {
+    copy <- selection_copy(s)
+    on.exit(ledgr::ledgr_snapshot_close(copy))
+    expect_gt(DBI::dbExecute(ledgr:::get_connection(copy), sql), 0)
+    expect_error(ledgr::ledgr_walk_forward_grid(copy, id), class = cls)
+    if (ordinary) expect_identical(ledgr::ledgr_walk_forward_scores(copy, id), wf$scores)
+  }
+  for (sql in mutations) check(sql, "ledgr_parameter_evidence_invalid")
+  for (sql in c("DELETE FROM walk_forward_grid WHERE member=1",
+                "INSERT INTO walk_forward_grid SELECT * REPLACE (3 AS member) FROM walk_forward_grid WHERE member=1",
+                "UPDATE walk_forward_grid SET candidate_label='duplicate'",
+                "UPDATE walk_forward_grid SET candidate_label='changed' WHERE member=2",
+                "UPDATE walk_forward_grid SET feature_params_hash=(SELECT feature_params_hash FROM walk_forward_grid WHERE member=1)",
+                "UPDATE walk_forward_grid SET params_hash=feature_params_hash",
+                "UPDATE walk_forward_sessions SET grid_count=3")) check(sql, "ledgr_walk_forward_invalid_session")
+  check("UPDATE walk_forward_evaluations SET feature_params_hash=params_hash WHERE \"window\"='train'",
+        "ledgr_walk_forward_invalid_session", FALSE)
+})
+
+test_that("a different complete superset cannot stand in for the requested session even without scores", {
+  s <- selection_book()
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  wf <- selection_walk(s)
+  invisible(lapply(wf$test_runs, close))
+  id <- wf$session_id
+  con <- ledgr:::get_connection(s)
+  larger <- selection_walk(s, 3:1)
+  invisible(lapply(larger$test_runs, close))
+  large <- ledgr::ledgr_walk_forward_grid(s, larger$session_id)
+  original <- ledgr::ledgr_walk_forward_grid(s, id)
+  expect_identical(large$feature_params[1:2], original$feature_params)
+  hash <- function(x) digest::digest(serialize(x, NULL, version = 2L)[-(1:14)],
+    algo = "sha256", serialize = FALSE)
+  replacement <- function() {
+    ledgr::ledgr_snapshot_close(s)
+    copy <- selection_copy(s)
+    on.exit(ledgr::ledgr_snapshot_close(copy))
+    con <- ledgr:::get_connection(copy)
+    DBI::dbBegin(con)
+    # Write real, correctly rebound owners and both valid digests. Only
+    # the original session ID distinguishes this from an admitted grid.
+    map <- as.data.frame(large[1:4])
+    map$session_id <- id
+    map$member <- 1:3
+    DBI::dbExecute(con, "DELETE FROM walk_forward_grid WHERE session_id=?", params = list(id))
+    DBI::dbAppendTable(con, "walk_forward_grid", map[c(1L, 5L, 2:4)])
+    for (table in c("parameter_nodes", "parameter_owners")) {
+      DBI::dbExecute(con, paste("DELETE FROM", table, "WHERE owner_kind='walk_grid' AND parent_id=?"),
+                     params = list(id))
+    }
+    hashes <- c(map$params_hash, map$feature_params_hash)
+    roles <- rep(c("strategy", "feature"), each = 3L)
+    values <- c(large$params, large$feature_params)
+    ledgr:::ledgr_parameter_write(con, "walk_grid", id, rep(1:3, 2L), roles, hashes, values)
+    expect_identical(ledgr:::ledgr_parameter_read(con, "walk_grid", id, rep(1:3, 2L), roles, hashes), values)
+    pairs <- sort(paste0(map$params_hash, map$feature_params_hash), method = "radix")
+    strategy <- DBI::dbGetQuery(con, "SELECT strategy_hash FROM walk_forward_sessions WHERE session_id=?",
+                                params = list(id))$strategy_hash
+    binding <- hash(list("ledgr.walk_grid", 1L, id, strategy, 3L, map$candidate_label,
+                         map$params_hash, map$feature_params_hash))
+    DBI::dbExecute(con, paste("UPDATE walk_forward_sessions SET grid_count=3, grid_binding=?,",
+      "param_grid_hash=? WHERE session_id=?"), params = list(binding, hash(list("ledgr.grid", 2L, pairs)), id))
+    DBI::dbCommit(con)
+    expect_error(ledgr::ledgr_walk_forward_grid(copy, id), class = "ledgr_walk_forward_invalid_session")
+    expect_identical(ledgr::ledgr_walk_forward_grid(copy, larger$session_id), large)
+  }
+  replacement()
+  # Interrupt before evaluation on an exact restart. Replacement drops
+  # all previous folds and scores, never the independent committed runs.
+  before <- ledgr::ledgr_run_list(s)$run_id
+  local({
+    testthat::local_mocked_bindings(ledgr_walk_forward_eval_fold = function(...) rlang::interrupt(),
+                                   .package = "ledgr")
+    expect_s3_class(tryCatch(selection_walk(s), interrupt = identity), "interrupt")
+  })
+  interrupted <- ledgr::ledgr_walk_forward_open(s, id)
+  expect_identical(interrupted$status, "INTERRUPTED")
+  expect_identical(nrow(interrupted$scores), 0L)
+  expect_identical(nrow(interrupted$folds), 0L)
+  expect_identical(ledgr::ledgr_walk_forward_grid(s, id), original)
+  expect_identical(ledgr::ledgr_run_list(s)$run_id, before)
+  replacement()
+  local({
+    copy <- selection_copy(s)
+    on.exit(ledgr::ledgr_snapshot_close(copy))
+    DBI::dbExecute(ledgr:::get_connection(copy),
+      "DELETE FROM parameter_nodes WHERE owner_kind='walk_grid' AND parent_id=?", params = list(id))
+    expect_error(ledgr::ledgr_walk_forward_grid(copy, id), class = "ledgr_parameter_evidence_invalid")
+  })
+  restart <- selection_walk(s)
+  invisible(lapply(restart$test_runs, close))
+  expect_identical(restart$scores, wf$scores)
+  expect_identical(ledgr::ledgr_run_list(s)$run_id, before)
+  expect_identical(ledgr::ledgr_walk_forward_grid(s, id), original)
+  append <- ledgr:::ledgr_store_append
+  open <- ledgr:::ledgr_walk_forward_run_or_open
+  for (fail_at in c("walk_forward_grid", "parameter_nodes")) {
+    states <- list()
+    local({
+      testthat::local_mocked_bindings(ledgr_walk_forward_run_or_open = function(...) {
+        run <- open(...)
+        states[[length(states) + 1L]] <<- run$.state
+        run
+      }, ledgr_store_append = function(con, name, value, ...) {
+        if (name == fail_at) stop("interrupted grid append")
+        append(con, name, value, ...)
+      }, .package = "ledgr")
+      expect_error(selection_walk(s, 2:3), "interrupted grid append")
+    })
+    expect_length(states, 2L)
+    expect_true(all(vapply(states, function(state) state$closed, TRUE)))
+    expect_identical(ledgr::ledgr_walk_forward_grid(s, id), original)
+    expect_identical(ledgr::ledgr_walk_forward_open(s, id)$scores, wf$scores)
+    expect_identical(ledgr::ledgr_run_list(s)$run_id, before)
+  }
 })

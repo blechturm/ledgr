@@ -247,9 +247,20 @@ ledgr_current_schema_definition <- function() {
         "risk_chain_hash VARCHAR NOT NULL, master_seed INTEGER,",
         "opening_state_policy VARCHAR NOT NULL,",
         "created_at_utc TIMESTAMP NOT NULL, ledgr_version VARCHAR NOT NULL,",
-        "meta_json VARCHAR NOT NULL,",
+        "status VARCHAR NOT NULL, cold_start_distorted BOOLEAN NOT NULL,",
+        "selection_metric VARCHAR, no_selection VARCHAR NOT NULL,",
+        "walk_forward_schema_version VARCHAR NOT NULL, candidate_schema_version VARCHAR NOT NULL,",
+        "strategy_hash VARCHAR NOT NULL, candidate_seed_contract VARCHAR NOT NULL,",
+        "pulse_seed_contract VARCHAR NOT NULL, identity_rule_version INTEGER NOT NULL,",
+        "grid_count INTEGER NOT NULL, grid_binding VARCHAR NOT NULL,",
         "CHECK((opening_state_policy IN",
         "('carry_test_state', 'flat_test_state'))))"
+      ),
+      walk_forward_grid = sql(
+        "CREATE TABLE walk_forward_grid(",
+        "session_id VARCHAR, member INTEGER, candidate_label VARCHAR NOT NULL,",
+        "params_hash VARCHAR NOT NULL, feature_params_hash VARCHAR NOT NULL,",
+        "PRIMARY KEY(session_id, member))"
       ),
       walk_forward_folds = sql(
         "CREATE TABLE walk_forward_folds(",

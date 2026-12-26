@@ -365,15 +365,16 @@ test_that("stored runs, saved sweeps and walk-forward sessions under another ide
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-07", train_window = "3 days", test_window = "3 days")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
   lapply(wf$test_runs, close)
-  meta <- DBI::dbGetQuery(con, "SELECT meta_json FROM walk_forward_sessions")$meta_json
-  expect_match(meta, '"identity_rule_version":9,', fixed = TRUE)
-  for (stored in c(sub('"identity_rule_version":9,', '"identity_rule_version":6,', meta, fixed = TRUE),
-                   sub('"identity_rule_version":9,', '"identity_rule_version_x":9,', meta, fixed = TRUE),
-                   sub('"identity_rule_version":9,', "", meta, fixed = TRUE))) {
-    DBI::dbExecute(con, "UPDATE walk_forward_sessions SET meta_json = ?", params = list(stored))
-    expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id), class = "ledgr_walk_forward_invalid_session")
-  }
-  DBI::dbExecute(con, "UPDATE walk_forward_sessions SET meta_json = ?", params = list(meta))
+  meta <- DBI::dbGetQuery(con, "SELECT * FROM walk_forward_sessions")
+  expect_identical(meta$identity_rule_version, 9L)
+  DBI::dbExecute(con, "UPDATE walk_forward_sessions SET identity_rule_version = 6")
+  expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id), class = "ledgr_walk_forward_invalid_session")
+  expect_error(ledgr::ledgr_walk_forward_grid(snapshot, wf$session_id), class = "ledgr_walk_forward_invalid_session")
+  DBI::dbExecute(con, "UPDATE walk_forward_sessions SET identity_rule_version = 9")
+  meta$identity_rule_version <- NULL
+  expect_error(ledgr:::ledgr_walk_forward_session_meta(meta), class = "ledgr_walk_forward_invalid_session")
+  meta$identity_rule_version_x <- 9L
+  expect_error(ledgr:::ledgr_walk_forward_session_meta(meta), class = "ledgr_walk_forward_invalid_session")
   expect_identical(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)$status, "DONE")
 })
 

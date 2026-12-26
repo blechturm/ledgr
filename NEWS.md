@@ -2,6 +2,13 @@
 
 ## Inspecting recorded decisions
 
+- `ledgr_walk_forward_grid(snapshot, session_id)` returns every admitted
+  strategy and feature setting in the recorded order. Sharing a snapshot
+  discloses even unsuccessful and never-selected alternatives. Use the
+  session ID and both full fingerprints to match settings to scores.
+  Opening a session leaves the grid on disk. Check `selection_metric`
+  on the live or reopened result for the recorded criterion.
+
 - Saved sweeps and promotion audits expose native R records. Inspect
   `cost_plan` and `risk_plan` with `ledgr_sweep_info()`, and use
   `ledgr_sweep_strategy()` to inspect a saved definition without running

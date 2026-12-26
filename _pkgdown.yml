@@ -139,6 +139,7 @@ reference:
       - ledgr_rule_argmax
       - ledgr_walk_forward
       - ledgr_walk_forward_open
+      - ledgr_walk_forward_grid
       - print.ledgr_walk_forward_degradation
       - ledgr_promotion_context
       - ledgr_run_promotion_context

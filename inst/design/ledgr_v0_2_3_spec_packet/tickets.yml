@@ -13798,11 +13798,14 @@ workstreams:
   - id: 107
     name: "Publish and inspect complete session grids"
     cut: 55
-    status: "pending"
+    status: "complete"
     depends_on_workstream: 106
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3412, before WS108", reason: "Verify atomic membership and copy integrity on all session states independently of the linked run and ordinary reads."}
-    review_result: "Pending"
+    review_result: >-
+      Type 1 PASS, fresh Claude CLI Opus at high effort after Fable reached its limit.
+      Codex accepted the framing, review and WS107 under delegation. Documented latest labels
+      and [owner costs](cut55_baseline.md#ws107-session-grids).
   - id: 108
     name: "Qualify the complete second native boundary"
     cut: 55
@@ -27319,7 +27322,7 @@ tickets:
   - id: "LDG-3411"
     title: "Publish native sessions with the complete admitted grid"
     workstream: 107
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3410"]
@@ -27358,11 +27361,14 @@ tickets:
         previous selection. Retain training-only invocation failure. Preserve
         all answers and refusals on live, reopened, by-ID and extraction paths.
         Do not consult grid payload on those paths.
-    evidence: []
+    evidence:
+      - "[Grid checks](../../../R/walk-forward-grid.R) verify the pair-set envelope and bind labels and slots. [Catalogue](../../../tests/testthat/fixtures/persistence-current-format/PROVENANCE.md) names the new keys."
+      - "[Replacement](../../../tests/testthat/test-native-selection.R) verifies reordered repeats, interruption before the first score, restart and rollback after deletion, during owner publication and at the final metric append."
+      - "[Lifecycle](../../../tests/testthat/test-walk-forward-fold-lifecycle.R) preserves failed invocation, previous, none and partial folds. [Markers](../../../tests/testthat/test-candidate-evidence.R) refuse stale metadata."
   - id: "LDG-3412"
     title: "Inspect a portable grid explicitly without widening ordinary reads"
     workstream: 107
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3411"]
@@ -27414,7 +27420,11 @@ tickets:
         and explicit retrieval with 1,000 candidates over one and multiple
         folds. Demonstrate constant root counts as folds grow. Document the
         disclosure of all admitted settings, including unsuccessful ones.
-    evidence: []
+    evidence:
+      - "[Copied grid](../../../tests/testthat/test-native-selection.R) verifies both effective records in admission order, non-ASCII labels, unseen alternatives and offline display."
+      - "[Damage controls](../../../tests/testthat/test-native-selection.R) refuse missing, extra, malformed and substituted records and training links on separate copies. Call counters separate linked runs from grid hydration."
+      - "[Superset control](../../../tests/testthat/test-native-selection.R) rebinds both valid records and header digests under the wrong session ID and verifies refusal with and without scores."
+      - "[Session probes](cut55_baseline.md#ws107-session-grids) measure one and two folds. [Strict readers](../../../tests/testthat/test-native-selection.R) verify wrong selected and second test keys and missing runs after scoring failure."
   - id: "LDG-3413"
     title: "Qualify the complete experiment boundary for v0.3.0"
     workstream: 108

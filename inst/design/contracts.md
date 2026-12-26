@@ -493,9 +493,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   (`train`, `previous`, `none`, or `NULL` for a failed fold without a
   selection; current experiment-store schema). None folds are omitted from
   selected rows and refuse candidate extraction; a previous fold's candidate
-  provenance names its source and source fold. The policy is stored in
-  session meta, a session without it reads as `"fail"`, and the printed
-  session counts folds by source.
+  provenance names its source and source fold. The policy is required
+  in the typed session header. The printed session counts folds by source.
+  Both live and reopened results name `selection_metric`, with
+  `NA_character_` for an absent criterion.
 - Contiguous carry (Cut 11, LDG-2979; maintainer Type 2 decision 2026-10-09).
   Under `opening_state_policy = "carry_test_state"`, consecutive test windows
   must be chronologically ordered and contiguous: each test window starts
@@ -1887,7 +1888,13 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 
 <a id="contract-persistence-current-format"></a>
 ### Current Store Format
-Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-grid) and [inspection and reporting](decisions.md#inspection-reporting-api).
+- Session v4 stores typed metadata and one ordered `walk_forward_grid`
+  membership per admitted effective pair with its label. Each member has
+  a strategy and feature root in the bounded parameter relation, including
+  empty records. The ordered storage binding protects labels, strategy
+  hash and pairs. Only the byte-sorted pair set contributes grid identity.
+  Committed test runs still own the settings they executed.
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Registration writes `runs.snapshot_id`, `snapshot_hash`, `snapshot_source`
   and `snapshot_locator` once with config and config hash. The ID, root and
   kind are required. The locator is NULL for embedded runs and an absolute
@@ -2228,7 +2235,13 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 
 <a id="contract-persistence-run-lifecycle"></a>
 ### Run Open And Metadata Lifecycle
-Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-grid) and [inspection and reporting](decisions.md#inspection-reporting-api).
+- Publish and replace the entire admitted grid, header, folds, evaluations
+  and scores atomically. Check the grid hash and session ID on publication.
+  Include unsuccessful and unscored alternatives on every published
+  session, even before a first fold completes. A pre-session refusal
+  publishes nothing. A failed replacement leaves the prior publication
+  intact. Release test handles when a result cannot reach its caller.
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Reopen checks the registered snapshot ID and root against the config.
   Embedded DONE additionally requires a matching sealed header before a
   handle is returned. A disagreement raises `ledgr_run_snapshot_mismatch`.
@@ -3529,7 +3542,18 @@ standard method dispatch keep their existing rules.
 
 <a id="contract-result-read-surfaces"></a>
 ### Result Reads And Explanations
-Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-grid) and [inspection and reporting](decisions.md#inspection-reporting-api).
+- `ledgr_walk_forward_grid(snapshot, session_id)` reads a verified snapshot
+  and returns a tibble in admission order with `session_id`,
+  `candidate_label`, `params_hash`, `feature_params_hash`, `params` and
+  `feature_params`. The last two columns contain native R records.
+  Verify both fingerprints, complete membership, the session envelope
+  and every recorded training pair in one consistent read. Invalid
+  membership or identity raises `ledgr_walk_forward_invalid_session`,
+  malformed owners or values raise `ledgr_parameter_evidence_invalid`.
+  Admission alone proves no evaluation. Join on session and both full
+  fingerprints. The bounded print is offline. Ordinary opening, by-ID
+  reads and extraction do not load grid payloads.
+Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Check handle, config and registered snapshot identity on each operation.
   Ledger, equity, returns, metrics, bar-native fills and trades use local
   evidence alone. Metrics consult the completion row directly and withhold

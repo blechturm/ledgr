@@ -204,20 +204,25 @@ test_that("walk-forward candidates copy the pulse-seed marker and promotion refu
     expect_identical(ledgr::ledgr_candidate(reopened, 1L)$provenance[names(markers)], markers)
     # LDG-3378. The stored parent must independently agree with its runs.
     con <- ledgr:::get_connection(snapshot)
-    original <- DBI::dbGetQuery(con, "SELECT meta_json FROM walk_forward_sessions WHERE session_id = ?",
-      params = list(wf$session_id))$meta_json[[1L]]
-    set_meta <- function(value) DBI::dbExecute(con,
-      "UPDATE walk_forward_sessions SET meta_json = ? WHERE session_id = ?", params = list(value, wf$session_id))
-    for (change in list(c("ledgr_seed_v2", "ledgr_seed_v1"),
-                        c("candidate_seed_contract", "absent"),
-                        c("ledgr_candidate_seed_v1", "ledgr_walk_forward_seed_v1"),
-                        c(current$provenance$strategy_hash, strrep("0", 64)))) {
-      set_meta(sub(change[1], change[2], original, fixed = TRUE))
+    original <- DBI::dbGetQuery(con, "SELECT * FROM walk_forward_sessions WHERE session_id = ?",
+      params = list(wf$session_id))
+    for (change in list(c("pulse_seed_contract", "ledgr_seed_v1"),
+                        c("candidate_seed_contract", ""),
+                        c("candidate_seed_contract", "ledgr_walk_forward_seed_v1"),
+                        c("strategy_hash", strrep("0", 64)))) {
+      set <- function(value) DBI::dbExecute(con,
+        paste("UPDATE walk_forward_sessions SET", change[1L], "= ? WHERE session_id = ?"),
+        params = list(value, wf$session_id))
+      set(change[2L])
       expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id),
         class = "ledgr_walk_forward_invalid_session")
       expect_error(ledgr::ledgr_candidate(reopened, 1L), class = "ledgr_walk_forward_invalid_session")
+      expect_error(ledgr::ledgr_walk_forward_grid(snapshot, wf$session_id),
+        class = "ledgr_walk_forward_invalid_session")
+      set(original[[change[1L]]])
     }
-    set_meta(original)
+    original$candidate_seed_contract <- NULL
+    expect_error(ledgr:::ledgr_walk_forward_session_meta(original), class = "ledgr_walk_forward_invalid_session")
   }
 })
 

@@ -142,8 +142,8 @@ test_that("stored runs and walk-forward sessions refuse missing differently type
     ledgr::ledgr_rule_argmax("annualized_return"))
   on.exit(lapply(wf$test_runs, close), add = TRUE)
   con <- disposable_connection(snapshot$db_path)
-  meta <- ledgr:::ledgr_json_read_nested(DBI::dbGetQuery(con,
-    "SELECT meta_json FROM walk_forward_sessions WHERE session_id = ?", params = list(wf$session_id))$meta_json)
+  meta <- DBI::dbGetQuery(con,
+    "SELECT * FROM walk_forward_sessions WHERE session_id = ?", params = list(wf$session_id))
   expect_identical(meta$identity_rule_version, 9L)
   for (rule in list(NULL, "6", 4L, "7")) {
     config <- ledgr:::ledgr_parameter_residual(bt$config)
@@ -152,8 +152,14 @@ test_that("stored runs and walk-forward sessions refuse missing differently type
     expect_error(ledgr::ledgr_run_open(snapshot, "current-rule"), class = "ledgr_invalid_run")
     changed <- meta
     changed$identity_rule_version <- rule
-    DBI::dbExecute(con, "UPDATE walk_forward_sessions SET meta_json = ? WHERE session_id = ?",
-      params = list(as.character(ledgr:::canonical_json(changed)), wf$session_id))
+    expect_error(ledgr:::ledgr_walk_forward_session_meta(changed), class = "ledgr_walk_forward_invalid_session")
+    if (is.null(rule)) {
+      expect_error(DBI::dbExecute(con, "UPDATE walk_forward_sessions SET identity_rule_version = NULL"),
+                   class = "duckdb_error")
+      next
+    }
+    DBI::dbExecute(con, "UPDATE walk_forward_sessions SET identity_rule_version = ? WHERE session_id = ?",
+      params = list(as.integer(rule), wf$session_id))
     expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id), class = "ledgr_walk_forward_invalid_session")
   }
 })

@@ -34,7 +34,7 @@ ledgr_parameter_keys <- function(kind, id, member, role, fingerprint,
   allowed <- switch(kind, run_record = c("config", "context", "versions", "identity"),
                     sweep_record = c("parent", "strategy", "execution", "definitions"),
                     promotion_record = c("source", "summary"),
-                    run = , sweep = , promotion = c("strategy", "feature"),
+                    run = , sweep = , walk_grid = , promotion = c("strategy", "feature"),
                     run_indicator = , sweep_indicator = "indicator")
   if (is.null(allowed) || !ledgr_binding_text(id) || !length(member) || !is.integer(member) ||
       !is.character(role) || !is.character(fingerprint) ||

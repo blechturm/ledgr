@@ -215,6 +215,20 @@ Here each test window is one month of two demo instruments, so the
 annualized Sharpe ratios swing from -4.47 to 3.64 between folds; at this
 size they show the shape of the evidence, not its strength.
 
+## Inspect The Admitted Settings
+
+A colleague can open a verified copy of the snapshot and call
+`ledgr_walk_forward_grid(snapshot, wf$session_id)` with the recorded
+session ID. The table includes **every admitted setting**, even when a
+candidate failed, never won or had no chance to run. Check the contents
+before sharing the file.
+
+Use `params` and `feature_params` for the full R records. To match
+settings to scores, use `session_id`, `params_hash` and
+`feature_params_hash` together. Labels can repeat across sessions.
+Opening the session alone leaves the grid on disk. Check
+`wf$selection_metric` for the criterion.
+
 ## Extract A Candidate With A Rationale
 
 Use `ledgr_candidate()` to extract the selected candidate for a specific
