@@ -1,0 +1,12 @@
+"quantity","value"
+"comparison rows",2000
+"train score rows in memory",18000
+"build median s",0
+"build max s",0.0200000000000031
+"open median s",0.380000000000003
+"grid read median s",0.299999999999997
+"comparison bytes",1066136
+"scores bytes",6603160
+"opened result bytes",6621936
+"grid bytes",906128
+"live equals reopened",1

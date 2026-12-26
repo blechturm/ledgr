@@ -1,0 +1,9 @@
+"table","rows","has_run_id","attr_names","keys","bytes","bytes_with_run_id"
+"equity",1260,FALSE,"ledgr_result_type","ts_utc",62880,73160
+"fills",1463,FALSE,"ledgr_result_type","event_seq/ts_utc/instrument_id",115488,127360
+"trades",728,FALSE,"ledgr_result_type","event_seq/ts_utc/instrument_id",59512,65504
+"ledger",1463,TRUE,"ledgr_result_type","ts_utc/instrument_id/event_seq",469368,469368
+"diagnostics",15340,TRUE,"ledgr_result_type","diagnostic_seq/ts_utc/instrument_id/decision_ts_utc/event_seq",3199208,3199208
+"reconciliation",1260,TRUE,"ledgr_result_type","diagnostic_seq/ts_utc",99008,99008
+"availability",12600,FALSE,"ledgr_result_type","ts_utc/instrument_id",911264,1012232
+"returns",1260,FALSE,"ledgr_result_type","ts_utc",32280,42528

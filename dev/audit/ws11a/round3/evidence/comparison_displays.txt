@@ -1,0 +1,61 @@
+==== grid print (width 120) ====
+Walk-forward session b28d46c18c629630babfe32333f1c48b0b1135918c907a4724f32ab36a3e4802
+4 admitted candidates
+  feature_81865...7d497dcbc029  strategy 3eb1f782 {qty=0}  features 0d48d920 {fast_n=5}
+  feature_81865...2c20acba1fab  strategy 965d50ff {qty=10}  features 0d48d920 {fast_n=5}
+  feature_7e9e0...7d497dcbc029  strategy 3eb1f782 {qty=0}  features 091c1155 {fast_n=10}
+  feature_7e9e0...2c20acba1fab  strategy 965d50ff {qty=10}  features 091c1155 {fast_n=10}
+==== selected rows with settings ====
+  fold_seq                            candidate_label                                                      params_hash
+1        1 feature_7e9e065d1ad8/strategy_2c20acba1fab 965d50ff1e7a178b7dc6b5707e06e07badf4473730f66f60f9062c340c9e1672
+2        2 feature_7e9e065d1ad8/strategy_2c20acba1fab 965d50ff1e7a178b7dc6b5707e06e07badf4473730f66f60f9062c340c9e1672
+3        3 feature_7e9e065d1ad8/strategy_2c20acba1fab 965d50ff1e7a178b7dc6b5707e06e07badf4473730f66f60f9062c340c9e1672
+4        4 feature_81865c745d54/strategy_2c20acba1fab 965d50ff1e7a178b7dc6b5707e06e07badf4473730f66f60f9062c340c9e1672
+                                               feature_params_hash train_score test_score
+1 091c1155f149306f703cc15cfff69754c229ba3671e8a8924817fc1cdef0014e   1.9837565  1.8762578
+2 091c1155f149306f703cc15cfff69754c229ba3671e8a8924817fc1cdef0014e   0.6613759 -2.8521223
+3 091c1155f149306f703cc15cfff69754c229ba3671e8a8924817fc1cdef0014e  -0.4522184  0.8596747
+4 0d48d920ffd321daeb66514e03360eab7479b0187a6aeb509a13723cab3f38a8   2.0103148  5.4729482
+                                                        session_id params_qty feature_params_fast_n
+1 b28d46c18c629630babfe32333f1c48b0b1135918c907a4724f32ab36a3e4802         10                    10
+2 b28d46c18c629630babfe32333f1c48b0b1135918c907a4724f32ab36a3e4802         10                    10
+3 b28d46c18c629630babfe32333f1c48b0b1135918c907a4724f32ab36a3e4802         10                    10
+4 b28d46c18c629630babfe32333f1c48b0b1135918c907a4724f32ab36a3e4802         10                     5
+==== degradation print ====
+# ledgr walk-forward degradation
+# A tibble: 4 × 7
+  fold_seq selection_metric train_metric_value test_metric_value metric_diff_abs warning_flags     selected_candidate   
+     <int> <chr>                         <dbl>             <dbl>           <dbl> <chr>             <chr>                
+1        1 sharpe_ratio                  1.98              1.88           -0.107 short_test_window feature_7e9e065d1ad8…
+2        2 sharpe_ratio                  0.661            -2.85           -3.51  short_test_window feature_7e9e065d1ad8…
+3        3 sharpe_ratio                 -0.452             0.860           1.31  short_test_window feature_7e9e065d1ad8…
+4        4 sharpe_ratio                  2.01              5.47            3.46  short_test_window feature_81865c745d54…
+
+# i Hidden columns: train_window, test_window, metric_diff_pct, selection_source. Use as_tibble() for the full table.
+==== prototype comparison, fold 3, width 120 ====
+# A tibble: 4 × 8
+  fold_seq candidate_label            selected selection_state train_score train_score_state test_score test_score_state
+     <int> <chr>                      <lgl>    <chr>                 <dbl> <chr>                  <dbl> <chr>           
+1        3 feature_7e9e065d1ad8/stra… FALSE    not_selected         NA     undefined             NA     no_test         
+2        3 feature_81865c745d54/stra… FALSE    not_selected         NA     undefined             NA     no_test         
+3        3 feature_81865c745d54/stra… FALSE    not_selected         -0.776 observed              NA     no_test         
+4        3 feature_7e9e065d1ad8/stra… TRUE     selected             -0.452 observed               0.860 observed        
+==== degradation print width 80 ====
+# ledgr walk-forward degradation
+# A tibble: 4 × 7
+  fold_seq selection_metric train_metric_value test_metric_value metric_diff_abs
+     <int> <chr>                         <dbl>             <dbl>           <dbl>
+1        1 sharpe_ratio                  1.98              1.88           -0.107
+2        2 sharpe_ratio                  0.661            -2.85           -3.51 
+3        3 sharpe_ratio                 -0.452             0.860           1.31 
+4        4 sharpe_ratio                  2.01              5.47            3.46 
+# ℹ 2 more variables: warning_flags <chr>, selected_candidate <chr>
+
+# i Hidden columns: train_window, test_window, metric_diff_pct, selection_source. Use as_tibble() for the full table.
+==== grid print width 80 ====
+Walk-forward session b28d46c18c629630babfe32333f1c48b0b1135918c907a4724f32ab36a3e4802
+4 admitted candidates
+  feature_81865...7d497dcbc029  strategy 3eb1f782 {qty=0}  features 0d48d920 {fast_n=5}
+  feature_81865...2c20acba1fab  strategy 965d50ff {qty=10}  features 0d48d920 {fast_n=5}
+  feature_7e9e0...7d497dcbc029  strategy 3eb1f782 {qty=0}  features 091c1155 {fast_n=10}
+  feature_7e9e0...2c20acba1fab  strategy 965d50ff {qty=10}  features 091c1155 {fast_n=10}

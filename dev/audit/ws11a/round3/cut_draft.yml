@@ -1,0 +1,398 @@
+# Draft cut, workstreams and tickets for WS11a inspection delivery.
+# NOT part of the ticket register. Local identifiers only (W11A-*, T-*);
+# allocate cut, workstream and LDG numbers at acceptance. Follows the field
+# conventions of inst/design/ledgr_v0_2_3_spec_packet/tickets.yml.
+cut:
+  id: "W11A"
+  name: "Deliver the accepted inspection readers and first-screen displays"
+  status: "proposed"
+  revision: "1 against f7ec41ef on release/v0.3.0"
+  workstreams: ["W11A-A", "W11A-B", "W11A-C", "W11A-D", "W11A-E", "W11A-F"]
+  opening: >-
+    Drafted by Claude for the maintainer from the WS11a Round 3 audit
+    (dev/audit/ws11a/round3/README.md). A researcher should obtain one run's
+    account as a reusable R value, see why a purchase failed and which
+    candidate reached each test without key knowledge, find sessions and
+    prepared features on a received file, and read each principal object's
+    outcome and warnings on its first screen at 80 columns.
+  authority: >-
+    Macro plan revision 57 as amended by revision 58, WS11a section and
+    revision 59 candidates; inspection synthesis revision 3 Sections 3.1-3.2,
+    3.4-3.7, 7-9, 11 with D1, D3, D4; inspection_choices.md WS11a
+    follow-through; scope freeze. Contracts bind until amended here.
+  baseline: >-
+    Round 3 gallery (179 cases, 80 and 120 columns, live, reopened, copied
+    without TTR), read counts with self-tested hooks, prototype overview and
+    comparison, preparation state matrix, Task 4 matrix, caller inventory.
+    Prototypes prove nothing about the product.
+  decisions: >-
+    No storage, schema or identity change. Focused reads keep their own
+    producers and boundaries. Comparison is eager and query-free. Preparation
+    reports unavailable where status and config cannot separate states (M2).
+    Displays may reorder and shorten, never omit a contracted disclosure.
+    Conditional tickets wait for M1 and M4. No new dependency, cache,
+    summary(sweep), plotting helper or reporting framework.
+  identity: >-
+    None. No hash, generated ID, stored field or execution path changes.
+    M4 changes labels of newly generated grids only; labels carry no identity
+    weight under D3.
+  sequencing: >-
+    Track 1 W11A-A then W11A-D; track 2 W11A-C and W11A-E; track 3 W11A-B after
+    Cut 56 closes. W11A-F last. Serial fallback A, C, E, D, B, F. Parallel
+    tracks are a maintainer choice.
+  review_lifecycle: >-
+    One fresh independent Codex cut review, Type 1 then Type 2. Independent
+    Type 1 close review per workstream before its successor on the same track.
+    Design concerns return NEEDS_TYPE_2. Third correction to the maintainer.
+  release_impact: >-
+    Three exports retired, two added, summary(bt) returns a value. Help,
+    vignettes for retired names, pkgdown reference, contracts and NEWS move
+    with the owning tickets. Teaching beyond retargeting belongs to WS12;
+    second-host handoff to WS13; overlap review to WS11b.
+
+workstreams:
+  - id: "W11A-A"
+    name: "Reusable backtest summary and focused reads"
+    status: "proposed"
+    depends_on_workstream: null
+    review: {mode: "Type 1", point: "After T-A3", reason: "Verify parity, refusal before I/O, offline print and complete caller migration before display work edits the same files."}
+  - id: "W11A-B"
+    name: "Walk-forward candidate comparison and session discovery"
+    status: "proposed"
+    depends_on_workstream: null
+    review: {mode: "Type 1", point: "After T-B2", reason: "Verify states, qualifiers and filtered counts on live and reopened sessions and that discovery reads no scores, grid or runs."}
+  - id: "W11A-C"
+    name: "Feature preparation reader"
+    status: "proposed"
+    depends_on_workstream: null
+    review: {mode: "Type 1", point: "After T-C1 and T-E1", reason: "Verify the three answers on every run status and route, copied without TTR."}
+  - id: "W11A-D"
+    name: "First-screen displays and help corrections"
+    status: "proposed"
+    depends_on_workstream: "W11A-A"
+    review: {mode: "Type 1", point: "After T-D3", reason: "Verify no omitted disclosure, bounded width and that values are unchanged."}
+  - id: "W11A-E"
+    name: "Routed direct repairs"
+    status: "proposed"
+    depends_on_workstream: null
+    review: {mode: "Type 1", point: "Joint with W11A-C", reason: "Small repairs under existing contracts."}
+  - id: "W11A-F"
+    name: "Qualify the inspection delivery"
+    status: "proposed"
+    depends_on_workstream: "W11A-B"
+    review: {mode: "Type 1", point: "Before cut close", reason: "Release readiness on the final tree, repeated after native cut 3 if it lands first."}
+
+tickets:
+  - id: "T-A1"
+    title: "Pin inspection controls on the installed base"
+    workstream: "W11A-A"
+    status: "proposed"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: >-
+      Before any change, record on the installed base the values the cut must
+      preserve. Reuse dev/audit/ws11a/round3/probes/common.R fixtures and hooks.
+      Keep controls in dev evidence, not tests.
+    acceptance:
+      - >-
+        For ordinary, refused, stopped (INCOMPLETE), inapplicable-valuation and
+        Quickstart runs, live and reopened, save ledgr_run_completion(),
+        ledgr_valuation_summary(), ledgr_corporate_action_summary(), the internal
+        sizing summary and ledgr_compute_metrics() with attributes. Save today's
+        summary(bt) and print(bt) text at 80 and 120 columns.
+      - >-
+        Record connection opens, binds, proofs, rehashes, decoder entries, rows
+        decoded, full validations and strategy calls for print(bt), summary(bt),
+        each producer and each ledgr_results() table. Show each hook fires.
+      - >-
+        Freeze the caller list from round3/evidence/agents/callers.md and the
+        summary( site classes. A site found later is added before migration.
+    evidence: []
+
+  - id: "T-A2"
+    title: "Return summary(bt) as a value with four focused reads"
+    workstream: "W11A-A"
+    status: "proposed"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["T-A1"]
+    scope: >-
+      Implement synthesis 3.1 and 3.2 in R/backtest-results.R and the four
+      producers. Each focused read calls its own producer before the overview
+      hold. The overview holds one connection and returns
+      ledgr_backtest_summary with run_id, metrics, withheld, withheld_reason,
+      completion, valuation, actions, sizing, schedule, warmup,
+      execution_timing, quantity_step and off_session_bars.
+    acceptance:
+      - >-
+        identical(summary(bt, what = k), summary(bt)[[k]]) for every k, live and
+        reopened, on ordinary, stopped, incomplete and inapplicable runs,
+        including class, order and typed missing values.
+      - >-
+        Unknown, abbreviated, NA, empty and multiple what values, unused dots,
+        metrics other than "standard" by name and by position, and non-NULL
+        metric_context or risk_free_rate on a focused call refuse before a
+        connection opens (ledgr_invalid_summary_what under ledgr_invalid_args, or
+        the existing ledgr_invalid_args). Forwarded defaults pass by name and
+        position.
+      - >-
+        Assignment prints nothing; the value is visible; print returns it
+        invisibly. Reprinting a saved value after renaming its store prints the
+        same text. T-F1 records zero store entries with the hooks.
+      - >-
+        With one source damaged on a copy, the focused read of an intact source
+        succeeds while the overview refuses with the damaged route's class.
+      - >-
+        Completion gains first_insufficient_cash_instrument_id and
+        first_insufficient_cash_decision_ts_utc from the rows already decoded for
+        insufficient_cash_count, typed missing when there is none or evidence is
+        unavailable. No additional query. Sizing gains class ledgr_sizing_summary
+        and reuses its printer.
+      - >-
+        The print leads with at most 8 lines: run, status and achieved versus
+        requested window, stop (before any pre-stop mark state), return with its
+        basis, withheld metrics, cash refusals with the explain call for the
+        first one, economic-event fidelity. Every existing section follows. A
+        planted omission of any contracted line fails a test.
+    evidence: []
+
+  - id: "T-A3"
+    title: "Retire the three focused exports and migrate every caller"
+    workstream: "W11A-A"
+    status: "proposed"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["T-A2"]
+    scope: >-
+      Remove ledgr_run_completion(), ledgr_valuation_summary() and
+      ledgr_corporate_action_summary() with their con arguments. No aliases.
+      Keep the value classes and field documentation as topics linked from the
+      method page. Convert callers in R/, tests, vignettes, README, pkgdown and
+      maintained dev scripts.
+    acceptance:
+      - >-
+        print.ledgr_backtest and the overview call the internal producers. The
+        refusal line in print(bt) names ledgr_run_explain() with both keys when a
+        first refusal exists and keeps the contracted diagnostics pointer. The
+        corporate-action pointer names summary(bt, what = "actions").
+      - >-
+        All 70 test lines in 18 files are converted. The 7 output assertions
+        assert values or call print() explicitly. The supplied-connection
+        assertion stays on the internal producer and the same refusal is
+        asserted through the public call.
+      - >-
+        No reference to a retired name remains in R/, man/, tests/, vignettes/,
+        README, _pkgdown.yml or contracts.md except NEWS. The two passages that
+        promise an invisible handle are corrected. Maintained dev scripts are
+        updated or labelled historical.
+    evidence: []
+
+  - id: "T-B1"
+    title: "Add the eager candidate comparison to walk-forward results"
+    workstream: "W11A-B"
+    status: "proposed"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      Build wf$candidate_comparison in a new file from the evaluation, metric
+      and fold rows each constructor already holds, after the existing link
+      checks. One row per recorded training candidate per fold at the session's
+      selection metric. Place the call at the end of both result constructors.
+      Start after Cut 56 closes.
+    acceptance:
+      - >-
+        Columns follow inspection_choices.md with fold_status added: session,
+        fold sequence and ID, train and test bounds, opening policy, selection
+        source and metric, label, both fingerprints, selected, source fold,
+        selection score and state, test run ID, then train and test groups each
+        with candidate_key, status, the five valuation flags, score and
+        score_state. No parameter payload.
+      - >-
+        Seeded, unseeded and anchored sessions, a previous fold with missing
+        selection score labelled previous and its origin fold, a none fold, a
+        failed test invocation with training rows only, a zero score and an
+        undefined score each produce the expected rows and states, live and
+        reopened, identical between the two. Withheld and incomplete states are
+        exercised by an incomplete training evaluation.
+      - >-
+        A session without a recorded criterion keeps every candidate with
+        missing scores and missing_criterion. A filtered and truncated table
+        keeps criterion, bounds and flags on each row and its print recomputes
+        counts. No query and no grid read during construction; the existing 21
+        refusal witnesses still refuse before the table exists.
+      - >-
+        ledgr_candidate_comparison print states criterion, bounds, opening
+        policy, tie rule and return base and never compounds window returns.
+        T-F1 records build time and size at 1,000 candidates (Round 3 prototype:
+        2,000 rows, under 20 ms, 1.07 MB).
+    evidence: []
+
+  - id: "T-B2"
+    title: "List walk-forward sessions on a snapshot"
+    workstream: "W11A-B"
+    status: "proposed"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["T-B1"]
+    scope: >-
+      Add ledgr_walk_forward_list(snapshot) returning a ledgr_walk_forward_sessions
+      tibble, newest first: session_id, snapshot_hash, status,
+      opening_state_policy, selection_metric, created_at_utc, n_folds,
+      invalid_evidence. One grouped fold count. Header validation only.
+    acceptance:
+      - >-
+        Empty store gives typed zero rows. A damaged header flags its row and
+        leaves values missing; opening that session still refuses.
+      - >-
+        Hooks in T-F1 show no score, grid, run or linked-run read. A verified copy
+        without TTR lists every session; file bytes are unchanged.
+    evidence: []
+
+  - id: "T-C1"
+    title: "Read recorded feature preparation for a run"
+    workstream: "W11A-C"
+    status: "proposed"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      Add ledgr_run_preparation(snapshot, run_id) in a new file. One row per
+      prepared definition from run_features joined by concrete ID to the stored
+      definitions. Help labels each column's source and states what preparation
+      cannot show.
+    acceptance:
+      - >-
+        No definitions gives typed zero rows on every status. DONE and INCOMPLETE
+        with rows return them; missing or extra rows refuse through the existing
+        ledgr_invalid_run check. CREATED, RUNNING without rows and FAILED with
+        definitions and no rows refuse with ledgr_run_preparation_unavailable.
+        FAILED with rows returns them.
+      - >-
+        Columns: run_id, feature_id, kind, history_class, input_carry,
+        required_fields (ordered character), params, output, requires_bars,
+        stable_after, fingerprint, params_hash, and a version column taken from
+        the definition (params$ttr_version for adapters, typed missing
+        otherwise). Run provenance dependency versions are not used.
+      - >-
+        Bar-native and declared-session runs, a parameterized feature map, a
+        promoted candidate and a walk-forward test run each return their
+        concrete definitions. On a verified copy without TTR every column reads
+        and TTR is not loaded; md5 unchanged.
+    evidence: []
+
+  - id: "T-D1"
+    title: "Show reasons first in explanation, promotion, review and sweep prints"
+    workstream: "W11A-D"
+    status: "proposed"
+    priority: "P2"
+    effort: "M"
+    dependencies: ["T-A3"]
+    scope: >-
+      Presentation only under existing contracts. Values, classes and columns
+      unchanged.
+    acceptance:
+      - >-
+        ledgr_run_explanation print shows outcome and reason within 80 columns,
+        labels decision and attempt times, and leads long tables with an outcome
+        tally.
+      - >-
+        ledgr_promotion_context print is bounded (about 12 lines) with run,
+        source, time, note, selected label and compact settings, rationale and
+        scores by role, identity check and how to see the full record.
+      - >-
+        ledgr_sweep_review issue rows print status, stop_reason, error_class and
+        error_msg first. print.ledgr_sweep_results names $issues when any row
+        failed or warned and wraps the hidden-column list.
+      - >-
+        print.ledgr_walk_forward_grid stays within 80 columns at width 80.
+        Gallery replay shows no contracted line lost.
+    evidence: []
+
+  - id: "T-D2"
+    title: "One compact settings renderer and corrected help"
+    workstream: "W11A-D"
+    status: "proposed"
+    priority: "P2"
+    effort: "S"
+    dependencies: ["T-D1"]
+    scope: >-
+      Replace ledgr_sweep_params_summary and ledgr_walk_forward_preview with one
+      display-only renderer used by sweep, review, grid and comparison prints.
+    acceptance:
+      - >-
+        The 13 records in round3/evidence/settings_renderers.csv render the same
+        way in every print; dates render as dates; strings are quoted once.
+      - >-
+        Quantity-step disclosure states that whole-unit steps govern the sizing
+        verbs and that raw and risk targets stay literal. Reconciliation help
+        distinguishes the marker join by run_id and diagnostic_seq from the
+        decision-time join for cash at a decision.
+    evidence: []
+
+  - id: "T-D3"
+    title: "Conditional on M1 and M4"
+    workstream: "W11A-D"
+    status: "proposed"
+    priority: "P2"
+    effort: "S"
+    dependencies: ["T-D2"]
+    scope: >-
+      Only the parts the maintainer adopts.
+    acceptance:
+      - >-
+        M1: run_id is the first column of equity, fills, trades, availability and
+        returns, live and reopened, including zero rows.
+      - >-
+        M4: generated grids label each candidate from its compact settings when
+        the result is unique and at most 40 characters, otherwise the existing
+        hash label. No identity input changes.
+    evidence: []
+
+  - id: "T-E1"
+    title: "Refuse ineligible selection metrics and correct warm-up help"
+    workstream: "W11A-E"
+    status: "proposed"
+    priority: "P2"
+    effort: "S"
+    dependencies: []
+    scope: >-
+      R/walk-forward-selection.R:117, R/experiment.R:9-13 and :184-188,
+      R/walk-forward.R:86-87, vignettes/walk-forward.qmd:131-145.
+    acceptance:
+      - >-
+        ledgr_walk_forward() with ledgr_rule_argmax("time_in_market") refuses with
+        the intended classed error listing eligible metrics.
+      - >-
+        Help and the article say runs and windows warm features from earlier
+        eligible history and scoring bounds decisions, fills, equity and metrics.
+        Explicit valuation help names the declared-session requirement.
+    evidence: []
+
+  - id: "T-F1"
+    title: "Qualify the inspection delivery on the final tree"
+    workstream: "W11A-F"
+    status: "proposed"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["T-A3", "T-B2", "T-C1", "T-D3", "T-E1"]
+    scope: >-
+      Fresh installations of the base and candidate. Rerun on the native cut 3
+      tree if it lands before close.
+    acceptance:
+      - >-
+        Round 3 gallery replay at 80 and 120 columns, live, reopened and copied
+        without TTR, before and after, with dispositions per changed display.
+        First screen of print(bt), summary(bt), explanation, sweep, review,
+        walk-forward and comparison states outcome, status and material warnings
+        within 20 lines at 80 columns.
+      - >-
+        Hook counts: offline reprint zero entries; each focused read within its
+        boundary; overview one proof; comparison and session list no extra
+        query; strategy calls zero on every read. Ratios recorded, no gate.
+      - >-
+        Debug-on full suite, tools/debug-comparison.R, R CMD build and check,
+        examples, affected guides, governance report, Linux before push.
+        Contracts and NEWS per cut_proposal.md. Identity and economics unchanged.
+    evidence: []

@@ -1,0 +1,17 @@
+"fixture","component","identical"
+"refused","completion",TRUE
+"refused","valuation",TRUE
+"refused","actions",TRUE
+"refused","sizing",TRUE
+"flat","completion",TRUE
+"flat","valuation",TRUE
+"flat","actions",TRUE
+"flat","sizing",TRUE
+"incomplete","completion",TRUE
+"incomplete","valuation",TRUE
+"incomplete","actions",TRUE
+"incomplete","sizing",TRUE
+"quickstart","completion",TRUE
+"quickstart","valuation",TRUE
+"quickstart","actions",TRUE
+"quickstart","sizing",TRUE

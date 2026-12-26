@@ -1,0 +1,22 @@
+[1] 5
+[1] 1
+a_done_nofeat        ledgr_run_info  ERROR [ledgr_invalid_run/rlang_error] Stored preparation fields disagree with the run definition.
+a_done_nofeat        ledgr_run_open  ERROR [ledgr_invalid_run/rlang_error] Stored preparation fields disagree with the run definition.
+b_done_feat          ledgr_run_info  ERROR [ledgr_invalid_run/rlang_error] Stored preparation fields disagree with the run definition.
+b_done_feat          ledgr_run_open  ERROR [ledgr_invalid_run/rlang_error] Stored preparation fields disagree with the run definition.
+d_failed_fold_feat   ledgr_run_info  ok
+d_failed_fold_feat   ledgr_run_open  ERROR [ledgr_run_not_complete/rlang_error] Run 'd_failed_fold_feat' has status FAILED and cannot be opened as a completed backtest. Use ledgr_run_info
+f1_failed_prep_ind   ledgr_run_info  ok
+f1_failed_prep_ind   ledgr_run_open  ERROR [ledgr_run_not_complete/rlang_error] Run 'f1_failed_prep_ind' has status FAILED and cannot be opened as a completed backtest. Use ledgr_run_info
+e_incomplete_feat    ledgr_run_info  ERROR [ledgr_invalid_run/rlang_error] Stored preparation fields disagree with the run definition.
+e_incomplete_feat    ledgr_run_open  ERROR [ledgr_invalid_run/rlang_error] Stored preparation fields disagree with the run definition.
+
+After damage, the two FAILED runs side by side (status, error_msg, rows, telemetry):
+                run_id status                                error_msg n_rf
+1   d_failed_fold_feat FAILED Strategy error at ts_utc=2020-01-08T00:0    0
+2   f1_failed_prep_ind FAILED                           indicator boom    0
+3 f2_failed_sched_feat FAILED Every scheduled date must fall within th    0
+  telemetry
+1    FAILED
+2      <NA>
+3      <NA>

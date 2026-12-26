@@ -4,7 +4,7 @@ Role: evidence for the [inspection audit](../../../inst/design/ledgr_v0_2_3_spec
 Status: Round 1, 2026-12-22, release/v0.3.0 at `54fc8c27`
 Authority: observations and questions for the maintainer. No API decision.
 
-[Round 2 reconciliation](round2.md) · [JSON representation audit](json/README.md) · [Browse the console gallery](gallery.md) · [Look up a method or export](inventory.md) · [Repeat the audit](#reproduction)
+[Round 3 (2026-12-26)](round3/README.md) · [Round 2 reconciliation](round2.md) · [JSON representation audit](json/README.md) · [Browse the console gallery](gallery.md) · [Look up a method or export](inventory.md) · [Repeat the audit](#reproduction)
 
 **The backtest print already distinguishes three easily confused outcomes.**
 Following the clue to a particular decision is harder. Start with the three

@@ -1,0 +1,2 @@
+seeded: natural join rows 0 of 4 folds with a test
+unseeded: natural join rows 4; a training key recurs in up to 4 folds
