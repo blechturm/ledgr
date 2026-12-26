@@ -105,15 +105,16 @@ Full scope and acceptance criteria are in [cut_draft.yml](cut_draft.yml).
 - **T-C1 Preparation reader (M).** New file. One row per prepared definition, joined to
   definitions read through checked hydration. Full status and row matrix: a complete set is
   returned on RUNNING, FAILED, DONE and INCOMPLETE; CREATED, and RUNNING or FAILED without rows,
-  are `ledgr_run_preparation_unavailable` (M2); contradictory evidence refuses with
-  `ledgr_invalid_run`; no definitions and no rows give typed zero rows. `provider_version`
-  from the definition for verified adapters only. Run info links to the reader and does not
+  are `ledgr_run_preparation_unavailable` (M2), including a valid CREATED set; contradictory
+  evidence refuses with `ledgr_invalid_run`; no definitions and no rows give typed zero rows.
+  `provider_version` is the definition's recorded parameter; T-C2 adds `provider_attested`. Run info links to the reader and does not
   load it.
 - **T-C2 Record the packages a run used (M, M6).** After native cut 3. The versions record
   keeps top-level R and ledgr and adds engine imports and the adapter packages the run's
   definitions attest at registration, with their direct imports. Unattested adapters are
-  neither loaded nor recorded. The record describes the registering session and is kept on
-  retry; what prepared an attempt comes from `ledgr_run_preparation()`. Strategy requirements
+  neither loaded nor recorded. The record describes the registering session, lists the
+  definition IDs each provider attested and is kept on retry; what prepared an attempt comes
+  from `ledgr_run_preparation()`. Strategy requirements
   are shown from `strategy_record`, not stored again. One schema bump, shared with T-D4.
 - **T-D1 Explanation, promotion and sweep displays (M).** Explanation print with the
   outcome and reason visible at 80 columns, labelled decision and attempt times and an
