@@ -8,6 +8,9 @@ routed to the maintainer or left open for the WS12 cut. M6 and M7 change the syn
 D5 and D2. The Stage 8 review checks the synthesis with these decisions applied. The synthesis
 file itself is unchanged.
 
+**Stage 7 framing accepted, 2026-12-26.** The maintainer accepted the synthesis framing with
+M1–M7 and requested independent Stage 8 verification.
+
 ## Decisions
 
 **M1 · Superseded written direction.** At acceptance, one macro-plan revision points the passages
