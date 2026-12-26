@@ -12,7 +12,8 @@ Nothing here changes a contract, test, page or ticket.
 **Pre-review revision, 2026-12-26.** Before any review, the maintainer discussed the first draft
 with its author. He gave the direction recorded as **[D]** in §9. That direction changed §1, §4,
 §5.2, §6, §7 and §9. It is direction, not a Stage 6 decision. Stage 3 may challenge it like any
-other proposal. The first draft is commit `434c5e8a`.
+other proposal. The first draft is commit `434c5e8a`. The maintainer authorized exceeding the
+[spike protocol's](../spike_protocol.md#4-size-budgets-are-stop-signals) 300-line seed budget on 2026-12-26.
 
 ## 1. Question and short answer
 
