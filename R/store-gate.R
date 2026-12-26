@@ -1,44 +1,78 @@
+# Fixed format contracts only. Dynamic engine and dependency evidence
+# belongs to the recorded experiment. Never infer membership from names.
+ledgr_store_format_bindings <- function() {
+  list(
+    ledgr_alias_map_version = ledgr_alias_map_version(),
+    ledgr_availability_execution_timing_rule_version = ledgr_availability_execution_timing_rule_version,
+    ledgr_availability_provider_version = ledgr_availability_provider_version(),
+    ledgr_business_objective_schema_version = ledgr_business_objective_schema_version,
+    ledgr_candidate_reproduction_key_version = ledgr_candidate_reproduction_key_version,
+    ledgr_candidate_seed_rule_version = ledgr_candidate_seed_rule_version,
+    ledgr_canonical_json_rule_version = ledgr_canonical_json_rule_version,
+    ledgr_corporate_action_policy_schema_version = ledgr_corporate_action_policy_schema_version,
+    ledgr_cost_schema_version = ledgr_cost_schema_version,
+    ledgr_diagnostic_codec_rule_version = ledgr_diagnostic_codec_rule_version,
+    ledgr_execution_spec_version = ledgr_execution_spec_version(),
+    ledgr_experiment_store_schema_version = ledgr_experiment_store_schema_version,
+    ledgr_fact_schema_version = ledgr_fact_schema_version,
+    ledgr_feature_history_rule_version = ledgr_feature_history_rule_version,
+    ledgr_fold_list_schema_version = ledgr_fold_list_schema_version,
+    ledgr_fold_schema_version = ledgr_fold_schema_version,
+    ledgr_history_axis_rule_version = ledgr_history_axis_rule_version,
+    ledgr_history_cutoff_rule_version = ledgr_history_cutoff_rule_version,
+    ledgr_history_policy_schema_version = ledgr_history_policy_schema_version,
+    ledgr_history_substrate_version = ledgr_history_substrate_version,
+    ledgr_history_treatment_rule_version = ledgr_history_treatment_rule_version,
+    ledgr_identity_encoding_rule_version = ledgr_identity_encoding_rule_version,
+    ledgr_identity_rule_version = ledgr_identity_rule_version,
+    ledgr_metric_context_version = ledgr_metric_context_version(),
+    ledgr_objective_criterion_schema_version = ledgr_objective_criterion_schema_version,
+    ledgr_parameter_value_rule_version = ledgr_parameter_value_rule_version,
+    ledgr_promotion_context_version = ledgr_promotion_context_version,
+    ledgr_pulse_seed_rule_version = ledgr_pulse_seed_rule_version,
+    ledgr_quantity_step_rule_version = ledgr_quantity_step_rule_version,
+    ledgr_risk_schema_version = ledgr_risk_schema_version,
+    ledgr_saved_sweep_schema_version = ledgr_saved_sweep_schema_version,
+    ledgr_schedule_version = ledgr_schedule_version,
+    ledgr_selection_rule_schema_version = ledgr_selection_rule_schema_version,
+    ledgr_signal_mapping_rule_version = ledgr_signal_mapping_rule_version,
+    ledgr_sizing_evidence_rule_version = ledgr_sizing_evidence_rule_version,
+    ledgr_snapshot_content_hash_rule_version = ledgr_snapshot_content_hash_rule_version,
+    ledgr_strategy_binding_rule_version = ledgr_strategy_binding_rule_version,
+    ledgr_strategy_identity_rule_version = ledgr_strategy_identity_rule_version,
+    ledgr_strategy_state_rule_version = ledgr_strategy_state_rule_version,
+    ledgr_sweep_filter_schema_version = ledgr_sweep_filter_schema_version,
+    ledgr_sweep_provenance_version = ledgr_sweep_provenance_version,
+    ledgr_sweep_retention_schema_version = ledgr_sweep_retention_schema_version,
+    ledgr_timing_schema_version = ledgr_timing_schema_version,
+    ledgr_universe_rule_schema_version = ledgr_universe_rule_schema_version,
+    ledgr_valuation_policy_schema_version = ledgr_valuation_policy_schema_version,
+    ledgr_walk_forward_candidate_schema_version = ledgr_walk_forward_candidate_schema_version,
+    ledgr_walk_forward_schema_version = ledgr_walk_forward_schema_version
+  )
+}
+
 .ledgr_store_format_cache <- new.env(parent = emptyenv())
 
-ledgr_store_format_bindings <- function(namespace = asNamespace("ledgr")) {
-  candidates <- ls(namespace, all.names = TRUE, pattern =
-    "^ledgr_[a-z_]+_(schema|rule)_version$")
-  values <- mget(candidates, envir = namespace, inherits = FALSE)
-  keep <- vapply(values, function(value) {
-    is.atomic(value) && length(value) == 1L && !is.na(value)
-  }, logical(1))
-  values <- values[keep]
-  values[order(names(values), method = "radix")]
-}
-
-ledgr_store_format_json <- function(bindings = ledgr_store_format_bindings()) {
-  if (!is.list(bindings) || is.null(names(bindings)) ||
-      anyNA(names(bindings)) || any(!nzchar(names(bindings))) ||
-      anyDuplicated(names(bindings))) {
-    rlang::abort(
-      "Store-format bindings must be a uniquely named list.",
-      class = "ledgr_internal_error"
-    )
-  }
-  scalar <- vapply(bindings, function(value) {
-    is.atomic(value) && length(value) == 1L && !is.na(value)
-  }, logical(1))
-  if (!all(scalar)) {
-    rlang::abort(
-      "Store-format bindings must contain non-missing atomic scalars.",
-      class = "ledgr_internal_error"
-    )
-  }
-  bindings <- bindings[order(names(bindings), method = "radix")]
-  ledgr_json_write_canonical_v2(bindings)
-}
-
-ledgr_store_current_fingerprint <- function() {
-  cached <- .ledgr_store_format_cache[["fingerprint"]]
+ledgr_store_expected_markers <- function() {
+  cached <- .ledgr_store_format_cache$markers
   if (!is.null(cached)) return(cached)
-  value <- ledgr_store_format_json()
-  assign("fingerprint", value, envir = .ledgr_store_format_cache)
-  value
+  bindings <- ledgr_store_format_bindings()
+  key <- names(bindings)
+  key[key == "ledgr_experiment_store_schema_version"] <- "experiment_store_schema_version"
+  int <- vapply(bindings, is.integer, TRUE)
+  if (anyDuplicated(key) || any(lengths(bindings) != 1L) ||
+      !all(int | vapply(bindings, is.character, TRUE)) ||
+      any(vapply(bindings, anyNA, TRUE))) {
+    rlang::abort("Invalid store format declaration.", class = "ledgr_internal_error")
+  }
+  value <- rep.int(NA_integer_, length(key))
+  text <- rep.int(NA_character_, length(key))
+  value[int] <- unlist(bindings[int], use.names = FALSE)
+  text[!int] <- unlist(bindings[!int], use.names = FALSE)
+  rows <- data.frame(key, value, text_value = text)
+  assign("markers", rows, envir = .ledgr_store_format_cache)
+  rows
 }
 
 ledgr_store_path <- function(con, path = NULL) {
@@ -59,14 +93,13 @@ ledgr_store_path <- function(con, path = NULL) {
 ledgr_store_rebuild_abort <- function(cause,
                                       path,
                                       recorded_version = NA_integer_,
-                                      recorded_fingerprint = NA_character_,
                                       differing_constants = character()) {
   labels <- c(
     older = "uses an older store format",
     newer = "uses a newer store format",
     missing_marker = "is missing a required store-format marker",
     invalid_marker = "has an invalid store-format marker",
-    fingerprint_mismatch = "has a different store-format fingerprint"
+    fingerprint_mismatch = "has different store-format bindings"
   )
   rlang::abort(
     sprintf(
@@ -78,7 +111,6 @@ ledgr_store_rebuild_abort <- function(cause,
     cause = cause,
     path = path,
     recorded_version = as.integer(recorded_version),
-    recorded_fingerprint = as.character(recorded_fingerprint),
     differing_constants = as.character(differing_constants)
   )
 }
@@ -95,79 +127,44 @@ ledgr_store_catalog <- function(catalog = NULL) {
   catalog
 }
 
-ledgr_store_read_markers <- function(con, catalog = NULL) {
-  catalog <- ledgr_store_catalog(catalog)
-  if (is.null(catalog)) catalog <- ledgr_run_database(con)$name
-  metadata_id <- DBI::Id(catalog = catalog, schema = "main", table = "ledgr_schema_metadata")
-  metadata <- DBI::dbQuoteIdentifier(con, metadata_id)
-  rows <- tryCatch(
-    DBI::dbGetQuery(
-      con,
-      paste0(
-        "SELECT key, value FROM ", metadata, " ",
-        "WHERE key IN ",
-        "('experiment_store_schema_version', 'format_fingerprint')"
-      )
-    ),
-    error = function(error) {
-      if (inherits(error, "duckdb_error") &&
-          identical(error$error_type, "CATALOG") &&
-          identical(unname(error$extra_info[["error_subtype"]]),
-                    "MISSING_ENTRY")) {
-        return(NULL)
-      }
-      stop(error)
-    }
-  )
-  if (is.null(rows)) return(character())
-  stats::setNames(as.character(rows$value), as.character(rows$key))
-}
-
-ledgr_store_parse_fingerprint <- function(value) {
-  if (!is.character(value) || length(value) != 1L || is.na(value) ||
-      !isTRUE(yyjsonr::validate_json_str(value))) {
-    return(NULL)
-  }
-  parsed <- tryCatch(ledgr_json_read_config(value), error = function(e) NULL)
-  if (!is.list(parsed) || is.null(names(parsed)) || anyDuplicated(names(parsed))) {
-    return(NULL)
-  }
-  scalar <- vapply(parsed, function(one) {
-    is.atomic(one) && length(one) == 1L && !is.na(one)
-  }, logical(1))
-  if (!all(scalar)) return(NULL)
-  parsed[order(names(parsed), method = "radix")]
-}
-
-ledgr_store_differing_constants <- function(recorded, current) {
-  keys <- sort(unique(c(names(recorded), names(current))), method = "radix")
-  differs <- vapply(keys, function(key) {
-    if (!key %in% names(recorded) || !key %in% names(current)) return(TRUE)
-    !identical(recorded[[key]], current[[key]])
-  }, logical(1))
-  keys[differs]
-}
-
 ledgr_store_assert_current <- function(con, path = NULL, catalog = NULL) {
   if (!DBI::dbIsValid(con)) {
     rlang::abort("`con` must be a valid DBI connection.", class = "ledgr_invalid_con")
   }
   path <- ledgr_store_path(con, path)
-  markers <- ledgr_store_read_markers(con, catalog = catalog)
-  marker <- function(key) {
-    if (!key %in% names(markers)) return(NULL)
-    unname(markers[[key]])
-  }
-  version_text <- marker("experiment_store_schema_version")
-  fingerprint <- marker("format_fingerprint")
-  if (is.null(version_text)) {
-    ledgr_store_rebuild_abort("missing_marker", path)
-  }
-  version <- suppressWarnings(as.integer(version_text))
-  valid_version <- length(version) == 1L && !is.na(version) &&
-    identical(as.character(version), version_text)
-  if (!isTRUE(valid_version)) {
+  catalog <- ledgr_store_catalog(catalog)
+  prefix <- if (is.null(catalog)) ledgr_run_database(con)$prefix else
+    paste0(DBI::dbQuoteIdentifier(con, catalog), '."main".')
+  # One catalogue-qualified read, including the actual SQL types. DBI
+  # alone maps both SMALLINT and INTEGER to R integer. Select by wildcard
+  # so a prior schema can report its version before current shape checks.
+  rows <- tryCatch(
+    DBI::dbGetQuery(con, paste0(
+      "SELECT *, typeof(COLUMNS(*)) AS 'type_\\0' FROM ", prefix, "ledgr_schema_metadata"
+    )),
+    error = function(e) {
+      if (inherits(e, "duckdb_error") && identical(e$error_type, "CATALOG") &&
+          identical(unname(e$extra_info["error_subtype"]), "MISSING_ENTRY") &&
+          identical(unname(e$extra_info["type"]), "Table") &&
+          identical(unname(e$extra_info["name"]), "ledgr_schema_metadata")) {
+        ledgr_store_rebuild_abort("missing_marker", path)
+      }
+      stop(e)
+    }
+  )
+  schema <- "experiment_store_schema_version"
+  if (!is.character(rows[["key"]])) {
     ledgr_store_rebuild_abort("invalid_marker", path)
+  }
+  at <- which(rows$key == schema)
+  if (!length(at)) ledgr_store_rebuild_abort("missing_marker", path)
+  if (length(at) != 1L || !(is.integer(rows[["value"]]) || is.character(rows[["value"]]))) {
+    ledgr_store_rebuild_abort("invalid_marker", path, differing_constants = schema)
+  }
+  marker <- rows[["value"]][at]
+  version <- suppressWarnings(as.integer(marker))
+  if (is.na(version) || !identical(as.character(version), as.character(marker))) {
+    ledgr_store_rebuild_abort("invalid_marker", path, differing_constants = schema)
   }
   if (version < ledgr_experiment_store_schema_version) {
     ledgr_store_rebuild_abort("older", path, version)
@@ -175,62 +172,58 @@ ledgr_store_assert_current <- function(con, path = NULL, catalog = NULL) {
   if (version > ledgr_experiment_store_schema_version) {
     ledgr_store_rebuild_abort("newer", path, version)
   }
-  if (is.null(fingerprint)) {
-    ledgr_store_rebuild_abort("missing_marker", path, version)
+
+  expected <- ledgr_store_expected_markers()
+  columns <- c(names(expected), "updated_at_utc")
+  if (!identical(names(rows), c(columns, paste0("type_", columns))) ||
+      !identical(rows$type_key[1L], "VARCHAR") ||
+      !identical(rows$type_value[1L], "INTEGER") ||
+      !identical(rows$type_text_value[1L], "VARCHAR") ||
+      !identical(rows$type_updated_at_utc[1L], "TIMESTAMP")) {
+    ledgr_store_rebuild_abort("invalid_marker", path, version)
   }
-  current_fingerprint <- ledgr_store_current_fingerprint()
-  if (identical(fingerprint, current_fingerprint)) {
-    return(invisible(TRUE))
+  key <- rows$key
+  bad <- is.na(key) | !nzchar(key) | duplicated(key) | is.na(rows$updated_at_utc) |
+    (is.na(rows$value) == is.na(rows$text_value)) |
+    (!is.na(rows$text_value) & !nzchar(rows$text_value))
+  if (any(bad)) {
+    ledgr_store_rebuild_abort("invalid_marker", path, version, unique(key[bad]))
   }
-  recorded <- ledgr_store_parse_fingerprint(fingerprint)
-  if (is.null(recorded)) {
-    ledgr_store_rebuild_abort(
-      "invalid_marker", path, version, fingerprint
-    )
-  }
-  current <- ledgr_store_format_bindings()
-  differing <- ledgr_store_differing_constants(recorded, current)
-  if (length(differing) > 0L) {
-    ledgr_store_rebuild_abort(
-      "fingerprint_mismatch", path, version, fingerprint, differing
-    )
-  }
-  invisible(TRUE)
+  i <- match(expected$key, key)
+  if (length(key) == length(i) && identical(rows$value[i], expected$value) &&
+      identical(rows$text_value[i], expected$text_value)) return(invisible(TRUE))
+
+  differs <- function(x, y) (is.na(x) != is.na(y)) | (!is.na(x) & !is.na(y) & x != y)
+  wrong <- is.na(i) | differs(rows$value[i], expected$value) |
+    differs(rows$text_value[i], expected$text_value)
+  changed <- c(expected$key[wrong], setdiff(key, expected$key))
+  ledgr_store_rebuild_abort("fingerprint_mismatch", path, version,
+                            sort(changed, method = "radix"))
 }
 
 ledgr_store_create_current <- function(con, path = NULL) {
   path <- ledgr_store_path(con, path)
-  tables <- DBI::dbGetQuery(
-    con,
-    paste0(
-      "SELECT table_name FROM system.information_schema.tables ",
-      "WHERE table_catalog = ? AND table_schema = 'main'"
-    ),
-    params = list(ledgr_run_database(con)$name)
-  )$table_name
-  if (length(tables) > 0L) {
+  # A database with data outside main (or only a sequence, type or
+  # macro) is not empty. Attached databases and temporary objects do not
+  # belong to this store.
+  occupied <- DBI::dbGetQuery(con, paste(
+    "SELECT EXISTS (SELECT 1 FROM (",
+    "SELECT table_catalog AS db FROM system.information_schema.tables",
+    "UNION ALL SELECT database_name FROM system.main.duckdb_schemas() WHERE NOT internal",
+    "UNION ALL SELECT database_name FROM system.main.duckdb_sequences()",
+    "UNION ALL SELECT database_name FROM system.main.duckdb_types() WHERE NOT internal",
+    "UNION ALL SELECT database_name FROM system.main.duckdb_functions() WHERE NOT internal",
+    ") objects WHERE db = ?) AS occupied"
+  ), params = list(ledgr_run_database(con)$name))$occupied
+  if (occupied) {
     ledgr_store_assert_current(con, path)
     return(invisible(FALSE))
   }
-  now <- as.POSIXct(Sys.time(), tz = "UTC")
   DBI::dbWithTransaction(con, {
     ledgr_schema_render_current(con)
-    DBI::dbExecute(
-      con,
-      paste0(
-        ledgr_sql(con, "INSERT INTO {run}ledgr_schema_metadata (key, value, updated_at_utc) "),
-        "VALUES ('experiment_store_schema_version', ?, ?)"
-      ),
-      params = list(as.character(ledgr_experiment_store_schema_version), now)
-    )
-    DBI::dbExecute(
-      con,
-      paste0(
-        ledgr_sql(con, "INSERT INTO {run}ledgr_schema_metadata (key, value, updated_at_utc) "),
-        "VALUES ('format_fingerprint', ?, ?)"
-      ),
-      params = list(ledgr_store_current_fingerprint(), now)
-    )
+    markers <- ledgr_store_expected_markers()
+    markers$updated_at_utc <- as.POSIXct(Sys.time(), tz = "UTC")
+    ledgr_store_append(con, "ledgr_schema_metadata", markers)
   })
   invisible(TRUE)
 }

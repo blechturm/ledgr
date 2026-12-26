@@ -11798,6 +11798,123 @@ cuts:
       different candidates may alias one definition. Retain the duplicate
       concrete ID refusals in R/runtime-projection.R:118–135 and
       R/feature-map.R:110–114.
+  - id: 55
+    name: "Reopen native experiment evidence and inspect a portable session"
+    cut: "2026-12-22"
+    status: "in_progress"
+    revision: "2 against df69f65b on release/v0.3.0"
+    cut_review: >-
+      Round 1, fresh independent Codex [CHANGES_REQUIRED](cut_review_55.md).
+      Revision 2 binds returned tests independently of score rows (F1),
+      verifies the grid against the requested session envelope (F2)
+      and applies the maintainer's [exact-tie decision](../rfc/rfc_native_representation_v0_2_3_synthesis.md#14-exact-ties-across-candidate-key-versions)
+      before changing keys (F3).
+    focused_review: >-
+      Round 2, fresh independent Codex PASS on revision 2, Type 1 then
+      Type 2. F1–F3 resolved. No new findings. Reviewed tickets.yml
+      SHA-256 c7b38dd104ff518fbc082855a56beb5610cb4749f40edad5e7f1b8be83df1f16.
+    workstreams: [102, 103, 104, 105, 106, 107, 108]
+    opening: >-
+      Drafted by Codex for the maintainer. Native boundary 2 of 3.
+      Maintainer accepted the review framing, both responses and revision 2
+      on 2026-12-22 and authorized WS102. Deliver one experiment format in
+      which the author and a colleague on a verified copy can inspect
+      the same recorded inputs, decisions, reconciliation, terminal
+      evidence, selections and promoted alternatives as native R values
+      without research code. Add the entire admitted session grid once.
+      This file alone sequences LDG-3402 through LDG-3413.
+    authority: >-
+      [Revision 56](macro_plan.md#representation-order),
+      [revision 57](macro_plan.md#revision-57) as [amended](macro_plan.md#revision-58),
+      [native revision 4](../rfc/rfc_native_representation_v0_2_3_synthesis.md#3-decisions)
+      Sections 3.2–3.6, 3.8, 7–9, 11 and [13](../rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids),
+      [inspection revision 3](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#33-native-result-fields)
+      Sections 3.3–3.5, 6–11 with [D3](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation)
+      and the [field register](../rfc/rfc_inspection_reporting_api_v0_2_3_native_fields.md)
+      Sections 2, 3, 5 and 6. The register names evidence. Reconcile
+      historical text columns against [Cut 54](../../../dev/identity/qualification.md)
+      before changing them. Do not reintroduce a retired carrier.
+    baseline: >-
+      [Cost investigation](../../../dev/spikes/inspection_cost/README.md)
+      and [observations](../../../dev/spikes/inspection_cost/observations/notes.md)
+      are synthetic. At one million decisions wide projection raised
+      retained heap from 164.38 to 220.26 MB. D3 rejects wide and nested
+      public cash payloads. Normalization alone did not save file space.
+      One and two folds used 2,000 grid records each. The shim, shadow
+      tables and unchecked queries prove no product refusal or publication
+      guarantee. Rerun the checker and gut against the baseline. Retain
+      the [field audit](../../../dev/audit/ws11a/json/README.md) as an
+      inventory, never as the executable oracle.
+    decisions: >-
+      Keep typed cash on the physical residual at run and diagnostic
+      sequence. Project reconciliation directly. Preserve the chronological
+      row, residual detail, compressed decisions and filtered explanations.
+      Use the D3 explanation group and explicit grid spelling. Normalize
+      completion once per evaluation. Start with natural keys. Consider
+      a private compact reference only after a multi-session measurement,
+      link integrity and replacement proof and independent Type 2 review.
+      No new execution mode, public summary family, speculative cache,
+      payload on ordinary grid-independent reads or new dependency.
+    identity: >-
+      One integrated rebuild. Experiment schema 133 to 134, saved sweep
+      9 to 10, execution identity 8 to 9, strategy component identity
+      1 to 2, diagnostic codec 2 to 3, walk-forward session v3 to v4
+      and candidate v4 to v5. Proposed for changed record shapes,
+      provenance and reproduction key v4 to v5 and promotion v5 to v6.
+      Bump every other changed stored contract once at its owner.
+      Pin the version census in LDG-3402. Preserve
+      admitted parameter and encoding rules 1, pair-set grid rule 2,
+      candidate seed rule 1, pulse rule 2 and sealed snapshot rule 5.
+      Changed identity projections may move hashes, generated IDs and
+      engine evidence. D3 and grid storage add no identity input. Show
+      unchanged seeds, no lookahead, idempotence, decisions, fills and
+      equity for fixed effective inputs, execution seed and calendar.
+      Account for every exposed engine or ID change separately.
+      Across versions only, a different winner is permitted solely
+      for a proven exact training tie resolved by each version's lowest
+      key under R/walk-forward-selection.R:154–181. Fixed-candidate
+      economics remain exact. No allowance for same-version drift.
+      Apply native Section 14 before the LDG-3404 switch and at close.
+    sequencing: >-
+      Serial WS102 (3402–3403), WS103 (3404–3405), WS104 (3406–3407),
+      WS105 (3408), WS106 (3409–3410), WS107 (3411–3412), WS108 (3413).
+      Use disposable fresh stores between workstreams. No intermediate
+      release, migration, dual writer, legacy reader or missing-marker
+      fallback. Move each producer and every dependent consumer together,
+      including cross-owner adapters. Later tickets remove the remaining
+      independent carriers. Probe each unpriced seam before freezing it.
+      Stop for Type 2 on a new architecture, oracle, public meaning or
+      evidence boundary. No scope expansion on a failing check.
+    review_lifecycle: >-
+      One fresh independent Codex cut review in order. Type 1 asks whether
+      the accepted requirements have executable owners and sound inputs.
+      Type 2 challenges grouping, proposed layouts, proof boundaries and
+      review points. Obtain maintainer acceptance before implementation.
+      Each workstream needs accepted independent Type 1 close review before
+      the next. Check the [brief rules](../rfc_cycle.md#briefs), challenge
+      inputs, revert a relevant repair, walk the seven optimization shapes
+      and record end-to-end observations for affected paths. A design
+      concern returns NEEDS_TYPE_2. Third correction to maintainer.
+      Count independent verdicts once at close without gating the ratio.
+    delegation: >-
+      For Cut 55 only, the maintainer delegated intermediate acceptance
+      to Codex on 2026-12-22. Use each Type 1 point and reason below as the
+      standing brief. Codex checks the framing, findings and evidence after
+      fresh independent Claude CLI review, records acceptance and commits
+      each passing workstream locally. Escalate new design choices, any
+      proposed relaxation and a third correction. The maintainer retains
+      final cut acceptance. No push.
+    release_impact: >-
+      Update the [contract map](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#8-contracts-to-amend-on-implementation),
+      native Section 8, classed conditions, public help, tests, examples
+      and NEWS with the owning changes. No change to snapshot contents,
+      execution semantics, accessible histories or retention. Native
+      cut 3 retains sealed provenance, D11, the rule 5 successor, final
+      JSON removal and dependency drop. WS11a retains eager comparison,
+      summary and print audit, session list and preparation. WS11b retains
+      overlap review. WS12–13 teach and reverify the handoff. WS3 and
+      WS9 own integrated performance follow-up. Cut 54 exceptions do
+      not transfer.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -13621,6 +13738,67 @@ workstreams:
       CLI Fable at high effort passed both corrections and the extended
       indicator trace. No product findings. The maintainer accepted the
       framing, corrections, WS101 and the specific H1 exception.
+  - id: 102
+    name: "Establish controls and the typed store gate"
+    cut: 55
+    status: "complete"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3403, before WS103", reason: "Verify the old and new format boundaries and the independent field oracle before moving any live data."}
+    review_result: >-
+      [Independent Type 1 review](ws102_close_review.md) requested final
+      installation coverage and ownership of compound text. A fresh Claude
+      CLI Fable review at high effort passed both corrections. Codex
+      confirmed the tested sources. The maintainer accepted the framing,
+      both responses and WS102.
+  - id: 103
+    name: "Bind and restore native run evidence"
+    cut: 55
+    status: "pending"
+    depends_on_workstream: 102
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3405, before WS104", reason: "Challenge the identity projection, shared components, interrupted publication and copied-run answers before changing diagnostics."}
+    review_result: "Pending"
+  - id: 104
+    name: "Publish typed diagnostics and separate reconciliation"
+    cut: 55
+    status: "pending"
+    depends_on_workstream: 103
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3407, before WS105", reason: "Verify sparse and implicit rows, keyed amounts, selective reads and the execution association while the diagnostic change is isolated."}
+    review_result: "Pending"
+  - id: 105
+    name: "Keep terminal evidence once per evaluation"
+    cut: 55
+    status: "pending"
+    depends_on_workstream: 104
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3408, before WS106", reason: "Distinguish lawful absence from corruption on every evaluation route and check cardinality before downstream reconstruction."}
+    review_result: "Pending"
+  - id: 106
+    name: "Restore saved research and promotion evidence"
+    cut: 55
+    status: "pending"
+    depends_on_workstream: 105
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3410, before WS107", reason: "Verify retained and detached views, independent bindings and exact first-audit behavior before changing session ownership."}
+    review_result: "Pending"
+  - id: 107
+    name: "Publish and inspect complete session grids"
+    cut: 55
+    status: "pending"
+    depends_on_workstream: 106
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3412, before WS108", reason: "Verify atomic membership and copy integrity on all session states independently of the linked run and ordinary reads."}
+    review_result: "Pending"
+  - id: 108
+    name: "Qualify the complete second native boundary"
+    cut: 55
+    status: "pending"
+    depends_on_workstream: 107
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3413, before cut close", reason: "Assess release readiness against the unchanged controls, measured resource limits and the remaining native and inspection obligations."}
+    review_result: "Pending"
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -26705,3 +26883,546 @@ tickets:
         and [contracts](../contracts.md#contract-native-parameter-identity)
         distinguish this boundary from later representation, inspection
         and teaching work. Accepted proof closes PARAM-1.
+  - id: "LDG-3402"
+    title: "Freeze the baseline and account for every moving field"
+    workstream: 102
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: >-
+      Before changing R, retain reproducible df69f65b builds and independent
+      stores. Trace the accepted register, nested aliases and every remaining
+      experiment text or hash route through its producers, storage, workers,
+      recovery, selection, printing and callers. Include ledgr-owned text
+      without a JSON suffix and distinguish user names ending in _json.
+    acceptance:
+      - >-
+        Give each field one authority, optionality, owner key, source of
+        verification, projection, refusal and ticket. Mark already moved fields,
+        redundant copies and snapshot-only deferrals explicitly. Include
+        strategy components, business objectives, filters, aliases, context,
+        plans, schedules, indicators, precompute, engine pins, registration,
+        reconstruction, linked and split stores. Enumerate named bindings and
+        literal versions outside discovery. Resolve every affected version
+        against the native map before switching its owner.
+      - >-
+        Rerun the private fixture, reverse the sequence association and
+        observe the cash diff. Compare independently derived small examples,
+        public baseline results and stored source evidence. Preserve values
+        before any lossy parser where the original writer is authoritative.
+        Record order, types, attributes, missing and empty states, warnings,
+        classes, counts and paths to compare. Distinguish legitimate change
+        from defects. Never use a candidate round trip as its own oracle.
+      - >-
+        Keep cold and repeated baselines for the matched release probes.
+        Exercise representative writes, reads, damaged copies and rollback
+        before choosing each layout. Record what the private probes did not
+        exercise. Use existing protocol and approved fixtures. Keep research
+        data, generated databases and installed libraries outside git.
+    evidence:
+      - "[Cut 55 baseline](cut55_baseline.md) maps the 45 historical fields to 40 current columns, nested consumers, version owners, literals, independent sources and refusals."
+      - "[Control](../../../dev/identity/store.R) preserved the df69f65b originals, writer inputs and copied results. Reversed links changed cash at sequence 26."
+      - "[Matched probes](cut55_baseline.md#independent-observations) measured first and repeated reads and writes. Both 1,000-row grids matched arithmetic and the typed marker probe rolled back."
+  - id: "LDG-3403"
+    title: "Enforce one typed experiment format at every entry"
+    workstream: 102
+    status: "complete"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3402"]
+    scope: >-
+      Replace regex discovery and the text fingerprint in R/store-gate.R:3–42,
+      98–232 with explicitly enumerated, uniquely keyed typed bindings and
+      one unambiguous schema marker. Preserve contract-persistence-current-format,
+      contract-persistence-connections and contract-verification-store-and-codebase-gates.
+    acceptance:
+      - >-
+        Probe typed markers in a product store. Bind name, exact scalar
+        type and value, disallow duplicate, missing, extra, malformed and
+        conflicting entries. Verify the complete expected set independently
+        of the implementation list. Keep the current schema version check
+        ahead of new relations so a real 133 store gets the correct classed
+        rebuild refusal. Retain cause, path, recorded version and differing
+        names. Amend the obsolete text fingerprint payload explicitly.
+      - >-
+        Create markers atomically. Check new, attached, split, read-only,
+        reopened and copied stores including snapshots, run and sweep opens,
+        worker and recovery paths. No accidental creation, upgrade or repair.
+        Distinguish a missing catalog entry from other DuckDB errors and
+        propagate the latter. Exercise prior, newer, missing and damaged stores,
+        wrong types and a stale binding under a current marker. Snapshot
+        verification and rule 5 roots remain unchanged.
+      - >-
+        Refresh independent schema and engine fixtures as owners land.
+        Measure setup, checked open and repeated validation. Keep intermediate
+        stores disposable. Never make a later binding optional to open one.
+    evidence:
+      - "[Typed gate](../../../R/store-gate.R) matched [independent literals](../../../tests/testthat/test-verification-store-and-codebase-gates.R) for 47 bindings including schema 134. Actual 133 refused as older. Removed recorded_fingerprint."
+      - "[Checks](cut55_baseline.md#gate-verification) passed for both constructors, damaged copy, read-only and attached stores, failed publication, recovery and workers. Reverting the binding check admitted a stale copy."
+      - "[Independent rows](../../../tests/testthat/fixtures/persistence-current-format/PROVENANCE.md) matched schema 134. [Timings and pins](cut55_baseline.md#gate-verification) record setup, open and repeated checks with unchanged rule 5 root and feature engine."
+  - id: "LDG-3404"
+    title: "Move shared identity projections and native research records"
+    workstream: 103
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3403"]
+    scope: >-
+      Use the Cut 54 checked writer for the remaining experiment identity
+      domains. Trace R/config-hash.R:1–66, R/strategy-identity.R:40–86,
+      R/metric-context.R:390–394, R/feature-alias-map.R:116–139 and every
+      component, including cost, risk, policy, timing, schedule, feature,
+      objective, selector and fold inputs. Preserve contract-execution-identity,
+      contract-strategy-reproducibility and contract-strategy-provenance.
+    acceptance:
+      - >-
+        Pin each changed envelope, domain and version, fixed arity, explicit
+        absence, field order and canonical byte order of unordered ledgr maps.
+        Retain constructed user order and the defined config inclusions and
+        exclusions. Keep parameters bound solely by the existing fingerprints.
+        Use raw SHA-256 over the pinned XDR v2 body with the existing engine
+        guard. No serialized payload for durable retrieval. Prove with literal
+        control bytes and a separate base-serialization check including
+        missing values, non-ASCII, mixed numbers and fresh processes.
+      - >-
+        Change component producers with hash consumers, including prepared
+        and composed strategies, captures, signal wrappers, alias mappings,
+        indicator and precompute evidence, candidate and session keys,
+        reproduction, repeat and promotion checks. Qualify new pins and old
+        cache refusal. Keep source text, digest, declaration, resolution and
+        execution evidence distinct. No change to causal evaluation, draw
+        coordinates, resolved order or the strategy trust boundary.
+      - >-
+        Before the live switch compare actual old and new candidate
+        keys on independently installed arms. Keep eligible pairs and
+        training scores identical, including a strict winner, a near
+        tie and an exact finite tie with different held-out trades and
+        a following previous fold. Prove each winner is first in radix
+        order among the exact optima even under grid reorder. No tolerance,
+        new selection rule or legacy writer. Only that cross-version tie
+        may change the winning pair. Replay both alternatives separately
+        under matched seed, opening and calendar through fills and equity.
+        Trace previous pairs and carried state on each branch. Any other
+        divergence blocks the switch. Disclose the consequence in NEWS
+        and walk-forward help.
+      - >-
+        Supply one session identity projection for creation and strict
+        verification. Recompute the requested ID from recorded inputs,
+        including the grid hash, version, policy and seed fields at
+        R/walk-forward-identity.R:194–254. Use recorded package version,
+        never today's default. Preserve absent seed and fail-policy
+        identity semantics. Check current markers before use. Verify
+        stored ID equals requested ID and the recomputed value on the
+        existing header, without opening grid payload. Retain the same
+        check when WS107 replaces session metadata.
+      - >-
+        Do not make a shared hash change alter the sealed rule 5 input.
+        Trace any common helper across both domains. Preserve still-required
+        sealed encodings at their existing boundary. Keep unmoved experiment
+        owners readable under their current sole writer until their switch.
+        No new text bridge. Validate workers consume parent identities.
+    evidence: []
+  - id: "LDG-3405"
+    title: "Publish, discover and reconstruct typed runs and provenance"
+    workstream: 103
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3404"]
+    scope: >-
+      Move run rows, source and all run-level inputs and readers together.
+      Cover R/db-schema-current.R:42–51,113–123,348–354, R/run-resume.R:4–16,
+      R/run-registration.R, R/run-store.R, R/derived-state.R:1–63 and
+      the backtest handle.
+      Apply register Sections 2 and 5 and contract-persistence-run-lifecycle,
+      contract-persistence-run-discovery and contract-result-reconstruction.
+    acceptance:
+      - >-
+        Publish typed, queryable config, metric context, source, versions,
+        schedule and plans with the existing run and indicator parameter
+        owners. Rehydrate the same location-free research record on bt$config
+        and info$config. Keep paths outside identity and that record. Retain
+        info$params, declared and resolved schedule, counts, source warnings
+        and hash verification, missing package versions and context overrides.
+        Preserve separate checks of stored evidence against its authority.
+        Store [run_features.required_fields](cut55_baseline.md#other-text-and-compound-values)
+        as a non-null ordered VARCHAR[] in this rebuild. Replace the comma
+        join. Verify singleton and multi-field lists against the declaration
+        on a copy. Refuse missing, duplicate, unknown or reordered fields.
+        The public preparation reader stays in WS11a.
+      - >-
+        Retire config text reparsing and numeric-array repair. Verify exact
+        values on registration, repeat, resume at run scope, interrupted
+        publication, reconstruction, recovery, extraction, promotion and
+        linked walk-forward reads. Test mismatches before mutation, actual
+        rollback and independent damage to bindings. Keep no pulse resume.
+        Run listing stays bounded, flags damaged optional evidence and
+        does not hydrate configuration, grid or promotion payloads.
+      - >-
+        Test live versus detached and verified moved handles, all applicable
+        statuses, unscheduled and declared forms, stale and frozen evidence,
+        cost and risk parameters and helper source. No strategy, feature or
+        helper execution on inspection. Prove no read changes file bytes,
+        leaks a connection or consults the original path.
+    evidence: []
+  - id: "LDG-3406"
+    title: "Replace hot-path diagnostic text without changing logical rows"
+    workstream: 104
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3405"]
+    scope: >-
+      Move the fold writer, typed buffers, both sinks, physical codec,
+      validation, decoder and consuming readers together. Apply
+      contract-persistence-fold-evidence, contract-result-read-surfaces and
+      contract-verification-diagnostic-inputs. Supersede literal JSON bytes
+      only for the replaced fields. Preserve recorded producer values.
+    acceptance:
+      - >-
+        Replace R/fold-engine.R:59–90 with the six exact amounts and basis at
+        the same physical sequence. Retain finite guards, accounting order,
+        commit scope and failure behavior. Use typed residuals by kind for
+        execution, stop contributions, risk, strategy intent and faults.
+        Preserve all recorded fields, reason order, clocks, errors, feature
+        records, NULL, explicit empty and missing values per register Section 6.
+        No JSON or record allocation loop per pulse, fill or logical row.
+      - >-
+        Keep coverage and summary checks, headers, anchors, residuals,
+        implicit decision and execution pairs, decision order, full validation,
+        selective decode and discovery. Preserve the existing memory retention
+        predicate in R/output-handler.R:15–35. No new candidate history.
+        Exercise dense exceptions and sparse defaults, affected and stopped
+        positions, error and interruption. Plant lost, duplicate, foreign and
+        contradictory rows including wrong sequence and stale summaries.
+      - >-
+        Compare the entire ordered logical stream and linked typed payloads
+        to independent evidence. Keep feature_identity_source exclusively
+        on explanations. Move existing explanation consumers with the decoder.
+        Retain economic, completion and diagnostic count parity across both
+        sinks and debug settings. Measure publication without the text writer.
+    evidence: []
+  - id: "LDG-3407"
+    title: "Expose keyed reconciliation and complete decision explanations"
+    workstream: 104
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3406"]
+    scope: >-
+      Deliver inspection Sections 3.3–3.4 and D3. Add reconciliation to
+      ledgr_results and as_tibble, matching result validation, help and
+      class behavior at R/backtest-results.R:1202–1227,1340–1368.
+      Keep every existing result choice. No dedicated summary export.
+    acceptance:
+      - >-
+        Return the ten register columns in order with correct types and UTC.
+        Directly read only recorded reconciliation in diagnostic sequence order.
+        Preserve the marker with NULL residual detail in diagnostics. Join by
+        run_id and diagnostic_seq. Compare exact cash, exposure and basis,
+        typed zero rows on lawful absence and refusal on damaged required
+        evidence with ledgr_diagnostic_corrupt. Preserve classed resource
+        failure separately. Prove filtering cannot hide required damage or invent a row.
+        Avoid expansion of the unrelated logical decision stream.
+      - >-
+        Deliver ledgr_run_explanation as a tibble subclass with bounded offline
+        print. Preserve decision-time lookup, intent and reasons. Use native
+        feature_identity and recorded, configured or absent source. Insert
+        nullable UTC execution_ts_utc before execution_outcome. Count linked
+        attempts per instrument and decision on already filtered rows before
+        reading any execution-derived field. Zero preserves no_action and
+        missing time. One gives the actual attempt time. More refuses with
+        ledgr_run_explanation_unavailable. Escalate a supported duplicate.
+      - >-
+        Show live, reopened and copied point versus history versus full parity,
+        including next-open fills, refusals, repeated attempts, stop and carried
+        boundary. Plant a second attempt. Distinguish recording pulse. Count
+        entries, verification and rows decoded versus used on consecutive reads.
+        Measure both D3 shapes, direct access and the trace. Teach the keyed
+        join and guarded reverse lookup without changing lookup arguments.
+    evidence: []
+  - id: "LDG-3408"
+    title: "Publish one typed completion per evaluation and restore every metric"
+    workstream: 105
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3407"]
+    scope: >-
+      Switch completion across run terminal evidence, sweep and session
+      writers, live and saved results, by-ID reads and all downstream views
+      in one workstream. Trace R/availability-economics.R:363–392,
+      R/availability-results.R:1–31, R/sweep.R:1947–1992,
+      R/sweep-persistence.R:566–590 and R/walk-forward.R:968–1059.
+      Keep contract-persistence-completion-evidence and
+      contract-promotion-selection-status.
+    acceptance:
+      - >-
+        Use typed evaluation evidence keyed by parent and candidate for sweeps,
+        and by session, fold, role and candidate key for walk-forward. Keep
+        the committed run authoritative for run completion. Never require a
+        committed training run. Keep one nullable completion at evaluation
+        scope, preserve uniqueness of metric within that key and retain
+        recorded candidates when metrics are absent. No copies per metric
+        on disk, selection by label or positional join. Reject fanout,
+        orphaned required evidence and disagreement between role or status
+        bindings. Exercise same key across scopes and sessions.
+      - >-
+        Verify evaluations independently of metric rows. Bind the
+        expectation of a returned test at fold scope, even after failed
+        scoring. Use the existing selected_at_utc distinction at
+        R/walk-forward.R:745–762,798–819,875–900 alongside fold state.
+        DONE and PARTIAL selections still require a test even if time is
+        damaged. A returned test requires one test evaluation, the selected
+        train evaluation and the linked run to agree on both fingerprints.
+        Refuse contradictions between fold and evaluation evidence.
+        An intended run ID alone proves no return. Preserve genuine
+        invocation failure with training only, failed before selection,
+        and a none fold. Do not invent a metric or require a training run.
+      - >-
+        Extend tests/testthat/test-native-selection.R:101–117. After
+        scoring fails on a returned run, first check the intact session
+        and normal failed-fold extraction refusal. Then remove the entire
+        test evaluation and its metric rows on separate verified copies,
+        with and without the linked run. Require
+        ledgr_walk_forward_evidence_invalid on open, both by-ID readers
+        and extraction from an existing locator before returning results.
+        Separately remove only the criterion row and show required links
+        are still checked independent of that metric. Preserve the
+        absent-score distinction where legal. Repeat after WS107.
+      - >-
+        Replace completion_json in place with all 20 fields in register
+        Section 6, once each, including both presence flags, all endpoints,
+        ordered affected IDs, exposure and five valuation flags. Distinguish
+        absent record, present record without assumptions, unknown IDs, known
+        empty, explicit zero, withheld, undefined, missing and failed. Keep
+        terminal status distinct from evaluation status. No invented cause
+        or new assumption payload on focused completion. Test stopped,
+        incomplete, frozen, failed and successful evaluations, empty tables,
+        nonfinite metric states and exact timestamps.
+      - >-
+        Exercise selected, alternative, compact, filtered, review and promoted
+        views, return panels, ranking and extraction. Compare full and
+        selective rows by actual key including shuffled input. Keep all existing
+        linked-run and seed refusals before publication to callers. Show
+        transaction rollback, repeat and retained score ordering. Measure
+        bulk write, used blocks, indexes, reopened heap and selective costs
+        on multi-session data before fixing the physical key.
+    evidence: []
+  - id: "LDG-3409"
+    title: "Restore the native sweep and every candidate view"
+    workstream: 106
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3408"]
+    scope: >-
+      Move remaining sweep, precompute, filter, objective and candidate
+      records through construction, save, reopen, inspection and extraction.
+      Apply register Sections 3 and 5, R/sweep-inputs.R, R/sweep-persistence.R,
+      R/precompute-features.R and contract-result-fills-and-sweep-restoration.
+    acceptance:
+      - >-
+        Round-trip retention, metric context, cost and ordered risk steps,
+        strategy identity and readable parent record, execution assumptions,
+        declared and resolved schedules, alias order, definition links,
+        candidate-feature mapping and source bindings. Keep all Cut 54
+        parameter owners and independent membership proofs. Verify original
+        and saved positions separately through reordered and filtered views,
+        failed feature resolution, empty records and shared definitions.
+        Never fabricate lineage for a plain input or infer a missing root.
+      - >-
+        Preserve all metrics, nonfinite states, errors, ordered warnings with
+        original classes and messages, feature fingerprints, provenance,
+        independent risk agreement, seeds and retention-dependent evidence.
+        Remove redundant copies only after parity. Distinguish disabled
+        retention from empty evidence. Test compact extraction strips readable
+        parent evidence wherever source was stripped. Preserve objective plan
+        criteria, directions, thresholds, bindings and live behavior.
+      - >-
+        Compare cold and precomputed, direct and worker, saved, subset,
+        review and detached candidates, including mixed success and interrupt.
+        Plant a missing edge, substituted valid sibling and contradictory
+        binding. Exercise atomic publication, rollback and old-store refusal.
+        No new payload in listing, no lazy dependency on the author's grid
+        and no text path through attributes, caches or worker transport.
+    evidence: []
+  - id: "LDG-3410"
+    title: "Preserve detached selection and immutable promotion evidence"
+    workstream: 106
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3409"]
+    scope: >-
+      Move the remainder of R/promotion-context.R, R/promotion-members.R
+      and reproduction keys to native records. Retain the checked parameter
+      relation and contract-promotion-candidate-evidence and contract-promotion-commit.
+    acceptance:
+      - >-
+        Verify promoted inputs against both recorded fingerprints before
+        the fold. Preserve selected_candidate, source_sweep and the ordered
+        candidate_summary, including exact filtered scope, source IDs, note,
+        ranges, settings, costs, risks, metrics, errors and both seed markers.
+        Test unsaved, filtered and detached candidates with no reopenable
+        parent, including previous selection with a missing metric. Do not
+        substitute a full grid or invent missing warning text.
+      - >-
+        Compare run info and context reads on verified copies. Preserve the
+        separate post-commit audit transaction, first-write rollback warning,
+        unchanged completed run on failure, no backfill and conflict refusal.
+        Recheck exact repeats except timestamp and compare missing values
+        exactly. Test alternate ordering, substitution, audit absence and
+        failed audit evidence. Keep source and executed identities distinct.
+        Retest after session publication changes in WS107.
+    evidence: []
+  - id: "LDG-3411"
+    title: "Publish native sessions with the complete admitted grid"
+    workstream: 107
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3410"]
+    scope: >-
+      Move session metadata and remaining fold, selection and scheduling
+      records. Capture the effective map at R/walk-forward.R:190–193.
+      Publish with R/walk-forward.R:1146–1160 using the existing bounded
+      parameter relation and typed checks. Apply native Section 13,
+      contract-execution-walk-forward-folds and contract-persistence-durability.
+    acceptance:
+      - >-
+        One session membership for each admitted pair with label and
+        admission order. One strategy and one feature root each including
+        empty roots. Bind session, member, role, fingerprint and counts.
+        Use the admitted values and fingerprints. Recheck the LDG-3404
+        session ID from the complete native header and the grid hash
+        computed from those pairs in the same publication transaction.
+        Retain the independent returned-test check from LDG-3408 across
+        session replacement. Preserve byte-sorted grid
+        identity independently of labels or order and prevent duplicate
+        pairs. Never replicate the grid per fold, metric, evaluation or run.
+        Test runs still own their executed inputs.
+      - >-
+        Write in the same transaction as the header, folds, evaluations
+        and metrics. Include every published failed, partial or interrupted
+        session, no selection, empty scores and never-selected alternatives.
+        No publication on pre-session refusal. Test exact repeat, conflicting
+        invocation, restart, replacement with fewer rows, independent sessions,
+        and injected failures after delete and during append. Rollback leaves
+        the previous complete publication, no orphans or changed linked runs.
+      - >-
+        Preserve typed status, criterion including absence, cold start,
+        opening and selection policies, no-selection state, schema and seed
+        markers, hashes and source fold. Keep tests linked to the selected
+        effective pair for every recorded test including failed scoring and
+        previous selection. Retain training-only invocation failure. Preserve
+        all answers and refusals on live, reopened, by-ID and extraction paths.
+        Do not consult grid payload on those paths.
+    evidence: []
+  - id: "LDG-3412"
+    title: "Inspect a portable grid explicitly without widening ordinary reads"
+    workstream: 107
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3411"]
+    scope: >-
+      Add ledgr_walk_forward_grid(snapshot, session_id) under D2 and D3.
+      Use a verified session binding and read-only access. Keep the existing
+      ordinary session integrity checks in R/walk-forward-inspection.R:381–435,
+      565–626. Selection and promotion continue to read the linked run.
+    acceptance:
+      - >-
+        Return the ordered six-column tibble and bounded display in inspection
+        Section 6. Check one row per admitted pair, typed native list-columns,
+        empty records and non-ASCII labels. Repeat labels across folds or
+        sessions. Retain refusal of duplicate labels within one admitted
+        grid (R/param-grid.R:223–234,279–281). Compare a verified moved
+        copy to the admitted map without the author's grid, strategy, packages
+        used by research, saved sweep or original path. Inspect the printed
+        result offline. Show a never-selected pair, equal strategy and unequal
+        feature records and reordered labels. Use full pairs within session.
+      - >-
+        Verify in one consistent read. Require the proven snapshot and
+        current session and store markers. Use existing session and
+        parameter evidence classes for their respective failures.
+        Recompute the grid hash from all admitted pairs and verify the
+        LDG-3404 envelope with that hash against the requested session
+        ID, even with no scores. Neither the header alone nor training
+        membership proves that the requested session owns these settings.
+        Verify both fingerprints, complete set against the header, membership
+        of every recorded training pair and all bounds and structural checks.
+        Plant missing, extra, malformed, duplicate, foreign, swapped and
+        contradictory roots, nodes, memberships and training links including
+        a grid with no scores. Refuse with documented classes and no partial
+        answer, repair, callback or writes. Keep ordinary readers strict on
+        their own evidence without hydrating grid values. Prove with counters
+        distinguishing linked-run roots from grid roots.
+      - >-
+        On the same snapshot substitute a different valid superset
+        grid, its matching header hash and correctly rebound owners
+        under the original ID. Keep all original training pairs present.
+        Repeat with empty scores. The explicit read must refuse both
+        with ledgr_walk_forward_invalid_session. Keep a valid reordered
+        control and show an unrelated session still reads. Repeat
+        LDG-3408's failed-scoring deletion and lawful absence controls.
+      - >-
+        Check the wrong selected key, a second test key and missing linked
+        run on open, both by-ID readers and extraction even after a scoring
+        failure. Exercise reordered groups and the legitimate no-test case.
+        Measure publication, checkpoint, used and free space, ordinary open
+        and explicit retrieval with 1,000 candidates over one and multiple
+        folds. Demonstrate constant root counts as folds grow. Document the
+        disclosure of all admitted settings, including unsuccessful ones.
+    evidence: []
+  - id: "LDG-3413"
+    title: "Qualify the complete experiment boundary for v0.3.0"
+    workstream: 108
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3412"]
+    scope: >-
+      Reconcile the baseline inventory with the delivered product under
+      native Sections 7, 8, 11 and 13, inspection Sections 7–11 and D3.
+      Reuse valid owner evidence. No new public feature at close.
+    acceptance:
+      - >-
+        Account for every moved field, hash, version, class, caller and
+        remaining JSON reference. Permit only specifically assigned native
+        cut 3 work. Verify no text codec on experiment, fold, worker, hot
+        reader, recovery or promotion paths. Prove independent old-store
+        and stale-cache refusals, named binding differences and unchanged
+        rule 5 roots in embedded and split stores. Confirm no trace expansion
+        for separate reads and no grid hydration on ordinary reads.
+      - >-
+        Against df69f65b and independent controls compare exact recorded
+        values, types, order, missingness and refusal classes on live,
+        closed, copied and reconstructed evidence. Trap callbacks, writes
+        and unreleased handles. Test future-only changes, fixed execution
+        seed and calendar, direct, parallel, precomputed, previous-selection
+        and promotion paths through fills, ledger, positions and equity.
+        Apply the Section 14 tie decision to cross-version selection
+        only. Show that publication, opening and copying never move a
+        winner within a version, including exact ties and fallback.
+        Require sensitivity to a reverted defect in each repaired family.
+      - >-
+        Record matched debug-off end-to-end cold and repeated setup, fold
+        and publication, 1,000-candidate save and reopen, session and grid,
+        individual explanation and both trace shapes. Count entries, proofs,
+        rows decoded and used, file blocks, process and heap memory. Keep
+        WS9 observations separate from gates. Run the registered paired H1
+        revision 3 check for fold memory against fresh df69f65b under
+        contract-verification-release-gates. Report all five limits separately.
+        No transfer of the earlier exception. Investigate material misses
+        and require correction or explicit disposition before close.
+      - >-
+        Complete debug-on full suite, tools/debug-comparison.R, build,
+        R CMD check, examples, affected guides, governance report and
+        format and hot-path scans. Reconcile contract groups, conditions,
+        documentation and NEWS, changed hashes and rebuild, raw selector,
+        explanation and grid disclosure. Keep all remaining native, WS11a,
+        WS11b and WS12–13 obligations visible. Record review accounting
+        and obtain maintainer acceptance before cut close.
+    evidence: []

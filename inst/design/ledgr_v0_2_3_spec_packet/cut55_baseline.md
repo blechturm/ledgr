@@ -1,0 +1,257 @@
+# Cut 55 · Field and format baseline
+
+Role: record, LDG-3402 controls on release/v0.3.0 at df69f65b
+Status: working
+Authority: [Cut 55](tickets.yml) and the [accepted field register](../rfc/rfc_inspection_reporting_api_v0_2_3_native_fields.md) govern.
+This crosswalk gives current producers, physical keys, independent checks
+and receiving tickets. It confers no implementation authority.
+
+## Independent observations
+
+I built the archived product at df69f65b on Windows x64, R 4.6.1,
+DuckDB 2.0.1, UTC, debug off. Use an empty private directory for each
+pair. Set R_LIBS to the respective absolute library before each process.
+The [checker](../../../dev/spikes/inspection_cost/check.R) matched all
+three CSVs. Adding `gut` changed cash only, including 986 to 1,000 at
+sequence 26. Both checked package scope. The session shim and scratch
+tables are research controls only. Retain the [two trace shapes,
+cold and repeated reads, counters, bytes and limits](../../../dev/spikes/inspection_cost/observations/notes.md).
+H1, layout choices and the integrated resource comparison remain open.
+
+```powershell
+git -C $repo archive -o "$scratch/base.tar" df69f65b DESCRIPTION LICENSE NAMESPACE R src inst man
+tar -xf "$scratch/base.tar" -C "$scratch/source"
+& $Rexe CMD INSTALL --preclean -l "$scratch/base" "$scratch/source"
+& $rr --vanilla "$repo/dev/spikes/inspection_cost/check.R"
+& $rr --vanilla "$repo/dev/spikes/inspection_cost/check.R" gut
+& $rr --vanilla "$repo/dev/identity/store.R" "$scratch/pair" base
+& $rr --vanilla "$repo/dev/identity/store.R" "$scratch/inputs" base capture
+```
+
+[store.R](../../../dev/identity/store.R) retains the closed original and
+copy, exact public objects (RDS preserves class, attributes, types,
+column/row order, named lists, NULL, empty and missing), every physical
+table, and times. Use complete keys on unordered SQL rows. Preserve
+recorded times and IDs within a store. Across builds compare relative
+links and calendar, isolate wall-clock stamps, absolute locators and
+declared ID changes. A different logical value needs source proof.
+Capture ran separately. Its 800 calls preserve original serializer inputs
+including nested values before parsing. Hooking canonical_json changes
+the engine ID. Use only untouched runs for engine, economics and clocks.
+
+- Twelve split-adjusted bars, one purchase at the fifth open for 14,
+  1,000 less 14 gives 986. At close 17 one share makes 1,003. Twelve
+  reconciliation rows in 26 diagnostics, four pre-cash values of 1,000
+  then eight of 986, no promotion context. Public and stored row 26 agree.
+  Two folds, four pairs, 90 score rows. Full ledger, fills, equity,
+  explanations, diagnostics, scores and folds compared exactly on copy.
+  See [two-worker and alternative checks](../../../dev/identity/trace.R)
+  for custom definitions and user fields ending in _json. These fields
+  stay intact. The suffix confers no ownership.
+- 1,000 candidates on five bars buy n modulo 3 at 11 and end at 14.
+  Every final equity was 1,000 plus three times that quantity on both
+  publications. One ledgr_missing_precomputed_features_warning per sweep.
+  First/repeated seconds for sweep 14.42/14.51, save 1.06/1.11, reopen
+  0.60/0.64. Setup 0.26, commit/repeat 0.99/0.19, trace 0.20/0.08,
+  individual explanation 0.14/0.16, session 1.92, original/copied
+  composite read 1.33/1.33, verified open 0.11. First use includes
+  caches. No flush, timing gate or claim of a speed change.
+- In a one-off probe on the populated copy a scratch transaction replaced only the metadata
+  table, wrote an integer 134 and text v3 with opposite NULL slots using
+  the package append, read the SQL types and forced a duplicate key.
+  DuckDB raised CONSTRAINT. Rollback restored both original rows exactly.
+  An earlier attempt to cast old text in place failed conversion. No such
+  conversion belongs in the package. Other owners must probe write,
+  damage, read and rollback on their layouts before adopting them.
+
+## Fields and readers
+
+The [register](../rfc/rfc_inspection_reporting_api_v0_2_3_native_fields.md)
+defines each projection, missingness and refusal, including nested aliases
+in Sections 5 and 6. The current catalogue has 40 text columns ending in
+_json, down from 45. Below, names omit this suffix. Plain identifiers,
+hashes, source, UTC stamps and user strings remain scalar evidence.
+A required missing, conflicting or malformed value refuses at its owner
+before projection. Never substitute empty for unknown or replay research
+code. Inventory can omit heavy fields only where the register says so.
+
+| Authority and key | Evidence, consumers and checks | LDG |
+| --- | --- | --- |
+| Store, metadata key | One schema value and exact bindings. Compare against independent literals even on attached, held, borrowed and copied reads. Classed rebuild on disagreement. | 3403 |
+| runs, run_id, config and metric_context | Registration owns the path-free config and context. Bind data ID/root and source kind separately, use config and metric hashes, plan identities and versions. Preserve legitimate absent context. Resolve runtime locations from the handle. Check repeat, info, tags, inventory, results, metrics, linked extraction, timing and reconstruction before use. | 3404–05 |
+| run_provenance, run_id, strategy_identity, schedule, dependency_versions | Compare admitted source, capture kind, tier, requirements, providers, component digests and config. Bind optional declaration to its hash, preserve unscheduled NULL, compiled counts and absent package versions. Inspection never activates code. Only trusted extraction rebuilds. | 3404–05 |
+| Parameter owners and nodes, kind/id/member/role plus node | Cut 54 already removed run_provenance.strategy_params, sweep_candidates.params and feature_params and sweeps.grid. Run member 1 or map position owns constructed values, fingerprints, node counts and owner binding. Verify against config or both sweep memberships. Linked extraction takes inputs from test run, not label. Drop duplicate projections only. | 3405, 3409, 3412 |
+| run_diagnostics, run_id/diagnostic_seq, detail and feature_identity | Residuals, compact pairs, headers, anchors and summary digest certify the logical stream. Compare against fold inputs and fill arithmetic. Preserve missing, empty, risk, stop and error detail. D3 gives one direct cash projection, no payload on other stages. Config fallback only on explanations with source named. | 3406–07 |
+| Run completion and candidate completion | Run terminal record stays at run. sweep_candidates.completion at sweep_id/candidate_row, walk_forward_scores.completion repeated per metric becomes one per session/fold/role/key. Check endpoint, stop, exposure and extension against the evaluation, independently of metric presence. Keep no invocation distinct from failed scoring after return. | 3408 |
+| sweeps, sweep_id | retention, metric_context, cost_plan, optional risk_plan, strategy_identity, execution_assumptions and candidate_features come from admitted parent and prepared map. Check hashes, versions, scoring bounds, seeds, union, ordered membership and definitions. Keep empty aliases distinct from missing resolution. Reconstruct parent attributes and info, not embedded copies. | 3404, 3409 |
+| sweep_candidates, sweep_id/candidate_row | metrics includes typed-column duplicates. Check projections including undefined scores. warnings preserve order, class and empty case. feature_fingerprints, provenance and optional risk_plan must agree with the parent, map position, parameters, execution seed and row. Preserve failed, unresolved and detached alternatives through filtering, ranking, printing, reproduction and promotion. | 3408–10 |
+| run_promotion_context, run_id, source_sweep and run_promotion_members, run_id/member, summary | Cut 54 replaced selected_candidate and candidate_summary with selected position and member rows, adding summary. Verify ordered alternatives, count, both hashes, links and origin, even without the parent. Selected row is a projection. Preserve missing metric, rationale, first audit, rollback warning and no backfill. | 3410 |
+| walk_forward_sessions, session_id, meta | Bind recorded policies, version, fold list, selection, context, experiment, seed and entire admitted grid hash to requested ID. Verify scores, selected_at_utc, fallback, links and schedule against folds. No scores may be legitimate. Validate explicit grid payload against the whole pair set, including unused pairs, and keep it out of ordinary reads. | 3404, 3411–12 |
+| Snapshot-only 16 fields | [Section 4](../rfc/rfc_inspection_reporting_api_v0_2_3_native_fields.md) by snapshot, family, instrument, fact, session or quarantine key. Preserve existing rule 5, all required provenance and optional source states. Verify the selected sealed source including split reconstruction. | Native cut 3 |
+
+## Other text and compound values
+
+I filtered the independent schema 134 rows to data_type VARCHAR excluding
+names ending in _json. Of 218 scalar columns, 50 belong to snapshot*
+and 168 to the store or experiment. The new text_value replaces an old
+free-form value. The three parameter_nodes text arrays (strings, labels,
+levels) are already typed and retain user order. I checked the producers
+of the scalar columns for packing, including joins outside JSON.
+
+| Stored value | Disposition and control |
+| --- | --- |
+| run_features.required_fields, by run and feature | See the preparation disposition below. The other five fields are single IDs or classification codes. |
+| run_diagnostics.reasons | Keep the contracted string at diagnostic sequence in 3406–07. A pipe can join ordered restriction tokens or terminal choice/basis (fold-carrier:663–677, fold-marks:332, fold-facts:312, availability-economics:186, availability-provider:262, corporate-action-settlement:581). Sizing can carry one free strategy reason and uses the empty sentinel for absence (diagnostic-decoder:766–767). Never split arbitrary author text. Preserve primary reason_code separately and compare explanations and compact rows. |
+| run_provenance.strategy_source and sweeps.strategy_source | Keep the single readable code block, including helper text and newlines. Verify its digest before reconstruction (3404–05, 3409). Preserve versions and capture method separately. No code activation on read. |
+| runs.error_msg, sweep_candidates and walk_forward_scores error_msg/error_class, snapshot error_msg | Preserve scalar messages verbatim. Candidate and score errors carry one selected class, not a joined vector (precompute-features:700–707, walk-forward:966–1007). Diagnostic condition classes instead move from detail in 3406. Keep note, rationale, label, archive reason and each tag opaque, including commas and pipes. |
+| Keys, locators, contract tags, generated labels, hashes, fingerprints and digests | Keep as indivisible strings even where constructed from multiple inputs. 3404–05 and 3409–12 verify from recorded inputs, never recover settings by parsing a key. The 3403 marker text slot holds one literal. ledger_events.source_fact_id is a single selected fact, including terminal cases (fold-facts:302, history-substrate:409–415). |
+| Remaining scalar columns | Keep status, enum, stage, clock, measurement basis, selection source and other classification values at their current row keys. No further packed record found. Native cut 3 retains the 50 snapshot IDs, labels, tags, causes and provenance references under their sealed authority. |
+
+**Maintainer decision, 2026-12-22.** Keep the existing required_fields
+writer in WS102. In WS103, LDG-3405 replaces the comma join in
+R/run-resume.R:12 with a non-null ordered `VARCHAR[]` at the same
+run_id and feature_id within the single schema 134 rebuild. The field
+set is closed, nonempty, unique and in open/high/low/close/volume order
+(indicator-history:36–51). Compare with the prepared declaration and the
+stored definition. Refuse missing, duplicated, unknown or reordered fields.
+Exercise one and multiple fields, including high/low/close, after copy.
+This avoids a delimiter parser without adding evidence or changing
+identity. In WS11a [the preparation reader](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md)
+returns the same ordered vector. No preparation reader lands in this cut.
+
+Off-table text has separate owners. Trading winner and membership support
+(history-substrate:391, availability-provider:196) are projections of
+source facts. Blocking fields (indicator-history:311) and TTR catalogue
+declarations (indicator-ttr:1230, indicator-history:261) do not supply
+recorded preparation. Preserve these source and runtime semantics.
+Assumption strings (availability-policy:337, valuation-summary:146) and
+degradation warning_flags (walk-forward-inspection:834,898) are computed
+summaries. WS11a owns their display. Use typed evidence for the 3408
+completion extensions. No stored completion is recovered from a display.
+
+## Identity and caller census
+
+Locations below are in R at df69f65b. Read ranges include non-suffixed
+text, constructor arguments, digest inputs, aliases and consumers. Repeat
+the census with `git -C $repo grep -n -E 'canonical_json|ledgr_json_|yyjsonr::|digest::digest|ledgr_identity_hash|_json' df69f65b -- R`.
+These are review aids. Text search alone cannot certify public values.
+
+| Sites | Authority, verification and disposition |
+| --- | --- |
+| store-gate:3–42,98–232 | LDG-3403 retires discovery, parsed text and recorded_fingerprint. schema validation stays separate. db-schema-current:633–634 digests catalogue evidence only. |
+| config-hash:1–66, backtest-config:184–384, config-validate:316,337, run-registration:15,25,62, backtest-handle:219, run-store:134,299,1044,1202, execution-timing:62, derived-state:8,43–51, diagnostic-decoder:139 | 3404–05 replace config encoding, automatic ID input and readback together. Keep seed and exclusions, timing, opening, universe, corporate, valuation and history policies. Compare immutable source before repair. The derived-state JSON exactness workaround leaves with its cause. |
+| strategy-identity:40–86,163–169, strategy-provenance:35–100, strategy-extract:6,183–187, strategy-schedule:304–316,444,476, walk-forward:530–565 | 3404–05 bind declaration and resolved schedule separately, verify extracted source text and composition including raw capture parameters. Code digest stays separate. Strategies and signal wrappers retain original quantity and mapping semantics. |
+| cost-model:289–329, risk-model:245–261, metric-context:390–396,534, business-objective:42–49,276–293,333–404,681–738, sweep-filter:93–111 | 3404 binds ordered plans, optional risk, objective criteria and validation source snapshot, canonical map keys and filter metadata. Compare context version and hash on config, parent, key and all audit alternatives. No silent fallback for a malformed plan. |
+| feature-alias-map:23,93–149, determinism:162, indicator:303, indicator-adapters:150, features-engine:93–157, precompute-features:697,845, history-substrate:139–140, parallel-workers:309 | 3404 owns alias order versus identity, captured function, active definition, set, union, engine and staged input. Keep separate file checksum, axis and adapter data hash. Verify cold/precomputed, parent/worker and stale refusals. 3409 owns saved projections. |
+| availability-results:291–298, availability-economics:225,392, fold-engine:59–108, fold-loop:576,1024–1036,1161, fold-marks:413, diagnostic-codec:192 | 3406–08 own diagnostic identity, completion and hidden text in error and action detail. Keep summary binding over typed columns. ledger_events is already typed under contract-accounting, no JSON event store. |
+| sweep:633–695,1161–1223,1301,2174–2191, sweep-inputs:113, sweep-persistence-schema:16,415–416, sweep-persistence:498–503,614,670–685,725,796–804, sweep-retention:900–915 | 3404,3409–10 cover generated ID, return-panel hash, criteria, warnings, ordered view, live and saved attributes, precompute, reproduction key and repeated plan aliases. Compare map and saved subsets independently. |
+| promotion-context:8,79,218,408, promotion-members:70 | 3410 checks every member, parent, effective key and immutable audit. Compare explicit source settings, selection and historical economics. |
+| walk-forward-folds:482,576, walk-forward-identity:4,166,194–254, walk-forward-selection:66, walk-forward:556,563–565,1122, walk-forward-inspection:460,525,654–666 | 3404 and 3411–12 bind empty alias, fold, list, selection, experiment, candidate and session projections. Ascending key, Section 14 exception only across versions. Check both by-ID readers and linked test. |
+| availability-facts, availability-ingest, availability-inspection, availability-persistence, availability-policy:166, snapshot*, snapshots-* | Native cut 3 owns family, normalized facts, civil evidence, identifiers, quarantine, metadata, hash SQL, verification and inspection. No alteration to causal inputs. config-canonical-json codec and direct dependency retire there. |
+
+## Version decisions for the owners
+
+[Independent literal oracle](../../../tests/testthat/test-verification-store-and-codebase-gates.R)
+pins every key, type and value. The old 38 plus five overlooked scalars
+(history substrate, schedule, promotion, sweep provenance, reproduction)
+and four fixed accessors (alias map, metric context, availability provider,
+execution spec) give 47. Store schema appears once. Package, R, provider
+package and feature-engine digests vary by installation or evidence and
+are verified by their consumers. They cannot gate an offline open.
+Snapshot hash lookup, valuation record lookup and sweep assertions read
+or check data. They are not constants.
+
+- Change schema 133 to 134 here. Leave runs.schema_version DEFAULT 109
+  alone. The runner explicitly stamps the current version. Never infer
+  store format from that row.
+- LDG-3404 owns execution 8 to 9, strategy identity 1 to 2, candidate
+  v4 to v5 and session v3 to v4. Bump changed hash domains once at the
+  writer, including feature-engine v3 to v4, active-feature v2 to v3,
+  staged-history and return-panel v1 to v2. Pin config, plan, criterion,
+  policy, context, alias, schedule, function, selector, fold/list, set,
+  union and generated-ID projections separately from semantic versions.
+  New hash domains start at 1. Unchanged model/algorithm and declaration
+  versions stay fixed. Preserve source, axis and data digests.
+- LDG-3406 owns diagnostic codec 2 to 3. LDG-3409 owns saved sweep 9 to
+  10, provenance v4 to v5 and reproduction key v4 to v5 with the changed
+  projections. LDG-3410 owns promotion v5 to v6. Stage a dependent writer
+  and reader together if needed. No optional gate. No intermediate release.
+- Keep parameter, encoding and candidate seed 1, pulse 2, grid 2,
+  snapshot 5, JSON 1 until retirement. Literal domains outside discovery
+  are parameter-store:21 owner 1, parameter-membership:33 map and saved 1,
+  feature-parameters:300 bundle 1, param-grid:392 provisional label 1
+  and walk-forward-identity:166 grid 2. Keep these byte layouts unchanged.
+  Record constructors retain timing next_open and model versions 1,
+  availability_open_v2, adapter csv_data_hash_v1, business validation
+  snapshot 1, stable region v1 and validation estimators' own v1 tags.
+  Facts, family, normalized terms, simulation inputs and adapter
+  normalization retain v1 until the sealed decision. These tags are
+  local record discriminators covered by owner schemas, not alternative
+  store markers. Verify each when decoding its own value. Changing a
+  durable format also requires changing its owning gate binding. At
+  each owner close compare the changed writers and new constants against
+  the literal test and format declaration, including fixed accessors.
+  Search `git -C $repo grep -n -E "_version|_v[0-9]|ledgr[.]" -- R`.
+  Regex discovery does not decide the gate or replace review.
+
+## Gate verification
+
+Run the candidate with the same store.R command, replacing base with
+candidate and setting R_LIBS to the fresh WS102 library. Schema 134.
+It rejected the actual schema-133 book as older, with version 133, from
+both init and verified open without changing file bytes. The two clean
+installations agree on root
+`8e3ea9d9f38b96b153c423268879e8285928ff16e0a40552c5f95af5d300ac5f`,
+feature engine
+`c2f2299a57defcfb7ac7c2692a52f17811394e55bf0b68328b5038da3b37c66d`
+and the exact cross-build fields in store.R. Schema only, no changed
+engine fixture. Initial and repeated 500 checks took 1.17/1.05 seconds
+on 133 and 0.80/0.79 on 134. File creation/checked open took 0.20/0.04
+and 0.15/0.05 respectively. Final candidate setup 0.25, commit/repeat
+0.98/0.19, trace 0.18/0.10, point 0.12/0.12, session 1.86, read/copy
+1.37/1.29, verify 0.08. Sweeps 14.73/15.13, save 1.10/0.97, reopen
+0.57/0.58. Background work overlapped. Do not infer a regression or gain.
+
+In a separate one-off check on a closed candidate copy, a raw read-only connection passed the gate,
+catalogue and snapshot info. File bytes stayed fixed. On another copy
+change only ledgr_candidate_reproduction_key_version to the v3 string.
+Verified open refused with fingerprint_mismatch, version 134 and that
+name alone. No repair. In a disposable R process, short-circuiting the
+gate just before expected-marker comparison let that same copy open.
+
+Debug on, Windows installed libraries, testthat::test_dir with installed
+loading. All 13 topics below passed again after widening empty-store
+detection (1,978 expectations). Also ran
+[trace.R](../../../dev/identity/trace.R) on the final installation with
+two workers. The three processes, both promotions, closed copy, repeat
+and negative lookahead control passed.
+
+- persistence-current-format, verification-store-and-codebase-gates,
+  persistence-connections, scoring-and-feature-start, snapshot-open-and-trust.
+- event-staging-and-parallel-sweeps, execution-and-feature-identity,
+  native-parameter-storage, native-selection, persistence-snapshot-workflows,
+  persistence-telemetry-and-recovery, snapshot-identity-and-verification,
+  state-reconstruction.
+
+The [format topic](../../../tests/testthat/test-persistence-current-format.R)
+retains the independent duplicate, missing, wrong-type, stale, unrelated
+engine error and post-append rollback controls. Recomputing each schema
+134 digest from CSV rows as in [fixture provenance](../../../tests/testthat/fixtures/persistence-current-format/PROVENANCE.md)
+matched all four summaries (40 tables, 2,874 column, 483 constraint and
+54 index properties). The control pins its three input files before
+selecting fixture lines. Keep dev/spikes/inspection_cost with it.
+
+The seven optimization checks concern collections growing with data.
+One qualified query reads the fixed declarations, one append publishes
+all rows. Match once without joining against experiment data. No expanding
+frame, repeated filtering, row parsing, reconstruction loop, string
+round trip, new dependency or change to the fold. A fresh query on each
+entry is required even on a previously verified connection. Catalogue
+shape validation remains separate. No full suite or release gate claim here.
+
+Supplementary floor check on Ubuntu 24.04 under WSL, installed from the
+same working R and src files, R 4.6.0, DuckDB 2.0.0, debug on, UTC.
+An unmarked database containing a sentinel raised
+`ledgr_store_rebuild_required` with cause `missing_marker`. A newly
+initialized database validated. The entire persistence-current-format
+topic passed by the same test_dir invocation.

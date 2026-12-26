@@ -9,9 +9,12 @@
 - MACD now needs `max(nFast, nSlow) + nSig - 1` bars in either order.
   Rebuild resolved definitions after a TTR version change. DPO, SAR and
   ZigZag are refused because they can use future information.
-- Rebuild older stores and recompute saved feature payloads. Format 133
-  adds typed parameter storage and retains each prepared run feature's
+- Rebuild older stores and recompute saved feature payloads. Format 134
+  includes typed parameter storage and retains each prepared run feature's
   classification for later inspection.
+- `ledgr_db_init()` initializes only an empty database. It now also
+  refuses an unmarked database containing only objects outside `main`
+  or only a sequence, type or macro. Use a new file in these cases.
 
 ## Reusable strategies and shared experiments
 
@@ -91,8 +94,10 @@
 - Explicit state reconstruction now verifies the complete snapshot on every
   call and repairs equity atomically. It refuses active or aborted caller
   transactions. The seal does not authenticate the ledger or results.
-- This release uses store schema 133 and saved-sweep format 9. Rebuild
-  older stores from their inputs. There is no migration. Snapshot hashes
+- This release uses store schema 134 and saved-sweep format 9. Rebuild
+  older stores from their inputs. Each open checks named, typed version
+  bindings. Rebuild errors list differing names and no longer carry
+  `recorded_fingerprint` text. There is no migration. Snapshot hashes
   are unchanged. Strategy identity now includes the helpers a strategy uses.
 
 ## Dividend cash and ledger replay

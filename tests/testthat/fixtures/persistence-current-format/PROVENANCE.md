@@ -1,7 +1,7 @@
 # Schema catalogue reference
 
 `schema-current-golden-rows.csv` and `schema-current-golden.csv` are the
-schema-133 catalogue reference. Its baseline is the accepted schema-126
+schema-134 catalogue reference. Its baseline is the accepted schema-126
 catalogue frozen at `a603b657` (LDG-3291). LDG-3320 adds two non-null
 `TIMESTAMP` columns to `sweeps` at ordinals 22 and 23: `scoring_start_utc`
 and `scoring_end_utc`, with no defaults. The normalized diff against the
@@ -11,6 +11,19 @@ of following column properties shift, and the fixture version becomes 127.
 Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
+
+## Schema 134 (Cut 55, LDG-3403)
+
+Start with df69f65b and reproduce all four hashes as in schema 132.
+In ledgr_schema_metadata retain the primary key and required timestamp.
+Replace the second column value with nullable INTEGER and insert nullable
+VARCHAR text_value at ordinal 3. Move updated_at_utc to 4. Add one CHECK
+before the primary key on columns value and text_value, requiring exactly
+one non-NULL. Its normalized expression is
+`(("value" IS NULL) != (text_value IS NULL))`. Reindex each attribute
+block and set version 134. This adds six column properties and seven
+constraint properties. Recompute the digests using the schema 132 procedure.
+No rows came from the candidate catalogue.
 
 ## Schema 133 (Cut 54, LDG-3395, LDG-3397, LDG-3398 and LDG-3400)
 

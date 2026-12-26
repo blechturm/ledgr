@@ -539,9 +539,10 @@ a different identity.
 \section{Store-format classes}{
 
 \code{ledgr_store_rebuild_required} is raised when a persistent store is older,
-newer, unmarked, malformed, or carries a format fingerprint different from
-this ledgr build. Before the first CRAN release ledgr does not migrate old
-stores: rebuild them with the current package.
+newer, unmarked, malformed, or has different typed version bindings.
+Inspect \code{cause}, \code{path}, \code{recorded_version} and \code{differing_constants}.
+A binding mismatch lists the differing names. Rebuild older stores from
+their inputs. Before the first CRAN release ledgr does not migrate stores.
 }
 
 \section{Availability classes}{

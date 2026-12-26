@@ -105,7 +105,7 @@ ledgr_checkpoint_duckdb <- function(con, strict = FALSE) {
 #' Initialize or open a ledgr DuckDB database
 #'
 #' Opens a DuckDB database at `db_path`, creates the current schema when the
-#' file is empty, and otherwise requires the current version and fingerprint.
+#' file is empty, and otherwise requires the current typed version bindings.
 #'
 #' @param db_path Path to a DuckDB database file (or `":memory:"`).
 #' @return A DBI connection.

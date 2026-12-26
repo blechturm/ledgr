@@ -1882,9 +1882,9 @@ Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-
   A matching completed ID preserves them. Opening stored results needs
   neither provider nor strategy. The rows establish preparation, not which
   values a strategy read. They contain no per-pulse values or display text.
-- Experiment-store schema 133 is the sole current store schema. It binds
+- Experiment-store schema 134 is the sole current store schema. It binds
   snapshot hash rule 5 and diagnostic codec rule 2. It retains
-  the accounting event JSON envelope with the typed `ledger_events` columns
+  the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
   strategy-schedule declaration and hash in `run_provenance` and
   the compiled decision-pulse and scheduled-skip counts to `run_telemetry`;
@@ -1900,10 +1900,12 @@ Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-
   corporate-action provenance distinguishes assumed from evidenced knowledge
   (Cut 17 LDG-3085). Neither `runs` nor `run_telemetry` has an
   `execution_mode` column (LR-12). Saved sweeps persist both scoring bounds.
-  Schema 132 and earlier stores are older stores. One opener and
-  one gate compare its version and canonical format fingerprint before any
+  Schema 133 and earlier stores are older stores. One opener and
+  one gate compare the schema version and typed bindings before any
   package-owned persistent read or write. `mode = "create"` may initialize an
-  empty file transactionally with the marker written last; every non-empty
+  empty file transactionally with the marker written last. Persistent
+  objects in other schemas, sequences, types and macros count as content.
+  Temporary objects and attached databases do not. Every non-empty
   older, newer, unmarked, invalid or fingerprint-mismatched store refuses with
   `ledgr_store_rebuild_required`. The current DDL is defined once, validation
   compares normalized DuckDB catalogues, and no migration path is supported
@@ -2204,7 +2206,7 @@ Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-
 <a id="contract-native-parameter-identity"></a>
 ### Native Parameter Identity
 
-Schema 133 binds parameter value, identity encoding and candidate seed
+Schema 134 binds parameter value, identity encoding and candidate seed
 rule 1. Run identity, feature preparation, sweep persistence, grid identity
 and candidate draws use the constructed records. Pulse draws retain rule 2.
 
@@ -4248,13 +4250,26 @@ Accepted change pending:
   entry that opens, accepts, borrows or attaches a persistent ledgr store
   checks the current store version and format fingerprint first. Code review
   checks these connection boundaries; runtime store refusals remain.
-- The format fingerprint enumerates every namespace binding matching
-  `^ledgr_[a-z_]+_(schema|rule)_version$` whose value is a length-one atomic
-  scalar. This includes strategy identity, strategy binding and signal
-  mapping rules (all v1). A dedicated serializer applies radix key order without depending on
-  locale collation. Its independent literal oracle fails when a matching
-  binding is omitted, an extra binding appears or either replacement constant
-  keeps its former name.
+- The format fingerprint is the exact set of typed rows in
+  `ledgr_schema_metadata`. The primary key names the contract. Exactly
+  one of `value` (INTEGER) and `text_value` (VARCHAR) is present.
+  Record `experiment_store_schema_version` once, as an integer.
+  Check that key first so incompatible versions refuse before interpreting
+  current fields. No text fallback for a current store. Write the entire
+  set last in the creation transaction. Recheck on every entry, independent
+  of row order, locale and caller catalogue. Only the expected declaration
+  can be cached. Missing, duplicate, extra, malformed, conflicting or
+  stale entries refuse. Propagate unrelated DuckDB errors.
+- Explicitly enumerate the package's fixed schema, rule and record versions.
+  Include schedule, substrate, alias, metric context, execution spec, provider,
+  provenance, reproduction and promotion alongside the existing rules.
+  Local literal tags inside a record are verified with that record.
+  Any change to its durable format also bumps the owning gate binding.
+  Compare independently pinned names, scalar types and values. Installation
+  and engine evidence stays on each experiment. Rebuild refusals retain
+  `cause`, `path`, `recorded_version` and `differing_constants`. Remove the
+  obsolete `recorded_fingerprint` text. A well-formed but different set
+  reports `fingerprint_mismatch` and differing names in radix order.
 - Code review checks that each top-level, non-exported, non-S3 helper has a
   static or resolved string reference in `R/` or `tests/testthat`; hooks are
   considered separately. Having a reference does not by itself justify a

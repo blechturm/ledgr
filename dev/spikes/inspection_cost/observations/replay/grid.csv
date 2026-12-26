@@ -1,0 +1,3 @@
+"kind","candidates","records","nodes","before","closed","block_size","used_before","used_after","free_before","free_after","write_s","flush_s","heap_delta","heap_high_sum","peak"
+"one",1000,2000,4000,14692352,16789504,262144,56,60,0,4,0.12,0.01,698672,42535680,202883072
+"two",1000,2000,4000,19935232,19935232,262144,60,65,16,11,0.13,0.02,698672,42535032,203137024

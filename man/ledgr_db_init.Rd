@@ -14,7 +14,7 @@ A DBI connection.
 }
 \description{
 Opens a DuckDB database at \code{db_path}, creates the current schema when the
-file is empty, and otherwise requires the current version and fingerprint.
+file is empty, and otherwise requires the current typed version bindings.
 }
 \examples{
 db_path <- tempfile(fileext = ".duckdb")

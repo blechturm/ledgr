@@ -132,6 +132,16 @@ walk-forward selection, fallback and promotion. [WS101 evidence](../../../dev/id
 covers the first boundary. The maintainer accepted the [review](ws101_close_review.md)
 and one two-worker memory exception. WS9b owns follow-up.
 
+[Cut 55 revision 2](tickets.yml) opens the second native boundary.
+[Inspection D3](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation)
+and the [cost investigation](../../../dev/spikes/inspection_cost/README.md)
+inform the cut. It addresses [three independent findings](cut_review_55.md)
+and applies the [maintainer tie decision](../rfc/rfc_native_representation_v0_2_3_synthesis.md#14-exact-ties-across-candidate-key-versions).
+Independent focused review passed. The maintainer accepted the review
+framing, responses and revision 2 on 2026-12-22. The maintainer
+accepted WS102 after [independent review](ws102_close_review.md) and
+delegated intermediate acceptance through the remainder of this cut.
+
 ## Start here
 
 - [Tickets](tickets.yml) for current status, decisions, reviews and evidence.

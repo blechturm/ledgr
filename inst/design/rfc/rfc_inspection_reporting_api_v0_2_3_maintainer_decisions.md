@@ -96,3 +96,52 @@ D2 still requires an explicit grid read. Its spelling and the other
 belong to the receiving cuts. [Revision 57](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-57)
 routes the [open obligations](README.md#inspection-reporting-api). Shipped
 behavior and ticket order are unchanged.
+
+## D3. Separate reconciliation
+
+**Maintainer decision, 2026-12-22, after Cut 54.** The
+[measurement clause](rfc_inspection_reporting_api_v0_2_3_synthesis.md#7-proof-and-measurement-before-the-cut)
+has fired. The maintainer accepted the [investigation recommendations](../../../dev/spikes/inspection_cost/inspection_choices.md).
+This amends the accepted inspection design for v0.3.0. No shipped behavior
+changes until implementation.
+
+At one million decisions the proposed wide trace retained 220.26 MB in R
+against 164.38 MB today for just 1,000 reconciliation rows. Seven fields
+on every row cost about 56 bytes each time. Nesting those fields looked
+attractive until the one-instrument, 10,000-pulse case retained 11.50 MB
+against 4.76 MB today. The narrow trace and separate projection there
+retained 4.06 and 0.77 MB in separate calls. See the [fixtures and limits](../../../dev/spikes/inspection_cost/observations/notes.md).
+These are retained heap observations from a prototype, not process peaks
+or a production speed guarantee.
+
+**Decision.** Add `ledgr_results(bt, "reconciliation")` with matching
+`as_tibble` access. Preserve the chronological diagnostics row, keys,
+time, outcome and all other evidence. The six amounts and basis belong
+only in the new result, joined by run and diagnostic sequence. A researcher
+inspecting cash can read it directly. Cross-stage analysis takes an explicit
+join. Accept this cost over sparse columns or one R record per pulse.
+A hidden attribute would lose the association when a user subsets the trace.
+One selector avoids another dedicated export. Keep the existing physical
+sequence owner and candidate retention rules. No second stored copy,
+new identity input, inferred posting or strategy replay.
+
+**Related decisions.** Use `ledgr_walk_forward_grid(snapshot, session_id)`
+with the ordered native columns and bounded display in Section 6. Land the
+explanation's attempt time, native feature evidence, source and class together
+at native cut 2. Keep the comparison eager for WS11a and carry the
+recommended summary, condition and table names into its specification. Preserve both by-ID
+readers pending WS11b. [Revision 58](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-58)
+routes the costs to WS9. No relaxation of verification or resource limits.
+
+| Target/address | Disposition | Replacement/retained | Scope |
+| --- | --- | --- | --- |
+| [Inspection Section 3.3](rfc_inspection_reporting_api_v0_2_3_synthesis.md#33-native-result-fields) | amended | [D3](#d3-separate-reconciliation) | Cash and exposure move to the separate result. |
+| [Inspection Section 6](rfc_inspection_reporting_api_v0_2_3_synthesis.md#6-choice-for-the-maintainer) | amended | [D3](#d3-separate-reconciliation) | Name and present the explicit grid reader. |
+| [Inspection Section 7](rfc_inspection_reporting_api_v0_2_3_synthesis.md#7-proof-and-measurement-before-the-cut) | amended | [D3](#d3-separate-reconciliation) | Resolve the memory return and verify selective answers. |
+| [Inspection Section 8](rfc_inspection_reporting_api_v0_2_3_synthesis.md#8-contracts-to-amend-on-implementation) | amended | [D3](#d3-separate-reconciliation) | Update the raw result contract at delivery. |
+| [Inspection Section 9](rfc_inspection_reporting_api_v0_2_3_synthesis.md#9-open-questions-promoted-to-the-spec-cut) | amended | [D3](#d3-separate-reconciliation) | Settle grouping and grid access before native cut 2. Carry the names for WS11a. |
+| [Inspection Section 11](rfc_inspection_reporting_api_v0_2_3_synthesis.md#11-disclosures-for-news) | amended | [D3](#d3-separate-reconciliation) | Teach the join and the shared settings. |
+| [Register Section 6](rfc_inspection_reporting_api_v0_2_3_native_fields.md#diagnostic-detail) | amended | [D3](#d3-separate-reconciliation) | Exact result keys and fields. Section 2 indexes the change. |
+| [Native Section 3.6](rfc_native_representation_v0_2_3_synthesis.md#36-experiment-records-and-results) | unchanged | [Native Section 3.6](rfc_native_representation_v0_2_3_synthesis.md#36-experiment-records-and-results) | Same stored quantities and sequence. |
+| [Grid amendment](rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids) | unchanged | [Section 13](rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids) | Membership, integrity and delivery boundary stand. |
+| [Result reads](../contracts.md#contract-result-read-surfaces) | unchanged | [Current behavior](../contracts.md#contract-result-read-surfaces) | Update at implementation. D1 and D2 otherwise stand. |

@@ -1,34 +1,28 @@
 # contracts.md#contract-verification-store-and-codebase-gates
-# Independent reference: the current scalar binding names/types and literal
-# radix JSON. Source censuses retired by the plain-suite synthesis Section 8.
-
-test_that("store fingerprint membership is exact and serialization uses radix order", {
-  keys <- c("availability_execution_timing_rule", "business_objective_schema", "candidate_seed_rule", "canonical_json_rule",
-    "corporate_action_policy_schema", "cost_schema", "diagnostic_codec_rule", "experiment_store_schema",
-    "fact_schema", "feature_history_rule", "fold_list_schema", "fold_schema", "history_axis_rule",
-    "history_cutoff_rule", "history_policy_schema", "history_treatment_rule", "identity_encoding_rule", "identity_rule",
-    "objective_criterion_schema", "parameter_value_rule", "pulse_seed_rule", "quantity_step_rule", "risk_schema", "saved_sweep_schema",
-    "selection_rule_schema", "signal_mapping_rule",
-    "sizing_evidence_rule", "snapshot_content_hash_rule", "strategy_binding_rule",
-    "strategy_identity_rule", "strategy_state_rule", "sweep_filter_schema",
-    "sweep_retention_schema", "timing_schema", "universe_rule_schema", "valuation_policy_schema",
-    "walk_forward_candidate_schema", "walk_forward_schema")
-  keys <- paste0("ledgr_", keys, "_version")
-  expected_types <- stats::setNames(rep("integer", 38), keys)
-  expected_types[c(11, 12, 25, 37, 38)] <- "character"
-  values <- c(2, 1, 1, 1, 2, 1, 2, 133, 1, 1, '"v2"', '"v2"', 1, 1, 1, 1, 1, 8,
-              1, 1, 2, 1, 1, 9, '"v1"', 1, 1, 5, 1, 1, 1, 1, 2, 1, 1, 2, '"v4"', '"v3"')
-  literal <- paste0("{", paste0('"', keys, '":', values, collapse = ","), "}")
-  expect_identical(ledgr:::ledgr_store_current_fingerprint(), literal)
-  bindings <- ledgr:::ledgr_store_format_bindings()
-  expect_identical(vapply(bindings, typeof, character(1)), expected_types)
-  expect_true(all(lengths(bindings) == 1L))
-  expect_identical(bindings$ledgr_experiment_store_schema_version, 133L)
-  expect_identical(bindings$ledgr_snapshot_content_hash_rule_version, 5L)
-  expect_identical(bindings$ledgr_saved_sweep_schema_version, 9L)
-  expect_identical(bindings$ledgr_sizing_evidence_rule_version, 1L)
-  expect_identical(bindings$ledgr_quantity_step_rule_version, 1L)
-  expect_identical(bindings$ledgr_diagnostic_codec_rule_version, 2L)
+# Independent reference: literal typed marker membership for schema 134.
+test_that("every version has exactly one binding of the declared type in both locales", {
+  expected <- list(
+    alias_map = 1L, availability_execution_timing_rule = 2L,
+    availability_provider = "ledgr_availability_provider_v1",
+    business_objective_schema = 1L, candidate_reproduction_key = "ledgr_candidate_reproduction_key_v4",
+    candidate_seed_rule = 1L, canonical_json_rule = 1L, corporate_action_policy_schema = 2L,
+    cost_schema = 1L, diagnostic_codec_rule = 2L, execution_spec = "ledgr_execution_spec_v1",
+    experiment_store_schema = 134L, fact_schema = 1L, feature_history_rule = 1L,
+    fold_list_schema = "v2", fold_schema = "v2", history_axis_rule = 1L,
+    history_cutoff_rule = 1L, history_policy_schema = 1L, history_substrate = 1L,
+    history_treatment_rule = 1L, identity_encoding_rule = 1L, identity_rule = 8L,
+    metric_context = 1L, objective_criterion_schema = 1L, parameter_value_rule = 1L,
+    promotion_context = "ledgr_promotion_v5", pulse_seed_rule = 2L, quantity_step_rule = 1L,
+    risk_schema = 1L, saved_sweep_schema = 9L, schedule = 1L, selection_rule_schema = "v1",
+    signal_mapping_rule = 1L, sizing_evidence_rule = 1L, snapshot_content_hash_rule = 5L,
+    strategy_binding_rule = 1L, strategy_identity_rule = 1L, strategy_state_rule = 1L,
+    sweep_filter_schema = 1L, sweep_provenance = "ledgr_provenance_v4", sweep_retention_schema = 2L,
+    timing_schema = 1L, universe_rule_schema = 1L, valuation_policy_schema = 2L,
+    walk_forward_candidate_schema = "v4", walk_forward_schema = "v3"
+  )
+  names(expected) <- paste0("ledgr_", names(expected), "_version")
+  expect_identical(ledgr:::ledgr_store_format_bindings(), expected)
+  names(expected)[names(expected) == "ledgr_experiment_store_schema_version"] <- "experiment_store_schema_version"
   original <- Sys.getlocale("LC_COLLATE")
   on.exit(suppressWarnings(Sys.setlocale("LC_COLLATE", original)), add = TRUE)
   orders <- character()
@@ -36,7 +30,14 @@ test_that("store fingerprint membership is exact and serialization uses radix or
     active <- suppressWarnings(Sys.setlocale("LC_COLLATE", locale))
     if (is.na(active) || !nzchar(active)) next
     orders <- c(orders, paste(sort(c("a", "B")), collapse = ","))
-    expect_identical(ledgr:::ledgr_store_format_json(list(a = 2L, B = "v", A = 1L)), '{"A":1,"B":"v","a":2}')
+    con <- disposable_connection()
+    ledgr:::ledgr_create_schema(con)
+    rows <- DBI::dbReadTable(con, "ledgr_schema_metadata")
+    expect_identical(anyDuplicated(rows$key), 0L)
+    expect_setequal(rows$key, names(expected))
+    observed <- Map(function(i, s) if (is.na(i)) s else i, rows$value, rows$text_value)
+    expect_identical(stats::setNames(observed, rows$key)[names(expected)], expected)
+    expect_true(ledgr:::ledgr_store_assert_current(con))
   }
   expect_gte(length(unique(orders)), 2L)
 })
@@ -44,7 +45,7 @@ test_that("store fingerprint membership is exact and serialization uses radix or
 test_that("a split run-store snapshot attachment refuses a damaged snapshot marker and detaches it", {
   snapshot_path <- tempfile(fileext = ".duckdb")
   source <- ledgr::ledgr_db_init(snapshot_path)
-  DBI::dbExecute(source, "DELETE FROM ledgr_schema_metadata WHERE key = 'format_fingerprint'")
+  DBI::dbExecute(source, "DELETE FROM ledgr_schema_metadata WHERE key = 'experiment_store_schema_version'")
   DBI::dbDisconnect(source, shutdown = TRUE)
   run_path <- tempfile(fileext = ".duckdb")
   con <- ledgr::ledgr_db_init(run_path)
@@ -65,15 +66,14 @@ test_that("public persistent readers, runners and metadata writers all refuse a 
     opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp, run_id = "guarded")
   on.exit(close(bt), add = TRUE)
+  sid <- ledgr::ledgr_sweep_save(ledgr::ledgr_sweep(exp, data.frame(x = 1)), snapshot, sweep_id = "guarded")
   con <- disposable_connection(snapshot$db_path)
   held <- ledgr:::ledgr_store_hold(snapshot$db_path)
   on.exit(held(), add = TRUE)
-  fingerprint <- DBI::dbGetQuery(con,
-    "SELECT value FROM ledgr_schema_metadata WHERE key = 'format_fingerprint'")$value
-  on.exit(DBI::dbExecute(con,
-    "INSERT INTO ledgr_schema_metadata VALUES ('format_fingerprint', ?, CURRENT_TIMESTAMP)", params = list(fingerprint)),
-    add = TRUE, after = FALSE)
-  DBI::dbExecute(con, "DELETE FROM ledgr_schema_metadata WHERE key = 'format_fingerprint'")
+  on.exit(DBI::dbExecute(con, "INSERT INTO ledgr_schema_metadata VALUES ('ledgr_schedule_version', 1, NULL, CURRENT_TIMESTAMP)"),
+          add = TRUE, after = FALSE)
+  DBI::dbExecute(con, "DELETE FROM ledgr_schema_metadata WHERE key = 'ledgr_schedule_version'")
+  expect_error(ledgr::ledgr_sweep_open(snapshot, sid), class = "ledgr_store_rebuild_required")
   expect_error(ledgr::ledgr_run_list(snapshot), class = "ledgr_store_rebuild_required")
   expect_error(ledgr::ledgr_run_info(snapshot, "guarded"), class = "ledgr_store_rebuild_required")
   expect_error(ledgr::ledgr_run_open(snapshot, "guarded"), class = "ledgr_store_rebuild_required")

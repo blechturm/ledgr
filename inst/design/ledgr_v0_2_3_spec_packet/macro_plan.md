@@ -49,6 +49,7 @@ contract to stage D, inspection, teaching and release evidence.
 [Revision 56](#revision-56) records the PARAM-1 blocker and the native
 representation decision. [Revision 57](#revision-57) routes the accepted
 inspection and reporting design through those boundaries.
+[Revision 58](#revision-58) separates reconciliation and routes reader costs.
 
 <a id="pit-scheduling"></a>
 
@@ -273,6 +274,7 @@ repairs in revisions 45 and 46. [Cut 53](tickets.yml) closed that work.
 [Revision 56](#revision-56) (2026-12-22) places identity and representation
 in stage D. Cut 54 closed [PARAM-1](#param-1).
 [Revision 57](#revision-57) records the inspection handoffs at those cuts.
+[Revision 58](#revision-58) (2026-12-22) applies inspection D3 after Cut 54.
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
@@ -430,7 +432,7 @@ freeze still follows stage C.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | After [PARAM-1](#param-1) closed in Cut 54, follow the [representation order](#representation-order) with [inspection revision 3](#revision-57). Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). [Cut 52](tickets.yml) closed on [reusable helpers](#ws11-helpers) and the local [Cut 51 handoff](#ws11-portability). See the [performance decisions](#cut-52-speed). [Cut 53](#revision-55) closed indicator correctness and capture. WS11 retains public inspection. Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
+| D. Research workflow and public API | After [PARAM-1](#param-1) closed in Cut 54, follow the [representation order](#representation-order) with [inspection revision 3](#revision-57) as [amended](#revision-58). Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). [Cut 52](tickets.yml) closed on [reusable helpers](#ws11-helpers) and the local [Cut 51 handoff](#ws11-portability). See the [performance decisions](#cut-52-speed). [Cut 53](#revision-55) closed indicator correctness and capture. WS11 retains public inspection. Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
 | C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, including [short independent runs](#short-run-costs). Settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation and onboarding | Start R2 and roxygen work early. Probe [first-use demo setup](#ws12-demo-project) alongside R2. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
@@ -966,6 +968,28 @@ belong here.
   counts, workload sizes, limits and practical worker guidance. Apply the
   [paired H1 gate and shared-memory trigger](../contracts.md#contract-verification-release-gates)
   where required. A four-worker measurement alone does not extend support.
+- **Inspection and publication costs (WS9a).** Use the [Cut 55 baseline and
+  replay](../../../dev/spikes/inspection_cost/observations/notes.md) with
+  [WS3](#ws3-integrated-ledgr-performance-and-parity-x4). At 1,000 candidates
+  and two folds, each by-ID call projected 18,018 scores and verified six
+  linked-run roots. Calling both cost 762–863 ms against 386–427 ms for
+  one open. Isolate repeated seed derivation (2,002 draws cost 152–197 ms
+  separately), linked checks (113–139 ms) and completion projection (3–5 ms).
+  Verify identical answers and corruption refusals before narrowing any
+  route. Teach reuse of one opened value. WS11b owns API overlap.
+  A point at a million decisions decoded two rows for one answer but still
+  built terminal evidence (13–20 ms in instrumented repeats). Compare
+  successive points, histories, stopped and no-action cases. Check overview
+  proof reuse and count rows consumed. No weakened checks or global cache.
+- **Inspection memory and scaling (WS9a).** Record cold and repeated time,
+  retained heap, transient allocations, process peaks and used versus free
+  DuckDB blocks separately. Check D3 on long single-name and broad runs.
+  Scale publication across sessions and folds, realistic grid widths and
+  replacement. The 1,000-pair grid used 4–5 extra blocks and took 258–314 ms
+  to read explicitly. Ordinary open read no grid payload. Check the full
+  completion block, index costs, typed binding query and eager comparison
+  (2–4 ms repeated on 2,000 rows). Compare against the delivered readers.
+  These synthetic observations are neither ceilings nor H1 evidence.
 - **Cut 54 measurements.** [The paired observations](../../../dev/identity/qualification.md#end-to-end-observations)
   put 1,000-row save at 1.07 to 1.34 seconds and reopen at 0.30 to
   0.78 on a short synthetic sweep. WS3 and WS9 own realistic grid,
@@ -1249,8 +1273,9 @@ adopts `summary(bt, what = ...)` and retires the three focused exports at
 implementation. The [JSON audit](../../../dev/audit/ws11a/json/README.md)
 and [Round 2](../../../dev/audit/ws11a/round2.md) establish the starting point.
 [Decision D2](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d2-retain-the-effective-walk-forward-grid) requires explicit grid access on a copied
-walk-forward session. Settle the public spelling and presentation before
-native cut 2. Teach how to connect scores to settings and what the copy
+walk-forward session. [D3](#revision-58) settles the public spelling,
+presentation, separate reconciliation read and explanation grouping.
+Teach how to connect scores to settings and what the copy
 shares in WS12. Check the handoff in WS13.
 
 **Interactive consumption is a design goal.** Starting with the
@@ -3592,6 +3617,29 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-58"></a>
+
+### Revision 58, 2026-12-22
+
+**Stage D · Inspection D3.** The maintainer accepted the
+[separate reconciliation decision](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation)
+after the [measured escalation](../../../dev/spikes/inspection_cost/observations/notes.md#retained-memory).
+Amend revision 57's handoff. Keep revision 56's storage boundaries and
+all earlier review records. This decision settles the public projection.
+Only [tickets.yml](tickets.yml) sequences implementation after acceptance.
+
+**Cut 55 review clarification.** Keep [ascending-key selection](../rfc/rfc_native_representation_v0_2_3_synthesis.md#14-exact-ties-across-candidate-key-versions).
+A new key version can select another exactly tied optimum. Prove each
+fixed candidate reproduces, isolate any downstream divergence and disclose
+the change. No such allowance within one version or for an untied winner.
+
+| Target | Disposition | Scope |
+| --- | --- | --- |
+| Revision 57, before native cut 2 | Resolved | Use `ledgr_walk_forward_grid(snapshot, session_id)` with the six ordered fields and bounded display in [Section 6](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#6-choice-for-the-maintainer). Keep ordinary reads free of grid payload. |
+| Native cut 2 | Amended | Project reconciliation separately with the [D3 keys and fields](../rfc/rfc_inspection_reporting_api_v0_2_3_native_fields.md#diagnostic-detail). Retain logical trace rows and candidate retention. Land the explanation class, attempt time and native feature evidence together. Prove integrity, copied-file access and memory on both shapes. |
+| WS11a before WS11b | Retained with earlier delivery of the explanation | Keep eager comparison, discovery, preparation, summary dispatch, display and caller audit. Include the new raw result, explanation and grid in that audit. WS12 teaches keys and sharing. WS13 verifies the handoff. |
+| [WS9](#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc) | Added observations | Own repeated validation, terminal reads, grid and trace memory, typed binding and completion costs with WS3. No new gate or inherited exception. |
+
 <a id="revision-57"></a>
 
 ### Revision 57, 2026-12-22
@@ -3616,10 +3664,10 @@ ordering, types and refusal behavior on live and reopened results.
 | --- | --- |
 | Native cut 1 | Repair effective selection including both previous-selection records. Apply D15 to public parameters and promotion evidence. Distinguish `candidate_seed_contract` and `pulse_seed_contract` on both scopes, reproduction keys and promotion evidence. Include the session grid owner in the relation probe. |
 | With or after that repair | Deliver `wf$candidate_comparison` with the [row qualifiers and link checks](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#35-see-who-reached-the-test). Any recorded test requires one test evaluation, the selected training evaluation and the linked run to agree on both fingerprints, even after scoring fails. Verify before opening, by-ID reads or extraction expose results. Retain the valid invocation failure with training rows only. Exercise damaged copies too. Measure eager construction at 1,000 candidates. |
-| Before native cut 2 freezes layouts | WS11a names the explicit grid reader and fixes its presentation. Measure full typed diagnostics at scale and return material memory growth to the maintainer. Decide the explanation change grouping. |
+| Before native cut 2 freezes layouts | [Revision 58](#revision-58) resolves the memory return, explanation grouping and grid presentation under D3. |
 | Native cut 2 | Deliver the typed experiment results and [D2 grid](../rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids) together. Prove explicit access, ordinary reads without grid payload, integrity and copied-file behavior. |
 | Native cut 3 | Apply the snapshot names. Resolve the proposed `source_metadata` layout through the D11 adapter probe. |
-| WS11a before WS11b | Deliver the overview, four independent reads, bounded displays, decision and attempt association, session list and preparation reader. Record callers and live and reopened displays at 80 and 120 columns. Route the fallback prints, `time_in_market` error and warm-up help through direct reviewed work under [Section 3.7](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#37-routes-outside-this-rfc). |
+| WS11a before WS11b | Deliver the overview, four independent reads, bounded displays, the audit of the earlier explanation change, session list and preparation reader. Record callers and live and reopened displays at 80 and 120 columns. Route the fallback prints, `time_in_market` error and warm-up help through direct reviewed work under [Section 3.7](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#37-routes-outside-this-rfc). |
 | WS11b, WS12 and WS13 | Settle overlap and naming, teach the workflow and verify the copy under [Section 10](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#10-future-obligations-and-horizon). |
 
 Use all eight [spec questions](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#9-open-questions-promoted-to-the-spec-cut)
@@ -4513,7 +4561,7 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 ## 7. Release definition of done
 
 Apply [revision 32](#revision-32) with the amendments through
-[revision 57](#revision-57). Credit accepted closeouts for completed work
+[revision 58](#revision-58). Credit accepted closeouts for completed work
 and refresh evidence whose inputs changed.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.

@@ -2,6 +2,10 @@
 
 RFC Stage 7, revision 4 · Decision synthesis · Claude Fable 5.2 · Record date 2026-12-22 · v0.3.0, retained v0.2.3 packet on `release/v0.3.0` at `90fd1b91` plus working files. **Amended 2026-12-22.** The maintainer chose B in inspection Choice 1. [Amendment 1](#13-portable-walk-forward-grids) adds the session grid. [Change table](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d2-change-table).
 
+**Post-acceptance clarification, 2026-12-22.** [Section 14](#14-exact-ties-across-candidate-key-versions)
+records the maintainer's Cut 55 decision. Earlier reviews cover revision 4
+and the grid decision, before this clarification.
+
 This synthesis weighs [seed v1](rfc_native_representation_v0_2_3_seed.md), the [Type 2 response](rfc_native_representation_v0_2_3_response.md), the [Stage 4 review](rfc_native_representation_v0_2_3_response_review.md) and [seed v2](rfc_native_representation_v0_2_3_seed_v2.md). [Decisions D1–D15](rfc_native_representation_v0_2_3_maintainer_decisions.md) bind and are not reopened. The maintainer accepted the framing of the original brief. Codex drafted the briefs for revisions 2, 3 and 4. The maintainer accepted the framing and all four findings of the [Stage 8 review](rfc_native_representation_v0_2_3_final_review.md) of revision 2, then the framing and sole finding F1 of the [Stage 8 verification](rfc_native_representation_v0_2_3_final_review_v3.md) of revision 3. **Accepted and closed through Stage 9, 2026-12-22.** The maintainer accepted the [focused review framing and revision 4](rfc_native_representation_v0_2_3_final_review_v3.md#focused-confirmation). Section 3 binds pending implementation, with proof and amendment duties in Sections 7–8. Section 9 stays with the receiving cuts. Section 10 is routed through the [pipeline](README.md#native-representation) and [Horizon](../horizon.md#h140). See the [decision index](../decisions.md#native-representation). Shipped behavior and ticket order are unchanged. [PARAM-1](../ledgr_v0_2_3_spec_packet/macro_plan.md#param-1) stays open until a reviewed repair lands.
 
 All four sessions were read-only and I executed nothing. The follow-up probe figures were reported to the revision 2 session, which read the script without running it. The previous-selection figures and the seed reduction values come from the Stage 8 review's recorded observations. The revision 3 session read that probe script and the cited code without running either. The promotion audit observations come from the Stage 8 verification of revision 3. The revision 4 session read the cited audit, encoder, extraction and promotion code and ran nothing. Statements about current code rest on the cited lines. Statements about runtime behavior rest on the recorded spike and probe evidence. Section 12 lists what that leaves unverified.
@@ -328,6 +332,10 @@ New constants are the parameter value rule, the identity encoding rule and the c
 
 ## 11. Disclosures for NEWS
 
+- For the second cut explain [exact training ties](#14-exact-ties-across-candidate-key-versions).
+  A new candidate key can change a tied winner, the held-out trades and a
+  later fallback even when each fixed candidate reproduces exactly.
+
 - Affected hashes and generated IDs can change, including config hashes, derived run IDs, walk-forward session IDs, generated candidate labels and bundle feature IDs. See also [Amendment 1](#13-portable-walk-forward-grids) for the grid disclosure.
 - The same master seed can give different draws and trades. Replay from a recorded execution seed on the same calendar is preserved.
 - Top-level parameter fields arrive sorted by name, including custom indicator `params` in the window and series functions (D9). Positional reads at top level can change.
@@ -404,9 +412,10 @@ freeze. At cut 2 compare the admitted values to a moved copy without the
 author's grid or research dependencies. Include a never-selected candidate,
 equal strategy inputs with different feature inputs, reordered labels, fallback,
 no selection, failed and interrupted sessions, empty scores, repeat and rollback.
-Plant missing, extra and corrupted records. Check unchanged selections,
+Plant missing, extra and corrupted records. Within a version check unchanged selections,
 seeds, fills and equity, no callbacks or writes and no eager grid payload on
-ordinary reads. Extend the existing 1,000-candidate measurement with bulk save,
+ordinary reads. For the cross-version control apply [Section 14](#14-exact-ties-across-candidate-key-versions).
+Extend the existing 1,000-candidate measurement with bulk save,
 file size, memory, ordinary open and explicit grid read across multiple folds.
 Verify grid record counts stay constant as folds increase. No speed or size
 result is assumed.
@@ -415,3 +424,39 @@ WS12 and NEWS explain that sharing the file now includes **all admitted
 candidate settings**, including unsuccessful ones. WS13 repeats the handoff.
 A copied grid does not restore author scripts, package environments or
 unobserved test results.
+
+## 14. Exact ties across candidate key versions
+
+**Maintainer decision, 2026-12-22, Cut 55 review.** Retain the
+[ascending candidate key rule](rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#selection-rules).
+The version participates in [each key](../../../R/walk-forward-identity.R#L33-L64).
+A version change can reverse that order. The [selector](../../../R/walk-forward-selection.R#L154-L181)
+uses only eligible training scores. No previous key, label, grid position,
+tolerance or held-out result participates.
+
+For the comparison from Cut 54 to Cut 55 only, allow a different winning
+pair **only** when the same eligible candidates have the same training
+scores, both winners share the exact finite optimum and each is first by
+its own version's ascending key. Prove the changed order from the actual
+keys. A strict winner must stay the same. Compare effective pairs, never
+changed labels alone. Disclosure is required in NEWS and walk-forward help.
+
+Match both alternatives individually across versions under the same
+inputs, opening, history, execution seed and calendar. Require identical
+decisions, fills, ledger and equity per fixed candidate. Show any changed
+held-out result follows solely from that selection. Follow previous
+selection and carried openings from each branch. Compare like openings
+independently. Any unexplained difference blocks close. Within one version
+publication, copying, reopening, verification and extraction must never
+change the winner. Grid persistence itself has no selection effect.
+
+**Observed sensitivity, not a prediction.** On Cut 54 `df69f65b`, R 4.6.1
+with debug off, the [synthetic book](../../../dev/spikes/inspection_cost/fixtures.R)
+with opening cash 1,000, zero costs, seed 42 and four-day train and test
+windows starting January 1, 2020 gave zero annualized training return for
+both targets. The strategy stayed flat below 14 and otherwise requested
+`k` units. With `k` of 8 and 5, the two observed test quantities were
+8 and 5 in separate controls. Recomputing the existing candidate payloads
+with only `candidate_schema_version` set to v5 reversed the v4 key order.
+The test exercised sensitivity to the field, not the future native writer.
+The receiving cut must demonstrate its own real keys and outcomes.

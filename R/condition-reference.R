@@ -108,9 +108,10 @@
 #'
 #' @section Store-format classes:
 #' `ledgr_store_rebuild_required` is raised when a persistent store is older,
-#' newer, unmarked, malformed, or carries a format fingerprint different from
-#' this ledgr build. Before the first CRAN release ledgr does not migrate old
-#' stores: rebuild them with the current package.
+#' newer, unmarked, malformed, or has different typed version bindings.
+#' Inspect `cause`, `path`, `recorded_version` and `differing_constants`.
+#' A binding mismatch lists the differing names. Rebuild older stores from
+#' their inputs. Before the first CRAN release ledgr does not migrate stores.
 #'
 #' @section Availability classes:
 #' `ledgr_invalid_valuation_policy` is raised for malformed stale-valuation

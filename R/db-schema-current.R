@@ -91,8 +91,9 @@ ledgr_current_schema_definition <- function() {
       ),
       ledgr_schema_metadata = sql(
         "CREATE TABLE ledgr_schema_metadata(",
-        "\"key\" VARCHAR PRIMARY KEY, \"value\" VARCHAR NOT NULL,",
-        "updated_at_utc TIMESTAMP NOT NULL)"
+        "\"key\" VARCHAR PRIMARY KEY, \"value\" INTEGER, text_value VARCHAR,",
+        "updated_at_utc TIMESTAMP NOT NULL,",
+        "CHECK ((\"value\" IS NULL) <> (text_value IS NULL)))"
       ),
       run_promotion_context = sql(
         "CREATE TABLE run_promotion_context(",

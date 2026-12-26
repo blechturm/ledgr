@@ -295,9 +295,13 @@ without rerunning research or parsing console text.
 
 [Section 3.3](rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#33-native-result-fields) settles public
 names for the native rewrite. Each cut must preserve the evidence it moves.
+Under [D3](rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation),
+read cash and exposure via `ledgr_results(bt, "reconciliation")` without
+expanding every decision. The trace keeps its sequence links. Native
+explanations gain attempt time and the source of their feature evidence.
 [Native cut 2](rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids)
 will store one effective grid per walk-forward session. A recipient can
-explicitly inspect every admitted candidate's settings, including those
+use `ledgr_walk_forward_grid(snapshot, session_id)` to inspect every admitted candidate, including those
 never selected. [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-inspection-reporting)
 will teach the reads and what a copy discloses. WS13 verifies the handoff.
 [Quarto reports](horizon.md#h137) and a [read-only Shiny explorer](horizon.md#h067)

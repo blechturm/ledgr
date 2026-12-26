@@ -22,6 +22,11 @@ dropped. Every other row stands. The corrections await focused verification
 and maintainer acceptance. Nothing here has run. Shipped names are unchanged
 until the receiving cut lands.
 
+**Accepted amendment, 2026-12-22.** [D3](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation)
+amends Sections 2 and 6 after Stage 9. The source column follows the
+existing synthesis ruling. The change concerns the public projection,
+with no additional stored fact. The field census remains historical.
+
 ## 1. How to read the map
 
 The first column enumerates all **45** physical text fields from the
@@ -73,8 +78,8 @@ and [strategy extraction](../../../R/strategy-extract.R#L197-L215).
 | `run_promotion_context.selected_candidate_json` | `p$selected_candidate`, one record using Section 5. | Required within a present audit. A missing selected metric stays a missing double. |
 | `run_promotion_context.source_sweep_json` | `p$source_sweep`, record of scope, source IDs, ranges, both seed markers of Section 5, settings, metric context and identity comparison. | Preserve optional fields individually. Both markers are required from native cut 1. An unsaved source ID may have no reopenable artifact. |
 | `run_promotion_context.candidate_summary_json` | `p$candidate_summary`, ordered list of compact records in the original selection view. | Required within the audit. Preserve subset, ordering and recorded alternatives, even without the parent. Never substitute the whole grid. |
-| `run_diagnostics.feature_identity_json` | On `ledgr_results(bt, "diagnostics")` and `ledgr_run_explain()` use `feature_identity` and `feature_identity_source`, Section 6. | Distinguish recorded, absent and configured fallback. Fallback only on explanations. |
-| `run_diagnostics.detail_json` | At `diagnostic_seq` use the typed reconciliation columns and residual `detail` in Section 6. | Preserve known empty, inapplicable and missing details, and refuse malformed required evidence. |
+| `run_diagnostics.feature_identity_json` | `feature_identity` on diagnostics and explanations. Only explanations also expose `feature_identity_source`. | Distinguish recorded, absent and configured fallback. Fallback only on explanations. |
+| `run_diagnostics.detail_json` | D3 projects cash and exposure into `reconciliation`, keyed to the trace. Keep residual `detail` on diagnostics under Section 6. | Preserve explicit empty, inapplicable and missing details and refuse malformed required evidence. |
 
 The same `p` shape applies to `info$promotion_context` and
 `ledgr_run_promotion_context(exp, id)`. No stored audit gives `NULL`.
@@ -231,25 +236,31 @@ evidence. [Primary no-fill reasons only](../contracts.md#L3403-L3416).
 
 Keep the [logical row sequence](../contracts.md#L3360-L3380), all untouched
 column order, exact values, types, timestamps and associations. Replace
-`feature_identity_json` in place by `feature_identity` (record list-column)
-and `feature_identity_source` (character). Use `"recorded"` or `"absent"` on the
-trace. On explanations preserve [configured fallback](../../../R/availability-results.R#L807-L819)
-and mark it `"configured"`. The record carries `feature_set_hash` and any
-recorded `feature_fingerprints` as character values. Preserve a genuinely empty
-set, absent payload and explicit evidence separately. Construct each distinct
-record once and reference it from the R list-column. A detached row remains
-usable. No callback, new disk lookup or inference about actual feature use.
+`feature_identity_json` in place with `feature_identity` (record list-column).
+On the trace `NULL` means absent. On explanations add the character
+`feature_identity_source` with `"recorded"`, `"absent"` or `"configured"`
+under the [existing fallback](../../../R/availability-results.R#L807-L819).
+The record carries `feature_set_hash` and any recorded `feature_fingerprints`
+as character values. Preserve empty sets separately. Construct each distinct
+record once. A detached row remains usable without a callback or disk read.
+Never infer actual feature use from configured evidence.
 
-Replace `detail_json` at its current position with the following fields.
-Apply the same substitution wherever those trace fields actually occur in
-candidate diagnostics. Preserve existing differences in retention.
+Replace `detail_json` at its current position with `detail`. Keep the same
+trace rows in the same order. Apply these substitutions to retained candidate
+diagnostics where present. Do not start retaining more candidate rows.
 
-- [Reconciliation](../../../R/fold-engine.R#L59-L88) gives six doubles in
-  order, `cash_before`, `virtual_final_cash`, `recorded_final_cash`,
-  `intended_gross_exposure`, `post_risk_gross_exposure` and `actual_gross_exposure`,
-  then character `exposure_basis`. Preserve `decision_mark_gross`. All seven
-  are typed missing on unrelated rows. These are diagnostic quantities, never
-  inferred postings or a new equity series.
+- **[D3](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation) · Separate reconciliation.** Add `"reconciliation"` to both raw
+  result selectors. Return one row per recorded reconciliation, in diagnostic
+  sequence order. Columns in order are character `run_id`, integer
+  `diagnostic_seq`, UTC `ts_utc`, six doubles `cash_before`,
+  `virtual_final_cash`, `recorded_final_cash`, `intended_gross_exposure`,
+  `post_risk_gross_exposure`, `actual_gross_exposure` and character
+  `exposure_basis`. Preserve `decision_mark_gross` and exact recorded zeros.
+  These are diagnostic quantities, never inferred postings. Join on run
+  and sequence, never timestamp. A lawful absence gives typed zero rows.
+  Missing, duplicate, foreign or malformed required evidence refuses.
+  No synthetic final pulse. Retain the reconciliation marker on the trace
+  with `NULL` residual detail. No second copy of the seven values.
 - `detail` is a list-column of remaining records. `NULL` for inapplicable
   residual detail, `list()` for an explicitly empty detail. Preserve [stop
   contributions](../../../R/availability-economics.R#L219-L249) by `instrument_id`,
@@ -261,7 +272,7 @@ candidate diagnostics. Preserve existing differences in retention.
 - The explanation retains `ts_utc` as decision time. Add the nullable UTC
   `execution_ts_utc` before `execution_outcome` under the seed's uniqueness
   rule. Keep author intent, all reason fields and resulting position. Recording
-  pulse remains a fills field. No other change to the seven raw result choices.
+  pulse remains a fills field. The other seven raw result choices retain their names.
 
 ## 7. Metadata, clocks and provenance
 

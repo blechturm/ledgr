@@ -17,6 +17,12 @@ This synthesis weighs [seed v1](rfc_inspection_reporting_api_v0_2_3_seed.md), th
 
 Process record. Stage 6 was settled ahead of Stage 5, as the decisions file states. Seed v2 is by Codex and this synthesis by Claude, which satisfies rotation. The Stage 3 response came from a separate session of the same model. The Stage 8 review is by a fresh Codex reviewer, a different author from this synthesis. Both synthesis sessions were read-only and executed nothing. Statements about code rest on the cited lines. Statements about runtime behavior rest on the WS11a record, the [Stage 4 reader checks](../../../dev/spikes/inspection_reporting/probe_findings.md) and, in revision 2, the Stage 8 review's recorded checks. Section 12 lists what that leaves open.
 
+**Post-acceptance amendment 1, 2026-12-22.** After [Stage 9](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#stage-9-acceptance)
+the maintainer accepted [D3](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation).
+Codex applied the amendment below. Earlier reviews cover revision 3.
+D3 resolves the measured trace escalation and the two pre-cut choices.
+Implementation remains pending.
+
 ## 1. Verdict
 
 v0.3.0 should ship seven things.
@@ -29,7 +35,7 @@ v0.3.0 should ship seven things.
 6. Session discovery and preparation through `ledgr_walk_forward_list()` and `ledgr_run_preparation()`.
 7. One complete effective candidate grid per walk-forward session, accessible on a copy under [D2](#6-choice-for-the-maintainer).
 
-Only the grid adds required storage here. No cache, persistent connection, renderer or reporting dependency follows. Three conditional escalations remain.
+Only the grid adds required storage here. No cache, persistent connection, renderer or reporting dependency follows. D3 resolves the trace memory escalation. The execution association and preparation cases remain conditional.
 
 ## 2. Workflows and promises at stake
 
@@ -104,7 +110,7 @@ The [register](rfc_inspection_reporting_api_v0_2_3_native_fields.md) is accepted
 
 1. **Completion is a typed block and never a record column.** The [Section 6 block](rfc_inspection_reporting_api_v0_2_3_native_fields.md#completion) replaces each exposed `completion_json` in place, using the run-list vocabulary ([columns](../../../R/run-store.R#L905-L929)). The full block is required. Today's projection carries seven fields ([projection](../../../R/valuation-summary.R#L505-L536)). Of the twelve base fields the [producer](../../../R/availability-economics.R#L363-L376) writes, it keeps `stop_reason` alone. It omits eleven, namely four window endpoints, terminal status, two last instants, completeness and the three exposure fields ([observed](../../../dev/spikes/inspection_reporting/fields_observed.txt#L46)). With both presence flags the block has 20 fields, and the register drops none. Dropping the string without the eleven would lose evidence a caller can reach today.
 2. **`config` is one location-free record.** `info$config` and `bt$config` expose the same research fields. `bt$config` is public, since [identity help](../../../man/ledgr_identity_fields.Rd#L109-L114) and the [cost guide](../../../vignettes/risk-and-cost.qmd#L339-L345) teach it. Locators stay on the handle and on `info$db_path` outside the record, matching the [durable config](../contracts.md#L1850-L1852).
-3. **Diagnostics get typed reconciliation columns and a residual `detail`.** Six doubles and `exposure_basis` replace `detail_json` at its position, with a `detail` list-column for stop, risk and fault records ([writer](../../../R/fold-engine.R#L59-L90)). `feature_identity` is a record list-column in which `NULL` means absent.
+3. **[D3](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation) separates reconciliation.** Add `ledgr_results(bt, "reconciliation")` and `tibble::as_tibble(bt, what = "reconciliation")` under the existing raw result contract. See the [ordered fields](rfc_inspection_reporting_api_v0_2_3_native_fields.md#diagnostic-detail). Project recorded reconciliation directly without constructing the logical decision trace. Keep the reconciliation row in diagnostics, with its time, sequence, stage and outcome. Use residual `detail` for remaining records and `feature_identity` for feature records. No reconciliation payload in either list-column. Keep the same shape at all scales.
 4. **`feature_identity_source` lives on the explanation only.** There the configured fallback creates a state the record cannot express ([fallback](../../../R/availability-results.R#L807-L809)). On the trace a `NULL` element already says absent, so the register's second column on the widest table is not adopted.
 5. **Parameters follow D15.** `info$params` sits beside `strategy_params_hash`, and help says the hash identifies that record.
 
@@ -255,7 +261,17 @@ native cut 2. The grid returns `session_id`, `candidate_label`, `params_hash`,
 list-columns. Use the complete admitted grid even on a partial session.
 Keep declarations distinct from scored rows. Access requires no strategy
 code, original grid, saved sweep or external sidecar. Retain the existing
-selection and execution boundaries. No new export name is settled here.
+selection and execution boundaries.
+
+**[D3](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation).** Use `ledgr_walk_forward_grid(snapshot, session_id)`. Return a
+tibble in recorded admission order with the six columns above in that
+order. Print the session once, admitted count, labels, compact settings
+and abbreviated fingerprints within the display limit. Keep the complete
+values available by ordinary selection. Join by session and both full
+fingerprints. Display order, shortened hashes and labels have no identity
+weight. Ordinary opening, listing, comparison and their prints load no
+grid payload. Verify the grid only on its explicit route, retaining the
+separate session and linked-run checks.
 
 ## 7. Proof and measurement before the cut
 
@@ -271,6 +287,7 @@ selection and execution boundaries. No new export name is settled here.
 8. **Unchanged economics.** No change here touches fills, equity or identity.
 9. **Displays.** Replay the [gallery](../../../dev/audit/ws11a/gallery.md) at 80 and 120 columns, live and reopened, and record each before-and-after display and caller disposition in WS11a before WS11b.
 10. **Grid.** Apply the [native grid proofs](rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids) to publication, retrieval, damaged evidence and a copied file. Include storage and read costs in the existing measurement.
+11. **[D3 reconciliation](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation).** Compare directly projected rows with the complete original evidence, live, reopened and copied, including exact types, empty results, missing or ambiguous required values and sequence links. Verify a narrow read with no expansion of unrelated decisions. Exercise a long single-name run and a broad portfolio. Measure the trace and the separate read independently. Keep the full diagnostic integrity checks.
 
 **Measurement.** Record connection entries, snapshot proofs, decoder entries and rows decoded against rows used, cold and repeated, with elapsed time and memory for the record. These are evidence and no gate.
 
@@ -279,7 +296,7 @@ selection and execution boundaries. No new export name is settled here.
 | Each focused read against the overview | A focused read that enters a source outside its own boundary fails D1's third test. Fix dispatch before that topic ships. No shape change. | Inspection cut |
 | Overview inside its hold | More than one snapshot proof, or rows decoded that no component uses, is routed with the numbers. No shape change. | WS3 and WS9 |
 | Two successive point explanations | The explanation builds full terminal evidence and uses two fields ([build](../../../R/availability-results.R#L1-L31), [use](../../../R/availability-results.R#L794-L800)). Narrow it only with refusal parity shown. | WS3 and WS9 |
-| Full diagnostics read with the typed reconciliation columns | A material memory increase at instruments by pulses scale returns to the maintainer before the cut 2 layout freezes. The alternative moves the numbers off the trace. | Native cut 2 |
+| Full diagnostics and direct reconciliation | [D3 evidence](../../../dev/spikes/inspection_cost/observations/notes.md) triggered the maintainer return. Measure both final reads and retained memory against the same controls. Preserve the narrow trace. | Native cut 2 |
 | Building `wf$candidate_comparison` at 1,000 candidates | Eager stands unless the maintainer decides otherwise on the recorded numbers. | Native cut 1 or later |
 | By-ID walk-forward readers against one open | Values matched on the probe. Equal work is unproved. Both exports stay pending WS11b. | WS11b |
 
@@ -290,7 +307,7 @@ selection and execution boundaries. No new export name is settled here.
 | [Result reads](../contracts.md#contract-result-read-surfaces) | `summary(bt)` returns a value whose print performs no I/O. Add the focused reads to the snapshot-proven list with their boundaries. Add `execution_ts_utc` and the ambiguity refusal. Correct the sentence that says the explanation uses the full `as_tibble()` path. It uses filtered reads under the same decoder ([audit](../../../dev/audit/ws11a/README.md)). |
 | [Completion and valuation](../contracts.md#contract-result-completion-and-valuation) | Name `summary(bt, what = "completion")$insufficient_cash_count`. The overview carries the count through `completion`. Run info, metrics and inventory still do not acquire it. |
 | [Selection status](../contracts.md#contract-promotion-selection-status) and [completion evidence](../contracts.md#contract-persistence-completion-evidence) | The completion block replaces `completion_json` in place. This supplies the names the [native map](rfc_native_representation_v0_2_3_synthesis.md#8-contracts-and-versions-to-amend) was waiting for. |
-| Diagnostic reads in [result reads](../contracts.md#contract-result-read-surfaces) | Public names for the seven reconciliation columns, residual `detail` and `feature_identity`, under the codec change the native map already lists. |
+| Diagnostic reads in [result reads](../contracts.md#contract-result-read-surfaces) | [D3](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation) adds the eighth raw result for reconciliation. Preserve logical rows, sequence and residual `detail` and `feature_identity`. Update both selector lists and candidate retention documentation. |
 | [Walk-forward folds](../contracts.md#contract-execution-walk-forward-folds) | The comparison's join rule, the single-test-key refusal and the required-link agreement of Section 3.5, with the legal absences. The agreement applies to every recorded test, including one on a `FAILED` fold. The rule for a previous fold's train score and missing selection score does not change. |
 | [Execution identity](../contracts.md#contract-execution-identity) | Correct the `candidate_key` sentence at contract lines 805 to 807. The [key builder](../../../R/walk-forward-identity.R#L143-L162) binds the derived execution seed and takes no fold or role input of its own. Fold and role need not produce different keys, and an unseeded session repeats them ([round 2](../../../dev/audit/ws11a/round2.md#L112-L120)). Identity help carries the same overstatement. |
 | [Current format](../contracts.md#contract-persistence-current-format) | `run_features` gains its public reader and the three answers. The session inventory reads without verifying linked runs. |
@@ -302,14 +319,19 @@ selection and execution boundaries. No new export name is settled here.
 
 ## 9. Open questions promoted to the spec cut
 
-1. Name the two first-refusal fields on the completion value and the class of the sizing value.
+D3 settles items 7 and 8 for native cut 2. Carry the accepted
+[inspection recommendations](../../../dev/spikes/inspection_cost/inspection_choices.md#ws11a-follow-through)
+into the WS11a specification for items 1–6. Gallery, state and caller
+proofs remain due there.
+
+1. Use `first_insufficient_cash_instrument_id` and `first_insufficient_cash_decision_ts_utc` on the completion value and `ledgr_sizing_summary` for sizing.
 2. Fix the overview's print layout from the WS11a before-and-after displays.
-3. Name the condition class for an invalid `what` and for unavailable preparation, and document them as the [gate](../contracts.md#contract-verification-store-and-codebase-gates) requires.
-4. Fix the column names, order and class of `wf$candidate_comparison`, including its role-qualified qualifier columns and the state values, and of the session list. Section 3.5 fixes their content.
+3. Use `ledgr_invalid_summary_what` inheriting `ledgr_invalid_args` and `ledgr_run_preparation_unavailable` for unavailable preparation. Document them as the [gate](../contracts.md#contract-verification-store-and-codebase-gates) requires.
+4. Use `ledgr_candidate_comparison` and `ledgr_walk_forward_sessions` tibble subclasses. Carry the recommended column order and score states into WS11a. Verify the complete role-qualified and missing-state rules under Sections 3.5–3.6 beyond the intact prototype.
 5. Confirm the preparation state matrix on every run status and route.
 6. Enumerate every caller of the three retired exports and every `summary(` site that relied on printing.
-7. Decide whether the explanation's column, class and `feature_identity` change land together in cut 2 or separately. `tickets.yml` sequences this.
-8. Settle the explicit grid reader's spelling and its table presentation before native cut 2. D2 fixes its content and access boundary.
+7. Resolved by [D3](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation). Land `execution_ts_utc`, `feature_identity`, `feature_identity_source` and the compact `ledgr_run_explanation` tibble subclass together in native cut 2. Section 3.4 binds all execution-derived fields.
+8. Resolved by D3. Use `ledgr_walk_forward_grid(snapshot, session_id)` with the presentation in [Section 6](#6-choice-for-the-maintainer). D2 fixes content and access.
 
 ## 10. Future obligations and horizon
 
@@ -331,6 +353,7 @@ selection and execution boundaries. No new export name is settled here.
 - `summary(bt, what = "sizing")` exposes sizing evidence as a documented value.
 - `ledgr_run_explain()` gains `execution_ts_utc`, a compact print and a refusal for an ambiguous execution association.
 - New `wf$candidate_comparison`, `ledgr_walk_forward_list()` and `ledgr_run_preparation()`.
+- Under [D3](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation) use `ledgr_results(bt, "reconciliation")` for cash and exposure. Join diagnostics by `run_id` and `diagnostic_seq`. Use `ledgr_walk_forward_grid(snapshot, session_id)` for all admitted settings, including those never tested. Disclose what sharing the file reveals.
 - Public text columns give way to the typed names in Section 3.3 as each native cut lands.
 - Opening a walk-forward session, reading its scores or folds by ID and extracting a candidate refuse a fold whose selected training evaluation, test evaluation and linked run are missing where required or disagree on the candidate.
 - With native cut 1, `seed_contract` gives way to `candidate_seed_contract` and `pulse_seed_contract` on sweeps, candidates, reproduction keys and promotion evidence.

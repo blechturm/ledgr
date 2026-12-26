@@ -7,6 +7,7 @@
 # LDG-3377 adds the run identity and saved parent source and identity in 131.
 # LDG-3392 adds run_features in 132.
 # LDG-3395 adds typed parameter storage and sweep membership in 133.
+# LDG-3403 replaces the JSON fingerprint with typed markers in 134.
 
 test_that("both schema constructors produce the frozen current catalogue and typed storage", {
   memory <- disposable_connection()
@@ -16,7 +17,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
   golden <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden-rows.csv"),
     colClasses = c("integer", rep("character", 3), "integer", "character", "character"),
     na.strings = character(), check.names = FALSE)
-  expect_identical(unique(golden$schema_version), 133L)
+  expect_identical(unique(golden$schema_version), 134L)
   counts <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden.csv"),
     colClasses = c("integer", "character", "character", "integer", "character"), na.strings = character())
   for (con in list(memory, file)) {
@@ -24,7 +25,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
     expect_identical(rows, golden[c("dimension", "object", "position", "attribute", "value")])
     expect_identical(as.integer(table(factor(rows$dimension, levels = counts$dimension))), counts$rows)
     expect_true(ledgr:::ledgr_validate_schema(con))
-    expect_identical(ledgr:::ledgr_experiment_store_version(con), 133L)
+    expect_identical(ledgr:::ledgr_experiment_store_version(con), 134L)
     expect_false("execution_mode" %in% DBI::dbListFields(con, "runs"))
     expect_false("execution_mode" %in% DBI::dbListFields(con, "run_telemetry"))
     expect_false("hydration_start_utc" %in% DBI::dbListFields(con, "walk_forward_folds"))
@@ -40,11 +41,10 @@ test_that("marker gating ignores temporary markers on an unmarked populated stor
   con <- disposable_connection()
   DBI::dbExecute(con, "CREATE TABLE runs(run_id VARCHAR, status VARCHAR CHECK(length(status) > 0))")
   DBI::dbExecute(con, "INSERT INTO runs VALUES ('kept', 'uninterpretable')")
-  DBI::dbExecute(con, "CREATE TEMP TABLE ledgr_schema_metadata(key VARCHAR, value VARCHAR, updated_at_utc TIMESTAMP)")
-  DBI::dbExecute(con, "INSERT INTO ledgr_schema_metadata VALUES ('experiment_store_schema_version', ?, CURRENT_TIMESTAMP)",
-    params = list(as.character(ledgr:::ledgr_experiment_store_schema_version)))
-  DBI::dbExecute(con, "INSERT INTO ledgr_schema_metadata VALUES ('format_fingerprint', ?, CURRENT_TIMESTAMP)",
-    params = list(ledgr:::ledgr_store_format_json(ledgr:::ledgr_store_format_bindings())))
+  clean <- disposable_connection()
+  ledgr:::ledgr_create_schema(clean)
+  DBI::dbWriteTable(con, "ledgr_schema_metadata", DBI::dbReadTable(clean, "ledgr_schema_metadata"),
+                    temporary = TRUE)
   err <- expect_error(ledgr:::ledgr_store_assert_current(con), class = "ledgr_store_rebuild_required")
   expect_identical(err$cause, "missing_marker")
   expect_identical(DBI::dbReadTable(con, "runs"), data.frame(run_id = "kept", status = "uninterpretable"))
@@ -67,10 +67,7 @@ test_that("marker gating precedes constraints while current markers leave missin
 test_that("a stored identity-rule fingerprint mismatch names the identity binding", {
   con <- disposable_connection()
   ledgr:::ledgr_create_schema(con)
-  bindings <- ledgr:::ledgr_store_format_bindings()
-  bindings$ledgr_identity_rule_version <- 4L
-  DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = ? WHERE key = 'format_fingerprint'",
-    params = list(ledgr:::ledgr_store_format_json(bindings)))
+  DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = 4 WHERE key = 'ledgr_identity_rule_version'")
   err <- expect_error(ledgr:::ledgr_store_assert_current(con), class = "ledgr_store_rebuild_required")
   expect_identical(err$cause, "fingerprint_mismatch")
   expect_identical(err$differing_constants, "ledgr_identity_rule_version")
@@ -165,7 +162,8 @@ test_that("noncurrent markers refuse with their cause and never repair a populat
     list("123", "older", 123L), list("124", "older", 124L), list("125", "older", 125L),
     list("126", "older", 126L), list("127", "older", 127L), list("128", "older", 128L),
     list("999", "newer", 999L), list("129", "older", 129L), list("130", "older", 130L),
-    list("131", "older", 131L), list("132", "older", 132L), list("133", "missing_marker", 133L))
+    list("131", "older", 131L), list("132", "older", 132L), list("133", "older", 133L),
+    list("134", "invalid_marker", 134L))
   for (case in cases) {
     local({
       con <- disposable_connection()
@@ -188,30 +186,65 @@ test_that("noncurrent markers refuse with their cause and never repair a populat
   }
 })
 
-test_that("invalid and mismatched fingerprints fail closed and identify changed constants", {
+test_that("stale, extra, missing and retyped bindings are identified even after a valid open", {
   con <- disposable_connection()
   ledgr:::ledgr_create_schema(con)
-  original <- DBI::dbGetQuery(con,
-    "SELECT value FROM ledgr_schema_metadata WHERE key = 'format_fingerprint'")$value
-  for (fingerprint in c("not-json", sub('"ledgr_cost_schema_version":1',
-    '"ledgr_cost_schema_version":999', original, fixed = TRUE),
-    sub('"ledgr_diagnostic_codec_rule_version":2,', "", original, fixed = TRUE))) {
-    DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = ? WHERE key = 'format_fingerprint'",
-      params = list(fingerprint))
-    err <- expect_error(ledgr:::ledgr_store_assert_current(con, "refused.duckdb"),
-      class = "ledgr_store_rebuild_required")
-    expect_match(err$path, "refused.duckdb", fixed = TRUE)
-    if (identical(fingerprint, "not-json")) {
-      expect_identical(err$cause, "invalid_marker")
-    } else {
-      expect_identical(err$cause, "fingerprint_mismatch")
-      expect_identical(err$differing_constants, if (grepl("999", fingerprint)) {
-        "ledgr_cost_schema_version"
-      } else {
-        "ledgr_diagnostic_codec_rule_version"
-      })
-    }
+  expect_true(ledgr:::ledgr_store_assert_current(con))
+  DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = 999 WHERE key = 'ledgr_cost_schema_version'")
+  DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = NULL, text_value = '1' WHERE key = 'ledgr_schedule_version'")
+  DBI::dbExecute(con, "DELETE FROM ledgr_schema_metadata WHERE key = 'ledgr_diagnostic_codec_rule_version'")
+  DBI::dbExecute(con, "INSERT INTO ledgr_schema_metadata VALUES ('unknown', 1, NULL, CURRENT_TIMESTAMP)")
+  err <- expect_error(ledgr:::ledgr_store_assert_current(con, "refused.duckdb"),
+                      class = "ledgr_store_rebuild_required")
+  expect_match(err$path, "refused.duckdb", fixed = TRUE)
+  expect_identical(err$cause, "fingerprint_mismatch")
+  expect_identical(err$recorded_version, 134L)
+  expect_null(err$recorded_fingerprint)
+  expect_identical(err$differing_constants, c("ledgr_cost_schema_version",
+    "ledgr_diagnostic_codec_rule_version", "ledgr_schedule_version", "unknown"))
+})
+
+test_that("damaged marker rows refuse even without the DDL constraints", {
+  con <- disposable_connection()
+  ledgr:::ledgr_create_schema(con)
+  expect_error(DBI::dbExecute(con, "INSERT INTO ledgr_schema_metadata SELECT * FROM ledgr_schema_metadata"),
+               class = "duckdb_error")
+  expect_error(DBI::dbExecute(con, "INSERT INTO ledgr_schema_metadata VALUES ('both', 1, '1', CURRENT_TIMESTAMP)"),
+               class = "duckdb_error")
+  DBI::dbExecute(con, "ALTER TABLE ledgr_schema_metadata RENAME TO original")
+  for (sql in c(
+    "INSERT INTO ledgr_schema_metadata SELECT * FROM original WHERE key = 'experiment_store_schema_version'",
+    "INSERT INTO ledgr_schema_metadata SELECT * FROM original WHERE key = 'ledgr_schedule_version'",
+    "UPDATE ledgr_schema_metadata SET text_value = 'v3' WHERE key = 'experiment_store_schema_version'",
+    "UPDATE ledgr_schema_metadata SET value = NULL WHERE key = 'ledgr_cost_schema_version'",
+    "UPDATE ledgr_schema_metadata SET text_value = '' WHERE key = 'ledgr_fold_schema_version'",
+    "UPDATE ledgr_schema_metadata SET key = NULL WHERE key = 'ledgr_fold_schema_version'",
+    "ALTER TABLE ledgr_schema_metadata ALTER COLUMN value TYPE SMALLINT",
+    "ALTER TABLE ledgr_schema_metadata ALTER COLUMN value TYPE VARCHAR",
+    "ALTER TABLE ledgr_schema_metadata DROP COLUMN text_value"
+  )) {
+    DBI::dbExecute(con, "CREATE OR REPLACE TABLE ledgr_schema_metadata AS SELECT * FROM original")
+    DBI::dbExecute(con, sql)
+    err <- expect_error(ledgr:::ledgr_store_assert_current(con), class = "ledgr_store_rebuild_required")
+    expect_identical(err$cause, "invalid_marker", info = sql)
   }
+  DBI::dbExecute(con, "DROP TABLE ledgr_schema_metadata")
+  DBI::dbExecute(con, "CREATE VIEW ledgr_schema_metadata AS SELECT * FROM original")
+  DBI::dbExecute(con, "DROP TABLE original")
+  expect_error(ledgr:::ledgr_store_assert_current(con), class = "duckdb_error")
+})
+
+test_that("failed marker publication rolls back DDL and all typed rows", {
+  con <- disposable_connection()
+  append <- ledgr:::ledgr_store_append
+  testthat::with_mocked_bindings({
+    expect_error(ledgr:::ledgr_create_schema(con), "after marker write", fixed = TRUE)
+  }, ledgr_store_append = function(con, name, value) {
+    append(con, name, value)
+    stop("after marker write")
+  }, .package = "ledgr")
+  expect_identical(DBI::dbListTables(con), character())
+  expect_true(ledgr:::ledgr_create_schema(con))
 })
 
 test_that("store creation is empty-only and a dependency failure rolls its DDL back", {
@@ -238,6 +271,19 @@ test_that("store creation is empty-only and a dependency failure rolls its DDL b
   DBI::dbExecute(populated, "CREATE TABLE sentinel(x INTEGER)")
   expect_error(ledgr:::ledgr_create_schema(populated), class = "ledgr_store_rebuild_required")
   expect_identical(DBI::dbListTables(populated), "sentinel")
+})
+
+# LDG-3403: the old empty-store check considered only main.
+test_that("a nonempty database outside main is never initialized", {
+  for (ddl in c("CREATE SCHEMA other", "CREATE SEQUENCE numbers", "CREATE MACRO plusone(x) AS x + 1",
+                "CREATE TYPE season AS ENUM ('spring', 'summer')")) {
+    con <- disposable_connection()
+    DBI::dbExecute(con, ddl)
+    if (ddl == "CREATE SCHEMA other") DBI::dbExecute(con, "CREATE TABLE other.keep AS SELECT 7 AS x")
+    expect_error(ledgr:::ledgr_create_schema(con), class = "ledgr_store_rebuild_required")
+    expect_false(DBI::dbExistsTable(con, "ledgr_schema_metadata"))
+    if (ddl == "CREATE SCHEMA other") expect_identical(DBI::dbGetQuery(con, "SELECT x FROM other.keep")$x, 7L)
+  }
 })
 
 test_that("validation detects a changed catalogue after a successful open and leaves rows intact", {
