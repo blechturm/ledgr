@@ -1,0 +1,3 @@
+"domain","owners","nodes","labels","exact_pairs","exact_hashes","selective"
+"sweep",1000,21000,TRUE,1000,1000,TRUE
+"session",1000,21000,TRUE,1000,1000,TRUE

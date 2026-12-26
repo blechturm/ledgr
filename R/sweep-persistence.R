@@ -11,6 +11,11 @@
 #' [ledgr_promote()] evaluates the selected inputs under the experiment you
 #' supply. It never recovers the saved strategy.
 #'
+#' A saved subset keeps the full candidate-to-feature mapping, including
+#' settings used only by omitted candidates. Reopening returns the saved
+#' results in original `candidate_row` order. Review the entire grid before
+#' sharing a file, even if you saved only a subset.
+#'
 #' @param sweep A `ledgr_sweep_results` object.
 #' @param snapshot A sealed `ledgr_snapshot` object locating the experiment
 #'   store.
@@ -57,14 +62,14 @@ ledgr_sweep_save <- function(sweep, snapshot, sweep_id = NULL, note = NULL) {
   ledgr_sweep_assert_snapshot_matches(opened$con, sweep, snapshot)
   ledgr_sweep_assert_id_available(opened$con, sweep_id)
 
+  inputs <- ledgr_sweep_inputs(sweep)
   parent <- ledgr_sweep_storage_parent_row(sweep, sweep_id = sweep_id, note = note)
   candidates <- ledgr_sweep_storage_candidate_rows(sweep, sweep_id = sweep_id)
   returns <- ledgr_sweep_storage_return_rows(sweep, sweep_id = sweep_id)
   trades <- ledgr_sweep_storage_trade_rows(sweep, sweep_id = sweep_id)
 
   DBI::dbWithTransaction(opened$con, {
-    ledgr_store_append(opened$con, "sweeps", parent)
-    ledgr_store_append(opened$con, "sweep_candidates", candidates)
+    ledgr_save_sweep_inputs(opened$con, parent, candidates, inputs)
     if (nrow(returns) > 0L) {
       ledgr_store_append(opened$con, "sweep_returns", returns)
     }
@@ -78,7 +83,7 @@ ledgr_sweep_save <- function(sweep, snapshot, sweep_id = NULL, note = NULL) {
 
 #' @describeIn ledgr_sweep_save Reopen a compact saved sweep from the snapshot
 #'   experiment store. The scoring range is available even when no return
-#'   rows were retained. Only the current saved-sweep format (8) is supported.
+#'   rows were retained. Only the current saved-sweep format (9) is supported.
 #' @return `ledgr_sweep_open()` returns a `ledgr_sweep_results`-compatible
 #'   tibble.
 #' @export
@@ -88,13 +93,15 @@ ledgr_sweep_open <- function(snapshot, sweep_id) {
 
   opened <- ledgr_run_store_open(db_path)
   on.exit(ledgr_run_store_close(opened), add = TRUE)
-  parent <- ledgr_sweep_read_parent(opened$con, snapshot, sweep_id)
-  candidates <- ledgr_sweep_fetch_candidates(opened$con, sweep_id)
-  returns <- ledgr_sweep_fetch_returns(opened$con, sweep_id, candidates)
-  trades <- ledgr_sweep_fetch_trades(opened$con, sweep_id, candidates)
-  universe <- ledgr_sweep_fetch_universe(opened$con, as.character(parent$snapshot_id[[1]]))
-  out <- ledgr_sweep_reconstruct(parent, candidates, returns, trades, universe = universe)
-  out
+  ledgr_store_transaction(opened$con, function() {
+    parent <- ledgr_sweep_read_parent(opened$con, snapshot, sweep_id)
+    inputs <- ledgr_read_sweep_inputs(opened$con, parent)
+    candidates <- ledgr_sweep_fetch_candidates(opened$con, sweep_id)
+    returns <- ledgr_sweep_fetch_returns(opened$con, sweep_id, candidates)
+    trades <- ledgr_sweep_fetch_trades(opened$con, sweep_id, candidates)
+    universe <- ledgr_sweep_fetch_universe(opened$con, as.character(parent$snapshot_id[[1]]))
+    ledgr_sweep_reconstruct(parent, candidates, returns, trades, inputs, universe = universe)
+  })
 }
 
 #' @describeIn ledgr_sweep_save List saved sweeps in a snapshot experiment
@@ -390,6 +397,7 @@ ledgr_sweep_read_parent <- function(con, snapshot, sweep_id) {
   parent <- ledgr_sweep_fetch_parent(con, sweep_id)
   ledgr_sweep_assert_parent_snapshot(parent, snapshot, con)
   ledgr_sweep_assert_parent_schema_version(parent)
+  ledgr_check_seed_markers(parent)
   ledgr_snapshot_ensure_verified(
     con, snapshot$snapshot_id,
     corruption_class = c("ledgr_sweep_snapshot_hash_mismatch", "ledgr_invalid_args"),
@@ -488,10 +496,7 @@ ledgr_sweep_fetch_universe <- function(con, snapshot_id) {
 
 ledgr_sweep_reconstruct_feature_fingerprints <- function(json) {
   value <- ledgr_json_read_nested(json)
-  if (inherits(value, "AsIs")) {
-    class(value) <- setdiff(class(value), "AsIs")
-  }
-  value
+  as.character(value)
 }
 
 ledgr_sweep_strategy_record <- function(parent) {
@@ -516,7 +521,7 @@ ledgr_sweep_strategy_record <- function(parent) {
        schedule = parent_schedule, schedule_hash = parent_schedule_hash)
 }
 
-ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, universe = character()) {
+ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs, universe = character()) {
   record <- ledgr_sweep_strategy_record(parent)
   execution_assumptions <- record$assumptions
   evidence <- record$evidence
@@ -531,6 +536,13 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, univers
     risk_identity$candidate_hashes,
     risk_identity$candidate_plans
   )
+  # Missing resolution is the only permitted null set hash. Keep the
+  # field mandatory and cross-check it against both map and candidate.
+  provenance <- lapply(provenance, function(p) {
+    if (!"feature_set_hash" %in% names(p)) ledgr_parameter_invalid("sweep", "Missing feature set evidence.")
+    if (is.null(p$feature_set_hash)) p$feature_set_hash <- NA_character_
+    p
+  })
   versions <- vapply(
     provenance,
     function(record) as.character(record$provenance_version %||% NA_character_),
@@ -565,8 +577,8 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, univers
     execution_seed = as.integer(candidates$execution_seed),
     error_class = as.character(candidates$error_class),
     error_msg = as.character(candidates$error_msg),
-    params = lapply(candidates$params_json, ledgr_json_read_nested),
-    feature_params = lapply(candidates$feature_params_json, ledgr_json_read_nested),
+    params = inputs$mapping$params[candidates$map_position],
+    feature_params = inputs$mapping$feature_params[candidates$map_position],
     warnings = lapply(candidates$warnings_json, ledgr_json_read_nested),
     feature_fingerprints = lapply(
       candidates$feature_fingerprints_json,
@@ -596,8 +608,9 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, univers
   )
   attr(out, "scoring_range") <- ledgr_sweep_stored_scoring_range(parent)
   attr(out, "universe") <- as.character(universe)
-  attr(out, "master_seed") <- first_provenance$master_seed
-  attr(out, "seed_contract") <- first_provenance$seed_contract
+  if (!is.na(parent$master_seed)) attr(out, "master_seed") <- parent$master_seed
+  attr(out, "candidate_seed_contract") <- parent$candidate_seed_contract
+  attr(out, "pulse_seed_contract") <- parent$pulse_seed_contract
   attr(out, "metric_context") <- ledgr_json_read_nested(parent$metric_context_json[[1]])
   attr(out, "metric_context_hash") <- as.character(parent$metric_context_hash[[1]])
   attr(out, "metric_context_version") <- as.integer(parent$metric_context_version[[1]])
@@ -617,9 +630,10 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, univers
   attr(out, "strategy_preflight") <- NULL
   attr(out, "feature_union_hash") <- as.character(parent$feature_union_hash[[1]])
   attr(out, "feature_engine_version") <- as.character(parent$feature_engine_version[[1]])
-  attr(out, "candidate_features") <- ledgr_sweep_records_tibble(
-    ledgr_json_read_nested(parent$candidate_features_json[[1]])
-  )
+  attr(out, "candidate_features") <- inputs$mapping
+  attr(out, "sweep_definitions") <- inputs$definitions
+  attr(out, "feature_union") <- ledgr_sweep_feature_union(inputs$mapping)
+  ledgr_sweep_inputs(out, stored = TRUE)
   attr(out, "sweep_retention") <- ledgr_sweep_retention_from_json(parent$retention_json[[1]])
   attr(out, "execution_assumptions") <- execution_assumptions
   attr(out, "evaluation_scope") <- "exploratory"
@@ -805,45 +819,6 @@ ledgr_sweep_retention_from_json <- function(json) {
     ))
   }
   rlang::abort("Saved sweep retention_json is incompatible.", class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
-}
-
-ledgr_sweep_records_tibble <- function(records) {
-  if (!is.list(records) || length(records) == 0L) {
-    return(tibble::tibble())
-  }
-  record_names <- names(records[[1L]])
-  if (is.null(record_names)) {
-    rlang::abort(
-      "Saved sweep record JSON is incompatible.",
-      class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store")
-    )
-  }
-  out <- stats::setNames(vector("list", length(record_names)), record_names)
-  for (name in record_names) {
-    values <- lapply(records, function(record) record[[name]])
-    scalar <- vapply(
-      values,
-      function(value) {
-        is.null(value) || (is.atomic(value) && length(value) == 1L)
-      },
-      logical(1)
-    )
-    if (all(scalar)) {
-      out[[name]] <- vapply(
-        values,
-        function(value) {
-          if (is.null(value) || length(value) == 0L || is.na(value)) {
-            return(NA_character_)
-          }
-          as.character(value[[1]])
-        },
-        character(1)
-      )
-    } else {
-      out[[name]] <- values
-    }
-  }
-  tibble::as_tibble(out)
 }
 
 ledgr_sweep_retention_returns_from_json <- function(json) {

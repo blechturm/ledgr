@@ -415,9 +415,9 @@ test_that("a seeded run hands each pulse its rule-2 seed, an unseeded run NULL, 
     expect_identical(seeds_of("window"), straight[1:4])
 
     sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(only = list(strategy = list(tag = "sweep"))), seed = 7L)
-    expect_identical(attr(sweep, "seed_contract"), "ledgr_seed_v2")
+    expect_identical(attr(sweep, "pulse_seed_contract"), "ledgr_seed_v2")
     candidate <- ledgr::ledgr_candidate(sweep, "only")
-    expect_identical(candidate$provenance$seed_contract, "ledgr_seed_v2")
+    expect_identical(candidate$provenance$pulse_seed_contract, "ledgr_seed_v2")
     close(ledgr::ledgr_run(exp, params = list(tag = "same_seed"), run_id = "same-seed", seed = candidate$execution_seed))
     expect_identical(seeds_of("sweep"), seeds_of("same_seed"))
     promoted <- ledgr::ledgr_promote(exp, candidate, run_id = "promoted")
@@ -474,7 +474,7 @@ test_that("promotion refuses a sweep candidate with an old or missing seed marke
   candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(exp, ledgr::ledgr_strategy_grid(k = 1L), seed = 7L), 1L)
   for (marker in list("ledgr_seed_v1", NULL)) {
     stale <- candidate
-    stale$provenance["seed_contract"] <- list(marker)
+    stale$provenance["pulse_seed_contract"] <- list(marker)
     refused <- tryCatch(ledgr::ledgr_promote(exp, stale, run_id = "stale"), error = identity)
     expect_s3_class(refused, "ledgr_seed_rule_mismatch")
     expect_s3_class(refused, "ledgr_invalid_args")

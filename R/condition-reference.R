@@ -471,6 +471,9 @@
 #' session rows, linked test runs, or identity fields cannot be reopened
 #' safely.
 #'
+#' `ledgr_walk_forward_evidence_invalid` reports missing or inconsistent
+#' evidence between a selected training evaluation, test and linked run.
+#'
 #' `ledgr_walk_forward_latest_without_rationale` is raised when extracting
 #' `fold_seq = "latest"` without an explicit `selection_rationale`.
 #'
@@ -670,6 +673,7 @@
 #' @aliases ledgr_walk_forward_snapshot_hash_mismatch
 #' @aliases ledgr_walk_forward_snapshot_override_mismatch
 #' @aliases ledgr_walk_forward_invalid_session
+#' @aliases ledgr_walk_forward_evidence_invalid
 #' @aliases ledgr_walk_forward_latest_without_rationale
 #' @aliases ledgr_walk_forward_candidate_not_found
 #'
@@ -719,6 +723,8 @@
 #'   action event evidence.
 #' - `ledgr_duplicate_corporate_action_fact` reports duplicate corporate
 #'   action fact evidence.
+#' - `ledgr_duplicate_effective_candidate` names the two rows with identical
+#'   effective strategy and feature settings. Keep one or change the settings.
 #' - `ledgr_duplicate_executable_grid_labels` reports duplicate executable
 #'   grid labels evidence.
 #' - `ledgr_duplicate_fact_family` reports duplicate fact family evidence.
@@ -860,6 +866,14 @@
 #' - `ledgr_invalid_strategy` reports invalid strategy input.
 #' - `ledgr_invalid_strategy_helper` reports invalid strategy helper input.
 #' - `ledgr_invalid_strategy_params` reports invalid strategy params input.
+#' - `ledgr_invalid_parameter_value` identifies an unsupported native input
+#'   by role and field path. Use the suggested type or structure.
+#' - `ledgr_parameter_evidence_invalid` means stored settings or their
+#'   ownership cannot be verified. Use an intact copy or rebuild the store.
+#' - `ledgr_invalid_parameter_capture` names a captured value that cannot be
+#'   preserved. Pass static settings in `params` and dated data as causal inputs.
+#' - `ledgr_identity_encoding_unsupported` means the installed writer cannot
+#'   reproduce the required identity bytes. Use a qualified R and digest build.
 #' - `ledgr_invalid_strategy_preflight` reports invalid strategy preflight
 #'   input.
 #' - `ledgr_invalid_strategy_result` reports invalid strategy result input.
@@ -947,7 +961,8 @@
 #' - `ledgr_risk_plan_parameter_missing` reports the risk plan parameter
 #'   missing boundary.
 #' - `ledgr_run_hash_mismatch` means the request or the stored configuration
-#'   at publication conflicts with the registered run identity.
+#'   at publication conflicts with the registered run identity. Parameter
+#'   conflicts give paths and reasons in `differences` without values.
 #' - `ledgr_run_snapshot_mismatch` means the run, config, handle or source
 #'   disagrees on snapshot identity, or the bound snapshot is absent.
 #' - `ledgr_snapshot_source_unavailable` means the external snapshot file
@@ -1090,6 +1105,7 @@
 #' @aliases ledgr_distribution_adjusted_bars_unsupported
 #' @aliases ledgr_duplicate_corporate_action_event
 #' @aliases ledgr_duplicate_corporate_action_fact
+#' @aliases ledgr_duplicate_effective_candidate
 #' @aliases ledgr_duplicate_executable_grid_labels
 #' @aliases ledgr_duplicate_fact_family
 #' @aliases ledgr_duplicate_feature_id
@@ -1196,6 +1212,9 @@
 #' @aliases ledgr_invalid_strategy
 #' @aliases ledgr_invalid_strategy_helper
 #' @aliases ledgr_invalid_strategy_params
+#' @aliases ledgr_invalid_parameter_value ledgr_invalid_parameter_capture
+#' @aliases ledgr_parameter_evidence_invalid
+#' @aliases ledgr_identity_encoding_unsupported
 #' @aliases ledgr_invalid_strategy_preflight
 #' @aliases ledgr_invalid_strategy_result
 #' @aliases ledgr_invalid_strategy_signature

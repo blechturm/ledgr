@@ -542,7 +542,10 @@ test_that("a durable run records the actual resolved choices once on either cloc
       "SELECT config_json, config_hash, dependency_versions_json FROM runs",
       "JOIN run_provenance USING (run_id) WHERE run_id = 'choices'"))
     cfg <- ledgr:::ledgr_json_read_nested(record$config_json)
-    defs <- cfg$features$defs
+    expect_true(all(vapply(cfg$features$defs, function(d) {
+      !"params" %in% names(d) && nzchar(d$params_hash)
+    }, TRUE)))
+    defs <- ledgr::ledgr_run_info(snapshot, "choices")$config$features$defs
     names(defs) <- vapply(defs, function(d) d$id, "")
     expect_setequal(names(defs), expected$feature_id)
     expect_identical(ledgr:::ledgr_alias_map_from_config(cfg)[["weighted"]], "ttr_wma_1")

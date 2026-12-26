@@ -29,7 +29,9 @@ a \code{ledgr_executable_grid}.}
 \code{\link[=ledgr_rule_argmin]{ledgr_rule_argmin()}}.}
 
 \item{seed}{Optional master seed for deterministic per-row execution seeds.
-\code{NULL} (the default) runs every training and test row unseeded.}
+\code{NULL} (the default) runs every training and test row unseeded.
+Otherwise the fold sequence, train or test role and both effective
+parameter records determine each draw from the master seed.}
 
 \item{opening_state_policy}{Either \code{"carry_test_state"} or
 \code{"flat_test_state"}. The default carries selected test-run terminal state
@@ -38,7 +40,7 @@ Details). Flat-test state is an explicit cold-start opt-in.}
 
 \item{no_selection}{What a fold does when no training candidate has a
 finite, \code{DONE} selection metric. \code{"previous"} (the default) runs the test
-window with the parameters most recently selected from a training window,
+window with the strategy and feature settings last selected in training,
 or, before any training window has selected, runs no test window and
 leaves the carried opening unchanged. \code{"fail"} stops the session with
 \code{ledgr_walk_forward_no_selection}. Each fold records its \code{selection_source}

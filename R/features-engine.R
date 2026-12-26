@@ -38,7 +38,11 @@ ledgr_feature_engine_version <- function() {
     "canonical_json", "ledgr_canonical_json_encode", ".ledgr_json_cache_get",
     ".ledgr_json_cache_set", ".ledgr_json_cache_key", "ledgr_function_fingerprint",
     "ledgr_assert_indicator_fn_pure", "ledgr_assert_indicator_safe",
-    "ledgr_are_params_deterministic", "ledgr_deparse_one", "ledgr_static_function_signature",
+    "ledgr_parameter_value", "ledgr_parameter_text", "ledgr_parameter_step", "ledgr_parameter_abort",
+    "ledgr_parameter_hash", "ledgr_parameter_hex", "ledgr_parameter_fingerprint",
+    "ledgr_parameter_envelope", "ledgr_identity_hash", "ledgr_identity_check_writer",
+    "ledgr_identity_body_hash", "ledgr_candidate_envelope",
+    "ledgr_deparse_one", "ledgr_static_function_signature",
     "ledgr_determinism_forbidden_calls", "ledgr_stable_payload", "ledgr_indicator_source",
     "ledgr_new_parameterized_indicator", "ledgr_is_param_ref", "ledgr_contains_param_ref",
     "ledgr_abort_unsupported_param_placement", "ledgr_assert_no_param_refs",
@@ -87,7 +91,9 @@ ledgr_feature_engine_version <- function() {
     c(ledgr_deparse_one(formals(fn)), ledgr_deparse_one(body(fn)))
   })
   digest::digest(canonical_json(list(
-    namespace = "ledgr-feature-engine-v2",
+    namespace = "ledgr-feature-engine-v3",
+    parameter_rule = ledgr_parameter_value_rule_version,
+    encoding_rule = ledgr_identity_encoding_rule_version,
     history_rule_version = ledgr_feature_history_rule_version,
     substrate_version = ledgr_history_substrate_version,
     code = code
@@ -145,7 +151,7 @@ ledgr_feature_def_fingerprint <- function(feature_def) {
     },
     requires_bars = as.integer(feature_def$requires_bars),
     stable_after = as.integer(feature_def$stable_after),
-    params = ledgr_stable_payload(feature_def$params, sprintf("feature `%s` params", feature_def$id))
+    params_hash = ledgr_parameter_hash(feature_def$params, "indicator")
   )
 
   digest::digest(canonical_json(payload), algo = "sha256")

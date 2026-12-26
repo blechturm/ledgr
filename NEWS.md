@@ -9,8 +9,9 @@
 - MACD now needs `max(nFast, nSlow) + nSig - 1` bars in either order.
   Rebuild resolved definitions after a TTR version change. DPO, SAR and
   ZigZag are refused because they can use future information.
-- Rebuild older stores and recompute saved feature payloads. Format 132
-  retains each prepared run feature's classification for later inspection.
+- Rebuild older stores and recompute saved feature payloads. Format 133
+  adds typed parameter storage and retains each prepared run feature's
+  classification for later inspection.
 
 ## Reusable strategies and shared experiments
 
@@ -30,6 +31,30 @@
 
 ## Run storage
 
+- Runs now distinguish settings that previously collided, such as a
+  vector and a list or two orders of the same named weights. Inspect the
+  verified R values in `ledgr_run_info(snapshot, id)$config`. Reusing an
+  ID with different settings reports field paths without printing values.
+- Use named arguments and read them by name in strategies, feature factories
+  and indicators. Top-level keys are sorted before use. Nested order is
+  preserved. Use explicit UTC times and pass small static settings through
+  `params` instead of capturing matrices or data frames in indicators.
+  Rebuild stores and precomputed features for identity rule 8.
+- Sweeps and walk-forward runs now derive random draws from both effective
+  parameter records. Renaming or reordering candidates keeps their draws.
+  The same master seed can produce different trades than earlier versions.
+  Replaying an execution seed on the same calendar preserves pulse draws.
+- Walk-forward fallback now reuses both strategy and feature settings.
+  Reordering a grid no longer changes which indicator window is carried.
+  Session readers check selections against the test run even after a
+  scoring failure.
+- Promotion context v5 retains ordered native settings and missing scores.
+  Use `selected_position` to locate the choice in `candidate_summary`.
+  Keep `feature_params` in detached tables unless all feature inputs are empty.
+- Saved sweeps retain typed settings and the complete feature mapping, even
+  when saving a subset. Check the full grid before sharing. Duplicate
+  effective settings now stop before evaluation and identify both rows.
+
 - Public runs now record the snapshot ID and sealed hash alongside their
   results. Reopening a closed copy uses the file you opened, even if the
   original still exists. Reusing an ID with a different snapshot is refused.
@@ -46,7 +71,7 @@
 - Explicit state reconstruction now verifies the complete snapshot on every
   call and repairs equity atomically. It refuses active or aborted caller
   transactions. The seal does not authenticate the ledger or results.
-- This release uses store schema 131 and saved-sweep format 8. Rebuild
+- This release uses store schema 133 and saved-sweep format 9. Rebuild
   older stores from their inputs. There is no migration. Snapshot hashes
   are unchanged. Strategy identity now includes the helpers a strategy uses.
 

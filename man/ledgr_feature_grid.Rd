@@ -44,6 +44,13 @@ parameters in separate namespaces before composing executable sweep
 candidates. They are the canonical authoring path for sweeps that
 vary ledgr-owned indicator parameters behind active aliases.
 }
+\details{
+Candidate labels describe the authored rows. The experiment checks both
+effective parameter records together before evaluating any candidate.
+If two rows differ only in a name discarded by an indicator constructor,
+keep one row. A duplicate raises \code{ledgr_duplicate_effective_candidate}.
+In a named specification, an omitted or NULL side is an empty record.
+}
 \examples{
 fg <- ledgr_feature_grid(fast_n = c(10L, 20L), slow_n = 40L, .filter = fast_n < slow_n)
 sg <- ledgr_strategy_grid(qty = c(50L, 100L))

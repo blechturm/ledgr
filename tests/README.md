@@ -52,8 +52,9 @@ before pushing. This is local iteration guidance only.
   empty shapes, typed missing values, UTC instants, and refusal classes with
   the message detail the contract requires. Do not compare `%.17g` text or
   `.rda` metadata.
-- **Literal bytes only where contracted:** durable canonical JSON and snapshot
-  identity (`contract-json-durable-bytes`,
+- **Literal bytes only where contracted:** native parameter identity,
+  durable canonical JSON and snapshot identity
+  (`contract-native-parameter-identity`, `contract-json-durable-bytes`,
   `contract-snapshot-identity-and-verification`). No incidental serialization
   or closure-source hashes; check identity sensitivity through results.
 - **No reading product source.** Do not parse source, inspect function bodies,

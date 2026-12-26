@@ -75,7 +75,7 @@ test_that("an in-place complete state replacement carries its current value on e
   expect_identical(d$target[d$stage == "decision"], c(1, 2, 3, 4, 5))
 })
 
-test_that("identical sweep candidates each start declared state from defaults sequentially and on workers", {
+test_that("economically identical candidates start declared state from defaults sequentially and on workers", {
   skip_if_not_installed("mirai")
   snapshot <- availability_snapshot(list(AAA = c(10, 11, 12, 13, 14)))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
@@ -85,7 +85,17 @@ test_that("identical sweep candidates each start declared state from defaults se
     ledgr::ledgr_strategy_result(target, count = ctx$state$count + 1L)
   }, portfolio_state = list(count = 0L), opening = ledgr::ledgr_opening(cash = 100),
     cost_model = ledgr::ledgr_cost_zero())
-  grid <- ledgr::ledgr_grid_named(first = list(strategy = list()), second = list(strategy = list()))
+  # contract-native-sweep-inputs refuses duplicate effective pairs even
+  # under distinct labels. Keep the original pair as the refusal witness.
+  duplicate <- ledgr::ledgr_grid_named(first = list(strategy = list()), second = list(strategy = list()))
+  for (workers in 1:2) {
+    expect_error(ledgr::ledgr_sweep(exp, duplicate, workers = workers),
+                 class = "ledgr_duplicate_effective_candidate")
+  }
+  # The second record differs only in a field the strategy never reads.
+  # State, targets and expected fills are identical for both candidates.
+  grid <- ledgr::ledgr_grid_named(first = list(strategy = list()),
+                                  second = list(strategy = list(replica = 2L)))
   one <- ledgr::ledgr_sweep(exp, grid, retain = ledgr::ledgr_sweep_retention("completed", trades = "closed"))
   two <- ledgr::ledgr_sweep(exp, grid, workers = 2L, retain = ledgr::ledgr_sweep_retention("completed", trades = "closed"))
   # Buy 2 at 11, sell 2 at 13: each independent fold earns 4.

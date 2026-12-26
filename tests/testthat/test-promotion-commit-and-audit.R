@@ -15,12 +15,14 @@ test_that("promotion records the original row and reordered selection view after
   run <- ledgr::ledgr_promote(exp, candidate, run_id = "selected", note = "chosen from reversed rows")
   on.exit(close(run), add = TRUE)
   audit <- ledgr::ledgr_promotion_context(run)
-  expect_identical(audit$promotion_context_version, "ledgr_promotion_v4")
+  expect_identical(audit$promotion_context_version, "ledgr_promotion_v5")
   expect_identical(audit$source, "ledgr_promote")
   expect_identical(audit$note, "chosen from reversed rows")
   expect_identical(audit$selected_candidate$candidate_id, "two")
   expect_equal(audit$selected_candidate$candidate_row, 2, tolerance = 0)
-  expect_identical(audit$selected_candidate$params_json, '{"qty":2.0}')
+  expect_identical(audit$selected_candidate$params, list(qty = 2))
+  expect_identical(audit$selected_position, 1L)
+  expect_identical(audit$selected_candidate, audit$candidate_summary[[1L]])
   expect_identical(vapply(audit$candidate_summary, `[[`, "", "candidate_id"), c("two", "one"))
   expect_identical(audit$source_sweep$sweep_id, "audit")
   expect_identical(ledgr::ledgr_run_promotion_context(exp, "selected"), audit)
@@ -78,6 +80,8 @@ test_that("a promotion-context database failure warns and leaves the committed r
   local_mocked_bindings(dbExecute = function(conn, statement, ...) {
     if (grepl("run_promotion_context", statement, fixed = TRUE)) {
       reached <<- TRUE
+      expect_equal(DBI::dbGetQuery(conn, "SELECT count(*) n FROM run_promotion_members")$n, 1)
+      expect_equal(DBI::dbGetQuery(conn, "SELECT count(*) n FROM parameter_nodes WHERE owner_kind='promotion'")$n, 2)
       stop("audit write failed")
     }
     execute(conn, statement, ...)
@@ -87,6 +91,12 @@ test_that("a promotion-context database failure warns and leaves the committed r
     class = "ledgr_promotion_context_write_failed")
   on.exit(close(run), add = TRUE)
   expect_true(reached)
+  db <- ledgr:::get_connection(snapshot)
+  for (table in c("parameter_nodes", "parameter_owners")) {
+    expect_equal(DBI::dbGetQuery(db, paste("SELECT count(*) n FROM", table, "WHERE owner_kind='promotion'"))$n, 0)
+  }
+  expect_equal(DBI::dbGetQuery(db, "SELECT count(*) n FROM run_promotion_members")$n, 0)
+  expect_identical(ledgr::ledgr_run_info(snapshot, "audit-failure")$params, list())
   expect_identical(ledgr::ledgr_run_info(snapshot, "audit-failure")$status, "DONE")
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1002)
   expect_null(ledgr::ledgr_promotion_context(run))

@@ -174,10 +174,10 @@ test_that("external attachment distinguishes missing, inaccessible, invalid and 
   expect_error(check(), class = "ledgr_store_rebuild_required")
   expect_equal(store_rows(path, "SELECT n FROM sentinel")$n, 42)
   # LDG-3392. Check old schemas, a future one and a corrupt current fingerprint.
-  for (version in c("129", "130", "131", "133", "bad", "132")) {
+  for (version in c("129", "130", "131", "132", "134", "bad", "133")) {
     path <- tempfile(fileext = ".duckdb")
     with_store(path, function(con) {
-      if (version == "132") {
+      if (version == "133") {
         DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = '{}' WHERE key = 'format_fingerprint'")
       } else {
         DBI::dbExecute(con, "UPDATE ledgr_schema_metadata SET value = ? WHERE key = 'experiment_store_schema_version'",

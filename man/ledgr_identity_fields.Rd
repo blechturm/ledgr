@@ -17,25 +17,20 @@ sensitive to execution inputs such as snapshot identity, universe, strategy,
 parameters, feature definitions, timing model, cost identity, opening state,
 and seed.
 
-Every run records \code{identity_rule_version}. Under identity rule 7 the
-snapshot identity in \code{config_hash} is the sealed content hash
-(\code{data.snapshot_hash}), not the store-local \code{data.snapshot_id}: the same
-bars sealed under two snapshot IDs give the same \code{config_hash}. Rule 7
-carries no execution-mode or checkpoint field: ledgr has one execution and
-write path. It differs from rule 6 in what execution books, not in its
-fields: a fill is booked at the stored next open, or at that open after the
-cost model's price steps, with no rounding. Every current config carries
-rule 7, a snapshot hash and the
-causal-history identity from \code{\link[=ledgr_history_policy]{ledgr_history_policy()}}. Missing or different identity
-records are invalid rather than inferred or migrated. Worker and resource
-controls do not enter that logical execution identity.
+Every run records \code{identity_rule_version}. Rule 8 binds separate typed
+fingerprints for strategy settings, feature settings and each concrete
+indicator's parameters. It preserves the exact next-open price after cost
+steps, the history policy and the sealed snapshot hash. Two snapshot IDs
+with identical contents have the same content identity. The registered
+snapshot ID still has to match on reuse. Worker and resource controls
+stay outside execution identity. Older stores require a rebuild.
 
 \code{feature_set_hash} identifies the resolved concrete feature definitions by
 hashing the set of feature fingerprints. It changes when concrete feature
 parameters change, even if user-facing aliases stay the same.
 
-\code{feature_params_hash} identifies the feature parameter list supplied to a
-run or candidate. It records user parameter inputs; \code{feature_set_hash}
+\code{feature_params_hash} identifies the effective feature parameter list for a
+run or candidate. See \code{\link[=ledgr_run]{ledgr_run()}} for scalar names. \code{feature_set_hash}
 records the resolved feature definitions produced from those inputs.
 }
 

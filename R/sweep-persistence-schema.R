@@ -4,12 +4,9 @@ ledgr_sweep_storage_json_columns <- c(
   "strategy_identity_json",
   "execution_assumptions_json",
   "candidate_features_json",
-  "grid_json",
   "cost_plan_json",
   "risk_plan_json",
   "metrics_json",
-  "params_json",
-  "feature_params_json",
   "warnings_json",
   "feature_fingerprints_json",
   "provenance_json"
@@ -83,10 +80,10 @@ ledgr_sweep_storage_parent_row <- function(sweep,
     execution_assumptions_json = ledgr_sweep_storage_json(attr(sweep, "execution_assumptions", exact = TRUE)),
     feature_union_hash = as.character(attr(sweep, "feature_union_hash", exact = TRUE)),
     feature_engine_version = as.character(attr(sweep, "feature_engine_version", exact = TRUE)),
-    candidate_features_json = ledgr_sweep_storage_json(
-      ledgr_sweep_storage_records(attr(sweep, "candidate_features", exact = TRUE))
-    ),
-    grid_json = ledgr_sweep_storage_json(ledgr_sweep_storage_grid_records(sweep)),
+    candidate_features_json = ledgr_sweep_declarations(sweep),
+    master_seed = attr(sweep, "master_seed", exact = TRUE) %||% NA_integer_,
+    candidate_seed_contract = attr(sweep, "candidate_seed_contract", exact = TRUE),
+    pulse_seed_contract = attr(sweep, "pulse_seed_contract", exact = TRUE),
     scoring_start_utc = bounds[[1L]],
     scoring_end_utc = bounds[[2L]]
   )
@@ -150,8 +147,6 @@ ledgr_sweep_storage_candidate_rows <- function(sweep,
       execution_seed = ledgr_sweep_storage_int(row$execution_seed[[1]]),
       error_class = ledgr_sweep_storage_chr(row$error_class[[1]]),
       error_msg = ledgr_sweep_storage_chr(row$error_msg[[1]]),
-      params_json = ledgr_sweep_storage_json(row$params[[1]]),
-      feature_params_json = ledgr_sweep_storage_json(row$feature_params[[1]] %||% list()),
       warnings_json = ledgr_sweep_storage_json(ledgr_sweep_storage_warning_records(row$warnings[[1]])),
       feature_set_hash = as.character(provenance$feature_set_hash),
       feature_fingerprints_json = ledgr_sweep_storage_fingerprints_json(
@@ -169,11 +164,7 @@ ledgr_sweep_storage_candidate_rows <- function(sweep,
 
 ledgr_sweep_storage_candidate_feature_rows <- function(candidate_features,
                                                        candidate_rows) {
-  if (!"candidate_row" %in% names(candidate_features)) {
-    return(lapply(seq_along(candidate_rows), function(i) {
-      candidate_features[i, , drop = FALSE]
-    }))
-  }
+  if (!"candidate_row" %in% names(candidate_features)) ledgr_sweep_input_mismatch()
   feature_candidate_row <- as.integer(candidate_features$candidate_row)
   valid <- !is.na(feature_candidate_row)
   groups <- split(
@@ -253,6 +244,7 @@ ledgr_sweep_storage_assert_sweep <- function(sweep) {
   if (!inherits(sweep, "ledgr_sweep_results")) {
     rlang::abort("`sweep` must be a ledgr_sweep_results object.", class = "ledgr_invalid_args")
   }
+  ledgr_check_seed_markers(attributes(sweep))
   identity_rule <- attr(sweep, "identity_rule_version", exact = TRUE)
   if (!identical(identity_rule, ledgr_identity_rule_version)) {
     rlang::abort(
@@ -261,32 +253,6 @@ ledgr_sweep_storage_assert_sweep <- function(sweep) {
     )
   }
   invisible(TRUE)
-}
-
-ledgr_sweep_storage_records <- function(x) {
-  if (is.null(x)) {
-    return(list())
-  }
-  x <- tibble::as_tibble(x)
-  if (nrow(x) == 0L) {
-    return(list())
-  }
-  lapply(seq_len(nrow(x)), function(i) {
-    row <- x[i, , drop = FALSE]
-    stats::setNames(lapply(names(row), function(name) row[[name]][[1]]), names(row))
-  })
-}
-
-ledgr_sweep_storage_grid_records <- function(sweep) {
-  lapply(seq_len(nrow(sweep)), function(i) {
-    list(
-      candidate_id = as.character(sweep$candidate_id[[i]]),
-      candidate_row = as.integer(sweep$candidate_row[[i]]),
-      params = sweep$params[[i]],
-      feature_params = sweep$feature_params[[i]] %||% list(),
-      execution_seed = as.integer(sweep$execution_seed[[i]])
-    )
-  })
 }
 
 ledgr_sweep_storage_metric_record <- function(row) {

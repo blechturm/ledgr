@@ -1351,12 +1351,12 @@ ledgr_sweep_trades_validate_retained_completeness <- function(x, trades, candida
 
 ledgr_sweep_results_restore <- function(out, template) {
   attr_names <- c(
-    "sweep_id", "snapshot_id", "snapshot_hash", "scoring_range", "universe",
-    "master_seed", "seed_contract", "evaluation_scope", "strategy_hash",
+    "sweep_id", "snapshot_id", "snapshot_hash", "identity_rule_version", "scoring_range", "universe",
+    "master_seed", "candidate_seed_contract", "pulse_seed_contract", "evaluation_scope", "strategy_hash",
     "strategy_identity", "strategy_source", "strategy_identity_json",
     "strategy_name", "strategy_source_capture_method", "strategy_preflight",
     "feature_union", "feature_union_hash", "feature_engine_version",
-    "candidate_features", "metric_context", "metric_context_hash",
+    "candidate_features", "sweep_definitions", "metric_context", "metric_context_hash",
     "metric_context_version", "cost_model_hash", "cost_plan_json",
     "risk_chain_hash", "risk_plan_json",
     "sweep_retention", "execution_assumptions", "saved_sweep"

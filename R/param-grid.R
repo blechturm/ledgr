@@ -5,6 +5,12 @@
 #' candidates. They are the canonical authoring path for sweeps that
 #' vary ledgr-owned indicator parameters behind active aliases.
 #'
+#' Candidate labels describe the authored rows. The experiment checks both
+#' effective parameter records together before evaluating any candidate.
+#' If two rows differ only in a name discarded by an indicator constructor,
+#' keep one row. A duplicate raises `ledgr_duplicate_effective_candidate`.
+#' In a named specification, an omitted or NULL side is an empty record.
+#'
 #' @param ... Named grid columns for `ledgr_feature_grid()` and
 #'   `ledgr_strategy_grid()`, or named executable candidate specs for
 #'   `ledgr_grid_named()` / `ledgr_grid_add_baseline()`.
@@ -118,8 +124,7 @@ ledgr_grid_add_baseline <- function(grid, ...) {
   additions <- ledgr_grid_named(...)
   ledgr_new_executable_grid(
     c(grid$labels, additions$labels),
-    c(grid$params, additions$params),
-    identity_params = c(grid$identity_params, additions$identity_params)
+    c(grid$params, additions$params)
   )
 }
 
@@ -139,11 +144,9 @@ ledgr_build_cross_grid <- function(args, filter_expr, filter_missing, label_pref
   params <- lapply(seq_len(nrow(expanded)), function(i) {
     out <- lapply(names(expanded), function(nm) expanded[[nm]][[i]])
     names(out) <- names(expanded)
-    out
+    ledgr_parameter_value(out, label_prefix)
   })
-  labels <- vapply(params, function(row) {
-    paste0(label_prefix, "_", substr(digest::digest(unname(canonical_json(row)), algo = "sha256"), 1L, 12L))
-  }, character(1))
+  labels <- ledgr_grid_labels(params, label_prefix)
   ledgr_validate_grid_labels(labels, class = "ledgr_duplicate_grid_labels")
   structure(
     list(labels = unname(labels), params = unname(params)),
@@ -167,13 +170,11 @@ ledgr_validate_grid_columns <- function(args) {
     value <- args[[nm]]
     if (is.null(value) || is.function(value) || is.environment(value) || is.data.frame(value) || is.list(value) || !is.atomic(value) || length(value) < 1L) {
       rlang::abort(
-        sprintf("Grid column `%s` must be a non-empty atomic vector of JSON-safe scalar values.", nm),
+        sprintf("Grid column `%s` must be a non-empty atomic vector of supported scalar values.", nm),
         class = c("ledgr_invalid_grid", "ledgr_invalid_args")
       )
     }
-    for (i in seq_along(value)) {
-      canonical_json(list(value = value[[i]]))
-    }
+    ledgr_parameter_value(list(value = value))
   }
   invisible(TRUE)
 }
@@ -250,9 +251,8 @@ ledgr_executable_candidate_spec <- function(feature = list(), strategy = list())
   if (!is.list(strategy) || is.data.frame(strategy)) {
     rlang::abort("Executable candidate `strategy` params must be a list.", class = c("ledgr_invalid_executable_grid", "ledgr_invalid_args"))
   }
-  canonical_json(feature)
-  canonical_json(strategy)
-  list(feature_params = feature, strategy_params = strategy)
+  list(feature_params = ledgr_parameter_value(feature, "feature"),
+       strategy_params = ledgr_parameter_value(strategy, "strategy"))
 }
 
 ledgr_executable_candidate_spec_from_user <- function(spec) {
@@ -260,6 +260,9 @@ ledgr_executable_candidate_spec_from_user <- function(spec) {
     rlang::abort("Executable candidates must be lists containing `feature`, `strategy`, or both.", class = c("ledgr_invalid_executable_grid", "ledgr_invalid_args"))
   }
   allowed <- c("feature", "strategy")
+  if (length(spec) && (is.null(names(spec)) || anyDuplicated(names(spec)))) {
+    rlang::abort("Name each candidate side once.", class = c("ledgr_invalid_executable_grid", "ledgr_invalid_args"))
+  }
   unknown <- setdiff(names(spec) %||% character(), allowed)
   if (length(unknown) > 0L) {
     rlang::abort(
@@ -273,30 +276,15 @@ ledgr_executable_candidate_spec_from_user <- function(spec) {
   )
 }
 
-ledgr_new_executable_grid <- function(labels, params, identity_params = params, params_validated = FALSE) {
+ledgr_new_executable_grid <- function(labels, params) {
   ledgr_validate_grid_labels(labels, class = "ledgr_duplicate_executable_grid_labels")
   if (!is.list(params) || length(params) != length(labels)) {
     rlang::abort("Executable grid params must match labels.", class = c("ledgr_invalid_executable_grid", "ledgr_invalid_args"))
   }
-  if (!is.logical(params_validated) || length(params_validated) != 1L || is.na(params_validated)) {
-    rlang::abort("`params_validated` must be TRUE or FALSE.", class = c("ledgr_invalid_executable_grid", "ledgr_invalid_args"))
-  }
-  if (!params_validated) {
-    for (param in params) {
-      ledgr_executable_candidate_spec(
-        feature = param$feature_params %||% list(),
-        strategy = param$strategy_params %||% list()
-      )
-    }
-  }
-  if (!is.list(identity_params) || length(identity_params) != length(labels)) {
-    rlang::abort("Executable grid identity params must match labels.", class = c("ledgr_invalid_executable_grid", "ledgr_invalid_args"))
-  }
   structure(
     list(
       labels = unname(labels),
-      params = unname(params),
-      identity_params = unname(identity_params)
+      params = unname(params)
     ),
     class = c("ledgr_executable_grid", "list")
   )
@@ -339,7 +327,8 @@ ledgr_strategy_grid_from_frame <- function(x, arg = "param_grid") {
   allowed <- c("logical", "integer", "double", "character")
   for (nm in nms) {
     value <- x[[nm]]
-    if (!is.null(attr(value, "class", exact = TRUE)) || !typeof(value) %in% allowed) {
+    if (length(setdiff(names(attributes(value)), "names")) ||
+        !typeof(value) %in% allowed) {
       rlang::abort(
         sprintf("Rectangular strategy-grid column `%s` must be an unclassed logical, integer, double, or character vector.", nm),
         class = c("ledgr_invalid_grid_column", "ledgr_invalid_grid", "ledgr_invalid_args")
@@ -357,22 +346,16 @@ ledgr_strategy_grid_from_frame <- function(x, arg = "param_grid") {
     if (length(nms) > 0L) {
       names(row) <- nms
     }
-    row
+    ledgr_parameter_value(row)
   })
-  row_canonical <- lapply(params, canonical_json)
-  row_json <- vapply(row_canonical, as.character, character(1))
-  if (anyDuplicated(row_json)) {
+  keys <- ledgr_grid_keys(params, "strategy")
+  if (anyDuplicated(keys)) {
     rlang::abort(
       "Rectangular strategy-grid rows must be unique.",
       class = c("ledgr_duplicate_grid_rows", "ledgr_invalid_grid", "ledgr_invalid_args")
     )
   }
-  labels <- paste0(
-    "strategy_",
-    substr(vapply(row_canonical, function(row) {
-      digest::digest(unname(row), algo = "sha256")
-    }, character(1)), 1L, 12L)
-  )
+  labels <- paste0("strategy_", substr(keys, 1L, 12L))
   ledgr_validate_grid_labels(labels, class = "ledgr_duplicate_grid_labels")
   structure(
     list(labels = unname(labels), params = unname(params)),
@@ -397,29 +380,21 @@ ledgr_executable_grid_normalize <- function(x, arg = "param_grid") {
   if (inherits(x, "ledgr_executable_grid")) {
     return(x)
   }
-  rectangular <- is.data.frame(x)
   strategy <- ledgr_strategy_grid_normalize(x, arg = arg)
-  strategy_params <- lapply(strategy$params, function(row) {
-    if (length(row) < 2L) {
-      return(row)
-    }
-    row[sort(names(row), method = "radix")]
+  params <- lapply(strategy$params, function(row) {
+    list(feature_params = list(), strategy_params = row)
   })
-  params <- if (rectangular) {
-    lapply(strategy_params, function(row) {
-      list(feature_params = list(), strategy_params = row)
-    })
-  } else {
-    lapply(strategy_params, function(row) {
-      ledgr_executable_candidate_spec(strategy = row)
-    })
-  }
-  ledgr_new_executable_grid(
-    strategy$labels,
-    params,
-    identity_params = strategy_params,
-    params_validated = rectangular
-  )
+  ledgr_new_executable_grid(strategy$labels, params)
+}
+
+ledgr_grid_keys <- function(params, role) {
+  vapply(params, function(row) {
+    ledgr_parameter_hex(ledgr_identity_hash(list("ledgr.grid_label", 1L, role, row)))
+  }, "", USE.NAMES = FALSE)
+}
+
+ledgr_grid_labels <- function(params, role) {
+  paste0(role, "_", substr(ledgr_grid_keys(params, role), 1L, 12L))
 }
 
 #' @export

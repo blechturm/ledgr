@@ -138,6 +138,7 @@
 \alias{ledgr_walk_forward_snapshot_hash_mismatch}
 \alias{ledgr_walk_forward_snapshot_override_mismatch}
 \alias{ledgr_walk_forward_invalid_session}
+\alias{ledgr_walk_forward_evidence_invalid}
 \alias{ledgr_walk_forward_latest_without_rationale}
 \alias{ledgr_walk_forward_candidate_not_found}
 \alias{ledgr_ambiguous_bundle_output}
@@ -163,6 +164,7 @@
 \alias{ledgr_distribution_adjusted_bars_unsupported}
 \alias{ledgr_duplicate_corporate_action_event}
 \alias{ledgr_duplicate_corporate_action_fact}
+\alias{ledgr_duplicate_effective_candidate}
 \alias{ledgr_duplicate_executable_grid_labels}
 \alias{ledgr_duplicate_fact_family}
 \alias{ledgr_duplicate_feature_id}
@@ -269,6 +271,10 @@
 \alias{ledgr_invalid_strategy}
 \alias{ledgr_invalid_strategy_helper}
 \alias{ledgr_invalid_strategy_params}
+\alias{ledgr_invalid_parameter_value}
+\alias{ledgr_invalid_parameter_capture}
+\alias{ledgr_parameter_evidence_invalid}
+\alias{ledgr_identity_encoding_unsupported}
 \alias{ledgr_invalid_strategy_preflight}
 \alias{ledgr_invalid_strategy_result}
 \alias{ledgr_invalid_strategy_signature}
@@ -906,6 +912,9 @@ snapshot override for candidate extraction has a different \code{snapshot_id} or
 session rows, linked test runs, or identity fields cannot be reopened
 safely.
 
+\code{ledgr_walk_forward_evidence_invalid} reports missing or inconsistent
+evidence between a selected training evaluation, test and linked run.
+
 \code{ledgr_walk_forward_latest_without_rationale} is raised when extracting
 \code{fold_seq = "latest"} without an explicit \code{selection_rationale}.
 
@@ -1041,6 +1050,8 @@ adjusted bars unsupported boundary.
 action event evidence.
 \item \code{ledgr_duplicate_corporate_action_fact} reports duplicate corporate
 action fact evidence.
+\item \code{ledgr_duplicate_effective_candidate} names the two rows with identical
+effective strategy and feature settings. Keep one or change the settings.
 \item \code{ledgr_duplicate_executable_grid_labels} reports duplicate executable
 grid labels evidence.
 \item \code{ledgr_duplicate_fact_family} reports duplicate fact family evidence.
@@ -1182,6 +1193,14 @@ input.
 \item \code{ledgr_invalid_strategy} reports invalid strategy input.
 \item \code{ledgr_invalid_strategy_helper} reports invalid strategy helper input.
 \item \code{ledgr_invalid_strategy_params} reports invalid strategy params input.
+\item \code{ledgr_invalid_parameter_value} identifies an unsupported native input
+by role and field path. Use the suggested type or structure.
+\item \code{ledgr_parameter_evidence_invalid} means stored settings or their
+ownership cannot be verified. Use an intact copy or rebuild the store.
+\item \code{ledgr_invalid_parameter_capture} names a captured value that cannot be
+preserved. Pass static settings in \code{params} and dated data as causal inputs.
+\item \code{ledgr_identity_encoding_unsupported} means the installed writer cannot
+reproduce the required identity bytes. Use a qualified R and digest build.
 \item \code{ledgr_invalid_strategy_preflight} reports invalid strategy preflight
 input.
 \item \code{ledgr_invalid_strategy_result} reports invalid strategy result input.
@@ -1269,7 +1288,8 @@ boundary.
 \item \code{ledgr_risk_plan_parameter_missing} reports the risk plan parameter
 missing boundary.
 \item \code{ledgr_run_hash_mismatch} means the request or the stored configuration
-at publication conflicts with the registered run identity.
+at publication conflicts with the registered run identity. Parameter
+conflicts give paths and reasons in \code{differences} without values.
 \item \code{ledgr_run_snapshot_mismatch} means the run, config, handle or source
 disagrees on snapshot identity, or the bound snapshot is absent.
 \item \code{ledgr_snapshot_source_unavailable} means the external snapshot file

@@ -20,6 +20,11 @@ session axis. It does not skip the callback: use it inside an every-pulse
 strategy when stops or state updates must still run between allocation
 decisions.
 }
+\details{
+For explicit dates inside the strategy, pass a \code{Date} vector in \code{params}
+and build \code{ledgr_schedule_dates(params$dates)} in the callback. To schedule
+the entire strategy, pass the rule to the experiment's \code{schedule} argument.
+}
 \examples{
 rebalance_monthly <- function(ctx, params) {
   if (!ledgr_schedule_due(ctx, ledgr_schedule_month_start())) {

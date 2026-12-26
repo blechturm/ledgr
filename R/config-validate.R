@@ -367,24 +367,12 @@ validate_ledgr_config <- function(config) {
       )
     }
   }
-  if (!is.null(config$strategy_params) && (!is.list(config$strategy_params) || is.data.frame(config$strategy_params))) {
-    rlang::abort("Config field strategy_params must be a list.", class = "ledgr_invalid_config")
+  if (!is.list(config[["params"]]) || is.data.frame(config$params) ||
+      !is.list(config[["feature_params"]]) || is.data.frame(config$feature_params)) {
+    rlang::abort("Config requires strategy and feature parameter records.", class = "ledgr_invalid_config")
   }
-  if (!is.null(config$strategy_params_json)) {
-    assert_scalar_chr(config$strategy_params_json, "strategy_params_json")
-  }
-  if (!is.null(config$strategy_params_hash)) {
-    assert_scalar_chr(config$strategy_params_hash, "strategy_params_hash")
-  }
-  if (!is.null(config$feature_params) && (!is.list(config$feature_params) || is.data.frame(config$feature_params))) {
-    rlang::abort("Config field feature_params must be a list.", class = "ledgr_invalid_config")
-  }
-  if (!is.null(config$feature_params_json)) {
-    assert_scalar_chr(config$feature_params_json, "feature_params_json")
-  }
-  if (!is.null(config$feature_params_hash)) {
-    assert_scalar_chr(config$feature_params_hash, "feature_params_hash")
-  }
+  assert_scalar_chr(config[["strategy_params_hash"]], "strategy_params_hash")
+  assert_scalar_chr(config[["feature_params_hash"]], "feature_params_hash")
   if (!is.null(config$alias_map_json) && !is.na(config$alias_map_json)) {
     assert_scalar_chr(config$alias_map_json, "alias_map_json")
   }

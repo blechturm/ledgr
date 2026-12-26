@@ -1226,7 +1226,7 @@ ledgr_feature_adapter_ttr_certified <- function(canonical, declarations) {
     # The TTR function, resolved once per definition.
     ttr_fn = getExportedValue("TTR", canonical$params$ttr_fn),
     ttr_call_key = paste(
-      canonical_json(call_params),
+      ledgr_parameter_hash(call_params, "indicator"),
       paste(declarations$required_fields, collapse = ","),
       declarations$input_carry,
       declarations$history_class,

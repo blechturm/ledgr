@@ -114,10 +114,20 @@ ledgr_strategy_state_declaration_validate <- function(x) {
     else rebuilt_portfolio[[field$name]] <- value
   }
   expected <- ledgr_strategy_state_normalize(rebuilt_asset, rebuilt_portfolio)
-  if (!identical(
-      canonical_json(unclass(x)),
-      canonical_json(unclass(expected))
-    )) ledgr_strategy_state_abort("Strategy-state declaration is not normalized.")
+  # JSON object keys may be sorted on disk. Check every field and its
+  # scalar type directly, retaining declaration order and missingness.
+  if (!identical(x$rule_version, expected$rule_version) ||
+      !setequal(names(x), names(expected)) || length(x) != length(expected) ||
+      length(x$fields) != length(expected$fields)) {
+    ledgr_strategy_state_abort("Strategy-state declaration is not normalized.")
+  }
+  for (i in seq_along(expected$fields)) {
+    field <- x$fields[[i]]
+    target <- expected$fields[[i]]
+    if (length(field) != length(target) || !identical(field[names(target)], target, num.eq = FALSE)) {
+      ledgr_strategy_state_abort("Strategy-state declaration is not normalized.")
+    }
+  }
   invisible(x)
 }
 

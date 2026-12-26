@@ -38,7 +38,7 @@ ledgr_recover_run <- function(con, run_id, record, requested_hash = NULL) {
 # yyjsonr simplifies numeric arrays, so [1,2.5] can become [1.0,2.5].
 # On a lossy read, prefix each nonempty array with an empty object to
 # force a list. Skip quoted strings (including escaped quotes). Remove
-# exactly the inserted member before using the ordinary rule-7 hash.
+# exactly the inserted member before using the rule-8 residual hash.
 ledgr_publication_identity <- function(cfg, json) {
   if (identical(ledgr_json_write_canonical_v2(cfg), json)) return(cfg)
   marked <- gsub(r"("(?:[^"\\]++|\\.)*+"(*SKIP)(*F)|\[(?!\]))", "[{},", json, perl = TRUE)
@@ -59,6 +59,7 @@ ledgr_check_publication_config <- function(input, run_id, requested_hash) {
   ledgr_execution_timing_require_current(cfg)
   ledgr_policy_schema_require_current(cfg, run_id)
   ledgr_history_identity_require_current(cfg$history)
+  ledgr_strategy_state_from_identity(cfg$strategy_state)
   identity <- ledgr_publication_identity(cfg, input$json)
   if (!identical(config_hash(identity), input$hash) ||
       (!is.null(requested_hash) && !identical(input$hash, requested_hash))) {
@@ -69,7 +70,7 @@ ledgr_check_publication_config <- function(input, run_id, requested_hash) {
 
 # Called only within the recovery transaction, after proof of the bound source.
 ledgr_rebuild_derived_state <- function(con, run_id, input, requested_hash) {
-  cfg <- input$config
+  cfg <- ledgr_run_parameters(con, run_id, input$config)
   record <- input$record
   instrument_ids <- cfg$universe$instrument_ids
   start_ts_utc <- cfg$backtest$start_ts_utc
@@ -113,8 +114,7 @@ ledgr_rebuild_derived_state <- function(con, run_id, input, requested_hash) {
     prior <- ledgr_strategy_extract_fetch(con, run_id)
     if (identical(cfg$strategy$id, "functional")) {
       ledgr_strategy_run_evidence(prior, cfg)
-      if (!identical(prior$strategy_params_hash, cfg$strategy_params_hash) ||
-          !identical(prior$strategy_params_json, cfg$strategy_params_json)) ledgr_strategy_mismatch()
+      if (!identical(prior$strategy_params_hash, cfg$strategy_params_hash)) ledgr_strategy_mismatch()
     }
     if (terminal == "DONE" && nrow(DBI::dbGetQuery(con, ledgr_sql(con,
         "SELECT 1 FROM {run}run_diagnostics WHERE run_id = ? AND outcome = 'stopped' LIMIT 1"),
@@ -122,7 +122,7 @@ ledgr_rebuild_derived_state <- function(con, run_id, input, requested_hash) {
       ledgr_run_terminal_evidence_abort("DONE completion contradicts a recorded stop.")
     }
     declaration <- ledgr_strategy_schedule_from_record(prior$schedule_json, prior$schedule_hash, cfg)
-    schedule <- ledgr_compile_strategy_schedule(declaration, cfg$strategy_params, provider$sessions, calendar$pulses_posix)
+    schedule <- ledgr_compile_strategy_schedule(declaration, cfg$params, provider$sessions, calendar$pulses_posix)
   }
   rebuilt <- ledgr_replay_valued_prefix(con, run_id, cfg, provider, pulses, completion)
   if (publish) {

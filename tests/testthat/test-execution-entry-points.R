@@ -5,7 +5,7 @@
 # Independent references: the pin's recorded refusals
 # (fixtures/fold-entry/refusals.csv; PROVENANCE.md there) and literals.
 
-test_that("ledgr_run refuses an empty run_id and non-list params with the recorded conditions before any run row", {
+test_that("ledgr_run refuses an empty run_id and non-list params before any run row", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(A = c(10, 11, 12))), db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   called <- new.env()
@@ -23,7 +23,13 @@ test_that("ledgr_run refuses an empty run_id and non-list params with the record
                        unlist(pin[pin$id == id, c("class", "message")], use.names = FALSE), label = id)
     }
     expect_recorded(ledgr::ledgr_run(exp, run_id = ""), "run_id_empty")
-    expect_recorded(ledgr::ledgr_run(exp, params = "bad", run_id = "bad-params"), "params_not_list")
+    # Native admission retains the argument error and identifies the role and path.
+    err <- expect_error(ledgr::ledgr_run(exp, params = "bad", run_id = "bad-params"),
+                        "Use a plain named list, or list() for no settings.", fixed = TRUE,
+                        class = "ledgr_invalid_parameter_value")
+    expect_s3_class(err, "ledgr_invalid_strategy_params")
+    expect_s3_class(err, "ledgr_invalid_args")
+    expect_identical(err$path, "params")
     expect_identical(called$n, 0L)
     expect_identical(nrow(ledgr::ledgr_run_list(snapshot)), 0L)
   }, strategy_called = function(event) { called$n <- called$n + 1L })

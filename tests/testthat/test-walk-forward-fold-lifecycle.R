@@ -274,12 +274,16 @@ test_that("a failed test run restarts through the ordinary runner without duplic
   expect_identical(nrow(failed), 1L)
   # Before the retry: the fold whose selected test run failed is stored FAILED
   # with its selection, in a FAILED session.
-  stored <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), paste("SELECT f.status, f.selection_source,",
+  stored <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), paste("SELECT f.session_id, f.status, f.selection_source,",
     "f.selected_candidate_key, s.meta_json FROM walk_forward_folds f JOIN walk_forward_sessions s USING (session_id)"))
   expect_identical(stored$status, "FAILED")
   expect_identical(stored$selection_source, "train")
   expect_match(stored$selected_candidate_key, "^[0-9a-f]{64}$")
   expect_match(stored$meta_json, '"status":"FAILED"', fixed = TRUE)
+  training_only <- ledgr::ledgr_walk_forward_open(snapshot, stored$session_id)
+  expect_identical(unique(training_only$scores$window), "train")
+  expect_identical(training_only$folds$test_run_id, failed$run_id)
+  expect_error(ledgr::ledgr_candidate(training_only, 1L), class = "ledgr_walk_forward_candidate_not_found")
   expect_error(ledgr:::ledgr_walk_forward_run_or_open(exp, params = list(changed = 1), feature_params = list(),
     window = ledgr:::ledgr_experiment_window(exp, "2020-01-04", "2020-01-06T16:00:00Z"),
     run_id = failed$run_id[[1]], seed = NULL), class = "ledgr_run_hash_mismatch")

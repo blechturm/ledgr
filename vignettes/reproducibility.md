@@ -119,8 +119,15 @@ explains it.
 
 For completed runs, ledgr stores run provenance alongside the result
 tables. The provenance record includes the effective strategy text,
-source hash, parameter JSON and parameter hash, dependency-version
+source hash, typed settings and their fingerprints, dependency-version
 metadata, ledgr version, R version, and reproducibility tier.
+
+Read `ledgr_run_info(snapshot, run_id)$config$params` to see what the
+strategy received. Access top-level arguments by name, such as
+`params$weights`. ledgr sorts these keys before calling a strategy,
+factory or indicator. The order *inside* `weights` is preserved, so
+`c(A = 1, B = 2)` and `c(B = 2, A = 1)` are different settings.
+Reopening a run verifies these records without running your code.
 
 If the strategy has a declarative schedule, provenance also stores its
 canonical declaration and schedule hash. The inner strategy source hash

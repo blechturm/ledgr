@@ -31,7 +31,7 @@ close.}
 
 \item{features}{List of \code{ledgr_indicator} objects to compute.}
 
-\item{feature_params}{JSON-safe list used to resolve parameterized feature
+\item{feature_params}{Named list used to resolve parameterized feature
 declarations when \code{features} (or the experiment's features) is a feature
 map.}
 
@@ -46,7 +46,7 @@ enters run identity. Cash is not total account value; pulse equity is
 strategy-state defaults. Asset fields become vectors over the inspection
 axis; portfolio fields remain scalar.}
 
-\item{params}{JSON-safe strategy parameters used to resolve the experiment's
+\item{params}{Named strategy parameters used to resolve the experiment's
 feature factory and risk plan, as in \code{\link[=ledgr_run]{ledgr_run()}} (experiment form
 only).}
 

@@ -32,30 +32,6 @@ ledgr_call_strategy_fn <- function(fn, ctx, params = list(), signature = NULL) {
   rlang::abort("Unknown functional strategy signature.", class = "ledgr_invalid_strategy_signature")
 }
 
-ledgr_strategy_params_info <- function(strategy_params = list()) {
-  if (is.null(strategy_params)) strategy_params <- list()
-  if (!is.list(strategy_params) || is.data.frame(strategy_params)) {
-    rlang::abort("`strategy_params` must be a JSON-safe list.", class = "ledgr_invalid_strategy_params")
-  }
-
-  json <- tryCatch(
-    canonical_json(strategy_params),
-    error = function(e) {
-      rlang::abort(
-        "`strategy_params` must be canonical-JSON serializable. Use scalars, vectors, and lists; avoid functions, environments, connections, and non-finite numbers.",
-        class = "ledgr_invalid_strategy_params",
-        parent = e
-      )
-    }
-  )
-
-  list(
-    value = strategy_params,
-    json = unname(json),
-    hash = digest::digest(unname(json), algo = "sha256")
-  )
-}
-
 ledgr_dependency_versions_json <- function() {
   # The core dependencies, then each feature adapter's backend package.
   packages <- unique(c("ledgr", "collapse", "duckdb", "DBI", "digest", "yyjsonr", "tibble",
@@ -78,7 +54,6 @@ ledgr_write_strategy_provenance <- function(con, run_id, cfg, created_at_utc = N
   admission <- if (identical(provenance$strategy_type, "functional")) {
     ledgr_get_strategy_admission(cfg$strategy$params$strategy_key)
   }
-  params_json <- cfg$strategy_params_json
   params_hash <- cfg$strategy_params_hash
   schedule_json <- ledgr_strategy_schedule_json(cfg$strategy_schedule)
   schedule_hash <- ledgr_strategy_schedule_hash(cfg$strategy_schedule)
@@ -99,7 +74,6 @@ ledgr_write_strategy_provenance <- function(con, run_id, cfg, created_at_utc = N
       strategy_source_hash,
       strategy_identity_json,
       strategy_source_capture_method,
-      strategy_params_json,
       strategy_params_hash,
       schedule_json,
       schedule_hash,
@@ -108,7 +82,7 @@ ledgr_write_strategy_provenance <- function(con, run_id, cfg, created_at_utc = N
       R_version,
       dependency_versions_json,
       created_at_utc
-    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
     "),
     params = list(
       run_id,
@@ -117,7 +91,6 @@ ledgr_write_strategy_provenance <- function(con, run_id, cfg, created_at_utc = N
       provenance$strategy_source_hash,
       admission$json %||% NA_character_,
       provenance$strategy_source_capture_method,
-      params_json,
       params_hash,
       schedule_json %||% NA_character_,
       schedule_hash %||% NA_character_,

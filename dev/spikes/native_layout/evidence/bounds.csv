@@ -1,0 +1,8 @@
+"parent_id","nodes","depth","declared","actual","within"
+"d16",18,16,1,1,TRUE
+"d17",19,17,1,1,FALSE
+"n65536",65536,1,0,0,TRUE
+"n65537",65537,1,0,0,FALSE
+"oversized",2,0,16777217,2,FALSE
+"short_decl",2,0,2,16777216,FALSE
+"vmax",2,0,16777216,16777216,TRUE

@@ -112,7 +112,7 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
     "run_id", "label", "snapshot_id", "snapshot_hash", "created_at_utc",
     "status", "archived", "archived_at_utc", "archive_reason", "tags",
     "reproducibility_level", "strategy_type", "strategy_source_hash",
-    "strategy_source_capture_method", "strategy_params_json",
+    "strategy_source_capture_method",
     "strategy_params_hash", "schedule_json", "schedule_hash",
     "ledgr_version", "R_version",
     "dependency_versions_json", "config_hash",
@@ -172,7 +172,7 @@ ledgr_run_store_fetch <- function(con, include_archived = FALSE, run_id = NULL, 
     prov_cols <- c(
       "run_id", "reproducibility_level", "strategy_type",
       "strategy_source_hash", "strategy_source_capture_method",
-      "strategy_params_json", "strategy_params_hash", "schedule_json",
+      "strategy_params_hash", "schedule_json",
       "schedule_hash", "ledgr_version",
       "R_version", "dependency_versions_json"
     )
@@ -900,7 +900,7 @@ ledgr_run_list <- function(snapshot, include_archived = FALSE) {
       FALSE
     }, ledgr_schedule_identity_mismatch = function(cnd) TRUE)
   }, logical(1))
-  detail_cols <- c("config_json", "dependency_versions_json", "strategy_params_json")
+  detail_cols <- c("config_json", "dependency_versions_json")
   out <- out[setdiff(names(out), detail_cols)]
   completion <- ledgr_run_completion_info_many(opened$con, out$run_id)
   out$completion_evidence_available <- vapply(
@@ -998,6 +998,8 @@ print.ledgr_run_list <- function(x, ...) {
 #'   DuckDB file in a new R session.
 #' @param run_id Run identifier.
 #' @return A `ledgr_run_info` object. Important fields include `run_id`,
+#'   `params` (verified strategy settings), `config` (including `params`,
+#'   `feature_params` and each feature definition's `params`),
 #'   `status`, `snapshot_id`, `snapshot_hash`, `strategy_source_hash`,
 #'   `strategy_params_hash`, `feature_set_hash`, `risk_chain_hash`, `config_hash`,
 #'   `execution_timing_version`, `execution_timing_convention`,
@@ -1039,6 +1041,11 @@ ledgr_run_info <- function(snapshot, run_id) {
 
   fields <- c("snapshot_source", "snapshot_evidence_invalid")
   info <- ledgr_run_info_from_row(row[setdiff(names(row), fields)], db_path)
+  cfg <- ledgr_json_read_config(info$config_json)
+  info$config <- ledgr_run_parameters(opened$con, run_id, cfg)
+  if (!identical(info$strategy_params_hash, info$config$strategy_params_hash)) ledgr_strategy_mismatch()
+  info$params <- info$config$params
+  info$config_json <- NULL
   info$promotion_context <- ledgr_fetch_promotion_context(opened$con, run_id)
   info[fields] <- as.list(row[fields])
   ledgr_diagnostic_discovery_summary(opened$con, run_id)
@@ -1164,7 +1171,7 @@ ledgr_run_open <- function(snapshot, run_id) {
   row <- DBI::dbGetQuery(
     opened$con,
     paste(
-      "SELECT r.run_id, r.status, r.config_json, p.schedule_json, p.schedule_hash,",
+      "SELECT r.run_id, r.status, r.config_json, p.strategy_params_hash, p.schedule_json, p.schedule_hash,",
       "p.strategy_source, p.strategy_source_hash, p.strategy_identity_json,",
       "p.strategy_type, p.strategy_source_capture_method, p.reproducibility_level,",
       "r.snapshot_id, r.snapshot_hash, r.snapshot_source, r.snapshot_locator,",
@@ -1212,6 +1219,8 @@ ledgr_run_open <- function(snapshot, run_id) {
     )
   }
   record <- ledgr_recorded_source(row, cfg)
+  cfg <- ledgr_run_parameters(opened$con, run_id, cfg)
+  if (!identical(row$strategy_params_hash[[1L]], cfg$strategy_params_hash)) ledgr_strategy_mismatch()
   cfg$db_path <- ledgr_store_path(opened$con)
   cfg$data$snapshot_db_path <- if (record$kind == "external") record$locator else cfg$db_path
   if (is.list(cfg$alias_map_order) && length(cfg$alias_map_order) == 0L) {

@@ -21,7 +21,10 @@
 #'   [ledgr_run()]. A strategy that draws through
 #'   `withr::with_seed(ctx$pulse_seed, ...)` gets the same results for any
 #'   `workers` value. The result and each candidate's provenance record the
-#'   pulse-seed rule as `seed_contract = "ledgr_seed_v2"`.
+#'   draw rules as `candidate_seed_contract = "ledgr_candidate_seed_v1"` and
+#'   `pulse_seed_contract = "ledgr_seed_v2"`. Renaming or reordering candidates
+#'   keeps their seeds. Changing either effective parameter record can change
+#'   the draw. A seed is not a unique identifier.
 #' @param stop_on_error Logical. When `FALSE`, candidate-level execution errors
 #'   are captured as failed rows; when `TRUE`, they are rethrown.
 #' @param workers Whole-number worker count. The default `1` uses the
@@ -133,6 +136,8 @@ ledgr_sweep_window <- function(exp,
                                worker_packages = NULL,
                                compiled_accounting_model = NULL,
                                execution_seed_resolver = NULL,
+                               grid_resolved = NULL,
+                               train_fold = NULL,
                                history_substrate = NULL) {
   window <- ledgr_experiment_window_resolve(exp, window)
   ledgr_sweep_impl(
@@ -147,6 +152,7 @@ ledgr_sweep_window <- function(exp,
     compiled_accounting_model = compiled_accounting_model,
     window = window,
     execution_seed_resolver = execution_seed_resolver,
+    grid_resolved = grid_resolved, train_fold = train_fold,
     history_substrate = history_substrate
   )
 }
@@ -162,6 +168,8 @@ ledgr_sweep_impl <- function(exp,
                              compiled_accounting_model = NULL,
                              window = NULL,
                              execution_seed_resolver = NULL,
+                             grid_resolved = NULL,
+                             train_fold = NULL,
                              history_substrate = NULL) {
   if (!inherits(exp, "ledgr_experiment")) {
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
@@ -277,8 +285,8 @@ ledgr_sweep_impl <- function(exp,
   }
 
   if (is.null(precomputed_features)) {
-    resolved <- ledgr_resolve_feature_candidates(exp, param_grid, stop_on_error = FALSE)
-    unique_defs <- ledgr_precompute_unique_feature_defs(resolved$candidates)
+    resolved <- grid_resolved %||% ledgr_resolve_feature_candidates(exp, param_grid, stop_on_error = FALSE)
+    unique_defs <- resolved$unique_defs
     runtime_projection <- ledgr_projection_from_feature_matrix(
       feature_matrix = ledgr_history_compute_feature_series(
         history_substrate, unique_defs,
@@ -329,6 +337,11 @@ ledgr_sweep_impl <- function(exp,
     cost_model_hash = exp$cost_model_hash %||% NULL,
     risk_chain_hash = exp$risk_chain_hash %||% ledgr_risk_chain_hash(exp$risk_chain %||% ledgr_risk_none())
   )
+  expected_seeds <- ledgr_grid_seeds(seed, resolved$candidate_features, train_fold,
+                                      if (!is.null(train_fold)) "train")
+  if (!is.null(execution_seed_resolver) && !identical(execution_seed_override, expected_seeds)) {
+    ledgr_seed_mismatch()
+  }
   tasks <- ledgr_sweep_candidate_tasks(
     exp = exp,
     param_grid = param_grid,
@@ -342,7 +355,7 @@ ledgr_sweep_impl <- function(exp,
     snapshot_hash = meta$snapshot_hash,
     strategy_hash = strategy_hash,
     compiled_accounting_model = compiled_accounting_model,
-    execution_seed_override = execution_seed_override,
+    execution_seeds = expected_seeds,
     availability_config = availability_config,
     execution_opportunities_posix = execution_opportunities_posix,
     corporate_action_rows = corporate_action_rows
@@ -384,7 +397,8 @@ ledgr_sweep_impl <- function(exp,
   attr(out, "scoring_range") <- list(start = pulses_iso[[1L]], end = pulses_iso[[length(pulses_iso)]])
   attr(out, "universe") <- exp$universe
   attr(out, "master_seed") <- seed
-  attr(out, "seed_contract") <- ledgr_seed_contract_current()
+  attr(out, "candidate_seed_contract") <- ledgr_candidate_seed_contract()
+  attr(out, "pulse_seed_contract") <- ledgr_seed_contract_current()
   attr(out, "evaluation_scope") <- "exploratory"
   attr(out, "strategy_hash") <- strategy_hash
   attr(out, "strategy_identity") <- admission$identity
@@ -409,6 +423,7 @@ ledgr_sweep_impl <- function(exp,
     "unmeasured"
   }
   attr(out, "candidate_features") <- resolved$candidate_features
+  attr(out, "sweep_definitions") <- resolved$definitions
   attr(out, "metric_context") <- metric_context
   attr(out, "metric_context_hash") <- ledgr_metric_context_hash(metric_context)
   attr(out, "metric_context_version") <- as.integer(metric_context$metric_context_version)
@@ -458,7 +473,10 @@ ledgr_sweep_impl <- function(exp,
 #'
 #' @param results A `ledgr_sweep_results` object, a tibble-like object with
 #'   `candidate_id`, `params`, `execution_seed`, and `provenance` columns, or a
-#'   `ledgr_walk_forward_results` object.
+#'   `ledgr_walk_forward_results` object. Keep `feature_params` unless every
+#'   row's provenance verifies an empty feature record. Selection uses the
+#'   current view position. An unknown original `candidate_row` stays absent.
+#'   For walk-forward results, `candidate_row` is the tested fold number.
 #' @param which Candidate selector. A character scalar selects by
 #'   `candidate_id`; an integer-like scalar selects by row position.
 #' @param allow_failed Logical. Failed candidates error by default.
@@ -553,7 +571,8 @@ ledgr_candidate_default_impl <- function(results, which, allow_failed, ...) {
   }
   out <- list(
     candidate_id = as.character(row$candidate_id[[1]]),
-    candidate_row = if ("candidate_row" %in% names(row)) as.integer(row$candidate_row[[1]]) else row_idx,
+    candidate_row = if ("candidate_row" %in% names(row)) as.integer(row$candidate_row[[1]]) else NULL,
+    selected_position = row_idx,
     status = status,
     params = row$params[[1]],
     feature_params = if ("feature_params" %in% names(row)) row$feature_params[[1]] else list(),
@@ -567,6 +586,8 @@ ledgr_candidate_default_impl <- function(results, which, allow_failed, ...) {
   if ("diagnostics" %in% names(row)) out$diagnostics <- row$diagnostics[[1]]
   if ("feature_fingerprints" %in% names(row)) out$feature_fingerprints <- row$feature_fingerprints[[1]]
   ledgr_candidate_strategy_check(out)
+  ledgr_candidate_validate_seed_rule(out)
+  ledgr_validate_selection(out)
   structure(out, class = c("ledgr_sweep_candidate", "list"))
 }
 
@@ -623,6 +644,7 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
     )
   }
   ledgr_candidate_strategy_check(candidate)
+  ledgr_candidate_validate_seed_rule(candidate)
   schedule_identity <- provenance[c(
     "strategy_schedule", "schedule_hash",
     "resolved_schedule", "resolved_schedule_hash"
@@ -680,7 +702,8 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
       seed = list(
         execution_seed = candidate$execution_seed,
         master_seed = provenance$master_seed %||% meta$master_seed %||% NULL,
-        seed_contract = provenance$seed_contract %||% meta$seed_contract %||% NULL
+        candidate_seed_contract = provenance$candidate_seed_contract,
+        pulse_seed_contract = provenance$pulse_seed_contract
       ),
       metric_context = list(
         metric_context_hash = meta$metric_context_hash %||% NULL,
@@ -688,11 +711,6 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
       ),
       execution_assumptions = meta$execution_assumptions %||% NULL
     )
-  # A walk-forward candidate also names its pulse-seed rule; a sweep's
-  # `seed_contract` already is that rule, so its key has no second marker.
-  if (!is.null(provenance$pulse_seed_contract)) {
-    out$seed$pulse_seed_contract <- provenance$pulse_seed_contract
-  }
   if (length(schedule_identity) > 0L) {
     out$strategy_schedule <- schedule_identity
   }
@@ -747,10 +765,9 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
 #' train/test evaluation, pass a candidate selected on the train snapshot to a
 #' test-snapshot experiment and set `require_same_snapshot = FALSE` deliberately.
 #'
-#' Promotion first checks the candidate's pulse-seed rule marker: a sweep
-#' candidate needs `seed_contract = "ledgr_seed_v2"`, a walk-forward candidate
-#' needs `pulse_seed_contract = "ledgr_seed_v2"`. An old or missing marker is
-#' refused with `ledgr_seed_rule_mismatch` before any run is created; re-run
+#' Promotion checks the candidate's two parameter fingerprints, execution seed
+#' and both rule markers (`ledgr_candidate_seed_v1` and `ledgr_seed_v2`).
+#' Stale or missing seed evidence raises `ledgr_seed_rule_mismatch`. Rerun
 #' the sweep or walk-forward session with this ledgr version.
 #'
 #' @section Repeating a promotion:
@@ -835,6 +852,7 @@ ledgr_promote_impl <- function(exp,
   # The candidate's recorded quantity steps replace the experiment's, as its
   # cost model does: a whole-unit candidate promotes in whole units.
   exp$quantity_step <- ledgr_candidate_quantity_step(candidate)
+  ledgr_validate_selection(candidate, exp)
   promoting_identities <- ledgr_promotion_identities(exp)
 
   seed <- candidate$execution_seed
@@ -996,7 +1014,19 @@ ledgr_sweep_params_summary <- function(params, max_bytes = 56L) {
   if (length(params) == 0L) {
     return("{}")
   }
-  text <- as.character(canonical_json(params))
+  # Only inspect a few fields. Never render a vector or recurse into a list.
+  preview <- function(key) {
+    value <- params[[key]]
+    if (is.null(value)) return("NULL")
+    if (is.list(value) || length(value) != 1L || is.object(value)) {
+      return(sprintf("<%s[%d]>", class(value)[1L], length(value)))
+    }
+    if (is.character(value)) return(encodeString(substr(value, 1L, max_bytes + 1L), quote = '"'))
+    as.character(value)
+  }
+  if (length(params) > 5L) return("<truncated; use ledgr_candidate()>")
+  keys <- names(params)
+  text <- paste(paste0(substr(keys, 1L, max_bytes + 1L), "=", vapply(keys, preview, "")), collapse = ", ")
   if (nchar(text, type = "bytes") <= max_bytes) {
     return(text)
   }
@@ -1031,17 +1061,14 @@ ledgr_candidate_sweep_meta <- function(results, is_sweep_results) {
   }
   keys <- c(
     "sweep_id", "snapshot_id", "snapshot_hash", "scoring_range", "universe",
-    "master_seed", "seed_contract", "evaluation_scope", "strategy_hash",
+    "master_seed", "candidate_seed_contract", "pulse_seed_contract", "evaluation_scope", "strategy_hash",
     "strategy_identity", "strategy_name", "strategy_source_capture_method", "strategy_preflight",
     "strategy_schedule", "strategy_schedule_hash",
     "feature_union", "feature_union_hash", "feature_engine_version", "metric_context",
     "metric_context_hash", "metric_context_version", "risk_chain_hash", "risk_plan_json",
     "execution_assumptions"
   )
-  # Optional keys enter the metadata only when the results carry them. A
-  # walk-forward candidate's results carry `pulse_seed_contract`.
-  keys <- c(keys, "pulse_seed_contract")
-  optional_keys <- c("strategy_schedule", "strategy_schedule_hash", "pulse_seed_contract")
+  optional_keys <- c("strategy_schedule", "strategy_schedule_hash")
   keys <- keys[
     !keys %in% optional_keys |
       vapply(keys, function(key) !is.null(attr(results, key, exact = TRUE)), logical(1))
@@ -1286,38 +1313,25 @@ ledgr_sweep_candidate_tasks <- function(exp,
                                         strategy_hash,
                                         history_substrate = NULL,
                                         compiled_accounting_model = NULL,
-                                        execution_seed_override = NULL,
+                                        execution_seeds,
                                         availability_config = NULL,
                                         execution_opportunities_posix = NULL,
                                         corporate_action_rows = NULL) {
   exp_payload <- ledgr_sweep_exp_payload(exp)
   compiled_accounting_model <- ledgr_public_compiled_accounting_model(compiled_accounting_model)
-  execution_seed_override <- ledgr_sweep_validate_execution_seed_override(
-    execution_seed_override,
-    length(param_grid$params)
-  )
   tasks <- vector("list", length(param_grid$params))
   for (i in seq_along(param_grid$params)) {
     label <- param_grid$labels[[i]]
-    candidate_spec <- param_grid$params[[i]]
-    raw_params <- param_grid$identity_params[[i]]
-    params <- ledgr_grid_candidate_strategy_params(candidate_spec)
+    params <- resolved$candidate_features$params[[i]]
     tasks[[i]] <- list(
       index = i,
       exp = exp_payload,
       run_id = label,
       candidate_id = label,
       candidate_row = i,
-      raw_params = raw_params,
       params = params,
-      feature_params = ledgr_grid_candidate_feature_params(candidate_spec),
-      execution_seed = if (!is.null(execution_seed_override)) {
-        execution_seed_override[[i]]
-      } else if (is.null(seed)) {
-        NA_integer_
-      } else {
-        ledgr_derive_seed(seed, list(run_id = label, params = raw_params))
-      },
+      feature_params = resolved$candidate_features$feature_params[[i]],
+      execution_seed = execution_seeds[[i]],
       history_substrate = history_substrate,
       pulses_posix = pulses_posix,
       pulses_iso = pulses_iso,
@@ -1500,7 +1514,7 @@ ledgr_sweep_eval_candidate_task <- function(task, stop_on_error = FALSE) {
       error_msg = feature_row$error_msg[[1]],
       feature_fingerprints = feature_row$feature_fingerprints[[1]],
       risk_chain_hash = task$exp$risk_chain_hash,
-      provenance = ledgr_sweep_provenance(
+      provenance = ledgr_sweep_provenance(feature_row,
         snapshot_hash = task$snapshot_hash,
         strategy_hash = task$strategy_hash,
         strategy_identity = task$exp$strategy_admission$identity,
@@ -1587,7 +1601,7 @@ ledgr_sweep_eval_candidate_task <- function(task, stop_on_error = FALSE) {
           error_msg = conditionMessage(e),
           feature_fingerprints = feature_row$feature_fingerprints[[1]],
           risk_chain_hash = task$exp$risk_chain_hash,
-          provenance = ledgr_sweep_provenance(
+          provenance = ledgr_sweep_provenance(feature_row,
             snapshot_hash = task$snapshot_hash,
             strategy_hash = task$strategy_hash,
             strategy_identity = task$exp$strategy_admission$identity,
@@ -1949,7 +1963,7 @@ ledgr_sweep_run_candidate <- function(exp,
     metrics = summary$metrics,
     feature_fingerprints = feature_fingerprints,
     risk_chain_hash = exp$risk_chain_hash,
-    provenance = ledgr_sweep_provenance(
+    provenance = ledgr_sweep_provenance(candidate_feature_row,
       snapshot_hash = snapshot_hash,
       strategy_hash = strategy_hash,
       strategy_identity = exp$strategy_admission$identity,
@@ -2157,7 +2171,7 @@ ledgr_sweep_row <- function(candidate_id,
   )
 }
 
-ledgr_sweep_provenance <- function(snapshot_hash,
+ledgr_sweep_provenance <- function(feature_row, snapshot_hash,
                                    strategy_hash,
                                    strategy_identity,
                                    feature_set_hash,
@@ -2181,7 +2195,10 @@ ledgr_sweep_provenance <- function(snapshot_hash,
     alias_map_hash = alias_map_hash,
     alias_map_version = alias_map_version,
     master_seed = master_seed,
-    seed_contract = ledgr_seed_contract_current(),
+    candidate_seed_contract = ledgr_candidate_seed_contract(),
+    pulse_seed_contract = ledgr_seed_contract_current(),
+    params_hash = feature_row$params_hash[[1L]],
+    feature_params_hash = feature_row$feature_params_hash[[1L]],
     evaluation_scope = "exploratory"
   )
   if (!is.null(cost_model_hash)) out$cost_model_hash <- cost_model_hash

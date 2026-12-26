@@ -99,16 +99,25 @@ ledgr_current_schema_definition <- function() {
         "run_id VARCHAR PRIMARY KEY,",
         "promotion_context_version VARCHAR NOT NULL,",
         "\"source\" VARCHAR NOT NULL, promoted_at_utc TIMESTAMP NOT NULL,",
-        "note VARCHAR, selected_candidate_json VARCHAR NOT NULL,",
-        "source_sweep_json VARCHAR NOT NULL,",
-        "candidate_summary_json VARCHAR NOT NULL)"
+        "note VARCHAR, selected_position INTEGER NOT NULL,",
+        "source_sweep_json VARCHAR NOT NULL, member_count INTEGER NOT NULL)"
+      ),
+      run_promotion_members = sql(
+        "CREATE TABLE run_promotion_members(",
+        "run_id VARCHAR, member INTEGER, candidate_row INTEGER,",
+        "strategy_hash VARCHAR NOT NULL, feature_hash VARCHAR NOT NULL, summary_json VARCHAR NOT NULL,",
+        "session_id VARCHAR, fold_id VARCHAR, fold_seq INTEGER,",
+        "train_candidate_key VARCHAR, test_candidate_key VARCHAR, test_run_id VARCHAR,",
+        "selection_metric VARCHAR, selected_train_metric_value DOUBLE, selected_test_metric_value DOUBLE,",
+        "selection_rationale VARCHAR, selection_source VARCHAR, selection_source_fold_seq INTEGER,",
+        "PRIMARY KEY(run_id, member))"
       ),
       run_provenance = sql(
         "CREATE TABLE run_provenance(",
         "run_id VARCHAR PRIMARY KEY, strategy_type VARCHAR,",
         "strategy_source VARCHAR, strategy_source_hash VARCHAR, strategy_identity_json VARCHAR,",
         "strategy_source_capture_method VARCHAR,",
-        "strategy_params_json VARCHAR, strategy_params_hash VARCHAR,",
+        "strategy_params_hash VARCHAR,",
         "schedule_json VARCHAR, schedule_hash VARCHAR,",
         "reproducibility_level VARCHAR, ledgr_version VARCHAR,",
         "R_version VARCHAR, dependency_versions_json VARCHAR,",
@@ -126,6 +135,29 @@ ledgr_current_schema_definition <- function() {
         "run_id VARCHAR, tag VARCHAR, created_at_utc TIMESTAMP NOT NULL,",
         "PRIMARY KEY(run_id, tag))"
       ),
+      parameter_owners = sql(
+        "CREATE TABLE parameter_owners(",
+        "owner_kind VARCHAR, parent_id VARCHAR, member INTEGER, role VARCHAR,",
+        "fingerprint VARCHAR NOT NULL, node_count INTEGER NOT NULL,",
+        "element_count INTEGER NOT NULL, binding VARCHAR NOT NULL,",
+        "PRIMARY KEY(owner_kind, parent_id, member, role))"
+      ),
+      parameter_nodes = sql(
+        "CREATE TABLE parameter_nodes(",
+        "owner_kind VARCHAR, parent_id VARCHAR, member INTEGER, role VARCHAR,",
+        "node INTEGER, parent_node INTEGER NOT NULL, sibling INTEGER NOT NULL,",
+        "kind VARCHAR NOT NULL, backing VARCHAR, size INTEGER NOT NULL,",
+        "named BOOLEAN NOT NULL, labels VARCHAR[], levels VARCHAR[],",
+        "flags BOOLEAN[], ints INTEGER[], doubles DOUBLE[], strings VARCHAR[],",
+        "PRIMARY KEY(owner_kind, parent_id, member, role, node))"
+      ),
+      sweep_parameter_map = sql(
+        "CREATE TABLE sweep_parameter_map(",
+        "sweep_id VARCHAR, map_position INTEGER, candidate_row INTEGER NOT NULL,",
+        "label VARCHAR NOT NULL, strategy_hash VARCHAR NOT NULL, feature_hash VARCHAR NOT NULL,",
+        "resolution VARCHAR NOT NULL, definition_links INTEGER[] NOT NULL,",
+        "PRIMARY KEY(sweep_id, map_position))"
+      ),
       sweeps = sql(
         "CREATE TABLE sweeps(",
         "sweep_id VARCHAR PRIMARY KEY, snapshot_id VARCHAR NOT NULL,",
@@ -142,8 +174,10 @@ ledgr_current_schema_definition <- function() {
         "execution_assumptions_json VARCHAR NOT NULL,",
         "feature_union_hash VARCHAR NOT NULL,",
         "feature_engine_version VARCHAR NOT NULL,",
-        "candidate_features_json VARCHAR NOT NULL, grid_json VARCHAR NOT NULL,",
-        "scoring_start_utc TIMESTAMP NOT NULL, scoring_end_utc TIMESTAMP NOT NULL)"
+        "candidate_features_json VARCHAR NOT NULL, master_seed INTEGER,",
+        "candidate_seed_contract VARCHAR NOT NULL, pulse_seed_contract VARCHAR NOT NULL,",
+        "scoring_start_utc TIMESTAMP NOT NULL, scoring_end_utc TIMESTAMP NOT NULL,",
+        "map_count INTEGER, map_digest VARCHAR, saved_count INTEGER, saved_digest VARCHAR)"
       ),
       sweep_candidates = sql(
         "CREATE TABLE sweep_candidates(",
@@ -154,13 +188,12 @@ ledgr_current_schema_definition <- function() {
         "annualized_return DOUBLE, volatility DOUBLE, sharpe_ratio DOUBLE,",
         "max_drawdown DOUBLE, n_trades INTEGER, win_rate DOUBLE,",
         "avg_trade DOUBLE, time_in_market DOUBLE, execution_seed INTEGER,",
-        "error_class VARCHAR, error_msg VARCHAR, params_json VARCHAR NOT NULL,",
-        "feature_params_json VARCHAR NOT NULL, warnings_json VARCHAR NOT NULL,",
-        "feature_set_hash VARCHAR NOT NULL,",
+        "error_class VARCHAR, error_msg VARCHAR, warnings_json VARCHAR NOT NULL,",
+        "feature_set_hash VARCHAR,",
         "feature_fingerprints_json VARCHAR NOT NULL,",
         "provenance_json VARCHAR NOT NULL, cost_model_hash VARCHAR NOT NULL,",
         "metric_context_hash VARCHAR NOT NULL, risk_chain_hash VARCHAR,",
-        "risk_plan_json VARCHAR,",
+        "risk_plan_json VARCHAR, saved_position INTEGER, map_position INTEGER,",
         "CHECK((status IN ('DONE', 'INCOMPLETE', 'FAILED'))),",
         "PRIMARY KEY(sweep_id, candidate_row),",
         "UNIQUE(sweep_id, candidate_id))"
@@ -216,7 +249,7 @@ ledgr_current_schema_definition <- function() {
         "session_id VARCHAR, fold_id VARCHAR NOT NULL, fold_seq INTEGER,",
         "candidate_key VARCHAR, candidate_label VARCHAR,",
         "params_hash VARCHAR NOT NULL, feature_params_hash VARCHAR NOT NULL,",
-        "feature_set_hash VARCHAR NOT NULL, alias_map_hash VARCHAR NOT NULL,",
+        "feature_set_hash VARCHAR, alias_map_hash VARCHAR NOT NULL,",
         "metric_context_hash VARCHAR NOT NULL, cost_model_hash VARCHAR NOT NULL,",
         "risk_chain_hash VARCHAR NOT NULL, \"window\" VARCHAR,",
         "metric_name VARCHAR, metric_value DOUBLE, n_trades INTEGER,",

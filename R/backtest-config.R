@@ -184,8 +184,6 @@ ledgr_config <- function(snapshot,
   cost_identity <- ledgr_config_cost_identity(cost_model_hash, cost_plan_json)
   risk_identity <- ledgr_config_risk_identity(risk_chain_hash, risk_plan_json)
 
-  strategy_params_info <- ledgr_strategy_params_info(strategy_params)
-  feature_params_info <- ledgr_strategy_params_info(feature_params)
   alias_map_info <- ledgr_alias_map_storage(alias_map, identity_map = alias_identity_map)
   strat <- ledgr_strategy_spec(strategy, admission)
   if (!is.null(strat$strategy_schedule) && !isTRUE(availability$active)) {
@@ -244,12 +242,14 @@ ledgr_config <- function(snapshot,
     features = if (length(features) > 0) {
       defs <- lapply(features, function(feat) {
         if (inherits(feat, "ledgr_indicator")) {
+          params_hash <- ledgr_parameter_hash(feat$params, "indicator")
           def <- list(
             id = feat$id,
             params = feat$params,
+            params_hash = params_hash,
             requires_bars = feat$requires_bars,
             stable_after = feat$stable_after,
-            fingerprint = ledgr_indicator_fingerprint(feat)
+            fingerprint = ledgr_indicator_fingerprint(feat, params_hash)
           )
           if (isTRUE(availability$active)) {
             # Only calculation-affecting declarations enter the stored
@@ -286,12 +286,10 @@ ledgr_config <- function(snapshot,
       params = strat$params,
       provenance = strat$provenance
     ),
-    strategy_params = strategy_params_info$value,
-    strategy_params_json = strategy_params_info$json,
-    strategy_params_hash = strategy_params_info$hash,
-    feature_params = feature_params_info$value,
-    feature_params_json = feature_params_info$json,
-    feature_params_hash = feature_params_info$hash,
+    params = strategy_params,
+    strategy_params_hash = ledgr_parameter_hash(strategy_params, "strategy"),
+    feature_params = feature_params,
+    feature_params_hash = ledgr_parameter_hash(feature_params, "feature"),
     alias_map_json = alias_map_info$alias_map_json,
     alias_map_hash = alias_map_info$alias_map_hash,
     alias_map_version = alias_map_info$alias_map_version,

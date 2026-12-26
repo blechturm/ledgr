@@ -755,8 +755,8 @@ list(
   source = promotion$source,
   selected_candidate = promotion$selected_candidate$candidate_id,
   selected_candidate_row = promotion$selected_candidate$candidate_row,
-  strategy_params_json = promotion$selected_candidate$params_json,
-  feature_params_json = promotion$selected_candidate$feature_params_json,
+  strategy_params = promotion$selected_candidate$params,
+  feature_params = promotion$selected_candidate$feature_params,
   note = promotion$note
 )
 

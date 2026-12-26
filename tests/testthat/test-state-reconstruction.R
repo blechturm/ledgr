@@ -1,5 +1,7 @@
 # contracts.md#contract-result-reconstruction
 # Snapshot-backed reconstruction checked against literal quantities and cash.
+# Catalogue reference: fixtures/persistence-current-format/schema-current-golden-rows.csv
+# (independent table names, see PROVENANCE.md alongside the fixture).
 
 test_that("public reconstruction rebuilds exact bar-native cash positions P&L and equity", {
   bt <- result_backtest(list(A = c(10, 12, 14)), function(ctx, params) c(A = 2))
@@ -153,6 +155,10 @@ test_that("a caller's catalogue, aliases and temporary tables cannot redirect a 
   ledgr::ledgr_snapshot_close(second)
   ledgr:::ledgr_run_config(other_cfg, run_id = "other", history_substrate = other_substrate,
     snapshot_source = second$db_path)
+  golden <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden-rows.csv"),
+    colClasses = c("integer", rep("character", 3), "integer", "character", "character"),
+    na.strings = character(), check.names = FALSE)
+  expected_tables <- golden$object[golden$dimension == "table"]
   for (split in c(FALSE, TRUE)) {
     local({
       db <- if (split) cfg$db_path else path
@@ -162,7 +168,7 @@ test_that("a caller's catalogue, aliases and temporary tables cannot redirect a 
       catalog <- DBI::dbGetQuery(con, "SELECT current_database() db")$db
       prefix <- paste0(DBI::dbQuoteIdentifier(con, catalog), ".main.")
       tables <- DBI::dbGetQuery(con, "SELECT table_name FROM duckdb_tables() WHERE NOT internal")$table_name
-      expect_length(tables, 36L)
+      expect_identical(sort(tables), sort(expected_tables))
       for (table in tables) {
         DBI::dbExecute(con, paste("CREATE TEMP TABLE", table, "AS SELECT 73 AS sentinel"))
         expect_equal(DBI::dbGetQuery(con, paste("SELECT * FROM", table))$sentinel, 73)
@@ -614,8 +620,13 @@ test_that("publication preserves array types in custom indicators on both entry 
     DBI::dbExecute(con, "UPDATE runs SET status = 'FAILED'")
     DBI::dbExecute(con, "DELETE FROM equity_curve")
     if (entry == "damaged") {
-      DBI::dbExecute(con, "UPDATE runs SET config_json = replace(config_json, '[1,2.5]', '[1.0,2.5]')")
-      expect_error(ledgr::ledgr_state_reconstruct("indicator", con), class = "ledgr_run_hash_mismatch")
+      expect_equal(DBI::dbExecute(con, paste(
+        "UPDATE parameter_nodes SET kind='double', doubles=[1.0], ints=NULL",
+        "WHERE owner_kind='run_indicator' AND kind='integer' AND ints=[1]",
+        "AND parent_node IN (SELECT node FROM parameter_nodes",
+        "WHERE owner_kind='run_indicator' AND kind='list' AND node>1)"
+      )), 1)
+      expect_error(ledgr::ledgr_state_reconstruct("indicator", con), class = "ledgr_parameter_evidence_invalid")
       expect_identical(DBI::dbReadTable(con, "runs")$status, "FAILED")
     } else {
       if (entry == "live") close(run()) else ledgr::ledgr_state_reconstruct("indicator", con)

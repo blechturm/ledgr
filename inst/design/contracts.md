@@ -465,10 +465,20 @@ On every eligible initial scheduled-skip view, debug compares the full-path and 
 <a id="contract-execution-walk-forward-folds"></a>
 ### Walk-Forward Fold Lifecycle
 Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
+- Before open, by-ID inspection or extraction, every recorded test requires
+  a single test evaluation, the selected train evaluation and a linked run
+  with the same two parameter fingerprints. This includes failed scoring
+  after execution. DONE and PARTIAL selections require all three even
+  when scores were removed. Refuse inconsistent links with
+  `ledgr_walk_forward_evidence_invalid`. Failed invocations may have only
+  training scores and an intended run ID. Never extract a failed fold.
 - No selection (Cut 10, LDG-2974). `ledgr_walk_forward(no_selection = )`
   decides what a fold does when no training candidate has a finite, `DONE`
   selection metric. Under the default `"previous"` the fold runs its test
-  window with the parameters most recently selected from a training window;
+  window with the strategy and feature records last selected in training.
+  Both admitted fingerprints must match one current candidate. No match
+  fails the fold. More than one match is an internal error. The test uses
+  this fold's calendar and test seed. For a previous selection,
   its `selected_candidate_key` is this fold's train key for those parameters,
   and its train selection metric is reported as `NA` in degradation, selected
   rows and candidate provenance while the stored train score row is unchanged.
@@ -784,7 +794,7 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   risk controls, cost estimation, or automatic candidate selection. Those
   remain separate future layers or RFC topics.
 - Risk-enabled sweep rows expose `risk_chain_hash`, and row-level provenance
-  carries `risk_plan_json`. Saved sweep schema 8 stores `risk_chain_hash` and
+  carries `risk_plan_json`. Saved sweep schema 9 stores `risk_chain_hash` and
   `risk_plan_json` on `sweeps` and `sweep_candidates`; any other saved-sweep
   schema value refuses with `ledgr_sweep_schema_incompatible`.
   Promotion must preserve the selected candidate's risk identity and re-execute
@@ -822,12 +832,14 @@ Accepted change pending:
   `config_hash` identifies the logical execution config after removing
   store-local and run-local fields such as DuckDB paths, `run_id`, and
   declaration-order diagnostics. Every run records `identity_rule_version`.
-  Under identity rule 7 the config carries the sealed
+  Under identity rule 8 the config carries the sealed
   `data.snapshot_hash` and `config_hash` drops the store-local
   `data.snapshot_id`, so identical content sealed under two snapshot IDs gives
   equal identity and different content under one reused ID does not; the
   walk-forward `experiment_hash` and `session_id` follow, and each session
-  records the rule in its `meta_json`. Rule 7 carries rule 6's fields and
+  records the rule in its `meta_json`. Rule 8 binds the typed parameters
+  of each role and indicator through the [native rules](#contract-native-parameter-identity).
+  It preserves rule 7, which carries rule 6's execution fields and
   means exact-price execution (see
   [the cost-model rules](#contract-execution-cost-model)): for the same
   snapshot, cost plan and sizing, a rule-7 identity is not a rule-6 identity.
@@ -849,16 +861,16 @@ Accepted change pending:
   `config_hash`, the walk-forward `experiment_hash` and `session_id`, and
   identities derived from them changed; snapshot, feature, cost, risk and
   policy identities were unchanged (LR-12,
-  LR-20), and rule 7 keeps all of that. A config that still carries a retired `engine` field refuses with
+  LR-20), and rules 7 and 8 keep all of that. A config that still carries a retired `engine` field refuses with
   `ledgr_invalid_config`, and a retired key in `engine.control` with
   `ledgr_retired_control`; neither is dropped silently. Declared and assumed
   price bases remain distinct; worker and resource controls are excluded.
-  Every config and session carries identity rule 7 as the exact integer
-  `7L`; a missing, differently typed or different rule is refused rather
+  Every config and session carries identity rule 8 as the exact integer
+  `8L`; a missing, differently typed or different rule is refused rather
   than coerced, inferred or migrated.
   `feature_set_hash` identifies resolved
   concrete feature definitions by feature fingerprints. `feature_params_hash`
-  identifies user-supplied feature parameter values. `alias_map_hash`
+  identifies effective feature parameter values. `alias_map_hash`
   identifies alias declarations and must not change solely because a
   parameterized feature declaration resolves to a different concrete parameter
   value; that concrete identity belongs in `feature_set_hash`.
@@ -887,7 +899,7 @@ Accepted change pending:
   `ledgr_invalid_quantity_step_policy`; nothing is repaired. The codec's
   version `ledgr_quantity_step_rule_version` is a store-format binding, so
   a store written without it refuses through the opener with
-  `ledgr_store_rebuild_required`; identity rule 7 is unchanged.
+  `ledgr_store_rebuild_required`; the quantity-step change itself did not bump execution identity.
 
 <a id="contract-execution-preflight"></a>
 ### Strategy Preflight
@@ -993,9 +1005,9 @@ Accepted change pending:
   snapshot and config.
 - Row-level `provenance` is compact lineage, not full durable run provenance.
   Its structure is versioned by
-  `provenance_version = "ledgr_provenance_v3"` and includes snapshot hash,
+  `provenance_version = "ledgr_provenance_v4"` and includes snapshot hash,
   the effective `strategy_hash`, compact component hashes, feature-set
-  hash, master seed, seed contract, and
+  hash, both parameter fingerprints, master seed, both seed rules and
   evaluation scope. For scheduled candidates it additionally carries the
   authored declaration and candidate-resolved schedule with distinct hashes.
 - `ledgr_candidate()` is the canonical extraction helper for a promotion-ready
@@ -1019,7 +1031,7 @@ Accepted change pending:
   required only by the selection does not block promotion.
 - Runs created through `ledgr_promote()` store durable selection-audit metadata
   in `run_promotion_context` with
-  `promotion_context_version = "ledgr_promotion_v4"`. Promotion context records
+  `promotion_context_version = "ledgr_promotion_v5"`. Promotion context records
   the selected candidate, `sweep_id`, source sweep metadata, user note, and the
   compact selection-view summary passed to `ledgr_candidate()`. Version 2 adds
   `identity_check` (Cut 12 LDG-3005): the candidate's strategy, feature-set,
@@ -1041,6 +1053,17 @@ Accepted change pending:
   with no completion and no audit can earn its first audit on successful
   restart after matching admission. Never backfill an audit after a failed
   write. Selection evidence stays outside economic identity.
+- Version 5 stores one ordered view with one typed parameter pair per
+  member. `selected_position` identifies its selected member. Retain
+  `candidate_row` only if recorded. For walk-forward results it identifies
+  the tested fold (`fold_seq`), never a training grid position. The
+  extracted view has one member. Detached views may omit `feature_params`
+  only if every member proves an empty record. Before execution verify
+  the selected object, its row, all view pairs and their draw coordinates.
+  The promoting experiment must admit the same effective pair.
+  Walk-forward selection keys, rationale, source, source fold and criterion
+  travel with the audit. Missing training and test scores stay missing
+  doubles. The promoted run executes its own calendar with the test seed.
 - Promotion context is written only after the committed run succeeds. If the
   promotion-context write fails, ledgr warns and returns the committed run; it
   must not roll back a successful run.
@@ -1859,7 +1882,7 @@ Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-
   A matching completed ID preserves them. Opening stored results needs
   neither provider nor strategy. The rows establish preparation, not which
   values a strategy read. They contain no per-pulse values or display text.
-- Experiment-store schema 132 is the sole current store schema. It binds
+- Experiment-store schema 133 is the sole current store schema. It binds
   snapshot hash rule 5 and diagnostic codec rule 2. It retains
   the accounting event JSON envelope with the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
@@ -1877,7 +1900,7 @@ Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-
   corporate-action provenance distinguishes assumed from evidenced knowledge
   (Cut 17 LDG-3085). Neither `runs` nor `run_telemetry` has an
   `execution_mode` column (LR-12). Saved sweeps persist both scoring bounds.
-  Schema 131 and earlier stores are older stores. One opener and
+  Schema 132 and earlier stores are older stores. One opener and
   one gate compare its version and canonical format fingerprint before any
   package-owned persistent read or write. `mode = "create"` may initialize an
   empty file transactionally with the marker written last; every non-empty
@@ -1979,7 +2002,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 ### Completion And Resume Evidence
 Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Sweep-candidate and walk-forward score evidence carries nullable canonical
-  `completion_json` and admits `INCOMPLETE` on those rows. Saved-sweep schema 8
+  `completion_json` and admits `INCOMPLETE` on those rows. Saved-sweep schema 9
   and candidate, sweep, run, and walk-forward identity formats remain
   distinct.
 - Availability-aware `DONE` and `INCOMPLETE` completion rows are terminal
@@ -2177,6 +2200,125 @@ Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-
   identity hashes. Archive is non-destructive and idempotent.
 - Run comparison, run tags, and strategy-source recovery are available. Hard
   delete is not available and must not be documented as such.
+
+<a id="contract-native-parameter-identity"></a>
+### Native Parameter Identity
+
+Schema 133 binds parameter value, identity encoding and candidate seed
+rule 1. Run identity, feature preparation, sweep persistence, grid identity
+and candidate draws use the constructed records. Pulse draws retain rule 2.
+
+- Parameter rule 1 implements [construction and direct capture equality](rfc/rfc_native_representation_v0_2_3_synthesis.md#31-admission-and-construction--q1).
+  Count the root and NULL children toward 65,536 nodes. Sum atomic leaf
+  lengths through 16,777,216 elements. Bound the total number of factor
+  levels separately at 16,777,216 per record. List depth starts at zero and ends
+  at 16. Rebuild names and levels separately. Root keys sort by unsigned
+  UTF-8 bytes. Convert declared Latin-1 as R does. Reject bytes 81, 8d, 8f,
+  90 and 9d (hex) in that encoding because their translation varies across
+  platforms. Captured data is a value, so a captured list keeps its order.
+- Before calling research code, construct strategy, feature and direct
+  indicator arguments as records. Both indicator callbacks receive the
+  same sorted settings. Keep nested order, type, names and signed zero.
+  Keep all strategy fields unchanged after construction. A schedule or
+  risk rule strips a scalar name only on its own copy. In the feature
+  record strip that name only on keys used exclusively by registered
+  scalar constructors. Unused fields remain. A factory reads the strategy
+  record. Reject invalid arguments and direct data captures before
+  calculation, dispatch or registration, preserving the condition and path.
+  An indicator capture must already have the observable constructed value.
+  Static code signatures and constructor-owned data identities stay distinct.
+- Config rule 8 binds the role fingerprints, including definition settings.
+  Resolved bundle IDs use the first eight hex digits of the rule 1
+  `ledgr.bundle` envelope over constructor and resolved arguments.
+  Literal alias arguments preserve type. Precompute checks the effective
+  pair for each label and checks the resolved definitions separately.
+  On run conflict `ledgr_run_hash_mismatch` gives differing parameter
+  paths and kinds without values. Repeated sibling names use ordinals.
+- Encoding rule 1 pins the [XDR v2 body](rfc/rfc_native_representation_v0_2_3_synthesis.md#32-private-writer--q2)
+  after the 14-byte header. Hash it with SHA-256. Check the digest interface
+  and independent vectors before the first identity use in each process.
+  Refuse an unsupported writer. Never persist the serialized object.
+  The parameter envelope is an unnamed list of `"ledgr.parameter"`, `1L`,
+  one of `"strategy"`, `"feature"`, `"indicator"` or `"capture"`, and the
+  constructed value.
+- [Candidate seed rule 1](rfc/rfc_native_representation_v0_2_3_synthesis.md#35-draws-duplicates-and-replay--q4)
+  takes the normalized master seed and the two raw fingerprints. Preserve
+  both NULL slots on sweeps. Unseeded candidates keep a missing integer.
+  The parent owns derivation. No rule here changes pulse draws.
+
+<a id="contract-native-parameter-storage"></a>
+### Native Parameter Storage
+
+The private storage boundary implements [native Section 3.4](rfc/rfc_native_representation_v0_2_3_synthesis.md#34-parameter-relation--q3).
+Run, sweep and promotion owners are live. Intermediate stores remain disposable.
+
+- Within the owning transaction, write one header per owner kind, parent
+  ID, member ordinal and role to `parameter_owners`. Bind that key, the
+  expected fingerprint and both counts under `ledgr.parameter_owner` rule 1.
+  Store one typed row per node in `parameter_nodes`, including empty roots.
+  A run owns its test inputs. A definition can serve several candidates.
+  Neither folds nor aliases own extra copies.
+- Read only requested keys in the run catalogue. In one consistent read,
+  check headers and actual node, label, level and payload sizes in SQL
+  before fetching values. Check the six structural rules before rebuilding
+  through the constructor. Match both the header and the parent's expected
+  fingerprint. Refuse missing or corrupt evidence with
+  `ledgr_parameter_evidence_invalid` and the applicable integrity class.
+  Never infer empty settings, evaluate code or repair the store on read.
+- Commit the admitted map and requested result order separately on
+  `sweeps` before projection. Each has a count and a rule 1 digest under
+  `ledgr.sweep_map` or `ledgr.sweep_saved`. Bind positions, original rows,
+  labels, both fingerprints, resolution, declarations and ordered definition links for
+  the map. Bind positions, map links, IDs, both fingerprints and seeds for
+  the saved view. Verify both orders and memberships before returning
+  results. A mapping-only candidate owns both inputs.
+
+<a id="contract-native-sweep-inputs"></a>
+### Native Sweep Inputs
+
+- Generate labels from the first twelve lowercase hexadecimal digits of
+  the encoding-rule-1 hash of `list("ledgr.grid_label", 1L, role, record)`
+  after construction, before experiment-specific scalar normalization.
+  Retain explicit labels. An omitted or NULL named side is an empty record.
+  Rectangular inputs retain the stricter candidate evidence rules.
+- The parent constructs both effective records and checks their fingerprint
+  pairs. A matching pair requires equal values, including signed zero.
+  Refuse duplicates with `ledgr_duplicate_effective_candidate` naming both
+  rows. Unequal values under equal fingerprints are an internal error.
+  Complete factory admission before candidate work or writes. An invalid
+  parameter or capture aborts the grid regardless of continue-on-error.
+  Precompute also checks label alignment and the resolved definitions.
+- Candidate rule 1 binds scope, master seed and the pair. Walk-forward also
+  binds fold sequence and train or test role. Grid v2 hashes the radix-sorted
+  fixed-width hexadecimal pairs. Labels, row order and other execution
+  choices stay outside draw identity. Workers receive the actual seed.
+- Saved sweep 9 stores each effective pair under its complete map position.
+  Qualify definition ordinals by sweep. Separate sweeps may use the same
+  concrete ID with different settings. Within a sweep, share a definition
+  across aliases and refuse distinct definitions with the same concrete ID.
+  Retain the full map on subsetting, including omitted rows.
+  Bind to the original candidate row, check saved positions before sorting,
+  then return saved rows in ascending original order. Public open reads
+  data only. It never needs a factory.
+- Only a failed resolution with its diagnostics may lack a feature-set
+  hash. Preserve both input records and both hashes in that case. Resolved
+  empty sets and failures after resolution retain their feature-set hash.
+
+<a id="contract-native-run-parameters"></a>
+### Native Run Parameters
+
+- Register both run roots and every definition in stored order with the
+  run and its provenance in one transaction. The residual config contains
+  their fingerprints only. Attempt cleanup preserves this evidence.
+  Verify it on repeat, restart and publication repair. Check the typed
+  strategy-state declaration directly and check residual bytes separately.
+- Live and reopened configs expose `params`, `feature_params` and
+  `features$defs[[i]]$params`. `ledgr_run_info()` returns the verified
+  `config` and `params`. Listings skip payloads. Strategy extraction reads
+  just its role. A linked test obtains both roots from the recorded run,
+  including on a copied store. No read invokes a strategy. An unreadable
+  stored string retains the driver error as its cause. Other driver failures
+  propagate unchanged.
 
 ## Canonical JSON Contract
 
@@ -2647,18 +2789,14 @@ standard method dispatch keep their existing rules.
   do not depend on the platform, and reads it by index; there is no per-pulse
   hashing. The rule passes bounded empirical checks; it is not a claim of
   independent streams, and two pulses can share a seed.
-- Walk-forward session v2 records an independent strategy digest and both
+- Walk-forward session v3 records an independent strategy digest and both
   seed markers, including when unseeded. Verify them before evaluation
-  and verify linked test runs on reopen and extraction. Candidate seed v2
-  uses only master seed, fold sequence, train or test role and the two
-  canonical parameter hashes. Candidate v3 still binds the actual seed,
-  strategy and execution assumptions. Code or cost changes alone do not
-  move the draw. Ordinary sweep and promotion seeds are unchanged.
-- The rule is versioned by one constant, `ledgr_pulse_seed_rule_version = 2`.
-  It is recorded as `seed_contract = "ledgr_seed_v2"` on sweep results and
-  sweep candidates, as `pulse_seed_contract = "ledgr_seed_v2"` on walk-forward
-  results and walk-forward candidates (whose `seed_contract` keeps naming the
-  candidate-seed derivation, `ledgr_walk_forward_seed_v2`), and as
+  and verify linked test runs on reopen and extraction. Candidate v4
+  binds the actual seed, strategy and execution assumptions.
+- Both scopes record `candidate_seed_contract = "ledgr_candidate_seed_v1"`
+  and `pulse_seed_contract = "ledgr_seed_v2"` on results and in candidate
+  provenance. Their rule constants enter the store fingerprint separately.
+  The pulse rule is recorded as
   `engine.pulse_seed_rule = 2` in a seeded run configuration. An unseeded
   configuration carries no rule field. The constant is part of the
   experiment-store format fingerprint. Changing the rule bumps the constant.
@@ -2707,11 +2845,9 @@ standard method dispatch keep their existing rules.
     and is not preserved: after a ledgr call, a caller using
     `normal.kind = "Box-Muller"` with an odd number of normals drawn can get a
     different next `rnorm()` value than an untouched session.
-- Candidate validation: `ledgr_promote()` checks the candidate's pulse-seed
-  rule marker before any snapshot hold or run is created. A sweep candidate
-  needs `seed_contract = "ledgr_seed_v2"`. A walk-forward candidate, seeded or
-  not, needs `seed_contract = "ledgr_walk_forward_seed_v2"` and
-  `pulse_seed_contract = "ledgr_seed_v2"`, copied from its results object. An
+- Before a snapshot hold or run, `ledgr_promote()` verifies the two seed
+  markers, parameter fingerprints and actual seed, even for detached rows.
+  Both markers are mandatory on seeded and unseeded candidates. An
   old or missing marker is refused with `ledgr_seed_rule_mismatch` (also
   `ledgr_invalid_args`); re-run the sweep or walk-forward session. A seeded run
   configuration whose `engine.pulse_seed_rule` is not 2 is refused with
@@ -2738,7 +2874,7 @@ standard method dispatch keep their existing rules.
   of recovered code. Admission requires an exact source
   round trip except for source locations. Pass lossy literals via `params`.
 - Registration writes run and strategy evidence atomically. The registry,
-  config strategy key, candidate provenance, reproduction key v3, promotion
+  config strategy key, candidate provenance, reproduction key v4, promotion
   and walk-forward use the effective digest. Run and saved sweep parents
   each store one readable definition and identity record. Rows carry compact
   components and digest. Verify those independently and against the parent
@@ -3145,7 +3281,7 @@ standard method dispatch keep their existing rules.
   constructor-owned captured values through `params$data_hash`; public source or
   adapter labels do not authorize that private route.
 - Bar-native indicator fingerprints omit declared-session history
-  declarations. Under identity rule 7, as under rules 5 and 6, a declared-session feature fingerprint binds the bar-native
+  declarations. Under identity rule 8, as under rules 5 through 7, a declared-session feature fingerprint binds the bar-native
   fingerprint (functions, captures, `id`, `requires_bars`, `stable_after` and
   `params`, which carry the TTR version and algorithm arguments) together with
   the history class, gap behavior, required fields, input-carry family,

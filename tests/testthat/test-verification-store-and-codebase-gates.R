@@ -3,29 +3,29 @@
 # radix JSON. Source censuses retired by the plain-suite synthesis Section 8.
 
 test_that("store fingerprint membership is exact and serialization uses radix order", {
-  keys <- c("availability_execution_timing_rule", "business_objective_schema", "canonical_json_rule",
+  keys <- c("availability_execution_timing_rule", "business_objective_schema", "candidate_seed_rule", "canonical_json_rule",
     "corporate_action_policy_schema", "cost_schema", "diagnostic_codec_rule", "experiment_store_schema",
     "fact_schema", "feature_history_rule", "fold_list_schema", "fold_schema", "history_axis_rule",
-    "history_cutoff_rule", "history_policy_schema", "history_treatment_rule", "identity_rule",
-    "objective_criterion_schema", "pulse_seed_rule", "quantity_step_rule", "risk_schema", "saved_sweep_schema",
+    "history_cutoff_rule", "history_policy_schema", "history_treatment_rule", "identity_encoding_rule", "identity_rule",
+    "objective_criterion_schema", "parameter_value_rule", "pulse_seed_rule", "quantity_step_rule", "risk_schema", "saved_sweep_schema",
     "selection_rule_schema", "signal_mapping_rule",
     "sizing_evidence_rule", "snapshot_content_hash_rule", "strategy_binding_rule",
     "strategy_identity_rule", "strategy_state_rule", "sweep_filter_schema",
     "sweep_retention_schema", "timing_schema", "universe_rule_schema", "valuation_policy_schema",
     "walk_forward_candidate_schema", "walk_forward_schema")
   keys <- paste0("ledgr_", keys, "_version")
-  expected_types <- stats::setNames(rep("integer", 35), keys)
-  expected_types[c(10, 11, 22, 34, 35)] <- "character"
-  values <- c(2, 1, 1, 2, 1, 2, 132, 1, 1, '"v2"', '"v2"', 1, 1, 1, 1, 7,
-              1, 2, 1, 1, 8, '"v1"', 1, 1, 5, 1, 1, 1, 1, 2, 1, 1, 2, '"v3"', '"v2"')
+  expected_types <- stats::setNames(rep("integer", 38), keys)
+  expected_types[c(11, 12, 25, 37, 38)] <- "character"
+  values <- c(2, 1, 1, 1, 2, 1, 2, 133, 1, 1, '"v2"', '"v2"', 1, 1, 1, 1, 1, 8,
+              1, 1, 2, 1, 1, 9, '"v1"', 1, 1, 5, 1, 1, 1, 1, 2, 1, 1, 2, '"v4"', '"v3"')
   literal <- paste0("{", paste0('"', keys, '":', values, collapse = ","), "}")
   expect_identical(ledgr:::ledgr_store_current_fingerprint(), literal)
   bindings <- ledgr:::ledgr_store_format_bindings()
   expect_identical(vapply(bindings, typeof, character(1)), expected_types)
   expect_true(all(lengths(bindings) == 1L))
-  expect_identical(bindings$ledgr_experiment_store_schema_version, 132L)
+  expect_identical(bindings$ledgr_experiment_store_schema_version, 133L)
   expect_identical(bindings$ledgr_snapshot_content_hash_rule_version, 5L)
-  expect_identical(bindings$ledgr_saved_sweep_schema_version, 8L)
+  expect_identical(bindings$ledgr_saved_sweep_schema_version, 9L)
   expect_identical(bindings$ledgr_sizing_evidence_rule_version, 1L)
   expect_identical(bindings$ledgr_quantity_step_rule_version, 1L)
   expect_identical(bindings$ledgr_diagnostic_codec_rule_version, 2L)

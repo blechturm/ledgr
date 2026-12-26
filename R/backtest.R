@@ -26,8 +26,8 @@ ledgr_run_config <- function(config,
 #' builds the canonical backtest config, and delegates to the shared runner.
 #'
 #' @param exp A `ledgr_experiment` object.
-#' @param params JSON-safe list passed to `function(ctx, params)` strategy.
-#' @param feature_params JSON-safe list used to resolve parameterized feature
+#' @param params Named list passed to the strategy and any feature factory.
+#' @param feature_params Named list used to resolve parameterized feature
 #'   declarations before execution.
 #' @param run_id Optional run identifier.
 #' @param seed Optional integer-like execution seed. When non-`NULL`, ledgr
@@ -43,6 +43,24 @@ ledgr_run_config <- function(config,
 #'   only by memory-backed sweep execution ([ledgr_sweep()]); committed
 #'   durable runs fail closed with `ledgr_compiled_spot_fifo_unavailable`.
 #' @return A `ledgr_backtest` object.
+#' @section Parameter records:
+#' Use `list()` for no settings. Supply unique, nonblank names at the top
+#' level. ledgr sorts these keys by UTF-8 bytes before calling your code.
+#' Read `params$qty` by name. A positional read like `params[[1L]]` can
+#' select a different setting after sorting. Inside a setting, order, names
+#' and type matter. For example, `list(x = c(1, 2))` and
+#' `list(x = list(1, 2))` describe different runs.
+#'
+#' Use plain lists, `NULL` inside a list, logical, integer, finite double or
+#' character vectors, ordinary factors, whole-day `Date` or whole-second
+#' `POSIXct` with an explicit UTC time zone. Typed missing values are allowed.
+#' Avoid matrices, data frames, functions and extra attributes. A strategy
+#' keeps scalar names. A feature setting used only as a built-in tuning
+#' argument loses its scalar name. Unused settings still count.
+#'
+#' A conflicting run ID raises `ledgr_run_hash_mismatch`. For parameter
+#' differences inspect the condition's `differences` for paths and reasons.
+#' Use [ledgr_run_info()] to retrieve the stored values.
 #' @section Run storage:
 #' A public run records its snapshot ID and sealed content hash in the
 #' same DuckDB file as the snapshot. Its stored configuration contains no
@@ -123,12 +141,6 @@ ledgr_run_impl <- function(exp,
   if (!inherits(exp, "ledgr_experiment")) {
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_args")
   }
-  if (!is.list(params) || is.data.frame(params)) {
-    rlang::abort("`params` must be a list. Use `params = list()` when the strategy has no parameters.", class = "ledgr_invalid_args")
-  }
-  if (!is.list(feature_params) || is.data.frame(feature_params)) {
-    rlang::abort("`feature_params` must be a list. Use `feature_params = list()` when features have no parameters.", class = "ledgr_invalid_args")
-  }
   compiled_accounting_model <- ledgr_public_compiled_accounting_model(compiled_accounting_model)
   ledgr_run_experiment(
     exp = exp,
@@ -173,15 +185,15 @@ ledgr_run_experiment <- function(exp,
       )
     )
   }
-  params_info <- ledgr_strategy_params_info(params)
-  feature_params_info <- ledgr_strategy_params_info(feature_params)
+  params <- ledgr_parameter_value(params, "strategy")
+  feature_params <- ledgr_effective_features(exp$features, feature_params)
   if (!is.null(run_id) && (!is.character(run_id) || length(run_id) != 1L || is.na(run_id) || !nzchar(run_id))) {
     rlang::abort("`run_id` must be NULL or a non-empty character scalar.", class = "ledgr_invalid_args")
   }
   feature_result <- ledgr_experiment_materialize_feature_result(
     exp,
-    params = params_info$value,
-    feature_params = feature_params_info$value
+    params = params,
+    feature_params = feature_params
   )
   window <- ledgr_experiment_window_resolve(exp, window)
   final_execution <- window$final_execution_ts_utc
@@ -203,8 +215,8 @@ ledgr_run_experiment <- function(exp,
     universe = exp$universe,
     strategy = exp$strategy,
     admission = exp$strategy_admission,
-    strategy_params = params_info$value,
-    feature_params = feature_params_info$value,
+    strategy_params = params,
+    feature_params = feature_params,
     backtest = ledgr_backtest_config(
       start = start,
       end = end,

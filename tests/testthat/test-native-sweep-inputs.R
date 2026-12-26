@@ -1,0 +1,314 @@
+# contracts.md#contract-native-sweep-inputs
+# LDG-3398. Hand-built XDR envelopes, executed targets and raw DuckDB members.
+
+grid_book <- function() {
+  ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))),
+    db_path = tempfile(fileext = ".duckdb"))
+}
+
+grid_exp <- function(s, features = list(), strategy = function(ctx, params) ctx$flat()) {
+  ledgr::ledgr_experiment(s, strategy, features = features,
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+}
+
+grid_walk <- function(exp, g, seed = NULL) {
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09",
+    train_window = "3 days", test_window = "3 days")
+  ledgr::ledgr_walk_forward(exp, g, folds, ledgr::ledgr_rule_argmax("annualized_return"), seed = seed)
+}
+
+grid_seed <- function(master, params, feature, fold = NULL, role = NULL) {
+  hash <- function(x) digest::digest(serialize(x, NULL, version = 2L)[-(1:14)],
+    algo = "sha256", raw = TRUE, serialize = FALSE)
+  x <- list("ledgr.candidate_seed", 1L, if (is.null(fold)) "sweep" else "walk_forward",
+    master, fold, role, hash(list("ledgr.parameter", 1L, "strategy", params)),
+    hash(list("ledgr.parameter", 1L, "feature", feature)))
+  as.integer(sum(as.numeric(hash(x)[1:4]) * 256^(3:0)) %% 2147483647 + 1)
+}
+
+test_that("a later invalid factory output or effective duplicate never starts a candidate", {
+  s <- grid_book()
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  calls <- 0L
+  tick <- function(...) {
+    calls <<- calls + 1L
+    stop("unexpected candidate work")
+  }
+  testthat::local_mocked_bindings(ledgr_sweep_eval_candidate_task = tick,
+    ledgr_history_compute_feature_series = tick, ledgr_call_strategy_fn = tick, .package = "ledgr")
+  challenge <- function(exp, g, cls) {
+    for (fn in list(ledgr::ledgr_precompute_features, ledgr::ledgr_sweep, grid_walk)) {
+      err <- expect_error(fn(exp, g), class = cls)
+      if (cls == "ledgr_duplicate_effective_candidate") expect_identical(err$rows, 1:2)
+    }
+  }
+  for (bad in c("value", "capture")) {
+    exp <- grid_exp(s, function(params) {
+      if (!params$bad) return(list(ledgr::ledgr_ind_sma(1L)))
+      x <- matrix(1)
+      list(ledgr::ledgr_indicator("x", function(window) x[1L], 1L,
+        params = if (bad == "value") list(k = 1, k = 2) else list()))
+    })
+    for (order in list(c(FALSE, TRUE), c(TRUE, FALSE))) {
+      challenge(exp, data.frame(bad = order),
+        if (bad == "value") "ledgr_invalid_parameter_value" else "ledgr_invalid_parameter_capture")
+    }
+  }
+  exp <- grid_exp(s, ledgr::ledgr_feature_map(avg = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))))
+  for (values in list(list(c(name = 2L), 2L), list(2L, c(name = 2L)))) {
+    g <- ledgr::ledgr_grid_named(a = list(feature = list(n = values[[1L]]), strategy = NULL),
+                                 b = list(feature = list(n = values[[2L]])))
+    challenge(exp, g, "ledgr_duplicate_effective_candidate")
+  }
+  expect_identical(calls, 0L)
+  con <- ledgr:::get_connection(s)
+  for (table in c("runs", "sweeps", "walk_forward_sessions", "parameter_owners")) {
+    expect_equal(DBI::dbGetQuery(con, paste("SELECT count(*) n FROM", table))$n, 0, tolerance = 0)
+  }
+})
+
+test_that("seed coordinates ignore grid authoring and labels and include both records and fold role", {
+  s <- grid_book()
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  exp <- grid_exp(s, strategy = function(ctx, params) {
+    c(AAA = withr::with_seed(ctx$pulse_seed, sample.int(4L, 1L)) + params$n)
+  })
+  frame <- data.frame(n = 1:2)
+  named <- ledgr::ledgr_grid_add_baseline(ledgr::ledgr_grid_named(
+    two = list(strategy = list(n = 2L), feature = NULL)), one = list(strategy = list(n = 1L)))
+  expected <- vapply(1:2, function(i) grid_seed(7L, list(n = i), list()), 0L)
+  keep <- ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed")
+  a <- ledgr::ledgr_sweep(exp, frame, seed = 7L, retain = keep)
+  expect_identical(a$execution_seed, expected)
+  for (g in list(ledgr::ledgr_strategy_grid(n = 1:2), ledgr::ledgr_grid_cross(strategy = frame), named)) {
+    pre <- ledgr::ledgr_precompute_features(exp, g)
+    b <- ledgr::ledgr_sweep(exp, g, seed = 7L, precomputed_features = pre, retain = keep)
+    order <- if (identical(g, named)) 2:1 else 1:2
+    expect_identical(b$execution_seed[order], expected)
+    expect_identical(b$final_equity[order], a$final_equity)
+    expect_identical(b$n_trades[order], a$n_trades)
+    for (j in 1:2) {
+      curve <- function(sw, row) {
+        z <- ledgr::ledgr_sweep_returns(sw)
+        values <- z$equity[z$candidate_id == sw$candidate_id[row]]
+        expect_length(values, 9L)
+        values
+      }
+      expect_identical(curve(b, order[j]), curve(a, j))
+    }
+    pre$candidate_features$params[[1L]]$n <- 99L
+    expect_error(ledgr::ledgr_sweep(exp, g, precomputed_features = pre),
+                 class = "ledgr_precomputed_feature_mismatch")
+  }
+  for (field in c("candidate_seed_contract", "pulse_seed_contract")) {
+    for (marker in list(NULL, "old")) {
+      stale <- a[2:1, ]
+      attr(stale, field) <- marker
+      expect_error(ledgr::ledgr_candidate(stale, 1L), class = "ledgr_seed_rule_mismatch")
+      altered <- ledgr::ledgr_candidate(a, 2L)
+      altered$provenance[[field]] <- marker
+      expect_error(ledgr::ledgr_candidate_reproduction_key(altered), class = "ledgr_seed_rule_mismatch")
+    }
+  }
+  expect_error(ledgr:::ledgr_sweep_impl(exp, frame, seed = 7L, train_fold = 1L,
+    execution_seed_resolver = function(...) expected), class = "ledgr_seed_rule_mismatch")
+  mapped <- grid_exp(s, ledgr::ledgr_feature_map(avg = ledgr::ledgr_ind_sma(ledgr::ledgr_param("k"))),
+    function(ctx, params) c(AAA = params$n))
+  grid <- ledgr::ledgr_grid_named(low = list(strategy = list(n = 1L), feature = list(k = 1L)),
+                                   high = list(strategy = list(n = 2L), feature = list(k = 2L)))
+  wf <- grid_walk(mapped, grid, 7L)
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  scores <- wf$scores
+  for (i in 1:2) {
+    train <- scores$window == "train" & scores$candidate_label == grid$labels[i]
+    expect_identical(unique(scores$execution_seed[train]), grid_seed(7L, list(n = i), list(k = i), 1L, "train"))
+  }
+  test <- grid_seed(7L, list(n = 2L), list(k = 2L), 1L, "test")
+  expect_identical(unique(scores$execution_seed[scores$window == "test"]), test)
+  expect_identical(wf$test_runs[[1L]]$config$engine$seed, test)
+  expect_identical(ledgr::ledgr_candidate(wf, 1L)$execution_seed, test)
+  expect_identical(ledgr::ledgr_results(wf$test_runs[[1L]], "fills")$qty, 2)
+  grid_spec <- function(i) list(strategy = list(n = i), feature = list(k = i))
+  other <- ledgr::ledgr_grid_named(a = grid_spec(2L), b = grid_spec(1L))
+  again <- grid_walk(mapped, other, 7L)
+  on.exit(lapply(again$test_runs, close), add = TRUE)
+  expect_identical(again$session_id, wf$session_id)
+  expect_identical(again$test_runs[[1L]]$run_id, wf$test_runs[[1L]]$run_id)
+  con <- ledgr:::get_connection(s)
+  DBI::dbExecute(con, "UPDATE walk_forward_scores SET execution_seed=1")
+  expect_error(ledgr::ledgr_candidate(again, 1L), class = "ledgr_seed_rule_mismatch")
+  expect_error(ledgr::ledgr_walk_forward_open(s, again$session_id), class = "ledgr_seed_rule_mismatch")
+})
+
+test_that("a portable sweep keeps unresolved, empty, omitted and shared definitions distinct", {
+  s <- grid_book()
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  exp <- grid_exp(s, ledgr::ledgr_feature_map(avg = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))))
+  make <- function(w) ledgr::ledgr_sweep(exp,
+    ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = w)), seed = 12L)
+  wf <- grid_walk(exp, ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = 0:2)), 7L)
+  invisible(lapply(wf$test_runs, close))
+  scores <- ledgr::ledgr_walk_forward_scores(s, wf$session_id)
+  bad <- scores$status == "FAILED"
+  expect_true(any(bad))
+  expect_identical(is.na(scores$feature_set_hash), bad)
+  expect_true(all(scores$window[bad] == "train"))
+  x <- make(0:2)
+  expect_identical(x$status, c("FAILED", "DONE", "DONE"))
+  expect_identical(x$error_class[[1L]], "ledgr_invalid_args")
+  expect_true(nzchar(x$error_msg[[1L]]))
+  expect_identical(x$provenance[[1L]]$feature_set_hash, NA_character_)
+  expect_identical(ledgr::ledgr_candidate(x, 1L, allow_failed = TRUE)$feature_params, list(n = 0L))
+  tail <- make(c(1L, 2L, 0L))[1:2, ]
+  expect_identical(attr(tail, "candidate_features")$status, c("ok", "ok", "failed"))
+  distinct <- make(1:3)
+  # Aliases may differ across candidates. Within one candidate duplicate
+  # concrete IDs still refuse (test-strategy-feature-maps).
+  shared <- ledgr::ledgr_sweep(grid_exp(s, function(params) {
+    if (params$i == 1L) ledgr::ledgr_feature_map(a = ledgr::ledgr_ind_sma(2L)) else
+      ledgr::ledgr_feature_map(b = ledgr::ledgr_ind_sma(2L))
+  }), data.frame(i = 1:3), seed = 1L)
+  expect_length(attr(shared, "sweep_definitions"), 1L)
+  expect_identical(attr(shared, "candidate_features")$definition_links, rep(list(1L), 3L))
+  saved <- list(failed = x, tail = tail, shared = shared[2:1, ],
+                reversed = distinct[3:1, ], subset = distinct[3:2, ])
+  for (id in names(saved)) ledgr::ledgr_sweep_save(saved[[id]], s, sweep_id = id)
+  expect_error(ledgr::ledgr_sweep_save(x, s, sweep_id = "failed"), class = "ledgr_sweep_id_exists")
+  for (damage in c("missing", "swap", "ambiguous", "value", "hash", "status")) {
+    bad <- distinct
+    map <- attr(bad, "candidate_features")
+    if (damage == "missing") map <- map[-2, ]
+    if (damage == "swap") map$definition_links <- rev(map$definition_links)
+    if (damage == "ambiguous") map$candidate_row[2] <- 1L
+    if (damage == "value") bad$feature_params[[2]] <- list(n = 99L)
+    if (damage == "hash") map$feature_set_hash[2] <- NA_character_
+    if (damage == "status") map$status[2] <- "failed"
+    attr(bad, "candidate_features") <- map
+    expect_error(ledgr::ledgr_sweep_save(bad, s, sweep_id = "bad"),
+                 class = "ledgr_sweep_storage_identity_mismatch")
+  }
+  expect_false("bad" %in% ledgr::ledgr_sweep_list(s)$sweep_id)
+  ledgr::ledgr_snapshot_close(s)
+  copy_book <- function() {
+    path <- tempfile(fileext = ".duckdb")
+    expect_true(file.copy(s$db_path, path))
+    ledgr::ledgr_snapshot_open(path, verify = TRUE)
+  }
+  copy <- copy_book()
+  on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
+  con <- ledgr:::get_connection(copy)
+  expect_false("grid_json" %in% DBI::dbListFields(con, "sweeps"))
+  expect_false(any(c("params_json", "feature_params_json") %in% DBI::dbListFields(con, "sweep_candidates")))
+  for (id in names(saved)) {
+    v <- saved[[id]]
+    y <- ledgr::ledgr_sweep_open(copy, id)
+    expect_identical(attr(y, "candidate_features"), attr(v, "candidate_features"))
+    expect_identical(attr(y, "sweep_definitions"), attr(v, "sweep_definitions"))
+    expect_identical(y$candidate_row, sort(v$candidate_row))
+    original <- DBI::dbGetQuery(con, paste("SELECT candidate_row FROM sweep_candidates",
+      "WHERE sweep_id=? ORDER BY saved_position"), params = list(id))$candidate_row
+    expect_identical(original, v$candidate_row)
+    order <- match(original, y$candidate_row)
+    for (field in c("candidate_id", "candidate_row", "params", "feature_params", "execution_seed",
+                    "status", "error_class", "error_msg", "feature_fingerprints")) {
+      expect_identical(y[[field]][order], v[[field]], label = paste(id, field))
+    }
+    for (i in seq_along(order)) {
+      keys <- c("feature_set_hash", "params_hash", "feature_params_hash",
+                "candidate_seed_contract", "pulse_seed_contract")
+      expect_identical(y$provenance[[order[i]]][keys], v$provenance[[i]][keys])
+    }
+  }
+  for (id in c("shared", "tail")) {
+    remove_last <- c(
+      "DELETE FROM parameter_nodes WHERE owner_kind='sweep' AND member=3 AND parent_id=?",
+      "DELETE FROM parameter_owners WHERE owner_kind='sweep' AND member=3 AND parent_id=?",
+      "DELETE FROM sweep_parameter_map WHERE map_position=3 AND sweep_id=?")
+    for (sql in list(remove_last, "DELETE FROM sweep_candidates WHERE saved_position=2 AND sweep_id=?",
+      "UPDATE sweep_candidates SET map_position=3-map_position WHERE sweep_id=?",
+      "UPDATE sweep_candidates SET saved_position=3-saved_position WHERE sweep_id=?",
+      "UPDATE sweep_candidates SET feature_set_hash=NULL WHERE sweep_id=?",
+      "DELETE FROM parameter_owners WHERE owner_kind='sweep_indicator' AND parent_id=?",
+      "UPDATE sweep_parameter_map SET definition_links=[] WHERE map_position=1 AND sweep_id=?")) {
+      damaged <- copy_book()
+      db <- ledgr:::get_connection(damaged)
+      for (statement in sql) expect_gt(DBI::dbExecute(db, statement, params = list(id)), 0)
+      expect_error(ledgr::ledgr_sweep_open(damaged, id), class = "ledgr_sweep_schema_incompatible")
+      ledgr::ledgr_snapshot_close(damaged)
+    }
+  }
+  DBI::dbExecute(con, "UPDATE sweeps SET candidate_seed_contract='stale' WHERE sweep_id='reversed'")
+  expect_error(ledgr::ledgr_sweep_open(copy, "reversed"), class = "ledgr_seed_rule_mismatch")
+  DBI::dbExecute(con, "UPDATE sweep_candidates SET provenance_json=
+    replace(provenance_json,'pulse_seed_contract','absent') WHERE sweep_id='shared'")
+  expect_error(ledgr::ledgr_sweep_open(copy, "shared"), class = "ledgr_seed_rule_mismatch")
+  expect_identical(ledgr::ledgr_sweep_open(copy, "failed")$status, x$status)
+  DBI::dbExecute(con, "UPDATE sweep_parameter_map SET definition_links=[4-map_position] WHERE sweep_id='subset'")
+  expect_error(ledgr::ledgr_sweep_open(copy, "subset"), class = "ledgr_parameter_evidence_invalid")
+})
+
+test_that("factory inputs survive subsetting and a moved save without callbacks or a grid copy", {
+  s <- grid_book()
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  make <- function(params) ledgr::ledgr_feature_map(signal = ledgr::ledgr_indicator(
+    params$id, function(window, params) params$k, 1L,
+    params = list(k = params$k, extra = params$extra),
+    series_fn = function(bars, params) rep(params$k, nrow(bars))))
+  exp <- grid_exp(s, function(params) make(params), function(ctx, params) {
+    if (params$k == 2L) stop("after resolution")
+    c(AAA = ctx$signal[["AAA"]])
+  })
+  extra <- list(c(0, -0), numeric(), list(), NULL, NA_integer_, 1 + .Machine$double.eps,
+                as.Date("2001-01-01"), factor("b", levels = c("b", "a")))
+  spec <- function(k, id) list(strategy = list(k = k, extra = extra, id = id))
+  collision <- ledgr::ledgr_grid_named(a = spec(1L, "chosen"), c = spec(3L, "chosen"))
+  for (fn in list(ledgr::ledgr_sweep, ledgr::ledgr_precompute_features)) {
+    expect_error(fn(exp, collision), class = "ledgr_invalid_runtime_projection")
+  }
+  other <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(c = spec(3L, "chosen")))
+  expect_identical(other$final_equity, 1021)
+  ids <- c("chosen", "other_two", "other_three")
+  grid <- ledgr::ledgr_grid_named(a = spec(1L, ids[1]), b = spec(2L, ids[2]), c = spec(3L, ids[3]))
+  pre <- ledgr::ledgr_precompute_features(exp, grid)
+  sw <- ledgr::ledgr_sweep(exp, grid, precomputed_features = pre)
+  expect_identical(sw$status, c("DONE", "FAILED", "DONE"))
+  expect_false(is.na(sw$provenance[[2]]$feature_set_hash))
+  expect_identical(sw$final_equity[c(1, 3)], c(1007, 1021))
+  expect_identical(attr(sw, "sweep_definitions"), pre$definitions)
+  fresh <- ledgr::ledgr_sweep(exp, grid)
+  expect_identical(fresh$final_equity, sw$final_equity)
+  expect_identical(attr(fresh, "sweep_definitions"), pre$definitions)
+  rm(make, pre, exp, grid, collision, spec)
+  view <- sw[2:1, ]
+  ledgr::ledgr_sweep_save(view, s, sweep_id = "factory")
+  ledgr::ledgr_sweep_save(other, s, sweep_id = "separate")
+  ledgr::ledgr_snapshot_close(s)
+  path <- tempfile(fileext = ".duckdb")
+  expect_true(file.copy(s$db_path, path))
+  copy <- ledgr::ledgr_snapshot_open(path, verify = TRUE)
+  on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
+  db <- ledgr:::get_connection(copy)
+  defs <- DBI::dbGetQuery(db, "SELECT parent_id, member FROM parameter_owners
+    WHERE owner_kind='sweep_indicator' ORDER BY parent_id, member")
+  expect_identical(defs$parent_id, c(rep("factory", 3), "separate"))
+  expect_identical(defs$member, c(1:3, 1L))
+  opened <- ledgr::ledgr_sweep_open(copy, "factory")
+  expect_identical(opened$execution_seed, rep(NA_integer_, 2))
+  expect_identical(opened$params, sw$params[1:2])
+  definitions <- attr(opened, "sweep_definitions")
+  expect_identical(vapply(definitions, `[[`, "", "id"), ids)
+  separate <- ledgr::ledgr_sweep_open(copy, "separate")
+  reused <- attr(separate, "sweep_definitions")[[1L]]
+  expect_identical(reused$id, definitions[[1L]]$id)
+  expect_false(identical(reused$fingerprint, definitions[[1L]]$fingerprint))
+  expect_true(identical(reused$params, list(extra = extra, k = 3L), num.eq = FALSE))
+  for (i in 1:3) {
+    expect_true(identical(definitions[[i]]$params, list(extra = extra, k = i), num.eq = FALSE))
+  }
+  testthat::local_mocked_bindings(ledgr_parameter_write = function(...) stop("publication trap"),
+                                  .package = "ledgr")
+  expect_error(ledgr::ledgr_sweep_save(opened, copy, sweep_id = "rollback"), "publication trap")
+  for (table in c("sweeps", "sweep_candidates", "sweep_parameter_map")) {
+    expect_equal(DBI::dbGetQuery(db, paste("SELECT count(*) n FROM", table, "WHERE sweep_id='rollback'"))$n, 0)
+  }
+})

@@ -59,7 +59,16 @@ test_that("an indicator definition refuses invalid IDs, functions, widths, param
       ledgr::ledgr_indicator(id = "bad_series_fn", fn = function(window) mean(window$close),
                              series_fn = function(bars, params) Sys.time(), requires_bars = 1L)
     })
-  for (id in names(cases)) expect_identical(refusal_of(cases[[id]]()), refusal_record("features", id), label = id)
+  # Native input admission supersedes the pin's text-only parameter policy.
+  for (id in names(cases)) {
+    if (id %in% c("indicator_time_param", "indicator_params_atomic", "indicator_params_unnamed")) {
+      err <- expect_error(cases[[id]](), class = "ledgr_invalid_parameter_value")
+      expect_s3_class(err, "ledgr_invalid_args")
+      expect_identical(err$path, if (id == "indicator_time_param") 'indicator params[["loaded_at"]]' else "indicator params")
+    } else {
+      expect_identical(refusal_of(cases[[id]]()), refusal_record("features", id), label = id)
+    }
+  }
   ok <- ledgr::ledgr_indicator("x", good, 3)
   expect_identical(ok$stable_after, 3L)
 })
@@ -225,9 +234,11 @@ test_that("equal captures give equal identity and a changed capture or series_fn
   captured_environment$scale <- 2
   held <- ledgr::ledgr_indicator(id = "captured_environment", fn = function(window) tail(window$close, 1L) * captured_environment$scale,
                                  requires_bars = 1L)
-  expect_identical(refusal_of(ledgr:::ledgr_indicator_fingerprint(held)),
-                   refusal_record("features", "capture_environment_indicator"))
-  expect_error(feature_hash(held, "environment"), class = "ledgr_config_non_deterministic")
+  error <- expect_error(ledgr:::ledgr_indicator_fingerprint(held),
+                        class = "ledgr_invalid_parameter_capture")
+  expect_identical(error$path, "capture captured_environment")
+  expect_s3_class(error, "ledgr_config_non_deterministic")
+  expect_error(feature_hash(held, "environment"), class = "ledgr_invalid_parameter_capture")
 })
 
 test_that("the R adapter wraps a function into an indicator and refuses a missing package", {

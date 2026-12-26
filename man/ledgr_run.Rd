@@ -16,9 +16,9 @@ ledgr_run(
 \arguments{
 \item{exp}{A \code{ledgr_experiment} object.}
 
-\item{params}{JSON-safe list passed to \verb{function(ctx, params)} strategy.}
+\item{params}{Named list passed to the strategy and any feature factory.}
 
-\item{feature_params}{JSON-safe list used to resolve parameterized feature
+\item{feature_params}{Named list used to resolve parameterized feature
 declarations before execution.}
 
 \item{run_id}{Optional run identifier.}
@@ -45,6 +45,27 @@ A \code{ledgr_backtest} object.
 experiment-first workflow. It evaluates run-time feature definitions,
 builds the canonical backtest config, and delegates to the shared runner.
 }
+\section{Parameter records}{
+
+Use \code{list()} for no settings. Supply unique, nonblank names at the top
+level. ledgr sorts these keys by UTF-8 bytes before calling your code.
+Read \code{params$qty} by name. A positional read like \code{params[[1L]]} can
+select a different setting after sorting. Inside a setting, order, names
+and type matter. For example, \code{list(x = c(1, 2))} and
+\code{list(x = list(1, 2))} describe different runs.
+
+Use plain lists, \code{NULL} inside a list, logical, integer, finite double or
+character vectors, ordinary factors, whole-day \code{Date} or whole-second
+\code{POSIXct} with an explicit UTC time zone. Typed missing values are allowed.
+Avoid matrices, data frames, functions and extra attributes. A strategy
+keeps scalar names. A feature setting used only as a built-in tuning
+argument loses its scalar name. Unused settings still count.
+
+A conflicting run ID raises \code{ledgr_run_hash_mismatch}. For parameter
+differences inspect the condition's \code{differences} for paths and reasons.
+Use \code{\link[=ledgr_run_info]{ledgr_run_info()}} to retrieve the stored values.
+}
+
 \section{Run storage}{
 
 A public run records its snapshot ID and sealed content hash in the

@@ -33,7 +33,10 @@ receives a deterministic derived execution seed, used as in
 \code{\link[=ledgr_run]{ledgr_run()}}. A strategy that draws through
 \code{withr::with_seed(ctx$pulse_seed, ...)} gets the same results for any
 \code{workers} value. The result and each candidate's provenance record the
-pulse-seed rule as \code{seed_contract = "ledgr_seed_v2"}.}
+draw rules as \code{candidate_seed_contract = "ledgr_candidate_seed_v1"} and
+\code{pulse_seed_contract = "ledgr_seed_v2"}. Renaming or reordering candidates
+keeps their seeds. Changing either effective parameter record can change
+the draw. A seed is not a unique identifier.}
 
 \item{stop_on_error}{Logical. When \code{FALSE}, candidate-level execution errors
 are captured as failed rows; when \code{TRUE}, they are rethrown.}

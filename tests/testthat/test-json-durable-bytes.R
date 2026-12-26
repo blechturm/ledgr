@@ -54,7 +54,7 @@ encode_in_locale <- function(locale) {
     "  quit(save = 'no')",
     "}",
     "params <- list(a_key = 1L, B_key = 2L, `_key` = 3L, weights = c(a_w = 1, B_w = 2, `_w` = 3))",
-    "config <- list(identity_rule_version = 7L, data = list(snapshot_id = 'local', snapshot_hash = 'hash'),",
+    "config <- list(identity_rule_version = 8L, data = list(snapshot_id = 'local', snapshot_hash = 'hash'),",
     "  risk_chain = list(risk_chain_hash = 'risk', risk_plan_json = '{}'),",
     "  history = ledgr:::ledgr_history_policy_identity(ledgr::ledgr_history_policy()), strategy = list(params = params))",
     "cat('ORDER=', paste(sort(c('a_key', 'B_key', '_key')), collapse = ','), '\\n', sep = '')",
@@ -112,8 +112,8 @@ test_that("a config's JSON and hash do not depend on the order its fields were w
   # The same config with its top-level fields and its strategy parameters
   # written in reverse order.
   shuffled <- cfg[rev(names(cfg))]
-  shuffled$strategy_params <- rev(cfg$strategy_params)
-  expect_false(identical(names(shuffled$strategy_params), names(cfg$strategy_params)))
+  shuffled$params <- rev(cfg$params)
+  expect_false(identical(names(shuffled$params), names(cfg$params)))
   expect_identical(ledgr:::canonical_json(shuffled), ledgr:::canonical_json(cfg))
   expect_identical(ledgr:::config_hash(shuffled), ledgr:::config_hash(cfg))
 

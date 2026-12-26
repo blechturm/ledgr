@@ -21,7 +21,10 @@ ledgr_candidate(results, ...)
 \arguments{
 \item{results}{A \code{ledgr_sweep_results} object, a tibble-like object with
 \code{candidate_id}, \code{params}, \code{execution_seed}, and \code{provenance} columns, or a
-\code{ledgr_walk_forward_results} object.}
+\code{ledgr_walk_forward_results} object. Keep \code{feature_params} unless every
+row's provenance verifies an empty feature record. Selection uses the
+current view position. An unknown original \code{candidate_row} stays absent.
+For walk-forward results, \code{candidate_row} is the tested fold number.}
 
 \item{...}{Method-specific arguments.}
 

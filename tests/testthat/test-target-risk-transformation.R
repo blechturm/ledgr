@@ -81,8 +81,12 @@ test_that("no-op risk forms share identity and unresolved parameters refuse befo
   }
   chain <- make(risk_chain = ledgr::ledgr_risk_chain(ledgr::ledgr_risk_max_weight(ledgr::ledgr_param("cap")),
     ledgr::ledgr_risk_max_weight(ledgr::ledgr_param("later"))))
-  expect_error(ledgr::ledgr_run(chain, params = list(cap = ledgr::ledgr_param("other"), later = 2)),
-    "Risk parameter `cap` is itself an unresolved", fixed = TRUE, class = "ledgr_invalid_risk_plan")
+  bad <- list(cap = ledgr::ledgr_param("other"), later = 2)
+  # The compiler still rejects a nested reference before evaluating later steps.
+  expect_error(ledgr:::ledgr_risk_plan_compile(chain$risk_chain, bad),
+    "itself an unresolved", fixed = TRUE, class = "ledgr_invalid_risk_plan")
+  err <- expect_error(ledgr::ledgr_run(chain, params = bad), class = "ledgr_invalid_parameter_value")
+  expect_identical(err$path, 'params[["cap"]]')
   expect_equal(DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT COUNT(*) AS n FROM ledger_events")$n, 0,
     tolerance = 0)
 })
@@ -103,7 +107,7 @@ test_that("candidate risk parameters resolve independently and promotion preserv
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "risk")
   # LDG-3377. The saved parent also carries the strategy evidence.
   expect_identical(DBI::dbGetQuery(ledgr:::get_connection(snapshot),
-    "SELECT sweep_schema_version FROM sweeps WHERE sweep_id = 'risk'")$sweep_schema_version, 8L)
+    "SELECT sweep_schema_version FROM sweeps WHERE sweep_id = 'risk'")$sweep_schema_version, 9L)
   candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep_open(snapshot, "risk"), "high")
   run <- ledgr::ledgr_promote(exp, candidate, run_id = "risk-selected")
   on.exit(close(run), add = TRUE)
@@ -112,10 +116,11 @@ test_that("candidate risk parameters resolve independently and promotion preserv
   expect_identical(run$config$risk_chain$risk_chain_hash, candidate$provenance$risk_chain_hash)
   expect_identical(run$config$risk_chain$risk_plan_json, candidate$provenance$risk_plan_json)
   unresolved <- list(cap = ledgr::ledgr_param("other"))
-  expect_error(ledgr::ledgr_run(exp, params = unresolved), "itself an unresolved", class = "ledgr_invalid_risk_plan")
-  failed <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(bad = list(strategy = unresolved)))
-  expect_identical(failed$status, "FAILED")
-  expect_identical(failed$error_class, "ledgr_invalid_risk_plan")
+  # References are declarations, never data. Invalid data fails admission even
+  # with stop_on_error off. The valid number 2 above still fails per candidate.
+  expect_error(ledgr::ledgr_run(exp, params = unresolved), class = "ledgr_invalid_parameter_value")
+  expect_error(ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(bad = list(strategy = unresolved))),
+               class = "ledgr_invalid_parameter_value")
   expect_error(ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(bad = list(strategy = list(cap = 2))),
     stop_on_error = TRUE), class = "ledgr_invalid_risk_model")
   DBI::dbExecute(ledgr:::get_connection(snapshot), "UPDATE sweeps SET sweep_schema_version = 5 WHERE sweep_id = 'risk'")

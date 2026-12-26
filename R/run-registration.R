@@ -9,8 +9,7 @@ ledgr_run_registration <- function(con,
                                    preparation = NULL) {
   # The experiment's indicator objects travel with the config for dispatch
   # only; they are not part of the stored config.
-  stored <- cfg
-  attr(stored, "ledgr_feature_indicators") <- NULL
+  stored <- ledgr_parameter_residual(cfg)
   stored$db_path <- NULL
   stored$data$snapshot_db_path <- NULL
   config_json <- canonical_json(stored)
@@ -79,8 +78,20 @@ ledgr_run_registration <- function(con,
     ledgr_history_identity_require_current(stored_cfg$history)
     record <- ledgr_recorded_source(run_row, stored_cfg)
     stored_cfg_hash <- run_row$config_hash[[1]]
-    if (!identical(stored_cfg_hash, cfg_hash)) {
-      rlang::abort("Existing run config_hash does not match this invocation.", class = "ledgr_run_hash_mismatch")
+    stored_cfg <- ledgr_run_parameters(con, run_id, stored_cfg)
+    if (!identical(stored_cfg_hash, cfg_hash)) ledgr_run_conflict(stored_cfg, cfg)
+    # Config identity sorts definitions by ID. The stored table uses the
+    # original ordinals, so compare bindings by ID after verifying each row.
+    bindings <- function(x) {
+      defs <- x$features$defs
+      ids <- vapply(defs, function(d) d[["id"]], "")
+      i <- order(ids, method = "radix")
+      stats::setNames(vapply(defs, function(d) d[["params_hash"]], "")[i], ids[i])
+    }
+    if (!identical(bindings(stored_cfg), bindings(cfg)) ||
+        !identical(stored_cfg$strategy_params_hash, cfg$strategy_params_hash) ||
+        !identical(stored_cfg$feature_params_hash, cfg$feature_params_hash)) {
+      ledgr_parameter_invalid("run", "Invocation disagrees with the stored bindings.")
     }
     if (identical(cfg$strategy$id, "functional")) {
       key <- cfg$strategy$params$strategy_key
@@ -90,6 +101,7 @@ ledgr_run_registration <- function(con,
       if (nrow(prior) != 1L || !identical(stored_cfg$strategy$id, "functional") ||
           !identical(stored_cfg$strategy$params$strategy_key, key) ||
           !is.list(p) || !identical(p[names(cfg$strategy$provenance)], cfg$strategy$provenance) ||
+          !identical(prior$strategy_params_hash[[1L]], cfg$strategy_params_hash) ||
           !identical(prior$strategy_source[[1L]], seal$source) ||
           !identical(prior$strategy_identity_json[[1L]], seal$json) ||
           !identical(prior$strategy_source_hash[[1L]], seal$record$text_hash) ||
@@ -171,6 +183,7 @@ ledgr_run_registration <- function(con,
           NA_character_
         )
       )
+      ledgr_run_parameter_write(con, run_id, cfg)
       # A visible CREATED attempt must already have its admission evidence.
       tryCatch(
         ledgr_write_strategy_provenance(con, run_id, cfg, created_at_utc = run_created_at_utc),

@@ -14,13 +14,15 @@
 #'   [ledgr_rule_argmin()].
 #' @param seed Optional master seed for deterministic per-row execution seeds.
 #'   `NULL` (the default) runs every training and test row unseeded.
+#'   Otherwise the fold sequence, train or test role and both effective
+#'   parameter records determine each draw from the master seed.
 #' @param opening_state_policy Either `"carry_test_state"` or
 #'   `"flat_test_state"`. The default carries selected test-run terminal state
 #'   into the next test run and requires contiguous test windows (see
 #'   Details). Flat-test state is an explicit cold-start opt-in.
 #' @param no_selection What a fold does when no training candidate has a
 #'   finite, `DONE` selection metric. `"previous"` (the default) runs the test
-#'   window with the parameters most recently selected from a training window,
+#'   window with the strategy and feature settings last selected in training,
 #'   or, before any training window has selected, runs no test window and
 #'   leaves the carried opening unchanged. `"fail"` stops the session with
 #'   `ledgr_walk_forward_no_selection`. Each fold records its `selection_source`
@@ -185,7 +187,9 @@ ledgr_walk_forward_impl <- function(exp,
     )
   }
 
-  session_identity <- ledgr_walk_forward_session_identity(exp, grid, folds, selection_rule, seed, opening_state_policy, no_selection)
+  ledgr_validate_feature_factory_grid(exp, grid)
+  resolved <- ledgr_resolve_feature_candidates(exp, grid)
+  session_identity <- ledgr_walk_forward_session_identity(exp, resolved$candidate_features, folds, selection_rule, seed, opening_state_policy, no_selection)
   session_id <- session_identity$session_id
   ledgr_walk_forward_check_prior(exp$snapshot, session_identity)
   fold_rows <- list()
@@ -198,13 +202,14 @@ ledgr_walk_forward_impl <- function(exp,
   completed_folds <- 0L
   interrupt_after_completed_folds <- getOption("ledgr.walk_forward_interrupt_after_completed_folds", NULL)
   # Parameters most recently selected from a training window, for no_selection = "previous".
-  previous_params_hash <- NULL
+  previous_pair <- NULL
 
   for (fold_idx in seq_along(folds)) {
     result <- tryCatch(
       ledgr_walk_forward_eval_fold(
         exp = exp,
         grid = grid,
+        grid_resolved = resolved,
         fold = folds[[fold_idx]],
         windows = fold_windows[[fold_idx]],
         selection_rule = selection_rule,
@@ -216,7 +221,7 @@ ledgr_walk_forward_impl <- function(exp,
         workers = workers,
         worker_packages = worker_packages,
         history_substrate = history_substrate,
-        previous_params_hash = previous_params_hash
+        previous_pair = previous_pair
       ),
       interrupt = function(e) {
         terminal_status <<- if (completed_folds > 0L) "PARTIAL" else "INTERRUPTED"
@@ -238,7 +243,7 @@ ledgr_walk_forward_impl <- function(exp,
       selected_tests[[length(selected_tests) + 1L]] <- result$test_run
     }
     if (identical(result$selection_source, "train")) {
-      previous_params_hash <- result$params_hash
+      previous_pair <- result$selected_pair
     }
     if (identical(result$status, "DONE")) {
       completed_folds <- completed_folds + 1L
@@ -325,7 +330,7 @@ ledgr_walk_forward_impl <- function(exp,
   )
   # Every session, seeded or not, names the pulse-seed rule its windows ran
   # under; candidates copy it from here (decision (7), review F2).
-  attr(out, "candidate_seed_contract") <- ledgr_walk_forward_seed_contract
+  attr(out, "candidate_seed_contract") <- ledgr_candidate_seed_contract()
   attr(out, "pulse_seed_contract") <- ledgr_seed_contract_current()
   ledgr_walk_forward_attach_locator(out, exp$snapshot, session_identity$snapshot_hash)
 }
@@ -491,11 +496,13 @@ ledgr_walk_forward_candidate_identities <- function(param_grid,
   rows <- vector("list", n)
   for (i in seq_len(n)) {
     feature_row <- resolved$candidate_features[i, , drop = FALSE]
+    if (is.na(feature_row$feature_set_hash[[1L]]) && !identical(feature_row$status[[1L]], "failed")) {
+      rlang::abort("Missing resolved feature identity.", class = "ledgr_internal_error")
+    }
     alias_map_hash <- ledgr_walk_forward_alias_map_hash_value(feature_row$alias_map_hash[[1]])
-    params <- ledgr_grid_candidate_strategy_params(param_grid$params[[i]])
-    feature_params <- ledgr_grid_candidate_feature_params(param_grid$params[[i]])
-    params_hash <- ledgr_strategy_params_info(params)$hash
-    feature_params_hash <- ledgr_strategy_params_info(feature_params)$hash
+    params <- feature_row$params[[1L]]
+    params_hash <- feature_row$params_hash[[1L]]
+    feature_params_hash <- feature_row$feature_params_hash[[1L]]
     schedule_identity <- ledgr_strategy_schedule_identity_or_authored(
       strategy_schedule,
       params
@@ -600,7 +607,8 @@ ledgr_walk_forward_eval_fold <- function(exp,
                                          workers = 1L,
                                          worker_packages = NULL,
                                          history_substrate = NULL,
-                                         previous_params_hash = NULL) {
+                                         grid_resolved,
+                                         previous_pair = NULL) {
   fold <- ledgr_validate_fold(fold)
   train_window <- windows$train
   base_test_window <- windows$test
@@ -614,6 +622,8 @@ ledgr_walk_forward_eval_fold <- function(exp,
       workers = workers,
       worker_packages = worker_packages,
       history_substrate = history_substrate,
+      grid_resolved = grid_resolved,
+      train_fold = fold$fold_seq,
       execution_seed_resolver = function(param_grid,
                                          resolved,
                                          strategy_hash,
@@ -636,7 +646,7 @@ ledgr_walk_forward_eval_fold <- function(exp,
         train_identities$execution_seed
       }
     ),
-    error = function(e) e
+    error = ledgr_grid_error
   )
   if (inherits(train_sweep, "condition")) {
     return(ledgr_walk_forward_failed_fold_result(
@@ -665,12 +675,12 @@ ledgr_walk_forward_eval_fold <- function(exp,
   selection_source <- "train"
   if (inherits(selected, "condition")) {
     fallback <- identical(no_selection, "previous") && inherits(selected, "ledgr_walk_forward_no_selection")
-    previous_idx <- if (fallback && !is.null(previous_params_hash)) {
-      which(train_identities$params_hash == previous_params_hash)
+    previous_idx <- if (fallback && !is.null(previous_pair)) {
+      ledgr_walk_forward_previous_index(train_identities, previous_pair)
     } else {
       integer()
     }
-    if (fallback && is.null(previous_params_hash)) {
+    if (fallback && is.null(previous_pair)) {
       # Nothing has been selected or carried yet: run no test window.
       return(ledgr_walk_forward_none_fold_result(
         session_id = session_id,
@@ -698,7 +708,7 @@ ledgr_walk_forward_eval_fold <- function(exp,
     # selection score, so it is reported as NA.
     selected <- ledgr_walk_forward_previous_selection(
       train_scores,
-      train_identities$candidate_key[[previous_idx[[1L]]]],
+      train_identities$candidate_key[[previous_idx]],
       selection_rule$metric
     )
     selection_source <- "previous"
@@ -730,7 +740,7 @@ ledgr_walk_forward_eval_fold <- function(exp,
       seed = test_identity$execution_seed,
       history_substrate = history_substrate
     ),
-    error = function(e) e
+    error = ledgr_grid_error
   )
   if (inherits(test_run, "condition")) {
     return(ledgr_walk_forward_failed_fold_result(
@@ -782,10 +792,12 @@ ledgr_walk_forward_eval_fold <- function(exp,
       test_run = test_run,
       carried_opening = NULL,
       selection_source = selection_source,
-      params_hash = selected_train_identity$params_hash[[1]]
+      selected_pair = selected_train_identity[c("params_hash", "feature_params_hash")]
     ))
   }
   if (identical(as.character(test_scores$status[[1]]), "FAILED")) {
+    # The committed run remains linked, but no handle escapes this fold.
+    close(test_run)
     err <- rlang::catch_cnd(
       rlang::abort(
         as.character(test_scores$error_msg[[1]]),
@@ -838,8 +850,17 @@ ledgr_walk_forward_eval_fold <- function(exp,
     test_run = test_run,
     carried_opening = next_opening,
     selection_source = selection_source,
-    params_hash = selected_train_identity$params_hash[[1]]
+    selected_pair = selected_train_identity[c("params_hash", "feature_params_hash")]
   )
+}
+
+ledgr_walk_forward_previous_index <- function(identities, pair) {
+  hit <- which(identities$params_hash == pair$params_hash &
+                 identities$feature_params_hash == pair$feature_params_hash)
+  if (length(hit) > 1L) {
+    rlang::abort("The previous selection matches multiple admitted candidates.", class = "ledgr_internal_error")
+  }
+  hit
 }
 
 # The selected row for a previous-sourced fold: this fold's train row for the
@@ -1106,7 +1127,7 @@ ledgr_walk_forward_session_row <- function(identity,
       walk_forward_schema_version = ledgr_walk_forward_schema_version,
       candidate_schema_version = ledgr_walk_forward_candidate_schema_version,
       strategy_hash = identity$strategy_hash,
-      candidate_seed_contract = ledgr_walk_forward_seed_contract,
+      candidate_seed_contract = ledgr_candidate_seed_contract(),
       pulse_seed_contract = ledgr_seed_contract_current(),
       identity_rule_version = ledgr_identity_rule_version
     ))),

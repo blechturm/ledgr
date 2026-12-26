@@ -119,6 +119,10 @@ ledgr_schedule_from_param <- function(name) {
 #' strategy when stops or state updates must still run between allocation
 #' decisions.
 #'
+#' For explicit dates inside the strategy, pass a `Date` vector in `params`
+#' and build `ledgr_schedule_dates(params$dates)` in the callback. To schedule
+#' the entire strategy, pass the rule to the experiment's `schedule` argument.
+#'
 #' @param ctx The current ledgr strategy context.
 #' @param schedule A declaration from a `ledgr_schedule_*()` helper.
 #' @return One non-missing logical value.
@@ -563,7 +567,7 @@ ledgr_schedule_resolve_type <- function(declaration, strategy_params) {
       "ledgr_schedule_param_unresolved"
     )
   }
-  value <- strategy_params[[declaration$args$name]]
+  value <- unname(strategy_params[[declaration$args$name]])
   if (!is.character(value) || length(value) != 1L || is.na(value) ||
       !value %in% ledgr_schedule_fixed_types) {
     ledgr_schedule_abort(

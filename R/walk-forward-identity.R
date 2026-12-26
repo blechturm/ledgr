@@ -1,5 +1,4 @@
-ledgr_walk_forward_candidate_schema_version <- "v3"
-ledgr_walk_forward_seed_contract <- "ledgr_walk_forward_seed_v2"
+ledgr_walk_forward_candidate_schema_version <- "v4"
 
 ledgr_walk_forward_hash_payload <- function(payload) {
   digest::digest(as.character(canonical_json(payload)), algo = "sha256")
@@ -46,7 +45,8 @@ ledgr_walk_forward_candidate_payload <- function(params_hash,
     params_hash = ledgr_walk_forward_hash_scalar(params_hash, "`params_hash`"),
     feature_params_hash = ledgr_walk_forward_hash_scalar(feature_params_hash, "`feature_params_hash`"),
     strategy_hash = ledgr_walk_forward_hash_scalar(strategy_hash, "`strategy_hash`"),
-    feature_set_hash = ledgr_walk_forward_hash_scalar(feature_set_hash, "`feature_set_hash`"),
+    feature_set_hash = if (identical(feature_set_hash, NA_character_)) NULL else
+      ledgr_walk_forward_hash_scalar(feature_set_hash, "`feature_set_hash`"),
     alias_map_hash = ledgr_walk_forward_hash_scalar(alias_map_hash, "`alias_map_hash`"),
     metric_context_hash = ledgr_walk_forward_hash_scalar(metric_context_hash, "`metric_context_hash`"),
     cost_model_hash = ledgr_walk_forward_hash_scalar(cost_model_hash, "`cost_model_hash`"),
@@ -103,15 +103,8 @@ ledgr_walk_forward_execution_seed <- function(master_seed,
   master_seed <- ledgr_seed_normalize(master_seed)
   fold_seq <- ledgr_walk_forward_validate_positive_integer(fold_seq, "`fold_seq`")
   window <- match.arg(window, c("train", "test"))
-  ledgr_derive_seed(
-    master_seed,
-    list(
-      fold_seq = fold_seq,
-      window = window,
-      params_hash = ledgr_walk_forward_hash_scalar(params_hash, "`params_hash`"),
-      feature_params_hash = ledgr_walk_forward_hash_scalar(feature_params_hash, "`feature_params_hash`")
-    )
-  )
+  ledgr_candidate_seed(master_seed, ledgr_hash_bytes(params_hash),
+                       ledgr_hash_bytes(feature_params_hash), fold_seq, window)
 }
 
 ledgr_walk_forward_candidate_identity <- function(params_hash,
@@ -167,24 +160,10 @@ ledgr_walk_forward_candidate_identity <- function(params_hash,
   )
 }
 
-ledgr_walk_forward_param_grid_hash <- function(param_grid) {
-  if (!inherits(param_grid, "ledgr_executable_grid") || !is.list(param_grid)) {
-    rlang::abort(
-      "`param_grid` must be a normalized executable grid.",
-      class = c("ledgr_walk_forward_invalid_identity", "ledgr_invalid_args")
-    )
-  }
-  rows <- lapply(param_grid$params, function(params) {
-    list(
-      strategy_params = ledgr_grid_candidate_strategy_params(params),
-      feature_params = ledgr_grid_candidate_feature_params(params)
-    )
-  })
-  row_json <- vapply(rows, function(row) as.character(canonical_json(row)), character(1))
-  ledgr_walk_forward_hash_payload(list(
-    rows = as.list(sort(row_json, method = "radix")),
-    param_grid_schema_version = "v1"
-  ))
+ledgr_walk_forward_param_grid_hash <- function(mapping) {
+  # Fixed-width lower-case hex has the same radix order as its raw bytes.
+  pairs <- sort(paste0(mapping$params_hash, mapping$feature_params_hash), method = "radix")
+  ledgr_parameter_hex(ledgr_identity_hash(list("ledgr.grid", 2L, unname(pairs))))
 }
 
 ledgr_walk_forward_experiment_hash <- function(config) {

@@ -104,7 +104,7 @@ test_that("a signal trades its own default and keeps that mapping through recove
   expect_error(ledgr::ledgr_run(two, run_id = "one"), class = "ledgr_run_hash_mismatch")
   expect_identical(ledgr::ledgr_run_strategy(snapshot, "one")$strategy_identity, keys[["one"]])
   con <- ledgr:::get_connection(snapshot)
-  DBI::dbExecute(con, "UPDATE run_provenance SET strategy_params_json = '[1]' WHERE run_id = 'two'")
+  DBI::dbExecute(con, "UPDATE run_provenance SET strategy_params_hash = 'changed' WHERE run_id = 'two'")
   expect_error(ledgr::ledgr_run_strategy(snapshot, "two", TRUE), class = "ledgr_strategy_hash_mismatch")
   DBI::dbExecute(con, "UPDATE run_provenance SET strategy_identity_json =
     replace(strategy_identity_json, '\"mapping_rule\":1', '\"mapping_rule\":2') WHERE run_id = 'one'")
@@ -206,10 +206,12 @@ test_that("changing params changes the params hash and changing source changes t
   expect_false(identical(b$strategy_params_hash, a$strategy_params_hash))
   expect_identical(changed$strategy_params_hash, a$strategy_params_hash)
   expect_false(identical(changed$strategy_source_hash, a$strategy_source_hash))
-  # Canonical JSON writes NULL and NA alike, so they hash alike.
+  # The stored settings distinguish an explicit NULL from missing logical data.
   missing_value <- run(qty_strategy, list(qty = 1, note = NA), "hash-na")
   null_value <- run(qty_strategy, list(qty = 1, note = NULL), "hash-null")
-  expect_identical(null_value$strategy_params_hash, missing_value$strategy_params_hash)
+  expect_false(identical(null_value$strategy_params_hash, missing_value$strategy_params_hash))
+  expect_identical(null_value$params, list(note = NULL, qty = 1))
+  expect_identical(missing_value$params, list(note = NA, qty = 1))
 })
 
 test_that("without trust the stored source is returned as text, unparsed, with tier warnings", {

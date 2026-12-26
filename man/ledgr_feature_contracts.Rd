@@ -11,7 +11,7 @@ ledgr_feature_contracts(features, feature_params = NULL)
 \code{ledgr_indicator_bundle} objects, one \code{ledgr_indicator}, or one
 \code{ledgr_indicator_bundle}.}
 
-\item{feature_params}{\code{NULL} or a JSON-safe list used to resolve a
+\item{feature_params}{\code{NULL} or a named list as in \code{\link[=ledgr_run]{ledgr_run()}} used to resolve a
 parameterized feature map before inspection.}
 }
 \value{

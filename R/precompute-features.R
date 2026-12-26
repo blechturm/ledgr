@@ -80,7 +80,7 @@ ledgr_precompute_features_impl <- function(exp, param_grid, start, end) {
     exp = exp
   )
   resolved <- ledgr_precompute_resolve_grid(exp, param_grid)
-  unique_defs <- ledgr_precompute_unique_feature_defs(resolved$candidates)
+  unique_defs <- resolved$unique_defs
   feature_engine_version <- ledgr_feature_engine_version()
   substrate <- ledgr_history_substrate_for_experiment(
     exp, meta,
@@ -126,6 +126,7 @@ ledgr_precompute_features_impl <- function(exp, param_grid, start, end) {
     grid_labels = param_grid$labels,
     feature_union = ledgr_precompute_feature_union(unique_defs),
     candidate_features = resolved$candidate_features,
+    definitions = resolved$definitions,
     warmup = warmup,
     projection = projection,
     payload = payload,
@@ -230,12 +231,14 @@ ledgr_validate_precomputed_features <- function(precomputed,
       class = "ledgr_precomputed_feature_mismatch"
     )
   }
-  params_hashes <- vapply(
-    param_grid$params,
-    function(params) digest::digest(canonical_json(params), algo = "sha256"),
-    character(1)
-  )
-  if (!identical(as.character(precomputed$candidate_features$params_hash), params_hashes)) {
+  inputs <- ledgr_precompute_inputs(exp, param_grid)
+  stored <- precomputed$candidate_features
+  if (!identical(stored$candidate_label, param_grid$labels) ||
+      !identical(stored$candidate_row, seq_along(inputs$pairs)) ||
+      !identical(stored$params_hash, inputs$strategy) ||
+      !identical(stored$feature_params_hash, inputs$feature) ||
+      !identical(stored$params, lapply(inputs$pairs, `[[`, "strategy_params"), num.eq = FALSE) ||
+      !identical(stored$feature_params, lapply(inputs$pairs, `[[`, "feature_params"), num.eq = FALSE)) {
     rlang::abort(
       "`precomputed_features` candidate parameter hashes do not match `param_grid`.",
       class = "ledgr_precomputed_feature_mismatch"
@@ -246,7 +249,16 @@ ledgr_validate_precomputed_features <- function(precomputed,
     return(invisible(TRUE))
   }
 
-  resolved <- ledgr_precompute_resolve_grid(exp, param_grid)
+  resolved <- ledgr_precompute_resolve_grid(exp, param_grid, inputs)
+  if (!identical(precomputed$definitions, resolved$definitions, num.eq = FALSE) ||
+      !identical(stored$definition_links, resolved$candidate_features$definition_links) ||
+      !identical(stored$feature_ids, resolved$candidate_features$feature_ids) ||
+      !identical(stored$feature_set_hash, resolved$candidate_features$feature_set_hash) ||
+      !identical(stored$status, resolved$candidate_features$status) ||
+      !identical(names(precomputed$projection$feature_values) %||% character(),
+                 vapply(resolved$definitions, `[[`, "", "id", USE.NAMES = FALSE))) {
+    rlang::abort("Precomputed indicator definitions changed.", class = "ledgr_precomputed_feature_mismatch")
+  }
   current_candidates <- resolved$candidate_features
   stored_candidates <- precomputed$candidate_features
   # Keep this candidate-local so the refusal names the first offending
@@ -504,12 +516,52 @@ ledgr_precompute_fetch_bars_frame <- function(snapshot, universe, start, end) {
   rows
 }
 
-ledgr_precompute_resolve_grid <- function(exp, param_grid) {
-  resolved <- ledgr_resolve_feature_candidates(exp, param_grid, stop_on_error = TRUE)
-  list(candidates = resolved$candidates, candidate_features = resolved$candidate_features)
+ledgr_precompute_inputs <- function(exp, param_grid) {
+  keys <- ledgr_feature_scalar_keys(exp$features)
+  # One admission per distinct record position. Their shapes are unrelated.
+  pairs <- lapply(param_grid$params, function(x) {
+    list(strategy_params = ledgr_parameter_value(ledgr_grid_candidate_strategy_params(x)),
+         feature_params = ledgr_effective_features(exp$features, ledgr_grid_candidate_feature_params(x), keys))
+  })
+  strategy <- vapply(pairs, function(x) ledgr_parameter_hash(x$strategy_params, "strategy"), "")
+  feature <- vapply(pairs, function(x) ledgr_parameter_hash(x$feature_params, "feature"), "")
+  key <- paste0(strategy, feature)
+  j <- anyDuplicated(key)
+  if (j) {
+    i <- match(key[[j]], key)
+    if (!identical(pairs[[i]], pairs[[j]], num.eq = FALSE)) {
+      rlang::abort("Distinct inputs produced the same fingerprint pair.", class = "ledgr_internal_error")
+    }
+    rlang::abort(sprintf("Grid rows %d and %d have identical effective parameters.", i, j),
+                 class = c("ledgr_duplicate_effective_candidate", "ledgr_invalid_grid", "ledgr_invalid_args"),
+                 rows = c(i, j))
+  }
+  list(pairs = pairs, strategy = strategy, feature = feature)
 }
 
-ledgr_resolve_feature_candidates <- function(exp, param_grid, stop_on_error = FALSE) {
+# Refusals are about the submitted grid, never a failed trial.
+ledgr_grid_error <- function(e) {
+  if (inherits(e, c("ledgr_invalid_parameter_value", "ledgr_invalid_parameter_capture",
+                    "ledgr_identity_encoding_unsupported", "ledgr_duplicate_effective_candidate",
+                    "ledgr_internal_error", "ledgr_seed_rule_mismatch"))) stop(e)
+  e
+}
+
+ledgr_sweep_definitions <- function(defs) {
+  # Only declarations, never functions, worker environments or source code.
+  unname(lapply(defs, function(d) {
+    list(id = d$id, fingerprint = ledgr_feature_def_fingerprint(d),
+         params_hash = ledgr_parameter_hash(d$params, "indicator"), params = d$params)
+  }))
+}
+
+
+ledgr_precompute_resolve_grid <- function(exp, param_grid, inputs = ledgr_precompute_inputs(exp, param_grid)) {
+  ledgr_resolve_feature_candidates(exp, param_grid, stop_on_error = TRUE, inputs = inputs)
+}
+
+ledgr_resolve_feature_candidates <- function(exp, param_grid, stop_on_error = FALSE,
+                                             inputs = ledgr_precompute_inputs(exp, param_grid)) {
   if (!inherits(exp, "ledgr_experiment")) {
     rlang::abort("`exp` must be a ledgr_experiment object.", class = "ledgr_invalid_experiment")
   }
@@ -522,7 +574,6 @@ ledgr_resolve_feature_candidates <- function(exp, param_grid, stop_on_error = FA
 
   candidates <- vector("list", length(param_grid$params))
   candidate_labels <- character(length(param_grid$params))
-  params_hashes <- character(length(param_grid$params))
   statuses <- character(length(param_grid$params))
   error_classes <- character(length(param_grid$params))
   error_msgs <- character(length(param_grid$params))
@@ -536,19 +587,16 @@ ledgr_resolve_feature_candidates <- function(exp, param_grid, stop_on_error = FA
   alias_map_hash <- character(length(param_grid$params))
   alias_map_version <- integer(length(param_grid$params))
   for (i in seq_along(param_grid$params)) {
-    params <- param_grid$params[[i]]
+    params <- inputs$pairs[[i]]
     label <- param_grid$labels[[i]]
     candidate_labels[[i]] <- label
-    params_hashes[[i]] <- ledgr_strategy_params_info(params)$hash
     feature_params[[i]] <- ledgr_grid_candidate_feature_params(params)
     strategy_params[[i]] <- ledgr_grid_candidate_strategy_params(params)
     resolved <- tryCatch(
       ledgr_resolve_candidate_features(exp, params, label),
       error = function(e) {
-        if (isTRUE(stop_on_error)) {
-          stop(e)
-        }
-        e
+        if (isTRUE(stop_on_error)) stop(e)
+        ledgr_grid_error(e)
       }
     )
     if (inherits(resolved, "error")) {
@@ -577,11 +625,22 @@ ledgr_resolve_feature_candidates <- function(exp, param_grid, stop_on_error = FA
       alias_map_version[[i]] <- resolved$alias_map_version
     }
   }
+  unique_defs <- ledgr_precompute_unique_feature_defs(candidates)
+  definitions <- ledgr_sweep_definitions(unique_defs)
+  fingerprints <- vapply(definitions, `[[`, "", "fingerprint")
+  widths <- lengths(feature_fingerprints)
+  links <- match(unlist(feature_fingerprints, use.names = FALSE), fingerprints)
   list(
     candidates = candidates,
+    unique_defs = unique_defs,
+    definitions = definitions,
     candidate_features = tibble::tibble(
+      definition_links = unname(split(links, factor(rep.int(seq_along(widths), widths),
+                                                    levels = seq_along(widths)))),
       candidate_label = candidate_labels,
-      params_hash = params_hashes,
+      candidate_row = seq_along(candidate_labels),
+      params_hash = inputs$strategy,
+      feature_params_hash = inputs$feature,
       status = statuses,
       error_class = error_classes,
       error_msg = error_msgs,

@@ -31,20 +31,6 @@ ledgr_assert_indicator_safe <- function(fn) {
   invisible(TRUE)
 }
 
-ledgr_are_params_deterministic <- function(params) {
-  ledgr_is_deterministic_value <- function(x) {
-    if (is.null(x)) return(TRUE)
-    if (inherits(x, "POSIXt") || inherits(x, "Date")) return(FALSE)
-    if (is.atomic(x)) return(TRUE)
-    if (is.list(x)) {
-      return(all(vapply(x, ledgr_is_deterministic_value, logical(1))))
-    }
-    FALSE
-  }
-
-  all(vapply(params, ledgr_is_deterministic_value, logical(1)))
-}
-
 ledgr_deparse_one <- function(x) {
   paste(deparse(x, width.cutoff = 500L), collapse = "\n")
 }
@@ -158,7 +144,12 @@ ledgr_function_fingerprint <- function(fn,
       if (!exists(nm, envir = env, inherits = TRUE)) {
         return(list(type = "unresolved"))
       }
-      ledgr_stable_payload(get(nm, envir = env, inherits = TRUE), paste0(label, " capture `", nm, "`"))
+      value <- get(nm, envir = env, inherits = TRUE)
+      if (is.function(value) || is.language(value) || is.expression(value)) {
+        return(ledgr_stable_payload(value, paste0(label, " capture ", nm)))
+      }
+      constructed <- ledgr_parameter_value(value, "capture", nm)
+      list(type = "data", fingerprint = ledgr_parameter_hash(constructed, "capture"))
     })
     names(captures) <- globals
   }

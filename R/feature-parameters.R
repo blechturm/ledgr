@@ -115,6 +115,22 @@ ledgr_param_rows_from_args <- function(args, alias = NA_character_, constructor 
   rows
 }
 
+# Only declared scalar references of the registered constructors are owned.
+# A function factory sees the entire strategy record without modification.
+ledgr_feature_scalar_keys <- function(features) {
+  if (!inherits(features, "ledgr_feature_map")) return(character())
+  unique(ledgr_parameters(features)$param_name)
+}
+
+ledgr_effective_features <- function(features, params, keys = ledgr_feature_scalar_keys(features)) {
+  value <- ledgr_parameter_value(params, "feature")
+  for (name in intersect(keys, names(value))) {
+    x <- value[[name]]
+    if (is.atomic(x) && length(x) == 1L) value[[name]] <- unname(x)
+  }
+  value
+}
+
 ledgr_feature_param_value <- function(params, name) {
   if (!is.list(params)) {
     rlang::abort("`feature_params` must be a list.", class = c("ledgr_invalid_feature_params", "ledgr_invalid_args"))
@@ -181,7 +197,7 @@ ledgr_validate_feature_params_for_declarations <- function(features, feature_par
 ledgr_resolve_param_args <- function(args, feature_params) {
   lapply(args, function(value) {
     if (ledgr_is_param_ref(value)) {
-      return(ledgr_feature_param_value(feature_params, ledgr_param_name(value)))
+      return(unname(ledgr_feature_param_value(feature_params, ledgr_param_name(value))))
     }
     value
   })
@@ -280,7 +296,9 @@ ledgr_resolve_parameterized_bundle_outputs <- function(x, feature_params) {
   }
   indicators <- ledgr_indicator_bundle_indicators(bundle)
   aliases <- ledgr_feature_id(indicators)
-  suffix <- paste0("p", substr(digest::digest(canonical_json(args), algo = "sha256"), 1L, 8L))
+  constructed <- ledgr_parameter_value(list(args = args), "indicator")$args
+  key <- ledgr_identity_hash(list("ledgr.bundle", 1L, x$constructor, constructed))
+  suffix <- paste0("p", substr(ledgr_parameter_hex(key), 1L, 8L))
   for (i in seq_along(indicators)) {
     indicators[[i]]$id <- paste(aliases[[i]], suffix, sep = "_")
   }

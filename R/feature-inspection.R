@@ -12,7 +12,7 @@
 #' @param features A `ledgr_feature_map`, a list of `ledgr_indicator` or
 #'   `ledgr_indicator_bundle` objects, one `ledgr_indicator`, or one
 #'   `ledgr_indicator_bundle`.
-#' @param feature_params `NULL` or a JSON-safe list used to resolve a
+#' @param feature_params `NULL` or a named list as in [ledgr_run()] used to resolve a
 #'   parameterized feature map before inspection.
 #'
 #' @return A tibble with columns `alias`, `feature_id`, `source`,
@@ -70,7 +70,7 @@ ledgr_feature_contracts <- function(features, feature_params = NULL) {
 #' @param features A `ledgr_feature_map`, a list of `ledgr_indicator` or
 #'   `ledgr_indicator_bundle` objects, one `ledgr_indicator`, or one
 #'   `ledgr_indicator_bundle`.
-#' @param feature_params `NULL` or a JSON-safe list used to resolve a
+#' @param feature_params `NULL` or a named list as in [ledgr_run()] used to resolve a
 #'   parameterized feature map before inspection.
 #'
 #' @return A tibble with one row per `(instrument_id, feature_id)` pair. It
@@ -234,6 +234,7 @@ ledgr_feature_contract_resolve <- function(features, feature_params = NULL) {
   }
   if (is.null(feature_params)) return(features)
 
+  feature_params <- ledgr_effective_features(features, feature_params)
   ledgr_validate_feature_params_for_declarations(features, feature_params)
   ledgr_resolve_feature_map(features, feature_params = feature_params)
 }

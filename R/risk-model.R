@@ -377,7 +377,7 @@ ledgr_risk_compile_arg <- function(value, arg, params) {
       class = c("ledgr_risk_plan_parameter_missing", "ledgr_invalid_risk_plan")
     )
   }
-  resolved <- params[[name]]
+  resolved <- unname(params[[name]])
   if (ledgr_is_param_ref(resolved)) {
     rlang::abort(
       sprintf("Risk parameter `%s` is itself an unresolved `ledgr_param()` reference; give it a value.", name),

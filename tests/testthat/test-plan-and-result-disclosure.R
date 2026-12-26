@@ -120,7 +120,8 @@ test_that("bar-native results, experiments and plans disclose their clock and no
 test_that("outer schedules disclose decision and skip counts while inner due queries leave callbacks on every pulse", {
   snapshot <- availability_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  rule <- ledgr::ledgr_schedule_dates(as.Date(c("2020-01-02", "2020-01-04")))
+  dates <- as.Date(c("2020-01-02", "2020-01-04"))
+  rule <- ledgr::ledgr_schedule_dates(dates)
   outer <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(), schedule = rule,
     opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   expect_output(print(outer), "Strategy schedule: explicit dates (2)", fixed = TRUE)
@@ -136,15 +137,20 @@ test_that("outer schedules disclose decision and skip counts while inner due que
   expect_output(summary(bt), "Strategy schedule: explicit dates (2)", fixed = TRUE)
   expect_output(print(ledgr::ledgr_run_info(snapshot, bt$run_id)), "Strategy schedule:", fixed = TRUE)
   inner <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    schedule <- ledgr::ledgr_schedule_dates(params$dates)
     # Querying twice cannot consume a schedule event.
-    due <- ledgr::ledgr_schedule_due(ctx, params$rule)
-    again <- ledgr::ledgr_schedule_due(ctx, params$rule)
+    due <- ledgr::ledgr_schedule_due(ctx, schedule)
+    again <- ledgr::ledgr_schedule_due(ctx, schedule)
     targets <- ctx$flat()
     targets["AAA"] <- if (due && again) 1 else 0
     targets
   }, opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
-  gated <- ledgr::ledgr_run(inner, params = list(rule = rule))
+  err <- expect_error(ledgr::ledgr_run(inner, params = list(rule = rule)),
+    class = "ledgr_invalid_parameter_value")
+  expect_identical(err$path, 'params[["rule"]]')
+  gated <- ledgr::ledgr_run(inner, params = list(dates = dates))
   on.exit(close(gated), add = TRUE)
+  expect_identical(ledgr::ledgr_run_info(snapshot, gated$run_id)$params, list(dates = dates))
   decisions <- ledgr::ledgr_results(gated, "diagnostics")
   decisions <- decisions[decisions$stage == "decision", ]
   expect_equal(decisions$target, c(0, 1, 0, 1), tolerance = 0)

@@ -70,7 +70,8 @@ ledgr_alias_param_identity_args <- function(args) {
     if (ledgr_is_param_ref(value)) {
       return(list(type = "ledgr_param", name = ledgr_param_name(value)))
     }
-    ledgr_stable_payload(value, "alias-map declaration argument")
+    list(type = "literal", fingerprint = ledgr_parameter_hash(
+      ledgr_parameter_value(list(value = value), "indicator"), "indicator"))
   })
 }
 

@@ -25,7 +25,16 @@ curves for all candidates. For sweep-promoted runs,
 metric context used to rank the candidate. The committed run's own metric
 context remains available from \code{ledgr_metric_context(bt)}.
 
-The current format is \code{ledgr_promotion_v4}. Its \code{identity_check} records
+\code{selected_position} indexes \code{candidate_summary} in the order supplied to
+\code{ledgr_candidate()}. Each member holds native \code{params}, \code{feature_params}
+and \code{provenance}. For a walk-forward selection, see
+\code{selected_candidate$provenance$walk_forward} for the source fold and
+training and test scores. A missing score is \code{NA_real_}.
+The one-member view has \code{selected_position} 1. Its \code{candidate_row} is the
+tested fold number, even when an earlier fold supplied the selection.
+The original training grid position is unknown.
+
+The current format is \code{ledgr_promotion_v5}. Its \code{identity_check} records
 both sides of the comparison (\code{candidate}, \code{promoting}), the identities
 that differed (\code{mismatched}) and those unavailable for comparison
 (\code{not_recorded}). Compare \code{selected_strategy} and \code{executed_strategy} to

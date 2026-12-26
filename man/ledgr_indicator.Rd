@@ -30,7 +30,9 @@ function declares a second argument, ledgr also passes the indicator's
 
 \item{requires_bars}{Minimum lookback period (integer).}
 
-\item{params}{Named list of deterministic parameters for fingerprinting.}
+\item{params}{Named list of settings as in \code{\link[=ledgr_run]{ledgr_run()}}. Both callbacks
+receive the same record sorted by top-level key. Use names to access
+it. A repeated top-level key is invalid. Nested order is preserved.}
 
 \item{stable_after}{First eligible row. A ready value can still be missing.}
 
@@ -73,9 +75,11 @@ Construct a ledgr indicator
 }
 \details{
 Indicator fingerprints bind deterministic direct captures of \code{fn}
-and \code{series_fn}. Atomic values and deterministic lists are supported;
-environments, connections, and other unsupported captures refuse as
-non-deterministic. A captured function contributes its function identity,
+and \code{series_fn}. Captured data follows the parameter rules and must
+retain its observable value. Directly captured lists keep their order.
+Captured matrices and data frames are invalid. Pass small static
+settings in \code{params} and supply dated data through a causal input.
+A captured function contributes its function identity,
 but its own captures are not recursively included. Put explicitly varying
 research inputs in \code{params}.
 

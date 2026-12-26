@@ -123,7 +123,8 @@ test_that("a split terminal repeat uses only its recorded calendar and preserves
   exp <- ledgr::ledgr_experiment(s, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(1000, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
     cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"))
-  bt <- ledgr::ledgr_run(exp, run_id = "local")
+  bt <- ledgr::ledgr_run(exp, run_id = "local", params = list(x = c(b = 2L, a = 1L)),
+                         feature_params = list(unused = list(NULL, NA)))
   cfg <- bt$config
   close(bt)
   substrate <- ledgr:::ledgr_history_substrate_for_experiment(exp)
@@ -139,6 +140,7 @@ test_that("a split terminal repeat uses only its recorded calendar and preserves
   tables <- c("runs", "ledger_events", "run_completion", "run_provenance", "run_telemetry",
               "run_diagnostics", "run_diagnostic_summary", "run_diagnostic_coverage", "equity_curve")
   evidence <- function() lapply(tables, function(name) store_rows(cfg$db_path, paste("SELECT * FROM", name)))
+  tables <- c(tables, "parameter_owners", "parameter_nodes")
   before <- evidence()
   expect_identical(before[[1]]$status, "INCOMPLETE")
   expect_identical(before[[1]]$snapshot_source, "external")
@@ -146,6 +148,8 @@ test_that("a split terminal repeat uses only its recorded calendar and preserves
   invoke()
   locator <- ledgr:::new_ledgr_snapshot(cfg$db_path, s$snapshot_id)
   reopened <- ledgr::ledgr_run_open(locator, "separate")
+  expect_identical(reopened$config$params, cfg$params)
+  expect_identical(reopened$config$feature_params, cfg$feature_params)
   expect_identical(ledgr::ledgr_run_completion(reopened)$affected_instrument_ids, "AAA")
   close(reopened)
   alternate <- tempfile(fileext = ".duckdb")

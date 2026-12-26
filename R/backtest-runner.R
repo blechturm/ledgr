@@ -567,7 +567,7 @@ ledgr_run_fold_impl <- function(config,
   telemetry$t_pre <- ledgr_time_elapsed(preflight_start, ledgr_time_now())
 
   schedule_params <- if (identical(cfg$strategy$id, "functional")) {
-    cfg$strategy_params %||% list()
+    cfg$params
   } else {
     cfg$strategy$params %||% list()
   }
@@ -997,7 +997,7 @@ ledgr_strategy_from_config <- function(cfg) {
   if (identical(id, "functional")) {
     key <- params$strategy_key
     signature <- params$call_signature
-    strategy_params <- if (is.null(cfg$strategy_params)) list() else cfg$strategy_params
+    strategy_params <- cfg$params
     return(list(fn = ledgr_get_strategy_fn(key), params = strategy_params, signature = signature))
   }
 

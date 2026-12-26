@@ -15,6 +15,8 @@ DuckDB file in a new R session.}
 }
 \value{
 A \code{ledgr_run_info} object. Important fields include \code{run_id},
+\code{params} (verified strategy settings), \code{config} (including \code{params},
+\code{feature_params} and each feature definition's \code{params}),
 \code{status}, \code{snapshot_id}, \code{snapshot_hash}, \code{strategy_source_hash},
 \code{strategy_params_hash}, \code{feature_set_hash}, \code{risk_chain_hash}, \code{config_hash},
 \code{execution_timing_version}, \code{execution_timing_convention},

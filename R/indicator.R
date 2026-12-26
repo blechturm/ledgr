@@ -7,7 +7,9 @@
 #'   function declares a second argument, ledgr also passes the indicator's
 #'   `params`.
 #' @param requires_bars Minimum lookback period (integer).
-#' @param params Named list of deterministic parameters for fingerprinting.
+#' @param params Named list of settings as in [ledgr_run()]. Both callbacks
+#'   receive the same record sorted by top-level key. Use names to access
+#'   it. A repeated top-level key is invalid. Nested order is preserved.
 #' @param stable_after First eligible row. A ready value can still be missing.
 #' @param series_fn Optional vectorized indicator function:
 #'   function(bars, params) -> numeric vector aligned to `bars`.
@@ -35,9 +37,11 @@
 #'   package catalogue.
 #'
 #' @details Indicator fingerprints bind deterministic direct captures of `fn`
-#'   and `series_fn`. Atomic values and deterministic lists are supported;
-#'   environments, connections, and other unsupported captures refuse as
-#'   non-deterministic. A captured function contributes its function identity,
+#'   and `series_fn`. Captured data follows the parameter rules and must
+#'   retain its observable value. Directly captured lists keep their order.
+#'   Captured matrices and data frames are invalid. Pass small static
+#'   settings in `params` and supply dated data through a causal input.
+#'   A captured function contributes its function identity,
 #'   but its own captures are not recursively included. Put explicitly varying
 #'   research inputs in `params`.
 #'
@@ -122,18 +126,7 @@ ledgr_indicator <- function(id,
   if (stable_after < requires_bars || stable_after %% 1 != 0) {
     rlang::abort("`stable_after` must be an integer >= requires_bars.", class = "ledgr_invalid_args")
   }
-  if (!is.list(params)) {
-    rlang::abort("`params` must be a named list.", class = "ledgr_invalid_args")
-  }
-  if (length(params) > 0 && (is.null(names(params)) || any(!nzchar(names(params))))) {
-    rlang::abort("`params` must be a named list with non-empty names.", class = "ledgr_invalid_args")
-  }
-  if (!ledgr_are_params_deterministic(params)) {
-    rlang::abort(
-      "`params` must contain only deterministic, stable values. Use strings for timestamps.",
-      class = "ledgr_invalid_args"
-    )
-  }
+  params <- ledgr_parameter_value(params, "indicator")
   sources <- ledgr_indicator_sources()
   if (!is.character(source) || length(source) != 1L || is.na(source) || !(source %in% sources)) {
     quoted <- sprintf("'%s'", sources)
@@ -281,7 +274,7 @@ print.ledgr_indicator <- function(x, ...) {
   invisible(x)
 }
 
-ledgr_indicator_fingerprint <- function(indicator) {
+ledgr_indicator_fingerprint <- function(indicator, params_hash = ledgr_parameter_hash(indicator$params, "indicator")) {
   if (!inherits(indicator, "ledgr_indicator")) {
     rlang::abort("`indicator` must be a ledgr_indicator object.", class = "ledgr_invalid_args")
   }
@@ -305,7 +298,7 @@ ledgr_indicator_fingerprint <- function(indicator) {
     },
     requires_bars = indicator$requires_bars,
     stable_after = indicator$stable_after,
-    params = ledgr_stable_payload(indicator$params, sprintf("indicator `%s` params", indicator$id))
+    params_hash = params_hash
   )
   digest::digest(canonical_json(payload), algo = "sha256")
 }

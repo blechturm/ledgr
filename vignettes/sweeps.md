@@ -1010,8 +1010,8 @@ list(
   source = promotion$source,
   selected_candidate = promotion$selected_candidate$candidate_id,
   selected_candidate_row = promotion$selected_candidate$candidate_row,
-  strategy_params_json = promotion$selected_candidate$params_json,
-  feature_params_json = promotion$selected_candidate$feature_params_json,
+  strategy_params = promotion$selected_candidate$params,
+  feature_params = promotion$selected_candidate$feature_params,
   note = promotion$note
 )
 ```
@@ -1025,11 +1025,21 @@ list(
     $selected_candidate_row
     [1] 4
 
-    $strategy_params_json
-    [1] "{\"qty\":10.0,\"threshold\":0.01}"
+    $strategy_params
+    $strategy_params$qty
+    [1] 10
 
-    $feature_params_json
-    [1] "{\"fast_n\":5,\"slow_n\":20}"
+    $strategy_params$threshold
+    [1] 0.01
+
+
+    $feature_params
+    $feature_params$fast_n
+    [1] 5
+
+    $feature_params$slow_n
+    [1] 20
+
 
     $note
     [1] "Promoted from an exploratory same-snapshot sweep for workflow review. This note records the selection rationale; it is not statistical validation."

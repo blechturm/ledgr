@@ -31,10 +31,10 @@
 #'   session close of the declared venue; a `Date` selects that session's
 #'   close.
 #' @param features List of `ledgr_indicator` objects to compute.
-#' @param feature_params JSON-safe list used to resolve parameterized feature
+#' @param feature_params Named list used to resolve parameterized feature
 #'   declarations when `features` (or the experiment's features) is a feature
 #'   map.
-#' @param params JSON-safe strategy parameters used to resolve the experiment's
+#' @param params Named strategy parameters used to resolve the experiment's
 #'   feature factory and risk plan, as in [ledgr_run()] (experiment form
 #'   only).
 #' @param cash Cash held alongside `positions`. The snapshot-form default is
@@ -104,7 +104,7 @@ ledgr_pulse_snapshot <- function(snapshot,
     positions = positions,
     asset_state = asset_state,
     portfolio_state = portfolio_state,
-    params = params,
+    params = if (missing(params) && inherits(snapshot, "ledgr_experiment")) list() else params,
     extras = list(...),
     supplied = c(
       universe = !universe_missing,
@@ -151,13 +151,6 @@ ledgr_pulse_snapshot_impl <- function(snapshot,
         class = "ledgr_invalid_args"
       )
     }
-    if (is.null(params)) params <- list()
-    if (!is.list(params) || is.data.frame(params)) {
-      rlang::abort("`params` must be a list. Use `params = list()` when the strategy has no parameters.", class = "ledgr_invalid_args")
-    }
-    if (!is.list(feature_params) || is.data.frame(feature_params)) {
-      rlang::abort("`feature_params` must be a list. Use `feature_params = list()` when features have no parameters.", class = "ledgr_invalid_args")
-    }
     return(ledgr_pulse_inspection(snapshot, ts_utc, params, feature_params))
   }
   if (!inherits(snapshot, "ledgr_snapshot")) {
@@ -178,9 +171,7 @@ ledgr_pulse_snapshot_impl <- function(snapshot,
   if (anyDuplicated(universe)) {
     rlang::abort("`universe` must not contain duplicate instrument_ids.", class = "ledgr_invalid_args")
   }
-  if (!is.list(feature_params) || is.data.frame(feature_params)) {
-    rlang::abort("`feature_params` must be a list. Use `feature_params = list()` when features have no parameters.", class = "ledgr_invalid_args")
-  }
+  feature_params <- ledgr_effective_features(features, feature_params)
   feature_declaration <- features
   if (inherits(features, "ledgr_feature_map")) {
     ledgr_validate_feature_params_for_declarations(features, feature_params)
@@ -359,12 +350,12 @@ ledgr_pulse_inspection <- function(exp, ts_utc, params, feature_params) {
   on.exit(release(), add = TRUE)
   ledgr_snapshot_ensure_handle(exp$snapshot, expected_root = exp$snapshot_hash)
   meta <- ledgr_precompute_snapshot_meta(exp$snapshot)
-  params_info <- ledgr_strategy_params_info(params)
-  feature_params_info <- ledgr_strategy_params_info(feature_params)
+  params <- ledgr_parameter_value(params, "strategy")
+  feature_params <- ledgr_effective_features(exp$features, feature_params)
   feature_result <- ledgr_experiment_materialize_feature_result(
     exp,
-    params = params_info$value,
-    feature_params = feature_params_info$value
+    params = params,
+    feature_params = feature_params
   )
   cutoff <- ledgr_history_utc(
     ledgr_snapshot_resolve_civil_boundary(exp$snapshot, ts_utc, edge = "close")
@@ -416,8 +407,8 @@ ledgr_pulse_inspection <- function(exp, ts_utc, params, feature_params) {
   prepared <- ledgr_sweep_candidate_execution(
     exp = exp_payload,
     run_id = "pulse_inspection",
-    params = params_info$value,
-    feature_params = feature_params_info$value,
+    params = params,
+    feature_params = feature_params,
     execution_seed = NA_integer_,
     pulses_posix = pulses_posix,
     pulses_iso = ledgr_projection_pulse_names(pulses_posix),

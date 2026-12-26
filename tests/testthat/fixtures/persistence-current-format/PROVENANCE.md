@@ -1,7 +1,7 @@
 # Schema catalogue reference
 
 `schema-current-golden-rows.csv` and `schema-current-golden.csv` are the
-schema-132 catalogue reference. Its baseline is the accepted schema-126
+schema-133 catalogue reference. Its baseline is the accepted schema-126
 catalogue frozen at `a603b657` (LDG-3291). LDG-3320 adds two non-null
 `TIMESTAMP` columns to `sweeps` at ordinals 22 and 23: `scoring_start_utc`
 and `scoring_end_utc`, with no defaults. The normalized diff against the
@@ -11,6 +11,58 @@ of following column properties shift, and the fixture version becomes 127.
 Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
+
+## Schema 133 (Cut 54, LDG-3395, LDG-3397, LDG-3398 and LDG-3400)
+
+Start with both frozen schema-132 files at `c5914141`. Reproduce the four
+old hashes by the procedure below before applying the following delta.
+Insert three tables, each with one primary key and no defaults.
+
+- `parameter_owners` and `parameter_nodes` start with owner_kind, parent_id,
+  member and role (text, text, integer, text). These form the owner key.
+  Append fingerprint, node_count, element_count and binding to the first
+  (text, integer, integer, text). All owner columns are required.
+- Extend the node key with node. Follow it with parent_node, sibling, kind,
+  backing, size, named, labels, levels, flags, ints, doubles and strings.
+  Ordinals and size are integer, named is boolean, kind and backing are
+  text. The last six are arrays of text, text, boolean, integer, double and
+  text. Only backing and the arrays are nullable. DuckDB quotes `"role"`
+  in both key descriptions.
+- `sweep_parameter_map` keys on sweep_id and map_position, then has
+  candidate_row, label, strategy_hash, feature_hash, resolution and
+  definition_links. The position and row are integers, links an integer
+  array, the rest text. All required.
+- Append map_count, map_digest, saved_count and saved_digest to sweeps at
+  25–28, and saved_position and map_position to sweep_candidates at 29–30.
+  All six are nullable integers except the two nullable text digests.
+
+- At the live switch remove run_provenance.strategy_params_json (ordinal
+  7) and decrement subsequent ordinals in that table. Retain the hash.
+
+- For saved sweep 9 remove params_json and feature_params_json from
+  sweep_candidates, shifting later fields down two. Replace sweeps.grid_json
+  at ordinal 23 with nullable integer master_seed followed by required
+  text candidate_seed_contract and pulse_seed_contract. Shift later fields
+  up two. Allow NULL feature_set_hash in sweep_candidates and
+  walk_forward_scores for unresolved failures. This leaves the total column
+  count unchanged. Recompute the column digest from those fixture rows.
+
+- Promotion v5 replaces selected_candidate_json and candidate_summary_json
+  with required integers selected_position and member_count. Insert
+  run_promotion_members after run_promotion_context, keyed by run_id and
+  member. Start with run_id, member, candidate_row, strategy_hash,
+  feature_hash and summary_json, all required except candidate_row.
+  Append nullable session_id, fold_id, fold_seq, train_candidate_key,
+  test_candidate_key, test_run_id, selection_metric, selected_train_metric_value,
+  selected_test_metric_value, selection_rationale, selection_source and
+  selection_source_fold_seq. Use integer positions and sequences, double
+  scores and text otherwise. No defaults. Recheck all four preceding hashes
+  before adding one table, 108 column properties and seven key properties.
+
+Reindex by attribute block and set version 133. The independent delta
+adds 4 table, 342 column and 28 constraint properties and removes six
+column properties. Index rows are
+unchanged. No observed catalogue or DDL output supplied expected values.
 
 ## Schema 132 (Cut 53, LDG-3392)
 

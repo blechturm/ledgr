@@ -61,8 +61,10 @@ test_that("another signature, params holding a function and a legacy strategy ob
   expect_identical(refusal_of(make(function(ctx, params, extra) ctx$flat())),
                    refusal_record("strategy-surface", "signature_extra_argument"))
   exp <- make(function(ctx, params) ctx$flat())
-  expect_identical(refusal_of(ledgr::ledgr_run(exp, params = list(fn = function() 1))),
-                   refusal_record("strategy-surface", "params_function"))
+  error <- expect_error(ledgr::ledgr_run(exp, params = list(fn = function() 1)),
+                        class = "ledgr_invalid_parameter_value")
+  expect_s3_class(error, "ledgr_invalid_strategy_params")
+  expect_identical(error$path, 'params[["fn"]]')
   expect_error(make(list(on_pulse = function(ctx) ctx$flat())),
                "`strategy` must be a function with signature function(ctx, params).", fixed = TRUE,
                class = "ledgr_invalid_experiment_strategy")

@@ -25,15 +25,14 @@ config_hash_payload <- function(config) {
       class = "ledgr_invalid_config"
     )
   }
-  payload <- unclass(config)
-  attr(payload, "ledgr_feature_indicators") <- NULL
+  payload <- ledgr_parameter_residual(config)
   payload$db_path <- NULL
   payload$run_id <- NULL
   payload$alias_map_order <- NULL
   payload$sweep_retention <- NULL
   if (is.list(payload$data)) {
     payload$data$snapshot_db_path <- NULL
-    # Identity rule 7 keeps rule 6's payload: content-based snapshot identity
+    # Rule 8 retains content-based snapshot identity
     # from rule 4 and the unified canonical execution semantics of rule 5,
     # without the retired execution-mode and checkpoint fields (LR-12, LR-20).
     payload$data$snapshot_id <- NULL
@@ -62,9 +61,6 @@ config_hash_payload <- function(config) {
   payload
 }
 
-
-# Run and session identity bind the sealed snapshot content hash. Rule 7 is
-# rule 6's fields under exact-price execution: the booked fill price is the
-# stored next open at zero cost and the final transformed price otherwise,
-# with no rounding (contract-execution-cost-model).
-ledgr_identity_rule_version <- 7L
+# Rule 8 binds constructed strategy, feature and definition fingerprints.
+# Exact-price execution, snapshot content and the exclusions above remain.
+ledgr_identity_rule_version <- 8L

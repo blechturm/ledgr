@@ -3,23 +3,22 @@
 
 # LDG-3378. Independent canonical bytes for the five draw coordinates.
 test_that("walk-forward draws follow coordinates while evidence binds execution choices", {
-  args <- list(params_hash = "p", feature_params_hash = "f", strategy_hash = "s",
+  args <- list(params_hash = strrep("a", 64), feature_params_hash = strrep("b", 64), strategy_hash = "s",
     feature_set_hash = "features", alias_map_hash = "aliases", metric_context_hash = "metric",
     cost_model_hash = "cost", risk_chain_hash = "risk", master_seed = 31L, fold_seq = 2L, window = "test")
   derive <- function(x) do.call(ledgr:::ledgr_walk_forward_candidate_identity, x)
   reference <- function(x) {
-    bytes <- sprintf(paste0('{"base_seed":%d,"salt":{"feature_params_hash":"%s",',
-      '"fold_seq":%d,"params_hash":"%s","window":"%s"}}'),
-      x$master_seed, x$feature_params_hash, x$fold_seq, x$params_hash, x$window)
-    hex <- digest::digest(bytes, algo = "sha256", serialize = FALSE)
-    i <- seq(1, 31, 6)
-    parts <- strtoi(substring(hex, i, i + 5), base = 16L)
-    as.integer(sum(parts * c(1, 17, 257, 4099, 65537, 104729)) %% 2147483647 + 1)
+    raw_hash <- function(x) as.raw(strtoi(substring(x, seq(1,63,2), seq(2,64,2)), 16))
+    wire <- serialize(list("ledgr.candidate_seed", 1L, "walk_forward", x$master_seed,
+                           x$fold_seq, x$window, raw_hash(x$params_hash), raw_hash(x$feature_params_hash)),
+                      NULL, version = 2L)
+    hash <- digest::digest(wire[-(1:14)], algo = "sha256", serialize = FALSE, raw = TRUE)
+    as.integer(sum(as.numeric(hash[1:4]) * 256^(3:0)) %% 2147483647 + 1)
   }
   base <- derive(args)
   expect_identical(base$execution_seed, reference(args))
-  changes <- list(master_seed = 32L, fold_seq = 3L, window = "train", params_hash = "p2",
-    feature_params_hash = "f2", strategy_hash = "s2", feature_set_hash = "other", alias_map_hash = "other",
+  changes <- list(master_seed = 32L, fold_seq = 3L, window = "train", params_hash = strrep("c", 64),
+    feature_params_hash = strrep("d", 64), strategy_hash = "s2", feature_set_hash = "other", alias_map_hash = "other",
     metric_context_hash = "other", cost_model_hash = "other", risk_chain_hash = "other",
     schedule_identity = list(rule = "other"),
     quantity_step = list(rule_version = 1L, instrument_ids = "AAA", digits = 1L))
@@ -44,7 +43,7 @@ test_that("rectangular grids preserve row order and primitive strategy types", {
     list(enabled = FALSE, method = "a", qty = 1L, weight = 0.25))
   expect_identical(lapply(grid$params, `[[`, "feature_params"), list(list(), list()))
   rownames(frame) <- c("other", "names")
-  expect_identical(ledgr:::ledgr_executable_grid_normalize(frame)$identity_params, grid$identity_params)
+  expect_identical(ledgr:::ledgr_executable_grid_normalize(frame), grid)
   expect_identical(ledgr:::ledgr_executable_grid_normalize(data.frame(row.names = 1))$params[[1]]$strategy_params, list())
 })
 
@@ -80,7 +79,7 @@ test_that("candidate extraction retains complete params, typed seeds and compact
   expect_error(suppressMessages(ledgr::ledgr_candidate(detached, 1L)), class = "ledgr_strategy_hash_mismatch")
   expect_identical(candidate$execution_seed, NA_integer_)
   expect_identical(candidate$feature_params, list())
-  expect_identical(candidate$provenance$provenance_version, "ledgr_provenance_v3")
+  expect_identical(candidate$provenance$provenance_version, "ledgr_provenance_v4")
   expect_identical(candidate$provenance$evaluation_scope, "exploratory")
   expect_identical(unseeded$final_equity, c(1004, 1002))
   run <- ledgr::ledgr_promote(exp, candidate, run_id = "unseeded")
@@ -92,12 +91,13 @@ test_that("candidate extraction retains complete params, typed seeds and compact
   expect_identical(ledgr::ledgr_candidate(seeded, 2L)$params, list(qty = 1L))
   for (p in seeded$provenance) {
     expect_identical(p$master_seed, 31L)
-    expect_identical(p$seed_contract, "ledgr_seed_v2")
+    expect_identical(p$candidate_seed_contract, "ledgr_candidate_seed_v1")
+    expect_identical(p$pulse_seed_contract, "ledgr_seed_v2")
     expect_match(p$snapshot_hash, "^[0-9a-f]{64}$")
     expect_match(p$strategy_hash, "^[0-9a-f]{64}$")
   }
   key <- ledgr::ledgr_candidate_reproduction_key(ledgr::ledgr_candidate(seeded, "two"))
-  expect_identical(key$reproduction_key_version, "ledgr_candidate_reproduction_key_v3")
+  expect_identical(key$reproduction_key_version, "ledgr_candidate_reproduction_key_v4")
   expect_identical(key$candidate$params, list(qty = 2L))
   expect_identical(key$seed$execution_seed, seeded$execution_seed[[1]])
 })
@@ -128,7 +128,7 @@ test_that("crossed feature and strategy namespaces survive promotion and paramet
   run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(reopened, 1L), run_id = "namespace-promoted")
   on.exit(close(run), add = TRUE)
   expect_identical(run$config$feature_params, list(n = 2L))
-  expect_identical(run$config$strategy_params, list(qty = 3L))
+  expect_identical(run$config$params, list(qty = 3L))
   # SMA(2) is ready on day 2; three shares buy at 12 and mark at 14.
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1006)
 })
@@ -161,7 +161,7 @@ test_that("walk-forward candidates copy the pulse-seed marker and promotion refu
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$qty),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09", train_window = "3 days", test_window = "3 days")
-  markers <- list(seed_contract = "ledgr_walk_forward_seed_v2", pulse_seed_contract = "ledgr_seed_v2")
+  markers <- list(candidate_seed_contract = "ledgr_candidate_seed_v1", pulse_seed_contract = "ledgr_seed_v2")
   for (seed in list(7L, NULL)) {
     label <- if (is.null(seed)) "unseeded" else "seeded"
     wf <- ledgr::ledgr_walk_forward(exp, ledgr::ledgr_strategy_grid(qty = c(1, 2)), folds,
@@ -185,7 +185,7 @@ test_that("walk-forward candidates copy the pulse-seed marker and promotion refu
     old$provenance$pulse_seed_contract <- "ledgr_seed_v1"
     missing$provenance$pulse_seed_contract <- NULL
     changed <- current
-    changed$provenance$seed_contract <- "ledgr_walk_forward_seed_v1"
+    changed$provenance$candidate_seed_contract <- "ledgr_walk_forward_seed_v1"
     before <- ledgr::ledgr_run_list(snapshot)$run_id
     for (refused in list(old, missing, changed)) {
       e <- expect_error(ledgr::ledgr_promote(exp, refused, run_id = paste0("refused-", label)),
@@ -210,7 +210,7 @@ test_that("walk-forward candidates copy the pulse-seed marker and promotion refu
       "UPDATE walk_forward_sessions SET meta_json = ? WHERE session_id = ?", params = list(value, wf$session_id))
     for (change in list(c("ledgr_seed_v2", "ledgr_seed_v1"),
                         c("candidate_seed_contract", "absent"),
-                        c("ledgr_walk_forward_seed_v2", "ledgr_walk_forward_seed_v1"),
+                        c("ledgr_candidate_seed_v1", "ledgr_walk_forward_seed_v1"),
                         c(current$provenance$strategy_hash, strrep("0", 64)))) {
       set_meta(sub(change[1], change[2], original, fixed = TRUE))
       expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id),
@@ -240,7 +240,7 @@ test_that("a reopened feature sweep keeps each candidate's feature rows, economi
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "features")
   reopened <- ledgr::ledgr_sweep_open(snapshot, "features")
   fields <- c("provenance_version", "snapshot_hash", "strategy_hash", "feature_set_hash", "master_seed",
-    "seed_contract", "evaluation_scope", "cost_model_hash", "risk_chain_hash")
+    "candidate_seed_contract", "pulse_seed_contract", "evaluation_scope", "cost_model_hash", "risk_chain_hash")
   for (surface in list(sweep, reopened)) {
     expect_identical(surface$candidate_id, c("a", "b", "c"))
     # a buys 3 at 14 (day 4) and sells at 15; b buys 3 at 12 (day 3) and
@@ -310,14 +310,14 @@ test_that("a data-frame grid and the equivalent strategy grid give the same cand
   expect_identical(reopened$params, list(list(qty = 2L), list(qty = 1L)))
   run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(reopened, 1L), run_id = "frame-promoted")
   on.exit(close(run), add = TRUE)
-  expect_identical(run$config$strategy_params, list(qty = 2L))
+  expect_identical(run$config$params, list(qty = 2L))
   # Two shares bought at 10 on day 2 mark at 14.
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1008)
 })
 
 # A walk-forward candidate carries its own cost and risk into promotion, and
 # its locator attributes are verified at resolution (contracts.md#contract-execution-identity).
-test_that("walk-forward candidates carry version-2 provenance with their cost and risk, and refuse a changed locator", {
+test_that("walk-forward candidates carry version-4 provenance with their cost and risk, and refuse a changed locator", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))),
     db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
@@ -329,13 +329,13 @@ test_that("walk-forward candidates carry version-2 provenance with their cost an
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
   on.exit(lapply(wf$test_runs, close), add = TRUE)
   candidate <- ledgr::ledgr_candidate(wf, 1L)
-  expect_identical(candidate$provenance$provenance_version, "ledgr_walk_forward_candidate_v3")
+  expect_identical(candidate$provenance$provenance_version, "ledgr_walk_forward_candidate_v4")
   expect_identical(candidate$provenance[c("cost_model_hash", "risk_chain_hash")],
     list(cost_model_hash = exp$cost_model_hash, risk_chain_hash = exp$risk_chain_hash))
   swept <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(exp, data.frame(row.names = 1)), 1L)
   for (base in list(swept, candidate)) {
     for (version in list("ledgr_provenance_v1", "ledgr_provenance_v2", "ledgr_walk_forward_candidate_v1",
-                         "ledgr_walk_forward_candidate_v2", NULL)) {
+                         "ledgr_walk_forward_candidate_v2", "ledgr_walk_forward_candidate_v3", "ledgr_provenance_v3", NULL)) {
       old <- base
       old$provenance$provenance_version <- version
       e <- expect_error(ledgr::ledgr_candidate_reproduction_key(old), class = "ledgr_sweep_schema_incompatible")

@@ -49,7 +49,7 @@
 #' ledgr_snapshot_close(snapshot)
 #' @export
 ledgr_walk_forward_open <- function(snapshot, session_id) {
-  data <- ledgr_walk_forward_read_session(snapshot, session_id, verify_runs = TRUE)
+  data <- ledgr_walk_forward_read_session(snapshot, session_id)
   selected <- ledgr_walk_forward_selected_from_rows(data$folds, data$scores, data$meta$selection_metric %||% NULL)
   out <- structure(
     list(
@@ -85,13 +85,13 @@ ledgr_walk_forward_open <- function(snapshot, session_id) {
 #' @rdname ledgr_walk_forward_open
 #' @export
 ledgr_walk_forward_scores <- function(snapshot, session_id) {
-  ledgr_walk_forward_read_session(snapshot, session_id, verify_runs = TRUE)$scores
+  ledgr_walk_forward_read_session(snapshot, session_id)$scores
 }
 
 #' @rdname ledgr_walk_forward_open
 #' @export
 ledgr_walk_forward_folds <- function(snapshot, session_id) {
-  ledgr_walk_forward_read_session(snapshot, session_id, verify_runs = TRUE)$folds
+  ledgr_walk_forward_read_session(snapshot, session_id)$folds
 }
 
 #' @rdname ledgr_candidate
@@ -152,7 +152,7 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
                                                        selection_rationale = NULL,
                                                        candidate_seed_contract = NULL,
                                                        pulse_seed_contract = NULL) {
-  data <- ledgr_walk_forward_read_session(snapshot, session_id, verify_runs = TRUE)
+  data <- ledgr_walk_forward_read_session(snapshot, session_id, extract = fold_seq)
   if (!identical(candidate_seed_contract, data$meta$candidate_seed_contract) ||
       !identical(pulse_seed_contract, data$meta$pulse_seed_contract)) {
     rlang::abort("Walk-forward result seed rules disagree with the session.", class = "ledgr_seed_rule_mismatch")
@@ -183,23 +183,10 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
     ,
     drop = FALSE
   ]
-  if (nrow(train_rows) < 1L || nrow(test_rows) < 1L) {
-    rlang::abort(
-      sprintf("Walk-forward fold %s is missing selected train or test score rows.", fold_seq),
-      class = "ledgr_walk_forward_candidate_not_found"
-    )
-  }
-
-  run <- ledgr_walk_forward_read_run_config_from_snapshot(snapshot, fold$test_run_id[[1]])
+  run <- data$linked_run
   cfg <- run$config
   cost_identity <- ledgr_walk_forward_config_cost_identity(cfg)
   risk_identity <- ledgr_walk_forward_config_risk_identity(cfg)
-  ledgr_walk_forward_verify_run_identity(
-    session = data$session,
-    run = run,
-    cost_identity = cost_identity,
-    risk_identity = risk_identity
-  )
 
   selection_metric <- data$meta$selection_metric %||% NULL
   selection_source <- ledgr_walk_forward_fold_source(fold)
@@ -218,10 +205,7 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
   test_metric <- ledgr_walk_forward_metric_value(test_rows, selection_metric)
   test_metrics <- ledgr_walk_forward_metric_values(test_rows)
   train_metrics <- ledgr_walk_forward_metric_values(train_rows)
-  test_seed <- ledgr_walk_forward_first_non_missing_integer(test_rows$execution_seed)
-  if (is.na(test_seed)) {
-    test_seed <- as.integer(cfg$engine$seed %||% NA_integer_)
-  }
+  test_seed <- as.integer(cfg$engine$seed %||% NA_integer_)
 
   candidate_id <- as.character(train_rows$candidate_label[[1]])
   if (ledgr_walk_forward_is_missing_text(candidate_id)) {
@@ -245,13 +229,16 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
     risk_chain_hash = risk_identity$risk_chain_hash,
     risk_plan_json = risk_identity$risk_plan_json,
     master_seed = as.integer(data$session$master_seed[[1]]),
-    seed_contract = data$meta$candidate_seed_contract,
+    params_hash = cfg$strategy_params_hash,
+    feature_params_hash = cfg$feature_params_hash,
+    candidate_seed_contract = data$meta$candidate_seed_contract,
     evaluation_scope = "walk_forward",
     walk_forward = list(
       session_id = data$session$session_id[[1]],
       fold_id = fold$fold_id[[1]],
       fold_seq = fold_seq,
       train_candidate_key = fold$selected_candidate_key[[1]],
+      test_candidate_key = test_rows$candidate_key[[1]],
       test_run_id = fold$test_run_id[[1]],
       selection_metric = selection_metric,
       selected_train_metric_value = train_metric,
@@ -267,7 +254,7 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
   schedule <- cfg$strategy_schedule %||% NULL
   schedule_identity <- ledgr_strategy_schedule_identity(
     schedule,
-    cfg$strategy_params %||% list()
+    cfg$params
   )
   if (!is.null(schedule_identity)) provenance <- c(provenance, schedule_identity)
   # The linked test run's recorded quantity steps, read strictly; absent for
@@ -293,8 +280,8 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
     avg_trade = as.numeric(test_metrics$avg_trade %||% NA_real_),
     time_in_market = as.numeric(test_metrics$time_in_market %||% NA_real_),
     execution_seed = as.integer(test_seed),
-    params = list(cfg$strategy_params %||% list()),
-    feature_params = list(cfg$feature_params %||% list()),
+    params = list(cfg$params),
+    feature_params = list(cfg$feature_params),
     warnings = list(character()),
     feature_fingerprints = list(feature_fingerprints),
     risk_chain_hash = risk_identity$risk_chain_hash,
@@ -309,7 +296,7 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
   )
   attr(candidate_row, "universe") <- cfg$universe$instrument_ids %||% character()
   attr(candidate_row, "master_seed") <- as.integer(data$session$master_seed[[1]])
-  attr(candidate_row, "seed_contract") <- data$meta$candidate_seed_contract
+  attr(candidate_row, "candidate_seed_contract") <- data$meta$candidate_seed_contract
   attr(candidate_row, "strategy_identity") <- run$strategy_identity
   attr(candidate_row, "pulse_seed_contract") <- pulse_seed_contract
   attr(candidate_row, "evaluation_scope") <- "walk_forward"
@@ -391,7 +378,7 @@ ledgr_walk_forward_resolve_candidate_snapshot <- function(results, snapshot = NU
   list(snapshot = snapshot, close = TRUE)
 }
 
-ledgr_walk_forward_read_session <- function(snapshot, session_id, verify_runs = TRUE) {
+ledgr_walk_forward_read_session <- function(snapshot, session_id, extract = NULL) {
   ledgr_walk_forward_validate_snapshot(snapshot)
   release <- ledgr_snapshot_hold(snapshot)
   on.exit(release(), add = TRUE)
@@ -421,23 +408,32 @@ ledgr_walk_forward_read_session <- function(snapshot, session_id, verify_runs = 
     ledgr_sql(opened$con, "SELECT * FROM {run}walk_forward_scores WHERE session_id = ? ORDER BY fold_seq, \"window\", candidate_key, metric_name"),
     params = list(session_id)
   ))
-  scores <- ledgr_add_completion_columns(scores)
-  if (isTRUE(verify_runs) && nrow(folds) > 0L) {
-    ledgr_walk_forward_verify_linked_runs(opened$con, snapshot, session, folds)
+  if (!all(scores$window %in% c("train", "test"))) ledgr_walk_forward_invalid_evidence()
+  # Scores repeat each candidate over metrics. Verify the distinct draw
+  # coordinates once, including rows that were never selected.
+  if (nrow(scores)) {
+    missing <- is.na(scores$feature_set_hash)
+    if (any(missing & (scores$status != "FAILED" | is.na(scores$error_class) |
+                       is.na(scores$error_msg) | scores$window != "train"))) {
+      rlang::abort("Missing resolved feature identity.", class = "ledgr_walk_forward_invalid_session")
+    }
+    draws <- unique(scores[c("fold_seq", "window", "params_hash", "feature_params_hash", "execution_seed")])
+    expected <- vapply(seq_len(nrow(draws)), function(i) {
+      ledgr_walk_forward_execution_seed(session$master_seed, draws$fold_seq[[i]], draws$window[[i]],
+                                        draws$params_hash[[i]], draws$feature_params_hash[[i]])
+    }, 0L)
+    if (!identical(draws$execution_seed, expected)) ledgr_seed_mismatch()
   }
+  run <- ledgr_walk_forward_verify_linked_runs(opened$con, snapshot, session, folds, scores, extract)
+  scores <- ledgr_add_completion_columns(scores)
   list(
+    linked_run = run,
     session = tibble::as_tibble(session),
     folds = folds,
     scores = scores,
     meta = meta,
     status = as.character(meta$status %||% NA_character_)
   )
-}
-
-ledgr_walk_forward_read_run_config_from_snapshot <- function(snapshot, run_id) {
-  opened <- ledgr_run_store_open(ledgr_run_store_snapshot_path(snapshot))
-  on.exit(ledgr_run_store_close(opened), add = TRUE)
-  ledgr_walk_forward_read_run_config(opened$con, snapshot, run_id)
 }
 
 ledgr_walk_forward_validate_snapshot <- function(snapshot) {
@@ -487,7 +483,7 @@ ledgr_walk_forward_parse_session_meta <- function(meta_json) {
     )
   }
   if (!ledgr_strategy_scalar(meta$strategy_hash) || !grepl("^[0-9a-f]{64}$", meta$strategy_hash) ||
-      !identical(meta$candidate_seed_contract, ledgr_walk_forward_seed_contract) ||
+      !identical(meta$candidate_seed_contract, ledgr_candidate_seed_contract()) ||
       !identical(meta$pulse_seed_contract, ledgr_seed_contract_current())) {
     rlang::abort("Missing or stale walk-forward strategy or seed evidence.",
                  class = "ledgr_walk_forward_invalid_session")
@@ -508,7 +504,7 @@ ledgr_walk_forward_read_run_config <- function(con, snapshot, run_id) {
   row <- DBI::dbGetQuery(
     con,
     paste(
-      "SELECT r.run_id, r.status, r.config_json, r.metric_context_hash, r.metric_context_version,",
+      "SELECT r.run_id, r.status, r.config_json, p.strategy_params_hash, r.metric_context_hash, r.metric_context_version,",
       "r.snapshot_id, r.snapshot_hash, r.snapshot_source, r.snapshot_locator,",
       "p.strategy_type, p.strategy_source, p.strategy_source_hash, p.strategy_identity_json,",
       ledgr_sql(con, "p.strategy_source_capture_method, p.reproducibility_level FROM {run}runs r"),
@@ -518,10 +514,12 @@ ledgr_walk_forward_read_run_config <- function(con, snapshot, run_id) {
     params = list(run_id, ledgr_run_store_snapshot_id(snapshot))
   )
   if (nrow(row) != 1L) {
-    rlang::abort(sprintf("Linked walk-forward run not found: %s", run_id), class = "ledgr_walk_forward_invalid_session")
+    rlang::abort(sprintf("Linked walk-forward run not found: %s", run_id),
+                 class = c("ledgr_walk_forward_evidence_invalid", "ledgr_walk_forward_invalid_session"))
   }
   if (!as.character(row$status[[1]]) %in% c("DONE", "INCOMPLETE")) {
-    rlang::abort(sprintf("Linked walk-forward run '%s' is not terminal.", run_id), class = "ledgr_walk_forward_invalid_session")
+    rlang::abort(sprintf("Linked walk-forward run '%s' is not terminal.", run_id),
+                 class = c("ledgr_walk_forward_evidence_invalid", "ledgr_walk_forward_invalid_session"))
   }
   cfg <- tryCatch(
     ledgr_json_read_config(row$config_json[[1]]),
@@ -534,6 +532,8 @@ ledgr_walk_forward_read_run_config <- function(con, snapshot, run_id) {
   # file. A changed link cannot redirect inspection to an external store.
   if (record$kind != "embedded") ledgr_snapshot_mismatch()
   ledgr_check_embedded_header(con, record)
+  cfg <- ledgr_run_parameters(con, run_id, cfg)
+  if (!identical(row$strategy_params_hash[[1L]], cfg$strategy_params_hash)) ledgr_strategy_mismatch()
   cfg$db_path <- ledgr_store_path(con)
   cfg$data$snapshot_db_path <- cfg$db_path
   if (is.list(cfg$alias_map_order) && length(cfg$alias_map_order) == 0L) {
@@ -557,22 +557,72 @@ ledgr_walk_forward_read_run_config <- function(con, snapshot, run_id) {
   )
 }
 
-ledgr_walk_forward_verify_linked_runs <- function(con, snapshot, session, folds) {
-  test_runs <- folds$test_run_id[
-    !is.na(folds$test_run_id) &
-      nzchar(as.character(folds$test_run_id)) &
-      as.character(folds$status) %in% c("DONE", "PARTIAL")
-  ]
-  for (run_id in unique(as.character(test_runs))) {
-    run <- ledgr_walk_forward_read_run_config(con, snapshot, run_id)
+ledgr_walk_forward_invalid_evidence <- function() {
+  rlang::abort("Walk-forward selection, test scores and linked run do not agree.",
+               class = c("ledgr_walk_forward_evidence_invalid", "ledgr_walk_forward_invalid_session"))
+}
+
+ledgr_walk_forward_verify_linked_runs <- function(con, snapshot, session, folds, scores, extract) {
+  invalid <- ledgr_walk_forward_invalid_evidence
+  # Collapse repeated metric rows once. Each test must identify one evaluation,
+  # including when the run committed but subsequent scoring failed.
+  at <- match(scores$fold_seq, folds$fold_seq)
+  if (anyNA(at) || anyDuplicated(folds$fold_seq) ||
+      !identical(scores$fold_id, folds$fold_id[at]) ||
+      anyDuplicated(scores[c("fold_seq", "window", "candidate_key", "metric_name")])) invalid()
+  testing <- scores$window == "test"
+  selected <- !testing & scores$candidate_key == folds$selected_candidate_key[at]
+  finished <- folds$status %in% c("DONE", "PARTIAL")
+  required <- finished & folds$selection_source %in% c("train", "previous")
+  if (any(finished & !required & (!folds$selection_source %in% "none" |
+                                 !is.na(folds$test_run_id) | !is.na(folds$selected_candidate_key)))) invalid()
+  test <- unique(scores[testing, c("fold_seq", "candidate_key", "candidate_label",
+                                  "params_hash", "feature_params_hash", "execution_seed")])
+  pos <- match(test$fold_seq, folds$fold_seq)
+  if (!all(which(required) %in% pos)) invalid()
+  if (!length(pos)) return(NULL)
+  if (anyDuplicated(pos) ||
+      !all(folds$selection_source[pos] %in% c("train", "previous")) ||
+      anyNA(folds$test_run_id[pos]) || anyNA(test$candidate_key) ||
+      !identical(test$candidate_label, folds$test_run_id[pos]) ||
+      !identical(ledgr_walk_forward_test_run_id(session$session_id, test$fold_seq,
+                                                test$candidate_key), folds$test_run_id[pos])) {
+    invalid()
+  }
+  train <- unique(scores[which(selected), c("fold_seq", "params_hash", "feature_params_hash")])
+  index <- match(test$fold_seq, train$fold_seq)
+  if (anyDuplicated(train$fold_seq) || anyNA(index) ||
+      !identical(train$params_hash[index], test$params_hash) ||
+      !identical(train$feature_params_hash[index], test$feature_params_hash)) invalid()
+  previous <- which(folds$selection_source[pos] == "previous")
+  if (length(previous)) {
+    origin <- cummax(ifelse(folds$selection_source[pos] == "train", seq_along(pos), 0L))[previous]
+    if (any(origin == 0L) ||
+        !identical(test$params_hash[previous], test$params_hash[origin]) ||
+        !identical(test$feature_params_hash[previous], test$feature_params_hash[origin])) invalid()
+  }
+  # Each linked run owns its own typed records. Keep only the requested
+  # configuration for extraction, avoiding a second read or a grid payload.
+  result <- NULL
+  if (identical(extract, "latest")) {
+    done <- test$fold_seq[folds$status[pos] == "DONE"]
+    extract <- if (length(done)) max(done)
+  }
+  for (i in seq_along(pos)) {
+    run <- ledgr_walk_forward_read_run_config(con, snapshot, folds$test_run_id[pos[i]])
     ledgr_walk_forward_verify_run_identity(
-      session = session,
-      run = run,
+      session = session, run = run,
       cost_identity = ledgr_walk_forward_config_cost_identity(run$config),
       risk_identity = ledgr_walk_forward_config_risk_identity(run$config)
     )
+    if (!identical(run$config$strategy_params_hash, test$params_hash[i]) ||
+        !identical(run$config$feature_params_hash, test$feature_params_hash[i])) invalid()
+    if (!identical(as.integer(run$config$engine$seed %||% NA_integer_), test$execution_seed[i])) {
+      ledgr_seed_mismatch()
+    }
+    if (is.numeric(extract) && isTRUE(extract == test$fold_seq[i])) result <- run
   }
-  invisible(TRUE)
+  result
 }
 
 ledgr_walk_forward_verify_run_identity <- function(session, run, cost_identity, risk_identity) {
@@ -839,13 +889,6 @@ ledgr_walk_forward_metric_value <- function(rows, metric) {
   idx <- which(as.character(rows$metric_name) == as.character(metric))
   if (length(idx) < 1L) return(NA_real_)
   as.numeric(rows$metric_value[[idx[[1L]]]])
-}
-
-ledgr_walk_forward_first_non_missing_integer <- function(x) {
-  x <- as.integer(x)
-  x <- x[!is.na(x)]
-  if (length(x) < 1L) return(NA_integer_)
-  x[[1L]]
 }
 
 ledgr_walk_forward_is_missing_text <- function(x) {

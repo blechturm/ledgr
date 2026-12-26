@@ -18,16 +18,27 @@ ledgr_seed_normalize <- function(seed, arg = "seed", allow_null = TRUE) {
   out
 }
 
-ledgr_derive_seed <- function(base_seed, salt) {
-  base_seed <- ledgr_seed_normalize(base_seed, arg = "base_seed", allow_null = FALSE)
-  payload <- canonical_json(list(base_seed = base_seed, salt = salt))
-  hash <- digest::digest(payload, algo = "sha256", serialize = FALSE)
-  starts <- seq.int(1L, 31L, by = 6L)
-  chunks <- substring(hash, starts, starts + 5L)
-  values <- vapply(chunks, strtoi, integer(1), base = 16L)
-  weights <- c(1, 17, 257, 4099, 65537, 104729)
-  seed <- (sum(as.numeric(values) * weights) %% 2147483647) + 1
-  as.integer(seed)
+ledgr_candidate_seed_contract <- function() {
+  paste0("ledgr_candidate_seed_v", ledgr_candidate_seed_rule_version)
+}
+
+ledgr_hash_bytes <- function(hex) {
+  if (!is.character(hex) || length(hex) != 1L || is.na(hex) ||
+      !grepl("^[0-9a-f]{64}$", hex)) {
+    rlang::abort("Invalid candidate fingerprint.", class = "ledgr_seed_rule_mismatch")
+  }
+  i <- seq.int(1L, 63L, 2L)
+  as.raw(strtoi(substring(hex, i, i + 1L), 16L))
+}
+
+ledgr_grid_seeds <- function(seed, mapping, fold = NULL, window = NULL) {
+  if (is.null(seed)) return(rep.int(NA_integer_, nrow(mapping)))
+  strategy <- mapping$params_hash
+  feature <- mapping$feature_params_hash
+  vapply(seq_len(nrow(mapping)), function(i) {
+    ledgr_candidate_seed(seed, ledgr_hash_bytes(strategy[[i]]),
+                         ledgr_hash_bytes(feature[[i]]), fold, window)
+  }, 0L)
 }
 
 # Pulse-seed rule v2 (v0.2.3 cut 4, LDG-3159; ws2_rng_design.md Section 2).
@@ -98,45 +109,36 @@ ledgr_pulse_seeds <- function(execution_seed, pulse_idx) {
 }
 
 
-# Promotion inputs carry the current pulse-seed rule (decision (7)). A sweep
-# candidate names it in `seed_contract`; a walk-forward candidate keeps its
-# derivation marker in `seed_contract` and names the pulse rule in
-# `pulse_seed_contract`, copied from its results object. Old and missing
-# markers are refused, with no compatibility path.
+ledgr_seed_mismatch <- function() {
+  rlang::abort("Candidate seed evidence is missing, stale or inconsistent. Rerun the sweep or session.",
+               class = c("ledgr_seed_rule_mismatch", "ledgr_invalid_args"))
+}
+
+ledgr_check_seed_markers <- function(x) {
+  if (!identical(x[["candidate_seed_contract"]], ledgr_candidate_seed_contract()) ||
+      !identical(x[["pulse_seed_contract"]], ledgr_seed_contract_current())) ledgr_seed_mismatch()
+}
+
 ledgr_candidate_validate_seed_rule <- function(candidate) {
-  provenance <- candidate$provenance
-  if (!is.list(provenance)) {
-    provenance <- list()
+  p <- candidate$provenance
+  ledgr_check_seed_markers(p)
+  meta <- candidate$sweep_meta
+  if (!is.null(meta)) ledgr_check_seed_markers(meta)
+  if (!all(c("master_seed", "params_hash", "feature_params_hash") %in% names(p)) ||
+      !identical(ledgr_parameter_hash(candidate$params, "strategy"), p$params_hash) ||
+      !identical(ledgr_parameter_hash(candidate$feature_params, "feature"), p$feature_params_hash)) {
+    ledgr_seed_mismatch()
   }
-  current <- ledgr_seed_contract_current()
-  marker_text <- function(x) {
-    if (is.character(x) && length(x) == 1L && !is.na(x)) x else "<missing>"
+  seed <- p$master_seed
+  if (!is.null(meta) && !identical(seed, meta$master_seed)) ledgr_seed_mismatch()
+  wf <- identical(p$evaluation_scope, "walk_forward")
+  fold <- if (wf) p$walk_forward$fold_seq
+  if (wf && is.null(fold)) ledgr_seed_mismatch()
+  expected <- if (is.null(seed) || (wf && identical(seed, NA_integer_))) NA_integer_ else {
+    ledgr_candidate_seed(ledgr_seed_normalize(seed), ledgr_hash_bytes(p$params_hash),
+                         ledgr_hash_bytes(p$feature_params_hash), fold, if (wf) "test")
   }
-  refuse <- function(field, observed, required) {
-    rlang::abort(
-      sprintf(
-        paste(
-          "Candidate '%s' records %s %s; this ledgr requires %s.",
-          "Re-run the sweep or walk-forward session with this ledgr version before promoting."
-        ),
-        as.character(candidate$candidate_id %||% "<unknown>"),
-        field, marker_text(observed), required
-      ),
-      class = c("ledgr_seed_rule_mismatch", "ledgr_invalid_args")
-    )
-  }
-  if (identical(provenance$evaluation_scope, "walk_forward")) {
-    if (!identical(provenance$seed_contract, ledgr_walk_forward_seed_contract)) {
-      refuse("seed_contract", provenance$seed_contract, ledgr_walk_forward_seed_contract)
-    }
-    if (!identical(provenance$pulse_seed_contract, current)) {
-      refuse("pulse_seed_contract", provenance$pulse_seed_contract, current)
-    }
-    return(invisible(TRUE))
-  }
-  if (!identical(provenance$seed_contract, current)) {
-    refuse("seed_contract", provenance$seed_contract, current)
-  }
+  if (!identical(expected, candidate$execution_seed)) ledgr_seed_mismatch()
   invisible(TRUE)
 }
 

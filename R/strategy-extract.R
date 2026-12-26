@@ -29,7 +29,6 @@ ledgr_strategy_extract_fetch <- function(con, run_id, snapshot_id = NULL) {
       p.strategy_source_hash,
       p.strategy_identity_json,
       p.strategy_source_capture_method,
-      p.strategy_params_json,
       p.strategy_params_hash,
       p.schedule_json,
       p.schedule_hash,
@@ -195,13 +194,13 @@ ledgr_run_strategy <- function(snapshot, run_id, trust = FALSE) {
       rlang::abort("The stored strategy has no source hash.", class = "ledgr_strategy_hash_unverified")
     }
     evidence <- ledgr_strategy_run_evidence(row, cfg)
-    if (!identical(row$strategy_params_hash[[1L]], cfg$strategy_params_hash) ||
-        !identical(row$strategy_params_json[[1L]], cfg$strategy_params_json)) ledgr_strategy_mismatch()
+    if (!identical(row$strategy_params_hash[[1L]], cfg$strategy_params_hash)) ledgr_strategy_mismatch()
   }
   schedule <- ledgr_strategy_schedule_from_record(row$schedule_json[[1L]], row$schedule_hash[[1L]], cfg)
   out <- list(
     run_id = run_id,
-    strategy_params = ledgr_strategy_extract_parse_json(row$strategy_params_json[[1L]], label = "strategy_params_json"),
+    strategy_params = ledgr_parameter_read(opened$con, "run", run_id, 1L, "strategy",
+                                           cfg[["strategy_params_hash"]])[[1L]],
     strategy_params_hash = row$strategy_params_hash[[1L]],
     R_version = row$R_version[[1L]],
     ledgr_version = row$ledgr_version[[1L]],
