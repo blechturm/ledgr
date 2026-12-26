@@ -3,7 +3,15 @@ ledgr_corporate_action_rows <- function(con, snapshot_id) {
     con,
     paste(
       ledgr_sql(con, "SELECT * FROM {source}snapshot_equity_corporate_actions"),
-      "WHERE snapshot_id = ? ORDER BY entitlement_time, fact_id"
+      "WHERE system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR) ORDER BY entitlement_time ASC NULLS LAST,",
+      "system.main.encode(parent_instrument_id) ASC NULLS LAST, system.main.encode(subtype) ASC NULLS LAST,",
+      "effective_time ASC NULLS LAST, knowledge_time ASC NULLS LAST, payment_time ASC NULLS LAST,",
+      "gross_cash_per_parent_unit ASC NULLS LAST, system.main.signbit(gross_cash_per_parent_unit) DESC NULLS LAST,",
+      "system.main.encode(recipient_instrument_id) ASC NULLS LAST, recipient_quantity_per_parent_unit ASC NULLS LAST,",
+      "system.main.signbit(recipient_quantity_per_parent_unit) DESC NULLS LAST, complete ASC NULLS LAST,",
+      "gross_cash_validated ASC NULLS LAST, recipient_identity_validated ASC NULLS LAST,",
+      "recipient_quantity_validated ASC NULLS LAST, system.main.encode(refusal_reason) ASC NULLS LAST,",
+      "system.main.encode(fact_id) ASC NULLS LAST"
     ),
     params = list(snapshot_id)
   )

@@ -373,3 +373,22 @@ test_that("frozen warnings have no materiality threshold and precede metrics", {
   expect_true(length(warnings) > 0L && length(metrics) > 0L)
   expect_lt(min(warnings), min(metrics))
 })
+
+test_that("the economic key orders credits before a cash-sensitive decision", {
+  x <- rbind(result_cash_fact("a", "AAA", .01), result_cash_fact("z", "AAA", .12))
+  x$source <- "fixture"
+  f <- ledgr::ledgr_facts_equity_corporate_actions(x[2:1, ])
+  s <- availability_snapshot(list(AAA = rep(10, 4), BBB = rep(10, 4)), list(f))
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  e <- ledgr::ledgr_experiment(s, function(ctx, params) if (ctx$cash > 1.13) ctx$flat() else ctx$hold(),
+    opening = ledgr::ledgr_opening(1, positions = c(AAA = 1, BBB = 1), cost_basis = c(AAA = 10, BBB = 10)),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(e, seed = 8L)
+  on.exit(close(bt), add = TRUE)
+  rows <- ledgr::ledgr_results(bt, "ledger")
+  expect_identical(rows$cash_delta[rows$source %in% "corporate_action_cash"], c(.01, .12))
+  equity <- ledgr::ledgr_results(bt, "equity")
+  expect_identical(tail(equity$positions_value, 1), 20)
+  expect_identical(tail(equity$cash, 1), (1 + .01) + .12)
+  expect_identical(ledgr::ledgr_state_reconstruct(bt$run_id, ledgr:::get_connection(s))$equity_curve$cash, equity$cash)
+})

@@ -142,15 +142,19 @@ ledgr_snapshot_fact_headers <- function(snapshot) {
 }
 
 ledgr_fact_headers_read <- function(con, snapshot_id) {
-  DBI::dbGetQuery(
-    con,
-    paste(
-      "SELECT family, scope_id, metadata_json",
-      ledgr_sql(con, "FROM {source}snapshot_fact_families"),
-      "WHERE snapshot_id = ? ORDER BY family, scope_id"
-    ),
-    params = list(snapshot_id)
-  )
+  rows <- ledgr_availability_read_table(con, "snapshot_fact_families", snapshot_id, "family, scope_id")
+  sources <- overrides <- NULL
+  if (nrow(rows)) {
+    sources <- ledgr_availability_read_table(con, "snapshot_source_metadata", snapshot_id,
+                                            "family, scope_id, source_metadata_id")
+    overrides <- ledgr_availability_read_table(con, "snapshot_session_overrides", snapshot_id,
+                                              "venue_id, session_date")
+  }
+  out <- rows[c("family", "scope_id", "family_schema_version")]
+  out$metadata <- lapply(seq_len(nrow(rows)), function(i) {
+    ledgr_header_metadata(rows[i, , drop = FALSE], sources, overrides)
+  })
+  out
 }
 
 # Assumption reasons per fact family from sealed fact headers: an assumed
@@ -163,7 +167,7 @@ ledgr_fact_assumption_reasons <- function(headers) {
   for (i in seq_len(nrow(headers))) {
     family <- as.character(headers$family[[i]])
     if (!family %in% families) next
-    metadata <- ledgr_json_read_nested(headers$metadata_json[[i]])
+    metadata <- headers$metadata[[i]]
     reasons <- c(
       if (identical(metadata$knowledge, "assume_effective")) "knowledge_assume_effective",
       if (identical(metadata$schedule_basis, "generated")) "generated_schedule"

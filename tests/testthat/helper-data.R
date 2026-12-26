@@ -111,7 +111,7 @@ store_rows <- function(db_path, sql, params = list()) {
 instrument_rows <- function(ids) {
   n <- length(ids)
   data.frame(instrument_id = ids, symbol = ids, currency = rep("USD", n), asset_class = rep("equity", n), multiplier = rep(1, n),
-             tick_size = rep(0.01, n), meta_json = rep("{}", n), stringsAsFactors = FALSE)
+             tick_size = rep(0.01, n), source_text = rep("{}", n), stringsAsFactors = FALSE)
 }
 
 # A snapshot built the low-level way: ledgr_snapshot_create() in a new store,
@@ -119,11 +119,11 @@ instrument_rows <- function(ids) {
 # unless `seal = FALSE`. Returns the store path, the snapshot ID and the root
 # the seal returned (NULL when not sealed); the connection is closed on return.
 direct_snapshot <- function(instruments, bars, path = tempfile(fileext = ".duckdb"), snapshot_id = "direct",
-                            threads = 1L, seal = TRUE) {
+                            threads = 1L, seal = TRUE, meta = list()) {
   con <- ledgr::ledgr_db_init(path)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
   DBI::dbExecute(con, sprintf("SET threads = %d", as.integer(threads)))
-  id <- ledgr::ledgr_snapshot_create(con, snapshot_id)
+  id <- ledgr::ledgr_snapshot_create(con, snapshot_id, meta)
   if (nrow(instruments)) {
     DBI::dbAppendTable(con, "snapshot_instruments", cbind(snapshot_id = id, instruments, stringsAsFactors = FALSE))
   }

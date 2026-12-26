@@ -161,7 +161,10 @@ and ordering. The maintainer accepted [economic ordering](../rfc/rfc_native_repr
 [Membership evidence](../rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence) is also settled.
 The maintainer accepted [F1–F4](cut_review_57.md). [Concrete proposals](cut57_design.md)
 passed [focused review](cut_review_57_rereview_1.md). [Base qualification](../../../dev/bench/cut57/README.md) passed.
-The [manifest](../../../dev/bench/cut57/manifest.md) passed Type 2 review. The maintainer accepted [WS110](ws110_close_review.md). No format or behavior has changed.
+The [manifest](../../../dev/bench/cut57/manifest.md) passed Type 2 review. The maintainer accepted [WS110](ws110_close_review.md).
+[WS111](ws111_close_review.md) switched the package to schema 135,
+snapshot hash rule 6 and fact schema 2. Rebuild previous stores and
+reconstruct saved families from their inputs. WS112 and WS113 remain open.
 
 ## Start here
 

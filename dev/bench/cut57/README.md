@@ -249,3 +249,33 @@ bytes agreed with the independent R draft before appending the rows.
   evidenced, NULL, revision, y. There is only one source field.
 - Session override (61 bytes) uses X, day 0, open, wall strings 09:30:00
   and 13:00:00, knowledge at -1, s, early, z. No double mask on any row.
+
+## WS111 candidate checks
+
+Run in fresh Windows R 4.6.1 sessions with the candidate first on R_LIBS,
+DuckDB 2.0.1 and qlcal available. Use the original base directory from
+base.R, the exact RDS from shape.R and an empty scratch output directory.
+Arguments are absolute. No provider data is needed.
+
+```text
+Rscript --vanilla <here>/candidate.R <here>/evidence/predictions.txt
+Rscript --vanilla <here>/candidate-archive.R <base-output> <shapes.rds>
+Rscript --vanilla <here>/candidate-orders.R <repo> <empty-directory>
+```
+
+All 35 full values and five public ID prefixes match. The full digest
+of a shortened ID is not a public field. Schema 134 and saved v1 families
+and bundles refused. The copied old file was byte-identical after refusal.
+Both forms of the frozen membership declaration and reversed rows agree.
+The empty set still owns its note. Absent set text remains missing.
+
+Nine posting and seven tie cases ran. The switch reuses the base cases
+with the removed nested note represented by its version text. The new
+expected order follows the [decision](../../../inst/design/ledgr_v0_2_3_spec_packet/cut57_design.md#3-economic-order).
+In the threshold case the first changed credit was 0.01 instead of 0.12.
+The resulting cash was 0x1.2147ae147ae14p+0 instead of
+0x1.2147ae147ae15p+0. The comparison to 1.13 now holds both positions
+(value 20) instead of liquidating. The carried credits follow the same
+order. Cash refusal reports AAA then BBB. Negative zero precedes positive
+zero. Both clocks, scalar replay and sweep agree within the candidate.
+The unmodified controls remain the cross-version reference.

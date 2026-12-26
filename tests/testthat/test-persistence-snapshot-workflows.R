@@ -35,7 +35,7 @@ test_that("direct snapshot construction exposes CREATED until sealing", {
   expect_identical(DBI::dbGetQuery(con, "SELECT status FROM snapshots")$status, "CREATED")
   bars <- constant_bars(list(AAA = c(10, 10)))
   DBI::dbAppendTable(con, "snapshot_instruments", data.frame(snapshot_id = id, instrument_id = "AAA", symbol = "AAA",
-    currency = "USD", asset_class = "EQUITY", multiplier = 1, tick_size = 0.01, meta_json = NA_character_))
+    currency = "USD", asset_class = "EQUITY", multiplier = 1, tick_size = 0.01, source_text = NA_character_))
   DBI::dbAppendTable(con, "snapshot_bars", cbind(snapshot_id = id, bars))
   ledgr::ledgr_snapshot_seal(con, id)
   row <- DBI::dbGetQuery(con, "SELECT status, snapshot_hash FROM snapshots")

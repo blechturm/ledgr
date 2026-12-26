@@ -136,11 +136,12 @@ test_that("a Date fact resolves to its venue session's open and records its civi
     expect_identical(as.numeric(row$effective_from), as.numeric(utc(sub("T", " ", sub("Z", "", case$from)))))
     expect_identical(as.numeric(row$effective_to), as.numeric(utc(sub("T", " ", sub("Z", "", case$to)))))
     expect_identical(as.numeric(row$knowledge_time), as.numeric(row$effective_from))
-    evidence <- ledgr:::ledgr_json_read_nested(row$civil_time_json)
-    expect_identical(evidence$effective_from[c("civil_date", "timezone", "venue_id", "calendar_id", "resolved_ts_utc")],
-                     list(civil_date = "2020-01-02", timezone = case$zone, venue_id = case$venue, calendar_id = case$venue,
-                          resolved_ts_utc = case$from))
-    expect_identical(evidence$effective_to$resolved_ts_utc, case$to)
+    evidence <- row$civil_time[[1L]]
+    start <- evidence[evidence$field == "effective_from", ]
+    expect_identical(start$civil_date, as.Date("2020-01-02"))
+    expect_identical(c(start$timezone, start$venue_id, start$calendar_id), c(case$zone, case$venue, case$venue))
+    times <- evidence$resolved_ts_utc[match(c("effective_from", "effective_to"), evidence$field)]
+    expect_identical(format(times, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), c(case$from, case$to))
   }
   # Without exactly one declared venue a civil date cannot resolve.
   expect_error(ledgr::ledgr_facts(membership), class = "ledgr_fact_civil_date_unresolved")
@@ -157,8 +158,9 @@ test_that("assume_effective fills only missing knowledge times, and set headers 
     data.frame(instrument_id = c("AAA", "BBB"), effective_from = as.Date("2021-01-05"), knowledge_time = supplied,
                member = TRUE, source = "fact_clock"), universe_id = "u", knowledge = "assume_effective")), "membership"))
   expect_identical(as.numeric(intervals$knowledge_time), expected)
-  expect_null(ledgr:::ledgr_json_read_nested(intervals$civil_time_json[[1L]])$knowledge_time)
-  expect_identical(ledgr:::ledgr_json_read_nested(intervals$civil_time_json[[2L]])$knowledge_time$civil_date, "2021-01-05")
+  expect_false("knowledge_time" %in% intervals$civil_time[[1L]]$field)
+  evidence <- intervals$civil_time[[2L]]
+  expect_identical(evidence$civil_date[evidence$field == "knowledge_time"], as.Date("2021-01-05"))
   status <- by_id(resolved_rows(ledgr::ledgr_facts(ny_sessions(), ledgr::ledgr_facts_trading_status(
     data.frame(instrument_id = c("AAA", "BBB"), effective_from = as.Date("2021-01-05"), knowledge_time = supplied,
                status = "halted", source = "fact_clock"), knowledge = "assume_effective")), "trading_status"))
@@ -211,7 +213,8 @@ test_that("corporate-action clocks are ordered on resolved instants and knowledg
   dated <- actions(entitlement_time = as.Date("2021-01-05"), effective_time = as.Date("2021-01-06"))
   expect_identical(as.numeric(c(dated$knowledge_time, dated$effective_time)),
                    as.numeric(utc(c("2021-01-06 14:30:00", "2021-01-06 21:00:00"))))
-  expect_identical(ledgr:::ledgr_json_read_nested(dated$civil_time_json)$knowledge_time$civil_date, "2021-01-06")
+  evidence <- dated$civil_time[[1L]]
+  expect_identical(evidence$civil_date[evidence$field == "knowledge_time"], as.Date("2021-01-06"))
   entitled <- actions(entitlement_time = as.Date("2021-01-05"))
   expect_identical(as.numeric(entitled$knowledge_time), as.numeric(utc("2021-01-05 14:30:00")))
   exact <- actions(entitlement_time = as.Date("2021-01-05"), effective_time = utc("2021-01-06 21:00:00"))
@@ -221,7 +224,7 @@ test_that("corporate-action clocks are ordered on resolved instants and knowledg
   # A supplied knowledge time is kept and carries no civil evidence.
   supplied <- actions(effective_time = as.Date("2021-01-06"), knowledge_time = utc("2021-01-07 12:00:00"))
   expect_identical(as.numeric(supplied$knowledge_time), as.numeric(utc("2021-01-07 12:00:00")))
-  expect_null(ledgr:::ledgr_json_read_nested(supplied$civil_time_json)$knowledge_time)
+  expect_false("knowledge_time" %in% supplied$civil_time[[1L]]$field)
   # A fact with no event clock and no knowledge is audit-only.
   expect_true(is.na(ledgr::ledgr_facts_equity_corporate_actions(dividend())$rows$knowledge_time))
 })
@@ -231,17 +234,16 @@ test_that("filled corporate-action knowledge is recorded as assumed and supplied
                 dividend(fact_id = "supplied", parent_instrument_id = "BBB", entitlement_time = utc("2021-01-08 21:00:00"),
                          knowledge_time = utc("2021-01-04 21:00:00")))
   mixed <- ledgr::ledgr_facts_equity_corporate_actions(rows)
-  provenance <- lapply(mixed$rows$provenance_json, ledgr:::ledgr_json_read_nested)
-  filled <- provenance[[match("AAA", mixed$rows$parent_instrument_id)]]
-  given <- provenance[[match("BBB", mixed$rows$parent_instrument_id)]]
+  filled <- mixed$rows[mixed$rows$parent_instrument_id == "AAA", ]
+  given <- mixed$rows[mixed$rows$parent_instrument_id == "BBB", ]
   expect_identical(c(filled$knowledge, filled$knowledge_reason), c("assumed", "knowledge_assume_effective"))
   expect_identical(given$knowledge, "evidenced")
-  expect_null(given$knowledge_reason)
+  expect_identical(given$knowledge_reason, NA_character_)
   expect_identical(mixed$metadata$knowledge, "assume_effective")
   expect_identical(as.numeric(mixed$rows$knowledge_time[mixed$rows$parent_instrument_id == "AAA"]),
                    as.numeric(utc("2021-01-08 21:00:00")))
   evidenced <- ledgr::ledgr_facts_equity_corporate_actions(rows[2L, ])
-  expect_identical(ledgr:::ledgr_json_read_nested(evidenced$rows$provenance_json)$knowledge, "evidenced")
+  expect_identical(evidenced$rows$knowledge, "evidenced")
   expect_null(evidenced$metadata$knowledge)
 })
 
@@ -525,15 +527,16 @@ test_that("a family edited after construction is refused whatever else the bundl
   untampered <- "`facts` must be an untampered ledgr_facts object."
   edited <- status
   edited$rows$status <- "active"
-  # A non-civil family keeps its recorded hash through ledgr_facts(), so the
-  # edit is refused where the bundle is checked, with or without a civil
-  # family beside it; ingest refuses it too.
-  for (bundle in list(ledgr::ledgr_facts(edited), ledgr::ledgr_facts(ny_sessions(), civil, edited))) {
+  # Check the earlier admission refusal and the independent bundle guard.
+  expect_error(ledgr::ledgr_facts(edited), untampered, fixed = TRUE, class = "ledgr_invalid_facts")
+  expect_error(ledgr::ledgr_facts(ny_sessions(), civil, edited), class = "ledgr_invalid_facts")
+  for (bundle in list(ledgr::ledgr_facts(status), ledgr::ledgr_facts(ny_sessions(), civil, status))) {
+    bundle$families[[length(bundle$families)]] <- edited
     expect_error(ledgr:::ledgr_facts_assert(bundle), untampered, fixed = TRUE, class = "ledgr_invalid_facts")
+    expect_error(ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11))), facts = bundle,
+                                               db_path = tempfile(fileext = ".duckdb")),
+                 untampered, fixed = TRUE, class = "ledgr_invalid_facts")
   }
-  expect_error(ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11))), facts = ledgr::ledgr_facts(edited),
-                                             db_path = tempfile(fileext = ".duckdb")),
-               untampered, fixed = TRUE, class = "ledgr_invalid_facts")
   # A civil family is rehashed by ledgr_facts(), which checks its recorded hash first.
   edited_civil <- civil
   edited_civil$rows$member <- FALSE
@@ -734,7 +737,7 @@ test_that("explicit quarantine is hashed, reopenable and read back as stored", {
   con <- ledgr:::get_connection(reopened)
   expect_identical(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM snapshot_bars")$n, 2)
   expect_identical(DBI::dbGetQuery(con, "SELECT instrument_id FROM snapshot_instruments")$instrument_id, "AAA")
-  stored <- DBI::dbGetQuery(con, paste("SELECT quarantine_id, supplied_instrument_id, reason, original_row_json, provenance_json",
+  stored <- DBI::dbGetQuery(con, paste("SELECT quarantine_id, supplied_instrument_id, reason, source, disposition",
                                        "FROM snapshot_observation_quarantine ORDER BY quarantine_id"))
   public <- as.data.frame(ledgr::ledgr_snapshot_quarantine(reopened))
   public <- public[order(public$quarantine_id), ]
@@ -742,9 +745,11 @@ test_that("explicit quarantine is hashed, reopenable and read back as stored", {
   expect_identical(public[names(stored)], stored)
   expect_identical(sort(public$reason), c("instrument_unknown", "ohlc_invalid"))
   expect_identical(public$disposition, c("excluded", "excluded"))
-  expect_true(any(grepl("\"high\":8.0", public$original_row_json, fixed = TRUE)))
+  expect_true(any(vapply(public$original_row, function(row) isTRUE(row$high == 8), TRUE)))
   expect_identical(ledgr::ledgr_snapshot_info(reopened)$snapshot_hash, root)
   DBI::dbExecute(con, "UPDATE snapshot_observation_quarantine SET reason = 'tampered'")
+  expect_error(ledgr:::ledgr_snapshot_validate(reopened), class = "ledgr_snapshot_observation_invalid")
+  DBI::dbExecute(con, "UPDATE snapshot_observation_quarantine SET reason = 'volume_non_finite'")
   expect_error(ledgr:::ledgr_snapshot_validate(reopened), class = "ledgr_invalid_snapshot")
 
   clean <- ledgr::ledgr_snapshot_from_df(daily_labels(), facts = ny_2024_facts(), db_path = tempfile(fileext = ".duckdb"))

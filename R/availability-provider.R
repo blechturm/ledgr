@@ -12,36 +12,46 @@ ledgr_availability_stable_ids <- function(ids) {
   ids[order(enc2utf8(ids), method = "radix")]
 }
 
-ledgr_availability_read_table <- function(con, table, snapshot_id, order_by) {
+ledgr_availability_read_table <- function(con, table, snapshot_id, order_by, evidence = TRUE) {
+  fields <- ledgr_snapshot_layout[[table]]
+  if (!evidence && table != "snapshot_fact_families") {
+    fields <- fields[!grepl("_(civil_date|calendar_id|timezone|venue_id)$|^(knowledge|knowledge_reason|source_text|source_metadata_id)$",
+                            names(fields))]
+  }
+  order <- strsplit(order_by, ", ", fixed = TRUE)[[1L]]
   DBI::dbGetQuery(
     con,
     sprintf(
-      "SELECT * EXCLUDE (snapshot_id) FROM %s WHERE snapshot_id = ? ORDER BY %s",
-      ledgr_relation(con, table),
-      order_by
+      "SELECT %s FROM %s WHERE %s ORDER BY %s",
+      paste(ledgr_r5_identifier(names(fields)), collapse = ", "),
+      ledgr_relation(con, table), ledgr_r5_snapshot_filter,
+      paste(ledgr_r5_key_expr(order, fields), "ASC NULLS LAST", collapse = ", ")
     ),
     params = list(snapshot_id)
   )
 }
 
 ledgr_availability_provider_data <- function(con, snapshot_id) {
+  read <- function(con, table, snapshot_id, order) {
+    ledgr_availability_read_table(con, table, snapshot_id, order, evidence = FALSE)
+  }
   list(
-    families = ledgr_availability_read_table(
+    families = read(
       con, "snapshot_fact_families", snapshot_id, "family, scope_id"
     ),
-    membership_sets = ledgr_availability_read_table(
+    membership_sets = read(
       con, "snapshot_membership_sets", snapshot_id, "effective_from, knowledge_time, set_id"
     ),
-    membership = ledgr_availability_read_table(
+    membership = read(
       con, "snapshot_membership", snapshot_id, "effective_from, knowledge_time, fact_id"
     ),
-    status = ledgr_availability_read_table(
+    status = read(
       con, "snapshot_trading_status", snapshot_id, "effective_from, knowledge_time, fact_id"
     ),
-    lifetime = ledgr_availability_read_table(
+    lifetime = read(
       con, "snapshot_lifetime", snapshot_id, "effective_from, knowledge_time, fact_id"
     ),
-    sessions = ledgr_availability_read_table(
+    sessions = read(
       con, "snapshot_sessions", snapshot_id, "session_date"
     )
   )
@@ -201,6 +211,7 @@ ledgr_membership_resolve_prepared <- function(data,
   list(
     members = members,
     rows = resolution_rows,
+    support = lapply(resolved, `[[`, "evidence_ids"),
     applicable_headers = headers,
     applicable_rows = interval_rows
   )

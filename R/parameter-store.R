@@ -31,14 +31,14 @@ ledgr_parameter_publication_error <- function(kind, reason) {
 
 ledgr_parameter_keys <- function(kind, id, member, role, fingerprint,
                                  refuse = ledgr_parameter_invalid) {
-  allowed <- switch(kind, run_record = c("config", "context", "versions", "identity"),
+  allowed <- switch(kind, snapshot = "metadata", run_record = c("config", "context", "versions", "identity"),
                     sweep_record = c("parent", "strategy", "execution", "definitions"),
                     promotion_record = c("source", "summary"),
                     run = , sweep = , walk_grid = , promotion = c("strategy", "feature"),
                     run_indicator = , sweep_indicator = "indicator")
   if (is.null(allowed) || !ledgr_binding_text(id) || !length(member) || !is.integer(member) ||
       !is.character(role) || !is.character(fingerprint) ||
-      anyNA(member) || any(member < 1L) || (kind == "run" && any(member != 1L)) ||
+      anyNA(member) || (if (kind == "snapshot") any(member != 0L) else any(member < 1L)) || (kind == "run" && any(member != 1L)) ||
       length(role) != length(member) || any(!role %in% allowed) ||
       anyDuplicated(paste(member, role)) || length(fingerprint) != length(member) ||
       anyNA(fingerprint) || any(!grepl("^[0-9a-f]{64}$", fingerprint))) {

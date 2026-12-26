@@ -1,75 +1,122 @@
-# Rule 5. Projection order and key order are content identity, not live
-# catalogue column order. SQL names below are package constants.
-ledgr_r5_layout <- list(
-  snapshot_bars = c(instrument_id = "s", ts_utc = "t", open = "n", high = "n",
-                    low = "n", close = "n", volume = "n"),
-  snapshot_fact_families = c(family = "s", scope_id = "s",
-                             family_schema_version = "i", metadata_json = "s"),
+# Physical row order. Rule 6 retains the rule 5 scalar grammar and bar domain.
+ledgr_snapshot_layout <- list(
+  snapshot_bars = c(instrument_id = "s", ts_utc = "t", open = "n", high = "n", low = "n", close =
+    "n", volume = "n"),
+  snapshot_instruments = c(instrument_id = "s", symbol = "s", currency = "s", asset_class = "s",
+    multiplier = "n", tick_size = "n", provider = "s", exchange_short_name = "s",
+    instrument_id_policy = "s", source_priority = "s", source_text = "s"),
+  snapshot_fact_families = c(family = "s", scope_id = "s", family_schema_version = "i", knowledge
+    = "s", knowledge_assumption = "s", shape = "s", contract = "s", snapshot_bound = "l",
+    upstream_vintage_bound = "l", calendar_id = "s", timezone = "s", coverage_start = "d",
+    coverage_end = "d", schedule_basis = "s", provider = "s", provider_version = "s",
+    calendar_name = "s", adapter_normalization_version = "i", declared_session_open = "s",
+    declared_session_close = "s", schedule_source = "s", schedule_source_text = "s",
+    schedule_source_metadata_id = "s", disposition = "s", invalid_observations = "s", acknowledged
+    = "l", row_count = "i"),
+  snapshot_source_metadata = c(family = "s", scope_id = "s", source_metadata_id = "s",
+    canonical_build_id = "s", adapter_policy_version = "s", translation_policy_version = "s",
+    source_membership_policy_version = "s", source_lifecycle_policy_version = "s",
+    source_lineage_hash = "s", knowledge_policy = "s", representation_limit = "s",
+    availability_lag_days = "i"),
+  snapshot_session_overrides = c(venue_id = "s", session_date = "d", status = "s", session_open =
+    "s", session_close = "s", knowledge_time = "t", source = "s", source_text = "s",
+    source_metadata_id = "s"),
   snapshot_membership_sets = c(universe_id = "s", set_id = "s", effective_from = "t",
-                               knowledge_time = "t", complete = "l", civil_time_json = "s",
-                               provenance_json = "s"),
+    knowledge_time = "t", complete = "l", effective_from_civil_date = "d",
+    effective_from_calendar_id = "s", effective_from_timezone = "s", effective_from_venue_id =
+    "s", knowledge_time_civil_date = "d", knowledge_time_calendar_id = "s",
+    knowledge_time_timezone = "s", knowledge_time_venue_id = "s", source = "s", knowledge = "s",
+    knowledge_reason = "s", source_text = "s", source_metadata_id = "s"),
   snapshot_membership = c(fact_id = "s", instrument_id = "s", universe_id = "s", set_id = "s",
-                          effective_from = "t", effective_to = "t", knowledge_time = "t", member = "l",
-                          civil_time_json = "s", provenance_json = "s"),
-  snapshot_trading_status = c(fact_id = "s", instrument_id = "s", effective_from = "t", effective_to = "t",
-                              knowledge_time = "t", status = "s", source = "s", precedence = "i",
-                              revision_id = "s", supersedes_fact_id = "s", civil_time_json = "s",
-                              provenance_json = "s"),
-  snapshot_lifetime = c(fact_id = "s", instrument_id = "s", effective_from = "t", effective_to = "t",
-                        knowledge_time = "t", assertion = "s", terminal_event = "s",
-                        civil_time_json = "s", provenance_json = "s"),
-  snapshot_equity_corporate_actions = c(
-    fact_id = "s", subtype = "s", parent_instrument_id = "s", entitlement_time = "t",
-    effective_time = "t", knowledge_time = "t", payment_time = "t", complete = "l",
-    refusal_reason = "s", provenance_tier = "s", upstream_build_id = "s", bar_vintage_id = "s",
-    gross_cash_per_parent_unit = "n", gross_cash_validated = "l", recipient_instrument_id = "s",
-    recipient_identity_validated = "l", recipient_quantity_per_parent_unit = "n",
-    recipient_quantity_validated = "l", civil_time_json = "s", provenance_json = "s"
-  ),
-  snapshot_sessions = c(venue_id = "s", session_date = "d", effective_from = "t", effective_to = "t",
-                         knowledge_time = "t", status = "s", session_open = "t", session_close = "t",
-                         provenance_json = "s")
+    effective_from = "t", effective_to = "t", knowledge_time = "t", member = "l",
+    effective_from_civil_date = "d", effective_from_calendar_id = "s", effective_from_timezone =
+    "s", effective_from_venue_id = "s", effective_to_civil_date = "d", effective_to_calendar_id =
+    "s", effective_to_timezone = "s", effective_to_venue_id = "s", knowledge_time_civil_date =
+    "d", knowledge_time_calendar_id = "s", knowledge_time_timezone = "s", knowledge_time_venue_id
+    = "s", source = "s", knowledge = "s", knowledge_reason = "s", source_text = "s",
+    source_metadata_id = "s"),
+  snapshot_trading_status = c(fact_id = "s", instrument_id = "s", effective_from = "t",
+    effective_to = "t", knowledge_time = "t", status = "s", source = "s", precedence = "i",
+    revision_id = "s", supersedes_fact_id = "s", effective_from_civil_date = "d",
+    effective_from_calendar_id = "s", effective_from_timezone = "s", effective_from_venue_id =
+    "s", effective_to_civil_date = "d", effective_to_calendar_id = "s", effective_to_timezone =
+    "s", effective_to_venue_id = "s", knowledge_time_civil_date = "d", knowledge_time_calendar_id
+    = "s", knowledge_time_timezone = "s", knowledge_time_venue_id = "s", knowledge = "s",
+    knowledge_reason = "s", source_text = "s", source_metadata_id = "s"),
+  snapshot_lifetime = c(fact_id = "s", instrument_id = "s", effective_from = "t", effective_to =
+    "t", knowledge_time = "t", assertion = "s", terminal_event = "s", effective_from_civil_date =
+    "d", effective_from_calendar_id = "s", effective_from_timezone = "s", effective_from_venue_id
+    = "s", effective_to_civil_date = "d", effective_to_calendar_id = "s", effective_to_timezone =
+    "s", effective_to_venue_id = "s", knowledge_time_civil_date = "d", knowledge_time_calendar_id
+    = "s", knowledge_time_timezone = "s", knowledge_time_venue_id = "s", source = "s", knowledge =
+    "s", knowledge_reason = "s", source_text = "s", source_metadata_id = "s"),
+  snapshot_equity_corporate_actions = c(fact_id = "s", subtype = "s", parent_instrument_id = "s",
+    entitlement_time = "t", effective_time = "t", knowledge_time = "t", payment_time = "t",
+    complete = "l", refusal_reason = "s", provenance_tier = "s", upstream_build_id = "s",
+    bar_vintage_id = "s", gross_cash_per_parent_unit = "n", gross_cash_validated = "l",
+    recipient_instrument_id = "s", recipient_identity_validated = "l",
+    recipient_quantity_per_parent_unit = "n", recipient_quantity_validated = "l",
+    entitlement_time_civil_date = "d", entitlement_time_calendar_id = "s",
+    entitlement_time_timezone = "s", entitlement_time_venue_id = "s", effective_time_civil_date =
+    "d", effective_time_calendar_id = "s", effective_time_timezone = "s", effective_time_venue_id
+    = "s", knowledge_time_civil_date = "d", knowledge_time_calendar_id = "s",
+    knowledge_time_timezone = "s", knowledge_time_venue_id = "s", payment_time_civil_date = "d",
+    payment_time_calendar_id = "s", payment_time_timezone = "s", payment_time_venue_id = "s",
+    source = "s", knowledge = "s", knowledge_reason = "s", source_text = "s", source_metadata_id =
+    "s"),
+  snapshot_sessions = c(venue_id = "s", session_date = "d", effective_from = "t", effective_to =
+    "t", knowledge_time = "t", status = "s", session_open = "t", session_close = "t", source =
+    "s", knowledge = "s", knowledge_reason = "s", source_text = "s", source_metadata_id = "s"),
+  snapshot_observation_quarantine = c(quarantine_id = "s", supplied_instrument_id = "s",
+    supplied_ts_utc = "t", reason = "s", source = "s", disposition = "s"),
+  snapshot_observation_fields = c(quarantine_id = "s", field_name = "s", ordinal = "i", kind =
+    "s", state = "s", text = "s", integer_value = "i", number = "n", flag = "l", zone = "s",
+    backing = "s"),
+  snapshot_observation_levels = c(field_name = "s", level_index = "i", label = "s")
 )
 
-ledgr_r5_keys <- list(
+ledgr_snapshot_keys <- list(
   snapshot_bars = c("instrument_id", "ts_utc"),
+  snapshot_instruments = c("instrument_id"),
   snapshot_fact_families = c("family", "scope_id"),
+  snapshot_source_metadata = c("family", "scope_id", "source_metadata_id"),
+  snapshot_session_overrides = c("venue_id", "session_date"),
   snapshot_membership_sets = c("universe_id", "set_id"),
-  snapshot_membership = "fact_id",
-  snapshot_trading_status = "fact_id",
-  snapshot_lifetime = "fact_id",
-  snapshot_equity_corporate_actions = "fact_id",
-  snapshot_sessions = c("venue_id", "session_date")
+  snapshot_membership = c("fact_id"),
+  snapshot_trading_status = c("fact_id"),
+  snapshot_lifetime = c("fact_id"),
+  snapshot_equity_corporate_actions = c("fact_id"),
+  snapshot_sessions = c("venue_id", "session_date"),
+  snapshot_observation_quarantine = c("quarantine_id"),
+  snapshot_observation_fields = c("quarantine_id", "field_name"),
+  snapshot_observation_levels = c("field_name", "level_index")
 )
+
+ledgr_r5_layout <- ledgr_snapshot_layout[!startsWith(names(ledgr_snapshot_layout), "snapshot_observation_") &
+                                          names(ledgr_snapshot_layout) != "snapshot_instruments"]
+ledgr_r5_keys <- ledgr_snapshot_keys[names(ledgr_r5_layout)]
 
 ledgr_r5_identifier <- function(x) paste0('"', x, '"')
 
 ledgr_r5_query <- function(con, sql, params = NULL) {
-  tryCatch(
-    if (is.null(params)) DBI::dbGetQuery(con, sql) else DBI::dbGetQuery(con, sql, params = params),
-    error = function(e) {
-      headline <- sub("\n.*", "", conditionMessage(e))
-      prefix <- "Invalid Input Error: "
-      sentinel <- if (startsWith(headline, prefix)) substring(headline, nchar(prefix) + 1L)
-      if (startsWith(headline, "{")) {
-        # Borrowed connections can ask DuckDB for JSON errors. Do not alter
-        # the caller's setting, and accept only the exact engine error field.
-        details <- tryCatch(ledgr_json_read_nested(headline), error = function(e) NULL)
-        if (is.list(details) && identical(details$exception_type, "Invalid Input")) {
-          sentinel <- details$exception_message
-        }
-      }
-      if (identical(sentinel, "ledgr-r5:invalid-timestamp")) {
-        rlang::abort("Snapshot timestamps and dates must be finite whole values.",
-                     class = c("ledgr_snapshot_hash_invalid_timestamp", "ledgr_invalid_state"), parent = e)
-      }
-      if (identical(sentinel, "ledgr-r5:invalid-number")) {
-        rlang::abort("Non-finite numeric encountered while hashing snapshot.",
-                     class = c("ledgr_snapshot_hash_encoding_invalid", "ledgr_invalid_state"), parent = e)
-      }
-      stop(e)
-    }
-  )
+  if (is.null(params)) DBI::dbGetQuery(con, sql) else DBI::dbGetQuery(con, sql, params = params)
+}
+
+# Validation is data, never exception text. The counts pass checks before
+# converting any timestamp, including boundary keys. Driver errors propagate.
+ledgr_snapshot_invalid_sql <- function(fields, bars) {
+  cols <- ledgr_r5_identifier(names(fields))
+  time <- cols[fields == "t"]
+  day <- cols[fields == "d"]
+  num <- cols[fields == "n"]
+  any_bad <- function(terms) {
+    if (!length(terms)) return("FALSE")
+    paste0("coalesce(system.main.bool_or(", paste(terms, collapse = " OR "), "), FALSE)")
+  }
+  c(any_bad(c(if (length(time)) sprintf(
+    '(NOT system.main.isfinite(%1$s) OR system.main."%%"(system.main.epoch_us(%1$s), 1000000) <> 0)', time),
+    if (length(day)) sprintf("NOT system.main.isfinite(%s)", day))),
+    any_bad(if (length(num)) sprintf(if (bars) "NOT system.main.isfinite(%s)" else "system.main.isinf(%s)", num)))
 }
 
 ledgr_r5_row <- function(fields, bars = FALSE) {
@@ -78,18 +125,9 @@ ledgr_r5_row <- function(fields, bars = FALSE) {
     x <- cols[[i]]
     switch(fields[[i]],
       s = x, i = x, l = x,
-      t = sprintf(paste0("CASE WHEN NOT system.main.isfinite(%1$s) OR ",
-        "system.main.\"%%\"(system.main.epoch_us(%1$s), 1000000) <> 0 ",
-        "THEN system.main.error('ledgr-r5:invalid-timestamp') ",
-        "ELSE system.main.\"//\"(system.main.epoch_us(%1$s), 1000000) END"), x),
-      d = sprintf(paste0("CASE WHEN NOT system.main.isfinite(%1$s) ",
-        "THEN system.main.error('ledgr-r5:invalid-timestamp') ",
-        "ELSE system.main.date_diff('day', DATE '1970-01-01', %1$s) END"), x),
-      n = if (bars) sprintf(paste0("CASE WHEN NOT system.main.isfinite(%1$s) ",
-        "THEN system.main.error('ledgr-r5:invalid-number') ELSE %1$s END"), x)
-      else sprintf(paste0("CASE WHEN system.main.isnan(%1$s) THEN NULL ",
-        "WHEN system.main.isinf(%1$s) THEN system.main.error('ledgr-r5:invalid-number') ",
-        "ELSE %1$s END"), x)
+      t = sprintf('system.main."//"(system.main.epoch_us(%s), 1000000)', x),
+      d = sprintf("system.main.date_diff('day', DATE '1970-01-01', %s)", x),
+      n = if (bars) x else sprintf("CASE WHEN system.main.isnan(%1$s) THEN NULL ELSE %1$s END", x)
     )
   }, "")
   numbers <- cols[fields == "n"]
@@ -137,7 +175,7 @@ ledgr_r5_require_engine <- function(con) {
   )
   if (!identical(observed$bytes, pin) ||
       !identical(observed$digest, "532f3c89d8ec370edf97f830fcb3746b1415eab7fd6d016312358549f30cece0")) {
-    rlang::abort("DuckDB binary encoding does not match snapshot hash rule 5.",
+    rlang::abort("DuckDB binary encoding does not match snapshot hash rule 6.",
                  class = c("ledgr_snapshot_hash_engine_incompatible", "ledgr_invalid_state"))
   }
   .ledgr_r5_engine$generation <- generation
@@ -148,7 +186,7 @@ ledgr_r5_store <- function(con, catalog) {
   if (is.null(catalog)) {
     catalog <- ledgr_source_database(con)$name
   }
-  tables <- c(names(ledgr_r5_layout), "snapshot_instruments", "snapshot_observation_quarantine", "snapshots")
+  tables <- c(names(ledgr_snapshot_layout), "snapshots")
   # Only the catalogue is connection-dependent; schema and table names are
   # fixed, quoted package identifiers.
   prefix <- paste0(as.character(DBI::dbQuoteIdentifier(con, catalog)), '."main".')
@@ -172,15 +210,15 @@ ledgr_r5_catalogue <- function(con, source) {
     "FROM system.main.duckdb_constraints()", filter_sql, " AND constraint_type = 'PRIMARY KEY'"
   ), list(source$catalog, source$catalog))
   type <- c(s = "VARCHAR", i = "INTEGER", l = "BOOLEAN", n = "DOUBLE", t = "TIMESTAMP", d = "DATE")
-  vapply(names(ledgr_r5_layout), function(table) {
+  vapply(names(ledgr_snapshot_layout), function(table) {
     section <- meta[meta$table_name == table, , drop = FALSE]
-    fields <- c(snapshot_id = "s", ledgr_r5_layout[[table]])
+    fields <- c(snapshot_id = "s", ledgr_snapshot_layout[[table]])
     actual <- section$data_type[match(names(fields), section$column_name)]
     if (!identical(actual, unname(type[fields]))) {
       rlang::abort(sprintf("Invalid snapshot hash projection types for %s.", table),
                    class = c("ledgr_snapshot_hash_encoding_invalid", "ledgr_invalid_state"))
     }
-    key <- c("snapshot_id", ledgr_r5_keys[[table]])
+    key <- c("snapshot_id", ledgr_snapshot_keys[[table]])
     any(vapply(section$pk, function(pk) {
       is.character(pk) &&
         identical(sort(pk, method = "radix"), sort(key, method = "radix"))
@@ -210,21 +248,33 @@ ledgr_r5_counts <- function(con, source, id, key_proven) {
         paste(ledgr_r5_identifier(keys), "IS NOT NULL", collapse = " AND "), ")"
       )
     }
-    paste0("SELECT '", table, "' AS section, system.main.count(*) AS n, ", valid,
+    bad <- ledgr_snapshot_invalid_sql(ledgr_r5_layout[[table]], table == "snapshot_bars")
+    paste0("SELECT '", table, "' AS section, ", bad[1], " AS bad_time, ", bad[2],
+           " AS bad_number, system.main.count(*) AS n, ", valid,
            " AS key_valid FROM ", source$relation[[table]], " WHERE ", ledgr_r5_snapshot_filter)
   }, "")
-  ins <- paste0("SELECT 'snapshot_instruments', system.main.count(*), TRUE FROM ",
+  ins <- paste0("SELECT 'snapshot_instruments', FALSE, FALSE, system.main.count(*), TRUE FROM ",
                 source$relation[["snapshot_instruments"]], " WHERE ", ledgr_r5_snapshot_filter)
-  q <- paste0("SELECT 'snapshot_observation_quarantine', CAST(EXISTS (SELECT 1 FROM ",
-              source$relation[["snapshot_observation_quarantine"]], " WHERE ", ledgr_r5_snapshot_filter,
-              " AND system.main.encode(reason) <> 'off_session_bar'::BLOB) AS BIGINT), TRUE")
+  evidence <- c("snapshot_observation_quarantine", "snapshot_observation_fields", "snapshot_observation_levels")
+  presence <- paste0("EXISTS (SELECT 1 FROM ", source$relation[evidence], " WHERE ",
+                     ledgr_r5_snapshot_filter, ")", collapse = " OR ")
+  q <- paste0("SELECT 'snapshot_observation_quarantine', FALSE, FALSE, CAST(",
+              presence, " AS BIGINT), TRUE")
   # Include fixed empty-section digests in this round trip. They cover only
   # an empty framing string, never inferred absence from the fact headers.
   result <- ledgr_r5_query(con, paste0(
     "SELECT *, CASE WHEN n = 0 THEN system.main.sha256(",
-    "system.main.concat('LEDGR-R5-SECTION:', section, ':0:0:')) END AS empty_digest FROM (",
+    "system.main.concat(CASE WHEN section = 'snapshot_bars' THEN 'LEDGR-R5-SECTION:' ELSE 'LEDGR-R6-SECTION:' END, section, ':0:0:')) END AS empty_digest FROM (",
     paste(c(selections, ins, q), collapse = " UNION ALL "), ") AS counted"
-  ), rep(list(id), length(selections) + 2L))
+  ), rep(list(id), length(selections) + 1L + length(evidence)))
+  if (any(result$bad_time)) {
+    rlang::abort("Snapshot timestamps and dates must be finite whole values.",
+                 class = c("ledgr_snapshot_hash_invalid_timestamp", "ledgr_invalid_state"))
+  }
+  if (any(result$bad_number)) {
+    rlang::abort("Non-finite numeric encountered while hashing snapshot.",
+                 class = c("ledgr_snapshot_hash_encoding_invalid", "ledgr_invalid_state"))
+  }
   if (!all(result$key_valid)) {
     ledgr_snapshot_hash_order_abort("Snapshot hash identity keys must be nonmissing and unique.")
   }
@@ -232,12 +282,16 @@ ledgr_r5_counts <- function(con, source, id, key_proven) {
        empty_digest = stats::setNames(result$empty_digest, result$section))
 }
 
+ledgr_snapshot_domain <- function(table) {
+  if (identical(table, "snapshot_bars")) "LEDGR-R5-" else "LEDGR-R6-"
+}
+
 ledgr_r5_block_sql <- function(table, row, order, from, offset = 0) {
   paste0('WITH numbered AS (SELECT system.main."+"(', format(offset, scientific = FALSE, trim = TRUE),
          ", system.main.row_number() OVER (ORDER BY ", order, ")) AS rn, ", row, " AS content FROM ", from,
          ') SELECT system.main."//"(system.main."-"(rn, 1), ', ledgr_snapshot_hash_block_rows,
          ' ) AS block_no, system.main.count(*) AS n, system.main.sha256(system.main."||"(',
-         "system.main.encode(system.main.concat('LEDGR-R5-BLOCK:", table, ":', block_no, ':', n, ':')), ",
+         "system.main.encode(system.main.concat('", ledgr_snapshot_domain(table), "BLOCK:", table, ":', block_no, ':', n, ':')), ",
          ledgr_r5_bytes(), ")) AS digest FROM numbered GROUP BY block_no")
 }
 
@@ -245,13 +299,13 @@ ledgr_r5_single_block_sql <- function(table, row, order, from) {
   # One logical block needs no window numbering or GROUP BY. Keep the same
   # ordered list and block number; the caller checks the returned row count.
   paste0("SELECT 0::BIGINT AS block_no, system.main.count(*) AS n, system.main.sha256(system.main.\"||\"(",
-         "system.main.encode(system.main.concat('LEDGR-R5-BLOCK:", table, ":0:', n, ':')), ",
+         "system.main.encode(system.main.concat('", ledgr_snapshot_domain(table), "BLOCK:", table, ":0:', n, ':')), ",
          ledgr_r5_bytes(order, row), ")) AS digest FROM ", from)
 }
 
 ledgr_r5_section_sql <- function(table, query) {
   paste0("SELECT '", table, "' AS section, COALESCE(system.main.sum(n), 0)::BIGINT AS n, ",
-         "system.main.count(*) AS blocks, system.main.sha256(system.main.concat('LEDGR-R5-SECTION:", table, ":', ",
+         "system.main.count(*) AS blocks, system.main.sha256(system.main.concat('", ledgr_snapshot_domain(table), "SECTION:", table, ":', ",
          "COALESCE(system.main.sum(n), 0), ':', system.main.count(*), ':', ",
          "COALESCE(system.main.string_agg(digest, '' ORDER BY block_no ASC NULLS LAST), ''))) AS digest ",
          "FROM (", query, ") AS blocks")
@@ -327,6 +381,20 @@ ledgr_r5_select_range <- function(from, id, keys, cast, text_cols, lo, hi) {
     list(sql = paste(from, "AND", paste(vapply(bound, `[[`, "", "sql"), collapse = " AND ")),
          params = c(list(id), unlist(lapply(bound, `[[`, "params"), recursive = FALSE)))
   }
+  if (length(keys) > 2L) {
+    # Text-only scope keys. Compare encoded components lexicographically.
+    bound <- function(values, lower) {
+      suffix <- compare(length(keys), if (lower) ">=" else "<", values[[length(keys)]])
+      for (j in rev(seq_len(length(keys) - 1L))) {
+        a <- compare(j, if (lower) ">" else "<", values[[j]])
+        b <- compare(j, "=", values[[j]])
+        suffix <- list(sql = paste0("(", a$sql, " OR (", b$sql, " AND ", suffix$sql, "))"),
+                       params = c(a$params, b$params, suffix$params))
+      }
+      suffix
+    }
+    return(if (is.null(hi)) scan(bound(lo, TRUE)) else scan(bound(lo, TRUE), bound(hi, FALSE)))
+  }
   if (length(keys) == 1L) {
     lower <- compare(1L, ">=", lo[[1L]])
     return(if (is.null(hi)) scan(lower) else scan(lower, compare(1L, "<", hi[[1L]])))
@@ -382,7 +450,7 @@ ledgr_r5_batched_section <- function(con, table, from, id, fields, keys, n, batc
     }
     digests[at] <- batch$digest
   }
-  payload <- paste0("LEDGR-R5-SECTION:", table, ":", format(n, scientific = FALSE, trim = TRUE),
+  payload <- paste0(ledgr_snapshot_domain(table), "SECTION:", table, ":", format(n, scientific = FALSE, trim = TRUE),
                     ":", format(blocks, scientific = FALSE, trim = TRUE), ":", paste(digests, collapse = ""))
   ledgr_r5_query(con, "SELECT system.main.sha256(?::VARCHAR) AS digest", list(payload))$digest[[1L]]
 }

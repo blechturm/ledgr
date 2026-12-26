@@ -80,21 +80,22 @@ ledgr_snapshot_list <- function(con, status = NULL) {
         s.snapshot_hash,
         COALESCE(b.bar_count, 0) AS bar_count,
         COALESCE(i.instrument_count, 0) AS instrument_count,
-        s.meta_json,
+        s.created_at, s.start_date, s.end_date, s.n_bars, s.n_instruments, s.fact_family_count,
+        s.quarantined_observation_count, s.price_basis, s.snapshot_hash_rule_version, s.metadata_mask, s.user_fingerprint,
         s.error_msg
       FROM {source}snapshots s
       LEFT JOIN (
-        SELECT snapshot_id, COUNT(*) AS bar_count
+        SELECT system.main.encode(snapshot_id) AS owner_id, COUNT(*) AS bar_count
         FROM {source}snapshot_bars
-        GROUP BY snapshot_id
+        GROUP BY owner_id
       ) b
-        ON s.snapshot_id = b.snapshot_id
+        ON system.main.encode(s.snapshot_id) = b.owner_id
       LEFT JOIN (
-        SELECT snapshot_id, COUNT(*) AS instrument_count
+        SELECT system.main.encode(snapshot_id) AS owner_id, COUNT(*) AS instrument_count
         FROM {source}snapshot_instruments
-        GROUP BY snapshot_id
+        GROUP BY owner_id
       ) i
-        ON s.snapshot_id = i.snapshot_id
+        ON system.main.encode(s.snapshot_id) = i.owner_id
       "),
       where_sql,
       "
@@ -113,7 +114,7 @@ ledgr_snapshot_list <- function(con, status = NULL) {
       snapshot_hash = character(),
       bar_count = integer(),
       instrument_count = integer(),
-      meta_json = character(),
+      metadata = list(),
       error_msg = character()
     ))
   }
@@ -130,7 +131,9 @@ ledgr_snapshot_list <- function(con, status = NULL) {
   df$bar_count <- as.integer(df$bar_count)
   df$instrument_count <- as.integer(df$instrument_count)
 
-  tibble::as_tibble(df)
+  df$metadata <- lapply(seq_len(nrow(df)), function(i) ledgr_metadata_read(con, df[i, , drop = FALSE]))
+  tibble::as_tibble(df[c("snapshot_id", "status", "created_at_utc", "sealed_at_utc", "snapshot_hash",
+                         "bar_count", "instrument_count", "metadata", "error_msg")])
 }
 
 #' Load an existing sealed snapshot
@@ -235,15 +238,7 @@ ledgr_snapshot_open <- function(db_path, snapshot_id = NULL, verify = FALSE) {
     )
   }
 
-  metadata <- list()
-  meta_json <- info$meta_json[[1]]
-  if (!is.null(meta_json) && !is.na(meta_json) && nzchar(meta_json)) {
-    metadata <- tryCatch(
-      ledgr_json_read_nested(meta_json),
-      error = function(e) list()
-    )
-  }
-  if (!is.list(metadata)) metadata <- list()
+  metadata <- info$metadata[[1L]]
 
   new_ledgr_snapshot(db_path = db_path, snapshot_id = snapshot_id, metadata = metadata)
 }

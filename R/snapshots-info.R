@@ -83,10 +83,11 @@ ledgr_snapshot_info <- function(con, snapshot_id) {
   )
   df$off_session_bar_count <- as.integer(DBI::dbGetQuery(
     con,
-    ledgr_sql(con, "SELECT COUNT(*) AS n FROM {source}snapshot_observation_quarantine WHERE snapshot_id = ? AND reason = ?"),
+    ledgr_sql(con, "SELECT COUNT(*) AS n FROM {source}snapshot_observation_quarantine WHERE system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR) AND reason = ?"),
     params = list(snapshot_id, ledgr_off_session_reason)
   )$n[[1L]])
-  metadata <- ledgr_snapshot_info_parse_meta(df$meta_json[[1]])
+  metadata <- ledgr_metadata_read(con, df)
+  df$metadata <- list(metadata)
   df$start_date <- ledgr_snapshot_info_meta_chr(metadata, "start_date")
   df$end_date <- ledgr_snapshot_info_meta_chr(metadata, "end_date")
 
@@ -103,7 +104,7 @@ ledgr_snapshot_info <- function(con, snapshot_id) {
     "off_session_bar_count",
     "start_date",
     "end_date",
-    "meta_json",
+    "metadata",
     "error_msg"
   ), drop = FALSE])
 }
@@ -126,25 +127,26 @@ ledgr_snapshot_read_header <- function(con, snapshot_id, with_counts = FALSE) {
       s.hash_rule_version,
       COALESCE(b.bar_count, 0) AS bar_count,
       COALESCE(i.instrument_count, 0) AS instrument_count,
-      s.meta_json,
+      s.created_at, s.start_date, s.end_date, s.n_bars, s.n_instruments, s.fact_family_count,
+      s.quarantined_observation_count, s.price_basis, s.snapshot_hash_rule_version, s.metadata_mask, s.user_fingerprint,
       s.error_msg
     FROM {source}snapshots s
     LEFT JOIN (
-      SELECT snapshot_id, COUNT(*) AS bar_count
+      SELECT system.main.encode(snapshot_id) AS owner_id, COUNT(*) AS bar_count
       FROM {source}snapshot_bars
-      GROUP BY snapshot_id
+      GROUP BY owner_id
     ) b
-      ON s.snapshot_id = b.snapshot_id
+      ON system.main.encode(s.snapshot_id) = b.owner_id
     LEFT JOIN (
-      SELECT snapshot_id, COUNT(*) AS instrument_count
+      SELECT system.main.encode(snapshot_id) AS owner_id, COUNT(*) AS instrument_count
       FROM {source}snapshot_instruments
-      GROUP BY snapshot_id
+      GROUP BY owner_id
     ) i
-      ON s.snapshot_id = i.snapshot_id
-    WHERE s.snapshot_id = ?
+      ON system.main.encode(s.snapshot_id) = i.owner_id
+    WHERE system.main.encode(s.snapshot_id) = system.main.encode(?::VARCHAR)
     ")
   } else {
-    ledgr_sql(con, "SELECT status, snapshot_hash, meta_json FROM {source}snapshots WHERE snapshot_id = ?")
+    ledgr_sql(con, "SELECT status, snapshot_hash, start_date, end_date, price_basis FROM {source}snapshots WHERE system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR)")
   }
   row <- DBI::dbGetQuery(con, statement, params = list(snapshot_id))
   if (nrow(row) != 1L) {
@@ -153,23 +155,12 @@ ledgr_snapshot_read_header <- function(con, snapshot_id, with_counts = FALSE) {
   row
 }
 
-ledgr_snapshot_info_parse_meta <- function(meta_json) {
-  if (is.null(meta_json) || length(meta_json) != 1L || is.na(meta_json) || !nzchar(meta_json)) {
-    return(list())
-  }
-  out <- tryCatch(
-    ledgr_json_read_nested(meta_json),
-    error = function(e) list()
-  )
-  if (!is.list(out)) list() else out
-}
-
 ledgr_snapshot_info_meta_chr <- function(metadata, field) {
   value <- metadata[[field]]
   if (is.null(value) || length(value) != 1L || is.na(value) || !nzchar(as.character(value))) {
     return(NA_character_)
   }
-  as.character(value)
+  if (inherits(value, "POSIXct")) ledgr_normalize_ts_utc(value) else as.character(value)
 }
 
 # The first and last sealed bar timestamps inside [start, end] (UTC), one
@@ -178,7 +169,7 @@ ledgr_snapshot_bar_range <- function(con, snapshot_id, start_ts_utc, end_ts_utc)
   as_utc <- function(x) as.POSIXct(ledgr_normalize_ts_utc(x), tz = "UTC", format = "%Y-%m-%dT%H:%M:%SZ")
   out <- DBI::dbGetQuery(
     con,
-    ledgr_sql(con, "SELECT MIN(ts_utc) AS first, MAX(ts_utc) AS last FROM {source}snapshot_bars WHERE snapshot_id = ? AND ts_utc >= ? AND ts_utc <= ?"),
+    ledgr_sql(con, "SELECT MIN(ts_utc) AS first, MAX(ts_utc) AS last FROM {source}snapshot_bars WHERE system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR) AND ts_utc >= ? AND ts_utc <= ?"),
     params = list(snapshot_id, as_utc(start_ts_utc), as_utc(end_ts_utc))
   )
   list(first = as.POSIXct(out$first[[1L]], tz = "UTC"), last = as.POSIXct(out$last[[1L]], tz = "UTC"))

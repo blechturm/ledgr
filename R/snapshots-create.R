@@ -46,7 +46,7 @@ ledgr_snapshot_create <- function(con, snapshot_id = NULL, meta = NULL) {
   }
 
   if (is.null(meta)) meta <- list()
-  meta_json <- canonical_json(meta)
+  envelope <- ledgr_metadata_pack(meta)
 
   created_at_iso <- format(as.POSIXct(Sys.time(), tz = "UTC"), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
   created_at_ts <- as.POSIXct(created_at_iso, tz = "UTC", format = "%Y-%m-%dT%H:%M:%SZ")
@@ -57,7 +57,7 @@ ledgr_snapshot_create <- function(con, snapshot_id = NULL, meta = NULL) {
 
   exists <- DBI::dbGetQuery(
     con,
-    ledgr_sql(con, "SELECT COUNT(*) AS n FROM {source}snapshots WHERE snapshot_id = ?"),
+    ledgr_sql(con, "SELECT COUNT(*) AS n FROM {source}snapshots WHERE system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR)"),
     params = list(snapshot_id)
   )$n[[1]] > 0
   if (isTRUE(exists)) {
@@ -67,27 +67,16 @@ ledgr_snapshot_create <- function(con, snapshot_id = NULL, meta = NULL) {
     )
   }
 
-  DBI::dbExecute(
-    con,
-    ledgr_sql(con, "
-    INSERT INTO {source}snapshots (
-      snapshot_id,
-      status,
-      created_at_utc,
-      sealed_at_utc,
-      snapshot_hash,
-      hash_rule_version,
-      meta_json,
-      error_msg
-    ) VALUES (?, 'CREATED', ?, NULL, NULL, ?, ?, NULL)
-    "),
-    params = list(
-      snapshot_id,
-      created_at_ts,
-      ledgr_snapshot_content_hash_rule_version,
-      meta_json
-    )
-  )
+  publish <- function() {
+    row <- envelope$row
+    statement <- paste0("INSERT INTO {source}snapshots (snapshot_id, status, created_at_utc, ",
+      "hash_rule_version, ", paste(names(row), collapse = ", "), ") VALUES (?, 'CREATED', ?, ?, ",
+      paste(rep("?", length(row)), collapse = ", "), ")")
+    DBI::dbExecute(con, ledgr_sql(con, statement), params = c(
+      list(snapshot_id, created_at_ts, ledgr_snapshot_content_hash_rule_version), unname(as.list(row))))
+    ledgr_parameter_write(con, "snapshot", snapshot_id, 0L, "metadata", row$user_fingerprint, list(envelope$user))
+  }
+  if (ledgr_diagnostic_explicit_transaction(con)) publish() else ledgr_store_transaction(con, publish)
 
   snapshot_id
 }

@@ -1,7 +1,7 @@
 # Schema catalogue reference
 
 `schema-current-golden-rows.csv` and `schema-current-golden.csv` are the
-schema-134 catalogue reference. Its baseline is the accepted schema-126
+schema-135 catalogue reference. Its baseline is the accepted schema-126
 catalogue frozen at `a603b657` (LDG-3291). LDG-3320 adds two non-null
 `TIMESTAMP` columns to `sweeps` at ordinals 22 and 23: `scoring_start_utc`
 and `scoring_end_utc`, with no defaults. The normalized diff against the
@@ -11,6 +11,17 @@ of following column properties shift, and the fixture version becomes 127.
 Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
+
+## Schema 135, LDG-3420
+
+Starting at d545ed83, expand the ordered declarations and nullable suffixes
+in dev/bench/cut57/manifest.md. Prefix snapshot_id on each child and each
+primary key. Replace snapshots.meta_json in place with the recorded fields,
+required fingerprint and presence mask. Keep checks, indexes and unrelated
+objects unchanged. Sort tables and keys by name and columns by ordinal within
+table. Expand attributes as in the previous catalogue. The resulting 46 tables,
+737 columns, 76 constraints and 9 indexes agree property by property with a
+fresh database. The counts file retires the unused historical JSON digests.
 
 ## Schema 134, LDG-3411
 
@@ -242,7 +253,7 @@ utils::write.csv(cbind(head, ledgr:::ledgr_schema_catalogue_digest(catalogue)),
 ```
 
 The rows file records table, column, constraint and index properties; the
-summary file records their counts and historical catalogue digests. Tests
+summary file records their counts. Tests
 compare catalogue values and counts, not incidental digest serialization.
 No run output is used to establish this catalogue reference.
 

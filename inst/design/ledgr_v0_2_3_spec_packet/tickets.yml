@@ -12045,7 +12045,7 @@ cuts:
       conversions. Preserve compatible recorded counts separately from
       computed counts. Refuse wrong reserved types and unsupported extras
       on retained observations only. These [rulings](../rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence)
-      are pending implementation.
+      landed in WS111. Installed qualification remains open.
     opening: >-
       Drafted by Codex for the maintainer. A researcher can copy one closed
       file, verify the inputs, inspect the source and clock behind a fact and
@@ -14055,10 +14055,14 @@ workstreams:
   - id: 111
     name: "Switch admission, sealed storage, verification and all readers together"
     cut: 57
-    status: "pending"
+    status: "complete"
     depends_on_workstream: 110
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3422, before WS112", reason: "Check causal and economic parity, complete evidence, identity coverage, trust boundaries and atomic cutover."}
+    close_review: >-
+      [Type 1 close](ws111_close_review.md) CHANGES_REQUIRED then PASS.
+      Codex accepted the framing and corrections under delegated authority.
+      Fresh Claude CLI Opus at high effort after Fable reached its limit.
   - id: 112
     name: "Remove the codec and qualify the provider handoff"
     cut: 57
@@ -28099,7 +28103,7 @@ tickets:
   - id: "LDG-3419"
     title: "Admit typed fact evidence and preserve causal resolution"
     workstream: 111
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3418"]
@@ -28139,11 +28143,23 @@ tickets:
         the existing opening and closing resolutions. Preserve declared empty
         families, partial membership and assumed knowledge per row. Use the
         approved posting disposition and no other economic change.
-    evidence: []
+    evidence:
+      - >-
+        Exact version guards and genuine v1 refusals passed in the [archive
+        check](../../../dev/bench/cut57/README.md#ws111-candidate-checks) and
+        native evidence topic.
+      - >-
+        [Verification](ws111_close_review.md) passed.
+        Both membership forms, reversed rows, conflicts, empty sets, member and
+        set scope and all predicted IDs matched.
+      - >-
+        [Verification](ws111_close_review.md) passed.
+        Calendar closures and overrides, instant and civil clocks, knowledge and
+        economic order passed the calendar, facts and posting checks.
   - id: "LDG-3420"
     title: "Replace the sealed schema and ingest paths in one rebuild"
     workstream: 111
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3419"]
@@ -28181,11 +28197,23 @@ tickets:
         ledgr_store_rebuild_required before use. Current-store unsupported
         snapshot markers retain their distinct refusal. No fallback or
         automatic repair.
-    evidence: []
+    evidence:
+      - >-
+        [Verification](ws111_close_review.md) passed.
+        Reopened and attached envelopes retained separate recorded counts, user
+        records, typed missing fields and correct owners.
+      - >-
+        [Verification](ws111_close_review.md) passed.
+        Typed originals, malformed slots, retained versus discarded inputs, zero
+        acknowledgement and off-session evidence passed the ingestion topics.
+      - >-
+        Both constructors match the [independent
+        catalogue](../../../tests/testthat/fixtures/persistence-current-format/PROVENANCE.md#schema-135-ldg-3420).
+        The archived schema 134 file refused unchanged.
   - id: "LDG-3421"
     title: "Seal and verify the native manifest in bounded SQL"
     workstream: 111
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3420"]
@@ -28219,11 +28247,26 @@ tickets:
         expected-root checks on hits, fresh reconstruction, source
         qualification and mutation detection beyond the run window. No hash
         work per pulse.
-    evidence: []
+    evidence:
+      - >-
+        The [independent
+        predictions](../../../dev/bench/cut57/README.md#ws111-candidate-checks)
+        matched all 35 full values and five shortened IDs, including changed
+        provenance and swapped source links.
+      - >-
+        [Verification](ws111_close_review.md) passed.
+        Counted cells, physical ordering, optional volume, excluded extras and
+        valid versus malformed off-session descriptors passed the identity and
+        native evidence topics.
+      - >-
+        [Verification](ws111_close_review.md) passed.
+        Debug-on proof and store tests passed with hostile settings, forced
+        errors, structural corruption and legal-looking edits. Installed host
+        and timing controls remain WS113.
   - id: "LDG-3422"
     title: "Return native evidence on every existing read path"
     workstream: 111
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3421"]
@@ -28262,7 +28305,20 @@ tickets:
         columns at requested boundaries only. Keep native evidence out of
         per-pulse work. Prove matching decisions, warnings, ledger order and
         results on both clocks with no strategy evaluation on read.
-    evidence: []
+    evidence:
+      - >-
+        [Verification](ws111_close_review.md) passed.
+        The native evidence topic checked exact support on family, bundle,
+        original and moved store across the cutoff cases.
+      - >-
+        [Verification](ws111_close_review.md) passed.
+        Info, listing, attached metadata, selected dictionaries and typed civil
+        and submission records passed inspection and native evidence tests.
+      - >-
+        [Switch
+        checks](../../../dev/bench/cut57/README.md#ws111-candidate-checks) and
+        [review](ws111_close_review.md) cover both clocks, threshold, late and
+        carried actions, dispositions, ordered refusals, replay and sweep.
   - id: "LDG-3423"
     title: "Delete the remaining JSON machinery and dependency"
     workstream: 112

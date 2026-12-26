@@ -40,16 +40,34 @@ ledgr_snapshot_quarantine <- function(snapshot) {
     snapshot$snapshot_id
   )
 
-  rows <- DBI::dbGetQuery(
-    opened$con,
-    paste(
-      "SELECT quarantine_id, supplied_instrument_id, supplied_ts_utc,",
-      "reason, original_row_json, provenance_json",
-      ledgr_sql(opened$con, "FROM {source}snapshot_observation_quarantine"),
-      "WHERE snapshot_id = ? ORDER BY quarantine_id"
-    ),
-    params = list(snapshot$snapshot_id)
-  )
-  rows$disposition <- c("excluded", "sealed_not_a_pulse")[1L + (rows$reason == ledgr_off_session_reason)]
+  data <- ledgr_observation_read(opened$con, ledgr_r5_store(opened$con, NULL), snapshot$snapshot_id)
+  rows <- data$rows
+  fields <- data$fields
+  # Only the public reader materializes one named list per requested original.
+  columns <- lapply(split(seq_len(nrow(fields)), fields$ordinal), function(at) {
+    col <- fields[at, , drop = FALSE]
+    kind <- col$kind[1L]
+    value <- switch(kind, character = col$text, integer = col$integer_value, logical = col$flag,
+      double = {
+        x <- col$number
+        x[col$state == "nan"] <- NaN
+        x[col$state == "pos_inf"] <- Inf
+        x[col$state == "neg_inf"] <- -Inf
+        x
+      },
+      ordered = , factor = {
+        levels <- data$levels$label[data$levels$field_name == col$field_name[1L]]
+        structure(col$integer_value, levels = levels, class = c(if (kind == "ordered") "ordered", "factor"))
+      },
+      Date = , POSIXct = {
+        x <- col$number
+        if (col$backing[1L] == "integer") storage.mode(x) <- "integer"
+        if (kind == "Date") structure(x, class = "Date") else
+          structure(x, class = c("POSIXct", "POSIXt"), tzone = if (!is.na(col$zone[1L])) col$zone[1L])
+      })
+    value[match(rows$quarantine_id, col$quarantine_id)]
+  })
+  names(columns) <- unique(fields$field_name)
+  rows$original_row <- lapply(seq_len(nrow(rows)), function(i) lapply(columns, `[`, i))
   tibble::as_tibble(rows)
 }

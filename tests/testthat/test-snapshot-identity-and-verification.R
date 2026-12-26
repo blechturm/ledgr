@@ -1,10 +1,10 @@
-# Snapshot identity: the rule-5 content root, what it binds and excludes, the
+# Snapshot identity: the rule-6 content root, what it binds and excludes, the
 # stored hash-rule marker and the process-local verified entry.
 # contracts.md#contract-snapshot-identity-and-verification
-# contracts.md#contract-verification-terminal-and-snapshot-gates (the cross-platform rule-5 roots)
+# contracts.md#contract-verification-terminal-and-snapshot-gates (the cross-platform rule-6 roots)
 #
-# Independent reference: literal rule-5 roots re-derived for the conformance
-# corpus (identical on Windows and Ubuntu CI), and the pin's recorded refusals
+# Independent reference: literal rule-6 roots re-derived for the conformance
+# corpus (verify on Windows and Ubuntu CI), and the pin's recorded refusals
 # in fixtures/snapshot-validation and fixtures/snapshot-evidence.
 
 shadow_r5_operators <- function(con) {
@@ -108,14 +108,14 @@ expect_recorded_refusal <- function(condition, dir, id) {
   expect_identical(conditionMessage(condition), recorded$message, label = id)
 }
 
-test_that("rule 5 reproduces the conformance roots of the bar corpus", {
+test_that("rule 6 reproduces the conformance roots of the bar corpus", {
   roots <- c(
-    dense = "81aad18ddeb12184addf097e69b1b191e22fc80c50f185b3b61582303bcc846d",
-    boundary = "44e83eeab609191d8e1b36ccf20e0c24890172176413da8d602b0bd067a0202f",
-    unicode = "13cdfe33505c0cb0fefee0516cb59f1ee3de6c2bfd59077f99529b9efbe7d7ed",
-    dst = "29ece6005798025ad6faad822de0423b3b972566131f08ef73c2f9fa17ffa8fb",
-    numeric = "e1f68f5bac624f5ff05e4dd91a185e0db9121d6b913847dec8d6dc3edad76a91",
-    mutation = "90c92a27db225ba58ac9999221530ca1c8254d74cd2870550bb017308a13ff97"
+    dense = "3a1371d003dd28276038e2fc6464b997ccb321ed9ea1e67b3571e8cb07ad09d5",
+    boundary = "1ef0b270a34db48d025029066543007eeaba79aceac883ea252433b77e3099a1",
+    unicode = "c15d87be5607927a2114e4a6d3c5336f39f0fe4e5b6952bff7f724a5d231a406",
+    dst = "98a425b8782efa0591451f1bcb9cad1e396ae60d6c60d9454a9146c7b42fdf89",
+    numeric = "e57057d791508a2948d61f0b0316bac658cc51f7f3285d3b45ec7c7be6380841",
+    mutation = "cde1550ce0fef568e48a0ceca601b853e570fcd964283c4ed95c2bd7db1f56b5"
   )
   days <- as.POSIXct("2020-01-01", tz = "UTC") + 0:2 * 86400
   instruments <- instrument_rows(c("AAA", "BBB"))
@@ -125,7 +125,7 @@ test_that("rule 5 reproduces the conformance roots of the bar corpus", {
   expect_identical(dense$root, roots[["dense"]])
   expect_identical(recomputed_root(dense$path, dense$snapshot_id, chunk_size = 1L), roots[["dense"]])
   expect_identical(with_store(dense$path, function(con) ledgr::ledgr_snapshot_info(con, dense$snapshot_id)$hash_rule_version),
-                   5L)
+                   6L)
   # Insertion order, DuckDB threads and an in-memory store do not move it.
   expect_identical(direct_snapshot(instruments[2:1, ], bars[c(6L, 2L, 5L, 1L, 4L, 3L), ], threads = 2L)$root,
                    roots[["dense"]])
@@ -166,11 +166,11 @@ test_that("rule 5 reproduces the conformance roots of the bar corpus", {
   expect_identical(direct_snapshot(instruments, mutated)$root, roots[["mutation"]])
 })
 
-test_that("rule 5 reproduces the conformance roots of civil-time session and membership facts", {
+test_that("rule 6 reproduces the conformance roots of civil-time session and membership facts", {
   expect_identical(civil_root("Australia/Sydney", "XASX", "10:00:00", "16:00:00"),
-                   "f93595587fbde9d7b1f585c681c92466ca62d86061fef0c9c3ab395e0feca77a")
+                   "b1022d01d9f81715a88f9580c90ca883c5385729db344708cb8e48d73aac43e0")
   expect_identical(civil_root("America/New_York", "XNYS", "09:30:00", "16:00:00"),
-                   "ff180d51ee3c875762797c359db120e3acd4a77cc3b41372f9ce54798c903781")
+                   "798b7e1a24d65e20f64c119c7fff23a19a6c886ddfaeca585119a5996bbfda2e")
 })
 
 test_that("the root excludes the snapshot ID and envelope metadata and binds bar and instrument values", {
@@ -195,7 +195,7 @@ test_that("the root excludes the snapshot ID and envelope metadata and binds bar
       "UPDATE snapshot_instruments SET multiplier = 2 WHERE snapshot_id = ? AND instrument_id = 'AAA'",
       "UPDATE snapshot_instruments SET multiplier = 1 WHERE snapshot_id = ? AND instrument_id = 'AAA'"), root))
     expect_identical(ledgr:::ledgr_snapshot_hash(con, built$snapshot_id), root)
-    DBI::dbExecute(con, "UPDATE snapshots SET meta_json = '{\"changed\":true}' WHERE snapshot_id = ?",
+    DBI::dbExecute(con, "UPDATE snapshots SET n_bars = 999 WHERE snapshot_id = ?",
                    params = list(built$snapshot_id))
     expect_identical(ledgr:::ledgr_snapshot_hash(con, built$snapshot_id), root)
     # The same content under another snapshot ID.
@@ -207,21 +207,25 @@ test_that("the root excludes the snapshot ID and envelope metadata and binds bar
   })
 })
 
-test_that("rule 5 reproduces the conformance roots of real inputs holding every fact family", {
+test_that("rule 6 reproduces the conformance roots of real inputs holding every fact family", {
   # Instant clocks: sessions, a complete membership set, a halt, lifetime
   # facts, a dividend and one quarantined bar.
   snapshot <- all_family_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   expect_identical(ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash,
-                   "476d359b6302b7d8b3d5de437a69caf1558d595822034bce0e3877e4dff6fec0")
+                   "7a513b4084f08200fdbb189b7d2b290e422714e9119659466a1b58220fb0a27f")
   con <- ledgr:::get_connection(snapshot)
+  # Off-session descriptors are excluded, but a fabricated descriptor
+  # without retained fields must fail structural validation.
   DBI::dbExecute(con, paste(
     "INSERT INTO snapshot_observation_quarantine SELECT * REPLACE",
-    "('also-off-session' AS quarantine_id, 'off_session_bar' AS reason)",
+    "('also-off-session' AS quarantine_id, 'off_session_bar' AS reason, 'sealed_not_a_pulse' AS disposition)",
     "FROM snapshot_observation_quarantine LIMIT 1"
   ))
+  expect_error(ledgr:::ledgr_snapshot_hash(con, snapshot$snapshot_id), class = "ledgr_snapshot_observation_invalid")
+  DBI::dbExecute(con, "DELETE FROM snapshot_observation_quarantine WHERE quarantine_id='also-off-session'")
   expect_identical(ledgr:::ledgr_snapshot_hash(con, snapshot$snapshot_id),
-                   "476d359b6302b7d8b3d5de437a69caf1558d595822034bce0e3877e4dff6fec0")
+                   "7a513b4084f08200fdbb189b7d2b290e422714e9119659466a1b58220fb0a27f")
 
   # Civil dates in New York: sessions, a membership set, a membership
   # interval, a halt, a lifetime fact and a dividend dated by session, plus a
@@ -253,7 +257,7 @@ test_that("rule 5 reproduces the conformance roots of real inputs holding every 
     invalid_observations = "quarantine", price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(civil), add = TRUE)
   expect_identical(ledgr::ledgr_snapshot_info(civil)$snapshot_hash,
-                   "ed177cd292f196bfe6bf76a85a37f6bd7544e7e30398c174705a65c5bcfab6c7")
+                   "5b6971e315b91f5155b06b1813d9e49ca9b9ca7829c6755076194399f0882a36")
 
   # 10,001 lifetime facts: the fact section crosses the 10,000-row block.
   ids <- sprintf("L%05d", 1:10001)
@@ -265,18 +269,18 @@ test_that("rule 5 reproduces the conformance roots of real inputs holding every 
     price_basis = "split_adjusted", db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(many), add = TRUE)
   expect_identical(ledgr::ledgr_snapshot_info(many)$snapshot_hash,
-                   "41099f8e0287cff365ae8530966c6d60e620ee8c0d00ebe083b0838bbdb39217")
+                   "cc500dd7a65f92dca55ccfdf241c7890f9ce343ff8118a476503f0978e48fe0e")
   many_con <- ledgr:::get_connection(many)
   shadow_r5_operators(many_con)
   expect_identical(ledgr:::ledgr_snapshot_hash(many_con, many$snapshot_id, batch_rows = 10000L),
-                   "41099f8e0287cff365ae8530966c6d60e620ee8c0d00ebe083b0838bbdb39217")
+                   "cc500dd7a65f92dca55ccfdf241c7890f9ce343ff8118a476503f0978e48fe0e")
 })
 
 test_that("fact content moves the root, while the order facts and rows arrive in does not", {
   snapshot <- all_family_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   root <- ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]]
-  expect_identical(ledgr::ledgr_snapshot_info(snapshot)$hash_rule_version, 5L)
+  expect_identical(ledgr::ledgr_snapshot_info(snapshot)$hash_rule_version, 6L)
 
   reversed <- all_family_snapshot(reversed = TRUE)
   on.exit(ledgr::ledgr_snapshot_close(reversed), add = TRUE)
@@ -307,14 +311,15 @@ test_that("fact content moves the root, while the order facts and rows arrive in
 
 test_that("a tampered fact table keeps the stored root but refuses the next run and fact read", {
   tampers <- c(
-    snapshot_fact_families = "UPDATE snapshot_fact_families SET metadata_json = '{\"tampered\":true}' WHERE snapshot_id = ? AND family = 'membership'",
+    snapshot_fact_families = "UPDATE snapshot_fact_families SET shape = 'tampered' WHERE snapshot_id = ? AND family = 'membership'",
     snapshot_membership_sets = "UPDATE snapshot_membership_sets SET complete = FALSE WHERE snapshot_id = ?",
     snapshot_membership = "UPDATE snapshot_membership SET member = FALSE WHERE snapshot_id = ? AND instrument_id = 'BBB'",
     snapshot_trading_status = "UPDATE snapshot_trading_status SET status = 'active' WHERE snapshot_id = ?",
     snapshot_lifetime = "UPDATE snapshot_lifetime SET assertion = 'unknown' WHERE snapshot_id = ? AND instrument_id = 'BBB'",
     snapshot_equity_corporate_actions = "UPDATE snapshot_equity_corporate_actions SET gross_cash_per_parent_unit = 0.75 WHERE snapshot_id = ?",
     snapshot_sessions = "UPDATE snapshot_sessions SET status = 'closed' WHERE snapshot_id = ? AND session_date = DATE '2020-01-05'",
-    snapshot_observation_quarantine = "UPDATE snapshot_observation_quarantine SET reason = 'tampered' WHERE snapshot_id = ?"
+    snapshot_observation_quarantine = "UPDATE snapshot_observation_quarantine SET reason = 'tampered' WHERE snapshot_id = ?",
+    changed_reason = "UPDATE snapshot_observation_quarantine SET reason = 'volume_non_finite' WHERE snapshot_id = ?"
   )
   tamper <- function(table) {
     snapshot <- all_family_snapshot()
@@ -324,8 +329,10 @@ test_that("a tampered fact table keeps the stored root but refuses the next run 
     # A metadata read still returns the stored root.
     expect_identical(ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash[[1L]], root, label = table)
     ledgr:::ledgr_snapshot_verified_reset()
+    failure <- if (table == "snapshot_observation_quarantine") "ledgr_snapshot_observation_invalid" else
+      "LEDGR_SNAPSHOT_CORRUPTED"
     expect_error(ledgr::ledgr_run(all_family_experiment(snapshot), run_id = "tampered"),
-                 class = "LEDGR_SNAPSHOT_CORRUPTED", label = table)
+                 class = failure, label = table)
     if (identical(table, "snapshot_membership")) {
       expect_error(ledgr::ledgr_facts_resolve(snapshot, "membership", "u", "2020-01-03T16:00:00Z"),
                    "Snapshot hash mismatch; facts inspection refuses corrupted evidence.", fixed = TRUE,
@@ -335,9 +342,9 @@ test_that("a tampered fact table keeps the stored root but refuses the next run 
   for (table in names(tampers)) tamper(table)
 })
 
-test_that("a stored hash-rule marker other than 5 refuses at every content boundary", {
+test_that("a stored hash-rule marker other than 6 refuses at every content boundary", {
   ids <- c(marker_missing = NA_integer_, marker_one = 1L, marker_three = 3L,
-           marker_four = 4L, marker_unknown = 99L)
+           marker_four = 4L, marker_five = 5L, marker_unknown = 99L)
   marker_case <- function(id) {
     path <- tempfile(fileext = ".duckdb")
     snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(1, 1, 1))), db_path = path, snapshot_id = "marker")
@@ -424,11 +431,11 @@ test_that("a seal whose hash read or commit fails, or one in an in-memory store,
   # A read failure while hashing, at the DBI boundary, fails the seal: FAILED
   # with its error recorded, no root, no seal time, no entry.
   unreadable <- direct_snapshot(instrument_rows("AAA"), bars, seal = FALSE)
-  query <- DBI::dbGetQuery
+  query <- DBI::dbSendQuery
   with_store(unreadable$path, function(con) {
     refusal <- tryCatch(testthat::with_mocked_bindings(
-      dbGetQuery = function(conn, statement, ...) {
-        if (startsWith(statement, "SELECT instrument_id, symbol, currency, asset_class,")) stop("injected hash read failure")
+      dbSendQuery = function(conn, statement, ...) {
+        if (startsWith(statement, 'SELECT "instrument_id", "symbol", "currency", "asset_class",')) stop("injected hash read failure")
         query(conn, statement, ...)
       },
       ledgr::ledgr_snapshot_seal(con, unreadable$snapshot_id), .package = "DBI"), error = identity)
@@ -586,17 +593,24 @@ test_that("serialized research objects start unverified in a fresh R process", {
                    c("SNAPSHOT=FALSE", "EXPERIMENT=FALSE", "VALIDATED=TRUE"))
 })
 
-test_that("rule 5 matches independent bar and fact block and section literals", {
+test_that("rule 6 matches independent bar and fact block and section literals", {
   con <- disposable_connection()
   bar <- data.frame(instrument_id = "A", ts_utc = as.POSIXct(-1, origin = "1970-01-01", tz = "UTC"),
                     open = 1, high = 2, low = 0.5, close = 1, volume = -0)
-  fact <- data.frame(family = "caf\u00e9", scope_id = "", family_schema_version = 1L, metadata_json = "{}")
+  fact <- data.frame(family = "caf\u00e9", scope_id = "", family_schema_version = 2L,
+    knowledge = NA_character_, knowledge_assumption = NA_character_, shape = NA_character_, contract = NA_character_,
+    snapshot_bound = NA, upstream_vintage_bound = NA, calendar_id = NA_character_, timezone = NA_character_,
+    coverage_start = as.Date(NA_character_), coverage_end = as.Date(NA_character_), schedule_basis = NA_character_,
+    provider = NA_character_, provider_version = NA_character_, calendar_name = NA_character_,
+    adapter_normalization_version = NA_integer_, declared_session_open = NA_character_, declared_session_close = NA_character_,
+    schedule_source = NA_character_, schedule_source_text = NA_character_, schedule_source_metadata_id = NA_character_,
+    disposition = NA_character_, invalid_observations = NA_character_, acknowledged = NA, row_count = NA_integer_)
   expected <- list(
     snapshot_bars = c(paste0("0101014200017FFFFFFFFFFFFFFF01BFF000000000000001C000000000000000",
                             "01BFE000000000000001BFF0000000000000018000000000000000019000"),
                       "faad9c503e9fcf6cc0751778373d0d7f36bec005146abae29e24b8bba6cd06d8"),
-    snapshot_fact_families = c("010101646267C4AA0001000180000001017C7E0000",
-                               "8c77e121b412deab1244fd94703193353a7842e2f0b00244b0ca50526c2a3caa")
+    snapshot_fact_families = c("010101646267C4AA000100018000000202020202020202020202020202020202020202020202020200",
+                               "5cf5ab1f2b8e32f656c289cce047d2991f27d63c55221391d6adb8be4b2826f8")
   )
   for (table in names(expected)) {
     bars <- table == "snapshot_bars"
@@ -618,7 +632,7 @@ test_that("rule 5 matches independent bar and fact block and section literals", 
   }
 })
 
-test_that("the rule-5 canary runs once and refuses drift before seal or proof", {
+test_that("the rule-6 canary runs once and refuses drift before seal or proof", {
   built <- direct_snapshot(instrument_rows("AAA"), constant_bars(list(AAA = c(1, 2, 3))), seal = FALSE)
   ledgr:::ledgr_snapshot_verified_reset()
   calls <- 0L
@@ -688,7 +702,7 @@ test_that("borrowed and attached verification keep canonical order and the actua
   })
 })
 
-test_that("rule 5 refuses malformed ordinary evidence and keeps unrelated DBI errors", {
+test_that("rule 6 refuses malformed ordinary evidence and keeps unrelated DBI errors", {
   built <- direct_snapshot(instrument_rows("AAA"), constant_bars(list(AAA = c(1, 2, 3))))
   with_store(built$path, function(con) {
     hash <- function() ledgr:::ledgr_snapshot_hash(con, built$snapshot_id)
@@ -701,7 +715,8 @@ test_that("rule 5 refuses malformed ordinary evidence and keeps unrelated DBI er
     DBI::dbExecute(con, "DELETE FROM snapshot_bars WHERE NOT isfinite(ts_utc)")
     for (date in c("infinity", "-infinity")) {
       DBI::dbExecute(con, paste0("INSERT INTO snapshot_sessions VALUES ('direct','V', DATE '", date,
-        "', TIMESTAMP '2020-01-01', TIMESTAMP '2020-01-02', NULL, 'closed', NULL, NULL, '{}')"))
+        "', TIMESTAMP '2020-01-01', TIMESTAMP '2020-01-02', NULL, 'closed', NULL, NULL,",
+        "'user', 'evidenced', NULL, NULL, NULL)"))
       expect_error(hash(), class = "ledgr_snapshot_hash_invalid_timestamp")
       DBI::dbExecute(con, "DELETE FROM snapshot_sessions")
     }
@@ -722,7 +737,7 @@ test_that("rule 5 refuses malformed ordinary evidence and keeps unrelated DBI er
   })
 })
 
-test_that("rule 5 pins delimiter text, both signed zeros, and extreme timestamp and double bytes", {
+test_that("rule 6 pins delimiter text, both signed zeros, and extreme timestamp and double bytes", {
   con <- disposable_connection()
   expected <- paste0(
     "010101423B4300017FFFF79C842FA50A0180080000000000000180000000000000000180000000000000000184",
@@ -745,12 +760,8 @@ test_that("rule 5 pins delimiter text, both signed zeros, and extreme timestamp 
   tick$tick_size <- 0.010000005
   built <- direct_snapshot(tick, constant_bars(list(A = c(1, 2, 3))))
   with_store(built$path, function(con) {
-    fields <- c(instrument_id = "text", symbol = "text", currency = "text", asset_class = "text",
-      multiplier = "number", tick_size = "number", meta_json = "text")
-    sql <- "SELECT * EXCLUDE(snapshot_id) FROM snapshot_instruments ORDER BY instrument_id"
-    got <- ledgr:::ledgr_snapshot_hash_stream_section(con, sql, NULL, 1L, 1L, fields, "instrument_id", 10000L)
-    expect_identical(ledgr:::ledgr_snapshot_hash_hex(got),
-      "c73a185cfe9c7c5ea05e9d52490cd1c499054d851af389813221548e17ad30e7")
+    got <- ledgr:::ledgr_instrument_section(con, ledgr:::ledgr_r5_store(con, NULL), built$snapshot_id, 1L, 10000L)
+    expect_identical(got, "436f75adc6aa29c4aa4a5d7f289e8d88d2ac1a37444459a2663ebafab3e2fc06")
   })
 })
 

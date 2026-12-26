@@ -31,7 +31,7 @@ ledgr_csv_text_columns <- function() {
   c(
     "instrument_id", "ts_utc",
     "symbol", "currency", "asset_class",
-    "meta_json", "metadata"
+    "provider", "exchange_short_name", "instrument_id_policy", "source_priority", "source_text"
   )
 }
 

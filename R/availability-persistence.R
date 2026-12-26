@@ -6,7 +6,7 @@ ledgr_snapshot_write_availability <- function(con,
                                               off_session = NULL) {
   status <- DBI::dbGetQuery(
     con,
-    ledgr_sql(con, "SELECT status FROM {source}snapshots WHERE snapshot_id = ?"),
+    ledgr_sql(con, "SELECT status FROM {source}snapshots WHERE system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR)"),
     params = list(snapshot_id)
   )$status
   if (length(status) != 1L || !identical(status[[1L]], "CREATED")) {
@@ -16,142 +16,40 @@ ledgr_snapshot_write_availability <- function(con,
     )
   }
   facts <- ledgr_facts_unwrap_validated(facts)
-  for (family in facts$families) {
-    ledgr_store_append(
-      con,
-      "snapshot_fact_families",
-      data.frame(
-        snapshot_id = snapshot_id,
-        family = family$family,
-        scope_id = family$scope_id,
-        family_schema_version = as.integer(family$schema_version),
-        metadata_json = as.character(canonical_json(family$metadata)),
-        stringsAsFactors = FALSE
-      )
-    )
-    ledgr_snapshot_write_fact_family(con, snapshot_id, family)
+  append <- function(table, rows) {
+    if (nrow(rows)) ledgr_store_append(con, table, cbind(snapshot_id = snapshot_id, rows))
   }
-
+  for (family in facts$families) {
+    tables <- ledgr_family_tables(family$family, family$scope_id, family$rows, family$headers, family$metadata)
+    for (name in names(tables)) append(name, tables[[name]])
+  }
   if (identical(invalid_observations, "quarantine")) {
-    ledgr_store_append(
-      con,
-      "snapshot_fact_families",
-      data.frame(
-        snapshot_id = snapshot_id,
-        family = "observation_quarantine",
-        scope_id = "invalid_observations",
-        family_schema_version = ledgr_fact_schema_version,
-        metadata_json = as.character(canonical_json(list(
-          disposition = "excluded",
-          invalid_observations = "quarantine",
-          acknowledged = TRUE,
-          row_count = nrow(quarantine)
-        ))),
-        stringsAsFactors = FALSE
-      )
-    )
-    if (nrow(quarantine) > 0L) {
-      rows <- quarantine
-      rows$snapshot_id <- snapshot_id
-      rows <- rows[, c(
-        "snapshot_id", "quarantine_id", "supplied_instrument_id",
-        "supplied_ts_utc", "reason", "original_row_json", "provenance_json"
-      ), drop = FALSE]
-      ledgr_store_append(con, "snapshot_observation_quarantine", rows)
+    append("snapshot_fact_families", ledgr_family_header("observation_quarantine", "invalid_observations",
+      list(disposition = "excluded", invalid_observations = "quarantine",
+           acknowledged = TRUE, row_count = nrow(quarantine))))
+  }
+  levels <- NULL
+  for (rows in list(quarantine, off_session)) {
+    if (!is.null(rows) && nrow(rows)) {
+      append("snapshot_observation_quarantine", rows)
+      append("snapshot_observation_fields", attr(rows, "fields"))
+      levels <- attr(rows, "levels")
     }
   }
-  # Off-session bars stay sealed in snapshot_bars and are recorded beside the
-  # quarantine rows under their own reason, in either ingest mode. They are
-  # derived from hashed bars and sessions, so they stay outside the hash and
-  # the quarantine acknowledgement (ledgr_snapshot_quarantine_counted()).
-  if (!is.null(off_session) && nrow(off_session) > 0L) {
-    rows <- off_session
-    rows$snapshot_id <- snapshot_id
-    rows <- rows[, c(
-      "snapshot_id", "quarantine_id", "supplied_instrument_id",
-      "supplied_ts_utc", "reason", "original_row_json", "provenance_json"
-    ), drop = FALSE]
-    ledgr_store_append(con, "snapshot_observation_quarantine", rows)
-  }
+  if (!is.null(levels)) append("snapshot_observation_levels", levels)
 
   DBI::dbExecute(
     con,
-    ledgr_sql(con, "UPDATE {source}snapshots SET hash_rule_version = ? WHERE snapshot_id = ? AND status = 'CREATED'"),
+    ledgr_sql(con, "UPDATE {source}snapshots SET hash_rule_version = ? WHERE system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR) AND status = 'CREATED'"),
     params = list(ledgr_snapshot_content_hash_rule_version, snapshot_id)
   )
-  invisible(TRUE)
-}
-
-ledgr_snapshot_write_fact_family <- function(con, snapshot_id, family) {
-  rows <- family$rows
-  if (identical(family$family, "membership")) {
-    headers <- family$headers
-    if (nrow(headers) > 0L) {
-      headers$snapshot_id <- snapshot_id
-      headers <- headers[, c(
-        "snapshot_id", "universe_id", "set_id", "effective_from",
-        "knowledge_time", "complete", "civil_time_json", "provenance_json"
-      ), drop = FALSE]
-      ledgr_store_append(con, "snapshot_membership_sets", headers)
-    }
-    if (nrow(rows) > 0L) {
-      rows$snapshot_id <- snapshot_id
-      rows <- rows[, c(
-        "snapshot_id", "fact_id", "instrument_id", "universe_id", "set_id",
-        "effective_from", "effective_to", "knowledge_time", "member",
-        "civil_time_json", "provenance_json"
-      ), drop = FALSE]
-      ledgr_store_append(con, "snapshot_membership", rows)
-    }
-  } else if (identical(family$family, "trading_status")) {
-    rows$snapshot_id <- snapshot_id
-    rows <- rows[, c(
-      "snapshot_id", "fact_id", "instrument_id", "effective_from", "effective_to",
-      "knowledge_time", "status", "source", "precedence", "revision_id",
-      "supersedes_fact_id", "civil_time_json", "provenance_json"
-    ), drop = FALSE]
-    ledgr_store_append(con, "snapshot_trading_status", rows)
-  } else if (identical(family$family, "lifetime")) {
-    rows$snapshot_id <- snapshot_id
-    rows <- rows[, c(
-      "snapshot_id", "fact_id", "instrument_id", "effective_from", "effective_to",
-      "knowledge_time", "assertion", "terminal_event", "civil_time_json",
-      "provenance_json"
-    ), drop = FALSE]
-    ledgr_store_append(con, "snapshot_lifetime", rows)
-  } else if (identical(family$family, "equity_corporate_actions")) {
-    rows$snapshot_id <- snapshot_id
-    rows <- rows[, c(
-      "snapshot_id", "fact_id", "subtype", "parent_instrument_id",
-      "entitlement_time", "effective_time", "knowledge_time",
-      "payment_time", "complete", "refusal_reason", "provenance_tier",
-      "upstream_build_id", "bar_vintage_id",
-      "gross_cash_per_parent_unit", "gross_cash_validated",
-      "recipient_instrument_id", "recipient_identity_validated",
-      "recipient_quantity_per_parent_unit",
-      "recipient_quantity_validated", "civil_time_json", "provenance_json"
-    ), drop = FALSE]
-    ledgr_store_append(con, "snapshot_equity_corporate_actions", rows)
-  } else if (identical(family$family, "sessions")) {
-    rows$snapshot_id <- snapshot_id
-    rows <- rows[, c(
-      "snapshot_id", "venue_id", "session_date", "effective_from", "effective_to",
-      "knowledge_time", "status", "session_open", "session_close", "provenance_json"
-    ), drop = FALSE]
-    ledgr_store_append(con, "snapshot_sessions", rows)
-  } else {
-    rlang::abort(
-      sprintf("Unsupported fact family: %s.", family$family),
-      class = c("ledgr_invalid_facts", "ledgr_invalid_args")
-    )
-  }
   invisible(TRUE)
 }
 
 ledgr_snapshot_hash_rule_version <- function(con, snapshot_id) {
   value <- DBI::dbGetQuery(
     con,
-    ledgr_sql(con, "SELECT hash_rule_version FROM {source}snapshots WHERE snapshot_id = ?"),
+    ledgr_sql(con, "SELECT hash_rule_version FROM {source}snapshots WHERE system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR)"),
     params = list(snapshot_id)
   )$hash_rule_version
   if (length(value) == 0L || is.na(value[[1L]])) {
@@ -186,6 +84,8 @@ ledgr_snapshot_require_current_hash_rule <- function(rule) {
 ledgr_snapshot_availability_tables <- function() {
   c(
     snapshot_fact_families = "family, scope_id",
+    snapshot_source_metadata = "family, scope_id, source_metadata_id",
+    snapshot_session_overrides = "venue_id, session_date",
     snapshot_membership_sets = "universe_id, set_id",
     snapshot_membership = "fact_id",
     snapshot_trading_status = "fact_id",
@@ -214,7 +114,7 @@ ledgr_snapshot_availability_read <- function(con, snapshot_id) {
     DBI::dbGetQuery(
       con,
       sprintf(
-        "SELECT * EXCLUDE (snapshot_id) FROM %s WHERE snapshot_id = ? ORDER BY %s",
+        "SELECT * EXCLUDE (snapshot_id) FROM %s WHERE system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR) ORDER BY %s",
         ledgr_relation(con, table_name),
         tables[[table_name]]
       ),
@@ -225,83 +125,6 @@ ledgr_snapshot_availability_read <- function(con, snapshot_id) {
   out
 }
 
-# How a quarantined row enters snapshot identity.
-#
-# A quarantined bar is not written to snapshot_bars, so `original_row_json` is
-# the only record of its values and the hash has to cover them. But that field
-# serializes *every* column of the supplied row, including ones ledgr never
-# reads, and both ingestion surfaces document that extra columns "are ignored
-# and do not become part of the sealed snapshot or its hash". Hashing the
-# field whole made that false: a stray spreadsheet column moved the snapshot
-# hash whenever a row was quarantined.
-#
-# So the hashed view keeps the row's canonical bar fields and drops the rest.
-# `quarantine_id` is a digest of the whole quarantine row, `original_row_json`
-# included, so it carries the discarded values straight back in, and it is
-# also the read's ORDER BY key, which would leak them through row order. It is
-# dropped from the view and the rows are ordered on stable fields instead.
-#
-# The stored field is untouched. A user still reads the complete supplied row.
-#
-# Maintainer decision, 2026-09-22, after close review W9-F5. This changes the
-# snapshot root of any snapshot that has a quarantined row whose supplied file
-# carried columns beyond the canonical set.
-ledgr_snapshot_quarantine_hashed_row_keys <- function() {
-  c("instrument_id", "ts_utc", "open", "high", "low", "close", "volume")
-}
-
-# The projection fails closed. A saved row that is not a JSON object carrying
-# the required bar keys cannot be projected, and returning it raw would put
-# the discarded columns back into the hash, or, for a scalar, leave the row's
-# values out of identity altogether while the snapshot still verified. Close
-# review W9-F8 reached that state through the lower-level store and seal
-# boundary. Extra keys stay allowed and stay excluded.
-ledgr_snapshot_quarantine_required_row_keys <- function() {
-  c("instrument_id", "ts_utc", "open", "high", "low", "close")
-}
-
-ledgr_snapshot_quarantine_parse_hashed_row <- function(value) {
-  invalid <- function(detail) {
-    rlang::abort(
-      sprintf(
-        "snapshot_observation_quarantine.original_row_json %s.",
-        detail
-      ),
-      class = c("ledgr_snapshot_fact_json_invalid", "ledgr_invalid_state")
-    )
-  }
-  if (length(value) != 1L || is.na(value) || !nzchar(value)) {
-    invalid("must be a non-empty canonical JSON object")
-  }
-  parsed <- tryCatch(ledgr_json_read_nested(value), error = function(e) NULL)
-  if (!is.list(parsed) || is.null(names(parsed)) || any(!nzchar(names(parsed)))) {
-    invalid("must be a JSON object with named keys")
-  }
-  if (anyDuplicated(names(parsed))) {
-    invalid("must not repeat a key")
-  }
-  missing <- setdiff(ledgr_snapshot_quarantine_required_row_keys(), names(parsed))
-  if (length(missing) > 0L) {
-    invalid(sprintf("is missing required bar key(s): %s", paste(missing, collapse = ", ")))
-  }
-  keep <- intersect(ledgr_snapshot_quarantine_hashed_row_keys(), names(parsed))
-  # These are already-parsed scalar bar fields. Encode the explicit radix
-  # order directly so the general config encoder's locale cannot enter identity.
-  keep <- keep[order(keep, method = "radix")]
-  as.character(ledgr_json_write_canonical_v2(parsed[keep]))
-}
-
-ledgr_snapshot_quarantine_hashed_row <- function(original_row_json) {
-  vapply(
-    original_row_json,
-    ledgr_snapshot_quarantine_parse_hashed_row,
-    character(1),
-    USE.NAMES = FALSE
-  )
-}
-
-# The quarantine-table rows that are acknowledged quarantine evidence: every
-# row except the off-session bar records, which are derived and unhashed.
 ledgr_snapshot_quarantine_counted <- function(rows) {
   if (is.null(rows) || nrow(rows) == 0L || !"reason" %in% names(rows)) return(rows)
   rows[rows$reason != ledgr_off_session_reason, , drop = FALSE]
@@ -390,15 +213,11 @@ ledgr_snapshot_membership_sweep_rows <- function(membership,
       "Snapshot membership-set rows do not match their header knowledge time."
     )
   }
-  row_provenance <- as.character(membership$provenance_json[set_rows])
-  header_provenance <- as.character(
-    membership_sets$provenance_json[header_index]
-  )
-  if (anyNA(row_provenance) || anyNA(header_provenance) ||
-      any(row_provenance != header_provenance)) {
-    ledgr_snapshot_membership_set_abort(
-      "Snapshot membership-set rows do not match their header provenance."
-    )
+  for (key in c("source", "knowledge", "knowledge_reason",
+                grep("^(effective_from|knowledge_time)_", names(membership_sets), value = TRUE))) {
+    if (!identical(unname(membership[[key]][set_rows]), unname(membership_sets[[key]][header_index]))) {
+      ledgr_snapshot_membership_set_abort("Membership clocks and sources must match the declared header.")
+    }
   }
   member_columns <- c(identity_columns, "instrument_id")
   member_group <- ledgr_fact_scope_group(
@@ -450,68 +269,7 @@ ledgr_snapshot_validate_availability_for_seal <- function(con, snapshot_id) {
       class = c("ledgr_snapshot_fact_family_invalid", "ledgr_invalid_state")
     )
   }
-  metadata_ok <- vapply(families$metadata_json, ledgr_snapshot_valid_canonical_json, logical(1))
-  if (!all(metadata_ok)) {
-    rlang::abort(
-      "Snapshot fact-family metadata is not valid canonical JSON.",
-      class = c("ledgr_snapshot_fact_family_invalid", "ledgr_invalid_state")
-    )
-  }
-
-  json_columns <- list(
-    snapshot_membership_sets = "provenance_json",
-    snapshot_membership = "provenance_json",
-    snapshot_trading_status = "provenance_json",
-    snapshot_lifetime = "provenance_json",
-    snapshot_equity_corporate_actions = "provenance_json",
-    snapshot_sessions = "provenance_json",
-    snapshot_observation_quarantine = c("original_row_json", "provenance_json")
-  )
-  json_columns$snapshot_membership_sets <- c(
-    json_columns$snapshot_membership_sets,
-    "civil_time_json"
-  )
-  json_columns$snapshot_membership <- c(
-    json_columns$snapshot_membership,
-    "civil_time_json"
-  )
-  json_columns$snapshot_trading_status <- c(
-    json_columns$snapshot_trading_status,
-    "civil_time_json"
-  )
-  json_columns$snapshot_lifetime <- c(
-    json_columns$snapshot_lifetime,
-    "civil_time_json"
-  )
-  json_columns$snapshot_equity_corporate_actions <- c(
-    json_columns$snapshot_equity_corporate_actions,
-    "civil_time_json"
-  )
-  for (table_name in names(json_columns)) {
-    rows <- data[[table_name]]
-    for (column_name in json_columns[[table_name]]) {
-      if (nrow(rows) > 0L && !all(vapply(unique(rows[[column_name]]), ledgr_snapshot_valid_canonical_json, logical(1)))) {
-        rlang::abort(
-          sprintf("%s.%s is not valid canonical JSON.", table_name, column_name),
-          class = c("ledgr_snapshot_fact_json_invalid", "ledgr_invalid_state")
-        )
-      }
-    }
-  }
-
-  # Valid canonical JSON is not enough for a quarantined row's saved copy. The
-  # hash covers its canonical bar keys and nothing else, so a scalar or an
-  # object missing those keys would seal and verify with the row's values
-  # absent from identity. Reject the shape here, at the seal boundary, rather
-  # than only where the hash is computed. Close review W9-F8.
-  quarantine_rows <- data$snapshot_observation_quarantine
-  if (!is.null(quarantine_rows) && nrow(quarantine_rows) > 0L &&
-      "original_row_json" %in% names(quarantine_rows)) {
-    invisible(lapply(
-      quarantine_rows$original_row_json,
-      ledgr_snapshot_quarantine_parse_hashed_row
-    ))
-  }
+  ledgr_stored_facts_check(data)
 
   required_headers <- list(
     membership = unique(c(
@@ -538,7 +296,7 @@ ledgr_snapshot_validate_availability_for_seal <- function(con, snapshot_id) {
   instrument_tables <- c("snapshot_membership", "snapshot_trading_status", "snapshot_lifetime")
   known <- DBI::dbGetQuery(
     con,
-    ledgr_sql(con, "SELECT instrument_id FROM {source}snapshot_instruments WHERE snapshot_id = ?"),
+    ledgr_sql(con, "SELECT instrument_id FROM {source}snapshot_instruments WHERE system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR)"),
     params = list(snapshot_id)
   )$instrument_id
   for (table_name in instrument_tables) {
@@ -611,9 +369,6 @@ ledgr_snapshot_validate_availability_for_seal <- function(con, snapshot_id) {
   membership <- data$snapshot_membership
   membership_sets <- data$snapshot_membership_sets
   if (nrow(membership) > 0L) {
-    membership$source <- vapply(membership$provenance_json, function(x) {
-      as.character(ledgr_json_read_nested(x)$source %||% "")
-    }, character(1))
     membership <- ledgr_snapshot_membership_sweep_rows(
       membership,
       membership_sets
@@ -627,9 +382,6 @@ ledgr_snapshot_validate_availability_for_seal <- function(con, snapshot_id) {
   }
   lifetime_rows <- data$snapshot_lifetime
   if (nrow(lifetime_rows) > 0L) {
-    lifetime_rows$source <- vapply(lifetime_rows$provenance_json, function(x) {
-      as.character(ledgr_json_read_nested(x)$source %||% "")
-    }, character(1))
     ledgr_fact_validate_lifetime_conflicts(lifetime_rows)
   }
   if (nrow(corporate_actions) > 0L) {
@@ -658,7 +410,7 @@ ledgr_snapshot_validate_availability_for_seal <- function(con, snapshot_id) {
     }
     session_headers <- families[families$family == "sessions", , drop = FALSE]
     coverage_ok <- vapply(seq_len(nrow(session_headers)), function(i) {
-      meta <- ledgr_json_read_nested(session_headers$metadata_json[[i]])
+      meta <- ledgr_header_metadata(session_headers[i, , drop = FALSE], overrides = data$snapshot_session_overrides)
       rows <- sessions[sessions$venue_id == session_headers$scope_id[[i]], , drop = FALSE]
       timezone <- as.character(meta$timezone %||% "")
       bounds_ok <- FALSE
@@ -704,7 +456,7 @@ ledgr_snapshot_validate_availability_for_seal <- function(con, snapshot_id) {
     )
   }
   if (nrow(q_header) == 1L) {
-    meta <- ledgr_json_read_nested(q_header$metadata_json[[1L]])
+    meta <- q_header
     acknowledged <- isTRUE(meta$acknowledged) && identical(meta$invalid_observations, "quarantine") &&
       identical(as.integer(meta$row_count), nrow(quarantine))
     if (!acknowledged) {
@@ -715,16 +467,4 @@ ledgr_snapshot_validate_availability_for_seal <- function(con, snapshot_id) {
     }
   }
   invisible(TRUE)
-}
-
-ledgr_snapshot_valid_canonical_json <- function(x) {
-  tryCatch(
-    {
-      json <- as.character(canonical_json(ledgr_json_read_nested(x)))
-      # The canonical writer returns UTF-8 bytes, even without an R mark.
-      Encoding(json) <- "UTF-8"
-      identical(json, x)
-    },
-    error = function(e) FALSE
-  )
 }

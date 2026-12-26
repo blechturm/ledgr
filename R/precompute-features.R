@@ -402,7 +402,7 @@ ledgr_precompute_snapshot_meta <- function(snapshot) {
   if (!is.character(snapshot_hash) || length(snapshot_hash) != 1L || is.na(snapshot_hash) || !nzchar(snapshot_hash)) {
     rlang::abort("`snapshot` must have a stored snapshot_hash.", class = "ledgr_invalid_snapshot")
   }
-  metadata <- ledgr_snapshot_info_parse_meta(info$meta_json[[1L]])
+  metadata <- as.list(info[c('start_date', 'end_date')])
   start <- ledgr_snapshot_info_meta_chr(metadata, "start_date")
   end <- ledgr_snapshot_info_meta_chr(metadata, "end_date")
   if (!is.character(start) || length(start) != 1L || is.na(start) || !nzchar(start) ||

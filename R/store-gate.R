@@ -8,7 +8,6 @@ ledgr_store_format_bindings <- function() {
     ledgr_business_objective_schema_version = ledgr_business_objective_schema_version,
     ledgr_candidate_reproduction_key_version = ledgr_candidate_reproduction_key_version,
     ledgr_candidate_seed_rule_version = ledgr_candidate_seed_rule_version,
-    ledgr_canonical_json_rule_version = ledgr_canonical_json_rule_version,
     ledgr_corporate_action_policy_schema_version = ledgr_corporate_action_policy_schema_version,
     ledgr_cost_schema_version = ledgr_cost_schema_version,
     ledgr_diagnostic_codec_rule_version = ledgr_diagnostic_codec_rule_version,
