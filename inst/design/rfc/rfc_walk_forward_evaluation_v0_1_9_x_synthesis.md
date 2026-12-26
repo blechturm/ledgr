@@ -6,6 +6,8 @@ Authority: accepted synthesis as amended; binds only its stated scope.
 Amendments: 2026-06-04 [Amendment 1](#14-amendment-1-final-review) and [Amendment 2](#16-amendment-2-post-amendment-1-review).
 On 2026-12-26 the maintainer accepted [Amendment 3](#fit-plan) for
 Section 12's future ML obligations. The original ticket cut stands.
+On 2026-12-26 the maintainer also accepted [Amendment 4](#fit-recovery)
+on dispatch and recovery for the same follow-up.
 
 **Status:** Accepted synthesis with Amendment 1 and Amendment 2 (both 2026-06-04), gated by Section 17 ticket-cut matrix - binding for the v0.1.9.x walk-forward ticket cut.
 **Date:** 2026-05-27
@@ -563,6 +565,7 @@ Future-RFC questions, not spec-cut blockers:
 
 > [Amendment 3, 2026-12-26](#fit-plan) adds fitting and dispatch requirements
 > to the [ML follow-up](README.md#ml-architecture).
+> [Amendment 4, 2026-12-26](#fit-recovery) covers memory and restart.
 
 Future RFCs must honor these obligations. See also Amendment 1 Section 14.5
 (compute-scaling caveat) and Amendment 2 Section 16.6 (path-dependency
@@ -1054,6 +1057,9 @@ questions is preserved, but is now bounded by the matrix above.
 <a id="fit-plan"></a>
 ## 18. Amendment 3 · Walk-forward fitting plans, 2026-12-26
 
+> [Amendment 4, 2026-12-26](#fit-recovery) extends dispatch and recovery.
+> Dependency and economic carry rules stand.
+
 This handoff applies to [managed fits](../ledgr_roadmap.md#ml-research).
 Keep the existing selection-only workflow. Separate preparation of the
 model for a window from execution of its test. Both reference workflows
@@ -1118,3 +1124,50 @@ artifacts and reopening a fit-only session without a training score.
 | --- | --- | --- | --- |
 | This synthesis | Section 12, future parallel dispatch and fitting | Amended | [Section 12](#12-future-obligations-recorded) with [Amendment 3](#fit-plan) |
 | This synthesis | Existing selection, identity and ticket-cut decisions | Unchanged | [Section 7](#7-identity-provenance-and-replay) and [Section 17](#17-ticket-cut-gates) |
+
+<a id="fit-recovery"></a>
+## 19. Amendment 4 · Dispatch and recovery of fold fits, 2026-12-26
+
+Use the [ML4T case studies](README.md#ml4t-fit-lessons) to review the
+[fitting plan](#fit-plan) before choosing an adapter API. Compare an
+ordinary single-fit function with an optional runner for a model family.
+Give the runner only ready tasks with compatible schemas and input
+requirements. Match results and failures by fit identity. Refuse missing,
+duplicate or unexpected results. Each fit keeps its own cutoff, seed,
+preprocessing and stopping rule.
+
+### Bound peak memory
+
+Provide a fold-major fallback. Prepare one eligible fold, run compatible
+configurations against its immutable inputs, persist their results and
+release the working data before advancing. Reuse fitted transforms only
+when their training partition and recipe agree. Bound the group size
+within a fold as well. Keep independent GPU batches available across
+folds where dependencies and memory permit. Compare peak host and device
+memory, elapsed time and results at equal work. A dispatch change alone
+must leave the logical plan and selection population intact.
+
+### Recover completed fits individually
+
+Record completion per fit only after its artifact, fitted transforms
+and required [checkpoints](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#fit-checkpoints)
+are durable and verified. Keep attempt history separate from fit identity.
+On restart verify the partition, recipe, dependencies and content digests.
+Reuse each matching completion even if its batch failed. Quarantine
+conflicting evidence and retry only unfinished or invalid work under the
+declared failure policy. Preserve the original failure record.
+
+Interrupt a batch after two of three fits complete. Reorder the requests
+and restart with one fold at a time. Verify that only the third fit runs,
+each result appears once and replay with the same artifacts reproduces
+the decisions.
+Then corrupt one artifact and confirm reuse is refused. Delete only a
+[prediction](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#prediction-identity)
+and verify that a valid fit can score again. Exercise this with the
+managed workflows. Recovery stops at fit boundaries. It grants no
+permission to resume a pulse or skip a dependent economic window.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 12 and Amendment 3, dispatch and recovery | Amended | [Fit plan](#fit-plan) with [Amendment 4](#fit-recovery) |
+| This synthesis | Selection evidence, dependency order and carry | Unchanged | [Amendment 3](#fit-plan) |

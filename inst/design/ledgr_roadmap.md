@@ -30,7 +30,8 @@ On 2026-12-24 the maintainer scheduled a bounded [decision preview spike](#decis
 for v0.3.1. Implementation is conditional and the release can ship without it.
 
 On 2026-12-26 the maintainer added a [recurrent allocation policy](#recurrent-policy)
-alongside the ranking model for ML research. The v0.3.0 scope freeze stands.
+alongside the ranking model and adopted the [ML4T follow-ups](rfc/README.md#ml4t-fit-lessons)
+for the research sequence. The v0.3.0 scope freeze stands.
 
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
@@ -813,9 +814,11 @@ Python can use the same values directly. Show how to derive conventional
 predictors in R with `recipes` or `timetk` without adding a core dependency.
 Keep dates and indices out of the default predictor set.
 
-Bind imported predictions to the supplied model identity, input vintage,
-training window, producer and availability time. Reopen a decision and
-identify the eligible score that drove it.
+Give [imported predictions](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#prediction-identity)
+their own identity. Link them to the supplied training and model identities,
+training window, checkpoint where applicable, scoring window, input vintage,
+producer and availability time. Reopen a decision and identify the eligible
+score that drove it.
 
 Test a delayed label, a revised input and a prediction produced too late.
 Keep labels training-only and reject ineligible scores. A timestamp on
@@ -860,12 +863,17 @@ for the recurrent policy before architecture acceptance. Keep GPU training
 optional. An ordinary R learner must work without torch, Python, a GPU or
 a worker pool.
 
+Review [ML4T's model planning and family dispatch](rfc/README.md#ml4t-fit-lessons)
+before fixing the adapter interface. Compare independent GPU batches with
+processing one fold at a time under a memory limit. Both must preserve
+the same fitting tasks and their evidence.
+
 | Proposed increment | Research outcome |
 | --- | --- |
-| v0.4.0 | Identify each fit and persist its artifact. Reproduce the complete supervised strategy, reconstruct inference and check that the policy can use the same lifecycle. |
-| v0.4.1 | [Plan rolling and expanding refits](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-plan) outside the pulse loop. Allow independent fits to run in batches. Record deployment and failure handling per window. |
+| v0.4.0 | Identify each fit, persist its artifact and distinguish its predictions. Reproduce the complete supervised strategy, reconstruct inference and check the same lifecycle for the policy. |
+| v0.4.1 | [Plan rolling and expanding refits](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-plan) outside the pulse loop. Batch independent fits or process one fold at a time. [Recover completed fits](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-recovery) individually. Record deployment and failures per window. |
 | v0.4.2 | Generalise fitted transforms and imputation. Verify isolation across partitions, including within a batch. |
-| v0.4.3 | Select models and hyperparameters on inner validation windows. Reuse identical fits across execution-only variants. |
+| v0.4.3 | Select models and hyperparameters on inner validation windows. Assess [checkpoint selection](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#fit-checkpoints) there. Reuse identical fits across execution-only variants. |
 | v0.4.4 | Trace decisions to model versions, predictions or policy coefficients and inspect changes across refits. |
 
 ledgr owns time eligibility, artifact lineage, scheduling, failure policy

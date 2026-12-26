@@ -13,6 +13,8 @@ On 2026-12-23 the maintainer also accepted [session features](#session-features)
 for the Section 7 panel and export work.
 On 2026-12-26 the maintainer accepted [portfolio paths](#policy-panels)
 for the same handoff.
+On 2026-12-26 the maintainer also accepted [prediction identity](#prediction-identity)
+for the Section 7 interchange work.
 
 **Status:** Accepted synthesis - binding planning direction for v0.1.8.6
 feature-projection materialization work and later lookback/export/storage
@@ -348,6 +350,7 @@ future RFC obligations:
 > research export questions under 5.5.
 > [Session features, 2026-12-23](#session-features) applies to both.
 > [Portfolio paths, 2026-12-26](#policy-panels) adds a reconstruction case.
+> [Prediction identity, 2026-12-26](#prediction-identity) separates scoring from training.
 
 These are separate later design or implementation obligations:
 
@@ -537,6 +540,7 @@ stored representation or second history reader.
 
 > [Session features, 2026-12-23](#session-features) specifies calendar provenance.
 > [Portfolio paths, 2026-12-26](#policy-panels) exercises ordered outcomes.
+> [Prediction identity, 2026-12-26](#prediction-identity) refines the prediction handoff.
 
 The maintainer accepted this scope for the [research export RFC](README.md#feature-data-projection-follow-ups).
 Start from [v0.3.3 factor panels](#factor-panels). In [v0.3.4](../ledgr_roadmap.md#external-predictions)
@@ -660,3 +664,31 @@ belong to the adapter. Keep outcomes out of scoring inputs.
 | --- | --- | --- | --- |
 | This synthesis | Section 7, panel and export exercises | Amended | [Factor panels](#factor-panels) and [training interchange](#training-interchange) with [this case](#policy-panels) |
 | This synthesis | Population, split and calendar semantics | Unchanged | [Training interchange](#training-interchange) and [session features](#session-features) |
+
+<a id="prediction-identity"></a>
+## Amendment · Training and prediction identity, 2026-12-26
+
+Apply the [ML4T identity lesson](README.md#ml4t-fit-lessons) to the
+[interchange contract](#training-interchange). Give a prediction set
+an identity distinct from its training recipe. Link the recipe to the
+specific fitted artifact and [checkpoint](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#fit-checkpoints)
+used. Bind scoring code and preprocessing, split and scoring window,
+ordered feature schema, input vintage, stable row keys, producer and
+availability times. Verify score content by digest after alignment by ID.
+For a state-dependent output include the actual decision state it used.
+
+Score two windows with one fit. Verify that the training identity stays
+fixed while the prediction identities differ. Switch checkpoints on the
+same rows and require a distinct prediction record even if scores happen
+to agree. Reject mismatched or late scores. A change confined to execution
+can reuse scores only while all scoring inputs remain identical.
+
+For external fits retain supplied identities as producer attestations.
+For managed fits verify the link back to stored artifacts. Keep these
+links in the existing research evidence and preserve the original
+decision cutoff when regenerating scores.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 7, prediction evidence | Amended | [Training interchange](#training-interchange) with [prediction identity](#prediction-identity) |
+| This synthesis | Training eligibility and portfolio paths | Unchanged | [Training interchange](#training-interchange) and [portfolio paths](#policy-panels) |

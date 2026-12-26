@@ -1044,6 +1044,12 @@ The [conditional validation work](ledgr_roadmap.md#research-consolidation)
 raises a counting question. Should trials span snapshots, data revisions
 or a whole search? [H038](#h038) asks what constitutes one selection session.
 
+**Checkpoint selection, 2026-12-26.** If one [training path](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#fit-checkpoints)
+produces four checkpoints and the researcher compares them all, how
+should the dependence between those alternatives enter the trial count?
+How could we tell which checkpoints influenced selection and which were
+saved only for diagnostics?
+
 **2026-12-21 follow-up. PBO across experiments.** Suppose a researcher
 tries three ranking rules in separate sweeps, tests a hand-written variant
 and chooses the best of all the alternatives by Sharpe ratio. A PBO
@@ -2405,6 +2411,13 @@ serve both the forest and [H088](#h088)? Where do unequal histories,
 changing membership, padding and device transfers erase the benefit of
 [batched GPU training](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#policy-fitting)?
 Would warm starts justify losing parallelism across refits?
+
+**ML4T follow-up, 2026-12-26.** When does [preparing one fold at a time](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-recovery)
+beat batching independent folds? How much can a model family share
+before different preprocessing or eligibility rules force separate
+preparation? After interruption, how does the cost of verifying a fit
+compare with rebuilding it? Can we regenerate missing [predictions](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#prediction-identity)
+without fitting again? See the [case-study sources](rfc/README.md#ml4t-fit-lessons).
 
 **Panel handoff, 2026-12-23.** The [R reference exercise](ledgr_roadmap.md#external-predictions)
 pairs a quantile forest with a Python ranking model. Can a researcher

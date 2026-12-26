@@ -9,6 +9,8 @@ On 2026-12-23 the maintainer also accepted [calendar inputs at inference](#calen
 for the Section 16 preprocessing handoff.
 On 2026-12-26 the maintainer accepted [recurrent policy fitting](#policy-fitting)
 for the Section 16 ML follow-up.
+On 2026-12-26 the maintainer also accepted [checkpoint evaluation](#fit-checkpoints)
+as a design question for that follow-up.
 
 **Status:** Accepted by the maintainer on 2026-09-08 after Codex final review
 and three in-place final-review patch sets. Binding for the first
@@ -1043,6 +1045,7 @@ named gate on the implementation rather than by the spike's prototype form.
 > fitted preprocessing and ML. Other obligations stand.
 > [Calendar inputs, 2026-12-23](#calendar-inference) adds a replay case.
 > [Policy fitting, 2026-12-26](#policy-fitting) adds a second reference workflow.
+> [Checkpoint evaluation, 2026-12-26](#fit-checkpoints) covers shared training paths.
 
 - Corporate-action and terminal-event accounting, and resolved terminal
   economics, owned by the accounting-critical-event sibling RFC.
@@ -1193,6 +1196,8 @@ This entry does not authorize any of the above; it records the direction.
 <a id="ml-workflows"></a>
 ## Amendment · R modelling and external inference, 2026-12-23
 
+> [Checkpoint evaluation, 2026-12-26](#fit-checkpoints) extends the managed fit review.
+
 > [Policy fitting, 2026-12-26](#policy-fitting) adds training isolation checks
 > alongside the inference spike.
 
@@ -1340,3 +1345,34 @@ tensor layout and memory limits outside core.
 | --- | --- | --- | --- |
 | This synthesis | Section 16, ML reference workflows | Amended | [ML workflows](#ml-workflows) with [policy fitting](#policy-fitting) |
 | This synthesis | Causality, calendar replay and synchronous inference | Unchanged | [Section 8](#8-history-features-and-gaps), [calendar inputs](#calendar-inference) and [inference spike](#inference-spike) |
+
+<a id="fit-checkpoints"></a>
+## Amendment · Evaluating checkpoints, 2026-12-26
+
+In the [ML review](README.md#ml4t-fit-lessons), assess whether a learner
+can expose several immutable checkpoints from one fit. For example,
+compare epochs 10, 25, 50 and 100 of a single training path. Check that
+saving at those epochs leaves optimisation unchanged. A 10-epoch run
+with a learning rate schedule scaled to its full duration may differ
+from epoch 10 of a 100-epoch run. Require separate fits when the training
+paths differ.
+
+Record the requested schedule, checkpoints actually reached, stopping
+decision and each checkpoint's kind, position and artifact digest.
+Bind each [prediction](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#prediction-identity)
+to the exact checkpoint used. Never substitute the last available
+checkpoint for a missing one. A learner with only a final artifact
+needs no intermediate checkpoints.
+
+If checkpoints compete, evaluate them on inner validation windows only.
+Retain all compared alternatives and the selection rule. Distinguish
+them from checkpoints kept solely for diagnostics. Refit the chosen
+recipe on eligible outer training data using the selected stopping
+policy, then link the deployed artifact separately. Verify that reopening
+reconstructs the chosen prediction without retraining. Keep the
+[trial-count question](../horizon.md#h093) open.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 16, managed model selection | Amended | [ML workflows](#ml-workflows) with [checkpoint evaluation](#fit-checkpoints) |
+| This synthesis | Temporal eligibility and batch isolation | Unchanged | [Section 8](#8-history-features-and-gaps) and [policy fitting](#policy-fitting) |
