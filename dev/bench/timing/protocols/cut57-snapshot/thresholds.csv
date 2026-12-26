@@ -1,0 +1,12 @@
+cell,bound
+tiny_bars,1000
+tiny_facts,1000
+sharadar_default,1000
+sharadar_one,1000
+sharadar_four,1000
+dense_default,1000
+large_facts,1000
+warm_dense_run,1000
+warm_dense_sweep,1000
+warm_sharadar_run,1000
+warm_sharadar_sweep,1000
