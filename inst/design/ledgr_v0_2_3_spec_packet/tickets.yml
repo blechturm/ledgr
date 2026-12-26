@@ -11940,6 +11940,76 @@ cuts:
       overlap review. WS12–13 teach and reverify the handoff. WS3 and
       WS9 own integrated performance follow-up. Cut 54 exceptions do
       not transfer.
+  - id: 56
+    name: "Reduce the cost of assembling sweep and walk-forward results"
+    cut: "2026-12-22"
+    status: "in_progress"
+    revision: "2 against ed259ed0 on release/v0.3.0"
+    workstreams: [109]
+    opening: >-
+      Drafted by Codex for the maintainer. A researcher comparing many
+      short strategies pays for the same result assembly in a standalone
+      sweep and in every training window. Recover that time and temporary
+      memory while keeping every native result. The maintainer
+      requested implementation after a green cut review. [Focused verification](cut_review_56_rereview_1.md) passed both
+      findings. Proceed under that instruction. Review framing and
+      final acceptance remain with the maintainer.
+    authority: >-
+      [WS9a](macro_plan.md#sweep-assembly) under the existing
+      [scope freeze](macro_plan.md#remaining-order) and rules 2, 5, 6 and 16.
+      Preserve [sweep inputs](../contracts.md#contract-native-sweep-inputs),
+      [completion evidence](../contracts.md#contract-persistence-completion-evidence),
+      [restoration](../contracts.md#contract-result-fills-and-sweep-restoration),
+      [walk-forward](../contracts.md#contract-execution-walk-forward-folds)
+      and [promotion](../contracts.md#contract-promotion-candidate-evidence).
+    baseline: >-
+      [The investigation](../../../dev/spikes/sweep_cost/README.md)
+      found 11.03 to 12.94 s and 239 to 485 MB peak working set for
+      1,000 five-bar candidates across Cut 55. Two training windows went
+      from 28.75 to 32.58 s and 360 to 505 MB. The jump occurs at the
+      final bind. Bulk binding alone recovered most of the excess memory
+      but little time. Simplifying row construction too reduced both in
+      scratch. Two observations per arm, synthetic and exploratory.
+      Use the unchanged Cut 55 product at ed259ed0 as the oracle and
+      comparison base. df69f65b predates the required result format.
+    decisions: >-
+      Optimize only R/sweep.R:392-394 and :2021-2077 and their private
+      assembly helpers. Return one plain named record
+      per candidate including from workers. Assemble preallocated typed
+      columns with collapse::rowbind(return = "list") and decorate once
+      with tibble::new_tibble. Establish scalar width before trusting it. No numeric timestamp detour, dropped evidence, alternate engine,
+      new dependency or version floor. No edits to fold execution, training
+      selection, persistence, dispatch or staging. Only the private
+      result container changes on the wire. H1 revision 3 applies. No JSON, compatibility
+      path, cache, per-candidate schema discovery or forced collection.
+      WS9a retains the separate fold observation. WS9b retains transport.
+    identity: >-
+      No change to public types, economics, causal inputs, admission,
+      RNG, identity, version markers or storage. Preserve snapshot rule 5,
+      experiment schema 134, saved sweep 10, execution identity 9 and all
+      candidate, session, reproduction and promotion keys for fixed inputs.
+      No store rebuild. The Cut 55 cross-version tie allowance does not
+      apply. Any changed winner or identity at fixed inputs blocks close.
+    sequencing: >-
+      One workstream. LDG-3414 fixes the controls before LDG-3415 changes
+      the shared path. LDG-3416 qualifies the installed result. Only this
+      file sequences work. The third native boundary remains open.
+    cut_review: >-
+      [Independent review](cut_review_56.md) required changes. F1 moves
+      base qualification before acceptance and covers test economics.
+      F2 adopts measured bulk allocation from plain records and requires
+      H1. [Controls](../../../dev/bench/cut56/README.md) record both.
+      Apply [Briefs](../rfc_cycle.md#briefs). At WS109
+      close require fresh independent Type 1 review, the seven optimization
+      shapes and end-to-end evidence. Return NEEDS_TYPE_2 for a design
+      issue. Third correction to the maintainer. Account for reviews once
+      at close without gating the ratio. Cut 55 delegation has expired.
+    release_impact: >-
+      Internal performance, product tests and performance records only.
+      Check help, examples and teaching for accuracy and record the
+      outcome. Update NEWS for a retained improvement without generalizing
+      the synthetic numbers. No public API, package version, dependency,
+      contract or format change.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -13843,6 +13913,14 @@ workstreams:
       PASS by fresh Claude CLI Opus at high effort after Fable reached its limit.
       Codex accepted the framing, findings and WS108 under delegation.
       The maintainer accepted the cut and both resource dispositions at close.
+  - id: 109
+    name: "Assemble native candidate rows once for sweeps and training"
+    cut: 56
+    status: "in_progress"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3416, before Cut 56 close", reason: "Determine independently whether both workflows retain their full results and the measured savings survive on the installed product."}
+    review_result: "Pending"
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -27508,3 +27586,144 @@ tickets:
       - "[Paired controls](../../../dev/identity/native-boundary.md#execution-and-inspection-controls) verify seeded economics, stale inputs, copies, split recovery and the exact-tie case. The copied read counted zero strategy or codec calls."
       - "[Installed observations](../../../dev/identity/native-boundary.md#cost-observations) and [H1](../../../dev/identity/native-boundary.md#h1-revision-3) record reader work, heap, process and file costs. Five limits passed on attempt one with matching replay."
       - "[Package verification](../../../dev/identity/native-boundary.md#package-verification) records debug, archive and governance checks and the remaining work."
+  - id: "LDG-3414"
+    title: "Pin the native result controls and matched workloads"
+    workstream: 109
+    status: "complete"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3413"]
+    scope: >-
+      Before cut acceptance, exercise the controls on installed ed259ed0.
+      Run the close comparisons separately against the pinned product.
+      Reuse the [sweep investigation](../../../dev/spikes/sweep_cost/README.md),
+      existing topic fixtures and [Cut 55 controls](../../../dev/identity/native-boundary.md).
+      Keep the original constructor and bind in the baseline arm only.
+    acceptance:
+      - >-
+        Trace standalone and training callers through R/sweep.R:118-164,
+        :380-470 and R/walk-forward.R:629-685. Cover successful and stopped
+        evaluations, feature resolution failure and caught execution failure
+        (R/sweep.R:1406-1542, :1862-1915, :1930-2077). Record all 46 fields,
+        order, classes, attributes, list cells, warning handling, retained
+        panels and metadata independently of the experimental constructor.
+        Preserve actual same-input rows for exact comparisons, including
+        telemetry. The internal record may lose only the enclosing frame
+        attributes. Compare every field and the final table exactly.
+        Across fresh runs name volatile clocks and generated IDs
+        individually and verify their types, ownership and links separately.
+      - >-
+        Freeze both seeded single-worker workloads and clock boundaries
+        from the investigation in one [shared timing protocol](../manual/benchmark_methodology.qmd#beforeafter-regression-gates)
+        under dev/bench/timing/protocols/cut56-assembly. Use the public
+        calls directly without the spike hooks, namespace substitutions
+        or profiler. Verify equivalent work and deterministic outputs
+        before timing. Use the five-bar grid with seed 12 and the 12-day
+        two-fold grid with seed 42, 1,000 candidates each, no precompute.
+        Check expected economics, seeds, both selections and all test
+        rows outside the clock. Require all 46 field comparisons to pass
+        at full size. Apply planning rule 11 to any clock-sensitive facts.
+      - >-
+        Exercise the proposed primitives on the supported dependency floor
+        and current versions. Check one and many rows, missing or empty
+        list elements, type stability, names and UTC attributes, including
+        a failed first row. Prove a wrong row length or field type is
+        detected in debug or module checks. Escalate an incompatible
+        minimum or evidence gap before changing the product.
+    evidence:
+      - >-
+        [Installed controls](../../../dev/bench/cut56/README.md) passed
+        on ed259ed0 before implementation. Full native replay, isolated
+        phases, dependency floor and allocation comparison recorded.
+  - id: "LDG-3415"
+    title: "Construct typed candidate rows directly and bind them in bulk"
+    workstream: 109
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3414"]
+    scope: >-
+      Replace general-purpose tibble expression processing and incremental
+      base row binding at the two shared assembly sites. Keep one schema
+      for returned, incomplete and failed candidates on every dispatch.
+    acceptance:
+      - >-
+        Preserve explicit casts, column and candidate order, one row per
+        candidate, scalar widths and all list boundaries. Keep the 20
+        [completion fields](../../../R/evaluation-completion.R#L3) after
+        status, including all seven UTC instants, missing evidence versus
+        missing assumptions, unknown versus empty affected IDs, ID order,
+        exposure and stop detail. Check exact equality to LDG-3414
+        at each of 46 fields and the entire decorated table on identical
+        inputs, including signed
+        zero and typed missing values. Detect a lost timestamp class.
+      - >-
+        Keep existing external refusals, stop_on_error, condition classes,
+        warning order and association, and the post-evaluation warning
+        update at R/sweep.R:1534-1540. Preserve nested params, aliases,
+        lineage, risk, schedule, diagnostics and timing columns. No silent
+        widening, recycling, reordering, loss of a NULL cell or mutation
+        of a shared input. Keep internal hand-off checks debug-only.
+      - >-
+        Extend the nearest topic tests where a witness is missing. Compare
+        one and two real workers, including mixed FAILED, INCOMPLETE and
+        DONE outcomes, warnings, repeat runs, reordered grids, retained
+        completed returns and closed trades. Verify errors cannot publish
+        a partial result when stopping. Keep dispatch, staging, caller RNG,
+        no-lookahead and fold semantics unchanged.
+    evidence: []
+  - id: "LDG-3416"
+    title: "Qualify installed sweep and walk-forward results and costs"
+    workstream: 109
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3415"]
+    scope: >-
+      Compare fresh installations at ed259ed0 and the pinned proposed
+      product. Keep the spike as attribution evidence. Use no experimental
+      replacements in either installation.
+    acceptance:
+      - >-
+        Compare full live results and applicable saved and reopened
+        representations under their own contracts. Cover subsets, ranked
+        views, retained panels, candidate extraction, reproduction and
+        promotion including an exact repeat. Compare all 1,000 candidates,
+        both training windows, 18,000 training metric rows and 18 test
+        rows, keys, seeds, exact tie winner, previous-selection fallback,
+        test economics and reopened grid. Preserve refused corrupt evidence.
+        Use the LDG-3414 volatility rules. CSV projections alone cannot
+        establish exact native equality.
+      - >-
+        Run the shared harness once at cut close. Eight alternating fresh
+        pairs per warm cell, debug off, registered Windows timing host,
+        candidate median / base median bound 1.000 for each. Start at
+        experiment setup on a verified snapshot and finish with the live
+        sweep or published session with scores and closed test handles.
+        Record cold end-to-end including snapshot creation and verification
+        in the separate memory runs. Show a measured saving on each warm
+        workload. Preserve attempts and investigate any miss under the
+        benchmark manual.
+      - >-
+        Separately measure both workflows in three alternating fresh
+        process pairs each on the same host and builds. Use the same
+        ps::ps_memory_info lifetime peak_wset and peak_pagefile readings
+        through return before forced GC, in bytes. Report all observations
+        and compare medians separately. Require lower working set and
+        private peaks for each workload. Show the training bind no longer
+        produces the observed jump in a separate phase trace. Keep heap
+        and process figures distinct. This is post-fold assembly only.
+        Apply [H1 revision 3](../contracts.md#contract-verification-release-gates)
+        because workers return plain records. Three fresh pairs per stage,
+        all five bounds and the separate staged-copy referral. No change
+        to causal-history preparation or fold memory. No inherited exceptions,
+        pooled wins, unapproved retries or silent relaxation.
+      - >-
+        Run the debug-on full suite, tools/debug-comparison.R, build,
+        R CMD check, examples, affected guides and governance report.
+        Apply Linux checks before push. Record identity and release impact,
+        input versions, commands, results, material misses and disposition.
+        A correctness failure blocks close. Correct a missed performance
+        claim or obtain explicit maintainer disposition. Keep WS9 follow-ups
+        visible and obtain independent review and maintainer acceptance.
+    evidence: []

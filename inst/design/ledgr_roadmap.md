@@ -170,8 +170,12 @@ custom indicator features and in walk-forward evaluation.
 repair, its storage costs and the accepted two-worker memory exception.
 [Cut 55 verification](../../dev/identity/native-boundary.md) covers typed
 experiment evidence and portable session grids. All five H1 limits passed.
-WS9a will investigate training sweep memory and WS9b will assess worker
-transport. The sealed snapshot boundary and dependency removal remain open.
+The [training sweep investigation](../../dev/spikes/sweep_cost/README.md)
+identified a temporary memory peak when combining candidate results.
+[WS9a](ledgr_v0_2_3_spec_packet/macro_plan.md#sweep-assembly) owns the
+proposed assembly repair and the separate fold timing follow-up.
+WS9b retains worker transport. The sealed snapshot boundary and dependency
+removal remain open.
 
 **Maintainer decision, 2026-12-22.** Remove JSON from ordinary research
 data, public R results and execution paths in v0.3.0. Use typed DuckDB

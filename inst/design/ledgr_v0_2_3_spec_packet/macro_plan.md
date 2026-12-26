@@ -1001,8 +1001,8 @@ belong here.
   process working set rose from 361.5 to 568.0 MB and private peak
   from 383.0 to 601.7 MB. At Cut 55 close the maintainer accepted
   this observation and assigned [the investigation](../../../dev/identity/native-boundary.md#session-peak-investigation)
-  to WS9a. Profile the training sweep after the candidate identity
-  callback. The increase preceded grid publication and reopening.
+  to WS9a. The [training investigation](#sweep-assembly) isolated the
+  increase after candidate evaluation, before grid publication and reopening.
   Include cold cash digests and histories alongside points. Preserve
   all corruption checks.
   [H1](../../../dev/identity/native-boundary.md#h1-revision-3) passed all
@@ -1010,6 +1010,28 @@ belong here.
   installations. The maintainer retained staged copies and assigned
   the transport assessment to WS9b. Investigate worker overlap,
   capacity and shared memory. No exception or change in thresholds.
+- <a id="sweep-assembly"></a>**Sweep result assembly (WS9a).** The
+  [paired investigation](../../../dev/spikes/sweep_cost/README.md)
+  reproduced the increase without a session. The standalone 1,000-row
+  sweep took 11.03 to 12.94 seconds across Cut 55. In the first training
+  window, working set rose from 230 to 479 MB at the [final bind](../../../R/sweep.R#L394).
+  The maintainer requested a focused [Cut 56 draft](tickets.yml) under
+  the scope freeze. Address the cost of constructing and combining native
+  rows before continuing the [representation order](#representation-order).
+  Keep all typed evidence. The scratch comparison gives no release claim.
+  This repair leaves the sealed snapshot boundary and WS11a in place.
+- **Residual fold time (WS9a with WS3).** Keep this open independently
+  of assembly. On the short standalone sweep, the instrumented total
+  inside [ledgr_execute_fold](../../../R/sweep.R#L1812) rose from 5.15
+  to 5.67 seconds per 1,000 candidates. [Samples](../../../dev/spikes/sweep_cost/observations/samples.csv)
+  rose from 674 to 739 over two profiles per arm. These are exploratory
+  observations across df69f65b and 8a458b40. Recheck on the retained build
+  under matched conditions. Separate fixed per-candidate work from cost
+  per pulse and per emitted diagnostic using short and longer runs with
+  matched strategies, fills and evidence. Attribute any material increase
+  before proposing a fold change. Report user impact and correct or obtain
+  explicit disposition under rule 16. An overall sweep improvement does
+  not discharge this item. Worker transport stays with WS9b.
 - **Cut 54 measurements.** [The paired observations](../../../dev/identity/qualification.md#end-to-end-observations)
   put 1,000-row save at 1.07 to 1.34 seconds and reopen at 0.30 to
   0.78 on a short synthetic sweep. WS3 and WS9 own realistic grid,

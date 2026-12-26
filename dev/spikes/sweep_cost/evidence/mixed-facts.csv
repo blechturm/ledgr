@@ -1,0 +1,4 @@
+"candidate_row","status","completion_evidence_available","final_equity","stop_reason","requested_start_utc","achieved_end_utc"
+1,"FAILED",FALSE,NA,NA,NA,NA
+2,"INCOMPLETE",TRUE,1000,"terminal_settlement_unsupported",2020-01-01 16:00:00,2020-01-02 16:00:00
+3,"DONE",TRUE,1002,NA,2020-01-01 16:00:00,2020-01-04 16:00:00

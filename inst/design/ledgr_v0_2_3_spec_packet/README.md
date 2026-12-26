@@ -144,8 +144,14 @@ delegated intermediate acceptance through the remainder of this cut.
 The maintainer accepted Cut 55 after the [WS108 review](ws108_close_review.md).
 [Qualification](../../../dev/identity/native-boundary.md) covers the typed
 experiment records, selective reads and portable grids. All five H1 limits
-passed. WS9a owns the training sweep memory investigation and WS9b owns
+passed. WS9a took the training sweep memory investigation and WS9b owns
 worker transport. The sealed snapshot boundary remains open.
+
+[Cut 56 revision 2](tickets.yml) addresses the [cut review](cut_review_56.md).
+The [investigation](../../../dev/spikes/sweep_cost/README.md) isolated
+the cost of constructing and combining native candidate rows in sweeps
+and walk-forward training. [WS9a](macro_plan.md#sweep-assembly) retains
+the separate fold timing observation. [Focused verification](cut_review_56_rereview_1.md) passed. WS109 is active.
 
 ## Start here
 
