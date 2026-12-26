@@ -236,8 +236,10 @@ needs independent cut review and acceptance.
   and Freqtrade. Each gives candidates a short name with no meaning and shows parameter
   values as columns. Value-encoded labels (option b above) were rejected because they become
   unreadable beyond two parameters. Generated grids label each candidate `c` plus the first
-  7 hex characters of a hash of its parameter pair, lengthened only on a collision within
-  the grid. Author-named grids keep their names. The sweep and review prints show one
+  7 hex characters of a hash of its parameter pair, the same in every grid; only pairs that
+  collide within one grid get longer labels (revision 2, after cut review 1 F8). Labels enter
+  the stored grid binding, so the change rides on T-C2's schema bump. Author-named grids keep
+  their names. The sweep and review prints show one
   column per parameter instead of one compact string. Walk-forward tables keep fingerprints
   and labels; settings come from the grid join, so D3 stands. Values in the comparison table
   (reversing D3) remain a later option if the join proves a burden in teaching.

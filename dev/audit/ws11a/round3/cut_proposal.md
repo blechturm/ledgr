@@ -1,8 +1,9 @@
 # WS11a inspection delivery · Proposed cut
 
-Status: proposal for independent cut review. The maintainer settled M1 to M6 on
-2026-12-26 (see [decisions](README.md#f--maintainer-decisions)); revision 1 applies them. Drafted by
-Claude Opus 5.5, 2026-12-26, against `release/v0.3.0` at `f7ec41ef`. No LDG, workstream
+Status: revision 2, answering [cut review 1](review/cut_review_1.md) (CHANGES_REQUIRED, ten
+findings; see [Revision 2](#revision-2-response-to-cut-review-1)). The maintainer settled M1 to M6 on
+2026-12-26 (see [decisions](README.md#f--maintainer-decisions)). Drafted by
+Claude Opus 5.5, 2026-12-26, against `release/v0.3.0` at `f7ec41ef`, rebased on `be7c1d87`. No LDG, workstream
 or cut number is allocated; identifiers below are local (`W11A-*`, `T-*`). The draft
 records follow [tickets.yml](../../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 conventions in [cut_draft.yml](cut_draft.yml). Evidence: [Round 3](README.md).
@@ -25,7 +26,8 @@ contracts:
    sweep prints (M4).
 7. Run provenance that records the packages a run used, in three labelled groups (M6).
 
-No storage, schema, identity, execution or economics change. No new dependency. New exports:
+No execution identity or economics change. One experiment store schema bump covers two
+changed stored records (M6 versions record, M4 generated labels). No new dependency. New exports:
 `ledgr_walk_forward_list()` and `ledgr_run_preparation()` only (both accepted). Retired:
 `ledgr_run_completion()`, `ledgr_valuation_summary()`, `ledgr_corporate_action_summary()`.
 
@@ -37,15 +39,22 @@ splits into disjoint file sets so independent tracks can run after acceptance.
 | Workstream | Content | Track | Starts | Review point |
 | --- | --- | --- | --- | --- |
 | W11A-A | Summary value, focused reads, retirements, point hint | 1 | after acceptance | Type 1 after T-A3 |
-| W11A-D | Display and help repairs; M1 and M4 | 1 | after W11A-A | Type 1 after T-D3 |
-| W11A-C | Preparation reader; provenance of used packages (M6) | 2 | after acceptance; T-C2 after native cut 3 | Type 1 after T-C2, with W11A-E |
-| W11A-E | `time_in_market`, warm-up help | 2 | after acceptance | joint with W11A-C |
+| W11A-D | Display and help repairs; M1; M4 (T-D4 after T-C2) | 1 | after W11A-A | Type 1 after T-D3 and after T-D4 |
+| W11A-C | Preparation reader; provenance of used packages (M6) | 2 | after acceptance; T-C2 after native cut 3 | Type 1 after T-C1 (with W11A-E) and after T-C2 |
+| W11A-E | `time_in_market`, warm-up help | 2 | after acceptance | joint with the first W11A-C review |
 | W11A-B | Comparison and session list | 3 | after acceptance (Cut 56 closed at `be7c1d87`) | Type 1 after T-B2 |
-| W11A-F | Qualification and integration | — | after A to E | Type 1 cut close |
+| W11A-F | Qualification and integration | — | after A to E and native cut 3 | Type 1 cut close |
+
+**Native cut 3 is a prerequisite.** T-C2 starts after it closes, T-D4 follows T-C2, and T-F1
+needs both, so this cut cannot close before native cut 3. Final evidence is taken on the
+integrated tree after it.
 
 Track 1 is serial because W11A-A and W11A-D both edit `R/backtest-results.R` and
-`R/availability-results.R`. If the maintainer prefers the established serial order, run
-A, C, E, D, B, F; nothing in the tickets depends on parallel execution.
+`R/availability-results.R`. The maintainer chooses the order at acceptance: serial A, B, E,
+T-C1, T-D1 to T-D3, then after native cut 3 T-C2, T-D4, F; or the three tracks with the same
+post-native tail. The tracks share `NAMESPACE`, the condition reference and index,
+`test-api-exports.R`, `_pkgdown.yml`, contracts and NEWS. Each ticket adds only its own
+entries there, with its code, and its workstream's close review checks them.
 
 **Proposed governance variation.** Past cuts closed each workstream before the next started.
 Parallel tracks need each workstream's Type 1 review before its own successor on the same
@@ -89,21 +98,19 @@ Full scope and acceptance criteria are in [cut_draft.yml](cut_draft.yml).
 - **T-B2 Session list (S).** `ledgr_walk_forward_list(snapshot)` newest first, one grouped
   fold count, `invalid_evidence` from header validation only. No scores, grid or runs.
   Opening stays strict.
-- **T-C1 Preparation reader (M).** New file. One row per prepared definition, columns
-  sourced as in the [column table](evidence/agents/preparation.md). DONE and INCOMPLETE:
-  rows or existing `ledgr_invalid_run` refusal. CREATED, RUNNING without rows, and FAILED
-  with definitions and no rows: `ledgr_run_preparation_unavailable`. No definitions: typed
-  zero rows. Version evidence from each definition (`params$ttr_version`), never from run
-  provenance. Run info links to the reader and does not load it.
-- **T-C2 Record the packages a run used (S, M6).** Replace the fixed list in
-  `ledgr_dependency_versions()` ([strategy-provenance.R:35-50](../../../../R/strategy-provenance.R#L35-L50))
-  with three labelled groups: engine (R, ledgr and the imports that compute results),
-  feature providers used by the run's prepared definitions with their direct imports,
-  and a reference to the strategy's direct requirements already in
-  `strategy_record$requirements`. Never load an unused adapter package to read its
-  version. Help says full environment capture belongs to renv or a similar tool. Lands
-  after native cut 3 removes `yyjsonr` from the same list. Changes what new runs store,
-  not execution identity.
+- **T-C1 Preparation reader (M).** New file. One row per prepared definition, joined to
+  definitions read through checked hydration. Full status and row matrix: a complete set is
+  returned on RUNNING, FAILED, DONE and INCOMPLETE; CREATED, and RUNNING or FAILED without rows,
+  are `ledgr_run_preparation_unavailable` (M2); contradictory evidence refuses with
+  `ledgr_invalid_run`; no definitions and no rows give typed zero rows. `provider_version`
+  from the definition for verified adapters only. Run info links to the reader and does not
+  load it.
+- **T-C2 Record the packages a run used (M, M6).** After native cut 3. The versions record
+  keeps top-level R and ledgr and adds engine imports and the adapter packages the run's
+  definitions attest at registration, with their direct imports. Unattested adapters are
+  neither loaded nor recorded. The record describes the registering session and is kept on
+  retry; what prepared an attempt comes from `ledgr_run_preparation()`. Strategy requirements
+  are shown from `strategy_record`, not stored again. One schema bump, shared with T-D4.
 - **T-D1 Explanation, promotion and sweep displays (M).** Explanation print with the
   outcome and reason visible at 80 columns, labelled decision and attempt times and an
   outcome tally. Bounded promotion print. Review issue print leading with status,
@@ -114,34 +121,53 @@ Full scope and acceptance criteria are in [cut_draft.yml](cut_draft.yml).
   (grid, promotion). Quantity-step line says it governs the sizing
   verbs and that raw and risk targets stay literal. Reconciliation help explains the
   marker join and the decision-time join. Number formatting in touched prints only.
-- **T-D3 Run IDs and short labels (S).** M1: `run_id` first on equity, fills, trades,
-  availability and returns. M4: generated grids label each candidate `c` plus the first
-  7 hex characters of a hash of its parameter pair, lengthened only on a collision
-  within the grid. Author-named grids keep their names.
+- **T-D3 Run IDs (S).** M1: `run_id` first on equity, fills, trades, availability and returns,
+  at the shared boundary so `ledgr_results()` and `as_tibble()` agree.
+- **T-D4 Stable short labels (S).** M4, after T-C2. Base label `c` plus 7 hex of the pair
+  hash, the same in every grid; only pairs colliding within one grid get longer labels.
+  Author-named grids keep their names. All generated routes; grid binding verified.
 - **T-E1 Direct repairs (S).** Check `metric %in% names(registry)` before indexing and list
   eligible metrics in the classed refusal. Correct
   [experiment.R:9-13](../../../../R/experiment.R#L9-L13),
   [walk-forward.R:86-87](../../../../R/walk-forward.R#L86-L87),
   [walk-forward.qmd:131-145](../../../../vignettes/walk-forward.qmd#L131-L145) and the
   calendar prerequisite at [experiment.R:184-188](../../../../R/experiment.R#L184-L188).
-- **T-F1 Qualify (M).** Replay the Round 3 gallery at 80 and 120 columns, live, reopened
-  and copied, before and after. Complete the Section 7 proofs below. Read counts with
-  the hooks in dev evidence. Debug-on suite, `tools/debug-comparison.R`, build, check,
-  examples, affected guides, governance report, Linux before push. Contracts and NEWS.
-  If native cut 3 lands first, rerun the replay and proofs on that tree.
+- **T-F1 Qualify (M).** On the integrated tree after native cut 3: matched base-versus-candidate
+  public calls for identities, fills, equity and selections; query-boundary instrumentation
+  with a positive control; handle release; copied answers without TTR; recorded costs;
+  gallery replay at 80 and 120 columns; debug-on suite, debug comparison, build, check,
+  pkgdown, guides, governance report, Linux before push.
+
+## Revision 2 · response to cut review 1
+
+| Finding | Change in [cut_draft.yml](cut_draft.yml) |
+| --- | --- |
+| F1 oracle and refusals | T-A1 pins base values (including metric attributes under default and non-default arguments) and one damaged copy per producer boundary; T-A2 compares against that base and checks the owning route's refusal, an intact route's success and the overview's refusal |
+| F2 visible regressions | T-A2 owns both first screens: `print(bt)` status for every status, headline above sizing; exactly one cash count; executable point hint from the first counted row; multiple and secondary-only cases. T-A3 limits retirement to calls, exports and guidance, keeps value classes and topics, and keeps disclosure-witnessing print assertions |
+| F3 comparison | T-B1 checks association against independently derived rows on a seeded multi-candidate session; failed invocation and post-scoring failure through persisted records on reopen; all score states; D4 refusal kept; filtered view with assumption-backed and absent-evidence rows; grouped projection |
+| F4 session list | T-B2 scoped by snapshot hash; mixed-store witness, zero-fold session, damaged header beside readable neighbours |
+| F5 preparation | T-C1 states the full status and row matrix, reads definitions through checked hydration, labels provider version as recorded definition evidence for verified adapters only, owns the run-info link and condition entry |
+| F6 provenance | T-C2 keeps top-level R and ledgr; records engine and attested providers at registration; preparation evidence answers what prepared the exposed attempt; witnesses for each case; one schema bump with classed old-store refusal; after native cut 3 |
+| F7 displays | T-D1 owns the walk-forward lead (many-fold case) and the issue cause at 80 columns; T-D2 projects parameters at print time only, with rules for overlaps, result-name clashes, missing and non-scalar values, and amends contracts.md:1009-1016 |
+| F8 labels | T-D4: stable base label per pair, grid-local lengthening only for colliding pairs, all generated routes, grid binding verified; lands under T-C2's schema bump. T-D3 puts `run_id` at the shared boundary for `ledgr_results()` and `as_tibble()` |
+| F9 qualification | T-F1 separates matched base-versus-candidate economics from the debug comparison, instruments the query boundary with a positive control, checks handle release and copied answers, records costs without gating the proof count, adds the pkgdown build |
+| F10 dependencies | Native cut 3 is an explicit prerequisite; W11A-F depends on every workstream; maintainer chooses the order; shared integration points owned per ticket and checked at workstream reviews |
+
+T-E1 now names `ledgr_walk_forward_metric_class_invalid` and the eligible names, as the review
+asked.
 
 ## Section 7 traceability
 
 | Proof | Status today | Where in this cut |
 | --- | --- | --- |
-| 1 Component parity | Prototype parity 16/16, not product | T-A2 tests, live and reopened, four run kinds |
+| 1 Component parity | Prototype parity 16/16, not product | T-A1 base values; T-A2 compares every component against them, live and reopened |
 | 2 Selector refusals | Today accepted silently | T-A2 tests, by name and position |
 | 3 Offline print | Prototype zero entries | T-A2 plain test: reprint after store rename; counts in T-F1 evidence, not tests |
-| 4 Independent failure | Not exercised | T-A2: damage one source, focused reads of intact sources succeed |
+| 4 Independent failure | Not exercised | T-A1 damaged copy per producer boundary; T-A2 owning refusal, intact success, overview refusal |
 | 5 Explanation association | Cut 55 WS104 | T-F1 cites existing witnesses; no new test unless missing |
 | 6 Comparison | Refusals covered (21 faults, [test-native-selection.R:115-150](../../../../tests/testthat/test-native-selection.R#L115-L150)) | T-B1 adds states, qualifiers, filtered and truncated counts, failed invocation, previous and none folds |
-| 7 Readers on a copy | Agent probe on a copy without TTR | T-B2, T-C1 tests; T-F1 copied run with md5 and no TTR load |
-| 8 Unchanged economics | n/a | T-F1 debug comparison and suite |
+| 7 Readers on a copy | Agent probe on a copy without TTR | T-B2, T-C1 tests (empty, unavailable, present); T-F1 copied run with md5 and no TTR load |
+| 8 Unchanged economics | n/a | T-F1 matched public calls on base and candidate; the debug comparison is separate |
 | 9 Displays | Round 3 gallery | T-F1 before and after |
 | 10 Grid | Cut 55 WS107 | Cited |
 | 11 D3 reconciliation | Cut 55 WS104 | Cited; help text in T-D2 |
@@ -163,7 +189,9 @@ Tests follow [tests/README.md](../../../../tests/README.md): extend the nearest 
 | [Current format](../../../../inst/design/contracts.md#contract-persistence-current-format) | `run_features` reader and its three answers, FAILED without rows is unavailable. Session list reads no linked run. |
 | Sizing (quantity steps) | One sentence: whole-unit steps govern the sizing verbs; risk outputs stay literal. |
 | M1 | `run_id` on every run result table. |
-| [Run provenance](../../../../inst/design/contracts.md#L2963) (M6) | "dependency versions" becomes the packages the run used, in the three groups, with renv named for environment capture. |
+| [Run provenance](../../../../inst/design/contracts.md#L2963) (M6) | "dependency versions" becomes top-level R and ledgr plus engine and attested providers recorded at registration; preparation evidence answers what prepared an attempt; renv named for environment capture. Schema bump. |
+| Sweep printing ([contracts.md:1009-1016](../../../../inst/design/contracts.md#L1009)) (M4) | Prints project parameters into columns at print time; returned values unchanged. |
+| Condition index ([contracts.md:4380-4383](../../../../inst/design/contracts.md#L4380)) | `ledgr_invalid_summary_what`, `ledgr_run_preparation_unavailable`. |
 
 ## NEWS (change list)
 
@@ -198,11 +226,14 @@ Shared integration points: `NAMESPACE`, `R/condition-reference.R`, condition ind
 
 ## Identity, storage, compatibility
 
-No stored format, schema, identity or hash changes. M4 changes labels of newly built
-generated grids only; labels carry no identity weight (the grid hash uses the parameter
-fingerprints alone, [walk-forward-identity.R:160-164](../../../../R/walk-forward-identity.R#L160-L164)).
-M6 changes the content of the versions record new runs store, under its own binding,
-not execution identity. Retired exports have no aliases
+Execution identity is unchanged: no execution key, seed, run ID, session ID, config, params
+or grid hash changes. Two stored records change for new writes, under one experiment store
+schema bump owned by T-C2; older stores refuse with `ledgr_store_rebuild_required`
+([store-gate.R:169-171](../../../../R/store-gate.R#L169-L171)). M6 changes the versions record
+under its own binding; top-level R and ledgr keep their cross-check. M4 changes generated
+labels, which enter the stored grid binding
+([walk-forward-grid.R:17-21](../../../../R/walk-forward-grid.R#L17-L21)) but not the session
+grid hash ([walk-forward-identity.R:160-164](../../../../R/walk-forward-identity.R#L160-L164)). Retired exports have no aliases
 under the [pre-CRAN policy](../../../../inst/design/rfc_cycle.md#pre-cran-compatibility-policy).
 
 ## Not in this cut
