@@ -391,7 +391,7 @@ ledgr_sweep_impl <- function(exp,
   }
   rows <- lapply(results, `[[`, "row")
 
-  out <- tibble::as_tibble(do.call(rbind, rows))
+  out <- ledgr_sweep_bind(rows)
   feature_union <- ledgr_sweep_feature_union(resolved$candidate_features)
   attr(out, "sweep_id") <- sweep_id
   attr(out, "snapshot_id") <- exp$snapshot$snapshot_id
@@ -2018,6 +2018,20 @@ ledgr_sweep_failure_row <- function(candidate_id,
   )
 }
 
+# One scalar per field, including list cells. Keep the worker record plain
+# until rowbind allocates the full columns, then decorate only the result.
+ledgr_sweep_bind <- function(rows) {
+  if (.ledgr_debug) {
+    prototype <- rows[[1L]]
+    types <- vapply(prototype, typeof, "")
+    stopifnot(length(prototype) == 46L, identical(names(prototype)[4:23], .ledgr_completion_fields))
+    for (row in rows) {
+      stopifnot(all(lengths(row) == 1L), identical(vapply(row, typeof, ""), types))
+    }
+  }
+  tibble::new_tibble(collapse::rowbind(rows, return = "list"), nrow = length(rows))
+}
+
 ledgr_sweep_row <- function(candidate_id,
                             candidate_row,
                             status,
@@ -2045,34 +2059,38 @@ ledgr_sweep_row <- function(candidate_id,
                             t_engine = NA_real_,
                             t_results = NA_real_,
                             t_fills_extract = NA_real_) {
-  tibble::tibble(
-    candidate_id = candidate_id,
-    candidate_row = as.integer(candidate_row),
-    status = status,
-    !!!evaluation,
-    final_equity = final_equity,
-    total_return = total_return,
-    annualized_return = annualized_return,
-    volatility = volatility,
-    sharpe_ratio = sharpe_ratio,
-    max_drawdown = max_drawdown,
-    n_trades = as.integer(n_trades),
-    win_rate = win_rate,
-    avg_trade = avg_trade,
-    time_in_market = time_in_market,
-    execution_seed = as.integer(execution_seed),
-    error_class = error_class,
-    error_msg = error_msg,
-    params = list(params),
-    feature_params = list(feature_params),
-    warnings = list(warnings),
-    diagnostics = list(diagnostics),
-    feature_fingerprints = list(feature_fingerprints),
-    risk_chain_hash = as.character(risk_chain_hash),
-    provenance = list(provenance),
-    t_engine = as.numeric(t_engine),
-    t_results = as.numeric(t_results),
-    t_fills_extract = as.numeric(t_fills_extract)
+  c(
+    list(
+      candidate_id = candidate_id,
+      candidate_row = as.integer(candidate_row),
+      status = status
+    ),
+    evaluation,
+    list(
+      final_equity = final_equity,
+      total_return = total_return,
+      annualized_return = annualized_return,
+      volatility = volatility,
+      sharpe_ratio = sharpe_ratio,
+      max_drawdown = max_drawdown,
+      n_trades = as.integer(n_trades),
+      win_rate = win_rate,
+      avg_trade = avg_trade,
+      time_in_market = time_in_market,
+      execution_seed = as.integer(execution_seed),
+      error_class = error_class,
+      error_msg = error_msg,
+      params = list(params),
+      feature_params = list(feature_params),
+      warnings = list(warnings),
+      diagnostics = list(diagnostics),
+      feature_fingerprints = list(feature_fingerprints),
+      risk_chain_hash = as.character(risk_chain_hash),
+      provenance = list(provenance),
+      t_engine = as.numeric(t_engine),
+      t_results = as.numeric(t_results),
+      t_fills_extract = as.numeric(t_fills_extract)
+    )
   )
 }
 

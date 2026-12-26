@@ -433,10 +433,39 @@ test_that("worker count stays outside identity and both paths carry the same com
     expect_identical(promoted[[k]]$check$candidate$schedule_hash, sweeps[[1]]$provenance[[3]]$schedule_hash)
     expect_identical(promoted[[k]]$check$mismatched, character())
   }
+  # Stopping after a completed candidate must not return a partial sweep.
+  reversed <- ledgr::ledgr_grid_named(plain = list(strategy = list(mode = "plain")),
+    stop = list(strategy = list(mode = "stop")), fail = list(strategy = list(mode = "fail")))
+  for (workers in 1:2) {
+    result <- NULL
+    expect_error(result <- ledgr::ledgr_sweep(exp, reversed, workers = workers,
+      stop_on_error = TRUE, seed = 5L), "first candidate fails")
+    expect_null(result)
+  }
   # Counts beyond the measured envelope still run, labelled unmeasured.
   wide <- ledgr::ledgr_sweep(exp, grid, workers = 3L, seed = 5L)
   expect_identical(wide$final_equity, sweeps[[1]]$final_equity)
   expect_identical(attr(wide, "history_worker_support"), "unmeasured")
+})
+
+test_that("sweep records keep list cells and UTC missing values without recycling", {
+  row <- ledgr:::ledgr_sweep_failure_row("bad", 1L, list(), execution_seed = 12L,
+    error_class = "bad_input", error_msg = "bad", feature_fingerprints = list(),
+    risk_chain_hash = NA_character_, provenance = list(), warnings = list())
+  out <- ledgr:::ledgr_sweep_bind(list(row))
+  expect_s3_class(out, "tbl_df")
+  expect_identical(dim(out), c(1L, 46L))
+  expect_identical(out$diagnostics, list(NULL))
+  expect_identical(out$warnings, list(list()))
+  expect_identical(out$requested_start_utc, as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC"))
+  if (ledgr:::.ledgr_debug) {
+    bad <- row
+    bad$status <- c("FAILED", "DONE")
+    expect_error(ledgr:::ledgr_sweep_bind(list(row, bad)), "lengths")
+    bad <- row
+    bad$execution_seed <- 12
+    expect_error(ledgr:::ledgr_sweep_bind(list(row, bad)), "typeof")
+  }
 })
 
 # LDG-3310: the accepted-row producer splits at its explicit publication bound.

@@ -1,5 +1,11 @@
 # ledgr 0.3.0
 
+## Sweeps and walk-forward training
+
+- Sweeps now assemble candidate results in one table at the end of each
+  grid. This reduces temporary copies when comparing many short strategies.
+  Walk-forward training uses the same path.
+
 ## Inspecting recorded decisions
 
 - `ledgr_walk_forward_grid(snapshot, session_id)` returns every admitted

@@ -237,11 +237,12 @@ test_that("a reopened feature sweep keeps each candidate's feature rows, economi
   }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
   features = ledgr::ledgr_feature_map(average = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))))
   # a and c request the same SMA(3); b requests SMA(2).
-  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(
+  grid <- ledgr::ledgr_grid_named(
     a = list(feature = list(n = 3L), strategy = list(qty = 3L)),
     b = list(feature = list(n = 2L), strategy = list(qty = 3L)),
-    c = list(feature = list(n = 3L), strategy = list(qty = 1L))),
-    retain = ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed"))
+    c = list(feature = list(n = 3L), strategy = list(qty = 1L)))
+  retain <- ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed")
+  sweep <- ledgr::ledgr_sweep(exp, grid, retain = retain)
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "features")
   reopened <- ledgr::ledgr_sweep_open(snapshot, "features")
   fields <- c("provenance_version", "snapshot_hash", "strategy_hash", "feature_set_hash", "master_seed",
@@ -280,8 +281,16 @@ test_that("a reopened feature sweep keeps each candidate's feature rows, economi
   without_id <- function(x) as.data.frame(x)[setdiff(names(x), "sweep_id")]
   expect_identical(without_id(ledgr::ledgr_sweep_returns(reopened)), without_id(ledgr::ledgr_sweep_returns(sweep)))
   expect_identical(without_id(ledgr::ledgr_sweep_trades(reopened)), without_id(ledgr::ledgr_sweep_trades(sweep)))
+  if (requireNamespace("mirai", quietly = TRUE)) {
+    parallel <- ledgr::ledgr_sweep(exp, grid, retain = retain, workers = 2L)
+    expect_identical(without_id(ledgr::ledgr_sweep_returns(parallel)), without_id(ledgr::ledgr_sweep_returns(sweep)))
+    expect_identical(without_id(ledgr::ledgr_sweep_trades(parallel)), without_id(ledgr::ledgr_sweep_trades(sweep)))
+  }
   run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(reopened, "b"), run_id = "features-b")
   on.exit(close(run), add = TRUE)
+  again <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(reopened, "b"), run_id = "features-b")
+  on.exit(close(again), add = TRUE)
+  expect_identical(ledgr::ledgr_results(again, "ledger"), ledgr::ledgr_results(run, "ledger"))
   expect_identical(run$config$features$feature_set_hash, sweep$provenance[[2]]$feature_set_hash)
   expect_identical(ledgr::ledgr_results(run, "equity")$equity, c(1000, 1000, 1000, 1006, 1009))
 })
