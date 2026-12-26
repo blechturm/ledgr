@@ -1,0 +1,1200 @@
+==== inst/design/rfc/rfc_documentation_roles_v0_2_3_synthesis_brief.md L3-L13 (file has 55 lines)
+    3| **Mode: Decision synthesis.** Drafted by Claude, author of both seeds and the Stage 4 review, at
+    4| the maintainer's request. The maintainer authorized it on 2026-12-26. The synthesis stays
+    5| provisional until the maintainer accepts it and an independent final review has checked it.
+    6| 
+    7| **Question.** What should ledgr bind for v0.3.0 about:
+    8| - documentation roles and placement;
+    9| - offline coverage;
+   10| - inspection teaching;
+   11| - code style in examples;
+   12| - the checks that protect them?
+   13| 
+==== inst/design/rfc_cycle.md L28-L43 (file has 441 lines)
+   28| ## The cycle stages
+   29| 
+   30| Each RFC cycle produces a sequence of artifacts. Not every cycle needs every stage; flag which are skipped and why.
+   31| 
+   32| ```text
+   33| 1. research input            (optional, non-binding)
+   34| 2. seed v1                   (one author)
+   35| 3. response                  (different author)
+   36| 4. response review           (maintainer or original seed author)
+   37| 5. seed v2                   (if findings warrant; otherwise skip to synthesis)
+   38| 6. maintainer decisions      (only for product-level binary choices)
+   39| 7. synthesis                 (different author from v2)
+   40| 8. final review              (verification, not design)
+   41| 9. obligation/speculation routing (accepted obligations -> RFC pipeline;
+   42|                                     speculative deferrals -> horizon)
+   43| ```
+==== inst/design/ledgr_roadmap.md L101-L131 (file has 1041 lines)
+  101| <a id="scope-freeze"></a>
+  102| 
+  103| **Scope frozen, 2026-12-22.** Finish the commitments below. Admit new
+  104| work only to fix a demonstrated correctness or data-integrity defect,
+  105| remove a material obstacle to one of the [six research tasks](#research-ux-completion)
+  106| or meet a requirement for reliable certification or publication. Record
+  107| the evidence and the smallest sufficient change in the existing review
+  108| process. Park other ideas in [Horizon](horizon.md#open) or a later release.
+  109| [Revision 40](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-40) applies
+  110| this decision to uncut work. [Revision 41](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-41)
+  111| restores the full inspection audit. [Revision 42](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-42)
+  112| restores the terminal publication spike. Any resulting proposals remain
+  113| subject to this freeze. [Revision 56](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-56)
+  114| adds the demonstrated identity repair and the maintainer's explicit
+  115| representation decision. [Revision 57](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-57)
+  116| records the accepted inspection design. The product and format freeze comes later.
+  117| 
+  118| **Research use.** ledgr is an R framework for reproducible backtesting
+  119| and quantitative investment research. In v0.3.0 a daily, long-only
+  120| equity strategy decides at the close for the next open. The researcher
+  121| can keep the sealed data, decisions and accounting together in one
+  122| DuckDB file and give a closed copy to an authorised colleague. Both can
+  123| reopen the experiment, check the inputs and explain a fill or a missed
+  124| purchase without running the strategy. A rerun needs compatible code,
+  125| data and runtime dependencies.
+  126| 
+  127| Build for the maintainer's research first. Use real-data work, independent
+  128| agent exercises, adversarial product review and the maintainer's cold read
+  129| to find problems. These cannot establish demand or human usability.
+  130| External interviews, university sessions and adoption targets do not gate
+  131| this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-36).
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L4043-L4056 (file has 4628 lines)
+ 4043| ### Revision 44, 2026-12-22
+ 4044| 
+ 4045| The maintainer removed marketing deliverables from all release gates.
+ 4046| This supersedes [revision 40](#revision-40)'s requirement to publish and
+ 4047| link three essays before the tag, including earlier WS12 directions.
+ 4048| WS12 and WS13 still verify the documentation that ships, its navigation,
+ 4049| executed examples and claims in NEWS and the draft GitHub Release.
+ 4050| If no essay has moved, the existing pages suffice. When an essay moves,
+ 4051| check its destination, update incoming links and verify the old URL redirects.
+ 4052| 
+ 4053| The [editorial plan](../ledgr_roadmap.md#research-series) runs independently.
+ 4054| Keep the [WS3 PMwR record](#revision-35) and all conditions on external
+ 4055| benchmark claims. Neither a public comparison nor audience feedback is
+ 4056| required for certification. This change opens no cut and changes no contract.
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L3912-L3917 (file has 4628 lines)
+ 3912| ### Revision 52, 2026-12-23
+ 3913| 
+ 3914| **Stage E · Research teaching.** Apply the [R2 and WS12 checks](#r2-research-teaching)
+ 3915| within the existing Diátaxis review and editorial pass. R2 decides article
+ 3916| placement and troubleshooting navigation. The [scope freeze](../ledgr_roadmap.md#scope-freeze)
+ 3917| stands. This adds no workstream, cut or release gate.
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L3976-L3984 (file has 4628 lines)
+ 3976| ### Revision 47, 2026-12-22
+ 3977| 
+ 3978| **Stage E · Diátaxis.** The maintainer adopts [four reader needs](../ledgr_roadmap.md#teaching-scope)
+ 3979| for the existing [WS12 pass](#ws12-diataxis). R2 still decides individual
+ 3980| page destinations, checks and contract amendments. Review installed
+ 3981| coverage separately from editorial role. Keep essential explanations
+ 3982| when pruning pages. Reuse the current toolchain, execution checks and
+ 3983| cold read. No additional cut, release gate or external publication
+ 3984| requirement. [Revision 44](#revision-44) still applies.
+==== inst/design/vignette_styleguide.md L97-L118 (file has 824 lines)
+   97| ## 1. Article Job
+   98| 
+   99| Choose one primary [Diátaxis](https://diataxis.fr/) role by asking what
+  100| the reader is trying to do. State or demonstrate that job in the opening.
+  101| The same topic can serve four different needs.
+  102| 
+  103| | Role | Reader question | What the author supplies | What to check |
+  104| | --- | --- | --- | --- |
+  105| | Tutorial | Can I explain my first missed purchase? | Guide a beginner through one recorded run, a small change and an observable result. | The reader can reproduce and recognise the outcome from a clean start. |
+  106| | How-to | How do I find rejected purchases in a saved run? | State prerequisites, give the shortest complete procedure and show how to check the answer. | The task works from the stated inputs, including a relevant failure case. |
+  107| | Explanation | Why can a completed run contain an unfilled target? | Connect intent, the next open, price and available cash. Show what changes if a planned sale fails. | The reader can predict the outcome of a changed assumption and explain the limits. |
+  108| | Reference | What exactly does `insufficient_cash_count` count? | Describe precise inputs, outputs, units, edge cases and conditions in roxygen for R help and pkgdown. | Compare the documented rule with observed behaviour and its contract. |
+  109| 
+  110| When a page changes jobs, keep the short explanation needed to proceed
+  111| and link to the authoritative detail. For example, show how to compare
+  112| and promote candidates in Sweeps, link to Selection Integrity for why
+  113| selection can flatter a result and to `?ledgr_promote` for the call.
+  114| A worked example can teach or explain. Index it by its research question
+  115| without copying it or adding a fifth role. Keep internal design rationale
+  116| in the design records.
+  117| 
+  118| ---
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L1817-L1834 (file has 4628 lines)
+ 1817| <a id="ws12-diataxis"></a>
+ 1818| 
+ 1819| **Diátaxis in the existing editorial pass.** Use the [styleguide](../vignette_styleguide.md#article-roles)
+ 1820| and [R2 inventory](../rfc/README.md#r2-article-map) to give each page
+ 1821| one primary reader question. Decide what to keep, combine or move in R2.
+ 1822| Apply those decisions once after WS11b and WS14. Keep one executable
+ 1823| Quarto source per example and check the existing Markdown renders.
+ 1824| Use the same pkgdown site for a short learning path, task links,
+ 1825| explanations and the generated reference. An Examples index can point
+ 1826| to Minimum Variance and Survivorship Bias in place.
+ 1827| 
+ 1828| During the existing discovery check, compare the documented install
+ 1829| routes outside the checkout. Verify the essential guides in an archive
+ 1830| built with vignettes. On a development install that omits them, verify
+ 1831| package help and the instructions for obtaining the guides. Check both
+ 1832| the site and installed paths before retiring a page. A site redirect
+ 1833| cannot repair a broken installed lookup. [R2](../rfc/README.md#documentation-review)
+ 1834| owns changes to the documentation contract and its tests.
+==== inst/design/contracts.md L4080-L4114 (file has 4311 lines)
+ 4080| <a id="contract-documentation-indicators"></a>
+ 4081| ### Indicator Teaching
+ 4082| 
+ 4083| - Indicator concepts must have one installed teaching article, `indicators`,
+ 4084|   covering built-in indicators, TTR-backed indicators, feature IDs, and warmup
+ 4085|   `NA`. `ttr-indicators` is the installed TTR adapter article.
+ 4086| - TTR-specific reference facts, including multi-output column names and
+ 4087|   detailed warmup formulas, belong in function help such as `?ledgr_ind_ttr`
+ 4088|   and `?ledgr_ind_ttr_warmup_rules`.
+ 4089| - Indicator documentation should make the adapter boundary explicit: ledgr owns
+ 4090|   feature contracts and execution semantics, while calculation packages such as
+ 4091|   TTR and future adapters supply indicator computations through normal
+ 4092|   `ledgr_indicator` objects.
+ 4093| - README and package help should describe ledgr as a deterministic backtesting
+ 4094|   core that connects to the R finance ecosystem through adapters. This
+ 4095|   positioning must not claim unshipped adapters or frame ledgr as replacing
+ 4096|   existing finance packages.
+ 4097| - Help pages must not present pkgdown-only background articles as installed
+ 4098|   vignettes.
+ 4099| - Visible vignette code must not depend on hidden setup helpers. Prefer
+ 4100|   exported helpers such as `ledgr_utc()` or show local helpers before first
+ 4101|   visible use.
+ 4102| - Installed documentation must not expose stale retired article paths such as
+ 4103|   `ttr-and-adapter-indicators`; pkgdown redirects may retain the retired path.
+ 4104| - Teach strict native windows, provider arithmetic, restart and threshold
+ 4105|   effects, minimum inputs, version and name refusals and the custom window
+ 4106|   route. Date the TTR examples and distinguish version at resolution from
+ 4107|   installed versions at registration. Stored inspection uses the record,
+ 4108|   never a new provider call or classification pass.
+ 4109| - Indicator teaching distinguishes bounded and history-dependent definitions,
+ 4110|   distinguishes period, `stable_after` readiness, validity and convergence, and cites the
+ 4111|   measured gap-recovery ranges as evidence instead of promising convergence.
+ 4112|   It states that declared-session preparation runs sampled causality and
+ 4113|   `fn`/`series_fn` checks, that a passing check is not a proof of causality,
+ 4114|   and identifies which checks also apply on a bar-native clock.
+==== _pkgdown.yml L85-L92 (file has 273 lines)
+   85|       philosophy, and the case for an R-native systematic-trading stack.
+   86|     contents:
+   87|       - research-to-production
+   88|       - articles/why-r
+   89| redirects:
+   90|   - ["articles/ttr-and-adapter-indicators.html", "articles/ttr-indicators.html"]
+   91| 
+   92| reference:
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L1864-L1886 (file has 4628 lines)
+ 1864| - **Review the teaching and navigation.** For each proposed article,
+ 1865|   ask which research question it answers, which mistake it helps prevent,
+ 1866|   what readers can verify and how they could apply it to their own data.
+ 1867|   Use [WS11 findings](#ws11-inspection-reporting) to decide whether readers
+ 1868|   starting from symptoms such as a missing trade or an all-`NA` indicator
+ 1869|   need a troubleshooting index or can find the answer through existing
+ 1870|   links. Record the reasoning in R2 and check the chosen routes in WS12.
+ 1871| 
+ 1872| <a id="ws12-inspection-reporting"></a>
+ 1873| 
+ 1874| **Teach inspection through the research examples.** Use the
+ 1875| [WS11 findings](#ws11-inspection-reporting) and the final public API.
+ 1876| Show the ordinary console view first. Follow a material warning or
+ 1877| surprising result to its explanation, then extract the underlying values
+ 1878| for analysis. Include a reopened run and a filtered candidate table.
+ 1879| Execute the advertised calls and check their return values, rendered
+ 1880| output and help links. Keep specialist detail in focused examples and
+ 1881| reference help. Check the path in the maintainer's cold read.
+ 1882| Teach the reusable overview, four focused reads and explicit printing in
+ 1883| functions and loops. Show the guarded lookup from execution to decision,
+ 1884| window and carry limits, comparison qualifiers, session discovery,
+ 1885| preparation and the explicit grid read. Explain what sharing discloses,
+ 1886| including settings for candidates never selected.
+==== inst/design/rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md L138-L155 (file has 386 lines)
+  138| ### 3.4 Explain a missing purchase
+  139| 
+  140| Keep `ledgr_run_explain(bt, instrument_id, ts_utc)` keyed to decision time, with every existing row, field and default.
+  141| 
+  142| - **Attempt time.** Add nullable UTC `execution_ts_utc` before `execution_outcome`. The linked execution rows are already in the filtered decode ([window](../../../R/diagnostic-decoder.R#L720-L723)), so the column costs no read.
+  143| - **Minimum evidence for the association.** Count the execution rows per decision time for the instrument among the rows already decoded. Exactly one publishes its time. None gives a missing time under the `no_action` default. More than one refuses with `ledgr_run_explanation_unavailable`, as duplicate intent already does ([refusal](../../../R/availability-results.R#L744-L749)). The check governs all four execution-derived columns, because one index feeds them ([lookup](../../../R/availability-results.R#L801-L806)) and today's `match()` silently takes the first row.
+  144| - **Why no invariant proof is required first.** Uniqueness is not established by reading. The fold emits execution rows from a rejection carrier and a fill carrier ([emission](../../../R/fold-loop.R#L1002-L1021)), and the physical table keys on sequence alone ([schema](../../../R/db-schema-current.R#L332-L345)). The refusal makes publication safe either way. The cut adds one witness over repeated attempts, a stop session and a carried window boundary, the cases the [count contract](../contracts.md#L3403-L3411) names.
+  145| - **Conditional escalation.** If a supported run yields two execution rows for one decision, the one-row-per-decision return is in question. Bring that case to the maintainer.
+  146| - **Print.** A tibble subclass with a compact print. Named column selection keeps working ([caller](../../../vignettes/experiment-store.qmd#L475-L479)).
+  147| - **Reverse lookup.** No argument. Teach the guarded form, since plain equality returns the two missing rows as well ([probe](../../../dev/spikes/inspection_reporting/probe_findings.md)).
+  148| 
+  149| ```r
+  150| at <- why$execution_ts_utc
+  151| why[!is.na(at) & at == t, ]
+  152| ```
+  153| 
+  154| - **Recording pulse.** It stays a fills field ([contract](../contracts.md#L3427-L3436)). Trace integrity holds a physical row's recording time equal to its decision time ([check](../../../R/diagnostic-decoder.R#L363-L364)).
+  155| - **Other leg.** An explanation covers one instrument. Teach the portfolio rows at one decision time for the sale that funded a blocked purchase ([Q7](../../../dev/audit/ws11a/round2.md#L76-L80)).
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L3947-L3955 (file has 4628 lines)
+ 3947| ### Revision 49, 2026-12-23
+ 3948| 
+ 3949| **Stage E · Package introduction.** Use an understated description
+ 3950| without a slogan. Let the [recorded decision](#ws12-portability) show
+ 3951| what the reader can verify. Apply this direction in the existing
+ 3952| [R2 review](../rfc/README.md#documentation-review) and WS12 cold read.
+ 3953| The wording is illustrative. Keep the planned example, checks and
+ 3954| [publication boundaries](#revision-44). This adds no cut, release gate
+ 3955| or marketing deliverable.
+==== dev/spikes/documentation_roles/response/evidence.csv L1-L34 (file has 34 lines)
+    1| "mode","check","result"
+    2| "archive","installed_version","0.3.0"
+    3| "archive","installed_guides","26"
+    4| "archive","quickstart","TRUE TRUE"
+    5| "archive","strategy-authoring-tools","TRUE TRUE"
+    6| "archive","indicators","TRUE TRUE"
+    7| "archive","ttr-indicators","TRUE TRUE"
+    8| "archive","walk-forward","TRUE TRUE"
+    9| "archive","package_help_build_directions","FALSE"
+   10| "archive","tarball_site_only_source","TRUE"
+   11| "novig","installed_version","0.3.0"
+   12| "novig","installed_guides","0"
+   13| "novig","quickstart","FALSE FALSE"
+   14| "novig","strategy-authoring-tools","FALSE FALSE"
+   15| "novig","indicators","FALSE FALSE"
+   16| "novig","ttr-indicators","FALSE FALSE"
+   17| "novig","walk-forward","FALSE FALSE"
+   18| "novig","package_help_build_directions","FALSE"
+   19| "novig","tarball_site_only_source","TRUE"
+   20| "readme","knit_has_discovery","FALSE"
+   21| "readme","tracked_render_has_discovery","TRUE"
+   22| "handoff","readonly_attribute_set","TRUE"
+   23| "handoff","readonly_open_class","duckdb_error"
+   24| "handoff","requested_target","9"
+   25| "handoff","explanation_quantity","0"
+   26| "handoff","resulting_position","0"
+   27| "handoff","completion_status","DONE"
+   28| "handoff","received_fill","AAA SELL 10 10"
+   29| "handoff","assignment_prints","TRUE"
+   30| "handoff","summary_has_what","FALSE"
+   31| "handoff","received_claim","TRUE"
+   32| "handoff","wrong_reason","FALSE"
+   33| "handoff","wrong_fill","FALSE"
+   34| "handoff","received_bytes_unchanged","TRUE"
+==== inst/design/rfc/rfc_snapshot_portability_v0_2_3_synthesis.md L25-L47 (file has 389 lines)
+   25| ## 1. Guarantees for v0.3.0
+   26| 
+   27| The five guarantees below implement the accepted P1–P4 decisions.
+   28| 
+   29| - **G1. The file is the source.** A closed current-format file with a sealed snapshot alone or with many
+   30|   experiments supports inspection with a compatible ledgr build. Embedded runs use only that file for
+   31|   research evidence. No reader opens, tests or normalises the author's old path after a move or rename.
+   32| - **G2. Rows are bound before they count.** Each run records the snapshot ID and rule-5 root it used. Before a
+   33|   snapshot row affects an answer, ledgr establishes that the rows about to be read sit in the run's bound
+   34|   source, carry that root and are proven in this process. Otherwise the operation refuses with a named condition.
+   35| - **G3. Reads follow their actual inputs.** With an external source unavailable, reads that need only run evidence still
+   36|   work. Reads that need snapshot rows refuse. Nothing substitutes a typed missing value, a same-ID local
+   37|   snapshot or a file found elsewhere.
+   38| - **G4. Recovery uses verified rows.** An explicit recovery write happens only after a fresh complete proof of
+   39|   the bound source, computed from those same rows. A refusal leaves stored results unchanged.
+   40| - **G5. Discovery reports the record.** Run list and info show the registered root, the source kind and a
+   41|   per-run mismatch flag. Inspection executes no user code and writes no persistent evidence.
+   42| 
+   43| **Limits.** No certification of a whole file, its completeness, safety or redistribution rights. No
+   44| guarantee of ledger or config authenticity against a coherent rewrite, or detection of out-of-band edits
+   45| after proof on ordinary reads. Older stores refuse. The promise excludes R objects saved from the author's
+   46| session, such as walk-forward result locators (`R/walk-forward-inspection.R:333-341`), and relocation,
+   47| search or rebinding of external sources.
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L1942-L1966 (file has 4628 lines)
+ 1942| - **Experiment Store.** Before copying, show how to inventory what travels
+ 1943|   using existing public readers. Distinguish a snapshot alone from a file
+ 1944|   with runs, source, helpers, notes and other studies. Explain what the
+ 1945|   inventory cannot establish. Teach a separate file per shareable project,
+ 1946|   rights to redistribute the data, backing up a closed store and using a
+ 1947|   compatible version. Archiving a run does not remove it. Investigate a
+ 1948|   missing disclosure before proposing a new summary API. Add a run to the
+ 1949|   copy and verify isolation. Show how to create a fresh snapshot after a
+ 1950|   data update and rerun an explicit recipe. Explain why changed history and
+ 1951|   an extended period can both change the result.
+ 1952| - **Authoring and reproducibility.** Show a trusted local script, explicit
+ 1953|   helper declaration, reuse and inspection of the version that ran. In a
+ 1954|   separate advanced example teach a small personal package, qualified
+ 1955|   functions, tests, installation and version or source preservation.
+ 1956|   Explain what ledgr records, which dependencies the reader supplies and
+ 1957|   when code executes. Link both routes from the article index.
+ 1958| - **Launch copy.** Align NEWS and the draft GitHub Release with this example.
+ 1959|   Say what a stored decision establishes and what remains unknown, including
+ 1960|   author intent and investment merit. Avoid claims of universal replay,
+ 1961|   arbitrary R support, safe execution of others' code, indefinite archives,
+ 1962|   selective sharing, shared services or automatic dependency restoration.
+ 1963| 
+ 1964| For the maintainer's cold read, start at the homepage. Find both outcomes,
+ 1965| explain them from the copy and identify what would be disclosed and what
+ 1966| is needed for a rerun.
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L2066-L2082 (file has 4628 lines)
+ 2066| <a id="ws13-portability"></a>
+ 2067| 
+ 2068| **Verify the product claims.** Rehearse on another supported machine
+ 2069| with a clean session, installed candidate, closed public example and
+ 2070| rendered instructions. An independent agent may perform this check.
+ 2071| Without the sender's paths, scripts or R session, verify the inputs, locate
+ 2072| the run and explain both the fill and missed purchase before any execution.
+ 2073| Inspect the declared helpers. Discover the walk-forward session, read its
+ 2074| comparison and explicit grid, and inspect run preparation without research
+ 2075| dependencies. Check unchanged bytes, released connections and no callbacks
+ 2076| or repairs. Then explicitly rerun the trusted example
+ 2077| with its stated dependencies and add a separate run. Compare identity,
+ 2078| trade evidence and source isolation with [WS11](#ws11-portability).
+ 2079| Check the README, built homepage, installed guides, NEWS and draft GitHub
+ 2080| Release against that demonstration. Record the outcome with the existing
+ 2081| candidate evidence. A failed handoff returns to its owning cut before
+ 2082| certification. Publish only through the approved release process.
+==== inst/design/rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md L56-L95 (file has 386 lines)
+   56| ### 3.1 One overview, four focused reads
+   57| 
+   58| **Signature.** Accept seed v2's method signature.
+   59| 
+   60| ```r
+   61| summary.ledgr_backtest(object, metrics = "standard", metric_context = NULL,
+   62|                        risk_free_rate = NULL, ..., what = "overview")
+   63| ```
+   64| 
+   65| `what` follows `...`, so R matches it by exact name only. A misspelt or abbreviated name lands in the dots, and an empty-dots check refuses it, as [`as_tibble()`](../../../R/backtest-results.R#L1202-L1203) already does. Refuse a `what` that is not one string among `overview`, `completion`, `valuation`, `actions` and `sizing`. The classed error lists the choices and fires before any connection opens.
+   66| 
+   67| **Metric arguments on a focused call.** Every call keeps the [standard-only rule](../../../R/backtest-results.R#L186-L199). A `metrics` value other than `"standard"` refuses with the existing `ledgr_invalid_args` before focused dispatch and before any connection opens. `metrics` is the second formal, so `summary(bt, "bogus", what = "actions")` binds it by position and never reaches the dots check. Today that refusal fires inside the metric computation, which a focused read does not enter. A focused call also refuses a non-NULL `metric_context` or `risk_free_rate`. The forwarded defaults pass, meaning `"standard"`, `NULL` and `NULL`, by name or by position. This replaces seed v2's rule that refuses any supplied metric argument, including a default. That rule needs `missing()`, which makes the outcome depend on call form and breaks a wrapper that forwards defaults, while protecting nothing.
+   68| 
+   69| **Overview value.** `summary(bt)` returns a visible named list of class `ledgr_backtest_summary`. Assignment prints nothing. Its print method performs no I/O and returns its input invisibly. The list holds exactly what today's report reads ([report](../../../R/backtest-results.R#L850-L958)), plus `run_id`.
+   70| 
+   71| - `metrics` is the value [`ledgr_compute_metrics()`](../../../R/backtest-results.R#L425-L449) returns for the same arguments, with `metric_context` as the context actually used.
+   72| - `withheld` and `withheld_reason` repeat the two metric attributes as fields. They are `character(0)` and `NA_character_` when nothing is withheld. Assignment keeps the attributes. Subsetting with `m[1]` and flattening with `unlist(m)` drop them ([probe](../../../dev/spikes/inspection_reporting/probe_findings.md)), and that loss is the reason for the fields.
+   73| - `completion`, `valuation`, `actions` and `sizing` are the focused values below.
+   74| - `schedule`, `warmup`, `execution_timing`, `quantity_step` and `off_session_bars` keep today's applicability.
+   75| 
+   76| Seed v2's separate `scope` record is not adopted. Status, both windows and the comparison limit already live in `completion`, and a second copy would need a second producer.
+   77| 
+   78| **Focused reads.** Each returns the value itself and dispatches before the overview's hold and before any connection.
+   79| 
+   80| | `what` | Producer and retained boundary | Export retired under D1 |
+   81| | --- | --- | --- |
+   82| | `"completion"` | [Completion details](../../../R/availability-results.R#L161-L185). The snapshot is proven only when a completion row exists. | `ledgr_run_completion()` |
+   83| | `"valuation"` | [Valuation](../../../R/valuation-summary.R#L53-L68). The inapplicable answer returns before a connection opens. | `ledgr_valuation_summary()` |
+   84| | `"actions"` | [Corporate actions](../../../R/corporate-action-results.R#L432-L462). Needs the proven snapshot. | `ledgr_corporate_action_summary()` |
+   85| | `"sizing"` | [Sizing evidence](../../../R/sizing-evidence.R#L158-L212). Needs the proven snapshot for currency. | None |
+   86| 
+   87| - `identical(summary(bt, what = k), s[[k]])` holds for each `k`, live and reopened, including class, order and missingness.
+   88| - A focused read keeps every refusal of its own route and never retries through the overview. It can succeed where the overview refuses.
+   89| - The three value classes and their field documentation stay as reference topics linked from the method page. Existing pointers are retargeted ([run list help](../../../R/run-store.R#L865), [summary help](../../../R/backtest-results.R#L786-L800)).
+   90| - The public `con` argument leaves with the two exports. The [corruption test](../../../tests/testthat/test-result-reads-and-explanations.R#L479-L481) keeps its supplied-connection assertion on the internal producer and asserts the same refusal through the public call.
+   91| - Sizing is an unclassed list today ([value](../../../R/sizing-evidence.R#L135-L156)). It gets a class and reuses the existing internal printer.
+   92| 
+   93| **What stays.** `ledgr_compute_metrics()` keeps its local evidence boundary ([contract](../contracts.md#L3328-L3340)), so `s$metrics` is no substitute where the snapshot is unavailable. The seven result tables, `tibble::as_tibble()`, `ledgr_run_fills()`, both promotion readers, sweep review and the panel projections stay. `print(bt)` still reads on every autoprint ([reads](../../../R/backtest-results.R#L659-L673)) and gains no read.
+   94| 
+   95| **Caller cost.** A call below top level stops printing. A pattern search found 96 mentions of the three exports in 28 files under `R/`, `tests/` and `vignettes/`, definitions and help included. The response counted 95 `summary(` sites in 30 files across all classes. Both are upper bounds. Each site is converted in the same cut, with explicit `print()` where output matters.
+==== inst/design/rfc/rfc_snapshot_portability_v0_2_3_synthesis.md L175-L183 (file has 389 lines)
+  175| ### 3.4 What a reader may learn (P2, P4, seed v2 question 2) [D]
+  176| 
+  177| | Class | Operations | Requirement | External source absent |
+  178| | --- | --- | --- | --- |
+  179| | Discovery | Run list, run info | Report local agreement as evidence. Compare row and config ID and root, plus the local sealed header for embedded runs. No external contact or market row proof. | Works. A consistent external record has a typed missing flag. |
+  180| | Durable results | Ledger, equity, returns, metrics, bar-native fills and trades | Record agreement. Embedded reopen also checks the header. | Works. |
+  181| | Snapshot dependent | Calendar alignment, diagnostic decoding, explanations, detailed completion with diagnostics, availability, valuation, corporate-action and warmup summaries using snapshot rows, backtest print and summary, `INCOMPLETE` open | Binding plus proof with the expected root. | Refuses by name. |
+  182| 
+  183| **Discovery needs no additional stored projection.** Existing completion and valuation fields have run-side inputs.
+==== inst/design/rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md L185-L192 (file has 386 lines)
+  185| **`ledgr_run_preparation(snapshot, run_id)`.** One row per prepared definition. The name `ledgr_run_features()` is rejected, because the package already tells users that features are pulse-time values ([refusal](../../../R/backtest-results.R#L1369-L1373)).
+  186| 
+  187| - Recorded columns come from `run_features`: `run_id`, `feature_id`, `kind`, `history_class`, `input_carry` and `required_fields` as an ordered character vector ([writer](../../../R/run-resume.R#L4-L16)).
+  188| - Parameters, output, period, readiness, fingerprint and resolution version join from the stored definition by concrete ID ([definitions](../../../R/backtest-config.R#L244-L283)). Registration versions come from provenance.
+  189| - Help labels each column with its source. A custom provider claim stays unverified. Preparation proves neither consultation nor motive ([recorded sources](../../../dev/feature_parity/evidence/ldg3390/README.md#L121-L128)).
+  190| - **Three answers.** No declared definitions and no rows is a proven empty set and returns typed zero rows. Declared definitions with no rows on a run that never reached preparation is classed unavailable. Declared definitions with missing rows on a terminal run is an integrity refusal. Rows are written in the attempt transaction before the first pulse ([write](../../../R/run-resume.R#L47-L56)) and only when definitions exist ([runner](../../../R/backtest-runner.R#L531-L546)).
+  191| - **Conditional escalation.** If run status and the stored config cannot separate these states on some route, report unavailable there. A stored marker is new storage and goes to the maintainer.
+  192| - Run info links to this reader and does not load it.
+==== inst/design/rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md L117-L133 (file has 147 lines)
+  117| **Decision.** Add `ledgr_results(bt, "reconciliation")` with matching
+  118| `as_tibble` access. Preserve the chronological diagnostics row, keys,
+  119| time, outcome and all other evidence. The six amounts and basis belong
+  120| only in the new result, joined by run and diagnostic sequence. A researcher
+  121| inspecting cash can read it directly. Cross-stage analysis takes an explicit
+  122| join. Accept this cost over sparse columns or one R record per pulse.
+  123| A hidden attribute would lose the association when a user subsets the trace.
+  124| One selector avoids another dedicated export. Keep the existing physical
+  125| sequence owner and candidate retention rules. No second stored copy,
+  126| new identity input, inferred posting or strategy replay.
+  127| 
+  128| **Related decisions.** Use `ledgr_walk_forward_grid(snapshot, session_id)`
+  129| with the ordered native columns and bounded display in Section 6. Land the
+  130| explanation's attempt time, native feature evidence, source and class together
+  131| at native cut 2. Keep the comparison eager for WS11a and carry the
+  132| recommended summary, condition and table names into its specification. Preserve both by-ID
+  133| readers pending WS11b. [Revision 58](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-58)
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L2028-L2035 (file has 4628 lines)
+ 2028|   - In Portfolio Targets, use one starting book with cash, a holding
+ 2029|     to keep and holdings to resize or sell. Show the resulting share targets
+ 2030|     for a full rebalance, a rebalance around a named holding and an adjustment
+ 2031|     to selected positions. Hold the weights and `invest_fraction` fixed while
+ 2032|     comparing `total_equity` and `remaining_equity`. Show that a name in both
+ 2033|     `keep` and `weights` refuses, including a zero weight. Prefer a named
+ 2034|     `weights` intermediate in the first example. Teach index-leaver policy
+ 2035|     on the actual membership change in Survivorship Bias.
+==== inst/design/rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md L157-L174 (file has 386 lines)
+  157| ### 3.5 See who reached the test
+  158| 
+  159| Add `wf$candidate_comparison` to live and reopened results beside `folds`, `scores`, `selected` and `degradation`. `summary(wf)` is rejected, since the result already holds its values ([object](../../../R/walk-forward-inspection.R#L54-L77)).
+  160| 
+  161| - **Rows.** One per recorded training candidate per fold at the session's selection metric. A session without a recorded metric keeps its candidates with missing scores and a labelled missing criterion. No metric is substituted.
+  162| - **Columns.** Session, fold, label, key, both fingerprints, training status and score, selection flag, source and source fold, selection score, and for the selected row the test key, status, score and run ID. Under [Section 3.2](#32-what-a-short-display-must-retain) each row also carries its qualifiers as columns, taken from the session, fold and score rows already loaded. These are the recorded criterion, typed missing where the session records none, and the fold's train and test bounds and opening policy. Role-qualified names keep train and test scope apart. Each score has a state column, described under States. The five valuation flags sit beside the training evaluation on every row and beside the test evaluation on the selected row. A `DONE` evaluation that is frozen or rests on an assumed terminal value still ranks, and its flags must travel beside the ranking ([contract](../contracts.md#contract-promotion-selection-status)). The [score projection](../../../R/valuation-summary.R#L505-L535) already supplies the flags where recorded, and an unrecorded flag stays typed missing. Use the session and both parameter fingerprints to look up settings in the grid on demand. Parameter payloads stay out of this table.
+  163| - **Join.** Within session and fold, match `selected_candidate_key` on the train side. Score rows carry no run ID ([schema](../../../R/db-schema-current.R#L214-L229)), so the test side is the fold's test rows, and `test_run_id` only locates the run. Labels, grid position and keys across windows prove nothing. The score key cannot enforce agreement between a fold's train and test rows, and snapshot proof does not authenticate experiment rows. The refusal below checks those links.
+  164| - **Refusal.** This restores [seed v2's refusal](rfc_inspection_reporting_api_v0_2_3_seed_v2.md#L224-L234) of ambiguous or missing required links, which the first text of this section narrowed to a second test key. A fold with more than one test key, or more than one row per metric, is damaged evidence. So is a missing or contradictory required link. The first four items below are pending rules and nothing in them is built. The last two describe today's writer and readers.
+  165|   - **Recorded test.** A fold that holds any test score row requires its selected training evaluation, exactly one test evaluation and its linked run, whatever the fold status. All three must name the same effective pair of parameter fingerprints. The [writer](../../../R/walk-forward.R#L552-L581) carries both hashes from the selected training row into the test role, and the run records its own pair ([config](../../../R/backtest-config.R#L289-L294)). This covers `DONE` and `PARTIAL` folds and a `FAILED` fold whose test ran. Revision 2 limited the agreement to status `DONE` or `PARTIAL` and missed that last case.
+  166|   - **Finished selection.** A fold with status `DONE` or `PARTIAL` and source `train` or `previous` must hold all three. A missing test evaluation or run refuses there, as revision 2 required.
+  167|   - **Reads.** Strict reads refuse such a fold before any comparison, degradation or extraction is built. Strict reads are opening a session, the two by-ID readers and candidate extraction. The check uses the score rows already loaded and one run record for each fold with a recorded test. It needs no grid payload on ordinary reads. Under [D2](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#L44-L55) the run stays the authority for what executed. Revision 2 said linked-run verification already reads every run the check needs. That was wrong. It [reads a run](../../../R/walk-forward-inspection.R#L560-L575) for `DONE` and `PARTIAL` folds only, so the run of a failed fold with a test is a new read. The writer [stops at the first failed fold](../../../R/walk-forward.R#L261-L265), so an intact session adds at most one.
+  168|   - **Legal absence.** Genuine absence stays legal. A [none fold](../../../R/walk-forward.R#L888-L916) runs no test. A fold that failed before selecting records no key. A [failed test invocation](../../../R/walk-forward.R#L735-L747) returns before any test row exists and leaves its selection and an intended run ID with training rows only. That fold stays readable and its run is not required. The run can be recorded as failed ([test](../../../tests/testthat/test-walk-forward-fold-lifecycle.R#L273-L282)), which today's [run reader](../../../R/walk-forward-inspection.R#L520-L525) refuses. A previous fold keeps its current train score and a missing selection score under the [fold rule](../contracts.md#contract-execution-walk-forward-folds).
+  169|   - **Present behavior.** Today none of this is checked. Linked-run verification compares session identities only and skips a `FAILED` fold. [Extraction](../../../R/walk-forward-inspection.R#L173-L203) takes the label from the training rows ([label](../../../R/walk-forward-inspection.R#L226)) and both records from the run ([records](../../../R/walk-forward-inspection.R#L296-L297)). It and [degradation](../../../R/walk-forward-inspection.R#L741-L746) take every test row unchecked, and both adopt the same check. Degradation builds a row for [every fold](../../../R/walk-forward-inspection.R#L731-L754) whatever its status. Extraction refuses a failed fold [on status](../../../R/walk-forward-inspection.R#L163-L171). After the test run returns, a [scoring error](../../../R/walk-forward.R#L924-L949) or an [unusable final equity](../../../R/walk-forward.R#L953-L972) gives a failed test evaluation. The [failed fold](../../../R/walk-forward.R#L788-L807) keeps its test rows, selection time, key and run ID, and the session [persists before the error propagates](../../../R/walk-forward.R#L280-L296). On an incomplete run the same faults give a [`PARTIAL` fold](../../../R/walk-forward.R#L759-L787).
+  170|   - **Observed.** Stage 8 replaced one fold's selected key on a copy with another admitted candidate's valid training key. The verified open and the extraction succeeded and showed that candidate's name beside the other's quantity and held-out score ([F1](rfc_inspection_reporting_api_v0_2_3_final_review.md#f1--a-single-test-key-can-still-give-the-wrong-candidate)). The focused verification then induced a scoring error on the same fixture. The run was `DONE`, the fold and session were `FAILED` and the writer recorded nine failed test rows under one key. With only the selected training key changed on a verified copy, degradation named the other candidate, the strategy fingerprints disagreed and both by-ID readers succeeded ([residual F1](rfc_inspection_reporting_api_v0_2_3_final_review_v2.md#f1--a-failed-fold-can-have-a-finished-test)).
+  171| - **States.** No test, missing score, failed, incomplete, undefined, withheld and zero stay distinct in data and not only in print. Today an absent score row and a present undefined score both read NA through one [lookup](../../../R/walk-forward-inspection.R#L835-L842). The state column beside each score separates a score row that is absent, one that is present with an undefined value and one withheld for incomplete performance under the [completion rule](../contracts.md#contract-persistence-run-discovery). It is derived from the recorded rows, their status and their completion evidence. Where that evidence cannot separate two states the state is unknown and is never guessed. Nothing evaluates an alternative on read.
+  172| - **Eager by default.** Scores hold nine metric rows per evaluation ([audit](../../../dev/audit/ws11a/json/README.md#L45-L51)). For intact [nine-metric evaluations](../../../R/walk-forward.R#L997-L1041) the table therefore has one ninth as many rows as the training score rows already in memory. That row count holds for intact evidence only and establishes no memory bound. Record build time and size once on the cut 2 workload. A deviation to an explicit function needs a maintainer decision.
+  173| - **Sequence.** Ship with or after [native cut 1](rfc_native_representation_v0_2_3_synthesis.md#35-draws-duplicates-and-replay--q4). Until the previous-selection repair lands, a fallback fold can run another candidate's feature settings, and the table would pair a held-out result with a candidate that did not produce it. Teach `wf$degradation` until then.
+  174| - **Labels.** The print names bounds, opening policy, criterion, tie rule and return base. Bounds, opening policy and criterion come from the row's own columns, so a filtered or truncated table still names them. Counts are recomputed on the filtered rows before truncation. The tie rule and return base are fixed package rules stated in help. Per-window returns are never compounded across boundaries ([round 2](../../../dev/audit/ws11a/round2.md#L98-L110)).
+==== vignettes/walk-forward.qmd L128-L147 (file has 467 lines)
+  128| folds
+  129| ```
+  130| 
+  131| Each window also starts its features fresh. A train or test window never
+  132| reads bars from before its own start, so every indicator warms up again
+  133| inside every window: the 20-session slow moving average used below is
+  134| missing for the first 19 sessions of each train and test window, and the
+  135| strategy cannot cross into a position until it exists. Size windows so that
+  136| warmup is a small part of each one: if no candidate trades in a train window,
+  137| the Sharpe ratio used for selection has no finite value and that fold has no
+  138| selection. By default (`no_selection = "previous"`) the fold then runs its
+  139| test window with the candidate most recently selected from training, or runs
+  140| no test window if training has not selected anything yet; each fold's
+  141| `selection_source` says which, and the printed session counts them.
+  142| `no_selection = "fail"` stops the session with
+  143| `ledgr_walk_forward_no_selection` instead. This restart concerns features only; the
+  144| opening-state policy described later concerns positions. Hydrating features
+  145| from earlier history is planned with ledgr's point-in-time history design.
+  146| 
+  147| Plotting the folds makes the core contract easier to see. The blue train
+==== man/ledgr_opening.Rd L10-L20 (file has 42 lines)
+   10| \item{cash}{Finite non-negative cash balance. Zero is valid when explicit
+   11| non-zero opening positions are supplied.}
+   12| 
+   13| \item{date}{Optional opening timestamp or civil Date. It is also the scoring start: runs,
+   14| sweeps, promotion and feature precompute evaluate the strategy and start
+   15| feature state from the first pulse at or after it, so indicators warm up
+   16| again from this date and earlier bars are not read. For an availability-
+   17| aware experiment a Date resolves to the unique declared venue-session
+   18| open and refuses if there is no unique match; POSIXct remains an exact
+   19| instant. \code{NULL}, or an exact instant before the snapshot, starts at the
+   20| snapshot start.}
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L1952-L1957 (file has 4628 lines)
+ 1952| - **Authoring and reproducibility.** Show a trusted local script, explicit
+ 1953|   helper declaration, reuse and inspection of the version that ran. In a
+ 1954|   separate advanced example teach a small personal package, qualified
+ 1955|   functions, tests, installation and version or source preservation.
+ 1956|   Explain what ledgr records, which dependencies the reader supplies and
+ 1957|   when code executes. Link both routes from the article index.
+==== DESCRIPTION L30-L54 (file has 58 lines)
+   30| LinkingTo:
+   31|     cpp11
+   32| Suggests: 
+   33|     brio,
+   34|     covr,
+   35|     dplyr,
+   36|     ggplot2,
+   37|     gridExtra,
+   38|     knitr,
+   39|     microbenchmark,
+   40|     mirai (>= 2.5.1),
+   41|     nanotime,
+   42|     PerformanceAnalytics,
+   43|     pbo,
+   44|     pkgload,
+   45|     qlcal,
+   46|     quadprog,
+   47|     quarto,
+   48|     rmarkdown,
+   49|     testthat (>= 3.0.0),
+   50|     tidyr,
+   51|     TTR,
+   52|     withr,
+   53|     quantmod,
+   54|     xts,
+==== tools/check-readme-example.R L37-L55 (file has 104 lines)
+   37| message("Installing ledgr into temporary library for README check: ", check_lib)
+   38| install_status <- system2(
+   39|   file.path(R.home("bin"), "R"),
+   40|   c("CMD", "INSTALL", "-l", shQuote(check_lib), ".")
+   41| )
+   42| if (!identical(install_status, 0L)) {
+   43|   stop("Temporary package installation failed.", call. = FALSE)
+   44| }
+   45| 
+   46| readme <- file.path(repo_root, "README.Rmd")
+   47| if (!file.exists(readme)) {
+   48|   stop("README.Rmd not found.", call. = FALSE)
+   49| }
+   50| 
+   51| env <- new.env(parent = globalenv())
+   52| output <- tempfile("README-", fileext = ".md")
+   53| 
+   54| message("Executing README.Rmd chunks under installed-package semantics.")
+   55| knitr::knit(input = readme, output = output, quiet = TRUE, envir = env)
+==== README.Rmd L9-L23 (file has 247 lines)
+    9| ```{r}
+   10| #| label: setup
+   11| #| include: false
+   12| 
+   13| knitr::opts_chunk$set(
+   14|   collapse = TRUE,
+   15|   comment = "#>",
+   16|   fig.path = "man/figures/README-",
+   17|   out.width = "100%"
+   18| )
+   19| options(width = 90)
+   20| options(cli.unicode = FALSE)
+   21| if (file.exists("DESCRIPTION") && requireNamespace("pkgload", quietly = TRUE)) {
+   22|   pkgload::load_all(".", quiet = TRUE)
+   23| }
+==== dev/spikes/documentation_roles/probe_findings.md L15-L50 (file has 69 lines)
+   15| ## Findings
+   16| 
+   17| 1. **The advertised install has no offline guides.** The README installs with
+   18|    `pak::pak("blechturm/ledgr")`. pak's own help says "By default vignettes are not built".
+   19|    On the no-vignette install `vignette(package = "ledgr")` is empty and all 42 help-page
+   20|    references to installed articles resolve to nothing. `?ledgr` gives no route to build or
+   21|    obtain the guides ([novig](evidence/novig/discovery.csv)).
+   22| 2. **An archive with vignettes works but is heavy.** All 26 guides install, the two background
+   23|    articles stay out, and all 42 help references resolve ([archive](evidence/archive/discovery.csv)).
+   24|    The source archive grows from 2.2 MB to 11.2 MB. Each self-contained Quarto page is
+   25|    1.1–2.6 MB, mostly fixed theme and script overhead, 30.7 MB uncompressed in all.
+   26|    Installed size follows the number of guides, not their length.
+   27| 3. **Checkout renders execute the source tree.** Every executable article and the README hide a
+   28|    setup chunk that calls `pkgload::load_all()` when `DESCRIPTION` is in `.` or `..`.
+   29|    Knitting `README.Rmd` from the root with the installed archive first on the library path
+   30|    left ledgr loaded from the worktree as a development package ([readme](evidence/readme_source.csv)).
+   31|    `tools/check-readme-example.R` runs that way, so its "installed-package semantics" check does
+   32|    not test the installed package. By reading, R CMD build and pkgdown render from the same
+   33|    directory layout; that was not instrumented.
+   34| 4. **The contracted README discovery line exists only in the render.** Commit `e18b290e`
+   35|    hand-edited `README.md` to add `system.file("doc", package = "ledgr")`. `README.Rmd` never
+   36|    had it, and a fresh render omits it, so re-knitting fails `test-documentation-discovery.R`.
+   37|    `README.Rmd` also changed after the last render (`3a6dc7de` after `29188f87`).
+   38| 5. **Six articles depend on hidden state.** Each article's visible, evaluated chunks ran in a
+   39|    fresh `--vanilla` process in an empty directory against the installed archive
+   40|    ([articles](evidence/articles.csv), about 100 s for all). 20 of 26 and the README succeed.
+   41|    Causal History and Minimum Variance need the hidden `snapshot_path`. Selection Integrity needs
+   42|    a hidden `objective_sweep`. Strategy Authoring Tools reads a file a hidden chunk writes.
+   43|    Corporate-Action Cash hides `library(ledgr)`. Adapter Authoring sources a helper located
+   44|    through `knitr::current_input()` and fails outside knitr even with all chunks. No visible
+   45|    chunk called an unexported function.
+   46| 6. **Values detect a wrong explanation; text does not.** A two-instrument rotation sells 10 AAA
+   47|    at $10 and is refused 9 BBB after BBB opens at $12 ($108 against $101)
+   48|    ([verify](evidence/verify.csv)). Assertions on `ledgr_run_explain()` and fills accept the
+   49|    true claim and reject a planted wrong reason and a planted wrong instrument. A search for
+   50|    `insufficient_cash` in `print(bt)` supports the wrong-instrument claim equally. In the
+==== inst/design/rfc/README.md L170-L190 (file has 596 lines)
+  170| | <a id="external-indicator-obligations"></a>Indicator evidence, inspection and catalogue follow-up | **Obligations open** | [Sections 12](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#12-authority-changes) and [16](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#16-later-obligations-and-handoffs), accepted 2026-12-22 | **Trigger:** WS11 inspection audit, WS12 teaching, WS13 or first CRAN preparation, and the v0.3.1 catalogue cut. **Route:** The [WS11 audit](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting) covers discovery and a stored reader. Route new public semantics through [inspection review](#inspection-reporting-api). WS12 teaches the record and limits. WS13 or first CRAN preparation requires a second runtime and real data before a cross-platform claim. At the v0.3.1 catalogue cut retain the WMA split, default new adapters to provider series unless justified and checked at ordinary and minimum periods, and apply the amended property and debug rules. Keep extra production comparisons off pending measurement. |
+  171| | <a id="strategy-reproducibility"></a>Strategy reproducibility and helper admission | **Closed** | [Stage 8 verification](rfc_strategy_reproducibility_v0_2_3_final_review.md), [Accepted synthesis](rfc_strategy_reproducibility_v0_2_3_synthesis.md), [Stage 6 decisions](rfc_strategy_reproducibility_v0_2_3_maintainer_decisions.md), [Seed v2](rfc_strategy_reproducibility_v0_2_3_seed_v2.md), [Stage 4 review](rfc_strategy_reproducibility_v0_2_3_response_review.md), [extended probe](../../../dev/spikes/strategy_reproducibility/response_review_findings.md), [Type 2 response](rfc_strategy_reproducibility_v0_2_3_response.md), [Seed v1](rfc_strategy_reproducibility_v0_2_3_seed.md), [original probe](../../../dev/spikes/strategy_reproducibility/probe_findings.md), [WS85 findings](../ledgr_v0_2_3_spec_packet/ws85_close_review.md), [accepted helper decisions](#strategy-helper-bundles) | The maintainer accepted the response framing, both Stage 6 choices and the initial Stage 8 framing on 2026-12-22. [Focused confirmation](rfc_strategy_reproducibility_v0_2_3_final_review.md#confirmation) returned **PASS** after corrections. The maintainer accepted the focused framing and corrected synthesis on 2026-12-22. [Cut 52](../ledgr_v0_2_3_spec_packet/tickets.yml) owns all obligations. The maintainer accepted patched revision 4 at `016f03b9`. No future RFC is required. [H125](../horizon.md#h125) is speculative. |
+  172| | <a id="test-suite-plain"></a>A plain test suite | **Obligations open** | [Accepted synthesis](rfc_test_suite_plain_v0_2_x_synthesis.md) (2026-12-03), with its [2026-12-04 campaign amendment](rfc_test_suite_plain_v0_2_x_synthesis.md#amendment-maintainer-2026-12-04-one-full-fault-campaign) | **Opened 2026-12-03** at Cut 29's close: about 23,700 lines of test machinery, and every close-time CI failure came from it. **Decided (maintainer):** no time gates; ledgr is the product, not the test suite; brittle patterns (source layout, file bytes, printed numbers, code hashes) go; the test-lanes synthesis is withdrawn. [Type 2 response](rfc_test_suite_plain_v0_2_x_response.md) (Codex, 2026-12-03): prune with selective rewrites; drop claims; no fold observer; keep contracted byte formats, debug parity and platform checks. **Decided (maintainer, 2026-12-03), after the response:** start from scratch. The old suite moves out of `tests/` (a git tag plus `dev/old-tests/`, outside the package and CI) as a read-only reference, never edited or copied; `tests/testthat/` starts empty under rules written first; each topic is written from its contract plus a short list mined deliberately from the old suite (named defects, ticket-sourced cases, defaults and shapes); the pin fixtures move over as data; a pilot of config construction, fold accounting and canonical JSON is read by the maintainer before the rest; the old suite is deleted when the new one detects the fault set. Reason: agents copy what is in the repo, so old tests left in place stay templates. [Synthesis](rfc_test_suite_plain_v0_2_x_synthesis.md) (Codex, with its [brief](rfc_test_suite_plain_v0_2_x_synthesis_brief.md); [Type 1 final review](rfc_test_suite_plain_v0_2_x_final_review.md) PASS_WITH_PATCHES, clean-context Claude, patches applied). **Accepted 2026-12-03 by the maintainer,** with macro plan revision 21. **Section 8 decisions:** coverage keeps the 80 % target as a review item, reported and not enforced; automated source scans retire, rules stay in review; the fold stage-ownership checker moves to `dev/` and runs on demand. **Implemented:** Cut 30 (WS53-WS56, LDG-3300 to LDG-3311) rebuilt the suite and CI, consolidated the verification wording, and removed the archive and campaign tool after the one full campaign. The history and evidence remain; later reviewers may plant targeted faults in scratch copies. Cut 32 (LDG-3326 and LDG-3327) consolidates the agent and RFC evidence instructions and corrects active pointers. [Cut 30 and Cut 32 records](../ledgr_v0_2_3_spec_packet/tickets.yml); **Trigger:** release closeout. **Route:** at release closeout, retire the [bridge row](../decisions.md#plain-test-suite); keep the cut evidence. |
+  173| | <a id="test-lanes"></a>Test lanes that do not grow with features | **Closed** | [Synthesis](rfc_test_lanes_v0_2_x_synthesis.md) (Codex, final-review patches applied; [Type 1 final review](rfc_test_lanes_v0_2_x_final_review.md) PASS_WITH_PATCHES, Claude; [drafted brief](rfc_test_lanes_v0_2_x_synthesis_brief.md)); [Seed v2](rfc_test_lanes_v0_2_x_seed_v2.md) (Claude, 2026-12-02); [response review](rfc_test_lanes_v0_2_x_response_review.md) with the maintainer decisions; [Type 2 response](rfc_test_lanes_v0_2_x_response.md) (Codex; accepted with its [drafted brief](rfc_test_lanes_v0_2_x_response_brief.md)); [seed v1](rfc_test_lanes_v0_2_x_seed.md) | **Withdrawn 2026-12-03 by the maintainer:** it adds lanes, ceilings and control-plane checks; superseded by [a plain test suite](#test-suite-plain); M1 lapsed and no bound was reset at Cut 29's close. **Opened 2026-12-02** during Cut 29 (the fast lane grew from 70.8 s to 306 s locally and is also the CRAN set). **Former decisions:** two memberships (CRAN runs fast), explicit profile failing closed, the local reference ceiling binding with a CI cost report. **M2 decided (2026-12-02):** every cut close runs the whole review profile. **Accepted 2026-12-02** with its drafted briefs. **Historical route only:** revision 19 routed implementation to the governance cut. That route, M1 and the profile-based close rule lapsed with the withdrawal; no open obligation. |
+  174| | <a id="strategy-authoring-api"></a>Strategy authoring API | **Obligations open** | [Accepted synthesis](rfc_strategy_authoring_api_v0_2_3_synthesis.md) (2026-10-28) and its [Section 7](rfc_strategy_authoring_api_v0_2_3_synthesis.md#7-future-obligations-and-downstream-consumers); [final review](rfc_strategy_authoring_api_v0_2_3_final_review.md); [maintainer decisions](rfc_strategy_authoring_api_v0_2_3_decisions.md); [completed Cut 7](../ledgr_v0_2_3_spec_packet/tickets.yml) | Cuts 7 and 9 delivered authoring and inspection. Sizing evidence is available in `R/sizing-evidence.R`. [Cut 44](#asset-precision-tradability) delivered quantity steps and [Cut 45](#portfolio-construction) delivered a decision-local basis. **Trigger:** a proposal promises independent capital, a decision graph, a new cash allocation rule or state storage changes justified by measurement. **Route:** Section 7 requires portfolio ownership before sleeves ([H011](../horizon.md#h011)), a provenance RFC before a general graph ([H010](../horizon.md#h010)), [execution policy](#execution-policy) for cash, and a measured storage RFC for state. [Restart from pulse one](#per-pulse-durable-records) superseded the research checkpoint split. Bound optional [factor evidence](../ledgr_roadmap.md#factor-research) and [score inspection](../ledgr_roadmap.md#external-predictions) to recorded values. Neither authorises a general decision graph. |
+  175| | <a id="release-candidate-ci-evidence"></a>Release candidate, CI gate, and evidence reuse | **Obligations open** | [Accepted synthesis](rfc_release_candidate_ci_evidence_v0_2_3_synthesis.md) (Claude, 2026-10-28); [final review](rfc_release_candidate_ci_evidence_v0_2_3_final_review.md) (Codex); [seed v2](rfc_release_candidate_ci_evidence_v0_2_3_seed_v2.md), [seed v1](rfc_release_candidate_ci_evidence_v0_2_3_seed.md) (Codex); [Type 2 response](rfc_release_candidate_ci_evidence_v0_2_3_response.md) (Claude); [response review](rfc_release_candidate_ci_evidence_v0_2_3_response_review.md) (Codex); [decision bridge](../decisions.md#release-candidate-ci-evidence) | **Trigger:** before the WS13 cut. **Route:** the maintainer resolves the conflict between certification D3 G5's old isolated test profile and G8, D5's fast-profile example and D6's retired profile completeness, coverage threshold and local test budget, and the [plain suite](#test-suite-plain) and [release-gates contract](../contracts.md#contract-verification-release-gates). See the [decision bridge](../decisions.md#release-candidate-ci-evidence); existing minimal-dependency and platform checks stay. Cut 32 routes the conflict without choosing the certification gates. The v0.3.0 WS13 implementation cut, after that amendment, resolves synthesis Section 7 and registers Section 5 before coding. **Obligations:** amend the release-gates contract sentence on tag validity; replace the playbook's release order and green definition; split the CI matrix into the certification DAG; add the certification and publication workflows; make pkgdown dispatch-only; M4 minimum-environment manifest and the nightly G3 lane; the `release_evidence` ticket convention; the minimal ruleset and protected publication environment; always-ask agent rules for release commands; one rehearsal before the v0.3.0 publication cut. |
+  176| | <a id="documentation-roles-pin-reset"></a>Documentation roles and pin reset | **Active** | [v0.2.2 teaching and reference audit](../audits/v0_2_2_teaching_reference_audit.md) (agent audit, not reviewed); [Documentation Contract](../contracts.md#documentation-contract) | **Opened 2026-10-28** with v0.2.3 Cut 1, as its trigger required ([cut decision (4)](../ledgr_v0_2_3_spec_packet/tickets.yml)); that cut carries no ticket for it. **Next stage:** a Type 2 seed for page placement and checks under [Diátaxis in WS12](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-documentation-and-debt-r2-m1-m5-m7-h5b-u1-m6) on the current v0.3.0 tree. **Trigger:** first cut of the release after v0.2.2 (maintainer, 2026-10-06; deferred because v0.2.2 is already large). **Route:** a Type 2 decision on the [proposed destinations](#r2-article-map) and the pin types each role may carry, amending the Documentation Contract and settling the `ttr-indicators` contradiction (audit TR-1); then direct tickets for the audit's TR-2 to TR-6. Keep executing articles and the claim-boundary pins. Use the [R2 review questions](#documentation-review) and [revision 44](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44) for publication boundaries. |
+  177| | <a id="persisted-data-execution-placement"></a>Persisted-data execution placement and DuckDB boundary | **Due** | [Next-release theme](../ledgr_roadmap.md#next-release); [exact verification spike](../spikes/fact_integrity_verification_spike/closeout.md); [membership-resolution spike](../spikes/duckdb_membership_resolution_spike/closeout.md); [rule-3 retrieval-memory evidence](../../../dev/bench/v0_2_2_snapshot_hash_rule3/evidence/ldg3019/summary.md) | **Due 2026-10-27:** the trigger fired with v0.2.2, and the placement decision remains in v0.3.0 under [WS9](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc). **Trigger (original):** after v0.2.2 and before any broad migration of hashing, fact resolution, validation, data preparation or result projection into DuckDB. **Route:** a focused RFC must bind R/DuckDB placement criteria and parity, identity and fallback gates before subsystem migration. Its inputs include the rule-3 close-review finding that whole-process verification peak grows about 125 MB per million bars at DuckDB retrieval rather than in the fixed-block R encoder. |
+  178| | <a id="shorting-leverage-contract"></a>Shorting and leverage contract | **Obligations open** | [Strategy-authoring helpers: Future obligations](rfc_strategy_authoring_helpers_v0_1_8_x_synthesis.md#future-obligations-recorded) | **Trigger:** Palomar constraint expansion or any release claims short, leveraged, hedged or market-neutral helper semantics. **Route:** a dedicated shorting/leverage RFC before the owning ticket cut. Address gross and net exposures and financing. [Joint allocation and internal crossing](../horizon.md#h011) also require [ownership across mandates](#strategy-authoring-api). |
+  179| | <a id="cross-asset-accounting-events"></a>Cross-asset accounting-critical events and non-spot accounting | **Obligations open** | [Asset availability Section 16](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#16-future-obligations-recorded); [cost API Section 14](rfc_public_transaction_cost_model_api_v0_1_9_x_synthesis.md#14-future-obligations-recorded); [typed-accounting synthesis Section 9](rfc_typed_accounting_event_boundary_v0_2_3_synthesis.md#9-future-obligations-and-speculative-deferrals) | **Trigger:** crypto, futures, margin, FX or derivatives work needs interest, borrow, funding, settlement or another accounting-critical event or source. **Route:** a focused cross-asset accounting RFC adds explicit typed fields and vocabulary entries and resets the current store schema; it coordinates with instrument and cost policy and does not add generic metadata. |
+  180| | <a id="spot-crypto-readiness"></a>Spot-crypto readiness | **Obligations open** | [Three-stage closeout](../../../dev/spikes/crypto-readiness/closeout.md) integrated at `7a4a1025`; [roadmap commitment](../ledgr_roadmap.md#existing-commitments-carried-forward) and [original note](../horizon.md#h084) | The CMC/crypto2 point-in-time top-100 exercise supersedes the smaller BTC/EUR and ETH/EUR prerequisite. Cut 20 covered only fractional-dust consistency, default metric-calendar disclosure and asset-neutral result wording. Cut 44 completed [WS10 precision](#asset-precision-tradability) and the private daily long-only spot replay. **Trigger:** the core v0.3.0 release ships. **Route:** keep the adapter, downloader and proof private in v0.3.0. Make no headline crypto claim and publish no provider rows. After v0.3.0 the separate `ledgr.crypto2` packet owns the [public adapter and survivorship-bias-aware study](../ledgr_roadmap.md#existing-commitments-carried-forward). Apply the [C10 companion guidance](../ledgr_roadmap.md#companion-boundary) to version support, installation and the shared example. The core release can ship independently. |
+  181| | <a id="asset-precision-tradability"></a>Cross-asset price precision and tradability | **Closed** | [Accepted synthesis](rfc_asset_precision_tradability_v0_2_3_synthesis.md) (2026-12-11); [Type 1 final review](rfc_asset_precision_tradability_v0_2_3_final_review.md) (PASS after focused confirmation); [maintainer decisions](rfc_asset_precision_tradability_v0_2_3_maintainer_decisions.md); [seed v2](rfc_asset_precision_tradability_v0_2_3_seed_v2.md); [Type 2 response](rfc_asset_precision_tradability_v0_2_3_response.md); [Windows probes](../../../dev/spikes/ws10-precision/probe_findings.md); [rounding and cash-cap spikes](../../../dev/spikes/ws10-precision/rounding_findings.md) | **Implemented by Cut 44 ([tickets](../ledgr_v0_2_3_spec_packet/tickets.yml), [evidence](../../../dev/bench/v0_2_3_cut44_precision/README.md); closed 2026-12-19):** exact OHLC and fill prices (workstream 73), and per-instrument steps through `1e-7` with the represented fractional `add_value` cap (workstream 74, LDG-3348 to LDG-3350); whole-unit sizing and volume are unchanged. Discharged there: the private final-core crypto replay (LDG-3351, PASS on the final kernel after the lot fix LDG-3353; adapter and data stay private), the paired timing record (LDG-3352, every whole-unit cell within its frozen bound) and the private count of decision (16) (no stored price changed). Added by the cut: a whole close takes every lot and leaves the position exactly zero (LDG-3353). Parked, not owed: [fixed-point quantities](../horizon.md#2026-12-19-execution-fixed-point-quantities). The sizing basis and the affordability decision stay with their own rows. |
+  182| | <a id="tax-accounting"></a>Jurisdictional tax accounting and after-tax returns | **Parked** | [Cross-Asset Accounting Critical Events](../research/Cross-Asset-Accounting-Critical-Events.md); [Original evidence question](../horizon.md#h025) | The [spot proof](#spot-crypto-readiness) ran. Revisit when evidence for the relevant [accounting events](#cross-asset-accounting-events) can distinguish recorded facts from jurisdictional policy, tax lots and reporting. |
+  183| | <a id="benchmark-methodology"></a>Peer benchmark suite and external claim prerequisites | **Obligations open** | [Accepted synthesis](rfc_peer_benchmark_suite_v0_2_3_synthesis.md) (maintainer, 2026-10-28), [Section 5](rfc_peer_benchmark_suite_v0_2_3_synthesis.md#5-open-questions-promoted-to-the-bounded-cuts) and [Section 6](rfc_peer_benchmark_suite_v0_2_3_synthesis.md#6-future-obligations-and-routes); [Amendment 1](rfc_peer_benchmark_suite_v0_2_3_synthesis.md#peer-suite-amendment-1) (fresh peer harness, independent A0); [Type 1 final review](rfc_peer_benchmark_suite_v0_2_3_final_review.md) (Codex, PASS focused round 2; FR1-FR3 closed); [seed v2](rfc_peer_benchmark_suite_v0_2_3_seed_v2.md); [response review](rfc_peer_benchmark_suite_v0_2_3_response_review.md); [executed probe](../../../dev/spikes/peer_suite_response/probe_findings.md); [accepted macro plan WS3](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws3-peer-benchmark-suite-x4-full-scope) | **Completed C1 prerequisite:** [cut 2](../ledgr_v0_2_3_spec_packet/tickets.yml) closed on 2026-10-30 after both independent workstream reviews were accepted. The immutable dense oracle is `cbf25359`; the accepted descriptive [current-tree record](../../../dev/bench/peer_benchmark/records/20261030-current-tree/) is not a later ratio arm or public speed claim. **Trigger:** v0.3.0 integration for internal measurements, then the post-release peer study before external claims. **Route:** [Revision 32](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-32) retains internal parity, performance and worker measurements in WS3 and WS9 for v0.3.0. The external suite and publication move together after v0.3.0. Apply these prerequisites to any [public comparison](../ledgr_roadmap.md#research-series), including blog posts. Publication never gates a package release. [Revision 35](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35) (maintainer, 2026-12-21) places the peer study in the public repository `blechturm/ledgr-bench` and adds one recorded, non-gating PMwR slice under WS3 in v0.3.0; the other obligations below stay here until transferred or explicitly dropped. **Deferred obligations:** full-suite reruns after WS4 and WS8; WS5's labelled flat-ctx recipe migration; each peer's reproducible provisioning and informative native row with a named release-gate owner; complete accepted results and reproducible self-contained Quarto render before external claims; benchmark-manual update with the first cut changing clocks/labels. C1 semantic decisions and WS9a memory baselines remain with their cuts. Peer environments and report work are not added C1 prerequisites. The final WS3 replacement cut retires the old peer driver only after coverage and consumer review, preserving historical records and A0. Obligations remain here until owned by a cut or explicitly dropped by the maintainer. |
+  184| | <a id="multi-asset-trade-definitions"></a>Multi-asset trade definitions | **Parked** | [Research index](../research/README.md) | Open with the non-spot accounting arc, before cross-asset trade statistics are claimed. |
+  185| | <a id="portfolio-construction"></a>Portfolio construction: optional sizing basis (WS10 / U2) | **Closed** | [Type 1 final review](rfc_portfolio_construction_v0_2_3_final_review.md) (Claude Fable 5, 2026-12-06, PASS; link patch applied); [Decision synthesis](rfc_portfolio_construction_v0_2_3_synthesis.md) (accepted by the maintainer, 2026-12-06); [Seed v2](rfc_portfolio_construction_v0_2_3_seed_v2.md) (Codex, 2026-12-06); [maintainer decisions M1-M3](rfc_portfolio_construction_v0_2_3_maintainer_decisions.md) (accepted 2026-12-06); [Response review](rfc_portfolio_construction_v0_2_3_response_review.md) (Codex, 2026-12-06, RESPONSE_ACCEPTED_AFTER_PATCHES); [Type 2 response](rfc_portfolio_construction_v0_2_3_response.md) (Claude Fable 5, 2026-12-05, ACCEPT_WITH_CHANGES); [Seed v1](rfc_portfolio_construction_v0_2_3_seed.md) (Codex, 2026-12-05); [strategy API D3](rfc_strategy_authoring_api_v0_2_3_synthesis.md#d3-two-ctx-first-target-verbs-with-visible-book-policy); [research UX brief](../ledgr_v0_2_2_spec_packet/research_strategy_ux_brief.md); [eight methods and Momento](../ledgr_v0_2_2_spec_packet/portfolio_method_ux_exercises.md); [five exercised strategies](../../../dev/spikes/portfolio-sizing-basis/probe.R); [NMOF probe](../../../dev/spikes/nmof-probe/probe_findings.md) | **Implemented by Cut 45 ([tickets](../ledgr_v0_2_3_spec_packet/tickets.yml), [evidence](../../../dev/bench/v0_2_3_cut45_sizing_basis/README.md); closed 2026-12-19):** synthesis Sections 2 and 3 as `ledgr_adjust_basis()` and `ledgr_target_adjust(basis = )` on one resolver shared with both bare verbs, which are unchanged; the Section 4 evidence is registered in workstream 75 and the [spec-cut questions](rfc_portfolio_construction_v0_2_3_synthesis.md#6-open-questions-promoted-to-spec-cut) are answered by the cut's decisions (3), (4), (9) and (10). Section 7's routes (sleeves, shorting, precision, cash shortfall, rebalance-with-keep, allocation diagnostics, learned policies, incremental sessions) stay with their records. [Accepted decision bridge](../decisions.md#portfolio-construction). **Trigger fired 2026-10-27:** public historical projection shipped. **Scope set 2026-12-05:** one optional decision-local budget/current-weights basis for selective adjustment, without a new optimizer, rebalance policy, or execution path. The historical held-estimate-exclusion and leaver-default questions (WS44 and Cut 17 decision 19) are inputs, not authority to change those defaults in this cycle. The [v0.3.3 allocation example](rfc_portfolio_construction_v0_2_3_synthesis.md#factor-allocation) reuses Cut 45 under the [factor panel route](#feature-data-projection-follow-ups). Broader sleeves, constraint relaxation and learned policies remain separate. |
+  186| | <a id="snapshot-portability"></a>Self-contained snapshots and source integrity | **Obligations open** | [Accepted synthesis revision 2](rfc_snapshot_portability_v0_2_3_synthesis.md), [Type 1 final review](rfc_snapshot_portability_v0_2_3_final_review.md), [Seed v2](rfc_snapshot_portability_v0_2_3_seed_v2.md), [accepted P1–P4](rfc_snapshot_portability_v0_2_3_maintainer_decisions.md), [stage 4 review](rfc_snapshot_portability_v0_2_3_response_review.md), [Type 2 response](rfc_snapshot_portability_v0_2_3_response.md) (Claude Fable 5.2, `ACCEPT_WITH_CHANGES`), [seed v1](rfc_snapshot_portability_v0_2_3_seed.md), [probe](../../../dev/spikes/snapshot_portability/probe_findings.md), [review checks](../../../dev/spikes/snapshot_portability/response_review_probe.R), [WS11 controls](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-portability) | **Cycle closed 2026-12-21.** The maintainer accepted both framings and revision 2 after `PASS_AFTER_PATCHES` and F1–F5. **Trigger:** v0.3.0 WS11, before claiming portability. **Route:** [Cut 51](../ledgr_v0_2_3_spec_packet/tickets.yml) consolidates [Sections 1 and 3](../decisions.md#snapshot-portability) and [Sections 6–8](rfc_snapshot_portability_v0_2_3_synthesis.md#6-evidence-owed-before-the-claim-o) including the four verification amendments. Keep the combined pre-freeze check, WS12 teaching and WS13 independent handoff with their owners. |
+  187| | <a id="run-evidence-authenticity"></a>Run-evidence authenticity | **Obligations open** | [Portable experiments, Section 9 item 1](rfc_snapshot_portability_v0_2_3_synthesis.md#run-evidence-authenticity), accepted 2026-12-21 | **Trigger:** a release commits to authenticating the ledger, config or results, or to making changes to them detectable. **Route:** a separate RFC before making that claim. Snapshot verification alone does not establish run authenticity. Keep that limit in the documentation. Outside v0.3.0. |
+  188| | <a id="public-external-sources"></a>Public external sources | **Obligations open** | [Portable experiments, Section 9 item 2](rfc_snapshot_portability_v0_2_3_synthesis.md#public-external-sources), accepted 2026-12-21 | **Trigger:** a release proposes a public API to bind, relocate or rebind an external snapshot source. **Route:** a separate RFC before introducing the API. Internal split-store support and moving an embedded file remain within WS11. No public external-source API in v0.3.0. |
+  189| | <a id="strategy-helper-bundles"></a>Declared user strategy-helper bundles | **Closed** | [Independent verification](rfc_strategy_helper_bundles_v0_2_3_final_review_v2.md), [Synthesis revision 2](rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md), [Supplementary decisions](rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions_v2.md), [Focused Type 2 response](rfc_strategy_helper_bundles_v0_2_3_response_v3.md), [Stage 8 review](rfc_strategy_helper_bundles_v0_2_3_final_review.md), [Historical synthesis draft](rfc_strategy_helper_bundles_v0_2_3_synthesis.md), [Stage 6 decisions](rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md), [Type 2 response to the v2 summary](rfc_strategy_helper_bundles_v0_2_3_response_v2.md), [Seed v2](rfc_strategy_helper_bundles_v0_2_3_seed_v2.md), [Stage 4 review](rfc_strategy_helper_bundles_v0_2_3_response_review.md), [extended probe](../../../dev/spikes/strategy_helpers/response_review_findings.md), [Type 2 response](rfc_strategy_helper_bundles_v0_2_3_response.md), [Seed v1](rfc_strategy_helper_bundles_v0_2_3_seed.md), [executed probe](../../../dev/spikes/strategy_helpers/probe_findings.md), [Release commitment](../ledgr_roadmap.md#reusable-r-functions), [WS11 U3 and R4](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-helpers), [research UX brief](../ledgr_v0_2_2_spec_packet/research_strategy_ux_brief.md), [deferred dependency contract](../ledgr_v0_1_7_2_spec_packet/ledgr_strategy_spec.md#10-sweep-dependency-contract), [preflight contract](../contracts.md#contract-strategy-reproducibility) | **Trigger fired 2026-10-27** with v0.2.2. **Committed to v0.3.0 on 2026-12-21.** The maintainer accepted the review framing on 2026-12-21. The maintainer accepted one readable source block for inspection on 2026-12-21. The maintainer accepted the [first charter review](../../../dev/spikes/strategy_helpers/charter_review.md) framing. The maintainer accepted [charter revision 2](../../../dev/spikes/strategy_helpers/charter_v2.md) and its [focused re-review](../../../dev/spikes/strategy_helpers/charter_v2_review.md) framing on 2026-12-21. The [composition spike](../../../dev/spikes/strategy_helpers/composition/README.md) was green for the transition pair. The maintainer accepted the [independent execution review](../../../dev/spikes/strategy_helpers/composition/review.md) framing on 2026-12-21. The maintainer settled the product choices on 2026-12-21. The additional response used a summary only. The synthesis used repository evidence. Stage 8 returned `NEEDS_TYPE_2`. The maintainer accepted the focused response framing and D7–D9 on 2026-12-21. Fresh Claude and Codex sessions produced revision 2 and its verification. **PASS_AFTER_PATCHES**. The maintainer accepted the framing, corrected revision 2 and [U1–U3](rfc_strategy_helper_bundles_v0_2_3_synthesis_v2.md#helper-decisions-u1-u3) on 2026-12-22. The cycle is closed. [Cut 52](../ledgr_v0_2_3_spec_packet/tickets.yml) was accepted for v0.3.0 on 2026-12-22. No later RFC is required by this decision. **Separate correctness evidence.** WS86 and WS89 verified [MASK-1](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-mask-1) with and without composition. | The [reproducibility decision](rfc_strategy_reproducibility_v0_2_3_synthesis.md#5-supersession-map) supersedes parts of revision 2.
+  190| | <a id="native-representation"></a>Native representation, experiment identity and provenance | **Obligations open** | [Session grids, 2026-12-22](rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids), [Revision 4, Section 3](rfc_native_representation_v0_2_3_synthesis.md#3-decisions), [proof](rfc_native_representation_v0_2_3_synthesis.md#7-proof-obligations), [version map](rfc_native_representation_v0_2_3_synthesis.md#8-contracts-and-versions-to-amend) and [Section 10](rfc_native_representation_v0_2_3_synthesis.md#10-future-obligations-and-horizon), accepted 2026-12-22 | At [v0.3.0 spec cuts](../ledgr_v0_2_3_spec_packet/macro_plan.md#representation-order) Cut 54 closed identity and PARAM-1. Experiment records come next, then snapshot and dependency removal. Include the grid owner in the relation probe. At the second cut deliver one complete effective grid per session, explicit access and copied-file proof under [D2](../decisions.md#walk-forward-grid). [Inspection Section 3.3](rfc_inspection_reporting_api_v0_2_3_synthesis.md#33-native-result-fields) settled the public field names on 2026-12-22. Prove parity at each cut. Return disproportionate third-cut snapshot probe costs to the maintainer before changing scope (D7). At the start of [first-CRAN compatibility work](../rfc_cycle.md#pre-cran-compatibility-policy), settle pinned R bytes versus a ledgr-owned grammar in that policy before release. [Decision index](../decisions.md#native-representation). |
+==== inst/design/rfc/README.md L324-L410 (file has 596 lines)
+  324|   Keep core help and essential tutorials usable from an installed package
+  325|   without a browser, credentials or a visit to an external site.
+  326| - **Which page owns the answer?** Assign each page a primary job. Tutorials
+  327|   teach a workflow, how-to guides solve a task, concepts explain why and
+  328|   help specifies behaviour. Keep design rationale in the design records.
+  329|   Consider pkgdown-only articles for optional depth. Map each retired topic
+  330|   to its replacement and check installed paths, rendered links and anchors.
+  331|   Keep one executable source per example and regenerate rendered copies.
+  332| - **What ships offline?** Start with roughly 8–12 essential installed
+  333|   guides as a review estimate. Follow the workflow and all contractual
+  334|   links even if that changes the count. There is no quota or cap.
+  335|   Check the source archive separately from what R installs. For site-only
+  336|   depth under `vignettes/articles/`, verify exclusion in `.Rbuildignore`.
+  337|   Review the cost of Markdown twins here. Keep the current generation
+  338|   and freshness checks until an explicit change is agreed.
+  339| - **Which installation did the reader use?** Outside the checkout, in
+  340|   clean sessions without `pkgload::load_all()`, try the advertised paths.
+  341|   For an archive built with vignettes check `vignette(package = "ledgr")`,
+  342|   named lookups and `system.file("doc", "quickstart.html", package = "ledgr")`.
+  343|   Inspect actual content and links from Rscript. For a GitHub installation
+  344|   without built guides, check `?ledgr` and directions to a build with
+  345|   vignettes. Distinguish these routes in README and help. Describe a CRAN
+  346|   route only when available.
+  347| - **What would a broken example look like?** Recount the audit's checks.
+  348|   Exercise the installed candidate in a clean session. For the portable
+  349|   example, detect a changed fill or wrong reason for the missed purchase
+  350|   after reopening. Try a deliberately wrong expectation to check detection.
+  351|   For how-to guides, check the task result. For explanations, check
+  352|   the example that distinguishes the competing interpretations.
+  353|   For reference, verify the documented rules against the public API.
+  354|   Move normative assertions to reference and behaviour tests before
+  355|   relaxing incidental prose or output pins. Preserve required wording,
+  356|   claim limits and article execution.
+  357| - **Can a reader reproduce a dated result?** For optional external examples,
+  358|   identify the ledgr tag, source revision, dependencies, input vintage and
+  359|   seed where relevant. Label project helpers and optional packages separately
+  360|   from public ledgr calls. Prefer a small redistributable fixture and link
+  361|   to matching help. Frozen output alone cannot establish reproducibility.
+  362|   The [research series](../ledgr_roadmap.md#research-series) can reuse these
+  363|   examples. Its publication and the availability of external sites are
+  364|   outside the release checks.
+  365| 
+  366| <a id="r2-article-map"></a>
+  367| #### R2 working map of article destinations
+  368| 
+  369| At `b23e039` there are 26 top-level Quarto sources and two under
+  370| `vignettes/articles/`. Recheck the list against the frozen API. Each row
+  371| links a source to a proposed reader question, prerequisite, destination,
+  372| help topic and concept to explain or link. **Installed** includes a
+  373| guide in the full offline build. **Site** suggests optional depth on
+  374| pkgdown. **Keep URL** preserves the [essay route](../ledgr_roadmap.md#teaching-scope).
+  375| These are review choices, independent of the page's job. R help owns
+  376| reference throughout. Maintain this table in R2 without a second registry.
+  377| 
+  378| | Current source | Primary job and reader question | Assumes | Proposed destination | Help topic | Related explanation |
+  379| | --- | --- | --- | --- | --- | --- |
+  380| | [quickstart](../../../vignettes/quickstart.qmd) | Tutorial · Why did one purchase fill and another fail? | Installation | Installed · inspect, build and reopen | `ledgr_run_open` | Decision and execution times |
+  381| | [strategy-development](../../../vignettes/strategy-development.qmd) | Tutorial · How do I edit the rule? | Quickstart | Installed · Strategy Basics | `ledgr_strategy_context` | Intent versus execution |
+  382| | [strategy-authoring-tools](../../../vignettes/strategy-authoring-tools.qmd) | Tutorial · How do I size and adjust holdings? | Strategy Basics | Installed · Portfolio Targets, with stateful patterns on site | `ledgr_target_rebalance` | Reserved holdings and budgets |
+  383| | [metrics-and-accounting](../../../vignettes/metrics-and-accounting.qmd) | Tutorial · How do I trace a decision to the ledger? | Portfolio Targets | Installed · Reading a Run | `ledgr_results` | Actual fills and valuation |
+  384| | [data-input-and-snapshots](../../../vignettes/data-input-and-snapshots.qmd) | How-to · How do I seal my own bars? | Quickstart | Installed · data import | `ledgr_snapshot_from_df` | Adjusted prices and units |
+  385| | [indicators](../../../vignettes/indicators.qmd) | How-to · How do I declare and inspect a feature? | Strategy Basics | Installed · include a TTR example | `ledgr_feature_map` | Warmup and history dependence |
+  386| | [ttr-indicators](../../../vignettes/ttr-indicators.qmd) | How-to · How do I use a TTR bundle? | Indicators | Merge example into Indicators after contract change | `ledgr_ind_ttr` | Readiness by output |
+  387| | [custom-indicators](../../../vignettes/custom-indicators.qmd) | How-to · How do I supply a custom calculation? | Indicators | Site · custom features | `ledgr_indicator` | Causality and missing inputs |
+  388| | [causal-history](../../../vignettes/causal-history.qmd) | How-to · How do I read a usable window? | Sealed snapshot | Installed · causal history, then link to PIT inputs | `ledgr_history_frame` | Carried inputs and vintages |
+  389| | [point-in-time-inputs](../../../vignettes/point-in-time-inputs.qmd) | How-to · How do I supply dated facts? | Causal history | Site · PIT preparation, keep essential setup offline | `ledgr_facts` | When a fact becomes knowable |
+  390| | [missing-data-and-sessions](../../../vignettes/missing-data-and-sessions.qmd) | How-to · How do I investigate a missing bar? | Dated facts | Installed · consider combining with causal history | `ledgr_run_explain` | Halts and stale marks |
+  391| | [risk-and-cost](../../../vignettes/risk-and-cost.qmd) | How-to · How do I apply constraints and fees? | Portfolio Targets | Installed · risk and costs | `ledgr_risk_chain` | Intent and execution policy |
+  392| | [execution-semantics](../../../vignettes/execution-semantics.qmd) | Explanation · Why can a target go unfilled? | One run | Reading a Run plus linked explanation | `ledgr_timing_next_open` | Affordability and price basis |
+  393| | [metric-contexts-and-conventions](../../../vignettes/metric-contexts-and-conventions.qmd) | Explanation · Why can the same run give different metrics? | One run | Reading a Run comparison and help | `ledgr_metric_context` | Cadence and annualisation |
+  394| | [research-workflow](../../../vignettes/research-workflow.qmd) | Tutorial · Which step follows a single run? | Quickstart | Route through article index and installed package help | `ledgr_experiment` | Iteration versus evaluation |
+  395| | [sweeps](../../../vignettes/sweeps.qmd) | How-to · How do I compare and promote candidates? | One inspected run | Installed · sweeps | `ledgr_sweep` | Selection bias |
+  396| | [selection-integrity](../../../vignettes/selection-integrity.qmd) | Explanation · Why might the winner disappoint? | Sweeps | Site · link from the installed selection example | `ledgr_dsr` | Multiple trials |
+  397| | [walk-forward](../../../vignettes/walk-forward.qmd) | How-to · How do I evaluate a rule on held-out periods? | Sweeps | Installed · walk-forward | `ledgr_walk_forward` | Dependent folds |
+  398| | [experiment-store](../../../vignettes/experiment-store.qmd) | How-to · How do I copy and reopen the evidence? | One run | Installed · store handoff | `ledgr_run_list` | Whole-file disclosure |
+  399| | [reproducibility](../../../vignettes/reproducibility.qmd) | How-to · How do I repeat this run? | Store handoff | Installed · scripts, link to advanced package example | `ledgr_strategy_preflight` | Captured code and dependencies |
+  400| | [leakage](../../../vignettes/leakage.qmd) | Explanation · How can future data enter a signal? | Indicators | Site · retain prevention advice offline | `ledgr_feature_contract_check` | Limits of causal checks |
+  401| | [minimum-variance](../../../vignettes/minimum-variance.qmd) | Tutorial · How do I turn an estimate into targets? | Causal history and sizing | Site · worked example | `ledgr_align_weights` | Estimation exclusions and sales |
+  402| | [survivorship-bias](../../../vignettes/survivorship-bias.qmd) | Explanation · How can the universe change the result? | Membership data | Site · worked example | `ledgr_facts` | Held leavers and selection bias |
+  403| | [corporate-action-cash](../../../vignettes/corporate-action-cash.qmd) | How-to · How do I check a cash distribution? | Reading a Run | Site · cash events | `ledgr_corporate_action_summary` | Price basis and double counting |
+  404| | [corporate-action-adapter-authoring](../../../vignettes/corporate-action-adapter-authoring.qmd) | How-to · How do I map provider events? | Cash events | Site · adapter authoring | `ledgr_facts` | Event timing |
+  405| | [research-to-production](../../../vignettes/research-to-production.qmd) | Explanation · What does a research run establish? | One run | Keep URL · retain claim limits locally | `ledgr_run_info` | Research and deployment |
+  406| | [articles/who-ledgr-is-for](../../../vignettes/articles/who-ledgr-is-for.qmd) | Explanation · Does ledgr suit my research? | None | Keep URL · summarise on homepage | `ledgr-package` | Supported uses |
+  407| | [articles/why-r](../../../vignettes/articles/why-r.qmd) | Explanation · Why use R here? | None | Keep URL · background | `ledgr-package` | Strategy authoring |
+  408| 
+  409| Review the [discovery paths](../contracts.md#contract-documentation-discovery)
+  410| before renaming files. Prefer a title change when the installed name
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L1556-L1578 (file has 4628 lines)
+ 1556| <a id="readme-execution-checks"></a>
+ 1557| 
+ 1558| **M1 README verification (stage D).** Check the two fixed-basket claims
+ 1559| in [README.Rmd](../../../README.Rmd) against the installed candidate and
+ 1560| the [execution contract](../contracts.md#contract-availability-targets).
+ 1561| Use `ledgr_snapshot_from_df()`, `ledgr_experiment()` and `ledgr_run()`.
+ 1562| Repeat each case with equivalent declared sessions. Start flat with
+ 1563| known cash, one tradable instrument, a valid next open, zero costs and
+ 1564| no risk steps. Return literal named quantities so sizing cannot mask
+ 1565| either result. Show that a funded purchase fills as a control.
+ 1566| 
+ 1567| - Request a new short. Expect `ledgr_short_exposure_unsupported` before
+ 1568|   any fill on that pulse.
+ 1569| - Separately request a purchase costing more than the available cash.
+ 1570|   Expect `no_fill` with `insufficient_cash`, unchanged cash and holdings,
+ 1571|   and the corresponding count in `ledgr_run_completion()`.
+ 1572| 
+ 1573| Record the candidate, inputs, observed error or decision and what can be
+ 1574| reopened for each case. Distinguish a failed run from a rejected fill.
+ 1575| If the prose is stale, correct the source and regenerate
+ 1576| [README.md](../../../README.md). If behaviour conflicts with the contract,
+ 1577| route the defect for review, add regression coverage and repeat the probes
+ 1578| before freeze. Use these results for the stage E site check.
+==== inst/design/release_ci_playbook.md L90-L104 (file has 490 lines)
+   90| 1. Finish the release ticket on the release branch.
+   91| 2. Run the local gates before merge:
+   92|    - the whole suite with debug on before load, as in
+   93|      [running the suite](../../tests/README.md#running-the-suite);
+   94|    - README cold-start under installed-package semantics:
+   95|      `Rscript --vanilla tools/check-readme-example.R`;
+   96|    - `R CMD check --no-manual --no-build-vignettes`;
+   97|    - `Rscript tools/render-vignettes-gfm.R --check --all`, which re-renders
+   98|      every article into a temporary directory and fails if a committed `.md`
+   99|      render is stale; the documentation-contract pins read those renders;
+  100|    - `tools/check-coverage.R` when coverage behavior changed;
+  101|    - pkgdown build when documentation, vignettes, or pkgdown changed.
+  102|    Use release-gate timeouts, not short exploratory command timeouts. Full
+  103|    package tests can legitimately run for more than seven minutes on Windows,
+  104|    and full Quarto/pkgdown documentation renders can exceed two minutes. Start
+==== inst/design/release_ci_playbook.md L203-L216 (file has 490 lines)
+  203| 
+  204| - `inst/design/release_ci_playbook.md` in its source references;
+  205| - a task to read this playbook before running or updating release gates;
+  206| - an explicit local-gate checklist naming:
+  207|   - full package tests;
+  208|   - `Rscript --vanilla tools/check-readme-example.R`;
+  209|   - `R CMD check --no-manual --no-build-vignettes`;
+  210|   - `Rscript tools/render-vignettes-gfm.R --check --all`;
+  211|   - `tools/check-coverage.R` when coverage behavior changed or coverage is part
+  212|     of the release evidence;
+  213|   - pkgdown build when documentation, vignettes, README, examples, or pkgdown
+  214|     references changed;
+  215|   - the local WSL/Ubuntu gate when executable R code, persistence, snapshots,
+  216|     vignettes, pkgdown, file paths, time zones, or CI changed;
+==== inst/design/audits/v0_2_2_teaching_reference_audit.md L185-L258 (file has 292 lines)
+  185| These are proposals only; `tickets.yml` remains the authority.
+  186| 
+  187| **TR-1: Page roles and pin policy.** Type 2, because it sets an evidence boundary and amends a
+  188| contract.
+  189| - *Scope:* Amend the "Documentation Contract" and style guide Section 10. Each page gets one role:
+  190|   teaching, background or reference (Rd).
+  191|   - Teaching pages may carry A, L and N, plus B through the claim registry.
+  192|   - Rd pages may carry B, and R only when it is verified (T).
+  193|   - No page carries C, D or snippet E.
+  194| - *Also in scope:* resolve the `ttr-indicators` contradiction, and list each mixed page's sections
+  195|   to move for per-item sign-off. No prose moves in this ticket.
+  196| - *Acceptance:* A test fails if any `_pkgdown.yml` article entry (lines 28-85) has zero roles or
+  197|   more than one. The contract names every group and which roles may carry it. It no longer
+  198|   contradicts DC:1367.
+  199| - *Depends on:* none.
+  200| 
+  201| **TR-2: Drift gate and regrowth guard.**
+  202| - *Scope:* Make `render-vignettes-gfm.R --check` a named review or release gate. Add a scanner for
+  203|   `expect_*` calls that read `vignettes/` or README text outside the global scanners (images,
+  204|   stray output, LTB-0118, -0125, -0127, -0128, -0060, -0181). Seed a ratchet list with today's
+  205|   sites; the list may only shrink.
+  206| - *Acceptance:* A new article-text match not on the list fails. A chunk edited without
+  207|   re-rendering fails. Growing the list fails.
+  208| - *Depends on:* TR-1.
+  209| 
+  210| **TR-3: Reference homes for behaviour taught only in articles.**
+  211| - *Scope:* Move gap items 1-7 into their owning help pages. Repoint the LTB-0127 home registry
+  212|   (DC:2022-2038) to those pages, and extend its contradiction scan (DC:2039-2066) to `man/*.Rd`.
+  213|   Article glosses are offered for per-item sign-off.
+  214| - *Acceptance:* Each of the 15 home statements is found in exactly one `man/*.Rd`. Deleting one
+  215|   fails LTB-0127. A contradicting phrase in any Rd page fails.
+  216| - *Depends on:* TR-1.
+  217| 
+  218| **TR-4: Reference tables checked against behaviour.** Extends the LTB-0091 pattern.
+  219| - *Scope:*
+  220|   - Every class raised in `R/` is aliased in `ledgr_condition_classes.Rd` or listed on a named
+  221|     internal allowlist.
+  222|   - The reason-code table equals the code's closed vocabulary.
+  223|   - The strict-window matrix moves into an Rd table that AF:581 reads.
+  224|   - Each expression in `strategy-development.qmd:116-131` exists in the Rd surface table, or that
+  225|     table becomes a link (needs sign-off).
+  226| - *Acceptance:* Raising a new class without an alias or allowlist entry fails. Removing a reason
+  227|   code fails. Marking EMA as supported fails.
+  228| - *Depends on:* TR-1; coordinate the matrix move with TR-3.
+  229| 
+  230| **TR-5: Retire teaching-page pins in the point-in-time cluster.**
+  231| - *Scope:* survivorship-bias, missing-data-and-sessions, point-in-time-inputs, both
+  232|   corporate-action articles, data-input-and-snapshots and experiment-store (179 sites).
+  233|   - Delete the C, D and snippet-E pins.
+  234|   - For each C pin, name the behaviour test that covers it in the commit, or add one on
+  235|     `ledgr_demo_pit_inputs`.
+  236|   - Keep A, N, LTB-0181, LTB-0060 and LTB-0073.
+  237|   - The maintainer decides whether the ERD pins (PIT:181-190) are checked against the sealed
+  238|     schema or dropped.
+  239|   - Rewrite LCL-0032, LCL-0059, LCL-0079 and LCL-0080.
+  240| - *Acceptance:* Editing a heading and a sentence of `survivorship-bias.qmd`, then re-rendering,
+  241|   fails no test. Breaking the frozen-worthless bound in `R/` fails a behaviour test. The ratchet
+  242|   list shrinks by exactly the deleted sites.
+  243| - *Depends on:* TR-2 and TR-3.
+  244| 
+  245| **TR-6: Retire the remaining pins and close out.**
+  246| - *Scope:* the strategy, indicator and metric articles, research-to-production, sweeps,
+  247|   risk-and-cost, execution-semantics and the README.
+  248|   - Fold the idiom bans (DC:370, 795, 819) into LTB-0125.
+  249|   - Move the 37 Z pins to `test-project-metadata.R`, or delete them.
+  250|   - Give every surviving DC block an LTB ID and a `claims.yml` entry.
+  251|   - Rewrite LCL-0099, LCL-0101, LCL-0103 and LCL-0116.
+  252| - *Acceptance:* Changing `top_momentum` so its fill count is no longer 136, then re-rendering,
+  253|   fails no documentation assertion (today DC:284 and DC:1651 fail). The ratchet list is empty.
+  254|   Every DC `test_that` carries `[LTB-`. DC reads no DESCRIPTION, NAMESPACE, `.gitignore`, `R/` or
+  255|   `inst/design` file.
+  256| - *Depends on:* TR-2, TR-3 and TR-4.
+  257| 
+  258| ## 5. Risks And Constraints
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L3622-L3671 (file has 4628 lines)
+ 3622| ### Revision 58, 2026-12-22
+ 3623| 
+ 3624| **Stage D · Inspection D3.** The maintainer accepted the
+ 3625| [separate reconciliation decision](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation)
+ 3626| after the [measured escalation](../../../dev/spikes/inspection_cost/observations/notes.md#retained-memory).
+ 3627| Amend revision 57's handoff. Keep revision 56's storage boundaries and
+ 3628| all earlier review records. This decision settles the public projection.
+ 3629| Only [tickets.yml](tickets.yml) sequences implementation after acceptance.
+ 3630| 
+ 3631| **Cut 55 review clarification.** Keep [ascending-key selection](../rfc/rfc_native_representation_v0_2_3_synthesis.md#14-exact-ties-across-candidate-key-versions).
+ 3632| A new key version can select another exactly tied optimum. Prove each
+ 3633| fixed candidate reproduces, isolate any downstream divergence and disclose
+ 3634| the change. No such allowance within one version or for an untied winner.
+ 3635| 
+ 3636| | Target | Disposition | Scope |
+ 3637| | --- | --- | --- |
+ 3638| | Revision 57, before native cut 2 | Resolved | Use `ledgr_walk_forward_grid(snapshot, session_id)` with the six ordered fields and bounded display in [Section 6](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#6-choice-for-the-maintainer). Keep ordinary reads free of grid payload. |
+ 3639| | Native cut 2 | Amended | Project reconciliation separately with the [D3 keys and fields](../rfc/rfc_inspection_reporting_api_v0_2_3_native_fields.md#diagnostic-detail). Retain logical trace rows and candidate retention. Land the explanation class, attempt time and native feature evidence together. Prove integrity, copied-file access and memory on both shapes. |
+ 3640| | WS11a before WS11b | Retained with earlier delivery of the explanation | Keep eager comparison, discovery, preparation, summary dispatch, display and caller audit. Include the new raw result, explanation and grid in that audit. WS12 teaches keys and sharing. WS13 verifies the handoff. |
+ 3641| | [WS9](#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc) | Added observations | Own repeated validation, terminal reads, grid and trace memory, typed binding and completion costs with WS3. No new gate or inherited exception. |
+ 3642| 
+ 3643| <a id="revision-57"></a>
+ 3644| 
+ 3645| ### Revision 57, 2026-12-22
+ 3646| 
+ 3647| **Stage D · Inspection and reporting.** The maintainer accepted
+ 3648| [revision 3](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#3-decisions) and the
+ 3649| [F1-only verification](../rfc/rfc_inspection_reporting_api_v0_2_3_final_review_v3.md).
+ 3650| [Stage 9](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#stage-9-acceptance)
+ 3651| closes design. [Revision 56](#representation-order) still sets the native
+ 3652| boundaries. Cut 54 resolved [PARAM-1](#param-1). Only [tickets.yml](tickets.yml)
+ 3653| sequences a cut.
+ 3654| 
+ 3655| [Section 3.3](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#33-native-result-fields) settles the public names.
+ 3656| Its five rulings govern where the register differs. In particular,
+ 3657| `feature_identity_source` appears only on explanations.
+ 3658| At each native cut prove parity for every moved field in the
+ 3659| [register](../rfc/rfc_inspection_reporting_api_v0_2_3_native_fields.md). Add any newly found path
+ 3660| before removal. Keep internal fields private and preserve missingness,
+ 3661| ordering, types and refusal behavior on live and reopened results.
+ 3662| 
+ 3663| | Trigger | Required work |
+ 3664| | --- | --- |
+ 3665| | Native cut 1 | Repair effective selection including both previous-selection records. Apply D15 to public parameters and promotion evidence. Distinguish `candidate_seed_contract` and `pulse_seed_contract` on both scopes, reproduction keys and promotion evidence. Include the session grid owner in the relation probe. |
+ 3666| | With or after that repair | Deliver `wf$candidate_comparison` with the [row qualifiers and link checks](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#35-see-who-reached-the-test). Any recorded test requires one test evaluation, the selected training evaluation and the linked run to agree on both fingerprints, even after scoring fails. Verify before opening, by-ID reads or extraction expose results. Retain the valid invocation failure with training rows only. Exercise damaged copies too. Measure eager construction at 1,000 candidates. |
+ 3667| | Before native cut 2 freezes layouts | [Revision 58](#revision-58) resolves the memory return, explanation grouping and grid presentation under D3. |
+ 3668| | Native cut 2 | Deliver the typed experiment results and [D2 grid](../rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids) together. Prove explicit access, ordinary reads without grid payload, integrity and copied-file behavior. |
+ 3669| | Native cut 3 | Apply the snapshot names. Resolve the proposed `source_metadata` layout through the D11 adapter probe. |
+ 3670| | WS11a before WS11b | Deliver the overview, four independent reads, bounded displays, the audit of the earlier explanation change, session list and preparation reader. Record callers and live and reopened displays at 80 and 120 columns. Route the fallback prints, `time_in_market` error and warm-up help through direct reviewed work under [Section 3.7](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#37-routes-outside-this-rfc). |
+ 3671| | WS11b, WS12 and WS13 | Settle overlap and naming, teach the workflow and verify the copy under [Section 10](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#10-future-obligations-and-horizon). |
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L1802-L1815 (file has 4628 lines)
+ 1802| - **Amendment (maintainer, 2026-11-02, editorial pass):** the documentation
+ 1803|   accumulated the same sediment as the core and the tests. On 2026-11-02 it
+ 1804|   held 26 vignettes and 2 articles (about 13,500 `.qmd` lines, each with a
+ 1805|   rendered `.md` twin) and 157 help pages for 180 exports. One focused
+ 1806|   editorial pass over the whole documentation runs at the end of the plan,
+ 1807|   after WS11b settles the surviving API and after WS14, before the release
+ 1808|   rehearsal, so every executed article runs against the final core. Its
+ 1809|   input is R2, widened into a rethink of the documentation approach: the R2
+ 1810|   Type 2 decision also decides which pages ledgr keeps and how to route
+ 1811|   background writing under [revision 44](#revision-44).
+ 1812|   The pass works deletion first, reads every kept page as a
+ 1813|   first-time learner, gives each kept page one role and keeps all code
+ 1814|   executed. Cuts before it still teach what they change (rule 7); the pass
+ 1815|   reorganizes and prunes rather than re-teaching each cut.
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L1964-L1979 (file has 4628 lines)
+ 1964| For the maintainer's cold read, start at the homepage. Find both outcomes,
+ 1965| explain them from the copy and identify what would be disclosed and what
+ 1966| is needed for a rerun.
+ 1967| 
+ 1968| - **Cut 52 cold read.** During this editorial pass on the final API, the
+ 1969|   maintainer reads the examples in Strategy Authoring Tools, Reproducibility
+ 1970|   and Experiment Store. Record the sign-off in WS12 before release. This
+ 1971|   replaces the separate LDG-3384 read. Cut 52 retains the technical checks
+ 1972|   and disclosures. WS13 retains independent second-host verification.
+ 1973| - **Dedicated teaching editorial pass (maintainer, 2026-11-27).** WS12 owns
+ 1974|   a continuous first-reader pass through Quickstart, Strategy Basics,
+ 1975|   Strategy Authoring Tools and their handoffs to Causal History, Minimum
+ 1976|   Variance and Survivorship Bias. Apply the existing late editorial timing
+ 1977|   above. Review each page for its teaching job, the order concepts appear,
+ 1978|   and consistency with the final public API. Reconcile outdated API examples
+ 1979|   in the [vignette styleguide](../vignette_styleguide.md) with the final
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L2007-L2016 (file has 4628 lines)
+ 2007|     - Put the TTR example in Indicators and the supported-function catalogue
+ 2008|       in help. Rename The Accounting Model to Reading a Run and bring in the
+ 2009|       target-to-next-open-fill example from How Targets Become Fills and one
+ 2010|       worked metric-convention comparison. Move exact execution rules and
+ 2011|       metric formulas and options into help. Preserve a linked explanation
+ 2012|       of why a target can differ from a fill, including timing, affordability,
+ 2013|       price basis and the failed-sale case above. Explain why a metric can
+ 2014|       change with its context. R2 must resolve the installed TTR requirement
+ 2015|       before the merge. Verify replacement coverage, links and checks before
+ 2016|       retiring each guide. Keep a focused section where a full page adds little.
+==== inst/design/rfc/rfc_documentation_roles_v0_2_3_response.md L96-L180 (file has 287 lines)
+   96| source and rendered links with it. Leave the existing installed path in
+   97| force until the replacement passes the offline task.
+   98| [Indicators contract](../contracts.md#L4080-L4114) ·
+   99| [WS12](../ledgr_v0_2_3_spec_packet/macro_plan.md#L2007-L2016) ·
+  100| [R2 inventory instructions](README.md#L409-L418) ·
+  101| [Current redirect](../../../_pkgdown.yml#L89-L90)
+  102| 
+  103| ## 3. Teach inspection as routes through evidence (Q6)
+  104| 
+  105| **Workflow and promise.** A researcher explains a surprising result or
+  106| inspects an embedded run on a copy. Seed §5 treats discovery, focused
+  107| reads and extraction as rungs of one ladder. It assigns diagnostic
+  108| sequence keys to result tables generally and offers print first even where
+  109| the source needed for print may be unavailable. Its decision table places
+  110| `quantity` next to strategy intent. In the reopened example that field
+  111| is zero while the recorded target is nine. A reader can consequently
+  112| choose the wrong read or report a quantity the strategy never requested.
+  113| [Seed ladder and decision table](rfc_documentation_roles_v0_2_3_seed.md#L146-L197) ·
+  114| [Review evidence](../../../dev/spikes/documentation_roles/response/evidence.csv#L24-L28) ·
+  115| [Portability reader classes](rfc_snapshot_portability_v0_2_3_synthesis.md#L175-L181)
+  116| 
+  117| **Recommendation.** Use two starts. With a healthy run in hand, show the
+  118| ordinary display, follow the warning to the relevant focused value and
+  119| read the explanation or ledger rows. A recipient starts by discovering
+  120| what is present and verifying the required source. Show what discovery
+  121| and durable results can still answer for an unavailable external source
+  122| and what snapshot-dependent reads refuse. Give the main symptom routes
+  123| in `?ledgr` with local topics and first calls. Let Q6's site index carry
+  124| the longer table. In particular, distinguish a missing buy, warm-up,
+  125| an incomplete run and an unavailable source. Teach `s <- summary(bt)`,
+  126| `print(s)` in a function or loop and the four focused values. Describe
+  127| saved-summary printing by its zero-store-read guarantee, without a
+  128| speed claim. Each focused read retains its own source boundary and can
+  129| succeed where the overview refuses.
+  130| [D1 and proof](rfc_inspection_reporting_api_v0_2_3_synthesis.md#L56-L95) ·
+  131| [Proof cases](rfc_inspection_reporting_api_v0_2_3_synthesis.md#L278-L286) ·
+  132| [R2 troubleshooting brief](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1864-L1886)
+  133| 
+  134| Use the instrument and decision time for point lookups. Show target before
+  135| and after risk, attempt time and outcome, fill quantity and price when
+  136| present, and resulting position. Teach guarded reverse lookup on a history
+  137| result with a missing attempt time. Read reconciliation directly for cash
+  138| and exposure. Join it to diagnostics by `run_id` and `diagnostic_seq`
+  139| only when the explanation needs both, and show the sale leg at the same
+  140| decision when it matters. In the feature inspection example, distinguish
+  141| recorded and configured feature identity. When preparation rows are absent,
+  142| show how to distinguish proven empty, unavailable and an integrity refusal.
+  143| Preparation speaks to recorded definitions. Strategy consultation and motive
+  144| remain unknown. Limit the README claim to what the
+  145| record demonstrates about the example, including what was checked on the
+  146| copy. Snapshot proof does not certify the full experiment record.
+  147| [Explanation and reverse lookup](rfc_inspection_reporting_api_v0_2_3_synthesis.md#L138-L155) ·
+  148| [D3 reconciliation](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#L117-L133) ·
+  149| [Preparation](rfc_inspection_reporting_api_v0_2_3_synthesis.md#L185-L192) ·
+  150| [Portability limits](rfc_snapshot_portability_v0_2_3_synthesis.md#L29-L47)
+  151| 
+  152| ## 4. Make filtered comparison testable and keep the research note with the edit (Q7)
+  153| 
+  154| **Workflow and promise.** A researcher edits a rule, compares committed runs,
+  155| then asks what a selection rule achieved out of sample. Seed §5 says to join
+  156| walk-forward by session and both fingerprints and verify a selected row
+  157| against the test run. The instruction fits the grid lookup only. Without a
+  158| fold and role boundary it can attach another fold's test to a repeated
+  159| candidate. A single successful match also leaves readers without an example
+  160| of withheld or unobserved evidence. The worked rule edit and research note
+  161| have to travel together so the reader records what the comparison supports.
+  162| [Seed](rfc_documentation_roles_v0_2_3_seed.md#L157-L162) ·
+  163| [Teaching map and Q7](rfc_documentation_roles_v0_2_3_seed.md#L212-L236) ·
+  164| [Accepted comparison rules](rfc_inspection_reporting_api_v0_2_3_synthesis.md#L157-L174) ·
+  165| [WS12 iteration](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1858-L1863)
+  166| 
+  167| **Recommendation.** Use the package's comparison rows for train/test
+  168| association within a session and fold. Follow `test_run_id` to see what
+  169| actually ran and use session plus both full fingerprints for the explicit
+  170| grid lookup. Filter a worked comparison and show which criterion, bounds,
+  171| opening policy, valuation flags and score states survive. Include an
+  172| admitted setting with no test and a withheld or failed result alongside
+  173| a numeric score, and distinguish missing evidence from zero. Teach the
+  174| whole-file disclosure of unselected settings. Correct both warm-up
+  175| claims via the existing Section 3.7 route and include the WS12 example
+  176| using eligible pre-scoring history, with portfolio carry explained
+  177| separately. For Q7, keep the short explanation and move the hypothesis,
+  178| changed rule, comparison on the same sealed inputs and in-sample limit
+  179| together into Strategy Basics. Link onward to Sweeps and Walk-Forward at
+  180| the point the question changes.
+==== dev/spikes/documentation_roles/evidence/verify.csv L1-L9 (file has 9 lines)
+    1| "check","result"
+    2| "value: BBB refused for insufficient_cash (true claim)",TRUE
+    3| "value: BBB refused for no_price (planted wrong reason)",FALSE
+    4| "value: AAA refused for insufficient_cash (planted wrong instrument)",FALSE
+    5| "text pin on print(bt): supports the true BBB claim",TRUE
+    6| "text pin on print(bt): also supports the planted AAA claim",TRUE
+    7| "text pin on diagnostics print at width 80 finds the reason",FALSE
+    8| "print snapshot: print(bt) identical at width 80 and 120",TRUE
+    9| "value: sale of AAA filled before refused purchase",TRUE
+==== tests/README.md L60-L76 (file has 110 lines)
+   60| - **No reading product source.** Do not parse source, inspect function bodies,
+   61|   probe statements, take namespace censuses or rewrite functions to establish
+   62|   correctness. Calling internal producers directly is fine: test planner, lot
+   63|   and carrier properties there, and integration through run and sweep output.
+   64|   A promise only about where a statement sits is not tested; no general fold
+   65|   observer is added.
+   66| - **Mocks** may provoke a failure at an existing dependency boundary; they
+   67|   never supply the result being asserted. A missing boundary is reported to
+   68|   the maintainer, not built in a test.
+   69| - **Text pins** only where a contract requires them (for example
+   70|   `contract-documentation-terminal-disclosure`).
+   71| - **Skips.** `skip_if_not_installed()` for optional packages. `skip_on_cran()`
+   72|   only for a workload that is genuinely unsuitable there, with the reason
+   73|   beside it; using workers alone does not justify hiding core behaviour. No
+   74|   coverage-instrumentation or blanket platform skips. Skips are reported, and
+   75|   optional cases run in the CI jobs that have the optional packages.
+   76| - **No thresholds.** No test-time, size or coverage limits, confirmation
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L1918-L1949 (file has 4628 lines)
+ 1918| <a id="ws12-portability"></a>
+ 1919| 
+ 1920| **Teach the recorded decision first.** Use one redistributable example
+ 1921| throughout the [portable handoff](../ledgr_roadmap.md#portable-experiments).
+ 1922| The implementing cuts supply working help, examples and NEWS under rule 6.
+ 1923| The editorial pass applies R2 on the final API.
+ 1924| 
+ 1925| - **README and pkgdown homepage.** Follow the package name with a short
+ 1926|   description in ordinary prose. Omit the slogan. For example, “ledgr is
+ 1927|   an R framework for reproducible backtesting and quantitative investment
+ 1928|   research.” State the current scope of daily long-only equities, decisions
+ 1929|   at the close and execution at the next open.
+ 1930| - **First example.** Show what a reader can inspect in one saved DuckDB
+ 1931|   file without rerunning the strategy. Use the same example as Quickstart
+ 1932|   to connect the sealed inputs and requested quantity to a fill or a
+ 1933|   missed purchase. Read the outcome and any refusal reason from the
+ 1934|   reopened run. Link authors and reviewers to the same walkthrough and
+ 1935|   check the rendered links.
+ 1936| - **Quickstart.** First let the reader inspect an existing example without
+ 1937|   running its strategy. What inputs were used? Why did one purchase fill
+ 1938|   and another fail? Show decision and execution times, quantity and price.
+ 1939|   Then construct the backtest. Close the handles, rename and copy the file
+ 1940|   and recover the same answers in a fresh session without the original.
+ 1941|   Keep sweeps and promotion in their own guide.
+ 1942| - **Experiment Store.** Before copying, show how to inventory what travels
+ 1943|   using existing public readers. Distinguish a snapshot alone from a file
+ 1944|   with runs, source, helpers, notes and other studies. Explain what the
+ 1945|   inventory cannot establish. Teach a separate file per shareable project,
+ 1946|   rights to redistribute the data, backing up a closed store and using a
+ 1947|   compatible version. Archiving a run does not remove it. Investigate a
+ 1948|   missing disclosure before proposing a new summary API. Add a run to the
+ 1949|   copy and verify isolation. Show how to create a fresh snapshot after a
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L1992-L2001 (file has 4628 lines)
+ 1992|     - Build one learning path with the same small dataset and strategy.
+ 1993|       Inspect both recorded outcomes before building the run in Quickstart.
+ 1994|       Edit that rule in Strategy Basics and connect the context and parameters
+ 1995|       to desired holdings. Move sizing and intent from Strategy Authoring
+ 1996|       Tools to Portfolio Targets. In Reading a Run trace a target to the next
+ 1997|       open and explain the actual outcome. Then link to comparing candidates,
+ 1998|       promotion, held-out evaluation and handoff. These are learning steps.
+ 1999|       Combine them where useful and make each page runnable on its own.
+ 2000|       Reuse the example for the [research series](../ledgr_roadmap.md#research-series)
+ 2001|       without requiring another strategy, data licence or external project.
+==== inst/design/vignette_styleguide.md L683-L702 (file has 824 lines)
+  683| ---
+  684| 
+  685| ## 12. Reading Flow
+  686| 
+  687| Use one small redistributable dataset and strategy for the WS12 learning path.
+  688| These steps can share pages. Each page must run independently with its
+  689| declared prerequisites. Show the setup the reader needs. Never depend on
+  690| an earlier session, hidden project helpers or a source checkout.
+  691| 
+  692| 1. In Quickstart inspect a saved fill and missed purchase before running
+  693|    the strategy. Build the run and recover both answers from a copy.
+  694| 2. In Strategy Basics edit the visible rule and predict its targets.
+  695| 3. In Portfolio Targets decide what to keep, resize or sell.
+  696| 4. In Reading a Run trace intent through execution to a recorded outcome.
+  697| 5. Compare alternatives in a sweep.
+  698| 6. Promote one candidate and say what the choice establishes.
+  699| 7. Evaluate the selection rule on held-out periods.
+  700| 8. Hand off the closed file, inspect it and identify rerun dependencies.
+  701| 
+  702| Keep explanations easy to reach from the step where a reader needs them.
+==== inst/design/vignette_styleguide.md L13-L20 (file has 824 lines)
+   13| 
+   14| Use Quarto for articles. Keep a single executable source for each example.
+   15| Render the site, installed guides and required Markdown copies from their
+   16| sources. Never maintain a second hand-edited transcript.
+   17| 
+   18| ---
+   19| 
+   20| ## House Rules
+==== inst/design/vignette_styleguide.md L312-L336 (file has 824 lines)
+  312| unless the surrounding scope has already been shown.
+  313| 
+  314| ### Code Clarity
+  315| 
+  316| Vignette code should be as free of visual clutter as possible. Concretely:
+  317| 
+  318| - Use `library(pkg)` in the prerequisites block, then call functions unqualified. Do not write `dplyr::filter(...)`, `tibble::tibble(...)`, or `purrr::map(...)` in vignette code that has already attached the package.
+  319| - Use tidyverse verbs for data-wrangling examples when `dplyr` is attached. Prefer `filter()`, `arrange()`, `select()`, `mutate()`, `slice_head()`, `all_of()`, and `any_of()` over base-R row/column subsetting in user-facing table workflows. ledgr is tidyverse-adjacent; examples should look like readable data analysis, not defensive table plumbing.
+  320| - When an object has too many columns for a readable printed table, prefer `glimpse()` or a purposeful `select()` over letting wrapped output dominate the article. Use `select()` when the exact review columns are the lesson; use `glimpse()` when the object shape is the lesson.
+  321| - Avoid optional-argument boilerplate repeated across every chunk. If every example passes the same value for the same argument, ask whether the default should change rather than teaching users to repeat the boilerplate.
+  322| - Avoid repeated computed expressions when a single intermediate variable would carry the meaning.
+  323| - Avoid nested function calls more than two levels deep unless the nesting is the point of the example.
+  324| 
+  325| The valid exceptions are semantic. Use base R when base R is the subject of the
+  326| lesson, when the object is not tabular, or when preserving an S3 object requires
+  327| avoiding a table verb. Use qualified calls when the qualification is
+  328| semantically meaningful. The strategy preflight tier system uses `pkg::fn()`
+  329| form to distinguish Tier 1 (closed-form), Tier 2 (qualified external call), and
+  330| Tier 3 (unresolved external reference). When teaching tier semantics, the
+  331| qualification is the lesson; preserve it. The same applies to any explanation
+  332| where the qualification itself carries the point.
+  333| 
+  334| If a worked example needs visual clutter to make it work, treat that as a signal that the UX or API is missing something. The clutter is the API asking for a default change, a constructor, or a helper. Record the gap as a horizon item or as a note for the next spec packet; do not solve it by piling boilerplate into the vignette.
+  335| 
+  336| ### Shape-Only Illustrative Snippets
+==== inst/design/vignette_styleguide.md L531-L570 (file has 824 lines)
+  531| Articles should link forward and sideways intentionally.
+  532| 
+  533| ### Canonical Homes
+  534| 
+  535| Give each reader question one home. Link to it from other articles, with
+  536| a one-sentence gloss when needed. The table names existing teaching homes
+  537| until R2 approves their [destinations](rfc/README.md#r2-article-map).
+  538| Update the home and its inbound links together when a move lands.
+  539| 
+  540| | Topic | Home article |
+  541| | --- | --- |
+  542| | Sealed snapshots, snapshot hashes, bars-first input | Importing And Sealing Market Data |
+  543| | The strategy contract: `function(ctx, params)`, full target vectors, `ctx$flat()`, `ctx$hold()`, flat named columns | Strategy Basics |
+  544| | One-pulse testing, the selection-weight-target helper pipeline, share sizing, strategy state | Strategy Authoring Tools |
+  545| | Engine feature IDs, feature maps, aliases, active aliases, warmup, the warmup and zero-trade checklist | Indicators And Features |
+  546| | How to check indicator eligibility for a declared session calendar | Indicators And Features |
+  547| | TTR declarations, bundles, bundle naming, TTR warmup | TTR Indicators And Bundles |
+  548| | Scalar `fn` and `series_fn` indicators, `gap_contract`, R and CSV adapters | Custom Indicators And External Features |
+  549| | Ledger events, fills, trades, equity, metrics | The Accounting Model |
+  550| | Cost models and risk chains | Risk And Cost Execution Policy |
+  551| | The intent model: a strategy states what it wants to hold, and later steps decide what is allowed, when it executes and what it costs, and record the result; what happens to intent that cannot execute | Risk And Cost Execution Policy |
+  552| | Stores, run IDs, labels, reopening, comparing runs | Experiment Store |
+  553| | Reproducibility tiers, strategy preflight, source capture | Reproducibility |
+  554| | The research loop: project layout, iterating on strategy code with committed runs, when a parameter question calls for a sweep, the research note | Research Workflow |
+  555| | Sweeps, candidates, failure rows, promotion, reopening and recovering a promoted run, the compiled-accounting opt-in | Exploratory Sweeps And Candidate Promotion |
+  556| | Look-ahead and leakage, including the `lead(close)` example | Leakage |
+  557| | DSR, PBO/CSCV, MinTRL, business-objective criteria | Selection Integrity |
+  558| | Walk-forward folds and what they establish | Walk-Forward Evaluation |
+  559| | Causal windows, carry and panel readiness | Reading Causal History |
+  560| | Turning estimates into share targets | A Long-Only Minimum-Variance Strategy |
+  561| | Mapping provider records to corporate actions | Authoring A Corporate-Action Adapter |
+  562| | Availability-aware runs and what turns them on | Preparing Point-In-Time Inputs |
+  563| | Session calendars, missing observations, trading status, stale marks, quarantine, `ledgr_run_explain()` and `ledgr_run_completion()` | Missing Data And Session Calendars |
+  564| | The corporate-action lines in a result print | Cash Distributions |
+  565| | Membership, held nonmembers, survivorship | Survivorship Bias And Point-In-Time Universes |
+  566| | Decision and fill clocks, next-open fills, the last-bar no-fill, affordability, the `Fill Timing` summary line | How Targets Become Fills |
+  567| | Annualization and metric contexts | Metric Contexts And Conventions |
+  568| | What ships today versus the roadmap | Design Philosophy: From Research To Production |
+  569| 
+  570| ### Facts That Must Read The Same Everywhere
+==== inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md L1888-L1916 (file has 4628 lines)
+ 1888| <a id="ws12-demo-project"></a>
+ 1889| 
+ 1890| **WS12 spike · First-use demo project.** Can a reader start an example
+ 1891| offline in one call and repeat it without inheriting another run's state?
+ 1892| Follow the [spike protocol](../spike_protocol.md). Probe the installed
+ 1893| package outside the checkout before proposing any helper.
+ 1894| 
+ 1895| - Compare fresh setup with building a template once per R session in
+ 1896|   `tempdir()`. Use the small synthetic teaching case and bundled
+ 1897|   `ledgr_demo_bars` with deterministic recipes. Use the existing snapshot,
+ 1898|   run and sweep paths. Prepare only what the example requests. Opening a
+ 1899|   snapshot must never trigger a strategy or sweep.
+ 1900| - Close the template before copying. Give each example a fresh writable
+ 1901|   copy. Repeat fixed IDs, change one copy and check that the template and
+ 1902|   the next copy retain the original answers. Leave the package library
+ 1903|   and user projects untouched.
+ 1904| - Measure cold preparation through the first useful result and repeat
+ 1905|   use separately, including copy, open and verification costs. Record
+ 1906|   closed DuckDB size, temporary disk use and the impact on the source
+ 1907|   tarball and installed package.
+ 1908| - Show exactly when a recipe executes strategy code. Preparing a run
+ 1909|   locally cannot satisfy the [inspection-first handoff](#ws12-portability).
+ 1910|   Verify the fill and missed purchase from the supplied closed copy in
+ 1911|   a fresh session without the original, regeneration or strategy execution.
+ 1912| 
+ 1913| Keep visible setup if reuse offers little benefit or compromises isolation
+ 1914| or inspection. Record the recommendation for R2. Leave persistent caching
+ 1915| for a demonstrated need and [real market data](../horizon.md#h131) for
+ 1916| later investigation.

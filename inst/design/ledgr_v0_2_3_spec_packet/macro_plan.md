@@ -50,6 +50,7 @@ contract to stage D, inspection, teaching and release evidence.
 representation decision. [Revision 57](#revision-57) routes the accepted
 inspection and reporting design through those boundaries.
 [Revision 58](#revision-58) separates reconciliation and routes reader costs.
+[Revision 59](#revision-59) accepts the R2 documentation decisions.
 
 <a id="pit-scheduling"></a>
 
@@ -435,7 +436,7 @@ freeze still follows stage C.
 | D. Research workflow and public API | After [PARAM-1](#param-1) closed in Cut 54, follow the [representation order](#representation-order) with [inspection revision 3](#revision-57) as [amended](#revision-58). Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). [Cut 52](tickets.yml) closed on [reusable helpers](#ws11-helpers) and the local [Cut 51 handoff](#ws11-portability). See the [performance decisions](#cut-52-speed). [Cut 53](#revision-55) closed indicator correctness and capture. WS11 retains public inspection. Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
 | C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, including [short independent runs](#short-run-costs). Settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
-| E. Documentation and onboarding | Start R2 and roxygen work early. Probe [first-use demo setup](#ws12-demo-project) alongside R2. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
+| E. Documentation and onboarding | Start roxygen work early. [Revision 59](#revision-59) accepts R2 and retires the demo spike. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
 | F. Certification and publication | Prepare WS13 alongside B-D. After integrated evidence and E, rehearse end to end. Reserve the final cut for candidate preparation, certification and maintainer-approved promotion. |
 
 A finding that changes the product returns to its owning cut. Refresh
@@ -1258,6 +1259,10 @@ store can assess discoverability but cannot verify the portability claim.
 
 <a id="ws11-inspection-reporting"></a>
 
+> [Revision 59](#revision-59) adds two candidates for this audit:
+> - `run_id` on every result table, since only `ledger` and `diagnostics` carry it today;
+> - compact settings in the sweep print, consistent with the walk-forward grid.
+
 **WS11a. Package-wide inspection and reporting UX audit.** Extend the
 [surface audit](ws11_surface_audit.md) across the six research tasks.
 Give this audit its own [Type 2 brief](../rfc_cycle.md#review-modes-workstreams-and-routes).
@@ -1816,6 +1821,8 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
 
 <a id="ws12-diataxis"></a>
 
+> [Revision 59](#revision-59) applies the [R2 synthesis](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md) D1 and D5 here. Retire tracked Markdown renders only once the D5 output checks pass on the candidate.
+
 **Diátaxis in the existing editorial pass.** Use the [styleguide](../vignette_styleguide.md#article-roles)
 and [R2 inventory](../rfc/README.md#r2-article-map) to give each page
 one primary reader question. Decide what to keep, combine or move in R2.
@@ -1834,6 +1841,8 @@ cannot repair a broken installed lookup. [R2](../rfc/README.md#documentation-rev
 owns changes to the documentation contract and its tests.
 
 <a id="r2-research-teaching"></a>
+
+> [Revision 59](#revision-59) records the R2 decisions on placement, checks and troubleshooting navigation. The checks below stand and are refined by the [synthesis](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md) D3–D5.
 
 **R2 review and WS12 verification.** In the existing Type 2 review,
 decide where each research lesson belongs and how to check it. Apply
@@ -1887,6 +1896,8 @@ including settings for candidates never selected.
 
 <a id="ws12-demo-project"></a>
 
+> [Revision 59](#revision-59) retires this spike. Quickstart seals the bundled `ledgr_demo_bars` in one visible line, so the question is answered ([M3](../rfc/rfc_documentation_roles_v0_2_3_maintainer_decisions.md#decisions)).
+
 **WS12 spike · First-use demo project.** Can a reader start an example
 offline in one call and repeat it without inheriting another run's state?
 Follow the [spike protocol](../spike_protocol.md). Probe the installed
@@ -1933,6 +1944,7 @@ The editorial pass applies R2 on the final API.
   missed purchase. Read the outcome and any refusal reason from the
   reopened run. Link authors and reviewers to the same walkthrough and
   check the rendered links.
+  > [Revision 59](#revision-59) supersedes this bullet's order. Quickstart runs first on bundled data and Experiment Store teaches receipt ([synthesis D2](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md#d2-run-first-in-quickstart-and-receive-first-in-experiment-store-q1), [M7](../rfc/rfc_documentation_roles_v0_2_3_maintainer_decisions.md#decisions)).
 - **Quickstart.** First let the reader inspect an existing example without
   running its strategy. What inputs were used? Why did one purchase fill
   and another fail? Show decision and execution times, quantity and price.
@@ -1989,6 +2001,7 @@ is needed for a rerun.
       guides. Apply the [R2 review questions](../rfc/README.md#documentation-review)
       to the existing pages. Keep the [three essays](../ledgr_roadmap.md#teaching-scope)
       reachable at their current URLs until each move can be verified.
+    > [Revision 59](#revision-59) supersedes "inspect both recorded outcomes before building" and the placements below with the [synthesis](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md) D1–D2.
     - Build one learning path with the same small dataset and strategy.
       Inspect both recorded outcomes before building the run in Quickstart.
       Edit that rule in Strategy Basics and connect the context and parameters
@@ -3616,6 +3629,37 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-59"></a>
+
+### Revision 59, 2026-12-26
+
+**Stage E · Documentation roles (R2).** The maintainer accepted the
+[R2 synthesis](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md) with
+[M1–M7](../rfc/rfc_documentation_roles_v0_2_3_maintainer_decisions.md) after the
+[Stage 8 review](../rfc/rfc_documentation_roles_v0_2_3_final_review.md) and its patches.
+
+What the synthesis supersedes:
+- The WS12 Quickstart and reading-order passages, the [R2 working map](../rfc/README.md#r2-article-map)
+  and styleguide §12, where they say a recorded example is inspected before one is built.
+  Quickstart runs first; Experiment Store teaches receipt.
+- The old article placements.
+- The R2 direction to exclude `vignettes/articles/` with `.Rbuildignore`. Site-only sources stay
+  in the source archive and are checked as absent from installed guides and `inst/doc`.
+
+The Markdown twin directions and the playbook's freshness steps are replaced once the synthesis D5
+output checks pass on the candidate.
+
+WS11a reviews two candidates:
+- `run_id` on every result table;
+- compact settings in the sweep print, consistent with the walk-forward grid.
+
+purrr joins Suggests in the WS12 cut. The [revision 53 demo spike](#ws12-demo-project) is retired
+because visible setup on bundled data answers its question. The maintainer adopted the R2
+documentation rules in the [styleguide](../vignette_styleguide.md#documentation-rules) on
+2026-12-26, so earlier cuts write to them. Page moves follow at the WS12 cut.
+
+This revision opens no cut and adds no release gate. The contract amendments land with the WS12 cut.
 
 <a id="revision-58"></a>
 

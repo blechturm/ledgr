@@ -1,0 +1,7 @@
+"check","value"
+"pkgload installed","TRUE"
+"ledgr is a pkgload development package after knitting","TRUE"
+"ledgr namespace path","C:/Users/maxth/ledgr-wt/r2-docs"
+"installed archive path","E:/ledgr-tmp/r2-docs/run1/archive/lib/ledgr"
+"fresh README.Rmd render contains system.file(""doc"", package = ""ledgr"")","FALSE"
+"committed README.md contains it","TRUE"

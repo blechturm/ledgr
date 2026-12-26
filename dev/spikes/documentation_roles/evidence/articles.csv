@@ -1,0 +1,34 @@
+"article","variant","chunks","exit","failed_chunk","failed_label","error","seconds"
+"causal-history","visible",20,1,1,"hello-world","object 'snapshot_path' not found",0.5
+"causal-history","all",22,0,0,"","",10
+"corporate-action-adapter-authoring","visible",2,1,1,"fictional-source","could not find function ""fictional_corporate_action_adapter""",0.1
+"corporate-action-adapter-authoring","all",4,1,1,"setup","cannot open the connection",0.5
+"corporate-action-cash","visible",4,1,1,"dividend-data","could not find function ""ledgr_snapshot_from_df""",0.1
+"corporate-action-cash","all",6,0,0,"","",2.4
+"custom-indicators","visible",6,0,0,"","",2.4
+"data-input-and-snapshots","visible",6,0,0,"","",1
+"execution-semantics","visible",8,0,0,"","",3.8
+"experiment-store","visible",16,0,0,"","",5.2
+"indicators","visible",17,0,0,"","",2.3
+"leakage","visible",5,0,0,"","",0.6
+"metric-contexts-and-conventions","visible",9,0,0,"","",2.2
+"metrics-and-accounting","visible",11,0,0,"","",3.9
+"minimum-variance","visible",10,1,1,"open-snapshot","object 'snapshot_path' not found",0.5
+"minimum-variance","all",12,0,0,"","",4.9
+"missing-data-and-sessions","visible",20,0,0,"","",4.7
+"point-in-time-inputs","visible",10,0,0,"","",2.5
+"quickstart","visible",7,0,0,"","",2.4
+"reproducibility","visible",19,0,0,"","",5.8
+"research-to-production","visible",0,0,0,"","",0.1
+"research-workflow","visible",5,0,0,"","",2.6
+"risk-and-cost","visible",10,0,0,"","",2.9
+"selection-integrity","visible",12,1,12,"objective-filter","object 'objective_sweep' not found",0.7
+"selection-integrity","all",15,0,0,"","",1.6
+"strategy-authoring-tools","visible",36,1,26,"declare-rules","cannot open the connection",4.5
+"strategy-authoring-tools","all",40,0,0,"","",6.7
+"strategy-development","visible",15,0,0,"","",2.6
+"survivorship-bias","visible",32,0,0,"","",6.5
+"sweeps","visible",19,0,0,"","",5.4
+"ttr-indicators","visible",13,0,0,"","",1.3
+"walk-forward","visible",9,0,0,"","",4.6
+"README","visible",4,0,0,"","",2.1

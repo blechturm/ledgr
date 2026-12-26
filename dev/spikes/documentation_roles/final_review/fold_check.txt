@@ -1,0 +1,3 @@
+"code_fold","pkgdown","quarto","details_elements","setup_inside_details","setup_code_in_page","setup_executed"
+"true","2.2.1","1.6.42",1,TRUE,TRUE,TRUE
+"false","2.2.1","1.6.42",0,FALSE,TRUE,TRUE

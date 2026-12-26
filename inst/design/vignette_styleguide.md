@@ -1,6 +1,6 @@
 # ledgr Vignette Styleguide
 
-**Status:** Accepted in v0.1.8.5, revised 2026-09-28, 2026-12-22 and 2026-12-23.
+**Status:** Accepted in v0.1.8.5, revised 2026-09-28, 2026-12-22, 2026-12-23 and 2026-12-26.
 **Owner:** Maintainer.
 **Scope:** Installed vignettes and pkgdown articles. Apply the same entry
 path to README and the homepage. Preserve their existing render workflows.
@@ -14,6 +14,51 @@ test changes. A new teaching title alone cannot retire a contracted path.
 Use Quarto for articles. Keep a single executable source for each example.
 Render the site, installed guides and required Markdown copies from their
 sources. Never maintain a second hand-edited transcript.
+
+**R2, 2026-12-26.** The maintainer accepted the [R2 synthesis](rfc/rfc_documentation_roles_v0_2_3_synthesis.md) with
+[M1–M7](rfc/rfc_documentation_roles_v0_2_3_maintainer_decisions.md) ([macro revision 59](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-59)).
+The Documentation Rules below apply to every page and help topic from now on. Page
+placement moves and the Documentation Contract amendments land with the WS12 cut.
+Tracked Markdown renders stay until the synthesis D5 output checks pass on the candidate.
+
+---
+
+## Documentation Rules
+
+These rules come from [R2](rfc/rfc_documentation_roles_v0_2_3_synthesis.md) and govern every article, help topic and
+example. The house rules and numbered sections below refine them.
+
+1. **One page, one job.** Each page is a tutorial, how-to, explanation or reference. Use
+   Diátaxis where it helps the reader, without quotas.
+2. **Problem first.** Open with the question or surprise the page resolves.
+3. **Teach one thing.** Visible code serves the lesson. For setup the lesson does not teach,
+   choose an example that needs none, reuse a shared recipe, or fold it visibly with
+   `#| code-fold: true`. A new function needs a reason that applies to real research, not to
+   the page.
+4. **Nothing the reader can't run.** No hidden chunk defines anything later code uses. Hidden
+   chunks hold rendering settings only. Every page runs from its visible code in a fresh
+   session outside the source tree, against the installed package.
+5. **Bundled data before generated data.** Use `ledgr_demo_bars` and the shipped
+   point-in-time inputs. One recurring example carries the learning path.
+6. **Base R inside, tidyverse outside.** Internals use base R where speed needs it. Everything
+   a researcher touches is tidyverse-native: the base pipe `|>`, dplyr, tidyr and purrr verbs,
+   the tidyverse style guide, list-columns for nested values and keys for joins. Examples use
+   only packages in Suggests.
+7. **Strategies are vector code.** A strategy receives the whole universe and returns one
+   named vector, which is a design principle worth teaching. ledgr's pipeable helpers come
+   second. No other package appears inside a strategy.
+8. **Read values, never console text.** Select fields and columns. Never parse printed output
+   or query DuckDB. Print an assigned summary explicitly inside functions and loops.
+9. **Help is the reference and the offline floor.** Core help pages keep one example without
+   optional dependencies. Other examples use `@examplesIf requireNamespace("dplyr", quietly = TRUE)`.
+10. **One home per concept.** Elsewhere, a one-sentence gloss and a link. Required disclosures
+    are repeated verbatim.
+11. **Show the claim, don't state it.** No slogans. Separate what the record establishes from
+    the strategy's merit. No speed comparisons until the peer study supports them.
+12. **Clutter is a signal.** Route an API gap to its owning workstream instead of hiding it.
+13. **Check behaviour, not text.** Assert economic claims on returned values keyed by
+    instrument and time. Pin wording only where a contract requires it. Rendered output is
+    never an oracle.
 
 ---
 
@@ -267,6 +312,11 @@ Use runnable chunks for ordinary examples. Use `eval: false` only when:
 State which reason applies in the prose next to the chunk. A reader should
 never wonder whether an unexecuted chunk would work.
 
+Chunks with `include: false` or `echo: false` hold rendering settings only, such as
+output width or knitr hooks. Setup that later code depends on stays visible, folded with
+`#| code-fold: true` where the lesson does not teach it. Pages render against the installed
+package. A setup chunk never calls `pkgload::load_all()`.
+
 Quarto chunk options use YAML-in-comment syntax:
 
 ````markdown
@@ -316,6 +366,8 @@ unless the surrounding scope has already been shown.
 Vignette code should be as free of visual clutter as possible. Concretely:
 
 - Use `library(pkg)` in the prerequisites block, then call functions unqualified. Do not write `dplyr::filter(...)`, `tibble::tibble(...)`, or `purrr::map(...)` in vignette code that has already attached the package.
+- Inside a strategy function, use vector code or ledgr's pipeable helpers and never functions from other packages. A call into another package becomes an external dependency in the strategy's reproducibility tier.
+- Reshape list-columns with tidyr, for example `sweep |> unnest_wider(params)`, adding `names_sep` where strategy and feature parameters meet. Iterate visibly with purrr (`map()`, `list_rbind()`, `map_dbl()`) once it is in Suggests. A hidden cleanup chunk may stay in base R.
 - Use tidyverse verbs for data-wrangling examples when `dplyr` is attached. Prefer `filter()`, `arrange()`, `select()`, `mutate()`, `slice_head()`, `all_of()`, and `any_of()` over base-R row/column subsetting in user-facing table workflows. ledgr is tidyverse-adjacent; examples should look like readable data analysis, not defensive table plumbing.
 - When an object has too many columns for a readable printed table, prefer `glimpse()` or a purposeful `select()` over letting wrapped output dominate the article. Use `select()` when the exact review columns are the lesson; use `glimpse()` when the object shape is the lesson.
 - Avoid optional-argument boilerplate repeated across every chunk. If every example passes the same value for the same argument, ask whether the default should change rather than teaching users to repeat the boilerplate.
@@ -533,8 +585,9 @@ Articles should link forward and sideways intentionally.
 ### Canonical Homes
 
 Give each reader question one home. Link to it from other articles, with
-a one-sentence gloss when needed. The table names existing teaching homes
-until R2 approves their [destinations](rfc/README.md#r2-article-map).
+a one-sentence gloss when needed. R2 accepted the destinations on
+2026-12-26. The table names today's homes and changes with each move at the
+WS12 cut.
 Update the home and its inbound links together when a move lands.
 
 | Topic | Home article |
@@ -649,6 +702,10 @@ Put these in vignettes:
 If a vignette starts sounding like a man page, shorten the vignette text and
 make sure the roxygen page carries the contract.
 
+Help is also the offline reference. Core pages (`?ledgr`, `?ledgr_run`,
+`?ledgr_run_explain`) keep one example without optional dependencies. Examples that need
+dplyr or another Suggests package use `@examplesIf requireNamespace("<pkg>", quietly = TRUE)`.
+
 ---
 
 ## 11. Related Articles Ending
@@ -689,15 +746,18 @@ These steps can share pages. Each page must run independently with its
 declared prerequisites. Show the setup the reader needs. Never depend on
 an earlier session, hidden project helpers or a source checkout.
 
-1. In Quickstart inspect a saved fill and missed purchase before running
-   the strategy. Build the run and recover both answers from a copy.
+1. In Quickstart run a visible rule on the bundled demo data and explain one
+   fill and one cash refusal from the record.
 2. In Strategy Basics edit the visible rule and predict its targets.
 3. In Portfolio Targets decide what to keep, resize or sell.
 4. In Reading a Run trace intent through execution to a recorded outcome.
 5. Compare alternatives in a sweep.
 6. Promote one candidate and say what the choice establishes.
 7. Evaluate the selection rule on held-out periods.
-8. Hand off the closed file, inspect it and identify rerun dependencies.
+8. In Experiment Store receive a file first. Close it, copy it under a new
+   name, delete the original, reopen and verify the copy, then explain the same
+   decisions. Then teach the sender side, whole-file disclosure and rerun
+   dependencies.
 
 Keep explanations easy to reach from the step where a reader needs them.
 Preserve the reasons behind execution timing, price basis, affordability,
@@ -713,9 +773,13 @@ Get Started can link straight to Quickstart. Use the article index and
 short task lists where a menu would grow long. Link to the existing
 reference index. A menu label does not require a separate landing page.
 
-Decide distribution separately. Keep the essential learning path and
-common tasks usable offline with built vignettes. Put optional specialist
-depth under `vignettes/articles/` after the [R2 checks](rfc/README.md#documentation-review).
+Decide distribution separately. [R2 D1](rfc/rfc_documentation_roles_v0_2_3_synthesis.md#d1-assign-one-reader-task-per-page-and-protect-complete-offline-tasks-q2q4-q6q7)
+installs Quickstart, Strategy Basics, Portfolio Targets, Reading a Run,
+Importing And Sealing Market Data, Experiment Store and Indicators. Help is
+the offline reference. A guide leaves the installed set only after a worked
+help example or a retained guide carries its essential task. Optional depth
+lives under `vignettes/articles/`. It stays in the source archive and never
+appears as an installed guide or in `inst/doc`.
 Label site-only destinations, link installed guides from package help
 and keep browser-free discovery accurate for each documented install.
 Keep the [three essays](ledgr_roadmap.md#teaching-scope) reachable until
@@ -790,6 +854,10 @@ For each article batch, reviewers should ask:
 15. Do the links and example work from the advertised installation?
 16. Can readers tell why a capability is useful before learning how
     ledgr implements it?
+17. Does the page run from its visible code in a fresh session outside the
+    source tree, with every chunk that code depends on visible?
+18. Is code around strategies tidyverse-style, and code inside strategies
+    vector or ledgr pipeline code?
 
 Use the checklist at two points:
 

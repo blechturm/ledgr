@@ -1,0 +1,150 @@
+"kind","name","title","resolves"
+"vignette","minimum-variance","A Long-Only Minimum-Variance Strategy (source, html)",TRUE
+"vignette","corporate-action-adapter-authoring","Authoring A Corporate-Action Adapter (source, html)",TRUE
+"vignette","corporate-action-cash","Cash Distributions (source, html)",TRUE
+"vignette","custom-indicators","Custom Indicators And External Features (source, html)",TRUE
+"vignette","research-to-production","Design Philosophy: From Research to Production (source, html)",TRUE
+"vignette","experiment-store","Experiment Store (source, html)",TRUE
+"vignette","sweeps","Exploratory Sweeps And Candidate Promotion (source, html)",TRUE
+"vignette","execution-semantics","How Targets Become Fills (source, html)",TRUE
+"vignette","data-input-and-snapshots","Importing And Sealing Market Data (source, html)",TRUE
+"vignette","indicators","Indicators And Features (source, html)",TRUE
+"vignette","metric-contexts-and-conventions","Metric Contexts And Conventions (source, html)",TRUE
+"vignette","missing-data-and-sessions","Missing Data and Session Calendars (source, html)",TRUE
+"vignette","leakage","On Leakage: ledgr Design Choices (source, html)",TRUE
+"vignette","reproducibility","On Reproducibility: Provenance and Strategy Tiers (source, html)",TRUE
+"vignette","point-in-time-inputs","Preparing Point-In-Time Inputs (source, html)",TRUE
+"vignette","quickstart","Quickstart (source, html)",TRUE
+"vignette","causal-history","Reading Causal History (source, html)",TRUE
+"vignette","research-workflow","Research Workflow (source, html)",TRUE
+"vignette","risk-and-cost","Risk And Cost Execution Policy (source, html)",TRUE
+"vignette","selection-integrity","Selection Integrity (source, html)",TRUE
+"vignette","strategy-authoring-tools","Strategy Authoring Tools (source, html)",TRUE
+"vignette","strategy-development","Strategy Basics (source, html)",TRUE
+"vignette","survivorship-bias","Survivorship Bias And Point-In-Time Universes (source, html)",TRUE
+"vignette","metrics-and-accounting","The Accounting Model (source, html)",TRUE
+"vignette","ttr-indicators","TTR Indicators And Bundles (source, html)",TRUE
+"vignette","walk-forward","Walk-Forward Evaluation (source, html)",TRUE
+"doc_file","causal-history.html","",TRUE
+"doc_file","causal-history.qmd","",TRUE
+"doc_file","causal-history.R","",TRUE
+"doc_file","corporate-action-adapter-authoring.html","",TRUE
+"doc_file","corporate-action-adapter-authoring.qmd","",TRUE
+"doc_file","corporate-action-adapter-authoring.R","",TRUE
+"doc_file","corporate-action-cash.html","",TRUE
+"doc_file","corporate-action-cash.qmd","",TRUE
+"doc_file","corporate-action-cash.R","",TRUE
+"doc_file","custom-indicators.html","",TRUE
+"doc_file","custom-indicators.qmd","",TRUE
+"doc_file","custom-indicators.R","",TRUE
+"doc_file","data-input-and-snapshots.html","",TRUE
+"doc_file","data-input-and-snapshots.qmd","",TRUE
+"doc_file","data-input-and-snapshots.R","",TRUE
+"doc_file","execution-semantics.html","",TRUE
+"doc_file","execution-semantics.qmd","",TRUE
+"doc_file","execution-semantics.R","",TRUE
+"doc_file","experiment-store.html","",TRUE
+"doc_file","experiment-store.qmd","",TRUE
+"doc_file","experiment-store.R","",TRUE
+"doc_file","fictional-corporate-action-adapter.R","",TRUE
+"doc_file","index.html","",TRUE
+"doc_file","indicators.html","",TRUE
+"doc_file","indicators.qmd","",TRUE
+"doc_file","indicators.R","",TRUE
+"doc_file","leakage.html","",TRUE
+"doc_file","leakage.qmd","",TRUE
+"doc_file","leakage.R","",TRUE
+"doc_file","metric-contexts-and-conventions.html","",TRUE
+"doc_file","metric-contexts-and-conventions.qmd","",TRUE
+"doc_file","metric-contexts-and-conventions.R","",TRUE
+"doc_file","metrics-and-accounting.html","",TRUE
+"doc_file","metrics-and-accounting.qmd","",TRUE
+"doc_file","metrics-and-accounting.R","",TRUE
+"doc_file","minimum-variance.html","",TRUE
+"doc_file","minimum-variance.qmd","",TRUE
+"doc_file","minimum-variance.R","",TRUE
+"doc_file","missing-data-and-sessions.html","",TRUE
+"doc_file","missing-data-and-sessions.qmd","",TRUE
+"doc_file","missing-data-and-sessions.R","",TRUE
+"doc_file","point-in-time-inputs.html","",TRUE
+"doc_file","point-in-time-inputs.qmd","",TRUE
+"doc_file","point-in-time-inputs.R","",TRUE
+"doc_file","quickstart.html","",TRUE
+"doc_file","quickstart.qmd","",TRUE
+"doc_file","quickstart.R","",TRUE
+"doc_file","reproducibility.html","",TRUE
+"doc_file","reproducibility.qmd","",TRUE
+"doc_file","reproducibility.R","",TRUE
+"doc_file","research-to-production.html","",TRUE
+"doc_file","research-to-production.qmd","",TRUE
+"doc_file","research-to-production.R","",TRUE
+"doc_file","research-workflow.html","",TRUE
+"doc_file","research-workflow.qmd","",TRUE
+"doc_file","research-workflow.R","",TRUE
+"doc_file","risk-and-cost.html","",TRUE
+"doc_file","risk-and-cost.qmd","",TRUE
+"doc_file","risk-and-cost.R","",TRUE
+"doc_file","selection-integrity.html","",TRUE
+"doc_file","selection-integrity.qmd","",TRUE
+"doc_file","selection-integrity.R","",TRUE
+"doc_file","strategy-authoring-tools.html","",TRUE
+"doc_file","strategy-authoring-tools.qmd","",TRUE
+"doc_file","strategy-authoring-tools.R","",TRUE
+"doc_file","strategy-development.html","",TRUE
+"doc_file","strategy-development.qmd","",TRUE
+"doc_file","strategy-development.R","",TRUE
+"doc_file","survivorship-bias.html","",TRUE
+"doc_file","survivorship-bias.qmd","",TRUE
+"doc_file","survivorship-bias.R","",TRUE
+"doc_file","sweeps.html","",TRUE
+"doc_file","sweeps.qmd","",TRUE
+"doc_file","sweeps.R","",TRUE
+"doc_file","ttr-indicators.html","",TRUE
+"doc_file","ttr-indicators.qmd","",TRUE
+"doc_file","ttr-indicators.R","",TRUE
+"doc_file","walk-forward.html","",TRUE
+"doc_file","walk-forward.qmd","",TRUE
+"doc_file","walk-forward.R","",TRUE
+"help_ref","vignette(""metrics-and-accounting""","",TRUE
+"help_ref","system.file(""doc"", ""metrics-and-accounting.html""","",TRUE
+"help_ref","vignette(""survivorship-bias""","",TRUE
+"help_ref","system.file(""doc"", ""survivorship-bias.html""","",TRUE
+"help_ref","vignette(""quickstart""","",TRUE
+"help_ref","system.file(""doc"", ""quickstart.html""","",TRUE
+"help_ref","vignette(""research-workflow""","",TRUE
+"help_ref","system.file(""doc"", ""research-workflow.html""","",TRUE
+"help_ref","vignette(""data-input-and-snapshots""","",TRUE
+"help_ref","system.file(""doc"", ""data-input-and-snapshots.html""","",TRUE
+"help_ref","vignette(""point-in-time-inputs""","",TRUE
+"help_ref","system.file(""doc"", ""point-in-time-inputs.html""","",TRUE
+"help_ref","vignette(""strategy-development""","",TRUE
+"help_ref","system.file(""doc"", ""strategy-development.html""","",TRUE
+"help_ref","vignette(""strategy-authoring-tools""","",TRUE
+"help_ref","system.file(""doc"", ""strategy-authoring-tools.html""","",TRUE
+"help_ref","vignette(""indicators""","",TRUE
+"help_ref","system.file(""doc"", ""indicators.html""","",TRUE
+"help_ref","vignette(""ttr-indicators""","",TRUE
+"help_ref","system.file(""doc"", ""ttr-indicators.html""","",TRUE
+"help_ref","vignette(""custom-indicators""","",TRUE
+"help_ref","system.file(""doc"", ""custom-indicators.html""","",TRUE
+"help_ref","vignette(""risk-and-cost""","",TRUE
+"help_ref","system.file(""doc"", ""risk-and-cost.html""","",TRUE
+"help_ref","vignette(""metric-contexts-and-conventions""","",TRUE
+"help_ref","system.file(""doc"", ""metric-contexts-and-conventions.html""","",TRUE
+"help_ref","vignette(""execution-semantics""","",TRUE
+"help_ref","system.file(""doc"", ""execution-semantics.html""","",TRUE
+"help_ref","vignette(""experiment-store""","",TRUE
+"help_ref","system.file(""doc"", ""experiment-store.html""","",TRUE
+"help_ref","vignette(""sweeps""","",TRUE
+"help_ref","system.file(""doc"", ""sweeps.html""","",TRUE
+"help_ref","vignette(""selection-integrity""","",TRUE
+"help_ref","system.file(""doc"", ""selection-integrity.html""","",TRUE
+"help_ref","vignette(""walk-forward""","",TRUE
+"help_ref","system.file(""doc"", ""walk-forward.html""","",TRUE
+"help_ref","vignette(""causal-history""","",TRUE
+"help_ref","system.file(""doc"", ""causal-history.html""","",TRUE
+"help_ref","vignette(""reproducibility""","",TRUE
+"help_ref","system.file(""doc"", ""reproducibility.html""","",TRUE
+"help_ref","vignette(""minimum-variance""","",TRUE
+"help_ref","system.file(""doc"", ""minimum-variance.html""","",TRUE
+"package_help_mentions_build_vignettes","build_vignettes|vignettes","",FALSE
