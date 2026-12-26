@@ -29,6 +29,10 @@ work through portfolio construction and realised exposures.
 On 2026-12-24 the maintainer scheduled a bounded [decision preview spike](#decision-preview)
 for v0.3.1. Implementation is conditional and the release can ship without it.
 
+On 2026-12-26 the maintainer added a [recurrent allocation policy](#recurrent-policy)
+alongside the ranking model and adopted the [ML4T follow-ups](rfc/README.md#ml4t-fit-lessons)
+for the research sequence. The v0.3.0 scope freeze stands.
+
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
 obligations, or parked ideas. Historical planning prose is preserved in
@@ -387,6 +391,7 @@ reader paths. The original evidence and rejected alternatives still apply.
     Apply this first to the separate `ledgr.crypto2` project. Keep the
     Sharadar adapter private through v0.3.0.
     [Reassess it after release](#provider-partnerships).
+    [Private incubation of ledgr.ml](#ml-companion) starts with v0.3.4.
     Further [package boundaries](horizon.md#h120) stay open.
   - <a id="c10-indicators"></a>**C10 case study, 2026-12-22.** Keep the
     verified TTR and talib adapters in ledgr core. Both backends remain
@@ -779,6 +784,9 @@ During panel design, [compare existing ML workflows](rfc/README.md#ml-prior-art)
 Reuse historical row identities and vintages while keeping training and
 scoring populations explicit. Check that the design can express a changing
 universe and delayed labels before choosing an interchange format.
+Check that an adapter can recover ordered portfolio paths from the
+[panel](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#policy-panels)
+and represent unequal histories with masks.
 
 <a id="external-predictions"></a>
 #### v0.3.4 · Externally trained models
@@ -798,20 +806,46 @@ Fit both outside ledgr. Compare the two models under identical economic
 rules. Separately round-trip one fixed set of scores through both paths
 and verify the same eligible ranks, selections and trades.
 
+<a id="recurrent-policy"></a>
+**Second reference workflow.** Fit a [recurrent differentiable portfolio
+policy](horizon.md#h088) externally in R with torch. Learn a target mix
+and how far to move towards it from current holdings, optimising a
+portfolio objective after trading costs. Supply frozen coefficients and
+their provenance to an ordinary R strategy. Compare with equal weight
+and fixed partial rebalancing under the same execution assumptions.
+Keep simulated training holdings separate from the actual holdings
+used at each test decision. The external producer owns the fit.
+
 Export selected session features with their calendar provenance so
 Python can use the same values directly. Show how to derive conventional
 predictors in R with `recipes` or `timetk` without adding a core dependency.
 Keep dates and indices out of the default predictor set.
 
-Bind imported predictions to the supplied model identity, input vintage,
-training window, producer and availability time. Reopen a decision and
-identify the eligible score that drove it.
+Give [imported predictions](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#prediction-identity)
+their own identity. Link them to the supplied training and model identities,
+training window, checkpoint where applicable, scoring window, input vintage,
+producer and availability time. Reopen a decision and identify the eligible
+score that drove it.
 
 Test a delayed label, a revised input and a prediction produced too late.
 Keep labels training-only and reject ineligible scores. A timestamp on
 an imported score cannot prove the external fit was leakage-free. Settle
 identity and leakage rules with the [ML design](rfc/README.md#ml-architecture)
 before use. The external producer still owns fitting and model storage.
+
+<a id="ml-companion"></a>
+**Private incubation, maintainer decision 2026-12-26.** From v0.3.4
+onwards, incubate `ledgr.ml` privately in `ledgr-research`. Start with
+one optional package for the forest and recurrent policy examples.
+Exercise the [public panel and prediction interfaces](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#ml-panel-boundary)
+while fitting remains external. Document any missing public capability
+for the relevant RFC. The companion may depend on ledgr and use only
+its public API. Core must install and run independently.
+
+Continue incubation through [managed fitting](#ml-research). Review
+[graduation criteria](#companion-boundary) against maintaining the
+examples alone. Publication is a separate decision and no core release
+depends on it.
 
 <a id="research-consolidation"></a>
 #### v0.3.5 · Conditional research validation
@@ -844,22 +878,38 @@ and the researcher's preprocessing at scoring time, including across refits.
 Before accepting the v0.4.0 architecture, [test synchronous inference](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#inference-spike)
 with a portfolio-dependent predictor. For fixed market inputs, prefer
 scores prepared per fitted window when causally equivalent. Consider a
-`mizu` adapter in a companion package only if the comparison warrants it.
-The R workflow must remain usable without Python or a worker pool.
+`mizu` adapter in `ledgr.ml` only if the comparison warrants it.
+Also [compare independent and batched fits](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#policy-fitting)
+for the recurrent policy before architecture acceptance. Keep GPU training
+optional. An ordinary R learner must work without torch, Python, a GPU or
+a worker pool.
+
+Review [ML4T's model planning and family dispatch](rfc/README.md#ml4t-fit-lessons)
+before fixing the adapter interface. Compare independent GPU batches with
+processing one fold at a time under a memory limit. Both must preserve
+the same fitting tasks and their evidence.
 
 | Proposed increment | Research outcome |
 | --- | --- |
-| v0.4.0 | Persist and identify a fitted artifact, reconstruct inference and reproduce a complete supervised strategy. |
-| v0.4.1 | Schedule rolling and expanding-window refits outside the pulse loop. Record which fit each walk-forward window used and how failures were handled. |
-| v0.4.2 | Generalise fitted transforms and imputation with training-only state and leakage checks. |
-| v0.4.3 | Evaluate model and hyperparameter selection, reusing fits only when their inputs, training rules and identity agree. |
-| v0.4.4 | Inspect model versions, prediction attribution and decisions across the research workflow. |
+| v0.4.0 | Identify each fit, persist its artifact and distinguish its predictions. Reproduce the complete supervised strategy, reconstruct inference and check the same lifecycle for the policy. |
+| v0.4.1 | [Plan rolling and expanding refits](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-plan) outside the pulse loop. Batch independent fits or process one fold at a time. [Recover completed fits](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-recovery) individually. Record deployment and failures per window. |
+| v0.4.2 | Generalise fitted transforms and imputation. Verify isolation across partitions, including within a batch. |
+| v0.4.3 | Select models and hyperparameters on inner validation windows. Assess [checkpoint selection](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#fit-checkpoints) there. Reuse identical fits across execution-only variants. |
+| v0.4.4 | Trace decisions to model versions, predictions or policy coefficients and inspect changes across refits. |
 
-ledgr owns time eligibility, artifact lineage, scheduling, failure policy
-and research evidence. Model libraries own estimation, solver internals,
-hardware execution and model-specific diagnostics. Preserve one fold and
-the existing strategy boundary. A general model registry is outside this
-direction.
+**[Core and companion responsibilities](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#ml-package-boundary).**
+Core supplies a minimal R fit and predict interface, the logical
+[fitting plan](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#ml-dispatch-boundary),
+a sequential runner, eligibility, selection, deployment, recovery and
+verifiable evidence. Preserve one economic fold and one strategy API.
+
+The [private companion](#ml-companion) adapts modelling frameworks,
+fitted transforms, artifact formats, parallel CPU and GPU training,
+optional Python inference and model diagnostics as the corresponding
+core interfaces become available. Libraries and user code supply the
+estimators, solvers, loss functions, tuning algorithms and serving tools.
+Keep the forest and recurrent policy as worked examples. A general
+model registry remains outside ledgr and ledgr.ml.
 
 ### Indicative direction beyond v0.4.x
 

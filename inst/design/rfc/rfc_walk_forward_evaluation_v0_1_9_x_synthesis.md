@@ -1,9 +1,15 @@
 # RFC Synthesis: Walk-Forward Evaluation For ledgr
 
 Role: record; amended RFC-cycle synthesis and durable decision record.
-Status: amended 2026-06-04
+Status: amended 2026-12-26
 Authority: accepted synthesis as amended; binds only its stated scope.
 Amendments: 2026-06-04 [Amendment 1](#14-amendment-1-final-review) and [Amendment 2](#16-amendment-2-post-amendment-1-review).
+On 2026-12-26 the maintainer accepted [Amendment 3](#fit-plan) for
+Section 12's future ML obligations. The original ticket cut stands.
+On 2026-12-26 the maintainer also accepted [Amendment 4](#fit-recovery)
+on dispatch and recovery for the same follow-up.
+On 2026-12-26 the maintainer accepted [Amendment 5](#ml-dispatch-boundary)
+on the core and companion responsibilities for Section 12.
 
 **Status:** Accepted synthesis with Amendment 1 and Amendment 2 (both 2026-06-04), gated by Section 17 ticket-cut matrix - binding for the v0.1.9.x walk-forward ticket cut.
 **Date:** 2026-05-27
@@ -559,6 +565,11 @@ Future-RFC questions, not spec-cut blockers:
 
 ## 12. Future Obligations Recorded
 
+> [Amendment 3, 2026-12-26](#fit-plan) adds fitting and dispatch requirements
+> to the [ML follow-up](README.md#ml-architecture).
+> [Amendment 4, 2026-12-26](#fit-recovery) covers memory and restart.
+> [Amendment 5, 2026-12-26](#ml-dispatch-boundary) assigns fitting responsibilities.
+
 Future RFCs must honor these obligations. See also Amendment 1 Section 14.5
 (compute-scaling caveat) and Amendment 2 Section 16.6 (path-dependency
 obligation), which add to this list.
@@ -1045,3 +1056,154 @@ Section 17 adds an enforcement mechanism over Amendments 1 and 2. It does
 not modify any bound text in Sections 1 through 16. Acceptance per Section
 13 stands; the spec-cut writer's authority over the Section 11 open
 questions is preserved, but is now bounded by the matrix above.
+
+<a id="fit-plan"></a>
+## 18. Amendment 3 · Walk-forward fitting plans, 2026-12-26
+
+> [Amendment 4, 2026-12-26](#fit-recovery) extends dispatch and recovery.
+> Dependency and economic carry rules stand.
+> [Amendment 5, 2026-12-26](#ml-dispatch-boundary) assigns plan ownership.
+
+This handoff applies to [managed fits](../ledgr_roadmap.md#ml-research).
+Keep the existing selection-only workflow. Separate preparation of the
+model for a window from execution of its test. Both reference workflows
+use the same strategy boundary, economic fold and carry rules.
+
+### What decides the deployed model?
+
+| Workflow | Evidence for the test window |
+| --- | --- |
+| Select fixed parameters | Retain the selected training evaluation and its parameter fingerprints. |
+| Fit a fixed recipe | Link the eligible training partition, fit and frozen artifact directly. No selection metric or train-to-test degradation is implied. |
+| Fit and select | Fit preprocessing and candidates inside chronological inner splits. Score on inner validation windows, select the recipe and refit on eligible outer training data. Link the selection and final fit separately. |
+
+Keep the outer test untouched by fitting, stopping and selection. Reuse
+the sweep machinery for economic comparisons. A training loss cannot
+stand in for a validation backtest.
+
+### Plan and dispatch
+
+Plan each fit by its training partition, cutoff, recipe and dependencies.
+Keep fitting, refitting and trading schedules separate. Start with
+independent fits. Permit a single-fit adapter or bounded batches of
+ready tasks, including [GPU batches](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#policy-fitting).
+Resolve each result or error by task identity, regardless of dispatch
+order. Keep fitting controls separate from economic sweep workers.
+
+- Recurrence within a simulated path orders that path's decisions.
+  Independent fits may still run together, even across overlapping
+  historical windows. A policy that reads actual holdings only at
+  inference can also train ahead.
+- A warm start from an earlier artifact or a fit requiring the preceding
+  test's economic state must wait for that input. Bind its identity
+  before fitting. Reject unsupported dependencies before dispatch.
+- Deploy only at eligible decisions. Execute carried test windows in
+  order. A fill across the boundary belongs to the decision that placed
+  it. Preserve its model attribution. Refit dates do not reset the
+  rebalance calendar or implicitly carry strategy memory.
+
+### Identity, reuse and recovery
+
+Distinguish feature, fitting and execution parameters. Bind each recipe
+to the snapshot, eligible panel and split, feature and outcome definitions,
+preprocessing, training code, objective, solver settings, environment,
+seed and any required starting state. Derive fit seeds independently
+of worker order and batch position. Share a fit across execution-only
+variants only when all training inputs and rules agree. A fee used in
+the loss changes the recipe.
+
+Record the actual artifact digest separately from the recipe and link
+it to each deployment window and committed run. Retain fitted transforms
+and enough provenance to resolve the exact artifact. Record batch and
+device details for diagnostics. Reopening must verify the links without
+retraining. A new fit can produce different bytes from the same recipe.
+
+Keep fit failure separate from missing selection metrics. Start by
+failing explicitly. Any later fallback must distinguish deploying a
+previous artifact from refitting a previous recipe. Record the source
+window and artifact actually used. Test interrupted batches, mismatched
+artifacts and reopening a fit-only session without a training score.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 12, future parallel dispatch and fitting | Amended | [Section 12](#12-future-obligations-recorded) with [Amendment 3](#fit-plan) |
+| This synthesis | Existing selection, identity and ticket-cut decisions | Unchanged | [Section 7](#7-identity-provenance-and-replay) and [Section 17](#17-ticket-cut-gates) |
+
+<a id="fit-recovery"></a>
+## 19. Amendment 4 · Dispatch and recovery of fold fits, 2026-12-26
+
+> [Amendment 5, 2026-12-26](#ml-dispatch-boundary) assigns runner and recovery duties.
+
+Use the [ML4T case studies](README.md#ml4t-fit-lessons) to review the
+[fitting plan](#fit-plan) before choosing an adapter API. Compare an
+ordinary single-fit function with an optional runner for a model family.
+Give the runner only ready tasks with compatible schemas and input
+requirements. Match results and failures by fit identity. Refuse missing,
+duplicate or unexpected results. Each fit keeps its own cutoff, seed,
+preprocessing and stopping rule.
+
+### Bound peak memory
+
+Provide a fold-major fallback. Prepare one eligible fold, run compatible
+configurations against its immutable inputs, persist their results and
+release the working data before advancing. Reuse fitted transforms only
+when their training partition and recipe agree. Bound the group size
+within a fold as well. Keep independent GPU batches available across
+folds where dependencies and memory permit. Compare peak host and device
+memory, elapsed time and results at equal work. A dispatch change alone
+must leave the logical plan and selection population intact.
+
+### Recover completed fits individually
+
+Record completion per fit only after its artifact, fitted transforms
+and required [checkpoints](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#fit-checkpoints)
+are durable and verified. Keep attempt history separate from fit identity.
+On restart verify the partition, recipe, dependencies and content digests.
+Reuse each matching completion even if its batch failed. Quarantine
+conflicting evidence and retry only unfinished or invalid work under the
+declared failure policy. Preserve the original failure record.
+
+Interrupt a batch after two of three fits complete. Reorder the requests
+and restart with one fold at a time. Verify that only the third fit runs,
+each result appears once and replay with the same artifacts reproduces
+the decisions.
+Then corrupt one artifact and confirm reuse is refused. Delete only a
+[prediction](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#prediction-identity)
+and verify that a valid fit can score again. Exercise this with the
+managed workflows. Recovery stops at fit boundaries. It grants no
+permission to resume a pulse or skip a dependent economic window.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 12 and Amendment 3, dispatch and recovery | Amended | [Fit plan](#fit-plan) with [Amendment 4](#fit-recovery) |
+| This synthesis | Selection evidence, dependency order and carry | Unchanged | [Amendment 3](#fit-plan) |
+
+<a id="ml-dispatch-boundary"></a>
+## 20. Amendment 5 · Walk-forward dispatch across packages, 2026-12-26
+
+Apply the [ML package boundary](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#ml-package-boundary)
+to the fitting plan. Core determines which fits may run and which model
+may drive each decision. The companion chooses how to compute ready fits.
+
+- **Core** constructs outer and inner splits, resolves cutoffs, task
+  identities, dependencies and seeds, and supplies a sequential runner
+  that can process one fold at a time. Core validates each returned fit,
+  decides completion, reuse and failure handling, and records selection,
+  deployment and carried economic state.
+- **ledgr.ml** may group compatible ready tasks by family, dispatch CPU
+  workers or independent GPU batches, manage device memory and recover
+  backend resources. Return artifacts or failures by task identity
+  through the public interface. The adapter cannot authorise reuse,
+  choose a test window or advance the economic fold.
+
+Repeat the [restart exercise](#fit-recovery) across runners. Interrupt
+a companion batch and resume the same plan with core's sequential runner
+and a compatible R learner. Verify individual completions, task seeds
+and selection evidence. Preserve the [isolation and tolerance checks](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#policy-fitting)
+for accelerator comparisons. Keep fitting workers separate from sweep
+workers. This boundary adds no second execution path.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 12, plan and runner ownership | Amended | [Fit plan](#fit-plan) and [dispatch](#fit-recovery) with [Amendment 5](#ml-dispatch-boundary) |
+| This synthesis | Dependency ordering, carry and recovery rules | Unchanged | [Amendment 3](#fit-plan) and [Amendment 4](#fit-recovery) |

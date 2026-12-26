@@ -376,7 +376,15 @@ additional failures to justify their cost on large sweeps?
 ### 2026-12-22 [adapters] Finding and maintaining companion packages
 
 **Working title, 2026-12-23.** `ledgrwerks` is a possible name for the
-companion family. Individual package names remain open.
+companion family. Public package names remain open.
+
+**ML integration, 2026-12-26.** The [private ledgr.ml experiment](ledgr_roadmap.md#ml-companion)
+starts with v0.3.4 in `ledgr-research`. Which parts of the forest and recurrent
+policy examples are reused enough to justify maintaining a package?
+Where does an adapter still need private state, and what is the smallest
+public operation that would remove that need? How much does optional
+framework support cost in compatibility testing? Compare one package
+with worked examples before considering separate torch or Python packages.
 
 After `ledgr.crypto2`, which integrations would users install and upgrade
 independently? Compare a worked example with a separate solver, model
@@ -743,6 +751,13 @@ An RFC, not a cut. This entry authorizes no implementation.
 Can a learned transition from current holdings to a reference portfolio improve
 on a fixed policy after costs and out-of-sample testing?
 
+**2026-12-26.** The [second ML reference workflow](ledgr_roadmap.md#recurrent-policy)
+learns a target and adjustment speed. When does learning the speed add
+anything beyond a fixed fraction or a no-trade band? How sensitive is
+the result to starting holdings, the length of the gradient history and
+the difference between simulated costs and realised fills? See
+[H028](#h028) for fitting across windows.
+
 <details>
 <summary>Original note (H088)</summary>
 
@@ -1036,6 +1051,12 @@ This entry authorizes no implementation.
 The [conditional validation work](ledgr_roadmap.md#research-consolidation)
 raises a counting question. Should trials span snapshots, data revisions
 or a whole search? [H038](#h038) asks what constitutes one selection session.
+
+**Checkpoint selection, 2026-12-26.** If one [training path](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#fit-checkpoints)
+produces four checkpoints and the researcher compares them all, how
+should the dependence between those alternatives enter the trial count?
+How could we tell which checkpoints influenced selection and which were
+saved only for diagnostics?
 
 **2026-12-21 follow-up. PBO across experiments.** Suppose a researcher
 tries three ranking rules in separate sweeps, tests a hand-written variant
@@ -2392,6 +2413,25 @@ Can a long-only ranking model reproduce selections from both
 [reconstructed fit](ledgr_roadmap.md#ml-research)? Which additional
 assumptions would the original long-short example need under the
 [shorting contract](rfc/README.md#shorting-leverage-contract)?
+
+**2026-12-26.** Can one [fitting plan](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-plan)
+serve both the forest and [H088](#h088)? Where do unequal histories,
+changing membership, padding and device transfers erase the benefit of
+[batched GPU training](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#policy-fitting)?
+Would warm starts justify losing parallelism across refits?
+
+**Package boundary, 2026-12-26.** Can a researcher [inspect a model-driven
+decision](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#ml-package-boundary)
+on a machine without the training framework? Which inputs must travel
+with the store, and which operations require the original runtime?
+See [H120](#h120) for the private companion experiment.
+
+**ML4T follow-up, 2026-12-26.** When does [preparing one fold at a time](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-recovery)
+beat batching independent folds? How much can a model family share
+before different preprocessing or eligibility rules force separate
+preparation? After interruption, how does the cost of verifying a fit
+compare with rebuilding it? Can we regenerate missing [predictions](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#prediction-identity)
+without fitting again? See the [case-study sources](rfc/README.md#ml4t-fit-lessons).
 
 **Panel handoff, 2026-12-23.** The [R reference exercise](ledgr_roadmap.md#external-predictions)
 pairs a quantile forest with a Python ranking model. Can a researcher

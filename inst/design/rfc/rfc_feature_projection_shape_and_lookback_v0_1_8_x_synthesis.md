@@ -11,6 +11,12 @@ On 2026-12-23 the maintainer accepted the [training interchange amendment](#trai
 to the Section 7 export handoff.
 On 2026-12-23 the maintainer also accepted [session features](#session-features)
 for the Section 7 panel and export work.
+On 2026-12-26 the maintainer accepted [portfolio paths](#policy-panels)
+for the same handoff.
+On 2026-12-26 the maintainer also accepted [prediction identity](#prediction-identity)
+for the Section 7 interchange work.
+On 2026-12-26 the maintainer accepted the [panel boundary](#ml-panel-boundary)
+for the same work.
 
 **Status:** Accepted synthesis - binding planning direction for v0.1.8.6
 feature-projection materialization work and later lookback/export/storage
@@ -345,6 +351,9 @@ future RFC obligations:
 > [Amendment, 2026-12-23](#training-interchange) specifies the v0.3.4
 > research export questions under 5.5.
 > [Session features, 2026-12-23](#session-features) applies to both.
+> [Portfolio paths, 2026-12-26](#policy-panels) adds a reconstruction case.
+> [Prediction identity, 2026-12-26](#prediction-identity) separates scoring from training.
+> [Panel boundary, 2026-12-26](#ml-panel-boundary) assigns conversion to adapters.
 
 These are separate later design or implementation obligations:
 
@@ -470,6 +479,7 @@ should be applied only after final review accepts the artifact.
 > The [2026-12-23 amendment](#training-interchange) follows these panels
 > into training and scoring. The factor population rules stand.
 > [Session features, 2026-12-23](#session-features) adds the calendar case.
+> [Portfolio paths, 2026-12-26](#policy-panels) exercises the population masks.
 
 The maintainer adopted the [factor workflow](../ledgr_roadmap.md#factor-research)
 for the [feature and data projection route](README.md#feature-data-projection-follow-ups).
@@ -532,6 +542,9 @@ stored representation or second history reader.
 ## Amendment · Training panels and prediction interchange, 2026-12-23
 
 > [Session features, 2026-12-23](#session-features) specifies calendar provenance.
+> [Portfolio paths, 2026-12-26](#policy-panels) exercises ordered outcomes.
+> [Prediction identity, 2026-12-26](#prediction-identity) refines the prediction handoff.
+> [Panel boundary, 2026-12-26](#ml-panel-boundary) defines the public handoff.
 
 The maintainer accepted this scope for the [research export RFC](README.md#feature-data-projection-follow-ups).
 Start from [v0.3.3 factor panels](#factor-panels). In [v0.3.4](../ledgr_roadmap.md#external-predictions)
@@ -625,3 +638,88 @@ sessions. Leave encoding and predictor selection to the researcher.
 
 This sets future design scope only. It adds no v0.3.0 work and selects
 no API, storage layout or package dependency.
+
+<a id="policy-panels"></a>
+## Amendment · Reconstructing portfolio paths, 2026-12-26
+
+Use the [recurrent policy](../ledgr_roadmap.md#recurrent-policy) to test
+the same panel and split definitions as the ranking model. For each
+permitted partition, reconstruct the ordered decisions, their cross-sections
+and the intervening returns by stable ID. A holding can leave the buyable
+population and still earn a return. Preserve the evidence needed to value
+it or apply the declared exit treatment.
+
+For a decision at close t and rebalancing every 21 sessions, test an
+open-to-open outcome from t+1 to t+22. Admit it only once the exit is
+known by the fit cutoff and the split permits the interval. Keep the
+original decision vintage even if a correction arrives before fitting.
+Apply overlap exclusions and embargo separately. Break a path at an
+excluded interval or declare how it restarts. Never join across it as
+if the two decisions were consecutive.
+
+Round-trip a complete panel and one with changing membership and unequal
+windows through an adapter. Shuffle input rows and recover the same paths.
+Distinguish padding, missing observations, ineligible assets and genuine
+zero returns. Vary padded values and confirm they cannot affect fitted
+transforms, portfolio state or loss. Tensor layout and device placement
+belong to the adapter. Keep outcomes out of scoring inputs.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 7, panel and export exercises | Amended | [Factor panels](#factor-panels) and [training interchange](#training-interchange) with [this case](#policy-panels) |
+| This synthesis | Population, split and calendar semantics | Unchanged | [Training interchange](#training-interchange) and [session features](#session-features) |
+
+<a id="prediction-identity"></a>
+## Amendment · Training and prediction identity, 2026-12-26
+
+Apply the [ML4T identity lesson](README.md#ml4t-fit-lessons) to the
+[interchange contract](#training-interchange). Give a prediction set
+an identity distinct from its training recipe. Link the recipe to the
+specific fitted artifact and [checkpoint](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#fit-checkpoints)
+used. Bind scoring code and preprocessing, split and scoring window,
+ordered feature schema, input vintage, stable row keys, producer and
+availability times. Verify score content by digest after alignment by ID.
+For a state-dependent output include the actual decision state it used.
+
+Score two windows with one fit. Verify that the training identity stays
+fixed while the prediction identities differ. Switch checkpoints on the
+same rows and require a distinct prediction record even if scores happen
+to agree. Reject mismatched or late scores. A change confined to execution
+can reuse scores only while all scoring inputs remain identical.
+
+For external fits retain supplied identities as producer attestations.
+For managed fits verify the link back to stored artifacts. Keep these
+links in the existing research evidence and preserve the original
+decision cutoff when regenerating scores.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 7, prediction evidence | Amended | [Training interchange](#training-interchange) with [prediction identity](#prediction-identity) |
+| This synthesis | Training eligibility and portfolio paths | Unchanged | [Training interchange](#training-interchange) and [portfolio paths](#policy-panels) |
+
+<a id="ml-panel-boundary"></a>
+## Amendment · Public inputs for ledgr.ml, 2026-12-26
+
+Keep causal features, historical populations, financial calendars,
+forward labels, maturity checks, purging, embargo and split membership
+in core. Expose eligible rows and explicit splits through ordinary R
+data structures. Core validates returned predictions against row IDs,
+vintages and availability before a strategy can use them.
+
+During [private incubation](../ledgr_roadmap.md#ml-companion), use only
+those public interfaces for both reference workflows. The companion can
+convert rows to framework datasets, sequences or tensors, construct
+padding and masks and arrange transfers. It must preserve the populations
+and exclusions resolved by core. Never query private tables or recreate
+eligibility from row positions.
+
+Compare an ordinary R consumer with a companion adapter on a revised
+predictor, a delayed label and a held asset that becomes ineligible.
+Verify identical eligible row IDs, cutoffs, values and split roles after
+conversion. Round-trip fixed scores through both paths and check the same
+decisions. Report any missing public operation to the projection RFC.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 7, public panel handoff | Amended | [Training interchange](#training-interchange) with [panel boundary](#ml-panel-boundary) |
+| This synthesis | Portfolio paths and score verification | Unchanged | [Portfolio paths](#policy-panels) and [prediction identity](#prediction-identity) |
