@@ -40,7 +40,7 @@ splits into disjoint file sets so independent tracks can run after acceptance.
 | W11A-D | Display and help repairs; M1 and M4 | 1 | after W11A-A | Type 1 after T-D3 |
 | W11A-C | Preparation reader; provenance of used packages (M6) | 2 | after acceptance; T-C2 after native cut 3 | Type 1 after T-C2, with W11A-E |
 | W11A-E | `time_in_market`, warm-up help | 2 | after acceptance | joint with W11A-C |
-| W11A-B | Comparison and session list | 3 | after Cut 56 closes | Type 1 after T-B2 |
+| W11A-B | Comparison and session list | 3 | after acceptance (Cut 56 closed at `be7c1d87`) | Type 1 after T-B2 |
 | W11A-F | Qualification and integration | — | after A to E | Type 1 cut close |
 
 Track 1 is serial because W11A-A and W11A-D both edit `R/backtest-results.R` and
@@ -182,14 +182,14 @@ Synthesis Section 11 bullets 1 to 4 and 6, plus:
 - Run provenance lists the packages the run used: engine, feature providers and the
   strategy's direct requirements. Use renv or a similar tool to capture an environment.
 
-## Overlap with native cut 3 and Cut 56
+## Overlap with native cut 3 and Cut 56 (closed)
 
 | Workstream | Files | Overlap | Class |
 | --- | --- | --- | --- |
 | A | `R/backtest-results.R`, `R/availability-results.R`, `R/valuation-summary.R`, `R/corporate-action-results.R`, `R/sizing-evidence.R`, `R/condition-reference.R`, `NAMESPACE`, `man/`, tests, 6 vignettes, `_pkgdown.yml` | Proof path via `R/snapshot-source.R`, unchanged here; native cut 3 may change it | Implement independently; revalidate after native 3 |
-| B | `R/walk-forward-inspection.R`, new `R/walk-forward-comparison.R`, new `R/walk-forward-list.R`, end of `ledgr_walk_forward()` in `R/walk-forward.R` | Cut 56 edits `R/walk-forward.R:628-685` and `R/sweep.R` | Wait for Cut 56 close |
+| B | `R/walk-forward-inspection.R`, new `R/walk-forward-comparison.R`, new `R/walk-forward-list.R`, end of `ledgr_walk_forward()` in `R/walk-forward.R` | Cut 56 edited `R/walk-forward.R:628-685` and `R/sweep.R`; closed at `be7c1d87` | Independent |
 | C | new `R/run-preparation.R`, `R/run-store.R` help, `R/strategy-provenance.R` (T-C2) | Native cut 3 edits the same package list to drop `yyjsonr` | T-C1 independent; T-C2 after native 3 |
-| D | `R/availability-results.R` print, `R/promotion-context.R`, `R/sweep-review.R`, `R/sweep.R` print section, `R/walk-forward-grid.R`, `R/backtest-results.R` help | `R/sweep.R` shared with Cut 56 (different region) | After A; rebase on Cut 56 |
+| D | `R/availability-results.R` print, `R/promotion-context.R`, `R/sweep-review.R`, `R/sweep.R` print section, `R/walk-forward-grid.R`, `R/backtest-results.R` help | `R/sweep.R` print section; Cut 56's region is closed | After A |
 | E | `R/walk-forward-selection.R`, `R/experiment.R`, `R/walk-forward.R` roxygen, one vignette | `R/walk-forward.R` roxygen only | Independent; trivial rebase |
 | F | all | final tree | After A to E; repeat on native 3 tree |
 

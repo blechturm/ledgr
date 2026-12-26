@@ -2,7 +2,7 @@
 
 Role: Type 2 audit evidence and cut preparation for [WS11a](../../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting).
 Status: provisional, 2026-12-26, Claude Opus 5.5. Not reviewed. No decision is made here.
-Observed on: `release/v0.3.0` at `f7ec41ef` (Cut 55 closed, Cut 56 in progress, native cut 3 not cut),
+Observed on: `release/v0.3.0` at `f7ec41ef` (Cut 55 closed, Cut 56 in progress, native cut 3 not cut). Cut 56 later closed at `be7c1d87` with design and benchmark files only; `R/` and `tests/` are unchanged from `f7ec41ef`, so every citation holds,
 installed with `R CMD build --no-build-vignettes` into an isolated library. Windows, R 4.6.1, DuckDB 2.0.1,
 tibble 3.3.1, pillar 1.11.1, TTR 0.24.4. Copied-store reads used a second library without TTR.
 
@@ -258,8 +258,7 @@ needs independent cut review and acceptance.
 `R/backtest-results.R`; run them in sequence or keep WD out of that file.
 
 **Waits:** WB touches the live walk-forward result built in `R/walk-forward.R`, which Cut 56
-is editing (`R/walk-forward.R:628-685`). Start WB after Cut 56 closes, or place the
-projection in a new file and touch only the result list at the end of the walk.
+edited (`R/walk-forward.R:628-685`). Cut 56 closed at `be7c1d87`, so this wait is met.
 
 **Repeat on the final representation:** the gallery replay, Section 7 proofs and read counts,
 after native cut 3 changes snapshot proof and hashing paths.

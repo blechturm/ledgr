@@ -39,8 +39,8 @@ cut:
     parameter fingerprints alone. M6 changes the stored versions record of
     new runs, not execution identity.
   sequencing: >-
-    Track 1 W11A-A then W11A-D; track 2 W11A-C and W11A-E; track 3 W11A-B after
-    Cut 56 closes. W11A-F last. Serial fallback A, C, E, D, B, F. Parallel
+    Track 1 W11A-A then W11A-D; track 2 W11A-C and W11A-E; track 3 W11A-B (Cut 56
+    closed at be7c1d87). W11A-F last. Serial fallback A, C, E, D, B, F. Parallel
     tracks are a maintainer choice.
   review_lifecycle: >-
     One fresh independent Codex cut review, Type 1 then Type 2. Independent
@@ -202,7 +202,6 @@ tickets:
       and fold rows each constructor already holds, after the existing link
       checks. One row per recorded training candidate per fold at the session's
       selection metric. Place the call at the end of both result constructors.
-      Start after Cut 56 closes.
     acceptance:
       - >-
         Columns follow inspection_choices.md with fold_status added: session,
