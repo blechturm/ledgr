@@ -11,6 +11,8 @@ On 2026-12-23 the maintainer accepted the [training interchange amendment](#trai
 to the Section 7 export handoff.
 On 2026-12-23 the maintainer also accepted [session features](#session-features)
 for the Section 7 panel and export work.
+On 2026-12-26 the maintainer accepted [portfolio paths](#policy-panels)
+for the same handoff.
 
 **Status:** Accepted synthesis - binding planning direction for v0.1.8.6
 feature-projection materialization work and later lookback/export/storage
@@ -345,6 +347,7 @@ future RFC obligations:
 > [Amendment, 2026-12-23](#training-interchange) specifies the v0.3.4
 > research export questions under 5.5.
 > [Session features, 2026-12-23](#session-features) applies to both.
+> [Portfolio paths, 2026-12-26](#policy-panels) adds a reconstruction case.
 
 These are separate later design or implementation obligations:
 
@@ -470,6 +473,7 @@ should be applied only after final review accepts the artifact.
 > The [2026-12-23 amendment](#training-interchange) follows these panels
 > into training and scoring. The factor population rules stand.
 > [Session features, 2026-12-23](#session-features) adds the calendar case.
+> [Portfolio paths, 2026-12-26](#policy-panels) exercises the population masks.
 
 The maintainer adopted the [factor workflow](../ledgr_roadmap.md#factor-research)
 for the [feature and data projection route](README.md#feature-data-projection-follow-ups).
@@ -532,6 +536,7 @@ stored representation or second history reader.
 ## Amendment · Training panels and prediction interchange, 2026-12-23
 
 > [Session features, 2026-12-23](#session-features) specifies calendar provenance.
+> [Portfolio paths, 2026-12-26](#policy-panels) exercises ordered outcomes.
 
 The maintainer accepted this scope for the [research export RFC](README.md#feature-data-projection-follow-ups).
 Start from [v0.3.3 factor panels](#factor-panels). In [v0.3.4](../ledgr_roadmap.md#external-predictions)
@@ -625,3 +630,33 @@ sessions. Leave encoding and predictor selection to the researcher.
 
 This sets future design scope only. It adds no v0.3.0 work and selects
 no API, storage layout or package dependency.
+
+<a id="policy-panels"></a>
+## Amendment · Reconstructing portfolio paths, 2026-12-26
+
+Use the [recurrent policy](../ledgr_roadmap.md#recurrent-policy) to test
+the same panel and split definitions as the ranking model. For each
+permitted partition, reconstruct the ordered decisions, their cross-sections
+and the intervening returns by stable ID. A holding can leave the buyable
+population and still earn a return. Preserve the evidence needed to value
+it or apply the declared exit treatment.
+
+For a decision at close t and rebalancing every 21 sessions, test an
+open-to-open outcome from t+1 to t+22. Admit it only once the exit is
+known by the fit cutoff and the split permits the interval. Keep the
+original decision vintage even if a correction arrives before fitting.
+Apply overlap exclusions and embargo separately. Break a path at an
+excluded interval or declare how it restarts. Never join across it as
+if the two decisions were consecutive.
+
+Round-trip a complete panel and one with changing membership and unequal
+windows through an adapter. Shuffle input rows and recover the same paths.
+Distinguish padding, missing observations, ineligible assets and genuine
+zero returns. Vary padded values and confirm they cannot affect fitted
+transforms, portfolio state or loss. Tensor layout and device placement
+belong to the adapter. Keep outcomes out of scoring inputs.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 7, panel and export exercises | Amended | [Factor panels](#factor-panels) and [training interchange](#training-interchange) with [this case](#policy-panels) |
+| This synthesis | Population, split and calendar semantics | Unchanged | [Training interchange](#training-interchange) and [session features](#session-features) |

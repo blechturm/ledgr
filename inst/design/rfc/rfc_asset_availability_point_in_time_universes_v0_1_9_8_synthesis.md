@@ -1,12 +1,14 @@
 # RFC Synthesis: Asset Availability And Point-In-Time Universes
 
 Role: record; RFC-cycle synthesis and durable decision record.
-Status: amended 2026-12-23
+Status: amended 2026-12-26
 Authority: accepted synthesis; binds only its stated scope.
 Amendments: 2026-12-23 [ML workflows](#ml-workflows), accepted by the
 maintainer for Section 16's future design work. Section 8 still applies.
 On 2026-12-23 the maintainer also accepted [calendar inputs at inference](#calendar-inference)
 for the Section 16 preprocessing handoff.
+On 2026-12-26 the maintainer accepted [recurrent policy fitting](#policy-fitting)
+for the Section 16 ML follow-up.
 
 **Status:** Accepted by the maintainer on 2026-09-08 after Codex final review
 and three in-place final-review patch sets. Binding for the first
@@ -1040,6 +1042,7 @@ named gate on the implementation rather than by the spike's prototype form.
 > The [2026-12-23 amendment](#ml-workflows) specifies the handoff for
 > fitted preprocessing and ML. Other obligations stand.
 > [Calendar inputs, 2026-12-23](#calendar-inference) adds a replay case.
+> [Policy fitting, 2026-12-26](#policy-fitting) adds a second reference workflow.
 
 - Corporate-action and terminal-event accounting, and resolved terminal
   economics, owned by the accounting-critical-event sibling RFC.
@@ -1190,6 +1193,9 @@ This entry does not authorize any of the above; it records the direction.
 <a id="ml-workflows"></a>
 ## Amendment · R modelling and external inference, 2026-12-23
 
+> [Policy fitting, 2026-12-26](#policy-fitting) adds training isolation checks
+> alongside the inference spike.
+
 > [Calendar inputs, 2026-12-23](#calendar-inference) extends preprocessing.
 
 The maintainer accepted this direction for the [ML and preprocessing RFC](README.md#ml-architecture).
@@ -1277,3 +1283,60 @@ may legitimately produce different predictions.
 | --- | --- | --- | --- |
 | This synthesis | Section 16, preprocessing and replay | Amended | [ML workflows](#ml-workflows) with [this amendment](#calendar-inference) |
 | This synthesis | Fitting regimes and inference spike | Unchanged | [Section 8](#8-history-features-and-gaps) and [inference spike](#inference-spike) |
+
+<a id="policy-fitting"></a>
+## Amendment · Recurrent policy fitting and optional GPU batches, 2026-12-26
+
+Exercise the [ML lifecycle](README.md#ml-architecture) with both a
+quantile regression forest and a recurrent differentiable portfolio
+policy. The forest predicts ranks. The policy learns a portfolio decision
+from an entire [sequence of cross-sections](rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#policy-panels).
+Keep ordinary R fitting available for either kind of output.
+
+### Reference policy
+
+Start with shared coefficients on standardised momentum features.
+Turn scores into long-only target weights with softmax. At each decision,
+move a learned fraction of the distance from drifted weights to the target.
+Fit the coefficients and adjustment fraction jointly in R torch by
+differentiating through the simulated path. Optimise mean return net of
+turnover costs with a variance penalty. Record the cost assumptions. Specify the
+initial holdings, cash treatment, state resets and gradient truncation,
+if any. Avoid charging the same trading cost twice.
+
+For evaluation, freeze the fitted values and preprocessing. Read actual
+holdings at the decision, compute the requested weights in R and use
+ordinary ledgr sizing and execution. Hold market inputs fixed and change
+holdings to check that the requested trade changes. Prepared market
+scores may be reused. Future holdings cannot be supplied in advance.
+Compare the training approximation with next-open fills, rounding,
+fees and realised turnover. Only the canonical fold supplies economic
+evidence. Keep differentiation inside the learner.
+
+### Comparison before v0.4.0 architecture acceptance
+
+Follow the [spike protocol](../spike_protocol.md). Use the same
+[fit tasks](rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-plan)
+alone, in reordered batches and with different batch sizes. Run a CPU
+reference and exercise GPU batching when available. Report hardware
+coverage explicitly. Preserve a scalar fallback and keep torch, devices,
+tensor layout and memory limits outside core.
+
+- Advance each recurrent path in time order. Batch independent folds,
+  configurations or scenarios where compatible. A scenario contributing
+  to one objective remains part of that fit. Keep preprocessing, random streams,
+  clipping, optimiser statistics and stopping local to each fit. A sum
+  of losses must preserve each independent gradient. Changing a later task's data
+  must leave an earlier fit unaffected.
+- Compare gradients on a small fixture, fitted coefficients, requested
+  weights and resulting trades. Declare tolerances before comparison
+  and investigate any changed trading decision even within tolerance.
+  Inject a failed task and check attribution and isolation after retry.
+- Measure end-to-end time, including preparation, transfers and artifact
+  extraction, and peak host and device memory. Compare with single fits
+  at equal work. Leave batch size and hardware choice to the adapter.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 16, ML reference workflows | Amended | [ML workflows](#ml-workflows) with [policy fitting](#policy-fitting) |
+| This synthesis | Causality, calendar replay and synchronous inference | Unchanged | [Section 8](#8-history-features-and-gaps), [calendar inputs](#calendar-inference) and [inference spike](#inference-spike) |

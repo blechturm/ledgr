@@ -743,6 +743,13 @@ An RFC, not a cut. This entry authorizes no implementation.
 Can a learned transition from current holdings to a reference portfolio improve
 on a fixed policy after costs and out-of-sample testing?
 
+**2026-12-26.** The [second ML reference workflow](ledgr_roadmap.md#recurrent-policy)
+learns a target and adjustment speed. When does learning the speed add
+anything beyond a fixed fraction or a no-trade band? How sensitive is
+the result to starting holdings, the length of the gradient history and
+the difference between simulated costs and realised fills? See
+[H028](#h028) for fitting across windows.
+
 <details>
 <summary>Original note (H088)</summary>
 
@@ -2392,6 +2399,12 @@ Can a long-only ranking model reproduce selections from both
 [reconstructed fit](ledgr_roadmap.md#ml-research)? Which additional
 assumptions would the original long-short example need under the
 [shorting contract](rfc/README.md#shorting-leverage-contract)?
+
+**2026-12-26.** Can one [fitting plan](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-plan)
+serve both the forest and [H088](#h088)? Where do unequal histories,
+changing membership, padding and device transfers erase the benefit of
+[batched GPU training](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#policy-fitting)?
+Would warm starts justify losing parallelism across refits?
 
 **Panel handoff, 2026-12-23.** The [R reference exercise](ledgr_roadmap.md#external-predictions)
 pairs a quantile forest with a Python ranking model. Can a researcher

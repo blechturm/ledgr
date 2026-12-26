@@ -29,6 +29,9 @@ work through portfolio construction and realised exposures.
 On 2026-12-24 the maintainer scheduled a bounded [decision preview spike](#decision-preview)
 for v0.3.1. Implementation is conditional and the release can ship without it.
 
+On 2026-12-26 the maintainer added a [recurrent allocation policy](#recurrent-policy)
+alongside the ranking model for ML research. The v0.3.0 scope freeze stands.
+
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
 obligations, or parked ideas. Historical planning prose is preserved in
@@ -773,6 +776,9 @@ During panel design, [compare existing ML workflows](rfc/README.md#ml-prior-art)
 Reuse historical row identities and vintages while keeping training and
 scoring populations explicit. Check that the design can express a changing
 universe and delayed labels before choosing an interchange format.
+Check that an adapter can recover ordered portfolio paths from the
+[panel](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#policy-panels)
+and represent unequal histories with masks.
 
 <a id="external-predictions"></a>
 #### v0.3.4 · Externally trained models
@@ -791,6 +797,16 @@ with a 21-session forward return rank, a quantile regression forest using
 Fit both outside ledgr. Compare the two models under identical economic
 rules. Separately round-trip one fixed set of scores through both paths
 and verify the same eligible ranks, selections and trades.
+
+<a id="recurrent-policy"></a>
+**Second reference workflow.** Fit a [recurrent differentiable portfolio
+policy](horizon.md#h088) externally in R with torch. Learn a target mix
+and how far to move towards it from current holdings, optimising a
+portfolio objective after trading costs. Supply frozen coefficients and
+their provenance to an ordinary R strategy. Compare with equal weight
+and fixed partial rebalancing under the same execution assumptions.
+Keep simulated training holdings separate from the actual holdings
+used at each test decision. The external producer owns the fit.
 
 Export selected session features with their calendar provenance so
 Python can use the same values directly. Show how to derive conventional
@@ -839,15 +855,18 @@ Before accepting the v0.4.0 architecture, [test synchronous inference](rfc/rfc_a
 with a portfolio-dependent predictor. For fixed market inputs, prefer
 scores prepared per fitted window when causally equivalent. Consider a
 `mizu` adapter in a companion package only if the comparison warrants it.
-The R workflow must remain usable without Python or a worker pool.
+Also [compare independent and batched fits](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#policy-fitting)
+for the recurrent policy before architecture acceptance. Keep GPU training
+optional. An ordinary R learner must work without torch, Python, a GPU or
+a worker pool.
 
 | Proposed increment | Research outcome |
 | --- | --- |
-| v0.4.0 | Persist and identify a fitted artifact, reconstruct inference and reproduce a complete supervised strategy. |
-| v0.4.1 | Schedule rolling and expanding-window refits outside the pulse loop. Record which fit each walk-forward window used and how failures were handled. |
-| v0.4.2 | Generalise fitted transforms and imputation with training-only state and leakage checks. |
-| v0.4.3 | Evaluate model and hyperparameter selection, reusing fits only when their inputs, training rules and identity agree. |
-| v0.4.4 | Inspect model versions, prediction attribution and decisions across the research workflow. |
+| v0.4.0 | Identify each fit and persist its artifact. Reproduce the complete supervised strategy, reconstruct inference and check that the policy can use the same lifecycle. |
+| v0.4.1 | [Plan rolling and expanding refits](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-plan) outside the pulse loop. Allow independent fits to run in batches. Record deployment and failure handling per window. |
+| v0.4.2 | Generalise fitted transforms and imputation. Verify isolation across partitions, including within a batch. |
+| v0.4.3 | Select models and hyperparameters on inner validation windows. Reuse identical fits across execution-only variants. |
+| v0.4.4 | Trace decisions to model versions, predictions or policy coefficients and inspect changes across refits. |
 
 ledgr owns time eligibility, artifact lineage, scheduling, failure policy
 and research evidence. Model libraries own estimation, solver internals,
