@@ -12025,6 +12025,95 @@ cuts:
       NEWS records the narrower performance improvement. Examples,
       both platform checks and all 26 guides passed. No public API,
       package version, dependency, execution, identity or format change.
+  - id: 57
+    name: "Seal native snapshot evidence and retire the last JSON dependency"
+    cut: "2026-12-22"
+    status: "open"
+    revision: "2 against be7c1d87 on release/v0.3.0"
+    workstreams: [110, 111, 112, 113]
+    cut_review: >-
+      The maintainer accepted the [first review](cut_review_57.md)
+      framing and F1–F4 on 2026-12-22. F1 and F2 are base defects,
+      explicitly blocking close. F3 carries the installed isolation proof.
+      F4 puts the [design choices](cut57_design.md) before independent
+      Type 2 review now and the concrete manifest before Type 2 review in
+      WS110. [Focused review](cut_review_57_rereview_1.md) PASS.
+      The maintainer accepted the framing and revision 2 subject to base
+      qualification and authorized WS110 on 2026-12-22. Reject conflicting
+      same-set duplicate members at construction. Use the bounded native
+      record vocabulary only for optional envelope metadata and document
+      conversions. Preserve compatible recorded counts separately from
+      computed counts. Refuse wrong reserved types and unsupported extras
+      on retained observations only. These [rulings](../rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence)
+      are pending implementation.
+    opening: >-
+      Drafted by Codex for the maintainer. A researcher can copy one closed
+      file, verify the inputs, inspect the source and clock behind a fact and
+      recover exactly what was rejected without parsing JSON or executing
+      research code. Finish the third native boundary before WS11a presentation.
+      The maintainer authorized WS110. Independent Codex cut review and
+      [unchanged-base controls](../../../dev/bench/cut57/README.md#execution)
+      passed. Acceptance of both WS110 reviews precedes product edits. Only this file sequences the cut.
+    authority: >-
+      [Representation order](macro_plan.md#representation-order),
+      [native Section 3.7 and D11](../rfc/rfc_native_representation_v0_2_3_synthesis.md#37-snapshot-and-dependency-removal),
+      [inspection Section 3.3](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#33-native-result-fields),
+      [snapshot field register](../rfc/rfc_inspection_reporting_api_v0_2_3_native_fields.md#4-snapshot-facts-and-quarantine--16),
+      [snapshot identity](../contracts.md#contract-snapshot-identity-and-verification),
+      [facts](../contracts.md#contract-snapshot-point-in-time-facts),
+      [inspection](../contracts.md#contract-availability-fact-inspection),
+      [accounting](../contracts.md#contract-execution-accounting-events),
+      [format](../contracts.md#contract-persistence-current-format) and
+      [portability](../contracts.md#contract-persistence-snapshot-workflows).
+      Contracts bind until amended. Return a proposed scope reduction under
+      D7 or a new semantic change to the maintainer.
+    baseline: >-
+      [Executed census and effects](../../../dev/spikes/sealed_inputs/probe_findings.md)
+      found 16 columns across ten tables. W1 has 83.3 MB of expanded row
+      provenance. Repeated membership provenance references one DuckDB block.
+      A [linked projection](../../../dev/spikes/sealed_inputs/README.md)
+      took more disk for repeated input and less for distinct input. The first
+      two full hashes matched in 4.63 and 4.45 s. Bars took about four seconds
+      alone. Target repeated encoding and parsing, keep bounded bar SQL and
+      measure integrated costs. No promised disk or hashing win. No permanent
+      provider lake rebuild. Use only disposable ledgr stores before freeze.
+    corporate_action_ordering: >-
+      Maintainer accepted [Option B](../rfc/rfc_native_representation_v0_2_3_synthesis.md#15-corporate-action-ordering)
+      on 2026-12-22 for [same-time effects](../../../dev/spikes/sealed_inputs/README.md#same-time-effects).
+      Preserve entitlement and stage order, then use stable parent ID,
+      action type and economic terms before fact ID. Keep the per-event
+      cash scan. Only explained consequences of the one-time ordering
+      change are admissible. Implementation and proof remain pending.
+    membership_evidence: >-
+      Maintainer accepted [Option C](../rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence)
+      on 2026-12-22. Separate shared, set and member evidence. Optional set
+      provenance may be absent with either uniform or mixed member notes.
+      Never manufacture it from member rows. Keep both convenient input
+      shapes and the complete-set omission rule. Implementation pending.
+    identity: >-
+      Proposed single bump of snapshot rule 5 to 6, fact family and bundle
+      v1 to v2 and store schema 134 to 135. Retire the canonical JSON
+      marker and refresh explicit bindings, schema pins and fingerprint.
+      Rebuild all ledgr stores. No migration, dual reader, old encoder or
+      missing-marker default. Roots change even without facts. Trace fact,
+      set and quarantine IDs, links and derived records, snapshot-bound config
+      and downstream reuse, session, reproduction and promotion keys.
+      R/backtest-config.R:299-305 binds ID, root and basis. Keep execution
+      identity algorithm 9, sweep 10, candidate and pulse seed rules and
+      package version 0.3.0 unless a separately approved semantic decision
+      requires another marker. No change to parameter identity or RNG.
+      Do not infer changed winners from changed roots. Report any changed
+      identifier observable by a strategy and test ties, repeats and replay.
+    sequencing: >-
+      WS110 records the qualified base and drafts the field and byte rules.
+      Independent Type 2 review and acceptance of the concrete manifest
+      precede freezing its choices and pins. WS110 then gets Type 1
+      verification. WS111 switches the complete product graph together. WS112 deletes
+      the disused codec, completes handoff and teaching. WS113 qualifies
+      fresh installations at cut close. Independent Type 1 acceptance
+      per workstream. Return design questions to Type 2. A third correction
+      goes to the maintainer. No new dependency, engine or execution branch.
+      WS3 and WS9 retain release-wide timing and resource comparisons.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -13940,6 +14029,50 @@ workstreams:
       PASS by fresh Claude CLI Opus at high effort after Fable reached
       its limit. Both low findings resolved. The maintainer
       accepted WS109 and closed Cut 56 on 2026-12-22.
+  - id: 110
+    name: "Qualify the existing snapshot and agree evidence ownership"
+    cut: 57
+    status: "complete"
+    depends_on_workstream: null
+    requires_review_acceptance: true
+    design_review: {mode: "Type 2", point: "Within LDG-3418 after drafting the manifest and before freezing it or its expectations", reason: "Challenge the concrete input and output contracts, layouts, cost, order, byte oracle and unresolved choices before they bind."}
+    design_review_result: >-
+      [Type 2](ws110_design_review.md) CHANGES_REQUIRED then PASS_AFTER_PATCHES.
+      The maintainer accepted the framing and manifest on 2026-12-22.
+      Scoped owner counts, clarified refusals and reserved fields, expanded
+      byte and economic controls, required three attachment checks and
+      corrected the raw extra fixture before freezing.
+    review: {mode: "Type 1", point: "After LDG-3418, before WS111", reason: "Verify the qualified inputs, probes and independent pins against the accepted manifest before the switch."}
+    close_review: >-
+      [Type 1](ws110_close_review.md) CHANGES_REQUIRED then PASS. The
+      maintainer accepted the framing and authorized the third correction.
+      Fresh Claude CLI Opus 5.5 at high effort verified the extended
+      checker and three additional layouts. Maintainer accepted WS110.
+      For WS111 through WS113 the maintainer delegates intermediate
+      acceptance and further routine corrections after independent review.
+      Escalate material product, architecture and gate decisions. Final
+      cut acceptance and push remain with the maintainer.
+  - id: 111
+    name: "Switch admission, sealed storage, verification and all readers together"
+    cut: 57
+    status: "pending"
+    depends_on_workstream: 110
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3422, before WS112", reason: "Check causal and economic parity, complete evidence, identity coverage, trust boundaries and atomic cutover."}
+  - id: 112
+    name: "Remove the codec and qualify the provider handoff"
+    cut: 57
+    status: "pending"
+    depends_on_workstream: 111
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3424, before WS113", reason: "Verify dependency removal, explicit refusals, companion examples and teaching against installed code."}
+  - id: 113
+    name: "Qualify the installed native snapshot boundary"
+    cut: 57
+    status: "pending"
+    depends_on_workstream: 112
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3426, before cut close", reason: "Assess matched costs, byte pins, rebuild, portability and package readiness independently."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -27789,3 +27922,501 @@ tickets:
         Debug comparison identical. Governance comparison found no
         new issues after metadata and evidence corrections.
         [Independent close review](ws109_close_review.md) passed.
+  - id: "LDG-3417"
+    title: "Pin the base and qualify economic ordering and membership evidence"
+    workstream: 110
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3416"]
+    scope: >-
+      Before cut acceptance, run every relied-on oracle and checker against
+      unchanged installed be7c1d87, including later-day controls for
+      clock-sensitive records. Repeat actual comparisons only on the
+      integrated candidate.
+    acceptance:
+      - >-
+        Start with the [eight recorded
+        files](../../../dev/spikes/sealed_inputs/README.md#reproduce) and the
+        wrong-link failure. Capture the old native answers and accepted
+        refusal classes independently, with matched source inputs for the new
+        writers. Pin generated and supplied IDs, set membership, history and
+        cutoffs, qlcal overrides, three-clock actions, corrections, invalid
+        bars, both clocks and an actual old store. Fix the base build, R and
+        DuckDB versions, host, cells, thresholds and private workload before
+        code. Include testing the controls themselves by a dropped clock,
+        missing source and reversed credit.
+      - >-
+        Qualify Section 15 against the base using
+        R/corporate-action-settlement.R:1-9,243-251,486-516 and
+        R/lot-accounting.R:235-243. Demonstrate both orders, event sequence,
+        cash, a subsequent threshold decision, run, sweep and replay. Check
+        same-parent effects, late credits and shared dispositions. Trace
+        fact-ID ordering at R/availability-provider-prepared.R:75 and
+        R/history-substrate.R:387,899. Draft the exact total order including
+        typed terms and nulls. Escalate any additional semantic change.
+      - >-
+        Qualify Section 16 against R/availability-facts.R:181-258,1997-2044
+        and R/availability-inspection.R:404-434. Record the base defect with
+        reversed rows and a third, omitted instrument. Cover uniform, mixed
+        and absent notes, explicit set evidence, both equivalent input shapes,
+        empty and partial sets and future-known changes. Before the switch
+        specify how each shape supplies set versus member fields without
+        requiring a second input table. Escalate any new semantic question.
+      - >-
+        F1. Record the [installed cutoff defect](cut_review_57.md) on both
+        the family and sealed routes. Two complete sets, knowledge equal to
+        effective time, source data. On Jan 2 at 16:00 UTC index|v1 includes
+        AAA. The next day index includes BBB. For CCC at the first instant
+        the current answer cites set:index|v1 but returns tomorrow's header.
+        Derive eligible keys from the input, never from display strings or
+        parity between broken readers. Include AAA, no matching prefix,
+        partial omission and a pipe in a session venue ID.
+      - >-
+        F2. Save real v1 family and bundle objects from the installed base,
+        including unresolved civil dates and a resolved bundle. Record the
+        observed permissive family and coerced bundle markers separately
+        from old database controls. Vary only the marker and keep genuine
+        rows, links and hashes intact for the refusal checks.
+      - >-
+        F3. Run the [installed isolation control](../../../dev/bench/v0_2_3_cut33_snapshot/worker-isolation.R)
+        outside the source tree on the pinned base. Include caller, sibling
+        and split-store settings around public seal and verified open.
+        Record the counts, settings and results required by LDG-3426.
+        Reuse qualifying evidence on the same build. No new timing gate.
+    evidence:
+      - >-
+        [Clean installed be7c1d87](../../../dev/bench/cut57/README.md#execution)
+        reproduced the eight prior probes and an earlier W1 root.
+        The extended [checker](../../../dev/bench/cut57/check.R) matched
+        all 11 CSVs and caught all six planted changes.
+        1,586 topic expectations passed. Wrong link, clock, source and
+        credit order all failed as intended. Actual v1 objects, schema
+        134 and matched inputs retained locally.
+      - >-
+        [Nine ledgers](../../../dev/bench/cut57/evidence/postings.csv)
+        reproduced with sweep curves and exact replay on both clocks.
+        [Additional cases](../../../dev/bench/cut57/evidence/ties.csv)
+        cover same-parent reversal, carried credits, refusal, signed
+        zero, missing term and tied effects.
+      - >-
+        [Set controls](../../../dev/bench/cut57/evidence/sets.csv)
+        identify the first-row defect. [Four-route comparison](../../../dev/bench/cut57/evidence/cutoffs.csv)
+        reproduces F1. [Native declarations](../../../dev/bench/cut57/shape.R)
+        are ignored on the base. Empty and partial answers are pinned.
+      - >-
+        [Expected supports](../../../dev/bench/cut57/evidence/cutoffs.csv)
+        independently detect future and missing headers. The
+        [venue witness](../../../dev/bench/cut57/evidence/records.csv)
+        has a known time but prints missing.
+      - >-
+        [Marker mutations](../../../dev/bench/cut57/evidence/versions.csv)
+        reproduce F2. Both base defects remain WS111 blockers.
+      - >-
+        [Workers](../../../dev/bench/cut57/evidence/workers.csv) and
+        [caller settings](../../../dev/bench/cut57/evidence/threads.csv)
+        passed F3 including the separate attached proof.
+  - id: "LDG-3418"
+    title: "Specify the native field owners and independent rule 6 fixtures"
+    workstream: 110
+    status: "complete"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3417"]
+    scope: >-
+      Draft one field and byte manifest for the [16
+      inputs](../../../dev/spikes/sealed_inputs/evidence/inventory.csv) and
+      dependent IDs. Use the existing [rule 5
+      specification](../rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#2-proposed-bytes-and-execution)
+      as the exact delta base. No product encoder or schema change in this
+      workstream. Use the [review proposal](cut57_design.md). Do not
+      freeze input or oracle choices in LDG-3417.
+    acceptance:
+      - >-
+        F4. Present the populated manifest, exact economic order, membership
+        inputs, adapter mapping, metadata bounds, actual-width character
+        link cost probe, control outcomes and independent oracle design
+        together for fresh Type 2 review before any freeze. Obtain explicit
+        maintainer disposition for new refusals or semantic changes. Resolve
+        the review before adopting the manifest and pinning expectations.
+        WS110 Type 1 then verifies the adopted design and unchanged base.
+        Stop before WS111 without acceptance of both reviews.
+      - >-
+        Map each old input, projection, validation, storage field and reader
+        to its [native
+        owner](../rfc/rfc_inspection_reporting_api_v0_2_3_native_fields.md#7-metadata-clocks-and-provenance).
+        Specify allowed types, bounds, missing versus empty, public conditions
+        and hash participation. Include supplied keys, generated assertion and
+        set IDs, quarantine IDs, family and bundle integrity, correction links
+        and envelope user metadata. Preserve admitted named user metadata within the approved bounds
+        outside sealed content. Reuse an existing bounded native owner if it
+        fits. Resolve any unsupported shapes before acceptance. No nested
+        value relation in sealed data or serialized research blobs.
+      - >-
+        Propose a flat keyed source_metadata table at the owning scope with
+        named typed scalar columns and one character source_metadata_id per
+        record. Define the allowed set from [the adapter
+        census](../../../dev/spikes/sealed_inputs/README.md#maintained-inputs),
+        including build and policy versions, lag, representation limit,
+        lineage digest and knowledge policy. Use existing instrument and
+        action fields where available. Define link namespace, absence,
+        duplicates, unknown keys, conflicting definitions and read filtering.
+        Each observation keeps its own source, knowledge, revision and
+        optional byte-exact source_text. No provider-specific behavior in
+        execution.
+      - >-
+        Specify table order, domains, tags, lengths, keys, byte order, nulls,
+        sorting, block boundaries, manifest and link coverage. Preserve exact
+        existing bar section bytes, instrument rounding and counted
+        exclusions. Pin affected scalar, row, block, section and root examples
+        with an independent test oracle before switching. Include one
+        independent source-only mutation and an association swap with intact
+        owners. The base must reproduce existing pins and reject wrong
+        expectations. New pins are predictions checked against production at
+        the switch.
+    evidence:
+      - >-
+        [Independent design review](ws110_design_review.md) passed after
+        both corrections. The maintainer accepted before freeze.
+      - >-
+        [Accepted manifest](../../../dev/bench/cut57/manifest.md) fixes
+        all 16 replacements, admission, adapters, field types, domains,
+        canonical order, link ownership, validation and inspection scope.
+        [Pre-freeze review](ws110_design_review.md) resolved before adoption.
+      - >-
+        [Widths and costs](../../../dev/bench/cut57/evidence/links.csv)
+        show the direction of checkpoint size depends on sharing. No
+        speed or size exemption. [Envelope](../../../dev/bench/cut57/evidence/envelope.csv)
+        and [extras](../../../dev/bench/cut57/evidence/extras.csv)
+        support the explicit maintainer limits.
+      - >-
+        [Hand framing](../../../dev/bench/cut57/README.md#hand-framing-checks)
+        and the independent R oracle matched the original 37 and three new
+        [predictions](../../../dev/bench/cut57/evidence/predictions.txt).
+        Wrong NULL and supersession target failed separately.
+        Source-only and association-only variants
+        have distinct roots. Production comparison awaits WS111.
+  - id: "LDG-3419"
+    title: "Admit typed fact evidence and preserve causal resolution"
+    workstream: 111
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3418"]
+    scope: >-
+      Replace the row JSON builder and the fact, set, family and bundle
+      encodings in
+      R/availability-facts.R:196-258,680-701,898-990,1020-1248,1497-1633,1778-1837.
+      Land LDG-3419 through LDG-3422 as one coherent switch.
+    acceptance:
+      - >-
+        F2. At every external family and bundle entry require an exact
+        scalar integer 2L marker on the bundle when present and on every
+        family before interpreting any rows, normalizing, resolving civil
+        dates or rehashing. No coercion or partial matching. Bind versions
+        to integrity. Refuse saved v1, stale child in v2, missing, NA,
+        fractional, double, string, vector and unknown markers with
+        ledgr_invalid_facts. Check direct inspection, validation, bundling
+        and ingest. Keep stored-format gate failures distinct.
+      - >-
+        Build typed vectors once at admission. Use bounded bulk work for
+        identities and group operations for shared evidence. No per-assertion
+        R digest, parse or list-of-frames bind. Resolve D11 links within the
+        correct owner. Hash shared evidence once with its keyed links.
+        Preserve source checks, supersession forests and checks before civil
+        rehash. Under Section 16 accept mixed notes without set provenance.
+        Keep even identical member notes off the header. Refuse conflicting
+        set declarations and conflicting duplicate members at construction. Require identical normalized evidence, IDs, family,
+        bundle and snapshot hashes across input permutations and equivalent
+        shapes. Changing a member note must still affect the root. Reject
+        family or bundle tampering, including a changed source or override
+        with an otherwise intact ID.
+      - >-
+        Keep exact effective, entitlement, knowledge and payment instants and
+        original civil date, venue, zone, calendar and resolution. Distinguish
+        instant-only, unresolved and resolved declarations, missing payment,
+        assumption reasons, closures, supplied schedules and overrides. Keep
+        the existing opening and closing resolutions. Preserve declared empty
+        families, partial membership and assumed knowledge per row. Use the
+        approved posting disposition and no other economic change.
+    evidence: []
+  - id: "LDG-3420"
+    title: "Replace the sealed schema and ingest paths in one rebuild"
+    workstream: 111
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3419"]
+    scope: >-
+      Move the envelope, instruments, families, sets, facts, sessions and
+      observation evidence together. Update both store constructors,
+      transaction boundaries, schema and typed gates. Cover
+      R/snapshot_adapters.R:216-229,276-395, R/csv-utils.R:9-34 and
+      R/availability-persistence.R:1-110,611-712.
+    acceptance:
+      - >-
+        Keep recorded header metadata separate from computed fields, sealed
+        evidence and execution basis. Preserve CREATED, failed and SEALED
+        behavior and basis checks on fresh and reopened handles. Reject
+        removed meta_json, provenance_json, legacy instrument metadata
+        encodings and nested row provenance explicitly, including combined
+        inputs. Preserve valid native user metadata. Refuse unsupported envelope
+        shapes explicitly and teach conversions. Cover direct, CSV, Yahoo
+        with local data, generated session and low-level paths. Prevent
+        partial writes, detached metadata and wrong-snapshot joins.
+      - >-
+        Keep original supplied fields and types separately from valid bars and
+        reasons. Use typed columns for the canonical values and a bounded flat
+        representation for submitted extras. Preserve NA, invalid numerics,
+        text, UTC, Date, factors, UTF-8 and optional volume without silent
+        coercion. Preserve explicit acknowledgement and count even at zero.
+        Structural duplicates, no sessions under quarantine and no valid
+        partition refuse. Preserve [off-session
+        behavior](../contracts.md#contract-snapshot-off-session-bars).
+      - >-
+        Update the independent catalogue, explicit marker list and
+        fingerprint. Assert the exact new keys and types on fresh, attached,
+        borrowed, cached and staged stores. Missing, stale, extra, malformed
+        or duplicate bindings and actual schema-134 inputs refuse with
+        ledgr_store_rebuild_required before use. Current-store unsupported
+        snapshot markers retain their distinct refusal. No fallback or
+        automatic repair.
+    evidence: []
+  - id: "LDG-3421"
+    title: "Seal and verify the native manifest in bounded SQL"
+    workstream: 111
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3420"]
+    scope: >-
+      Implement the approved rule 6 alone. Preserve the [trust
+      boundary](../contracts.md#contract-snapshot-open-and-trust) and [store
+      gates](../contracts.md#contract-verification-store-and-codebase-gates).
+    acceptance:
+      - >-
+        Keep 10,000-row logical blocks, bounded physical work, qualified SQL
+        for market rows and exact binary64, deterministic byte order and
+        per-process engine check. No parameter writer for market data. Hash
+        typed shared evidence, each link and observation-specific evidence
+        with multiplicity. Reject dangling, duplicate and cross-owner links.
+        Do not lose rows through joins. Changed provenance alone moves the
+        root. Experiment writes, paths, IDs of snapshots, envelope metadata,
+        batching, physical order and thread count cannot.
+      - >-
+        Hash the counted observation projection from
+        R/availability-persistence.R:232-292 including reasons and provenance.
+        Require the six bar keys, project optional volume and exclude
+        submitted extras and any ID or ordering derived from extras. Reject
+        malformed lower-level evidence. A valid off-session bar stays covered
+        as a bar. Its descriptor stays outside the root and exclusion count.
+      - >-
+        Replace R/snapshot-hash-sql.R:47-87 error-text decoding with bounded
+        typed outcomes. Preserve invalid clock, number, key, encoding, engine
+        drift and genuine DBI errors including errors_as_json on borrowed
+        connections. Never change caller settings. Prove engine pins
+        independently of content verification. Keep proof reuse, invalidation,
+        expected-root checks on hits, fresh reconstruction, source
+        qualification and mutation detection beyond the run window. No hash
+        work per pulse.
+    evidence: []
+  - id: "LDG-3422"
+    title: "Return native evidence on every existing read path"
+    workstream: 111
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3421"]
+    scope: >-
+      Apply the field register at the public boundary and remove all live
+      consumers of the former shape. No new inspection API, execution mode or
+      broad result joins.
+    acceptance:
+      - >-
+        F1. Carry exact scoped supporting references through resolution.
+        Never split formatted evidence_ids to select rows, metadata or
+        printed times. Check the [input cases](cut57_design.md#1-membership-inputs-and-exact-references)
+        and LDG-3417 on family, bundle, sealed and relocated copies. At
+        the first instant CCC gets only the full index|v1 header, AAA
+        that header and its fact. Assert exact IDs, owners and clocks.
+        Keep interval support, unknowns, history and display intact. No
+        future header, member, note or source metadata may leak. Do not
+        outlaw valid identifiers to make this pass.
+      - >-
+        Snapshot info and listing return metadata records, the handle remains
+        native. Keep family metadata on experiment headers, civil_time clock
+        tables on applicable rows and set headers, and original_row named
+        values on quarantine. Empty and missing states must agree after
+        reopen. Preserve query-scoped rows, metadata and evidence on
+        membership and sessions. History may be retrospective. Resolution at a
+        cutoff must not reveal future assertions, shared rows or revisions
+        through any field. Compare in-memory and sealed answers. For an
+        omitted third instrument cite only the knowable complete header,
+        including an empty set. Partial omission alone is unknown. Check
+        explicit and absent set notes, row permutations and copied files.
+      - >-
+        Cover R/availability-inspection.R:42-141, R/availability-policy.R:166,
+        R/history-substrate.R:24-41, R/precompute-features.R:405 and
+        R/snapshot_adapters.R:767-805. Keep metadata-only, durable-result-only
+        and snapshot-dependent proof classes distinct. Materialize list
+        columns at requested boundaries only. Keep native evidence out of
+        per-pulse work. Prove matching decisions, warnings, ledger order and
+        results on both clocks with no strategy evaluation on read.
+    evidence: []
+  - id: "LDG-3423"
+    title: "Delete the remaining JSON machinery and dependency"
+    workstream: 112
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3422"]
+    scope: >-
+      Remove R/config-canonical-json.R and its callers, imports, options,
+      caches, marker, package metadata and dependency reporting. Reconcile the
+      [Cut 55 inventory](../../../dev/identity/native-boundary.md#hash-and-text-census).
+    acceptance:
+      - >-
+        Replace the catalogue fixture encoding at R/db-schema-current.R:681
+        with independently verified native evidence. Remove obsolete wording
+        in R/fold-engine.R:75 and R/fold-loop.R:577 without changing refusal
+        behavior. Retire obsolete JSON conditions and register the replacement
+        classes. Update R/strategy-provenance.R:37, DESCRIPTION, R/imports.R
+        and NAMESPACE. No substitute codec, extension requirement or newly
+        serialized payload.
+      - >-
+        Demonstrate zero JSON fields, parsers, writers and direct dependencies
+        in the installed product. Check dynamic and SQL paths as well as
+        static references. Permit former input names only where needed to
+        reject them or explain the refusal. Run with yyjsonr unavailable. Keep
+        historical evidence, old base probes, external provider formats and
+        unrelated tool dependencies outside the product census.
+    evidence: []
+  - id: "LDG-3424"
+    title: "Prove the maintained producer and reader handoffs"
+    workstream: 112
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3423"]
+    scope: >-
+      Exercise matching synthetic data through actual companion paths or
+      isolated adaptations in disposable checkouts. Record companion revisions
+      and route coordinated changes to their owners. No implicit authorization
+      to edit or publish another repository.
+    acceptance:
+      - >-
+        Exercise the Sharadar build, alternate membership and lifetime
+        translators, qlcal calendar and dividend projection. Compare
+        observation clocks, tiers, assumptions, refusals and source fields
+        against original inputs. Check the boundary string equals the
+        represented UTC instant before treating it as redundant. Test FMP
+        typed instrument fields through flat smoke and verify universe
+        selection still supplies the same IDs. Demonstrate updated
+        dividend-build audit reads family and knowledge fields without JSON.
+        Explicitly identify any remaining external release prerequisite.
+      - >-
+        Update contracts, condition reference, examples, affected guides, NEWS
+        and pending decision links for provider inputs, source_text limits,
+        changed roots, economic ordering, set versus member evidence and
+        rebuild. Teach verified closed-file handoff, user metadata versus
+        sealed evidence, and history versus resolution. No blanket
+        authenticity claim, compatibility code
+        or edits to historical findings. Leave general inspection presentation
+        to WS11a.
+    evidence: []
+  - id: "LDG-3425"
+    title: "Compare installed costs on separately sealed matched inputs"
+    workstream: 113
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3424"]
+    scope: >-
+      Use a new protocol in the shared timing harness. Reuse the [snapshot
+      controls](../../../dev/bench/timing/protocols/cut33-snapshot-1/protocol.md)
+      with current installed rule 5 as base and 6 as candidate. Ratify the
+      following proposed comparison at review before timing. No repeated
+      intermediate gates.
+    acceptance:
+      - >-
+        Register host, fixed libraries, inputs, affinity and 12 alternating
+        fresh pairs per cold cell with matched A/A. Time verified open
+        including connection and first engine check. Keep both 128-bar shapes,
+        A/A median absolute difference at most 5 ms, paired median loss at
+        most 10 ms each. Compare separately rebuilt W1 from identical source
+        at default, one and four threads. Preserve the binding default saving
+        above A/A noise and no higher median peak RSS. Report every one-thread
+        loss to the maintainer. Record dense and large facts separately. Keep
+        every attempt and return a miss or inconclusive result for disposition
+        before changing scope.
+      - >-
+        Apply [snapshot
+        gates](../contracts.md#contract-verification-terminal-and-snapshot-gates).
+        One thread, three fresh opens per size and layout including planning.
+        Gate endpoint growth exponent at 1.10 separately for both physical
+        orders of 0.5M, 1M, 2M and 5M bars and for 100k, 400k and 800k
+        ordinary facts. Report planner and total wall, working set and spill
+        observations.
+      - >-
+        Separately measure matched construction, create through seal,
+        checkpointed bytes, verification, moved reads, narrow evidence joins,
+        warm run and sweep, and process peaks. Include shared and
+        high-cardinality evidence, changed knowledge, revisions, many invalid
+        and off-session rows, empty sets, actions and real W1. Investigate
+        material losses without averaging workloads. Apply [H1 revision
+        3](../contracts.md#contract-verification-release-gates) for changed
+        history preparation, all five limits, dispatch and read evidence and
+        the staging referral. No inherited exceptions or private rows in git.
+    evidence: []
+  - id: "LDG-3426"
+    title: "Qualify the rebuilt store and retire the pending boundary"
+    workstream: 113
+    status: "pending"
+    priority: "P1"
+    effort: "L"
+    dependencies: ["LDG-3425"]
+    scope: >-
+      Verify fresh installs and compare against LDG-3417. Only then reconcile
+      the native RFC, contracts, release packet, roadmap and next inspection
+      handoff.
+    acceptance:
+      - >-
+        F3. Repeat the installed [thread-isolation proof](../rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#4-detecting-evidence-before-adoption)
+        item 5 on the candidate. Inspect verifier and open paths for thread
+        changes. Observe caller and sibling connections and the split
+        run-store instance unchanged across actual seal and verification.
+        With one and four parent threads, require one full parent proof
+        per cold case, two distinct workers, zero worker store opens or
+        proofs, unchanged worker settings and identical results. Reuse
+        the LDG-3417 witness. Record separately from H1 and clocks.
+      - >-
+        Run independent byte and root pins on Windows and Ubuntu, minimum and
+        current DuckDB. Include NULL and empty, Unicode, rounding, numeric
+        edge cases, logical and physical boundaries, engine drift and typed
+        validation failures. Exercise empty and populated stores,
+        acknowledgement, mutation after warm proof, untrusted attachments and
+        caller shadows including same-ID envelope nodes in the split run
+        store, interrupted writes, close, copy, rename and reopen
+        with original absent. Verify embedded and internal external sources,
+        moved run recovery, copied history, diagnostics and explanation
+        without source code. Require unchanged root under experiment writes.
+      - >-
+        Compare exact fixed-input economics, event sequence, clocks,
+        decisions, diagnostics, stop evidence and direct versus reconstructed
+        answers on run, sweep, walk-forward and repeat promotion. Require
+        same-version idempotence. Independently map changing identifiers by
+        source, never by row position. Prove Section 15 on the installed
+        threshold case, provenance-only variants and matched Sharadar runs.
+        Trace each cross-version divergence from the first reordered credit
+        or disposition. Require exact replay and no unexplained change.
+        No lookahead, no re-execution on read and no
+        second engine. A failed oracle blocks close.
+      - >-
+        Run debug-on full suite, tools/debug-comparison.R, build, R CMD check,
+        examples, affected guides, site and governance comparisons. Apply
+        Linux checks before push. Record installed evidence, version and
+        dependency impact, seven optimization shapes and review dispositions.
+        Obtain independent close review and maintainer acceptance. Keep the
+        final private refresh, cross-version handoff rehearsal and WS3/WS9
+        certification at their existing release gates.
+    evidence: []

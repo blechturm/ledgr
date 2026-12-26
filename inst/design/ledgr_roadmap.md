@@ -175,8 +175,14 @@ identified a temporary memory peak when combining candidate results.
 Cut 56 closed with [lower time and process peaks](../../dev/bench/cut56/README.md#installed-result)
 on both short grids. [WS9a](ledgr_v0_2_3_spec_packet/macro_plan.md#sweep-assembly)
 retains the separate fold timing follow-up.
-WS9b retains worker transport. The sealed snapshot boundary and dependency
-removal remain open.
+WS9b retains worker transport. [Cut 57](ledgr_v0_2_3_spec_packet/tickets.yml)
+covers the remaining sealed snapshot boundary and dependency removal.
+The [investigation](../../dev/spikes/sealed_inputs/README.md) found that
+changing provider evidence can affect simultaneous posting order and
+subsequent decisions. The maintainer accepted [economic ordering](rfc/rfc_native_representation_v0_2_3_synthesis.md#15-corporate-action-ordering)
+and [separate set and member evidence](rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence)
+on 2026-12-22. Implementation is pending. WS11a presentation follows the
+native field switch.
 
 **Maintainer decision, 2026-12-22.** Remove JSON from ordinary research
 data, public R results and execution paths in v0.3.0. Use typed DuckDB

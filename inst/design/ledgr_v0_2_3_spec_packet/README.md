@@ -152,8 +152,16 @@ after the [cut review](cut_review_56.md), [focused verification](cut_review_56_r
 and [close review](ws109_close_review.md). [Installed results](../../../dev/bench/cut56/README.md#installed-result)
 show lower elapsed time and peak memory on both short grids. [WS9a](macro_plan.md#sweep-assembly)
 retains the separate fold observation and WS9b retains worker transport.
-Next in the [representation order](macro_plan.md#representation-order)
-is sealed snapshot provenance, verification and final JSON removal.
+
+[Cut 57 revision 2](tickets.yml) is in qualification for the last
+[representation boundary](macro_plan.md#representation-order).
+[Eight reproduced evidence files](../../../dev/spikes/sealed_inputs/README.md)
+cover the remaining 16 columns, companion inputs, duplication, hash costs
+and ordering. The maintainer accepted [economic ordering](../rfc/rfc_native_representation_v0_2_3_synthesis.md#15-corporate-action-ordering).
+[Membership evidence](../rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence) is also settled.
+The maintainer accepted [F1–F4](cut_review_57.md). [Concrete proposals](cut57_design.md)
+passed [focused review](cut_review_57_rereview_1.md). [Base qualification](../../../dev/bench/cut57/README.md) passed.
+The [manifest](../../../dev/bench/cut57/manifest.md) passed Type 2 review. The maintainer accepted [WS110](ws110_close_review.md). No format or behavior has changed.
 
 ## Start here
 

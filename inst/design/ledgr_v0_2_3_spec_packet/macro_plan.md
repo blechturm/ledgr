@@ -3917,11 +3917,18 @@ reproduce the run defect. A spike verdict cannot clear this blocker.
      partial sessions, atomic replacement and corruption refusals. Measure
      save, file size, memory, ordinary open and explicit grid read under
      [the grid amendment](../rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids). No payload on ordinary reads.
-   - Move snapshot inputs and provenance, hash market data in SQL, verify
-     sealing and portability and remove remaining JSON and the direct
-     `yyjsonr` dependency. Probe
-     maintained adapters and representative Sharadar inputs before schema
-     freeze. Escalate disproportionate cost before changing scope.
+   - [Cut 57 revision 2](tickets.yml) covers the remaining snapshot work.
+     [Adapter and cost evidence](../../../dev/spikes/sealed_inputs/README.md)
+     supports shared typed lineage and explicit observation links. Keep
+     bounded SQL market hashing, verify sealing and portability and remove
+     remaining JSON and the direct `yyjsonr` dependency. Retain the
+     [snapshot gates](../contracts.md#contract-verification-terminal-and-snapshot-gates).
+     Apply the accepted [economic ordering](../rfc/rfc_native_representation_v0_2_3_synthesis.md#15-corporate-action-ordering)
+     and [membership evidence rules](../rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence)
+     before re-keying facts. Escalate disproportionate cost before changing
+     scope. [Revision 2](cut57_design.md) addresses [F1–F4](cut_review_57.md).
+     [Focused review](cut_review_57_rereview_1.md) passed. [Base qualification](../../../dev/bench/cut57/README.md)
+     passed. The maintainer accepted [manifest review](ws110_design_review.md) and [WS110](ws110_close_review.md).
 5. Name superseded rules and preserved guarantees explicitly, including
    diagnostic bytes, snapshot verification, promotion equality, seed
    coordinates and identity versions. No silent loss of evidence or change

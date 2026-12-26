@@ -299,6 +299,8 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
 <a id="contract-execution-fold-carrier"></a>
 ### Typed Fold Carrier
 
+Accepted change pending: [corporate action ordering](decisions.md#corporate-action-ordering).
+
 The carrier contract of the typed-fold-carrier synthesis (Section 4) as
 implemented in v0.2.3 cut 5 (LDG-3164 to LDG-3168), extended by the Cut 11
 diagnostic codec and by the one fold engine of Cut 28 (pulse plumbing R1-R13
@@ -645,6 +647,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 
 <a id="contract-execution-accounting-events"></a>
 ### Cost Resolution And Accounting Events
+
+Accepted change pending: [corporate action ordering](decisions.md#corporate-action-ordering).
 
 Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle).
 
@@ -1264,6 +1268,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 <a id="contract-snapshot-point-in-time-facts"></a>
 ### Point-In-Time Facts
 
+Accepted change pending: [membership evidence](decisions.md#membership-evidence).
+
 - Point-in-time fact intervals are half-open and knowledge-bounded. Session
   facts form a complete venue calendar with one open/closed row per civil date;
   daily vendor labels are mapped explicitly to declared session closes. The
@@ -1542,6 +1548,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 
 <a id="contract-availability-fact-inspection"></a>
 ### Fact Inspection And Calendar Adapters
+
+Accepted change pending: [membership evidence](decisions.md#membership-evidence).
 
 - `ledgr_facts_history()` is a retrospective audit of supplied membership or
   session assertions. `ledgr_facts_resolve()` is a separate decision-cutoff

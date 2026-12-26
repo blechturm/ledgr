@@ -4,7 +4,7 @@ RFC Stage 7, revision 4 · Decision synthesis · Claude Fable 5.2 · Record date
 
 **Post-acceptance clarification, 2026-12-22.** [Section 14](#14-exact-ties-across-candidate-key-versions)
 records the maintainer's Cut 55 decision. Earlier reviews cover revision 4
-and the grid decision, before this clarification.
+and the grid decision, before this clarification and the subsequent Cut 57 decisions on [ordering](#15-corporate-action-ordering) and [membership evidence](#16-membership-evidence).
 
 This synthesis weighs [seed v1](rfc_native_representation_v0_2_3_seed.md), the [Type 2 response](rfc_native_representation_v0_2_3_response.md), the [Stage 4 review](rfc_native_representation_v0_2_3_response_review.md) and [seed v2](rfc_native_representation_v0_2_3_seed_v2.md). [Decisions D1–D15](rfc_native_representation_v0_2_3_maintainer_decisions.md) bind and are not reopened. The maintainer accepted the framing of the original brief. Codex drafted the briefs for revisions 2, 3 and 4. The maintainer accepted the framing and all four findings of the [Stage 8 review](rfc_native_representation_v0_2_3_final_review.md) of revision 2, then the framing and sole finding F1 of the [Stage 8 verification](rfc_native_representation_v0_2_3_final_review_v3.md) of revision 3. **Accepted and closed through Stage 9, 2026-12-22.** The maintainer accepted the [focused review framing and revision 4](rfc_native_representation_v0_2_3_final_review_v3.md#focused-confirmation). Section 3 binds pending implementation, with proof and amendment duties in Sections 7–8. Section 9 stays with the receiving cuts. Section 10 is routed through the [pipeline](README.md#native-representation) and [Horizon](../horizon.md#h140). See the [decision index](../decisions.md#native-representation). Shipped behavior and ticket order are unchanged. [PARAM-1](../ledgr_v0_2_3_spec_packet/macro_plan.md#param-1) stays open until a reviewed repair lands.
 
@@ -460,3 +460,100 @@ both targets. The strategy stayed flat below 14 and otherwise requested
 with only `candidate_schema_version` set to v5 reversed the v4 key order.
 The test exercised sensitivity to the field, not the future native writer.
 The receiving cut must demonstrate its own real keys and outcomes.
+
+## 15. Corporate action ordering
+
+**Maintainer decision, 2026-12-22 · Option B, accepted pending implementation.**
+For the same admitted actions, changing descriptive provenance alone may
+change evidence IDs and the snapshot root. It must leave the order of
+economically distinct effects and their economic results unchanged.
+This applies to the [accounting events](../contracts.md#contract-execution-accounting-events)
+and [ordered cash scan](../contracts.md#contract-execution-fold-carrier)
+in the native snapshot cut.
+
+Keep the existing entitlement, knowledge, eligibility and posting clocks,
+late arrivals, carried entitlements, settlement stages and refusal rules.
+Only order effects due together within the same stage. Preserve entitlement
+time as the primary order. Break ties by stable parent instrument ID in
+locale-independent byte order, then action type and relevant typed economic
+terms. Fact ID may break a remaining tie only between economically identical
+effects. Never let a provider note, input position or future assertion
+decide which distinct effect posts first. Prepare the order once. Publish
+each event separately and add its cash delta in ledger sequence, exactly as
+in replay. No aggregation, rounding convention or tolerance change.
+
+The [installed example](../../../dev/spikes/sealed_inputs/README.md#same-time-effects)
+shows why the current fact-ID tie break must change. Combining credits
+would also change replay semantics. Changing arithmetic throughout ledgr
+would reach beyond this decision. Tolerances cannot govern user comparisons.
+
+**Transition and proof.** Allow a one-time difference from the pre-switch
+build only where the old fact-ID tie break and approved economic order
+differ. Exhibit both sequences under matched inputs, identify the first
+difference and trace any consequential change in decisions, fills and
+results. All other differences block acceptance. Section 14 gives no
+exception here. Within the new rule require exact repeat, run and sweep
+agreement and ledger reconstruction. Vary only descriptive evidence and
+input order to prove economic invariance while retaining source links.
+Pin the full ordering fields and null handling, including same-parent
+events, late credits, dispositions and refusals, before the switch.
+Measure the effect on matched Sharadar reference workloads and disclose
+the change in NEWS and the accounting documentation. No legacy ordering
+mode. [Cut 57](../ledgr_v0_2_3_spec_packet/tickets.yml) owns the switch.
+
+## 16. Membership evidence
+
+**Maintainer decision, 2026-12-22 · Option C, accepted pending implementation.**
+Separate the evidence for a dated constituent list from the evidence for
+its members. Keep [both input shapes](../contracts.md#contract-snapshot-point-in-time-facts)
+and allow ordinary use without a separate table of headers.
+
+- Keep explicitly shared dataset or family metadata once under D11.
+  A set owns its universe, set ID, source, effective and knowledge clocks,
+  completeness declaration and any explicitly supplied set evidence.
+  Each member owns its assertion, links and optional member evidence.
+  Sharing storage does not change who made which assertion.
+- Additional provenance is optional. Admit differing member notes without
+  requiring a set note. Absent set evidence stays absent even when every
+  member has the same note. Never infer it from the first row, a common
+  value or an aggregate of member records. Agree on set-level fields within
+  a group or refuse conflicting declarations. Preserve the existing source
+  and clock grouping and required validations.
+- Keep the header of a complete empty set. Once effective and knowable,
+  omission from a complete set cites that header alone. Partial omission
+  alone establishes no negative assertion. Preserve [cutoff-scoped
+  resolution and retrospective history](../contracts.md#contract-availability-fact-inspection).
+  No member note may become the explanation for another instrument's absence.
+- Reordering the same membership inputs cannot change evidence ownership,
+  normalized IDs, hashes or answers. Equivalent declarations through either
+  constructor shape must agree. Changing evidence must still affect identity
+  at its proper owner. Specify the native input fields and conflict refusals
+  in [Cut 57](../ledgr_v0_2_3_spec_packet/tickets.yml) before the switch.
+
+The [base probe](../../../dev/spikes/sealed_inputs/probe_findings.md)
+showed order-dependent header provenance and family identity. Requiring
+uniform notes would prevent individual corrections. Requiring two tables
+would complicate ordinary use. Combining member notes would attribute a
+claim of completeness to records that cannot establish it.
+
+**WS110 dispositions, 2026-12-22, pending implementation.** Reject
+conflicting evidence for the same instrument within one set in the
+constructor. Today reversing two such rows changes the cited assertion
+and the seal subsequently fails. Different members may still carry
+different notes. Preserve the existing list-shape duplicate refusal.
+
+For the descriptive snapshot envelope in Section 3.7 alone, the maintainer
+accepts the [bounded native record vocabulary](../contracts.md#contract-native-parameter-identity)
+and explicit refusal of unsupported shapes and sizes at admission.
+[The probe](../../../dev/bench/cut57/evidence/bounds.csv) shows why the
+old admission set is wider. Document plain named-list and vector conversions,
+including temporal values, dimensions, factors and bytes. Never discard
+attributes silently. No change to sealed facts, quarantine or parameters.
+
+**WS110 review rulings, 2026-12-22, pending implementation.** Keep
+compatible declared counts distinct from actual counts even on mismatch.
+Refuse wrong reserved types explicitly. On invalid or off-session rows
+require plain scalar observation fields, Date, POSIXct or factors. Refuse
+unsupported extras explicitly and teach conversion. Extras on ordinary
+accepted bars remain ignored. See [return shapes and conditions](../../../dev/bench/cut57/manifest.md)
+and [base observations](../../../dev/bench/cut57/evidence/extras.csv).
