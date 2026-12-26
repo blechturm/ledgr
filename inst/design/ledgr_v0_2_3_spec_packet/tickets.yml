@@ -11653,7 +11653,28 @@ cuts:
   - id: 54
     name: "Bind experiment identity, replay and promotion to the inputs actually executed"
     cut: "2026-12-22"
-    status: "open"
+    status: "closed"
+    closeout: >-
+      The maintainer accepted [WS101](ws101_close_review.md) and its
+      framing on 2026-12-22. All nine tickets complete. [Cut 54 evidence](../../../dev/identity/qualification.md)
+      closes PARAM-1. Schema 133 and execution identity 8 bind the
+      effective records. Sealed identity stays at rule 5. Native cuts 2
+      and 3, inspection, integrated measurement and teaching remain open.
+    resource_decision: >-
+      The maintainer accepted a Cut 54 exception only for [H1 attempt 1](../../../dev/identity/qualification.md#h1-attempt-1)
+      two-worker job commit, 1.132994 against 1.10. Preserve the miss,
+      four parent passes and the 10% limit. No retry. [NEWS](../../../NEWS.md)
+      reports 4.46 GB and advises one worker when memory is tight.
+      [WS9b](macro_plan.md#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc)
+      owns overlap and worker sizing alongside the shared-memory referral.
+    review_accounting: >-
+      Sixteen independent verdicts over nine complete tickets (1.778,
+      measured only). Two Codex cut reviews and 2, 2, 3, 2, 3 and 2
+      Claude Type 1 verdicts for WS96 through WS101. No dropped tickets
+      or own-session verdicts. Type 1 strengthened admission, ownership,
+      linked reads, audit and evidence. Type 2 split the run switch from
+      the sweep switch. The maintainer accepted the cut revision, each
+      workstream and the specific resource exception at final acceptance.
     revision: "2 against c5914141 on release/v0.3.0"
     workstreams: [96, 97, 98, 99, 100, 101]
     cut_review: >-
@@ -13590,7 +13611,7 @@ workstreams:
   - id: 101
     name: "Verify the complete boundary and release impact"
     cut: 54
-    status: "review_pending"
+    status: "complete"
     depends_on_workstream: 100
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3401, before cut close", reason: "Decide whether the blocker can close against the unchanged controls, economic evidence, versions and public disclosure."}
@@ -13598,8 +13619,8 @@ workstreams:
       [Independent Type 1 review](ws101_close_review.md) requested the
       governance scan record and the final Ubuntu result. Fresh Claude
       CLI Fable at high effort passed both corrections and the extended
-      indicator trace. No product findings. Review acceptance and the
-      failed two-worker limit remain with the maintainer.
+      indicator trace. No product findings. The maintainer accepted the
+      framing, corrections, WS101 and the specific H1 exception.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -26629,7 +26650,7 @@ tickets:
   - id: "LDG-3401"
     title: "Prove the first native boundary and reconcile PARAM-1"
     workstream: 101
-    status: "review_pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3400"]
@@ -26683,4 +26704,4 @@ tickets:
         [NEWS](../../../NEWS.md), [guide](../../../vignettes/sweeps.qmd)
         and [contracts](../contracts.md#contract-native-parameter-identity)
         distinguish this boundary from later representation, inspection
-        and teaching work. PARAM-1 remains open pending accepted close.
+        and teaching work. Accepted proof closes PARAM-1.

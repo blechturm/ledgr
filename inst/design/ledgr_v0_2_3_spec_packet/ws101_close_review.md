@@ -1,7 +1,7 @@
 # WS101 independent close review
 
 Role: record, non-binding.
-Status: under review.
+Status: accepted.
 Authority: [Cut 54 and LDG-3401](tickets.yml).
 
 Type 1, fresh Claude CLI Fable sessions at high effort, read only.
@@ -45,5 +45,6 @@ Added a direct link to the package checks under acceptance item 2 and
 verified the two extra Windows assertions against both locale probes.
 The supplementary full governance report finished during review.
 Recorded the aggregate and checked the corrected review headers.
-The verdict is provisional pending maintainer acceptance of the framing.
-No resource waiver or release-blocker close is implied.
+The maintainer accepted the review framing, both corrections and WS101.
+The separate [resource decision](../../../dev/identity/qualification.md#h1-attempt-1)
+covers this two-worker job peak only. Cut 54 closes PARAM-1.

@@ -17,7 +17,7 @@ reusable R functions to v0.3.0. On 2026-12-22 the maintainer
 The [indicator contract](#indicator-numerics) addresses demonstrated
 correctness defects and the maintainer's explicit adapter decisions.
 [Parameter identity and native representation](#native-representation)
-are now release commitments. PARAM-1 blocks v0.3.0.
+are release commitments. Cut 54 resolved PARAM-1.
 
 On 2026-12-22 the maintainer also adopted the [research sequence](#later-direction),
 [decoupled PIT fundamentals from CRAN](#pit-fundamentals-and-cran)
@@ -133,7 +133,7 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | Release outcome | v0.3.0 scope |
 | --- | --- |
 | Economic evidence | Preserve the Cut 48–50 disclosures, terminal check and settlement decision. |
-| Parameter identity and representation | Close [PARAM-1](#native-representation). Deliver native R results, typed storage and the accepted private identity writer. Remove JSON and the direct `yyjsonr` dependency. |
+| Parameter identity and representation | [PARAM-1](#native-representation) closed in Cut 54. Deliver native R results, typed storage and the accepted private identity writer. Remove JSON and the direct `yyjsonr` dependency. |
 | Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, complete the [package-wide inspection and reporting audit](#inspection-reporting-ux), repair material gaps and decide the core and adapter boundary. |
 | Correctness and code review | Verify both README claims, review fold state ownership, record the [terminal publication spike verdict](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) and resolve the two [research evidence questions](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation) in M1. |
 | Indicators | Correct native calculations, verify [TTR integration and history](#indicator-numerics) and record what each committed run prepared before integrated measurement. |
@@ -149,7 +149,7 @@ commitments are listed in the [dispositions](#next-release-scope-dispositions).
 <a id="native-representation"></a>
 ### Parameter identity and native representation
 
-**Release blocker · PARAM-1 (open, 2026-12-22).** [Two executed examples](../../dev/spikes/parameter_identity/probe_findings.md)
+**Release blocker · PARAM-1 (closed in Cut 54, 2026-12-22).** [Two executed examples](../../dev/spikes/parameter_identity/probe_findings.md)
 produced the same recorded inputs and configuration hash within each pair
 but different trades. Reusing the first run ID returned the wrong result
 for the second request. A [saved sweep on a verified copy](../../dev/spikes/native_persistence/probe_findings.md)
@@ -163,8 +163,9 @@ encoding survives. The [Stage 4 probes](../../dev/spikes/parameter_identity/prob
 also reproduced incorrect results under automatic run IDs, with reused
 custom indicator features and in walk-forward evaluation.
 [Cut 54 verification](../../dev/identity/qualification.md) records the first
-repair, its storage costs and the open two-worker resource decision.
-The release blocker stays open until accepted close.
+repair, its storage costs and the accepted two-worker memory exception.
+WS9b retains the worker follow-up. The remaining experiment and snapshot
+boundaries still apply.
 
 **Maintainer decision, 2026-12-22.** Remove JSON from ordinary research
 data, public R results and execution paths in v0.3.0. Use typed DuckDB

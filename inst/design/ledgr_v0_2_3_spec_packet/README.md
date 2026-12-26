@@ -117,9 +117,9 @@ and [Cut 53](tickets.yml) closed on 2026-12-22. All seven tickets under
 WS11 retains public inspection of the recorded calculations. Filing
 upstream is a separate choice.
 
-[Cut 54 revision 2](tickets.yml) is open for the first native boundary. The
+[Cut 54 revision 2](tickets.yml) closed the first native boundary. The
 [unchanged baseline](cut54_baseline.md) links the storage and snapshot
-measurements. [PARAM-1](macro_plan.md#param-1) remains open pending
+measurements. [PARAM-1](macro_plan.md#param-1) closed on
 accepted proof. The maintainer accepted the framing and
 all four [independent findings](cut_review_54.md), the focused re-review
 and revision 2. [WS96](ws96_close_review.md) closed after qualifying
@@ -129,7 +129,8 @@ after the live run switch. [WS99](ws99_close_review.md) closed after
 verification of grid admission, both draw scopes and saved sweep
 membership. [WS100](ws100_close_review.md) closed after verification of
 walk-forward selection, fallback and promotion. [WS101 evidence](../../../dev/identity/qualification.md)
-covers the first boundary and records the two-worker resource miss.
+covers the first boundary. The maintainer accepted the [review](ws101_close_review.md)
+and one two-worker memory exception. WS9b owns follow-up.
 
 ## Start here
 
@@ -137,7 +138,7 @@ covers the first boundary and records the two-worker resource miss.
 - [Macro plan](macro_plan.md) for the remaining release sequence.
 - [WS11 research exercise](ws11_research_exercise.md) for the draft assignments
   and handoff supporting the [public surface audit](ws11_surface_audit.md).
-- [Revision 56](macro_plan.md#revision-56) for the open [PARAM-1 blocker](macro_plan.md#param-1),
+- [Revision 56](macro_plan.md#revision-56) for the resolved [PARAM-1 blocker](macro_plan.md#param-1),
   [Spike 1](../../../dev/spikes/parameter_identity/README.md),
   [Spike 2](../../../dev/spikes/native_persistence/README.md),
   [Spike 3](../../../dev/spikes/canonical_bytes/README.md),

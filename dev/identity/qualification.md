@@ -122,6 +122,14 @@ selection and promotion at scale.
 
 ## H1 attempt 1
 
+**Maintainer decision, 2026-12-22.** Accept an exception for the Cut 54
+two-worker job commit result below only. Keep the 10% limit for future
+checks. The baseline also reached the higher peak and the staged payload
+did not grow. This does not rule out more frequent overlap. [NEWS](../../NEWS.md)
+reports the measured increase and recommends one worker when memory is
+tight. [WS9b](../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc)
+owns overlap, worker sizing and the existing shared-memory assessment.
+
 **Four parent limits passed. The two-worker job limit failed.** No retries
 or threshold changes. Retain the registered result under [revision 3](../../inst/design/manual/benchmark_methodology.qmd#h1-memory-revision-3).
 Private registration SHA-256

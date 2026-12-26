@@ -271,7 +271,7 @@ after revision 54 in this checkout. It replaces the proposed provider
 repairs in revisions 45 and 46. [Cut 53](tickets.yml) closed that work.
 
 [Revision 56](#revision-56) (2026-12-22) places identity and representation
-in stage D. [PARAM-1](#param-1) blocks release.
+in stage D. Cut 54 closed [PARAM-1](#param-1).
 [Revision 57](#revision-57) records the inspection handoffs at those cuts.
 
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
@@ -430,7 +430,7 @@ freeze still follows stage C.
 | --- | --- |
 | A. Release identity and scope | Closed in [Cut 47](tickets.yml) on 2026-12-20. The active indexes, agent notes, RFC routes, release branch, DESCRIPTION and NEWS use v0.3.0. Historical paths and numbering remain in place. Rule 5 still governs final records. |
 | B. Economic transparency and correctness | Disclosure and the run-list footer closed in [Cut 48](tickets.yml). The WS13 terminal check was restored in [Cut 49](tickets.yml). [Cut 50](tickets.yml) closed H10 on 2026-12-21. Resolve any further demonstrated accounting defects before the freeze. |
-| D. Research workflow and public API | Resolve [PARAM-1](#param-1) and follow the [representation order](#representation-order) with [inspection revision 3](#revision-57). Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). [Cut 52](tickets.yml) closed on [reusable helpers](#ws11-helpers) and the local [Cut 51 handoff](#ws11-portability). See the [performance decisions](#cut-52-speed). [Cut 53](#revision-55) closed indicator correctness and capture. WS11 retains public inspection. Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
+| D. Research workflow and public API | After [PARAM-1](#param-1) closed in Cut 54, follow the [representation order](#representation-order) with [inspection revision 3](#revision-57). Complete WS11's six tasks and the [package-wide inspection and reporting audit](#ws11-inspection-reporting). [Cut 52](tickets.yml) closed on [reusable helpers](#ws11-helpers) and the local [Cut 51 handoff](#ws11-portability). See the [performance decisions](#cut-52-speed). [Cut 53](#revision-55) closed indicator correctness and capture. WS11 retains public inspection. Decide the core boundary, repair material gaps and close M1 including [README verification](#readme-execution-checks), [state ownership](#fold-state-audit), the [terminal publication spike](#terminal-publication-spike) and [both research checks](#research-validation). |
 | C. Performance and resources | Prepare WS3 and WS9 early. Measure the retained product after B and D, including [short independent runs](#short-run-costs). Settle worker budgets and resolve material findings under the scope freeze. Repeat affected checks. Complete [revision 35](#revision-35)'s PMwR record and validate it on the frozen build under its rerun and reuse rules. |
 | Freeze | After the last product and identity change, freeze the API, economics, version, identities and stored formats. Rebuild the production Sharadar lake once. Record integrated results on that build. |
 | E. Documentation and onboarding | Start R2 and roxygen work early. Probe [first-use demo setup](#ws12-demo-project) alongside R2. Apply [Diátaxis in WS12](#ws12-diataxis) on the frozen product alongside integrated verification. [Demonstrate the recorded decision](#ws12-portability), execute handoff and helper examples, check [package navigation](../ledgr_roadmap.md#teaching-scope) and obtain the maintainer's cold read. |
@@ -972,7 +972,9 @@ belong here.
   publication and restoration costs, including repeated fingerprint
   work and measured file growth. Preserve full mapping and refusals.
   [H1 attempt 1](../../../dev/identity/qualification.md#h1-attempt-1)
-  missed two-worker job commit at 1.1330. WS9b owns the overlap
+  missed two-worker job commit at 1.1330. The maintainer accepted this
+  result by exception for Cut 54 only. The 10% limit stands. [NEWS](../../../NEWS.md)
+  advises one worker when memory is tight. WS9b owns the overlap
   investigation with the existing shared-memory assessment. One extra
   staged copy is 12.57% of baseline and 11.10% of candidate job peak.
   Measure the overlap frequency, peak and worker envelope before
@@ -3599,7 +3601,7 @@ or an additional execution mode. These remain outside this release.
 [F1-only verification](../rfc/rfc_inspection_reporting_api_v0_2_3_final_review_v3.md).
 [Stage 9](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#stage-9-acceptance)
 closes design. [Revision 56](#representation-order) still sets the native
-boundaries. [PARAM-1](#param-1) still blocks release. Only [tickets.yml](tickets.yml)
+boundaries. Cut 54 resolved [PARAM-1](#param-1). Only [tickets.yml](tickets.yml)
 sequences a cut.
 
 [Section 3.3](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#33-native-result-fields) settles the public names.
@@ -3645,7 +3647,11 @@ The [execution](../contracts.md#contract-execution-identity),
 
 <a id="param-1"></a>
 
-**PARAM-1 · Open release blocker.** The [installed-package probe](../../../dev/spikes/parameter_identity/probe_findings.md)
+**PARAM-1 · Closed in Cut 54.** The maintainer accepted the
+[first-boundary evidence](../../../dev/identity/qualification.md).
+The following records the original defect and required checks.
+
+The [installed-package probe](../../../dev/spikes/parameter_identity/probe_findings.md)
 changed the order of a named vector, then separately changed a numeric
 vector to a list. Within each pair, the recorded parameter bytes,
 parameter hash and config hash agreed. Fresh runs bought one and two
@@ -3757,7 +3763,7 @@ reproduce the run defect. A spike verdict cannot clear this blocker.
    The three boundaries below are relative to the synthesis. They assign
    no ticket numbers or implementation authority.
 
-   - First repair [PARAM-1](#param-1). Use constructed effective records,
+   - Completed in Cut 54, the first repair of [PARAM-1](#param-1). Use constructed effective records,
      one bounded typed parameter relation and pinned XDR version 2 bodies
      hashed with `digest` and SHA-256. Require the fail-closed engine check.
      Verify candidate draws, reuse, recovery, both previous-selection
@@ -4518,8 +4524,8 @@ and refresh evidence whose inputs changed.
   WS14a, the plain-suite rebuild and WS17 remain closed. Retain the
   contract review, fault-campaign decisions and accepted reasons for
   remaining rule-17 findings.
-- **Identity and representation.** Close [PARAM-1](#param-1) with
-  execution and reuse evidence. Complete [revision 56](#revision-56).
+- **Identity and representation.** Retain the [PARAM-1](#param-1)
+  execution and reuse evidence from Cut 54. Complete [revision 56](#revision-56).
   Verify typed research results and selective reads on a closed copy.
   Verify removal of JSON and the direct `yyjsonr` dependency.
   Refresh affected performance evidence.
