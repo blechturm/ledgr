@@ -1,5 +1,9 @@
 # Cut 56 · Focused re-review of revision 2
 
+Role: record, independent ticket-cut review for v0.3.0
+Status: under review. Provisional pending maintainer acceptance of the framing and response together.
+Authority: Codex drafted the brief under [Briefs](../rfc_cycle.md#briefs). Only [tickets.yml](tickets.yml) sequences work.
+
 **PASS, provisional** under [Briefs](../rfc_cycle.md#briefs) pending
 maintainer acceptance of the Codex-drafted framing and response together.
 Independent Codex review, 2026-12-22, working draft at `ed259ed0`.

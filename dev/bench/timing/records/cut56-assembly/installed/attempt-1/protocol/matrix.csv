@@ -1,0 +1,3 @@
+cell,workload,clock,args,pairs
+sweep,assembly,warm,kind=sweep,8
+walk,assembly,warm,kind=walk,8

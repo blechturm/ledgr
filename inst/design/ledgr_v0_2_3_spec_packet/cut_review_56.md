@@ -1,5 +1,9 @@
 # Cut 56 · Independent review of revision 1
 
+Role: record, independent ticket-cut review for v0.3.0
+Status: under review. Provisional pending maintainer acceptance of the framing and response together.
+Authority: Codex drafted the brief under [Briefs](../rfc_cycle.md#briefs). Only [tickets.yml](tickets.yml) sequences work.
+
 **CHANGES_REQUIRED.** One Type 1 finding and one Type 2 finding. Provisional
 under [Briefs](../rfc_cycle.md#briefs) until the maintainer accepts the
 Codex-drafted framing and response together. Only [tickets.yml](tickets.yml)

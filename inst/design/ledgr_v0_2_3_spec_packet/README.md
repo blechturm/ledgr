@@ -151,7 +151,9 @@ worker transport. The sealed snapshot boundary remains open.
 The [investigation](../../../dev/spikes/sweep_cost/README.md) isolated
 the cost of constructing and combining native candidate rows in sweeps
 and walk-forward training. [WS9a](macro_plan.md#sweep-assembly) retains
-the separate fold timing observation. [Focused verification](cut_review_56_rereview_1.md) passed. WS109 is active.
+the separate fold timing observation. [Focused verification](cut_review_56_rereview_1.md) passed.
+[WS109 results](../../../dev/bench/cut56/README.md#installed-result)
+and the [close review](ws109_close_review.md) await maintainer acceptance.
 
 ## Start here
 

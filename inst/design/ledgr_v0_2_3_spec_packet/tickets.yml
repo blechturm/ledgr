@@ -11951,7 +11951,8 @@ cuts:
       short strategies pays for the same result assembly in a standalone
       sweep and in every training window. Recover that time and temporary
       memory while keeping every native result. The maintainer
-      requested implementation after a green cut review. [Focused verification](cut_review_56_rereview_1.md) passed both
+      requested implementation after a green cut review.
+      [Focused verification](cut_review_56_rereview_1.md) passed both
       findings. Proceed under that instruction. Review framing and
       final acceptance remain with the maintainer.
     authority: >-
@@ -11977,10 +11978,12 @@ cuts:
       assembly helpers. Return one plain named record
       per candidate including from workers. Assemble preallocated typed
       columns with collapse::rowbind(return = "list") and decorate once
-      with tibble::new_tibble. Establish scalar width before trusting it. No numeric timestamp detour, dropped evidence, alternate engine,
+      with tibble::new_tibble. Establish scalar width before trusting it.
+      No numeric timestamp detour, dropped evidence, alternate engine,
       new dependency or version floor. No edits to fold execution, training
       selection, persistence, dispatch or staging. Only the private
-      result container changes on the wire. H1 revision 3 applies. No JSON, compatibility
+      result container changes on the wire. H1 revision 3 applies.
+      No JSON, compatibility
       path, cache, per-candidate schema discovery or forced collection.
       WS9a retains the separate fold observation. WS9b retains transport.
     identity: >-
@@ -12004,6 +12007,14 @@ cuts:
       shapes and end-to-end evidence. Return NEEDS_TYPE_2 for a design
       issue. Third correction to the maintainer. Account for reviews once
       at close without gating the ratio. Cut 55 delegation has expired.
+    verification: >-
+      [WS109](ws109_close_review.md) passed independent review and
+      focused confirmation. Implementation and evidence complete.
+      Await maintainer acceptance of framing, responses and Cut 56.
+      Keep the staged-copy referral in WS9b and residual fold time
+      in WS9a with WS3. The registered supplemental parity assertion
+      compared different snapshot IDs. The fixed-input control matched
+      and accounted for every original digest without a measured retry.
     release_impact: >-
       Internal performance, product tests and performance records only.
       Check help, examples and teaching for accuracy and record the
@@ -13920,7 +13931,10 @@ workstreams:
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3416, before Cut 56 close", reason: "Determine independently whether both workflows retain their full results and the measured savings survive on the installed product."}
-    review_result: "Pending"
+    review_result: >-
+      [Type 1 close review](ws109_close_review.md) PASS and focused
+      PASS by fresh Claude CLI Opus at high effort after Fable reached
+      its limit. Both low findings resolved. Await maintainer acceptance.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -27632,13 +27646,21 @@ tickets:
         minimum or evidence gap before changing the product.
     evidence:
       - >-
-        [Installed controls](../../../dev/bench/cut56/README.md) passed
-        on ed259ed0 before implementation. Full native replay, isolated
-        phases, dependency floor and allocation comparison recorded.
+        [Installed controls](../../../dev/bench/cut56/README.md) captured
+        21 same-input rows and their actual baseline outputs. Isolated
+        phases show the first training bind added 279 MB of working set.
+      - >-
+        Hook-free [public checks](../../../dev/bench/cut56/verify.R)
+        passed both fresh-process comparisons on ed259ed0. Pinned work
+        digests reproduced using the shared timing workload loader.
+      - >-
+        [Allocation comparison](../../../dev/bench/cut56/columns.R)
+        passed on collapse 2.1.8 and 2.1.9. Deliberately losing UTC class
+        failed equality. LDG-3415 exercises malformed internal records.
   - id: "LDG-3415"
     title: "Construct typed candidate rows directly and bind them in bulk"
     workstream: 109
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3414"]
@@ -27671,11 +27693,26 @@ tickets:
         completed returns and closed trades. Verify errors cannot publish
         a partial result when stopping. Keep dispatch, staging, caller RNG,
         no-lookahead and fold semantics unchanged.
-    evidence: []
+    evidence:
+      - >-
+        [Row replay](../../../dev/bench/cut56/rows.R) passed on installed
+        f7ec41ef with both collapse versions. All fields and complete tables
+        matched the ed259ed0 oracle through 1,000 rows, including signed
+        zero and typed missing values.
+      - >-
+        [Mixed outcomes](../../../tests/testthat/test-event-staging-and-parallel-sweeps.R)
+        passed including failed first, warnings, UTC, retained diagnostics,
+        stopping and malformed debug inputs. The only new R iteration over
+        records is debug-only to detect incompatible widths and types.
+      - >-
+        [Candidate evidence](../../../tests/testthat/test-candidate-evidence.R)
+        passed on the installed build with one and two workers, closed trades,
+        returns and exact repeat promotion. Debug off/on agreed across
+        12 workloads and 63 outputs.
   - id: "LDG-3416"
     title: "Qualify installed sweep and walk-forward results and costs"
     workstream: 109
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3415"]
@@ -27726,4 +27763,24 @@ tickets:
         A correctness failure blocks close. Correct a missed performance
         claim or obtain explicit maintainer disposition. Keep WS9 follow-ups
         visible and obtain independent review and maintainer acceptance.
-    evidence: []
+    evidence:
+      - >-
+        [Native comparisons](../../../dev/bench/cut56/README.md#installed-result)
+        passed including the tie, previous selection, test runs, restored
+        grid and repeat promotion. No identity or semantic change.
+      - >-
+        [Attempt 1](../../../dev/bench/timing/records/cut56-assembly/installed/attempt-1/session.csv)
+        passed both bounds. Warm sweep and walk-forward ratios 0.699933
+        and 0.754375. Separate cold clocks in the process evidence.
+      - >-
+        [Process](../../../dev/bench/cut56/README.md#process-memory) peaks
+        fell in all four comparisons. [H1](../../../dev/bench/cut56/README.md#h1-revision-3)
+        passed five limits. Fixed-snapshot keys matched and explained
+        the distinct generated snapshot IDs in the supplemental check.
+        Staged input 11.08% of job commit remains a WS9b referral.
+      - >-
+        [Package verification](../../../dev/bench/cut56/README.md#package-verification)
+        passed on Windows and Linux including examples and all 26 guides.
+        Debug comparison identical. Governance comparison found no
+        new issues after metadata and evidence corrections.
+        [Independent close review](ws109_close_review.md) passed.

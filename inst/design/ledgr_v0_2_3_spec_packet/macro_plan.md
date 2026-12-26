@@ -1015,11 +1015,12 @@ belong here.
   reproduced the increase without a session. The standalone 1,000-row
   sweep took 11.03 to 12.94 seconds across Cut 55. In the first training
   window, working set rose from 230 to 479 MB at the [final bind](../../../R/sweep.R#L394).
-  The maintainer requested a focused [Cut 56 draft](tickets.yml) under
-  the scope freeze. Address the cost of constructing and combining native
-  rows before continuing the [representation order](#representation-order).
-  Keep all typed evidence. The scratch comparison gives no release claim.
-  This repair leaves the sealed snapshot boundary and WS11a in place.
+  [Cut 56](tickets.yml) now assembles plain records into typed columns
+  once. [Installed checks](../../../dev/bench/cut56/README.md#installed-result)
+  show warm ratios 0.700 and 0.754 on the two short grids with default
+  retention. All four process peaks fell. Retained panel assembly remains
+  unmeasured. WS9b retains staged transport at 11.08% of job commit.
+  The [representation order](#representation-order) and WS11a stand.
 - **Residual fold time (WS9a with WS3).** Keep this open independently
   of assembly. On the short standalone sweep, the instrumented total
   inside [ledgr_execute_fold](../../../R/sweep.R#L1812) rose from 5.15
