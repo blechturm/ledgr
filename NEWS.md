@@ -2,6 +2,12 @@
 
 ## Inspecting recorded decisions
 
+- Saved sweeps and promotion audits expose native R records. Inspect
+  `cost_plan` and `risk_plan` with `ledgr_sweep_info()`, and use
+  `ledgr_sweep_strategy()` to inspect a saved definition without running
+  it. Reopened warnings keep their messages and class vectors. Promotion
+  records the ordered selection view, including undefined metric values.
+
 - Sweep and walk-forward scores replace `completion_json` with typed
   evidence. Check `completion_evidence_available`, `completion_status` and
   `assumptions_available` independently of the evaluation's `status`.
@@ -122,7 +128,7 @@
 - Explicit state reconstruction now verifies the complete snapshot on every
   call and repairs equity atomically. It refuses active or aborted caller
   transactions. The seal does not authenticate the ledger or results.
-- This release uses store schema 134 and saved-sweep format 9. Rebuild
+- This release uses store schema 134 and saved-sweep format 10. Rebuild
   older stores from their inputs. Each open checks named, typed version
   bindings. Rebuild errors list differing names and no longer carry
   `recorded_fingerprint` text. There is no migration. Snapshot hashes

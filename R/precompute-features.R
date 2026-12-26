@@ -272,10 +272,8 @@ ledgr_validate_precomputed_features <- function(precomputed,
       stored_candidates$alias_map_hash[[i]],
       current_candidates$alias_map_hash[[i]]
     )
-    alias_map_matches <- identical(
-      stored_candidates$alias_map_json[[i]],
-      current_candidates$alias_map_json[[i]]
-    )
+    alias_map_matches <- identical(stored_candidates$alias_map[[i]], current_candidates$alias_map[[i]]) &&
+      identical(stored_candidates$alias_identity_map[[i]], current_candidates$alias_identity_map[[i]])
     if (!fingerprints_match || !alias_map_hash_matches || !alias_map_matches) {
       rlang::abort(
         sprintf(
@@ -583,7 +581,7 @@ ledgr_resolve_feature_candidates <- function(exp, param_grid, stop_on_error = FA
   feature_params <- vector("list", length(param_grid$params))
   strategy_params <- vector("list", length(param_grid$params))
   alias_maps <- vector("list", length(param_grid$params))
-  alias_map_json <- character(length(param_grid$params))
+  alias_identity_maps <- vector("list", length(param_grid$params))
   alias_map_hash <- character(length(param_grid$params))
   alias_map_version <- integer(length(param_grid$params))
   for (i in seq_along(param_grid$params)) {
@@ -608,7 +606,7 @@ ledgr_resolve_feature_candidates <- function(exp, param_grid, stop_on_error = FA
       feature_fingerprints[[i]] <- character()
       feature_set_hashes[[i]] <- NA_character_
       alias_maps[i] <- list(NULL)
-      alias_map_json[[i]] <- NA_character_
+      alias_identity_maps[i] <- list(NULL)
       alias_map_hash[[i]] <- NA_character_
       alias_map_version[[i]] <- NA_integer_
     } else {
@@ -620,7 +618,7 @@ ledgr_resolve_feature_candidates <- function(exp, param_grid, stop_on_error = FA
       feature_fingerprints[[i]] <- resolved$fingerprints
       feature_set_hashes[[i]] <- resolved$feature_set_hash
       alias_maps[i] <- list(resolved$alias_map)
-      alias_map_json[[i]] <- resolved$alias_map_json
+      alias_identity_maps[i] <- list(resolved$alias_identity_map)
       alias_map_hash[[i]] <- resolved$alias_map_hash
       alias_map_version[[i]] <- resolved$alias_map_version
     }
@@ -650,7 +648,7 @@ ledgr_resolve_feature_candidates <- function(exp, param_grid, stop_on_error = FA
       feature_fingerprints = feature_fingerprints,
       feature_set_hash = feature_set_hashes,
       alias_map = alias_maps,
-      alias_map_json = alias_map_json,
+      alias_identity_map = alias_identity_maps,
       alias_map_hash = alias_map_hash,
       alias_map_version = alias_map_version
     )
@@ -680,7 +678,7 @@ ledgr_resolve_candidate_features <- function(exp, params, candidate_label = NULL
     fingerprints = fingerprints,
     feature_set_hash = ledgr_feature_set_hash(fingerprints),
     alias_map = feature_result$alias_map,
-    alias_map_json = feature_result$alias_map_json,
+    alias_identity_map = feature_result$alias_identity_map,
     alias_map_hash = feature_result$alias_map_hash,
     alias_map_version = feature_result$alias_map_version
   )

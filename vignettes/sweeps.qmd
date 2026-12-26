@@ -406,7 +406,7 @@ every row. Promotion is the point where one selected candidate pays the
 durable-materialization cost.
 
 If the experiment declares a `risk_chain`, sweep candidates also carry
-`risk_chain_hash` and row-level provenance carries `risk_plan_json`. These fields
+`risk_chain_hash` and row-level provenance carries `risk_plan`. These fields
 are execution identity: they say which target-risk plan transformed the
 validated strategy targets before fill timing and cost resolution. They do not
 rank candidates, select winners, estimate liquidity, enforce broker policy, or

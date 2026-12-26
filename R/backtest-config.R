@@ -184,7 +184,7 @@ ledgr_config <- function(snapshot,
   cost_identity <- ledgr_config_cost_identity(cost_model_hash, cost_plan)
   risk_identity <- ledgr_config_risk_identity(risk_chain_hash, risk_plan)
 
-  alias_map_info <- ledgr_alias_map_storage(alias_map, identity_map = alias_identity_map, encode = FALSE)
+  alias_map_info <- ledgr_alias_map_storage(alias_map, identity_map = alias_identity_map)
   strat <- ledgr_strategy_spec(strategy, admission)
   if (!is.null(strat$strategy_schedule) && !isTRUE(availability$active)) {
     ledgr_schedule_abort(

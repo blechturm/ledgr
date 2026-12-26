@@ -40,7 +40,7 @@ decision-time equity and prices:
 
 Risk chains are execution identity. Equivalent no-op inputs, including an
 omitted risk chain, \code{NULL}, and \code{ledgr_risk_none()}, normalize to the same
-\code{risk_chain_hash} and \code{risk_plan_json}. Parameterized risk arguments use
+\code{risk_chain_hash} and \code{risk_plan}. Parameterized risk arguments use
 \code{ledgr_param()} and are resolved from ordinary candidate parameters during
 sweep execution.
 

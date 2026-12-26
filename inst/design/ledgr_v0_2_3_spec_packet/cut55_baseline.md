@@ -419,3 +419,59 @@ type and retained exact counts. A planted duplicate on the final append
 exposed DuckDB cleanup masking the original error. Both publication
 paths now use the existing transaction helper. All 33 focused assertions
 passed including the original CONSTRAINT cause and unchanged prior tables.
+
+## WS106 saved sweeps and promotion
+
+Windows x64, R 4.6.1 and DuckDB. Compare installed d3151584 with the
+working native build, debug off, concurrent tests. Use selection_book
+and selection_experiment from test-native-selection. Cross SMA windows
+2:5 with strategy qty 1:6, seed 42. Save as demo, reopen, extract the
+first, promote as audit, inspect context, repeat, close, copy, reopen
+verified and compare the audit by ID. Both copies matched all 24 members.
+One observation per step in seconds, no timing threshold.
+
+| Operation | WS105 | Native |
+| --- | ---: | ---: |
+| sweep | 0.94 | 0.85 |
+| save | 0.43 | 0.36 |
+| reopen | 0.20 | 0.21 |
+| extract | 0.02 | below clock resolution |
+| promote | 0.85 | 0.97 |
+| audit | 0.11 | 0.17 |
+| repeat | 0.35 | 0.42 |
+| used blocks | 57 | 55 |
+| reopened object.size bytes | 338240 | 390040 |
+| audit object.size bytes | 359392 | 420776 |
+
+These are early observations before adding the detached metric field
+list. WS9 should price repeated promotion, the 1,375 promotion-record
+nodes versus 81 sweep-record nodes here, and larger native R objects on
+representative filtered views. Object size is not peak memory. A direct
+DBI probe of DOUBLE preserved NA, NaN and both infinities. Keep metrics
+in typed columns. A native record probe rejected classed opening and
+timing objects, so store the plain records and restore their known classes.
+Preserve the actual selected universe rather than querying all instruments.
+
+Optimization check. Replace per-member one-row frames and text conversion
+with column projections, indexed membership and ordered grouped pulse
+numbers. Heterogeneous alias, schedule, warning and provenance records
+require per-record checks and public list construction. No per-candidate
+queries. Commit a fixed set of sweep parent records, one definition
+vector per field, original map edges and separately ordered saved rows.
+Wrap detached audit records independently because a member can lack a
+parent. Reuse checked parameter storage and keep metric and selection
+columns directly typed. Listing reads selectors only. No added hot
+loop, cache, mutable environment or pairwise scan.
+
+Sensitivity. In a disposable installed namespace remove the ordered
+identities from `ledgr_parameter_membership`. Replace the first saved
+map identity for average by "altered". The unchanged reader refused
+with `ledgr_parameter_evidence_invalid`. The mutant returned "altered".
+The first 19-topic run found a test assuming alphabetical order from
+JSON. Check the exact native cost record against the run and its
+identity projection separately. The six focused topics passed on
+retest, as did the other thirteen on the first pass.
+
+WS9 should also measure repeated schedule validation and hashing on
+large filtered views with schedules and price the duplicated risk plan
+in self-contained promotion records alongside detached reconstruction.

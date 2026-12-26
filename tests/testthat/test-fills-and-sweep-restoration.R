@@ -57,16 +57,16 @@ test_that("sweep review restores ranked risk lineage and leaves presentation top
   review <- ledgr::ledgr_sweep_review(sweep, -total_return, n = 1)
   expect_s3_class(review$ranked, "ledgr_sweep_results")
   expect_identical(review$ranked$candidate_id, c("two", "one"))
-  for (key in c("risk_chain_hash", "risk_plan_json", "sweep_id")) {
+  for (key in c("risk_chain_hash", "risk_plan", "sweep_id")) {
     expect_identical(attr(review$ranked, key), attr(sweep, key))
     expect_null(attr(review$top, key))
   }
   plain <- tibble::as_tibble(sweep)
   attr(plain, "risk_chain_hash") <- NULL
-  attr(plain, "risk_plan_json") <- NULL
+  attr(plain, "risk_plan") <- NULL
   plain_review <- ledgr::ledgr_sweep_review(plain, -total_return)
   expect_null(attr(plain_review$ranked, "risk_chain_hash"))
-  expect_null(attr(plain_review$ranked, "risk_plan_json"))
+  expect_null(attr(plain_review$ranked, "risk_plan"))
   selected <- sweep[2L, ]
   expect_identical(ledgr::ledgr_candidate(selected, 1L)$candidate_id, "two")
   expect_identical(attr(selected, "risk_chain_hash"), attr(sweep, "risk_chain_hash"))
@@ -135,6 +135,6 @@ test_that("optional dplyr row operations retain candidate association and risk l
     expect_s3_class(view, "ledgr_sweep_results")
     expect_identical(ledgr::ledgr_candidate(view, 1L)$candidate_id, "b")
     expect_identical(attr(view, "risk_chain_hash"), attr(sweep, "risk_chain_hash"))
-    expect_identical(attr(view, "risk_plan_json"), attr(sweep, "risk_plan_json"))
+    expect_identical(attr(view, "risk_plan"), attr(sweep, "risk_plan"))
   }
 })

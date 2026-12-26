@@ -211,7 +211,7 @@ ledgr_sweep_strategy <- function(snapshot, sweep_id, trust = FALSE) {
   opened <- ledgr_run_store_open(ledgr_run_store_snapshot_path(snapshot))
   on.exit(ledgr_run_store_close(opened), add = TRUE)
   parent <- ledgr_sweep_read_parent(opened$con, snapshot, sweep_id)
-  record <- ledgr_sweep_strategy_record(parent)
+  record <- ledgr_sweep_strategy_record(ledgr_sweep_bound_records(opened$con, parent, strategy_only = TRUE))
   out <- list(sweep_id = sweep_id, ledgr_version = parent$engine_version[[1L]])
   ledgr_strategy_extract(out, record$evidence, record$schedule, trust)
 }

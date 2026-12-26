@@ -1,7 +1,7 @@
 # Parameter storage is internal to the owner's transaction. The parent
 # supplies the admitted fingerprints independently of the payload.
 ledgr_parameter_invalid <- function(kind, reason, cause = NULL) {
-  parent <- if (kind %in% c("sweep", "sweep_indicator")) {
+  parent <- if (kind %in% c("sweep", "sweep_indicator", "sweep_record")) {
     "ledgr_sweep_schema_incompatible"
   } else if (kind %in% c("run", "run_indicator", "run_record")) {
     "ledgr_invalid_run"
@@ -32,6 +32,8 @@ ledgr_parameter_publication_error <- function(kind, reason) {
 ledgr_parameter_keys <- function(kind, id, member, role, fingerprint,
                                  refuse = ledgr_parameter_invalid) {
   allowed <- switch(kind, run_record = c("config", "context", "versions", "identity"),
+                    sweep_record = c("parent", "strategy", "execution", "definitions"),
+                    promotion_record = c("source", "summary"),
                     run = , sweep = , promotion = c("strategy", "feature"),
                     run_indicator = , sweep_indicator = "indicator")
   if (is.null(allowed) || !ledgr_binding_text(id) || !length(member) || !is.integer(member) ||

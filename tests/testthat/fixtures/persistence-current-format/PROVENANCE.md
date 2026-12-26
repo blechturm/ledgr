@@ -12,6 +12,21 @@ Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
 
+## Schema 134, LDG-3409 and LDG-3410
+
+Transform the frozen d3151584 catalogue by column name. Keep table,
+constraint and index rows. In sweeps substitute retention version and
+two selectors, parent, strategy, execution and definitions bindings
+for the old text payloads. Keep risk hash required at the parent.
+Append ordered alias lists, status detail and feature-set evidence
+to the sweep map. Remove metrics and fingerprints copies. Substitute
+warning widths, classes and messages, version, seed markers and resolved
+schedule binding for the candidate text columns. Promotion swaps source
+and summary text for bindings and adds ten scalar metrics to each member.
+Renumber within each table, sort and recompute the fixture digests from
+these independently edited rows. The installed constructors are the
+subjects of comparison.
+
 ## Schema 134, LDG-3408
 
 Start at 2d08ee69 and verify the four digests as below. Replace

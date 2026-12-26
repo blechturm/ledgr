@@ -107,15 +107,15 @@ test_that("candidate risk parameters resolve independently and promotion preserv
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "risk")
   # LDG-3377. The saved parent also carries the strategy evidence.
   expect_identical(DBI::dbGetQuery(ledgr:::get_connection(snapshot),
-    "SELECT sweep_schema_version FROM sweeps WHERE sweep_id = 'risk'")$sweep_schema_version, 9L)
+    "SELECT sweep_schema_version FROM sweeps WHERE sweep_id = 'risk'")$sweep_schema_version, 10L)
   candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep_open(snapshot, "risk"), "high")
   run <- ledgr::ledgr_promote(exp, candidate, run_id = "risk-selected")
   on.exit(close(run), add = TRUE)
   expect_identical(ledgr::ledgr_results(run, "fills")$qty, 20)
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1200)
   expect_identical(run$config$risk_chain$risk_chain_hash, candidate$provenance$risk_chain_hash)
-  expect_identical(as.character(ledgr:::canonical_json(run$config$risk_chain$risk_plan)),
-                   candidate$provenance$risk_plan_json)
+  expect_identical(run$config$risk_chain$risk_plan,
+                   candidate$provenance$risk_plan)
   unresolved <- list(cap = ledgr::ledgr_param("other"))
   # References are declarations, never data. Invalid data fails admission even
   # with stop_on_error off. The valid number 2 above still fails per candidate.

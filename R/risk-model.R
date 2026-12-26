@@ -17,7 +17,7 @@ ledgr_risk_schema_version <- 1L
 #'
 #' Risk chains are execution identity. Equivalent no-op inputs, including an
 #' omitted risk chain, `NULL`, and `ledgr_risk_none()`, normalize to the same
-#' `risk_chain_hash` and `risk_plan_json`. Parameterized risk arguments use
+#' `risk_chain_hash` and `risk_plan`. Parameterized risk arguments use
 #' `ledgr_param()` and are resolved from ordinary candidate parameters during
 #' sweep execution.
 #'
@@ -241,33 +241,8 @@ ledgr_risk_arg_payload <- function(value, arg) {
   list(kind = "value", value = value)
 }
 
-ledgr_risk_plan_json <- function(risk_chain = NULL) {
-  as.character(canonical_json(ledgr_risk_plan_payload(risk_chain)))
-}
-
 ledgr_risk_chain_hash <- function(risk_chain = NULL) {
   ledgr_record_hash("ledgr.risk", ledgr_risk_plan_payload(risk_chain))
-}
-
-ledgr_risk_plan_reconstruct <- function(risk_plan_json) {
-  if (!is.character(risk_plan_json) || length(risk_plan_json) != 1L ||
-      is.na(risk_plan_json) || !nzchar(risk_plan_json)) {
-    rlang::abort(
-      "`risk_plan_json` must be a non-empty character scalar.",
-      class = c("ledgr_invalid_risk_model", "ledgr_invalid_args")
-    )
-  }
-  payload <- tryCatch(
-    ledgr_json_read_nested(risk_plan_json),
-    error = function(e) {
-      rlang::abort(
-        "`risk_plan_json` is not valid JSON.",
-        class = c("ledgr_invalid_risk_model", "ledgr_invalid_args"),
-        parent = e
-      )
-    }
-  )
-  ledgr_risk_model_from_payload(payload)
 }
 
 ledgr_risk_plan_compile <- function(risk_chain = NULL, params = list()) {
@@ -497,14 +472,14 @@ ledgr_risk_model_from_payload <- function(payload) {
       !(payload$type_id %in% c("none", "chain")) ||
       is.null(payload$steps) || !is.list(payload$steps)) {
     rlang::abort(
-      "`risk_plan_json` has an invalid ledgr risk payload shape.",
+      "`risk_plan` has an invalid ledgr risk payload shape.",
       class = c("ledgr_invalid_risk_model", "ledgr_invalid_args")
     )
   }
   if (identical(payload$type_id, "none")) {
     if (length(payload$steps) != 0L) {
       rlang::abort(
-        "`risk_plan_json` has an invalid no-op risk payload shape.",
+        "`risk_plan` has an invalid no-op risk payload shape.",
         class = c("ledgr_invalid_risk_model", "ledgr_invalid_args")
       )
     }
@@ -523,7 +498,7 @@ ledgr_risk_step_from_payload <- function(step) {
       !identical(as.integer(step$schema_version), ledgr_risk_schema_version) ||
       is.null(step$args) || !is.list(step$args)) {
     rlang::abort(
-      "`risk_plan_json` has an invalid ledgr risk step shape.",
+      "`risk_plan` has an invalid ledgr risk step shape.",
       class = c("ledgr_invalid_risk_model", "ledgr_invalid_args")
     )
   }
@@ -542,7 +517,7 @@ ledgr_risk_payload_arg <- function(arg_payload, arg) {
   if (!is.list(arg_payload) ||
       !is.character(arg_payload$kind) || length(arg_payload$kind) != 1L) {
     rlang::abort(
-      sprintf("`risk_plan_json` has an invalid `%s` argument payload.", arg),
+      sprintf("`risk_plan` has an invalid `%s` argument payload.", arg),
       class = c("ledgr_invalid_risk_model", "ledgr_invalid_args")
     )
   }
@@ -553,7 +528,7 @@ ledgr_risk_payload_arg <- function(arg_payload, arg) {
     return(arg_payload$value)
   }
   rlang::abort(
-    sprintf("`risk_plan_json` has an unsupported `%s` argument kind.", arg),
+    sprintf("`risk_plan` has an unsupported `%s` argument kind.", arg),
     class = c("ledgr_invalid_risk_model", "ledgr_invalid_args")
   )
 }

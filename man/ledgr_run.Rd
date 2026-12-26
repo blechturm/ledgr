@@ -91,8 +91,8 @@ attempt's derived output atomically, and restarts from pulse one. Completed
 \section{Identity}{
 
 Run identity fields, including \code{config_hash}, \code{feature_set_hash},
-\code{cost_model_hash}, \code{cost_plan_json}, \code{risk_chain_hash}, and
-\code{risk_plan_json}, are summarized in
+\code{cost_model_hash}, \code{cost_plan}, \code{risk_chain_hash}, and
+\code{risk_plan}, are summarized in
 \link{ledgr_identity_fields}.
 }
 

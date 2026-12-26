@@ -66,21 +66,24 @@ ledgr_promotion_members <- function(run_id, view) {
   n <- nrow(view)
   original <- if ("candidate_row" %in% names(view)) as.integer(view$candidate_row) else rep(NA_integer_, n)
   # One heterogeneous summary per view member. Publish all owners in a batch.
-  summaries <- vapply(seq_len(n), function(i) {
-    canonical_json(ledgr_candidate_summary_record(view, i))
-  }, "")
+  records <- lapply(seq_len(n), function(i) ledgr_run_record(ledgr_candidate_summary_record(view, i)))
+  bindings <- vapply(records, ledgr_run_record_hash, "", role = "summary")
   members <- data.frame(
     run_id = rep.int(run_id, n), member = seq_len(n), candidate_row = original,
     strategy_hash = vapply(view$provenance, `[[`, "", "params_hash", USE.NAMES = FALSE),
     feature_hash = vapply(view$provenance, `[[`, "", "feature_params_hash", USE.NAMES = FALSE),
-    summary_json = summaries, stringsAsFactors = FALSE
+    summary_binding = bindings, stringsAsFactors = FALSE
   )
+  for (field in .ledgr_sweep_metrics) {
+    missing <- if (field == "n_trades") NA_integer_ else NA_real_
+    members[[field]] <- view[[field]] %||% rep.int(missing, n)
+  }
   walk <- lapply(view$provenance, `[[`, "walk_forward")
   for (key in names(.ledgr_selection_fields)) {
     missing <- .ledgr_selection_fields[[key]]
     members[[key]] <- vapply(walk, function(x) x[[key]] %||% missing, missing, USE.NAMES = FALSE)
   }
-  members
+  list(members = members, records = records)
 }
 
 ledgr_promotion_read_members <- function(con, parent) {
@@ -96,20 +99,30 @@ ledgr_promotion_read_members <- function(con, parent) {
                                  c(m$strategy_hash, m$feature_hash))
   strategy <- values[seq_len(n)]
   feature <- values[n + seq_len(n)]
+  summaries <- ledgr_parameter_read(con, "promotion_record", id, m$member, rep.int("summary", n),
+                                     m$summary_binding)
+  metrics <- as.list(m[.ledgr_sweep_metrics])
+  selection <- as.list(m[names(.ledgr_selection_fields)])
   # Materialize each public list record once after the grouped owner read.
   records <- lapply(seq_len(n), function(i) {
-    row <- ledgr_normalize_candidate_summary_record(ledgr_parse_json_field(m$summary_json[i]))
+    row <- summaries[[i]]$value
+    present <- row$metric_fields
+    row$metric_fields <- NULL
+    row[present] <- lapply(metrics[present], `[[`, i)
     p <- row$provenance
     ledgr_check_seed_markers(p)
     if (!identical(p$params_hash, m$strategy_hash[i]) ||
         !identical(p$feature_params_hash, m$feature_hash[i])) invalid()
     if (identical(p$evaluation_scope, "walk_forward")) {
-      fields <- lapply(m[names(.ledgr_selection_fields)], `[[`, i)
+      fields <- lapply(selection, `[[`, i)
       optional <- c("selection_rationale", "selected_train_metric_value", "selected_test_metric_value")
       if (anyNA(fields[setdiff(names(fields), optional)], recursive = TRUE)) invalid()
+      if (!identical(ledgr_walk_forward_test_run_id(fields$session_id, fields$fold_seq,
+                                                      fields$test_candidate_key), fields$test_run_id)) invalid()
       if (is.na(fields$selection_rationale)) fields["selection_rationale"] <- list(NULL)
       row$provenance$walk_forward <- fields
-    }
+    } else if (!identical(p$evaluation_scope, "exploratory") ||
+               any(!is.na(unlist(lapply(selection, `[[`, i), use.names = FALSE)))) invalid()
     if (!is.na(m$candidate_row[i])) row$candidate_row <- m$candidate_row[i]
     row$params <- strategy[[i]]
     row$feature_params <- feature[[i]]

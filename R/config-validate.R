@@ -376,7 +376,7 @@ validate_ledgr_config <- function(config) {
         anyDuplicated(names(config$alias_map)) || anyDuplicated(names(config$alias_identity_map))) {
       rlang::abort("Invalid alias keys or order.", class = "ledgr_invalid_config")
     }
-    maps <- ledgr_alias_map_storage(config$alias_map, config$alias_identity_map, encode = FALSE)
+    maps <- ledgr_alias_map_storage(config$alias_map, config$alias_identity_map)
     if (!identical(maps$alias_map_hash, config$alias_map_hash) ||
         !identical(maps$alias_map_version, config$alias_map_version)) {
       rlang::abort("Invalid alias identity.", class = "ledgr_invalid_config")

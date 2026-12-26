@@ -9,13 +9,16 @@ test_that("promotion records the original row and reordered selection view after
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list(qty = 1)),
     two = list(strategy = list(qty = 2))), seed = 9L)
+  sweep$win_rate <- c(NA_real_, NaN)
+  sweep$avg_trade <- c(-Inf, Inf)
+  sweep$warnings[[2L]] <- list(simpleWarning("original"))
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "audit")
   reopened <- ledgr::ledgr_sweep_open(snapshot, "audit")
   candidate <- ledgr::ledgr_candidate(reopened[2:1, ], 1L)
   run <- ledgr::ledgr_promote(exp, candidate, run_id = "selected", note = "chosen from reversed rows")
   on.exit(close(run), add = TRUE)
   audit <- ledgr::ledgr_promotion_context(run)
-  expect_identical(audit$promotion_context_version, "ledgr_promotion_v5")
+  expect_identical(audit$promotion_context_version, "ledgr_promotion_v6")
   expect_identical(audit$source, "ledgr_promote")
   expect_identical(audit$note, "chosen from reversed rows")
   expect_identical(audit$selected_candidate$candidate_id, "two")
@@ -25,6 +28,13 @@ test_that("promotion records the original row and reordered selection view after
   expect_identical(audit$selected_candidate, audit$candidate_summary[[1L]])
   expect_identical(vapply(audit$candidate_summary, `[[`, "", "candidate_id"), c("two", "one"))
   expect_identical(audit$source_sweep$sweep_id, "audit")
+  expect_identical(audit$selected_candidate$warning_classes, c("condition", "simpleWarning", "warning"))
+  expect_identical(audit$selected_candidate$n_warnings, 1L)
+  expect_null(audit$selected_candidate$warnings)
+  expect_identical(audit$selected_candidate$avg_trade, Inf)
+  expect_identical(audit$selected_candidate$win_rate, NaN)
+  expect_identical(audit$candidate_summary[[2L]]$win_rate, NA_real_)
+  expect_identical(audit$selected_candidate$provenance, sweep$provenance[[2L]])
   expect_identical(ledgr::ledgr_run_promotion_context(exp, "selected"), audit)
   expect_identical(run$config$engine$seed, candidate$execution_seed)
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1004)
@@ -36,6 +46,10 @@ test_that("promotion records the original row and reordered selection view after
   again <- ledgr::ledgr_promote(exp, candidate, run_id = "selected", note = "chosen from reversed rows")
   on.exit(close(again), add = TRUE)
   expect_identical(ledgr::ledgr_promotion_context(again), audit)
+  other <- candidate
+  other$selection_view$win_rate[2] <- NaN
+  expect_error(ledgr::ledgr_promote(exp, other, run_id = "selected", note = "chosen from reversed rows"),
+               class = "ledgr_selection_conflict")
   expect_error(ledgr::ledgr_promote(exp, candidate, run_id = "selected", note = "second story"),
     class = "ledgr_selection_conflict")
   expect_error(ledgr::ledgr_promote(exp, candidate, run_id = "direct"), class = "ledgr_selection_conflict")
@@ -96,6 +110,8 @@ test_that("a promotion-context database failure warns and leaves the committed r
     expect_equal(DBI::dbGetQuery(db, paste("SELECT count(*) n FROM", table, "WHERE owner_kind='promotion'"))$n, 0)
   }
   expect_equal(DBI::dbGetQuery(db, "SELECT count(*) n FROM run_promotion_members")$n, 0)
+  expect_equal(DBI::dbGetQuery(db, "SELECT count(*) n FROM parameter_nodes
+    WHERE owner_kind='promotion_record'")$n, 0)
   expect_identical(ledgr::ledgr_run_info(snapshot, "audit-failure")$params, list())
   expect_identical(ledgr::ledgr_run_info(snapshot, "audit-failure")$status, "DONE")
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1002)
@@ -152,7 +168,9 @@ test_that("each changed candidate identity warns, is recorded as the only mismat
   expect_no_warning(run <- ledgr::ledgr_promote(do.call(ledgr::ledgr_experiment, base), ledgr::ledgr_candidate(wf, 1L),
     run_id = "walk-forward"))
   on.exit(close(run), add = TRUE)
-  check <- ledgr::ledgr_promotion_context(run)$identity_check
+  context <- ledgr::ledgr_promotion_context(run)
+  expect_identical(context$selected_candidate$provenance, ledgr::ledgr_candidate(wf, 1L)$provenance)
+  check <- context$identity_check
   expect_identical(sort(names(check$candidate)), c("feature_set_hash", "strategy_hash"))
   expect_identical(check$mismatched, character())
   expect_setequal(check$not_recorded, c("universe_hash", "valuation_policy_hash", "corporate_action_policy_hash",

@@ -795,8 +795,9 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
   risk controls, cost estimation, or automatic candidate selection. Those
   remain separate future layers or RFC topics.
 - Risk-enabled sweep rows expose `risk_chain_hash`, and row-level provenance
-  carries `risk_plan_json`. Saved sweep schema 9 stores `risk_chain_hash` and
-  `risk_plan_json` on `sweeps` and `sweep_candidates`; any other saved-sweep
+  carries `risk_plan`. Saved sweep schema 10 checks the parent's native
+  ordered plan against its hash and the independent risk hash on every
+  saved candidate. Any other saved-sweep
   schema value refuses with `ledgr_sweep_schema_incompatible`.
   Promotion must preserve the selected candidate's risk identity and re-execute
   through `ledgr_run()`; retained return rows are not replayed as committed
@@ -1019,11 +1020,14 @@ Accepted change pending:
   snapshot and config.
 - Row-level `provenance` is compact lineage, not full durable run provenance.
   Its structure is versioned by
-  `provenance_version = "ledgr_provenance_v4"` and includes snapshot hash,
+  `provenance_version = "ledgr_provenance_v5"` and includes snapshot hash,
   the effective `strategy_hash`, compact component hashes, feature-set
   hash, both parameter fingerprints, master seed, both seed rules and
   evaluation scope. For scheduled candidates it additionally carries the
   authored declaration and candidate-resolved schedule with distinct hashes.
+  Version 5 carries native cost and risk plans, alias-to-ID and alias-to-identity
+  maps in author order. Absent maps stay NULL. Reproduction key v5
+  keeps both maps and the native plans, hashes and seed markers.
 - `ledgr_candidate()` is the canonical extraction helper for a promotion-ready
   candidate. `ledgr_promote()` is the canonical commit helper and must call
   `ledgr_run()` with the candidate params and execution seed. Users should not
@@ -1045,7 +1049,7 @@ Accepted change pending:
   required only by the selection does not block promotion.
 - Runs created through `ledgr_promote()` store durable selection-audit metadata
   in `run_promotion_context` with
-  `promotion_context_version = "ledgr_promotion_v5"`. Promotion context records
+  `promotion_context_version = "ledgr_promotion_v6"`. Promotion context records
   the selected candidate, `sweep_id`, source sweep metadata, user note, and the
   compact selection-view summary passed to `ledgr_candidate()`. Version 2 adds
   `identity_check` (Cut 12 LDG-3005): the candidate's strategy, feature-set,
@@ -1078,6 +1082,10 @@ Accepted change pending:
   Walk-forward selection keys, rationale, source, source fold and criterion
   travel with the audit. Missing training and test scores stay missing
   doubles. The promoted run executes its own calendar with the test seed.
+- Version 6 keeps the source record and member summaries as typed data.
+  Store metrics as native numeric columns. Keep missing, NaN and infinite
+  values distinct. Detached members retain only the metrics supplied.
+  Audit warning counts and classes do not imply message availability.
 - Promotion context is written only after the committed run succeeds. If the
   promotion-context write fails, ledgr warns and returns the committed run; it
   must not roll back a successful run.
@@ -2341,7 +2349,7 @@ Run, sweep and promotion owners are live. Intermediate stores remain disposable.
   binds fold sequence and train or test role. Grid v2 hashes the radix-sorted
   fixed-width hexadecimal pairs. Labels, row order and other execution
   choices stay outside draw identity. Workers receive the actual seed.
-- Saved sweep 9 stores each effective pair under its complete map position.
+- Saved sweep 10 stores each effective pair under its complete map position.
   Qualify definition ordinals by sweep. Separate sweeps may use the same
   concrete ID with different settings. Within a sweep, share a definition
   across aliases and refuse distinct definitions with the same concrete ID.
@@ -2349,6 +2357,13 @@ Run, sweep and promotion owners are live. Intermediate stores remain disposable.
   Bind to the original candidate row, check saved positions before sorting,
   then return saved rows in ascending original order. Public open reads
   data only. It never needs a factory.
+- Store the sweep's universe, cost and risk plans, scoring settings,
+  execution assumptions, strategy evidence and definition references
+  in bound records. Project retention fields directly for listing.
+  `strategy_record` and `reproducibility_level` describe the parent.
+  Strip the readable record with the source on candidate extraction.
+  Reopened warnings keep ordered class vectors and messages as data.
+  Distinguish disabled retention from a retained empty table.
 - Only a failed resolution with its diagnostics may lack a feature-set
   hash. Preserve both input records and both hashes in that case. Resolved
   empty sets and failures after resolution retain their feature-set hash.
@@ -3815,10 +3830,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   realized total (LR-11).
 - For classed sweep input, `ledgr_sweep_review()` restores `review$ranked` as a
   `ledgr_sweep_results` view with applicable source and risk lineage, including
-  `risk_chain_hash` and `risk_plan_json`. Compatible plain input must not gain
+  `risk_chain_hash` and `risk_plan`. Compatible plain input must not gain
   invented lineage. `review$top` is a lineage-free presentation table, not a
   promotion-ready candidate surface.
-- Sweep-result restoration preserves `risk_chain_hash` and `risk_plan_json`
+- Sweep-result restoration preserves `risk_chain_hash` and `risk_plan`
   when present and preserves their absence on compatible plain input as `NULL`
   rather than
   synthesizing provenance.
@@ -4009,7 +4024,7 @@ Accepted change pending:
   evaluator from the ledgr-owned criterion id and normalized payload; a stored
   replacement closure is never trusted as criterion authority. The internal
   criterion-step shape is not a public third-party extension contract.
-- Every business objective carries canonical `plan_json` and a deterministic
+- Every business objective carries a native `plan` and a deterministic
   `business_objective_hash` over its ordered criterion-step payloads. Changing
   a threshold, embedded diagnostic source, or criterion order changes the
   hash. The hash is objective provenance only: constructing an objective must

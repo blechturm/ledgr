@@ -33,7 +33,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
     expect_true(all(c("cash_delta", "position_delta", "event_seq", "qty", "fee") %in%
       DBI::dbListFields(con, "ledger_events")))
   }
-  expect_identical(ledgr:::ledgr_saved_sweep_schema_version, 9L)
+  expect_identical(ledgr:::ledgr_saved_sweep_schema_version, 10L)
 })
 
 # LDG-3310 / LCL-0258 (Cut 14 LDG-3025): the marker gate reads only the store's markers.
@@ -116,6 +116,9 @@ test_that("saved-sweep reopening validates the current catalogue and refuses an 
   expect_error(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), "schema version 8", fixed = TRUE,
     class = "ledgr_sweep_schema_incompatible")
   DBI::dbExecute(con, "UPDATE sweeps SET sweep_schema_version = 9 WHERE sweep_id = 'current-sweep'")
+  expect_error(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), "schema version 9", fixed = TRUE,
+    class = "ledgr_sweep_schema_incompatible")
+  DBI::dbExecute(con, "UPDATE sweeps SET sweep_schema_version = 10 WHERE sweep_id = 'current-sweep'")
   DBI::dbExecute(con, "UPDATE sweeps SET identity_rule_version = 4 WHERE sweep_id = 'current-sweep'")
   expect_error(ledgr::ledgr_sweep_open(snapshot, "current-sweep"), class = "ledgr_sweep_schema_incompatible")
   DBI::dbExecute(con, "UPDATE sweeps SET identity_rule_version = 7 WHERE sweep_id = 'current-sweep'")

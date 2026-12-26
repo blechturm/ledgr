@@ -192,6 +192,9 @@ test_that("a verified copy keeps the full map independent of the requested resul
     strategy_hash = storage_hash(a, "strategy"), feature_hash = storage_hash(b, "feature"),
     resolution = "resolved", definition_links = rep(list(integer()), 3)
   )
+  native <- ledgr:::ledgr_sweep_map(attr(view, "candidate_features"))
+  expect_identical(native[names(map)], map)
+  map <- native
   ledgr::ledgr_snapshot_close(snapshot)
   original <- disposable_connection(path)
   root <- ledgr:::ledgr_snapshot_hash(original, snapshot$snapshot_id)

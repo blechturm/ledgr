@@ -1343,12 +1343,13 @@ ledgr_sweep_results_restore <- function(out, template) {
   attr_names <- c(
     "sweep_id", "snapshot_id", "snapshot_hash", "identity_rule_version", "scoring_range", "universe",
     "master_seed", "candidate_seed_contract", "pulse_seed_contract", "evaluation_scope", "strategy_hash",
-    "strategy_identity", "strategy_source", "strategy_identity_json",
+    "strategy_schedule", "strategy_schedule_hash",
+    "strategy_identity", "strategy_source", "strategy_record", "reproducibility_level",
     "strategy_name", "strategy_source_capture_method", "strategy_preflight",
     "feature_union", "feature_union_hash", "feature_engine_version",
     "candidate_features", "sweep_definitions", "metric_context", "metric_context_hash",
-    "metric_context_version", "cost_model_hash", "cost_plan_json",
-    "risk_chain_hash", "risk_plan_json",
+    "metric_context_version", "cost_model_hash", "cost_plan",
+    "risk_chain_hash", "risk_plan",
     "sweep_retention", "execution_assumptions", "saved_sweep"
   )
   for (name in attr_names) {

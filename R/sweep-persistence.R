@@ -16,6 +16,11 @@
 #' results in original `candidate_row` order. Review the entire grid before
 #' sharing a file, even if you saved only a subset.
 #'
+#' Cost and risk plans are R records. Inspect them with `ledgr_sweep_info()`.
+#' Saved warning sequences retain the original classes and messages as data.
+#' Use `attr(x, "strategy_record")` and `attr(x, "reproducibility_level")`
+#' on the parent sweep for the readable strategy evidence and its tier.
+#'
 #' @param sweep A `ledgr_sweep_results` object.
 #' @param snapshot A sealed `ledgr_snapshot` object locating the experiment
 #'   store.
@@ -83,7 +88,7 @@ ledgr_sweep_save <- function(sweep, snapshot, sweep_id = NULL, note = NULL) {
 
 #' @describeIn ledgr_sweep_save Reopen a compact saved sweep from the snapshot
 #'   experiment store. The scoring range is available even when no return
-#'   rows were retained. Only the current saved-sweep format (9) is supported.
+#'   rows were retained. Only the current saved-sweep format (10) is supported.
 #' @return `ledgr_sweep_open()` returns a `ledgr_sweep_results`-compatible
 #'   tibble.
 #' @export
@@ -95,12 +100,12 @@ ledgr_sweep_open <- function(snapshot, sweep_id) {
   on.exit(ledgr_run_store_close(opened), add = TRUE)
   ledgr_store_transaction(opened$con, function() {
     parent <- ledgr_sweep_read_parent(opened$con, snapshot, sweep_id)
+    parent <- ledgr_sweep_bound_records(opened$con, parent)
     inputs <- ledgr_read_sweep_inputs(opened$con, parent)
     candidates <- ledgr_sweep_fetch_candidates(opened$con, sweep_id)
     returns <- ledgr_sweep_fetch_returns(opened$con, sweep_id, candidates)
     trades <- ledgr_sweep_fetch_trades(opened$con, sweep_id, candidates)
-    universe <- ledgr_sweep_fetch_universe(opened$con, as.character(parent$snapshot_id[[1]]))
-    ledgr_sweep_reconstruct(parent, candidates, returns, trades, inputs, universe = universe)
+    ledgr_sweep_reconstruct(parent, candidates, returns, trades, inputs)
   })
 }
 
@@ -124,7 +129,7 @@ ledgr_sweep_list <- function(snapshot) {
       s.sweep_schema_version,
       COUNT(c.candidate_row) AS n_candidates,
       SUM(CASE WHEN c.status = 'DONE' THEN 1 ELSE 0 END) AS n_completed,
-      s.retention_json,
+      s.retention_returns, s.retention_trades,
       s.note
     FROM {run}sweeps s
     LEFT JOIN {run}sweep_candidates c
@@ -132,7 +137,7 @@ ledgr_sweep_list <- function(snapshot) {
     WHERE s.snapshot_id = ?
     GROUP BY
       s.sweep_id, s.created_at_utc, s.engine_version,
-      s.sweep_schema_version, s.retention_json, s.note
+      s.sweep_schema_version, s.retention_returns, s.retention_trades, s.note
     ORDER BY s.created_at_utc DESC, s.sweep_id DESC
     "),
     params = list(ledgr_run_store_snapshot_id(snapshot))
@@ -157,9 +162,6 @@ ledgr_sweep_list <- function(snapshot) {
   rows$sweep_schema_version <- as.integer(rows$sweep_schema_version)
   rows$n_candidates <- as.integer(rows$n_candidates)
   rows$n_completed <- as.integer(rows$n_completed)
-  rows$retention_returns <- vapply(rows$retention_json, ledgr_sweep_retention_returns_from_json, character(1))
-  rows$retention_trades <- vapply(rows$retention_json, ledgr_sweep_retention_trades_from_json, character(1))
-  rows$retention_json <- NULL
   rows <- rows[, c(
     "sweep_id", "created_at_utc", "engine_version", "sweep_schema_version",
     "n_candidates", "n_completed", "retention_returns", "retention_trades", "note"
@@ -196,9 +198,9 @@ ledgr_sweep_info <- function(x) {
     retention_returns = if (inherits(retention, "ledgr_sweep_retention")) retention$returns else NA_character_,
     retention_trades = if (inherits(retention, "ledgr_sweep_retention")) retention$trades else NA_character_,
     cost_model_hash = attr(x, "cost_model_hash", exact = TRUE),
-    cost_plan_json = attr(x, "cost_plan_json", exact = TRUE),
+    cost_plan = attr(x, "cost_plan", exact = TRUE),
     risk_chain_hash = attr(x, "risk_chain_hash", exact = TRUE),
-    risk_plan_json = attr(x, "risk_plan_json", exact = TRUE),
+    risk_plan = attr(x, "risk_plan", exact = TRUE),
     metric_context_hash = attr(x, "metric_context_hash", exact = TRUE),
     metric_context_version = attr(x, "metric_context_version", exact = TRUE),
     feature_union_hash = attr(x, "feature_union_hash", exact = TRUE),
@@ -485,27 +487,23 @@ ledgr_sweep_fetch_trades <- function(con, sweep_id, candidates) {
   )
 }
 
-ledgr_sweep_fetch_universe <- function(con, snapshot_id) {
-  rows <- DBI::dbGetQuery(
-    con,
-    ledgr_sql(con, "SELECT instrument_id FROM {source}snapshot_instruments WHERE snapshot_id = ? ORDER BY instrument_id"),
-    params = list(snapshot_id)
-  )
-  as.character(rows$instrument_id)
-}
-
-ledgr_sweep_reconstruct_feature_fingerprints <- function(json) {
-  value <- ledgr_json_read_nested(json)
-  as.character(value)
+ledgr_sweep_bound_records <- function(con, parent, strategy_only = FALSE) {
+  roles <- c("strategy", "execution")
+  if (!strategy_only) roles <- c(roles, "parent", "definitions")
+  hashes <- unname(unlist(parent[paste0(roles, "_binding")], use.names = FALSE))
+  values <- ledgr_parameter_read(con, "sweep_record", parent$sweep_id, rep.int(1L, length(roles)),
+                                 roles, hashes)
+  parent <- as.list(parent)
+  parent$records <- stats::setNames(lapply(values, `[[`, "value"), roles)
+  parent
 }
 
 ledgr_sweep_strategy_record <- function(parent) {
-  execution_assumptions <- ledgr_json_read_nested(
-    parent$execution_assumptions_json[[1]]
-  )
-  source <- parent$strategy_source[[1L]]
-  json <- parent$strategy_identity_json[[1L]]
-  evidence <- ledgr_strategy_evidence(source, json, execution_assumptions$promotion_identities$strategy_hash)
+  execution_assumptions <- parent$records$execution
+  class(execution_assumptions$timing_model) <- class(ledgr_timing_next_open())
+  class(execution_assumptions$opening) <- "ledgr_opening"
+  evidence <- ledgr_strategy_verify_record(parent$strategy_source, parent$records$strategy,
+                                            execution_assumptions$promotion_identities$strategy_hash)
   parent_schedule <- execution_assumptions$strategy_schedule %||% NULL
   if (!is.null(parent_schedule)) parent_schedule <- unclass(ledgr_schedule_validate(parent_schedule))
   parent_schedule_hash <- execution_assumptions$schedule_hash %||% NULL
@@ -521,44 +519,53 @@ ledgr_sweep_strategy_record <- function(parent) {
        schedule = parent_schedule, schedule_hash = parent_schedule_hash)
 }
 
-ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs, universe = character()) {
+ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs) {
+  invalid <- function() ledgr_parameter_invalid("sweep", "Inconsistent saved candidate evidence.")
   record <- ledgr_sweep_strategy_record(parent)
   execution_assumptions <- record$assumptions
   evidence <- record$evidence
   parent_schedule <- record$schedule
   parent_schedule_hash <- record$schedule_hash
-  risk_identity <- ledgr_sweep_reconstruct_risk_identity(parent, candidates)
-  distinct <- unique(candidates$provenance_json)
-  decoded <- lapply(distinct, ledgr_json_read_nested)
-  provenance <- Map(
-    ledgr_sweep_reconstruct_provenance_risk,
-    decoded[match(candidates$provenance_json, distinct)],
-    risk_identity$candidate_hashes,
-    risk_identity$candidate_plans
-  )
-  # Missing resolution is the only permitted null set hash. Keep the
-  # field mandatory and cross-check it against both map and candidate.
-  provenance <- lapply(provenance, function(p) {
-    if (!"feature_set_hash" %in% names(p)) ledgr_parameter_invalid("sweep", "Missing feature set evidence.")
-    if (is.null(p$feature_set_hash)) p$feature_set_hash <- NA_character_
-    p
+  details <- parent$records$parent
+  context <- ledgr_metric_context_from_record(details$context)
+  if (!identical(ledgr_metric_context_hash(context), parent$metric_context_hash) ||
+      !identical(context$metric_context_version, parent$metric_context_version) ||
+      !identical(ledgr_record_hash("ledgr.cost", details$cost), parent$cost_model_hash) ||
+      !identical(parent$cost_model_hash, execution_assumptions$cost_model_hash) ||
+      !identical(ledgr_record_hash("ledgr.risk", details$risk), parent$risk_chain_hash)) invalid()
+  m <- inputs$mapping
+  at <- candidates$map_position
+  if (!all(candidates$candidate_seed_contract %in% parent$candidate_seed_contract) ||
+      !all(candidates$pulse_seed_contract %in% parent$pulse_seed_contract)) ledgr_seed_mismatch()
+  if (!all(candidates$provenance_version %in% ledgr_sweep_provenance_version) ||
+      !all(candidates$metric_context_hash %in% parent$metric_context_hash) ||
+      !all(candidates$cost_model_hash %in% parent$cost_model_hash) ||
+      !all(candidates$risk_chain_hash %in% parent$risk_chain_hash) ||
+      !identical(candidates$feature_set_hash, m$feature_set_hash[at])) invalid()
+  seed <- if (!is.na(parent$master_seed)) parent$master_seed
+  step <- ledgr_quantity_step_recorded(execution_assumptions, "Saved sweep quantity-step policy")
+  # Materialize heterogeneous public records only at the return boundary.
+  # Resolve built-in schedule data against checked parameters, never R code.
+  provenance <- lapply(seq_along(at), function(i) {
+    j <- at[i]
+    schedule <- if (candidates$status[i] == "FAILED") {
+      ledgr_strategy_schedule_identity_or_authored(parent_schedule, m$params[[j]])
+    } else ledgr_strategy_schedule_identity(parent_schedule, m$params[[j]])
+    if (!identical(schedule$resolved_schedule_hash %||% NA_character_,
+                   candidates$resolved_schedule_hash[i])) invalid()
+    ledgr_sweep_provenance(m, parent$snapshot_hash, evidence$identity$digest, evidence$identity,
+                            m$feature_set_hash[j], m$alias_map_hash[j], m$alias_map_version[j],
+                            parent$cost_model_hash, details$cost, parent$risk_chain_hash,
+                            details$risk, seed, schedule, step, index = j)
   })
-  versions <- vapply(
-    provenance,
-    function(record) as.character(record$provenance_version %||% NA_character_),
-    character(1)
-  )
-  if (anyNA(versions) || any(versions != ledgr_sweep_provenance_version)) {
-    received <- unique(ifelse(is.na(versions), "<missing>", versions))
-    rlang::abort(
-      sprintf(
-        "Saved sweep candidate provenance version %s is not current; required %s.",
-        paste(received, collapse = ", "),
-        ledgr_sweep_provenance_version
-      ),
-      class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store")
-    )
-  }
+  warnings <- Map(function(widths, classes, messages) {
+    if (length(widths) != length(messages) || anyNA(widths) || any(widths < 1L) ||
+        sum(widths) != length(classes) || anyNA(classes) || anyNA(messages)) invalid()
+    if (!length(widths)) return(list())
+    ends <- cumsum(widths)
+    Map(function(lo, hi, msg) list(class = classes[lo:hi], message = msg),
+        ends - widths + 1L, ends, messages)
+  }, candidates$warning_widths, candidates$warning_classes, candidates$warning_messages)
   out <- tibble::tibble(
     candidate_id = as.character(candidates$candidate_id),
     candidate_row = as.integer(candidates$candidate_row),
@@ -579,26 +586,12 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs,
     error_msg = as.character(candidates$error_msg),
     params = inputs$mapping$params[candidates$map_position],
     feature_params = inputs$mapping$feature_params[candidates$map_position],
-    warnings = lapply(candidates$warnings_json, ledgr_json_read_nested),
-    feature_fingerprints = lapply(
-      candidates$feature_fingerprints_json,
-      ledgr_sweep_reconstruct_feature_fingerprints
-    ),
-    risk_chain_hash = risk_identity$candidate_hashes,
+    warnings = warnings,
+    feature_fingerprints = m$feature_fingerprints[at],
+    risk_chain_hash = candidates$risk_chain_hash,
     provenance = provenance
   )
   ledgr_check_evaluation_completion(out, ledgr_sweep_invalid_completion)
-  for (i in seq_len(nrow(out))) {
-    ledgr_strategy_check_row(out$provenance[[i]], evidence$identity)
-    ledgr_strategy_schedule_identity_assert(
-      out$provenance[[i]],
-      parent_schedule,
-      out$params[[i]],
-      sprintf("Saved sweep candidate %s", out$candidate_id[[i]]),
-      allow_unresolved = identical(out$status[[i]], "FAILED")
-    )
-  }
-  first_provenance <- ledgr_sweep_first_reconstructed_provenance(out)
 
   attr(out, "sweep_id") <- as.character(parent$sweep_id[[1]])
   attr(out, "snapshot_id") <- as.character(parent$snapshot_id[[1]])
@@ -607,25 +600,27 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs,
     parent$identity_rule_version[[1]]
   )
   attr(out, "scoring_range") <- ledgr_sweep_stored_scoring_range(parent)
-  attr(out, "universe") <- as.character(universe)
+  attr(out, "universe") <- details$universe
+  attr(out, "strategy_name") <- details$strategy_name
   if (!is.na(parent$master_seed)) attr(out, "master_seed") <- parent$master_seed
   attr(out, "candidate_seed_contract") <- parent$candidate_seed_contract
   attr(out, "pulse_seed_contract") <- parent$pulse_seed_contract
-  attr(out, "metric_context") <- ledgr_json_read_nested(parent$metric_context_json[[1]])
+  attr(out, "metric_context") <- context
   attr(out, "metric_context_hash") <- as.character(parent$metric_context_hash[[1]])
   attr(out, "metric_context_version") <- as.integer(parent$metric_context_version[[1]])
   attr(out, "cost_model_hash") <- as.character(parent$cost_model_hash[[1]])
-  attr(out, "cost_plan_json") <- as.character(parent$cost_plan_json[[1]])
-  attr(out, "risk_chain_hash") <- risk_identity$parent_hash
-  attr(out, "risk_plan_json") <- risk_identity$parent_plan
-  attr(out, "strategy_hash") <- first_provenance$strategy_hash
+  attr(out, "cost_plan") <- details$cost
+  attr(out, "risk_chain_hash") <- parent$risk_chain_hash
+  attr(out, "risk_plan") <- details$risk
+  attr(out, "strategy_hash") <- evidence$identity$digest
   if (!is.null(parent_schedule)) {
     attr(out, "strategy_schedule") <- parent_schedule
     attr(out, "strategy_schedule_hash") <- parent_schedule_hash
   }
   attr(out, "strategy_identity") <- evidence$identity
   attr(out, "strategy_source") <- evidence$source
-  attr(out, "strategy_identity_json") <- parent$strategy_identity_json[[1L]]
+  attr(out, "strategy_record") <- evidence$record
+  attr(out, "reproducibility_level") <- evidence$tier
   attr(out, "strategy_source_capture_method") <- evidence$capture_method
   attr(out, "strategy_preflight") <- NULL
   attr(out, "feature_union_hash") <- as.character(parent$feature_union_hash[[1]])
@@ -634,11 +629,15 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs,
   attr(out, "sweep_definitions") <- inputs$definitions
   attr(out, "feature_union") <- ledgr_sweep_feature_union(inputs$mapping)
   ledgr_sweep_inputs(out, stored = TRUE)
-  attr(out, "sweep_retention") <- ledgr_sweep_retention_from_json(parent$retention_json[[1]])
+  retain <- tryCatch(ledgr_sweep_retention_normalize(structure(list(
+    retention_schema_version = parent$retention_version,
+    returns = parent$retention_returns, trades = parent$retention_trades
+  ), class = c("ledgr_sweep_retention", "list"))), error = function(e) invalid())
+  attr(out, "sweep_retention") <- retain
   attr(out, "execution_assumptions") <- execution_assumptions
   attr(out, "evaluation_scope") <- "exploratory"
-  attr(out, "sweep_returns") <- returns
-  attr(out, "sweep_trades") <- trades
+  if (retain$returns == "completed") attr(out, "sweep_returns") <- returns else if (nrow(returns)) invalid()
+  if (retain$trades == "closed") attr(out, "sweep_trades") <- trades else if (nrow(trades)) invalid()
   attr(out, "saved_sweep") <- list(
     saved = TRUE,
     created_at_utc = as.POSIXct(parent$created_at_utc[[1]], tz = "UTC"),
@@ -647,99 +646,8 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs,
     note = ledgr_sweep_optional_chr(parent$note[[1]])
   )
   attr(out, "ledgr_complete_names") <- names(out)
-  # Cross-table checks read risk identity from the assembled object's attrs.
-  ledgr_sweep_validate_reconstructed_identity(parent, candidates, out)
   class(out) <- c("ledgr_saved_sweep_results", "ledgr_sweep_results", class(out))
   out
-}
-
-ledgr_sweep_reconstruct_risk_identity <- function(parent, candidates) {
-  parent_has_risk <- all(c("risk_chain_hash", "risk_plan_json") %in% names(parent))
-  candidate_has_risk <- all(c("risk_chain_hash", "risk_plan_json") %in% names(candidates))
-  if (!parent_has_risk || !candidate_has_risk) {
-    rlang::abort(
-      sprintf(
-        "Saved sweep schema %s requires risk_chain_hash and risk_plan_json columns.",
-        ledgr_saved_sweep_schema_version
-      ),
-      class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store")
-    )
-  }
-  parent_hash <- ledgr_sweep_required_chr(parent$risk_chain_hash[[1]], "parent risk_chain_hash")
-  parent_plan <- ledgr_sweep_required_chr(parent$risk_plan_json[[1]], "parent risk_plan_json")
-  parent_plan <- as.character(canonical_json(parent_plan))
-  if (!identical(ledgr_record_hash("ledgr.risk", ledgr_json_read_config(parent_plan)), parent_hash)) {
-    rlang::abort(
-      "Saved sweep parent risk_chain_hash does not match risk_plan_json.",
-      class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store")
-    )
-  }
-  candidate_hashes <- candidates$risk_chain_hash
-  plans <- candidates$risk_plan_json
-  if (anyNA(candidate_hashes) || any(candidate_hashes != parent_hash)) {
-    rlang::abort("Saved sweep candidate risk_chain_hash does not match parent sweep.",
-                 class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
-  }
-  unique_plans <- unique(plans)
-  decoded <- vapply(unique_plans, function(value) {
-    as.character(canonical_json(ledgr_sweep_required_chr(value, "candidate risk_plan_json")))
-  }, character(1), USE.NAMES = FALSE)
-  candidate_plans <- decoded[match(plans, unique_plans)]
-  if (any(candidate_plans != parent_plan)) {
-    rlang::abort("Saved sweep candidate risk_plan_json does not match parent sweep.",
-                 class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
-  }
-  list(
-    parent_hash = parent_hash,
-    parent_plan = parent_plan,
-    candidate_hashes = candidate_hashes,
-    candidate_plans = candidate_plans
-  )
-}
-
-ledgr_sweep_required_chr <- function(x, label) {
-  if (!is.character(x) || length(x) != 1L || is.na(x) || !nzchar(x)) {
-    rlang::abort(
-      sprintf("Saved sweep is missing %s.", label),
-      class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store")
-    )
-  }
-  as.character(x)
-}
-
-ledgr_sweep_reconstruct_provenance_risk <- function(provenance, risk_chain_hash, risk_plan_json) {
-  if (!is.list(provenance)) {
-    rlang::abort(
-      "Saved sweep candidate provenance is incompatible.",
-      class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store")
-    )
-  }
-  if (!is.null(provenance$risk_chain_hash) &&
-      !identical(as.character(provenance$risk_chain_hash), as.character(risk_chain_hash))) {
-    rlang::abort(
-      "Saved sweep candidate provenance risk_chain_hash does not match candidate row.",
-      class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store")
-    )
-  }
-  if (!is.null(provenance$risk_plan_json) &&
-      !identical(as.character(canonical_json(provenance$risk_plan_json)), as.character(risk_plan_json))) {
-    rlang::abort(
-      "Saved sweep candidate provenance risk_plan_json does not match candidate row.",
-      class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store")
-    )
-  }
-  provenance$risk_chain_hash <- as.character(risk_chain_hash)
-  provenance$risk_plan_json <- as.character(risk_plan_json)
-  provenance
-}
-
-ledgr_sweep_first_reconstructed_provenance <- function(out) {
-  for (provenance in out$provenance) {
-    if (is.list(provenance)) {
-      return(provenance)
-    }
-  }
-  list()
 }
 
 ledgr_sweep_stored_scoring_range <- function(parent) {
@@ -753,85 +661,6 @@ ledgr_sweep_stored_scoring_range <- function(parent) {
   list(
     start = ledgr_normalize_ts_utc(start),
     end = ledgr_normalize_ts_utc(end)
-  )
-}
-
-ledgr_sweep_validate_reconstructed_identity <- function(parent, candidates, out) {
-  parent_metric_hash <- as.character(parent$metric_context_hash[[1]])
-  parent_cost_hash <- as.character(parent$cost_model_hash[[1]])
-  parent_cost_plan <- as.character(parent$cost_plan_json[[1]])
-  parent_risk_hash <- attr(out, "risk_chain_hash", exact = TRUE)
-  parent_risk_plan <- attr(out, "risk_plan_json", exact = TRUE)
-  # The saved quantity-step policy is read strictly from both JSON columns,
-  # and every candidate must record its sweep's (quantity-step.R).
-  parent_quantity_step <- ledgr_quantity_step_recorded(
-    attr(out, "execution_assumptions", exact = TRUE),
-    "Saved sweep quantity-step policy"
-  )
-  for (i in seq_len(nrow(candidates))) {
-    provenance <- out$provenance[[i]]
-    if (!identical(
-      ledgr_quantity_step_recorded(provenance, "Saved sweep candidate quantity-step policy"),
-      parent_quantity_step
-    )) {
-      rlang::abort("Saved sweep candidate quantity-step policy does not match parent sweep.", class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
-    }
-    if (!identical(as.character(candidates$feature_set_hash[[i]]), as.character(provenance$feature_set_hash))) {
-      rlang::abort("Saved sweep candidate feature_set_hash does not match provenance.", class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
-    }
-    if (!identical(as.character(candidates$metric_context_hash[[i]]), parent_metric_hash)) {
-      rlang::abort("Saved sweep candidate metric_context_hash does not match parent sweep.", class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
-    }
-    if (!identical(as.character(candidates$cost_model_hash[[i]]), parent_cost_hash)) {
-      rlang::abort("Saved sweep candidate cost_model_hash does not match parent sweep.", class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
-    }
-    if (!is.null(provenance$cost_plan_json) &&
-        !identical(ledgr_sweep_storage_json(provenance$cost_plan_json), ledgr_sweep_storage_json(parent_cost_plan))) {
-      rlang::abort("Saved sweep candidate cost_plan_json does not match parent sweep.", class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
-    }
-    if (!identical(as.character(out$risk_chain_hash[[i]]), parent_risk_hash) ||
-        !identical(as.character(provenance$risk_chain_hash), parent_risk_hash)) {
-      rlang::abort("Saved sweep candidate risk_chain_hash does not match parent sweep.", class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
-    }
-    if (!identical(as.character(canonical_json(provenance$risk_plan_json)), parent_risk_plan)) {
-      rlang::abort("Saved sweep candidate risk_plan_json does not match parent sweep.", class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
-    }
-  }
-  invisible(TRUE)
-}
-
-ledgr_sweep_retention_from_json <- function(json) {
-  record <- ledgr_json_read_nested(json)
-  required <- c("retention_schema_version", "returns", "trades")
-  if (is.list(record) &&
-      length(record) == length(required) &&
-      setequal(names(record), required)) {
-    class(record) <- c("ledgr_sweep_retention", "list")
-    return(tryCatch(
-      ledgr_sweep_retention_normalize(record),
-      error = function(e) {
-        rlang::abort(
-          "Saved sweep retention_json is incompatible.",
-          class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"),
-          parent = e
-        )
-      }
-    ))
-  }
-  rlang::abort("Saved sweep retention_json is incompatible.", class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"))
-}
-
-ledgr_sweep_retention_returns_from_json <- function(json) {
-  tryCatch(
-    ledgr_sweep_retention_from_json(json)$returns,
-    error = function(e) NA_character_
-  )
-}
-
-ledgr_sweep_retention_trades_from_json <- function(json) {
-  tryCatch(
-    ledgr_sweep_retention_from_json(json)$trades,
-    error = function(e) NA_character_
   )
 }
 

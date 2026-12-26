@@ -34,7 +34,7 @@ The one-member view has \code{selected_position} 1. Its \code{candidate_row} is 
 tested fold number, even when an earlier fold supplied the selection.
 The original training grid position is unknown.
 
-The current format is \code{ledgr_promotion_v5}. Its \code{identity_check} records
+The current format is \code{ledgr_promotion_v6}. Its \code{identity_check} records
 both sides of the comparison (\code{candidate}, \code{promoting}), the identities
 that differed (\code{mismatched}) and those unavailable for comparison
 (\code{not_recorded}). Compare \code{selected_strategy} and \code{executed_strategy} to

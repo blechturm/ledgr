@@ -1,9 +1,8 @@
-ledgr_promotion_context_version <- "ledgr_promotion_v5"
+ledgr_promotion_context_version <- "ledgr_promotion_v6"
 
 # Identities ledgr_promote() compares between a candidate's sweep and the
-# promoting experiment (LDG-3005). They are hashes, so they survive a saved
-# sweep's JSON round trip unchanged. Cost and risk are not compared: promotion
-# replays the candidate's own.
+# promoting experiment (LDG-3005). Saved sweeps retain these hashes.
+# Promotion replays the candidate's own cost and risk plans.
 ledgr_promotion_identities <- function(exp, strategy_hash = NULL) {
   out <- list(
     strategy_hash = strategy_hash %||% exp$strategy_admission$identity$digest,
@@ -80,11 +79,12 @@ ledgr_promotion_prior <- function(snapshot, run_id, candidate, note, comparison)
       !identical(row$source[[1L]], "ledgr_promote") ||
       !identical(row$note[[1L]], note %||% NA_character_) ||
       !identical(row$selected_position[[1L]], candidate$selected_position) ||
-      !identical(row$source_sweep_json[[1L]], as.character(ledgr_source_sweep_json(candidate, check)))) {
+      !identical(ledgr_promotion_source_read(con, row), ledgr_promotion_source(candidate, check)$value,
+                 num.eq = FALSE)) {
     conflict()
   }
   stored <- ledgr_promotion_read_members(con, row)
-  expected <- ledgr_promotion_members(run_id, candidate$selection_view)
+  expected <- ledgr_promotion_members(run_id, candidate$selection_view)$members
   if (!identical(as.list(stored$members), as.list(expected), num.eq = FALSE) ||
       !identical(stored$params, unname(candidate$selection_view$params), num.eq = FALSE) ||
       !identical(stored$feature_params, ledgr_view_features(candidate$selection_view), num.eq = FALSE)) {
@@ -151,29 +151,35 @@ ledgr_write_promotion_context <- function(bt, candidate, note = NULL, identity_c
   on.exit(ledgr_run_store_close(opened), add = TRUE)
   con <- opened$con
   view <- candidate$selection_view
-  members <- ledgr_promotion_members(bt$run_id, view)
+  audit <- ledgr_promotion_members(bt$run_id, view)
+  members <- audit$members
+  source <- ledgr_promotion_source(candidate, identity_check)
+  binding <- ledgr_run_record_hash(source, "source")
   ledgr_store_transaction(con, function() {
     ledgr_store_append(con, "run_promotion_members", members)
     ledgr_parameter_write(con, "promotion", bt$run_id, rep(members$member, 2L),
                           rep(c("strategy", "feature"), each = nrow(view)),
                           c(members$strategy_hash, members$feature_hash),
                           c(unname(view$params), ledgr_view_features(view)))
+    ledgr_parameter_write(con, "promotion_record", bt$run_id, c(1L, members$member),
+                          c("source", rep.int("summary", nrow(members))),
+                          c(binding, members$summary_binding), c(list(source), audit$records))
     # Publish the pointer last. A late refusal rolls back all audit evidence
     # without disturbing the committed run or its independent parameter owners.
     DBI::dbExecute(con, ledgr_sql(con, "
       INSERT INTO {run}run_promotion_context (
         run_id, promotion_context_version, source, promoted_at_utc,
-        note, selected_position, source_sweep_json, member_count
+        note, selected_position, source_binding, member_count
       ) VALUES (?, ?, ?, ?, ?, ?, ?, ?)"),
       params = list(bt$run_id, ledgr_promotion_context_version, "ledgr_promote",
                     as.POSIXct(Sys.time(), tz = "UTC"), note %||% NA_character_,
-                    candidate$selected_position, ledgr_source_sweep_json(candidate, identity_check),
+                    candidate$selected_position, binding,
                     nrow(view)))
   })
   invisible(TRUE)
 }
 
-ledgr_source_sweep_json <- function(candidate, identity_check = NULL) {
+ledgr_promotion_source <- function(candidate, identity_check = NULL) {
   meta <- candidate$sweep_meta
   if (!is.list(meta)) {
     meta <- list()
@@ -204,7 +210,7 @@ ledgr_source_sweep_json <- function(candidate, identity_check = NULL) {
     metric_context_hash = meta$metric_context_hash,
     metric_context_version = meta$metric_context_version,
     risk_chain_hash = meta$risk_chain_hash %||% candidate$provenance$risk_chain_hash,
-    risk_plan_json = meta$risk_plan_json %||% candidate$provenance$risk_plan_json,
+    risk_plan = meta$risk_plan %||% candidate$provenance$risk_plan,
     identity_check = identity_check
   )
   strategy_schedule <- meta$strategy_schedule %||% candidate$provenance$strategy_schedule
@@ -214,12 +220,13 @@ ledgr_source_sweep_json <- function(candidate, identity_check = NULL) {
     out$resolved_schedule <- candidate$provenance$resolved_schedule
     out$resolved_schedule_hash <- candidate$provenance$resolved_schedule_hash
   }
-  canonical_json(out)
+  ledgr_run_record(out)
 }
 
 ledgr_candidate_summary_record <- function(view, i) {
   provenance <- view$provenance[[i]]
-  provenance$walk_forward <- NULL
+  # Preserve its place among the provenance fields while storing scores separately.
+  if ("walk_forward" %in% names(provenance)) provenance["walk_forward"] <- list(NULL)
   warnings <- view[["warnings"]][[i]] %||% list()
   field <- function(key) {
     value <- view[[key]][[i]]
@@ -227,20 +234,11 @@ ledgr_candidate_summary_record <- function(view, i) {
   }
   list(
     candidate_id = field("candidate_id"),
+    metric_fields = intersect(.ledgr_sweep_metrics, names(view)),
     status = field("status"),
-    final_equity = field("final_equity"),
-    total_return = field("total_return"),
-    annualized_return = field("annualized_return"),
-    volatility = field("volatility"),
-    sharpe_ratio = field("sharpe_ratio"),
-    max_drawdown = field("max_drawdown"),
-    n_trades = field("n_trades"),
-    win_rate = field("win_rate"),
-    avg_trade = field("avg_trade"),
-    time_in_market = field("time_in_market"),
     execution_seed = field("execution_seed"),
     risk_chain_hash = field("risk_chain_hash"),
-    risk_plan_json = provenance$risk_plan_json,
+    risk_plan = provenance$risk_plan,
     provenance = provenance,
     n_warnings = length(warnings),
     warning_classes = ledgr_warning_classes(warnings),
@@ -256,13 +254,12 @@ ledgr_summary_value <- function(value) {
       class = "ledgr_invalid_promotion_context_summary"
     )
   }
-  if (length(value) != 1L || is.na(value) || (is.numeric(value) && !is.finite(value))) return(NULL)
-  if (is.numeric(value)) as.numeric(value) else value
+  if (length(value) == 1L) value
 }
 
 ledgr_warning_classes <- function(warnings) {
-  classes <- unique(unlist(lapply(warnings, class), use.names = FALSE))
-  sort(as.character(classes), method = "radix")
+  classes <- unlist(lapply(warnings, function(x) ledgr_warning_record(x)$class), use.names = FALSE)
+  sort(unique(as.character(classes)), method = "radix")
 }
 
 #' Read promotion context for a promoted run
@@ -288,7 +285,7 @@ ledgr_warning_classes <- function(warnings) {
 #' tested fold number, even when an earlier fold supplied the selection.
 #' The original training grid position is unknown.
 #'
-#' The current format is `ledgr_promotion_v5`. Its `identity_check` records
+#' The current format is `ledgr_promotion_v6`. Its `identity_check` records
 #' both sides of the comparison (`candidate`, `promoting`), the identities
 #' that differed (`mismatched`) and those unavailable for comparison
 #' (`not_recorded`). Compare `selected_strategy` and `executed_strategy` to
@@ -366,7 +363,7 @@ ledgr_parse_promotion_context <- function(con, row) {
       class = "ledgr_invalid_store"
     )
   }
-  source_sweep <- ledgr_parse_source_sweep_record(row$source_sweep_json[[1]])
+  source_sweep <- ledgr_promotion_source_read(con, row)
   audit <- ledgr_promotion_read_members(con, row)
   selected <- row$selected_position[[1L]]
   structure(list(
@@ -403,31 +400,8 @@ ledgr_parse_identity_check <- function(record) {
   )
 }
 
-ledgr_parse_json_field <- function(json) {
-  ledgr_json_read_nested(json)
-}
-
-ledgr_normalize_candidate_summary_record <- function(record) {
-  if (!is.null(record$warning_classes)) {
-    record$warning_classes <- as.character(unlist(record$warning_classes, use.names = FALSE))
-  }
-  if (!is.null(record$execution_seed)) {
-    record$execution_seed <- as.integer(record$execution_seed)
-  }
-  if (!is.null(record$n_trades)) {
-    record$n_trades <- as.integer(record$n_trades)
-  }
-  if (!is.null(record$n_warnings)) {
-    record$n_warnings <- as.integer(record$n_warnings)
-  }
-  record
-}
-
-ledgr_parse_source_sweep_record <- function(json) {
-  record <- ledgr_parse_json_field(json)
-  ledgr_check_seed_markers(record)
-  if (!is.null(record$master_seed)) {
-    record$master_seed <- as.integer(record$master_seed)
-  }
-  record
+ledgr_promotion_source_read <- function(con, row) {
+  source <- ledgr_parameter_read(con, "promotion_record", row$run_id, 1L, "source", row$source_binding)[[1L]]$value
+  ledgr_check_seed_markers(source)
+  source
 }

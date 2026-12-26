@@ -445,12 +445,32 @@ test_that("a sweep alone carries a readable strategy and its reusable schedule",
   }
   con <- ledgr:::get_connection(snapshot)
   expect_identical(nrow(DBI::dbGetQuery(con, "SELECT * FROM runs")), 0L)
-  DBI::dbExecute(con, "UPDATE sweeps SET execution_assumptions_json =
-    replace(execution_assumptions_json, '2021-01-04', '2021-01-05') WHERE sweep_id = 'ordinary'")
+  # Rebind each changed native payload. An invalid storage digest alone
+  # would stop before the semantic strategy and schedule checks.
+  change <- function(id, role, damage) {
+    parent <- ledgr:::ledgr_sweep_bound_records(con, ledgr:::ledgr_sweep_fetch_parent(con, id))
+    record <- ledgr:::ledgr_run_record(damage(parent$records[[role]]))
+    hash <- ledgr:::ledgr_run_record_hash(record, role)
+    ledgr:::ledgr_store_transaction(con, function() {
+      for (table in c("parameter_nodes", "parameter_owners")) {
+        expect_gt(DBI::dbExecute(con, paste("DELETE FROM", table,
+          "WHERE owner_kind='sweep_record' AND parent_id=? AND role=?"), params = list(id, role)), 0)
+      }
+      ledgr:::ledgr_parameter_write(con, "sweep_record", id, 1L, role, hash, list(record))
+      DBI::dbExecute(con, paste0("UPDATE sweeps SET ", role, "_binding=? WHERE sweep_id=?"),
+                     params = list(hash, id))
+    })
+  }
+  change("ordinary", "execution", function(x) {
+    x$strategy_schedule <- unclass(ledgr::ledgr_schedule_dates(as.Date(c("2021-01-05", "2021-01-06"))))
+    x
+  })
   expect_error(ledgr::ledgr_sweep_strategy(snapshot, "ordinary"), class = "ledgr_schedule_identity_mismatch")
   DBI::dbExecute(con, "UPDATE sweeps SET strategy_source = 'changed' WHERE sweep_id = 'ordinary'")
-  DBI::dbExecute(con, "UPDATE sweeps SET strategy_identity_json =
-    replace(strategy_identity_json, '\"mapping_rule\":1', '\"mapping_rule\":2') WHERE sweep_id = 'signal'")
+  change("signal", "strategy", function(x) {
+    x$record$mapping_rule <- 2L
+    x
+  })
   for (key in names(strategies)) for (trust in c(FALSE, TRUE)) {
     expect_error(ledgr::ledgr_sweep_strategy(snapshot, key, trust), class = "ledgr_strategy_hash_mismatch")
   }

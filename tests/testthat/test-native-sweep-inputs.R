@@ -170,7 +170,18 @@ test_that("a portable sweep keeps unresolved, empty, omitted and shared definiti
   }), data.frame(i = 1:3), seed = 1L)
   expect_length(attr(shared, "sweep_definitions"), 1L)
   expect_identical(attr(shared, "candidate_features")$definition_links, rep(list(1L), 3L))
-  saved <- list(failed = x, tail = tail, shared = shared[2:1, ],
+  shared$warnings[[2L]] <- list(
+    structure(simpleWarning("one"), class = c("first", "warning", "condition")), simpleWarning("two"))
+  shared$avg_trade[1:2] <- c(Inf, -Inf)
+  shared$win_rate[1:2] <- c(NA_real_, NaN)
+  aliases <- ledgr::ledgr_sweep(grid_exp(s, ledgr::ledgr_feature_map(
+    z = ledgr::ledgr_ind_sma(3L), a = ledgr::ledgr_ind_sma(2L))), data.frame(i = 1L), seed = 1L)
+  expect_identical(names(aliases$provenance[[1L]]$alias_map), c("z", "a"))
+  empty <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = 0L)),
+    seed = 12L, retain = ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed"))
+  expect_identical(empty$status, "FAILED")
+  ledgr::ledgr_sweep_save(empty, s, sweep_id = "empty")
+  saved <- list(aliases = aliases, failed = x, tail = tail, shared = shared[2:1, ],
                 reversed = distinct[3:1, ], subset = distinct[3:2, ])
   for (id in names(saved)) ledgr::ledgr_sweep_save(saved[[id]], s, sweep_id = id)
   expect_error(ledgr::ledgr_sweep_save(x, s, sweep_id = "failed"), class = "ledgr_sweep_id_exists")
@@ -199,12 +210,33 @@ test_that("a portable sweep keeps unresolved, empty, omitted and shared definiti
   con <- ledgr:::get_connection(copy)
   expect_false("grid_json" %in% DBI::dbListFields(con, "sweeps"))
   expect_false(any(c("params_json", "feature_params_json") %in% DBI::dbListFields(con, "sweep_candidates")))
+  retained <- ledgr::ledgr_sweep_open(copy, "empty")
+  for (read in list(ledgr::ledgr_sweep_returns, ledgr::ledgr_sweep_trades)) {
+    expect_identical(nrow(read(retained)), 0L)
+    expect_identical(read(retained), read(empty))
+  }
   for (id in names(saved)) {
     v <- saved[[id]]
     y <- ledgr::ledgr_sweep_open(copy, id)
     expect_identical(attr(y, "candidate_features"), attr(v, "candidate_features"))
     expect_identical(attr(y, "sweep_definitions"), attr(v, "sweep_definitions"))
     expect_identical(y$candidate_row, sort(v$candidate_row))
+    for (field in c("cost_plan", "risk_plan", "metric_context", "strategy_identity", "strategy_record",
+                    "reproducibility_level", "execution_assumptions", "sweep_retention")) {
+      expect_identical(attr(y, field), attr(v, field), label = field)
+    }
+    expect_null(attr(y, "sweep_returns"))
+    expect_null(attr(y, "sweep_trades"))
+    if (id == "aliases") expect_identical(names(y$provenance[[1L]]$alias_map), c("z", "a"))
+    if (id == "shared") {
+      expect_identical(y$warnings[[2]], list(list(class = c("first", "warning", "condition"), message = "one"),
+        list(class = c("simpleWarning", "warning", "condition"), message = "two")))
+      expect_identical(y$warnings[[1]], list())
+      expect_identical(y$avg_trade, c(Inf, -Inf))
+      expect_identical(y$win_rate, c(NA_real_, NaN))
+      ledgr::ledgr_sweep_save(y, copy, "resaved")
+      expect_identical(ledgr::ledgr_sweep_open(copy, "resaved")$warnings, y$warnings)
+    }
     original <- DBI::dbGetQuery(con, paste("SELECT candidate_row FROM sweep_candidates",
       "WHERE sweep_id=? ORDER BY saved_position"), params = list(id))$candidate_row
     expect_identical(original, v$candidate_row)
@@ -213,6 +245,7 @@ test_that("a portable sweep keeps unresolved, empty, omitted and shared definiti
                     "status", "error_class", "error_msg", "feature_fingerprints")) {
       expect_identical(y[[field]][order], v[[field]], label = paste(id, field))
     }
+    expect_identical(y$provenance[order], v$provenance)
     for (i in seq_along(order)) {
       keys <- c("feature_set_hash", "params_hash", "feature_params_hash",
                 "candidate_seed_contract", "pulse_seed_contract")
@@ -228,6 +261,9 @@ test_that("a portable sweep keeps unresolved, empty, omitted and shared definiti
       "UPDATE sweep_candidates SET map_position=3-map_position WHERE sweep_id=?",
       "UPDATE sweep_candidates SET saved_position=3-saved_position WHERE sweep_id=?",
       "UPDATE sweep_candidates SET feature_set_hash=NULL WHERE sweep_id=?",
+      "UPDATE sweep_candidates SET risk_chain_hash='changed' WHERE sweep_id=?",
+      "UPDATE sweep_parameter_map SET identities=['wrong'] WHERE map_position=1 AND sweep_id=?",
+      "DELETE FROM parameter_owners WHERE owner_kind='sweep_record' AND role='parent' AND parent_id=?",
       "DELETE FROM parameter_owners WHERE owner_kind='sweep_indicator' AND parent_id=?",
       "UPDATE sweep_parameter_map SET definition_links=[] WHERE map_position=1 AND sweep_id=?")) {
       damaged <- copy_book()
@@ -239,8 +275,7 @@ test_that("a portable sweep keeps unresolved, empty, omitted and shared definiti
   }
   DBI::dbExecute(con, "UPDATE sweeps SET candidate_seed_contract='stale' WHERE sweep_id='reversed'")
   expect_error(ledgr::ledgr_sweep_open(copy, "reversed"), class = "ledgr_seed_rule_mismatch")
-  DBI::dbExecute(con, "UPDATE sweep_candidates SET provenance_json=
-    replace(provenance_json,'pulse_seed_contract','absent') WHERE sweep_id='shared'")
+  DBI::dbExecute(con, "UPDATE sweep_candidates SET pulse_seed_contract='absent' WHERE sweep_id='shared'")
   expect_error(ledgr::ledgr_sweep_open(copy, "shared"), class = "ledgr_seed_rule_mismatch")
   expect_identical(ledgr::ledgr_sweep_open(copy, "failed")$status, x$status)
   DBI::dbExecute(con, "UPDATE sweep_parameter_map SET definition_links=[4-map_position] WHERE sweep_id='subset'")

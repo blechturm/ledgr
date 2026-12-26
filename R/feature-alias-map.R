@@ -90,13 +90,12 @@ ledgr_normalize_alias_map <- function(alias_map) {
   stats::setNames(unname(alias_map), names(alias_map))
 }
 
-ledgr_alias_map_storage <- function(alias_map, identity_map = NULL, encode = TRUE) {
+ledgr_alias_map_storage <- function(alias_map, identity_map = NULL) {
   alias_map <- ledgr_normalize_alias_map(alias_map)
   if (is.null(alias_map)) {
     return(list(
       alias_map = NULL,
       alias_identity_map = NULL,
-      alias_map_json = NA_character_,
       alias_map_hash = NA_character_,
       alias_map_version = NA_integer_,
       alias_map_order = character()
@@ -113,59 +112,21 @@ ledgr_alias_map_storage <- function(alias_map, identity_map = NULL, encode = TRU
     )
   }
 
-  canonical_alias_map <- alias_map[order(names(alias_map), method = "radix")]
-  mappings <- lapply(names(canonical_alias_map), function(alias) {
-    list(alias = alias, feature_id = unname(canonical_alias_map[[alias]]))
-  })
   canonical_identity_map <- identity_map[order(names(identity_map), method = "radix")]
   identity_mappings <- lapply(names(canonical_identity_map), function(alias) {
     list(alias = alias, feature_identity = unname(canonical_identity_map[[alias]]))
   })
-  json_payload <- list(
-    alias_map_version = ledgr_alias_map_version(),
-    mappings = mappings,
-    identity_mappings = identity_mappings
-  )
   hash_payload <- list(
     alias_map_version = ledgr_alias_map_version(),
     mappings = identity_mappings
   )
-  json <- if (encode) canonical_json(json_payload)
   list(
     alias_map = alias_map,
     alias_identity_map = identity_map,
-    alias_map_json = json,
     alias_map_hash = ledgr_record_hash("ledgr.alias_map", hash_payload),
     alias_map_version = ledgr_alias_map_version(),
     alias_map_order = names(alias_map)
   )
-}
-
-ledgr_alias_map_from_json <- function(alias_map_json, alias_map_order = NULL) {
-  if (is.null(alias_map_json) || length(alias_map_json) != 1L || is.na(alias_map_json) || !nzchar(alias_map_json)) {
-    return(NULL)
-  }
-  payload <- tryCatch(
-    ledgr_json_read_nested(alias_map_json),
-    error = function(e) {
-      rlang::abort("`alias_map_json` is not valid JSON.", class = c("ledgr_invalid_alias_map", "ledgr_invalid_config"))
-    }
-  )
-  mappings <- payload$mappings
-  if (is.null(mappings) || length(mappings) < 1L) {
-    return(NULL)
-  }
-  aliases <- vapply(mappings, function(x) x$alias %||% NA_character_, character(1))
-  feature_ids <- vapply(mappings, function(x) x$feature_id %||% NA_character_, character(1))
-  alias_map <- ledgr_normalize_alias_map(stats::setNames(feature_ids, aliases))
-  if (!is.null(alias_map_order)) {
-    alias_map_order <- as.character(alias_map_order)
-    alias_map_order <- alias_map_order[!is.na(alias_map_order) & nzchar(alias_map_order)]
-    if (length(alias_map_order) > 0L && setequal(alias_map_order, names(alias_map))) {
-      alias_map <- alias_map[alias_map_order]
-    }
-  }
-  alias_map
 }
 
 ledgr_alias_map_from_config <- function(config) {

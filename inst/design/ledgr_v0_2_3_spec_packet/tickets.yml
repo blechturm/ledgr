@@ -13788,11 +13788,13 @@ workstreams:
   - id: 106
     name: "Restore saved research and promotion evidence"
     cut: 55
-    status: "pending"
+    status: "complete"
     depends_on_workstream: 105
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3410, before WS107", reason: "Verify retained and detached views, independent bindings and exact first-audit behavior before changing session ownership."}
-    review_result: "Pending"
+    review_result: >-
+      [Type 1 close review](ws106_close_review.md) by fresh Claude CLI Fable at high effort.
+      CHANGES_REQUIRED then PASS on correction one. Codex accepted WS106 under delegation.
   - id: 107
     name: "Publish and inspect complete session grids"
     cut: 55
@@ -27238,12 +27240,14 @@ tickets:
         on multi-session data before fixing the physical key.
     evidence:
       - "[Completion](../../../R/evaluation-completion.R), [catalogue](../../../tests/testthat/fixtures/persistence-current-format/PROVENANCE.md) and [layout](cut55_baseline.md#ws105-evaluation-layout) cover the typed block, actual keys and measured costs."
+      - "[Lifecycle](../../../tests/testthat/test-walk-forward-fold-lifecycle.R) preserves training alone on invocation failure, previous selection, none and partial folds."
       - "[Strict session tests](../../../tests/testthat/test-native-selection.R) check missing links after failed scoring, missing-row refusals, shuffled keys, zero rows, duplicates, repeat and transaction rollback. [Lifecycle](../../../tests/testthat/test-walk-forward-fold-lifecycle.R) covers invocation failure, previous, none and partial."
       - "[Selection](../../../tests/testthat/test-selection-status-and-eligibility.R) and [persistence](../../../tests/testthat/test-persistence-completion-evidence.R) verify valuation and stop evidence. Installed checks include worker and panel tests."
+      - "[Layout](cut55_baseline.md#ws105-evaluation-layout) records multi-session costs. [Selection](../../../tests/testthat/test-native-selection.R) verifies reordered groups and transaction rollback."
   - id: "LDG-3409"
     title: "Restore the native sweep and every candidate view"
     workstream: 106
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3408"]
@@ -27277,11 +27281,14 @@ tickets:
         binding. Exercise atomic publication, rollback and old-store refusal.
         No new payload in listing, no lazy dependency on the author's grid
         and no text path through attributes, caches or worker transport.
-    evidence: []
+    evidence:
+      - "[Native sweep](../../../tests/testthat/test-native-sweep-inputs.R) compares the original map and saved order, failed and shared definitions, nonalphabetical alias order, warnings, nonfinite scores, substitutions, rollback and disabled versus retained-empty returns and trades on copies."
+      - "[Strategy evidence](../../../tests/testthat/test-strategy-provenance.R), [cost](../../../tests/testthat/test-cost-model-identity-and-arithmetic.R) and [risk](../../../tests/testthat/test-target-risk-transformation.R) verify independent bindings and preserve ordered plans."
+      - "[Worker](../../../tests/testthat/test-event-staging-and-parallel-sweeps.R) and objective topics passed on retained and precomputed paths. [Damage controls](../../../tests/testthat/test-native-sweep-inputs.R) refuse substituted members."
   - id: "LDG-3410"
     title: "Preserve detached selection and immutable promotion evidence"
     workstream: 106
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3409"]
@@ -27306,7 +27313,9 @@ tickets:
         exactly. Test alternate ordering, substitution, audit absence and
         failed audit evidence. Keep source and executed identities distinct.
         Retest after session publication changes in WS107.
-    evidence: []
+    evidence:
+      - "[Selection](../../../tests/testthat/test-native-selection.R) verifies detached and previous candidates, substitution and ordered source proof. [Promotion](../../../tests/testthat/test-promotion-commit-and-audit.R) covers missing values, immutable repeats and post-commit rollback."
+      - "[Copy observation](cut55_baseline.md#ws106-saved-sweeps-and-promotion) compares a verified move and repeat against WS105. Repeat these routes at WS107."
   - id: "LDG-3411"
     title: "Publish native sessions with the complete admitted grid"
     workstream: 107

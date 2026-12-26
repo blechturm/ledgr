@@ -69,7 +69,7 @@ test_that("candidate extraction retains complete params, typed seeds and compact
   expect_identical(candidate$params, list(qty = 2L))
   for (surface in list(candidate$row, candidate$selection_view, candidate$sweep_meta)) {
     expect_null(attr(surface, "strategy_source", exact = TRUE))
-    expect_null(attr(surface, "strategy_identity_json", exact = TRUE))
+    expect_null(attr(surface, "strategy_record", exact = TRUE))
   }
   bad <- unseeded
   attr(bad, "strategy_source") <- "function(ctx, params) ctx$flat()"
@@ -79,7 +79,7 @@ test_that("candidate extraction retains complete params, typed seeds and compact
   expect_error(suppressMessages(ledgr::ledgr_candidate(detached, 1L)), class = "ledgr_strategy_hash_mismatch")
   expect_identical(candidate$execution_seed, NA_integer_)
   expect_identical(candidate$feature_params, list())
-  expect_identical(candidate$provenance$provenance_version, "ledgr_provenance_v4")
+  expect_identical(candidate$provenance$provenance_version, "ledgr_provenance_v5")
   expect_identical(candidate$provenance$evaluation_scope, "exploratory")
   expect_identical(unseeded$final_equity, c(1004, 1002))
   run <- ledgr::ledgr_promote(exp, candidate, run_id = "unseeded")
@@ -97,7 +97,7 @@ test_that("candidate extraction retains complete params, typed seeds and compact
     expect_match(p$strategy_hash, "^[0-9a-f]{64}$")
   }
   key <- ledgr::ledgr_candidate_reproduction_key(ledgr::ledgr_candidate(seeded, "two"))
-  expect_identical(key$reproduction_key_version, "ledgr_candidate_reproduction_key_v4")
+  expect_identical(key$reproduction_key_version, "ledgr_candidate_reproduction_key_v5")
   expect_identical(key$candidate$params, list(qty = 2L))
   expect_identical(key$seed$execution_seed, seeded$execution_seed[[1]])
 })

@@ -214,8 +214,7 @@ test_that("a stored composition needs trust, keeps its kind and rejects inconsis
   record$kind <- "composed_helpers"
   identity <- ledgr:::ledgr_strategy_identity(record)
   data <- list(capture_method = "composed_helpers", identity = identity, record = record, tier = "tier_1")
-  verify <- function(data) ledgr:::ledgr_strategy_evidence(source,
-    ledgr:::ledgr_json_write_canonical_v2(data), identity$digest)
+  verify <- function(data) ledgr:::ledgr_strategy_verify_record(source, data, identity$digest)
   evidence <- verify(data)
   expect_error(ledgr:::ledgr_strategy_recover(evidence), class = "ledgr_strategy_hash_mismatch")
   data$capture_method <- "deparse_function"

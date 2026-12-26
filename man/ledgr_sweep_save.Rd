@@ -54,12 +54,17 @@ A saved subset keeps the full candidate-to-feature mapping, including
 settings used only by omitted candidates. Reopening returns the saved
 results in original \code{candidate_row} order. Review the entire grid before
 sharing a file, even if you saved only a subset.
+
+Cost and risk plans are R records. Inspect them with \code{ledgr_sweep_info()}.
+Saved warning sequences retain the original classes and messages as data.
+Use \code{attr(x, "strategy_record")} and \code{attr(x, "reproducibility_level")}
+on the parent sweep for the readable strategy evidence and its tier.
 }
 \section{Functions}{
 \itemize{
 \item \code{ledgr_sweep_open()}: Reopen a compact saved sweep from the snapshot
 experiment store. The scoring range is available even when no return
-rows were retained. Only the current saved-sweep format (9) is supported.
+rows were retained. Only the current saved-sweep format (10) is supported.
 
 \item \code{ledgr_sweep_list()}: List saved sweeps in a snapshot experiment
 store.

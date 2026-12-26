@@ -7,7 +7,7 @@ ledgr_timing_schema_version <- 1L
 #' ledgr execution. Cost models are experiment-level objects: strategies do not
 #' receive cost state and cost models may not change fill side, quantity,
 #' instrument, or execution timestamp.
-#' Cost identity is stored as `cost_plan_json` plus `cost_model_hash`; see
+#' Cost identity is stored as `cost_plan` plus `cost_model_hash`; see
 #' [ledgr_identity_fields] for how those fields relate to run and candidate
 #' identity.
 #'
@@ -285,10 +285,6 @@ ledgr_cost_model_payload <- function(cost_model) {
   )
 }
 
-ledgr_cost_plan_json <- function(cost_model) {
-  as.character(canonical_json(ledgr_cost_model_payload(cost_model)))
-}
-
 ledgr_cost_model_hash <- function(cost_model) {
   ledgr_record_hash("ledgr.cost", ledgr_cost_model_payload(cost_model))
 }
@@ -320,27 +316,13 @@ ledgr_experiment_normalize_cost_model <- function(cost_model) {
   ledgr_cost_validate_model(cost_model)
 }
 
-ledgr_cost_plan_reconstruct <- function(cost_plan_json) {
-  if (!is.character(cost_plan_json) || length(cost_plan_json) != 1L ||
-      is.na(cost_plan_json) || !nzchar(cost_plan_json)) {
-    rlang::abort("`cost_plan_json` must be a non-empty character scalar.", class = "ledgr_invalid_cost_model")
-  }
-  payload <- tryCatch(
-    ledgr_json_read_nested(cost_plan_json),
-    error = function(e) {
-      rlang::abort("`cost_plan_json` is not valid JSON.", class = "ledgr_invalid_cost_model", parent = e)
-    }
-  )
-  ledgr_cost_model_from_payload(payload)
-}
-
 ledgr_cost_model_from_payload <- function(payload) {
   if (!is.list(payload) ||
       !identical(as.integer(payload$cost_schema_version), ledgr_cost_schema_version) ||
       !is.character(payload$type_id) || length(payload$type_id) != 1L ||
       !is.list(payload$args) ||
       is.null(payload$steps) || !is.list(payload$steps)) {
-    rlang::abort("`cost_plan_json` has an invalid ledgr cost payload shape.", class = "ledgr_invalid_cost_model")
+    rlang::abort("`cost_plan` has an invalid ledgr cost payload shape.", class = "ledgr_invalid_cost_model")
   }
   steps <- lapply(payload$steps, ledgr_cost_step_from_payload)
   if (length(steps) == 0L) {
@@ -353,7 +335,7 @@ ledgr_cost_step_from_payload <- function(step) {
   if (!is.list(step) ||
       !is.character(step$type_id) || length(step$type_id) != 1L ||
       !is.list(step$args)) {
-    rlang::abort("`cost_plan_json` has an invalid ledgr cost step shape.", class = "ledgr_invalid_cost_model")
+    rlang::abort("`cost_plan` has an invalid ledgr cost step shape.", class = "ledgr_invalid_cost_model")
   }
   switch(
     step$type_id,
@@ -392,10 +374,6 @@ ledgr_cost_resolver_from_model <- function(cost_model) {
     )
   }
   structure(resolver, class = c("ledgr_cost_resolver", "function"))
-}
-
-ledgr_cost_resolver_from_plan_json <- function(cost_plan_json) {
-  ledgr_cost_resolver_from_model(ledgr_cost_plan_reconstruct(cost_plan_json))
 }
 
 # The compiled cost steps on a batch of fills (Synthesis 3.3,

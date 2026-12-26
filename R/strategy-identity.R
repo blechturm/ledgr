@@ -152,12 +152,6 @@ ledgr_strategy_validate_identity <- function(identity, key) {
 
 # Inspection verifies data only. Do not parse R, look up providers or load
 # the recorded packages until the caller explicitly requests recovery.
-ledgr_strategy_evidence <- function(source, json, key) {
-  if (!ledgr_strategy_scalar(source) || !ledgr_strategy_scalar(json)) ledgr_strategy_mismatch()
-  data <- tryCatch(ledgr_json_read_config(json), error = function(e) ledgr_strategy_mismatch())
-  ledgr_strategy_verify_record(source, data, key)
-}
-
 ledgr_strategy_verify_record <- function(source, data, key) {
   if (!ledgr_strategy_scalar(source)) ledgr_strategy_mismatch()
   if (!is.list(data) || !identical(names(data), c("capture_method", "identity", "record", "tier")) ||
