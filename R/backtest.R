@@ -190,6 +190,8 @@ ledgr_run_experiment <- function(exp,
   if (!is.null(run_id) && (!is.character(run_id) || length(run_id) != 1L || is.na(run_id) || !nzchar(run_id))) {
     rlang::abort("`run_id` must be NULL or a non-empty character scalar.", class = "ledgr_invalid_args")
   }
+  # Match DuckDB's text representation before binding or hashing the run ID.
+  if (!is.null(run_id)) run_id <- enc2utf8(as.character(run_id))
   feature_result <- ledgr_experiment_materialize_feature_result(
     exp,
     params = params,

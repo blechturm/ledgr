@@ -1122,10 +1122,13 @@ ledgr_print_warmup_diagnostics <- function(diagnostics, max_rows = 5L) {
 #'
 #' @param x A `ledgr_backtest` object.
 #' @param what Result table to extract: `"equity"`, `"returns"`, `"fills"`,
-#'   `"trades"`, or `"ledger"`.
+#'   `"trades"`, `"ledger"`, `"diagnostics"`, `"availability"` or `"reconciliation"`.
 #' @param ... Must be empty.
 #' @return A tibble with the requested result table.
 #' @details
+#' See [ledgr_results()] for the columns and verification requirements.
+#' Join `"reconciliation"` to `"diagnostics"` by `c("run_id", "diagnostic_seq")`.
+#'
 #' `what = "fills"` returns execution fill rows, including opening and closing
 #' actions. Fill rows include execution `side`, absolute `qty`, `price`, `fee`,
 #' derived `action`, and `realized_pnl`. Opening fills have `action = "OPEN"`
@@ -1220,6 +1223,10 @@ as_tibble.ledgr_backtest <- function(x, what = "equity", ...) {
       con <- ledgr_backtest_ensure_snapshot(con)
       ledgr_backtest_diagnostics(con, x$run_id)
     },
+    reconciliation = {
+      con <- ledgr_backtest_ensure_snapshot(con)
+      tibble::as_tibble(ledgr_diagnostic_require_coverage(con, x$run_id, reconciliation = TRUE))
+    },
     availability = ledgr_backtest_availability(x, con),
     ledger = tibble::as_tibble(
       DBI::dbGetQuery(
@@ -1273,8 +1280,15 @@ as_tibble.ledgr_backtest <- function(x, what = "equity", ...) {
 #' event kind are typed missing values. The table is the direct `SELECT *`
 #' ledger surface and contains no JSON accounting envelope.
 #'
-#' `what = "diagnostics"` returns ordered durable decision, risk, execution,
-#' reconciliation, and stop evidence. This read and [ledgr_run_explain()]
+#' `what = "diagnostics"` returns the ordered decision, risk, execution,
+#' reconciliation and stop trace. `feature_identity` and `detail` are lists
+#' of records. `NULL` means absent, `list()` explicitly empty. Each
+#' reconciliation marker has `NULL` detail. Read `what = "reconciliation"`
+#' for the six recorded cash and gross exposure amounts and their basis.
+#' The rows follow diagnostic sequence and omit pulses with no reconciliation.
+#' Join the two tables by `c("run_id", "diagnostic_seq")`. These quantities
+#' describe affordability and exposure. Use the ledger for posted effects.
+#' Both reads and [ledgr_run_explain()]
 #' require the verified snapshot even for one decision. The ledger, equity,
 #' returns and [ledgr_compute_metrics()] use stored run evidence alone.
 #' Nonempty session fills and trades also need the verified calendar.
@@ -1303,7 +1317,7 @@ as_tibble.ledgr_backtest <- function(x, what = "equity", ...) {
 #'
 #' @param bt A `ledgr_backtest` object.
 #' @param what Result table to extract: `"equity"`, `"returns"`, `"fills"`,
-#'   `"trades"`, `"ledger"`, `"diagnostics"`, or `"availability"`.
+#'   `"trades"`, `"ledger"`, `"diagnostics"`, `"availability"` or `"reconciliation"`.
 #' @return A ledgr result table, which is a classed tibble with the requested
 #'   result columns.
 #' @examples
@@ -1334,7 +1348,7 @@ as_tibble.ledgr_backtest <- function(x, what = "equity", ...) {
 #' ledgr_snapshot_close(snapshot)
 #' @export
 ledgr_results <- function(bt, what = c(
-    "equity", "returns", "fills", "trades", "ledger", "diagnostics", "availability"
+    "equity", "returns", "fills", "trades", "ledger", "diagnostics", "availability", "reconciliation"
 )) {
   if (!inherits(bt, "ledgr_backtest")) {
     rlang::abort("`bt` must be a ledgr_backtest object.", class = "ledgr_invalid_backtest")
@@ -1346,13 +1360,13 @@ ledgr_results <- function(bt, what = c(
 }
 
 ledgr_match_result_table <- function(what) {
-  choices <- c("equity", "returns", "fills", "trades", "ledger", "diagnostics", "availability")
+  choices <- c("equity", "returns", "fills", "trades", "ledger", "diagnostics", "availability", "reconciliation")
   if (length(what) > 1L) {
     return(match.arg(what, choices))
   }
   if (!is.character(what) || length(what) != 1L || is.na(what) || !nzchar(what)) {
     rlang::abort(
-      "`what` must be one of: equity, returns, fills, trades, ledger, diagnostics, availability.",
+      "`what` must be one of: equity, returns, fills, trades, ledger, diagnostics, availability, reconciliation.",
       class = "ledgr_invalid_result_table"
     )
   }

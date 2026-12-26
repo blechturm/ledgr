@@ -128,7 +128,7 @@ test_that("an intent reason is one portfolio row per invoked pulse and changes n
   expect_identical(intents$stage, c("decision", "decision"))
   expect_identical(intents$outcome, c("recorded", "recorded"))
   expect_identical(intents$reasons, c("buy_two", "hold"))
-  expect_identical(intents$detail_json, c("{}", "{}"))
+  expect_identical(intents$detail, list(list(), list()))
   explained <- as.data.frame(ledgr::ledgr_run_explain(with, "AAA"))
   expect_identical(explained$intent_reason, c("buy_two", NA, "hold"))
 
@@ -234,6 +234,15 @@ test_that("a malformed intent reason refuses as recorded and commits no ledger o
   expect_identical(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = 'bad-reason'")$n, 0)
   diagnostics <- as.data.frame(ledgr:::ledgr_diagnostic_decode(con, "bad-reason"))
   expect_false("strategy_intent" %in% diagnostics$reason_code)
+  expect_identical(diagnostics$outcome, "error")
+  expect_identical(diagnostics$detail[[1L]]$condition_class,
+                   c("ledgr_invalid_strategy_result", "rlang_error", "error", "condition"))
+  expect_identical(diagnostics$detail[[1L]]$message, conditionMessage(tryCatch(check(""), error = identity)))
+  zero <- ledgr:::ledgr_diagnostic_require_coverage(con, "bad-reason", reconciliation = TRUE)
+  expect_identical(nrow(zero), 0L)
+  expect_identical(zero$diagnostic_seq, integer())
+  expect_identical(zero$actual_gross_exposure, numeric())
+  expect_identical(zero$ts_utc, .POSIXct(numeric(), tz = "UTC"))
 })
 
 test_that("a rerun after an interrupted attempt records every invoked reason once", {

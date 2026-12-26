@@ -56,39 +56,6 @@ ledgr_fold_target_changed <- function(target, reference,
   difference > threshold
 }
 
-ledgr_fold_reconciliation_detail <- function(cash_before,
-                                             virtual_final_cash,
-                                             recorded_final_cash,
-                                             intended_gross_exposure,
-                                             post_risk_gross_exposure,
-                                             actual_gross_exposure) {
-  values <- c(
-    actual_gross_exposure,
-    cash_before,
-    intended_gross_exposure,
-    post_risk_gross_exposure,
-    recorded_final_cash,
-    virtual_final_cash
-  )
-  if (any(!is.finite(values))) {
-    rlang::abort(
-      "canonical_json() does not allow non-finite numeric values in config (Inf/-Inf/NaN).",
-      class = "ledgr_config_non_finite"
-    )
-  }
-  out <- ledgr_json_write_canonical_v2(list(
-    actual_gross_exposure = as.numeric(actual_gross_exposure),
-    cash_before = as.numeric(cash_before),
-    exposure_basis = "decision_mark_gross",
-    intended_gross_exposure = as.numeric(intended_gross_exposure),
-    post_risk_gross_exposure = as.numeric(post_risk_gross_exposure),
-    recorded_final_cash = as.numeric(recorded_final_cash),
-    virtual_final_cash = as.numeric(virtual_final_cash)
-  ))
-  attr(out, "ledgr_canonical_json") <- TRUE
-  out
-}
-
 ledgr_fold_reconciliation_check <- function(cash_before,
                                             virtual_final_cash,
                                             recorded_final_cash,

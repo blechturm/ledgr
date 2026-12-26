@@ -1,5 +1,5 @@
 # Rscript --vanilla store.R OUTPUT base|candidate. Run each in a fresh
-# process on its own installation. Keep the closed files outside git.
+# process on its own installation. Use capture for the base arm. Keep closed files outside git.
 library(ledgr)
 library(DBI)
 arg <- commandArgs(TRUE)
@@ -52,7 +52,8 @@ collect <- function(s, id) {
   on.exit(close(bt))
   sw <- ledgr_sweep_open(s, "saved")
   wf <- ledgr_walk_forward_open(s, id)
-  list(root = ledgr_snapshot_info(s)$snapshot_hash, equity = ledgr_results(bt, "equity"),
+  list(cash = if (!old) ledgr_results(bt, "reconciliation"),
+       root = ledgr_snapshot_info(s)$snapshot_hash, equity = ledgr_results(bt, "equity"),
        ledger = ledgr_results(bt, "ledger"), fills = ledgr_results(bt, "fills"),
        diagnostics = ledgr_results(bt, "diagnostics"), why = ledgr_run_explain(bt, "A001"),
        context = ledgr_promotion_context(bt), scores = wf$scores, folds = wf$folds,
@@ -83,8 +84,13 @@ small <- function() {
   tables <- dbListTables(con)
   raw <- lapply(setNames(tables, tables), function(n) dbReadTable(con, n))
   cash <- subset(raw$run_diagnostics, run_id == "case" & stage == "reconciliation")
-  stopifnot(nrow(cash) == 12L, identical(cash$detail_json[match(26, cash$diagnostic_seq)],
-    d$detail_json[d$diagnostic_seq == 26]), is.null(result$context))
+  stopifnot(nrow(cash) == 12L, is.null(result$context))
+  if (old) {
+    stopifnot(identical(cash$detail_json[match(26, cash$diagnostic_seq)], d$detail_json[d$diagnostic_seq == 26]))
+  } else {
+    stopifnot(identical(result$cash$cash_before, c(rep(1000, 4), rep(986, 8))),
+              identical(result$cash$diagnostic_seq, d$diagnostic_seq[d$stage == "reconciliation"]))
+  }
   saveRDS(raw, file.path(out, "physical.rds"))
   saveRDS(result, file.path(out, "public.rds"))
   ledgr_snapshot_close(s)
@@ -95,6 +101,7 @@ small <- function() {
   again <- clock("copy_read", collect(h, wf$session_id))
   for (nm in c("root", "equity", "ledger", "fills", "diagnostics", "why", "scores", "folds"))
     stopifnot(identical(result[[nm]], again[[nm]], num.eq = FALSE))
+  stopifnot(identical(result$cash, again$cash, num.eq = FALSE))
   if (exists("grab")) {
     inputs <- grab()
     rows <- Filter(function(z) is.list(z[[2]]) && identical(z[[2]]$exposure_basis, "decision_mark_gross"), inputs)
@@ -104,8 +111,26 @@ small <- function() {
   }
   if (!old) {
     base <- readRDS(file.path(arg[1], "base/public.rds"))
-    for (nm in c("root", "equity", "ledger", "fills", "diagnostics", "why", "scores", "folds"))
+    for (nm in c("root", "equity", "ledger", "fills"))
       stopifnot(identical(result[[nm]], base[[nm]], num.eq = FALSE))
+    # Compare every original trace column and the exact records before
+    # encoding. Cross-version selection envelopes have their own runner.
+    prior <- base$diagnostics
+    stopifnot(identical(as.list(d[1:20]), as.list(prior[1:20]), num.eq = FALSE),
+              all(is.na(prior$feature_identity_json)), all(lengths(d$feature_identity) == 0L))
+    rc <- d$stage == "reconciliation"
+    stopifnot(all(prior$detail_json[!rc] == "{}"), identical(d$detail[!rc], rep(list(list()), sum(!rc))),
+              identical(d$detail[rc], vector("list", sum(rc))))
+    inputs <- readRDS(file.path(arg[1], "base/writers.rds"))
+    records <- Filter(function(z) is.list(z[[2]]) && identical(z[[2]]$exposure_basis, "decision_mark_gross"), inputs)
+    for (key in names(result$cash)[4:10]) {
+      expected <- vapply(records[1:12], function(z) z[[2]][[key]], if (key == "exposure_basis") "" else 0)
+      stopifnot(identical(result$cash[[key]], expected, num.eq = FALSE))
+    }
+    names_why <- setdiff(names(base$why), "feature_identity_json")
+    stopifnot(identical(as.list(result$why[names_why]), as.list(base$why[names_why]), num.eq = FALSE),
+              identical(result$why$execution_ts_utc[4L], result$fills$ts_utc),
+              all(result$why$feature_identity_source == "configured"))
     original <- file.path(arg[1], "base/book.duckdb")
     before <- tools::md5sum(original)
     for (open in list(ledgr_snapshot_open, ledgr_db_init)) {

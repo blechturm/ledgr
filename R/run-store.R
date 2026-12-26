@@ -970,6 +970,7 @@ ledgr_run_info <- function(snapshot, run_id) {
   if (!is.character(run_id) || length(run_id) != 1L || is.na(run_id) || !nzchar(run_id)) {
     rlang::abort("`run_id` must be a non-empty character scalar.", class = "ledgr_invalid_args")
   }
+  run_id <- enc2utf8(as.character(run_id))
   db_path <- ledgr_run_store_snapshot_path(snapshot)
   snapshot_id <- ledgr_run_store_snapshot_id(snapshot)
   opened <- ledgr_run_store_open(db_path)
@@ -1111,6 +1112,7 @@ ledgr_run_open <- function(snapshot, run_id) {
   if (!is.character(run_id) || length(run_id) != 1L || is.na(run_id) || !nzchar(run_id)) {
     rlang::abort("`run_id` must be a non-empty character scalar.", class = "ledgr_invalid_args")
   }
+  run_id <- enc2utf8(as.character(run_id))
   db_path <- ledgr_run_store_snapshot_path(snapshot)
   snapshot_id <- ledgr_run_store_snapshot_id(snapshot)
   opened <- ledgr_run_store_open(db_path)

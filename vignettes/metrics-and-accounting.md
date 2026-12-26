@@ -470,7 +470,7 @@ ledgr_results(final_bar_bt, what = "diagnostics")
 #> # i 13 more variables: quantity <dbl>, price <dbl>, mark_source <chr>, mark_age <int>,
 #> #   decision_ts_utc <dttm>, execution_ts_utc <dttm>, event_seq <int>,
 #> #   target_before_risk <dbl>, target_after_risk <dbl>, position_before <dbl>,
-#> #   position_after <dbl>, feature_identity_json <chr>, detail_json <chr>
+#> #   position_after <dbl>, feature_identity <list>, detail <list>
 ```
 
 ## Where Next

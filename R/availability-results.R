@@ -285,23 +285,24 @@ ledgr_availability_result_empty <- function() {
   )
 }
 
-ledgr_availability_feature_identity_json <- function(config) {
+ledgr_availability_feature_identity <- function(config) {
+  if (is.null(config$features)) return(NULL)
   defs <- config$features$defs
   if (is.null(defs) || !is.list(defs) || length(defs) == 0L) {
-    return(as.character(canonical_json(list(feature_set_hash = ledgr_feature_set_hash(character())))))
+    return(list(feature_set_hash = ledgr_feature_set_hash(character()), feature_fingerprints = character()))
   }
   fingerprints <- vapply(defs, function(def) {
     value <- def$fingerprint
     if (is.null(value)) value <- ledgr_feature_def_fingerprint(def)
     as.character(value)
   }, character(1))
-  as.character(canonical_json(list(
+  list(
     feature_set_hash = ledgr_feature_set_hash(fingerprints),
     feature_fingerprints = sort(
       unique(unname(fingerprints)),
       method = "radix"
     )
-  )))
+  )
 }
 
 # Each instrument's position at each requested time, from one ledger read and
@@ -660,17 +661,17 @@ ledgr_backtest_availability_filtered <- function(bt,
 #' @param ts_utc Optional decision timestamp coercible to POSIXct UTC. When
 #'   omitted, every retained decision for `instrument_id` is returned in pulse
 #'   order.
-#' @return A tibble with one row for a requested timestamp or one row per
+#' @return A `ledgr_run_explanation` tibble with one row for a requested timestamp or one row per
 #'   retained decision when `ts_utc` is omitted. An instrument absent from the
 #'   retained trace returns a zero-row tibble in history mode. Columns are:
 #' - identifiers: `run_id`, `ts_utc`, and `instrument_id`;
 #' - availability: `member`, `held`, `target_restricted`,
 #'   `target_restriction_reason`, and `target_restriction_reasons`;
-#' - decision evidence: `feature_identity_json`, `quantity`,
+#' - decision evidence: `feature_identity`, `feature_identity_source`, `quantity`,
 #'   `target_before_risk`, and `target_after_risk`; `intent_reason` is the
 #'   optional portfolio-level note returned by the strategy at that decision
 #'   pulse and is `NA_character_` when none was supplied;
-#' - execution evidence: `execution_outcome`, `execution_reason`,
+#' - execution evidence: `execution_ts_utc`, `execution_outcome`, `execution_reason`,
 #'   `execution_reasons`, and `resulting_position`;
 #' - valuation evidence: `mark_source` and `mark_age`; and
 #' - terminal evidence: `completion_status` and `complete_performance`.
@@ -679,6 +680,17 @@ ledgr_backtest_availability_filtered <- function(bt,
 #' `execution_outcome` is `"no_action"` and the two execution-reason fields
 #' are `"no_target_change"`. These are explain-time values, not durable
 #' diagnostic reason codes.
+#'
+#' `ts_utc` is the decision time. `execution_ts_utc` is the linked attempt
+#' time. It is missing for no action and for a final-pulse refusal with no
+#' execution opportunity. Use `execution_outcome` and `execution_reason`
+#' to distinguish them. Multiple attempts for the same instrument
+#' and decision refuse with `ledgr_run_explanation_unavailable`. To find
+#' attempts at `t` use `at <- why$execution_ts_utc` then
+#' `why[!is.na(at) & at == t, ]`. Fills also have a recording pulse.
+#' Feature evidence is a record. Its source is `"recorded"`, `"configured"`
+#' for the configured fallback, or `"absent"`. Configuration cannot establish
+#' actual use. Printing shows at most eight rows without reopening the file.
 #' @section Articles:
 #' Point-in-time universe workflow:
 #' `vignette("survivorship-bias", package = "ledgr")`
@@ -787,10 +799,12 @@ ledgr_run_explain <- function(bt, instrument_id, ts_utc = NULL) {
     ,
     drop = FALSE
   ]
-  execution_idx <- match(
-    as.numeric(decision_time),
-    as.numeric(as.POSIXct(execution$decision_ts_utc, tz = "UTC"))
-  )
+  linked <- match(as.numeric(execution$decision_ts_utc), as.numeric(decision_time))
+  if (anyDuplicated(linked[!is.na(linked)])) {
+    rlang::abort("The decision has multiple recorded execution attempts.",
+                 class = "ledgr_run_explanation_unavailable")
+  }
+  execution_idx <- match(seq_along(decision_time), linked)
   terminal <- ledgr_backtest_terminal_evidence(bt, opened$con)
   completion <- terminal$completion
   complete_performance <- if (is.null(completion) || nrow(completion) == 0L) {
@@ -804,9 +818,14 @@ ledgr_run_explain <- function(bt, instrument_id, ts_utc = NULL) {
     out[found] <- execution[[column]][execution_idx[found]]
     out
   }
-  feature_identity <- as.character(decision$feature_identity_json)
-  missing_identity <- is.na(feature_identity) | !nzchar(feature_identity)
-  feature_identity[missing_identity] <- ledgr_availability_feature_identity_json(bt$config)
+  feature_identity <- decision$feature_identity
+  missing_identity <- lengths(feature_identity) == 0L
+  source <- rep("recorded", nrow(decision))
+  if (any(missing_identity)) {
+    fallback <- ledgr_availability_feature_identity(bt$config)
+    feature_identity[missing_identity] <- list(fallback)
+    source[missing_identity] <- if (is.null(fallback)) "absent" else "configured"
+  }
   out <- tibble::tibble(
     run_id = rep(bt$run_id, nrow(decision)),
     ts_utc = decision_time,
@@ -816,10 +835,13 @@ ledgr_run_explain <- function(bt, instrument_id, ts_utc = NULL) {
     target_restricted = as.logical(available$target_restricted),
     target_restriction_reason = as.character(available$target_restriction_reason),
     target_restriction_reasons = as.character(available$target_restriction_reasons),
-    feature_identity_json = feature_identity,
+    feature_identity = feature_identity,
+    feature_identity_source = source,
+    intent_reason = intent_reason,
     quantity = as.numeric(decision$quantity),
     target_before_risk = as.numeric(decision$target_before_risk),
     target_after_risk = as.numeric(decision$target_after_risk),
+    execution_ts_utc = execution_value("execution_ts_utc", .POSIXct(rep(NA_real_, nrow(decision)), tz = "UTC")),
     execution_outcome = as.character(execution_value("outcome", rep("no_action", nrow(decision)))),
     execution_reason = as.character(execution_value("reason_code", rep("no_target_change", nrow(decision)))),
     execution_reasons = as.character(execution_value("reasons", rep("no_target_change", nrow(decision)))),
@@ -829,9 +851,21 @@ ledgr_run_explain <- function(bt, instrument_id, ts_utc = NULL) {
     completion_status = rep(terminal$status, nrow(decision)),
     complete_performance = rep(complete_performance, nrow(decision))
   )
-  tibble::add_column(
-    out,
-    intent_reason = intent_reason,
-    .after = "feature_identity_json"
-  )
+  class(out) <- c("ledgr_run_explanation", class(out))
+  out
+}
+
+#' @export
+print.ledgr_run_explanation <- function(x, ...) {
+  keys <- intersect(c("instrument_id", "ts_utc", "target_after_risk", "execution_ts_utc",
+                      "execution_outcome", "execution_reason", "resulting_position"), names(x))
+  if (!length(keys)) keys <- utils::head(names(x), 7L)
+  view <- x[seq_len(min(8L, nrow(x))), keys, drop = FALSE]
+  class(view) <- setdiff(class(view), "ledgr_run_explanation")
+  cat(sprintf("Decision explanation | %d rows | %d columns\n", nrow(x), ncol(x)))
+  print(view, n = 8L)
+  if (nrow(x) > 8L || ncol(x) > length(keys)) {
+    cat("Use tibble::as_tibble(x) for all rows, intent and reasons.\n")
+  }
+  invisible(x)
 }

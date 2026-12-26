@@ -304,3 +304,62 @@ cross-version control, separate from the unchanged candidate seed rule.
   Equity summaries now return one SQL row per run. Existing close-count
   accounting replay remains in the inventory cost. No new FIFO algorithm,
   pulse work, user callback or retained candidate history.
+
+## WS104 installed comparisons
+
+R 4.6.1 and DuckDB 2.0.1, debug off. Use the same
+[inspection fixtures](../../../dev/spikes/inspection_cost/fixtures.R)
+on WS103 (2b5a36fd) and WS104, separate installations and stores.
+Run book, close, reopen verified, portfolio, close, then read twice on
+one reopened handle per process. Compare all 20 unchanged trace vectors
+in sequence order, fills, ledger, equity and the selected explanation's
+unchanged columns. Match each original reconciliation by sequence and
+compare all seven fields exactly. Both shapes passed. The small
+[store control](../../../dev/identity/store.R) with capture in the base
+arm checked pre-encoding inputs, direct reads, repeat, reopen, verified
+copy and an unchanged refusal checksum on the previous schema. It retained
+26 logical rows, 12 reconciliations, the sealed root and the fill at 14.
+Key and score comparisons remain in the WS103 controls.
+
+| Workload | WS103 trace | WS104 trace | Direct reconciliation |
+| --- | ---: | ---: | ---: |
+| 1 x 10,000, rows | 24,692 | 24,692 | 10,000 |
+| Repeat, retained MB / seconds | 4.76 / 0.14 | 4.06 / 0.16 | 0.77 / 0.10 |
+| 1,000 x 1,000, rows | 1,001,168 | 1,001,168 | 1,000 |
+| Repeat, retained MB / seconds | 164.38 / 0.80 | 164.20 / 0.78 | 0.08 / 0.08 |
+
+Same GC calculation as the [probe](../../../dev/spikes/inspection_cost/measure.R).
+One observation each, decimal MB. Object.size counts shared empty lists
+repeatedly. Temporary memory matters too. Summed heap maxima above baseline
+on the broad repeat were 205 MB before, 320 MB when every exception field
+crossed the whole result and 228 MB after restricting those fields to
+exception rows. This proxy is neither peak RSS nor a gate. The initial typed
+writer measured 3.61 vs 3.83 seconds single and 8.14 vs 7.47 broad from
+portfolio through handle return. Closed bytes were 13,381,632 vs 12,857,344
+and 76,296,192 on both. Concurrent tests, no speed inference. Retain the
+broad publication and temporary memory observations for WS9 and WS108.
+
+On the broad handle, instrument the entry, snapshot verification, hash,
+trace validator and decoder as in the probe, after timing. Two successive
+calls each entered once, checked the snapshot once and rehashed zero times.
+Only the first point validated cold. Both point reads decoded two rows for
+one answer, histories 1,167 for 1,000, direct cash zero for 1,000, full
+trace 1,001,168 for as many. Printing the history twice took 15 lines
+each with zero entries, verification or decode. Duplicating the decoded
+execution refused. Removing only the uniqueness check from a disposable
+function returned the first fill silently.
+
+Optimization review. P5 still writes six doubles once. Fixed-size fields
+cross the same chunk boundary. The memory predicate is unchanged.
+Reduce stop contributions in stable order and associate by identifier.
+Use indexed writes, grouped SQL and vectorized scatter at the result
+boundary. Empty records share a value. Construct feature records per
+distinct set, stop detail only on exceptional rows and never a cash
+record per pulse. No per-cell validator or lookup inside the fold.
+
+Follow-up for WS9. Include the cold read and digest of all reconciliation
+rows in publication and validation profiles. Check the distinct feature
+set grouping before adding a feature evidence producer. Current folds
+emit no such sets. The injected producer case exercises that projection.
+The 12-workload debug comparison matched all 63 outputs. Installed
+fold-carrier, compiled accounting and persistence connection tests passed.

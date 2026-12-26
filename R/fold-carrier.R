@@ -156,7 +156,7 @@
   # ts_utc are the pulse's constants and logical sequence, added at drain.
   # Missingness and bounds apply to the used prefix only. Defaults are the
   # persisted schema's (instrument_id "", stage and outcome NA, reasons the
-  # reason_code, decision time the pulse, detail "{}").
+  # reason_code and decision time the pulse).
   diagnostics = c(
     n = "integer:scalar:none", logical_n = "integer:scalar:none",
     capacity = "integer:scalar:none", logical_offset = "integer:row:none",
@@ -167,16 +167,12 @@
     decision_ts_utc = "double:row:none", execution_ts_utc = "double:row:na", event_seq = "integer:row:na",
     target_before_risk = "double:row:na", target_after_risk = "double:row:na",
     position_before = "double:row:na", position_after = "double:row:na",
-    feature_identity_json = "character:row:na", detail_json = "character:row:none",
-    # Reconciliation detail is carried as typed values and formatted only for
-    # retained rows when the pulse block drains. These columns are internal;
-    # they never enter the persisted diagnostic schema.
-    reconciliation_actual_gross = "double:row:na",
-    reconciliation_cash_before = "double:row:na",
-    reconciliation_intended_gross = "double:row:na",
-    reconciliation_post_risk_gross = "double:row:na",
-    reconciliation_recorded_cash = "double:row:na",
-    reconciliation_virtual_cash = "double:row:na"
+    cash_before = "double:row:na", virtual_final_cash = "double:row:na",
+    recorded_final_cash = "double:row:na", intended_gross_exposure = "double:row:na",
+    post_risk_gross_exposure = "double:row:na", actual_gross_exposure = "double:row:na",
+    exposure_basis = "character:row:na", source_ts_utc = "double:row:na",
+    mark_permissible = "logical:row:na", contribution = "double:row:na",
+    risk_step = "character:row:na"
   ),
   # One row per valued pulse, preallocated to the fold's pulse count; only
   # the first `n` rows are valid. Values are kept as valued (`any`).
@@ -791,13 +787,13 @@ ledgr_carrier_p2_valuation <- function(packet, context_ids) {
   reasons = "", target = NA_real_, quantity = NA_real_, price = NA_real_, mark_source = "",
   mark_age = NA_integer_, decision_ts_utc = NA_real_, execution_ts_utc = NA_real_,
   event_seq = NA_integer_, target_before_risk = NA_real_, target_after_risk = NA_real_,
-  position_before = NA_real_, position_after = NA_real_, feature_identity_json = NA_character_,
-  detail_json = "{}", reconciliation_actual_gross = NA_real_,
-  reconciliation_cash_before = NA_real_, reconciliation_intended_gross = NA_real_,
-  reconciliation_post_risk_gross = NA_real_, reconciliation_recorded_cash = NA_real_,
-  reconciliation_virtual_cash = NA_real_
+  position_before = NA_real_, position_after = NA_real_,
+  cash_before = NA_real_, virtual_final_cash = NA_real_, recorded_final_cash = NA_real_,
+  intended_gross_exposure = NA_real_, post_risk_gross_exposure = NA_real_,
+  actual_gross_exposure = NA_real_, exposure_basis = NA_character_, source_ts_utc = NA_real_,
+  mark_permissible = NA, contribution = NA_real_, risk_step = NA_character_
 )
-.ledgr_diagnostic_epoch_fields <- c("decision_ts_utc", "execution_ts_utc")
+.ledgr_diagnostic_epoch_fields <- c("decision_ts_utc", "execution_ts_utc", "source_ts_utc")
 .ledgr_diagnostic_storage <- vapply(.ledgr_carrier_field_parts$diagnostics[.ledgr_diagnostic_row_fields],
   function(p) p[[1L]], "")
 

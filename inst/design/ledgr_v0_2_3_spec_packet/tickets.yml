@@ -13765,11 +13765,14 @@ workstreams:
   - id: 104
     name: "Publish typed diagnostics and separate reconciliation"
     cut: 55
-    status: "pending"
+    status: "complete"
     depends_on_workstream: 103
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3407, before WS105", reason: "Verify sparse and implicit rows, keyed amounts, selective reads and the execution association while the diagnostic change is isolated."}
-    review_result: "Pending"
+    review_result: >-
+      [Independent Type 1 review](ws104_close_review.md) requested corrections.
+      Fresh Claude CLI Fable at high effort passed F1-F3 on focused review.
+      Codex accepted the framing, both responses and WS104 under delegation.
   - id: 105
     name: "Keep terminal evidence once per evaluation"
     cut: 55
@@ -27080,7 +27083,7 @@ tickets:
   - id: "LDG-3406"
     title: "Replace hot-path diagnostic text without changing logical rows"
     workstream: 104
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3405"]
@@ -27113,11 +27116,14 @@ tickets:
         on explanations. Move existing explanation consumers with the decoder.
         Retain economic, completion and diagnostic count parity across both
         sinks and debug settings. Measure publication without the text writer.
-    evidence: []
+    evidence:
+      - "[Typed block](../../../R/fold-loop.R) replaces text in codec 3. [Catalogue](../../../tests/testthat/fixtures/persistence-current-format/PROVENANCE.md) and [stop, error and association checks](../../../tests/testthat/test-persistence-fold-evidence.R) passed for ordered payloads."
+      - "[Reader faults](../../../tests/testthat/test-result-reads-and-explanations.R) and [memory and parallel controls](../../../tests/testthat/test-event-staging-and-parallel-sweeps.R) passed for physical coverage and retention."
+      - "[Independent controls](cut55_baseline.md#ws104-installed-comparisons) compare ordered fields and original inputs, including a million decisions. [Fold pin](../../../tests/testthat/test-fold-core.R) passed with full-precision values."
   - id: "LDG-3407"
     title: "Expose keyed reconciliation and complete decision explanations"
     workstream: 104
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3406"]
@@ -27143,7 +27149,8 @@ tickets:
         nullable UTC execution_ts_utc before execution_outcome. Count linked
         attempts per instrument and decision on already filtered rows before
         reading any execution-derived field. Zero preserves no_action and
-        missing time. One gives the actual attempt time. More refuses with
+        missing time. One gives the recorded time, missing when no execution
+        opportunity exists on the final pulse. More refuses with
         ledgr_run_explanation_unavailable. Escalate a supported duplicate.
       - >-
         Show live, reopened and copied point versus history versus full parity,
@@ -27152,7 +27159,10 @@ tickets:
         entries, verification and rows decoded versus used on consecutive reads.
         Measure both D3 shapes, direct access and the trace. Teach the keyed
         join and guarded reverse lookup without changing lookup arguments.
-    evidence: []
+    evidence:
+      - "[Direct projection](../../../R/diagnostic-records.R) verifies the keyed producer digest and typed residuals. [Result tests](../../../tests/testthat/test-result-reads-and-explanations.R) cover corruption, sequence and moves."
+      - "[Explanation](../../../R/availability-results.R) checks attempts before reporting. Duplicate injection refused. [Carried sale](../../../tests/testthat/test-walk-forward-fold-lifecycle.R) uses the linked next open."
+      - "[Reads and memory](cut55_baseline.md#ws104-installed-comparisons) compare both shapes and report consecutive decode counts. [Help](../../../man/ledgr_run_explain.Rd) includes the guarded reverse lookup."
   - id: "LDG-3408"
     title: "Publish one typed completion per evaluation and restore every metric"
     workstream: 105

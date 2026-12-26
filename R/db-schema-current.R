@@ -377,8 +377,12 @@ ledgr_current_schema_definition <- function() {
         "decision_ts_utc TIMESTAMP, execution_ts_utc TIMESTAMP,",
         "event_seq INTEGER, target_before_risk DOUBLE,",
         "target_after_risk DOUBLE, position_before DOUBLE,",
-        "position_after DOUBLE, feature_identity_json VARCHAR,",
-        "detail_json VARCHAR NOT NULL,",
+        "position_after DOUBLE, cash_before DOUBLE, virtual_final_cash DOUBLE,",
+        "recorded_final_cash DOUBLE, intended_gross_exposure DOUBLE,",
+        "post_risk_gross_exposure DOUBLE, actual_gross_exposure DOUBLE,",
+        "exposure_basis VARCHAR, source_ts_utc TIMESTAMP, mark_permissible BOOLEAN,",
+        "contribution DOUBLE, risk_step VARCHAR, condition_class VARCHAR[], message VARCHAR,",
+        "feature_set_hash VARCHAR, feature_fingerprints VARCHAR[],",
         "PRIMARY KEY(run_id, diagnostic_seq))"
       ),
       run_diagnostic_implicit = sql(
@@ -426,7 +430,7 @@ ledgr_current_schema_definition <- function() {
         "pooled_numerator DOUBLE, pooled_denominator DOUBLE,",
         "minimum_decision_coverage DOUBLE, last_decision_coverage DOUBLE,",
         "requested_value_diagnostic DOUBLE, post_guard_value_diagnostic DOUBLE,",
-        "rounded_value_diagnostic DOUBLE, summary_hash VARCHAR NOT NULL)"
+        "rounded_value_diagnostic DOUBLE, reconciliation_hash VARCHAR NOT NULL, summary_hash VARCHAR NOT NULL)"
       )
     ),
     indexes = c(

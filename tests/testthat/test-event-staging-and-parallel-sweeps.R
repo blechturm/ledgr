@@ -342,8 +342,16 @@ test_that("memory diagnostic filtering keeps original sequence numbers and an em
     reason_code = c("decision_recorded", "decision_recorded", "decision_recorded", "valuation_horizon_exhausted"),
     quantity = c(1, 1, 1, NA_real_), price = 10,
     mark_source = c("current_close", "stale_close", "frozen_close", ""), mark_age = c(0L, 1L, 2L, NA_integer_))
-  handler$write_run_diagnostics(rows)
+  # Exercise the actual physical block, including typed missing stop
+  # evidence. Preserve the partial fixture's original values and order.
+  block <- ledgr:::ledgr_availability_diagnostic_columns(nrow(rows))
+  block[names(rows)] <- rows
+  block$contribution[] <- NA_real_
+  block$mark_permissible[] <- c(NA, NA, NA, FALSE)
+  handler$write_run_diagnostics(as.data.frame(block, stringsAsFactors = FALSE))
   kept <- handler$diagnostics()
+  expect_identical(kept$detail[[3L]]$mark_permissible, FALSE)
+  expect_identical(kept$detail[[3L]]$contribution, NA_real_)
   expect_identical(kept$diagnostic_seq, 2:4)
   expect_identical(kept$mark_source, c("stale_close", "frozen_close", ""))
   expect_identical(kept$quantity, c(1, 1, NA_real_))

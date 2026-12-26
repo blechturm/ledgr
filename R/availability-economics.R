@@ -216,37 +216,18 @@ ledgr_availability_frozen_at <- function(positions,
   ids[valuation$frozen[ids]]
 }
 
-# Diagnostic detail JSON omits values that do not exist, such as the reference
-# price of a holding that never had a mark; canonical JSON rejects NA.
-ledgr_availability_detail_json <- function(detail) {
-  missing <- vapply(detail, function(v) {
-    length(v) == 1L && (is.na(v) || (is.numeric(v) && !is.finite(v)))
-  }, logical(1))
-  canonical_json(detail[!missing])
-}
-
+# Preserve stable summation order. The stop rows have their own context
+# order and take the amount by instrument, never by ordinal.
 ledgr_availability_affected_exposure <- function(ids, positions, valuation) {
-  if (is.null(ids)) {
-    return(list(value = NA_real_, details = list()))
-  }
+  if (is.null(ids)) return(list(value = NA_real_, contribution = numeric()))
   ids <- ledgr_availability_stable_ids(ids)
-  details <- lapply(ids, function(id) {
-    quantity <- as.numeric(positions[[id]] %||% 0)
-    price <- as.numeric(valuation$reference[[id]] %||% NA_real_)
-    contribution <- if (quantity == 0) 0 else if (is.finite(price)) abs(quantity * price) else NA_real_
-    list(
-      instrument_id = id,
-      quantity = quantity,
-      reference_price = price,
-      source_ts_utc = valuation$source_ts[[id]] %||% as.POSIXct(NA, tz = "UTC"),
-      mark_age = valuation$age[[id]] %||% NA_integer_,
-      mark_permissible = isTRUE(valuation$permissible[[id]]),
-      contribution = contribution
-    )
-  })
-  contributions <- vapply(details, `[[`, numeric(1), "contribution")
-  value <- if (anyNA(contributions)) NA_real_ else sum(contributions)
-  list(value = value, details = details)
+  q <- positions[ids]
+  price <- valuation$reference[ids]
+  contribution <- abs(q * price)
+  contribution[!is.finite(price)] <- NA_real_
+  contribution[q == 0] <- 0
+  list(value = if (anyNA(contribution)) NA_real_ else sum(contribution),
+       contribution = stats::setNames(contribution, ids))
 }
 
 
@@ -418,9 +399,9 @@ ledgr_availability_diagnostic_row <- function(run_id,
                                               target_after_risk = NA_real_,
                                               position_before = NA_real_,
                                               position_after = NA_real_,
-                                              feature_identity_json = NA_character_,
-                                              detail_json = "{}") {
-  data.frame(
+                                              condition_class = NULL,
+                                              message = NA_character_) {
+  out <- data.frame(
     run_id = as.character(run_id),
     diagnostic_seq = as.integer(diagnostic_seq),
     ts_utc = as.POSIXct(ts_utc, tz = "UTC"),
@@ -441,8 +422,9 @@ ledgr_availability_diagnostic_row <- function(run_id,
     target_after_risk = as.numeric(target_after_risk),
     position_before = as.numeric(position_before),
     position_after = as.numeric(position_after),
-    feature_identity_json = as.character(feature_identity_json),
-    detail_json = as.character(detail_json),
     stringsAsFactors = FALSE
   )
+  out$condition_class <- list(condition_class)
+  out$message <- message
+  out
 }

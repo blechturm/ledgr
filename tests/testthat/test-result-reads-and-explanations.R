@@ -3,10 +3,10 @@
 # contracts.md#contract-snapshot-identity-and-verification
 # Hand-sized runs, logical diagnostics and stored evidence, no source probes.
 
-test_that("result wrappers expose all seven raw tables with UTC times and reject unknown tables", {
+test_that("result wrappers expose all eight raw tables with UTC times and reject unknown tables", {
   bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) ctx$flat())
   before <- bt$config
-  tables <- c("equity", "returns", "fills", "trades", "ledger", "diagnostics", "availability")
+  tables <- c("equity", "returns", "fills", "trades", "ledger", "diagnostics", "availability", "reconciliation")
   original <- lapply(tables, function(what) tibble::as_tibble(bt, what = what))
   for (i in seq_along(tables)) {
     wrapped <- ledgr::ledgr_results(bt, tables[[i]])
@@ -57,7 +57,7 @@ test_that("unchanged targets explain as no action and explanations survive reope
     expect_identical(names(diag), c("run_id", "diagnostic_seq", "ts_utc", "instrument_id", "stage", "outcome",
       "reason_code", "reasons", "target", "quantity", "price", "mark_source", "mark_age", "decision_ts_utc",
       "execution_ts_utc", "event_seq", "target_before_risk", "target_after_risk", "position_before", "position_after",
-      "feature_identity_json", "detail_json"))
+      "feature_identity", "detail"))
     decisions <- diag[diag$stage == "decision", ]
     expect_identical(decisions$instrument_id, rep("AAA", 3))
     expect_identical(decisions$target, rep(0, 3))
@@ -108,13 +108,16 @@ test_that("an executed decision explains its fill, resulting position and comple
   bt <- ledgr::ledgr_run(exp, run_id = "explained")
   on.exit(close(bt), add = TRUE)
   first <- ledgr::ledgr_run_explain(bt, "AAA", as.POSIXct("2020-01-01 16:00:00", tz = "UTC"))
-  expect_identical(first[c("held", "quantity", "target_before_risk", "target_after_risk", "execution_outcome",
+  expect_s3_class(first, "ledgr_run_explanation")
+  expect_identical(first$execution_ts_utc, as.POSIXct("2020-01-02 09:30:00", tz = "UTC"))
+  expect_identical(tibble::as_tibble(first)[c("held", "quantity", "target_before_risk", "target_after_risk", "execution_outcome",
     "execution_reason", "execution_reasons", "resulting_position", "mark_source", "mark_age", "completion_status",
     "complete_performance")], tibble::tibble(held = FALSE, quantity = 0, target_before_risk = 1, target_after_risk = 1,
     execution_outcome = "filled", execution_reason = "", execution_reasons = "", resulting_position = 1,
     mark_source = "current_close", mark_age = 0L, completion_status = "INCOMPLETE", complete_performance = FALSE))
   second <- ledgr::ledgr_run_explain(bt, "AAA", as.POSIXct("2020-01-02 16:00:00", tz = "UTC"))
-  expect_identical(second[c("held", "quantity", "execution_outcome", "execution_reason", "resulting_position",
+  expect_identical(second$execution_ts_utc, as.POSIXct(NA, tz = "UTC"))
+  expect_identical(tibble::as_tibble(second)[c("held", "quantity", "execution_outcome", "execution_reason", "resulting_position",
     "completion_status")], tibble::tibble(held = TRUE, quantity = 1, execution_outcome = "no_action",
     execution_reason = "no_target_change", resulting_position = 1, completion_status = "INCOMPLETE"))
   # The history form is the ordered scalar explanations; the stopped day has no decision.
@@ -495,14 +498,98 @@ test_that("a renamed closed file explains its original fill after the old locati
   bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
   why <- ledgr::ledgr_run_explain(bt, "AAA")
   expect_identical(why$execution_outcome[[1L]], "filled")
+  cash <- ledgr::ledgr_results(bt, "reconciliation")
+  trace <- ledgr::ledgr_results(bt, "diagnostics")
+  expect_identical(why$execution_ts_utc[[1L]], ledgr::ledgr_results(bt, "fills")$ts_utc[[1L]])
+  expect_identical(why$feature_identity_source, rep("configured", nrow(why)))
+  expect_identical(why$feature_identity[[1L]]$feature_fingerprints, character())
+  expect_identical(trace$feature_identity, vector("list", nrow(trace)))
+  expect_identical(cash$diagnostic_seq, trace$diagnostic_seq[trace$stage == "reconciliation"])
+  expect_identical(cash$cash_before, c(1000, 989, 989))
+  expect_identical(cash$recorded_final_cash, rep(989, 3))
+  expect_identical(cash$actual_gross_exposure, c(10, 11, 12))
+  expect_identical(cash$exposure_basis, rep("decision_mark_gross", 3L))
   close(bt)
   copy <- tempfile(fileext = ".duckdb")
   expect_true(file.rename(bt$db_path, copy))
+  offline <- capture.output(print(why))
+  expect_true(length(offline) < 20L)
+  expect_match(offline[1L], "Decision explanation")
   s <- ledgr::ledgr_snapshot_open(copy, bt$config$data$snapshot_id, verify = TRUE)
   on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
   moved <- ledgr::ledgr_run_open(s, bt$run_id)
   on.exit(close(moved), add = TRUE)
   expect_identical(ledgr::ledgr_run_explain(moved, "AAA"), why)
+  expect_identical(ledgr::ledgr_run_explain(moved, "AAA", why$ts_utc[1]), why[1, ])
+  expect_identical(ledgr::ledgr_results(moved, "diagnostics"), trace)
+  expect_identical(ledgr::ledgr_results(moved, "reconciliation"), cash)
   expect_identical(ledgr::ledgr_results(moved, "equity")$equity, c(1000, 1000, 1001))
   expect_false(file.exists(bt$db_path))
+})
+
+test_that("a filtered explanation counts execution attempts before selecting an answer", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
+  on.exit(close(bt), add = TRUE)
+  original <- ledgr:::ledgr_backtest_diagnostics_filtered
+  why <- ledgr::ledgr_run_explain(bt, "AAA")
+  testthat::with_mocked_bindings({
+    expect_error(ledgr::ledgr_run_explain(bt, "AAA"), class = "ledgr_run_explanation_unavailable")
+    expect_error(ledgr::ledgr_run_explain(bt, "AAA", why$ts_utc[1L]),
+                 class = "ledgr_run_explanation_unavailable")
+    expect_identical(ledgr::ledgr_run_explain(bt, "AAA", why$ts_utc[2L]), why[2L, ])
+  }, ledgr_backtest_diagnostics_filtered = function(...) {
+    d <- original(...)
+    rbind(d, d[d$stage == "execution", ])
+  }, .package = "ledgr")
+})
+
+test_that("cash has its own projection and the whole run must validate first", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) ctx$flat())
+  on.exit(close(bt), add = TRUE)
+  testthat::with_mocked_bindings({
+    cash <- ledgr::ledgr_results(bt, "reconciliation")
+  }, ledgr_diagnostic_decode = function(...) stop("expanded trace"), .package = "ledgr")
+  expect_s3_class(cash, "ledgr_result_reconciliation")
+  expect_identical(names(cash), c("run_id", "diagnostic_seq", "ts_utc", "cash_before", "virtual_final_cash",
+    "recorded_final_cash", "intended_gross_exposure", "post_risk_gross_exposure", "actual_gross_exposure",
+    "exposure_basis"))
+  expect_identical(cash$diagnostic_seq, c(3L, 5L, 7L))
+  expect_identical(cash$actual_gross_exposure, numeric(3))
+  expect_identical(cash$recorded_final_cash, rep(1000, 3L))
+  con <- disposable_connection(bt$db_path)
+  for (change in c("cash_before = NULL", "cash_before = 999", "actual_gross_exposure = 'NaN'::DOUBLE",
+                   "exposure_basis = 'wrong'", "stage = 'sizing'", "run_id = 'foreign'", "diagnostic_seq = 8")) {
+    DBI::dbBegin(con)
+    expect_equal(DBI::dbExecute(con, paste("UPDATE run_diagnostics SET", change, "WHERE diagnostic_seq = 7")), 1)
+    for (read in list(
+      function() ledgr:::ledgr_diagnostic_decode(con, bt$run_id, instrument_id = "AAA", explain_ts_utc = cash$ts_utc[1L]),
+      function() ledgr:::ledgr_diagnostic_require_coverage(con, bt$run_id, reconciliation = TRUE))) {
+      expect_error(read(), class = "ledgr_diagnostic_corrupt", info = change)
+    }
+    DBI::dbRollback(con)
+  }
+  DBI::dbExecute(con, "UPDATE run_diagnostics SET cash_before = 0 WHERE diagnostic_seq = 1")
+  expect_error(ledgr::ledgr_results(bt, "reconciliation"), class = "ledgr_diagnostic_corrupt")
+  expect_error(ledgr::ledgr_run_explain(bt, "AAA", cash$ts_utc[3L]), class = "ledgr_diagnostic_corrupt")
+  expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(1000, 3))
+})
+
+test_that("a copied reconciliation binds the text of the run ID across encoding marks", {
+  s <- availability_snapshot(list(AAA = c(10, 11, 12)))
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
+  id <- intToUtf8(c(112, 114, 252, 102))
+  bt <- ledgr::ledgr_run(exp, run_id = iconv(id, to = "latin1"))
+  cash <- ledgr::ledgr_results(bt, "reconciliation")
+  close(bt)
+  ledgr::ledgr_snapshot_close(s)
+  copy <- tempfile(fileext = ".duckdb")
+  expect_true(file.copy(bt$db_path, copy))
+  snap <- ledgr::ledgr_snapshot_open(copy, bt$config$data$snapshot_id, verify = TRUE)
+  on.exit(ledgr::ledgr_snapshot_close(snap), add = TRUE)
+  for (key in list(id, iconv(id, to = "latin1"))) {
+    reopened <- ledgr::ledgr_run_open(snap, key)
+    expect_identical(ledgr::ledgr_results(reopened, "reconciliation"), cash)
+    close(reopened)
+  }
 })

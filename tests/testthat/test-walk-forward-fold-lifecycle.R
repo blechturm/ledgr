@@ -414,7 +414,9 @@ test_that("a flat successor receives the original dividend after the boundary sa
   expect_identical(sale$side, "SELL")
   expect_identical(sale$qty, 2)
   expect_identical(sale$price, 16)
-  expect_identical(ledgr::ledgr_run_explain(first, "AAA", day[6])$execution_outcome, "filled")
+  why <- ledgr::ledgr_run_explain(first, "AAA", day[6])
+  expect_identical(why$execution_outcome, "filled")
+  expect_identical(why$execution_ts_utc, sale$ts_utc)
   expect_identical(nrow(ledgr::ledgr_results(second, "fills")), 0L)
   opening <- second$config$opening
   expect_length(opening$positions, 0L)

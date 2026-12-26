@@ -29,7 +29,10 @@ ledgr_availability_diagnostic_columns <- function(n) {
     mark_age = int(), decision_ts_utc = ts(), execution_ts_utc = ts(),
     event_seq = int(), target_before_risk = dbl(), target_after_risk = dbl(),
     position_before = dbl(), position_after = dbl(),
-    feature_identity_json = chr(), detail_json = chr()
+    cash_before = dbl(), virtual_final_cash = dbl(), recorded_final_cash = dbl(),
+    intended_gross_exposure = dbl(), post_risk_gross_exposure = dbl(), actual_gross_exposure = dbl(),
+    exposure_basis = chr(), source_ts_utc = ts(), mark_permissible = logical(n),
+    contribution = dbl(), risk_step = chr()
   )
 }
 

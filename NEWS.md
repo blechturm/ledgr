@@ -1,5 +1,15 @@
 # ledgr 0.3.0
 
+## Inspecting recorded decisions
+
+- Use `ledgr_results(bt, "reconciliation")` for the recorded cash and
+  exposure amounts. Join to diagnostics by `run_id` and `diagnostic_seq`.
+  Codec 3 replaces text payloads with native `detail` and `feature_identity`
+  records. Rebuild older stores.
+- `ledgr_run_explain()` adds the linked attempt time and the source of
+  feature evidence. The decision time remains the lookup key. Its compact
+  display works offline. Multiple attempts for one decision now refuse.
+
 ## Experiment identity and portable runs
 
 - Execution identity rule 9 changes fingerprints, generated run IDs and

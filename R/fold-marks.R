@@ -31,13 +31,14 @@ ledgr_marks_run_state <- function(bars, ids, substrate, provider, history_reader
   }
   marks_state$due <- due
   marks_state$frozen <- frozen
-  marks_state$affected <- list(value = NA_real_, details = list(), ts_utc = as.POSIXct(NA, tz = "UTC"), specified = FALSE)
+  marks_state$affected <- list(value = NA_real_, contribution = numeric(), ts_utc = as.POSIXct(NA, tz = "UTC"), specified = FALSE)
   marks_state$xcap <- cap <- 64L
   marks_state$xr <- list(pulse = integer(cap), part = integer(cap), instrument_id = character(cap), stage = character(cap),
     outcome = character(cap), reason_code = character(cap), reasons = character(cap), target = numeric(cap),
     quantity = numeric(cap), price = numeric(cap), mark_source = character(cap), mark_age = integer(cap),
     target_before_risk = numeric(cap), target_after_risk = numeric(cap), position_before = numeric(cap),
-    position_after = numeric(cap), detail_json = character(cap), event_seq = rep(NA_integer_, cap))
+    position_after = numeric(cap), source_ts_utc = numeric(cap), mark_permissible = logical(cap),
+    contribution = numeric(cap), risk_step = character(cap), event_seq = rep(NA_integer_, cap))
   marks_state$nx <- 0L
   marks_state
 }
@@ -287,7 +288,8 @@ ledgr_marks_valuation_stop <- function(m, ts_posix, ids = with(ledgr_marks_held(
        rows = ledgr_marks_group(ids, "valuation", "stopped", reason_code, reasons = reasons, quantity = q,
          price = unname(v$reference[ids]), mark_source = unname(v$source[ids]), mark_age = unname(v$age[ids]),
          position_before = q, position_after = q,
-         detail_json = vapply(seq_along(ids), function(k) ledgr_availability_detail_json(affected$details[[k]]), "")))
+         source_ts_utc = as.numeric(v$source_ts[ids]), mark_permissible = unname(v$permissible[ids] %in% TRUE),
+         contribution = unname(affected$contribution[ids])))
 }
 
 # The frozen set's transitions at this pulse: newly frozen holdings in
@@ -339,7 +341,7 @@ ledgr_marks_decision_fields <- function(m, ids, skipped_ids) {
 # holding marked from a stale or frozen close (none on a run with complete
 # planes).
 ledgr_marks_skip_rows <- function(m, ids, pos) {
-  groups <- list(ledgr_marks_group("", "decision", "skipped", "scheduled_skip", detail_json = "{}"))
+  groups <- list(ledgr_marks_group("", "decision", "skipped", "scheduled_skip"))
   if (is.null(m)) return(groups)
   if (!is.null(m$held)) {
     # The held valuation record: every entry is a holding, in context order.
@@ -410,7 +412,7 @@ ledgr_marks_risk_stop <- function(m, ids, sq, pos, ts_posix) {
        rows = ledgr_marks_group(ids[st], "risk", "stopped", "risk_mark_unavailable", target = sq[st], quantity = pos[st],
          mark_source = m$p2$mark_source[st], mark_age = m$columns$mark_age[st], target_before_risk = sq[st],
          position_before = pos[st], position_after = pos[st],
-         detail_json = canonical_json(list(risk_step = "availability_risk_mark_gate"))))
+         risk_step = "availability_risk_mark_gate"))
 }
 
 # Stale-mark risk rows after the risk plan: each holding or target at a

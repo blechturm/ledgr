@@ -12,6 +12,17 @@ Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
 
+## Schema 134, LDG-3406
+
+Start at 2b5a36fd and check the four digests as below. Replace the final
+two run_diagnostics text columns with six nullable DOUBLEs in D3 order,
+exposure_basis VARCHAR, source_ts_utc TIMESTAMP, mark_permissible BOOLEAN,
+contribution DOUBLE, risk_step VARCHAR, condition_class VARCHAR[], message
+and feature_set_hash VARCHAR, feature_fingerprints VARCHAR[]. All nullable.
+Insert reconciliation_hash VARCHAR NOT NULL before summary_hash in
+run_diagnostic_summary. No defaults. Reindex as below. The net increase
+is 84 column properties. No table, constraint or index change.
+
 ## Schema 134, LDG-3405
 
 Start with the LDG-3403 files at 6f25eec9. Verify all four digests first.

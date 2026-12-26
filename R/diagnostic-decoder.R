@@ -1,4 +1,4 @@
-# One logical diagnostic read boundary under codec rule 2. Stored rows
+# One logical diagnostic read boundary under codec rule 3. Stored rows
 # (physical residuals and certified clean-fill pairs) are unioned with the
 # clean holds generated from pulse headers, the resolved decision axis and
 # position anchors; no consumer may infer omitted rows.
@@ -16,8 +16,12 @@ ledgr_diagnostic_add_in <- function(where, params, column, values) {
 # its decision row and its execution row.
 ledgr_diagnostic_logical_sql <- function(con) {
   paste(
-    ledgr_sql(con, "SELECT * FROM {run}run_diagnostics"),
-    "UNION ALL SELECT run_id, decision_seq AS diagnostic_seq, ts_utc,",
+    ledgr_sql(con, paste(
+      'SELECT run_id, diagnostic_seq, ts_utc, instrument_id, stage, outcome, reason_code, reasons, "target",',
+      "quantity, price, mark_source, mark_age, decision_ts_utc, execution_ts_utc, event_seq,",
+      "target_before_risk, target_after_risk, position_before, position_after,",
+      "feature_set_hash IS NOT NULL AS recorded_feature FROM {run}run_diagnostics")),
+    "UNION ALL BY NAME SELECT run_id, decision_seq AS diagnostic_seq, ts_utc,",
     "instrument_id, 'decision' AS stage, 'recorded' AS outcome,",
     "'decision_recorded' AS reason_code, 'decision_recorded' AS reasons,",
     '"target", position_before AS quantity, decision_price AS price,',
@@ -25,16 +29,14 @@ ledgr_diagnostic_logical_sql <- function(con) {
     "ts_utc AS decision_ts_utc, NULL::TIMESTAMP AS execution_ts_utc,",
     "NULL::INTEGER AS event_seq, \"target\" AS target_before_risk,",
     '"target" AS target_after_risk, position_before,',
-    "position_before AS position_after, NULL::VARCHAR AS feature_identity_json,",
-    ledgr_sql(con, "'{}' AS detail_json FROM {run}run_diagnostic_implicit"),
-    "UNION ALL SELECT run_id, execution_seq AS diagnostic_seq, ts_utc,",
+    ledgr_sql(con, "position_before AS position_after FROM {run}run_diagnostic_implicit"),
+    "UNION ALL BY NAME SELECT run_id, execution_seq AS diagnostic_seq, ts_utc,",
     "instrument_id, 'execution' AS stage, 'filled' AS outcome,",
     "'' AS reason_code, '' AS reasons, \"target\",",
     "fill_quantity AS quantity, fill_price AS price, '' AS mark_source,",
     "NULL::INTEGER AS mark_age, ts_utc AS decision_ts_utc, execution_ts_utc,",
     "event_seq, \"target\" AS target_before_risk, \"target\" AS target_after_risk,",
-    "position_before, position_after, NULL::VARCHAR AS feature_identity_json,",
-    ledgr_sql(con, "'{}' AS detail_json FROM {run}run_diagnostic_implicit")
+    ledgr_sql(con, "position_before, position_after FROM {run}run_diagnostic_implicit")
   )
 }
 
@@ -318,7 +320,7 @@ ledgr_diagnostic_abort_corrupt <- function(what, run_id) {
   )
 }
 
-# The persisted evidence of one run under codec rule 2 (the diagnostic-records
+# The persisted evidence of one run under codec rule 3 (the diagnostic-records
 # amendment, Section 2.2). Grouped DuckDB work only: no hold row is built, no
 # user code runs, no lot is replayed and no anchor is recomputed.
 #   1. the header intervals and the single sequences of every other stored
@@ -548,7 +550,7 @@ ledgr_diagnostic_coverage_read <- function(con, run_ids) {
   coverage
 }
 
-ledgr_diagnostic_require_coverage <- function(con, run_ids) {
+ledgr_diagnostic_require_coverage <- function(con, run_ids, reconciliation = FALSE) {
   if (length(run_ids) == 0L) return(invisible(TRUE))
   coverage <- ledgr_diagnostic_coverage_read(con, run_ids)
   state <- attr(con, "ledgr_diagnostic_validation_state", exact = TRUE)
@@ -577,6 +579,7 @@ ledgr_diagnostic_require_coverage <- function(con, run_ids) {
       if (exists(cache_key, envir = cache, inherits = FALSE) &&
           identical(get(cache_key, envir = cache, inherits = FALSE), validation_state)) {
         if (!ledgr_diagnostic_explicit_transaction(con)) {
+          if (reconciliation) return(ledgr_reconciliation_read(con, run_ids, summaries))
           return(invisible(TRUE))
         }
         # An uncommitted change can be visible only to this connection. Drop
@@ -595,6 +598,7 @@ ledgr_diagnostic_require_coverage <- function(con, run_ids) {
       as.integer(coverage$logical_count[[match(run_id, as.character(coverage$run_id))]])
     )
   }
+  cash <- ledgr_reconciliation_read(con, covered, summaries)
   if (!is.null(cache)) {
     # Validation registers and removes temporary relations. Capture the
     # store token after that work so the proof describes the persisted state
@@ -607,6 +611,7 @@ ledgr_diagnostic_require_coverage <- function(con, run_ids) {
       assign(cache_key, validation_state, envir = cache)
     }
   }
+  if (reconciliation) return(cash)
   invisible(TRUE)
 }
 
@@ -667,8 +672,7 @@ ledgr_diagnostic_holds_cte <- function(con, meta, axis_relation, instrument_id =
     "'decision_recorded' AS reasons, h.net AS \"target\", h.net AS quantity, h.close AS price, ",
     "'current_close' AS mark_source, 0::INTEGER AS mark_age, h.ts_utc AS decision_ts_utc, ",
     "NULL::TIMESTAMP AS execution_ts_utc, NULL::INTEGER AS event_seq, h.net AS target_before_risk, ",
-    "h.net AS target_after_risk, h.net AS position_before, h.net AS position_after, ",
-    "NULL::VARCHAR AS feature_identity_json, '{}' AS detail_json FROM held h)"
+    "h.net AS target_after_risk, h.net AS position_before, h.net AS position_after FROM held h)"
   )
 }
 
@@ -734,10 +738,10 @@ ledgr_diagnostic_decode <- function(con, run_ids, stage = NULL, outcome = NULL,
         instrument_id = if (is.null(instrument_id)) NULL else as.character(instrument_id),
         header_ts = explain_ts_utc
       ), " ")
-      union <- " UNION ALL SELECT * FROM holds"
+      union <- " UNION ALL BY NAME SELECT * FROM holds"
     }
     order <- if (length(ids) > 1L) "run_id, diagnostic_seq" else "diagnostic_seq"
-    ledgr_diagnostic_db_get_query(
+    answer <- ledgr_diagnostic_db_get_query(
       con,
       paste0(
         prefix, "SELECT * FROM (", ledgr_diagnostic_logical_sql(con), union, ") logical ",
@@ -746,6 +750,28 @@ ledgr_diagnostic_decode <- function(con, run_ids, stage = NULL, outcome = NULL,
       ),
       params = params
     )
+    # Avoid a vector per exceptional field on a million implicit holds.
+    # Both reads have the same predicate and total order. Only physical
+    # rows can have a payload, so the second read needs no hold CTE.
+    at <- which(answer$outcome %in% c("stopped", "error") | answer$recorded_feature)
+    answer$recorded_feature <- NULL
+    answer$feature_identity <- vector("list", nrow(answer))
+    answer$detail <- rep(list(list()), nrow(answer))
+    answer$detail[answer$stage == "reconciliation"] <- list(NULL)
+    if (length(at)) {
+      where <- c(where, "(outcome IN ('stopped', 'error') OR feature_set_hash IS NOT NULL)")
+      special <- ledgr_diagnostic_db_get_query(con, paste(
+        ledgr_sql(con, "SELECT * FROM {run}run_diagnostics WHERE"),
+        paste(where, collapse = " AND "), "ORDER BY", order), params = params)
+      if (!identical(special$run_id, answer$run_id[at]) ||
+          !identical(special$diagnostic_seq, answer$diagnostic_seq[at])) {
+        ledgr_diagnostic_abort_corrupt("residual association", ids[[1L]])
+      }
+      records <- ledgr_diagnostic_records(special)
+      answer$feature_identity[at] <- records$feature_identity
+      answer$detail[at] <- records$detail
+    }
+    answer
   }
   rows <- if (!holds || length(run_ids) == 0L) {
     read(run_ids, FALSE)
@@ -786,7 +812,7 @@ ledgr_diagnostic_next_seq <- function(con, run_id) {
   as.integer(row$next_seq[[1L]])
 }
 
-# Codec 2 contributes one row per residual, two per clean pair and
+# Codec 3 contributes one row per residual, two per clean pair and
 # one per omitted hold. Discovery checks the recorded extent and summary
 # without resolving a market axis or certifying the logical trace.
 ledgr_diagnostic_discovery_summary <- function(con, run_ids) {

@@ -16,18 +16,18 @@ omitted, every retained decision for \code{instrument_id} is returned in pulse
 order.}
 }
 \value{
-A tibble with one row for a requested timestamp or one row per
+A \code{ledgr_run_explanation} tibble with one row for a requested timestamp or one row per
 retained decision when \code{ts_utc} is omitted. An instrument absent from the
 retained trace returns a zero-row tibble in history mode. Columns are:
 \itemize{
 \item identifiers: \code{run_id}, \code{ts_utc}, and \code{instrument_id};
 \item availability: \code{member}, \code{held}, \code{target_restricted},
 \code{target_restriction_reason}, and \code{target_restriction_reasons};
-\item decision evidence: \code{feature_identity_json}, \code{quantity},
+\item decision evidence: \code{feature_identity}, \code{feature_identity_source}, \code{quantity},
 \code{target_before_risk}, and \code{target_after_risk}; \code{intent_reason} is the
 optional portfolio-level note returned by the strategy at that decision
 pulse and is \code{NA_character_} when none was supplied;
-\item execution evidence: \code{execution_outcome}, \code{execution_reason},
+\item execution evidence: \code{execution_ts_utc}, \code{execution_outcome}, \code{execution_reason},
 \code{execution_reasons}, and \code{resulting_position};
 \item valuation evidence: \code{mark_source} and \code{mark_age}; and
 \item terminal evidence: \code{completion_status} and \code{complete_performance}.
@@ -37,6 +37,17 @@ When no execution diagnostic exists for an unchanged target,
 \code{execution_outcome} is \code{"no_action"} and the two execution-reason fields
 are \code{"no_target_change"}. These are explain-time values, not durable
 diagnostic reason codes.
+
+\code{ts_utc} is the decision time. \code{execution_ts_utc} is the linked attempt
+time. It is missing for no action and for a final-pulse refusal with no
+execution opportunity. Use \code{execution_outcome} and \code{execution_reason}
+to distinguish them. Multiple attempts for the same instrument
+and decision refuse with \code{ledgr_run_explanation_unavailable}. To find
+attempts at \code{t} use \code{at <- why$execution_ts_utc} then
+\code{why[!is.na(at) & at == t, ]}. Fills also have a recording pulse.
+Feature evidence is a record. Its source is \code{"recorded"}, \code{"configured"}
+for the configured fallback, or \code{"absent"}. Configuration cannot establish
+actual use. Printing shows at most eight rows without reopening the file.
 }
 \description{
 Joins the durable decision trace, execution diagnostics, completion evidence,

@@ -1,9 +1,9 @@
 # The physical diagnostic codec is a store-format rule only. It does not
-# participate in economic run identity. Rule 2: physical residual rows,
+# participate in economic run identity. Rule 3: typed residual rows,
 # certified clean-fill pairs, one header per nonempty instrument decision
 # block and exact position anchors; a clean hold is not stored
 # (diagnostic-decoder.R generates it).
-ledgr_diagnostic_codec_rule_version <- 2L
+ledgr_diagnostic_codec_rule_version <- 3L
 
 # Every registered attempt has a valid empty logical trace before execution.
 # This makes CREATED and crash-orphan RUNNING rows readable without inventing
@@ -45,11 +45,16 @@ ledgr_diagnostic_summary_write <- function(con, row) {
 #     each hold is one instrument decision marked at the current close.
 ledgr_diagnostic_summary_collector <- function() {
   decisions <- stale <- frozen <- assumed <- 0L
+  cash <- list()
   sizing <- list()
   times <- list()
   add_explicit <- function(block) {
     stage <- block$stage
     if (length(stage) == 0L) return(invisible(NULL))
+    at <- which(stage == "reconciliation")
+    if (length(at)) {
+      cash[[length(cash) + 1L]] <<- lapply(.ledgr_reconciliation_fields, function(k) block[[k]][at])
+    }
     decision <- stage %in% "decision"
     # The stored comparison `quantity <> 0`: a missing quantity is not
     # counted, a NaN one is.
@@ -86,7 +91,7 @@ ledgr_diagnostic_summary_collector <- function() {
   }
   row <- function(run_id) {
     column <- function(name) unlist(lapply(sizing, `[[`, name), use.names = FALSE)
-    ledgr_diagnostic_summary_reduce(
+    out <- ledgr_diagnostic_summary_reduce(
       run_id,
       counts = list(decisions = decisions, stale = stale, frozen = frozen, assumed = assumed),
       rows = if (length(sizing) == 0L) NULL else list(
@@ -96,6 +101,13 @@ ledgr_diagnostic_summary_collector <- function() {
       ),
       decision_time = sort(unique(as.numeric(unlist(times, use.names = FALSE))), method = "radix")
     )
+    # Bind the original ordered columns before any readback. A physical
+    # row can lose all its cash evidence and still cover one sequence.
+    out$reconciliation_hash <- ledgr_reconciliation_hash(run_id,
+      lapply(seq_along(.ledgr_reconciliation_fields), function(i) {
+        unlist(lapply(cash, `[[`, i), use.names = FALSE)
+      }))
+    out
   }
   list(add_explicit = add_explicit, add_implicit = add_implicit, add_holds = add_holds, row = row)
 }

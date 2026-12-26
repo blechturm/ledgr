@@ -1802,7 +1802,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   `1e-8` tolerance. Rejected sales fund nothing. Accepted fills remain emitted
   in decision-axis order, and recorded cash must reconcile with the virtual
   ledger without implying an intrapulse cash floor. The reconciliation row's
-  detail records `virtual_final_cash`, the affordability scan's cash booked
+  typed projection records `virtual_final_cash`, the affordability scan's cash booked
   fill by fill in that priority order, and `recorded_final_cash`, the cash
   after the accepted fills booked fill by fill in event (decision-axis)
   order; the two are compared at that tolerance and may differ in the last
@@ -1894,7 +1894,7 @@ Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-
   neither provider nor strategy. The rows establish preparation, not which
   values a strategy read. They contain no per-pulse values or display text.
 - Experiment-store schema 134 is the sole current store schema. It binds
-  snapshot hash rule 5 and diagnostic codec rule 2. It retains
+  snapshot hash rule 5 and diagnostic codec rule 3. It retains
   the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
   strategy-schedule declaration and hash in `run_provenance` and
@@ -1904,7 +1904,7 @@ Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-
   `ledgr_diagnostic_codec_rule_version`. Physical diagnostic residuals,
   compact clean-fill pairs, certified pulse decision headers, exact position
   anchors, logical coverage and exact run summaries form the sole current
-  diagnostic representation under codec rule 2. Missing or inconsistent
+  diagnostic representation under codec rule 3. Missing or inconsistent
   evidence refuses; older representations have no compatibility reader. It
   stores no
   `walk_forward_folds.hydration_start_utc` column, and its sealed
@@ -1949,7 +1949,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   anchors. Scheduled skips, stops and errors remain physical. Missing,
   duplicated or corrupt evidence refuses `ledgr_diagnostic_corrupt`; absence
   never means hold. Producer summaries preserve the exact terminal reduction
-  values/order; they do not replace publication validation.
+  values and order. The summary binds the producer's keyed reconciliation
+  columns. Validation checks the ordered projection and residual kinds.
+  Keep all six amounts and basis at the existing sequence. Error classes
+  retain order. Stops associate contributions by instrument identifier.
   Expected valuation exhaustion, unavailable risk marks, unsupported terminal
   settlement, and reconciliation stops return through the normal fold
   transaction and finalize as `INCOMPLETE`, preserving only accepted prefix
@@ -3517,8 +3520,8 @@ Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-
   per-operation read connections where practical so inspecting results does not
   leave a DuckDB connection open and block a later write in the same session.
 - `tibble::as_tibble(bt, what = ...)` supports the closed result set:
-  `equity`, `returns`, `fills`, `trades`, `ledger`, `diagnostics`, and
-  `availability`.
+  `equity`, `returns`, `fills`, `trades`, `ledger`, `diagnostics`,
+  `availability` and `reconciliation`.
 - `ledgr_results(bt, what = ...)` is the package-prefixed wrapper over that
   same result path. It must delegate to `tibble::as_tibble()` and must not
   duplicate reconstruction logic.
@@ -3529,7 +3532,7 @@ Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-
   decoder owns full and filtered diagnostic reads and the exact summaries
   derived from them; consumers do not treat the physical diagnostic table as
   the logical trace. The decoder preserves column order and types, typed
-  missing values, exact values and JSON bytes, timestamps, associations,
+  missing values, exact values, timestamps, associations,
   row order and `diagnostic_seq`. It executes no strategy, custom indicator,
   risk or cost callback and writes no persistent table, projection, metadata
   or cache.
@@ -3542,6 +3545,16 @@ Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-
   Whole-trace validation, or its valid persisted-state proof, precedes every
   diagnostic result, including point/filtered reads; only the requested
   dependency window is decoded.
+  `feature_identity` and `detail` are native list-columns. Absent records
+  give `NULL` and an explicitly empty detail gives `list()`. Keep the
+  memory sink's restricted retention and original diagnostic sequences.
+  `reconciliation` projects the typed physical rows in sequence order
+  after the same validation, without generating decisions. It returns
+  `run_id`, `diagnostic_seq`, `ts_utc`, `cash_before`, `virtual_final_cash`,
+  `recorded_final_cash`, `intended_gross_exposure`, `post_risk_gross_exposure`,
+  `actual_gross_exposure` and `exposure_basis`. The trace retains the marker
+  with `NULL` detail. Join by run and sequence. A lawful absence returns
+  zero typed rows. Corrupt required evidence refuses `ledgr_diagnostic_corrupt`.
   Other result readers retain their existing validation boundaries; damage
   to diagnostic explanations does not add a refusal to their independent
   economic tables. The full logical trace remains available by default.
@@ -3553,8 +3566,15 @@ Accepted change pending: [portable walk-forward grid](decisions.md#walk-forward-
   run's own configured final execution instant.
 - `ledgr_run_explain(bt, instrument_id, ts_utc)` joins one retained decision
   trace to its availability, execution, valuation, feature-identity, position,
-  and terminal evidence. It consumes `diagnostics` and `availability` through
-  the same `tibble::as_tibble()` result-table path and returns the same row
+  and terminal evidence. The `ledgr_run_explanation` tibble uses filtered
+  trace and availability reads and prints offline. `ts_utc` is decision time.
+  Count linked attempts per decision and instrument before reading execution
+  fields. Zero leaves `execution_ts_utc` missing. One supplies the recorded
+  UTC time, also missing for a final-pulse refusal without an execution
+  opportunity. Use outcome and reason to distinguish it from no action.
+  More refuses `ledgr_run_explanation_unavailable`. The explanation alone
+  labels feature evidence `recorded`, `configured` (fallback, no claim of
+  use) or `absent` in `feature_identity_source`. It returns the same row
   after close/reopen. Missing decision trace fails
   `ledgr_run_explanation_unavailable`; the function must not invent an intent
   from positions, facts, or current strategy code.

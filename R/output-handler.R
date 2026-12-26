@@ -322,7 +322,7 @@ ledgr_output_sink_memory <- function(run_id) {
       if (i > length(diagnostic_parts)) {
         diagnostic_parts <<- c(diagnostic_parts, vector("list", length(diagnostic_parts)))
       }
-      diagnostic_parts[[i]] <<- diagnostics[keep, , drop = FALSE]
+      diagnostic_parts[[i]] <<- ledgr_diagnostic_records(diagnostics[keep, , drop = FALSE])
       diagnostic_part_n <<- i
     }
     invisible(TRUE)

@@ -7,14 +7,14 @@
 ledgr_results(
   bt,
   what = c("equity", "returns", "fills", "trades", "ledger", "diagnostics",
-    "availability")
+    "availability", "reconciliation")
 )
 }
 \arguments{
 \item{bt}{A \code{ledgr_backtest} object.}
 
 \item{what}{Result table to extract: \code{"equity"}, \code{"returns"}, \code{"fills"},
-\code{"trades"}, \code{"ledger"}, \code{"diagnostics"}, or \code{"availability"}.}
+\code{"trades"}, \code{"ledger"}, \code{"diagnostics"}, \code{"availability"} or \code{"reconciliation"}.}
 }
 \value{
 A ledgr result table, which is a classed tibble with the requested
@@ -57,8 +57,15 @@ corporate-action and disposition evidence. Fields that do not apply to an
 event kind are typed missing values. The table is the direct \verb{SELECT *}
 ledger surface and contains no JSON accounting envelope.
 
-\code{what = "diagnostics"} returns ordered durable decision, risk, execution,
-reconciliation, and stop evidence. This read and \code{\link[=ledgr_run_explain]{ledgr_run_explain()}}
+\code{what = "diagnostics"} returns the ordered decision, risk, execution,
+reconciliation and stop trace. \code{feature_identity} and \code{detail} are lists
+of records. \code{NULL} means absent, \code{list()} explicitly empty. Each
+reconciliation marker has \code{NULL} detail. Read \code{what = "reconciliation"}
+for the six recorded cash and gross exposure amounts and their basis.
+The rows follow diagnostic sequence and omit pulses with no reconciliation.
+Join the two tables by \code{c("run_id", "diagnostic_seq")}. These quantities
+describe affordability and exposure. Use the ledger for posted effects.
+Both reads and \code{\link[=ledgr_run_explain]{ledgr_run_explain()}}
 require the verified snapshot even for one decision. The ledger, equity,
 returns and \code{\link[=ledgr_compute_metrics]{ledgr_compute_metrics()}} use stored run evidence alone.
 Nonempty session fills and trades also need the verified calendar.

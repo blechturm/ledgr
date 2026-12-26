@@ -6,7 +6,7 @@ test_that("every version has exactly one binding of the declared type in both lo
     availability_provider = "ledgr_availability_provider_v1",
     business_objective_schema = 1L, candidate_reproduction_key = "ledgr_candidate_reproduction_key_v4",
     candidate_seed_rule = 1L, canonical_json_rule = 1L, corporate_action_policy_schema = 2L,
-    cost_schema = 1L, diagnostic_codec_rule = 2L, execution_spec = "ledgr_execution_spec_v1",
+    cost_schema = 1L, diagnostic_codec_rule = 3L, execution_spec = "ledgr_execution_spec_v1",
     experiment_store_schema = 134L, fact_schema = 1L, feature_history_rule = 1L,
     fold_list_schema = "v2", fold_schema = "v2", history_axis_rule = 1L,
     history_cutoff_rule = 1L, history_policy_schema = 1L, history_substrate = 1L,

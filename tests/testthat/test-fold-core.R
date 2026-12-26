@@ -65,6 +65,20 @@ test_that("the tight-cash run publishes the ledger, equity and diagnostics the p
   # rejections and fills in decision order, and its reconciliation detail.
   diagnostics <- fixture_table("fold-carrier", "tight-cash-diagnostics.csv",
     numeric = c("diagnostic_seq", "target", "quantity", "price", "event_seq"), time = "ts_utc")
+  # Project the historical literal independently. The stored numbers are
+  # double precision and the old pin spells every finite decimal in full.
+  at <- which(diagnostics$stage == "reconciliation")
+  expect_true(all(diagnostics$detail_json[-at] == "{}"))
+  expect_identical(run$diagnostics$detail[-at], rep(list(list()), nrow(diagnostics) - length(at)))
+  expect_identical(run$diagnostics$detail[at], vector("list", length(at)))
+  expect_identical(run$reconciliation$ts_utc, diagnostics$ts_utc[at])
+  expect_identical(run$reconciliation$diagnostic_seq, as.integer(diagnostics$diagnostic_seq[at]))
+  expect_identical(run$reconciliation$exposure_basis, rep("decision_mark_gross", length(at)))
+  for (field in names(run$reconciliation)[4:9]) {
+    literal <- sub(paste0('.*"', field, '":([^,}]+).*'), "\\1", diagnostics$detail_json[at])
+    expect_identical(run$reconciliation[[field]], as.numeric(literal), label = field)
+  }
+  diagnostics$detail_json <- NULL
   expect_frozen_table(run$diagnostics[order(run$diagnostics$diagnostic_seq), ], diagnostics, "diagnostics")
   expect_true("insufficient_cash" %in% diagnostics$reason_code)
 })
@@ -303,7 +317,9 @@ test_that("an exception diagnostic after a rolled-back pulse continues the durab
     handler$write_run_diagnostics(row(20L, "2020-01-02", "decision", "recorded", "rolled_back"))
     stop("roll back the pulse", call. = FALSE)
   }), "roll back the pulse")
-  handler$write_exception_diagnostic(row(1L, "2020-01-02", "accounting", "error", "fold_exception"))
+  handler$write_exception_diagnostic(ledgr:::ledgr_availability_diagnostic_row("seq", 1L,
+    as.POSIXct("2020-01-02", tz = "UTC"), stage = "accounting", outcome = "error",
+    reason_code = "fold_exception", condition_class = c("error", "condition"), message = "roll back the pulse"))
   stored <- DBI::dbGetQuery(con, "SELECT diagnostic_seq, reason_code FROM run_diagnostics ORDER BY diagnostic_seq")
   expect_identical(stored$diagnostic_seq, 1:8)
   expect_identical(stored$reason_code, c(paste0("stored", 1:7), "fold_exception"))
@@ -413,8 +429,8 @@ test_that("a pulse whose recorded cash differs from the affordability scan's sto
   expect_identical(list(run$info$status, run$info$pulse_count), list("INCOMPLETE", 1L))
   stop_row <- run$diagnostics[run$diagnostics$outcome == "stopped", ]
   expect_identical(list(stop_row$stage, stop_row$reason_code), list("affordability", "affordability_reconciliation_failed"))
-  expect_identical(stop_row$detail_json,
-                   "{\"cash_before\":10000000000000000.0,\"recorded_final_cash\":4.0,\"virtual_final_cash\":2.0}")
+  expect_identical(stop_row$detail, list(list(cash_before = 1e16, recorded_final_cash = 4,
+                                               virtual_final_cash = 2)))
   # The stopped pulse counts as processed and is valued, but nothing is filled.
   expect_identical(run$ledger$event_type, "CASHFLOW")
   expect_identical(list(run$equity$cash, run$equity$positions_value), list(1e16, 1))
@@ -608,9 +624,10 @@ test_that("a scheduled skip writes one skip row, decides and plans nothing, and 
     skips <- d[d$reason_code == "scheduled_skip", ]
     skip_days <- format(as.Date(skips$ts_utc))
     expect_identical(skip_days, format(schedule_days[-c(4L, 9L)]))
-    expect_identical(unique(skips[c("instrument_id", "stage", "outcome", "reasons", "detail_json")]),
-                     data.frame(instrument_id = "", stage = "decision", outcome = "skipped", reasons = "scheduled_skip",
-                                detail_json = "{}", row.names = 1L))
+    expected <- data.frame(instrument_id = "", stage = "decision", outcome = "skipped",
+                           reasons = "scheduled_skip", row.names = 1L)
+    expected$detail <- list(list())
+    expect_identical(unique(skips[names(expected)]), expected)
     # No decision or execution row on a skip, and every pulse reconciles.
     decided <- d[d$stage %in% c("decision", "execution") & d$reason_code != "scheduled_skip", ]
     expect_false(any(format(as.Date(decided$ts_utc)) %in% skip_days))

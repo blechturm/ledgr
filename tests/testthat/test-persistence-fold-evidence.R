@@ -215,6 +215,18 @@ test_that("risk-changed decisions keep physical targets and corrupt coverage nev
   expect_identical(physical$quantity, c(0, 1, 1, 1))
   expect_identical(physical$position_before, c(0, 1, 1, 1))
   expect_identical(physical$position_after, c(0, 1, 1, 1))
+  # Real trace, planted evidence. The current fold leaves the optional
+  # recorded set absent. A reader must not replace it with configuration.
+  hash <- ledgr:::ledgr_feature_set_hash(character())
+  DBI::dbExecute(con, paste("UPDATE run_diagnostics SET feature_set_hash = ?,",
+    "feature_fingerprints = []::VARCHAR[] WHERE stage = 'decision'"), params = list(hash))
+  why <- ledgr::ledgr_run_explain(bt, "AAA")
+  expect_identical(why$feature_identity_source, rep("recorded", 4L))
+  expect_identical(why$feature_identity, rep(list(list(feature_set_hash = hash,
+    feature_fingerprints = character())), 4L))
+  expect_identical(ledgr::ledgr_run_explain(bt, "AAA", why$ts_utc[2L]), why[2L, ])
+  DBI::dbExecute(con, "UPDATE run_diagnostics SET feature_fingerprints = NULL WHERE stage = 'decision'")
+  expect_identical(ledgr::ledgr_run_explain(bt, "AAA")$feature_identity, rep(list(list(feature_set_hash = hash)), 4L))
   # Erasing a physical decision must refuse rather than manufacture a hold.
   DBI::dbExecute(con, "DELETE FROM run_diagnostics WHERE diagnostic_seq = (SELECT MIN(diagnostic_seq) FROM run_diagnostics WHERE stage = 'decision')")
   expect_error(ledgr::ledgr_results(bt, "diagnostics"), class = "ledgr_diagnostic_corrupt")
@@ -253,6 +265,10 @@ test_that("no-fill rows retain strategy and risk targets and the actual pulse-st
   for (field in c("quantity", "position_before", "position_after")) expect_identical(no_fill[[field]], rep(2, 3))
   expect_identical(no_fill$price, rep(NA_real_, 3))
   expect_identical(no_fill$execution_ts_utc[[3L]], as.POSIXct(NA, tz = "UTC"))
+  why <- ledgr::ledgr_run_explain(bt, "AAA")
+  expect_identical(why$execution_outcome, no_fill$outcome)
+  expect_identical(why$execution_reason, no_fill$reason_code)
+  expect_identical(why$execution_ts_utc, no_fill$execution_ts_utc)
   opened <- ledgr::ledgr_run_open(snapshot, bt$run_id)
   on.exit(close(opened), add = TRUE)
   expect_identical(ledgr::ledgr_results(opened, "diagnostics"), d)
@@ -313,7 +329,7 @@ test_that("fixed and membership diagnostic decoders refuse damaged sequence, ord
     rows <- DBI::dbGetQuery(con, "SELECT * FROM run_diagnostic_implicit WHERE run_id = ? ORDER BY decision_seq",
       params = list(id))
     # The first pulse stores BBB's clean fill; AAA's clean hold is not a row
-    # (codec rule 2), so the damages below move to the fill's row.
+    # (codec rule 3), so the damages below move to the fill's row.
     pulse <- rows[rows$ts_utc == min(rows$ts_utc), ]
     expect_identical(pulse$instrument_id, "BBB")
     # Axis size two: order = (context rank - 1) * 2 + immutable axis rank.
@@ -557,7 +573,16 @@ test_that("a clean fill and clean holds cannot supply a freeze or a stop", {
     expect_equal(store_rows(bt$db_path, "SELECT count(*) n FROM run_diagnostic_implicit WHERE run_id = ?", list(mode))$n, 1)
     expect_gt(store_rows(bt$db_path, "SELECT sum(holds) n FROM run_diagnostic_pulses WHERE run_id = ?", list(mode))$n, 0)
     decoded <- d[d$outcome == "stopped" | d$mark_source == "frozen_close", ]
-    expect_identical(lapply(stored, identity), lapply(decoded, identity))
+    common <- setdiff(names(decoded), c("feature_identity", "detail"))
+    expect_identical(lapply(stored[common], identity), lapply(decoded[common], identity))
+    expect_identical(decoded$feature_identity, vector("list", nrow(decoded)))
+    if (mode == "freeze") {
+      expect_identical(decoded$detail, list(list(), list()))
+    } else {
+      expect_identical(decoded$detail, list(list(instrument_id = "AAA", quantity = 1, reference_price = 11,
+        source_ts_utc = as.POSIXct("2020-01-02 16:00:00", tz = "UTC"), mark_age = 1L,
+        mark_permissible = FALSE, contribution = 11)))
+    }
     expect_identical(unique(stored$instrument_id), "AAA")
     expect_identical(unique(stored$ts_utc), as.POSIXct("2020-01-03 16:00:00", tz = "UTC"))
     summary <- ledgr::ledgr_valuation_summary(bt)
@@ -610,4 +635,18 @@ test_that("a clean fill and clean holds cannot supply a freeze or a stop", {
     }
     close(bt)
   }
+})
+
+test_that("a stop preserves each contribution in context order with missing reference data", {
+  ids <- c("ZZZ", "AAA", "BBB")
+  at <- as.POSIXct("2020-01-03", tz = "UTC")
+  named <- function(x) stats::setNames(x, ids)
+  m <- list(full = named(c(2, 1, 3)), valuation = list(reference = named(c(17, 7, NA_real_)),
+    age = named(c(2L, 1L, NA_integer_)), source = named(c("expired_close", "expired_close", "missing")),
+    source_ts = named(at - 86400 * c(2, 1, NA_real_)), permissible = named(rep(FALSE, 3))))
+  stopped <- ledgr:::ledgr_marks_valuation_stop(m, at, ids)
+  expect_identical(stopped$rows$instrument_id, ids)
+  expect_identical(stopped$rows$contribution, c(34, 7, NA_real_))
+  expect_identical(stopped$rows$source_ts_utc, as.numeric(at) - 86400 * c(2, 1, NA_real_))
+  expect_identical(stopped$affected$value, NA_real_)
 })

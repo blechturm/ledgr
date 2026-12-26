@@ -10,7 +10,7 @@
 \item{x}{A \code{ledgr_backtest} object.}
 
 \item{what}{Result table to extract: \code{"equity"}, \code{"returns"}, \code{"fills"},
-\code{"trades"}, or \code{"ledger"}.}
+\code{"trades"}, \code{"ledger"}, \code{"diagnostics"}, \code{"availability"} or \code{"reconciliation"}.}
 
 \item{...}{Must be empty.}
 }
@@ -21,6 +21,9 @@ A tibble with the requested result table.
 Extract tidy backtest tables
 }
 \details{
+See \code{\link[=ledgr_results]{ledgr_results()}} for the columns and verification requirements.
+Join \code{"reconciliation"} to \code{"diagnostics"} by \code{c("run_id", "diagnostic_seq")}.
+
 \code{what = "fills"} returns execution fill rows, including opening and closing
 actions. Fill rows include execution \code{side}, absolute \code{qty}, \code{price}, \code{fee},
 derived \code{action}, and \code{realized_pnl}. Opening fills have \code{action = "OPEN"}

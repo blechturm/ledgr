@@ -5,7 +5,8 @@
 
 # The run's fills, ledger, equity and diagnostics as plain data frames.
 run_tables <- function(bt) {
-  tables <- lapply(c(fills = "fills", ledger = "ledger", equity = "equity", diagnostics = "diagnostics"),
+  tables <- lapply(c(fills = "fills", ledger = "ledger", equity = "equity", diagnostics = "diagnostics",
+                     reconciliation = "reconciliation"),
                    function(what) {
                      x <- as.data.frame(ledgr::ledgr_results(bt, what))
                      rownames(x) <- NULL

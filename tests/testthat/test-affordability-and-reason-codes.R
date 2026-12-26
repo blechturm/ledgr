@@ -75,7 +75,11 @@ test_that("accepted fills keep decision order and reconciliation records both ca
   expect_identical(execution$reason_code, c("", "", ""))
   reconciliation <- d[d$reason_code == "affordability_reconciled", ]
   expect_equal(nrow(reconciliation), 4L)
-  detail <- ledgr:::ledgr_json_read_nested(reconciliation$detail_json[[1]])
+  amounts <- ledgr::ledgr_results(bt, "reconciliation")
+  expect_identical(amounts$diagnostic_seq, reconciliation$diagnostic_seq)
+  expect_identical(amounts$ts_utc, reconciliation$ts_utc)
+  expect_identical(reconciliation$detail, vector("list", 4L))
+  detail <- amounts[1, ]
   expect_equal(detail$cash_before, 0, tolerance = 0)
   expect_equal(detail$virtual_final_cash, 50, tolerance = 0)
   expect_equal(detail$recorded_final_cash, 50, tolerance = 0)

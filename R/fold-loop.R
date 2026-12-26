@@ -203,7 +203,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   hd_all_explicit <- logical(n_pulse) # a stopped pulse stages its whole decision segment
   hd_recon <- matrix(NA_real_, n_pulse, 6L)
   hd_has_recon <- logical(n_pulse)
-  hd_stop_detail <- rep(NA_character_, n_pulse)
+  hd_stop_detail <- logical(n_pulse)
   n_done <- 0L                        # pulses with a header
   n_committed <- 0L                   # fill events of completed P5s
   # The run's fill-event limit, as handed to init_buffers() (D3-B).
@@ -573,8 +573,11 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       if (!isTRUE(recorded == batch$expected_final_cash) && !ledgr_cash_reconciles(recorded, batch$expected_final_cash)) {
         hd_all_explicit[[i]] <<- TRUE
         loop_add_decisions(seq_along(sq), i, sq, tq, pos_start, v2$fields)
-        hd_stop_detail[[i]] <<- canonical_json(list(cash_before = cash,
-          virtual_final_cash = batch$expected_final_cash, recorded_final_cash = recorded))
+        if (any(!is.finite(c(cash, batch$expected_final_cash, recorded)))) {
+          rlang::abort("canonical_json() does not allow non-finite numeric values in config (Inf/-Inf/NaN).", class = "ledgr_config_non_finite")
+        }
+        hd_recon[i, c(2L, 6L, 5L)] <<- c(cash, batch$expected_final_cash, recorded)
+        hd_stop_detail[[i]] <<- TRUE
         status <<- "INCOMPLETE"
         stop_reason <<- "affordability_reconciliation_failed"
         processed <<- processed + 1L
@@ -926,7 +929,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     pc <- ledgr_marks_part_counts(marks_state, np)
     nopen <- pc$open
     nrisk <- pc$risk
-    nstop <- as.integer(!is.na(hd_stop_detail[p])) + pc$stop
+    nstop <- as.integer(hd_stop_detail[p]) + pc$stop
     nctx <- if (is.null(facts_state$cxi)) rep.int(n, np) else facts_state$cxi[2L, p]   # decision cells: the context's
     ndec <- nctx * !pc$no_decision                # none on a scheduled skip or a valuation stop
     logical_per <- nopen + hd_pre[p] + ndec + nrisk + hd_nrej[p] + hd_nfill[p] + nrec + nstop
@@ -1020,20 +1023,16 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
         position_after = fl$planned_position_after[xf]))
     }
     rc <- p[hd_has_recon[p]]
-    if (length(rc)) {
-      detail <- vapply(rc, function(j) {
-        ledgr_fold_reconciliation_detail(
-          cash_before = hd_recon[j, 2L], virtual_final_cash = hd_recon[j, 6L], recorded_final_cash = hd_recon[j, 5L],
-          intended_gross_exposure = hd_recon[j, 3L], post_risk_gross_exposure = hd_recon[j, 4L],
-          actual_gross_exposure = hd_recon[j, 1L])
-      }, character(1L))
-      add(lay$fill0[rc] + hd_nfill[rc] + 1L, rc, list(stage = "reconciliation", outcome = "reconciled",
-        reason_code = "affordability_reconciled", reasons = "affordability_reconciled", detail_json = detail))
-    }
-    st <- p[!is.na(hd_stop_detail[p])]
+    if (length(rc)) add(lay$fill0[rc] + hd_nfill[rc] + 1L, rc, list(
+      stage = "reconciliation", outcome = "reconciled", reason_code = "affordability_reconciled",
+      reasons = "affordability_reconciled", cash_before = hd_recon[rc, 2L],
+      virtual_final_cash = hd_recon[rc, 6L], recorded_final_cash = hd_recon[rc, 5L],
+      intended_gross_exposure = hd_recon[rc, 3L], post_risk_gross_exposure = hd_recon[rc, 4L],
+      actual_gross_exposure = hd_recon[rc, 1L], exposure_basis = "decision_mark_gross"))
+    st <- p[hd_stop_detail[p]]
     if (length(st)) add(lay$fill0[st] + hd_nfill[st] + 1L, st, list(stage = "affordability", outcome = "stopped",
       reason_code = "affordability_reconciliation_failed", reasons = "affordability_reconciliation_failed",
-      detail_json = hd_stop_detail[st]))
+      cash_before = hd_recon[st, 2L], virtual_final_cash = hd_recon[st, 6L], recorded_final_cash = hd_recon[st, 5L]))
     explicit <- loop_explicit_block(parts)
     # The sink's keep rule. A memory sink (no codec) never keeps a
     # current-close decision row or a fill row, so holds and clean fills are
@@ -1133,7 +1132,8 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
     ord <- order(seq, method = "radix")
     col <- function(name, type) {
       v <- field(name)[ord]
-      switch(type, character = as.character(v), integer = as.integer(v), double = as.numeric(v))
+      switch(type, character = as.character(v), integer = as.integer(v), double = as.numeric(v),
+             logical = as.logical(v))
     }
     st <- .ledgr_diagnostic_storage
     out <- list(
@@ -1158,7 +1158,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       if (!nzchar(reason)) reason <- "fold_exception"
       diagnostic <- ledgr_availability_diagnostic_row(run_id = run_id, diagnostic_seq = 1L, ts_utc = .POSIXct(live$cur_ts, tz = "UTC"),
         stage = live$cur_stage, outcome = "error", reason_code = reason,
-        detail_json = canonical_json(list(condition_class = class(fold_error), message = conditionMessage(fold_error))))
+        condition_class = class(fold_error), message = conditionMessage(fold_error))
       try(output_handler$write_exception_diagnostic(diagnostic), silent = TRUE)
     }
     rlang::cnd_signal(fold_error)

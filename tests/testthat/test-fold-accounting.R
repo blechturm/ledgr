@@ -111,11 +111,11 @@ test_that("growing non-fill histories and mixed fills conserve the book and pres
     expect_identical(sum(ledger$position_delta[ledger$instrument_id == "B"]), if (growth) 0 else 5)
     changed <- execute(halve_later = TRUE)
     cutoff <- as.POSIXct("2020-01-06 16:00:00", tz = "UTC")
-    for (table in c("ledger", "fills", "equity", "diagnostics")) {
+    for (table in c("ledger", "fills", "equity", "diagnostics", "reconciliation")) {
       before <- function(x) {
         # A decision row also describes its later fill. Compare decisions
         # strictly before the cutoff; all economics through it remain equal.
-        rows <- if (table == "diagnostics") x$ts_utc < cutoff else x$ts_utc <= cutoff
+        rows <- if (table %in% c("diagnostics", "reconciliation")) x$ts_utc < cutoff else x$ts_utc <= cutoff
         x <- x[rows, , drop = FALSE]
         rownames(x) <- NULL
         x
@@ -206,9 +206,11 @@ test_that("halving every price after a cutoff changes nothing up to it", {
   before <- function(t) t < cutoff
   at <- function(t) t == cutoff
   expect_identical(pick(halved$diagnostics, before), pick(run$diagnostics, before))
+  prior <- function(x) x[x$ts_utc < cutoff, , drop = FALSE]
+  expect_identical(prior(halved$reconciliation), prior(run$reconciliation))
   expect_gt(nrow(pick(run$diagnostics, at)), 0L)
-  expect_identical(pick(halved$diagnostics, at, c("price", "detail_json")),
-                   pick(run$diagnostics, at, c("price", "detail_json")))
+  expect_identical(pick(halved$diagnostics, at, "price"),
+                   pick(run$diagnostics, at, "price"))
   # Control: the halving reaches the run after the cutoff.
   expect_false(identical(halved$equity$equity, run$equity$equity))
 })
