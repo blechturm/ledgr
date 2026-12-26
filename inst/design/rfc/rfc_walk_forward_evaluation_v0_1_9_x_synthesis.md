@@ -8,6 +8,8 @@ On 2026-12-26 the maintainer accepted [Amendment 3](#fit-plan) for
 Section 12's future ML obligations. The original ticket cut stands.
 On 2026-12-26 the maintainer also accepted [Amendment 4](#fit-recovery)
 on dispatch and recovery for the same follow-up.
+On 2026-12-26 the maintainer accepted [Amendment 5](#ml-dispatch-boundary)
+on the core and companion responsibilities for Section 12.
 
 **Status:** Accepted synthesis with Amendment 1 and Amendment 2 (both 2026-06-04), gated by Section 17 ticket-cut matrix - binding for the v0.1.9.x walk-forward ticket cut.
 **Date:** 2026-05-27
@@ -566,6 +568,7 @@ Future-RFC questions, not spec-cut blockers:
 > [Amendment 3, 2026-12-26](#fit-plan) adds fitting and dispatch requirements
 > to the [ML follow-up](README.md#ml-architecture).
 > [Amendment 4, 2026-12-26](#fit-recovery) covers memory and restart.
+> [Amendment 5, 2026-12-26](#ml-dispatch-boundary) assigns fitting responsibilities.
 
 Future RFCs must honor these obligations. See also Amendment 1 Section 14.5
 (compute-scaling caveat) and Amendment 2 Section 16.6 (path-dependency
@@ -1059,6 +1062,7 @@ questions is preserved, but is now bounded by the matrix above.
 
 > [Amendment 4, 2026-12-26](#fit-recovery) extends dispatch and recovery.
 > Dependency and economic carry rules stand.
+> [Amendment 5, 2026-12-26](#ml-dispatch-boundary) assigns plan ownership.
 
 This handoff applies to [managed fits](../ledgr_roadmap.md#ml-research).
 Keep the existing selection-only workflow. Separate preparation of the
@@ -1128,6 +1132,8 @@ artifacts and reopening a fit-only session without a training score.
 <a id="fit-recovery"></a>
 ## 19. Amendment 4 · Dispatch and recovery of fold fits, 2026-12-26
 
+> [Amendment 5, 2026-12-26](#ml-dispatch-boundary) assigns runner and recovery duties.
+
 Use the [ML4T case studies](README.md#ml4t-fit-lessons) to review the
 [fitting plan](#fit-plan) before choosing an adapter API. Compare an
 ordinary single-fit function with an optional runner for a model family.
@@ -1171,3 +1177,33 @@ permission to resume a pulse or skip a dependent economic window.
 | --- | --- | --- | --- |
 | This synthesis | Section 12 and Amendment 3, dispatch and recovery | Amended | [Fit plan](#fit-plan) with [Amendment 4](#fit-recovery) |
 | This synthesis | Selection evidence, dependency order and carry | Unchanged | [Amendment 3](#fit-plan) |
+
+<a id="ml-dispatch-boundary"></a>
+## 20. Amendment 5 · Walk-forward dispatch across packages, 2026-12-26
+
+Apply the [ML package boundary](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#ml-package-boundary)
+to the fitting plan. Core determines which fits may run and which model
+may drive each decision. The companion chooses how to compute ready fits.
+
+- **Core** constructs outer and inner splits, resolves cutoffs, task
+  identities, dependencies and seeds, and supplies a sequential runner
+  that can process one fold at a time. Core validates each returned fit,
+  decides completion, reuse and failure handling, and records selection,
+  deployment and carried economic state.
+- **ledgr.ml** may group compatible ready tasks by family, dispatch CPU
+  workers or independent GPU batches, manage device memory and recover
+  backend resources. Return artifacts or failures by task identity
+  through the public interface. The adapter cannot authorise reuse,
+  choose a test window or advance the economic fold.
+
+Repeat the [restart exercise](#fit-recovery) across runners. Interrupt
+a companion batch and resume the same plan with core's sequential runner
+and a compatible R learner. Verify individual completions, task seeds
+and selection evidence. Preserve the [isolation and tolerance checks](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#policy-fitting)
+for accelerator comparisons. Keep fitting workers separate from sweep
+workers. This boundary adds no second execution path.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 12, plan and runner ownership | Amended | [Fit plan](#fit-plan) and [dispatch](#fit-recovery) with [Amendment 5](#ml-dispatch-boundary) |
+| This synthesis | Dependency ordering, carry and recovery rules | Unchanged | [Amendment 3](#fit-plan) and [Amendment 4](#fit-recovery) |

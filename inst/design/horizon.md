@@ -376,7 +376,15 @@ additional failures to justify their cost on large sweeps?
 ### 2026-12-22 [adapters] Finding and maintaining companion packages
 
 **Working title, 2026-12-23.** `ledgrwerks` is a possible name for the
-companion family. Individual package names remain open.
+companion family. Public package names remain open.
+
+**ML integration, 2026-12-26.** The [private ledgr.ml experiment](ledgr_roadmap.md#ml-companion)
+starts with v0.3.4 in `ledgr-research`. Which parts of the forest and recurrent
+policy examples are reused enough to justify maintaining a package?
+Where does an adapter still need private state, and what is the smallest
+public operation that would remove that need? How much does optional
+framework support cost in compatibility testing? Compare one package
+with worked examples before considering separate torch or Python packages.
 
 After `ledgr.crypto2`, which integrations would users install and upgrade
 independently? Compare a worked example with a separate solver, model
@@ -2411,6 +2419,12 @@ serve both the forest and [H088](#h088)? Where do unequal histories,
 changing membership, padding and device transfers erase the benefit of
 [batched GPU training](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#policy-fitting)?
 Would warm starts justify losing parallelism across refits?
+
+**Package boundary, 2026-12-26.** Can a researcher [inspect a model-driven
+decision](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#ml-package-boundary)
+on a machine without the training framework? Which inputs must travel
+with the store, and which operations require the original runtime?
+See [H120](#h120) for the private companion experiment.
 
 **ML4T follow-up, 2026-12-26.** When does [preparing one fold at a time](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-recovery)
 beat batching independent folds? How much can a model family share

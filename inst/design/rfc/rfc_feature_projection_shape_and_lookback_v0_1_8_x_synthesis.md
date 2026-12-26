@@ -15,6 +15,8 @@ On 2026-12-26 the maintainer accepted [portfolio paths](#policy-panels)
 for the same handoff.
 On 2026-12-26 the maintainer also accepted [prediction identity](#prediction-identity)
 for the Section 7 interchange work.
+On 2026-12-26 the maintainer accepted the [panel boundary](#ml-panel-boundary)
+for the same work.
 
 **Status:** Accepted synthesis - binding planning direction for v0.1.8.6
 feature-projection materialization work and later lookback/export/storage
@@ -351,6 +353,7 @@ future RFC obligations:
 > [Session features, 2026-12-23](#session-features) applies to both.
 > [Portfolio paths, 2026-12-26](#policy-panels) adds a reconstruction case.
 > [Prediction identity, 2026-12-26](#prediction-identity) separates scoring from training.
+> [Panel boundary, 2026-12-26](#ml-panel-boundary) assigns conversion to adapters.
 
 These are separate later design or implementation obligations:
 
@@ -541,6 +544,7 @@ stored representation or second history reader.
 > [Session features, 2026-12-23](#session-features) specifies calendar provenance.
 > [Portfolio paths, 2026-12-26](#policy-panels) exercises ordered outcomes.
 > [Prediction identity, 2026-12-26](#prediction-identity) refines the prediction handoff.
+> [Panel boundary, 2026-12-26](#ml-panel-boundary) defines the public handoff.
 
 The maintainer accepted this scope for the [research export RFC](README.md#feature-data-projection-follow-ups).
 Start from [v0.3.3 factor panels](#factor-panels). In [v0.3.4](../ledgr_roadmap.md#external-predictions)
@@ -692,3 +696,30 @@ decision cutoff when regenerating scores.
 | --- | --- | --- | --- |
 | This synthesis | Section 7, prediction evidence | Amended | [Training interchange](#training-interchange) with [prediction identity](#prediction-identity) |
 | This synthesis | Training eligibility and portfolio paths | Unchanged | [Training interchange](#training-interchange) and [portfolio paths](#policy-panels) |
+
+<a id="ml-panel-boundary"></a>
+## Amendment · Public inputs for ledgr.ml, 2026-12-26
+
+Keep causal features, historical populations, financial calendars,
+forward labels, maturity checks, purging, embargo and split membership
+in core. Expose eligible rows and explicit splits through ordinary R
+data structures. Core validates returned predictions against row IDs,
+vintages and availability before a strategy can use them.
+
+During [private incubation](../ledgr_roadmap.md#ml-companion), use only
+those public interfaces for both reference workflows. The companion can
+convert rows to framework datasets, sequences or tensors, construct
+padding and masks and arrange transfers. It must preserve the populations
+and exclusions resolved by core. Never query private tables or recreate
+eligibility from row positions.
+
+Compare an ordinary R consumer with a companion adapter on a revised
+predictor, a delayed label and a held asset that becomes ineligible.
+Verify identical eligible row IDs, cutoffs, values and split roles after
+conversion. Round-trip fixed scores through both paths and check the same
+decisions. Report any missing public operation to the projection RFC.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 7, public panel handoff | Amended | [Training interchange](#training-interchange) with [panel boundary](#ml-panel-boundary) |
+| This synthesis | Portfolio paths and score verification | Unchanged | [Portfolio paths](#policy-panels) and [prediction identity](#prediction-identity) |

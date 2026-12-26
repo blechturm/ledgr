@@ -385,6 +385,7 @@ reader paths. The original evidence and rejected alternatives still apply.
     Apply this first to the separate `ledgr.crypto2` project. Keep the
     Sharadar adapter private through v0.3.0.
     [Reassess it after release](#provider-partnerships).
+    [Private incubation of ledgr.ml](#ml-companion) starts with v0.3.4.
     Further [package boundaries](horizon.md#h120) stay open.
   - <a id="c10-indicators"></a>**C10 case study, 2026-12-22.** Keep the
     verified TTR and talib adapters in ledgr core. Both backends remain
@@ -826,6 +827,20 @@ an imported score cannot prove the external fit was leakage-free. Settle
 identity and leakage rules with the [ML design](rfc/README.md#ml-architecture)
 before use. The external producer still owns fitting and model storage.
 
+<a id="ml-companion"></a>
+**Private incubation, maintainer decision 2026-12-26.** From v0.3.4
+onwards, incubate `ledgr.ml` privately in `ledgr-research`. Start with
+one optional package for the forest and recurrent policy examples.
+Exercise the [public panel and prediction interfaces](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#ml-panel-boundary)
+while fitting remains external. Document any missing public capability
+for the relevant RFC. The companion may depend on ledgr and use only
+its public API. Core must install and run independently.
+
+Continue incubation through [managed fitting](#ml-research). Review
+[graduation criteria](#companion-boundary) against maintaining the
+examples alone. Publication is a separate decision and no core release
+depends on it.
+
 <a id="research-consolidation"></a>
 #### v0.3.5 · Conditional research validation
 
@@ -857,7 +872,7 @@ and the researcher's preprocessing at scoring time, including across refits.
 Before accepting the v0.4.0 architecture, [test synchronous inference](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#inference-spike)
 with a portfolio-dependent predictor. For fixed market inputs, prefer
 scores prepared per fitted window when causally equivalent. Consider a
-`mizu` adapter in a companion package only if the comparison warrants it.
+`mizu` adapter in `ledgr.ml` only if the comparison warrants it.
 Also [compare independent and batched fits](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#policy-fitting)
 for the recurrent policy before architecture acceptance. Keep GPU training
 optional. An ordinary R learner must work without torch, Python, a GPU or
@@ -876,11 +891,19 @@ the same fitting tasks and their evidence.
 | v0.4.3 | Select models and hyperparameters on inner validation windows. Assess [checkpoint selection](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#fit-checkpoints) there. Reuse identical fits across execution-only variants. |
 | v0.4.4 | Trace decisions to model versions, predictions or policy coefficients and inspect changes across refits. |
 
-ledgr owns time eligibility, artifact lineage, scheduling, failure policy
-and research evidence. Model libraries own estimation, solver internals,
-hardware execution and model-specific diagnostics. Preserve one fold and
-the existing strategy boundary. A general model registry is outside this
-direction.
+**[Core and companion responsibilities](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#ml-package-boundary).**
+Core supplies a minimal R fit and predict interface, the logical
+[fitting plan](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#ml-dispatch-boundary),
+a sequential runner, eligibility, selection, deployment, recovery and
+verifiable evidence. Preserve one economic fold and one strategy API.
+
+The [private companion](#ml-companion) adapts modelling frameworks,
+fitted transforms, artifact formats, parallel CPU and GPU training,
+optional Python inference and model diagnostics as the corresponding
+core interfaces become available. Libraries and user code supply the
+estimators, solvers, loss functions, tuning algorithms and serving tools.
+Keep the forest and recurrent policy as worked examples. A general
+model registry remains outside ledgr and ledgr.ml.
 
 ### Indicative direction beyond v0.4.x
 

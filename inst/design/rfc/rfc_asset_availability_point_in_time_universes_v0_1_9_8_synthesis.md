@@ -11,6 +11,8 @@ On 2026-12-26 the maintainer accepted [recurrent policy fitting](#policy-fitting
 for the Section 16 ML follow-up.
 On 2026-12-26 the maintainer also accepted [checkpoint evaluation](#fit-checkpoints)
 as a design question for that follow-up.
+On 2026-12-26 the maintainer accepted the [ledgr.ml boundary](#ml-package-boundary)
+for Section 16 and the managed ML review.
 
 **Status:** Accepted by the maintainer on 2026-09-08 after Codex final review
 and three in-place final-review patch sets. Binding for the first
@@ -1046,6 +1048,7 @@ named gate on the implementation rather than by the spike's prototype form.
 > [Calendar inputs, 2026-12-23](#calendar-inference) adds a replay case.
 > [Policy fitting, 2026-12-26](#policy-fitting) adds a second reference workflow.
 > [Checkpoint evaluation, 2026-12-26](#fit-checkpoints) covers shared training paths.
+> [Package boundary, 2026-12-26](#ml-package-boundary) assigns lifecycle responsibilities.
 
 - Corporate-action and terminal-event accounting, and resolved terminal
   economics, owned by the accounting-critical-event sibling RFC.
@@ -1195,6 +1198,9 @@ This entry does not authorize any of the above; it records the direction.
 
 <a id="ml-workflows"></a>
 ## Amendment · R modelling and external inference, 2026-12-23
+
+> [Package boundary, 2026-12-26](#ml-package-boundary) assigns the R interface,
+> optional adapters and reconstruction checks.
 
 > [Checkpoint evaluation, 2026-12-26](#fit-checkpoints) extends the managed fit review.
 
@@ -1376,3 +1382,45 @@ reconstructs the chosen prediction without retraining. Keep the
 | --- | --- | --- | --- |
 | This synthesis | Section 16, managed model selection | Amended | [ML workflows](#ml-workflows) with [checkpoint evaluation](#fit-checkpoints) |
 | This synthesis | Temporal eligibility and batch isolation | Unchanged | [Section 8](#8-history-features-and-gaps) and [policy fitting](#policy-fitting) |
+
+<a id="ml-package-boundary"></a>
+## Amendment · ledgr core and ledgr.ml, 2026-12-26
+
+[Private incubation](../ledgr_roadmap.md#ml-companion) starts in
+`ledgr-research` at v0.3.4 with external fitting. As managed fitting
+arrives in v0.4.x, keep the dependency one-way. An installed `ledgr.ml`
+uses exported ledgr functions only. Core neither loads the companion
+nor requires a framework to run a basic learner.
+
+| Responsibility | ledgr core | Optional ledgr.ml adapters |
+| --- | --- | --- |
+| Learner | Accept ordinary R fit and predict functions and supply eligible inputs. | Adapt workflows such as tidymodels, mlr3 or torch to the same interface. |
+| Preprocessing | Enforce partition boundaries and bind fitted state to the artifact. | Fit and apply framework transforms on the supplied partitions. |
+| Artifacts | Persist and verify plain R artifacts. Bind recipe, artifact digest, checkpoint and prediction identities to decisions. | Encode and restore framework objects, extract checkpoints and integrate optional storage such as pins. |
+| Evaluation | Own validation splits, selection evidence, deployment eligibility and the economic fold. | Connect tuning tools, model diagnostics and runtime-specific inference. |
+
+Keep framework dependencies optional within the companion. Evaluate
+Python workers only under the [inference spike](#inference-spike).
+Estimators, neural architectures, optimisation, differentiation and
+serving stay with user code or existing libraries. Keep the recurrent
+allocation policy as a worked example.
+
+### Verify with and without the companion
+
+1. Run a `stats::lm` walk-forward example with just R, ledgr and its
+   required dependencies. Reopen the artifact and repeat inference
+   without retraining.
+2. On a machine without the companion or training runtime, reopen a
+   framework-backed run. Reconstruct accounting, inspect stored scores
+   and trace a fill to its deployment and training evidence. Verify
+   available artifact bytes by digest without loading the model.
+3. Distinguish missing bytes, a digest mismatch and a missing runtime.
+   Refuse an operation whose prerequisites are missing or invalid.
+   Require a compatible adapter and runtime for framework inference.
+   Restore them and reproduce the recorded prediction from the verified
+   artifact. Keep retraining a separate operation.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 16, learner and artifact responsibilities | Amended | [ML workflows](#ml-workflows) with [package boundary](#ml-package-boundary) |
+| This synthesis | Inference, isolation and checkpoint evaluation | Unchanged | [Inference spike](#inference-spike), [policy fitting](#policy-fitting) and [checkpoints](#fit-checkpoints) |
