@@ -68,7 +68,7 @@ ledgr_sweep_save <- function(sweep, snapshot, sweep_id = NULL, note = NULL) {
   returns <- ledgr_sweep_storage_return_rows(sweep, sweep_id = sweep_id)
   trades <- ledgr_sweep_storage_trade_rows(sweep, sweep_id = sweep_id)
 
-  DBI::dbWithTransaction(opened$con, {
+  ledgr_store_transaction(opened$con, function() {
     ledgr_save_sweep_inputs(opened$con, parent, candidates, inputs)
     if (nrow(returns) > 0L) {
       ledgr_store_append(opened$con, "sweep_returns", returns)
@@ -563,7 +563,7 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs,
     candidate_id = as.character(candidates$candidate_id),
     candidate_row = as.integer(candidates$candidate_row),
     status = as.character(candidates$status),
-    completion_json = as.character(candidates$completion_json),
+    !!!candidates[.ledgr_completion_fields],
     final_equity = as.numeric(candidates$final_equity),
     total_return = as.numeric(candidates$total_return),
     annualized_return = as.numeric(candidates$annualized_return),
@@ -587,7 +587,7 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs,
     risk_chain_hash = risk_identity$candidate_hashes,
     provenance = provenance
   )
-  out <- ledgr_add_completion_columns(out)
+  ledgr_check_evaluation_completion(out, ledgr_sweep_invalid_completion)
   for (i in seq_len(nrow(out))) {
     ledgr_strategy_check_row(out$provenance[[i]], evidence$identity)
     ledgr_strategy_schedule_identity_assert(

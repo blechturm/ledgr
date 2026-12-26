@@ -267,7 +267,7 @@ test_that("a reopened feature sweep keeps each candidate's feature rows, economi
     expect_identical(trades$candidate_id, c("a", "b", "c"))
     expect_identical(trades$realized_pnl, c(3, 9, 1))
   }
-  stable <- c("candidate_row", "status", "completion_json", "total_return", "annualized_return", "volatility",
+  stable <- c("candidate_row", "status", evaluation_fields, "total_return", "annualized_return", "volatility",
     "sharpe_ratio", "max_drawdown", "time_in_market", "execution_seed", "params", "feature_params",
     "feature_fingerprints", "risk_chain_hash")
   for (column in stable) expect_identical(reopened[[column]], sweep[[column]], label = column)

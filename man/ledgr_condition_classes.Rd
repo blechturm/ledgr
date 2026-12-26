@@ -67,6 +67,7 @@
 \alias{ledgr_sweep_not_found}
 \alias{ledgr_sweep_snapshot_not_found}
 \alias{ledgr_sweep_snapshot_hash_mismatch}
+\alias{ledgr_sweep_invalid_completion}
 \alias{ledgr_sweep_schema_incompatible}
 \alias{ledgr_invalid_sweep_retention}
 \alias{ledgr_sweep_returns_unretained}
@@ -674,6 +675,9 @@ not present in the provided experiment store.
 
 \code{ledgr_sweep_snapshot_hash_mismatch} is raised when the snapshot id exists
 but its hash differs from the hash stored on the saved sweep.
+
+\code{ledgr_sweep_invalid_completion} reports inconsistent saved evaluation
+status, presence or completion fields.
 
 \code{ledgr_sweep_schema_incompatible} is raised when saved sweep tables,
 columns, or artifact schema versions are not compatible with the current

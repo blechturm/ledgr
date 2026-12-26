@@ -499,58 +499,6 @@ ledgr_assumption_flags_for_run <- function(bt, con) {
   ledgr_assumption_flags(valuation, assumed)
 }
 
-# Typed columns derived from stored completion JSON. Every selection table
-# that keeps completion_json exposes the same columns, whether the row came
-# from a live sweep, a reopened sweep or a walk-forward score.
-ledgr_completion_columns <- function(completion_json) {
-  json <- as.character(completion_json)
-  keys <- unique(json[!is.na(json) & nzchar(json)])
-  parsed <- lapply(keys, ledgr_json_read_nested)
-  idx <- match(json, keys)
-  have <- !is.na(idx)
-  pick <- function(read, default) {
-    out <- rep(default, length(json))
-    if (length(keys) == 0L) return(out)
-    values <- vapply(parsed, function(p) {
-      value <- read(p)
-      if (is.null(value) || length(value) != 1L || is.na(value)) default else as.vector(value, mode = typeof(default))
-    }, default)
-    out[have] <- values[idx[have]]
-    out
-  }
-  # No completion evidence reads as NA, matching ledgr_run_list().
-  affected <- rep(list(NA_character_), length(json))
-  if (length(keys) > 0L) {
-    parsed_ids <- lapply(parsed, function(p) as.character(unlist(p$affected_instrument_ids)))
-    affected[have] <- parsed_ids[idx[have]]
-  }
-  tibble::tibble(
-    stop_reason = pick(function(p) p$stop_reason, NA_character_),
-    affected_instrument_ids = affected,
-    valuation_state = pick(function(p) p$assumptions$valuation_state, NA_character_),
-    frozen_instrument_sessions = pick(function(p) p$assumptions$frozen_instrument_sessions, NA_integer_),
-    max_frozen_equity_weight = pick(function(p) p$assumptions$max_frozen_equity_weight, NA_real_),
-    frozen_at_end_value = pick(function(p) p$assumptions$frozen_at_end_value, NA_real_),
-    assumed_terminal_outcomes = pick(function(p) p$assumptions$assumed_terminal_outcomes, NA_integer_)
-  )
-}
-
-# Inserts the derived columns directly after completion_json.
-ledgr_add_completion_columns <- function(x) {
-  if (!"completion_json" %in% names(x)) return(x)
-  derived <- ledgr_completion_columns(x$completion_json)
-  base <- x[setdiff(names(x), names(derived))]
-  at <- match("completion_json", names(base))
-  out <- c(as.list(base)[seq_len(at)], as.list(derived), as.list(base)[-seq_len(at)])
-  attrs <- attributes(x)
-  result <- tibble::as_tibble(out)
-  for (name in setdiff(names(attrs), c("names", "row.names", "class"))) {
-    attr(result, name) <- attrs[[name]]
-  }
-  class(result) <- class(x)
-  result
-}
-
 # Attempted, done, incomplete and failed counts plus the compact flag counts
 # among completed rows. Counts are disclosure only; they never enter
 # effective-trial or DSR inputs.
@@ -602,7 +550,7 @@ ledgr_selection_count_lines <- function(counts, noun = "candidates") {
 
 # Compact flags for many stored runs with one grouped diagnostics query; only
 # runs that froze a holding read their frozen rows and equity.
-ledgr_run_assumption_flags_many <- function(con, run_ids) {
+ledgr_run_assumption_flags_many <- function(con, run_ids, terminal = FALSE) {
   run_ids <- as.character(run_ids)
   out <- tibble::tibble(
     run_id = run_ids,
@@ -615,8 +563,12 @@ ledgr_run_assumption_flags_many <- function(con, run_ids) {
   if (length(run_ids) == 0L) {
     return(out)
   }
-  grouped <- ledgr_diagnostic_discovery_summary(con, run_ids)
-  grouped <- grouped[grouped$decisions > 0, , drop = FALSE]
+  # Inventory omits runs without decisions. A returned test can have stopped
+  # before the first decision and still have recorded valuation evidence.
+  grouped <- if (terminal) ledgr_diagnostic_summary_read(con, run_ids) else {
+    rows <- ledgr_diagnostic_discovery_summary(con, run_ids)
+    rows[rows$decisions > 0, , drop = FALSE]
+  }
   if (nrow(grouped) == 0L) return(out)
   # Map every output row, so a run ID repeated by ledgr_run_compare() gets
   # its flags on each row.

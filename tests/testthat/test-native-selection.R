@@ -66,14 +66,39 @@ selection_expect_invalid <- function(s, wf, damage) {
   on.exit(ledgr::ledgr_snapshot_close(copy))
   db <- ledgr:::get_connection(copy)
   sql <- switch(damage,
+    train_scores = "DELETE FROM walk_forward_scores WHERE fold_seq=1 AND \"window\"='train'",
+    test_scores = "DELETE FROM walk_forward_scores WHERE fold_seq=1 AND \"window\"='test'",
+    noncriterion = "DELETE FROM walk_forward_scores WHERE fold_seq=1 AND \"window\"='test' AND metric_name='win_rate'",
+    criterion_only = "DELETE FROM walk_forward_scores WHERE fold_seq=1 AND metric_name='sharpe_ratio'",
+    all_scores = "DELETE FROM walk_forward_scores",
     origin = "UPDATE walk_forward_folds SET selection_source='previous' WHERE fold_seq=1",
     other = "UPDATE walk_forward_folds SET selected_candidate_key=(SELECT candidate_key
       FROM walk_forward_scores WHERE fold_seq=1 AND \"window\"='train'
       AND candidate_key<>walk_forward_folds.selected_candidate_key LIMIT 1) WHERE fold_seq=1",
     two = "UPDATE walk_forward_scores SET candidate_key='other'
       WHERE fold_seq=1 AND \"window\"='test' AND metric_name='final_equity'",
-    train = "DELETE FROM walk_forward_scores WHERE fold_seq=1 AND \"window\"='train'",
-    test = "DELETE FROM walk_forward_scores WHERE fold_seq=1 AND \"window\"='test'",
+    train = c("DELETE FROM walk_forward_scores WHERE fold_seq=1 AND \"window\"='train'",
+              "DELETE FROM walk_forward_evaluations WHERE fold_seq=1 AND \"window\"='train'"),
+    test = c("DELETE FROM walk_forward_scores WHERE fold_seq=1 AND \"window\"='test'",
+             "DELETE FROM walk_forward_evaluations WHERE fold_seq=1 AND \"window\"='test'"),
+    both = c("DELETE FROM walk_forward_scores WHERE fold_seq=1 AND \"window\"='test'",
+             "DELETE FROM walk_forward_evaluations WHERE fold_seq=1 AND \"window\"='test'",
+             "DELETE FROM runs WHERE run_id=(SELECT test_run_id FROM walk_forward_folds WHERE fold_seq=1)"),
+    orphan = "DELETE FROM walk_forward_evaluations WHERE fold_seq=1 AND \"window\"='test'",
+    time = "UPDATE walk_forward_folds SET selected_at_utc=NULL WHERE fold_seq=1",
+    criterion = c("DELETE FROM walk_forward_scores WHERE fold_seq=1 AND metric_name='sharpe_ratio'",
+                  "DELETE FROM runs WHERE run_id=(SELECT test_run_id FROM walk_forward_folds WHERE fold_seq=1)"),
+    status = "UPDATE walk_forward_evaluations SET status='FAILED' WHERE fold_seq=1 AND \"window\"='test'",
+    bound = "UPDATE walk_forward_evaluations SET last_executed_ts_utc='2018-01-01' WHERE fold_seq=1 AND \"window\"='test'",
+    partial_missing = c("UPDATE walk_forward_folds SET selected_at_utc=NULL, status='PARTIAL' WHERE fold_seq=1",
+                        "DELETE FROM walk_forward_scores WHERE fold_seq=1 AND \"window\"='test'",
+                        "DELETE FROM walk_forward_evaluations WHERE fold_seq=1 AND \"window\"='test'"),
+    training = "UPDATE walk_forward_evaluations SET completion_evidence_available=FALSE
+      WHERE fold_seq=1 AND \"window\"='train' AND status='DONE'",
+    mismatch = "UPDATE walk_forward_evaluations SET completion_status='INCOMPLETE'
+      WHERE fold_seq=1 AND \"window\"='train' AND status='DONE'",
+    ids = "UPDATE walk_forward_evaluations SET affected_instrument_ids=['fake']
+      WHERE fold_seq=1 AND \"window\"='test'",
     link = "UPDATE walk_forward_folds SET test_run_id=NULL WHERE fold_seq=1",
     partial = c("UPDATE walk_forward_folds SET status='PARTIAL' WHERE fold_seq=1",
                 "DELETE FROM walk_forward_scores WHERE fold_seq=1 AND \"window\"='test'"),
@@ -93,7 +118,9 @@ test_that("every strict session reader verifies the selected training pair and s
   wf <- selection_walk(s)
   invisible(lapply(wf$test_runs, close))
   ledgr::ledgr_snapshot_close(s)
-  for (damage in c("origin", "other", "two", "train", "test", "link", "partial", "record")) {
+  for (damage in c("origin", "other", "two", "train", "test", "link", "partial", "record",
+                   "time", "criterion", "status", "bound", "partial_missing", "training", "mismatch", "ids",
+                   "train_scores", "test_scores", "noncriterion", "criterion_only", "all_scores")) {
     selection_expect_invalid(s, wf, damage)
   }
 })
@@ -112,9 +139,14 @@ test_that("a test scored after commit retains its run obligation on a failed fol
   x <- ledgr::ledgr_walk_forward_open(s, id)
   expect_identical(x$folds$status, "FAILED")
   expect_true(any(x$scores$window == "test"))
+  rows <- x$scores[x$scores$window == "test", ]
+  expect_identical(rows$status, rep("FAILED", 9L))
+  expect_identical(rows$completion_status, rep("DONE", 9L))
+  expect_identical(rows$assumptions_available, rep(FALSE, 9L))
   expect_error(ledgr::ledgr_candidate(x, 1L), class = "ledgr_walk_forward_candidate_not_found")
   ledgr::ledgr_snapshot_close(s)
-  for (damage in c("link", "other", "record")) selection_expect_invalid(s, x, damage)
+  for (damage in c("link", "other", "record", "test", "both", "orphan", "time", "criterion",
+                   "criterion_only", "noncriterion")) selection_expect_invalid(s, x, damage)
 })
 
 test_that("promotion refuses a feature record changed by the target's scalar admission", {
@@ -307,4 +339,64 @@ test_that("on equal calendars a seeded copied sweep promotes the executed settin
     }
     expect_identical(data(bt), data(direct))
   }
+})
+
+test_that("complete sessions publish atomically and projections join on the full key", {
+  s <- selection_book()
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  wf <- selection_walk(s)
+  invisible(lapply(wf$test_runs, close))
+  con <- ledgr:::get_connection(s)
+  read <- function(name) tibble::as_tibble(DBI::dbReadTable(con, name))
+  ev <- read("walk_forward_evaluations")
+  met <- read("walk_forward_scores")
+  expect_identical(nrow(ev), 6L)
+  expect_identical(nrow(met), 54L)
+  expect_false(any(evaluation_fields %in% names(met)))
+  expect_identical(names(ev)[16:35], evaluation_fields)
+  expect_identical(ledgr::ledgr_walk_forward_scores(s, wf$session_id), wf$scores)
+  expect_identical(ledgr::ledgr_walk_forward_open(s, wf$session_id)$selected, wf$selected)
+
+  # Refuse the last insert after replacing the evaluations. Every table
+  # must still describe the first publication.
+  session <- read("walk_forward_sessions")
+  folds <- read("walk_forward_folds")
+  bad <- rbind(met, met[1L, ])
+  failure <- expect_error(ledgr:::ledgr_walk_forward_write_session(selection_experiment(s),
+    session, folds, transform(ev, candidate_label = "replaced"), bad), "duplicate key",
+    fixed = TRUE, class = "duckdb_error")
+  expect_identical(failure$error_type, "CONSTRAINT")
+  expect_identical(read("walk_forward_sessions"), session)
+  expect_identical(read("walk_forward_folds"), folds)
+  expect_identical(read("walk_forward_evaluations"), ev)
+  expect_identical(read("walk_forward_scores"), met)
+  expect_identical(ledgr::ledgr_walk_forward_scores(s, wf$session_id), wf$scores)
+
+  # Same key across all four scopes, same labels, shuffled rows and
+  # nonfinite metrics. Nothing except the composite key identifies a row.
+  join <- ledgr:::ledgr_walk_forward_join_scores
+  k <- c("session_id", "fold_seq", "window", "candidate_key")
+  small <- ev[rep(1L, 4L), ]
+  small$session_id <- c("A", "B", "A", "A")
+  small$window <- c("train", "train", "test", "train")
+  small$fold_seq <- c(1L, 1L, 1L, 2L)
+  small$affected_instrument_ids <- list(NA_character_, character(), c("C", "A"), "B")
+  small$last_executed_ts_utc <- as.POSIXct("2020-01-01", tz = "UTC") + 1:4 / 8
+  met <- small[k]
+  met$metric_name <- "total_return"
+  met$metric_value <- c(0, NA_real_, Inf, -Inf)
+  full <- join(small[4:1, ], met)
+  expect_identical(full$affected_instrument_ids, small$affected_instrument_ids)
+  expect_identical(full$last_executed_ts_utc, small$last_executed_ts_utc)
+  expect_identical(full$metric_value, met$metric_value)
+  expect_identical(join(small, met[c(3, 1), ]), full[c(3, 1), ])
+  expect_error(join(small, rbind(met, met[1, ])), class = "ledgr_walk_forward_evidence_invalid")
+  expect_error(join(rbind(small, small[1, ]), met), class = "ledgr_walk_forward_evidence_invalid")
+  met$candidate_key <- "wrong"
+  expect_error(join(small, met), class = "ledgr_walk_forward_evidence_invalid")
+
+  # No evaluation needs no metric. An undefined value still has a row.
+  expect_identical(join(ev[0L, ], read("walk_forward_scores")[0L, ]), wf$scores[0L, ])
+  expect_true(anyNA(wf$scores$metric_value))
+  expect_match(paste(capture.output(print(wf)), collapse = "\n"), "4 train evaluations attempted")
 })

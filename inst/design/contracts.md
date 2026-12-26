@@ -468,8 +468,11 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 - Before open, by-ID inspection or extraction, every recorded test requires
   a single test evaluation, the selected train evaluation and a linked run
   with the same two parameter fingerprints. This includes failed scoring
-  after execution. DONE and PARTIAL selections require all three even
-  when scores were removed. Refuse inconsistent links with
+  after execution. A recorded selection time on a failed fold means
+  the test returned. DONE and PARTIAL selections require all three even
+  when scores were removed or the selection time is damaged. Check
+  evaluation and fold status, role, time and run completion for agreement
+  independently of metrics. Refuse inconsistent links with
   `ledgr_walk_forward_evidence_invalid`. Failed invocations may have only
   training scores and an intended run ID. Never extract a failed fold.
 - No selection (Cut 10, LDG-2974). `ledgr_walk_forward(no_selection = )`
@@ -1088,10 +1091,11 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 - Every selection surface reports attempted, done, incomplete and failed
   counts: run-list and comparison prints, sweep prints, `ledgr_sweep_review()`
   (as `counts`) and walk-forward prints, per window. Typed `stop_reason` and
-  `affected_instrument_ids` stay inspectable: sweep tables and walk-forward
-  score rows derive them, with the five valuation flags, from
-  `completion_json` into the columns directly after it, and review issue rows
-  show them. Counts are disclosure only.
+  `affected_instrument_ids` stay inspectable on sweep candidates,
+  review rows and walk-forward scores. They travel with the ordered
+  completion block and its five valuation fields. Counts are disclosure
+  only. Undefined and withheld values keep their metric rows. No
+  evaluation means no metric rows for it.
 - A frozen or assumed-terminal `DONE` candidate or run stays eligible for
   ranking, filtering, extraction and promotion under its declared model; its
   valuation flags travel beside ranking output in review and comparison.
@@ -2017,10 +2021,26 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 <a id="contract-persistence-completion-evidence"></a>
 ### Completion And Resume Evidence
 Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
-- Sweep-candidate and walk-forward score evidence carries nullable canonical
-  `completion_json` and admits `INCOMPLETE` on those rows. Saved-sweep schema 9
-  and candidate, sweep, run, and walk-forward identity formats remain
-  distinct.
+- One nullable completion belongs to each sweep candidate by sweep ID
+  and candidate row, or walk-forward evaluation by session ID, fold
+  sequence, window and candidate key. Only the metric name and value
+  extend that key on score rows. Every metric must reference exactly
+  one evaluation. Every recorded evaluation has each registered metric
+  exactly once (currently nine rows), including after failed scoring.
+  After checking links independently, reject missing rows with
+  `ledgr_walk_forward_evidence_invalid` on open, both by-ID readers
+  and extraction, including through an existing locator. No training
+  run is required. The recorded test run owns its terminal result.
+- Expose the [20 completion fields](rfc/rfc_inspection_reporting_api_v0_2_3_native_fields.md#completion)
+  in order after `status`. Completion and scoring status are distinct.
+  No completion means FALSE availability and typed missing payload.
+  A present record has a logical `assumptions_available`. A missing
+  extension leaves its five fields missing. Ordered affected IDs distinguish
+  unknown (`NA_character_`, absent completion only) from known none
+  (`character(0)`). A returned test must agree with the committed run
+  on stopped IDs, assumption availability and all five flags. Preserve
+  zero values, partial intervals, UTC timestamps and exposure evidence.
+  Reject inconsistent saved completion with `ledgr_sweep_invalid_completion`.
 - Availability-aware `DONE` and `INCOMPLETE` completion rows are terminal
   evidence. Repeating an achieved `INCOMPLETE` run ID verifies identity and
   validates the exact stored equity timestamp prefix and recorded stop
@@ -2033,9 +2053,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   during publication leaves the prior status and error intact. Malformed
   or inconsistent completion bounds fail closed with
   `ledgr_run_terminal_evidence_invalid`.
-- Availability-aware sweep-candidate and walk-forward score
-  `completion_json` records `affected_instrument_ids` as an array and an
-  `assumptions` object holding the five valuation flags. Freeze and terminal
+- Availability-aware selection evidence retains its five compact flags
+  independently of focused run completion. Freeze and terminal
   state is never stored as separate accounting state. Freeze entry and exit
   are diagnostics; a restarted attempt rebuilds the frozen set from sealed
   bars, facts, policy identity and its fresh ledger events. Memory, durable

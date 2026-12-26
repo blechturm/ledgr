@@ -128,11 +128,6 @@ ledgr_sweep_storage_candidate_rows <- function(sweep,
       candidate_id = as.character(row$candidate_id[[1]]),
       candidate_row = candidate_row,
       status = as.character(row$status[[1]]),
-      completion_json = if ("completion_json" %in% names(row)) {
-        ledgr_sweep_storage_chr(row$completion_json[[1]])
-      } else {
-        NA_character_
-      },
       final_equity = ledgr_sweep_storage_num(row$final_equity[[1]]),
       metrics_json = ledgr_sweep_storage_json(ledgr_sweep_storage_metric_record(row)),
       total_return = ledgr_sweep_storage_num(row$total_return[[1]]),
@@ -159,7 +154,9 @@ ledgr_sweep_storage_candidate_rows <- function(sweep,
       risk_plan_json = risk_identity$risk_plan_json
     )
   })
-  tibble::as_tibble(do.call(rbind.data.frame, c(rows, stringsAsFactors = FALSE)))
+  out <- tibble::as_tibble(do.call(rbind.data.frame, c(rows, stringsAsFactors = FALSE)))
+  ledgr_check_evaluation_completion(columns, ledgr_sweep_invalid_completion)
+  tibble::as_tibble(c(as.list(out[1:4]), columns[.ledgr_completion_fields], as.list(out[-(1:4)])))
 }
 
 ledgr_sweep_storage_candidate_feature_rows <- function(candidate_features,

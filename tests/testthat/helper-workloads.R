@@ -453,3 +453,14 @@ scheduled_skip_run <- function(case, by_hand = FALSE) {
   tables$completion <- completion[setdiff(names(completion), "run_id")]
   tables
 }
+
+# Inspection field register Section 6, independent of production ordering.
+evaluation_fields <- c(
+  "completion_evidence_available", "completion_status", "requested_start_utc",
+  "requested_end_utc", "achieved_start_utc", "achieved_end_utc", "stop_reason",
+  "last_fully_valued_ts_utc", "last_executed_ts_utc", "complete_performance",
+  "affected_instrument_ids", "affected_exposure", "affected_exposure_ts_utc",
+  "affected_exposure_basis", "assumptions_available", "valuation_state",
+  "frozen_instrument_sessions", "max_frozen_equity_weight", "frozen_at_end_value",
+  "assumed_terminal_outcomes"
+)

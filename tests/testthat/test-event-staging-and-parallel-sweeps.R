@@ -400,12 +400,10 @@ test_that("worker count stays outside identity and both paths carry the same com
     expect_identical(plain_returns(sweep), plain_returns(solo))
     expect_identical(plain_returns(sweep)$equity, c(1000, 1000, 1002, 1002))
     expect_identical(attr(sweep, "history_worker_support"), "measured")
-    completion <- yyjsonr::read_json_str(sweep$completion_json[[2]],
-      opts = yyjsonr::opts_read_json(length1_array_asis = TRUE))
-    expect_identical(completion$stop_reason, "terminal_settlement_unsupported")
-    expect_identical(completion$affected_instrument_ids, I("BBB"))
-    expect_identical(completion$complete_performance, FALSE)
-    expect_identical(completion$achieved_end_utc, "2020-01-02T16:00:00Z")
+    expect_identical(sweep$stop_reason[[2]], "terminal_settlement_unsupported")
+    expect_identical(sweep$affected_instrument_ids[[2]], "BBB")
+    expect_identical(sweep$complete_performance[[2]], FALSE)
+    expect_identical(sweep$achieved_end_utc[[2]], as.POSIXct("2020-01-02 16:00:00", tz = "UTC"))
     # The authored dates declaration and its resolved rule travel with every candidate.
     for (provenance in sweep$provenance) {
       expect_identical(provenance$strategy_schedule$type_id, "dates")
@@ -414,7 +412,7 @@ test_that("worker count stays outside identity and both paths carry the same com
       expect_identical(provenance$resolved_schedule_hash, provenance$schedule_hash)
     }
   }
-  for (column in c("completion_json", "stop_reason", "affected_instrument_ids", "diagnostics", "execution_seed",
+  for (column in c(evaluation_fields, "diagnostics", "execution_seed",
                    "provenance")) {
     expect_identical(sweeps[[2]][[column]], sweeps[[1]][[column]], label = column)
   }

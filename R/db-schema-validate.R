@@ -70,7 +70,7 @@ ledgr_schema_abort_enum_difference <- function(expected, actual) {
     list("runs", "status", c("CREATED", "RUNNING", "DONE", "INCOMPLETE", "FAILED")),
     list("snapshots", "status", c("CREATED", "SEALED", "FAILED")),
     list("sweep_candidates", "status", c("DONE", "INCOMPLETE", "FAILED")),
-    list("walk_forward_scores", "status", c("DONE", "INCOMPLETE", "FAILED")),
+    list("walk_forward_evaluations", "status", c("DONE", "INCOMPLETE", "FAILED")),
     list("walk_forward_folds", "selection_source", c("train", "previous", "none")),
     list("snapshot_trading_status", "status", c("active", "halted", "quotation_only")),
     list("snapshot_lifetime", "assertion", c("known_active", "known_inactive", "unknown")),

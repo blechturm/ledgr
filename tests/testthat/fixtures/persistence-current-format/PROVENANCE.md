@@ -12,6 +12,21 @@ Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
 
+## Schema 134, LDG-3408
+
+Start at 2d08ee69 and verify the four digests as below. Replace
+sweep_candidates.completion_json with the 20 fields in the inspection
+register, Section 6, in order. Presence of completion and the VARCHAR[]
+of IDs are non-null. Missing IDs use a single missing element. Move
+the shared walk_forward_scores columns to walk_forward_evaluations
+with the same block, retaining the natural key (session_id, fold_seq,
+window, candidate_key) on both sides. Retain the window check on both.
+Only scores add metric_name to the primary key and keep metric_value.
+Move the status check and fold index to evaluations. Reorder ordinals,
+objects and positions. The net increase is one table property, 42
+columns and two constraints. Recompute the four reference digests from
+the edited catalogue independently of package execution.
+
 ## Schema 134, LDG-3406
 
 Start at 2b5a36fd and check the four digests as below. Replace the final

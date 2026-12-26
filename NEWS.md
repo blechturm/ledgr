@@ -2,6 +2,13 @@
 
 ## Inspecting recorded decisions
 
+- Sweep and walk-forward scores replace `completion_json` with typed
+  evidence. Check `completion_evidence_available`, `completion_status` and
+  `assumptions_available` independently of the evaluation's `status`.
+  Walk-forward readers require all nine rows per recorded evaluation.
+  Undefined values remain `NA`. A returned test still
+  requires a matching training candidate and run when scoring fails.
+
 - Use `ledgr_results(bt, "reconciliation")` for the recorded cash and
   exposure amounts. Join to diagnostics by `run_id` and `diagnostic_seq`.
   Codec 3 replaces text payloads with native `detail` and `feature_identity`

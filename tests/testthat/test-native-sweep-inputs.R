@@ -135,7 +135,7 @@ test_that("seed coordinates ignore grid authoring and labels and include both re
   expect_identical(again$session_id, wf$session_id)
   expect_identical(again$test_runs[[1L]]$run_id, wf$test_runs[[1L]]$run_id)
   con <- ledgr:::get_connection(s)
-  DBI::dbExecute(con, "UPDATE walk_forward_scores SET execution_seed=1")
+  DBI::dbExecute(con, "UPDATE walk_forward_evaluations SET execution_seed=1")
   expect_error(ledgr::ledgr_candidate(again, 1L), class = "ledgr_seed_rule_mismatch")
   expect_error(ledgr::ledgr_walk_forward_open(s, again$session_id), class = "ledgr_seed_rule_mismatch")
 })

@@ -39,8 +39,12 @@
 #'   the same canonical R FIFO: in this version it selects no compiled code
 #'   and gives no speedup.
 #' @return A `ledgr_sweep_results` tibble. Each row keeps its `status` and
-#'   `completion_json`; the columns directly after `completion_json` are
-#'   derived from it: `stop_reason`, `affected_instrument_ids`, and the
+#'   separate terminal evidence. `completion_evidence_available` distinguishes
+#'   an absent record from a returned `completion_status`. Requested and achieved
+#'   bounds, last valuation, execution and exposure times are UTC instants.
+#'   `affected_instrument_ids` is an ordered character vector per row, empty
+#'   for known none and `NA_character_` for unknown. `assumptions_available` is
+#'   missing without a record and otherwise marks the presence of the five
 #'   valuation flags `valuation_state`, `frozen_instrument_sessions`,
 #'   `max_frozen_equity_weight`, `frozen_at_end_value`, and
 #'   `assumed_terminal_outcomes` (`NA` without availability evidence). Print
@@ -387,7 +391,7 @@ ledgr_sweep_impl <- function(exp,
   }
   rows <- lapply(results, `[[`, "row")
 
-  out <- ledgr_add_completion_columns(tibble::as_tibble(do.call(rbind, rows)))
+  out <- tibble::as_tibble(do.call(rbind, rows))
   feature_union <- ledgr_sweep_feature_union(resolved$candidate_features)
   attr(out, "sweep_id") <- sweep_id
   attr(out, "snapshot_id") <- exp$snapshot$snapshot_id
@@ -1898,7 +1902,7 @@ ledgr_sweep_run_candidate <- function(exp,
     warnings = list(),
     diagnostics = candidate_diagnostics,
     status = fold_result$status,
-    completion_json = ledgr_completion_json(
+    evaluation = ledgr_evaluation_completion(
       completion,
       affected_instrument_ids = ledgr_stopped_instrument_ids(candidate_diagnostics),
       assumptions = candidate_flags
@@ -1948,7 +1952,7 @@ ledgr_sweep_success_row <- function(candidate_id,
                                     warnings,
                                     diagnostics = NULL,
                                     status = "DONE",
-                                    completion_json = NA_character_,
+                                    evaluation = ledgr_evaluation_completion(),
                                     t_engine = NA_real_,
                                     t_results = NA_real_,
                                     t_fills_extract = NA_real_) {
@@ -1956,7 +1960,7 @@ ledgr_sweep_success_row <- function(candidate_id,
     candidate_id = candidate_id,
     candidate_row = candidate_row,
     status = status,
-    completion_json = completion_json,
+    evaluation = evaluation,
     final_equity = final_equity,
     total_return = metrics$total_return,
     annualized_return = metrics$annualized_return,
@@ -1999,7 +2003,7 @@ ledgr_sweep_failure_row <- function(candidate_id,
     candidate_id = candidate_id,
     candidate_row = candidate_row,
     status = "FAILED",
-    completion_json = NA_character_,
+    evaluation = ledgr_evaluation_completion(),
     final_equity = NA_real_,
     total_return = NA_real_,
     annualized_return = NA_real_,
@@ -2029,7 +2033,7 @@ ledgr_sweep_failure_row <- function(candidate_id,
 ledgr_sweep_row <- function(candidate_id,
                             candidate_row,
                             status,
-                            completion_json,
+                            evaluation,
                             final_equity,
                             total_return,
                             annualized_return,
@@ -2057,7 +2061,7 @@ ledgr_sweep_row <- function(candidate_id,
     candidate_id = candidate_id,
     candidate_row = as.integer(candidate_row),
     status = status,
-    completion_json = as.character(completion_json),
+    !!!evaluation,
     final_equity = final_equity,
     total_return = total_return,
     annualized_return = annualized_return,

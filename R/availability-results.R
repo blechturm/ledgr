@@ -17,7 +17,7 @@ ledgr_backtest_terminal_evidence <- function(bt, con = NULL) {
   list(
     status = if (nrow(status) == 1L) as.character(status$status[[1L]]) else NA_character_,
     completion = completion,
-    completion_json = ledgr_completion_json(
+    evaluation = ledgr_evaluation_completion(
       completion,
       affected_instrument_ids = ledgr_stopped_instrument_ids(
         ledgr_diagnostic_decode(opened$con, bt$run_id, outcome = "stopped")

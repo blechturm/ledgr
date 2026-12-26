@@ -145,3 +145,27 @@ routes the costs to WS9. No relaxation of verification or resource limits.
 | [Native Section 3.6](rfc_native_representation_v0_2_3_synthesis.md#36-experiment-records-and-results) | unchanged | [Native Section 3.6](rfc_native_representation_v0_2_3_synthesis.md#36-experiment-records-and-results) | Same stored quantities and sequence. |
 | [Grid amendment](rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids) | unchanged | [Section 13](rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids) | Membership, integrity and delivery boundary stand. |
 | [Result reads](../contracts.md#contract-result-read-surfaces) | unchanged | [Current behavior](../contracts.md#contract-result-read-surfaces) | Update at implementation. D1 and D2 otherwise stand. |
+
+## D4. Complete walk-forward metrics
+
+On 2026-12-22 the maintainer accepted the focused WS105 decision.
+A recorded evaluation has one row for every metric in the writer's
+registry (currently nine), including when scoring fails. A present
+undefined or withheld value stays typed missing. A fold without an
+evaluation owes no rows for it. Absence of the session criterion
+is a separate metadata question. Never synthesize a score.
+
+Check links independently first. Missing required metric rows then raise
+`ledgr_walk_forward_evidence_invalid` on open, both by-ID readers and
+extraction, including from an existing locator. This supersedes tolerance
+of absent rows for an existing evaluation in synthesis Sections 3.5 and 7.
+The [copy probe](../ledgr_v0_2_3_spec_packet/ws105_close_review.md)
+showed a lost training score persisting into a promotion. Reject silent
+acceptance for that reason. Reject warning-only salvage because it would
+add a second inspection state for a file no supported writer produces.
+This is structural completeness, not authentication of metric values.
+
+| Target/address | Disposition | Replacement/retained | Scope |
+| --- | --- | --- | --- |
+| [Inspection Section 3.5](rfc_inspection_reporting_api_v0_2_3_synthesis.md#35-see-who-reached-the-test) | amended | [D4](#d4-complete-walk-forward-metrics) | Missing metric rows on a recorded evaluation invalidate the session. |
+| [Inspection Section 7](rfc_inspection_reporting_api_v0_2_3_synthesis.md#7-proof-and-measurement-before-the-cut) | amended | [D4](#d4-complete-walk-forward-metrics) | Require strict refusals and intact undefined and withheld values. |

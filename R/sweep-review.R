@@ -177,15 +177,14 @@ ledgr_sweep_review_top_cols <- function() {
   c(
     "rank", "params", "feature_params", "candidate_id", "candidate_row", "status", "final_equity",
     "total_return", "sharpe_ratio", "max_drawdown", "n_trades",
-    "valuation_state", "max_frozen_equity_weight", "frozen_at_end_value",
-    "assumed_terminal_outcomes", "execution_seed", "params", "feature_params"
+    .ledgr_completion_fields, "execution_seed", "params", "feature_params"
   )
 }
 
 ledgr_sweep_review_issue_cols <- function() {
   c(
     "params", "feature_params", "candidate_id", "candidate_row", "status",
-    "stop_reason", "affected_instrument_ids", "error_class", "error_msg", "warnings"
+    .ledgr_completion_fields, "error_class", "error_msg", "warnings"
   )
 }
 

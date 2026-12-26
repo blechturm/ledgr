@@ -227,7 +227,7 @@ test_that("no-selection folds reuse the latest selection and none folds create n
   # Fold 3's training strategy is flat: its stored score remains its own
   # 1000 equity, zero return/volatility and missing Sharpe, not fold 2's score.
   train <- DBI::dbGetQuery(ledgr:::get_connection(snapshot),
-    'SELECT candidate_key, metric_name, metric_value, status FROM walk_forward_scores WHERE session_id = ? AND fold_seq = 3 AND "window" = ?',
+    'SELECT candidate_key, metric_name, metric_value, status FROM walk_forward_scores JOIN walk_forward_evaluations USING(session_id, fold_seq, "window", candidate_key) WHERE session_id = ? AND fold_seq = 3 AND "window" = ?',
     params = list(wf$session_id, "train"))
   selected <- train[train$candidate_key == wf$folds$selected_candidate_key[[3]], ]
   selected <- selected[order(selected$metric_name), ]
@@ -347,7 +347,7 @@ test_that("an incomplete test run keeps its status when prefix metrics refuse", 
   score <- ledgr:::ledgr_walk_forward_test_score_wide(run)
   expect_identical(score$status, "INCOMPLETE")
   expect_identical(score$error_class, "prefix_metric_failure")
-  expect_match(score$completion_json, "valuation_horizon_exhausted", fixed = TRUE)
+  expect_identical(score$stop_reason, "valuation_horizon_exhausted")
 })
 
 test_that("continuous carry settles a previously bound dividend once in the next window", {
@@ -657,7 +657,7 @@ test_that("an incomplete test run marks fold and session PARTIAL, ends the carry
   expect_match(text, "2 test runs attempted: 1 done, 1 incomplete, 0 failed.", fixed = TRUE)
   # Reopening reads the stored session as it was and writes nothing.
   count <- function() {
-    vapply(c("runs", "walk_forward_sessions", "walk_forward_folds", "walk_forward_scores"), function(table) {
+    vapply(c("runs", "walk_forward_sessions", "walk_forward_folds", "walk_forward_evaluations", "walk_forward_scores"), function(table) {
       store_rows(snapshot$db_path, paste("SELECT COUNT(*) AS n FROM", table))$n
     }, 0)
   }

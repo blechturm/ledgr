@@ -33,15 +33,22 @@ test_that("mixed status candidates disclose counts and flags while only DONE rem
   expect_identical(sweep$final_equity[1:2], c(1000, 900))
   expect_equal(sweep$max_frozen_equity_weight[[2]], 0.1, tolerance = 0)
   expect_identical(sweep$frozen_at_end_value[[2]], 0)
-  columns <- match(c("completion_json", "stop_reason", "affected_instrument_ids", "valuation_state"), names(sweep))
-  expect_identical(diff(columns), rep(1L, 3))
+  expect_identical(names(sweep)[4:23], evaluation_fields)
+  expect_identical(sweep$completion_evidence_available, c(TRUE, TRUE, TRUE, FALSE))
+  expect_identical(sweep$completion_status, c("DONE", "DONE", "INCOMPLETE", NA_character_))
+  expect_identical(sweep$assumptions_available, c(TRUE, TRUE, TRUE, NA))
   # LCL-0541 (the LDG-3202 correction): an incomplete candidate's annualized
   # return is a typed missing value, never 0, in memory and after reopening.
   expect_identical(sweep$annualized_return[[1]], 0)
   expect_identical(sweep$annualized_return[3:4], c(NA_real_, NA_real_))
+  broken <- sweep
+  broken$completion_evidence_available[1] <- FALSE
+  expect_error(ledgr::ledgr_sweep_save(broken, snapshot, sweep_id = "mixed"),
+               class = "ledgr_sweep_invalid_completion")
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "mixed")
   reopened <- ledgr::ledgr_sweep_open(snapshot, "mixed")
   expect_identical(reopened$status, sweep$status)
+  for (field in evaluation_fields) expect_identical(reopened[[field]], sweep[[field]], label = field)
   expect_identical(reopened$annualized_return[3:4], c(NA_real_, NA_real_))
   review <- ledgr::ledgr_sweep_review(sweep, rank_by = -final_equity)
   expect_identical(review$counts[c("attempted", "done", "incomplete", "failed", "frozen_done", "assumed_done")],
@@ -52,6 +59,10 @@ test_that("mixed status candidates disclose counts and flags while only DONE rem
   expect_identical(review$ranked$frozen_instrument_sessions, c(0L, 1L))
   expect_identical(review$ranked$assumed_terminal_outcomes, c(0L, 1L))
   expect_identical(review$issues$candidate_id, c("incomplete", "failed"))
+  for (field in evaluation_fields) {
+    expect_identical(review$top[[field]], sweep[[field]][1:2], label = field)
+    expect_identical(review$issues[[field]], sweep[[field]][3:4], label = field)
+  }
   expect_identical(review$issues$stop_reason, c("terminal_settlement_unsupported", NA_character_))
   filtered <- ledgr::ledgr_sweep_filter(sweep,
     ledgr::ledgr_business_objective(ledgr::ledgr_objective_max_drawdown(1)))
@@ -86,7 +97,7 @@ test_that("mixed status candidates disclose counts and flags while only DONE rem
   }
 })
 
-test_that("walk-forward training ranks only DONE candidates and score rows carry completion fields after completion_json", {
+test_that("walk-forward training ranks only DONE candidates and score rows carry the full completion block", {
   # AAA closes and opens at 10 * k on day k. "stopper" buys two AAA and one
   # BBB on day 1 and sells AAA on day 2 (bought at 20, sold at 30: avg_trade
   # 20), then stops when the BBB it holds is delisted on day 4. "steady" buys
@@ -122,9 +133,7 @@ test_that("walk-forward training ranks only DONE candidates and score rows carry
   expect_identical(train$valuation_state[2:3], c("current", "current"))
   expect_identical(train$frozen_instrument_sessions[2:3], c(0L, 0L))
   expect_identical(train$assumed_terminal_outcomes[2:3], c(0L, 0L))
-  flags <- c("completion_json", "stop_reason", "affected_instrument_ids", "valuation_state",
-    "frozen_instrument_sessions", "max_frozen_equity_weight", "frozen_at_end_value", "assumed_terminal_outcomes")
-  expect_identical(diff(match(flags, names(scores))), rep(1L, 7L))
+  expect_identical(names(scores)[18:37], evaluation_fields)
   text <- paste(capture.output(print(wf)), collapse = "\n")
   expect_match(text, "3 train evaluations attempted: 1 done, 1 incomplete, 1 failed.", fixed = TRUE)
   expect_match(text, "1 test runs attempted: 1 done, 0 incomplete, 0 failed.", fixed = TRUE)
@@ -158,4 +167,9 @@ test_that("walk-forward score rows carry all five valuation flags by value, also
     expect_identical(rows$frozen_at_end_value, c(0, 100))
     expect_identical(rows$assumed_terminal_outcomes, c(0L, 0L))
   }
+  con <- ledgr:::get_connection(snapshot)
+  expect_identical(DBI::dbExecute(con, "UPDATE walk_forward_evaluations
+    SET assumed_terminal_outcomes=1 WHERE \"window\"='test'"), 1)
+  expect_error(ledgr::ledgr_walk_forward_scores(snapshot, wf$session_id),
+               class = "ledgr_walk_forward_evidence_invalid")
 })

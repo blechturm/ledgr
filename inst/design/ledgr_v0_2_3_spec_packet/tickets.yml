@@ -13776,11 +13776,15 @@ workstreams:
   - id: 105
     name: "Keep terminal evidence once per evaluation"
     cut: 55
-    status: "pending"
+    status: "complete"
     depends_on_workstream: 104
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3408, before WS106", reason: "Distinguish lawful absence from corruption on every evaluation route and check cardinality before downstream reconstruction."}
-    review_result: "Pending"
+    review_result: >-
+      [Independent Type 1](ws105_close_review.md) returned NEEDS_TYPE_2.
+      Focused Type 2 led to maintainer D4. Verified complete score sets,
+      completion and run agreement. Fresh Fable PASS after one correction.
+      Codex accepted under delegation.
   - id: 106
     name: "Restore saved research and promotion evidence"
     cut: 55
@@ -27166,7 +27170,7 @@ tickets:
   - id: "LDG-3408"
     title: "Publish one typed completion per evaluation and restore every metric"
     workstream: 105
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3407"]
@@ -27184,8 +27188,9 @@ tickets:
         and by session, fold, role and candidate key for walk-forward. Keep
         the committed run authoritative for run completion. Never require a
         committed training run. Keep one nullable completion at evaluation
-        scope, preserve uniqueness of metric within that key and retain
-        recorded candidates when metrics are absent. No copies per metric
+        scope. Under [D4](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d4-complete-walk-forward-metrics)
+        require each registered metric once per recorded evaluation.
+        Retain undefined values and lawful absence of evaluations. No copies per metric
         on disk, selection by label or positional join. Reject fanout,
         orphaned required evidence and disagreement between role or status
         bindings. Exercise same key across scopes and sessions.
@@ -27210,8 +27215,9 @@ tickets:
         ledgr_walk_forward_evidence_invalid on open, both by-ID readers
         and extraction from an existing locator before returning results.
         Separately remove only the criterion row and show required links
-        are still checked independent of that metric. Preserve the
-        absent-score distinction where legal. Repeat after WS107.
+        are still checked independent of that metric. Refuse missing
+        rows even with valid links. Preserve legal missing values.
+        Repeat after WS107.
       - >-
         Replace completion_json in place with all 20 fields in register
         Section 6, once each, including both presence flags, all endpoints,
@@ -27230,7 +27236,10 @@ tickets:
         transaction rollback, repeat and retained score ordering. Measure
         bulk write, used blocks, indexes, reopened heap and selective costs
         on multi-session data before fixing the physical key.
-    evidence: []
+    evidence:
+      - "[Completion](../../../R/evaluation-completion.R), [catalogue](../../../tests/testthat/fixtures/persistence-current-format/PROVENANCE.md) and [layout](cut55_baseline.md#ws105-evaluation-layout) cover the typed block, actual keys and measured costs."
+      - "[Strict session tests](../../../tests/testthat/test-native-selection.R) check missing links after failed scoring, missing-row refusals, shuffled keys, zero rows, duplicates, repeat and transaction rollback. [Lifecycle](../../../tests/testthat/test-walk-forward-fold-lifecycle.R) covers invocation failure, previous, none and partial."
+      - "[Selection](../../../tests/testthat/test-selection-status-and-eligibility.R) and [persistence](../../../tests/testthat/test-persistence-completion-evidence.R) verify valuation and stop evidence. Installed checks include worker and panel tests."
   - id: "LDG-3409"
     title: "Restore the native sweep and every candidate view"
     workstream: 106

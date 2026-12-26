@@ -240,6 +240,9 @@
 #' `ledgr_sweep_snapshot_hash_mismatch` is raised when the snapshot id exists
 #' but its hash differs from the hash stored on the saved sweep.
 #'
+#' `ledgr_sweep_invalid_completion` reports inconsistent saved evaluation
+#' status, presence or completion fields.
+#'
 #' `ledgr_sweep_schema_incompatible` is raised when saved sweep tables,
 #' columns, or artifact schema versions are not compatible with the current
 #' ledgr version.
@@ -606,6 +609,7 @@
 #' @aliases ledgr_invalid_sweep_id ledgr_sweep_id_exists
 #' @aliases ledgr_sweep_not_found
 #' @aliases ledgr_sweep_snapshot_not_found ledgr_sweep_snapshot_hash_mismatch
+#' @aliases ledgr_sweep_invalid_completion
 #' @aliases ledgr_sweep_schema_incompatible
 #' @aliases ledgr_invalid_sweep_retention ledgr_sweep_returns_unretained
 #' @aliases ledgr_sweep_returns_candidate_not_found

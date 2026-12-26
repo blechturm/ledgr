@@ -363,3 +363,59 @@ set grouping before adding a feature evidence producer. Current folds
 emit no such sets. The injected producer case exercises that projection.
 The 12-workload debug comparison matched all 63 outputs. Installed
 fold-carrier, compiled accounting and persistence connection tests passed.
+
+## WS105 evaluation layout
+
+Before choosing the physical key, use the [cost fixture](../../../dev/spikes/inspection_cost/fixtures.R)
+on the installed WS104 parent 2d08ee69, debug off, 24 candidates and
+two folds. Repeat the 450 raw scores under 200 distinct SHA-256 session
+IDs, retaining the same candidates and completion values. Adapt the
+[layout probe](../../../dev/spikes/inspection_cost/layout.R) to build
+only the two score arms, with and without keys and the explicit fold
+index. Reopen fresh files, order by the full score key and compare every
+name and value to the input. This measures a compressible repeated
+workload. It does not simulate 200 independent experiments.
+
+| 10,000 evaluations, 90,000 scores | Repeated | Natural keys |
+| --- | ---: | ---: |
+| Heap table only, used 256 KiB blocks | 5 | 5 |
+| With keys and index, used blocks | 48 | 54 |
+| Indexed closed bytes | 12,595,200 | 14,168,064 |
+| Bulk transaction including indexes, seconds | 0.34 | 0.17 |
+| Full ordered projection, seconds | 0.26 | 0.20 |
+| Full retained R heap, GC delta MB | 17.5 | 29.5 |
+| One session, seconds / GC delta MB | 0.01 / 0.1 | below 0.01 / 0.1 |
+
+The typed public answer is wider. Even at ten sessions the indexed
+files used six versus eight blocks. Retain the natural keys. No extra
+reference, index or translation layer to optimize this synthetic case.
+The larger result and extra blocks remain visible to WS9 and WS108.
+On the installed candidate, debug off, one genuine session used 50
+evaluations and 450 scores, 55 of 77 blocks for the whole store,
+20,197,376 bytes after close, with the explicit fold index on evaluations.
+Trial including setup took 3.48 s and repeat 2.02 s, reopen 0.20 s,
+by-ID score read 0.22 s and 0.1 MB retained. Live, reopened, by-ID and
+repeated score tables were identical. The [copy control](../../../dev/identity/store.R)
+also verified 90 scores and the moved file. Concurrent tests, observations
+only. All timings here use Windows R 4.6.1.
+
+Optimization check. Carry one wide row per candidate until publication.
+Expand fixed metric columns as a matrix, sort only the narrow metric
+relation, index evaluations by the full composite key and project at
+the boundary. Degradation and selected views use grouped matching.
+Keep seed verification per distinct draw and run verification per
+returned fold, never per metric. The sweep still owns its pre-existing
+per-candidate provenance conversion until WS106. The completion block
+is spliced in bulk. A changed last key field on a unique prefix refused.
+Changing only collapse fmatch overid from 2 to 0 in a disposable copy
+silently attached the metric to the wrong candidate. The first run's
+overidentification warnings disappeared with 2, which checks every field.
+
+The installed rerun matched all 27 retained public columns on all 450
+WS104 score rows, including order and missingness. The full nine topics
+passed on the corrected build. Two new test expectations named integer
+rather than the driver's double deletion counts. Corrected the expected
+type and retained exact counts. A planted duplicate on the final append
+exposed DuckDB cleanup masking the original error. Both publication
+paths now use the existing transaction helper. All 33 focused assertions
+passed including the original CONSTRAINT cause and unchanged prior tables.

@@ -13,20 +13,29 @@ test_that("an incomplete saved candidate preserves affected-ID arrays and the fi
   sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())))
   ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "incomplete-evidence")
   reopened <- ledgr::ledgr_sweep_open(snapshot, "incomplete-evidence")
-  expect_identical(reopened$completion_json, sweep$completion_json)
+  for (field in evaluation_fields) expect_identical(reopened[[field]], sweep[[field]], label = field)
   for (surface in list(sweep, reopened)) {
     expect_identical(surface$status, "INCOMPLETE")
-    payload <- yyjsonr::read_json_str(surface$completion_json,
-      opts = yyjsonr::opts_read_json(length1_array_asis = TRUE))
-    expect_identical(payload$affected_instrument_ids, I("AAA"))
-    expect_identical(payload$stop_reason, "valuation_horizon_exhausted")
-    expect_type(payload$assumptions, "list")
-    expect_setequal(names(payload$assumptions), c("valuation_state", "frozen_instrument_sessions",
-      "max_frozen_equity_weight", "frozen_at_end_value", "assumed_terminal_outcomes"))
-    expect_identical(payload$assumptions$valuation_state, "current")
-    expect_equal(unlist(payload$assumptions[c("frozen_instrument_sessions", "max_frozen_equity_weight",
-      "frozen_at_end_value", "assumed_terminal_outcomes")], use.names = FALSE), rep(0, 4), tolerance = 0)
+    expect_identical(surface$completion_status, "INCOMPLETE")
+    expect_true(surface$completion_evidence_available)
+    expect_true(surface$assumptions_available)
+    expect_identical(surface$affected_instrument_ids, list("AAA"))
+    expect_identical(surface$stop_reason, "valuation_horizon_exhausted")
+    expect_identical(surface$valuation_state, "current")
+    expect_identical(surface$frozen_instrument_sessions, 0L)
+    expect_identical(surface$assumed_terminal_outcomes, 0L)
+    expect_identical(surface$max_frozen_equity_weight, 0)
+    expect_identical(surface$frozen_at_end_value, 0)
   }
+  con <- ledgr:::get_connection(snapshot)
+  change <- function(statement) {
+    expect_identical(DBI::dbExecute(con, paste("UPDATE sweep_candidates SET", statement)), 1)
+    expect_error(ledgr::ledgr_sweep_open(snapshot, "incomplete-evidence"),
+                 class = "ledgr_sweep_invalid_completion")
+  }
+  change("completion_status = 'DONE'")
+  change("completion_status = 'INCOMPLETE', completion_evidence_available = FALSE")
+  change("completion_evidence_available = TRUE, affected_instrument_ids = [NULL]::VARCHAR[]")
 })
 
 test_that("incomplete terminal evidence reopens and repeats unchanged without replay", {

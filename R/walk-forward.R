@@ -276,7 +276,8 @@ ledgr_walk_forward_impl <- function(exp,
   }
 
   fold_table <- ledgr_walk_forward_bind_rows(fold_rows)
-  score_table <- ledgr_walk_forward_bind_rows(score_rows)
+  parts <- ledgr_walk_forward_split_scores(ledgr_walk_forward_bind_rows(score_rows))
+  score_table <- parts$metrics
   if (nrow(score_table) > 0L) {
     score_table <- score_table[order(
       score_table$fold_seq,
@@ -296,7 +297,8 @@ ledgr_walk_forward_impl <- function(exp,
     status = terminal_status,
     no_selection = no_selection
   )
-  ledgr_walk_forward_write_session(exp, session_row, fold_table, score_table)
+  ledgr_walk_forward_write_session(exp, session_row, fold_table, parts$evaluations, score_table)
+  if (nrow(score_table)) score_table <- ledgr_walk_forward_join_scores(parts$evaluations, score_table)
 
   if (!is.null(terminal_error)) {
     invisible(lapply(selected_tests, function(test_run) {
@@ -321,10 +323,11 @@ ledgr_walk_forward_impl <- function(exp,
       },
       cold_start_distorted = identical(opening_state_policy, "flat_test_state"),
       folds = fold_table,
-      scores = ledgr_add_completion_columns(score_table),
+      scores = score_table,
       degradation = ledgr_walk_forward_degradation_table(
         folds = fold_table,
         scores = score_table,
+        evaluations = parts$evaluations,
         selection_metric = selection_rule$metric,
         cold_start_distorted = identical(opening_state_policy, "flat_test_state")
       ),
@@ -387,15 +390,15 @@ print.ledgr_walk_forward_results <- function(x, ...) {
 # One count line per window over distinct fold-candidate evaluations. The
 # long score table repeats each evaluation once per metric.
 ledgr_walk_forward_selection_lines <- function(scores) {
-  if (is.null(scores) || nrow(scores) == 0L) {
+  if (is.null(scores)) {
     return(character())
   }
-  scores <- ledgr_add_completion_columns(scores)
   key <- c("fold_seq", "window", "candidate_key")
   if (!all(key %in% names(scores))) {
     return(character())
   }
-  rows <- scores[!duplicated(as.data.frame(scores)[key]), , drop = FALSE]
+  fields <- c("window", "status", "valuation_state", "assumed_terminal_outcomes")
+  rows <- scores[!duplicated(as.data.frame(scores)[key]), fields, drop = FALSE]
   out <- character()
   for (window in intersect(c("train", "test"), unique(as.character(rows$window)))) {
     at <- as.character(rows$window) == window
@@ -528,6 +531,7 @@ ledgr_walk_forward_candidate_identities <- function(param_grid,
       quantity_step = quantity_step
     )
     rows[[i]] <- data.frame(
+      candidate_row = feature_row$candidate_row,
       candidate_key = identity$candidate_key,
       unseeded_candidate_key = identity$unseeded_candidate_key,
       params_hash = params_hash,
@@ -663,6 +667,7 @@ ledgr_walk_forward_eval_fold <- function(exp,
     ))
   }
 
+  train_identities <- ledgr_walk_forward_match_train(train_sweep, train_identities)
   train_scores <- ledgr_walk_forward_score_wide(train_sweep, train_identities)
   train_score_rows <- ledgr_walk_forward_score_rows(
     session_id = session_id,
@@ -968,7 +973,7 @@ ledgr_walk_forward_test_score_wide <- function(test_run) {
       time_in_market = NA_real_,
       error_class = ledgr_condition_class(metric_result),
       error_msg = conditionMessage(metric_result),
-      completion_json = terminal$completion_json
+      !!!terminal$evaluation
     ))
   }
   metrics <- metric_result$metrics
@@ -991,7 +996,7 @@ ledgr_walk_forward_test_score_wide <- function(test_run) {
       time_in_market = NA_real_,
       error_class = "ledgr_walk_forward_test_run_failed",
       error_msg = "Selected test run produced no usable final equity row.",
-      completion_json = terminal$completion_json
+      !!!terminal$evaluation
     ))
   }
   tibble::tibble(
@@ -1009,61 +1014,77 @@ ledgr_walk_forward_test_score_wide <- function(test_run) {
     time_in_market = as.numeric(metrics$time_in_market %||% NA_real_),
     error_class = NA_character_,
     error_msg = NA_character_,
-    completion_json = terminal$completion_json
+    !!!terminal$evaluation
   )
 }
 
-ledgr_walk_forward_score_rows <- function(session_id,
-                                          fold,
-                                          window,
-                                          scores,
-                                          identities) {
-  metrics <- c(
-    "final_equity", "total_return", "annualized_return", "volatility",
-    "sharpe_ratio", "max_drawdown", "win_rate", "avg_trade", "time_in_market"
-  )
+# Capture the wide evaluation once, before expanding the nine metrics.
+.ledgr_wf_key <- c("session_id", "fold_seq", "window", "candidate_key")
+.ledgr_wf_metrics <- c(
+  "final_equity", "total_return", "annualized_return", "volatility",
+  "sharpe_ratio", "max_drawdown", "win_rate", "avg_trade", "time_in_market"
+)
+
+ledgr_walk_forward_score_rows <- function(session_id, fold, window, scores, identities) {
   scores <- tibble::as_tibble(scores)
-  n <- nrow(scores)
-  if (n < 1L) {
-    return(tibble::tibble())
-  }
-  column <- function(name, default) {
-    value <- scores[[name]]
-    if (is.null(value)) return(rep.int(default, n))
-    if (is.list(value)) {
-      value[lengths(value) == 0L] <- list(default)
-      value <- unlist(value, use.names = FALSE)
-    }
-    value
-  }
-  candidate <- rep(seq_len(n), each = length(metrics))
-  metric <- rep.int(seq_along(metrics), n)
-  identity <- pmin(candidate, nrow(identities))
-  values <- unlist(lapply(metrics, function(name) as.numeric(column(name, NA_real_))),
-                   use.names = FALSE)
+  if (nrow(scores) != nrow(identities)) ledgr_walk_forward_invalid_evidence()
   tibble::tibble(
     session_id = session_id,
     fold_id = fold$fold_id,
     fold_seq = as.integer(fold$fold_seq),
-    candidate_key = identities$candidate_key[identity],
-    candidate_label = as.character(column("candidate_id", NA_character_))[candidate],
-    params_hash = identities$params_hash[identity],
-    feature_params_hash = identities$feature_params_hash[identity],
-    feature_set_hash = identities$feature_set_hash[identity],
-    alias_map_hash = identities$alias_map_hash[identity],
-    metric_context_hash = identities$metric_context_hash[identity],
-    cost_model_hash = identities$cost_model_hash[identity],
-    risk_chain_hash = identities$risk_chain_hash[identity],
+    candidate_key = identities$candidate_key,
+    candidate_label = as.character(scores$candidate_id),
+    params_hash = identities$params_hash,
+    feature_params_hash = identities$feature_params_hash,
+    feature_set_hash = identities$feature_set_hash,
+    alias_map_hash = identities$alias_map_hash,
+    metric_context_hash = identities$metric_context_hash,
+    cost_model_hash = identities$cost_model_hash,
+    risk_chain_hash = identities$risk_chain_hash,
     window = window,
-    metric_name = metrics[metric],
-    metric_value = values[(metric - 1) * n + candidate],
-    n_trades = as.integer(column("n_trades", NA_integer_))[candidate],
-    status = as.character(column("status", "DONE"))[candidate],
-    completion_json = as.character(column("completion_json", NA_character_))[candidate],
-    error_class = as.character(column("error_class", NA_character_))[candidate],
-    error_msg = as.character(column("error_msg", NA_character_))[candidate],
-    execution_seed = as.integer(identities$execution_seed[identity])
+    n_trades = as.integer(scores$n_trades),
+    status = as.character(scores$status),
+    !!!scores[.ledgr_completion_fields],
+    error_class = as.character(scores$error_class),
+    error_msg = as.character(scores$error_msg),
+    execution_seed = as.integer(identities$execution_seed),
+    !!!scores[.ledgr_wf_metrics]
   )
+}
+
+ledgr_walk_forward_match_train <- function(scores, identities) {
+  at <- match(scores$candidate_row, identities$candidate_row)
+  if (length(at) != nrow(identities) || anyNA(at) || anyDuplicated(at)) {
+    ledgr_walk_forward_invalid_evidence()
+  }
+  identities[at, , drop = FALSE]
+}
+
+ledgr_walk_forward_split_scores <- function(wide) {
+  if (!nrow(wide)) return(list(evaluations = wide, metrics = wide))
+  fields <- .ledgr_wf_metrics
+  evaluations <- wide[setdiff(colnames(wide), fields)]
+  ledgr_check_evaluation_completion(evaluations, ledgr_walk_forward_invalid_evidence)
+  idx <- rep(seq_len(nrow(wide)), each = length(fields))
+  metrics <- wide[idx, .ledgr_wf_key]
+  metrics$metric_name <- rep.int(fields, nrow(wide))
+  metrics$metric_value <- as.numeric(t(as.matrix(wide[fields])))
+  list(evaluations = evaluations, metrics = metrics)
+}
+
+# Match complete sessions or projections by key, independently of row order.
+ledgr_walk_forward_join_scores <- function(evaluations, metrics) {
+  key <- .ledgr_wf_key
+  if ((nrow(evaluations) && collapse::any_duplicated(evaluations[key])) ||
+      (nrow(metrics) && collapse::any_duplicated(metrics[c(key, "metric_name")])) ||
+      any(!metrics$metric_name %in% .ledgr_wf_metrics)) ledgr_walk_forward_invalid_evidence()
+  # Even when a prefix happens to be unique, verify every remaining key.
+  if (nrow(metrics) && !nrow(evaluations)) ledgr_walk_forward_invalid_evidence()
+  idx <- if (nrow(metrics)) collapse::fmatch(metrics[key], evaluations[key], overid = 2L) else integer()
+  if (anyNA(idx)) ledgr_walk_forward_invalid_evidence()
+  before <- seq_len(match("window", names(evaluations)))
+  tibble::as_tibble(c(as.list(evaluations[idx, before]), as.list(metrics[c("metric_name", "metric_value")]),
+                      as.list(evaluations[idx, -before])))
 }
 
 ledgr_walk_forward_fold_row <- function(session_id,
@@ -1146,17 +1167,21 @@ ledgr_walk_forward_bind_rows <- function(rows) {
   tibble::as_tibble(do.call(rbind, rows))
 }
 
-ledgr_walk_forward_write_session <- function(exp, session_row, fold_rows, score_rows) {
+ledgr_walk_forward_write_session <- function(exp, session_row, fold_rows, evaluations, score_rows) {
   opened <- ledgr_run_store_open(exp$snapshot$db_path)
   on.exit(ledgr_run_store_close(opened), add = TRUE)
   session_id <- session_row$session_id[[1]]
-  DBI::dbWithTransaction(opened$con, {
+  ledgr_store_transaction(opened$con, function() {
     DBI::dbExecute(opened$con, ledgr_sql(opened$con, "DELETE FROM {run}walk_forward_scores WHERE session_id = ?"), params = list(session_id))
+    DBI::dbExecute(opened$con, ledgr_sql(opened$con, "DELETE FROM {run}walk_forward_evaluations WHERE session_id = ?"), params = list(session_id))
     DBI::dbExecute(opened$con, ledgr_sql(opened$con, "DELETE FROM {run}walk_forward_folds WHERE session_id = ?"), params = list(session_id))
     DBI::dbExecute(opened$con, ledgr_sql(opened$con, "DELETE FROM {run}walk_forward_sessions WHERE session_id = ?"), params = list(session_id))
     ledgr_store_append(opened$con, "walk_forward_sessions", session_row)
     if (nrow(fold_rows) > 0L) {
       ledgr_store_append(opened$con, "walk_forward_folds", as.data.frame(fold_rows))
+    }
+    if (nrow(evaluations) > 0L) {
+      ledgr_store_append(opened$con, "walk_forward_evaluations", as.data.frame(evaluations))
     }
     if (nrow(score_rows) > 0L) {
       ledgr_store_append(opened$con, "walk_forward_scores", as.data.frame(score_rows))

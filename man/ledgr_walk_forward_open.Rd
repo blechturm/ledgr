@@ -23,12 +23,14 @@ ledgr_walk_forward_folds(snapshot, session_id)
 backtest objects in \code{test_runs}; that field contains linked test \code{run_id}
 strings. The reopened object includes the same programmatic \code{degradation}
 table fields used by print. \code{ledgr_walk_forward_scores()} and
-\code{ledgr_walk_forward_folds()} return tibbles. Score rows derive
-\code{stop_reason}, \code{affected_instrument_ids}, and the valuation flags
-(\code{valuation_state}, \code{frozen_instrument_sessions},
-\code{max_frozen_equity_weight}, \code{frozen_at_end_value},
-\code{assumed_terminal_outcomes}) from \code{completion_json}, and print reports
-attempted, done, incomplete, and failed counts per window.
+\code{ledgr_walk_forward_folds()} return tibbles. Score rows carry the same
+typed completion fields as \code{\link[=ledgr_sweep]{ledgr_sweep()}}. Each metric belongs to one
+evaluation by session, fold, window and candidate key. Each recorded
+evaluation has all nine metric rows, including undefined values (\code{NA}).
+Missing rows invalidate the session. A failed scoring step can still
+have a \code{DONE} terminal record.
+Open, by-ID inspection and extraction verify returned tests against
+the selected training evaluation and the committed test run.
 }
 \description{
 These helpers reopen compact walk-forward evidence from the experiment store

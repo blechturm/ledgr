@@ -1,5 +1,17 @@
 ledgr_current_schema_definition <- function() {
   sql <- function(...) paste(..., collapse = " ")
+  completion <- sql(
+    "completion_evidence_available BOOLEAN NOT NULL, completion_status VARCHAR,",
+    "requested_start_utc TIMESTAMP, requested_end_utc TIMESTAMP,",
+    "achieved_start_utc TIMESTAMP, achieved_end_utc TIMESTAMP, stop_reason VARCHAR,",
+    "last_fully_valued_ts_utc TIMESTAMP, last_executed_ts_utc TIMESTAMP,",
+    "complete_performance BOOLEAN, affected_instrument_ids VARCHAR[] NOT NULL,",
+    "affected_exposure DOUBLE, affected_exposure_ts_utc TIMESTAMP,",
+    "affected_exposure_basis VARCHAR, assumptions_available BOOLEAN,",
+    "valuation_state VARCHAR, frozen_instrument_sessions INTEGER,",
+    "max_frozen_equity_weight DOUBLE, frozen_at_end_value DOUBLE,",
+    "assumed_terminal_outcomes INTEGER,"
+  )
 
   list(
     tables = c(
@@ -188,7 +200,7 @@ ledgr_current_schema_definition <- function() {
         "CREATE TABLE sweep_candidates(",
         "sweep_id VARCHAR, candidate_id VARCHAR NOT NULL,",
         "candidate_row INTEGER, status VARCHAR NOT NULL,",
-        "completion_json VARCHAR, final_equity DOUBLE,",
+        completion, "final_equity DOUBLE,",
         "metrics_json VARCHAR NOT NULL, total_return DOUBLE,",
         "annualized_return DOUBLE, volatility DOUBLE, sharpe_ratio DOUBLE,",
         "max_drawdown DOUBLE, n_trades INTEGER, win_rate DOUBLE,",
@@ -249,19 +261,25 @@ ledgr_current_schema_definition <- function() {
         "(selection_source IN ('train', 'previous', 'none')))),",
         "PRIMARY KEY(session_id, fold_seq), UNIQUE(session_id, fold_id))"
       ),
-      walk_forward_scores = sql(
-        "CREATE TABLE walk_forward_scores(",
+      walk_forward_evaluations = sql(
+        "CREATE TABLE walk_forward_evaluations(",
         "session_id VARCHAR, fold_id VARCHAR NOT NULL, fold_seq INTEGER,",
         "candidate_key VARCHAR, candidate_label VARCHAR,",
         "params_hash VARCHAR NOT NULL, feature_params_hash VARCHAR NOT NULL,",
         "feature_set_hash VARCHAR, alias_map_hash VARCHAR NOT NULL,",
         "metric_context_hash VARCHAR NOT NULL, cost_model_hash VARCHAR NOT NULL,",
         "risk_chain_hash VARCHAR NOT NULL, \"window\" VARCHAR,",
-        "metric_name VARCHAR, metric_value DOUBLE, n_trades INTEGER,",
-        "status VARCHAR NOT NULL, completion_json VARCHAR, error_class VARCHAR,",
+        "n_trades INTEGER, status VARCHAR NOT NULL,", completion, "error_class VARCHAR,",
         "error_msg VARCHAR, execution_seed INTEGER,",
         "CHECK((\"window\" IN ('train', 'test'))),",
         "CHECK((status IN ('DONE', 'INCOMPLETE', 'FAILED'))),",
+        "PRIMARY KEY(session_id, fold_seq, \"window\", candidate_key))"
+      ),
+      walk_forward_scores = sql(
+        "CREATE TABLE walk_forward_scores(",
+        "session_id VARCHAR, fold_seq INTEGER, \"window\" VARCHAR, candidate_key VARCHAR,",
+        "metric_name VARCHAR, metric_value DOUBLE,",
+        "CHECK((\"window\" IN ('train', 'test'))),",
         "PRIMARY KEY(session_id, fold_seq, \"window\", candidate_key,",
         "metric_name))"
       ),
@@ -442,8 +460,8 @@ ledgr_current_schema_definition <- function() {
         "CREATE INDEX idx_sweep_trades_close_ts ON sweep_trades",
         "(sweep_id, candidate_row, close_ts_utc)"
       ),
-      idx_walk_forward_scores_fold = paste(
-        "CREATE INDEX idx_walk_forward_scores_fold ON walk_forward_scores",
+      idx_walk_forward_evaluations_fold = paste(
+        "CREATE INDEX idx_walk_forward_evaluations_fold ON walk_forward_evaluations",
         "(session_id, fold_seq, \"window\", status)"
       ),
       idx_snapshot_membership_cutoff = paste(

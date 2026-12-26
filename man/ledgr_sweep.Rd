@@ -57,8 +57,12 @@ and gives no speedup.}
 }
 \value{
 A \code{ledgr_sweep_results} tibble. Each row keeps its \code{status} and
-\code{completion_json}; the columns directly after \code{completion_json} are
-derived from it: \code{stop_reason}, \code{affected_instrument_ids}, and the
+separate terminal evidence. \code{completion_evidence_available} distinguishes
+an absent record from a returned \code{completion_status}. Requested and achieved
+bounds, last valuation, execution and exposure times are UTC instants.
+\code{affected_instrument_ids} is an ordered character vector per row, empty
+for known none and \code{NA_character_} for unknown. \code{assumptions_available} is
+missing without a record and otherwise marks the presence of the five
 valuation flags \code{valuation_state}, \code{frozen_instrument_sessions},
 \code{max_frozen_equity_weight}, \code{frozen_at_end_value}, and
 \code{assumed_terminal_outcomes} (\code{NA} without availability evidence). Print
