@@ -1,7 +1,9 @@
 # WS11a inspection delivery · Proposed cut
 
-Status: revision 2, answering [cut review 1](review/cut_review_1.md) (CHANGES_REQUIRED, ten
-findings; see [Revision 2](#revision-2-response-to-cut-review-1)). The maintainer settled M1 to M6 on
+Status: revision 3, answering [cut review 1](review/cut_review_1.md) and its
+[re-review](review/cut_review_1_rereview_1.md) (see [Revision 2](#revision-2-response-to-cut-review-1)
+and [Revision 3](#revision-3-response-to-the-re-review)). A further correction of any finding
+goes to the maintainer. The maintainer settled M1 to M6 on
 2026-12-26 (see [decisions](README.md#f--maintainer-decisions)). Drafted by
 Claude Opus 5.5, 2026-12-26, against `release/v0.3.0` at `f7ec41ef`, rebased on `be7c1d87`. No LDG, workstream
 or cut number is allocated; identifiers below are local (`W11A-*`, `T-*`). The draft
@@ -34,7 +36,9 @@ changed stored records (M6 versions record, M4 generated labels). No new depende
 ## Shape: one cut, five workstreams, three tracks
 
 One cut keeps one NEWS entry, one contract amendment pass and one qualification. The work
-splits into disjoint file sets so independent tracks can run after acceptance.
+splits into mostly disjoint file sets; the shared integration files are listed under
+[Overlap](#overlap-with-native-cut-3-and-cut-56-closed), and each ticket adds only its own
+entries there.
 
 | Workstream | Content | Track | Starts | Review point |
 | --- | --- | --- | --- | --- |
@@ -156,6 +160,20 @@ Full scope and acceptance criteria are in [cut_draft.yml](cut_draft.yml).
 T-E1 now names `ledgr_walk_forward_metric_class_invalid` and the eligible names, as the review
 asked.
 
+## Revision 3 · response to the re-review
+
+| Finding | Change |
+| --- | --- |
+| F1 | T-A1 saves structured values for schedule, warm-up, execution timing, quantity step and off-session bars; `ledgr_compute_metrics()` owns the metric-input fault; T-F1 gates no proof without a counted row and no connection for inapplicable valuation |
+| F3 | Truncated view restored; every filtered or truncated row keeps scope and score states; print counts from all rows it receives |
+| F5 | A valid CREATED set is unavailable (rows are written before RUNNING); contradictory rows refuse on any status; ordered `required_fields` must equal the definition's |
+| F6 | `provider_version` is the definition's recorded parameter; T-C2 records attested definition IDs and adds `provider_attested`, covering TTR DEMA certified custom; version refusal source and timing stated; retry witness distinguishes attested, unverified and unavailable; NEWS aligned; T-C2 builds on native cut 3's dependency record |
+| F7 | Cause by row kind: error fields, `stop_reason` or first warning; rendered print and `$issues` both asserted |
+| F9 | Unused overview decoding routes to WS3 and WS9 whatever the proof count |
+| F10 | One owner per condition (T-A3 `ledgr_invalid_summary_what`, T-C1 `ledgr_run_preparation_unavailable`); disjoint-tracks claim corrected |
+| F11 | T-F1 adds a native-cut-3-only control; exact identity and economics parity against it; values and displays only against the pre-native base |
+| F12 | Generated labels also lengthen when equal to an authored name in the grid; the grid keeps which labels are generated; witness through `ledgr_grid_add_baseline()` |
+
 ## Section 7 traceability
 
 | Proof | Status today | Where in this cut |
@@ -207,8 +225,11 @@ Synthesis Section 11 bullets 1 to 4 and 6, plus:
 - `run_id` is the first column of every run result table.
 - Generated grids name candidates with a short label such as `c81865c7`; sweep prints show
   one column per parameter. Labels are names only.
-- Run provenance lists the packages the run used: engine, feature providers and the
-  strategy's direct requirements. Use renv or a similar tool to capture an environment.
+- Run provenance records R, ledgr, the engine's imports and the feature providers the run's
+  definitions attest at registration, with their direct imports, and shows the strategy's
+  direct requirements beside them. `ledgr_run_preparation()` shows which prepared features
+  each provider attested. Unused adapter packages are neither loaded nor recorded. Use renv
+  or a similar tool to capture an environment.
 
 ## Overlap with native cut 3 and Cut 56 (closed)
 

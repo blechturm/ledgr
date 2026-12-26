@@ -8,9 +8,10 @@ cut:
   name: "Deliver the accepted inspection readers and first-screen displays"
   status: "proposed"
   revision: >-
-    2 against f083254f on research/ws11a-inspection-ux (release/v0.3.0 at
-    be7c1d87 merged; R/ and tests/ as at f7ec41ef), with maintainer decisions
-    M1-M6 of 2026-12-26 and the ten findings of review/cut_review_1.md.
+    3 on research/ws11a-inspection-ux (release/v0.3.0 at be7c1d87 merged;
+    R/ and tests/ as at f7ec41ef), with maintainer decisions M1-M6 of
+    2026-12-26, the ten findings of review/cut_review_1.md and the open and
+    new findings of review/cut_review_1_rereview_1.md.
   workstreams: ["W11A-A", "W11A-B", "W11A-C", "W11A-D", "W11A-E", "W11A-F"]
   opening: >-
     Drafted by Claude for the maintainer from the WS11a Round 3 audit
@@ -126,13 +127,17 @@ tickets:
         ledgr_valuation_summary(), ledgr_corporate_action_summary(), the
         internal sizing summary, and ledgr_compute_metrics() with attributes
         under default arguments and under a non-default metric_context and
-        risk_free_rate. Save today's summary(bt) and print(bt) text at 80 and
-        120 columns.
+        risk_free_rate. Save the structured values today's print reads for the
+        remaining overview fields (schedule, warm-up, execution timing,
+        quantity step, off-session bars) from the same internal readers. Save
+        today's summary(bt) and print(bt) text at 80 and 120 columns.
       - >-
         For each producer boundary (completion diagnostics, valuation
         evidence, corporate-action evidence, sizing evidence, metric inputs)
         prepare one damaged copy and save each public route's outcome and
-        condition class on it.
+        condition class on it. The owner of a metric-input fault is
+        ledgr_compute_metrics(); the other four are owned by their focused
+        producers.
       - >-
         Record connection opens, binds, proofs, rehashes, decoder entries, rows
         decoded, full validations and strategy calls for print(bt), summary(bt),
@@ -162,8 +167,10 @@ tickets:
     acceptance:
       - >-
         Oracle: on every T-A1 fixture, live and reopened, each component of
-        summary(bt) and each summary(bt, what = k) is identical to the T-A1
-        base value, except the two new completion fields and the sizing class.
+        summary(bt), including schedule, warmup, execution_timing,
+        quantity_step and off_session_bars, and each summary(bt, what = k) is
+        identical to the T-A1 base value, except the two new completion fields
+        and the sizing class.
         Metrics keep their attributes; withheld and withheld_reason equal the
         base metric attributes, with typed defaults when nothing is withheld;
         both hold under default and non-default metric_context and
@@ -177,9 +184,10 @@ tickets:
         or the existing ledgr_invalid_args). Forwarded defaults pass by name
         and position.
       - >-
-        Independent failure: on each T-A1 damaged copy the owning focused
-        route refuses with the base class, at least one intact focused route
-        returns its base value, and the overview refuses with the owning class.
+        Independent failure: on each T-A1 damaged copy the owning route
+        (ledgr_compute_metrics() for metric inputs, the focused read otherwise)
+        refuses with the base class, at least one intact focused route returns
+        its base value, and the overview refuses with the owning class.
       - >-
         Assignment prints nothing; the value is visible; print returns it
         invisibly. Reprinting a saved value after renaming its store prints the
@@ -222,8 +230,8 @@ tickets:
       con arguments. No aliases. Keep the value classes of the same names,
       their S3 print registrations and their help topics, linked from the
       method page. Convert callers in R/, tests, vignettes, README, pkgdown and
-      maintained dev scripts. Add the two new condition classes to the
-      condition reference and index.
+      maintained dev scripts. Add ledgr_invalid_summary_what to the condition
+      reference and index (T-C1 owns ledgr_run_preparation_unavailable).
     acceptance:
       - >-
         print.ledgr_backtest and the overview call the internal producers. The
@@ -283,9 +291,11 @@ tickets:
       - >-
         A session without a recorded criterion keeps every candidate with
         missing scores and missing_criterion. A filtered view containing an
-        assumption-backed row and a row with absent valuation evidence keeps
-        criterion, bounds and both flags on each row, and its print recomputes
-        counts from the filtered rows.
+        assumption-backed row and a row with absent valuation evidence, and a
+        truncated view (head of that filter), each keep on every row the
+        criterion, bounds, train and test scope, score states and both flags.
+        The print computes its counts from all rows of the object it receives,
+        before display truncation.
       - >-
         ledgr_candidate_comparison print states criterion, bounds, opening
         policy, tie rule and return base and never compounds window returns.
@@ -336,21 +346,27 @@ tickets:
     acceptance:
       - >-
         Matrix. A complete set means one row per definition ID, matching
-        run_id and no missing required field. No definitions and no rows:
-        typed zero rows on every status. No definitions with rows, rows that
-        are not a complete set, or any row on a CREATED run: refuse with
-        ledgr_invalid_run. CREATED: unavailable. RUNNING or FAILED without
-        rows: ledgr_run_preparation_unavailable. RUNNING, FAILED, DONE or
-        INCOMPLETE with a complete set: return it with the run status shown.
-        DONE or INCOMPLETE without rows: ledgr_invalid_run as today.
+        run_id, no missing required field, and each row's ordered
+        required_fields equal to its definition's declared fields. Rows are
+        written before RUNNING (R/backtest-runner.R:631-647), so a CREATED run
+        may hold a valid set. No definitions and no rows: typed zero rows on
+        every status. Contradictory rows on any status (rows without
+        definitions, or rows that are not a complete set): refuse with
+        ledgr_invalid_run. CREATED with no rows or a complete set, and RUNNING
+        or FAILED without rows: ledgr_run_preparation_unavailable (M2).
+        RUNNING, FAILED, DONE or INCOMPLETE with a complete set: return it with
+        the run status shown. DONE or INCOMPLETE without rows:
+        ledgr_invalid_run as today. Witnesses include a valid CREATED set and a
+        complete set whose required_fields differ from the definition.
       - >-
         Columns: run_id, feature_id, kind, history_class, input_carry,
         required_fields (ordered character), params, output, requires_bars,
         stable_after, fingerprint, params_hash, provider_version. kind is the
         recorded certification (native, verified_adapter, custom).
-        provider_version is the hydrated definition's recorded provider
-        version for verified_adapter rows only, typed missing otherwise; help
-        says custom definitions make no provider claim. Run provenance
+        provider_version is the version parameter the hydrated definition
+        records (for example params$ttr_version), typed missing when it records
+        none. Help says it is the definition's recorded parameter, not proof of
+        use; T-C2 adds which rows a provider attested. Run provenance
         dependency versions are not used.
       - >-
         A definition whose parameter owner or binding is damaged refuses with
@@ -369,8 +385,9 @@ tickets:
     effort: "M"
     dependencies: ["T-C1"]
     scope: >-
-      Maintainer decision M6. Starts after native cut 3 closes. Replace the
-      fixed package list in ledgr_dependency_versions()
+      Maintainer decision M6. Starts after native cut 3 closes and builds on
+      the dependency record that cut leaves (native synthesis 3.8, cut 3).
+      Replace the fixed package list in ledgr_dependency_versions()
       (R/strategy-provenance.R:35-50). No wholesale environment capture. Bump
       the experiment store schema version once for this record and T-D4's
       labels.
@@ -387,17 +404,27 @@ tickets:
         stored again.
       - >-
         Attempt boundary: the versions record describes the registering session
-        and is retained on retry (R/run-resume.R:18-22). Which providers
-        prepared the exposed attempt comes from ledgr_run_preparation() (kind
-        and provider_version), and preparation refuses a provider version that
-        differs from the definition's. Help states both.
+        and is retained on retry (R/run-resume.R:18-22). It lists, per attested
+        provider, the definition IDs it attested. ledgr_run_preparation() gains
+        provider_attested: TRUE for a prepared row whose definition ID the
+        record lists (an adapter closure, whatever its certification, such as
+        TTR DEMA certified custom), FALSE for a prepared row whose definition
+        carries provider parameters without attestation (unverified metadata).
+        Version refusal: every attempt prepares again (registration and each
+        non-DONE retry, R/backtest-runner.R:534-545) and certification refuses an
+        attested definition whose recorded version differs from the installed
+        one (R/indicator-ttr.R:1168-1177), so the prepared rows of the exposed
+        attempt were computed under the recorded version. Help states this;
+        run_features gains no version field.
       - >-
         Witnesses: no adapter feature with TTR installed (TTR not loaded after
-        registration, not recorded); a TTR feature (TTR and its direct imports
-        recorded); a custom definition with TTR-like params (no provider
-        entry); a failed preparation (provider recorded, preparation
-        unavailable); a retry after failure (record retained, preparation rows
-        from the retry); reopen on a copy without TTR (groups read, TTR not
+        registration, not recorded); a catalogue TTR feature and a TTR DEMA
+        feature certified custom (TTR and its direct imports recorded, both
+        rows attested); a custom definition with TTR-like params (no provider
+        entry, provider_attested FALSE); a failed preparation (provider
+        recorded, preparation unavailable); a retry after failure (record
+        retained, rows from the retry attested, provider_version equal to the
+        installed version); reopen on a copy without TTR (groups read, TTR not
         loaded); a record whose R or ledgr disagrees still refuses with
         ledgr_invalid_run.
       - >-
@@ -432,10 +459,12 @@ tickets:
         the Round 3 many-fold case (status today at line 21,
         evidence/first_screen.csv).
       - >-
-        Sweep review: for a failed and a warning-only candidate the issue print
-        shows status and the cause (error_class with error_msg truncated to
-        fit) within 80 columns and names how to read the full record. The
-        returned $issues table is identical to the base. print.ledgr_sweep_results
+        Sweep review: for a failed, a stopped and a warning-only candidate the
+        issue print shows status and the applicable cause within 80 columns,
+        truncated to fit: error_class and error_msg for a failure, stop_reason
+        for a stop, the first warning for a warning-only row. It names how to
+        read the full record. The rendered review print and the returned
+        $issues table are both asserted; $issues is identical to the base. print.ledgr_sweep_results
         names $issues when any row failed or warned and wraps the hidden-column
         list.
       - >-
@@ -512,12 +541,17 @@ tickets:
       - >-
         The base label of a parameter pair is "c" plus the first 7 hex
         characters of its pair hash, the same in every grid. Only when two
-        pairs in one grid share a base label are those labels lengthened, to
-        the shortest unique hex prefix within that grid. Author-named grids
-        and named additions keep their names.
+        pairs in one grid share a base label, or a base label equals an
+        authored name in the same grid, is the generated label lengthened, to
+        the shortest hex prefix unique within that grid. The grid keeps which
+        labels are generated so ledgr_grid_add_baseline() and crossing can
+        re-resolve them. Author-named grids and named additions keep their
+        names; duplicate authored names still refuse.
       - >-
-        Witnesses: every generated route; a controlled shared-prefix case;
-        author-named and mixed grids. On fixed pairs, execution keys, seeds,
+        Witnesses: every generated route; a controlled shared-prefix case; an
+        authored baseline named with an existing generated label, added through
+        ledgr_grid_add_baseline(); duplicate authored names; author-named and
+        mixed grids. On fixed pairs, execution keys, seeds,
         selections, run IDs and session IDs equal the base; the stored grid
         binding carries the new labels and verifies on save and reopen.
     evidence: []
@@ -552,14 +586,20 @@ tickets:
     effort: "M"
     dependencies: ["T-A3", "T-B2", "T-C2", "T-D4", "T-E1"]
     scope: >-
-      Fresh installations of the pinned base and of the candidate on the
-      integrated tree after native cut 3. Evidence under dev/, not tests.
+      Three fresh installations: the pinned pre-native base (the T-A1
+      display and value oracle), a native-cut-3-only control (release after
+      native cut 3, without WS11a) and the candidate (native cut 3 plus
+      WS11a). Evidence under dev/, not tests.
     acceptance:
       - >-
-        Unchanged economics: matched public calls with fixed inputs on base and
-        candidate give identical stored identities (run, config, session and
-        grid hashes), fills, equity and selections. This is separate from
-        tools/debug-comparison.R, which compares debug off and on.
+        Unchanged economics: matched public calls with fixed inputs on the
+        native-only control and the candidate give identical snapshot roots,
+        run IDs, config hashes, session IDs and grid hashes, fills, equity and
+        selections; only the versions record and generated labels in the grid
+        binding differ, as specified. Against the pre-native base, compare
+        values and displays only, since native cut 3 changes snapshot roots and
+        the identities bound to them. Separate from tools/debug-comparison.R,
+        which compares debug off and on.
       - >-
         Read boundary: instrument the query boundary itself (connection opens
         and every DBI query on it) in addition to the Round 3 hooks, with a
@@ -567,13 +607,16 @@ tickets:
         an offline reprint makes no store entry; each focused read stays within
         its boundary; comparison construction and the session list issue no
         extra query; strategy calls are zero on every read; every read releases
-        its handle, shown by renaming the file afterwards. Live and reopened
-        paths both.
+        its handle, shown by renaming the file afterwards. Completion without a
+        counted row makes no snapshot proof and decodes no diagnostic;
+        inapplicable valuation opens no connection. Live and reopened paths
+        both, against the T-A1 base counts.
       - >-
         Recorded, not gated: cold and repeated time, memory, proofs and rows
         decoded against rows used per read; the overview's proof count; the
         eager comparison's build time and size on the Cut 55 1,000-candidate
-        workload. Overview cost beyond one proof routes to WS3 and WS9.
+        workload. Rows the overview decodes but does not use, and any cost
+        beyond one proof, route to WS3 and WS9 whatever the proof count.
       - >-
         Copied file without TTR: empty, unavailable and present preparation
         answers, the session list and every summary component read; md5
