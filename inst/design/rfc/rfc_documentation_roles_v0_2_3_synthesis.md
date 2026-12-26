@@ -8,6 +8,13 @@ contract. The release scope and the existing WS12/WS13 checks govern this work.
 [Scope freeze](../ledgr_roadmap.md#L101-L131) · [Revision 44](../ledgr_v0_2_3_spec_packet/macro_plan.md#L4043-L4056) ·
 [Revision 52](../ledgr_v0_2_3_spec_packet/macro_plan.md#L3912-L3917)
 
+**Stage 8 patches, 2026-12-26.** The [final review](rfc_documentation_roles_v0_2_3_final_review.md)
+returned PASS_AFTER_PATCHES. Its F1 and F4 patches are applied in place:
+- D2 and open question 3 now follow the single-session receipt of M7;
+- five citations are corrected.
+
+No decision changed. F2 and F3 patch the [maintainer decisions](rfc_documentation_roles_v0_2_3_maintainer_decisions.md).
+
 The design weighs [seed v1](rfc_documentation_roles_v0_2_3_seed.md), the [Type 2 response](rfc_documentation_roles_v0_2_3_response.md)
 and [brief](rfc_documentation_roles_v0_2_3_response_brief.md), the [Stage 4 dispositions](rfc_documentation_roles_v0_2_3_response_review.md#L23-L64),
 and [seed v2](rfc_documentation_roles_v0_2_3_seed_v2.md). Evidence comes from the
@@ -55,7 +62,7 @@ full site, maintainer cold read and independent handoff still need their schedul
   destinations for a missing buy (completion, explanation), warm-up (pulse and history at the
   cutoff), an incomplete run (completion, valuation) and an unavailable source (run list and
   info). The site adds cash, walk-forward and reproduction routes.
-  [Seed v2 routes](rfc_documentation_roles_v0_2_3_seed_v2.md#L109-L121) ·
+  [Seed v2 routes](rfc_documentation_roles_v0_2_3_seed_v2.md#L128-L138) ·
   [WS12 symptom review](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1864-L1886)
 
 ### D2. Run first in Quickstart and receive first in Experiment Store (Q1)
@@ -74,15 +81,18 @@ and timestamps on the candidate. [Maintainer direction](rfc_documentation_roles_
 README and the homepage state the supported scope in ordinary prose without a slogan. Show an
 outcome from the reopened demo, then link directly to Experiment Store's receiving procedure.
 The procedure starts with a closed compatible file supplied by a sender, makes a writable
-copy and uses discovery, verification and inspection. The article's later visible sender
-recipe creates the same fixture in a separate session for a reader working alone. The render
-and visible-code check stage that file through the documented recipe and pass only its copy to a
-fresh recipient session. Receipt itself uses the supplied file. No bundled database,
-mandatory download or demo API is needed. The probe reopened a renamed copy after removal of
-the original and recovered both outcomes with identical file bytes. The earlier read-only
+copy and uses discovery, verification and inspection. In the article's single R session, a
+visible sender recipe creates the same fixture. D4 governs how that recipe is placed and shown.
+The article then closes every handle, copies the file under a new name, deletes the original and
+reopens the copy to recover the same answers (M7). One sentence says a real recipient does this
+on their own machine. The article starts no second R process, and receipt reads only the copy.
+No bundled database, mandatory download or demo API is needed. The probe reopened a renamed copy
+after removal of the original and recovered both outcomes with identical file bytes. The Stage 8
+rerun repeated this inside one session ([single-session receipt](../../../dev/spikes/documentation_roles/final_review/receipt_one_session.txt)).
+The earlier read-only
 control raised `duckdb_error`, which supports making the writable copy explicit.
 [Revision 49](../ledgr_v0_2_3_spec_packet/macro_plan.md#L3947-L3955) ·
-[Receipt probe](../../../dev/spikes/documentation_roles/synthesis/probe.R#L18-L59) ·
+[Receipt probe](../../../dev/spikes/documentation_roles/synthesis/probe.R#L19-L67) ·
 [Read-only control](../../../dev/spikes/documentation_roles/response/evidence.csv#L22-L34)
 
 Experiment Store also teaches whole-file inventory and disclosure, including archived runs
@@ -108,7 +118,7 @@ writable copy to the owning cut. [Portability guarantees and limits](rfc_snapsho
   integrity refusal. Preparation records definitions. Motive, consultation and unrecorded
   factor values or predictions cannot be inferred. Snapshot proof establishes the bound inputs.
   [Reader classes](rfc_snapshot_portability_v0_2_3_synthesis.md#L175-L183) ·
-  [Preparation and identity](rfc_inspection_reporting_api_v0_2_3_synthesis.md#L138-L155) ·
+  [Feature identity source](rfc_inspection_reporting_api_v0_2_3_synthesis.md#L107-L115) ·
   [Preparation reader](rfc_inspection_reporting_api_v0_2_3_synthesis.md#L185-L192)
 - **Decision and cash.** Key explanation by instrument and decision time. Show the two risk
   targets, attempt time and outcome, fill quantity and price, and resulting position. Teach
@@ -144,7 +154,7 @@ then equivalent ledgr pipelines. Preserve the separate qualified-call example fo
 dependencies and source recovery. Keep one core help example independent of optional packages.
 Guard other examples with `@examplesIf` for each required package and use declared Suggests
 for optional teaching dependencies, including purrr at WS12. Route API gaps to their owners.
-[House rules](rfc_documentation_roles_v0_2_3_seed_v2.md#L31-L72) ·
+[House rules](rfc_documentation_roles_v0_2_3_seed_v2.md#L36-L78) ·
 [Advanced reproducibility teaching](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1952-L1957) ·
 [Current Suggests](../../../DESCRIPTION#L32-L52)
 
@@ -244,8 +254,8 @@ fresh setup. The helper is withdrawn. The independent receipt witness remains du
 3. Which existing checkout and candidate steps will receive the relocated assertions and
    generated Markdown checks? Default to checkout verification for excluded sources and
    candidate output checks for disclosure and freshness. A failing replacement retains the
-   old path or check. The cut also chooses the final fixture row keys and sender/recipient
-   invocation paths under D2, then executes them from the rendered instructions.
+   old path or check. The cut also chooses the final fixture row keys and the in-session copy
+   path under D2 and M7. WS13 executes the second-host handoff from the rendered instructions.
 
 ## Future obligations for the RFC pipeline
 
@@ -255,7 +265,7 @@ public API for binding, moving or rebinding an external source first requires it
 
 ## Speculative horizon
 
-Quarto reports, an explorer or thin evidence tool, real-market demo data and persistent demo
+Quarto reports, an explorer, follow-up inspection reads, real-market demo data and persistent demo
 caching stay outside this cut. [H137](../horizon.md#h137) · [H067](../horizon.md#h067) ·
 [H141](../horizon.md#h141) · [H131](../horizon.md#h131) · [Demo scope](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1913-L1916)
 

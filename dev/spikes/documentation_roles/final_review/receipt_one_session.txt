@@ -1,0 +1,14 @@
+ledgr loaded from: E:/ledgr-tmp/r2-docs/run1/archive/lib/ledgr version 0.3.0 
+live fills: 1463 
+files beside original after close: original.duckdb 
+unlink status: 0  original exists after unlink: FALSE 
+explanation columns: run_id, ts_utc, instrument_id, member, held, target_restricted, target_restriction_reason, target_restriction_reasons, feature_identity_json, intent_reason, quantity, target_before_risk, target_after_risk, execution_outcome, execution_reason, execution_reasons, resulting_position, mark_source, mark_age, completion_status, complete_performance 
+fill rows: 1463  insufficient_cash_count: 16 
+buy rows on 2018-01-29 for DEMO_02: 1  side: BUY  qty: 10  price: 65.5253658521718  DEMO_02 open 2018-01-29: 65.5253658521718 
+buy decision 2018-01-26 outcome: filled  target_before_risk: 10 
+weekday 2018-01-26: Friday  2018-01-29: Monday 
+missed: instrument DEMO_01  target_before_risk 10  quantity 0  outcome no_fill  reason insufficient_cash  resulting_position 0  completion DONE 
+live and reopened fills identical: TRUE 
+live and reopened explanation identical: TRUE 
+bytes unchanged after reads: TRUE 
+received removable after close: TRUE 

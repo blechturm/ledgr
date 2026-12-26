@@ -18,7 +18,9 @@ the synthesis lists to R2 and records that R2 supersedes them. Those passages ar
 - the WS12 Quickstart and reading-order text;
 - styleguide §12;
 - the R2 working map;
-- the Markdown-twin directions.
+- the Markdown-twin directions;
+- the R2 review question's `.Rbuildignore` exclusion check for `vignettes/articles/`
+  ([R2 README](README.md#L335-L336)), replaced by M6's installed-guide and `inst/doc` check.
 
 The playbook's twin regeneration and freshness steps are marked "replaced once the D5 output
 checks pass on the candidate". They are not removed before then.
@@ -29,7 +31,9 @@ first used.
 
 **M3 · Revision 53 spike retired.** Quickstart seals the bundled `ledgr_demo_bars` in one visible
 line, and the demo helper is withdrawn, so the [first-use demo spike](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-demo-project)
-has no question left. The copy-isolation part is covered by the Experiment Store checks under D5.
+has no question left. The copy-isolation part is covered by Experiment Store's
+separate write on a copy (D2) and WS13's source-isolation comparison
+([rehearsal](../ledgr_v0_2_3_spec_packet/macro_plan.md#L2076-L2078)).
 
 **M4 · Offline route (synthesis open question 1).** The certified source archive is attached to
 each GitHub release. README and `?ledgr` give one install command and state that ledgr compiles
@@ -80,7 +84,10 @@ Not applied. The seed author's assignment excludes edits to the macro plan, road
 >
 > The synthesis supersedes the WS12 Quickstart and reading-order passages, the R2 working map and
 > styleguide §12 where they say a recorded example is inspected before one is built. It also
-> supersedes the old article placements. Quickstart runs first; Experiment Store teaches receipt.
+> supersedes the old article placements. It also supersedes the R2 direction to exclude
+> `vignettes/articles/` with `.Rbuildignore`. Site-only sources stay in the source archive and are
+> checked as absent from installed guides and `inst/doc`. Quickstart runs first; Experiment Store
+> teaches receipt.
 >
 > The Markdown twin directions and playbook freshness steps are replaced once the synthesis D5
 > output checks pass on the candidate.

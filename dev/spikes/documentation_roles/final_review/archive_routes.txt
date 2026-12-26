@@ -1,0 +1,17 @@
+== archive lib exists: TRUE 
+installed doc html: 27 
+site-only in doc: FALSE 
+vignette index rows: 26 
+tarballs: ledgr_0.3.0.tar.gz 
+  articles/ sources in ledgr_0.3.0.tar.gz : ledgr/vignettes/articles/who-ledgr-is-for.qmd, ledgr/vignettes/articles/why-r.qmd 
+  inst/doc entries for site-only: FALSE 
+== novig lib exists: TRUE 
+installed doc html: 0 
+site-only in doc: FALSE 
+vignette index rows: 0 
+tarballs: ledgr_0.3.0.tar.gz 
+  articles/ sources in ledgr_0.3.0.tar.gz : ledgr/vignettes/articles/who-ledgr-is-for.qmd, ledgr/vignettes/articles/why-r.qmd 
+  inst/doc entries for site-only: FALSE 
+package help mentions build_vignettes or --build-vignettes: FALSE 
+package help mentions release archive/tarball: FALSE 
+src directory in archive tarball (compiled code): TRUE 
