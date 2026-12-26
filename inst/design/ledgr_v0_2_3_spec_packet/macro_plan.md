@@ -999,14 +999,17 @@ belong here.
   retained 5.90 MB against 4.27 MB. Price the roughly 90 MB temporary
   heap estimate separately. On the two-fold 1,000-pair example the
   process working set rose from 361.5 to 568.0 MB and private peak
-  from 383.0 to 601.7 MB. WS9a should start inside the training sweep.
-  The higher peak appeared before grid publication or any reopen.
+  from 383.0 to 601.7 MB. At Cut 55 close the maintainer accepted
+  this observation and assigned [the investigation](../../../dev/identity/native-boundary.md#session-peak-investigation)
+  to WS9a. Profile the training sweep after the candidate identity
+  callback. The increase preceded grid publication and reopening.
   Include cold cash digests and histories alongside points. Preserve
   all corruption checks.
   [H1](../../../dev/identity/native-boundary.md#h1-revision-3) passed all
   five limits. The extra staged copy is 11.10% of job commit on both
-  installations. Keep worker overlap, capacity and shared mappings on
-  the WS9b agenda. No transport change in this cut.
+  installations. The maintainer retained staged copies and assigned
+  the transport assessment to WS9b. Investigate worker overlap,
+  capacity and shared memory. No exception or change in thresholds.
 - **Cut 54 measurements.** [The paired observations](../../../dev/identity/qualification.md#end-to-end-observations)
   put 1,000-row save at 1.07 to 1.34 seconds and reopen at 0.30 to
   0.78 on a short synthetic sweep. WS3 and WS9 own realistic grid,
@@ -3880,7 +3883,8 @@ reproduce the run defect. A spike verdict cannot clear this blocker.
      Replace exposed parameter text under D15. Disclose changed
      identities and draws under the same master seed. Preserve replay at
      fixed execution seed and calendar. Close the blocker only after proof.
-   - Move remaining experiment evidence and results to typed records.
+   - Completed in [Cut 55](../../../dev/identity/native-boundary.md).
+     Move remaining experiment evidence and results to typed records.
      Apply the [accepted names](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#33-native-result-fields)
      and prove parity. Probe layouts before freezing them. Cover the
      [store gate](../../../R/store-gate.R#L14), pulse reconciliation,
@@ -4633,7 +4637,9 @@ and refresh evidence whose inputs changed.
   contract review, fault-campaign decisions and accepted reasons for
   remaining rule-17 findings.
 - **Identity and representation.** Retain the [PARAM-1](#param-1)
-  execution and reuse evidence from Cut 54. Complete [revision 56](#revision-56).
+  execution and reuse evidence from Cut 54 and [Cut 55 experiment
+  evidence](../../../dev/identity/native-boundary.md). Complete the
+  sealed snapshot work in [revision 56](#revision-56).
   Verify typed research results and selective reads on a closed copy.
   Verify removal of JSON and the direct `yyjsonr` dependency.
   Refresh affected performance evidence.

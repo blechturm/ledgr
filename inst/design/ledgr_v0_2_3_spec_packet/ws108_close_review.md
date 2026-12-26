@@ -40,5 +40,11 @@ finding or required correction. The per-slot grid hash stays with WS9.
 Fresh Opus at high effort confirmed the two orders, the first training
 sweep interval after its identity callback, and the positive and negative
 copied-read controls. No further correction. Codex accepts both reviews
-and the qualification work under delegation. The maintainer retains
-the transport decision and final cut acceptance.
+and the qualification work under delegation.
+
+## Maintainer disposition
+
+The maintainer accepted Cut 55 on 2026-12-22. WS9a will investigate
+the training sweep peak. Retain staged copies and investigate transport
+under WS9b. [Both follow-ups](macro_plan.md#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc)
+are recorded. All five H1 limits passed without exception.

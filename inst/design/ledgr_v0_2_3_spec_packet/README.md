@@ -132,7 +132,7 @@ walk-forward selection, fallback and promotion. [WS101 evidence](../../../dev/id
 covers the first boundary. The maintainer accepted the [review](ws101_close_review.md)
 and one two-worker memory exception. WS9b owns follow-up.
 
-[Cut 55 revision 2](tickets.yml) opens the second native boundary.
+[Cut 55 revision 2](tickets.yml) closed the second native boundary.
 [Inspection D3](../rfc/rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation)
 and the [cost investigation](../../../dev/spikes/inspection_cost/README.md)
 inform the cut. It addresses [three independent findings](cut_review_55.md)
@@ -141,6 +141,11 @@ Independent focused review passed. The maintainer accepted the review
 framing, responses and revision 2 on 2026-12-22. The maintainer
 accepted WS102 after [independent review](ws102_close_review.md) and
 delegated intermediate acceptance through the remainder of this cut.
+The maintainer accepted Cut 55 after the [WS108 review](ws108_close_review.md).
+[Qualification](../../../dev/identity/native-boundary.md) covers the typed
+experiment records, selective reads and portable grids. All five H1 limits
+passed. WS9a owns the training sweep memory investigation and WS9b owns
+worker transport. The sealed snapshot boundary remains open.
 
 ## Start here
 

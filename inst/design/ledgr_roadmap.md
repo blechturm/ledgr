@@ -164,8 +164,10 @@ also reproduced incorrect results under automatic run IDs, with reused
 custom indicator features and in walk-forward evaluation.
 [Cut 54 verification](../../dev/identity/qualification.md) records the first
 repair, its storage costs and the accepted two-worker memory exception.
-WS9b retains the worker follow-up. The remaining experiment and snapshot
-boundaries still apply.
+[Cut 55 verification](../../dev/identity/native-boundary.md) covers typed
+experiment evidence and portable session grids. All five H1 limits passed.
+WS9a will investigate training sweep memory and WS9b will assess worker
+transport. The sealed snapshot boundary and dependency removal remain open.
 
 **Maintainer decision, 2026-12-22.** Remove JSON from ordinary research
 data, public R results and execution paths in v0.3.0. Use typed DuckDB
@@ -300,12 +302,12 @@ read cash and exposure via `ledgr_results(bt, "reconciliation")` without
 expanding every decision. The trace keeps its sequence links. Native
 explanations gain attempt time and the source of their feature evidence.
 [Native cut 2](rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids)
-will store one effective grid per walk-forward session. A recipient can
+delivered one effective grid per walk-forward session in Cut 55. A recipient can
 use `ledgr_walk_forward_grid(snapshot, session_id)` to inspect every admitted candidate, including those
 never selected. [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-inspection-reporting)
 will teach the reads and what a copy discloses. WS13 verifies the handoff.
 [Quarto reports](horizon.md#h137) and a [read-only Shiny explorer](horizon.md#h067)
-remain future consumers. Current exports and stored evidence remain unchanged.
+remain future consumers.
 
 - Use the [Research Strategy UX Brief](ledgr_v0_2_2_spec_packet/research_strategy_ux_brief.md)
   as design input, not as a wholesale accepted API. Reconcile its goals with

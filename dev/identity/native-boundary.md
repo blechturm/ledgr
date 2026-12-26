@@ -337,5 +337,7 @@ visible. Native cut 3 owns sealed inputs, D11, the rule 5 successor
 and final JSON removal. WS11a owns comparison, summary and display,
 session discovery, preparation and role-specific assumption disclosure.
 WS11b owns overlap. WS12 and WS13 teach and verify the sharing workflow.
-WS3 and WS9 own integrated measurement. Cut acceptance remains with the
-maintainer.
+WS3 and WS9 own integrated measurement. The maintainer accepted Cut 55
+on 2026-12-22 and assigned the training sweep peak to WS9a. Retain
+staged copies and investigate transport under WS9b. All five H1 limits
+passed without exception.

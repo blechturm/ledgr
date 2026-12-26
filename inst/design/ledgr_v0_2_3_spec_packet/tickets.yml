@@ -11801,7 +11801,7 @@ cuts:
   - id: 55
     name: "Reopen native experiment evidence and inspect a portable session"
     cut: "2026-12-22"
-    status: "in_progress"
+    status: "closed"
     revision: "2 against df69f65b on release/v0.3.0"
     cut_review: >-
       Round 1, fresh independent Codex [CHANGES_REQUIRED](cut_review_55.md).
@@ -11902,16 +11902,22 @@ cuts:
       standing brief. Codex checks the framing, findings and evidence after
       fresh independent Claude CLI review, records acceptance and commits
       each passing workstream locally. Escalate new design choices, any
-      proposed relaxation and a third correction. The maintainer retains
-      final cut acceptance. No push.
-    close_review: >-
-      All workstreams verified. Awaiting maintainer acceptance. The
-      [installed comparison](../../../dev/identity/native-boundary.md#session-peak-investigation)
-      locates the walk-forward peak increase inside the training sweep.
-      WS9a owns profiling. [H1](../../../dev/identity/native-boundary.md#h1-revision-3)
-      passed all five limits. Refer the separate 11.10% extra worker copy
-      to the maintainer under contract-verification-release-gates.
-      Recommend retaining staged copies with WS9b assessment.
+      proposed relaxation and a third correction. The maintainer reserved
+      final acceptance and push authorization until close.
+    closeout: >-
+      The maintainer accepted Cut 55 on 2026-12-22 following the
+      [WS108 review and focused confirmation](ws108_close_review.md).
+      All twelve tickets complete. [Qualification](../../../dev/identity/native-boundary.md)
+      covers schema 134, execution identity 9, codec 3, typed experiment
+      results and complete portable session grids. Sealed identity stays
+      at rule 5. Native cut 3 retains snapshot evidence and JSON removal.
+    resource_decision: >-
+      The maintainer accepted the [walk-forward observation](../../../dev/identity/native-boundary.md#session-peak-investigation)
+      and assigned the training sweep increase to [WS9a](macro_plan.md#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc).
+      [H1](../../../dev/identity/native-boundary.md#h1-revision-3) passed
+      all five limits without exception. Retain staged copies. The extra
+      copy reached 11.10% of job commit on both arms. WS9b will investigate
+      worker transport and shared memory. The 10% referral rule stands.
     review_accounting: >-
       Sixteen independent verdicts over twelve completed tickets (1.333,
       measured only). Two Codex cut reviews and 2, 2, 2, 3, 2, 1 and 2
@@ -11921,7 +11927,8 @@ cuts:
       audits. Type 2 changed the exact-tie qualification rule and settled
       D4 complete score sets. The maintainer decided ties, required fields,
       accepted the revision and WS102, delegated intermediate acceptance
-      and decided D4. Final acceptance and transport still pending.
+      and decided D4. At final acceptance the maintainer assigned the
+      memory investigation to WS9a and transport assessment to WS9b.
     release_impact: >-
       Update the [contract map](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#8-contracts-to-amend-on-implementation),
       native Section 8, classed conditions, public help, tests, examples
@@ -13835,7 +13842,7 @@ workstreams:
       [Type 1 close review](ws108_close_review.md) PASS and focused confirmation
       PASS by fresh Claude CLI Opus at high effort after Fable reached its limit.
       Codex accepted the framing, findings and WS108 under delegation.
-      The maintainer retains transport disposition and final cut acceptance.
+      The maintainer accepted the cut and both resource dispositions at close.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
