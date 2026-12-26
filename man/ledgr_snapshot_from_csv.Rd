@@ -60,6 +60,10 @@ zeros and a snapshot's identity depends on the data rather than on a
 reader's column-type inference. A bars CSV and the equivalent \code{data.frame}
 seal to the same snapshot hash.
 
+Use separate optional text columns for \code{provider}, \code{exchange_short_name},
+\code{instrument_id_policy}, \code{source_priority} and \code{source_text}. For example,
+move a provider name from a metadata record into \code{provider} and a
+verbatim note into \code{source_text}. Remove the encoded column.
 The instruments CSV must contain \code{instrument_id}. \code{symbol}, \code{currency},
 \code{asset_class}, \code{multiplier}, and \code{tick_size} are optional and default to the
 instrument id, \code{"USD"}, \code{"EQUITY"}, \code{1}, and \code{0.01}. Every instrument the

@@ -14,7 +14,7 @@ test_that("Tier 1 and explicit Tier 2 replacements execute after a captured valu
   # LDG-3377 S4. Keep both quantities and make the former hidden input explicit.
   expect_error(ledgr::ledgr_experiment(snapshot, captured, opening = ledgr::ledgr_opening(1000),
     cost_model = ledgr::ledgr_cost_zero()), "quantity", class = "ledgr_strategy_tier3")
-  tier2 <- function(ctx, params) c(AAA = yyjsonr::read_json_str(params$quantity))
+  tier2 <- function(ctx, params) c(AAA = tibble::tibble(q = as.numeric(params$quantity))$q)
   expect_identical(ledgr::ledgr_strategy_preflight(tier2)$tier, "tier_2")
   for (strategy in list(tier1, tier2)) {
     exp <- ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(1000),

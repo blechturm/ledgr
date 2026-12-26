@@ -99,7 +99,7 @@ today; this article is about why R suits that direction. The current
 package imports are:
 
 ``` text
-collapse, codetools, DBI, digest, duckdb, rlang, tibble, yyjsonr
+collapse, codetools, DBI, digest, duckdb, rlang, tibble
 ```
 
 That is a modest runtime footprint for a research framework. DuckDB is

@@ -83,9 +83,9 @@ test_that("quantity steps enter execution identity only through the effective fr
     expect_identical(hash(same), hash(whole))
   }
   stepped <- config(quantity_step = c(BBB = 1e-7, AAA = 1e-5))
-  # contracts.md#contract-json-durable-bytes: the stored member's canonical bytes.
-  expect_match(as.character(ledgr:::canonical_json(unclass(stepped))),
-    "\"sizing\":{\"quantity_step\":{\"digits\":[5,7],\"instrument_ids\":[\"AAA\",\"BBB\"],\"rule_version\":1}}", fixed = TRUE)
+  expect_identical(stepped$sizing$quantity_step$digits, c(5L, 7L))
+  expect_identical(stepped$sizing$quantity_step$instrument_ids, c("AAA", "BBB"))
+  expect_identical(stepped$sizing$quantity_step$rule_version, 1L)
   expect_identical(hash(config(quantity_step = c(AAA = 1e-5, BBB = 1e-7))), hash(stepped))
   others <- c(hash(whole), hash(stepped), hash(config(quantity_step = c(AAA = 1e-4, BBB = 1e-7))),
     hash(config(quantity_step = c(AAA = 1e-5))))

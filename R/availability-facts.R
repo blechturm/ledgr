@@ -19,6 +19,14 @@ ledgr_fact_schema_version <- 2L
 #' dates resolve to session open. POSIXct values remain exact.
 #'
 #' @param df A data frame containing one fact row per assertion. See Details.
+#' @param source_metadata Optional data frame of shared evidence for one
+#'   family and scope. Supply a unique nonblank character `source_metadata_id`
+#'   per record and reference each record from a row or set in that scope.
+#'   Optional character fields are `canonical_build_id`, `adapter_policy_version`,
+#'   `translation_policy_version`, `source_membership_policy_version`,
+#'   `source_lifecycle_policy_version`, `source_lineage_hash`,
+#'   `knowledge_policy` and `representation_limit`. `availability_lag_days`
+#'   takes nonnegative integers.
 #' @param universe_id A non-empty identifier for the membership universe.
 #' @param complete Logical scalar or one value per input row. Complete
 #'   membership snapshots establish omitted instruments as non-members;
@@ -30,6 +38,16 @@ ledgr_fact_schema_version <- 2L
 #' @param ... Fact-family objects returned by these constructors.
 #'
 #' @details
+#' Use `source` to name the feed, `source_text` for a verbatim note and
+#' `source_metadata_id` for a shared record. Empty text differs from missing.
+#' These fields are sealed. They do not prove the provider's claims.
+#' Membership snapshots keep `set_source_text` and `set_source_metadata_id`
+#' on the set. Repeat the same set values on every member row. With a
+#' `members` list-column, supply aligned character vectors for member notes
+#' and links. Member notes never fill set fields. Contradictory statements
+#' about one set or member refuse at construction. For Date inputs inspect
+#' `civil_time` to see the original date and resolved clock.
+#'
 #' Membership intervals require `instrument_id`, `effective_from`, and
 #' `member`; `effective_to` and `knowledge_time` are optional. Membership
 #' snapshots require `effective_from` plus either row-wise `instrument_id` or
@@ -828,8 +846,13 @@ ledgr_facts_sessions <- function(df,
 #'   rows. It is required with evidenced knowledge.
 #' @param overrides Optional complete replacement rows with `session_date`,
 #'   `status`, `session_open`, and `session_close`.
-#' @param provenance Optional named list recorded in hashed family metadata and
-#'   row provenance. Evidenced schedules require a non-empty `source` member.
+#' @param source Schedule source. Required for evidenced schedules.
+#'   Defaults to `"qlcal"` for assumed knowledge.
+#' @param source_text Optional verbatim character note.
+#' @param source_metadata_id Optional character key into `source_metadata`.
+#' @param source_metadata Shared records as in [ledgr_facts()]. Overrides
+#'   inherit omitted source fields. An explicit missing note or link clears
+#'   that field for the date. Use blank or missing times for closures.
 #'
 #' @return A `ledgr_facts_sessions` fact-family object whose materialized rows
 #'   no longer depend on qlcal.

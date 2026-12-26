@@ -15,7 +15,10 @@ ledgr_facts_sessions_qlcal(
   knowledge = c("assume_effective", "evidenced"),
   knowledge_time = NULL,
   overrides = NULL,
-  provenance = NULL
+  source = NULL,
+  source_text = NA_character_,
+  source_metadata_id = NA_character_,
+  source_metadata = NULL
 )
 }
 \arguments{
@@ -39,8 +42,16 @@ rows. It is required with evidenced knowledge.}
 \item{overrides}{Optional complete replacement rows with \code{session_date},
 \code{status}, \code{session_open}, and \code{session_close}.}
 
-\item{provenance}{Optional named list recorded in hashed family metadata and
-row provenance. Evidenced schedules require a non-empty \code{source} member.}
+\item{source}{Schedule source. Required for evidenced schedules.
+Defaults to \code{"qlcal"} for assumed knowledge.}
+
+\item{source_text}{Optional verbatim character note.}
+
+\item{source_metadata_id}{Optional character key into \code{source_metadata}.}
+
+\item{source_metadata}{Shared records as in \code{\link[=ledgr_facts]{ledgr_facts()}}. Overrides
+inherit omitted source fields. An explicit missing note or link clears
+that field for the date. Use blank or missing times for closures.}
 }
 \value{
 A \code{ledgr_facts_sessions} fact-family object whose materialized rows

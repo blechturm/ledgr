@@ -11,7 +11,8 @@
 #'
 #' @param snapshot A sealed `ledgr_snapshot` object.
 #' @return A tibble with quarantine identifiers, supplied identifiers and
-#'   timestamps, reasons, original row JSON, provenance JSON, and
+#'   timestamps, reasons, `source`, `original_row` (a list-column of named
+#'   records preserving the submitted values, types and column order), and
 #'   `disposition` (`"excluded"` for a quarantined row, `"sealed_not_a_pulse"`
 #'   for an off-session bar). A snapshot
 #'   with no quarantined observations returns a zero-row tibble with the same

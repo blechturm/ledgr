@@ -49,7 +49,7 @@ common columns identify the event and execution terms; \code{cash_delta} and
 identify non-fill postings; and the remaining columns hold typed
 corporate-action and disposition evidence. Fields that do not apply to an
 event kind are typed missing values. The table is the direct \verb{SELECT *}
-ledger surface and contains no JSON accounting envelope.
+ledger surface. Amounts and quantities are typed columns.
 
 \code{ledgr_results()} does not support \code{what = "metrics"}. Metrics are derived
 from the public result tables; use \code{summary(bt)} for printed interpretation

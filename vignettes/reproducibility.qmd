@@ -483,7 +483,7 @@ repaired <- ledgr_experiment(
 
 You can also define a small helper inside the strategy. Keep scalar
 configuration in `params` and qualify package calls. Parameters must be
-JSON-safe values. Functions belong in the strategy or its helper list.
+supported native data values. Functions belong in the strategy or its helper list.
 
 ```{r}
 #| label: tier-3-repair

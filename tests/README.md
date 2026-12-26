@@ -53,7 +53,7 @@ before pushing. This is local iteration guidance only.
   the message detail the contract requires. Do not compare `%.17g` text or
   `.rda` metadata.
 - **Literal bytes only where contracted:** native parameter identity,
-  durable canonical JSON and snapshot identity
+  durable native identity and snapshot identity
   (`contract-native-parameter-identity`, `contract-json-durable-bytes`,
   `contract-snapshot-identity-and-verification`). No incidental serialization
   or closure-source hashes; check identity sensitivity through results.

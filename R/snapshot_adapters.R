@@ -6,7 +6,11 @@
 #' @param bars_df data.frame with required columns: ts_utc, instrument_id,
 #'   open, high, low, close. Optional: volume. Extra columns are ignored; only
 #'   canonical bar columns are persisted and hashed.
-#' @param instruments_df Optional data.frame with instrument metadata.
+#' @param instruments_df Optional data frame with instrument metadata.
+#'   Optional `provider`, `exchange_short_name`, `instrument_id_policy`,
+#'   `source_priority` and `source_text` are character columns. Put a
+#'   verbatim provider note in `source_text`. ledgr never interprets it.
+#'   Encoded `meta_json`, `metadata` and nested provenance are refused.
 #' @param facts Optional point-in-time facts created by [ledgr_facts()].
 #' @param invalid_observations Either `"error"` (the default) or the explicit
 #'   `"quarantine"` acknowledgement. Quarantine requires declared sessions in
@@ -421,6 +425,10 @@ ledgr_snapshot_from_df <- function(bars_df,
 #' reader's column-type inference. A bars CSV and the equivalent `data.frame`
 #' seal to the same snapshot hash.
 #'
+#' Use separate optional text columns for `provider`, `exchange_short_name`,
+#' `instrument_id_policy`, `source_priority` and `source_text`. For example,
+#' move a provider name from a metadata record into `provider` and a
+#' verbatim note into `source_text`. Remove the encoded column.
 #' The instruments CSV must contain `instrument_id`. `symbol`, `currency`,
 #' `asset_class`, `multiplier`, and `tick_size` are optional and default to the
 #' instrument id, `"USD"`, `"EQUITY"`, `1`, and `0.01`. Every instrument the

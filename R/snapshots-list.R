@@ -10,7 +10,7 @@
 #'   `ledgr_snapshot_info(snapshot)` for a single snapshot handle.
 #' @param status Optional status filter (NULL for all, or one/more of
 #'   `CREATED`, `SEALED`, `FAILED`).
-#' @return A tibble with snapshot metadata and counts.
+#' @return A tibble with live counts and a `metadata` list-column of named records.
 #' @details
 #' Errors:
 #' - `ledgr_invalid_con` if `con` is not a valid DBI connection.

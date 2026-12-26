@@ -574,7 +574,7 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
         hd_all_explicit[[i]] <<- TRUE
         loop_add_decisions(seq_along(sq), i, sq, tq, pos_start, v2$fields)
         if (any(!is.finite(c(cash, batch$expected_final_cash, recorded)))) {
-          rlang::abort("canonical_json() does not allow non-finite numeric values in config (Inf/-Inf/NaN).", class = "ledgr_config_non_finite")
+          rlang::abort("Fold accounting requires finite numeric values (no Inf, -Inf or NaN).", class = "ledgr_config_non_finite")
         }
         hd_recon[i, c(2L, 6L, 5L)] <<- c(cash, batch$expected_final_cash, recorded)
         hd_stop_detail[[i]] <<- TRUE

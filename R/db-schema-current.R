@@ -708,25 +708,3 @@ ledgr_schema_catalogue_difference <- function(expected, actual) {
     extra = actual_rows[is.na(match(actual_key, expected_key)), , drop = FALSE]
   )
 }
-
-ledgr_schema_catalogue_digest <- function(catalogue) {
-  rows <- ledgr_schema_catalogue_rows(catalogue)
-  dimensions <- c("table", "column", "constraint", "index")
-  data.frame(
-    dimension = dimensions,
-    rows = vapply(
-      dimensions,
-      function(dimension) sum(rows$dimension == dimension),
-      integer(1)
-    ),
-    sha256 = vapply(dimensions, function(dimension) {
-      payload <- rows[rows$dimension == dimension, , drop = FALSE]
-      digest::digest(
-        ledgr_json_write_canonical_ndjson(payload),
-        algo = "sha256",
-        serialize = FALSE
-      )
-    }, character(1)),
-    stringsAsFactors = FALSE
-  )
-}

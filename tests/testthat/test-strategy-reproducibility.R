@@ -64,16 +64,16 @@ test_that("the preflight result has its contracted fields, and ledgr's exported 
 
 test_that("outside packages require versions, captures refuse and signals inherit the inner tier", {
   qualified <- ledgr::ledgr_strategy_preflight(function(ctx, params) {
-    yyjsonr::write_json_str(list(a = 1))
+    digest::digest(list(a = 1))
     ctx$flat()
   })
   expect_identical(qualified$tier, "tier_2")
   expect_true(qualified$allowed)
-  expect_identical(qualified$package_dependencies, "yyjsonr")
-  expect_identical(qualified$qualified_package_dependencies, "yyjsonr")
-  expect_identical(qualified$worker_dependencies$require_namespace, "yyjsonr")
+  expect_identical(qualified$package_dependencies, "digest")
+  expect_identical(qualified$qualified_package_dependencies, "digest")
+  expect_identical(qualified$worker_dependencies$require_namespace, "digest")
   expect_false("attached_package_dependencies" %in% names(qualified))
-  expect_identical(qualified$requirements$yyjsonr, as.character(getNamespaceVersion("yyjsonr")))
+  expect_identical(qualified$requirements$digest, as.character(getNamespaceVersion("digest")))
 
   threshold <- 100
   captured <- ledgr::ledgr_strategy_preflight(function(ctx, params) ctx$flat() + (threshold > 0))

@@ -231,7 +231,7 @@ test_that("without trust the stored source is returned as text, unparsed, with t
   expect_error(ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat() + 0 * extra,
     opening = ledgr::ledgr_opening(cash = 10000), cost_model = ledgr::ledgr_cost_zero()),
     "extra", class = "ledgr_strategy_tier3")
-  tier2 <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat() + 0 * yyjsonr::read_json_str("1"),
+  tier2 <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat() + 0 * tibble::tibble(q = 1)$q,
                                    opening = ledgr::ledgr_opening(cash = 10000), cost_model = ledgr::ledgr_cost_zero())
   close(ledgr::ledgr_run(tier2, run_id = "extract-tier-2"))
   warned <- ledgr::ledgr_run_strategy(snapshot, "extract-tier-2", trust = FALSE)
@@ -368,14 +368,14 @@ test_that("the admitted function retains exact literal types and only loses sour
 test_that("qualified requirements use loaded versions, while providers are sorted and isolated", {
   prepare <- ledgr:::ledgr_strategy_prepare_definition
   result <- prepare(function(ctx, params) {
-    yyjsonr::write_json_str(list(a = 1))
+    digest::digest(list(a = 1))
     median(c(1, 2)) + head(1:3, 1)
   })
-  expect_identical(result$requirements, list(yyjsonr = unname(as.character(getNamespaceVersion("yyjsonr")))))
+  expect_identical(result$requirements, list(digest = unname(as.character(getNamespaceVersion("digest")))))
   expect_identical(result$providers, list(head = "utils", median = "stats"))
   expect_identical(result$fn(NULL, NULL), 2.5)
   expect_identical(prepare(result$fn, recorded = result$providers)$providers, result$providers)
-  expect_error(ledgr:::ledgr_strategy_requirements("yyjsonr", list(yyjsonr = "0.0.0")),
+  expect_error(ledgr:::ledgr_strategy_requirements("digest", list(digest = "0.0.0")),
                class = "ledgr_strategy_version_mismatch")
   expect_error(prepare(function(ctx, params) ledgrMissingResearchPackage::pick()),
                class = "ledgr_strategy_version_mismatch")

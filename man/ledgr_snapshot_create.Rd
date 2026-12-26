@@ -11,7 +11,15 @@ ledgr_snapshot_create(con, snapshot_id = NULL, meta = NULL)
 
 \item{snapshot_id}{Optional snapshot identifier.}
 
-\item{meta}{Optional JSON-safe metadata list (stored as canonical JSON).}
+\item{meta}{Optional named list of descriptive notes, outside the content
+hash. Supply plain vectors, factors, Date, UTC POSIXct or lists.
+Use a named list of columns for a data frame or matrix, integer values
+for bytes and an ordinary factor with explicit levels for ordered data.
+Bounds are 16 nested lists below the root, 65,536 nodes, 16,777,216
+leaf elements and as many factor levels. Counts accept whole numbers,
+times require UTC instants and \code{price_basis} requires a supported label.
+A missing reserved value stays typed until seal fills defaults.
+See \code{\link[=ledgr_snapshot_info]{ledgr_snapshot_info()}} for actual counts.}
 }
 \value{
 The snapshot_id (character(1)).

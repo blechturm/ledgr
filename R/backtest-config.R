@@ -441,8 +441,7 @@ print.ledgr_config <- function(x, ...) {
 # Normalize the carried part of a walk-forward opening (LDG-3064). It holds
 # only economic state: FIFO lots, corporate-action rows bound but settled
 # later (cash entitlements, dispositions and quantity effects) and frozen
-# holdings. JSON round trips may turn vectors into lists, so every
-# field is coerced to its atomic type.
+# holdings. Restore each economic field to its declared atomic type.
 ledgr_opening_carried_normalize <- function(carried) {
   if (is.null(carried)) {
     return(list(lots = NULL, pending = NULL, frozen = character(), position_facts = NULL))

@@ -224,7 +224,7 @@ dependencies[order(tolower(dependencies), method = "radix")]
 ```
 
     [1] "collapse" "DBI"      "digest"   "duckdb"   "ledgr"    "R"        "tibble"
-    [8] "TTR"      "yyjsonr"
+    [8] "TTR"
 
 Printing the record escapes terminal controls. Avoid writing raw source
 text from another researcher directly to your console. The field names
@@ -565,7 +565,7 @@ repaired <- ledgr_experiment(
 
 You can also define a small helper inside the strategy. Keep scalar
 configuration in `params` and qualify package calls. Parameters must be
-JSON-safe values. Functions belong in the strategy or its helper list.
+supported native data values. Functions belong in the strategy or its helper list.
 
 ``` r
 repaired_strategy <- function(ctx, params) {

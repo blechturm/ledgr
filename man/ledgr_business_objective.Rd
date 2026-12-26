@@ -11,7 +11,7 @@ ledgr_business_objective(...)
 }
 \value{
 A \code{ledgr_business_objective} object with ordered \code{criteria},
-canonical \code{plan_json}, and \code{business_objective_hash} fields.
+canonical \code{plan}, and \code{business_objective_hash} fields.
 }
 \description{
 \code{ledgr_business_objective()} composes one or more ledgr-owned criterion

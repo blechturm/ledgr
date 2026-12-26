@@ -1,5 +1,18 @@
 # ledgr 0.3.0
 
+## Rebuild snapshots and experiment stores
+
+- Schema 135 and snapshot rule 6 replace the remaining encoded fields with
+  native records and typed source evidence. Recreate stores from source.
+  Snapshot roots and dependent identifiers change even on unchanged prices.
+  The package no longer imports `yyjsonr`.
+- Providers can share evidence through `source_metadata`. Keep membership
+  set and member evidence separate. Read retained submissions from
+  `ledgr_snapshot_quarantine(snapshot)$original_row`.
+- Actions due together now post in economic order. A change of order can
+  change cash rounding, a threshold decision and subsequent trades. Compare
+  event sequences before attributing a change to strategy behavior.
+
 ## Sweeps and walk-forward training
 
 - Sweeps now assemble candidate results in one table at the end of each
@@ -56,7 +69,7 @@
 - MACD now needs `max(nFast, nSlow) + nSig - 1` bars in either order.
   Rebuild resolved definitions after a TTR version change. DPO, SAR and
   ZigZag are refused because they can use future information.
-- Rebuild older stores and recompute saved feature payloads. Format 134
+- Rebuild older stores and recompute saved feature payloads. Format 135
   includes typed parameter storage and retains each prepared run feature's
   classification for later inspection.
 - `ledgr_db_init()` initializes only an empty database. It now also
@@ -90,7 +103,7 @@
 - Config hashes, derived run IDs, walk-forward session IDs, generated
   candidate labels and bundle feature IDs can change. Use stable aliases
   in strategy code. Regenerate grids and precomputed features. Rebuild
-  pre-CRAN experiment stores. This change preserves sealed snapshot hashes.
+  pre-CRAN experiment stores. Snapshot roots also change under rule 6.
 - Read `params` and `feature_params` as R lists or list-columns. A
   length-one feature argument used only by ledgr constructors loses its
   incidental name. Values supplied to research code keep their names.
@@ -141,11 +154,11 @@
 - Explicit state reconstruction now verifies the complete snapshot on every
   call and repairs equity atomically. It refuses active or aborted caller
   transactions. The seal does not authenticate the ledger or results.
-- This release uses store schema 134 and saved-sweep format 10. Rebuild
+- This release uses store schema 135 and saved-sweep format 10. Rebuild
   older stores from their inputs. Each open checks named, typed version
   bindings. Rebuild errors list differing names and no longer carry
-  `recorded_fingerprint` text. There is no migration. Snapshot hashes
-  are unchanged. Strategy identity now includes the helpers a strategy uses.
+  `recorded_fingerprint` text. There is no migration. Strategy identity now includes
+  the helpers a strategy uses.
 
 ## Dividend cash and ledger replay
 
@@ -233,13 +246,13 @@
 
 ## Snapshot verification
 
-- Snapshot hash rule 5 computes the bar and ordinary fact hashes inside
+- Snapshot hash rule 6 computes the bar and ordinary fact hashes inside
   DuckDB, keeping full-snapshot verification and the existing process-local
   proof. It does not change trading inputs or override DuckDB threads.
-  Store schema 128 requires rebuilding older stores from their sources;
+  Store schema 135 requires rebuilding older stores from their sources;
   there is no migration or alternate encoder. Snapshot roots and identities
   that depend on them change. A DuckDB encoder that does not match the
-  rule-5 byte pins refuses with `ledgr_snapshot_hash_engine_incompatible`.
+  rule-6 byte pins refuses with `ledgr_snapshot_hash_engine_incompatible`.
 
 ## One fold engine
 

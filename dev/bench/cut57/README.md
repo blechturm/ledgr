@@ -279,3 +279,35 @@ The resulting cash was 0x1.2147ae147ae14p+0 instead of
 order. Cash refusal reports AAA then BBB. Negative zero precedes positive
 zero. Both clocks, scalar replay and sweep agree within the candidate.
 The unmodified controls remain the cross-version reference.
+
+## WS112 handoffs
+
+Use Rscript --vanilla with an installed candidate. For [no-codec.R](no-codec.R)
+set both R_LIBS and R_LIBS_USER to a fresh library containing ledgr and
+only its recursive Depends, Imports and LinkingTo packages, with no site
+library. The namespace and live DuckDB catalogue passed, including a real
+seal and verified reopen (46 tables, 737 columns, no yyjsonr available).
+A source scan of R, src, NAMESPACE and DESCRIPTION found only refusal
+names and their documentation. Installed debug-on identity, native
+evidence, catalogue, provenance, strategy and codebase topics passed.
+The first source-loaded pass refused the two-worker test for mismatched
+code. Repeating with one fixed installation on both sides passed.
+
+Run [companions.R](companions.R) with the parent directory of the three
+companion sources at d51ebe6332a66457d9a28cce145644a529313b6a and the
+matching Sharadar package installed. All adaptations exist only in the
+test environments. No source patches, network, provider data or changed
+pins. The synthetic fixture supplies its own ACTIONTYPES pin. The build
+produced three scoped dictionaries. The alternate membership boundary
+matched UTC before removal. Lifetime and NYSE calendar clocks passed.
+The typed dividend audit read the family and row clocks, reasons, amounts,
+vintages and tiers for eight actions including five refusals. Two universe
+IDs matched. FMP preserved four text fields and three flat equity rows.
+
+**External release prerequisite.** The Sharadar owner must update both
+translators, build and dividend projection, and replace the dividend-build
+audit's parsing with typed reads. The FMP owner must project the four
+instrument fields directly. Refresh and coordinate compatible versions
+before using these paths with schema 135. Universe needs no writer change.
+The synthetic handoff cannot certify the deployed companions or replace
+the private refresh.

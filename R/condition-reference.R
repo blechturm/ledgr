@@ -53,7 +53,7 @@
 #' `ledgr_snapshot_hash_invalid_timestamp` is raised when snapshot hashing sees
 #' an infinite UTC timestamp or date, or a fractional timestamp second.
 #' `ledgr_snapshot_hash_engine_incompatible` means the installed DuckDB
-#' encoder differs from the byte pins for rule 5. No snapshot proof or
+#' encoder differs from the byte pins for rule 6. No snapshot proof or
 #' new root is written and no fallback encoder is used.
 #'
 #' `ledgr_snapshot_hash_rule_unsupported` is raised when a snapshot does not
@@ -376,7 +376,7 @@
 #' duplicate criterion ids.
 #'
 #' `ledgr_business_objective_hash_mismatch` is raised when an objective's
-#' canonical plan JSON or hash does not match its criterion steps.
+#' stored plan or hash does not match its criterion steps.
 #'
 #' `ledgr_invalid_objective_criterion` is raised when a criterion is unclassed,
 #' malformed, or has invalid parameters. `ledgr_unknown_objective_criterion`
@@ -708,12 +708,9 @@
 #'   invalid input boundary.
 #' - `ledgr_compiled_spot_fifo_unavailable` reports the compiled spot fifo
 #'   unavailable boundary.
-#' - `ledgr_config_invalid_json` reports the config invalid json boundary.
 #' - `ledgr_config_non_deterministic` reports the config non deterministic
 #'   boundary.
 #' - `ledgr_config_non_finite` reports the config non finite boundary.
-#' - `ledgr_config_unsupported_type` reports the config unsupported type
-#'   boundary.
 #' - `ledgr_corporate_action_clock_mismatch` reports the corporate action
 #'   clock mismatch boundary.
 #' - `ledgr_corporate_action_double_credit` reports the corporate action
@@ -1000,8 +997,14 @@
 #'   missing boundary.
 #' - `ledgr_snapshot_fact_interval_invalid` reports the snapshot fact
 #'   interval invalid boundary.
-#' - `ledgr_snapshot_fact_json_invalid` reports the snapshot fact json
-#'   invalid boundary.
+#' - `ledgr_snapshot_fact_evidence_invalid` reports inconsistent stored
+#'   fact headers, source links, schedules or civil clocks.
+#' - `ledgr_snapshot_observation_invalid` reports malformed stored
+#'   observations, submitted fields or factor levels.
+#' - `ledgr_invalid_observation_field` identifies an unsupported submitted
+#'   field on an observation that must be retained.
+#' - `ledgr_invalid_snapshot_metadata` reports an unsupported user record
+#'   or a wrong type for a reserved snapshot field.
 #' - `ledgr_snapshot_fact_referential_integrity` reports the snapshot fact
 #'   referential integrity boundary.
 #' - `ledgr_snapshot_fact_timestamp_invalid` reports the snapshot fact
@@ -1098,10 +1101,8 @@
 #' @aliases ledgr_checkpoint_failed
 #' @aliases ledgr_compiled_spot_fifo_invalid_input
 #' @aliases ledgr_compiled_spot_fifo_unavailable
-#' @aliases ledgr_config_invalid_json
 #' @aliases ledgr_config_non_deterministic
 #' @aliases ledgr_config_non_finite
-#' @aliases ledgr_config_unsupported_type
 #' @aliases ledgr_corporate_action_clock_mismatch
 #' @aliases ledgr_corporate_action_clock_missing
 #' @aliases ledgr_corporate_action_double_credit
@@ -1293,7 +1294,10 @@
 #' @aliases ledgr_snapshot_fact_family_invalid
 #' @aliases ledgr_snapshot_fact_family_missing
 #' @aliases ledgr_snapshot_fact_interval_invalid
-#' @aliases ledgr_snapshot_fact_json_invalid
+#' @aliases ledgr_snapshot_fact_evidence_invalid
+#' @aliases ledgr_snapshot_observation_invalid
+#' @aliases ledgr_invalid_snapshot_metadata
+#' @aliases ledgr_invalid_observation_field
 #' @aliases ledgr_snapshot_fact_referential_integrity
 #' @aliases ledgr_snapshot_fact_timestamp_invalid
 #' @aliases ledgr_snapshot_hash_encoding_invalid

@@ -164,7 +164,8 @@ passed [focused review](cut_review_57_rereview_1.md). [Base qualification](../..
 The [manifest](../../../dev/bench/cut57/manifest.md) passed Type 2 review. The maintainer accepted [WS110](ws110_close_review.md).
 [WS111](ws111_close_review.md) switched the package to schema 135,
 snapshot hash rule 6 and fact schema 2. Rebuild previous stores and
-reconstruct saved families from their inputs. WS112 and WS113 remain open.
+reconstruct saved families from their inputs. [WS112](ws112_close_review.md)
+removed the codec and qualified synthetic companion handoffs. WS113 is open.
 
 ## Start here
 

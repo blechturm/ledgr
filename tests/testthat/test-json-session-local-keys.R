@@ -2,8 +2,7 @@
 # unambiguous and never weaken durable identity.
 # contracts.md#contract-json-session-local-keys
 #
-# Independent reference: duplicate patterns and canonical JSON bytes written
-# by hand from the inputs.
+# Independent reference: duplicate patterns written by hand from the inputs.
 
 test_that("the pair key keeps the duplicates of the text it replaced and never collides across the separator", {
   a <- c("x", "x", "y", NA, "NA", "y")
@@ -38,18 +37,4 @@ test_that("ingest keeps two instants that print alike in a local zone as two bar
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   stored <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT ts_utc FROM snapshot_bars ORDER BY ts_utc")$ts_utc
   expect_identical(as.numeric(stored), c(1636263000, 1636266600))
-})
-
-test_that("canonical JSON's session cache never returns one input's bytes for another", {
-  expect_identical(as.character(ledgr:::canonical_json(list(x = 1L))), "{\"x\":1}")
-  expect_identical(as.character(ledgr:::canonical_json(list(x = 1))), "{\"x\":1.0}")
-  expect_identical(as.character(ledgr:::canonical_json(list(x = 1L))), "{\"x\":1}")
-  expect_identical(as.character(ledgr:::canonical_json(list(y = 1L))), "{\"y\":1}")
-  # A list changed in place after it was encoded.
-  params <- list(a = 1, b = "x")
-  expect_identical(as.character(ledgr:::canonical_json(params)), "{\"a\":1.0,\"b\":\"x\"}")
-  params$a <- 2
-  expect_identical(as.character(ledgr:::canonical_json(params)), "{\"a\":2.0,\"b\":\"x\"}")
-  names(params) <- c("b", "a")
-  expect_identical(as.character(ledgr:::canonical_json(params)), "{\"a\":\"x\",\"b\":2.0}")
 })

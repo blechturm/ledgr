@@ -34,7 +34,7 @@ ledgr_call_strategy_fn <- function(fn, ctx, params = list(), signature = NULL) {
 
 ledgr_dependency_versions <- function() {
   # The core dependencies, then each feature adapter's backend package.
-  packages <- unique(c("ledgr", "collapse", "duckdb", "DBI", "digest", "yyjsonr", "tibble",
+  packages <- unique(c("ledgr", "collapse", "duckdb", "DBI", "digest", "tibble",
                        unname(vapply(ledgr_feature_adapters(), function(adapter) adapter$package, character(1)))))
   versions <- list(R = as.character(getRversion()))
 

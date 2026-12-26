@@ -66,7 +66,7 @@ DBI::dbAppendTable(con, "snapshot_instruments", data.frame(
   asset_class = "EQUITY",
   multiplier = 1,
   tick_size = 0.01,
-  meta_json = NA_character_
+  source_text = NA_character_
 ))
 DBI::dbAppendTable(con, "snapshot_bars", data.frame(
   snapshot_id = snapshot_id,

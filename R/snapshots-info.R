@@ -13,17 +13,17 @@
 #'   snapshot_id, status, created_at_utc, sealed_at_utc, snapshot_hash,
 #'   hash_rule_version, verified_in_process,
 #'   bar_count, instrument_count, off_session_bar_count, start_date, end_date,
-#'   meta_json, error_msg.
+#'   metadata, error_msg.
 #'
 #' `bar_count` and `instrument_count` are live counts from the snapshot tables.
 #' `off_session_bar_count` counts sealed bars that fall on no declared
 #' open-session close; they are never a pulse of an availability-aware run, and
 #' [ledgr_snapshot_quarantine()] lists them with reason `off_session_bar`.
 #' `start_date` and `end_date` are parsed from seal metadata when present.
-#' `meta_json` remains available as the raw envelope metadata written on the
-#' snapshot row. Seal-time metadata inside `meta_json` may use `n_bars` and
-#' `n_instruments`; the public columns are `bar_count` and
-#' `instrument_count`. Metadata is not part of `snapshot_hash`.
+#' `metadata[[1]]` contains the named record, including your own notes.
+#' A recorded `n_bars` or `n_instruments` can differ from the live count.
+#' These notes are outside `snapshot_hash`. Verification covers sealed
+#' inputs and their declared evidence. It cannot authenticate a vendor.
 #' `verified_in_process` is `TRUE` only when the current process holds the
 #' exact snapshot-store, snapshot-id, stored-root, and rule tuple in its private
 #' PID-bound verified set. Reading metadata does not establish that proof, and

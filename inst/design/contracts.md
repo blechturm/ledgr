@@ -25,7 +25,7 @@ current contract merely because they are newer or nearby.
 - [Snapshot Contract](#snapshot-contract)
 - [Availability Contract](#availability-contract)
 - [Persistence Contract](#persistence-contract)
-- [Canonical JSON Contract](#canonical-json-contract)
+- [Native Representation Contract](#native-representation-contract)
 - [Strategy Contract](#strategy-contract)
 - [Context Contract](#context-contract)
 - [Result Contract](#result-contract)
@@ -841,7 +841,7 @@ Accepted change pending:
   explicit absence. Keep user ordering inside the constructed parameter
   fingerprints. The execution domain uses 9, strategy and component 2,
   feature engine 4, active feature 3, staged history and return panel 2.
-  Remaining new domains use 1. Snapshot rule 5 and draw rules stay fixed.
+  Remaining new domains use 1. Snapshot rule 6 leaves draw rules unchanged.
   Candidate v5 and session v4 carry their schema in their payloads.
   Verify session identity from the header, including the recorded package
   version, seed, policy and grid hash, on open and before replacement.
@@ -857,7 +857,7 @@ Accepted change pending:
   `data.snapshot_id`, so identical content sealed under two snapshot IDs gives
   equal identity and different content under one reused ID does not; the
   walk-forward `experiment_hash` and `session_id` follow, and each session
-  records the rule in its `meta_json`. Rule 9 binds the typed parameters
+  records the rule in its typed metadata. Rule 9 binds the typed parameters
   of each role and indicator through the [native rules](#contract-native-parameter-identity).
   It preserves rule 7, which carries rule 6's execution fields and
   means exact-price execution (see
@@ -1185,21 +1185,19 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   check invalidates the source entry, including after a header is restored.
 
 - Backtests run against sealed snapshots.
-- Snapshot hash rule 5 is the sole executable content-identity rule. The
-  [rule-5 amendment](rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#2-proposed-bytes-and-execution)
-  binds its exact fields, bytes, bytewise identity order, 10,000-row logical
-  blocks and SHA-256 domains. DuckDB hashes bounded binary bar and ordinary
-  fact blocks, including exact stored doubles; R retains instrument rounding,
-  counted quarantine and the root comparison. No change to admission or
-  execution values. Physical order, batches, thread settings, snapshot IDs
-  and envelope metadata cannot affect the root. Verification never changes
-  DuckDB's thread setting.
-- Before rule-5 encoding, a process-local check compares DuckDB's actual
+- Snapshot hash rule 6 is the sole executable content identity rule.
+  The [sealed-input manifest](../../dev/bench/cut57/manifest.md) fixes the
+  owners, fields, byte order, numeric conventions, section projections,
+  block domains, fact IDs, family and bundle version 2 and root. Keep the
+  rule-5 bar bytes. An unchanged market panel still gets a new root.
+  Physical order, batches, thread settings, snapshot IDs and descriptive
+  metadata cannot change it. Verification never changes caller threads.
+- Before encoding, a process-local check compares DuckDB's actual
   binary encoding against independent literal pins. Drift refuses with
   `ledgr_snapshot_hash_engine_incompatible`, never a fallback or a corrupt
   snapshot diagnosis. A successful engine check is not snapshot proof.
-- Every newly sealed snapshot records `hash_rule_version = 5`. In a current
-  store, a snapshot row whose marker is missing or is not 5 is invalid stored
+- Every newly sealed snapshot records `hash_rule_version = 6`. In a current
+  store, a snapshot row whose marker is missing or is not 6 is invalid stored
   evidence and refuses with `ledgr_snapshot_hash_rule_unsupported`. No legacy
   root, fallback encoder or missing-marker default remains executable.
 - Snapshot content reads have three classes. Metadata-only reads may return
@@ -1238,7 +1236,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   is none), and `summary()` of an availability-aware result reports the
   snapshot-wide count when it is not zero. The record is derived from hashed
   bars and sessions, so it is outside the snapshot hash and the quarantine
-  acknowledgement; rule 5 continues to exclude that derived record (Cut 12
+  acknowledgement; rule 6 continues to exclude that derived record (Cut 12
   LDG-3011).
 
 <a id="contract-snapshot-bar-validation"></a>
@@ -1292,6 +1290,14 @@ Accepted change pending: [membership evidence](decisions.md#membership-evidence)
   instants (Cut 16 LDG-3073). Membership-snapshot headers are ordered by
   resolved effective and knowledge times after resolution (Cut 16 decision
   34).
+- The [manifest](../../dev/bench/cut57/manifest.md) binds typed source
+  records per family and scope. Every link resolves once and every record
+  is used. Retain verbatim `source_text` separately from `source`, civil
+  inputs, knowledge, assumptions and validation fields. Refuse encoded
+  input and nested per-row provenance. Validate before projection.
+  A membership declaration owns its set note and link even on an empty set.
+  Members own their own evidence. Reject conflicting declarations and
+  misaligned vectors. Never copy an arbitrary member's claim to the set.
 - A fact family carries the hash of its own rows, headers and metadata.
   `ledgr_facts()` resolves and rehashes only a family that still holds civil
   labels, and checks that family's recorded hash first; every other family
@@ -1303,6 +1309,12 @@ Accepted change pending: [membership evidence](decisions.md#membership-evidence)
   end. Supersession removes every ancestor before precedence resolves the
   remaining assertions. Tied contradictory siblings or unrelated descendants
   refuse; same-assertion components and later revivals remain valid.
+- [Economic ordering](ledgr_v0_2_3_spec_packet/cut57_design.md#3-economic-order)
+  binds the full ascending key within each due stage and pulse. Keep current
+  eligibility and refusal precedence. Break ties by fact ID only after all
+  economic terms, never by provider evidence. Apply sequentially in ledger
+  order. The transition may change rounding and downstream decisions only
+  through a demonstrated change of posting order.
 - A corporate-action row with an event clock and no knowledge clock is known
   when its event becomes effective; the event clock is the effective time,
   else the entitlement time (Cut 16 decision 11). A POSIXct event is known at
@@ -1346,13 +1358,22 @@ Accepted change pending: [membership evidence](decisions.md#membership-evidence)
 - Invalid observations fail snapshot creation by default. The dataframe adapter
   may exclude them only through explicit
   `invalid_observations = "quarantine"` with declared sessions. Excluded rows,
-  reasons, original payloads, provenance, and the acknowledgement are hashed,
-  reopenable audit evidence and never runtime bars. Structural duplicates,
+  reasons, source, disposition, submitted core values and acknowledgement
+  enter sealed evidence. `original_row` restores the submitted named record,
+  including column order and types. Extra columns and all derived off-session
+  records stay outside the root. Reject unsupported retained fields with
+  `ledgr_invalid_observation_field`. Structural duplicates,
   malformed facts, and an empty valid partition still fail closed.
 
 <a id="contract-snapshot-open-and-trust"></a>
 ### Open, List And Trust Boundary
 
+- Descriptive snapshot metadata is a bounded native record outside the
+  root. Keep compatible recorded counts separate from actual counts. Refuse
+  unsupported types with `ledgr_invalid_snapshot_metadata`. Preserve absence
+  separately from typed missing. Verify user nodes against their own owner
+  in the snapshot catalogue even when attached. These checks do not prove
+  provider authenticity or the truth of notes.
 - The opened file supplies the embedded source. The private split
   binding attaches its recorded file read-only under an owned alias for
   one operation. A missing or inaccessible file raises
@@ -1370,7 +1391,7 @@ Accepted change pending: [membership evidence](decisions.md#membership-evidence)
   the snapshot store, never the run store.
 - `ledgr_snapshot_open(db_path, snapshot_id)` may reopen an existing sealed
   snapshot. It must never create, silently overwrite, or silently reseal a
-  snapshot. `verify = TRUE` always recomputes the complete rule-5 root before
+  snapshot. `verify = TRUE` always recomputes the complete rule-6 root before
   returning, even when the snapshot is already verified in the process.
 - Snapshot sealing, loading, and fold-entry guards form the trust boundary for
   normalized market data. After a production caller has accepted a sealed
@@ -1910,7 +1931,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   the private runner accepts a distinct, explicit external source.
   Durable config omits both `db_path` and `data.snapshot_db_path`. Neither
   location nor source kind changes execution identity. Check the recorded
-  ID and root against decoded fields, never by hashing the decoded JSON.
+  ID and root against decoded fields, never by hashing a rendered record.
 
 - After preparation and before the first pulse, `run_features` records one
   row per resolved feature of a committed run on either clock. The key is
@@ -1920,8 +1941,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   A matching completed ID preserves them. Opening stored results needs
   neither provider nor strategy. The rows establish preparation, not which
   values a strategy read. They contain no per-pulse values or display text.
-- Experiment-store schema 134 is the sole current store schema. It binds
-  snapshot hash rule 5 and diagnostic codec rule 3. It retains
+- Experiment-store schema 135 is the sole current store schema. It binds
+  snapshot hash rule 6 and diagnostic codec rule 3. It retains
   the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
   strategy-schedule declaration and hash in `run_provenance` and
@@ -1938,7 +1959,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   corporate-action provenance distinguishes assumed from evidenced knowledge
   (Cut 17 LDG-3085). Neither `runs` nor `run_telemetry` has an
   `execution_mode` column (LR-12). Saved sweeps persist both scoring bounds.
-  Schema 133 and earlier stores are older stores. One opener and
+  Schema 134 and earlier stores are older stores. One opener and
   one gate compare the schema version and typed bindings before any
   package-owned persistent read or write. `mode = "create"` may initialize an
   empty file transactionally with the marker written last. Persistent
@@ -2282,7 +2303,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 <a id="contract-native-parameter-identity"></a>
 ### Native Parameter Identity
 
-Schema 134 binds parameter value, identity encoding and candidate seed
+Schema 135 binds parameter value, identity encoding and candidate seed
 rule 1. Run identity, feature preparation, sweep persistence, grid identity
 and candidate draws use the constructed records. Pulse draws retain rule 2.
 
@@ -2405,41 +2426,23 @@ Run, sweep and promotion owners are live. Intermediate stores remain disposable.
   stored string retains the driver error as its cause. Other driver failures
   propagate unchanged.
 
-## Canonical JSON Contract
+## Native Representation Contract
 
 <a id="contract-json-durable-bytes"></a>
 ### Durable Canonical Bytes
 
-- This rule applies to the remaining text projections. For execution
-  identity rule 9, the [native writer](#contract-native-parameter-identity)
-  binds parameter, indicator and captured data values. Only their
-  fingerprints enter the residual identity projection. Never encode the
-  restored records as JSON to check an identity or an equal repeat.
-- Canonical JSON is produced by `canonical_json()`.
-- Named vectors and named lists are sorted by key with radix ordering before
-  serialization, independent of `LC_COLLATE`.
-- Serialization uses `yyjsonr::write_json_str()` with
-  `yyjsonr::opts_write_json(pretty = FALSE, auto_unbox = TRUE,
-  digits = -1L, null = "null", num_specials = "null")`.
-- The canonical JSON byte format is version 2.
-  Whole-number doubles serialize with a decimal suffix, full-precision doubles
-  keep yyjsonr's shortest round-trippable representation, and exponent notation
-  follows the current yyjsonr surface.
-- The current canonical-identity ordering rule is recorded by
-  `ledgr_canonical_json_rule_version = 1L` in the store format fingerprint.
-  Stores written without that rule marker are rebuilt; there is no
-  compatibility fallback.
-- Sealed snapshot metadata uses this
-  canonical path when deterministic identity matters.
+- Use the [native writer](#contract-native-parameter-identity) for experiment
+  identity and the [sealed-input manifest](../../dev/bench/cut57/manifest.md)
+  for snapshot identity. No JSON field, codec, marker, dependency or extension
+  is required or permitted in the product. Older databases require a rebuild.
+  Preserve the rule-group anchors for verification history.
 
 <a id="contract-json-session-local-keys"></a>
 ### Session-Local Keys
 
-- Session-local, non-persisted lookup keys are not durable identity artifacts
-  and are not required to use canonical JSON or cryptographic hashes. They must
-  remain deterministic and unambiguous within the session, and this exemption
-  must not weaken snapshot hashes, config hashes, strategy-state JSON,
-  snapshot metadata JSON, or any other persisted provenance surface.
+- Session-local lookup keys must be deterministic and unambiguous in the
+  session. They need no durable encoding and cannot stand in for persisted
+  evidence or identity.
 
 <a id="contract-json-feature-map-objects"></a>
 ### Feature-Map Authoring Objects
@@ -2994,9 +2997,7 @@ standard method dispatch keep their existing rules.
   supplies fallback bindings. Inspect the text and dependencies first. Matching hashes
   cannot establish safety. Reproduction requires a fresh execution and
   comparison of economic results.
-- Canonical JSON currently serializes both `NULL` and `NA` as JSON `null`;
-  users who need to distinguish those parameter values must encode that
-  distinction explicitly.
+- Native parameter records distinguish `NULL` from typed missing values.
 
 ## Context Contract
 
@@ -3794,7 +3795,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   before reading markers. Never end the caller's transaction. Resolve any
   preliminary binding and manage owned attachments outside the transaction.
   Inside one owned transaction recheck the store, run and source agreement,
-  recompute the complete rule-5 root of that source against the registered
+  recompute the complete rule-6 root of that source against the registered
   root even on a warm hit, read its marks and the run ledger, rebuild and
   compare, and finish any repair or publication. If a consistent view cannot be established,
   refuse. A failure leaves persistent rows unchanged, including on reconnect.
@@ -4340,7 +4341,7 @@ Accepted change pending:
   public production run/sweep paths cannot reach fold execution without the
   accepted sealed-snapshot guard. The guard belongs at entry/setup boundaries,
   not inside per-cell, per-feature, or per-pulse hot loops.
-- The production rule-5 encoder must reproduce the independent byte and root
+- The production rule-6 encoder must reproduce the independent byte and root
   pins on Windows and Ubuntu. The [rule-5 amendment, Section 4](rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#4-detecting-evidence-before-adoption)
   binds local floor-version evidence, tiny/default installed gates and
   one-thread growth. Report every installed one-thread loss to the

@@ -19,7 +19,11 @@ ledgr_snapshot_from_df(
 open, high, low, close. Optional: volume. Extra columns are ignored; only
 canonical bar columns are persisted and hashed.}
 
-\item{instruments_df}{Optional data.frame with instrument metadata.}
+\item{instruments_df}{Optional data frame with instrument metadata.
+Optional \code{provider}, \code{exchange_short_name}, \code{instrument_id_policy},
+\code{source_priority} and \code{source_text} are character columns. Put a
+verbatim provider note in \code{source_text}. ledgr never interprets it.
+Encoded \code{meta_json}, \code{metadata} and nested provenance are refused.}
 
 \item{db_path}{Optional DuckDB file path (default: tempfile).}
 

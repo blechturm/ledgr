@@ -14066,10 +14066,13 @@ workstreams:
   - id: 112
     name: "Remove the codec and qualify the provider handoff"
     cut: 57
-    status: "pending"
+    status: "complete"
     depends_on_workstream: 111
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3424, before WS113", reason: "Verify dependency removal, explicit refusals, companion examples and teaching against installed code."}
+    close_review: >-
+      [Type 1 close](ws112_close_review.md) CHANGES_REQUIRED then PASS.
+      Codex accepted both rounds under delegated authority.
   - id: 113
     name: "Qualify the installed native snapshot boundary"
     cut: 57
@@ -28322,7 +28325,7 @@ tickets:
   - id: "LDG-3423"
     title: "Delete the remaining JSON machinery and dependency"
     workstream: 112
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3422"]
@@ -28346,11 +28349,19 @@ tickets:
         reject them or explain the refusal. Run with yyjsonr unavailable. Keep
         historical evidence, old base probes, external provider formats and
         unrelated tool dependencies outside the product census.
-    evidence: []
+    evidence:
+      - >-
+        [WS112 review](ws112_close_review.md) passed after the exact
+        overflow message and its authority were recorded. Typed catalogue
+        rows and counts replace the digest. No codec or substitute.
+      - >-
+        [Isolated install](../../../dev/bench/cut57/README.md#ws112-handoffs)
+        passed with only runtime libraries, without yyjsonr. Static scan,
+        namespace and live SQL inspection found no product codec.
   - id: "LDG-3424"
     title: "Prove the maintained producer and reader handoffs"
     workstream: 112
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3423"]
@@ -28379,7 +28390,15 @@ tickets:
         authenticity claim, compatibility code
         or edits to historical findings. Leave general inspection presentation
         to WS11a.
-    evidence: []
+    evidence:
+      - >-
+        [Companion checks](../../../dev/bench/cut57/README.md#ws112-handoffs)
+        passed the isolated synthetic producers and audit. External owners
+        must still deploy compatible Sharadar and FMP adapters and audit.
+      - >-
+        [Review](ws112_close_review.md) covers the guide, contracts, refusal
+        references and release notes. Rule 6, rebuilt stores and separate
+        descriptive, set and member evidence are explicit.
   - id: "LDG-3425"
     title: "Compare installed costs on separately sealed matched inputs"
     workstream: 113
