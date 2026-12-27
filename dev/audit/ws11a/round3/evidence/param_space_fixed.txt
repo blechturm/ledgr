@@ -1,0 +1,42 @@
+best: fast_n 15, slow_n 30, buffer 0.00, Sharpe 2.003
+== vary fast_n; slow_n and buffer fixed at the best ==
+# A tibble: 4 × 5
+  fast_n status sharpe_ratio total_return n_trades
+   <int> <chr>         <dbl>        <dbl>    <int>
+1      5 DONE           1.87        0.894      275
+2     10 DONE           1.97        0.951      221
+3     15 DONE           2.00        0.993      201
+4     20 DONE           1.80        0.873      218
+== vary slow_n; fast_n and buffer fixed at the best ==
+# A tibble: 3 × 5
+  slow_n status sharpe_ratio total_return n_trades
+   <int> <chr>         <dbl>        <dbl>    <int>
+1     30 DONE           2.00        0.993      201
+2     50 DONE           1.90        0.943      129
+3     80 DONE           1.82        0.871       90
+== vary buffer; fast_n and slow_n fixed at the best ==
+# A tibble: 3 × 5
+  buffer status sharpe_ratio total_return n_trades
+   <dbl> <chr>         <dbl>        <dbl>    <int>
+1   0    DONE           2.00        0.993      201
+2   0.01 DONE           1.65        0.659      222
+3   0.02 DONE           1.39        0.428      174
+== classifier check (synthetic rows, including a 0-trade nonzero score) ==
+# A tibble: 6 × 4
+  status     score n_trades cell                
+  <chr>      <dbl>    <int> <chr>               
+1 <NA>        NA         NA untested            
+2 FAILED      NA         NA not done: FAILED    
+3 INCOMPLETE   0.5        3 not done: INCOMPLETE
+4 DONE        NA          2 score unavailable   
+5 DONE         0          5 observed zero       
+6 DONE         0.4        0 0.40                
+== buffer 0.02 cells (guard 1 and planted failure 99 share a pair) ==
+# A tibble: 5 × 4
+  fast_n `30`                    `50`                    `80`                   
+   <int> <chr>                   <chr>                   <chr>                  
+1      5 1.38 | not done: FAILED 1.63 | not done: FAILED 1.73 | not done: FAILED
+2     10 1.47 | not done: FAILED 1.88 | not done: FAILED 1.74 | not done: FAILED
+3     15 1.39 | not done: FAILED 1.61 | not done: FAILED 1.82 | not done: FAILED
+4     20 1.14 | not done: FAILED 1.67 | not done: FAILED 1.64 | not done: FAILED
+5     40 untested                untested                untested               

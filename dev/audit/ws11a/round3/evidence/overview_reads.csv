@@ -1,0 +1,68 @@
+"fixture","call","open","read","bind","proof","rehash","decode","validate","strategy","rows","elapsed_s","printed_lines","visible","class","bytes"
+"refused","first print(bt)",1,2,1,1,0,1,1,0,1,0.17,21,FALSE,"ledgr_backtest",19240
+"refused","print(bt) again",1,2,1,1,0,1,0,0,1,0.09,21,FALSE,"ledgr_backtest",19240
+"refused","summary(bt) today",1,6,1,1,0,1,0,0,1,0.11,60,FALSE,"ledgr_backtest",19240
+"refused","ledgr_compute_metrics(bt)",1,3,0,0,0,0,0,0,0,0.08,0,TRUE,"ledgr_metrics",9576
+"refused","focused completion",1,1,1,1,0,1,0,0,1,0.08,0,TRUE,"ledgr_run_completion",6432
+"refused","focused valuation",0,0,0,0,0,0,0,0,0,0,0,TRUE,"ledgr_valuation_summary",720
+"refused","focused actions",1,1,1,1,0,0,0,0,0,0.05,0,TRUE,"ledgr_corporate_action_summary",13904
+"refused","focused sizing",1,1,1,1,0,0,0,0,0,0.07,0,TRUE,"list",3176
+"refused","prototype overview",1,6,1,1,0,1,0,0,1,0.13,0,TRUE,"proto_backtest_summary",35152
+"refused","reprint saved value",0,0,0,0,0,0,0,0,0,0,4,FALSE,"proto_backtest_summary",35152
+"refused","ledgr_results(bt, ""diagnostics"")",1,1,1,1,0,1,0,0,8,0.11,0,TRUE,"ledgr_result_diagnostics",8480
+"refused","ledgr_results(bt, ""reconciliation"")",1,1,1,1,0,0,0,0,0,0.06,0,TRUE,"ledgr_result_reconciliation",3544
+"refused","ledgr_results(bt, ""fills"")",1,1,0,0,0,0,0,0,0,0.05,0,TRUE,"ledgr_result_fills",3504
+"refused","ledgr_results(bt, ""equity"")",1,1,0,0,0,0,0,0,0,0.03,0,TRUE,"ledgr_result_equity",2592
+"refused","ledgr_results(bt, ""trades"")",1,1,0,0,0,0,0,0,0,0.05,0,TRUE,"ledgr_result_trades",3504
+"refused","ledgr_results(bt, ""ledger"")",1,1,0,0,0,0,0,0,0,0.05,0,TRUE,"ledgr_result_ledger",6248
+"flat","first print(bt)",1,2,1,1,0,1,1,0,0,0.19,21,FALSE,"ledgr_backtest",19240
+"flat","print(bt) again",1,2,1,1,0,1,0,0,0,0.1,21,FALSE,"ledgr_backtest",19240
+"flat","summary(bt) today",1,6,1,1,0,1,0,0,0,0.11,60,FALSE,"ledgr_backtest",19240
+"flat","ledgr_compute_metrics(bt)",1,3,0,0,0,0,0,0,0,0.07,0,TRUE,"ledgr_metrics",9576
+"flat","focused completion",1,1,1,1,0,1,0,0,0,0.06,0,TRUE,"ledgr_run_completion",6432
+"flat","focused valuation",0,0,0,0,0,0,0,0,0,0,0,TRUE,"ledgr_valuation_summary",720
+"flat","focused actions",1,1,1,1,0,0,0,0,0,0.05,0,TRUE,"ledgr_corporate_action_summary",13904
+"flat","focused sizing",1,1,1,1,0,0,0,0,0,0.04,0,TRUE,"list",3176
+"flat","prototype overview",1,6,1,1,0,1,0,0,0,0.11,0,TRUE,"proto_backtest_summary",35152
+"flat","reprint saved value",0,0,0,0,0,0,0,0,0,0,4,FALSE,"proto_backtest_summary",35152
+"flat","ledgr_results(bt, ""diagnostics"")",1,1,1,1,0,1,0,0,7,0.11,0,TRUE,"ledgr_result_diagnostics",8152
+"flat","ledgr_results(bt, ""reconciliation"")",1,1,1,1,0,0,0,0,0,0.05,0,TRUE,"ledgr_result_reconciliation",3544
+"flat","ledgr_results(bt, ""fills"")",1,1,0,0,0,0,0,0,0,0.05,0,TRUE,"ledgr_result_fills",3504
+"flat","ledgr_results(bt, ""equity"")",1,1,0,0,0,0,0,0,0,0.04,0,TRUE,"ledgr_result_equity",2592
+"flat","ledgr_results(bt, ""trades"")",1,1,0,0,0,0,0,0,0,0.05,0,TRUE,"ledgr_result_trades",3504
+"flat","ledgr_results(bt, ""ledger"")",1,1,0,0,0,0,0,0,0,0.05,0,TRUE,"ledgr_result_ledger",6248
+"incomplete","first print(bt)",1,3,1,1,0,3,1,0,1,0.21,24,FALSE,"ledgr_backtest",21376
+"incomplete","print(bt) again",1,3,1,1,0,3,0,0,1,0.14,24,FALSE,"ledgr_backtest",21376
+"incomplete","summary(bt) today",1,8,1,1,0,3,0,0,1,0.16,80,FALSE,"ledgr_backtest",21376
+"incomplete","ledgr_compute_metrics(bt)",1,3,0,0,0,0,0,0,0,0.07,0,TRUE,"ledgr_metrics",10240
+"incomplete","focused completion",1,1,1,1,0,1,0,0,0,0.06,0,TRUE,"ledgr_run_completion",6664
+"incomplete","focused valuation",1,1,1,1,0,2,0,0,1,0.07,0,TRUE,"ledgr_valuation_summary",7248
+"incomplete","focused actions",1,1,1,1,0,0,0,0,0,0.05,0,TRUE,"ledgr_corporate_action_summary",13904
+"incomplete","focused sizing",1,1,1,1,0,0,0,0,0,0.05,0,TRUE,"list",3176
+"incomplete","prototype overview",1,7,1,1,0,3,0,0,1,0.14,0,TRUE,"proto_backtest_summary",42920
+"incomplete","reprint saved value",0,0,0,0,0,0,0,0,0,0,5,FALSE,"proto_backtest_summary",42920
+"incomplete","ledgr_results(bt, ""diagnostics"")",1,1,1,1,0,1,0,0,8,0.11,0,TRUE,"ledgr_result_diagnostics",10264
+"incomplete","ledgr_results(bt, ""reconciliation"")",1,1,1,1,0,0,0,0,0,0.07,0,TRUE,"ledgr_result_reconciliation",3552
+"incomplete","ledgr_results(bt, ""fills"")",1,1,0,0,0,0,0,0,0,0.05,0,TRUE,"ledgr_result_fills",3504
+"incomplete","ledgr_results(bt, ""equity"")",1,1,0,0,0,0,0,0,0,0.03,0,TRUE,"ledgr_result_equity",2592
+"incomplete","ledgr_results(bt, ""trades"")",1,1,0,0,0,0,0,0,0,0.05,0,TRUE,"ledgr_result_trades",3504
+"incomplete","ledgr_results(bt, ""ledger"")",1,1,0,0,0,0,0,0,0,0.05,0,TRUE,"ledgr_result_ledger",6848
+"quickstart","first print(bt)",1,2,1,1,0,1,1,0,16,0.22,21,FALSE,"ledgr_backtest",21800
+"quickstart","print(bt) again",1,2,1,1,0,1,0,0,16,0.16,21,FALSE,"ledgr_backtest",21800
+"quickstart","summary(bt) today",1,7,1,1,0,1,0,0,16,0.19,60,FALSE,"ledgr_backtest",21800
+"quickstart","ledgr_compute_metrics(bt)",1,3,0,0,0,0,0,0,0,0.14,0,TRUE,"ledgr_metrics",9576
+"quickstart","focused completion",1,1,1,1,0,1,0,0,16,0.06,0,TRUE,"ledgr_run_completion",6432
+"quickstart","focused valuation",0,0,0,0,0,0,0,0,0,0,0,TRUE,"ledgr_valuation_summary",720
+"quickstart","focused actions",1,1,1,1,0,0,0,0,0,0.06,0,TRUE,"ledgr_corporate_action_summary",13904
+"quickstart","focused sizing",1,1,1,1,0,0,0,0,0,0.04,0,TRUE,"list",3176
+"quickstart","prototype overview",1,6,1,1,0,1,0,0,16,0.16,0,TRUE,"proto_backtest_summary",35160
+"quickstart","reprint saved value",0,0,0,0,0,0,0,0,0,0,4,FALSE,"proto_backtest_summary",35160
+"quickstart","ledgr_results(bt, ""diagnostics"")",1,1,1,1,0,1,0,0,15340,0.11,0,TRUE,"ledgr_result_diagnostics",3199208
+"quickstart","ledgr_results(bt, ""reconciliation"")",1,1,1,1,0,0,0,0,0,0.06,0,TRUE,"ledgr_result_reconciliation",99008
+"quickstart","ledgr_results(bt, ""fills"")",1,1,0,0,0,0,0,0,0,0.11,0,TRUE,"ledgr_result_fills",115488
+"quickstart","ledgr_results(bt, ""equity"")",1,1,0,0,0,0,0,0,0,0.04,0,TRUE,"ledgr_result_equity",62880
+"quickstart","ledgr_results(bt, ""trades"")",1,1,0,0,0,0,0,0,0,0.11,0,TRUE,"ledgr_result_trades",59512
+"quickstart","ledgr_results(bt, ""ledger"")",1,1,0,0,0,0,0,0,0,0.03,0,TRUE,"ledgr_result_ledger",469368
+"quickstart reopened","cold focused completion",1,1,1,1,0,1,1,0,16,0.16,0,TRUE,"ledgr_run_completion",6432
+"quickstart reopened","cold focused valuation",0,0,0,0,0,0,0,0,0,0,0,TRUE,"ledgr_valuation_summary",720
+"quickstart reopened","cold prototype overview",1,6,1,1,0,1,0,0,16,0.18,0,TRUE,"proto_backtest_summary",35160

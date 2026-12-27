@@ -1,0 +1,67 @@
+TTR loaded at start: FALSE 
+duckdb is storing downloaded extensions and secrets under ~/.duckdb:
+ℹ <home>/.duckdb
+This persists across sessions and is shared with the DuckDB CLI and other clients.
+ℹ Run duckdb(shared_home = FALSE) to use a temporary directory instead.
+ℹ See ?duckdb_storage for details and alternatives.
+
+== runs ==
+        run_id  status error_msg has_fsh
+1 g_crash_prep CREATED      <NA>    TRUE
+2 g_crash_fold RUNNING      <NA>    TRUE
+
+== run_features ==
+        run_id feature_id   kind history_class required_fields input_carry
+1 g_crash_fold      sma_3 native       bounded           close    eligible
+
+== per-run evidence counts ==
+        run_id  status n_rf n_completion n_events n_equity n_diag_cov telemetry_status tel_pulses
+1 g_crash_prep CREATED    0            0        0        0          1             <NA>         NA
+2 g_crash_fold RUNNING    1            0        0        0          1             <NA>         NA
+
+== runs columns ==
+ [1] "run_id"                   "created_at_utc"           "engine_version"           "config_binding"           "config_hash"              "config_snapshot_id"       "config_snapshot_hash"    
+ [8] "config_schedule_hash"     "feature_set_hash"         "timing_type"              "availability_active"      "provider_version"         "execution_timing_version" "snapshot_id"             
+[15] "snapshot_hash"            "snapshot_source"          "snapshot_locator"         "status"                   "error_msg"                "label"                    "archived"                
+[22] "archived_at_utc"          "archive_reason"           "schema_version"           "context_binding"          "metric_context_hash"      "metric_context_version"  
+
+== run_provenance ==
+        run_id ledgr_version R_version
+1 g_crash_fold         0.3.0     4.6.1
+2 g_crash_prep         0.3.0     4.6.1
+
+== parameter owners for run records ==
+     parent_id     role node_count
+1 g_crash_fold   config         92
+2 g_crash_fold  context         12
+3 g_crash_fold identity         27
+4 g_crash_fold versions         11
+5 g_crash_prep   config         99
+6 g_crash_prep  context         12
+7 g_crash_prep identity         27
+8 g_crash_prep versions         11
+
+== public API on copy B ==
+
+-- g_crash_prep [CREATED] declared defs: 2 (enabled=TRUE)
+   id=sma_3 fields=id,params_hash,requires_bars,stable_after,fingerprint,required_fields,params
+     requires_bars=3 stable_after=3 required_fields=close history_class=<absent> input_carry=<absent>
+     params: list(n = 3L)
+   id=die_ind fields=id,params_hash,requires_bars,stable_after,fingerprint,required_fields,params
+     requires_bars=2 stable_after=2 required_fields=close history_class=<absent> input_carry=<absent>
+     params: list()
+   dependency_versions names: R,ledgr,collapse,duckdb,DBI,digest,yyjsonr,tibble,TTR 
+   dependency_versions: list(R = "4.6.1", ledgr = "0.3.0", collapse = "2.1.9", duckdb = "2.0.1", DBI = "1.3.0", digest = "0.6.39", yyjsonr = "0.1.22", tibble = "3.3.1", TTR = "0.24.4") 
+   info fields with 'feature': feature_set_hash 
+
+-- g_crash_fold [RUNNING] declared defs: 1 (enabled=TRUE)
+   id=sma_3 fields=id,params_hash,requires_bars,stable_after,fingerprint,required_fields,params
+     requires_bars=3 stable_after=3 required_fields=close history_class=<absent> input_carry=<absent>
+     params: list(n = 3L)
+   dependency_versions names: R,ledgr,collapse,duckdb,DBI,digest,yyjsonr,tibble,TTR 
+   dependency_versions: list(R = "4.6.1", ledgr = "0.3.0", collapse = "2.1.9", duckdb = "2.0.1", DBI = "1.3.0", digest = "0.6.39", yyjsonr = "0.1.22", tibble = "3.3.1", TTR = "0.24.4") 
+   info fields with 'feature': feature_set_hash 
+
+TTR loaded at end: FALSE 
+md5 copy A unchanged: TRUE 
+md5 copy B unchanged: TRUE 

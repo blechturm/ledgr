@@ -1,0 +1,9 @@
+F1 BBB execution_reason: insufficient_cash | reasons: insufficient_cash 
+F1 insufficient_cash_count: 1 
+F1 AAA execution_reason: execution_bar_missing 
+F4 execution rows matched by run_id+diagnostic_seq: 0 
+F2 diagnostics BBB decision reason_code: sizing_unavailable 
+F2 explain: no_action / no_target_change | mark_source: missing 
+F3 BBB fill qty: 5.041666667 
+F3 summary quantity line:   Quantity steps: whole units (default). 
+F3 risk-stage rows: 0 

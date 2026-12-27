@@ -1,0 +1,10 @@
+TTR installed: FALSE 
+b_done_feat [DONE] run_info ok; defs: sma_3,hl_range_2; TTR version in provenance: 0.24.4; ttr_version in def params: -,-
+   run_open ok; bt$config defs: 2 ; equity rows: 15 
+c_done_ttr [DONE] run_info ok; defs: ttr_sma_3,ttr_bbands_5_up; TTR version in provenance: 0.24.4; ttr_version in def params: 0.24.4,0.24.4
+   run_open ok; bt$config defs: 2 ; equity rows: 15 
+f1_failed_prep_ind [FAILED] run_info ok; defs: sma_3,bad_ind; TTR version in provenance: 0.24.4; ttr_version in def params: -,-
+b2_done_sessions_feat [DONE] run_info ok; defs: sma_2,ttr_sma_2; TTR version in provenance: 0.24.4; ttr_version in def params: -,0.24.4
+   run_open ok; bt$config defs: 2 ; equity rows: 10 
+TTR loaded: FALSE 
+md5 unchanged after verify/info/open: TRUE 

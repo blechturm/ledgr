@@ -1,0 +1,570 @@
+==== refused · width 80 · summary(bt) today ====
+ledgr Backtest Summary
+======================
+
+Performance Metrics:
+  Total Return:        0.00%
+  Annualized Return:   0.00%
+  Max Drawdown:        0.00%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): 0.00%
+  Sharpe Ratio:        N/A
+
+Trade Statistics:
+  Closed Trades:       0
+  Win Rate:            N/A (no trades)
+  Avg Trade:           N/A (no trades)
+
+Exposure:
+  Time in Market:      0.00%
+  Cash refusals (insufficient_cash): 1  See ledgr_results(bt, "diagnostics").
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 3
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    0.00% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      bar_native
+  Fill Timing:         dense_bar_timestamp
+  Quantity steps: whole units (default).
+
+Completion Evidence:
+  Status:           DONE
+  Requested Window: 2025-01-06T00:00:00Z to 2025-01-08T00:00:00Z
+  Achieved Window:  2025-01-06T00:00:00Z to 2025-01-08T00:00:00Z
+  Stop Reason:      none
+  Last Fully Valued: 2025-01-08T00:00:00Z
+  Last Executed:    unknown
+  Performance:       complete
+  Affected IDs:      none recorded
+
+Corporate-Action Evidence:
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+  Full policy record: ledgr_corporate_action_summary(bt)
+==== refused · width 80 · prototype print(summary(bt)) ====
+ledgr backtest summary · refused
+DONE · 2025-01-06 to 2025-01-08
+Return 0.00% · max drawdown 0.00% · 0 closed trades
+Cash refusals: 1
+==== refused · width 120 · summary(bt) today ====
+ledgr Backtest Summary
+======================
+
+Performance Metrics:
+  Total Return:        0.00%
+  Annualized Return:   0.00%
+  Max Drawdown:        0.00%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): 0.00%
+  Sharpe Ratio:        N/A
+
+Trade Statistics:
+  Closed Trades:       0
+  Win Rate:            N/A (no trades)
+  Avg Trade:           N/A (no trades)
+
+Exposure:
+  Time in Market:      0.00%
+  Cash refusals (insufficient_cash): 1  See ledgr_results(bt, "diagnostics").
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 3
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    0.00% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      bar_native
+  Fill Timing:         dense_bar_timestamp
+  Quantity steps: whole units (default).
+
+Completion Evidence:
+  Status:           DONE
+  Requested Window: 2025-01-06T00:00:00Z to 2025-01-08T00:00:00Z
+  Achieved Window:  2025-01-06T00:00:00Z to 2025-01-08T00:00:00Z
+  Stop Reason:      none
+  Last Fully Valued: 2025-01-08T00:00:00Z
+  Last Executed:    unknown
+  Performance:       complete
+  Affected IDs:      none recorded
+
+Corporate-Action Evidence:
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+  Full policy record: ledgr_corporate_action_summary(bt)
+==== refused · width 120 · prototype print(summary(bt)) ====
+ledgr backtest summary · refused
+DONE · 2025-01-06 to 2025-01-08
+Return 0.00% · max drawdown 0.00% · 0 closed trades
+Cash refusals: 1
+==== flat · width 80 · summary(bt) today ====
+ledgr Backtest Summary
+======================
+
+Performance Metrics:
+  Total Return:        0.00%
+  Annualized Return:   0.00%
+  Max Drawdown:        0.00%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): 0.00%
+  Sharpe Ratio:        N/A
+
+Trade Statistics:
+  Closed Trades:       0
+  Win Rate:            N/A (no trades)
+  Avg Trade:           N/A (no trades)
+
+Exposure:
+  Time in Market:      0.00%
+  Cash refusals (insufficient_cash): 0
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 3
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    0.00% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      bar_native
+  Fill Timing:         dense_bar_timestamp
+  Quantity steps: whole units (default).
+
+Completion Evidence:
+  Status:           DONE
+  Requested Window: 2025-01-06T00:00:00Z to 2025-01-08T00:00:00Z
+  Achieved Window:  2025-01-06T00:00:00Z to 2025-01-08T00:00:00Z
+  Stop Reason:      none
+  Last Fully Valued: 2025-01-08T00:00:00Z
+  Last Executed:    unknown
+  Performance:       complete
+  Affected IDs:      none recorded
+
+Corporate-Action Evidence:
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+  Full policy record: ledgr_corporate_action_summary(bt)
+==== flat · width 80 · prototype print(summary(bt)) ====
+ledgr backtest summary · flat
+DONE · 2025-01-06 to 2025-01-08
+Return 0.00% · max drawdown 0.00% · 0 closed trades
+Cash refusals: 0
+==== flat · width 120 · summary(bt) today ====
+ledgr Backtest Summary
+======================
+
+Performance Metrics:
+  Total Return:        0.00%
+  Annualized Return:   0.00%
+  Max Drawdown:        0.00%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): 0.00%
+  Sharpe Ratio:        N/A
+
+Trade Statistics:
+  Closed Trades:       0
+  Win Rate:            N/A (no trades)
+  Avg Trade:           N/A (no trades)
+
+Exposure:
+  Time in Market:      0.00%
+  Cash refusals (insufficient_cash): 0
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 3
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    0.00% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      bar_native
+  Fill Timing:         dense_bar_timestamp
+  Quantity steps: whole units (default).
+
+Completion Evidence:
+  Status:           DONE
+  Requested Window: 2025-01-06T00:00:00Z to 2025-01-08T00:00:00Z
+  Achieved Window:  2025-01-06T00:00:00Z to 2025-01-08T00:00:00Z
+  Stop Reason:      none
+  Last Fully Valued: 2025-01-08T00:00:00Z
+  Last Executed:    unknown
+  Performance:       complete
+  Affected IDs:      none recorded
+
+Corporate-Action Evidence:
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+  Full policy record: ledgr_corporate_action_summary(bt)
+==== flat · width 120 · prototype print(summary(bt)) ====
+ledgr backtest summary · flat
+DONE · 2025-01-06 to 2025-01-08
+Return 0.00% · max drawdown 0.00% · 0 closed trades
+Cash refusals: 0
+==== incomplete · width 80 · summary(bt) today ====
+ledgr Backtest Summary
+======================
+
+Achieved-Prefix Metrics (2025-01-06T16:00:00Z to 2025-01-08T16:00:00Z):
+  Total Return (prefix):    6.67%
+  Annualized Return:        withheld (achieved window is shorter than requested)
+  Max Drawdown (prefix):    0.00%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): withheld (achieved window is shorter than requested)
+  Sharpe Ratio:        withheld (achieved window is shorter than requested)
+
+Trade Statistics:
+  Closed Trades:       0
+  Win Rate:            N/A (no trades)
+  Avg Trade:           N/A (no trades)
+
+Exposure:
+  Time in Market:      100.00%
+  Cash refusals (insufficient_cash): 0
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 3
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    21.88% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      declared_sessions
+  Fill Timing:         availability_open_v2
+  Timing Version:      2
+  Quantity steps: whole units (default).
+
+Valuation Evidence:
+Valuation: STOPPED - 1 holding without a permissible mark at 2025-01-09T16:00:00Z (AAA); the run is INCOMPLETE (valuation_horizon_exhausted)
+  Universe:                    fixed basket
+  Assumption-backed facts:     sessions (knowledge assumed effective)
+  Stale-mark horizon:          0 sessions (declared)
+  Exhausted marks:             refuse
+  Stale instrument-sessions:   0
+  Frozen instrument-sessions:  0
+  Longest freeze:              0 sessions
+  Max frozen value:            0
+  Max frozen weight:           0.00%
+  Frozen at end:               0 holdings, 0 (0.00% of equity)
+  Return if frozen worthless:  not applicable
+
+History Policy:
+  Price carry:                 5 sessions (default)
+  Output carry:                off (default)
+  Segment limit:               4 per fact, at least 16 (default)
+
+Completion Evidence:
+  Status:           INCOMPLETE
+  Requested Window: 2025-01-06T16:00:00Z to 2025-01-15T16:00:00Z
+  Achieved Window:  2025-01-06T16:00:00Z to 2025-01-08T16:00:00Z
+  Stop Reason:      valuation_horizon_exhausted
+  Last Fully Valued: 2025-01-08T16:00:00Z
+  Last Executed:    unknown
+  Performance:       incomplete
+  Affected IDs:      AAA
+
+Corporate-Action Evidence:
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+  Full policy record: ledgr_corporate_action_summary(bt)
+==== incomplete · width 80 · prototype print(summary(bt)) ====
+ledgr backtest summary · interrupted
+INCOMPLETE · 2025-01-06 to 2025-01-08 of 2025-01-15 requested · stop: valuation_horizon_exhausted
+Return 6.67% (achieved prefix) · max drawdown 0.00% · 0 closed trades
+Withheld: annualized_return, volatility, sharpe_ratio (achieved window is shorter than requested)
+Cash refusals: 0
+==== incomplete · width 120 · summary(bt) today ====
+ledgr Backtest Summary
+======================
+
+Achieved-Prefix Metrics (2025-01-06T16:00:00Z to 2025-01-08T16:00:00Z):
+  Total Return (prefix):    6.67%
+  Annualized Return:        withheld (achieved window is shorter than requested)
+  Max Drawdown (prefix):    0.00%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): withheld (achieved window is shorter than requested)
+  Sharpe Ratio:        withheld (achieved window is shorter than requested)
+
+Trade Statistics:
+  Closed Trades:       0
+  Win Rate:            N/A (no trades)
+  Avg Trade:           N/A (no trades)
+
+Exposure:
+  Time in Market:      100.00%
+  Cash refusals (insufficient_cash): 0
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 3
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    21.88% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      declared_sessions
+  Fill Timing:         availability_open_v2
+  Timing Version:      2
+  Quantity steps: whole units (default).
+
+Valuation Evidence:
+Valuation: STOPPED - 1 holding without a permissible mark at 2025-01-09T16:00:00Z (AAA); the run is INCOMPLETE (valuation_horizon_exhausted)
+  Universe:                    fixed basket
+  Assumption-backed facts:     sessions (knowledge assumed effective)
+  Stale-mark horizon:          0 sessions (declared)
+  Exhausted marks:             refuse
+  Stale instrument-sessions:   0
+  Frozen instrument-sessions:  0
+  Longest freeze:              0 sessions
+  Max frozen value:            0
+  Max frozen weight:           0.00%
+  Frozen at end:               0 holdings, 0 (0.00% of equity)
+  Return if frozen worthless:  not applicable
+
+History Policy:
+  Price carry:                 5 sessions (default)
+  Output carry:                off (default)
+  Segment limit:               4 per fact, at least 16 (default)
+
+Completion Evidence:
+  Status:           INCOMPLETE
+  Requested Window: 2025-01-06T16:00:00Z to 2025-01-15T16:00:00Z
+  Achieved Window:  2025-01-06T16:00:00Z to 2025-01-08T16:00:00Z
+  Stop Reason:      valuation_horizon_exhausted
+  Last Fully Valued: 2025-01-08T16:00:00Z
+  Last Executed:    unknown
+  Performance:       incomplete
+  Affected IDs:      AAA
+
+Corporate-Action Evidence:
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+  Full policy record: ledgr_corporate_action_summary(bt)
+==== incomplete · width 120 · prototype print(summary(bt)) ====
+ledgr backtest summary · interrupted
+INCOMPLETE · 2025-01-06 to 2025-01-08 of 2025-01-15 requested · stop: valuation_horizon_exhausted
+Return 6.67% (achieved prefix) · max drawdown 0.00% · 0 closed trades
+Withheld: annualized_return, volatility, sharpe_ratio (achieved window is shorter than requested)
+Cash refusals: 0
+==== quickstart · width 80 · summary(bt) today ====
+ledgr Backtest Summary
+======================
+
+Performance Metrics:
+  Total Return:        87.65%
+  Annualized Return:   13.43%
+  Max Drawdown:        -7.08%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): 6.67%
+  Sharpe Ratio:        1.923
+
+Trade Statistics:
+  Closed Trades:       728
+  Win Rate:            31.73%
+  Avg Trade:           $9.13
+
+Exposure:
+  Time in Market:      98.41%
+  Cash refusals (insufficient_cash): 16  See ledgr_results(bt, "diagnostics").
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 1260
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    98.60% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      bar_native
+  Fill Timing:         dense_bar_timestamp
+  Quantity steps: whole units (default).
+
+Completion Evidence:
+  Status:           DONE
+  Requested Window: 2018-01-01T00:00:00Z to 2022-10-28T00:00:00Z
+  Achieved Window:  2018-01-01T00:00:00Z to 2022-10-28T00:00:00Z
+  Stop Reason:      none
+  Last Fully Valued: 2022-10-28T00:00:00Z
+  Last Executed:    2022-10-27T00:00:00Z
+  Performance:       complete
+  Affected IDs:      none recorded
+
+Corporate-Action Evidence:
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+  Full policy record: ledgr_corporate_action_summary(bt)
+==== quickstart · width 80 · prototype print(summary(bt)) ====
+ledgr backtest summary · quickstart
+DONE · 2018-01-01 to 2022-10-28
+Return 87.65% · max drawdown -7.08% · 728 closed trades
+Cash refusals: 16
+==== quickstart · width 120 · summary(bt) today ====
+ledgr Backtest Summary
+======================
+
+Performance Metrics:
+  Total Return:        87.65%
+  Annualized Return:   13.43%
+  Max Drawdown:        -7.08%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): 6.67%
+  Sharpe Ratio:        1.923
+
+Trade Statistics:
+  Closed Trades:       728
+  Win Rate:            31.73%
+  Avg Trade:           $9.13
+
+Exposure:
+  Time in Market:      98.41%
+  Cash refusals (insufficient_cash): 16  See ledgr_results(bt, "diagnostics").
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 1260
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    98.60% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      bar_native
+  Fill Timing:         dense_bar_timestamp
+  Quantity steps: whole units (default).
+
+Completion Evidence:
+  Status:           DONE
+  Requested Window: 2018-01-01T00:00:00Z to 2022-10-28T00:00:00Z
+  Achieved Window:  2018-01-01T00:00:00Z to 2022-10-28T00:00:00Z
+  Stop Reason:      none
+  Last Fully Valued: 2022-10-28T00:00:00Z
+  Last Executed:    2022-10-27T00:00:00Z
+  Performance:       complete
+  Affected IDs:      none recorded
+
+Corporate-Action Evidence:
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+  Full policy record: ledgr_corporate_action_summary(bt)
+==== quickstart · width 120 · prototype print(summary(bt)) ====
+ledgr backtest summary · quickstart
+DONE · 2018-01-01 to 2022-10-28
+Return 87.65% · max drawdown -7.08% · 728 closed trades
+Cash refusals: 16

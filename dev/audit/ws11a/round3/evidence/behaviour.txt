@@ -1,0 +1,14 @@
+assign_prints_lines: 60
+visible: FALSE
+returns_handle: TRUE
+inside_function_prints_lines: 60
+loop_prints_lines: 120
+unused_arg: accepted silently
+what_arg_today: accepted silently
+bad_metrics: ledgr_invalid_args
+completion_class: ledgr_run_completion
+valuation_class: ledgr_valuation_summary
+actions_class: ledgr_corporate_action_summary
+sizing_class: list
+metrics_attrs: metric_context/metric_kernel/class
+metrics_subset_keeps_attrs: FALSE

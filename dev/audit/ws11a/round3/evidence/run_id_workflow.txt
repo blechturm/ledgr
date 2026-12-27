@@ -1,0 +1,17 @@
+equity bound with names_to: 2520 rows, runs quickstart,cautious
+equity bound without names: columns ts_utc,equity,cash,positions_value,running_max,drawdown
+  can the two runs be told apart afterwards? FALSE
+class after bind: ledgr_result_equity/ledgr_result_table/tbl_df/tbl/data.frame
+fills bound: 2972 rows
+zero-row trades bind: 728 rows, class ledgr_result_trades/ledgr_result_table/tbl_df/tbl/data.frame
+first rows of the plain bind:
+# A tibble: 3 × 6
+  ts_utc     equity  cash positions_value running_max drawdown
+  <date>      <dbl> <dbl>           <dbl>       <dbl>    <dbl>
+1 2018-01-01  10000 10000               0       10000        0
+2 2018-01-02  10000 10000               0       10000        0
+3 2018-01-03  10000 10000               0       10000        0
+fills columns:
+event_seq, ts_utc, recording_pulse_ts_utc, instrument_id, side, qty, price, fee, realized_pnl, action
+diagnostics key columns:
+run_id, diagnostic_seq, instrument_id, stage, decision_ts_utc, execution_ts_utc, event_seq

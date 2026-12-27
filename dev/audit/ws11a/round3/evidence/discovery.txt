@@ -1,0 +1,7 @@
+==== ledgr_run_list columns ====
+run_id, label, snapshot_id, snapshot_hash, created_at_utc, status, archived, archived_at_utc, archive_reason, tags, reproducibility_level, strategy_type, strategy_source_hash, strategy_source_capture_method, strategy_params_hash, strategy_schedule, schedule_hash, ledgr_version, R_version, config_hash, feature_set_hash, elapsed_sec, pulse_count, decision_pulse_count, scheduled_skip_count, error_msg, final_equity, max_drawdown, total_return, n_trades, schema_version, snapshot_source, snapshot_evidence_invalid, schedule_evidence_invalid, completion_evidence_available, completion_status, requested_start_utc, requested_end_utc, achieved_start_utc, achieved_end_utc, stop_reason, last_fully_valued_ts_utc, last_executed_ts_utc, complete_performance, affected_instrument_ids, valuation_state, frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value, assumed_terminal_outcomes
+==== run ids ====
+wf_969872cabbc0_fold_2_8b5288b5f98d, wf_969872cabbc0_fold_3_480caa362fe5, wf_969872cabbc0_fold_4_3ce41a16a90b
+session id length 64; run-id prefix shows 969872cabbc0
+==== does any public run field carry the full session id? ====
+no field of ledgr_run_info() contains it

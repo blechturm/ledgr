@@ -1,0 +1,111 @@
+candidates 48 in 8.7 s; status: DONE 36, FAILED 12
+== first rows of the tidy recipe ==
+# A tibble: 4 × 10
+  candidate_id             status buffer fast_n_guard fast_n slow_n total_return
+  <chr>                    <chr>   <dbl>        <dbl>  <int>  <int>        <dbl>
+1 feature_5bd6f9ba7aaf/st… DONE     0               1      5     30        0.894
+2 feature_5bd6f9ba7aaf/st… DONE     0.01            1      5     30        0.681
+3 feature_5bd6f9ba7aaf/st… DONE     0.02            1      5     30        0.536
+4 feature_5bd6f9ba7aaf/st… FAILED   0.02           99      5     30       NA    
+# ℹ 3 more variables: sharpe_ratio <dbl>, max_drawdown <dbl>, n_trades <int>
+== distribution by status ==
+# A tibble: 2 × 5
+  status     n median_return    q10    q90
+  <chr>  <int>         <dbl>  <dbl>  <dbl>
+1 DONE      36         0.807  0.550  0.937
+2 FAILED    12        NA     NA     NA    
+== best and its neighbours ==
+# A tibble: 6 × 5
+  fast_n slow_n buffer sharpe_ratio total_return
+   <int>  <int>  <dbl>        <dbl>        <dbl>
+1     10     30      0         1.97        0.951
+2     15     30      0         2.00        0.993
+3     20     30      0         1.80        0.873
+4     10     50      0         1.99        0.977
+5     15     50      0         1.90        0.943
+6     20     50      0         1.80        0.885
+best sharpe 2.003; neighbour median 1.901; share of DONE candidates within 0.1 of best 0.11
+== marginal medians ==
+# A tibble: 10 × 3
+   parameter value median_sharpe
+   <chr>     <dbl>         <dbl>
+ 1 buffer     0             1.88
+ 2 buffer     0.01          1.77
+ 3 buffer     0.02          1.64
+ 4 fast_n     5             1.78
+ 5 fast_n    10             1.85
+ 6 fast_n    15             1.82
+ 7 fast_n    20             1.67
+ 8 slow_n    30             1.62
+ 9 slow_n    50             1.79
+10 slow_n    80             1.82
+== print(sweep) at 80 columns, first 20 lines ==
+# ledgr sweep -- sweep_666ffa5bf3af833e
+# A tibble: 48 × 13
+   strategy_params feature_params candidate_id candidate_row status sharpe_ratio
+   <chr>           <chr>          <chr>                <int> <chr>         <dbl>
+ 1 buffer=0, fast… fast_n=5, slo… feature_5bd…             1 DONE           1.87
+ 2 buffer=0.01, f… fast_n=5, slo… feature_5bd…             2 DONE           1.59
+ 3 buffer=0.02, f… fast_n=5, slo… feature_5bd…             3 DONE           1.38
+ 4 buffer=0.02, f… fast_n=5, slo… feature_5bd…             4 FAILED        NA   
+ 5 buffer=0, fast… fast_n=10, sl… feature_f52…             5 DONE           1.97
+ 6 buffer=0.01, f… fast_n=10, sl… feature_f52…             6 DONE           1.78
+ 7 buffer=0.02, f… fast_n=10, sl… feature_f52…             7 DONE           1.47
+ 8 buffer=0.02, f… fast_n=10, sl… feature_f52…             8 FAILED        NA   
+ 9 buffer=0, fast… fast_n=15, sl… feature_1d6…             9 DONE           2.00
+10 buffer=0.01, f… fast_n=15, sl… feature_1d6…            10 DONE           1.65
+# ℹ 38 more rows
+# ℹ 7 more variables: total_return <chr>, max_drawdown <chr>, n_trades <int>,
+#   execution_seed <int>, stop_reason <chr>, valuation_state <chr>,
+#   assumed_terminal_outcomes <int>
+
+# i 48 candidates attempted: 36 done, 0 incomplete, 12 failed.
+== ledgr_sweep_review() print ==
+# ledgr sweep review
+# i rank_by: desc(sharpe_ratio)
+# i top rows: 3
+# i 48 candidates attempted: 36 done, 0 incomplete, 12 failed.
+
+Top candidates:
+# A tibble: 3 × 32
+   rank strategy_params         feature_params candidate_id candidate_row status
+  <int> <chr>                   <chr>          <chr>                <int> <chr> 
+1     1 buffer=0, fast_n_guard… fast_n=15, sl… feature_1d6…             9 DONE  
+2     2 buffer=0, fast_n_guard… fast_n=10, sl… feature_e07…            21 DONE  
+3     3 buffer=0, fast_n_guard… fast_n=10, sl… feature_f52…             5 DONE  
+# ℹ 26 more variables: final_equity <dbl>, total_return <dbl>,
+#   sharpe_ratio <dbl>, max_drawdown <dbl>, n_trades <int>,
+#   completion_evidence_available <lgl>, completion_status <chr>,
+#   requested_start_utc <dttm>, requested_end_utc <dttm>,
+#   achieved_start_utc <dttm>, achieved_end_utc <dttm>, stop_reason <chr>,
+#   last_fully_valued_ts_utc <dttm>, last_executed_ts_utc <dttm>,
+#   complete_performance <lgl>, affected_instrument_ids <list>, …
+
+Issue rows:
+# A tibble: 12 × 28
+   strategy_params              feature_params candidate_id candidate_row status
+   <chr>                        <chr>          <chr>                <int> <chr> 
+ 1 buffer=0.02, fast_n_guard=99 fast_n=5, slo… feature_5bd…             4 FAILED
+ 2 buffer=0.02, fast_n_guard=99 fast_n=10, sl… feature_f52…             8 FAILED
+ 3 buffer=0.02, fast_n_guard=99 fast_n=15, sl… feature_1d6…            12 FAILED
+ 4 buffer=0.02, fast_n_guard=99 fast_n=20, sl… feature_8e9…            16 FAILED
+ 5 buffer=0.02, fast_n_guard=99 fast_n=5, slo… feature_a5d…            20 FAILED
+ 6 buffer=0.02, fast_n_guard=99 fast_n=10, sl… feature_e07…            24 FAILED
+ 7 buffer=0.02, fast_n_guard=99 fast_n=15, sl… feature_2a4…            28 FAILED
+ 8 buffer=0.02, fast_n_guard=99 fast_n=20, sl… feature_d50…            32 FAILED
+ 9 buffer=0.02, fast_n_guard=99 fast_n=5, slo… feature_675…            36 FAILED
+10 buffer=0.02, fast_n_guard=99 fast_n=10, sl… feature_ca7…            40 FAILED
+11 buffer=0.02, fast_n_guard=99 fast_n=15, sl… feature_7e3…            44 FAILED
+12 buffer=0.02, fast_n_guard=99 fast_n=20, sl… feature_afd…            48 FAILED
+# ℹ 23 more variables: completion_evidence_available <lgl>,
+#   completion_status <chr>, requested_start_utc <dttm>,
+#   requested_end_utc <dttm>, achieved_start_utc <dttm>,
+#   achieved_end_utc <dttm>, stop_reason <chr>,
+#   last_fully_valued_ts_utc <dttm>, last_executed_ts_utc <dttm>,
+#   complete_performance <lgl>, affected_instrument_ids <list>,
+#   affected_exposure <dbl>, affected_exposure_ts_utc <dttm>, …
+== review$issues columns ==
+strategy_params, feature_params, candidate_id, candidate_row, status, completion_evidence_available, completion_status, requested_start_utc, requested_end_utc, achieved_start_utc, achieved_end_utc, stop_reason, last_fully_valued_ts_utc, last_executed_ts_utc, complete_performance, affected_instrument_ids, affected_exposure, affected_exposure_ts_utc, affected_exposure_basis, assumptions_available, valuation_state, frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value, assumed_terminal_outcomes, error_class, error_msg, warnings
+reopened tidy recipe identical to live: TRUE
+reopened status counts: DONE 36, FAILED 12
+heatmap: failed: no applicable method for `@` applied to an object of class "NULL"
