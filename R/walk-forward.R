@@ -73,19 +73,19 @@
 #' `test_metric_value - train_metric_value`; whether a positive value indicates
 #' improvement or degradation depends on the selection rule direction.
 #'
-#' In an availability-aware session every training and test window reads
-#' feature, mark and entitlement history from the data start (the first
-#' session of the snapshot) through one shared causal preparation; windows only
-#' bound decisions. Under `"carry_test_state"` the test windows form one
-#' economic chain: each window except the last executes its final decision at
+#' Every training and test window warms features from earlier eligible history,
+#' starting at the experiment's data start. Availability-aware windows also read
+#' mark and entitlement history from the data start through the same causal
+#' preparation. The scoring bounds govern decisions, fills, equity and metric
+#' input. Under `"carry_test_state"` the test windows form one economic chain:
+#' each window except the last executes its final decision at
 #' the following session's open, and the next window opens from the resulting
 #' cash, positions, FIFO lots, unsettled corporate-action entitlements and
 #' frozen holdings. Strategy state does not cross a window. The chain equals one
 #' run with the selected parameters switching at the same decision pulses.
 #' The last window, `"flat_test_state"` windows and standalone runs keep the
-#' terminal rule: a final decision is recorded but not executed. Dense sessions
-#' keep their per-window feature start. This is separate from
-#' `cold_start_distorted`, which concerns opening positions, not features.
+#' terminal rule: a final decision is recorded but not executed.
+#' `cold_start_distorted` describes distortion from opening positions.
 #' @export
 ledgr_walk_forward <- function(exp,
                                grid,

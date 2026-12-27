@@ -107,22 +107,18 @@ folds
 #> 3     3 2019-03-01 -> 2019-05-31 2019-06-01 -> 2019-06-30
 ```
 
-Each window also starts its features fresh. A train or test window never
-reads bars from before its own start, so every indicator warms up again
-inside every window: the 20-session slow moving average used below is
-missing for the first 19 sessions of each train and test window, and the
-strategy cannot cross into a position until it exists. Size windows so
-that warmup is a small part of each one: if no candidate trades in a
-train window, the Sharpe ratio used for selection has no finite value
-and that fold has no selection. By default (`no_selection = "previous"`)
-the fold then runs its test window with the candidate most recently
-selected from training, or runs no test window if training has not
-selected anything yet; each fold’s `selection_source` says which, and
-the printed session counts them. `no_selection = "fail"` stops the
-session with `ledgr_walk_forward_no_selection` instead. This restart
-concerns features only; the opening-state policy described later
-concerns positions. Hydrating features from earlier history is planned
-with ledgr’s point-in-time history design.
+Training and test windows warm features from earlier eligible history, as
+standalone runs do. The scoring bounds govern decisions, fills, equity and
+metric input. The 20-session slow moving average used below can therefore be
+ready at the first pulse of a window when enough eligible history precedes it.
+
+If no candidate trades in a train window, the Sharpe ratio used for
+selection has no finite value and that fold has no selection. By default
+(`no_selection = "previous"`) the fold then runs its test window with the
+candidate most recently selected from training, or runs no test window if
+training has not selected anything yet. Each fold's `selection_source` says
+which, and the printed session counts them. `no_selection = "fail"` stops
+the session with `ledgr_walk_forward_no_selection` instead.
 
 Plotting the folds makes the core contract easier to see. The blue train
 window sweeps and scores the grid. At the boundary, ledgr locks one

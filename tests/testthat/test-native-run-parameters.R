@@ -203,6 +203,54 @@ test_that("a copied linked test restores both actual records and requires every 
   }
 })
 
+test_that("feature preparation reads the concrete definitions recorded by each run route", {
+  bar_snapshot <- native_run_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(bar_snapshot), add = TRUE)
+  session_snapshot <- availability_snapshot(list(AAA = as.numeric(10:18)), venue_id = "V",
+    knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(session_snapshot), add = TRUE)
+  strategy <- function(ctx, params) c(AAA = params$qty)
+  features <- ledgr::ledgr_feature_map(avg = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n")))
+  exp <- native_run_exp(bar_snapshot, strategy, features)
+  session_exp <- native_run_exp(session_snapshot, strategy, features)
+  close(ledgr::ledgr_run(exp, params = list(qty = 1), feature_params = list(n = 2L), run_id = "bar"))
+  close(ledgr::ledgr_run(session_exp, params = list(qty = 1), feature_params = list(n = 3L), run_id = "session"))
+
+  grid <- ledgr::ledgr_grid_named(four = list(strategy = list(qty = 1), feature = list(n = 4L)))
+  sweep <- ledgr::ledgr_sweep(exp, grid)
+  close(ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(sweep, 1L), run_id = "promotion"))
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09",
+    train_window = "4 days", test_window = "4 days")
+  wf <- ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("annualized_return"))
+  bt <- wf$test_runs[[1L]]
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  for (case in list(list(bar_snapshot, "bar", 2L), list(session_snapshot, "session", 3L),
+                    list(bar_snapshot, "promotion", 4L), list(bar_snapshot, bt$run_id, 4L))) {
+    out <- ledgr::ledgr_run_preparation(case[[1L]], case[[2L]])
+    n <- case[[3L]]
+    expect_identical(out$feature_id, paste0("sma_", n))
+    expect_identical(out$params, list(list(n = n)))
+    expect_identical(out$requires_bars, n)
+    expect_identical(out$stable_after, n)
+    expect_identical(out$required_fields, list("close"))
+    expect_identical(out$kind, "native")
+    info <- ledgr::ledgr_run_info(case[[1L]], case[[2L]])
+    def <- info$config$features$defs[[1L]]
+    expect_identical(out$fingerprint, def$fingerprint)
+    expect_identical(out$params_hash, def$params_hash)
+  }
+
+  con <- disposable_connection(bar_snapshot$db_path)
+  DBI::dbExecute(con, "
+    UPDATE parameter_owners SET binding = repeat('0', 64)
+    WHERE parent_id = 'bar' AND owner_kind = 'run_indicator'")
+  expect_error(ledgr::ledgr_run_preparation(bar_snapshot, "bar"),
+    class = "ledgr_parameter_evidence_invalid")
+  DBI::dbExecute(con, "DELETE FROM parameter_owners WHERE parent_id = 'bar' AND owner_kind = 'run_indicator'")
+  expect_error(ledgr::ledgr_run_preparation(bar_snapshot, "bar"),
+    class = "ledgr_parameter_evidence_invalid")
+})
+
 test_that("only registered feature scalar consumption changes a stored record on either clock", {
   for (declared in c(FALSE, TRUE)) {
     s <- if (declared) availability_snapshot(list(AAA = as.numeric(10:24)), venue_id = "V",

@@ -203,6 +203,26 @@ test_that("a carried opening refuses positions that are not exactly the nets of 
   expect_identical(run_rows(), 3)
 })
 
+# LDG-3438: a scored but unclassified metric previously escaped as a subscript error.
+test_that("ineligible walk-forward selection metrics list the eligible metrics", {
+  snapshot <- availability_snapshot(list(AAA = as.numeric(10:21)),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09",
+    train_window = "3 days", test_window = "3 days")
+  for (metric in c("time_in_market", "n_trades")) {
+    err <- expect_error(ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1),
+      folds, ledgr::ledgr_rule_argmax(metric)),
+      class = "ledgr_walk_forward_metric_class_invalid")
+    expect_match(conditionMessage(err), paste0("`", metric, "`"), fixed = TRUE)
+    expect_match(conditionMessage(err),
+      "Eligible metrics are `annualized_return`, `volatility`, `sharpe_ratio`, `win_rate`, `avg_trade`.",
+      fixed = TRUE)
+  }
+})
+
 test_that("no-selection folds reuse the latest selection and none folds create no test run", {
   snapshot <- availability_snapshot(list(AAA = c(10, 10, 20, 20, 10, 10, rep(10, 6)),
     BBB = c(30, 30, 20, 10, 20, 30, rep(30, 6))),

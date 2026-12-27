@@ -114,20 +114,19 @@ ledgr_metric_class_registry <- function() {
   )
 }
 
-ledgr_metric_class <- function(metric) {
+ledgr_validate_selection_metric_class <- function(metric) {
   registry <- ledgr_metric_class_registry()
-  class <- unname(registry[[metric]])
-  if (is.null(class)) {
+  selectable <- registry %in% c("rate", "annualized", "ratio", "length_invariant")
+  eligible <- names(registry)[selectable]
+  if (!metric %in% eligible) {
     rlang::abort(
-      sprintf("Metric `%s` is not classified for walk-forward selection.", metric),
+      sprintf(
+        "Metric `%s` is not valid for walk-forward selection. Eligible metrics are %s.",
+        metric, paste(sprintf("`%s`", eligible), collapse = ", ")
+      ),
       class = "ledgr_walk_forward_metric_class_invalid"
     )
   }
-  class
-}
-
-ledgr_metric_class_is_selectable <- function(class) {
-  class %in% c("rate", "annualized", "ratio", "length_invariant")
 }
 
 ledgr_selection_rule_select <- function(rule, scores) {
@@ -145,13 +144,7 @@ ledgr_selection_rule_select <- function(rule, scores) {
       class = "ledgr_walk_forward_metric_missing"
     )
   }
-  metric_class <- ledgr_metric_class(metric)
-  if (!ledgr_metric_class_is_selectable(metric_class)) {
-    rlang::abort(
-      sprintf("Metric `%s` has class `%s` and is not valid for v1 walk-forward selection.", metric, metric_class),
-      class = "ledgr_walk_forward_metric_class_invalid"
-    )
-  }
+  ledgr_validate_selection_metric_class(metric)
   if (!"candidate_key" %in% names(scores)) {
     rlang::abort("Train-window score rows must include `candidate_key` for deterministic tie-breaking.", class = "ledgr_walk_forward_candidate_key_missing")
   }

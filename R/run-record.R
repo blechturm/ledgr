@@ -99,26 +99,34 @@ ledgr_run_config_check <- function(cfg, hash) {
 }
 
 ledgr_run_check_fields <- function(con, id, cfg) {
-  defs <- cfg$features$defs
-  hash <- ledgr_feature_set_hash(vapply(defs, function(def) def$fingerprint, ""))
-  if (!identical(hash, cfg$features$feature_set_hash)) {
-    rlang::abort("Feature definitions disagree with their set hash.", class = "ledgr_invalid_run")
-  }
+  ledgr_run_check_feature_set(cfg)
   rows <- DBI::dbGetQuery(con, ledgr_sql(con,
     "SELECT feature_id, required_fields FROM {run}run_features WHERE run_id = ?"),
     params = list(id))
+  ledgr_run_match_feature_fields(cfg$features$defs, rows)
+  invisible(TRUE)
+}
+
+ledgr_run_check_feature_set <- function(cfg) {
+  hash <- ledgr_feature_set_hash(vapply(cfg$features$defs, `[[`, "", "fingerprint"))
+  if (!identical(hash, cfg$features$feature_set_hash)) {
+    rlang::abort("Feature definitions disagree with their set hash.", class = "ledgr_invalid_run")
+  }
+}
+
+ledgr_run_match_feature_fields <- function(defs, rows) {
   pos <- match(vapply(defs, `[[`, "", "id"), rows$feature_id)
+  allowed <- ledgr_indicator_bar_fields()
   if (length(pos) != nrow(rows) || anyNA(pos) || anyDuplicated(pos) ||
       !all(vapply(seq_along(pos), function(i) {
         fields <- rows$required_fields[[pos[i]]]
-        allowed <- ledgr_indicator_bar_fields()
         length(fields) > 0L && identical(fields, allowed[allowed %in% fields]) &&
           identical(fields, defs[[i]]$required_fields)
       }, TRUE))) {
     rlang::abort("Stored preparation fields disagree with the run definition.",
                  class = "ledgr_invalid_run")
   }
-  invisible(TRUE)
+  pos
 }
 
 # A schedule has at most one argument. Store its actual type, including

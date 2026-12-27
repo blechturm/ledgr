@@ -53,3 +53,6 @@ ledgr_run_info(snapshot, bt$run_id)
 close(bt)
 ledgr_snapshot_close(snapshot)
 }
+\seealso{
+\code{\link[=ledgr_run_preparation]{ledgr_run_preparation()}} for recorded feature preparation.
+}

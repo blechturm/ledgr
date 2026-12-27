@@ -18,8 +18,17 @@
 - Sweeps now assemble candidate results in one table at the end of each
   grid. This reduces temporary copies when comparing many short strategies.
   Walk-forward training uses the same path.
+- Selecting an ineligible walk-forward metric such as `time_in_market`
+  raises `ledgr_walk_forward_metric_class_invalid` and lists the eligible
+  metrics. Help and the walk-forward article now describe how runs and
+  windows warm features from earlier eligible history.
 
 ## Inspecting recorded decisions
+
+- Use `ledgr_run_preparation(snapshot, run_id)` to see which concrete feature
+  definitions a run prepared and the settings it recorded. A FAILED run
+  with definitions and no preparation rows reports
+  `ledgr_run_preparation_unavailable`.
 
 - `ledgr_walk_forward_grid(snapshot, session_id)` returns every admitted
   strategy and feature setting in the recorded order. Sharing a snapshot

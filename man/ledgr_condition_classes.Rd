@@ -9,6 +9,7 @@
 \alias{ledgr_invalid_fill_proposal}
 \alias{ledgr_invalid_fill_context}
 \alias{ledgr_run_not_found}
+\alias{ledgr_run_preparation_unavailable}
 \alias{ledgr_unresolved_feature_id}
 \alias{ledgr_run_window_too_short}
 \alias{ledgr_retired_control}
@@ -876,7 +877,8 @@ not change metric values, metric recipes, stored evidence, or identity.
 a metric column that is absent from the train-window score rows.
 
 \code{ledgr_walk_forward_metric_class_invalid} is raised when a selection metric
-is not classified as valid for v1 scalar selection.
+is ineligible for v1 scalar selection. The message lists the eligible metric
+names.
 
 \code{ledgr_walk_forward_no_selection} is raised when all candidate values for the
 requested selection metric are missing, \code{NA}, \code{NaN}, or infinite. Inside
@@ -1003,7 +1005,13 @@ Sharpe ratio or drawdown.
 \section{Related existing classes}{
 
 \code{ledgr_run_not_found} is raised when run-store inspection helpers cannot
-find the requested run. \code{ledgr_unresolved_feature_id} is raised when callers
+find the requested run.
+
+\code{ledgr_run_preparation_unavailable} is raised when a run declares features
+and is CREATED, or when a RUNNING or FAILED run declares features and
+has no preparation rows.
+
+\code{ledgr_unresolved_feature_id} is raised when callers
 ask for a concrete feature ID before parameterized feature declarations have
 been resolved. \code{ledgr_strategy_error} wraps an error raised by user strategy
 code while preserving the original error as its parent.

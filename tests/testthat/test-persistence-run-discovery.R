@@ -33,6 +33,8 @@ test_that("empty and unfinished inventories retain typed unknown completion and 
   expect_identical(info$elapsed_sec, NA_real_)
   expect_identical(info$risk_chain_hash, bt$config$risk$risk_chain_hash)
   expect_false("risk_plan_json" %in% names(info))
+  expect_output(print(info),
+    "Inspect feature preparation with ledgr_run_preparation(snapshot, run_id).", fixed = TRUE)
   # Registration and restart must themselves publish empty codec evidence
   # before their CREATED/RUNNING rows become discoverable (archived LTB-0557).
   ledgr:::ledgr_run_registration(con = con, cfg = bt$config, run_id = "created",

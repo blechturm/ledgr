@@ -433,7 +433,8 @@
 #' a metric column that is absent from the train-window score rows.
 #'
 #' `ledgr_walk_forward_metric_class_invalid` is raised when a selection metric
-#' is not classified as valid for v1 scalar selection.
+#' is ineligible for v1 scalar selection. The message lists the eligible metric
+#' names.
 #'
 #' `ledgr_walk_forward_no_selection` is raised when all candidate values for the
 #' requested selection metric are missing, `NA`, `NaN`, or infinite. Inside
@@ -553,7 +554,13 @@
 #'
 #' @section Related existing classes:
 #' `ledgr_run_not_found` is raised when run-store inspection helpers cannot
-#' find the requested run. `ledgr_unresolved_feature_id` is raised when callers
+#' find the requested run.
+#'
+#' `ledgr_run_preparation_unavailable` is raised when a run declares features
+#' and is CREATED, or when a RUNNING or FAILED run declares features and
+#' has no preparation rows.
+#'
+#' `ledgr_unresolved_feature_id` is raised when callers
 #' ask for a concrete feature ID before parameterized feature declarations have
 #' been resolved. `ledgr_strategy_error` wraps an error raised by user strategy
 #' code while preserving the original error as its parent.
@@ -573,6 +580,7 @@
 #' @aliases ledgr_invalid_cost_chain_order ledgr_invalid_cost_model
 #' @aliases ledgr_invalid_timing_model ledgr_invalid_fill_proposal
 #' @aliases ledgr_invalid_fill_context ledgr_run_not_found
+#' @aliases ledgr_run_preparation_unavailable
 #' @aliases ledgr_unresolved_feature_id ledgr_run_window_too_short
 #' @aliases ledgr_retired_control
 #' @aliases ledgr_invalid_internal_debug ledgr_internal_debug_mismatch

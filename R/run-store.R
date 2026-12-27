@@ -952,6 +952,7 @@ print.ledgr_run_list <- function(x, ...) {
 #'   whether performance is complete, and affected instrument identifiers.
 #'   Runs without that evidence report those fields as unknown. See
 #'   [ledgr_identity_fields] for hash-field semantics.
+#' @seealso [ledgr_run_preparation()] for recorded feature preparation.
 #' @section Articles:
 #' Exploratory sweeps and promotion:
 #' `vignette("sweeps", package = "ledgr")`
@@ -1077,6 +1078,7 @@ print.ledgr_run_info <- function(x, ...) {
   ) {
     cat("\nDiagnostics: ", error_msg, "\n", sep = "")
   }
+  cat("Inspect feature preparation with ledgr_run_preparation(snapshot, run_id).\n")
   invisible(x)
 }
 

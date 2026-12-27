@@ -477,6 +477,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   independently of metrics. Refuse inconsistent links with
   `ledgr_walk_forward_evidence_invalid`. Failed invocations may have only
   training scores and an intended run ID. Never extract a failed fold.
+- A scored metric ineligible for scalar selection refuses with
+  `ledgr_walk_forward_metric_class_invalid`. The message lists the eligible
+  metric names.
 - No selection (Cut 10, LDG-2974). `ledgr_walk_forward(no_selection = )`
   decides what a fold does when no training candidate has a finite, `DONE`
   selection metric. Under the default `"previous"` the fold runs its test
@@ -1937,6 +1940,20 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   A matching completed ID preserves them. Opening stored results needs
   neither provider nor strategy. The rows establish preparation, not which
   values a strategy read. They contain no per-pulse values or display text.
+- `ledgr_run_preparation(snapshot, run_id)` joins those rows to the checked,
+  hydrated definitions by concrete feature ID. A complete set has one row
+  per definition ID, the matching run ID, each required field present and
+  ordered `required_fields` identical to the declaration. No declarations
+  and no rows returns typed zero rows on every status. Contradictory rows
+  refuse with `ledgr_invalid_run` on every status. With declarations,
+  CREATED reports `ledgr_run_preparation_unavailable` even with a complete
+  set. RUNNING and FAILED report the same condition when rows are absent.
+  DONE and INCOMPLETE with declarations and no rows refuse with
+  `ledgr_invalid_run`. A complete set on RUNNING, FAILED, DONE or INCOMPLETE
+  returns the recorded evidence with its run status. The provider version
+  comes from the hydrated definition's recorded parameter. Preparation
+  reads no dependency versions and loads no provider. `ledgr_run_info()`
+  points to the reader without calling it.
 - Experiment-store schema 135 is the sole current store schema. It binds
   snapshot hash rule 6 and diagnostic codec rule 3. It retains
   the typed `ledger_events` columns
