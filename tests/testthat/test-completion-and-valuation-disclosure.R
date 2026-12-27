@@ -231,13 +231,16 @@ test_that("both first screens lead with the run status and show each contracted 
   frozen_snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA, NA), CLOCK = rep(1, 5)),
     families = list(availability_terminal("AAA", day = 4L)))
   on.exit(ledgr::ledgr_snapshot_close(frozen_snapshot), add = TRUE)
+  long_id <- strrep("a", 64L)
   frozen <- ledgr::ledgr_run(ledgr::ledgr_experiment(frozen_snapshot, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
     valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "freeze"), cost_model = ledgr::ledgr_cost_zero()),
-    run_id = "frozen-screen")
+    run_id = long_id)
   on.exit(close(frozen), add = TRUE)
   shown <- capture.output(print(summary(frozen)))
   lead <- lead_of(shown)
+  expect_match(lead[[1L]], "\\.\\.\\.$")
+  expect_identical(grep("^Run ID: ", shown, value = TRUE), paste("Run ID:", long_id))
   warning <- grep("^WARNING: assumption-backed: frozen marks, assumed terminal outcomes", lead)
   expect_length(warning, 1L)
   expect_lt(warning, grep("^Total Return: ", lead))
@@ -265,9 +268,15 @@ test_that("without completion evidence both prints show the recorded status and 
   expect_equal(DBI::dbExecute(ledgr:::get_connection(snapshot),
     "DELETE FROM run_completion WHERE run_id = 'unevidenced'"), 1)
   expect_identical(ledgr::ledgr_run_info(snapshot, "unevidenced")$status, "DONE")
+  # The completion value holds the run's persisted status; its evidence
+  # fields stay typed missing.
+  completion <- summary(bt, what = "completion")
+  expect_false(completion$completion_evidence_available)
+  expect_identical(completion$completion_status, "DONE")
+  expect_identical(completion$requested_end_utc, as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC"))
+  expect_identical(completion$insufficient_cash_count, NA_integer_)
   s <- summary(bt)
-  expect_identical(s$status, "DONE")
-  expect_false(s$completion$completion_evidence_available)
+  expect_identical(s$completion, completion)
   for (shown in list(capture.output(print(bt)), capture.output(print(s)))) {
     expect_identical(sub("^Status:\\s+", "", grep("^Status:", shown, value = TRUE)),
       "DONE (completion evidence unavailable)")

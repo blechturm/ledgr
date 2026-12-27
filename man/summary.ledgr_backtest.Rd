@@ -43,9 +43,7 @@ name only; a misspelt or abbreviated name is refused as unused.}
 }
 \value{
 With \code{what = "overview"}, a \code{ledgr_backtest_summary} list with
-\code{run_id}; \code{status}, the run's persisted status as run information
-reports it, which the print shows when completion evidence is
-unavailable; \code{metrics}, the value \code{\link[=ledgr_compute_metrics]{ledgr_compute_metrics()}} returns for the
+\code{run_id}; \code{metrics}, the value \code{\link[=ledgr_compute_metrics]{ledgr_compute_metrics()}} returns for the
 same arguments, with its attributes; \code{withheld} and \code{withheld_reason},
 the two metric attributes repeated as fields (\code{character(0)} and
 \code{NA_character_} when nothing is withheld), so subsetting or flattening the
@@ -97,7 +95,10 @@ terminal outcomes, the total return with its basis, withheld metrics, the
 cash refusal count and the economic-event fidelity. An executable
 \code{\link[=ledgr_run_explain]{ledgr_run_explain()}} call for the first refusal and the warning's details
 follow the lead, then the detailed sections. The stop reason appears once,
-in the status line. The standard summary displays:
+in the status line. Without completion evidence the status line shows the
+completion value's status (the run's persisted status) and says the
+evidence is unavailable. A run ID longer than the lead line is clipped there
+and printed in full after the lead. The standard summary displays:
 \itemize{
 \item total return: last public equity row divided by the first public equity
 row minus 1;

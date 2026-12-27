@@ -422,10 +422,12 @@ ledgr_print_valuation_summary <- function(summary, stop_reason_shown = NULL) {
 # One unavoidable warning, printed before metrics, whenever a holding froze or
 # a terminal outcome rested on an assumption rather than settlement evidence.
 # There is deliberately no materiality threshold.
-ledgr_result_assumption_warning <- function(valuation, corporate) {
+ledgr_result_assumption_report <- function(valuation, corporate) {
   plural <- function(n, word) sprintf("%d %s%s", n, word, if (n == 1L) "" else "s")
   lines <- character()
+  kinds <- character()
   if (isTRUE(valuation$frozen_instrument_sessions > 0L)) {
+    kinds <- "frozen marks"
     lines <- c(lines, sprintf(
       "  Frozen valuation: %s carried at the last close beyond max_sessions = %d for %s (exhausted = \"%s\"%s).",
       plural(valuation$frozen_instruments, "holding"),
@@ -448,6 +450,7 @@ ledgr_result_assumption_warning <- function(valuation, corporate) {
   if (is.data.frame(outcomes) && nrow(outcomes) > 0L) {
     assumed <- outcomes[outcomes$assumption != "evidence", , drop = FALSE]
     if (nrow(assumed) > 0L) {
+      kinds <- c(kinds, "assumed terminal outcomes")
       lines <- c(
         lines,
         sprintf("  Assumed terminal outcomes: %d.", nrow(assumed)),
@@ -461,24 +464,20 @@ ledgr_result_assumption_warning <- function(valuation, corporate) {
       )
     }
   }
-  if (length(lines) == 0L) return(character())
-  c("WARNING: this result relies on declared valuation or terminal assumptions.", lines)
+  list(kinds = kinds, details = lines)
 }
 
 # The summary lead's one-line form of the same warning: the assumptions it
 # names, under 80 characters, with the detail lines printed after the lead.
-ledgr_result_assumption_headline <- function(valuation, corporate) {
-  details <- ledgr_result_assumption_details(valuation, corporate)
-  if (length(details) == 0L) return(NULL)
-  outcomes <- corporate$terminal_outcomes
-  assumed <- is.data.frame(outcomes) && any(outcomes$assumption != "evidence")
-  kinds <- c(if (isTRUE(valuation$frozen_instrument_sessions > 0L)) "frozen marks",
-             if (assumed) "assumed terminal outcomes")
+ledgr_result_assumption_headline <- function(kinds) {
+  if (length(kinds) == 0L) return(NULL)
   sprintf("WARNING: assumption-backed: %s; see below.", paste(kinds, collapse = ", "))
 }
 
-ledgr_result_assumption_details <- function(valuation, corporate) {
-  ledgr_result_assumption_warning(valuation, corporate)[-1L]
+ledgr_result_assumption_warning <- function(valuation, corporate) {
+  report <- ledgr_result_assumption_report(valuation, corporate)
+  if (length(report$kinds) == 0L) return(character())
+  c("WARNING: this result relies on declared valuation or terminal assumptions.", report$details)
 }
 
 ledgr_print_result_assumption_warning <- function(valuation, corporate) {

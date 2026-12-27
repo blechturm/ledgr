@@ -222,6 +222,9 @@ ledgr_backtest_read_connection <- function(bt, supplied = NULL) {
   # and proves it, and nested readers borrow that same scoped connection.
   attr(con, "ledgr_diagnostic_validation_state") <- state
   attr(con, "ledgr_source_record") <- record
+  # The run's persisted status from the row just read, for the completion
+  # value when completion evidence is unavailable; no further query.
+  attr(con, "ledgr_run_status") <- as.character(row$status[[1L]])
   bound <- NULL
   attr(con, "ledgr_read_source") <- function() {
     if (is.null(bound)) {

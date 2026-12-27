@@ -3573,7 +3573,6 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   at operation end. Never recover, persist answers or execute callbacks
   during inspection.
 - `summary(bt)` returns a visible `ledgr_backtest_summary` list: `run_id`;
-  `status`, the run's persisted status;
   `metrics`, the `ledgr_compute_metrics()` value for the same arguments
   with its attributes; `withheld` and `withheld_reason`, those attributes
   as fields (`character(0)` and `NA_character_` when nothing is withheld);
@@ -3609,9 +3608,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   sizing, schedule and calendar lines. In both prints the stop reason
   appears once, in the status line; the STOPPED valuation headline keeps
   its stop pulse and holdings. Without completion evidence the status line
-  shows the run's persisted status and says the evidence is unavailable. A
-  lead may reorder contracted lines, shorten them and add to them, never
-  omit or repeat one.
+  shows the completion value's status and says the evidence is
+  unavailable. A run ID longer than the lead line is clipped there and
+  printed in full after the lead. A lead may reorder contracted lines,
+  shorten them and add to them, never omit or repeat one.
 
 - Results are derived from ledger and equity tables.
 - `print()`, `summary()`, `plot()`, and `tibble::as_tibble()` must not mutate the
@@ -3699,7 +3699,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   the halt independently prevents the fill. Return a scalar integer,
   `0L` for no matches and `NA_integer_` without completion evidence.
   Corrupt required diagnostics retain their existing refusal. The overview
-  carries the same value in `summary(bt)$completion`.
+  carries the same value in `summary(bt)$completion`. Without completion
+  evidence the value's `completion_status` is the run's persisted status,
+  taken from the run row the read already loads; its evidence fields stay
+  typed missing.
   `first_insufficient_cash_instrument_id` and
   `first_insufficient_cash_decision_ts_utc` name the first counted row by
   decision time, then diagnostic sequence, from the rows decoded for the

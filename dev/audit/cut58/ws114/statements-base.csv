@@ -1,0 +1,17 @@
+"run","call","pass","dbGetQuery","dbSendQuery","dbExecute","dbSendStatement","status_line"
+"ordinary","print(bt)","cold",53,58,5,5,NA
+"ordinary","print(bt)","warm",41,44,3,3,NA
+"ordinary","summary(bt)","cold",58,67,8,8,NA
+"ordinary","summary(bt)","warm",46,53,6,6,NA
+"unevidenced","print(bt)","cold",47,52,5,5,NA
+"unevidenced","print(bt)","warm",35,38,3,3,NA
+"unevidenced","summary(bt)","cold",52,61,8,8,NA
+"unevidenced","summary(bt)","warm",40,47,6,6,NA
+"stopped","print(bt)","cold",55,60,5,5,NA
+"stopped","print(bt)","warm",43,46,3,3,NA
+"stopped","summary(bt)","cold",57,62,5,5,NA
+"stopped","summary(bt)","warm",45,48,3,3,NA
+"refused","print(bt)","cold",39,44,5,5,NA
+"refused","print(bt)","warm",27,30,3,3,NA
+"refused","summary(bt)","cold",40,45,5,5,NA
+"refused","summary(bt)","warm",28,31,3,3,NA

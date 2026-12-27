@@ -378,7 +378,7 @@ test_that("summary returns a visible value whose focused reads are its component
   bt <- ledgr::ledgr_run(exp, run_id = "summary-value")
   on.exit(close(bt), add = TRUE)
   context <- ledgr::ledgr_metric_context(risk_free_rate = 0.04)
-  fields <- c("run_id", "status", "metrics", "withheld", "withheld_reason", "completion", "valuation", "actions", "sizing",
+  fields <- c("run_id", "metrics", "withheld", "withheld_reason", "completion", "valuation", "actions", "sizing",
     "schedule", "warmup", "execution_timing", "quantity_step", "off_session_bars")
   for (reopen in c(FALSE, TRUE)) {
     if (reopen) {
@@ -390,7 +390,6 @@ test_that("summary returns a visible value whose focused reads are its component
     expect_s3_class(s, "ledgr_backtest_summary")
     expect_identical(names(s), fields)
     expect_identical(s$run_id, "summary-value")
-    expect_identical(s$status, "INCOMPLETE")
     for (what in c("completion", "valuation", "actions", "sizing")) {
       expect_identical(summary(bt, what = what), s[[what]], label = what)
     }

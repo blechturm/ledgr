@@ -1,10 +1,10 @@
 "fixture","call","pass","open","read","bind","proof","rehash","decode","validate","strategy","rows","printed_lines","visible","class","bytes"
 "inapplicable","print(bt)","cold",1,2,1,1,1,1,1,0,0,21,FALSE,"ledgr_backtest",19256
 "inapplicable","print(bt)","warm",1,2,1,1,0,1,0,0,0,21,FALSE,"ledgr_backtest",19256
-"inapplicable","summary(bt)","cold",1,6,1,1,0,1,1,0,0,0,TRUE,"ledgr_backtest_summary",39488
-"inapplicable","summary(bt)","warm",1,6,1,1,0,1,0,0,0,0,TRUE,"ledgr_backtest_summary",39488
-"inapplicable","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,61,FALSE,"ledgr_backtest_summary",39488
-"inapplicable","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,61,FALSE,"ledgr_backtest_summary",39488
+"inapplicable","summary(bt)","cold",1,6,1,1,0,1,1,0,0,0,TRUE,"ledgr_backtest_summary",39320
+"inapplicable","summary(bt)","warm",1,6,1,1,0,1,0,0,0,0,TRUE,"ledgr_backtest_summary",39320
+"inapplicable","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,61,FALSE,"ledgr_backtest_summary",39320
+"inapplicable","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,61,FALSE,"ledgr_backtest_summary",39320
 "inapplicable","ledgr_compute_metrics(bt)","cold",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "inapplicable","ledgr_compute_metrics(bt)","warm",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "inapplicable","summary(bt, what = ""completion"")","cold",1,1,1,1,0,1,1,0,0,0,TRUE,"ledgr_run_completion",7264
@@ -33,10 +33,10 @@
 "inapplicable","ledgr_results(bt, ""reconciliation"")","warm",1,1,1,1,0,0,0,0,0,0,TRUE,"ledgr_result_reconciliation",3544
 "refused_one","print(bt)","cold",1,2,1,1,0,1,1,0,1,22,FALSE,"ledgr_backtest",19256
 "refused_one","print(bt)","warm",1,2,1,1,0,1,0,0,1,22,FALSE,"ledgr_backtest",19256
-"refused_one","summary(bt)","cold",1,6,1,1,0,1,1,0,1,0,TRUE,"ledgr_backtest_summary",39544
-"refused_one","summary(bt)","warm",1,6,1,1,0,1,0,0,1,0,TRUE,"ledgr_backtest_summary",39544
-"refused_one","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,63,FALSE,"ledgr_backtest_summary",39544
-"refused_one","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,63,FALSE,"ledgr_backtest_summary",39544
+"refused_one","summary(bt)","cold",1,6,1,1,0,1,1,0,1,0,TRUE,"ledgr_backtest_summary",39376
+"refused_one","summary(bt)","warm",1,6,1,1,0,1,0,0,1,0,TRUE,"ledgr_backtest_summary",39376
+"refused_one","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,63,FALSE,"ledgr_backtest_summary",39376
+"refused_one","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,63,FALSE,"ledgr_backtest_summary",39376
 "refused_one","ledgr_compute_metrics(bt)","cold",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "refused_one","ledgr_compute_metrics(bt)","warm",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "refused_one","summary(bt, what = ""completion"")","cold",1,1,1,1,0,1,1,0,1,0,TRUE,"ledgr_run_completion",7320
@@ -65,10 +65,10 @@
 "refused_one","ledgr_results(bt, ""reconciliation"")","warm",1,1,1,1,0,0,0,0,0,0,TRUE,"ledgr_result_reconciliation",3544
 "ordinary","print(bt)","cold",1,3,1,1,1,3,1,0,0,24,FALSE,"ledgr_backtest",21048
 "ordinary","print(bt)","warm",1,3,1,1,0,3,0,0,0,24,FALSE,"ledgr_backtest",21048
-"ordinary","summary(bt)","cold",1,8,1,1,0,3,1,0,0,0,TRUE,"ledgr_backtest_summary",45720
-"ordinary","summary(bt)","warm",1,8,1,1,0,3,0,0,0,0,TRUE,"ledgr_backtest_summary",45720
-"ordinary","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,80,FALSE,"ledgr_backtest_summary",45720
-"ordinary","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,80,FALSE,"ledgr_backtest_summary",45720
+"ordinary","summary(bt)","cold",1,8,1,1,0,3,1,0,0,0,TRUE,"ledgr_backtest_summary",45552
+"ordinary","summary(bt)","warm",1,8,1,1,0,3,0,0,0,0,TRUE,"ledgr_backtest_summary",45552
+"ordinary","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,80,FALSE,"ledgr_backtest_summary",45552
+"ordinary","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,80,FALSE,"ledgr_backtest_summary",45552
 "ordinary","ledgr_compute_metrics(bt)","cold",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "ordinary","ledgr_compute_metrics(bt)","warm",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "ordinary","summary(bt, what = ""completion"")","cold",1,1,1,1,0,1,1,0,0,0,TRUE,"ledgr_run_completion",7264
@@ -97,10 +97,10 @@
 "ordinary","ledgr_results(bt, ""reconciliation"")","warm",1,1,1,1,0,0,0,0,0,0,TRUE,"ledgr_result_reconciliation",3552
 "refused_several","print(bt)","cold",1,3,1,1,1,3,1,0,4,25,FALSE,"ledgr_backtest",21088
 "refused_several","print(bt)","warm",1,3,1,1,0,3,0,0,4,25,FALSE,"ledgr_backtest",21088
-"refused_several","summary(bt)","cold",1,8,1,1,0,3,1,0,4,0,TRUE,"ledgr_backtest_summary",45768
-"refused_several","summary(bt)","warm",1,8,1,1,0,3,0,0,4,0,TRUE,"ledgr_backtest_summary",45768
-"refused_several","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,82,FALSE,"ledgr_backtest_summary",45768
-"refused_several","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,82,FALSE,"ledgr_backtest_summary",45768
+"refused_several","summary(bt)","cold",1,8,1,1,0,3,1,0,4,0,TRUE,"ledgr_backtest_summary",45600
+"refused_several","summary(bt)","warm",1,8,1,1,0,3,0,0,4,0,TRUE,"ledgr_backtest_summary",45600
+"refused_several","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,82,FALSE,"ledgr_backtest_summary",45600
+"refused_several","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,82,FALSE,"ledgr_backtest_summary",45600
 "refused_several","ledgr_compute_metrics(bt)","cold",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "refused_several","ledgr_compute_metrics(bt)","warm",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "refused_several","summary(bt, what = ""completion"")","cold",1,1,1,1,0,1,1,0,4,0,TRUE,"ledgr_run_completion",7320
@@ -129,10 +129,10 @@
 "refused_several","ledgr_results(bt, ""reconciliation"")","warm",1,1,1,1,0,0,0,0,0,0,TRUE,"ledgr_result_reconciliation",3544
 "secondary_only","print(bt)","cold",1,3,1,1,1,3,1,0,0,24,FALSE,"ledgr_backtest",21096
 "secondary_only","print(bt)","warm",1,3,1,1,0,3,0,0,0,24,FALSE,"ledgr_backtest",21096
-"secondary_only","summary(bt)","cold",1,8,1,1,0,3,1,0,0,0,TRUE,"ledgr_backtest_summary",45712
-"secondary_only","summary(bt)","warm",1,8,1,1,0,3,0,0,0,0,TRUE,"ledgr_backtest_summary",45712
-"secondary_only","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,80,FALSE,"ledgr_backtest_summary",45712
-"secondary_only","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,80,FALSE,"ledgr_backtest_summary",45712
+"secondary_only","summary(bt)","cold",1,8,1,1,0,3,1,0,0,0,TRUE,"ledgr_backtest_summary",45544
+"secondary_only","summary(bt)","warm",1,8,1,1,0,3,0,0,0,0,TRUE,"ledgr_backtest_summary",45544
+"secondary_only","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,80,FALSE,"ledgr_backtest_summary",45544
+"secondary_only","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,80,FALSE,"ledgr_backtest_summary",45544
 "secondary_only","ledgr_compute_metrics(bt)","cold",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "secondary_only","ledgr_compute_metrics(bt)","warm",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "secondary_only","summary(bt, what = ""completion"")","cold",1,1,1,1,0,1,1,0,0,0,TRUE,"ledgr_run_completion",7264
@@ -161,10 +161,10 @@
 "secondary_only","ledgr_results(bt, ""reconciliation"")","warm",1,1,1,1,0,0,0,0,0,0,TRUE,"ledgr_result_reconciliation",3392
 "stopped","print(bt)","cold",1,3,1,1,0,3,1,0,1,24,FALSE,"ledgr_backtest",21392
 "stopped","print(bt)","warm",1,3,1,1,0,3,0,0,1,24,FALSE,"ledgr_backtest",21392
-"stopped","summary(bt)","cold",1,8,1,1,0,3,1,0,1,0,TRUE,"ledgr_backtest_summary",47264
-"stopped","summary(bt)","warm",1,8,1,1,0,3,0,0,1,0,TRUE,"ledgr_backtest_summary",47264
-"stopped","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,82,FALSE,"ledgr_backtest_summary",47264
-"stopped","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,82,FALSE,"ledgr_backtest_summary",47264
+"stopped","summary(bt)","cold",1,8,1,1,0,3,1,0,1,0,TRUE,"ledgr_backtest_summary",47088
+"stopped","summary(bt)","warm",1,8,1,1,0,3,0,0,1,0,TRUE,"ledgr_backtest_summary",47088
+"stopped","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,82,FALSE,"ledgr_backtest_summary",47088
+"stopped","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,82,FALSE,"ledgr_backtest_summary",47088
 "stopped","ledgr_compute_metrics(bt)","cold",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",10240
 "stopped","ledgr_compute_metrics(bt)","warm",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",10240
 "stopped","summary(bt, what = ""completion"")","cold",1,1,1,1,0,1,1,0,0,0,TRUE,"ledgr_run_completion",7496
@@ -193,10 +193,10 @@
 "stopped","ledgr_results(bt, ""reconciliation"")","warm",1,1,1,1,0,0,0,0,0,0,TRUE,"ledgr_result_reconciliation",3552
 "quickstart","print(bt)","cold",1,2,1,1,1,1,1,0,16,22,FALSE,"ledgr_backtest",21816
 "quickstart","print(bt)","warm",1,2,1,1,0,1,0,0,16,22,FALSE,"ledgr_backtest",21816
-"quickstart","summary(bt)","cold",1,7,1,1,0,1,1,0,16,0,TRUE,"ledgr_backtest_summary",39552
-"quickstart","summary(bt)","warm",1,7,1,1,0,1,0,0,16,0,TRUE,"ledgr_backtest_summary",39552
-"quickstart","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,63,FALSE,"ledgr_backtest_summary",39552
-"quickstart","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,63,FALSE,"ledgr_backtest_summary",39552
+"quickstart","summary(bt)","cold",1,7,1,1,0,1,1,0,16,0,TRUE,"ledgr_backtest_summary",39384
+"quickstart","summary(bt)","warm",1,7,1,1,0,1,0,0,16,0,TRUE,"ledgr_backtest_summary",39384
+"quickstart","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,63,FALSE,"ledgr_backtest_summary",39384
+"quickstart","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,63,FALSE,"ledgr_backtest_summary",39384
 "quickstart","ledgr_compute_metrics(bt)","cold",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "quickstart","ledgr_compute_metrics(bt)","warm",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "quickstart","summary(bt, what = ""completion"")","cold",1,1,1,1,0,1,1,0,16,0,TRUE,"ledgr_run_completion",7320
@@ -225,10 +225,10 @@
 "quickstart","ledgr_results(bt, ""reconciliation"")","warm",1,1,1,1,0,0,0,0,0,0,TRUE,"ledgr_result_reconciliation",99008
 "evidence","print(bt)","cold",1,3,1,1,1,3,1,0,0,26,FALSE,"ledgr_backtest",26304
 "evidence","print(bt)","warm",1,3,1,1,0,3,0,0,0,26,FALSE,"ledgr_backtest",26304
-"evidence","summary(bt)","cold",1,9,1,1,0,3,1,0,0,0,TRUE,"ledgr_backtest_summary",47336
-"evidence","summary(bt)","warm",1,9,1,1,0,3,0,0,0,0,TRUE,"ledgr_backtest_summary",47336
-"evidence","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,124,FALSE,"ledgr_backtest_summary",47336
-"evidence","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,124,FALSE,"ledgr_backtest_summary",47336
+"evidence","summary(bt)","cold",1,9,1,1,0,3,1,0,0,0,TRUE,"ledgr_backtest_summary",47168
+"evidence","summary(bt)","warm",1,9,1,1,0,3,0,0,0,0,TRUE,"ledgr_backtest_summary",47168
+"evidence","print(saved summary(bt) value)","cold",0,0,0,0,0,0,0,0,0,124,FALSE,"ledgr_backtest_summary",47168
+"evidence","print(saved summary(bt) value)","warm",0,0,0,0,0,0,0,0,0,124,FALSE,"ledgr_backtest_summary",47168
 "evidence","ledgr_compute_metrics(bt)","cold",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "evidence","ledgr_compute_metrics(bt)","warm",1,3,0,0,0,0,0,0,0,0,TRUE,"ledgr_metrics",9576
 "evidence","summary(bt, what = ""completion"")","cold",1,1,1,1,0,1,1,0,0,0,TRUE,"ledgr_run_completion",7264

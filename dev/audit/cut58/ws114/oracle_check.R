@@ -4,9 +4,8 @@
 #   Rscript oracle_check.R <candidate controls dir> <base controls dir> <report file>
 #
 # Both directories are outputs of controls.R. Allowed differences, from the
-# ticket: the two new completion fields and the sizing class; the overview's
-# `status` field was added in review round 1. Everything else must be
-# identical(). Exits non-zero on any failed check.
+# ticket: the two new completion fields and the sizing class. Everything else
+# must be identical(). Exits non-zero on any failed check.
 args <- commandArgs(TRUE)
 if (length(args) < 3L) stop("usage: oracle_check.R <candidate dir> <base dir> <report file>")
 cand <- readRDS(file.path(args[[1]], "controls.rds"))
@@ -36,7 +35,7 @@ check <- function(fixture, mode, item, ok, detail = "") {
 }
 focused_keys <- c("completion", "valuation", "actions", "sizing")
 field_keys <- c("schedule", "warmup", "execution_timing", "quantity_step", "off_session_bars")
-summary_names <- c("run_id", "status", "metrics", "withheld", "withheld_reason", focused_keys, field_keys)
+summary_names <- c("run_id", "metrics", "withheld", "withheld_reason", focused_keys, field_keys)
 
 for (fx in names(base$values)) for (mode in c("live", "reopened")) {
   b <- base$values[[fx]][[mode]]
@@ -45,9 +44,6 @@ for (fx in names(base$values)) for (mode in c("live", "reopened")) {
   check(fx, mode, "summary value class and names",
         inherits(s, "ledgr_backtest_summary") && identical(names(s), summary_names))
   check(fx, mode, "run_id", identical(s$run_id, base$fixtures[[fx]]$run_id))
-  # Review round 1 (F4) added the persisted run status; every fixture records
-  # completion evidence, so it equals the base completion status.
-  check(fx, mode, "status equals the base completion status", identical(s$status, b$completion$completion_status))
   for (k in focused_keys) {
     check(fx, mode, sprintf('summary(bt, what = "%s") equals base', k), identical(as_base(k, c0[[k]]), b[[k]]))
     check(fx, mode, sprintf("summary(bt)$%s equals base", k), identical(as_base(k, s[[k]]), b[[k]]))

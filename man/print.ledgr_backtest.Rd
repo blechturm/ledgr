@@ -24,8 +24,8 @@ The status line and the cash refusal count come from
 \code{summary(bt, what = "completion")}; a positive count adds a
 \code{\link[=ledgr_run_explain]{ledgr_run_explain()}} call for the first refusal. The status line
 carries the stop reason, which the valuation headline then omits; without
-completion evidence it shows the run's persisted status and says the
-evidence is unavailable.
+completion evidence it shows the completion value's status, which is
+then the run's persisted status, and says the evidence is unavailable.
 Availability-aware runs add one valuation headline: current, stale or
 frozen. When any holding froze or any terminal outcome rested on an
 assumption rather than settlement evidence, one warning precedes the

@@ -22,7 +22,9 @@ performs no new completion judgement.
 \section{Fields}{
 
 When the run has no completion row, \code{completion_evidence_available} is
-\code{FALSE} and every evidence field carries a typed missing value.
+\code{FALSE}, \code{completion_status} is the run's persisted status (as
+\code{\link[=ledgr_run_info]{ledgr_run_info()}} reports it) and every evidence field carries a typed
+missing value.
 
 \code{insufficient_cash_count} is the integer number of execution no-fills
 whose primary \code{reason_code} is \code{insufficient_cash}. Each rejected fill

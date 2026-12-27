@@ -17,7 +17,7 @@ dir.create(scratch, recursive = TRUE)
 faults <- list(
   list(id = "F1-warning-out-of-lead", witness = "test-completion-and-valuation-disclosure.R",
        file = "R/backtest-results.R",
-       from = "    ledgr_result_assumption_headline(x$valuation, x$actions),\n", to = ""),
+       from = "    assumption_headline,\n", to = ""),
   list(id = "F1-withheld-unshortened", witness = "test-completion-and-valuation-disclosure.R",
        file = "R/backtest-results.R",
        from = "    if (nchar(line) > ledgr_summary_lead_width) line <- paste(\"Withheld:\", paste(x$withheld, collapse = \", \"))\n",
@@ -36,10 +36,14 @@ faults <- list(
   list(id = "F3-named-selector-kept", witness = "test-result-reads-and-explanations.R",
        file = "R/backtest-results.R",
        from = "  as.vector(unclass(what), \"character\")\n", to = "  what\n"),
-  list(id = "F4-status-ignores-run", witness = "test-completion-and-valuation-disclosure.R",
+  list(id = "F8-long-run-id-unclipped", witness = "test-completion-and-valuation-disclosure.R",
        file = "R/backtest-results.R",
-       from = "status <- if (length(run_status) == 1L && !is.na(run_status)) run_status else \"unknown\"",
-       to = "status <- \"unknown\"")
+       from = "long_run <- max(nchar(run_line), nchar(run_line, type = \"width\")) > ledgr_summary_lead_width",
+       to = "long_run <- FALSE"),
+  list(id = "F4-completion-status-unknown", witness = "test-completion-and-valuation-disclosure.R",
+       file = "R/availability-results.R",
+       from = "    if (length(run_status) == 1L && is.character(run_status)) info$completion_status <- run_status\n",
+       to = "")
 )
 
 copy_tree <- function(dest) {

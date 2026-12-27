@@ -62,7 +62,8 @@
 - `summary(bt)` refuses unused arguments that it used to ignore.
 - `summary(bt, what = "sizing")` exposes sizing evidence as a documented
   value. `what = "completion"`, `"valuation"` and `"actions"` read the other
-  evidence alone, and the completion value names the first cash refusal.
+  evidence alone. The completion value names the first cash refusal and,
+  when completion evidence is missing, reports the run's recorded status.
 
 ## Experiment identity and portable runs
 

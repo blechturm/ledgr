@@ -136,7 +136,9 @@ ledgr_run_completion_info_many <- function(con, run_ids) {
 #'
 #' @section Fields:
 #' When the run has no completion row, `completion_evidence_available` is
-#' `FALSE` and every evidence field carries a typed missing value.
+#' `FALSE`, `completion_status` is the run's persisted status (as
+#' [ledgr_run_info()] reports it) and every evidence field carries a typed
+#' missing value.
 #'
 #' `insufficient_cash_count` is the integer number of execution no-fills
 #' whose primary `reason_code` is `insufficient_cash`. Each rejected fill
@@ -178,6 +180,10 @@ ledgr_completion_details <- function(con, run_id) {
   first_id <- NA_character_
   first_ts <- missing_time
   if (is.null(completion) || nrow(completion) == 0L) {
+    # Without completion evidence the status is the run's persisted status,
+    # carried on the read connection from the run row it already loaded.
+    run_status <- attr(con, "ledgr_run_status", exact = TRUE)
+    if (length(run_status) == 1L && is.character(run_status)) info$completion_status <- run_status
     info$affected_exposure <- NA_real_
     info$affected_exposure_ts_utc <- missing_time
     info$affected_exposure_basis <- NA_character_

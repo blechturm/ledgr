@@ -91,10 +91,12 @@ returned CHANGES_REQUIRED (F1-F7). Fixes:
 - F2: the stop reason appears once per print, in the status line. The
   STOPPED valuation headline keeps the stop pulse and holdings, and the
   summary's Completion Evidence omits its `Stop Reason` line. The focused
-  valuation and completion prints, which have no status line, keep it.
+  valuation print keeps the reason in its headline. The focused completion
+  print keeps the reason on its `Stop Reason:` line.
 - F3: `summary(bt, what = )` reads a named or attributed selector as its bare
   string.
-- F4: the overview value gains `status`, the run's persisted status. Without
+- F4 (as first fixed; superseded below by the maintainer's disposition):
+  the overview value gained `status`, the run's persisted status. Without
   completion evidence both prints show `<status> (completion evidence
   unavailable)` and one unavailable cash count with no hint.
 - F5: `contracts.md#contract-verification-store-and-codebase-gates` indexes
@@ -111,6 +113,38 @@ returned CHANGES_REQUIRED (F1-F7). Fixes:
 `fault-check-r1.csv` shows every planted fault turns its topic test red.
 `oracle-r1.csv` repeats the oracle on the round 1 tree, with the `status`
 field checked against the base completion status.
+
+## Re-review 1 and the F4 disposition
+
+[Re-review 1](../../../../inst/design/ledgr_v0_2_3_spec_packet/ws114_close_rereview_1.md)
+closed F1, F2, F3, F5 and F7 and raised F8-F10; F4 went to the maintainer.
+
+- F8: a run ID wider than the lead line is clipped there with `...` and
+  printed in full as `Run ID:` after the lead. Witness: the frozen-run case of
+  the first-screen test uses a 64-character ID.
+- F9: the assumption details are built once per print and feed both the lead
+  warning line and the detail block.
+- F10: the F2 note above names which focused print keeps the reason.
+- F4, maintainer disposition "Inside completion" (2026-12-27): the overview's
+  top-level `status` and its extra `SELECT` are removed; the components are
+  the ticket's list again. Without completion evidence the completion value's
+  `completion_status` is the run's persisted status, carried on the read
+  connection from the run row `ledgr_backtest_read_connection()` already
+  loads (`ledgr_run_source_row()`), and its evidence fields stay typed
+  missing. Both prints read the status from the completion component.
+  `statements-base.csv` and `statements-candidate.csv` (`statement_trace.R`)
+  count `dbGetQuery`, `dbSendQuery`, `dbExecute` and `dbSendStatement` for
+  `print(bt)` and the summary on four runs, cold and warm, including a DONE
+  run without its completion row: the counts are identical on the base and
+  the candidate.
+- `fault-check-rr1.csv` repeats the planted faults on this tree, with the F8
+  fault and the F4 fault now reverting the completion status to unknown.
+  `oracle-rr1.csv` is the strict checker restored to the ticket's component
+  list.
+- F6 is not applied: the reviewer's reverse patch does not apply to this
+  worktree (`git apply --check` reports 11 vignette files that do not
+  apply). The working
+  files carry CRLF line endings and the patch LF.
 
 ## LDG-3429 retirement
 
