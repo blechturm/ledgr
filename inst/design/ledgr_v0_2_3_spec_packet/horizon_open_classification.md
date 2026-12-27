@@ -201,3 +201,4 @@ originally numbered H110–H113 at `ae180ca9` are H122–H125 in the same order.
 | ID | Original heading | Class | Post-audit evidence | Destination |
 | --- | --- | --- | --- | --- |
 | H144 | 2026-12-27 [infrastructure] Which changes predict maintenance work? | genuine | The [v0.3.1 checks](../ledgr_roadmap.md#complexity-checks) leave the predictive value of warnings open. | [H144](../horizon.md#h144) |
+| H145 | 2026-12-27 [infrastructure] When does a changed citation mislead a reviewer? | genuine | [Governance consolidation](../ledgr_roadmap.md#governance-consolidation) leaves the value of semantic checks open. | [H145](../horizon.md#h145) |

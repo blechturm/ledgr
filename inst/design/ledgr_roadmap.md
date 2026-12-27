@@ -121,6 +121,10 @@ records the accepted inspection design. The product and format freeze comes late
 [Revision 61](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-61) records
 maintenance evidence in existing reviews only. The automated checks
 belong to [v0.3.1](#complexity-checks).
+[Revision 62](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-62) routes
+74 advisory findings through Cut 58 integration, WS11a, WS12 and WS13.
+It adds no release gate. [Governance consolidation](#governance-consolidation)
+follows in v0.3.1.
 
 **Research use.** ledgr is an R framework for reproducible backtesting
 and quantitative investment research. In v0.3.0 a daily, long-only
@@ -729,6 +733,30 @@ Keep the [open calibration questions](horizon.md#h144) separate from
 the scheduled checks. Exercise the [PIT boundary](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-extension-check)
 and [catalogue boundary](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#adapter-extension-check)
 in their respective workstreams.
+
+<a id="governance-consolidation"></a>
+##### Design document governance in v0.3.1
+
+Alongside the development checks, consolidate the existing governance
+report under the [reference policy](rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md#reference-review).
+Keep PIT work primary and the report advisory.
+
+- Standardise role, status and authority on new design records. Distinguish
+  current instructions, operative passages of amended records and historical
+  evidence. Preserve original verdicts and superseded decisions.
+- Recognise named anchors, line ranges and revision-pinned sources separately.
+  Exercise moved text, missing files, duplicate anchors, quoted examples,
+  valid and invalid ranges and deliberate repeat links. Check the destination
+  of an operative citation before treating a parser warning as resolved.
+- Report introduced, carried and resolved occurrences relative to a named
+  base. Explain new findings in operative documents in the owning review.
+  Compare against the [v0.3.0 inventory](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-62)
+  to test the classification. Preserve the reviewed baseline separately.
+- Reconcile the 18 unclassified Horizon entries at the scan with subsequent
+  promotions, redirects and the live register. Review the remaining warnings
+  by consequence. Record calibration errors and [open questions](horizon.md#h145)
+  before considering enforcement. Activation requires a separate decision
+  under the existing prerequisites.
 
 <a id="decision-preview"></a>
 ##### Preview one portfolio decision
