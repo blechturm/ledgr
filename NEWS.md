@@ -2,7 +2,15 @@
 
 ## Rebuild snapshots and experiment stores
 
-- Schema 135 and snapshot rule 6 replace the remaining encoded fields with
+- Schema 136 records the registering session's R, ledgr and computing imports,
+  plus the feature providers attested by its definitions, their direct import
+  versions and the attested definition IDs. `ledgr_run_preparation()` identifies
+  the attested rows for the exposed attempt. Adapter lookup, certification and
+  provider recording never load a package that none of the run's definitions
+  claim. The strategy's own direct package requirements are recorded separately.
+  Use renv or an equivalent tool to capture the whole environment. Rebuild
+  stores from earlier schemas.
+- Snapshot rule 6 and typed store records replace the remaining encoded fields with
   native records and typed source evidence. Recreate stores from source.
   Snapshot roots and dependent identifiers change even on unchanged prices.
   The package no longer imports `yyjsonr`.
@@ -78,7 +86,7 @@
 - MACD now needs `max(nFast, nSlow) + nSig - 1` bars in either order.
   Rebuild resolved definitions after a TTR version change. DPO, SAR and
   ZigZag are refused because they can use future information.
-- Rebuild older stores and recompute saved feature payloads. Format 135
+- Rebuild older stores and recompute saved feature payloads. The current format
   includes typed parameter storage and retains each prepared run feature's
   classification for later inspection.
 - `ledgr_db_init()` initializes only an empty database. It now also
@@ -163,7 +171,7 @@
 - Explicit state reconstruction now verifies the complete snapshot on every
   call and repairs equity atomically. It refuses active or aborted caller
   transactions. The seal does not authenticate the ledger or results.
-- This release uses store schema 135 and saved-sweep format 10. Rebuild
+- This release uses store schema 136 and saved-sweep format 10. Rebuild
   older stores from their inputs. Each open checks named, typed version
   bindings. Rebuild errors list differing names and no longer carry
   `recorded_fingerprint` text. There is no migration. Strategy identity now includes
@@ -258,7 +266,7 @@
 - Snapshot hash rule 6 computes the bar and ordinary fact hashes inside
   DuckDB, keeping full-snapshot verification and the existing process-local
   proof. It does not change trading inputs or override DuckDB threads.
-  Store schema 135 requires rebuilding older stores from their sources;
+  Store schema 136 requires rebuilding older stores from their sources;
   there is no migration or alternate encoder. Snapshot roots and identities
   that depend on them change. A DuckDB encoder that does not match the
   rule-6 byte pins refuses with `ledgr_snapshot_hash_engine_incompatible`.

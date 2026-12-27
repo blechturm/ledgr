@@ -115,7 +115,11 @@ ledgr_strategy_extract_warnings <- function(level, source_available) {
 #'   \item{strategy_source_capture_method}{How source was captured.}
 #'   \item{R_version}{R version recorded with the run.}
 #'   \item{ledgr_version}{ledgr version recorded with the run or sweep.}
-#'   \item{dependency_versions}{Decoded run dependency-version metadata.}
+#'   \item{dependency_versions}{Registering session's `R` and `ledgr` versions,
+#'     computing imports under `engine`, and attested adapter packages under
+#'     `providers`. Each provider supplies its version, direct import versions
+#'     in `imports` and its `definition_ids`. Retries retain this record.
+#'     See [ledgr_run_preparation()] for the exposed attempt.}
 #'   \item{trust}{Whether trusted recovery was requested.}
 #'   \item{hash_verified}{Whether stored source matched its stored hash.}
 #'   \item{warnings}{Character vector of provenance warnings.}

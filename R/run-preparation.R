@@ -18,8 +18,11 @@
 #'     `output` and `provider_version` are character columns. They show the
 #'     selected output and provider version parameter (for example
 #'     `params$ttr_version`) recorded in those definitions, with `NA_character_`
-#'     where absent. A custom definition's provider claim is unverified.
-#'     The recorded version does not prove provider use.
+#'     where absent.
+#'   - `provider_attested` is `TRUE` when the registering session's versions
+#'     record lists the definition ID for a provider. This includes adapter
+#'     closures classified as `"custom"`. It is `FALSE` for unverified provider
+#'     parameters and for definitions without provider parameters.
 #' @details Without definitions and preparation rows, the result has typed
 #'   zero rows on every status. When definitions exist, a CREATED run reports
 #'   `ledgr_run_preparation_unavailable` even with a complete set. A RUNNING
@@ -27,6 +30,11 @@
 #'   DONE and INCOMPLETE runs with a complete set return the evidence.
 #'   Contradictory rows and missing rows on DONE or INCOMPLETE runs with
 #'   definitions raise `ledgr_invalid_run`.
+#'   The provider version is checked during concrete declared-session
+#'   admission and when a fresh attempt enters feature preparation. Returning
+#'   a completed ID, recovering a committed fold, or returning an INCOMPLETE
+#'   run skips that preparation check. A retry retains the versions record
+#'   from registration. The preparation rows describe the exposed attempt.
 #' @seealso [ledgr_run_info()]
 #' @export
 ledgr_run_preparation <- function(snapshot, run_id) {
@@ -42,10 +50,12 @@ ledgr_run_preparation <- function(snapshot, run_id) {
 
   read <- function() {
     row <- DBI::dbGetQuery(con, ledgr_sql(con, "
-      SELECT status, config_binding, config_hash, feature_set_hash,
-             snapshot_id, snapshot_hash, snapshot_source, snapshot_locator,
-             config_snapshot_id, config_snapshot_hash
-      FROM {run}runs WHERE run_id = ? AND snapshot_id = ?"),
+      SELECT r.run_id, r.status, r.config_binding, r.config_hash, r.feature_set_hash,
+             r.snapshot_id, r.snapshot_hash, r.snapshot_source, r.snapshot_locator,
+             r.config_snapshot_id, r.config_snapshot_hash,
+             p.versions_binding, p.R_version, p.ledgr_version
+      FROM {run}runs r LEFT JOIN {run}run_provenance p USING (run_id)
+      WHERE r.run_id = ? AND r.snapshot_id = ?"),
       params = list(run_id, snapshot_id))
     if (nrow(row) != 1L) {
       rlang::abort(sprintf("Run not found: %s", run_id), class = "ledgr_run_not_found")
@@ -98,6 +108,11 @@ ledgr_run_preparation <- function(snapshot, run_id) {
     cols$fingerprint <- vapply(defs, `[[`, "", "fingerprint")
     cols$params_hash <- vapply(defs, `[[`, "", "params_hash")
     cols$provider_version <- vapply(params, recorded_text, "", field = "ttr_version")
+    attested_ids <- if (length(defs)) {
+      versions <- ledgr_run_versions(con, row)
+      unlist(lapply(versions$providers, `[[`, "definition_ids"), use.names = FALSE)
+    }
+    cols$provider_attested <- cols$feature_id %in% attested_ids
     tibble::new_tibble(cols, nrow = length(defs), status = status, class = "ledgr_run_preparation")
   }
   if (ledgr_diagnostic_explicit_transaction(con)) read() else ledgr_store_transaction(con, read)

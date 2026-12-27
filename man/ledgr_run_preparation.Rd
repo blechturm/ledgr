@@ -27,8 +27,11 @@ definitions. \code{params} is a list-column of effective parameter records.
 \code{output} and \code{provider_version} are character columns. They show the
 selected output and provider version parameter (for example
 \code{params$ttr_version}) recorded in those definitions, with \code{NA_character_}
-where absent. A custom definition's provider claim is unverified.
-The recorded version does not prove provider use.
+where absent.
+\item \code{provider_attested} is \code{TRUE} when the registering session's versions
+record lists the definition ID for a provider. This includes adapter
+closures classified as \code{"custom"}. It is \code{FALSE} for unverified provider
+parameters and for definitions without provider parameters.
 }
 }
 \description{
@@ -45,6 +48,11 @@ or FAILED run without rows reports the same condition. RUNNING, FAILED,
 DONE and INCOMPLETE runs with a complete set return the evidence.
 Contradictory rows and missing rows on DONE or INCOMPLETE runs with
 definitions raise \code{ledgr_invalid_run}.
+The provider version is checked during concrete declared-session
+admission and when a fresh attempt enters feature preparation. Returning
+a completed ID, recovering a committed fold, or returning an INCOMPLETE
+run skips that preparation check. A retry retains the versions record
+from registration. The preparation rows describe the exposed attempt.
 }
 \seealso{
 \code{\link[=ledgr_run_info]{ledgr_run_info()}}

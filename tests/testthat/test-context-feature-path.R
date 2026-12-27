@@ -490,6 +490,11 @@ test_that("stale adapters refuse at admission or fresh preparation and never ent
         for (text in c(saved$id, "0.0.0", current$params$ttr_version)) expect_match(conditionMessage(e), text, fixed = TRUE)
         path_empty_attempt(snapshot, "stale")
       }
+      info <- ledgr::ledgr_run_info(snapshot, "stale")
+      expect_identical(info$dependency_versions$providers$TTR$definition_ids, saved$id)
+      expect_identical(info$dependency_versions$providers$TTR$version, current$params$ttr_version)
+      expect_error(ledgr::ledgr_run_preparation(snapshot, "stale"),
+                   class = "ledgr_run_preparation_unavailable")
     }, strategy_called = function(e) calls <<- calls + 1L)
     expect_identical(calls, 0L)
     expect_identical(saved$params$ttr_version, "0.0.0")
@@ -502,6 +507,50 @@ test_that("stale adapters refuse at admission or fresh preparation and never ent
                  class = "ledgr_feature_lookahead_detected")
     path_empty_attempt(snapshot, "author")
   })
+})
+
+test_that("provider attestation follows adapter closures across preparation kinds and retries", {
+  skip_if_not_installed("TTR")
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 101:112)),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  sma <- ledgr::ledgr_ind_ttr("SMA", "close", n = 2L)
+  dema <- ledgr::ledgr_ind_ttr("DEMA", "close", n = 2L, requires_bars = 6L)
+  claimed <- ledgr::ledgr_indicator("claimed", function(window) mean(window$close),
+    requires_bars = 2L, params = sma$params, source = "TTR")
+  close(ledgr::ledgr_run(path_attempt(snapshot, list(claimed)), run_id = "claim"))
+  expect_identical(ledgr::ledgr_run_info(snapshot, "claim")$dependency_versions$providers, list())
+  expect_identical(ledgr::ledgr_run_preparation(snapshot, "claim")$provider_attested, FALSE)
+
+  exp <- path_attempt(snapshot, list(sma, dema))
+  run <- function() ledgr::ledgr_run(exp, run_id = "adapters")
+  testthat::with_mocked_bindings({
+    expect_error(run(), "transient preparation failure", fixed = TRUE)
+  }, ledgr_history_compute_feature_series = function(...) stop("transient preparation failure"),
+  .package = "ledgr")
+  prior <- ledgr::ledgr_run_info(snapshot, "adapters")
+  expect_identical(prior$status, "FAILED")
+  versions <- prior$dependency_versions
+  version <- as.character(utils::packageVersion("TTR"))
+  expect_identical(names(versions$providers), "TTR")
+  expect_identical(versions$providers$TTR$version, version)
+  expect_setequal(versions$providers$TTR$definition_ids, c(sma$id, dema$id))
+  imports <- versions$providers$TTR$imports
+  direct <- tools::package_dependencies("TTR", db = utils::installed.packages(),
+    which = "Imports", recursive = FALSE)[[1L]]
+  expect_setequal(names(imports), direct)
+  for (pkg in direct) expect_identical(imports[[pkg]], as.character(utils::packageVersion(pkg)))
+  expect_error(ledgr::ledgr_run_preparation(snapshot, "adapters"),
+               class = "ledgr_run_preparation_unavailable")
+
+  close(run())
+  expect_identical(ledgr::ledgr_run_info(snapshot, "adapters")$dependency_versions, versions)
+  expect_identical(ledgr::ledgr_run_strategy(snapshot, "adapters")$dependency_versions, versions)
+  prepared <- ledgr::ledgr_run_preparation(snapshot, "adapters")
+  expect_identical(prepared$feature_id, c(sma$id, dema$id))
+  expect_identical(prepared$kind, c("verified_adapter", "custom"))
+  expect_identical(prepared$provider_attested, c(TRUE, TRUE))
+  expect_identical(prepared$provider_version, rep(version, 2L))
 })
 
 # LDG-3392. This strategy ignores every feature. Preparation evidence
@@ -562,7 +611,9 @@ test_that("a durable run records the actual resolved choices once on either cloc
     expect_null(cfg$history$output_carry)
     expect_identical(defs$ttr_sma_2$params$ttr_version, "0.0.0")
     expect_identical(defs$ttr_wma_1$params$ttr_version, version)
-    expect_identical(stored_record(con, "choices", "versions")$TTR, version)
+    provider <- stored_record(con, "choices", "versions")$providers$TTR
+    expect_identical(provider$version, version)
+    expect_setequal(provider$definition_ids, c("average", "range_today", "ttr_wma_1"))
     expect_identical(ledgr:::config_hash(cfg),
                      record$config_hash)
     no_work <- function(...) stop("terminal run prepared again")

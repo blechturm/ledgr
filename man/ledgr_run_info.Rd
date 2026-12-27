@@ -36,6 +36,15 @@ reads local run evidence without executing strategy code. The registered
 the same meaning as in \code{\link[=ledgr_run_list]{ledgr_run_list()}}. A local match does not
 certify the snapshot contents.
 }
+\details{
+\code{dependency_versions} describes the registering session. It
+includes \code{R}, \code{ledgr}, \code{engine} (collapse, duckdb, DBI, digest and tibble),
+and \code{providers} (each attested adapter package's version, direct imports'
+versions and attested definition IDs). Retries retain this record. Use
+\code{\link[=ledgr_run_preparation]{ledgr_run_preparation()}} for the exposed attempt and
+\code{\link[=ledgr_run_strategy]{ledgr_run_strategy()}} for the strategy's direct package requirements.
+Use renv or an equivalent tool to capture the whole environment.
+}
 \section{Articles}{
 
 Exploratory sweeps and promotion:
