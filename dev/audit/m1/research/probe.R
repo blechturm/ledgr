@@ -8,7 +8,8 @@ ex <- ledgr_experiment(s, function(ctx,params) c(A=params$n),
 sw <- ledgr_sweep(ex, ledgr_grid_named(light=list(strategy=list(n=1)),heavy=list(strategy=list(n=40))),
   retain=ledgr_sweep_retention("completed"))
 p <- ledgr_sweep_returns_panel(sw)
-q <- ledgr_return_panel(-p$matrix)
+q <- ledgr_return_panel(-p$matrix,ts=p$ts_utc)
+stopifnot(identical(q$labels,p$labels), identical(q$candidate_ids,p$candidate_ids))
 user <- ledgr_return_panel(p$matrix, ts=p$ts_utc)
 stopifnot(identical(user$panel_hash,p$panel_hash), q$panel_hash != p$panel_hash)
 observe <- function(expr) tryCatch({force(expr); "accepted"}, error=function(e) class(e)[1])

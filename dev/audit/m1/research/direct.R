@@ -13,17 +13,35 @@ for (d in list(ledgr_dsr(p), ledgr_min_track_record(p))) {
     threshold <- function(z) ledgr_objective_diagnostic_threshold(z,field,limit)
     valid <- threshold(d)
     stopifnot(identical(valid$evidence_snapshot$source_metadata$panel_hash,p$panel_hash))
-    for (mutation in c("absent","foreign","partial","malformed","rows")) {
+    if (dsr) {
+      stopifnot(all(d$metadata$cluster$summary$panel_hash == p$panel_hash))
+      nested <- d
+      nested$metadata$cluster$summary$panel_hash[] <- q$panel_hash
+      other <- threshold(nested)
+      stopifnot(identical(valid$evidence_snapshot,other$evidence_snapshot),
+                identical(valid$criterion_hash,other$criterion_hash),
+                identical(ledgr_business_objective(valid)$business_objective_hash,
+                          ledgr_business_objective(other)$business_objective_hash))
+    }
+    for (mutation in c("absent","foreign","partial","malformed","rows","duplicate","matrix","blank","na","number")) {
       z <- d
       if (mutation == "rows") z$summary$panel_hash[] <- q$panel_hash
       if (mutation == "absent") z$metadata$panel <- NULL
       if (mutation == "foreign") z$metadata$panel$panel_hash <- q$panel_hash
       if (mutation == "malformed") z$metadata$panel$panel_hash <- rep(p$panel_hash,2)
       if (mutation == "partial") names(z$metadata$panel)[1] <- "panel_hash_other"
+      if (mutation == "duplicate") z$metadata$panel <- c(z$metadata$panel,list(panel_hash=p$panel_hash))
+      if (mutation == "matrix") z$metadata$panel$panel_hash <- matrix(p$panel_hash)
+      if (mutation == "blank") z$metadata$panel$panel_hash <- " "
+      if (mutation == "na") z$metadata$panel$panel_hash <- NA_character_
+      if (mutation == "number") z$metadata$panel$panel_hash <- 1
       status <- tryCatch({
         value <- threshold(z)
         if (identical(value$evidence_snapshot,valid$evidence_snapshot)) "same" else "changed"
-      }, error=function(e) class(e)[1])
+      }, error=function(e) {
+        if (inherits(e,"ledgr_invalid_args") && inherits(e,"ledgr_invalid_diagnostic_threshold"))
+          "ledgr_invalid_diagnostic_threshold" else "unexpected condition"
+      })
       cat(class(d)[1],field,mutation,status,"\n")
       if (status != "ledgr_invalid_diagnostic_threshold") failures <- c(failures,mutation)
     }
