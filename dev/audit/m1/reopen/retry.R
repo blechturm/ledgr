@@ -25,9 +25,16 @@ case <- function(stop_on_test, inject=FALSE, alternate=FALSE) {
     stopifnot(identical(x$scores,scores))
     cat(x$status,x$folds$status,"train",sum(scores$window == "train"),
         "test",sum(scores$window == "test"),"run",ledgr_run_info(s,id)$status,"\n")
-    scores
+    list(status=x$status,selection=x$folds$selected_candidate_key,run=x$folds$test_run_id,
+         grid=ledgr_walk_forward_grid(s,first$session_id),scores=scores,
+         completion=DBI::dbGetQuery(ledgr:::get_connection(s),"SELECT * FROM run_completion ORDER BY ALL"))
   }
+  publication <- function() lapply(c("sessions","grid","folds","evaluations","scores"),
+    function(tab) DBI::dbGetQuery(ledgr:::get_connection(s),
+      paste0("SELECT * FROM walk_forward_",tab," ORDER BY ALL")))
   before <- session()
+  stopifnot(length(before$selection)==1,identical(before$run,id))
+  original <- publication()
   if (alternate) {
     ledgr_snapshot_close(s)
     other <- ledgr_snapshot_from_df(bars,db_path=path,snapshot_id="studyB")
@@ -43,10 +50,18 @@ case <- function(stop_on_test, inject=FALSE, alternate=FALSE) {
   if (alternate) ledgr_snapshot_close(other)
   after <- session()
   same <- identical(before,after)
-  cat("identical scores",same,"\n")
-  if (alternate || inject) {
-    if ("--require-preservation" %in% commandArgs(TRUE)) stopifnot(inherits(again,"error"),same)
-  } else if (!stop_on_test || "--require-preservation" %in% commandArgs(TRUE))
+  protected <- identical(original,publication())
+  cat("same research evidence",same,"unchanged publication",protected,"\n")
+  full <- "--require-preservation" %in% commandArgs(TRUE)
+  admission <- "--require-admission" %in% commandArgs(TRUE)
+  if (alternate || inject || (admission && !full && stop_on_test && inherits(again,"error"))) {
+    if (admission || full) {
+      stopifnot(inherits(again,"error"),same,protected)
+      if (alternate) stopifnot(inherits(again,"ledgr_run_not_found"))
+      else if (inject) stopifnot(conditionMessage(again)=="injected open refusal")
+      else stopifnot(inherits(again,"ledgr_run_terminal_evidence_invalid"))
+    }
+  } else if (!stop_on_test || full || admission)
     stopifnot(!inherits(again,"error"),same)
 }
 case(FALSE)
