@@ -15,6 +15,8 @@
   for the Section 8 timing review.
 - On 2026-12-23 the maintainer accepted [Amendment 4](#pit-revision-evidence)
   on historical fundamentals and the comparative spike for v0.3.1.
+On 2026-12-27 the maintainer accepted the [data source amendment](#pit-extension-check)
+for future extension reviews only.
 - Mode: **Decision synthesis**, RFC cycle stage 7. Codex, 2026-11-04;
   different author from seed v2. Brief drafted by Claude and approved by the
   maintainer.
@@ -427,6 +429,8 @@ discretion (`inst/design/rfc_cycle.md:163`).
 
 ## 8. Future Obligations Recorded
 
+> [Amendment, 2026-12-27](#pit-extension-check) adds the data source review.
+
 > [Scheduling amendment, 2026-12-22](#pit-scheduling). The former CRAN
 > prerequisite below is historical. The technical rules stand.
 > [Amendment 2, 2026-12-22](#pit-default) adds the v0.3.1 design requirements
@@ -669,3 +673,24 @@ provider dependency or v0.3.0 work.
 | This synthesis | Amendment 2, revision selection and reconstruction | Amended | [PIT defaults](#pit-default) with [source and basis requirements](#pit-revision-evidence) |
 | This synthesis | Scheduling and event timing | Unchanged | [Amendment 1](#pit-scheduling) and [Amendment 3](#event-time-evidence) |
 | RFC pipeline | Numeric input review | Amended | [Review cases](README.md#pit-review) and [comparative spike](README.md#pit-provider-spike) |
+
+<a id="pit-extension-check"></a>
+## Amendment 5 · Adding an observable data source, 2026-12-27
+
+In the [v0.3.1 data review](README.md#instrument-master-data), trace a
+later filing through ingestion, sealing, as-of resolution, strategy access
+and reopened evidence. Map equivalent synthetic records from the two
+provider examples to the same observations. With matching availability
+and revision histories, verify identical visible values and decisions.
+A later correction must leave earlier decisions unchanged.
+
+Keep vendor mappings outside the fold. A new source of an admitted kind
+should require no economic stage edits. If it does, identify the missing
+semantic capability under the [extension procedure](rfc_core_extension_architecture_v0_2_3_synthesis.md#extension-review)
+before expanding scope. Never create a trading pulse or executable price
+from a release of information.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 8, numeric input review | Amended | [Data source review](#pit-extension-check) |
+| This synthesis | Historical evidence and comparison | Unchanged | [Amendment 4](#pit-revision-evidence) |

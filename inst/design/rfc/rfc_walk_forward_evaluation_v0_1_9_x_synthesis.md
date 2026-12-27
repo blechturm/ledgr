@@ -10,6 +10,8 @@ On 2026-12-26 the maintainer also accepted [Amendment 4](#fit-recovery)
 on dispatch and recovery for the same follow-up.
 On 2026-12-26 the maintainer accepted [Amendment 5](#ml-dispatch-boundary)
 on the core and companion responsibilities for Section 12.
+On 2026-12-27 the maintainer accepted the [companion boundary amendment](#companion-extension-check)
+for future extension reviews only.
 
 **Status:** Accepted synthesis with Amendment 1 and Amendment 2 (both 2026-06-04), gated by Section 17 ticket-cut matrix - binding for the v0.1.9.x walk-forward ticket cut.
 **Date:** 2026-05-27
@@ -564,6 +566,8 @@ Future-RFC questions, not spec-cut blockers:
 ---
 
 ## 12. Future Obligations Recorded
+
+> [Amendment, 2026-12-27](#companion-extension-check) adds the companion boundary review.
 
 > [Amendment 3, 2026-12-26](#fit-plan) adds fitting and dispatch requirements
 > to the [ML follow-up](README.md#ml-architecture).
@@ -1181,6 +1185,8 @@ permission to resume a pulse or skip a dependent economic window.
 <a id="ml-dispatch-boundary"></a>
 ## 20. Amendment 5 · Walk-forward dispatch across packages, 2026-12-26
 
+> [Amendment, 2026-12-27](#companion-extension-check) adds the companion boundary review.
+
 Apply the [ML package boundary](rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#ml-package-boundary)
 to the fitting plan. Core determines which fits may run and which model
 may drive each decision. The companion chooses how to compute ready fits.
@@ -1207,3 +1213,26 @@ workers. This boundary adds no second execution path.
 | --- | --- | --- | --- |
 | This synthesis | Section 12, plan and runner ownership | Amended | [Fit plan](#fit-plan) and [dispatch](#fit-recovery) with [Amendment 5](#ml-dispatch-boundary) |
 | This synthesis | Dependency ordering, carry and recovery rules | Unchanged | [Amendment 3](#fit-plan) and [Amendment 4](#fit-recovery) |
+
+<a id="companion-extension-check"></a>
+## 21. Amendment 6 · Exercising the public fitting boundary, 2026-12-27
+
+From [v0.3.4 private incubation](../ledgr_roadmap.md#ml-companion), run
+the forest and recurrent policy examples using public interfaces only.
+Install and exercise core without the companion, torch or a GPU. Compare
+fixed scores or frozen policy coefficients under the same eligible inputs
+and holdings. Verify decisions and reopened evidence. Report missing
+public capabilities to the owning RFC. Keep private helpers and tables
+out of adapters.
+
+Fitting stays external in v0.3.4. When managed fitting enters scope,
+compare the sequential reference with compatible independent fits batched
+on a GPU where available. Preserve task identity, isolation, tolerance
+and restart checks. Keep dependent steps within each recurrent path
+ordered and training holdings separate from realised test holdings.
+No device scheduler, tensor dependency or second economic loop in core.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 12 and Amendment 5, evidence across packages | Amended | [Companion boundary review](#companion-extension-check) |
+| This synthesis | Task ownership and restart | Unchanged | [Dispatch](#ml-dispatch-boundary) and [recovery](#fit-recovery) |

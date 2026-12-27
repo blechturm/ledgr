@@ -47,6 +47,21 @@ the questions raised for ledgr.
 
 ## Open
 
+<a id="h144"></a>
+### 2026-12-27 [infrastructure] Which changes predict maintenance work?
+
+The [automated checks](ledgr_roadmap.md#complexity-checks) are scheduled.
+Which warnings predict follow-up repairs or repeated changes across owners?
+How often do apparent cycles disappear after assigning helpers to their
+logical owners? Would comparing like-for-like feature changes separate
+recurring costs from a one-off migration? When does a shared validator
+preserve refusal order more clearly than several local checks?
+
+Compare the [execution guide](#h079) and [ownership examples](#h111)
+with observed change patterns. Could [verification reuse](#h110) reduce
+work without weakening trust boundaries? Would a [public interface
+snapshot](#h113) catch a different class of regressions?
+
 <a id="h143"></a>
 ### 2026-12-26 [ux] Selecting and grouping metrics for analysis
 

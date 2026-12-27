@@ -5,6 +5,8 @@
   on 2026-11-25. Codex wrote the response, not seed v2.
 - Status: **accepted by the maintainer on 2026-11-25** as the binding design
   for the stages 2-3 cut (Cut 24). Acceptance authorizes pending scope, not a claim of implementation.
+On 2026-12-27 the maintainer accepted the [indicator catalogue amendment](#adapter-extension-check)
+for future extension reviews only.
 - Inputs, all read in full from the supplied `a04ab730` snapshot:
   [seed v1](rfc_feature_engine_stages_v0_2_3_seed.md),
   [Type 2 response](rfc_feature_engine_stages_v0_2_3_response.md),
@@ -622,6 +624,8 @@ stopifnot(identical(a[40:80], b[40:80]))
 <a id="indicator-coverage"></a>
 ## v0.3.1 amendment · TTR and talib coverage
 
+> [Amendment, 2026-12-27](#adapter-extension-check) adds the indicator catalogue review.
+
 > **Amended 2026-12-22.** [Sections 12 and 16](rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#12-authority-changes)
 > govern the screen, adapter evidence and debug comparisons. Keep the
 > C10 placement, optional dependencies and coverage sequence.
@@ -770,3 +774,22 @@ forms with isolated windows and their references. Keep production domain
 checks, undefined-result handling and causality checks. Measure additional
 production comparisons before deciding whether to enable them. Keep these
 checks in preparation and preserve one fold.
+
+<a id="adapter-extension-check"></a>
+## Amendment · Adding an indicator through the catalogue, 2026-12-27
+
+For the [first expansion](../ledgr_roadmap.md#indicator-coverage), trace
+one TTR form and one talib form from the catalogue through common
+preparation, recorded identity, recovery and generated reference tables.
+Use independent provider results under each form's declared history rule.
+Check that the built-in path still works without either optional package.
+
+Keep backend dispatch in adapters. Adding an ordinary form must not add
+a fold branch or a second readiness or recording path. Document the
+specific missing capability before admitting an exceptional form.
+This does not reopen Cut 24 or change the external indicator contract.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | v0.3.1 coverage, extension evidence | Amended | [Indicator catalogue review](#adapter-extension-check) |
+| This synthesis | Provider-specific checks | Unchanged | [Certification as amended](#indicator-certification) |

@@ -53,6 +53,8 @@ inspection and reporting design through those boundaries.
 [Revision 59](#revision-59) accepts the R2 documentation decisions.
 [Revision 60](#revision-60) adds first-screen checks and links the WS11a
 sweep sensitivity question to the WS12 teaching example.
+[Revision 61](#revision-61) uses the remaining reviews to record a
+maintainability baseline. Automated checks start in v0.3.1.
 
 <a id="pit-scheduling"></a>
 
@@ -430,6 +432,8 @@ or a later release. The [full inspection audit](#revision-41) and the
 [terminal publication spike](#revision-42) are in scope. The maintainer
 also admitted [native representation and PARAM-1](#revision-56). The product
 freeze still follows stage C.
+Use [revision 61](#revision-61) within these stages. The observations
+do not change their order or exit conditions.
 
 | Stage | Work and exit condition |
 | --- | --- |
@@ -516,6 +520,8 @@ Pin the RNG kind wherever ledgr seeds; restore the caller's RNG with
 
 Include [verified snapshot opening with WS9a](#verified-open-follow-up)
 on the retained product. Preserve the Cut 57 comparison limits and exceptions.
+Use the same WS3 and WS9a profiles to [distinguish shared preparation
+from repeated checks](#revision-61) in runs and sweeps.
 
 <a id="cut-53-short-runs"></a>
 
@@ -1675,6 +1681,8 @@ reopening may execute user code. No wholesale environment capture.
   experiment-bound `ledgr_run_promotion_context()` separately. Settle
   `strategy_identity` naming for digest and record. Require a working
   alternative before removing any of these readers.
+  Record [module ownership](#revision-61) alongside the boundary decision.
+  Distinguish an internal helper's responsibility from its file location.
 
 ### WS12. Documentation and debt (R2, M1, M5, M7, H5b, U1, M6)
 
@@ -1690,6 +1698,8 @@ article roles, reconcile the research UX brief (U1) and pin roxygen
 collation (H5b) before regenerating help. Credit existing work in the
 defensive-code and complexity audit (M1), including tolerances, store-open
 retry and large tests. Complete any product corrections before the freeze.
+Reuse the [revision 61 baseline](#revision-61) and M1 ownership evidence
+in the existing review and the maintainer documentation handoff.
 
 **M1 run lifecycle review (stage D).** Trace a fresh book from registration
 through execution alongside a restart. Check when a restart needs to reset
@@ -2224,6 +2234,8 @@ is needed for a rerun.
 
 [Revision 32](#revision-32) separates early repair of the release checks
 from the final publication cut.
+Record the [advisory comparison](#revision-61) against the frozen source
+alongside existing evidence. It has no bearing on certification.
 
 Before making a cross-platform indicator claim, verify the
 [accepted evidence obligation](../rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#16-later-obligations-and-handoffs)
@@ -3784,6 +3796,40 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-61"></a>
+
+### Revision 61, 2026-12-27
+
+**Complexity containment within the existing reviews.** The maintainer
+retained the [scope freeze](../ledgr_roadmap.md#scope-freeze). Use the
+following evidence to plan [v0.3.1](../ledgr_roadmap.md#complexity-checks).
+No new cut, automation, dependency, product change or release gate follows.
+
+- **D · M1 and WS11b.** Compare production R with v0.2.2. Record both
+  revisions, source exclusions, measurement method and limitations.
+  Distinguish individual functions from decisions across nested bodies.
+  Note length, nesting, duplication, direct dependencies, nonlocal writes
+  and files frequently changed together. Use the existing ownership map
+  and export review to identify intentional dependencies and unresolved
+  questions. A statically inferred call is a lead to check against source.
+- **C · WS3 and WS9a.** In the existing short-run and sweep work, identify
+  who prepares each input and where fresh verification is required. Keep
+  independent reads, recovery and corruption checks. A shared callee alone
+  justifies neither extraction nor caching.
+- **E · WS12.** Point maintainers from the execution notes to the M1 map,
+  handoffs, stop behaviour and tests. Leave the extension guide to
+  [H079](../horizon.md#h079) and the next economic extension.
+- **F · WS13.** Identify the integrated candidate in the comparison.
+  Reuse unchanged evidence and refresh affected figures where available.
+  Mark gaps explicitly and carry them to v0.3.1. A Cut 57 measurement
+  cannot describe later unmerged work.
+
+For remaining changes, ask in the owning review which other owners must
+change and whether a rule now has two implementations. Apply the existing
+admission criteria to demonstrated defects. Defer structural cleanup,
+including validator splits. Retain the fold, publication and recovery
+decisions and the existing performance and verification obligations.
 
 <a id="revision-60"></a>
 
