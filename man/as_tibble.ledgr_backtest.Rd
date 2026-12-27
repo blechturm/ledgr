@@ -22,6 +22,9 @@ Extract tidy backtest tables
 }
 \details{
 See \code{\link[=ledgr_results]{ledgr_results()}} for the columns and verification requirements.
+\code{"equity"}, \code{"returns"}, \code{"fills"}, \code{"trades"} and \code{"availability"} lead
+with \code{run_id}, the run's ID as character, also on zero rows; the other
+tables already carry it. A bind of several runs' tables keeps each run.
 \code{c("run_id", "diagnostic_seq")} joins a \code{"reconciliation"} row to its own
 reconciliation marker in \code{"diagnostics"}, not to decisions or executions.
 For the cash at a decision, match the reconciliation \code{ts_utc} to the
@@ -43,9 +46,9 @@ through \code{positions_value} even when there are zero closed trade rows. The
 final equity used by prints and comparisons is the last row of this table.
 
 \code{what = "returns"} returns the public equity curve as return evidence with
-columns \code{ts_utc}, \code{equity}, and \code{period_return}. The first period return is
-\code{NA_real_}; later rows use the same adjacent-equity return formula as
-ledgr-owned metrics and retained sweep returns.
+columns \code{run_id}, \code{ts_utc}, \code{equity}, and \code{period_return}. The first period
+return is \code{NA_real_}; later rows use the same adjacent-equity return formula
+as ledgr-owned metrics and retained sweep returns.
 
 \code{what = "ledger"} returns the complete ordered typed accounting table. Its
 common columns identify the event and execution terms; \code{cash_delta} and

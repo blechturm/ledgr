@@ -348,21 +348,21 @@ bt <- exp |>
   )
 
 ledgr_results(bt, what = "fills")
-#> # A tibble: 39 x 10
-#>    event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price   fee
-#>        <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>
-#>  1         1 2019-01-23 2019-01-23 00:00:00    DEMO_01       BUY      10  88.0     0
-#>  2         2 2019-01-30 2019-01-30 00:00:00    DEMO_02       BUY      10  71.1     0
-#>  3         3 2019-02-01 2019-02-01 00:00:00    DEMO_02       SELL     10  69.3     0
-#>  4         4 2019-02-06 2019-02-06 00:00:00    DEMO_01       SELL     10  92.9     0
-#>  5         5 2019-02-13 2019-02-13 00:00:00    DEMO_01       BUY      10  93.9     0
-#>  6         6 2019-02-19 2019-02-19 00:00:00    DEMO_02       BUY      10  68.7     0
-#>  7         7 2019-02-25 2019-02-25 00:00:00    DEMO_02       SELL     10  67.5     0
-#>  8         8 2019-03-08 2019-03-08 00:00:00    DEMO_02       BUY      10  68.9     0
-#>  9         9 2019-03-11 2019-03-11 00:00:00    DEMO_01       SELL     10 106.      0
-#> 10        10 2019-03-11 2019-03-11 00:00:00    DEMO_02       SELL     10  68.0     0
+#> # A tibble: 39 x 11
+#>    run_id      event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price
+#>    <chr>           <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl>
+#>  1 indicators~         1 2019-01-23 2019-01-23 00:00:00    DEMO_01       BUY      10  88.0
+#>  2 indicators~         2 2019-01-30 2019-01-30 00:00:00    DEMO_02       BUY      10  71.1
+#>  3 indicators~         3 2019-02-01 2019-02-01 00:00:00    DEMO_02       SELL     10  69.3
+#>  4 indicators~         4 2019-02-06 2019-02-06 00:00:00    DEMO_01       SELL     10  92.9
+#>  5 indicators~         5 2019-02-13 2019-02-13 00:00:00    DEMO_01       BUY      10  93.9
+#>  6 indicators~         6 2019-02-19 2019-02-19 00:00:00    DEMO_02       BUY      10  68.7
+#>  7 indicators~         7 2019-02-25 2019-02-25 00:00:00    DEMO_02       SELL     10  67.5
+#>  8 indicators~         8 2019-03-08 2019-03-08 00:00:00    DEMO_02       BUY      10  68.9
+#>  9 indicators~         9 2019-03-11 2019-03-11 00:00:00    DEMO_01       SELL     10 106.
+#> 10 indicators~        10 2019-03-11 2019-03-11 00:00:00    DEMO_02       SELL     10  68.0
 #> # i 29 more rows
-#> # i 2 more variables: realized_pnl <dbl>, action <chr>
+#> # i 3 more variables: fee <dbl>, realized_pnl <dbl>, action <chr>
 
 close(pulse)
 close(bt)

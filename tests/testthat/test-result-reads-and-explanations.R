@@ -40,6 +40,48 @@ test_that("result wrappers expose all eight raw tables with UTC times and reject
   expect_identical(tibble::as_tibble(bt, what = "diagnostics"), original[[6L]])
 })
 
+test_that("equity, returns, fills, trades and availability lead with the run ID, live, reopened and empty", {
+  # "held" buys one AAA; "flat" never trades, so its fills and trades are empty.
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$qty),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  held <- ledgr::ledgr_run(exp, params = list(qty = 1), run_id = "held")
+  on.exit(close(held), add = TRUE)
+  flat <- ledgr::ledgr_run(exp, params = list(qty = 0), run_id = "flat")
+  on.exit(close(flat), add = TRUE)
+  five <- c("equity", "returns", "fills", "trades", "availability")
+  live <- list()
+  for (bt in list(held, flat)) {
+    for (what in five) {
+      raw <- tibble::as_tibble(bt, what = what)
+      expect_identical(tibble::as_tibble(ledgr::ledgr_results(bt, what)), raw, label = what)
+      expect_identical(names(raw)[[1L]], "run_id", label = what)
+      expect_identical(raw$run_id, rep(bt$run_id, nrow(raw)), label = what)
+      live[[paste(bt$run_id, what)]] <- raw
+    }
+  }
+  expect_identical(live[["flat fills"]]$run_id, character())
+  expect_identical(live[["flat trades"]]$run_id, character())
+  expect_identical(nrow(live[["held fills"]]), 1L)
+  # The other three tables already carried the run and keep their columns.
+  expect_identical(names(tibble::as_tibble(held, what = "diagnostics"))[[1L]], "run_id")
+  expect_identical(names(tibble::as_tibble(held, what = "reconciliation"))[[1L]], "run_id")
+  # Reopened handles read the same tables, and a bind keeps both runs.
+  close(held)
+  close(flat)
+  for (id in c("held", "flat")) {
+    reopened <- ledgr::ledgr_run_open(snapshot, id)
+    for (what in five) {
+      expect_identical(tibble::as_tibble(reopened, what = what), live[[paste(id, what)]], label = paste(id, what))
+    }
+    close(reopened)
+  }
+  bound <- rbind(live[["held equity"]], live[["flat equity"]])
+  expect_identical(bound$run_id, rep(c("held", "flat"), each = 3L))
+})
+
 test_that("unchanged targets explain as no action and explanations survive reopen without callbacks", {
   calls <- new.env(parent = emptyenv())
   calls$n <- 0L

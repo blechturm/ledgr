@@ -81,6 +81,10 @@
   that quotes strings once and shows dates as dates.
 - The quantity-step line says that steps govern the sizing verbs and that
   raw and risk-transformed targets stay literal.
+- `run_id` is the first column of the equity, returns, fills, trades and
+  availability tables from `ledgr_results()` and `as_tibble()`, also when
+  they have no rows, so a bind of several runs keeps each run. Code that
+  selects columns by position needs updating.
 
 ## Experiment identity and portable runs
 

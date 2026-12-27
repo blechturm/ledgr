@@ -1380,6 +1380,9 @@ ledgr_print_warmup_diagnostics <- function(diagnostics, max_rows = 5L) {
 #' @return A tibble with the requested result table.
 #' @details
 #' See [ledgr_results()] for the columns and verification requirements.
+#' `"equity"`, `"returns"`, `"fills"`, `"trades"` and `"availability"` lead
+#' with `run_id`, the run's ID as character, also on zero rows; the other
+#' tables already carry it. A bind of several runs' tables keeps each run.
 #' `c("run_id", "diagnostic_seq")` joins a `"reconciliation"` row to its own
 #' reconciliation marker in `"diagnostics"`, not to decisions or executions.
 #' For the cash at a decision, match the reconciliation `ts_utc` to the
@@ -1401,9 +1404,9 @@ ledgr_print_warmup_diagnostics <- function(diagnostics, max_rows = 5L) {
 #' final equity used by prints and comparisons is the last row of this table.
 #'
 #' `what = "returns"` returns the public equity curve as return evidence with
-#' columns `ts_utc`, `equity`, and `period_return`. The first period return is
-#' `NA_real_`; later rows use the same adjacent-equity return formula as
-#' ledgr-owned metrics and retained sweep returns.
+#' columns `run_id`, `ts_utc`, `equity`, and `period_return`. The first period
+#' return is `NA_real_`; later rows use the same adjacent-equity return formula
+#' as ledgr-owned metrics and retained sweep returns.
 #'
 #' `what = "ledger"` returns the complete ordered typed accounting table. Its
 #' common columns identify the event and execution terms; `cash_delta` and
@@ -1470,12 +1473,10 @@ as_tibble.ledgr_backtest <- function(x, what = "equity", ...) {
 
   switch(
     what,
-    equity = {
-      ledgr_compute_equity_curve_impl(x, con = con)
-    },
-    returns = ledgr_backtest_returns(con, x$run_id),
-    fills = ledgr_extract_fills_impl(x, con = con),
-    trades = ledgr_extract_trades(x, con = con),
+    equity = ledgr_result_with_run_id(ledgr_compute_equity_curve_impl(x, con = con), x$run_id),
+    returns = ledgr_result_with_run_id(ledgr_backtest_returns(con, x$run_id), x$run_id),
+    fills = ledgr_result_with_run_id(ledgr_extract_fills_impl(x, con = con), x$run_id),
+    trades = ledgr_result_with_run_id(ledgr_extract_trades(x, con = con), x$run_id),
     diagnostics = {
       con <- ledgr_backtest_ensure_snapshot(con)
       ledgr_backtest_diagnostics(con, x$run_id)
@@ -1484,7 +1485,7 @@ as_tibble.ledgr_backtest <- function(x, what = "equity", ...) {
       con <- ledgr_backtest_ensure_snapshot(con)
       tibble::as_tibble(ledgr_diagnostic_require_coverage(con, x$run_id, reconciliation = TRUE))
     },
-    availability = ledgr_backtest_availability(x, con),
+    availability = ledgr_result_with_run_id(ledgr_backtest_availability(x, con), x$run_id),
     ledger = tibble::as_tibble(
       DBI::dbGetQuery(
         con,
@@ -1498,6 +1499,17 @@ as_tibble.ledgr_backtest <- function(x, what = "equity", ...) {
       )
     )
   )
+}
+
+# Maintainer decision M1 (Cut 58): equity, returns, fills, trades and
+# availability lead with the run's ID, added here at the shared boundary of
+# ledgr_results() and as_tibble() from the handle, without a read. Internal
+# producers keep their own columns.
+ledgr_result_with_run_id <- function(table, run_id) {
+  columns <- c(list(run_id = rep.int(as.character(run_id), nrow(table))), as.list(table))
+  out <- tibble::new_tibble(columns, nrow = nrow(table))
+  class(out) <- class(table)
+  out
 }
 
 #' Extract ledgr result tables
@@ -1525,9 +1537,14 @@ as_tibble.ledgr_backtest <- function(x, what = "equity", ...) {
 #' final equity used by prints and comparisons is the last row of this table.
 #'
 #' `what = "returns"` returns the public equity curve as return evidence with
-#' columns `ts_utc`, `equity`, and `period_return`. The first period return is
-#' `NA_real_`; later rows use the same adjacent-equity return formula as
-#' ledgr-owned metrics and retained sweep returns.
+#' columns `run_id`, `ts_utc`, `equity`, and `period_return`. The first period
+#' return is `NA_real_`; later rows use the same adjacent-equity return formula
+#' as ledgr-owned metrics and retained sweep returns.
+#'
+#' `"equity"`, `"returns"`, `"fills"`, `"trades"` and `"availability"` lead
+#' with `run_id`, the run's ID as character, also on zero rows, so a bind of
+#' several runs' tables keeps each run. Ledger, diagnostics and
+#' reconciliation already carry it.
 #'
 #' `what = "ledger"` returns the complete ordered typed accounting table. Its
 #' common columns identify the event and execution terms; `cash_delta` and

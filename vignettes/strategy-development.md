@@ -511,30 +511,30 @@ Inspecting trades shows the actions produced by the target decisions.
 
 ``` r
 ledgr_results(bt_first, what = "trades")
-#> # A tibble: 20 x 10
-#>    event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price   fee
-#>        <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>
-#>  1         2 2019-01-10 2019-01-10 00:00:00    DEMO_02       SELL     10  73.5     0
-#>  2         5 2019-02-01 2019-02-01 00:00:00    DEMO_02       SELL     10  69.3     0
-#>  3         6 2019-02-07 2019-02-07 00:00:00    DEMO_01       SELL     10  93.3     0
-#>  4         9 2019-02-26 2019-02-26 00:00:00    DEMO_02       SELL     10  68.2     0
-#>  5        11 2019-03-05 2019-03-05 00:00:00    DEMO_02       SELL     10  65.3     0
-#>  6        13 2019-03-11 2019-03-11 00:00:00    DEMO_01       SELL     10 106.      0
-#>  7        14 2019-03-11 2019-03-11 00:00:00    DEMO_02       SELL     10  68.0     0
-#>  8        16 2019-03-15 2019-03-15 00:00:00    DEMO_02       SELL     10  67.6     0
-#>  9        18 2019-03-20 2019-03-20 00:00:00    DEMO_02       SELL     10  67.2     0
-#> 10        21 2019-04-05 2019-04-05 00:00:00    DEMO_01       SELL     10 103.      0
-#> 11        23 2019-04-11 2019-04-11 00:00:00    DEMO_02       SELL     10  71.3     0
-#> 12        25 2019-04-16 2019-04-16 00:00:00    DEMO_01       SELL     10 105.      0
-#> 13        26 2019-04-29 2019-04-29 00:00:00    DEMO_02       SELL     10  75.9     0
-#> 14        29 2019-05-16 2019-05-16 00:00:00    DEMO_01       SELL     10 101.      0
-#> 15        30 2019-05-24 2019-05-24 00:00:00    DEMO_02       SELL     10  80.6     0
-#> 16        32 2019-06-03 2019-06-03 00:00:00    DEMO_02       SELL     10  79.8     0
-#> 17        34 2019-06-07 2019-06-07 00:00:00    DEMO_01       SELL     10  94.9     0
-#> 18        37 2019-06-24 2019-06-24 00:00:00    DEMO_02       SELL     10  77.8     0
-#> 19        38 2019-06-25 2019-06-25 00:00:00    DEMO_01       SELL     10  86.7     0
-#> 20        40 2019-06-26 2019-06-26 00:00:00    DEMO_02       SELL     10  76.9     0
-#> # i 2 more variables: realized_pnl <dbl>, action <chr>
+#> # A tibble: 20 x 11
+#>    run_id      event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price
+#>    <chr>           <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl>
+#>  1 positive_r~         2 2019-01-10 2019-01-10 00:00:00    DEMO_02       SELL     10  73.5
+#>  2 positive_r~         5 2019-02-01 2019-02-01 00:00:00    DEMO_02       SELL     10  69.3
+#>  3 positive_r~         6 2019-02-07 2019-02-07 00:00:00    DEMO_01       SELL     10  93.3
+#>  4 positive_r~         9 2019-02-26 2019-02-26 00:00:00    DEMO_02       SELL     10  68.2
+#>  5 positive_r~        11 2019-03-05 2019-03-05 00:00:00    DEMO_02       SELL     10  65.3
+#>  6 positive_r~        13 2019-03-11 2019-03-11 00:00:00    DEMO_01       SELL     10 106.
+#>  7 positive_r~        14 2019-03-11 2019-03-11 00:00:00    DEMO_02       SELL     10  68.0
+#>  8 positive_r~        16 2019-03-15 2019-03-15 00:00:00    DEMO_02       SELL     10  67.6
+#>  9 positive_r~        18 2019-03-20 2019-03-20 00:00:00    DEMO_02       SELL     10  67.2
+#> 10 positive_r~        21 2019-04-05 2019-04-05 00:00:00    DEMO_01       SELL     10 103.
+#> 11 positive_r~        23 2019-04-11 2019-04-11 00:00:00    DEMO_02       SELL     10  71.3
+#> 12 positive_r~        25 2019-04-16 2019-04-16 00:00:00    DEMO_01       SELL     10 105.
+#> 13 positive_r~        26 2019-04-29 2019-04-29 00:00:00    DEMO_02       SELL     10  75.9
+#> 14 positive_r~        29 2019-05-16 2019-05-16 00:00:00    DEMO_01       SELL     10 101.
+#> 15 positive_r~        30 2019-05-24 2019-05-24 00:00:00    DEMO_02       SELL     10  80.6
+#> 16 positive_r~        32 2019-06-03 2019-06-03 00:00:00    DEMO_02       SELL     10  79.8
+#> 17 positive_r~        34 2019-06-07 2019-06-07 00:00:00    DEMO_01       SELL     10  94.9
+#> 18 positive_r~        37 2019-06-24 2019-06-24 00:00:00    DEMO_02       SELL     10  77.8
+#> 19 positive_r~        38 2019-06-25 2019-06-25 00:00:00    DEMO_01       SELL     10  86.7
+#> 20 positive_r~        40 2019-06-26 2019-06-26 00:00:00    DEMO_02       SELL     10  76.9
+#> # i 3 more variables: fee <dbl>, realized_pnl <dbl>, action <chr>
 ```
 
 The trade table has one row for each fill that closes quantity, whether
@@ -547,21 +547,21 @@ happened:
 
 ``` r
 ledgr_results(bt_first, what = "fills")
-#> # A tibble: 41 x 10
-#>    event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price   fee
-#>        <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>
-#>  1         1 2019-01-09 2019-01-09 00:00:00    DEMO_02       BUY      10  74.6     0
-#>  2         2 2019-01-10 2019-01-10 00:00:00    DEMO_02       SELL     10  73.5     0
-#>  3         3 2019-01-23 2019-01-23 00:00:00    DEMO_01       BUY      10  88.0     0
-#>  4         4 2019-01-30 2019-01-30 00:00:00    DEMO_02       BUY      10  71.1     0
-#>  5         5 2019-02-01 2019-02-01 00:00:00    DEMO_02       SELL     10  69.3     0
-#>  6         6 2019-02-07 2019-02-07 00:00:00    DEMO_01       SELL     10  93.3     0
-#>  7         7 2019-02-13 2019-02-13 00:00:00    DEMO_01       BUY      10  93.9     0
-#>  8         8 2019-02-19 2019-02-19 00:00:00    DEMO_02       BUY      10  68.7     0
-#>  9         9 2019-02-26 2019-02-26 00:00:00    DEMO_02       SELL     10  68.2     0
-#> 10        10 2019-03-04 2019-03-04 00:00:00    DEMO_02       BUY      10  68.0     0
+#> # A tibble: 41 x 11
+#>    run_id      event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price
+#>    <chr>           <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl>
+#>  1 positive_r~         1 2019-01-09 2019-01-09 00:00:00    DEMO_02       BUY      10  74.6
+#>  2 positive_r~         2 2019-01-10 2019-01-10 00:00:00    DEMO_02       SELL     10  73.5
+#>  3 positive_r~         3 2019-01-23 2019-01-23 00:00:00    DEMO_01       BUY      10  88.0
+#>  4 positive_r~         4 2019-01-30 2019-01-30 00:00:00    DEMO_02       BUY      10  71.1
+#>  5 positive_r~         5 2019-02-01 2019-02-01 00:00:00    DEMO_02       SELL     10  69.3
+#>  6 positive_r~         6 2019-02-07 2019-02-07 00:00:00    DEMO_01       SELL     10  93.3
+#>  7 positive_r~         7 2019-02-13 2019-02-13 00:00:00    DEMO_01       BUY      10  93.9
+#>  8 positive_r~         8 2019-02-19 2019-02-19 00:00:00    DEMO_02       BUY      10  68.7
+#>  9 positive_r~         9 2019-02-26 2019-02-26 00:00:00    DEMO_02       SELL     10  68.2
+#> 10 positive_r~        10 2019-03-04 2019-03-04 00:00:00    DEMO_02       BUY      10  68.0
 #> # i 31 more rows
-#> # i 2 more variables: realized_pnl <dbl>, action <chr>
+#> # i 3 more variables: fee <dbl>, realized_pnl <dbl>, action <chr>
 ```
 
 Zero fills means no execution occurred. Non-empty fills with zero trades

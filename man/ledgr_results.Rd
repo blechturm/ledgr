@@ -45,9 +45,14 @@ through \code{positions_value} even when there are zero closed trade rows. The
 final equity used by prints and comparisons is the last row of this table.
 
 \code{what = "returns"} returns the public equity curve as return evidence with
-columns \code{ts_utc}, \code{equity}, and \code{period_return}. The first period return is
-\code{NA_real_}; later rows use the same adjacent-equity return formula as
-ledgr-owned metrics and retained sweep returns.
+columns \code{run_id}, \code{ts_utc}, \code{equity}, and \code{period_return}. The first period
+return is \code{NA_real_}; later rows use the same adjacent-equity return formula
+as ledgr-owned metrics and retained sweep returns.
+
+\code{"equity"}, \code{"returns"}, \code{"fills"}, \code{"trades"} and \code{"availability"} lead
+with \code{run_id}, the run's ID as character, also on zero rows, so a bind of
+several runs' tables keeps each run. Ledger, diagnostics and
+reconciliation already carry it.
 
 \code{what = "ledger"} returns the complete ordered typed accounting table. Its
 common columns identify the event and execution terms; \code{cash_delta} and

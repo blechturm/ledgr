@@ -1202,13 +1202,12 @@ bind_rows(lapply(
 )) |>
   select(ts_utc, target_before_risk, execution_outcome, execution_reason,
          resulting_position)
-#> # A tibble: 3 x 5
-#>   ts_utc              target_before_risk execution_outcome execution_reason
-#>   <dttm>                           <dbl> <chr>             <chr>
-#> 1 2020-01-08 21:00:00                 50 no_fill           "execution_bar_missing"
-#> 2 2020-01-09 21:00:00                100 no_action         "no_target_change"
-#> 3 2020-01-10 21:00:00                 50 filled            ""
-#> # i 1 more variable: resulting_position <dbl>
+#> Decision explanation | 3 decisions | 5 columns
+#>   decision time    target_before_risk outcome   reason                position
+#>   2020-01-08 21:00                 50 no_fill   execution_bar_missing      100
+#>   2020-01-09 21:00                100 no_action no_target_change           100
+#>   2020-01-10 21:00                 50 filled    -                           50
+#> All rows and columns: tibble::as_tibble(x).
 ```
 
 This date branch injects three specific requests to demonstrate a

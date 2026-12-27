@@ -3637,7 +3637,11 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   leave a DuckDB connection open and block a later write in the same session.
 - `tibble::as_tibble(bt, what = ...)` supports the closed result set:
   `equity`, `returns`, `fills`, `trades`, `ledger`, `diagnostics`,
-  `availability` and `reconciliation`.
+  `availability` and `reconciliation`. Every run result table carries
+  `run_id`: `equity`, `returns`, `fills`, `trades` and `availability` lead
+  with it, as character equal to the handle's run ID and also on zero rows,
+  added at this shared boundary without a read (maintainer decision M1,
+  Cut 58); the other three tables store it.
 - `ledgr_results(bt, what = ...)` is the package-prefixed wrapper over that
   same result path. It must delegate to `tibble::as_tibble()` and must not
   duplicate reconstruction logic.

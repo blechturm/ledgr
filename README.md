@@ -187,11 +187,11 @@ ledgr_snapshot_close(snapshot)
 snapshot <- ledgr_snapshot_open(store_path, snapshot_id, verify = TRUE)
 bt <- ledgr_run_open(snapshot, run_id)
 tail(ledgr_results(bt, what = "equity"), 2)
-#> # A tibble: 2 x 6
-#>   ts_utc     equity   cash positions_value running_max drawdown
-#>   <date>      <dbl>  <dbl>           <dbl>       <dbl>    <dbl>
-#> 1 2019-12-30 10347. 10347.              0       10417. -0.00674
-#> 2 2019-12-31 10345.  9551.            794.      10417. -0.00695
+#> # A tibble: 2 x 7
+#>   run_id           ts_utc     equity   cash positions_value running_max drawdown
+#>   <chr>            <date>      <dbl>  <dbl>           <dbl>       <dbl>    <dbl>
+#> 1 readme_first_run 2019-12-30 10347. 10347.              0       10417. -0.00674
+#> 2 readme_first_run 2019-12-31 10345.  9551.            794.      10417. -0.00695
 ```
 
 The reopened run returns the same equity curve: each row's equity is its

@@ -195,11 +195,11 @@ and closing fills both appear here.
 ``` r
 fills <- ledgr_results(bt, what = "fills")
 fills
-#> # A tibble: 2 x 10
-#>   event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price   fee
-#>       <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>
-#> 1         1 2020-01-02 2020-01-02 00:00:00    AAA           BUY       1   101     0
-#> 2         2 2020-01-03 2020-01-03 00:00:00    AAA           SELL      1   105     0
+#> # A tibble: 2 x 11
+#>   run_id event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price   fee
+#>   <chr>      <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>
+#> 1 accou~         1 2020-01-02 2020-01-02 00:00:00    AAA           BUY       1   101     0
+#> 2 accou~         2 2020-01-03 2020-01-03 00:00:00    AAA           SELL      1   105     0
 #> # i 2 more variables: realized_pnl <dbl>, action <chr>
 ```
 
@@ -220,10 +220,10 @@ by `n_trades`, `win_rate`, and `avg_trade`.
 ``` r
 trades <- ledgr_results(bt, what = "trades")
 trades
-#> # A tibble: 1 x 10
-#>   event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price   fee
-#>       <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>
-#> 1         2 2020-01-03 2020-01-03 00:00:00    AAA           SELL      1   105     0
+#> # A tibble: 1 x 11
+#>   run_id event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price   fee
+#>   <chr>      <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>
+#> 1 accou~         2 2020-01-03 2020-01-03 00:00:00    AAA           SELL      1   105     0
 #> # i 2 more variables: realized_pnl <dbl>, action <chr>
 ```
 
@@ -240,14 +240,14 @@ exposure. The equity curve records portfolio state through time.
 ``` r
 equity <- ledgr_results(bt, what = "equity")
 equity
-#> # A tibble: 5 x 6
-#>   ts_utc     equity  cash positions_value running_max drawdown
-#>   <date>      <dbl> <dbl>           <dbl>       <dbl>    <dbl>
-#> 1 2020-01-01   1000  1000               0        1000        0
-#> 2 2020-01-02   1000   899             101        1000        0
-#> 3 2020-01-03   1004  1004               0        1004        0
-#> 4 2020-01-04   1004  1004               0        1004        0
-#> 5 2020-01-05   1004  1004               0        1004        0
+#> # A tibble: 5 x 7
+#>   run_id             ts_utc     equity  cash positions_value running_max drawdown
+#>   <chr>              <date>      <dbl> <dbl>           <dbl>       <dbl>    <dbl>
+#> 1 accounting_example 2020-01-01   1000  1000               0        1000        0
+#> 2 accounting_example 2020-01-02   1000   899             101        1000        0
+#> 3 accounting_example 2020-01-03   1004  1004               0        1004        0
+#> 4 accounting_example 2020-01-04   1004  1004               0        1004        0
+#> 5 accounting_example 2020-01-05   1004  1004               0        1004        0
 ```
 
 Open positions affect `positions_value` and therefore equity even before
@@ -357,15 +357,15 @@ flat_exp <- ledgr_experiment(
 flat_bt <- ledgr_run(flat_exp, run_id = "flat_accounting_example")
 
 ledgr_results(flat_bt, what = "fills")
-#> # A tibble: 0 x 10
-#> # i 10 variables: event_seq <int>, ts_utc <date>, recording_pulse_ts_utc <dttm>,
-#> #   instrument_id <chr>, side <chr>, qty <dbl>, price <dbl>, fee <dbl>,
-#> #   realized_pnl <dbl>, action <chr>
+#> # A tibble: 0 x 11
+#> # i 11 variables: run_id <chr>, event_seq <int>, ts_utc <date>,
+#> #   recording_pulse_ts_utc <dttm>, instrument_id <chr>, side <chr>, qty <dbl>,
+#> #   price <dbl>, fee <dbl>, realized_pnl <dbl>, action <chr>
 ledgr_results(flat_bt, what = "trades")
-#> # A tibble: 0 x 10
-#> # i 10 variables: event_seq <int>, ts_utc <date>, recording_pulse_ts_utc <dttm>,
-#> #   instrument_id <chr>, side <chr>, qty <dbl>, price <dbl>, fee <dbl>,
-#> #   realized_pnl <dbl>, action <chr>
+#> # A tibble: 0 x 11
+#> # i 11 variables: run_id <chr>, event_seq <int>, ts_utc <date>,
+#> #   recording_pulse_ts_utc <dttm>, instrument_id <chr>, side <chr>, qty <dbl>,
+#> #   price <dbl>, fee <dbl>, realized_pnl <dbl>, action <chr>
 ledgr_compute_metrics(flat_bt)[c("n_trades", "win_rate", "avg_trade")]
 #> $n_trades
 #> [1] 0
@@ -403,16 +403,16 @@ open_exp <- ledgr_experiment(
 open_bt <- ledgr_run(open_exp, run_id = "open_accounting_example")
 
 ledgr_results(open_bt, what = "fills")
-#> # A tibble: 1 x 10
-#>   event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price   fee
-#>       <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>
-#> 1         1 2020-01-02 2020-01-02 00:00:00    AAA           BUY       1   101     0
+#> # A tibble: 1 x 11
+#>   run_id event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price   fee
+#>   <chr>      <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>
+#> 1 open_~         1 2020-01-02 2020-01-02 00:00:00    AAA           BUY       1   101     0
 #> # i 2 more variables: realized_pnl <dbl>, action <chr>
 ledgr_results(open_bt, what = "trades")
-#> # A tibble: 0 x 10
-#> # i 10 variables: event_seq <int>, ts_utc <date>, recording_pulse_ts_utc <dttm>,
-#> #   instrument_id <chr>, side <chr>, qty <dbl>, price <dbl>, fee <dbl>,
-#> #   realized_pnl <dbl>, action <chr>
+#> # A tibble: 0 x 11
+#> # i 11 variables: run_id <chr>, event_seq <int>, ts_utc <date>,
+#> #   recording_pulse_ts_utc <dttm>, instrument_id <chr>, side <chr>, qty <dbl>,
+#> #   price <dbl>, fee <dbl>, realized_pnl <dbl>, action <chr>
 ledgr_compute_metrics(open_bt)[c("n_trades", "win_rate", "avg_trade")]
 #> $n_trades
 #> [1] 0
@@ -447,10 +447,10 @@ final_bar_exp <- ledgr_experiment(
 final_bar_bt <- ledgr_run(final_bar_exp, run_id = "final_bar_accounting_example")
 
 ledgr_results(final_bar_bt, what = "fills")
-#> # A tibble: 0 x 10
-#> # i 10 variables: event_seq <int>, ts_utc <date>, recording_pulse_ts_utc <dttm>,
-#> #   instrument_id <chr>, side <chr>, qty <dbl>, price <dbl>, fee <dbl>,
-#> #   realized_pnl <dbl>, action <chr>
+#> # A tibble: 0 x 11
+#> # i 11 variables: run_id <chr>, event_seq <int>, ts_utc <date>,
+#> #   recording_pulse_ts_utc <dttm>, instrument_id <chr>, side <chr>, qty <dbl>,
+#> #   price <dbl>, fee <dbl>, realized_pnl <dbl>, action <chr>
 ledgr_results(final_bar_bt, what = "diagnostics")
 #> # A tibble: 12 x 22
 #>    run_id diagnostic_seq ts_utc     instrument_id stage outcome reason_code reasons target

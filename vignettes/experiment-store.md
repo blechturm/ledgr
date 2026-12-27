@@ -308,12 +308,12 @@ best_bt <- ledgr_run_open(snapshot, best_run_id)
 tail(ledgr_results(best_bt, what = "equity"), 3)
 ```
 
-    # A tibble: 3 x 6
-      ts_utc     equity   cash positions_value running_max drawdown
-      <date>      <dbl>  <dbl>           <dbl>       <dbl>    <dbl>
-    1 2019-06-26 10125. 10125.               0      10201. -0.00743
-    2 2019-06-27 10125. 10125.               0      10201. -0.00743
-    3 2019-06-28 10125. 10125.               0      10201. -0.00743
+    # A tibble: 3 x 7
+      run_id       ts_utc     equity   cash positions_value running_max drawdown
+      <chr>        <date>      <dbl>  <dbl>           <dbl>       <dbl>    <dbl>
+    1 trend_qty_15 2019-06-26 10125. 10125.               0      10201. -0.00743
+    2 trend_qty_15 2019-06-27 10125. 10125.               0      10201. -0.00743
+    3 trend_qty_15 2019-06-28 10125. 10125.               0      10201. -0.00743
 
 ``` r
 close(best_bt)
@@ -418,12 +418,12 @@ summary(reopened)
 tail(ledgr_results(reopened, what = "equity"), 3)
 ```
 
-    # A tibble: 3 x 6
-      ts_utc     equity   cash positions_value running_max drawdown
-      <date>      <dbl>  <dbl>           <dbl>       <dbl>    <dbl>
-    1 2019-06-26 10042. 10042.               0      10067. -0.00251
-    2 2019-06-27 10042. 10042.               0      10067. -0.00251
-    3 2019-06-28 10042. 10042.               0      10067. -0.00251
+    # A tibble: 3 x 7
+      run_id      ts_utc     equity   cash positions_value running_max drawdown
+      <chr>       <date>      <dbl>  <dbl>           <dbl>       <dbl>    <dbl>
+    1 trend_qty_5 2019-06-26 10042. 10042.               0      10067. -0.00251
+    2 trend_qty_5 2019-06-27 10042. 10042.               0      10067. -0.00251
+    3 trend_qty_5 2019-06-28 10042. 10042.               0      10067. -0.00251
 
 ``` r
 close(reopened)
