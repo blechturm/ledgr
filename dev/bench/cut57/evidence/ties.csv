@@ -1,0 +1,8 @@
+"case","rows","facts","deltas","cash","positions","affected","reason"
+"threshold",2,"fact_b4d7bc347b62bd8e15ec366820f21c0e;fact_ee9db622df6eba84b698988c8fc8fc65","0x1.eb851eb851eb8p-4;0x1.47ae147ae147bp-7","0x1.52147ae147ae2p+4",0,"",NA
+"carry",2,"fact_b4d7bc347b62bd8e15ec366820f21c0e;fact_ee9db622df6eba84b698988c8fc8fc65","0x1.eb851eb851eb8p-4;0x1.47ae147ae147bp-7","0x1.2147ae147ae15p+0",20,"",NA
+"refuse",0,"","","0x1p+0",20,"BBB;AAA","corporate_action_cash_refused"
+"zero",2,"fact_b4d7bc347b62bd8e15ec366820f21c0e;fact_ee9db622df6eba84b698988c8fc8fc65","0x0p+0;-0x0p+0","0x1p+0",20,"",NA
+"missing",1,"fact_b4d7bc347b62bd8e15ec366820f21c0e","0x1.eb851eb851eb8p-4","0x1.1eb851eb851ecp+0",20,"",NA
+"tie1",2,"fact_1e2444a2ae3ae2720c847c7fbd45df61;fact_640b5723d94aa0c7e57483c95eaa2fb8","0x1.47ae147ae147bp-7;0x1.47ae147ae147bp-7","0x1.051eb851eb852p+0",20,"",NA
+"tie2",2,"fact_640b5723d94aa0c7e57483c95eaa2fb8;fact_889037ef7f2ece6db8d2fc41c4acbfc5","0x1.47ae147ae147bp-7;0x1.47ae147ae147bp-7","0x1.051eb851eb852p+0",20,"",NA

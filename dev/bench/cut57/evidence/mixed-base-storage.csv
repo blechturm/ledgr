@@ -1,0 +1,10 @@
+"schema","table","rows","blocks"
+134,"snapshot_bars",8000,1
+134,"snapshot_equity_corporate_actions",4000,1
+134,"snapshot_fact_families",5,1
+134,"snapshot_instruments",4000,1
+134,"snapshot_membership",4000,1
+134,"snapshot_membership_sets",2,1
+134,"snapshot_observation_quarantine",8000,3
+134,"snapshot_sessions",3,1
+134,"snapshot_trading_status",8000,2

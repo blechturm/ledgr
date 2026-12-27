@@ -301,8 +301,8 @@ test_that("CSV text columns keep all-numeric values and a literal NA ticker as t
   # Regression (v0.2.0.2 workstream 9, LDG-2800 and close review W9-F2):
   # numeric type inference stored the persisted text '0001' as 1.
   coded <- seal_csv(c(bars_header, "AAA,2020-01-01T00:00:00Z,1,1,1,1,10", "AAA,2020-01-02T00:00:00Z,1,1,1,1,10"),
-                    c("instrument_id,symbol,currency,asset_class,multiplier,tick_size,meta_json", "AAA,0001,0002,0003,2,0.05,0004"))
-  expect_identical(unlist(coded$instruments[c("symbol", "currency", "asset_class", "meta_json")], use.names = FALSE),
+                    c("instrument_id,symbol,currency,asset_class,multiplier,tick_size,source_text", "AAA,0001,0002,0003,2,0.05,0004"))
+  expect_identical(unlist(coded$instruments[c("symbol", "currency", "asset_class", "source_text")], use.names = FALSE),
                    c("0001", "0002", "0003", "0004"))
   expect_identical(c(coded$instruments$multiplier, coded$instruments$tick_size), c(2, 0.05))
   numeric_ids <- seal_csv(c(bars_header, "0001,2020-01-01T00:00:00Z,1,1,1,1,10", "0002,2020-01-01T00:00:00Z,2,2,2,2,10"))
@@ -323,17 +323,15 @@ test_that("CSV text columns keep all-numeric values and a literal NA ticker as t
   instrument_text <- function(column, value) {
     seal_csv(c(bars_header, "AAA,2020-01-01T00:00:00Z,1,1,1,1,10"), c(paste0("instrument_id,", column), paste0("AAA,", value)))
   }
-  for (column in c("symbol", "currency", "asset_class", "meta_json")) {
+  for (column in c("symbol", "currency", "asset_class", "source_text")) {
     expect_identical(instrument_text(column, "NA")$instruments[[column]], "NA", label = column)
   }
-  # The `metadata` spelling must be valid JSON; `meta_json` is stored as text.
-  expect_identical(instrument_text("metadata", "42")$instruments$meta_json, "42")
-  expect_identical(instrument_text("metadata", "\"{}\"")$instruments$meta_json, "{}")
-  for (value in c("NA", "0001")) {
-    invisible(capture.output(expect_error(instrument_text("metadata", value), "not valid JSON", fixed = TRUE,
-      class = "ledgr_config_invalid_json")))
+  for (key in c("metadata", "meta_json", "provenance_json", "provenance")) {
+    for (value in c("NA", "0001", "42", "abc", '"{}"')) {
+      expect_error(instrument_text(key, value), class = "ledgr_fact_invalid_provenance")
+    }
   }
-  expect_identical(instrument_text("meta_json", "abc")$instruments$meta_json, "abc")
+  expect_identical(instrument_text("source_text", "abc")$instruments$source_text, "abc")
 })
 
 test_that("the CSV reader refuses a bad path, a non-UTF-8 encoding and each malformed file", {
@@ -370,7 +368,7 @@ test_that("a CSV timestamp without Z and a UTF-8 byte-order mark are accepted", 
                                                     "AAA,2020-01-01T00:00:00,1,1,1,1", "AAA,2020-01-02T00:00:00,1,1,1,1")),
                                          db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(no_z), add = TRUE)
-  expect_identical(c(no_z$metadata$start_date, no_z$metadata$end_date), c("2020-01-01T00:00:00Z", "2020-01-02T00:00:00Z"))
+  expect_identical(c(no_z$metadata$start_date, no_z$metadata$end_date), as.POSIXct(c("2020-01-01", "2020-01-02"), tz = "UTC"))
   expect_identical(seal_csv(c(paste0("﻿", "instrument_id,ts_utc,open,high,low,close"), "AAA,2020-01-01T00:00:00Z,1,1,1,1"))$bar_ids,
                    "AAA")
 })
@@ -386,7 +384,7 @@ test_that("a quarantined row keeps its extra columns in its saved copy, outside 
     snapshot <- ledgr::ledgr_snapshot_from_csv(csv_file(c(header, body)), facts = facts, invalid_observations = "quarantine",
                                                db_path = tempfile(fileext = ".duckdb"))
     on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-    list(root = ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash, saved = ledgr::ledgr_snapshot_quarantine(snapshot)$original_row_json)
+    list(root = ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash, saved = ledgr::ledgr_snapshot_quarantine(snapshot)$original_row)
   }
   baseline <- seal()
   expect_length(baseline$saved, 1L)
@@ -396,7 +394,7 @@ test_that("a quarantined row keeps its extra columns in its saved copy, outside 
   for (extra in extras) {
     with_extra <- seal(paste0(bars_header, ",", extra[[1L]]), paste0(rows, ",", extra[[2L]]))
     expect_identical(with_extra$root, baseline$root)
-    saved <- yyjsonr::read_json_str(with_extra$saved)
+    saved <- with_extra$saved[[1L]]
     expect_identical(saved[[extra[[1L]]]], extra[[3L]], label = extra[[2L]])
     expect_identical(c(saved$instrument_id, saved$ts_utc), c("AAA", "2024-01-03"))
     expect_identical(c(saved$open, saved$high, saved$low, saved$close, saved$volume), c(11, 8, 10, 11, 100))
@@ -405,14 +403,18 @@ test_that("a quarantined row keeps its extra columns in its saved copy, outside 
   clean <- seal(body = sub(",8,", ",12,", rows, fixed = TRUE))
   expect_false(identical(clean$root, baseline$root))
 
-  # The saved copy must be an object carrying the bar keys.
-  project <- ledgr:::ledgr_snapshot_quarantine_hashed_row
-  keys <- "\"instrument_id\":\"AAA\",\"ts_utc\":\"2024-01-03\",\"open\":11.0,\"high\":8.0,\"low\":10.0,\"close\":11.0"
-  expect_identical(project(paste0("{", keys, ",\"volume\":100.0,\"extra\":1}")),
-                   project(paste0("{", keys, ",\"volume\":100.0,\"other\":\"x\"}")))
-  for (bad in list("42", "[]", "null", "\"text\"", "not-json", NA_character_, "",
-                   paste0("{", sub("\"close\":11.0", "\"unused\":0", keys, fixed = TRUE), "}"))) {
-    invisible(capture.output(expect_error(project(bad), class = "ledgr_snapshot_fact_json_invalid")))
+  rows <- data.frame(quarantine_id = "q", reason = "ohlc_invalid", disposition = "excluded",
+                     source = "ledgr_snapshot_from_df")
+  original <- data.frame(instrument_id = "AAA", ts_utc = "2024-01-03", open = 11, high = 8, low = 10, close = 11)
+  cells <- ledgr:::ledgr_observation_fields(original, 1L)
+  cells$fields$quarantine_id <- "q"
+  check <- function(fields) ledgr:::ledgr_observation_check(rows, fields, cells$levels)
+  expect_silent(check(cells$fields))
+  for (i in seq_len(6L)) expect_error(check(cells$fields[-i, ]), class = "ledgr_snapshot_observation_invalid")
+  for (key in c("state", "ordinal", "number", "kind", "zone", "flag", "integer_value", "text")) {
+    bad <- cells$fields
+    bad[[key]][3L] <- switch(key, ordinal = 0L, number = Inf, flag = TRUE, integer_value = 1L, "bad")
+    expect_error(check(bad), class = "ledgr_snapshot_observation_invalid")
   }
 })
 

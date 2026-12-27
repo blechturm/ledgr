@@ -155,10 +155,8 @@ reference:
     contents:
       - ledgr_identity_fields
       - ledgr_condition_classes
-      - LEDGR_LAST_BAR_NO_FILL
   - title: Backtests
     contents:
-      - ledgr_backtest
       - print.ledgr_backtest
       - summary.ledgr_backtest
       - as_tibble.ledgr_backtest
@@ -246,6 +244,7 @@ reference:
       - ledgr_passed_warmup
       - ledgr_strategy_preflight
       - ledgr_signal_strategy
+      - ledgr_strategy_result
       - ledgr_demo_sma_crossover_strategy
       - ledgr_signal
       - ledgr_selection

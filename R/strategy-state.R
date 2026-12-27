@@ -114,7 +114,7 @@ ledgr_strategy_state_declaration_validate <- function(x) {
     else rebuilt_portfolio[[field$name]] <- value
   }
   expected <- ledgr_strategy_state_normalize(rebuilt_asset, rebuilt_portfolio)
-  # JSON object keys may be sorted on disk. Check every field and its
+  # Check every field and its
   # scalar type directly, retaining declaration order and missingness.
   if (!identical(x$rule_version, expected$rule_version) ||
       !setequal(names(x), names(expected)) || length(x) != length(expected) ||

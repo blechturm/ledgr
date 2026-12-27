@@ -4,7 +4,7 @@ RFC Stage 7, revision 4 · Decision synthesis · Claude Fable 5.2 · Record date
 
 **Post-acceptance clarification, 2026-12-22.** [Section 14](#14-exact-ties-across-candidate-key-versions)
 records the maintainer's Cut 55 decision. Earlier reviews cover revision 4
-and the grid decision, before this clarification.
+and the grid decision, before this clarification and the subsequent Cut 57 decisions on [ordering](#15-corporate-action-ordering) and [membership evidence](#16-membership-evidence).
 
 This synthesis weighs [seed v1](rfc_native_representation_v0_2_3_seed.md), the [Type 2 response](rfc_native_representation_v0_2_3_response.md), the [Stage 4 review](rfc_native_representation_v0_2_3_response_review.md) and [seed v2](rfc_native_representation_v0_2_3_seed_v2.md). [Decisions D1–D15](rfc_native_representation_v0_2_3_maintainer_decisions.md) bind and are not reopened. The maintainer accepted the framing of the original brief. Codex drafted the briefs for revisions 2, 3 and 4. The maintainer accepted the framing and all four findings of the [Stage 8 review](rfc_native_representation_v0_2_3_final_review.md) of revision 2, then the framing and sole finding F1 of the [Stage 8 verification](rfc_native_representation_v0_2_3_final_review_v3.md) of revision 3. **Accepted and closed through Stage 9, 2026-12-22.** The maintainer accepted the [focused review framing and revision 4](rfc_native_representation_v0_2_3_final_review_v3.md#focused-confirmation). Section 3 binds pending implementation, with proof and amendment duties in Sections 7–8. Section 9 stays with the receiving cuts. Section 10 is routed through the [pipeline](README.md#native-representation) and [Horizon](../horizon.md#h140). See the [decision index](../decisions.md#native-representation). Shipped behavior and ticket order are unchanged. [PARAM-1](../ledgr_v0_2_3_spec_packet/macro_plan.md#param-1) stays open until a reviewed repair lands.
 
@@ -36,7 +36,7 @@ Read at HEAD. Economic figures are the recorded probe results.
 
 | Behavior at HEAD | Supported workflow and failure | Promise at stake |
 | --- | --- | --- |
-| The identity text sorts named vectors into lists, sorts named lists and turns factors and timestamps into text ([mapping](../../../R/config-canonical-json.R#L145-L189)). Admission hashes that text and passes the original value on ([admission](../../../R/strategy-provenance.R#L35-L57), [run entry](../../../R/backtest.R#L176-L184)). | Any run or sweep with a named vector, a list or a classed value. Different inputs share one identity. | Different economic inputs never return an earlier run. |
+| The identity text sorts named vectors into lists, sorts named lists and turns factors and timestamps into text (mapping at `be7c1d87:R/config-canonical-json.R:145–189`). Admission hashes that text and passes the original value on ([admission](../../../R/strategy-provenance.R#L35-L57), [run entry](../../../R/backtest.R#L176-L184)). | Any run or sweep with a named vector, a list or a classed value. Different inputs share one identity. | Different economic inputs never return an earlier run. |
 | Reuse compares only the config hash, and an omitted ID derives from the same hash ([derivation](../../../R/run-registration.R#L20-L28), [comparison](../../../R/run-registration.R#L81-L84)). | Repeat a run with or without `run_id`. Request B returned A at 1,003 where fresh B gave 1,006 ([Stage 4 probes](../../../dev/spikes/parameter_identity/probe_stage4_findings.md)). | [Execution identity](../contracts.md#contract-execution-identity). |
 | Reopen parses the stored text and promotion executes it ([reader](../../../R/sweep-persistence.R#L568-L569), [promotion](../../../R/sweep.R#L860-L866)). The audit compares the same strings ([audit](../../../R/promotion-context.R#L84-L86)). | Save, copy, verify, reopen, promote. The score said 1,002 and the promoted run ended at 1,004. A named SMA window refused ([extension](../../../dev/spikes/native_persistence/probe_findings.md#extension)). | Promotion applies the selected parameters and replays exactly ([contract](../contracts.md#L989-L993), [commit](../contracts.md#L1015-L1018)). |
 | Frame and strategy grids sort field names ([sort](../../../R/param-grid.R#L402-L407)). Crossed and named grids keep supplied order ([cross](../../../R/param-grid.R#L88-L91), [named](../../../R/param-grid.R#L108)). | One authored grid delivers different orders and trades by route. | One experiment has one identity. |
@@ -44,7 +44,7 @@ Read at HEAD. Economic figures are the recorded probe results.
 | Custom indicator parameters and direct captures pass through the same lossy text ([fingerprint](../../../R/indicator.R#L284-L311), [payload](../../../R/determinism.R#L91-L102), [captures](../../../R/determinism.R#L151-L164)). | A custom indicator with a weights vector. A stale run and a stale precompute were accepted. On direct calls a positional read returned 50 against 10 under one fingerprint, and a function testing for a captured data frame returned 1 against 0 under one fingerprint ([follow-up probe](../../../dev/spikes/native_reuse/probe_decisions.R)). | Feature identity distinguishes what was computed ([contract](../contracts.md#L859-L864)). |
 | The walk-forward grid hash sorts lossy row text ([hash](../../../R/walk-forward-identity.R#L170-L188)). A finished test run is reused by ID ([reuse](../../../R/walk-forward.R#L1161-L1167)). The score key has no label and the session write follows the run ([key](../../../R/db-schema-current.R#L214-L229), [write](../../../R/walk-forward.R#L1125-L1142)). | A stale test run bought one share against two. Two labels on equal inputs aborted the write after a run row existed. By code reading a nested reorder shares the candidate key too ([hashes](../../../R/walk-forward.R#L497-L498)). | Evaluation evidence matches what executed. |
 | A previous-selection fallback keeps only the strategy parameter hash of the last training selection ([carry](../../../R/walk-forward.R#L240-L242), [value](../../../R/walk-forward.R#L841)). It takes the first current train row with that hash and runs that row's feature settings ([match](../../../R/walk-forward.R#L668-L669), [first row](../../../R/walk-forward.R#L699-L703), [test run](../../../R/walk-forward.R#L723-L731)). The session grid hash ignores row order ([sort](../../../R/walk-forward-identity.R#L183-L185)). | Default `no_selection = "previous"` with two candidates that share strategy inputs and differ in SMA window. Training selected SMA 2. The fallback fold then ran SMA 3 under grid order `3, 2` and SMA 2 under order `2, 3`, ending at 1,002.25 against 1,001.25 under one session ID ([probe](../../../dev/spikes/parameter_identity/probe_previous.R), [observations](rfc_native_representation_v0_2_3_final_review.md#independent-observations)). No lossy text, duplicate or stale file is involved. | A fallback fold runs the parameters most recently selected in training ([contract](../contracts.md#L468-L474)). |
-| The audit writer encodes each candidate's whole provenance record as nested text ([writer](../../../R/promotion-context.R#L168-L170), [record](../../../R/promotion-context.R#L260-L262)) through an encoder that rejects every missing double ([check](../../../R/config-canonical-json.R#L161-L166)). Walk-forward extraction puts the selected train and test metric values in that record, and the train value is always missing on a previous selection ([values](../../../R/walk-forward-inspection.R#L213-L218), [provenance](../../../R/walk-forward-inspection.R#L250-L262)). The write follows the committed run ([flow](../../../R/sweep.R#L859-L868)). Its failure warns ([warning](../../../R/promotion-context.R#L117-L134)), and a repeat cannot supply a missing audit ([prior check](../../../R/promotion-context.R#L56-L81)). | Extract a walk-forward candidate and promote it. A trained fold with test Sharpe NA and a previous fold with train Sharpe NA each committed with `ledgr_promotion_context_write_failed` and a NULL promotion context. Each exact repeat refused with `ledgr_selection_conflict` ([finding](rfc_native_representation_v0_2_3_final_review_v3.md#L28-L44), [reproduction](rfc_native_representation_v0_2_3_final_review_v3.md#reproduction-and-limits)). The warning and the refusal work as contracted. The defect is that a valid missing metric becomes a write failure. Both windows used SMA 2, so neither grid order nor lossy parameter text is involved. | A promoted run stores its selection audit and an equal repeat returns ([contract](../contracts.md#L1020-L1046)). A previous fold's train metric reads NA in candidate provenance ([contract](../contracts.md#L468-L484)). |
+| The audit writer encodes each candidate's whole provenance record as nested text ([writer](../../../R/promotion-context.R#L168-L170), [record](../../../R/promotion-context.R#L260-L262)) through an encoder that rejects every missing double (check at `be7c1d87:R/config-canonical-json.R:161–166`). Walk-forward extraction puts the selected train and test metric values in that record, and the train value is always missing on a previous selection ([values](../../../R/walk-forward-inspection.R#L213-L218), [provenance](../../../R/walk-forward-inspection.R#L250-L262)). The write follows the committed run ([flow](../../../R/sweep.R#L859-L868)). Its failure warns ([warning](../../../R/promotion-context.R#L117-L134)), and a repeat cannot supply a missing audit ([prior check](../../../R/promotion-context.R#L56-L81)). | Extract a walk-forward candidate and promote it. A trained fold with test Sharpe NA and a previous fold with train Sharpe NA each committed with `ledgr_promotion_context_write_failed` and a NULL promotion context. Each exact repeat refused with `ledgr_selection_conflict` ([finding](rfc_native_representation_v0_2_3_final_review_v3.md#L28-L44), [reproduction](rfc_native_representation_v0_2_3_final_review_v3.md#reproduction-and-limits)). The warning and the refusal work as contracted. The defect is that a valid missing metric becomes a write failure. Both windows used SMA 2, so neither grid order nor lossy parameter text is involved. | A promoted run stores its selection audit and an equal repeat returns ([contract](../contracts.md#L1020-L1046)). A previous fold's train metric reads NA in candidate provenance ([contract](../contracts.md#L468-L484)). |
 | Precompute admission and verification both hash the text of the candidate spec ([admission](../../../R/precompute-features.R#L542), [verification](../../../R/precompute-features.R#L233-L243)). | Precomputed features accepted for a different candidate. | Stale payloads refuse. |
 | Four hash idioms coexist and the config carries value, text and hash per record ([config](../../../R/config-hash.R#L1-L3), [walk-forward](../../../R/walk-forward-identity.R#L4-L6), [seed](../../../R/rng.R#L23-L24), [strategy](../../../R/strategy-identity.R#L39-L50), [triple](../../../R/backtest-config.R#L289-L294)). | No failure by itself. It multiplies the places a repair must reach. | One identity rule. |
 | The store gate discovers constants by name pattern and validates a JSON string ([pattern](../../../R/store-gate.R#L3-L12), [parser](../../../R/store-gate.R#L126-L140)). The pattern misses the walk-forward seed contract, promotion v4, provenance v3 and reproduction key v3 ([constants](../../../R/experiment-store-schema.R#L3-L4), [promotion](../../../R/promotion-context.R#L1), [walk-forward](../../../R/walk-forward-identity.R#L2)). | No defect shown. Each missed constant has its own reader check. | [Store gates](../contracts.md#contract-verification-store-and-codebase-gates). |
@@ -460,3 +460,114 @@ both targets. The strategy stayed flat below 14 and otherwise requested
 with only `candidate_schema_version` set to v5 reversed the v4 key order.
 The test exercised sensitivity to the field, not the future native writer.
 The receiving cut must demonstrate its own real keys and outcomes.
+
+## 15. Corporate action ordering
+
+**Maintainer decision, 2026-12-22 · Option B, implemented in WS111.**
+Qualified in [Cut 57](#17-implementation-record) with the [timing exception](../ledgr_v0_2_3_spec_packet/ws113_optimization.md#cut-disposition).
+For the same admitted actions, changing descriptive provenance alone may
+change evidence IDs and the snapshot root. It must leave the order of
+economically distinct effects and their economic results unchanged.
+This applies to the [accounting events](../contracts.md#contract-execution-accounting-events)
+and [ordered cash scan](../contracts.md#contract-execution-fold-carrier)
+in the native snapshot cut.
+
+Keep the existing entitlement, knowledge, eligibility and posting clocks,
+late arrivals, carried entitlements, settlement stages and refusal rules.
+Only order effects due together within the same stage. Preserve entitlement
+time as the primary order. Break ties by stable parent instrument ID in
+locale-independent byte order, then action type and relevant typed economic
+terms. Fact ID may break a remaining tie only between economically identical
+effects. Never let a provider note, input position or future assertion
+decide which distinct effect posts first. Prepare the order once. Publish
+each event separately and add its cash delta in ledger sequence, exactly as
+in replay. No aggregation, rounding convention or tolerance change.
+
+The [installed example](../../../dev/spikes/sealed_inputs/README.md#same-time-effects)
+shows why the current fact-ID tie break must change. Combining credits
+would also change replay semantics. Changing arithmetic throughout ledgr
+would reach beyond this decision. Tolerances cannot govern user comparisons.
+
+**Transition and proof.** Allow a one-time difference from the pre-switch
+build only where the old fact-ID tie break and approved economic order
+differ. Exhibit both sequences under matched inputs, identify the first
+difference and trace any consequential change in decisions, fills and
+results. All other differences block acceptance. Section 14 gives no
+exception here. Within the new rule require exact repeat, run and sweep
+agreement and ledger reconstruction. Vary only descriptive evidence and
+input order to prove economic invariance while retaining source links.
+Pin the full ordering fields and null handling, including same-parent
+events, late credits, dispositions and refusals, before the switch.
+Measure the effect on matched Sharadar reference workloads and disclose
+the change in NEWS and the accounting documentation. No legacy ordering
+mode. [Cut 57](../ledgr_v0_2_3_spec_packet/tickets.yml) owns the switch.
+
+## 16. Membership evidence
+
+**Maintainer decision, 2026-12-22 · Option C, implemented in WS111.**
+Qualified in [Cut 57](#17-implementation-record) with the [timing exception](../ledgr_v0_2_3_spec_packet/ws113_optimization.md#cut-disposition).
+Separate the evidence for a dated constituent list from the evidence for
+its members. Keep [both input shapes](../contracts.md#contract-snapshot-point-in-time-facts)
+and allow ordinary use without a separate table of headers.
+
+- Keep explicitly shared dataset or family metadata once under D11.
+  A set owns its universe, set ID, source, effective and knowledge clocks,
+  completeness declaration and any explicitly supplied set evidence.
+  Each member owns its assertion, links and optional member evidence.
+  Sharing storage does not change who made which assertion.
+- Additional provenance is optional. Admit differing member notes without
+  requiring a set note. Absent set evidence stays absent even when every
+  member has the same note. Never infer it from the first row, a common
+  value or an aggregate of member records. Agree on set-level fields within
+  a group or refuse conflicting declarations. Preserve the existing source
+  and clock grouping and required validations.
+- Keep the header of a complete empty set. Once effective and knowable,
+  omission from a complete set cites that header alone. Partial omission
+  alone establishes no negative assertion. Preserve [cutoff-scoped
+  resolution and retrospective history](../contracts.md#contract-availability-fact-inspection).
+  No member note may become the explanation for another instrument's absence.
+- Reordering the same membership inputs cannot change evidence ownership,
+  normalized IDs, hashes or answers. Equivalent declarations through either
+  constructor shape must agree. Changing evidence must still affect identity
+  at its proper owner. Specify the native input fields and conflict refusals
+  in [Cut 57](../ledgr_v0_2_3_spec_packet/tickets.yml) before the switch.
+
+The [base probe](../../../dev/spikes/sealed_inputs/probe_findings.md)
+showed order-dependent header provenance and family identity. Requiring
+uniform notes would prevent individual corrections. Requiring two tables
+would complicate ordinary use. Combining member notes would attribute a
+claim of completeness to records that cannot establish it.
+
+**WS110 dispositions, 2026-12-22, implemented in WS111.** Reject
+conflicting evidence for the same instrument within one set in the
+constructor. Today reversing two such rows changes the cited assertion
+and the seal subsequently fails. Different members may still carry
+different notes. Preserve the existing list-shape duplicate refusal.
+
+For the descriptive snapshot envelope in Section 3.7 alone, the maintainer
+accepts the [bounded native record vocabulary](../contracts.md#contract-native-parameter-identity)
+and explicit refusal of unsupported shapes and sizes at admission.
+[The probe](../../../dev/bench/cut57/evidence/bounds.csv) shows why the
+old admission set is wider. Document plain named-list and vector conversions,
+including temporal values, dimensions, factors and bytes. Never discard
+attributes silently. No change to sealed facts, quarantine or parameters.
+
+**WS110 review rulings, 2026-12-22, implemented in WS111.** Keep
+compatible declared counts distinct from actual counts even on mismatch.
+Refuse wrong reserved types explicitly. On invalid or off-session rows
+require plain scalar observation fields, Date, POSIXct or factors. Refuse
+unsupported extras explicitly and teach conversion. Extras on ordinary
+accepted bars remain ignored. See [return shapes and conditions](../../../dev/bench/cut57/manifest.md)
+and [base observations](../../../dev/bench/cut57/evidence/extras.csv).
+
+## 17. Implementation record
+
+[Cut 54](../../../dev/identity/qualification.md) closed PARAM-1.
+[Cut 55](../../../dev/identity/native-boundary.md) delivered experiment
+records and session grids. [Cut 57](../../../dev/bench/cut57/README.md#ws113-installed-qualification)
+delivered the last 16 fields, Sections 15–16 and codec removal.
+Rebuild stores for schema 135, snapshot rule 6 and fact family and
+bundle version 2. The [timing disposition](../ledgr_v0_2_3_spec_packet/ws113_optimization.md#cut-disposition)
+is limited to Cut 57. The [inspection handoff](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting),
+integrated release checks and Section 10 compatibility decision remain.
+The earlier sections record the proposal and its review at acceptance.

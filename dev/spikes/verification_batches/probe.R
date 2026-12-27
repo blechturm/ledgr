@@ -1,0 +1,20 @@
+library(ledgr)
+library(DBI)
+con <- ledgr_db_init(tempfile(fileext = ".duckdb"))
+id <- ledgr_snapshot_create(con, "probe")
+src <- ledgr:::ledgr_r5_store(con, NULL)
+keys <- ledgr:::ledgr_r5_catalogue(con, src)
+invisible(dbExecute(con, paste("INSERT INTO snapshot_bars SELECT 'probe','A',",
+  "TIMESTAMP '2020-01-01' + i * INTERVAL 1 SECOND, 1, 1, 1, 1, NULL FROM range(20001) t(i)")))
+hash <- function() ledgr:::ledgr_snapshot_hash(con, id, batch_rows = 10000L)
+print(identical(hash(), ledgr:::ledgr_snapshot_hash(con, id)))
+for (sql in c("volume='NaN'::DOUBLE", "volume='-Infinity'::DOUBLE, ts_utc=ts_utc+INTERVAL 1 MICROSECOND")) {
+  dbBegin(con)
+  invisible(dbExecute(con, paste("UPDATE snapshot_bars SET", sql, "WHERE ts_utc = TIMESTAMP '2020-01-01'")))
+  print(tryCatch(hash(), error = function(e) class(e)[1]))
+  dbRollback(con)
+}
+print(ledgr:::ledgr_snapshot_invalid_sql(ledgr:::ledgr_r5_layout$snapshot_bars, TRUE))
+print(ledgr:::ledgr_r5_keys$snapshot_lifetime)
+print(length(ledgr:::ledgr_r5_layout$snapshot_lifetime))
+dbDisconnect(con, shutdown = TRUE)

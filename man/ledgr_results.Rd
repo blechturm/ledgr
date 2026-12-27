@@ -55,7 +55,7 @@ common columns identify the event and execution terms; \code{cash_delta} and
 identify non-fill postings; and the remaining columns hold typed
 corporate-action and disposition evidence. Fields that do not apply to an
 event kind are typed missing values. The table is the direct \verb{SELECT *}
-ledger surface and contains no JSON accounting envelope.
+ledger surface. Amounts and quantities are typed columns.
 
 \code{what = "diagnostics"} returns the ordered decision, risk, execution,
 reconciliation and stop trace. \code{feature_identity} and \code{detail} are lists

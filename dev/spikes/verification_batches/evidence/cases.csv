@@ -1,0 +1,19 @@
+"case","mode","expected","actual","blocks_equal","changed"
+"two owners","fused","99c6637b0648822e5d154b7fbd55ca4f14bf86582f3cad2156eb10ea9522e611","99c6637b0648822e5d154b7fbd55ca4f14bf86582f3cad2156eb10ea9522e611",TRUE,3
+"two owners","late","99c6637b0648822e5d154b7fbd55ca4f14bf86582f3cad2156eb10ea9522e611","99c6637b0648822e5d154b7fbd55ca4f14bf86582f3cad2156eb10ea9522e611",TRUE,3
+"last NaN","fused","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.",NA,3
+"last NaN","late","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.",NA,0
+"first infinity","fused","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.",NA,1
+"first infinity","late","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.",NA,0
+"mixed faults","fused","ledgr_snapshot_hash_invalid_timestamp Snapshot timestamps and dates must be finite whole values.","ledgr_snapshot_hash_invalid_timestamp Snapshot timestamps and dates must be finite whole values.",NA,0
+"mixed faults","late","ledgr_snapshot_hash_invalid_timestamp Snapshot timestamps and dates must be finite whole values.","ledgr_snapshot_hash_invalid_timestamp Snapshot timestamps and dates must be finite whole values.",NA,0
+"invalid endpoint","fused","ledgr_snapshot_hash_invalid_timestamp Snapshot timestamps and dates must be finite whole values.","ledgr_snapshot_hash_invalid_timestamp Snapshot timestamps and dates must be finite whole values.",NA,0
+"invalid endpoint","late","ledgr_snapshot_hash_invalid_timestamp Snapshot timestamps and dates must be finite whole values.","ledgr_snapshot_hash_invalid_timestamp Snapshot timestamps and dates must be finite whole values.",NA,0
+"duplicate","fused","ledgr_snapshot_hash_order_invalid Snapshot hash identity keys must be nonmissing and unique.","ledgr_snapshot_hash_order_invalid Snapshot hash identity keys must be nonmissing and unique.",NA,0
+"duplicate","late","ledgr_snapshot_hash_order_invalid Snapshot hash identity keys must be nonmissing and unique.","ledgr_snapshot_hash_order_invalid Snapshot hash identity keys must be nonmissing and unique.",NA,0
+"duplicate and bad number","fused","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.",NA,0
+"duplicate and bad number","late","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.",NA,0
+"small","fused","451a9bfdcb4323603789718c0da0f340e0b2af96fe10df143ab6c3341a7ec186","451a9bfdcb4323603789718c0da0f340e0b2af96fe10df143ab6c3341a7ec186",TRUE,0
+"small","late","451a9bfdcb4323603789718c0da0f340e0b2af96fe10df143ab6c3341a7ec186","451a9bfdcb4323603789718c0da0f340e0b2af96fe10df143ab6c3341a7ec186",TRUE,3
+"changed evidence","fused","a283d3ba653951736297b84871c038c8d8c87b9da29f27d9c230debdeb824b43","a283d3ba653951736297b84871c038c8d8c87b9da29f27d9c230debdeb824b43",TRUE,3
+"changed evidence","late","a283d3ba653951736297b84871c038c8d8c87b9da29f27d9c230debdeb824b43","a283d3ba653951736297b84871c038c8d8c87b9da29f27d9c230debdeb824b43",TRUE,3

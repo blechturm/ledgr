@@ -153,10 +153,8 @@
 \alias{ledgr_checkpoint_failed}
 \alias{ledgr_compiled_spot_fifo_invalid_input}
 \alias{ledgr_compiled_spot_fifo_unavailable}
-\alias{ledgr_config_invalid_json}
 \alias{ledgr_config_non_deterministic}
 \alias{ledgr_config_non_finite}
-\alias{ledgr_config_unsupported_type}
 \alias{ledgr_corporate_action_clock_mismatch}
 \alias{ledgr_corporate_action_clock_missing}
 \alias{ledgr_corporate_action_double_credit}
@@ -350,7 +348,10 @@
 \alias{ledgr_snapshot_fact_family_invalid}
 \alias{ledgr_snapshot_fact_family_missing}
 \alias{ledgr_snapshot_fact_interval_invalid}
-\alias{ledgr_snapshot_fact_json_invalid}
+\alias{ledgr_snapshot_fact_evidence_invalid}
+\alias{ledgr_snapshot_observation_invalid}
+\alias{ledgr_invalid_snapshot_metadata}
+\alias{ledgr_invalid_observation_field}
 \alias{ledgr_snapshot_fact_referential_integrity}
 \alias{ledgr_snapshot_fact_timestamp_invalid}
 \alias{ledgr_snapshot_hash_encoding_invalid}
@@ -483,7 +484,7 @@ fails closed because the ledger event stream and lot state must not diverge.
 \code{ledgr_snapshot_hash_invalid_timestamp} is raised when snapshot hashing sees
 an infinite UTC timestamp or date, or a fractional timestamp second.
 \code{ledgr_snapshot_hash_engine_incompatible} means the installed DuckDB
-encoder differs from the byte pins for rule 5. No snapshot proof or
+encoder differs from the byte pins for rule 6. No snapshot proof or
 new root is written and no fallback encoder is used.
 
 \code{ledgr_snapshot_hash_rule_unsupported} is raised when a snapshot does not
@@ -814,7 +815,7 @@ does not have the required classed, serialized, all-pass shape.
 duplicate criterion ids.
 
 \code{ledgr_business_objective_hash_mismatch} is raised when an objective's
-canonical plan JSON or hash does not match its criterion steps.
+stored plan or hash does not match its criterion steps.
 
 \code{ledgr_invalid_objective_criterion} is raised when a criterion is unclassed,
 malformed, or has invalid parameters. \code{ledgr_unknown_objective_criterion}
@@ -1035,12 +1036,9 @@ mismatch boundary.
 invalid input boundary.
 \item \code{ledgr_compiled_spot_fifo_unavailable} reports the compiled spot fifo
 unavailable boundary.
-\item \code{ledgr_config_invalid_json} reports the config invalid json boundary.
 \item \code{ledgr_config_non_deterministic} reports the config non deterministic
 boundary.
 \item \code{ledgr_config_non_finite} reports the config non finite boundary.
-\item \code{ledgr_config_unsupported_type} reports the config unsupported type
-boundary.
 \item \code{ledgr_corporate_action_clock_mismatch} reports the corporate action
 clock mismatch boundary.
 \item \code{ledgr_corporate_action_double_credit} reports the corporate action
@@ -1327,8 +1325,14 @@ invalid boundary.
 missing boundary.
 \item \code{ledgr_snapshot_fact_interval_invalid} reports the snapshot fact
 interval invalid boundary.
-\item \code{ledgr_snapshot_fact_json_invalid} reports the snapshot fact json
-invalid boundary.
+\item \code{ledgr_snapshot_fact_evidence_invalid} reports inconsistent stored
+fact headers, source links, schedules or civil clocks.
+\item \code{ledgr_snapshot_observation_invalid} reports malformed stored
+observations, submitted fields or factor levels.
+\item \code{ledgr_invalid_observation_field} identifies an unsupported submitted
+field on an observation that must be retained.
+\item \code{ledgr_invalid_snapshot_metadata} reports an unsupported user record
+or a wrong type for a reserved snapshot field.
 \item \code{ledgr_snapshot_fact_referential_integrity} reports the snapshot fact
 referential integrity boundary.
 \item \code{ledgr_snapshot_fact_timestamp_invalid} reports the snapshot fact

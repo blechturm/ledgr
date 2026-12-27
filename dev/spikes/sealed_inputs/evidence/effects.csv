@@ -1,0 +1,11 @@
+"case","root_changed","id_changed","gate","reasons","extra"
+"base",FALSE,FALSE,"ok","off_session_bar|ohlc_invalid",TRUE
+"instrument",TRUE,FALSE,"ok","off_session_bar|ohlc_invalid",TRUE
+"unparsed",TRUE,FALSE,"ok","off_session_bar|ohlc_invalid",TRUE
+"provenance",TRUE,FALSE,"ok","off_session_bar|ohlc_invalid",TRUE
+"known",TRUE,FALSE,"ok","off_session_bar|ohlc_invalid",TRUE
+"extra",FALSE,FALSE,"ok","off_session_bar|ohlc_invalid",TRUE
+"ohlc",TRUE,FALSE,"ok","off_session_bar|ohlc_invalid",TRUE
+"basis",FALSE,FALSE,"ledgr_distribution_adjusted_bars_unsupported","off_session_bar|ohlc_invalid",TRUE
+"generated",FALSE,FALSE,"ok","off_session_bar|ohlc_invalid",TRUE
+"generated_b",TRUE,TRUE,"ok","off_session_bar|ohlc_invalid",TRUE

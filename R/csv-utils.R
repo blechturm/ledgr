@@ -7,9 +7,8 @@
 # The numeric bar and instrument columns are left inferred, which makes them
 # double rather than integer.
 #
-# The forced set is exactly the text columns of snapshot_bars and
-# snapshot_instruments, plus `metadata`, which `ledgr_snapshot_from_df()`
-# accepts as an alternative spelling of `meta_json`. An all-numeric value in
+# Force the text columns of snapshot_bars and snapshot_instruments.
+# An all-numeric value in
 # any of them, `0001` for instance, is a string to ledgr and would otherwise
 # have been inferred as a number and stored without its leading zeros,
 # changing the snapshot hash. That defect is what LDG-2801 fixed for
@@ -31,7 +30,7 @@ ledgr_csv_text_columns <- function() {
   c(
     "instrument_id", "ts_utc",
     "symbol", "currency", "asset_class",
-    "meta_json", "metadata"
+    "provider", "exchange_short_name", "instrument_id_policy", "source_priority", "source_text"
   )
 }
 

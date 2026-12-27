@@ -715,7 +715,7 @@ ledgr_target_resolve <- function(ctx, verb, universe, equity, weighted_ids, add_
   # The sizing helper carries typed, per-instrument evidence to the fold. The
   # public target remains the ordinary complete quantity vector; these
   # columns are consumed once at the strategy-return boundary and never
-  # encoded as JSON in the pulse loop.
+  # serialized in the pulse loop.
   sizing_requested <- rep(NA_real_, length(universe))
   sizing_pre_floor <- rep(NA_real_, length(universe))
   sizing_price <- rep(NA_real_, length(universe))

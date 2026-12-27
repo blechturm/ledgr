@@ -29,6 +29,12 @@ grid_seed <- function(master, params, feature, fold = NULL, role = NULL) {
 test_that("a later invalid factory output or effective duplicate never starts a candidate", {
   s <- grid_book()
   on.exit(ledgr::ledgr_snapshot_close(s))
+  con <- ledgr:::get_connection(s)
+  owners <- function() DBI::dbGetQuery(con, "SELECT * FROM parameter_owners ORDER BY ALL")
+  before <- owners()
+  expect_identical(before$owner_kind, "snapshot")
+  expect_identical(before$parent_id, s$snapshot_id)
+  expect_identical(before$role, "metadata")
   calls <- 0L
   tick <- function(...) {
     calls <<- calls + 1L
@@ -61,8 +67,8 @@ test_that("a later invalid factory output or effective duplicate never starts a 
     challenge(exp, g, "ledgr_duplicate_effective_candidate")
   }
   expect_identical(calls, 0L)
-  con <- ledgr:::get_connection(s)
-  for (table in c("runs", "sweeps", "walk_forward_sessions", "parameter_owners")) {
+  expect_identical(owners(), before)
+  for (table in c("runs", "sweeps", "walk_forward_sessions")) {
     expect_equal(DBI::dbGetQuery(con, paste("SELECT count(*) n FROM", table))$n, 0, tolerance = 0)
   }
 })

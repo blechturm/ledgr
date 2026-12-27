@@ -1,0 +1,7 @@
+"marker","family","child","bundle"
+"integer 1","ok","ok","ok"
+"NULL ","simpleError","simpleError","ledgr_invalid_facts"
+"integer 0","ok","ok","ledgr_invalid_facts"
+"integer 2","ok","ok","ledgr_invalid_facts"
+"double 1.9","ok","ok","ok"
+"character 1","ok","ok","ok"

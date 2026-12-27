@@ -183,7 +183,7 @@ test_that("qlcal materializes civil dates holiday closures and complete override
   override <- data.frame(session_date = as.Date("2024-07-03"), status = "open",
     session_open = "09:30:00", session_close = "13:00:00")
   family <- ledgr::ledgr_facts_sessions_qlcal(calendar, as.Date("2024-07-03"), as.Date("2024-07-05"),
-    "NY", "America/New_York", "09:30:00", "16:00:00", overrides = override, provenance = list(source = "test"))
+    "NY", "America/New_York", "09:30:00", "16:00:00", overrides = override, source = "test")
   expect_identical(qlcal::getId(), original)
   expect_identical(family$rows$session_date, as.Date("2024-07-03") + 0:2)
   expect_identical(family$rows$status, c("open", "closed", "open"))
@@ -199,7 +199,7 @@ test_that("qlcal materializes civil dates holiday closures and complete override
   # Provenance is hashed evidence, and a regeneration hashes identically (no generation time).
   regenerate <- function(source) {
     ledgr::ledgr_facts_sessions_qlcal(calendar, as.Date("2024-07-03"), as.Date("2024-07-05"),
-      "NY", "America/New_York", "09:30:00", "16:00:00", overrides = override, provenance = list(source = source))$fact_hash
+      "NY", "America/New_York", "09:30:00", "16:00:00", overrides = override, source = source)$fact_hash
   }
   expect_identical(regenerate("test"), family$fact_hash)
   expect_false(identical(regenerate("other"), family$fact_hash))
@@ -245,4 +245,32 @@ test_that("materialized qlcal sessions reopen inspect and run in a fresh process
   expect_identical(result$rows$session_date, as.Date("2024-07-03") + 0:2)
   expect_identical(result$rows$status, c("open", "closed", "open"))
   expect_equal(result$equity, c(100, 100), tolerance = 0)
+})
+
+test_that("a closure override seals identically with blank and missing local times", {
+  skip_if_not_installed("qlcal")
+  day <- as.Date("2024-07-03")
+  at <- as.POSIXct("2024-07-02", tz = "UTC")
+  bars <- data.frame(instrument_id = "AAA", ts_utc = as.POSIXct("2024-07-05 20:00:00", tz = "UTC"),
+                     open = 1, high = 1, low = 1, close = 1)
+  check <- function(clock) {
+    override <- data.frame(session_date = day, status = "closed", session_open = clock,
+                           session_close = clock, knowledge_time = at)
+    x <- ledgr::ledgr_facts_sessions_qlcal(qlcal::getCalendar("UnitedStates/NYSE"), day, day + 2,
+      "NY", "America/New_York", "09:30:00", "16:00:00", "evidenced", at, override, source = "exchange")
+    path <- tempfile(fileext = ".duckdb")
+    s <- ledgr::ledgr_snapshot_from_df(bars, facts = ledgr::ledgr_facts(x), db_path = path)
+    ledgr::ledgr_snapshot_close(s)
+    s <- ledgr::ledgr_snapshot_open(path, verify = TRUE)
+    on.exit(ledgr::ledgr_snapshot_close(s))
+    con <- ledgr:::get_connection(s)
+    stored <- ledgr:::ledgr_snapshot_availability_read(con, s$snapshot_id)
+    expect_identical(stored$snapshot_session_overrides$session_open, NA_character_)
+    expect_identical(stored$snapshot_session_overrides$session_close, NA_character_)
+    expect_identical(stored$snapshot_sessions$status[1], "closed")
+    stored$snapshot_sessions$knowledge_time[1] <- NA
+    expect_error(ledgr:::ledgr_stored_facts_check(stored), class = "ledgr_snapshot_fact_evidence_invalid")
+    c(x$fact_hash, ledgr::ledgr_snapshot_info(s)$snapshot_hash)
+  }
+  expect_identical(check(""), check(NA_character_))
 })

@@ -91,7 +91,7 @@ ledgr_snapshot_info(snapshot) |>
     # A tibble: 1 x 6
       status snapshot_hash                      bar_count instrument_count start_date end_date
       <chr>  <chr>                                  <int>            <int> <chr>      <chr>
-    1 SEALED e56c8ddc9d4e3a0aa7363634f6aeba4cc~        46                2 2019-01-0~ 2019-01~
+    1 SEALED 3bacd46d39fadba1950ce930c95684c3f~        46                2 2019-01-0~ 2019-01~
 
 Sealing gives you validated bar keys, an immutable snapshot hash, and a
 stable physical instrument master. It does not invent missing sessions,
@@ -135,6 +135,18 @@ snapshot <- ledgr_snapshot_from_csv(
   db_path = "artifacts/ledgr_store.duckdb",
   snapshot_id = "eod_2019_h1"
 )
+```
+
+In the separate instruments CSV, replace an encoded `meta_json` column
+or named record with optional text columns. For example, move
+`list(provider = "demo", source_priority = "02", note = "checked")` to
+`provider`, `source_priority` and `source_text` as shown below. Use
+`exchange_short_name` and `instrument_id_policy` for the exchange and
+identifier policy. Keep only the typed columns in your import.
+
+``` csv
+instrument_id,provider,source_priority,source_text
+AAA,demo,02,checked
 ```
 
 Supply a separate instrument file when you have stable metadata. It
@@ -213,10 +225,36 @@ ledgr_snapshot_info(snapshot) |>
     # A tibble: 1 x 3
       status snapshot_hash                                                    bar_count
       <chr>  <chr>                                                                <int>
-    1 SEALED e56c8ddc9d4e3a0aa7363634f6aeba4cca7edef1d99bcb3e7181eec5b19c1af9        46
+    1 SEALED 3bacd46d39fadba1950ce930c95684c3f563ff7ad3f6ee157a4d8950e6e8faa9        46
 
 For backup, recovery, live handles, and stored runs, continue with
 `vignette("experiment-store", package = "ledgr")`.
+
+### What travels with the file
+
+Before sharing, close **all** handles, copy the complete database to a
+writable location and reopen the copy with `verify = TRUE`. Compare its
+root to one you recorded separately. An embedded store carries all its
+experiments, code and notes. Check redistribution rights and secrets
+first. A separate external data source still needs its own file. Rebuild
+older stores from inputs. Verification checks content against the
+recorded root. It cannot authenticate the sender.
+
+`ledgr_snapshot_create()` accepts descriptive `meta` as a bounded named
+record outside the root. Use unique names, ordinary vectors and lists.
+For example, split matrices into named columns, record ordered levels
+separately and convert raw bytes to integers. A recorded `n_bars` note
+does not override the measured `bar_count`.
+
+Inspect `ledgr_snapshot_quarantine(snapshot)$original_row` for submitted
+records. Before importing, convert duration fields to numeric seconds
+and 64-bit identifiers to decimal text. An `integer64` extra ignored on
+an ordinary bar will fail admission when that row must be retained. If
+the bars CSV contains such an extra, read it into a data frame with that
+column explicitly typed as character to avoid numeric inference. Flatten
+list columns. Invalid and off-session records retain plain scalars,
+factors, Date and POSIXct fields. Extra columns and derived off-session
+evidence are outside the root.
 
 ## Cleanup
 

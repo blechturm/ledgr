@@ -6,7 +6,11 @@
 #' @param bars_df data.frame with required columns: ts_utc, instrument_id,
 #'   open, high, low, close. Optional: volume. Extra columns are ignored; only
 #'   canonical bar columns are persisted and hashed.
-#' @param instruments_df Optional data.frame with instrument metadata.
+#' @param instruments_df Optional data frame with instrument metadata.
+#'   Optional `provider`, `exchange_short_name`, `instrument_id_policy`,
+#'   `source_priority` and `source_text` are character columns. Put a
+#'   verbatim provider note in `source_text`. ledgr never interprets it.
+#'   Encoded `meta_json`, `metadata` and nested provenance are refused.
 #' @param facts Optional point-in-time facts created by [ledgr_facts()].
 #' @param invalid_observations Either `"error"` (the default) or the explicit
 #'   `"quarantine"` acknowledgement. Quarantine requires declared sessions in
@@ -161,7 +165,7 @@ ledgr_snapshot_from_df <- function(bars_df,
     rlang::abort("`db_path` must be a non-empty character scalar.", class = "ledgr_invalid_args")
   }
 
-  meta_updates <- NULL
+  extra_fields <- names(ledgr_snapshot_layout$snapshot_instruments)[-(1:6)]
   inst_out <- NULL
   if (!is.null(instruments_df)) {
     if (!is.data.frame(instruments_df)) {
@@ -213,22 +217,7 @@ ledgr_snapshot_from_df <- function(bars_df,
       rlang::abort("instruments_df `tick_size` must be finite when provided.", class = "ledgr_invalid_args")
     }
 
-    if ("meta_json" %in% names(instruments_df)) {
-      meta_updates <- as.character(instruments_df$meta_json)
-      meta_updates[!nzchar(meta_updates)] <- NA_character_
-    } else if ("metadata" %in% names(instruments_df)) {
-      meta_updates <- vapply(
-        instruments_df$metadata,
-        function(x) {
-          if (is.null(x) || (is.atomic(x) && length(x) == 1 && is.na(x))) {
-            NA_character_
-          } else {
-            canonical_json(x)
-          }
-        },
-        character(1)
-      )
-    }
+    ledgr_evidence_input(instruments_df)
 
     ord_inst <- order(inst_id, method = "radix")
     inst_out <- data.frame(
@@ -240,7 +229,7 @@ ledgr_snapshot_from_df <- function(bars_df,
       tick_size = tick_size[ord_inst],
       stringsAsFactors = FALSE
     )
-    if (!is.null(meta_updates)) meta_updates <- meta_updates[ord_inst]
+    for (field in extra_fields) inst_out[[field]] <- ledgr_source_column(instruments_df, field)[ord_inst]
   } else {
     inst_id <- sort(unique(bars_out$instrument_id), method = "radix")
     inst_out <- data.frame(
@@ -263,6 +252,9 @@ ledgr_snapshot_from_df <- function(bars_df,
   drv <- opened$drv
   attr(con, "ledgr_duckdb_drv") <- drv
 
+  DBI::dbBegin(con)
+  on.exit(if (DBI::dbIsValid(con) && ledgr_diagnostic_explicit_transaction(con)) DBI::dbRollback(con),
+          add = TRUE, after = FALSE)
   snapshot_id <- ledgr_snapshot_create(con, snapshot_id = snapshot_id, meta = list())
 
   inst_db <- data.frame(
@@ -273,7 +265,6 @@ ledgr_snapshot_from_df <- function(bars_df,
     asset_class = inst_out$asset_class,
     multiplier = as.numeric(inst_out$multiplier),
     tick_size = as.numeric(inst_out$tick_size),
-    meta_json = rep(NA_character_, nrow(inst_out)),
     stringsAsFactors = FALSE
   )
 
@@ -289,7 +280,7 @@ ledgr_snapshot_from_df <- function(bars_df,
     stringsAsFactors = FALSE
   )
 
-  inst_db$meta_json <- if (is.null(meta_updates)) rep(NA_character_, nrow(inst_db)) else meta_updates
+  for (field in extra_fields) inst_db[[field]] <- inst_out[[field]] %||% rep(NA_character_, nrow(inst_db))
 
   bulk_copy_parquet <- function(df, table, select_sql) {
     reg_name <- basename(tempfile(pattern = "ledgr_ingest_"))
@@ -308,7 +299,7 @@ ledgr_snapshot_from_df <- function(bars_df,
     )
   }
 
-  DBI::dbWithTransaction(con, {
+  {
     tryCatch(
       bulk_copy_parquet(
         inst_db,
@@ -320,7 +311,7 @@ ledgr_snapshot_from_df <- function(bars_df,
                 CAST(asset_class AS TEXT) AS asset_class,
                 CAST(multiplier AS DOUBLE) AS multiplier,
                 CAST(tick_size AS DOUBLE) AS tick_size,
-                CAST(meta_json AS TEXT) AS meta_json
+                provider, exchange_short_name, instrument_id_policy, source_priority, source_text
          FROM %s"
       ),
       error = function(e) {
@@ -361,23 +352,23 @@ ledgr_snapshot_from_df <- function(bars_df,
         off_session = availability_report$off_session_rows
       )
     }
-  })
+  }
 
   created_at <- DBI::dbGetQuery(
     con,
-    ledgr_sql(con, "SELECT created_at_utc FROM {source}snapshots WHERE snapshot_id = ?"),
+    ledgr_sql(con, "SELECT created_at_utc FROM {source}snapshots WHERE system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR)"),
     params = list(snapshot_id)
   )$created_at_utc[[1]]
 
-  start_date <- ledgr_normalize_ts_utc(min(ts_posix))
-  end_date <- ledgr_normalize_ts_utc(max(ts_posix))
+  start_date <- if (length(ts_posix)) min(ts_posix) else ts_posix[NA_integer_]
+  end_date <- if (length(ts_posix)) max(ts_posix) else start_date
 
   metadata <- list(
     n_bars = as.integer(nrow(bars_out)),
     n_instruments = as.integer(nrow(inst_out)),
     start_date = start_date,
     end_date = end_date,
-    created_at = ledgr_normalize_ts_utc(created_at)
+    created_at = created_at
   )
   if (!is.null(price_basis)) {
     metadata$price_basis <- price_basis
@@ -389,11 +380,8 @@ ledgr_snapshot_from_df <- function(bars_df,
     metadata$quarantined_observation_count <- nrow(availability_report$quarantine_rows)
   }
 
-  DBI::dbExecute(
-    con,
-    ledgr_sql(con, "UPDATE {source}snapshots SET meta_json = ? WHERE snapshot_id = ?"),
-    params = list(canonical_json(metadata), snapshot_id)
-  )
+  ledgr_metadata_update(con, snapshot_id, metadata)
+  DBI::dbCommit(con)
 
   ledgr_snapshot_seal(con, snapshot_id)
 
@@ -437,6 +425,10 @@ ledgr_snapshot_from_df <- function(bars_df,
 #' reader's column-type inference. A bars CSV and the equivalent `data.frame`
 #' seal to the same snapshot hash.
 #'
+#' Use separate optional text columns for `provider`, `exchange_short_name`,
+#' `instrument_id_policy`, `source_priority` and `source_text`. For example,
+#' move a provider name from a metadata record into `provider` and a
+#' verbatim note into `source_text`. Remove the encoded column.
 #' The instruments CSV must contain `instrument_id`. `symbol`, `currency`,
 #' `asset_class`, `multiplier`, and `tick_size` are optional and default to the
 #' instrument id, `"USD"`, `"EQUITY"`, `1`, and `0.01`. Every instrument the
@@ -772,7 +764,7 @@ ledgr_snapshot_price_basis <- function(snapshot, info = NULL) {
     )
   }
   metadata_price_basis <- ledgr_price_basis_normalize(
-    snapshot$metadata$price_basis
+    if (!is.null(snapshot$metadata[["price_basis"]]) && !is.na(snapshot$metadata[["price_basis"]])) snapshot$metadata[["price_basis"]]
   )
   if (!is.null(metadata_price_basis)) {
     return(metadata_price_basis)
@@ -782,8 +774,8 @@ ledgr_snapshot_price_basis <- function(snapshot, info = NULL) {
     if (isTRUE(opened$opened_new)) on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
     info <- ledgr_snapshot_read_header(opened$con, snapshot$snapshot_id)
   }
-  metadata <- ledgr_snapshot_info_parse_meta(info$meta_json[[1L]])
-  ledgr_price_basis_normalize(metadata$price_basis)
+  basis <- if ("metadata" %in% names(info)) info$metadata[[1L]][["price_basis"]] else info$price_basis
+  ledgr_price_basis_normalize(if (length(basis) && !is.na(basis)) basis else NULL)
 }
 
 ledgr_snapshot_execution_price_basis <- function(snapshot, info = NULL) {

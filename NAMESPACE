@@ -218,7 +218,6 @@ export(ledgr_run_list)
 export(ledgr_run_open)
 export(ledgr_run_promotion_context)
 export(ledgr_run_strategy)
-export(ledgr_sweep_strategy)
 export(ledgr_run_tag)
 export(ledgr_run_tags)
 export(ledgr_run_untag)
@@ -268,6 +267,7 @@ export(ledgr_sweep_returns_wide)
 export(ledgr_sweep_returns_xts)
 export(ledgr_sweep_review)
 export(ledgr_sweep_save)
+export(ledgr_sweep_strategy)
 export(ledgr_sweep_trades)
 export(ledgr_target)
 export(ledgr_target_adjust)
@@ -296,10 +296,4 @@ importFrom(rlang,
   abort
 )
 importFrom(tibble,as_tibble)
-importFrom(yyjsonr,
-  opts_read_json,
-  opts_write_json,
-  read_json_str,
-  write_json_str
-)
 useDynLib(ledgr, .registration = TRUE)

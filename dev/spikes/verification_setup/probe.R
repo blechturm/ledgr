@@ -1,0 +1,21 @@
+library(ledgr)
+library(DBI)
+ns <- asNamespace("ledgr")
+con <- ledgr_db_init(tempfile(fileext = ".duckdb"))
+id <- ledgr_snapshot_create(con, "probe")
+src <- ns$ledgr_r5_store(con, NULL)
+cat("Versions", as.character(packageVersion("ledgr")), as.character(packageVersion("duckdb")),
+    as.character(packageVersion("collapse")), "\n")
+here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))))
+source(file.path(here, "fork.R"))
+meta <- capture_catalogue()
+groups <- collapse::gsplit(seq_len(nrow(meta)), meta$table_name, sort = FALSE, use.g.names = TRUE)
+stopifnot(all(vapply(names(groups), function(k) identical(groups[[k]], which(meta$table_name == k)), FALSE)))
+cat("Catalogue rows, groups, marker count", nrow(meta), length(groups), nrow(ns$ledgr_store_expected_markers()), "\n")
+ids <- c("a", "A", "A", "a", "only")
+print(collapse::gsplit(seq_along(ids), ids, sort = FALSE))
+print(ns$ledgr_status_runtime_conflicts(data.frame(instrument_id = ids,
+  status = c("active","active","halted","active","active"), precedence = 1L, effective_from = 1,
+  effective_to = NA_real_, knowledge_time = 1, fact_id = letters[1:5], supersedes_fact_id = NA_character_)))
+print(ns$ledgr_snapshot_verification_envelope(con, id)[c("status","hash_rule_version")])
+dbDisconnect(con, shutdown = TRUE)

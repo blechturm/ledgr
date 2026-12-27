@@ -1,4 +1,4 @@
-ledgr_fact_schema_version <- 1L
+ledgr_fact_schema_version <- 2L
 
 #' Point-in-time availability facts
 #'
@@ -19,6 +19,14 @@ ledgr_fact_schema_version <- 1L
 #' dates resolve to session open. POSIXct values remain exact.
 #'
 #' @param df A data frame containing one fact row per assertion. See Details.
+#' @param source_metadata Optional data frame of shared evidence for one
+#'   family and scope. Supply a unique nonblank character `source_metadata_id`
+#'   per record and reference each record from a row or set in that scope.
+#'   Optional character fields are `canonical_build_id`, `adapter_policy_version`,
+#'   `translation_policy_version`, `source_membership_policy_version`,
+#'   `source_lifecycle_policy_version`, `source_lineage_hash`,
+#'   `knowledge_policy` and `representation_limit`. `availability_lag_days`
+#'   takes nonnegative integers.
 #' @param universe_id A non-empty identifier for the membership universe.
 #' @param complete Logical scalar or one value per input row. Complete
 #'   membership snapshots establish omitted instruments as non-members;
@@ -30,6 +38,16 @@ ledgr_fact_schema_version <- 1L
 #' @param ... Fact-family objects returned by these constructors.
 #'
 #' @details
+#' Use `source` to name the feed, `source_text` for a verbatim note and
+#' `source_metadata_id` for a shared record. Empty text differs from missing.
+#' These fields are sealed. They do not prove the provider's claims.
+#' Membership snapshots keep `set_source_text` and `set_source_metadata_id`
+#' on the set. Repeat the same set values on every member row. With a
+#' `members` list-column, supply aligned character vectors for member notes
+#' and links. Member notes never fill set fields. Contradictory statements
+#' about one set or member refuse at construction. For Date inputs inspect
+#' `civil_time` to see the original date and resolved clock.
+#'
 #' Membership intervals require `instrument_id`, `effective_from`, and
 #' `member`; `effective_to` and `knowledge_time` are optional. Membership
 #' snapshots require `effective_from` plus either row-wise `instrument_id` or
@@ -112,7 +130,7 @@ NULL
 #' @export
 ledgr_facts_membership_intervals <- function(df,
                                              universe_id,
-                                             knowledge = c("evidenced", "assume_effective")) {
+                                             knowledge = c("evidenced", "assume_effective"), source_metadata = NULL) {
   knowledge <- match.arg(knowledge)
   universe_id <- ledgr_fact_scalar_id(universe_id, "universe_id")
   df <- ledgr_fact_data_frame(df, "membership intervals")
@@ -128,9 +146,7 @@ ledgr_facts_membership_intervals <- function(df,
   member <- ledgr_fact_logical(df$member, "member")
   known <- ledgr_fact_knowledge_time(df, effective_from, knowledge, labels)
   knowledge_time <- known$knowledge_time
-  civil_time_json <- ledgr_fact_civil_encode(known$labels)
   source <- ledgr_fact_source(df)
-  provenance_json <- ledgr_fact_provenance(df, source, knowledge)
   supplied_id <- ledgr_fact_optional_character(df, "fact_id")
 
   rows <- data.frame(
@@ -142,15 +158,15 @@ ledgr_facts_membership_intervals <- function(df,
     effective_to = effective_to,
     knowledge_time = knowledge_time,
     member = member,
-    civil_time_json = civil_time_json,
-    provenance_json = provenance_json,
     source = source,
     stringsAsFactors = FALSE
   )
+  rows <- ledgr_fact_evidence(rows, df, knowledge, known$labels)
   rows$fact_id <- ledgr_fact_ids("membership", rows, supplied_id)
   rows <- ledgr_fact_deduplicate(rows, "membership")
 
   ledgr_fact_family_build(
+    source_metadata = source_metadata,
     "membership",
     universe_id,
     rows,
@@ -167,7 +183,7 @@ ledgr_facts_membership_intervals <- function(df,
 ledgr_facts_membership_snapshots <- function(df,
                                              universe_id,
                                              complete = TRUE,
-                                             knowledge = c("evidenced", "assume_effective")) {
+                                             knowledge = c("evidenced", "assume_effective"), source_metadata = NULL) {
   knowledge <- match.arg(knowledge)
   universe_id <- ledgr_fact_scalar_id(universe_id, "universe_id")
   df <- ledgr_fact_data_frame(df, "membership snapshots")
@@ -190,55 +206,40 @@ ledgr_facts_membership_snapshots <- function(df,
     ledgr_fact_civil_labels(df, c("effective_from", "knowledge_time"))
   )
   knowledge_time <- known$knowledge_time
-  civil_time_json <- ledgr_fact_civil_encode(known$labels)
   instrument_id <- ledgr_fact_instrument_ids(df$instrument_id, allow_missing = TRUE)
   source <- ledgr_fact_source(df)
-  provenance_json <- ledgr_fact_provenance(df, source, knowledge)
   supplied_set_id <- ledgr_fact_optional_character(df, "set_id")
 
-  group_key <- paste(
-    ledgr_fact_time_token(effective_from),
-    ledgr_fact_time_token(knowledge_time),
-    source,
-    sep = "\r"
-  )
+  group <- ledgr_fact_scope_group(data.frame(effective_from, knowledge_time, source),
+                                  c("effective_from", "knowledge_time", "source"))
+  first <- !duplicated(group)
+  representative <- which(first)[match(group, group[first])]
+  check_group <- function(x) identical(unname(x), unname(x[representative]))
+  if (!check_group(complete)) {
+    rlang::abort("Membership snapshot completeness must agree within each group.",
+                 class = c("ledgr_fact_invalid_complete", "ledgr_invalid_args"))
+  }
+  declarations <- c(known$labels, list(supplied_set_id, ledgr_source_column(df, "set_source_text"),
+                                      ledgr_source_column(df, "set_source_metadata_id")))
+  if (!all(vapply(declarations, check_group, TRUE))) ledgr_bad_set()
   set_id <- supplied_set_id
-  missing_set <- is.na(set_id) | !nzchar(set_id)
-  if (any(missing_set)) {
-    # One digest per row lacking a set_id (shape 4); routed to LDG-3080/F05.
-    generated <- vapply(
-      group_key[missing_set],
-      function(key) paste0("set_", substr(digest::digest(key, algo = "sha256"), 1L, 24L)),
-      character(1)
-    )
-    set_id[missing_set] <- generated
+  missing_set <- which(first & is.na(set_id))
+  if (length(missing_set)) {
+    set_id[missing_set] <- ledgr_set_ids(data.frame(effective_from, knowledge_time, source)[missing_set, ])
+    set_id <- set_id[representative]
   }
-  if (any(vapply(split(set_id, group_key), function(x) length(unique(x)) != 1L, logical(1)))) {
-    rlang::abort(
-      "Each membership snapshot group must resolve to exactly one `set_id`.",
-      class = c("ledgr_fact_invalid_membership_set", "ledgr_invalid_args")
-    )
-  }
-  if (any(vapply(split(complete, group_key), function(x) length(unique(x)) != 1L, logical(1)))) {
-    rlang::abort(
-      "Membership snapshot `complete` values must agree within each dated group.",
-      class = c("ledgr_fact_invalid_complete", "ledgr_invalid_args")
-    )
-  }
-
-  first <- !duplicated(group_key)
   headers <- data.frame(
     universe_id = rep(universe_id, sum(first)),
     set_id = set_id[first],
     effective_from = effective_from[first],
     knowledge_time = knowledge_time[first],
     complete = complete[first],
-    civil_time_json = civil_time_json[first],
-    provenance_json = provenance_json[first],
     source = source[first],
     stringsAsFactors = FALSE
   )
-  if (anyDuplicated(paste(headers$universe_id, headers$set_id, sep = "\r"))) {
+  headers <- ledgr_fact_evidence(headers, df[first, , drop = FALSE], knowledge,
+    lapply(known$labels, `[`, first), prefix = "set_")
+  if (anyDuplicated(headers$set_id)) {
     rlang::abort(
       "Membership snapshot `set_id` values must be unique within a universe.",
       class = c("ledgr_fact_invalid_membership_set", "ledgr_invalid_args")
@@ -254,17 +255,22 @@ ledgr_facts_membership_snapshots <- function(df,
     effective_to = as.POSIXct(rep(NA_real_, sum(rows_keep)), origin = "1970-01-01", tz = "UTC"),
     knowledge_time = knowledge_time[rows_keep],
     member = rep(TRUE, sum(rows_keep)),
-    civil_time_json = civil_time_json[rows_keep],
-    provenance_json = provenance_json[rows_keep],
     source = source[rows_keep],
     stringsAsFactors = FALSE
   )
+  if (any(!rows_keep & (!is.na(ledgr_source_column(df, "source_text")) |
+                        !is.na(ledgr_source_column(df, "source_metadata_id"))))) ledgr_bad_set()
+  labels <- lapply(known$labels, `[`, rows_keep)
+  labels$effective_to <- rep(NA_character_, nrow(rows))
+  rows <- ledgr_fact_evidence(rows, df[rows_keep, , drop = FALSE], knowledge, labels)
   if (nrow(rows) > 0L) {
     rows$fact_id <- ledgr_fact_ids("membership", rows, rep(NA_character_, nrow(rows)))
     rows <- ledgr_fact_deduplicate(rows, "membership")
+    if (anyDuplicated(ledgr_fact_scope_group(rows, c("set_id", "instrument_id")))) ledgr_bad_set()
   }
 
   ledgr_fact_family_build(
+    source_metadata = source_metadata,
     "membership",
     universe_id,
     rows,
@@ -279,7 +285,7 @@ ledgr_facts_membership_snapshots <- function(df,
 #' @rdname ledgr_facts
 #' @export
 ledgr_facts_trading_status <- function(df,
-                                       knowledge = c("evidenced", "assume_effective")) {
+                                       knowledge = c("evidenced", "assume_effective"), source_metadata = NULL) {
   knowledge <- match.arg(knowledge)
   df <- ledgr_fact_data_frame(df, "trading status")
   ledgr_fact_require_columns(df, c("instrument_id", "effective_from", "status", "source"), "trading status")
@@ -306,8 +312,6 @@ ledgr_facts_trading_status <- function(df,
   }
   known <- ledgr_fact_knowledge_time(df, effective_from, knowledge, labels)
   knowledge_time <- known$knowledge_time
-  civil_time_json <- ledgr_fact_civil_encode(known$labels)
-  provenance_json <- ledgr_fact_provenance(df, source, knowledge)
   supplied_id <- ledgr_fact_optional_character(df, "fact_id")
   supplied_supersedes <- ledgr_fact_optional_character(df, "supersedes_fact_id")
 
@@ -322,10 +326,9 @@ ledgr_facts_trading_status <- function(df,
     precedence = precedence,
     revision_id = ledgr_fact_optional_character(df, "revision_id"),
     supersedes_fact_id = supplied_supersedes,
-    civil_time_json = civil_time_json,
-    provenance_json = provenance_json,
     stringsAsFactors = FALSE
   )
+  rows <- ledgr_fact_evidence(rows, df, knowledge, known$labels)
   rows$fact_id <- ledgr_fact_ids("trading_status", rows, supplied_id)
   rows$supersedes_fact_id <- ledgr_fact_status_link_ids(
     rows$supersedes_fact_id,
@@ -336,6 +339,7 @@ ledgr_facts_trading_status <- function(df,
   rows <- ledgr_fact_deduplicate(rows, "trading_status")
 
   ledgr_fact_family_build(
+    source_metadata = source_metadata,
     "trading_status",
     "instrument",
     rows,
@@ -346,7 +350,7 @@ ledgr_facts_trading_status <- function(df,
 #' @rdname ledgr_facts
 #' @export
 ledgr_facts_lifetime <- function(df,
-                                 knowledge = c("evidenced", "assume_effective")) {
+                                 knowledge = c("evidenced", "assume_effective"), source_metadata = NULL) {
   knowledge <- match.arg(knowledge)
   df <- ledgr_fact_data_frame(df, "lifetime")
   ledgr_fact_require_columns(df, c("instrument_id", "effective_from", "assertion"), "lifetime")
@@ -369,8 +373,6 @@ ledgr_facts_lifetime <- function(df,
   source <- ledgr_fact_source(df)
   known <- ledgr_fact_knowledge_time(df, effective_from, knowledge, labels)
   knowledge_time <- known$knowledge_time
-  civil_time_json <- ledgr_fact_civil_encode(known$labels)
-  provenance_json <- ledgr_fact_provenance(df, source, knowledge)
   supplied_id <- ledgr_fact_optional_character(df, "fact_id")
   terminal_event <- ledgr_fact_optional_character(df, "terminal_event")
 
@@ -383,14 +385,14 @@ ledgr_facts_lifetime <- function(df,
     assertion = assertion,
     terminal_event = terminal_event,
     source = source,
-    civil_time_json = civil_time_json,
-    provenance_json = provenance_json,
     stringsAsFactors = FALSE
   )
+  rows <- ledgr_fact_evidence(rows, df, knowledge, known$labels)
   rows$fact_id <- ledgr_fact_ids("lifetime", rows, supplied_id)
   rows <- ledgr_fact_deduplicate(rows, "lifetime")
 
   ledgr_fact_family_build(
+    source_metadata = source_metadata,
     "lifetime",
     "instrument",
     rows,
@@ -612,7 +614,7 @@ ledgr_equity_corporate_action_validation_flag <- function(df, field) {
 
 #' @rdname ledgr_facts
 #' @export
-ledgr_facts_equity_corporate_actions <- function(df) {
+ledgr_facts_equity_corporate_actions <- function(df, source_metadata = NULL) {
   df <- ledgr_fact_data_frame(df, "equity corporate actions")
   ledgr_fact_require_columns(
     df,
@@ -672,22 +674,16 @@ ledgr_facts_equity_corporate_actions <- function(df) {
         "recipient_quantity_validated"
       ),
     source = source,
-    civil_time_json = "",
-    provenance_json = "",
     stringsAsFactors = FALSE
   )
   known <- ledgr_corporate_action_assumed_knowledge(rows, labels)
   rows$knowledge_time <- known$knowledge_time
   labels$knowledge_time <- known$knowledge_label
-  rows$civil_time_json <- ledgr_fact_civil_encode(labels)
   # One knowledge label per row, computed once as a vector: a filled
   # knowledge time is assumed, a supplied one stays evidenced.
-  rows$provenance_json <- ledgr_fact_provenance(
-    df,
-    source,
-    ifelse(known$assumed, "assumed", "evidenced"),
-    ifelse(known$assumed, "knowledge_assume_effective", NA_character_)
-  )
+  rows <- ledgr_fact_evidence(rows, df,
+    ifelse(known$assumed, "assumed", "evidenced"), labels,
+    ifelse(known$assumed, "knowledge_assume_effective", NA_character_))
   supplied_id <- ledgr_fact_optional_character(df, "fact_id")
   rows$fact_id <- ledgr_fact_ids(
     "equity_corporate_actions",
@@ -695,9 +691,9 @@ ledgr_facts_equity_corporate_actions <- function(df) {
     supplied_id
   )
   ledgr_validate_equity_corporate_action_rows(rows, clocks = FALSE)
-  rows <- ledgr_fact_deduplicate(rows, "equity corporate actions")
 
   ledgr_fact_family_build(
+    source_metadata = source_metadata,
     "equity_corporate_actions",
     "equity",
     rows,
@@ -718,7 +714,7 @@ ledgr_facts_equity_corporate_actions <- function(df) {
 ledgr_facts_sessions <- function(df,
                                  venue_id,
                                  knowledge = c("evidenced", "assume_effective"),
-                                 timezone = "UTC") {
+                                 timezone = "UTC", source_metadata = NULL) {
   knowledge <- match.arg(knowledge)
   venue_id <- ledgr_fact_scalar_id(venue_id, "venue_id")
   timezone <- ledgr_fact_timezone(timezone)
@@ -802,7 +798,6 @@ ledgr_facts_sessions <- function(df,
     )
   }
   source <- ledgr_fact_source(df)
-  provenance_json <- ledgr_fact_provenance(df, source, knowledge)
   rows <- data.frame(
     venue_id = rep(venue_id, nrow(df)),
     session_date = session_date,
@@ -812,13 +807,14 @@ ledgr_facts_sessions <- function(df,
     status = status,
     session_open = session_open,
     session_close = session_close,
-    provenance_json = provenance_json,
     source = source,
     stringsAsFactors = FALSE
   )
+  rows <- ledgr_fact_evidence(rows, df, knowledge)
   rows <- rows[order(rows$session_date), , drop = FALSE]
   rownames(rows) <- NULL
   ledgr_new_fact_family(
+    source_metadata = source_metadata,
     "sessions",
     venue_id,
     rows,
@@ -850,8 +846,13 @@ ledgr_facts_sessions <- function(df,
 #'   rows. It is required with evidenced knowledge.
 #' @param overrides Optional complete replacement rows with `session_date`,
 #'   `status`, `session_open`, and `session_close`.
-#' @param provenance Optional named list recorded in hashed family metadata and
-#'   row provenance. Evidenced schedules require a non-empty `source` member.
+#' @param source Schedule source. Required for evidenced schedules.
+#'   Defaults to `"qlcal"` for assumed knowledge.
+#' @param source_text Optional verbatim character note.
+#' @param source_metadata_id Optional character key into `source_metadata`.
+#' @param source_metadata Shared records as in [ledgr_facts()]. Overrides
+#'   inherit omitted source fields. An explicit missing note or link clears
+#'   that field for the date. Use blank or missing times for closures.
 #'
 #' @return A `ledgr_facts_sessions` fact-family object whose materialized rows
 #'   no longer depend on qlcal.
@@ -869,7 +870,8 @@ ledgr_facts_sessions_qlcal <- function(calendar,
                                        knowledge = c("assume_effective", "evidenced"),
                                        knowledge_time = NULL,
                                        overrides = NULL,
-                                       provenance = NULL) {
+                                       source = NULL, source_text = NA_character_,
+                                       source_metadata_id = NA_character_, source_metadata = NULL) {
   knowledge <- match.arg(knowledge)
   if (!requireNamespace("qlcal", quietly = TRUE)) {
     rlang::abort(
@@ -895,20 +897,12 @@ ledgr_facts_sessions_qlcal <- function(calendar,
   timezone <- ledgr_fact_timezone(timezone)
   session_open <- ledgr_session_hour(session_open, "session_open")
   session_close <- ledgr_session_hour(session_close, "session_close")
-  provenance <- ledgr_session_adapter_provenance(provenance)
-  source <- provenance$source %||% "qlcal"
-  if (!is.character(source) || length(source) != 1L || is.na(source) || !nzchar(source)) {
-    rlang::abort(
-      "`provenance$source` must be one non-empty string when supplied.",
-      class = c("ledgr_session_adapter_invalid", "ledgr_invalid_args")
-    )
-  }
-  if (identical(knowledge, "evidenced") &&
-      (is.null(provenance$source) || !nzchar(provenance$source))) {
-    rlang::abort(
-      "Evidenced generated schedules require `provenance$source`.",
-      class = c("ledgr_session_adapter_invalid", "ledgr_invalid_args")
-    )
+  if (is.null(source) && knowledge == "assume_effective") source <- "qlcal"
+  if (!is.character(source) || length(source) != 1L || is.na(source) || !nzchar(trimws(source)) ||
+      !is.character(source_text) || length(source_text) != 1L ||
+      !is.character(source_metadata_id) || length(source_metadata_id) != 1L) {
+    rlang::abort("Supply a scalar schedule source and optional text and link.",
+                 class = c("ledgr_session_adapter_invalid", "ledgr_invalid_args"))
   }
   if (is.null(knowledge_time)) {
     if (identical(knowledge, "evidenced")) {
@@ -952,15 +946,16 @@ ledgr_facts_sessions_qlcal <- function(calendar,
     source = rep(source, length(dates)),
     stringsAsFactors = FALSE
   )
-  rows$provenance <- rep(list(provenance), length(dates))
-
+  rows$source_text <- source_text
+  rows$source_metadata_id <- source_metadata_id
   normalized_overrides <- ledgr_session_adapter_overrides(
-    overrides,
-    dates,
-    knowledge_value,
-    source,
-    provenance
-  )
+    overrides, dates, knowledge_value, source, source_text, source_metadata_id)
+  if (nrow(normalized_overrides)) {
+    normalized_overrides$venue_id <- venue_id
+    normalized_overrides <- normalized_overrides[order(normalized_overrides$session_date),
+      names(ledgr_snapshot_layout$snapshot_session_overrides), drop = FALSE]
+    rownames(normalized_overrides) <- NULL
+  } else normalized_overrides <- ledgr_native_empty(ledgr_snapshot_layout$snapshot_session_overrides)
   if (nrow(normalized_overrides) > 0L) {
     replace_at <- match(normalized_overrides$session_date, rows$session_date)
     for (field in intersect(names(rows), names(normalized_overrides))) {
@@ -968,12 +963,12 @@ ledgr_facts_sessions_qlcal <- function(calendar,
     }
   }
 
-  family <- ledgr_facts_sessions(
-    rows,
-    venue_id = venue_id,
-    knowledge = knowledge,
-    timezone = timezone
-  )
+  # Validate the effective rows with the same session constructor. The
+  # complete owner (including a fully overridden schedule) binds links below.
+  effective <- rows
+  effective$source_metadata_id <- NULL
+  family <- ledgr_facts_sessions(effective, venue_id, knowledge, timezone)
+  family$rows$source_metadata_id <- rows$source_metadata_id
   metadata <- c(family$metadata, list(
     schedule_basis = "generated",
     provider = "qlcal",
@@ -982,8 +977,8 @@ ledgr_facts_sessions_qlcal <- function(calendar,
     adapter_normalization_version = 1L,
     declared_session_open = session_open,
     declared_session_close = session_close,
-    overrides = ledgr_session_adapter_override_payload(normalized_overrides),
-    provenance = provenance
+    overrides = normalized_overrides, schedule_source = source,
+    schedule_source_text = source_text, schedule_source_metadata_id = source_metadata_id
   ))
   metadata$calendar_id <- as.character(qlcal::getId(xp = calendar))
   ledgr_new_fact_family(
@@ -991,7 +986,7 @@ ledgr_facts_sessions_qlcal <- function(calendar,
     family$scope_id,
     family$rows,
     family$headers,
-    metadata
+    metadata, source_metadata = source_metadata
   )
 }
 
@@ -1006,6 +1001,7 @@ ledgr_facts <- function(...) {
   if (!all(valid)) {
     rlang::abort("Every input to `ledgr_facts()` must be a ledgr fact-family object.", class = c("ledgr_invalid_facts", "ledgr_invalid_args"))
   }
+  ledgr_check_families(families)
   keys <- vapply(families, function(x) paste(x$family, x$scope_id, sep = ":"), character(1))
   if (anyDuplicated(keys)) {
     rlang::abort(
@@ -1016,13 +1012,7 @@ ledgr_facts <- function(...) {
   ord <- order(keys, method = "radix")
   families <- unname(families[ord])
   families <- ledgr_fact_resolve_civil_families(families)
-  bundle_hash <- digest::digest(
-    as.character(canonical_json(list(
-      schema = "ledgr_facts_v1",
-      family_hashes = vapply(families, `[[`, character(1), "fact_hash")
-    ))),
-    algo = "sha256"
-  )
+  bundle_hash <- ledgr_bundle_hash(families)
   structure(
     list(
       schema_version = ledgr_fact_schema_version,
@@ -1051,64 +1041,6 @@ ledgr_fact_civil_labels <- function(df, fields) {
   labels
 }
 
-# Unresolved civil evidence, one JSON object per row:
-# {"<field>":{"civil_date":"YYYY-MM-DD"},...} with fields in name order.
-# Each distinct date is encoded once per field and indexed back to rows.
-ledgr_fact_civil_encode <- function(labels) {
-  if (length(labels) == 0L) return(character())
-  count <- length(labels[[1L]])
-  # Iterates the fixed clock-field vocabulary, not rows.
-  fragments <- lapply(labels, function(civil) {
-    civil <- as.character(civil)
-    has <- !is.na(civil) & nzchar(civil)
-    out <- rep(NA_character_, count)
-    if (!any(has)) return(out)
-    distinct <- unique(civil[has])
-    encoded <- ledgr_fact_civil_ndjson(
-      data.frame(civil_date = distinct, stringsAsFactors = FALSE)
-    )
-    out[has] <- encoded[match(civil[has], distinct)]
-    out
-  })
-  ledgr_fact_civil_assemble(fragments)
-}
-
-ledgr_fact_civil_ndjson <- function(frame) {
-  encoded <- strsplit(
-    ledgr_json_write_canonical_ndjson(frame),
-    "\n",
-    fixed = TRUE
-  )[[1L]]
-  encoded[nzchar(encoded)]
-}
-
-# Joins per-field evidence fragments (NA where a row has none for that field)
-# into one JSON object per row, fields in name order.
-ledgr_fact_civil_assemble <- function(fragments) {
-  count <- length(fragments[[1L]])
-  out <- rep("{", count)
-  populated <- rep(FALSE, count)
-  # Iterates the fixed clock-field vocabulary, not rows.
-  for (field in sort(names(fragments), method = "radix")) {
-    fragment <- fragments[[field]]
-    has <- !is.na(fragment)
-    if (!any(has)) next
-    field_json <- as.character(ledgr_json_write_canonical_v2(field))
-    separator <- ifelse(populated[has], ",", "")
-    out[has] <- paste0(out[has], separator, field_json, ":", fragment[has])
-    populated[has] <- TRUE
-  }
-  paste0(out, "}")
-}
-
-# TRUE when a frame holds civil labels that no session has resolved yet.
-ledgr_fact_frame_pending_civil <- function(frame) {
-  if (is.null(frame) || nrow(frame) == 0L ||
-      !"civil_time_json" %in% names(frame)) return(FALSE)
-  json <- frame$civil_time_json
-  populated <- !is.na(json) & json != "{}"
-  any(populated & !grepl('"resolved_ts_utc"', json, fixed = TRUE))
-}
 
 # Resolves every family that still holds civil labels against the bundle's
 # declared open sessions, then validates and orders that family on the
@@ -1126,14 +1058,6 @@ ledgr_fact_resolve_civil_families <- function(families) {
       ledgr_fact_frame_pending_civil(family$headers)
   }, logical(1))
   if (!any(pending)) return(families)
-  read <- pending |
-    vapply(families, function(family) identical(family$family, "sessions"), logical(1))
-  if (!all(vapply(families[read], ledgr_fact_family_intact, logical(1)))) {
-    rlang::abort(
-      "`facts` must be an untampered ledgr_facts object.",
-      class = c("ledgr_invalid_facts", "ledgr_invalid_args")
-    )
-  }
   sessions <- ledgr_fact_civil_sessions(families)
   for (i in which(pending)) {
     family <- families[[i]]
@@ -1186,69 +1110,17 @@ ledgr_fact_civil_sessions <- function(families) {
     return(list(civil_date = character(), date_count = integer()))
   }
   key <- match(table$civil_date, unique(table$civil_date))
-  evidence <- function(instant) {
-    ledgr_fact_civil_ndjson(data.frame(
-      calendar_id = as.character(table$calendar_id),
-      civil_date = table$civil_date,
-      resolved_ts_utc = ledgr_fact_time_token(instant),
-      timezone = as.character(table$timezone),
-      venue_id = table$venue_id,
-      stringsAsFactors = FALSE
-    ))
-  }
-  list(
-    civil_date = table$civil_date,
-    date_count = tabulate(key)[key],
-    session_open = table$session_open,
-    session_close = table$session_close,
-    open_evidence = evidence(table$session_open),
-    close_evidence = evidence(table$session_close)
-  )
+  table$date_count <- tabulate(key)[key]
+  table
 }
 
 ledgr_fact_resolve_civil_frame <- function(frame, sessions) {
-  if (is.null(frame) || nrow(frame) == 0L ||
-      !"civil_time_json" %in% names(frame)) return(frame)
-  populated <- !is.na(frame$civil_time_json) & frame$civil_time_json != "{}"
-  resolved <- populated & grepl(
-    '"resolved_ts_utc"', frame$civil_time_json, fixed = TRUE
-  )
-  if (any(resolved)) {
-    if (any(populated & !resolved)) {
-      rlang::abort(
-        "Civil-time evidence cannot mix resolved and unresolved rows in one fact frame.",
-        class = c("ledgr_invalid_facts", "ledgr_invalid_args")
-      )
-    }
-    return(frame)
-  }
-  candidate_fields <- intersect(
-    c(
-      "effective_from", "effective_to", "knowledge_time",
-      "entitlement_time", "effective_time", "payment_time"
-    ),
-    names(frame)
-  )
-  count <- nrow(frame)
-  fragments <- stats::setNames(
-    vector("list", length(candidate_fields)),
-    candidate_fields
-  )
-  # Iterates the fixed clock-field vocabulary, not rows.
-  for (field in candidate_fields) {
-    token <- paste0(
-      as.character(ledgr_json_write_canonical_v2(field)),
-      ":{\"civil_date\":\""
-    )
-    starts <- regexpr(token, frame$civil_time_json, fixed = TRUE)
-    has <- starts > 0L
-    fragment <- rep(NA_character_, count)
+  if (is.null(frame)) return(NULL)
+  for (field in ledgr_civil_fields(frame)) {
+    date <- frame[[paste0(field, "_civil_date")]]
+    has <- !is.na(date) & is.na(frame[[paste0(field, "_venue_id")]])
     if (any(has)) {
-      remainder <- substring(
-        frame$civil_time_json[has],
-        starts[has] + attr(starts, "match.length")[has]
-      )
-      civil <- substring(remainder, 1L, regexpr('"', remainder, fixed = TRUE) - 1L)
+      civil <- as.character(date[has])
       session <- match(civil, sessions$civil_date)
       match_count <- sessions$date_count[session]
       match_count[is.na(match_count)] <- 0L
@@ -1275,18 +1147,13 @@ ledgr_fact_resolve_civil_frame <- function(frame, sessions) {
       # ends and knowledge name the session open.
       if (field %in% c("entitlement_time", "effective_time", "payment_time")) {
         frame[[field]][row_index] <- sessions$session_close[session]
-        fragment[row_index] <- sessions$close_evidence[session]
       } else {
         frame[[field]][row_index] <- sessions$session_open[session]
-        fragment[row_index] <- sessions$open_evidence[session]
+      }
+      for (suffix in c("calendar_id", "timezone", "venue_id")) {
+        frame[[paste0(field, "_", suffix)]][row_index] <- sessions[[suffix]][session]
       }
     }
-    fragments[[field]] <- fragment
-  }
-  frame$civil_time_json <- if (length(fragments) == 0L) {
-    rep("{}", count)
-  } else {
-    ledgr_fact_civil_assemble(fragments)
   }
   frame
 }
@@ -1387,7 +1254,7 @@ ledgr_fact_family_build <- function(family,
                                     scope_id,
                                     rows,
                                     headers = NULL,
-                                    metadata = list()) {
+                                    metadata = list(), source_metadata = NULL) {
   if (!ledgr_fact_frame_pending_civil(rows) &&
       !ledgr_fact_frame_pending_civil(headers)) {
     settled <- ledgr_fact_family_settle(
@@ -1400,7 +1267,7 @@ ledgr_fact_family_build <- function(family,
     rows <- settled$rows
     headers <- settled$headers
   }
-  ledgr_new_fact_family(family, scope_id, rows, headers, metadata)
+  ledgr_new_fact_family(family, scope_id, rows, headers, metadata, source_metadata)
 }
 
 #' Validate point-in-time facts without writing
@@ -1494,7 +1361,16 @@ print.ledgr_facts_report <- function(x, ...) {
   invisible(x)
 }
 
-ledgr_new_fact_family <- function(family, scope_id, rows, headers = NULL, metadata = list()) {
+ledgr_new_fact_family <- function(family, scope_id, rows, headers = NULL, metadata = list(),
+                                  source_metadata = NULL) {
+  if (!is.null(source_metadata)) {
+    sources <- ledgr_source_dictionary(source_metadata)
+    if (nrow(sources)) metadata$source_metadata <- sources
+  }
+  rows <- rows[names(ledgr_snapshot_layout[[paste0("snapshot_", family)]])]
+  if (!is.null(headers)) headers <- headers[names(ledgr_snapshot_layout$snapshot_membership_sets)]
+  rows$civil_time <- ledgr_civil_view(rows)
+  if (!is.null(headers)) headers$civil_time <- ledgr_civil_view(headers)
   fact_hash <- ledgr_fact_family_hash(family, scope_id, rows, headers, metadata)
   structure(
     list(
@@ -1512,20 +1388,16 @@ ledgr_new_fact_family <- function(family, scope_id, rows, headers = NULL, metada
 
 ledgr_facts_assert <- function(x) {
   if (!inherits(x, "ledgr_facts") || !is.list(x) ||
-      !identical(as.integer(x$schema_version), ledgr_fact_schema_version) ||
+      !identical(x[["schema_version"]], ledgr_fact_schema_version) ||
+      !identical(names(x), c("schema_version", "families", "bundle_hash")) ||
       !is.list(x$families) || length(x$families) == 0L ||
       !all(vapply(x$families, inherits, logical(1), "ledgr_fact_family"))) {
     rlang::abort("`facts` must be an untampered ledgr_facts object.", class = c("ledgr_invalid_facts", "ledgr_invalid_args"))
   }
-  family_valid <- vapply(x$families, ledgr_fact_family_intact, logical(1))
-  expected_bundle <- digest::digest(
-    as.character(canonical_json(list(
-      schema = "ledgr_facts_v1",
-      family_hashes = vapply(x$families, `[[`, character(1), "fact_hash")
-    ))),
-    algo = "sha256"
-  )
-  if (!all(family_valid) || !identical(x$bundle_hash, expected_bundle)) {
+  ledgr_check_families(x$families)
+  keys <- vapply(x$families, function(f) paste(f$family, f$scope_id, sep = ":"), "")
+  if (anyDuplicated(keys) || !identical(order(keys, method = "radix"), seq_along(keys)) ||
+      !identical(x[["bundle_hash"]], ledgr_bundle_hash(x$families))) {
     rlang::abort("`facts` must be an untampered ledgr_facts object.", class = c("ledgr_invalid_facts", "ledgr_invalid_args"))
   }
   x
@@ -1534,17 +1406,42 @@ ledgr_facts_assert <- function(x) {
 # One integrity rule for a fact family: its recorded hash equals the hash of
 # its current family, scope, rows, headers and metadata.
 ledgr_fact_family_intact <- function(family) {
-  is.character(family$fact_hash) && length(family$fact_hash) == 1L &&
-    identical(
-      family$fact_hash,
-      ledgr_fact_family_hash(
-        family$family,
-        family$scope_id,
-        family$rows,
-        family$headers,
-        family$metadata
-      )
-    )
+  tryCatch({
+    if (!identical(names(family), c("schema_version", "family", "scope_id", "metadata",
+                                     "rows", "headers", "fact_hash"))) return(FALSE)
+    f <- family$family
+    meta <- family$metadata
+    scope <- family$scope_id
+    if (!identical(class(family), c(paste0("ledgr_facts_", f), "ledgr_fact_family", "list")) ||
+        !f %in% c("membership", "trading_status", "lifetime", "equity_corporate_actions", "sessions") ||
+        !is.character(scope) || length(scope) != 1L || is.na(scope) || !nzchar(trimws(scope))) return(FALSE)
+    valid_frame <- function(x, layout) {
+      if (!is.data.frame(x)) return(FALSE)
+      civil <- ledgr_civil_view(x)
+      identical(names(x), c(names(layout), if (!is.null(civil)) "civil_time")) &&
+        identical(x[["civil_time"]], civil) &&
+        all(vapply(names(layout), function(key) {
+          field <- x[[key]]
+          switch(layout[[key]], t = inherits(field, "POSIXct"), d = inherits(field, "Date"),
+            n = is.double(field) && !is.object(field), s = is.character(field),
+            i = is.integer(field) && !is.object(field), l = is.logical(field))
+        }, TRUE))
+    }
+    if (!valid_frame(family$rows, ledgr_snapshot_layout[[paste0("snapshot_", f)]]) ||
+        !(if (f == "membership") valid_frame(family$headers, ledgr_snapshot_layout$snapshot_membership_sets)
+          else is.null(family$headers))) return(FALSE)
+    header <- ledgr_family_header(f, scope, meta)
+    expected <- ledgr_header_metadata(header, overrides = meta[["overrides"]])
+    if (!is.null(header$schedule_basis) && !is.na(header$schedule_basis)) {
+      for (key in c("schedule_source_text", "schedule_source_metadata_id")) expected[[key]] <- header[[key]]
+    }
+    sources <- meta[["source_metadata"]]
+    if (!is.null(sources) && nrow(sources)) expected$source_metadata <- ledgr_source_dictionary(sources)
+    !anyDuplicated(names(meta)) && setequal(names(meta), names(expected)) &&
+      identical(meta[names(expected)], expected) &&
+      identical(family$fact_hash, ledgr_fact_family_hash(f, scope, family$rows, family$headers, meta))
+  }, ledgr_snapshot_hash_engine_incompatible = function(e) stop(e),
+     duckdb_error = function(e) stop(e), error = function(e) FALSE)
 }
 
 ledgr_facts_validated <- function(x) {
@@ -1559,42 +1456,6 @@ ledgr_facts_unwrap_validated <- function(x) {
   ledgr_facts_assert(x)
 }
 
-ledgr_fact_family_hash <- function(family, scope_id, rows, headers, metadata) {
-  digest::digest(
-    ledgr_fact_family_payload_json(
-      family = family,
-      scope_id = scope_id,
-      metadata = metadata,
-      rows = rows,
-      headers = headers
-    ),
-    algo = "sha256"
-  )
-}
-
-ledgr_fact_json_verbatim <- function(x) {
-  structure(as.character(x), class = "json")
-}
-
-ledgr_fact_canonical_frame <- function(df) {
-  if (is.null(df) || nrow(df) == 0L) return(data.frame())
-  out <- as.data.frame(df, stringsAsFactors = FALSE)
-  out <- out[order(names(out), method = "radix")]
-  for (name in names(out)) {
-    column <- out[[name]]
-    if (inherits(column, "POSIXt")) {
-      out[[name]] <- ledgr_fact_time_tokens_distinct(column)
-    } else if (inherits(column, "Date")) {
-      out[[name]] <- as.character(column)
-    } else if (is.factor(column)) {
-      out[[name]] <- as.character(column)
-    } else {
-      out[[name]] <- unname(column)
-    }
-  }
-  out
-}
-
 ledgr_fact_time_tokens_distinct <- function(x) {
   out <- rep(NA_character_, length(x))
   keep <- !is.na(x)
@@ -1606,36 +1467,11 @@ ledgr_fact_time_tokens_distinct <- function(x) {
   out
 }
 
-ledgr_fact_frame_payload_json <- function(df) {
-  if (is.null(df) || nrow(df) == 0L) return("[]")
-  as.character(ledgr_json_write_canonical_v2_verbatim(
-    ledgr_fact_canonical_frame(df)
-  ))
-}
-
-ledgr_fact_family_payload_json <- function(
-  family,
-  scope_id,
-  rows,
-  headers,
-  metadata
-) {
-  # Field order is the canonical name order used by ledgr_fact_family_v1.
-  payload <- list(
-    family = family,
-    headers = ledgr_fact_json_verbatim(ledgr_fact_frame_payload_json(headers)),
-    metadata = ledgr_fact_json_verbatim(canonical_json(metadata)),
-    rows = ledgr_fact_json_verbatim(ledgr_fact_frame_payload_json(rows)),
-    schema = "ledgr_fact_family_v1",
-    scope_id = scope_id
-  )
-  as.character(ledgr_json_write_canonical_v2_verbatim(payload))
-}
-
 ledgr_fact_data_frame <- function(df, label) {
   if (!is.data.frame(df) || nrow(df) == 0L) {
     rlang::abort(sprintf("%s input must be a non-empty data frame.", label), class = c("ledgr_fact_invalid_shape", "ledgr_invalid_args"))
   }
+  ledgr_evidence_input(df)
   as.data.frame(df, stringsAsFactors = FALSE)
 }
 
@@ -1771,86 +1607,20 @@ ledgr_fact_optional_character <- function(df, field) {
   out
 }
 
-# Writes one canonical JSON per row (shape 4); unchanged by WS45 because its
-# bytes are fact identity, routed to LDG-3080/F05 (WS45 closeout).
-# `knowledge` is one label or one per row; `knowledge_reason`, when given, is
-# one reason per row (NA for none) written beside the label in the same pass.
-ledgr_fact_provenance <- function(df, source, knowledge, knowledge_reason = NULL) {
-  if ("provenance_json" %in% names(df)) {
-    out <- as.character(df$provenance_json)
-    bad <- is.na(out) | !nzchar(out)
-    out[bad] <- as.character(canonical_json(list()))
-    out <- vapply(out, function(x) {
-      parsed <- tryCatch(ledgr_json_read_nested(x), error = function(e) NULL)
-      if (is.null(parsed)) {
-        rlang::abort(
-          "Fact `provenance_json` must contain valid JSON.",
-          class = c("ledgr_fact_invalid_provenance", "ledgr_invalid_args")
-        )
-      }
-      as.character(canonical_json(parsed))
-    }, character(1))
-  } else if ("provenance" %in% names(df) && is.list(df$provenance)) {
-    out <- vapply(df$provenance, function(x) as.character(canonical_json(x %||% list())), character(1))
-  } else {
-    out <- rep(as.character(canonical_json(list())), nrow(df))
-  }
-  knowledge <- rep_len(as.character(knowledge), length(out))
-  knowledge_reason <- if (is.null(knowledge_reason)) {
-    rep(NA_character_, length(out))
-  } else {
-    rep_len(as.character(knowledge_reason), length(out))
-  }
-  vapply(seq_along(out), function(i) {
-    payload <- list(source = source[[i]], knowledge = knowledge[[i]], payload = ledgr_json_read_nested(out[[i]]))
-    if (!is.na(knowledge_reason[[i]])) payload$knowledge_reason <- knowledge_reason[[i]]
-    as.character(canonical_json(payload))
-  }, character(1))
-}
-
-# Digests one canonical JSON per row through a one-row frame (shapes 1, 4);
-# unchanged by WS45 because the IDs are fact identity, routed to
-# LDG-3080/F05 (WS45 closeout).
-ledgr_fact_ids <- function(family, rows, supplied_id) {
-  vapply(seq_len(nrow(rows)), function(i) {
-    source_id <- supplied_id[[i]]
-    payload_json <- if (!is.na(source_id) && nzchar(source_id)) {
-      # These names are already in canonical order. Avoid populating and
-      # probing the general config cache for identities used exactly once.
-      as.character(ledgr_json_write_canonical_v2(list(
-        family = family,
-        source = rows$source[[i]],
-        source_id = source_id
-      )))
-    } else {
-      one <- rows[i, setdiff(names(rows), "fact_id"), drop = FALSE]
-      as.character(canonical_json(list(
-        family = family,
-        assertion = ledgr_fact_row_payload(one)
-      )))
-    }
-    paste0(
-      "fact_",
-      substr(digest::digest(payload_json, algo = "sha256"), 1L, 32L)
-    )
-  }, character(1))
-}
-
-ledgr_fact_row_payload <- function(row) {
-  out <- lapply(row, function(x) {
-    value <- x[[1L]]
-    if (inherits(value, "POSIXt")) return(ledgr_fact_time_token(value))
-    if (inherits(value, "Date")) return(as.character(value))
-    if (length(value) == 0L || is.na(value)) return(NULL)
-    unname(value)
-  })
-  out
+ledgr_bad_set <- function() {
+  rlang::abort("Conflicting set declarations or member evidence.",
+               class = c("ledgr_fact_invalid_membership_set", "ledgr_invalid_args"))
 }
 
 ledgr_fact_deduplicate <- function(rows, family) {
-  prepared <- ledgr_fact_canonical_frame(rows)
-  distinct_payload <- !duplicated(prepared)
-  distinct_ids <- rows$fact_id[distinct_payload]
+  if (!anyDuplicated(rows$fact_id)) return(rows)
+  prepared <- rows
+  prepared$civil_time <- NULL
+  for (key in names(rows)[vapply(rows, is.double, TRUE)]) {
+    if (!is.object(rows[[key]])) prepared[[paste0(key, "_negative_zero")]] <-
+      !is.na(rows[[key]]) & rows[[key]] == 0 & 1 / rows[[key]] < 0
+  }
+  distinct_ids <- rows$fact_id[!duplicated(ledgr_fact_scope_group(prepared, names(prepared)))]
   incompatible <- sort(
     unique(distinct_ids[duplicated(distinct_ids)]),
     method = "radix"
@@ -2037,12 +1807,19 @@ ledgr_membership_snapshot_input <- function(df, complete) {
       )
     )
   }
-  counts <- pmax(lengths(df$members), 1L)
-  index <- rep(seq_len(nrow(df)), counts)
+  size <- lengths(df$members)
+  index <- rep(seq_len(nrow(df)), pmax(size, 1L))
   expanded <- df[index, setdiff(names(df), "members"), drop = FALSE]
-  expanded$instrument_id <- unlist(lapply(df$members, function(ids) {
-    if (length(ids) == 0L) NA_character_ else ids
-  }), use.names = FALSE)
+  for (field in intersect(c("members", "source_text", "source_metadata_id"), names(df))) {
+    value <- df[[field]]
+    if (!is.list(value) || any(lengths(value) != size) || !all(vapply(value, is.character, TRUE))) {
+      rlang::abort("Member evidence needs one aligned character vector per declaration.",
+                   class = c("ledgr_fact_invalid_membership_list", "ledgr_invalid_args"))
+    }
+    out <- rep(NA_character_, length(index))
+    out[size[index] > 0L] <- unlist(value, use.names = FALSE)
+    expanded[[if (field == "members") "instrument_id" else field]] <- out
+  }
   rownames(expanded) <- NULL
   list(df = expanded, complete = complete[index])
 }
@@ -2076,33 +1853,14 @@ ledgr_session_hour <- function(x, arg) {
   x
 }
 
-ledgr_session_adapter_provenance <- function(x) {
-  if (is.null(x)) return(list())
-  if (!is.list(x) || is.null(names(x)) || any(!nzchar(names(x)))) {
-    rlang::abort(
-      "`provenance` must be NULL or a named list.",
-      class = c("ledgr_session_adapter_invalid", "ledgr_invalid_args")
-    )
-  }
-  tryCatch(
-    ledgr_json_read_nested(as.character(canonical_json(x))),
-    error = function(error) {
-      rlang::abort(
-        "`provenance` must contain canonically serializable values.",
-        class = c("ledgr_session_adapter_invalid", "ledgr_invalid_args"),
-        parent = error
-      )
-    }
-  )
-}
-
 ledgr_session_adapter_overrides <- function(overrides,
                                             dates,
                                             knowledge_time,
                                             source,
-                                            provenance) {
+                                            source_text, source_metadata_id) {
   if (is.null(overrides)) return(data.frame())
   overrides <- as.data.frame(overrides, stringsAsFactors = FALSE)
+  ledgr_evidence_input(overrides)
   required <- c("session_date", "status", "session_open", "session_close")
   missing <- setdiff(required, names(overrides))
   if (nrow(overrides) == 0L || length(missing) > 0L) {
@@ -2150,51 +1908,27 @@ ledgr_session_adapter_overrides <- function(overrides,
       allow_missing = TRUE
     )
   }
-  if (!"knowledge_time" %in% names(overrides) && !is.null(knowledge_time)) {
-    overrides$knowledge_time <- rep(knowledge_time, nrow(overrides))
+  if (!"knowledge_time" %in% names(overrides)) {
+    overrides$knowledge_time <- rep(knowledge_time %||% as.POSIXct(NA_character_, tz = "UTC"), nrow(overrides))
   }
-  if (!"provenance" %in% names(overrides)) {
-    overrides$provenance <- rep(list(provenance), nrow(overrides))
-  } else if (!is.list(overrides$provenance)) {
-    rlang::abort(
-      "Override `provenance` must be a list-column.",
-      class = c(
-        "ledgr_session_override_invalid",
-        "ledgr_session_adapter_invalid",
-        "ledgr_invalid_args"
-      )
-    )
+  if (!"source_text" %in% names(overrides)) overrides$source_text <- source_text
+  if (!"source_metadata_id" %in% names(overrides)) overrides$source_metadata_id <- source_metadata_id
+  for (field in c("source", "source_text", "source_metadata_id")) {
+    overrides[[field]] <- ledgr_source_column(overrides, field, required = field == "source")
   }
+  # Match ledgr_session_times before binding the override owner. A blank
+  # CSV cell on a closure denotes the same absence as NA.
+  for (field in c("session_open", "session_close")) {
+    clock <- as.character(overrides[[field]])
+    clock[is.na(overrides[[field]]) | !nzchar(clock)] <- NA_character_
+    overrides[[field]] <- clock
+  }
+  overrides$status <- tolower(as.character(overrides$status))
   overrides
 }
 
-ledgr_session_adapter_override_payload <- function(overrides) {
-  if (nrow(overrides) == 0L) return(list())
-  lapply(seq_len(nrow(overrides)), function(i) {
-    row <- overrides[i, , drop = FALSE]
-    lapply(row, function(column) {
-      value <- column[[1L]]
-      if (inherits(value, "POSIXt")) return(ledgr_fact_time_token(value))
-      if (inherits(value, "Date")) return(as.character(value))
-      if (is.list(value)) return(value)
-      if (length(value) == 0L || is.na(value)) return(NULL)
-      unname(value)
-    })
-  })
-}
-
 ledgr_empty_membership_sets <- function() {
-  data.frame(
-    universe_id = character(),
-    set_id = character(),
-    effective_from = as.POSIXct(character(), tz = "UTC"),
-    knowledge_time = as.POSIXct(character(), tz = "UTC"),
-    complete = logical(),
-    civil_time_json = character(),
-    provenance_json = character(),
-    source = character(),
-    stringsAsFactors = FALSE
-  )
+  ledgr_native_empty(ledgr_snapshot_layout$snapshot_membership_sets)
 }
 
 # A supplied `supersedes_fact_id` names a supplied `fact_id` of the same

@@ -868,7 +868,7 @@ ledgr_state_asof <- function(con, run_id, initial_cash, ts_utc,
 # objects by id (attribute `ledgr_feature_indicators`, outside identity and
 # storage). Dispatch resolves a custom definition from them; the session
 # registry is only read for an id the config does not carry (for example a
-# config read back from JSON) and is never written by a run.
+# recovered configuration) and is never written by a run.
 ledgr_feature_defs_from_config <- function(cfg) {
   feature_indicators <- attr(cfg, "ledgr_feature_indicators", exact = TRUE)
   feats <- cfg$features

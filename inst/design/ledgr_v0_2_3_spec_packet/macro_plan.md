@@ -51,6 +51,8 @@ representation decision. [Revision 57](#revision-57) routes the accepted
 inspection and reporting design through those boundaries.
 [Revision 58](#revision-58) separates reconciliation and routes reader costs.
 [Revision 59](#revision-59) accepts the R2 documentation decisions.
+[Revision 60](#revision-60) adds first-screen checks and links the WS11a
+sweep sensitivity question to the WS12 teaching example.
 
 <a id="pit-scheduling"></a>
 
@@ -512,6 +514,9 @@ Pin the RNG kind wherever ledgr seeds; restore the caller's RNG with
 
 ### WS3. Integrated ledgr performance and parity (X4)
 
+Include [verified snapshot opening with WS9a](#verified-open-follow-up)
+on the retained product. Preserve the Cut 57 comparison limits and exceptions.
+
 <a id="cut-53-short-runs"></a>
 
 **Cut 53 short runs.** The [original flat bar-native comparison](../../../dev/feature_parity/evidence/ldg3390/README.md#diagnostic-costs)
@@ -935,6 +940,50 @@ belong here.
   assess repeated metadata reads, schema discovery on small appends,
   transactions and checkpoints as the store grows. Identify which
   operations protect durability or integrity and which duplicate work.
+- <a id="native-optimization-followups"></a>**Cuts 54-57, native representation
+  (WS9a).** The maintainer accepted the [optimization audit](ws113_native_optimization_review.md).
+  Start with status conflict reporting (50k singleton groups, 13.36 s in
+  one isolated call). The [grouping diagnostic](../../../dev/spikes/verification_setup/README.md)
+  reproduced the cost. Both indexed base R and collapse avoided the
+  full scan per ID. Qualify against mixed encodings, dense histories and full creation
+  before choosing. Group indices once and preserve precedence,
+  supersession, cutoffs and exact conflict IDs. Profile intraday parsing,
+  overlapping admission checks and the second seal read for recorded counts.
+  Price walk-forward row construction and unused key work, fixed-feature
+  fingerprints and repeated schedule resolution on large grids. Check
+  lifetime winner lookup and repeated history preparation. Separate
+  invariant action planning from per-candidate state and opening events.
+  Retain mutable-input checks, failures, ordered ties and seed comparisons.
+  Check disposition allocation before changing it.
+- <a id="verified-open-follow-up"></a>**Verified snapshot opening (WS3 and WS9a).**
+  [Cut 57 closed by exception](ws113_optimization.md#cut-disposition).
+  The full W1 and growth comparison predates the setup correction.
+  In integrated measurement compare matched verified opens with the
+  pre-cut baseline on real W1 at default and one thread, retaining
+  paired wall, noise, peak and the one-thread referral. Separate fixed
+  setup from hash work, the wide 800k lifetime case and the unexplained
+  [mixed-store allocation](../../../dev/bench/cut57/README.md#growth-and-construction).
+  Keep tiny first-use responsiveness distinct from repeated forced
+  verification. Neither estimates warm experiment cost. Preserve all
+  [attempts](../../../dev/bench/cut57/README.md#second-calibration).
+  No threshold change or automatic rerun. WS9b keeps worker transport.
+- <a id="duckdb-driver-setup"></a>**DuckDB connection setup (WS9a).**
+  The maintainer deferred the [direct file driver lead](../../../dev/spikes/verification_setup/README.md#fixed-work)
+  from WS113. The exploratory first connections took 55.21 ms with the
+  seed driver and 41.35 ms with the direct driver. The latter refused
+  an existing writable instance even with the installed join handler.
+  Investigate whether one driver can preserve storage isolation, held
+  and borrowed connections, read-only refusals, lock retries, attachment
+  and cleanup on success and failure. Compare first and repeated costs
+  including the full caller lifecycle on supported DuckDB versions.
+  Keep the current implementation unless behavior matches and the
+  saving survives that comparison. No change to Cut 57 or its gates.
+- **Action and feature transport (WS9b).** Measure unused native action
+  columns in the execution projection and actual serialized bytes with
+  captures, alongside the Cut 57 staged referral. Distinguish shared
+  inputs from candidate payloads. Keep source evidence and the full
+  ordering contract. WS11a owns selective inspection, with WS9a measuring
+  cold and repeated time and allocations on the same fixtures.
 - **Cut 53 preparation and storage (WS9a).** Use the [WS3 profile](#cut-53-short-runs)
   to test whether repeated setup can be reduced without changing identity,
   certification, registration or refusal behavior. Next isolate the
@@ -1020,6 +1069,8 @@ belong here.
   show warm ratios 0.700 and 0.754 on the two short grids with default
   retention. All four process peaks fell. Retained panel assembly remains
   unmeasured. WS9b retains staged transport at 11.08% of job commit.
+  [Cut 57 H1](../../../dev/bench/cut57/README.md#h1-revision-3) again exceeds
+  the referral line at 499,764,776 bytes, 11.38% of job commit.
   The [representation order](#representation-order) and WS11a stand.
 - **Residual fold time (WS9a with WS3).** Keep this open independently
   of assembly. On the short standalone sweep, the instrumented total
@@ -1312,6 +1363,16 @@ Ask what a researcher needs to notice, which public call answers their
 next question and how they obtain the evidence in R. Review the API as well
 as the console output.
 
+**Selective reads from the [native optimization audit](ws113_native_optimization_review.md).**
+Check print and summary for a held acquisition or spin-off against a
+large snapshot. Price fetching only the required parent and recipient
+marks. Exercise many-run comparisons with grouped run indices, quarantine
+reads without unrelated live counts, membership at the last eligible
+complete set and repeated diagnostic configuration reads. Keep exact
+missing marks, timing, omission reasons, support IDs, empty-run results,
+damage refusals and verification. Coordinate the measurements with
+[WS9a](#native-optimization-followups) before changing any reader.
+
 The [accepted representation rules](#representation-order) constrain the
 [accepted inspection design](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#3-decisions).
 [Revision 57](#revision-57) maps the joint obligations.
@@ -1386,12 +1447,41 @@ and take any proposed storage marker to the maintainer.
    callers and distinctive semantics before removing any export.
    Use the [spike protocol](../spike_protocol.md) for any runnable comparison.
 
+**What can a reader see on the first screen?** In the before-and-after
+gallery, aim to answer these questions in the first 15–20 lines at 80
+columns. Compare with 120 columns. Record what moves out of view. The
+line count is a design target. Keep all required disclosures.
+
+- **Backtest.** Did the requested window finish? What happened to equity
+  and exposure? Can the reader spot a cash refusal or withheld performance?
+- **Sweep.** How many candidates finished, failed or remain incomplete?
+  Which settings and metrics are shown, and what determines row order?
+  Can a reader find an issue outside the visible rows?
+- **Walk-forward.** Which criterion governed selection? For each visible
+  fold, keep the selected candidate, selection source and held-out outcome
+  visible together. Flag reuse, missing tests and material window warnings.
+
+Check alignment, precision and consistent terms across these views. Show
+returns and drawdowns as percentages and differences between returns in
+percentage points. Keep ratios in their own units. Prefer compact settings
+and economic outcomes in the first view. Preserve full identifiers,
+numerical values and evidence states in the public R objects.
+
+Test whether a reader can follow a short hint to the relevant public
+evidence. Try a refused purchase, an incomplete run, a truncated sweep
+and a reused selection. For a refusal, check both decision keys in the
+`ledgr_run_explain()` hint. For an incomplete run, try
+`summary(bt, what = "completion")`. Can the reader find hidden issues
+in `review$issues` after `ledgr_sweep_review()` and trace a reused choice
+in `wf$candidate_comparison`? Verify the calls against the returned
+values without adding unrelated reads to a printer.
+
 <a id="ws11-research-questions"></a>
 
-**Three questions for the inspection audit.** Revisit the
+**Four questions for the inspection audit.** Revisit the
 [earlier exercises](../../../dev/spikes/research_ux/design_inputs.md)
-on the current build. Start each comparison with a working example
-using only the public API.
+for questions 1–3 on the current build. Start each comparison with a
+working example using only the public API.
 
 1. **Can I plot prices and several indicators together?** Compare separate
    history reads with one dated table of closes and both
@@ -1414,6 +1504,17 @@ using only the public API.
    the selection criterion, training score, selection status and held-out
    result. Verify candidate identity across windows and distinguish an
    unevaluated candidate from a failed test or a zero return.
+4. **Can I understand the parameter space beyond the best candidate?**
+   Start with a small sweep over two ordered parameters and repeat the
+   analysis on the reopened sweep. Describe the distribution of a chosen
+   metric across completed candidates with an observed value. Account for
+   failed and incomplete rows, unavailable scores and warnings, including
+   warnings on completed rows. Vary one parameter at a time with the other
+   fixed. Can a reader distinguish an isolated peak from a region of
+   similar scores? Try a heatmap with ordinary R tools. Distinguish
+   untested combinations from failed trials and observed zeroes. Compare
+   the settings, scores and exceptions before and after reopening. Pass
+   the recipe and its limits to [WS12](#ws12-sweep-sensitivity).
 
 For each question, record the evidence and a reasoned decision in the
 WS11 findings table. Verify the accepted comparison. For gaps outside
@@ -1935,6 +2036,18 @@ functions and loops. Show the guarded lookup from execution to decision,
 window and carry limits, comparison qualifiers, session discovery,
 preparation and the explicit grid read. Explain what sharing discloses,
 including settings for candidates never selected.
+
+<a id="ws12-sweep-sensitivity"></a>
+
+**How sensitive is the best result to the settings?** In the existing
+sweep and promotion guide, use the [WS11a recipe](#ws11-research-questions)
+to compare two settings with similar peak scores but different neighbours.
+Show the explicit ranking criterion, then vary one parameter while holding
+the others fixed. Use the public result rows to explain which trials
+contribute to the comparison and how to inspect exclusions and warnings.
+Ask what selecting the highest in-sample score hides. Explain selection
+bias and why a broad region of strong scores still needs held-out evaluation.
+Check the conclusions against the returned values under the R2 example rules.
 
 <a id="ws12-demo-project"></a>
 
@@ -3672,6 +3785,22 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-60"></a>
+
+### Revision 60, 2026-12-26
+
+**Stages D and E · Inspection and teaching.** Extend the existing
+[WS11a gallery](#ws11-inspection-reporting) with first-screen, unit and
+navigation checks. Add the [fourth audit question](#ws11-research-questions)
+on sweep sensitivity and carry its findings into the
+[WS12 example](#ws12-sweep-sensitivity). Reuse completed audit work and
+record any remaining checks in the same findings table.
+
+[Parameter-space diagnostics](../horizon.md#h142) and
+[flexible metric summaries](../horizon.md#h143) remain open questions.
+The [scope freeze](../ledgr_roadmap.md#scope-freeze) stands. This adds
+no API, dependency, cut or release gate.
+
 <a id="revision-59"></a>
 
 ### Revision 59, 2026-12-26
@@ -3917,11 +4046,31 @@ reproduce the run defect. A spike verdict cannot clear this blocker.
      partial sessions, atomic replacement and corruption refusals. Measure
      save, file size, memory, ordinary open and explicit grid read under
      [the grid amendment](../rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids). No payload on ordinary reads.
-   - Move snapshot inputs and provenance, hash market data in SQL, verify
-     sealing and portability and remove remaining JSON and the direct
-     `yyjsonr` dependency. Probe
-     maintained adapters and representative Sharadar inputs before schema
-     freeze. Escalate disproportionate cost before changing scope.
+   - [Cut 57 revision 2](tickets.yml) closed the snapshot boundary.
+     [Adapter and cost evidence](../../../dev/spikes/sealed_inputs/README.md)
+     supports shared typed lineage and explicit observation links. Keep
+     bounded SQL market hashing, verify sealing and portability and remove
+     remaining JSON and the direct `yyjsonr` dependency. Retain the
+     [snapshot gates](../contracts.md#contract-verification-terminal-and-snapshot-gates).
+     Apply the accepted [economic ordering](../rfc/rfc_native_representation_v0_2_3_synthesis.md#15-corporate-action-ordering)
+     and [membership evidence rules](../rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence)
+     before re-keying facts. Escalate disproportionate cost before changing
+     scope. [Revision 2](cut57_design.md) addresses [F1–F4](cut_review_57.md).
+     [Focused review](cut_review_57_rereview_1.md) passed. [Base qualification](../../../dev/bench/cut57/README.md)
+     passed. The maintainer accepted [manifest review](ws110_design_review.md) and [WS110](ws110_close_review.md).
+     [WS111](ws111_close_review.md) and [WS112](ws112_close_review.md)
+     implemented the switch and removed the codec. [WS113 evidence](../../../dev/bench/cut57/README.md#installed-snapshot-comparison)
+     missed the cold-open gate. After the setup correction and tiny
+     diagnostic the maintainer [accepted the cut by exception](ws113_optimization.md#cut-disposition).
+     [WS3 and WS9a](#verified-open-follow-up) retain comparative work.
+     Resume [WS11a](#ws11-inspection-reporting) on the installed native
+     surfaces, including [revision 60](#revision-60).
+     Before the frozen lake rebuild or publishing compatible adapters,
+     confirm the [external handoff](../../../dev/bench/cut57/README.md#ws112-handoffs)
+     with the companion owners. Sharadar needs typed build, dividend
+     projection and audit reads. FMP needs the four instrument fields.
+     Record compatible versions and rehearse the real handoff. Synthetic
+     adapters prove the mapping only. Universe needs no writer change.
 5. Name superseded rules and preserved guarantees explicitly, including
    diagnostic bytes, snapshot verification, promotion equality, seed
    coordinates and identity versions. No silent loss of evidence or change

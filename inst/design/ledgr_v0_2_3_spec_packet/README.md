@@ -145,15 +145,34 @@ The maintainer accepted Cut 55 after the [WS108 review](ws108_close_review.md).
 [Qualification](../../../dev/identity/native-boundary.md) covers the typed
 experiment records, selective reads and portable grids. All five H1 limits
 passed. WS9a took the training sweep memory investigation and WS9b owns
-worker transport. The sealed snapshot boundary remains open.
+worker transport. At Cut 55 close, sealed snapshots still awaited Cut 57.
 
 The maintainer accepted WS109 and closed [Cut 56 revision 2](tickets.yml)
 after the [cut review](cut_review_56.md), [focused verification](cut_review_56_rereview_1.md)
 and [close review](ws109_close_review.md). [Installed results](../../../dev/bench/cut56/README.md#installed-result)
 show lower elapsed time and peak memory on both short grids. [WS9a](macro_plan.md#sweep-assembly)
 retains the separate fold observation and WS9b retains worker transport.
-Next in the [representation order](macro_plan.md#representation-order)
-is sealed snapshot provenance, verification and final JSON removal.
+
+[Cut 57 revision 2](tickets.yml) closed the last
+[representation boundary](macro_plan.md#representation-order).
+[Eight reproduced evidence files](../../../dev/spikes/sealed_inputs/README.md)
+cover the remaining 16 columns, companion inputs, duplication, hash costs
+and ordering. The maintainer accepted [economic ordering](../rfc/rfc_native_representation_v0_2_3_synthesis.md#15-corporate-action-ordering).
+[Membership evidence](../rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence) is also settled.
+The maintainer accepted [F1–F4](cut_review_57.md). [Concrete proposals](cut57_design.md)
+passed [focused review](cut_review_57_rereview_1.md). [Base qualification](../../../dev/bench/cut57/README.md) passed.
+The [manifest](../../../dev/bench/cut57/manifest.md) passed Type 2 review. The maintainer accepted [WS110](ws110_close_review.md).
+[WS111](ws111_close_review.md) switched the package to schema 135,
+snapshot hash rule 6 and fact schema 2. Rebuild previous stores and
+reconstruct saved families from their inputs. [WS112](ws112_close_review.md)
+removed the codec and qualified synthetic companion handoffs.
+[WS113](ws113_optimization.md#cut-disposition) closed by maintainer
+exception on verified-open timing. Growth exponents and H1 passed on the original
+candidate, though every one-thread growth point was slower. The
+corrected build has a [tiny diagnostic](../../../dev/spikes/tiny_open/README.md)
+and no full comparison. [WS3 and WS9a](macro_plan.md#verified-open-follow-up)
+retain that question. Next is [WS11a](macro_plan.md#ws11-inspection-reporting),
+including [revision 60](macro_plan.md#revision-60).
 
 ## Start here
 

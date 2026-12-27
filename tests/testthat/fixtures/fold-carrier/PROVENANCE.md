@@ -65,6 +65,13 @@ tables independent of the bound.
 An accepted change to a selected cell needs its authority and its exact
 transformation named here first. Any other changed cell fails its block.
 
+**Cut 57, LDG-3423.** Retire the obsolete codec wording only. In
+`refused-runs.csv`, row `ovf_hold_1.9`, replace the message
+`canonical_json() does not allow non-finite numeric values in config (Inf/-Inf/NaN).`
+with `Fold accounting requires finite numeric values (no Inf, -Inf or NaN).`
+The installed run and sweep both showed this exact difference. Retain
+all classes, status, events, workload and exact comparisons.
+
 **Recorded refusals.** `refusals.csv` holds, per case, the class chain and
 message the installed pin engine (7f65733f, `pin-lib-7f65733f`) raised for
 the cases of `dev/test_cut/pin_refusals/fold-carrier.R`: the opening book

@@ -6,19 +6,20 @@ ledgr_availability_validate_inputs <- function(facts,
   session_family <- ledgr_session_family(facts)
   session_rows <- ledgr_session_open_rows_validated(facts)
   instruments <- ledgr_availability_prepare_instruments(bars_df, instruments_df)
+  sessions_declared <- !is.null(session_family)
+  quarantine_allowed <- identical(invalid_observations, "quarantine") && sessions_declared
   observations <- ledgr_availability_prepare_observations(
     bars_df,
     instruments$instrument_id,
     facts,
-    session_rows = session_rows
+    session_rows = session_rows,
+    quarantine_allowed = quarantine_allowed
   )
   fact_rows <- ledgr_availability_fact_report(facts, instruments$instrument_id)
 
   structural_observation <- observations$report$outcome == "rejected"
   quarantine_candidate <- observations$report$outcome == "quarantine_candidate"
   fact_rejected <- fact_rows$outcome == "rejected"
-  sessions_declared <- !is.null(session_family)
-  quarantine_allowed <- identical(invalid_observations, "quarantine") && sessions_declared
   observation_blocked <- any(structural_observation) ||
     (any(quarantine_candidate) && !isTRUE(quarantine_allowed))
   can_seal <- !observation_blocked && !any(fact_rejected) && nrow(observations$accepted) > 0L
@@ -40,7 +41,6 @@ ledgr_availability_validate_inputs <- function(facts,
     can_seal <- FALSE
   }
 
-  quarantine <- if (isTRUE(quarantine_allowed)) observations$quarantine else observations$quarantine[0, , drop = FALSE]
   summary <- ledgr_availability_validation_summary(fact_rows, observations$report)
   list(
     can_seal = isTRUE(can_seal),
@@ -50,7 +50,7 @@ ledgr_availability_validate_inputs <- function(facts,
     observations = observations$report,
     prepared_bars = observations$accepted,
     prepared_instruments = instruments,
-    quarantine_rows = quarantine,
+    quarantine_rows = observations$quarantine,
     off_session_rows = observations$off_session
   )
 }
@@ -87,6 +87,7 @@ ledgr_availability_prepare_instruments <- function(bars_df, instruments_df) {
       class = c("ledgr_fact_invalid_instrument_master", "ledgr_invalid_args")
     )
   }
+  ledgr_evidence_input(instruments_df)
   ids <- enc2utf8(as.character(instruments_df$instrument_id))
   if (anyNA(ids) || any(!nzchar(trimws(ids))) || anyDuplicated(ids)) {
     rlang::abort(
@@ -100,7 +101,7 @@ ledgr_availability_prepare_instruments <- function(bars_df, instruments_df) {
 ledgr_availability_prepare_observations <- function(bars_df,
                                                     instrument_ids,
                                                     facts,
-                                                    session_rows = ledgr_session_open_rows(facts)) {
+                                                    session_rows, quarantine_allowed) {
   required <- c("instrument_id", "ts_utc", "open", "high", "low", "close")
   missing <- setdiff(required, names(bars_df))
   if (length(missing) > 0L) {
@@ -188,63 +189,22 @@ ledgr_availability_prepare_observations <- function(bars_df,
   ), , drop = FALSE]
   rownames(accepted) <- NULL
 
-  bad <- outcome == "quarantine_candidate"
+  bad <- quarantine_allowed & outcome == "quarantine_candidate"
   quarantine <- ledgr_availability_evidence_rows(
-    bars_df, which(bad), instrument_id[bad], ts[bad], reason[bad],
-    list(source = "ledgr_snapshot_from_df")
-  )
-  # A valid bar off every declared open-session close seals but is never a
-  # pulse; it is recorded as observation evidence so it stays visible.
+    bars_df, which(bad), instrument_id[bad], ts[bad], reason[bad])
+  # A valid bar off the session clock remains a sealed bar.
   # Built column-wise: a vendor whose stamps miss the calendar can make most
   # bars off-session. The id is the (instrument, time) key, unique because
   # duplicate keys are refused above.
   off_session <- keep & outside_expectation
-  off_session_rows <- data.frame(
-    quarantine_id = paste0("off_session_", instrument_id[off_session], "@", ts_token[off_session], recycle0 = TRUE),
-    supplied_instrument_id = instrument_id[off_session],
-    supplied_ts_utc = as.POSIXct(ts[off_session], tz = "UTC"),
-    reason = rep(ledgr_off_session_reason, sum(off_session)),
-    original_row_json = ledgr_availability_original_rows_json(bars_df[off_session, , drop = FALSE]),
-    provenance_json = rep(as.character(canonical_json(list(
-      source = "ledgr_snapshot_from_df", disposition = "sealed_not_a_pulse"
-    ))), sum(off_session)),
-    stringsAsFactors = FALSE
-  )
+  off_session_rows <- ledgr_availability_evidence_rows(
+    bars_df, which(off_session), instrument_id[off_session], ts[off_session],
+    rep(ledgr_off_session_reason, sum(off_session)),
+    paste0("off_session_", instrument_id[off_session], "@", ts_token[off_session], recycle0 = TRUE))
   list(accepted = accepted, quarantine = quarantine, off_session = off_session_rows, report = report)
 }
 
 ledgr_off_session_reason <- "off_session_bar"
-
-# Observation-evidence rows (the quarantine table's shape) for the supplied
-# rows `rows` of `bars_df`; `instrument_id`, `ts` and `reason` are already
-# subset to those rows. Built per row for quarantine candidates (invalid bars),
-# whose digest ids and saved copies enter the hash; off-session rows, which
-# can be most bars, are built column-wise above.
-ledgr_availability_evidence_rows <- function(bars_df, rows, instrument_id, ts, reason, provenance) {
-  n <- length(rows)
-  out <- data.frame(
-    quarantine_id = character(n),
-    supplied_instrument_id = instrument_id,
-    supplied_ts_utc = as.POSIXct(ts, tz = "UTC"),
-    reason = reason,
-    original_row_json = vapply(rows, function(i) ledgr_availability_original_row_json(bars_df[i, , drop = FALSE]), character(1)),
-    provenance_json = rep(as.character(canonical_json(provenance)), n),
-    stringsAsFactors = FALSE
-  )
-  if (n > 0L) {
-    out$quarantine_id <- vapply(seq_len(n), function(i) {
-      payload <- ledgr_fact_row_payload(out[i, setdiff(names(out), "quarantine_id"), drop = FALSE])
-      paste0("quarantine_", substr(digest::digest(as.character(canonical_json(payload)), algo = "sha256"), 1L, 32L))
-    }, character(1))
-    if (anyDuplicated(out$quarantine_id)) {
-      rlang::abort(
-        "Duplicate invalid observations cannot be quarantined ambiguously.",
-        class = c("ledgr_observation_quarantine_duplicate", "ledgr_invalid_args")
-      )
-    }
-  }
-  out
-}
 
 ledgr_availability_observation_times <- function(x,
                                                  facts,
@@ -283,74 +243,6 @@ ledgr_availability_times_are_session_closes <- function(
     return(rep(TRUE, length(ts)))
   }
   tokens %in% ledgr_fact_time_token(session_rows$session_close)
-}
-
-# ledgr_availability_original_row_json() for every row of `df` at once: the
-# columns are formatted once, keys sorted, and the frame written as NDJSON,
-# one canonical object per row, byte-identical to the per-row form; text is
-# written as UTF-8 in both. A numeric column holding an infinite value, which
-# the per-row form writes as a string, is written as a list column in the same
-# pass; no row is visited on its own.
-ledgr_availability_original_rows_json <- function(df) {
-  if (nrow(df) == 0L) {
-    return(character())
-  }
-  cols <- lapply(df, function(x) {
-    if (inherits(x, "POSIXt")) {
-      return(ledgr_fact_time_tokens_distinct(x))
-    }
-    if (inherits(x, "Date")) {
-      return(as.character(x))
-    }
-    if (is.factor(x)) x <- as.character(x)
-    if (is.character(x)) {
-      return(enc2utf8(unname(x)))
-    }
-    if (is.numeric(x) && any(is.infinite(x))) {
-      # The per-row form writes an infinite value as the string "Inf" or
-      # "-Inf"; a list column carries those cells beside the numbers.
-      out <- as.list(unname(x))
-      infinite <- which(is.infinite(x))
-      out[infinite] <- as.list(as.character(x[infinite]))
-      return(out)
-    }
-    unname(x)
-  })
-  cols <- cols[order(names(cols), method = "radix")]
-  listed <- vapply(cols, is.list, logical(1))
-  frame <- as.data.frame(lapply(cols, function(x) if (is.list(x)) rep(NA, length(x)) else x),
-    stringsAsFactors = FALSE, optional = TRUE
-  )
-  for (j in which(listed)) frame[[j]] <- cols[[j]]
-  json <- ledgr_json_write_canonical_ndjson(frame)
-  Encoding(json) <- "UTF-8"
-  lines <- strsplit(json, "\n", fixed = TRUE)[[1L]]
-  lines[nzchar(lines)]
-}
-
-ledgr_availability_original_row_json <- function(row) {
-  payload <- lapply(row, function(x) {
-    value <- x[[1L]]
-    if (inherits(value, "POSIXt")) {
-      return(ledgr_fact_time_token(value))
-    }
-    if (inherits(value, "Date")) {
-      return(as.character(value))
-    }
-    if (length(value) == 0L || is.na(value)) {
-      return(NULL)
-    }
-    if (is.numeric(value) && !is.finite(value)) {
-      return(as.character(value))
-    }
-    if (is.factor(value)) value <- as.character(value)
-    # The JSON writer requires UTF-8 text.
-    if (is.character(value)) value <- enc2utf8(value)
-    unname(value)
-  })
-  json <- as.character(canonical_json(payload))
-  Encoding(json) <- "UTF-8"
-  json
 }
 
 ledgr_availability_fact_report <- function(facts, instrument_ids) {

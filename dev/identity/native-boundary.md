@@ -341,3 +341,17 @@ WS3 and WS9 own integrated measurement. The maintainer accepted Cut 55
 on 2026-12-22 and assigned the training sweep peak to WS9a. Retain
 staged copies and investigate transport under WS9b. All five H1 limits
 passed without exception.
+
+## Cut 57 retirement of residual JSON
+
+The preceding census describes Cut 55. Schema 135 replaces all 16 remaining
+columns. The [manifest](../bench/cut57/manifest.md) fixes typed fields,
+owners and rule 6 bytes. No change to rule 9's writer, seed algorithm or
+event representation. Run and experiment identities bind the new root.
+The residual codec, marker, caches, strategy dependency entry and direct
+dependency are deleted. For catalogue verification compare the independently
+specified normalized rows and counts directly, without a second digest.
+See [installed checks](../bench/cut57/README.md#ws112-handoffs).
+The engine fingerprint also changes through three bound availability
+helpers. [H1 key comparison](../bench/cut57/README.md#h1-revision-3)
+verified each engine version and reproduction key independently.

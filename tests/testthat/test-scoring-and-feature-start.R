@@ -22,7 +22,7 @@ test_that("feature metadata preserves missing, unsealed, root and date refusal o
   con <- ledgr:::get_connection(snapshot)
   hash <- ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash
   update <- function(status, root, metadata) {
-    DBI::dbExecute(con, "UPDATE snapshots SET status = ?, snapshot_hash = ?, meta_json = ? WHERE snapshot_id = ?",
+    DBI::dbExecute(con, "UPDATE snapshots SET status = ?, snapshot_hash = ?, start_date = TRY_CAST(? AS TIMESTAMP) WHERE snapshot_id = ?",
       params = list(status, root, metadata, snapshot$snapshot_id))
   }
   update("CREATED", NA_character_, "{")

@@ -1,0 +1,17 @@
+"table_name","column_name","rows","present","variants","expanded","distinct_bytes","codec","blocks"
+"snapshot_equity_corporate_actions","civil_time_json",57593,57593,6810,29199651,3452670,"Constant+DICT_FSST",19
+"snapshot_equity_corporate_actions","provenance_json",57593,57593,1,14283064,248,"Constant+DICT_FSST",1
+"snapshot_fact_families","metadata_json",4,4,4,940,940,"Constant+DICT_FSST",1
+"snapshot_instruments","meta_json",1166,0,0,0,0,"Constant+DICT_FSST",1
+"snapshot_lifetime","civil_time_json",829,829,1,1658,2,"Constant+DICT_FSST",1
+"snapshot_lifetime","provenance_json",829,829,1,189841,229,"Constant+DICT_FSST",1
+"snapshot_membership","civil_time_json",290811,290811,1,581622,2,"Constant+DICT_FSST",1
+"snapshot_membership","provenance_json",290811,290811,1,66595719,229,"Constant+DICT_FSST",1
+"snapshot_membership_sets","civil_time_json",580,580,1,1160,2,"Constant+DICT_FSST",1
+"snapshot_membership_sets","provenance_json",580,580,1,132820,229,"Constant+DICT_FSST",1
+"snapshot_observation_quarantine","original_row_json",0,0,0,0,0,NA,0
+"snapshot_observation_quarantine","provenance_json",0,0,0,0,0,NA,0
+"snapshot_sessions","provenance_json",10473,10473,1,2073654,198,"Constant+DICT_FSST",1
+"snapshot_trading_status","civil_time_json",0,0,0,0,0,NA,0
+"snapshot_trading_status","provenance_json",0,0,0,0,0,NA,0
+"snapshots","meta_json",1,1,1,263,263,"Constant+DICT_FSST",1

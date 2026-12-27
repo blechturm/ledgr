@@ -1154,7 +1154,7 @@ ledgr_print_warmup_diagnostics <- function(diagnostics, max_rows = 5L) {
 #' identify non-fill postings; and the remaining columns hold typed
 #' corporate-action and disposition evidence. Fields that do not apply to an
 #' event kind are typed missing values. The table is the direct `SELECT *`
-#' ledger surface and contains no JSON accounting envelope.
+#' ledger surface. Amounts and quantities are typed columns.
 #'
 #' `ledgr_results()` does not support `what = "metrics"`. Metrics are derived
 #' from the public result tables; use `summary(bt)` for printed interpretation
@@ -1278,7 +1278,7 @@ as_tibble.ledgr_backtest <- function(x, what = "equity", ...) {
 #' identify non-fill postings; and the remaining columns hold typed
 #' corporate-action and disposition evidence. Fields that do not apply to an
 #' event kind are typed missing values. The table is the direct `SELECT *`
-#' ledger surface and contains no JSON accounting envelope.
+#' ledger surface. Amounts and quantities are typed columns.
 #'
 #' `what = "diagnostics"` returns the ordered decision, risk, execution,
 #' reconciliation and stop trace. `feature_identity` and `detail` are lists

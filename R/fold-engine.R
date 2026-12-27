@@ -72,7 +72,7 @@ ledgr_fold_reconciliation_check <- function(cash_before,
   )
   if (any(!is.finite(values))) {
     rlang::abort(
-      "canonical_json() does not allow non-finite numeric values in config (Inf/-Inf/NaN).",
+      "Fold accounting requires finite numeric values (no Inf, -Inf or NaN).",
       class = "ledgr_config_non_finite"
     )
   }

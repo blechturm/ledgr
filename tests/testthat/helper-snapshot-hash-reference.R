@@ -1,6 +1,6 @@
 # Independent R reference for conformance fixtures only. The new SQL bytes,
-# retained instrument bytes and root do not use production hash helpers.
-# Counted quarantine reuses the established R projection bound by rule 5.
+# native instrument bytes and root do not use production hash helpers.
+# Rebuild the counted projection independently of the SQL and product code.
 r5_reference_integer <- function(x, width, ascending = TRUE) {
   b <- as.integer(floor(as.numeric(x) / 256^seq.int(0L, width - 1L)) %% 256)
   if (!ascending) return(as.raw(b))
@@ -50,42 +50,29 @@ r5_reference_sha <- function(bytes, raw = FALSE) {
 }
 
 r5_reference_section <- function(frame, table) {
+  domain <- if (table == "snapshot_bars") "LEDGR-R5-" else "LEDGR-R6-"
   n <- nrow(frame)
   blocks <- if (n == 0L) character() else vapply(seq_len(ceiling(n / 10000)) - 1L, function(i) {
     block <- frame[seq.int(i * 10000L + 1L, min(n, (i + 1L) * 10000L)), , drop = FALSE]
-    header <- paste0("LEDGR-R5-BLOCK:", table, ":", i, ":", nrow(block), ":")
+    header <- paste0(domain, "BLOCK:", table, ":", i, ":", nrow(block), ":")
     r5_reference_sha(c(charToRaw(header), r5_reference_block(block, table != "snapshot_bars")))
   }, "")
-  r5_reference_sha(charToRaw(paste0("LEDGR-R5-SECTION:", table, ":", n, ":", length(blocks), ":",
+  r5_reference_sha(charToRaw(paste0(domain, "SECTION:", table, ":", n, ":", length(blocks), ":",
                                     paste(blocks, collapse = ""))))
 }
 
 r5_reference_instruments <- function(frame) {
-  n <- nrow(frame)
-  le <- function(x, width = 8L) r5_reference_integer(x, width, ascending = FALSE)
-  field <- function(x) {
-    present <- !is.na(x)
-    if (is.character(x)) {
-      text <- enc2utf8(x[present])
-      width <- numeric(length(x))
-      width[present] <- nchar(text, type = "bytes")
-      return(c(as.raw(present), do.call(c, lapply(width, le)), charToRaw(paste0(text, collapse = ""))))
-    }
-    x <- round(as.numeric(x), 8)
-    x[!present | x == 0] <- 0
-    c(as.raw(present), writeBin(x, raw(), endian = "little"))
+  for (key in c("multiplier", "tick_size")) {
+    v <- round(frame[[key]], 8L)
+    v[!is.na(v) & v == 0] <- 0
+    frame[[key]] <- v
   }
-  blocks <- lapply(seq_len(ceiling(n / 10000)) - 1L, function(i) {
-    block <- frame[seq.int(i * 10000L + 1L, min(n, (i + 1L) * 10000L)), , drop = FALSE]
-    payload <- do.call(c, lapply(block, field))
-    r5_reference_sha(c(charToRaw("LEDGR-R4-BLOCK"), as.raw(1L), le(i), le(nrow(block)),
-                       le(length(payload)), payload), raw = TRUE)
-  })
-  r5_reference_sha(c(charToRaw("LEDGR-R4-SECTION"), as.raw(1L), le(n), le(length(blocks)), do.call(c, blocks)))
+  r5_reference_section(frame, "snapshot_instruments")
 }
 
 r5_reference_root <- function(con, id) {
-  keys <- list(snapshot_bars = c("instrument_id", "ts_utc"),
+  keys <- list(snapshot_source_metadata = c("family", "scope_id", "source_metadata_id"),
+    snapshot_session_overrides = c("venue_id", "session_date"), snapshot_bars = c("instrument_id", "ts_utc"),
     snapshot_fact_families = c("family", "scope_id"),
     snapshot_membership_sets = c("universe_id", "set_id"), snapshot_membership = "fact_id",
     snapshot_trading_status = "fact_id", snapshot_lifetime = "fact_id",
@@ -100,15 +87,31 @@ r5_reference_root <- function(con, id) {
   }, "")
   sections[["snapshot_instruments"]] <- r5_reference_instruments(sort_rows(get_rows("snapshot_instruments"), "instrument_id"))
   q <- get_rows("snapshot_observation_quarantine")
-  q <- q[q$reason != "off_session_bar", setdiff(names(q), "quarantine_id"), drop = FALSE]
+  q <- q[q$reason != "off_session_bar", , drop = FALSE]
   if (nrow(q)) {
-    # Rule 5 adopts the existing R JSON projection for counted quarantine.
-    q$original_row_json <- ledgr:::ledgr_snapshot_quarantine_hashed_row(q$original_row_json)
-    q <- sort_rows(q, c("supplied_instrument_id", "supplied_ts_utc", "reason", "original_row_json", "provenance_json"))
+    fields <- get_rows("snapshot_observation_fields")
+    levels <- get_rows("snapshot_observation_levels")
+    single <- function(frame) {
+      bytes <- r5_reference_block(frame)
+      bytes[-c(1L, length(bytes))]
+    }
+    for (name in c("instrument_id", "ts_utc", "open", "high", "low", "close", "volume")) {
+      q[[name]] <- vapply(q$quarantine_id, function(id) {
+        cell <- fields[fields$quarantine_id == id & fields$field_name == name, -(1:3), drop = FALSE]
+        if (!nrow(cell) && name == "volume") return(NA_character_)
+        stopifnot(nrow(cell) == 1L)
+        dictionary <- levels[levels$field_name == name, c("level_index", "label"), drop = FALSE]
+        dictionary <- dictionary[order(dictionary$level_index), , drop = FALSE]
+        suffix <- if (nrow(dictionary)) single(dictionary) else raw()
+        r5_reference_sha(c(charToRaw("LEDGR-R6-CELL:"), single(cell), suffix))
+      }, "")
+    }
+    q$quarantine_id <- NULL
+    encoded <- vapply(seq_len(nrow(q)), function(i) paste(as.character(single(q[i, ])), collapse = ""), "")
+    q <- q[order(q$supplied_instrument_id, q$supplied_ts_utc, q$reason, encoded, method = "radix"), ]
   }
-  sections[["snapshot_observation_quarantine"]] <- r5_reference_sha(charToRaw(enc2utf8(
-    paste0("LEDGR-R5-QUARANTINE:", ledgr:::ledgr_fact_frame_payload_json(q)))))
+  sections[["snapshot_observation_quarantine"]] <- r5_reference_section(q, "snapshot_observation_quarantine")
   sections <- sections[order(names(sections), method = "radix")]
   manifest <- paste(paste(names(sections), sections, sep = ":"), collapse = ":")
-  r5_reference_sha(c(charToRaw("LEDGR-SNAPSHOT"), as.raw(c(5L, 0L, 0L, 0L)), charToRaw(manifest)))
+  r5_reference_sha(c(charToRaw("LEDGR-SNAPSHOT"), as.raw(c(6L, 0L, 0L, 0L)), charToRaw(manifest)))
 }

@@ -13,27 +13,38 @@
 ledgr_facts_membership_intervals(
   df,
   universe_id,
-  knowledge = c("evidenced", "assume_effective")
+  knowledge = c("evidenced", "assume_effective"),
+  source_metadata = NULL
 )
 
 ledgr_facts_membership_snapshots(
   df,
   universe_id,
   complete = TRUE,
-  knowledge = c("evidenced", "assume_effective")
+  knowledge = c("evidenced", "assume_effective"),
+  source_metadata = NULL
 )
 
-ledgr_facts_trading_status(df, knowledge = c("evidenced", "assume_effective"))
+ledgr_facts_trading_status(
+  df,
+  knowledge = c("evidenced", "assume_effective"),
+  source_metadata = NULL
+)
 
-ledgr_facts_lifetime(df, knowledge = c("evidenced", "assume_effective"))
+ledgr_facts_lifetime(
+  df,
+  knowledge = c("evidenced", "assume_effective"),
+  source_metadata = NULL
+)
 
-ledgr_facts_equity_corporate_actions(df)
+ledgr_facts_equity_corporate_actions(df, source_metadata = NULL)
 
 ledgr_facts_sessions(
   df,
   venue_id,
   knowledge = c("evidenced", "assume_effective"),
-  timezone = "UTC"
+  timezone = "UTC",
+  source_metadata = NULL
 )
 
 ledgr_facts(...)
@@ -44,6 +55,15 @@ ledgr_facts(...)
 \item{universe_id}{A non-empty identifier for the membership universe.}
 
 \item{knowledge}{Either \code{"evidenced"} or \code{"assume_effective"}.}
+
+\item{source_metadata}{Optional data frame of shared evidence for one
+family and scope. Supply a unique nonblank character \code{source_metadata_id}
+per record and reference each record from a row or set in that scope.
+Optional character fields are \code{canonical_build_id}, \code{adapter_policy_version},
+\code{translation_policy_version}, \code{source_membership_policy_version},
+\code{source_lifecycle_policy_version}, \code{source_lineage_hash},
+\code{knowledge_policy} and \code{representation_limit}. \code{availability_lag_days}
+takes nonnegative integers.}
 
 \item{complete}{Logical scalar or one value per input row. Complete
 membership snapshots establish omitted instruments as non-members;
@@ -77,6 +97,16 @@ effective, and payment dates resolve to session close; their knowledge
 dates resolve to session open. POSIXct values remain exact.
 }
 \details{
+Use \code{source} to name the feed, \code{source_text} for a verbatim note and
+\code{source_metadata_id} for a shared record. Empty text differs from missing.
+These fields are sealed. They do not prove the provider's claims.
+Membership snapshots keep \code{set_source_text} and \code{set_source_metadata_id}
+on the set. Repeat the same set values on every member row. With a
+\code{members} list-column, supply aligned character vectors for member notes
+and links. Member notes never fill set fields. Contradictory statements
+about one set or member refuse at construction. For Date inputs inspect
+\code{civil_time} to see the original date and resolved clock.
+
 Membership intervals require \code{instrument_id}, \code{effective_from}, and
 \code{member}; \code{effective_to} and \code{knowledge_time} are optional. Membership
 snapshots require \code{effective_from} plus either row-wise \code{instrument_id} or

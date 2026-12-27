@@ -1,6 +1,7 @@
 # A damaged VARCHAR can be legal in DuckDB but unrepresentable in R.
 # Keep the driver error as the cause of the owner's classed refusal.
 ledgr_parameter_query <- function(con, kind, sql, params) {
+  if (kind == "snapshot") sql <- gsub("{run}", "{source}", sql, fixed = TRUE)
   tryCatch(DBI::dbGetQuery(con, ledgr_sql(con, sql), params = params),
            duckdb_error = function(e) {
              # Only an unrepresentable stored string is evidence damage.
@@ -19,12 +20,12 @@ ledgr_parameter_scan <- function(con, request, kind, id) {
     "CASE WHEN kind IN ('Date','POSIXct') THEN backing",
     "WHEN kind='factor' THEN 'integer' ELSE kind END AS storage",
     "FROM {run}parameter_nodes n JOIN", request, "r USING(member,role)",
-    "WHERE owner_kind=? AND parent_id=?),",
+    "WHERE owner_kind=? AND system.main.encode(parent_id)=system.main.encode(?::VARCHAR)),",
     "summary AS (SELECT request_id, count(*) AS actual_nodes,",
     "sum(CASE WHEN kind='list' THEN 0 ELSE size END) AS actual_elements,",
     "sum(coalesce(length(levels),0)) AS level_count,",
     "sum(coalesce(length(labels),0)) AS label_count,",
-    "sum(CASE WHEN kind='list' THEN size ELSE 0 END) = count(*)-1 AND",
+    'sum(CASE WHEN kind=\'list\' THEN size ELSE 0 END) = system.main."-"(count(*), 1) AND',
     "bool_and(node > 0 AND parent_node >= 0 AND sibling > 0 AND size >= 0 AND kind IN",
     "('list','NULL','logical','integer','double','character','factor','Date','POSIXct')",
     "AND CASE WHEN kind IN ('Date','POSIXct') THEN",
@@ -40,8 +41,8 @@ ledgr_parameter_scan <- function(con, request, kind, id) {
     "SELECT r.request_id, h.fingerprint, h.binding, h.node_count, h.element_count,",
     "s.actual_nodes, s.actual_elements, s.level_count, s.label_count, s.shape_ok",
     "FROM", request, "r LEFT JOIN {run}parameter_owners h",
-    "ON h.owner_kind=? AND h.parent_id=? AND r.member=h.member AND r.role=h.role",
-    "LEFT JOIN summary s USING(request_id) ORDER BY r.request_id"
+    "ON h.owner_kind=? AND system.main.encode(h.parent_id)=system.main.encode(?::VARCHAR) AND r.member=h.member AND r.role=h.role",
+    "LEFT JOIN summary s USING(request_id) ORDER BY r.request_id ASC"
   )
   ledgr_parameter_query(con, kind, sql, list(kind, id, kind, id))
 }
@@ -56,7 +57,7 @@ ledgr_parameter_payload <- function(con, request, kind, id) {
     "coalesce(NOT isfinite(list_min(doubles)), false) OR",
     "coalesce(NOT isfinite(list_max(doubles)), false) AS bad_number",
     "FROM {run}parameter_nodes JOIN", request, "USING(member,role)",
-    "WHERE owner_kind=? AND parent_id=? ORDER BY request_id, node"
+    "WHERE owner_kind=? AND system.main.encode(parent_id)=system.main.encode(?::VARCHAR) ORDER BY request_id ASC, node ASC"
   )
   ledgr_parameter_query(con, kind, sql, list(kind, id))
 }
@@ -129,7 +130,7 @@ ledgr_parameter_restore <- function(rows, counts, kind, role, fingerprint) {
     values[[i]] <- value
   }
   tryCatch(lapply(seq_along(roots), function(j) {
-    record <- kind %in% c("run_record", "sweep_record", "promotion_record")
+    record <- kind %in% c("snapshot", "run_record", "sweep_record", "promotion_record")
     value <- ledgr_parameter_value(values[[roots[[j]]]], if (record) "indicator" else role[[j]])
     hash <- if (record) ledgr_run_record_hash(value, role[[j]]) else
       ledgr_parameter_hex(ledgr_parameter_fingerprint(value, role[[j]]))

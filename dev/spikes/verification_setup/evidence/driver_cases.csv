@@ -1,0 +1,7 @@
+"read_only","mode","status"
+FALSE,"seed","connected"
+FALSE,"direct","refused_shared_home"
+FALSE,"direct_join","refused_shared_home"
+TRUE,"seed","refused_read_only"
+TRUE,"direct","refused_read_only"
+TRUE,"direct_join","refused_read_only"

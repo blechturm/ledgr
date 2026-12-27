@@ -21,7 +21,7 @@ ledgr_bar_native_sessions <- function(axis) {
       knowledge_time = as.POSIXct(character(), tz = "UTC"),
       status = character(), session_open = as.POSIXct(character(), tz = "UTC"),
       session_close = as.POSIXct(character(), tz = "UTC"),
-      provenance_json = character(), stringsAsFactors = FALSE
+      source = character(), stringsAsFactors = FALSE
     ))
   }
   # This is a run-local clock shell, not a venue calendar and never durable.
@@ -38,7 +38,7 @@ ledgr_bar_native_sessions <- function(axis) {
     status = rep("open", n),
     session_open = axis,
     session_close = axis,
-    provenance_json = rep("{}", n),
+    source = rep(NA_character_, n),
     stringsAsFactors = FALSE
   )
 }

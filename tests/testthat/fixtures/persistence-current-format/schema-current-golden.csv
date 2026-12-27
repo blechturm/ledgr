@@ -1,5 +1,5 @@
-"schema_version","duckdb_version","dimension","rows","sha256"
-134,"2.0.1","table",42,"74ef5e463a84c98acac709fd8b99ba9edf96ae7752bf3ce2b80973a854873213"
-134,"2.0.1","column",3498,"985c9f27e3d59d1145c9a069ebcbf14ecfb06ea35dcd501ac842909b95e3d3f1"
-134,"2.0.1","constraint",504,"83ae1a66c0876e26fd4004e0703b693b5addb4ab2ed2da23ad0e7e75c21483ca"
-134,"2.0.1","index",54,"d1b79dc82ab291e810107e134b8ade476fbe503a80f3628f29a239b89f5f51c0"
+"schema_version","duckdb_version","dimension","rows"
+135,"2.0.1","table",46
+135,"2.0.1","column",4422
+135,"2.0.1","constraint",532
+135,"2.0.1","index",54

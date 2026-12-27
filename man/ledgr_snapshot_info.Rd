@@ -16,17 +16,17 @@ A 1-row tibble with:
 snapshot_id, status, created_at_utc, sealed_at_utc, snapshot_hash,
 hash_rule_version, verified_in_process,
 bar_count, instrument_count, off_session_bar_count, start_date, end_date,
-meta_json, error_msg.
+metadata, error_msg.
 
 \code{bar_count} and \code{instrument_count} are live counts from the snapshot tables.
 \code{off_session_bar_count} counts sealed bars that fall on no declared
 open-session close; they are never a pulse of an availability-aware run, and
 \code{\link[=ledgr_snapshot_quarantine]{ledgr_snapshot_quarantine()}} lists them with reason \code{off_session_bar}.
 \code{start_date} and \code{end_date} are parsed from seal metadata when present.
-\code{meta_json} remains available as the raw envelope metadata written on the
-snapshot row. Seal-time metadata inside \code{meta_json} may use \code{n_bars} and
-\code{n_instruments}; the public columns are \code{bar_count} and
-\code{instrument_count}. Metadata is not part of \code{snapshot_hash}.
+\code{metadata[[1]]} contains the named record, including your own notes.
+A recorded \code{n_bars} or \code{n_instruments} can differ from the live count.
+These notes are outside \code{snapshot_hash}. Verification covers sealed
+inputs and their declared evidence. It cannot authenticate a vendor.
 \code{verified_in_process} is \code{TRUE} only when the current process holds the
 exact snapshot-store, snapshot-id, stored-root, and rule tuple in its private
 PID-bound verified set. Reading metadata does not establish that proof, and

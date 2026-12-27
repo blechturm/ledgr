@@ -35,13 +35,14 @@ test_that("an off-session bar is sealed and recorded outside the hash, and is ne
   expect_identical(record$disposition, "sealed_not_a_pulse")
   expect_identical(record$supplied_instrument_id, "AAA")
   expect_identical(as.numeric(record$supplied_ts_utc), as.numeric(saturday))
-  saved <- yyjsonr::read_json_str(record$original_row_json)
+  saved <- record$original_row[[1L]]
   expect_identical(c(saved$open, saved$high, saved$low, saved$close), c(999, 999, 999, 999))
-  expect_identical(c(saved$instrument_id, saved$ts_utc), c("AAA", "2024-01-06T16:00:00Z"))
+  expect_identical(saved$instrument_id, "AAA")
+  expect_identical(saved$ts_utc, saturday)
   con <- ledgr:::get_connection(snapshot)
   expect_identical(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM snapshot_bars WHERE close = 999")$n, 1)
   # Derived evidence: no quarantined observation is counted.
-  meta <- ledgr:::ledgr_json_read_nested(ledgr::ledgr_snapshot_info(snapshot)$meta_json)
+  meta <- ledgr::ledgr_snapshot_info(snapshot)$metadata[[1L]]
   expect_identical(as.integer(meta$quarantined_observation_count), 0L)
 
   seen <- new.env()
@@ -59,9 +60,12 @@ test_that("an off-session bar is sealed and recorded outside the hash, and is ne
     expect_false(any(as.numeric(ledgr::ledgr_results(bt, "equity")$ts_utc) == as.numeric(saturday)))
     expect_true(any(startsWith(utils::capture.output(summary(bt)), "Off-session bars: 1 sealed bar in the snapshot")))
 
-    # The record is outside the hash: removing it leaves verification passing.
+    # A partial removal leaves dangling cells and is malformed.
+    # Removing the complete descriptor still leaves verification passing.
     DBI::dbExecute(con, "DELETE FROM snapshot_observation_quarantine WHERE reason = 'off_session_bar'")
     ledgr:::ledgr_snapshot_verified_reset()
+    expect_error(ledgr:::ledgr_snapshot_validate(snapshot), class = "ledgr_snapshot_observation_invalid")
+    DBI::dbExecute(con, "DELETE FROM snapshot_observation_fields WHERE starts_with(quarantine_id,'off_session_')")
     expect_silent(ledgr:::ledgr_snapshot_validate(snapshot))
     expect_identical(ledgr::ledgr_snapshot_info(snapshot)$off_session_bar_count, 0L)
 
@@ -119,12 +123,11 @@ test_that("off-session and invalid records preserve UTF-8 text in the C locale",
   records <- read_records("C")
   expect_identical(records$reason, c("off_session_bar", "off_session_bar", "ohlc_invalid"))
   expect_identical(records$supplied_instrument_id, c("AAA", "BBB", "BBB"))
-  saved <- lapply(records$original_row_json, yyjsonr::read_json_str)
+  saved <- records$original_row
   expect_identical(lapply(saved, function(row) charToRaw(row$note)), rep(list(charToRaw(cafe)), 3L))
-  expect_identical(saved[[1L]]$score, "Inf")
+  expect_identical(saved[[1L]]$score, Inf)
   expect_identical(saved[[2L]]$score, 1)
   if (!is.null(native_utf8)) {
-    expect_identical(lapply(read_records(native_utf8)$original_row_json, charToRaw),
-      lapply(records$original_row_json, charToRaw))
+    expect_identical(read_records(native_utf8)$original_row, records$original_row)
   }
 })

@@ -565,7 +565,7 @@ ledgr_risk_free_rate_record <- function(x) {
 
 ledgr_risk_free_rate_from_record <- function(x) {
   if (!is.list(x)) {
-    rlang::abort("Stored risk_free_rate must be a JSON object.", class = "ledgr_invalid_metric_context")
+    rlang::abort("Stored risk_free_rate must be a named list.", class = "ledgr_invalid_metric_context")
   }
   ledgr_risk_free_rate(
     annual_rate = x$annual_rate,
@@ -595,7 +595,7 @@ ledgr_calendar_record <- function(x) {
 
 ledgr_calendar_from_record <- function(x) {
   if (!is.list(x)) {
-    rlang::abort("Stored calendar must be a JSON object.", class = "ledgr_invalid_metric_context")
+    rlang::abort("Stored calendar must be a named list.", class = "ledgr_invalid_metric_context")
   }
   ledgr_calendar(
     trading_days_per_year = x$trading_days_per_year,

@@ -25,8 +25,7 @@ Imports:
     digest,
     duckdb (>= 2.0.0),
     rlang,
-    tibble,
-    yyjsonr (>= 0.1.22)
+    tibble
 LinkingTo:
     cpp11
 Suggests: 
