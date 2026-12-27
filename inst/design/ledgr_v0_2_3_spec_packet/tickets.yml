@@ -12083,17 +12083,17 @@ cuts:
       Preserve entitlement and stage order, then use stable parent ID,
       action type and economic terms before fact ID. Keep the per-event
       cash scan. Only explained consequences of the one-time ordering
-      change are admissible. Implementation and proof remain pending.
+      change are admissible. Implemented in WS111. See LDG-3426 for the ordering proof.
     membership_evidence: >-
       Maintainer accepted [Option C](../rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence)
       on 2026-12-22. Separate shared, set and member evidence. Optional set
       provenance may be absent with either uniform or mixed member notes.
       Never manufacture it from member rows. Keep both convenient input
-      shapes and the complete-set omission rule. Implementation pending.
+      shapes and the complete-set omission rule. Implemented in WS111.
     identity: >-
-      Proposed single bump of snapshot rule 5 to 6, fact family and bundle
-      v1 to v2 and store schema 134 to 135. Retire the canonical JSON
-      marker and refresh explicit bindings, schema pins and fingerprint.
+      WS111 bumped snapshot rule 5 to 6, fact family and bundle
+      v1 to v2 and store schema 134 to 135. WS112 retired the canonical JSON
+      marker and refreshed explicit bindings, schema pins and fingerprint.
       Rebuild all ledgr stores. No migration, dual reader, old encoder or
       missing-marker default. Roots change even without facts. Trace fact,
       set and quarantine IDs, links and derived records, snapshot-bound config
@@ -28442,7 +28442,18 @@ tickets:
         3](../contracts.md#contract-verification-release-gates) for changed
         history preparation, all five limits, dispatch and read evidence and
         the staging referral. No inherited exceptions or private rows in git.
-    evidence: []
+    evidence:
+      - >-
+        [Installed comparison](../../../dev/bench/cut57/README.md#installed-snapshot-comparison)
+        complete, gate open. Both tiny noise and loss limits missed.
+        Default W1 peak fell but verified open lost 54 ms. One thread
+        lost 57 ms. The maintainer kept WS113 open for a
+        [focused optimization plan](ws113_optimization.md). No waiver or retry.
+      - >-
+        [Growth and construction](../../../dev/bench/cut57/README.md#growth-and-construction)
+        cover all three exponents and the separate one-thread losses.
+        [H1](../../../dev/bench/cut57/README.md#h1-revision-3) passed all five limits.
+        Staged 11.38% referred to WS9b.
   - id: "LDG-3426"
     title: "Qualify the rebuilt store and retire the pending boundary"
     workstream: 113
@@ -28494,4 +28505,13 @@ tickets:
         Obtain independent close review and maintainer acceptance. Keep the
         final private refresh, cross-version handoff rehearsal and WS3/WS9
         certification at their existing release gates.
-    evidence: []
+    evidence:
+      - >-
+        [Installed qualification](../../../dev/bench/cut57/README.md#ws113-installed-qualification)
+        verified isolation, both DuckDB versions on both systems, archived
+        inputs, exact economic comparisons and the Section 15 exception.
+      - >-
+        [Both package checks](../../../dev/bench/cut57/README.md#package-checks)
+        passed with examples and guides. [Evidence review](ws113_evidence_review.md)
+        passed after corrections. Final reconciliation, independent
+        close review and acceptance depend on LDG-3425.

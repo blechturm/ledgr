@@ -165,7 +165,12 @@ The [manifest](../../../dev/bench/cut57/manifest.md) passed Type 2 review. The m
 [WS111](ws111_close_review.md) switched the package to schema 135,
 snapshot hash rule 6 and fact schema 2. Rebuild previous stores and
 reconstruct saved families from their inputs. [WS112](ws112_close_review.md)
-removed the codec and qualified synthetic companion handoffs. WS113 is open.
+removed the codec and qualified synthetic companion handoffs.
+WS113 passed both package checks, growth and H1. The
+[installed cold comparison](../../../dev/bench/cut57/README.md#installed-snapshot-comparison)
+missed the tiny and default requirements. One-thread losses also need
+maintainer disposition. The maintainer kept Cut 57 open for
+[focused optimization](ws113_optimization.md) before any retry.
 
 ## Start here
 

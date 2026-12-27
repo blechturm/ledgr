@@ -352,3 +352,6 @@ The residual codec, marker, caches, strategy dependency entry and direct
 dependency are deleted. For catalogue verification compare the independently
 specified normalized rows and counts directly, without a second digest.
 See [installed checks](../bench/cut57/README.md#ws112-handoffs).
+The engine fingerprint also changes through three bound availability
+helpers. [H1 key comparison](../bench/cut57/README.md#h1-revision-3)
+verified each engine version and reproduction key independently.

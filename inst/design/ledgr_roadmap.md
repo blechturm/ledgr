@@ -181,8 +181,9 @@ The [investigation](../../dev/spikes/sealed_inputs/README.md) found that
 changing provider evidence can affect simultaneous posting order and
 subsequent decisions. The maintainer accepted [economic ordering](rfc/rfc_native_representation_v0_2_3_synthesis.md#15-corporate-action-ordering)
 and [separate set and member evidence](rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence)
-on 2026-12-22. Implementation is pending. WS11a presentation follows the
-native field switch.
+on 2026-12-22. WS111 and WS112 implemented both and removed the codec.
+[WS113](../../dev/bench/cut57/README.md#installed-snapshot-comparison) has
+open cold-verification gates. WS11a presentation follows Cut 57.
 
 **Maintainer decision, 2026-12-22.** Remove JSON from ordinary research
 data, public R results and execution paths in v0.3.0. Use typed DuckDB

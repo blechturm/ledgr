@@ -1020,6 +1020,8 @@ belong here.
   show warm ratios 0.700 and 0.754 on the two short grids with default
   retention. All four process peaks fell. Retained panel assembly remains
   unmeasured. WS9b retains staged transport at 11.08% of job commit.
+  [Cut 57 H1](../../../dev/bench/cut57/README.md#h1-revision-3) again exceeds
+  the referral line at 499,764,776 bytes, 11.38% of job commit.
   The [representation order](#representation-order) and WS11a stand.
 - **Residual fold time (WS9a with WS3).** Keep this open independently
   of assembly. On the short standalone sweep, the instrumented total
@@ -3929,6 +3931,11 @@ reproduce the run defect. A spike verdict cannot clear this blocker.
      scope. [Revision 2](cut57_design.md) addresses [F1–F4](cut_review_57.md).
      [Focused review](cut_review_57_rereview_1.md) passed. [Base qualification](../../../dev/bench/cut57/README.md)
      passed. The maintainer accepted [manifest review](ws110_design_review.md) and [WS110](ws110_close_review.md).
+     [WS111](ws111_close_review.md) and [WS112](ws112_close_review.md)
+     implemented the switch and removed the codec. [WS113 evidence](../../../dev/bench/cut57/README.md#installed-snapshot-comparison)
+     missed the cold-open gate. The maintainer kept WS113 open for
+     [focused optimization](ws113_optimization.md). Keep WS11a presentation
+     behind Cut 57. No retry or release exception inferred.
 5. Name superseded rules and preserved guarantees explicitly, including
    diagnostic bytes, snapshot verification, promotion equality, seed
    coordinates and identity versions. No silent loss of evidence or change
