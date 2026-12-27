@@ -37,26 +37,25 @@ changed stored records (M6 versions record, M4 generated labels). No new depende
 
 One cut keeps one NEWS entry, one contract amendment pass and one qualification. The work
 splits into mostly disjoint file sets; the shared integration files are listed under
-[Overlap](#overlap-with-native-cut-3-and-cut-56-closed), and each ticket adds only its own
+[Overlap](#overlap-with-native-cut-3-and-cut-56-both-closed), and each ticket adds only its own
 entries there.
 
 | Workstream | Content | Track | Starts | Review point |
 | --- | --- | --- | --- | --- |
 | W11A-A | Summary value, focused reads, retirements, point hint | 1 | after acceptance | Type 1 after T-A3 |
 | W11A-D | Display and help repairs; M1; M4 (T-D4 after T-C2) | 1 | after W11A-A | Type 1 after T-D3 and after T-D4 |
-| W11A-C | Preparation reader; provenance of used packages (M6) | 2 | after acceptance; T-C2 after native cut 3 | Type 1 after T-C1 (with W11A-E) and after T-C2 |
+| W11A-C | Preparation reader; provenance of used packages (M6) | 2 | after acceptance | Type 1 after T-C1 (with W11A-E) and after T-C2 |
 | W11A-E | `time_in_market`, warm-up help | 2 | after acceptance | joint with the first W11A-C review |
 | W11A-B | Comparison and session list | 3 | after acceptance (Cut 56 closed at `be7c1d87`) | Type 1 after T-B2 |
-| W11A-F | Qualification and integration | — | after A to E and native cut 3 | Type 1 cut close |
+| W11A-F | Qualification and integration | — | after A to E | Type 1 cut close |
 
-**Native cut 3 is a prerequisite.** T-C2 starts after it closes, T-D4 follows T-C2, and T-F1
-needs both, so this cut cannot close before native cut 3. Final evidence is taken on the
-integrated tree after it.
+**Native cut 3 (Cut 57) closed at `e2caaa78`.** It removed `yyjsonr` from the package list
+T-C2 replaces and moved the store schema to 135, so T-C2's bump goes to 136. No ticket waits on
+another cut; T-D4 follows T-C2 and T-F1 needs every ticket.
 
 Track 1 is serial because W11A-A and W11A-D both edit `R/backtest-results.R` and
 `R/availability-results.R`. The maintainer chooses the order at acceptance: serial A, B, E,
-T-C1, T-D1 to T-D3, then after native cut 3 T-C2, T-D4, F; or the three tracks with the same
-post-native tail. The tracks share `NAMESPACE`, the condition reference and index,
+T-C1, T-C2, T-D1 to T-D4, F; or the three tracks joining at F. The tracks share `NAMESPACE`, the condition reference and index,
 `test-api-exports.R`, `_pkgdown.yml`, contracts and NEWS. Each ticket adds only its own
 entries there, with its code, and its workstream's close review checks them.
 
@@ -109,7 +108,7 @@ Full scope and acceptance criteria are in [cut_draft.yml](cut_draft.yml).
   evidence refuses with `ledgr_invalid_run`; no definitions and no rows give typed zero rows.
   `provider_version` is the definition's recorded parameter; T-C2 adds `provider_attested`. Run info links to the reader and does not
   load it.
-- **T-C2 Record the packages a run used (M, M6).** After native cut 3. The versions record
+- **T-C2 Record the packages a run used (M, M6).** On Cut 57's record. The versions record
   keeps top-level R and ledgr and adds engine imports and the adapter packages the run's
   definitions attest at registration, with their direct imports. Unattested adapters are
   neither loaded nor recorded. The record describes the registering session, lists the
@@ -137,7 +136,7 @@ Full scope and acceptance criteria are in [cut_draft.yml](cut_draft.yml).
   [walk-forward.R:86-87](../../../../R/walk-forward.R#L86-L87),
   [walk-forward.qmd:131-145](../../../../vignettes/walk-forward.qmd#L131-L145) and the
   calendar prerequisite at [experiment.R:184-188](../../../../R/experiment.R#L184-L188).
-- **T-F1 Qualify (M).** On the integrated tree after native cut 3: matched base-versus-candidate
+- **T-F1 Qualify (M).** On the integrated tree: matched base-versus-candidate
   public calls for identities, fills, equity and selections; query-boundary instrumentation
   with a positive control; handle release; copied answers without TTR; recorded costs;
   gallery replay at 80 and 120 columns; debug-on suite, debug comparison, build, check,
@@ -153,7 +152,7 @@ Full scope and acceptance criteria are in [cut_draft.yml](cut_draft.yml).
 | F4 session list | T-B2 scoped by snapshot hash; mixed-store witness, zero-fold session, damaged header beside readable neighbours |
 | F5 preparation | T-C1 states the full status and row matrix, reads definitions through checked hydration, labels provider version as recorded definition evidence for verified adapters only, owns the run-info link and condition entry |
 | F6 provenance | T-C2 keeps top-level R and ledgr; records engine and attested providers at registration; preparation evidence answers what prepared the exposed attempt; witnesses for each case; one schema bump with classed old-store refusal; after native cut 3 |
-| F7 displays | T-D1 owns the walk-forward lead (many-fold case) and the issue cause at 80 columns; T-D2 projects parameters at print time only, with rules for overlaps, result-name clashes, missing and non-scalar values, and amends contracts.md:1009-1016 |
+| F7 displays | T-D1 owns the walk-forward lead (many-fold case) and the issue cause at 80 columns; T-D2 projects parameters at print time only, with rules for overlaps, result-name clashes, missing and non-scalar values, and amends contracts.md:1012-1020 |
 | F8 labels | T-D4: stable base label per pair, grid-local lengthening only for colliding pairs, all generated routes, grid binding verified; lands under T-C2's schema bump. T-D3 puts `run_id` at the shared boundary for `ledgr_results()` and `as_tibble()` |
 | F9 qualification | T-F1 separates matched base-versus-candidate economics from the debug comparison, instruments the query boundary with a positive control, checks handle release and copied answers, records costs without gating the proof count, adds the pkgdown build |
 | F10 dependencies | Native cut 3 is an explicit prerequisite; W11A-F depends on every workstream; maintainer chooses the order; shared integration points owned per ticket and checked at workstream reviews |
@@ -174,6 +173,19 @@ asked.
 | F10 | One owner per condition (T-A3 `ledgr_invalid_summary_what`, T-C1 `ledgr_run_preparation_unavailable`); disjoint-tracks claim corrected |
 | F11 | T-F1 adds a native-cut-3-only control; exact identity and economics parity against it; values and displays only against the pre-native base |
 | F12 | Generated labels also lengthen when equal to an authored name in the grid; the grid keeps which labels are generated; witness through `ledgr_grid_add_baseline()` |
+
+## Revision 4 · Cut 57 closed and the maintainer's dispositions
+
+Cut 57 (native cut 3) closed at `e2caaa78` and is merged here. The prerequisite is met: no
+ticket waits on another cut, T-C2 builds on Cut 57's package list (`yyjsonr` gone) and bumps
+the store schema from 135 to 136, and T-F1 needs only one base, so F11's separate native-only
+control is no longer needed. Shifted contract and `store-gate.R` line citations were updated.
+
+| Finding | Change |
+| --- | --- |
+| F1 (maintainer, 2026-12-27: reword) | The no-proof gate applies when no `run_completion` row is stored; a stored row with zero refusals is proven, decoded and witnessed separately |
+| F6 (maintainer, 2026-12-27: narrow the promise) | A provider no definition claims is never loaded or recorded; an unattested definition claiming provider parameters may load it during certification, unchanged, and is not recorded; the version check runs on fresh attempts only |
+| F13 | Identities compared exactly and separately; economic tables on shared columns; selections matched by key, fingerprints and test run; the new `run_id`, labels in every stored and public field, and the versions record asserted on their own |
 
 ## Section 7 traceability
 
@@ -204,13 +216,13 @@ Tests follow [tests/README.md](../../../../tests/README.md): extend the nearest 
 | [Completion and valuation](../../../../inst/design/contracts.md#contract-result-completion-and-valuation) | Name `summary(bt, what = "completion")$insufficient_cash_count` and the two first-refusal fields. |
 | Calendar, price basis, availability disclosure, fold evidence, corporate actions | Retarget the retired names (lines 1367, 1405, 1468, 1961, 3470-3526). |
 | [Walk-forward folds](../../../../inst/design/contracts.md#contract-execution-walk-forward-folds) | Comparison join rule and states. Refusals already present. |
-| [Execution identity](../../../../inst/design/contracts.md#contract-execution-identity) | The `candidate_key` correction of synthesis Section 8. Still unapplied: [contracts.md:818-820](../../../../inst/design/contracts.md#L818) says the key includes fold and window-role inputs; Round 3 saw unseeded keys recur in all four folds ([naive_join](evidence/naive_join.txt)). Correct identity help with it. |
+| [Execution identity](../../../../inst/design/contracts.md#contract-execution-identity) | The `candidate_key` correction of synthesis Section 8. Still unapplied: [contracts.md:822-824](../../../../inst/design/contracts.md#L822) says the key includes fold and window-role inputs; Round 3 saw unseeded keys recur in all four folds ([naive_join](evidence/naive_join.txt)). Correct identity help with it. |
 | [Current format](../../../../inst/design/contracts.md#contract-persistence-current-format) | `run_features` reader and its three answers, FAILED without rows is unavailable. Session list reads no linked run. |
 | Sizing (quantity steps) | One sentence: whole-unit steps govern the sizing verbs; risk outputs stay literal. |
 | M1 | `run_id` on every run result table. |
-| [Run provenance](../../../../inst/design/contracts.md#L2963) (M6) | "dependency versions" becomes top-level R and ledgr plus engine and attested providers recorded at registration; preparation evidence answers what prepared an attempt; renv named for environment capture. Schema bump. |
-| Sweep printing ([contracts.md:1009-1016](../../../../inst/design/contracts.md#L1009)) (M4) | Prints project parameters into columns at print time; returned values unchanged. |
-| Condition index ([contracts.md:4380-4383](../../../../inst/design/contracts.md#L4380)) | `ledgr_invalid_summary_what`, `ledgr_run_preparation_unavailable`. |
+| [Run provenance](../../../../inst/design/contracts.md#L2973) (M6) | "dependency versions" becomes top-level R and ledgr plus engine and attested providers recorded at registration; preparation evidence answers what prepared an attempt; renv named for environment capture. Schema bump. |
+| Sweep printing ([contracts.md:1012-1020](../../../../inst/design/contracts.md#L1012)) (M4) | Prints project parameters into columns at print time; returned values unchanged. |
+| Condition index ([contracts.md:4387-4390](../../../../inst/design/contracts.md#L4387)) | `ledgr_invalid_summary_what`, `ledgr_run_preparation_unavailable`. |
 
 ## NEWS (change list)
 
@@ -229,19 +241,20 @@ Synthesis Section 11 bullets 1 to 4 and 6, plus:
 - Run provenance records R, ledgr, the engine's imports and the feature providers the run's
   definitions attest at registration, with their direct imports, and shows the strategy's
   direct requirements beside them. `ledgr_run_preparation()` shows which prepared features
-  each provider attested. Unused adapter packages are neither loaded nor recorded. Use renv
+  each provider attested. A provider a run's definitions never claim is neither loaded nor
+  recorded. Use renv
   or a similar tool to capture an environment.
 
-## Overlap with native cut 3 and Cut 56 (closed)
+## Overlap with native cut 3 and Cut 56 (both closed)
 
 | Workstream | Files | Overlap | Class |
 | --- | --- | --- | --- |
-| A | `R/backtest-results.R`, `R/availability-results.R`, `R/valuation-summary.R`, `R/corporate-action-results.R`, `R/sizing-evidence.R`, `R/condition-reference.R`, `NAMESPACE`, `man/`, tests, 6 vignettes, `_pkgdown.yml` | Proof path via `R/snapshot-source.R`, unchanged here; native cut 3 may change it | Implement independently; revalidate after native 3 |
+| A | `R/backtest-results.R`, `R/availability-results.R`, `R/valuation-summary.R`, `R/corporate-action-results.R`, `R/sizing-evidence.R`, `R/condition-reference.R`, `NAMESPACE`, `man/`, tests, 6 vignettes, `_pkgdown.yml` | Proof path via `R/snapshot-source.R`, unchanged by Cut 57 | Independent |
 | B | `R/walk-forward-inspection.R`, new `R/walk-forward-comparison.R`, new `R/walk-forward-list.R`, end of `ledgr_walk_forward()` in `R/walk-forward.R` | Cut 56 edited `R/walk-forward.R:628-685` and `R/sweep.R`; closed at `be7c1d87` | Independent |
-| C | new `R/run-preparation.R`, `R/run-store.R` help, `R/strategy-provenance.R` (T-C2) | Native cut 3 edits the same package list to drop `yyjsonr` | T-C1 independent; T-C2 after native 3 |
+| C | new `R/run-preparation.R`, `R/run-store.R` help, `R/strategy-provenance.R` (T-C2) | Cut 57 removed `yyjsonr` from the same list (closed) | Independent |
 | D | `R/availability-results.R` print, `R/promotion-context.R`, `R/sweep-review.R`, `R/sweep.R` print section, `R/walk-forward-grid.R`, `R/backtest-results.R` help | `R/sweep.R` print section; Cut 56's region is closed | After A |
 | E | `R/walk-forward-selection.R`, `R/experiment.R`, `R/walk-forward.R` roxygen, one vignette | `R/walk-forward.R` roxygen only | Independent; trivial rebase |
-| F | all | final tree | After A to E; repeat on native 3 tree |
+| F | all | final tree | After A to E |
 
 Shared integration points: `NAMESPACE`, `R/condition-reference.R`, condition index help,
 `tests/testthat/test-api-exports.R`, `_pkgdown.yml`, NEWS, contracts.
@@ -251,7 +264,7 @@ Shared integration points: `NAMESPACE`, `R/condition-reference.R`, condition ind
 Execution identity is unchanged: no execution key, seed, run ID, session ID, config, params
 or grid hash changes. Two stored records change for new writes, under one experiment store
 schema bump owned by T-C2; older stores refuse with `ledgr_store_rebuild_required`
-([store-gate.R:169-171](../../../../R/store-gate.R#L169-L171)). M6 changes the versions record
+([store-gate.R:168-170](../../../../R/store-gate.R#L168-L170)). M6 changes the versions record
 under its own binding; top-level R and ledgr keep their cross-check. M4 changes generated
 labels, which enter the stored grid binding
 ([walk-forward-grid.R:17-21](../../../../R/walk-forward-grid.R#L17-L21)) but not the session

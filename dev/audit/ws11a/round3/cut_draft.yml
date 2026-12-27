@@ -8,10 +8,10 @@ cut:
   name: "Deliver the accepted inspection readers and first-screen displays"
   status: "proposed"
   revision: >-
-    3 on research/ws11a-inspection-ux (release/v0.3.0 at be7c1d87 merged;
-    R/ and tests/ as at f7ec41ef), with maintainer decisions M1-M6 of
-    2026-12-26, the ten findings of review/cut_review_1.md and the open and
-    new findings of review/cut_review_1_rereview_1.md.
+    4 on research/ws11a-inspection-ux with release/v0.3.0 at e2caaa78
+    merged (Cut 57 closed), with maintainer decisions M1-M6 of 2026-12-26,
+    the findings of review/cut_review_1.md and its two re-reviews, and the
+    maintainer's 2026-12-27 dispositions of re-review 2 F1 and F6.
   workstreams: ["W11A-A", "W11A-B", "W11A-C", "W11A-D", "W11A-E", "W11A-F"]
   opening: >-
     Drafted by Claude for the maintainer from the WS11a Round 3 audit
@@ -47,16 +47,14 @@ cut:
     keep their cross-check. (2) T-D4 changes generated candidate labels, which
     enter the stored walk-forward grid binding (R/walk-forward-grid.R:17-21)
     but not the session grid hash (R/walk-forward-identity.R:160-164). Both
-    land under one experiment store schema bump owned by T-C2; older stores
-    refuse with ledgr_store_rebuild_required (R/store-gate.R:169-171).
+    land under one experiment store schema bump (135 to 136) owned by T-C2; older stores
+    refuse with ledgr_store_rebuild_required (R/store-gate.R:168-170).
   sequencing: >-
-    Prerequisite: native cut 3 must close before T-C2 starts; T-D4 follows
-    T-C2; T-F1 needs every ticket, so the cut cannot close before native
-    cut 3. Final acceptance evidence is taken on the integrated tree after
-    native cut 3. Maintainer choice, recorded here at acceptance: serial
-    order A, B, E, C (T-C1), D (T-D1 to T-D3), then after native cut 3 T-C2,
-    T-D4, F; or three tracks (A then D; B; E and C) with the same
-    post-native tail. Tracks share NAMESPACE, R/condition-reference.R, the
+    Native cut 3 (Cut 57) closed at e2caaa78, removing yyjsonr and moving
+    the store schema to 135; no WS11a ticket waits on another cut. T-D4
+    follows T-C2; T-F1 needs every ticket. Maintainer choice, recorded here
+    at acceptance: serial order A, B, E, C, D, F; or three tracks (A then D;
+    B; E and C) joining at F. Tracks share NAMESPACE, R/condition-reference.R, the
     condition index, test-api-exports.R, _pkgdown.yml, contracts.md and
     NEWS: each ticket adds only its own entries there, with its code, and
     the owning workstream's close review checks them before downstream work
@@ -103,7 +101,7 @@ workstreams:
     name: "Qualify the inspection delivery"
     status: "proposed"
     depends_on_workstream: ["W11A-A", "W11A-B", "W11A-C", "W11A-D", "W11A-E"]
-    review: {mode: "Type 1", point: "Before cut close", reason: "Release readiness on the integrated tree after native cut 3."}
+    review: {mode: "Type 1", point: "Before cut close", reason: "Release readiness on the integrated tree."}
 
 tickets:
   - id: "T-A1"
@@ -208,7 +206,7 @@ tickets:
         corporate-action headline above sizing, schedule and calendar lines.
       - >-
         In both prints the cash-refusal count appears exactly once, including
-        zero, with unavailable distinct (contracts.md:3646-3662). A positive
+        zero, with unavailable distinct (contracts.md:3651-3667). A positive
         count names the diagnostics route and prints an executable
         ledgr_run_explain() call carrying the actual instrument ID and decision
         time of the first counted row; evaluating the printed call returns that
@@ -342,7 +340,7 @@ tickets:
       checked parameter hydration (R/run-parameters.R:45-57), never the
       residual config alone. Link it from ledgr_run_info() help and output
       without loading it. Add ledgr_run_preparation_unavailable to the
-      condition reference and index (contracts.md:4380-4383).
+      condition reference and index (contracts.md:4387-4390).
     acceptance:
       - >-
         Matrix. A complete set means one row per definition ID, matching
@@ -385,8 +383,8 @@ tickets:
     effort: "M"
     dependencies: ["T-C1"]
     scope: >-
-      Maintainer decision M6. Starts after native cut 3 closes and builds on
-      the dependency record that cut leaves (native synthesis 3.8, cut 3).
+      Maintainer decision M6. Builds on the dependency record Cut 57 left
+      (R/strategy-provenance.R:35-50 at e2caaa78, yyjsonr removed).
       Replace the fixed package list in ledgr_dependency_versions()
       (R/strategy-provenance.R:35-50). No wholesale environment capture. Bump
       the experiment store schema version once for this record and T-D4's
@@ -395,11 +393,16 @@ tickets:
       - >-
         The versions record keeps top-level R and ledgr, still cross-checked
         against run_provenance (R/run-record.R:166-171), and adds engine (the
-        imports that compute results, as left after native cut 3) and
+        imports that compute results: collapse, duckdb, DBI, digest, tibble) and
         providers: each adapter package that the run's feature definitions
         attest at registration, by the same closure test certification uses
         (R/indicator-ttr.R:1154-1166), with its version and its direct imports'
-        versions. Unattested adapters are neither loaded nor recorded.
+        versions. Unattested adapters are never recorded. A run whose
+        definitions claim no provider never loads that provider's package. A
+        definition that claims provider parameters without attestation may
+        load the package while certification rebuilds it for canonical
+        matching (R/indicator-ttr.R:1160-1167, unchanged); it is still not
+        recorded (maintainer disposition, 2026-12-27).
         Strategy direct requirements are shown from strategy_record and not
         stored again.
       - >-
@@ -410,18 +413,20 @@ tickets:
         record lists (an adapter closure, whatever its certification, such as
         TTR DEMA certified custom), FALSE for a prepared row whose definition
         carries provider parameters without attestation (unverified metadata).
-        Version refusal: every attempt prepares again (registration and each
+        Version refusal: every fresh attempt prepares (registration and each
         non-DONE retry, R/backtest-runner.R:534-545) and certification refuses an
         attested definition whose recorded version differs from the installed
         one (R/indicator-ttr.R:1168-1177), so the prepared rows of the exposed
-        attempt were computed under the recorded version. Help states this;
-        run_features gains no version field.
+        attempt were computed under the recorded version. Reopening a result or
+        finalising committed evidence does not prepare and makes no version
+        check. Help states this; run_features gains no version field.
       - >-
         Witnesses: no adapter feature with TTR installed (TTR not loaded after
         registration, not recorded); a catalogue TTR feature and a TTR DEMA
         feature certified custom (TTR and its direct imports recorded, both
         rows attested); a custom definition with TTR-like params (no provider
-        entry, provider_attested FALSE); a failed preparation (provider
+        entry, provider_attested FALSE, TTR may load during certification);
+        a failed preparation (provider
         recorded, preparation unavailable); a retry after failure (record
         retained, rows from the retry attested, provider_version equal to the
         installed version); reopen on a copy without TTR (groups read, TTR not
@@ -484,7 +489,7 @@ tickets:
       tables, including review $top and $issues (R/sweep-review.R:70-91), keep
       today's columns and values. Replace ledgr_sweep_params_summary and
       ledgr_walk_forward_preview with one display-only renderer for the prints
-      that cannot use columns (grid, promotion). Amend contracts.md:1009-1016.
+      that cannot use columns (grid, promotion). Amend contracts.md:1012-1020.
     acceptance:
       - >-
         Projection rules, each witnessed: strategy and feature names that
@@ -574,7 +579,7 @@ tickets:
       - >-
         Help and the article say runs and windows warm features from earlier
         eligible history and scoring bounds decisions, fills, equity and metrics
-        (contracts.md:443-449). Explicit valuation help names the
+        (contracts.md:445-451). Explicit valuation help names the
         declared-session requirement.
     evidence: []
 
@@ -586,19 +591,23 @@ tickets:
     effort: "M"
     dependencies: ["T-A3", "T-B2", "T-C2", "T-D4", "T-E1"]
     scope: >-
-      Three fresh installations: the pinned pre-native base (the T-A1
-      display and value oracle), a native-cut-3-only control (release after
-      native cut 3, without WS11a) and the candidate (native cut 3 plus
-      WS11a). Evidence under dev/, not tests.
+      Two fresh installations: the pinned base (release/v0.3.0 at the cut's
+      opening commit, after Cut 57; the T-A1 oracle) and the candidate.
+      Evidence under dev/, not tests.
     acceptance:
       - >-
-        Unchanged economics: matched public calls with fixed inputs on the
-        native-only control and the candidate give identical snapshot roots,
-        run IDs, config hashes, session IDs and grid hashes, fills, equity and
-        selections; only the versions record and generated labels in the grid
-        binding differ, as specified. Against the pre-native base, compare
-        values and displays only, since native cut 3 changes snapshot roots and
-        the identities bound to them. Separate from tools/debug-comparison.R,
+        Unchanged economics: matched public calls with fixed inputs on base
+        and candidate. Identities compared exactly and separately: snapshot
+        roots, run IDs, config hashes, session IDs, grid hashes, candidate
+        keys, fingerprints and seeds. Economic tables (fills, equity, trades,
+        returns, metrics) compared in order on the columns both builds share.
+        Selections matched by fold, candidate key, both fingerprints and test
+        run ID, not by label. Intended differences asserted on their own: the
+        new run_id column equals the run's ID (M1); generated labels follow
+        T-D4 wherever they appear (grid members and binding, sweep
+        candidate_id, walk_forward_evaluations and walk_forward_scores
+        candidate_label, reopened selected$candidate_id, comparison label); the
+        versions record follows T-C2. Separate from tools/debug-comparison.R,
         which compares debug off and on.
       - >-
         Read boundary: instrument the query boundary itself (connection opens
@@ -607,9 +616,11 @@ tickets:
         an offline reprint makes no store entry; each focused read stays within
         its boundary; comparison construction and the session list issue no
         extra query; strategy calls are zero on every read; every read releases
-        its handle, shown by renaming the file afterwards. Completion without a
-        counted row makes no snapshot proof and decodes no diagnostic;
-        inapplicable valuation opens no connection. Live and reopened paths
+        its handle, shown by renaming the file afterwards. A run with no stored
+        run_completion row makes no snapshot proof and decodes no diagnostic
+        for completion; a stored row with zero cash refusals is proven and
+        decoded to report 0L and keeps its corruption refusals, witnessed
+        separately; inapplicable valuation opens no connection. Live and reopened paths
         both, against the T-A1 base counts.
       - >-
         Recorded, not gated: cold and repeated time, memory, proofs and rows
