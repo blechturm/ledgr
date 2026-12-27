@@ -1,5 +1,9 @@
 # Diagnostic panel source · independent response and seed author review
 
+Role: record
+Status: accepted
+Authority: Non-binding review evidence. The accepted synthesis governs pending work.
+
 Agent-drafted Type 2 brief, provisional pending joint maintainer acceptance.
 Does this RFC address a supported problem with the right evidence boundary?
 Challenge assumptions and alternatives against source and evidence.

@@ -1,5 +1,10 @@
 # Which diagnostic panel identity may an objective snapshot record?
 
+Role: record
+Status: superseded
+Authority: Non-binding historical proposal.
+Replacement: 2026-12-27 [Accepted synthesis](rfc_diagnostic_panel_source_v0_3_0_synthesis.md).
+
 Type 2 seed, initiation authorized 2026-12-27. Separate decision from the
 [accepted M1 row check](../../../dev/audit/m1/research/proposal.md).
 No change to contracts or implementation yet.

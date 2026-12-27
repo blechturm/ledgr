@@ -1,5 +1,9 @@
 # Diagnostic panel source · maintainer decisions, 2026-12-27
 
+Role: record
+Status: accepted
+Authority: Maintainer decisions for the synthesis. No cut authorization.
+
 The maintainer initiated a separate bounded RFC and accepted the independent
 [Type 2 response](rfc_diagnostic_panel_source_v0_3_0_response.md) at 6c3d02c9.
 Require mandatory agreement of the two direct native fields for synthesis.

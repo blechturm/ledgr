@@ -1,5 +1,9 @@
 # Direct panel agreement for diagnostic thresholds
 
+Role: record
+Status: accepted
+Authority: Binding for the stated pending scope. Current contracts govern shipped behavior.
+
 **Accepted 2026-12-27, implementation pending.** The maintainer accepted
 the agent-drafted briefs, [independent Type 1 PASS](rfc_diagnostic_panel_source_v0_3_0_final_review.md)
 and synthesis at 97a941e0. [Product decisions](rfc_diagnostic_panel_source_v0_3_0_maintainer_decisions.md)
