@@ -14335,6 +14335,12 @@ workstreams:
     depends_on_workstream: 120
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3442, before cut close", reason: "Verify direct agreement, independent sweep comparison and stable valid results."}
+    close_review: >-
+      Independent Type 1 PASS, no findings, ws121_review on d8cf5512..6dd28f18.
+      The reviewer independently verified the baseline reversal on a
+      two-asset sweep, 108 refusals, valid identities, the separate sweep
+      check and Windows qualification. No implementation change requested.
+      Agent-drafted brief and response pending maintainer acceptance.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"

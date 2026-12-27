@@ -75,3 +75,25 @@ suite reported 15,356 passes, zero failures, warnings or skips.
 Examples and vignette code passed. The manual and a second build of
 vignette outputs were excluded by the standard flags. No Linux, Cut 58
 integration or release certification claim.
+
+## Independent Type 1 close review
+
+Agent-drafted brief for ws121_review. Does Cut 60 enforce the accepted
+direct-source agreement with appropriate inputs, coverage and scope?
+Challenge evidence independently. Return NEEDS_TYPE_2 for a design issue.
+
+**PASS, no findings**, d8cf5512..6dd28f18. A separate retained two-asset
+sweep with opposing returns produced two clusters. On the baseline,
+uniform relabeling reversed the eligible candidate on both numeric
+filters and MinTRL status. All six trial and field combinations now
+reject uniform relabeling and a conflicting direct panel with both
+classes. Coherent evidence with another source still constructs and
+fails only against the wrong sweep. All 108 malformed cases refused.
+Live, reopened and user controls agreed. The reviewer verified the
+85-topic and R CMD check logs. This covers Windows only.
+
+Revision 61 at 5d0a114a arrived during qualification. It changes no
+production input or ticket allocation. The constructor owns direct
+agreement once, distinct from filtering against a sweep. See the
+[M1 advisory comparison](https://github.com/blechturm/ledgr/blob/a6da27b7/dev/audit/m1/followup/revision61.md).
+Cut 58 is still separate. No integration or release approval follows.
