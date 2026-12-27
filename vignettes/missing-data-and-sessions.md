@@ -412,6 +412,7 @@ tight_run
 #> Total Return:                      0.14%
 #> Max Drawdown:                      0.00%
 #> Closed Trades:                     0
+#>   Cash refusals (insufficient_cash): 0
 #> Sizing coverage (pooled):          N/A
 #> Final actual invested exposure:    1.68%
 #> Sizing intent coverage:            unavailable (raw quantity targets)
@@ -450,18 +451,19 @@ stale close.
 ``` r
 ledgr_run_explain(tight_run, "BBB") |>
   select(ts_utc, mark_source, mark_age, target_restriction_reason)
-#> # A tibble: 9 x 4
-#>   ts_utc              mark_source   mark_age target_restriction_reason
-#>   <dttm>              <chr>            <int> <chr>
-#> 1 2020-01-13 21:00:00 current_close        0 ""
-#> 2 2020-01-14 21:00:00 current_close        0 ""
-#> 3 2020-01-15 21:00:00 current_close        0 ""
-#> 4 2020-01-16 21:00:00 stale_close          1 ""
-#> 5 2020-01-17 21:00:00 frozen_close         2 "valuation_frozen"
-#> 6 2020-01-21 21:00:00 frozen_close         3 "valuation_frozen"
-#> 7 2020-01-22 21:00:00 current_close        0 ""
-#> 8 2020-01-23 21:00:00 current_close        0 ""
-#> 9 2020-01-24 21:00:00 current_close        0 ""
+#> Decision explanation | 9 rows | 4 columns
+#> # A tibble: 8 x 1
+#>   ts_utc
+#>   <dttm>
+#> 1 2020-01-13 21:00:00
+#> 2 2020-01-14 21:00:00
+#> 3 2020-01-15 21:00:00
+#> 4 2020-01-16 21:00:00
+#> 5 2020-01-17 21:00:00
+#> 6 2020-01-21 21:00:00
+#> 7 2020-01-22 21:00:00
+#> 8 2020-01-23 21:00:00
+#> Use tibble::as_tibble(x) for all rows, intent and reasons.
 ```
 
 If you would rather stop than estimate, say so:
@@ -488,6 +490,7 @@ ledgr_run_completion(refuse_run)
 #>   Performance:       incomplete
 #>   Affected IDs:      BBB
 #>
+#>   Cash refusals (insufficient_cash): 0
 #>   Affected Exposure: 530
 #>   Exposure Basis:    last_accepted_close_gross
 ```
@@ -565,18 +568,19 @@ timestamp to see the full pulse history for `BBB`:
 ``` r
 ledgr_run_explain(loose_run, "BBB") |>
   select(mark_source, mark_age, execution_outcome, execution_reason)
-#> # A tibble: 9 x 4
-#>   mark_source   mark_age execution_outcome execution_reason
-#>   <chr>            <int> <chr>             <chr>
-#> 1 current_close        0 filled            ""
-#> 2 current_close        0 no_action         "no_target_change"
-#> 3 current_close        0 no_action         "no_target_change"
-#> 4 stale_close          1 no_action         "no_target_change"
-#> 5 stale_close          2 no_action         "no_target_change"
-#> 6 stale_close          3 no_action         "no_target_change"
-#> 7 current_close        0 no_action         "no_target_change"
-#> 8 current_close        0 no_action         "no_target_change"
-#> 9 current_close        0 no_action         "no_target_change"
+#> Decision explanation | 9 rows | 4 columns
+#> # A tibble: 8 x 2
+#>   execution_outcome execution_reason
+#>   <chr>             <chr>
+#> 1 filled            ""
+#> 2 no_action         "no_target_change"
+#> 3 no_action         "no_target_change"
+#> 4 no_action         "no_target_change"
+#> 5 no_action         "no_target_change"
+#> 6 no_action         "no_target_change"
+#> 7 no_action         "no_target_change"
+#> 8 no_action         "no_target_change"
+#> Use tibble::as_tibble(x) for all rows, intent and reasons.
 ```
 
 Across the hole `BBB` is carried at a `stale_close` that grows one, two
@@ -609,14 +613,16 @@ trim_run <- ledgr_run(
 ledgr_run_explain(trim_run, "BBB") |>
   select(ts_utc, target_before_risk, execution_reason, resulting_position) |>
   head(5)
-#> # A tibble: 5 x 4
-#>   ts_utc              target_before_risk execution_reason        resulting_position
-#>   <dttm>                           <dbl> <chr>                                <dbl>
-#> 1 2020-01-13 21:00:00                 10 ""                                      10
-#> 2 2020-01-14 21:00:00                 10 "no_target_change"                      10
-#> 3 2020-01-15 21:00:00                  5 "execution_bar_missing"                 10
-#> 4 2020-01-16 21:00:00                 10 "no_target_change"                      10
-#> 5 2020-01-17 21:00:00                 10 "no_target_change"                      10
+#> Decision explanation | 5 rows | 4 columns
+#> # A tibble: 5 x 3
+#>   ts_utc              execution_reason        resulting_position
+#>   <dttm>              <chr>                                <dbl>
+#> 1 2020-01-13 21:00:00 ""                                      10
+#> 2 2020-01-14 21:00:00 "no_target_change"                      10
+#> 3 2020-01-15 21:00:00 "execution_bar_missing"                 10
+#> 4 2020-01-16 21:00:00 "no_target_change"                      10
+#> 5 2020-01-17 21:00:00 "no_target_change"                      10
+#> Use tibble::as_tibble(x) for all rows, intent and reasons.
 ```
 
 The January 15 request meets no `BBB` bar at the January 16 open, so it
@@ -636,6 +642,7 @@ halt_session <- trading_sessions[as.Date(trading_sessions) == halted_day]
 
 ledgr_run_explain(loose_run, "AAA", ts_utc = halt_session) |>
   select(mark_source, target_restricted, target_restriction_reason)
+#> Decision explanation | 1 rows | 3 columns
 #> # A tibble: 1 x 3
 #>   mark_source   target_restricted target_restriction_reason
 #>   <chr>         <lgl>             <chr>

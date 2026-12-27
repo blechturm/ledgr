@@ -73,9 +73,9 @@ Within a due stage ledgr compares entitlement time, parent, subtype,
 effective, knowledge and payment times, amounts and recipient terms,
 then completeness, validation flags and refusal reason. Fact ID breaks
 only remaining ties. Source notes cannot prioritize a credit. The first
-run after rebuilding may differ from earlier versions because a different
-addition order can round cash across a strategy threshold. Inspect the
-first reordered posting and its downstream decisions.
+run after rebuilding may differ from earlier versions because a
+different addition order can round cash across a strategy threshold.
+Inspect the first reordered posting and its downstream decisions.
 
 ## The Adapter
 

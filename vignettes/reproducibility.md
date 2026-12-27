@@ -167,18 +167,18 @@ ledgr_run_info(snapshot, "qty_10")
       Affected IDs:      none recorded
 
     Snapshot:         research_snapshot
-    Snapshot Hash:    cdaadbfa3fbadc0110447aeca24257f96787105f9e37e1e4f3ae9c7ed0b67b98
+    Snapshot Hash:    1fcf398bd5a3cee997cdf0d00037b4e55bb29997c5b14b5e5d91fc8175ccd99b
     Snapshot source:  embedded
     Snapshot evidence:local match
-    Feature Set Hash: de5d1af37415a1f7423cff4e673f917b944231a8767977d28edd092a775c9097
-    Risk Chain Hash:  71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11
-    Config Hash:      be5ff50fb875be9b34f26965b833f3dee603de42d559ba37b0f3418f006b9462
+    Feature Set Hash: d4eabb15b9f3f924d39c0dbc5a190342d4e1c05549dc3d7b8414be75c7471f89
+    Risk Chain Hash:  ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675
+    Config Hash:      b17469761e21b73b21566b92de67d1879998b7ee4ee77e1ccbe165a54ffeafad
     Source Hash:      bacaf6e70817b64d2a9221bc85f88607caed1e47d1da0e4a1bad4f61567f2989
-    Params Hash:      3220f4b13aab31b2d35b6044d9d6e143ac6a8c9de9edd3353936006a683abdb9
+    Params Hash:      bbb0e63fa122c3ce01b8a42a40da32def9faddc075e45130d1d2e1256a3e65f9
     Preflight tier:   tier_1
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      1.730
+    Elapsed Sec:      2.530
 
 ## Extract Stored Strategy Source
 
@@ -197,10 +197,10 @@ print(stored)
     Kind:                function
     Preflight tier:      tier_1
     Source Hash:         bacaf6e70817b64d2a9221bc85f88607caed1e47d1da0e4a1bad4f61567f2989
-    Strategy identity:   e442ed5426ca319ba576b27faa70f09566ffc506f75ee3767177eae62efe6e86
+    Strategy identity:   2b6a8157eb35b9e70bcc3eaf2e2233eec858370f1772b0b221a1ad9bebe23bd0
     Providers:           ledgr::ledgr_selection, ledgr::ledgr_signal_return, ledgr::ledgr_target_quantity
     Direct packages:     none
-    Params Hash:         3220f4b13aab31b2d35b6044d9d6e143ac6a8c9de9edd3353936006a683abdb9
+    Params Hash:         bbb0e63fa122c3ce01b8a42a40da32def9faddc075e45130d1d2e1256a3e65f9
     Hash Verified:       TRUE
     Trust:               FALSE
     Source Available:    TRUE
@@ -565,7 +565,8 @@ repaired <- ledgr_experiment(
 
 You can also define a small helper inside the strategy. Keep scalar
 configuration in `params` and qualify package calls. Parameters must be
-supported native data values. Functions belong in the strategy or its helper list.
+supported native data values. Functions belong in the strategy or its
+helper list.
 
 ``` r
 repaired_strategy <- function(ctx, params) {
@@ -760,11 +761,11 @@ data.frame(
 ```
 
       qty execution_seed final_equity_1_worker final_equity_2_workers n_trades_1_worker
-    1   5      359458135              10018.95               10018.95                56
-    2  10      724846829              10001.72               10001.72                58
+    1   5      717873800              9969.479               9969.479                58
+    2  10       27684298             10073.834              10073.834                55
       n_trades_2_workers
-    1                 56
-    2                 58
+    1                 58
+    2                 55
 
 ``` r
 identical(sweep_1_worker$execution_seed, sweep_2_workers$execution_seed) &&

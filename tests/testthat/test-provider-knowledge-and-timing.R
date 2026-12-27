@@ -358,8 +358,9 @@ test_that("a private split run checks knowledge in the proved source before any 
   cfg$data <- bt$config$data
   cfg$data$snapshot_db_path <- clean$db_path
   with_store(cfg$db_path, function(con) {
-    DBI::dbExecute(con, paste("INSERT INTO snapshot_lifetime VALUES",
-      "(?, 'f', 'AAA', CURRENT_TIMESTAMP, NULL, NULL, 'known_active', NULL, '{}', '{}')"),
+    DBI::dbExecute(con, paste("INSERT INTO snapshot_lifetime",
+      "(snapshot_id, fact_id, instrument_id, effective_from, knowledge_time, assertion, source, knowledge)",
+      "VALUES (?, 'f', 'AAA', CURRENT_TIMESTAMP, NULL, 'known_active', 'test', 'evidenced')"),
       params = list(clean$snapshot_id))
   })
   invoke("live")
@@ -370,8 +371,9 @@ test_that("a private split run checks knowledge in the proved source before any 
   # Warm proof is deliberately retained. The fact guard still runs, even
   # for a matching unfinished request with committed completion evidence.
   with_store(clean$db_path, function(con) {
-    DBI::dbExecute(con, paste("INSERT INTO snapshot_lifetime VALUES",
-      "(?, 'f', 'AAA', CURRENT_TIMESTAMP, NULL, NULL, 'known_active', NULL, '{}', '{}')"),
+    DBI::dbExecute(con, paste("INSERT INTO snapshot_lifetime",
+      "(snapshot_id, fact_id, instrument_id, effective_from, knowledge_time, assertion, source, knowledge)",
+      "VALUES (?, 'f', 'AAA', CURRENT_TIMESTAMP, NULL, 'known_active', 'test', 'evidenced')"),
       params = list(clean$snapshot_id))
   })
   evidence <- function() lapply(c("runs", "run_provenance", "ledger_events", "run_telemetry",

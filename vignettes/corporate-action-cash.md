@@ -116,6 +116,7 @@ summary(research_run)
 #>
 #> Exposure:
 #>   Time in Market:      100.00%
+#>   Cash refusals (insufficient_cash): 0
 #>
 #> Sizing Evidence:
 #>   Decision clock:                    accepted decision mark
@@ -138,6 +139,7 @@ summary(research_run)
 #> Execution Evidence:
 #>   Execution Clock:      bar_native
 #>   Fill Timing:         dense_bar_timestamp
+#>   Quantity steps: whole units (default).
 #>
 #> Completion Evidence:
 #>   Status:           DONE

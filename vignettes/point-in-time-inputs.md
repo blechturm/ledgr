@@ -343,6 +343,7 @@ halt_view |>
   select(moment, target_restricted, target_restriction_reason)
 ```
 
+    Decision explanation | 3 rows | 3 columns
     # A tibble: 3 x 3
       moment                   target_restricted target_restriction_reason
       <chr>                    <lgl>             <chr>
@@ -470,8 +471,8 @@ policy questions.
 
 ### Keep shared evidence once
 
-Give the fact constructor a `source_metadata` data frame with one row per
-build or translation in its scope. For example, use
+Give the fact constructor a `source_metadata` data frame with one row
+per build or translation in its scope. For example, use
 `data.frame(source_metadata_id = "b1", canonical_build_id = "b1")` and
 set `source_metadata_id = "b1"` on the corresponding facts. Every key
 must be used. Keep `source` as the feed name. Use `source_text` for a
@@ -487,9 +488,9 @@ the list form. For a generated calendar specify `source` explicitly with
 evidenced knowledge. A date override inherits omitted evidence fields.
 
 Use `ledgr_facts_history()` to inspect recorded assertions, including
-revisions. Use `ledgr_facts_resolve()` to ask what applied at a particular
-instant given a knowledge cutoff. Inspect the returned evidence and
-linked source records before interpreting the answer.
+revisions. Use `ledgr_facts_resolve()` to ask what applied at a
+particular instant given a knowledge cutoff. Inspect the returned
+evidence and linked source records before interpreting the answer.
 
 ## Cleanup
 

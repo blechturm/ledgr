@@ -239,6 +239,14 @@ test_that("only registered feature scalar consumption changes a stored record on
 test_that("invalid indicator data refuses at the factory output before calculation or publication", {
   s <- native_run_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(s))
+  con <- ledgr:::get_connection(s)
+  tables <- function() lapply(c("runs", "ledger_events", "parameter_owners", "parameter_nodes"),
+    function(tab) DBI::dbGetQuery(con, paste("SELECT * FROM", tab, "ORDER BY ALL")))
+  before <- tables()
+  expect_identical(vapply(before, nrow, 0L), c(0L, 0L, 1L, 1L))
+  expect_identical(before[[3L]]$owner_kind, "snapshot")
+  expect_identical(before[[3L]]$parent_id, s$snapshot_id)
+  expect_identical(before[[3L]]$role, "metadata")
   grid <- ledgr::ledgr_grid_named(one = list(strategy = list()))
   for (mode in c("params", "window", "series")) {
     factory <- function(params) {
@@ -256,10 +264,7 @@ test_that("invalid indicator data refuses at the factory output before calculati
     expect_error(ledgr::ledgr_precompute_features(exp, grid), class = cls)
     expect_error(ledgr::ledgr_sweep(exp, grid, stop_on_error = FALSE), class = cls)
   }
-  con <- ledgr:::get_connection(s)
-  for (tab in c("runs", "ledger_events", "parameter_owners", "parameter_nodes")) {
-    expect_equal(DBI::dbGetQuery(con, paste("SELECT count(*) n FROM", tab))$n, 0, tolerance = 0)
-  }
+  expect_identical(tables(), before)
 })
 
 test_that("precompute keys separate inner order, type and both callback captures before dispatch", {
@@ -327,7 +332,10 @@ test_that("a nonterminal restart keeps its admission and starts again on pulse o
   owners <- function() lapply(c("parameter_owners", "parameter_nodes"),
     function(tab) DBI::dbGetQuery(con, paste("SELECT * FROM", tab, "ORDER BY ALL")))
   before <- owners()
-  expect_identical(sum(before[[1L]]$owner_kind != "run_record"), 3L)
+  metadata <- before[[1L]]$owner_kind == "snapshot"
+  expect_identical(before[[1L]]$role[metadata], "metadata")
+  expect_identical(before[[1L]]$parent_id[metadata], s$snapshot_id)
+  expect_identical(sum(!metadata & before[[1L]]$owner_kind != "run_record"), 3L)
   expect_setequal(before[[1L]]$role[before[[1L]]$owner_kind == "run_record"],
                   c("config", "context", "identity", "versions"))
   expect_identical(ledgr::ledgr_run_info(s, "restart")$params, args)

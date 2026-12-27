@@ -196,18 +196,18 @@ info
       Affected IDs:      none recorded
 
     Snapshot:         store_demo_snapshot
-    Snapshot Hash:    cdaadbfa3fbadc0110447aeca24257f96787105f9e37e1e4f3ae9c7ed0b67b98
+    Snapshot Hash:    1fcf398bd5a3cee997cdf0d00037b4e55bb29997c5b14b5e5d91fc8175ccd99b
     Snapshot source:  embedded
     Snapshot evidence:local match
-    Feature Set Hash: 790156753ee13f87911742cd1a70cfcf05124271e95c0f352b4ca10370601860
-    Risk Chain Hash:  71863d276abfadf01e5451b8feb3ae38690b42c350db22b2740bf990358c0a11
-    Config Hash:      29a1c1f384f4fbad3463d8c24b21166090d1ce03735e38974deba5c2b09989af
+    Feature Set Hash: 1b93b8cc633cc3b37e3bf1950dc1712a9069c8e3b73e3802a9a3e15bb6bd4002
+    Risk Chain Hash:  ce0aa2d6f312a942e4a35c4c5f3244333b5ea9a0723893acaf444cc005cd4675
+    Config Hash:      76d8539a427281d117e974ea17235546ffb2db97ce5e94a1745b0c8159e1a5fe
     Source Hash:      9a45781308ca40a59b51ee10b4a4039f520322cc511b5dfa3e11ba34b5fb5b87
-    Params Hash:      69e7ad01d1e85237d7f1593f9505f7c45d29bb55766b05abe6c067f0324ba47e
+    Params Hash:      1b54b8566d56264f55000da0922cc5eb4d1692b873ec1e272e7a29d1b2b1a4a1
     Preflight tier:   tier_1
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      1.800
+    Elapsed Sec:      2.630
 
 `ledgr_run_info()` is the detailed metadata view. It includes compact
 telemetry, status, identity hashes, and reproducibility tier. The hashes
@@ -620,6 +620,7 @@ why <- ledgr_run_explain(record, "AAA")
 print(why[c("ts_utc", "target_after_risk", "execution_outcome", "execution_reason")])
 ```
 
+    Decision explanation | 4 rows | 4 columns
     # A tibble: 4 x 4
       ts_utc              target_after_risk execution_outcome execution_reason
       <dttm>                          <dbl> <chr>             <chr>
