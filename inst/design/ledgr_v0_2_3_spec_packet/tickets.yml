@@ -12233,7 +12233,8 @@ cuts:
   - id: 59
     name: "Validate ordered panel identities and single-source diagnostic rows"
     cut: "2026-12-27"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-27 by the maintainer after independent WS120 Type 1 PASS, dedicated branch only."
     workstreams: [120]
     accepted: >-
       Maintainer acceptance of the independent cut review and revised
@@ -12261,6 +12262,21 @@ cuts:
       No change to valid panel, objective, candidate, promotion, sweep or run
       identities, stored records, format, API or economics. Existing refusal
       classes apply to inconsistent inputs at their shared entry boundary.
+    closeout: >-
+      The maintainer accepted the agent-drafted brief and [WS120 close
+      review](ws120_close_review.md). Both checks and regression cases
+      are complete. M1 remains open. [Qualification](../../../dev/audit/m1/research/verification.md#qualification)
+      passed on 6ddde56c, with test annotations verified at 5315adb7.
+      Cut 58 and direct-source agreement remain separate. Recheck
+      the integrated candidate before M1 close. No release merge.
+    review_accounting: >-
+      Two independent verdicts over two completed tickets (1.000, measured
+      only). One combined cut review and one Type 1 close invocation.
+      Type 1 added isolated later-row mutations and two regression comments.
+      Type 2 kept mandatory direct metadata outside this cut. No dropped
+      tickets or own-session verdicts. The maintainer accepted the scope,
+      confirmed the allocation and accepted closure. Separate audit and
+      RFC reviews excluded.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14276,13 +14292,14 @@ workstreams:
   - id: 120
     name: "Preserve ordered candidate identity and one diagnostic row source"
     cut: 59
-    status: "review_pending"
+    status: "complete"
     depends_on_workstream: []
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3441, before cut close", reason: "Verify both public boundaries, valid evidence and identity controls."}
     close_review: >-
       Independent Type 1 [PASS](ws120_close_review.md) on d22beb29..f05c0cd5.
-      Added both regression comments during review. Maintainer acceptance pending.
+      Added both regression comments during review. Maintainer accepted
+      the brief, verdict and closure on 2026-12-27.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -29323,7 +29340,7 @@ tickets:
   - id: "LDG-3440"
     title: "Ordered return-panel candidate identity validation"
     workstream: 120
-    status: "review_pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -29350,7 +29367,7 @@ tickets:
   - id: "LDG-3441"
     title: "Single-source diagnostic summary validation"
     workstream: 120
-    status: "review_pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3440"]

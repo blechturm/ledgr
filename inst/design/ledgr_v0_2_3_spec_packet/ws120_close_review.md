@@ -1,8 +1,12 @@
 # WS120 independent close review
 
 Role: record
-Status: under review
-Authority: Independent verification of Cut 59. Maintainer acceptance pending.
+Status: accepted
+Authority: Independent verification of Cut 59. The maintainer accepted
+the brief, review and implementation of LDG-3440 and LDG-3441 on 2026-12-27.
+
+Cut 59 is closed on fix/m1-research-evidence. M1 remains open for the
+separate RFC obligations and integrated reader and documentation checks.
 
 Agent-drafted Type 1 brief. Does Cut 59 satisfy both registered obligations
 with the right controls and no material regression? Design concerns return
