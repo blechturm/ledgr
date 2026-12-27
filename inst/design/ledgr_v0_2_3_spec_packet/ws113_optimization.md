@@ -66,8 +66,7 @@ A component result cannot substitute for an installed gate.
 The maintainer accepted the [ordering review](../../../dev/spikes/verification_order/README.md#independent-review)
 and the [setup and calibration review](../../../dev/spikes/verification_setup/README.md#review).
 The maintainer routed [DuckDB driver work to WS9a](macro_plan.md#duckdb-driver-setup).
-The original attempts remain on record. Their disposition is pending.
-No fresh window or exception has been authorized.
+The original attempts remain on record. See the [subsequent decision](#attempt-2-authorization).
 Keep both rejected ordering forks out. Retain the current connection
 lifecycle and guards. The simple direct driver failed the held writable
 control even with the installed join handler. Equivalent construction
@@ -130,3 +129,23 @@ clears the cursor before registering a temporary relation on the source.
 Multiple blocks keep the private encoder. No new cache, format, dependency,
 identity or strategy change. Keep the mixed-store allocation and reader
 investigation in item 3 open alongside the remaining cost work.
+
+## Attempt 2 authorization
+
+The maintainer retained [attempt 1](../../../dev/bench/cut57/README.md#installed-snapshot-comparison)
+under both original labels. Calibration exceeded 5 ms on both tiny cells.
+Installed tiny changes of +45.1 and +64.5 ms remain inconclusive and
+above budget. Default W1 missed the saving requirement (+54.0 ms despite
+lower peak). The one-thread loss (+56.8 ms) remains on record. The 800k
+fact observation (+508.2 ms) remains report-only. No exception granted.
+
+The setup correction at `5359b7d3` changes the product under test.
+Authorize one fresh full `calibration` on the quiet registered host with
+`be7c1d87` against itself. Stop and report if invalid or either tiny
+median absolute paired difference exceeds 5 ms. Only if it passes,
+authorize one full `installed` comparison of that baseline against
+`5359b7d3`. Keep the same inputs, eleven cells, 12 alternating pairs,
+[limits and controls](../../../dev/bench/timing/protocols/cut57-snapshot/protocol.md).
+Return any miss, inconclusive result or one-thread loss to the maintainer.
+No trimming, pooling across attempts, further retry or other gate runs.
+WS113 stays open pending evidence and independent review.

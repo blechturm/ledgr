@@ -8,7 +8,23 @@ source(file.path(harness, "host.R"))
 source(file.path(harness, "protocol.R"))
 source(file.path(harness, "check.R"))
 
+pins <- c("attempt-1" = "e9b46a706d289c61f5067b06dd21232bb70d761f",
+          "attempt-2" = "5359b7d3835464ae1ef80021042ea2cb7c10688e")
+attempt <- basename(normalizePath(args[[1L]], winslash = "/"))
+stopifnot(attempt %in% names(pins))
+if (attempt == "attempt-1") {
+  # Only the registration text changed. The shared checker verifies the
+  # archived text against the harness commit and matches the live inputs.
+  archived <- file.path(tempfile(), basename(protocol))
+  stopifnot(dir.create(archived, recursive = TRUE),
+            all(file.copy(file.path(protocol, setdiff(timing_protocol_files, "protocol.md")), archived)),
+            file.copy(file.path(args[[1L]], "protocol", "protocol.md"), archived))
+  protocol <- archived
+}
 checked <- function(dir, aa) {
+  session <- timing_read_kv(file.path(dir, "session.csv"))
+  stopifnot(identical(paste0("attempt-", session$attempt), attempt),
+            identical(session$label, if (aa) "calibration" else "installed"))
   res <- timing_check(protocol, dir, aa = aa,
                       repo = normalizePath(file.path(harness, "..", "..", "..")))
   if (!isTRUE(res$ok)) stop("Shared timing checker refused the record")
@@ -25,7 +41,8 @@ r <- checked(args[[1L]], aa = aa)
 matrix <- read.csv(file.path(protocol, "matrix.csv"))
 stopifnot(setequal(matrix$cell, unique(r$cell)), nrow(r) == 264L,
           identical(unique(r$ledgr_commit[r$arm == "base"]), "be7c1d873846ff886f0a34719b5d038ce62e952c"),
-          aa || identical(unique(r$ledgr_commit[r$arm == "candidate"]), "e9b46a706d289c61f5067b06dd21232bb70d761f"))
+          identical(unique(r$ledgr_commit[r$arm == "candidate"]),
+                    if (aa) unique(r$ledgr_commit[r$arm == "base"]) else pins[[attempt]]))
 d <- paired(r)
 calibration <- if (aa) r else checked(args[[3L]], aa = TRUE)
 if (!aa) {

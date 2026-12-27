@@ -3,9 +3,15 @@
 Use the shared runner with this committed protocol on the registered
 Windows host (High performance, 0xFFFF, release debug off). All eleven
 cells, 12 alternating fresh-process pairs per cell in each window.
-First calibration (A/A) on be7c1d873846ff886f0a34719b5d038ce62e952c,
+Attempt 1 used calibration (A/A) on be7c1d873846ff886f0a34719b5d038ce62e952c,
 then that baseline against e9b46a706d289c61f5067b06dd21232bb70d761f
 (schema 134 / rule 5 versus schema 135 / rule 6). No overlays.
+Attempt 2 retains that baseline for both A/A arms and the installed base.
+Use 5359b7d3835464ae1ef80021042ea2cb7c10688e for the installed candidate
+only after a valid full calibration with both tiny noise values at most
+5 ms. Same labels, stores, rules and limits. See the maintainer decision
+in inst/design/ledgr_v0_2_3_spec_packet/ws113_optimization.md under
+"Attempt 2 authorization". No further retries or exceptions.
 Retain all records. Use dev/bench/cut57/check-pairs.R after
 each window. Shared ratio bounds check validity only. Preserve every
 miss or inconclusive result for maintainer disposition.

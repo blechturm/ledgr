@@ -28474,7 +28474,9 @@ tickets:
         REVISE then PASS. Added the held-driver join control and
         clarified calibration limits. The maintainer accepted the review
         framing and routed [driver setup to WS9a](macro_plan.md#duckdb-driver-setup).
-        No gate decision or retry authorization.
+        The maintainer preserved both first attempts and authorized
+        [one calibration and a conditional installed comparison](ws113_optimization.md#attempt-2-authorization)
+        for the corrected build. No waiver.
       - >-
         [Growth and construction](../../../dev/bench/cut57/README.md#growth-and-construction)
         cover all three exponents and the separate one-thread losses.
