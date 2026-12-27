@@ -9,7 +9,9 @@
 #'   `ledgr_walk_forward_results` list. Reopened sessions do not rehydrate live
 #'   backtest objects in `test_runs`; that field contains linked test `run_id`
 #'   strings. The reopened object includes the same programmatic `degradation`
-#'   table fields used by print. `selection_metric` names the recorded
+#'   table fields used by print and the same `candidate_comparison` as the
+#'   live result ([print.ledgr_candidate_comparison()]), built from the rows
+#'   the reader already holds. `selection_metric` names the recorded
 #'   criterion, or is `NA_character_` when absent. Use
 #'   [ledgr_walk_forward_grid()] to inspect all admitted settings.
 #'   `ledgr_walk_forward_scores()` and
@@ -79,7 +81,10 @@ ledgr_walk_forward_open <- function(snapshot, session_id) {
         !is.na(data$folds$test_run_id) &
           nzchar(as.character(data$folds$test_run_id)) &
           as.character(data$folds$status) %in% c("DONE", "PARTIAL")
-      ]))
+      ])),
+      candidate_comparison = ledgr_walk_forward_candidate_comparison(
+        data$folds, data$evaluations, data$scores, data$meta$selection_metric %||% NULL
+      )
     ),
     class = c("ledgr_walk_forward_results", "list")
   )

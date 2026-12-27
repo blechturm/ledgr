@@ -477,6 +477,28 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   independently of metrics. Refuse inconsistent links with
   `ledgr_walk_forward_evidence_invalid`. Failed invocations may have only
   training scores and an intended run ID. Never extract a failed fold.
+- Candidate comparison (Cut 58, LDG-3430). Live and reopened results carry
+  `candidate_comparison`, a `ledgr_candidate_comparison` tibble projected
+  from the fold, evaluation and score rows the result already holds, after
+  the strict-read checks, with no further read and no grid payload. It has
+  one row per recorded training evaluation per fold at the session's
+  selection metric, ordered by fold and candidate key; without a recorded
+  criterion every row stays, with missing scores in state
+  `missing_criterion`. Train joins test within the fold by the fold's
+  selected training key, never by label, grid position or another window's
+  key. Only the selected row carries test values and `test_run_id`.
+  `source_fold_seq` names the training fold behind a selection, for a
+  previous selection the latest earlier one, whose `selection_score` is
+  missing with state `previous`. Each score has a state from its status,
+  completion evidence and value: `observed` (zero included), `undefined`,
+  `incomplete`, `withheld` (annualized return in training; annualized
+  return, volatility and Sharpe ratio in a test window), `failed`,
+  `missing_score`, `no_test`, `missing_criterion` or `unknown` where the
+  evidence cannot separate them. Every row carries its criterion, fold
+  bounds, opening policy, `fold_status` and both roles' valuation flags, so
+  a filtered or truncated view keeps them. The print states criterion,
+  bounds, opening policy, tie rule and return base, counts every row it
+  receives before display truncation and compounds no window returns.
 - No selection (Cut 10, LDG-2974). `ledgr_walk_forward(no_selection = )`
   decides what a fold does when no training candidate has a finite, `DONE`
   selection metric. Under the default `"previous"` the fold runs its test
