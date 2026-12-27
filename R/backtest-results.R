@@ -1380,7 +1380,11 @@ ledgr_print_warmup_diagnostics <- function(diagnostics, max_rows = 5L) {
 #' @return A tibble with the requested result table.
 #' @details
 #' See [ledgr_results()] for the columns and verification requirements.
-#' Join `"reconciliation"` to `"diagnostics"` by `c("run_id", "diagnostic_seq")`.
+#' `c("run_id", "diagnostic_seq")` joins a `"reconciliation"` row to its own
+#' reconciliation marker in `"diagnostics"`, not to decisions or executions.
+#' For the cash at a decision, match the reconciliation `ts_utc` to the
+#' decision time: an explanation's `ts_utc` or an execution row's
+#' `decision_ts_utc`.
 #'
 #' `what = "fills"` returns execution fill rows, including opening and closing
 #' actions. Fill rows include execution `side`, absolute `qty`, `price`, `fee`,
@@ -1539,8 +1543,12 @@ as_tibble.ledgr_backtest <- function(x, what = "equity", ...) {
 #' reconciliation marker has `NULL` detail. Read `what = "reconciliation"`
 #' for the six recorded cash and gross exposure amounts and their basis.
 #' The rows follow diagnostic sequence and omit pulses with no reconciliation.
-#' Join the two tables by `c("run_id", "diagnostic_seq")`. These quantities
-#' describe affordability and exposure. Use the ledger for posted effects.
+#' `c("run_id", "diagnostic_seq")` joins each row to its reconciliation
+#' marker in the diagnostics, not to a decision or execution row. For the
+#' cash at a decision, match the reconciliation `ts_utc` to the decision
+#' time: an explanation's `ts_utc` or an execution row's `decision_ts_utc`.
+#' These quantities describe affordability and exposure. Use the ledger for
+#' posted effects.
 #' Both reads and [ledgr_run_explain()]
 #' require the verified snapshot even for one decision. The ledger, equity,
 #' returns and [ledgr_compute_metrics()] use stored run evidence alone.

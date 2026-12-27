@@ -63,8 +63,12 @@ of records. \code{NULL} means absent, \code{list()} explicitly empty. Each
 reconciliation marker has \code{NULL} detail. Read \code{what = "reconciliation"}
 for the six recorded cash and gross exposure amounts and their basis.
 The rows follow diagnostic sequence and omit pulses with no reconciliation.
-Join the two tables by \code{c("run_id", "diagnostic_seq")}. These quantities
-describe affordability and exposure. Use the ledger for posted effects.
+\code{c("run_id", "diagnostic_seq")} joins each row to its reconciliation
+marker in the diagnostics, not to a decision or execution row. For the
+cash at a decision, match the reconciliation \code{ts_utc} to the decision
+time: an explanation's \code{ts_utc} or an execution row's \code{decision_ts_utc}.
+These quantities describe affordability and exposure. Use the ledger for
+posted effects.
 Both reads and \code{\link[=ledgr_run_explain]{ledgr_run_explain()}}
 require the verified snapshot even for one decision. The ledger, equity,
 returns and \code{\link[=ledgr_compute_metrics]{ledgr_compute_metrics()}} use stored run evidence alone.

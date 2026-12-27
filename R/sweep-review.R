@@ -107,7 +107,7 @@ print.ledgr_sweep_review <- function(x, ...) {
   }
   cat("\n")
   cat("Top candidates:\n")
-  print(x$top, ...)
+  print(ledgr_sweep_review_top_display(x), ...)
   cat("\n")
   ledgr_sweep_review_print_issues(x$issues)
   invisible(x)
@@ -231,9 +231,9 @@ ledgr_sweep_review_parameter_view <- function(x) {
   if (!"params" %in% names(x)) {
     return(x)
   }
-  strategy <- vapply(x$params, ledgr_sweep_params_summary, character(1))
+  strategy <- vapply(x$params, ledgr_sweep_review_settings_value, character(1))
   feature <- if ("feature_params" %in% names(x)) {
-    vapply(x$feature_params, ledgr_sweep_params_summary, character(1))
+    vapply(x$feature_params, ledgr_sweep_review_settings_value, character(1))
   } else {
     rep("{}", nrow(x))
   }
@@ -243,6 +243,55 @@ ledgr_sweep_review_parameter_view <- function(x) {
   x$feature_params <- feature
   front <- c("rank", "strategy_params", "feature_params", "candidate_id")
   x[, c(intersect(front, names(x)), setdiff(names(x), front)), drop = FALSE]
+}
+
+# The text of the returned `strategy_params` and `feature_params` columns of
+# review `top` and `issues`. These are values, kept unchanged by the cut 58
+# display work (LDG-3435); prints use ledgr_param_columns() and
+# ledgr_settings_text() instead.
+ledgr_sweep_review_settings_value <- function(params, max_bytes = 56L) {
+  if (!is.list(params) || is.data.frame(params)) {
+    return("<invalid; use ledgr_candidate()>")
+  }
+  if (length(params) == 0L) {
+    return("{}")
+  }
+  # Only inspect a few fields. Never render a vector or recurse into a list.
+  preview <- function(key) {
+    value <- params[[key]]
+    if (is.null(value)) return("NULL")
+    if (is.list(value) || length(value) != 1L || is.object(value)) {
+      return(sprintf("<%s[%d]>", class(value)[1L], length(value)))
+    }
+    if (is.character(value)) return(encodeString(substr(value, 1L, max_bytes + 1L), quote = '"'))
+    as.character(value)
+  }
+  if (length(params) > 5L) return("<truncated; use ledgr_candidate()>")
+  keys <- names(params)
+  text <- paste(paste0(substr(keys, 1L, max_bytes + 1L), "=", vapply(keys, preview, "")), collapse = ", ")
+  if (nchar(text, type = "bytes") <= max_bytes) {
+    return(text)
+  }
+  "<truncated; use ledgr_candidate()>"
+}
+
+# The review print projects the top candidates' parameters into columns from
+# the full records in `ranked`, matched by candidate ID. Without them, the
+# returned table prints as it is.
+ledgr_sweep_review_top_display <- function(x) {
+  top <- x$top
+  ranked <- x$ranked
+  if (!is.data.frame(top) || !nrow(top) || !"candidate_id" %in% names(top) || !is.data.frame(ranked) ||
+      !all(c("candidate_id", "params") %in% names(ranked))) {
+    return(top)
+  }
+  at <- match(as.character(top$candidate_id), as.character(ranked$candidate_id))
+  if (anyNA(at)) return(top)
+  feature <- if ("feature_params" %in% names(ranked)) ranked$feature_params[at]
+  columns <- ledgr_param_columns(ranked$params[at], feature, reserved = union(names(top), names(ranked)))
+  rest <- as.list(top)[setdiff(names(top), c("strategy_params", "feature_params"))]
+  front <- intersect("rank", names(rest))
+  tibble::as_tibble(c(rest[front], columns, rest[setdiff(names(rest), front)]))
 }
 
 ledgr_sweep_review_top_cols <- function() {

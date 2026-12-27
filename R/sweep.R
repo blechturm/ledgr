@@ -924,8 +924,8 @@ print.ledgr_sweep_candidate <- function(x, ...) {
 
   cat("ledgr_sweep_candidate\n")
   cat("=====================\n")
-  cat("Strategy params:  ", ledgr_sweep_params_summary(x$params), "\n", sep = "")
-  cat("Feature params:   ", ledgr_sweep_params_summary(x$feature_params %||% list()), "\n", sep = "")
+  cat("Strategy params:  ", ledgr_settings_text(x$params), "\n", sep = "")
+  cat("Feature params:   ", ledgr_settings_text(x$feature_params %||% list()), "\n", sep = "")
   cat("Candidate ID:     ", x$candidate_id, "\n", sep = "")
   cat("Status:           ", x$status %||% NA_character_, "\n", sep = "")
   cat("Execution seed:   ", seed, "\n", sep = "")
@@ -964,12 +964,14 @@ print.ledgr_sweep_results <- function(x, ...) {
   } else {
     "Saved artifact: not saved."
   }
+  # One column per strategy and feature parameter, projected at print time
+  # before candidate_id; the rows keep their record columns.
   display <- x
-  display$strategy_params <- vapply(display$params, ledgr_sweep_params_summary, character(1))
-  display$feature_params <- vapply(display$feature_params, ledgr_sweep_params_summary, character(1))
+  settings <- ledgr_param_columns(x$params, x$feature_params, reserved = names(x))
+  for (name in names(settings)) display[[name]] <- settings[[name]]
   attr(display, "ledgr_complete_names") <- names(display)
   visible <- c(
-    "strategy_params", "feature_params", "candidate_id", "candidate_row", "status", "sharpe_ratio", "total_return",
+    names(settings), "candidate_id", "candidate_row", "status", "sharpe_ratio", "total_return",
     "max_drawdown", "n_trades", "execution_seed"
   )
   # Freeze and assumed-terminal flags travel beside the ranking columns
@@ -1016,32 +1018,6 @@ print.ledgr_sweep_results <- function(x, ...) {
     ...,
     wrap_footer = TRUE
   )
-}
-
-ledgr_sweep_params_summary <- function(params, max_bytes = 56L) {
-  if (!is.list(params) || is.data.frame(params)) {
-    return("<invalid; use ledgr_candidate()>")
-  }
-  if (length(params) == 0L) {
-    return("{}")
-  }
-  # Only inspect a few fields. Never render a vector or recurse into a list.
-  preview <- function(key) {
-    value <- params[[key]]
-    if (is.null(value)) return("NULL")
-    if (is.list(value) || length(value) != 1L || is.object(value)) {
-      return(sprintf("<%s[%d]>", class(value)[1L], length(value)))
-    }
-    if (is.character(value)) return(encodeString(substr(value, 1L, max_bytes + 1L), quote = '"'))
-    as.character(value)
-  }
-  if (length(params) > 5L) return("<truncated; use ledgr_candidate()>")
-  keys <- names(params)
-  text <- paste(paste0(substr(keys, 1L, max_bytes + 1L), "=", vapply(keys, preview, "")), collapse = ", ")
-  if (nchar(text, type = "bytes") <= max_bytes) {
-    return(text)
-  }
-  "<truncated; use ledgr_candidate()>"
 }
 
 ledgr_candidate_row_index <- function(view, which) {

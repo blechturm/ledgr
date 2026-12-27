@@ -159,7 +159,7 @@ candidate <- ledgr_candidate(
 candidate
 #> ledgr_sweep_candidate
 #> =====================
-#> Strategy params:  {"qty":5.0,"threshold":0.01}
+#> Strategy params:  {qty=5, threshold=0.01}
 #> Feature params:   {}
 #> Candidate ID:     strategy_7ccbbefd14d1
 #> Status:           DONE

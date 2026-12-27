@@ -145,6 +145,7 @@ exp
     Opening:     cash=10000, positions=0
     Costs:       supplied; ledgr cost model: zero cost (hash 682084b5d870)
     Quantity steps: whole units (default).
+    Steps govern the sizing verbs; raw and risk targets stay literal.
     Clock:       bar_native
     Price basis: <undeclared>
     Metrics:     US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
@@ -376,26 +377,26 @@ sweep <- ledgr_sweep(
 sweep
 ```
 
-    # ledgr sweep -- sweep_8634313da96014f5
-    # A tibble: 16 x 10
-       strategy_params        feature_params    candidate_id candidate_row status sharpe_ratio
-       <chr>                  <chr>             <chr>                <int> <chr>         <dbl>
-     1 qty=5, threshold=0     fast_n=5, slow_n~ feature_7e8~             1 DONE          0.546
-     2 qty=10, threshold=0    fast_n=5, slow_n~ feature_7e8~             2 DONE          0.551
-     3 qty=5, threshold=0.01  fast_n=5, slow_n~ feature_7e8~             3 DONE          3.08
-     4 qty=10, threshold=0.01 fast_n=5, slow_n~ feature_7e8~             4 DONE          3.08
-     5 qty=5, threshold=0     fast_n=10, slow_~ feature_b6e~             5 DONE          1.80
-     6 qty=10, threshold=0    fast_n=10, slow_~ feature_b6e~             6 DONE          1.81
-     7 qty=5, threshold=0.01  fast_n=10, slow_~ feature_b6e~             7 DONE          2.06
-     8 qty=10, threshold=0.01 fast_n=10, slow_~ feature_b6e~             8 DONE          2.06
-     9 qty=5, threshold=0     fast_n=5, slow_n~ feature_78d~             9 DONE          1.38
-    10 qty=10, threshold=0    fast_n=5, slow_n~ feature_78d~            10 DONE          1.39
-    11 qty=5, threshold=0.01  fast_n=5, slow_n~ feature_78d~            11 DONE          2.13
-    12 qty=10, threshold=0.01 fast_n=5, slow_n~ feature_78d~            12 DONE          2.13
-    13 qty=5, threshold=0     fast_n=10, slow_~ feature_62a~            13 DONE          1.34
-    14 qty=10, threshold=0    fast_n=10, slow_~ feature_62a~            14 DONE          1.35
-    15 qty=5, threshold=0.01  fast_n=10, slow_~ feature_62a~            15 DONE          1.30
-    16 qty=10, threshold=0.01 fast_n=10, slow_~ feature_62a~            16 DONE          1.31
+    # ledgr sweep -- sweep_8233594e72858c3e
+    # A tibble: 16 x 12
+         qty threshold fast_n slow_n candidate_id            candidate_row status sharpe_ratio
+       <dbl>     <dbl>  <int>  <int> <chr>                           <int> <chr>         <dbl>
+     1     5      0         5     20 feature_7e8c4bf8ad33/s~             1 DONE          0.546
+     2    10      0         5     20 feature_7e8c4bf8ad33/s~             2 DONE          0.551
+     3     5      0.01      5     20 feature_7e8c4bf8ad33/s~             3 DONE          3.08
+     4    10      0.01      5     20 feature_7e8c4bf8ad33/s~             4 DONE          3.08
+     5     5      0        10     20 feature_b6ef5f5a1627/s~             5 DONE          1.80
+     6    10      0        10     20 feature_b6ef5f5a1627/s~             6 DONE          1.81
+     7     5      0.01     10     20 feature_b6ef5f5a1627/s~             7 DONE          2.06
+     8    10      0.01     10     20 feature_b6ef5f5a1627/s~             8 DONE          2.06
+     9     5      0         5     40 feature_78de2ce4cf6a/s~             9 DONE          1.38
+    10    10      0         5     40 feature_78de2ce4cf6a/s~            10 DONE          1.39
+    11     5      0.01      5     40 feature_78de2ce4cf6a/s~            11 DONE          2.13
+    12    10      0.01      5     40 feature_78de2ce4cf6a/s~            12 DONE          2.13
+    13     5      0        10     40 feature_62a665e881f0/s~            13 DONE          1.34
+    14    10      0        10     40 feature_62a665e881f0/s~            14 DONE          1.35
+    15     5      0.01     10     40 feature_62a665e881f0/s~            15 DONE          1.30
+    16    10      0.01     10     40 feature_62a665e881f0/s~            16 DONE          1.31
     # i 4 more variables: total_return <chr>, max_drawdown <chr>, n_trades <int>,
     #   execution_seed <int>
 
@@ -406,20 +407,21 @@ sweep
     # i Cost model hash: 682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
     # i Metric context hash: 1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
     # i Quantity steps: whole units (default).
+    # i Steps govern the sizing verbs; raw and risk targets stay literal.
     # i Saved artifact: not saved.
     # i Review before saving or sharing. Private strategy source, signals, reachable helpers,
     #   settings and literals travel with the file.
     # i Rows are printed in their current table order; rank or arrange explicitly before
     #   selecting candidates.
-    # i Hidden columns (37): completion_evidence_available, completion_status,
+    # i Hidden columns (38): completion_evidence_available, completion_status,
     #   requested_start_utc, requested_end_utc, achieved_start_utc, achieved_end_utc,
     #   stop_reason, last_fully_valued_ts_utc, last_executed_ts_utc, complete_performance,
     #   affected_instrument_ids, affected_exposure, affected_exposure_ts_utc,
     #   affected_exposure_basis, assumptions_available, valuation_state,
     #   frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value,
     #   assumed_terminal_outcomes, final_equity, annualized_return, volatility, win_rate,
-    #   avg_trade, time_in_market, error_class, error_msg, params, warnings, diagnostics,
-    #   feature_fingerprints, risk_chain_hash, provenance, t_engine, t_results,
+    #   avg_trade, time_in_market, error_class, error_msg, params, feature_params, warnings,
+    #   diagnostics, feature_fingerprints, risk_chain_hash, provenance, t_engine, t_results,
     #   t_fills_extract
 
 ``` r
@@ -951,6 +953,7 @@ summary(promoted_run)
       Execution Clock:      bar_native
       Fill Timing:         dense_bar_timestamp
       Quantity steps: whole units (default).
+      Steps govern the sizing verbs; raw and risk targets stay literal.
 
     Completion Evidence:
       Status:           DONE

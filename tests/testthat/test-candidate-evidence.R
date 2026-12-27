@@ -102,7 +102,7 @@ test_that("candidate extraction retains complete params, typed seeds and compact
   expect_identical(key$seed$execution_seed, seeded$execution_seed[[1]])
 })
 
-test_that("crossed feature and strategy namespaces survive promotion and parameter summaries lead printing", {
+test_that("crossed feature and strategy namespaces survive promotion and parameter columns lead printing", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12, 14))),
     db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
@@ -120,10 +120,9 @@ test_that("crossed feature and strategy namespaces survive promotion and paramet
     expect_identical(candidate$params, list(qty = 3L))
     expect_identical(candidate$feature_params, list(n = 2L))
     expect_length(candidate$feature_fingerprints, 1L)
-    text <- paste(capture.output(print(surface)), collapse = "\n")
-    expect_lt(regexpr("strategy", text)[[1]], regexpr("candidate_id", text)[[1]])
-    expect_match(text, "qty", fixed = TRUE)
-    expect_lt(regexpr("feature_params", text)[[1]], regexpr("candidate_id", text)[[1]])
+    # One column per strategy and feature parameter precedes candidate_id.
+    lines <- capture.output(print(surface))
+    expect_match(lines[grep("candidate_id", lines)[[1L]]], "^ +qty +n +candidate_id ")
   }
   run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(reopened, 1L), run_id = "namespace-promoted")
   on.exit(close(run), add = TRUE)
@@ -131,6 +130,88 @@ test_that("crossed feature and strategy namespaces survive promotion and paramet
   expect_identical(run$config$params, list(qty = 3L))
   # SMA(2) is ready on day 2; three shares buy at 12 and mark at 14.
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1006)
+})
+
+test_that("sweep and review prints project parameters into columns while rows keep their values", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12, 14))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (is.na(ctx$average[["AAA"]]) || is.null(params$qty)) ctx$flat() else c(AAA = params$qty)
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  features = ledgr::ledgr_feature_map(average = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))))
+  # `n` names a strategy and a feature parameter, `status` is a result column,
+  # `qty` is absent from one candidate and `weights` is not a scalar.
+  grid <- ledgr::ledgr_grid_named(
+    a = list(strategy = list(n = 1L, status = "fast", qty = 1), feature = list(n = 2L)),
+    b = list(strategy = list(n = 2L, status = "slow"), feature = list(n = 3L)),
+    c = list(strategy = list(n = 3L, status = "slow", qty = 2, weights = c(0.5, 0.5)), feature = list(n = 2L)))
+  sweep <- ledgr::ledgr_sweep(exp, grid)
+  # Records keep their names in sorted order.
+  columns <- ledgr:::ledgr_param_columns(sweep$params, sweep$feature_params, reserved = names(sweep))
+  expect_identical(columns, list(strategy_n = 1:3, qty = c(1, NA, 2), strategy_status = c("fast", "slow", "slow"),
+    weights = c(NA, NA, "<numeric[2]>"), feature_n = c(2L, 3L, 2L)))
+  withr::local_options(width = 200)
+  lines <- capture.output(print(sweep))
+  expect_match(lines[[3L]], "^ +strategy_n +qty strategy_status weights +feature_n candidate_id ")
+  expect_match(lines[[5L]], "^1 +1 +1 fast +<NA> +2 a ")
+  expect_match(lines[[7L]], "^3 +3 +2 slow +<numeric\\[2\\]> +2 c ")
+  # The rows and the review tables keep their columns and values.
+  expect_false(any(c("strategy_n", "qty", "feature_n") %in% names(sweep)))
+  review <- ledgr::ledgr_sweep_review(sweep, rank_by = candidate_row, n = 2)
+  expect_identical(review$top$strategy_params, c("n=1, qty=1, status=\"fast\"", "n=2, status=\"slow\""))
+  expect_identical(review$top$feature_params, c("n=2", "n=3"))
+  shown <- capture.output(print(review))
+  expect_match(shown[grep("candidate_id", shown)[[1L]]], "^ +rank +strategy_n +qty strategy_status +feature_n candidate_id ")
+  # Three or more parameters print one column each at 80 columns; the tibble
+  # print summarises the rest.
+  wide <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(
+    x = list(strategy = list(fast = 1L, slow = 2L, qty = 1), feature = list(n = 2L)),
+    y = list(strategy = list(fast = 2L, slow = 3L, qty = 2), feature = list(n = 3L))))
+  options(width = 80)
+  printed <- capture.output(print(wide))
+  expect_match(printed[[3L]], "^ +fast +qty +slow +n candidate_id")
+  expect_true(any(grepl("more variables", printed, fixed = TRUE)))
+  expect_true(all(nchar(printed[1:8], type = "width") <= 80L))
+})
+
+test_that("grid, promotion and candidate prints render settings with one compact renderer", {
+  # The 13 records of dev/audit/ws11a/round3/evidence/settings_renderers.csv
+  # and their text within 30 columns, counted by hand.
+  records <- list(list(), list(qty = 10), list(fast_n = 5L, qty = 10),
+    list(fast_n = 5L, slow_n = 20L, qty = 10), list(a = 1, b = 2, c = 3, d = 4, e = 5, f = 6),
+    list(side = "long", universe = "large caps"), list(rebalance = TRUE, cap = NA_real_),
+    list(lookback_window_for_trend_estimation = 20L),
+    list(label = "a fairly long descriptive string value for a parameter"),
+    list(weights = c(0.5, 0.3, 0.2)), list(risk = list(max_weight = 0.2, floor = 0)),
+    list(start = as.Date("2020-01-01")), list(x = NULL))
+  expected <- c("{}", "{qty=10}", "{fast_n=5, qty=10}", "{fast_n=5, slow_n=20, qty=10}",
+    "{a=1, b=2, c=3, d=4, e=5, f=6}", "{side=\"long\", ...}", "{rebalance=TRUE, cap=NA}",
+    "{lookback_window_for_trend...}", "{label=\"a fairly long desc...}", "{weights=<numeric[3]>}",
+    "{risk=<list[2]>}", "{start=2020-01-01}", "{x=NULL}")
+  withr::local_options(width = 80)
+  for (k in seq_along(records)) {
+    grid <- tibble::new_tibble(list(session_id = "s", candidate_label = "a",
+      params_hash = strrep("0", 64L), feature_params_hash = strrep("1", 64L),
+      params = list(records[[k]]), feature_params = list(list())), nrow = 1L, class = "ledgr_walk_forward_grid")
+    expect_identical(capture.output(print(grid))[[3L]], paste0("  a  ", expected[[k]], "  {}"), label = k)
+    context <- structure(list(run_id = "r", source = "ledgr_promote",
+      promoted_at_utc = as.POSIXct("2020-01-01", tz = "UTC"), note = NULL, selected_position = 1L,
+      selected_candidate = list(candidate_id = "a", params = records[[k]], feature_params = list(),
+                                provenance = list(evaluation_scope = "exploratory")),
+      source_sweep = list(sweep_id = "s", evaluation_scope = "exploratory"), candidate_summary = list(list()),
+      identity_check = list(candidate = list(), mismatched = character(), not_recorded = character(),
+                            strategy_differences = character())), class = c("ledgr_promotion_context", "list"))
+    expect_true(paste("Strategy:  ", expected[[k]]) %in% capture.output(print(context)), label = k)
+  }
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$qty),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(dated = list(strategy = list(
+    qty = 1, side = "long", start = as.Date("2020-01-01")))))
+  expect_true("Strategy params:  {qty=1, side=\"long\", ...}" %in% capture.output(print(ledgr::ledgr_candidate(sweep, 1L))))
 })
 
 test_that("seeded stochastic promotion uses the selected candidate's actual execution seed", {

@@ -743,6 +743,7 @@ summary(weekly_run)
 #>   Fill Timing:         availability_open_v2
 #>   Timing Version:      2
 #>   Quantity steps: whole units (default).
+#>   Steps govern the sizing verbs; raw and risk targets stay literal.
 #>
 #> Valuation Evidence:
 #> Valuation: CURRENT - every held mark was a current close

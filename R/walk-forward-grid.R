@@ -110,21 +110,6 @@ ledgr_walk_forward_grid <- function(snapshot, session_id) {
   if (ledgr_diagnostic_explicit_transaction(con)) read() else ledgr_store_transaction(con, read)
 }
 
-# Print only bounded scalar previews. Never deparse the complete record.
-ledgr_walk_forward_preview <- function(record) {
-  if (!length(record)) return("{}")
-  short <- function(x) encodeString(substr(x, 1L, 16L))
-  i <- seq_len(min(2L, length(record)))
-  fields <- vapply(i, function(j) {
-    value <- record[[j]]
-    text <- if (is.null(value)) "NULL" else if (is.list(value) || length(value) != 1L) {
-      sprintf("<%s[%d]>", class(value)[1L], length(value))
-    } else if (is.na(value)) "NA" else short(as.character(value))
-    paste0(short(names(record)[j]), "=", text)
-  }, "")
-  paste0("{", paste(fields, collapse = ", "), if (length(record) > 2L) ", ...", "}")
-}
-
 #' @export
 print.ledgr_walk_forward_grid <- function(x, ...) {
   required <- c("session_id", "candidate_label", "params_hash", "feature_params_hash",
@@ -136,12 +121,11 @@ print.ledgr_walk_forward_grid <- function(x, ...) {
   cat(sprintf("Walk-forward grid: %d admitted candidates (label, strategy, features)\n", nrow(x)))
   cat("Session: ", x$session_id[[1L]], "\n", sep = "")
   i <- seq_len(min(6L, nrow(x)))
-  settings <- function(record) ledgr_clip_text(ledgr_walk_forward_preview(record), 28L)
-  strategy <- vapply(x$params[i], settings, character(1))
-  features <- vapply(x$feature_params[i], settings, character(1))
+  strategy <- vapply(x$params[i], ledgr_settings_text, character(1))
+  features <- vapply(x$feature_params[i], ledgr_settings_text, character(1))
   # Labels keep their full text when the line has room.
   room <- ledgr_display_width() - 6L - max(ledgr_text_width(strategy)) - max(ledgr_text_width(features))
-  labels <- ledgr_clip_middle(encodeString(x$candidate_label[i]), max(18L, room))
+  labels <- ledgr_clip_middle(encodeString(x$candidate_label[i]), max(14L, room))
   cat(sub(" +$", "", paste0("  ", ledgr_pad_text(labels, max(ledgr_text_width(labels))), "  ",
                             ledgr_pad_text(strategy, max(ledgr_text_width(strategy))), "  ", features)),
       sep = "\n")

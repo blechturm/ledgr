@@ -42,7 +42,9 @@
   requires a matching training candidate and run when scoring fails.
 
 - Use `ledgr_results(bt, "reconciliation")` for the recorded cash and
-  exposure amounts. Join to diagnostics by `run_id` and `diagnostic_seq`.
+  exposure amounts. `run_id` and `diagnostic_seq` join each row to its
+  reconciliation marker in the diagnostics; for the cash at a decision,
+  join on the decision time.
   Codec 3 replaces text payloads with native `detail` and `feature_identity`
   records. Rebuild older stores.
 - `ledgr_run_explain()` adds the linked attempt time and the source of
@@ -72,6 +74,13 @@
   warnings before one line per fold. Values are unchanged.
 - Sweep prints name `ledgr_sweep_review()$issues` when a candidate failed,
   stopped or warned. The review lists each issue with its status and cause.
+- Sweep, reopened-sweep and review prints show one column per strategy and
+  feature parameter instead of one compact string. Sweep rows and the
+  review's `top` and `issues` tables are unchanged. The walk-forward grid,
+  promotion context and candidate prints share one compact settings text
+  that quotes strings once and shows dates as dates.
+- The quantity-step line says that steps govern the sizing verbs and that
+  raw and risk-transformed targets stay literal.
 
 ## Experiment identity and portable runs
 

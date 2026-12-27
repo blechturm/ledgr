@@ -93,8 +93,9 @@ experiment, not a fact of the data: it is part of execution identity,
 and omitting the argument, \code{NULL} and a step of \code{1} for every instrument
 are the same experiment, as is a step named for an instrument outside
 \code{universe}. There is no unnamed form and no \code{ledgr_param()}
-value. Targets a strategy returns itself are executed as given and are
-not put on the grid. Any other value, an unknown or repeated name
+value. Targets a strategy returns itself, and targets a risk step
+transforms, are executed as given and are not put on the grid; the
+printed quantity-step line says so. Any other value, an unknown or repeated name
 refuses with \code{ledgr_invalid_quantity_step}.}
 
 \item{...}{Takes no further arguments. The retired controls

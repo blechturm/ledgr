@@ -1014,10 +1014,20 @@ Accepted change pending:
   candidate label, params, status, standard summary metrics, warnings, error
   fields, candidate-specific feature fingerprints, row-level `execution_seed`,
   and row-level `provenance`.
-- Sweep, reopened-sweep and sweep-review printing show compact strategy and
-  feature parameter summaries before `candidate_id`. Printing is presentation
-  only: complete parameters remain in the candidate row and are extracted with
-  `ledgr_candidate()`.
+- Sweep, reopened-sweep and sweep-review printing project parameters at
+  print time into one column per parameter before `candidate_id` (the review
+  projects its top candidates from `ranked`). A name used by both strategy
+  and feature parameters, or equal to a result column, is prefixed with its
+  role (`strategy_`, `feature_`); a parameter absent from a candidate shows
+  missing; a column holding a value that is not a plain scalar of one type
+  shows the compact settings text. The review's issue print leads each row
+  with its status and cause and names `$issues` for the full rows. Prints
+  that cannot use columns (walk-forward grid, promotion context, sweep
+  candidate) show settings through one compact renderer: fields in record
+  order within a fixed width, strings quoted once, dates as dates. Printing
+  is presentation only: sweep rows and review `top` and `issues` keep their
+  columns and values, and complete parameters remain in the candidate row and
+  are extracted with `ledgr_candidate()`.
 - `execution_seed` is the actual fold seed used by the candidate. It is
   `NA_integer_` for unseeded candidates and maps to `seed = NULL` when
   promoted. A non-`NA` value must be passed to `ledgr_run(seed = ...)` during
@@ -1736,7 +1746,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   instrument by default, is sized in whole units by the formulas above, with
   no new check. Any other declaration refuses with
   `ledgr_invalid_quantity_step`. A step changes only the two native sizing
-  verbs; a raw full named target stays literal, on the grid or not. For an
+  verbs; a raw full named target stays literal, on the grid or not, and so
+  does a risk-transformed target. Every quantity-step disclosure says that
+  the steps govern the sizing verbs and that raw and risk targets stay
+  literal. For an
   instrument with digits `d` let `n = 10^d`, `K = 2^52 - 2`,
   `g(k) = fl(k / n)`, `P` the close and `A` the instrument's budget (the
   scaled weighted value, or `add_value`). A weighted target is `g(k)` for
@@ -3656,7 +3669,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   `run_id`, `diagnostic_seq`, `ts_utc`, `cash_before`, `virtual_final_cash`,
   `recorded_final_cash`, `intended_gross_exposure`, `post_risk_gross_exposure`,
   `actual_gross_exposure` and `exposure_basis`. The trace retains the marker
-  with `NULL` detail. Join by run and sequence. A lawful absence returns
+  with `NULL` detail. Run and sequence join a row to its marker only; the
+  cash at a decision joins on decision time (an explanation's `ts_utc` or an
+  execution row's `decision_ts_utc`). A lawful absence returns
   zero typed rows. Corrupt required evidence refuses `ledgr_diagnostic_corrupt`.
   Other result readers retain their existing validation boundaries; damage
   to diagnostic explanations does not add a refusal to their independent

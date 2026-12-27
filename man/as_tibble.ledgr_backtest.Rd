@@ -22,7 +22,11 @@ Extract tidy backtest tables
 }
 \details{
 See \code{\link[=ledgr_results]{ledgr_results()}} for the columns and verification requirements.
-Join \code{"reconciliation"} to \code{"diagnostics"} by \code{c("run_id", "diagnostic_seq")}.
+\code{c("run_id", "diagnostic_seq")} joins a \code{"reconciliation"} row to its own
+reconciliation marker in \code{"diagnostics"}, not to decisions or executions.
+For the cash at a decision, match the reconciliation \code{ts_utc} to the
+decision time: an explanation's \code{ts_utc} or an execution row's
+\code{decision_ts_utc}.
 
 \code{what = "fills"} returns execution fill rows, including opening and closing
 actions. Fill rows include execution \code{side}, absolute \code{qty}, \code{price}, \code{fee},

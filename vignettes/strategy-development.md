@@ -468,6 +468,7 @@ summary(bt_first)
 #>   Execution Clock:      bar_native
 #>   Fill Timing:         dense_bar_timestamp
 #>   Quantity steps: whole units (default).
+#>   Steps govern the sizing verbs; raw and risk targets stay literal.
 #>
 #> Completion Evidence:
 #>   Status:           DONE

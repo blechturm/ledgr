@@ -128,11 +128,14 @@ ledgr_quantity_step_axis <- function(policy, instrument_ids) {
 }
 
 # Disclosure for plans, prints and reopened evidence.
+# Steps govern the two sizing verbs only; raw and risk-transformed targets
+# are executed as given (contracts.md#contract-availability-targets).
 ledgr_quantity_step_describe <- function(policy) {
-  if (is.null(policy)) return("Quantity steps: whole units (default).")
+  scope <- "Steps govern the sizing verbs; raw and risk targets stay literal."
+  if (is.null(policy)) return(c("Quantity steps: whole units (default).", scope))
   c(sprintf("Quantity steps: %s.", paste(sprintf("%s %s", policy$instrument_ids,
       .ledgr_quantity_step_labels[policy$digits]), collapse = ", ")),
-    "Unlisted instruments: whole units.")
+    "Unlisted instruments: whole units.", scope)
 }
 
 # The largest step count k on the grid of 10^-d affordable from a budget

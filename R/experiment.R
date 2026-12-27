@@ -215,8 +215,9 @@ print.ledgr_opening <- function(x, ...) {
 #'   and omitting the argument, `NULL` and a step of `1` for every instrument
 #'   are the same experiment, as is a step named for an instrument outside
 #'   `universe`. There is no unnamed form and no `ledgr_param()`
-#'   value. Targets a strategy returns itself are executed as given and are
-#'   not put on the grid. Any other value, an unknown or repeated name
+#'   value. Targets a strategy returns itself, and targets a risk step
+#'   transforms, are executed as given and are not put on the grid; the
+#'   printed quantity-step line says so. Any other value, an unknown or repeated name
 #'   refuses with `ledgr_invalid_quantity_step`.
 #' @param helpers An explicitly named list of plain R functions used by
 #'   a functional strategy. Supply this argument by its full name. Check

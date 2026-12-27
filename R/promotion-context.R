@@ -354,8 +354,8 @@ print.ledgr_promotion_context <- function(x, ...) {
   members <- length(x$candidate_summary)
   emit("Selected", sprintf("%s, member %s of %d", scalar(selected$candidate_id),
                            scalar(x$selected_position), members))
-  emit("Strategy", ledgr_walk_forward_preview(selected$params %||% list()))
-  emit("Features", ledgr_walk_forward_preview(selected$feature_params %||% list()))
+  emit("Strategy", ledgr_settings_text(selected$params %||% list()))
+  emit("Features", ledgr_settings_text(selected$feature_params %||% list()))
   if (is.list(walk)) {
     source_text <- if (identical(walk$selection_source, "previous")) {
       sprintf("reused from training fold %s", scalar(walk$selection_source_fold_seq))

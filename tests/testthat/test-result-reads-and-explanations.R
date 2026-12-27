@@ -757,6 +757,26 @@ test_that("cash has its own projection and the whole run must validate first", {
   expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(1000, 3))
 })
 
+test_that("reconciliation joins its marker by run and sequence and the cash at a decision by decision time", {
+  # The day-10 decision for 200 AAA at 10 meets 1000 cash and is refused.
+  bt <- result_backtest(list(AAA = rep(10, 12)), function(ctx, params) {
+    target <- ctx$hold()
+    if (ctx$ts_utc == "2020-01-10T00:00:00Z") target[["AAA"]] <- 200
+    target
+  })
+  cash <- tibble::as_tibble(ledgr::ledgr_results(bt, "reconciliation"))
+  diag <- tibble::as_tibble(ledgr::ledgr_results(bt, "diagnostics"))
+  marker <- merge(cash, diag, by = c("run_id", "diagnostic_seq"))
+  expect_identical(nrow(marker), nrow(cash))
+  expect_false(any(marker$stage %in% c("decision", "execution")))
+  refusal <- diag[diag$stage == "execution" & diag$reason_code %in% "insufficient_cash", ]
+  expect_identical(nrow(refusal), 1L)
+  at <- cash[cash$ts_utc == refusal$decision_ts_utc, ]
+  expect_identical(at$ts_utc, ledgr::ledgr_run_explain(bt, "AAA", "2020-01-10")$ts_utc)
+  expect_identical(at$cash_before, 1000)
+  expect_identical(at$intended_gross_exposure, 2000)
+})
+
 test_that("a copied reconciliation binds the text of the run ID across encoding marks", {
   s <- availability_snapshot(list(AAA = c(10, 11, 12)))
   exp <- ledgr::ledgr_experiment(s, function(ctx, params) c(AAA = 1),
