@@ -8,6 +8,11 @@ ex <- ledgr_experiment(s, function(ctx,params) c(A=params$n),
 sw <- ledgr_sweep(ex, ledgr_grid_named(light=list(strategy=list(n=1)),heavy=list(strategy=list(n=40))),
   retain=ledgr_sweep_retention("completed"))
 p <- ledgr_sweep_returns_panel(sw)
+ledgr_sweep_save(sw,s,sweep_id="m1")
+ledgr_snapshot_close(s)
+saved <- ledgr_sweep_open(s,"m1")
+stopifnot(identical(ledgr_sweep_returns_panel(saved)$panel_hash,p$panel_hash))
+cat("panel",p$panel_hash,"saved and live\n")
 q <- ledgr_return_panel(-p$matrix,ts=p$ts_utc)
 stopifnot(identical(q$labels,p$labels), identical(q$candidate_ids,p$candidate_ids))
 user <- ledgr_return_panel(p$matrix, ts=p$ts_utc)
@@ -36,7 +41,9 @@ for (family in c("dsr","min")) {
     threshold <- function(z) ledgr_objective_diagnostic_threshold(z,field,limit)
     filter_rows <- function(z) tibble::as_tibble(ledgr_sweep_filter(sw,ledgr_business_objective(threshold(z))))
     control <- filter_rows(x)
-    stopifnot(control$eligible[2], identical(threshold(x)$evidence_snapshot$source_metadata$panel_hash,p$panel_hash),
+    from_saved <- tibble::as_tibble(ledgr_sweep_filter(saved,ledgr_business_objective(threshold(x))))
+    stopifnot(identical(control$eligible,from_saved$eligible),
+              identical(control$observed_value,from_saved$observed_value),control$eligible[2], identical(threshold(x)$evidence_snapshot$source_metadata$panel_hash,p$panel_hash),
               observe(filter_rows(y)) == "ledgr_sweep_filter_diagnostic_source_mismatch")
     mixed <- x
     mixed$summary[2,] <- y$summary[2,]
@@ -49,10 +56,10 @@ for (family in c("dsr","min")) {
     cat(family,field,"uniform relabel",status,
         if (status == "accepted") foreign$eligible, "\n")
     z <- x
-    for (case in c("missing","blank","numeric","opaque","empty")) {
+    for (case in c("later","missing","blank","numeric","opaque","empty")) {
       z$summary <- x$summary
       if (case == "empty") z$summary <- z$summary[0,]
-      else z$summary$panel_hash <- switch(case,missing=c(p$panel_hash,NA_character_),
+      else z$summary$panel_hash <- switch(case,later=c(p$panel_hash,q$panel_hash),missing=c(p$panel_hash,NA_character_),
         blank=c(p$panel_hash," "),numeric=c(1,1),opaque=c("other","other"))
       cat(family,field,case,"threshold",observe(threshold(z)),"filter",observe(filter_rows(z)),"\n")
     }
