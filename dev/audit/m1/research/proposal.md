@@ -19,7 +19,7 @@ unassisted promotion was observed.
 * Both user and retained panels admitted reversed, repeated, NA and empty IDs
   through explicit selection. Removing the field already fails. All five
   readers can disclose inconsistent order. Numeric results use matrix names.
-* The nine-bar, two-quantity rotation-free control admits heavy at DSR 0.5
+* The nine-bar, two-quantity control admits heavy at DSR 0.5
   and minimum length at most 10. Splicing row two from a negative-return
   panel changes both decisions to false. Both status paths accept the same
   splice, changing MinTRL status eligibility only. Missing later hashes also
@@ -67,20 +67,21 @@ Keep the independent sweep check R/sweep-filter.R:211-231 and its
 ledgr_sweep_filter_diagnostic_source_mismatch. Filtering cannot recover
 discarded row sources. Never recompute scores.
 
-**Scope decision for the maintainer.** Recommend including exact agreement
+**Separate RFC decision, outside this proposed cut.** Investigate exact agreement
 with the existing scalar metadata$panel$panel_hash on these two native classes
 (R/validation-dsr.R:242-247 and R/validation-min-track-record.R:75-80).
 Both copies are emitted by the same producer. Neither copy overrides the
 other. No new fields, hash syntax policy or metadata fallback. Uniformly
-forging all copies is beyond this consistency check. If making that
-metadata mandatory changes the accepted evidence boundary, route that
-increment through a full RFC. The two explicit M1 checks can proceed
-independently once accepted. Do not silently add an authority.
+forging all copies is beyond this consistency check. Making metadata mandatory adds an evidence requirement. Route that
+increment through Type 2 and a full RFC. This cut enforces only the two
+explicit M1 checks and must not silently add an authority.
 
 Acceptance in test-business-objectives.R alongside existing threshold and
-foreign-panel tests. Exercise an economic row splice in both families,
-missing later identity and empty input, status as well as numeric, and
-uniform disagreement if accepted. Coherent evidence keeps the same eligibility,
+foreign-panel tests. For both families change only row two's hash to a different valid
+panel hash, keeping its ID and value unchanged. Require refusal at threshold
+construction. Also exercise an economic row splice, missing later identity
+and empty input. Check status and numeric thresholds. Keep uniform metadata
+disagreement visible separately as an unresolved design question. Coherent evidence keeps the same eligibility,
 scores, Inf and missing-value handling. A coherent foreign diagnostic still
 constructs and then fails against the wrong sweep. Use public objective and
 filter calls. Preserve refusals of filters as selection/promotion inputs.
@@ -99,7 +100,7 @@ filter calls. Preserve refusals of filters as selection/promotion inputs.
   results. Previously reduced snapshots cannot recover discarded information.
 * One vector comparison per boundary. No new per-candidate R loop, repeated
   matrix hash, cache, migration, H110 benchmark or dependency on reopening.
-  Repeat affected measurements where applicable. Run topic tests red then
+  At close record both M1 verdicts and the disposition of each affected measurement. Repeat affected measurements where applicable. Run topic tests red then
   green, installed debug off and on, full debug suite before production push,
   and applicable package checks. Recheck overlap with WS119 qualification.
   The two source files and two topic files are the intended production scope.
