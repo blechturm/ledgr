@@ -35,6 +35,12 @@
   missing scores apart. Use it rather than joining scores by label or
   candidate key, which can pair a candidate with another's test.
 
+- `ledgr_walk_forward_list(snapshot)` lists a snapshot's walk-forward
+  sessions, newest first, with status, criterion and fold count, so a
+  received file can be explored without session IDs. A session whose
+  header is damaged is listed with `invalid_evidence = TRUE`; opening it
+  still refuses.
+
 - Saved sweeps and promotion audits expose native R records. Inspect
   `cost_plan` and `risk_plan` with `ledgr_sweep_info()`, and use
   `ledgr_sweep_strategy()` to inspect a saved definition without running

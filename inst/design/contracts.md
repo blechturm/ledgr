@@ -1959,6 +1959,17 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   A matching completed ID preserves them. Opening stored results needs
   neither provider nor strategy. The rows establish preparation, not which
   values a strategy read. They contain no per-pulse values or display text.
+- Session list (Cut 58, LDG-3431). `ledgr_walk_forward_list(snapshot)`
+  returns a `ledgr_walk_forward_sessions` tibble of the sessions whose
+  snapshot hash is the snapshot's, ordered by `created_at_utc` and then
+  `session_id`, both descending: `session_id`, `snapshot_hash`, `status`,
+  `opening_state_policy`, `selection_metric` (`NA` without a criterion),
+  UTC `created_at_utc`, integer `n_folds` from one grouped count (`0L`
+  without folds) and logical `invalid_evidence`. It validates session
+  headers only and reads no scores, grid, runs or linked runs. A header that
+  fails validation keeps its row, flagged, with missing status, opening
+  policy and criterion; other sessions list normally and opening the flagged
+  session still refuses. No sessions give typed zero rows.
 - Experiment-store schema 135 is the sole current store schema. It binds
   snapshot hash rule 6 and diagnostic codec rule 3. It retains
   the typed `ledger_events` columns

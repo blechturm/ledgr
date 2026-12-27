@@ -50,7 +50,38 @@ identical, witnessed in the tests below.
 | Print states criterion, bounds, opening, tie rule, return base | same test, header lines asserted |
 | Zero-row session (interrupted before any fold) | native-selection "a different complete superset cannot stand in ..." |
 
-Score-state rule recorded for review: an `INCOMPLETE` evaluation with a missing
+## LDG-3431: how `ledgr_walk_forward_list()` obtains its rows
+
+`R/walk-forward-list.R`. Under one snapshot hold it reads the snapshot header
+(`ledgr_feature_snapshot_header()`, the same hash source the session reader
+uses), opens the run store once and issues one query: `walk_forward_sessions`
+filtered by that snapshot hash, left-joined to one grouped `COUNT(*)` over
+`walk_forward_folds` by session, ordered by `created_at_utc` and `session_id`
+descending. Each returned header is then validated in memory with the
+existing `ledgr_walk_forward_session_meta()` and
+`ledgr_walk_forward_verify_header()` (identity recomputation; no query). It
+does not call `ledgr_walk_forward_read_session()`, the linked-run checks,
+the run detail readers, `ledgr_parameter_read()` or the grid reader, and it
+writes nothing. WS119 can verify the read boundary by counting DBI queries
+(expected: the header read plus the one session query) and showing no reads
+of `walk_forward_evaluations`, `walk_forward_scores`, `walk_forward_grid`,
+`parameter_*`, `runs` or `run_*` tables.
+
+A row whose header fails validation keeps `session_id`, `snapshot_hash`,
+`created_at_utc` and `n_folds`; `status`, `opening_state_policy` and
+`selection_metric` become `NA` and `invalid_evidence` is `TRUE`.
+
+| Acceptance | Witness |
+| --- | --- |
+| Two sessions on A (one with zero folds) and one on B; exact counts including `0L`; newest first; empty store typed zero rows | `test-persistence-current-format.R` "the session list holds the snapshot's sessions newest first with exact fold counts and flags damaged headers" |
+| Damaged header flagged with missing header fields; neighbours list normally; opening still refuses | same test (identity damage and an invalid status, each restored) |
+| Verified copy without TTR lists the same sessions; bytes unchanged | `test-persistence-current-format.R` "a verified copy lists the same sessions without loading TTR and keeps its bytes" (session built with a TTR feature; listed in a fresh process where loading TTR fails; md5 before and after) |
+| No score, grid, run or linked-run read | WS119 (LDG-3439), per the track brief |
+| Export | `test-export-and-family-name-shapes.R` (no `test-api-exports.R` exists in this tree), `NAMESPACE`, `_pkgdown.yml` |
+
+## LDG-3430 score-state rule recorded for review
+
+An `INCOMPLETE` evaluation with a missing
 value is `withheld` only where the producers withhold it (annualized return in
 training, `R/sweep.R` finalisation; annualized return, volatility and Sharpe
 ratio in a test window, `ledgr_compute_metrics()`), otherwise `unknown`. The

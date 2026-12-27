@@ -9,6 +9,7 @@ test_that("public helpers use package prefixes and durable families have open ac
   expect_false(any(grepl("^ledgr_(extract|fetch|get)_", helpers)))
   expect_true(all(c("ledgr_run_open", "ledgr_snapshot_open", "ledgr_sweep_open",
     "ledgr_walk_forward_open", "ledgr_candidate", "ledgr_align_weights", "ledgr_passed_warmup") %in% helpers))
+  expect_true("ledgr_walk_forward_list" %in% helpers)
   expect_false(any(c("ledgr_open_run", "ledgr_open_snapshot", "ledgr_get_results",
     "ledgr_extract_candidate", "ledgr_select_argmax", "ledgr_select_argmin") %in% exports))
 })
