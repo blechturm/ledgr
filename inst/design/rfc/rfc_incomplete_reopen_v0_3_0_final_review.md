@@ -1,5 +1,9 @@
 # Verified reopening and terminal test reuse · final review, 2026-12-27
 
+Role: record
+Status: accepted
+Authority: Non-binding review evidence. The accepted synthesis governs pending work.
+
 Agent-drafted briefs, provisional pending joint maintainer acceptance.
 
 * Decision synthesis, calendar_synthesis. What is the smallest coherent

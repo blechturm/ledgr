@@ -1,5 +1,10 @@
 # Verified incomplete reopening and terminal test reuse · revised seed
 
+Role: record
+Status: superseded
+Authority: Non-binding historical proposal.
+Replacement: 2026-12-27 [Accepted synthesis](rfc_incomplete_reopen_v0_3_0_synthesis.md).
+
 Proposed decisions only. This revision retains the [seed](rfc_incomplete_reopen_v0_3_0_seed.md)
 except where clarified below, following the [response](rfc_incomplete_reopen_v0_3_0_response.md).
 Scope is verified INCOMPLETE inspection and admission of an already

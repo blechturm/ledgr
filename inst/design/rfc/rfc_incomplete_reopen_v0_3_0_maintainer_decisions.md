@@ -1,5 +1,9 @@
 # Incomplete reopening · maintainer decisions, 2026-12-27
 
+Role: record
+Status: accepted
+Authority: Maintainer decisions for the synthesis. No cut authorization.
+
 The maintainer approved initiating a full RFC for both clocks with current
 proof and recovery boundaries. After independent Type 2 response and
 reproduction, the maintainer accepted the response and revised direction

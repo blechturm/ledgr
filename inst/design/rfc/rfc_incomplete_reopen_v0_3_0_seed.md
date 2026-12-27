@@ -1,6 +1,11 @@
 # Verified reopening of an incomplete run · v0.3.0 seed
 
-Status: Type 2 RFC initiated with maintainer authorization. Seed for challenge,
+Role: record
+Status: superseded
+Authority: Non-binding historical proposal.
+Replacement: 2026-12-27 [Accepted synthesis](rfc_incomplete_reopen_v0_3_0_synthesis.md).
+
+Type 2 RFC initiated with maintainer authorization. Seed for challenge,
 not binding. No cut or shared reader edit. The maintainer approved the
 direction of covering both clocks with current proof and recovery boundaries.
 

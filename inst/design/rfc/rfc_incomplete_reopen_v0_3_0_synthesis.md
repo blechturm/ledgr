@@ -1,5 +1,9 @@
 # Verified reopening and terminal test reuse in v0.3.0
 
+Role: record
+Status: accepted
+Authority: Binding for the stated pending scope. Current contracts govern shipped behavior.
+
 **Accepted 2026-12-27, implementation pending.** The maintainer accepted
 the agent-drafted briefs, [independent Type 1 PASS](rfc_incomplete_reopen_v0_3_0_final_review.md)
 and synthesis at 30c22624. [Product decisions](rfc_incomplete_reopen_v0_3_0_maintainer_decisions.md)

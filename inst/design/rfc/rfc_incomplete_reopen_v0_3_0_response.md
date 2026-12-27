@@ -1,5 +1,9 @@
 # Incomplete reopening · response and seed author review
 
+Role: record
+Status: accepted
+Authority: Non-binding review evidence. The accepted synthesis governs pending work.
+
 Agent-drafted Type 2 brief, provisional pending joint maintainer acceptance.
 How well does the proposal resolve the supported problem? Challenge
 assumptions, alternatives and evidence boundaries against the implementation.
