@@ -228,19 +228,24 @@ test_that("the session list holds the snapshot's sessions newest first with exac
   expect_identical(only_b$snapshot_hash, hash_b)
   expect_identical(only_b$n_folds, 2L)
 
-  # A header that fails validation stays listed and flagged; its neighbour
-  # lists normally and opening it still refuses.
-  original <- DBI::dbGetQuery(con, "SELECT experiment_hash, status FROM walk_forward_sessions WHERE session_id = ?",
-    params = list(first$session_id))
-  for (damage in c("experiment_hash = 'damaged'", "status = 'BOGUS'")) {
-    DBI::dbExecute(con, paste("UPDATE walk_forward_sessions SET", damage, "WHERE session_id = ?"),
+  # A header that fails validation stays listed and flagged; only the field
+  # that cannot be read goes missing (the opening policy when the identity
+  # that binds it no longer verifies). Its neighbour lists normally and
+  # opening it still refuses.
+  original <- DBI::dbGetQuery(con, paste("SELECT experiment_hash, status, selection_metric",
+    "FROM walk_forward_sessions WHERE session_id = ?"), params = list(first$session_id))
+  damages <- list(
+    list(sql = "experiment_hash = 'damaged'", shown = c("DONE", NA, "annualized_return")),
+    list(sql = "status = 'BOGUS'", shown = c(NA, "carry_test_state", "annualized_return")),
+    list(sql = "selection_metric = ''", shown = c("DONE", "carry_test_state", NA)))
+  for (damage in damages) {
+    DBI::dbExecute(con, paste("UPDATE walk_forward_sessions SET", damage$sql, "WHERE session_id = ?"),
       params = list(first$session_id))
     flagged <- ledgr::ledgr_walk_forward_list(a)
     expect_identical(flagged$session_id, listed$session_id)
     expect_identical(flagged$invalid_evidence, c(FALSE, TRUE))
     expect_identical(c(flagged$status[2L], flagged$opening_state_policy[2L], flagged$selection_metric[2L]),
-      rep(NA_character_, 3L))
-    expect_identical(flagged$session_id, listed$session_id)
+      as.character(damage$shown))
     expect_identical(flagged$snapshot_hash, listed$snapshot_hash)
     expect_identical(flagged$created_at_utc, listed$created_at_utc)
     expect_identical(flagged$n_folds, listed$n_folds)
@@ -248,8 +253,9 @@ test_that("the session list holds the snapshot's sessions newest first with exac
       c(listed$status[1L], listed$opening_state_policy[1L], listed$selection_metric[1L]))
     expect_error(ledgr::ledgr_walk_forward_open(a, first$session_id), class = "ledgr_walk_forward_invalid_session")
     expect_identical(ledgr::ledgr_walk_forward_list(b), only_b)
-    DBI::dbExecute(con, "UPDATE walk_forward_sessions SET experiment_hash = ?, status = ? WHERE session_id = ?",
-      params = list(original$experiment_hash, original$status, first$session_id))
+    DBI::dbExecute(con, paste("UPDATE walk_forward_sessions SET experiment_hash = ?, status = ?,",
+      "selection_metric = ? WHERE session_id = ?"),
+      params = list(original$experiment_hash, original$status, original$selection_metric, first$session_id))
   }
   expect_identical(ledgr::ledgr_walk_forward_list(a), listed)
   expect_identical(ledgr::ledgr_walk_forward_open(a, unfolded)$status, "INTERRUPTED")

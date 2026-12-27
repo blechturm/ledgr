@@ -160,6 +160,12 @@ ledgr_new_candidate_comparison <- function(x) {
 #' score covers its own window from that window's opening equity; window
 #' returns are never compounded across folds.
 #'
+#' The print states the criterion, opening policy, tie rule and return base,
+#' and the earliest and latest train and test bounds of the rows it receives:
+#' as dates when every start is midnight UTC and every end midnight or
+#' 23:59:59 UTC, otherwise as UTC instants. Its counts cover every row it
+#' receives, before display truncation.
+#'
 #' @param x A `ledgr_candidate_comparison` table.
 #' @param ... Passed to the tibble print method.
 #' @return `x`, invisibly.
@@ -177,14 +183,21 @@ print.ledgr_candidate_comparison <- function(x, ...) {
     counts <- table(factor(v, levels = sort(unique(v), method = "radix")))
     paste(sprintf("%d %s", as.integer(counts), names(counts)), collapse = ", ")
   }
-  day <- function(v, f) if (any(!is.na(v))) format(f(v, na.rm = TRUE), "%Y-%m-%d", tz = "UTC") else "-"
+  # Dates only when every start is a midnight and every end a midnight or an
+  # inclusive end of day, as the fold-list print does; otherwise the instant.
+  aligned <- all(grepl("T00:00:00Z$", ledgr_walk_forward_iso(c(rows$train_start_utc, rows$test_start_utc)))) &&
+    all(grepl("T(00:00:00|23:59:59)Z$", ledgr_walk_forward_iso(c(rows$train_end_utc, rows$test_end_utc))))
+  bound <- function(v, f) {
+    if (!any(!is.na(v))) return("-")
+    iso <- ledgr_walk_forward_iso(f(v, na.rm = TRUE))
+    if (aligned) substr(iso, 1L, 10L) else iso
+  }
   cat("# ledgr candidate comparison\n")
   cat(sprintf("# %d row(s) in %d fold(s); %d selected (by source: %s).\n", n, length(folds), sum(rows$selected),
               tally(rows$selection_source[rows$selected])))
   cat(sprintf("# Criterion: %s. Opening: %s.\n", criterion, if (length(opening)) paste(opening, collapse = ", ") else "-"))
-  cat(sprintf("# Bounds: train %s..%s; test %s..%s.\n",
-              day(rows$train_start_utc, min), day(rows$train_end_utc, max),
-              day(rows$test_start_utc, min), day(rows$test_end_utc, max)))
+  cat(sprintf("# Train bounds: %s..%s.\n", bound(rows$train_start_utc, min), bound(rows$train_end_utc, max)))
+  cat(sprintf("# Test bounds: %s..%s.\n", bound(rows$test_start_utc, min), bound(rows$test_end_utc, max)))
   cat(sprintf("# Train scores: %s.\n", tally(rows$train_score_state)))
   cat(sprintf("# Test scores: %s.\n", tally(rows$test_score_state)))
   cat("# Exact training ties select the lowest candidate key.\n")

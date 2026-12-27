@@ -59,4 +59,10 @@ has \code{no_test} with \code{fold_status} \code{"FAILED"}.
 Exact training ties select the lowest candidate key in radix order. Each
 score covers its own window from that window's opening equity; window
 returns are never compounded across folds.
+
+The print states the criterion, opening policy, tie rule and return base,
+and the earliest and latest train and test bounds of the rows it receives:
+as dates when every start is midnight UTC and every end midnight or
+23:59:59 UTC, otherwise as UTC instants. Its counts cover every row it
+receives, before display truncation.
 }

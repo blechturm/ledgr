@@ -7,9 +7,12 @@
 #' runs or linked runs, loads no feature provider and writes nothing.
 #'
 #' A session whose header fails validation stays listed with
-#' `invalid_evidence = TRUE` and missing `status`, `opening_state_policy` and
-#' `selection_metric`; the other sessions list normally.
-#' [ledgr_walk_forward_open()] still refuses such a session.
+#' `invalid_evidence = TRUE`; the other sessions list normally and
+#' [ledgr_walk_forward_open()] still refuses it. On such a row a field is
+#' missing only when it cannot be read: `status` or `selection_metric` outside
+#' its domain, or `opening_state_policy` outside its domain, contradicting the
+#' recorded cold-start flag or not bound by a verified session identity.
+#' Readable fields keep their recorded values.
 #'
 #' @param snapshot A sealed `ledgr_snapshot` locating the experiment store.
 #' @return A `ledgr_walk_forward_sessions` tibble with one row per session
@@ -51,32 +54,47 @@ ledgr_walk_forward_list <- function(snapshot) {
   hash <- ledgr_feature_snapshot_header(snapshot)$snapshot_hash[[1L]]
   opened <- ledgr_run_store_open(ledgr_run_store_snapshot_path(snapshot))
   on.exit(ledgr_run_store_close(opened), add = TRUE)
+  # One grouped fold count, restricted to this snapshot's sessions.
   rows <- DBI::dbGetQuery(opened$con, ledgr_sql(opened$con, paste(
     "SELECT s.*, COALESCE(f.n_folds, 0) AS n_folds FROM {run}walk_forward_sessions s",
     "LEFT JOIN (SELECT session_id, COUNT(*) AS n_folds FROM {run}walk_forward_folds",
+    "WHERE session_id IN (SELECT session_id FROM {run}walk_forward_sessions WHERE snapshot_hash = ?)",
     "GROUP BY session_id) f ON f.session_id = s.session_id",
     "WHERE s.snapshot_hash = ? ORDER BY s.created_at_utc DESC, s.session_id DESC")),
-    params = list(as.character(hash)))
+    params = list(as.character(hash), as.character(hash)))
   # Header validation recomputes each session's identity; there is no grouped
   # form, and the loop runs once per session, not per fold or candidate.
-  valid <- vapply(seq_len(nrow(rows)), function(i) {
-    row <- rows[i, , drop = FALSE]
+  passes <- function(check) {
     tryCatch({
-      ledgr_walk_forward_verify_header(row, row$session_id, ledgr_walk_forward_session_meta(row))
+      check
       TRUE
     }, ledgr_walk_forward_invalid_session = function(e) FALSE)
-  }, logical(1))
-  header <- function(x) {
+  }
+  checked <- vapply(seq_len(nrow(rows)), function(i) {
+    row <- rows[i, , drop = FALSE]
+    c(meta = passes(ledgr_walk_forward_session_meta(row)),
+      identity = passes(ledgr_walk_forward_verify_header(row, row$session_id, list(no_selection = row$no_selection))))
+  }, logical(2))
+  checked <- matrix(checked, nrow = 2L)
+  valid <- checked[1L, ] & checked[2L, ]
+  # Each shown field is missing only when it cannot be read: a status or
+  # criterion outside its domain, or an opening policy outside its domain,
+  # contradicting the cold-start flag or unbound by a verified identity.
+  policy <- as.character(rows$opening_state_policy)
+  field <- function(x, ok) {
     x <- as.character(x)
-    x[!valid] <- NA_character_
+    x[!ok] <- NA_character_
     x
   }
+  metric <- as.character(rows$selection_metric)
   out <- tibble::tibble(
     session_id = as.character(rows$session_id),
     snapshot_hash = as.character(rows$snapshot_hash),
-    status = header(rows$status),
-    opening_state_policy = header(rows$opening_state_policy),
-    selection_metric = header(rows$selection_metric),
+    status = field(rows$status, rows$status %in% c("DONE", "FAILED", "PARTIAL", "INTERRUPTED")),
+    opening_state_policy = field(policy, policy %in% c("carry_test_state", "flat_test_state") &
+      !is.na(rows$cold_start_distorted) & rows$cold_start_distorted == (policy %in% "flat_test_state") &
+      checked[2L, ]),
+    selection_metric = field(metric, is.na(metric) | nzchar(metric)),
     created_at_utc = .POSIXct(as.numeric(rows$created_at_utc), tz = "UTC"),
     n_folds = as.integer(rows$n_folds),
     invalid_evidence = !valid

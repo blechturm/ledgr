@@ -844,13 +844,41 @@ test_that("the candidate comparison keeps every score state, selection source an
   # terminal outcome, the other has no valuation evidence.
   view <- cmp[cmp$fold_seq == 2L & cmp$candidate_label %in% c("CCC", "boom"), ]
   fold <- rolling$folds[rolling$folds$fold_seq == 2L, ]
+  flags <- c("valuation_state", "frozen_instrument_sessions", "max_frozen_equity_weight",
+             "frozen_at_end_value", "assumed_terminal_outcomes")
+  flag_types <- c("character", "integer", "numeric", "numeric", "integer")
+  role <- function(prefix) stats::setNames(c("character", "character", flag_types, "numeric", "character"),
+    paste0(prefix, c("candidate_key", "status", flags, "score", "score_state")))
+  schema <- c(session_id = "character", fold_seq = "integer", fold_id = "character",
+    train_start_utc = "POSIXct", train_end_utc = "POSIXct", test_start_utc = "POSIXct", test_end_utc = "POSIXct",
+    opening_state_policy = "character", selection_source = "character", selection_metric = "character",
+    fold_status = "character", candidate_label = "character", params_hash = "character",
+    feature_params_hash = "character", selected = "logical", source_fold_seq = "integer",
+    selection_score = "numeric", selection_state = "character", test_run_id = "character",
+    role("train_"), role("test_"))
+  evidence <- rolling$scores[rolling$scores$window == "train" & rolling$scores$fold_seq == 2L &
+    rolling$scores$metric_name == "sharpe_ratio", ]
   for (v in list(view, head(view, 1L))) {
     expect_s3_class(v, "ledgr_candidate_comparison")
-    expect_identical(names(v), names(cmp))
+    # The ordered schema, with no parameter payload or other list column.
+    expect_identical(vapply(v, function(x) class(x)[[1L]], ""), schema)
+    expect_false(any(vapply(v, is.list, TRUE)))
     expect_true(all(v$selection_metric == "sharpe_ratio"))
     expect_true(all(v$opening_state_policy == "carry_test_state"))
-    expect_true(all(v$train_start_utc == fold$train_start_utc & v$test_end_utc == fold$test_end_utc))
+    for (b in c("train_start_utc", "train_end_utc", "test_start_utc", "test_end_utc")) {
+      expect_identical(v[[b]], rep(fold[[b]], nrow(v)))
+      expect_identical(attr(v[[b]], "tzone"), "UTC")
+    }
     expect_false(anyNA(v$train_score_state) || anyNA(v$test_score_state))
+    # Both role groups: training flags as scored, no test flags on alternatives.
+    for (i in seq_len(nrow(v))) {
+      e <- evidence[evidence$candidate_label == v$candidate_label[i], ]
+      expect_identical(nrow(e), 1L)
+      for (f in flags) {
+        expect_identical(v[[paste0("train_", f)]][i], e[[f]])
+        expect_identical(v[[paste0("test_", f)]][i], e[[f]][NA_integer_])
+      }
+    }
   }
   ccc <- view[view$candidate_label == "CCC", ]
   boom <- view[view$candidate_label == "boom", ]
@@ -862,7 +890,7 @@ test_that("the candidate comparison keeps every score state, selection source an
   text <- capture.output(print(view))
   expect_true(all(c("# 2 row(s) in 1 fold(s); 0 selected (by source: none).",
     "# Criterion: sharpe_ratio. Opening: carry_test_state.",
-    "# Bounds: train 2020-01-06..2020-01-10; test 2020-01-11..2020-01-15.",
+    "# Train bounds: 2020-01-06..2020-01-10.", "# Test bounds: 2020-01-11..2020-01-15.",
     "# Train scores: 1 failed, 1 observed.", "# Test scores: 2 no_test.",
     "# Exact training ties select the lowest candidate key.",
     "# Scores use each window's own opening equity; returns are not compounded.") %in% text))
@@ -899,4 +927,29 @@ test_that("the candidate comparison keeps every score state, selection source an
   expect_identical(grown$source_fold_seq[grown$selected], c(2L, 3L))
   expect_identical(states(anchored, 3L, labels), c(AAA = "unknown", BBB = "observed", CCC = "observed",
     DDD = "incomplete", none = "undefined", boom = "failed"))
+})
+
+test_that("the candidate comparison print keeps intraday fold bounds within 80 columns", {
+  s <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
+    t <- ctx$flat()
+    t[] <- 1
+    t
+  }, opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
+  timed <- ledgr::ledgr_fold("2020-01-01T10:00:00Z", "2020-01-03T16:30:00Z",
+    "2020-01-04T15:15:00Z", "2020-01-08T16:45:00Z")
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1),
+    ledgr:::ledgr_fold_list(list(timed), constructor = list(type_id = "explicit")),
+    ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  cmp <- wf$candidate_comparison
+  expect_identical(cmp$train_start_utc, as.POSIXct("2020-01-01 10:00:00", tz = "UTC"))
+  expect_identical(cmp$test_end_utc, as.POSIXct("2020-01-08 16:45:00", tz = "UTC"))
+  withr::local_options(width = 80)
+  text <- capture.output(print(cmp))
+  expect_true(all(c("# Train bounds: 2020-01-01T10:00:00Z..2020-01-03T16:30:00Z.",
+    "# Test bounds: 2020-01-04T15:15:00Z..2020-01-08T16:45:00Z.") %in% text))
+  expect_true(all(nchar(text) <= 80L))
 })

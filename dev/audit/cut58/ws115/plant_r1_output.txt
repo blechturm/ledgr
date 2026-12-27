@@ -1,0 +1,13 @@
+F3 association, unmodified                                     GREEN
+F3 association, wrong held-out score (positive control)        RED: Test failed with 2 failures and 281 successes.
+F3 association, one alternative replaced by another            RED: Test failed with 2 failures and 281 successes.
+F3 association, feature fingerprints cross-assigned            RED: Test failed with 2 failures and 281 successes.
+F4 states, unmodified                                          GREEN
+F4 states, identity columns swapped and payload added          RED: Test failed with 4 failures and 97 successes.
+F4 states, a test bound moved                                  RED: Test failed with 3 failures and 98 successes.
+F4 states, a training flag changed                             RED: Test failed with 2 failures and 99 successes.
+F4 states, a test flag filled on alternatives                  RED: Test failed with 3 failures and 98 successes.
+F1 timed print, unmodified                                     GREEN
+F1 timed print, time of day dropped (round 0 behaviour)        RED: Test failed with 1 failure and 3 successes.
+F2 session list, unmodified                                    GREEN
+F2 session list, all header fields masked (round 0 behaviour)  RED: Test failed with 3 failures and 46 successes.

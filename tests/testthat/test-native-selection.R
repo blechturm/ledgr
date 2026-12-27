@@ -61,19 +61,25 @@ test_that("a previous selection retains both settings and uses the new test cale
   expect_error(index(rbind(pair, pair), pair), class = "ledgr_internal_error")
 })
 
-# Every candidate trades every day with a different size pattern, so each
-# training fold has four distinct finite Sharpe ratios. Days 13-16 are flat:
-# no candidate has a finite score there, so fold 4 reuses fold 3's pair.
+# Every candidate trades every day: an alternating size set by `qty` plus a
+# whole-unit term from the SMA(n) to close ratio, so the two strategy and two
+# feature fingerprints give four distinct effective pairs and each training
+# fold four distinct finite Sharpe ratios. Days 13-16 are flat: no candidate
+# has a finite score there, so fold 4 reuses fold 3's pair.
 comparison_walk <- function(s) {
   exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
     t <- ctx$flat()
-    t[] <- params$qty * (1 + as.integer(substr(ctx$ts_utc, 9L, 10L)) %% params$k)
+    avg <- ctx$avg[["AAA"]]
+    t[] <- params$qty * (1 + as.integer(substr(ctx$ts_utc, 9L, 10L)) %% 2L) +
+      if (is.finite(avg)) round(40 * avg / ctx$close[["AAA"]]) - 35 else 0
     t
-  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  }, features = ledgr::ledgr_feature_map(avg = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))),
+  opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-20T23:59:59Z",
     train_window = "4 days", test_window = "4 days")
-  ledgr::ledgr_walk_forward(exp, expand.grid(qty = c(1, 2), k = c(2L, 3L)), folds,
-                            ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 11L)
+  grid <- ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = c(2L, 4L)),
+                                  strategy = data.frame(qty = c(1, 2)))
+  ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 11L)
 }
 
 test_that("the candidate comparison pairs each fold's selected training row with that fold's test and linked run", {
@@ -96,6 +102,17 @@ test_that("the candidate comparison pairs each fold's selected training row with
     v <- train$metric_value[train$fold_seq == k]
     expect_true(all(is.finite(v)) && !anyDuplicated(v))
   }
+  # Every recorded training key appears once per fold: the same multiset as
+  # the score table, so no candidate is dropped or repeated.
+  for (k in 1:4) {
+    expect_identical(sort(cmp$train_candidate_key[cmp$fold_seq == k], method = "radix"),
+                     sort(train$candidate_key[train$fold_seq == k], method = "radix"))
+    expect_false(anyDuplicated(cmp$train_candidate_key[cmp$fold_seq == k]) > 0L)
+    pairs <- paste(train$params_hash, train$feature_params_hash)[train$fold_seq == k]
+    expect_identical(length(unique(pairs)), 4L)
+  }
+  expect_identical(length(unique(train$feature_params_hash)), 2L)
+  expect_identical(length(unique(train$params_hash)), 2L)
   for (i in seq_len(nrow(cmp))) {
     row <- cmp[i, ]
     fold <- wf$folds[wf$folds$fold_seq == row$fold_seq, ]

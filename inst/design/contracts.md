@@ -497,8 +497,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   evidence cannot separate them. Every row carries its criterion, fold
   bounds, opening policy, `fold_status` and both roles' valuation flags, so
   a filtered or truncated view keeps them. The print states criterion,
-  bounds, opening policy, tie rule and return base, counts every row it
-  receives before display truncation and compounds no window returns.
+  bounds (UTC instants unless every fold bound is day-aligned), opening
+  policy, tie rule and return base, counts every row it receives before
+  display truncation and compounds no window returns.
 - No selection (Cut 10, LDG-2974). `ledgr_walk_forward(no_selection = )`
   decides what a fold does when no training candidate has a finite, `DONE`
   selection metric. Under the default `"previous"` the fold runs its test
@@ -1965,11 +1966,14 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   `session_id`, both descending: `session_id`, `snapshot_hash`, `status`,
   `opening_state_policy`, `selection_metric` (`NA` without a criterion),
   UTC `created_at_utc`, integer `n_folds` from one grouped count (`0L`
-  without folds) and logical `invalid_evidence`. It validates session
-  headers only and reads no scores, grid, runs or linked runs. A header that
-  fails validation keeps its row, flagged, with missing status, opening
-  policy and criterion; other sessions list normally and opening the flagged
-  session still refuses. No sessions give typed zero rows.
+  without folds, counted over this snapshot's sessions only) and logical
+  `invalid_evidence`. It validates session headers only and reads no scores,
+  grid, runs or linked runs. A header that fails validation keeps its row,
+  flagged; a shown field is missing only when it cannot be read (status or
+  criterion outside its domain; opening policy outside its domain,
+  contradicting the cold-start flag or unbound by a verified identity), and
+  readable fields keep their values. Other sessions list normally and opening
+  the flagged session still refuses. No sessions give typed zero rows.
 - Experiment-store schema 135 is the sole current store schema. It binds
   snapshot hash rule 6 and diagnostic codec rule 3. It retains
   the typed `ledger_events` columns

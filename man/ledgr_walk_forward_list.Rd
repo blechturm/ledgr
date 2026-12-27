@@ -28,9 +28,12 @@ runs or linked runs, loads no feature provider and writes nothing.
 }
 \details{
 A session whose header fails validation stays listed with
-\code{invalid_evidence = TRUE} and missing \code{status}, \code{opening_state_policy} and
-\code{selection_metric}; the other sessions list normally.
-\code{\link[=ledgr_walk_forward_open]{ledgr_walk_forward_open()}} still refuses such a session.
+\code{invalid_evidence = TRUE}; the other sessions list normally and
+\code{\link[=ledgr_walk_forward_open]{ledgr_walk_forward_open()}} still refuses it. On such a row a field is
+missing only when it cannot be read: \code{status} or \code{selection_metric} outside
+its domain, or \code{opening_state_policy} outside its domain, contradicting the
+recorded cold-start flag or not bound by a verified session identity.
+Readable fields keep their recorded values.
 }
 \examples{
 bars <- ledgr_sim_bars(n_instruments = 2, n_days = 60, seed = 1)
