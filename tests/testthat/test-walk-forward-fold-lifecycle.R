@@ -435,7 +435,8 @@ test_that("a flat successor receives the original dividend after the boundary sa
   equity <- do.call(rbind, lapply(wf$test_runs, ledgr::ledgr_results, "equity"))
   expect_identical(equity$cash, c(1000, 1000, 1000, 1032, 1033, 1033))
   expect_identical(equity$equity, c(1026, 1028, 1030, 1032, 1033, 1033))
-  expect_identical(equity, ledgr::ledgr_results(single, "equity")[4:9, ])
+  # Each window names its own run (M1); every other column matches the single run.
+  expect_identical(equity[-1L], ledgr::ledgr_results(single, "equity")[4:9, -1L])
 })
 
 # LDG-3364: adding a batch total instead of each credit changed the next window's trade.
@@ -501,8 +502,8 @@ test_that("same-pulse dividends give identical cash and decisions through the ne
       setdiff(names(x), c("run_id", "diagnostic_seq", "event_seq"))]
   }
   expect_identical(financial(chain("ledger")), financial(ledger))
-  expect_identical(chain("equity"), equity[4:12, ])
-  expect_identical(chain("availability"), ledgr::ledgr_results(single, "availability")[4:12, ])
+  expect_identical(chain("equity")[-1L], equity[4:12, -1L])
+  expect_identical(chain("availability")[-1L], ledgr::ledgr_results(single, "availability")[4:12, -1L])
   expect_identical(decisions(chain("diagnostics")), decisions(ledgr::ledgr_results(single, "diagnostics")))
 
   # Save the original before recovery to compare every rebuilt window.

@@ -112,7 +112,8 @@ test_that("the runner refuses genuine bar-native preparation that ends before it
   ordinary <- ledgr:::ledgr_run_window(exp, window = window, run_id = "ordinary")
   on.exit(close(ordinary), add = TRUE)
   expect_identical(ledgr::ledgr_results(supplied, "equity")$equity, c(100, 100, 101, 102, 103))
-  expect_identical(ledgr::ledgr_results(supplied, "equity"), ledgr::ledgr_results(ordinary, "equity"))
+  # Each table names its own run (M1); every other column is identical.
+  expect_identical(ledgr::ledgr_results(supplied, "equity")[-1L], ledgr::ledgr_results(ordinary, "equity")[-1L])
 })
 
 test_that("a saved sweep with retained returns preserves its exact scoring range on reopening", {
