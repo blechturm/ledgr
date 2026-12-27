@@ -14280,6 +14280,9 @@ workstreams:
     depends_on_workstream: []
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3441, before cut close", reason: "Verify both public boundaries, valid evidence and identity controls."}
+    close_review: >-
+      Independent Type 1 [PASS](ws120_close_review.md) on d22beb29..f05c0cd5.
+      Added both regression comments during review. Maintainer acceptance pending.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
