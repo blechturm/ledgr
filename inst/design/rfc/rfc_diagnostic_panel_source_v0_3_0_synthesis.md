@@ -1,5 +1,11 @@
 # Direct panel agreement for diagnostic thresholds
 
+**Accepted 2026-12-27, implementation pending.** The maintainer accepted
+the agent-drafted briefs, [independent Type 1 PASS](rfc_diagnostic_panel_source_v0_3_0_final_review.md)
+and synthesis at 97a941e0. [Product decisions](rfc_diagnostic_panel_source_v0_3_0_maintainer_decisions.md)
+stand. The original provisional status below is historical. See the
+[pipeline](README.md#diagnostic-panel-source). No ticket or implementation authority.
+
 **Decision synthesis, 2026-12-27.** Provisional under an agent-drafted brief.
 Independent Type 1 final review and maintainer acceptance remain pending.
 The maintainer accepted the [response and seed author review](rfc_diagnostic_panel_source_v0_3_0_response.md)
