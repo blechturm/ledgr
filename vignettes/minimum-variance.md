@@ -367,9 +367,9 @@ sweep |>
     # A tibble: 3 x 6
       candidate_id          covariance_shrinkage status sharpe_ratio total_return max_drawdown
       <chr>                                <dbl> <chr>         <dbl>        <dbl>        <dbl>
-    1 strategy_c2781046784d                 0.25 DONE          0.490       0.0889      -0.0656
-    2 strategy_ea0afca67a79                 0.5  DONE          0.505       0.0919      -0.0668
-    3 strategy_2fc1280a7db8                 0.75 DONE          0.520       0.0946      -0.0679
+    1 strategy_201b4ccf363e                 0.25 DONE          0.490       0.0889      -0.0656
+    2 strategy_4780d458cba0                 0.5  DONE          0.505       0.0919      -0.0668
+    3 strategy_ec81a806cec4                 0.75 DONE          0.520       0.0946      -0.0679
 
 The compact view puts the changed shrinkage value beside each candidate
 ID and its main outcomes. This is exploration, not validation: choosing

@@ -178,7 +178,7 @@ ledgr_run_info(snapshot, "qty_10")
     Preflight tier:   tier_1
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      1.610
+    Elapsed Sec:      2.530
 
 ## Extract Stored Strategy Source
 

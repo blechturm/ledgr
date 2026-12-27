@@ -174,7 +174,7 @@ returns
 
 
     attr(,"ledgr_history")$snapshot_hash
-    [1] "d9a2cb2c05d2965e0570612550257064a2f62ae28981a1d7eba5103257ab732c"
+    [1] "74f5eac1c51966f513e66f7bb0be20d9c4af366c312809f2cfb5339a28dfb9a5"
 
     attr(,"ledgr_history")$policy_identity
     attr(,"ledgr_history")$policy_identity$policy_schema_version
@@ -968,7 +968,7 @@ ledgr_strategy_preflight(peeking)
 
     Tier:    tier_3
     Allowed: FALSE
-    Reason:  Strategy reaches private context internals: $.history, .history Use public context fields or ledgr_history_frame().
+    Reason:  Strategy reaches private context internals: $.history, .history. Read the context through its public fields and functions and history through `ledgr_history_frame()`.
 
 Preflight is not a sandbox. R gives a strategy no private memory, so
 code that deliberately works around the check, for example by reading a

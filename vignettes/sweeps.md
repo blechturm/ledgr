@@ -376,7 +376,7 @@ sweep <- ledgr_sweep(
 sweep
 ```
 
-    # ledgr sweep -- sweep_78454388153fc7a8
+    # ledgr sweep -- sweep_8634313da96014f5
     # A tibble: 16 x 10
        strategy_params        feature_params    candidate_id candidate_row status sharpe_ratio
        <chr>                  <chr>             <chr>                <int> <chr>         <dbl>
@@ -490,14 +490,14 @@ retained_long |>
     # A tibble: 8 x 5
       sweep_id               candidate_id             ts_utc              equity period_return
       <chr>                  <chr>                    <dttm>               <dbl>         <dbl>
-    1 sweep_fe1cec46ad0241d2 feature_7e8c4bf8ad33/st~ 2019-01-01 00:00:00  10000            NA
-    2 sweep_fe1cec46ad0241d2 feature_7e8c4bf8ad33/st~ 2019-01-02 00:00:00  10000             0
-    3 sweep_fe1cec46ad0241d2 feature_7e8c4bf8ad33/st~ 2019-01-03 00:00:00  10000             0
-    4 sweep_fe1cec46ad0241d2 feature_7e8c4bf8ad33/st~ 2019-01-04 00:00:00  10000             0
-    5 sweep_fe1cec46ad0241d2 feature_7e8c4bf8ad33/st~ 2019-01-07 00:00:00  10000             0
-    6 sweep_fe1cec46ad0241d2 feature_7e8c4bf8ad33/st~ 2019-01-08 00:00:00  10000             0
-    7 sweep_fe1cec46ad0241d2 feature_7e8c4bf8ad33/st~ 2019-01-09 00:00:00  10000             0
-    8 sweep_fe1cec46ad0241d2 feature_7e8c4bf8ad33/st~ 2019-01-10 00:00:00  10000             0
+    1 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-01 00:00:00  10000            NA
+    2 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-02 00:00:00  10000             0
+    3 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-03 00:00:00  10000             0
+    4 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-04 00:00:00  10000             0
+    5 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-07 00:00:00  10000             0
+    6 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-08 00:00:00  10000             0
+    7 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-09 00:00:00  10000             0
+    8 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-10 00:00:00  10000             0
 
 Each `candidate_id` here is a row of `candidate_table` above, which
 lists the parameters that produced it.
@@ -584,7 +584,7 @@ ledgr_sweep_list(snapshot)
     # A tibble: 1 x 8
       sweep_id           created_at_utc      sweep_schema_version n_candidates n_completed
       <chr>              <dttm>                             <int>        <int>       <int>
-    1 sma_retained_sweep 2026-12-27 17:45:29                   10           16          16
+    1 sma_retained_sweep 2026-12-26 22:03:49                   10           16          16
     # i 3 more variables: retention_returns <chr>, retention_trades <chr>, note <chr>
 
     # i Open one saved sweep with ledgr_sweep_open(snapshot, sweep_id).
@@ -611,7 +611,7 @@ ledgr_sweep_info(reopened_sweep)
     Feature Union:     e005d6ddaf2f95a0242499d1a4729a548dbf7dc31a0a6a90740fb44292de3676
 
     Saved artifact
-    Created At:        2026-12-27 17:45:29.146421
+    Created At:        2026-12-26 22:03:49.603013
     Schema Version:    10
     Engine Version:    0.3.0
     Note:              Exploratory SMA sweep with retained return series.

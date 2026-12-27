@@ -363,9 +363,9 @@ unlist(summary(pit_run, what = "completion")[
 The first decision remains unrestricted because the halt was not yet
 known. The second is restricted for `trading_halted`. The excluded
 interval end is active again. `ledgr_run_explain()` reports what one
-decision knew about one instrument, and
-`summary(bt, what = "completion")` reports whether the run finished its
-horizon; the missing-data article teaches both readers.
+decision knew about one instrument, and `summary(bt, what = "completion")` reports
+whether the run finished its horizon; the missing-data article teaches
+both readers.
 
 ## Data Dictionary
 

@@ -641,8 +641,7 @@ ledgr_experiment_plan(point_in_time_experiment)
 #> Price basis:  split_adjusted (declared)
 #> Metrics:      US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 #> Opening:      supplied; cash=10000, positions=0
-#> Costs:        supplied; ledgr cost model: zero cost (hash 682084b5d870)
-#> Quantity steps: whole units (default).
+#> Costs:        supplied; ledgr cost model: zero cost (hash 4011132b5979)
 #> Strategy schedule: explicit dates (2)
 #> Universe:     membership
 #> Valuation:    stale-mark horizon 2 sessions (declared)
@@ -788,6 +787,7 @@ run_inventory
 #> 2 2020-01-17 21:00:00 stale           tier_1
 #>
 #> # i 2 runs attempted: 2 done, 0 incomplete, 0 failed.
+#> # i INCOMPLETE metrics describe the achieved prefix only.
 #> # i Of the done runs, 1 froze a holding and 0 used an assumed terminal outcome; see valuation_state and assumed_terminal_outcomes.
 #> # i Full identity and telemetry columns remain available on this tibble.
 #> # i Inspect one run with ledgr_run_info(snapshot, run_id).
@@ -965,8 +965,8 @@ point_in_time
 
 The warning comes first and has no threshold: a frozen holding worth one
 dollar would trigger it too. The valuation line underneath gives the
-size. `summary(bt, what = "valuation")` returns the same evidence as
-fields you can test:
+size. `summary(bt, what = "valuation")` returns the same evidence as fields
+you can test:
 
 ``` r
 pit_valuation <- summary(point_in_time, what = "valuation")
@@ -1034,10 +1034,10 @@ availability surface. Cash distributions are modelled, as
 > `ledgr_valuation_stale(max_sessions = 1)`, use a new `run_id`, and rerun
 > it. Predict first: does freezing start earlier, later, or on the same
 > session? Then compare `frozen_instrument_sessions` in
-> `summary(bt, what = "valuation")`. Finally add `exhausted = "refuse"`
-> and compare `achieved_end_utc` with the frozen run’s. One fewer
-> permitted stale session moves the boundary. It does not change when
-> `AAA` was delisted.
+> `summary(bt, what = "valuation")`. Finally add `exhausted = "refuse"` and
+> compare `achieved_end_utc` with the frozen run’s. One fewer permitted
+> stale session moves the boundary. It does not change when `AAA` was
+> delisted.
 
 
 ## Telling ledgr What Happened To AAA
@@ -1202,14 +1202,13 @@ bind_rows(lapply(
 )) |>
   select(ts_utc, target_before_risk, execution_outcome, execution_reason,
          resulting_position)
-#> Decision explanation | 3 rows | 5 columns
-#> # A tibble: 3 x 4
-#>   ts_utc              execution_outcome execution_reason        resulting_position
-#>   <dttm>              <chr>             <chr>                                <dbl>
-#> 1 2020-01-08 21:00:00 no_fill           "execution_bar_missing"                100
-#> 2 2020-01-09 21:00:00 no_action         "no_target_change"                     100
-#> 3 2020-01-10 21:00:00 filled            ""                                      50
-#> Use tibble::as_tibble(x) for all rows, intent and reasons.
+#> # A tibble: 3 x 5
+#>   ts_utc              target_before_risk execution_outcome execution_reason
+#>   <dttm>                           <dbl> <chr>             <chr>
+#> 1 2020-01-08 21:00:00                 50 no_fill           "execution_bar_missing"
+#> 2 2020-01-09 21:00:00                100 no_action         "no_target_change"
+#> 3 2020-01-10 21:00:00                 50 filled            ""
+#> # i 1 more variable: resulting_position <dbl>
 ```
 
 This date branch injects three specific requests to demonstrate a

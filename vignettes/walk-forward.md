@@ -97,7 +97,7 @@ folds
 #> ================
 #> Scheme: rolling
 #> Folds:  3
-#> Hash:   850ea2653627
+#> Hash:   2fc89449a420
 #>
 #> # A tibble: 3 x 3
 #>    fold train                    test
@@ -177,7 +177,7 @@ wf
 #> 3        3 sharpe_ratio                  0.657            -4.26            -4.92
 #> # i 2 more variables: warning_flags <chr>, selected_candidate <chr>
 #>
-#> Session: 3f38cbcd47dea8bde80239c292f6129c97073d152d6be9cfb59c0ecc5b5b551b
+#> Session: 398df24bea26aa88a1cd8690766a1e1fb4e46be1fcc1cc72d919f3b8fb9835b3
 #> Status: DONE
 #> Opening state: carry_test_state
 #> Folds: 3
@@ -244,16 +244,15 @@ candidate <- ledgr_candidate(
 candidate
 #> ledgr_sweep_candidate
 #> =====================
-#> Strategy params:  qty=5, threshold=0
-#> Feature params:   fast_n=10, slow_n=20
-#> Candidate ID:     feature_b6ef5f5a1627/strategy_9c94a76d8a16
+#> Strategy params:  {"qty":5.0,"threshold":0.0}
+#> Feature params:   {"fast_n":10,"slow_n":20}
+#> Candidate ID:     feature_af0f94c90243/strategy_86be010cf688
 #> Status:           DONE
-#> Execution seed:   2118303531
-#> Strategy:         5d4121b8e42f
-#> Snapshot hash:    2773c6e6e29af748b669a84dacb7cecbfdb1f003f1ea4d0627251b78a23a7642
-#> Feature-set hash: 0bedd52e8b0452e7748fcb9223c9862415398d586ee45c945727120132c1eb38
+#> Execution seed:   1085674085
+#> Strategy:         02e48d6b3f24
+#> Snapshot hash:    7541f794ddcc0be54533f510a911e15af92c60c365957d2ff069d7ceb81685a4
+#> Feature-set hash: f7026cd02411bdc7b52beab150390fc3facb90a9dd7c5c0b419ac4ddee22ee69
 #> Evaluation scope: walk_forward
-#> Quantity steps: whole units (default).
 str(candidate$feature_params)
 #> List of 2
 #>  $ fast_n: int 10

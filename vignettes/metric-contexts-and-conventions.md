@@ -101,14 +101,14 @@ ledgr_metric_us_equity()
 #> Version:        1
 #> Risk-free rate: 0.0000%
 #> Calendar:       US equity daily (252 days/year * 1 bars/day = 252 bars/year)
-#> Hash:           1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40
+#> Hash:           794b69bd7f9c704447d4b0208b8420cdf132ec7bd6582eaa037bf1066133c1bb
 ledgr_metric_us_equity(risk_free_rate = 0.04)
 #> ledgr_metric_context
 #> ====================
 #> Version:        1
 #> Risk-free rate: 4.0000%
 #> Calendar:       US equity daily (252 days/year * 1 bars/day = 252 bars/year)
-#> Hash:           0dca1e29aa5ed999902d0aedc3e967230ee1e9300849111e01b544ba13f24cb0
+#> Hash:           247dc197ca7e63bd503d5ee7743bb2ff2e2c542ee61a698e94960964ffacffa8
 ledgr_metric_us_equity(
   bars_per_day = 390L,
   risk_free_rate = ledgr_risk_free_rate(0.04, label = "policy rate")
@@ -118,14 +118,14 @@ ledgr_metric_us_equity(
 #> Version:        1
 #> Risk-free rate: 4.0000%
 #> Calendar:       US equity custom bars (252 days/year * 390 bars/day = 98,280 bars/year)
-#> Hash:           10702eca5e225b099e3d53fa013b2fca485290b9853fa38c0dc8cbd773f88b37
+#> Hash:           51b4f0993533f2d60911b811f47a2862d1aca716d5c394102aa5c86c31a55312
 ledgr_metric_crypto()
 #> ledgr_metric_context
 #> ====================
 #> Version:        1
 #> Risk-free rate: 0.0000%
 #> Calendar:       crypto daily (365 days/year * 1 bars/day = 365 bars/year)
-#> Hash:           2649cb7ba0aacef04f2db88c0bf1452dda56eed6fa18125d7ac03963a4e555c7
+#> Hash:           3a25682545962e78f29c03313dd4df14d320b0d3d1796cab38e897524506c84a
 ```
 
 A scalar shorthand is accepted when only the annual risk-free rate
@@ -138,7 +138,7 @@ ledgr_metric_context(0.04)
 #> Version:        1
 #> Risk-free rate: 4.0000%
 #> Calendar:       US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-#> Hash:           0dca1e29aa5ed999902d0aedc3e967230ee1e9300849111e01b544ba13f24cb0
+#> Hash:           247dc197ca7e63bd503d5ee7743bb2ff2e2c542ee61a698e94960964ffacffa8
 ```
 
 Use an explicit context when the calendar matters:
@@ -185,14 +185,14 @@ ledgr_metric_context(stored_metrics)
 #> Version:        1
 #> Risk-free rate: 0.0000%
 #> Calendar:       US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-#> Hash:           1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40
+#> Hash:           794b69bd7f9c704447d4b0208b8420cdf132ec7bd6582eaa037bf1066133c1bb
 ledgr_metric_context(rf_metrics)
 #> ledgr_metric_context
 #> ====================
 #> Version:        1
 #> Risk-free rate: 4.0000%
 #> Calendar:       US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-#> Hash:           0dca1e29aa5ed999902d0aedc3e967230ee1e9300849111e01b544ba13f24cb0
+#> Hash:           247dc197ca7e63bd503d5ee7743bb2ff2e2c542ee61a698e94960964ffacffa8
 identical( # confirm the override did not mutate the stored context on `bt`
   ledgr_metric_context_hash(stored_run_context),
   ledgr_metric_context_hash(ledgr_metric_context(bt))
@@ -215,7 +215,7 @@ context$risk_free_rate$source
 context$risk_free_rate$as_of
 #> NULL
 ledgr_metric_context_hash(context)
-#> [1] "1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40"
+#> [1] "794b69bd7f9c704447d4b0208b8420cdf132ec7bd6582eaa037bf1066133c1bb"
 ```
 
 ### Comparison, Sweep, And Promotion Contexts
@@ -367,9 +367,9 @@ a 28.59% annualized return and a Sharpe ratio near 8. Annualizing five
 bars exaggerates everything; these figures show how the conventions are
 applied, not anything about a strategy.
 
-`summary(bt)` returns a value that prints as above; its `metrics`
-element is the metrics object. Use `ledgr_compute_metrics()` when you
-want only the metrics in a scripted workflow:
+`summary(bt)` returns a value that prints as above; its `metrics` element
+is the metrics object. Use `ledgr_compute_metrics()` when you want only
+the metrics in a scripted workflow:
 
 ``` r
 metrics <- ledgr_compute_metrics(bt)
@@ -391,7 +391,7 @@ ledgr_metric_context(metrics)
 #> Version:        1
 #> Risk-free rate: 0.0000%
 #> Calendar:       US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-#> Hash:           1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40
+#> Hash:           794b69bd7f9c704447d4b0208b8420cdf132ec7bd6582eaa037bf1066133c1bb
 ```
 
 The raw metrics object keeps attributes that record how each metric was
