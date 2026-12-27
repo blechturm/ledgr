@@ -197,6 +197,13 @@ test_that("promoted walk-forward selections preserve typed missing scores and fi
     expect_identical(audit$selected_position, 1L)
     expect_identical(a$candidate_row, p$fold_seq)
     expect_identical(a$candidate_row, i)
+    # The bounded print gives the fold, the rationale and both scores by role;
+    # the missing score reads as unavailable.
+    lines <- capture.output(print(audit))
+    expect_true(any(grepl(sprintf("^Source:     walk-forward session \\S+, fold %d$", i), lines)))
+    expect_true(any(grepl("^Rationale:  .+: compare out of sample$", lines)))
+    expect_true(any(grepl(if (i == 1L) "^Scores:     sharpe_ratio train \\S+, test unavailable$" else
+      "^Scores:     sharpe_ratio train unavailable, test \\S+$", lines)))
     key <- ledgr::ledgr_candidate_reproduction_key(pick)
     expect_identical(key$candidate$candidate_row, i)
     markers <- c("candidate_seed_contract", "pulse_seed_contract")
@@ -472,6 +479,17 @@ test_that("a portable grid records all admitted settings once and only its reade
   expect_true(any(grepl(labels[1L], text, fixed = TRUE)))
   expect_true(any(grepl("n=3", text, fixed = TRUE)))
   expect_lte(length(capture.output(print(grid[rep(1:2, 20L), ]))), 9L)
+  # Long generated labels and settings stay within 80 columns.
+  long <- tibble::new_tibble(list(session_id = rep(id, 2L),
+    candidate_label = c("feature_81865c745d54/strategy_7d497dcbc029", "feature_7e9e065d1ad8/strategy_2c20acba1fab"),
+    params_hash = grid$params_hash, feature_params_hash = grid$feature_params_hash,
+    params = list(list(lookback_window_for_trend_estimation = 20L, qty = 10), list(qty = 0)),
+    feature_params = list(list(fast_n = 5L, slow_n = 20L, label = "a fairly long descriptive string"),
+                          list(fast_n = 10L))), nrow = 2L, class = "ledgr_walk_forward_grid")
+  withr::local_options(width = 80)
+  shown <- capture.output(print(long))
+  expect_length(shown, 4L)
+  expect_true(all(nchar(shown, type = "width") <= 80L))
 })
 
 test_that("grid evidence rejects missing, extra, malformed, swapped and foreign settings", {

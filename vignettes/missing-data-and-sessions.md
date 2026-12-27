@@ -451,19 +451,17 @@ stale close.
 ``` r
 ledgr_run_explain(tight_run, "BBB") |>
   select(ts_utc, mark_source, mark_age, target_restriction_reason)
-#> Decision explanation | 9 rows | 4 columns
-#> # A tibble: 8 x 1
-#>   ts_utc
-#>   <dttm>
-#> 1 2020-01-13 21:00:00
-#> 2 2020-01-14 21:00:00
-#> 3 2020-01-15 21:00:00
-#> 4 2020-01-16 21:00:00
-#> 5 2020-01-17 21:00:00
-#> 6 2020-01-21 21:00:00
-#> 7 2020-01-22 21:00:00
-#> 8 2020-01-23 21:00:00
-#> Use tibble::as_tibble(x) for all rows, intent and reasons.
+#> Decision explanation | 9 decisions | 4 columns
+#>   decision time    mark_source   mark_age target_restriction_reason
+#>   2020-01-13 21:00 current_close        0 -
+#>   2020-01-14 21:00 current_close        0 -
+#>   2020-01-15 21:00 current_close        0 -
+#>   2020-01-16 21:00 stale_close          1 -
+#>   2020-01-17 21:00 frozen_close         2 valuation_frozen
+#>   2020-01-21 21:00 frozen_close         3 valuation_frozen
+#>   2020-01-22 21:00 current_close        0 -
+#>   2020-01-23 21:00 current_close        0 -
+#> 1 more decision. All rows and columns: tibble::as_tibble(x).
 ```
 
 If you would rather stop than estimate, say so:
@@ -570,19 +568,18 @@ timestamp to see the full pulse history for `BBB`:
 ``` r
 ledgr_run_explain(loose_run, "BBB") |>
   select(mark_source, mark_age, execution_outcome, execution_reason)
-#> Decision explanation | 9 rows | 4 columns
-#> # A tibble: 8 x 2
-#>   execution_outcome execution_reason
-#>   <chr>             <chr>
-#> 1 filled            ""
-#> 2 no_action         "no_target_change"
-#> 3 no_action         "no_target_change"
-#> 4 no_action         "no_target_change"
-#> 5 no_action         "no_target_change"
-#> 6 no_action         "no_target_change"
-#> 7 no_action         "no_target_change"
-#> 8 no_action         "no_target_change"
-#> Use tibble::as_tibble(x) for all rows, intent and reasons.
+#> Decision explanation | 9 decisions | 4 columns
+#> Outcomes: 8 no_action, 1 filled.
+#>   mark_source   mark_age outcome   reason
+#>   current_close        0 filled    -
+#>   current_close        0 no_action no_target_change
+#>   current_close        0 no_action no_target_change
+#>   stale_close          1 no_action no_target_change
+#>   stale_close          2 no_action no_target_change
+#>   stale_close          3 no_action no_target_change
+#>   current_close        0 no_action no_target_change
+#>   current_close        0 no_action no_target_change
+#> 1 more decision. All rows and columns: tibble::as_tibble(x).
 ```
 
 Across the hole `BBB` is carried at a `stale_close` that grows one, two
@@ -615,16 +612,14 @@ trim_run <- ledgr_run(
 ledgr_run_explain(trim_run, "BBB") |>
   select(ts_utc, target_before_risk, execution_reason, resulting_position) |>
   head(5)
-#> Decision explanation | 5 rows | 4 columns
-#> # A tibble: 5 x 3
-#>   ts_utc              execution_reason        resulting_position
-#>   <dttm>              <chr>                                <dbl>
-#> 1 2020-01-13 21:00:00 ""                                      10
-#> 2 2020-01-14 21:00:00 "no_target_change"                      10
-#> 3 2020-01-15 21:00:00 "execution_bar_missing"                 10
-#> 4 2020-01-16 21:00:00 "no_target_change"                      10
-#> 5 2020-01-17 21:00:00 "no_target_change"                      10
-#> Use tibble::as_tibble(x) for all rows, intent and reasons.
+#> Decision explanation | 5 decisions | 4 columns
+#>   decision time    target_before_risk reason                position
+#>   2020-01-13 21:00                 10 -                           10
+#>   2020-01-14 21:00                 10 no_target_change            10
+#>   2020-01-15 21:00                  5 execution_bar_missing       10
+#>   2020-01-16 21:00                 10 no_target_change            10
+#>   2020-01-17 21:00                 10 no_target_change            10
+#> All rows and columns: tibble::as_tibble(x).
 ```
 
 The January 15 request meets no `BBB` bar at the January 16 open, so it
@@ -644,11 +639,10 @@ halt_session <- trading_sessions[as.Date(trading_sessions) == halted_day]
 
 ledgr_run_explain(loose_run, "AAA", ts_utc = halt_session) |>
   select(mark_source, target_restricted, target_restriction_reason)
-#> Decision explanation | 1 rows | 3 columns
-#> # A tibble: 1 x 3
+#> Decision explanation | 1 decision | 3 columns
 #>   mark_source   target_restricted target_restriction_reason
-#>   <chr>         <lgl>             <chr>
-#> 1 current_close TRUE              trading_halted
+#>   current_close TRUE              trading_halted
+#> All rows and columns: tibble::as_tibble(x).
 ```
 
 The example keeps an ordinary `AAA` bar on the halted session on

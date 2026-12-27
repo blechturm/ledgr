@@ -343,13 +343,12 @@ halt_view |>
   select(moment, target_restricted, target_restriction_reason)
 ```
 
-    Decision explanation | 3 rows | 3 columns
-    # A tibble: 3 x 3
+    Decision explanation | 3 decisions | 3 columns
       moment                   target_restricted target_restriction_reason
-      <chr>                    <lgl>             <chr>
-    1 effective, not yet known FALSE             ""
-    2 known                    TRUE              "trading_halted"
-    3 interval ended           FALSE             ""
+      effective, not yet known FALSE             -
+      known                    TRUE              trading_halted
+      interval ended           FALSE             -
+    All rows and columns: tibble::as_tibble(x).
 
 ``` r
 unlist(summary(pit_run, what = "completion")[

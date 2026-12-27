@@ -24,7 +24,10 @@ flags beside the ranking columns, so a completed candidate that froze a
 holding or used an assumed terminal outcome stays rankable but visible.
 \code{issues} shows each incomplete or failed candidate's \code{stop_reason} and
 \code{affected_instrument_ids}. \code{counts} lists attempted, done, incomplete,
-and failed candidates; it is disclosure only.
+and failed candidates; it is disclosure only. The print shows each issue
+row's status and cause (the error for a failure, the stop reason for a
+stop, else the first warning), shortened to the display width; the full
+rows stay in \code{issues}.
 }
 \description{
 \code{ledgr_sweep_review()} packages the common sweep-inspection shape into a

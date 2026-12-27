@@ -18,7 +18,10 @@
 #'   holding or used an assumed terminal outcome stays rankable but visible.
 #'   `issues` shows each incomplete or failed candidate's `stop_reason` and
 #'   `affected_instrument_ids`. `counts` lists attempted, done, incomplete,
-#'   and failed candidates; it is disclosure only.
+#'   and failed candidates; it is disclosure only. The print shows each issue
+#'   row's status and cause (the error for a failure, the stop reason for a
+#'   stop, else the first warning), shortened to the display width; the full
+#'   rows stay in `issues`.
 #' @examples
 #' \dontrun{
 #' review <- ledgr_sweep_review(sweep, rank_by = desc(sharpe_ratio), n = 5)
@@ -105,9 +108,78 @@ print.ledgr_sweep_review <- function(x, ...) {
   cat("\n")
   cat("Top candidates:\n")
   print(x$top, ...)
-  cat("\nIssue rows:\n")
-  print(x$issues, ...)
+  cat("\n")
+  ledgr_sweep_review_print_issues(x$issues)
   invisible(x)
+}
+
+# One line per issue row, at most ten: candidate, status and the applicable
+# cause, shortened to the display width. The full rows stay in `$issues`.
+ledgr_sweep_review_print_issues <- function(issues) {
+  width <- ledgr_display_width()
+  n <- if (is.data.frame(issues)) nrow(issues) else 0L
+  if (n == 0L) {
+    cat("Issue rows: none.\n")
+    return(invisible(NULL))
+  }
+  cat(sprintf("Issue rows: %d (status and cause):\n", n))
+  shown <- seq_len(min(10L, n))
+  field <- function(name) {
+    value <- issues[[name]]
+    if (is.null(value)) rep(NA_character_, n) else as.character(value)
+  }
+  ids <- ledgr_clip_middle(field("candidate_id")[shown], 20L)
+  ids[is.na(ids)] <- "-"
+  status <- field("status")[shown]
+  status[is.na(status)] <- "NA"
+  cause <- ledgr_sweep_review_issue_cause(issues[shown, , drop = FALSE])
+  head <- paste0("  ", ledgr_pad_text(ids, max(ledgr_text_width(ids))), "  ",
+                 ledgr_pad_text(status, max(ledgr_text_width(status))), "  ")
+  room <- pmax(12L, width - ledgr_text_width(head))
+  cat(paste0(head, ledgr_clip_text(cause, room)), sep = "\n")
+  if (n > length(shown)) cat(sprintf("  ... %d more issue rows\n", n - length(shown)))
+  cat(ledgr_wrap_text(
+    "Full records, with settings, error_msg and all warnings: review$issues.",
+    width = width
+  ), sep = "\n")
+  invisible(NULL)
+}
+
+# The cause that applies to each issue row: the error fields for a failure,
+# the stop reason for a stop, else the first warning.
+ledgr_sweep_review_issue_cause <- function(issues) {
+  n <- nrow(issues)
+  text <- function(name) {
+    value <- issues[[name]]
+    out <- if (is.null(value)) rep(NA_character_, n) else as.character(value)
+    out[!is.na(out) & !nzchar(out)] <- NA_character_
+    out
+  }
+  error_class <- text("error_class")
+  error_msg <- gsub("[\r\n]+", " ", text("error_msg"))
+  stop_reason <- text("stop_reason")
+  warnings <- issues[["warnings"]]
+  first_warning <- rep(NA_character_, n)
+  extra <- integer(n)
+  if (is.list(warnings)) {
+    has <- lengths(warnings) > 0L
+    first_warning[has] <- vapply(warnings[has], function(w) {
+      record <- ledgr_warning_record(w[[1L]])
+      message <- record$message %||% NA_character_
+      if (length(message) != 1L) NA_character_ else gsub("[\r\n]+", " ", as.character(message))
+    }, character(1))
+    extra[has] <- lengths(warnings[has]) - 1L
+  }
+  failed <- !is.na(error_class) | !is.na(error_msg) | text("status") %in% "FAILED"
+  stopped <- !failed & !is.na(stop_reason)
+  warned <- !failed & !stopped & !is.na(first_warning)
+  cause <- rep("-", n)
+  cause[failed] <- paste0(ifelse(is.na(error_class[failed]), "error", error_class[failed]), ": ",
+                          ifelse(is.na(error_msg[failed]), "no message recorded", error_msg[failed]))
+  cause[stopped] <- paste0("stop: ", stop_reason[stopped])
+  cause[warned] <- paste0("warning: ", first_warning[warned],
+                          ifelse(extra[warned] > 0L, sprintf(" (+%d more)", extra[warned]), ""))
+  cause
 }
 
 ledgr_sweep_review_rank <- function(completed, rank_expr, caller_env) {

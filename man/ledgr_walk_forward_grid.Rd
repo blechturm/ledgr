@@ -22,7 +22,7 @@ A shared snapshot includes unsuccessful and never-selected settings,
 even when the session stopped before recording any scores. Admission
 alone says nothing about evaluation. See \code{\link[=ledgr_walk_forward_scores]{ledgr_walk_forward_scores()}}
 for observed outcomes. Match by session and both full fingerprints.
-Labels, printed abbreviations and display order are for inspection.
+Labels, printed settings and display order are for inspection.
 Republishing the same session replaces the labels and order with those
 of the latest publication.
 }

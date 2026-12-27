@@ -988,12 +988,19 @@ print.ledgr_sweep_results <- function(x, ...) {
     attr(x, "execution_assumptions", exact = TRUE),
     "The sweep's recorded quantity-step policy"
   ))
+  # Name the issue table whenever a row failed, stopped or warned.
+  status <- if ("status" %in% names(x)) as.character(x$status) else character()
+  warned <- "warnings" %in% names(x) && is.list(x$warnings) && any(lengths(x$warnings) > 0L)
+  issue_lines <- if (any(is.na(status) | status != "DONE") || warned) {
+    "Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues."
+  }
   ledgr_print_curated_tibble(
     sprintf("# ledgr sweep -- %s", attr(x, "sweep_id") %||% "<unknown>"),
     display,
     cols = visible,
     footer = c(
       count_lines,
+      issue_lines,
       sprintf("Retention returns: %s.", retention_returns),
       sprintf("Retention trades: %s.", retention_trades),
       sprintf("Snapshot hash: %s.", attr(x, "snapshot_hash") %||% "<unknown>"),
@@ -1005,8 +1012,9 @@ print.ledgr_sweep_results <- function(x, ...) {
       "Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.",
       sprintf("Hidden columns (%d): %s", length(hidden), paste(hidden, collapse = ", "))
     ),
-    footer_requires_complete = c(rep(FALSE, 8L + length(count_lines) + length(step_lines)), TRUE),
-    ...
+    footer_requires_complete = c(rep(FALSE, 8L + length(count_lines) + length(issue_lines) + length(step_lines)), TRUE),
+    ...,
+    wrap_footer = TRUE
   )
 }
 

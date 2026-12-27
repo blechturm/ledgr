@@ -97,6 +97,52 @@ test_that("mixed status candidates disclose counts and flags while only DONE rem
   }
 })
 
+test_that("review and sweep prints show each issue's status and cause at 80 columns and name the issue table", {
+  # BBB is delisted on day 4 under a refuse policy, so the candidate holding
+  # it stops; another fails; another warns once and completes.
+  snapshot <- availability_snapshot(list(BBB = c(50, 50, 50, rep(NA_real_, 3)), CLOCK = rep(10, 6)),
+    families = list(availability_terminal("BBB", day = 4L, label = "delisted")),
+    venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (params$mode == "fail") stop("deliberate candidate failure")
+    if (params$mode == "warn" && ctx$ts_utc == "2020-01-02T16:00:00Z") warning("deliberate candidate warning")
+    targets <- ctx$hold()
+    if (ctx$ts_utc == "2020-01-01T16:00:00Z" && params$mode == "stop") targets[["BBB"]] <- 1
+    targets
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  corporate_action_policy = ledgr::ledgr_corporate_actions(
+    held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
+  sweep <- suppressWarnings(ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(
+    clean = list(strategy = list(mode = "clean")), stopped = list(strategy = list(mode = "stop")),
+    failed = list(strategy = list(mode = "fail")), warned = list(strategy = list(mode = "warn")))))
+  expect_identical(sweep$status, c("DONE", "INCOMPLETE", "FAILED", "DONE"))
+  review <- ledgr::ledgr_sweep_review(sweep, rank_by = -final_equity)
+  # The returned issue table keeps its columns and values.
+  expect_identical(names(review$issues), c("strategy_params", "feature_params", "candidate_id", "candidate_row",
+    "status", evaluation_fields, "error_class", "error_msg", "warnings"))
+  expect_identical(review$issues$candidate_id, c("stopped", "failed", "warned"))
+  expect_identical(review$issues$strategy_params, c("mode=\"stop\"", "mode=\"fail\"", "mode=\"warn\""))
+  expect_identical(review$issues$stop_reason, c("terminal_settlement_unsupported", NA, NA))
+  expect_identical(review$issues$error_class[2:3], c("ledgr_strategy_error", NA))
+  withr::local_options(width = 80)
+  text <- capture.output(print(review))
+  expect_true(all(nchar(text, type = "width") <= 80L))
+  issue <- function(id) text[startsWith(text, paste0("  ", id, " "))]
+  expect_match(issue("stopped"), "^  stopped +INCOMPLETE +stop: terminal_settlement_unsupported$")
+  expect_match(issue("failed"), "^  failed +FAILED +ledgr_strategy_error: \\S")
+  expect_match(issue("warned"), "^  warned +DONE +warning: deliberate candidate warning$")
+  expect_true("Full records, with settings, error_msg and all warnings: review$issues." %in% text)
+  # The sweep footer names the issue table and wraps the hidden-column list.
+  shown <- capture.output(print(sweep))
+  expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_true("# i Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues." %in% shown)
+  hidden <- match(TRUE, startsWith(shown, "# i Hidden columns"))
+  expect_true(startsWith(shown[[hidden + 1L]], "#   "))
+  clean <- capture.output(print(sweep[1L, ]))
+  expect_false(any(grepl("$issues", clean, fixed = TRUE)))
+})
+
 test_that("walk-forward training ranks only DONE candidates and score rows carry the full completion block", {
   # AAA closes and opens at 10 * k on day k. "stopper" buys two AAA and one
   # BBB on day 1 and sells AAA on day 2 (bought at 20, sold at 30: avg_trade

@@ -621,14 +621,13 @@ why <- ledgr_run_explain(record, "AAA")
 print(why[c("ts_utc", "target_after_risk", "execution_outcome", "execution_reason")])
 ```
 
-    Decision explanation | 4 rows | 4 columns
-    # A tibble: 4 x 4
-      ts_utc              target_after_risk execution_outcome execution_reason
-      <dttm>                          <dbl> <chr>             <chr>
-    1 2020-01-01 00:00:00                 1 filled            ""
-    2 2020-01-02 00:00:00                10 no_fill           "insufficient_cash"
-    3 2020-01-03 00:00:00                 1 no_action         "no_target_change"
-    4 2020-01-04 00:00:00                 1 no_action         "no_target_change"
+    Decision explanation | 4 decisions | 4 columns
+      decision time target outcome   reason
+      2020-01-01         1 filled    -
+      2020-01-02        10 no_fill   insufficient_cash
+      2020-01-03         1 no_action no_target_change
+      2020-01-04         1 no_action no_target_change
+    All rows and columns: tibble::as_tibble(x).
 
 ``` r
 stopifnot(nrow(fills) == 1L, fills$price == 11,

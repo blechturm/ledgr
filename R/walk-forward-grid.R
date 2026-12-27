@@ -49,7 +49,7 @@ ledgr_walk_forward_publish_grid <- function(con, session, grid) {
 #' even when the session stopped before recording any scores. Admission
 #' alone says nothing about evaluation. See [ledgr_walk_forward_scores()]
 #' for observed outcomes. Match by session and both full fingerprints.
-#' Labels, printed abbreviations and display order are for inspection.
+#' Labels, printed settings and display order are for inspection.
 #' Republishing the same session replaces the labels and order with those
 #' of the latest publication.
 #'
@@ -131,16 +131,20 @@ print.ledgr_walk_forward_grid <- function(x, ...) {
                 "params", "feature_params")
   if (!nrow(x) || !all(required %in% names(x)) ||
       length(unique(x$session_id)) != 1L) return(NextMethod())
-  cat("Walk-forward session ", x$session_id[[1L]], "\n", nrow(x), " admitted candidates\n", sep = "")
+  # One line per candidate within 80 columns: label, strategy settings and
+  # feature settings. Fingerprints stay in the returned columns.
+  cat(sprintf("Walk-forward grid: %d admitted candidates (label, strategy, features)\n", nrow(x)))
+  cat("Session: ", x$session_id[[1L]], "\n", sep = "")
   i <- seq_len(min(6L, nrow(x)))
-  for (j in i) {
-    label <- x$candidate_label[j]
-    if (nchar(label) > 28L) label <- paste0(substr(label, 1L, 13L), "...", substring(label, nchar(label) - 11L))
-    cat(sprintf("  %s  strategy %s %s  features %s %s\n",
-      encodeString(label), substr(x$params_hash[j], 1L, 8L),
-      ledgr_walk_forward_preview(x$params[[j]]), substr(x$feature_params_hash[j], 1L, 8L),
-      ledgr_walk_forward_preview(x$feature_params[[j]])))
-  }
+  settings <- function(record) ledgr_clip_text(ledgr_walk_forward_preview(record), 28L)
+  strategy <- vapply(x$params[i], settings, character(1))
+  features <- vapply(x$feature_params[i], settings, character(1))
+  # Labels keep their full text when the line has room.
+  room <- ledgr_display_width() - 6L - max(ledgr_text_width(strategy)) - max(ledgr_text_width(features))
+  labels <- ledgr_clip_middle(encodeString(x$candidate_label[i]), max(18L, room))
+  cat(sub(" +$", "", paste0("  ", ledgr_pad_text(labels, max(ledgr_text_width(labels))), "  ",
+                            ledgr_pad_text(strategy, max(ledgr_text_width(strategy))), "  ", features)),
+      sep = "\n")
   if (length(i) < nrow(x)) cat("  ... ", nrow(x) - length(i), " more\n", sep = "")
   invisible(x)
 }

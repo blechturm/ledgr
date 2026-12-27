@@ -2,12 +2,19 @@
 % Please edit documentation in R/promotion-context.R
 \name{ledgr_promotion_context}
 \alias{ledgr_promotion_context}
+\alias{print.ledgr_promotion_context}
 \title{Read promotion context for a promoted run}
 \usage{
 ledgr_promotion_context(bt)
+
+\method{print}{ledgr_promotion_context}(x, ...)
 }
 \arguments{
 \item{bt}{A \code{ledgr_backtest}.}
+
+\item{x}{A \code{ledgr_promotion_context} object.}
+
+\item{...}{Unused.}
 }
 \value{
 Parsed promotion context, or \code{NULL} for direct runs.
@@ -41,6 +48,11 @@ that differed (\code{mismatched}) and those unavailable for comparison
 see which strategy was selected and which ran. \code{strategy_differences}
 names the components that changed. The audit also preserves authored
 and candidate-resolved strategy schedules.
+
+Printing is bounded to about a dozen lines read from the value alone: run,
+source and promotion time, note, the selected candidate with compact
+settings, the selection rationale and scores by role, and the identity
+check. \code{unclass(x)} shows the full record; printing returns \code{x} invisibly.
 }
 \section{Articles}{
 

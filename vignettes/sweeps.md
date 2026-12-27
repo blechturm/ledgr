@@ -407,9 +407,20 @@ sweep
     # i Metric context hash: 1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
     # i Quantity steps: whole units (default).
     # i Saved artifact: not saved.
-    # i Review before saving or sharing. Private strategy source, signals, reachable helpers, settings and literals travel with the file.
-    # i Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.
-    # i Hidden columns (37): completion_evidence_available, completion_status, requested_start_utc, requested_end_utc, achieved_start_utc, achieved_end_utc, stop_reason, last_fully_valued_ts_utc, last_executed_ts_utc, complete_performance, affected_instrument_ids, affected_exposure, affected_exposure_ts_utc, affected_exposure_basis, assumptions_available, valuation_state, frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value, assumed_terminal_outcomes, final_equity, annualized_return, volatility, win_rate, avg_trade, time_in_market, error_class, error_msg, params, warnings, diagnostics, feature_fingerprints, risk_chain_hash, provenance, t_engine, t_results, t_fills_extract
+    # i Review before saving or sharing. Private strategy source, signals, reachable helpers,
+    #   settings and literals travel with the file.
+    # i Rows are printed in their current table order; rank or arrange explicitly before
+    #   selecting candidates.
+    # i Hidden columns (37): completion_evidence_available, completion_status,
+    #   requested_start_utc, requested_end_utc, achieved_start_utc, achieved_end_utc,
+    #   stop_reason, last_fully_valued_ts_utc, last_executed_ts_utc, complete_performance,
+    #   affected_instrument_ids, affected_exposure, affected_exposure_ts_utc,
+    #   affected_exposure_basis, assumptions_available, valuation_state,
+    #   frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value,
+    #   assumed_terminal_outcomes, final_equity, annualized_return, volatility, win_rate,
+    #   avg_trade, time_in_market, error_class, error_msg, params, warnings, diagnostics,
+    #   feature_fingerprints, risk_chain_hash, provenance, t_engine, t_results,
+    #   t_fills_extract
 
 ``` r
 candidate_table <- bind_cols(

@@ -599,8 +599,8 @@ test_that("a fold before any training selection runs no test and the next fold o
   expect_identical(ledgr::ledgr_results(run, "fills")$price, 14)
   expect_identical(ledgr::ledgr_results(run, "equity")$equity, c(1000, 1000, 1001))
   text <- paste(capture.output(print(wf)), collapse = "\n")
-  expect_match(text, "Fold selections: 1 from training, 0 reused from an earlier fold, 1 without a candidate.", fixed = TRUE)
-  expect_match(text, "1 fold(s) had no candidate before any training selection and ran no test window.", fixed = TRUE)
+  expect_match(text, "Fold selections: 1 from training, 0 from a previous fold, 1 without a candidate.", fixed = TRUE)
+  expect_match(text, "1 fold(s) had no candidate yet and ran no test window.", fixed = TRUE)
   # The default is fail. Removing a previously bound nondefault policy changes identity.
   expect_identical(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)$no_selection, "previous")
   con <- ledgr:::get_connection(snapshot)
@@ -620,6 +620,37 @@ test_that("a fold before any training selection runs no test and the next fold o
   expect_identical(failed$selection_source, NA_character_)
   expect_identical(failed$session_status, "FAILED")
   expect_identical(nrow(ledgr::ledgr_walk_forward_grid(snapshot, failed$session_id)), 1L)
+})
+
+test_that("a many-fold session print states status, criterion, counts and warnings first and one line per fold", {
+  # Nine contiguous two-day test windows after four training days; every test
+  # window is shorter than 90 days.
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = 10 + (1:22) %% 5)),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$qty),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-22", train_window = "4 days", test_window = "2 days")
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(qty = c(1, 2)), folds, ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  n <- nrow(wf$folds)
+  expect_gte(n, 8L)
+  withr::local_options(width = 80)
+  lines <- capture.output(print(wf))
+  expect_true(all(nchar(lines, type = "width") <= 80L))
+  first <- function(pattern) match(TRUE, grepl(pattern, lines, fixed = TRUE))
+  expect_identical(first("Status: DONE"), 4L)
+  expect_lte(first("Selection metric: annualized_return, chosen on each fold's training window"), 20L)
+  expect_lte(first(sprintf("Fold selections: %d from training, 0 from a previous fold, 0 without a candidate.", n)), 20L)
+  expect_lte(first(sprintf("%d train evaluations attempted: %d done, 0 incomplete, 0 failed.", 2L * n, 2L * n)), 20L)
+  expect_lte(first(sprintf("%d test runs attempted: %d done, 0 incomplete, 0 failed.", n, n)), 20L)
+  expect_lte(first("Health warning: one or more test windows are shorter than 90 calendar days."), 20L)
+  # Each visible fold shows its source, selected candidate and test value together.
+  rows <- grep("^ +[0-9]+ DONE +train ", lines, value = TRUE)
+  expect_length(rows, min(n, 10L))
+  for (k in seq_along(rows)) {
+    expect_match(rows[[k]], sprintf("^ +%d DONE +train .* %s$", k, wf$degradation$selected_candidate[[k]]))
+  }
 })
 
 test_that("an incomplete test run marks fold and session PARTIAL, ends the carry chain and withholds rate metrics", {

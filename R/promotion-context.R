@@ -293,6 +293,11 @@ ledgr_warning_classes <- function(warnings) {
 #' names the components that changed. The audit also preserves authored
 #' and candidate-resolved strategy schedules.
 #'
+#' Printing is bounded to about a dozen lines read from the value alone: run,
+#' source and promotion time, note, the selected candidate with compact
+#' settings, the selection rationale and scores by role, and the identity
+#' check. `unclass(x)` shows the full record; printing returns `x` invisibly.
+#'
 #' @section Articles:
 #' Exploratory sweeps and promotion:
 #' `vignette("sweeps", package = "ledgr")`
@@ -305,6 +310,87 @@ ledgr_promotion_context <- function(bt) {
   opened <- ledgr_backtest_read_connection(bt)
   on.exit(opened$close(), add = TRUE)
   ledgr_fetch_promotion_context(opened$con, bt$run_id)
+}
+
+#' @rdname ledgr_promotion_context
+#' @param x A `ledgr_promotion_context` object.
+#' @param ... Unused.
+#' @export
+print.ledgr_promotion_context <- function(x, ...) {
+  width <- ledgr_display_width()
+  label <- function(name) ledgr_pad_text(paste0(name, ":"), 11L)
+  emit <- function(name, text, max_lines = 1L) {
+    lines <- ledgr_wrap_text(paste0(label(name), " ", text), indent = strrep(" ", 12L), width = width)
+    if (length(lines) > max_lines) {
+      lines <- lines[seq_len(max_lines)]
+      lines[[max_lines]] <- paste0(lines[[max_lines]], " ...")
+    }
+    cat(ledgr_clip_text(lines, width), sep = "\n")
+  }
+  scalar <- function(value, missing = "-") {
+    if (length(value) == 1L && !is.na(value) && nzchar(as.character(value))) as.character(value) else missing
+  }
+  score <- function(value) {
+    if (length(value) == 1L && is.numeric(value) && !is.na(value)) format(value, digits = 4L) else "unavailable"
+  }
+  selected <- x$selected_candidate %||% list()
+  source <- x$source_sweep %||% list()
+  provenance <- selected$provenance %||% list()
+  walk <- provenance$walk_forward
+  cat("ledgr promotion context\n")
+  emit("Run", scalar(x$run_id))
+  if (is.list(walk)) {
+    emit("Source", sprintf("walk-forward session %s, fold %s",
+                           ledgr_clip_middle(scalar(walk$session_id), 19L), scalar(walk$fold_seq)))
+  } else {
+    emit("Source", sprintf("sweep %s (%s)", scalar(source$sweep_id),
+                           scalar(source$evaluation_scope %||% provenance$evaluation_scope)))
+  }
+  promoted <- x$promoted_at_utc
+  emit("Promoted", if (length(promoted) == 1L && !is.na(promoted)) {
+    format(promoted, "%Y-%m-%d %H:%M:%S UTC", tz = "UTC")
+  } else "-")
+  emit("Note", scalar(x$note, "none"), max_lines = 3L)
+  members <- length(x$candidate_summary)
+  emit("Selected", sprintf("%s, member %s of %d", scalar(selected$candidate_id),
+                           scalar(x$selected_position), members))
+  emit("Strategy", ledgr_walk_forward_preview(selected$params %||% list()))
+  emit("Features", ledgr_walk_forward_preview(selected$feature_params %||% list()))
+  if (is.list(walk)) {
+    source_text <- if (identical(walk$selection_source, "previous")) {
+      sprintf("reused from training fold %s", scalar(walk$selection_source_fold_seq))
+    } else {
+      sprintf("selected on training fold %s", scalar(walk$fold_seq))
+    }
+    rationale <- scalar(walk$selection_rationale, "")
+    emit("Rationale", if (nzchar(rationale)) paste0(source_text, ": ", rationale) else source_text, max_lines = 2L)
+    emit("Scores", sprintf("%s train %s, test %s", scalar(walk$selection_metric),
+                           score(walk$selected_train_metric_value), score(walk$selected_test_metric_value)))
+  } else {
+    shown <- intersect(c("sharpe_ratio", "total_return"), names(selected))
+    parts <- vapply(shown, function(name) {
+      value <- selected[[name]]
+      text <- if (identical(name, "total_return") && length(value) == 1L && is.numeric(value) && !is.na(value)) {
+        ledgr_format_percent(value, signed = TRUE)
+      } else score(value)
+      paste(name, text)
+    }, character(1))
+    emit("Scores", if (length(parts)) paste0("sweep ", paste(parts, collapse = ", ")) else "none recorded")
+  }
+  check <- x$identity_check %||% list()
+  differs <- c(check$mismatched, check$strategy_differences)
+  identity <- if (length(differs)) {
+    sprintf("differs in %s", paste(unique(differs), collapse = ", "))
+  } else {
+    sprintf("all %d recorded identities match", length(check$candidate))
+  }
+  if (length(check$not_recorded)) {
+    identity <- sprintf("%s; not recorded: %s", identity, paste(check$not_recorded, collapse = ", "))
+  }
+  emit("Identity", identity, max_lines = 2L)
+  cat(ledgr_wrap_text("Full record: unclass(x); every member in x$candidate_summary.",
+                      width = width), sep = "\n")
+  invisible(x)
 }
 
 #' Read promotion context from an experiment store

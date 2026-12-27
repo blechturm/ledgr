@@ -42,6 +42,27 @@ test_that("promotion records the original row and reordered selection view after
   on.exit(close(direct), add = TRUE)
   expect_null(ledgr::ledgr_promotion_context(direct))
   expect_null(ledgr::ledgr_run_promotion_context(exp, "direct"))
+  # The bounded print reads the value only: run, source, time, note, the
+  # selection and its settings, scores, the identity check and the full record.
+  withr::local_options(width = 80)
+  printed <- capture.output(shown <- withVisible(print(audit)))
+  expect_false(shown$visible)
+  expect_identical(shown$value, audit)
+  expect_length(printed, 11L)
+  expect_true(all(nchar(printed, type = "width") <= 80L))
+  expect_identical(printed[-c(4L, 9L)], c(
+    "ledgr promotion context",
+    "Run:        selected",
+    "Source:     sweep audit (exploratory)",
+    "Note:       chosen from reversed rows",
+    "Selected:   two, member 1 of 2",
+    "Strategy:   {qty=2}",
+    "Features:   {}",
+    "Identity:   all 6 recorded identities match",
+    "Full record: unclass(x); every member in x$candidate_summary."))
+  expect_match(printed[[4L]], "^Promoted:   \\d{4}-\\d{2}-\\d{2} \\d{2}:\\d{2}:\\d{2} UTC$")
+  # Two shares earn 4 on 1000: total return +0.4%.
+  expect_match(printed[[9L]], "^Scores:     sweep sharpe_ratio \\S+, total_return \\+0\\.4%$")
   # LDG-3377. Repeating the selection must preserve even the first timestamp.
   again <- ledgr::ledgr_promote(exp, candidate, run_id = "selected", note = "chosen from reversed rows")
   on.exit(close(again), add = TRUE)
@@ -74,6 +95,7 @@ test_that("a changed opening warns, records identity differences and still commi
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 2002)
   audit <- ledgr::ledgr_promotion_context(run)
   expect_identical(audit$identity_check$mismatched, "opening_hash")
+  expect_true("Identity:   differs in opening_hash" %in% capture.output(print(audit)))
   failing <- ledgr::ledgr_experiment(snapshot, function(ctx, params) stop("run failed after selection"),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   expect_error(suppressWarnings(ledgr::ledgr_promote(failing, candidate, run_id = "failed-promotion")),

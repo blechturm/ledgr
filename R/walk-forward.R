@@ -350,46 +350,105 @@ ledgr_walk_forward_impl <- function(exp,
 
 #' @export
 print.ledgr_walk_forward_results <- function(x, ...) {
+  # Lead: session, status, criterion, counts and warnings, then one row per
+  # visible fold with its selected candidate, source and held-out outcome.
+  width <- ledgr_display_width()
+  say <- function(text) cat(ledgr_wrap_text(text, indent = "  ", width = width), sep = "\n")
   cat("ledgr walk-forward\n")
   cat("==================\n")
+  say(paste0("Session: ", x$session_id %||% "<unknown>"))
+  say(paste0("Status: ", x$status %||% "<unknown>"))
+  metric <- x$selection_metric
+  metric <- if (length(metric) == 1L && !is.na(metric)) metric else NA_character_
+  say(if (is.na(metric)) "Selection metric: none recorded" else
+    sprintf("Selection metric: %s, chosen on each fold's training window", metric))
+  say(paste0("Opening state: ", x$opening_state_policy %||% "<unknown>"))
+  if (isTRUE(x$cold_start_distorted)) {
+    say("Cold-start distorted: TRUE")
+  }
   folds <- x$folds %||% tibble::tibble()
+  say(paste0("Folds: ", nrow(folds)))
   if (nrow(folds) > 0L && "selection_source" %in% names(folds)) {
     source <- as.character(folds$selection_source)
     counts <- c(train = sum(source %in% "train"), previous = sum(source %in% "previous"), none = sum(source %in% "none"))
-    cat(sprintf(
-      "Fold selections: %d from training, %d reused from an earlier fold, %d without a candidate.\n",
+    say(sprintf(
+      "Fold selections: %d from training, %d from a previous fold, %d without a candidate.",
       counts[["train"]], counts[["previous"]], counts[["none"]]
     ))
+  }
+  lines <- ledgr_walk_forward_selection_lines(x$scores)
+  if (length(lines) > 0L) say(lines)
+  if (nrow(folds) > 0L && "selection_source" %in% names(folds)) {
     if (counts[["none"]] > 0L) {
-      cat(sprintf("Health warning: %d fold(s) had no candidate before any training selection and ran no test window.\n", counts[["none"]]))
+      say(sprintf("Health warning: %d fold(s) had no candidate yet and ran no test window.", counts[["none"]]))
     }
     if (counts[["none"]] == nrow(folds)) {
-      cat("Health warning: no fold selected a candidate; this session has no test evidence.\n")
+      say("Health warning: no fold selected a candidate; this session has no test evidence.")
     }
   }
   degradation <- x$degradation %||% tibble::tibble()
   if (nrow(degradation) > 0L) {
     if (any(ledgr_walk_forward_has_flag(degradation$warning_flags, "short_test_window"), na.rm = TRUE)) {
-      cat("Health warning: one or more test windows are shorter than 90 calendar days.\n")
+      say("Health warning: one or more test windows are shorter than 90 calendar days.")
     }
     if (any(ledgr_walk_forward_has_flag(degradation$warning_flags, "cold_start_distorted"), na.rm = TRUE)) {
-      cat("Health warning: flat test starts distort chained walk-forward evidence.\n")
+      say("Health warning: flat test starts distort chained walk-forward evidence.")
     }
-    cat("\nTrain/test degradation:\n")
-    core <- ledgr_walk_forward_degradation_core_columns()
-    print(tibble::as_tibble(degradation)[, intersect(core, names(degradation)), drop = FALSE], ...)
-    cat("\n")
+    ledgr_walk_forward_print_folds(degradation, folds, metric, width)
   }
-  cat("Session: ", x$session_id %||% "<unknown>", "\n", sep = "")
-  cat("Status: ", x$status %||% "<unknown>", "\n", sep = "")
-  cat("Opening state: ", x$opening_state_policy %||% "<unknown>", "\n", sep = "")
-  if (isTRUE(x$cold_start_distorted)) {
-    cat("Cold-start distorted: TRUE\n")
-  }
-  cat("Folds: ", nrow(x$folds %||% data.frame()), "\n", sep = "")
-  lines <- ledgr_walk_forward_selection_lines(x$scores)
-  if (length(lines) > 0L) cat(lines, sep = "\n")
   invisible(x)
+}
+
+# One line per fold, at most ten: fold, its status, selection source, the
+# selected candidate and the selection metric on training and test.
+ledgr_walk_forward_print_folds <- function(degradation, folds, metric, width) {
+  n <- nrow(degradation)
+  shown <- seq_len(min(10L, n))
+  column <- function(name, default = NA) {
+    value <- degradation[[name]]
+    if (is.null(value)) rep(default, n) else value
+  }
+  status <- if (!is.null(folds$status) && nrow(folds) == n) as.character(folds$status) else rep(NA_character_, n)
+  # Training and test values share one format so their decimals align.
+  values <- as.numeric(c(column("train_metric_value")[shown], column("test_metric_value")[shown]))
+  formatted <- format(values, digits = 3L, trim = TRUE)
+  formatted[is.na(values)] <- "-"
+  text <- function(value) {
+    out <- as.character(value)
+    out[is.na(out) | !nzchar(out)] <- "-"
+    out
+  }
+  cells <- list(
+    fold = text(column("fold_seq"))[shown],
+    status = text(status)[shown],
+    source = text(column("selection_source"))[shown],
+    train = formatted[seq_along(shown)],
+    test = formatted[length(shown) + seq_along(shown)],
+    selected = text(column("selected_candidate"))[shown]
+  )
+  widths <- vapply(names(cells), function(k) max(ledgr_text_width(c(k, cells[[k]]))), integer(1))
+  room <- width - 2L - sum(widths[names(widths) != "selected"]) - (length(widths) - 1L)
+  if (widths[["selected"]] > room) {
+    widths[["selected"]] <- max(8L, room)
+    cells$selected <- ledgr_clip_middle(cells$selected, widths[["selected"]])
+  }
+  right <- c("fold", "train", "test")
+  row <- function(values) {
+    parts <- vapply(names(cells), function(k) {
+      if (k %in% right) ledgr_pad_left(values[[k]], widths[[k]]) else ledgr_pad_text(values[[k]], widths[[k]])
+    }, character(length(values[[1L]])))
+    if (is.null(dim(parts))) parts <- matrix(parts, nrow = 1L)
+    sub(" +$", "", paste0("  ", apply(parts, 1L, paste, collapse = " ")))
+  }
+  cat("\n")
+  cat(ledgr_wrap_text(sprintf("Folds (%s on training and test):", if (is.na(metric)) "metric" else metric),
+                      width = width), sep = "\n")
+  cat(row(as.list(stats::setNames(names(cells), names(cells)))), sep = "\n")
+  cat(row(cells), sep = "\n")
+  more <- n - length(shown)
+  cat(ledgr_wrap_text(sprintf("%sAll folds: x$degradation; fold records: x$folds.",
+                              if (more > 0L) sprintf("%d more folds. ", more) else ""),
+                      width = width), sep = "\n")
 }
 
 # One count line per window over distinct fold-candidate evaluations. The

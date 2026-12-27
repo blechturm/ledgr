@@ -511,7 +511,8 @@ ledgr_print_curated_tibble <- function(title,
                                        cols,
                                        footer,
                                        footer_requires_complete = rep(FALSE, length(footer)),
-                                       ...) {
+                                       ...,
+                                       wrap_footer = FALSE) {
   complete_names <- attr(x, "ledgr_complete_names", exact = TRUE)
   complete <- !is.null(complete_names) && identical(names(x), complete_names)
   view <- if (complete) {
@@ -533,6 +534,10 @@ ledgr_print_curated_tibble <- function(title,
   cat(title, "\n", sep = "")
   print(view, ...)
   cat("\n")
+  if (isTRUE(wrap_footer)) {
+    cat(ledgr_wrap_text(footer, prefix = "# i ", indent = "#   "), sep = "\n")
+    return(invisible(x))
+  }
   for (line in footer) {
     cat("# i ", line, "\n", sep = "")
   }

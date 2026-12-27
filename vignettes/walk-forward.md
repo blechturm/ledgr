@@ -165,24 +165,22 @@ wf <- ledgr_walk_forward(
 wf
 #> ledgr walk-forward
 #> ==================
-#> Fold selections: 3 from training, 0 reused from an earlier fold, 0 without a candidate.
-#> Health warning: one or more test windows are shorter than 90 calendar days.
-#>
-#> Train/test degradation:
-#> # A tibble: 3 x 7
-#>   fold_seq selection_metric train_metric_value test_metric_value metric_diff_abs
-#>      <int> <chr>                         <dbl>             <dbl>           <dbl>
-#> 1        1 sharpe_ratio                  1.98              4.23             2.26
-#> 2        2 sharpe_ratio                  3.02             -0.206           -3.23
-#> 3        3 sharpe_ratio                  0.657            -4.26            -4.92
-#> # i 2 more variables: warning_flags <chr>, selected_candidate <chr>
-#>
-#> Session: 398df24bea26aa88a1cd8690766a1e1fb4e46be1fcc1cc72d919f3b8fb9835b3
+#> Session: 3f38cbcd47dea8bde80239c292f6129c97073d152d6be9cfb59c0ecc5b5b551b
 #> Status: DONE
+#> Selection metric: sharpe_ratio, chosen on each fold's training window
 #> Opening state: carry_test_state
 #> Folds: 3
+#> Fold selections: 3 from training, 0 from a previous fold, 0 without a candidate.
 #> 6 train evaluations attempted: 6 done, 0 incomplete, 0 failed.
 #> 3 test runs attempted: 3 done, 0 incomplete, 0 failed.
+#> Health warning: one or more test windows are shorter than 90 calendar days.
+#>
+#> Folds (sharpe_ratio on training and test):
+#>   fold status source train   test selected
+#>      1 DONE   train  1.976  4.234 feature_b6ef5f5a1627/strategy_9c94a76d8a16
+#>      2 DONE   train  3.025 -0.206 feature_b6ef5f5a1627/strategy_9c94a76d8a16
+#>      3 DONE   train  0.657 -4.264 feature_b6ef5f5a1627/strategy_9c94a76d8a16
+#> All folds: x$degradation; fold records: x$folds.
 ```
 
 ## Read The Degradation Table First

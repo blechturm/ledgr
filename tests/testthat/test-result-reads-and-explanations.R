@@ -125,6 +125,32 @@ test_that("an executed decision explains its fill, resulting position and comple
   expect_identical(ledgr::ledgr_run_explain(bt, "ZZZ"), first[0L, ])
 })
 
+test_that("the explanation print leads with outcome and reason at 80 columns, labels both times and tallies long tables", {
+  # Cash 1000 cannot buy 200 AAA at 10: the day-10 decision is refused at
+  # the day-11 open. Every other decision keeps the empty book.
+  bt <- result_backtest(list(AAA = rep(10, 12)), function(ctx, params) {
+    target <- ctx$hold()
+    if (ctx$ts_utc == "2020-01-10T00:00:00Z") target[["AAA"]] <- 200
+    target
+  })
+  withr::local_options(width = 80)
+  why <- ledgr::ledgr_run_explain(bt, "AAA")
+  printed <- capture.output(shown <- withVisible(print(why)))
+  expect_false(shown$visible)
+  expect_identical(shown$value, why)
+  expect_true(all(nchar(printed, type = "width") <= 80L))
+  expect_identical(printed[[1L]], "Decision explanation | AAA | 12 decisions | 23 columns")
+  # Eight rows are shown; the tally names the refusal they do not show.
+  expect_identical(printed[[2L]], "Outcomes: 11 no_action, 1 no_fill.")
+  expect_match(printed[[3L]], "decision time +attempt time +outcome +reason")
+  expect_length(grep("^  2020-01-0[1-8] ", printed), 8L)
+  expect_identical(printed[[length(printed)]], "4 more decisions. All rows and columns: tibble::as_tibble(x).")
+  one <- capture.output(print(ledgr::ledgr_run_explain(bt, "AAA", "2020-01-10")))
+  expect_true(all(nchar(one, type = "width") <= 80L))
+  expect_false(any(startsWith(one, "Outcomes:")))
+  expect_match(one[[3L]], "^  2020-01-10 +2020-01-11 +no_fill +insufficient_cash +200 +0$")
+})
+
 test_that("a late scoring start reports a stale mark carried from before it on the first pulse", {
   # AAA prints 10 on day 1 and nothing on day 2, where the run's scoring starts.
   snapshot <- availability_snapshot(list(AAA = c(10, NA_real_, 12, 13), CLOCK = rep(1, 4)),
