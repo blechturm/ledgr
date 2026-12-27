@@ -54,7 +54,9 @@ ledgr_run_preparation <- function(snapshot, run_id) {
     cfg <- ledgr_run_parameters(con, run_id, cfg)
     ledgr_run_config_check(cfg, row$config_hash)
     source <- ledgr_recorded_source(row, cfg)
-    ledgr_snapshot_ensure_verified(con, snapshot_id, expected_root = source$root)
+    if (identical(source$kind, "embedded")) {
+      ledgr_snapshot_ensure_verified(con, snapshot_id, expected_root = source$root)
+    }
     if (!identical(row$feature_set_hash, cfg$features$feature_set_hash)) {
       rlang::abort("Stored feature set disagrees with configuration.", class = "ledgr_invalid_run")
     }

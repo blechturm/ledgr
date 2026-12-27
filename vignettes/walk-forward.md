@@ -116,7 +116,7 @@ If no candidate trades in a train window, the Sharpe ratio used for
 selection has no finite value and that fold has no selection. By default
 (`no_selection = "previous"`) the fold then runs its test window with the
 candidate most recently selected from training, or runs no test window if
-training has not selected anything yet. Each fold's `selection_source` says
+training has not selected anything yet; each fold’s `selection_source` says
 which, and the printed session counts them. `no_selection = "fail"` stops
 the session with `ledgr_walk_forward_no_selection` instead.
 
