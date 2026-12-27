@@ -8,7 +8,7 @@ Authority: Binding for the stated pending scope. Current contracts govern shippe
 the agent-drafted briefs, [independent Type 1 PASS](rfc_diagnostic_panel_source_v0_3_0_final_review.md)
 and synthesis at 97a941e0. [Product decisions](rfc_diagnostic_panel_source_v0_3_0_maintainer_decisions.md)
 stand. The original provisional status below is historical. See the
-[pipeline](README.md#diagnostic-panel-source). No ticket or implementation authority.
+[Cut 60](../ledgr_v0_2_3_spec_packet/tickets.yml) for implementation ownership.
 
 **Decision synthesis, 2026-12-27.** Provisional under an agent-drafted brief.
 Independent Type 1 final review and maintainer acceptance remain pending.

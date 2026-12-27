@@ -12277,6 +12277,34 @@ cuts:
       tickets or own-session verdicts. The maintainer accepted the scope,
       confirmed the allocation and accepted closure. Separate audit and
       RFC reviews excluded.
+  - id: 60
+    name: "Require direct panel agreement at diagnostic threshold construction"
+    cut: "2026-12-27"
+    status: "open"
+    workstreams: [121]
+    accepted: >-
+      The maintainer accepted the [proposal](../../../dev/audit/m1/research/implementation.md)
+      with the review clarifications and explicitly allocated Cut 60,
+      WS121 and LDG-3442 on 2026-12-27 following Cut 59 at d0534fba.
+    cut_review: >-
+      Independent [cut review](cut_review_60.md) PASS. Type 1 clarified
+      equal-label comparisons, both condition classes and clustered controls.
+      Type 2 confirmed a single separate ticket after Cut 59.
+    authority: >-
+      [Direct agreement](../rfc/rfc_diagnostic_panel_source_v0_3_0_synthesis.md#direct-panel-agreement)
+      and [verification](../rfc/rfc_diagnostic_panel_source_v0_3_0_synthesis.md#direct-panel-verification),
+      accepted at 32b7fe38. Consolidate under
+      [business objectives](../contracts.md#contract-result-business-objectives).
+    opening: >-
+      Uniformly relabeled summary rows can reverse eligibility against
+      another sweep. Check the native direct source before discarding it.
+    sequencing: >-
+      WS121 follows WS120. Independent Type 1 close before freeze.
+      Reopening and safe retry remain separate pending Cut 58 integration.
+    identity: >-
+      New precondition for malformed or inconsistent diagnostics only.
+      No valid hash, record, schema, API, execution or selection change.
+      No retrospective verification of existing snapshots.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14300,6 +14328,13 @@ workstreams:
       Independent Type 1 [PASS](ws120_close_review.md) on d22beb29..f05c0cd5.
       Added both regression comments during review. Maintainer accepted
       the brief, verdict and closure on 2026-12-27.
+  - id: 121
+    name: "Verify direct diagnostic provenance before freezing evidence"
+    cut: 60
+    status: "pending"
+    depends_on_workstream: 120
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3442, before cut close", reason: "Verify direct agreement, independent sweep comparison and stable valid results."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -29403,3 +29438,31 @@ tickets:
         [Qualification](../../../dev/audit/m1/research/verification.md#qualification)
         records both verdicts and measurement scope. The installed topics,
         full debug suite, debug comparison, build and package check passed.
+  - id: "LDG-3442"
+    title: "Direct diagnostic-source agreement"
+    workstream: 121
+    status: "pending"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3441"]
+    scope: >-
+      In R/business-objective.R require exact, unique metadata, panel and
+      panel_hash fields on native DSR and MinTRL inputs before creating
+      threshold records. Update the objective contract and help.
+    acceptance:
+      - >-
+        For both numeric and both status paths with labels and IDs held
+        fixed, reject uniform relabeling and a swapped direct source.
+        Absent, partial, duplicated, malformed paths and invalid scalar
+        sources raise ledgr_invalid_diagnostic_threshold and ledgr_invalid_args.
+      - >-
+        Preserve valid retained, equivalent user and reopened results,
+        scores, eligibility, snapshots, source, criterion and objective
+        hashes. Coherent foreign evidence still fails only at filtering.
+        Keep Cut 59 checks and selection and promotion refusals.
+      - >-
+        Exercise explicit and clustered DSR. A subordinate hash cannot
+        rescue missing or conflicting direct evidence. Changing it alone
+        leaves the criterion unchanged. Verify public probes, topics,
+        debug suite, installed controls, build, check and updated help.
+    evidence: []
