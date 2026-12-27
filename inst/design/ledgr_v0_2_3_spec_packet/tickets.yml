@@ -12230,6 +12230,37 @@ cuts:
       names, pkgdown reference, contracts and NEWS move with the owning
       tickets. Teaching beyond retargeting belongs to WS12; second-host
       handoff to WS13; overlap review to WS11b.
+  - id: 59
+    name: "Validate ordered panel identities and single-source diagnostic rows"
+    cut: "2026-12-27"
+    status: "open"
+    workstreams: [120]
+    accepted: >-
+      Maintainer acceptance of the independent cut review and revised
+      [proposal](../../../dev/audit/m1/research/proposal.md) at a9f7ab51.
+      [Controls](../../../dev/audit/m1/research/acceptance.md) on installed
+      d22beb29. M1 research validation only, independent of Cut 58.
+    cut_review: >-
+      Independent [cut review](cut_review_59.md) PASS for both checks.
+      Type 1 added isolated later-row source mutations to both families.
+      Type 2 kept one workstream and excluded direct metadata agreement.
+    authority: >-
+      [M1 research validation](macro_plan.md#research-validation),
+      [return panels](../contracts.md#contract-result-return-panels),
+      [diagnostic inputs](../contracts.md#contract-verification-diagnostic-inputs)
+      and [business objectives](../contracts.md#contract-result-business-objectives).
+    opening: >-
+      Contradictory candidate order reaches five diagnostics. Mixed evidence
+      can reverse eligibility against the first source. Reject each before
+      information is discarded. Keep foreign-sweep refusal independent.
+    sequencing: >-
+      LDG-3440 then LDG-3441. One independent Type 1 close before freeze.
+      Recheck on the integrated inspection build. Direct native agreement
+      belongs to a separate cut. H110 remains deferred.
+    identity: >-
+      No change to valid panel, objective, candidate, promotion, sweep or run
+      identities, stored records, format, API or economics. Existing refusal
+      classes apply to inconsistent inputs at their shared entry boundary.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14242,6 +14273,13 @@ workstreams:
     depends_on_workstream: [114, 115, 116, 117, 118]
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3439, before cut close", reason: "Release readiness on the integrated tree."}
+  - id: 120
+    name: "Preserve ordered candidate identity and one diagnostic row source"
+    cut: 59
+    status: "pending"
+    depends_on_workstream: []
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3441, before cut close", reason: "Verify both public boundaries, valid evidence and identity controls."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -29278,4 +29316,49 @@ tickets:
         examples, local pkgdown build (dev/build-site.R), affected guides,
         governance report, Linux before push. Contracts, NEWS and help as
         landed by the owning tickets agree with each other and the code.
+    evidence: []
+  - id: "LDG-3440"
+    title: "Ordered return-panel candidate identity validation"
+    workstream: 120
+    status: "pending"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: >-
+      Validate ordered candidate_ids against matrix columns once before
+      subsetting in R/sweep-retention.R. Preserve normalization and hashing.
+    acceptance:
+      - >-
+        A swapped field alone fails even with explicit selection through
+        the shared diagnostic boundary with ledgr_invalid_return_panel and
+        ledgr_invalid_args. Confirm all five diagnostic consumers.
+      - >-
+        Legitimate reordered and singleton subsets, retained and user
+        panels preserve ordered statistics and normalized hashes.
+    evidence: []
+  - id: "LDG-3441"
+    title: "Single-source diagnostic summary validation"
+    workstream: 120
+    status: "pending"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3440"]
+    scope: >-
+      In R/business-objective.R reject malformed, empty or conflicting row
+      sources before constructing threshold records. Preserve the separate
+      R/sweep-filter.R comparison. No metadata precondition in this ticket.
+    acceptance:
+      - >-
+        Both diagnostic families reject a later-hash-only change, row
+        splice, missing or blank identities and malformed or empty inputs
+        with ledgr_invalid_diagnostic_threshold and ledgr_invalid_args.
+        Cover numeric and status paths through public calls.
+      - >-
+        Coherent evidence keeps values, eligibility and source, criterion
+        and objective hashes on live and reopened sweeps. Foreign evidence
+        constructs but raises ledgr_sweep_filter_diagnostic_source_mismatch
+        against the wrong sweep. Keep selection and promotion refusals.
+      - >-
+        Record both M1 verdicts, measurement disposition, installed
+        production and debug results, full suite and package verification.
     evidence: []
