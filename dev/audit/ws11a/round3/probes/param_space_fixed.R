@@ -42,16 +42,29 @@ for (p in c("fast_n", "slow_n", "buffer")) {
 }
 
 # The full design over the two ordered parameters at buffer 0.02: each
-# cell is untested (fast_n 40 was never swept), failed, or observed.
+# cell is untested (fast_n 40 was never swept), failed or incomplete, an
+# unavailable score, an observed zero, or a value. Classify by the displayed
+# score only: a held position can earn returns without a closed trade.
+classify <- function(status, score) {
+  case_when(is.na(status) ~ "untested",
+            status != "DONE" ~ paste("not done:", status),
+            is.na(score) ~ "score unavailable",
+            score == 0 ~ "observed zero",
+            TRUE ~ sprintf("%.2f", score))
+}
+check <- tibble::tibble(status = c(NA, "FAILED", "INCOMPLETE", "DONE", "DONE", "DONE"),
+                        score = c(NA, NA, 0.5, NA, 0, 0.4), n_trades = c(NA, NA, 3L, 2L, 5L, 0L))
+check$cell <- classify(check$status, check$score)
+stopifnot(identical(check$cell, c("untested", "not done: FAILED", "not done: INCOMPLETE",
+                                  "score unavailable", "observed zero", "0.40")))
 design <- tidyr::expand_grid(fast_n = c(5L, 10L, 15L, 20L, 40L), slow_n = c(30L, 50L, 80L))
 cells <- design |>
   left_join(filter(tidy, buffer == 0.02), by = c("fast_n", "slow_n"), relationship = "one-to-many") |>
-  mutate(cell = case_when(is.na(status) ~ "untested",
-                          status != "DONE" ~ paste("failed:", status),
-                          sharpe_ratio == 0 | n_trades == 0 ~ "observed zero",
-                          TRUE ~ sprintf("%.2f", sharpe_ratio))) |>
+  mutate(cell = classify(status, sharpe_ratio)) |>
   group_by(fast_n, slow_n) |> summarise(cells = paste(sort(unique(cell)), collapse = " | "), .groups = "drop")
-lines <- c(lines, "== buffer 0.02 cells (guard 1 and planted failure 99 share a pair) ==",
+lines <- c(lines, "== classifier check (synthetic rows, including a 0-trade nonzero score) ==",
+           capture.output(print(check)),
+           "== buffer 0.02 cells (guard 1 and planted failure 99 share a pair) ==",
            capture.output(print(tidyr::pivot_wider(cells, names_from = slow_n, values_from = cells), width = 120)))
 writeLines(lines, file.path(out, "param_space_fixed.txt"))
 cat(lines, sep = "\n")

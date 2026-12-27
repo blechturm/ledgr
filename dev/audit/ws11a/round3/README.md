@@ -248,8 +248,10 @@ needs independent cut review and acceptance.
 - **M6 resolved: record what the run used.** Provenance lists three labelled groups: the
   engine (R, ledgr and the imports that compute results), the feature providers the run's
   prepared definitions use with their direct imports, and the strategy's direct
-  requirements already recorded under Cut 52. Adapter packages no definition claims are neither loaded
-  nor listed. Full environment capture is renv's job, and ledgr teaches it rather than
+  requirements already recorded under Cut 52. ledgr's adapter lookup, certification and provider record never
+  load a provider no definition claims; a definition claiming provider parameters may load it
+  while it is checked, and a package the strategy itself needs is listed with the strategy's
+  requirements (maintainer, 2026-12-27). Full environment capture is renv's job, and ledgr teaches it rather than
   duplicating it. The ticket sits in W11A-C after native cut 3 removes `yyjsonr` from the
   same list. This stays consistent with the macro plan's "No wholesale environment capture".
 

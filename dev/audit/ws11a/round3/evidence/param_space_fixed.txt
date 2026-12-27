@@ -21,12 +21,22 @@ best: fast_n 15, slow_n 30, buffer 0.00, Sharpe 2.003
 1   0    DONE           2.00        0.993      201
 2   0.01 DONE           1.65        0.659      222
 3   0.02 DONE           1.39        0.428      174
+== classifier check (synthetic rows, including a 0-trade nonzero score) ==
+# A tibble: 6 × 4
+  status     score n_trades cell                
+  <chr>      <dbl>    <int> <chr>               
+1 <NA>        NA         NA untested            
+2 FAILED      NA         NA not done: FAILED    
+3 INCOMPLETE   0.5        3 not done: INCOMPLETE
+4 DONE        NA          2 score unavailable   
+5 DONE         0          5 observed zero       
+6 DONE         0.4        0 0.40                
 == buffer 0.02 cells (guard 1 and planted failure 99 share a pair) ==
 # A tibble: 5 × 4
-  fast_n `30`                  `50`                  `80`                 
-   <int> <chr>                 <chr>                 <chr>                
-1      5 1.38 | failed: FAILED 1.63 | failed: FAILED 1.73 | failed: FAILED
-2     10 1.47 | failed: FAILED 1.88 | failed: FAILED 1.74 | failed: FAILED
-3     15 1.39 | failed: FAILED 1.61 | failed: FAILED 1.82 | failed: FAILED
-4     20 1.14 | failed: FAILED 1.67 | failed: FAILED 1.64 | failed: FAILED
-5     40 untested              untested              untested             
+  fast_n `30`                    `50`                    `80`                   
+   <int> <chr>                   <chr>                   <chr>                  
+1      5 1.38 | not done: FAILED 1.63 | not done: FAILED 1.73 | not done: FAILED
+2     10 1.47 | not done: FAILED 1.88 | not done: FAILED 1.74 | not done: FAILED
+3     15 1.39 | not done: FAILED 1.61 | not done: FAILED 1.82 | not done: FAILED
+4     20 1.14 | not done: FAILED 1.67 | not done: FAILED 1.64 | not done: FAILED
+5     40 untested                untested                untested               

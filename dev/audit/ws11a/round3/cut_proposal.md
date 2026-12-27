@@ -30,8 +30,10 @@ contracts:
    sweep prints (M4).
 7. Run provenance that records the packages a run used, in three labelled groups (M6).
 
-No execution identity or economics change. One experiment store schema bump covers two
-changed stored records (M6 versions record, M4 generated labels). No new dependency. New exports:
+No execution identity change. Results are unchanged for strategies that do not read
+`ctx$run_id`; in sweeps and walk-forward training that value is the candidate label and follows
+M4 (maintainer, 2026-12-27). One experiment store schema bump covers two changed stored records
+(M6 versions record, M4 generated labels). No new dependency. New exports:
 `ledgr_walk_forward_list()` and `ledgr_run_preparation()` only (both accepted). Retired:
 `ledgr_run_completion()`, `ledgr_valuation_summary()`, `ledgr_corporate_action_summary()`.
 
@@ -57,13 +59,16 @@ another cut; T-D4 follows T-C2 and T-F1 needs every ticket.
 
 Track 1 is serial because W11A-A and W11A-D both edit `R/backtest-results.R` and
 `R/availability-results.R`. The maintainer chooses the order at acceptance: serial A, B, E,
-T-C1, T-C2, T-D1 to T-D4, F; or the three tracks joining at F. The tracks share `NAMESPACE`, the condition reference and index,
+T-C1, T-C2, T-D1 to T-D4, F; or the three tracks joining at F, with T-D4 after the T-C2 close
+review. The tracks share `NAMESPACE`, the condition reference and index,
 `test-api-exports.R`, `_pkgdown.yml`, contracts and NEWS. Each ticket adds only its own
 entries there, with its code, and its workstream's close review checks them.
 
 **Proposed governance variation.** Past cuts closed each workstream before the next started.
 Parallel tracks need each workstream's Type 1 review before its own successor on the same
-track only. This is a sequencing choice for the maintainer, not assumed here.
+track only, with one cross-track edge: T-D4 waits for the T-C2 close review, so under three
+tracks track 1 runs through T-D3 and resumes at T-D4 after that review. This is a sequencing
+choice for the maintainer, not assumed here.
 
 ## Tickets in brief
 
@@ -113,9 +118,7 @@ Full scope and acceptance criteria are in [cut_draft.yml](cut_draft.yml).
 - **T-C2 Record the packages a run used (M, M6).** On Cut 57's record. The versions record
   keeps top-level R and ledgr and adds engine imports and the adapter packages the run's
   definitions attest at registration, with their direct imports. Unattested adapters are never
-  recorded as providers. A provider no definition claims is never loaded by adapter
-  collection, certification or the record; a definition that claims provider parameters
-  without attestation may load it during certification (maintainer, 2026-12-27). The record describes the registering session, lists the
+  recorded as providers. ledgr's adapter lookup, certification and provider record never load a provider that none of the run's definitions claim. A definition that claims provider parameters without attestation may load it during certification. A package the strategy itself requires is loaded by the strategy check and listed under strategy requirements. (Maintainer, 2026-12-27.) The record describes the registering session, lists the
   definition IDs each provider attested and is kept on retry; what prepared an attempt comes
   from `ledgr_run_preparation()`. Strategy requirements
   are shown from `strategy_record`, not stored again. One schema bump, shared with T-D4.
@@ -188,7 +191,7 @@ control is no longer needed. Shifted contract and `store-gate.R` line citations 
 | Finding | Change |
 | --- | --- |
 | F1 (maintainer, 2026-12-27: reword) | The no-proof gate applies when no `run_completion` row is stored; a stored row with zero refusals is proven, decoded and witnessed separately |
-| F6 (maintainer, 2026-12-27: narrow the promise) | A provider no definition claims is never loaded or recorded; an unattested definition claiming provider parameters may load it during certification, unchanged, and is not recorded; the version check runs on fresh attempts only |
+| F6 (maintainer, 2026-12-27: narrow the promise) | A provider no definition claims is never loaded or recorded by ledgr (wording qualified in revision 6); an unattested definition claiming provider parameters may load it during certification, unchanged, and is not recorded; the version check runs on fresh attempts only |
 | F13 | Identities compared exactly and separately; economic tables on shared columns; selections matched by key, fingerprints and test run; the new `run_id`, labels in every stored and public field, and the versions record asserted on their own |
 
 ## Revision 5 · response to re-review 3
@@ -202,6 +205,19 @@ control is no longer needed. Shifted contract and `store-gate.R` line citations 
 | F15 | Revision 60 cited; units, fold visibility and four navigation checks mapped to owning tickets in T-F1; the fixed-neighbour sensitivity check ran ([param_space_fixed.txt](evidence/param_space_fixed.txt)) and is recorded in the README with the WS12 handoff |
 | F16 | Header, retirement change list (stable rule-group links) and proof-path overlap row updated for Cut 57 |
 
+## Revision 6 · patches from re-review 4
+
+The maintainer chose to apply these and accept without a further review round (2026-12-27).
+
+| Finding | Change |
+| --- | --- |
+| F6 | One qualified wording in the ticket, summaries, NEWS and README: ledgr's adapter lookup, certification and provider record never load an unclaimed provider; a strategy's own requirements are separate. The fresh-process no-load witness uses a strategy that requires no provider package |
+| F10 | The governance paragraph and the serial order state the cross-track edge: T-D4 after the T-C2 close review |
+| F13 | Label inventory adds `sweep_parameter_map.label`, the saved sweep membership digests, the promotion context and retained sweep tables, in the draft and here; saved-subset and reopened-promotion witnesses; labels compared apart from the economic columns |
+| F14 | Equality is scoped to strategies that do not read `ctx$run_id`, in the summary, identity note, NEWS and qualification; label-dependent witnesses with an expected difference in a sweep and a checked walk-forward selection and test run |
+| F15 | Unit, alignment and precision checks reach the backtest prints T-A2 changes; the first-screen checks add sweep settings, metrics and row order and the walk-forward criterion |
+| F17 | The probe classifies cells by the displayed score: unavailable, failed or incomplete, observed zero, or value; a synthetic check covers a true zero and a nonzero score with no closed trade |
+
 ## Section 7 traceability
 
 | Proof | Status today | Where in this cut |
@@ -213,7 +229,7 @@ control is no longer needed. Shifted contract and `store-gate.R` line citations 
 | 5 Explanation association | Cut 55 WS104 | T-F1 cites existing witnesses; no new test unless missing |
 | 6 Comparison | Refusals covered (21 faults, [test-native-selection.R:115-150](../../../../tests/testthat/test-native-selection.R#L115-L150)) | T-B1 adds states, qualifiers, filtered and truncated counts, failed invocation, previous and none folds |
 | 7 Readers on a copy | Agent probe on a copy without TTR | T-B2, T-C1 tests (empty, unavailable, present); T-F1 copied run with md5 and no TTR load |
-| 8 Unchanged economics | n/a | T-F1 matched public calls on base and candidate; the debug comparison is separate |
+| 8 Unchanged economics | n/a | T-F1 matched public calls on base and candidate for strategies that do not read `ctx$run_id`; label-dependent witnesses from T-D4; the debug comparison is separate |
 | 9 Displays | Round 3 gallery | T-F1 before and after |
 | 10 Grid | Cut 55 WS107 | Cited |
 | 11 D3 reconciliation | Cut 55 WS104 | Cited; help text in T-D2 |
@@ -252,13 +268,15 @@ Synthesis Section 11 bullets 1 to 4 and 6, plus:
 - Corrected warm-up help: walk-forward windows and runs warm features from earlier history.
 - `run_id` is the first column of every run result table.
 - Generated grids name candidates with a short label such as `c81865c7`; sweep prints show
-  one column per parameter. Labels are names only. In a sweep, `ctx$run_id` is the candidate
-  label, so it changes with it.
+  one column per parameter. Labels are names only. In sweeps and walk-forward training,
+  `ctx$run_id` is the candidate label, so it changes with it; a strategy that acts on it can
+  get different results there, including a different selected candidate.
 - Run provenance records R, ledgr, the engine's imports and the feature providers the run's
   definitions attest at registration, with their direct imports, and shows the strategy's
   direct requirements beside them. `ledgr_run_preparation()` shows which prepared features
-  each provider attested. A provider a run's definitions never claim is neither loaded nor
-  recorded. Use renv
+  each provider attested. ledgr does not load a provider package for a run whose definitions
+  don't claim it; a package the strategy itself needs is listed with the strategy's
+  requirements. Use renv
   or a similar tool to capture an environment.
 
 ## Overlap with native cut 3 and Cut 56 (both closed)
@@ -277,14 +295,22 @@ Shared integration points: `NAMESPACE`, `R/condition-reference.R`, condition ind
 
 ## Identity, storage, compatibility
 
-Execution identity is unchanged: no execution key, seed, run ID, session ID, config, params
-or grid hash changes. Two stored records change for new writes, under one experiment store
+Execution identity is unchanged: no execution key, seed, snapshot root, session ID, config,
+params or grid hash changes, and run IDs and results are unchanged for strategies that do not
+read `ctx$run_id`. Two stored records change for new writes, under one experiment store
 schema bump owned by T-C2; older stores refuse with `ledgr_store_rebuild_required`
 ([store-gate.R:168-170](../../../../R/store-gate.R#L168-L170)). M6 changes the versions record
 under its own binding; top-level R and ledgr keep their cross-check. M4 changes generated
-labels, which enter the stored grid binding
-([walk-forward-grid.R:17-21](../../../../R/walk-forward-grid.R#L17-L21)) but not the session
-grid hash ([walk-forward-identity.R:160-164](../../../../R/walk-forward-identity.R#L160-L164)). Retired exports have no aliases
+labels. They are stored in walk-forward grid members and the grid binding
+([walk-forward-grid.R:17-21](../../../../R/walk-forward-grid.R#L17-L21)),
+`walk_forward_evaluations.candidate_label`, `sweep_candidates.candidate_id`,
+`sweep_parameter_map.label` and the saved sweep's membership digests
+([parameter-membership.R:39-48](../../../../R/parameter-membership.R#L39-L48)), the promotion
+context's `candidate_id` and retained sweep tables
+([sweep-retention.R:110](../../../../R/sweep-retention.R#L110)), but not in the session grid
+hash ([walk-forward-identity.R:160-164](../../../../R/walk-forward-identity.R#L160-L164)). In
+sweeps and walk-forward training the label is the strategy-visible `ctx$run_id`
+([sweep.R:1230-1241](../../../../R/sweep.R#L1230-L1241)). Retired exports have no aliases
 under the [pre-CRAN policy](../../../../inst/design/rfc_cycle.md#pre-cran-compatibility-policy).
 
 ## Not in this cut

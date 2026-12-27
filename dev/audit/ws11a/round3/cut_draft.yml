@@ -8,10 +8,11 @@ cut:
   name: "Deliver the accepted inspection readers and first-screen displays"
   status: "proposed"
   revision: >-
-    5 on research/ws11a-inspection-ux with release/v0.3.0 at e2caaa78
+    6 on research/ws11a-inspection-ux with release/v0.3.0 at e2caaa78
     merged (Cut 57 closed), with maintainer decisions M1-M6 of 2026-12-26,
-    the findings of review/cut_review_1.md and its three re-reviews, and the
-    maintainer's 2026-12-27 dispositions of F1, F6 and F14.
+    the findings of review/cut_review_1.md and its four re-reviews, and the
+    maintainer's 2026-12-27 dispositions of F1, F6 and F14. Re-review 4 is
+    the acceptance checklist (maintainer, 2026-12-27).
   workstreams: ["W11A-A", "W11A-B", "W11A-C", "W11A-D", "W11A-E", "W11A-F"]
   opening: >-
     Drafted by Claude for the maintainer from the WS11a Round 3 audit
@@ -41,18 +42,18 @@ cut:
     the run used; renv teaching to WS12. No new dependency, cache,
     summary(sweep), plotting helper or reporting framework.
   identity: >-
-    Execution identity unchanged: no execution key, seed, session ID, run ID,
-    config hash, params hash or grid hash changes. Two stored records change
-    for new writes. (1) T-C2 changes the shape of the run versions record
+    Execution identity unchanged: no execution key, seed, snapshot root,
+    session ID, config hash, params hash or grid hash changes, and run IDs
+    and results are unchanged for strategies that do not read ctx$run_id.
+    Two stored records change for new writes. (1) T-C2 changes the shape of the run versions record
     (its own binding, R/run-record.R:35-44); top-level R and ledgr stay and
     keep their cross-check. (2) T-D4 changes generated candidate labels. They are
-    stored in walk_forward_grid members (and enter the grid binding,
-    R/walk-forward-grid.R:17-21), walk_forward_evaluations.candidate_label
-    and sweep_candidates.candidate_id (R/db-schema-current.R:212,265,291),
-    but not in the session grid hash (R/walk-forward-identity.R:160-164). In
-    a sweep the label is also the strategy-visible ctx$run_id
-    (R/sweep.R:1230-1241); it changes with the label (maintainer
-    disposition, 2026-12-27). Both
+    stored in walk_forward_grid members and the grid binding (R/walk-forward-grid.R:17-21), walk_forward_evaluations.candidate_label, sweep_candidates.candidate_id, sweep_parameter_map.label and the saved sweep's membership digests (R/db-schema-current.R:181,212,265,291; R/parameter-membership.R:39-48), the promotion context's candidate_id (R/promotion-context.R:236) and candidate_id on retained sweep equity, trades and returns (R/sweep-retention.R:110,134), but not in the session grid hash
+    (R/walk-forward-identity.R:160-164). In sweeps and walk-forward training
+    the label is also the strategy-visible ctx$run_id (R/sweep.R:1230-1241);
+    it changes with the label (maintainer disposition, 2026-12-27), so a
+    strategy that acts on it may produce different results, a different
+    winner and therefore a different test run. Both
     land under one experiment store schema bump (135 to 136) owned by T-C2; older stores
     refuse with ledgr_store_rebuild_required (R/store-gate.R:168-170).
   sequencing: >-
@@ -405,16 +406,16 @@ tickets:
         providers: each adapter package that the run's feature definitions
         attest at registration, by the same closure test certification uses
         (R/indicator-ttr.R:1154-1166), with its version and its direct imports'
-        versions. Unattested adapters are never recorded as providers. For a
-        run whose definitions claim no provider, neither adapter collection,
-        certification nor the versions record loads that provider's package.
-        A definition that claims provider parameters without attestation may
-        load the package while certification rebuilds it for canonical
-        matching (R/indicator-ttr.R:1160-1167, unchanged); it is still not
-        recorded as a provider (maintainer disposition, 2026-12-27). A package
-        the strategy itself requires is loaded by the existing requirement
-        check (R/strategy-bindings.R:86-100) and appears under strategy
-        requirements, not providers.
+        versions. Unattested adapters are never recorded as providers.
+        ledgr's adapter lookup, certification and provider record never load
+        a provider that none of the run's definitions claim. A definition that
+        claims provider parameters without attestation may load it while
+        certification rebuilds it for canonical matching
+        (R/indicator-ttr.R:1160-1167, unchanged); it is still not recorded as a
+        provider (maintainer disposition, 2026-12-27). A package the strategy
+        itself requires is loaded by the existing requirement check
+        (R/strategy-bindings.R:86-100) and listed under strategy requirements,
+        not providers.
         Strategy direct requirements are shown from strategy_record and not
         stored again.
       - >-
@@ -436,7 +437,8 @@ tickets:
         declared-session admission check (contracts.md:3472-3478) is kept. Help
         states this; run_features gains no version field.
       - >-
-        Witnesses: no adapter feature with TTR installed (TTR not loaded after
+        Witnesses: in a fresh process, no adapter feature and a strategy that
+        requires no provider package, with TTR installed (TTR not loaded after
         registration, not recorded); a catalogue TTR feature and a TTR DEMA
         feature certified custom (TTR and its direct imports recorded, both
         rows attested); a custom definition with TTR-like params (no provider
@@ -571,18 +573,25 @@ tickets:
         re-resolve them. Author-named grids and named additions keep their
         names; duplicate authored names still refuse.
       - >-
-        In a sweep ctx$run_id is the candidate label, so it becomes the new
-        label; a promoted run keeps seeing its own run ID. NEWS says so and the
-        sweep contract gains one sentence: in a sweep ctx$run_id is the
-        candidate label and carries no identity. A witness strategy reading
-        ctx$run_id sees the new label in a sweep and its run ID when promoted.
+        In sweeps and walk-forward training ctx$run_id is the candidate label,
+        so it becomes the new label; a promoted run keeps seeing its own run
+        ID. NEWS says so and the sweep contract gains one sentence: there
+        ctx$run_id is the candidate label and carries no identity. Witnesses: a
+        strategy reading ctx$run_id sees the new label in a sweep and its run ID
+        when promoted; a strategy whose targets depend on it shows the expected
+        target and economic difference in a sweep, and in a walk-forward whose
+        winner depends on it the selection and test run follow the new label
+        as computed independently.
       - >-
         Witnesses: every generated route; a controlled shared-prefix case; an
         authored baseline named with an existing generated label, added through
         ledgr_grid_add_baseline(); duplicate authored names; author-named and
-        mixed grids. On fixed pairs, execution keys, seeds,
-        selections, run IDs and session IDs equal the base; the stored grid
-        binding carries the new labels and verifies on save and reopen.
+        mixed grids. On fixed pairs and a strategy that does not read
+        ctx$run_id, execution keys, seeds, selections, run IDs and session IDs
+        equal the base. The new labels appear in every stored field listed in
+        the cut's identity note; the grid binding and the sweep membership
+        digests verify on save and reopen, including a saved subset of a sweep
+        and a reopened promotion context.
     evidence: []
 
   - id: "T-E1"
@@ -620,22 +629,22 @@ tickets:
       Evidence under dev/, not tests.
     acceptance:
       - >-
-        Unchanged economics: matched public calls with fixed inputs on base
-        and candidate. Identities compared exactly and separately: snapshot
-        roots, run IDs, config hashes, session IDs, grid hashes, candidate
-        keys, fingerprints and seeds. Economic tables (fills, equity, trades,
-        returns, metrics) compared in order on the columns both builds share.
-        Selections matched by fold, candidate key, both fingerprints and test
-        run ID, not by label. Intended differences asserted on their own: the
-        new run_id column equals the run's ID (M1); generated labels follow
-        T-D4 in every stored field (walk_forward_grid members and binding,
-        walk_forward_evaluations.candidate_label, sweep_candidates.candidate_id)
-        and public view (sweep candidate_id, training labels in the joined
-        wf$scores, live and reopened wf$selected$candidate_id, degradation,
-        comparison label), while test-role rows keep the unchanged test run ID;
-        in a sweep ctx$run_id follows the label (F14), so a strategy that reads
-        it is compared separately and its difference explained; the versions
-        record follows T-C2. Separate from tools/debug-comparison.R,
+        Unchanged economics, for strategies that do not read ctx$run_id:
+        matched public calls with fixed inputs on base and candidate.
+        Identities compared exactly and separately: snapshot roots, run IDs,
+        config hashes, session IDs, grid hashes, candidate keys, fingerprints
+        and seeds. Economic tables (fills, equity, trades, returns, metrics,
+        and retained sweep equity, trades and returns) compared in order on the
+        shared columns other than labels and run_id. Selections matched by
+        fold, candidate key, both fingerprints and test run ID, not by label.
+        Intended differences asserted on their own: the new run_id column
+        equals the run's ID (M1); generated labels follow T-D4 in every stored
+        field of the identity note and every public view (sweep candidate_id,
+        retained sweep tables, training labels in the joined wf$scores, live
+        and reopened wf$selected$candidate_id, degradation, comparison label,
+        promotion context), while test-role rows keep the unchanged test run
+        ID; the versions record follows T-C2. The label-dependent strategies of
+        T-D4 are run here too and differ only as T-D4 expects. Separate from tools/debug-comparison.R,
         which compares debug off and on.
       - >-
         Read boundary: instrument the query boundary itself (connection opens
@@ -663,9 +672,12 @@ tickets:
       - >-
         Revision 60 checks, verified against returned values: units (returns
         and drawdowns as percentages, return differences in percentage points,
-        ratios in their own units) in the prints T-D1 and T-D2 touch; each
-        visible walk-forward fold shows selected candidate, selection source
-        and held-out outcome together (T-D1); navigation from a refused
+        ratios in their own units) and alignment, precision and consistent
+        terms across views, in the prints T-A2, T-D1 and T-D2 change; the sweep
+        first screen shows settings, metrics and what determines row order
+        (T-D1, T-D2); the walk-forward first screen names its criterion and
+        each visible fold shows selected candidate, selection source and
+        held-out outcome together (T-D1); navigation from a refused
         purchase through the printed ledgr_run_explain() hint (T-A2), from an
         incomplete run to summary(bt, what = "completion") (T-A2), from a
         truncated sweep to review$issues (T-D1) and from a reused selection to
