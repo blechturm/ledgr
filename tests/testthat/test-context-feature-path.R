@@ -524,16 +524,20 @@ test_that("provider attestation follows adapter closures across preparation kind
 
   exp <- path_attempt(snapshot, list(sma, dema))
   run <- function() ledgr::ledgr_run(exp, run_id = "adapters")
+  version <- as.character(utils::packageVersion("TTR"))
+  installed <- utils::packageVersion
+  # Register under a simulated TTR so the retained record differs from the retry.
   testthat::with_mocked_bindings({
-    expect_error(run(), "transient preparation failure", fixed = TRUE)
-  }, ledgr_history_compute_feature_series = function(...) stop("transient preparation failure"),
-  .package = "ledgr")
+    expect_error(run(), class = "ledgr_indicator_provider_version_mismatch")
+  }, packageVersion = function(pkg, ...) {
+    if (identical(pkg, "TTR")) return(package_version("999.0.0"))
+    installed(pkg, ...)
+  }, .package = "utils")
   prior <- ledgr::ledgr_run_info(snapshot, "adapters")
   expect_identical(prior$status, "FAILED")
   versions <- prior$dependency_versions
-  version <- as.character(utils::packageVersion("TTR"))
   expect_identical(names(versions$providers), "TTR")
-  expect_identical(versions$providers$TTR$version, version)
+  expect_identical(versions$providers$TTR$version, "999.0.0")
   expect_setequal(versions$providers$TTR$definition_ids, c(sma$id, dema$id))
   imports <- versions$providers$TTR$imports
   direct <- tools::package_dependencies("TTR", db = utils::installed.packages(),
