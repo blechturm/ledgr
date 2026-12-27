@@ -169,6 +169,30 @@ test_that("a diagnostic threshold cannot mix panel sources across candidates", {
   }
 })
 
+# LDG-3442. Uniformly relabeled rows used to override conflicting native panel evidence.
+test_that("thresholds require the direct diagnostic panel even when clustered evidence agrees", {
+  x <- c(0, .02, -.01, .04, -.01, .03, -.01, .03)
+  panel <- ledgr::ledgr_return_panel(cbind(long = x, opposite = -x))
+  foreign <- ledgr::ledgr_return_panel(-panel$matrix)
+  dsr <- ledgr::ledgr_dsr(panel)
+  criterion <- ledgr::ledgr_objective_diagnostic_threshold(dsr, "dsr_probability", 0.5)
+  nested <- dsr
+  nested$metadata$cluster$summary$panel_hash[] <- foreign$panel_hash
+  expect_identical(ledgr::ledgr_objective_diagnostic_threshold(nested, "dsr_probability", 0.5)$criterion_hash,
+    criterion$criterion_hash)
+  dsr$metadata$panel$panel_hash <- foreign$panel_hash
+  expect_error(ledgr::ledgr_objective_diagnostic_threshold(dsr, "dsr_probability", 0.5),
+    class = "ledgr_invalid_diagnostic_threshold")
+  dsr$metadata$panel <- NULL
+  expect_error(ledgr::ledgr_objective_diagnostic_threshold(dsr, "status", dsr$summary$status[1]),
+    class = "ledgr_invalid_diagnostic_threshold")
+
+  length_result <- ledgr::ledgr_min_track_record(foreign)
+  length_result$summary$panel_hash[] <- panel$panel_hash
+  expect_error(ledgr::ledgr_objective_diagnostic_threshold(length_result, "min_track_record_length", 10),
+    class = "ledgr_invalid_diagnostic_threshold")
+})
+
 test_that("business filters expose every criterion failure and are refused as selection inputs", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(A = c(10, 10, 12, 12, 11))))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)

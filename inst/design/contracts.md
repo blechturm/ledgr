@@ -4110,6 +4110,17 @@ Accepted change pending:
   `-Inf` as determinate boundary evidence, while `NA` and `NaN` fail closed.
   PBO/CSCV is sweep-level evidence and is not an admissible candidate-level
   threshold criterion.
+  Before taking this snapshot require a single nonmissing, nonblank
+  character source across the nonempty summary. Require one exact field
+  at each step of `x$metadata$panel$panel_hash` in the native lists and
+  a dimensionless character scalar equal to that source. Refuse missing,
+  malformed, ambiguous or conflicting direct evidence with
+  `ledgr_invalid_diagnostic_threshold` and `ledgr_invalid_args`. Do not
+  coerce, partially match, substitute or check subordinate cluster hashes.
+  Freeze the same row source. This checks consistency at construction only.
+  Existing snapshots keep their verification rules. Coherent evidence from
+  another panel constructs and fails at the independent sweep comparison
+  with `ledgr_sweep_filter_diagnostic_source_mismatch`.
 
 <a id="contract-result-trade-statistics"></a>
 ### Trade Statistics
