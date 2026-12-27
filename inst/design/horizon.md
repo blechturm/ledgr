@@ -42,8 +42,9 @@ H numbers identify notes independently of the macro plan's inventory codes.
 The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
-records H110–H125. The dated ML4T links illustrate that engine’s approach to
-the questions raised for ledgr.
+records H110–H125. The [December 27 supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-27) covers H144–H145.
+H126–H143 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
+The dated ML4T links illustrate that engine’s approach.
 
 ## Open
 
@@ -56,7 +57,9 @@ from a live instruction? Can a review recognise a valid range that now
 names an unrelated rule, or a quoted amendment copied from another file,
 without hiding genuine misdirection? Would comparing corrections against
 the [review sample](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-62)
-help estimate how often a warning changes a decision?
+help estimate how often a warning changes a decision? Which conflicts
+found during the [v0.3.0 reading pass](ledgr_v0_2_3_spec_packet/macro_plan.md#design-consistency)
+did the report miss?
 
 <a id="h144"></a>
 ### 2026-12-27 [infrastructure] Which changes predict maintenance work?

@@ -5,8 +5,8 @@
 
 The maintainer agreed to all seven recommendations below. M1–M5 settle points the synthesis
 routed to the maintainer or left open for the WS12 cut. M6 and M7 change the synthesis text, in
-D5 and D2. The Stage 8 review checks the synthesis with these decisions applied. The synthesis
-file itself is unchanged.
+D5 and D2. The [Stage 8 review](rfc_documentation_roles_v0_2_3_final_review.md) checked these decisions.
+[Revision 59](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-59) records acceptance after the patches.
 
 **Stage 7 framing accepted, 2026-12-26.** The maintainer accepted the synthesis framing with
 M1–M7 and requested independent Stage 8 verification.
@@ -20,7 +20,7 @@ the synthesis lists to R2 and records that R2 supersedes them. Those passages ar
 - the R2 working map;
 - the Markdown-twin directions;
 - the R2 review question's `.Rbuildignore` exclusion check for `vignettes/articles/`
-  ([R2 README](README.md#L335-L336)), replaced by M6's installed-guide and `inst/doc` check.
+  ([R2 README](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/rfc/README.md#L335-L336)), replaced by M6's installed-guide and `inst/doc` check.
 
 The playbook's twin regeneration and freshness steps are marked "replaced once the D5 output
 checks pass on the candidate". They are not removed before then.
@@ -33,7 +33,7 @@ first used.
 line, and the demo helper is withdrawn, so the [first-use demo spike](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-demo-project)
 has no question left. The copy-isolation part is covered by Experiment Store's
 separate write on a copy (D2) and WS13's source-isolation comparison
-([rehearsal](../ledgr_v0_2_3_spec_packet/macro_plan.md#L2076-L2078)).
+([rehearsal](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws13-portability)).
 
 **M4 · Offline route (synthesis open question 1).** The certified source archive is attached to
 each GitHub release. README and `?ledgr` give one install command and state that ledgr compiles
@@ -75,8 +75,8 @@ second-host handoff on rendered instructions stays in WS13.
 
 ## Draft macro-plan revision for the maintainer
 
-Not applied. The seed author's assignment excludes edits to the macro plan, roadmap, indexes and
-`tickets.yml`. Suggested text, for the maintainer to apply or to authorize:
+The seed author supplied the draft below without changing the plan. For the adopted wording
+and its local links, see [revision 59](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-59).
 
 > **Revision 59, 2026-12-26 · Stage E · Documentation roles (R2).** The maintainer accepted the
 > [R2 synthesis](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md) with

@@ -420,7 +420,8 @@ the decision from passages it actually amends.
 Use current contract groups and the applicable handoff evidence. Record
 any misleading route or missing proof in the existing review. A parser
 mismatch alone neither invalidates the handoff nor proves it. Preserve
-the certificate rules and all required reruns.
+the certificate rules and all required reruns. The [WS13 consistency check](../ledgr_v0_2_3_spec_packet/macro_plan.md#design-consistency)
+uses this review for changes to handoff guidance since WS12.
 
 | Target | Addressed passage | Disposition | Replacement or retained address |
 | --- | --- | --- | --- |

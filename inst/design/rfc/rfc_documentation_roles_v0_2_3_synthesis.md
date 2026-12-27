@@ -1,12 +1,12 @@
 # Documentation roles and inspection teaching
 
 **Stage 7 · Decision synthesis · R2 · v0.3.0 · 2026-12-26.**  
-**Status** — Provisional pending maintainer acceptance and independent Stage 8 verification.
-These decisions bind the WS12 design upon acceptance. The implementing cut amends the shipped
-contract. The release scope and the existing WS12/WS13 checks govern this work.
+**Status** — Accepted 2026-12-26 with [M1–M7](rfc_documentation_roles_v0_2_3_maintainer_decisions.md#decisions) after Stage 8 and its patches.
+[Revision 59](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-59) records acceptance. The [WS12 cut](README.md#documentation-roles-pin-reset)
+owns implementation and contract amendments. WS13 verifies the independent handoff.
 [Brief](rfc_documentation_roles_v0_2_3_synthesis_brief.md#L3-L13) · [RFC cycle](../rfc_cycle.md#L28-L43) ·
-[Scope freeze](../ledgr_roadmap.md#L101-L131) · [Revision 44](../ledgr_v0_2_3_spec_packet/macro_plan.md#L4043-L4056) ·
-[Revision 52](../ledgr_v0_2_3_spec_packet/macro_plan.md#L3912-L3917)
+[Scope freeze](../ledgr_roadmap.md#scope-freeze) · [Revision 44](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44) ·
+[Revision 52](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-52)
 
 **Stage 8 patches, 2026-12-26.** The [final review](rfc_documentation_roles_v0_2_3_final_review.md)
 returned PASS_AFTER_PATCHES. Its F1 and F4 patches are applied in place:
@@ -32,8 +32,8 @@ full site, maintainer cold read and independent handoff still need their schedul
   How-to guides state prerequisites and show a result. Explanations own the reasoning. Roxygen,
   installed help and the generated reference own exact behaviour and conditions. Index worked
   examples by research question. Use Get Started, Learn, How-to, Concepts, Examples, Reference
-  and News on the existing site. [Revision 47](../ledgr_v0_2_3_spec_packet/macro_plan.md#L3976-L3984) ·
-  [Styleguide](../vignette_styleguide.md#L97-L118)
+  and News on the existing site. [Revision 47](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-47) ·
+  [Styleguide](../vignette_styleguide.md#article-roles)
 - Baseline installed set in the certified archive built with vignettes is Quickstart, Strategy
   Basics, Portfolio Targets, Reading a Run, Importing And Sealing Market Data, Experiment Store
   and Indicators. Use seed v2's article dispositions as the WS12 working map. Put site-only
@@ -51,19 +51,19 @@ full site, maintainer cold read and independent handoff still need their schedul
   carries the task. Exercise risk, sessions and PIT prerequisites where an offline task needs
   them. Seven is a starting set. The rerun found 26 guides in one arm and zero in the other,
   with no archive-build direction in package help. That supports differentiating the install
-  routes. It supplies no usage estimate or basis for a quota. [WS12 discovery](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1817-L1834) ·
+  routes. It supplies no usage estimate or basis for a quota. [WS12 discovery](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-diataxis) ·
   [Installed evidence](../../../dev/spikes/documentation_roles/synthesis/evidence.csv#L20-L35)
 - Keep TTR Indicators as a separate one-task site how-to once installed Indicators teaches a
   dated TTR declaration, reading stored feature evidence, readiness and the resolution/installed
   version boundary. Help owns exact names, formulas and refusals. Preserve the adapter and causal
   preparation boundaries. Test both the current URL and the retired `ttr-and-adapter-indicators`
-  redirect. [Indicator Teaching](../contracts.md#L4080-L4114) · [Redirect](../../../_pkgdown.yml#L89-L90)
+  redirect. [Indicator Teaching](../contracts.md#contract-documentation-indicators) · [Redirect](../../../_pkgdown.yml#L89-L90)
 - Put the full symptom table on the article index. In `?ledgr`, give first calls and local
   destinations for a missing buy (completion, explanation), warm-up (pulse and history at the
   cutoff), an incomplete run (completion, valuation) and an unavailable source (run list and
   info). The site adds cash, walk-forward and reproduction routes.
   [Seed v2 routes](rfc_documentation_roles_v0_2_3_seed_v2.md#L128-L138) ·
-  [WS12 symptom review](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1864-L1886)
+  [WS12 symptom review](../ledgr_v0_2_3_spec_packet/macro_plan.md#r2-research-teaching)
 
 ### D2. Run first in Quickstart and receive first in Experiment Store (Q1)
 
@@ -91,7 +91,7 @@ after removal of the original and recovered both outcomes with identical file by
 rerun repeated this inside one session ([single-session receipt](../../../dev/spikes/documentation_roles/final_review/receipt_one_session.txt)).
 The earlier read-only
 control raised `duckdb_error`, which supports making the writable copy explicit.
-[Revision 49](../ledgr_v0_2_3_spec_packet/macro_plan.md#L3947-L3955) ·
+[Revision 49](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-49) ·
 [Receipt probe](../../../dev/spikes/documentation_roles/synthesis/probe.R#L19-L67) ·
 [Read-only control](../../../dev/spikes/documentation_roles/response/evidence.csv#L22-L34)
 
@@ -101,8 +101,8 @@ recovery, and a separate write on a copy. Distinguish inspection from trusted re
 explain outstanding dependencies and what snapshot verification proves. Keep the independent
 second-host handoff on rendered instructions in WS13. Route a failed handoff on a compatible
 writable copy to the owning cut. [Portability guarantees and limits](rfc_snapshot_portability_v0_2_3_synthesis.md#L25-L47) ·
-[WS12 and WS13](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1942-L1966) ·
-[Rehearsal](../ledgr_v0_2_3_spec_packet/macro_plan.md#L2066-L2082)
+[WS12 and WS13 at synthesis](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#L1942-L1966) ·
+[Rehearsal](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws13-portability)
 
 ### D3. Teach inspection by the question and its evidence
 
@@ -119,7 +119,7 @@ writable copy to the owning cut. [Portability guarantees and limits](rfc_snapsho
   factor values or predictions cannot be inferred. Snapshot proof establishes the bound inputs.
   [Reader classes](rfc_snapshot_portability_v0_2_3_synthesis.md#L175-L183) ·
   [Feature identity source](rfc_inspection_reporting_api_v0_2_3_synthesis.md#L107-L115) ·
-  [Preparation reader](rfc_inspection_reporting_api_v0_2_3_synthesis.md#L185-L192)
+  [Preparation reader](rfc_inspection_reporting_api_v0_2_3_synthesis.md#36-inspect-a-colleagues-file)
 - **Decision and cash.** Key explanation by instrument and decision time. Show the two risk
   targets, attempt time and outcome, fill quantity and price, and resulting position. Teach
   reverse lookup with a missing attempt time and an explicit `!is.na()` guard. Read
@@ -129,7 +129,7 @@ writable copy to the owning cut. [Portability guarantees and limits](rfc_snapsho
   gap, costs, rounding, risk, final bar and a completed run with refusals. Portfolio Targets
   uses one starting book to compare reserved holdings, target sizing and fills. Help owns the
   code vocabulary. [D3](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#L117-L133) ·
-  [WS12 sizing case](../ledgr_v0_2_3_spec_packet/macro_plan.md#L2028-L2035)
+  [WS12 sizing case](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#L2028-L2035)
 - **Comparison.** Use `wf$candidate_comparison` for train/test association within session and
   fold, and follow `test_run_id` to the actual run. The explicit grid lookup uses session and both
   full fingerprints. Filter a worked example while retaining criterion, bounds, opening policy,
@@ -137,7 +137,7 @@ writable copy to the owning cut. [Portability guarantees and limits](rfc_snapsho
   withheld or failed result. Explain missing evidence and zero separately. Correct the warm-up
   claim in the article and opening help through the accepted route. Demonstrate eligible
   pre-scoring history, explain portfolio carry separately and cover both clocks.
-  [Comparison design](rfc_inspection_reporting_api_v0_2_3_synthesis.md#L157-L174) ·
+  [Comparison design](rfc_inspection_reporting_api_v0_2_3_synthesis.md#35-see-who-reached-the-test) ·
   [Warm-up route](rfc_inspection_reporting_api_v0_2_3_synthesis.md#37-routes-outside-this-rfc) ·
   [Article](../../../vignettes/walk-forward.qmd#L130-L145) · [Opening help](../../../man/ledgr_opening.Rd#L13-L17)
 
@@ -155,7 +155,7 @@ dependencies and source recovery. Keep one core help example independent of opti
 Guard other examples with `@examplesIf` for each required package and use declared Suggests
 for optional teaching dependencies, including purrr at WS12. Route API gaps to their owners.
 [House rules](rfc_documentation_roles_v0_2_3_seed_v2.md#L36-L78) ·
-[Advanced reproducibility teaching](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1952-L1957) ·
+[Advanced reproducibility teaching](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#L1952-L1957) ·
 [Current Suggests](../../../DESCRIPTION#L32-L52)
 
 The scratch pkgdown 2.2.1 / Quarto 1.6.42 build emitted a `details` element containing the
@@ -176,23 +176,23 @@ otherwise disappear. [Fold control](../../../dev/spikes/documentation_roles/synt
 
 [README checker and setup](../../../tools/check-readme-example.R#L37-L55) · [README source](../../../README.Rmd#L9-L23) ·
 [Earlier probe findings](../../../dev/spikes/documentation_roles/probe_findings.md#L25-L50) ·
-[R2 artifact checks](README.md#L329-L355) · [M1](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1556-L1578) ·
+[R2 artifact checks before M6](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/rfc/README.md#L329-L355) · [M1](../ledgr_v0_2_3_spec_packet/macro_plan.md#readme-execution-checks) ·
 [Playbook](../release_ci_playbook.md#L205-L215)
 
 Cut 30 supplies the retired pin machinery disposition. Close TR-1 through this design and its
 contract amendments. Drop TR-2's ratchet and replace its freshness duty as above. Route TR-3's
 article-only claims to the M5 help audit. Keep TR-4's table-against-behaviour check and review
 condition aliases and prose without a source scan. Close TR-5 and TR-6 on Cut 30's evidence.
-[Plain suite record](README.md#L172) · [TR-1–TR-6](../audits/v0_2_2_teaching_reference_audit.md#L187-L256)
+[Plain suite record](README.md#test-suite-plain) · [TR-1–TR-6](../audits/v0_2_2_teaching_reference_audit.md#L187-L256)
 
 Source and tooling repairs can precede the native cuts. Cut 55 supplies attempt time,
 reconciliation and the grid. Native cut 3 supplies snapshot provenance. WS11a delivers the
 remaining inspection and display work, with comparison after the native cut 1 repair. WS11b
 settles public names and overlaps. Cuts teach what they change. Review the rendered pages once
 on the frozen API after WS11b and WS14, including the cold read and essential plot sign-off.
-WS13 certifies the matching archive, site and receipt. [Revisions 57–58](../ledgr_v0_2_3_spec_packet/macro_plan.md#L3622-L3671) ·
-[WS12 editorial timing](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1802-L1815) ·
-[Cold read](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1964-L1979)
+WS13 certifies the matching archive, site and receipt. [Revisions 57–58](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#L3622-L3671) ·
+[WS12 editorial timing](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#L1802-L1815) ·
+[Cold read](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-portability)
 
 ## Alternatives weighed
 
@@ -212,7 +212,7 @@ WS13 certifies the matching archive, site and receipt. [Revisions 57–58](../le
   installed Indicators covers the offline task and help owns the exact rules. This preserves
   the two reader needs without requiring a second installed guide for TTR.
   [Maintainer direction](rfc_documentation_roles_v0_2_3_seed_v2.md#L327-L334) ·
-  [Existing merge proposal](../ledgr_v0_2_3_spec_packet/macro_plan.md#L2007-L2016)
+  [Earlier merge proposal](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#L2007-L2016)
 - **One inspection ladder, a universal result join, or summary text as an oracle.** F3 and F4
   identify different reader inputs and different key scopes. The receipt and comparison
   procedures use the appropriate reader and keys. Returned values detect wrong instrument,
@@ -222,7 +222,7 @@ WS13 certifies the matching archive, site and receipt. [Revisions 57–58](../le
   F6 expose archive omissions and render-only failures. Verify the candidate deliverables
   directly with the existing checks. A maintained content copy introduces another freshness
   obligation without replacing an executable source. [F5–F6 disposition](rfc_documentation_roles_v0_2_3_response_review.md#L31-L32) ·
-  [Plain suite](../../../tests/README.md#L64-L74) · [Publication boundary](../ledgr_v0_2_3_spec_packet/macro_plan.md#L4043-L4056)
+  [Plain suite](../../../tests/README.md#L64-L74) · [Publication boundary](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44)
 
 ## Amendments and maintainer routing
 
@@ -230,11 +230,11 @@ WS13 certifies the matching archive, site and receipt. [Revisions 57–58](../le
 | --- | --- |
 | [Example Style And Article Placement](../contracts.md#contract-documentation-example-style) | Extend site-only placement to approved optional depth and carry the example conventions in D4. |
 | [Installed Documentation Discovery](../contracts.md#contract-documentation-discovery) | Bind the installed spine, both install routes, local help as reference and task-based substitutions. Keep interactive and browser-free lookup for installed guides. |
-| [Indicator Teaching](../contracts.md#contract-documentation-indicators) | Replace the installed TTR adapter requirement with the conditional site how-to and installed Indicators task in D1. This supersedes any TTR merge direction in the [R2 map](README.md#L378-L389) and [WS12](../ledgr_v0_2_3_spec_packet/macro_plan.md#L2007-L2016). |
+| [Indicator Teaching](../contracts.md#contract-documentation-indicators) | Replace the installed TTR adapter requirement with the conditional site how-to and installed Indicators task in D1. This supersedes any TTR merge direction in the [R2 map](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/rfc/README.md#L378-L389) and [WS12](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#L2007-L2016). |
 | [Strategy Context Teaching](../contracts.md#contract-documentation-strategy-context) | Update affected article and labelled-example paths, including causal history, strategy patterns and the estimation example. Preserve the executed strategy and history obligations and the callback-table check. |
 | [Terminal And Release Disclosure](../contracts.md#contract-documentation-terminal-disclosure) | Update paths and enforce the same verbatim sentence on the generated articles and current NEWS. Preserve its upstream evidence condition. |
-| [WS12 recorded-decision and Quickstart directions](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1918-L1949), [repeated reading order](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1992-L2001), [styleguide §12](../vignette_styleguide.md#L685-L700), [R2 working map](README.md#L378-L407) | Maintainer reconciles inspect-before-constructing and the old placement proposals with D1–D2. Keep the reopened README evidence and the cold read from homepage through receipt. |
-| [WS12 Markdown-render direction](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1817-L1826), [styleguide render instruction](../vignette_styleguide.md#L15-L18), [R2 freshness direction](README.md#L326-L338), [playbook freshness steps](../release_ci_playbook.md#L92-L103) and [release checklist](../release_ci_playbook.md#L205-L215) | Supersede tracked-twin generation and freshness when D5 passes. Maintainer adopts the revised styleguide and canonical homes, including the existing [code clarity](../vignette_styleguide.md#L314-L334) and [home table](../vignette_styleguide.md#L533-L568). |
+| [WS12 recorded-decision and Quickstart directions](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#L1918-L1949), [repeated reading order](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#L1992-L2001), [styleguide §12](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/vignette_styleguide.md#L685-L700), [R2 working map](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/rfc/README.md#L378-L407) | Maintainer reconciles inspect-before-constructing and the old placement proposals with D1–D2. Keep the reopened README evidence and the cold read from homepage through receipt. |
+| [WS12 Markdown-render direction](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#L1817-L1826), [styleguide render instruction](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/vignette_styleguide.md#L15-L18), [R2 freshness direction](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/rfc/README.md#L326-L338), [playbook freshness steps](../release_ci_playbook.md#L92-L103) and [release checklist](../release_ci_playbook.md#L205-L215) | Supersede tracked-twin generation and freshness when D5 passes. Maintainer adopts the revised styleguide and canonical homes, including the existing [code clarity](../vignette_styleguide.md#code-clarity) and [home table](../vignette_styleguide.md#canonical-homes). |
 
 Ask the maintainer to record the two [Stage 4 candidates](rfc_documentation_roles_v0_2_3_response_review.md#L62-L64)
 for WS11a review: `run_id` on all result tables and compact sweep settings in the print.
@@ -267,7 +267,7 @@ public API for binding, moving or rebinding an external source first requires it
 
 Quarto reports, an explorer, follow-up inspection reads, real-market demo data and persistent demo
 caching stay outside this cut. [H137](../horizon.md#h137) · [H067](../horizon.md#h067) ·
-[H141](../horizon.md#h141) · [H131](../horizon.md#h131) · [Demo scope](../ledgr_v0_2_3_spec_packet/macro_plan.md#L1913-L1916)
+[H141](../horizon.md#h141) · [H131](../horizon.md#h131) · [Demo scope](https://github.com/blechturm/ledgr/blob/84aa4d788f93e1aa98d15d781a81c09fa72189f6/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#L1913-L1916)
 
 Stage 8 checks the dispositions against seed v2 and maintainer direction, the cited public
 surfaces, and the worked evidence. Changes to `tickets.yml`, contract text and the pipeline

@@ -383,6 +383,9 @@ For v0.3.0 use [revision 62](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-
 to check selected references in existing reviews. No bulk rewrite or
 normalisation of historical headers. Report a material evidence gap
 under the existing verification rules even if no warning identifies it.
+The [revision 63 consistency pass](../ledgr_v0_2_3_spec_packet/macro_plan.md#design-consistency)
+uses those same reviews. Record discrepancies in live instructions even
+when the links resolve. Preserve the original scope of historical evidence.
 
 For [v0.3.1](../ledgr_roadmap.md#governance-consolidation), distinguish a
 missing destination, an invalid range, a changed passage and an unverified

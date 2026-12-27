@@ -57,6 +57,8 @@ sweep sensitivity question to the WS12 teaching example.
 maintainability baseline. Automated checks start in v0.3.1.
 [Revision 62](#revision-62) assigns 74 governance findings to existing
 reviews. The report stays advisory.
+[Revision 63](#revision-63) schedules the design consistency pass in WS12
+and WS13. The existing governance process applies throughout v0.3.0.
 
 <a id="pit-scheduling"></a>
 
@@ -366,12 +368,12 @@ a cut is accepted, `tickets.yml` alone sequences it. Inventory IDs (C1, X3,
 13. **Proportional gates.** A timing gate covers the cells where the cut's
     changes carry real regression risk; an effect a spike already settled
     is cited, not gated (maintainer, 2026-10-29, after cut 4).
-14. **No JSON on per-pulse or per-fill paths.** Fold, planning, accounting
-    and reader hot paths carry typed vectors; canonical JSON is allowed only
-    for identity hashing and cold, once-per-run records. A JSON encode or
-    parse inside a loop over pulses, fills or events is a review finding
-    (maintainer, 2026-10-30; `manual/optimization_coding_style.qmd`, Rules).
-    Every cut touching those paths removes or routes the JSON it meets.
+14. **Keep the native representation.** The [representation decision](../ledgr_roadmap.md#native-representation)
+    supersedes the 2026-10-30 exception for identity and cold records.
+    Follow the [native representation contract](../contracts.md#contract-json-durable-bytes)
+    for experiment and snapshot identity. Keep typed values on pulse,
+    fill and event paths. Apply the [coding rules](../manual/optimization_coding_style.md#rules)
+    when reviewing changes to those loops.
 15. **Clarity is a design goal, reviewed like performance.** Representation
     changes follow the clarity rule in
     `manual/optimization_coding_style.qmd` (carrier contract, axis
@@ -438,6 +440,7 @@ Use [revision 61](#revision-61) within these stages. The observations
 do not change their order or exit conditions.
 Review [the selected references](#revision-62) when integrating Cut 58,
 checking inspection, preparing documentation and verifying portability.
+Use [revision 63](#revision-63) to reconcile design guidance in stages E and F.
 
 | Stage | Work and exit condition |
 | --- | --- |
@@ -1693,6 +1696,7 @@ reopening may execute user code. No wholesale environment capture.
 
 ### WS12. Documentation and debt (R2, M1, M5, M7, H5b, U1, M6)
 
+Reconcile [design guidance](#design-consistency) with the integrated product.
 Use the [38 R2 items](#revision-62) when checking which teaching and
 artifact instructions still apply. Keep the superseded directions distinct.
 
@@ -1703,8 +1707,8 @@ proof of what drove a trade. Keep the contract examples in the implementing
 cut. Check the final reader and teaching together.
 
 [Revision 32](#revision-32) retains the teaching and debt commitments.
-Resolve [R2](../rfc/README.md#documentation-roles-pin-reset) on the current
-article roles, reconcile the research UX brief (U1) and pin roxygen
+Apply the [accepted R2 roles](#revision-59) to the surviving articles,
+reconcile the research UX brief (U1) and pin roxygen
 collation (H5b) before regenerating help. Credit existing work in the
 defensive-code and complexity audit (M1), including tolerances, store-open
 retry and large tests. Complete any product corrections before the freeze.
@@ -1974,9 +1978,9 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
   editorial pass over the whole documentation runs at the end of the plan,
   after WS11b settles the surviving API and after WS14, before the release
   rehearsal, so every executed article runs against the final core. Its
-  input is R2, widened into a rethink of the documentation approach: the R2
-  Type 2 decision also decides which pages ledgr keeps and how to route
-  background writing under [revision 44](#revision-44).
+  input is the accepted [R2 design](#revision-59). Apply its page
+  dispositions and follow [revision 44](#revision-44) for background
+  writing.
   The pass works deletion first, reads every kept page as a
   first-time learner, gives each kept page one role and keeps all code
   executed. Cuts before it still teach what they change (rule 7); the pass
@@ -1987,8 +1991,8 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
 > [Revision 59](#revision-59) applies the [R2 synthesis](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md) D1 and D5 here. Retire tracked Markdown renders only once the D5 output checks pass on the candidate.
 
 **Diátaxis in the existing editorial pass.** Use the [styleguide](../vignette_styleguide.md#article-roles)
-and [R2 inventory](../rfc/README.md#r2-article-map) to give each page
-one primary reader question. Decide what to keep, combine or move in R2.
+and the [accepted disposition map](../rfc/rfc_documentation_roles_v0_2_3_seed_v2.md#7-article-disposition)
+to give each page one primary reader question under [R2](#revision-59).
 Apply those decisions once after WS11b and WS14. Keep one executable
 Quarto source per example and check the existing Markdown renders.
 Use the same pkgdown site for a short learning path, task links,
@@ -2000,16 +2004,16 @@ routes outside the checkout. Verify the essential guides in an archive
 built with vignettes. On a development install that omits them, verify
 package help and the instructions for obtaining the guides. Check both
 the site and installed paths before retiring a page. A site redirect
-cannot repair a broken installed lookup. [R2](../rfc/README.md#documentation-review)
-owns changes to the documentation contract and its tests.
+cannot repair a broken installed lookup. The [WS12 cut](../rfc/README.md#documentation-roles-pin-reset)
+owns the documentation contract amendments and their tests.
 
 <a id="r2-research-teaching"></a>
 
 > [Revision 59](#revision-59) records the R2 decisions on placement, checks and troubleshooting navigation. The checks below stand and are refined by the [synthesis](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md) D3–D5.
 
-**R2 review and WS12 verification.** In the existing Type 2 review,
-decide where each research lesson belongs and how to check it. Apply
-the decisions in WS12 on the installed candidate.
+**WS12 verification of R2.** Check the placement of each research lesson
+and the evidence for its claims on the installed candidate. Use the
+accepted R2 decisions and the final public API.
 
 - **Check shared claims.** Check that articles agree with each other,
   R help and the execution contracts. Correct the claim in
@@ -2029,17 +2033,17 @@ the decisions in WS12 on the installed candidate.
   A visible, expandable setup chunk can keep that step brief.
 - **Preserve research iteration.** Keep the worked comparison and
   research note from [Research Workflow](../../../vignettes/research-workflow.qmd)
-  wherever R2 places them. Change a rule on the same sealed inputs, label
+  together in Strategy Basics. Change a rule on the same sealed inputs, label
   and compare both committed runs, then distinguish a code change from a
   parameter sweep. Show how to record the hypothesis, reason for the
   change and limits of an in-sample comparison.
 - **Review the teaching and navigation.** For each proposed article,
   ask which research question it answers, which mistake it helps prevent,
   what readers can verify and how they could apply it to their own data.
-  Use [WS11 findings](#ws11-inspection-reporting) to decide whether readers
-  starting from symptoms such as a missing trade or an all-`NA` indicator
-  need a troubleshooting index or can find the answer through existing
-  links. Record the reasoning in R2 and check the chosen routes in WS12.
+  Use [WS11 findings](#ws11-inspection-reporting) to test the symptom
+  table on the article index and the offline routes in `?ledgr`. Start
+  with a missing trade or an all-`NA` indicator and verify that the
+  reader can find the relevant evidence.
 
 <a id="ws12-inspection-reporting"></a>
 
@@ -2103,8 +2107,8 @@ later investigation.
 
 <a id="ws12-portability"></a>
 
-**Teach the recorded decision first.** Use one redistributable example
-throughout the [portable handoff](../ledgr_roadmap.md#portable-experiments).
+**Run first in Quickstart and teach receipt in Experiment Store.**
+Use one redistributable example throughout the [portable handoff](../ledgr_roadmap.md#portable-experiments).
 The implementing cuts supply working help, examples and NEWS under rule 6.
 The editorial pass applies R2 on the final API.
 
@@ -2119,13 +2123,15 @@ The editorial pass applies R2 on the final API.
   missed purchase. Read the outcome and any refusal reason from the
   reopened run. Link authors and reviewers to the same walkthrough and
   check the rendered links.
-  > [Revision 59](#revision-59) supersedes this bullet's order. Quickstart runs first on bundled data and Experiment Store teaches receipt ([synthesis D2](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md#d2-run-first-in-quickstart-and-receive-first-in-experiment-store-q1), [M7](../rfc/rfc_documentation_roles_v0_2_3_maintainer_decisions.md#decisions)).
-- **Quickstart.** First let the reader inspect an existing example without
-  running its strategy. What inputs were used? Why did one purchase fill
-  and another fail? Show decision and execution times, quantity and price.
-  Then construct the backtest. Close the handles, rename and copy the file
-  and recover the same answers in a fresh session without the original.
-  Keep sweeps and promotion in their own guide.
+- **Quickstart.** Under [revision 59](#revision-59), seal the bundled
+  `ledgr_demo_bars`, show the strategy and run it. Explain a fill and a cash
+  refusal from the record. Show the decision and attempt times, quantity,
+  price where present and reason. Keep sweeps and promotion in their own guide.
+- **Receipt.** In Experiment Store, follow [D2](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md#d2-run-first-in-quickstart-and-receive-first-in-experiment-store-q1)
+  and [M7](../rfc/rfc_documentation_roles_v0_2_3_maintainer_decisions.md#decisions)
+  in one session. Close all handles, make a renamed writable copy and
+  remove the original demo file. Reopen the copy and recover the same
+  answers. [WS13](#ws13-portability) verifies receipt on a second host.
 - **Experiment Store.** Before copying, show how to inventory what travels
   using existing public readers. Distinguish a snapshot alone from a file
   with runs, source, helpers, notes and other studies. Explain what the
@@ -2166,8 +2172,8 @@ is needed for a rerun.
   in the [vignette styleguide](../vignette_styleguide.md) with the final
   contracts before applying its rules. Give each key concept one teaching
   home and link to it from later examples.
-  - **Article routing (maintainer, 2026-11-28).** Take the agreed article
-    roles and destinations into the existing
+  - **Article routing (maintainer, 2026-11-28, updated by [revision 59](#revision-59)).**
+    Apply the roles and destinations in the accepted
     [R2 decision](../rfc/README.md#documentation-roles-pin-reset). Give each
     page one teaching job. Place exact behavior in reference help before
     removing it from a tutorial, and preserve its detecting checks.
@@ -2176,9 +2182,9 @@ is needed for a rerun.
       guides. Apply the [R2 review questions](../rfc/README.md#documentation-review)
       to the existing pages. Keep the [three essays](../ledgr_roadmap.md#teaching-scope)
       reachable at their current URLs until each move can be verified.
-    > [Revision 59](#revision-59) supersedes "inspect both recorded outcomes before building" and the placements below with the [synthesis](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md) D1–D2.
+    > Apply [revision 59](#revision-59) and [D1–D2](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md#binding-decisions) to the learning path and article placements.
     - Build one learning path with the same small dataset and strategy.
-      Inspect both recorded outcomes before building the run in Quickstart.
+      Run the strategy in [Quickstart](#ws12-portability) and inspect both outcomes.
       Edit that rule in Strategy Basics and connect the context and parameters
       to desired holdings. Move sizing and intent from Strategy Authoring
       Tools to Portfolio Targets. In Reading a Run trace a target to the next
@@ -2192,20 +2198,20 @@ is needed for a rerun.
       Bias focused on the same strategy across two universes and one held
       index leaver. Teach strategy memory in an optional worked pattern after
       the first stateless strategy.
-    - Put the TTR example in Indicators and the supported-function catalogue
-      in help. Rename The Accounting Model to Reading a Run and bring in the
-      target-to-next-open-fill example from How Targets Become Fills and one
+    - Verify the installed Indicators task before moving the separate TTR
+      how-to to the site. Keep the catalogue in help. In Reading a Run,
+      preserve the target-to-next-open-fill example from How Targets Become Fills and one
       worked metric-convention comparison. Move exact execution rules and
       metric formulas and options into help. Preserve a linked explanation
       of why a target can differ from a fill, including timing, affordability,
       price basis and the failed-sale case above. Explain why a metric can
-      change with its context. R2 must resolve the installed TTR requirement
-      before the merge. Verify replacement coverage, links and checks before
-      retiring each guide. Keep a focused section where a full page adds little.
+      change with its context. Verify replacement coverage, links and
+      checks before retiring each guide. Keep a focused section where a
+      full page adds little.
     - Link single runs, code comparisons, sweeps and held-out evaluation
-      through a short map on the article index. Let [R2](#r2-research-teaching)
-      decide whether to retain Research Workflow or move its worked example
-      and research note. Keep routes to data import, indicators
+      through a short map on the article index. Move the worked comparison
+      and research note to [Strategy Basics](#r2-research-teaching). Retitle Research Workflow
+      as What A Comparison Establishes. Keep routes to data import, indicators
       and custom indicators, causal history, point-in-time inputs, sessions,
       corporate actions and adapter authoring, risk and costs, the experiment
       store, sweeps, selection integrity, walk-forward, look-ahead and
@@ -2248,6 +2254,7 @@ Record the [advisory comparison](#revision-61) against the frozen source
 alongside existing evidence. It has no bearing on certification.
 Reconcile the [six portability notices](#revision-62) when verifying
 the independent handoff. Preserve the existing evidence requirements.
+Check [changes since the WS12 pass](#design-consistency) against the candidate.
 
 Before making a cross-platform indicator claim, verify the
 [accepted evidence obligation](../rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#16-later-obligations-and-handoffs)
@@ -3809,6 +3816,38 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-63"></a>
+<a id="design-consistency"></a>
+
+### Revision 63, 2026-12-27
+
+**Design consistency before publication.** The maintainer retained the
+v0.3.0 governance process. Use the existing WS12 editorial pass and
+[WS13 closeout](../release_ci_playbook.md#release-closeout-design-memory-duties)
+to check all of `inst/design/`, including the manual, RFCs, older packets
+and supporting evidence. The [scope freeze](../ledgr_roadmap.md#scope-freeze),
+review modes, stage order and certification criteria stand.
+
+- **Preparation.** The first pass on [`960934bd`](https://github.com/blechturm/ledgr/tree/960934bd9c7a5a6d59359bd80810a4f00a98e0b7)
+  inventoried 1,397 files and checked local references in 1,237 Markdown
+  and Quarto documents. This counts coverage only. Recheck affected
+  passages after Cut 58 and M1 integration.
+- **WS12.** Follow the [authority map](../README.md#what-can-bind-work)
+  in both directions. Compare live guidance with contracts and accepted
+  decisions. Trace obligations to the pipeline, plan or tickets. Check
+  examples, manual sources and rendered guidance against the final API.
+  Record corrections and unresolved matters in the existing review.
+- **WS13.** Check subsequent changes against the candidate before
+  certification. Reconcile the decision index, outstanding obligations and
+  Horizon redirects. Apply the [conflict rules](../README.md#conflict-rules)
+  and refer disputed decisions to the maintainer.
+
+Preserve dated proposals, reviews and evidence. Use the [reference policy](../rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md#reference-review)
+to distinguish an operative rule from a historical observation. Credit
+repairs to the [74 selected occurrences](#revision-62) in their assigned
+reviews. The wider pass adds no cut, warning quota or gate. Review the
+process and consolidate reporting in [v0.3.1](../ledgr_roadmap.md#governance-consolidation).
+
 <a id="revision-62"></a>
 
 ### Revision 62, 2026-12-27
@@ -4892,9 +4931,9 @@ per-pulse durable records routing was accepted on 2026-11-03; the test-lanes rou
 
 ## 7. Release definition of done
 
-Apply [revision 32](#revision-32) with the amendments through
-[revision 58](#revision-58). Credit accepted closeouts for completed work
-and refresh evidence whose inputs changed.
+Apply [revision 32](#revision-32) and its amendments, including [R2](#revision-59)
+and [inspection and teaching](#revision-60). Credit closeouts and refresh changed evidence.
+The [maintenance](#revision-61) and [reference](#revision-62) reviews add no gates.
 
 - **Product.** Every accepted cut is closed with evidence in `tickets.yml`.
   Retain one execution core, output handler, typed carrier, result reader
@@ -4942,7 +4981,7 @@ and refresh evidence whose inputs changed.
   Check the terminal fixture on the committed candidate.
   Validate [revision 35](#revision-35)'s PMwR record; it sets no
   threshold.
-- **Teaching.** Close R2, U1, M5 and H5b, update reference help and the
+- **Teaching.** Implement [R2](#revision-59), close U1, M5 and H5b, update help and the
   manual and obtain sign-off for any retained M7 plots. Apply the
   [package teaching scope](../ledgr_roadmap.md#teaching-scope) even if
   nothing has been published externally.
@@ -4956,7 +4995,7 @@ and refresh evidence whose inputs changed.
   Verify the whole suite in both debug modes and debug parity, blocking
   lint, package build and checks, Linux, Windows, R floor, minimum
   dependencies, coverage reporting, documentation and registered records.
-  No suite time gate. Reconcile live design indexes and outstanding
+  No suite time gate. Reconcile [design guidance](#design-consistency), indexes and outstanding
   obligations under the [playbook](../release_ci_playbook.md#release-closeout-design-memory-duties).
   Certify one commit and archive, obtain maintainer approval, promote
   that exact candidate to `main` and `v0.3.0` and verify publication.

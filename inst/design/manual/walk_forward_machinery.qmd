@@ -4,9 +4,7 @@ title: "Walk-Forward Machinery"
 
 **Status:** Reviewable maintainer-manual article for v0.1.9.5 LDG-2638.
 
-**Authority:** Synthesis plus implementation trace. Binding scope remains in
-`../contracts.md`, the walk-forward evaluation synthesis, the sweep artifact
-persistence synthesis, and the v0.1.9.4 spec packet.
+**Authority:** For v0.3.0 see the [walk-forward folds contract](../contracts.md#contract-execution-walk-forward-folds). This account of the first implementation predates the current fold and persistence contracts. Follow the [native storage rules](../contracts.md#contract-json-durable-bytes) for persisted evidence.
 
 This article explains the first walk-forward implementation: a wrapper over the
 existing sweep and run surfaces. It is not a validation toolkit, not a second

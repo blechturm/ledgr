@@ -257,15 +257,12 @@ still asks whether a one-caller extraction reduces risk or only adds surface.
   is test scaffolding that runs in production. The WS20 correction's
   `cutoff_num` existed because a review witness pinned it; nothing in `R/`
   read it, and computing it cost 0.3 s per run.
-- **No JSON on per-pulse or per-fill paths** (maintainer, 2026-10-30). Fold,
-  planning, accounting and reader hot paths carry typed vectors. Canonical
-  JSON is allowed only for identity hashing and cold, once-per-run records.
-  A JSON encode or parse inside a loop over pulses, fills or events is a
-  review finding. Three measured cases led here: per-fill `meta_json`
-  payloads, per-pulse strategy state, and per-pulse padding of an empty
-  `asset_state` entry for every instrument on the availability path
-  (`../../../dev/spikes/pmwr-performance/`,
-  `../../../dev/spikes/ws4a-carrier-probe/`).
+- **Keep JSON out of the product.** The [native representation contract](../contracts.md#contract-json-durable-bytes)
+  supersedes the 2026-10-30 allowance for identity and cold records.
+  Carry typed vectors through fold, planning, accounting and reader paths.
+  The original measurements covered per-fill `meta_json` payloads, per-pulse
+  strategy state and empty `asset_state` padding on the availability path
+  (`../../../dev/spikes/pmwr-performance/` and `../../../dev/spikes/ws4a-carrier-probe/`).
 - **Base-R representations in the execution kernel** (maintainer,
   2026-10-30). The rule binds the internal execution kernel of fold,
   planning, accounting and reader paths: the code between the strategy and
@@ -949,8 +946,8 @@ One diagnostic block per pulse versus one frame per instrument:
 - Who owns each buffer written by reference? Can a strategy, a published
   result, a retained diagnostic frame or another candidate still hold a
   reference to it?
-- Does any JSON encode or parse run once per pulse, fill or event? If so,
-  which typed vector replaces it?
+- Does the change introduce JSON anywhere in the product, including
+  identity or cold records? Which native representation should it use?
 - Inside the loop, does any data frame, per-element list, S3 object,
   POSIXct conversion or name match appear? Which position, mask or typed
   column replaces it?

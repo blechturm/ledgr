@@ -3,9 +3,12 @@
 
 **Status:** Reviewable maintainer-manual article for LDG-2541.
 
-**Authority:** Synthesis plus implementation trace. Binding snapshot,
-persistence, execution, and hot-path trust contracts remain in
-`../contracts.md`.
+**Authority:** For v0.3.0 see the [snapshot verification
+contract](../contracts.md#contract-snapshot-identity-and-verification).
+The old table layouts and JSON encoding examples below are historical.
+Rebuild older stores before using this release. Follow the [native
+storage rules](../contracts.md#contract-json-durable-bytes) for
+persisted evidence.
 
 You need to change snapshot, data-loading, or fold-entry code without
 weakening the guarantee that a run used the data it claims. This article

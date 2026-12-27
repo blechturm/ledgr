@@ -5,15 +5,18 @@
 
 **Audience:** maintainers and coding agents.
 
-**Authority:** Synthesis plus implementation traces. Binding decisions
-remain in `../contracts.md`, `../rfc/README.md`, ADRs, and versioned
-spec packets.
+**Authority:** Start with the [design
+index](../README.md#what-can-bind-work). The
+[contracts](../contracts.md) govern current behavior. Use the
+[decision index](../decisions.md) for accepted changes awaiting
+implementation or consolidation. Older packets and implementation
+traces explain earlier versions.
 
-This directory turns the governance record into readable maintainer
-prose. It does not create new execution contracts, public API, release
-scope, or benchmark claims. When this manual disagrees with a contract,
-ADR, accepted RFC, or versioned packet, the governance artifact wins and
-this manual should be fixed.
+For v0.3.0, use the [native representation
+contract](../contracts.md#contract-json-durable-bytes). Cuts 54, 55
+and 57 replaced JSON in the product. Older traces of fields, helper
+functions and hash inputs describe the versions they examined.
+Benchmark output files have their own formats.
 
 ## Article Order
 
