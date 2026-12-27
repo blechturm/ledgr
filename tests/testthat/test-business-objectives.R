@@ -149,6 +149,7 @@ test_that("diagnostic thresholds snapshot admissible values preserve infinity an
   expect_error(ledgr:::ledgr_objective_step_evaluate(step, candidate_id = "gain"), class = "ledgr_diagnostic_source_hash_mismatch")
 })
 
+# LDG-3441. The first row used to supply provenance for unrelated candidate evidence.
 test_that("a diagnostic threshold cannot mix panel sources across candidates", {
   panel <- ledgr::ledgr_return_panel(cbind(light = c(0, .002, -.001, .004, -.001, .003, -.001, .003),
     heavy = c(0, .08, -.04, .16, -.04, .12, -.04, .12)))
