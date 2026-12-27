@@ -12280,7 +12280,8 @@ cuts:
   - id: 60
     name: "Require direct panel agreement at diagnostic threshold construction"
     cut: "2026-12-27"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-27 by the maintainer after independent WS121 Type 1 PASS, dedicated branch only."
     workstreams: [121]
     accepted: >-
       The maintainer accepted the [proposal](../../../dev/audit/m1/research/implementation.md)
@@ -12305,6 +12306,21 @@ cuts:
       New precondition for malformed or inconsistent diagnostics only.
       No valid hash, record, schema, API, execution or selection change.
       No retrospective verification of existing snapshots.
+    closeout: >-
+      The maintainer accepted LDG-3442 and the independent [WS121 close
+      review](../../../dev/audit/m1/research/direct_verification.md#independent-type-1-close-review)
+      at 9e32ba25. [Qualification](../../../dev/audit/m1/research/direct_verification.md#qualification)
+      passed on e3a31fe5. M1 remains open pending Cut 58 integration,
+      integrated verification and the separate retry and reopening work.
+      No release merge.
+    review_accounting: >-
+      Two independent verdicts over one completed ticket (2.000, measured
+      only). One combined cut review and one Type 1 close invocation.
+      Type 1 clarified equal labels, both refusal classes and subordinate
+      evidence controls. Type 2 confirmed separate sequencing. Close PASS
+      without corrections. No dropped tickets or own-session verdicts.
+      The maintainer accepted the proposal, assigned the identifiers and
+      accepted closure. Separate audit and RFC reviews excluded.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14331,7 +14347,7 @@ workstreams:
   - id: 121
     name: "Verify direct diagnostic provenance before freezing evidence"
     cut: 60
-    status: "review_pending"
+    status: "complete"
     depends_on_workstream: 120
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3442, before cut close", reason: "Verify direct agreement, independent sweep comparison and stable valid results."}
@@ -14340,7 +14356,7 @@ workstreams:
       The reviewer independently verified the baseline reversal on a
       two-asset sweep, 108 refusals, valid identities, the separate sweep
       check and Windows qualification. No implementation change requested.
-      Agent-drafted brief and response pending maintainer acceptance.
+      The maintainer accepted the brief, verdict and closure on 2026-12-27.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -29447,7 +29463,7 @@ tickets:
   - id: "LDG-3442"
     title: "Direct diagnostic-source agreement"
     workstream: 121
-    status: "review_pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3441"]

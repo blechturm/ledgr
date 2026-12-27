@@ -92,6 +92,10 @@ fails only against the wrong sweep. All 108 malformed cases refused.
 Live, reopened and user controls agreed. The reviewer verified the
 85-topic and R CMD check logs. This covers Windows only.
 
+On 2026-12-27 the maintainer accepted the WS121 brief, independent
+review and LDG-3442 implementation at 9e32ba25, closing Cut 60 on
+fix/m1-direct-source. M1 remains open pending Cut 58 integration.
+
 Revision 61 at 5d0a114a arrived during qualification. It changes no
 production input or ticket allocation. The constructor owns direct
 agreement once, distinct from filtering against a sweep. See the
