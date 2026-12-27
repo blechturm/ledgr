@@ -47,6 +47,30 @@ the questions raised for ledgr.
 
 ## Open
 
+<a id="h143"></a>
+### 2026-12-26 [ux] Selecting and grouping metrics for analysis
+
+When do ordinary R operations on public results become awkward for
+researchers comparing selected metrics across settings or folds? Could
+a focused summary help while keeping per-candidate results visible by
+default? Any aggregation would need an explicit grouping, statistic,
+units and count of contributing observations per metric. How should it
+disclose incompatible windows, carried state, warnings and missing scores?
+Compare a recipe using the existing tables with the needs of
+[reports](#h137) and [external analysis packages](#h073).
+
+<a id="h142"></a>
+### 2026-12-26 [research] Parameter sensitivity around a sweep optimum
+
+Beyond the [WS11a public-API exercise](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-research-questions),
+would a reusable diagnostic help distinguish isolated peaks from regions
+where nearby settings give similar results? How should a neighbourhood
+be defined for irregular grids, categorical choices or conditional
+parameters? Consider gaps in coverage, failed evaluations and sensitivity
+to the chosen metric. Local stability alone cannot establish out-of-sample
+performance. Compare with [clustering by return path](#h040) and the
+[visualization question](#h034).
+
 <a id="h141"></a>
 ### 2026-12-22 [ux] Follow-up reads for inspection
 
