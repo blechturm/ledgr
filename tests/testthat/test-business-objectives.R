@@ -149,6 +149,25 @@ test_that("diagnostic thresholds snapshot admissible values preserve infinity an
   expect_error(ledgr:::ledgr_objective_step_evaluate(step, candidate_id = "gain"), class = "ledgr_diagnostic_source_hash_mismatch")
 })
 
+test_that("a diagnostic threshold cannot mix panel sources across candidates", {
+  panel <- ledgr::ledgr_return_panel(cbind(light = c(0, .002, -.001, .004, -.001, .003, -.001, .003),
+    heavy = c(0, .08, -.04, .16, -.04, .12, -.04, .12)))
+  other <- ledgr::ledgr_return_panel(-panel$matrix)
+  for (diagnostic in list(ledgr::ledgr_dsr(panel, effective_trials = 2), ledgr::ledgr_min_track_record(panel))) {
+    dsr <- inherits(diagnostic, "ledgr_dsr")
+    field <- if (dsr) "dsr_probability" else "min_track_record_length"
+    limit <- if (dsr) 0.5 else 10
+    valid <- ledgr::ledgr_objective_diagnostic_threshold(diagnostic, field, limit)
+    expect_identical(valid$evidence_snapshot$source_metadata$panel_hash, panel$panel_hash)
+    diagnostic$summary$panel_hash[2] <- other$panel_hash
+    expect_error(ledgr::ledgr_objective_diagnostic_threshold(diagnostic, field, limit),
+      class = "ledgr_invalid_diagnostic_threshold")
+    diagnostic$summary$panel_hash[2] <- NA_character_
+    expect_error(ledgr::ledgr_objective_diagnostic_threshold(diagnostic, "status", diagnostic$summary$status[1]),
+      class = "ledgr_invalid_diagnostic_threshold")
+  }
+})
+
 test_that("business filters expose every criterion failure and are refused as selection inputs", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(A = c(10, 10, 12, 12, 11))))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
