@@ -929,6 +929,7 @@ test_that("the candidate comparison keeps every score state, selection source an
     DDD = "incomplete", none = "undefined", boom = "failed"))
 })
 
+# Regression for LDG-3430. Candidate comparison print dropped intraday fold bounds.
 test_that("the candidate comparison print keeps intraday fold bounds within 80 columns", {
   s <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))),
     db_path = tempfile(fileext = ".duckdb"))

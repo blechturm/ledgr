@@ -228,6 +228,7 @@ test_that("the session list holds the snapshot's sessions newest first with exac
   expect_identical(only_b$snapshot_hash, hash_b)
   expect_identical(only_b$n_folds, 2L)
 
+  # Regression for LDG-3431. Discovery cleared readable fields when a header was damaged.
   # A header that fails validation stays listed and flagged; only the field
   # that cannot be read goes missing (the opening policy when the identity
   # that binds it no longer verifies). Its neighbour lists normally and

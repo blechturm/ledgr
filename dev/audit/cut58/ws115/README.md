@@ -63,15 +63,21 @@ queries:
    rows of this snapshot's sessions only (round 1, F5), ordered by
    `created_at_utc` and `session_id` descending.
 
-Around them sit the normal store-gate reads, which a whole-call DBI hook will
-also see and which are not payload: `ledgr_run_store_open()` runs
-`ledgr_store_assert_current()` even when it borrows the held snapshot
-connection (`R/run-store.R:18-25`), which issues the `ledgr_schema_metadata`
-marker query (`R/store-gate.R:129-143`); the `{run}` prefix lookup
-(`ledgr_run_database()`, `R/snapshot-source.R:40-42`) queries the database
-name only when the connection carries no cached name; and a snapshot without
-an open connection is opened by `ledgr_snapshot_hold()` through its own
-opener and gate. Each returned header is then validated in memory with the
+A whole-call DBI hook also sees the ordinary store gates. The outer snapshot
+hold and the hold in `ledgr_feature_snapshot_header()` each check the
+connection and register it, with a marker read at each step
+(`R/snapshot.R:54-75,112-115,152-159`). Connection access and snapshot-header
+entry each check the marker again (`R/feature-inspection.R:163-165`,
+`R/snapshots-info.R:106-107`). Finally, `ledgr_run_store_open()` checks the
+marker on the borrowed connection (`R/run-store.R:18-25`). In the probe,
+a `dbGetQuery()` trace recorded seven `ledgr_schema_metadata` reads per call
+with either an open or closed snapshot (`R/store-gate.R:129-143`). The cold
+path also made a DuckDB keyword query
+and a catalogue query during connection setup (`R/store-gate.R:240-243`,
+`R/snapshot-source.R:17-21`). A missing cached catalogue name can also cause
+a lookup during SQL prefix expansion (`R/snapshot-source.R:40-42`).
+
+Each returned header is then validated in memory with the
 existing `ledgr_walk_forward_session_meta()` and
 `ledgr_walk_forward_verify_header()` (identity recomputation; no query). It
 does not call `ledgr_walk_forward_read_session()`, the linked-run checks,
