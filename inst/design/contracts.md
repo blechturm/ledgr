@@ -3572,6 +3572,36 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   print and summary. Reuse an eligible proof and release any attachment
   at operation end. Never recover, persist answers or execute callbacks
   during inspection.
+- `summary(bt)` returns a visible `ledgr_backtest_summary` list: `run_id`;
+  `metrics`, the `ledgr_compute_metrics()` value for the same arguments
+  with its attributes; `withheld` and `withheld_reason`, those attributes
+  as fields (`character(0)` and `NA_character_` when nothing is withheld);
+  `completion`, `valuation`, `actions` and `sizing`; and the `schedule`,
+  `warmup`, `execution_timing`, `quantity_step` and `off_session_bars`
+  values its print renders. The overview reads inside one held
+  connection. Its print performs no I/O and returns its input invisibly.
+  `summary(bt, what = )` with `"completion"`, `"valuation"`, `"actions"`
+  or `"sizing"` calls only that producer before any overview hold, keeps
+  its boundary and refusals (completion proves the snapshot only when a
+  completion row exists; valuation answers `not_applicable` before any
+  connection on a bar-native run; actions and sizing prove it), never
+  retries through the overview, and returns a value identical to the
+  overview component. Sizing has class `ledgr_sizing_summary`. A `what`
+  outside those four and `"overview"` refuses with
+  `ledgr_invalid_summary_what` under `ledgr_invalid_args`; unused
+  arguments, a `metrics` value other than `"standard"` (by name or
+  position) and a non-`NULL` `metric_context` or `risk_free_rate` on a
+  focused read refuse with `ledgr_invalid_args`. Every refusal fires
+  before a connection opens; the forwarded defaults pass.
+- The summary print leads with at most eight lines: the run, its status
+  with any stop reason, the achieved against the requested window, the
+  total return with its basis, withheld metrics, the cash refusal count
+  with its point hint, and the economic-event fidelity; an assumption
+  warning stays before the return. The existing sections follow.
+  `print(bt)` states the status of every run, `DONE` included, and shows
+  the economic-event, valuation and point-in-time headlines above the
+  sizing, schedule and calendar lines. A lead may reorder contracted lines
+  and add to them, never omit or repeat one.
 
 - Results are derived from ledger and equity tables.
 - `print()`, `summary()`, `plot()`, and `tibble::as_tibble()` must not mutate the
@@ -3651,7 +3681,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 <a id="contract-result-completion-and-valuation"></a>
 ### Completion And Valuation Disclosure
 Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
-- `ledgr_run_completion(bt)$insufficient_cash_count` counts validated
+- `summary(bt, what = "completion")$insufficient_cash_count` counts validated
   logical diagnostics for that run with stage `execution`, outcome
   `no_fill` and primary `reason_code` of `insufficient_cash`. Count each
   such row once, including repeated attempts and recorded executions on
@@ -3659,10 +3689,17 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   reason in `trading_halted|insufficient_cash` contributes zero because
   the halt independently prevents the fill. Return a scalar integer,
   `0L` for no matches and `NA_integer_` without completion evidence.
-  Corrupt required diagnostics retain their existing refusal.
+  Corrupt required diagnostics retain their existing refusal. The overview
+  carries the same value in `summary(bt)$completion`.
+  `first_insufficient_cash_instrument_id` and
+  `first_insufficient_cash_decision_ts_utc` name the first counted row by
+  decision time, then diagnostic sequence, from the rows decoded for the
+  count, with no further query; they are `NA_character_` and a missing UTC
+  time when the count is `0L` or unavailable.
   `print(bt)`, `summary(bt)` and printed completion disclose the count
   once when available, including zero, and direct positive cases to the
-  diagnostics. Keep unavailable evidence explicit. Cash refusals leave
+  diagnostics and to an executable `ledgr_run_explain()` call keyed by the
+  first counted row. Keep unavailable evidence explicit. Cash refusals leave
   window completion, stop evidence and affected IDs unchanged. Run info,
   metrics and inventory do not acquire the count.
 - `ledgr_run_info()` and `summary()` project existing terminal completion

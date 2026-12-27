@@ -47,6 +47,31 @@ Damaged copies, one statement each (`fixtures.R`, `ws114_damage_cases`):
 
 Valuation reads its marks through the shared decoder, so no store damage
 reaches valuation without also reaching the completion read; on every copy at
-least one focused route stays intact. Today `summary(bt)` computes metrics
+least one focused route stays intact. The base `summary(bt)` computes metrics
 before any focused producer, so the metric-input copy's overview refuses with
-the metric class although completion would refuse differently.
+the metric class although completion would refuse differently; the overview
+keeps that order.
+
+## LDG-3428 oracle
+
+`oracle_check.R` compares a candidate's controls with `base/`:
+
+```
+Rscript dev/audit/cut58/ws114/controls.R <candidate tree or library> <cand dir> <work dir>
+Rscript dev/audit/cut58/ws114/oracle_check.R <cand dir> dev/audit/cut58/ws114/base <report.csv>
+```
+
+It checks, per fixture, live and reopened: every `summary(bt, what = k)` and
+every overview component against the base value (allowing only the two new
+completion fields and the sizing class), `identical(summary(bt, what = k),
+summary(bt)[[k]])`, the metrics and withheld fields under the default and
+both metric overrides; and on each damaged copy the owning refusal class, an
+intact focused route's base value, the overview's refusal class and every
+other route's outcome. `oracle-ldg3428.csv` is the report on the LDG-3428
+commit's tree (525 checks, none failed).
+
+The comparison runs as this dev check, not in the topic tests: its expected
+values are another build's outputs, which a test can only reach through a
+local base install or a frozen fixture of that build. The topic tests check
+the same rules with independent expectations (literal values, the producer's
+contracted equality and refusal classes).

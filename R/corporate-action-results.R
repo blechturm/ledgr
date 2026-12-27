@@ -593,8 +593,8 @@ ledgr_corporate_action_headline <- function(summary) {
   )
 }
 
-ledgr_print_corporate_action_headline <- function(summary) {
-  cat(ledgr_corporate_action_headline(summary), "\n", sep = "")
+ledgr_print_corporate_action_headline <- function(summary, fidelity = TRUE) {
+  if (isTRUE(fidelity)) cat(ledgr_corporate_action_headline(summary), "\n", sep = "")
   if (identical(summary$price_basis, "undeclared")) {
     cat("Price basis: UNDECLARED - distribution double counting cannot be ruled out\n")
   } else {
@@ -608,9 +608,9 @@ ledgr_corporate_action_value <- function(value) {
   format(value, scientific = FALSE, trim = TRUE)
 }
 
-ledgr_print_corporate_action_summary <- function(summary) {
+ledgr_print_corporate_action_summary <- function(summary, fidelity = TRUE) {
   cat("\nCorporate-Action Evidence:\n")
-  ledgr_print_corporate_action_headline(summary)
+  ledgr_print_corporate_action_headline(summary, fidelity = fidelity)
   for (field in names(summary$selected_settings)) {
     cat(sprintf(
       "  Setting %-26s %s\n",
@@ -707,12 +707,12 @@ ledgr_print_corporate_action_summary <- function(summary) {
   invisible(summary)
 }
 
-ledgr_print_corporate_action_summary_compact <- function(summary) {
+ledgr_print_corporate_action_summary_compact <- function(summary, fidelity = TRUE) {
   if (!identical(summary$corporate_action_fidelity, "not_supplied")) {
-    return(ledgr_print_corporate_action_summary(summary))
+    return(ledgr_print_corporate_action_summary(summary, fidelity = fidelity))
   }
   cat("\nCorporate-Action Evidence:\n")
-  ledgr_print_corporate_action_headline(summary)
+  ledgr_print_corporate_action_headline(summary, fidelity = fidelity)
   cat("  Full policy record: ledgr_corporate_action_summary(bt)\n")
   invisible(summary)
 }

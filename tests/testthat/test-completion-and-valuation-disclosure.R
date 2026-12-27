@@ -173,6 +173,49 @@ test_that("missing and ambiguous fill associations remain typed UTC missing inst
   expect_identical(ledgr:::ledgr_fill_recording_pulses_from_sessions(fills, sessions[FALSE, ], timing), missing)
 })
 
+test_that("both first screens lead with the run status and show each contracted disclosure once", {
+  # AAA has no mark on day 3 under a zero-session horizon, so the run stops
+  # INCOMPLETE; BBB's six shares never fit the cash.
+  snapshot <- availability_snapshot(list(AAA = c(10, 10, NA, 10), BBB = rep(10, 4)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 2, BBB = 6),
+    opening = ledgr::ledgr_opening(50, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"))
+  bt <- ledgr::ledgr_run(exp, run_id = "first-screen")
+  on.exit(close(bt), add = TRUE)
+  once <- function(lines, pattern) expect_identical(sum(grepl(pattern, lines, fixed = TRUE)), 1L, label = pattern)
+  shown <- capture.output(print(summary(bt)))
+  lead <- shown[seq_len(match("", shown) - 1L)]
+  expect_lte(length(lead), 8L)
+  expect_identical(lead[[1L]], "ledgr Backtest Summary: first-screen")
+  expect_match(lead[[2L]], "^Status: INCOMPLETE \\(valuation_horizon_exhausted\\)$")
+  expect_match(lead[[3L]], "^Window: .* UTC; requested to ")
+  for (pattern in c("Total Return: ", "(achieved prefix)", "Withheld: annualized_return, volatility, sharpe_ratio",
+                    "Cash refusals (insufficient_cash): 2", "First refusal: ledgr_run_explain(bt, \"BBB\"",
+                    "Economic events: NOT SUPPLIED")) {
+    expect_true(any(grepl(pattern, lead, fixed = TRUE)), label = pattern)
+  }
+  # The stop leads the pre-stop mark state; contracted lines appear once.
+  expect_lt(2L, grep("Valuation: STOPPED", shown, fixed = TRUE))
+  for (pattern in c("Cash refusals (insufficient_cash)", "Economic events:", "Valuation: STOPPED", "Price basis:",
+                    "Stale-mark horizon:", "History Policy", "Stop Reason:")) {
+    once(shown, pattern)
+  }
+  printed <- capture.output(print(bt))
+  expect_identical(sub("^Status:\\s+", "", grep("^Status:", printed, value = TRUE)),
+    "INCOMPLETE (valuation_horizon_exhausted)")
+  for (pattern in c("Cash refusals (insufficient_cash)", "Economic events:", "Valuation: STOPPED", "Price basis:")) {
+    once(printed, pattern)
+  }
+  # print(bt) states every status, DONE included, and puts the economic-event
+  # headline above the sizing, schedule and calendar lines.
+  done <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
+  printed <- capture.output(print(done))
+  expect_identical(sub("^Status:\\s+", "", grep("^Status:", printed, value = TRUE)), "DONE")
+  headline <- grep("Economic events:", printed, fixed = TRUE)
+  expect_lt(headline, min(grep("^(Sizing coverage|Final actual invested exposure|Metric Calendar)", printed)))
+})
+
 # LDG-3360: a completed window could hide rejected purchases in every headline.
 test_that("cash refusals count primary execution reasons on live and reopened runs", {
   check <- function(snapshot, strategy, expected_ids, id, fee = 0, stopped = FALSE) {
@@ -206,6 +249,13 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
       expect_identical(co$completion_status, if (stopped) "INCOMPLETE" else "DONE")
       expect_identical(co$affected_instrument_ids, if (stopped) "AAA" else character())
       expect_identical(co$insufficient_cash_count, expected)
+      # Every case's first counted refusal is decided on the first session.
+      first_time <- as.POSIXct(if (expected > 0L) "2020-01-01 16:00:00" else NA_character_, tz = "UTC")
+      expect_identical(co$first_insufficient_cash_instrument_id,
+        if (expected > 0L) expected_ids[[1L]] else NA_character_)
+      expect_identical(co$first_insufficient_cash_decision_ts_utc, first_time)
+      s <- summary(bt)
+      expect_identical(summary(bt, what = "completion"), co)
       check_display <- function(display, object) {
         lines <- capture.output(result <- withVisible(display))
         expect_false(result$visible)
@@ -213,10 +263,23 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
         line <- grep("insufficient_cash", lines, value = TRUE, fixed = TRUE)
         expect_length(line, 1L)
         expect_match(line, paste0("\\b", expected, "\\b"))
-        if (expected > 0L) expect_match(line, "diagnostics")
+        hint <- grep("ledgr_run_explain(", lines, value = TRUE, fixed = TRUE)
+        if (expected > 0L) {
+          expect_match(line, "diagnostics")
+          # The printed call is executable and explains the first refusal.
+          expect_length(hint, 1L)
+          why <- eval(parse(text = sub(".*(ledgr_run_explain\\(.*\\))$", "\\1", hint)), list(bt = bt))
+          expect_identical(why$instrument_id, expected_ids[[1L]])
+          expect_identical(why$ts_utc, first_time)
+          expect_identical(why$execution_outcome, "no_fill")
+          expect_identical(why$execution_reason, "insufficient_cash")
+        } else {
+          expect_length(hint, 0L)
+        }
+        lines
       }
       check_display(print(bt), bt)
-      check_display(summary(bt), bt)
+      check_display(print(s), s)
       check_display(print(co), co)
     }
     info <- ledgr::ledgr_run_info(snapshot, id)

@@ -41,16 +41,20 @@ unlink(file.path(out, c("controls.rds", "damage.csv", "reads.csv", "hooks.csv", 
 for (d in file.path(out, c("values", "prints"))) dir.create(d)
 
 # ---- Routes ---------------------------------------------------------------
+# A build whose summary method takes `what` returns the summary value and
+# reads the focused values through it; the base reads them through the
+# exported producers and the internal sizing producer.
 retired <- c(completion = "ledgr_run_completion", valuation = "ledgr_valuation_summary",
              actions = "ledgr_corporate_action_summary")
-base_routes <- all(retired %in% getNamespaceExports("ledgr"))
+summary_value <- "what" %in% names(formals(getS3method("summary", "ledgr_backtest")))
+base_routes <- !summary_value
 focused <- function(bt, what) {
-  if (!base_routes) return(summary(bt, what = what))
+  if (summary_value) return(summary(bt, what = what))
   if (identical(what, "sizing")) return(ns$ledgr_run_sizing_summary(bt))
   get(retired[[what]], envir = ns)(bt)
 }
 focused_label <- function(what) {
-  if (!base_routes) return(sprintf('summary(bt, what = "%s")', what))
+  if (summary_value) return(sprintf('summary(bt, what = "%s")', what))
   if (identical(what, "sizing")) return("ledgr:::ledgr_run_sizing_summary(bt)")
   paste0(retired[[what]], "(bt)")
 }
@@ -90,6 +94,12 @@ collect <- function(bt) {
   )
   fields <- attempt(overview_fields(bt))
   if (inherits(fields, "error")) v$overview_fields <- fields else v <- c(v, fields)
+  if (summary_value) {
+    # The summary value under the default and both metric overrides.
+    v$summary <- attempt(summary(bt))
+    v$summary_context <- attempt(summary(bt, metric_context = metric_context_override))
+    v$summary_rate <- attempt(summary(bt, risk_free_rate = risk_free_override))
+  }
   for (w in c(80L, 120L)) {
     v[[paste0("summary_text_", w)]] <- attempt(text_at(summary(bt), w))
     v[[paste0("print_text_", w)]] <- attempt(text_at(print(bt), w))
@@ -116,7 +126,7 @@ for (name in names(values)) for (mode in names(values[[name]])) {
     writeLines(if (inherits(v[[k]], "error")) paste("ERROR", conditionMessage(v[[k]])) else v[[k]],
                file.path(out, "prints", sprintf("%s-%s-%s.txt", name, mode, sub("_text_", "-w", k))))
   }
-  dump <- unlist(lapply(setdiff(names(v), texts), function(k) {
+  dump <- unlist(lapply(setdiff(names(v), c(texts, "summary", "summary_context", "summary_rate")), function(k) {
     c(paste0("## ", k), capture.output(dput(v[[k]])), "")
   }))
   writeLines(dump, file.path(out, "values", sprintf("%s-%s.txt", name, mode)))
@@ -221,6 +231,7 @@ meta <- list(build = build, ledgr_version = as.character(utils::packageVersion("
 saveRDS(list(meta = meta, fixtures = fixtures, values = values, damage = damage, reads = reads, hooks = hooks),
         file.path(out, "controls.rds"))
 writeLines(c(sprintf("build: %s", build), sprintf("ledgr %s", meta$ledgr_version), meta$r_version,
-             sprintf("focused routes: %s", if (base_routes) "exported producers" else "summary(bt, what = )")),
+             sprintf("focused routes: %s", if (base_routes) "exported producers" else "summary(bt, what = )"),
+             sprintf("summary value recorded: %s", summary_value)),
            file.path(out, "meta.txt"))
 cat("controls written to", out, "\n")

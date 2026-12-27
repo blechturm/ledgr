@@ -55,8 +55,8 @@ test_that("results disclose assumed session knowledge and mark defaults by value
   expect_output(print(bt), "Point in time:", fixed = TRUE)
   expect_output(print(bt), "valuation stale-mark horizon 5 sessions (default)", fixed = TRUE)
   expect_output(print(bt), "History policy:", fixed = TRUE)
-  expect_output(summary(bt), "History Policy", fixed = TRUE)
-  expect_output(summary(bt), "Stale-mark horizon:", fixed = TRUE)
+  expect_output(print(summary(bt)), "History Policy", fixed = TRUE)
+  expect_output(print(summary(bt)), "Stale-mark horizon:", fixed = TRUE)
   # The marker follows the value: a declared two-session horizon is not the default.
   declared <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero(),
@@ -133,8 +133,8 @@ test_that("outer schedules disclose decision and skip counts while inner due que
   # Two declared dates are due, including the terminal callback.
   expect_output(print(bt), "Decision pulses: 2; scheduled skips: 2", fixed = TRUE)
   expect_output(print(bt), "Strategy schedule: explicit dates (2)", fixed = TRUE)
-  expect_output(summary(bt), "Decision pulses: 2; scheduled skips: 2", fixed = TRUE)
-  expect_output(summary(bt), "Strategy schedule: explicit dates (2)", fixed = TRUE)
+  expect_output(print(summary(bt)), "Decision pulses: 2; scheduled skips: 2", fixed = TRUE)
+  expect_output(print(summary(bt)), "Strategy schedule: explicit dates (2)", fixed = TRUE)
   expect_output(print(ledgr::ledgr_run_info(snapshot, bt$run_id)), "Strategy schedule:", fixed = TRUE)
   inner <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
     schedule <- ledgr::ledgr_schedule_dates(params$dates)

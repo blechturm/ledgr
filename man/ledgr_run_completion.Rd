@@ -28,6 +28,12 @@ already prevents execution, so \code{trading_halted|insufficient_cash} in
 \code{reasons} contributes zero. The count is \code{0L} with no matches and
 \code{NA_integer_} without completion evidence. A run can finish with
 status \code{DONE} even when some purchases were refused.
+
+\code{first_insufficient_cash_instrument_id} and
+\code{first_insufficient_cash_decision_ts_utc} name the first counted refusal,
+by decision time and then diagnostic sequence, from the same rows. They
+are \code{NA_character_} and a missing UTC time when the count is \code{0L} or
+unavailable. The print offers \code{ledgr_run_explain()} with both keys.
 }
 \description{
 Returns the persisted answer to whether a run covered its requested window,

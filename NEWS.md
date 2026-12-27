@@ -48,6 +48,17 @@
 - `ledgr_run_explain()` adds the linked attempt time and the source of
   feature evidence. The decision time remains the lookup key. Its compact
   display works offline. Multiple attempts for one decision now refuse.
+- `summary(bt)` returns a `ledgr_backtest_summary` value. It prints at top
+  level and no longer prints when assigned or called inside a function or
+  loop; use `print(summary(bt))` there. The printed value reads nothing from
+  the store. Its first lines give the status, window, return basis, withheld
+  metrics, cash refusals with a `ledgr_run_explain()` call for the first
+  refusal, and the economic-event fidelity. `print(bt)` states every run's
+  status.
+- `summary(bt)` refuses unused arguments that it used to ignore.
+- `summary(bt, what = "sizing")` exposes sizing evidence as a documented
+  value. `what = "completion"`, `"valuation"` and `"actions"` read the other
+  evidence alone, and the completion value names the first cash refusal.
 
 ## Experiment identity and portable runs
 

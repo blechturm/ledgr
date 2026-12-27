@@ -208,7 +208,14 @@ ledgr_run_sizing_summary <- function(bt, con = NULL) {
   if (nrow(final) == 1L && is.finite(final$equity[[1L]]) && final$equity[[1L]] != 0) {
     out$final_actual_invested_exposure <- abs(final$positions_value[[1L]]) / abs(final$equity[[1L]])
   }
-  out
+  structure(out, class = c("ledgr_sizing_summary", "list"))
+}
+
+#' @rdname summary.ledgr_backtest
+#' @export
+print.ledgr_sizing_summary <- function(x, ...) {
+  ledgr_print_sizing_summary(x)
+  invisible(x)
 }
 
 ledgr_sizing_percent <- function(value) {

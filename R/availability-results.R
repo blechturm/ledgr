@@ -144,6 +144,12 @@ ledgr_run_completion_info_many <- function(con, run_ids) {
 #'   `reasons` contributes zero. The count is `0L` with no matches and
 #'   `NA_integer_` without completion evidence. A run can finish with
 #'   status `DONE` even when some purchases were refused.
+#'
+#'   `first_insufficient_cash_instrument_id` and
+#'   `first_insufficient_cash_decision_ts_utc` name the first counted refusal,
+#'   by decision time and then diagnostic sequence, from the same rows. They
+#'   are `NA_character_` and a missing UTC time when the count is `0L` or
+#'   unavailable. The print offers `ledgr_run_explain()` with both keys.
 #' @export
 ledgr_run_completion <- function(bt) {
   if (!inherits(bt, "ledgr_backtest")) {
@@ -163,6 +169,8 @@ ledgr_completion_details <- function(con, run_id) {
   if (!is.null(completion)) con <- ledgr_backtest_ensure_snapshot(con)
   info <- ledgr_run_completion_info(con, run_id, completion)
   missing_time <- as.POSIXct(NA_real_, origin = "1970-01-01", tz = "UTC")
+  first_id <- NA_character_
+  first_ts <- missing_time
   if (is.null(completion) || nrow(completion) == 0L) {
     info$affected_exposure <- NA_real_
     info$affected_exposure_ts_utc <- missing_time
@@ -177,17 +185,45 @@ ledgr_completion_details <- function(con, run_id) {
     info$affected_exposure_basis <- as.character(
       completion$affected_exposure_basis[[1L]]
     )
-    info$insufficient_cash_count <- nrow(ledgr_diagnostic_decode(
+    refused <- ledgr_diagnostic_decode(
       con, run_id, stage = "execution", outcome = "no_fill", reason_code = "insufficient_cash"
-    ))
+    )
+    info$insufficient_cash_count <- nrow(refused)
+    # The point hint names the first counted row, by decision time and then
+    # diagnostic sequence, from the rows already decoded for the count.
+    if (nrow(refused) > 0L) {
+      decided <- as.numeric(as.POSIXct(refused$decision_ts_utc, tz = "UTC"))
+      first <- order(decided, refused$diagnostic_seq, method = "radix")[[1L]]
+      first_id <- as.character(refused$instrument_id[[first]])
+      first_ts <- as.POSIXct(decided[[first]], origin = "1970-01-01", tz = "UTC")
+    }
   }
+  info$first_insufficient_cash_instrument_id <- first_id
+  info$first_insufficient_cash_decision_ts_utc <- first_ts
   structure(info, class = c("ledgr_run_completion", "list"))
 }
 
-ledgr_print_cash_refusals <- function(completion) {
+# The executable point hint for the first counted cash refusal: an
+# explanation call keyed by its instrument and decision time, or NULL.
+ledgr_cash_refusal_hint <- function(completion) {
+  id <- completion$first_insufficient_cash_instrument_id
+  at <- completion$first_insufficient_cash_decision_ts_utc
+  if (!isTRUE(completion$insufficient_cash_count > 0L) || length(id) != 1L || is.na(id) ||
+      length(at) != 1L || is.na(at)) {
+    return(NULL)
+  }
+  midnight <- identical(format(at, "%H:%M:%S", tz = "UTC"), "00:00:00")
+  time <- format(at, if (midnight) "%Y-%m-%d" else "%Y-%m-%d %H:%M:%S", tz = "UTC")
+  sprintf("ledgr_run_explain(bt, %s, \"%s\")", encodeString(id, quote = "\""), time)
+}
+
+ledgr_print_cash_refusals <- function(completion, indent = "  ") {
   count <- completion$insufficient_cash_count
-  cat("  Cash refusals (insufficient_cash): ", if (is.na(count)) "unavailable" else count,
+  cat(indent, "Cash refusals (insufficient_cash): ", if (is.na(count)) "unavailable" else count,
       if (isTRUE(count > 0L)) '  See ledgr_results(bt, "diagnostics").' else "", "\n", sep = "")
+  hint <- ledgr_cash_refusal_hint(completion)
+  if (!is.null(hint)) cat(indent, "  First refusal: ", hint, "\n", sep = "")
+  invisible(completion)
 }
 
 #' @rdname ledgr_run_completion

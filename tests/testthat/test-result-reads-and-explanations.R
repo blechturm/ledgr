@@ -367,6 +367,157 @@ test_that("selected display columns preserve order and summary leaves stored evi
   expect_identical(ledgr::ledgr_results(bt, "equity"), before)
 })
 
+test_that("summary returns a visible value whose focused reads are its components, live and reopened", {
+  # AAA has no mark on day 3 under a zero-session horizon, so the run stops
+  # INCOMPLETE; BBB's six shares never fit the cash.
+  snapshot <- availability_snapshot(list(AAA = c(10, 10, NA, 10), BBB = rep(10, 4)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 2, BBB = 6),
+    opening = ledgr::ledgr_opening(50, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"))
+  bt <- ledgr::ledgr_run(exp, run_id = "summary-value")
+  on.exit(close(bt), add = TRUE)
+  context <- ledgr::ledgr_metric_context(risk_free_rate = 0.04)
+  fields <- c("run_id", "metrics", "withheld", "withheld_reason", "completion", "valuation", "actions", "sizing",
+    "schedule", "warmup", "execution_timing", "quantity_step", "off_session_bars")
+  for (reopen in c(FALSE, TRUE)) {
+    if (reopen) {
+      close(bt)
+      bt <- ledgr::ledgr_run_open(snapshot, "summary-value")
+    }
+    expect_identical(capture.output(s <- summary(bt)), character())
+    expect_true(withVisible(summary(bt))$visible)
+    expect_s3_class(s, "ledgr_backtest_summary")
+    expect_identical(names(s), fields)
+    expect_identical(s$run_id, "summary-value")
+    for (what in c("completion", "valuation", "actions", "sizing")) {
+      expect_identical(summary(bt, what = what), s[[what]], label = what)
+    }
+    expect_s3_class(s$sizing, "ledgr_sizing_summary")
+    expect_identical(s$completion$completion_status, "INCOMPLETE")
+    expect_identical(s$valuation$valuation_stop_reason, "valuation_horizon_exhausted")
+    # The metrics are the metric producer's value; the withheld fields repeat
+    # its attributes, which subsetting drops.
+    expect_identical(s$metrics, ledgr::ledgr_compute_metrics(bt))
+    expect_identical(s$withheld, c("annualized_return", "volatility", "sharpe_ratio"))
+    expect_identical(s$withheld_reason, "achieved window is shorter than requested")
+    expect_null(attributes(s$metrics[1L])$withheld)
+    expect_identical(summary(bt, metric_context = context)$metrics,
+      ledgr::ledgr_compute_metrics(bt, metric_context = context))
+    expect_identical(summary(bt, risk_free_rate = 0.03)$metrics, ledgr::ledgr_compute_metrics(bt, risk_free_rate = 0.03))
+    expect_identical(s$execution_timing[c("execution_clock", "execution_timing_convention", "execution_timing_version")],
+      list(execution_clock = "declared_sessions", execution_timing_convention = "availability_open_v2",
+        execution_timing_version = 2L))
+    expect_null(s$schedule)
+    expect_null(s$quantity_step)
+    expect_identical(s$off_session_bars, 0L)
+    capture.output(printed <- withVisible(print(s)))
+    expect_false(printed$visible)
+    expect_identical(printed$value, s)
+  }
+  # Nothing withheld: the fields hold typed defaults.
+  done <- summary(result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1)))
+  expect_identical(done$withheld, character())
+  expect_identical(done$withheld_reason, NA_character_)
+  expect_identical(done$valuation$valuation_state, "not_applicable")
+})
+
+test_that("summary refuses an unknown selector, unused arguments and focused metric overrides before reading", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
+  focused <- c("completion", "valuation", "actions", "sizing")
+  # The forwarded defaults pass on every focused read, by name and by position.
+  for (what in focused) {
+    expect_identical(summary(bt, "standard", NULL, NULL, what = what), summary(bt, what = what), label = what)
+    expect_identical(summary(bt, metrics = "standard", metric_context = NULL, risk_free_rate = NULL, what = what),
+      summary(bt, what = what), label = what)
+  }
+  close(bt)
+  moved <- tempfile(fileext = ".duckdb")
+  expect_true(file.rename(bt$db_path, moved))
+  # With the store gone a read refuses; every refusal below fires first.
+  expect_error(summary(bt, what = "completion"), class = "ledgr_store_rebuild_required")
+  for (what in list("bogus", "Completion", "comp", NA_character_, "", character(), c("completion", "valuation"), NULL, 1L)) {
+    err <- expect_error(summary(bt, what = what), class = "ledgr_invalid_summary_what")
+    expect_s3_class(err, "ledgr_invalid_args")
+  }
+  expect_match(conditionMessage(err), '"overview", "completion", "valuation", "actions", "sizing"', fixed = TRUE)
+  # `what` follows the dots: an abbreviated name or a fifth positional value is unused.
+  expect_error(summary(bt, wh = "completion"), "`wh`", class = "ledgr_invalid_args")
+  expect_error(summary(bt, "standard", NULL, NULL, "completion"), class = "ledgr_invalid_args")
+  for (what in c("overview", focused)) {
+    expect_error(summary(bt, metrics = "bogus", what = what), "standard", class = "ledgr_invalid_args")
+    expect_error(summary(bt, "bogus", what = what), "standard", class = "ledgr_invalid_args")
+  }
+  for (what in focused) {
+    expect_error(summary(bt, metric_context = ledgr::ledgr_metric_context(), what = what), class = "ledgr_invalid_args")
+    expect_error(summary(bt, risk_free_rate = 0.02, what = what), class = "ledgr_invalid_args")
+  }
+  expect_true(file.rename(moved, bt$db_path))
+})
+
+test_that("a saved summary prints offline and unchanged after its store is renamed", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
+  s <- summary(bt)
+  before <- capture.output(print(s))
+  saved <- tempfile(fileext = ".rds")
+  saveRDS(s, saved)
+  close(bt)
+  moved <- tempfile(fileext = ".duckdb")
+  expect_true(file.rename(bt$db_path, moved))
+  expect_error(summary(bt), class = "ledgr_store_rebuild_required")
+  expect_identical(capture.output(print(s)), before)
+  expect_identical(capture.output(print(readRDS(saved))), before)
+  expect_false(file.exists(bt$db_path))
+  expect_true(file.rename(moved, bt$db_path))
+})
+
+test_that("each focused read keeps its own refusal while an intact read succeeds and the overview refuses", {
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, 12, 13)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  close(ledgr::ledgr_run(exp, run_id = "damaged"))
+  ledgr::ledgr_snapshot_close(snapshot)
+  intact <- local({
+    s <- ledgr::ledgr_snapshot_open(snapshot$db_path, snapshot$snapshot_id)
+    on.exit(ledgr::ledgr_snapshot_close(s))
+    bt <- ledgr::ledgr_run_open(s, "damaged")
+    on.exit(close(bt), add = TRUE)
+    summary(bt)
+  })
+  # Each change damages one producer's evidence on a copy: the stored sizing
+  # summary, a fill the metrics read, and a trace row the completion read
+  # validates. The metric producer owns a metric-input fault.
+  cases <- list(
+    sizing = list(sql = "UPDATE run_diagnostic_summary SET summary_hash = 'damaged'",
+      class = "ledgr_diagnostic_corrupt", intact = "actions"),
+    metrics = list(sql = "UPDATE ledger_events SET qty = -qty WHERE event_type = 'FILL'",
+      class = "ledgr_invalid_accounting_event", intact = "sizing"),
+    completion = list(sql = paste("UPDATE run_diagnostics SET ts_utc = ts_utc + INTERVAL 1 SECOND",
+      "WHERE diagnostic_seq = (SELECT MAX(diagnostic_seq) FROM run_diagnostics)"),
+      class = "ledgr_diagnostic_corrupt", intact = "sizing"))
+  for (name in names(cases)) local({
+    case <- cases[[name]]
+    copy <- tempfile(fileext = ".duckdb")
+    expect_true(file.copy(snapshot$db_path, copy))
+    con <- disposable_connection(copy)
+    expect_gte(DBI::dbExecute(con, case$sql), 1)
+    DBI::dbDisconnect(con, shutdown = TRUE)
+    ledgr:::ledgr_snapshot_verified_reset()
+    s <- ledgr::ledgr_snapshot_open(copy, snapshot$snapshot_id, verify = FALSE)
+    on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+    bt <- ledgr::ledgr_run_open(s, "damaged")
+    on.exit(close(bt), add = TRUE)
+    if (identical(name, "metrics")) {
+      expect_error(ledgr::ledgr_compute_metrics(bt), class = case$class, info = name)
+    } else {
+      expect_error(summary(bt, what = name), class = case$class, info = name)
+    }
+    expect_identical(summary(bt, what = case$intact), intact[[case$intact]], info = name)
+    expect_error(summary(bt), class = case$class, info = name)
+  })
+})
+
 test_that("plotting produces a plot without altering run evidence", {
   skip_if_not_installed("ggplot2")
   bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) ctx$flat())
@@ -419,7 +570,7 @@ test_that("session alignment needs its own source only when there are fills", {
   expect_identical(fills$recording_pulse_ts_utc, as.POSIXct("2020-01-02 16:00:00", tz = "UTC"))
   expect_identical(ledgr::ledgr_run_explain(bt, "AAA")$target_after_risk, rep(1, 4L))
   # LDG-3370 F1: the source is USD. The local same-ID instrument is EUR.
-  expect_output(summary(bt), "Currency: +USD")
+  expect_identical(summary(bt, what = "sizing")$currency, "USD")
   expect_identical(ledgr:::ledgr_run_sizing_summary(bt)$currency, "USD")
   unbound <- ledgr:::ledgr_backtest_read_connection(bt)
   expect_error(ledgr:::ledgr_source_database(unbound$con), class = "ledgr_run_snapshot_mismatch")

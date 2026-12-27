@@ -679,6 +679,7 @@ print.ledgr_backtest <- function(x, ...) {
   cat("======================\n\n")
   ledgr_print_result_assumption_warning(valuation, corporate_actions)
   cat(sprintf("%-34s %s\n", "Run ID:", x$run_id))
+  cat(sprintf("%-34s %s\n", "Status:", ledgr_backtest_status_label(completion)))
   cat(sprintf("%-34s %s\n", "Period:", period))
   cat(sprintf(
     "%-34s %s\n",
@@ -691,6 +692,13 @@ print.ledgr_backtest <- function(x, ...) {
   cat(sprintf("%-34s %.2f%%\n", drawdown_label, headline$max_drawdown * 100))
   cat(sprintf("%-34s %d\n", "Closed Trades:", headline$n_trades))
   ledgr_print_cash_refusals(completion)
+  # The economic-event, valuation and point-in-time headlines come before the
+  # sizing, schedule and calendar lines.
+  ledgr_print_corporate_action_headline(corporate_actions)
+  valuation_headline <- ledgr_valuation_headline(valuation)
+  if (!is.null(valuation_headline)) cat(valuation_headline, "\n", sep = "")
+  point_in_time <- ledgr_point_in_time_line(valuation)
+  if (!is.null(point_in_time)) cat(paste0(point_in_time, "\n"), sep = "")
   ledgr_print_sizing_summary(sizing, compact = TRUE)
   ledgr_print_run_schedule_evidence(schedule_evidence)
   cat(sprintf(
@@ -698,15 +706,21 @@ print.ledgr_backtest <- function(x, ...) {
     "Metric Calendar:",
     ledgr_calendar_display(metric_context$calendar)
   ))
-  ledgr_print_corporate_action_headline(corporate_actions)
-  valuation_headline <- ledgr_valuation_headline(valuation)
-  if (!is.null(valuation_headline)) cat(valuation_headline, "\n", sep = "")
-  point_in_time <- ledgr_point_in_time_line(valuation)
-  if (!is.null(point_in_time)) cat(paste0(point_in_time, "\n"), sep = "")
-  cat("\n")
   cat("Use summary(bt) for metrics and evidence\n")
 
   invisible(x)
+}
+
+# One status for every run: the recorded terminal status, with its stop
+# reason when the run stopped, or the absence of completion evidence.
+ledgr_backtest_status_label <- function(completion) {
+  if (!isTRUE(completion$completion_evidence_available)) return("unknown (no completion evidence)")
+  status <- completion$completion_status
+  stop_reason <- completion$stop_reason
+  if (length(stop_reason) == 1L && !is.na(stop_reason) && nzchar(stop_reason)) {
+    return(sprintf("%s (%s)", status, stop_reason))
+  }
+  status
 }
 
 ledgr_result_period_label <- function(start, end) {
@@ -742,21 +756,70 @@ ledgr_summary_prefix_only <- function(completion) {
 
 #' Summarize a backtest result
 #'
-#' Prints standard performance, risk, trade, and exposure metrics.
+#' Returns one run's account as a reusable value: the standard metrics and the
+#' completion, valuation, corporate-action and sizing evidence behind them.
+#' The value prints at top level; assigned, or inside a function or loop, it
+#' prints nothing until printed explicitly.
 #'
 #' @param object A `ledgr_backtest` object.
-#' @param metrics Only `"standard"` is supported.
-#' @param metric_context Optional metric context override for this summary.
-#'   When omitted, ledgr uses the metric context stored with the run.
+#' @param metrics Only `"standard"` is supported, by name or by position, on
+#'   every call.
+#' @param metric_context Optional metric context override for the overview.
+#'   When omitted, ledgr uses the metric context stored with the run. A focused
+#'   read refuses a non-`NULL` value.
 #' @param risk_free_rate Optional scalar annual risk-free-rate override as a
-#'   decimal. Supply either `metric_context` or `risk_free_rate`, not both.
-#' @param ... Unused.
-#' @return The input `ledgr_backtest` object, invisibly. The printed values are
-#'   descriptive output; use `ledgr_compute_metrics()` for a named list of the
-#'   same metric values.
+#'   decimal for the overview. Supply either `metric_context` or
+#'   `risk_free_rate`, not both. A focused read refuses a non-`NULL` value.
+#' @param ... Must be empty. `what` follows `...`, so it is matched by its full
+#'   name only; a misspelt or abbreviated name is refused as unused.
+#' @param what One of `"overview"` (the default), `"completion"`,
+#'   `"valuation"`, `"actions"` or `"sizing"`.
+#' @param x A `ledgr_backtest_summary` or `ledgr_sizing_summary` value.
+#' @return With `what = "overview"`, a `ledgr_backtest_summary` list with
+#'   `run_id`; `metrics`, the value [ledgr_compute_metrics()] returns for the
+#'   same arguments, with its attributes; `withheld` and `withheld_reason`,
+#'   the two metric attributes repeated as fields (`character(0)` and
+#'   `NA_character_` when nothing is withheld), so subsetting or flattening the
+#'   metrics loses nothing; `completion`, `valuation`, `actions` and `sizing`,
+#'   the four focused values below; `schedule` (the strategy schedule label and
+#'   its decision-pulse and scheduled-skip counts, `NULL` for an unscheduled
+#'   run); `warmup` (the warm-up diagnostics); `execution_timing` (the
+#'   execution clock and the recorded fill-timing version, convention and
+#'   source); `quantity_step` (the recorded quantity-step policy, `NULL` for
+#'   whole units); and `off_session_bars` (the snapshot-wide off-session bar
+#'   count, `0L` without a declared calendar).
+#'
+#'   A focused `what` returns that value alone, identical to the overview's
+#'   component: `"completion"` a [ledgr_run_completion] value,
+#'   `"valuation"` a [ledgr_valuation_summary] value, `"actions"` a
+#'   [ledgr_corporate_action_summary] value and `"sizing"` a
+#'   `ledgr_sizing_summary` list: `available`, `decision_clock`, `currency`,
+#'   `aggregation`, `evidenced_decisions`, `unavailable_decisions`,
+#'   `no_instruction_decisions`, `raw_intent_unavailable`,
+#'   `rounded_to_zero_instructions`, the pooled, minimum-decision and
+#'   last-decision coverages, the requested, post-guard, rounded and
+#'   rounding-difference value diagnostics, `final_actual_invested_exposure`
+#'   and `actual_exposure_clock`.
+#'
+#'   The print methods read nothing from the store and return `x` invisibly.
 #'
 #' @details
-#' The standard summary displays:
+#' Refusals come before any read. A `what` that is not one of the five
+#' strings refuses with `ledgr_invalid_summary_what`, which inherits
+#' `ledgr_invalid_args`. Unused arguments, a `metrics` value other than
+#' `"standard"` and a non-`NULL` `metric_context` or `risk_free_rate` on a
+#' focused read refuse with `ledgr_invalid_args`.
+#'
+#' Each focused read calls only its own producer and keeps that producer's
+#' refusals, so it can succeed where the overview refuses. The overview reads
+#' every component inside one held connection. [ledgr_compute_metrics()] keeps
+#' its own local evidence boundary.
+#'
+#' The print leads with the run and its status, the achieved against the
+#' requested window, any stop, the total return with its basis, withheld
+#' metrics, the cash refusal count with an executable [ledgr_run_explain()]
+#' call for the first refusal, and the economic-event fidelity. The detailed
+#' sections follow. The standard summary displays:
 #' - total return: last public equity row divided by the first public equity
 #'   row minus 1;
 #' - annualized return: geometric annualized return from the first and last
@@ -825,16 +888,73 @@ ledgr_summary_prefix_only <- function(completion) {
 #' exp <- ledgr_experiment(snapshot, strategy, opening = ledgr_opening(cash = 1000), cost_model = ledgr_cost_zero())
 #' bt <- ledgr_run(exp)
 #' summary(bt)
+#' s <- summary(bt)
+#' s$metrics$total_return
+#' summary(bt, what = "completion")$insufficient_cash_count
 #' close(bt)
 #' @export
 summary.ledgr_backtest <- function(object,
                                    metrics = "standard",
                                    metric_context = NULL,
                                    risk_free_rate = NULL,
-                                   ...) {
+                                   ...,
+                                   what = "overview") {
   if (!inherits(object, "ledgr_backtest")) {
     rlang::abort("`object` must be a ledgr_backtest object.", class = "ledgr_invalid_backtest")
   }
+  # Every refusal comes before a connection opens. `what` follows the dots,
+  # so a misspelt or abbreviated name lands there and is refused as unused.
+  ledgr_refuse_dots(...names(), ...length(), "summary()")
+  what <- ledgr_summary_what(what)
+  if (!identical(metrics, "standard")) {
+    rlang::abort("Only metrics = 'standard' is supported.", class = "ledgr_invalid_args")
+  }
+  if (!identical(what, "overview")) {
+    if (!is.null(metric_context) || !is.null(risk_free_rate)) {
+      rlang::abort(
+        sprintf(paste(
+          "`metric_context` and `risk_free_rate` apply to the overview;",
+          "summary(bt, what = \"%s\") refuses them."
+        ), what),
+        class = "ledgr_invalid_args"
+      )
+    }
+    return(ledgr_backtest_focused_summary(object, what))
+  }
+  ledgr_backtest_overview(object, metric_context = metric_context, risk_free_rate = risk_free_rate)
+}
+
+ledgr_summary_choices <- c("overview", "completion", "valuation", "actions", "sizing")
+
+ledgr_summary_what <- function(what) {
+  if (!is.character(what) || length(what) != 1L || is.na(what) || !what %in% ledgr_summary_choices) {
+    rlang::abort(
+      sprintf("`what` must be one of %s.", paste0("\"", ledgr_summary_choices, "\"", collapse = ", ")),
+      class = c("ledgr_invalid_summary_what", "ledgr_invalid_args")
+    )
+  }
+  what
+}
+
+# A focused read calls its own producer only, with that producer's own
+# boundary and refusals, and never retries through the overview.
+ledgr_backtest_focused_summary <- function(bt, what) {
+  switch(
+    what,
+    completion = ledgr_run_completion(bt),
+    valuation = ledgr_valuation_summary(bt),
+    actions = ledgr_corporate_action_summary(bt),
+    sizing = {
+      release_validation <- ledgr_backtest_diagnostic_validation_scope(bt)
+      on.exit(release_validation(), add = TRUE)
+      ledgr_run_sizing_summary(bt)
+    }
+  )
+}
+
+# The overview reads every component inside one held connection, in the order
+# the reading summary used, and returns the value its print renders offline.
+ledgr_backtest_overview <- function(object, metric_context = NULL, risk_free_rate = NULL) {
   release_validation <- ledgr_backtest_diagnostic_validation_scope(object)
   on.exit(release_validation(), add = TRUE)
   release <- ledgr_backtest_hold(object)
@@ -842,28 +962,121 @@ summary.ledgr_backtest <- function(object,
   opened <- ledgr_backtest_read_connection(object)
   on.exit(opened$close(), add = TRUE)
   con <- ledgr_backtest_ensure_snapshot(opened$con)
+  cfg <- object$config
 
-  computed <- ledgr_compute_metrics(
+  metrics <- ledgr_compute_metrics(
     object,
-    metrics = metrics,
+    metrics = "standard",
     metric_context = metric_context,
     risk_free_rate = risk_free_rate
   )
-  computed_context <- ledgr_metric_context(computed)
-
-  cat("ledgr Backtest Summary\n")
-  cat("======================\n\n")
-  if (!is.null(object$config$strategy_schedule)) {
-    ledgr_print_run_schedule_evidence(
-      ledgr_run_schedule_evidence(con, object$run_id)
-    )
-  }
-  corporate_actions <- ledgr_corporate_action_summary(object)
+  schedule <- if (!is.null(cfg$strategy_schedule)) ledgr_run_schedule_evidence(con, object$run_id) else NULL
+  actions <- ledgr_corporate_action_summary(object)
   valuation <- ledgr_valuation_summary(object)
   sizing <- ledgr_run_sizing_summary(object, con = con)
-  ledgr_print_result_assumption_warning(valuation, corporate_actions)
-
   completion <- ledgr_run_completion(object)
+  warmup <- ledgr_backtest_warmup_diagnostics(object)
+  execution_timing <- c(
+    list(execution_clock = ledgr_execution_clock_kind_from_config(cfg)),
+    ledgr_execution_timing_provenance(cfg)
+  )
+  quantity_step <- ledgr_quantity_step_recorded(cfg[["sizing"]], "The run's recorded quantity-step policy")
+  # Off-session bars exist only in snapshots with sessions; the count is
+  # snapshot-wide. An earlier fixed-basket path refused such
+  # snapshots (LDG-3001) used those bars as pulses, so it reports none.
+  off_session_bars <- if (ledgr_availability_config_active(cfg)) {
+    ledgr_backtest_off_session_bar_count(object)
+  } else {
+    0L
+  }
+  structure(
+    list(
+      run_id = object$run_id,
+      metrics = metrics,
+      withheld = attr(metrics, "withheld", exact = TRUE) %||% character(),
+      withheld_reason = attr(metrics, "withheld_reason", exact = TRUE) %||% NA_character_,
+      completion = completion,
+      valuation = valuation,
+      actions = actions,
+      sizing = sizing,
+      schedule = schedule,
+      warmup = warmup,
+      execution_timing = execution_timing,
+      quantity_step = quantity_step,
+      off_session_bars = off_session_bars
+    ),
+    class = c("ledgr_backtest_summary", "list")
+  )
+}
+
+# Print times compactly: a date at UTC midnight, otherwise minutes or
+# seconds; the caller states UTC once.
+ledgr_summary_time_label <- function(x) {
+  if (length(x) != 1L || is.na(x)) return("unknown")
+  clock <- format(x, "%H:%M:%S", tz = "UTC")
+  format(x, if (identical(clock, "00:00:00")) "%Y-%m-%d" else if (endsWith(clock, ":00")) "%Y-%m-%d %H:%M" else "%Y-%m-%d %H:%M:%S", tz = "UTC")
+}
+
+ledgr_summary_window_line <- function(completion) {
+  if (!isTRUE(completion$completion_evidence_available)) return(NULL)
+  label <- ledgr_summary_time_label
+  same <- function(a, b) identical(as.numeric(a), as.numeric(b))
+  achieved <- sprintf("%s to %s UTC", label(completion$achieved_start_utc), label(completion$achieved_end_utc))
+  if (same(completion$achieved_start_utc, completion$requested_start_utc) &&
+      same(completion$achieved_end_utc, completion$requested_end_utc)) {
+    return(sprintf("Window: %s, as requested", achieved))
+  }
+  if (same(completion$achieved_start_utc, completion$requested_start_utc)) {
+    return(sprintf("Window: %s; requested to %s", achieved, label(completion$requested_end_utc)))
+  }
+  sprintf("Window: %s; requested %s to %s", achieved, label(completion$requested_start_utc),
+          label(completion$requested_end_utc))
+}
+
+# The first screen: run and status (with any stop, ahead of every mark state),
+# windows, the assumption warning before any metric, the return and its
+# basis, withheld metrics, the cash refusal count with its point hint, and
+# the economic-event fidelity. Each disclosure appears here or in its
+# section, never in both.
+ledgr_print_summary_lead <- function(x) {
+  completion <- x$completion
+  cat("ledgr Backtest Summary: ", x$run_id, "\n", sep = "")
+  cat("Status: ", ledgr_backtest_status_label(completion), "\n", sep = "")
+  window <- ledgr_summary_window_line(completion)
+  if (!is.null(window)) cat(window, "\n", sep = "")
+  ledgr_print_result_assumption_warning(x$valuation, x$actions)
+  basis <- if (!isTRUE(completion$completion_evidence_available)) {
+    "persisted equity; no completion evidence"
+  } else if (ledgr_summary_prefix_only(completion)) {
+    "achieved prefix"
+  } else {
+    "requested window"
+  }
+  total <- x$metrics$total_return
+  cat(sprintf("Total Return: %s (%s)\n", if (length(total) == 1L && is.finite(total)) {
+    sprintf("%.2f%%", total * 100)
+  } else {
+    "N/A"
+  }, basis))
+  if (length(x$withheld) > 0L) {
+    cat("Withheld: ", paste(x$withheld, collapse = ", "), " (", x$withheld_reason, ")\n", sep = "")
+  }
+  ledgr_print_cash_refusals(completion, indent = "")
+  cat(ledgr_corporate_action_headline(x$actions), "\n", sep = "")
+  invisible(x)
+}
+
+#' @rdname summary.ledgr_backtest
+#' @export
+print.ledgr_backtest_summary <- function(x, ...) {
+  computed <- x$metrics
+  computed_context <- ledgr_metric_context(computed)
+  completion <- x$completion
+  valuation <- x$valuation
+  corporate_actions <- x$actions
+  ledgr_print_summary_lead(x)
+  cat("\n")
+  ledgr_print_run_schedule_evidence(x$schedule)
   prefix_only <- ledgr_summary_prefix_only(completion)
   withheld_reason <- "withheld (achieved window is shorter than requested)"
   if (prefix_only) {
@@ -911,36 +1124,22 @@ summary.ledgr_backtest <- function(object,
 
   cat("\nExposure:\n")
   cat(sprintf("  Time in Market:      %.2f%%\n", computed$time_in_market * 100))
-  ledgr_print_cash_refusals(completion)
-  ledgr_print_sizing_summary(sizing)
+  ledgr_print_sizing_summary(x$sizing)
 
-  diagnostics <- ledgr_backtest_warmup_diagnostics(object)
-  ledgr_print_warmup_diagnostics(diagnostics)
+  ledgr_print_warmup_diagnostics(x$warmup)
 
-  timing <- ledgr_execution_timing_provenance(object$config)
+  timing <- x$execution_timing
   cat("\nExecution Evidence:\n")
-  cat(sprintf(
-    "  Execution Clock:      %s\n",
-    ledgr_execution_clock_kind_from_config(object$config)
-  ))
+  cat(sprintf("  Execution Clock:      %s\n", timing$execution_clock))
   cat(sprintf("  Fill Timing:         %s\n", timing$execution_timing_convention))
   timing_version <- timing$execution_timing_version
   if (!is.null(timing_version) && !is.na(timing_version)) {
     cat(sprintf("  Timing Version:      %s\n", as.character(timing_version)))
   }
-  cat(paste0("  ", ledgr_quantity_step_describe(
-    ledgr_quantity_step_recorded(object$config[["sizing"]], "The run's recorded quantity-step policy")
-  )), sep = "\n")
+  cat(paste0("  ", ledgr_quantity_step_describe(x$quantity_step)), sep = "\n")
 
   ledgr_print_valuation_summary(valuation)
-  # Off-session bars exist only in snapshots with sessions; the count is
-  # snapshot-wide. An earlier fixed-basket path refused such
-  # snapshots (LDG-3001) used those bars as pulses, so it reports none.
-  off_session <- if (ledgr_availability_config_active(object$config)) {
-    ledgr_backtest_off_session_bar_count(object)
-  } else {
-    0L
-  }
+  off_session <- x$off_session_bars
   if (off_session > 0L) {
     cat(sprintf(
       "Off-session bars: %d sealed bar%s in the snapshot on no declared session close, not a pulse of this run; see ledgr_snapshot_quarantine().\n",
@@ -949,9 +1148,10 @@ summary.ledgr_backtest <- function(object,
   }
   if (isTRUE(completion$completion_evidence_available)) cat("\n")
   ledgr_print_completion_info(completion, trailing_blank = FALSE)
-  ledgr_print_corporate_action_summary_compact(corporate_actions)
+  # The economic-event fidelity line led the print; the section keeps the rest.
+  ledgr_print_corporate_action_summary_compact(corporate_actions, fidelity = FALSE)
 
-  invisible(object)
+  invisible(x)
 }
 
 ledgr_empty_warmup_diagnostics <- function() {

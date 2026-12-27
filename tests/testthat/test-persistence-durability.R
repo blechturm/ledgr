@@ -30,7 +30,7 @@ test_that("closed handles stay locators and verified reopen executes no strategy
     expect_identical(ledgr::ledgr_results(again, "equity")$equity, c(100, 100, 102))
     expect_identical(ledgr::ledgr_results(again, "fills")$qty, 1)
     expect_null(again$.state$con)
-    expect_output(summary(again), "Closed Trades")
+    expect_identical(summary(again)$metrics$n_trades, 0L)
   }, ledgr_fold_envelope = no_work, .package = "ledgr")
   expect_identical(DBI::dbGetQuery(con, "SELECT * FROM runs ORDER BY run_id"), before)
   # Eager reads left no cursor lock; another committed run can write now.
