@@ -14276,7 +14276,7 @@ workstreams:
   - id: 120
     name: "Preserve ordered candidate identity and one diagnostic row source"
     cut: 59
-    status: "pending"
+    status: "review_pending"
     depends_on_workstream: []
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3441, before cut close", reason: "Verify both public boundaries, valid evidence and identity controls."}
@@ -29320,7 +29320,7 @@ tickets:
   - id: "LDG-3440"
     title: "Ordered return-panel candidate identity validation"
     workstream: 120
-    status: "pending"
+    status: "review_pending"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -29335,11 +29335,19 @@ tickets:
       - >-
         Legitimate reordered and singleton subsets, retained and user
         panels preserve ordered statistics and normalized hashes.
-    evidence: []
+    evidence:
+      - >-
+        [Before and after](../../../dev/audit/m1/research/verification.md).
+        The explicit-selection witness failed on d22beb29. At 6ddde56c
+        five diagnostics refused swapped IDs with both classes.
+      - >-
+        [Panel controls](../../../dev/audit/m1/research/probe.R) passed
+        in production and debug. Legitimate reordering and singleton
+        statistics matched, and live and reopened hashes were identical.
   - id: "LDG-3441"
     title: "Single-source diagnostic summary validation"
     workstream: 120
-    status: "pending"
+    status: "review_pending"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3440"]
@@ -29361,4 +29369,17 @@ tickets:
       - >-
         Record both M1 verdicts, measurement disposition, installed
         production and debug results, full suite and package verification.
-    evidence: []
+    evidence:
+      - >-
+        [Refusal controls](../../../dev/audit/m1/research/verification.md)
+        confirmed four baseline failures. All four corrected paths refused
+        mixed rows before snapshot. Both class checks passed.
+      - >-
+        [Valid identities](../../../dev/audit/m1/research/acceptance.md)
+        matched the corrected installation in order. Valid values and
+        eligibility matched on reopen. The wrong sweep still refused
+        coherent foreign data. Selection and promotion checks passed.
+      - >-
+        [Qualification](../../../dev/audit/m1/research/verification.md#qualification)
+        records both verdicts and measurement scope. The installed topics,
+        full debug suite, debug comparison, build and package check passed.

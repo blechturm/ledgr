@@ -68,3 +68,25 @@ in the M1 lifecycle or publication evidence. Those fixtures do not call
 either entry. No integrated WS3/WS9 trigger, H110 benchmark or performance
 claim. Repeat the correctness controls on the integrated Cut 58 build,
 especially after candidate label and saved-sweep schema changes.
+
+## Qualification
+
+2026-12-27, Windows 11 build 26300, x86_64-w64-mingw32, R 4.6.1 UCRT,
+UTF-8, ledgr 0.3.0, DBI 1.3.0, DuckDB 2.0.1, tibble 3.3.1, rlang 1.3.0,
+testthat 3.3.2. Candidate 6ddde56c, registered at a85e3d1f from
+d22beb29. Used temporary source, installation, build and check paths.
+No generated databases or check products retained.
+
+* Installed testthat suite with debug enabled before package load, 85
+  topic files, exit 0. Both touched topics also passed with debug off.
+* R CMD build with vignettes succeeded. R CMD check --no-manual
+  --no-build-vignettes on ledgr_0.3.0.tar.gz returned Status OK.
+  Tests reported 15,352 passes, zero failures, warnings or skips.
+  Examples and vignette code passed. Rebuilding vignette outputs in check
+  and manual generation were excluded by the standard flags.
+* Only test comments changed after this candidate in package inputs.
+  The two required regression annotations at 5315adb7 have identical
+  parsed test expressions to 6ddde56c. No production difference.
+  Conditions and revised equal-label probe passed on that installation.
+* No independent release certification, Linux run, Cut 58 integration,
+  timing gate waiver or H110 investigation claimed.
