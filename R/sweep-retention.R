@@ -925,6 +925,13 @@ ledgr_return_panel_validate <- function(x) {
     )
   }
   ledgr_return_panel_validate_matrix(x$matrix, allow_missing = !isTRUE(x$complete))
+  if (!is.character(x$candidate_ids) ||
+      !identical(unname(x$candidate_ids), unname(colnames(x$matrix)))) {
+    rlang::abort(
+      "Return-panel candidate IDs must match the matrix columns in order.",
+      class = c("ledgr_invalid_return_panel", "ledgr_invalid_args")
+    )
+  }
   expected <- ledgr_return_panel_hash(x$matrix, x$labels, x$value)
   if (!identical(x$panel_hash, expected)) {
     rlang::abort(
