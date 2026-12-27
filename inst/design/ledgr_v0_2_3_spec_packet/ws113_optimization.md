@@ -149,3 +149,11 @@ authorize one full `installed` comparison of that baseline against
 Return any miss, inconclusive result or one-thread loss to the maintainer.
 No trimming, pooling across attempts, further retry or other gate runs.
 WS113 stays open pending evidence and independent review.
+
+## Attempt 2 outcome
+
+[Calibration](../../../dev/bench/cut57/README.md#second-calibration) completed
+all 264 slots and passed shared validation. Tiny bars measured 13.217 ms
+and tiny facts 26.845 ms of paired absolute noise, both above 5 ms.
+Stopped before the installed comparison. No timing verdict on `5359b7d3`.
+Both original records stand. Return to the maintainer with WS113 open.

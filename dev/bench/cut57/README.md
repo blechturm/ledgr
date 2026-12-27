@@ -674,3 +674,22 @@ Every tested 100k case was slower. Keep the 400k default. Next probe
 numbering only keys before fetching the wide payload, with exact block
 comparisons and both physical orders. Do not elide nulls, change the
 grammar or alter a gate on these observations.
+
+### Second calibration
+
+The [decision](../../../inst/design/ledgr_v0_2_3_spec_packet/ws113_optimization.md#attempt-2-authorization)
+registered at `099ff42a` retained both original attempts. The second
+[baseline calibration](../timing/records/cut57-snapshot/calibration/attempt-2/session.csv)
+ran `be7c1d87` on both arms. All 264 slots completed in 42 min 8 s.
+Shared validation passed. No foreign R reported. Replay the
+[observations](evidence/calibration-2-observations.csv) by splitting by
+slot as for [attempt 1](#installed-snapshot-comparison) and running
+`check-pairs.R` with the calibration record and observation directory.
+
+| Work | Median absolute paired difference | Pairs above 5 ms | Limit | Result |
+| --- | ---: | ---: | ---: | --- |
+| Tiny bars | 13.217 ms | 10/12 | 5 ms | MISS |
+| Tiny facts | 26.845 ms | 9/12 | 5 ms | MISS |
+
+The cut checker exited 1. Both misses span most pairs. The conditional
+installed comparison did not run. No new candidate timing or waiver.

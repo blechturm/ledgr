@@ -28477,6 +28477,9 @@ tickets:
         The maintainer preserved both first attempts and authorized
         [one calibration and a conditional installed comparison](ws113_optimization.md#attempt-2-authorization)
         for the corrected build. No waiver.
+        [Calibration 2](ws113_optimization.md#attempt-2-outcome) passed shared
+        validation but missed both noise limits. Stopped before comparison.
+        Maintainer disposition pending.
       - >-
         [Growth and construction](../../../dev/bench/cut57/README.md#growth-and-construction)
         cover all three exponents and the separate one-thread losses.
