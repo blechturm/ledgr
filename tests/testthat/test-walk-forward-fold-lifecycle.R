@@ -862,7 +862,7 @@ test_that("the candidate comparison keeps every score state, selection source an
   text <- capture.output(print(view))
   expect_true(all(c("# 2 row(s) in 1 fold(s); 0 selected (by source: none).",
     "# Criterion: sharpe_ratio. Opening: carry_test_state.",
-    "# Bounds: train 2020-01-06..2020-01-10, test 2020-01-11..2020-01-15; per fold in columns.",
+    "# Bounds: train 2020-01-06..2020-01-10; test 2020-01-11..2020-01-15.",
     "# Train scores: 1 failed, 1 observed.", "# Test scores: 2 no_test.",
     "# Exact training ties select the lowest candidate key.",
     "# Scores use each window's own opening equity; returns are not compounded.") %in% text))

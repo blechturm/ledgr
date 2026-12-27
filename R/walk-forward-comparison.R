@@ -182,7 +182,7 @@ print.ledgr_candidate_comparison <- function(x, ...) {
   cat(sprintf("# %d row(s) in %d fold(s); %d selected (by source: %s).\n", n, length(folds), sum(rows$selected),
               tally(rows$selection_source[rows$selected])))
   cat(sprintf("# Criterion: %s. Opening: %s.\n", criterion, if (length(opening)) paste(opening, collapse = ", ") else "-"))
-  cat(sprintf("# Bounds: train %s..%s, test %s..%s; per fold in columns.\n",
+  cat(sprintf("# Bounds: train %s..%s; test %s..%s.\n",
               day(rows$train_start_utc, min), day(rows$train_end_utc, max),
               day(rows$test_start_utc, min), day(rows$test_end_utc, max)))
   cat(sprintf("# Train scores: %s.\n", tally(rows$train_score_state)))
