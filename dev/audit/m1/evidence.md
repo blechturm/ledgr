@@ -91,6 +91,8 @@ the fill at the Jan 2 16:00 pulse. The rejection names the same opportunity.
 | A = -1 | ledgr_short_exposure_unsupported at first decision before fills, FAILED and error_msg via run_info. run_open raises ledgr_run_not_complete. No public terminal balances, timestamps, fill table or completed explanation to report. |
 | A = 101 | DONE, no fills, no_fill / insufficient_cash, zero held, cash and equity 1,000. Repeated final target has final_pulse_no_execution. Count exactly one. |
 
+A read-only check on each failed disposable store found one risk/error row at the first decision with reason short_exposure_unsupported, zero ledger events, zero valuations and zero completion rows (R/fold-loop.R:512-517,1155-1164 and R/availability-economics.R:283-294). Both calls retained the same error text.
+
 After close and run_open the equity, ledger, fills, diagnostics, explanation
 and completion objects agreed exactly for both successes on both axes.
 See tests/testthat/test-fold-core.R:83,151-158, test-fold-accounting.R:531

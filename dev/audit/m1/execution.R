@@ -26,6 +26,15 @@ probe <- function(declared, case) {
     stopifnot(inherits(bt, "ledgr_short_exposure_unsupported"),
               info$status == "FAILED", inherits(again, "ledgr_run_not_complete"))
     cat(info$error_msg, "\n")
+    # Inspect only this disposable store after the public reader refused.
+    con <- ledgr:::get_connection(s)
+    diag <- DBI::dbGetQuery(con, "SELECT ts_utc, stage, outcome, reason_code FROM run_diagnostics")
+    print(diag)
+    counts <- DBI::dbGetQuery(con, paste("SELECT (SELECT count(*) FROM ledger_events) AS events,",
+      "(SELECT count(*) FROM run_completion) AS completions,",
+      "(SELECT count(*) FROM equity_curve) AS valuations"))
+    print(counts)
+    stopifnot(all(unlist(counts) == 0), nrow(diag) == 1, diag$outcome == "error")
     return(invisible(NULL))
   }
   on.exit(close(again), add = TRUE, after = FALSE)
