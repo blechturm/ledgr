@@ -58,3 +58,20 @@ and return-panels-and-retained-evidence topics against the installed package.
 * Only three direct list levels are traversed. No candidate-dependent loop,
   new storage read, score recomputation, hash scheme or H110 investigation.
   Neither execution timings nor release performance claims follow.
+
+## Qualification
+
+At e3a31fe5 on 2026-12-27 the installed debug suite passed all 85
+topic files. Both affected topics passed separately in production and
+debug modes. The installed objective help includes the exact field path
+and primary refusal. Only its Rd was taken from the temporary roxygen2
+8.1.1 generation. No NAMESPACE or other help changes.
+`Rscript --vanilla tools/debug-comparison.R --lib=<candidate library>`
+matched all 63 outputs across 12 workloads.
+
+R CMD build including vignettes succeeded. R CMD check --no-manual
+--no-build-vignettes ledgr_0.3.0.tar.gz returned Status OK. The packaged
+suite reported 15,356 passes, zero failures, warnings or skips.
+Examples and vignette code passed. The manual and a second build of
+vignette outputs were excluded by the standard flags. No Linux, Cut 58
+integration or release certification claim.

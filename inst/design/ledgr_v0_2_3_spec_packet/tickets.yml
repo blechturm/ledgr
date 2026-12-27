@@ -14331,7 +14331,7 @@ workstreams:
   - id: 121
     name: "Verify direct diagnostic provenance before freezing evidence"
     cut: 60
-    status: "pending"
+    status: "review_pending"
     depends_on_workstream: 120
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3442, before cut close", reason: "Verify direct agreement, independent sweep comparison and stable valid results."}
@@ -29441,7 +29441,7 @@ tickets:
   - id: "LDG-3442"
     title: "Direct diagnostic-source agreement"
     workstream: 121
-    status: "pending"
+    status: "review_pending"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3441"]
@@ -29465,4 +29465,17 @@ tickets:
         rescue missing or conflicting direct evidence. Changing it alone
         leaves the criterion unchanged. Verify public probes, topics,
         debug suite, installed controls, build, check and updated help.
-    evidence: []
+    evidence:
+      - >-
+        [Direct controls](../../../dev/audit/m1/research/direct_verification.md)
+        confirmed three topic failures before repair and both refusal
+        classes on all 108 malformed cases in both modes after repair.
+      - >-
+        [Comparison](../../../dev/audit/m1/research/direct_controls.R)
+        matched all twelve live, reopened and user controls exactly.
+        Coherent foreign evidence still failed at filtering. The Cut 59
+        refusal and selection controls passed.
+      - >-
+        [Qualification](../../../dev/audit/m1/research/direct_verification.md#qualification)
+        verified subordinate independence, installed help, debug comparison,
+        full suite, build and package check.
