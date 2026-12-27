@@ -61,6 +61,21 @@ A component result cannot substitute for an installed gate.
    If a different grammar or persistent layout is needed, stop for
    design review before changing the manifest or any version.
 
+## Component follow-up
+
+The maintainer accepted the [ordering review](../../../dev/spikes/verification_order/README.md#independent-review)
+and the [setup and calibration review](../../../dev/spikes/verification_setup/README.md#review).
+The maintainer routed [DuckDB driver work to WS9a](macro_plan.md#duckdb-driver-setup).
+The original attempts remain on record. Their disposition is pending.
+No fresh window or exception has been authorized.
+Keep both rejected ordering forks out. Retain the current connection
+lifecycle and guards. The simple direct driver failed the held writable
+control even with the installed join handler. Equivalent construction
+remains open. Same-build variation remains unexplained. Both
+execution orders showed a loss in the installed tiny comparison, which
+predates the setup patch. No retest or new gate interpretation. WS9a
+takes the grouped status measurements separately from verified open.
+
 ## Evidence required before another attempt
 
 - Use the independent pins and existing test topics on metadata

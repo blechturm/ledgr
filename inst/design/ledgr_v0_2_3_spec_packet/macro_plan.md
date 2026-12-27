@@ -935,6 +935,38 @@ belong here.
   assess repeated metadata reads, schema discovery on small appends,
   transactions and checkpoints as the store grows. Identify which
   operations protect durability or integrity and which duplicate work.
+- <a id="native-optimization-followups"></a>**Cuts 54-57, native representation
+  (WS9a).** The maintainer accepted the [optimization audit](ws113_native_optimization_review.md).
+  Start with status conflict reporting (50k singleton groups, 13.36 s in
+  one isolated call). The [grouping diagnostic](../../../dev/spikes/verification_setup/README.md)
+  reproduced the cost. Both indexed base R and collapse avoided the
+  full scan per ID. Qualify against mixed encodings, dense histories and full creation
+  before choosing. Group indices once and preserve precedence,
+  supersession, cutoffs and exact conflict IDs. Profile intraday parsing,
+  overlapping admission checks and the second seal read for recorded counts.
+  Price walk-forward row construction and unused key work, fixed-feature
+  fingerprints and repeated schedule resolution on large grids. Check
+  lifetime winner lookup and repeated history preparation. Separate
+  invariant action planning from per-candidate state and opening events.
+  Retain mutable-input checks, failures, ordered ties and seed comparisons.
+  Check disposition allocation before changing it. WS113 owns cold proof.
+- <a id="duckdb-driver-setup"></a>**DuckDB connection setup (WS9a).**
+  The maintainer deferred the [direct file driver lead](../../../dev/spikes/verification_setup/README.md#fixed-work)
+  from WS113. The exploratory first connections took 55.21 ms with the
+  seed driver and 41.35 ms with the direct driver. The latter refused
+  an existing writable instance even with the installed join handler.
+  Investigate whether one driver can preserve storage isolation, held
+  and borrowed connections, read-only refusals, lock retries, attachment
+  and cleanup on success and failure. Compare first and repeated costs
+  including the full caller lifecycle on supported DuckDB versions.
+  Keep the current implementation unless behavior matches and the
+  saving survives that comparison. No change to Cut 57 or its gates.
+- **Action and feature transport (WS9b).** Measure unused native action
+  columns in the execution projection and actual serialized bytes with
+  captures, alongside the Cut 57 staged referral. Distinguish shared
+  inputs from candidate payloads. Keep source evidence and the full
+  ordering contract. WS11a owns selective inspection, with WS9a measuring
+  cold and repeated time and allocations on the same fixtures.
 - **Cut 53 preparation and storage (WS9a).** Use the [WS3 profile](#cut-53-short-runs)
   to test whether repeated setup can be reduced without changing identity,
   certification, registration or refusal behavior. Next isolate the
@@ -1313,6 +1345,16 @@ Give this audit its own [Type 2 brief](../rfc_cycle.md#review-modes-workstreams-
 Ask what a researcher needs to notice, which public call answers their
 next question and how they obtain the evidence in R. Review the API as well
 as the console output.
+
+**Selective reads from the [native optimization audit](ws113_native_optimization_review.md).**
+Check print and summary for a held acquisition or spin-off against a
+large snapshot. Price fetching only the required parent and recipient
+marks. Exercise many-run comparisons with grouped run indices, quarantine
+reads without unrelated live counts, membership at the last eligible
+complete set and repeated diagnostic configuration reads. Keep exact
+missing marks, timing, omission reasons, support IDs, empty-run results,
+damage refusals and verification. Coordinate the measurements with
+[WS9a](#native-optimization-followups) before changing any reader.
 
 The [accepted representation rules](#representation-order) constrain the
 [accepted inspection design](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#3-decisions).

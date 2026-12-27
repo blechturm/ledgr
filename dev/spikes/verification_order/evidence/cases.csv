@@ -1,0 +1,19 @@
+"case","mode","installed","fork","bytes_and_blocks","ranges"
+"mixed prefixes","slice","a7359bb2321248fa380d6d01feec2f843f380e71760150567a57931666f00fa0","a7359bb2321248fa380d6d01feec2f843f380e71760150567a57931666f00fa0",TRUE,2
+"mixed prefixes","boundary","a7359bb2321248fa380d6d01feec2f843f380e71760150567a57931666f00fa0","a7359bb2321248fa380d6d01feec2f843f380e71760150567a57931666f00fa0",TRUE,2
+"physical order","slice","a7359bb2321248fa380d6d01feec2f843f380e71760150567a57931666f00fa0","a7359bb2321248fa380d6d01feec2f843f380e71760150567a57931666f00fa0",TRUE,2
+"physical order","boundary","a7359bb2321248fa380d6d01feec2f843f380e71760150567a57931666f00fa0","a7359bb2321248fa380d6d01feec2f843f380e71760150567a57931666f00fa0",TRUE,2
+"exact","slice","375f7fd60f6e990110c6d64cf0923bb8f4df40d2372a2daeef7f150caa3cb95e","375f7fd60f6e990110c6d64cf0923bb8f4df40d2372a2daeef7f150caa3cb95e",TRUE,2
+"exact","boundary","375f7fd60f6e990110c6d64cf0923bb8f4df40d2372a2daeef7f150caa3cb95e","375f7fd60f6e990110c6d64cf0923bb8f4df40d2372a2daeef7f150caa3cb95e",TRUE,2
+"one prefix","slice","5a35936b29374f58828ee9e4fcb625ba38d5b1c9e1718d0cdc7975a317939cd4","5a35936b29374f58828ee9e4fcb625ba38d5b1c9e1718d0cdc7975a317939cd4",TRUE,2
+"one prefix","boundary","5a35936b29374f58828ee9e4fcb625ba38d5b1c9e1718d0cdc7975a317939cd4","5a35936b29374f58828ee9e4fcb625ba38d5b1c9e1718d0cdc7975a317939cd4",TRUE,2
+"full range plus one","slice","8356af9e72dfad6315bb66a5d5d86981f4cc36be889f09fe3103cba0794af42b","8356af9e72dfad6315bb66a5d5d86981f4cc36be889f09fe3103cba0794af42b",TRUE,2
+"full range plus one","boundary","8356af9e72dfad6315bb66a5d5d86981f4cc36be889f09fe3103cba0794af42b","8356af9e72dfad6315bb66a5d5d86981f4cc36be889f09fe3103cba0794af42b",TRUE,2
+"last changed","slice","412ce926825b1064bd163e23e5930c4b23d37f7cf80a6c130bcb175c7a9fb476","412ce926825b1064bd163e23e5930c4b23d37f7cf80a6c130bcb175c7a9fb476",TRUE,2
+"last changed","boundary","412ce926825b1064bd163e23e5930c4b23d37f7cf80a6c130bcb175c7a9fb476","412ce926825b1064bd163e23e5930c4b23d37f7cf80a6c130bcb175c7a9fb476",TRUE,2
+"last NaN","slice","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.",NA,0
+"last NaN","boundary","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.","ledgr_snapshot_hash_encoding_invalid Non-finite numeric encountered while hashing snapshot.",NA,0
+"number and time","slice","ledgr_snapshot_hash_invalid_timestamp Snapshot timestamps and dates must be finite whole values.","ledgr_snapshot_hash_invalid_timestamp Snapshot timestamps and dates must be finite whole values.",NA,0
+"number and time","boundary","ledgr_snapshot_hash_invalid_timestamp Snapshot timestamps and dates must be finite whole values.","ledgr_snapshot_hash_invalid_timestamp Snapshot timestamps and dates must be finite whole values.",NA,0
+"duplicate","slice","ledgr_snapshot_hash_order_invalid Snapshot hash identity keys must be nonmissing and unique.","ledgr_snapshot_hash_order_invalid Snapshot hash identity keys must be nonmissing and unique.",NA,0
+"duplicate","boundary","ledgr_snapshot_hash_order_invalid Snapshot hash identity keys must be nonmissing and unique.","ledgr_snapshot_hash_order_invalid Snapshot hash identity keys must be nonmissing and unique.",NA,0

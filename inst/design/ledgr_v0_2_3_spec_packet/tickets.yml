@@ -28455,6 +28455,27 @@ tickets:
         [Patch review](ws113_optimization.md#setup-review) passed. Keep the
         original misses open. No change to rule 6 or the timing protocol.
       - >-
+        [Native optimization audit](ws113_native_optimization_review.md)
+        returned findings across Cuts 54-57. The maintainer accepted the
+        framing and recommendations. WS9 and WS11a take the follow-ups
+        in the [macro plan](macro_plan.md#native-optimization-followups).
+        No gate retry or close verdict.
+      - >-
+        [Bounded ordering spike](../../../dev/spikes/verification_order/README.md)
+        rejected both forks. W1 bar blocks matched, but both forks took
+        longer and raised peak memory. Retain the installed ordering.
+        [Independent Type 1 review](../../../dev/spikes/verification_order/README.md#independent-review)
+        PASS. Clarified the planning split and added version reporting.
+      - >-
+        [Setup and noise diagnostics](../../../dev/spikes/verification_setup/README.md)
+        showed a driver lead with a changed refusal. Retain the windows
+        and limits. WS9a takes the independent status grouping lead.
+        [Type 1 review](../../../dev/spikes/verification_setup/README.md#review)
+        REVISE then PASS. Added the held-driver join control and
+        clarified calibration limits. The maintainer accepted the review
+        framing and routed [driver setup to WS9a](macro_plan.md#duckdb-driver-setup).
+        No gate decision or retry authorization.
+      - >-
         [Growth and construction](../../../dev/bench/cut57/README.md#growth-and-construction)
         cover all three exponents and the separate one-thread losses.
         [H1](../../../dev/bench/cut57/README.md#h1-revision-3) passed all five limits.
