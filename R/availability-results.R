@@ -970,20 +970,26 @@ print.ledgr_run_explanation <- function(x, ...) {
     })
     names(cells) <- keys
     widths <- vapply(keys, function(k) max(ledgr_text_width(c(labels[[k]], cells[[k]]))), integer(1))
-    # The reason gives way first, then columns from the right other than the
-    # decision time, outcome and reason, so the answer stays visible.
+    # At narrow widths target and position give way first, then the reason
+    # is shortened, then other columns from the right; the decision time,
+    # outcome and reason always stay visible.
     total <- function() 2L + sum(widths) + length(widths) - 1L
+    protected <- c("ts_utc", "execution_outcome", "execution_reason")
+    dropped <- character()
+    drop <- function(candidates) {
+      for (k in rev(intersect(keys, candidates))) {
+        if (total() <= width) break
+        dropped <<- c(labels[[k]], dropped)
+        keys <<- setdiff(keys, k)
+        widths <<- widths[keys]
+      }
+    }
+    drop(c("target_after_risk", "resulting_position"))
     if (total() > width && "execution_reason" %in% keys) {
       widths[["execution_reason"]] <- max(8L, widths[["execution_reason"]] - (total() - width))
       cells$execution_reason <- ledgr_clip_text(cells$execution_reason, widths[["execution_reason"]])
     }
-    dropped <- character()
-    for (k in rev(setdiff(keys, c("ts_utc", "execution_outcome", "execution_reason")))) {
-      if (total() <= width) break
-      dropped <- c(labels[[k]], dropped)
-      keys <- setdiff(keys, k)
-      widths <- widths[keys]
-    }
+    drop(setdiff(keys, protected))
     row_text <- function(values) {
       parts <- vapply(keys, function(k) {
         if (k %in% numeric_cols) ledgr_pad_left(values[[k]], widths[[k]]) else ledgr_pad_text(values[[k]], widths[[k]])

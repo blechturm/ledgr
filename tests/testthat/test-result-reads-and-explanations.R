@@ -191,6 +191,13 @@ test_that("the explanation print leads with outcome and reason at 80 columns, la
   expect_true(all(nchar(one, type = "width") <= 80L))
   expect_false(any(startsWith(one, "Outcomes:")))
   expect_match(one[[3L]], "^  2020-01-10 +2020-01-11 +no_fill +insufficient_cash +200 +0$")
+  # At 50 columns target and position give way and the reason is shortened;
+  # the outcome and the start of the reason stay on the row.
+  options(width = 50)
+  narrow <- capture.output(print(ledgr::ledgr_run_explain(bt, "AAA", "2020-01-10")))
+  expect_true(all(nchar(narrow, type = "width") <= 50L))
+  expect_match(narrow[[3L]], "^  2020-01-10 +2020-01-11 +no_fill insufficie\\.\\.\\.$")
+  expect_true("  (target, position hidden at this width)" %in% narrow)
 })
 
 test_that("a late scoring start reports a stale mark carried from before it on the first pulse", {
