@@ -1,5 +1,7 @@
 # Read-only audit of current representations. All producer calls use fresh
 # synthetic stores in R's session directory. Run in a new Rscript process.
+# Historical (Cut 58): calls the focused readers Cut 58 retired; run it on a
+# build at or before d22beb29.
 Sys.setenv(LEDGR_INTERNAL_DEBUG = "0")
 suppressPackageStartupMessages(library(ledgr))
 set.seed(12L)

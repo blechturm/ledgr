@@ -14,11 +14,11 @@ test_that("fixed baskets ignore membership and an undeclared basis stays distinc
     expect_identical(plan$universe_type, "fixed")
     bt <- ledgr::ledgr_run(exp)
     on.exit(close(bt), add = TRUE)
-    valuation <- ledgr::ledgr_valuation_summary(bt)
+    valuation <- summary(bt, what = "valuation")
     expect_identical(valuation$universe_kind, "fixed")
     expect_true(valuation$membership_declared)
     expect_false("membership" %in% valuation$assumption_backed_families)
-    corporate <- ledgr::ledgr_corporate_action_summary(bt)
+    corporate <- summary(bt, what = "actions")
     expect_identical(corporate$price_basis, "split_adjusted")
     if (identical(snapshot, undeclared)) {
       expect_null(bt$config$data$price_basis)
@@ -47,7 +47,7 @@ test_that("a bar-native experiment runs with an undeclared basis and shows it as
   bt <- ledgr::ledgr_run(exp, run_id = "undeclared")
   on.exit(close(bt), add = TRUE)
   expect_null(bt$config$data$price_basis)
-  corporate <- ledgr::ledgr_corporate_action_summary(bt)
+  corporate <- summary(bt, what = "actions")
   # Not the assumed split-adjusted default of an availability-aware run.
   expect_identical(corporate$price_basis, "undeclared")
   expect_false(corporate$price_basis_default)

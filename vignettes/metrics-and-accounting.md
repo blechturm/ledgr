@@ -67,7 +67,7 @@ Use the narrowest inspection surface that answers the question:
 | Question | Public surface | Shape |
 |----|----|----|
 | What happened at a glance? | `print(bt)` | printed run header with final equity |
-| What are the standard metrics? | `summary(bt)` | printed interpretation; returns `bt` invisibly |
+| What are the standard metrics? | `summary(bt)` | `ledgr_backtest_summary` value; prints at top level, `print()` it elsewhere |
 | What metric values can code consume? | `ledgr_compute_metrics(bt)` | list-like `ledgr_metrics` object with raw numeric values |
 | What rows value the portfolio? | `ledgr_results(bt, what = "equity")` | classed tibble |
 | What adjacent-period returns produced the metrics? | `ledgr_results(bt, what = "returns")` | classed tibble |

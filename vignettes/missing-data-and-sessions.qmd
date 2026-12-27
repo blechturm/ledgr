@@ -451,7 +451,7 @@ refuse_run <- ledgr_run(
   ),
   run_id = "tolerance-one-refuse"
 )
-ledgr_run_completion(refuse_run)
+summary(refuse_run, what = "completion")
 ```
 
 Now the run is `INCOMPLETE`, and it says why: `valuation_horizon_exhausted`.
@@ -495,7 +495,7 @@ loose <- ledgr_experiment(
 
 loose_run <- ledgr_run(loose, run_id = "tolerance-five")
 
-ledgr_valuation_summary(loose_run)
+summary(loose_run, what = "valuation")
 ```
 
 Same data, same strategy, and no warning this time: every carried mark stayed

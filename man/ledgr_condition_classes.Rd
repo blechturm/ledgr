@@ -278,6 +278,7 @@
 \alias{ledgr_invalid_strategy_result}
 \alias{ledgr_invalid_strategy_signature}
 \alias{ledgr_invalid_strategy_type}
+\alias{ledgr_invalid_summary_what}
 \alias{ledgr_invalid_sweep_candidate_input}
 \alias{ledgr_invalid_sweep_projection}
 \alias{ledgr_invalid_sweep_review_input}
@@ -994,7 +995,7 @@ is an assumption-backed estimate, not an exact value.
 stop the run \code{INCOMPLETE} and keep the accepted prefix. Nothing is
 fabricated. The same typed stop applies on either execution clock.
 \item \strong{Frozen-at-end bound.} \code{total_return_if_frozen_worthless} in
-\code{\link[=ledgr_valuation_summary]{ledgr_valuation_summary()}} restates endpoint return with holdings still
+\code{summary(bt, what = "valuation")} restates endpoint return with holdings still
 frozen at the end valued at zero. It is a bound, not a corrected return,
 Sharpe ratio or drawdown.
 }
@@ -1210,6 +1211,10 @@ input.
 \item \code{ledgr_invalid_strategy_signature} reports invalid strategy signature
 input.
 \item \code{ledgr_invalid_strategy_type} reports invalid strategy type input.
+\item \code{ledgr_invalid_summary_what} (with \code{ledgr_invalid_args}) reports a
+\code{summary(bt, what = )} value that is not exactly one of \code{"overview"},
+\code{"completion"}, \code{"valuation"}, \code{"actions"} and \code{"sizing"}. It is raised
+before any connection opens and its message lists the choices.
 \item \code{ledgr_invalid_sweep_candidate_input} reports invalid sweep candidate
 input input.
 \item \code{ledgr_invalid_sweep_projection} reports invalid sweep projection input.

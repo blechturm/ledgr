@@ -154,7 +154,7 @@ test_that("a split terminal repeat uses only its recorded calendar and preserves
   reopened <- ledgr::ledgr_run_open(locator, "separate")
   expect_identical(reopened$config$params, cfg$params)
   expect_identical(reopened$config$feature_params, cfg$feature_params)
-  expect_identical(ledgr::ledgr_run_completion(reopened)$affected_instrument_ids, "AAA")
+  expect_identical(summary(reopened, what = "completion")$affected_instrument_ids, "AAA")
   close(reopened)
   alternate <- tempfile(fileext = ".duckdb")
   expect_true(file.rename(source, alternate))

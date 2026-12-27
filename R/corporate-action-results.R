@@ -397,9 +397,11 @@ ledgr_corporate_action_time_tokens <- function(value) {
   )
 }
 
-#' Read a run's complete corporate-action policy record
+#' A run's complete corporate-action policy record
 #'
-#' Returns the corporate-action fidelity, price basis, selected policy
+#' The `ledgr_corporate_action_summary` value that
+#' `summary(bt, what = "actions")` returns and `summary(bt)$actions` holds:
+#' the corporate-action fidelity, price basis, selected policy
 #' settings and identities, exercised choices, refusal counts, settlement
 #' totals, and effective-date omitted-value estimates recorded for one run.
 #' `price_basis` is the declared basis, or `"split_adjusted"` with
@@ -424,12 +426,13 @@ ledgr_corporate_action_time_tokens <- function(value) {
 #' `unsupported_facts`. Every `refuse` choice reads 0: a refusal is reported
 #' by the run's status and stop reason, not counted here.
 #'
-#' @param bt A `ledgr_backtest` object.
-#' @param con An optional open database connection used internally. Public
-#'   callers should leave this as `NULL`.
-#' @return A list-like `ledgr_corporate_action_summary` object.
-#' @export
-ledgr_corporate_action_summary <- function(bt, con = NULL) {
+#' @seealso [summary.ledgr_backtest()]
+#' @name ledgr_corporate_action_summary
+NULL
+
+# The corporate-action producer behind summary(bt, what = "actions"). `con`
+# is an internal hand-off of an open store connection.
+ledgr_backtest_corporate_actions <- function(bt, con = NULL) {
   if (!inherits(bt, "ledgr_backtest")) {
     rlang::abort("`bt` must be a ledgr_backtest object.", class = "ledgr_invalid_backtest")
   }
@@ -713,6 +716,6 @@ ledgr_print_corporate_action_summary_compact <- function(summary, fidelity = TRU
   }
   cat("\nCorporate-Action Evidence:\n")
   ledgr_print_corporate_action_headline(summary, fidelity = fidelity)
-  cat("  Full policy record: ledgr_corporate_action_summary(bt)\n")
+  cat("  Full policy record: summary(bt, what = \"actions\")\n")
   invisible(summary)
 }

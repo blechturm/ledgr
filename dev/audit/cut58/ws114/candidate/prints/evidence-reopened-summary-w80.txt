@@ -1,0 +1,125 @@
+ledgr Backtest Summary: evidence
+Status: DONE
+Window: 2024-01-01 16:00 to 2024-01-05 16:00 UTC, as requested
+Total Return: 1.18% (requested window)
+Cash refusals (insufficient_cash): 0
+Economic events: MODELED - configured settlement conventions were exercised
+
+Strategy schedule: monday
+Decision pulses: 1; scheduled skips: 4
+Performance Metrics:
+  Total Return:        1.18%
+  Annualized Return:   108.93%
+  Max Drawdown:        0.00%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): 1.27%
+  Sharpe Ratio:        58.299
+
+Trade Statistics:
+  Closed Trades:       0
+  Win Rate:            N/A (no trades)
+  Avg Trade:           N/A (no trades)
+
+Exposure:
+  Time in Market:      100.00%
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 1
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    5.04% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Warmup Diagnostics:
+  Feature `sma_10` for `AAA` never became usable: required bars 10, available bars 6.
+  Feature `sma_10` for `BBB` never became usable: required bars 10, available bars 5.
+
+Execution Evidence:
+  Execution Clock:      declared_sessions
+  Fill Timing:         availability_open_v2
+  Timing Version:      2
+  Quantity steps: AAA 0.1.
+  Unlisted instruments: whole units.
+
+Valuation Evidence:
+Valuation: CURRENT - every held mark was a current close
+  Universe:                    fixed basket
+  Stale-mark horizon:          5 sessions (default)
+  Exhausted marks:             freeze
+  Stale instrument-sessions:   0
+  Frozen instrument-sessions:  0
+  Longest freeze:              0 sessions
+  Max frozen value:            0
+  Max frozen weight:           0.00%
+  Frozen at end:               0 holdings, 0 (0.00% of equity)
+  Return if frozen worthless:  not applicable
+
+History Policy:
+  Price carry:                 5 sessions (default)
+  Output carry:                off (default)
+  Segment limit:               4 per fact, at least 16 (default)
+Off-session bars: 1 sealed bar in the snapshot on no declared session close, not a pulse of this run; see ledgr_snapshot_quarantine().
+
+Completion Evidence:
+  Status:           DONE
+  Requested Window: 2024-01-01T16:00:00Z to 2024-01-05T16:00:00Z
+  Achieved Window:  2024-01-01T16:00:00Z to 2024-01-05T16:00:00Z
+  Stop Reason:      none
+  Last Fully Valued: 2024-01-05T16:00:00Z
+  Last Executed:    2024-01-02T09:30:00Z
+  Performance:       complete
+  Affected IDs:      none recorded
+
+Corporate-Action Evidence:
+Price basis: split_adjusted (declared)
+  Setting cash_amount:               gross
+  Identity cash_amount:              ledgr.corporate_action.cash_amount.gross.v001
+  Setting cash_posting:              effective_close
+  Identity cash_posting:             ledgr.corporate_action.cash_posting.effective_close.v001
+  Setting held_terminal_position:    last_permissible
+  Identity held_terminal_position:   ledgr.corporate_action.held_terminal_position.last_permissible.v002
+  Setting unsupported_quantity:      report_only
+  Identity unsupported_quantity:     ledgr.corporate_action.unsupported_quantity.report_only.v002
+  Setting frozen_terminal_position:  write_off
+  Identity frozen_terminal_position: ledgr.corporate_action.frozen_terminal_position.write_off.v001
+  Exercised choices:
+    cash_amount.gross: 1
+    cash_amount.refuse: 0
+    cash_posting.effective_close: 1
+    cash_posting.next_open: 0
+    cash_posting.refuse: 0
+    held_terminal_position.last_permissible: 0
+    held_terminal_position.last_mark: 0
+    held_terminal_position.haircut: 0
+    held_terminal_position.write_off: 0
+    held_terminal_position.refuse: 0
+    unsupported_quantity.report_only: 0
+    unsupported_quantity.refuse: 0
+    frozen_terminal_position.write_off: 0
+    frozen_terminal_position.last_mark: 0
+    frozen_terminal_position.refuse: 0
+  Refusal reasons:
+    none declared: 0
+  Sealed refusal reasons:
+    none declared: 0
+  Late arrivals:               0
+  Affected marked exposure:    24
+  Gross cash posted:           1
+  Modeled terminal proceeds:   0
+  Positions disposed:          0
+  Realized model P&L:          0
+  Unsupported facts:           0

@@ -1,5 +1,7 @@
 # Task 4 probe: explain a missing or rejected trade. Public API only.
 # Usage: Rscript --vanilla cases.R [case ...]   (default: all cases)
+# Historical (Cut 58): calls the focused readers Cut 58 retired; run it on a
+# build at or before d22beb29.
 suppressPackageStartupMessages(library(ledgr))
 root <- "<scratch>/task4"
 out_dir <- file.path(root, "out"); store_dir <- file.path(root, "stores")

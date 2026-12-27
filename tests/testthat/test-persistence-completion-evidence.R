@@ -77,7 +77,7 @@ test_that("incomplete terminal evidence reopens and repeats unchanged without re
     "DELETE FROM run_completion")) {
     DBI::dbExecute(con, sql)
     if (sql == "DELETE FROM run_completion") {
-      missing <- ledgr::ledgr_run_completion(bt)
+      missing <- summary(bt, what = "completion")
       expect_false(missing$completion_evidence_available)
       expect_identical(missing$insufficient_cash_count, NA_integer_)
       expect_output(print(missing), "not available")
@@ -114,7 +114,7 @@ test_that("interruptions before a stopping pulse and at the final pulse restart 
     restarted <- ledgr::ledgr_run(exp, params = list(stopping = stopping), run_id = "restarted")
     on.exit(close(restarted), add = TRUE)
     expected <- if (stopping) "INCOMPLETE" else "DONE"
-    expect_identical(ledgr::ledgr_run_completion(restarted)$completion_status, expected)
+    expect_identical(summary(restarted, what = "completion")$completion_status, expected)
     strip_ids <- function(x) as.data.frame(x)[setdiff(names(x), c("event_id", "run_id"))]
     for (table in c("ledger", "equity", "diagnostics")) {
       expect_identical(strip_ids(ledgr::ledgr_results(restarted, table)), strip_ids(ledgr::ledgr_results(clean, table)))

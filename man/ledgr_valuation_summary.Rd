@@ -3,32 +3,25 @@
 \name{ledgr_valuation_summary}
 \alias{ledgr_valuation_summary}
 \alias{print.ledgr_valuation_summary}
-\title{Read a run's valuation evidence}
+\title{A run's valuation evidence}
 \usage{
-ledgr_valuation_summary(bt, con = NULL)
-
 \method{print}{ledgr_valuation_summary}(x, ...)
 }
 \arguments{
-\item{bt}{A \code{ledgr_backtest} object.}
-
-\item{con}{An optional open database connection used internally. Public
-callers should leave this as \code{NULL}.}
-
 \item{x}{A \code{ledgr_valuation_summary} object.}
 
 \item{...}{Unused.}
 }
-\value{
-A list-like \code{ledgr_valuation_summary} object.
-}
 \description{
+The \code{ledgr_valuation_summary} value that \code{summary(bt, what = "valuation")}
+returns and \code{summary(bt)$valuation} holds.
+}
+\details{
 Availability-aware runs value every held instrument at a current close, a
 permissible stale close, or, under \code{ledgr_valuation_stale(exhausted = "freeze")}, a frozen close carried beyond \code{max_sessions}. Frozen equity is
 an assumption-backed estimate: cash and quantity are exact, but the frozen
 mark is not an observed price.
-}
-\details{
+
 The summary counts held instrument-sessions valued at stale and frozen
 closes, the largest frozen gross value and its share of equity, the longest
 continuous freeze, and what was still frozen at the end of the run.
@@ -67,4 +60,9 @@ in \code{valuation_stop_reason}, \code{valuation_stop_ts_utc} and
 valuation headline of \code{print()} and \code{summary()} reads \code{STOPPED} with the
 stop pulse, the holdings and the reason. \code{valuation_state} still describes
 the marks of the pulses before the stop.
+
+The print method returns \code{x} invisibly.
+}
+\seealso{
+\code{\link[=summary.ledgr_backtest]{summary.ledgr_backtest()}}
 }

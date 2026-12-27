@@ -20,7 +20,9 @@ Print a backtest result
 \details{
 The ordinary print includes the headline corporate-action fidelity
 and declares when the execution-bar price basis was not supplied.
-The cash refusal count comes from \code{\link[=ledgr_run_completion]{ledgr_run_completion()}}.
+The status line and the cash refusal count come from
+\code{summary(bt, what = "completion")}; a positive count adds a
+\code{\link[=ledgr_run_explain]{ledgr_run_explain()}} call for the first refusal.
 Availability-aware runs add one valuation headline: current, stale or
 frozen. When any holding froze or any terminal outcome rested on an
 assumption rather than settlement evidence, one warning precedes the

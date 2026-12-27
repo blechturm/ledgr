@@ -964,11 +964,11 @@ point_in_time
 
 The warning comes first and has no threshold: a frozen holding worth one
 dollar would trigger it too. The valuation line underneath gives the
-size. `ledgr_valuation_summary()` returns the same evidence as fields
+size. `summary(bt, what = "valuation")` returns the same evidence as fields
 you can test:
 
 ``` r
-pit_valuation <- ledgr_valuation_summary(point_in_time)
+pit_valuation <- summary(point_in_time, what = "valuation")
 pit_valuation
 #>
 #> Valuation Evidence:
@@ -1033,7 +1033,7 @@ availability surface. Cash distributions are modelled, as
 > `ledgr_valuation_stale(max_sessions = 1)`, use a new `run_id`, and rerun
 > it. Predict first: does freezing start earlier, later, or on the same
 > session? Then compare `frozen_instrument_sessions` in
-> `ledgr_valuation_summary()`. Finally add `exhausted = "refuse"` and
+> `summary(bt, what = "valuation")`. Finally add `exhausted = "refuse"` and
 > compare `achieved_end_utc` with the frozen run’s. One fewer permitted
 > stale session moves the boundary. It does not change when `AAA` was
 > delisted.
@@ -1103,8 +1103,8 @@ written_off <- ledgr_run(
 )
 
 bind_rows(
-  ledgr_corporate_action_summary(at_last_mark)$terminal_outcomes,
-  ledgr_corporate_action_summary(written_off)$terminal_outcomes
+  summary(at_last_mark, what = "actions")$terminal_outcomes,
+  summary(written_off, what = "actions")$terminal_outcomes
 ) |>
   select(instrument_id, terminal_event, choice, assumption_label, proceeds)
 #> # A tibble: 2 x 5
@@ -1243,7 +1243,7 @@ completion_fields <- c(
   "complete_performance", "affected_instrument_ids"
 )
 expected_completion <- ledgr_run_info(snapshot, pit_run_id)[completion_fields]
-expected_valuation <- ledgr_valuation_summary(point_in_time)
+expected_valuation <- summary(point_in_time, what = "valuation")
 
 close(point_in_time)
 close(survivor)
@@ -1270,7 +1270,7 @@ identical(
 )
 #> [1] TRUE
 
-identical(ledgr_valuation_summary(reopened_run), expected_valuation)
+identical(summary(reopened_run, what = "valuation"), expected_valuation)
 #> [1] TRUE
 ```
 

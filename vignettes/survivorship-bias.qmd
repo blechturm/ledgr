@@ -770,7 +770,7 @@ paths <- bind_rows(
   survivor_equity |> transmute(ts_utc, equity, universe = "Survivor list (BBB only)"),
   pit_equity |> transmute(ts_utc, equity, universe = "Point-in-time (AAA and BBB)")
 )
-pit_valuation <- ledgr_valuation_summary(point_in_time)
+pit_valuation <- summary(point_in_time, what = "valuation")
 freeze_start <- ledgr_results(point_in_time, "availability") |>
   filter(instrument_id == "AAA", mark_source == "frozen_close") |>
   pull(ts_utc) |>
@@ -951,12 +951,12 @@ point_in_time
 
 The warning comes first and has no threshold: a frozen holding worth one
 dollar would trigger it too. The valuation line underneath gives the size.
-`ledgr_valuation_summary()` returns the same evidence as fields you can test:
+`summary(bt, what = "valuation")` returns the same evidence as fields you can test:
 
 ```{r}
 #| label: valuation-summary
 
-pit_valuation <- ledgr_valuation_summary(point_in_time)
+pit_valuation <- summary(point_in_time, what = "valuation")
 pit_valuation
 pit_valuation$total_return_if_frozen_worthless
 ```
@@ -996,7 +996,7 @@ availability surface. Cash distributions are modelled, as
 Rebuild `point_in_time_experiment` with `ledgr_valuation_stale(max_sessions = 1)`,
 use a new `run_id`, and rerun it. Predict first: does freezing start earlier,
 later, or on the same session? Then compare `frozen_instrument_sessions` in
-`ledgr_valuation_summary()`. Finally add `exhausted = "refuse"` and compare
+`summary(bt, what = "valuation")`. Finally add `exhausted = "refuse"` and compare
 `achieved_end_utc` with the frozen run's. One fewer permitted stale session
 moves the boundary. It does not change when `AAA` was delisted.
 :::
@@ -1068,8 +1068,8 @@ written_off <- ledgr_run(
 )
 
 bind_rows(
-  ledgr_corporate_action_summary(at_last_mark)$terminal_outcomes,
-  ledgr_corporate_action_summary(written_off)$terminal_outcomes
+  summary(at_last_mark, what = "actions")$terminal_outcomes,
+  summary(written_off, what = "actions")$terminal_outcomes
 ) |>
   select(instrument_id, terminal_event, choice, assumption_label, proceeds)
 ```
@@ -1169,7 +1169,7 @@ completion_fields <- c(
   "complete_performance", "affected_instrument_ids"
 )
 expected_completion <- ledgr_run_info(snapshot, pit_run_id)[completion_fields]
-expected_valuation <- ledgr_valuation_summary(point_in_time)
+expected_valuation <- summary(point_in_time, what = "valuation")
 
 close(point_in_time)
 close(survivor)
@@ -1194,7 +1194,7 @@ identical(
   expected_completion
 )
 
-identical(ledgr_valuation_summary(reopened_run), expected_valuation)
+identical(summary(reopened_run, what = "valuation"), expected_valuation)
 ```
 
 The same recorded decision, completion boundary and valuation assumptions come

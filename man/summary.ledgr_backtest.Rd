@@ -117,7 +117,7 @@ average trade are printed as not available. If registered features cannot
 become usable because an instrument has fewer bars than the feature contract
 requires, the summary prints a compact Warmup Diagnostics section naming the
 feature ID, instrument ID, required bars, and available bars.
-The cash refusal count comes from \code{\link[=ledgr_run_completion]{ledgr_run_completion()}}.
+The cash refusal count comes from \code{summary(bt, what = "completion")}.
 Runs also print their recorded completion evidence:
 requested and achieved windows, stop reason, last fully valued and executed
 times, complete or incomplete performance, and affected identifiers.
@@ -131,7 +131,7 @@ for settlement fields that were not exercised, and lists each terminal
 outcome with its assumption: evidence, declared by an exact label, or
 default (for example \verb{default: assumed worthless}).
 Availability-aware runs also print the valuation evidence from
-\code{\link[=ledgr_valuation_summary]{ledgr_valuation_summary()}}. When any holding froze or any terminal outcome
+\code{summary(bt, what = "valuation")}. When any holding froze or any terminal outcome
 rested on an assumption, one warning precedes the metrics, names the
 argument that produced it and whether it is the default, and gives the
 frozen-at-end value with \code{total_return_if_frozen_worthless}. That bound

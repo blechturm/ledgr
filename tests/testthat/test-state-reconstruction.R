@@ -111,7 +111,7 @@ test_that("declared-session reconstruction uses carried marks and stops at the l
     valuation_policy = ledgr::ledgr_valuation_stale(1, exhausted = "refuse"))
   bt <- ledgr::ledgr_run(exp)
   on.exit(close(bt), add = TRUE)
-  completion <- ledgr::ledgr_run_completion(bt)
+  completion <- summary(bt, what = "completion")
   expect_identical(completion$stop_reason, "valuation_horizon_exhausted")
   con <- DBI::dbConnect(duckdb::duckdb(), dbdir = bt$db_path)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)

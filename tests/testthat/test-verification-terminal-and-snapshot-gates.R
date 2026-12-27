@@ -49,8 +49,8 @@ test_that("memory, durable reopen and restart agree across freeze and resumption
     expect_identical(tables$equity$equity, c(140, 140, 140, 124, 124))
     expect_identical(tables$ledger[event_columns], reference$ledger[event_columns])
     expect_identical(tables$diagnostics[diagnostic_columns], reference$diagnostics[diagnostic_columns])
-    expect_identical(ledgr::ledgr_valuation_summary(bt)$valuation_state, "frozen")
-    expect_equal(ledgr::ledgr_corporate_action_summary(bt)$terminal_outcomes$quantity, 4, tolerance = 0)
+    expect_identical(summary(bt, what = "valuation")$valuation_state, "frozen")
+    expect_equal(summary(bt, what = "actions")$terminal_outcomes$quantity, 4, tolerance = 0)
   }
   sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list())),
     retain = ledgr::ledgr_sweep_retention("completed"))

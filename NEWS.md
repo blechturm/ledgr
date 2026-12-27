@@ -48,6 +48,10 @@
 - `ledgr_run_explain()` adds the linked attempt time and the source of
   feature evidence. The decision time remains the lookup key. Its compact
   display works offline. Multiple attempts for one decision now refuse.
+- `ledgr_run_completion()`, `ledgr_valuation_summary()` and
+  `ledgr_corporate_action_summary()` are removed. Use `summary(bt, what = )`
+  with `"completion"`, `"valuation"` or `"actions"`. No aliases. The values
+  keep their classes, print methods and help topics.
 - `summary(bt)` returns a `ledgr_backtest_summary` value. It prints at top
   level and no longer prints when assigned or called inside a function or
   loop; use `print(summary(bt))` there. The printed value reads nothing from

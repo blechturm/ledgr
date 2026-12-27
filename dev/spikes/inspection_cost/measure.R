@@ -1,4 +1,6 @@
 # Rscript --vanilla measure.R WORKSPACE OUTPUT operation
+# Historical (Cut 58): calls the focused readers Cut 58 retired; run it on a
+# build at or before d22beb29.
 here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))))
 source(file.path(here, "core.R"))
 args <- commandArgs(TRUE)

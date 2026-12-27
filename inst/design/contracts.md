@@ -1436,7 +1436,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   under `ledgr_valuation_stale()`; that policy is the same record, with the
   same config identity, as declaring it explicitly. A defaulted policy never
   activates the declared-session clock: a fact-free snapshot stays
-  bar-native. `ledgr_experiment_plan()`, `ledgr_valuation_summary()`, `summary()`
+  bar-native. `ledgr_experiment_plan()`, `summary(bt, what = "valuation")`, `summary()`
   and `print()` of a result mark a horizon of 5 sessions as the default; the
   marker follows the value, as for every plan assumption (Cut 12 LDG-3014).
 - On declared-session entry points a Date is a venue civil-session label,
@@ -1474,7 +1474,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   reported estimated consideration, since quantity effects refuse). The
   source adapter owns both conversions (Cut 16 LDG-3068). The
   basis appears in `ledgr_experiment_plan()`, in
-  `ledgr_corporate_action_summary()` (`price_basis`, `price_basis_default`)
+  `summary(bt, what = "actions")` (`price_basis`, `price_basis_default`)
   and in `print()` of a result, labeled declared or assumed default. A
   bar-native experiment may still run undeclared and shows `undeclared`
   (Cut 12 LDG-3012).
@@ -1537,7 +1537,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   terminal map entries in order and frozen fallback, marking each value that
   equals its constructor default.
 - Results of an availability-aware run state what their point-in-time view
-  rested on. `ledgr_valuation_summary()` records `universe_kind`
+  rested on. `summary(bt, what = "valuation")` records `universe_kind`
   (`"membership"` with `universe_id`, or `"fixed"`), `membership_declared`,
   and the applied fact families whose knowledge clocks or schedules were
   assumed (`assumption_backed_families`, `assumption_reasons`, read from the
@@ -2041,7 +2041,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   pulse, so a fill executed at the entitlement session's open is not
   entitled; an entitlement on the run's first pulse binds the opening
   positions. The acquisition and spin-off composition in
-  `ledgr_corporate_action_summary()` counts the same way and, like the fold,
+  `summary(bt, what = "actions")` counts the same way and, like the fold,
   binds no fact entitled before the run's first pulse or after the last pulse
   it processed (an INCOMPLETE run's stop pulse, whose facts the fold binds
   before it stops) (Cut 12 LDG-2993). An
@@ -3754,10 +3754,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Public run and summary output labels the four existing fidelity states as
   `Economic events: NOT SUPPLIED`, `NONE`, `MODELED`, or `UNSUPPORTED`.
-  This asset-neutral headline does not rename
-  `ledgr_corporate_action_summary()` or claim support for token, derivative,
+  This asset-neutral headline does not rename the
+  `ledgr_corporate_action_summary` value or claim support for token, derivative,
   funding, tax, or other new event families (Cut 20 LDG-3108).
-- Terminal outcomes extend `ledgr_corporate_action_summary()` and
+- Terminal outcomes extend `summary(bt, what = "actions")` and
   `corporate_action_fidelity`; there is no separate terminal headline. Its
   `terminal_outcomes` table lists every scheduled and lifetime `DISPOSITION`
   with source, terminal event, matched label, choice, whether the choice was
@@ -3779,7 +3779,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   fact counts in `unsupported_facts` and `corporate_action_fidelity` is
   `unsupported`. Ingest keeps the subtype
   vocabulary open (Cut 12 LDG-2996; Cut 17 LDG-3089).
-- `ledgr_corporate_action_summary()` discloses refused facts in two counts
+- `summary(bt, what = "actions")` discloses refused facts in two counts
   keyed by sealed `refusal_reason`: `sealed_refusal_counts` counts every
   sealed refused fact, and `refusal_counts` counts those whose parent the run
   held at entitlement, with `refusal_entitled_quantity` summing their
@@ -3793,7 +3793,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   included, so there it equals `unsupported_facts`. Every `refuse` choice
   reads 0: a refusal is reported by the run's status and stop reason, not
   counted here (Cut 17 LDG-3091; Cut 6 LDG-3174).
-- `ledgr_valuation_summary(bt)` reports one run's valuation state (`current`,
+- `summary(bt, what = "valuation")` reports one run's valuation state (`current`,
   `stale`, `frozen`, or `not_applicable` for bar-native runs), stale and frozen
   instrument-sessions and holdings, longest stale age and longest freeze,
   maximum frozen gross value and equity weight, frozen-at-end count, value
@@ -3811,7 +3811,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   because a holding had no permissible mark (`valuation_horizon_exhausted`,
   or `terminal_mark_unavailable` for a known-inactive holding whose terminal
   choice needs a mark) shows `STOPPED` instead, with the stop pulse, the
-  unvalued holdings and the reason; `ledgr_valuation_summary()` records them in
+  unvalued holdings and the reason; `summary(bt, what = "valuation")` records them in
   `valuation_stop_reason`, `valuation_stop_ts_utc` and
   `valuation_stop_instruments`. Whenever the run entered frozen
   valuation or used an assumed terminal outcome, they print one warning before

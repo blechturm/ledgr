@@ -1,4 +1,6 @@
 # Public API only. Run with Rscript --vanilla, from any directory.
+# Historical (Cut 58): calls the focused readers Cut 58 retired; run it on a
+# build at or before d22beb29. round3/capture.R replays on either build.
 suppressPackageStartupMessages(library(ledgr))
 args <- commandArgs(TRUE)
 out <- normalizePath(args[1], mustWork = TRUE)

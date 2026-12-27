@@ -26,7 +26,7 @@ test_that("fact-free experiments keep their bar-native clock and facts default v
   b <- ledgr::ledgr_run(explicit, run_id = "explicit")
   on.exit(close(b), add = TRUE)
   expect_identical(ledgr:::config_hash(a$config), ledgr:::config_hash(b$config))
-  expect_identical(ledgr::ledgr_valuation_summary(a)$max_sessions_default, TRUE)
+  expect_identical(summary(a, what = "valuation")$max_sessions_default, TRUE)
   expect_error(ledgr::ledgr_valuation_stale(-1), class = "ledgr_invalid_valuation_policy")
 })
 
@@ -141,7 +141,7 @@ test_that("corporate-action facts alone keep a bar-native clock and split-adjust
   declared <- ledgr::ledgr_run(ledgr::ledgr_experiment(active, function(ctx, params) ctx$hold(),
     opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero()))
   on.exit(close(declared), add = TRUE)
-  v <- ledgr::ledgr_valuation_summary(declared)
+  v <- summary(declared, what = "valuation")
   expect_identical(v$assumption_backed_families, "equity_corporate_actions")
   expect_match(paste(v$assumption_reasons, collapse = " "), "knowledge_assume_effective", fixed = TRUE)
 })

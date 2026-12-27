@@ -479,7 +479,7 @@ refuse_run <- ledgr_run(
   ),
   run_id = "tolerance-one-refuse"
 )
-ledgr_run_completion(refuse_run)
+summary(refuse_run, what = "completion")
 #> Completion Evidence:
 #>   Status:           INCOMPLETE
 #>   Requested Window: 2020-01-13T21:00:00Z to 2020-01-24T21:00:00Z
@@ -532,7 +532,7 @@ loose <- ledgr_experiment(
 
 loose_run <- ledgr_run(loose, run_id = "tolerance-five")
 
-ledgr_valuation_summary(loose_run)
+summary(loose_run, what = "valuation")
 #>
 #> Valuation Evidence:
 #> Valuation: STALE - 1 holding valued at a permitted stale close (longest age 3 sessions)

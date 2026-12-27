@@ -175,7 +175,7 @@ test_that("a fractional holding bought on its step meets its terminal outcome at
   expect_identical(fills$qty, 2.5)
   ledger <- ledgr::ledgr_results(bt, "ledger")
   expect_identical(ledger$position_delta[ledger$event_type == "DISPOSITION"], -2.5)
-  outcome <- ledgr::ledgr_corporate_action_summary(bt)$terminal_outcomes
+  outcome <- summary(bt, what = "actions")$terminal_outcomes
   expect_identical(outcome$choice, "write_off")
   expect_identical(outcome$proceeds, 0)
   expect_identical(outcome$realized_model_pnl, -25)
@@ -255,7 +255,7 @@ test_that("a basis strategy runs, sweeps and promotes to the direct strategy's q
     fills <- as.data.frame(ledgr::ledgr_results(with_basis, "fills"))
     diagnostics <- as.data.frame(ledgr::ledgr_results(with_basis, "diagnostics"))
     rejected <- diagnostics[diagnostics$reason_code %in% c("execution_bar_missing", "insufficient_cash"), ]
-    expect_identical(ledgr::ledgr_run_completion(with_basis)$insufficient_cash_count,
+    expect_identical(summary(with_basis, what = "completion")$insufficient_cash_count,
       if (case$absent && case$cap > 2000) 1L else 0L)
     bought <- function(id) sum(fills$qty[fills$instrument_id == id & fills$side == "BUY"])
     if (!case$absent) {

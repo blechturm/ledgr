@@ -49,7 +49,9 @@ cut46_run <- function(args, work_dir) {
     # The matching DONE run is created and its handle closed before the
     # clock; the clock surrounds reopening it with the same snapshot handle.
     bt <- ledgr::ledgr_run(exp, run_id = "cut46", seed = 46L)
-    stopifnot(identical(ledgr::ledgr_run_completion(bt)$completion_status, "DONE"))
+    # Run info reads the same completion row on builds before and after
+    # Cut 58 retired ledgr_run_completion().
+    stopifnot(identical(ledgr::ledgr_run_info(snapshot, "cut46")$completion_status, "DONE"))
     close(bt)
     t0 <- cut46_clock()
     reopened <- ledgr::ledgr_run_open(snapshot, "cut46")

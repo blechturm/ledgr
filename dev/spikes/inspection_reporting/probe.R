@@ -1,5 +1,7 @@
 # Stage 4. Exercise existing public readers only, using the WS11a fixtures.
 # Run with Rscript --vanilla /path/to/probe.R against installed ledgr.
+# Historical (Cut 58): calls the focused readers Cut 58 retired; run it on a
+# build at or before d22beb29.
 Sys.setenv(TZ = "UTC", LEDGR_INTERNAL_DEBUG = "1")
 suppressPackageStartupMessages(library(ledgr))
 options(width = 80, pillar.width = 80, crayon.enabled = FALSE, cli.num_colors = 1)

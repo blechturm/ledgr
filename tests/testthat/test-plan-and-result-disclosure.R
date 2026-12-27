@@ -47,7 +47,7 @@ test_that("results disclose assumed session knowledge and mark defaults by value
     valuation_policy = ledgr::ledgr_valuation_stale(5))
   bt <- ledgr::ledgr_run(exp)
   on.exit(close(bt), add = TRUE)
-  v <- ledgr::ledgr_valuation_summary(bt)
+  v <- summary(bt, what = "valuation")
   expect_identical(v$assumption_backed_families, "sessions")
   expect_match(paste(v$assumption_reasons, collapse = " "), "knowledge_assume_effective", fixed = TRUE)
   expect_true(v$max_sessions_default)
@@ -65,7 +65,7 @@ test_that("results disclose assumed session knowledge and mark defaults by value
   expect_false(a$default[a$setting == "valuation.max_sessions"])
   two <- ledgr::ledgr_run(declared, run_id = "declared-horizon")
   on.exit(close(two), add = TRUE)
-  expect_false(ledgr::ledgr_valuation_summary(two)$max_sessions_default)
+  expect_false(summary(two, what = "valuation")$max_sessions_default)
   expect_output(print(two), "valuation stale-mark horizon 2 sessions (declared)", fixed = TRUE)
 })
 
@@ -76,7 +76,7 @@ test_that("results name a membership universe and show no assumption label when 
     exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), universe = universe,
       opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
     bt <- ledgr::ledgr_run(exp, run_id = if (is.character(universe)) "fixed" else "members")
-    v <- ledgr::ledgr_valuation_summary(bt)
+    v <- summary(bt, what = "valuation")
     printed <- utils::capture.output(print(bt))
     summarized <- utils::capture.output(summary(bt))
     close(bt)

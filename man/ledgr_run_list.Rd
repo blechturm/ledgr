@@ -27,8 +27,8 @@ prefix-only performance, and affected instruments. Five further columns
 flag declared valuation assumptions: \code{valuation_state} (\code{"current"},
 \code{"stale"}, or \code{"frozen"}), \code{frozen_instrument_sessions},
 \code{max_frozen_equity_weight}, \code{frozen_at_end_value}, and
-\code{assumed_terminal_outcomes}; \code{\link[=ledgr_valuation_summary]{ledgr_valuation_summary()}} gives the full
-evidence for one run. Typed missing values mean that completion or
+\code{assumed_terminal_outcomes}; \code{summary(bt, what = "valuation")} gives the
+full evidence for one run. Typed missing values mean that completion or
 availability evidence is unavailable.
 Print adds attempted, done, incomplete, and failed counts. The prefix
 footer appears if the supplied \code{status} column contains \code{INCOMPLETE},

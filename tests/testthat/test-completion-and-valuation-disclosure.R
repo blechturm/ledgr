@@ -39,7 +39,7 @@ test_that("comparison excludes unfinished runs and explicit selection refuses th
   expect_identical(tagged$total_return, ordered$total_return)
   incomplete <- ledgr::ledgr_run_open(fixture$snapshot, "refuse")
   on.exit(close(incomplete), add = TRUE)
-  completion <- ledgr::ledgr_run_completion(incomplete)
+  completion <- summary(incomplete, what = "completion")
   expect_identical(completion$complete_performance, FALSE)
   expect_identical(completion$stop_reason, "terminal_settlement_unsupported")
   info <- ledgr::ledgr_run_info(fixture$snapshot, "refuse")
@@ -245,7 +245,7 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
         expect_identical(d$reasons[rejected], "trading_halted|insufficient_cash")
       }
       if (id == "mixed") expect_identical(ledgr::ledgr_results(bt, "fills")$instrument_id, "AAA")
-      co <- ledgr::ledgr_run_completion(bt)
+      co <- summary(bt, what = "completion")
       expect_identical(co$completion_status, if (stopped) "INCOMPLETE" else "DONE")
       expect_identical(co$affected_instrument_ids, if (stopped) "AAA" else character())
       expect_identical(co$insufficient_cash_count, expected)
@@ -255,7 +255,7 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
         if (expected > 0L) expected_ids[[1L]] else NA_character_)
       expect_identical(co$first_insufficient_cash_decision_ts_utc, first_time)
       s <- summary(bt)
-      expect_identical(summary(bt, what = "completion"), co)
+      expect_identical(s$completion, co)
       check_display <- function(display, object) {
         lines <- capture.output(result <- withVisible(display))
         expect_false(result$visible)

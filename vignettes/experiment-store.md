@@ -410,7 +410,7 @@ summary(reopened)
     Corporate-Action Evidence:
     Economic events: NOT SUPPLIED - returns may omit distributions
     Price basis: UNDECLARED - distribution double counting cannot be ruled out
-      Full policy record: ledgr_corporate_action_summary(bt)
+      Full policy record: summary(bt, what = "actions")
 
 ``` r
 tail(ledgr_results(reopened, what = "equity"), 3)

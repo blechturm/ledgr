@@ -1,0 +1,36 @@
+"case","fixture","boundary","route","status","class","message"
+"completion","refused_one","completion diagnostics","summary(bt, what = ""completion"")","error","ledgr_diagnostic_corrupt/rlang_error/error/condition","Diagnostic codec header evidence is corrupt for run `refused`."
+"completion","refused_one","completion diagnostics","summary(bt, what = ""valuation"")","ok",NA,NA
+"completion","refused_one","completion diagnostics","summary(bt, what = ""actions"")","ok",NA,NA
+"completion","refused_one","completion diagnostics","summary(bt, what = ""sizing"")","ok",NA,NA
+"completion","refused_one","completion diagnostics","ledgr_compute_metrics(bt)","ok",NA,NA
+"completion","refused_one","completion diagnostics","summary(bt)","error","ledgr_diagnostic_corrupt/rlang_error/error/condition","Diagnostic codec header evidence is corrupt for run `refused`."
+"completion","refused_one","completion diagnostics","print(bt)","error","ledgr_diagnostic_corrupt/rlang_error/error/condition","Diagnostic codec header evidence is corrupt for run `refused`."
+"valuation","ordinary","valuation evidence","summary(bt, what = ""completion"")","error","ledgr_diagnostic_corrupt/rlang_error/error/condition","Diagnostic codec header evidence is corrupt for run `ordinary`."
+"valuation","ordinary","valuation evidence","summary(bt, what = ""valuation"")","error","ledgr_diagnostic_corrupt/rlang_error/error/condition","Diagnostic codec header evidence is corrupt for run `ordinary`."
+"valuation","ordinary","valuation evidence","summary(bt, what = ""actions"")","ok",NA,NA
+"valuation","ordinary","valuation evidence","summary(bt, what = ""sizing"")","ok",NA,NA
+"valuation","ordinary","valuation evidence","ledgr_compute_metrics(bt)","ok",NA,NA
+"valuation","ordinary","valuation evidence","summary(bt)","error","ledgr_diagnostic_corrupt/rlang_error/error/condition","Diagnostic codec header evidence is corrupt for run `ordinary`."
+"valuation","ordinary","valuation evidence","print(bt)","error","ledgr_diagnostic_corrupt/rlang_error/error/condition","Diagnostic codec header evidence is corrupt for run `ordinary`."
+"actions","evidence","corporate-action evidence","summary(bt, what = ""completion"")","ok",NA,NA
+"actions","evidence","corporate-action evidence","summary(bt, what = ""valuation"")","ok",NA,NA
+"actions","evidence","corporate-action evidence","summary(bt, what = ""actions"")","error","ledgr_invalid_accounting_event/ledgr_invalid_ledger_meta/rlang_error/error/condition","Corporate-action cash metadata is malformed or does not reconcile."
+"actions","evidence","corporate-action evidence","summary(bt, what = ""sizing"")","ok",NA,NA
+"actions","evidence","corporate-action evidence","ledgr_compute_metrics(bt)","error","ledgr_invalid_accounting_event/ledgr_invalid_ledger_meta/rlang_error/error/condition","Corporate-action cash metadata is malformed or does not reconcile."
+"actions","evidence","corporate-action evidence","summary(bt)","error","ledgr_invalid_accounting_event/ledgr_invalid_ledger_meta/rlang_error/error/condition","Corporate-action cash metadata is malformed or does not reconcile."
+"actions","evidence","corporate-action evidence","print(bt)","error","ledgr_invalid_accounting_event/ledgr_invalid_ledger_meta/rlang_error/error/condition","Corporate-action cash metadata is malformed or does not reconcile."
+"sizing","inapplicable","sizing evidence","summary(bt, what = ""completion"")","error","ledgr_diagnostic_corrupt/rlang_error/error/condition","Run diagnostic summary evidence is corrupt for run `held`."
+"sizing","inapplicable","sizing evidence","summary(bt, what = ""valuation"")","ok",NA,NA
+"sizing","inapplicable","sizing evidence","summary(bt, what = ""actions"")","ok",NA,NA
+"sizing","inapplicable","sizing evidence","summary(bt, what = ""sizing"")","error","ledgr_diagnostic_corrupt/rlang_error/error/condition","Run diagnostic summary evidence is corrupt for run `held`."
+"sizing","inapplicable","sizing evidence","ledgr_compute_metrics(bt)","ok",NA,NA
+"sizing","inapplicable","sizing evidence","summary(bt)","error","ledgr_diagnostic_corrupt/rlang_error/error/condition","Run diagnostic summary evidence is corrupt for run `held`."
+"sizing","inapplicable","sizing evidence","print(bt)","error","ledgr_diagnostic_corrupt/rlang_error/error/condition","Run diagnostic summary evidence is corrupt for run `held`."
+"metrics","inapplicable","metric inputs","summary(bt, what = ""completion"")","error","ledgr_diagnostic_corrupt/rlang_error/error/condition","Diagnostic codec association evidence is corrupt for run `held`."
+"metrics","inapplicable","metric inputs","summary(bt, what = ""valuation"")","ok",NA,NA
+"metrics","inapplicable","metric inputs","summary(bt, what = ""actions"")","ok",NA,NA
+"metrics","inapplicable","metric inputs","summary(bt, what = ""sizing"")","ok",NA,NA
+"metrics","inapplicable","metric inputs","ledgr_compute_metrics(bt)","error","ledgr_invalid_accounting_event/ledgr_invalid_ledger_event/rlang_error/error/condition","FILL requires BUY or SELL, a non-empty instrument, positive qty and price, and non-negative fee."
+"metrics","inapplicable","metric inputs","summary(bt)","error","ledgr_invalid_accounting_event/ledgr_invalid_ledger_event/rlang_error/error/condition","FILL requires BUY or SELL, a non-empty instrument, positive qty and price, and non-negative fee."
+"metrics","inapplicable","metric inputs","print(bt)","error","ledgr_invalid_accounting_event/ledgr_invalid_ledger_event/rlang_error/error/condition","FILL requires BUY or SELL, a non-empty instrument, positive qty and price, and non-negative fee."

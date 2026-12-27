@@ -119,7 +119,7 @@ test_that("a carried position after fractional trading equals its lots and a lat
   second <- wf$test_runs[[2]]
   lots <- second$config$opening$carried$lots
   expect_identical(unname(unlist(second$config$opening$positions)), Reduce(`+`, unlist(lots$qty)))
-  expect_identical(ledgr::ledgr_run_completion(second)$completion_status, "DONE")
+  expect_identical(summary(second, what = "completion")$completion_status, "DONE")
   expect_identical(nrow(ledgr::ledgr_results(second, "fills")), 0L)
   ledger <- ledgr::ledgr_results(second, "ledger")
   disposed <- ledger[ledger$event_type == "DISPOSITION", ]
@@ -194,7 +194,7 @@ test_that("a carried opening refuses positions that are not exactly the nets of 
   expect_identical(unlist(opening$carried$lots$qty), c(.1, .2, .3))
   zero <- run(carried(c(AAA = 0.5, BBB = 0), c(AAA = .5)), "explicit-zero")
   on.exit(close(zero), add = TRUE)
-  expect_identical(ledgr::ledgr_run_completion(zero)$completion_status, "DONE")
+  expect_identical(summary(zero, what = "completion")$completion_status, "DONE")
   null_lots <- run(carried(c(AAA = 0.5), NULL), "null-lots")
   on.exit(close(null_lots), add = TRUE)
   ledger <- ledgr::ledgr_results(null_lots, "ledger")
@@ -729,7 +729,7 @@ test_that("recovery keeps a boundary fill outside the valued prefix on both cloc
     id <- bt$run_id
     fills <- ledgr::ledgr_run_fills(bt)
     expect_identical(fills$price, 18)
-    expect_identical(ledgr::ledgr_run_completion(bt)$last_executed_ts_utc, day(8) - 23400 * declared)
+    expect_identical(summary(bt, what = "completion")$last_executed_ts_utc, day(8) - 23400 * declared)
     expect_identical(wf$test_runs[[2L]]$config$opening$cash, 982)
     read <- function() DBI::dbGetQuery(con,
       "SELECT rowid, * FROM equity_curve WHERE run_id = ? ORDER BY ts_utc", params = list(id))

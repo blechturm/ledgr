@@ -951,7 +951,7 @@ summary(promoted_run)
     Corporate-Action Evidence:
     Economic events: NOT SUPPLIED - returns may omit distributions
     Price basis: UNDECLARED - distribution double counting cannot be ruled out
-      Full policy record: ledgr_corporate_action_summary(bt)
+      Full policy record: summary(bt, what = "actions")
 
 Three closed trades on two instruments over half a year are far too few
 to judge a rule: the 100% win rate and the Sharpe ratio above describe

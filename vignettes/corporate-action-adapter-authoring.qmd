@@ -215,7 +215,7 @@ unvalidated terms unavailable. Do not infer a ratio, fabricate a mark, or
 turn an unsupported event into absence.
 
 A refused fact settles nothing, and results count it.
-`ledgr_corporate_action_summary()` counts every sealed refused fact by reason
+`summary(bt, what = "actions")` counts every sealed refused fact by reason
 in `sealed_refusal_counts`. When the run held the parent at the fact's
 entitlement, the fact also counts under its reason in `refusal_counts`, with
 its entitled quantity in `refusal_entitled_quantity`, and takes the

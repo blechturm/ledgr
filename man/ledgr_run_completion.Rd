@@ -3,23 +3,26 @@
 \name{ledgr_run_completion}
 \alias{ledgr_run_completion}
 \alias{print.ledgr_run_completion}
-\title{Read one run's completion evidence}
+\title{A run's completion evidence}
 \usage{
-ledgr_run_completion(bt)
-
 \method{print}{ledgr_run_completion}(x, ...)
 }
 \arguments{
-\item{bt}{A \code{ledgr_backtest} object.}
-
 \item{x}{A \code{ledgr_run_completion} object.}
 
 \item{...}{Unused.}
 }
-\value{
-A \code{ledgr_run_completion} list. When the run has no completion row,
-\code{completion_evidence_available} is \code{FALSE} and every evidence field carries
-a typed missing value. The print method returns \code{x} invisibly.
+\description{
+The \code{ledgr_run_completion} value that \code{summary(bt, what = "completion")}
+returns and \code{summary(bt)$completion} holds: the persisted answer to whether
+a run covered its requested window, including the achieved window, stop
+reason, and affected exposure recorded at an incomplete boundary. Reading it
+performs no new completion judgement.
+}
+\section{Fields}{
+
+When the run has no completion row, \code{completion_evidence_available} is
+\code{FALSE} and every evidence field carries a typed missing value.
 
 \code{insufficient_cash_count} is the integer number of execution no-fills
 whose primary \code{reason_code} is \code{insufficient_cash}. Each rejected fill
@@ -33,10 +36,10 @@ status \code{DONE} even when some purchases were refused.
 \code{first_insufficient_cash_decision_ts_utc} name the first counted refusal,
 by decision time and then diagnostic sequence, from the same rows. They
 are \code{NA_character_} and a missing UTC time when the count is \code{0L} or
-unavailable. The print offers \code{ledgr_run_explain()} with both keys.
+unavailable. The print offers \code{ledgr_run_explain()} with both keys and
+returns \code{x} invisibly.
 }
-\description{
-Returns the persisted answer to whether a run covered its requested window,
-including the achieved window, stop reason, and affected exposure recorded
-at an incomplete boundary. It performs no new completion judgement.
+
+\seealso{
+\code{\link[=summary.ledgr_backtest]{summary.ledgr_backtest()}}
 }

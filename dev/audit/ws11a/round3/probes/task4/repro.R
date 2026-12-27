@@ -1,5 +1,7 @@
 # Minimal reproduction of the Task 4 evidence findings. Public API only.
 # Each line printed is "<finding>: <observed value>".
+# Historical (Cut 58): calls the focused readers Cut 58 retired; run it on a
+# build at or before d22beb29.
 suppressPackageStartupMessages(library(ledgr))
 D <- as.Date("2025-01-06") + 0:3
 facts <- ledgr_facts(ledgr_facts_sessions(data.frame(session_date = D, status = "open",

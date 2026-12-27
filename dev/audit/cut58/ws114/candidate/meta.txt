@@ -1,0 +1,5 @@
+build: source tree C:/Users/maxth/ledgr-wt/c58-t1
+ledgr 0.3.0
+R version 4.6.1 (2026-06-24 ucrt)
+focused routes: summary(bt, what = )
+summary value recorded: TRUE

@@ -799,8 +799,8 @@ print.ledgr_comparison <- function(x, ...) {
 #'   flag declared valuation assumptions: `valuation_state` (`"current"`,
 #'   `"stale"`, or `"frozen"`), `frozen_instrument_sessions`,
 #'   `max_frozen_equity_weight`, `frozen_at_end_value`, and
-#'   `assumed_terminal_outcomes`; [ledgr_valuation_summary()] gives the full
-#'   evidence for one run. Typed missing values mean that completion or
+#'   `assumed_terminal_outcomes`; `summary(bt, what = "valuation")` gives the
+#'   full evidence for one run. Typed missing values mean that completion or
 #'   availability evidence is unavailable.
 #'   Print adds attempted, done, incomplete, and failed counts. The prefix
 #'   footer appears if the supplied `status` column contains `INCOMPLETE`,

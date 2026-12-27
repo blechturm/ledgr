@@ -49,6 +49,17 @@ show_case <- function(id, expr, section = group, expected_error = FALSE) {
   captures[[id]] <<- list(group = section, call = call, views = ans)
   invisible(NULL)
 }
+# Cut 58 retired ledgr_run_completion(), ledgr_valuation_summary() and
+# ledgr_corporate_action_summary() for summary(bt, what = ). A focused case
+# records the public call of the build being captured, so the gallery replays
+# on builds before and after the retirement.
+summary_what <- "what" %in% names(formals(getS3method("summary", "ledgr_backtest")))
+show_focused <- function(id, what) {
+  retired <- c(completion = "ledgr_run_completion", valuation = "ledgr_valuation_summary",
+               actions = "ledgr_corporate_action_summary")
+  call <- if (summary_what) bquote(summary(bt, what = .(what))) else as.call(list(as.name(retired[[what]]), quote(bt)))
+  eval(bquote(show_case(.(id), .(call))), parent.frame())
+}
 db <- file.path(out, "author.duckdb")
 copy <- file.path(out, "recipient.duckdb")
 stopifnot(args[2] %in% c("read", "make"))
@@ -62,7 +73,7 @@ if (args[2] == "read") {
                       list(ledgr_results(bt, "equity"), ledgr_run_explain(bt, "AAA"))))
   show_case("reopened", bt)
   show_case("metadata", ledgr_run_info(s, "ttr-sma"))
-  show_case("copied-completion", ledgr_run_completion(bt))
+  show_focused("copied-completion", "completion")
   show_case("copied-explanation", ledgr_run_explain(bt, "AAA"))
   stopifnot(grepl("order_units", ledgr_run_strategy(s, "ttr-sma")$strategy_source_text, fixed = TRUE))
   show_case("copied-source", ledgr_run_strategy(s, "ttr-sma"))
@@ -102,7 +113,7 @@ if (args[2] == "read") {
     show_case(id, bt)
     show_case(paste0(id, "-summary"), summary(bt))
     show_case(paste0(id, "-why"), ledgr_run_explain(bt, "AAA"))
-    show_case(paste0(id, "-completion"), ledgr_run_completion(bt))
+    show_focused(paste0(id, "-completion"), "completion")
     show_case(paste0(id, "-fills"), ledgr_results(bt, "fills"))
     show_case(paste0(id, "-diagnostics"), ledgr_results(bt, "diagnostics"))
     show_case(paste0(id, "-trades"), ledgr_results(bt, "trades"))
@@ -162,8 +173,8 @@ if (args[2] == "read") {
   stopifnot(ledgr_run_list(s)$status == "INCOMPLETE")
   show_case("incomplete", bt)
   show_case("incomplete-summary", summary(bt))
-  show_case("incomplete-completion", ledgr_run_completion(bt))
-  show_case("incomplete-valuation", ledgr_valuation_summary(bt))
+  show_focused("incomplete-completion", "completion")
+  show_focused("incomplete-valuation", "valuation")
   show_case("incomplete-list", ledgr_run_list(s))
   close(bt)
   ledgr_snapshot_close(s)
@@ -242,8 +253,8 @@ if (args[2] == "read") {
   show_case("metrics", ledgr_compute_metrics(bt))
   show_case("metric-values", unlist(ledgr_compute_metrics(bt)[c("total_return", "max_drawdown")]))
   show_case("formatted", format(ledgr_compute_metrics(bt)))
-  show_case("valuation-summary", ledgr_valuation_summary(bt))
-  show_case("corporate-actions", ledgr_corporate_action_summary(bt))
+  show_focused("valuation-summary", "valuation")
+  show_focused("corporate-actions", "actions")
   direct <- ledgr_run_fills(bt)
   wrapped <- ledgr_results(bt, "fills")
   stopifnot(!identical(as.list(direct), as.list(wrapped)),
@@ -371,7 +382,7 @@ if (args[2] == "read") {
   bt <- ledgr_run(quick, params = list(qty = 10, buffer = 0), run_id = "quickstart")
   show_case("quick", bt)
   show_case("quick-summary", summary(bt))
-  show_case("quick-completion", ledgr_run_completion(bt))
+  show_focused("quick-completion", "completion")
   refusals <- ledgr_results(bt, "diagnostics")
   refusals <- refusals[refusals$reason_code %in% "insufficient_cash", ]
   first <- refusals[order(refusals$decision_ts_utc), ][1, ]

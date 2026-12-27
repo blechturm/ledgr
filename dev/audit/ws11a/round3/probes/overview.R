@@ -1,6 +1,8 @@
 # Overview and focused reads: current behaviour, read boundaries and a
 # development-only prototype of the accepted summary value (D1, synthesis 3.1).
 # Rscript --vanilla overview.R <probe-dir> <empty-output-dir>
+# Historical (Cut 58): records the reading summary and calls the focused
+# readers Cut 58 retired; run it on a build at or before d22beb29.
 args <- commandArgs(TRUE)
 source(file.path(args[1], "common.R"))
 out <- normalizePath(args[2], mustWork = TRUE)

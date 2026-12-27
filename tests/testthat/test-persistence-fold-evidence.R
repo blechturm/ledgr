@@ -39,7 +39,7 @@ test_that("restarted acquisition and spin-off composition bind only the processe
     }
     bt <- ledgr::ledgr_run(exp, run_id = "entitlement-restart")
     on.exit(close(bt), add = TRUE)
-    report <- ledgr::ledgr_corporate_action_summary(bt)$omitted_value
+    report <- summary(bt, what = "actions")$omitted_value
     parents <- if (stop_day == 1) "AAA" else if (stop_day == 4) c("AAA", "BBB") else c("AAA", "BBB", "AFTER")
     expected_ids <- actions$rows$fact_id[match(parents, actions$rows$parent_instrument_id)]
     expect_setequal(report$source_fact_id, expected_ids)
@@ -585,7 +585,7 @@ test_that("a clean fill and clean holds cannot supply a freeze or a stop", {
     }
     expect_identical(unique(stored$instrument_id), "AAA")
     expect_identical(unique(stored$ts_utc), as.POSIXct("2020-01-03 16:00:00", tz = "UTC"))
-    summary <- ledgr::ledgr_valuation_summary(bt)
+    summary <- summary(bt, what = "valuation")
     if (mode == "freeze") {
       expect_equal(stored$diagnostic_seq, 9:10)
       expect_identical(stored$stage, c("valuation", "decision"))

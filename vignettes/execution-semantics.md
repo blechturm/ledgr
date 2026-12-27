@@ -203,7 +203,7 @@ small_exp <- ledgr_experiment(
   cost_model = ledgr_cost_zero()
 )
 small_bt <- ledgr_run(small_exp, run_id = "small_account")
-completion <- ledgr_run_completion(small_bt)
+completion <- summary(small_bt, what = "completion")
 completion[c("completion_status", "insufficient_cash_count")]
 #> $completion_status
 #> [1] "DONE"

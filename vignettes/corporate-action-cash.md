@@ -273,5 +273,5 @@ shared_cash_terms[
   you are translating vendor evidence into the canonical fact family.
 - Read `vignette("point-in-time-inputs", package = "ledgr")` to place
   this fact inside the complete sealed data model.
-- Use `ledgr_corporate_action_summary()` when you need the full policy
+- Use `summary(bt, what = "actions")` when you need the full policy
   and settlement report rather than the compact run print shown above.

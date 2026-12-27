@@ -449,7 +449,7 @@ scheduled_skip_run <- function(case, by_hand = FALSE) {
   if (inherits(bt, "error")) return(bt)
   on.exit(close(bt), add = TRUE)
   tables <- run_tables(bt)
-  completion <- unclass(ledgr::ledgr_run_completion(bt))
+  completion <- unclass(summary(bt, what = "completion"))
   tables$completion <- completion[setdiff(names(completion), "run_id")]
   tables
 }

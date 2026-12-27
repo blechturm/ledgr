@@ -773,7 +773,7 @@ summary(weekly_run)
 #> Corporate-Action Evidence:
 #> Economic events: NOT SUPPLIED - returns may omit distributions
 #> Price basis: split_adjusted (declared)
-#>   Full policy record: ledgr_corporate_action_summary(bt)
+#>   Full policy record: summary(bt, what = "actions")
 ```
 
 Raw named-quantity strategies have no helper sizing evidence, so their

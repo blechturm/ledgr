@@ -616,7 +616,9 @@ ledgr_print_run_schedule_evidence <- function(evidence, indent = "") {
 #' @return The input object, invisibly.
 #' @details The ordinary print includes the headline corporate-action fidelity
 #'   and declares when the execution-bar price basis was not supplied.
-#'   The cash refusal count comes from [ledgr_run_completion()].
+#'   The status line and the cash refusal count come from
+#'   `summary(bt, what = "completion")`; a positive count adds a
+#'   [ledgr_run_explain()] call for the first refusal.
 #'   Availability-aware runs add one valuation headline: current, stale or
 #'   frozen. When any holding froze or any terminal outcome rested on an
 #'   assumption rather than settlement evidence, one warning precedes the
@@ -658,8 +660,8 @@ print.ledgr_backtest <- function(x, ...) {
   con <- ledgr_backtest_ensure_snapshot(con)
   headline <- ledgr_backtest_headline_metrics(con, x$run_id)
   metric_context <- ledgr_run_metric_context_from_db(con, x$run_id)
-  corporate_actions <- ledgr_corporate_action_summary(x)
-  valuation <- ledgr_valuation_summary(x)
+  corporate_actions <- ledgr_backtest_corporate_actions(x)
+  valuation <- ledgr_backtest_valuation(x)
   sizing <- ledgr_run_sizing_summary(x, con = con)
   completion <- ledgr_completion_details(con, x$run_id)
   schedule_evidence <- if (!is.null(cfg$strategy_schedule)) {
@@ -842,7 +844,7 @@ ledgr_summary_prefix_only <- function(completion) {
 #' become usable because an instrument has fewer bars than the feature contract
 #' requires, the summary prints a compact Warmup Diagnostics section naming the
 #' feature ID, instrument ID, required bars, and available bars.
-#' The cash refusal count comes from [ledgr_run_completion()].
+#' The cash refusal count comes from `summary(bt, what = "completion")`.
 #' Runs also print their recorded completion evidence:
 #' requested and achieved windows, stop reason, last fully valued and executed
 #' times, complete or incomplete performance, and affected identifiers.
@@ -856,7 +858,7 @@ ledgr_summary_prefix_only <- function(completion) {
 #' outcome with its assumption: evidence, declared by an exact label, or
 #' default (for example `default: assumed worthless`).
 #' Availability-aware runs also print the valuation evidence from
-#' [ledgr_valuation_summary()]. When any holding froze or any terminal outcome
+#' `summary(bt, what = "valuation")`. When any holding froze or any terminal outcome
 #' rested on an assumption, one warning precedes the metrics, names the
 #' argument that produced it and whether it is the default, and gives the
 #' frozen-at-end value with `total_return_if_frozen_worthless`. That bound
@@ -941,9 +943,9 @@ ledgr_summary_what <- function(what) {
 ledgr_backtest_focused_summary <- function(bt, what) {
   switch(
     what,
-    completion = ledgr_run_completion(bt),
-    valuation = ledgr_valuation_summary(bt),
-    actions = ledgr_corporate_action_summary(bt),
+    completion = ledgr_backtest_completion(bt),
+    valuation = ledgr_backtest_valuation(bt),
+    actions = ledgr_backtest_corporate_actions(bt),
     sizing = {
       release_validation <- ledgr_backtest_diagnostic_validation_scope(bt)
       on.exit(release_validation(), add = TRUE)
@@ -971,10 +973,10 @@ ledgr_backtest_overview <- function(object, metric_context = NULL, risk_free_rat
     risk_free_rate = risk_free_rate
   )
   schedule <- if (!is.null(cfg$strategy_schedule)) ledgr_run_schedule_evidence(con, object$run_id) else NULL
-  actions <- ledgr_corporate_action_summary(object)
-  valuation <- ledgr_valuation_summary(object)
+  actions <- ledgr_backtest_corporate_actions(object)
+  valuation <- ledgr_backtest_valuation(object)
   sizing <- ledgr_run_sizing_summary(object, con = con)
-  completion <- ledgr_run_completion(object)
+  completion <- ledgr_backtest_completion(object)
   warmup <- ledgr_backtest_warmup_diagnostics(object)
   execution_timing <- c(
     list(execution_clock = ledgr_execution_clock_kind_from_config(cfg)),

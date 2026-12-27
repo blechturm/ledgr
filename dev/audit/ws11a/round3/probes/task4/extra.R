@@ -1,4 +1,6 @@
 # Bidirectional and join probes plus width-80 displays. Reopens stores written by cases.R.
+# Historical (Cut 58): calls the focused readers Cut 58 retired; run it on a
+# build at or before d22beb29.
 suppressPackageStartupMessages(library(ledgr))
 root <- "<scratch>/task4"
 u <- function(x) as.POSIXct(x, tz = "UTC")

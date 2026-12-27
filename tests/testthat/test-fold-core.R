@@ -662,7 +662,7 @@ test_that("a scheduled skip writes one skip row, decides and plans nothing, and 
     # The sweep candidate under the same schedule ends on the same equity.
     sweep <- ledgr::ledgr_sweep(make(ledgr::ledgr_schedule_week_start()), ledgr::ledgr_grid_named(one = list(strategy = list())))
     expect_identical(sweep$final_equity, run$equity$equity[[10L]])
-    valuation <- ledgr::ledgr_valuation_summary(bt)
+    valuation <- summary(bt, what = "valuation")
     expect_identical(valuation$valuation_state, "stale")
     expect_identical(valuation$stale_instrument_sessions, 2L)
     expect_identical(valuation$longest_stale_age, 2L)

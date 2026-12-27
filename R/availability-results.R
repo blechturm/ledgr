@@ -126,32 +126,38 @@ ledgr_run_completion_info_many <- function(con, run_ids) {
   out
 }
 
-#' Read one run's completion evidence
+#' A run's completion evidence
 #'
-#' Returns the persisted answer to whether a run covered its requested window,
-#' including the achieved window, stop reason, and affected exposure recorded
-#' at an incomplete boundary. It performs no new completion judgement.
+#' The `ledgr_run_completion` value that `summary(bt, what = "completion")`
+#' returns and `summary(bt)$completion` holds: the persisted answer to whether
+#' a run covered its requested window, including the achieved window, stop
+#' reason, and affected exposure recorded at an incomplete boundary. Reading it
+#' performs no new completion judgement.
 #'
-#' @param bt A `ledgr_backtest` object.
-#' @return A `ledgr_run_completion` list. When the run has no completion row,
-#'   `completion_evidence_available` is `FALSE` and every evidence field carries
-#'   a typed missing value. The print method returns `x` invisibly.
+#' @section Fields:
+#' When the run has no completion row, `completion_evidence_available` is
+#' `FALSE` and every evidence field carries a typed missing value.
 #'
-#'   `insufficient_cash_count` is the integer number of execution no-fills
-#'   whose primary `reason_code` is `insufficient_cash`. Each rejected fill
-#'   counts once, including repeated attempts for one instrument. A halt
-#'   already prevents execution, so `trading_halted|insufficient_cash` in
-#'   `reasons` contributes zero. The count is `0L` with no matches and
-#'   `NA_integer_` without completion evidence. A run can finish with
-#'   status `DONE` even when some purchases were refused.
+#' `insufficient_cash_count` is the integer number of execution no-fills
+#' whose primary `reason_code` is `insufficient_cash`. Each rejected fill
+#' counts once, including repeated attempts for one instrument. A halt
+#' already prevents execution, so `trading_halted|insufficient_cash` in
+#' `reasons` contributes zero. The count is `0L` with no matches and
+#' `NA_integer_` without completion evidence. A run can finish with
+#' status `DONE` even when some purchases were refused.
 #'
-#'   `first_insufficient_cash_instrument_id` and
-#'   `first_insufficient_cash_decision_ts_utc` name the first counted refusal,
-#'   by decision time and then diagnostic sequence, from the same rows. They
-#'   are `NA_character_` and a missing UTC time when the count is `0L` or
-#'   unavailable. The print offers `ledgr_run_explain()` with both keys.
-#' @export
-ledgr_run_completion <- function(bt) {
+#' `first_insufficient_cash_instrument_id` and
+#' `first_insufficient_cash_decision_ts_utc` name the first counted refusal,
+#' by decision time and then diagnostic sequence, from the same rows. They
+#' are `NA_character_` and a missing UTC time when the count is `0L` or
+#' unavailable. The print offers `ledgr_run_explain()` with both keys and
+#' returns `x` invisibly.
+#' @seealso [summary.ledgr_backtest()]
+#' @name ledgr_run_completion
+NULL
+
+# The completion producer behind summary(bt, what = "completion").
+ledgr_backtest_completion <- function(bt) {
   if (!inherits(bt, "ledgr_backtest")) {
     rlang::abort("`bt` must be a ledgr_backtest object.", class = "ledgr_invalid_backtest")
   }

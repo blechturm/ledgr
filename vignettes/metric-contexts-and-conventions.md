@@ -356,7 +356,7 @@ summary(bt)
 #> Corporate-Action Evidence:
 #> Economic events: NOT SUPPLIED - returns may omit distributions
 #> Price basis: UNDECLARED - distribution double counting cannot be ruled out
-#>   Full policy record: ledgr_corporate_action_summary(bt)
+#>   Full policy record: summary(bt, what = "actions")
 ```
 
 The example holds one share for one bar of five, so a 0.40% gain becomes
@@ -364,9 +364,9 @@ a 28.59% annualized return and a Sharpe ratio near 8. Annualizing five
 bars exaggerates everything; these figures show how the conventions are
 applied, not anything about a strategy.
 
-`summary(bt)` is a print-oriented view. It returns the backtest handle
-invisibly, not a metrics object. Use `ledgr_compute_metrics()` for
-scripted workflows:
+`summary(bt)` returns a value that prints as above; its `metrics` element
+is the metrics object. Use `ledgr_compute_metrics()` when you want only
+the metrics in a scripted workflow:
 
 ``` r
 metrics <- ledgr_compute_metrics(bt)

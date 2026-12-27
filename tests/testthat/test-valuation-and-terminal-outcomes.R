@@ -40,7 +40,7 @@ test_that("one refused member of a terminal group stops the whole group before a
       held_terminal_position = c(bankrupt = "write_off", delisted = "refuse", default = "last_permissible")))
   bt <- ledgr::ledgr_run(exp)
   on.exit(close(bt), add = TRUE)
-  completion <- ledgr::ledgr_run_completion(bt)
+  completion <- summary(bt, what = "completion")
   expect_identical(completion$completion_status, "INCOMPLETE")
   expect_identical(completion$stop_reason, "terminal_settlement_unsupported")
   ledger <- ledgr::ledgr_results(bt, "ledger")
@@ -84,7 +84,7 @@ test_that("stale marks freeze without transactions, resume on a fresh bar and ne
     c("current_close", "stale_close", "frozen_close", "frozen_close", "current_close", "current_close"))
   expect_true(any(aaa$mark_source == "frozen_close"))
   expect_identical(tail(aaa$mark_source, 1), "current_close")
-  expect_identical(ledgr::ledgr_run_completion(bt)$completion_status, "DONE")
+  expect_identical(summary(bt, what = "completion")$completion_status, "DONE")
 })
 
 test_that("a current-only refusing horizon stops at the first missing close with its valued prefix", {
@@ -95,7 +95,7 @@ test_that("a current-only refusing horizon stops at the first missing close with
     valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp)
   on.exit(close(bt), add = TRUE)
-  completion <- ledgr::ledgr_run_completion(bt)
+  completion <- summary(bt, what = "completion")
   expect_identical(completion$completion_status, "INCOMPLETE")
   expect_identical(completion$stop_reason, "valuation_horizon_exhausted")
   expect_identical(completion$affected_instrument_ids, "AAA")
@@ -119,7 +119,7 @@ test_that("an increased long target without a permissible risk mark stops a coun
     cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp)
   on.exit(close(bt), add = TRUE)
-  completion <- ledgr::ledgr_run_completion(bt)
+  completion <- summary(bt, what = "completion")
   expect_identical(completion$completion_status, "INCOMPLETE")
   expect_identical(completion$stop_reason, "risk_mark_unavailable")
   expect_identical(completion$affected_instrument_ids, "AAA")
@@ -166,7 +166,7 @@ test_that("an unlabeled terminal reached during a freeze stops without disposing
     valuation_policy = ledgr::ledgr_valuation_stale(1), cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp)
   on.exit(close(bt), add = TRUE)
-  completion <- ledgr::ledgr_run_completion(bt)
+  completion <- summary(bt, what = "completion")
   expect_identical(completion$completion_status, "INCOMPLETE")
   expect_identical(completion$stop_reason, "terminal_settlement_unsupported")
   expect_identical(completion$affected_instrument_ids, "AAA")
@@ -242,7 +242,7 @@ test_that("settlement evidence uses the frozen close or an explicit last-mark de
     expect_identical(disposition$cash_delta, 20)
     expect_identical(disposition$position_delta, -2)
     expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 4))
-    expect_identical(ledgr::ledgr_run_completion(bt)$completion_status, "DONE")
+    expect_identical(summary(bt, what = "completion")$completion_status, "DONE")
   })
 })
 
@@ -254,7 +254,7 @@ test_that("a holding without any observed mark stops incomplete rather than inve
     cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp)
   on.exit(close(bt), add = TRUE)
-  completion <- ledgr::ledgr_run_completion(bt)
+  completion <- summary(bt, what = "completion")
   expect_identical(completion$completion_status, "INCOMPLETE")
   expect_identical(completion$stop_reason, "valuation_horizon_exhausted")
   d <- ledgr::ledgr_results(bt, "diagnostics")
@@ -301,7 +301,7 @@ test_that("terminal labels match exactly and default, haircut, write-off and str
       d <- ledgr::ledgr_results(bt, "diagnostics")
       decision <- d[d$stage == "decision" & d$ts_utc == as.POSIXct("2020-01-02 16:00:00", tz = "UTC"), ]
       expect_equal(decision$position_before, c(0, 0), tolerance = 0)
-      expect_identical(ledgr::ledgr_run_completion(bt)$completion_status, "DONE")
+      expect_identical(summary(bt, what = "completion")$completion_status, "DONE")
     }
     info$config_hash
   }, character(1))
@@ -326,7 +326,7 @@ test_that("a delisting after fractional trading disposes the whole position and 
     bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, strategy, opening = ledgr::ledgr_opening(cash = 1e6),
       cost_model = ledgr::ledgr_cost_zero()))
     on.exit(close(bt), add = TRUE)
-    expect_identical(ledgr::ledgr_run_completion(bt)$completion_status, "DONE")
+    expect_identical(summary(bt, what = "completion")$completion_status, "DONE")
     ledger <- ledgr::ledgr_results(bt, "ledger")
     disposed <- ledger[ledger$event_type == "DISPOSITION", ]
     expect_identical(nrow(disposed), as.integer(terminal))
@@ -337,7 +337,7 @@ test_that("a delisting after fractional trading disposes the whole position and 
       expect_identical(disposed$position_delta, -disposed$qty)
       expect_identical(disposed$cash_delta, disposed$qty * 10)
       expect_equal(disposed$qty, 0.3, tolerance = 1e-12)
-      expect_identical(ledgr::ledgr_corporate_action_summary(bt)$terminal_outcomes$realized_model_pnl, 0)
+      expect_identical(summary(bt, what = "actions")$terminal_outcomes$realized_model_pnl, 0)
       expect_identical(tail(ledgr::ledgr_results(bt, "equity")$positions_value, 1L), 0)
       book <- ledgr:::ledgr_lot_book_from_events(ledger, "AAA")
       expect_identical(book$net_by_inst, 0)
@@ -356,7 +356,7 @@ test_that("unlabeled inactivity and an unavailable terminal mark stop before any
       valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr::ledgr_cost_zero())
     bt <- ledgr::ledgr_run(exp)
     on.exit(close(bt), add = TRUE)
-    completion <- ledgr::ledgr_run_completion(bt)
+    completion <- summary(bt, what = "completion")
     expect_identical(completion$completion_status, "INCOMPLETE")
     expect_identical(completion$stop_reason,
       if (is.na(label) || label == "") "terminal_settlement_unsupported" else "terminal_mark_unavailable")
@@ -391,7 +391,7 @@ test_that("frozen terminals use fallbacks only for mark-dependent choices and ex
     disposition <- ledger[ledger$event_type == "DISPOSITION", ]
     if (is.na(case$price)) {
       expect_equal(nrow(disposition), 0L)
-      expect_identical(ledgr::ledgr_run_completion(bt)$stop_reason, "terminal_settlement_unsupported")
+      expect_identical(summary(bt, what = "completion")$stop_reason, "terminal_settlement_unsupported")
     } else {
       expect_identical(disposition$price, case$price)
       expect_equal(disposition$cash_delta, 2 * case$price, tolerance = 0)
@@ -429,7 +429,7 @@ test_that("scheduled settlement evidence preempts modeled writeoffs and a refuse
     } else {
       expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$status, "INCOMPLETE")
       expect_equal(nrow(disposition), 0L)
-      expect_identical(ledgr::ledgr_run_completion(bt)$stop_reason, "terminal_settlement_unsupported")
+      expect_identical(summary(bt, what = "completion")$stop_reason, "terminal_settlement_unsupported")
     }
     close(bt)
   }

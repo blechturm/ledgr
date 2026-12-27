@@ -352,7 +352,7 @@ halt_view |>
     3 interval ended           FALSE             ""
 
 ``` r
-unlist(ledgr_run_completion(pit_run)[
+unlist(summary(pit_run, what = "completion")[
   c("completion_status", "complete_performance")
 ])
 ```
@@ -363,7 +363,7 @@ unlist(ledgr_run_completion(pit_run)[
 The first decision remains unrestricted because the halt was not yet
 known. The second is restricted for `trading_halted`. The excluded
 interval end is active again. `ledgr_run_explain()` reports what one
-decision knew about one instrument, and `ledgr_run_completion()` reports
+decision knew about one instrument, and `summary(bt, what = "completion")` reports
 whether the run finished its horizon; the missing-data article teaches
 both readers.
 

@@ -477,7 +477,7 @@ summary(bt_first)
 #> Corporate-Action Evidence:
 #> Economic events: NOT SUPPLIED - returns may omit distributions
 #> Price basis: UNDECLARED - distribution double counting cannot be ruled out
-#>   Full policy record: ledgr_corporate_action_summary(bt)
+#>   Full policy record: summary(bt, what = "actions")
 ```
 
 The run diagnostics retain `final_pulse_no_execution`. The strategy

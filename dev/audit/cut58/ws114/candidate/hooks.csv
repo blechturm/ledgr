@@ -1,0 +1,9 @@
+"counter","function_name","probe_calls"
+"open","ledgr_open_duckdb_with_retry",1
+"read","ledgr_backtest_read_connection",1
+"bind","ledgr_bind_source",1
+"proof","ledgr_prove_source",1
+"rehash","ledgr_snapshot_hash",1
+"decode","ledgr_diagnostic_decode",1
+"validate","ledgr_diagnostic_validate_run",1
+"strategy","ledgr_call_strategy_fn",1

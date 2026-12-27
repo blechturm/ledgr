@@ -2,21 +2,11 @@
 % Please edit documentation in R/corporate-action-results.R
 \name{ledgr_corporate_action_summary}
 \alias{ledgr_corporate_action_summary}
-\title{Read a run's complete corporate-action policy record}
-\usage{
-ledgr_corporate_action_summary(bt, con = NULL)
-}
-\arguments{
-\item{bt}{A \code{ledgr_backtest} object.}
-
-\item{con}{An optional open database connection used internally. Public
-callers should leave this as \code{NULL}.}
-}
-\value{
-A list-like \code{ledgr_corporate_action_summary} object.
-}
+\title{A run's complete corporate-action policy record}
 \description{
-Returns the corporate-action fidelity, price basis, selected policy
+The \code{ledgr_corporate_action_summary} value that
+\code{summary(bt, what = "actions")} returns and \code{summary(bt)$actions} holds:
+the corporate-action fidelity, price basis, selected policy
 settings and identities, exercised choices, refusal counts, settlement
 totals, and effective-date omitted-value estimates recorded for one run.
 \code{price_basis} is the declared basis, or \code{"split_adjusted"} with
@@ -41,4 +31,7 @@ per disposition, and \code{unsupported_quantity.report_only} once per held fact
 on the unsupported-quantity route under \code{"report_only"}, where it equals
 \code{unsupported_facts}. Every \code{refuse} choice reads 0: a refusal is reported
 by the run's status and stop reason, not counted here.
+}
+\seealso{
+\code{\link[=summary.ledgr_backtest]{summary.ledgr_backtest()}}
 }

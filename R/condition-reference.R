@@ -547,7 +547,7 @@
 #'   stop the run `INCOMPLETE` and keep the accepted prefix. Nothing is
 #'   fabricated. The same typed stop applies on either execution clock.
 #' - **Frozen-at-end bound.** `total_return_if_frozen_worthless` in
-#'   [ledgr_valuation_summary()] restates endpoint return with holdings still
+#'   `summary(bt, what = "valuation")` restates endpoint return with holdings still
 #'   frozen at the end valued at zero. It is a bound, not a corrected return,
 #'   Sharpe ratio or drawdown.
 #'
@@ -882,6 +882,10 @@
 #' - `ledgr_invalid_strategy_signature` reports invalid strategy signature
 #'   input.
 #' - `ledgr_invalid_strategy_type` reports invalid strategy type input.
+#' - `ledgr_invalid_summary_what` (with `ledgr_invalid_args`) reports a
+#'   `summary(bt, what = )` value that is not exactly one of `"overview"`,
+#'   `"completion"`, `"valuation"`, `"actions"` and `"sizing"`. It is raised
+#'   before any connection opens and its message lists the choices.
 #' - `ledgr_invalid_sweep_candidate_input` reports invalid sweep candidate
 #'   input input.
 #' - `ledgr_invalid_sweep_projection` reports invalid sweep projection input.
@@ -1225,6 +1229,7 @@
 #' @aliases ledgr_invalid_strategy_result
 #' @aliases ledgr_invalid_strategy_signature
 #' @aliases ledgr_invalid_strategy_type
+#' @aliases ledgr_invalid_summary_what
 #' @aliases ledgr_invalid_sweep_candidate_input
 #' @aliases ledgr_invalid_sweep_projection
 #' @aliases ledgr_invalid_sweep_review_input

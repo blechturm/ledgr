@@ -1,4 +1,7 @@
-#' Read a run's valuation evidence
+#' A run's valuation evidence
+#'
+#' The `ledgr_valuation_summary` value that `summary(bt, what = "valuation")`
+#' returns and `summary(bt)$valuation` holds.
 #'
 #' Availability-aware runs value every held instrument at a current close, a
 #' permissible stale close, or, under `ledgr_valuation_stale(exhausted =
@@ -45,12 +48,14 @@
 #' stop pulse, the holdings and the reason. `valuation_state` still describes
 #' the marks of the pulses before the stop.
 #'
-#' @param bt A `ledgr_backtest` object.
-#' @param con An optional open database connection used internally. Public
-#'   callers should leave this as `NULL`.
-#' @return A list-like `ledgr_valuation_summary` object.
-#' @export
-ledgr_valuation_summary <- function(bt, con = NULL) {
+#' The print method returns `x` invisibly.
+#' @seealso [summary.ledgr_backtest()]
+#' @name ledgr_valuation_summary
+NULL
+
+# The valuation producer behind summary(bt, what = "valuation"). `con` is an
+# internal hand-off of an open store connection.
+ledgr_backtest_valuation <- function(bt, con = NULL) {
   if (!inherits(bt, "ledgr_backtest")) {
     rlang::abort("`bt` must be a ledgr_backtest object.", class = "ledgr_invalid_backtest")
   }

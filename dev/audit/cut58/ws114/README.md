@@ -75,3 +75,38 @@ values are another build's outputs, which a test can only reach through a
 local base install or a frozen fixture of that build. The topic tests check
 the same rules with independent expectations (literal values, the producer's
 contracted equality and refusal classes).
+
+## LDG-3429 retirement
+
+`oracle-ldg3429.csv` repeats the oracle on the retirement commit's tree (525
+checks, none failed). `candidate/` holds that tree's controls, in the same
+layout as `base/`: the new `summary(bt)` and `print(bt)` text at 80 and 120
+columns, the damaged-copy outcomes and the read counts. The overview's read
+counts equal the base `summary(bt)` on every fixture; reprinting a saved value
+records no open, read, bind, proof, rehash or decode.
+
+Dispositions of the frozen list in `callers.md`:
+
+- `R/`: the three functions became the internal producers
+  `ledgr_backtest_completion()`, `ledgr_backtest_valuation(bt, con)` and
+  `ledgr_backtest_corporate_actions(bt, con)`; `print(bt)` and the overview
+  call them. The value classes, their print registrations and help topics stay;
+  the topics now describe the values `summary(bt, what = )` returns.
+  `_pkgdown.yml` keeps those three topic entries as value topics.
+- Tests: all 70 lines converted to `summary(x, what = )`. The supplied-
+  connection assertion stays on `ledgr:::ledgr_backtest_corporate_actions(bt,
+  con)` and the same refusal is asserted through `summary(bt, what =
+  "actions")`. The `summary(` output assertions marked as contracted keep an
+  explicit `print()` (LDG-3428 commit); the two others assert values. The
+  public-name topic (`test-export-and-family-name-shapes.R`) asserts the three
+  names are not exported, as the orchestrator directed.
+- Vignettes: the 15 `.qmd` lines and the two passages that promised an
+  invisible handle are corrected. The committed `.md` renderings were edited on
+  the same lines (code, prose and the printed `Full policy record` pointer)
+  rather than re-rendered; their other printed output predates the new first
+  screen.
+- `dev/`: the shared timing workload now checks completion through
+  `ledgr_run_info()`, which both builds export; `round3/capture.R` records the
+  public call of the build it captures. The round 1 gallery runner, the json
+  probe, the Round 3 overview and Task 4 probes and the two RFC spike scripts
+  are labelled historical. Closed-cut evidence runners are left as they are.

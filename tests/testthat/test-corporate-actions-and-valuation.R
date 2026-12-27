@@ -67,14 +67,14 @@ test_that("held refused facts count as unsupported while unheld facts only count
       corporate_action_policy = policy)
     bt <- ledgr::ledgr_run(exp, run_id = paste0("refused-", strict))
     on.exit(close(bt), add = TRUE)
-    report <- ledgr::ledgr_corporate_action_summary(bt)
+    report <- summary(bt, what = "actions")
     expect_identical(report$corporate_action_fidelity, "unsupported")
     expect_identical(report$refusal_counts, c(basis_unverified = 1L))
     expect_identical(report$sealed_refusal_counts, c(basis_unverified = 2L))
     expect_identical(report$refusal_entitled_quantity, c(basis_unverified = 2))
     expect_identical(report$choice_counts[["unsupported_quantity.refuse"]], 0L)
     if (strict) {
-      expect_identical(ledgr::ledgr_run_completion(bt)$stop_reason, "corporate_action_quantity_refused")
+      expect_identical(summary(bt, what = "completion")$stop_reason, "corporate_action_quantity_refused")
       expect_identical(report$choice_counts[["unsupported_quantity.report_only"]], 0L)
       expect_identical(ledgr::ledgr_run_info(source, bt$run_id)$pulse_count, 2L)
       d <- ledgr::ledgr_results(bt, "diagnostics")
@@ -107,7 +107,7 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
       corporate_action_policy = ledgr::ledgr_corporate_actions_research())
     bt <- ledgr::ledgr_run(exp)
     on.exit(close(bt), add = TRUE)
-    report <- ledgr::ledgr_corporate_action_summary(bt)
+    report <- summary(bt, what = "actions")
     expect_identical(report$unsupported_facts, 1L)
     expect_identical(report$corporate_action_fidelity, "unsupported")
     expect_identical(report$gross_cash_posted, 0)
@@ -119,7 +119,7 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
 
 test_that("absent unheld and represented facts have distinct economic event headlines", {
   absent <- result_backtest(list(A = rep(10, 4)), function(ctx, params) ctx$flat())
-  expect_identical(ledgr::ledgr_corporate_action_summary(absent)$corporate_action_fidelity, "not_supplied")
+  expect_identical(summary(absent, what = "actions")$corporate_action_fidelity, "not_supplied")
   expect_true(any(grepl("Economic events: NOT SUPPLIED", capture.output(print(absent)), fixed = TRUE)))
   fact <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("dividend", "A", 0.5))
   snapshot <- availability_snapshot(list(A = rep(10, 4)), families = list(fact),
@@ -130,7 +130,7 @@ test_that("absent unheld and represented facts have distinct economic event head
       opening = ledgr::ledgr_opening(cash = 100, positions = c(A = qty), cost_basis = c(A = 10)))
     bt <- ledgr::ledgr_run(exp, run_id = paste0("dividend-", qty))
     on.exit(close(bt), add = TRUE)
-    report <- ledgr::ledgr_corporate_action_summary(bt)
+    report <- summary(bt, what = "actions")
     expect_identical(report$corporate_action_fidelity, if (qty == 0) "none" else "modeled")
     expect_identical(report$gross_cash_posted, qty * 0.5)
     expect_true(any(grepl(if (qty == 0) "Economic events: NONE" else "Economic events: MODELED",
@@ -148,7 +148,7 @@ test_that("frozen valuation discloses carried exposure and the worthless endpoin
     valuation_policy = ledgr::ledgr_valuation_stale(1, exhausted = "freeze"))
   bt <- ledgr::ledgr_run(exp)
   on.exit(close(bt), add = TRUE)
-  report <- ledgr::ledgr_valuation_summary(bt)
+  report <- summary(bt, what = "valuation")
   expect_identical(report$valuation_state, "frozen")
   expect_identical(report$stale_instrument_sessions, 1L)
   expect_identical(report$frozen_instrument_sessions, 2L)
@@ -179,7 +179,7 @@ test_that("valuation refusal discloses stopped time and holdings without an assu
     valuation_policy = ledgr::ledgr_valuation_stale(1, exhausted = "refuse"))
   bt <- ledgr::ledgr_run(exp)
   on.exit(close(bt), add = TRUE)
-  report <- ledgr::ledgr_valuation_summary(bt)
+  report <- summary(bt, what = "valuation")
   expect_identical(report$valuation_stop_reason, "valuation_horizon_exhausted")
   expect_identical(report$valuation_stop_ts_utc, as.POSIXct("2020-01-03 16:00:00", tz = "UTC"))
   expect_identical(report$valuation_stop_instruments, "A")
@@ -187,7 +187,7 @@ test_that("valuation refusal discloses stopped time and holdings without an assu
   for (printer in list(print, summary)) {
     expect_false(any(grepl("Valuation: (CURRENT|STALE|FROZEN)", capture.output(printer(bt)))))
   }
-  expect_length(ledgr:::ledgr_result_assumption_warning(report, ledgr::ledgr_corporate_action_summary(bt)), 0L)
+  expect_length(ledgr:::ledgr_result_assumption_warning(report, summary(bt, what = "actions")), 0L)
 })
 
 # LDG-3204: late JSON fields were previously lost by probing only the first
@@ -220,7 +220,7 @@ test_that("terminal fields after a hundred cash events retain non-midnight mark-
   ledger <- ledgr::ledgr_results(bt, "ledger")
   terminal <- ledger[ledger$event_type == "DISPOSITION", ]
   expect_identical(terminal$mark_source_ts_utc, as.POSIXct("2020-01-04 16:00:00", tz = "UTC"))
-  report <- ledgr::ledgr_corporate_action_summary(bt)
+  report <- summary(bt, what = "actions")
   expect_identical(report$terminal_outcomes$assumption_label, "default: assumed worthless")
   expect_identical(unlist(report$terminal_outcomes[1L, c("source", "terminal_event", "matched_label", "choice",
     "assumption")]), c(source = "lifetime_terminal", terminal_event = "bankruptcy", matched_label = "default",
@@ -243,7 +243,7 @@ test_that("cash refusal stops at the effective pulse without posting the dividen
       corporate_action_policy = policy, cost_model = ledgr::ledgr_cost_zero())
     bt <- ledgr::ledgr_run(exp)
     on.exit(close(bt), add = TRUE)
-    completion <- ledgr::ledgr_run_completion(bt)
+    completion <- summary(bt, what = "completion")
     expect_identical(completion$completion_status, "INCOMPLETE")
     expect_identical(completion$stop_reason, "corporate_action_cash_refused")
     expect_identical(completion$affected_instrument_ids, "A")
@@ -270,11 +270,11 @@ test_that("strict unsupported facts with no effective clock only count and never
     corporate_action_policy = ledgr::ledgr_corporate_actions_strict(), cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp)
   on.exit(close(bt), add = TRUE)
-  report <- ledgr::ledgr_corporate_action_summary(bt)
+  report <- summary(bt, what = "actions")
   expect_identical(report$unsupported_facts, 1L)
   expect_identical(report$corporate_action_fidelity, "unsupported")
   expect_identical(report$choice_counts[["unsupported_quantity.refuse"]], 0L)
-  expect_identical(ledgr::ledgr_run_completion(bt)$completion_status, "DONE")
+  expect_identical(summary(bt, what = "completion")$completion_status, "DONE")
   expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 4))
   expect_identical(ledgr::ledgr_results(bt, "ledger")$source, "opening_position")
 })
@@ -289,8 +289,8 @@ test_that("terminal mark refusal prints only STOPPED and assumed terminals warn 
       valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr::ledgr_cost_zero())
     bt <- ledgr::ledgr_run(exp)
     on.exit(close(bt), add = TRUE)
-    report <- ledgr::ledgr_valuation_summary(bt)
-    corporate <- ledgr::ledgr_corporate_action_summary(bt)
+    report <- summary(bt, what = "valuation")
+    corporate <- summary(bt, what = "actions")
     if (missing) {
       expect_identical(report$valuation_stop_reason, "terminal_mark_unavailable")
       expect_identical(report$valuation_stop_ts_utc, as.POSIXct("2020-01-02 16:00:00", tz = "UTC"))
@@ -327,8 +327,8 @@ test_that("clean and settlement-only results do not warn and bar-native output o
       cost_model = ledgr::ledgr_cost_zero())
     bt <- ledgr::ledgr_run(exp)
     on.exit(close(bt), add = TRUE)
-    report <- ledgr::ledgr_valuation_summary(bt)
-    corporate <- ledgr::ledgr_corporate_action_summary(bt)
+    report <- summary(bt, what = "valuation")
+    corporate <- summary(bt, what = "actions")
     expect_identical(report$valuation_state, if (kind == "bar_native") "not_applicable" else "current")
     expect_length(ledgr:::ledgr_result_assumption_warning(report, corporate), 0L)
     for (printer in list(print, summary)) {
@@ -362,9 +362,9 @@ test_that("frozen warnings have no materiality threshold and precede metrics", {
     cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "freeze"))
   bt <- ledgr::ledgr_run(exp)
   on.exit(close(bt), add = TRUE)
-  report <- ledgr::ledgr_valuation_summary(bt)
+  report <- summary(bt, what = "valuation")
   expect_identical(report$frozen_at_end_value, 0.01)
-  warning <- ledgr:::ledgr_result_assumption_warning(report, ledgr::ledgr_corporate_action_summary(bt))
+  warning <- ledgr:::ledgr_result_assumption_warning(report, summary(bt, what = "actions"))
   expect_true(length(warning) > 0L)
   expect_match(paste(warning, collapse = " "), "exhausted|valuation")
   output <- capture.output(summary(bt))
