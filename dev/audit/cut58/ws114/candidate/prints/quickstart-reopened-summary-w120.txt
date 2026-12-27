@@ -3,8 +3,9 @@ Status: DONE
 Window: 2018-01-01 to 2022-10-28 UTC, as requested
 Total Return: 87.65% (requested window)
 Cash refusals (insufficient_cash): 16  See ledgr_results(bt, "diagnostics").
-  First refusal: ledgr_run_explain(bt, "DEMO_08", "2020-04-22")
 Economic events: NOT SUPPLIED - returns may omit distributions
+
+First cash refusal: ledgr_run_explain(bt, "DEMO_08", "2020-04-22")
 
 Performance Metrics:
   Total Return:        87.65%
@@ -52,7 +53,6 @@ Completion Evidence:
   Status:           DONE
   Requested Window: 2018-01-01T00:00:00Z to 2022-10-28T00:00:00Z
   Achieved Window:  2018-01-01T00:00:00Z to 2022-10-28T00:00:00Z
-  Stop Reason:      none
   Last Fully Valued: 2022-10-28T00:00:00Z
   Last Executed:    2022-10-27T00:00:00Z
   Performance:       complete

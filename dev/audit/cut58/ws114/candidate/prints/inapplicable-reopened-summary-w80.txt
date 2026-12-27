@@ -51,7 +51,6 @@ Completion Evidence:
   Status:           DONE
   Requested Window: 2025-01-06T00:00:00Z to 2025-01-08T00:00:00Z
   Achieved Window:  2025-01-06T00:00:00Z to 2025-01-08T00:00:00Z
-  Stop Reason:      none
   Last Fully Valued: 2025-01-08T00:00:00Z
   Last Executed:    2025-01-07T00:00:00Z
   Performance:       complete

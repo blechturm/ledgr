@@ -2,7 +2,7 @@ ledgr Backtest Summary: interrupted
 Status: INCOMPLETE (valuation_horizon_exhausted)
 Window: 2025-01-06 16:00 to 2025-01-08 16:00 UTC; requested to 2025-01-15 16:00
 Total Return: 6.67% (achieved prefix)
-Withheld: annualized_return, volatility, sharpe_ratio (achieved window is shorter than requested)
+Withheld: annualized_return, volatility, sharpe_ratio
 Cash refusals (insufficient_cash): 0
 Economic events: NOT SUPPLIED - returns may omit distributions
 
@@ -50,7 +50,7 @@ Execution Evidence:
   Quantity steps: whole units (default).
 
 Valuation Evidence:
-Valuation: STOPPED - 1 holding without a permissible mark at 2025-01-09T16:00:00Z (AAA); the run is INCOMPLETE (valuation_horizon_exhausted)
+Valuation: STOPPED - 1 holding without a permissible mark at 2025-01-09T16:00:00Z (AAA)
   Universe:                    fixed basket
   Assumption-backed facts:     sessions (knowledge assumed effective)
   Stale-mark horizon:          0 sessions (declared)
@@ -72,7 +72,6 @@ Completion Evidence:
   Status:           INCOMPLETE
   Requested Window: 2025-01-06T16:00:00Z to 2025-01-15T16:00:00Z
   Achieved Window:  2025-01-06T16:00:00Z to 2025-01-08T16:00:00Z
-  Stop Reason:      valuation_horizon_exhausted
   Last Fully Valued: 2025-01-08T16:00:00Z
   Last Executed:    unknown
   Performance:       incomplete

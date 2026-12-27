@@ -43,7 +43,9 @@ name only; a misspelt or abbreviated name is refused as unused.}
 }
 \value{
 With \code{what = "overview"}, a \code{ledgr_backtest_summary} list with
-\code{run_id}; \code{metrics}, the value \code{\link[=ledgr_compute_metrics]{ledgr_compute_metrics()}} returns for the
+\code{run_id}; \code{status}, the run's persisted status as run information
+reports it, which the print shows when completion evidence is
+unavailable; \code{metrics}, the value \code{\link[=ledgr_compute_metrics]{ledgr_compute_metrics()}} returns for the
 same arguments, with its attributes; \code{withheld} and \code{withheld_reason},
 the two metric attributes repeated as fields (\code{character(0)} and
 \code{NA_character_} when nothing is withheld), so subsetting or flattening the
@@ -88,11 +90,14 @@ refusals, so it can succeed where the overview refuses. The overview reads
 every component inside one held connection. \code{\link[=ledgr_compute_metrics]{ledgr_compute_metrics()}} keeps
 its own local evidence boundary.
 
-The print leads with the run and its status, the achieved against the
-requested window, any stop, the total return with its basis, withheld
-metrics, the cash refusal count with an executable \code{\link[=ledgr_run_explain]{ledgr_run_explain()}}
-call for the first refusal, and the economic-event fidelity. The detailed
-sections follow. The standard summary displays:
+The print leads with at most eight lines of at most 80 characters: the run,
+its status with any stop reason, the achieved against the requested window,
+a one-line warning when the result rests on frozen marks or assumed
+terminal outcomes, the total return with its basis, withheld metrics, the
+cash refusal count and the economic-event fidelity. An executable
+\code{\link[=ledgr_run_explain]{ledgr_run_explain()}} call for the first refusal and the warning's details
+follow the lead, then the detailed sections. The stop reason appears once,
+in the status line. The standard summary displays:
 \itemize{
 \item total return: last public equity row divided by the first public equity
 row minus 1;

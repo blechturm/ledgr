@@ -95,8 +95,12 @@ research <- ledgr_experiment(
 )
 research_run <- ledgr_run(research, run_id = "dividend-research")
 summary(research_run)
-#> ledgr Backtest Summary
-#> ======================
+#> ledgr Backtest Summary: dividend-research
+#> Status: DONE
+#> Window: 2020-01-01 16:00 to 2020-01-04 16:00 UTC, as requested
+#> Total Return: 0.00% (requested window)
+#> Cash refusals (insufficient_cash): 0
+#> Economic events: MODELED - configured settlement conventions were exercised
 #>
 #> Performance Metrics:
 #>   Total Return:        0.00%
@@ -116,7 +120,6 @@ summary(research_run)
 #>
 #> Exposure:
 #>   Time in Market:      100.00%
-#>   Cash refusals (insufficient_cash): 0
 #>
 #> Sizing Evidence:
 #>   Decision clock:                    accepted decision mark
@@ -145,14 +148,12 @@ summary(research_run)
 #>   Status:           DONE
 #>   Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
 #>   Achieved Window:  2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
-#>   Stop Reason:      none
 #>   Last Fully Valued: 2020-01-04T16:00:00Z
 #>   Last Executed:    unknown
 #>   Performance:       complete
 #>   Affected IDs:      none recorded
 #>
 #> Corporate-Action Evidence:
-#> Economic events: MODELED - configured settlement conventions were exercised
 #> Price basis: split_adjusted (declared)
 #>   Setting cash_amount:               gross
 #>   Identity cash_amount:              ledgr.corporate_action.cash_amount.gross.v001
@@ -273,5 +274,5 @@ shared_cash_terms[
   you are translating vendor evidence into the canonical fact family.
 - Read `vignette("point-in-time-inputs", package = "ledgr")` to place
   this fact inside the complete sealed data model.
-- Use `summary(bt, what = "actions")` when you need the full policy
-  and settlement report rather than the compact run print shown above.
+- Use `summary(bt, what = "actions")` when you need the full policy and
+  settlement report rather than the compact run print shown above.

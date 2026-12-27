@@ -90,6 +90,7 @@ single_run
 #> ======================
 #>
 #> Run ID:                            quickstart_run
+#> Status:                            DONE
 #> Period:                            2019-01-01 to 2019-06-28
 #> Execution Clock:                   bar_native
 #> Opening Cash:                      $10000.00
@@ -97,13 +98,13 @@ single_run
 #> Total Return:                      0.42%
 #> Max Drawdown:                      -0.50%
 #> Closed Trades:                     12
+#>   Cash refusals (insufficient_cash): 0
+#> Economic events: NOT SUPPLIED - returns may omit distributions
+#> Price basis: UNDECLARED - distribution double counting cannot be ruled out
 #> Sizing coverage (pooled):          N/A
 #> Final actual invested exposure:    0.00%
 #> Sizing intent coverage:            unavailable (raw quantity targets)
 #> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-#>
-#> Economic events: NOT SUPPLIED - returns may omit distributions
-#> Price basis: UNDECLARED - distribution double counting cannot be ruled out
 #>
 #> Use summary(bt) for metrics and evidence
 ```
@@ -139,8 +140,8 @@ sweep |>
 #> # A tibble: 2 x 5
 #>   candidate_id          threshold status total_return sharpe_ratio
 #>   <chr>                     <dbl> <chr>         <dbl>        <dbl>
-#> 1 strategy_7ccbbefd14d1      0.01 DONE        0.00529        1.25
-#> 2 strategy_86be010cf688      0    DONE        0.00418        0.838
+#> 1 strategy_55da2d8bd0c9      0.01 DONE        0.00529        1.25
+#> 2 strategy_9c94a76d8a16      0    DONE        0.00418        0.838
 ```
 
 Each row is one candidate: the `threshold` it ran with, its status and
@@ -158,15 +159,16 @@ candidate <- ledgr_candidate(
 candidate
 #> ledgr_sweep_candidate
 #> =====================
-#> Strategy params:  {"qty":5.0,"threshold":0.01}
+#> Strategy params:  qty=5, threshold=0.01
 #> Feature params:   {}
-#> Candidate ID:     strategy_7ccbbefd14d1
+#> Candidate ID:     strategy_55da2d8bd0c9
 #> Status:           DONE
-#> Execution seed:   603352633
-#> Strategy:         cc83c7e600af
-#> Snapshot hash:    1f315cc620d0849849114d32cb44b042ec567f9512db99ad802c4ac89efe3a43
-#> Feature-set hash: 790156753ee13f87911742cd1a70cfcf05124271e95c0f352b4ca10370601860
+#> Execution seed:   1123079992
+#> Strategy:         033cf0e4ab2e
+#> Snapshot hash:    1fcf398bd5a3cee997cdf0d00037b4e55bb29997c5b14b5e5d91fc8175ccd99b
+#> Feature-set hash: 1b93b8cc633cc3b37e3bf1950dc1712a9069c8e3b73e3802a9a3e15bb6bd4002
 #> Evaluation scope: exploratory
+#> Quantity steps: whole units (default).
 ```
 
 The candidate carries its parameters and the hashes of the inputs it ran
@@ -189,6 +191,7 @@ promoted
 #> ======================
 #>
 #> Run ID:                            quickstart_promoted
+#> Status:                            DONE
 #> Period:                            2019-01-01 to 2019-06-28
 #> Execution Clock:                   bar_native
 #> Opening Cash:                      $10000.00
@@ -196,13 +199,13 @@ promoted
 #> Total Return:                      0.53%
 #> Max Drawdown:                      -0.53%
 #> Closed Trades:                     11
+#>   Cash refusals (insufficient_cash): 0
+#> Economic events: NOT SUPPLIED - returns may omit distributions
+#> Price basis: UNDECLARED - distribution double counting cannot be ruled out
 #> Sizing coverage (pooled):          N/A
 #> Final actual invested exposure:    0.00%
 #> Sizing intent coverage:            unavailable (raw quantity targets)
 #> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-#>
-#> Economic events: NOT SUPPLIED - returns may omit distributions
-#> Price basis: UNDECLARED - distribution double counting cannot be ruled out
 #>
 #> Use summary(bt) for metrics and evidence
 ```

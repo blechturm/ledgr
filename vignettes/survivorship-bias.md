@@ -641,7 +641,8 @@ ledgr_experiment_plan(point_in_time_experiment)
 #> Price basis:  split_adjusted (declared)
 #> Metrics:      US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 #> Opening:      supplied; cash=10000, positions=0
-#> Costs:        supplied; ledgr cost model: zero cost (hash 4011132b5979)
+#> Costs:        supplied; ledgr cost model: zero cost (hash 682084b5d870)
+#> Quantity steps: whole units (default).
 #> Strategy schedule: explicit dates (2)
 #> Universe:     membership
 #> Valuation:    stale-mark horizon 2 sessions (declared)
@@ -788,7 +789,6 @@ run_inventory
 #>
 #> # i 2 runs attempted: 2 done, 0 incomplete, 0 failed.
 #> # i Of the done runs, 1 froze a holding and 0 used an assumed terminal outcome; see valuation_state and assumed_terminal_outcomes.
-#> # i INCOMPLETE metrics describe the achieved prefix only.
 #> # i Full identity and telemetry columns remain available on this tibble.
 #> # i Inspect one run with ledgr_run_info(snapshot, run_id).
 ```
@@ -940,6 +940,7 @@ point_in_time
 #>   Still frozen at end: 1 holding worth 1980 (23.04% of final equity); total return if worthless: -33.87%.
 #>
 #> Run ID:                            pit-universe
+#> Status:                            DONE
 #> Period:                            2020-01-06T21:00:00Z to 2020-01-17T21:00:00Z
 #> Execution Clock:                   declared_sessions
 #> Opening Cash:                      $10000.00
@@ -947,25 +948,25 @@ point_in_time
 #> Total Return:                      -14.07%
 #> Max Drawdown:                      -18.90%
 #> Closed Trades:                     0
+#>   Cash refusals (insufficient_cash): 0
+#> Economic events: NOT SUPPLIED - returns may omit distributions
+#> Price basis: split_adjusted (declared)
+#> Valuation: FROZEN - 1 holding frozen (longest 3 sessions, max 1980 or 23.60% of equity); 1 still frozen at end worth 1980
+#> Point in time: membership rule 'demo_members'; valuation stale-mark horizon 2 sessions (declared)
+#> History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
 #> Sizing coverage (pooled):          99.71%
 #> Final actual invested exposure:    92.39%
 #> Strategy schedule: explicit dates (2)
 #> Decision pulses: 2; scheduled skips: 8
 #> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 #>
-#> Economic events: NOT SUPPLIED - returns may omit distributions
-#> Price basis: split_adjusted (declared)
-#> Valuation: FROZEN - 1 holding frozen (longest 3 sessions, max 1980 or 23.60% of equity); 1 still frozen at end worth 1980
-#> Point in time: membership rule 'demo_members'; valuation stale-mark horizon 2 sessions (declared)
-#> History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
-#>
 #> Use summary(bt) for metrics and evidence
 ```
 
 The warning comes first and has no threshold: a frozen holding worth one
 dollar would trigger it too. The valuation line underneath gives the
-size. `summary(bt, what = "valuation")` returns the same evidence as fields
-you can test:
+size. `summary(bt, what = "valuation")` returns the same evidence as
+fields you can test:
 
 ``` r
 pit_valuation <- summary(point_in_time, what = "valuation")
@@ -1033,10 +1034,10 @@ availability surface. Cash distributions are modelled, as
 > `ledgr_valuation_stale(max_sessions = 1)`, use a new `run_id`, and rerun
 > it. Predict first: does freezing start earlier, later, or on the same
 > session? Then compare `frozen_instrument_sessions` in
-> `summary(bt, what = "valuation")`. Finally add `exhausted = "refuse"` and
-> compare `achieved_end_utc` with the frozen run’s. One fewer permitted
-> stale session moves the boundary. It does not change when `AAA` was
-> delisted.
+> `summary(bt, what = "valuation")`. Finally add `exhausted = "refuse"`
+> and compare `achieved_end_utc` with the frozen run’s. One fewer
+> permitted stale session moves the boundary. It does not change when
+> `AAA` was delisted.
 
 
 ## Telling ledgr What Happened To AAA
@@ -1132,6 +1133,7 @@ written_off
 #>     AAA 2020-01-13: declared: assumed worthless (held_terminal_position["delisted"] = "write_off").
 #>
 #> Run ID:                            pit-terminal-write-off
+#> Status:                            DONE
 #> Period:                            2020-01-06T21:00:00Z to 2020-01-17T21:00:00Z
 #> Execution Clock:                   declared_sessions
 #> Opening Cash:                      $10000.00
@@ -1139,17 +1141,17 @@ written_off
 #> Total Return:                      -33.87%
 #> Max Drawdown:                      -37.80%
 #> Closed Trades:                     0
-#> Sizing coverage (pooled):          99.71%
-#> Final actual invested exposure:    90.11%
-#> Strategy schedule: explicit dates (2)
-#> Decision pulses: 2; scheduled skips: 8
-#> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-#>
+#>   Cash refusals (insufficient_cash): 0
 #> Economic events: MODELED - configured settlement conventions were exercised
 #> Price basis: split_adjusted (declared)
 #> Valuation: STALE - 2 holdings valued at a permitted stale close (longest age 1 session)
 #> Point in time: membership rule 'demo_members'; valuation stale-mark horizon 2 sessions (declared); assumption-backed facts: lifetime (knowledge assumed effective)
 #> History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+#> Sizing coverage (pooled):          99.71%
+#> Final actual invested exposure:    90.11%
+#> Strategy schedule: explicit dates (2)
+#> Decision pulses: 2; scheduled skips: 8
+#> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 #>
 #> Use summary(bt) for metrics and evidence
 ```
@@ -1200,13 +1202,14 @@ bind_rows(lapply(
 )) |>
   select(ts_utc, target_before_risk, execution_outcome, execution_reason,
          resulting_position)
-#> # A tibble: 3 x 5
-#>   ts_utc              target_before_risk execution_outcome execution_reason
-#>   <dttm>                           <dbl> <chr>             <chr>
-#> 1 2020-01-08 21:00:00                 50 no_fill           "execution_bar_missing"
-#> 2 2020-01-09 21:00:00                100 no_action         "no_target_change"
-#> 3 2020-01-10 21:00:00                 50 filled            ""
-#> # i 1 more variable: resulting_position <dbl>
+#> Decision explanation | 3 rows | 5 columns
+#> # A tibble: 3 x 4
+#>   ts_utc              execution_outcome execution_reason        resulting_position
+#>   <dttm>              <chr>             <chr>                                <dbl>
+#> 1 2020-01-08 21:00:00 no_fill           "execution_bar_missing"                100
+#> 2 2020-01-09 21:00:00 no_action         "no_target_change"                     100
+#> 3 2020-01-10 21:00:00 filled            ""                                      50
+#> Use tibble::as_tibble(x) for all rows, intent and reasons.
 ```
 
 This date branch injects three specific requests to demonstrate a

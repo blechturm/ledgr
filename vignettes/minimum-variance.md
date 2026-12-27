@@ -289,6 +289,7 @@ bt
     ======================
 
     Run ID:                            minimum-variance
+    Status:                            DONE
     Period:                            2018-01-01T16:00:00Z to 2020-12-31T16:00:00Z
     Execution Clock:                   declared_sessions
     Opening Cash:                      $100000.00
@@ -296,18 +297,18 @@ bt
     Total Return:                      9.19%
     Max Drawdown:                      -6.68%
     Closed Trades:                     68
+      Cash refusals (insufficient_cash): 0
+    Economic events: NONE - supplied facts did not affect held instruments
+    Price basis: split_adjusted (declared)
+    Valuation: CURRENT - every held mark was a current close
+    Point in time: membership rule 'DEMO_UNIVERSE'; valuation stale-mark horizon 5 sessions (default)
+    History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
     Sizing coverage (pooled):          99.75%
     Final actual invested exposure:    94.77%
     Sizing intent coverage:            unavailable (raw quantity targets)
     Strategy schedule: month start
     Decision pulses: 35; scheduled skips: 748
     Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-
-    Economic events: NONE - supplied facts did not affect held instruments
-    Price basis: split_adjusted (declared)
-    Valuation: CURRENT - every held mark was a current close
-    Point in time: membership rule 'DEMO_UNIVERSE'; valuation stale-mark horizon 5 sessions (default)
-    History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
 
     Use summary(bt) for metrics and evidence
 
@@ -366,9 +367,9 @@ sweep |>
     # A tibble: 3 x 6
       candidate_id          covariance_shrinkage status sharpe_ratio total_return max_drawdown
       <chr>                                <dbl> <chr>         <dbl>        <dbl>        <dbl>
-    1 strategy_201b4ccf363e                 0.25 DONE          0.490       0.0889      -0.0656
-    2 strategy_4780d458cba0                 0.5  DONE          0.505       0.0919      -0.0668
-    3 strategy_ec81a806cec4                 0.75 DONE          0.520       0.0946      -0.0679
+    1 strategy_c2781046784d                 0.25 DONE          0.490       0.0889      -0.0656
+    2 strategy_ea0afca67a79                 0.5  DONE          0.505       0.0919      -0.0668
+    3 strategy_2fc1280a7db8                 0.75 DONE          0.520       0.0946      -0.0679
 
 The compact view puts the changed shrinkage value beside each candidate
 ID and its main outcomes. This is exploration, not validation: choosing

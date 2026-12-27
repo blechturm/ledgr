@@ -13,7 +13,7 @@ Closed Trades:                     0
   Cash refusals (insufficient_cash): 0
 Economic events: NOT SUPPLIED - returns may omit distributions
 Price basis: split_adjusted (declared)
-Valuation: STOPPED - 1 holding without a permissible mark at 2025-01-09T16:00:00Z (AAA); the run is INCOMPLETE (valuation_horizon_exhausted)
+Valuation: STOPPED - 1 holding without a permissible mark at 2025-01-09T16:00:00Z (AAA)
 Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared); assumption-backed facts: sessions (knowledge assumed effective)
 History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
 Sizing coverage (pooled):          N/A

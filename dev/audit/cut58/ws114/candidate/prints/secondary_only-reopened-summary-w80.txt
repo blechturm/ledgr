@@ -70,7 +70,6 @@ Completion Evidence:
   Status:           DONE
   Requested Window: 2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z
   Achieved Window:  2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z
-  Stop Reason:      none
   Last Fully Valued: 2020-01-02T16:00:00Z
   Last Executed:    unknown
   Performance:       complete

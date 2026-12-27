@@ -3573,6 +3573,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   at operation end. Never recover, persist answers or execute callbacks
   during inspection.
 - `summary(bt)` returns a visible `ledgr_backtest_summary` list: `run_id`;
+  `status`, the run's persisted status;
   `metrics`, the `ledgr_compute_metrics()` value for the same arguments
   with its attributes; `withheld` and `withheld_reason`, those attributes
   as fields (`character(0)` and `NA_character_` when nothing is withheld);
@@ -3592,16 +3593,25 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   arguments, a `metrics` value other than `"standard"` (by name or
   position) and a non-`NULL` `metric_context` or `risk_free_rate` on a
   focused read refuse with `ledgr_invalid_args`. Every refusal fires
-  before a connection opens; the forwarded defaults pass.
-- The summary print leads with at most eight lines: the run, its status
-  with any stop reason, the achieved against the requested window, the
-  total return with its basis, withheld metrics, the cash refusal count
-  with its point hint, and the economic-event fidelity; an assumption
-  warning stays before the return. The existing sections follow.
-  `print(bt)` states the status of every run, `DONE` included, and shows
-  the economic-event, valuation and point-in-time headlines above the
-  sizing, schedule and calendar lines. A lead may reorder contracted lines
-  and add to them, never omit or repeat one.
+  before a connection opens; the forwarded defaults pass. A named or
+  otherwise attributed selector reads as its bare string.
+- The summary print leads with at most eight lines of at most 80
+  characters, none blank: the run, its status with any stop reason, the
+  achieved against the requested window, a one-line warning naming the
+  assumptions when the result rests on frozen marks or assumed terminal
+  outcomes, the total return with its basis, withheld metrics, the cash
+  refusal count and the economic-event fidelity. A lead line that would pass
+  80 characters is shortened; its detail stays in its section. The point
+  hint and the warning's details, which name each declaring argument,
+  follow the lead, ahead of the metric sections; the existing sections
+  follow. `print(bt)` states the status of every run, `DONE` included, and
+  shows the economic-event, valuation and point-in-time headlines above the
+  sizing, schedule and calendar lines. In both prints the stop reason
+  appears once, in the status line; the STOPPED valuation headline keeps
+  its stop pulse and holdings. Without completion evidence the status line
+  shows the run's persisted status and says the evidence is unavailable. A
+  lead may reorder contracted lines, shorten them and add to them, never
+  omit or repeat one.
 
 - Results are derived from ledger and equity tables.
 - `print()`, `summary()`, `plot()`, and `tibble::as_tibble()` must not mutate the
@@ -3680,7 +3690,6 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 
 <a id="contract-result-completion-and-valuation"></a>
 ### Completion And Valuation Disclosure
-Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - `summary(bt, what = "completion")$insufficient_cash_count` counts validated
   logical diagnostics for that run with stage `execution`, outcome
   `no_fill` and primary `reason_code` of `insufficient_cash`. Count each
@@ -3751,7 +3760,6 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 
 <a id="contract-result-corporate-actions"></a>
 ### Corporate Actions And Valuation
-Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Public run and summary output labels the four existing fidelity states as
   `Economic events: NOT SUPPLIED`, `NONE`, `MODELED`, or `UNSUPPORTED`.
   This asset-neutral headline does not rename the
@@ -3810,12 +3818,17 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   headline (`CURRENT`, `STALE` or `FROZEN`). A run that stopped `INCOMPLETE`
   because a holding had no permissible mark (`valuation_horizon_exhausted`,
   or `terminal_mark_unavailable` for a known-inactive holding whose terminal
-  choice needs a mark) shows `STOPPED` instead, with the stop pulse, the
-  unvalued holdings and the reason; `summary(bt, what = "valuation")` records them in
+  choice needs a mark) shows `STOPPED` instead, with the stop pulse and the
+  unvalued holdings; the reason appears once, in the print's status line
+  (the focused valuation print, which has none, keeps it in the headline).
+  `summary(bt, what = "valuation")` records them in
   `valuation_stop_reason`, `valuation_stop_ts_utc` and
   `valuation_stop_instruments`. Whenever the run entered frozen
   valuation or used an assumed terminal outcome, they print one warning before
-  any metric that names each assumption and the argument that declared it.
+  any metric that names each assumption and the argument that declared it;
+  the summary's lead carries it as one line naming the assumptions, and the
+  lines naming each declaring argument follow the lead, ahead of the metric
+  sections.
   The warning has no materiality threshold. Refused exhaustion, settlement
   evidence alone and a clean run do not warn, and a bar-native run shows no
   valuation output.
@@ -4424,7 +4437,11 @@ Accepted change pending:
 - Every public `ledgr_` condition class must have both an alias and prose
   description in the condition reference. A newly introduced wholly private
   class uses the `ledgr_internal_` prefix. Code review checks these naming and
-  documentation rules, including dynamic class expressions.
+  documentation rules, including dynamic class expressions. Indexed for
+  result reads: `ledgr_invalid_summary_what` (with `ledgr_invalid_args`),
+  raised before any connection opens by a `summary(bt, what = )` value that
+  is not exactly one of `"overview"`, `"completion"`, `"valuation"`,
+  `"actions"` and `"sizing"`.
 - Availability run, sweep and fold code must not build a per-instrument bar
   list, aligned bar matrices or static bar views beside the causal-history
   substrate, or give a fold stage other than observe-and-settle a substrate

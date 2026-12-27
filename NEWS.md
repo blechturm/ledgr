@@ -58,7 +58,7 @@
   the store. Its first lines give the status, window, return basis, withheld
   metrics, cash refusals with a `ledgr_run_explain()` call for the first
   refusal, and the economic-event fidelity. `print(bt)` states every run's
-  status.
+  status. In both prints the stop reason appears once, in the status line.
 - `summary(bt)` refuses unused arguments that it used to ignore.
 - `summary(bt, what = "sizing")` exposes sizing evidence as a documented
   value. `what = "completion"`, `"valuation"` and `"actions"` read the other

@@ -1,0 +1,8 @@
+"fault","witness","file","tests","failed","errors","red"
+"F1-warning-out-of-lead","test-completion-and-valuation-disclosure.R","R/backtest-results.R",518,1,1,TRUE
+"F1-withheld-unshortened","test-completion-and-valuation-disclosure.R","R/backtest-results.R",526,1,0,TRUE
+"F1-blank-inside-lead","test-completion-and-valuation-disclosure.R","R/backtest-results.R",526,2,0,TRUE
+"F2-print-headline-repeats-reason","test-completion-and-valuation-disclosure.R","R/backtest-results.R",526,1,0,TRUE
+"F2-summary-completion-repeats-reason","test-completion-and-valuation-disclosure.R","R/backtest-results.R",526,1,0,TRUE
+"F3-named-selector-kept","test-result-reads-and-explanations.R","R/backtest-results.R",375,2,0,TRUE
+"F4-status-ignores-run","test-completion-and-valuation-disclosure.R","R/backtest-results.R",526,2,0,TRUE

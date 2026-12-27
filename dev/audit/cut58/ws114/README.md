@@ -76,6 +76,42 @@ local base install or a frozen fixture of that build. The topic tests check
 the same rules with independent expectations (literal values, the producer's
 contracted equality and refusal classes).
 
+## Review round 1
+
+The [close review](../../../../inst/design/ledgr_v0_2_3_spec_packet/ws114_close_review.md)
+returned CHANGES_REQUIRED (F1-F7). Fixes:
+
+- F1: the summary lead is built as at most eight lines of at most 80
+  characters with no blank line. An applicable assumption warning takes one
+  lead line (`WARNING: assumption-backed: ...`) before the return; its detail
+  lines, which name each declaring argument, follow the lead under
+  `Assumption details:`, ahead of the metric sections. The point hint follows
+  the lead. A withheld or window line that would pass 80 characters drops its
+  parenthetical; the sections keep the detail.
+- F2: the stop reason appears once per print, in the status line. The
+  STOPPED valuation headline keeps the stop pulse and holdings, and the
+  summary's Completion Evidence omits its `Stop Reason` line. The focused
+  valuation and completion prints, which have no status line, keep it.
+- F3: `summary(bt, what = )` reads a named or attributed selector as its bare
+  string.
+- F4: the overview value gains `status`, the run's persisted status. Without
+  completion evidence both prints show `<status> (completion evidence
+  unavailable)` and one unavailable cash count with no hint.
+- F5: `contracts.md#contract-verification-store-and-codebase-gates` indexes
+  `ledgr_invalid_summary_what`.
+- F6: the vignette Markdown with backtest prints, and README, were
+  re-rendered (`tools/render-vignettes-gfm.R`, `README.Rmd`), replacing the
+  earlier hand edits.
+- F7: the pending markers on the completion-and-valuation and
+  corporate-action sections are removed (their inspection obligations are
+  delivered); `decisions.md` drops those two rule groups from the
+  inspection row. Other sections keep their markers.
+
+`fault_check.R` plants one fault per strengthened witness in a scratch copy;
+`fault-check-r1.csv` shows every planted fault turns its topic test red.
+`oracle-r1.csv` repeats the oracle on the round 1 tree, with the `status`
+field checked against the base completion status.
+
 ## LDG-3429 retirement
 
 `oracle-ldg3429.csv` repeats the oracle on the retirement commit's tree (525

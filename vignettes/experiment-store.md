@@ -207,7 +207,7 @@ info
     Preflight tier:   tier_1
     Fill Timing:      dense_bar_timestamp
     Timing Version:   N/A
-    Elapsed Sec:      2.630
+    Elapsed Sec:      1.530
 
 `ledgr_run_info()` is the detailed metadata view. It includes compact
 telemetry, status, identity hashes, and reproducibility tier. The hashes
@@ -351,8 +351,12 @@ reopened <- ledgr_run_open(snapshot, "trend_qty_5")
 summary(reopened)
 ```
 
-    ledgr Backtest Summary
-    ======================
+    ledgr Backtest Summary: trend_qty_5
+    Status: DONE
+    Window: 2019-01-01 to 2019-06-28 UTC, as requested
+    Total Return: 0.42% (requested window)
+    Cash refusals (insufficient_cash): 0
+    Economic events: NOT SUPPLIED - returns may omit distributions
 
     Performance Metrics:
       Total Return:        0.42%
@@ -372,7 +376,6 @@ summary(reopened)
 
     Exposure:
       Time in Market:      66.67%
-      Cash refusals (insufficient_cash): 0
 
     Sizing Evidence:
       Decision clock:                    accepted decision mark
@@ -401,14 +404,12 @@ summary(reopened)
       Status:           DONE
       Requested Window: 2019-01-01T00:00:00Z to 2019-06-28T00:00:00Z
       Achieved Window:  2019-01-01T00:00:00Z to 2019-06-28T00:00:00Z
-      Stop Reason:      none
       Last Fully Valued: 2019-06-28T00:00:00Z
       Last Executed:    2019-06-05T00:00:00Z
       Performance:       complete
       Affected IDs:      none recorded
 
     Corporate-Action Evidence:
-    Economic events: NOT SUPPLIED - returns may omit distributions
     Price basis: UNDECLARED - distribution double counting cannot be ruled out
       Full policy record: summary(bt, what = "actions")
 

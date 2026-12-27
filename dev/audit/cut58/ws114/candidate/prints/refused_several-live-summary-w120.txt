@@ -3,8 +3,9 @@ Status: DONE
 Window: 2020-01-01 16:00 to 2020-01-03 16:00 UTC, as requested
 Total Return: 0.00% (requested window)
 Cash refusals (insufficient_cash): 4  See ledgr_results(bt, "diagnostics").
-  First refusal: ledgr_run_explain(bt, "AAA", "2020-01-01 16:00:00")
 Economic events: NOT SUPPLIED - returns may omit distributions
+
+First cash refusal: ledgr_run_explain(bt, "AAA", "2020-01-01 16:00:00")
 
 Performance Metrics:
   Total Return:        0.00%
@@ -71,7 +72,6 @@ Completion Evidence:
   Status:           DONE
   Requested Window: 2020-01-01T16:00:00Z to 2020-01-03T16:00:00Z
   Achieved Window:  2020-01-01T16:00:00Z to 2020-01-03T16:00:00Z
-  Stop Reason:      none
   Last Fully Valued: 2020-01-03T16:00:00Z
   Last Executed:    unknown
   Performance:       complete

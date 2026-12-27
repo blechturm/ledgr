@@ -54,6 +54,7 @@ bt
     ======================
 
     Run ID:                            hello-history
+    Status:                            DONE
     Period:                            2020-01-01T16:00:00Z to 2020-12-31T16:00:00Z
     Execution Clock:                   declared_sessions
     Opening Cash:                      $100000.00
@@ -61,15 +62,15 @@ bt
     Total Return:                      7.54%
     Max Drawdown:                      -6.50%
     Closed Trades:                     369
-    Sizing coverage (pooled):          99.87%
-    Final actual invested exposure:    94.90%
-    Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-
+      Cash refusals (insufficient_cash): 0
     Economic events: NONE - supplied facts did not affect held instruments
     Price basis: split_adjusted (declared)
     Valuation: CURRENT - every held mark was a current close
     Point in time: membership rule 'DEMO_UNIVERSE'; valuation stale-mark horizon 5 sessions (default)
     History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+    Sizing coverage (pooled):          99.87%
+    Final actual invested exposure:    94.90%
+    Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 
     Use summary(bt) for metrics and evidence
 
@@ -173,7 +174,7 @@ returns
 
 
     attr(,"ledgr_history")$snapshot_hash
-    [1] "74f5eac1c51966f513e66f7bb0be20d9c4af366c312809f2cfb5339a28dfb9a5"
+    [1] "d9a2cb2c05d2965e0570612550257064a2f62ae28981a1d7eba5103257ab732c"
 
     attr(,"ledgr_history")$policy_identity
     attr(,"ledgr_history")$policy_identity$policy_schema_version
@@ -734,6 +735,7 @@ estimated
         DEMO_01 2020-01-14: default: last permissible mark (held_terminal_position default "last_permissible", the research default).
 
     Run ID:                            history-estimate
+    Status:                            DONE
     Period:                            2020-01-01T16:00:00Z to 2020-12-31T16:00:00Z
     Execution Clock:                   declared_sessions
     Opening Cash:                      $100000.00
@@ -741,16 +743,17 @@ estimated
     Total Return:                      14.20%
     Max Drawdown:                      -3.81%
     Closed Trades:                     865
-    Sizing coverage (pooled):          99.75%
-    Final actual invested exposure:    94.82%
-    Sizing intent coverage:            unavailable (raw quantity targets)
-    Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-
+      Cash refusals (insufficient_cash): 1  See ledgr_results(bt, "diagnostics").
+        First refusal: ledgr_run_explain(bt, "DEMO_05", "2020-01-08 16:00:00")
     Economic events: MODELED - configured settlement conventions were exercised
     Price basis: split_adjusted (declared)
     Valuation: STALE - 1 holding valued at a permitted stale close (longest age 1 session)
     Point in time: membership rule 'DEMO_UNIVERSE'; valuation stale-mark horizon 5 sessions (default)
     History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+    Sizing coverage (pooled):          99.75%
+    Final actual invested exposure:    94.82%
+    Sizing intent coverage:            unavailable (raw quantity targets)
+    Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 
     Use summary(bt) for metrics and evidence
 
@@ -965,7 +968,7 @@ ledgr_strategy_preflight(peeking)
 
     Tier:    tier_3
     Allowed: FALSE
-    Reason:  Strategy reaches private context internals: $.history, .history. Read the context through its public fields and functions and history through `ledgr_history_frame()`.
+    Reason:  Strategy reaches private context internals: $.history, .history Use public context fields or ledgr_history_frame().
 
 Preflight is not a sandbox. R gives a strategy no private memory, so
 code that deliberately works around the check, for example by reading a

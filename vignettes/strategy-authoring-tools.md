@@ -692,8 +692,12 @@ the run, which the same summary labels separately.
 
 ``` r
 summary(weekly_run)
-#> ledgr Backtest Summary
-#> ======================
+#> ledgr Backtest Summary: v3_weekly
+#> Status: DONE
+#> Window: 2019-01-01 16:00 to 2019-06-28 16:00 UTC, as requested
+#> Total Return: -0.87% (requested window)
+#> Cash refusals (insufficient_cash): 0
+#> Economic events: NOT SUPPLIED - returns may omit distributions
 #>
 #> Strategy schedule: week start
 #> Decision pulses: 25; scheduled skips: 104
@@ -715,7 +719,6 @@ summary(weekly_run)
 #>
 #> Exposure:
 #>   Time in Market:      68.99%
-#>   Cash refusals (insufficient_cash): 0
 #>
 #> Sizing Evidence:
 #>   Decision clock:                    accepted decision mark
@@ -764,14 +767,12 @@ summary(weekly_run)
 #>   Status:           DONE
 #>   Requested Window: 2019-01-01T16:00:00Z to 2019-06-28T16:00:00Z
 #>   Achieved Window:  2019-01-01T16:00:00Z to 2019-06-28T16:00:00Z
-#>   Stop Reason:      none
 #>   Last Fully Valued: 2019-06-28T16:00:00Z
 #>   Last Executed:    2019-06-18T10:00:00Z
 #>   Performance:       complete
 #>   Affected IDs:      none recorded
 #>
 #> Corporate-Action Evidence:
-#> Economic events: NOT SUPPLIED - returns may omit distributions
 #> Price basis: split_adjusted (declared)
 #>   Full policy record: summary(bt, what = "actions")
 ```

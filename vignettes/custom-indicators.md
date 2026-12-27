@@ -175,8 +175,8 @@ must be greater than or equal to `requires_bars`.
 For a three-bar moving average, both are usually `3`. For indicators
 with a longer settling period, `stable_after` can be larger. ledgr
 treats rows before `stable_after` as warmup and exposes them as
-`NA_real_`. `stable_after` is the first eligible row. A ready cell can still be missing, and a recursive
-indicator can still be settling.
+`NA_real_`. `stable_after` is the first eligible row. A ready cell can
+still be missing, and a recursive indicator can still be settling.
 
 Warmup `NA` is expected. After warmup, `NA` says the indicator is
 undefined at that bar: the strategy reads `NA`, and the history evidence
@@ -328,6 +328,7 @@ custom_bt
 #> ======================
 #>
 #> Run ID:                            custom-indicators-run
+#> Status:                            DONE
 #> Period:                            2019-01-01 to 2019-02-28
 #> Execution Clock:                   bar_native
 #> Opening Cash:                      $10000.00
@@ -335,13 +336,13 @@ custom_bt
 #> Total Return:                      0.55%
 #> Max Drawdown:                      -0.65%
 #> Closed Trades:                     11
+#>   Cash refusals (insufficient_cash): 0
+#> Economic events: NOT SUPPLIED - returns may omit distributions
+#> Price basis: UNDECLARED - distribution double counting cannot be ruled out
 #> Sizing coverage (pooled):          N/A
 #> Final actual invested exposure:    6.66%
 #> Sizing intent coverage:            unavailable (raw quantity targets)
 #> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-#>
-#> Economic events: NOT SUPPLIED - returns may omit distributions
-#> Price basis: UNDECLARED - distribution double counting cannot be ruled out
 #>
 #> Use summary(bt) for metrics and evidence
 tibble(

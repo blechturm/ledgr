@@ -223,10 +223,14 @@ ledgr_cash_refusal_hint <- function(completion) {
   sprintf("ledgr_run_explain(bt, %s, \"%s\")", encodeString(id, quote = "\""), time)
 }
 
-ledgr_print_cash_refusals <- function(completion, indent = "  ") {
+ledgr_cash_refusal_line <- function(completion) {
   count <- completion$insufficient_cash_count
-  cat(indent, "Cash refusals (insufficient_cash): ", if (is.na(count)) "unavailable" else count,
-      if (isTRUE(count > 0L)) '  See ledgr_results(bt, "diagnostics").' else "", "\n", sep = "")
+  paste0("Cash refusals (insufficient_cash): ", if (is.na(count)) "unavailable" else count,
+         if (isTRUE(count > 0L)) '  See ledgr_results(bt, "diagnostics").' else "")
+}
+
+ledgr_print_cash_refusals <- function(completion, indent = "  ") {
+  cat(indent, ledgr_cash_refusal_line(completion), "\n", sep = "")
   hint <- ledgr_cash_refusal_hint(completion)
   if (!is.null(hint)) cat(indent, "  First refusal: ", hint, "\n", sep = "")
   invisible(completion)
@@ -266,7 +270,9 @@ ledgr_completion_time_label <- function(x) {
   format(as.POSIXct(x, tz = "UTC"), "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
 }
 
-ledgr_print_completion_info <- function(info, trailing_blank = TRUE) {
+# `stop_reason = FALSE` leaves the stop reason to a status line the caller
+# already printed, so the print states it once.
+ledgr_print_completion_info <- function(info, trailing_blank = TRUE, stop_reason = TRUE) {
   if (!isTRUE(info$completion_evidence_available)) return(invisible(FALSE))
   requested <- paste(
     ledgr_completion_time_label(info$requested_start_utc),
@@ -278,6 +284,7 @@ ledgr_print_completion_info <- function(info, trailing_blank = TRUE) {
     ledgr_completion_time_label(info$achieved_end_utc),
     sep = " to "
   )
+  show_stop <- isTRUE(stop_reason)
   stop_reason <- info$stop_reason
   if (length(stop_reason) != 1L || is.na(stop_reason) || !nzchar(stop_reason)) {
     stop_reason <- "none"
@@ -291,7 +298,7 @@ ledgr_print_completion_info <- function(info, trailing_blank = TRUE) {
   cat("  Status:           ", info$completion_status, "\n", sep = "")
   cat("  Requested Window: ", requested, "\n", sep = "")
   cat("  Achieved Window:  ", achieved, "\n", sep = "")
-  cat("  Stop Reason:      ", stop_reason, "\n", sep = "")
+  if (show_stop) cat("  Stop Reason:      ", stop_reason, "\n", sep = "")
   cat(
     "  Last Fully Valued: ",
     ledgr_completion_time_label(info$last_fully_valued_ts_utc),

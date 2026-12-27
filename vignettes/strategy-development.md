@@ -420,8 +420,12 @@ bt_first <- exp |>
   )
 
 summary(bt_first)
-#> ledgr Backtest Summary
-#> ======================
+#> ledgr Backtest Summary: positive_return_1
+#> Status: DONE
+#> Window: 2019-01-01 to 2019-06-28 UTC, as requested
+#> Total Return: 1.20% (requested window)
+#> Cash refusals (insufficient_cash): 0
+#> Economic events: NOT SUPPLIED - returns may omit distributions
 #>
 #> Performance Metrics:
 #>   Total Return:        1.20%
@@ -463,19 +467,18 @@ summary(bt_first)
 #> Execution Evidence:
 #>   Execution Clock:      bar_native
 #>   Fill Timing:         dense_bar_timestamp
+#>   Quantity steps: whole units (default).
 #>
 #> Completion Evidence:
 #>   Status:           DONE
 #>   Requested Window: 2019-01-01T00:00:00Z to 2019-06-28T00:00:00Z
 #>   Achieved Window:  2019-01-01T00:00:00Z to 2019-06-28T00:00:00Z
-#>   Stop Reason:      none
 #>   Last Fully Valued: 2019-06-28T00:00:00Z
 #>   Last Executed:    2019-06-27T00:00:00Z
 #>   Performance:       complete
 #>   Affected IDs:      none recorded
 #>
 #> Corporate-Action Evidence:
-#> Economic events: NOT SUPPLIED - returns may omit distributions
 #> Price basis: UNDECLARED - distribution double counting cannot be ruled out
 #>   Full policy record: summary(bt, what = "actions")
 ```

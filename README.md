@@ -138,16 +138,21 @@ bt
 #> ======================
 #>
 #> Run ID:                            readme_first_run
+#> Status:                            DONE
 #> Period:                            2019-01-01 to 2019-12-31
+#> Execution Clock:                   bar_native
 #> Opening Cash:                      $10000.00
 #> Final Equity:                      $10344.56
 #> Total Return:                      3.45%
 #> Max Drawdown:                      -1.34%
 #> Closed Trades:                     38
-#> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-#>
+#>   Cash refusals (insufficient_cash): 0
 #> Economic events: NOT SUPPLIED - returns may omit distributions
 #> Price basis: UNDECLARED - distribution double counting cannot be ruled out
+#> Sizing coverage (pooled):          N/A
+#> Final actual invested exposure:    7.67%
+#> Sizing intent coverage:            unavailable (raw quantity targets)
+#> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 #>
 #> Use summary(bt) for metrics and evidence
 ```

@@ -267,7 +267,10 @@ ledgr_valuation_summary_object <- function(fields) {
   structure(fields, class = c("ledgr_valuation_summary", "list"))
 }
 
-ledgr_valuation_headline <- function(summary) {
+# `stop_reason_shown` is the run's stop reason when the caller's print
+# already states it (the backtest prints' status line); the headline then
+# keeps the stop pulse and holdings and does not repeat the reason.
+ledgr_valuation_headline <- function(summary, stop_reason_shown = NULL) {
   state <- summary$valuation_state
   if (identical(state, "not_applicable")) return(NULL)
   plural <- function(n, word) sprintf("%d %s%s", n, word, if (n == 1L) "" else "s")
@@ -278,13 +281,14 @@ ledgr_valuation_headline <- function(summary) {
     ids <- summary$valuation_stop_instruments
     shown <- paste(utils::head(ids, 3L), collapse = ", ")
     if (length(ids) > 3L) shown <- sprintf("%s and %d more", shown, length(ids) - 3L)
-    return(sprintf(
-      "Valuation: STOPPED - %s without a permissible mark at %s (%s); the run is INCOMPLETE (%s)",
+    stopped <- sprintf(
+      "Valuation: STOPPED - %s without a permissible mark at %s (%s)",
       plural(length(ids), "holding"),
       format(summary$valuation_stop_ts_utc, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
-      shown,
-      stop_reason
-    ))
+      shown
+    )
+    if (identical(stop_reason, stop_reason_shown)) return(stopped)
+    return(sprintf("%s; the run is INCOMPLETE (%s)", stopped, stop_reason))
   }
   if (identical(state, "frozen")) {
     detail <- sprintf(
@@ -375,8 +379,8 @@ print.ledgr_valuation_summary <- function(x, ...) {
   invisible(x)
 }
 
-ledgr_print_valuation_summary <- function(summary) {
-  headline <- ledgr_valuation_headline(summary)
+ledgr_print_valuation_summary <- function(summary, stop_reason_shown = NULL) {
+  headline <- ledgr_valuation_headline(summary, stop_reason_shown = stop_reason_shown)
   if (is.null(headline)) return(invisible(summary))
   cat("\nValuation Evidence:\n")
   cat(headline, "\n", sep = "")
@@ -459,6 +463,22 @@ ledgr_result_assumption_warning <- function(valuation, corporate) {
   }
   if (length(lines) == 0L) return(character())
   c("WARNING: this result relies on declared valuation or terminal assumptions.", lines)
+}
+
+# The summary lead's one-line form of the same warning: the assumptions it
+# names, under 80 characters, with the detail lines printed after the lead.
+ledgr_result_assumption_headline <- function(valuation, corporate) {
+  details <- ledgr_result_assumption_details(valuation, corporate)
+  if (length(details) == 0L) return(NULL)
+  outcomes <- corporate$terminal_outcomes
+  assumed <- is.data.frame(outcomes) && any(outcomes$assumption != "evidence")
+  kinds <- c(if (isTRUE(valuation$frozen_instrument_sessions > 0L)) "frozen marks",
+             if (assumed) "assumed terminal outcomes")
+  sprintf("WARNING: assumption-backed: %s; see below.", paste(kinds, collapse = ", "))
+}
+
+ledgr_result_assumption_details <- function(valuation, corporate) {
+  ledgr_result_assumption_warning(valuation, corporate)[-1L]
 }
 
 ledgr_print_result_assumption_warning <- function(valuation, corporate) {

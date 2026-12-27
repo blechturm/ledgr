@@ -183,30 +183,70 @@ test_that("both first screens lead with the run status and show each contracted 
     cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"))
   bt <- ledgr::ledgr_run(exp, run_id = "first-screen")
   on.exit(close(bt), add = TRUE)
+  withr::local_options(width = 80L)
   once <- function(lines, pattern) expect_identical(sum(grepl(pattern, lines, fixed = TRUE)), 1L, label = pattern)
+  # The lead runs from the run line to the economic-event line: at most eight
+  # lines of at most 80 characters, none blank, then a blank line.
+  lead_of <- function(shown) {
+    end <- grep("^Economic events: ", shown)
+    expect_length(end, 1L)
+    expect_match(shown[[1L]], "^ledgr Backtest Summary: ")
+    expect_lte(end, 8L)
+    expect_identical(shown[[end + 1L]], "")
+    lead <- shown[seq_len(end)]
+    expect_false(any(lead == ""))
+    expect_lte(max(nchar(lead)), 80L)
+    lead
+  }
   shown <- capture.output(print(summary(bt)))
-  lead <- shown[seq_len(match("", shown) - 1L)]
-  expect_lte(length(lead), 8L)
+  lead <- lead_of(shown)
   expect_identical(lead[[1L]], "ledgr Backtest Summary: first-screen")
   expect_match(lead[[2L]], "^Status: INCOMPLETE \\(valuation_horizon_exhausted\\)$")
   expect_match(lead[[3L]], "^Window: .* UTC; requested to ")
   for (pattern in c("Total Return: ", "(achieved prefix)", "Withheld: annualized_return, volatility, sharpe_ratio",
-                    "Cash refusals (insufficient_cash): 2", "First refusal: ledgr_run_explain(bt, \"BBB\"",
-                    "Economic events: NOT SUPPLIED")) {
+                    "Cash refusals (insufficient_cash): 2", "Economic events: NOT SUPPLIED")) {
     expect_true(any(grepl(pattern, lead, fixed = TRUE)), label = pattern)
   }
-  # The stop leads the pre-stop mark state; contracted lines appear once.
+  # The point hint follows the lead.
+  expect_match(shown[[length(lead) + 2L]], "^First cash refusal: ledgr_run_explain\\(bt, \"BBB\"")
+  # The stop reason appears once, in the status line, ahead of the pre-stop
+  # mark state; the STOPPED headline keeps its pulse and holdings, and the
+  # other contracted lines appear once.
+  once(shown, "valuation_horizon_exhausted")
   expect_lt(2L, grep("Valuation: STOPPED", shown, fixed = TRUE))
   for (pattern in c("Cash refusals (insufficient_cash)", "Economic events:", "Valuation: STOPPED", "Price basis:",
-                    "Stale-mark horizon:", "History Policy", "Stop Reason:")) {
+                    "Stale-mark horizon:", "History Policy", "2020-01-03T16:00:00Z (AAA)")) {
     once(shown, pattern)
   }
   printed <- capture.output(print(bt))
   expect_identical(sub("^Status:\\s+", "", grep("^Status:", printed, value = TRUE)),
     "INCOMPLETE (valuation_horizon_exhausted)")
-  for (pattern in c("Cash refusals (insufficient_cash)", "Economic events:", "Valuation: STOPPED", "Price basis:")) {
+  once(printed, "valuation_horizon_exhausted")
+  for (pattern in c("Cash refusals (insufficient_cash)", "Economic events:", "Valuation: STOPPED", "Price basis:",
+                    "2020-01-03T16:00:00Z (AAA)")) {
     once(printed, pattern)
   }
+  # A frozen holding written off by assumption: the warning keeps one lead
+  # line before the return, and its details follow the lead.
+  frozen_snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA, NA), CLOCK = rep(1, 5)),
+    families = list(availability_terminal("AAA", day = 4L)))
+  on.exit(ledgr::ledgr_snapshot_close(frozen_snapshot), add = TRUE)
+  frozen <- ledgr::ledgr_run(ledgr::ledgr_experiment(frozen_snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "freeze"), cost_model = ledgr::ledgr_cost_zero()),
+    run_id = "frozen-screen")
+  on.exit(close(frozen), add = TRUE)
+  shown <- capture.output(print(summary(frozen)))
+  lead <- lead_of(shown)
+  warning <- grep("^WARNING: assumption-backed: frozen marks, assumed terminal outcomes", lead)
+  expect_length(warning, 1L)
+  expect_lt(warning, grep("^Total Return: ", lead))
+  details <- grep("^Assumption details:$", shown)
+  expect_identical(details, length(lead) + 2L)
+  expect_match(shown[[details + 1L]], "exhausted = \"freeze\"", fixed = TRUE)
+  expect_true(any(grepl("frozen_terminal_position", shown, fixed = TRUE)))
+  expect_lt(details, min(grep("Metrics", shown, fixed = TRUE)))
+  once(shown, "WARNING")
   # print(bt) states every status, DONE included, and puts the economic-event
   # headline above the sizing, schedule and calendar lines.
   done <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
@@ -214,6 +254,28 @@ test_that("both first screens lead with the run status and show each contracted 
   expect_identical(sub("^Status:\\s+", "", grep("^Status:", printed, value = TRUE)), "DONE")
   headline <- grep("Economic events:", printed, fixed = TRUE)
   expect_lt(headline, min(grep("^(Sizing coverage|Final actual invested exposure|Metric Calendar)", printed)))
+})
+
+test_that("without completion evidence both prints show the recorded status and an unavailable cash count", {
+  snapshot <- availability_snapshot(list(AAA = c(10, 11, 12, 13)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero()), run_id = "unevidenced")
+  on.exit(close(bt), add = TRUE)
+  expect_equal(DBI::dbExecute(ledgr:::get_connection(snapshot),
+    "DELETE FROM run_completion WHERE run_id = 'unevidenced'"), 1)
+  expect_identical(ledgr::ledgr_run_info(snapshot, "unevidenced")$status, "DONE")
+  s <- summary(bt)
+  expect_identical(s$status, "DONE")
+  expect_false(s$completion$completion_evidence_available)
+  for (shown in list(capture.output(print(bt)), capture.output(print(s)))) {
+    expect_identical(sub("^Status:\\s+", "", grep("^Status:", shown, value = TRUE)),
+      "DONE (completion evidence unavailable)")
+    cash <- grep("insufficient_cash", shown, value = TRUE, fixed = TRUE)
+    expect_length(cash, 1L)
+    expect_match(cash, "insufficient_cash): unavailable$")
+    expect_length(grep("ledgr_run_explain(", shown, fixed = TRUE), 0L)
+  }
 })
 
 # LDG-3360: a completed window could hide rejected purchases in every headline.

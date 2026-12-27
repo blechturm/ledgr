@@ -405,6 +405,7 @@ tight_run
 #>   Frozen valuation: 1 holding carried at the last close beyond max_sessions = 1 for 2 instrument-sessions (exhausted = "freeze", the default).
 #>
 #> Run ID:                            tolerance-one
+#> Status:                            DONE
 #> Period:                            2020-01-13T21:00:00Z to 2020-01-24T21:00:00Z
 #> Execution Clock:                   declared_sessions
 #> Opening Cash:                      $100000.00
@@ -413,16 +414,15 @@ tight_run
 #> Max Drawdown:                      0.00%
 #> Closed Trades:                     0
 #>   Cash refusals (insufficient_cash): 0
-#> Sizing coverage (pooled):          N/A
-#> Final actual invested exposure:    1.68%
-#> Sizing intent coverage:            unavailable (raw quantity targets)
-#> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
-#>
 #> Economic events: NOT SUPPLIED - returns may omit distributions
 #> Price basis: split_adjusted (declared)
 #> Valuation: FROZEN - 1 holding frozen (longest 2 sessions, max 530 or 0.53% of equity)
 #> Point in time: fixed basket; valuation stale-mark horizon 1 session (declared); assumption-backed facts: sessions (knowledge assumed effective, generated schedule); trading_status (knowledge assumed effective)
 #> History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+#> Sizing coverage (pooled):          N/A
+#> Final actual invested exposure:    1.68%
+#> Sizing intent coverage:            unavailable (raw quantity targets)
+#> Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
 #>
 #> Use summary(bt) for metrics and evidence
 ```
@@ -510,6 +510,8 @@ as covering the achieved prefix only and withholds the annualized ones:
 summary_lines <- capture.output(summary(refuse_run))
 cat(summary_lines[grepl("prefix|withheld", summary_lines, ignore.case = TRUE)],
     sep = "\n")
+#> Total Return: 0.03% (achieved prefix)
+#> Withheld: annualized_return, volatility, sharpe_ratio
 #> Achieved-Prefix Metrics (2020-01-13T21:00:00Z to 2020-01-16T21:00:00Z):
 #>   Total Return (prefix):    0.03%
 #>   Annualized Return:        withheld (achieved window is shorter than requested)
