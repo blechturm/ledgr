@@ -1,0 +1,60 @@
+ledgr Backtest Summary
+======================
+
+Performance Metrics:
+  Total Return:        87.65%
+  Annualized Return:   13.43%
+  Max Drawdown:        -7.08%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): 6.67%
+  Sharpe Ratio:        1.923
+
+Trade Statistics:
+  Closed Trades:       728
+  Win Rate:            31.73%
+  Avg Trade:           $9.13
+
+Exposure:
+  Time in Market:      98.41%
+  Cash refusals (insufficient_cash): 16  See ledgr_results(bt, "diagnostics").
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 1260
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    98.60% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      bar_native
+  Fill Timing:         dense_bar_timestamp
+  Quantity steps: whole units (default).
+
+Completion Evidence:
+  Status:           DONE
+  Requested Window: 2018-01-01T00:00:00Z to 2022-10-28T00:00:00Z
+  Achieved Window:  2018-01-01T00:00:00Z to 2022-10-28T00:00:00Z
+  Stop Reason:      none
+  Last Fully Valued: 2022-10-28T00:00:00Z
+  Last Executed:    2022-10-27T00:00:00Z
+  Performance:       complete
+  Affected IDs:      none recorded
+
+Corporate-Action Evidence:
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+  Full policy record: ledgr_corporate_action_summary(bt)

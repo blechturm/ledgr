@@ -1,0 +1,24 @@
+ledgr Backtest Results
+======================
+
+Run ID:                            interrupted
+Period:                            2025-01-06T16:00:00Z to 2025-01-08T16:00:00Z
+Execution Clock:                   declared_sessions
+Opening Cash:                      $100.00
+Final Equity:                      $128.00
+Total Return (achieved prefix):    6.67%
+Max Drawdown (achieved prefix):    0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    21.88%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: STOPPED - 1 holding without a permissible mark at 2025-01-09T16:00:00Z (AAA); the run is INCOMPLETE (valuation_horizon_exhausted)
+Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared); assumption-backed facts: sessions (knowledge assumed effective)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+
+Use summary(bt) for metrics and evidence

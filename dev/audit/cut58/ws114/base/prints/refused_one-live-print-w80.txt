@@ -1,0 +1,21 @@
+ledgr Backtest Results
+======================
+
+Run ID:                            refused
+Period:                            2025-01-06 to 2025-01-08
+Execution Clock:                   bar_native
+Opening Cash:                      $100.00
+Final Equity:                      $100.00
+Total Return:                      0.00%
+Max Drawdown:                      0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 1  See ledgr_results(bt, "diagnostics").
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    0.00%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+
+Use summary(bt) for metrics and evidence

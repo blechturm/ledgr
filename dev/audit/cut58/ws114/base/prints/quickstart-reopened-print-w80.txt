@@ -1,0 +1,21 @@
+ledgr Backtest Results
+======================
+
+Run ID:                            quickstart
+Period:                            2018-01-01 to 2022-10-28
+Execution Clock:                   bar_native
+Opening Cash:                      $10000.00
+Final Equity:                      $18764.75
+Total Return:                      87.65%
+Max Drawdown:                      -7.08%
+Closed Trades:                     728
+  Cash refusals (insufficient_cash): 16  See ledgr_results(bt, "diagnostics").
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    98.60%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+
+Use summary(bt) for metrics and evidence

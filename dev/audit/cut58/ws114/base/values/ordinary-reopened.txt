@@ -1,0 +1,163 @@
+## completion
+structure(list(completion_evidence_available = TRUE, completion_status = "DONE", 
+    requested_start_utc = structure(1577894400, class = c("POSIXct", 
+    "POSIXt"), tzone = "UTC"), requested_end_utc = structure(1578153600, class = c("POSIXct", 
+    "POSIXt"), tzone = "UTC"), achieved_start_utc = structure(1577894400, class = c("POSIXct", 
+    "POSIXt"), tzone = "UTC"), achieved_end_utc = structure(1578153600, class = c("POSIXct", 
+    "POSIXt"), tzone = "UTC"), stop_reason = NA_character_, last_fully_valued_ts_utc = structure(1578153600, class = c("POSIXct", 
+    "POSIXt"), tzone = "UTC"), last_executed_ts_utc = structure(1577957400, class = c("POSIXct", 
+    "POSIXt"), tzone = "UTC"), complete_performance = TRUE, affected_instrument_ids = character(0), 
+    affected_exposure = NA_real_, affected_exposure_ts_utc = structure(NA_real_, class = c("POSIXct", 
+    "POSIXt"), tzone = "UTC"), affected_exposure_basis = NA_character_, 
+    insufficient_cash_count = 0L), class = c("ledgr_run_completion", 
+"list"))
+
+## valuation
+structure(list(valuation_state = "current", max_sessions = 5L, 
+    max_sessions_default = TRUE, exhausted = "freeze", stale_instrument_sessions = 0L, 
+    stale_instruments = 0L, longest_stale_age = NA_integer_, 
+    frozen_instrument_sessions = 0L, frozen_instruments = 0L, 
+    longest_freeze_sessions = 0L, max_frozen_gross_value = 0, 
+    max_frozen_equity_weight = 0, frozen_at_end_count = 0L, frozen_at_end_value = 0, 
+    frozen_at_end_weight = 0, total_return = 0.002, total_return_if_frozen_worthless = NA_real_, 
+    valuation_stop_reason = NA_character_, valuation_stop_ts_utc = structure(NA_real_, tzone = "UTC", class = c("POSIXct", 
+    "POSIXt")), valuation_stop_instruments = character(0), universe_kind = "fixed", 
+    universe_id = NA_character_, membership_declared = FALSE, 
+    assumption_backed_families = character(0), assumption_reasons = character(0), 
+    history_policy = structure(list(setting = c("history.price_carry", 
+    "history.output_carry", "history.segment_limit"), label = c("price carry", 
+    "output carry", "segment limit"), value = c("5 sessions", 
+    "off", "4 per fact, at least 16"), default = c(TRUE, TRUE, 
+    TRUE)), row.names = c(NA, -3L), class = c("tbl_df", "tbl", 
+    "data.frame"))), class = c("ledgr_valuation_summary", "list"
+))
+
+## actions
+structure(list(corporate_action_fidelity = "not_supplied", facts_supplied = FALSE, 
+    price_basis = "split_adjusted", price_basis_default = FALSE, 
+    selected_settings = c(cash_amount = "gross", cash_posting = "effective_close", 
+    held_terminal_position = "last_permissible", unsupported_quantity = "report_only", 
+    frozen_terminal_position = "write_off"), selected_identities = c(cash_amount = "ledgr.corporate_action.cash_amount.gross.v001", 
+    cash_posting = "ledgr.corporate_action.cash_posting.effective_close.v001", 
+    held_terminal_position = "ledgr.corporate_action.held_terminal_position.last_permissible.v002", 
+    unsupported_quantity = "ledgr.corporate_action.unsupported_quantity.report_only.v002", 
+    frozen_terminal_position = "ledgr.corporate_action.frozen_terminal_position.write_off.v001"
+    ), terminal_outcomes = structure(list(ts_utc = structure(numeric(0), class = c("POSIXct", 
+    "POSIXt"), tzone = "UTC"), instrument_id = character(0), 
+        source = character(0), source_fact_id = character(0), 
+        terminal_event = character(0), matched_label = character(0), 
+        choice = character(0), basis = character(0), assumption = character(0), 
+        assumption_label = character(0), disposition_policy_id = character(0), 
+        quantity = numeric(0), price = numeric(0), proceeds = numeric(0), 
+        realized_model_pnl = numeric(0), haircut_fraction = numeric(0)), row.names = integer(0), class = c("tbl_df", 
+    "tbl", "data.frame")), choice_counts = c(cash_amount.gross = 0L, 
+    cash_amount.refuse = 0L, cash_posting.effective_close = 0L, 
+    cash_posting.next_open = 0L, cash_posting.refuse = 0L, held_terminal_position.last_permissible = 0L, 
+    held_terminal_position.last_mark = 0L, held_terminal_position.haircut = 0L, 
+    held_terminal_position.write_off = 0L, held_terminal_position.refuse = 0L, 
+    unsupported_quantity.report_only = 0L, unsupported_quantity.refuse = 0L, 
+    frozen_terminal_position.write_off = 0L, frozen_terminal_position.last_mark = 0L, 
+    frozen_terminal_position.refuse = 0L), refusal_counts = structure(integer(0), names = character(0)), 
+    refusal_entitled_quantity = structure(numeric(0), names = character(0)), 
+    sealed_refusal_counts = structure(integer(0), names = character(0)), 
+    late_arrival_count = 0L, affected_marked_exposure = 0, gross_cash_posted = 0, 
+    modeled_terminal_proceeds = 0, positions_disposed = 0L, realized_model_pnl = 0, 
+    unsupported_facts = 0L, omitted_value = structure(list(source_fact_id = character(0), 
+        subtype = character(0), parent_instrument_id = character(0), 
+        recipient_instrument_id = character(0), entitled_parent_quantity = numeric(0), 
+        modeled_cash_credited = numeric(0), estimated_contractual_consideration = numeric(0), 
+        difference = numeric(0), successor_exposure_not_represented = numeric(0), 
+        recipient_mark = numeric(0), valuation_ts_utc = structure(numeric(0), class = c("POSIXct", 
+        "POSIXt"), tzone = "UTC"), estimate_label = character(0), 
+        affected_marked_exposure = numeric(0)), class = "data.frame", row.names = integer(0))), class = c("ledgr_corporate_action_summary", 
+"list"))
+
+## sizing
+list(available = FALSE, decision_clock = "accepted decision mark", 
+    currency = "USD", aggregation = "exposure-weighted across priced sizing rows", 
+    evidenced_decisions = 0L, unavailable_decisions = 4L, no_instruction_decisions = 0L, 
+    raw_intent_unavailable = TRUE, rounded_to_zero_instructions = 0L, 
+    pooled_coverage = NA_real_, minimum_decision_coverage = NA_real_, 
+    last_decision_coverage = NA_real_, requested_value_diagnostic = NA_real_, 
+    post_guard_value_diagnostic = NA_real_, rounded_value_diagnostic = NA_real_, 
+    rounding_difference_diagnostic = NA_real_, final_actual_invested_exposure = 0.0129740518962076, 
+    actual_exposure_clock = "final valued pulse")
+
+## metrics
+structure(list(total_return = 0.002, annualized_return = 0.182738158526442, 
+    volatility = 0.00916057682399601, sharpe_ratio = 18.3302959128324, 
+    max_drawdown = 0, n_trades = 0L, win_rate = NA_real_, avg_trade = NA_real_, 
+    time_in_market = 0.75), metric_context = structure(list(risk_free_rate = structure(list(
+    annual_rate = 0, label = NULL, source = "manual", as_of = NULL), class = "ledgr_risk_free_rate"), 
+    calendar = structure(list(trading_days_per_year = 252, bars_per_day = 1, 
+        bars_per_year = 252, label = "US equity daily (default)", 
+        source = "us_equity"), class = "ledgr_calendar"), benchmark = NULL, 
+    market_factor = NULL, mar = NULL, metric_context_version = 1L), class = "ledgr_metric_context"), metric_kernel = list(
+    metric_context = list(metric_context_version = 1L, risk_free_rate = list(
+        annual_rate = 0, source = "manual"), calendar = list(
+        trading_days_per_year = 252, bars_per_day = 1, bars_per_year = 252, 
+        source = "us_equity", label = "US equity daily (default)")), 
+    metric_context_hash = "1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40", 
+    metric_context_version = 1L, bars_per_year = 252, rf_period_return = 0, 
+    calendar = list(trading_days_per_year = 252, bars_per_day = 1, 
+        bars_per_year = 252, source = "us_equity", label = "US equity daily (default)")), class = c("ledgr_metrics", 
+"list"))
+
+## metrics_context
+structure(list(total_return = 0.002, annualized_return = 0.182738158526442, 
+    volatility = 0.00916057682399601, sharpe_ratio = 14.0484950855469, 
+    max_drawdown = 0, n_trades = 0L, win_rate = NA_real_, avg_trade = NA_real_, 
+    time_in_market = 0.75), metric_context = structure(list(risk_free_rate = structure(list(
+    annual_rate = 0.04, label = NULL, source = "manual", as_of = NULL), class = "ledgr_risk_free_rate"), 
+    calendar = structure(list(trading_days_per_year = 252, bars_per_day = 1, 
+        bars_per_year = 252, label = "US equity daily (default)", 
+        source = "us_equity"), class = "ledgr_calendar"), benchmark = NULL, 
+    market_factor = NULL, mar = NULL, metric_context_version = 1L), class = "ledgr_metric_context"), metric_kernel = list(
+    metric_context = list(metric_context_version = 1L, risk_free_rate = list(
+        annual_rate = 0.04, source = "manual"), calendar = list(
+        trading_days_per_year = 252, bars_per_day = 1, bars_per_year = 252, 
+        source = "us_equity", label = "US equity daily (default)")), 
+    metric_context_hash = "0dca1e29aa5ed999902d0aedc3e967230ee1e9300849111e01b544ba13f24cb0", 
+    metric_context_version = 1L, bars_per_year = 252, rf_period_return = 0.000155649862791263, 
+    calendar = list(trading_days_per_year = 252, bars_per_day = 1, 
+        bars_per_year = 252, source = "us_equity", label = "US equity daily (default)")), class = c("ledgr_metrics", 
+"list"))
+
+## metrics_rate
+structure(list(total_return = 0.002, annualized_return = 0.182738158526442, 
+    volatility = 0.00916057682399601, sharpe_ratio = 15.1033663805296, 
+    max_drawdown = 0, n_trades = 0L, win_rate = NA_real_, avg_trade = NA_real_, 
+    time_in_market = 0.75), metric_context = structure(list(risk_free_rate = structure(list(
+    annual_rate = 0.03, label = NULL, source = "manual", as_of = NULL), class = "ledgr_risk_free_rate"), 
+    calendar = structure(list(trading_days_per_year = 252, bars_per_day = 1, 
+        bars_per_year = 252, label = "US equity daily (default)", 
+        source = "us_equity"), class = "ledgr_calendar"), benchmark = NULL, 
+    market_factor = NULL, mar = NULL, metric_context_version = 1L), class = "ledgr_metric_context"), metric_kernel = list(
+    metric_context = list(metric_context_version = 1L, risk_free_rate = list(
+        annual_rate = 0.03, source = "manual"), calendar = list(
+        trading_days_per_year = 252, bars_per_day = 1, bars_per_year = 252, 
+        source = "us_equity", label = "US equity daily (default)")), 
+    metric_context_hash = "b80f70641e83b224447b91fd6507cf92ac4976ea319b72d59663c0f4b2a1de2b", 
+    metric_context_version = 1L, bars_per_year = 252, rf_period_return = 0.000117303713834449, 
+    calendar = list(trading_days_per_year = 252, bars_per_day = 1, 
+        bars_per_year = 252, source = "us_equity", label = "US equity daily (default)")), class = c("ledgr_metrics", 
+"list"))
+
+## schedule
+NULL
+
+## warmup
+structure(list(feature_id = character(0), instrument_id = character(0), 
+    required_bars = integer(0), stable_after = integer(0), available_bars = integer(0)), row.names = integer(0), class = c("ledgr_warmup_diagnostics", 
+"tbl_df", "tbl", "data.frame"))
+
+## execution_timing
+list(execution_clock = "declared_sessions", execution_timing_version = 2L, 
+    execution_timing_convention = "availability_open_v2", execution_timing_source = "recorded_config")
+
+## quantity_step
+NULL
+
+## off_session_bars
+0L
+
