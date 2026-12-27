@@ -6,23 +6,23 @@ evidence <- function(b) {
        ledger=as.data.frame(ledgr_results(b,"ledger")),
        diagnostics=as.data.frame(ledgr_results(b,"diagnostics")))
 }
-copied <- function(path, live, change=NULL) {
+copied <- function(path, live, change=NULL, explore=FALSE) {
   copy <- tempfile(fileext=".duckdb")
   stopifnot(file.copy(path,copy))
   s <- ledgr_snapshot_open(copy,verify=TRUE)
   on.exit(ledgr_snapshot_close(s))
   con <- ledgr:::get_connection(s)
-  if (!is.null(change)) DBI::dbExecute(con,change)
+  for (sql in change) DBI::dbExecute(con,sql)
   rows <- function() lapply(c("runs","run_completion","ledger_events","equity_curve","run_diagnostics"),
     function(tab) DBI::dbGetQuery(con,paste("SELECT * FROM",tab,"ORDER BY ALL")))
   before <- rows()
   b <- tryCatch(ledgr_run_open(s,"div"),error=identity)
   if (!inherits(b,"error")) {
     on.exit(close(b),add=TRUE,after=FALSE)
-    stopifnot(identical(evidence(b),live))
+    if (!explore) stopifnot(identical(evidence(b),live))
   }
   stopifnot(identical(rows(),before))
-  if (!is.null(change)) stopifnot(inherits(b,"ledgr_run_terminal_evidence_invalid") ||
+  if (!is.null(change) && !explore) stopifnot(inherits(b,"ledgr_run_terminal_evidence_invalid") ||
                                    inherits(b,"ledgr_diagnostic_corrupt"))
   class(b)[1]
 }
@@ -54,6 +54,15 @@ dividend <- function(declared,day) {
   result <- copied(s$db_path,live)
   cat(if (declared) "sessions" else "bars",day,live$completion$stop_reason,
       nrow(live$equity),"valuations, copied open",result,"\n")
+  if (declared && day == 1) {
+    # Two distinct injected corruptions on isolated copies, outside the proposed repair.
+    cat("execution after stop", copied(s$db_path,live,
+      "UPDATE run_completion SET last_executed_ts_utc=intended_end_utc", explore=TRUE),"\n")
+    cat("unknown matching reason", copied(s$db_path,live,c(
+      "UPDATE run_completion SET stop_reason='not_a_stop'",
+      "UPDATE run_diagnostics SET reason_code='not_a_stop', reasons='not_a_stop' WHERE outcome='stopped'"),
+      explore=TRUE),"\n")
+  }
   if (day == 3) {
     for (sql in c("DELETE FROM equity_curve WHERE ts_utc = (SELECT min(ts_utc) FROM equity_curve)",
         "UPDATE run_completion SET achieved_end_utc = intended_end_utc",
