@@ -28450,6 +28450,11 @@ tickets:
         lost 57 ms. The maintainer kept WS113 open for a
         [focused optimization plan](ws113_optimization.md). No waiver or retry.
       - >-
+        The maintainer authorized the setup correction and separate
+        [component profiles](../../../dev/bench/cut57/README.md#ws113-focused-diagnostics).
+        [Patch review](ws113_optimization.md#setup-review) passed. Keep the
+        original misses open. No change to rule 6 or the timing protocol.
+      - >-
         [Growth and construction](../../../dev/bench/cut57/README.md#growth-and-construction)
         cover all three exponents and the separate one-thread losses.
         [H1](../../../dev/bench/cut57/README.md#h1-revision-3) passed all five limits.

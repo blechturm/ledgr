@@ -1,16 +1,18 @@
 # WS113 · Cold snapshot verification
 
-Role: record, proposed optimization work.
-Status: draft, no implementation authority.
+Role: record, focused optimization and component diagnostics.
+Status: accepted for setup only. WS113 and both tickets remain open.
 Authority: [LDG-3425 and LDG-3426](tickets.yml), [snapshot gates](../contracts.md#contract-verification-terminal-and-snapshot-gates).
 
-The maintainer chose to keep WS113 open and plan a focused optimization
-before any retry. Neither a waiver nor a new measurement is authorized.
+The maintainer authorized the metadata and connection changes in items
+1–2 and separate profiling of Sharadar and large facts in items 3–4.
+[Component evidence](../../../dev/bench/cut57/README.md#ws113-focused-diagnostics)
+is descriptive. No timing gate retry, waiver or push.
 Keep [both original windows](../../../dev/bench/cut57/README.md#installed-snapshot-comparison),
 including the noisy A/A, and [all eleven slower one-thread growth points](../../../dev/bench/cut57/README.md#growth-and-construction).
 Passing the exponent proves scaling only. WS9b retains transport.
 
-## What to try
+## Original investigation plan
 
 Use the same installed inputs for component probes outside the timing
 runner. Compare one change at a time with the current rule 6 implementation.
@@ -79,3 +81,37 @@ A component result cannot substitute for an installed gate.
   to both builds with updated pins. Requalify affected surfaces including
   H1 if touched. Repeat independent close review before retiring the
   boundary or starting WS11a presentation.
+
+## Setup review
+
+Type 1, focused on items 1–2. Codex drafted the brief and accepted the
+framing under delegated intermediate review. Fable reached its limit.
+A fresh Claude Code Opus 5.6 session at high effort inspected public
+source, tests and contracts with read-only tools. Verdict PASS. The
+reviewer did not run code or certify performance. No design escalation.
+
+- F1. Exercise empty notes under attachment as well as populated notes.
+  Added matching and damaged external stores alongside main and TEMP
+  decoys. Check the correct empty result and refusal on a missing node.
+- F2. Added a damaged CREATED sibling. Selecting the SEALED snapshot
+  explicitly still works. Implicit selection checks every sibling.
+- F3. Recorded the scope authorized after the original proposal here
+  and in LDG-3425. The previous miss and no-retry decision stand.
+
+Windows installed R 4.6.1 and DuckDB 2.0.1 passed eleven distinct debug-on
+topics across two runs, including the extended native evidence topic.
+Rechecked snapshot identity, native evidence and open/trust on Windows
+DuckDB 2.0.0 and Ubuntu R 4.6.0 with 2.0.1. All three installations passed
+35 independent digest pins, five ID prefixes and the thread controls.
+Windows debug off/on matched 63 outputs across 12 workloads. The earlier
+full checks belong to the initial candidate. Requalify the final build.
+
+The seven optimization shapes are unchanged on growing collections.
+Select recorded columns only. Prove the empty owner in one bound statement
+without transferring its payload. The sibling loop is over snapshot
+headers as in listing. Instrument verification retains bounded fetches,
+vector rounding and indexed digest writes. A single block exhausts and
+clears the cursor before registering a temporary relation on the source.
+Multiple blocks keep the private encoder. No new cache, format, dependency,
+identity or strategy change. Keep the mixed-store allocation and reader
+investigation in item 3 open alongside the remaining cost work.

@@ -225,7 +225,7 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
 }
 
 ledgr_snapshot_metadata_for_seal <- function(con, snapshot_id) {
-  metadata <- ledgr_metadata_read(con, ledgr_snapshot_read_header(con, snapshot_id, with_counts = TRUE))
+  metadata <- ledgr_metadata_read(con, ledgr_snapshot_metadata_rows(con, snapshot_id))
 
   bar_stats <- DBI::dbGetQuery(
     con,

@@ -567,4 +567,110 @@ measured setup cost. Observation checks group columns and keys in one pass. Hash
 through an environment. Bounded fetch loops retain the memory cap.
 Only the public original-record reader assembles requested lists.
 Dev-only old-format comparisons run on the separate baseline install.
-No fold branch or product code added by WS113.
+No fold branch or product code added in the initial WS113 qualification.
+
+## WS113 focused diagnostics
+
+The maintainer authorized a setup correction and separate component
+profiles. See the [scope and review](../../../inst/design/ledgr_v0_2_3_spec_packet/ws113_optimization.md).
+No release timing, growth or H1 retry. Keep the original misses. These
+are single-process observations per cell on Windows R 4.6.1 and DuckDB
+2.0.1. Host activity, first use, allocation and cache state can move
+them. No paired inference, no exclusions and no prediction of a pass.
+
+### Setup on held connections
+
+[Component runner](profile-open.R) and [all observations](evidence/focus-components.csv).
+Use a fresh Rscript with the retained inputs CSV, fixture, threads
+(`default` or `1`) and output CSV. Repeat separately with installed base
+`be7c1d87`, initial `e9b46a70` and the setup patch on `f8afea4a`.
+Each reads its own immutable file on a held connection, checks the root
+on every iteration and times installed components through process-local
+wrappers. The focused run also checks the report against the handle
+metadata. Six calls for each tiny fixture and four for each large one.
+Nested timings include children. The table shows first calls in ms at
+default threads, initial rule 6 → focused rule 6.
+
+| Fixture | Handle record | Of which metadata | Instrument section | Of which private connection before |
+| --- | ---: | ---: | ---: | ---: |
+| Tiny bars | 67.9 → 24.2 | 33.2 → 9.3 | 32.1 → 10.9 | 22.1 |
+| Tiny facts | 99.9 → 23.3 | 54.2 → 10.5 | 27.0 → 11.5 | 19.1 |
+| Sharadar | 61.3 → 27.2 | 33.4 → 12.5 | 39.5 → 9.4 | 26.0 |
+| Large facts | 114.7 → 28.0 | 60.7 → 13.6 | 32.1 → 10.2 | 21.0 |
+
+The private connection was absent on all four focused inputs. These
+cases have empty user notes. Populated notes retain the general reader.
+The header and decoder changed together. There is no separate build
+estimating their individual effects. The first call is not a steady
+state estimate. For example, on one thread the first tiny-facts record
+fell only 50.1 → 41.3 ms, with six-call medians 46.2 → 18.3 ms.
+Default tiny bars still spent a median 13.7 ms in validation and counts
+versus 5.8 on rule 5. Nothing here resolves the original A/A noise.
+
+### Sharadar
+
+[Isolation runner](profile-sharadar.R) takes the same inputs CSV, thread
+setting and output CSV under base then focus. [Four observations per component](evidence/focus-sharadar.csv).
+Reverse component order on alternate calls. Compare each isolated small
+section digest with the installed fused result. Only the bar section
+exceeds 400k rows. Its batch clock includes planning. Isolated SQL calls
+include their own overhead and cannot be summed to infer a fused clock.
+
+- The focused 5,481,906-bar section took a median 4,043 ms default and
+  5,760 ms single-threaded, including 31 and 117 ms planning. The old
+  report's bar grouping alone took 6.6 and 15.7 ms on the focused store.
+- The full count and validation query took 34.8 and 180.9 ms versus
+  11.8 and 12.3 on base. Isolating bars, counting alone took 4.5 and
+  9.1 ms. Including both time and numeric checks took 17.0 and 131.1 ms.
+  Numeric checks alone with count took 13.7 and 114.2 ms. Rule 5 checked
+  values inside encoding. The difference in counts alone overstates
+  the net penalty of moving those checks.
+- Membership (290,811 rows) was the largest isolated evidence cost,
+  336 / 1,019 ms versus 319 / 880 on base. Actions (57,593 rows) took
+  213 / 352 versus 193 / 391. Directly compare moving bar checks into
+  ordered encoding next, preserving timestamp/number refusals and their
+  precedence. Measure membership independently before changing it.
+
+### Lifetime width
+
+[Width runner](profile-width.R), [all timings and digests](evidence/focus-width.csv)
+and [physical plans](evidence/focus-plans.csv). Use one fresh process per
+schema, shape, physical order, batch and row count in the CSV. Arguments
+are shape, order, batch, n and output prefix. Three calls to the installed
+batched section helper, one thread, in-memory synthetic inputs. Peak is
+the Windows process high-water mark including construction through the
+third call, before EXPLAIN ANALYZE. The plan covers the first range.
+The single-block control also uses the batched helper to isolate width.
+All 69 digests agree within each schema, shape and row count across
+orders and batch sizes. No cross-version digest equality is expected.
+
+Repeat constant timestamps with distinct IDs to isolate width. This is
+a projection control, not a sealable lifetime history. Sparse has no
+civil or provenance values. Matched carries three civil dates, source
+and knowledge in both formats using the old helpers for base. Wide
+fills the remaining native slots as a stress case with no base claim.
+Medians in seconds and process peak in MiB for 800k rows, 400k batches.
+
+| Shape and order | Base seconds / MiB | Focus seconds / MiB |
+| --- | ---: | ---: |
+| Sparse, key | 0.675 / 475 | 1.103 / 707 |
+| Sparse, interleaved | 0.730 / 475 | 1.267 / 708 |
+| Matched, key | 1.306 / 920 | 1.311 / 755 |
+| Matched, interleaved | 1.398 / 924 | 1.381 / 750 |
+| Wide, key | — | 1.791 / 966 |
+| Wide, interleaved | — | 1.862 / 964 |
+
+The original retained large-fact section still costs 1,193 versus
+692 ms default and 1,941 versus 997 ms on one thread (focused versus
+base medians). Its payloads differ. Equal sparse projections confirm
+a substantial width cost. With populated evidence the gap largely
+disappeared in these controls. The matched key-order window produced
+127.3 versus 48.9 MiB of intermediate data. Operator bytes are not peak
+memory. The ordered aggregate and final encoding also matter.
+
+For matched native key order, 400k → 200k → 100k reduced peak
+755 → 556 → 447 MiB and increased time 1.311 → 1.536 → 1.873 s.
+Every tested 100k case was slower. Keep the 400k default. Next probe
+numbering only keys before fetching the wide payload, with exact block
+comparisons and both physical orders. Do not elide nulls, change the
+grammar or alter a gate on these observations.

@@ -1,5 +1,5 @@
-# Rule 6 admission uses the same typed sort keys as verification. Register
-# R frames only on a private, process-local connection, never a user's store.
+# Admission uses a private, process-local connection. Verification can
+# register a bounded block on the source once its cursor has closed.
 .ledgr_admission <- new.env(parent = emptyenv())
 
 ledgr_admission_connection <- function() {
@@ -70,7 +70,7 @@ ledgr_instrument_section <- function(con, source, id, n, fetch) {
       "FROM", source$relation[[table]], "WHERE", ledgr_r5_snapshot_filter,
       "ORDER BY system.main.encode(instrument_id) ASC NULLS LAST")
     result <- DBI::dbSendQuery(con, sql, params = list(id))
-    on.exit(DBI::dbClearResult(result))
+    on.exit(if (!is.null(result)) DBI::dbClearResult(result))
     previous <- NULL
     for (i in seq_along(digests)) {
       size <- min(ledgr_snapshot_hash_block_rows, n - (i - 1) * ledgr_snapshot_hash_block_rows)
@@ -96,11 +96,19 @@ ledgr_instrument_section <- function(con, source, id, n, fetch) {
         value[!is.na(value) & value == 0] <- 0
         block[[key]] <- value
       }
-      # A separate connection avoids invalidating the caller's streaming result.
+      # A query on the same connection invalidates a streaming result.
+      # Prove exhaustion before encoding the final block. A single block
+      # then needs no private engine, even with a small fetch size.
+      if (i == length(digests)) {
+        if (nrow(DBI::dbFetch(result, n = 1L))) ledgr_snapshot_hash_order_abort("Unexpected instrument row.")
+        DBI::dbClearResult(result)
+        result <- NULL
+      }
+      encoder <- if (length(digests) == 1L) con else ledgr_admission_connection()
       digests[i] <- ledgr_native_query(block, ledgr_r5_block_sql(table, ledgr_r5_row(fields),
-        "system.main.encode(instrument_id) ASC NULLS LAST", "@input", (i - 1) * ledgr_snapshot_hash_block_rows))$digest
+        "system.main.encode(instrument_id) ASC NULLS LAST", "@input", (i - 1) * ledgr_snapshot_hash_block_rows),
+        encoder)$digest
     }
-    if (nrow(DBI::dbFetch(result, n = 1L))) ledgr_snapshot_hash_order_abort("Unexpected instrument row.")
   }
   ledgr_section_finish(table, n, digests)
 }

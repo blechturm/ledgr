@@ -119,15 +119,7 @@ ledgr_snapshot_list <- function(con, status = NULL) {
     ))
   }
 
-  df$created_at_utc <- vapply(df$created_at_utc, ledgr_normalize_ts_utc, character(1))
-  df$sealed_at_utc <- vapply(
-    df$sealed_at_utc,
-    function(x) {
-      if (is.null(x) || (is.atomic(x) && length(x) == 1 && is.na(x))) return(NA_character_)
-      ledgr_normalize_ts_utc(x)
-    },
-    character(1)
-  )
+  df <- ledgr_snapshot_header_times(df)
   df$bar_count <- as.integer(df$bar_count)
   df$instrument_count <- as.integer(df$instrument_count)
 
@@ -199,34 +191,8 @@ ledgr_snapshot_open <- function(db_path, snapshot_id = NULL, verify = FALSE) {
     con <- opened$con
     on.exit(ledgr_run_store_close(opened), add = TRUE)
   }
-  if (is.null(snapshot_id)) {
-    snapshots <- ledgr_snapshot_list(con)
-    sealed <- snapshots[snapshots$status == "SEALED", , drop = FALSE]
-    if (nrow(sealed) == 1L) {
-      snapshot_id <- sealed$snapshot_id[[1]]
-    } else if (nrow(sealed) == 0L) {
-      rlang::abort(
-        "No SEALED snapshots found in this DuckDB file. Use ledgr_snapshot_list(db_path) to inspect available snapshots.",
-        class = "ledgr_snapshot_not_found"
-      )
-    } else {
-      rlang::abort(
-        "Multiple SEALED snapshots found. Supply `snapshot_id`; inspect candidates with ledgr_snapshot_list(db_path).",
-        class = "ledgr_snapshot_id_required"
-      )
-    }
-  }
-  if (!is.character(snapshot_id) || length(snapshot_id) != 1 || is.na(snapshot_id) || !nzchar(snapshot_id)) {
-    rlang::abort("`snapshot_id` must be NULL or a non-empty character scalar.", class = "ledgr_invalid_args")
-  }
-
-  info <- ledgr_snapshot_info(con, snapshot_id)
-  if (!identical(info$status[[1]], "SEALED")) {
-    rlang::abort(
-      sprintf("Snapshot '%s' must be SEALED to load; current status is %s.", snapshot_id, info$status[[1]]),
-      class = "LEDGR_SNAPSHOT_NOT_SEALED"
-    )
-  }
+  record <- ledgr_snapshot_open_record(con, snapshot_id)
+  snapshot_id <- record$snapshot_id
 
   if (isTRUE(verify)) {
     ledgr_snapshot_ensure_verified(
@@ -238,8 +204,45 @@ ledgr_snapshot_open <- function(db_path, snapshot_id = NULL, verify = FALSE) {
     )
   }
 
-  metadata <- info$metadata[[1L]]
-
-  new_ledgr_snapshot(db_path = db_path, snapshot_id = snapshot_id, metadata = metadata)
+  new_ledgr_snapshot(db_path = db_path, snapshot_id = snapshot_id, metadata = record$metadata)
 }
 
+# Opening a handle needs recorded metadata, never a live inventory. Keep
+# implicit selection as strict as listing, including unsealed siblings.
+ledgr_snapshot_open_record <- function(con, snapshot_id) {
+  if (!is.null(snapshot_id) &&
+      (!is.character(snapshot_id) || length(snapshot_id) != 1L || is.na(snapshot_id) || !nzchar(snapshot_id))) {
+    rlang::abort("`snapshot_id` must be NULL or a non-empty character scalar.", class = "ledgr_invalid_args")
+  }
+  rows <- ledgr_snapshot_metadata_rows(con, snapshot_id)
+  rows <- ledgr_snapshot_header_times(rows)
+  metadata <- lapply(seq_len(nrow(rows)), function(i) ledgr_metadata_read(con, rows[i, , drop = FALSE]))
+  if (is.null(snapshot_id)) {
+    selected <- which(rows$status == "SEALED")
+    if (length(selected) == 1L) {
+      snapshot_id <- rows$snapshot_id[[selected]]
+      if (is.na(snapshot_id) || !nzchar(snapshot_id)) {
+        rlang::abort("`snapshot_id` must be NULL or a non-empty character scalar.", class = "ledgr_invalid_args")
+      }
+    } else if (length(selected) == 0L) {
+      rlang::abort(
+        "No SEALED snapshots found in this DuckDB file. Use ledgr_snapshot_list(db_path) to inspect available snapshots.",
+        class = "ledgr_snapshot_not_found"
+      )
+    } else {
+      rlang::abort(
+        "Multiple SEALED snapshots found. Supply `snapshot_id`; inspect candidates with ledgr_snapshot_list(db_path).",
+        class = "ledgr_snapshot_id_required"
+      )
+    }
+  } else {
+    selected <- 1L
+    if (!identical(rows$status[[1L]], "SEALED")) {
+      rlang::abort(
+        sprintf("Snapshot '%s' must be SEALED to load; current status is %s.", snapshot_id, rows$status[[1L]]),
+        class = "LEDGR_SNAPSHOT_NOT_SEALED"
+      )
+    }
+  }
+  list(snapshot_id = snapshot_id, metadata = metadata[[selected]])
+}

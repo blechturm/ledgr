@@ -123,12 +123,72 @@ test_that("recorded metadata has a separate owner, typed absence and no effect o
   })
 })
 
+test_that("opening verifies even empty notes and keeps recorded counts independent", {
+  built <- direct_snapshot(instrument_rows("AAA"), constant_bars(list(AAA = 1:3)),
+                           meta = list(n_bars = 999L))
+  id <- built$snapshot_id
+  for (key in list(NULL, id)) {
+    handle <- ledgr::ledgr_snapshot_open(built$path, key, verify = TRUE)
+    expect_identical(handle$metadata$n_bars, 999L)
+    expect_identical(handle$metadata, ledgr::ledgr_snapshot_info(handle)$metadata[[1L]])
+    ledgr::ledgr_snapshot_close(handle)
+  }
+  with_store(built$path, function(con) {
+    release <- ledgr:::ledgr_store_register(built$path, con)
+    on.exit(release())
+    damage <- function(sql) {
+      DBI::dbBegin(con)
+      on.exit(DBI::dbRollback(con))
+      DBI::dbExecute(con, sql)
+      expect_error(ledgr::ledgr_snapshot_open(built$path, id), class = "ledgr_parameter_evidence_invalid")
+      expect_error(ledgr::ledgr_snapshot_open(built$path), class = "ledgr_parameter_evidence_invalid")
+    }
+    damage("DELETE FROM parameter_owners")
+    damage("UPDATE parameter_owners SET binding = 'other'")
+    damage("UPDATE parameter_owners SET fingerprint = 'other'")
+    damage("UPDATE parameter_owners SET element_count = 1")
+    damage("UPDATE parameter_nodes SET strings = []")
+    damage("UPDATE parameter_nodes SET kind = 'NULL'")
+    damage("UPDATE parameter_nodes SET sibling = 2")
+    damage("INSERT INTO parameter_nodes SELECT * REPLACE (2 AS node, 1 AS parent_node) FROM parameter_nodes")
+    expect_identical(ledgr::ledgr_snapshot_info(con, id)$bar_count, 3L)
+    ledgr::ledgr_snapshot_create(con, "sibling")
+    DBI::dbExecute(con, "DELETE FROM parameter_nodes WHERE parent_id = 'sibling'")
+    expect_error(ledgr::ledgr_snapshot_open(built$path), class = "ledgr_parameter_evidence_invalid")
+    handle <- ledgr::ledgr_snapshot_open(built$path, id)
+    expect_identical(handle$metadata$n_bars, 999L)
+    ledgr::ledgr_snapshot_close(handle)
+  })
+})
+
+test_that("one instrument block reuses a read-only connection only after exhaustion", {
+  built <- direct_snapshot(instrument_rows(c("AAA", "BBB")), constant_bars(list(AAA = 1:3, BBB = 2:4)))
+  con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), built$path, read_only = TRUE)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
+  testthat::local_mocked_bindings(ledgr_admission_connection = function() stop("extra engine"), .package = "ledgr")
+  source <- ledgr:::ledgr_r5_store(con, NULL)
+  tables <- sort(DBI::dbListTables(con))
+  DBI::dbBegin(con)
+  expect_identical(ledgr:::ledgr_snapshot_hash(con, built$snapshot_id, chunk_size = 1L), built$root)
+  expect_identical(sort(DBI::dbListTables(con)), tables)
+  expect_error(ledgr:::ledgr_instrument_section(con, source, built$snapshot_id, 1L, 1L),
+               "Unexpected instrument row")
+  expect_identical(ledgr:::ledgr_snapshot_hash(con, built$snapshot_id), built$root)
+  DBI::dbRollback(con)
+  expect_identical(sort(DBI::dbListTables(con)), tables)
+})
+
 test_that("a relocated envelope resolves only its own nodes alongside decoys and a distinct copy", {
   bars <- constant_bars(list(AAA = 1:3))
   original <- direct_snapshot(instrument_rows("AAA"), bars, meta = list(note = "original"))
   id <- original$snapshot_id
   fingerprint <- function(con) ledgr:::ledgr_snapshot_read_header(con, id, with_counts = TRUE)$user_fingerprint
   old <- with_store(original$path, fingerprint)
+  empty <- direct_snapshot(instrument_rows("AAA"), bars)
+  expect_identical(empty$root, original$root)
+  damaged <- tempfile(fileext = ".duckdb")
+  expect_true(file.copy(empty$path, damaged))
+  with_store(damaged, function(con) DBI::dbExecute(con, "DELETE FROM parameter_nodes"))
   path <- tempfile(fileext = ".duckdb")
   other <- tempfile(fileext = ".duckdb")
   expect_true(file.rename(original$path, path))
@@ -162,6 +222,12 @@ test_that("a relocated envelope resolves only its own nodes alongside decoys and
     expect_identical(ledgr::ledgr_snapshot_info(first$con, id)$metadata[[1]]$note, "original")
     expect_identical(ledgr::ledgr_snapshot_info(second$con, id)$metadata[[1]]$note, "copy")
     expect_identical(ledgr::ledgr_snapshot_info(con, id)$metadata[[1]]$note, "decoy")
+    plain <- bind(empty$path)
+    on.exit(plain$release(), add = TRUE)
+    broken <- bind(damaged)
+    on.exit(broken$release(), add = TRUE)
+    expect_null(ledgr::ledgr_snapshot_info(plain$con, id)$metadata[[1]]$note)
+    expect_error(ledgr::ledgr_snapshot_info(broken$con, id), class = "ledgr_parameter_evidence_invalid")
   })
 })
 

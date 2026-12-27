@@ -63,15 +63,7 @@ ledgr_snapshot_info <- function(con, snapshot_id) {
   }
   store_key <- ledgr_source_database(con)$key
   df <- ledgr_snapshot_read_header(con, snapshot_id, with_counts = TRUE)
-  df$created_at_utc <- ledgr_normalize_ts_utc(df$created_at_utc[[1]])
-  df$sealed_at_utc <- {
-    x <- df$sealed_at_utc[[1]]
-    if (is.null(x) || (is.atomic(x) && length(x) == 1 && is.na(x))) {
-      NA_character_
-    } else {
-      ledgr_normalize_ts_utc(x)
-    }
-  }
+  df <- ledgr_snapshot_header_times(df)
   df$bar_count <- as.integer(df$bar_count)
   df$instrument_count <- as.integer(df$instrument_count)
   df$hash_rule_version <- as.integer(df$hash_rule_version)
@@ -173,4 +165,37 @@ ledgr_snapshot_bar_range <- function(con, snapshot_id, start_ts_utc, end_ts_utc)
     params = list(snapshot_id, as_utc(start_ts_utc), as_utc(end_ts_utc))
   )
   list(first = as.POSIXct(out$first[[1L]], tz = "UTC"), last = as.POSIXct(out$last[[1L]], tz = "UTC"))
+}
+
+ledgr_snapshot_header_times <- function(df) {
+  df$created_at_utc <- vapply(df$created_at_utc, ledgr_normalize_ts_utc, character(1))
+  df$sealed_at_utc <- vapply(
+    df$sealed_at_utc,
+    function(x) {
+      if (is.null(x) || (is.atomic(x) && length(x) == 1 && is.na(x))) return(NA_character_)
+      ledgr_normalize_ts_utc(x)
+    },
+    character(1)
+  )
+  df
+}
+
+# One envelope at seal or explicit open, all envelopes for implicit
+# selection. Order sibling checks as in ledgr_snapshot_list().
+ledgr_snapshot_metadata_rows <- function(con, snapshot_id) {
+  ledgr_store_assert_current(con)
+  sql <- ledgr_sql(con, paste(
+    "SELECT snapshot_id, status, created_at_utc, sealed_at_utc,",
+    paste(names(ledgr_metadata_fields), collapse = ", "),
+    ", metadata_mask, user_fingerprint FROM {source}snapshots"
+  ))
+  if (is.null(snapshot_id)) {
+    return(DBI::dbGetQuery(con, paste(sql, "ORDER BY created_at_utc, snapshot_id")))
+  }
+  row <- DBI::dbGetQuery(con, paste(sql,
+    "WHERE system.main.encode(snapshot_id) = system.main.encode(?::VARCHAR)"), params = list(snapshot_id))
+  if (nrow(row) != 1L) {
+    rlang::abort(sprintf("Snapshot not found: %s", snapshot_id), class = "LEDGR_SNAPSHOT_NOT_FOUND")
+  }
+  row
 }
