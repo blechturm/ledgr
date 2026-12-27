@@ -299,7 +299,7 @@ Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle)
 <a id="contract-execution-fold-carrier"></a>
 ### Typed Fold Carrier
 
-Accepted change pending: [corporate action ordering](decisions.md#corporate-action-ordering).
+Within each due stage and pulse, apply the [economic posting order](#economic-posting-order).
 
 The carrier contract of the typed-fold-carrier synthesis (Section 4) as
 implemented in v0.2.3 cut 5 (LDG-3164 to LDG-3168), extended by the Cut 11
@@ -648,7 +648,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 <a id="contract-execution-accounting-events"></a>
 ### Cost Resolution And Accounting Events
 
-Accepted change pending: [corporate action ordering](decisions.md#corporate-action-ordering).
+Within each due stage and pulse, apply the [economic posting order](#economic-posting-order).
 
 Accepted change pending: [OMS order lifecycle](decisions.md#oms-order-lifecycle).
 
@@ -1266,8 +1266,6 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 <a id="contract-snapshot-point-in-time-facts"></a>
 ### Point-In-Time Facts
 
-Accepted change pending: [membership evidence](decisions.md#membership-evidence).
-
 - Point-in-time fact intervals are half-open and knowledge-bounded. Session
   facts form a complete venue calendar with one open/closed row per civil date;
   daily vendor labels are mapped explicitly to declared session closes. The
@@ -1309,7 +1307,7 @@ Accepted change pending: [membership evidence](decisions.md#membership-evidence)
   end. Supersession removes every ancestor before precedence resolves the
   remaining assertions. Tied contradictory siblings or unrelated descendants
   refuse; same-assertion components and later revivals remain valid.
-- [Economic ordering](ledgr_v0_2_3_spec_packet/cut57_design.md#3-economic-order)
+- <a id="economic-posting-order"></a>[Economic ordering](ledgr_v0_2_3_spec_packet/cut57_design.md#3-economic-order)
   binds the full ascending key within each due stage and pulse. Keep current
   eligibility and refusal precedence. Break ties by fact ID only after all
   economic terms, never by provider evidence. Apply sequentially in ledger
@@ -1569,8 +1567,6 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 
 <a id="contract-availability-fact-inspection"></a>
 ### Fact Inspection And Calendar Adapters
-
-Accepted change pending: [membership evidence](decisions.md#membership-evidence).
 
 - `ledgr_facts_history()` is a retrospective audit of supplied membership or
   session assertions. `ledgr_facts_resolve()` is a separate decision-cutoff
@@ -4345,7 +4341,9 @@ Accepted change pending:
   pins on Windows and Ubuntu. The [rule-5 amendment, Section 4](rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#4-detecting-evidence-before-adoption)
   binds local floor-version evidence, tiny/default installed gates and
   one-thread growth. Report every installed one-thread loss to the
-  maintainer. Hosted-CI clocks do not gate.
+  maintainer. Hosted-CI clocks do not gate. The [Cut 57 disposition](ledgr_v0_2_3_spec_packet/ws113_optimization.md#cut-disposition)
+  accepts the recorded misses for that cut alone. No corrected W1 result
+  or change to the general limits follows.
 
 <a id="contract-verification-store-and-codebase-gates"></a>
 ### Store And Codebase Gates

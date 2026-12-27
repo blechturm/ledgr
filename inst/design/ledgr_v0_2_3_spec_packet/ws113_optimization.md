@@ -1,10 +1,10 @@
 # WS113 · Cold snapshot verification
 
 Role: record, focused optimization and component diagnostics.
-Status: accepted for setup only. WS113 and both tickets remain open.
+Status: accepted. See the [cut disposition](#cut-disposition) for the limits of the evidence.
 Authority: [LDG-3425 and LDG-3426](tickets.yml), [snapshot gates](../contracts.md#contract-verification-terminal-and-snapshot-gates).
 
-The maintainer authorized the metadata and connection changes in items
+Initially the maintainer authorized the metadata and connection changes in items
 1–2 and separate profiling of Sharadar and large facts in items 3–4.
 [Component evidence](../../../dev/bench/cut57/README.md#ws113-focused-diagnostics)
 is descriptive. No timing gate retry, waiver or push.
@@ -118,7 +118,7 @@ Rechecked snapshot identity, native evidence and open/trust on Windows
 DuckDB 2.0.0 and Ubuntu R 4.6.0 with 2.0.1. All three installations passed
 35 independent digest pins, five ID prefixes and the thread controls.
 Windows debug off/on matched 63 outputs across 12 workloads. The earlier
-full checks belong to the initial candidate. Requalify the final build.
+full checks belong to the initial candidate. See the [final build](../../../dev/bench/cut57/README.md#final-scope).
 
 The seven optimization shapes are unchanged on growing collections.
 Select recorded columns only. Prove the empty owner in one bound statement
@@ -157,3 +157,32 @@ all 264 slots and passed shared validation. Tiny bars measured 13.217 ms
 and tiny facts 26.845 ms of paired absolute noise, both above 5 ms.
 Stopped before the installed comparison. No timing verdict on `5359b7d3`.
 Both original records stand. Return to the maintainer with WS113 open.
+
+## Cut disposition
+
+The maintainer accepted Cut 57 after the [tiny opening exercise](../../../dev/spikes/tiny_open/README.md).
+Close LDG-3425 by exception for this cut. Retain the original installed
+misses, both inconclusive tiny calibrations and the one-thread referral.
+The corrected build has **no full installed comparison**. No retry,
+new timing limit, general waiver or release certification follows.
+
+- On 128 bars without / with sessions, corrected median first opens were
+  109 / 116 ms. Within-block changes from baseline were +12.6 / +13.9
+  ms with mixed signs. The setup correction saved 39.6 / 43.0 ms against
+  the original implementation. The repeated verified-open batches still
+  cost +15.3 / +11.6 ms per open against baseline. Accept the residual
+  for native evidence. Use first opens to assess responsiveness and
+  batches for diagnosis. Neither establishes the original 10 ms bound.
+- The [original W1 comparison](../../../dev/bench/cut57/README.md#installed-snapshot-comparison)
+  lost 54.0 ms at default and 56.8 ms at one thread. Lower default peak
+  did not meet the saving requirement. All eleven one-thread growth
+  points were slower even though all three exponents passed. The 800k
+  lifetime case cost 508 ms more at default and 759 ms more at one thread.
+  These observations and the five passing H1 ratios concern `e9b46a70`.
+  Do not subtract the tiny savings or credit them to `5359b7d3` on W1.
+- [WS3 and WS9a](macro_plan.md#verified-open-follow-up) own realistic
+  verification on the retained build and the mixed-store allocation
+  question. WS9b keeps the 11.38% staged-copy referral. The general
+  [snapshot controls](../contracts.md#contract-verification-terminal-and-snapshot-gates)
+  and release checks stand. No change to proof, identity or economics
+  at close.

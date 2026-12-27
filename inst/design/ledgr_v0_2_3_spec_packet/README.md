@@ -145,7 +145,7 @@ The maintainer accepted Cut 55 after the [WS108 review](ws108_close_review.md).
 [Qualification](../../../dev/identity/native-boundary.md) covers the typed
 experiment records, selective reads and portable grids. All five H1 limits
 passed. WS9a took the training sweep memory investigation and WS9b owns
-worker transport. The sealed snapshot boundary remains open.
+worker transport. At Cut 55 close, sealed snapshots still awaited Cut 57.
 
 The maintainer accepted WS109 and closed [Cut 56 revision 2](tickets.yml)
 after the [cut review](cut_review_56.md), [focused verification](cut_review_56_rereview_1.md)
@@ -153,7 +153,7 @@ and [close review](ws109_close_review.md). [Installed results](../../../dev/benc
 show lower elapsed time and peak memory on both short grids. [WS9a](macro_plan.md#sweep-assembly)
 retains the separate fold observation and WS9b retains worker transport.
 
-[Cut 57 revision 2](tickets.yml) is in qualification for the last
+[Cut 57 revision 2](tickets.yml) closed the last
 [representation boundary](macro_plan.md#representation-order).
 [Eight reproduced evidence files](../../../dev/spikes/sealed_inputs/README.md)
 cover the remaining 16 columns, companion inputs, duplication, hash costs
@@ -166,11 +166,13 @@ The [manifest](../../../dev/bench/cut57/manifest.md) passed Type 2 review. The m
 snapshot hash rule 6 and fact schema 2. Rebuild previous stores and
 reconstruct saved families from their inputs. [WS112](ws112_close_review.md)
 removed the codec and qualified synthetic companion handoffs.
-WS113 passed both package checks, growth and H1. The
-[installed cold comparison](../../../dev/bench/cut57/README.md#installed-snapshot-comparison)
-missed the tiny and default requirements. One-thread losses also need
-maintainer disposition. The maintainer kept Cut 57 open for
-[focused optimization](ws113_optimization.md) before any retry.
+[WS113](ws113_optimization.md#cut-disposition) closed by maintainer
+exception on verified-open timing. Growth exponents and H1 passed on the original
+candidate, though every one-thread growth point was slower. The
+corrected build has a [tiny diagnostic](../../../dev/spikes/tiny_open/README.md)
+and no full comparison. [WS3 and WS9a](macro_plan.md#verified-open-follow-up)
+retain that question. Next is [WS11a](macro_plan.md#ws11-inspection-reporting),
+including [revision 60](macro_plan.md#revision-60).
 
 ## Start here
 

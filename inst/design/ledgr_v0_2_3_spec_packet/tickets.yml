@@ -12028,7 +12028,7 @@ cuts:
   - id: 57
     name: "Seal native snapshot evidence and retire the last JSON dependency"
     cut: "2026-12-22"
-    status: "open"
+    status: "closed"
     revision: "2 against be7c1d87 on release/v0.3.0"
     workstreams: [110, 111, 112, 113]
     cut_review: >-
@@ -12045,7 +12045,7 @@ cuts:
       conversions. Preserve compatible recorded counts separately from
       computed counts. Refuse wrong reserved types and unsupported extras
       on retained observations only. These [rulings](../rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence)
-      landed in WS111. Installed qualification remains open.
+      landed in WS111. See LDG-3425 and LDG-3426 for final qualification.
     opening: >-
       Drafted by Codex for the maintainer. A researcher can copy one closed
       file, verify the inputs, inspect the source and clock behind a fact and
@@ -12114,6 +12114,31 @@ cuts:
       per workstream. Return design questions to Type 2. A third correction
       goes to the maintainer. No new dependency, engine or execution branch.
       WS3 and WS9 retain release-wide timing and resource comparisons.
+    closeout: >-
+      The maintainer accepted Cut 57 after the focused tiny diagnostic.
+      WS110 through WS113 and LDG-3417 through LDG-3426 are complete.
+      [Close review](ws113_close_review.md) passed after two documentation
+      corrections. The [cut exception](ws113_optimization.md#cut-disposition)
+      preserves both noisy calibrations, missed installed limits and
+      one-thread losses. No corrected W1 comparison or release waiver.
+      [WS3 and WS9a](macro_plan.md#verified-open-follow-up) retain that
+      comparison. WS9b retains transport. Resume the
+      [WS11a inspection audit](macro_plan.md#ws11-inspection-reporting).
+    review_accounting: >-
+      Sixteen independent verdicts over ten completed tickets (1.600,
+      measured only). Two Codex cut reviews. Claude returned four WS110
+      verdicts including two on the manifest, three on WS111, two on
+      WS112 and five on WS113 (two evidence, one setup, two close).
+      Separate optimization audits and spike reviews excluded. No dropped
+      tickets or own-session verdicts. Type 2 changed evidence ownership,
+      admission and oracle coverage. Type 1 corrected the oracle, calendar
+      closures, refusal evidence and close records. The maintainer settled
+      admission, authorized the WS110 correction, delegated intermediate
+      acceptance, retained the misses and accepted the cut.
+    release_impact: >-
+      [Native implementation record](../rfc/rfc_native_representation_v0_2_3_synthesis.md#17-implementation-record)
+      and NEWS require a rebuild. No migration. [External prerequisites](../../../dev/bench/cut57/README.md#ws112-handoffs)
+      precede the real adapter rehearsal. No production lake refresh here.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14076,10 +14101,14 @@ workstreams:
   - id: 113
     name: "Qualify the installed native snapshot boundary"
     cut: 57
-    status: "pending"
+    status: "complete"
     depends_on_workstream: 112
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3426, before cut close", reason: "Assess matched costs, byte pins, rebuild, portability and package readiness independently."}
+    close_review: >-
+      [Type 1](ws113_close_review.md) CHANGES_REQUIRED then PASS.
+      Removed stale contract markers and reconciled the cut disposition
+      with native Sections 15–17 and the packet. Accepted under delegation.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -28402,7 +28431,7 @@ tickets:
   - id: "LDG-3425"
     title: "Compare installed costs on separately sealed matched inputs"
     workstream: 113
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3424"]
@@ -28445,50 +28474,35 @@ tickets:
     evidence:
       - >-
         [Installed comparison](../../../dev/bench/cut57/README.md#installed-snapshot-comparison)
-        complete, gate open. Both tiny noise and loss limits missed.
-        Default W1 peak fell but verified open lost 54 ms. One thread
-        lost 57 ms. The maintainer kept WS113 open for a
-        [focused optimization plan](ws113_optimization.md). No waiver or retry.
+        missed the tiny and default requirements. W1 lost 54 ms despite
+        a lower peak and lost 57 ms at one thread. The maintainer kept
+        WS113 open for the [setup correction](ws113_optimization.md#setup-review)
+        and [component profiles](../../../dev/bench/cut57/README.md#ws113-focused-diagnostics).
+        The [ordering spike](../../../dev/spikes/verification_order/README.md)
+        rejected both forks. [Setup and calibration](../../../dev/spikes/verification_setup/README.md)
+        rejected a faster driver with a changed refusal. Both spikes passed
+        review. The [authorized calibration](ws113_optimization.md#attempt-2-authorization)
+        missed both noise limits and stopped before the installed comparison.
+        After the [tiny exercise](../../../dev/spikes/tiny_open/README.md)
+        the maintainer [accepted the cut by exception](ws113_optimization.md#cut-disposition).
+        No corrected W1 result or release waiver.
       - >-
-        The maintainer authorized the setup correction and separate
-        [component profiles](../../../dev/bench/cut57/README.md#ws113-focused-diagnostics).
-        [Patch review](ws113_optimization.md#setup-review) passed. Keep the
-        original misses open. No change to rule 6 or the timing protocol.
+        [Growth evidence](../../../dev/bench/cut57/README.md#growth-and-construction)
+        covers wall, planning, peak and end spill. Date, instrument and
+        lifetime exponents 0.896, 0.846 and 0.758 passed. All eleven
+        one-thread losses referred and retained in the cut disposition.
       - >-
-        [Native optimization audit](ws113_native_optimization_review.md)
-        returned findings across Cuts 54-57. The maintainer accepted the
-        framing and recommendations. WS9 and WS11a take the follow-ups
-        in the [macro plan](macro_plan.md#native-optimization-followups).
-        No gate retry or close verdict.
-      - >-
-        [Bounded ordering spike](../../../dev/spikes/verification_order/README.md)
-        rejected both forks. W1 bar blocks matched, but both forks took
-        longer and raised peak memory. Retain the installed ordering.
-        [Independent Type 1 review](../../../dev/spikes/verification_order/README.md#independent-review)
-        PASS. Clarified the planning split and added version reporting.
-      - >-
-        [Setup and noise diagnostics](../../../dev/spikes/verification_setup/README.md)
-        showed a driver lead with a changed refusal. Retain the windows
-        and limits. WS9a takes the independent status grouping lead.
-        [Type 1 review](../../../dev/spikes/verification_setup/README.md#review)
-        REVISE then PASS. Added the held-driver join control and
-        clarified calibration limits. The maintainer accepted the review
-        framing and routed [driver setup to WS9a](macro_plan.md#duckdb-driver-setup).
-        The maintainer preserved both first attempts and authorized
-        [one calibration and a conditional installed comparison](ws113_optimization.md#attempt-2-authorization)
-        for the corrected build. No waiver.
-        [Calibration 2](ws113_optimization.md#attempt-2-outcome) passed shared
-        validation but missed both noise limits. Stopped before comparison.
-        Maintainer disposition pending.
-      - >-
-        [Growth and construction](../../../dev/bench/cut57/README.md#growth-and-construction)
-        cover all three exponents and the separate one-thread losses.
-        [H1](../../../dev/bench/cut57/README.md#h1-revision-3) passed all five limits.
-        Staged 11.38% referred to WS9b.
+        [Construction, transfer and read costs](../../../dev/bench/cut57/README.md#growth-and-construction)
+        and [warm observations](../../../dev/bench/cut57/README.md#installed-snapshot-comparison)
+        recorded separately. [H1](../../../dev/bench/cut57/README.md#h1-revision-3)
+        passed all five limits on e9b46a70. Staging 11.38% referred to WS9b.
+        [Optimization audit](ws113_native_optimization_review.md) and
+        [driver setup](macro_plan.md#duckdb-driver-setup) routed to
+        [WS9 and WS11a](macro_plan.md#native-optimization-followups).
   - id: "LDG-3426"
     title: "Qualify the rebuilt store and retire the pending boundary"
     workstream: 113
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "L"
     dependencies: ["LDG-3425"]
@@ -28538,11 +28552,28 @@ tickets:
         certification at their existing release gates.
     evidence:
       - >-
-        [Installed qualification](../../../dev/bench/cut57/README.md#ws113-installed-qualification)
-        verified isolation, both DuckDB versions on both systems, archived
-        inputs, exact economic comparisons and the Section 15 exception.
+        [Isolation](../../../dev/bench/cut57/README.md#ws113-installed-qualification)
+        and [corrected controls](../../../dev/bench/cut57/README.md#final-scope)
+        matched caller, sibling and split-store settings. One parent
+        proof and two workers for each parent setting, no worker proof
+        or store open, unchanged results.
       - >-
-        [Both package checks](../../../dev/bench/cut57/README.md#package-checks)
-        passed with examples and guides. [Evidence review](ws113_evidence_review.md)
-        passed after corrections. Final reconciliation, independent
-        close review and acceptance depend on LDG-3425.
+        [Predictions and refusals](../../../dev/bench/cut57/README.md#ws111-candidate-checks)
+        and [qualification](../../../dev/bench/cut57/README.md#ws113-installed-qualification)
+        cover all 35 full pins, five prefixes, both DuckDB versions on
+        both systems, archived inputs, attachment, damaged owners and
+        moved reads. [Setup review](ws113_optimization.md#setup-review)
+        extends the attachment and sibling cases.
+      - >-
+        [Workflow oracle and matched W1](../../../dev/bench/cut57/README.md#ws113-installed-qualification)
+        verified exact comparisons and explained the Section 15 divergence.
+        Repeated the fixed workflow on the corrected build. The matched
+        private W1 mapping remains evidence on the original candidate.
+      - >-
+        [Package checks](../../../dev/bench/cut57/README.md#package-checks),
+        [optimization shapes](../../../dev/bench/cut57/README.md#optimization-review),
+        [evidence review](ws113_evidence_review.md), [final verification](../../../dev/bench/cut57/README.md#final-scope)
+        and [independent close review](ws113_close_review.md).
+        [WS11a](macro_plan.md#ws11-inspection-reporting) takes presentation.
+        Release-wide measurements, real adapter rehearsal, freeze and
+        first-CRAN policy remain separate.

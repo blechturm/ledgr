@@ -1,7 +1,8 @@
-# Cut 57 · Installed base and predicted native bytes
+# Cut 57 · Native snapshot qualification
 
-Role: record, qualification of LDG-3417 and LDG-3418
-Status: accepted. All product behavior here is the unchanged base.
+Role: record, baseline and installed qualification of LDG-3417 through LDG-3426.
+Status: accepted with a [cut-specific timing exception](../../../inst/design/ledgr_v0_2_3_spec_packet/ws113_optimization.md#cut-disposition).
+The opening sections describe the unchanged base. See [final scope](#final-scope) for build attribution.
 Authority: [Tickets](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml) and [manifest](manifest.md).
 
 ## Execution
@@ -483,7 +484,7 @@ MiB R heap, 5,138.2 → 5,116.6 MiB OS peak working set and 627,322,880 →
 
 ### Installed snapshot comparison
 
-**Open gate.** Registered [protocol](../timing/protocols/cut57-snapshot/protocol.md)
+**Attempt 1, missed.** Registered [protocol](../timing/protocols/cut57-snapshot/protocol.md)
 at `fdc084ef`. [A/A](../timing/records/cut57-snapshot/calibration/attempt-1/session.csv)
 and [installed](../timing/records/cut57-snapshot/installed/attempt-1/session.csv)
 each completed all 264 slots. No foreign R reported. No retry. Each
@@ -693,3 +694,44 @@ slot as for [attempt 1](#installed-snapshot-comparison) and running
 
 The cut checker exited 1. Both misses span most pairs. The conditional
 installed comparison did not run. No new candidate timing or waiver.
+
+## Final scope
+
+The maintainer accepted the [cut disposition](../../../inst/design/ledgr_v0_2_3_spec_packet/ws113_optimization.md#cut-disposition)
+after the [tiny exercise](../../spikes/tiny_open/README.md). Retain
+`e9b46a70` as measured for installed W1, growth, construction, economics
+and H1. The setup correction at `5359b7d3` changed metadata selection
+and single-block connection use. Its only subsequent comparative open
+measurements are the focused tiny diagnostics. No full timing or memory
+retry. Release-wide comparisons and the external [adapter handoff](#ws112-handoffs)
+remain separate.
+
+Repeated on the corrected Windows install with debug on, DuckDB 2.0.1:
+[candidate.R](candidate.R) matched all 35 full predictions and five
+prefixes. [thread-check.R](thread-check.R) matched all five caller and
+sibling readings. The [worker witness](../v0_2_3_cut33_snapshot/worker-isolation.R)
+again recorded [one proof and two distinct workers per case](evidence/workers-setup.csv),
+worker settings 24/1/1 and zero worker proofs. [workflows.R](workflows.R)
+against a fresh baseline run matched promotion, repeat, walk-forward,
+replay and moved reads. See [setup review](../../../inst/design/ledgr_v0_2_3_spec_packet/ws113_optimization.md#setup-review)
+for cross-platform pins, topic coverage and debug parity.
+
+The release-branch merge `5abc47e6` adds planning only. The Windows build
+of that tree produced archive SHA-256
+`175cba9d813a54b391f2dd4af7d250b5a6a67d1370f3d811f982b98310b14c52`.
+On Ubuntu 24.04 with R 4.6.0 the archive install matched all 35 pins,
+five ID prefixes and five caller/sibling observations under both DuckDB
+2.0.0 and 2.0.1. The minimum-version identity/verification, native
+evidence and open/trust topics also passed. The Windows floor and
+debug comparison above use the identical corrected package sources.
+
+Final `R CMD build` rendered the guides. Both systems checked the same
+archive with `R CMD check --no-manual --no-build-vignettes`, debug on,
+Suggests required, examples and vignette code included. Both returned
+OK. Windows R 4.6.1 passed 15,342 assertions and Ubuntu R 4.6.0 passed
+15,337, with zero failures, warnings or skips. The full governance report
+against `5abc47e6` had the same 2,089 advisory findings after ignoring
+line offsets. No new or removed finding. All ten tickets have evidence
+aligned with their acceptance items. The [independent review](../../../inst/design/ledgr_v0_2_3_spec_packet/ws113_close_review.md)
+passed after the documentation corrections. The close edits affect
+only excluded development evidence and design files.

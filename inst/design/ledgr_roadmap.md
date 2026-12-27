@@ -137,7 +137,7 @@ this release. See the [product review decisions](ledgr_v0_2_3_spec_packet/macro_
 | Release outcome | v0.3.0 scope |
 | --- | --- |
 | Economic evidence | Preserve the Cut 48–50 disclosures, terminal check and settlement decision. |
-| Parameter identity and representation | [PARAM-1](#native-representation) closed in Cut 54. Deliver native R results, typed storage and the accepted private identity writer. Remove JSON and the direct `yyjsonr` dependency. |
+| Parameter identity and representation | [PARAM-1](#native-representation) closed in Cut 54. Cuts 54, 55 and 57 delivered native R results, typed storage and the private identity writer. Cut 57 removed the codec and direct `yyjsonr` dependency. [Verification follow-up](ledgr_v0_2_3_spec_packet/macro_plan.md#verified-open-follow-up). |
 | Research workflow | Deliver [reusable R functions](#reusable-r-functions), repeat the [portable experiments](#portable-experiments) handoff with them, complete the [package-wide inspection and reporting audit](#inspection-reporting-ux), repair material gaps and decide the core and adapter boundary. |
 | Correctness and code review | Verify both README claims, review fold state ownership, record the [terminal publication spike verdict](ledgr_v0_2_3_spec_packet/macro_plan.md#terminal-publication-spike) and resolve the two [research evidence questions](ledgr_v0_2_3_spec_packet/macro_plan.md#research-validation) in M1. |
 | Indicators | Correct native calculations, verify [TTR integration and history](#indicator-numerics) and record what each committed run prepared before integrated measurement. |
@@ -176,14 +176,16 @@ Cut 56 closed with [lower time and process peaks](../../dev/bench/cut56/README.m
 on both short grids. [WS9a](ledgr_v0_2_3_spec_packet/macro_plan.md#sweep-assembly)
 retains the separate fold timing follow-up.
 WS9b retains worker transport. [Cut 57](ledgr_v0_2_3_spec_packet/tickets.yml)
-covers the remaining sealed snapshot boundary and dependency removal.
+closed the sealed snapshot boundary and dependency removal.
 The [investigation](../../dev/spikes/sealed_inputs/README.md) found that
 changing provider evidence can affect simultaneous posting order and
 subsequent decisions. The maintainer accepted [economic ordering](rfc/rfc_native_representation_v0_2_3_synthesis.md#15-corporate-action-ordering)
 and [separate set and member evidence](rfc/rfc_native_representation_v0_2_3_synthesis.md#16-membership-evidence)
 on 2026-12-22. WS111 and WS112 implemented both and removed the codec.
-[WS113](../../dev/bench/cut57/README.md#installed-snapshot-comparison) has
-open cold-verification gates. WS11a presentation follows Cut 57.
+The maintainer [accepted the cold-open misses for this cut](ledgr_v0_2_3_spec_packet/ws113_optimization.md#cut-disposition).
+[WS3 and WS9a](ledgr_v0_2_3_spec_packet/macro_plan.md#verified-open-follow-up)
+retain the realistic comparison. [WS11a](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting)
+resumes on the native results.
 
 **Maintainer decision, 2026-12-22.** Remove JSON from ordinary research
 data, public R results and execution paths in v0.3.0. Use typed DuckDB

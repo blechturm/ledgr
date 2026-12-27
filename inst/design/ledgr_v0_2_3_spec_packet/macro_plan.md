@@ -514,6 +514,9 @@ Pin the RNG kind wherever ledgr seeds; restore the caller's RNG with
 
 ### WS3. Integrated ledgr performance and parity (X4)
 
+Include [verified snapshot opening with WS9a](#verified-open-follow-up)
+on the retained product. Preserve the Cut 57 comparison limits and exceptions.
+
 <a id="cut-53-short-runs"></a>
 
 **Cut 53 short runs.** The [original flat bar-native comparison](../../../dev/feature_parity/evidence/ldg3390/README.md#diagnostic-costs)
@@ -951,7 +954,19 @@ belong here.
   lifetime winner lookup and repeated history preparation. Separate
   invariant action planning from per-candidate state and opening events.
   Retain mutable-input checks, failures, ordered ties and seed comparisons.
-  Check disposition allocation before changing it. WS113 owns cold proof.
+  Check disposition allocation before changing it.
+- <a id="verified-open-follow-up"></a>**Verified snapshot opening (WS3 and WS9a).**
+  [Cut 57 closed by exception](ws113_optimization.md#cut-disposition).
+  The full W1 and growth comparison predates the setup correction.
+  In integrated measurement compare matched verified opens with the
+  pre-cut baseline on real W1 at default and one thread, retaining
+  paired wall, noise, peak and the one-thread referral. Separate fixed
+  setup from hash work, the wide 800k lifetime case and the unexplained
+  [mixed-store allocation](../../../dev/bench/cut57/README.md#growth-and-construction).
+  Keep tiny first-use responsiveness distinct from repeated forced
+  verification. Neither estimates warm experiment cost. Preserve all
+  [attempts](../../../dev/bench/cut57/README.md#second-calibration).
+  No threshold change or automatic rerun. WS9b keeps worker transport.
 - <a id="duckdb-driver-setup"></a>**DuckDB connection setup (WS9a).**
   The maintainer deferred the [direct file driver lead](../../../dev/spikes/verification_setup/README.md#fixed-work)
   from WS113. The exploratory first connections took 55.21 ms with the
@@ -4031,7 +4046,7 @@ reproduce the run defect. A spike verdict cannot clear this blocker.
      partial sessions, atomic replacement and corruption refusals. Measure
      save, file size, memory, ordinary open and explicit grid read under
      [the grid amendment](../rfc/rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids). No payload on ordinary reads.
-   - [Cut 57 revision 2](tickets.yml) covers the remaining snapshot work.
+   - [Cut 57 revision 2](tickets.yml) closed the snapshot boundary.
      [Adapter and cost evidence](../../../dev/spikes/sealed_inputs/README.md)
      supports shared typed lineage and explicit observation links. Keep
      bounded SQL market hashing, verify sealing and portability and remove
@@ -4045,9 +4060,17 @@ reproduce the run defect. A spike verdict cannot clear this blocker.
      passed. The maintainer accepted [manifest review](ws110_design_review.md) and [WS110](ws110_close_review.md).
      [WS111](ws111_close_review.md) and [WS112](ws112_close_review.md)
      implemented the switch and removed the codec. [WS113 evidence](../../../dev/bench/cut57/README.md#installed-snapshot-comparison)
-     missed the cold-open gate. The maintainer kept WS113 open for
-     [focused optimization](ws113_optimization.md). Keep WS11a presentation
-     behind Cut 57. No retry or release exception inferred.
+     missed the cold-open gate. After the setup correction and tiny
+     diagnostic the maintainer [accepted the cut by exception](ws113_optimization.md#cut-disposition).
+     [WS3 and WS9a](#verified-open-follow-up) retain comparative work.
+     Resume [WS11a](#ws11-inspection-reporting) on the installed native
+     surfaces, including [revision 60](#revision-60).
+     Before the frozen lake rebuild or publishing compatible adapters,
+     confirm the [external handoff](../../../dev/bench/cut57/README.md#ws112-handoffs)
+     with the companion owners. Sharadar needs typed build, dividend
+     projection and audit reads. FMP needs the four instrument fields.
+     Record compatible versions and rehearse the real handoff. Synthetic
+     adapters prove the mapping only. Universe needs no writer change.
 5. Name superseded rules and preserved guarantees explicitly, including
    diagnostic bytes, snapshot verification, promotion equality, seed
    coordinates and identity versions. No silent loss of evidence or change

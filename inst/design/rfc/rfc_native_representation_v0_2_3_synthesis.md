@@ -463,7 +463,8 @@ The receiving cut must demonstrate its own real keys and outcomes.
 
 ## 15. Corporate action ordering
 
-**Maintainer decision, 2026-12-22 · Option B, implemented in WS111, qualification open.**
+**Maintainer decision, 2026-12-22 · Option B, implemented in WS111.**
+Qualified in [Cut 57](#17-implementation-record) with the [timing exception](../ledgr_v0_2_3_spec_packet/ws113_optimization.md#cut-disposition).
 For the same admitted actions, changing descriptive provenance alone may
 change evidence IDs and the snapshot root. It must leave the order of
 economically distinct effects and their economic results unchanged.
@@ -503,7 +504,8 @@ mode. [Cut 57](../ledgr_v0_2_3_spec_packet/tickets.yml) owns the switch.
 
 ## 16. Membership evidence
 
-**Maintainer decision, 2026-12-22 · Option C, implemented in WS111, qualification open.**
+**Maintainer decision, 2026-12-22 · Option C, implemented in WS111.**
+Qualified in [Cut 57](#17-implementation-record) with the [timing exception](../ledgr_v0_2_3_spec_packet/ws113_optimization.md#cut-disposition).
 Separate the evidence for a dated constituent list from the evidence for
 its members. Keep [both input shapes](../contracts.md#contract-snapshot-point-in-time-facts)
 and allow ordinary use without a separate table of headers.
@@ -557,3 +559,15 @@ require plain scalar observation fields, Date, POSIXct or factors. Refuse
 unsupported extras explicitly and teach conversion. Extras on ordinary
 accepted bars remain ignored. See [return shapes and conditions](../../../dev/bench/cut57/manifest.md)
 and [base observations](../../../dev/bench/cut57/evidence/extras.csv).
+
+## 17. Implementation record
+
+[Cut 54](../../../dev/identity/qualification.md) closed PARAM-1.
+[Cut 55](../../../dev/identity/native-boundary.md) delivered experiment
+records and session grids. [Cut 57](../../../dev/bench/cut57/README.md#ws113-installed-qualification)
+delivered the last 16 fields, Sections 15–16 and codec removal.
+Rebuild stores for schema 135, snapshot rule 6 and fact family and
+bundle version 2. The [timing disposition](../ledgr_v0_2_3_spec_packet/ws113_optimization.md#cut-disposition)
+is limited to Cut 57. The [inspection handoff](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11-inspection-reporting),
+integrated release checks and Section 10 compatibility decision remain.
+The earlier sections record the proposal and its review at acceptance.

@@ -1,8 +1,8 @@
 # WS113 · Independent evidence review
 
 Role: record, Type 1
-Status: accepted for the open handoff only.
-Authority: [LDG-3425 and LDG-3426](tickets.yml). WS113 remains open.
+Status: accepted for the initial handoff only. See the [later disposition](ws113_optimization.md#cut-disposition).
+Authority: [LDG-3425 and LDG-3426](tickets.yml). WS113 was open at this review.
 
 Codex drafted both briefs for the maintainer and accepted their framing
 and dispositions under the delegation recorded in WS110. Does the

@@ -4,10 +4,11 @@ Role: record, Type 2 audit with a companion Type 1 conformance review.
 Status: accepted, maintainer approved the framing and follow-up recommendations.
 Authority: [LDG-3425 and LDG-3426](tickets.yml), [optimization manual](../manual/optimization_coding_style.qmd), [native representation synthesis](../rfc/rfc_native_representation_v0_2_3_synthesis.md).
 
-**Verdict · findings returned.** Keep WS113 open. Investigate how DuckDB
+**Verdict · findings returned.** At review, keep WS113 open. Investigate how DuckDB
 orders and groups bars first. The clearest independent waste is in status
 ingest. Fixing that cannot improve a verified open. No new release blocker
 established, no exception, retry, implementation or change to accepted scope.
+See the [subsequent cut disposition](ws113_optimization.md#cut-disposition).
 
 ## Briefs and scope
 
