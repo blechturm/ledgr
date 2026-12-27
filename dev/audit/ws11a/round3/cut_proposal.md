@@ -1,11 +1,13 @@
 # WS11a inspection delivery · Proposed cut
 
-Status: revision 3, answering [cut review 1](review/cut_review_1.md) and its
-[re-review](review/cut_review_1_rereview_1.md) (see [Revision 2](#revision-2-response-to-cut-review-1)
-and [Revision 3](#revision-3-response-to-the-re-review)). A further correction of any finding
-goes to the maintainer. The maintainer settled M1 to M6 on
+Status: revision 5, answering [cut review 1](review/cut_review_1.md) and its re-reviews
+[1](review/cut_review_1_rereview_1.md), [2](review/cut_review_1_rereview_2.md) and
+[3](review/cut_review_1_rereview_3.md); the maintainer disposed F1, F6 and F14 on 2026-12-27 and
+authorized this revision and one focused re-review. Anything still open after it goes to the
+maintainer. The maintainer settled M1 to M6 on
 2026-12-26 (see [decisions](README.md#f--maintainer-decisions)). Drafted by
-Claude Opus 5.5, 2026-12-26, against `release/v0.3.0` at `f7ec41ef`, rebased on `be7c1d87`. No LDG, workstream
+Claude Opus 5.5, 2026-12-26, against `release/v0.3.0` at `f7ec41ef`; revisions 4 and 5 against
+`e2caaa78` (Cut 57 closed). No LDG, workstream
 or cut number is allocated; identifiers below are local (`W11A-*`, `T-*`). The draft
 records follow [tickets.yml](../../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 conventions in [cut_draft.yml](cut_draft.yml). Evidence: [Round 3](README.md).
@@ -110,8 +112,10 @@ Full scope and acceptance criteria are in [cut_draft.yml](cut_draft.yml).
   load it.
 - **T-C2 Record the packages a run used (M, M6).** On Cut 57's record. The versions record
   keeps top-level R and ledgr and adds engine imports and the adapter packages the run's
-  definitions attest at registration, with their direct imports. Unattested adapters are
-  neither loaded nor recorded. The record describes the registering session, lists the
+  definitions attest at registration, with their direct imports. Unattested adapters are never
+  recorded as providers. A provider no definition claims is never loaded by adapter
+  collection, certification or the record; a definition that claims provider parameters
+  without attestation may load it during certification (maintainer, 2026-12-27). The record describes the registering session, lists the
   definition IDs each provider attested and is kept on retry; what prepared an attempt comes
   from `ledgr_run_preparation()`. Strategy requirements
   are shown from `strategy_record`, not stored again. One schema bump, shared with T-D4.
@@ -127,7 +131,7 @@ Full scope and acceptance criteria are in [cut_draft.yml](cut_draft.yml).
   marker join and the decision-time join. Number formatting in touched prints only.
 - **T-D3 Run IDs (S).** M1: `run_id` first on equity, fills, trades, availability and returns,
   at the shared boundary so `ledgr_results()` and `as_tibble()` agree.
-- **T-D4 Stable short labels (S).** M4, after T-C2. Base label `c` plus 7 hex of the pair
+- **T-D4 Stable short labels (S).** M4, after T-C2 and its close review. Base label `c` plus 7 hex of the pair
   hash, the same in every grid; only pairs colliding within one grid get longer labels.
   Author-named grids keep their names. All generated routes; grid binding verified.
 - **T-E1 Direct repairs (S).** Check `metric %in% names(registry)` before indexing and list
@@ -187,6 +191,17 @@ control is no longer needed. Shifted contract and `store-gate.R` line citations 
 | F6 (maintainer, 2026-12-27: narrow the promise) | A provider no definition claims is never loaded or recorded; an unattested definition claiming provider parameters may load it during certification, unchanged, and is not recorded; the version check runs on fresh attempts only |
 | F13 | Identities compared exactly and separately; economic tables on shared columns; selections matched by key, fingerprints and test run; the new `run_id`, labels in every stored and public field, and the versions record asserted on their own |
 
+## Revision 5 · response to re-review 3
+
+| Finding | Change |
+| --- | --- |
+| F6 | One wording of the narrowed promise everywhere, covering adapter collection, certification and the versions record; strategy-required packages are recorded as strategy requirements; a fresh attempt is one that enters preparation; witnesses for a mismatched version on a fresh attempt and for no check on return, recovery or INCOMPLETE return; declared-session admission check kept |
+| F10 | T-D4 waits for the T-C2 close review in either order; under three tracks, track 1 pauses after T-D3 |
+| F13 | Label inventory corrected: stored in grid members, `walk_forward_evaluations.candidate_label` and `sweep_candidates.candidate_id`; public in sweep rows, joined scores, live and reopened selections, degradation and comparison; test-role rows keep the test run ID |
+| F14 (maintainer, 2026-12-27: accept and disclose) | In a sweep `ctx$run_id` becomes the new label; NEWS line and one contract sentence; witness strategy; compared separately in T-F1 |
+| F15 | Revision 60 cited; units, fold visibility and four navigation checks mapped to owning tickets in T-F1; the fixed-neighbour sensitivity check ran ([param_space_fixed.txt](evidence/param_space_fixed.txt)) and is recorded in the README with the WS12 handoff |
+| F16 | Header, retirement change list (stable rule-group links) and proof-path overlap row updated for Cut 57 |
+
 ## Section 7 traceability
 
 | Proof | Status today | Where in this cut |
@@ -214,7 +229,7 @@ Tests follow [tests/README.md](../../../../tests/README.md): extend the nearest 
 | --- | --- |
 | [Result reads](../../../../inst/design/contracts.md#contract-result-read-surfaces) | Synthesis Section 8 row 1. Add the focused reads to the snapshot-proven list. Correct the explanation sentence on filtered reads. Name the reconciliation join for markers and the decision-time join for cash at a decision. |
 | [Completion and valuation](../../../../inst/design/contracts.md#contract-result-completion-and-valuation) | Name `summary(bt, what = "completion")$insufficient_cash_count` and the two first-refusal fields. |
-| Calendar, price basis, availability disclosure, fold evidence, corporate actions | Retarget the retired names (lines 1367, 1405, 1468, 1961, 3470-3526). |
+| Calendar, price basis, availability disclosure, fold evidence, corporate actions | Retarget the retired names in [activation and calendar](../../../../inst/design/contracts.md#contract-availability-activation-and-calendar), [units and universe](../../../../inst/design/contracts.md#contract-availability-units-and-universe), [availability disclosure](../../../../inst/design/contracts.md#contract-availability-disclosure), [fold evidence](../../../../inst/design/contracts.md#contract-persistence-fold-evidence) and [corporate actions](../../../../inst/design/contracts.md#contract-result-corporate-actions). |
 | [Walk-forward folds](../../../../inst/design/contracts.md#contract-execution-walk-forward-folds) | Comparison join rule and states. Refusals already present. |
 | [Execution identity](../../../../inst/design/contracts.md#contract-execution-identity) | The `candidate_key` correction of synthesis Section 8. Still unapplied: [contracts.md:822-824](../../../../inst/design/contracts.md#L822) says the key includes fold and window-role inputs; Round 3 saw unseeded keys recur in all four folds ([naive_join](evidence/naive_join.txt)). Correct identity help with it. |
 | [Current format](../../../../inst/design/contracts.md#contract-persistence-current-format) | `run_features` reader and its three answers, FAILED without rows is unavailable. Session list reads no linked run. |
@@ -237,7 +252,8 @@ Synthesis Section 11 bullets 1 to 4 and 6, plus:
 - Corrected warm-up help: walk-forward windows and runs warm features from earlier history.
 - `run_id` is the first column of every run result table.
 - Generated grids name candidates with a short label such as `c81865c7`; sweep prints show
-  one column per parameter. Labels are names only.
+  one column per parameter. Labels are names only. In a sweep, `ctx$run_id` is the candidate
+  label, so it changes with it.
 - Run provenance records R, ledgr, the engine's imports and the feature providers the run's
   definitions attest at registration, with their direct imports, and shows the strategy's
   direct requirements beside them. `ledgr_run_preparation()` shows which prepared features
@@ -249,7 +265,7 @@ Synthesis Section 11 bullets 1 to 4 and 6, plus:
 
 | Workstream | Files | Overlap | Class |
 | --- | --- | --- | --- |
-| A | `R/backtest-results.R`, `R/availability-results.R`, `R/valuation-summary.R`, `R/corporate-action-results.R`, `R/sizing-evidence.R`, `R/condition-reference.R`, `NAMESPACE`, `man/`, tests, 6 vignettes, `_pkgdown.yml` | Proof path via `R/snapshot-source.R`, unchanged by Cut 57 | Independent |
+| A | `R/backtest-results.R`, `R/availability-results.R`, `R/valuation-summary.R`, `R/corporate-action-results.R`, `R/sizing-evidence.R`, `R/condition-reference.R`, `NAMESPACE`, `man/`, tests, 6 vignettes, `_pkgdown.yml` | Shared bind and prove entry ([snapshot-source.R:204-207](../../../../R/snapshot-source.R#L204-L207)) unchanged by Cut 57; the verified reads beneath it now reach rule 6 hashing and native fact metadata ([snapshots-hash.R:59-73](../../../../R/snapshots-hash.R#L59-L73), [availability-policy.R:144-157](../../../../R/availability-policy.R#L144-L157)) | Independent; T-A1 pins counts on the post-Cut-57 base |
 | B | `R/walk-forward-inspection.R`, new `R/walk-forward-comparison.R`, new `R/walk-forward-list.R`, end of `ledgr_walk_forward()` in `R/walk-forward.R` | Cut 56 edited `R/walk-forward.R:628-685` and `R/sweep.R`; closed at `be7c1d87` | Independent |
 | C | new `R/run-preparation.R`, `R/run-store.R` help, `R/strategy-provenance.R` (T-C2) | Cut 57 removed `yyjsonr` from the same list (closed) | Independent |
 | D | `R/availability-results.R` print, `R/promotion-context.R`, `R/sweep-review.R`, `R/sweep.R` print section, `R/walk-forward-grid.R`, `R/backtest-results.R` help | `R/sweep.R` print section; Cut 56's region is closed | After A |
