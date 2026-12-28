@@ -1,5 +1,9 @@
 # Cut 61 · WS122 · Preserve a published study when test admission fails
 
+Role: record
+Status: draft
+Authority: Verification evidence pending qualification and maintainer acceptance.
+
 [LDG-3443](../../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 implements the [admission decision](../../../../inst/design/rfc/rfc_incomplete_reopen_v0_3_0_synthesis.md#admission)
 at [fold restart](../../../../inst/design/contracts.md#contract-execution-walk-forward-folds)
