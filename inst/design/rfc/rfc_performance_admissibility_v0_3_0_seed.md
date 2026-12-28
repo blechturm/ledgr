@@ -1,7 +1,7 @@
 # Performance admissibility and candidate eligibility · seed v1
 
 Role: record
-Status: proposed
+Status: draft
 Authority: Non-binding Stage 2 by Codex, 2026-12-28. The maintainer
 commissioned the full cycle and accepted the classification A finding.
 No design or implementation accepted. [Current rules](../contracts.md#contract-promotion-selection-status) apply.
