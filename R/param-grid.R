@@ -5,8 +5,15 @@
 #' candidates. They are the canonical authoring path for sweeps that
 #' vary ledgr-owned indicator parameters behind active aliases.
 #'
-#' Candidate labels describe the authored rows. The experiment checks both
-#' effective parameter records together before evaluating any candidate.
+#' A generated candidate is labelled `c` plus the first seven hex digits of
+#' the hash of its strategy and feature settings, such as `c81865c7`, the
+#' same in every grid. The label grows only where it would repeat another
+#' generated label or an authored name in the same grid. Named candidates
+#' keep their names. Labels are names and carry no identity; in sweeps and
+#' walk-forward training a strategy sees the label as `ctx$run_id`.
+#'
+#' The experiment checks both effective parameter records together before
+#' evaluating any candidate.
 #' If two rows differ only in a name discarded by an indicator constructor,
 #' keep one row. A duplicate raises `ledgr_duplicate_effective_candidate`.
 #' In a named specification, an omitted or NULL side is an empty record.
@@ -84,20 +91,18 @@ ledgr_grid_cross <- function(features, strategy) {
   }
   strategy <- ledgr_strategy_grid_normalize(strategy, arg = "strategy")
 
-  labels <- character(length(features$params) * length(strategy$params))
-  params <- vector("list", length(labels))
+  params <- vector("list", length(features$params) * length(strategy$params))
   k <- 0L
   for (i in seq_along(features$params)) {
     for (j in seq_along(strategy$params)) {
       k <- k + 1L
-      labels[[k]] <- paste(features$labels[[i]], strategy$labels[[j]], sep = "/")
       params[[k]] <- ledgr_executable_candidate_spec(
         feature = features$params[[i]],
         strategy = strategy$params[[j]]
       )
     }
   }
-  ledgr_new_executable_grid(labels, params)
+  ledgr_new_executable_grid(character(length(params)), params, generated = rep(TRUE, length(params)))
 }
 
 #' @rdname ledgr_feature_grid
@@ -124,7 +129,8 @@ ledgr_grid_add_baseline <- function(grid, ...) {
   additions <- ledgr_grid_named(...)
   ledgr_new_executable_grid(
     c(grid$labels, additions$labels),
-    c(grid$params, additions$params)
+    c(grid$params, additions$params),
+    generated = c(grid$generated, additions$generated)
   )
 }
 
@@ -146,12 +152,21 @@ ledgr_build_cross_grid <- function(args, filter_expr, filter_missing, label_pref
     names(out) <- names(expanded)
     ledgr_parameter_value(out, label_prefix)
   })
-  labels <- ledgr_grid_labels(params, label_prefix)
-  ledgr_validate_grid_labels(labels, class = "ledgr_duplicate_grid_labels")
+  labels <- ledgr_grid_component_labels(params, label_prefix, "ledgr_duplicate_grid_labels")
   structure(
-    list(labels = unname(labels), params = unname(params)),
+    list(labels = labels, params = unname(params)),
     class = class
   )
+}
+
+# A component row is labelled as the pair it forms with an empty other side,
+# which is the candidate crossing produces when that side is omitted.
+ledgr_grid_component_labels <- function(params, role, class) {
+  pairs <- lapply(params, function(row) {
+    if (identical(role, "feature")) list(feature_params = row, strategy_params = list())
+    else list(feature_params = list(), strategy_params = row)
+  })
+  ledgr_grid_resolve_labels(character(length(pairs)), pairs, rep(TRUE, length(pairs)), class)
 }
 
 ledgr_validate_grid_columns <- function(args) {
@@ -235,13 +250,13 @@ ledgr_validate_grid_labels <- function(labels, class = "ledgr_duplicate_grid_lab
 }
 
 ledgr_empty_feature_grid <- function() {
-  # These labels are visible in composed candidate labels when one side is omitted.
-  structure(list(labels = "features_empty", params = list(list())), class = c("ledgr_feature_grid", "list"))
+  structure(list(labels = ledgr_grid_component_labels(list(list()), "feature", "ledgr_duplicate_grid_labels"),
+                 params = list(list())), class = c("ledgr_feature_grid", "list"))
 }
 
 ledgr_empty_strategy_grid <- function() {
-  # These labels are visible in composed candidate labels when one side is omitted.
-  structure(list(labels = "strategy_empty", params = list(list())), class = c("ledgr_strategy_grid", "list"))
+  structure(list(labels = ledgr_grid_component_labels(list(list()), "strategy", "ledgr_duplicate_grid_labels"),
+                 params = list(list())), class = c("ledgr_strategy_grid", "list"))
 }
 
 ledgr_executable_candidate_spec <- function(feature = list(), strategy = list()) {
@@ -276,18 +291,65 @@ ledgr_executable_candidate_spec_from_user <- function(spec) {
   )
 }
 
-ledgr_new_executable_grid <- function(labels, params) {
-  ledgr_validate_grid_labels(labels, class = "ledgr_duplicate_executable_grid_labels")
-  if (!is.list(params) || length(params) != length(labels)) {
+# `generated` marks the labels this grid derives from its pairs; they are
+# re-resolved against the whole grid each time it is built or extended.
+ledgr_new_executable_grid <- function(labels, params, generated = rep(FALSE, length(labels))) {
+  if (!is.list(params) || length(params) != length(labels) ||
+      !is.logical(generated) || length(generated) != length(labels) || anyNA(generated)) {
     rlang::abort("Executable grid params must match labels.", class = c("ledgr_invalid_executable_grid", "ledgr_invalid_args"))
   }
+  labels <- ledgr_grid_resolve_labels(unname(labels), params, generated,
+                                      "ledgr_duplicate_executable_grid_labels")
   structure(
     list(
-      labels = unname(labels),
-      params = unname(params)
+      labels = labels,
+      params = unname(params),
+      generated = unname(generated)
     ),
     class = c("ledgr_executable_grid", "list")
   )
+}
+
+# The base label of a pair is "c" and the first 7 hex digits of its pair hash,
+# so it is the same in every grid. Only a label whose base is shared with
+# another generated label or equals an authored name in the same grid grows,
+# to the shortest prefix of its pair hash unique within the grid. Authored
+# labels are kept and must be unique.
+ledgr_grid_resolve_labels <- function(labels, params, generated, class,
+                                      hex = ledgr_grid_pair_hex(params[generated])) {
+  if (any(generated)) {
+    authored <- labels[!generated]
+    base <- substr(hex, 1L, 7L)
+    width <- rep(7L, length(hex))
+    clash <- base %in% base[duplicated(base)] | paste0("c", base) %in% authored
+    # Base labels are 28-bit prefixes and collide rarely; only colliding
+    # labels are scanned.
+    for (i in which(clash)) {
+      width[[i]] <- NA_integer_
+      for (n in 8:64) {
+        prefix <- substr(hex[[i]], 1L, n)
+        if (sum(startsWith(hex, prefix)) == 1L && !paste0("c", prefix) %in% authored) {
+          width[[i]] <- n
+          break
+        }
+      }
+      if (is.na(width[[i]])) {
+        rlang::abort("Two generated candidates have the same settings.", class = class)
+      }
+    }
+    labels[generated] <- paste0("c", substr(hex, 1L, width))
+  }
+  ledgr_validate_grid_labels(labels, class = class)
+  labels
+}
+
+ledgr_grid_pair_hex <- function(params) {
+  vapply(params, function(pair) {
+    ledgr_parameter_hex(ledgr_identity_hash(list(
+      "ledgr.candidate_label", 1L,
+      ledgr_grid_candidate_strategy_params(pair), ledgr_grid_candidate_feature_params(pair)
+    )))
+  }, "", USE.NAMES = FALSE)
 }
 
 ledgr_grid_candidate_feature_params <- function(params) {
@@ -348,17 +410,18 @@ ledgr_strategy_grid_from_frame <- function(x, arg = "param_grid") {
     }
     ledgr_parameter_value(row)
   })
-  keys <- ledgr_grid_keys(params, "strategy")
-  if (anyDuplicated(keys)) {
+  pairs <- lapply(params, function(row) list(feature_params = list(), strategy_params = row))
+  hex <- ledgr_grid_pair_hex(pairs)
+  if (anyDuplicated(hex)) {
     rlang::abort(
       "Rectangular strategy-grid rows must be unique.",
       class = c("ledgr_duplicate_grid_rows", "ledgr_invalid_grid", "ledgr_invalid_args")
     )
   }
-  labels <- paste0("strategy_", substr(keys, 1L, 12L))
-  ledgr_validate_grid_labels(labels, class = "ledgr_duplicate_grid_labels")
+  labels <- ledgr_grid_resolve_labels(character(length(pairs)), pairs, rep(TRUE, length(pairs)),
+                                      "ledgr_duplicate_grid_labels", hex = hex)
   structure(
-    list(labels = unname(labels), params = unname(params)),
+    list(labels = labels, params = unname(params)),
     class = c("ledgr_strategy_grid", "list")
   )
 }
@@ -384,17 +447,7 @@ ledgr_executable_grid_normalize <- function(x, arg = "param_grid") {
   params <- lapply(strategy$params, function(row) {
     list(feature_params = list(), strategy_params = row)
   })
-  ledgr_new_executable_grid(strategy$labels, params)
-}
-
-ledgr_grid_keys <- function(params, role) {
-  vapply(params, function(row) {
-    ledgr_parameter_hex(ledgr_identity_hash(list("ledgr.grid_label", 1L, role, row)))
-  }, "", USE.NAMES = FALSE)
-}
-
-ledgr_grid_labels <- function(params, role) {
-  paste0(role, "_", substr(ledgr_grid_keys(params, role), 1L, 12L))
+  ledgr_new_executable_grid(strategy$labels, params, generated = rep(TRUE, length(params)))
 }
 
 #' @export

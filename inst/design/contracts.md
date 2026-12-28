@@ -1039,7 +1039,8 @@ Accepted change pending:
   must still carry enough compact candidate identity for deliberate promotion:
   candidate label, params, status, standard summary metrics, warnings, error
   fields, candidate-specific feature fingerprints, row-level `execution_seed`,
-  and row-level `provenance`.
+  and row-level `provenance`. In sweeps and walk-forward training
+  `ctx$run_id` is the candidate label and carries no identity.
 - Sweep, reopened-sweep and sweep-review printing show every candidate's
   settings. Sweep prints and the review's top candidates project parameters
   at print time into one column per parameter before `candidate_id` (the
@@ -2457,10 +2458,16 @@ Run, sweep and promotion owners are live. Intermediate stores remain disposable.
 <a id="contract-native-sweep-inputs"></a>
 ### Native Sweep Inputs
 
-- Generate labels from the first twelve lowercase hexadecimal digits of
-  the encoding-rule-1 hash of `list("ledgr.grid_label", 1L, role, record)`
-  after construction, before experiment-specific scalar normalization.
-  Retain explicit labels. An omitted or NULL named side is an empty record.
+- A generated label is `c` and the first seven lowercase hexadecimal digits
+  of the encoding-rule-1 pair hash of
+  `list("ledgr.candidate_label", 1L, strategy, feature)` after construction,
+  before experiment-specific scalar normalization; a component grid row
+  pairs with an empty other side. Only a label whose seven digits repeat
+  another generated label or equal an explicit label in the same grid grows,
+  to the shortest prefix unique in that grid. The grid marks its generated
+  labels so `ledgr_grid_add_baseline()` and crossing re-resolve them.
+  Retain explicit labels; duplicates refuse. An omitted or NULL named side
+  is an empty record.
   Rectangular inputs retain the stricter candidate evidence rules.
 - The parent constructs both effective records and checks their fingerprint
   pairs. A matching pair requires equal values, including signed zero.

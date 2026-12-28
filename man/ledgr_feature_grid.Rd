@@ -45,8 +45,15 @@ candidates. They are the canonical authoring path for sweeps that
 vary ledgr-owned indicator parameters behind active aliases.
 }
 \details{
-Candidate labels describe the authored rows. The experiment checks both
-effective parameter records together before evaluating any candidate.
+A generated candidate is labelled \code{c} plus the first seven hex digits of
+the hash of its strategy and feature settings, such as \code{c81865c7}, the
+same in every grid. The label grows only where it would repeat another
+generated label or an authored name in the same grid. Named candidates
+keep their names. Labels are names and carry no identity; in sweeps and
+walk-forward training a strategy sees the label as \code{ctx$run_id}.
+
+The experiment checks both effective parameter records together before
+evaluating any candidate.
 If two rows differ only in a name discarded by an indicator constructor,
 keep one row. A duplicate raises \code{ledgr_duplicate_effective_candidate}.
 In a named specification, an omitted or NULL side is an empty record.
