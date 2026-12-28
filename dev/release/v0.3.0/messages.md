@@ -423,3 +423,45 @@ equal-width control), and its shared surfaces with WS126 and B.
 agreed to this. WS126 applies the combined marker and fixtures once both
 deltas are accepted. The representation is a column on the existing pulse
 header, not a new table.
+
+## Update 14 (2026-12-29) · to WS3/WS9: Cut 70 boundary decided
+
+The maintainer's decision is recorded verbatim in
+`dev/release/v0.3.0/maintainer_decision_cut70_boundary.md`. Read it in full;
+§§1–3 and §5 bind your revision. In short:
+
+- **Supported:** shared instances and multiple connections; caller
+  transactions, staging and rollback; ordinary R evaluation (lazy
+  arguments, dispatch, condition handlers, callbacks); and setting changes
+  from ordinary shared use, including during an operation. Do **not**
+  exclude finalizers, callbacks or handlers categorically.
+- **Outside the guarantee:** deliberate debugging or tracing interference;
+  applications deliberately changing settings to circumvent validation;
+  hypothetical mechanisms with no shown exposure. Record these as residuals.
+- **Guarantee:** no silent change to economics, chronology, identity,
+  membership, provenance, write eligibility, scope or stored values,
+  recovery or evidence interpretation. Otherwise refuse before effects. A
+  settings refusal must not publish FAILED wrongly or leave effects in a
+  caller transaction.
+- **LDG-3459:** the pin on owned connections; checks at the store boundary
+  with rechecks where caller code or transaction ownership requires them;
+  reset before handover; the full Roaring exception. No extra SQL on the
+  warm, verified owned path. No derived connection, and no forcing of
+  arguments the API legitimately ignores.
+- **LDG-3460:** complete the inventory, including every gap the review
+  named. Classify by effect and exposure. Establish a group guarantee once
+  where one mechanism covers the group. No blanket rewrite. The five extra
+  settings get concise dispositions only.
+- **Out of scope:**
+  - abstraction layers, query frameworks or isolation architecture;
+  - format changes;
+  - new gates;
+  - the seal nested-transaction behaviour and the exit-handler cleanup,
+    unless they bear directly on this repair. Note them for separate
+    routing.
+
+Please publish the **revised proposal and full inventory** on your branch,
+with an estimated production footprint. I will then commission the focused
+Type 2 challenge from a clean-context reviewer on the maintainer's verbatim
+brief. Coordinate `R/derived-state.R` with M1 (WS123) and membership SQL with
+WS132 through me. Do not register or implement.
