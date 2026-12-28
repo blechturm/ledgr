@@ -174,7 +174,25 @@ the maintainer fixes (`9ab383c0`); the gallery no longer needs the shim.
   `E:/ledgr-tmp/c58/integration/check2/build.log` and `check.log`). The
   first attempt failed in `R CMD build` because the runner had not set
   `QUARTO_PATH`; it was a runner gap, not a package defect.
-- **pkgdown build:** _PENDING: orchestrator to fill in._
+- **pkgdown build:** `dev/build-site.R` on a staged copy of `ce98be23`
+  (`E:/ledgr-tmp/c58/tools/site_tree.R`) stops in the home page:
+  `incorrect number of dimensions` in downlit's highlighting of the README
+  install block `pak::pak("blechturm/ledgr")` (captured text; downlit 0.4.5,
+  pkgdown 2.2.1 and pak 0.11.2, all current on CRAN). The base tree
+  (`d22beb29`) fails identically, so the blocker predates the cut; outside
+  the full build the same block highlights and `pkgdown::build_home()`
+  succeeds. The remaining site was built part by part on the same staged
+  copy (`E:/ledgr-tmp/c58/tools/site_parts.R`, launched by
+  `site_parts_launch.R` with temp on E: because Quarto joins the vignette
+  and temp paths): `init_site`, `build_reference` (every reference page and
+  its examples), `build_articles` (all 28 articles rendered by Quarto) and
+  `build_news` all **ok**. Output under
+  `E:/ledgr-tmp/c58/integration/site/ledgr/docs/`. Disposition: the home
+  page blocker is a local toolchain issue outside Cut 58; the live site
+  builds on the GitHub workflow.
+- **Linux:** not run here. The Linux check stays due before push, as the
+  release checklist requires; it is a gate on the maintainer's push, not on
+  this record.
 - **`tools/debug-comparison.R`:** `--lib=E:/ledgr-tmp/c58/integration/lib`
   on the installed integration tree: `DEBUG_COMPARISON_IDENTICAL: 12
   workloads, 63 compared outputs, debug off and on`.
