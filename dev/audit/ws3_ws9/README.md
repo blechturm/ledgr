@@ -28,10 +28,26 @@ principle. Since then, on this branch:
 | [PMwR amendment draft](pmwr_amendment_draft.md) | Revision 35 against the qualified bench method |
 | [WS13 handoff](ws13_handoff.md) | Terminal fixture (replacement fields verified), minimal dependencies, lint, evidence inconsistencies |
 
-**Where C3 stands.** Stages 1 to 6 done, plus the focused round. Synthesis
-has **not** started, because one decision is open: ledgr itself adds Roaring
-to an instance-wide DuckDB setting on every store open (the contracted Cut
-42 safeguard), which contradicts "never alter a caller's settings".
+**Where C3 stands (updated after the second-round decisions).** The
+maintainer accepted the Cut 42 Roaring safeguard as the sole contracted
+exception and accepted Sections 3.5 and 5a. Stages 7 and 8 are done:
+[synthesis](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_synthesis.md)
+by Codex, [final review](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_final_review.md)
+by a clean-context reviewer (PASS_AFTER_PATCHES; FR1 to FR5 patched in the
+synthesis by its author, FR6 in seed v2). Both are **provisional**: their
+briefs were drafted by the seed author because none was supplied. Waiting
+on: the maintainer's acceptance of that framing and of the synthesis; then
+obligation routing in the pipeline and `decisions.md`, which this branch
+does not edit.
+
+**After the second-round decisions, also added:** the
+[membership RFC seed](../../../inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_seed.md)
+(its response needs a maintainer-written brief); caller-supplied connections
+in [investigation B, section 7a](correctness_b_shared_settings.md); the
+[release-lead handoff](release_lead_handoff.md); the
+[note for WS126](ws126_format_note.md); and a
+[draft timing protocol](protocol_draft/README.md) whose workloads produce
+identical fills and final equity on v0.2.2 and the release build.
 
 **New since the first report, both escalated when found.** A caller's
 setting changed between two of ledgr's statements returns another run's
@@ -179,10 +195,12 @@ None is proposed for v0.3.0 by this work. Each needs the matched record first.
 **Open as of 2026-12-29** (the list below it is the first report's; items 2
 to 8 there were decided on 2026-12-29):
 
-1. **The Roaring setting** (blocks C3 synthesis): name it the one explicit
-   exception to "never alter a caller's settings", tied to its retirement
-   trigger, or require it replaced before the freeze.
-2. **Investigation A**, seven decisions: tie semantics; attribution for
+1. **C3:** accept the framing of the two agent-drafted briefs (synthesis and
+   final review), and the synthesis as patched. (The Roaring setting was
+   decided on 2026-12-29: the sole contracted exception.)
+1a. **The membership RFC's response brief**, which the maintainer writes.
+2. **Investigation A**, seven decisions (the tie rule is supported; the rest
+   go through the RFC): tie semantics; attribution for
    equivalent declarations; when a future tie refuses; commit-time check
    alone or with a stored commitment; carrying the format change in Cut 64
    with WS126; old records; the route.
