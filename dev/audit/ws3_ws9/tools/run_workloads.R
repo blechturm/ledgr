@@ -14,7 +14,10 @@ if (identical(a[[1L]], "--one")) {
   lib <- a[[2L]]; root <- a[[3L]]; protocol <- a[[4L]]; cell_name <- a[[5L]]
   suppressPackageStartupMessages(library(ledgr, lib.loc = lib))
   source(file.path(root, "dev/bench/timing/protocol.R"))
-  spec <- timing_read_protocol(file.path(root, "dev/bench/timing/protocols", protocol))
+  # A protocol is named by its folder under dev/bench/timing/protocols, or by
+  # a path relative to the package root (a draft that is not registered yet).
+  spec <- timing_read_protocol(if (dir.exists(file.path(root, protocol))) file.path(root, protocol) else
+    file.path(root, "dev/bench/timing/protocols", protocol))
   cell <- spec$cells[spec$cells$cell == cell_name, , drop = FALSE]
   stopifnot(nrow(cell) == 1L)
   workloads <- new.env()
