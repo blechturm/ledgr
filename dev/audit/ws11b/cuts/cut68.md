@@ -42,19 +42,24 @@ run, live, reopened and copied ([challenge folds](../challenge/folds.csv)).
     row's `fold_seq`;
   - reopened results, from the verified fold rows.
 
-  The compact acquired-handle list stays unchanged for unwind. No run is
-  opened to populate the collection. Existing exposure and scoring-status
-  policies decide which folds expose a test.
-- Add the missing check to
-  [`ledgr_walk_forward_read_session()`](../../../../R/walk-forward-inspection.R#L422):
-  recorded fold sequences must form a contiguous prefix starting at one,
-  and a valid empty prefix stays valid. Refuse with the existing
-  evidence-invalid condition. The baseline accepted a planted gap.
+  No run is opened to populate the collection. Existing exposure and
+  scoring-status policies decide which folds expose a test.
+- Preserve the compact acquired handles for unwind, and retain existing
+  ownership, scoring, interruption, recovery and publication semantics.
+- Validate the stored sequences in the shared session reader,
+  [`ledgr_walk_forward_read_session()`](../../../../R/walk-forward-inspection.R#L422),
+  before returning or extracting any evidence.
+  - A valid zero-record prefix returns a plain list with `character(0)`
+    names and length zero.
+  - A non-prefix refuses with `ledgr_walk_forward_evidence_invalid`.
+  - The baseline accepted a planted gap.
 - Help, contract and vignettes state:
   - `NULL` means no test is exposed through this collection for that
     recorded fold.
-  - A failed fold may still have a committed run; the fold row's status and
-    `test_run_id` tell you.
+  - A failed fold may have a committed run after failed scoring, or only an
+    intended `test_run_id` after failed invocation. Use the fold record to
+    find the ID, and the existing verified run readers to establish what is
+    available.
   - An unknown character name also returns `NULL`, so check membership in
     `names()` first.
   - Numeric alignment applies to the originally returned object.
@@ -63,32 +68,45 @@ run, live, reopened and copied ([challenge folds](../challenge/folds.csv)).
     `Filter(Negate(is.null), wf$test_runs)`.
   - Cleanup must respect actual ownership, for example
     `if (inherits(run, "ledgr_backtest")) close(run)`.
-- Migrate every maintained caller in the [challenge caller map](../challenge/evidence.md#test_runs-caller-impact):
-  production cleanup paths, the lifecycle test that uses compact index 1,
-  examples, vignettes and maintained dev scripts.
+- Migrate every affected maintained caller in the [challenge caller map](../challenge/evidence.md#test_runs-caller-impact):
+  the compact-index and unlisted-ID assertions, examples, vignettes,
+  maintained scripts and shared M1 tests. Guard result consumers that close
+  owned live handles, and use filtered slots where the caller means
+  available tests. Keep the existing internal acquired-handle cleanup and
+  historical records.
 - No new export, public class, stored-format change, execution path or
   identity change.
 
-Witnesses: extend [test-walk-forward-fold-lifecycle.R](../../../../tests/testthat/test-walk-forward-fold-lifecycle.R).
-- **Fold patterns:**
+Witnesses: extend [test-walk-forward-fold-lifecycle.R](../../../../tests/testthat/test-walk-forward-fold-lifecycle.R)
+for shape and exposure. Reuse the atomic-publication and strict-reader
+controls in [test-native-selection.R](../../../../tests/testthat/test-native-selection.R)
+and the Cut 61 evidence.
+- **Direct assertions.** Assert the two published invariants and the exact
+  slot contents on the live, reopened and verified copied results. Use the
+  recorded fold rows and explicit expected exposure as the oracle.
+- **Cases:**
   - all complete;
-  - a leading unavailable fold;
-  - two skips;
-  - no tests;
-  - previous-selection carry.
-- **Statuses and failures:**
+  - one and two leading skips;
+  - no exposed tests;
+  - previous selection;
   - DONE and PARTIAL;
   - a terminal execution failure;
-  - a scoring failure after execution;
-  - interruption;
-  - publication rollback.
-- **Access:**
-  - live, reopened and copied stores;
-  - numeric and character indexing;
-  - handle cleanup on success and failure.
-- **Positive controls:** a planted sequence gap refuses; reverting to
-  compact accumulation fails the witnesses.
-- **Replay:** [folds.R](../challenge/folds.R).
+  - a scoring failure after committed execution;
+  - an existing PARTIAL score error and its exposure, checked separately.
+- **Lookups.** Prove an unavailable slot is `NULL` while the next available
+  numeric and character lookups identify their own fold. Check unknown-name
+  membership, and the valid interruption prefixes with zero and with
+  completed folds.
+- **Lifecycle preservation.** Verify published state and handle release on
+  interruption and last-append rollback, with borrowed snapshots and
+  independent handles still usable.
+- **Positive controls.**
+  - Require the exact public refusal for the planted gap through open and
+    the shared by-ID readers.
+  - Reverting result assembly to compact accumulation must fail the public
+    slot assertions.
+- **Replay.** Use [folds.R](../challenge/folds.R) as a baseline reproducer;
+  the implementation tests observe the returned list directly.
 
 ## Verification and release boundary
 
@@ -101,5 +119,11 @@ Witnesses: extend [test-walk-forward-fold-lifecycle.R](../../../../tests/testtha
   NEEDS_TYPE_2.
 - **Evidence:** installed red/green, targeted topics with debug on, and the
   full debug suite, debug comparison and package checks in the final round.
+  Record package build and check evidence for this cut's candidate under
+  the existing verification rules.
 - **Revalidation:** repeat the P5 witnesses after Cut 64's format transition
-  and final M1 integration ([m1_revalidation](../m1_revalidation.md)).
+  and final M1 integration ([m1_revalidation](../m1_revalidation.md)). Use
+  `m1_revalidation.md` as the starting inventory. Repeat this cut's affected
+  witnesses after Cut 64's format transition, Cut 65's export changes and
+  final M1 integration. Record the integrated behavioural evidence before
+  WS11b closure.

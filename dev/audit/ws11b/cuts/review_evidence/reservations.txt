@@ -1,0 +1,61 @@
+﻿GitHub live heads matched tracking hashes except audit/ws11b-v0.3.0. Its new tip was available in the shared object store.
+a6da27b7 audit/m1-v0.3.0
+07836003 audit/ws11b-v0.3.0
+173cff96 audit/ws3-ws9-v0.3.0
+6f8e7012 codex/cut33-ldg3328
+16cd4c1f codex/ws3-peer-oracle
+99fba92a cut28-switch-1-lean
+18d05f25 cut29-tests
+3af2fe77 cut30-rebuild
+e4462e70 design/m1-diagnostic-source
+37ec38dd fix/m1-direct-source
+52456ee4 fix/m1-incomplete-reopen
+d0534fba fix/m1-research-evidence
+346216d7 integration/m1-v0.3.0
+53e16488 main
+f9aa2f1e plan/m1-cut61
+fc668128 plan/m1-cut62
+096da92d plan/m1-v0.3.0
+e08102ab release/v0.2.3
+4168ab82 release/v0.3.0
+70ff12a2 rfc/m1-performance-eligibility
+Active packet register scan (cut/workstream/ticket namespaces checked separately)
+a6da27b7 max cut=58 WS=119 LDG=3439 collision=
+07836003 max cut=58 WS=119 LDG=3439 collision=
+173cff96 max cut=58 WS=119 LDG=3439 collision=
+6f8e7012 max cut=33 WS=61 LDG=3329 collision=
+16cd4c1f max cut=3 WS=10 LDG=3154 collision=
+99fba92a max cut=28 WS=49 LDG=3293 collision=
+18d05f25 max cut=29 WS=52 LDG=3299 collision=
+3af2fe77 max cut=30 WS=56 LDG=3311 collision=
+e4462e70 max cut=58 WS=119 LDG=3439 collision=
+37ec38dd max cut=60 WS=121 LDG=3442 collision=
+52456ee4 max cut=58 WS=119 LDG=3439 collision=
+d0534fba max cut=59 WS=120 LDG=3441 collision=
+346216d7 max cut=60 WS=121 LDG=3442 collision=
+53e16488 no active packet
+f9aa2f1e max cut=60 WS=121 LDG=3442 collision=
+fc668128 max cut=60 WS=121 LDG=3442 collision=
+096da92d max cut=62 WS=124 LDG=3446 collision=
+e08102ab max cut=46 WS=76 LDG=3358 collision=
+4168ab82 max cut=58 WS=119 LDG=3439 collision=
+70ff12a2 max cut=60 WS=121 LDG=3442 collision=
+release/v0.3.0 max cut=58 WS=119 LDG=3439 collision=
+plan/m1-v0.3.0 max cut=62 WS=124 LDG=3446 collision=
+fix/m1-ws122 max cut=62 WS=124 LDG=3446 collision=
+fix/m1-ws124 max cut=62 WS=124 LDG=3446 collision=
+Reservation references outside the WS11b file set (word/range spellings)
+173cff96:dev/audit/ws3_ws9/README.md:49:| 3. Accepted, not yet in the product | M1 Cuts 59 to 62 (61 and 62 registered, in implementation), reserved 63 to 65; WS11b Cuts 66 to 68 accepted at `84b542ec`; revision 66 | Changes what must be measured, and which scripts need porting |
+173cff96:dev/audit/ws3_ws9/m1_ws11b_dependencies.md:13:accepted at `84b542ec`, with Cuts 66 to 68, WS128 to 130 and LDG-3452 to
+173cff96:dev/audit/ws3_ws9/m1_ws11b_dependencies.md:470:WS3, WS9 and C3 must not take Cut 66 or later, WS128 or later, or LDG-3452 or later.
+173cff96:dev/audit/ws3_ws9/measurement_matrix.md:255:| Cut 66, WS128 (history-frame integrity and sweep presentation; WS11b, accepted at `84b542ec`) | R1 printing and history-frame reads; sweep print cells in G1 to G3 |
+173cff96:dev/audit/ws3_ws9/measurement_matrix.md:256:| Cut 67, WS129 (snapshot-scoped promotion-context reader) | R4: measure the selective read against the by-handle read; WF8 promotion reads |
+173cff96:dev/audit/ws3_ws9/measurement_matrix.md:257:| Cut 68, WS130 (fold-aligned `wf$test_runs`, stored sequence validation) | WF1 to WF6 and WF8. **Workload scripts must stop assuming compact indexing and unconditional close**: a fold can have no test run, and only live handles are closed. Affect
+173cff96:dev/audit/ws3_ws9/measurement_matrix.md:266:LDG-3440 to 3451; WS11b Cuts 66 to 68, WS128 to 130, LDG-3452 to 3455. This
+173cff96:dev/audit/ws3_ws9/parity_readiness.md:21:| `cut52-helpers-1` | run plain, run signal, run 10 x 7200, sweep, walk-forward, save, select, promote, inspect, run Schur (10 of 26) | **All ten run** and return their work digests. | Needs the harness's arm stamp in the library, which the runner wr
+096da92d:dev/audit/m1/ws11b-handoff.md:29:| 66 | WS128 | LDG-3452–3453 | P3 history frames and P2 sweep presentation. Coordinate P2 with Cut 62. |
+096da92d:dev/audit/m1/ws11b-handoff.md:30:| 67 | WS129 | LDG-3454 | P1 snapshot-scoped promotion reader after integrated Cut 62. |
+096da92d:dev/audit/m1/ws11b-handoff.md:31:| 68 | WS130 | LDG-3455 | P5 fold-aligned tests and stored sequence verification after integrated Cut 61, including WS123. |
+plan/m1-v0.3.0:dev/audit/m1/ws11b-handoff.md:29:| 66 | WS128 | LDG-3452–3453 | P3 history frames and P2 sweep presentation. Coordinate P2 with Cut 62. |
+plan/m1-v0.3.0:dev/audit/m1/ws11b-handoff.md:30:| 67 | WS129 | LDG-3454 | P1 snapshot-scoped promotion reader after integrated Cut 62. |
+plan/m1-v0.3.0:dev/audit/m1/ws11b-handoff.md:31:| 68 | WS130 | LDG-3455 | P5 fold-aligned tests and stored sequence verification after integrated Cut 61, including WS123. |

@@ -8,11 +8,11 @@ tickets.yml can register the cut. Accepted scope:
 [maintainer acceptance](../maintainer_acceptance.md) §1 P3 and P2, from the
 [implementation proposal](../implementation_proposal.md).
 
-Base: release `4168ab82` (product identical to Cut 58 `e062efe0`). One cut,
-one workstream, two tickets. No dependency on M1. P3 touches no M1 file.
-P2 shares `R/sweep.R` and `R/sweep-review.R` with Cut 62 (LDG-3445/3446),
-in different functions. Coordinate with the M1 planning owner before
-P2 implementation starts, and rebase onto Cut 62 if it lands first.
+Base: release `4168ab82`. Prepare both tickets now in WS128. P3 has no
+identified M1 production overlap. Coordinate P2's print hunks and shared
+fixtures before implementation, and rebase on integrated Cut 62 if it lands
+first. Cut 62 retains admission, population validation and promotion
+evidence.
 
 ## LDG-3452 · P3 · history frames after ordinary transformations
 
@@ -35,11 +35,13 @@ as a raw `simpleError` ([prototype](../history_print/README.md),
   checks `source` when present. Refusals stay `ledgr_invalid_history_result`.
   [`ledgr_history_require_result()`](../../../../R/history-frame.R#L1402)
   keeps strict metadata validation.
-- Preserve intact-frame output, valid long reordering, supported appended
-  columns and every non-print reader.
-- Structural validity is the whole promise. A same-shape `bind_rows()` of
-  two bar fields can pass, the wide layout has no row source, and in-place
-  cell edits keep the header. Help says so.
+- Preserve intact reads and helper results, valid long reordering and
+  supported appended long columns. For transformed frames the header labels
+  the originating read. A same-shape mixture can pass when no row-level
+  evidence distinguishes it, including wide frames without a source column.
+  When long `source` is present, validate its type and agreement with the
+  originating read. Structurally valid cell edits can retain the header.
+  Explain those limits in help.
 - Measure print and check cost on large representative frames (wide and
   long, many instruments by many bars). If the full axis scan is materially
   expensive, return the measured trade-off and the narrowest safe
@@ -48,12 +50,20 @@ as a raw `simpleError` ([prototype](../history_print/README.md),
 
 Witnesses: extend [test-context-pulse-data.R](../../../../tests/testthat/test-context-pulse-data.R),
 which holds the history readers.
-- **The original defects:** the four failing verbs, one stale verb per
-  layout, intact frames, valid long reorder, appended column, a
-  partial-match base rename, non-numeric replacement, and the long
-  `rename(value)` refusal.
-- **Planted faults:** a presence-only print check; removing the value and
-  exact-name checks.
+- **Print fallback.** Exercise `select()` and `mutate()` in both layouts,
+  plus a metadata-retaining stale frame in each layout. Assert a bounded
+  ordinary table without the rich header, and a classed refusal from strict
+  helpers on invalid structure.
+- **Controls.** Keep the intact, reordered long and appended long controls
+  with the originating-read header and unchanged helper results.
+- **Long-layout refusals.** Require `ledgr_invalid_history_result` on:
+  - a long partial-match rename;
+  - `rename(value)`;
+  - non-numeric values;
+  - an otherwise intact long frame with a changed source.
+- **Planted faults.** The stale-frame case catches presence-only printing.
+  The long malformed cases catch bypassing the exact-name, value and source
+  checks.
 - **Replay:** [prototype.R](../history_print/prototype.R) and
   [presentation.R](../challenge/presentation.R).
 
@@ -64,10 +74,12 @@ can take a column while a varying one is hidden, so rows with different
 returns look identical ([W8](../workflows/README.md), [challenge](../challenge/display.csv)).
 
 - In [`ledgr_sweep_print_prefer()`](../../../../R/display-text.R#L238),
-  judge variation on the printed preview rows of the already-projected
-  values. Pass those values from the two call sites,
-  [sweep](../../../../R/sweep.R#L1033) and [review](../../../../R/sweep-review.R#L132),
-  with minimal call-site change.
+  use the setting columns already projected into the sweep display and the
+  review's top display. Use the existing formatter's row selection and
+  clipping at the actual print width. Keep changes minimal at the two call
+  sites, [sweep](../../../../R/sweep.R#L1033) and
+  [review](../../../../R/sweep-review.R#L132), and isolated to the
+  presentation helpers.
   - Group order: varying settings first, then constant.
   - Within each group, keep the existing projection order.
   - Visible missingness counts as variation.
@@ -80,11 +92,22 @@ returns look identical ([W8](../workflows/README.md), [challenge](../challenge/d
 
 Witnesses: extend [test-candidate-evidence.R](../../../../tests/testthat/test-candidate-evidence.R)
 and [test-selection-status-and-eligibility.R](../../../../tests/testthat/test-selection-status-and-eligibility.R).
-- **Displays:** 80 and 120 columns, for both sweep and review.
-- **Setting patterns:** constant only; several varying; missing values;
-  ties; a truncated preview; different declared orders.
-- **Value types:** numeric, character, date and structured settings.
-- **Planted fault:** revert to declaration order.
+- **Hidden-setting case.** At 80 and 120 columns, exercise sweep and review
+  with genuine terminal evidence. Use leading constants that hide a later
+  varying setting at 80 columns, and assert visible preference or order at
+  120.
+- **Planted fault.** Revert preference to declaration order; the
+  economic-grid assertions must then fail for both printers.
+- **Setting patterns:**
+  - multiple varying settings and distinct projection orders;
+  - tied ranks;
+  - visible missing versus present values;
+  - raw strings that clip identically;
+  - one printed row;
+  - variation exclusively below the printed rows.
+- **Value types:** numeric, character, Date and structured settings.
+- **Preserved:** stable order within each group, unchanged return objects,
+  and the existing budgets and disclosures.
 
 ## Verification and release boundary
 
@@ -92,7 +115,8 @@ and [test-selection-status-and-eligibility.R](../../../../tests/testthat/test-se
   and the Cut 58 sweep printing sentence, plus help.
 - **NEWS:** two lines.
 - **Identity:** no change to snapshot, run configuration or store format.
-- **Release impact:** console output only.
+- **Release impact:** history presentation, and classed refusals from
+  history-frame helpers on invalid structure.
 - **Close review:** one independent Type 1 close after both tickets.
 - **Evidence:** installed red/green on the witnesses, targeted topics with
   debug on, and package build and check. The full debug suite and debug
@@ -100,4 +124,8 @@ and [test-selection-status-and-eligibility.R](../../../../tests/testthat/test-se
   ([suite rules](../../../../tests/README.md#running-the-suite)).
 - **Escalation:** a design concern returns NEEDS_TYPE_2.
 - **Revalidation:** repeat the P2 witnesses after Cut 62 and Cut 63 review
-  changes ([m1_revalidation](../m1_revalidation.md)).
+  changes ([m1_revalidation](../m1_revalidation.md)). Use
+  `m1_revalidation.md` as the starting inventory. Repeat this cut's affected
+  witnesses after Cut 64's format transition, Cut 65's export changes and
+  final M1 integration. Record the integrated behavioural evidence before
+  WS11b closure.
