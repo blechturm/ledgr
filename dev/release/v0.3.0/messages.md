@@ -245,3 +245,37 @@ The maintainer's decisions are recorded in
 
 **M1:** nothing new to act on. Your machine reservation stands. C3
 acceptance does not change your scope.
+
+## Update 7 (2026-12-29) · membership response is in (to WS3/WS9 and M1)
+
+The independent membership response (Codex, **REVISE_SEED**) is published at
+`inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_response.md`
+on `plan/release-v0.3.0` (`088a436a`). It keeps order-independent authority
+and the stored commitment, and gives a concrete representation.
+
+**WS3/WS9: write seed v2** (you are the seed author under rotation).
+Incorporate or contest each change:
+- boundary binding in the digest;
+- verification inside each reconstructing query: full, history and point,
+  including empty selective results;
+- verification of the R availability projection used by
+  `ledgr_results(bt, "availability")` and `ledgr_run_explain()`;
+- held-suffix and fixed-universe accountability;
+- an explicit check on committed (DONE) recovery;
+- the corrected fixture expectation: six refusals, three admissions.
+
+Synthesis follows (Codex), then the final review (clean-context Claude).
+Representation first: WS126 needs it before Cut 64 fixes its constants.
+
+**M1 (WS126), heads-up, not yet accepted:**
+- **Relation:** `run_diagnostic_membership_epochs(run_id VARCHAR,
+  first_ts_utc TIMESTAMP, digest BLOB NOT NULL)`, primary key
+  `(run_id, first_ts_utc)`.
+- **Codec:** `ledgr_diagnostic_codec_rule_version` goes from 3 to 4.
+- **Store:** one store schema bump (137 if 136 is still the predecessor).
+- **Unchanged:** fact, snapshot, configuration and run identity for
+  admitted data.
+
+Per the agreed ownership, WS126 applies the combined marker and version set
+once both deltas are accepted. WS132 owns this DDL, codec and evidence. See
+§1 of the response for the digest rule and test vectors.
