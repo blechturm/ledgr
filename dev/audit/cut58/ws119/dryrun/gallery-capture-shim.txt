@@ -1,0 +1,3 @@
+capture.R run with the LDG-3436 shim (gallery_replay.R --shim-ldg3436).
+Recorded instead of enforced:
+identical(lapply(direct, identity), lapply(wrapped, identity)) -> FALSE
