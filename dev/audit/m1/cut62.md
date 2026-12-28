@@ -53,8 +53,23 @@ its 19.44 Sharpe alone would leave positional selection open.
   row](../../../R/walk-forward-inspection.R#L286-L342) when activating the
   shared check. It immediately calls ordinary extraction. Carry the test's
   actual typed error fields without defaulting missing evidence to success.
+  Preserve valid carried executions whose last execution is after the last
+  scored close on both clocks. Do not equate these timestamps.
+- Resolve [Section 9](../../../inst/design/rfc/rfc_performance_admissibility_v0_3_0_synthesis.md#9-open-questions-promoted-to-spec-cut)
+  at the [compact projection](../../../R/promotion-context.R#L226-L247).
+  After full admission preserve the verified one-test walk-forward member's
+  absent-error encoding (both NULL) and [binding](../../../R/promotion-members.R#L66-L77).
+  Verify source and links first. A mutable tag cannot authorize this path.
+  Keep typed missing sweep values and actual errors intact. No global
+  normalization, fallback for missing inputs or weakening equality.
   LDG-3446 verifies this boundary end to end. Avoid an intermediate state
-  in which valid walk-forward extraction breaks.
+  in which valid walk-forward extraction breaks. Test a genuine schema 136
+  repeat across builds. Save the original test promotion and closed store,
+  reopen a copy on the candidate build, extract again and retry the same ID.
+  Compare full original context, first timestamp, native member records,
+  summary binding, key and execution count. Contrast a changed audit and
+  ordinary sweep promotion. If a durable difference is unavoidable, stop for
+  Type 2 and coordinate with WS126. No early format change.
 
 ## LDG-3446 · apply the same proof before population projection
 
@@ -63,12 +78,40 @@ in [review](../../../R/sweep-review.R#L53-L84),
 [objective filtering](../../../R/sweep-filter.R#L141-L170) and
 [sweep panels](../../../R/sweep-retention.R#L413-L455), including explicit
 candidate requests. Validate the supplied population before exclusions or
-ranking. Preserve source-specific refusals. Keep DONE warnings visible and
+ranking. Apply terminal checks here without imposing promotion-only pair
+and draw requirements on review. Reuse the validated mask inside nested
+filter and panel calls. Keep independent checks on separate public calls.
+Preserve source-specific refusals. Keep DONE warnings visible and
 eligible, including frozen or assumed-terminal valuations with their flags.
 Preserve incomplete and failed issues. Only eligible observations contribute
 to stable-region evidence while the original grid supplies context.
 Preserve independent matrix panels, Cuts 59–60 ordered IDs and both source
 checks, strict panel alignment and explicit foreign-sweep refusal.
+
+### Stable region · proposed for maintainer decision before registration
+
+Preserve the [strict lattice](../../../inst/design/contracts.md#contract-result-business-objectives)
+on the supplied grid. Validate original axes and tuples before dropping
+rows. Use only a complete factorial eligible subgrid whose levels on each
+axis form a contiguous interval of those supplied levels. Require all
+existing axis, noncollapse, finite-score and adjacent-pair conditions.
+Use existing classed invalid-grid refusals on a gap or missing cell.
+An edge exclusion that leaves a valid rectangle still works. Never infer
+levels outside the supplied population, look up a parent, interpolate a
+score, join across gaps or treat an exclusion as zero. Reuse coordinates
+and the eligible mask within the existing grid build and detector.
+Keep tolerance, support, denominator and smoothness on that valid subgrid.
+
+Witness the failed and stopped interior x=2 of 1:4. Today x=3 alone passes
+a two-neighbor threshold. Refuse the invalid lattice before any verdict.
+Also test a missing interior cell, a lost whole interior level, isolated
+survivors, a collapsed axis, no usable pair, malformed original grids and
+reordered valid edge exclusions. Preserve no-completed refusal and unchanged
+all-complete results. The alternative of scoring disconnected components
+requires a new support policy and separate RFC. Escalate if the accepted
+strict rule cannot cover this case. No change to other criteria.
+
+### Selected fold
 
 Verify the selected walk-forward route on live and reopened sessions.
 Require an explicit selected DONE fold, error-free DONE test and verified
@@ -96,7 +139,9 @@ seeded, unseeded, reordered and subset controls and both audit conflicts.
 
 Extend existing candidate-evidence, promotion-commit-and-audit, selection,
 panel, objective and fold lifecycle topics as applicable. Coordinate shared
-test hunks with WS122. Preserve reader and persistence proofs. Fuse checks
+test hunks with WS122. Supply genuine terminal evidence in existing plain
+review fixtures while retaining unusual parameter names, repeated identities,
+factor inputs and rendering assertions. Preserve reader and persistence proofs. Fuse checks
 with existing validation and masks. No new full traversal, per-candidate
 loop, selection-view copy for checking, store dependency or hot-path work.
 No change to execution, hashes, candidate or session identity, compact audit,
