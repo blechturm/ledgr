@@ -2067,6 +2067,19 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
   first-time learner, gives each kept page one role and keeps all code
   executed. Cuts before it still teach what they change (rule 7); the pass
   reorganizes and prunes rather than re-teaching each cut.
+- **Cut 58 handoffs (maintainer, 2026-12-28).** Resolve the
+  [pkgdown home-page exception](../../../dev/audit/cut58/ws119/pkgdown/README.md)
+  before publication: the full local site build stops when downlit
+  highlights the README install block `pak::pak("blechturm/ledgr")`, also
+  on the pre-Cut 58 base; reference pages, all articles and NEWS build.
+  Apply the five WS11a citation repair proposals, rows 26–30 of the
+  [revision 62 record](../../../dev/audit/cut58/ws119/revision62_rows.md#repair),
+  in the [inspection synthesis](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md):
+  replace each line-range target with the stable address the record names
+  and leave the sentence unchanged. Row 30's open point 5, a sentence
+  fragment in the `recording_pulse_ts_utc` bullet of
+  [Completion and valuation](../contracts.md#contract-result-completion-and-valuation),
+  goes with them.
 
 <a id="ws12-diataxis"></a>
 
