@@ -480,6 +480,29 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 - A scored metric ineligible for scalar selection refuses with
   `ledgr_walk_forward_metric_class_invalid`. The message lists the eligible
   metric names.
+- Candidate comparison (Cut 58, LDG-3430). Live and reopened results carry
+  `candidate_comparison`, a `ledgr_candidate_comparison` tibble projected
+  from the fold, evaluation and score rows the result already holds, after
+  the strict-read checks, with no further read and no grid payload. It has
+  one row per recorded training evaluation per fold at the session's
+  selection metric, ordered by fold and candidate key; without a recorded
+  criterion every row stays, with missing scores in state
+  `missing_criterion`. Train joins test within the fold by the fold's
+  selected training key, never by label, grid position or another window's
+  key. Only the selected row carries test values and `test_run_id`.
+  `source_fold_seq` names the training fold behind a selection, for a
+  previous selection the latest earlier one, whose `selection_score` is
+  missing with state `previous`. Each score has a state from its status,
+  completion evidence and value: `observed` (zero included), `undefined`,
+  `incomplete`, `withheld` (annualized return in training; annualized
+  return, volatility and Sharpe ratio in a test window), `failed`,
+  `missing_score`, `no_test`, `missing_criterion` or `unknown` where the
+  evidence cannot separate them. Every row carries its criterion, fold
+  bounds, opening policy, `fold_status` and both roles' valuation flags, so
+  a filtered or truncated view keeps them. The print states criterion,
+  bounds (UTC instants unless every fold bound is day-aligned), opening
+  policy, tie rule and return base, counts every row it receives before
+  display truncation and compounds no window returns.
 - No selection (Cut 10, LDG-2974). `ledgr_walk_forward(no_selection = )`
   decides what a fold does when no training candidate has a finite, `DONE`
   selection metric. Under the default `"previous"` the fold runs its test
@@ -1985,6 +2008,20 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   parameters and for definitions without provider parameters. The reader loads
   no provider. `ledgr_run_info()`
   points to the reader without calling it.
+- Session list (Cut 58, LDG-3431). `ledgr_walk_forward_list(snapshot)`
+  returns a `ledgr_walk_forward_sessions` tibble of the sessions whose
+  snapshot hash is the snapshot's, ordered by `created_at_utc` and then
+  `session_id`, both descending: `session_id`, `snapshot_hash`, `status`,
+  `opening_state_policy`, `selection_metric` (`NA` without a criterion),
+  UTC `created_at_utc`, integer `n_folds` from one grouped count (`0L`
+  without folds, counted over this snapshot's sessions only) and logical
+  `invalid_evidence`. It validates session headers only and reads no scores,
+  grid, runs or linked runs. A header that fails validation keeps its row,
+  flagged; a shown field is missing only when it cannot be read (status or
+  criterion outside its domain; opening policy outside its domain,
+  contradicting the cold-start flag or unbound by a verified identity), and
+  readable fields keep their values. Other sessions list normally and opening
+  the flagged session still refuses. No sessions give typed zero rows.
 - Experiment-store schema 136 is the sole current store schema. It binds
   the grouped run versions record, snapshot hash rule 6 and diagnostic codec
   rule 3. It retains

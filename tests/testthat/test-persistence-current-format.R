@@ -164,6 +164,152 @@ test_that("stored runs and walk-forward sessions refuse missing differently type
   }
 })
 
+session_list_walk <- function(snapshot, metric) {
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    t <- ctx$flat()
+    t[] <- 1
+    t
+  }, opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09T23:59:59Z", train_window = "3 days", test_window = "3 days")
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax(metric))
+  invisible(lapply(wf$test_runs, close))
+  wf
+}
+
+test_that("the session list holds the snapshot's sessions newest first with exact fold counts and flags damaged headers", {
+  path <- tempfile(fileext = ".duckdb")
+  a <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))), db_path = path, snapshot_id = "A")
+  on.exit(ledgr::ledgr_snapshot_close(a), add = TRUE)
+  columns <- c("session_id", "snapshot_hash", "status", "opening_state_policy", "selection_metric",
+               "created_at_utc", "n_folds", "invalid_evidence")
+  empty <- ledgr::ledgr_walk_forward_list(a)
+  expect_s3_class(empty, c("ledgr_walk_forward_sessions", "tbl_df"))
+  expect_identical(names(empty), columns)
+  expect_identical(nrow(empty), 0L)
+  expect_identical(unname(vapply(empty, function(x) class(x)[[1L]], "")),
+    c(rep("character", 5L), "POSIXct", "integer", "logical"))
+  expect_identical(attr(empty$created_at_utc, "tzone"), "UTC")
+
+  b <- ledgr::ledgr_snapshot_from_df(constant_bars(list(BBB = as.numeric(20:28))), db_path = path, snapshot_id = "B")
+  on.exit(ledgr::ledgr_snapshot_close(b), add = TRUE)
+  first <- session_list_walk(a, "annualized_return")
+  other <- session_list_walk(b, "annualized_return")
+  # A second session on A stops before its first fold.
+  local({
+    testthat::local_mocked_bindings(ledgr_walk_forward_eval_fold = function(...) rlang::interrupt(), .package = "ledgr")
+    expect_s3_class(tryCatch(session_list_walk(a, "sharpe_ratio"), interrupt = identity), "interrupt")
+  })
+  con <- ledgr:::get_connection(a)
+  unfolded <- DBI::dbGetQuery(con, "SELECT session_id FROM walk_forward_sessions WHERE session_id NOT IN (?, ?)",
+    params = list(first$session_id, other$session_id))$session_id
+  expect_length(unfolded, 1L)
+  # Whole-second creation times can tie; set distinct ones (no identity input).
+  created <- as.POSIXct(c("2020-02-01 10:00:00", "2020-02-01 11:00:00", "2020-02-01 12:00:00"), tz = "UTC")
+  for (i in 1:3) {
+    DBI::dbExecute(con, "UPDATE walk_forward_sessions SET created_at_utc = ? WHERE session_id = ?",
+      params = list(created[[i]], c(first$session_id, unfolded, other$session_id)[[i]]))
+  }
+  expect_identical(c(nrow(first$folds), nrow(other$folds)), c(2L, 2L))
+  hash_a <- attr(first, "snapshot_hash")
+  hash_b <- attr(other, "snapshot_hash")
+  expect_false(identical(hash_a, hash_b))
+
+  listed <- ledgr::ledgr_walk_forward_list(a)
+  expect_identical(listed$session_id, c(unfolded, first$session_id))
+  expect_identical(listed$snapshot_hash, c(hash_a, hash_a))
+  expect_identical(listed$status, c("INTERRUPTED", "DONE"))
+  expect_identical(listed$opening_state_policy, rep("carry_test_state", 2L))
+  expect_identical(listed$selection_metric, c("sharpe_ratio", "annualized_return"))
+  expect_identical(listed$created_at_utc, created[2:1])
+  expect_identical(listed$n_folds, c(0L, 2L))
+  expect_identical(listed$invalid_evidence, c(FALSE, FALSE))
+  only_b <- ledgr::ledgr_walk_forward_list(b)
+  expect_identical(only_b$session_id, other$session_id)
+  expect_identical(only_b$snapshot_hash, hash_b)
+  expect_identical(only_b$n_folds, 2L)
+
+  # Regression for LDG-3431. Discovery cleared readable fields when a header was damaged.
+  # A header that fails validation stays listed and flagged; only the field
+  # that cannot be read goes missing (the opening policy when the identity
+  # that binds it no longer verifies). Its neighbour lists normally and
+  # opening it still refuses.
+  original <- DBI::dbGetQuery(con, paste("SELECT experiment_hash, status, selection_metric",
+    "FROM walk_forward_sessions WHERE session_id = ?"), params = list(first$session_id))
+  damages <- list(
+    list(sql = "experiment_hash = 'damaged'", shown = c("DONE", NA, "annualized_return")),
+    list(sql = "status = 'BOGUS'", shown = c(NA, "carry_test_state", "annualized_return")),
+    list(sql = "selection_metric = ''", shown = c("DONE", "carry_test_state", NA)))
+  for (damage in damages) {
+    DBI::dbExecute(con, paste("UPDATE walk_forward_sessions SET", damage$sql, "WHERE session_id = ?"),
+      params = list(first$session_id))
+    flagged <- ledgr::ledgr_walk_forward_list(a)
+    expect_identical(flagged$session_id, listed$session_id)
+    expect_identical(flagged$invalid_evidence, c(FALSE, TRUE))
+    expect_identical(c(flagged$status[2L], flagged$opening_state_policy[2L], flagged$selection_metric[2L]),
+      as.character(damage$shown))
+    expect_identical(flagged$snapshot_hash, listed$snapshot_hash)
+    expect_identical(flagged$created_at_utc, listed$created_at_utc)
+    expect_identical(flagged$n_folds, listed$n_folds)
+    expect_identical(c(flagged$status[1L], flagged$opening_state_policy[1L], flagged$selection_metric[1L]),
+      c(listed$status[1L], listed$opening_state_policy[1L], listed$selection_metric[1L]))
+    expect_error(ledgr::ledgr_walk_forward_open(a, first$session_id), class = "ledgr_walk_forward_invalid_session")
+    expect_identical(ledgr::ledgr_walk_forward_list(b), only_b)
+    DBI::dbExecute(con, paste("UPDATE walk_forward_sessions SET experiment_hash = ?, status = ?,",
+      "selection_metric = ? WHERE session_id = ?"),
+      params = list(original$experiment_hash, original$status, original$selection_metric, first$session_id))
+  }
+  expect_identical(ledgr::ledgr_walk_forward_list(a), listed)
+  expect_identical(ledgr::ledgr_walk_forward_open(a, unfolded)$status, "INTERRUPTED")
+})
+
+test_that("a verified copy lists the same sessions without loading TTR and keeps its bytes", {
+  skip_if_not_installed("TTR")
+  s <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 10.5, 12, 11.5, 13, 12, 14, 13.5))),
+    db_path = tempfile(fileext = ".duckdb"), snapshot_id = "ttr")
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
+    t <- ctx$flat()
+    if (isTRUE(ctx$close[["AAA"]] > ctx$avg[["AAA"]])) t[] <- 1
+    t
+  }, features = ledgr::ledgr_feature_map(avg = ledgr::ledgr_ind_ttr("SMA", input = "close", n = 2)),
+  opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09", train_window = "3 days", test_window = "3 days")
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
+  invisible(lapply(wf$test_runs, close))
+  expected <- ledgr::ledgr_walk_forward_list(s)
+  expect_identical(expected$session_id, wf$session_id)
+  ledgr::ledgr_snapshot_close(s)
+  copy <- tempfile(fileext = ".duckdb")
+  expect_true(file.copy(s$db_path, copy))
+  before <- unname(tools::md5sum(copy))
+  path <- getNamespaceInfo("ledgr", "path")
+  load <- if (file.exists(file.path(path, "Meta", "package.rds"))) {
+    sprintf("library(ledgr, lib.loc = %s)", deparse(dirname(path)))
+  } else {
+    sprintf("pkgload::load_all(%s, quiet = TRUE, compile = FALSE)", deparse(path))
+  }
+  out <- tempfile(fileext = ".rds")
+  script <- tempfile(fileext = ".R")
+  on.exit(unlink(c(script, out)), add = TRUE)
+  writeLines(c(
+    sprintf(".libPaths(%s)", paste(deparse(.libPaths()), collapse = "")),
+    # Any attempt to load TTR in the reading process fails.
+    "setHook(packageEvent('TTR', 'onLoad'), function(...) stop('TTR is unavailable here'))",
+    load,
+    sprintf("s <- ledgr::ledgr_snapshot_open(%s, 'ttr', verify = TRUE)", deparse(copy)),
+    "listed <- ledgr::ledgr_walk_forward_list(s)",
+    "ledgr::ledgr_snapshot_close(s)",
+    sprintf("saveRDS(list(listed = listed, ttr = 'TTR' %%in%% loadedNamespaces()), %s)", deparse(out))
+  ), script)
+  rscript <- file.path(R.home("bin"), if (.Platform$OS.type == "windows") "Rscript.exe" else "Rscript")
+  status <- system2(rscript, c("--vanilla", shQuote(script)), stdout = FALSE, stderr = FALSE)
+  expect_identical(status, 0L)
+  child <- readRDS(out)
+  expect_false(child$ttr)
+  expect_identical(child$listed, expected)
+  expect_identical(unname(tools::md5sum(copy)), before)
+})
+
 test_that("noncurrent markers refuse with their cause and never repair a populated store", {
   cases <- list(list(NULL, "missing_marker", NA_integer_), list("broken", "invalid_marker", NA_integer_),
     list("120", "older", 120L), list("121", "older", 121L), list("122", "older", 122L),

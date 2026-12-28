@@ -61,6 +61,103 @@ test_that("a previous selection retains both settings and uses the new test cale
   expect_error(index(rbind(pair, pair), pair), class = "ledgr_internal_error")
 })
 
+# Every candidate trades every day: an alternating size set by `qty` plus a
+# whole-unit term from the SMA(n) to close ratio, so the two strategy and two
+# feature fingerprints give four distinct effective pairs and each training
+# fold four distinct finite Sharpe ratios. Days 13-16 are flat: no candidate
+# has a finite score there, so fold 4 reuses fold 3's pair.
+comparison_walk <- function(s) {
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
+    t <- ctx$flat()
+    avg <- ctx$avg[["AAA"]]
+    t[] <- params$qty * (1 + as.integer(substr(ctx$ts_utc, 9L, 10L)) %% 2L) +
+      if (is.finite(avg)) round(40 * avg / ctx$close[["AAA"]]) - 35 else 0
+    t
+  }, features = ledgr::ledgr_feature_map(avg = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))),
+  opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-20T23:59:59Z",
+    train_window = "4 days", test_window = "4 days")
+  grid <- ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = c(2L, 4L)),
+                                  strategy = data.frame(qty = c(1, 2)))
+  ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 11L)
+}
+
+test_that("the candidate comparison pairs each fold's selected training row with that fold's test and linked run", {
+  s <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10.7, 10.2, 11.5, 10.9, 12.4, 11.8,
+    13.6, 12.1, 14.3, 13.2, 15.8, rep(15.8, 4), 16.4, 15.1, 17.2, 16.6))), db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  wf <- comparison_walk(s)
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  expect_identical(wf$folds$selection_source, c("train", "train", "train", "previous"))
+  cmp <- wf$candidate_comparison
+  expect_s3_class(cmp, c("ledgr_candidate_comparison", "tbl_df"))
+  # Expected values come from the score and fold tables and the linked runs.
+  scores <- wf$scores[wf$scores$metric_name == "sharpe_ratio", ]
+  train <- scores[scores$window == "train", ]
+  test <- scores[scores$window == "test", ]
+  flags <- c("valuation_state", "frozen_instrument_sessions", "max_frozen_equity_weight",
+             "frozen_at_end_value", "assumed_terminal_outcomes")
+  expect_identical(nrow(cmp), nrow(train))
+  for (k in 1:3) {
+    v <- train$metric_value[train$fold_seq == k]
+    expect_true(all(is.finite(v)) && !anyDuplicated(v))
+  }
+  # Every recorded training key appears once per fold: the same multiset as
+  # the score table, so no candidate is dropped or repeated.
+  for (k in 1:4) {
+    expect_identical(sort(cmp$train_candidate_key[cmp$fold_seq == k], method = "radix"),
+                     sort(train$candidate_key[train$fold_seq == k], method = "radix"))
+    expect_false(anyDuplicated(cmp$train_candidate_key[cmp$fold_seq == k]) > 0L)
+    pairs <- paste(train$params_hash, train$feature_params_hash)[train$fold_seq == k]
+    expect_identical(length(unique(pairs)), 4L)
+  }
+  expect_identical(length(unique(train$feature_params_hash)), 2L)
+  expect_identical(length(unique(train$params_hash)), 2L)
+  for (i in seq_len(nrow(cmp))) {
+    row <- cmp[i, ]
+    fold <- wf$folds[wf$folds$fold_seq == row$fold_seq, ]
+    tr <- train[train$fold_seq == row$fold_seq & train$candidate_key == row$train_candidate_key, ]
+    expect_identical(nrow(tr), 1L)
+    expect_identical(c(row$candidate_label, row$params_hash, row$feature_params_hash, row$train_status),
+                     c(tr$candidate_label, tr$params_hash, tr$feature_params_hash, tr$status))
+    expect_identical(row$train_score, tr$metric_value)
+    for (f in flags) expect_identical(row[[paste0("train_", f)]], tr[[f]])
+    expect_identical(c(row$fold_status, row$selection_source, row$selection_metric),
+                     c(fold$status, fold$selection_source, "sharpe_ratio"))
+    expect_identical(row$train_end_utc, fold$train_end_utc)
+    picked <- identical(tr$candidate_key, fold$selected_candidate_key)
+    expect_identical(row$selected, picked)
+    if (!picked) {
+      expect_identical(row$selection_state, "not_selected")
+      expect_true(all(is.na(unlist(row[c("source_fold_seq", "selection_score", "test_run_id", "test_candidate_key",
+        "test_status", "test_score", paste0("test_", flags))]))))
+      expect_identical(row$test_score_state, "no_test")
+      next
+    }
+    te <- test[test$fold_seq == row$fold_seq, ]
+    expect_identical(nrow(te), 1L)
+    expect_false(identical(te$candidate_key, tr$candidate_key))
+    expect_identical(c(row$test_candidate_key, row$test_status, row$test_run_id),
+                     c(te$candidate_key, te$status, fold$test_run_id))
+    expect_identical(row$test_score, te$metric_value)
+    for (f in flags) expect_identical(row[[paste0("test_", f)]], te[[f]])
+    bt <- ledgr::ledgr_run_open(s, fold$test_run_id)
+    expect_identical(c(bt$config$strategy_params_hash, bt$config$feature_params_hash),
+                     c(row$params_hash, row$feature_params_hash))
+    expect_identical(ledgr::ledgr_compute_metrics(bt)$sharpe_ratio, row$test_score)
+    close(bt)
+  }
+  picked <- cmp[cmp$selected, ]
+  expect_identical(picked$fold_seq, 1:4)
+  expect_identical(picked$source_fold_seq, c(1L, 2L, 3L, 3L))
+  expect_identical(picked$selection_score[1:3], picked$train_score[1:3])
+  expect_identical(picked$selection_state, c("observed", "observed", "observed", "previous"))
+  expect_identical(picked$selection_score[4], NA_real_)
+  # The previous fold ran fold 3's pair on its own test window.
+  expect_identical(picked[4, c("params_hash", "feature_params_hash")], picked[3, c("params_hash", "feature_params_hash")])
+  expect_identical(ledgr::ledgr_walk_forward_open(s, wf$session_id)$candidate_comparison, cmp)
+})
+
 selection_expect_invalid <- function(s, wf, damage) {
   copy <- selection_copy(s)
   on.exit(ledgr::ledgr_snapshot_close(copy))
@@ -143,6 +240,16 @@ test_that("a test scored after commit retains its run obligation on a failed fol
   expect_identical(rows$status, rep("FAILED", 9L))
   expect_identical(rows$completion_status, rep("DONE", 9L))
   expect_identical(rows$assumptions_available, rep(FALSE, 9L))
+  # The comparison reads the persisted failure: the selected row keeps its
+  # failed test evaluation and linked run; the other row has no test.
+  picked <- x$candidate_comparison[x$candidate_comparison$selected, ]
+  expect_identical(nrow(x$candidate_comparison), 2L)
+  expect_identical(c(picked$fold_status, picked$test_status, picked$test_score_state),
+                   c("FAILED", "FAILED", "failed"))
+  expect_identical(picked$test_candidate_key, rows$candidate_key[[1]])
+  expect_identical(picked$test_run_id, x$folds$test_run_id)
+  expect_identical(picked$train_candidate_key, x$folds$selected_candidate_key)
+  expect_identical(x$candidate_comparison$test_score_state[!x$candidate_comparison$selected], "no_test")
   expect_error(ledgr::ledgr_candidate(x, 1L), class = "ledgr_walk_forward_candidate_not_found")
   ledgr::ledgr_snapshot_close(s)
   for (damage in c("link", "other", "two", "record", "test", "both", "orphan", "time", "criterion",
@@ -380,6 +487,16 @@ test_that("complete sessions publish atomically and projections join on the full
   unscored <- ledgr::ledgr_walk_forward_open(s, wf$session_id)
   expect_identical(unscored$selection_metric, NA_character_)
   expect_identical(unscored$scores, wf$scores)
+  # Without a recorded criterion every training candidate stays, unscored.
+  blind <- unscored$candidate_comparison
+  expect_identical(nrow(blind), nrow(wf$candidate_comparison))
+  expect_identical(blind$train_candidate_key, wf$candidate_comparison$train_candidate_key)
+  expect_identical(blind$selection_metric, rep(NA_character_, 4L))
+  expect_identical(blind$train_score, rep(NA_real_, 4L))
+  expect_identical(blind$train_score_state, rep("missing_criterion", 4L))
+  expect_identical(blind$selected, wf$candidate_comparison$selected)
+  expect_identical(blind$test_score_state, ifelse(blind$selected, "missing_criterion", "no_test"))
+  expect_true(all(is.na(blind$selection_score)))
   expect_identical(ledgr::ledgr_walk_forward_grid(s, wf$session_id), grid)
   DBI::dbExecute(con, "UPDATE walk_forward_sessions SET selection_metric='sharpe_ratio'")
   expect_identical(read("walk_forward_folds"), folds)
@@ -598,6 +715,8 @@ test_that("a different complete superset cannot stand in for the requested sessi
   expect_identical(interrupted$status, "INTERRUPTED")
   expect_identical(nrow(interrupted$scores), 0L)
   expect_identical(nrow(interrupted$folds), 0L)
+  expect_identical(names(interrupted$candidate_comparison), names(wf$candidate_comparison))
+  expect_identical(interrupted$candidate_comparison, wf$candidate_comparison[0L, ])
   expect_identical(ledgr::ledgr_walk_forward_grid(s, id), original)
   expect_identical(ledgr::ledgr_run_list(s)$run_id, before)
   replacement()

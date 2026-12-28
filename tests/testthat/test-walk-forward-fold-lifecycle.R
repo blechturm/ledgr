@@ -303,6 +303,15 @@ test_that("a failed test run restarts through the ordinary runner without duplic
   training_only <- ledgr::ledgr_walk_forward_open(snapshot, stored$session_id)
   expect_identical(unique(training_only$scores$window), "train")
   expect_identical(training_only$folds$test_run_id, failed$run_id)
+  # The failed invocation left a selection and an intended run, but no test.
+  row <- training_only$candidate_comparison
+  expect_identical(nrow(row), 1L)
+  expect_true(row$selected)
+  expect_identical(c(row$fold_status, row$selection_state, row$train_score_state, row$test_score_state),
+                   c("FAILED", "observed", "observed", "no_test"))
+  expect_identical(row$test_run_id, failed$run_id)
+  expect_identical(c(row$test_candidate_key, row$test_status), c(NA_character_, NA_character_))
+  expect_identical(row$test_score, NA_real_)
   expect_error(ledgr::ledgr_candidate(training_only, 1L), class = "ledgr_walk_forward_candidate_not_found")
   expect_error(ledgr:::ledgr_walk_forward_run_or_open(exp, params = list(changed = 1), feature_params = list(),
     window = ledgr:::ledgr_experiment_window(exp, "2020-01-04", "2020-01-06T16:00:00Z"),
@@ -722,6 +731,11 @@ test_that("an incomplete test run marks fold and session PARTIAL, ends the carry
   # Rate metrics are withheld; prefix total return and drawdown stay, as in a run.
   expect_identical(unname(value[c("annualized_return", "volatility", "sharpe_ratio")]), rep(NA_real_, 3L))
   expect_identical(unname(value[c("total_return", "max_drawdown", "final_equity")]), c(0, 0, 1002))
+  # The comparison shows the withheld held-out criterion on the selected row.
+  picked <- wf$candidate_comparison[wf$candidate_comparison$fold_seq == 2L, ]
+  expect_identical(c(picked$fold_status, picked$test_status, picked$test_score_state),
+                   c("PARTIAL", "INCOMPLETE", "withheld"))
+  expect_identical(picked$test_score, NA_real_)
   text <- paste(capture.output(print(wf)), collapse = "\n")
   expect_match(text, "Status: PARTIAL", fixed = TRUE)
   expect_match(text, "2 test runs attempted: 1 done, 1 incomplete, 0 failed.", fixed = TRUE)
@@ -734,7 +748,7 @@ test_that("an incomplete test run marks fold and session PARTIAL, ends the carry
   ledgr::ledgr_snapshot_close(snapshot)
   before <- count()
   reopened <- ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)
-  for (field in c("status", "folds", "scores", "degradation")) {
+  for (field in c("status", "folds", "scores", "degradation", "candidate_comparison")) {
     expect_identical(reopened[[field]], wf[[field]], label = field)
   }
   expect_identical(unlist(reopened$test_runs), vapply(wf$test_runs, `[[`, "", "run_id"))
@@ -814,4 +828,197 @@ test_that("recovery keeps a boundary fill outside the valued prefix on both cloc
       expect_identical(ledgr::ledgr_run_fills(bt), fills)
     }
   })
+})
+
+# Each named candidate buys one share of its asset on day 6 and holds it. AAA
+# (flat) and DDD are delisted on day 10 under a refusing policy, so their
+# day 6-10 windows stop INCOMPLETE; CCC's bankruptcy settles at the last
+# permissible price (one assumed terminal outcome); "none" stays flat and
+# "boom" raises. Nothing trades before day 6 or after day 10.
+comparison_states_book <- function() {
+  na <- rep(NA_real_, 10)
+  terminal <- ledgr::ledgr_facts_lifetime(data.frame(instrument_id = c("AAA", "CCC", "DDD"),
+    effective_from = as.POSIXct("2020-01-10 16:00:00", tz = "UTC"),
+    knowledge_time = as.POSIXct("2020-01-10 15:59:59", tz = "UTC"),
+    assertion = "known_inactive", terminal_event = c("delisted", "bankruptcy", "delisted")))
+  snapshot <- availability_snapshot(list(AAA = c(rep(10, 10), na),
+    BBB = c(rep(10, 6), 11, 13, 14, 17, rep(17, 10)), CCC = c(rep(30, 6), 29, 27, 28, 25, na),
+    DDD = c(rep(20, 6), 21, 23, 22, 24, na)), families = list(terminal), venue_id = "V",
+    knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    t <- ctx$hold()
+    if (params$asset == "boom") stop("planted training failure")
+    if (params$asset != "none" && substr(ctx$ts_utc, 1L, 10L) == "2020-01-06") t[[params$asset]] <- 1
+    t
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  corporate_action_policy = ledgr::ledgr_corporate_actions(
+    held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
+  assets <- c("AAA", "BBB", "CCC", "DDD", "none", "boom")
+  grid <- do.call(ledgr::ledgr_grid_named,
+    stats::setNames(lapply(assets, function(a) list(strategy = list(asset = a))), assets))
+  list(snapshot = snapshot, exp = exp, grid = grid)
+}
+
+test_that("the candidate comparison keeps every score state, selection source and qualifier on live and reopened rows", {
+  book <- comparison_states_book()
+  s <- book$snapshot
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  run <- function(folds, metric) {
+    wf <- ledgr::ledgr_walk_forward(book$exp, book$grid, folds, ledgr::ledgr_rule_argmax(metric))
+    on.exit(lapply(wf$test_runs, close))
+    expect_identical(ledgr::ledgr_walk_forward_open(s, wf$session_id)$candidate_comparison, wf$candidate_comparison)
+    wf
+  }
+  at <- function(wf, k, label) {
+    x <- wf$candidate_comparison
+    x[x$fold_seq == k & x$candidate_label == label, ]
+  }
+  score <- function(wf, k, label, metric) {
+    x <- wf$scores
+    x$metric_value[x$window == "train" & x$fold_seq == k & x$candidate_label == label & x$metric_name == metric]
+  }
+  states <- function(wf, k, labels) vapply(labels, function(l) at(wf, k, l)$train_score_state, "")
+  labels <- c("AAA", "BBB", "CCC", "DDD", "none", "boom")
+
+  # Unseeded rolling folds: none, then a training selection, then previous.
+  rolling <- run(ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-20T23:59:59Z",
+    train_window = "5 days", test_window = "5 days"), "sharpe_ratio")
+  cmp <- rolling$candidate_comparison
+  expect_identical(nrow(cmp), 18L)
+  expect_identical(rolling$folds$selection_source, c("none", "train", "previous"))
+  quiet <- c(AAA = "undefined", BBB = "undefined", CCC = "undefined", DDD = "undefined", none = "undefined", boom = "failed")
+  expect_identical(states(rolling, 1L, labels), quiet)
+  expect_identical(states(rolling, 3L, labels), quiet)
+  expect_identical(states(rolling, 2L, labels), c(AAA = "unknown", BBB = "observed", CCC = "observed",
+    DDD = "incomplete", none = "undefined", boom = "failed"))
+  expect_identical(vapply(labels, function(l) at(rolling, 2L, l)$train_status, ""),
+    c(AAA = "INCOMPLETE", BBB = "DONE", CCC = "DONE", DDD = "INCOMPLETE", none = "DONE", boom = "FAILED"))
+  for (l in c("BBB", "CCC", "DDD")) expect_identical(at(rolling, 2L, l)$train_score, score(rolling, 2L, l, "sharpe_ratio"))
+  expect_true(is.finite(at(rolling, 2L, "DDD")$train_score))
+  # The none fold selects nothing and has no test.
+  expect_false(any(cmp$selected[cmp$fold_seq == 1L]))
+  expect_identical(unique(cmp$selection_source[cmp$fold_seq == 1L]), "none")
+  expect_identical(unique(cmp$test_score_state[cmp$fold_seq == 1L]), "no_test")
+  picked <- cmp[cmp$selected, ]
+  expect_identical(picked$candidate_label, c("BBB", "BBB"))
+  expect_identical(picked$selection_state, c("observed", "previous"))
+  expect_identical(picked$selection_score, c(score(rolling, 2L, "BBB", "sharpe_ratio"), NA_real_))
+  expect_identical(picked$source_fold_seq, c(2L, 2L))
+  # A flat held-out window has no defined Sharpe ratio.
+  expect_identical(picked$test_status, c("DONE", "DONE"))
+  expect_identical(picked$test_score_state, c("undefined", "undefined"))
+
+  # A filtered view keeps its qualifiers; one row rests on an assumed
+  # terminal outcome, the other has no valuation evidence.
+  view <- cmp[cmp$fold_seq == 2L & cmp$candidate_label %in% c("CCC", "boom"), ]
+  fold <- rolling$folds[rolling$folds$fold_seq == 2L, ]
+  flags <- c("valuation_state", "frozen_instrument_sessions", "max_frozen_equity_weight",
+             "frozen_at_end_value", "assumed_terminal_outcomes")
+  flag_types <- c("character", "integer", "numeric", "numeric", "integer")
+  role <- function(prefix) stats::setNames(c("character", "character", flag_types, "numeric", "character"),
+    paste0(prefix, c("candidate_key", "status", flags, "score", "score_state")))
+  schema <- c(session_id = "character", fold_seq = "integer", fold_id = "character",
+    train_start_utc = "POSIXct", train_end_utc = "POSIXct", test_start_utc = "POSIXct", test_end_utc = "POSIXct",
+    opening_state_policy = "character", selection_source = "character", selection_metric = "character",
+    fold_status = "character", candidate_label = "character", params_hash = "character",
+    feature_params_hash = "character", selected = "logical", source_fold_seq = "integer",
+    selection_score = "numeric", selection_state = "character", test_run_id = "character",
+    role("train_"), role("test_"))
+  evidence <- rolling$scores[rolling$scores$window == "train" & rolling$scores$fold_seq == 2L &
+    rolling$scores$metric_name == "sharpe_ratio", ]
+  for (v in list(view, head(view, 1L))) {
+    expect_s3_class(v, "ledgr_candidate_comparison")
+    # The ordered schema, with no parameter payload or other list column.
+    expect_identical(vapply(v, function(x) class(x)[[1L]], ""), schema)
+    expect_false(any(vapply(v, is.list, TRUE)))
+    expect_true(all(v$selection_metric == "sharpe_ratio"))
+    expect_true(all(v$opening_state_policy == "carry_test_state"))
+    for (b in c("train_start_utc", "train_end_utc", "test_start_utc", "test_end_utc")) {
+      expect_identical(v[[b]], rep(fold[[b]], nrow(v)))
+      expect_identical(attr(v[[b]], "tzone"), "UTC")
+    }
+    expect_false(anyNA(v$train_score_state) || anyNA(v$test_score_state))
+    # Both role groups: training flags as scored, no test flags on alternatives.
+    for (i in seq_len(nrow(v))) {
+      e <- evidence[evidence$candidate_label == v$candidate_label[i], ]
+      expect_identical(nrow(e), 1L)
+      for (f in flags) {
+        expect_identical(v[[paste0("train_", f)]][i], e[[f]])
+        expect_identical(v[[paste0("test_", f)]][i], e[[f]][NA_integer_])
+      }
+    }
+  }
+  ccc <- view[view$candidate_label == "CCC", ]
+  boom <- view[view$candidate_label == "boom", ]
+  expect_identical(ccc$train_valuation_state, "current")
+  expect_identical(ccc$train_assumed_terminal_outcomes, 1L)
+  expect_identical(c(boom$train_valuation_state, boom$train_frozen_instrument_sessions,
+    boom$train_max_frozen_equity_weight, boom$train_frozen_at_end_value, boom$train_assumed_terminal_outcomes),
+    rep(NA_character_, 5L))
+  text <- capture.output(print(view))
+  expect_true(all(c("# 2 row(s) in 1 fold(s); 0 selected (by source: none).",
+    "# Criterion: sharpe_ratio. Opening: carry_test_state.",
+    "# Train bounds: 2020-01-06..2020-01-10.", "# Test bounds: 2020-01-11..2020-01-15.",
+    "# Train scores: 1 failed, 1 observed.", "# Test scores: 2 no_test.",
+    "# Exact training ties select the lowest candidate key.",
+    "# Scores use each window's own opening equity; returns are not compounded.") %in% text))
+  expect_true("# 1 row(s) in 1 fold(s); 0 selected (by source: none)." %in% capture.output(print(head(view, 1L))))
+  # Counts cover every row received, before the display shows three.
+  text <- capture.output(print(cmp, n = 3))
+  expect_true(all(c("# 18 row(s) in 3 fold(s); 2 selected (by source: 1 previous, 1 train).",
+    "# Train scores: 3 failed, 1 incomplete, 2 observed, 11 undefined, 1 unknown.",
+    "# Test scores: 16 no_test, 2 undefined.") %in% text))
+  expect_true(any(grepl("15 more rows", text, fixed = TRUE)))
+
+  # One fold over days 6-15 by annualized return: a flat candidate scores
+  # an observed zero in training and the flat held-out window scores zero;
+  # incomplete training withholds annualized return.
+  single <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold("2020-01-06", "2020-01-10T23:59:59Z",
+    "2020-01-11", "2020-01-15T23:59:59Z", fold_seq = 1L)), constructor = list(type_id = "explicit"))
+  annual <- run(single, "annualized_return")
+  expect_identical(states(annual, 1L, labels), c(AAA = "withheld", BBB = "observed", CCC = "observed",
+    DDD = "withheld", none = "observed", boom = "failed"))
+  expect_identical(at(annual, 1L, "none")$train_score, 0)
+  expect_identical(c(at(annual, 1L, "AAA")$train_score, at(annual, 1L, "DDD")$train_score), c(NA_real_, NA_real_))
+  best <- at(annual, 1L, "BBB")
+  expect_true(best$selected)
+  expect_identical(best$test_score, 0)
+  expect_identical(best$test_score_state, "observed")
+
+  # Anchored folds grow the training window from one start.
+  anchored <- run(ledgr::ledgr_folds_anchored("2020-01-01", "2020-01-20T23:59:59Z",
+    train_window_initial = "5 days", test_window = "5 days"), "sharpe_ratio")
+  grown <- anchored$candidate_comparison
+  expect_identical(nrow(grown), 18L)
+  expect_length(unique(grown$train_start_utc), 1L)
+  expect_identical(anchored$folds$selection_source, c("none", "train", "train"))
+  expect_identical(grown$source_fold_seq[grown$selected], c(2L, 3L))
+  expect_identical(states(anchored, 3L, labels), c(AAA = "unknown", BBB = "observed", CCC = "observed",
+    DDD = "incomplete", none = "undefined", boom = "failed"))
+})
+
+# Regression for LDG-3430. Candidate comparison print dropped intraday fold bounds.
+test_that("the candidate comparison print keeps intraday fold bounds within 80 columns", {
+  s <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
+    t <- ctx$flat()
+    t[] <- 1
+    t
+  }, opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
+  timed <- ledgr::ledgr_fold("2020-01-01T10:00:00Z", "2020-01-03T16:30:00Z",
+    "2020-01-04T15:15:00Z", "2020-01-08T16:45:00Z")
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1),
+    ledgr:::ledgr_fold_list(list(timed), constructor = list(type_id = "explicit")),
+    ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  cmp <- wf$candidate_comparison
+  expect_identical(cmp$train_start_utc, as.POSIXct("2020-01-01 10:00:00", tz = "UTC"))
+  expect_identical(cmp$test_end_utc, as.POSIXct("2020-01-08 16:45:00", tz = "UTC"))
+  withr::local_options(width = 80)
+  text <- capture.output(print(cmp))
+  expect_true(all(c("# Train bounds: 2020-01-01T10:00:00Z..2020-01-03T16:30:00Z.",
+    "# Test bounds: 2020-01-04T15:15:00Z..2020-01-08T16:45:00Z.") %in% text))
+  expect_true(all(nchar(text) <= 80L))
 })

@@ -22,7 +22,9 @@ ledgr_walk_forward_folds(snapshot, session_id)
 \code{ledgr_walk_forward_results} list. Reopened sessions do not rehydrate live
 backtest objects in \code{test_runs}; that field contains linked test \code{run_id}
 strings. The reopened object includes the same programmatic \code{degradation}
-table fields used by print. \code{selection_metric} names the recorded
+table fields used by print and the same \code{candidate_comparison} as the
+live result (\code{\link[=print.ledgr_candidate_comparison]{print.ledgr_candidate_comparison()}}), built from the rows
+the reader already holds. \code{selection_metric} names the recorded
 criterion, or is \code{NA_character_} when absent. Use
 \code{\link[=ledgr_walk_forward_grid]{ledgr_walk_forward_grid()}} to inspect all admitted settings.
 \code{ledgr_walk_forward_scores()} and

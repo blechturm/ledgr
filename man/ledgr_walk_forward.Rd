@@ -62,7 +62,9 @@ by name with class \code{ledgr_retired_control}.}
 }
 \value{
 A \code{ledgr_walk_forward_results} list with \code{folds}, \code{scores},
-\code{selected}, \code{degradation}, and selected test-run handles.
+\code{selected}, \code{degradation}, selected test-run handles and
+\code{candidate_comparison}, every training candidate of every fold beside
+its selection and test (see \code{\link[=print.ledgr_candidate_comparison]{print.ledgr_candidate_comparison()}}).
 }
 \description{
 \code{ledgr_walk_forward()} orchestrates fold-local train sweeps, deterministic

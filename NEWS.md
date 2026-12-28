@@ -45,6 +45,19 @@
   Opening a session leaves the grid on disk. Check `selection_metric`
   on the live or reopened result for the recorded criterion.
 
+- `wf$candidate_comparison` lists every training candidate of every fold at
+  the session's criterion, beside its selection and, on the selected row,
+  that fold's own test score and run. Live and reopened results carry it.
+  State columns tell zero, undefined, incomplete, withheld, failed and
+  missing scores apart. Use it rather than joining scores by label or
+  candidate key, which can pair a candidate with another's test.
+
+- `ledgr_walk_forward_list(snapshot)` lists a snapshot's walk-forward
+  sessions, newest first, with status, criterion and fold count, so a
+  received file can be explored without session IDs. A session whose
+  header is damaged is listed with `invalid_evidence = TRUE`; opening it
+  still refuses.
+
 - Saved sweeps and promotion audits expose native R records. Inspect
   `cost_plan` and `risk_plan` with `ledgr_sweep_info()`, and use
   `ledgr_sweep_strategy()` to inspect a saved definition without running

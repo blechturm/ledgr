@@ -39,7 +39,9 @@
 #'   `event_mode`, `db_live`, `checkpoint_every`, `telemetry_stride`) refuses
 #'   by name with class `ledgr_retired_control`.
 #' @return A `ledgr_walk_forward_results` list with `folds`, `scores`,
-#'   `selected`, `degradation`, and selected test-run handles.
+#'   `selected`, `degradation`, selected test-run handles and
+#'   `candidate_comparison`, every training candidate of every fold beside
+#'   its selection and test (see [print.ledgr_candidate_comparison()]).
 #' @details
 #' v1 walk-forward scores scalar train-window candidates, selects one candidate
 #' per fold, and runs only that selected candidate on the matching test window.
@@ -335,7 +337,10 @@ ledgr_walk_forward_impl <- function(exp,
         cold_start_distorted = identical(opening_state_policy, "flat_test_state")
       ),
       selected = ledgr_walk_forward_bind_rows(fold_results),
-      test_runs = selected_tests
+      test_runs = selected_tests,
+      candidate_comparison = ledgr_walk_forward_candidate_comparison(
+        fold_table, parts$evaluations, score_table, selection_rule$metric
+      )
     ),
     class = c("ledgr_walk_forward_results", "list")
   )
