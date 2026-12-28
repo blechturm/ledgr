@@ -2,14 +2,19 @@
 # against an installed build, the way measure.R would, and record whether
 # each still runs. Not timing evidence: no host check, no pairing, one call.
 #
-# Usage: Rscript --vanilla dev/audit/ws3_ws9/tools/run_workloads.R <ledgr library> <package root> <out csv> <protocol>:<cell>[,<cell>...] [...]
+# Usage: Rscript --vanilla dev/audit/ws3_ws9/tools/run_workloads.R <ledgr library> <package root> <out csv> <protocol>:<cell>[,<cell>...] [...] [first=<library>]
 #
 # Each cell runs in its own fresh R process (this script calls itself with
 # --one). Overlay protocols get the package root as their overlay and the
 # arm "candidate". Private-input cells are expected to fail here and say so.
+# `first=<library>` puts a library ahead of the host's in every cell's
+# process (a pinned DuckDB); the result then records the DuckDB version used.
 
 a <- commandArgs(trailingOnly = TRUE)
 self <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]])
+first <- sub("^first=", "", grep("^first=", a, value = TRUE))
+a <- a[!startsWith(a, "first=")]
+if (length(first)) .libPaths(c(normalizePath(first[[1L]], winslash = "/"), .libPaths()))
 if (identical(a[[1L]], "--one")) {
   lib <- a[[2L]]; root <- a[[3L]]; protocol <- a[[4L]]; cell_name <- a[[5L]]
   suppressPackageStartupMessages(library(ledgr, lib.loc = lib))
@@ -39,8 +44,8 @@ rows <- list()
 for (group in a[-(1:3)]) {
   protocol <- sub(":.*", "", group)
   for (cell in strsplit(sub("^[^:]*:", "", group), ",", fixed = TRUE)[[1L]]) {
-    lines <- suppressWarnings(system2(rscript, c("--vanilla", shQuote(self), "--one", shQuote(lib), shQuote(root), protocol, cell),
-      stdout = TRUE, stderr = TRUE))
+    lines <- suppressWarnings(system2(rscript, c("--vanilla", shQuote(self), "--one", shQuote(lib), shQuote(root), protocol, cell,
+      if (length(first)) shQuote(paste0("first=", first[[1L]]))), stdout = TRUE, stderr = TRUE))
     hit <- grep("^READINESS ", lines, value = TRUE)
     part <- if (length(hit)) trimws(strsplit(sub("^READINESS ", "", hit[[1L]]), "|", fixed = TRUE)[[1L]]) else
       c("process failed", "", paste(utils::tail(lines, 2L), collapse = " "))
@@ -51,4 +56,5 @@ for (group in a[-(1:3)]) {
 }
 result <- do.call(rbind, rows)
 result$build <- trimws(readLines(file.path(lib, "SOURCE_COMMIT.txt"), warn = FALSE)[[1L]])
+result$duckdb <- as.character(utils::packageVersion("duckdb"))
 utils::write.csv(result, out, row.names = FALSE, fileEncoding = "UTF-8")
