@@ -503,7 +503,7 @@ test_that("intact and structurally valid transformed history frames retain their
 })
 
 # LDG-3452: a long frame could reach adapters with missing or malformed columns.
-test_that("history adapters require exact long value names, numeric values and agreeing source", {
+test_that("history adapters require exact names, column types and agreeing long source", {
   skip_if_not_installed("dplyr")
   exp <- history_experiment()
   on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
@@ -515,7 +515,11 @@ test_that("history adapters require exact long value names, numeric values and a
   text$value <- rep("bad", nrow(long))
   other$source[1L] <- "bar:open"
   typed$source <- factor(typed$source)
-  for (x in list(partial, renamed, text, other, typed)) {
+  wide <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = Inf)
+  wide_text <- wide_time <- wide
+  wide_text$AAA <- as.character(wide_text$AAA)
+  wide_time$ts_utc <- as.numeric(wide_time$ts_utc)
+  for (x in list(partial, renamed, text, other, typed, wide_text, wide_time)) {
     expect_s3_class(tryCatch(ledgr::ledgr_history_info(x), error = identity), "ledgr_invalid_history_result")
     expect_s3_class(tryCatch(suppressWarnings(ledgr::ledgr_history_matrix(x)), error = identity),
       "ledgr_invalid_history_result")

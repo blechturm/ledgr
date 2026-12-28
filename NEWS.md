@@ -126,8 +126,8 @@
   walk-forward and promotion prints, as in the sweep print.
 - Sweep, reopened-sweep and review prints show one column per strategy and
   feature parameter instead of one compact string. Candidate ID, status,
-  Sharpe ratio and total return stay on screen; the first three parameters
-  follow as columns, then drawdown and trade count where the width allows,
+  Sharpe ratio and total return stay on screen; three parameters follow as
+  columns, varying ones first, then drawdown and trade count where the width allows,
   and the column overflow list names the rest. These prints shorten text
   cells by display width, so wide characters stay within the width.
   Sweep rows and the review's `top` and `issues` tables are unchanged. The

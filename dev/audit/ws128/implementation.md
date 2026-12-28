@@ -58,3 +58,21 @@ WS124 shares the two sweep files, `inst/design/contracts.md`, `man/ledgr_sweep_r
 Files touched include the four R files above, `inst/design/contracts.md`, `NEWS.md`, the three topic files under `tests/testthat/`, and `man/ledgr_history_frame.Rd`, `man/ledgr_history_info.Rd`, `man/ledgr_sweep.Rd` and `man/ledgr_sweep_review.Rd`. The report, scripts and outputs live under `dev/audit/ws128/`. Unrelated roxygen 8.1.1 output was discarded.
 
 Package-wide qualification stays with the release lead per the work order. The independent Type 1 close and the integrated revalidation in the cut remain pending.
+
+## Close-review patches
+
+1. `vignettes/causal-history.md:96` now shows `ledgr_history (originating read)`. The committed-render text search found this header and one sweep print at `vignettes/sweeps.md:380`. All three settings vary on its preview rows, so its order still matches the candidate.
+2. `tests/testthat/test-selection-status-and-eligibility.R:369` captures the value returned by `print(quiet_view)` so the identity assertions exercise the print method.
+3. `tests/testthat/test-context-pulse-data.R:506` names the broader history adapter test. The cases at `tests/testthat/test-context-pulse-data.R:518-522` require both adapters to refuse a wide frame with a character `AAA` column or numeric `ts_utc`.
+4. `NEWS.md:129-130`, `R/display-text.R:235-236`, and `R/sweep.R:1033-1035` describe the varying-settings-first preview order.
+5. `tests/testthat/test-selection-status-and-eligibility.R:322` records the LDG-3453 defect beside the regression test.
+
+The candidate was reinstalled with `R CMD INSTALL --preclean` on Windows R 4.6.1. The install completed with startup locale warnings. The three topic files ran from the installed library with `LEDGR_INTERNAL_DEBUG=1` and `TMPDIR`, `TEMP`, and `TMP` set to scratch. The runner exited 0 with these assertion counts.
+
+| Topic | Passed | Failed | Errors | Warnings | Skips |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| `test-context-pulse-data.R` | 262 | 0 | 0 | 0 | 0 |
+| `test-candidate-evidence.R` | 408 | 0 | 0 | 0 | 0 |
+| `test-selection-status-and-eligibility.R` | 219 | 0 | 0 | 0 | 0 |
+
+Removing the wide numeric-column check at `R/history-frame.R:1457` in a scratch source copy made the history topic fail (260 passed, 2 failed, exit 1). Both `ledgr_history_info()` and `ledgr_history_matrix()` accepted the character `AAA` column at `tests/testthat/test-context-pulse-data.R:523-524`. The scratch copy was removed and the replacement binding ended with the fault process. A fresh process against the original installation returned 262 passed, zero failures, and exit 0.

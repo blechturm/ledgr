@@ -232,7 +232,8 @@ ledgr_wrap_text <- function(lines, prefix = "", indent = prefix, width = ledgr_d
 # before the last kept or preferred one use the width left after them.
 .ledgr_cell_width <- 30L
 # Sweep and review prints: identity, status and the two lead metrics always;
-# then the first three settings; then the other standard metrics.
+# then three settings, varying ones on the preview rows first; then the
+# other standard metrics.
 .ledgr_sweep_print_keep <- c("candidate_id", "status", "sharpe_ratio", "total_return")
 .ledgr_sweep_print_later <- c("max_drawdown", "n_trades")
 ledgr_sweep_print_prefer <- function(view, settings, at) {

@@ -319,6 +319,7 @@ test_that("walk-forward score rows carry all five valuation flags by value, also
                class = "ledgr_walk_forward_evidence_invalid")
 })
 
+# LDG-3453: constant settings could take the preview slots of varying ones.
 test_that("preview preference follows rendered settings, preview row limits and stable ties", {
   s <- availability_snapshot()
   on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
@@ -365,7 +366,7 @@ test_that("preview preference follows rendered settings, preview row limits and 
       quiet_view <- if (inherits(x, "ledgr_sweep_review")) {
         ledgr::ledgr_sweep_review(quiet, rank_by = n_trades, n = 3L)
       } else quiet
-      shown <- capture.output(print(returned <- quiet_view))
+      shown <- capture.output(returned <- print(quiet_view))
       label <- trimws(shown[[grep("^# A tibble:", shown)[[1L]] + 1L]])
       expect_match(label, paste0("^(rank +)?", one, " +"))
       expect_true(any(grepl(if (inherits(x, "ledgr_sweep_review")) "preview fixture failure" else

@@ -1030,9 +1030,9 @@ print.ledgr_sweep_results <- function(x, ...) {
     footer_requires_complete = c(rep(FALSE, 7L + length(step_lines)), TRUE),
     ...,
     wrap_footer = TRUE,
-    # Identity, status and the two lead metrics stay on screen; the first
-    # three settings come next, then the other standard metrics; the
-    # overflow list names the rest.
+    # Identity, status and the two lead metrics stay on screen; three
+    # settings come next, varying ones first, then the other standard
+    # metrics; the overflow list names the rest.
     keep = .ledgr_sweep_print_keep,
     settings = names(settings)
   )
