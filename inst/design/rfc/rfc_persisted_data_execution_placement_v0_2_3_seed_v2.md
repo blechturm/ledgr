@@ -10,8 +10,11 @@ changes design text only. **Proposal only.** Applies the
 **Revision note, 2026-12-29:** after Stage 6, Section 3.5 was replaced and
 Section 5a added, in place, to resolve the question this file itself raised
 (Q7) through the focused Type 2 review the maintainer required. Nothing else
-changed. Next: one maintainer decision (Section 5a), then synthesis by a
-different author. No production change, ticket, gate or
+changed. The one decision Section 5a raised was answered by the maintainer
+on 2026-12-29 (second round of the decisions record); the note there is
+updated to say so (final review FR6). The
+[synthesis](rfc_persisted_data_execution_placement_v0_2_3_synthesis.md) by a
+different author follows this seed. No production change, ticket, gate or
 migration follows from this seed. Answers the due
 [C3 entry](README.md#persisted-data-execution-placement).
 
@@ -268,11 +271,14 @@ coordination or C3 acceptance closes neither.
 | A. Membership precedence and committed decision evidence. WS3/WS9 preparation agent. | [Investigation A](../../../dev/audit/ws3_ws9/correctness_a_membership.md), then the route the maintainer chooses there (a focused RFC or a reviewed cut). Any format change coordinated with WS126. | Renaming IDs cannot choose authority. Temporal controls unchanged. Strategy inputs compared with persisted decisions (IDs, order, sequence, prices) on live, reopened, full and filtered reads. Equal-width substitution, unequal widths, run and sweep outcomes, and a fault that breaks correspondence under deterministic order. Installed baseline failure and corrected integrated-build evidence. Independent Type 1 acceptance linked to the finding. |
 | B. Shared DuckDB settings. WS3/WS9 preparation agent. | [Investigation B](../../../dev/audit/ws3_ws9/correctness_b_shared_settings.md), then a reviewed cut on its decisions. | Unchanged answers and unchanged caller state, or refusal with no effects, under `DESC`, `nocase`, case-distinct keys, a change between statements, owned and caller-supplied connections, warm and cold reads, joins, windows and affected writes, on the DuckDB floor and the current release. Same acceptance requirements as A. |
 
-One decision is open and blocks synthesis: ledgr itself adds Roaring to an
-instance-wide setting on every store open and does not restore it (the
-contracted Cut 42 safeguard). Stage 6 says never alter a caller's settings.
-The maintainer either names this as the one explicit exception, tied to its
-retirement trigger, or requires it replaced before the freeze.
+One decision was open when this section was written and blocked synthesis:
+ledgr itself adds Roaring to an instance-wide setting on every store open
+and does not restore it (the contracted Cut 42 safeguard), while Stage 6
+says never alter a caller's settings. **Answered on 2026-12-29:** the
+maintainer accepted the safeguard "as the sole explicit, contracted
+exception", with its existing scope, other exclusions, failure behaviour,
+disclosure and retirement trigger, and no broader permission
+([decisions record, second round](rfc_persisted_data_execution_placement_v0_2_3_maintainer_decisions.md)).
 
 ## 6. Questions for the maintainer *(answered at Stage 6)*
 
