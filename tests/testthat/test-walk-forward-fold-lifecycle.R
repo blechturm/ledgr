@@ -649,9 +649,25 @@ test_that("a many-fold session print states status, criterion, counts and warnin
   # Each visible fold shows its source, selected candidate and test value together.
   rows <- grep("^ +[0-9]+ DONE +train ", lines, value = TRUE)
   expect_length(rows, min(n, 10L))
+  # Annualized returns print as signed percentages of the returned values.
+  percent <- function(v) sprintf("%+.1f%%", 100 * v)
   for (k in seq_along(rows)) {
-    expect_match(rows[[k]], sprintf("^ +%d DONE +train .* %s$", k, wf$degradation$selected_candidate[[k]]))
+    expect_identical(strsplit(trimws(rows[[k]]), " +")[[1L]], c(as.character(k), "DONE", "train",
+      percent(wf$degradation$train_metric_value[[k]]), percent(wf$degradation$test_metric_value[[k]]),
+      wf$degradation$selected_candidate[[k]]))
   }
+  # A promoted fold reports both scores in the same units.
+  promoted <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(wf, fold_seq = 2L), run_id = "fold-two")
+  on.exit(close(promoted), add = TRUE)
+  walk <- ledgr::ledgr_promotion_context(promoted)$selected_candidate$provenance$walk_forward
+  expect_true(sprintf("Scores:     annualized_return train %s, test %s", percent(walk$selected_train_metric_value),
+    percent(walk$selected_test_metric_value)) %in% capture.output(print(ledgr::ledgr_promotion_context(promoted))))
+  # A wide-character candidate label keeps the fold lines within 80 columns.
+  wide <- wf
+  wide$degradation$selected_candidate <- strrep("界", 45L)
+  shown <- capture.output(print(wide))
+  expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_true(any(grepl("界\\.\\.\\.界", shown)))
 })
 
 test_that("an incomplete test run marks fold and session PARTIAL, ends the carry chain and withholds rate metrics", {

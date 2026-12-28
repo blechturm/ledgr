@@ -356,7 +356,7 @@ print.ledgr_walk_forward_results <- function(x, ...) {
   say <- function(text) cat(ledgr_wrap_text(text, indent = "  ", width = width), sep = "\n")
   cat("ledgr walk-forward\n")
   cat("==================\n")
-  say(paste0("Session: ", x$session_id %||% "<unknown>"))
+  say(paste0("Session: ", ledgr_clip_middle(x$session_id %||% "<unknown>", width - 9L)))
   say(paste0("Status: ", x$status %||% "<unknown>"))
   metric <- x$selection_metric
   metric <- if (length(metric) == 1L && !is.na(metric)) metric else NA_character_
@@ -409,10 +409,15 @@ ledgr_walk_forward_print_folds <- function(degradation, folds, metric, width) {
     if (is.null(value)) rep(default, n) else value
   }
   status <- if (!is.null(folds$status) && nrow(folds) == n) as.character(folds$status) else rep(NA_character_, n)
-  # Training and test values share one format so their decimals align.
+  # Training and test values share one format so their decimals align;
+  # returns and drawdowns print as percentages, as in the sweep print.
   values <- as.numeric(c(column("train_metric_value")[shown], column("test_metric_value")[shown]))
-  formatted <- format(values, digits = 3L, trim = TRUE)
-  formatted[is.na(values)] <- "-"
+  if (!is.na(metric) && metric %in% .ledgr_percent_metrics) {
+    formatted <- ledgr_format_metric(values, metric)
+  } else {
+    formatted <- format(values, digits = 3L, trim = TRUE)
+    formatted[is.na(values)] <- "-"
+  }
   text <- function(value) {
     out <- as.character(value)
     out[is.na(out) | !nzchar(out)] <- "-"
@@ -446,7 +451,7 @@ ledgr_walk_forward_print_folds <- function(degradation, folds, metric, width) {
   cat(row(as.list(stats::setNames(names(cells), names(cells)))), sep = "\n")
   cat(row(cells), sep = "\n")
   more <- n - length(shown)
-  cat(ledgr_wrap_text(sprintf("%sAll folds: x$degradation; fold records: x$folds.",
+  cat(ledgr_wrap_text(sprintf("%sAll folds and full labels: x$degradation; fold records: x$folds.",
                               if (more > 0L) sprintf("%d more folds. ", more) else ""),
                       width = width), sep = "\n")
 }

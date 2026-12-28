@@ -512,7 +512,8 @@ ledgr_print_curated_tibble <- function(title,
                                        footer,
                                        footer_requires_complete = rep(FALSE, length(footer)),
                                        ...,
-                                       wrap_footer = FALSE) {
+                                       wrap_footer = FALSE,
+                                       lead = character()) {
   complete_names <- attr(x, "ledgr_complete_names", exact = TRUE)
   complete <- !is.null(complete_names) && identical(names(x), complete_names)
   view <- if (complete) {
@@ -532,6 +533,8 @@ ledgr_print_curated_tibble <- function(title,
   if ("win_rate" %in% names(view)) view$win_rate <- ledgr_format_percent(view$win_rate)
 
   cat(title, "\n", sep = "")
+  # Lead lines come before the rows, so they stay on the first screen.
+  if (length(lead)) cat(ledgr_wrap_text(lead, prefix = "# i ", indent = "#   "), sep = "\n")
   print(view, ...)
   cat("\n")
   if (isTRUE(wrap_footer)) {

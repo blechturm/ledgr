@@ -933,7 +933,7 @@ print.ledgr_sweep_candidate <- function(x, ...) {
   cat("Snapshot hash:    ", snapshot_hash, "\n", sep = "")
   cat("Feature-set hash: ", feature_hash, "\n", sep = "")
   cat("Evaluation scope: ", evaluation_scope, "\n", sep = "")
-  cat(ledgr_quantity_step_describe(ledgr_candidate_quantity_step(x)), sep = "\n")
+  cat(ledgr_quantity_step_lines(ledgr_candidate_quantity_step(x)), sep = "\n")
   invisible(x)
 }
 
@@ -970,9 +970,11 @@ print.ledgr_sweep_results <- function(x, ...) {
   settings <- ledgr_param_columns(x$params, x$feature_params, reserved = names(x))
   for (name in names(settings)) display[[name]] <- settings[[name]]
   attr(display, "ledgr_complete_names") <- names(display)
+  # Settings, then identity, status and the standard metrics, so the
+  # metrics stay on the first screen beside the settings.
   visible <- c(
-    names(settings), "candidate_id", "candidate_row", "status", "sharpe_ratio", "total_return",
-    "max_drawdown", "n_trades", "execution_seed"
+    names(settings), "candidate_id", "status", "sharpe_ratio", "total_return",
+    "max_drawdown", "n_trades", "candidate_row", "execution_seed"
   )
   # Freeze and assumed-terminal flags travel beside the ranking columns
   # whenever any candidate carries them.
@@ -986,7 +988,7 @@ print.ledgr_sweep_results <- function(x, ...) {
     visible <- c(visible, "stop_reason", "valuation_state", "assumed_terminal_outcomes")
   }
   hidden <- setdiff(names(display), visible)
-  step_lines <- ledgr_quantity_step_describe(ledgr_quantity_step_recorded(
+  step_lines <- ledgr_quantity_step_lines(ledgr_quantity_step_recorded(
     attr(x, "execution_assumptions", exact = TRUE),
     "The sweep's recorded quantity-step policy"
   ))
@@ -996,13 +998,21 @@ print.ledgr_sweep_results <- function(x, ...) {
   issue_lines <- if (any(is.na(status) | status != "DONE") || warned) {
     "Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues."
   }
+  # A long sweep ID is shortened in the title and named in full by route.
+  sweep_id <- attr(x, "sweep_id") %||% "<unknown>"
+  title_id <- ledgr_clip_middle(sweep_id, ledgr_display_width() - 17L)
   ledgr_print_curated_tibble(
-    sprintf("# ledgr sweep -- %s", attr(x, "sweep_id") %||% "<unknown>"),
+    sprintf("# ledgr sweep -- %s", title_id),
     display,
     cols = visible,
-    footer = c(
+    # Counts, the issue pointer and the row order lead, ahead of the rows.
+    lead = c(
       count_lines,
       issue_lines,
+      "Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.",
+      if (!identical(title_id, sweep_id)) "Full sweep ID: attr(x, \"sweep_id\")."
+    ),
+    footer = c(
       sprintf("Retention returns: %s.", retention_returns),
       sprintf("Retention trades: %s.", retention_trades),
       sprintf("Snapshot hash: %s.", attr(x, "snapshot_hash") %||% "<unknown>"),
@@ -1011,10 +1021,9 @@ print.ledgr_sweep_results <- function(x, ...) {
       step_lines,
       saved_line,
       "Review before saving or sharing. Private strategy source, signals, reachable helpers, settings and literals travel with the file.",
-      "Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.",
       sprintf("Hidden columns (%d): %s", length(hidden), paste(hidden, collapse = ", "))
     ),
-    footer_requires_complete = c(rep(FALSE, 8L + length(count_lines) + length(issue_lines) + length(step_lines)), TRUE),
+    footer_requires_complete = c(rep(FALSE, 7L + length(step_lines)), TRUE),
     ...,
     wrap_footer = TRUE
   )

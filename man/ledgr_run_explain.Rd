@@ -49,7 +49,9 @@ Feature evidence is a record. Its source is \code{"recorded"}, \code{"configured
 for the configured fallback, or \code{"absent"}. Configuration cannot establish
 actual use. Printing reads nothing from the file. It shows at most eight
 rows with the outcome and reason first and the decision and attempt times
-labelled, after a tally of outcomes when there are more rows.
+labelled, after a tally of outcomes when there are more rows. A selection
+of columns prints every selected column, list columns as compact record
+text.
 }
 \description{
 Joins the durable decision trace, execution diagnostics, completion evidence,

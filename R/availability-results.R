@@ -747,7 +747,9 @@ ledgr_backtest_availability_filtered <- function(bt,
 #' for the configured fallback, or `"absent"`. Configuration cannot establish
 #' actual use. Printing reads nothing from the file. It shows at most eight
 #' rows with the outcome and reason first and the decision and attempt times
-#' labelled, after a tally of outcomes when there are more rows.
+#' labelled, after a tally of outcomes when there are more rows. A selection
+#' of columns prints every selected column, list columns as compact record
+#' text.
 #' @section Articles:
 #' Point-in-time universe workflow:
 #' `vignette("survivorship-bias", package = "ledgr")`
@@ -922,10 +924,10 @@ print.ledgr_run_explanation <- function(x, ...) {
   width <- ledgr_display_width()
   instruments <- if ("instrument_id" %in% names(x)) unique(as.character(x$instrument_id)) else character()
   # A full explanation shows the six columns above; a selection of columns
-  # shows every selected scalar column in its own order.
+  # shows every selected column in its own order, list columns (such as
+  # feature_identity) as compact record text.
   full <- all(c("member", "held", "feature_identity", "completion_status") %in% names(x))
-  atomic <- names(x)[vapply(names(x), function(k) is.atomic(x[[k]]), logical(1))]
-  keys <- if (full) intersect(names(spec), names(x)) else setdiff(atomic, if (length(instruments) == 1L) "instrument_id")
+  keys <- if (full) intersect(names(spec), names(x)) else setdiff(names(x), if (length(instruments) == 1L) "instrument_id")
   if (full && length(instruments) > 1L) keys <- c("instrument_id", keys)
   labels <- ifelse(keys %in% names(spec), spec[keys], keys)
   names(labels) <- keys
@@ -961,6 +963,10 @@ print.ledgr_run_explanation <- function(x, ...) {
       } else if (k %in% numeric_cols) {
         out <- format(value, digits = 6L, trim = TRUE)
         out[is.na(value)] <- "NA"
+      } else if (is.list(value)) {
+        out <- vapply(value, function(v) {
+          if (is.null(v)) "NULL" else if (is.list(v)) ledgr_settings_text(v) else ledgr_settings_value_text(list(v))
+        }, character(1))
       } else {
         out <- as.character(value)
         out[is.na(out)] <- "NA"

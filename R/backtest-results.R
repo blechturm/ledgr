@@ -1188,7 +1188,7 @@ print.ledgr_backtest_summary <- function(x, ...) {
   if (!is.null(timing_version) && !is.na(timing_version)) {
     cat(sprintf("  Timing Version:      %s\n", as.character(timing_version)))
   }
-  cat(paste0("  ", ledgr_quantity_step_describe(x$quantity_step)), sep = "\n")
+  cat(paste0("  ", ledgr_quantity_step_lines(x$quantity_step)), sep = "\n")
 
   # The status line states the stop reason; the sections keep its details.
   ledgr_print_valuation_summary(valuation, stop_reason_shown = ledgr_summary_stop_reason(completion))

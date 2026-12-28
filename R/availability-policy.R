@@ -399,7 +399,7 @@ print.ledgr_experiment_plan <- function(x, ...) {
     "\n",
     sep = ""
   )
-  cat(x$quantity_step, sep = "\n")
+  cat(ledgr_quantity_step_lines(described = x$quantity_step), sep = "\n")
   cat(
     "Strategy schedule: ",
     ledgr_strategy_schedule_label(x$strategy_schedule),

@@ -18,10 +18,12 @@
 #'   holding or used an assumed terminal outcome stays rankable but visible.
 #'   `issues` shows each incomplete or failed candidate's `stop_reason` and
 #'   `affected_instrument_ids`. `counts` lists attempted, done, incomplete,
-#'   and failed candidates; it is disclosure only. The print shows each issue
-#'   row's status and cause (the error for a failure, the stop reason for a
-#'   stop, else the first warning), shortened to the display width; the full
-#'   rows stay in `issues`.
+#'   and failed candidates; it is disclosure only. The print projects the top
+#'   candidates' parameters into columns and shows returns and drawdowns as
+#'   percentages. For the first ten issue rows it shows the status, the cause
+#'   (the error class and message for a failure, the stop reason for a stop,
+#'   else the first warning) shortened to the display width, and the
+#'   settings; it counts any further rows. The full rows stay in `issues`.
 #' @examples
 #' \dontrun{
 #' review <- ledgr_sweep_review(sweep, rank_by = desc(sharpe_ratio), n = 5)
@@ -113,8 +115,9 @@ print.ledgr_sweep_review <- function(x, ...) {
   invisible(x)
 }
 
-# One line per issue row, at most ten: candidate, status and the applicable
-# cause, shortened to the display width. The full rows stay in `$issues`.
+# The first ten issue rows, each as a line with candidate, status and the
+# applicable cause, shortened to the display width, then a line with its
+# settings; a count names the rest. The full rows stay in `$issues`.
 ledgr_sweep_review_print_issues <- function(issues) {
   width <- ledgr_display_width()
   n <- if (is.data.frame(issues)) nrow(issues) else 0L
@@ -122,7 +125,7 @@ ledgr_sweep_review_print_issues <- function(issues) {
     cat("Issue rows: none.\n")
     return(invisible(NULL))
   }
-  cat(sprintf("Issue rows: %d (status and cause):\n", n))
+  cat(sprintf("Issue rows: %d (status, cause and settings):\n", n))
   shown <- seq_len(min(10L, n))
   field <- function(name) {
     value <- issues[[name]]
@@ -135,8 +138,15 @@ ledgr_sweep_review_print_issues <- function(issues) {
   cause <- ledgr_sweep_review_issue_cause(issues[shown, , drop = FALSE])
   head <- paste0("  ", ledgr_pad_text(ids, max(ledgr_text_width(ids))), "  ",
                  ledgr_pad_text(status, max(ledgr_text_width(status))), "  ")
-  room <- pmax(12L, width - ledgr_text_width(head))
-  cat(paste0(head, ledgr_clip_text(cause, room)), sep = "\n")
+  room <- pmax(16L, width - ledgr_text_width(head))
+  lead <- ledgr_sweep_review_cause_text(cause, room)
+  strategy <- field("strategy_params")[shown]
+  feature <- field("feature_params")[shown]
+  settings <- ifelse(is.na(strategy), "-", strategy)
+  with_features <- !is.na(feature) & feature != "{}"
+  settings[with_features] <- paste0(settings[with_features], "; features ", feature[with_features])
+  settings <- ledgr_clip_text(paste0("    settings: ", settings), width)
+  cat(as.vector(rbind(paste0(head, lead), settings)), sep = "\n")
   if (n > length(shown)) cat(sprintf("  ... %d more issue rows\n", n - length(shown)))
   cat(ledgr_wrap_text(
     "Full records, with settings, error_msg and all warnings: review$issues.",
@@ -145,8 +155,35 @@ ledgr_sweep_review_print_issues <- function(issues) {
   invisible(NULL)
 }
 
+# A failure shows both its class and its message within `room`: the class
+# takes at most half when both do not fit.
+ledgr_sweep_review_cause_text <- function(cause, room) {
+  out <- character(length(cause$kind))
+  for (i in seq_along(out)) {
+    r <- room[[if (length(room) == 1L) 1L else i]]
+    if (identical(cause$kind[[i]], "failed")) {
+      cls <- cause$class[[i]]
+      msg <- cause$message[[i]]
+      # The decision time of a strategy error follows only when it fits.
+      if (!is.na(cause$when[[i]])) {
+        timed <- paste0(msg, " (at ", cause$when[[i]], ")")
+        if (ledgr_text_width(cls) + 2L + ledgr_text_width(timed) <= r) msg <- timed
+      }
+      if (ledgr_text_width(cls) + 2L + ledgr_text_width(msg) > r) {
+        cls <- ledgr_clip_middle(cls, min(ledgr_text_width(cls), max(10L, r %/% 2L)))
+        msg <- ledgr_clip_text(msg, r - ledgr_text_width(cls) - 2L)
+      }
+      out[[i]] <- paste0(cls, ": ", msg)
+    } else {
+      out[[i]] <- ledgr_clip_text(cause$text[[i]], r)
+    }
+  }
+  out
+}
+
 # The cause that applies to each issue row: the error fields for a failure,
-# the stop reason for a stop, else the first warning.
+# the stop reason for a stop, else the first warning. A strategy error shows
+# the strategy's own message, then its decision time when there is room.
 ledgr_sweep_review_issue_cause <- function(issues) {
   n <- nrow(issues)
   text <- function(name) {
@@ -156,7 +193,15 @@ ledgr_sweep_review_issue_cause <- function(issues) {
     out
   }
   error_class <- text("error_class")
-  error_msg <- gsub("[\r\n]+", " ", text("error_msg"))
+  raw_msg <- text("error_msg")
+  # A strategy error wraps the strategy's own message after its context;
+  # show the first line of that message, and the decision time apart.
+  wrapped <- !is.na(raw_msg) & grepl("(?s)^Strategy error at ts_utc=\\S+ .*Original error: ", raw_msg, perl = TRUE)
+  when <- rep(NA_character_, n)
+  when[wrapped] <- sub("(?s)^Strategy error at ts_utc=(\\S+) .*$", "\\1", raw_msg[wrapped], perl = TRUE)
+  raw_msg[wrapped] <- sub("(?s)\r?\n.*$", "", sub("(?s)^.*?Original error: ", "", raw_msg[wrapped], perl = TRUE),
+                          perl = TRUE)
+  error_msg <- gsub("[\r\n]+", " ", raw_msg)
   stop_reason <- text("stop_reason")
   warnings <- issues[["warnings"]]
   first_warning <- rep(NA_character_, n)
@@ -173,13 +218,14 @@ ledgr_sweep_review_issue_cause <- function(issues) {
   failed <- !is.na(error_class) | !is.na(error_msg) | text("status") %in% "FAILED"
   stopped <- !failed & !is.na(stop_reason)
   warned <- !failed & !stopped & !is.na(first_warning)
+  kind <- ifelse(failed, "failed", ifelse(stopped, "stopped", ifelse(warned, "warned", "other")))
   cause <- rep("-", n)
-  cause[failed] <- paste0(ifelse(is.na(error_class[failed]), "error", error_class[failed]), ": ",
-                          ifelse(is.na(error_msg[failed]), "no message recorded", error_msg[failed]))
   cause[stopped] <- paste0("stop: ", stop_reason[stopped])
   cause[warned] <- paste0("warning: ", first_warning[warned],
                           ifelse(extra[warned] > 0L, sprintf(" (+%d more)", extra[warned]), ""))
-  cause
+  list(kind = kind, text = cause, when = when,
+       class = ifelse(is.na(error_class), "error", error_class),
+       message = ifelse(is.na(error_msg), "no message recorded", error_msg))
 }
 
 ledgr_sweep_review_rank <- function(completed, rank_expr, caller_env) {
@@ -276,22 +322,29 @@ ledgr_sweep_review_settings_value <- function(params, max_bytes = 56L) {
 }
 
 # The review print projects the top candidates' parameters into columns from
-# the full records in `ranked`, matched by candidate ID. Without them, the
-# returned table prints as it is.
+# the full records in `ranked`, row for row (candidate IDs may repeat in a
+# compatible table). Without them, the returned settings text prints as it is.
 ledgr_sweep_review_top_display <- function(x) {
   top <- x$top
   ranked <- x$ranked
-  if (!is.data.frame(top) || !nrow(top) || !"candidate_id" %in% names(top) || !is.data.frame(ranked) ||
-      !all(c("candidate_id", "params") %in% names(ranked))) {
-    return(top)
+  if (!is.data.frame(top)) return(top)
+  rest <- as.list(top)
+  # Returns and drawdowns print as percentages, as in the sweep print.
+  for (name in intersect(.ledgr_percent_metrics, names(rest))) {
+    if (is.numeric(rest[[name]])) {
+      rest[[name]] <- ledgr_format_percent(rest[[name]], signed = name %in% .ledgr_signed_metrics)
+    }
   }
-  at <- match(as.character(top$candidate_id), as.character(ranked$candidate_id))
-  if (anyNA(at)) return(top)
-  feature <- if ("feature_params" %in% names(ranked)) ranked$feature_params[at]
-  columns <- ledgr_param_columns(ranked$params[at], feature, reserved = union(names(top), names(ranked)))
-  rest <- as.list(top)[setdiff(names(top), c("strategy_params", "feature_params"))]
-  front <- intersect("rank", names(rest))
-  tibble::as_tibble(c(rest[front], columns, rest[setdiff(names(rest), front)]))
+  # `top` is the first rows of `ranked`; project those rows by position.
+  if (nrow(top) && is.data.frame(ranked) && "params" %in% names(ranked) && nrow(top) <= nrow(ranked)) {
+    at <- seq_len(nrow(top))
+    feature <- if ("feature_params" %in% names(ranked)) ranked$feature_params[at]
+    columns <- ledgr_param_columns(ranked$params[at], feature, reserved = union(names(top), names(ranked)))
+    rest <- rest[setdiff(names(rest), c("strategy_params", "feature_params"))]
+    front <- intersect("rank", names(rest))
+    rest <- c(rest[front], columns, rest[setdiff(names(rest), front)])
+  }
+  tibble::new_tibble(rest, nrow = nrow(top))
 }
 
 ledgr_sweep_review_top_cols <- function() {

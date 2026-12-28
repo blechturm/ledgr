@@ -377,30 +377,32 @@ sweep <- ledgr_sweep(
 sweep
 ```
 
-    # ledgr sweep -- sweep_8233594e72858c3e
+    # ledgr sweep -- sweep_8634313da96014f5
+    # i 16 candidates attempted: 16 done, 0 incomplete, 0 failed.
+    # i Rows are printed in their current table order; rank or arrange explicitly before
+    #   selecting candidates.
     # A tibble: 16 x 12
-         qty threshold fast_n slow_n candidate_id            candidate_row status sharpe_ratio
-       <dbl>     <dbl>  <int>  <int> <chr>                           <int> <chr>         <dbl>
-     1     5      0         5     20 feature_7e8c4bf8ad33/s~             1 DONE          0.546
-     2    10      0         5     20 feature_7e8c4bf8ad33/s~             2 DONE          0.551
-     3     5      0.01      5     20 feature_7e8c4bf8ad33/s~             3 DONE          3.08
-     4    10      0.01      5     20 feature_7e8c4bf8ad33/s~             4 DONE          3.08
-     5     5      0        10     20 feature_b6ef5f5a1627/s~             5 DONE          1.80
-     6    10      0        10     20 feature_b6ef5f5a1627/s~             6 DONE          1.81
-     7     5      0.01     10     20 feature_b6ef5f5a1627/s~             7 DONE          2.06
-     8    10      0.01     10     20 feature_b6ef5f5a1627/s~             8 DONE          2.06
-     9     5      0         5     40 feature_78de2ce4cf6a/s~             9 DONE          1.38
-    10    10      0         5     40 feature_78de2ce4cf6a/s~            10 DONE          1.39
-    11     5      0.01      5     40 feature_78de2ce4cf6a/s~            11 DONE          2.13
-    12    10      0.01      5     40 feature_78de2ce4cf6a/s~            12 DONE          2.13
-    13     5      0        10     40 feature_62a665e881f0/s~            13 DONE          1.34
-    14    10      0        10     40 feature_62a665e881f0/s~            14 DONE          1.35
-    15     5      0.01     10     40 feature_62a665e881f0/s~            15 DONE          1.30
-    16    10      0.01     10     40 feature_62a665e881f0/s~            16 DONE          1.31
-    # i 4 more variables: total_return <chr>, max_drawdown <chr>, n_trades <int>,
+         qty threshold fast_n slow_n candidate_id             status sharpe_ratio total_return
+       <dbl>     <dbl>  <int>  <int> <chr>                    <chr>         <dbl> <chr>
+     1     5      0         5     20 feature_7e8c4bf8ad33/st~ DONE          0.546 +0.2%
+     2    10      0         5     20 feature_7e8c4bf8ad33/st~ DONE          0.551 +0.5%
+     3     5      0.01      5     20 feature_7e8c4bf8ad33/st~ DONE          3.08  +1.1%
+     4    10      0.01      5     20 feature_7e8c4bf8ad33/st~ DONE          3.08  +2.3%
+     5     5      0        10     20 feature_b6ef5f5a1627/st~ DONE          1.80  +0.8%
+     6    10      0        10     20 feature_b6ef5f5a1627/st~ DONE          1.81  +1.6%
+     7     5      0.01     10     20 feature_b6ef5f5a1627/st~ DONE          2.06  +0.7%
+     8    10      0.01     10     20 feature_b6ef5f5a1627/st~ DONE          2.06  +1.4%
+     9     5      0         5     40 feature_78de2ce4cf6a/st~ DONE          1.38  +0.6%
+    10    10      0         5     40 feature_78de2ce4cf6a/st~ DONE          1.39  +1.1%
+    11     5      0.01      5     40 feature_78de2ce4cf6a/st~ DONE          2.13  +0.8%
+    12    10      0.01      5     40 feature_78de2ce4cf6a/st~ DONE          2.13  +1.6%
+    13     5      0        10     40 feature_62a665e881f0/st~ DONE          1.34  +0.5%
+    14    10      0        10     40 feature_62a665e881f0/st~ DONE          1.35  +1.1%
+    15     5      0.01     10     40 feature_62a665e881f0/st~ DONE          1.30  +0.5%
+    16    10      0.01     10     40 feature_62a665e881f0/st~ DONE          1.31  +1.0%
+    # i 4 more variables: max_drawdown <chr>, n_trades <int>, candidate_row <int>,
     #   execution_seed <int>
 
-    # i 16 candidates attempted: 16 done, 0 incomplete, 0 failed.
     # i Retention returns: none.
     # i Retention trades: none.
     # i Snapshot hash: 1fcf398bd5a3cee997cdf0d00037b4e55bb29997c5b14b5e5d91fc8175ccd99b.
@@ -411,8 +413,6 @@ sweep
     # i Saved artifact: not saved.
     # i Review before saving or sharing. Private strategy source, signals, reachable helpers,
     #   settings and literals travel with the file.
-    # i Rows are printed in their current table order; rank or arrange explicitly before
-    #   selecting candidates.
     # i Hidden columns (38): completion_evidence_available, completion_status,
     #   requested_start_utc, requested_end_utc, achieved_start_utc, achieved_end_utc,
     #   stop_reason, last_fully_valued_ts_utc, last_executed_ts_utc, complete_performance,

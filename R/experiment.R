@@ -721,7 +721,7 @@ print.ledgr_experiment <- function(x, ...) {
     "\n",
     sep = ""
   )
-  cat(ledgr_quantity_step_describe(x$quantity_step), sep = "\n")
+  cat(ledgr_quantity_step_lines(x$quantity_step), sep = "\n")
   cat("Clock:       ", if (isTRUE(x$availability$active)) "declared_sessions" else "bar_native", "\n", sep = "")
   cat(
     "Price basis: ",

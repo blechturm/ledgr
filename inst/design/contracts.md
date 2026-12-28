@@ -1014,17 +1014,22 @@ Accepted change pending:
   candidate label, params, status, standard summary metrics, warnings, error
   fields, candidate-specific feature fingerprints, row-level `execution_seed`,
   and row-level `provenance`.
-- Sweep, reopened-sweep and sweep-review printing project parameters at
-  print time into one column per parameter before `candidate_id` (the review
-  projects its top candidates from `ranked`). A name used by both strategy
-  and feature parameters, or equal to a result column, is prefixed with its
-  role (`strategy_`, `feature_`); a parameter absent from a candidate shows
-  missing; a column holding a value that is not a plain scalar of one type
-  shows the compact settings text. The review's issue print leads each row
-  with its status and cause and names `$issues` for the full rows. Prints
+- Sweep, reopened-sweep and sweep-review printing show every candidate's
+  settings. Sweep prints and the review's top candidates project parameters
+  at print time into one column per parameter before `candidate_id` (the
+  review takes its top rows of `ranked` by position). A name used by both
+  strategy and feature parameters, equal to a result column, or not
+  holdable as a column name is prefixed with its role (`strategy_`,
+  `feature_`); a parameter absent from a candidate shows missing; a column
+  holding a value that is not a plain scalar of one type shows the compact
+  settings text. The review's issue print leads each row with its status
+  and cause, follows it with the row's settings, and names `$issues` for the
+  full rows. Sweep prints state the selection counts, the issue pointer and
+  the row order before the rows. Prints
   that cannot use columns (walk-forward grid, promotion context, sweep
   candidate) show settings through one compact renderer: fields in record
-  order within a fixed width, strings quoted once, dates as dates. Printing
+  order within a fixed width, strings quoted once (a long one shortened
+  inside its quotes), dates as dates. Printing
   is presentation only: sweep rows and review `top` and `issues` keep their
   columns and values, and complete parameters remain in the candidate row and
   are extracted with `ledgr_candidate()`.
@@ -1747,9 +1752,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   no new check. Any other declaration refuses with
   `ledgr_invalid_quantity_step`. A step changes only the two native sizing
   verbs; a raw full named target stays literal, on the grid or not, and so
-  does a risk-transformed target. Every quantity-step disclosure says that
-  the steps govern the sizing verbs and that raw and risk targets stay
-  literal. For an
+  does a risk-transformed target. Every printed quantity-step disclosure
+  says that the steps govern the sizing verbs and that raw and risk targets
+  stay literal; returned values such as `ledgr_experiment_plan()$quantity_step`
+  keep the description alone. For an
   instrument with digits `d` let `n = 10^d`, `K = 2^52 - 2`,
   `g(k) = fl(k / n)`, `P` the close and `A` the instrument's budget (the
   scaled weighted value, or `add_value`). A weighted target is `g(k)` for

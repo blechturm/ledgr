@@ -128,19 +128,58 @@ test_that("review and sweep prints show each issue's status and cause at 80 colu
   withr::local_options(width = 80)
   text <- capture.output(print(review))
   expect_true(all(nchar(text, type = "width") <= 80L))
-  issue <- function(id) text[startsWith(text, paste0("  ", id, " "))]
-  expect_match(issue("stopped"), "^  stopped +INCOMPLETE +stop: terminal_settlement_unsupported$")
-  expect_match(issue("failed"), "^  failed +FAILED +ledgr_strategy_error: \\S")
-  expect_match(issue("warned"), "^  warned +DONE +warning: deliberate candidate warning$")
+  issue <- function(ids) vapply(ids, function(id) match(TRUE, startsWith(text, paste0("  ", id, " "))), integer(1))
+  # Each issue line gives the cause (for a failure the strategy's own message
+  # after the error class); the next line gives the row's settings.
+  expect_match(text[[issue("stopped")]], "^  stopped +INCOMPLETE +stop: terminal_settlement_unsupported$")
+  expect_match(text[[issue("failed")]], "^  failed +FAILED +ledgr_strategy_error: deliberate candidate failure")
+  expect_match(text[[issue("warned")]], "^  warned +DONE +warning: deliberate candidate warning$")
+  expect_identical(text[issue(c("stopped", "failed", "warned")) + 1L],
+    c("    settings: mode=\"stop\"", "    settings: mode=\"fail\"", "    settings: mode=\"warn\""))
   expect_true("Full records, with settings, error_msg and all warnings: review$issues." %in% text)
-  # The sweep footer names the issue table and wraps the hidden-column list.
+  # A long error class leaves room for the message.
+  long <- tibble::tibble(candidate_id = c("f", "g"), status = "FAILED", error_class = strrep("c", 90L),
+    error_msg = c("meaningful diagnostic", paste("long diagnostic", strrep("detail ", 15L))),
+    params = list(list(qty = 1), list(qty = 2)), feature_params = list(list(), list()))
+  shown <- capture.output(print(ledgr::ledgr_sweep_review(long, rank_by = candidate_id)))
+  expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_true(any(grepl("^  f +FAILED +c+\\.\\.\\.c+: meaningful diagnostic$", shown)))
+  expect_true(any(grepl("^  g +FAILED +c+\\.\\.\\.c+: long diagnostic detail.*\\.\\.\\.$", shown)))
+  # The sweep print states counts, the issue pointer and the row order before
+  # the rows, and wraps the hidden-column list after them.
   shown <- capture.output(print(sweep))
   expect_true(all(nchar(shown, type = "width") <= 80L))
-  expect_true("# i Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues." %in% shown)
+  first_table <- match(TRUE, startsWith(shown, "# A tibble"))
+  expect_lt(match("# i Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues.", shown), first_table)
+  expect_lt(match(TRUE, startsWith(shown, "# i 4 candidates attempted")), first_table)
+  expect_lt(match(TRUE, startsWith(shown, "# i Rows are printed in their current table order")), first_table)
   hidden <- match(TRUE, startsWith(shown, "# i Hidden columns"))
   expect_true(startsWith(shown[[hidden + 1L]], "#   "))
   clean <- capture.output(print(sweep[1L, ]))
   expect_false(any(grepl("$issues", clean, fixed = TRUE)))
+})
+
+test_that("a crowded sweep shows settings, metrics, row order and the issue pointer in its first 20 lines", {
+  # Eighteen completed candidates; only the last one warns.
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12, 13))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (params$warn && ctx$ts_utc == "2020-01-02T00:00:00Z") warning("late candidate warning")
+    c(AAA = params$qty)
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  grid <- do.call(ledgr::ledgr_grid_named, stats::setNames(lapply(1:18, function(i) {
+    list(strategy = list(qty = i, slot = 2L * i, noop = 3L * i, warn = i == 18L))
+  }), sprintf("setting-%02d", 1:18)))
+  sweep <- suppressWarnings(ledgr::ledgr_sweep(exp, grid))
+  expect_identical(which(lengths(sweep$warnings) > 0L), 18L)
+  withr::local_options(width = 80)
+  first <- utils::head(capture.output(print(sweep)), 20L)
+  expect_true(all(nchar(first, type = "width") <= 80L))
+  expect_true("# i 18 candidates attempted: 18 done, 0 incomplete, 0 failed." %in% first)
+  expect_true("# i Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues." %in% first)
+  expect_true(any(startsWith(first, "# i Rows are printed in their current table order")))
+  expect_true(any(grepl("^ +noop +qty +slot +warn +candidate_id +status +sharpe_ratio +total_return", first)))
 })
 
 test_that("walk-forward training ranks only DONE candidates and score rows carry the full completion block", {

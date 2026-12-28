@@ -97,7 +97,7 @@ folds
 #> ================
 #> Scheme: rolling
 #> Folds:  3
-#> Hash:   2fc89449a420
+#> Hash:   850ea2653627
 #>
 #> # A tibble: 3 x 3
 #>    fold train                    test
@@ -180,7 +180,7 @@ wf
 #>      1 DONE   train  1.976  4.234 feature_b6ef5f5a1627/strategy_9c94a76d8a16
 #>      2 DONE   train  3.025 -0.206 feature_b6ef5f5a1627/strategy_9c94a76d8a16
 #>      3 DONE   train  0.657 -4.264 feature_b6ef5f5a1627/strategy_9c94a76d8a16
-#> All folds: x$degradation; fold records: x$folds.
+#> All folds and full labels: x$degradation; fold records: x$folds.
 ```
 
 ## Read The Degradation Table First

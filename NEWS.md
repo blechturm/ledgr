@@ -72,15 +72,18 @@
   promotion context prints about a dozen lines; `unclass(x)` shows the full
   record. The walk-forward print gives status, criterion, counts and health
   warnings before one line per fold. Values are unchanged.
-- Sweep prints name `ledgr_sweep_review()$issues` when a candidate failed,
-  stopped or warned. The review lists each issue with its status and cause.
+- Sweep prints state the selection counts and row order before the rows and
+  name `ledgr_sweep_review()$issues` when a candidate failed, stopped or
+  warned. The review lists each issue with its status, cause and settings.
+  Returns and drawdowns print as percentages in the review, walk-forward
+  and promotion prints, as in the sweep print.
 - Sweep, reopened-sweep and review prints show one column per strategy and
   feature parameter instead of one compact string. Sweep rows and the
   review's `top` and `issues` tables are unchanged. The walk-forward grid,
   promotion context and candidate prints share one compact settings text
   that quotes strings once and shows dates as dates.
-- The quantity-step line says that steps govern the sizing verbs and that
-  raw and risk-transformed targets stay literal.
+- Printed quantity-step lines say that steps govern the sizing verbs and
+  that raw and risk-transformed targets stay literal.
 - `run_id` is the first column of the equity, returns, fills, trades and
   availability tables from `ledgr_results()` and `as_tibble()`, also when
   they have no rows, so a bind of several runs keeps each run. Code that

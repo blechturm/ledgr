@@ -191,6 +191,15 @@ test_that("the explanation print leads with outcome and reason at 80 columns, la
   expect_true(all(nchar(one, type = "width") <= 80L))
   expect_false(any(startsWith(one, "Outcomes:")))
   expect_match(one[[3L]], "^  2020-01-10 +2020-01-11 +no_fill +insufficient_cash +200 +0$")
+  # A selection of columns keeps every selected column, a list column as
+  # compact record text.
+  picked <- capture.output(print(why[c("ts_utc", "feature_identity")]))
+  expect_identical(picked[[2L]], "  decision time feature_identity")
+  hash <- why$feature_identity[[1L]]$feature_set_hash
+  expect_true(is.character(hash))
+  expect_length(grep(paste0("^  2020-01-0[1-8] +\\{feature_set_hash=\"", substr(hash, 1L, 6L)), picked), 8L)
+  only <- capture.output(print(why["feature_identity"]))
+  expect_length(grep("^  \\{feature_set_hash=", only), 8L)
   # At 50 columns target and position give way and the reason is shortened;
   # the outcome and the start of the reason stay on the row.
   options(width = 50)

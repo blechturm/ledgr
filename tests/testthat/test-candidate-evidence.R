@@ -153,16 +153,22 @@ test_that("sweep and review prints project parameters into columns while rows ke
     weights = c(NA, NA, "<numeric[2]>"), feature_n = c(2L, 3L, 2L)))
   withr::local_options(width = 200)
   lines <- capture.output(print(sweep))
-  expect_match(lines[[3L]], "^ +strategy_n +qty strategy_status weights +feature_n candidate_id ")
-  expect_match(lines[[5L]], "^1 +1 +1 fast +<NA> +2 a ")
-  expect_match(lines[[7L]], "^3 +3 +2 slow +<numeric\\[2\\]> +2 c ")
+  header <- grep("candidate_id", lines)[[1L]]
+  expect_match(lines[[header]], "^ +strategy_n +qty strategy_status weights +feature_n candidate_id status ")
+  expect_match(lines[[header + 2L]], "^1 +1 +1 fast +<NA> +2 a ")
+  expect_match(lines[[header + 4L]], "^3 +3 +2 slow +<numeric\\[2\\]> +2 c ")
   # The rows and the review tables keep their columns and values.
   expect_false(any(c("strategy_n", "qty", "feature_n") %in% names(sweep)))
   review <- ledgr::ledgr_sweep_review(sweep, rank_by = candidate_row, n = 2)
   expect_identical(review$top$strategy_params, c("n=1, qty=1, status=\"fast\"", "n=2, status=\"slow\""))
   expect_identical(review$top$feature_params, c("n=2", "n=3"))
   shown <- capture.output(print(review))
-  expect_match(shown[grep("candidate_id", shown)[[1L]]], "^ +rank +strategy_n +qty strategy_status +feature_n candidate_id ")
+  header <- grep("candidate_id", shown)[[1L]]
+  expect_match(shown[[header]], "^ +rank +strategy_n +qty strategy_status +feature_n candidate_id ")
+  # Returns print as percentages, as in the sweep print.
+  for (k in 1:2) {
+    expect_match(shown[[header + 1L + k]], sprintf("%+.1f%%", 100 * review$top$total_return[[k]]), fixed = TRUE)
+  }
   # Three or more parameters print one column each at 80 columns; the tibble
   # print summarises the rest.
   wide <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(
@@ -170,9 +176,47 @@ test_that("sweep and review prints project parameters into columns while rows ke
     y = list(strategy = list(fast = 2L, slow = 3L, qty = 2), feature = list(n = 3L))))
   options(width = 80)
   printed <- capture.output(print(wide))
-  expect_match(printed[[3L]], "^ +fast +qty +slow +n candidate_id")
+  expect_match(printed[[grep("candidate_id", printed)[[1L]]]], "^ +fast +qty +slow +n candidate_id")
   expect_true(any(grepl("more variables", printed, fixed = TRUE)))
-  expect_true(all(nchar(printed[1:8], type = "width") <= 80L))
+  expect_true(all(nchar(printed[1:10], type = "width") <= 80L))
+})
+
+test_that("review prints project the top rows by position and keep any admitted parameter name", {
+  # A compatible table may repeat candidate IDs; each top row shows its own
+  # settings beside its own return. `...` is an admitted parameter name.
+  plain <- tibble::tibble(candidate_id = c("repeat", "repeat"), status = "DONE", total_return = c(0.1, 0.2),
+    params = list(list(qty = 1), list(qty = 2)), feature_params = list(list(), list()))
+  review <- ledgr::ledgr_sweep_review(plain, rank_by = -total_return, n = 2)
+  expect_identical(review$top$strategy_params, c("qty=2", "qty=1"))
+  withr::local_options(width = 80)
+  shown <- capture.output(print(review))
+  header <- grep("candidate_id", shown)[[1L]]
+  expect_match(shown[[header]], "^ +rank +qty candidate_id status total_return")
+  expect_match(shown[[header + 2L]], "^1 +1 +2 repeat +DONE +\\+20\\.0%")
+  expect_match(shown[[header + 3L]], "^2 +2 +1 repeat +DONE +\\+10\\.0%")
+  dots <- tibble::tibble(candidate_id = "a", status = "DONE", total_return = 0.1,
+    params = list(list(`...` = 1, `..1` = 2)), feature_params = list(list()))
+  shown <- capture.output(print(ledgr::ledgr_sweep_review(dots, rank_by = total_return)))
+  expect_match(shown[[grep("candidate_id", shown)[[1L]]]], "strategy_\\.\\.\\. +strategy_\\.\\.1 +candidate_id")
+  # Keys grouped once: sparse distinct keys each get a column with missing cells.
+  expect_identical(ledgr:::ledgr_param_columns(list(list(a = 1), list(b = 2L), list(c = "x"))),
+    list(a = c(1, NA, NA), b = c(NA, 2L, NA), c = c(NA, NA, "x")))
+})
+
+test_that("a reopened sweep with a long saved ID prints a bounded title and names the full ID", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$qty),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = list(qty = 1))))
+  id <- paste0(strrep("S", 100L), "1234")
+  ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = id)
+  withr::local_options(width = 80)
+  shown <- capture.output(print(ledgr::ledgr_sweep_open(snapshot, id)))
+  expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_match(shown[[1L]], "^# ledgr sweep -- SSSS+\\.\\.\\.S+1234$")
+  expect_true("# i Full sweep ID: attr(x, \"sweep_id\")." %in% shown)
 })
 
 test_that("grid, promotion and candidate prints render settings with one compact renderer", {
@@ -187,7 +231,7 @@ test_that("grid, promotion and candidate prints render settings with one compact
     list(start = as.Date("2020-01-01")), list(x = NULL))
   expected <- c("{}", "{qty=10}", "{fast_n=5, qty=10}", "{fast_n=5, slow_n=20, qty=10}",
     "{a=1, b=2, c=3, d=4, e=5, f=6}", "{side=\"long\", ...}", "{rebalance=TRUE, cap=NA}",
-    "{lookback_window_for_trend...}", "{label=\"a fairly long desc...}", "{weights=<numeric[3]>}",
+    "{lookback_window_for_trend...}", "{label=\"a fairly long des...\"}", "{weights=<numeric[3]>}",
     "{risk=<list[2]>}", "{start=2020-01-01}", "{x=NULL}")
   withr::local_options(width = 80)
   for (k in seq_along(records)) {

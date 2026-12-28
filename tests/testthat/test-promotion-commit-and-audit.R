@@ -78,6 +78,27 @@ test_that("promotion records the original row and reordered selection view after
   expect_null(ledgr::ledgr_promotion_context(direct))
 })
 
+test_that("the promotion print bounds physical lines and keeps the start and end of long identifiers", {
+  # A forty-line note, a 100-character run ID and a 60-character label.
+  run_id <- paste0("run-", strrep("R", 92L), "-end")
+  label <- paste0("label-", strrep("L", 50L), "-tail")
+  context <- structure(list(run_id = run_id, source = "ledgr_promote",
+    promoted_at_utc = as.POSIXct("2020-01-01", tz = "UTC"), note = paste(rep("x", 40L), collapse = "\n"),
+    selected_position = 1L,
+    selected_candidate = list(candidate_id = label, params = list(qty = 1), feature_params = list(),
+                              provenance = list(evaluation_scope = "exploratory")),
+    source_sweep = list(sweep_id = "s", evaluation_scope = "exploratory"), candidate_summary = list(list()),
+    identity_check = list(candidate = list(), mismatched = character(), not_recorded = character(),
+                          strategy_differences = character())), class = c("ledgr_promotion_context", "list"))
+  withr::local_options(width = 80)
+  shown <- capture.output(print(context))
+  expect_lte(length(shown), 13L)
+  expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_identical(shown[5:7], c("Note:       x", "            x", "            x ..."))
+  expect_match(shown[[2L]], "^Run:        run-RRR+\\.\\.\\.R+-end$")
+  expect_match(shown[[8L]], "^Selected:   label-LL+\\.\\.\\.L+-tail, member 1 of 1$")
+})
+
 test_that("a changed opening warns, records identity differences and still commits", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
     db_path = tempfile(fileext = ".duckdb"))

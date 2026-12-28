@@ -319,32 +319,41 @@ ledgr_promotion_context <- function(bt) {
 print.ledgr_promotion_context <- function(x, ...) {
   width <- ledgr_display_width()
   label <- function(name) ledgr_pad_text(paste0(name, ":"), 11L)
+  # Every value line is bounded in physical lines: embedded line breaks split
+  # the text before wrapping, and each kept line fits the width.
   emit <- function(name, text, max_lines = 1L) {
-    lines <- ledgr_wrap_text(paste0(label(name), " ", text), indent = strrep(" ", 12L), width = width)
+    pieces <- strsplit(text, "\r?\n")[[1L]]
+    if (!length(pieces)) pieces <- ""
+    lines <- ledgr_wrap_text(pieces, width = width - 12L)
+    lines <- paste0(c(paste0(label(name), " "), rep(strrep(" ", 12L), length(lines) - 1L)), lines)
     if (length(lines) > max_lines) {
       lines <- lines[seq_len(max_lines)]
-      lines[[max_lines]] <- paste0(lines[[max_lines]], " ...")
+      lines[[max_lines]] <- paste0(ledgr_clip_text(lines[[max_lines]], width - 4L), " ...")
     }
     cat(ledgr_clip_text(lines, width), sep = "\n")
   }
   scalar <- function(value, missing = "-") {
     if (length(value) == 1L && !is.na(value) && nzchar(as.character(value))) as.character(value) else missing
   }
-  score <- function(value) {
-    if (length(value) == 1L && is.numeric(value) && !is.na(value)) format(value, digits = 4L) else "unavailable"
+  # Scores in the sweep print's units; a missing score reads unavailable.
+  score <- function(value, metric) {
+    if (length(value) != 1L || !is.numeric(value) || is.na(value)) return("unavailable")
+    ledgr_format_metric(value, metric)
   }
+  # Identifiers keep their start and end when they pass the line.
+  ident <- function(value, room) ledgr_clip_middle(scalar(value), max(12L, room))
   selected <- x$selected_candidate %||% list()
   source <- x$source_sweep %||% list()
   provenance <- selected$provenance %||% list()
   walk <- provenance$walk_forward
   cat("ledgr promotion context\n")
-  emit("Run", scalar(x$run_id))
+  emit("Run", ident(x$run_id, width - 12L))
   if (is.list(walk)) {
     emit("Source", sprintf("walk-forward session %s, fold %s",
                            ledgr_clip_middle(scalar(walk$session_id), 19L), scalar(walk$fold_seq)))
   } else {
-    emit("Source", sprintf("sweep %s (%s)", scalar(source$sweep_id),
-                           scalar(source$evaluation_scope %||% provenance$evaluation_scope)))
+    scope <- scalar(source$evaluation_scope %||% provenance$evaluation_scope)
+    emit("Source", sprintf("sweep %s (%s)", ident(source$sweep_id, width - 12L - 9L - nchar(scope)), scope))
   }
   promoted <- x$promoted_at_utc
   emit("Promoted", if (length(promoted) == 1L && !is.na(promoted)) {
@@ -352,8 +361,8 @@ print.ledgr_promotion_context <- function(x, ...) {
   } else "-")
   emit("Note", scalar(x$note, "none"), max_lines = 3L)
   members <- length(x$candidate_summary)
-  emit("Selected", sprintf("%s, member %s of %d", scalar(selected$candidate_id),
-                           scalar(x$selected_position), members))
+  member <- sprintf(", member %s of %d", scalar(x$selected_position), members)
+  emit("Selected", paste0(ident(selected$candidate_id, width - 12L - nchar(member)), member))
   emit("Strategy", ledgr_settings_text(selected$params %||% list()))
   emit("Features", ledgr_settings_text(selected$feature_params %||% list()))
   if (is.list(walk)) {
@@ -364,17 +373,13 @@ print.ledgr_promotion_context <- function(x, ...) {
     }
     rationale <- scalar(walk$selection_rationale, "")
     emit("Rationale", if (nzchar(rationale)) paste0(source_text, ": ", rationale) else source_text, max_lines = 2L)
-    emit("Scores", sprintf("%s train %s, test %s", scalar(walk$selection_metric),
-                           score(walk$selected_train_metric_value), score(walk$selected_test_metric_value)))
+    metric <- scalar(walk$selection_metric)
+    emit("Scores", sprintf("%s train %s, test %s", metric,
+                           score(walk$selected_train_metric_value, metric),
+                           score(walk$selected_test_metric_value, metric)))
   } else {
     shown <- intersect(c("sharpe_ratio", "total_return"), names(selected))
-    parts <- vapply(shown, function(name) {
-      value <- selected[[name]]
-      text <- if (identical(name, "total_return") && length(value) == 1L && is.numeric(value) && !is.na(value)) {
-        ledgr_format_percent(value, signed = TRUE)
-      } else score(value)
-      paste(name, text)
-    }, character(1))
+    parts <- vapply(shown, function(name) paste(name, score(selected[[name]], name)), character(1))
     emit("Scores", if (length(parts)) paste0("sweep ", paste(parts, collapse = ", ")) else "none recorded")
   }
   check <- x$identity_check %||% list()

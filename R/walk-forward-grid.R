@@ -119,16 +119,24 @@ print.ledgr_walk_forward_grid <- function(x, ...) {
   # One line per candidate within 80 columns: label, strategy settings and
   # feature settings. Fingerprints stay in the returned columns.
   cat(sprintf("Walk-forward grid: %d admitted candidates (label, strategy, features)\n", nrow(x)))
-  cat("Session: ", x$session_id[[1L]], "\n", sep = "")
+  width <- ledgr_display_width()
+  cat("Session: ", ledgr_clip_middle(x$session_id[[1L]], width - 9L), "\n", sep = "")
   i <- seq_len(min(6L, nrow(x)))
   strategy <- vapply(x$params[i], ledgr_settings_text, character(1))
   features <- vapply(x$feature_params[i], ledgr_settings_text, character(1))
-  # Labels keep their full text when the line has room.
-  room <- ledgr_display_width() - 6L - max(ledgr_text_width(strategy)) - max(ledgr_text_width(features))
-  labels <- ledgr_clip_middle(encodeString(x$candidate_label[i]), max(14L, room))
+  # Labels keep their full text when the line has room; a shortened label
+  # keeps its start and end, and the full labels stay in the returned column.
+  room <- width - 6L - max(ledgr_text_width(strategy)) - max(ledgr_text_width(features))
+  full <- encodeString(x$candidate_label[i])
+  labels <- ledgr_clip_middle(full, max(14L, room))
   cat(sub(" +$", "", paste0("  ", ledgr_pad_text(labels, max(ledgr_text_width(labels))), "  ",
                             ledgr_pad_text(strategy, max(ledgr_text_width(strategy))), "  ", features)),
       sep = "\n")
-  if (length(i) < nrow(x)) cat("  ... ", nrow(x) - length(i), " more\n", sep = "")
+  clipped <- any(labels != full)
+  if (length(i) < nrow(x)) {
+    cat("  ... ", nrow(x) - length(i), " more", if (clipped) "; full labels: x$candidate_label", "\n", sep = "")
+  } else if (clipped) {
+    cat("  Full labels: x$candidate_label\n")
+  }
   invisible(x)
 }

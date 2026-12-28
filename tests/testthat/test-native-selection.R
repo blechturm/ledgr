@@ -488,8 +488,17 @@ test_that("a portable grid records all admitted settings once and only its reade
                           list(fast_n = 10L))), nrow = 2L, class = "ledgr_walk_forward_grid")
   withr::local_options(width = 80)
   shown <- capture.output(print(long))
-  expect_length(shown, 4L)
+  expect_length(shown, 5L)
   expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_identical(shown[[5L]], "  Full labels: x$candidate_label")
+  # Wide characters count twice: a 45-character label of double-width
+  # characters keeps its start and end within the line.
+  wide <- long
+  wide$candidate_label <- c(strrep("界", 45L), "short")
+  shown <- capture.output(print(wide))
+  expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_match(shown[[3L]], "^  界+\\.\\.\\.界+ ")
+  expect_identical(shown[[5L]], "  Full labels: x$candidate_label")
 })
 
 test_that("grid evidence rejects missing, extra, malformed, swapped and foreign settings", {
