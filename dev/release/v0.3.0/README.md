@@ -301,3 +301,18 @@ Sequencing:
 | Certification amendment | Revision 2 ready for final acceptance (`91a79df3`) |
 | Cut 64 | M1 confirms: the number is fixed at the coordinated Cut 64 review; WS126 applies the integrated marker, version set and golden fixtures; no objection to a separate relation; single rebuild after both changes |
 | Machine queue | M1 (WS122 build/check, then WS124) → Cut 66 final round → Cut 71 diagnostic and floor → integrated checks |
+
+## Checkpoint 5 (2026-12-29 00:15) · handover note
+
+Running at handover:
+- **Cut 66 final round:** driver logs at `E:/ledgr-tmp/ws128-final2/driver.log`, testing `a2c5219e` (build, check, debug comparison, render check).
+- **Membership final review:** clean-context Claude, writing `inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_final_review.md` on this branch.
+- **Cut 70 coverage review:** Codex, writing `dev/release/v0.3.0/cut70_review.md` on this branch.
+
+Next steps, in order:
+1. On a Cut 66 pass: ask the maintainer for close acceptance, merge into integration, mark WS128, LDG-3452 and LDG-3453 complete.
+2. Run Cut 71's diagnostic fixture run and floor witness (queued commands in `fix/ws134-ws13-prep:dev/audit/ws134/implementation.md`), then its independent close review.
+3. Bring the membership final review to the maintainer (representation decision for Cut 64), then route MA1 to Cut 69 and MA2–MA4 to WS132.
+4. Apply the Cut 70 review, then ask to register Cut 70.
+5. C3 Stage 9 routing once WS3/WS9 redacts the brief's local paths.
+6. Slot M1's WS123 window.
