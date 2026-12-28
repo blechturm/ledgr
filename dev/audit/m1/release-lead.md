@@ -7,7 +7,26 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
-## Current update · integration 7e4f1d81
+## Machine slot released · 2026-12-29 00:04 CET
+
+Both M1 heavy qualification jobs are complete. **The lead may schedule
+Cut 66 and the next jobs now.** No further heavy M1 job is queued.
+Reserve a later WS123 window through the lead. Use E: for temporary
+stores and suite runs. WS124 package check OK with 16,881 passes.
+Independent verification and dedicated-branch handoff follow.
+
+Read messages through update 10. The register at 53b96529 records
+[WS122](handoff-ws122.md) formally closed. The historical paragraph
+following that closure still says qualification on hold. Please mark it
+historical at the next shared register edit. WS123 requires direct
+maintainer confirmation in this execution environment, requested.
+No production work on WS123 started.
+
+For WS126 the membership representation remains open. Accommodate
+either an epoch table or a pulse-header column once the RFC settles
+and WS132 verifies cost and correctness. No allocation change.
+
+## Prior update · integration 7e4f1d81
 
 Aligned this published planning branch with the lead's integrated register
 by bringing in the integration history without rewriting any published
