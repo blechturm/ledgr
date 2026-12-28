@@ -235,11 +235,15 @@ ledgr_wrap_text <- function(lines, prefix = "", indent = prefix, width = ledgr_d
 # then the first three settings; then the other standard metrics.
 .ledgr_sweep_print_keep <- c("candidate_id", "status", "sharpe_ratio", "total_return")
 .ledgr_sweep_print_later <- c("max_drawdown", "n_trades")
-ledgr_sweep_print_prefer <- function(settings) {
-  c(utils::head(settings, 3L), .ledgr_sweep_print_later)
+ledgr_sweep_print_prefer <- function(view, settings, at) {
+  if (length(at) < 2L) return(settings)
+  varying <- vapply(view[settings], function(column) {
+    length(unique(column[at])) > 1L
+  }, logical(1))
+  c(settings[varying], settings[!varying])
 }
 
-ledgr_print_view <- function(view, keep = character(), ..., prefer = character()) {
+ledgr_print_view <- function(view, keep = character(), ..., prefer = character(), settings = NULL) {
   args <- list(...)
   width <- args$width
   width <- if (is.numeric(width) && length(width) == 1L && is.finite(width)) as.integer(width) else ledgr_display_width()
@@ -257,6 +261,19 @@ ledgr_print_view <- function(view, keep = character(), ..., prefer = character()
   }
   for (name in names(view)[vapply(view, is.character, logical(1))]) {
     view[[name]][at] <- ledgr_clip_middle(view[[name]][at], cell)
+  }
+  if (!missing(settings)) {
+    # Use the projected cells after the formatter's width-dependent clip.
+    # The fit below further narrows text to pack columns onto the screen.
+    cols <- names(view)
+    positions <- match(settings, shown, nomatch = 0L)
+    ordered <- ledgr_sweep_print_prefer(view, cols[positions], at)
+    later <- cols[match(.ledgr_sweep_print_later, shown, nomatch = 0L)]
+    if (!identical(ordered, cols[positions])) {
+      cols[positions] <- ordered
+      view <- view[cols]
+    }
+    prefer <- c(utils::head(ordered, 3L), later)
   }
   # A width past the display width asks the printer for several tiers of
   # columns; each tier then fits the display width on its own.

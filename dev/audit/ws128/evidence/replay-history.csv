@@ -1,0 +1,27 @@
+"layout","verb","current_print","matrix","has_na","model_print","model_class","source_agrees"
+"long","identity","rich","ok",FALSE,"rich","ok",TRUE
+"long","head","rich","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",TRUE
+"long","filter","rich","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",TRUE
+"long","arrange","rich","ok",FALSE,"rich","ok",TRUE
+"long","select","ledgr_invalid_history_result","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",NA
+"long","mutate","ledgr_invalid_history_result","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",NA
+"long","rename","rich","simpleError",NA,"bounded ordinary","ledgr_invalid_history_result",TRUE
+"long","duplicate","rich","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",TRUE
+"long","numeric_edit","rich","ok",FALSE,"rich","ok",TRUE
+"long","exact_name","rich","ok",FALSE,"bounded ordinary","ledgr_invalid_history_result",TRUE
+"long","changed_type","rich","ok",TRUE,"bounded ordinary","ledgr_invalid_history_result",TRUE
+"long","ordinary","table","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",NA
+"long","mixed_source","rich","ok",FALSE,"rich","ok",FALSE
+"wide","identity","rich","ok",FALSE,"rich","ok",NA
+"wide","head","rich","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",NA
+"wide","filter","rich","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",NA
+"wide","arrange","rich","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",NA
+"wide","select","ledgr_invalid_history_result","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",NA
+"wide","mutate","ledgr_invalid_history_result","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",NA
+"wide","rename","rich","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",NA
+"wide","duplicate","rich","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",NA
+"wide","numeric_edit","rich","ok",FALSE,"rich","ok",NA
+"wide","exact_name","rich","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",NA
+"wide","changed_type","rich","ok",TRUE,"bounded ordinary","ledgr_invalid_history_result",NA
+"wide","ordinary","table","ledgr_invalid_history_result",NA,"bounded ordinary","ledgr_invalid_history_result",NA
+"wide","mixed_source","rich","ok",FALSE,"rich","ok",NA

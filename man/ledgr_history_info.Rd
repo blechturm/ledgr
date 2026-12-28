@@ -33,8 +33,8 @@ start and returned-window start, requested and available lookback, the
 selection table with every exclusion reason, the included and excluded
 instrument IDs, and whether any returned value used observations or
 calculation state before the returned window. Like \code{\link[=ledgr_history_matrix]{ledgr_history_matrix()}}
-it first checks that the result still matches its recorded axis and
-instruments, and it reads no data.
+it first checks that the result still matches its recorded structure,
+including the axis and instruments, and it reads no data.
 }
 \details{
 Excluded instruments are estimation evidence only. An instrument that

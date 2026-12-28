@@ -1057,9 +1057,11 @@ Accepted change pending:
   `feature_`); a parameter absent from a candidate shows missing; a column
   holding a value that is not a plain scalar of one type shows the compact
   settings text. Candidate ID, status, `sharpe_ratio` and `total_return`
-  (and the review's rank) stay within the display width; the first three
-  parameter columns come next, then `max_drawdown` and `n_trades`, each
-  while it fits, and the printer's column overflow list names the rest.
+  (and the review's rank) stay within the display width. The next three
+  slots prefer settings that vary across the printed rows after the cell
+  clip, including visible missingness. Varying and constant settings each
+  keep their projected order. Then `max_drawdown` and `n_trades` follow
+  where they fit, and the printer's column overflow list names the rest.
   These prints shorten text cells and column names by display width before
   the tibble printer sees them. The review's issue print shows the first
   ten issue rows, each led by its status and cause and followed by a
@@ -3274,8 +3276,13 @@ standard method dispatch keep their existing rules.
   `used_before_window`, included and excluded instrument IDs, the selection
   table as a tibble, policy identity and snapshot hash) after the same
   structural consistency check as
-  `ledgr_history_matrix()`; `print()` of a `ledgr_history` names it in a
-  footer. `ledgr_align_weights(solution, history)` turns estimator output
+  `ledgr_history_matrix()`. Frame checks use exact names and column types.
+  Long frames accept reordered rows and added columns, require a numeric
+  `value`, and require any `source` column to be character and agree with
+  the read. `print()` uses the same check before showing the originating-read
+  header and the footer naming `ledgr_history_info()`. A frame that fails
+  the check prints an ordinary preview of at most ten rows with a note.
+  `ledgr_align_weights(solution, history)` turns estimator output
   into `ledgr_weights` with origin `ledgr_align_weights`, named by the
   history result's included instruments: an unnamed vector is read in the
   matrix column order, a named vector is matched by name, and a one-column

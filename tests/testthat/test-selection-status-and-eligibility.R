@@ -198,7 +198,7 @@ test_that("a sweep with sixteen parameters keeps candidate, status, lead metrics
   first <- utils::head(capture.output(print(sweep)), 20L)
   expect_true(all(nchar(first, type = "width") <= 80L))
   header <- grep("candidate_id", first)[[1L]]
-  expect_match(first[[header]], "knob01 +knob02 +knob03 +candidate_id +status +sharpe_ratio +total_return")
+  expect_match(first[[header]], "qty +knob01 +knob02 +candidate_id +status +sharpe_ratio +total_return")
   expect_match(first[[header + 2L]], " one +DONE ")
   # Each parameter and metric shows as a column or is named by the overflow list.
   for (key in c("qty", names(knobs), "max_drawdown", "n_trades")) {
@@ -207,12 +207,12 @@ test_that("a sweep with sixteen parameters keeps candidate, status, lead metrics
   shown <- utils::head(capture.output(print(ledgr::ledgr_sweep_review(sweep, rank_by = -sharpe_ratio))), 20L)
   expect_true(all(nchar(shown, type = "width") <= 80L))
   expect_match(shown[[grep("candidate_id", shown)[[1L]]]],
-    "rank +knob01 +knob02 +knob03 +candidate_id +status +total_return +sharpe_ratio")
+    "rank +qty +knob01 +knob02 +candidate_id +status +total_return +sharpe_ratio")
   # With more room the other metrics come before a fourth setting.
   withr::local_options(width = 100)
   shown <- capture.output(print(ledgr::ledgr_sweep_review(sweep, rank_by = -sharpe_ratio)))
   expect_match(shown[[grep("candidate_id", shown)[[1L]]]],
-    "rank +knob01 +knob02 +knob03 +candidate_id +status +total_return +sharpe_ratio +max_drawdown +n_trades")
+    "rank +qty +knob01 +knob02 +candidate_id +status +total_return +sharpe_ratio +max_drawdown +n_trades")
 })
 
 test_that("a crowded sweep shows settings, metrics, row order and the issue pointer in its first 20 lines", {
@@ -317,4 +317,66 @@ test_that("walk-forward score rows carry all five valuation flags by value, also
     SET assumed_terminal_outcomes=1 WHERE \"window\"='test'"), 1)
   expect_error(ledgr::ledgr_walk_forward_scores(snapshot, wf$session_id),
                class = "ledgr_walk_forward_evidence_invalid")
+})
+
+test_that("preview preference follows rendered settings, preview row limits and stable ties", {
+  s <- availability_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
+    if (params$qty == 4L) stop("preview fixture failure")
+    ctx$flat()
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(
+    one = list(strategy = list(qty = 1L)), two = list(strategy = list(qty = 2L)),
+    three = list(strategy = list(qty = 3L)), broken = list(strategy = list(qty = 4L))))
+  expect_identical(sweep$status, c("DONE", "DONE", "DONE", "FAILED"))
+
+  # Vary just the presentation inputs. The evaluation, ranking and issue
+  # evidence comes from the executed sweep.
+  clipped <- function(letter) paste0(strrep("a", 30L), letter, strrep("z", 30L))
+  records <- list(
+    list(a_clip = clipped("x"), b_keep = "same", m_date = as.Date("2024-01-01"),
+      y_list = list(1), z_word = "red"),
+    list(a_clip = clipped("y"), b_keep = "same", m_date = as.Date("2024-01-01"),
+      y_list = list(2), z_word = "red", n_gap = 0),
+    list(a_clip = clipped("z"), b_keep = "same", m_date = as.Date("2024-01-03"),
+      y_list = list(3, 4), z_word = "blue", n_gap = 0))
+  sweep$params[1:3] <- records
+  withr::local_options(width = 120L, pillar.print_max = 2L, pillar.print_min = 2L)
+  for (reverse in c(FALSE, TRUE)) {
+    if (reverse) sweep$params[1:3] <- lapply(records, rev)
+    review <- ledgr::ledgr_sweep_review(sweep, rank_by = n_trades, n = 3L)
+    expect_identical(review$top$candidate_id, c("one", "two", "three"))
+    for (x in list(sweep, review)) {
+      header <- function(...) {
+        shown <- capture.output(print(x, ...))
+        trimws(shown[[grep("^# A tibble:", shown)[[1L]] + 1L]])
+      }
+      first <- if (reverse) "z_word +y_list +m_date" else "m_date +y_list +z_word"
+      one <- if (reverse) "z_word +y_list +m_date" else "a_clip +b_keep +m_date"
+      two <- if (reverse) "n_gap +z_word +y_list" else "n_gap +a_clip +b_keep"
+      expect_match(header(n = 3L), paste0("^(rank +)?", first, " +"))
+      expect_match(header(n = 1L), paste0("^(rank +)?", one, " +"))
+      expect_match(header(), paste0("^(rank +)?", two, " +"))
+      # Removing the missing/present difference leaves all variation below
+      # the preview (the two raw strings still differ before clipping).
+      quiet <- sweep
+      quiet$params[[2L]]$n_gap <- NULL
+      quiet_view <- if (inherits(x, "ledgr_sweep_review")) {
+        ledgr::ledgr_sweep_review(quiet, rank_by = n_trades, n = 3L)
+      } else quiet
+      shown <- capture.output(print(returned <- quiet_view))
+      label <- trimws(shown[[grep("^# A tibble:", shown)[[1L]] + 1L]])
+      expect_match(label, paste0("^(rank +)?", one, " +"))
+      expect_true(any(grepl(if (inherits(x, "ledgr_sweep_review")) "preview fixture failure" else
+        "Failures and warnings:", shown, fixed = TRUE)))
+      expect_true(all(nchar(shown, type = "width") <= 120L))
+      if (inherits(x, "ledgr_sweep_review")) {
+        expect_identical(returned, quiet_view)
+      } else {
+        expect_identical(returned$params, quiet_view$params)
+        expect_identical(returned$status, quiet_view$status)
+      }
+    }
+  }
 })

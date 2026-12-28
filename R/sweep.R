@@ -51,6 +51,10 @@
 #'   reports attempted, done, incomplete, and failed counts. Only `DONE` rows
 #'   enter ranking, filtering, promotion, and validation panels.
 #' @details
+#' The print preview puts varying settings first, based on the displayed rows
+#' and their clipped values. Missing and present values count as different.
+#' Within each group, settings keep their projected order.
+#'
 #' For larger grids, precompute shared feature payloads with
 #' [ledgr_precompute_features()]. When a grid has more than 20 combinations and
 #' `precomputed_features = NULL`, ledgr warns because feature computation may be
@@ -1030,7 +1034,7 @@ print.ledgr_sweep_results <- function(x, ...) {
     # three settings come next, then the other standard metrics; the
     # overflow list names the rest.
     keep = .ledgr_sweep_print_keep,
-    prefer = ledgr_sweep_print_prefer(names(settings))
+    settings = names(settings)
   )
 }
 

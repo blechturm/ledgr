@@ -26,10 +26,11 @@ holding or used an assumed terminal outcome stays rankable but visible.
 \code{affected_instrument_ids}. \code{counts} lists attempted, done, incomplete,
 and failed candidates; it is disclosure only. The print projects the top
 candidates' parameters into columns, keeps rank, candidate ID, status,
-Sharpe ratio and total return on screen, follows them with the first
-three parameters, then drawdown and trade count where the width allows,
-and shows returns and drawdowns as
-percentages. For the first ten issue rows it shows the status, the cause
+Sharpe ratio and total return on screen, then gives the next three
+slots to settings, varying first within the clipped preview rows.
+Settings keep their projected order within each group. Drawdown and
+trade count follow where the width allows. Returns and drawdowns appear
+as percentages. For the first ten issue rows it shows the status, the cause
 (the error class and message for a failure, the stop reason for a stop,
 else the first warning) shortened to the display width, and a short
 preview of the settings; it counts any further rows. The full rows stay

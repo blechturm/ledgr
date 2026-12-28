@@ -949,6 +949,17 @@ ledgr_history_context_view <- function(ctx) {
 #'   (requested, included and excluded instruments with reasons and carried
 #'   input counts) and whether any value used observations before the window.
 #'   Only the explicit long layout contains cell-aligned diagnostic evidence.
+#' @details
+#' The history print header describes the originating read. If the frame no
+#' longer matches its recorded structure, printing shows an ordinary preview
+#' of up to ten rows with a note. History result helpers refuse invalid
+#' structure with `ledgr_invalid_history_result`.
+#'
+#' A long frame can be reordered or gain columns and still match its read.
+#' Its `value` column must remain numeric and, when present, its `source`
+#' column must be character and agree with the recorded source. Numeric cell
+#' edits and mixtures with matching structure can retain the header if
+#' there is no conflicting row evidence. Wide frames carry no source column.
 #' @seealso [ledgr_history_matrix()], [ledgr_passed_warmup()],
 #'   [ledgr_history_policy()]
 #' @examples
@@ -1417,8 +1428,9 @@ ledgr_history_require_result <- function(x) {
 # long layout it also returns each row's session and instrument position.
 ledgr_history_require_consistent <- function(x) {
   meta <- ledgr_history_require_result(x)
-  axis <- meta$axis
-  ids <- as.character(meta$instrument_ids)
+  axis <- meta[["axis"]]
+  ids <- meta[["instrument_ids"]]
+  layout <- meta[["layout"]]
   mismatch <- function() {
     rlang::abort(
       "`x` no longer matches its recorded history axis and instruments.",
@@ -1426,27 +1438,40 @@ ledgr_history_require_consistent <- function(x) {
     )
   }
   if (inherits(x, "ledgr_history_matrix")) {
-    if (!identical(meta$layout, "matrix") ||
+    if (!identical(layout, "matrix") ||
         !identical(dim(x), c(length(axis), length(ids))) ||
         !identical(
           dimnames(x),
-          ledgr_history_matrix_dimnames(axis, ids, meta$axis_names)
+          ledgr_history_matrix_dimnames(axis, ids, meta[["axis_names"]])
         )) {
       mismatch()
     }
     return(list(meta = meta, row = NULL, col = NULL))
   }
-  if (identical(meta$layout, "wide")) {
+  numeric_column <- function(column) is.numeric(column) && is.null(dim(column))
+  ts <- x[["ts_utc"]]
+  if (!inherits(ts, "POSIXct") || !is.null(dim(ts))) mismatch()
+  if (identical(layout, "wide")) {
     if (!identical(names(x), c("ts_utc", ids)) || nrow(x) != length(axis) ||
-        !identical(as.numeric(x$ts_utc), as.numeric(axis))) {
+        !all(vapply(unclass(x)[-1L], numeric_column, logical(1))) ||
+        !identical(as.numeric(ts), as.numeric(axis))) {
       mismatch()
     }
     return(list(meta = meta, row = NULL, col = NULL))
   }
-  row <- match(as.numeric(x$ts_utc), as.numeric(axis))
-  col <- match(as.character(x$instrument_id), ids)
-  if (anyNA(row) || anyNA(col) || nrow(x) != length(axis) * length(ids) ||
-      anyDuplicated(row + (col - 1L) * length(axis))) {
+  instrument <- x[["instrument_id"]]
+  source <- x[["source"]]
+  has_source <- "source" %in% names(x)
+  if (!identical(layout, "long") || nrow(x) != length(axis) * length(ids) ||
+      anyDuplicated(names(x)) || !is.character(instrument) || !is.null(dim(instrument)) ||
+      !numeric_column(x[["value"]]) ||
+      (has_source && (!is.character(source) || !is.null(dim(source))))) {
+    mismatch()
+  }
+  if (has_source && !isTRUE(all(source == meta[["source"]][["label"]]))) mismatch()
+  row <- match(as.numeric(ts), as.numeric(axis))
+  col <- match(instrument, ids)
+  if (anyNA(row) || anyNA(col) || anyDuplicated(row + (col - 1L) * length(axis))) {
     mismatch()
   }
   list(meta = meta, row = row, col = col)
@@ -1560,7 +1585,7 @@ ledgr_history_matrix_from_frame <- function(x) {
     }
     return(ledgr_history_matrix_result(out, meta))
   }
-  out[checked$row + (checked$col - 1L) * length(axis)] <- as.numeric(x$value)
+  out[checked$row + (checked$col - 1L) * length(axis)] <- as.numeric(x[["value"]])
   ledgr_history_matrix_result(out, meta)
 }
 
@@ -1614,8 +1639,8 @@ as.matrix.ledgr_history_matrix <- function(x, ...) {
 #' selection table with every exclusion reason, the included and excluded
 #' instrument IDs, and whether any returned value used observations or
 #' calculation state before the returned window. Like [ledgr_history_matrix()]
-#' it first checks that the result still matches its recorded axis and
-#' instruments, and it reads no data.
+#' it first checks that the result still matches its recorded structure,
+#' including the axis and instruments, and it reads no data.
 #'
 #' Excluded instruments are estimation evidence only. An instrument that
 #' `min_observations` left out of the estimator sample still
@@ -1810,8 +1835,18 @@ ledgr_align_weights <- function(solution, history) {
 
 #' @export
 print.ledgr_history <- function(x, ...) {
-  meta <- ledgr_history_require_result(x)
-  cat("ledgr_history\n")
+  checked <- tryCatch(ledgr_history_require_consistent(x), ledgr_invalid_history_result = function(cnd) NULL)
+  frame <- x
+  attr(frame, "ledgr_history") <- NULL
+  class(frame) <- "data.frame"
+  preview <- utils::head(frame, 10L)
+  if (is.null(checked)) {
+    print(preview, ...)
+    cat("# i This frame no longer matches its originating read.\n")
+    return(invisible(x))
+  }
+  meta <- checked$meta
+  cat("ledgr_history (originating read)\n")
   cat("Source:    ", meta$source$label, "\n", sep = "")
   cat("Cutoff:    ", ledgr_history_time_names(meta$cutoff_utc), "\n", sep = "")
   cat("Sessions:  ", meta$available_lookback, " of requested ",
@@ -1821,10 +1856,7 @@ print.ledgr_history <- function(x, ...) {
       sum(selection$requested), " requested\n", sep = "")
   cat("Ready:     ", if (isTRUE(meta$passed_warmup)) "yes" else "no", "\n", sep = "")
   cat("Layout:    ", meta$layout, "\n", sep = "")
-  frame <- x
-  attr(frame, "ledgr_history") <- NULL
-  class(frame) <- "data.frame"
-  print(utils::head(frame, 10L), ...)
+  print(preview, ...)
   cat("# i Selection, exclusions and window: ledgr_history_info(x)\n")
   invisible(x)
 }

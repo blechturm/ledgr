@@ -628,3 +628,36 @@ test_that("stored candidate feature rows group per request, keep repeated reques
     data.frame(candidate_row = integer(), feature_id = character()), integer())
   expect_identical(empty, list())
 })
+
+# LDG-3453: leading constants could hide the quantity driving different returns.
+test_that("sweep and review previews give varying economic settings the first slots", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12, 14))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$z_qty),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  sweep <- ledgr::ledgr_sweep(exp, data.frame(a_constant = TRUE, b_constant = "a",
+    c_constant = 3L, z_mode = c("fast", "slow", "fast"), z_qty = c(1L, 2L, 3L)))
+  expect_identical(sweep$status, rep("DONE", 3L))
+  expect_length(unique(sweep$total_return), 3L)
+  review <- ledgr::ledgr_sweep_review(sweep, rank_by = -total_return, n = 3L)
+  expect_identical(review$top$candidate_id, rev(sweep$candidate_id))
+  for (width in c(80L, 120L)) {
+    for (x in list(sweep, review)) {
+      shown <- withr::with_options(list(width = width), capture.output(returned <- print(x, width = width)))
+      header <- grep("^# A tibble:", shown)[[1L]] + 1L
+      expect_match(shown[[header]], "^ *(rank +)?z_mode +z_qty +")
+      expect_match(shown[[header]], "candidate_id +status +(sharpe_ratio +total_return|total_return +sharpe_ratio)")
+      expect_true(all(nchar(shown[header + 0:4], type = "width") <= width))
+      if (inherits(x, "ledgr_sweep_review")) {
+        expect_identical(returned, x)
+      } else {
+        expect_identical(returned$params, x$params)
+        expect_identical(returned$candidate_id, x$candidate_id)
+        expect_identical(returned$total_return, x$total_return)
+        expect_false("z_qty" %in% names(x))
+      }
+      expect_identical(shown, withr::with_options(list(width = width), capture.output(print(x, width = width))))
+    }
+  }
+})

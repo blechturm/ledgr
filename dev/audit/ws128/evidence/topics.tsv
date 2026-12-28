@@ -1,0 +1,93 @@
+build	topic	passed	failed	error	skipped	warning	test
+base	context-pulse-data	13	0	FALSE	FALSE	0	a run's context is a flat view of asset columns, aliases and engine IDs on its universe, and a saved view keeps its pulse
+base	context-pulse-data	21	0	FALSE	FALSE	0	unknown, retired and private context names refuse with the recorded class and message
+base	context-pulse-data	6	0	FALSE	FALSE	0	editing a returned column or a hold target never changes the view
+base	context-pulse-data	7	0	FALSE	FALSE	0	holding_value is zero unheld, quantity times a permissible mark when held, and NA without one; bar columns are NA without a bar
+base	context-pulse-data	7	0	FALSE	FALSE	0	a shrinking decision axis leaks no names from an earlier context
+base	context-pulse-data	6	0	FALSE	FALSE	0	entry and exit facts and bar ages follow the fills; additions and partial exits keep the entry anchor
+base	context-pulse-data	6	0	FALSE	FALSE	0	a supplied opening and a non-fill close carry no invented entry or exit
+base	context-pulse-data	44	0	FALSE	FALSE	0	history frames and matrices return the hand values, their carry evidence and selection, and refuse malformed requests
+base	context-pulse-data	16	0	FALSE	FALSE	0	a finite lookback is the exact suffix of the whole history, and empty results keep typed shapes
+base	context-pulse-data	7	0	FALSE	FALSE	0	bar history is restated at the cutoff and an earlier returned frame never changes
+base	context-pulse-data	9	0	FALSE	FALSE	0	feature history is a vintage view: a late-known inactive interval changes only later cells
+base	context-pulse-data	4	0	FALSE	FALSE	0	volume gaps stay missing and feature history reports dependencies before its returned window
+base	context-pulse-data	18	0	FALSE	FALSE	0	history metadata lists only requested exclusions and malformed estimator outputs refuse before alignment
+base	context-pulse-data	16	8	FALSE	FALSE	0	history frames fall back to a bounded table when transformed structure is invalid
+base	context-pulse-data	12	4	FALSE	FALSE	0	intact and structurally valid transformed history frames retain their read metadata
+base	context-pulse-data	0	10	FALSE	FALSE	0	history adapters require exact long value names, numeric values and agreeing source
+base	context-pulse-data	6	0	FALSE	FALSE	0	a Tier 1 history estimator aligns its solution into full execution targets in run and sweep
+base	context-pulse-data	3	0	FALSE	FALSE	0	sweep and walk-forward strategy history reads retain the run's hand values at the same cutoff
+base	context-pulse-data	11	0	FALSE	FALSE	0	min_observations defaults to the lookback and counts treated finite values; passed_warmup records min_instruments
+base	context-pulse-data	12	0	FALSE	FALSE	0	weights align to an intact matrix's instruments, and arithmetic or subsetting removes its provenance
+base	candidate-evidence	40	0	FALSE	FALSE	0	walk-forward draws follow coordinates while evidence binds execution choices
+base	candidate-evidence	5	0	FALSE	FALSE	0	rectangular grids preserve row order and primitive strategy types
+base	candidate-evidence	11	0	FALSE	FALSE	0	invalid grid cells, duplicates and classed columns refuse before evaluation
+base	candidate-evidence	32	0	FALSE	FALSE	0	candidate extraction retains complete params, typed seeds and compact provenance
+base	candidate-evidence	11	0	FALSE	FALSE	0	crossed feature and strategy namespaces survive promotion and parameter columns lead printing
+base	candidate-evidence	15	0	FALSE	FALSE	0	sweep and review prints project parameters into columns while rows keep their values
+base	candidate-evidence	25	4	FALSE	FALSE	0	sweep and review previews give varying economic settings the first slots
+base	candidate-evidence	8	0	FALSE	FALSE	0	review prints project the top rows by position and keep any admitted parameter name
+base	candidate-evidence	19	0	FALSE	FALSE	0	sweep and review prints keep wide-character IDs and settings within 80 display columns
+base	candidate-evidence	3	0	FALSE	FALSE	0	a reopened sweep with a long saved ID prints a bounded title and names the full ID
+base	candidate-evidence	28	0	FALSE	FALSE	0	grid, promotion and candidate prints render settings with one compact renderer
+base	candidate-evidence	2	0	FALSE	FALSE	0	seeded stochastic promotion uses the selected candidate's actual execution seed
+base	candidate-evidence	62	0	FALSE	FALSE	0	walk-forward candidates copy the pulse-seed marker and promotion refuses old, missing or changed markers
+base	candidate-evidence	75	0	FALSE	FALSE	0	a reopened feature sweep keeps each candidate's feature rows, economics, retained series and provenance
+base	candidate-evidence	16	0	FALSE	FALSE	0	a data-frame grid and the equivalent strategy grid give the same candidates through reopen and promotion
+base	candidate-evidence	10	0	FALSE	FALSE	0	in sweeps and walk-forward training ctx$run_id is the candidate label and a promoted run sees its run ID
+base	candidate-evidence	40	0	FALSE	FALSE	0	walk-forward candidates carry version-5 provenance with their cost and risk, and refuse a changed locator
+base	candidate-evidence	2	0	FALSE	FALSE	0	stored candidate feature rows group per request, keep repeated requests and return nothing for none
+base	selection-status-and-eligibility	98	0	FALSE	FALSE	0	mixed status candidates disclose counts and flags while only DONE remains eligible
+base	selection-status-and-eligibility	23	0	FALSE	FALSE	0	review and sweep prints show each issue's status and cause at 80 columns and name the issue table
+base	selection-status-and-eligibility	27	6	FALSE	FALSE	0	preview preference follows rendered settings, preview row limits and stable ties
+base	selection-status-and-eligibility	5	0	FALSE	FALSE	0	the issue print previews a row's typed settings within the width while the issue table keeps its text
+base	selection-status-and-eligibility	24	0	FALSE	FALSE	0	a sweep with sixteen parameters keeps candidate, status, lead metrics and three settings on its first 20 lines at 80 columns
+base	selection-status-and-eligibility	8	0	FALSE	FALSE	0	a crowded sweep shows settings, metrics, row order and the issue pointer in its first 20 lines
+base	selection-status-and-eligibility	12	0	FALSE	FALSE	0	walk-forward training ranks only DONE candidates and score rows carry the full completion block
+base	selection-status-and-eligibility	16	0	FALSE	FALSE	0	walk-forward score rows carry all five valuation flags by value, also when reopened
+candidate	context-pulse-data	13	0	FALSE	FALSE	0	a run's context is a flat view of asset columns, aliases and engine IDs on its universe, and a saved view keeps its pulse
+candidate	context-pulse-data	21	0	FALSE	FALSE	0	unknown, retired and private context names refuse with the recorded class and message
+candidate	context-pulse-data	6	0	FALSE	FALSE	0	editing a returned column or a hold target never changes the view
+candidate	context-pulse-data	7	0	FALSE	FALSE	0	holding_value is zero unheld, quantity times a permissible mark when held, and NA without one; bar columns are NA without a bar
+candidate	context-pulse-data	7	0	FALSE	FALSE	0	a shrinking decision axis leaks no names from an earlier context
+candidate	context-pulse-data	6	0	FALSE	FALSE	0	entry and exit facts and bar ages follow the fills; additions and partial exits keep the entry anchor
+candidate	context-pulse-data	6	0	FALSE	FALSE	0	a supplied opening and a non-fill close carry no invented entry or exit
+candidate	context-pulse-data	44	0	FALSE	FALSE	0	history frames and matrices return the hand values, their carry evidence and selection, and refuse malformed requests
+candidate	context-pulse-data	16	0	FALSE	FALSE	0	a finite lookback is the exact suffix of the whole history, and empty results keep typed shapes
+candidate	context-pulse-data	7	0	FALSE	FALSE	0	bar history is restated at the cutoff and an earlier returned frame never changes
+candidate	context-pulse-data	9	0	FALSE	FALSE	0	feature history is a vintage view: a late-known inactive interval changes only later cells
+candidate	context-pulse-data	4	0	FALSE	FALSE	0	volume gaps stay missing and feature history reports dependencies before its returned window
+candidate	context-pulse-data	18	0	FALSE	FALSE	0	history metadata lists only requested exclusions and malformed estimator outputs refuse before alignment
+candidate	context-pulse-data	36	0	FALSE	FALSE	0	history frames fall back to a bounded table when transformed structure is invalid
+candidate	context-pulse-data	16	0	FALSE	FALSE	0	intact and structurally valid transformed history frames retain their read metadata
+candidate	context-pulse-data	10	0	FALSE	FALSE	0	history adapters require exact long value names, numeric values and agreeing source
+candidate	context-pulse-data	6	0	FALSE	FALSE	0	a Tier 1 history estimator aligns its solution into full execution targets in run and sweep
+candidate	context-pulse-data	3	0	FALSE	FALSE	0	sweep and walk-forward strategy history reads retain the run's hand values at the same cutoff
+candidate	context-pulse-data	11	0	FALSE	FALSE	0	min_observations defaults to the lookback and counts treated finite values; passed_warmup records min_instruments
+candidate	context-pulse-data	12	0	FALSE	FALSE	0	weights align to an intact matrix's instruments, and arithmetic or subsetting removes its provenance
+candidate	candidate-evidence	40	0	FALSE	FALSE	0	walk-forward draws follow coordinates while evidence binds execution choices
+candidate	candidate-evidence	5	0	FALSE	FALSE	0	rectangular grids preserve row order and primitive strategy types
+candidate	candidate-evidence	11	0	FALSE	FALSE	0	invalid grid cells, duplicates and classed columns refuse before evaluation
+candidate	candidate-evidence	32	0	FALSE	FALSE	0	candidate extraction retains complete params, typed seeds and compact provenance
+candidate	candidate-evidence	11	0	FALSE	FALSE	0	crossed feature and strategy namespaces survive promotion and parameter columns lead printing
+candidate	candidate-evidence	15	0	FALSE	FALSE	0	sweep and review prints project parameters into columns while rows keep their values
+candidate	candidate-evidence	8	0	FALSE	FALSE	0	review prints project the top rows by position and keep any admitted parameter name
+candidate	candidate-evidence	19	0	FALSE	FALSE	0	sweep and review prints keep wide-character IDs and settings within 80 display columns
+candidate	candidate-evidence	3	0	FALSE	FALSE	0	a reopened sweep with a long saved ID prints a bounded title and names the full ID
+candidate	candidate-evidence	28	0	FALSE	FALSE	0	grid, promotion and candidate prints render settings with one compact renderer
+candidate	candidate-evidence	2	0	FALSE	FALSE	0	seeded stochastic promotion uses the selected candidate's actual execution seed
+candidate	candidate-evidence	62	0	FALSE	FALSE	0	walk-forward candidates copy the pulse-seed marker and promotion refuses old, missing or changed markers
+candidate	candidate-evidence	75	0	FALSE	FALSE	0	a reopened feature sweep keeps each candidate's feature rows, economics, retained series and provenance
+candidate	candidate-evidence	16	0	FALSE	FALSE	0	a data-frame grid and the equivalent strategy grid give the same candidates through reopen and promotion
+candidate	candidate-evidence	10	0	FALSE	FALSE	0	in sweeps and walk-forward training ctx$run_id is the candidate label and a promoted run sees its run ID
+candidate	candidate-evidence	40	0	FALSE	FALSE	0	walk-forward candidates carry version-5 provenance with their cost and risk, and refuse a changed locator
+candidate	candidate-evidence	2	0	FALSE	FALSE	0	stored candidate feature rows group per request, keep repeated requests and return nothing for none
+candidate	candidate-evidence	29	0	FALSE	FALSE	0	sweep and review previews give varying economic settings the first slots
+candidate	selection-status-and-eligibility	98	0	FALSE	FALSE	0	mixed status candidates disclose counts and flags while only DONE remains eligible
+candidate	selection-status-and-eligibility	23	0	FALSE	FALSE	0	review and sweep prints show each issue's status and cause at 80 columns and name the issue table
+candidate	selection-status-and-eligibility	5	0	FALSE	FALSE	0	the issue print previews a row's typed settings within the width while the issue table keeps its text
+candidate	selection-status-and-eligibility	24	0	FALSE	FALSE	0	a sweep with sixteen parameters keeps candidate, status, lead metrics and three settings on its first 20 lines at 80 columns
+candidate	selection-status-and-eligibility	8	0	FALSE	FALSE	0	a crowded sweep shows settings, metrics, row order and the issue pointer in its first 20 lines
+candidate	selection-status-and-eligibility	12	0	FALSE	FALSE	0	walk-forward training ranks only DONE candidates and score rows carry the full completion block
+candidate	selection-status-and-eligibility	16	0	FALSE	FALSE	0	walk-forward score rows carry all five valuation flags by value, also when reopened
+candidate	selection-status-and-eligibility	33	0	FALSE	FALSE	0	preview preference follows rendered settings, preview row limits and stable ties
