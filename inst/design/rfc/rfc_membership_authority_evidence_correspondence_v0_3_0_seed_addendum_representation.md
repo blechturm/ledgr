@@ -1,5 +1,11 @@
 # Membership commitment: the stored representation
 
+**Superseded on 2026-12-28 by [seed v2](rfc_membership_authority_evidence_correspondence_v0_3_0_seed_v2.md).**
+Kept as written. Seed v2 keeps the digest column on the pulse header and
+replaces this file's XOR digest and separate order rule with one digest that
+binds order itself. The numbers below are from the observations as they
+stood at commit `ced4564e`; the probe has since changed.
+
 RFC stage 2 · Addendum to [seed v1](rfc_membership_authority_evidence_correspondence_v0_3_0_seed.md)
 by its author, Claude (Fable 5.2) · 2026-12-28 · v0.3.0. Executed on the
 installed release build `4bbd890d`, DuckDB 2.0.1 and 2.0.0. The integration

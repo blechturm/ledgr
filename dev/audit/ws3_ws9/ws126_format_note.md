@@ -23,6 +23,19 @@ review". Nothing here is accepted.
   one owner, named by the release lead, applies the combined marker and
   fixtures.
 
+**After the independent response (seed v2, same day).** Two candidate
+representations are before the maintainer; no decision yet. Either way the
+diagnostic codec rule goes 3 to 4 and WS126 applies the one store schema
+number.
+
+| Candidate | What the transition would carry |
+| --- | --- |
+| A (seed v2's recommendation) | One column, `member_digest VARCHAR NOT NULL`, on `run_diagnostic_pulses` |
+| B (the response) | One relation, `run_diagnostic_membership_epochs(run_id VARCHAR, first_ts_utc TIMESTAMP, digest BLOB NOT NULL)`, key `(run_id, first_ts_utc)` |
+
+See [seed v2](../../../inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_seed_v2.md),
+sections 4, 6 and 8.
+
 The table below is the earlier, larger shape, kept for the record.
 
 ## What might be added

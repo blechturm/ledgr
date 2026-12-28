@@ -8,11 +8,11 @@
 # not records. Each SQL aggregation case runs in its own child process so its
 # peak working set is its own.
 #
-#   r        the fold side: the list digest of n members; the set digest's
-#            per-instrument hashes (once per plan), one XOR update per change
-#            and the unchanged-list test
+#   r        the fold side: the list digest of n members; the sum digest's
+#            per-instrument hashes (once per plan) and its cost per change;
+#            the unchanged-list test
 #   sql      the read side, over (epochs x members) rows: the count per epoch
-#            the validation already takes, the list digest, the set digest
+#            the validation already takes, the list digest, the sum digest
 #   join     attaching the commitment to H headers: P (on the header row)
 #            and E (as-of join to an epoch table)
 #   append   writing H headers with and without the digest column, and one
@@ -39,9 +39,17 @@ if (length(child) == 1L) {
     count = "SELECT SUM(n) AS answer FROM (SELECT ep, COUNT(*) AS n FROM dict GROUP BY ep)",
     list = paste("SELECT COUNT(DISTINCT d) AS answer FROM (SELECT ep, sha256(COALESCE(string_agg(CAST(strlen(instrument_id) AS VARCHAR)",
       "|| ':' || instrument_id, '' ORDER BY ordinal ASC), '')) AS d FROM dict GROUP BY ep)"),
-    set = paste("WITH ah AS (SELECT axis_pos, CAST(from_hex(sha256(instrument_id)) AS BIT) AS b FROM ax)",
-      "SELECT COUNT(DISTINCT d) AS answer FROM (SELECT d.ep, lower(hex(CAST(bit_xor(a.b) AS BLOB))) AS d",
-      "FROM dict d JOIN ah a ON a.axis_pos = d.axis_pos GROUP BY d.ep)"))
+    # The sum digest: four position-weighted sums per epoch, one hash each.
+    sum = paste0("WITH al AS (SELECT axis_pos, ",
+      paste(sprintf("CAST(('0x' || substr(sha256(instrument_id), %d, 5)) AS BIGINT) AS l%d", c(1L, 6L, 11L, 16L), 1:4), collapse = ", "),
+      " FROM ax) SELECT COUNT(DISTINCT d) AS answer FROM (SELECT d.ep, sha256(concat_ws('.', ",
+      paste(sprintf("CAST(SUM(d.ordinal * a.l%d) AS VARCHAR)", 1:4), collapse = ", "),
+      ")) AS d FROM dict d JOIN al a ON a.axis_pos = d.axis_pos GROUP BY d.ep)"),
+    # For scale: any check that sorts each epoch's members, here on integers
+    # (the decoder's ordinals against each instrument's byte-order rank).
+    order_window = paste("WITH br AS (SELECT axis_pos, ROW_NUMBER() OVER (ORDER BY encode(instrument_id) ASC) AS r FROM ax)",
+      "SELECT COUNT(*) AS answer FROM (SELECT b.r, LAG(b.r) OVER (PARTITION BY d.ep ORDER BY d.ordinal ASC) AS prior",
+      "FROM dict d JOIN br b ON b.axis_pos = d.axis_pos) x WHERE prior >= r"))
   start <- clock()
   answer <- DBI::dbGetQuery(con, sql)$answer[[1L]]
   cat(sprintf("RESULT %.4f %.0f %.0f\n", clock() - start, unname(ps::ps_memory_info()[["peak_wset"]]), answer))
@@ -60,29 +68,29 @@ med <- function(fn, reps = 1L, times = 9L) stats::median(vapply(seq_len(times), 
 }, 0))
 sha <- function(text) digest::digest(charToRaw(text), algo = "sha256", serialize = FALSE)
 list_digest <- function(ids) sha(if (length(ids) == 0L) "" else paste0(nchar(ids, type = "bytes"), ":", ids, collapse = ""))
-limbs <- function(hex) matrix(strtoi(substring(rep(hex, each = 16L), seq(1L, 61L, 4L), seq(4L, 64L, 4L)), 16L), ncol = 16L, byrow = TRUE)
+limbs <- function(hex) matrix(strtoi(substring(rep(hex, each = 4L), c(1L, 6L, 11L, 16L), c(5L, 10L, 15L, 20L)), 16L), ncol = 4L, byrow = TRUE)
 
 # --- r ------------------------------------------------------------------------
 for (n in c(12L, 100L, 1000L, 10000L)) {
   ids <- sprintf("I%06d", seq_len(n)); pos <- seq_len(n); same <- seq_len(n) + 0L
   case <- sprintf("%d members", n)
-  note("r", case, "list digest, microseconds", round(1e6 * med(function() list_digest(ids), 20L), 1))
-  note("r", case, "set digest: hash every instrument once, microseconds", round(1e6 * med(function() vapply(ids, sha, ""), 1L, 5L), 1))
+  note("r", case, "list digest, per change, microseconds", round(1e6 * med(function() list_digest(ids), 20L), 1))
+  note("r", case, "sum digest: hash every instrument once per plan, microseconds", round(1e6 * med(function() vapply(ids, sha, ""), 1L, 5L), 1))
   table <- limbs(vapply(ids, sha, ""))
-  state <- Reduce(bitwXor, asplit(table, 1L))
-  note("r", case, "set digest: update for one joiner and one leaver, microseconds",
-    round(1e6 * med(function() bitwXor(bitwXor(state, table[1L, ]), table[n, ]), 200L), 2))
-  note("r", case, "unchanged-list test, microseconds", round(1e6 * med(function() identical(pos, same), 2000L), 3))
+  note("r", case, "sum digest, per change, microseconds",
+    round(1e6 * med(function() sha(paste(sprintf("%.0f", colSums(as.numeric(pos) * table[pos, , drop = FALSE])), collapse = ".")), 20L), 1))
+  note("r", case, "unchanged-list test, per pulse, microseconds", round(1e6 * med(function() identical(pos, same), 2000L), 3))
 }
 
 # --- sql (child processes) ------------------------------------------------------
 script <- normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/")
-for (shape in list(c(100L, 250L), c(500L, 500L), c(1000L, 1000L), c(3000L, 2500L))) for (kind in c("count", "list", "set")) {
+for (shape in list(c(100L, 250L), c(500L, 500L), c(1000L, 1000L), c(3000L, 2500L))) for (kind in c("count", "list", "sum", "order_window")) {
   line <- suppressWarnings(system2(file.path(R.home("bin"), "Rscript"), c("--vanilla", shQuote(script), shQuote(out_dir),
     if (nzchar(extra)) shQuote(extra), sprintf("child:%s,%d,%d", kind, shape[[1L]], shape[[2L]])), stdout = TRUE, stderr = FALSE))
   r <- strsplit(grep("^RESULT ", line, value = TRUE), " ", fixed = TRUE)[[1L]]
   case <- sprintf("%d members x %d epochs", shape[[1L]], shape[[2L]])
-  label <- c(count = "count per epoch (taken today)", list = "list digest per epoch", set = "set digest per epoch")[[kind]]
+  label <- c(count = "count per epoch (taken today)", list = "list digest per epoch", sum = "sum digest per epoch",
+    order_window = "a per-epoch sort of integers, for scale")[[kind]]
   note("sql", case, paste0(label, ", seconds"), round(as.numeric(r[[2L]]), 3))
   note("sql", case, paste0(label, ", peak working set MiB"), round(as.numeric(r[[3L]]) / 2^20, 1))
 }

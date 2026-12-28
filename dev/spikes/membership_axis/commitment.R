@@ -12,9 +12,14 @@
 #
 # Two layouts and two digest definitions are exercised on the same runs:
 #   P     one digest per pulse header (a column on run_diagnostic_pulses)
-#   E     one row per membership epoch (first header pulse, digest)
-#   list  SHA-256 of the ordered, length-prefixed member IDs
-#   set   XOR of the members' SHA-256 values, with a separate order rule
+#   E     one row per membership epoch (first header pulse, digest); the
+#         response's boundary binding is not reproduced here, its own probe is
+#         in response/
+#   list  the response's axis digest: SHA-256 over a tag and the ordered,
+#         length-prefixed member IDs
+#   sum   SHA-256 over a tag and four position-weighted sums of the
+#         members' hashes: binds members and order, needs no ordered
+#         aggregation in SQL
 
 a <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(a) >= 2L)
@@ -26,29 +31,38 @@ build <- substr(trimws(readLines(file.path(lib, "SOURCE_COMMIT.txt"), warn = FAL
 session_collation <- Sys.getlocale("LC_COLLATE")
 internal <- function(name) get(name, envir = asNamespace("ledgr"))
 sha <- function(text) digest::digest(charToRaw(enc2utf8(text)), algo = "sha256", serialize = FALSE)
+tag <- "ledgr:membership-axis:1"
 
 # --- the two digest definitions, each whole ------------------------------------
-# list: for each member in the order shown, its UTF-8 byte length in decimal,
-# a colon, its UTF-8 bytes; concatenate; SHA-256; lower-case hex. paste0() of
+# list: SHA-256(tag, LF, then for each member in the order shown its UTF-8
+# byte length in decimal, a colon and its UTF-8 bytes). paste0() of
 # zero-length vectors and ":" is ":", so the empty list is spelled out.
 list_digest <- function(ids) {
   ids <- enc2utf8(as.character(ids))
-  sha(if (length(ids) == 0L) "" else paste0(nchar(ids, type = "bytes"), ":", ids, collapse = ""))
+  sha(paste0(tag, "\n", if (length(ids) == 0L) "" else paste0(nchar(ids, type = "bytes"), ":", ids, collapse = "")))
 }
-# set: the bitwise XOR of SHA-256(UTF-8 bytes of the ID) over the members,
-# lower-case hex; 64 zeros for no member. Sixteen 16-bit limbs per value.
-set_digest <- function(ids) {
-  if (length(ids) == 0L) return(strrep("0", 64L))
+# sum: take the first twenty hex digits of SHA-256(UTF-8 bytes of an ID) as
+# four 20-bit numbers. For j = 1..4, S_j is the sum over members k = 1..n,
+# in the order shown, of k times the j-th number of member k (0 for no
+# member). The digest is SHA-256(tag, LF, S_1 "." S_2 "." S_3 "." S_4), sums
+# in plain decimal. The sums are exact in R doubles up to 130,000 members.
+limb_start <- c(1L, 6L, 11L, 16L)
+limb_table <- function(ids) {
   hex <- vapply(as.character(ids), sha, "")
-  limbs <- matrix(strtoi(substring(rep(hex, each = 16L), seq(1L, 61L, 4L), seq(4L, 64L, 4L)), 16L), ncol = 16L, byrow = TRUE)
-  paste(sprintf("%04x", Reduce(bitwXor, asplit(limbs, 1L))), collapse = "")
+  matrix(strtoi(substring(rep(hex, each = 4L), limb_start, limb_start + 4L), 16L), ncol = 4L, byrow = TRUE)
 }
-sql_list <- function(id, ordinal) {
-  sprintf("sha256(COALESCE(string_agg(CAST(strlen(%s) AS VARCHAR) || ':' || %s, '' ORDER BY %s ASC), ''))", id, id, ordinal)
+sum_digest <- function(ids) {
+  # Doubles, not integers: position times a 20-bit number passes 2^31 from
+  # member 2,049 on.
+  sums <- if (length(ids) == 0L) numeric(4L) else colSums(as.numeric(seq_along(ids)) * limb_table(ids))
+  sha(paste0(tag, "\n", paste(sprintf("%.0f", sums), collapse = ".")))
 }
-sql_set <- function(id) {
-  sprintf("COALESCE(lower(hex(CAST(bit_xor(CAST(from_hex(sha256(%s)) AS BIT)) AS BLOB))), repeat('0', 64))", id)
-}
+quoted_tag <- sprintf("'%s' || chr(10)", tag)
+sql_list <- function(id, ordinal) sprintf(
+  "sha256(%s || COALESCE(string_agg(CAST(strlen(%s) AS VARCHAR) || ':' || %s, '' ORDER BY %s ASC), ''))", quoted_tag, id, id, ordinal)
+sql_limbs <- function(id) paste(sprintf("CAST(('0x' || substr(sha256(%s), %d, 5)) AS BIGINT) AS l%d", id, limb_start, 1:4), collapse = ", ")
+sql_sum <- function(ordinal, limb = "l") sprintf("sha256(%s || concat_ws('.', %s))", quoted_tag,
+  paste(sprintf("CAST(COALESCE(SUM(%s * %s%d), 0) AS VARCHAR)", ordinal, limb, 1:4), collapse = ", "))
 
 out <- list()
 note <- function(case, collation, setting, layout, measure, value) {
@@ -60,7 +74,8 @@ attempt <- function(expr) tryCatch(expr, error = function(e) paste("REFUSED:", c
 # --- 1. test vectors: R and SQL agree, whatever the settings ------------------
 vectors <- list(empty = character(), one = "AAA", two = c("AAA", "BBB"), reversed = c("BBB", "AAA"),
   split_a = c("AB", "C"), split_b = c("A", "BC"), colon = c("1:A", "B"), mixed_case = c("b", "A"),
-  non_ascii = c("\u00c4\u20ac", "Z"), thousand = sprintf("I%04d", 1:1000))
+  non_ascii = c("\u00c4\u20ac", "Z"), response = c("A:", "\u00e9"), thousand = sprintf("I%04d", 1:1000),
+  five_thousand = sprintf("J%05d", 1:5000))
 scratch <- DBI::dbConnect(duckdb::duckdb())
 long <- do.call(rbind, lapply(names(vectors), function(n) {
   data.frame(name = rep(n, length(vectors[[n]])), ordinal = seq_along(vectors[[n]]), id = enc2utf8(vectors[[n]]), stringsAsFactors = FALSE)
@@ -68,20 +83,35 @@ long <- do.call(rbind, lapply(names(vectors), function(n) {
 duckdb::duckdb_register(scratch, "v", long)
 for (setting in c("", "default_order='DESC'", "default_collation='nocase'")) {
   if (nzchar(setting)) DBI::dbExecute(scratch, paste("SET", setting))
-  select <- paste(sql_list("id", "ordinal"), "AS list,", sql_set("id"), "AS set FROM v")
-  got <- rbind(DBI::dbGetQuery(scratch, paste("SELECT name,", select, "GROUP BY name")),
-    DBI::dbGetQuery(scratch, paste("SELECT 'empty' AS name,", select, "WHERE FALSE")))
-  for (n in names(vectors)) for (kind in c("list", "set")) {
-    r <- if (kind == "list") list_digest(vectors[[n]]) else set_digest(vectors[[n]])
+  select <- function(where) paste0("SELECT ", sql_list("id", "ordinal"), " AS list, ", sql_sum("ordinal"),
+    " AS sum FROM (SELECT name, ordinal, id, ", sql_limbs("id"), " FROM v) x ", where)
+  got <- rbind(DBI::dbGetQuery(scratch, sub("^SELECT ", "SELECT name, ", select("GROUP BY name"))),
+    cbind(name = "empty", DBI::dbGetQuery(scratch, select("WHERE FALSE"))))
+  for (n in names(vectors)) for (kind in c("list", "sum")) {
+    r <- if (kind == "list") list_digest(vectors[[n]]) else sum_digest(vectors[[n]])
     if (!nzchar(setting)) note("vector", "", "", kind, paste0(n, ": digest"), r)
     note("vector", "", setting, kind, paste0(n, ": SQL equals R"), identical(got[[kind]][got$name == n], r))
   }
   if (nzchar(setting)) DBI::dbExecute(scratch, paste("RESET", sub("=.*", "", setting)))
 }
-note("vector", "", "", "list", "order is bound", list_digest(vectors$two) != list_digest(vectors$reversed))
-note("vector", "", "", "set", "order is bound", set_digest(vectors$two) != set_digest(vectors$reversed))
-note("vector", "", "", "list", "boundaries are bound", list_digest(vectors$split_a) != list_digest(vectors$split_b))
-note("vector", "", "", "set", "boundaries are bound", set_digest(vectors$split_a) != set_digest(vectors$split_b))
+for (kind in c("list", "sum")) {
+  d <- if (kind == "list") list_digest else sum_digest
+  note("vector", "", "", kind, "order is bound", d(vectors$two) != d(vectors$reversed))
+  note("vector", "", "", kind, "boundaries are bound", d(vectors$split_a) != d(vectors$split_b))
+}
+note("vector", "", "", "list", "equals the response's axis hash for [A:, e-acute] and for no member",
+  identical(list_digest(vectors$response), "6a95280c28d84fc8ea6584e915506e675ff8dcb9ba2814bd75eac196ab7e23ea") &&
+    identical(list_digest(character()), "9a1efa23634224562d127a4111ca02381e43b950ce56cb56911cd045ee986bd2"))
+# A statement whose own result is empty must still carry the refusal.
+guard <- function(bad, form) {
+  chk <- sprintf("WITH chk AS (SELECT %d AS n) ", bad)
+  sql <- if (form == "filter") paste0(chk, "SELECT id FROM v WHERE FALSE AND (SELECT CASE WHEN n > 0 THEN error('axis') ELSE 0 END FROM chk) = 0") else
+    paste0(chk, "SELECT id FROM v WHERE FALSE UNION ALL SELECT CASE WHEN n > 0 THEN error('axis') END FROM chk WHERE n > 0")
+  tryCatch(paste("returns", nrow(DBI::dbGetQuery(scratch, sql)), "rows"), error = function(e) "raises")
+}
+note("vector", "", "", "", "empty result, differing evidence, guard inside the filter", guard(3L, "filter"))
+note("vector", "", "", "", "empty result, differing evidence, guard as its own branch", guard(3L, "branch"))
+note("vector", "", "", "", "empty result, equal evidence, guard as its own branch", guard(0L, "branch"))
 DBI::dbDisconnect(scratch, shutdown = TRUE)
 
 # --- 2. product runs ----------------------------------------------------------
@@ -108,26 +138,26 @@ flat <- function(ctx, params) {
   target
 }
 
-# The comparison a cut would fold into the validation and the decoder: the
-# digest of the list SQL resolves for each header, against the committed one.
-# The set digest joins the per-instrument hash by axis position, an integer.
+# The comparison a cut would fold into the validation and every reconstructing
+# read: the digest of the list SQL resolves for each header, against the
+# committed one. The sum digest joins the per-instrument numbers by axis
+# position, an integer, never by an identifier.
 compare <- function(con, meta, relation, layout, kind, header_ts = NULL) {
   cte <- internal("ledgr_diagnostic_axis_cte")(con, meta, relation, header_ts = header_ts)
   join <- if (layout == "P") "LEFT JOIN temp.ws3_commit_p c ON c.ts_utc = h.ts_utc" else
     "ASOF LEFT JOIN temp.ws3_commit_e c ON h.ts_utc >= c.ts_utc"
   dg <- if (kind == "list") paste0("dg AS (SELECT ep, ", sql_list("instrument_id", "ordinal"), " AS digest FROM dict GROUP BY ep)") else
-    paste0("ah AS (SELECT axis_pos, CAST(from_hex(sha256(instrument_id)) AS BIT) AS b FROM ax), ",
-      "dg AS (SELECT d.ep, COALESCE(lower(hex(CAST(bit_xor(a.b) AS BLOB))), repeat('0', 64)) AS digest ",
-      "FROM dict d JOIN ah a ON a.axis_pos = d.axis_pos GROUP BY d.ep)")
-  none <- if (kind == "list") "sha256('')" else "repeat('0', 64)"
+    paste0("al AS (SELECT axis_pos, ", sql_limbs("instrument_id"), " FROM ax), ",
+      "dg AS (SELECT d.ep, ", sql_sum("d.ordinal", "a.l"), " AS digest FROM dict d JOIN al a ON a.axis_pos = d.axis_pos GROUP BY d.ep)")
+  none <- sprintf("'%s'", if (kind == "list") list_digest(character()) else sum_digest(character()))
   DBI::dbGetQuery(con, paste0("WITH ", cte, ", ", dg, " ",
     "SELECT COUNT(*) AS headers, COUNT(*) FILTER (WHERE c.", kind, "_digest IS NULL) AS uncommitted, ",
     "COUNT(*) FILTER (WHERE c.", kind, "_digest IS DISTINCT FROM COALESCE(d.digest, ", none, ")) AS differ ",
     "FROM hx h ", join, " LEFT JOIN dg d ON d.ep IS NOT DISTINCT FROM h.ep"))
 }
-# The order rule that goes with the set digest: the instrument rank the axis
-# query sorts members by must rise in byte order. One row per instrument.
-order_rule <- function(con, meta, relation) {
+# Supporting observation: is the instrument rank the axis query sorts by
+# still byte order? One row per instrument.
+rank_rule <- function(con, meta, relation) {
   cte <- internal("ledgr_diagnostic_axis_cte")(con, meta, relation)
   DBI::dbGetQuery(con, paste0("WITH ", cte, " SELECT COUNT(*) AS bad FROM (SELECT encode(instrument_id) AS b, ",
     "LAG(encode(instrument_id)) OVER (ORDER BY irank ASC) AS prior FROM ax) x WHERE prior >= b"))$bad
@@ -168,7 +198,7 @@ observe <- function(name, collation, universe = "members") {
   change <- c(TRUE, !mapply(identical, shown[-1L], shown[-length(shown)]))
   rows <- data.frame(ts_utc = ts, epoch_start = change,
     list_digest = vapply(shown[change], list_digest, "")[cumsum(change)],
-    set_digest = vapply(shown[change], set_digest, "")[cumsum(change)], stringsAsFactors = FALSE)
+    sum_digest = vapply(shown[change], sum_digest, "")[cumsum(change)], stringsAsFactors = FALSE)
   con <- internal("ledgr_snapshot_connection")(snapshot)$con
   meta <- internal("ledgr_diagnostic_run_axis")(con, "flat")
   axis <- internal("ledgr_diagnostic_register")(con, "ws3_axis_", meta$axis)
@@ -178,13 +208,13 @@ observe <- function(name, collation, universe = "members") {
   stopifnot(all(as.numeric(header_ts) %in% as.numeric(ts)))
   write <- function() {
     duckdb::duckdb_register(con, "ws3_commit_rows", rows)
-    DBI::dbExecute(con, "CREATE OR REPLACE TEMP TABLE ws3_commit_p AS SELECT ts_utc, list_digest, set_digest FROM ws3_commit_rows")
-    DBI::dbExecute(con, "CREATE OR REPLACE TEMP TABLE ws3_commit_e AS SELECT ts_utc, list_digest, set_digest FROM ws3_commit_rows WHERE epoch_start")
+    DBI::dbExecute(con, "CREATE OR REPLACE TEMP TABLE ws3_commit_p AS SELECT ts_utc, list_digest, sum_digest FROM ws3_commit_rows")
+    DBI::dbExecute(con, "CREATE OR REPLACE TEMP TABLE ws3_commit_e AS SELECT ts_utc, list_digest, sum_digest FROM ws3_commit_rows WHERE epoch_start")
     duckdb::duckdb_unregister(con, "ws3_commit_rows")
   }
   write()
   all_four <- function(setting, label = "comparison", header_ts = NULL) {
-    for (layout in c("P", "E")) for (kind in c("list", "set")) {
+    for (layout in c("P", "E")) for (kind in c("list", "sum")) {
       say(setting, paste(layout, kind), label, attempt(verdict(compare(con, meta, axis$relation, layout, kind, header_ts))))
     }
   }
@@ -192,7 +222,7 @@ observe <- function(name, collation, universe = "members") {
   say("", "E", "epoch rows", sum(change))
   say("", "", "SQL resolves", attempt(runs(resolved(con, meta, axis$relation))))
   all_four("")
-  say("", "set", "order rule: instruments out of byte order", attempt(order_rule(con, meta, axis$relation)))
+  say("", "", "instrument rank: instruments out of byte order", attempt(rank_rule(con, meta, axis$relation)))
   all_four("", "comparison, point read of the last header", header_ts[[length(header_ts)]])
 
   # Another connection changes an instance setting; the store is then read.
@@ -201,7 +231,7 @@ observe <- function(name, collation, universe = "members") {
     DBI::dbExecute(caller, paste("SET", setting))
     say(setting, "", "SQL resolves", attempt(runs(resolved(con, meta, axis$relation))))
     all_four(setting)
-    say(setting, "set", "order rule: instruments out of byte order", attempt(order_rule(con, meta, axis$relation)))
+    say(setting, "", "instrument rank: instruments out of byte order", attempt(rank_rule(con, meta, axis$relation)))
     DBI::dbExecute(caller, paste("RESET", sub("=.*", "", setting)))
     DBI::dbDisconnect(caller)
   }
@@ -211,22 +241,25 @@ observe <- function(name, collation, universe = "members") {
     damage <- function(label, layout, sql) {
       write()
       DBI::dbExecute(con, sql)
-      for (kind in c("list", "set")) {
+      for (kind in c("list", "sum")) {
         say(paste("damage:", label), paste(layout, kind), "comparison", attempt(verdict(compare(con, meta, axis$relation, layout, kind))))
       }
     }
     last <- "(SELECT MAX(ts_utc) FROM temp.ws3_commit_p)"
     first <- function(col) sprintf("(SELECT %s FROM temp.ws3_commit_p ORDER BY ts_utc ASC LIMIT 1)", col)
     damage("last header takes the first header's digest", "P", paste("UPDATE temp.ws3_commit_p SET list_digest =", first("list_digest"),
-      ", set_digest =", first("set_digest"), "WHERE ts_utc =", last))
-    damage("one header's digest removed", "P", paste("UPDATE temp.ws3_commit_p SET list_digest = NULL, set_digest = NULL WHERE ts_utc =", last))
+      ", sum_digest =", first("sum_digest"), "WHERE ts_utc =", last))
+    damage("one header's digest removed", "P", paste("UPDATE temp.ws3_commit_p SET list_digest = NULL, sum_digest = NULL WHERE ts_utc =", last))
     damage("second epoch row deleted", "E", "DELETE FROM temp.ws3_commit_e WHERE ts_utc > (SELECT MIN(ts_utc) FROM temp.ws3_commit_e)")
     damage("every epoch row deleted", "E", "DELETE FROM temp.ws3_commit_e")
     damage("second epoch row moved one pulse later", "E", paste("UPDATE temp.ws3_commit_e SET ts_utc =",
       "(SELECT MIN(ts_utc) FROM temp.ws3_commit_p WHERE ts_utc > (SELECT MAX(ts_utc) FROM temp.ws3_commit_e))",
       "WHERE ts_utc = (SELECT MAX(ts_utc) FROM temp.ws3_commit_e)"))
-    damage("digests of another list", "P", sprintf("UPDATE temp.ws3_commit_p SET list_digest = '%s', set_digest = '%s'",
-      list_digest(c("AAA", "DDD")), set_digest(c("AAA", "DDD"))))
+    damage("second epoch row moved one pulse earlier", "E", paste("UPDATE temp.ws3_commit_e SET ts_utc =",
+      "(SELECT MAX(ts_utc) FROM temp.ws3_commit_p WHERE ts_utc < (SELECT MAX(ts_utc) FROM temp.ws3_commit_e))",
+      "WHERE ts_utc = (SELECT MAX(ts_utc) FROM temp.ws3_commit_e)"))
+    damage("digests of another list", "P", sprintf("UPDATE temp.ws3_commit_p SET list_digest = '%s', sum_digest = '%s'",
+      list_digest(c("AAA", "DDD")), sum_digest(c("AAA", "DDD"))))
   }
   invisible(NULL)
 }
@@ -247,5 +280,7 @@ utils::write.csv(result, file, row.names = FALSE, fileEncoding = "UTF-8")
 # The gut demonstration: the defect's own case, in one line each.
 gut <- result[result$case == "equal_width_conflict" & result$collation != "C" & result$setting == "", ]
 cat("\nEqual-width tie, session collation, release build", build, "\n")
-for (i in seq_len(nrow(gut))) cat(sprintf("  %-45s %-7s %s\n", gut$measure[[i]], gut$layout[[i]], gut$value[[i]]))
+for (i in seq_len(nrow(gut))) cat(sprintf("  %-48s %-7s %s\n", gut$measure[[i]], gut$layout[[i]], gut$value[[i]]))
+bad <- result[result$case == "vector" & result$value == "FALSE", ]
+cat("Test vectors that disagree between R and SQL:", nrow(bad), "\n")
 cat("Wrote", file, "\n")
