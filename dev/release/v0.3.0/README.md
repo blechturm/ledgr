@@ -6,16 +6,29 @@ and [tickets.yml](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml).
 This file reports and coordinates; it decides nothing the maintainer owns
 and registers nothing. Protocol for the specialists: [coordination.md](coordination.md).
 
+## 0. Decisions since the first record (maintainer, 2026-12-28)
+
+| Decision | Implemented |
+| --- | --- |
+| Register Cuts 66–68 | On `integration/v0.3.0` at `6ee0b7b0`, after a final collision check |
+| Establish `integration/v0.3.0` with the accepted M1 history | `d86b753e` merges `plan/m1-v0.3.0` `ca5462f6`, which already contains release `4168ab82` and integration `346216d7`. Additive only: 29 design files, 2,906 lines added, none removed. Product files identical to `346216d7` |
+| A4: commit-time verification plus stored per-epoch commitment; A6: rebuild, no inference | Recorded; the membership RFC response brief drafted for approval ([briefs](briefs_for_approval.md)), representation first |
+| WS132 inside Cut 64; Cut 69 / WS131 / LDG-3456–3457; WS132 / LDG-3458 | Supported, pending RFC acceptance and WS126 feasibility. Not registered |
+| B4: prefer a derived, session-pinned connection for caller-supplied connections; B5: focused Type 2 first | Brief drafted ([briefs](briefs_for_approval.md)); Cut 70 / WS133 / LDG-3459–3460 provisional |
+| Certification amendment; lint stays blocking with one later mechanical cleanup | Amendment being drafted; cleanup scheduled after integration of the affected surfaces |
+| Terminal fixture migration, floor runner, diagnostic run, identity-transition ticket; TTR guard | [Cut 71 proposal](cut71_proposal.md), WS134 / LDG-3461–3463, for review and registration |
+
 ## 1. Branch state (fetched 2026-12-28, verified)
 
 | Branch | Tip | What it holds |
 | --- | --- | --- |
 | `release/v0.3.0` | `4168ab82` | Cuts 1–58 closed and integrated; revision 66 |
+| `integration/v0.3.0` | `6ee0b7b0` | **Common integration baseline:** release + accepted M1 history (Cuts 59–60) + registered Cuts 61–62 and 66–68 |
 | `integration/m1-v0.3.0` | `346216d7` | Accepted M1 integration: Cuts 59–60 on the Cut 58 product. **Not yet in release** (release is not its ancestor) |
-| `plan/m1-v0.3.0` | `096da92d` | M1 register: Cuts 61–62 registered (open); WS11b coordination |
+| `plan/m1-v0.3.0` | `ca5462f6` | M1 register: Cuts 61–62 registered (open); WS11b coordination |
 | `plan/m1-cut61`, `plan/m1-cut62` | `f9aa2f1e`, `fc668128` | Accepted cut proposals and reviews |
 | `audit/ws11b-v0.3.0` | `b31d7ce8` | WS11b accepted synthesis, Cut 66–68 drafts, C10 material, WS13 notes |
-| `audit/ws3-ws9-v0.3.0` | `173cff96` | C3 to Stage 6 and focused review; correctness investigations A and B; campaign revision 2; WS13 handoff |
+| `audit/ws3-ws9-v0.3.0` | `8242680f` | C3 to Stage 6 and focused review; correctness investigations A and B; campaign revision 2; WS13 handoff |
 | `fix/m1-ws122`, `fix/m1-ws124` | reported `8237bf58`, `61ce108a` | **Not published.** Treated as reported only |
 
 ## 2. Where each piece of work stands

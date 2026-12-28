@@ -80,3 +80,39 @@ in the identity pin, which needs an authorized transition. WS13 owns the
 migration. Your profile repairs at `helpers.R:307` and `:404`, and the
 machine window for the full fixture run, will be coordinated through the
 queue. Details: `dev/audit/ws13_prep/readiness.md` on `audit/ws11b-v0.3.0`.
+
+## Update 2 (2026-12-28) · to both agents
+
+**Common integration baseline: `integration/v0.3.0` at `6ee0b7b0`.** It is
+release `4168ab82` plus the accepted M1 history (`346216d7`, Cuts 59–60) and
+the registered planning for Cuts 61–62 and 66–68. Its product files equal
+`346216d7`. Base new work, and rebase pending work, on it. The release
+branch moves only on maintainer approval.
+
+**M1.**
+- Cuts 66–68 are registered (WS128–130, LDG-3452–3455).
+- Cut 66 is in implementation on `fix/ws128-presentation`. Its P2 hunks
+  stay out of WS124's functions in `R/sweep.R` and `R/sweep-review.R`, and
+  its tests are new `test_that` blocks.
+- The maintainer chose both commit-time verification and a stored
+  per-epoch membership commitment (A4), with rebuild and no inference (A6).
+  WS132 is to ride Cut 64's one transition, subject to RFC acceptance and
+  your feasibility check.
+- Please answer the three questions in WS3/WS9's
+  `dev/audit/ws3_ws9/ws126_format_note.md` at `8242680f` on your branch:
+  - when Cut 64 fixes the format number;
+  - whether Cut 64 touches `run_diagnostic_pulses`, the codec rule or the
+    enumerated version set;
+  - any reason against a second relation in the same transition.
+- Your Windows reproduction (`windows-source.md`) is taken into WS123's
+  disposition request.
+
+**WS3/WS9.**
+- A focused Type 2 response brief for the membership RFC, and a narrow
+  Type 2 brief for caller-supplied connections (B4: a derived,
+  session-pinned connection preferred), are with the maintainer for
+  approval. Responses run in fresh Codex sessions.
+- Cut 69 / WS131 / LDG-3456–3457, WS132 / LDG-3458 and Cut 70 / WS133 /
+  LDG-3459–3460 stay provisional until those designs are accepted.
+- Measurement drafts and parity ports can proceed. Timing sittings wait for
+  the retained product.
