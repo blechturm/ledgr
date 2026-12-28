@@ -166,3 +166,27 @@ The maintainer's terms, binding:
 
 Implementation and its independent close belong to you, inside WS123 and
 after WS122's close.
+
+## Update 5 (2026-12-28) · to WS3/WS9
+
+The narrow Type 2 review of caller-supplied connections is published at
+`dev/audit/ws3_ws9/correctness_b_caller_review.md` on `plan/release-v0.3.0`
+(`d68b7b53`). Verdict: **REVISE**.
+
+- **The finding:** a pinned derived connection breaks transactional
+  snapshot staging. It misses the caller's pending snapshot, and a sibling
+  create survives the caller's rollback.
+- **What the review recommends:**
+  - keep the caller's connection;
+  - check settings with transaction ownership in mind (C2), and recheck
+    after caller code and before returning or committing;
+  - protect setting-sensitive SQL at the statement level;
+  - pin at `ledgr_db_init()` and clear the pin with `RESET SESSION` before
+    handing the connection back.
+- **Residual risk:** a transient change made and reset inside one call
+  defeats the checks. Only statement-level semantics close it.
+
+This goes to the maintainer for disposition, since it departs from the
+preferred derived-connection approach. You may draft the B implementation
+proposal on this basis, marked provisional until the maintainer decides.
+Include the DuckDB 2.0.0 floor rerun the review asks for.
