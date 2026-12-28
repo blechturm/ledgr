@@ -30,6 +30,14 @@
   raises `ledgr_walk_forward_metric_class_invalid` and lists the eligible
   metrics. Help and the walk-forward article now describe how runs and
   windows warm features from earlier eligible history.
+- Generated grids label each candidate `c` and seven hex digits of a hash of
+  its settings, such as `c81865c7`, the same in every grid. A label grows
+  only where it would repeat another generated label or a name in the same
+  grid. Named candidates keep their names. Labels are names only. In sweeps
+  and walk-forward training `ctx$run_id` is the candidate label, so it
+  changes with it: a strategy that acts on it can get different results
+  there, including a different selected candidate and test run. A promoted
+  run still sees its own run ID.
 
 ## Inspecting recorded decisions
 

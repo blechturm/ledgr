@@ -26,6 +26,12 @@ grid_seed <- function(master, params, feature, fold = NULL, role = NULL) {
   as.integer(sum(as.numeric(hash(x)[1:4]) * 256^(3:0)) %% 2147483647 + 1)
 }
 
+# The pair hash behind a generated label, in hex.
+pair_hex <- function(strategy = list(), feature = list()) {
+  digest::digest(serialize(list("ledgr.candidate_label", 1L, strategy, feature), NULL, version = 2L)[-(1:14)],
+    algo = "sha256", serialize = FALSE)
+}
+
 test_that("a later invalid factory output or effective duplicate never starts a candidate", {
   s <- grid_book()
   on.exit(ledgr::ledgr_snapshot_close(s))
@@ -144,6 +150,127 @@ test_that("seed coordinates ignore grid authoring and labels and include both re
   DBI::dbExecute(con, "UPDATE walk_forward_evaluations SET execution_seed=1")
   expect_error(ledgr::ledgr_candidate(again, 1L), class = "ledgr_seed_rule_mismatch")
   expect_error(ledgr::ledgr_walk_forward_open(s, again$session_id), class = "ledgr_seed_rule_mismatch")
+})
+
+test_that("generated labels are c and seven pair-hash digits and grow only where one grid repeats them", {
+  label <- function(strategy = list(), feature = list(), digits = 7L) {
+    paste0("c", substr(pair_hex(strategy, feature), 1L, digits))
+  }
+  one <- label(list(qty = 1L))
+  two <- label(list(qty = 2L))
+  # Every generated route names a pair the same way, whatever else the grid holds.
+  frame <- data.frame(qty = 1:2)
+  expect_identical(ledgr::ledgr_strategy_grid(qty = 1:2)$labels, c(one, two))
+  expect_identical(ledgr::ledgr_grid_cross(strategy = frame)$labels, c(one, two))
+  expect_identical(ledgr::ledgr_grid_cross(strategy = ledgr::ledgr_strategy_grid(qty = 2:1))$labels, c(two, one))
+  expect_identical(ledgr::ledgr_grid_cross(strategy = data.frame(qty = c(9L, 2L)))$labels[[2L]], two)
+  expect_identical(ledgr::ledgr_feature_grid(n = 3L)$labels, label(feature = list(n = 3L)))
+  expect_identical(ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = 3L))$labels,
+                   label(feature = list(n = 3L)))
+  crossed <- ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = 3:4),
+                                     strategy = ledgr::ledgr_strategy_grid(qty = 1L))
+  expect_identical(crossed$labels, c(label(list(qty = 1L), list(n = 3L)), label(list(qty = 1L), list(n = 4L))))
+  s <- grid_book()
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  sweep <- ledgr::ledgr_sweep(grid_exp(s), frame)
+  expect_identical(sweep$candidate_id, c(one, two))
+  # Controlled shared prefixes, found offline: qty 75827 and 84552 share eight
+  # digits, 28472 and 34294 seven. Only the colliding pairs grow, each to the
+  # shortest prefix unique in its grid; alone, each keeps its base label.
+  share8 <- c(pair_hex(list(qty = 75827L)), pair_hex(list(qty = 84552L)))
+  share7 <- c(pair_hex(list(qty = 28472L)), pair_hex(list(qty = 34294L)))
+  expect_identical(substr(share8[[1L]], 1L, 8L), substr(share8[[2L]], 1L, 8L))
+  expect_false(identical(substr(share8[[1L]], 1L, 9L), substr(share8[[2L]], 1L, 9L)))
+  expect_identical(substr(share7[[1L]], 1L, 7L), substr(share7[[2L]], 1L, 7L))
+  expect_false(identical(substr(share7[[1L]], 1L, 8L), substr(share7[[2L]], 1L, 8L)))
+  shared <- ledgr::ledgr_strategy_grid(qty = c(1L, 75827L, 84552L, 28472L, 34294L))
+  expect_identical(shared$labels, c(one, paste0("c", substr(share8, 1L, 9L)), paste0("c", substr(share7, 1L, 8L))))
+  expect_identical(ledgr::ledgr_grid_cross(strategy = shared)$labels, shared$labels)
+  expect_identical(ledgr::ledgr_strategy_grid(qty = 84552L)$labels, label(list(qty = 84552L)))
+  # A shared feature side makes different pairs, so crossing re-resolves them.
+  expect_identical(ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = 3L),
+                                           strategy = ledgr::ledgr_strategy_grid(qty = c(75827L, 84552L)))$labels,
+                   c(label(list(qty = 75827L), list(n = 3L)), label(list(qty = 84552L), list(n = 3L))))
+  # An authored name equal to a generated label is kept; the generated one grows.
+  generated <- ledgr::ledgr_grid_cross(strategy = ledgr::ledgr_strategy_grid(qty = 1:2))
+  baseline <- list(generated, list(strategy = list(qty = 0L)))
+  names(baseline) <- c("grid", one)
+  added <- do.call(ledgr::ledgr_grid_add_baseline, baseline)
+  expect_identical(added$labels, c(label(list(qty = 1L), digits = 8L), two, one))
+  expect_identical(added$params[[3L]]$strategy_params, list(qty = 0L))
+  # Mixed and author-named grids keep their names; duplicate names refuse.
+  mixed <- ledgr::ledgr_grid_add_baseline(generated, flat = list(strategy = list(qty = 0L)))
+  expect_identical(mixed$labels, c(one, two, "flat"))
+  again <- ledgr::ledgr_grid_add_baseline(added, other = list(strategy = list(qty = 5L)))
+  expect_identical(again$labels, c(added$labels, "other"))
+  named <- ledgr::ledgr_grid_named(slow = list(strategy = list(qty = 1L)), fast = list(strategy = list(qty = 2L)))
+  expect_identical(named$labels, c("slow", "fast"))
+  expect_identical(ledgr::ledgr_grid_add_baseline(named, flat = list(strategy = list(qty = 0L)))$labels,
+                   c("slow", "fast", "flat"))
+  expect_error(ledgr::ledgr_grid_named(a = list(strategy = list(qty = 1L)), a = list(strategy = list(qty = 2L))),
+               class = "ledgr_duplicate_executable_grid_labels")
+  expect_error(ledgr::ledgr_grid_add_baseline(mixed, flat = list(strategy = list(qty = 3L))),
+               class = "ledgr_duplicate_executable_grid_labels")
+  expect_error(ledgr::ledgr_feature_grid(n = c(3L, 3L)), class = "ledgr_duplicate_grid_labels")
+})
+
+test_that("generated labels reach every stored label field and their bindings verify on reopen", {
+  s <- grid_book()
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  exp <- grid_exp(s, ledgr::ledgr_feature_map(avg = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))),
+    function(ctx, params) c(AAA = if (ctx$ts_utc < "2020-01-05") params$qty else 0))
+  grid <- ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = 2:3), strategy = data.frame(qty = 1:2))
+  labels <- paste0("c", substr(c(pair_hex(list(qty = 1L), list(n = 2L)), pair_hex(list(qty = 2L), list(n = 2L)),
+    pair_hex(list(qty = 1L), list(n = 3L)), pair_hex(list(qty = 2L), list(n = 3L))), 1L, 7L))
+  sw <- ledgr::ledgr_sweep(exp, grid, seed = 5L,
+    retain = ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed"))
+  expect_identical(sw$candidate_id, labels)
+  expect_identical(unique(ledgr::ledgr_sweep_returns(sw)$candidate_id), labels)
+  expect_identical(ledgr::ledgr_sweep_trades(sw)$candidate_id, labels)
+  # A saved subset keeps the whole map and its own order; both digests bind labels.
+  ledgr::ledgr_sweep_save(sw[c(4L, 2L), ], s, sweep_id = "subset")
+  con <- ledgr:::get_connection(s)
+  column <- function(sql, id) DBI::dbGetQuery(con, sql, params = list(id))[[1L]]
+  expect_identical(column("SELECT label FROM sweep_parameter_map WHERE sweep_id=? ORDER BY map_position",
+                          "subset"), labels)
+  expect_identical(column("SELECT candidate_id FROM sweep_candidates WHERE sweep_id=? ORDER BY saved_position",
+                          "subset"), labels[c(4L, 2L)])
+  reopened <- ledgr::ledgr_sweep_open(s, "subset")
+  expect_identical(reopened$candidate_id, labels[c(2L, 4L)])
+  # Change the label of an unsaved map row, then a saved row's label in both tables.
+  tamper <- list(
+    "UPDATE sweep_parameter_map SET label=label || 'x' WHERE sweep_id='subset' AND map_position=1",
+    c("UPDATE sweep_parameter_map SET label=label || 'x' WHERE sweep_id='subset' AND map_position=4",
+      "UPDATE sweep_candidates SET candidate_id=candidate_id || 'x' WHERE sweep_id='subset' AND saved_position=1"))
+  for (sql in tamper) {
+    for (statement in sql) DBI::dbExecute(con, statement)
+    expect_error(ledgr::ledgr_sweep_open(s, "subset"), class = "ledgr_sweep_schema_incompatible")
+    for (statement in sql) DBI::dbExecute(con, sub("=(\\w+) \\|\\| 'x'", "=rtrim(\\1, 'x')", statement))
+  }
+  expect_identical(ledgr::ledgr_sweep_open(s, "subset")$candidate_id, labels[c(2L, 4L)])
+  # The promotion context records the label, live and reopened.
+  run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(reopened, labels[[4L]]), run_id = "promoted")
+  close(run)
+  run <- ledgr::ledgr_run_open(s, "promoted")
+  on.exit(close(run), add = TRUE)
+  expect_identical(ledgr::ledgr_promotion_context(run)$selected_candidate$candidate_id, labels[[4L]])
+  # Walk-forward members, training rows and selections carry the labels; the
+  # test row keeps its test run ID and the grid binding protects the labels.
+  wf <- grid_walk(exp, grid, 7L)
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  id <- wf$session_id
+  expect_identical(column("SELECT candidate_label FROM walk_forward_grid WHERE session_id=? ORDER BY member", id),
+                   labels)
+  expect_setequal(column("SELECT candidate_label FROM walk_forward_evaluations WHERE session_id=? AND \"window\"='train'",
+                         id), labels)
+  expect_identical(column("SELECT candidate_label FROM walk_forward_evaluations WHERE session_id=? AND \"window\"='test'",
+                          id), wf$folds$test_run_id)
+  # Training on days 1-3 buys on day 2: two shares beat one, whatever the window.
+  expect_true(wf$selected$candidate_id %in% labels[c(2L, 4L)])
+  expect_identical(ledgr::ledgr_walk_forward_open(s, id)$selected$candidate_id, wf$selected$candidate_id)
+  expect_identical(ledgr::ledgr_walk_forward_grid(s, id)$candidate_label, labels)
+  DBI::dbExecute(con, "UPDATE walk_forward_grid SET candidate_label=candidate_label || 'x' WHERE member=1")
+  expect_error(ledgr::ledgr_walk_forward_grid(s, id), class = "ledgr_walk_forward_invalid_session")
 })
 
 test_that("a portable sweep keeps unresolved, empty, omitted and shared definitions distinct", {

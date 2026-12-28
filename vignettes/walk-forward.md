@@ -173,9 +173,9 @@ wf
 #>
 #> Folds (sharpe_ratio on training and test):
 #>   fold status source train   test selected
-#>      1 DONE   train  1.976  4.234 feature_b6ef5f5a1627/strategy_9c94a76d8a16
-#>      2 DONE   train  3.025 -0.206 feature_b6ef5f5a1627/strategy_9c94a76d8a16
-#>      3 DONE   train  0.657 -4.264 feature_b6ef5f5a1627/strategy_9c94a76d8a16
+#>      1 DONE   train  1.976  4.234 cd7cc551
+#>      2 DONE   train  3.025 -0.206 cd7cc551
+#>      3 DONE   train  0.657 -4.264 cd7cc551
 #> All folds and full labels: x$degradation; fold records: x$folds.
 ```
 
@@ -240,7 +240,7 @@ candidate
 #> =====================
 #> Strategy params:  {qty=5, threshold=0}
 #> Feature params:   {fast_n=10, slow_n=20}
-#> Candidate ID:     feature_b6ef5f5a1627/strategy_9c94a76d8a16
+#> Candidate ID:     cd7cc551
 #> Status:           DONE
 #> Execution seed:   2118303531
 #> Strategy:         5d4121b8e42f

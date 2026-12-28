@@ -246,7 +246,7 @@ grid
     ledgr_executable_grid
     =====================
     Candidates: 16
-    Labels:     feature_7e8c4bf8ad33/strategy_9c94a76d8a16, feature_7e8c4bf8ad33/strategy_4b89411704a9, feature_7e8c4bf8ad33/strategy_55da2d8bd0c9, feature_7e8c4bf8ad33/strategy_477d6b3f5040, feature_b6ef5f5a1627/strategy_9c94a76d8a16, feature_b6ef5f5a1627/strategy_4b89411704a9
+    Labels:     cb239006, c67c1b89, ceccca9c, cb7e5b53, cd7cc551, ce7bf74a
                 ... 10 more
 
 The `.filter` expression is a structural grid constraint. Here it says
@@ -382,24 +382,24 @@ sweep
     # i Rows are printed in their current table order; rank or arrange explicitly before
     #   selecting candidates.
     # A tibble: 16 x 12
-         qty threshold fast_n candidate_id       status sharpe_ratio total_return max_drawdown
-       <dbl>     <dbl>  <int> <chr>              <chr>         <dbl> <chr>        <chr>
-     1     5      0         5 feature...a76d8a16 DONE          0.546 +0.2%        -0.5%
-     2    10      0         5 feature...411704a9 DONE          0.551 +0.5%        -1.0%
-     3     5      0.01      5 feature...2d8bd0c9 DONE          3.08  +1.1%        -0.3%
-     4    10      0.01      5 feature...6b3f5040 DONE          3.08  +2.3%        -0.6%
-     5     5      0        10 feature...a76d8a16 DONE          1.80  +0.8%        -0.3%
-     6    10      0        10 feature...411704a9 DONE          1.81  +1.6%        -0.7%
-     7     5      0.01     10 feature...2d8bd0c9 DONE          2.06  +0.7%        -0.4%
-     8    10      0.01     10 feature...6b3f5040 DONE          2.06  +1.4%        -0.7%
-     9     5      0         5 feature...a76d8a16 DONE          1.38  +0.6%        -0.3%
-    10    10      0         5 feature...411704a9 DONE          1.39  +1.1%        -0.7%
-    11     5      0.01      5 feature...2d8bd0c9 DONE          2.13  +0.8%        -0.3%
-    12    10      0.01      5 feature...6b3f5040 DONE          2.13  +1.6%        -0.6%
-    13     5      0        10 feature...a76d8a16 DONE          1.34  +0.5%        -0.4%
-    14    10      0        10 feature...411704a9 DONE          1.35  +1.1%        -0.8%
-    15     5      0.01     10 feature...2d8bd0c9 DONE          1.30  +0.5%        -0.4%
-    16    10      0.01     10 feature...6b3f5040 DONE          1.31  +1.0%        -0.8%
+         qty threshold fast_n candidate_id status sharpe_ratio total_return max_drawdown
+       <dbl>     <dbl>  <int> <chr>        <chr>         <dbl> <chr>        <chr>
+     1     5      0         5 cb239006     DONE          0.546 +0.2%        -0.5%
+     2    10      0         5 c67c1b89     DONE          0.551 +0.5%        -1.0%
+     3     5      0.01      5 ceccca9c     DONE          3.08  +1.1%        -0.3%
+     4    10      0.01      5 cb7e5b53     DONE          3.08  +2.3%        -0.6%
+     5     5      0        10 cd7cc551     DONE          1.80  +0.8%        -0.3%
+     6    10      0        10 ce7bf74a     DONE          1.81  +1.6%        -0.7%
+     7     5      0.01     10 c23492df     DONE          2.06  +0.7%        -0.4%
+     8    10      0.01     10 c777fc47     DONE          2.06  +1.4%        -0.7%
+     9     5      0         5 c6062908     DONE          1.38  +0.6%        -0.3%
+    10    10      0         5 ceb9c123     DONE          1.39  +1.1%        -0.7%
+    11     5      0.01      5 c7b56f19     DONE          2.13  +0.8%        -0.3%
+    12    10      0.01      5 c1c4c2d7     DONE          2.13  +1.6%        -0.6%
+    13     5      0        10 c8752a42     DONE          1.34  +0.5%        -0.4%
+    14    10      0        10 c364b282     DONE          1.35  +1.1%        -0.8%
+    15     5      0.01     10 c94dfc0f     DONE          1.30  +0.5%        -0.4%
+    16    10      0.01     10 cc2e737f     DONE          1.31  +1.0%        -0.8%
     # i 4 more variables: n_trades <int>, slow_n <int>, candidate_row <int>,
     #   execution_seed <int>
 
@@ -434,24 +434,24 @@ candidate_table
 ```
 
     # A tibble: 16 x 6
-       candidate_id                               status   qty threshold fast_n slow_n
-       <chr>                                      <chr>  <dbl>     <dbl>  <int>  <int>
-     1 feature_7e8c4bf8ad33/strategy_9c94a76d8a16 DONE       5      0         5     20
-     2 feature_7e8c4bf8ad33/strategy_4b89411704a9 DONE      10      0         5     20
-     3 feature_7e8c4bf8ad33/strategy_55da2d8bd0c9 DONE       5      0.01      5     20
-     4 feature_7e8c4bf8ad33/strategy_477d6b3f5040 DONE      10      0.01      5     20
-     5 feature_b6ef5f5a1627/strategy_9c94a76d8a16 DONE       5      0        10     20
-     6 feature_b6ef5f5a1627/strategy_4b89411704a9 DONE      10      0        10     20
-     7 feature_b6ef5f5a1627/strategy_55da2d8bd0c9 DONE       5      0.01     10     20
-     8 feature_b6ef5f5a1627/strategy_477d6b3f5040 DONE      10      0.01     10     20
-     9 feature_78de2ce4cf6a/strategy_9c94a76d8a16 DONE       5      0         5     40
-    10 feature_78de2ce4cf6a/strategy_4b89411704a9 DONE      10      0         5     40
-    11 feature_78de2ce4cf6a/strategy_55da2d8bd0c9 DONE       5      0.01      5     40
-    12 feature_78de2ce4cf6a/strategy_477d6b3f5040 DONE      10      0.01      5     40
-    13 feature_62a665e881f0/strategy_9c94a76d8a16 DONE       5      0        10     40
-    14 feature_62a665e881f0/strategy_4b89411704a9 DONE      10      0        10     40
-    15 feature_62a665e881f0/strategy_55da2d8bd0c9 DONE       5      0.01     10     40
-    16 feature_62a665e881f0/strategy_477d6b3f5040 DONE      10      0.01     10     40
+       candidate_id status   qty threshold fast_n slow_n
+       <chr>        <chr>  <dbl>     <dbl>  <int>  <int>
+     1 cb239006     DONE       5      0         5     20
+     2 c67c1b89     DONE      10      0         5     20
+     3 ceccca9c     DONE       5      0.01      5     20
+     4 cb7e5b53     DONE      10      0.01      5     20
+     5 cd7cc551     DONE       5      0        10     20
+     6 ce7bf74a     DONE      10      0        10     20
+     7 c23492df     DONE       5      0.01     10     20
+     8 c777fc47     DONE      10      0.01     10     20
+     9 c6062908     DONE       5      0         5     40
+    10 ceb9c123     DONE      10      0         5     40
+    11 c7b56f19     DONE       5      0.01      5     40
+    12 c1c4c2d7     DONE      10      0.01      5     40
+    13 c8752a42     DONE       5      0        10     40
+    14 c364b282     DONE      10      0        10     40
+    15 c94dfc0f     DONE       5      0.01     10     40
+    16 cc2e737f     DONE      10      0.01     10     40
 
 The second view connects each status row to the strategy and feature
 parameters that produced it. The table is not a full artifact store and
@@ -501,16 +501,16 @@ retained_long |>
 ```
 
     # A tibble: 8 x 5
-      sweep_id               candidate_id             ts_utc              equity period_return
-      <chr>                  <chr>                    <dttm>               <dbl>         <dbl>
-    1 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-01 00:00:00  10000            NA
-    2 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-02 00:00:00  10000             0
-    3 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-03 00:00:00  10000             0
-    4 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-04 00:00:00  10000             0
-    5 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-07 00:00:00  10000             0
-    6 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-08 00:00:00  10000             0
-    7 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-09 00:00:00  10000             0
-    8 sweep_b13fd083ac822ee1 feature_7e8c4bf8ad33/st~ 2019-01-10 00:00:00  10000             0
+      sweep_id               candidate_id ts_utc              equity period_return
+      <chr>                  <chr>        <dttm>               <dbl>         <dbl>
+    1 sweep_b13fd083ac822ee1 cb239006     2019-01-01 00:00:00  10000            NA
+    2 sweep_b13fd083ac822ee1 cb239006     2019-01-02 00:00:00  10000             0
+    3 sweep_b13fd083ac822ee1 cb239006     2019-01-03 00:00:00  10000             0
+    4 sweep_b13fd083ac822ee1 cb239006     2019-01-04 00:00:00  10000             0
+    5 sweep_b13fd083ac822ee1 cb239006     2019-01-07 00:00:00  10000             0
+    6 sweep_b13fd083ac822ee1 cb239006     2019-01-08 00:00:00  10000             0
+    7 sweep_b13fd083ac822ee1 cb239006     2019-01-09 00:00:00  10000             0
+    8 sweep_b13fd083ac822ee1 cb239006     2019-01-10 00:00:00  10000             0
 
 Each `candidate_id` here is a row of `candidate_table` above, which
 lists the parameters that produced it.
@@ -530,16 +530,16 @@ external_metric_input |>
 ```
 
     # A tibble: 8 x 3
-      ts_utc              candidate_id                               period_return
-      <dttm>              <chr>                                              <dbl>
-    1 2019-01-02 00:00:00 feature_7e8c4bf8ad33/strategy_9c94a76d8a16             0
-    2 2019-01-03 00:00:00 feature_7e8c4bf8ad33/strategy_9c94a76d8a16             0
-    3 2019-01-04 00:00:00 feature_7e8c4bf8ad33/strategy_9c94a76d8a16             0
-    4 2019-01-07 00:00:00 feature_7e8c4bf8ad33/strategy_9c94a76d8a16             0
-    5 2019-01-08 00:00:00 feature_7e8c4bf8ad33/strategy_9c94a76d8a16             0
-    6 2019-01-09 00:00:00 feature_7e8c4bf8ad33/strategy_9c94a76d8a16             0
-    7 2019-01-10 00:00:00 feature_7e8c4bf8ad33/strategy_9c94a76d8a16             0
-    8 2019-01-11 00:00:00 feature_7e8c4bf8ad33/strategy_9c94a76d8a16             0
+      ts_utc              candidate_id period_return
+      <dttm>              <chr>                <dbl>
+    1 2019-01-02 00:00:00 cb239006                 0
+    2 2019-01-03 00:00:00 cb239006                 0
+    3 2019-01-04 00:00:00 cb239006                 0
+    4 2019-01-07 00:00:00 cb239006                 0
+    5 2019-01-08 00:00:00 cb239006                 0
+    6 2019-01-09 00:00:00 cb239006                 0
+    7 2019-01-10 00:00:00 cb239006                 0
+    8 2019-01-11 00:00:00 cb239006                 0
 
 The retained series are net strategy returns. They include the execution
 costs resolved by the experiment’s cost model, but they are not
@@ -564,16 +564,13 @@ ledgr_sweep_returns_wide(
 ```
 
     # A tibble: 5 x 4
-      ts_utc              feature_7e8c4bf8ad33~1 feature_7e8c4bf8ad33~2 feature_7e8c4bf8ad33~3
-      <dttm>                               <dbl>                  <dbl>                  <dbl>
-    1 2019-01-01 00:00:00                     NA                     NA                     NA
-    2 2019-01-02 00:00:00                      0                      0                      0
-    3 2019-01-03 00:00:00                      0                      0                      0
-    4 2019-01-04 00:00:00                      0                      0                      0
-    5 2019-01-07 00:00:00                      0                      0                      0
-    # i abbreviated names: 1: `feature_7e8c4bf8ad33/strategy_9c94a76d8a16`,
-    #   2: `feature_7e8c4bf8ad33/strategy_4b89411704a9`,
-    #   3: `feature_7e8c4bf8ad33/strategy_55da2d8bd0c9`
+      ts_utc              cb239006 c67c1b89 ceccca9c
+      <dttm>                 <dbl>    <dbl>    <dbl>
+    1 2019-01-01 00:00:00       NA       NA       NA
+    2 2019-01-02 00:00:00        0        0        0
+    3 2019-01-03 00:00:00        0        0        0
+    4 2019-01-04 00:00:00        0        0        0
+    5 2019-01-07 00:00:00        0        0        0
 
 ## Save And Reopen Sweep Artifacts
 
@@ -643,13 +640,13 @@ ledgr_sweep_returns(reopened_sweep) |>
 ```
 
     # A tibble: 5 x 6
-      sweep_id           candidate_id          status ts_utc              equity period_return
-      <chr>              <chr>                 <chr>  <dttm>               <dbl>         <dbl>
-    1 sma_retained_sweep feature_7e8c4bf8ad33~ DONE   2019-01-01 00:00:00  10000            NA
-    2 sma_retained_sweep feature_7e8c4bf8ad33~ DONE   2019-01-02 00:00:00  10000             0
-    3 sma_retained_sweep feature_7e8c4bf8ad33~ DONE   2019-01-03 00:00:00  10000             0
-    4 sma_retained_sweep feature_7e8c4bf8ad33~ DONE   2019-01-04 00:00:00  10000             0
-    5 sma_retained_sweep feature_7e8c4bf8ad33~ DONE   2019-01-07 00:00:00  10000             0
+      sweep_id           candidate_id status ts_utc              equity period_return
+      <chr>              <chr>        <chr>  <dttm>               <dbl>         <dbl>
+    1 sma_retained_sweep cb239006     DONE   2019-01-01 00:00:00  10000            NA
+    2 sma_retained_sweep cb239006     DONE   2019-01-02 00:00:00  10000             0
+    3 sma_retained_sweep cb239006     DONE   2019-01-03 00:00:00  10000             0
+    4 sma_retained_sweep cb239006     DONE   2019-01-04 00:00:00  10000             0
+    5 sma_retained_sweep cb239006     DONE   2019-01-07 00:00:00  10000             0
 
 ## Three Retention Levels
 
@@ -787,10 +784,10 @@ failed_sweep |>
 ```
 
     # A tibble: 2 x 5
-      candidate_id            qty status error_class          error_msg
-      <chr>                 <dbl> <chr>  <chr>                <chr>
-    1 strategy_6ce7c567ccb5     5 DONE   <NA>                  <NA>
-    2 strategy_b87a487703f2    -1 FAILED ledgr_strategy_error "Strategy error at ts_utc=2019-~
+      candidate_id   qty status error_class          error_msg
+      <chr>        <dbl> <chr>  <chr>                <chr>
+    1 c6598130         5 DONE   <NA>                  <NA>
+    2 cf503c82        -1 FAILED ledgr_strategy_error "Strategy error at ts_utc=2019-01-01T00:~
 
 Use the failed row as an interactive debugging handle: inspect
 `error_class`, `error_msg`, and `params`, then reproduce the single
@@ -827,13 +824,13 @@ review$top |>
 ```
 
     # A tibble: 5 x 6
-      candidate_id                               sharpe_ratio   qty threshold fast_n slow_n
-      <chr>                                             <dbl> <dbl>     <dbl>  <int>  <int>
-    1 feature_7e8c4bf8ad33/strategy_477d6b3f5040         3.08    10      0.01      5     20
-    2 feature_7e8c4bf8ad33/strategy_55da2d8bd0c9         3.08     5      0.01      5     20
-    3 feature_78de2ce4cf6a/strategy_477d6b3f5040         2.13    10      0.01      5     40
-    4 feature_78de2ce4cf6a/strategy_55da2d8bd0c9         2.13     5      0.01      5     40
-    5 feature_b6ef5f5a1627/strategy_477d6b3f5040         2.06    10      0.01     10     20
+      candidate_id sharpe_ratio   qty threshold fast_n slow_n
+      <chr>               <dbl> <dbl>     <dbl>  <int>  <int>
+    1 cb7e5b53             3.08    10      0.01      5     20
+    2 ceccca9c             3.08     5      0.01      5     20
+    3 c1c4c2d7             2.13    10      0.01      5     40
+    4 c7b56f19             2.13     5      0.01      5     40
+    5 c777fc47             2.06    10      0.01     10     20
 
 ``` r
 review$issues
@@ -887,9 +884,9 @@ candidate_table |>
 ```
 
     # A tibble: 1 x 6
-      candidate_id                               status   qty threshold fast_n slow_n
-      <chr>                                      <chr>  <dbl>     <dbl>  <int>  <int>
-    1 feature_7e8c4bf8ad33/strategy_477d6b3f5040 DONE      10      0.01      5     20
+      candidate_id status   qty threshold fast_n slow_n
+      <chr>        <chr>  <dbl>     <dbl>  <int>  <int>
+    1 cb7e5b53     DONE      10      0.01      5     20
 
 ``` r
 promoted_run <- ledgr_promote(
@@ -1057,7 +1054,7 @@ list(
     [1] "ledgr_promote"
 
     $selected_candidate
-    [1] "feature_7e8c4bf8ad33/strategy_477d6b3f5040"
+    [1] "cb7e5b53"
 
     $selected_candidate_row
     [1] 4

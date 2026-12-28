@@ -523,6 +523,56 @@ test_that("a data-frame grid and the equivalent strategy grid give the same cand
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1008)
 })
 
+test_that("in sweeps and walk-forward training ctx$run_id is the candidate label and a promoted run sees its run ID", {
+  # AAA opens and closes at 10 to 18. The strategy holds as many shares as the
+  # last hex digit of the ID it sees and ignores its settings, so the label
+  # alone decides targets, economics and the training winner.
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  digit <- function(id) strtoi(substring(id, nchar(id)), 16L)
+  # Generated labels: "c" and seven digits of the pair hash.
+  labels <- vapply(c(2L, 1L, 6L), function(k) {
+    body <- serialize(list("ledgr.candidate_label", 1L, list(k = k), list()), NULL, version = 2L)[-(1:14)]
+    paste0("c", substr(digest::digest(body, algo = "sha256", serialize = FALSE), 1L, 7L))
+  }, "")
+  expect_identical(digit(labels), c(0L, 2L, 1L))
+  seen <- new.env()
+  ids <- function() {
+    out <- unique(seen$ids)
+    seen$ids <- NULL
+    out
+  }
+  withCallingHandlers({
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+      signalCondition(structure(list(id = ctx$run_id), class = c("run_id_seen", "condition")))
+      c(AAA = strtoi(substring(ctx$run_id, nchar(ctx$run_id)), 16L))
+    }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+    grid <- data.frame(k = c(2L, 1L, 6L))
+    sweep <- ledgr::ledgr_sweep(exp, grid)
+    expect_identical(ids(), labels)
+    expect_identical(sweep$candidate_id, labels)
+    # Each candidate buys its digit's shares at 11 on day 2 and marks at 18.
+    expect_identical(sweep$final_equity, 1000 + 7 * digit(labels))
+    run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(sweep, 2L), run_id = "promoted")
+    on.exit(close(run), add = TRUE)
+    expect_identical(ids(), "promoted")
+    # "d" is 13 shares, unlike the swept row's 2.
+    expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1000 + 7 * 13)
+    folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09", train_window = "3 days", test_window = "3 days")
+    wf <- ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("annualized_return"))
+    on.exit(lapply(wf$test_runs, close), add = TRUE)
+    test_id <- wf$folds$test_run_id
+    expect_identical(ids(), c(labels, test_id))
+    # Training on rising prices selects the most shares: the second row's label.
+    expect_identical(wf$selected$candidate_id, labels[[2L]])
+    expect_identical(wf$test_runs[[1L]]$config$params, list(k = 1L))
+    # The test run sees its own run ID: its digit's shares bought at 14 on day 5.
+    fills <- ledgr::ledgr_results(wf$test_runs[[1L]], "fills")
+    expect_equal(sum(fills$qty), digit(test_id), tolerance = 0)
+  }, run_id_seen = function(e) seen$ids <- c(seen$ids, e$id))
+})
+
 # A walk-forward candidate carries its own cost and risk into promotion, and
 # its locator attributes are verified at resolution (contracts.md#contract-execution-identity).
 test_that("walk-forward candidates carry version-5 provenance with their cost and risk, and refuse a changed locator", {
