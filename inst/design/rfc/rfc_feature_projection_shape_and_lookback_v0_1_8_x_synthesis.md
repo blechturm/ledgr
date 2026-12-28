@@ -17,6 +17,8 @@ On 2026-12-26 the maintainer also accepted [prediction identity](#prediction-ide
 for the Section 7 interchange work.
 On 2026-12-26 the maintainer accepted the [panel boundary](#ml-panel-boundary)
 for the same work.
+On 2026-12-27 the maintainer accepted the [research panel amendment](#panel-extension-check)
+for future extension reviews only.
 
 **Status:** Accepted synthesis - binding planning direction for v0.1.8.6
 feature-projection materialization work and later lookback/export/storage
@@ -346,6 +348,8 @@ future RFC obligations:
 
 ## 7. Future Obligations Recorded
 
+> [Amendment, 2026-12-27](#panel-extension-check) adds the research panel review.
+
 > [Amendment, 2026-12-22](#factor-panels) specifies the v0.3.3 factor
 > research questions for the downstream RFC.
 > [Amendment, 2026-12-23](#training-interchange) specifies the v0.3.4
@@ -475,6 +479,8 @@ should be applied only after final review accepts the artifact.
 <a id="factor-panels"></a>
 
 ## Amendment · Factor panels and historical evidence, 2026-12-22
+
+> [Amendment, 2026-12-27](#panel-extension-check) adds the research panel review.
 
 > The [2026-12-23 amendment](#training-interchange) follows these panels
 > into training and scoring. The factor population rules stand.
@@ -723,3 +729,24 @@ decisions. Report any missing public operation to the projection RFC.
 | --- | --- | --- | --- |
 | This synthesis | Section 7, public panel handoff | Amended | [Training interchange](#training-interchange) with [panel boundary](#ml-panel-boundary) |
 | This synthesis | Portfolio paths and score verification | Unchanged | [Portfolio paths](#policy-panels) and [prediction identity](#prediction-identity) |
+
+<a id="panel-extension-check"></a>
+## Amendment · Sharing population and alignment rules, 2026-12-27
+
+Follow one [factor decision](../ledgr_roadmap.md#factor-research) through
+feature alignment, ranking, eligibility, allocation and retained evidence.
+Use a missing observation and a held name that leaves the ranking. Check
+row identity, cutoff, exclusions and held exposure after reopening.
+Identify one owner for each shared rule. Preserve distinct research,
+selection, execution and exposure masks and diagnostic sample rules.
+
+Compare the modules touched against the expected owners. Where two
+consumers implement the same rule, exercise them on the same inputs
+before consolidating. Reuse of verified evidence requires measured need
+and stays within one consistent operation. Verify again on a new public
+call or store read.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 7, factor panel handoff for v0.3.3 | Amended | [Research panel review](#panel-extension-check) |
+| This synthesis | Training and export boundary | Unchanged | [Public inputs](#ml-panel-boundary) |

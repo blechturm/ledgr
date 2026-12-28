@@ -195,3 +195,10 @@ originally numbered H110–H113 at `ae180ca9` are H122–H125 in the same order.
 | H123 | 2026-12-21 [research] Repeated-seed studies | genuine | [D3](../rfc/rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md#d3-separate-evidence-identity-from-random-draws) separates draw assignment from identity. Grouping and interpreting repeated realizations is a separate question. | [Question](../horizon.md#h123) |
 | H124 | 2026-12-21 [infrastructure] Detect same-version research package changes | genuine | [D4](../rfc/rfc_strategy_helper_bundles_v0_2_3_maintainer_decisions.md#d4-require-exact-direct-research-package-versions) records the limits of direct version checks. Detecting local rebuilds remains open. | [Question](../horizon.md#h124) |
 | H125 | 2026-12-22 [research] Explaining differences between fresh strategy runs | genuine | [Section 11](../rfc/rfc_strategy_reproducibility_v0_2_3_synthesis.md#11-open-questions-obligations-and-speculation) leaves process metadata, method detection, model syntax and dependency freshness open. | [Question](../horizon.md#h125) |
+
+## Supplement 2026-12-27
+
+| ID | Original heading | Class | Post-audit evidence | Destination |
+| --- | --- | --- | --- | --- |
+| H144 | 2026-12-27 [infrastructure] Which changes predict maintenance work? | genuine | The [v0.3.1 checks](../ledgr_roadmap.md#complexity-checks) leave the predictive value of warnings open. | [H144](../horizon.md#h144) |
+| H145 | 2026-12-27 [infrastructure] When does a changed citation mislead a reviewer? | genuine | [Governance consolidation](../ledgr_roadmap.md#governance-consolidation) leaves the value of semantic checks open. | [H145](../horizon.md#h145) |

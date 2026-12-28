@@ -3,6 +3,8 @@
 Role: record; RFC-cycle synthesis and durable decision record.
 Status: accepted
 Authority: accepted synthesis; binds only its stated scope.
+On 2026-12-27 the maintainer accepted the [settlement ownership amendment](#settlement-extension-check)
+for future extension reviews only.
 
 **Status:** Accepted by the maintainer on 2026-09-24. Binding for v0.2.0.2.
 Type 1 final review passed at `065f3a3` (Codex) after two rounds. Cut 6 in
@@ -543,6 +545,8 @@ or suppressed cells.
 
 ## 9. Future Obligations Recorded
 
+> [Amendment, 2026-12-27](#settlement-extension-check) adds the settlement ownership review.
+
 - The exact-quantity RFC, already on the roadmap, owning atomic groups, parent
   consumption, recipient creation, mixed cash legs, model-basis transfer,
   fractions, off-axis valuation and compiled handling.
@@ -653,3 +657,25 @@ decisions are where to start, and the first of them was already refuted once.
   12, tickets LDG-2804 through LDG-2818. Topic Decision Index row added;
   horizon entry `[data] Equity corporate actions post-v0.2.0.2 direction`
   records the deferrals.
+
+<a id="settlement-extension-check"></a>
+## Amendment · Ownership of a corporate action, 2026-12-27
+
+For [v0.3.2](../ledgr_roadmap.md#equity-continuity), trace an admitted
+acquisition and a spin-off through action preparation, application,
+settlement, publication and reconstruction. Distinguish consumption of
+the parent from continued ownership. Name the authorised writer and phase
+for each quantity, basis and cash leg. Keep action classification out of
+readers and prohibit a second posting path for sweeps or walk-forward.
+
+Generate boundary cases under the accepted quantity rules. Check atomic
+posting or refusal, rollback, replay, decision-time knowledge and carried
+holdings against independent expectations. Compare the affected owners
+with the [extension review](rfc_core_extension_architecture_v0_2_3_synthesis.md#extension-review)
+and use the cases in the maintainer guide. The exact-quantity RFC still
+decides fractions, valuation and basis treatment before implementation.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 9, exact-quantity RFC handoff | Amended | [Settlement ownership review](#settlement-extension-check) |
+| This synthesis | Existing settlement rules | Unchanged | [Bound architecture](#3-bound-architecture) |

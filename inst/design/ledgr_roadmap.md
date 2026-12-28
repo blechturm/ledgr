@@ -118,6 +118,13 @@ subject to this freeze. [Revision 56](ledgr_v0_2_3_spec_packet/macro_plan.md#rev
 adds the demonstrated identity repair and the maintainer's explicit
 representation decision. [Revision 57](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-57)
 records the accepted inspection design. The product and format freeze comes later.
+[Revision 61](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-61) records
+maintenance evidence in existing reviews only. The automated checks
+belong to [v0.3.1](#complexity-checks).
+[Revision 62](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-62) routes
+74 advisory findings through Cut 58 integration, WS11a, WS12 and WS13.
+It adds no release gate. [Governance consolidation](#governance-consolidation)
+follows in v0.3.1.
 
 **Research use.** ledgr is an R framework for reproducible backtesting
 and quantitative investment research. In v0.3.0 a daily, long-only
@@ -600,6 +607,21 @@ tiering, compatibility policy, NEWS and platform obligations at their
 [execution-policy RFC](rfc/README.md#execution-policy) remains due before
 a default change or first CRAN release, whichever comes first.
 
+<a id="complexity-containment"></a>
+### Complexity containment across v0.3.x
+
+**Maintainer decision, 2026-12-27.** Track how far a change spreads.
+For a representative feature in each release, compare the expected owners
+with the modules actually changed, repeated edits across modules, follow-up
+repairs and unrelated contract changes. Record where a contributor needed
+private access or duplicated a rule. Separate deliberate migrations from
+recurring work. Read these observations alongside structural trends.
+There is no package line budget or aggregate maintainability score.
+
+Use the [extension procedure](rfc/rfc_core_extension_architecture_v0_2_3_synthesis.md#extension-review)
+and [follow-up routes](rfc/README.md#complexity-containment) for this work.
+Keep one execution path and the public companion boundary through v0.4.x.
+
 ### v0.3.x · Quantitative equity research
 
 Build on v0.3.0's inspectable, portable daily equity experiments. Follow
@@ -669,6 +691,72 @@ Link to the exact timing rules in help. For indicators, use the generated
 catalogue for reference and teach one representative recipe per task.
 Check whether readers can find a supported form without reading a long
 catalogue in a tutorial.
+
+<a id="complexity-checks"></a>
+##### Automated complexity and dependency checks in v0.3.1
+
+Schedule a development-only checker and change report in v0.3.1. Start
+with a focused decision on logical module ownership, allowed directions
+and exceptions. Reconcile the [candidate baseline](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-61)
+with the release tag. Keep the conventional R package and its runtime
+dependencies unchanged. PIT remains primary.
+
+1. Map files to owners with function-level overrides for mixed files.
+   Start with foundations, data and storage, inputs and features, accounting,
+   fold, output, runs, sweeps, walk-forward, validation, inspection and
+   support. Review existing exceptions individually. Flag new prohibited
+   dependencies for removal or explicit approval with a reason. Account
+   for R dispatch, aliases and local bindings before classifying a call.
+   Exercise allowed, forbidden and exempt calls in small fixtures.
+2. Compare changed functions and their enclosing scopes with the base
+   revision. Report length, nesting, cyclomatic complexity, exact and
+   near duplication, cross-module calls and nonlocal writes. Show locations,
+   old and new values and the rule used. Check that extracting a local
+   helper cannot hide decisions and moving a file cannot erase ownership.
+3. Calibrate these **advisory** starting points against the release.
+   Review a new function above 15 cyclomatic complexity, ask for a reason
+   above 25, and flag an increase above 5 in an existing function.
+   Also flag functions over 100 code lines, enclosing scopes over 150
+   decision points and new exact repeats of at least 100 tokens. Review
+   new nonlocal economic writes against the ownership map. Preserve
+   existing correctness and performance checks. Avoid splits just to
+   reduce a score.
+4. Review `ledgr_carrier_problem()`, `validate_ledgr_config()`, strategy
+   scope and walk-forward evidence verification for repeated rules.
+   Simplify only where the same rule changes in several places or a
+   concrete defect justifies it. Preserve refusal order, classes, debug
+   boundaries and measured performance.
+
+After accepting the rules, put the ownership map and examples in the
+maintainer manual and a short review instruction in `AGENTS.md`.
+Keep the [open calibration questions](horizon.md#h144) separate from
+the scheduled checks. Exercise the [PIT boundary](rfc/rfc_lean_core_observable_data_v0_2_3_synthesis.md#pit-extension-check)
+and [catalogue boundary](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#adapter-extension-check)
+in their respective workstreams.
+
+<a id="governance-consolidation"></a>
+##### Design document governance in v0.3.1
+
+Alongside the development checks, consolidate the existing governance
+report under the [reference policy](rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md#reference-review).
+Keep PIT work primary and the report advisory.
+
+- Standardise role, status and authority on new design records. Distinguish
+  current instructions, operative passages of amended records and historical
+  evidence. Preserve original verdicts and superseded decisions.
+- Recognise named anchors, line ranges and revision-pinned sources separately.
+  Exercise moved text, missing files, duplicate anchors, quoted examples,
+  valid and invalid ranges and deliberate repeat links. Check the destination
+  of an operative citation before treating a parser warning as resolved.
+- Report introduced, carried and resolved occurrences relative to a named
+  base. Explain new findings in operative documents in the owning review.
+  Compare against the [v0.3.0 inventory](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-62)
+  to test the classification. Preserve the reviewed baseline separately.
+- Reconcile the 18 unclassified Horizon entries at the scan with subsequent
+  promotions, redirects and the live register. Review the remaining warnings
+  by consequence. Record calibration errors and [open questions](horizon.md#h145)
+  before considering enforcement. Activation requires a separate decision
+  under the existing prerequisites.
 
 <a id="decision-preview"></a>
 ##### Preview one portfolio decision
@@ -757,6 +845,11 @@ forward-return labels, including for names that leave the universe.
 For supported actions, distinguish when an announcement became known
 from the effective and settlement dates.
 
+Use the [settlement extension exercise](rfc/rfc_equity_settlement_post_v0_2_0_2_synthesis.md#settlement-extension-check)
+to update the ownership map and write the [execution extension guide](horizon.md#h079).
+Include behavioural tests for permitted mutations and generated
+[accounting and causality cases](horizon.md#h111) for the admitted actions.
+
 <a id="factor-research"></a>
 #### v0.3.3 · Factor research
 
@@ -785,6 +878,10 @@ cross-factor correlation, turnover, decay, quantile returns and rank
 correlation with forward returns. Apply the core-boundary decision before
 placing diagnostics in ledgr or a companion package. Keep future returns
 out of strategy inputs.
+
+Review [shared research rules](rfc/rfc_feature_projection_shape_and_lookback_v0_1_8_x_synthesis.md#panel-extension-check)
+across features, rankings, eligibility, allocation and retained diagnostics.
+Revisit [verification reuse](horizon.md#h110) only on measured need.
 
 <a id="session-features"></a>
 **Financial calendars.** Design a small, optional set of
@@ -861,6 +958,9 @@ Continue incubation through [managed fitting](#ml-research). Review
 examples alone. Publication is a separate decision and no core release
 depends on it.
 
+Use both workflows to [test the public boundary](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#companion-extension-check).
+Verify that core still works without the companion or a training backend.
+
 <a id="research-consolidation"></a>
 #### v0.3.5 · Conditional research validation
 
@@ -873,6 +973,12 @@ reference strategy needs constraint relaxation. Any change to execution
 policy stays with the [execution RFC](rfc/README.md#execution-policy).
 Address [sweep throughput](horizon.md#h117) and memory only
 where those workflows demonstrate a material constraint.
+
+Compare the [change evidence](#complexity-containment) since v0.3.0
+with dependency growth, recurring hotspots, duplication, API growth,
+maintainer friction and resource regressions. Use repeated costly changes
+or demonstrated workflow problems to select a bounded consolidation.
+Skip this release if the evidence supports continuing directly to v0.4.x.
 
 <a id="ml-research"></a>
 ### v0.4.x · Reproducible machine learning

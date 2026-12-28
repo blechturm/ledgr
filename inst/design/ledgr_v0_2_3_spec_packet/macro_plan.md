@@ -53,6 +53,10 @@ inspection and reporting design through those boundaries.
 [Revision 59](#revision-59) accepts the R2 documentation decisions.
 [Revision 60](#revision-60) adds first-screen checks and links the WS11a
 sweep sensitivity question to the WS12 teaching example.
+[Revision 61](#revision-61) uses the remaining reviews to record a
+maintainability baseline. Automated checks start in v0.3.1.
+[Revision 62](#revision-62) assigns 74 governance findings to existing
+reviews. The report stays advisory.
 
 <a id="pit-scheduling"></a>
 
@@ -430,6 +434,10 @@ or a later release. The [full inspection audit](#revision-41) and the
 [terminal publication spike](#revision-42) are in scope. The maintainer
 also admitted [native representation and PARAM-1](#revision-56). The product
 freeze still follows stage C.
+Use [revision 61](#revision-61) within these stages. The observations
+do not change their order or exit conditions.
+Review [the selected references](#revision-62) when integrating Cut 58,
+checking inspection, preparing documentation and verifying portability.
 
 | Stage | Work and exit condition |
 | --- | --- |
@@ -516,6 +524,8 @@ Pin the RNG kind wherever ledgr seeds; restore the caller's RNG with
 
 Include [verified snapshot opening with WS9a](#verified-open-follow-up)
 on the retained product. Preserve the Cut 57 comparison limits and exceptions.
+Use the same WS3 and WS9a profiles to [distinguish shared preparation
+from repeated checks](#revision-61) in runs and sweeps.
 
 <a id="cut-53-short-runs"></a>
 
@@ -1363,6 +1373,9 @@ Ask what a researcher needs to notice, which public call answers their
 next question and how they obtain the evidence in R. Review the API as well
 as the console output.
 
+Check the [six inspection references](#revision-62) against the current
+contract groups when reconciling the gallery and reader inventory.
+
 **Selective reads from the [native optimization audit](ws113_native_optimization_review.md).**
 Check print and summary for a held acquisition or spin-off against a
 large snapshot. Price fetching only the required parent and recipient
@@ -1675,8 +1688,13 @@ reopening may execute user code. No wholesale environment capture.
   experiment-bound `ledgr_run_promotion_context()` separately. Settle
   `strategy_identity` naming for digest and record. Require a working
   alternative before removing any of these readers.
+  Record [module ownership](#revision-61) alongside the boundary decision.
+  Distinguish an internal helper's responsibility from its file location.
 
 ### WS12. Documentation and debt (R2, M1, M5, M7, H5b, U1, M6)
+
+Use the [38 R2 items](#revision-62) when checking which teaching and
+artifact instructions still apply. Keep the superseded directions distinct.
 
 Use [revision 55](#revision-55) and the [dated examples](../../../vignettes/ttr-indicators.qmd) in the WS12 teaching pass. Start with a
 saved run and show how to read its feature record. Separate the provider
@@ -1690,6 +1708,8 @@ article roles, reconcile the research UX brief (U1) and pin roxygen
 collation (H5b) before regenerating help. Credit existing work in the
 defensive-code and complexity audit (M1), including tolerances, store-open
 retry and large tests. Complete any product corrections before the freeze.
+Reuse the [revision 61 baseline](#revision-61) and M1 ownership evidence
+in the existing review and the maintainer documentation handoff.
 
 **M1 run lifecycle review (stage D).** Trace a fresh book from registration
 through execution alongside a restart. Check when a restart needs to reset
@@ -2224,6 +2244,10 @@ is needed for a rerun.
 
 [Revision 32](#revision-32) separates early repair of the release checks
 from the final publication cut.
+Record the [advisory comparison](#revision-61) against the frozen source
+alongside existing evidence. It has no bearing on certification.
+Reconcile the [six portability notices](#revision-62) when verifying
+the independent handoff. Preserve the existing evidence requirements.
 
 Before making a cross-platform indicator claim, verify the
 [accepted evidence obligation](../rfc/rfc_external_indicator_contract_v0_2_3_synthesis_v3.md#16-later-obligations-and-handoffs)
@@ -3785,6 +3809,75 @@ or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
 
+<a id="revision-62"></a>
+
+### Revision 62, 2026-12-27
+
+**Review the references that inform this release.** The maintainer
+selected [74 occurrences](../../../dev/governance_guard/v0_3_0_review.csv)
+from 2,089 advisory findings across 732 sources at
+[`5d0a114a`](https://github.com/blechturm/ledgr/tree/5d0a114a64e2b318cda2d6d9f1f8445e0560d1f0).
+Use the existing reviews below. The [scope freeze](../ledgr_roadmap.md#scope-freeze),
+stage order and certification criteria stand. No new cut, closure quota
+or checker activation follows.
+
+| Existing review | Count | Question for the reviewer |
+| --- | ---: | --- |
+| [Cut 58 integration](#representation-order) | 24 | Does the [native synthesis](../rfc/rfc_native_representation_v0_2_3_synthesis.md) cite earlier behaviour or a rule that must hold after integration? |
+| [WS11a](#ws11-inspection-reporting) | 6 | Does the [inspection design](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md) lead to the right contracts for the evidence and readers now under review? |
+| [WS12](#ws12-diataxis) | 35 + 2 + 1 | Check 35 [R2 synthesis](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md) references and two [maintainer decision](../rfc/rfc_documentation_roles_v0_2_3_maintainer_decisions.md) references. Confirm the explicit trigger and route in the [R2 pipeline row](../rfc/README.md#documentation-roles-pin-reset) against [revision 59](#revision-59). |
+| [WS13](#ws13-portability) | 6 | Reconcile the contract notice, three decision-index references and two pipeline references with [four Cut 51 amendments at the scan](https://github.com/blechturm/ledgr/blob/5d0a114a64e2b318cda2d6d9f1f8445e0560d1f0/inst/design/rfc/rfc_snapshot_portability_v0_2_3_synthesis.md#7-amendments-to-accepted-texts) and their [verification evidence](../rfc/rfc_release_candidate_ci_evidence_v0_2_3_synthesis.md#portability-notices). |
+
+**How to use the inventory.** Filter by review. Keep kind, source, literal
+target and occurrence together. Line numbers locate the scan revision only.
+For the 67 range citations, the same range held different text at the
+commit last touching the citing line and at the scan. Use the cited
+baseline where stated. Git attribution is a clue, not proof of intent.
+The other seven entries concern routing or amendment mappings.
+
+In the existing review record, group entries with the same disposition
+and identify their rows. Retain accurate or historical references, repair
+misleading live guidance or refer an unsupported claim to its owner.
+Use [stable addresses](../rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md#reference-review)
+and record the destination or evidence. Credit corrections already made.
+A missing witness for a required claim still needs evidence before that
+claim can stand. The remaining 2,015 findings stay outside this targeted
+review. They receive no blanket exemption or baseline change.
+
+<a id="revision-61"></a>
+
+### Revision 61, 2026-12-27
+
+**Complexity containment within the existing reviews.** The maintainer
+retained the [scope freeze](../ledgr_roadmap.md#scope-freeze). Use the
+following evidence to plan [v0.3.1](../ledgr_roadmap.md#complexity-checks).
+No new cut, automation, dependency, product change or release gate follows.
+
+- **D · M1 and WS11b.** Compare production R with v0.2.2. Record both
+  revisions, source exclusions, measurement method and limitations.
+  Distinguish individual functions from decisions across nested bodies.
+  Note length, nesting, duplication, direct dependencies, nonlocal writes
+  and files frequently changed together. Use the existing ownership map
+  and export review to identify intentional dependencies and unresolved
+  questions. A statically inferred call is a lead to check against source.
+- **C · WS3 and WS9a.** In the existing short-run and sweep work, identify
+  who prepares each input and where fresh verification is required. Keep
+  independent reads, recovery and corruption checks. A shared callee alone
+  justifies neither extraction nor caching.
+- **E · WS12.** Point maintainers from the execution notes to the M1 map,
+  handoffs, stop behaviour and tests. Leave the extension guide to
+  [H079](../horizon.md#h079) and the next economic extension.
+- **F · WS13.** Identify the integrated candidate in the comparison.
+  Reuse unchanged evidence and refresh affected figures where available.
+  Mark gaps explicitly and carry them to v0.3.1. A Cut 57 measurement
+  cannot describe later unmerged work.
+
+For remaining changes, ask in the owning review which other owners must
+change and whether a rule now has two implementations. Apply the existing
+admission criteria to demonstrated defects. Defer structural cleanup,
+including validator splits. Retain the fold, publication and recovery
+decisions and the existing performance and verification obligations.
+
 <a id="revision-60"></a>
 
 ### Revision 60, 2026-12-26
@@ -3975,6 +4068,9 @@ reproduce the run defect. A spike verdict cannot clear this blocker.
 <a id="representation-order"></a>
 
 **Order within D.**
+
+At Cut 58 integration, use the [24 native references](#revision-62)
+when checking the retained identity, reader and storage obligations.
 
 1. [Spike 1](../../../dev/spikes/parameter_identity/README.md) closed with
    a bounded green verdict. The maintainer accepted the independent review

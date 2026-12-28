@@ -47,6 +47,32 @@ the questions raised for ledgr.
 
 ## Open
 
+<a id="h145"></a>
+### 2026-12-27 [infrastructure] When does a changed citation mislead a reviewer?
+
+After [governance consolidation](ledgr_roadmap.md#governance-consolidation),
+which cases still require a reader to distinguish historical evidence
+from a live instruction? Can a review recognise a valid range that now
+names an unrelated rule, or a quoted amendment copied from another file,
+without hiding genuine misdirection? Would comparing corrections against
+the [review sample](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-62)
+help estimate how often a warning changes a decision?
+
+<a id="h144"></a>
+### 2026-12-27 [infrastructure] Which changes predict maintenance work?
+
+The [automated checks](ledgr_roadmap.md#complexity-checks) are scheduled.
+Which warnings predict follow-up repairs or repeated changes across owners?
+How often do apparent cycles disappear after assigning helpers to their
+logical owners? Would comparing like-for-like feature changes separate
+recurring costs from a one-off migration? When does a shared validator
+preserve refusal order more clearly than several local checks?
+
+Compare the [execution guide](#h079) and [ownership examples](#h111)
+with observed change patterns. Could [verification reuse](#h110) reduce
+work without weakening trust boundaries? Would a [public interface
+snapshot](#h113) catch a different class of regressions?
+
 <a id="h143"></a>
 ### 2026-12-26 [ux] Selecting and grouping metrics for analysis
 

@@ -3,6 +3,8 @@
 Role: record; RFC-cycle synthesis and durable decision record.
 Status: accepted
 Authority: accepted synthesis; binds only its stated scope.
+Amended 2026-12-27 by the maintainer for the [WS13 portability review](#portability-notices)
+in Section 7 only.
 
 **Accepted by the maintainer on 2026-10-28** after the Type 1
 [final review](rfc_release_candidate_ci_evidence_v0_2_3_final_review.md)
@@ -369,6 +371,8 @@ Seed v2 Section 13 stands in full. In addition:
 
 ## 7. Open questions promoted to the WS13 cut
 
+> [Amendment, 2026-12-27](#portability-notices) clarifies the existing handoff review.
+
 1. Workflow file layout, job names and the certificate schema fields.
 2. M4's manifest format and tooling (for example a lockfile with sources) and
    how G3 restores it.
@@ -401,3 +405,24 @@ These are implementation choices within the bound design, not new RFC work.
 
 No workflow, contract, playbook, ticket or repository setting is changed by
 writing this synthesis.
+
+<a id="portability-notices"></a>
+## Amendment · Portability notices in the WS13 review, 2026-12-27
+
+During the [independent handoff](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws13-portability)
+trace the six [revision 62](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-62)
+references through the [Cut 51 map at the scan revision](https://github.com/blechturm/ledgr/blob/5d0a114a64e2b318cda2d6d9f1f8445e0560d1f0/inst/design/rfc/rfc_snapshot_portability_v0_2_3_synthesis.md#7-amendments-to-accepted-texts).
+Verify the actual catalogue key and expected root on reuse, fresh complete
+proof before recovery writes, the embedded header on reopen and the
+unchanged Rule 5 bytes and invalidation rules. Distinguish references to
+the decision from passages it actually amends.
+
+Use current contract groups and the applicable handoff evidence. Record
+any misleading route or missing proof in the existing review. A parser
+mismatch alone neither invalidates the handoff nor proves it. Preserve
+the certificate rules and all required reruns.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 7, WS13 review scope | Amended | [Portability notices](#portability-notices) |
+| This synthesis | Evidence reuse and gate classes | Unchanged | [D5](#d5-evidence-reuse) and [D6](#d6-gate-classes) |

@@ -4,7 +4,8 @@ Role: record; accepted governance decisions, binding in their stated scope.
 Status: accepted
 Mode: Decision synthesis. Author: Codex. Date: 2026-10-13.
 Acceptance: maintainer, 2026-10-14, after the final-review corrections.
-Amendments: none.
+Amended 2026-12-27 by the maintainer for [reference review](#reference-review)
+in Sections 3 and 6. The guard remains advisory.
 Final review: PASS_AFTER_PATCHES; corrections applied in Section 10.
 
 Baseline: ea10ab72ff1feca54950c2e1c6f3156d9b02efd7. The decisions file is
@@ -84,6 +85,8 @@ Normalization may correct metadata from evidence; a passed final review
 alone is not proof of maintainer acceptance.
 
 ## 3. Addresses, headers and claims (S R3-R4, R7)
+
+> [Amendment, 2026-12-27](#reference-review) covers citation and report handling.
 
 Record Status values: draft; under review; accepted; amended YYYY-MM-DD;
 working; consolidated; superseded; superseded in part; rejected.
@@ -206,6 +209,8 @@ The eight-hour publication path is not an M1 failure; its release-candidate,
 CI-gate and evidence-reuse redesign is routed to a separate v0.2.3 RFC.
 
 ## 6. Guard contract and placement (S Section 4)
+
+> [Amendment, 2026-12-27](#reference-review) covers citation and report handling.
 
 Extend the census into a standalone report/check tool; do not treat its
 exploratory parser or totals as a completed detector. Scope: tracked
@@ -363,3 +368,37 @@ limits, and no claim of completed acceptance or implementation.
 2026-10-14: applied F Section 2 corrections 1-5 (PASS_AFTER_PATCHES): ea10ab72
 governance cut/timing, replacement map, baseline identity, working-tree
 targets/witness and A's line budget. M1/M2 unchanged; submitted for acceptance.
+
+<a id="reference-review"></a>
+## Amendment · Reviewing references and calibrating the report, 2026-12-27
+
+Apply these rules to new or corrected citations. Link a living instruction
+to its stable section ID and a binding decision to the exact rule group or
+accepted passage. Cite historical implementation evidence at its full commit
+and path, with a line range if useful. Keep an accurate historical review
+intact. Add a dated correction or redirect if its meaning cannot otherwise
+be recovered. Preserve the original decision and acceptance provenance.
+
+For v0.3.0 use [revision 62](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-62)
+to check selected references in existing reviews. No bulk rewrite or
+normalisation of historical headers. Report a material evidence gap
+under the existing verification rules even if no warning identifies it.
+
+For [v0.3.1](../ledgr_roadmap.md#governance-consolidation), distinguish a
+missing destination, an invalid range, a changed passage and an unverified
+external reference. A range within file bounds proves no semantic match.
+Classify copied examples in the context of their intended destination.
+Test both missed defects and false alarms against reviewed examples.
+
+Compare by source, literal target, occurrence and kind. Preserve duplicates.
+Report changes in coverage and parser behaviour separately from document
+edits. Keep existing findings visible and explain additions to operative
+documents. Never absorb the current warning population into the baseline.
+Section 6's header, baseline and fixture prerequisites still apply.
+The consolidation itself does not activate a blocking check.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 3, citation addresses | Amended | [Reference review](#reference-review) |
+| This synthesis | Section 6, report interpretation | Amended | [Reference review](#reference-review) |
+| This synthesis | Baseline identity and activation prerequisites | Unchanged | [Section 6](#6-guard-contract-and-placement-s-section-4) |

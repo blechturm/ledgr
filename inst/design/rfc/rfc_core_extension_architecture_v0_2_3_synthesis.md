@@ -5,6 +5,8 @@ closed typed mechanisms, and a contract-first procedure. Reconcile the OMS
 obligations now. Narrow skeleton D1; the maintainer accepted that
 amendment on 2026-11-04. Add no capability or column and
 change no public behavior. WS11 retains the core-versus-sister decision.
+On 2026-12-27 the maintainer accepted the [module ownership amendment](#extension-review)
+for future extension reviews only.
 
 - Role: record; RFC cycle stage 7, **Decision synthesis**. Codex, 2026-11-04.
 - Status: **accepted** by the maintainer on 2026-11-04, after the independent
@@ -199,6 +201,8 @@ develops the existing parked gap (`inst/design/horizon.md:1517-1537`) without
 promising delivery.
 
 ## 4. Procedure For Adding A Capability
+
+> [Amendment, 2026-12-27](#extension-review) adds the module ownership review.
 
 > Observable-data amendment (2026-11-04): the addressed passages below are
 > amended by the accepted
@@ -407,3 +411,26 @@ Replace Section 4 step 2 with:
    superseded only to that extent.
 
 The remaining procedure, fixed boundaries and mechanisms are unchanged.
+
+<a id="extension-review"></a>
+## Amendment · Change impact across owners, 2026-12-27
+
+From [v0.3.1](../ledgr_roadmap.md#complexity-checks), extend Section 4's
+existing owner review. At design, name the owners expected to change and
+which interfaces should stay fixed. At close, compare with the actual
+changes. Explain any additional dependency, second implementation of a
+rule or new writer to shared economic state. Record the permitted phase,
+stop behaviour and a behavioural witness for each new writer.
+
+Keep accounting independent of sweep orchestration and the economic fold
+independent of inspection and provider implementations. Reading results
+must not execute a strategy. Correct an inverted dependency or record
+explicit approval and its scope before treating it as an exception.
+A tooling exception cannot waive an execution contract. Direct-call
+reports assist review and cannot prove ownership. Keep source scanning
+out of product tests and runtime code.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 4, evidence for new capabilities | Amended | [Module ownership review](#extension-review) |
+| This synthesis | Owner inventory and five scenarios | Unchanged | [Observable-data amendment](#amendment-2026-11-04-observable-data) |
