@@ -25,7 +25,8 @@ show <- function(id, value) {
     old <- options(width = w)
     lines <- utils::capture.output(print(value))
     options(old)
-    writeLines(c(sprintf("==== %s @ %d", id, w), lines, ""), text_out)
+    # Trailing tibble padding is dropped from the record (git diff --check).
+    writeLines(c(if (length(rows)) "", sprintf("==== %s @ %d", id, w), sub(" +$", "", lines)), text_out)
     hits <- vapply(signals, function(p) first(lines, p), 1L)
     rows[[length(rows) + 1L]] <<- data.frame(case = id, width = w, lines = length(lines),
       widest = max(c(0L, nchar(lines, type = "width"))), over_80 = sum(nchar(lines, type = "width") > 80L),

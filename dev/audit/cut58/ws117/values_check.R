@@ -56,7 +56,8 @@ if (identical(mode, "capture")) {
     sweep_rows = rows(sweep), reopened_rows = rows(reopened),
     review_top = unnamed(review$top), review_issues = unnamed(review$issues), review_counts = review$counts,
     reopened_top = unnamed(reopened_review$top), reopened_issues = unnamed(reopened_review$issues),
-    candidate = pick(candidate), failed_candidate = pick(failed))
+    candidate = pick(candidate), failed_candidate = pick(failed),
+    plan_quantity_step = ledgr_experiment_plan(exp)$quantity_step)
   out$candidate$selection_view <- rows(out$candidate$selection_view)
   out$failed_candidate$selection_view <- rows(out$failed_candidate$selection_view)
   ledgr_snapshot_close(s)
