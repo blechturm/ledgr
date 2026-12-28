@@ -14,7 +14,7 @@
 "F6-review-units-bare","LDG-3435","test-candidate-evidence.R","R/sweep-review.R",362,4,0,TRUE
 "F9-explanation-list-dropped","LDG-3434","test-result-reads-and-explanations.R","R/availability-results.R",446,5,0,TRUE
 "R2-F2-names-unclipped","LDG-3434","test-candidate-evidence.R","R/display-text.R",365,3,0,TRUE
-"R2-F5-sweep-keeps-nothing","LDG-3434","test-selection-status-and-eligibility.R","R/sweep.R",184,6,0,TRUE
+"R2-F5-sweep-keeps-nothing","LDG-3434","test-selection-status-and-eligibility.R","R/sweep.R",185,3,0,TRUE
 "R2-F4-route-unnamed","LDG-3435","test-selection-status-and-eligibility.R","R/sweep-review.R",184,1,0,TRUE
 "R2-F13-partial-schema","LDG-3434","test-result-reads-and-explanations.R","R/availability-results.R",446,2,0,TRUE
 "explain-unlabelled-times","LDG-3434","test-result-reads-and-explanations.R","R/availability-results.R",446,3,0,TRUE
@@ -31,7 +31,7 @@
 "F6-reviewer-held-out-scores-replaced","LDG-3434","test-walk-forward-fold-lifecycle.R","R/walk-forward.R",306,8,0,TRUE
 "F7-plan-value-scoped","LDG-3435","test-plan-and-result-disclosure.R","R/availability-policy.R",74,2,0,TRUE
 "R2-F2-cells-unclipped","LDG-3434","test-candidate-evidence.R","R/display-text.R",352,0,1,TRUE
-"R2-F5-no-fit","LDG-3434","test-selection-status-and-eligibility.R","R/display-text.R",184,7,0,TRUE
+"R2-F5-no-fit","LDG-3434","test-selection-status-and-eligibility.R","R/display-text.R",185,4,0,TRUE
 "R2-F4-typed-ignored","LDG-3435","test-selection-status-and-eligibility.R","R/sweep-review.R",184,4,0,TRUE
 "R2-F11-groups-by-name","LDG-3435","test-candidate-evidence.R","R/display-text.R",362,1,0,TRUE
 "explain-reason-dropped-first","LDG-3434","test-result-reads-and-explanations.R","R/availability-results.R",446,2,0,TRUE
@@ -51,3 +51,9 @@
 "R2-F5-kept-not-shortened","LDG-3434","test-candidate-evidence.R","R/display-text.R",357,1,1,TRUE
 "R2-F4-records-not-kept","LDG-3435","test-selection-status-and-eligibility.R","R/sweep-review.R",184,4,0,TRUE
 "R2-F12-dangling-escape","LDG-3435","test-candidate-evidence.R","R/display-text.R",362,1,0,TRUE
+"R3-F14-factor-kept","LDG-3434","test-candidate-evidence.R","R/display-text.R",369,1,0,TRUE
+"R3-F16-instrument-dropped","LDG-3434","test-result-reads-and-explanations.R","R/availability-results.R",450,2,0,TRUE
+"R3-F16-last-column-dropped","LDG-3434","test-result-reads-and-explanations.R","R/availability-results.R",445,0,1,TRUE
+"R3-F17-metrics-first","LDG-3435","test-candidate-evidence.R","R/display-text.R",369,1,0,TRUE
+"R3-F17-prefer-ignored","LDG-3435","test-selection-status-and-eligibility.R","R/display-text.R",186,3,0,TRUE
+"R3-F17-review-prefer-ignored","LDG-3435","test-selection-status-and-eligibility.R","R/sweep-review.R",186,1,0,TRUE

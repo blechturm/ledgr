@@ -970,8 +970,8 @@ print.ledgr_sweep_results <- function(x, ...) {
   settings <- ledgr_param_columns(x$params, x$feature_params, reserved = names(x))
   for (name in names(settings)) display[[name]] <- settings[[name]]
   attr(display, "ledgr_complete_names") <- names(display)
-  # Settings, then identity, status and the standard metrics, so the
-  # metrics stay on the first screen beside the settings.
+  # Settings, then identity, status and the standard metrics; the print
+  # keeps identity, status and the lead metrics on the first screen.
   visible <- c(
     names(settings), "candidate_id", "status", "sharpe_ratio", "total_return",
     "max_drawdown", "n_trades", "candidate_row", "execution_seed"
@@ -1026,9 +1026,11 @@ print.ledgr_sweep_results <- function(x, ...) {
     footer_requires_complete = c(rep(FALSE, 7L + length(step_lines)), TRUE),
     ...,
     wrap_footer = TRUE,
-    # Identity, status and the standard metrics stay on screen; settings
-    # use the remaining width and the overflow list names the rest.
-    keep = .ledgr_sweep_print_keep
+    # Identity, status and the two lead metrics stay on screen; the first
+    # three settings come next, then the other standard metrics; the
+    # overflow list names the rest.
+    keep = .ledgr_sweep_print_keep,
+    prefer = ledgr_sweep_print_prefer(names(settings))
   )
 }
 

@@ -227,12 +227,19 @@ ledgr_wrap_text <- function(lines, prefix = "", indent = prefix, width = ledgr_d
 # Then, like the printer, columns are taken in order at their narrowest (a
 # text column down to its name, at least 5 columns), the rest move to the
 # printer's overflow list, and the room left widens the shortened columns
-# again. Columns named in `keep` are taken first, so they stay on screen;
-# the other columns before the last kept one use the remaining width.
+# again. Columns named in `keep` are taken first, so they stay on screen.
+# Columns named in `prefer` come next, in that order; the other columns
+# before the last kept or preferred one use the width left after them.
 .ledgr_cell_width <- 30L
-.ledgr_sweep_print_keep <- c("candidate_id", "status", "sharpe_ratio", "total_return", "max_drawdown", "n_trades")
+# Sweep and review prints: identity, status and the two lead metrics always;
+# then the first three settings; then the other standard metrics.
+.ledgr_sweep_print_keep <- c("candidate_id", "status", "sharpe_ratio", "total_return")
+.ledgr_sweep_print_later <- c("max_drawdown", "n_trades")
+ledgr_sweep_print_prefer <- function(settings) {
+  c(utils::head(settings, 3L), .ledgr_sweep_print_later)
+}
 
-ledgr_print_view <- function(view, keep = character(), ...) {
+ledgr_print_view <- function(view, keep = character(), ..., prefer = character()) {
   args <- list(...)
   width <- args$width
   width <- if (is.numeric(width) && length(width) == 1L && is.finite(width)) as.integer(width) else ledgr_display_width()
@@ -243,7 +250,11 @@ ledgr_print_view <- function(view, keep = character(), ...) {
   shown <- names(view)
   names(view) <- make.unique(ledgr_clip_middle(shown, cell), sep = "_")
   keep <- names(view)[shown %in% keep]
+  prefer <- setdiff(names(view)[stats::na.omit(match(prefer, shown))], keep)
   at <- seq_len(rows)
+  for (name in names(view)[vapply(view, is.factor, logical(1))]) {
+    view[[name]] <- as.character(view[[name]])
+  }
   for (name in names(view)[vapply(view, is.character, logical(1))]) {
     view[[name]][at] <- ledgr_clip_middle(view[[name]][at], cell)
   }
@@ -251,7 +262,7 @@ ledgr_print_view <- function(view, keep = character(), ...) {
   # columns; each tier then fits the display width on its own.
   tiers <- is.numeric(args$width) && length(args$width) == 1L && !is.na(args$width) &&
     args$width > ledgr_display_width()
-  if (rows > 0L && ncol(view) > 0L && !tiers) view <- ledgr_view_fit(view, keep, width, rows)
+  if (rows > 0L && ncol(view) > 0L && !tiers) view <- ledgr_view_fit(view, keep, width, rows, prefer)
   print(view, ...)
 }
 
@@ -267,22 +278,25 @@ ledgr_view_rows <- function(n_rows, n) {
 ledgr_view_column_width <- function(column, rows) {
   lines <- format(column, width = Inf, n = rows)
   lines <- lines[!startsWith(lines, "#")]
+  if (!length(lines)) return(c(Inf, Inf))
   prefix <- nchar(as.character(rows)) + 1L
   c(max(ledgr_text_width(lines)) - prefix, ledgr_text_width(trimws(lines[[1L]])))
 }
 
-ledgr_view_fit <- function(view, keep, width, rows) {
+ledgr_view_fit <- function(view, keep, width, rows, prefer = character()) {
   cols <- names(view)
-  last <- if (length(keep)) max(match(keep, cols)) else length(cols)
+  anchors <- c(keep, prefer)
+  last <- if (length(anchors)) max(match(anchors, cols)) else length(cols)
   region <- cols[seq_len(last)]
   measured <- vapply(region, function(name) ledgr_view_column_width(view[name], rows), numeric(2))
   widths <- measured[1L, ]
   chars <- vapply(view[region], is.character, logical(1))
   floors <- widths
   floors[chars] <- pmin(widths[chars], pmax(5, measured[2L, chars]))
-  others <- setdiff(region, keep)
-  # Kept columns at their narrowest, then the other columns in order at
-  # their narrowest up to the first that does not fit, as the printer does.
+  others <- c(prefer, setdiff(region, c(keep, prefer)))
+  # Kept columns at their narrowest, then the preferred and other columns in
+  # that order at their narrowest up to the first that does not fit, as the
+  # printer does.
   budget <- width - nchar(as.character(rows)) - sum(floors[keep] + 1)
   stays <- cumsum(floors[others] + 1) <= budget
   budget <- budget - sum(floors[others][stays] + 1)
@@ -294,8 +308,10 @@ ledgr_view_fit <- function(view, keep, width, rows) {
     budget <- budget - (target - floors[[name]])
     if (target < widths[[name]]) view[[name]][at] <- ledgr_view_clip(view[[name]][at], target)
   }
+  # Moved columns follow the fitted ones, ahead of the columns past the
+  # region, so the printer's overflow list starts with them.
   moved <- others[!stays]
-  view[c(setdiff(cols, moved), moved)]
+  view[c(setdiff(region, moved), moved, setdiff(cols, region))]
 }
 
 # Below seven columns there is no room for both ends of a value.

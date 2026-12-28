@@ -803,7 +803,7 @@ ledgr_run_compare(snapshot)
 #>   run_id         label final_equity total_return sharpe_ratio max_drawdown n_trades win_rate
 #>   <chr>          <chr>        <dbl> <chr>               <dbl> <chr>           <int> <chr>
 #> 1 pit-universe   <NA>          8593 -14.1%            -4.6775 -18.9%              0 <NA>
-#> 2 survi...iverse <NA>         11425 +14.3%            22.602  0.0%                1 100.0%
+#> 2 survivor-univ~ <NA>         11425 +14.3%            22.602  0.0%                1 100.0%
 #> # i 3 more variables: valuation_state <chr>, assumed_terminal_outcomes <int>,
 #> #   reproducibility_level <chr>
 #>

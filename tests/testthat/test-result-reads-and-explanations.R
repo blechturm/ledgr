@@ -210,6 +210,14 @@ test_that("the explanation print leads with outcome and reason at 80 columns, la
   four <- capture.output(print(why[c("member", "held", "feature_identity", "completion_status")]))
   expect_match(four[[2L]], "^  member +held +feature_identity +completion_status$")
   expect_length(grep("^  TRUE +FALSE +\\{feature_set_hash=.*\\} +DONE$", four), 8L)
+  instrument <- capture.output(print(why["instrument_id"]))
+  expect_identical(instrument[[2L]], "  instrument_id")
+  expect_length(which(instrument == "  AAA"), 8L)
+  long_id <- why["run_id"]
+  long_id$run_id[] <- strrep("a", 100L)
+  shown <- capture.output(print(long_id))
+  expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_length(grep("^  a+\\.\\.\\.a+$", shown), 8L)
   # At 50 columns target and position give way and the reason is shortened;
   # the outcome and the start of the reason stay on the row.
   options(width = 50)

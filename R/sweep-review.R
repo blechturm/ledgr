@@ -19,8 +19,10 @@
 #'   `issues` shows each incomplete or failed candidate's `stop_reason` and
 #'   `affected_instrument_ids`. `counts` lists attempted, done, incomplete,
 #'   and failed candidates; it is disclosure only. The print projects the top
-#'   candidates' parameters into columns, keeps candidate ID, status and the
-#'   standard metrics on screen, and shows returns and drawdowns as
+#'   candidates' parameters into columns, keeps rank, candidate ID, status,
+#'   Sharpe ratio and total return on screen, follows them with the first
+#'   three parameters, then drawdown and trade count where the width allows,
+#'   and shows returns and drawdowns as
 #'   percentages. For the first ten issue rows it shows the status, the cause
 #'   (the error class and message for a failure, the stop reason for a stop,
 #'   else the first warning) shortened to the display width, and a short
@@ -125,7 +127,9 @@ print.ledgr_sweep_review <- function(x, ...) {
   }
   cat("\n")
   cat("Top candidates:\n")
-  ledgr_print_view(ledgr_sweep_review_top_display(x), keep = c("rank", .ledgr_sweep_print_keep), ...)
+  top <- ledgr_sweep_review_top_display(x)
+  ledgr_print_view(top, keep = c("rank", .ledgr_sweep_print_keep), ...,
+                   prefer = ledgr_sweep_print_prefer(attr(top, "ledgr_setting_columns", exact = TRUE)))
   cat("\n")
   ledgr_sweep_review_print_issues(x$issues, attr(x, "ledgr_issue_settings", exact = TRUE),
                                   classed = inherits(x$ranked, "ledgr_sweep_results"))
@@ -381,6 +385,7 @@ ledgr_sweep_review_top_display <- function(x) {
   ranked <- x$ranked
   if (!is.data.frame(top)) return(top)
   rest <- as.list(top)
+  settings <- character()
   # Returns and drawdowns print as percentages, as in the sweep print.
   for (name in intersect(.ledgr_percent_metrics, names(rest))) {
     if (is.numeric(rest[[name]])) {
@@ -395,8 +400,11 @@ ledgr_sweep_review_top_display <- function(x) {
     rest <- rest[setdiff(names(rest), c("strategy_params", "feature_params"))]
     front <- intersect("rank", names(rest))
     rest <- c(rest[front], columns, rest[setdiff(names(rest), front)])
+    settings <- names(columns)
   }
-  tibble::new_tibble(rest, nrow = nrow(top))
+  out <- tibble::new_tibble(rest, nrow = nrow(top))
+  attr(out, "ledgr_setting_columns") <- settings
+  out
 }
 
 ledgr_sweep_review_top_cols <- function() {

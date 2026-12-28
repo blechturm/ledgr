@@ -91,3 +91,31 @@ replaced chunk by chunk after confirming no other line differed.
 - F11, F12, F13: reviewer diffs applied, with witnesses for an unnamed
   setting, a shortened escaped quote and the exact four-column explanation
   selection (plus the 23-name explanation schema).
+
+## Re-review 2 (third correction round, maintainer disposition 2026-12-28)
+
+Re-review 2 (`ws117a_close_rereview_2.md`) returned CHANGES_REQUIRED. The
+maintainer took the round: the orchestrator applies the reviewer's patches
+and the whole suite gates, with no further review round; F17 order chosen
+by the maintainer.
+
+- F14, F15, F16: the reviewer's patch (`proposed.patch` in the reviewer's
+  scratch area) applied as given.
+  Factor cells become text in the display copy, a column with no measured
+  body counts as too wide; the comparison, saved-sweep list and
+  degradation prints keep the plain tibble print (captures restored); a
+  selection of explanation columns keeps and shortens its last column and
+  shows an explicit instrument selection.
+- F17 (maintainer): sweep and review prints keep candidate ID, status,
+  Sharpe ratio and total return (and the review's rank); the first three
+  settings come next, then maximum drawdown and trades, each while it fits;
+  the overflow list names the rest, moved columns first. `prefer` in
+  `ledgr_print_view()` carries the order. The three-setting witness shows
+  all three settings; the 16-setting review at width 100 shows drawdown and
+  trades before a fourth setting.
+- Faults: 58 of 58 red (`fault-check.csv`); the R3 rows are new and the
+  two R2-F5 rows were rerun after their anchors moved.
+  `R3-F17-review-prefer-ignored` was green at width 80 only, so the
+  width-100 review witness was added; the recorded row is the rerun.
+- Captures: the sweep print in `vignettes/sweeps.md` (old sweep ID kept);
+  the three comparison captures as restored by the reviewer patch.

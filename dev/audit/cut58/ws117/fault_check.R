@@ -138,11 +138,11 @@ faults <- list(
   fault("R2-F2-names-unclipped", "LDG-3434", "test-candidate-evidence.R", "R/display-text.R",
         "  names(view) <- make.unique(ledgr_clip_middle(shown, cell), sep = \"_\")\n", ""),
   fault("R2-F5-no-fit", "LDG-3434", "test-selection-status-and-eligibility.R", "R/display-text.R",
-        "  if (rows > 0L && ncol(view) > 0L && !tiers) view <- ledgr_view_fit(view, keep, width, rows)\n", ""),
+        "  if (rows > 0L && ncol(view) > 0L && !tiers) view <- ledgr_view_fit(view, keep, width, rows, prefer)\n", ""),
   fault("R2-F5-kept-not-shortened", "LDG-3434", "test-candidate-evidence.R", "R/display-text.R",
         "    if (target < widths[[name]]) view[[name]][at] <- ledgr_view_clip(view[[name]][at], target)\n", ""),
   fault("R2-F5-sweep-keeps-nothing", "LDG-3434", "test-selection-status-and-eligibility.R", "R/sweep.R",
-        "    keep = .ledgr_sweep_print_keep\n", "    keep = character()\n"),
+        "    keep = .ledgr_sweep_print_keep,\n", "    keep = character(),\n"),
   fault("R2-F4-typed-ignored", "LDG-3435", "test-selection-status-and-eligibility.R", "R/sweep-review.R",
         "  has_typed <- is.list(typed) && length(typed$strategy) == length(shown)\n", "  has_typed <- FALSE\n"),
   fault("R2-F4-records-not-kept", "LDG-3435", "test-selection-status-and-eligibility.R", "R/sweep-review.R",
@@ -155,7 +155,24 @@ faults <- list(
         "        clipped <- sub(\"\\\\\\\\+$\", \"\", strtrim(inner, room))\n", "        clipped <- strtrim(inner, room)\n"),
   fault("R2-F13-partial-schema", "LDG-3434", "test-result-reads-and-explanations.R", "R/availability-results.R",
         "  full <- identical(names(x), .ledgr_run_explanation_columns)\n",
-        "  full <- all(c(\"member\", \"held\", \"feature_identity\", \"completion_status\") %in% names(x))\n")
+        "  full <- all(c(\"member\", \"held\", \"feature_identity\", \"completion_status\") %in% names(x))\n"),
+  # Close re-review 2 (ws117a_close_rereview_2.md F14, F16; F17 maintainer order).
+  fault("R3-F14-factor-kept", "LDG-3434", "test-candidate-evidence.R", "R/display-text.R",
+        "    view[[name]] <- as.character(view[[name]])\n", ""),
+  fault("R3-F16-instrument-dropped", "LDG-3434", "test-result-reads-and-explanations.R", "R/availability-results.R",
+        "  keys <- if (full) names(spec) else names(x)\n",
+        "  keys <- if (full) names(spec) else setdiff(names(x), if (length(instruments) == 1L) \"instrument_id\")\n"),
+  fault("R3-F16-last-column-dropped", "LDG-3434", "test-result-reads-and-explanations.R", "R/availability-results.R",
+        "        if (total() <= width || (!full && length(keys) == 1L)) break\n",
+        "        if (total() <= width) break\n"),
+  fault("R3-F17-metrics-first", "LDG-3435", "test-candidate-evidence.R", "R/display-text.R",
+        ".ledgr_sweep_print_keep <- c(\"candidate_id\", \"status\", \"sharpe_ratio\", \"total_return\")\n",
+        ".ledgr_sweep_print_keep <- c(\"candidate_id\", \"status\", \"sharpe_ratio\", \"total_return\", \"max_drawdown\", \"n_trades\")\n"),
+  fault("R3-F17-prefer-ignored", "LDG-3435", "test-selection-status-and-eligibility.R", "R/display-text.R",
+        "  others <- c(prefer, setdiff(region, c(keep, prefer)))\n", "  others <- setdiff(region, keep)\n"),
+  fault("R3-F17-review-prefer-ignored", "LDG-3435", "test-selection-status-and-eligibility.R", "R/sweep-review.R",
+        "prefer = ledgr_sweep_print_prefer(attr(top, \"ledgr_setting_columns\", exact = TRUE)))",
+        "prefer = character())")
 )
 
 if (length(args) >= 5L && !identical(args[[5]], "all")) {

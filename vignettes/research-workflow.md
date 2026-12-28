@@ -221,8 +221,8 @@ ledgr_run_compare(snapshot, run_ids = c("momentum_v1", "momentum_v2"))
     # A tibble: 2 x 11
       run_id      label  final_equity total_return sharpe_ratio max_drawdown n_trades win_rate
       <chr>       <chr>         <dbl> <chr>               <dbl> <chr>           <int> <chr>
-    1 momentum_v1 20-...       10432. +4.3%               1.55  -1.7%              29 55.2%
-    2 momentum_v2 20-...       10250. +2.5%               0.983 -1.9%              27 48.1%
+    1 momentum_v1 20-ba~       10432. +4.3%               1.55  -1.7%              29 55.2%
+    2 momentum_v2 20-ba~       10250. +2.5%               0.983 -1.9%              27 48.1%
     # i 3 more variables: valuation_state <chr>, assumed_terminal_outcomes <int>,
     #   reproducibility_level <chr>
 

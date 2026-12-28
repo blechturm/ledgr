@@ -170,17 +170,18 @@ test_that("sweep and review prints project parameters into columns while rows ke
   for (k in 1:2) {
     expect_match(shown[[header + 1L + k]], sprintf("%+.1f%%", 100 * review$top$total_return[[k]]), fixed = TRUE)
   }
-  # At 80 columns parameters use the width the candidate, status and metrics
-  # leave; the tibble print names the rest.
+  # At 80 columns the candidate, status and lead metrics stay, the first
+  # three settings follow as columns, then the other metrics where the width
+  # allows; the tibble print names the rest.
   wide <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(
     x = list(strategy = list(fast = 1L, slow = 2L, qty = 1), feature = list(n = 2L)),
     y = list(strategy = list(fast = 2L, slow = 3L, qty = 2), feature = list(n = 3L))))
   options(width = 80)
   printed <- capture.output(print(wide))
   expect_match(printed[[grep("candidate_id", printed)[[1L]]]],
-    "^ +fast +candidate_id +status +sharpe_ratio +total_return +max_drawdown +n_trades")
+    "^ +fast +qty +slow +candidate_id +status +sharpe_ratio +total_return")
   expect_true(any(grepl("more variables", printed, fixed = TRUE)))
-  for (key in c("qty", "slow", "n")) expect_true(any(grepl(paste0("\\b", key, " <"), printed)), label = key)
+  for (key in c("n", "n_trades")) expect_true(any(grepl(paste0("\\b", key, "\\b"), printed)), label = key)
   expect_true(all(nchar(printed[1:10], type = "width") <= 80L))
 })
 
@@ -236,8 +237,9 @@ test_that("sweep and review prints keep wide-character IDs and settings within 8
     # The row shows a shortened ID beside its status.
     expect_true(any(grepl("^1 .*\u754c\\.\\.\\.\u754c.* DONE ", shown)), label = name)
   }
-  # The shortened ID leaves room for every metric.
-  expect_true(any(grepl("candidate_id +status +sharpe_ratio +total_return +max_drawdown +n_trades$", prints$sweep)))
+  # The shortened ID leaves room for the lead metrics; the others are named.
+  expect_true(any(grepl("candidate_id +status +sharpe_ratio +total_return", prints$sweep)))
+  for (key in c("max_drawdown", "n_trades")) expect_true(any(grepl(paste0("\\b", key, "\\b"), prints$sweep)), label = key)
   # A shortened setting shows in its column where the width allows.
   short_id <- tibble::tibble(candidate_id = "a", status = "DONE", total_return = 0.1,
     params = list(list(label = wide)), feature_params = list(list()))
@@ -251,6 +253,13 @@ test_that("sweep and review prints keep wide-character IDs and settings within 8
   expect_true(all(nchar(shown, type = "width") <= 80L))
   expect_true(any(grepl("^ +rank \u754c+\\.\\.\\.\u754c+ +candidate_id", shown)))
   expect_true(any(grepl("^1 +1 +7 a +DONE ", shown)))
+  factored <- plain
+  factored$candidate_id <- factor(factored$candidate_id)
+  reviewed <- ledgr::ledgr_sweep_review(factored, rank_by = total_return)
+  shown <- capture.output(print(reviewed))
+  expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_true(any(grepl("^1 .*\u754c\\.\\.\\.\u754c.* DONE ", shown)))
+  expect_identical(reviewed$ranked$candidate_id, factored$candidate_id)
   # Values keep the full text.
   expect_identical(sweep$candidate_id, wide)
   expect_identical(sweep$params[[1L]]$label, wide)

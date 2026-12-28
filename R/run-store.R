@@ -514,7 +514,8 @@ ledgr_print_curated_tibble <- function(title,
                                        ...,
                                        wrap_footer = FALSE,
                                        lead = character(),
-                                       keep = character()) {
+                                       keep = character(),
+                                       prefer = character()) {
   complete_names <- attr(x, "ledgr_complete_names", exact = TRUE)
   complete <- !is.null(complete_names) && identical(names(x), complete_names)
   view <- if (complete) {
@@ -536,7 +537,7 @@ ledgr_print_curated_tibble <- function(title,
   cat(title, "\n", sep = "")
   # Lead lines come before the rows, so they stay on the first screen.
   if (length(lead)) cat(ledgr_wrap_text(lead, prefix = "# i ", indent = "#   "), sep = "\n")
-  ledgr_print_view(view, keep = keep, ...)
+  if (length(keep)) ledgr_print_view(view, keep = keep, ..., prefer = prefer) else print(view, ...)
   cat("\n")
   if (isTRUE(wrap_footer)) {
     cat(ledgr_wrap_text(footer, prefix = "# i ", indent = "#   "), sep = "\n")

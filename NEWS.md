@@ -79,10 +79,11 @@
   records. Returns and drawdowns print as percentages in the review,
   walk-forward and promotion prints, as in the sweep print.
 - Sweep, reopened-sweep and review prints show one column per strategy and
-  feature parameter instead of one compact string. Candidate ID, status and
-  the standard metrics stay on screen; parameter columns use the remaining
-  width and the column overflow list names the rest. Table prints shorten
-  text cells by display width, so wide characters stay within the width.
+  feature parameter instead of one compact string. Candidate ID, status,
+  Sharpe ratio and total return stay on screen; the first three parameters
+  follow as columns, then drawdown and trade count where the width allows,
+  and the column overflow list names the rest. These prints shorten text
+  cells by display width, so wide characters stay within the width.
   Sweep rows and the review's `top` and `issues` tables are unchanged. The
   walk-forward grid, promotion context and candidate prints share one
   compact settings text that quotes strings once and shows dates as dates.

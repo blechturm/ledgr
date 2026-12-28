@@ -185,7 +185,7 @@ test_that("the issue print previews a row's typed settings within the width whil
     "Full settings: the params and feature_params columns of the reviewed table.", fixed = TRUE)
 })
 
-test_that("a sweep with sixteen parameters keeps candidate, status and metrics on its first 20 lines at 80 columns", {
+test_that("a sweep with sixteen parameters keeps candidate, status, lead metrics and three settings on its first 20 lines at 80 columns", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12, 13))),
     db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
@@ -198,14 +198,21 @@ test_that("a sweep with sixteen parameters keeps candidate, status and metrics o
   first <- utils::head(capture.output(print(sweep)), 20L)
   expect_true(all(nchar(first, type = "width") <= 80L))
   header <- grep("candidate_id", first)[[1L]]
-  expect_match(first[[header]], "candidate_id +status +sharpe_ratio +total_return +max_drawdown +n_trades")
+  expect_match(first[[header]], "knob01 +knob02 +knob03 +candidate_id +status +sharpe_ratio +total_return")
   expect_match(first[[header + 2L]], " one +DONE ")
-  # Each parameter shows as a column or is named by the overflow list.
-  for (key in c("qty", names(knobs))) expect_true(any(grepl(paste0("\\b", key, "\\b"), first)), label = key)
+  # Each parameter and metric shows as a column or is named by the overflow list.
+  for (key in c("qty", names(knobs), "max_drawdown", "n_trades")) {
+    expect_true(any(grepl(paste0("\\b", key, "\\b"), first)), label = key)
+  }
   shown <- utils::head(capture.output(print(ledgr::ledgr_sweep_review(sweep, rank_by = -sharpe_ratio))), 20L)
   expect_true(all(nchar(shown, type = "width") <= 80L))
   expect_match(shown[[grep("candidate_id", shown)[[1L]]]],
-    "candidate_id +status +total_return +sharpe_ratio +max_drawdown +n_trades")
+    "rank +knob01 +knob02 +knob03 +candidate_id +status +total_return +sharpe_ratio")
+  # With more room the other metrics come before a fourth setting.
+  withr::local_options(width = 100)
+  shown <- capture.output(print(ledgr::ledgr_sweep_review(sweep, rank_by = -sharpe_ratio)))
+  expect_match(shown[[grep("candidate_id", shown)[[1L]]]],
+    "rank +knob01 +knob02 +knob03 +candidate_id +status +total_return +sharpe_ratio +max_drawdown +n_trades")
 })
 
 test_that("a crowded sweep shows settings, metrics, row order and the issue pointer in its first 20 lines", {
@@ -228,11 +235,11 @@ test_that("a crowded sweep shows settings, metrics, row order and the issue poin
   expect_true("# i 18 candidates attempted: 18 done, 0 incomplete, 0 failed." %in% first)
   expect_true("# i Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues." %in% first)
   expect_true(any(startsWith(first, "# i Rows are printed in their current table order")))
-  # The metrics stay beside the candidate; settings take the remaining width
-  # and the overflow list names the others.
-  expect_true(any(grepl("^ +noop +candidate_id +status +sharpe_ratio +total_return +max_drawdown +n_trades", first)))
+  # The candidate, status and lead metrics stay beside the first three
+  # settings; the overflow list names the others.
+  expect_true(any(grepl("^ +noop +qty +slot +candidate_id +status +sharpe_ratio +total_return", first)))
   everything <- capture.output(print(sweep))
-  for (key in c("qty", "slot", "warn")) expect_true(any(grepl(paste0("\\b", key, " <"), everything)), label = key)
+  for (key in c("warn", "n_trades")) expect_true(any(grepl(paste0("\\b", key, "\\b"), everything)), label = key)
 })
 
 test_that("walk-forward training ranks only DONE candidates and score rows carry the full completion block", {

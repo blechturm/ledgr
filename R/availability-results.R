@@ -938,12 +938,12 @@ print.ledgr_run_explanation <- function(x, ...) {
   # shows every selected column in its own order, list columns (such as
   # feature_identity) as compact record text.
   full <- identical(names(x), .ledgr_run_explanation_columns)
-  keys <- if (full) intersect(names(spec), names(x)) else setdiff(names(x), if (length(instruments) == 1L) "instrument_id")
+  keys <- if (full) names(spec) else names(x)
   if (full && length(instruments) > 1L) keys <- c("instrument_id", keys)
   labels <- ifelse(keys %in% names(spec), spec[keys], keys)
   names(labels) <- keys
   head_line <- sprintf("Decision explanation | %s%d decision%s | %d columns",
-                       if (length(instruments) == 1L) paste0(instruments, " | ") else "",
+                       if (full && length(instruments) == 1L) paste0(instruments, " | ") else "",
                        nrow(x), if (nrow(x) == 1L) "" else "s", ncol(x))
   cat(ledgr_clip_text(head_line, width), "\n", sep = "")
   shown <- seq_len(min(8L, nrow(x)))
@@ -995,7 +995,7 @@ print.ledgr_run_explanation <- function(x, ...) {
     dropped <- character()
     drop <- function(candidates) {
       for (k in rev(intersect(keys, candidates))) {
-        if (total() <= width) break
+        if (total() <= width || (!full && length(keys) == 1L)) break
         dropped <<- c(labels[[k]], dropped)
         keys <<- setdiff(keys, k)
         widths <<- widths[keys]
@@ -1007,6 +1007,10 @@ print.ledgr_run_explanation <- function(x, ...) {
       cells$execution_reason <- ledgr_clip_text(cells$execution_reason, widths[["execution_reason"]])
     }
     drop(setdiff(keys, protected))
+    if (!full && length(keys) == 1L && total() > width) {
+      widths[] <- width - 2L
+      cells[[keys]] <- ledgr_clip_middle(cells[[keys]], widths[[1L]])
+    }
     row_text <- function(values) {
       parts <- vapply(keys, function(k) {
         if (k %in% numeric_cols) ledgr_pad_left(values[[k]], widths[[k]]) else ledgr_pad_text(values[[k]], widths[[k]])
