@@ -30,7 +30,7 @@ integration.
    previously unknown defect. No evidence or result is changed.
 2. **The private Sharadar adapter's production entry point fails on the
    Cut 58 baseline** (`new` for the adapter, from accepted core direction).
-   Cut 58's snapshot rule 6 (WS111, `e8287b3b`) removed the `provenance`
+   Cut 57's snapshot rule 6 (WS111, `e8287b3b`) removed the `provenance`
    input from the public fact constructors, so the call stops with base R
    `unused argument (provenance = lineage)`. NEWS 0.3.0 introduces
    `source_metadata` but does not name the removed argument. A scratch copy

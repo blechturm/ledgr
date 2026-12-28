@@ -1,0 +1,194 @@
+---
+title: "Core Boundary And Companion Packages"
+---
+
+**Status:** Draft maintainer-manual article for the WS11b C10 decision,
+accepted 2026-12-28.
+
+**Authority:** This article explains the decision and does not bind. The
+requirements are in the
+[core-boundary decision](../rfc/rfc_core_boundary_v0_3_0_maintainer_decisions.md),
+and current behaviour is in the [contracts](../contracts.md). Where this
+article and the decision differ, the decision governs.
+
+This article explains why ledgr core is drawn where it is, what was
+rejected, and what the line costs to maintain. It creates no contract,
+public API or implementation scope.
+
+## The Short Version
+
+Core keeps everything that carries evidence: sealing, point-in-time
+eligibility, the single fold, accounting, reconstruction, run, sweep and
+walk-forward evidence, evidence-bearing selection, the first-screen
+disclosures and the certified indicator integrations. Vendor mappings,
+model frameworks and specialised presentation live in companions. A
+companion uses only ledgr's public functions and documented values, and
+core never depends on one.
+
+The measurement found no case for a thinner core. Ordinary calculations
+already work through public seams. A custom indicator reproduced TTR's SMA
+exactly, and charts can be drawn from public tables. The functions that
+stay in core are the ones whose value is the evidence they carry, not
+their arithmetic.
+
+## Forces
+
+- **One evidence chain.** A researcher needs sealing, eligibility,
+  execution, accounting, reconstruction and selection to hold together. A
+  diagnostic used as selection evidence needs the candidate IDs and their
+  order, completion, retention, the aligned panel hash and the promotion
+  checks. Splitting these across packages would duplicate the conformance
+  work and weaken the chain.
+- **Independent schedules.** Vendor, framework and presentation work
+  changes on its own schedule. It brings licences, credentials and
+  dependencies that core must not carry.
+- **Pre-CRAN breakage.** ledgr has no backward compatibility before CRAN.
+  Public breaking changes already broke both private adapters. The
+  Sharadar adapter stopped on a removed fact-constructor argument that
+  NEWS did not name. The crypto replay stopped on two retired readers that
+  NEWS did name.
+- **One maintainer.** Every package boundary costs releases, CI,
+  documentation and version coordination, and one person pays for all of
+  them.
+
+## What The Measurements Showed
+
+The WS11b audit measured the Cut 58 baseline (`4bbd890d`, product
+`e062efe0`). Counts are source-span lines of top-level functions.
+
+| Candidate split | Observation | Placement |
+| --- | --- | --- |
+| Indicator adapters | TTR bridge 888 lines, catalogue and warm-up 166, 45 catalogue rows behind three public names; 19 adapter test blocks; about 680 lines of reference and guide. A public custom definition reproduced every sampled TTR SMA value and the gap restart. | Core, with optional dependencies |
+| Validation and diagnostics | Diagnostics 1,168 lines, objectives and filters 1,602, retained sweep evidence 1,194. `pbo::pbo()` equals `ledgr_pbo()` on the same panel and metric. | Core |
+| Reporting | Text presentation 2,280 lines, plot 38. The plot reads the same equity table that `ledgr_results(bt, "equity")` returns. | Core prints and one plot; custom charts on public tables |
+| Sharadar | Zero provider lines in core. The production build closure calls six exported functions and no internals. | Private adapter |
+| `ledgr.crypto2` | Zero provider lines in core. The replay runs on public fact constructors, calendars, metric context and quantity steps. | Separate public project |
+| `ledgr.ml` | Zero learner lines in core. Current history, feature and walk-forward readers serve exploration; panels, labels and split membership wait for their RFCs. | Private incubation from v0.3.4 |
+
+Core keeps 184 exports. Shared responsibility areas run about 3,500 to
+5,500 lines each: canonical inputs and sealing, causal history, feature
+rules, walk-forward.
+
+## Indicators: What A Custom Definition Already Gets
+
+The indicator case was the mandatory case study. Most of the guarantees a
+backend needs are shared with custom definitions:
+
+- **Parameter binding.** A custom `ledgr_indicator()` receives its own
+  `params` record in `fn` and `series_fn`. A `function(params)` feature
+  factory builds concrete definitions per candidate, so custom definitions
+  sweep like any other.
+- **Segment dispatch.** Every definition, certified or custom, is
+  calculated on the same segments and windows. The same input carry,
+  restart, readiness, missingness and validity rules apply. Run, sweep,
+  precompute and pulse inspection use the same calculation.
+
+What a public definition cannot claim is **certification and provider
+attestation**. Certification matches a definition against the package's
+own adapter list by fingerprint. The adapter then calculates the
+definition with its own segment code, which shares one raw provider call
+across compatible outputs. Attestation records the provider version
+against the definition IDs, so a reopened run can show
+`provider_attested = TRUE`. The case study's two receipts show the
+difference: the same feature ID and provider version, recorded once as
+`verified_adapter` and attested, and once as `custom` and author-claimed.
+
+One narrower convenience also stays package-owned: `ledgr_param()`
+placeholders work only in package constructors. A custom definition that
+needs a varying setting uses a feature factory instead.
+
+So an indicator companion built on public calls could offer everything
+except certification, attestation and the shared raw call. Moving TTR out
+would need a public certification and attestation seam first.
+
+Talib costs remain estimates. A talib-only environment adds a third
+backend-availability configuration, and a combined environment adds a
+fourth. Code size, test count and CI time are unmeasured.
+
+Catalogue-only edits invalidate prepared payloads through the shared
+engine binding. The cost is one full rebuild of each payload. This is
+deliberately conservative. A narrower binding is v0.3.1 work if a
+representative workload shows the rebuild matters.
+
+## Validation: Evidence, Not Arithmetic
+
+PBO arithmetic could be delegated, and the two implementations agree.
+Delegating it would not move the evidence. Native diagnostics carry
+verified panel identity, members and splits. Objective filtering checks
+that evidence against the actual sweep's panel.
+
+The typed, hashed hand-off into business objectives is DSR and MinTRL.
+Neither PBO implementation can be supplied to the threshold criterion.
+Keep that distinction when someone proposes moving validation out.
+
+A compact promotion audit records neither the analyst's ranking
+expression nor the objective hash. That is a selection-provenance
+question for M1, not a boundary question.
+
+## Rejected Alternatives
+
+| Alternative | Why it was rejected |
+| --- | --- |
+| Move validation diagnostics and objectives to a companion | They bind candidate order, completion, retention, panel hash and promotion. A companion would need an independent evidence interface and duplicate conformance tests. General statistical arithmetic over public tables already works without one. |
+| Move TTR (and future talib) into an indicator companion | It would lose certification, provider attestation and the shared raw call, and its constructors would lose `ledgr_param()` placeholders. Ordinary external definitions already cover what a companion could offer without internals. |
+| Move prints, summary and plot into a reporting package | First-screen disclosures carry correctness obligations: status, refusals and assumptions. Moving them costs discoverability and repeats disclosure tests. Custom charts already work on public tables. |
+| Publish the Sharadar adapter now | Contrary to the accepted direction, private through v0.3.0. Licence and provider policy belong to the adapter. Reassess after release. |
+| Restore a general ADR process for C10 | The [ADR README](../adr/README.md) winds the pattern down. Decisions go into contracts, manual articles and RFC records. |
+
+## Maintenance Consequences
+
+- Core carries the larger surface and its CI matrix. Adding talib adds
+  backend configurations to CI.
+- Companions carry their own release, CI and documentation cost. They
+  must track pre-CRAN breaking changes, so they test against an installed
+  ledgr and state the versions they tested. A minimum version alone hides
+  pre-CRAN breakage.
+- NEWS discipline becomes a core obligation. The release playbook's
+  release-notes guidance holds the standing rule (P4).
+- The closed `source_metadata` vocabulary is the one place where one
+  vendor's lineage shapes a core schema. A second provider either fits
+  those names or uses `source` and `source_text`. Test it against a second
+  provider before widening it.
+- Export tiering (C9) and pre-CRAN retirements remain separate decisions.
+
+## Maintainer Checklist
+
+Before changing code near the boundary:
+
+- Does the change move evidence (identity, completion, panel hashes,
+  provider receipts) out of the path that verifies it? If so, it crosses
+  the line.
+- Does a companion reach an internal? Treat that as evidence about the
+  public seam. It does not by itself require a new export.
+- Does a public change remove or rename a function, argument, class or
+  condition, or break a documented result shape? Name it in NEWS with the
+  replacement or migration direction.
+- Does a new provider need a new `source_metadata` field? Check whether a
+  second provider needs it too.
+- Does a proposed indicator companion need certification or attestation?
+  Then it needs a public certification seam first, through an RFC.
+
+## Implementation Trace
+
+| Concern | Code |
+| --- | --- |
+| Adapter list | `R/feature-adapters.R`: `ledgr_feature_adapters()` (built-ins, then TTR) |
+| Certification and dispatch | `R/history-features.R`: `ledgr_feature_certify()`, `ledgr_history_feature_segment()`, `ledgr_history_feature_segment_general()`, `ledgr_history_compute_feature_series()` |
+| Parameter placeholders | `R/feature-parameters.R`: `ledgr_param_constructor_registry()`, `ledgr_resolve_feature_declaration()` |
+| Custom definitions and factories | `R/indicator.R`: `ledgr_indicator()`; `R/experiment.R`: `ledgr_experiment_materialize_feature_result()` |
+| TTR adapter and attestation | `R/indicator-ttr.R`: `ledgr_feature_adapter_ttr()`, `ledgr_feature_adapter_ttr_candidates()`, `ledgr_ttr_attests_provider()`; `R/strategy-provenance.R`: `ledgr_dependency_versions()` |
+| Preparation receipt | `R/run-preparation.R`: `ledgr_run_preparation()` |
+| Validation evidence | `R/validation-pbo.R`, `R/validation-dsr.R`, `R/sweep-retention.R`, `R/sweep-filter.R` |
+| Canonical input seam | `R/availability-facts.R`, `R/snapshot_adapters.R`, `R/snapshot-native.R` |
+
+## Source Links
+
+- `../rfc/rfc_core_boundary_v0_3_0_maintainer_decisions.md` (operative)
+- `../ledgr_roadmap.md#companion-boundary`
+- `../rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md#c10-indicators`
+- `../release_ci_playbook.md#github-release-entry`
+- `dev/audit/ws11b/c10_decision_proposal.md`, `challenge_review.md`,
+  `challenge_disposition.md`
+- `dev/audit/ws11b/boundary/README.md`, `boundary/coupling.md`,
+  `surfaces/README.md`
+- `features.qmd`, `snapshots_data.qmd`
