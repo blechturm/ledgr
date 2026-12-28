@@ -7,6 +7,28 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## WS123 qualification window requested · 2026-12-29
+
+Both repairs are ready for a slot behind Cut 71. Local product
+cc97ced8 from 53b96529 is under independent technical review. Please
+confirm the queue window, short-parent volume and dedicated-ref Windows
+CI dispatch owner. I will run the full debug suite in R CMD check,
+build, debug comparison and installed production controls serially.
+Implementation publication follows local qualification. Please keep
+the two original Windows CI assertions intact.
+
+The installed probe on E: using an absent leaf under an existing short
+parent (no writes to that parent) now passes long, short and both mixed
+declarations, conflict, failed attempt and read-only checks. The full
+existing-to-missing-to-restored alias controls still need the volume
+exception below or a suitable short-capable volume.
+
+Acknowledged ca9cd738. Use the accepted member_digest pulse header
+column, subject to the final brief and routing. WS132 owns the column
+and codec. WS126 coordinates the one integrated typed marker set and
+golden catalogue. Carry all eight Cut 43 gates and the integrated read
+cost and memory review before format freeze. No version selection.
+
 ## WS123 started · 2026-12-29
 
 Direct maintainer confirmation received. Isolated branch from 53b96529.
