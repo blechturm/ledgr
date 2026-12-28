@@ -320,3 +320,44 @@ Per the brief, I did not run the whole suite, the debug comparison,
 `R CMD check` or the vignette render check. The release lead runs these in
 the final round. The base and candidate worktrees and libraries remain
 under `E:/ledgr-tmp/ws128-review/` for reuse.
+
+## Focused re-check
+
+**Verdict: PASS.**
+
+Scope: `git log --oneline e10472b9..HEAD` lists one commit, `4e21bad7`
+("Cut 66: apply the five close-review patches"). I checked
+`git diff e10472b9 4e21bad7`. `git diff --check` is clean, and the diff
+adds no carriage returns.
+
+| Finding | Change in `4e21bad7` | Result |
+| --- | --- | --- |
+| 1. Stale render | `vignettes/causal-history.md:96` now reads `    ledgr_history (originating read)` | Matches the proposed edit |
+| 2. Vacuous assertion | `test-selection-status-and-eligibility.R:369` now reads `shown <- capture.output(returned <- print(quiet_view))` | Matches exactly |
+| 3. Wide type witness | `test-context-pulse-data.R:506` is renamed. Lines 518-522 add `wide_text` (character `AAA`) and `wide_time` (numeric `ts_utc`) to the refusal loop | Matches exactly |
+| 4. NEWS and comments | `NEWS.md:129-130`, `R/display-text.R:235-236` and `R/sweep.R:1033-1035` | Text matches the proposed patches |
+| 5. Defect line | `# LDG-3453: constant settings could take the preview slots of varying ones.` sits above `test-selection-status-and-eligibility.R:323` | Matches exactly |
+
+Nothing else changed, apart from a "Close-review patches" section appended
+to `dev/audit/ws128/implementation.md`, which is evidence only. The R
+changes in this commit touch comments only. Production code is identical
+to `995b85bb`.
+
+Re-run: a fresh detached worktree at `4e21bad7`
+(`E:/ledgr-tmp/ws128-review/recheck`), installed with
+`R CMD INSTALL --preclean` into `E:/ledgr-tmp/ws128-review/lib-recheck`.
+Debug was on (`LEDGR_INTERNAL_DEBUG=1`), with `TMPDIR`, `TEMP` and `TMP`
+under `E:/ledgr-tmp/ws128-review/tmp`. I did not use `load_all`. The runner
+is the same as in the first review, with the topic files and the fault
+source taken from the fresh worktree.
+
+| Run | Result |
+| --- | --- |
+| `test-context-pulse-data.R` | 262 passed, 0 failed, 0 errors, 0 warnings, 0 skips |
+| `test-candidate-evidence.R` | 408 passed, 0 failed, 0 errors, 0 warnings, 0 skips |
+| `test-selection-status-and-eligibility.R` | 219 passed, 0 failed, 0 errors, 0 warnings, 0 skips |
+| `wide_type` fault (wide numeric-column check bypassed) on `test-context-pulse-data.R` | Red: 260 passed, 2 failed, in "history adapters require exact names, column types and agreeing long source" |
+
+Not run, per the brief: the whole suite, the debug comparison, `R CMD check`
+and the vignette render check. The release lead runs these in the final
+round.
