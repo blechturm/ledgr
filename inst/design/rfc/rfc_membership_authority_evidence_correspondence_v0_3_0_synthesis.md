@@ -65,7 +65,7 @@ IDs using connection defaults. The seal already reads back stored rows.
 [R/availability-facts.R:1054](../../../R/availability-facts.R#L1054) ·
 [R/availability-facts.R:1167](../../../R/availability-facts.R#L1167) ·
 [R/availability-facts.R:1253](../../../R/availability-facts.R#L1253) ·
-[R/availability-provider.R:68](../../../R/availability-provider.R#L68) ·
+[R/availability-provider.R:79](../../../R/availability-provider.R#L79) ·
 [R/availability-provider-prepared.R:59](../../../R/availability-provider-prepared.R#L59) ·
 [R/availability-provider-prepared.R:75](../../../R/availability-provider-prepared.R#L75) ·
 [R/availability-persistence.R:243](../../../R/availability-persistence.R#L243) ·
@@ -138,7 +138,7 @@ no trace, including a sweep candidate, incurs no digest capture or writes.
   statement, without an extra commit-time validation query. Today the
   validator checks extent, stored order and finite closes, which can all
   agree on an equal-width substitute.
-  [R/diagnostic-decoder.R:274](../../../R/diagnostic-decoder.R#L274) ·
+  [R/diagnostic-decoder.R:280](../../../R/diagnostic-decoder.R#L280) ·
   [R/diagnostic-decoder.R:470](../../../R/diagnostic-decoder.R#L470)
 - **SQL reads.** Verify the very `hx`, `dict` and suffix the reconstructing
   statement uses. Full and instrument-selective history verify the full
@@ -177,7 +177,7 @@ no trace, including a sweep candidate, incurs no digest capture or writes.
   opening/P1/prior-P4 positions. Preserve anchor completeness and ledger
   replay checks. At fixed headers the entire configured order is the prefix.
   With held-only headers the suffix accounts for all `cells`.
-  [R/diagnostic-decoder.R:202](../../../R/diagnostic-decoder.R#L202) ·
+  [R/diagnostic-decoder.R:203](../../../R/diagnostic-decoder.R#L203) ·
   [R/diagnostic-decoder.R:286](../../../R/diagnostic-decoder.R#L286) ·
   [R/diagnostic-decoder.R:421](../../../R/diagnostic-decoder.R#L421) ·
   [R/availability-results.R:385](../../../R/availability-results.R#L385)
@@ -238,9 +238,11 @@ under `nocase`, emitted `BBB, AAA` after a decode-only ordinal reversal and
 returned empty for the affected selective point. The installed control
 recovered a committed DONE run with zero strategy calls. This exercised the
 published stand-in and the installed product, before integration of the new
-writer, R projection and recovery checks. Earlier executed evidence covers
-the per-header candidate and shows a guard in a filter being elided on an
-empty result, with an independent UNION branch still refusing.
+writer, R projection and recovery checks. Seed v2 exercised the per-header
+candidate with full and last-header point comparisons and damaged digests.
+The filter guard was elided and the independent UNION branch still refused
+in a scratch statement. Witness 2 owes selective and empty-selective read
+evidence for the column.
 [Response evidence](../../../dev/spikes/membership_axis/response/probe_findings.md) ·
 [Seed v2 comparison](https://github.com/blechturm/ledgr/blob/f357e3ad/dev/spikes/membership_axis/observations/commitment_4bbd890d_duckdb2.0.1.csv)
 
@@ -250,10 +252,11 @@ empty result, with an independent UNION branch still refusing.
   pair. Boundary binding detects a deletion or move at an affected point
   even when the surviving row's members still agree. This is a sound
   layout. It buys fewer persisted rows and cheaper commitment read-back
-  on stable runs. Seed v2 measured about 21–24 ms versus 57–79 ms for
-  reading back the commitment at a million headers, with about 1.75 MiB
-  of additional column storage in its compressed fixture. At rapid change
-  the relation approaches one row per header. It adds a membership append,
+  on stable runs. At a million headers, seed v2 recorded 20.93 ms for the
+  epoch relation and 57.18 ms for the column on DuckDB 2.0.1, and 21.79 ms
+  and 55.89 ms respectively on 2.0.0. The column used about 1.75 MiB of
+  additional storage in its compressed fixture. At rapid change the
+  relation approaches one row per header. It adds a membership append,
   an as-of association and successor check, and attempt cleanup. Fixed
   universes save the relation but need configured-order verification. The
   column keeps one uniform proof and has fewer proof-bearing associations
@@ -261,7 +264,9 @@ empty result, with an independent UNION branch still refusing.
   and the seed v1 member-count column. The uniform digest rule covers fixed
   headers, and the certified width and verified dictionary give the counts
   needed for suffix validation.
-  [Seed v2 §6](https://github.com/blechturm/ledgr/blob/f357e3ad/inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_seed_v2.md#6-what-each-representation-costs)
+  [Seed v2 §6](https://github.com/blechturm/ledgr/blob/f357e3ad/inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_seed_v2.md#6-what-each-representation-costs) ·
+  [2.0.1 CSV](https://github.com/blechturm/ledgr/blob/f357e3ad/dev/spikes/membership_axis/observations/commitment_cost_duckdb2.0.1.csv) ·
+  [2.0.0 CSV](https://github.com/blechturm/ledgr/blob/f357e3ad/dev/spikes/membership_axis/observations/commitment_cost_duckdb2.0.0.csv)
 - **Incremental publication.** WS3's instrumented warm durable books paid
   18 DBI appends, 219 ms at 12 × 90 and 248 ms at 100 × 756, with many
   small writes. The seed v2 warm membership books took 0.64–0.72 s and
@@ -291,11 +296,12 @@ empty result, with an independent UNION branch still refusing.
   input with the column. At 3,000 × 2,500 the exploratory SQL list check
   took 0.753 s and peaked at 912.5 MiB, versus roughly 0.02 s and 405 MiB
   for the sum and 0.006 s and 384 MiB for counts. This synthetic peak is
-  measured for the process and cannot be added to Cut 43's figures. The
-  gap is material and warrants a cut gate. Bound framed-byte aggregation
-  across used dictionaries, reduce each to a digest and avoid a
-  pulse-by-member proof relation. Neither digest nor storage layout
-  licenses an unbounded sort or aggregation at release scale.
+  measured for the process and cannot be added to Cut 43's figures.
+  Qualify the list check against the retained Cut 43 limits (§5.4).
+  Bound framed-byte aggregation across used dictionaries, reduce each
+  to a digest and avoid a pulse-by-member proof relation. Neither digest
+  nor storage layout licenses an unbounded sort or aggregation at
+  release scale.
   [Cost CSV](https://github.com/blechturm/ledgr/blob/f357e3ad/dev/spikes/membership_axis/observations/commitment_cost_duckdb2.0.1.csv) ·
   [Cut 43 gates](../../../dev/bench/timing/protocols/cut43-diagnostic-records-1/protocol.md#gates)
 - **Commit-only, width-only, and session settings alone.** Reject each as
@@ -355,9 +361,9 @@ empty result, with an independent UNION branch still refusing.
    wide lists and held nonmembers. Record actual append and validation query
    counts, terminal publication, storage bytes, validation time and peak,
    and first/repeated full, selective and point reads. Exercise DuckDB 2.0.0
-   and the qualification engine. Retain the applicable Cut 43 limits,
-   including 0.75 s for unscheduled commit and first full validation and
-   1,536 MiB for the cold full validation peak on the registered cells.
+   and the qualification engine. Retain all eight Cut 43 gates on their
+   registered cells, including 0.75 s for unscheduled commit and first
+   full validation and 1,536 MiB for the cold full validation peak.
    Qualification must demonstrate the plan. If the framed codec cannot
    meet those bounds, return the measured result to the maintainer before
    freezing the version. An alternate digest requires a new disposition.
@@ -366,7 +372,7 @@ At Cut 64 review confirm the predecessor schema, final fingerprint,
 independent WS132 workstream review and coordinated fixtures. The route and
 ordering become operative in `tickets.yml` when the cut is registered.
 
-## 6. Maintainer dispositions and future obligations
+## 6. Maintainer dispositions
 
 - Accept or return the proposed combination. It declines the response's
   epoch relation and the seed's weighted-sum digest while adopting the
@@ -382,5 +388,18 @@ ordering become operative in `tickets.yml` when the cut is registered.
   record pending MA1 and MA2–MA4 obligations in the RFC pipeline and decision
   register, then route them to Cut 69 and Cut 64 respectively. Keep the
   caller-settings work in investigation B and apply both workstreams before
-  qualification. A future vendor-priority feature would need separate
-  authority and a Type 2 RFC if requested.
+  qualification.
+- **Maintainer question (FR3)** — Until commit verification lands in
+  Cut 64 / WS132, the equal-width write path stays open unless Cut 69
+  retains LDG-3457 as an interim commit-time comparison.
+
+## 7. Future obligations recorded
+
+A future vendor-priority feature would need separate authority and a
+Type 2 RFC if requested.
+
+## Revision note
+
+**2026-12-29.** Applied FR1, FR2, FR4, FR5 and FR6 in place after the
+Type 1 final review. Recorded FR3 as a maintainer question.
+[Final review](rfc_membership_authority_evidence_correspondence_v0_3_0_final_review.md)
