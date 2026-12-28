@@ -703,13 +703,12 @@ test_that("a many-fold session print states status, criterion, counts and warnin
   expect_true(any(grepl("界\\.\\.\\.界", shown)))
 })
 
-test_that("an incomplete test run marks fold and session PARTIAL, ends the carry chain and withholds rate metrics", {
-  # One AAA is bought on day 4 at 14 and carried; AAA is delisted on day 8
-  # under a refuse policy, so the second test window stops after day 7.
+# One AAA is bought on day 4 at 14 and carried; AAA is delisted on day 8
+# under a refuse policy, so the second test window stops after day 7.
+terminal_settlement_book <- function() {
   snapshot <- availability_snapshot(list(AAA = c(10:17, rep(NA_real_, 4)), CLOCK = rep(1, 12)),
     families = list(availability_terminal("AAA", day = 8L, label = "delisted")),
     venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
-  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
     targets <- ctx$hold()
     if (ctx$ts_utc < "2020-01-08") targets[["AAA"]] <- 1
@@ -718,6 +717,15 @@ test_that("an incomplete test run marks fold and session PARTIAL, ends the carry
   corporate_action_policy = ledgr::ledgr_corporate_actions(
     held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-12T23:59:59Z", train_window = "3 days", test_window = "3 days")
+  list(snapshot = snapshot, exp = exp, folds = folds)
+}
+
+test_that("an incomplete test run marks fold and session PARTIAL, ends the carry chain and withholds rate metrics", {
+  book <- terminal_settlement_book()
+  snapshot <- book$snapshot
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- book$exp
+  folds <- book$folds
   expect_length(folds, 3L)
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
   on.exit(lapply(wf$test_runs, close), add = TRUE)
@@ -740,6 +748,9 @@ test_that("an incomplete test run marks fold and session PARTIAL, ends the carry
   expect_identical(c(picked$fold_status, picked$test_status, picked$test_score_state),
                    c("PARTIAL", "INCOMPLETE", "withheld"))
   expect_identical(picked$test_score, NA_real_)
+  # Genuine withholding: no scoring error is recorded.
+  expect_true(all(is.na(test$error_class) & is.na(test$error_msg)))
+  expect_true("# Test scores: 1 observed, 1 withheld." %in% capture.output(print(wf$candidate_comparison)))
   text <- paste(capture.output(print(wf)), collapse = "\n")
   expect_match(text, "Status: PARTIAL", fixed = TRUE)
   expect_match(text, "2 test runs attempted: 1 done, 1 incomplete, 0 failed.", fixed = TRUE)
@@ -769,6 +780,44 @@ test_that("an incomplete test run marks fold and session PARTIAL, ends the carry
     "snapshot_hash = 'other' WHERE run_id = ?"), params = list(id))
   expect_error(ledgr::ledgr_walk_forward_scores(snapshot, wf$session_id), class = "ledgr_run_snapshot_mismatch")
   expect_error(ledgr::ledgr_walk_forward_folds(snapshot, wf$session_id), class = "ledgr_run_snapshot_mismatch")
+})
+
+test_that("a recorded held-out scoring error is a failed score, never withheld, live and reopened", {
+  book <- terminal_settlement_book()
+  snapshot <- book$snapshot
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  # Metric production fails after the terminal check of the incomplete test
+  # run; status, metrics and selection stay as the producer records them.
+  terminal <- ledgr:::ledgr_backtest_terminal_evidence
+  compute <- ledgr:::ledgr_compute_metrics
+  wf <- local({
+    local_mocked_bindings(ledgr_compute_metrics = function(bt, ...) {
+      if (identical(terminal(bt)$status, "INCOMPLETE")) {
+        rlang::abort("planted metric production failure", class = "planted_score_error")
+      }
+      compute(bt, ...)
+    }, .package = "ledgr")
+    ledgr::ledgr_walk_forward(book$exp, data.frame(row.names = 1), book$folds,
+      ledgr::ledgr_rule_argmax("annualized_return"))
+  })
+  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  expect_identical(wf$status, "PARTIAL")
+  expect_identical(wf$folds$status, c("DONE", "PARTIAL"))
+  test <- wf$scores[wf$scores$window == "test" & wf$scores$fold_seq == 2L, ]
+  expect_identical(unique(test$status), "INCOMPLETE")
+  expect_identical(unique(test$error_class), "planted_score_error")
+  ledgr::ledgr_snapshot_close(snapshot)
+  reopened <- ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)
+  for (cmp in list(wf$candidate_comparison, reopened$candidate_comparison)) {
+    picked <- cmp[cmp$fold_seq == 2L, ]
+    expect_identical(c(picked$fold_status, picked$test_status, picked$test_score_state),
+                     c("PARTIAL", "INCOMPLETE", "failed"))
+    expect_identical(picked$test_score, NA_real_)
+    text <- capture.output(print(cmp))
+    expect_true("# Test scores: 1 failed, 1 observed." %in% text)
+    expect_false(any(grepl("withheld", text, fixed = TRUE)))
+  }
+  expect_identical(reopened$candidate_comparison, wf$candidate_comparison)
 })
 
 test_that("an interrupted session reopens PARTIAL with its completed fold", {
@@ -973,6 +1022,41 @@ test_that("the candidate comparison keeps every score state, selection source an
     "# Train scores: 3 failed, 1 incomplete, 2 observed, 11 undefined, 1 unknown.",
     "# Test scores: 16 no_test, 2 undefined.") %in% text))
   expect_true(any(grepl("15 more rows", text, fixed = TRUE)))
+  # Material valuation warnings, counted from every row received and worded
+  # as the walk-forward print words them, sit within the first 20 lines at
+  # 80 columns, live and reopened, in a filtered and a truncated view.
+  first_screen <- function(x, ...) {
+    withr::local_options(width = 80)
+    lines <- capture.output(print(x, ...))
+    expect_true(all(nchar(lines, type = "width") <= 80L))
+    paste(sub("^# ( {2})?", "", head(lines, 20L)), collapse = " ")
+  }
+  warning_for <- function(x, prefix, noun) {
+    done <- x[[paste0(prefix, "status")]] %in% "DONE"
+    frozen <- sum(done & x[[paste0(prefix, "valuation_state")]] %in% "frozen")
+    assumed <- sum(done & x[[paste0(prefix, "assumed_terminal_outcomes")]] %in% seq_len(.Machine$integer.max))
+    if (!frozen && !assumed) return(character())
+    sprintf("Of the done %s, %d froze a holding and %d used an assumed terminal outcome; see %svaluation_state and %sassumed_terminal_outcomes.",
+            noun, frozen, assumed, prefix, prefix)
+  }
+  walk_print <- paste(capture.output(print(rolling)), collapse = " ")
+  reopened_cmp <- ledgr::ledgr_walk_forward_open(s, rolling$session_id)$candidate_comparison
+  for (full in list(cmp, reopened_cmp)) {
+    filtered <- full[full$fold_seq == 2L & full$candidate_label %in% c("CCC", "boom"), ]
+    expected <- warning_for(full, "train_", "train evaluations")
+    expect_identical(expected, paste("Of the done train evaluations, 0 froze a holding and 1 used an assumed",
+      "terminal outcome; see train_valuation_state and train_assumed_terminal_outcomes."))
+    expect_identical(warning_for(full, "test_", "test runs"), character())
+    # The parent print states the same counts in the same words.
+    expect_true(grepl(sub("see train_valuation_state and train_", "see valuation_state and ", expected),
+                      gsub(" +", " ", walk_print), fixed = TRUE))
+    for (screen in list(first_screen(filtered), first_screen(full, n = 3))) {
+      expect_true(grepl(expected, screen, fixed = TRUE))
+      expect_false(grepl("Of the done test runs", screen, fixed = TRUE))
+    }
+    # A comparison without such rows states none.
+    expect_false(grepl("Of the done", first_screen(full[full$candidate_label != "CCC", ]), fixed = TRUE))
+  }
 
   # One fold over days 6-15 by annualized return: a flat candidate scores
   # an observed zero in training and the flat held-out window scores zero;

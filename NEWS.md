@@ -57,7 +57,10 @@
   the session's criterion, beside its selection and, on the selected row,
   that fold's own test score and run. Live and reopened results carry it.
   State columns tell zero, undefined, incomplete, withheld, failed and
-  missing scores apart. Use it rather than joining scores by label or
+  missing scores apart; a score whose evaluation recorded a scoring error
+  is failed, never withheld. Its print states, above the table, how many
+  done evaluations froze a holding or used an assumed terminal outcome, as
+  the walk-forward print does. Use it rather than joining scores by label or
   candidate key, which can pair a candidate with another's test. The
   walk-forward print names it below the fold table.
 

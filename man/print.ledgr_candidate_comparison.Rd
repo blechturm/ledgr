@@ -49,7 +49,9 @@ Score states: \code{observed} (any recorded value, including zero), \code{undefi
 (a complete evaluation with no defined value), \code{incomplete} (a value over
 the achieved prefix of an incomplete evaluation), \code{withheld} (withheld for
 incomplete performance: annualized return in training; annualized return,
-volatility and Sharpe ratio in a test window), \code{failed}, \code{missing_score} (an
+volatility and Sharpe ratio in a test window), \code{failed} (a failed
+evaluation, or a missing value whose evaluation recorded a scoring error,
+whatever its status; never \code{withheld}), \code{missing_score} (an
 evaluation without a row at the criterion), \code{no_test} (no test evaluation is
 recorded for the row), \code{missing_criterion} (the session records no
 criterion) and \code{unknown} (the recorded evidence cannot separate the
@@ -64,5 +66,8 @@ The print states the criterion, opening policy, tie rule and return base,
 and the earliest and latest train and test bounds of the rows it receives:
 as dates when every start is midnight UTC and every end midnight or
 23:59:59 UTC, otherwise as UTC instants. Its counts cover every row it
-receives, before display truncation.
+receives, before display truncation. When a done training or test
+evaluation among those rows froze a holding or used an assumed terminal
+outcome, the print states those counts per role above the table, in the
+wording of the walk-forward print.
 }

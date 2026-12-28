@@ -10,7 +10,9 @@ what changes then is listed per harness. Nothing here is a ticket record;
 
 The final qualification on the integrated tree, with LDG-3437 merged, is in
 [Final round](#final-round); the text from here to that section and the
-sections after it record the dry run.
+sections after it record the dry run. Correction round 1 (review F1 and
+F2, value-derived first-screen gate in `gallery_replay.R`) is in
+[round1/](round1/README.md).
 
 Installs used for the dry run: base `E:/ledgr-tmp/c58/base-lib` (release at
 `d22beb29`, the cut's opening commit, the LDG-3427 oracle) and candidate

@@ -556,7 +556,8 @@ ledgr_selection_table_lines <- function(x, noun = "candidates") {
   )
 }
 
-ledgr_selection_count_lines <- function(counts, noun = "candidates") {
+# `columns` prefixes the flag column names the warning points to.
+ledgr_selection_count_lines <- function(counts, noun = "candidates", columns = "") {
   c(
     sprintf(
       "%d %s attempted: %d done, %d incomplete, %d failed%s.",
@@ -565,8 +566,8 @@ ledgr_selection_count_lines <- function(counts, noun = "candidates") {
     ),
     if (counts$frozen_done > 0L || counts$assumed_done > 0L) {
       sprintf(
-        "Of the done %s, %d froze a holding and %d used an assumed terminal outcome; see valuation_state and assumed_terminal_outcomes.",
-        noun, counts$frozen_done, counts$assumed_done
+        "Of the done %s, %d froze a holding and %d used an assumed terminal outcome; see %svaluation_state and %sassumed_terminal_outcomes.",
+        noun, counts$frozen_done, counts$assumed_done, columns, columns
       )
     }
   )

@@ -493,16 +493,21 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   `source_fold_seq` names the training fold behind a selection, for a
   previous selection the latest earlier one, whose `selection_score` is
   missing with state `previous`. Each score has a state from its status,
-  completion evidence and value: `observed` (zero included), `undefined`,
-  `incomplete`, `withheld` (annualized return in training; annualized
-  return, volatility and Sharpe ratio in a test window), `failed`,
-  `missing_score`, `no_test`, `missing_criterion` or `unknown` where the
-  evidence cannot separate them. Every row carries its criterion, fold
+  completion evidence, recorded scoring error and value: `observed` (zero
+  included), `undefined`, `incomplete`, `withheld` (annualized return in
+  training; annualized return, volatility and Sharpe ratio in a test
+  window), `failed` (a failed evaluation, or a missing value whose
+  evaluation recorded a scoring error, whatever its status; never
+  `withheld`), `missing_score`, `no_test`, `missing_criterion` or `unknown`
+  where the evidence cannot separate them. Every row carries its criterion, fold
   bounds, opening policy, `fold_status` and both roles' valuation flags, so
   a filtered or truncated view keeps them. The print states criterion,
   bounds (UTC instants unless every fold bound is day-aligned), opening
   policy, tie rule and return base, counts every row it receives before
-  display truncation and compounds no window returns. The walk-forward
+  display truncation, and compounds no window returns. When a done
+  evaluation among those rows froze a holding or used an assumed terminal
+  outcome, it states the per-role counts in the walk-forward print's
+  wording within its first 20 lines at 80 columns. The walk-forward
   result print names `x$candidate_comparison` below its fold table, as
   the route to every candidate of a fold, reused selections included.
 - No selection (Cut 10, LDG-2974). `ledgr_walk_forward(no_selection = )`

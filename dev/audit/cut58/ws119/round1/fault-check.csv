@@ -1,0 +1,14 @@
+"fault","witness","file","tests","failed","errors","red","as_intended"
+"score-error-not-failed","test-walk-forward-fold-lifecycle.R","R/walk-forward-comparison.R",465,6,0,TRUE,TRUE
+"every-absence-an-error","test-walk-forward-fold-lifecycle.R","R/walk-forward-comparison.R",465,9,0,TRUE,TRUE
+"warning-not-printed","test-walk-forward-fold-lifecycle.R","R/walk-forward-comparison.R",465,4,0,TRUE,TRUE
+"warning-from-visible-rows","test-walk-forward-fold-lifecycle.R","R/walk-forward-comparison.R",465,2,0,TRUE,TRUE
+"warning-unprefixed-columns","test-walk-forward-fold-lifecycle.R","R/walk-forward-comparison.R",465,4,0,TRUE,TRUE
+"control-comparison-unchanged","gallery gate on comparison-live","gallery_replay.R",1,0,0,FALSE,TRUE
+"control-quick-unchanged","gallery gate on quick","gallery_replay.R",1,0,0,FALSE,TRUE
+"expected-warning-not-printed","gallery gate on comparison-live","gallery_replay.R",1,1,0,TRUE,TRUE
+"score-state-tally-differs","gallery gate on comparison-live","gallery_replay.R",1,1,0,TRUE,TRUE
+"held-out-tally-differs","gallery gate on comparison-live","gallery_replay.R",1,1,0,TRUE,TRUE
+"unexpected-valuation-warning","gallery gate on comparison-live","gallery_replay.R",1,1,0,TRUE,TRUE
+"warning-below-line-20","gallery gate on quick","gallery_replay.R",1,1,0,TRUE,TRUE
+"refusal-count-prefix","gallery gate on quick","gallery_replay.R",1,1,0,TRUE,TRUE

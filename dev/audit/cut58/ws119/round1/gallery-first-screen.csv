@@ -1,0 +1,59 @@
+"role","kind","case","lines","expected_status","status_line","expected_outcome","outcome_line","expected_warnings","warning_line","valuation_warnings_shown","valuation_warnings_expected","gate","same_display"
+"base","print(bt)","refused",21,"Status: DONE",NA,"Total Return: 0.00%",9,"Cash refusals (insufficient_cash): 1",12,0,0,"FAIL",TRUE
+"base","print(bt)","held",21,"Status: DONE",NA,"Total Return: 0.00%",9,"",NA,0,0,"FAIL",TRUE
+"base","print(bt)","flat",21,"Status: DONE",NA,"Total Return: 0.00%",9,"",NA,0,0,"FAIL",TRUE
+"base","print(bt)","incomplete",24,"Status: INCOMPLETE (valuation_horizon_exhausted)",NA,"Total Return (achieved prefix): 6.67%",9,"",NA,0,0,"FAIL",TRUE
+"base","print(bt)","quick",21,"Status: DONE",NA,"Total Return: 87.65%",9,"Cash refusals (insufficient_cash): 16",12,0,0,"FAIL",TRUE
+"base","print(bt)","run",21,"Status: DONE",NA,"Total Return: 0.00%",9,"",NA,0,0,"FAIL",TRUE
+"base","print(bt)","original",21,"Status: DONE",NA,"Total Return: 0.00%",9,"",NA,0,0,"FAIL",TRUE
+"base","print(bt)","reopened",21,"Status: DONE",NA,"Total Return: 0.00%",9,"",NA,0,0,"FAIL",TRUE
+"base","summary(bt)","refused-summary",60,"Status: DONE",48,"Total Return: 0.00%",5,"Cash refusals (insufficient_cash): 1",22,0,0,"FAIL",TRUE
+"base","summary(bt)","held-summary",60,"Status: DONE",48,"Total Return: 0.00%",5,"",NA,0,0,"FAIL",TRUE
+"base","summary(bt)","flat-summary",60,"Status: DONE",48,"Total Return: 0.00%",5,"",NA,0,0,"FAIL",TRUE
+"base","summary(bt)","incomplete-summary",80,"Status: INCOMPLETE (valuation_horizon_exhausted)",NA,"Total Return: 6.67%",NA,"Withheld: annualized_return, volatility, sharpe_ratio",NA,0,0,"FAIL",TRUE
+"base","summary(bt)","quick-summary",60,"Status: DONE",48,"Total Return: 87.65%",5,"Cash refusals (insufficient_cash): 16",22,0,0,"FAIL",TRUE
+"base","explanation","refused-why",10,"3 decisions",NA,"no_fill | no_action",NA,"",NA,0,0,"FAIL",TRUE
+"base","explanation","quick-why-all",15,"1260 decisions",NA,"no_action | filled | no_fill",NA,"",NA,0,0,"FAIL",TRUE
+"base","explanation","quick-why",8,"1 decision",NA,"no_fill",NA,"",NA,0,0,"FAIL",TRUE
+"base","explanation","one-decision",8,"1 decision",NA,"no_fill",NA,"",NA,0,0,"FAIL",TRUE
+"base","explanation","copied-explanation",15,"10 decisions",NA,"filled | no_action",NA,"",NA,0,0,"FAIL",TRUE
+"base","sweep","sweep",20,"2 candidates attempted: 2 done, 0 incomplete, 0 failed.",10,"one",5,"",NA,0,0,"PASS",TRUE
+"base","sweep","mixed",35,"16 candidates attempted: 15 done, 0 incomplete, 1 failed.",25,"case01",5,"Failures and warnings:",NA,0,0,"FAIL",TRUE
+"base","sweep","truncated",24,"16 candidates attempted: 15 done, 0 incomplete, 1 failed.",14,"case01",5,"Failures and warnings:",NA,0,0,"FAIL",TRUE
+"base","sweep","many-candidates",38,"20 candidates attempted: 20 done, 0 incomplete, 0 failed.",28,"strategy_6ba3c3a1eb7a",NA,"",NA,0,0,"FAIL",TRUE
+"base","review","review",27,"2 candidates attempted: 2 done, 0 incomplete, 0 failed.",4,"one",10,"",NA,0,0,"PASS",TRUE
+"base","walk-forward","walk",18,"Status: DONE",14,"Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.",NA,"2 train evaluations attempted: 2 done, 0 incomplete, 0 failed. | 1 test runs attempted: 1 done, 0 incomplete, 0 failed. | Health warning: one or more test windows are shorter than 90 calendar days.",18,0,0,"FAIL",TRUE
+"base","walk-forward","many-folds",25,"Status: DONE",21,"Fold selections: 8 from training, 0 from a previous fold, 0 without a candidate.",NA,"32 train evaluations attempted: 32 done, 0 incomplete, 0 failed. | 8 test runs attempted: 8 done, 0 incomplete, 0 failed. | Health warning: one or more test windows are shorter than 90 calendar days.",25,0,0,"FAIL",TRUE
+"base","walk-forward","copied-session",18,"Status: DONE",14,"Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.",NA,"2 train evaluations attempted: 2 done, 0 incomplete, 0 failed. | 1 test runs attempted: 1 done, 0 incomplete, 0 failed. | Health warning: one or more test windows are shorter than 90 calendar days.",18,0,0,"FAIL",TRUE
+"base","comparison","comparison-live",NA,NA,NA,NA,NA,NA,NA,NA,NA,"absent",NA
+"base","comparison","comparison-reopened",NA,NA,NA,NA,NA,NA,NA,NA,NA,"absent",NA
+"base","comparison","comparison-copied",NA,NA,NA,NA,NA,NA,NA,NA,NA,"absent",NA
+"candidate","print(bt)","refused",22,"Status: DONE",5,"Total Return: 0.00%",10,"Cash refusals (insufficient_cash): 1",13,0,0,"PASS",TRUE
+"candidate","print(bt)","held",21,"Status: DONE",5,"Total Return: 0.00%",10,"",NA,0,0,"PASS",TRUE
+"candidate","print(bt)","flat",21,"Status: DONE",5,"Total Return: 0.00%",10,"",NA,0,0,"PASS",TRUE
+"candidate","print(bt)","incomplete",25,"Status: INCOMPLETE (valuation_horizon_exhausted)",5,"Total Return (achieved prefix): 6.67%",11,"",NA,0,0,"PASS",TRUE
+"candidate","print(bt)","quick",22,"Status: DONE",5,"Total Return: 87.65%",10,"Cash refusals (insufficient_cash): 16",13,0,0,"PASS",TRUE
+"candidate","print(bt)","run",21,"Status: DONE",5,"Total Return: 0.00%",10,"",NA,0,0,"PASS",TRUE
+"candidate","print(bt)","original",21,"Status: DONE",5,"Total Return: 0.00%",10,"",NA,0,0,"PASS",TRUE
+"candidate","print(bt)","reopened",21,"Status: DONE",5,"Total Return: 0.00%",10,"",NA,0,0,"PASS",TRUE
+"candidate","summary(bt)","refused-summary",64,"Status: DONE",2,"Total Return: 0.00%",4,"Cash refusals (insufficient_cash): 1",5,0,0,"PASS",TRUE
+"candidate","summary(bt)","held-summary",62,"Status: DONE",2,"Total Return: 0.00%",4,"",NA,0,0,"PASS",TRUE
+"candidate","summary(bt)","flat-summary",62,"Status: DONE",2,"Total Return: 0.00%",4,"",NA,0,0,"PASS",TRUE
+"candidate","summary(bt)","incomplete-summary",83,"Status: INCOMPLETE (valuation_horizon_exhausted)",2,"Total Return: 6.67%",4,"Withheld: annualized_return, volatility, sharpe_ratio",5,0,0,"PASS",TRUE
+"candidate","summary(bt)","quick-summary",64,"Status: DONE",2,"Total Return: 87.65%",4,"Cash refusals (insufficient_cash): 16",5,0,0,"PASS",TRUE
+"candidate","explanation","refused-why",6,"3 decisions",1,"no_fill | no_action",4,"",NA,0,0,"PASS",TRUE
+"candidate","explanation","quick-why-all",12,"1260 decisions",1,"no_action | filled | no_fill",2,"",NA,0,0,"PASS",TRUE
+"candidate","explanation","quick-why",4,"1 decision",1,"no_fill",3,"",NA,0,0,"PASS",TRUE
+"candidate","explanation","one-decision",4,"1 decision",1,"no_fill",3,"",NA,0,0,"PASS",TRUE
+"candidate","explanation","copied-explanation",12,"10 decisions",1,"filled | no_action",2,"",NA,0,0,"PASS",TRUE
+"candidate","sweep","sweep",35,"2 candidates attempted: 2 done, 0 incomplete, 0 failed.",2,"one",8,"",NA,0,0,"PASS",TRUE
+"candidate","sweep","mixed",50,"16 candidates attempted: 15 done, 0 incomplete, 1 failed.",2,"case01",9,"Failures and warnings:",3,0,0,"PASS",TRUE
+"candidate","sweep","truncated",39,"16 candidates attempted: 15 done, 0 incomplete, 1 failed.",2,"case01",9,"Failures and warnings:",3,0,0,"PASS",TRUE
+"candidate","sweep","many-candidates",53,"20 candidates attempted: 20 done, 0 incomplete, 0 failed.",2,"ccc05227",8,"",NA,0,0,"PASS",TRUE
+"candidate","review","review",19,"2 candidates attempted: 2 done, 0 incomplete, 0 failed.",4,"one",10,"",NA,0,0,"PASS",TRUE
+"candidate","walk-forward","walk",17,"Status: DONE",4,"Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.",8,"2 train evaluations attempted: 2 done, 0 incomplete, 0 failed. | 1 test runs attempted: 1 done, 0 incomplete, 0 failed. | Health warning: one or more test windows are shorter than 90 calendar days.",11,0,0,"PASS",TRUE
+"candidate","walk-forward","many-folds",24,"Status: DONE",4,"Fold selections: 8 from training, 0 from a previous fold, 0 without a candidate.",8,"32 train evaluations attempted: 32 done, 0 incomplete, 0 failed. | 8 test runs attempted: 8 done, 0 incomplete, 0 failed. | Health warning: one or more test windows are shorter than 90 calendar days.",11,0,0,"PASS",TRUE
+"candidate","walk-forward","copied-session",17,"Status: DONE",4,"Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.",8,"2 train evaluations attempted: 2 done, 0 incomplete, 0 failed. | 1 test runs attempted: 1 done, 0 incomplete, 0 failed. | Health warning: one or more test windows are shorter than 90 calendar days.",11,0,0,"PASS",TRUE
+"candidate","comparison","comparison-live",15,"Train scores: 2 observed.",6,"Test scores: 1 no_test, 1 observed.",7,"",NA,0,0,"PASS",NA
+"candidate","comparison","comparison-reopened",15,"Train scores: 2 observed.",6,"Test scores: 1 no_test, 1 observed.",7,"",NA,0,0,"PASS",NA
+"candidate","comparison","comparison-copied",15,"Train scores: 2 observed.",6,"Test scores: 1 no_test, 1 observed.",7,"",NA,0,0,"PASS",NA

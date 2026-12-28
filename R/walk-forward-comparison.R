@@ -17,8 +17,10 @@ ledgr_walk_forward_candidate_comparison <- function(folds, evaluations, scores, 
     rep(NA_integer_, n_eval)
   }
   value <- as.numeric(scores$metric_value[take][pos])
+  # The scoring error each evaluation already records, as the producer wrote it.
+  error <- !is.na(evaluations$error_class) | !is.na(evaluations$error_msg)
   state <- ledgr_walk_forward_score_state(window, as.character(evaluations$status),
-                                          evaluations$complete_performance, value, !is.na(pos), metric)
+                                          evaluations$complete_performance, value, !is.na(pos), metric, error)
 
   train <- which(window == "train")
   train <- train[order(evaluations$fold_seq[train], evaluations$candidate_key[train], method = "radix")]
@@ -88,11 +90,13 @@ ledgr_walk_forward_candidate_comparison <- function(folds, evaluations, scores, 
   ledgr_new_candidate_comparison(tibble::as_tibble(out))
 }
 
-# Score states come from the recorded rows: status, completion evidence and
-# the value. Under incomplete performance the producers withhold annualized
-# return in training and annualized return, volatility and Sharpe ratio in a
-# test window. An absent value they cannot attribute stays unknown.
-ledgr_walk_forward_score_state <- function(window, status, complete, value, has_row, metric) {
+# Score states come from the recorded rows: status, completion evidence,
+# recorded scoring error and the value. Under incomplete performance the
+# producers withhold annualized return in training and annualized return,
+# volatility and Sharpe ratio in a test window; an absent value whose
+# evaluation recorded a scoring error failed, whatever its status, and is
+# never withheld. An absent value they cannot attribute stays unknown.
+ledgr_walk_forward_score_state <- function(window, status, complete, value, has_row, metric, error) {
   out <- rep("unknown", length(status))
   out[!has_row] <- "missing_score"
   absent <- is.na(value)
@@ -104,6 +108,7 @@ ledgr_walk_forward_score_state <- function(window, status, complete, value, has_
   out[done & absent & complete %in% TRUE] <- "undefined"
   out[incomplete & !absent] <- "incomplete"
   out[incomplete & absent & withheld] <- "withheld"
+  out[has_row & absent & error] <- "failed"
   out[status %in% "FAILED"] <- "failed"
   if (is.na(metric)) out[] <- "missing_criterion"
   out
@@ -149,7 +154,9 @@ ledgr_new_candidate_comparison <- function(x) {
 #' (a complete evaluation with no defined value), `incomplete` (a value over
 #' the achieved prefix of an incomplete evaluation), `withheld` (withheld for
 #' incomplete performance: annualized return in training; annualized return,
-#' volatility and Sharpe ratio in a test window), `failed`, `missing_score` (an
+#' volatility and Sharpe ratio in a test window), `failed` (a failed
+#' evaluation, or a missing value whose evaluation recorded a scoring error,
+#' whatever its status; never `withheld`), `missing_score` (an
 #' evaluation without a row at the criterion), `no_test` (no test evaluation is
 #' recorded for the row), `missing_criterion` (the session records no
 #' criterion) and `unknown` (the recorded evidence cannot separate the
@@ -164,7 +171,10 @@ ledgr_new_candidate_comparison <- function(x) {
 #' and the earliest and latest train and test bounds of the rows it receives:
 #' as dates when every start is midnight UTC and every end midnight or
 #' 23:59:59 UTC, otherwise as UTC instants. Its counts cover every row it
-#' receives, before display truncation.
+#' receives, before display truncation. When a done training or test
+#' evaluation among those rows froze a holding or used an assumed terminal
+#' outcome, the print states those counts per role above the table, in the
+#' wording of the walk-forward print.
 #'
 #' @param x A `ledgr_candidate_comparison` table.
 #' @param ... Passed to the tibble print method.
@@ -200,6 +210,16 @@ print.ledgr_candidate_comparison <- function(x, ...) {
   cat(sprintf("# Test bounds: %s..%s.\n", bound(rows$test_start_utc, min), bound(rows$test_end_utc, max)))
   cat(sprintf("# Train scores: %s.\n", tally(rows$train_score_state)))
   cat(sprintf("# Test scores: %s.\n", tally(rows$test_score_state)))
+  # Valuation warnings over every row received, from the flags each row
+  # carries, in the walk-forward print's wording.
+  warn <- function(prefix, noun) {
+    pick <- function(name) rows[[paste0(prefix, name)]]
+    if (is.null(pick("status"))) return(character())
+    counts <- ledgr_selection_counts(pick("status"), pick("valuation_state"), pick("assumed_terminal_outcomes"))
+    ledgr_selection_count_lines(counts, noun = noun, columns = prefix)[-1L]
+  }
+  warnings <- c(warn("train_", "train evaluations"), warn("test_", "test runs"))
+  if (length(warnings)) cat(ledgr_wrap_text(warnings, prefix = "# ", indent = "#   "), sep = "\n")
   cat("# Exact training ties select the lowest candidate key.\n")
   cat("# Scores use each window's own opening equity; returns are not compounded.\n")
   core <- c("fold_seq", "candidate_label", "selected", "train_score", "train_score_state",

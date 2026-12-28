@@ -1,0 +1,579 @@
+######## base
+==== sweep @ 100
+# ledgr sweep -- sweep_<id>
+# A tibble: 4 × 13
+  strategy_params  feature_params candidate_id candidate_row status     sharpe_ratio total_return
+  <chr>            <chr>          <chr>                <int> <chr>             <dbl> <chr>
+1 "asset=\"BBB\""  {}             complete                 1 DONE               2.61 +0.3%
+2 "asset=\"AAA\""  {}             incomplete               2 INCOMPLETE        35.1  +0.7%
+3 "asset=\"FLAT\"" {}             flat                     3 DONE              NA    +0.0%
+4 "asset=\"FAIL\"" {}             failed                   4 FAILED            NA    <NA>
+# ℹ 6 more variables: max_drawdown <chr>, n_trades <int>, execution_seed <int>, stop_reason <chr>,
+#   valuation_state <chr>, assumed_terminal_outcomes <int>
+
+# i 4 candidates attempted: 2 done, 1 incomplete, 1 failed.
+# i Retention returns: completed.
+# i Retention trades: closed.
+# i Snapshot hash: 845c896b0fbabe66cbcc8fc30cbe72ac45bcf018000e4ea38a50a5ed79a07bbd.
+# i Cost model hash: 682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash: 1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Saved artifact: not saved.
+# i Review before saving or sharing. Private strategy source, signals, reachable helpers, settings and literals travel with the file.
+# i Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.
+# i Hidden columns (34): completion_evidence_available, completion_status, requested_start_utc, requested_end_utc, achieved_start_utc, achieved_end_utc, last_fully_valued_ts_utc, last_executed_ts_utc, complete_performance, affected_instrument_ids, affected_exposure, affected_exposure_ts_utc, affected_exposure_basis, assumptions_available, frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value, final_equity, annualized_return, volatility, win_rate, avg_trade, time_in_market, error_class, error_msg, params, warnings, diagnostics, feature_fingerprints, risk_chain_hash, provenance, t_engine, t_results, t_fills_extract
+
+==== review @ 100
+# ledgr sweep review
+# i rank_by: desc(sharpe_ratio)
+# i top rows: 2
+# i 4 candidates attempted: 2 done, 1 incomplete, 1 failed.
+
+Top candidates:
+# A tibble: 2 × 32
+   rank strategy_params  feature_params candidate_id candidate_row status final_equity total_return
+  <int> <chr>            <chr>          <chr>                <int> <chr>         <dbl>        <dbl>
+1     1 "asset=\"BBB\""  {}             complete                 1 DONE          10030      0.00300
+2     2 "asset=\"FLAT\"" {}             flat                     3 DONE          10000      0
+# ℹ 24 more variables: sharpe_ratio <dbl>, max_drawdown <dbl>, n_trades <int>,
+#   completion_evidence_available <lgl>, completion_status <chr>, requested_start_utc <dttm>,
+#   requested_end_utc <dttm>, achieved_start_utc <dttm>, achieved_end_utc <dttm>,
+#   stop_reason <chr>, last_fully_valued_ts_utc <dttm>, last_executed_ts_utc <dttm>,
+#   complete_performance <lgl>, affected_instrument_ids <list>, affected_exposure <dbl>,
+#   affected_exposure_ts_utc <dttm>, affected_exposure_basis <chr>, assumptions_available <lgl>,
+#   valuation_state <chr>, frozen_instrument_sessions <int>, max_frozen_equity_weight <dbl>, …
+
+Issue rows:
+# A tibble: 2 × 28
+  strategy_params  feature_params candidate_id candidate_row status     completion_evidence_availa…¹
+  <chr>            <chr>          <chr>                <int> <chr>      <lgl>
+1 "asset=\"AAA\""  {}             incomplete               2 INCOMPLETE TRUE
+2 "asset=\"FAIL\"" {}             failed                   4 FAILED     FALSE
+# ℹ abbreviated name: ¹​completion_evidence_available
+# ℹ 22 more variables: completion_status <chr>, requested_start_utc <dttm>,
+#   requested_end_utc <dttm>, achieved_start_utc <dttm>, achieved_end_utc <dttm>,
+#   stop_reason <chr>, last_fully_valued_ts_utc <dttm>, last_executed_ts_utc <dttm>,
+#   complete_performance <lgl>, affected_instrument_ids <list>, affected_exposure <dbl>,
+#   affected_exposure_ts_utc <dttm>, affected_exposure_basis <chr>, assumptions_available <lgl>,
+#   valuation_state <chr>, frozen_instrument_sessions <int>, max_frozen_equity_weight <dbl>, …
+
+==== walk-forward-sharpe @ 100
+ledgr walk-forward
+==================
+Fold selections: 1 from training, 0 reused from an earlier fold, 0 without a candidate.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Train/test degradation:
+# A tibble: 1 × 7
+  fold_seq selection_metric train_metric_value test_metric_value metric_diff_abs warning_flags
+     <int> <chr>                         <dbl>             <dbl>           <dbl> <chr>
+1        1 sharpe_ratio                  0.587              13.8            13.3 short_test_window
+# ℹ 1 more variable: selected_candidate <chr>
+
+Session: 075f5f351d694d3703cef100d458634ea209f69f07a98981a11f543605cebcb5
+Status: DONE
+Opening state: carry_test_state
+Folds: 1
+4 train evaluations attempted: 2 done, 1 incomplete, 1 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+
+==== walk-forward-annualized @ 100
+ledgr walk-forward
+==================
+Fold selections: 1 from training, 0 reused from an earlier fold, 0 without a candidate.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Train/test degradation:
+# A tibble: 1 × 7
+  fold_seq selection_metric  train_metric_value test_metric_value metric_diff_abs warning_flags
+     <int> <chr>                          <dbl>             <dbl>           <dbl> <chr>
+1        1 annualized_return             0.0141             0.183           0.169 short_test_window
+# ℹ 1 more variable: selected_candidate <chr>
+
+Session: 674bb0223d43df5181a12836bfa77298b9f03143640f01f54222c0a40b6ce1fb
+Status: DONE
+Opening state: carry_test_state
+Folds: 1
+4 train evaluations attempted: 2 done, 1 incomplete, 1 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+
+==== walk-forward-test_incomplete @ 100
+ledgr walk-forward
+==================
+Fold selections: 1 from training, 0 reused from an earlier fold, 0 without a candidate.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Train/test degradation:
+# A tibble: 1 × 7
+  fold_seq selection_metric train_metric_value test_metric_value metric_diff_abs warning_flags
+     <int> <chr>                         <dbl>             <dbl>           <dbl> <chr>
+1        1 sharpe_ratio                   27.9                NA              NA short_test_window
+# ℹ 1 more variable: selected_candidate <chr>
+
+Session: 73d8b5b85bb0f176edffc029b4996c94de4c3d46952d57e48984b54c17375da0
+Status: PARTIAL
+Opening state: carry_test_state
+Folds: 1
+4 train evaluations attempted: 3 done, 0 incomplete, 1 failed.
+1 test runs attempted: 0 done, 1 incomplete, 0 failed.
+
+==== summary-incomplete-run @ 100
+ledgr Backtest Results
+======================
+
+Run ID:                            incomplete-run
+Period:                            <time> to <time>
+Execution Clock:                   declared_sessions
+Opening Cash:                      $10000.00
+Final Equity:                      $10068.52
+Total Return (achieved prefix):    0.69%
+Max Drawdown (achieved prefix):    0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    10.71%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: STOPPED - 1 holding without a permissible mark at <time> (AAA); the run is INCOMPLETE (valuation_horizon_exhausted)
+Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared); assumption-backed facts: sessions (knowledge assumed effective)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+
+Use summary(bt) for metrics and evidence
+
+==== summary-incomplete-run-base @ 100
+ [1] "ledgr Backtest Summary"
+ [2] "======================"
+ [3] ""
+ [4] "Achieved-Prefix Metrics (<time> to <time>):"
+ [5] "  Total Return (prefix):    0.69%"
+ [6] "  Annualized Return:        withheld (achieved window is shorter than requested)"
+ [7] "  Max Drawdown (prefix):    0.00%"
+ [8] ""
+ [9] "Risk Metrics:"
+[10] "  Risk-Free Rate:      0.00% annual"
+[11] "  Annualization:       252 periods/year (US equity daily (default))"
+[12] "  Volatility (annual): withheld (achieved window is shorter than requested)"
+[13] "  Sharpe Ratio:        withheld (achieved window is shorter than requested)"
+[14] ""
+[15] "Trade Statistics:"
+[16] "  Closed Trades:       0"
+[17] "  Win Rate:            N/A (no trades)"
+[18] "  Avg Trade:           N/A (no trades)"
+[19] ""
+[20] "Exposure:"
+[21] "  Time in Market:      87.50%"
+[22] "  Cash refusals (insufficient_cash): 0"
+[23] ""
+[24] "Sizing Evidence:"
+[25] "  Decision clock:                    accepted decision mark"
+[26] "  Currency:                          USD"
+[27] "  Aggregation:                       exposure-weighted across priced sizing rows"
+[28] "  Evidenced decisions (may overlap): 0"
+[29] "  Decisions with unavailable intent: 8"
+[30] "  Decisions with no sizing instruction: 0"
+[31] "  Rounded-to-zero instructions:      0"
+[32] "  Coverage (pooled):                 N/A"
+[33] "  Coverage (minimum decision):       N/A"
+[34] "  Coverage (last decision):          N/A"
+[35] "  Final actual invested exposure:    10.71% (final valued pulse)"
+[36] "  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):"
+[37] "    Requested value:                 NA"
+[38] "    Post-guard pre-floor value:       NA"
+[39] "    Rounded value:                   NA"
+[40] "    Rounding difference:             NA"
+[41] ""
+[42] "Execution Evidence:"
+[43] "  Execution Clock:      declared_sessions"
+[44] "  Fill Timing:         availability_open_v2"
+[45] "  Timing Version:      2"
+[46] "  Quantity steps: whole units (default)."
+[47] ""
+[48] "Valuation Evidence:"
+[49] "Valuation: STOPPED - 1 holding without a permissible mark at <time> (AAA); the run is INCOMPLETE (valuation_horizon_exhausted)"
+[50] "  Universe:                    fixed basket"
+[51] "  Assumption-backed facts:     sessions (knowledge assumed effective)"
+[52] "  Stale-mark horizon:          0 sessions (declared)"
+[53] "  Exhausted marks:             refuse"
+[54] "  Stale instrument-sessions:   0"
+[55] "  Frozen instrument-sessions:  0"
+[56] "  Longest freeze:              0 sessions"
+[57] "  Max frozen value:            0"
+[58] "  Max frozen weight:           0.00%"
+[59] "  Frozen at end:               0 holdings, 0 (0.00% of equity)"
+[60] "  Return if frozen worthless:  not applicable"
+[61] ""
+[62] "History Policy:"
+[63] "  Price carry:                 5 sessions (default)"
+[64] "  Output carry:                off (default)"
+[65] "  Segment limit:               4 per fact, at least 16 (default)"
+[66] ""
+[67] "Completion Evidence:"
+[68] "  Status:           INCOMPLETE"
+[69] "  Requested Window: <time> to <time>"
+[70] "  Achieved Window:  <time> to <time>"
+[71] "  Stop Reason:      valuation_horizon_exhausted"
+[72] "  Last Fully Valued: <time>"
+[73] "  Last Executed:    <time>"
+[74] "  Performance:       incomplete"
+[75] "  Affected IDs:      AAA"
+[76] ""
+[77] "Corporate-Action Evidence:"
+[78] "Economic events: NOT SUPPLIED - returns may omit distributions"
+[79] "Price basis: split_adjusted (declared)"
+[80] "  Full policy record: ledgr_corporate_action_summary(bt)"
+
+==== wide-returns @ 100
+# A tibble: 14 × 4
+   ts_utc               complete incomplete  flat
+   <dttm>                  <dbl>      <dbl> <dbl>
+ 1 <time> NA          NA          NA
+ 2 <time>  0           0           0
+ 3 <time> -0.00150     0.00121     0
+ 4 <time>  0.00200     0.00102     0
+ 5 <time> -0.001000    0.00124     0
+ 6 <time>  0.00150     0.00104     0
+ 7 <time> -0.000999    0.00126     0
+ 8 <time> -0.00100     0.00106     0
+ 9 <time>  0.00250    NA           0
+10 <time> -0.000999   NA           0
+11 <time>  0.00150    NA           0
+12 <time> -0.000998   NA           0
+13 <time>  0.00150    NA           0
+14 <time>  0.000499   NA           0
+
+######## candidate
+==== sweep @ 100
+# ledgr sweep -- sweep_<id>
+# i 4 candidates attempted: 2 done, 1 incomplete, 1 failed.
+# i Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues.
+# i Rows are printed in their current table order; rank or arrange explicitly before selecting
+#   candidates.
+# A tibble: 4 × 12
+  asset candidate_id status     sharpe_ratio total_return max_drawdown n_trades candidate_row
+  <chr> <chr>        <chr>             <dbl> <chr>        <chr>           <int>         <int>
+1 BBB   complete     DONE               2.61 +0.3%        -0.2%               0             1
+2 AAA   incomplete   INCOMPLETE        35.1  +0.7%        0.0%                0             2
+3 FLAT  flat         DONE              NA    +0.0%        0.0%                0             3
+4 FAIL  failed       FAILED            NA    <NA>         <NA>               NA             4
+# ℹ 4 more variables: execution_seed <int>, stop_reason <chr>, valuation_state <chr>,
+#   assumed_terminal_outcomes <int>
+
+# i Retention returns: completed.
+# i Retention trades: closed.
+# i Snapshot hash: 845c896b0fbabe66cbcc8fc30cbe72ac45bcf018000e4ea38a50a5ed79a07bbd.
+# i Cost model hash: 682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash: 1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay literal.
+# i Saved artifact: not saved.
+# i Review before saving or sharing. Private strategy source, signals, reachable helpers, settings
+#   and literals travel with the file.
+# i Hidden columns (35): completion_evidence_available, completion_status, requested_start_utc,
+#   requested_end_utc, achieved_start_utc, achieved_end_utc, last_fully_valued_ts_utc,
+#   last_executed_ts_utc, complete_performance, affected_instrument_ids, affected_exposure,
+#   affected_exposure_ts_utc, affected_exposure_basis, assumptions_available,
+#   frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value, final_equity,
+#   annualized_return, volatility, win_rate, avg_trade, time_in_market, error_class, error_msg,
+#   params, feature_params, warnings, diagnostics, feature_fingerprints, risk_chain_hash,
+#   provenance, t_engine, t_results, t_fills_extract
+
+==== review @ 100
+# ledgr sweep review
+# i rank_by: desc(sharpe_ratio)
+# i top rows: 2
+# i 4 candidates attempted: 2 done, 1 incomplete, 1 failed.
+
+Top candidates:
+# A tibble: 2 × 31
+   rank asset candidate_id candidate_row status total_return sharpe_ratio max_drawdown n_trades
+  <int> <chr> <chr>                <int> <chr>  <chr>               <dbl> <chr>           <int>
+1     1 BBB   complete                 1 DONE   +0.3%                2.61 -0.2%               0
+2     2 FLAT  flat                     3 DONE   +0.0%               NA    0.0%                0
+# ℹ 22 more variables: final_equity <dbl>, completion_evidence_available <lgl>,
+#   completion_status <chr>, requested_start_utc <dttm>, requested_end_utc <dttm>,
+#   achieved_start_utc <dttm>, achieved_end_utc <dttm>, stop_reason <chr>,
+#   last_fully_valued_ts_utc <dttm>, last_executed_ts_utc <dttm>, complete_performance <lgl>,
+#   affected_instrument_ids <list>, affected_exposure <dbl>, affected_exposure_ts_utc <dttm>,
+#   affected_exposure_basis <chr>, assumptions_available <lgl>, valuation_state <chr>,
+#   frozen_instrument_sessions <int>, max_frozen_equity_weight <dbl>, frozen_at_end_value <dbl>, …
+
+Issue rows: 2 (status, cause and settings):
+  incomplete  INCOMPLETE  stop: valuation_horizon_exhausted
+    settings: {asset="AAA"}
+  failed      FAILED      ledgr_strategy_error: planned candidate failure (at <time>)
+    settings: {asset="FAIL"}
+Full settings: ledgr_candidate(sweep, "<candidate_id>", allow_failed = TRUE). Error messages and all
+warnings: review$issues.
+
+==== walk-forward-sharpe @ 100
+ledgr walk-forward
+==================
+Session: 075f5f351d694d3703cef100d458634ea209f69f07a98981a11f543605cebcb5
+Status: DONE
+Selection metric: sharpe_ratio, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 1
+Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.
+4 train evaluations attempted: 2 done, 1 incomplete, 1 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status source train   test selected
+     1 DONE   train  0.587 13.850 complete
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including
+reused selections: x$candidate_comparison.
+
+==== comparison-sharpe @ 100
+# ledgr candidate comparison
+# 4 row(s) in 1 fold(s); 1 selected (by source: 1 train).
+# Criterion: sharpe_ratio. Opening: carry_test_state.
+# Train bounds: <time>..<time>.
+# Test bounds: <time>..<time>.
+# Train scores: 1 failed, 1 incomplete, 1 observed, 1 undefined.
+# Test scores: 3 no_test, 1 observed.
+# Exact training ties select the lowest candidate key.
+# Scores use each window's own opening equity; returns are not compounded.
+# A tibble: 4 × 7
+  fold_seq candidate_label selected train_score train_score_state test_score test_score_state
+     <int> <chr>           <lgl>          <dbl> <chr>                  <dbl> <chr>
+1        1 incomplete      FALSE         35.1   incomplete              NA   no_test
+2        1 complete        TRUE           0.587 observed                13.8 observed
+3        1 flat            FALSE         NA     undefined               NA   no_test
+4        1 failed          FALSE         NA     failed                  NA   no_test
+
+==== comparison-print-sharpe @ 100
+# ledgr candidate comparison
+# 4 row(s) in 1 fold(s); 1 selected (by source: 1 train).
+# Criterion: sharpe_ratio. Opening: carry_test_state.
+# Train bounds: <time>..<time>.
+# Test bounds: <time>..<time>.
+# Train scores: 1 failed, 1 incomplete, 1 observed, 1 undefined.
+# Test scores: 3 no_test, 1 observed.
+# Exact training ties select the lowest candidate key.
+# Scores use each window's own opening equity; returns are not compounded.
+# A tibble: 4 × 7
+  fold_seq candidate_label selected train_score train_score_state test_score test_score_state
+     <int> <chr>           <lgl>          <dbl> <chr>                  <dbl> <chr>
+1        1 incomplete      FALSE         35.1   incomplete              NA   no_test
+2        1 complete        TRUE           0.587 observed                13.8 observed
+3        1 flat            FALSE         NA     undefined               NA   no_test
+4        1 failed          FALSE         NA     failed                  NA   no_test
+
+==== walk-forward-annualized @ 100
+ledgr walk-forward
+==================
+Session: 674bb0223d43df5181a12836bfa77298b9f03143640f01f54222c0a40b6ce1fb
+Status: DONE
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 1
+Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.
+4 train evaluations attempted: 2 done, 1 incomplete, 1 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status source train   test selected
+     1 DONE   train  +1.4% +18.3% complete
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including
+reused selections: x$candidate_comparison.
+
+==== comparison-annualized @ 100
+# ledgr candidate comparison
+# 4 row(s) in 1 fold(s); 1 selected (by source: 1 train).
+# Criterion: annualized_return. Opening: carry_test_state.
+# Train bounds: <time>..<time>.
+# Test bounds: <time>..<time>.
+# Train scores: 1 failed, 2 observed, 1 withheld.
+# Test scores: 3 no_test, 1 observed.
+# Exact training ties select the lowest candidate key.
+# Scores use each window's own opening equity; returns are not compounded.
+# A tibble: 4 × 7
+  fold_seq candidate_label selected train_score train_score_state test_score test_score_state
+     <int> <chr>           <lgl>          <dbl> <chr>                  <dbl> <chr>
+1        1 incomplete      FALSE        NA      withheld              NA     no_test
+2        1 complete        TRUE          0.0141 observed               0.183 observed
+3        1 flat            FALSE         0      observed              NA     no_test
+4        1 failed          FALSE        NA      failed                NA     no_test
+
+==== comparison-print-annualized @ 100
+# ledgr candidate comparison
+# 4 row(s) in 1 fold(s); 1 selected (by source: 1 train).
+# Criterion: annualized_return. Opening: carry_test_state.
+# Train bounds: <time>..<time>.
+# Test bounds: <time>..<time>.
+# Train scores: 1 failed, 2 observed, 1 withheld.
+# Test scores: 3 no_test, 1 observed.
+# Exact training ties select the lowest candidate key.
+# Scores use each window's own opening equity; returns are not compounded.
+# A tibble: 4 × 7
+  fold_seq candidate_label selected train_score train_score_state test_score test_score_state
+     <int> <chr>           <lgl>          <dbl> <chr>                  <dbl> <chr>
+1        1 incomplete      FALSE        NA      withheld              NA     no_test
+2        1 complete        TRUE          0.0141 observed               0.183 observed
+3        1 flat            FALSE         0      observed              NA     no_test
+4        1 failed          FALSE        NA      failed                NA     no_test
+
+==== walk-forward-test_incomplete @ 100
+ledgr walk-forward
+==================
+Session: 73d8b5b85bb0f176edffc029b4996c94de4c3d46952d57e48984b54c17375da0
+Status: PARTIAL
+Selection metric: sharpe_ratio, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 1
+Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.
+4 train evaluations attempted: 3 done, 0 incomplete, 1 failed.
+1 test runs attempted: 0 done, 1 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status  source train test selected
+     1 PARTIAL train   27.9    - incomplete
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including
+reused selections: x$candidate_comparison.
+
+==== comparison-test_incomplete @ 100
+# ledgr candidate comparison
+# 4 row(s) in 1 fold(s); 1 selected (by source: 1 train).
+# Criterion: sharpe_ratio. Opening: carry_test_state.
+# Train bounds: <time>..<time>.
+# Test bounds: <time>..<time>.
+# Train scores: 1 failed, 2 observed, 1 undefined.
+# Test scores: 3 no_test, 1 withheld.
+# Exact training ties select the lowest candidate key.
+# Scores use each window's own opening equity; returns are not compounded.
+# A tibble: 4 × 7
+  fold_seq candidate_label selected train_score train_score_state test_score test_score_state
+     <int> <chr>           <lgl>          <dbl> <chr>                  <dbl> <chr>
+1        1 incomplete      TRUE           27.9  observed                  NA withheld
+2        1 complete        FALSE           2.09 observed                  NA no_test
+3        1 flat            FALSE          NA    undefined                 NA no_test
+4        1 failed          FALSE          NA    failed                    NA no_test
+
+==== comparison-print-test_incomplete @ 100
+# ledgr candidate comparison
+# 4 row(s) in 1 fold(s); 1 selected (by source: 1 train).
+# Criterion: sharpe_ratio. Opening: carry_test_state.
+# Train bounds: <time>..<time>.
+# Test bounds: <time>..<time>.
+# Train scores: 1 failed, 2 observed, 1 undefined.
+# Test scores: 3 no_test, 1 withheld.
+# Exact training ties select the lowest candidate key.
+# Scores use each window's own opening equity; returns are not compounded.
+# A tibble: 4 × 7
+  fold_seq candidate_label selected train_score train_score_state test_score test_score_state
+     <int> <chr>           <lgl>          <dbl> <chr>                  <dbl> <chr>
+1        1 incomplete      TRUE           27.9  observed                  NA withheld
+2        1 complete        FALSE           2.09 observed                  NA no_test
+3        1 flat            FALSE          NA    undefined                 NA no_test
+4        1 failed          FALSE          NA    failed                    NA no_test
+
+==== summary-incomplete-run @ 100
+ledgr Backtest Summary: incomplete-run
+Status: INCOMPLETE (valuation_horizon_exhausted)
+Window: 2025-01-06 16:00 to 2025-01-13 16:00 UTC; requested to 2025-01-19 16:00
+Total Return: 0.69% (achieved prefix)
+Withheld: annualized_return, volatility, sharpe_ratio
+Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+
+Achieved-Prefix Metrics (<time> to <time>):
+  Total Return (prefix):    0.69%
+  Annualized Return:        withheld (achieved window is shorter than requested)
+  Max Drawdown (prefix):    0.00%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): withheld (achieved window is shorter than requested)
+  Sharpe Ratio:        withheld (achieved window is shorter than requested)
+
+Trade Statistics:
+  Closed Trades:       0
+  Win Rate:            N/A (no trades)
+  Avg Trade:           N/A (no trades)
+
+Exposure:
+  Time in Market:      87.50%
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 8
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    10.71% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      declared_sessions
+  Fill Timing:         availability_open_v2
+  Timing Version:      2
+  Quantity steps: whole units (default).
+  Steps govern the sizing verbs; raw and risk targets stay literal.
+
+Valuation Evidence:
+Valuation: STOPPED - 1 holding without a permissible mark at <time> (AAA)
+  Universe:                    fixed basket
+  Assumption-backed facts:     sessions (knowledge assumed effective)
+  Stale-mark horizon:          0 sessions (declared)
+  Exhausted marks:             refuse
+  Stale instrument-sessions:   0
+  Frozen instrument-sessions:  0
+  Longest freeze:              0 sessions
+  Max frozen value:            0
+  Max frozen weight:           0.00%
+  Frozen at end:               0 holdings, 0 (0.00% of equity)
+  Return if frozen worthless:  not applicable
+
+History Policy:
+  Price carry:                 5 sessions (default)
+  Output carry:                off (default)
+  Segment limit:               4 per fact, at least 16 (default)
+
+Completion Evidence:
+  Status:           INCOMPLETE
+  Requested Window: <time> to <time>
+  Achieved Window:  <time> to <time>
+  Last Fully Valued: <time>
+  Last Executed:    <time>
+  Performance:       incomplete
+  Affected IDs:      AAA
+
+Corporate-Action Evidence:
+Price basis: split_adjusted (declared)
+  Full policy record: summary(bt, what = "actions")
+
+==== wide-returns @ 100
+# A tibble: 14 × 4
+   ts_utc               complete incomplete  flat
+   <dttm>                  <dbl>      <dbl> <dbl>
+ 1 <time> NA          NA          NA
+ 2 <time>  0           0           0
+ 3 <time> -0.00150     0.00121     0
+ 4 <time>  0.00200     0.00102     0
+ 5 <time> -0.001000    0.00124     0
+ 6 <time>  0.00150     0.00104     0
+ 7 <time> -0.000999    0.00126     0
+ 8 <time> -0.00100     0.00106     0
+ 9 <time>  0.00250    NA           0
+10 <time> -0.000999   NA           0
+11 <time>  0.00150    NA           0
+12 <time> -0.000998   NA           0
+13 <time>  0.00150    NA           0
+14 <time>  0.000499   NA           0
+
