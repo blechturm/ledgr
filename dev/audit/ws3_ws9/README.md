@@ -35,16 +35,25 @@ measurement was run.
    a companion script, as Cuts 56 and 57 did. No harness change is proposed.
 5. **C3 is answerable now, and the answer is mostly "leave it".** The
    original question is stale: hashing, fact identity and trace validation
-   already run in DuckDB by focused decisions. The seed proposes five rules
-   and no production placement change in v0.3.0.
-6. **One correctness defect was found on the way** and reported at once.
+   already run in DuckDB by focused decisions. The cycle ran through an
+   independent Type 2 response (Codex, REVISE_SEED, eight findings, all
+   accepted) to [seed v2](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_seed_v2.md):
+   four questions asked together, and no production placement change in
+   v0.3.0. It stops before maintainer decisions.
+6. **Two correctness defects were found on the way** and reported at once.
+   Neither depends on the RFC. A third item, a release check that calls
+   removed functions, belongs to WS13.
 
 ## Escalated
 
 | Item | What | Where |
 | --- | --- | --- |
-| Correctness defect | Two complete membership sets with equal clocks and caller-supplied IDs that sort differently by bytes and by locale: `ledgr_facts_resolve()` returns different members by session collation, a committed run refuses under an English collation, and a sweep returns different final equity (1,000,002.82 against 1,000,008.70) on one sealed snapshot. Present in v0.2.2 for the resolver. | [Probe findings, section 1](../../spikes/persisted_data_placement/probe_findings.md#1-a-determinism-defect-found-on-the-way); reproduce with `tie.R` |
+| Correctness defect 1: tied membership sets | Two complete membership sets with equal clocks and caller-supplied IDs that sort differently by bytes and by locale. On one sealed snapshot: `ledgr_facts_resolve()` returns different members by session collation; a sweep returns different final equity (1,000,002.82 against 1,000,008.70); with sets of different width a committed run refuses under an English collation. **With sets of equal width the committed run does not refuse: the strategy is called on BBB nine times and the committed record shows nine decisions on AAA at AAA's prices.** Clean holds are regenerated in SQL by the same query that validates the trace. v0.2.2 records what the strategy saw. | [Probe findings, section 1](../../spikes/persisted_data_placement/probe_findings.md#1-a-determinism-defect-found-on-the-way) and `tie.R`; [response F1](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_response.md) and `response/check.R`, rerun by the author |
+| Correctness defect 2: caller settings on a shared instance | With `default_order = 'DESC'` set on another connection to the same file, the default universe and the returns series reverse; one return changes from +8.14e-8 to -1.10e-6 and minimum drawdown from -5.4e-7 to -3.2e-6, with no refusal. With `default_collation = 'nocase'`, run IDs `Alpha` and `alpha` both match and a valid handle refuses `ledgr_run_not_found`. Reset restores both. | [Response F2](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_response.md); `response/settings-4bbd890d.csv` |
+| A release check that cannot run (WS13's, static reading only) | `dev/bench/v0_2_2_long_window_regression/terminal_release.R` lines 140 and 141 call `ledgr_valuation_summary()` and `ledgr_corporate_action_summary()`. Cut 58 removed both; neither is defined in `R/` or exported. The definition of done asks for the terminal fixture on the committed candidate. Not executed here. | [Spikes inventory](evidence_spikes.md) |
 | Baseline that cannot support a release claim as written | "Reproduce the dense oracle, recorded pin outcomes and v0.2.2 reference": none of the three runs on the current product today. | [Baseline record, A2 to A4](baseline_and_pmwr.md#a2-the-dense-oracle-cbf25359) |
+| A mislabelled baseline in an existing record | `dev/bench/timing/records/ws5-timing-1/README.md` calls `14252ffb` "the v0.2.2 release base" and reports every cell within 1.10. That commit is the Cut 6 head of 2026-11-01. The tag is `7539be45`. No comparison against the real tag exists after Cut 28. | [Bench inventory](evidence_bench.md); checked with `git log -1 14252ffb` |
+| A v0.2.2 arm can abort a timing window | v0.2.2 has no workaround for the DuckDB 2.0.1 fault that corrupted 5 of 200 control runs in Cut 42. The harness never retries, so one failed slot invalidates a window. Give both arms a DuckDB 2.0.0 library through `R_LIBS` for that window, or accept the risk knowingly. | [Baseline record, A1](baseline_and_pmwr.md#a1-release-source-installations-comparability) |
 | Contradiction between accepted texts | Revision 35 keeps the peer clock and memory clauses unchanged and names PMwR 1.3-0. The bench design calls those clauses history, runs in a container without affinity, and pins and qualifies 1.3-1. | [Baseline record, B4](baseline_and_pmwr.md#b4-clocks-and-memory) |
 | Resource risk | Each worker process starts DuckDB with 24 threads. A verified process floors near 1.1 GiB on the private store. Eight workers would ask for about 192 threads and 16 to 20 GiB (estimate) on a 63.7 GiB host that had 28 GiB free during this work. | [Campaign, section 2](campaign.md#2-campaigns) |
 | A lesson for every timed cell | The first matched probe ran v0.2.2 with a strategy that could not read its features. It traded nothing and produced plausible timings. A zero-fill arm must fail the cell. | [Matrix, 4.1](measurement_matrix.md#41-parity-untimed-before-any-clock) |
@@ -61,7 +70,7 @@ measurement was run.
 | [m1_ws11b_dependencies.md](m1_ws11b_dependencies.md) | M1's lifecycle counts and cuts, destructive cases to avoid, WS11b's state, the dependency table, reserved identifiers |
 | [c3_boundary_map.md](c3_boundary_map.md), [c3_historical_evidence.md](c3_historical_evidence.md) | How ten operations cross the boundary today; 24 earlier experiments reconciled |
 | [C3 probe](../../spikes/persisted_data_placement/probe_findings.md) | Executed evidence, scripts and observations |
-| [C3 seed](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_seed.md) and its successors | The RFC artifacts |
+| C3 RFC: [seed v1](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_seed.md), [response](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_response.md) with its [probe](../../spikes/persisted_data_placement/response/probe_findings.md), [response review](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_response_review.md), [seed v2](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_seed_v2.md) | Stages 1 to 5. Seed v2 section 6 holds the nine maintainer questions with a recommendation and the strongest objection each |
 
 The inventories were drafted by read-only sub-agents and checked by the
 author against source where a conclusion rests on them. Each states what it
@@ -119,8 +128,11 @@ None is proposed for v0.3.0 by this work. Each needs the matched record first.
 
 ## Decisions asked of the maintainer
 
-1. **The membership tie:** refuse tied complete sets, or order by bytes
-   everywhere. And who owns the fix.
+1. **The two correctness defects:** for tied membership declarations, a
+   precedence rule or a refusal, an independent check of regenerated holds
+   against the axis the strategy saw, and what happens to records already
+   written; for caller settings, whether shared instances are supported.
+   And who owns each fix.
 2. **The dense oracle:** what "reproduce" means now that dense mode is
    removed and six differences are accepted.
 3. **The short-run comparison:** Windows shared harness, as the plan says, or
@@ -135,7 +147,9 @@ None is proposed for v0.3.0 by this work. Each needs the matched record first.
    scope on this host.
 8. **A machine window:** about nine hours across three sittings, after M1
    and WS11b integrate.
-9. **C3:** the seven questions in the seed, after the response.
+9. **C3:** the nine questions in seed v2, section 6.
+10. **The terminal release fixture:** route the removed-function calls to
+    WS13 before the rehearsal.
 
 ## Environment of every experiment
 

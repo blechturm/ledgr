@@ -119,6 +119,29 @@ is the right order of magnitude today.
 | `count(*)`, `sum(INTEGER)` | integer | numeric; a BIGINT above 2^53 loses digits |
 | `0.1 + 0.2 = 0.3` | false | true: the literals are DECIMAL |
 
+## Corrections after the response (2026-12-28)
+
+The observations above stay as recorded. Three readings of them were wrong
+or too strong. See the [response](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_response.md)
+and its [probe](response/probe_findings.md), which I reran.
+
+- **Section 1 understates the defect.** With one member per tied set the
+  committed run does not refuse. The strategy is called on BBB and the
+  decoded record shows AAA at AAA's prices. My fixture refused only because
+  its sets had different widths. "Four orderings" should read: two R sites
+  by locale, admission by radix, SQL by its default.
+- **Section 4 claims too much.** The driver holds the whole result as an R
+  data frame before the first fetch, so chunking does not bound the R heap
+  either; it bounds the returned chunk. The reduction arm projects fewer
+  columns and does different work, so "halves the growth", the per-million
+  slopes and the sort share are not supported. Keep the peaks as warnings.
+- **Section 5, the order-fixed sum.** `sum(v ORDER BY i)` equals a plain
+  loop. It does not equal R's `sum()`. A fixed order does not make a SQL
+  sum a substitute for an R reduction.
+
+Section 3 times the append call between begin and commit on a toy table. It
+shows no net saving for a durable publication.
+
 ## What the seed may consume
 
 - Sections 1 and 5 are executed counterexamples to "an ordered read is an
