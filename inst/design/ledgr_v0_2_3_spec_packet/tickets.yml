@@ -12401,6 +12401,50 @@ cuts:
     authority: "[Q1](../rfc/rfc_performance_admissibility_v0_3_0_synthesis.md#2-positive-admission-at-both-boundaries-q1)"
     sequencing: "WS124 in ticket order, parallel to WS122. Close before WS125. Independent of withholding and reopening."
     identity: "No new format, audit encoding or identity. Refuse insufficient proof and invalid lattice exclusions."
+  - id: 66
+    name: "Present history frames and sweep previews honestly"
+    cut: "2026-12-28"
+    status: "open"
+    workstreams: [128]
+    accepted: >-
+      Maintainer accepted the [WS11b synthesis](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/maintainer_acceptance.md)
+      and the [revised proposal](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/cuts/cut66.md)
+      with its review dispositions on 2026-12-28.
+    cut_review: >-
+      [Independent coverage review](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/cuts/cut_review.md)
+      CHANGES_REQUIRED; seven findings applied from its replacement text
+      ([dispositions](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/cuts/cut_review_dispositions.md)).
+    authority: "WS11b P3 and P2 under the scope freeze (research tasks 1, 2 and 5)."
+    sequencing: "Starts now. Coordinate P2 print hunks and shared fixtures with Cut 62; rebase on integrated Cut 62 if it lands first."
+    identity: "No snapshot, run configuration or store format change. History presentation and classed helper refusals only."
+  - id: 67
+    name: "Scope the by-ID promotion reader to its experiment"
+    cut: "2026-12-28"
+    status: "open"
+    workstreams: [129]
+    accepted: >-
+      Maintainer accepted the [revised proposal](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/cuts/cut67.md)
+      with its review dispositions on 2026-12-28.
+    cut_review: >-
+      [Independent coverage review](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/cuts/cut_review.md)
+      PASS_AFTER_PATCHES; patches applied.
+    authority: "WS11b P1, correctness."
+    sequencing: "Implementation after integrated Cut 62. Independently reviewable from Cut 68."
+    identity: "No snapshot, run configuration, store format or compact audit change. New ledgr_run_not_found refusal for unknown, foreign and orphaned IDs."
+  - id: 68
+    name: "Align walk-forward test runs with recorded folds"
+    cut: "2026-12-28"
+    status: "open"
+    workstreams: [130]
+    accepted: >-
+      Maintainer accepted the [revised proposal](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/cuts/cut68.md)
+      with its review dispositions on 2026-12-28.
+    cut_review: >-
+      [Independent coverage review](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/cuts/cut_review.md)
+      CHANGES_REQUIRED; findings applied.
+    authority: "WS11b P5, correctness and research task 5."
+    sequencing: "Implementation after integrated Cut 61, including WS123. Independently reviewable from Cut 67."
+    identity: "No export, class, execution path, stored format or identity change. Public result shape of wf$test_runs changes (NEWS); new prefix refusal."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14507,6 +14551,24 @@ workstreams:
     status: "pending"
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3446, before dependent work", reason: "One proof protects both admission boundaries and eligible populations."}
+  - id: 128
+    name: "Honest history-frame and sweep-preview presentation"
+    cut: 66
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3453", reason: "One presentation workstream; both tickets share console witnesses."}
+  - id: 129
+    name: "Snapshot-scoped promotion-context reader"
+    cut: 67
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3454", reason: "Correctness repair with retry-equality preservation."}
+  - id: 130
+    name: "Fold-aligned walk-forward test runs and recorded-prefix validation"
+    cut: 68
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3455", reason: "Public result shape change with lifecycle preservation."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -29724,3 +29786,47 @@ tickets:
       - "Verify review, objectives, panels, diagnostic provenance and selected test links. Reuse masks and preserve independently validated entry, warnings, carry and scoring precedence."
       - "Stable regions alone require contiguous eligible rectangles on original levels. Verify gaps, holes, collapse, valid edges, irregular numeric and ordered axes with unchanged statistical rules."
       - "Installed red/green, identity, persistence, targeted topics, suite, debug comparison, package and release checks."
+  - id: "LDG-3452"
+    title: "Fall back to a bounded table and check exact history structure"
+    workstream: 128
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: "LDG-3452 (P3) in the accepted Cut 66 proposal, including help and the context-pulse-data contract."
+    acceptance:
+      - "Transformed frames print a bounded ordinary table; the rich header appears only on consistent frames and labels the originating read. Exact name and type checks; long value and source validation; classed refusals."
+      - "Discriminating witnesses and planted faults as in the proposal; measured check cost on large frames, with the trade-off returned if material."
+  - id: "LDG-3453"
+    title: "Show varying settings first in bounded sweep and review previews"
+    workstream: 128
+    status: "pending"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: "LDG-3453 (P2) in the accepted Cut 66 proposal, coordinated with Cut 62 print hunks."
+    acceptance:
+      - "Variation judged on the printed preview rows with existing clipping and projection order; no second full scan; returned objects, ordering, budgets and disclosures unchanged."
+      - "80 and 120 column witnesses for sweep and review with the declaration-order planted fault; large-sweep print cost measured."
+  - id: "LDG-3454"
+    title: "Resolve the run in the experiment's snapshot before reading its promotion audit"
+    workstream: 129
+    status: "pending"
+    priority: "P0"
+    effort: "S"
+    dependencies: ["LDG-3446"]
+    scope: "LDG-3454 (P1) in the accepted Cut 67 proposal, including the three readers' help and the promotion-commit contract."
+    acceptance:
+      - "Unknown, foreign-snapshot and orphaned IDs refuse ledgr_run_not_found; valid cases, existing refusals and the selective read preserved; planted fault removes the scoped lookup."
+      - "Cut 62 cross-build retry equality repeated on a copied schema 136 store; package build and check."
+  - id: "LDG-3455"
+    title: "Align wf$test_runs with recorded folds and validate the recorded prefix"
+    workstream: 130
+    status: "pending"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3444"]
+    scope: "LDG-3455 (P5) in the accepted Cut 68 proposal, including callers, help, vignettes and the walk-forward folds contract."
+    acceptance:
+      - "length and names invariants and exact slot contents on live, reopened and copied results; contiguous-prefix refusal with ledgr_walk_forward_evidence_invalid; compact unwind and lifecycle semantics preserved."
+      - "Witnesses and positive controls as in the proposal; package build and check; integrated revalidation after Cuts 64 and 65."
