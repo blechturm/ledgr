@@ -1,13 +1,20 @@
 # Performance admissibility and candidate eligibility
 
 Role: record
-Status: draft
-Authority: pending maintainer acceptance
+Status: accepted
+Authority: Binding for the stated pending scope. Current contracts govern shipped behavior.
+
+**Accepted 2026-12-28, implementation pending.** The maintainer accepted
+the [synthesis at abe45d0d](https://github.com/blechturm/ledgr/blob/abe45d0d098f888815552aa607f3ed551e0ae87a/inst/design/rfc/rfc_performance_admissibility_v0_3_0_synthesis.md)
+and [independent Type 1 verification](rfc_performance_admissibility_v0_3_0_final_review.md)
+including all three resolved findings. The [RFC pipeline](README.md#performance-admissibility)
+routes the pending obligations. The investigation in Section 10 is a
+v0.3.1 design spike only.
 
 Stage 7, independent decision synthesis, 2026-12-28. [Q1-Q6](rfc_performance_admissibility_v0_3_0_maintainer_decisions.md)
-settle the product choices. This draft specifies pending work only. The
+settle the product choices. This synthesis specifies pending work only. The
 [contracts](../contracts.md#contract-promotion-selection-status) govern shipped behavior.
-No cut, implementation or routing here.
+Acceptance authorizes no cut or implementation.
 
 **Stage 8 revision 1, 2026-12-28.** Clarified join evidence, eligibility
 across the full ranking, warned candidates and scoring faults in Sections

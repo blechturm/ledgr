@@ -1,8 +1,8 @@
 # Performance admissibility and candidate eligibility · final review
 
 Role: record
-Status: draft
-Authority: Independent Type 1 evidence, pending maintainer acceptance.
+Status: accepted
+Authority: Independent review evidence. The accepted synthesis governs pending work.
 2026-12-28. Maintainer-authored briefs. Stage 7 author performance_synthesis.
 Stage 8 verifier performance_verify in a separate session. The seed author
 recorded the verifier's findings and dispositions. No implementation review.
@@ -86,5 +86,6 @@ no further correction.
   and issue hint were unchanged. No conflict found by source inspection.
 
 One independent Type 1 review, one focused correction verification and one
-focused planning check. No open finding. Await final maintainer acceptance
-before Stage 9. No routing, ticket allocation or implementation here.
+focused planning check. No open finding. The maintainer accepted
+the [synthesis](rfc_performance_admissibility_v0_3_0_synthesis.md) and
+this verification at abe45d0d on 2026-12-28, including all three resolutions.
