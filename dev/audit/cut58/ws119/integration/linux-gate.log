@@ -1,0 +1,28 @@
+R: Rscript (R) version 4.6.0 (2026-04-24)
+duckdb: 2.0.1
+sha256: d54d0458a977fa43eedc4c2cf4d7b8aeb18961716bc7085a157152bac52b3483  ledgr_0.3.0.tar.gz
+install exit=0
+check exit=0
+  ‘ttr-indicators.qmd’ using ‘UTF-8’... OK
+  ‘walk-forward.qmd’ using ‘UTF-8’... OK
+ OK
+* checking re-building of vignette outputs ... SKIPPED
+* DONE
+
+Status: OK
+
+--- testthat summary ---
+> library(testthat)
+> # The suite runs with ledgr's internal debug checks on unless the caller set
+> # LEDGR_INTERNAL_DEBUG; it must be set before ledgr loads.
+> if (!nzchar(Sys.getenv("LEDGR_INTERNAL_DEBUG"))) Sys.setenv(LEDGR_INTERNAL_DEBUG = "1")
+> library(ledgr)
+> 
+> test_check("ledgr")
+[ FAIL 0 | WARN 0 | SKIP 0 | PASS 16737 ]
+> 
+> proc.time()
+    user   system  elapsed 
+1349.691  223.993 1479.631 
+
+[exited with code 0]

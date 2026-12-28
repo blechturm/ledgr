@@ -12142,7 +12142,7 @@ cuts:
   - id: 58
     name: "Deliver the accepted inspection readers and first-screen displays"
     cut: "2026-12-27"
-    status: "open"
+    status: "closed"
     revision: "6 against e2caaa78 on release/v0.3.0 (proposal 4d314075)"
     workstreams: [114, 115, 116, 117, 118, 119]
     cut_review: >-
@@ -12225,20 +12225,37 @@ cuts:
       Codex review each other's tracks). Design concerns return
       NEEDS_TYPE_2. A third correction goes to the maintainer.
     closeout: >-
-      WS114 through WS119 and LDG-3427 through LDG-3439 are complete on
-      cut58/integration (track 1 with track 2 merged, track 3 and
-      origin/release/v0.3.0), awaiting the maintainer's acceptance; nothing is
-      merged into release/v0.3.0 or pushed. Maintainer decisions during
-      delivery: WS114 F4 completion from the run row (2026-12-27); R CMD check
-      once, in WS119; whole suite only in the final round (2026-12-28); WS117
-      third round disposition and F17 order; LDG-3437 review folded into WS119;
-      WS119 completion route in print(bt), x$candidate_comparison in the
-      walk-forward footer and run_id in ledgr_run_fills(). Held for the
-      maintainer: WS114 re-review 2's two documentation patches.
+      The maintainer accepted Cut 58 on 2026-12-28, including the WS119
+      final review and the approved review-plan deviation (the LDG-3437
+      review folded into WS119), and authorized integration and the push
+      to release/v0.3.0. WS114 through WS119 and LDG-3427 through LDG-3439
+      are complete. Maintainer decisions during delivery: WS114 F4
+      completion from the run row (2026-12-27); R CMD check once, in WS119;
+      whole suite only in the final round; WS117 part 1 third-round
+      disposition and F17 column order; completion route in print(bt),
+      x$candidate_comparison in the walk-forward footer and run_id in
+      ledgr_run_fills() (2026-12-28). WS114 third correction: both held
+      documentation patches approved and applied as proposed. Revision 65
+      reconciled; the decisions.md inspection row keeps the public-workflow
+      amendment and every Cut 58 contract rule group. The 24 revision 62
+      rows for Cut 58 integration: 16 retain, 8 repaired in the native
+      synthesis, 0 refer ([record](../../../dev/audit/cut58/ws119/revision62_rows.md)).
+      Final qualification on 973ef653: debug-on whole suite 16,741 tests,
+      0 failures; Windows R CMD build and check Status OK with 16,742 tests
+      and every Quarto vignette (tarball SHA-256 d54d0458); Ubuntu 24.04 WSL R CMD check of the same tarball Status OK with 16,737 tests ([integration record](../../../dev/audit/cut58/ws119/integration/README.md)).
+      Debug comparison identical; install comparison 481 checks and read
+      boundary 16/16 with 3/3 planted reads on the final install.
+    pkgdown_exception: >-
+      Accepted by the maintainer on 2026-12-28 as a documented Cut 58
+      exception, equivalent on the base tree: the local full site build
+      stops in the home page when downlit highlights the README install
+      block pak::pak("blechturm/ledgr"). Reference pages with examples, all
+      28 articles and NEWS build. Resolution routes to WS12 before
+      publication. [Reproduction and build evidence](../../../dev/audit/cut58/ws119/pkgdown/README.md).
     referrals: >-
       M1 (pre-freeze correctness, separate Type 2 RFC): incomplete sweep and
       training candidates keep finite partial-run Sharpe and volatility
-      (minimal reproduction E:/ledgr-tmp/c58/closeout/repro_partial_sharpe.R;
+      (minimal reproduction dev/audit/cut58/closeout/repro_partial_sharpe.R;
       surfaces: sweep rows and print, saved and reopened sweeps, walk-forward
       training scores, candidate comparison); incomplete candidates stay
       excluded from ranking, extraction and walk-forward selection; dropping
@@ -12256,8 +12273,8 @@ cuts:
       the maintainer fixes: thirteen independent verdicts over thirteen
       tickets (1.000, measured only), plus five Codex cut reviews. Codex
       reviewed the Claude-implemented tracks, a Claude agent the Codex track.
-      One third correction went to the maintainer (WS117 part 1); WS114's
-      held patches would be a third. No own-session verdict.
+      Two third corrections went to the maintainer (WS117 part 1 and WS114's
+      held documentation patches). No own-session verdict.
     release_impact: >-
       Three exports retired, two added, summary(bt) returns a value, one
       store schema bump requiring a rebuild. Help, vignettes for retired
@@ -14238,6 +14255,7 @@ workstreams:
     name: "Reusable backtest summary and focused reads"
     cut: 58
     status: "complete"
+    accepted: "2026-12-28 by the maintainer with the acceptance of Cut 58."
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3429, before WS117", reason: "Verify oracle parity against the pinned base, refusals before I/O, single disclosure, offline print and complete caller migration before display work edits the same files."}
@@ -14248,12 +14266,14 @@ workstreams:
       already read, no top-level field or query, 2026-12-27) plus F6, F8-F10,
       [re-review 2](ws114_close_rereview_2.md) PASS_WITH_PATCHES. Its two
       documentation-only patches (survivorship-bias.md run_inventory hint
-      order; ws114 audit README provenance) are held for the maintainer as
-      a third correction and are not applied.
+      order; ws114 audit README provenance) were a third correction; the
+      maintainer approved both on 2026-12-28 and they were applied as
+      proposed.
   - id: 115
     name: "Walk-forward candidate comparison and session discovery"
     cut: 58
     status: "complete"
+    accepted: "2026-12-28 by the maintainer with the acceptance of Cut 58."
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3431, before WS119", reason: "Verify association against independently known rows, every state, snapshot scoping and that discovery reads no scores, grid or runs."}
@@ -14268,6 +14288,7 @@ workstreams:
     name: "Feature preparation reader and used-package provenance"
     cut: 58
     status: "complete"
+    accepted: "2026-12-28 by the maintainer with the acceptance of Cut 58."
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3432 (with LDG-3438), and again after LDG-3433, before LDG-3437", reason: "Verify the status and row matrix, hydrated definitions and copied reads; then the M6 groups, attempt boundary, schema bump and refusal."}
@@ -14280,6 +14301,7 @@ workstreams:
     name: "First-screen displays, help corrections, run IDs and labels"
     cut: 58
     status: "complete"
+    accepted: "2026-12-28 by the maintainer with the acceptance of Cut 58."
     depends_on_workstream: 114
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3436, and again after LDG-3437", reason: "Verify no omitted or duplicated disclosure, bounded width, unchanged values; then label stability and grid binding."}
@@ -14298,6 +14320,7 @@ workstreams:
     name: "Routed direct repairs"
     cut: 58
     status: "complete"
+    accepted: "2026-12-28 by the maintainer with the acceptance of Cut 58."
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "Joint with the first WS116 review", reason: "Small repairs under existing contracts."}
@@ -14308,6 +14331,7 @@ workstreams:
     name: "Qualify the inspection delivery"
     cut: 58
     status: "complete"
+    accepted: "2026-12-28 by the maintainer with the acceptance of Cut 58."
     depends_on_workstream: [114, 115, 116, 117, 118]
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3439, before cut close", reason: "Release readiness on the integrated tree."}
