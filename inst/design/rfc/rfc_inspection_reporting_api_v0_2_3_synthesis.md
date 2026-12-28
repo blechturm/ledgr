@@ -18,10 +18,10 @@ This synthesis weighs [seed v1](rfc_inspection_reporting_api_v0_2_3_seed.md), th
 Process record. Stage 6 was settled ahead of Stage 5, as the decisions file states. Seed v2 is by Codex and this synthesis by Claude, which satisfies rotation. The Stage 3 response came from a separate session of the same model. The Stage 8 review is by a fresh Codex reviewer, a different author from this synthesis. Both synthesis sessions were read-only and executed nothing. Statements about code rest on the cited lines. Statements about runtime behavior rest on the WS11a record, the [Stage 4 reader checks](../../../dev/spikes/inspection_reporting/probe_findings.md) and, in revision 2, the Stage 8 review's recorded checks. Section 12 lists what that leaves open.
 
 **Post-acceptance amendment 1, 2026-12-22.** After [Stage 9](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#stage-9-acceptance)
-the maintainer accepted [D3](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation).
-Codex applied the amendment below. Earlier reviews cover revision 3.
+the maintainer accepted [D3](rfc_inspection_reporting_api_v0_2_3_maintainer_decisions.md#d3-separate-reconciliation). Codex applied the amendment below. Earlier reviews cover revision 3.
 D3 resolves the measured trace escalation and the two pre-cut choices.
 Implementation remains pending.
+**Amended 2026-12-28.** The maintainer accepted [amendment 2](#public-workflow-audit) under [revision 65](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-65).
 
 ## 1. Verdict
 
@@ -339,7 +339,7 @@ proofs remain due there.
 
 ## 10. Future obligations and horizon
 
-**Accepted obligations, for the pipeline.**
+**Accepted obligations, for the pipeline.** [Amendment 2, 2026-12-28](#public-workflow-audit) adds a question to WS11b and a handoff to WS12.
 
 - **D2, accepted separately.** [Native cut 2](rfc_native_representation_v0_2_3_synthesis.md#13-portable-walk-forward-grids) owns the session grid and explicit read. WS12 teaches which inputs a copy discloses and WS13 checks the handoff.
 - **Native names discharged.** On acceptance, Section 3.3 satisfies the [inspection-names obligation](README.md#native-representation). Each native cut then proves parity for the fields it moves.
@@ -388,3 +388,24 @@ proofs remain due there.
 - This replaces the earlier limit that derived the folds requiring links from those linked-run verification reads today. That derivation missed a failed fold with a test. By reading, the writer gives a fold row status `DONE`, `PARTIAL` or `FAILED` only, and the [interrupt handler](../../../R/walk-forward.R#L221-L229) breaks before appending a fold. The schema also [admits](../../../R/db-schema-current.R#L209) `INTERRUPTED` on a fold. No such fold was observed.
 - The observed failure had source `train`, a seeded one-fold fixture and a `DONE` run. A previous-sourced failure, the unusable final equity exit and an unseeded session were not observed. I did not trace every status a returned test run can hold, and today's run reader accepts `DONE` and `INCOMPLETE` only. Proof 6 keeps the intact failure readable, so a legitimate run that reader rejects would surface there. Errors raised elsewhere after execution, such as while building the carried opening, were not traced.
 - On a training-only failure no record that must exist can contradict the selected key. A changed key there would still name another candidate in degradation beside a missing test value. F1 as accepted keeps that fold legal, and this revision does not address it.
+
+<a id="public-workflow-audit"></a>
+## Amendment 2 · Using the inspected result in R, 2026-12-28
+
+In [WS11b](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws11b-public-workflows),
+follow each of the six tasks beyond the display. Start with the integrated
+public result. Can a reader find and reuse the right evidence without
+guessing how records fit together? A documented field is a valid answer.
+For example, follow the comparison's fold and linked run even when an
+earlier fold has no test. Check who owns the opened run. For a sweep,
+verify what a plot omits and which ordered population a selection retains.
+
+Send the working calls and any limitations to [R2](rfc_documentation_roles_v0_2_3_synthesis.md#public-workflow-teaching).
+Record defects or deferrals in the same review under the [scope freeze](../ledgr_roadmap.md#scope-freeze).
+The [separate M1 decision](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-65)
+owns review selection. The audit authorizes no new reader or retirement.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 10, WS11b and WS12 handoff | Amended | [Public workflow audit](#public-workflow-audit) |
+| This synthesis | Reader behaviour and evidence | Unchanged | [Section 3](#3-decisions) and [Section 7](#7-proof-and-measurement-before-the-cut) |

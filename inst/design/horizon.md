@@ -88,6 +88,11 @@ disclose incompatible windows, carried state, warnings and missing scores?
 Compare a recipe using the existing tables with the needs of
 [reports](#h137) and [external analysis packages](#h073).
 
+After the [WS11b exercise](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11b-public-workflows),
+where would a settings table improve on public columns and ordinary R?
+How could it retain conflicting parameter names and structured values
+without suggesting that a plotting table is sufficient for promotion?
+
 <a id="h142"></a>
 ### 2026-12-26 [research] Parameter sensitivity around a sweep optimum
 
@@ -108,7 +113,17 @@ task, a reverse lookup from execution time if the guarded recipe proves
 awkward, or keyed and filtered trace reads if measured costs justify them.
 [Inspection Section 10](rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#10-future-obligations-and-horizon)
 leaves these open as possibilities alongside [Quarto](#h137) and
-[Shiny](#h067). None is scheduled.
+[Shiny](#h067). No implementation is scheduled.
+
+The [v0.3.1 review](ledgr_roadmap.md#research-read-followups) can use
+the [portfolio](../../dev/spikes/research_ux/portfolio.R) and
+[indicator](../../dev/spikes/research_ux/technical.R) examples. When
+would a joint view of positions, orders and cash explain more than a
+series of instrument reads? How could a dated table preserve gaps, carry,
+warm-up and the different information available at each decision?
+Which steps still require knowledge of object layout once the
+[public recipes](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-public-workflows)
+are taught?
 
 <a id="h140"></a>
 ### 2026-12-22 [research] Verifying experiment identity outside R
@@ -363,6 +378,12 @@ would selected process settings beside the R version help explain why
 without changing identity? Other possibilities include detecting workspace
 methods for called generics, supporting specific formula specials or data
 masks, and checking helper freshness against declared dependencies.
+
+For the [investigative reproduction question](ledgr_roadmap.md#research-read-followups),
+what evidence could link a new attempt to a stopped evaluation when
+the original opening state or scoring window cannot be recreated?
+How should the researcher see which assumptions changed without
+implying eligibility for promotion or claiming exact reproduction?
 
 <a id="h124"></a>
 ### 2026-12-21 [infrastructure] Detect same-version research package changes

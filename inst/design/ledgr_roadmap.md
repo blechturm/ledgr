@@ -127,6 +127,9 @@ belong to [v0.3.1](#complexity-checks).
 current governance process. WS12 checks design guidance across `inst/design/`.
 WS13 reconciles changes before certification. Neither review adds a gate.
 [Governance consolidation](#governance-consolidation) follows in v0.3.1.
+[Revision 65](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-65) adds
+one question and a teaching objective within WS11b and WS12. The same
+scope test applies.
 
 **Research use.** ledgr is an R framework for reproducible backtesting
 and quantitative investment research. In v0.3.0 a daily, long-only
@@ -335,6 +338,15 @@ never selected. [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-inspection-re
 will teach the reads and what a copy discloses. WS13 verifies the handoff.
 [Quarto reports](horizon.md#h137) and a [read-only Shiny explorer](horizon.md#h067)
 remain future consumers.
+
+**Using results in R, 2026-12-28.** [WS11b](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11b-public-workflows)
+checks whether the six tasks require knowledge of object internals after
+Cut 58. [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-public-workflows)
+teaches the verified routes in the existing guides and help. Preserve
+ordinary table analysis and documented fields. The separate
+[M1 Q6 decision](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-65)
+addresses selection provenance under the freeze. Review extraction
+follows admission checks and remains subject to M1 review and routing.
 
 - Use the [Research Strategy UX Brief](ledgr_v0_2_2_spec_packet/research_strategy_ux_brief.md)
   as design input, not as a wholesale accepted API. Reconcile its goals with
@@ -693,6 +705,26 @@ Link to the exact timing rules in help. For indicators, use the generated
 catalogue for reference and teach one representative recipe per task.
 Check whether readers can find a supported form without reading a long
 catalogue in a tutorial.
+
+<a id="research-read-followups"></a>
+##### Research workflows to revisit in v0.3.1
+
+Use the [WS11b findings](ledgr_v0_2_3_spec_packet/macro_plan.md#ws11b-public-workflows)
+to compare public recipes with a combined explanation of a rebalance
+across instruments and an aligned price and multi-indicator table.
+Check whether repeated joins cause errors or lose evidence. Keep recorded
+decisions distinct from reconstructed histories and the separate
+[decision preview](#decision-preview). Revisit unresolved lookup, cleanup
+or settings-table friction only where the examples demonstrate a need.
+
+At [M1 routing](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-65),
+take up Q2’s bounded design spike on linking an investigative
+run to its source. Distinguish exact reproduction, diagnostic re-execution
+and changed assumptions. Identify which inputs and windows can be proved.
+Keep ordinary promotion separate. These are investigations alongside
+[PIT](#pit-inputs), which remains primary. No new reader or execution
+operation is committed. See the [inspection](horizon.md#h141) and
+[reproduction](horizon.md#h125) questions.
 
 <a id="complexity-checks"></a>
 ##### Automated complexity and dependency checks in v0.3.1
