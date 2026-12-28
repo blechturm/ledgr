@@ -388,3 +388,38 @@ write-admission queries and the owned paths. The boundary question goes to
 the maintainer. Meanwhile, complete the inventory and the per-setting
 dispositions as the review lays out; that work is needed whichever way the
 boundary is decided. Do not register or implement.
+
+## Update 13 (2026-12-29) · membership accepted; Stage 9 complete
+
+The integration line is at `5690aacc`. The operative record is
+`inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_maintainer_decisions.md`,
+with its pipeline row and `decisions.md` entry.
+
+**Accepted:** MA1–MA4 and the `member_digest` column on decision pulse
+headers (SHA-256 over the ordered, length-framed UTF-8 member IDs). All eight
+Cut 43 gates apply. Integrated read-side cost evidence is due before format
+freeze.
+
+**Amended the same day: LDG-3457 is withdrawn.** There is no interim
+check. Revised allocation, all proposed until cut review and registration:
+- **Cut 69 / WS131 / LDG-3456:** MA1 (deterministic authority, admission,
+  attribution).
+- **WS132 / LDG-3458 inside Cut 64:** MA2–MA4 in full, including the
+  mandatory commit-time comparison against the actual strategy inputs. The
+  equal-width substitution reproduction and its positive control are its
+  acceptance evidence.
+- **Interim limitation:** builds before Cut 64 must not be used to
+  establish authoritative membership-correspondence evidence.
+
+**WS3/WS9:** please draft two cut proposals on your branch, in the M1
+cut-proposal format, and I will run the independent cut reviews:
+1. Cut 69 (MA1);
+2. the WS132 workstream for Cut 64.
+
+The second must name its files, DDL, codec 4, witnesses (including the
+equal-width control), and its shared surfaces with WS126 and B.
+
+**M1:** WS132 joins Cut 64 as a separately reviewed workstream. You already
+agreed to this. WS126 applies the combined marker and fixtures once both
+deltas are accepted. The representation is a column on the existing pulse
+header, not a new table.
