@@ -8,7 +8,7 @@ path to README and the homepage. Preserve their existing render workflows.
 [WS12](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-diataxis) adopts
 Diátaxis for the v0.3.0 editorial pass. The [Documentation Contract](contracts.md#documentation-contract)
 governs shipped behaviour, names, checks and mandatory wording.
-[R2](rfc/README.md#documentation-review) reviews individual moves and
+[WS12](rfc/README.md#documentation-roles-pin-reset) verifies the accepted moves and
 test changes. A new teaching title alone cannot retire a contracted path.
 
 Use Quarto for articles. Keep a single executable source for each example.

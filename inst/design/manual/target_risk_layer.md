@@ -3,9 +3,12 @@
 
 **Status:** Reviewable maintainer-manual article for v0.1.9.5 LDG-2638.
 
-**Authority:** Synthesis plus implementation trace. Binding scope
-remains in `../contracts.md`, the chainable-risk synthesis, and the
-v0.1.9.3 spec packet.
+**Authority:** For v0.3.0 see the [target risk
+contract](../contracts.md#contract-execution-target-risk). The JSON
+plan, hash recipe and helper names below describe the earlier risk
+implementation. Follow the [native storage
+rules](../contracts.md#contract-json-durable-bytes) for persisted
+evidence.
 
 This article explains the bounded target-risk layer. It does not
 authorize a portfolio optimizer, affordability model, liquidity model,

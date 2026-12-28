@@ -3,9 +3,12 @@
 
 **Status:** Reviewable maintainer-manual article for v0.1.9.5 LDG-2638.
 
-**Authority:** Synthesis plus implementation trace. Binding scope
-remains in `../contracts.md`, the public transaction-cost RFC synthesis,
-and the v0.1.9.1 spec packet.
+**Authority:** For v0.3.0 see the [cost model
+contract](../contracts.md#contract-execution-cost-model). The resolver
+trace predates native storage. Treat the JSON plan and reconstruction
+helpers as historical. Follow the [native storage
+rules](../contracts.md#contract-json-durable-bytes) for persisted
+evidence.
 
 This article explains how public cost models become fold-time fill
 prices and fees. It is maintainer prose, not a new contract.

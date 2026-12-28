@@ -4,9 +4,7 @@ title: "Observability And Determinism"
 
 **Status:** Reviewable maintainer-manual article for LDG-2540.
 
-**Authority:** Synthesis plus implementation trace. Binding execution, strategy,
-telemetry, fingerprint, RNG, and verification contracts remain in
-`../contracts.md`.
+**Authority:** For v0.3.0 see the [execution identity contract](../contracts.md#contract-execution-identity). The JSON codec, strategy-state serialization and file locations below describe earlier builds. Follow the [native storage rules](../contracts.md#contract-json-durable-bytes) for persisted evidence.
 
 You need to explain why a ledgr result can be trusted after the session that
 created it has ended. This article maps the observability and determinism

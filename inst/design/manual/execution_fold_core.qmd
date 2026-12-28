@@ -4,9 +4,7 @@ title: "Execution And Fold Core"
 
 **Status:** Reviewable maintainer-manual article for LDG-2532.
 
-**Authority:** Synthesis plus implementation trace. The binding execution
-contract is `../contracts.md`; the trace below replaces the retired
-fold-core workbook as the current code-reading map.
+**Authority:** For v0.3.0 see the [fold core contract](../contracts.md#contract-execution-fold-core). Use the current stage boundaries and ownership rules when tracing a pulse. Earlier file locations describe the original implementation. Follow the [native storage rules](../contracts.md#contract-json-durable-bytes) for persisted evidence.
 
 You need to change execution code without creating a second engine, weakening
 snapshot guards, or changing run/sweep semantics by accident. This article gives

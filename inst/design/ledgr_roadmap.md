@@ -123,8 +123,10 @@ maintenance evidence in existing reviews only. The automated checks
 belong to [v0.3.1](#complexity-checks).
 [Revision 62](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-62) routes
 74 advisory findings through Cut 58 integration, WS11a, WS12 and WS13.
-It adds no release gate. [Governance consolidation](#governance-consolidation)
-follows in v0.3.1.
+[Revision 63](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-63) keeps the
+current governance process. WS12 checks design guidance across `inst/design/`.
+WS13 reconciles changes before certification. Neither review adds a gate.
+[Governance consolidation](#governance-consolidation) follows in v0.3.1.
 
 **Research use.** ledgr is an R framework for reproducible backtesting
 and quantitative investment research. In v0.3.0 a daily, long-only
@@ -498,8 +500,8 @@ reader paths. The original evidence and rejected alternatives still apply.
     Index worked examples by research question, reusing those same pages.
     Keep the audience and supported uses on the homepage, and essential
     workflows discoverable offline in a documented installation. Keep
-    Quarto, pkgdown and the existing release checks. [R2](rfc/README.md#documentation-review)
-    reviews placement, cross-links and tests under the [styleguide](vignette_styleguide.md#article-roles).
+    Quarto, pkgdown and the existing release checks. [WS12](rfc/README.md#documentation-roles-pin-reset)
+    applies the accepted R2 placement, cross-links and tests under the [styleguide](vignette_styleguide.md#article-roles).
     This changes how the frozen work is done. It adds no workstream,
     publishing platform or release gate.
 
@@ -737,6 +739,7 @@ in their respective workstreams.
 <a id="governance-consolidation"></a>
 ##### Design document governance in v0.3.1
 
+Review the governance process using findings from the [v0.3.0 consistency pass](ledgr_v0_2_3_spec_packet/macro_plan.md#design-consistency).
 Alongside the development checks, consolidate the existing governance
 report under the [reference policy](rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md#reference-review).
 Keep PIT work primary and the report advisory.

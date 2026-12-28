@@ -3,15 +3,17 @@
 
 **Status:** Reviewable maintainer-manual article for LDG-2542.
 
-**Authority:** Synthesis plus implementation trace. Binding execution
-contracts remain in `../contracts.md`, accepted RFC rows in
-`../rfc/README.md`, and the active packet in
-`../ledgr_v0_1_8_11_spec_packet/v0_1_8_11_spec.md`, Section 3.7.
+**Authority:** For v0.3.0 see the [native sweep inputs
+contract](../contracts.md#contract-native-sweep-inputs). Use the
+native identity rules when checking reuse and promotion. The JSON
+label recipe below describes an earlier build. Follow the [native
+storage rules](../contracts.md#contract-json-durable-bytes) for
+persisted evidence.
 
-This article teaches the current sweep surface and implementation path.
-It does not create new sweep contracts, public API, benchmark claims, or
-B2 scope. If it disagrees with the contracts, accepted RFC index, or
-active packet, those artifacts win and this article should be fixed.
+The trace below describes the sweep implementation examined for
+LDG-2542. For current promotion and restoration behavior, check the
+[result
+contract](../contracts.md#contract-result-fills-and-sweep-restoration).
 
 > [!WARNING]
 >
