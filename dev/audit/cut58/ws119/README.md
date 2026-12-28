@@ -153,11 +153,37 @@ the maintainer fixes (`9ab383c0`); the gallery no longer needs the shim.
 
 ### Orchestrator results (placeholders; not run by this harness round)
 
-- **Whole suite (debug on):** _PENDING: orchestrator to fill in._
-- **R CMD build and check:** _PENDING: orchestrator to fill in._
+- **Whole suite (debug on):** `E:/ledgr-tmp/c58/tools/run_suite.R` on the
+  integration tree at `ce98be23` (High performance plan): `SUITE files=85
+  tests=16701 failed=2 errors=2 skipped=1` (log
+  `E:/ledgr-tmp/c58/int/logs/suite-20261228-123416.log`). The four
+  failures are the two fresh-process tests
+  (`test-fact-inspection-and-calendar-adapters.R:243`,
+  `test-fold-core.R:485`): the suite's track library
+  `E:/ledgr-tmp/c58/int/lib` had not been installed, so the child processes
+  loaded no current ledgr. After installing the tree there, the two files
+  rerun `SUITE files=2 tests=389 failed=0 errors=0` (log
+  `E:/ledgr-tmp/c58/int/logs/suite-20261228-130926-*.log`). The skip is the
+  existing R CMD check-only installed-parent test.
+- **R CMD build and check:** `E:/ledgr-tmp/c58/tools/check_tree.R` on a
+  staged copy of `ce98be23`: `R CMD build` with every Quarto vignette built
+  (Quarto from RStudio's bundle, as `dev/build-site.R` sets it), then
+  `R CMD check --no-manual --no-build-vignettes`: **Status: OK** (logs
+  `E:/ledgr-tmp/c58/integration/check2/build.log` and `check.log`). The
+  first attempt failed in `R CMD build` because the runner had not set
+  `QUARTO_PATH`; it was a runner gap, not a package defect.
 - **pkgdown build:** _PENDING: orchestrator to fill in._
-- **`tools/debug-comparison.R`:** _PENDING: orchestrator to fill in._
-- **Governance report:** _PENDING: orchestrator to fill in._
+- **`tools/debug-comparison.R`:** `--lib=E:/ledgr-tmp/c58/integration/lib`
+  on the installed integration tree: `DEBUG_COMPARISON_IDENTICAL: 12
+  workloads, 63 compared outputs, debug off and on`.
+- **Governance report:** `tools/governance-report.R
+  --root=C:/Users/maxth/ledgr-wt/c58-int` (report only). Cut 58 sources add
+  findings of one existing kind only: the 15 Cut 58 review records
+  (`cut_review_58*.md`, `ws114`-`ws117a` close reviews) have no Role,
+  Status or Authority header, as 217 review records in the packets already
+  do (the existing convention for review records). No other finding names
+  a Cut 58 review record (search of the report output for the Cut 58 file
+  names; the full output is not kept in the tree).
 
 [helpers.R](helpers.R) holds the shared pieces: library setup, the child
 process launcher, the TTR-free dependency library, the DBI boundary tracer
