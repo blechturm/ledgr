@@ -1,5 +1,9 @@
 # WS11b proposed implementation scope (unnumbered)
 
+> **Superseded** by [implementation_proposal.md](implementation_proposal.md)
+> and [deferrals.md](deferrals.md) after the independent challenge. Kept as
+> the pre-challenge record.
+
 **Status:** proposal; no implementation, ticket, cut or workstream number is
 authorized. M1 holds Cuts 59–65, WS120–127 and LDG-3440–3451; numbers for
 anything below wait for the next allocation. Agent-drafted by Claude.

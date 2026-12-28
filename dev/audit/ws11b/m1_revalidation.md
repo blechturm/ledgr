@@ -23,6 +23,18 @@ area READMEs; nothing here changes the WS11b baseline.
 | Direct diagnostic provenance and ordered identities | Cut 58 predates the M1 research repairs | Cuts 59–60 delivered on M1 branches; integrated evidence must show ordered identities and row/direct diagnostic provenance | [boundary/coupling.R](boundary/coupling.R) (ownership counts), Cut 58 WS119 harnesses |
 | DSR and k-ratio usability | Default `ledgr_dsr(sweep)` refuses on correlated real candidates with a message naming an argument the user never supplied; `ledgr_k_ratio()` requires `periods_per_year` despite the sweep's metric context | Performance admissibility may change inputs | [surfaces](surfaces/README.md) H4 area 1 |
 
+## Added after the independent challenge (registered M1 cuts at `4d2089b1`)
+
+| M1 work | Repeat on integrated evidence |
+| --- | --- |
+| Cut 61 WS122 (LDG-3443) safe retry and publication preservation | Refused late retries on disposable copies; compare the entire prior study (grid, fold records, earlier scores); acquired-handle cleanup; keep publication rollback and zero-record interruption controls ([challenge/folds.R](challenge/folds.R)). Then build P5 on the integrated retry path. |
+| Cut 61 WS123 (LDG-3444) verified incomplete reopen | Linked held-out reads on both clocks and a verified copy; PARTIAL, wrong-linkage and corruption controls. A P5 slot confirms the requested fold; `ledgr_run_open()` still verifies the run. |
+| Cut 62 WS124 (LDG-3445/3446) admission and strict contiguous subgrid | Complete, detached, reordered and filtered populations; failed or stopped members; failed interior level, missing interior combination, valid edge subset, untried setting (revision 66). P2 print witnesses after the review and filter changes. |
+| Cut 62 promotion equality and Cut 63 review extraction | Explicit position and unique ID from the full ranked view, independent of preview length; same population and compact audit across equal retries and all three promotion readers; a conflicting population still refuses. Rerun P1 [probe.R](promotion_context/probe.R) and the challenger's [scope control](challenge/promotion-scope.R). |
+| Cut 64 performance admissibility and format | Fresh stores; DONE, PARTIAL, failed scoring with DONE and INCOMPLETE, unavailable tests, both clocks, ordered identities, row and direct diagnostic source; old formats refuse; copy and compact audit under the new format; P5 slots and `NULL` meaning on every fold state. |
+| Cut 65 export consistency | Return, equity and trade access by explicit IDs, mixed wide refusal, named stopped trades with owner status, zero trades, unretained output; then reassess C9 projection consolidation per consumer. |
+| P3 (no M1 overlap) | Replay [history_print/prototype.R](history_print/prototype.R) and [challenge/presentation.R](challenge/presentation.R) after implementation; no M1 dependency. |
+
 After M1 integration, also rerun the six task scripts
 ([workflows/task1.R](workflows/task1.R) to `task6.R`) once, since every
 task reads evidence that the coordinated format transition rewrites, and

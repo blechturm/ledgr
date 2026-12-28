@@ -12,6 +12,23 @@ installed Cut 58 baseline; rerun them after M1 integration
 | Walk-forward navigation, cleanup, promotion provenance | [navigation/README.md#verified-shortest-public-recipes-ws12-handoff](navigation/README.md#verified-shortest-public-recipes-ws12-handoff) (`recipes.R`, 10 checks) |
 | Sweep analysis and review, a refused buy within a full rebalance, indicator discovery and history | [analysis/README.md#shortest-verified-public-examples-for-ws12](analysis/README.md#shortest-verified-public-examples-for-ws12) |
 
+## Changes after the independent challenge
+
+- **Held-out navigation (P5):** once P5 lands, teach `wf$test_runs` as one
+  slot per recorded fold, named by `fold_seq`, with explicit `NULL` for no
+  exposed test; `NULL` is not evidence that nothing executed, so pair the
+  slot with the fold row's status and `test_run_id`. Teach
+  `Filter(Negate(is.null), wf$test_runs)` for available tests and the
+  guarded cleanup loop. Until P5 lands, teach only the fold-row recipe.
+- **History frames (P3):** the rich header describes the originating read;
+  after transformations the frame prints as a plain table. Still teach
+  `as_tibble()` before analytical reshaping.
+- **`ledgr_indicator_dev()`:** keep and document its raw last-N observation
+  windows beside the engine pulse method (challenge rejected retirement).
+- **Selection:** teach the complete reviewed population, not the preview.
+- **NEWS:** the removed `provenance` input (P4), named with its replacement.
+- Use the accepted integrated forms (M1 Cuts 61–65, P1–P5) at publication.
+
 ## What to teach (consolidated)
 
 1. **Held-out evidence.** `ledgr_candidate(wf, k)` is a promotion input, not

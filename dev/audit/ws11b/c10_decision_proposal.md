@@ -1,8 +1,10 @@
 # Proposed C10 decision: ledgr core and companion boundary
 
 **Status:** proposal for maintainer acceptance; not binding. Drafted by
-Claude (WS11b orchestrator) from the WS11b evidence. Type 2 material, open to
-challenge ([challenge brief](challenge_brief.md)).
+Claude (WS11b orchestrator) from the WS11b evidence; revised after the
+independent Type 2 challenge ([review](challenge_review.md),
+[disposition](challenge_disposition.md)): items 4–8 and the location
+section changed; item 9 and the forces gained the challenge's evidence.
 
 **Inputs** (roadmap `#companion-boundary`): export census
 ([inventory/census.md](inventory/census.md)), coupling and size map
@@ -54,29 +56,33 @@ mandatory indicator case study ([boundary/README.md](boundary/README.md#e6--indi
    against the public extension points. Public crypto integration stays the
    separate `ledgr.crypto2` project.
 4. **One-way dependency.** Companions depend on ledgr and use only exported
-   functions and documented values. Core never depends on, imports, suggests
-   for behaviour, or tests against a companion, and works fully without one.
-   A companion needing an internal is a finding against the public seam,
-   resolved in core through the RFC route, never by a `:::` call.
-5. **Compatibility and versioning.** Each companion declares and tests a
-   ledgr version floor (and an upper bound when it relies on a pre-CRAN
-   format). Core keeps its no-compatibility policy before CRAN but names
-   every removed or renamed public argument, class and condition in NEWS so
-   companions can adapt (both private adapters broke on such changes).
+   functions and documented values. Core's installation, behaviour and
+   qualification never depend on a companion. A companion may own
+   integration checks against an installed ledgr. A companion's use of an
+   internal is evidence about the public seam to assess (through the RFC
+   route where it affects public semantics), not a mandate for a new export.
+5. **Compatibility and versioning.** Each companion states the ledgr
+   versions or range it has tested, not only a minimum, because pre-CRAN
+   releases may break public inputs. Core keeps its no-compatibility policy
+   before CRAN and names every removed or renamed public function, argument,
+   class and condition, and documented result-shape breaks, in NEWS with the
+   replacement or migration (P4; standing rule in the release playbook's
+   release-notes guidance). Both private adapters broke on such changes.
 6. **Graduation criteria** for publishing a companion (roadmap companion
-   guidance): a named maintainer; independent demand beyond a worked
-   example; a dependency or licence cost that core should not carry; the
+   guidance): a named maintainer; weigh independent demand, any relevant
+   dependency or ownership cost, documentation and long-term maintenance
+   against keeping a worked example; supported ledgr versions stated; the
    minimum installation and a tested example reachable from both
-   documentation sites; independent install and test without unreleased
-   ledgr internals; supported ledgr versions stated. A package that only
-   repackages a public recipe stays an example.
+   documentation sites. A package that only repackages a public recipe
+   stays an example.
 7. **Minimum independent installation and testing.** A companion installs
-   from its own repository with ledgr as a dependency, runs its tests
-   against an installed ledgr (never `load_all` of core), and keeps one
-   end-to-end example that seals, runs and reopens through public calls.
-8. **Discoverability.** Core documentation links a companion only after
-   graduation, from one place (an "ecosystem" section in the site); the
-   companion's documentation links back to the ledgr version it supports.
+   with ledgr as a dependency and runs its tests against an installed
+   ledgr, never a development load of core, with one worked public example
+   that exercises the companion's actual seam: seal, run and reopen for an
+   ingest adapter; verified ledgr outputs for a reporting companion.
+8. **Discoverability.** Supported ledgr versions, the minimum installation
+   and a tested example are reachable from both documentation sites; the
+   site navigation layout stays with its publication owner.
 9. **Indicator placement (C10 case study).** Keep the verified TTR and the
    proposed talib integrations in core with optional dependencies. The
    public `ledgr_indicator()` seam reproduces TTR SMA exactly
@@ -87,7 +93,21 @@ mandatory indicator case study ([boundary/README.md](boundary/README.md#e6--indi
    payloads through the shared engine binding (conservative; one rebuild);
    any narrowing is v0.3.1 indicator work. Talib costs are estimates
    (two more backend-availability configurations; unmeasured code and CI
-   time).
+   time). Custom definitions already share parameter binding and segment
+   dispatch; certification and attestation are the core-only part.
+   Extraction would require a public certification and attestation seam to
+   keep those guarantees.
+10. **Validation in core: evidence, not arithmetic.** Numerical equivalence
+   (`ledgr_pbo()` equals `pbo::pbo()` on the same panel and metric) shows
+   the calculation could be delegated inside core; it does not move the
+   evidence binding (verified panel identity, members, splits). The typed,
+   hashed hand-off into business objectives is DSR and MinTRL; neither PBO
+   implementation can be supplied to the threshold criterion. Passing a
+   diagnostic onward records neither the ranking expression nor the
+   objective hash in a compact promotion audit.
+11. **Vendor-shaped fields.** The closed `source_metadata` vocabulary came
+   from the Sharadar lineage; test it against a second provider before
+   widening it.
 
 ## Alternatives considered
 
@@ -112,14 +132,24 @@ mandatory indicator case study ([boundary/README.md](boundary/README.md#e6--indi
 
 ## Recommended authoritative location
 
-The decision meets the ADR README's three-condition bar (forces, rejected
-alternatives, consequences), but that README winds the ADR pattern down and
-deposits rationale in the maintainer manual. Recommended: on acceptance,
-record the decision as a maintainer manual article
-(`inst/design/manual/core_boundary.qmd`, the WHY), add one row to
-`decisions.md` pointing at it, and point the roadmap's `#companion-boundary`
-and `#c10-indicators` entries to it. No contract changes (no shipped
-behaviour changes), except the NEWS obligation in item 5 if the maintainer
-wants it bound, which would go to the documentation contract through WS12.
-Alternative: a single `adr/0006-core-boundary.md` under the README's
-"When To Author A New ADR" section, without reviving a recurring process.
+The decision meets the ADR README's bar for a rare genuine choice, but the
+README winds the ADR pattern down and the governance lifecycle already
+supplies acceptance, dissent and binding scope. Recommended on acceptance:
+
+1. An **operative acceptance record**: the maintainer's acceptance of the
+   numbered decision items above (this file's successor, accepted as the
+   core boundary decision), so new obligations (items 4–8, 11) have an
+   operative source.
+2. A **maintainer manual article** (`inst/design/manual/core_boundary.qmd`)
+   carrying forces, alternatives and consequences (the WHY).
+3. A **`decisions.md` row** pointing at the exact accepted sections while
+   obligations remain pending.
+4. **Amend the roadmap's `#companion-boundary` and `#c10-indicators` and the
+   macro plan's ADR wording** to "the core boundary decision", preserving
+   its order before C9.
+5. Keep existing modular constraints in their operative roadmap, synthesis
+   and contract sections; the standing NEWS rule (item 5) lives in the
+   release playbook's release-notes guidance.
+
+A manual article and an index row alone would leave new obligations without
+an operative source. No recurring ADR process is revived.
