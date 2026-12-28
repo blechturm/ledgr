@@ -225,8 +225,10 @@ ledgr_promotion_source <- function(candidate, identity_check = NULL) {
 
 ledgr_candidate_summary_record <- function(view, i) {
   provenance <- view$provenance[[i]]
-  # Preserve its place among the provenance fields while storing scores separately.
-  if ("walk_forward" %in% names(provenance)) provenance["walk_forward"] <- list(NULL)
+  # Only the verified single-test source has absent errors in its compact
+  # record. Its full selection view still owes both typed missing values.
+  test <- !is.null(provenance[["walk_forward"]])
+  if (test) provenance["walk_forward"] <- list(NULL)
   warnings <- view[["warnings"]][[i]] %||% list()
   field <- function(key) {
     value <- view[[key]][[i]]
@@ -242,8 +244,8 @@ ledgr_candidate_summary_record <- function(view, i) {
     provenance = provenance,
     n_warnings = length(warnings),
     warning_classes = ledgr_warning_classes(warnings),
-    error_class = field("error_class"),
-    error_msg = field("error_msg")
+    error_class = if (!test) field("error_class"),
+    error_msg = if (!test) field("error_msg")
   )
 }
 

@@ -78,6 +78,48 @@ test_that("promotion records the original row and reordered selection view after
   expect_null(ledgr::ledgr_promotion_context(direct))
 })
 
+# LDG-3445. A previously selected object is mutable, including on an equal retry.
+test_that("promotion rechecks the supplied choice and alternatives before any run or audit change", {
+  s <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
+    signalCondition(structure(list(), class = c("strategy_called", "condition")))
+    c(AAA = params$qty)
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  x <- ledgr::ledgr_sweep(exp, data.frame(qty = 1:2))
+  pick <- ledgr::ledgr_candidate(x)
+  bt <- ledgr::ledgr_promote(exp, pick, "original")
+  on.exit(close(bt), add = TRUE)
+  audit <- ledgr::ledgr_promotion_context(bt)
+  expect_identical(audit$selected_candidate$error_class, NA_character_)
+  expect_identical(audit$selected_candidate$error_msg, NA_character_)
+  before <- ledgr::ledgr_run_list(s)
+  called <- FALSE
+  withCallingHandlers({
+    for (damage in c("status", "complete", "row", "missing", "ambiguous", "error", "bounds", "tag")) {
+      bad <- pick
+      if (damage == "status") bad$status <- NULL
+      if (damage == "complete") {
+        bad$row$complete_performance <- bad$selection_view$complete_performance[1] <- FALSE
+      }
+      if (damage == "row") bad$row$last_executed_ts_utc[1] <- NA
+      if (damage == "missing") bad$row$error_msg <- bad$selection_view$error_msg <- NULL
+      if (damage == "ambiguous") names(bad)[names(bad) == "warnings"] <- "status"
+      if (damage == "error") bad$selection_view$error_msg[2] <- "fault"
+      if (damage == "bounds") bad$selection_view$achieved_end_utc[2] <- NA
+      if (damage == "tag") bad$sweep_meta$evaluation_scope <- "walk_forward"
+      for (id in c("original", "unregistered")) {
+        expect_error(ledgr::ledgr_promote(exp, bad, id), class = "ledgr_invalid_sweep_candidate_input",
+          info = damage)
+      }
+    }
+  }, strategy_called = function(e) called <<- TRUE)
+  expect_false(called)
+  expect_identical(ledgr::ledgr_run_list(s), before)
+  expect_identical(ledgr::ledgr_promotion_context(bt), audit)
+})
+
 test_that("the promotion print bounds physical lines and keeps the start and end of long identifiers", {
   # A forty-line note, a 100-character run ID and a 60-character label.
   run_id <- paste0("run-", strrep("R", 92L), "-end")

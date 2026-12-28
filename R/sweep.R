@@ -476,15 +476,20 @@ ledgr_sweep_impl <- function(exp,
 #' Selects a single row from a sweep result table and packages its params, seed,
 #' and provenance for promotion or inspection.
 #'
-#' @param results A `ledgr_sweep_results` object, a tibble-like object with
-#'   `candidate_id`, `params`, `execution_seed`, and `provenance` columns, or a
-#'   `ledgr_walk_forward_results` object. Keep `feature_params` unless every
-#'   row's provenance verifies an empty feature record. Selection uses the
-#'   current view position. An unknown original `candidate_row` stays absent.
-#'   For walk-forward results, `candidate_row` is the tested fold number.
+#' @param results A `ledgr_sweep_results` object, a data frame of sweep rows
+#'   or a `ledgr_walk_forward_results` object. Each sweep row must retain
+#'   `candidate_id`, `params`, `execution_seed`, `provenance`, `status`, the full
+#'   typed completion block from `completion_evidence_available` through
+#'   `assumed_terminal_outcomes`, and both `error_class` and `error_msg`.
+#'   Keep exact, unique column names and the original types. Keep
+#'   `feature_params` unless every row's provenance verifies an empty feature
+#'   record. An unknown original `candidate_row` stays absent. For walk-forward
+#'   results, `candidate_row` is the tested fold number.
 #' @param which Candidate selector. A character scalar selects by
 #'   `candidate_id`; an integer-like scalar selects by row position.
-#' @param allow_failed Logical. Failed candidates error by default.
+#' @param allow_failed Set to `TRUE` to inspect a recorded `FAILED` sweep row
+#'   for diagnosis only. It cannot be promoted. An `INCOMPLETE` row cannot
+#'   be extracted.
 #' @param ... Method-specific arguments.
 #' @param fold_seq For walk-forward results, integer fold sequence to extract,
 #'   or `"latest"`.
@@ -495,14 +500,21 @@ ledgr_sweep_impl <- function(exp,
 #'   `snapshot_id` and `snapshot_hash` as the result locator; its `db_path` may
 #'   differ.
 #' @return A `ledgr_sweep_candidate` object.
-#' @details The returned candidate carries `selection_view`, the tibble-like
-#'   view passed to `ledgr_candidate()`. Promotion-context storage uses that
-#'   view to record the filtered/sorted candidate table the user selected from.
-#' `ledgr_candidate()` is the supported way to extract params, execution seed,
-#' and row-level provenance for promotion. The selected candidate also carries
-#' the compact reproduction key exposed by
-#' [ledgr_candidate_reproduction_key()]. It avoids making users manually pull
-#' `params[[1]]`, `execution_seed`, and provenance fields from a tibble row.
+#' @details Subset or reorder full result rows before choosing. For example,
+#' `ledgr_candidate(review$ranked, 1L)` selects the first row of the full
+#' ranking from [ledgr_sweep_review()]. Keep a thin display alongside that
+#' table. To choose by ID, pass the ID to `ledgr_candidate()` on the intended
+#' ordered table. Its rows and order become the candidate's `selection_view`
+#' and determine the selection recorded by [ledgr_promote()].
+#'
+#' Every supplied row must carry consistent terminal evidence, including
+#' alternatives. A promotion-ready choice requires an error-free `DONE`
+#' evaluation with available `DONE` completion and `complete_performance = TRUE`.
+#' Successful rows retain `NA_character_` for both error fields. A failed
+#' row retains its recorded error. A missing metric alone does not disqualify
+#' a completed row. For a selected walk-forward fold the view contains
+#' the single verified test row. See [ledgr_candidate_reproduction_key()]
+#' for the compact identity of the choice.
 #'
 #' @section Articles:
 #' Exploratory sweeps and promotion:
@@ -534,32 +546,22 @@ ledgr_candidate_default_impl <- function(results, which, allow_failed, ...) {
     rlang::abort("`allow_failed` must be TRUE or FALSE.", class = "ledgr_invalid_args")
   }
   is_sweep_results <- inherits(results, "ledgr_sweep_results")
+  eligible <- ledgr_selection_evidence(results)
   view <- tibble::as_tibble(results)
   # A selection can outlive its parent. Carry only compact evidence.
   attr(view, "strategy_source") <- NULL
   attr(view, "strategy_record") <- NULL
-  required <- c("candidate_id", "params", "execution_seed", "provenance")
-  missing <- setdiff(required, names(view))
-  if (length(missing) > 0L) {
-    rlang::abort(
-      sprintf("`results` is missing required candidate column(s): %s.", paste(missing, collapse = ", ")),
-      class = "ledgr_invalid_sweep_candidate_input"
-    )
-  }
-  if (nrow(view) < 1L) {
-    rlang::abort("`results` must contain at least one candidate row.", class = "ledgr_invalid_sweep_candidate_input")
-  }
 
   row_idx <- ledgr_candidate_row_index(view, which)
   row <- view[row_idx, , drop = FALSE]
-  status <- if ("status" %in% names(row)) as.character(row$status[[1]]) else NA_character_
+  status <- row$status[[1]]
   if (identical(status, "INCOMPLETE")) {
     rlang::abort(
       sprintf("Candidate '%s' is INCOMPLETE and cannot be selected.", row$candidate_id[[1]]),
       class = "ledgr_incomplete_sweep_candidate"
     )
   }
-  if (!isTRUE(allow_failed) && identical(status, "FAILED")) {
+  if (!eligible[[row_idx]] && !(allow_failed && identical(status, "FAILED"))) {
     rlang::abort(
       sprintf("Candidate '%s' has status FAILED. Use `allow_failed = TRUE` for diagnostic extraction.", row$candidate_id[[1]]),
       class = "ledgr_failed_sweep_candidate"
@@ -575,13 +577,13 @@ ledgr_candidate_default_impl <- function(results, which, allow_failed, ...) {
     ledgr_sweep_strategy_evidence(results)
   }
   out <- list(
-    candidate_id = as.character(row$candidate_id[[1]]),
-    candidate_row = if ("candidate_row" %in% names(row)) as.integer(row$candidate_row[[1]]) else NULL,
+    candidate_id = row$candidate_id[[1]],
+    candidate_row = if ("candidate_row" %in% names(row)) row$candidate_row[[1]] else NULL,
     selected_position = row_idx,
     status = status,
     params = row$params[[1]],
     feature_params = if ("feature_params" %in% names(row)) row$feature_params[[1]] else list(),
-    execution_seed = as.integer(row$execution_seed[[1]]),
+    execution_seed = row$execution_seed[[1]],
     provenance = row$provenance[[1]],
     row = row,
     selection_view = view,
@@ -768,6 +770,13 @@ ledgr_candidate_reproduction_key_impl <- function(candidate) {
 #' train/test evaluation, pass a candidate selected on the train snapshot to a
 #' test-snapshot experiment and set `require_same_snapshot = FALSE` deliberately.
 #'
+#' Before a new run or a repeat, promotion rechecks the full typed completion
+#' block, status and error fields of every member of the ordered selection
+#' view. The selected row must agree with the candidate and its position
+#' and show error-free `DONE` evaluation, available `DONE` completion and
+#' complete performance. Keep the original result rows for this evidence.
+#' The compact promotion audit records only a summary of each member.
+#'
 #' Promotion checks the candidate's two parameter fingerprints, execution seed
 #' and both rule markers (`ledgr_candidate_seed_v1` and `ledgr_seed_v2`).
 #' Stale or missing seed evidence raises `ledgr_seed_rule_mismatch`. Rerun
@@ -825,6 +834,15 @@ ledgr_promote_impl <- function(exp,
   if (!is.logical(require_same_snapshot) || length(require_same_snapshot) != 1L || is.na(require_same_snapshot)) {
     rlang::abort("`require_same_snapshot` must be TRUE or FALSE.", class = "ledgr_invalid_args")
   }
+  required <- c("candidate_id", "candidate_row", "selected_position", "status", "params",
+                "feature_params", "execution_seed", "provenance", "row", "selection_view", "sweep_meta")
+  if (!is.list(candidate) || anyDuplicated(names(candidate)) ||
+      !all(required %in% names(candidate)) || !is.data.frame(candidate$row) ||
+      nrow(candidate$row) != 1L || anyDuplicated(names(candidate$row)) ||
+      !is.list(candidate$provenance) || anyDuplicated(names(candidate$provenance)) ||
+      (!is.null(candidate$sweep_meta) && (!is.list(candidate$sweep_meta) ||
+        anyDuplicated(names(candidate$sweep_meta))))) ledgr_selection_invalid()
+  eligible <- ledgr_selection_evidence(candidate$selection_view)
   # Refuse an old or missing pulse-seed rule marker before any hold or run.
   ledgr_candidate_validate_seed_rule(candidate)
   ledgr_candidate_strategy_check(candidate)
@@ -856,6 +874,7 @@ ledgr_promote_impl <- function(exp,
   # cost model does: a whole-unit candidate promotes in whole units.
   exp$quantity_step <- ledgr_candidate_quantity_step(candidate)
   ledgr_validate_selection(candidate, exp)
+  if (!eligible[[candidate$selected_position]]) ledgr_selection_invalid()
   promoting_identities <- ledgr_promotion_identities(exp)
 
   seed <- candidate$execution_seed

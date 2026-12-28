@@ -7,23 +7,74 @@ ledgr_view_features <- function(view) {
 }
 
 ledgr_selection_invalid <- function() {
-  rlang::abort("The selected candidate, its row and the ordered view must agree on admitted inputs.",
-               class = c("ledgr_invalid_sweep_candidate_input", "ledgr_invalid_args"))
+  rlang::abort(
+    paste("Keep full sweep rows with consistent status, completion, errors and inputs for every member.",
+          "The selected row and position must match the candidate."),
+    class = c("ledgr_invalid_sweep_candidate_input", "ledgr_invalid_args")
+  )
+}
+
+ledgr_selection_evidence <- function(view) {
+  invalid <- ledgr_selection_invalid
+  fields <- c("candidate_id", "params", "provenance", "execution_seed")
+  if (!is.data.frame(view) || nrow(view) < 1L || anyDuplicated(names(view)) ||
+      !all(fields %in% names(view))) invalid()
+  for (field in c(fields, intersect(c("candidate_row", "feature_params"), names(view)))) {
+    x <- view[[field]]
+    type <- switch(field, candidate_id = "character", candidate_row = , execution_seed = "integer", "list")
+    if (typeof(x) != type || is.object(x) || !is.null(dim(x)) || length(x) != nrow(view)) invalid()
+  }
+  if (anyNA(view$candidate_id) || any(!nzchar(view$candidate_id)) ||
+      ("candidate_row" %in% names(view) && (anyNA(view$candidate_row) || any(view$candidate_row < 1L)))) invalid()
+  # A single test can have a final carried execution. Its source, fold and
+  # draw are bound in ledgr_validate_selection before either operation succeeds.
+  p <- view$provenance[[1L]]
+  carry <- nrow(view) == 1L && is.list(p) && identical(p[["evaluation_scope"]], "walk_forward")
+  ledgr_evaluation_eligible(view, invalid, allow_carry = carry)
+}
+
+# Only an admitted single-test selection has the compact walk-forward
+# encoding. Bind both full keys to the recorded pair and each window's draw.
+ledgr_validate_test_selection <- function(candidate, p) {
+  invalid <- ledgr_selection_invalid
+  wf <- p[["walk_forward"]]
+  meta <- candidate$sweep_meta
+  if (nrow(candidate$selection_view) != 1L || !identical(candidate$status, "DONE") ||
+      !is.list(wf) || anyDuplicated(names(wf)) || !setequal(names(wf), names(.ledgr_selection_fields)) ||
+      !identical(meta[["evaluation_scope"]], "walk_forward") ||
+      !identical(meta[["sweep_id"]], wf$session_id) || !identical(wf$fold_seq, candidate$candidate_row)) invalid()
+  for (field in names(.ledgr_selection_fields)) {
+    value <- wf[[field]]
+    if (field == "selection_rationale" && is.null(value)) next
+    if (length(value) != 1L || !is.vector(value, typeof(.ledgr_selection_fields[[field]])) ||
+        (!is.double(value) && is.na(value)) || (is.character(value) && !nzchar(value))) invalid()
+  }
+  if (!identical(wf$test_run_id, ledgr_walk_forward_test_run_id(
+        wf$session_id, wf$fold_seq, wf$test_candidate_key)) ||
+      !wf$selection_source %in% c("train", "previous") || wf$selection_source_fold_seq < 1L ||
+      wf$selection_source_fold_seq > wf$fold_seq ||
+      (wf$selection_source == "train") != (wf$selection_source_fold_seq == wf$fold_seq)) invalid()
+  schedule <- ledgr_strategy_schedule_identity(p[["strategy_schedule"]], candidate$params)
+  key <- function(seed) ledgr_walk_forward_candidate_key(
+    p$params_hash, p$feature_params_hash, p$strategy_hash, p$feature_set_hash, p$alias_map_hash,
+    meta[["metric_context_hash"]], p$cost_model_hash, p$risk_chain_hash, seed, schedule, p[["quantity_step"]])
+  train_seed <- ledgr_walk_forward_execution_seed(p$master_seed, wf$fold_seq, "train",
+                                                  p$params_hash, p$feature_params_hash)
+  if (!identical(key(candidate$execution_seed), wf$test_candidate_key) ||
+      !identical(key(train_seed), wf$train_candidate_key)) invalid()
 }
 
 ledgr_validate_selection <- function(candidate, exp = NULL) {
   view <- candidate$selection_view
   pos <- candidate$selected_position
   invalid <- ledgr_selection_invalid
-  if (!is.data.frame(view) || !is.integer(pos) || length(pos) != 1L || is.na(pos) ||
+  if (!is.vector(pos, "integer") || length(pos) != 1L || is.na(pos) ||
       pos < 1L || pos > nrow(view) ||
-      !all(c("candidate_id", "params", "provenance", "execution_seed") %in% names(view)) ||
       !identical(candidate$row, view[pos, , drop = FALSE], num.eq = FALSE)) invalid()
   feature <- ledgr_view_features(view)
-  original <- if ("candidate_row" %in% names(view)) as.integer(view$candidate_row[[pos]])
-  status <- if ("status" %in% names(view)) as.character(view$status[[pos]]) else NA_character_
-  if (!identical(candidate$candidate_id, as.character(view$candidate_id[[pos]])) ||
-      !identical(candidate$candidate_row, original) || !identical(candidate$status, status) ||
+  original <- if ("candidate_row" %in% names(view)) view$candidate_row[[pos]]
+  if (!identical(candidate$candidate_id, view$candidate_id[[pos]]) ||
+      !identical(candidate$candidate_row, original) || !identical(candidate$status, view$status[[pos]]) ||
       !identical(candidate$provenance, view$provenance[[pos]], num.eq = FALSE) ||
       !identical(candidate$params, view$params[[pos]], num.eq = FALSE) ||
       !identical(candidate$feature_params, feature[[pos]], num.eq = FALSE) ||
@@ -31,15 +82,27 @@ ledgr_validate_selection <- function(candidate, exp = NULL) {
 
   # Detached alternatives have no parent map. Check each heterogeneous pair
   # against its own admitted hashes, including unseeded and failed members.
+  meta <- candidate$sweep_meta
   for (i in seq_len(nrow(view))) {
     p <- view$provenance[[i]]
-    if (!is.list(p)) invalid()
-    if (identical(p$evaluation_scope, "walk_forward")) {
-      wf <- p$walk_forward
-      if (!is.list(wf) || !setequal(names(wf), names(.ledgr_selection_fields)) ||
-          !identical(wf$test_run_id, ledgr_walk_forward_test_run_id(
-            wf$session_id, wf$fold_seq, wf$test_candidate_key))) invalid()
-    } else if (!identical(p$evaluation_scope, "exploratory") || !is.null(p$walk_forward)) invalid()
+    if (!is.list(p) || anyDuplicated(names(p)) ||
+        !all(c("provenance_version", "strategy_hash", "strategy_identity", "snapshot_hash") %in% names(p))) invalid()
+    scope <- p[["evaluation_scope"]]
+    if (!is.null(meta) && (!identical(scope, meta[["evaluation_scope"]]) ||
+        !identical(p[["snapshot_hash"]], meta[["snapshot_hash"]]))) invalid()
+    if (identical(scope, "walk_forward")) {
+      ledgr_validate_test_selection(candidate, p)
+    } else {
+      if (!identical(scope, "exploratory") || "walk_forward" %in% names(p)) invalid()
+      if (i != pos) {
+        identity <- candidate$provenance$strategy_identity
+        if (is.null(meta) && !identical(identity, p$strategy_identity)) {
+          identity <- p$strategy_identity
+          ledgr_strategy_validate_identity(identity, p$strategy_hash)
+        }
+        ledgr_strategy_check_row(p, identity)
+      }
+    }
     strategy <- view$params[[i]]
     settings <- feature[[i]]
     if (!identical(ledgr_parameter_value(strategy, "strategy"), strategy, num.eq = FALSE) ||

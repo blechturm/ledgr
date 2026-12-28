@@ -287,8 +287,7 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
   candidate_row <- tibble::tibble(
     candidate_id = candidate_id,
     candidate_row = as.integer(fold_seq),
-    status = "DONE",
-    !!!test[.ledgr_completion_fields],
+    !!!test[c("status", .ledgr_completion_fields, "error_class", "error_msg")],
     final_equity = as.numeric(test_metrics$final_equity %||% NA_real_),
     total_return = as.numeric(test_metrics$total_return %||% NA_real_),
     annualized_return = as.numeric(test_metrics$annualized_return %||% NA_real_),
@@ -630,6 +629,8 @@ ledgr_walk_forward_verify_linked_runs <- function(con, snapshot, session, folds,
   expected <- folds$status[pos]
   expected[expected == "PARTIAL"] <- "INCOMPLETE"
   if (!identical(test$status, expected) || any(!test$completion_evidence_available) ||
+      !is.character(test[["error_class"]]) || !is.character(test[["error_msg"]]) ||
+      any(test$status == "DONE" & (!is.na(test$error_class) | !is.na(test$error_msg))) ||
       !identical(test$candidate_label, folds$test_run_id[pos]) ||
       !identical(ledgr_walk_forward_test_run_id(session$session_id, test$fold_seq,
                                                 test$candidate_key), folds$test_run_id[pos])) invalid()

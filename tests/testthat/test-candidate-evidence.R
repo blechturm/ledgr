@@ -102,6 +102,70 @@ test_that("candidate extraction retains complete params, typed seeds and compact
   expect_identical(key$seed$execution_seed, seeded$execution_seed[[1]])
 })
 
+# LDG-3445. Losing status through projection or a join once authorized a stopped choice.
+test_that("every supplied evaluation must carry coherent terminal evidence before extraction", {
+  s <- availability_snapshot(list(A = 10:16, B = c(30, 30, 31, rep(NA_real_, 4))),
+    families = list(availability_terminal("B", 4L, "delisted")))
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
+    if (params$x == 3L) stop("candidate fault")
+    if (params$x == 2L) c(A = 0, B = 1) else c(A = 1, B = 0)
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  corporate_action_policy = ledgr::ledgr_corporate_actions(
+    held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
+  sweep <- ledgr::ledgr_sweep(exp, data.frame(x = 1:3), seed = 8L)
+  expect_identical(sweep$status, c("DONE", "INCOMPLETE", "FAILED"))
+  view <- as.data.frame(sweep)
+  choose <- function(x, which = 1L) suppressMessages(ledgr::ledgr_candidate(x, which, allow_failed = TRUE))
+  invalid <- "ledgr_invalid_sweep_candidate_input"
+  thin <- view[c("candidate_id", "params", "execution_seed", "provenance", "sharpe_ratio")]
+  expect_error(choose(thin, 2L), class = invalid)
+  labels <- data.frame(candidate_id = view$candidate_id, note = "checked")
+  view$note <- "original"
+  joined <- merge(view, labels, by = "candidate_id", sort = FALSE)
+  expect_identical(choose(joined, view$candidate_id[1])$status, "DONE")
+  expect_identical(choose(joined, view$candidate_id[3])$status, "FAILED")
+  labels$status <- "tracked"
+  expect_error(choose(merge(view, labels, by = "candidate_id")), class = invalid)
+
+  duplicate <- view
+  names(duplicate)[names(duplicate) == "note"] <- "status"
+  expect_error(choose(duplicate), class = invalid)
+  short <- unclass(view)
+  short$complete_performance <- TRUE
+  class(short) <- "data.frame"
+  expect_error(choose(short), class = invalid)
+  for (field in c("status", "error_class", "error_msg", evaluation_fields)) {
+    missing <- view
+    missing[[field]] <- NULL
+    expect_error(choose(missing), class = invalid, info = field)
+  }
+  for (bad in list(
+    transform(view, status = factor(status)),
+    transform(view, achieved_start_utc = as.double(achieved_start_utc)),
+    transform(view, complete_performance = as.integer(complete_performance)),
+    transform(view, status = c("DONE", "DONE", "FAILED")),
+    transform(view, stop_reason = c(NA, "", NA)),
+    transform(view, error_class = NA_character_),
+    transform(view, error_msg = c("scoring fault", NA, "failed")),
+    transform(view, requested_end_utc = requested_end_utc - 1),
+    transform(view, last_executed_ts_utc = requested_start_utc - 1),
+    transform(view, affected_exposure = c(1, 31, NA)),
+    transform(view, affected_exposure_basis = NA_character_),
+    transform(view, assumptions_available = c(TRUE, FALSE, NA)),
+    transform(view, frozen_instrument_sessions = c(0L, 2L, NA_integer_)),
+    transform(view, assumed_terminal_outcomes = c(0L, -1L, NA_integer_)))) {
+    expect_error(choose(bad), class = invalid)
+  }
+  for (ids in list(list("A", "B", NA_character_), list(character(), character(), NA_character_),
+                   list(character(), "B", character()), list(integer(), "B", NA_character_),
+                   list(character(), c("B", "B"), NA_character_))) {
+    damaged <- view
+    damaged$affected_instrument_ids <- ids
+    expect_error(choose(damaged), class = invalid)
+  }
+})
+
 test_that("crossed feature and strategy namespaces survive promotion and parameter columns lead printing", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12, 14))),
     db_path = tempfile(fileext = ".duckdb"))
