@@ -1,0 +1,50 @@
+# Coordination note for WS126: a possible addition to the Cut 64 format transition
+
+From: WS3/WS9 preparation (owner of correctness investigation A).
+To: M1's WS126, through the release lead. Date: 2026-12-29.
+Status: **a heads-up, not a request to change anything yet.** The mechanism
+is under review in the
+[membership RFC seed](../../../inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_seed.md);
+the maintainer has said "the precise binding mechanism remains subject to
+review". Nothing here is accepted.
+
+## What might be added
+
+One small stored relation, written by the fold with the pulse headers:
+
+| Property | Proposed |
+| --- | --- |
+| Content | One row per membership epoch of a run: run ID, the epoch's first pulse time, member count, a digest of the ordered member IDs |
+| Size | Rows equal to the membership changes inside the run window. None for a fixed universe |
+| Writer | The fold's terminal publication, inside its one transaction |
+| Readers | The diagnostic validation before commit and the diagnostic decoder on every read |
+| Lifecycle | Removed with an attempt on restart, like the other diagnostic relations; kept and verified by recovery |
+| Versions | One new record or rule version constant in the store gate's enumerated set; the store format number bumps |
+
+## What it does not touch
+
+Snapshot content identity, fact identity, run and configuration identity,
+candidate keys, seeds, metric columns, the performance-admissibility fields
+that Cut 64 changes, and every existing relation's columns.
+
+## What WS126 needs to know, and when
+
+- **If the RFC accepts the stored row:** one transition is better than two.
+  The addition would need to be known before Cut 64's cut review chooses the
+  format number and the enumerated version set.
+- **If the RFC accepts the alternative** (compare at commit only, store
+  nothing): no format implication at all. Cut 64 is unaffected.
+- Either way, ownership stays separate: WS126 owns its transition and its
+  review; this change keeps its own design, review and acceptance.
+
+## Questions back, when convenient
+
+1. When does Cut 64's cut review fix the format number?
+2. Does Cut 64 change `run_diagnostic_pulses`, the diagnostic codec rule
+   version, or the store gate's enumerated version set? Those are the three
+   places this addition would meet it.
+3. Is there a reason a second relation in the same transition would be
+   unwelcome (review size, rebuild timing of the private stores)?
+
+No answer is needed for this work to continue. The RFC proceeds on its own
+evidence.

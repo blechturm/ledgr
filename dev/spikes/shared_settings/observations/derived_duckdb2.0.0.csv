@@ -1,0 +1,8 @@
+"question","answer","duckdb"
+"a second connection can be opened from the caller's connection","TRUE","2.0.0"
+"pinned derived connection: rows matching run_id = 'Alpha' under the caller's nocase","1","2.0.0"
+"caller's own connection: rows matching run_id = 'Alpha' under its nocase","2","2.0.0"
+"caller still sees its own settings","DESC/nocase","2.0.0"
+"derived connection sees the caller's temporary table","FALSE","2.0.0"
+"derived connection sees a table the caller created in an open transaction","FALSE","2.0.0"
+"caller's connection still valid after the derived one closes","TRUE","2.0.0"

@@ -158,6 +158,68 @@ callback, saved sweeps and walk-forward session lookups.
 | Incidental order with no public consequence | Reads that R places by key match (bar hydration, marks, tags, provenance, counts) | No change; covered by the pin anyway |
 | For review, no failure observed | Division in the SQL drawdown forms under `integer_division` | Check in the cut |
 
+## 7a. Caller-supplied connections: the between-statement risk *(added 2026-12-29)*
+
+The maintainer supports the session pin as the preferred candidate and asked
+whether, on a connection the caller hands in, a check at entry and after
+callbacks is enough. Probe: [caller.R](../../spikes/shared_settings/caller.R),
+on DuckDB 2.0.1 and 2.0.0, identical.
+
+**Which entries take the caller's connection.** Six exported functions:
+`ledgr_snapshot_create()`, `ledgr_snapshot_seal()`, `ledgr_snapshot_list()`,
+`ledgr_snapshot_info()`, `ledgr_validate_schema()` and
+`ledgr_state_reconstruct()`. `ledgr_db_init()` returns a connection it opened.
+Runs, sweeps, walk-forward and result reads never take one.
+
+**Today, with the setting made before the call.**
+
+| Entry on the caller's connection | `default_order = 'DESC'` | `default_collation = 'nocase'` |
+| --- | --- | --- |
+| `ledgr_snapshot_info(con, id)` | unchanged | unchanged |
+| `ledgr_snapshot_create(con)` | unchanged | unchanged |
+| `ledgr_validate_schema(con)` | refuses, unclassed error | unchanged |
+| `ledgr_state_reconstruct(id, con)` | refuses `ledgr_invalid_accounting_event` | refuses `ledgr_invalid_args` |
+
+No silently different answer was observed on these entries; the failures are
+refusals, one of them without a class. `ledgr_snapshot_list()` was called but
+the probe's own snapshot creation changes its result, so it is not judged.
+`ledgr_snapshot_seal()` was not exercised here. The caller's settings read
+back unchanged after every call.
+
+**Who can run between two of ledgr's statements on that connection.** One R
+process, one thread. DuckDB allows one writing process per file, so the peer
+is always in the same process. Between two statements only this can run:
+
+| Actor | On these six entries |
+| --- | --- |
+| A strategy callback | None of the six invokes one. |
+| A calling handler the caller wrapped around the call | Runs only when ledgr signals a condition mid-call. The probe counted zero messages and warnings in all six. |
+| A finalizer run by the garbage collector | Possible at any allocation. Contrived, and it is the caller's own code. |
+| A debugger or a trace hook | Possible. This is how the focused review forced its schedule. |
+| Event-loop callbacks during a sleep | The only sleep is in the retry of ledgr's own opener, which a caller-supplied connection does not use. |
+
+**So what is enough.**
+
+| Option | Closes | Leaves open |
+| --- | --- | --- |
+| C1. Check the effective settings at entry | The ordinary case: a setting made before the call. Classed refusal, no effect. | Any change during the call. |
+| C2. C1, and check again immediately before each effect (a commit, a returned result) | A change that persists to the end of the call, by any actor. | A setting made and reset inside the gap. That needs in-process code written to do it, which could as well edit the store. |
+| C3. Run on a second connection derived from the caller's and pinned | Everything about settings. Verified: the derived connection can be opened from the caller's, a session pin on it holds against the caller's settings, the caller's settings and connection are untouched. | The derived connection does not see the caller's temporary objects (the store-gate contract already says ledgr works "independently of the caller's current catalogue and temporary relations") or a table created in the caller's open transaction. An active caller transaction would have to refuse, as reconstruction already does. |
+
+**Assessment.** Entry and callback checks (C1) are not sufficient by
+themselves in principle, and sufficient in practice for every actor ledgr
+controls, because on these entries there is no callback and no signalled
+condition. C2 makes the residual explicit and small. C3 removes it, at the
+price of one behavioural rule to state (an active caller transaction
+refuses) and of verifying `create` followed by caller appends followed by
+`seal` on the derived connection. Recommendation: **C3 if that sequence
+verifies, otherwise C2.** Neither changes a caller setting.
+
+One further question for review: `ledgr_db_init()` hands the caller a
+connection ledgr opened. Pinning it at open would give that connection
+stated defaults; it would also be a setting on a connection the caller now
+owns. Left open deliberately.
+
 ## 8. Decisions for the maintainer
 
 1. **Mechanism.** Accept the session pin as the primary repair, with refusal
