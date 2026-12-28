@@ -29,12 +29,12 @@ case <- function(stop_on_test, inject=FALSE, alternate=FALSE) {
          grid=ledgr_walk_forward_grid(s,first$session_id),scores=scores,
          completion=DBI::dbGetQuery(ledgr:::get_connection(s),"SELECT * FROM run_completion ORDER BY ALL"))
   }
-  publication <- function() lapply(c("sessions","grid","folds","evaluations","scores"),
-    function(tab) DBI::dbGetQuery(ledgr:::get_connection(s),
-      paste0("SELECT * FROM walk_forward_",tab," ORDER BY ALL")))
+  publication <- function() walk_publication_rows(ledgr:::get_connection(s), first$session_id)
   before <- session()
   stopifnot(length(before$selection)==1,identical(before$run,id))
   original <- publication()
+  stopifnot(identical(original$runs$snapshot_id, "studyA"), identical(original$runs$run_id, id),
+            nrow(original$parameter_owners) == 2L, nrow(original$parameter_nodes) >= 2L)
   if (alternate) {
     ledgr_snapshot_close(s)
     other <- ledgr_snapshot_from_df(bars,db_path=path,snapshot_id="studyB")
@@ -42,27 +42,44 @@ case <- function(stop_on_test, inject=FALSE, alternate=FALSE) {
     ex <- prepare(other)
     cat("equal bars, alternate snapshot id\n")
   }
+  refusal <- simpleError("injected open refusal")
+  executed <- published <- FALSE
+  write <- ledgr:::ledgr_walk_forward_write_session
+  window <- ledgr:::ledgr_run_window
+  testthat::local_mocked_bindings(
+    ledgr_run_window=function(...) {
+      executed <<- TRUE
+      window(...)
+    },
+    ledgr_walk_forward_write_session=function(...) {
+      published <<- TRUE
+      write(...)
+    }, .package="ledgr")
   again <- tryCatch(if (inject) testthat::with_mocked_bindings(
-    execute(), ledgr_run_open=function(...) stop("injected open refusal"),.package="ledgr"
+    execute(), ledgr_run_open=function(...) stop(refusal),.package="ledgr"
   ) else execute(),error=identity)
   if (inherits(again,"error")) cat("retry",class(again)[1],conditionMessage(again),"\n")
   else close(again$test_runs[[1]])
   if (alternate) ledgr_snapshot_close(other)
   after <- session()
   same <- identical(before,after)
-  protected <- identical(original,publication())
+  current <- publication()
+  protected <- identical(original,current)
+  original$walk_forward_sessions$created_at_utc <- current$walk_forward_sessions$created_at_utc <- NULL
+  original$walk_forward_folds$selected_at_utc <- current$walk_forward_folds$selected_at_utc <- NULL
+  cat("test executed",executed,"session written",published,"\n")
   cat("same research evidence",same,"unchanged publication",protected,"\n")
   full <- "--require-preservation" %in% commandArgs(TRUE)
   admission <- "--require-admission" %in% commandArgs(TRUE)
   if (alternate || inject || (admission && !full && stop_on_test && inherits(again,"error"))) {
     if (admission || full) {
-      stopifnot(inherits(again,"error"),same,protected)
+      stopifnot(inherits(again,"error"),same,protected,!executed,!published)
       if (alternate) stopifnot(inherits(again,"ledgr_run_not_found"))
-      else if (inject) stopifnot(conditionMessage(again)=="injected open refusal")
+      else if (inject) stopifnot(identical(again,refusal))
       else stopifnot(inherits(again,"ledgr_run_terminal_evidence_invalid"))
     }
   } else if (!stop_on_test || full || admission)
-    stopifnot(!inherits(again,"error"),same)
+    stopifnot(!inherits(again,"error"),same,!executed,published,identical(original,current))
 }
 case(FALSE)
 case(FALSE, alternate=TRUE)

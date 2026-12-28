@@ -1,4 +1,4 @@
-# contracts.md#contract-execution-walk-forward-folds
+# contracts.md#contract-execution-walk-forward-folds and contracts.md#contract-persistence-run-lifecycle
 # contracts.md#contract-promotion-commit
 # LDG-3399/3400. Prices from dev/spikes/parameter_identity/probe_previous.R.
 selection_book <- function() {
@@ -734,7 +734,11 @@ test_that("a different complete superset cannot stand in for the requested sessi
   expect_identical(ledgr::ledgr_walk_forward_grid(s, id), original)
   append <- ledgr:::ledgr_store_append
   open <- ledgr:::ledgr_walk_forward_run_or_open
-  for (fail_at in c("walk_forward_grid", "parameter_nodes")) {
+  # LDG-3443: even the final append must roll back earlier replacements,
+  # including the reordered native parameter records.
+  publication <- walk_publication_rows(ledgr:::get_connection(s), id)
+  view <- ledgr::ledgr_walk_forward_open(s, id)
+  for (fail_at in c("walk_forward_grid", "parameter_nodes", "walk_forward_scores")) {
     states <- list()
     local({
       testthat::local_mocked_bindings(ledgr_walk_forward_run_or_open = function(...) {
@@ -749,6 +753,8 @@ test_that("a different complete superset cannot stand in for the requested sessi
     })
     expect_length(states, 2L)
     expect_true(all(vapply(states, function(state) state$closed, TRUE)))
+    expect_identical(walk_publication_rows(ledgr:::get_connection(s), id), publication)
+    expect_identical(ledgr::ledgr_walk_forward_open(s, id), view)
     expect_identical(ledgr::ledgr_walk_forward_grid(s, id), original)
     expect_identical(ledgr::ledgr_walk_forward_open(s, id)$scores, wf$scores)
     expect_identical(ledgr::ledgr_run_list(s)$run_id, before)

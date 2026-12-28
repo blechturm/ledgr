@@ -14555,7 +14555,21 @@ workstreams:
   - id: 122
     name: "Preserve publication on refused reuse"
     cut: 61
-    status: "pending"
+    status: "complete"
+    close_review: >-
+      Formally accepted and closed by the maintainer on 2026-12-29: implementation,
+      technical review, qualification (dev/audit/m1/reopen/qualification-122.md) and the
+      independent qualification review with its agent-drafted brief. Merged into
+      integration/v0.3.0 from fix/m1-ws122 f5ef6b7e; product identical to the qualified tree.
+      Provisional Type 1 technical PASS by review122 on 4d2089b1..39d37e71
+      with [evidence](../../../dev/audit/m1/reopen/admission-verification.md)
+      at 52a1dcca. Agent-drafted brief awaiting joint acceptance with response.
+      Does the implementation preserve the full published study on refused
+      reuse while retaining legitimate execution and recovery behavior?
+      Are the inputs and evidence sufficient and correct? No material findings.
+      Independent installed PARTIAL lookup fault preserved 54 scores, full
+      grid, bindings, condition and connection. A later scoring fault retained
+      incomplete evidence. Qualification on hold. WS123 remains blocked.
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3443, before WS123", reason: "Isolate publication protection from calendar repair."}
   - id: 123
@@ -29770,7 +29784,7 @@ tickets:
   - id: "LDG-3443"
     title: "Keep terminal admission refusals outside fresh failure publication"
     workstream: 122
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3439"]
@@ -29778,6 +29792,9 @@ tickets:
     acceptance:
       - "Original lookup or open refusal before any replacement on DONE and PARTIAL, alternate ID and later fold. Preserve five tables plus walk_grid parameter_owners and parameter_nodes, public reads, conditions and cleanup."
       - "Verify successful reuse, fresh failure publication, interrupted restart and replacement rollback. Installed red/green, topics, suite, debug comparison, package and release checks."
+    evidence:
+      - "[Refusal and restart controls](../../../dev/audit/m1/reopen/admission-verification.md) went red to green on schema 136. Preserved all nine tables, handles, original errors, successful reuse and atomic rollback."
+      - "All 1,848 installed debug topic checks passed. Full suite, debug comparison, build, package and applicable release checks await the shared qualification window."
   - id: "LDG-3444"
     title: "Derive the execution calendar from verified recorded evidence"
     workstream: 123

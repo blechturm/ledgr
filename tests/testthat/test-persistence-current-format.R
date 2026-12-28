@@ -1,4 +1,4 @@
-# contracts.md#contract-persistence-current-format
+# contracts.md#contract-persistence-current-format and contracts.md#contract-persistence-run-lifecycle
 # Independent reference: frozen catalogue rows (DuckDB 2.0.1), plus the two
 # schema-127 sweep range columns (LDG-3320), unchanged in schema 128, and the
 # diagnostic tables of codec rule 2 in schema 129 (Cut 43, LDG-3342; the
@@ -162,6 +162,65 @@ test_that("stored runs and walk-forward sessions refuse missing differently type
       params = list(as.integer(rule), wf$session_id))
     expect_error(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id), class = "ledgr_walk_forward_invalid_session")
   }
+})
+
+# LDG-3443: equal bars share the study key but cannot rebind a selected run.
+test_that("a different snapshot ID cannot replace a DONE or PARTIAL session", {
+  check <- function(strategy, status) {
+    path <- tempfile(fileext = ".duckdb")
+    bars <- constant_bars(list(A = rep(50.01, 6), B = rep(150.01, 6)))
+    s <- ledgr::ledgr_snapshot_from_df(bars, db_path = path, snapshot_id = "studyA")
+    on.exit(ledgr::ledgr_snapshot_close(s))
+    folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-06T23:59:59Z",
+      train_window = "3 days", test_window = "3 days")
+    evaluate <- function(snapshot) {
+      exp <- ledgr::ledgr_experiment(snapshot, strategy, cost_model = ledgr::ledgr_cost_zero(),
+        opening = ledgr::ledgr_opening(99999949.99, positions = c(A = 1000001), cost_basis = c(A = 50.01)))
+      ledgr::ledgr_walk_forward(exp, data.frame(size = 1L), folds,
+        ledgr::ledgr_rule_argmax("annualized_return"), seed = 8L)
+    }
+    first <- evaluate(s)
+    invisible(lapply(first$test_runs, close))
+    id <- first$session_id
+    expect_identical(first$status, status)
+    before <- walk_publication_rows(ledgr:::get_connection(s), id)
+    expect_identical(before$runs$snapshot_id, "studyA")
+    expect_identical(before$runs$run_id, first$folds$test_run_id)
+    expect_identical(sum(first$scores$window == "test"), 9L)
+    view <- ledgr::ledgr_walk_forward_open(s, id)
+    grid <- ledgr::ledgr_walk_forward_grid(s, id)
+    ledgr::ledgr_snapshot_close(s)
+
+    other <- ledgr::ledgr_snapshot_from_df(bars, db_path = path, snapshot_id = "studyB")
+    on.exit(ledgr::ledgr_snapshot_close(other), add = TRUE)
+    con <- ledgr:::get_connection(other)
+    executed <- published <- FALSE
+    window <- ledgr:::ledgr_run_window
+    write <- ledgr:::ledgr_walk_forward_write_session
+    local_mocked_bindings(
+      ledgr_run_window = function(...) {
+        executed <<- TRUE
+        window(...)
+      },
+      ledgr_walk_forward_write_session = function(...) {
+        published <<- TRUE
+        write(...)
+      }, .package = "ledgr")
+    expect_error(evaluate(other), class = "ledgr_run_not_found")
+    expect_false(executed)
+    expect_false(published)
+    expect_true(DBI::dbIsValid(con))
+    expect_identical(walk_publication_rows(con, id), before)
+    ledgr::ledgr_snapshot_close(other)
+    expect_identical(ledgr::ledgr_walk_forward_open(s, id), view)
+    expect_identical(ledgr::ledgr_walk_forward_grid(s, id), grid)
+    expect_identical(ledgr::ledgr_walk_forward_scores(s, id), first$scores)
+  }
+  check(function(ctx, params) ctx$hold(), "DONE")
+  # The large rotation stops on the test window's affordability check.
+  check(function(ctx, params) {
+    if (ctx$ts_utc < "2020-01-04") ctx$hold() else c(A = 0, B = 1000000)
+  }, "PARTIAL")
 })
 
 session_list_walk <- function(snapshot, metric) {

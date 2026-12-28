@@ -1,6 +1,6 @@
 # Remaining M1 proposals for coordination
 
-Role: proposal
+Role: record
 Status: draft
 Authority: Reserved scope only. No proposal approval, registration,
 format assignment or implementation. Obtain independent coverage and
