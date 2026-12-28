@@ -1,0 +1,482 @@
+ledgr 0.3.0 from E:/ledgr-tmp/c58/integration/lib/ledgr; library paths: E:/ledgr-tmp/c58/integration/lib; E:/ledgr-tmp/c58/integration/final-work/copy/nottr-deps; C:/Program Files/R/R-4.6.1/library
+
+==== ledgr_run_preparation(s, "empty")
+Run status: DONE
+# A tibble: 0 × 14
+# ℹ 14 variables: run_id <chr>, feature_id <chr>, kind <chr>,
+#   history_class <chr>, input_carry <chr>, required_fields <list>,
+#   params <list>, output <chr>, requires_bars <int>, stable_after <int>,
+#   fingerprint <chr>, params_hash <chr>, provider_version <chr>,
+#   provider_attested <lgl>
+
+==== ledgr_run_preparation(s, "unavailable")
+ledgr_run_preparation_unavailable Recorded feature preparation is unavailable for run 'unavailable' (FAILED).
+
+==== ledgr_run_preparation(s, "present")
+Run status: DONE
+# A tibble: 1 × 14
+  run_id feature_id kind  history_class input_carry required_fields params
+  <chr>  <chr>      <chr> <chr>         <chr>       <list>          <list>
+1 prese… ttr_bband… veri… history_depe… excluded    <chr [1]>       <named list>
+# ℹ 7 more variables: output <chr>, requires_bars <int>, stable_after <int>,
+#   fingerprint <chr>, params_hash <chr>, provider_version <chr>,
+#   provider_attested <lgl>
+
+==== ledgr_walk_forward_list(s)
+# A tibble: 1 × 8
+  session_id          snapshot_hash status opening_state_policy selection_metric
+  <chr>               <chr>         <chr>  <chr>                <chr>
+1 dfd12a8c920dd5949e… 54f9f6b460dc… DONE   carry_test_state     annualized_retu…
+# ℹ 3 more variables: created_at_utc <dttm>, n_folds <int>,
+#   invalid_evidence <lgl>
+
+==== print(ledgr_run_open(s, "empty"))
+ledgr Backtest Results
+======================
+
+Run ID:                            empty
+Status:                            DONE
+Period:                            2020-01-01 to 2020-01-30
+Execution Clock:                   bar_native
+Opening Cash:                      $1000.00
+Final Equity:                      $1000.00
+Total Return:                      0.00%
+Max Drawdown:                      0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    0.00%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+==== summary(bt) for empty
+ledgr Backtest Summary: empty
+Status: DONE
+Window: 2020-01-01 to 2020-01-30 UTC, as requested
+Total Return: 0.00% (requested window)
+Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+
+Performance Metrics:
+  Total Return:        0.00%
+  Annualized Return:   0.00%
+  Max Drawdown:        0.00%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): 0.00%
+  Sharpe Ratio:        N/A
+
+Trade Statistics:
+  Closed Trades:       0
+  Win Rate:            N/A (no trades)
+  Avg Trade:           N/A (no trades)
+
+Exposure:
+  Time in Market:      0.00%
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 30
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    0.00% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      bar_native
+  Fill Timing:         dense_bar_timestamp
+  Quantity steps: whole units (default).
+  Steps govern the sizing verbs; raw and risk targets stay literal.
+
+Completion Evidence:
+  Status:           DONE
+  Requested Window: <time> to <time>
+  Achieved Window:  <time> to <time>
+  Last Fully Valued: <time>
+  Last Executed:    unknown
+  Performance:       complete
+  Affected IDs:      none recorded
+
+Corporate-Action Evidence:
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+  Full policy record: summary(bt, what = "actions")
+
+==== summary(bt, what = "completion") for empty
+Completion Evidence:
+  Status:           DONE
+  Requested Window: <time> to <time>
+  Achieved Window:  <time> to <time>
+  Stop Reason:      none
+  Last Fully Valued: <time>
+  Last Executed:    unknown
+  Performance:       complete
+  Affected IDs:      none recorded
+
+  Cash refusals (insufficient_cash): 0
+  Affected Exposure: unknown
+  Exposure Basis:    unknown
+
+==== summary(bt, what = "valuation") for empty
+Valuation: not applicable (dense run without a valuation policy)
+
+==== summary(bt, what = "actions") for empty
+$corporate_action_fidelity
+[1] "not_supplied"
+
+$facts_supplied
+[1] FALSE
+
+$price_basis
+[1] "undeclared"
+
+$price_basis_default
+[1] FALSE
+
+$selected_settings
+             cash_amount             cash_posting   held_terminal_position
+                 "gross"        "effective_close"       "last_permissible"
+    unsupported_quantity frozen_terminal_position
+           "report_only"              "write_off"
+
+$selected_identities
+                                                          cash_amount
+                      "ledgr.corporate_action.cash_amount.gross.v001"
+                                                         cash_posting
+           "ledgr.corporate_action.cash_posting.effective_close.v001"
+                                               held_terminal_position
+"ledgr.corporate_action.held_terminal_position.last_permissible.v002"
+                                                 unsupported_quantity
+       "ledgr.corporate_action.unsupported_quantity.report_only.v002"
+                                             frozen_terminal_position
+     "ledgr.corporate_action.frozen_terminal_position.write_off.v001"
+
+$terminal_outcomes
+# A tibble: 0 × 16
+# ℹ 16 variables: ts_utc <dttm>, instrument_id <chr>, source <chr>,
+#   source_fact_id <chr>, terminal_event <chr>, matched_label <chr>,
+#   choice <chr>, basis <chr>, assumption <chr>, assumption_label <chr>,
+#   disposition_policy_id <chr>, quantity <dbl>, price <dbl>, proceeds <dbl>,
+#   realized_model_pnl <dbl>, haircut_fraction <dbl>
+
+$choice_counts
+                      cash_amount.gross                      cash_amount.refuse
+                                      0                                       0
+           cash_posting.effective_close                  cash_posting.next_open
+                                      0                                       0
+                    cash_posting.refuse held_terminal_position.last_permissible
+                                      0                                       0
+       held_terminal_position.last_mark          held_terminal_position.haircut
+                                      0                                       0
+       held_terminal_position.write_off           held_terminal_position.refuse
+                                      0                                       0
+       unsupported_quantity.report_only             unsupported_quantity.refuse
+                                      0                                       0
+     frozen_terminal_position.write_off      frozen_terminal_position.last_mark
+                                      0                                       0
+        frozen_terminal_position.refuse
+                                      0
+
+$refusal_counts
+named integer(0)
+
+$refusal_entitled_quantity
+named numeric(0)
+
+$sealed_refusal_counts
+named integer(0)
+
+$late_arrival_count
+[1] 0
+
+$affected_marked_exposure
+[1] 0
+
+$gross_cash_posted
+[1] 0
+
+$modeled_terminal_proceeds
+[1] 0
+
+$positions_disposed
+[1] 0
+
+$realized_model_pnl
+[1] 0
+
+$unsupported_facts
+[1] 0
+
+$omitted_value
+ [1] source_fact_id                      subtype
+ [3] parent_instrument_id                recipient_instrument_id
+ [5] entitled_parent_quantity            modeled_cash_credited
+ [7] estimated_contractual_consideration difference
+ [9] successor_exposure_not_represented  recipient_mark
+[11] valuation_ts_utc                    estimate_label
+[13] affected_marked_exposure
+<0 rows> (or 0-length row.names)
+
+attr(,"class")
+[1] "ledgr_corporate_action_summary" "list"
+
+==== summary(bt, what = "sizing") for empty
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 30
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    0.00% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+==== print(ledgr_run_open(s, "present"))
+ledgr Backtest Results
+======================
+
+Run ID:                            present
+Status:                            DONE
+Period:                            2020-01-01 to 2020-01-30
+Execution Clock:                   bar_native
+Opening Cash:                      $1000.00
+Final Equity:                      $994.21
+Total Return:                      -0.58%
+Max Drawdown:                      -3.09%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    11.98%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+==== summary(bt) for present
+ledgr Backtest Summary: present
+Status: DONE
+Window: 2020-01-01 to 2020-01-30 UTC, as requested
+Total Return: -0.58% (requested window)
+Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+
+Performance Metrics:
+  Total Return:        -0.58%
+  Annualized Return:   -4.92%
+  Max Drawdown:        -3.09%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): 7.08%
+  Sharpe Ratio:        -0.678
+
+Trade Statistics:
+  Closed Trades:       0
+  Win Rate:            N/A (no trades)
+  Avg Trade:           N/A (no trades)
+
+Exposure:
+  Time in Market:      86.67%
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 30
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    11.98% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      bar_native
+  Fill Timing:         dense_bar_timestamp
+  Quantity steps: whole units (default).
+  Steps govern the sizing verbs; raw and risk targets stay literal.
+
+Completion Evidence:
+  Status:           DONE
+  Requested Window: <time> to <time>
+  Achieved Window:  <time> to <time>
+  Last Fully Valued: <time>
+  Last Executed:    <time>
+  Performance:       complete
+  Affected IDs:      none recorded
+
+Corporate-Action Evidence:
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+  Full policy record: summary(bt, what = "actions")
+
+==== summary(bt, what = "completion") for present
+Completion Evidence:
+  Status:           DONE
+  Requested Window: <time> to <time>
+  Achieved Window:  <time> to <time>
+  Stop Reason:      none
+  Last Fully Valued: <time>
+  Last Executed:    <time>
+  Performance:       complete
+  Affected IDs:      none recorded
+
+  Cash refusals (insufficient_cash): 0
+  Affected Exposure: unknown
+  Exposure Basis:    unknown
+
+==== summary(bt, what = "valuation") for present
+Valuation: not applicable (dense run without a valuation policy)
+
+==== summary(bt, what = "actions") for present
+$corporate_action_fidelity
+[1] "not_supplied"
+
+$facts_supplied
+[1] FALSE
+
+$price_basis
+[1] "undeclared"
+
+$price_basis_default
+[1] FALSE
+
+$selected_settings
+             cash_amount             cash_posting   held_terminal_position
+                 "gross"        "effective_close"       "last_permissible"
+    unsupported_quantity frozen_terminal_position
+           "report_only"              "write_off"
+
+$selected_identities
+                                                          cash_amount
+                      "ledgr.corporate_action.cash_amount.gross.v001"
+                                                         cash_posting
+           "ledgr.corporate_action.cash_posting.effective_close.v001"
+                                               held_terminal_position
+"ledgr.corporate_action.held_terminal_position.last_permissible.v002"
+                                                 unsupported_quantity
+       "ledgr.corporate_action.unsupported_quantity.report_only.v002"
+                                             frozen_terminal_position
+     "ledgr.corporate_action.frozen_terminal_position.write_off.v001"
+
+$terminal_outcomes
+# A tibble: 0 × 16
+# ℹ 16 variables: ts_utc <dttm>, instrument_id <chr>, source <chr>,
+#   source_fact_id <chr>, terminal_event <chr>, matched_label <chr>,
+#   choice <chr>, basis <chr>, assumption <chr>, assumption_label <chr>,
+#   disposition_policy_id <chr>, quantity <dbl>, price <dbl>, proceeds <dbl>,
+#   realized_model_pnl <dbl>, haircut_fraction <dbl>
+
+$choice_counts
+                      cash_amount.gross                      cash_amount.refuse
+                                      0                                       0
+           cash_posting.effective_close                  cash_posting.next_open
+                                      0                                       0
+                    cash_posting.refuse held_terminal_position.last_permissible
+                                      0                                       0
+       held_terminal_position.last_mark          held_terminal_position.haircut
+                                      0                                       0
+       held_terminal_position.write_off           held_terminal_position.refuse
+                                      0                                       0
+       unsupported_quantity.report_only             unsupported_quantity.refuse
+                                      0                                       0
+     frozen_terminal_position.write_off      frozen_terminal_position.last_mark
+                                      0                                       0
+        frozen_terminal_position.refuse
+                                      0
+
+$refusal_counts
+named integer(0)
+
+$refusal_entitled_quantity
+named numeric(0)
+
+$sealed_refusal_counts
+named integer(0)
+
+$late_arrival_count
+[1] 0
+
+$affected_marked_exposure
+[1] 0
+
+$gross_cash_posted
+[1] 0
+
+$modeled_terminal_proceeds
+[1] 0
+
+$positions_disposed
+[1] 0
+
+$realized_model_pnl
+[1] 0
+
+$unsupported_facts
+[1] 0
+
+$omitted_value
+ [1] source_fact_id                      subtype
+ [3] parent_instrument_id                recipient_instrument_id
+ [5] entitled_parent_quantity            modeled_cash_credited
+ [7] estimated_contractual_consideration difference
+ [9] successor_exposure_not_represented  recipient_mark
+[11] valuation_ts_utc                    estimate_label
+[13] affected_marked_exposure
+<0 rows> (or 0-length row.names)
+
+attr(,"class")
+[1] "ledgr_corporate_action_summary" "list"
+
+==== summary(bt, what = "sizing") for present
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 30
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    11.98% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+

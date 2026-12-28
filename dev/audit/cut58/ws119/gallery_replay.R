@@ -1,6 +1,12 @@
 # Cut 58 WS119 (LDG-3439) acceptance 6: Round 3 gallery replay.
 #
-#   Rscript gallery_replay.R <base lib> <candidate lib> <out dir> <work dir> [--shim-ldg3436]
+#   Rscript gallery_replay.R <base lib> <candidate lib> <out dir> <work dir> [--shim-ldg3436] [--previous=<dir>]
+#
+# --previous names an earlier candidate capture folder (the dry run's). Each
+# display that changed since it gets an owner of its own (LDG-3437 labels or
+# the WS119 maintainer fixes of 2026-12-28; ws119_again_owner()), written to
+# gallery-changed-since-dryrun.txt and the dispositions' last two columns.
+# The comparison alone reruns as `gallery_replay.R compare <work> <out> [<dir>]`.
 #
 # Runs dev/audit/ws11a/round3/capture.R unchanged, `make` with each library
 # (TTR installed) and `read` on the copied store with a library that holds
@@ -98,25 +104,110 @@ ws119_owner <- function(id) {
   if (length(hit)) hit[[1L]] else ""
 }
 
-ws119_gallery_compare <- function(work, out) {
-  read_cases <- function(role) {
-    dir <- file.path(work, role, "capture")
+# Owner of a display that changed between an earlier candidate capture (the
+# dry run on the provisional tree) and this one. The texts are joined and
+# whitespace-collapsed (wrapping and column padding move with label width),
+# then normalised in two ways: generated labels masked (old
+# feature_<hex>/strategy_<hex> and *_empty forms, new c<hex>), and the three
+# maintainer fixes of 2026-12-28 removed (the "Completion Evidence:" route line
+# under the status line, the comparison route in the walk-forward footer).
+# The owner is whichever normalisation makes the two equal; run_id on
+# ledgr_run_fills() is attributed by case and by the run_id column appearing.
+ws119_fix_owner <- "WS119 maintainer fix 2026-12-28"
+ws119_again_owner <- function(id, prev, cand) {
+  norm <- function(x, labels, fixes) {
+    if (fixes) x <- x[!grepl("^Completion Evidence:", x)]
+    s <- gsub("[[:space:]]+", " ", paste(x, collapse = " "))
+    if (labels) {
+      s <- gsub("(features?|strategy)_([0-9a-f]+|empty)(…|\\.\\.\\.)?", "<label>", s)
+      # Old labels truncated by the column printer: "strateg...c3a1eb7a".
+      s <- gsub("\\b(feat|strat)[a-z_/0-9]*(…|\\.\\.\\.)[0-9a-f]+", "<label>", s)
+      s <- gsub("\\bc[0-9a-f]{7,}(…|\\.\\.\\.)?", "<label>", s)
+      s <- gsub("<label>(/<label>)+", "<label>", s)
+      s <- gsub("[─━-]{2,}", "-", s)
+      s <- gsub(" ?<label> ?", "<label>", s)
+    }
+    if (fixes) s <- gsub("; every candidate per fold, including reused selections: x\\$candidate_comparison", "", s)
+    s
+  }
+  if (identical(norm(prev, TRUE, FALSE), norm(cand, TRUE, FALSE))) return("LDG-3437 generated labels")
+  if (identical(norm(prev, FALSE, TRUE), norm(cand, FALSE, TRUE))) return(paste(ws119_fix_owner, "(printed route)"))
+  if (identical(norm(prev, TRUE, TRUE), norm(cand, TRUE, TRUE)))
+    return(paste("LDG-3437 generated labels;", ws119_fix_owner, "(printed route)"))
+  if (grepl("fills", id) && any(grepl("\\brun_id\\b", cand)) && !any(grepl("\\brun_id\\b", prev)))
+    return(paste(ws119_fix_owner, "(run_id on ledgr_run_fills)"))
+  # Column reflow: shorter labels free width, so a column listed in the
+  # earlier capture's "more variables" footer is printed in the table. Holds
+  # when the earlier capture shows old labels and this one new labels, every
+  # footer column is in this capture's header, and the texts agree once the
+  # table body (header, type and data rows) and the footer are set aside.
+  old_lab <- "(features?|strategy)_[0-9a-f]+|\\b(feat|strat)[a-z_/0-9]*(…|\\.\\.\\.)[0-9a-f]+"
+  if (any(grepl(old_lab, prev)) && any(grepl("\\bc[0-9a-f]{7,}\\b", cand))) {
+    foot_start <- grep("^# ℹ [0-9]+ more variables?:", prev)
+    if (length(foot_start)) {
+      foot <- prev[foot_start[[1L]]]
+      k <- foot_start[[1L]] + 1L
+      while (k <= length(prev) && grepl("^#   ", prev[k])) { foot <- c(foot, prev[k]); k <- k + 1L }
+      cols <- regmatches(paste(foot, collapse = " "), gregexpr("[A-Za-z_]+(?= <)", paste(foot, collapse = " "), perl = TRUE))[[1L]]
+      head_line <- grep("\\bcandidate_id\\b", cand, value = TRUE)
+      body <- function(x) x[!grepl("^ *[0-9]+ |^ *<|^ +[A-Za-z_]+( +[A-Za-z_]+)+ *$|^# ℹ [0-9]+ more variables?:|^#   [a-z_]+ <", x)]
+      if (length(cols) && length(head_line) &&
+          all(vapply(cols, function(cn) any(grepl(paste0("\\b", cn, "\\b"), head_line)), logical(1))) &&
+          identical(norm(body(prev), TRUE, FALSE), norm(body(cand), TRUE, FALSE)))
+        return(paste0("LDG-3437 generated labels (column reflow: ", paste(cols, collapse = ", "), " moves from the footer into the table)"))
+    }
+  }
+  ""
+}
+
+ws119_gallery_compare <- function(work, out, previous = NULL) {
+  read_dir <- function(dir) {
     x <- c(readRDS(file.path(dir, "make.rds")), readRDS(file.path(dir, "read.rds")))
     supp <- list.files(dir, "^supplement-.*\\.rds$", full.names = TRUE)
     for (f in supp) x <- c(x, readRDS(f))
     x
   }
+  read_cases <- function(role) read_dir(file.path(work, role, "capture"))
   base <- read_cases("base")
   cand <- read_cases("candidate")
+  prev <- if (!is.null(previous)) read_dir(previous)
+  if (!is.null(previous)) {
+    files <- list.files(previous, "\\.rds$", full.names = TRUE)
+    ws119_write_csv(data.frame(file = basename(files), md5 = unname(tools::md5sum(files)),
+                               modified = format(file.mtime(files), "%Y-%m-%d %H:%M:%S"), stringsAsFactors = FALSE),
+                    file.path(out, "gallery-previous-capture.csv"))
+  }
   ids <- union(names(base), names(cand))
   text_of <- function(z) if (is.null(z)) NULL else ws119_mask(c(z$text, z$notes))
   rows <- list()
   changed_text <- character()
+  again_text <- character()
   for (id in ids) for (w in c("80", "120")) {
     b <- text_of(base[[id]]$views[[w]])
     c <- text_of(cand[[id]]$views[[w]])
     changed <- !identical(b, c)
     owner <- if (changed) ws119_owner(id) else ""
+    again <- NA
+    again_owner <- ""
+    if (!is.null(prev)) {
+      p <- text_of(prev[[id]]$views[[w]])
+      # The run's measured elapsed seconds differ between any two runs; they
+      # are not a display change.
+      no_elapsed <- function(x) sub("^(Elapsed Sec:[[:space:]]+)[0-9.]+$", "\\1<elapsed>", x)
+      again <- !identical(no_elapsed(p), no_elapsed(c))
+      if (again) {
+        again_owner <- ws119_again_owner(id, p, c)
+        if (!nzchar(again_owner)) again_owner <- "UNEXPLAINED: review"
+        again_text <- c(again_text, sprintf("######## %s @ %s (%s)", id, w, again_owner), "---- dry-run candidate", p,
+                        "---- final candidate", c, "")
+      }
+      # A display the dry run left equal to the base changed only now: its
+      # owner is the post-dry-run change alone.
+      if (changed) {
+        parts <- c(if (!identical(b, p)) owner, if (again) again_owner)
+        owner <- paste(parts[nzchar(parts)], collapse = "; ")
+      }
+    }
     first_diff <- if (changed && !is.null(b) && !is.null(c)) {
       i <- which(vapply(seq_len(max(length(b), length(c))), function(k) !identical(b[k], c[k]), logical(1)))[1L]
       paste0("line ", i, ": '", substr(b[i], 1, 70), "' -> '", substr(c[i], 1, 70), "'")
@@ -126,8 +217,9 @@ ws119_gallery_compare <- function(work, out) {
       base_widest = if (length(b)) max(nchar(b, type = "width")) else NA,
       cand_widest = if (length(c)) max(nchar(c, type = "width")) else NA,
       changed = changed, proposed_owner = owner,
-      disposition = if (!changed) "unchanged" else if (nzchar(owner)) "intended (proposed owner; confirm)" else "UNEXPLAINED: review",
-      first_difference = first_diff, stringsAsFactors = FALSE)
+      disposition = if (!changed) "unchanged" else if (nzchar(owner) && !grepl("UNEXPLAINED", owner)) "intended (proposed owner; confirm)" else "UNEXPLAINED: review",
+      first_difference = first_diff, changed_since_dryrun = again, owner_since_dryrun = again_owner,
+      stringsAsFactors = FALSE)
     if (changed) {
       clip <- function(x) if (length(x) > 60L) c(utils::head(x, 50L), sprintf("[... %d lines omitted ...]", length(x) - 55L),
                                                utils::tail(x, 5L)) else x
@@ -138,6 +230,7 @@ ws119_gallery_compare <- function(work, out) {
   disp <- do.call(rbind, rows)
   ws119_write_csv(disp, file.path(out, "gallery-dispositions.csv"))
   writeLines(changed_text, file.path(out, "gallery-changed.txt"), useBytes = TRUE)
+  if (!is.null(prev)) writeLines(again_text, file.path(out, "gallery-changed-since-dryrun.txt"), useBytes = TRUE)
 
   # First-screen gate at 80 columns: status, outcome and material warnings
   # within 20 lines.
@@ -182,6 +275,10 @@ ws119_gallery_compare <- function(work, out) {
   cat(sprintf("gallery: %d case-widths, %d changed, %d unexplained; first screen (candidate): %d of %d PASS\n",
               nrow(disp), sum(disp$changed), sum(grepl("UNEXPLAINED", disp$disposition)),
               sum(cand_gate$gate == "PASS"), nrow(cand_gate)))
+  if (!is.null(prev)) {
+    again <- disp[disp$changed_since_dryrun %in% TRUE, ]
+    print(table(again$owner_since_dryrun))
+  }
 }
 `%||%` <- function(a, b) if (is.null(a)) b else a
 
@@ -217,9 +314,11 @@ if (identical(mode, "capture-shim")) {
 } else if (identical(mode, "supplement")) {
   ws119_supplement(args[[2L]], args[[3L]], args[[4L]], args[[5L]], if (length(args) >= 6L) args[[6L]])
 } else if (identical(mode, "compare")) {
-  ws119_gallery_compare(args[[2L]], args[[3L]])
+  ws119_gallery_compare(args[[2L]], args[[3L]], if (length(args) >= 4L) args[[4L]])
 } else {
-  if (length(args) < 4L) stop("usage: gallery_replay.R <base lib> <candidate lib> <out dir> <work dir>")
+  if (length(args) < 4L) stop("usage: gallery_replay.R <base lib> <candidate lib> <out dir> <work dir> [--shim-ldg3436] [--previous=<capture dir>]")
+  previous <- sub("^--previous=", "", grep("^--previous=", args, value = TRUE))
+  previous <- if (length(previous)) normalizePath(previous, winslash = "/", mustWork = TRUE)
   libs <- c(base = normalizePath(args[[1L]], winslash = "/", mustWork = TRUE),
             candidate = normalizePath(args[[2L]], winslash = "/", mustWork = TRUE))
   out <- args[[3L]]
@@ -259,5 +358,5 @@ if (identical(mode, "capture-shim")) {
     ws119_vanilla(file.path(round3, "probes", "first_screen.R"), c(scratch, file.path(out, paste0("round3-first-screen-", role, ".csv"))),
                   c(R_LIBS = paste(libs[[role]], ws119_floor_lib, sep = ";")), file.path(work, role, "tmp-fs"))
   }
-  quit(status = ws119_child(c("compare", work, out), file.path(work, "tmp-compare")))
+  quit(status = ws119_child(c("compare", work, out, previous), file.path(work, "tmp-compare")))
 }

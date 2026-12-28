@@ -8,6 +8,10 @@ built so the final qualification reruns it unchanged after LDG-3437 lands;
 what changes then is listed per harness. Nothing here is a ticket record;
 `tickets.yml` is not edited.
 
+The final qualification on the integrated tree, with LDG-3437 merged, is in
+[Final round](#final-round); the text from here to that section and the
+sections after it record the dry run.
+
 Installs used for the dry run: base `E:/ledgr-tmp/c58/base-lib` (release at
 `d22beb29`, the cut's opening commit, the LDG-3427 oracle) and candidate
 `E:/ledgr-tmp/c58/integration/lib` (this tree, installed with
@@ -33,6 +37,127 @@ folder on E:.
 | [score_states.R](score_states.R) | M1 follow-up (coordinator, 2026-12-28) | `score_states.R <base> <cand> <out> <work>` | 50 checks: 0 NEW, 0 PRE-EXISTING failures, 6 recorded ([score-states.csv](dryrun/score-states.csv), [prints](dryrun/score-states-prints.txt)) | rerun unchanged |
 | `E:/ledgr-tmp/c58/closeout/repro_partial_sharpe.R` (called, not copied) | M1 partial-performance fixture | `repro_partial_sharpe.R <lib> <out file>` | identical values on both ([base](dryrun/m1-partial-base.txt), [candidate](dryrun/m1-partial-candidate.txt)) | rerun |
 | [revision62_rows.md](revision62_rows.md) | revision 62 review rows | classification, no command | 30 rows: 17 retain (16 Cut 58 integration, 1 WS11a), 13 repair (8, 5), 0 refer | unchanged |
+
+## Final round
+
+Rerun on the final integrated tree: `cut58/integration` at `ce98be23`
+(LDG-3437 stable short labels merged at `9088bbf4`, the three WS119
+maintainer fixes at `9ab383c0`, `origin/release/v0.3.0` merged), candidate
+library `E:/ledgr-tmp/c58/integration/lib` freshly installed from it, base
+`E:/ledgr-tmp/c58/base-lib` as before. Evidence in [final/](final/); the
+dry-run outputs in [dryrun/](dryrun/) are kept unchanged. Scratch under
+`E:/ledgr-tmp/c58/integration/final-work/`. The harnesses ran in parallel
+on a host also running the orchestrator's suite; timings are single
+observations under load and gate nothing.
+
+| Harness | Command (final) | Final result | Evidence |
+| --- | --- | --- | --- |
+| compare_installs.R | `<base> <cand> final <work> --ldg3437` | 481 checks: 480 PASS, 1 INFO, **0 FAIL, 0 PENDING**. Identity 257, economics 157, selections 6, intended 43, self-test 1, M1 parity 2 + 1 INFO, LDG-3437 slot 14 (S1-S5 and S6a-S6h) all PASS | [compare-installs.csv](final/compare-installs.csv) |
+| read_boundary.R | `<base> <cand> final <work> --cost` | 16 gates, **0 FAIL**; 3 of 3 planted reads caught. The base reproduces the 240 committed LDG-3427 counts; 455 focused-read, table, metric and `print(bt)` rows and 34 overview rows equal the base (counters and DBI); 0 of 497 reads held the file; the comparison builder issues no query; `ledgr_walk_forward_open()` issues the base's queries (1,000-candidate workload: 129, as before). Costs recorded, not gated | [gates](final/read-boundary-gates.csv), [base](final/reads-base.csv) and [candidate](final/reads-candidate.csv) rows, [controls](final/controls.csv), [costs](final/read-boundary-costs.csv), [comparison cost](final/read-boundary-comparison-cost.csv) |
+| copy_without_ttr.R | `<cand> final <work>` | 9 checks, 0 FAIL (TTR 0.24.4 recorded on the present run; copy md5 unchanged) | [copy-without-ttr.csv](final/copy-without-ttr.csv), [prints](final/copy-without-ttr.txt) |
+| revision60.R | `<cand> final <work>` | 48 checks: 46 PASS, 2 INFO (AL1-evidence, U7, as in the dry run), **0 FAIL**; N2 and N4 now pass, with the new N2-route and N4-route checks | [revision60.csv](final/revision60.csv), [prints](final/revision60-prints.txt) |
+| gallery_replay.R | `<base> <cand> final <work> --previous=E:/ledgr-tmp/c58/integration/gallery/candidate/capture` (no `--shim-ldg3436`) | capture.R ran unchanged on both builds, including its `ledgr_run_fills()` / `ledgr_results(bt, "fills")` column assertion; 143 of 364 case-widths changed against the base (72 of 182 cases), 0 unexplained; first screen 29 of 29 PASS on the candidate; 25 case-widths (14 cases) changed since the dry run, each with an owner | [dispositions](final/gallery-dispositions.csv), [changed text](final/gallery-changed.txt), [changed since the dry run](final/gallery-changed-since-dryrun.txt), [previous capture md5](final/gallery-previous-capture.csv), [first screen](final/gallery-first-screen.csv), Round 3 first screen ([base](final/round3-first-screen-base.csv), [candidate](final/round3-first-screen-candidate.csv)) |
+| score_states.R | `<base> <cand> final <work>` | 50 checks: 0 NEW, 0 PRE-EXISTING failures, 6 recorded (44 ok), as in the dry run | [score-states.csv](final/score-states.csv), [prints](final/score-states-prints.txt) |
+| `repro_partial_sharpe.R` (called) | `<lib> final/m1-partial-<role>.txt` | identical values on both; the outputs differ only in display (Cut 58 prints) and the generated sweep ID; against the dry-run candidate only the sweep ID and the new comparison route in the walk-forward footer differ | [base](final/m1-partial-base.txt), [candidate](final/m1-partial-candidate.txt) |
+| revision62_rows.md | none | unchanged (classification of the review rows; nothing in it depends on the tree) | [revision62_rows.md](revision62_rows.md) |
+
+### LDG-3437 slot (final)
+
+S6 is filled in. The capture computes each crossed-grid pair's expected label
+independently of ledgr's label code: `c` plus the first seven hex digits of
+SHA-256 over the XDR v2 body of
+`list("ledgr.candidate_label", 1L, strategy, feature)` on the grid's own
+records, the hash the witness "generated labels are c and seven pair-hash
+digits" (`tests/testthat/test-native-sweep-inputs.R`) uses. It then commits
+each sweep candidate once more through `ledgr_promote()` with that expected
+label as its run ID, so `ctx$run_id` carries the label written in. Expected
+labels: `cd52a19a`, `c2bdd344`, `c24c4482`, `c2be5195` (grid rows 1-4).
+
+- S1 also checks the crossed grid's labels equal the independently computed
+  ones (no seven-digit collision in this grid).
+- S6a: the sweep's candidates carry exactly those labels in grid order.
+- S6b: every sweep row's ten economic values (final equity, returns,
+  volatility, Sharpe ratio, drawdown, trades, win rate, average trade, time
+  in market) are identical to the committed run with its label written in,
+  and its promotion context names that label.
+- S6c: against the base, the position size `qty * k` (k the last label
+  character's code point mod 3) predicts each row: rows 1 and 3 (qty 0) keep
+  the base economics; row 2 goes from size 20 (`...b`) to 10 (`c2bdd344`)
+  and differs; row 4 keeps size 20 (`...b` to `c2be5195`) and keeps the
+  base economics.
+- S6d: the promoted run sees `label_promoted`; fills (column by column, with
+  `run_id` first on the candidate only) and metrics equal the base.
+- S6e-S6h: walk-forward training rows carry the computed labels; the
+  selection recomputed from the recorded training Sharpe ratios (argmax over
+  DONE rows with a finite value) equals the recorded selection on all 8
+  folds; each test run carries the selected pair's settings and is labelled
+  by its own run ID, and `wf$selected` names the new label; 216 of 216
+  training rows whose size is unchanged equal the base, 56 of the 72 whose
+  size changed differ, size-zero pairs never trade, and all 8 folds keep the
+  base's selected key, test run ID and test values. Limit, recorded: in this
+  fixture the label change rescales a position but does not flip any fold's
+  winner (Sharpe ratio is close to scale-free), so the walk-forward does not
+  exercise a label-driven change of selection; the LDG-3437 witness in
+  `test-candidate-evidence.R` covers a winner decided by the labels.
+
+The `--ldg3437` comparison was rerun once from the same captures after a
+harness fix in S6d (a data-frame subset drops `ledgr_result_type`, so the
+first comparison reported a false FAIL; the values were equal); nothing was
+recaptured.
+
+### Revision 60 navigation (final)
+
+Both dry-run FAILs pass. N2-route: `print(bt)` of the INCOMPLETE run prints
+`Completion Evidence:               summary(bt, what = "completion")` on the
+line under `Status:                            INCOMPLETE (valuation_horizon_exhausted)`;
+the call parsed from the printed text and evaluated with `bt` bound returns
+a value identical to `summary(bt, what = "completion")` (INCOMPLETE,
+`valuation_horizon_exhausted`), and the DONE Quickstart print names no such
+route. N4-route: the walk-forward footer of the reused-selection session
+reads `All folds and full labels: x$degradation; fold records: x$folds;
+every candidate per fold, including reused selections:
+x$candidate_comparison.`; each of the three routes, evaluated with `x` bound
+to the printed session, is identical to the field, and
+`x$candidate_comparison` holds the reused fold's selected row with
+`source_fold_seq` 1.
+
+### Gallery dispositions since the dry run
+
+`gallery_replay.R --previous` compares the final candidate with the dry-run
+candidate capture (md5 of its files in `gallery-previous-capture.csv`) and
+gives each display that changed again an owner of its own (rule in
+`ws119_again_owner()`: equal once generated labels are masked, equal once
+the printed routes are removed, or the `run_id` column on a fills case; a
+column moving out of the tibble footer when shorter labels free width counts
+as the labels'). Elapsed seconds in run information are masked for this
+comparison only. In the dispositions file the owner column of a display the
+dry run left equal to the base names the post-dry-run owner alone.
+
+| Owner | Case-widths | Cases |
+| --- | --- | --- |
+| LDG-3437 (generated labels) | 13 | `large-grid`, `strategy-grid`, `crossed-grid`, `many-candidates` (at 120 columns `execution_seed` moves from the footer into the table), `many-folds-grid`, `many-folds-selected` (80, 120 each), `many-folds-degradation` (120) |
+| LDG-3437 and WS119 maintainer fix 2026-12-28 (comparison route) | 2 | `many-folds` (80, 120) |
+| WS119 maintainer fix 2026-12-28 (completion route under the status line) | 2 | `incomplete` (80, 120) |
+| WS119 maintainer fix 2026-12-28 (comparison route in the walk-forward footer) | 4 | `walk`, `copied-session` (80, 120 each) |
+| WS119 maintainer fix 2026-12-28 (`run_id` on `ledgr_run_fills()`) | 4 | `fills`, `reopened-fills` (80, 120 each) |
+
+The comparison step (`gallery_replay.R compare`) was rerun twice on the same
+captures while the owner rule was completed: the first pass left 6
+case-widths unexplained (`run-info` and `metadata`, whose only change since
+the dry run is the elapsed seconds, and `many-candidates`, whose old labels
+are truncated as `strateg...<hex>` and whose 120-column print reflows); nothing
+was recaptured.
+
+25 case-widths, 0 unexplained. Findings 1-3 of the dry run are disposed by
+the maintainer fixes (`9ab383c0`); the gallery no longer needs the shim.
+
+### Orchestrator results (placeholders; not run by this harness round)
+
+- **Whole suite (debug on):** _PENDING: orchestrator to fill in._
+- **R CMD build and check:** _PENDING: orchestrator to fill in._
+- **pkgdown build:** _PENDING: orchestrator to fill in._
+- **`tools/debug-comparison.R`:** _PENDING: orchestrator to fill in._
+- **Governance report:** _PENDING: orchestrator to fill in._
 
 [helpers.R](helpers.R) holds the shared pieces: library setup, the child
 process launcher, the TTR-free dependency library, the DBI boundary tracer

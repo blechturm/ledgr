@@ -214,6 +214,34 @@ ws119_capture <- function(lib, rds, work) {
   cap$label_dependent$promoted_fills <- as.data.frame(ledgr_results(lpr, "fills"))
   cap$label_dependent$promoted_metrics <- ledgr_compute_metrics(lpr)
   close(lpr)
+  # S6 inputs (LDG-3437 slot). The expected label of each crossed-grid pair is
+  # computed here, independently of ledgr's label code: "c" plus the first
+  # seven hex digits of SHA-256 over the XDR v2 body of
+  # list("ledgr.candidate_label", 1L, strategy, feature), the hash the LDG-3437
+  # witness ("generated labels are c and seven pair-hash digits",
+  # tests/testthat/test-native-sweep-inputs.R) uses, applied to the grid's own
+  # records. Then each sweep candidate is committed once with that expected
+  # label as its run ID, so ctx$run_id carries the label written in; its
+  # economics are what the sweep row must show. Same calls on both builds.
+  pair_hex <- function(strategy, feature) {
+    digest::digest(serialize(list("ledgr.candidate_label", 1L, strategy, feature), NULL, version = 2L)[-(1:14)],
+                   algo = "sha256", serialize = FALSE)
+  }
+  pairs <- lapply(crossed$params, function(p) list(strategy = p$strategy_params, feature = p$feature_params))
+  hex <- vapply(pairs, function(p) pair_hex(p$strategy, p$feature), "")
+  expected <- paste0("c", substr(hex, 1L, 7L))
+  stopifnot(!anyDuplicated(expected))
+  cap$label_dependent$grid_pairs <- pairs
+  cap$label_dependent$expected_labels <- expected
+  cap$label_dependent$written <- lapply(seq_along(expected), function(i) {
+    wr <- ledgr_promote(labelled, ledgr_candidate(lsw, which = i), run_id = expected[[i]], note = "ws119 S6")
+    on.exit(close(wr))
+    eq <- ledgr_results(wr, "equity")
+    list(run_id = wr$run_id, candidate_row = i,
+         context_candidate_id = ledgr_promotion_context(wr)$selected_candidate$candidate_id,
+         metrics = unclass(ledgr_compute_metrics(wr)), final_equity = eq$equity[nrow(eq)],
+         n_fills = nrow(ledgr_results(wr, "fills")))
+  })
   ledgr_snapshot_close(s)
 
   # 4. Partial performance (M1 follow-up): the inputs of
@@ -467,6 +495,13 @@ ws119_compare <- function(base, cand, out_csv, ldg3437 = FALSE) {
     }, logical(1))
     slot("S1 label form", if (all(pattern_ok)) "PASS" else "FAIL",
          paste("views failing:", paste(names(pattern_ok)[!pattern_ok], collapse = ", ")))
+    # The crossed grid's four pairs share no seven-digit prefix, so each label
+    # is exactly "c" plus seven digits of its independently computed pair hash.
+    expected <- cand$label_dependent$expected_labels
+    slot("S1 crossed-grid labels equal the independently computed pair-hash labels",
+         if (length(expected) == 4L && identical(cand$labels$grid_crossed, expected) &&
+             identical(base$label_dependent$expected_labels, expected)) "PASS" else "FAIL",
+         paste(cand$labels$grid_crossed, "expected", expected, collapse = "; "))
     slot("S2 authored names kept", if (same(base$labels$grid_named, cand$labels$grid_named) &&
                                           same(base$labels[["sweep_named:live:candidate_id"]], cand$labels[["sweep_named:live:candidate_id"]])) "PASS" else "FAIL")
     map <- stats::setNames(cand$labels$grid_crossed, base$labels$grid_crossed)
@@ -496,14 +531,162 @@ ws119_compare <- function(base, cand, out_csv, ldg3437 = FALSE) {
     test_ok <- same(base$labels[["wf:live:test_labels"]], cand$labels[["wf:live:test_labels"]]) &&
       same(base$labels[["wf:reopened:test_labels"]], cand$labels[["wf:reopened:test_labels"]])
     slot("S5 test rows keep test run ID", if (test_ok) "PASS" else "FAIL")
-    slot("S6 label-dependent strategies differ only as expected", "PENDING",
-         "needs the LDG-3437 expected-target computation; fill in when the label hash is fixed")
+    ws119_slot_s6(base, cand, slot)
   }
   out <- do.call(rbind, rows)
   ws119_write_csv(out, out_csv)
   cat(sprintf("%s: %d checks, %d FAIL, %d PENDING\n", out_csv, nrow(out), sum(out$status == "FAIL"),
               sum(out$status == "PENDING")))
   invisible(out)
+}
+
+# ---- S6 (LDG-3437 slot, --ldg3437) ------------------------------------------
+# The label-dependent strategy holds qty * k shares when the fast average is
+# above the slow one, k being the code point of the last character of
+# ctx$run_id modulo 3. In the sweep and in walk-forward training ctx$run_id is
+# the candidate label; a committed run (promotion, test run) sees its run ID.
+# Expected labels come from the capture's independent pair-hash computation.
+ws119_slot_s6 <- function(base, cand, slot) {
+  bl <- base$label_dependent
+  cl <- cand$label_dependent
+  k_of <- function(id) vapply(id, function(x) utf8ToInt(substr(x, nchar(x), nchar(x))) %% 3L, 1L, USE.NAMES = FALSE)
+  num_same <- function(a, b) identical(as.numeric(a), as.numeric(b))
+  expected <- cl$expected_labels
+  qty <- vapply(cl$grid_pairs, function(p) as.numeric(p$strategy$qty), 0)
+  by_row <- function(x) x[order(x$candidate_row), , drop = FALSE]
+  sc <- by_row(cl$sweep)
+  sb <- by_row(bl$sweep)
+  metric_cols <- c("final_equity", "total_return", "annualized_return", "volatility", "sharpe_ratio",
+                   "max_drawdown", "n_trades", "win_rate", "avg_trade", "time_in_market")
+  k_new <- k_of(expected)
+  k_old <- k_of(sb$candidate_id)
+  eff_new <- qty * k_new
+  eff_old <- qty * k_old
+
+  # S6a: the sweep's ctx$run_id labels are the independently computed ones.
+  slot("S6a sweep candidates carry the independently computed labels",
+       if (identical(sc$candidate_id, expected) && identical(sc$candidate_row, seq_along(expected))) "PASS" else "FAIL",
+       paste(sc$candidate_id, collapse = ", "))
+
+  # S6b: each sweep row's economics equal the run with its label written in
+  # (the expected label as run ID, so ctx$run_id is that label).
+  b_rows <- vapply(seq_along(expected), function(i) {
+    w <- cl$written[[i]]
+    run_vals <- c(list(final_equity = w$final_equity), w$metrics)
+    cols <- intersect(intersect(metric_cols, names(run_vals)), names(sc))
+    differ <- cols[!vapply(cols, function(nm) num_same(sc[[nm]][[i]], run_vals[[nm]]), logical(1))]
+    ok <- identical(w$run_id, expected[[i]]) && identical(w$candidate_row, i) &&
+      identical(w$context_candidate_id, expected[[i]]) &&
+      all(c("final_equity", "sharpe_ratio", "n_trades") %in% cols) && !length(differ)
+    sprintf("%s|%s: %d metrics compared%s, final equity %s", if (ok) "ok" else "BAD", expected[[i]], length(cols),
+            if (length(differ)) paste0(", differ: ", paste(differ, collapse = ",")) else "", format(w$final_equity, nsmall = 2))
+  }, "")
+  slot("S6b sweep economics equal a committed run with the expected label as its run ID",
+       if (all(startsWith(b_rows, "ok|"))) "PASS" else "FAIL", paste(sub("^(ok|BAD)\\|", "", b_rows), collapse = "; "))
+
+  # S6c: targets follow the last character of the new label. A candidate whose
+  # position size (qty * k) is unchanged from the base label keeps the base
+  # economics; one whose size changed differs; size zero never trades.
+  c_rows <- vapply(seq_along(expected), function(i) {
+    same_econ <- all(vapply(metric_cols, function(nm) num_same(sc[[nm]][[i]], sb[[nm]][[i]]), logical(1)))
+    ok <- if (eff_new[[i]] == eff_old[[i]]) same_econ else !num_same(sc$final_equity[[i]], sb$final_equity[[i]])
+    if (eff_new[[i]] == 0) ok <- ok && sc$n_trades[[i]] == 0L && num_same(sc$final_equity[[i]], 10000)
+    sprintf("%s|row %d qty %g: base '%s' k=%d -> '%s' k=%d, size %g -> %g, economics %s", if (ok) "ok" else "BAD", i,
+            qty[[i]], substring(sb$candidate_id[[i]], nchar(sb$candidate_id[[i]])), k_old[[i]], expected[[i]], k_new[[i]],
+            eff_old[[i]], eff_new[[i]], if (same_econ) "equal to base" else "differ from base")
+  }, "")
+  slot("S6c sweep targets follow the last character of the new label (vs base)",
+       if (all(startsWith(c_rows, "ok|"))) "PASS" else "FAIL", paste(sub("^(ok|BAD)\\|", "", c_rows), collapse = "; "))
+
+  # S6d: the promoted run sees its own run ID, so its economics equal the base.
+  fb <- bl$promoted_fills
+  fc <- cl$promoted_fills
+  cols <- setdiff(names(fc), "run_id")
+  # Column by column: subsetting a data frame drops its ledgr_result_type
+  # attribute, which is compared on its own.
+  fills_same <- identical(names(fb), cols) && nrow(fb) == nrow(fc) &&
+    all(vapply(cols, function(n) identical(fb[[n]], fc[[n]]), logical(1))) &&
+    identical(attr(fb, "ledgr_result_type"), attr(fc, "ledgr_result_type"))
+  slot("S6d promoted run sees its own run ID: fills and metrics equal the base",
+       if (fills_same && identical(bl$promoted_metrics, cl$promoted_metrics)) "PASS" else "FAIL",
+       sprintf("%d fills; run_id first on the candidate only", nrow(fc)))
+
+  # S6e-h: walk-forward. Pair keys from the sweep rows' provenance.
+  pair_key <- function(ph, fh) paste(ph, fh)
+  prov <- function(x, f) vapply(x$provenance, `[[`, "", f)
+  label_of <- stats::setNames(expected, pair_key(prov(sc, "params_hash"), prov(sc, "feature_params_hash")))
+  row_of <- stats::setNames(seq_along(expected), names(label_of))
+  ws <- cl$wf_scores
+  wb <- bl$wf_scores
+  fo <- cl$wf_folds
+  fob <- bl$wf_folds
+  tr <- ws[ws$window == "train", ]
+  tr_key <- pair_key(tr$params_hash, tr$feature_params_hash)
+  slot("S6e walk-forward training rows carry the independently computed labels",
+       if (all(tr_key %in% names(label_of)) && identical(unname(label_of[tr_key]), tr$candidate_label)) "PASS" else "FAIL",
+       paste(sort(unique(tr$candidate_label)), collapse = ", "))
+
+  # Selection recomputed from the recorded training scores: argmax of the
+  # rule's metric over DONE candidates with a finite value, per fold.
+  sel <- tr[tr$metric_name == "sharpe_ratio", ]
+  e_rows <- vapply(seq_len(nrow(fo)), function(j) {
+    f <- fo$fold_seq[[j]]
+    x <- sel[sel$fold_seq == f, ]
+    elig <- x$status == "DONE" & is.finite(x$metric_value)
+    winners <- if (any(elig)) x$candidate_key[elig & x$metric_value == max(x$metric_value[elig])] else character()
+    exp_key <- if (length(winners) == 1L) winners else NA_character_
+    ok <- if (any(elig)) identical(fo$selection_source[[j]], "train") && identical(fo$selected_candidate_key[[j]], exp_key) else
+      !identical(fo$selection_source[[j]], "train")
+    win_lab <- if (is.na(exp_key)) "none" else unique(x$candidate_label[x$candidate_key == exp_key])
+    sprintf("%s|fold %d: %d eligible, expected %s, recorded %s (%s)", if (ok) "ok" else "BAD", f, sum(elig), win_lab,
+            fo$selection_source[[j]], if (identical(fo$selected_candidate_key[[j]], exp_key)) "same key" else "other key")
+  }, "")
+  slot("S6f walk-forward selection follows the training scores of the new labels (recomputed independently)",
+       if (all(startsWith(e_rows, "ok|"))) "PASS" else "FAIL", paste(sub("^(ok|BAD)\\|", "", e_rows), collapse = "; "))
+
+  # The test run carries the selected pair's settings, is labelled by its own
+  # run ID, and the selected view names the selected label.
+  te <- ws[ws$window == "test", ]
+  st <- cl$wf_selected
+  t_ok <- vapply(seq_len(nrow(fo)), function(j) {
+    f <- fo$fold_seq[[j]]
+    key <- fo$selected_candidate_key[[j]]
+    pick <- tr[tr$fold_seq == f & tr$candidate_key == key, ][1L, ]
+    tst <- te[te$fold_seq == f, ]
+    srow <- st[st$fold_seq == f, ]
+    nrow(tst) > 0L && all(tst$params_hash == pick$params_hash) && all(tst$feature_params_hash == pick$feature_params_hash) &&
+      all(tst$candidate_label == fo$test_run_id[[j]]) && identical(srow$candidate_key, key) &&
+      identical(srow$candidate_id, unname(label_of[pair_key(pick$params_hash, pick$feature_params_hash)])) &&
+      identical(as.character(srow$test_run_id), as.character(fo$test_run_id[[j]]))
+  }, logical(1))
+  slot("S6g walk-forward test run carries the selected settings and its own run ID; selected view names the new label",
+       if (all(t_ok)) "PASS" else "FAIL", paste(sum(t_ok), "of", length(t_ok), "folds"))
+
+  # Against the base: training rows of a pair whose size is unchanged keep the
+  # base values; a pair of size zero never trades; a fold whose selected key
+  # is unchanged keeps the base test run ID and test values.
+  key_cols <- c("fold_seq", "window", "candidate_key", "metric_name")
+  val_cols <- c("metric_value", "n_trades", "status")
+  m <- merge(tr, wb[wb$window == "train", ], by = key_cols, suffixes = c(".c", ".b"))
+  i_of <- row_of[pair_key(m$params_hash.c, m$feature_params_hash.c)]
+  same_size <- eff_new[i_of] == eff_old[i_of]
+  tr_same <- vapply(seq_len(nrow(m)), function(r) all(vapply(val_cols, function(v)
+    identical(m[[paste0(v, ".c")]][[r]], m[[paste0(v, ".b")]][[r]]), logical(1))), logical(1))
+  zero_ok <- all(m$n_trades.c[eff_new[i_of] == 0] == 0L)
+  same_sel <- fo$selected_candidate_key == fob$selected_candidate_key[match(fo$fold_seq, fob$fold_seq)]
+  tm <- merge(te, wb[wb$window == "test", ], by = c("fold_seq", "window", "metric_name"), suffixes = c(".c", ".b"))
+  tm_same <- vapply(seq_len(nrow(tm)), function(r) all(vapply(c(val_cols, "candidate_label"), function(v)
+    identical(tm[[paste0(v, ".c")]][[r]], tm[[paste0(v, ".b")]][[r]]), logical(1))), logical(1))
+  tm_sel <- tm$fold_seq %in% fo$fold_seq[same_sel]
+  same_test_id <- identical(fo$test_run_id[same_sel], fob$test_run_id[match(fo$fold_seq, fob$fold_seq)][same_sel])
+  ok <- nrow(m) == nrow(tr) && all(tr_same[same_size]) && zero_ok && all(tm_same[tm_sel]) && same_test_id
+  slot("S6h walk-forward differs from the base only as the labels predict",
+       if (ok) "PASS" else "FAIL",
+       sprintf(paste("training rows: %d of %d with unchanged size equal the base, %d with changed size (%d of them differ);",
+                     "size-zero pairs never trade: %s; folds with the base's selected key: %d of %d, their test rows equal the base: %s;",
+                     "their test run IDs equal the base: %s"),
+               sum(tr_same[same_size]), sum(same_size), sum(!same_size), sum(!tr_same[!same_size]), zero_ok,
+               sum(same_sel), length(same_sel), all(tm_same[tm_sel]), same_test_id))
 }
 
 # ---- Driver -----------------------------------------------------------------

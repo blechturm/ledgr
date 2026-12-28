@@ -332,6 +332,23 @@ ws119_r60 <- function(lib, out, work) {
         paste(rwf$folds$selection_source, collapse = ","))
   check("N4-pointer", "LDG-3430", "the walk-forward print of a reused selection points to wf$candidate_comparison",
         any(grepl("candidate_comparison", rl, fixed = TRUE)), grep("x\\$|wf\\$", rl, value = TRUE))
+  # The footer's routes, read from the printed text (joined across wrapped
+  # lines), evaluated with x bound to the printed object: each is an existing
+  # field, and x$candidate_comparison is the comparison read above with the
+  # reused fold's row.
+  routes <- unique(regmatches(paste(rl, collapse = " "), gregexpr("x\\$[A-Za-z_]+", paste(rl, collapse = " ")))[[1L]])
+  footer <- grep("x\\$", rl, value = TRUE)
+  values <- lapply(stats::setNames(nm = routes), function(r) eval(parse(text = r)[[1L]], list(x = rwf)))
+  via <- values[["x$candidate_comparison"]]
+  via_prev <- if (is.null(via)) via else via[via$selection_source %in% "previous" & via$selected, ]
+  check("N4-route", "LDG-3430", "the printed footer is the last text block, and every x$ route it names evaluates on the printed object; x$candidate_comparison equals wf$candidate_comparison with the reused fold from fold 1",
+        length(footer) > 0L && max(grep("x\\$", rl)) >= length(rl) - 2L &&
+          all(c("x$degradation", "x$folds", "x$candidate_comparison") %in% routes) &&
+          !any(vapply(values, is.null, logical(1))) && identical(via, cmp) &&
+          identical(values[["x$degradation"]], rwf$degradation) && identical(values[["x$folds"]], rwf$folds) &&
+          nrow(via_prev) > 0L && all(via_prev$source_fold_seq == 1L),
+        c(footer, sprintf("routes: %s; reused rows via the route: %d, source fold %s", paste(routes, collapse = ", "),
+                          if (is.null(via_prev)) 0L else nrow(via_prev), paste(unique(via_prev$source_fold_seq), collapse = ","))))
   # N2 incomplete run -> summary(bt, what = "completion").
   stop_fx <- incomplete_run(file.path(work, "stopped.duckdb"))
   ledgr_snapshot_close(stop_fx$snapshot)
@@ -346,6 +363,19 @@ ws119_r60 <- function(lib, out, work) {
   check("N2-pointer", "LDG-3428", "print(bt) or the summary print of an incomplete run names summary(bt, what = \"completion\")",
         any(grepl('what = "completion"', c(il, isl), fixed = TRUE)),
         c(grep("summary\\(", il, value = TRUE), grep("summary\\(", isl, value = TRUE)))
+  # The route printed under the status line of print(bt), parsed from the
+  # printed text and evaluated with bt bound to the printed object, returns
+  # the completion value; a DONE run prints no such line.
+  st_line <- grep("^Status:", il)
+  route_line <- if (length(st_line)) il[st_line[[1L]] + 1L] else NA_character_
+  route_text <- regmatches(route_line, regexpr("summary\\(bt, what = \"completion\"\\)", route_line))
+  routed <- if (length(route_text)) eval(parse(text = route_text)[[1L]], list(bt = bt, summary = summary)) else NULL
+  check("N2-route", "LDG-3428", "print(bt) of the INCOMPLETE run names summary(bt, what = \"completion\") on the line under its status line, and that call evaluates to the completion value; the DONE Quickstart print names no such route",
+        length(st_line) == 1L && length(route_text) == 1L && identical(routed, comp) &&
+          identical(routed$completion_status, "INCOMPLETE") && grepl("INCOMPLETE", il[st_line[[1L]]], fixed = TRUE) &&
+          !any(grepl('what = "completion"', pl, fixed = TRUE)),
+        c(if (length(st_line)) il[st_line[[1L]]] else "no status line", route_line,
+          sprintf("evaluated: %s, stop %s", routed$completion_status, routed$stop_reason)))
   close(bt)
   ledgr_snapshot_close(ss)
   ledgr_snapshot_close(reuse_s)

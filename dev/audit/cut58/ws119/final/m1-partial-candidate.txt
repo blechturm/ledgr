@@ -1,0 +1,112 @@
+library: E:/ledgr-tmp/c58/integration/lib 
+ledgr 0.3.0 
+ R version 4.6.1 (2026-06-24 ucrt) 
+
+== 1. sweep rows ==
+  candidate_id     status completion_status complete_performance   requested_end_utc    achieved_end_utc
+1     complete       DONE              DONE                 TRUE 2025-01-19 16:00:00 2025-01-19 16:00:00
+2   incomplete INCOMPLETE        INCOMPLETE                FALSE 2025-01-19 16:00:00 2025-01-13 16:00:00
+                  stop_reason total_return annualized_return  volatility sharpe_ratio
+1                        <NA>  0.003000000        0.05978578 0.022362285     2.607255
+2 valuation_horizon_exhausted  0.006851709                NA 0.007011327    35.080569
+
+== 2. print(sweep) ==
+# ledgr sweep -- sweep_563453c6a500c58b
+# i 2 candidates attempted: 1 done, 1 incomplete, 0 failed.
+# i Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues.
+# i Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.
+# A tibble: 2 × 12
+  asset candidate_id status     sharpe_ratio total_return max_drawdown n_trades candidate_row execution_seed
+  <chr> <chr>        <chr>             <dbl> <chr>        <chr>           <int>         <int>          <int>
+1 BBB   complete     DONE               2.61 +0.3%        -0.2%               0             1       30563563
+2 AAA   incomplete   INCOMPLETE        35.1  +0.7%        0.0%                0             2     1579481137
+# ℹ 3 more variables: stop_reason <chr>, valuation_state <chr>, assumed_terminal_outcomes <int>
+
+# i Retention returns: none.
+# i Retention trades: none.
+# i Snapshot hash: 845c896b0fbabe66cbcc8fc30cbe72ac45bcf018000e4ea38a50a5ed79a07bbd.
+# i Cost model hash: 682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash: 1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay literal.
+# i Saved artifact: not saved.
+# i Review before saving or sharing. Private strategy source, signals, reachable helpers, settings and literals travel
+#   with the file.
+# i Hidden columns (35): completion_evidence_available, completion_status, requested_start_utc, requested_end_utc,
+#   achieved_start_utc, achieved_end_utc, last_fully_valued_ts_utc, last_executed_ts_utc, complete_performance,
+#   affected_instrument_ids, affected_exposure, affected_exposure_ts_utc, affected_exposure_basis,
+#   assumptions_available, frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value, final_equity,
+#   annualized_return, volatility, win_rate, avg_trade, time_in_market, error_class, error_msg, params, feature_params,
+#   warnings, diagnostics, feature_fingerprints, risk_chain_hash, provenance, t_engine, t_results, t_fills_extract
+
+== 3. ledgr_sweep_review(rank_by = desc(sharpe_ratio)) ==
+ranked candidate_id: complete 
+issues candidate_id: incomplete 
+issues carry sharpe_ratio column: FALSE 
+# ledgr sweep review
+# i rank_by: desc(sharpe_ratio)
+# i top rows: 1
+# i 2 candidates attempted: 1 done, 1 incomplete, 0 failed.
+
+Top candidates:
+# A tibble: 1 × 31
+   rank asset candidate_id candidate_row status final_equity total_return sharpe_ratio max_drawdown n_trades
+  <int> <chr> <chr>                <int> <chr>         <dbl> <chr>               <dbl> <chr>           <int>
+1     1 BBB   complete                 1 DONE          10030 +0.3%                2.61 -0.2%               0
+# ℹ 21 more variables: completion_evidence_available <lgl>, completion_status <chr>, requested_start_utc <dttm>,
+#   requested_end_utc <dttm>, achieved_start_utc <dttm>, achieved_end_utc <dttm>, stop_reason <chr>,
+#   last_fully_valued_ts_utc <dttm>, last_executed_ts_utc <dttm>, complete_performance <lgl>,
+#   affected_instrument_ids <list>, affected_exposure <dbl>, affected_exposure_ts_utc <dttm>,
+#   affected_exposure_basis <chr>, assumptions_available <lgl>, valuation_state <chr>,
+#   frozen_instrument_sessions <int>, max_frozen_equity_weight <dbl>, frozen_at_end_value <dbl>,
+#   assumed_terminal_outcomes <int>, execution_seed <int>
+
+Issue rows: 1 (status, cause and settings):
+  incomplete  INCOMPLETE  stop: valuation_horizon_exhausted
+    settings: {asset="AAA"}
+Full settings: ledgr_candidate(sweep, "<candidate_id>", allow_failed = TRUE). Error messages and all warnings:
+review$issues.
+
+== 4. ledgr_candidate(sweep, 'incomplete') ==
+refused: TRUE class: ledgr_incomplete_sweep_candidate 
+refused with allow_failed = TRUE: TRUE class: ledgr_incomplete_sweep_candidate 
+
+== 5. saved and reopened sweep keeps the prefix values ==
+  candidate_id     status  volatility sharpe_ratio
+1     complete       DONE 0.022362285     2.607255
+2   incomplete INCOMPLETE 0.007011327    35.080569
+
+== 6. the same candidate as a committed run withholds them ==
+run status: INCOMPLETE | volatility: NA | sharpe_ratio: NA | withheld: annualized_return, volatility, sharpe_ratio 
+
+== 7. walk-forward training (one fold, train sessions 1-10, test 11-14) ==
+ fold_seq window                     candidate_label     status  metric_name metric_value
+        1   test wf_900b688b8b12_fold_1_915ab7505a1d       DONE sharpe_ratio 13.849734273
+        1   test wf_900b688b8b12_fold_1_915ab7505a1d       DONE   volatility  0.012125655
+        1  train                            complete       DONE sharpe_ratio  0.586852865
+        1  train                            complete       DONE   volatility  0.024297588
+        1  train                          incomplete INCOMPLETE sharpe_ratio 35.080568962
+        1  train                          incomplete INCOMPLETE   volatility  0.007011327
+fold selection: train | selected params: BBB 
+ledgr walk-forward
+==================
+Session: 900b688b8b12a16715f880e5d09443fffc849d9a23728a6858eacea1d0b461ed
+Status: DONE
+Selection metric: sharpe_ratio, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 1
+Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.
+2 train evaluations attempted: 1 done, 1 incomplete, 0 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status source train   test selected
+     1 DONE   train  0.587 13.850 complete
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including reused selections:
+x$candidate_comparison.
+
+== expected vs observed ==
+expected: an INCOMPLETE candidate's volatility and sharpe_ratio are withheld (NA), as ledgr_compute_metrics() withholds them for an INCOMPLETE run (section 6).
+observed: sweep row 'incomplete' (INCOMPLETE) carries volatility 0.0070 and sharpe_ratio 35.081 over its prefix, printed beside 'complete' (DONE, sharpe_ratio 2.607); only annualized_return is NA.
+selection: review ranks complete | ledgr_candidate refuses the INCOMPLETE row | walk-forward selects asset BBB although the INCOMPLETE prefix Sharpe is higher.

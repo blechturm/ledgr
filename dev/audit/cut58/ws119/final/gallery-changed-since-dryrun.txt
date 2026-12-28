@@ -1,0 +1,805 @@
+######## incomplete @ 80 (WS119 maintainer fix 2026-12-28 (printed route))
+---- dry-run candidate
+ledgr Backtest Results
+======================
+
+Run ID:                            interrupted
+Status:                            INCOMPLETE (valuation_horizon_exhausted)
+Period:                            <time> to <time>
+Execution Clock:                   declared_sessions
+Opening Cash:                      $100.00
+Final Equity:                      $128.00
+Total Return (achieved prefix):    6.67%
+Max Drawdown (achieved prefix):    0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: STOPPED - 1 holding without a permissible mark at <time> (AAA)
+Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared); assumption-backed facts: sessions (knowledge assumed effective)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    21.88%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+---- final candidate
+ledgr Backtest Results
+======================
+
+Run ID:                            interrupted
+Status:                            INCOMPLETE (valuation_horizon_exhausted)
+Completion Evidence:               summary(bt, what = "completion")
+Period:                            <time> to <time>
+Execution Clock:                   declared_sessions
+Opening Cash:                      $100.00
+Final Equity:                      $128.00
+Total Return (achieved prefix):    6.67%
+Max Drawdown (achieved prefix):    0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: STOPPED - 1 holding without a permissible mark at <time> (AAA)
+Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared); assumption-backed facts: sessions (knowledge assumed effective)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    21.88%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+######## incomplete @ 120 (WS119 maintainer fix 2026-12-28 (printed route))
+---- dry-run candidate
+ledgr Backtest Results
+======================
+
+Run ID:                            interrupted
+Status:                            INCOMPLETE (valuation_horizon_exhausted)
+Period:                            <time> to <time>
+Execution Clock:                   declared_sessions
+Opening Cash:                      $100.00
+Final Equity:                      $128.00
+Total Return (achieved prefix):    6.67%
+Max Drawdown (achieved prefix):    0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: STOPPED - 1 holding without a permissible mark at <time> (AAA)
+Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared); assumption-backed facts: sessions (knowledge assumed effective)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    21.88%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+---- final candidate
+ledgr Backtest Results
+======================
+
+Run ID:                            interrupted
+Status:                            INCOMPLETE (valuation_horizon_exhausted)
+Completion Evidence:               summary(bt, what = "completion")
+Period:                            <time> to <time>
+Execution Clock:                   declared_sessions
+Opening Cash:                      $100.00
+Final Equity:                      $128.00
+Total Return (achieved prefix):    6.67%
+Max Drawdown (achieved prefix):    0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: STOPPED - 1 holding without a permissible mark at <time> (AAA)
+Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared); assumption-backed facts: sessions (knowledge assumed effective)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    21.88%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+######## large-grid @ 80 (LDG-3437 generated labels)
+---- dry-run candidate
+ledgr_strategy_grid
+===================
+Candidates: 500
+Labels:     strategy_7af3cc2fd2e9, strategy_67f608b7ccda, strategy_c14deec279f9, strategy_52926b6a6bf3, strategy_c3d13ad8af42, strategy_32a518931818
+            ... 494 more
+---- final candidate
+ledgr_strategy_grid
+===================
+Candidates: 500
+Labels:     c10e7a72, c2d6b52e, c1aa11a0, cecff8bf, c0f278b6, c47aebf0
+            ... 494 more
+
+######## large-grid @ 120 (LDG-3437 generated labels)
+---- dry-run candidate
+ledgr_strategy_grid
+===================
+Candidates: 500
+Labels:     strategy_7af3cc2fd2e9, strategy_67f608b7ccda, strategy_c14deec279f9, strategy_52926b6a6bf3, strategy_c3d13ad8af42, strategy_32a518931818
+            ... 494 more
+---- final candidate
+ledgr_strategy_grid
+===================
+Candidates: 500
+Labels:     c10e7a72, c2d6b52e, c1aa11a0, cecff8bf, c0f278b6, c47aebf0
+            ... 494 more
+
+######## fills @ 80 (WS119 maintainer fix 2026-12-28 (run_id on ledgr_run_fills))
+---- dry-run candidate
+# A tibble: 1 × 10
+  event_seq ts_utc              recording_pulse_ts_utc instrument_id side    qty
+      <int> <dttm>              <dttm>                 <chr>         <chr> <dbl>
+1         1 <time> <time>    AAA           BUY       1
+# ℹ 4 more variables: price <dbl>, fee <dbl>, realized_pnl <dbl>, action <chr>
+---- final candidate
+# A tibble: 1 × 11
+  run_id event_seq ts_utc              recording_pulse_ts_utc instrument_id
+  <chr>      <int> <dttm>              <dttm>                 <chr>
+1 one            1 <time> <time>    AAA
+# ℹ 6 more variables: side <chr>, qty <dbl>, price <dbl>, fee <dbl>,
+#   realized_pnl <dbl>, action <chr>
+
+######## fills @ 120 (WS119 maintainer fix 2026-12-28 (run_id on ledgr_run_fills))
+---- dry-run candidate
+# A tibble: 1 × 10
+  event_seq ts_utc              recording_pulse_ts_utc instrument_id side    qty price   fee realized_pnl action
+      <int> <dttm>              <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>        <dbl> <chr>
+1         1 <time> <time>    AAA           BUY       1   100     0            0 OPEN
+---- final candidate
+# A tibble: 1 × 11
+  run_id event_seq ts_utc              recording_pulse_ts_utc instrument_id side    qty price   fee realized_pnl action
+  <chr>      <int> <dttm>              <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>        <dbl> <chr>
+1 one            1 <time> <time>    AAA           BUY       1   100     0            0 OPEN
+
+######## reopened-fills @ 80 (WS119 maintainer fix 2026-12-28 (run_id on ledgr_run_fills))
+---- dry-run candidate
+# A tibble: 1 × 10
+  event_seq ts_utc              recording_pulse_ts_utc instrument_id side    qty
+      <int> <dttm>              <dttm>                 <chr>         <chr> <dbl>
+1         1 <time> <time>    AAA           BUY       1
+# ℹ 4 more variables: price <dbl>, fee <dbl>, realized_pnl <dbl>, action <chr>
+---- final candidate
+# A tibble: 1 × 11
+  run_id event_seq ts_utc              recording_pulse_ts_utc instrument_id
+  <chr>      <int> <dttm>              <dttm>                 <chr>
+1 one            1 <time> <time>    AAA
+# ℹ 6 more variables: side <chr>, qty <dbl>, price <dbl>, fee <dbl>,
+#   realized_pnl <dbl>, action <chr>
+
+######## reopened-fills @ 120 (WS119 maintainer fix 2026-12-28 (run_id on ledgr_run_fills))
+---- dry-run candidate
+# A tibble: 1 × 10
+  event_seq ts_utc              recording_pulse_ts_utc instrument_id side    qty price   fee realized_pnl action
+      <int> <dttm>              <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>        <dbl> <chr>
+1         1 <time> <time>    AAA           BUY       1   100     0            0 OPEN
+---- final candidate
+# A tibble: 1 × 11
+  run_id event_seq ts_utc              recording_pulse_ts_utc instrument_id side    qty price   fee realized_pnl action
+  <chr>      <int> <dttm>              <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>        <dbl> <chr>
+1 one            1 <time> <time>    AAA           BUY       1   100     0            0 OPEN
+
+######## strategy-grid @ 80 (LDG-3437 generated labels)
+---- dry-run candidate
+ledgr_strategy_grid
+===================
+Candidates: 4
+Labels:     strategy_7af3cc2fd2e9, strategy_67f608b7ccda, strategy_c14deec279f9, strategy_52926b6a6bf3
+---- final candidate
+ledgr_strategy_grid
+===================
+Candidates: 4
+Labels:     c10e7a72, c2d6b52e, c1aa11a0, cecff8bf
+
+######## strategy-grid @ 120 (LDG-3437 generated labels)
+---- dry-run candidate
+ledgr_strategy_grid
+===================
+Candidates: 4
+Labels:     strategy_7af3cc2fd2e9, strategy_67f608b7ccda, strategy_c14deec279f9, strategy_52926b6a6bf3
+---- final candidate
+ledgr_strategy_grid
+===================
+Candidates: 4
+Labels:     c10e7a72, c2d6b52e, c1aa11a0, cecff8bf
+
+######## walk @ 80 (WS119 maintainer fix 2026-12-28 (printed route))
+---- dry-run candidate
+ledgr walk-forward
+==================
+Session: 0071dc5901030300c1601b3b9ed9704f0ea65f2d28851255d680c6929a939393
+Status: DONE
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 1
+Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.
+2 train evaluations attempted: 2 done, 0 incomplete, 0 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status source   train   test selected
+     1 DONE   train  +112.0% -53.3% two
+All folds and full labels: x$degradation; fold records: x$folds.
+---- final candidate
+ledgr walk-forward
+==================
+Session: 0071dc5901030300c1601b3b9ed9704f0ea65f2d28851255d680c6929a939393
+Status: DONE
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 1
+Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.
+2 train evaluations attempted: 2 done, 0 incomplete, 0 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status source   train   test selected
+     1 DONE   train  +112.0% -53.3% two
+All folds and full labels: x$degradation; fold records: x$folds; every candidate
+per fold, including reused selections: x$candidate_comparison.
+
+######## walk @ 120 (WS119 maintainer fix 2026-12-28 (printed route))
+---- dry-run candidate
+ledgr walk-forward
+==================
+Session: 0071dc5901030300c1601b3b9ed9704f0ea65f2d28851255d680c6929a939393
+Status: DONE
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 1
+Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.
+2 train evaluations attempted: 2 done, 0 incomplete, 0 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status source   train   test selected
+     1 DONE   train  +112.0% -53.3% two
+All folds and full labels: x$degradation; fold records: x$folds.
+---- final candidate
+ledgr walk-forward
+==================
+Session: 0071dc5901030300c1601b3b9ed9704f0ea65f2d28851255d680c6929a939393
+Status: DONE
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 1
+Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.
+2 train evaluations attempted: 2 done, 0 incomplete, 0 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status source   train   test selected
+     1 DONE   train  +112.0% -53.3% two
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including reused selections:
+x$candidate_comparison.
+
+######## many-candidates @ 80 (LDG-3437 generated labels)
+---- dry-run candidate
+# ledgr sweep -- sweep_<id>
+# i 20 candidates attempted: 20 done, 0 incomplete, 0 failed.
+# i Rows are printed in their current table order; rank or arrange explicitly
+#   before selecting candidates.
+# A tibble: 20 × 10
+   buffer   qty candidate_id       status sharpe_ratio total_return max_drawdown
+    <dbl> <dbl> <chr>              <chr>         <dbl> <chr>        <chr>
+ 1  0         5 strateg...c3a1eb7a DONE          1.86  +43.8%       -4.5%
+ 2  0        10 strateg...325bf7b5 DONE          1.92  +87.6%       -7.1%
+ 3  0.005     5 strateg...3b0f93d6 DONE          1.52  +33.2%       -8.8%
+ 4  0.005    10 strateg...2df987ba DONE          1.57  +65.2%       -13.9%
+ 5  0.01      5 strateg...2106e832 DONE          1.67  +34.5%       -7.1%
+ 6  0.01     10 strateg...ce710c27 DONE          1.69  +67.3%       -11.4%
+ 7  0.015     5 strateg...d1dbe68e DONE          1.73  +33.4%       -4.9%
+ 8  0.015    10 strateg...57b8e612 DONE          1.78  +66.9%       -7.9%
+ 9  0.02      5 strateg...82e5083a DONE          1.61  +29.7%       -4.0%
+10  0.02     10 strateg...d92deb44 DONE          1.66  +60.1%       -7.0%
+11  0.025     5 strateg...c245d9e5 DONE          1.57  +26.8%       -4.7%
+12  0.025    10 strateg...38048f14 DONE          1.61  +54.0%       -7.8%
+13  0.03      5 strateg...2deedcda DONE          1.41  +21.8%       -4.6%
+14  0.03     10 strateg...3b9885d6 DONE          1.45  +43.8%       -7.9%
+15  0.035     5 strateg...c96b3747 DONE          1.12  +16.3%       -4.4%
+16  0.035    10 strateg...015af8c7 DONE          1.15  +32.8%       -7.9%
+17  0.04      5 strateg...2633afe9 DONE          1.02  +13.6%       -4.1%
+18  0.04     10 strateg...35d4865f DONE          1.03  +27.1%       -7.4%
+19  0.045     5 strateg...9ec6fa80 DONE          0.927 +11.4%       -3.0%
+20  0.045    10 strateg...a1b7e3f1 DONE          0.932 +22.8%       -5.6%
+# ℹ 3 more variables: n_trades <int>, candidate_row <int>, execution_seed <int>
+
+# i Retention returns: none.
+# i Retention trades: none.
+# i Snapshot hash:
+#   7d35f9181c4dc43356aff97b4371c8d75890b30467200700a6b0162caa77b1ea.
+# i Cost model hash:
+#   682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash:
+#   1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay literal.
+# i Saved artifact: not saved.
+# i Review before saving or sharing. Private strategy source, signals, reachable
+#   helpers, settings and literals travel with the file.
+# i Hidden columns (38): completion_evidence_available, completion_status,
+#   requested_start_utc, requested_end_utc, achieved_start_utc,
+#   achieved_end_utc, stop_reason, last_fully_valued_ts_utc,
+#   last_executed_ts_utc, complete_performance, affected_instrument_ids,
+#   affected_exposure, affected_exposure_ts_utc, affected_exposure_basis,
+#   assumptions_available, valuation_state, frozen_instrument_sessions,
+#   max_frozen_equity_weight, frozen_at_end_value, assumed_terminal_outcomes,
+#   final_equity, annualized_return, volatility, win_rate, avg_trade,
+#   time_in_market, error_class, error_msg, params, feature_params, warnings,
+#   diagnostics, feature_fingerprints, risk_chain_hash, provenance, t_engine,
+#   t_results, t_fills_extract
+---- final candidate
+# ledgr sweep -- sweep_<id>
+# i 20 candidates attempted: 20 done, 0 incomplete, 0 failed.
+# i Rows are printed in their current table order; rank or arrange explicitly
+#   before selecting candidates.
+# A tibble: 20 × 10
+   buffer   qty candidate_id status sharpe_ratio total_return max_drawdown
+    <dbl> <dbl> <chr>        <chr>         <dbl> <chr>        <chr>
+ 1  0         5 ccc05227     DONE          1.86  +43.8%       -4.5%
+ 2  0        10 cfac2d33     DONE          1.92  +87.6%       -7.1%
+ 3  0.005     5 cbbcc597     DONE          1.52  +33.2%       -8.8%
+ 4  0.005    10 c8550aa4     DONE          1.57  +65.2%       -13.9%
+ 5  0.01      5 cbee196b     DONE          1.67  +34.5%       -7.1%
+ 6  0.01     10 c1bcfe7a     DONE          1.69  +67.3%       -11.4%
+ 7  0.015     5 c9f636bd     DONE          1.73  +33.4%       -4.9%
+ 8  0.015    10 cd6913f4     DONE          1.78  +66.9%       -7.9%
+ 9  0.02      5 c390c7c8     DONE          1.61  +29.7%       -4.0%
+10  0.02     10 c19ce94f     DONE          1.66  +60.1%       -7.0%
+11  0.025     5 c6af9252     DONE          1.57  +26.8%       -4.7%
+12  0.025    10 cb95a843     DONE          1.61  +54.0%       -7.8%
+13  0.03      5 c6a53df6     DONE          1.41  +21.8%       -4.6%
+14  0.03     10 cab2f94a     DONE          1.45  +43.8%       -7.9%
+15  0.035     5 c001310a     DONE          1.12  +16.3%       -4.4%
+16  0.035    10 c770243b     DONE          1.15  +32.8%       -7.9%
+17  0.04      5 cb61df6f     DONE          1.02  +13.6%       -4.1%
+18  0.04     10 c6a4cef4     DONE          1.03  +27.1%       -7.4%
+19  0.045     5 ce475ab0     DONE          0.927 +11.4%       -3.0%
+20  0.045    10 c98b90c6     DONE          0.932 +22.8%       -5.6%
+# ℹ 3 more variables: n_trades <int>, candidate_row <int>, execution_seed <int>
+
+# i Retention returns: none.
+# i Retention trades: none.
+# i Snapshot hash:
+#   7d35f9181c4dc43356aff97b4371c8d75890b30467200700a6b0162caa77b1ea.
+# i Cost model hash:
+#   682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash:
+#   1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay literal.
+# i Saved artifact: not saved.
+# i Review before saving or sharing. Private strategy source, signals, reachable
+#   helpers, settings and literals travel with the file.
+# i Hidden columns (38): completion_evidence_available, completion_status,
+#   requested_start_utc, requested_end_utc, achieved_start_utc,
+#   achieved_end_utc, stop_reason, last_fully_valued_ts_utc,
+#   last_executed_ts_utc, complete_performance, affected_instrument_ids,
+#   affected_exposure, affected_exposure_ts_utc, affected_exposure_basis,
+#   assumptions_available, valuation_state, frozen_instrument_sessions,
+#   max_frozen_equity_weight, frozen_at_end_value, assumed_terminal_outcomes,
+#   final_equity, annualized_return, volatility, win_rate, avg_trade,
+#   time_in_market, error_class, error_msg, params, feature_params, warnings,
+#   diagnostics, feature_fingerprints, risk_chain_hash, provenance, t_engine,
+#   t_results, t_fills_extract
+
+######## many-candidates @ 120 (LDG-3437 generated labels (column reflow: execution_seed moves from the footer into the table))
+---- dry-run candidate
+# ledgr sweep -- sweep_<id>
+# i 20 candidates attempted: 20 done, 0 incomplete, 0 failed.
+# i Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.
+# A tibble: 20 × 10
+   buffer   qty candidate_id          status sharpe_ratio total_return max_drawdown n_trades candidate_row
+    <dbl> <dbl> <chr>                 <chr>         <dbl> <chr>        <chr>           <int>         <int>
+ 1  0         5 strategy_6ba3c3a1eb7a DONE          1.86  +43.8%       -4.5%             732             1
+ 2  0        10 strategy_5e3e325bf7b5 DONE          1.92  +87.6%       -7.1%             728             2
+ 3  0.005     5 strategy_f6793b0f93d6 DONE          1.52  +33.2%       -8.8%             786             3
+ 4  0.005    10 strategy_4c2e2df987ba DONE          1.57  +65.2%       -13.9%            778             4
+ 5  0.01      5 strategy_87262106e832 DONE          1.67  +34.5%       -7.1%             751             5
+ 6  0.01     10 strategy_7eefce710c27 DONE          1.69  +67.3%       -11.4%            750             6
+ 7  0.015     5 strategy_1c2cd1dbe68e DONE          1.73  +33.4%       -4.9%             737             7
+ 8  0.015    10 strategy_4a6757b8e612 DONE          1.78  +66.9%       -7.9%             737             8
+ 9  0.02      5 strategy_faf282e5083a DONE          1.61  +29.7%       -4.0%             708             9
+10  0.02     10 strategy_7399d92deb44 DONE          1.66  +60.1%       -7.0%             706            10
+11  0.025     5 strategy_5023c245d9e5 DONE          1.57  +26.8%       -4.7%             640            11
+12  0.025    10 strategy_a3d438048f14 DONE          1.61  +54.0%       -7.8%             638            12
+13  0.03      5 strategy_0c7d2deedcda DONE          1.41  +21.8%       -4.6%             599            13
+14  0.03     10 strategy_318c3b9885d6 DONE          1.45  +43.8%       -7.9%             598            14
+15  0.035     5 strategy_6340c96b3747 DONE          1.12  +16.3%       -4.4%             523            15
+16  0.035    10 strategy_b17e015af8c7 DONE          1.15  +32.8%       -7.9%             522            16
+17  0.04      5 strategy_162e2633afe9 DONE          1.02  +13.6%       -4.1%             475            17
+18  0.04     10 strategy_bf2d35d4865f DONE          1.03  +27.1%       -7.4%             475            18
+19  0.045     5 strategy_22689ec6fa80 DONE          0.927 +11.4%       -3.0%             422            19
+20  0.045    10 strategy_7561a1b7e3f1 DONE          0.932 +22.8%       -5.6%             422            20
+# ℹ 1 more variable: execution_seed <int>
+
+# i Retention returns: none.
+# i Retention trades: none.
+# i Snapshot hash: 7d35f9181c4dc43356aff97b4371c8d75890b30467200700a6b0162caa77b1ea.
+# i Cost model hash: 682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash: 1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay literal.
+# i Saved artifact: not saved.
+# i Review before saving or sharing. Private strategy source, signals, reachable helpers, settings and literals travel
+#   with the file.
+# i Hidden columns (38): completion_evidence_available, completion_status, requested_start_utc, requested_end_utc,
+#   achieved_start_utc, achieved_end_utc, stop_reason, last_fully_valued_ts_utc, last_executed_ts_utc,
+#   complete_performance, affected_instrument_ids, affected_exposure, affected_exposure_ts_utc, affected_exposure_basis,
+#   assumptions_available, valuation_state, frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value,
+#   assumed_terminal_outcomes, final_equity, annualized_return, volatility, win_rate, avg_trade, time_in_market,
+#   error_class, error_msg, params, feature_params, warnings, diagnostics, feature_fingerprints, risk_chain_hash,
+#   provenance, t_engine, t_results, t_fills_extract
+---- final candidate
+# ledgr sweep -- sweep_<id>
+# i 20 candidates attempted: 20 done, 0 incomplete, 0 failed.
+# i Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.
+# A tibble: 20 × 10
+   buffer   qty candidate_id status sharpe_ratio total_return max_drawdown n_trades candidate_row execution_seed
+    <dbl> <dbl> <chr>        <chr>         <dbl> <chr>        <chr>           <int>         <int>          <int>
+ 1  0         5 ccc05227     DONE          1.86  +43.8%       -4.5%             732             1     1844352820
+ 2  0        10 cfac2d33     DONE          1.92  +87.6%       -7.1%             728             2     1205621545
+ 3  0.005     5 cbbcc597     DONE          1.52  +33.2%       -8.8%             786             3     1540798295
+ 4  0.005    10 c8550aa4     DONE          1.57  +65.2%       -13.9%            778             4     1111429075
+ 5  0.01      5 cbee196b     DONE          1.67  +34.5%       -7.1%             751             5     1129891668
+ 6  0.01     10 c1bcfe7a     DONE          1.69  +67.3%       -11.4%            750             6      375850870
+ 7  0.015     5 c9f636bd     DONE          1.73  +33.4%       -4.9%             737             7     1276686602
+ 8  0.015    10 cd6913f4     DONE          1.78  +66.9%       -7.9%             737             8      203685988
+ 9  0.02      5 c390c7c8     DONE          1.61  +29.7%       -4.0%             708             9     1094843651
+10  0.02     10 c19ce94f     DONE          1.66  +60.1%       -7.0%             706            10      944033960
+11  0.025     5 c6af9252     DONE          1.57  +26.8%       -4.7%             640            11     1389919306
+12  0.025    10 cb95a843     DONE          1.61  +54.0%       -7.8%             638            12     1967183499
+13  0.03      5 c6a53df6     DONE          1.41  +21.8%       -4.6%             599            13      219904817
+14  0.03     10 cab2f94a     DONE          1.45  +43.8%       -7.9%             598            14     2024728592
+15  0.035     5 c001310a     DONE          1.12  +16.3%       -4.4%             523            15      173395048
+16  0.035    10 c770243b     DONE          1.15  +32.8%       -7.9%             522            16      978452898
+17  0.04      5 cb61df6f     DONE          1.02  +13.6%       -4.1%             475            17      610991045
+18  0.04     10 c6a4cef4     DONE          1.03  +27.1%       -7.4%             475            18     1883207285
+19  0.045     5 ce475ab0     DONE          0.927 +11.4%       -3.0%             422            19     2139086098
+20  0.045    10 c98b90c6     DONE          0.932 +22.8%       -5.6%             422            20     1844086092
+
+# i Retention returns: none.
+# i Retention trades: none.
+# i Snapshot hash: 7d35f9181c4dc43356aff97b4371c8d75890b30467200700a6b0162caa77b1ea.
+# i Cost model hash: 682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash: 1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay literal.
+# i Saved artifact: not saved.
+# i Review before saving or sharing. Private strategy source, signals, reachable helpers, settings and literals travel
+#   with the file.
+# i Hidden columns (38): completion_evidence_available, completion_status, requested_start_utc, requested_end_utc,
+#   achieved_start_utc, achieved_end_utc, stop_reason, last_fully_valued_ts_utc, last_executed_ts_utc,
+#   complete_performance, affected_instrument_ids, affected_exposure, affected_exposure_ts_utc, affected_exposure_basis,
+#   assumptions_available, valuation_state, frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value,
+#   assumed_terminal_outcomes, final_equity, annualized_return, volatility, win_rate, avg_trade, time_in_market,
+#   error_class, error_msg, params, feature_params, warnings, diagnostics, feature_fingerprints, risk_chain_hash,
+#   provenance, t_engine, t_results, t_fills_extract
+
+######## crossed-grid @ 80 (LDG-3437 generated labels)
+---- dry-run candidate
+ledgr_executable_grid
+=====================
+Candidates: 4
+Labels:     feature_81865c745d54/strategy_7d497dcbc029, feature_81865c745d54/strategy_2c20acba1fab, feature_7e9e065d1ad8/strategy_7d497dcbc029, feature_7e9e065d1ad8/strategy_2c20acba1fab
+---- final candidate
+ledgr_executable_grid
+=====================
+Candidates: 4
+Labels:     cd52a19a, c2bdd344, c24c4482, c2be5195
+
+######## crossed-grid @ 120 (LDG-3437 generated labels)
+---- dry-run candidate
+ledgr_executable_grid
+=====================
+Candidates: 4
+Labels:     feature_81865c745d54/strategy_7d497dcbc029, feature_81865c745d54/strategy_2c20acba1fab, feature_7e9e065d1ad8/strategy_7d497dcbc029, feature_7e9e065d1ad8/strategy_2c20acba1fab
+---- final candidate
+ledgr_executable_grid
+=====================
+Candidates: 4
+Labels:     cd52a19a, c2bdd344, c24c4482, c2be5195
+
+######## many-folds @ 80 (LDG-3437 generated labels; WS119 maintainer fix 2026-12-28 (printed route))
+---- dry-run candidate
+ledgr walk-forward
+==================
+Session: 04b3a865ff60a5c679cf551cc15db307d1f04757f812247df913f792888ff83b
+Status: DONE
+Selection metric: sharpe_ratio, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 8
+Fold selections: 8 from training, 0 from a previous fold, 0 without a candidate.
+32 train evaluations attempted: 32 done, 0 incomplete, 0 failed.
+8 test runs attempted: 8 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status source train   test selected
+     1 DONE   train  2.136  2.967 feature_81865c745d54/strategy_2c20acba1fab
+     2 DONE   train  2.862  1.013 feature_81865c745d54/strategy_2c20acba1fab
+     3 DONE   train  1.237  1.411 feature_81865c745d54/strategy_2c20acba1fab
+     4 DONE   train  1.491  3.220 feature_81865c745d54/strategy_2c20acba1fab
+     5 DONE   train  1.672 -1.404 feature_81865c745d54/strategy_2c20acba1fab
+     6 DONE   train  1.859 -0.446 feature_7e9e065d1ad8/strategy_2c20acba1fab
+     7 DONE   train  1.322  5.498 feature_7e9e065d1ad8/strategy_2c20acba1fab
+     8 DONE   train  1.999 -2.309 feature_7e9e065d1ad8/strategy_2c20acba1fab
+All folds and full labels: x$degradation; fold records: x$folds.
+---- final candidate
+ledgr walk-forward
+==================
+Session: 04b3a865ff60a5c679cf551cc15db307d1f04757f812247df913f792888ff83b
+Status: DONE
+Selection metric: sharpe_ratio, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 8
+Fold selections: 8 from training, 0 from a previous fold, 0 without a candidate.
+32 train evaluations attempted: 32 done, 0 incomplete, 0 failed.
+8 test runs attempted: 8 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status source train   test selected
+     1 DONE   train  2.136  2.967 c2bdd344
+     2 DONE   train  2.862  1.013 c2bdd344
+     3 DONE   train  1.237  1.411 c2bdd344
+     4 DONE   train  1.491  3.220 c2bdd344
+     5 DONE   train  1.672 -1.404 c2bdd344
+     6 DONE   train  1.859 -0.446 c2be5195
+     7 DONE   train  1.322  5.498 c2be5195
+     8 DONE   train  1.999 -2.309 c2be5195
+All folds and full labels: x$degradation; fold records: x$folds; every candidate
+per fold, including reused selections: x$candidate_comparison.
+
+######## many-folds @ 120 (LDG-3437 generated labels; WS119 maintainer fix 2026-12-28 (printed route))
+---- dry-run candidate
+ledgr walk-forward
+==================
+Session: 04b3a865ff60a5c679cf551cc15db307d1f04757f812247df913f792888ff83b
+Status: DONE
+Selection metric: sharpe_ratio, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 8
+Fold selections: 8 from training, 0 from a previous fold, 0 without a candidate.
+32 train evaluations attempted: 32 done, 0 incomplete, 0 failed.
+8 test runs attempted: 8 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status source train   test selected
+     1 DONE   train  2.136  2.967 feature_81865c745d54/strategy_2c20acba1fab
+     2 DONE   train  2.862  1.013 feature_81865c745d54/strategy_2c20acba1fab
+     3 DONE   train  1.237  1.411 feature_81865c745d54/strategy_2c20acba1fab
+     4 DONE   train  1.491  3.220 feature_81865c745d54/strategy_2c20acba1fab
+     5 DONE   train  1.672 -1.404 feature_81865c745d54/strategy_2c20acba1fab
+     6 DONE   train  1.859 -0.446 feature_7e9e065d1ad8/strategy_2c20acba1fab
+     7 DONE   train  1.322  5.498 feature_7e9e065d1ad8/strategy_2c20acba1fab
+     8 DONE   train  1.999 -2.309 feature_7e9e065d1ad8/strategy_2c20acba1fab
+All folds and full labels: x$degradation; fold records: x$folds.
+---- final candidate
+ledgr walk-forward
+==================
+Session: 04b3a865ff60a5c679cf551cc15db307d1f04757f812247df913f792888ff83b
+Status: DONE
+Selection metric: sharpe_ratio, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 8
+Fold selections: 8 from training, 0 from a previous fold, 0 without a candidate.
+32 train evaluations attempted: 32 done, 0 incomplete, 0 failed.
+8 test runs attempted: 8 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status source train   test selected
+     1 DONE   train  2.136  2.967 c2bdd344
+     2 DONE   train  2.862  1.013 c2bdd344
+     3 DONE   train  1.237  1.411 c2bdd344
+     4 DONE   train  1.491  3.220 c2bdd344
+     5 DONE   train  1.672 -1.404 c2bdd344
+     6 DONE   train  1.859 -0.446 c2be5195
+     7 DONE   train  1.322  5.498 c2be5195
+     8 DONE   train  1.999 -2.309 c2be5195
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including reused selections:
+x$candidate_comparison.
+
+######## many-folds-degradation @ 120 (LDG-3437 generated labels)
+---- dry-run candidate
+# ledgr walk-forward degradation
+# A tibble: 8 × 7
+  fold_seq selection_metric train_metric_value test_metric_value metric_diff_abs warning_flags     selected_candidate
+     <int> <chr>                         <dbl>             <dbl>           <dbl> <chr>             <chr>
+1        1 sharpe_ratio                   2.14             2.97            0.832 short_test_window feature_81865c745d54…
+2        2 sharpe_ratio                   2.86             1.01           -1.85  short_test_window feature_81865c745d54…
+3        3 sharpe_ratio                   1.24             1.41            0.174 short_test_window feature_81865c745d54…
+4        4 sharpe_ratio                   1.49             3.22            1.73  short_test_window feature_81865c745d54…
+5        5 sharpe_ratio                   1.67            -1.40           -3.08  short_test_window feature_81865c745d54…
+6        6 sharpe_ratio                   1.86            -0.446          -2.31  short_test_window feature_7e9e065d1ad8…
+7        7 sharpe_ratio                   1.32             5.50            4.18  short_test_window feature_7e9e065d1ad8…
+8        8 sharpe_ratio                   2.00            -2.31           -4.31  short_test_window feature_7e9e065d1ad8…
+
+# i Hidden columns: train_window, test_window, metric_diff_pct, selection_source. Use as_tibble() for the full table.
+---- final candidate
+# ledgr walk-forward degradation
+# A tibble: 8 × 7
+  fold_seq selection_metric train_metric_value test_metric_value metric_diff_abs warning_flags     selected_candidate
+     <int> <chr>                         <dbl>             <dbl>           <dbl> <chr>             <chr>
+1        1 sharpe_ratio                   2.14             2.97            0.832 short_test_window c2bdd344
+2        2 sharpe_ratio                   2.86             1.01           -1.85  short_test_window c2bdd344
+3        3 sharpe_ratio                   1.24             1.41            0.174 short_test_window c2bdd344
+4        4 sharpe_ratio                   1.49             3.22            1.73  short_test_window c2bdd344
+5        5 sharpe_ratio                   1.67            -1.40           -3.08  short_test_window c2bdd344
+6        6 sharpe_ratio                   1.86            -0.446          -2.31  short_test_window c2be5195
+7        7 sharpe_ratio                   1.32             5.50            4.18  short_test_window c2be5195
+8        8 sharpe_ratio                   2.00            -2.31           -4.31  short_test_window c2be5195
+
+# i Hidden columns: train_window, test_window, metric_diff_pct, selection_source. Use as_tibble() for the full table.
+
+######## many-folds-grid @ 80 (LDG-3437 generated labels)
+---- dry-run candidate
+Walk-forward grid: 4 admitted candidates (label, strategy, features)
+Session: 04b3a865ff60a5c679cf551cc15db307d1f04757f812247df913f792888ff83b
+  feature_81865c745d54/strategy_7d497dcbc029  {qty=0}   {fast_n=5}
+  feature_81865c745d54/strategy_2c20acba1fab  {qty=10}  {fast_n=5}
+  feature_7e9e065d1ad8/strategy_7d497dcbc029  {qty=0}   {fast_n=10}
+  feature_7e9e065d1ad8/strategy_2c20acba1fab  {qty=10}  {fast_n=10}
+---- final candidate
+Walk-forward grid: 4 admitted candidates (label, strategy, features)
+Session: 04b3a865ff60a5c679cf551cc15db307d1f04757f812247df913f792888ff83b
+  cd52a19a  {qty=0}   {fast_n=5}
+  c2bdd344  {qty=10}  {fast_n=5}
+  c24c4482  {qty=0}   {fast_n=10}
+  c2be5195  {qty=10}  {fast_n=10}
+
+######## many-folds-grid @ 120 (LDG-3437 generated labels)
+---- dry-run candidate
+Walk-forward grid: 4 admitted candidates (label, strategy, features)
+Session: 04b3a865ff60a5c679cf551cc15db307d1f04757f812247df913f792888ff83b
+  feature_81865c745d54/strategy_7d497dcbc029  {qty=0}   {fast_n=5}
+  feature_81865c745d54/strategy_2c20acba1fab  {qty=10}  {fast_n=5}
+  feature_7e9e065d1ad8/strategy_7d497dcbc029  {qty=0}   {fast_n=10}
+  feature_7e9e065d1ad8/strategy_2c20acba1fab  {qty=10}  {fast_n=10}
+---- final candidate
+Walk-forward grid: 4 admitted candidates (label, strategy, features)
+Session: 04b3a865ff60a5c679cf551cc15db307d1f04757f812247df913f792888ff83b
+  cd52a19a  {qty=0}   {fast_n=5}
+  c2bdd344  {qty=10}  {fast_n=5}
+  c24c4482  {qty=0}   {fast_n=10}
+  c2be5195  {qty=10}  {fast_n=10}
+
+######## many-folds-selected @ 80 (LDG-3437 generated labels)
+---- dry-run candidate
+# A tibble: 8 × 6
+  fold_seq candidate_key  candidate_id sharpe_ratio test_run_id selection_source
+     <int> <chr>          <chr>               <dbl> <chr>       <chr>
+1        1 d61715643a5af… feature_818…         2.14 wf_04b3a86… train
+2        2 3310e24e7c0b2… feature_818…         2.86 wf_04b3a86… train
+3        3 f20202e715980… feature_818…         1.24 wf_04b3a86… train
+4        4 e2ccbf808ba58… feature_818…         1.49 wf_04b3a86… train
+5        5 908a9221c3ba9… feature_818…         1.67 wf_04b3a86… train
+6        6 904be8b56667f… feature_7e9…         1.86 wf_04b3a86… train
+7        7 868339a24a035… feature_7e9…         1.32 wf_04b3a86… train
+8        8 21b3aad7a4ee4… feature_7e9…         2.00 wf_04b3a86… train
+---- final candidate
+# A tibble: 8 × 6
+  fold_seq candidate_key  candidate_id sharpe_ratio test_run_id selection_source
+     <int> <chr>          <chr>               <dbl> <chr>       <chr>
+1        1 d61715643a5af… c2bdd344             2.14 wf_04b3a86… train
+2        2 3310e24e7c0b2… c2bdd344             2.86 wf_04b3a86… train
+3        3 f20202e715980… c2bdd344             1.24 wf_04b3a86… train
+4        4 e2ccbf808ba58… c2bdd344             1.49 wf_04b3a86… train
+5        5 908a9221c3ba9… c2bdd344             1.67 wf_04b3a86… train
+6        6 904be8b56667f… c2be5195             1.86 wf_04b3a86… train
+7        7 868339a24a035… c2be5195             1.32 wf_04b3a86… train
+8        8 21b3aad7a4ee4… c2be5195             2.00 wf_04b3a86… train
+
+######## many-folds-selected @ 120 (LDG-3437 generated labels)
+---- dry-run candidate
+# A tibble: 8 × 6
+  fold_seq candidate_key                                          candidate_id sharpe_ratio test_run_id selection_source
+     <int> <chr>                                                  <chr>               <dbl> <chr>       <chr>
+1        1 d61715643a5af42daf64178935b940d4bf388fb54a8a310fefc7a… feature_818…         2.14 wf_04b3a86… train
+2        2 3310e24e7c0b2163c6bd1c46afc38b9c3fa74e49d1fa077db83df… feature_818…         2.86 wf_04b3a86… train
+3        3 f20202e715980c22cf7bd14d8f6769db5fd2431ce222bda273fa2… feature_818…         1.24 wf_04b3a86… train
+4        4 e2ccbf808ba587773ad7a020ca4916f777e74ad8c4ac8f65c8879… feature_818…         1.49 wf_04b3a86… train
+5        5 908a9221c3ba90c118f46a9f007319d4145e3cdf74833dc020eb7… feature_818…         1.67 wf_04b3a86… train
+6        6 904be8b56667fc39a4cb02ec59e5dd71ebd197e34a5066cdc9211… feature_7e9…         1.86 wf_04b3a86… train
+7        7 868339a24a035a1b749b4a295620739e4fe8bb33044556001549a… feature_7e9…         1.32 wf_04b3a86… train
+8        8 21b3aad7a4ee46015f0f2c812b103c0651f1ff604eafa5cfd213f… feature_7e9…         2.00 wf_04b3a86… train
+---- final candidate
+# A tibble: 8 × 6
+  fold_seq candidate_key                                          candidate_id sharpe_ratio test_run_id selection_source
+     <int> <chr>                                                  <chr>               <dbl> <chr>       <chr>
+1        1 d61715643a5af42daf64178935b940d4bf388fb54a8a310fefc7a… c2bdd344             2.14 wf_04b3a86… train
+2        2 3310e24e7c0b2163c6bd1c46afc38b9c3fa74e49d1fa077db83df… c2bdd344             2.86 wf_04b3a86… train
+3        3 f20202e715980c22cf7bd14d8f6769db5fd2431ce222bda273fa2… c2bdd344             1.24 wf_04b3a86… train
+4        4 e2ccbf808ba587773ad7a020ca4916f777e74ad8c4ac8f65c8879… c2bdd344             1.49 wf_04b3a86… train
+5        5 908a9221c3ba90c118f46a9f007319d4145e3cdf74833dc020eb7… c2bdd344             1.67 wf_04b3a86… train
+6        6 904be8b56667fc39a4cb02ec59e5dd71ebd197e34a5066cdc9211… c2be5195             1.86 wf_04b3a86… train
+7        7 868339a24a035a1b749b4a295620739e4fe8bb33044556001549a… c2be5195             1.32 wf_04b3a86… train
+8        8 21b3aad7a4ee46015f0f2c812b103c0651f1ff604eafa5cfd213f… c2be5195             2.00 wf_04b3a86… train
+
+######## copied-session @ 80 (WS119 maintainer fix 2026-12-28 (printed route))
+---- dry-run candidate
+ledgr walk-forward
+==================
+Session: 0071dc5901030300c1601b3b9ed9704f0ea65f2d28851255d680c6929a939393
+Status: DONE
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 1
+Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.
+2 train evaluations attempted: 2 done, 0 incomplete, 0 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status source   train   test selected
+     1 DONE   train  +112.0% -53.3% two
+All folds and full labels: x$degradation; fold records: x$folds.
+---- final candidate
+ledgr walk-forward
+==================
+Session: 0071dc5901030300c1601b3b9ed9704f0ea65f2d28851255d680c6929a939393
+Status: DONE
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 1
+Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.
+2 train evaluations attempted: 2 done, 0 incomplete, 0 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status source   train   test selected
+     1 DONE   train  +112.0% -53.3% two
+All folds and full labels: x$degradation; fold records: x$folds; every candidate
+per fold, including reused selections: x$candidate_comparison.
+
+######## copied-session @ 120 (WS119 maintainer fix 2026-12-28 (printed route))
+---- dry-run candidate
+ledgr walk-forward
+==================
+Session: 0071dc5901030300c1601b3b9ed9704f0ea65f2d28851255d680c6929a939393
+Status: DONE
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 1
+Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.
+2 train evaluations attempted: 2 done, 0 incomplete, 0 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status source   train   test selected
+     1 DONE   train  +112.0% -53.3% two
+All folds and full labels: x$degradation; fold records: x$folds.
+---- final candidate
+ledgr walk-forward
+==================
+Session: 0071dc5901030300c1601b3b9ed9704f0ea65f2d28851255d680c6929a939393
+Status: DONE
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 1
+Fold selections: 1 from training, 0 from a previous fold, 0 without a candidate.
+2 train evaluations attempted: 2 done, 0 incomplete, 0 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status source   train   test selected
+     1 DONE   train  +112.0% -53.3% two
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including reused selections:
+x$candidate_comparison.
+
