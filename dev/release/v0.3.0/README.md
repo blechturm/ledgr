@@ -23,13 +23,14 @@ and registers nothing. Protocol for the specialists: [coordination.md](coordinat
 | Branch | Tip | What it holds |
 | --- | --- | --- |
 | `release/v0.3.0` | `4168ab82` | Cuts 1–58 closed and integrated; revision 66 |
-| `integration/v0.3.0` | `6ee0b7b0` | **Common integration baseline:** release + accepted M1 history (Cuts 59–60) + registered Cuts 61–62 and 66–68 |
+| `integration/v0.3.0` | `a6fe82d0` | **Common integration baseline:** release + accepted M1 history (Cuts 59–60) + registered Cuts 61–62 and 66–68 |
 | `integration/m1-v0.3.0` | `346216d7` | Accepted M1 integration: Cuts 59–60 on the Cut 58 product. **Not yet in release** (release is not its ancestor) |
 | `plan/m1-v0.3.0` | `ca5462f6` | M1 register: Cuts 61–62 registered (open); WS11b coordination |
 | `plan/m1-cut61`, `plan/m1-cut62` | `f9aa2f1e`, `fc668128` | Accepted cut proposals and reviews |
 | `audit/ws11b-v0.3.0` | `b31d7ce8` | WS11b accepted synthesis, Cut 66–68 drafts, C10 material, WS13 notes |
 | `audit/ws3-ws9-v0.3.0` | `8242680f` | C3 to Stage 6 and focused review; correctness investigations A and B; campaign revision 2; WS13 handoff |
 | `fix/m1-ws122`, `fix/m1-ws124` | reported `8237bf58`, `61ce108a` | **Not published.** Treated as reported only |
+| `fix/ws128-presentation` | `995b85bb` | Cut 66 implemented (Codex); Type 1 close review running; final-round qualification queued |
 
 ## 2. Where each piece of work stands
 
