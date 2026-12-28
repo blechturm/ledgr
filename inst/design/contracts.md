@@ -1190,6 +1190,12 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   completion block and its five valuation fields. Counts are disclosure
   only. Undefined and withheld values keep their metric rows. No
   evaluation means no metric rows for it.
+- Review, objective filtering and sweep-sourced return panels validate
+  [terminal evidence](#contract-promotion-candidate-evidence) on every
+  supplied row before projecting a completed population, including explicit
+  panel requests. Only error-free DONE rows with complete performance enter
+  that population. Preserve warnings and issue disclosure. A standalone
+  return matrix proves only its own observations.
 - A frozen or assumed-terminal `DONE` candidate or run stays eligible for
   ranking, filtering, extraction and promotion under its declared model; its
   valuation flags travel beside ranking output in review and comparison.
@@ -4286,7 +4292,14 @@ Accepted change pending:
   parameter-plateau idea, not a transcription of a Pardo formula. It requires
   a complete factorial grid whose axes are numeric, logical, Date/POSIXct, or
   explicitly ordered factors. Plain factors, unsupported or collapsed axes,
-  duplicate tuples, and sparse grids fail closed. Adjacency is Manhattan
+  duplicate tuples, and sparse grids fail closed. Establish the axes and
+  tuples on the original supplied population. For this criterion only,
+  excluding failed and incomplete rows must leave a complete factorial
+  rectangle of contiguous original level indices with at least two levels
+  on every axis. Otherwise refuse with a classed invalid-grid explanation
+  of the exclusion. Edge trimming preserves the distances between retained
+  levels. Never bridge a gap or infer missing levels from a parent sweep.
+  Use only retained scores and pairs for all statistics. Adjacency is Manhattan
   distance one in level-index space. The tolerance is the median absolute
   score difference over adjacent unordered pairs; a neighbor supports a
   candidate when its normalized score is at least the candidate score minus

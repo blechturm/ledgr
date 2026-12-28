@@ -8,7 +8,8 @@ ledgr_sweep_review(sweep, rank_by, n = 5L)
 }
 \arguments{
 \item{sweep}{A \code{ledgr_sweep_results} object, reopened sweep, or compatible
-tibble-like candidate table.}
+candidate table retaining status, the full completion block and both
+error fields on every row. Keep thin displays alongside this table.}
 
 \item{rank_by}{Ranking expression evaluated against completed candidate rows.
 Use \code{desc(metric)} or \code{-metric} for descending numeric rankings.}

@@ -252,7 +252,14 @@ test_that("sweep and review prints project parameters into columns while rows ke
 test_that("review prints project the top rows by position and keep any admitted parameter name", {
   # A compatible table may repeat candidate IDs; each top row shows its own
   # settings beside its own return. `...` is an admitted parameter name.
+  s <- availability_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  ex <- ledgr::ledgr_experiment(s, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  row <- ledgr::ledgr_sweep(ex, data.frame(qty = 1))
+  proof <- tibble::as_tibble(row)[c(evaluation_fields, "error_class", "error_msg")]
   plain <- tibble::tibble(candidate_id = c("repeat", "repeat"), status = "DONE", total_return = c(0.1, 0.2),
+    !!!proof,
     params = list(list(qty = 1), list(qty = 2)), feature_params = list(list(), list()))
   review <- ledgr::ledgr_sweep_review(plain, rank_by = -total_return, n = 2)
   expect_identical(review$top$strategy_params, c("qty=2", "qty=1"))
@@ -263,6 +270,7 @@ test_that("review prints project the top rows by position and keep any admitted 
   expect_match(shown[[header + 2L]], "^1 +1 +2 repeat +DONE +\\+20\\.0%")
   expect_match(shown[[header + 3L]], "^2 +2 +1 repeat +DONE +\\+10\\.0%")
   dots <- tibble::tibble(candidate_id = "a", status = "DONE", total_return = 0.1,
+    !!!proof,
     params = list(list(`...` = 1, `..1` = 2)), feature_params = list(list()))
   shown <- capture.output(print(ledgr::ledgr_sweep_review(dots, rank_by = total_return)))
   expect_match(shown[[grep("candidate_id", shown)[[1L]]]], "strategy_\\.\\.\\. +strategy_\\.\\.1 +candidate_id")
@@ -271,6 +279,7 @@ test_that("review prints project the top rows by position and keep any admitted 
     list(a = c(1, NA, NA), b = c(NA, 2L, NA), c = c(NA, NA, "x")))
   # An unnamed setting keeps its value under its role-prefixed column.
   unnamed <- tibble::tibble(candidate_id = c("u", "v"), status = "DONE", total_return = c(0.2, 0.1),
+    !!!proof,
     params = list(list(7), list(qty = 3)), feature_params = list(list(), list()))
   shown <- capture.output(print(ledgr::ledgr_sweep_review(unnamed, rank_by = -total_return, n = 2)))
   header <- grep("candidate_id", shown)[[1L]]
@@ -288,7 +297,9 @@ test_that("sweep and review prints keep wide-character IDs and settings within 8
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   sweep <- ledgr::ledgr_sweep(exp, do.call(ledgr::ledgr_grid_named,
     stats::setNames(list(list(strategy = list(label = wide, qty = 1))), wide)))
+  proof <- tibble::as_tibble(sweep)[c(evaluation_fields, "error_class", "error_msg")]
   plain <- tibble::tibble(candidate_id = wide, status = "DONE", total_return = 0.1,
+    !!!proof,
     params = list(stats::setNames(list(wide, 1, 2L), c("label", "qty", strrep("\u754c", 20L)))),
     feature_params = list(list(fast_n = 10L)))
   withr::local_options(width = 80)
@@ -306,12 +317,14 @@ test_that("sweep and review prints keep wide-character IDs and settings within 8
   for (key in c("max_drawdown", "n_trades")) expect_true(any(grepl(paste0("\\b", key, "\\b"), prints$sweep)), label = key)
   # A shortened setting shows in its column where the width allows.
   short_id <- tibble::tibble(candidate_id = "a", status = "DONE", total_return = 0.1,
+    !!!proof,
     params = list(list(label = wide)), feature_params = list(list()))
   shown <- capture.output(print(ledgr::ledgr_sweep_review(short_id, rank_by = total_return)))
   expect_true(all(nchar(shown, type = "width") <= 80L))
   expect_true(any(grepl("^1 +1 \u754c+\\.\\.\\.\u754c+ +a +DONE ", shown)))
   # So does a setting whose 20-character wide name is shortened.
   wide_name <- tibble::tibble(candidate_id = "a", status = "DONE", total_return = 0.1,
+    !!!proof,
     params = list(stats::setNames(list(7), strrep("\u754c", 20L))), feature_params = list(list()))
   shown <- capture.output(print(ledgr::ledgr_sweep_review(wide_name, rank_by = total_return)))
   expect_true(all(nchar(shown, type = "width") <= 80L))

@@ -6,7 +6,8 @@
 #' It does not select or promote a candidate.
 #'
 #' @param sweep A `ledgr_sweep_results` object, reopened sweep, or compatible
-#'   tibble-like candidate table.
+#'   candidate table retaining status, the full completion block and both
+#'   error fields on every row. Keep thin displays alongside this table.
 #' @param rank_by Ranking expression evaluated against completed candidate rows.
 #'   Use `desc(metric)` or `-metric` for descending numeric rankings.
 #' @param n Number of top completed candidates to keep in `top`.
@@ -62,17 +63,14 @@ ledgr_sweep_review_impl <- function(sweep, n, rank_expr, rank_env, rank_missing)
   }
   n <- as.integer(n)
 
+  invalid <- function() rlang::abort(
+    "Keep candidate_id, status, complete terminal evidence and both error fields for each reviewed row.",
+    class = "ledgr_invalid_sweep_review_input"
+  )
+  if (!"candidate_id" %in% names(sweep)) invalid()
+  admitted <- ledgr_evaluation_eligible(sweep, invalid)
   view <- tibble::as_tibble(sweep)
-  required <- c("candidate_id", "status")
-  missing <- setdiff(required, names(view))
-  if (length(missing) > 0L) {
-    rlang::abort(
-      sprintf("`sweep` is missing required column(s): %s.", paste(missing, collapse = ", ")),
-      class = "ledgr_invalid_sweep_review_input"
-    )
-  }
-
-  completed <- view[as.character(view$status) == "DONE" & !is.na(view$status), , drop = FALSE]
+  completed <- view[admitted, , drop = FALSE]
   ranked <- ledgr_sweep_review_rank(completed, rank_expr, rank_env)
   if (inherits(sweep, "ledgr_sweep_results")) {
     ranked <- ledgr_sweep_results_restore(ranked, sweep)

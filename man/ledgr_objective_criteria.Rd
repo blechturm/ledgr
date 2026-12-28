@@ -92,6 +92,9 @@ BREAKEVEN rows reset a run.
 \code{ledgr_objective_stable_region()} implements ledgr's strict-lattice
 operationalization of Pardo's broad-plateau idea. It is not a transcription
 of a Pardo formula and does not support sparse or unordered parameter spaces.
+Sweep exclusions may trim edges only if the surviving levels form a
+contiguous complete factorial grid with at least two levels per axis.
+An excluded interior level cannot make distant points neighbors.
 Lattice-boundary candidates have fewer available neighbors and cannot pass
 when \code{min_neighbors} exceeds that available count; the detector retains the
 available-neighbor count as audit evidence.
