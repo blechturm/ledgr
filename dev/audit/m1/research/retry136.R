@@ -56,6 +56,11 @@ check <- function(seed) {
     saveRDS(result, record)
   } else {
     stopifnot(identical(result, before))
+    late <- choice
+    late$row$last_executed_ts_utc <- late$selection_view$last_executed_ts_utc <-
+      late$row$requested_end_utc + 365 * 86400
+    refused <- tryCatch(ledgr_promote(ex, late, "choice"), error = identity)
+    stopifnot(inherits(refused, "ledgr_invalid_sweep_candidate_input"))
     bad <- tryCatch(ledgr_promote(ex, choice, "choice", note = "changed"), error = identity)
     stopifnot(inherits(bad, "ledgr_selection_conflict"), identical(snapshot(), before$native),
               executions == initial)

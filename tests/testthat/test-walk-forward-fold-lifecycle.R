@@ -872,6 +872,10 @@ test_that("recovery keeps a boundary fill outside the valued prefix on both cloc
     expect_identical(pick$row$last_executed_ts_utc, day(8) - 23400 * declared)
     reopened <- ledgr::ledgr_walk_forward_open(s, wf$session_id)
     expect_identical(ledgr::ledgr_candidate(reopened, 1L)$row, pick$row)
+    # A test label alone cannot authorize an arbitrary late execution.
+    bad <- pick
+    bad$row$last_executed_ts_utc <- bad$selection_view$last_executed_ts_utc <- day(10)
+    expect_error(ledgr::ledgr_promote(exp, bad, "invalid"), class = "ledgr_invalid_sweep_candidate_input")
     read <- function() DBI::dbGetQuery(con,
       "SELECT rowid, * FROM equity_curve WHERE run_id = ? ORDER BY ts_utc", params = list(id))
     original <- read()

@@ -29,7 +29,10 @@ ledgr_selection_evidence <- function(view) {
   # A single test can have a final carried execution. Its source, fold and
   # draw are bound in ledgr_validate_selection before either operation succeeds.
   p <- view$provenance[[1L]]
-  carry <- nrow(view) == 1L && is.list(p) && identical(p[["evaluation_scope"]], "walk_forward")
+  fill <- attr(view, "walk_forward_boundary_fill", exact = TRUE)
+  carry <- !is.null(fill) && nrow(view) == 1L && is.list(p) &&
+    identical(p[["evaluation_scope"]], "walk_forward") &&
+    identical(fill, view[["last_executed_ts_utc"]])
   ledgr_evaluation_eligible(view, invalid, allow_carry = carry)
 }
 
