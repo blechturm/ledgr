@@ -59,6 +59,8 @@ maintainability baseline. Automated checks start in v0.3.1.
 reviews. The report stays advisory.
 [Revision 63](#revision-63) schedules the design consistency pass in WS12
 and WS13. The existing governance process applies throughout v0.3.0.
+[Revision 64](#revision-64) adds three questions about work outside the
+fold stages to M1, WS3 and WS9a.
 
 <a id="pit-scheduling"></a>
 
@@ -441,6 +443,7 @@ do not change their order or exit conditions.
 Review [the selected references](#revision-62) when integrating Cut 58,
 checking inspection, preparing documentation and verifying portability.
 Use [revision 63](#revision-63) to reconcile design guidance in stages E and F.
+Use [revision 64](#revision-64) in the existing stage D review and stage C profiles.
 
 | Stage | Work and exit condition |
 | --- | --- |
@@ -609,6 +612,29 @@ research evidence and work that can be removed with the same guarantees.
 A gap to a peer alone establishes neither the cause nor the time ledgr
 could save. Horizon holds the open questions about [features](../horizon.md#h126),
 [context access](../horizon.md#h127) and [accounting replay](../horizon.md#h128).
+
+<a id="outside-fold-costs"></a>
+
+**WS3 and WS9a · Work outside the fold stages.** Use the existing
+profiles and the [M1 lifecycle findings](#m1-run-lifecycle). Report
+counts and elapsed time separately for each question.
+
+- **Small fill results.** In the [short runs](#short-run-costs), separate
+  [accounting replay](../../../R/backtest-fills.R) from counting fills,
+  creating the temporary table, appending rows, reading them back in order
+  and cleanup. Distinguish empty reads, results that fit in one batch and
+  larger reads where observed. Assess which round trips a small result
+  could avoid while preserving bounded memory, exact leg order and fees,
+  recording pulses and corruption refusals.
+- **Feature preparation.** Across overlapping walk-forward training
+  windows, compare total [feature cells calculated](../../../R/history-features.R)
+  with distinct cells by definition, instrument and time. Separate work
+  that must change with the calculation start, knowledge cutoff, revisions
+  or history policy. Within each window, count how often ledgr rebuilds
+  availability masks and segments for indicators that share required
+  fields, history class and carry rules. Preserve terminal breaks,
+  warm-up, point-in-time visibility and causality checks. Report unresolved
+  overlap separately. Repeated cells alone do not establish safe reuse.
 
 <a id="short-run-costs"></a>
 
@@ -953,6 +979,8 @@ belong here.
   assess repeated metadata reads, schema discovery on small appends,
   transactions and checkpoints as the store grows. Identify which
   operations protect durability or integrity and which duplicate work.
+  With WS3, measure [temporary table costs and repeated feature
+  preparation](#outside-fold-costs) in the existing run and grid profiles.
 - <a id="native-optimization-followups"></a>**Cuts 54-57, native representation
   (WS9a).** The maintainer accepted the [optimization audit](ws113_native_optimization_review.md).
   Start with status conflict reporting (50k singleton groups, 13.36 s in
@@ -1715,6 +1743,8 @@ retry and large tests. Complete any product corrections before the freeze.
 Reuse the [revision 61 baseline](#revision-61) and M1 ownership evidence
 in the existing review and the maintainer documentation handoff.
 
+<a id="m1-run-lifecycle"></a>
+
 **M1 run lifecycle review (stage D).** Trace a fresh book from registration
 through execution alongside a restart. Check when a restart needs to reset
 diagnostic summaries and whether a fresh book repeats registration's
@@ -1724,6 +1754,14 @@ and [publication measurements](#terminal-publication-spike)
 to [WS3](#short-run-costs) without widening the extraction spike.
 Preserve recovery after interruption, atomic writes, corruption detection
 and independent verification on new calls and store reads.
+
+Follow both paths through [equity finalization](../../../R/run-finalize.R).
+When a new run has no stored equity rows and already supplies the exact
+achieved prefix, which steps still merge, sort, check for duplicates or
+replace rows? Identify how the caller establishes that the run is
+fresh. Send operation counts to [WS3 and WS9a](#outside-fold-costs).
+Preserve exact prefixes for partial runs, rejection of conflicting rows,
+atomic status updates and recovery after interruption.
 
 <a id="readme-execution-checks"></a>
 
@@ -3815,6 +3853,18 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-64"></a>
+
+### Revision 64, 2026-12-28
+
+The maintainer extended the [M1 lifecycle review](#m1-run-lifecycle)
+through equity finalization and assigned [small fill reads and repeated
+feature preparation](#outside-fold-costs) to WS3 and WS9a. Use existing
+workloads and record findings in the owning reviews. Apply rule 16 and
+the [scope freeze](../ledgr_roadmap.md#scope-freeze) to any proposed remedy.
+This decision authorizes investigation only. It adds no implementation,
+workstream, workload, cut or release gate. The release order stands.
 
 <a id="revision-63"></a>
 <a id="design-consistency"></a>
