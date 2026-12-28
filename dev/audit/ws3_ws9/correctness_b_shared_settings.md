@@ -250,10 +250,13 @@ section 7a, where the caller does.
 So the first row above is new evidence for the defect, not only for the
 repair: the wrong-book read does not need a caller-supplied connection.
 
-**Status of the decisions below (2026-12-28).** The maintainer prefers a
-derived, session-pinned connection for caller-supplied connections (option C3)
-and asked for a focused Type 2 review first. The release lead drafted that
-brief; it awaits the maintainer's approval. Nothing here is implemented.
+**Status of the decisions below (2026-12-28).** The focused Type 2 review
+ran ([review](correctness_b_caller_review.md), REVISE): a derived connection
+breaks transactional snapshot staging. The maintainer accepted it and
+withdrew the derived-connection preference. Section 7a's recommendation of
+option C3 is therefore superseded. The bounded repair on the accepted
+direction is in the [implementation proposal](correctness_b_proposal.md).
+Nothing here is implemented.
 
 ## 8. Decisions for the maintainer
 
