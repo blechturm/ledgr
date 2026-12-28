@@ -6,8 +6,8 @@ Authority: Maintainer, Stage 6, 2026-12-28. Product decisions for synthesis
 against [8aa6075c](https://github.com/blechturm/ledgr/tree/8aa6075c58bce4eb17fe3d959626d285231506fe).
 The maintainer accepted the [Stage 4 dispositions](rfc_performance_admissibility_v0_3_0_response_review.md)
 and [revised seed](rfc_performance_admissibility_v0_3_0_seed_v2.md) as the
-basis for independent synthesis. Q1–Q5 are decided. Q6 was referred for
-independent challenge. No shipped change, implementation or allocation.
+basis for independent synthesis. Q1–Q6 are decided following the
+additional [Q6 challenge](rfc_performance_admissibility_v0_3_0_q6_response.md). No shipped change, implementation or allocation.
 
 ## Q1 · Preserve admission evidence
 
@@ -21,7 +21,7 @@ score, label, class nor successful target execution establishes eligibility.
 Keep explicit failed-candidate diagnosis and sufficient detached, filtered
 and reordered views. Reuse validation without additional full traversals,
 unnecessary copying or new store dependencies. Provide an ergonomic selection
-workflow, subject to the separate Q6 decision.
+workflow, as specified in Q6.
 
 ## Q2 · Investigative execution
 
@@ -78,11 +78,34 @@ identities, metric contexts, parameter fingerprints and draws, return-panel
 hashes, membership, order and promotion equality. Cover seeded and unseeded
 execution, saved, reopened and copied stores. Do not assume identity neutrality.
 
+## Q6 · Explicit candidate extraction from a sweep review
+
+The maintainer accepted the [focused response disposition](rfc_performance_admissibility_v0_3_0_q6_response_review.md)
+at 969de7cb for v0.3.0. Make this separately verifiable after Q1. Preserving
+the researcher's comparison population and selection provenance through an
+ordinary public workflow justifies inclusion under the scope freeze. Protect
+the [demonstrated retry conflict](../../../dev/spikes/performance_admissibility/review.R).
+
+Use the existing ledgr_candidate() S3 generic. Require an explicit position
+in the full ranked population or a unique candidate ID, even for one row.
+The preview limit n affects only display. A completed eligible benchmark may
+be selected explicitly with an undefined metric. Refuse missing selectors,
+empty populations, invalid or ambiguous choices, contradictory evidence and
+inconsistent preview fields. Apply Q1 in full. Preserve exact candidate and
+promotion-audit equivalence to explicit extraction from the ranked table.
+Never reevaluate ranking expressions or derive authority from display fields.
+Keep ordinary table and diagnostic extraction, business-objective filtering
+and walk-forward semantics. No new ranking engine, persistent representation,
+automatic optimization or additional execution path.
+
+WS12 must teach the direct workflow, displayed versus selectable populations
+and review position versus statistical eligibility. No implementation is
+authorized by this decision.
+
 ## Scope and dependencies
 
 Keep admission independently repairable. Separate performance, persistence and
-inspection from exports. Resolve the proposed review method under the scope
-freeze. Preserve Cut 58 parity and the separate safe-retry then reopening
+inspection from exports. Verify review extraction separately after Q1. Preserve Cut 58 parity and the separate safe-retry then reopening
 sequence. Reconcile integrated inspection and research evidence before any cut.
 
 WS12 must teach review and selection, rank versus a valid winner, retaining
