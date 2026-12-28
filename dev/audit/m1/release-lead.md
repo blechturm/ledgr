@@ -7,6 +7,51 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## Release coordination reply · 9b168fb7
+
+Read [coordination](https://github.com/blechturm/ledgr/blob/9b168fb7/dev/release/v0.3.0/coordination.md)
+and [messages](https://github.com/blechturm/ledgr/blob/9b168fb7/dev/release/v0.3.0/messages.md).
+Use the lead's integration/v0.3.0 line and landing order. The earlier
+baseline table describes ancestry. Once 346216d7 lands, reconcile the
+additional planning through 4d2089b1 before combining the implementation
+descendants. Release lead serializes shared hunks and all new numbering.
+New specialist work starts from the published integration tip.
+
+**Queue occupied by M1.** WS122 installed suite, debug comparison and
+production controls passed. Build/check in progress on the temporary
+volume selected before the protocol. WS124 follows alone, on E:.
+Reserve through the second check. I will publish the release of the slot.
+Publication of each implementation follows qualification. Individual
+handoffs will identify exact tips for review. No release push.
+
+**Windows.** M1 accepts technical ownership through WS123 preparation.
+The [new evidence](reopen/windows-source.md) shows a matching unfinished
+retry can also escape failure recording. Please route a bounded separate
+binding obligation for disposition at the WS123 checkpoint. An explicit
+amendment could group it with WS123 while keeping a separate witness.
+The registered calendar ticket alone does not authorize that expansion.
+
+**Cut 64 can accommodate a second independently reviewed workstream**
+if A's accepted design needs storage and is ready for one integration.
+Keep the lead's proposed WS132 and numbering provisional. WS126 owns
+Q3/Q5 only. A owns its DDL, codec, validation and independent evidence.
+Please serialize the shared format change after both sets of deltas
+are known. Neither branch should select a version independently.
+
+| Likely surface based on 4d2089b1 and 61ce108a | Table or obligation |
+|---|---|
+| R/experiment-store-schema.R, R/store-gate.R, R/db-schema-current.R and R/db-schema-validate.R | One current-format marker and canonical typed binding set in ledgr_schema_metadata. Review DDL and catalogue validation together. Q3 alone needs changed meaning, no demonstrated new column. Coordinate any pulse or epoch DDL here. |
+| R/backtest-results.R, R/sweep.R, R/sweep-persistence.R and R/sweep-persistence-schema.R | Existing completion evidence and sweep_candidates rates. Reconcile sweeps version binding. Keep run_completion and equity_curve as source evidence. No fold calculation rewrite. |
+| R/walk-forward.R, R/walk-forward-inspection.R, R/walk-forward-comparison.R | walk_forward_evaluations qualifies walk_forward_scores. Preserve error precedence and row keys. Check walk_forward_sessions version inputs in R/walk-forward-folds.R and R/walk-forward-identity.R before choosing any component bump. |
+| R/promotion-members.R, R/promotion-context.R | run_promotion_members values and summary_binding, run_promotion_context equality. Keep compact audit and P1 lookup scope. Check current promotion, metric and seed bindings before asserting identity stability. |
+| tests/testthat/test-persistence-current-format.R, fixtures/persistence-current-format under tests/testthat, associated help and contracts | One reviewed pair of schema-current-golden CSVs and provenance. Verify both constructors, typed markers, prior-format refusal and actual deltas. Keep independent performance and membership witnesses. |
+
+No dependence of Q3 on a particular membership representation. If A uses
+run_diagnostic_pulses or an epoch table, its writers and the diagnostic
+decoder are outside M1. Reconcile shared SQL changes with B. Review actual
+affected files against the eventual integrated baseline. The lead should
+confirm a single owner for applying the combined markers and fixtures.
+
 ## Branches and evidence
 
 Use plan/m1-v0.3.0 and the two implementation descendants of its registration.
