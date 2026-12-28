@@ -1,0 +1,106 @@
+==== wide / head (proposed print)
+      ts_utc  DEMO_01  DEMO_02
+1 2019-02-15 95.91142 67.59065
+2 2019-02-18 97.03639 68.90152
+3 2019-02-19 96.91880 69.22355
+# i Changed since it was read (rows, columns or metadata): printed as a table.
+#   History metadata describes the original read: ledgr_history_info() on that result.
+
+==== wide / select (proposed print)
+       ts_utc   DEMO_01
+1  2019-02-15  95.91142
+2  2019-02-18  97.03639
+3  2019-02-19  96.91880
+4  2019-02-20  97.09851
+5  2019-02-21  97.92811
+6  2019-02-22  98.13270
+7  2019-02-25  98.81951
+8  2019-02-26 100.06470
+9  2019-02-27 102.21789
+10 2019-02-28 103.24186
+# i Changed since it was read (rows, columns or metadata): printed as a table.
+#   History metadata describes the original read: ledgr_history_info() on that result.
+
+==== wide / rename (proposed print)
+       ts_utc     first  DEMO_02
+1  2019-02-15  95.91142 67.59065
+2  2019-02-18  97.03639 68.90152
+3  2019-02-19  96.91880 69.22355
+4  2019-02-20  97.09851 70.19696
+5  2019-02-21  97.92811 69.44264
+6  2019-02-22  98.13270 67.75961
+7  2019-02-25  98.81951 67.95103
+8  2019-02-26 100.06470 66.89305
+9  2019-02-27 102.21789 66.91523
+10 2019-02-28 103.24186 67.00747
+# i Changed since it was read (rows, columns or metadata): printed as a table.
+#   History metadata describes the original read: ledgr_history_info() on that result.
+
+==== long / head (proposed print)
+      ts_utc instrument_id    source    value expected observed is_missing
+1 2019-02-15       DEMO_01 bar:close 95.91142     TRUE     TRUE      FALSE
+2 2019-02-15       DEMO_02 bar:close 67.59065     TRUE     TRUE      FALSE
+3 2019-02-18       DEMO_01 bar:close 97.03639     TRUE     TRUE      FALSE
+  input_carried calculated output_carried source_ts_utc carry_age_sessions
+1         FALSE       TRUE          FALSE    2019-02-15                  0
+2         FALSE       TRUE          FALSE    2019-02-15                  0
+3         FALSE       TRUE          FALSE    2019-02-18                  0
+  ready calculation_valid missing_reason barrier_reason
+1  TRUE              TRUE                              
+2  TRUE              TRUE                              
+3  TRUE              TRUE                              
+# i Changed since it was read (rows, columns or metadata): printed as a table.
+#   History metadata describes the original read: ledgr_history_info() on that result.
+
+==== long / select (proposed print)
+       ts_utc instrument_id    value
+1  2019-02-15       DEMO_01 95.91142
+2  2019-02-15       DEMO_02 67.59065
+3  2019-02-18       DEMO_01 97.03639
+4  2019-02-18       DEMO_02 68.90152
+5  2019-02-19       DEMO_01 96.91880
+6  2019-02-19       DEMO_02 69.22355
+7  2019-02-20       DEMO_01 97.09851
+8  2019-02-20       DEMO_02 70.19696
+9  2019-02-21       DEMO_01 97.92811
+10 2019-02-21       DEMO_02 69.44264
+# i Changed since it was read (rows, columns or metadata): printed as a table.
+#   History metadata describes the original read: ledgr_history_info() on that result.
+
+==== long / rename (proposed print)
+       ts_utc instrument_id    source    close expected observed is_missing
+1  2019-02-15       DEMO_01 bar:close 95.91142     TRUE     TRUE      FALSE
+2  2019-02-15       DEMO_02 bar:close 67.59065     TRUE     TRUE      FALSE
+3  2019-02-18       DEMO_01 bar:close 97.03639     TRUE     TRUE      FALSE
+4  2019-02-18       DEMO_02 bar:close 68.90152     TRUE     TRUE      FALSE
+5  2019-02-19       DEMO_01 bar:close 96.91880     TRUE     TRUE      FALSE
+6  2019-02-19       DEMO_02 bar:close 69.22355     TRUE     TRUE      FALSE
+7  2019-02-20       DEMO_01 bar:close 97.09851     TRUE     TRUE      FALSE
+8  2019-02-20       DEMO_02 bar:close 70.19696     TRUE     TRUE      FALSE
+9  2019-02-21       DEMO_01 bar:close 97.92811     TRUE     TRUE      FALSE
+10 2019-02-21       DEMO_02 bar:close 69.44264     TRUE     TRUE      FALSE
+   input_carried calculated output_carried source_ts_utc carry_age_sessions
+1          FALSE       TRUE          FALSE    2019-02-15                  0
+2          FALSE       TRUE          FALSE    2019-02-15                  0
+3          FALSE       TRUE          FALSE    2019-02-18                  0
+4          FALSE       TRUE          FALSE    2019-02-18                  0
+5          FALSE       TRUE          FALSE    2019-02-19                  0
+6          FALSE       TRUE          FALSE    2019-02-19                  0
+7          FALSE       TRUE          FALSE    2019-02-20                  0
+8          FALSE       TRUE          FALSE    2019-02-20                  0
+9          FALSE       TRUE          FALSE    2019-02-21                  0
+10         FALSE       TRUE          FALSE    2019-02-21                  0
+   ready calculation_valid missing_reason barrier_reason
+1   TRUE              TRUE                              
+2   TRUE              TRUE                              
+3   TRUE              TRUE                              
+4   TRUE              TRUE                              
+5   TRUE              TRUE                              
+6   TRUE              TRUE                              
+7   TRUE              TRUE                              
+8   TRUE              TRUE                              
+9   TRUE              TRUE                              
+10  TRUE              TRUE                              
+# i Changed since it was read (rows, columns or metadata): printed as a table.
+#   History metadata describes the original read: ledgr_history_info() on that result.
+
