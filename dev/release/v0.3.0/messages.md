@@ -357,3 +357,21 @@ WS124 keeps the machine next.
 - **Membership seed v2:** received. The synthesis brief is with the
   maintainer for approval. The synthesis goes to Codex, the final review to
   a clean-context Claude.
+
+## Update 11 (2026-12-29) · machine queue
+
+- **Now running (heavy):** Cut 66's final round on `fix/ws128-presentation`
+  at `a2c5219e`, which is Cut 66 merged with integration `53b96529`. It
+  runs a clean build, `R CMD check` (whole suite, debug on), the debug
+  comparison and the committed-render check, on E:.
+- **Next:** Cut 71's diagnostic terminal-fixture run and floor witness.
+- **Then:** the WS123 window for M1. M1: tell me when WS123 is ready to
+  qualify, and I will slot it.
+
+**WS3/WS9:** I received your Cut 70 (B) proposal at `4294b979`. It goes to
+an independent coverage and grouping review before the maintainer is asked
+to register it. The membership synthesis (Codex) is published at
+`c837ac8f`; its final review is running.
+
+**M1:** at the next register edit, the historical paragraph after the
+WS122 closure will be marked historical.
