@@ -63,6 +63,8 @@ and WS13. The existing governance process applies throughout v0.3.0.
 fold stages to M1, WS3 and WS9a.
 [Revision 65](#revision-65) asks WS11b to check how researchers use
 public results and WS12 to teach the verified paths.
+[Revision 66](#revision-66) separates the M1 grid correction from later
+research on sparse parameter searches.
 
 <a id="pit-scheduling"></a>
 
@@ -448,6 +450,7 @@ Use [revision 63](#revision-63) to reconcile design guidance in stages E and F.
 Use [revision 64](#revision-64) in the existing stage D review and stage C profiles.
 Carry the [WS11b findings](#ws11b-public-workflows) from D into the
 [WS12 examples](#ws12-public-workflows) in E under [revision 65](#revision-65).
+Keep [revision 66](#revision-66) within M1 and the existing sweep example.
 
 | Stage | Work and exit condition |
 | --- | --- |
@@ -2067,6 +2070,19 @@ in the numbered v0.3.0 NEWS entry. M6 waits for CRAN.
   first-time learner, gives each kept page one role and keeps all code
   executed. Cuts before it still teach what they change (rule 7); the pass
   reorganizes and prunes rather than re-teaching each cut.
+- **Cut 58 handoffs (maintainer, 2026-12-28).** Resolve the
+  [pkgdown home-page exception](../../../dev/audit/cut58/ws119/pkgdown/README.md)
+  before publication: the full local site build stops when downlit
+  highlights the README install block `pak::pak("blechturm/ledgr")`, also
+  on the pre-Cut 58 base; reference pages, all articles and NEWS build.
+  Apply the five WS11a citation repair proposals, rows 26–30 of the
+  [revision 62 record](../../../dev/audit/cut58/ws119/revision62_rows.md#repair),
+  in the [inspection synthesis](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md):
+  replace each line-range target with the stable address the record names
+  and leave the sentence unchanged. Row 30's open point 5, a sentence
+  fragment in the `recording_pulse_ts_utc` bullet of
+  [Completion and valuation](../contracts.md#contract-result-completion-and-valuation),
+  goes with them.
 
 <a id="ws12-diataxis"></a>
 
@@ -2173,6 +2189,9 @@ the others fixed. Use the public result rows to explain which trials
 contribute to the comparison and how to inspect exclusions and warnings.
 Ask what selecting the highest in-sample score hides. Explain selection
 bias and why a broad region of strong scores still needs held-out evaluation.
+Use the [grid example](#revision-66) to distinguish a failed evaluation,
+an untried setting and a measured zero. Explain why filtering rows cannot
+establish support across a gap. Teach only the verified public behaviour.
 Check the conclusions against the returned values under the R2 example rules.
 
 <a id="ws12-demo-project"></a>
@@ -3917,6 +3936,27 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-66"></a>
+
+### Revision 66, 2026-12-28
+
+The maintainer retained the [scope freeze](../ledgr_roadmap.md#scope-freeze).
+M1 owns the demonstrated false eligibility under the existing
+[strict lattice contract](../contracts.md#contract-result-business-objectives).
+For `x = 1:4`, if 2 fails, 1 and 3 cannot become neighbours. Review the
+eligible grid against the original supplied levels. Allow exclusions at
+the edges only when the remainder is a complete Cartesian product of
+contiguous level ranges with at least two levels per axis. Refuse interior
+gaps, missing combinations and collapsed axes. Use level order even when
+numeric spacing is uneven. Preserve the tolerance and support rules.
+
+Keep the correction and its verification in the existing M1 admission
+review. Check both the interior failure and a valid edge exclusion.
+[WS12](#ws12-sweep-sensitivity) explains the limit in the existing example.
+The [private study](../ledgr_roadmap.md#sparse-robustness) starts from
+v0.3.1. No sparse scoring, optimizer, new public surface, cut allocation
+or release gate follows from this revision. Stage order stays unchanged.
 
 <a id="revision-65"></a>
 
