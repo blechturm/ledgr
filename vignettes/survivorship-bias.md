@@ -787,8 +787,8 @@ run_inventory
 #> 2 2020-01-17 21:00:00 stale           tier_1
 #>
 #> # i 2 runs attempted: 2 done, 0 incomplete, 0 failed.
-#> # i INCOMPLETE metrics describe the achieved prefix only.
 #> # i Of the done runs, 1 froze a holding and 0 used an assumed terminal outcome; see valuation_state and assumed_terminal_outcomes.
+#> # i INCOMPLETE metrics describe the achieved prefix only.
 #> # i Full identity and telemetry columns remain available on this tibble.
 #> # i Inspect one run with ledgr_run_info(snapshot, run_id).
 ```

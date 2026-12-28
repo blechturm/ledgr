@@ -118,3 +118,25 @@ None.
    sealed session facts; it is not persisted ...") that also appears at
    `c5914141` and `90fd1b91`. This is a contract wording defect outside
    revision 62. The likely owner is WS12 or the maintainer.
+
+## Disposition at Cut 58 integration (2026-12-28)
+
+The Codex WS119 integration review verified all 30 rows and their routing
+([ws119_close_review.md](../../../../inst/design/ledgr_v0_2_3_spec_packet/ws119_close_review.md#revision-62)).
+The maintainer accepted Cut 58 including that review on 2026-12-28 and asked
+for the disposition of the 24 Cut 58 integration rows to be confirmed at
+integration.
+
+- **Retain, 16 rows** (1-5, 11, 13-17, 19-23): accurate or historical
+  references; the destination or evidence is in the Retain table. No edit.
+- **Repair, 8 rows** (6, 7, 8, 9, 10, 12, 18, 24): applied in the
+  [native synthesis](../../../../inst/design/rfc/rfc_native_representation_v0_2_3_synthesis.md)
+  as proposed: each literal line-range target on the recorded line now
+  names the stable address in the Repair table; the sentences are unchanged.
+  Row 7 is the line-114 use (occurrence 2 in the file); the line-47
+  occurrence stays outside this review (open point 1).
+- **Refer, 0 rows.**
+- The six WS11a rows (25-30) keep the classification above: one retain and
+  five repair proposals in the inspection synthesis, not applied in this
+  integration. Open point 5 (row 30's contract wording fragment) routes to
+  WS12.

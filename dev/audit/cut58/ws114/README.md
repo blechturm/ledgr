@@ -141,19 +141,17 @@ closed F1, F2, F3, F5 and F7 and raised F8-F10; F4 went to the maintainer.
   fault and the F4 fault now reverting the completion status to unknown.
   `oracle-rr1.csv` is the strict checker restored to the ticket's component
   list.
-- F6 is not applied: the reviewer's reverse patch does not apply to this
-  worktree (`git apply --check` reports 11 vignette files that do not
-  apply). The working
-  files carry CRLF line endings and the patch LF.
+- F6: the orchestrator restored the unrelated vignette output by exact
+  block matching after a line-ending mismatch prevented direct application
+  of the reverse patch.
 
 ## LDG-3429 retirement
 
-`oracle-ldg3429.csv` repeats the oracle on the retirement commit's tree (525
-checks, none failed). `candidate/` holds that tree's controls, in the same
-layout as `base/`: the new `summary(bt)` and `print(bt)` text at 80 and 120
-columns, the damaged-copy outcomes and the read counts. The overview's read
-counts equal the base `summary(bt)` on every fixture; reprinting a saved value
-records no open, read, bind, proof, rehash or decode.
+`oracle-ldg3429.csv` records the retirement commit's oracle run (525 checks,
+none failed). `candidate/` records the corrected WS114 controls, including
+the 80- and 120-column captures, damaged-copy outcomes and read counts. The
+overview's read counts equal the base `summary(bt)` on every fixture;
+reprinting a saved value records no open, read, bind, proof, rehash or decode.
 
 Dispositions of the frozen list in `callers.md`:
 
@@ -171,10 +169,8 @@ Dispositions of the frozen list in `callers.md`:
   public-name topic (`test-export-and-family-name-shapes.R`) asserts the three
   names are not exported, as the orchestrator directed.
 - Vignettes: the 15 `.qmd` lines and the two passages that promised an
-  invisible handle are corrected. The committed `.md` renderings were edited on
-  the same lines (code, prose and the printed `Full policy record` pointer)
-  rather than re-rendered; their other printed output predates the new first
-  screen.
+  invisible handle are corrected. The committed `.md` files include those
+  migrations and the updated WS114 captures.
 - `dev/`: the shared timing workload now checks completion through
   `ledgr_run_info()`, which both builds export; `round3/capture.R` records the
   public call of the build it captures. The round 1 gallery runner, the json

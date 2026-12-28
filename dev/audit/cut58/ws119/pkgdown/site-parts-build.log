@@ -1,0 +1,1261 @@
+── Initialising site ───────────────────────────────────────────────────────────
+PART init: ok
+[1] "ok"
+── Building function reference ─────────────────────────────────────────────────
+PART reference: ok
+[1] "ok"
+── Building articles ───────────────────────────────────────────────────────────
+Reading vignettes/causal-history.qmd
+Reading vignettes/corporate-action-adapter-authoring.qmd
+Reading vignettes/corporate-action-cash.qmd
+Reading vignettes/custom-indicators.qmd
+Reading vignettes/data-input-and-snapshots.qmd
+Reading vignettes/execution-semantics.qmd
+Reading vignettes/experiment-store.qmd
+Reading vignettes/indicators.qmd
+Reading vignettes/leakage.qmd
+Reading vignettes/metric-contexts-and-conventions.qmd
+Reading vignettes/metrics-and-accounting.qmd
+Reading vignettes/minimum-variance.qmd
+Reading vignettes/missing-data-and-sessions.qmd
+Reading vignettes/point-in-time-inputs.qmd
+Reading vignettes/quickstart.qmd
+Reading vignettes/reproducibility.qmd
+Reading vignettes/research-to-production.qmd
+Reading vignettes/research-workflow.qmd
+Reading vignettes/risk-and-cost.qmd
+Reading vignettes/selection-integrity.qmd
+Reading vignettes/strategy-authoring-tools.qmd
+Reading vignettes/strategy-development.qmd
+Reading vignettes/survivorship-bias.qmd
+Reading vignettes/sweeps.qmd
+Reading vignettes/ttr-indicators.qmd
+Reading vignettes/walk-forward.qmd
+Reading vignettes/articles/who-ledgr-is-for.qmd
+Reading vignettes/articles/why-r.qmd
+Running `quarto render`
+[ 1/28] articles\who-ledgr-is-for.qmd
+[ 2/28] articles\why-r.qmd
+[ 3/28] causal-history.qmd
+
+
+processing file: causal-history.qmd
+1/45                     
+2/45 [setup]             
+3/45                     
+4/45 [hello-world]       
+5/45                     
+6/45 [default-read]      
+7/45                     
+8/45 [matrix]            
+9/45                     
+10/45 [info]              
+11/45                     
+12/45 [explicit-choices]  
+13/45                     
+14/45 [long-layout]       
+15/45                     
+16/45 [sufficiency]       
+17/45                     
+18/45 [indicator-classes] 
+19/45                     
+20/45 [feature-evidence]  
+21/45                     
+22/45 [carry]             
+23/45                     
+24/45 [carried-share]     
+25/45                     
+26/45 [returns-not-diff]  
+27/45                     
+28/45 [portfolio]         
+29/45                     
+30/45 [portfolio-decision]
+31/45                     
+32/45 [portfolio-run]     
+33/45                     
+34/45 [portfolio-summary] 
+35/45                     
+36/45 [late-fact]         
+37/45                     
+38/45 [walk-forward]      
+39/45                     
+40/45 [finite-lookback]   
+41/45                     
+42/45 [preflight]         
+43/45                     
+44/45 [cleanup]           
+45/45                     
+output file: causal-history.knit.md
+
+[ 4/28] corporate-action-adapter-authoring.qmd
+
+
+processing file: corporate-action-adapter-authoring.qmd
+1/9                       
+2/9 [setup]               
+3/9                       
+4/9 [fictional-source]    
+5/9                       
+6/9 [seal-fictional-facts]
+7/9                       
+8/9 [cleanup]             
+9/9                       
+output file: corporate-action-adapter-authoring.knit.md
+
+[ 5/28] corporate-action-cash.qmd
+
+
+processing file: corporate-action-cash.qmd
+1/13                       
+2/13 [setup]               
+3/13                       
+4/13 [dividend-data]       
+5/13                       
+6/13 [research-preset]     
+7/13                       
+8/13 [strict-preset]       
+9/13                       
+10/13 [shared-cash-dividend]
+11/13                       
+12/13 [cleanup]             
+13/13                       
+output file: corporate-action-cash.knit.md
+
+[ 6/28] custom-indicators.qmd
+
+
+processing file: custom-indicators.qmd
+1/19                       
+2/19 [setup]               
+3/19                       
+4/19 [packages]            
+5/19                       
+6/19 [scalar-indicator]    
+7/19                       
+8/19 [vectorized-indicator]
+9/19                       
+10/19 [adapter-r]           
+11/19                       
+12/19 [adapter-csv]         
+13/19                       
+14/19 [register-read]       
+15/19                       
+16/19 [custom-run]          
+17/19                       
+18/19 [custom-cleanup]      
+19/19                       
+output file: custom-indicators.knit.md
+
+[ 7/28] data-input-and-snapshots.qmd
+
+
+processing file: data-input-and-snapshots.qmd
+1/21                       
+2/21 [setup]               
+3/21                       
+4/21 [library]             
+5/21                       
+6/21 [bar-shape]           
+7/21                       
+8/21 [seal-snapshot]       
+9/21                       
+10/21 [inspect-snapshot]    
+11/21                       
+12/21 [csv-snapshot]        
+13/21                       
+14/21 [csv-with-instruments]
+15/21                       
+16/21 [yahoo-snapshot]      
+17/21                       
+18/21 [reopen-snapshot]     
+19/21                       
+20/21 [cleanup]             
+21/21                       
+output file: data-input-and-snapshots.knit.md
+
+[ 8/28] execution-semantics.qmd
+
+
+processing file: execution-semantics.qmd
+1/23                         
+2/23 [setup]                 
+3/23                         
+4/23 [unnamed-chunk-1]       
+5/23                         
+6/23 [prerequisites]         
+7/23                         
+8/23 [lookahead]             
+9/23                         
+10/23 [holdings]              
+11/23                         
+12/23 [cash-refusals]         
+13/23                         
+14/23 [final-bar]             
+15/23                         
+16/23 [open-position]         
+17/23                         
+18/23 [fills-vs-trades]       
+19/23                         
+20/23 [realized-vs-unrealized]
+21/23                         
+22/23 [cleanup]               
+23/23                         
+output file: execution-semantics.knit.md
+
+[ 9/28] experiment-store.qmd
+
+
+processing file: experiment-store.qmd
+1/39                      
+2/39 [setup]              
+3/39                      
+4/39 [library]            
+5/39                      
+6/39 [snapshot]           
+7/39                      
+8/39 [experiment]         
+9/39                      
+10/39 [list]               
+11/39                      
+12/39 [label-tags]         
+13/39                      
+14/39 [list-deeper]        
+15/39                      
+16/39 [info]               
+17/39                      
+18/39 [compare]            
+19/39                      
+20/39 [compare-exp-context]
+21/39                      
+22/39 [compare-raw]        
+23/39                      
+24/39 [compare-followup]   
+25/39                      
+26/39 [missing-run]        
+27/39                      
+28/39 [open]               
+29/39                      
+30/39 [low-level-recovery] 
+31/39                      
+32/39 [archive]            
+33/39                      
+34/39 [cleanup]            
+35/39                      
+36/39 [closed-file-handoff]
+37/39                      
+38/39 [second-host]        
+39/39                      
+output file: experiment-store.knit.md
+
+[10/28] indicators.qmd
+
+
+processing file: indicators.qmd
+1/43                              
+2/43 [setup]                      
+3/43                              
+4/43 [packages]                   
+5/43                              
+6/43 [built-in-feature-map]       
+7/43                              
+8/43 [unnamed-chunk-1]            
+9/43                              
+10/43 [sma-crossover-contracts]    
+11/43                              
+12/43 [sma-crossover-snippet]      
+13/43                              
+14/43 [pulse-setup]                
+15/43                              
+16/43 [pulse-long]                 
+17/43                              
+18/43 [pulse-wide]                 
+19/43                              
+20/43 [scalar-access]              
+21/43                              
+22/43 [mapped-access]              
+23/43                              
+24/43 [strategy-definition]        
+25/43                              
+26/43 [run-example]                
+27/43                              
+28/43 [feature-contracts]          
+29/43                              
+30/43 [plain-list-contracts]       
+31/43                              
+32/43 [parameter-grid-features]    
+33/43                              
+34/43 [active-alias-declaration]   
+35/43                              
+36/43 [feature-contract-check]     
+37/43                              
+38/43 [timestamp-troubleshooting]  
+39/43                              
+40/43 [zero-sizing-troubleshooting]
+41/43                              
+42/43 [strict-gap-sma-sources]     
+43/43                              
+output file: indicators.knit.md
+
+[11/28] leakage.qmd
+
+
+processing file: leakage.qmd
+1/15                       
+2/15 [setup]               
+3/15                       
+4/15 [library]             
+5/15                       
+6/15 [lead-close]          
+7/15                       
+8/15 [full-sample-quantile]
+9/15                       
+10/15 [quantile-gap]        
+11/15                       
+12/15 [unnamed-chunk-1]     
+13/15                       
+14/15 [pulse-strategy]      
+15/15                       
+output file: leakage.knit.md
+
+[12/28] metric-contexts-and-conventions.qmd
+
+
+processing file: metric-contexts-and-conventions.qmd
+1/29                             
+2/29 [setup]                     
+3/29                             
+4/29 [library]                   
+5/29                             
+6/29 [metric-context-fixture]    
+7/29                             
+8/29 [metric-context-templates]  
+9/29                             
+10/29 [metric-context-shorthand]  
+11/29                             
+12/29 [metric-context-explicit]   
+13/29                             
+14/29 [metric-context-sensitivity]
+15/29                             
+16/29 [metric-context-provenance] 
+17/29                             
+18/29 [comparison-context]        
+19/29                             
+20/29 [promotion-contexts]        
+21/29                             
+22/29 [summary]                   
+23/29                             
+24/29 [metric-object]             
+25/29                             
+26/29 [comparison-report]         
+27/29                             
+28/29 [cleanup]                   
+29/29                             
+output file: metric-contexts-and-conventions.knit.md
+
+[13/28] metrics-and-accounting.qmd
+
+
+processing file: metrics-and-accounting.qmd
+1/29                    
+2/29 [setup]            
+3/29                    
+4/29 [unnamed-chunk-1]  
+5/29                    
+6/29 [library]          
+7/29                    
+8/29 [run]              
+9/29                    
+10/29 [ledger]           
+11/29                    
+12/29 [fills]            
+13/29                    
+14/29 [trades]           
+15/29                    
+16/29 [equity]           
+17/29                    
+18/29 [equity-curve-plot]
+19/29                    
+20/29 [recompute]        
+21/29                    
+22/29 [flat]             
+23/29                    
+24/29 [open-only]        
+25/29                    
+26/29 [final-bar-no-fill]
+27/29                    
+28/29 [cleanup]          
+29/29                    
+output file: metrics-and-accounting.knit.md
+
+[14/28] minimum-variance.qmd
+
+
+processing file: minimum-variance.qmd
+1/25                    
+2/25 [setup]            
+3/25                    
+4/25 [open-snapshot]    
+5/25                    
+6/25 [strategy-params]  
+7/25                    
+8/25 [strategy]         
+9/25                    
+10/25 [experiment]       
+11/25                    
+12/25 [preflight]        
+13/25                    
+14/25 [one-decision]     
+15/25                    
+16/25 [run]              
+17/25                    
+18/25 [sweep]            
+19/25                    
+20/25 [turnover-strategy]
+21/25                    
+22/25 [turnover-run]     
+23/25                    
+24/25 [cleanup]          
+25/25                    
+output file: minimum-variance.knit.md
+
+[15/28] missing-data-and-sessions.qmd
+
+
+processing file: missing-data-and-sessions.qmd
+1/49                             
+2/49 [setup]                     
+3/49                             
+4/49 [prerequisites]             
+5/49                             
+6/49 [session-calendar]          
+7/49                             
+8/49 [session-rows]              
+9/49                             
+10/49 [trading-sessions]          
+11/49                             
+12/49 [panel]                     
+13/49                             
+14/49 [trading-status]            
+15/49                             
+16/49 [seal]                      
+17/49                             
+18/49 [strategy]                  
+19/49                             
+20/49 [run-tight]                 
+21/49                             
+22/49 [run-tight-status]          
+23/49                             
+24/49 [run-tight-explain]         
+25/49                             
+26/49 [run-tight-refuse]          
+27/49                             
+28/49 [run-tight-refuse-summary]  
+29/49                             
+30/49 [close-tight]               
+31/49                             
+32/49 [run-loose]                 
+33/49                             
+34/49 [explain-hole]              
+35/49                             
+36/49 [trim-in-hole]              
+37/49                             
+38/49 [explain-halt]              
+39/49                             
+40/49 [close-loose]               
+41/49                             
+42/49 [quarantine-default]        
+43/49                             
+44/49 [quarantine-admitted]       
+45/49                             
+46/49 [cleanup]                   
+47/49                             
+48/49 [shared-missing-observation]
+49/49                             
+output file: missing-data-and-sessions.knit.md
+
+[16/28] point-in-time-inputs.qmd
+
+
+processing file: point-in-time-inputs.qmd
+1/25                      
+2/25 [setup]              
+3/25                      
+4/25 [library]            
+5/25                      
+6/25 [missing-observation]
+7/25                      
+8/25 [session-facts]      
+9/25                      
+10/25 [membership-facts]   
+11/25                      
+12/25 [halt-clock]         
+13/25                      
+14/25 [status-facts]       
+15/25                      
+16/25 [remaining-facts]    
+17/25                      
+18/25 [seal-pit-snapshot]  
+19/25                      
+20/25 [run-pit-snapshot]   
+21/25                      
+22/25 [unnamed-chunk-1]    
+23/25                      
+24/25 [cleanup]            
+25/25                      
+output file: point-in-time-inputs.knit.md
+
+[17/28] quickstart.qmd
+
+
+processing file: quickstart.qmd
+1/19                   
+2/19 [setup]           
+3/19                   
+4/19 [prerequisites]   
+5/19                   
+6/19 [data]            
+7/19                   
+8/19 [experiment]      
+9/19                   
+10/19 [one-run]         
+11/19                   
+12/19 [sweep]           
+13/19                   
+14/19 [candidate]       
+15/19                   
+16/19 [promotion-sketch]
+17/19                   
+18/19 [cleanup]         
+19/19                   
+output file: quickstart.knit.md
+
+[18/28] reproducibility.qmd
+
+
+processing file: reproducibility.qmd
+1/45                          
+2/45 [setup]                  
+3/45                          
+4/45 [library]                
+5/45                          
+6/45 [params-boundary]        
+7/45                          
+8/45 [experiment-shape]       
+9/45                          
+10/45 [run-info]               
+11/45                          
+12/45 [extract-safe]           
+13/45                          
+14/45 [extract-trust]          
+15/45                          
+16/45 [explicit-model-settings]
+17/45                          
+18/45 [tier-1]                 
+19/45                          
+20/45 [tier-2-package]         
+21/45                          
+22/45 [captured-value-contrast]
+23/45                          
+24/45 [tier-3]                 
+25/45                          
+26/45 [tier-3-declare]         
+27/45                          
+28/45 [tier-3-repair]          
+29/45                          
+30/45 [random-strategy]        
+31/45                          
+32/45 [random-unseeded]        
+33/45                          
+34/45 [random-seeded]          
+35/45                          
+36/45 [random-workers]         
+37/45                          
+38/45 [caller-rng]             
+39/45                          
+40/45 [hidden-mutable-state]   
+41/45                          
+42/45 [unnamed-chunk-1]        
+43/45                          
+44/45 [cleanup]                
+45/45                          
+output file: reproducibility.knit.md
+
+[19/28] research-to-production.qmd
+
+
+processing file: research-to-production.qmd
+1/7                  
+2/7 [setup]          
+3/7                  
+4/7 [unnamed-chunk-1]
+5/7                  
+6/7 [unnamed-chunk-2]
+7/7                  
+output file: research-to-production.knit.md
+
+[20/28] research-workflow.qmd
+
+
+processing file: research-workflow.qmd
+1/17                   
+2/17 [setup]           
+3/17                   
+4/17 [unnamed-chunk-1] 
+5/17                   
+6/17 [prerequisites]   
+7/17                   
+8/17 [snapshot]        
+9/17                   
+10/17 [version-1]       
+11/17                   
+12/17 [version-2]       
+13/17                   
+14/17 [compare-versions]
+15/17                   
+16/17 [cleanup]         
+17/17                   
+output file: research-workflow.knit.md
+
+[21/28] risk-and-cost.qmd
+
+
+processing file: risk-and-cost.qmd
+1/25                           
+2/25 [setup]                   
+3/25                           
+4/25 [prerequisites]           
+5/25                           
+6/25 [policy]                  
+7/25                           
+8/25 [describe]                
+9/25                           
+10/25 [demo-strategy]           
+11/25                           
+12/25 [data]                    
+13/25                           
+14/25 [run-helper]              
+15/25                           
+16/25 [risk-ab]                 
+17/25                           
+18/25 [cost-ab]                 
+19/25                           
+20/25 [quoted-spread-arithmetic]
+21/25                           
+22/25 [identity]                
+23/25                           
+24/25 [cleanup]                 
+25/25                           
+output file: risk-and-cost.knit.md
+
+[22/28] selection-integrity.qmd
+
+
+processing file: selection-integrity.qmd
+1/31                              
+2/31 [setup]                      
+3/31                              
+4/31 [prerequisites]              
+5/31                              
+6/31 [rotating-return-panel]      
+7/31                              
+8/31 [pbo-contrast]               
+9/31                              
+10/31 [pbo-cases]                  
+11/31                              
+12/31 [min-trl-contrast]           
+13/31                              
+14/31 [k-ratio-contrast]           
+15/31                              
+16/31 [dsr-family]                 
+17/31                              
+18/31 [dsr-correlation-map]        
+19/31                              
+20/31 [effective-trial-sensitivity]
+21/31                              
+22/31 [effective-trial-membership] 
+23/31                              
+24/31 [dsr-trial-count-contrast]   
+25/31                              
+26/31 [objective-sweep]            
+27/31                              
+28/31 [objective-filter]           
+29/31                              
+30/31 [objective-filter-output]    
+31/31                              
+output file: selection-integrity.knit.md
+
+[23/28] strategy-authoring-tools.qmd
+
+
+processing file: strategy-authoring-tools.qmd
+1/81                               
+2/81 [setup]                       
+3/81                               
+4/81 [library]                     
+5/81                               
+6/81 [data]                        
+7/81                               
+8/81 [demo-session-axis]           
+9/81                               
+10/81 [snapshot-and-features]       
+11/81                               
+12/81 [top-momentum]                
+13/81                               
+14/81 [study-pulse]                 
+15/81                               
+16/81 [test-top-momentum]           
+17/81                               
+18/81 [pipeline-steps]              
+19/81                               
+20/81 [short-selection-policy]      
+21/81                               
+22/81 [pipeline-target]             
+23/81                               
+24/81 [sizing-check]                
+25/81                               
+26/81 [keep-position]               
+27/81                               
+28/81 [run-top-momentum]            
+29/81                               
+30/81 [missing-decision]            
+31/81                               
+32/81 [trend-momentum]              
+33/81                               
+34/81 [run-trend-momentum]          
+35/81                               
+36/81 [warmup-with-holdings]        
+37/81                               
+38/81 [weekly-trend-momentum]       
+39/81                               
+40/81 [test-weekly]                 
+41/81                               
+42/81 [run-weekly]                  
+43/81                               
+44/81 [weekly-fills]                
+45/81                               
+46/81 [weekly-sizing-summary]       
+47/81                               
+48/81 [common-calendar-schedules]   
+49/81                               
+50/81 [common-calendar-boundaries]  
+51/81                               
+52/81 [threshold-file]              
+53/81                               
+54/81 [rules-path]                  
+55/81                               
+56/81 [prepare-private-script]      
+57/81                               
+58/81 [declare-rules]               
+59/81                               
+60/81 [leave-private-script]        
+61/81                               
+62/81 [check-bundled-decision]      
+63/81                               
+64/81 [pattern-fixed-mix]           
+65/81                               
+66/81 [pattern-slots]               
+67/81                               
+68/81 [pattern-leavers]             
+69/81                               
+70/81 [pattern-position-facts-state]
+71/81                               
+72/81 [pattern-book-pulse]          
+73/81                               
+74/81 [pattern-band]                
+75/81                               
+76/81 [pattern-partial]             
+77/81                               
+78/81 [pattern-basis]               
+79/81                               
+80/81 [cleanup]                     
+81/81                               
+output file: strategy-authoring-tools.knit.md
+
+[24/28] strategy-development.qmd
+
+
+processing file: strategy-development.qmd
+1/35                          
+2/35 [setup]                  
+3/35                          
+4/35 [library]                
+5/35                          
+6/35 [unnamed-chunk-1]        
+7/35                          
+8/35 [hold-example]           
+9/35                          
+10/35 [flat-strategy]          
+11/35                          
+12/35 [buy-if-up]              
+13/35                          
+14/35 [buy-if-up-param]        
+15/35                          
+16/35 [data]                   
+17/35                          
+18/35 [return-strategy]        
+19/35                          
+20/35 [return-strategy-helpers]
+21/35                          
+22/35 [helpers-agree]          
+23/35                          
+24/35 [experiment]             
+25/35                          
+26/35 [run-one]                
+27/35                          
+28/35 [trades]                 
+29/35                          
+30/35 [fills-diagnostic]       
+31/35                          
+32/35 [incomplete-target]      
+33/35                          
+34/35 [cleanup]                
+35/35                          
+output file: strategy-development.knit.md
+
+[25/28] survivorship-bias.qmd
+
+
+processing file: survivorship-bias.qmd
+1/75                                 
+2/75 [setup]                         
+3/75                                 
+4/75 [prerequisites]                 
+5/75                                 
+6/75 [prices]                        
+7/75                                 
+8/75 [fig-prices]                    
+9/75                                 
+10/75 [arithmetic]                    
+11/75                                 
+12/75 [bars-from]                     
+13/75                                 
+14/75 [calendar-table]                
+15/75                                 
+16/75 [sessions]                      
+17/75                                 
+18/75 [bars-input]                    
+19/75                                 
+20/75 [membership-lists]              
+21/75                                 
+22/75 [membership-facts]              
+23/75                                 
+24/75 [facts]                         
+25/75                                 
+26/75 [knowledge-resolve]             
+27/75                                 
+28/75 [knowledge-history]             
+29/75                                 
+30/75 [knowledge-counterfactual-setup]
+31/75                                 
+32/75 [knowledge-counterfactual]      
+33/75                                 
+34/75 [strategy]                      
+35/75                                 
+36/75 [runs]                          
+37/75                                 
+38/75 [experiment]                    
+39/75                                 
+40/75 [plan]                          
+41/75                                 
+42/75 [runs-execute]                  
+43/75                                 
+44/75 [fills]                         
+45/75                                 
+46/75 [fills-to-equity]               
+47/75                                 
+48/75 [comparison]                    
+49/75                                 
+50/75 [compare-runs]                  
+51/75                                 
+52/75 [fig-comparison]                
+53/75                                 
+54/75 [availability]                  
+55/75                                 
+56/75 [fig-timeline]                  
+57/75                                 
+58/75 [frozen-result]                 
+59/75                                 
+60/75 [valuation-summary]             
+61/75                                 
+62/75 [lifetime-fact]                 
+63/75                                 
+64/75 [terminal-runs]                 
+65/75                                 
+66/75 [terminal-print]                
+67/75                                 
+68/75 [trim-run]                      
+69/75                                 
+70/75 [reopen]                        
+71/75                                 
+72/75 [shared-delisting]              
+73/75                                 
+74/75 [cleanup]                       
+75/75                                 
+output file: survivorship-bias.knit.md
+
+[26/28] sweeps.qmd
+
+
+processing file: sweeps.qmd
+1/49                                        
+2/49 [setup]                                
+3/49                                        
+4/49 [prerequisites]                        
+5/49                                        
+6/49 [store]                                
+7/49                                        
+8/49 [experiment-setup]                     
+9/49                                        
+10/49 [unnamed-chunk-1]                      
+11/49                                        
+12/49 [grids]                                
+13/49                                        
+14/49 [unnamed-chunk-2]                      
+15/49                                        
+16/49 [unnamed-chunk-3]                      
+17/49                                        
+18/49 [precompute]                           
+19/49                                        
+20/49 [run-scalar-sweep]                     
+21/49                                        
+22/49 [retain-candidate-returns]             
+23/49                                        
+24/49 [retained-returns-for-external-metrics]
+25/49                                        
+26/49 [retained-returns-wide]                
+27/49                                        
+28/49 [save-and-reopen-sweep]                
+29/49                                        
+30/49 [reopened-retained-returns]            
+31/49                                        
+32/49 [sweep-spot-fifo-shape]                
+33/49                                        
+34/49 [failed-rows]                          
+35/49                                        
+36/49 [inspect-candidates]                   
+37/49                                        
+38/49 [promote-selected]                     
+39/49                                        
+40/49 [reopen]                               
+41/49                                        
+42/49 [recover-provenance]                   
+43/49                                        
+44/49 [promoted-equity-plot]                 
+45/49                                        
+46/49 [unnamed-chunk-4]                      
+47/49                                        
+48/49 [cleanup]                              
+49/49                                        
+output file: sweeps.knit.md
+
+[27/28] ttr-indicators.qmd
+
+
+processing file: ttr-indicators.qmd
+1/31                             
+2/31 [setup]                     
+3/31                             
+4/31 [packages]                  
+5/31                             
+6/31 [demo-bars]                 
+7/31                             
+8/31 [unnamed-chunk-1]           
+9/31                             
+10/31 [inspect-provider-threshold]
+11/31                             
+12/31 [explicit-close-window]     
+13/31                             
+14/31 [ttr-backed-indicators]     
+15/31                             
+16/31 [native-rsi-contract]       
+17/31                             
+18/31 [ttr-output-examples]       
+19/31                             
+20/31 [ttr-output-bundle]         
+21/31                             
+22/31 [ttr-output-bundle-filter]  
+23/31                             
+24/31 [ttr-output-bundle-naming]  
+25/31                             
+26/31 [ttr-warmup-rules]          
+27/31                             
+28/31 [ttr-pulse-snapshot]        
+29/31                             
+30/31 [unsupported-ttr]           
+31/31                             
+output file: ttr-indicators.knit.md
+
+[28/28] walk-forward.qmd
+
+
+processing file: walk-forward.qmd
+1/25                   
+2/25 [setup]           
+3/25                   
+4/25 [prerequisites]   
+5/25                   
+6/25 [data]            
+7/25                   
+8/25 [experiment]      
+9/25                   
+10/25 [folds]           
+11/25                   
+12/25 [fold-timeline]   
+13/25                   
+14/25 [grid]            
+15/25                   
+16/25 [walk-forward]    
+17/25                   
+18/25 [degradation]     
+19/25                   
+20/25 [candidate]       
+21/25                   
+22/25 [promotion-sketch]
+23/25                   
+24/25 [cleanup]         
+25/25                   
+output file: walk-forward.knit.md
+
+
+Output created: ..\..\parts-tmp\RtmpYzCiWm\pkgdown-quarto-110f066025c36\walk-forward.html
+
+Writing `articles/causal-history.html`
+Writing `articles/corporate-action-adapter-authoring.html`
+Writing `articles/corporate-action-cash.html`
+Writing `articles/custom-indicators.html`
+Writing `articles/data-input-and-snapshots.html`
+Writing `articles/execution-semantics.html`
+Writing `articles/experiment-store.html`
+Writing `articles/indicators.html`
+Writing `articles/leakage.html`
+Writing `articles/metric-contexts-and-conventions.html`
+Writing `articles/metrics-and-accounting.html`
+Writing `articles/minimum-variance.html`
+Writing `articles/missing-data-and-sessions.html`
+Writing `articles/point-in-time-inputs.html`
+Writing `articles/quickstart.html`
+Writing `articles/reproducibility.html`
+Writing `articles/research-to-production.html`
+Writing `articles/research-workflow.html`
+Writing `articles/risk-and-cost.html`
+Writing `articles/selection-integrity.html`
+Writing `articles/strategy-authoring-tools.html`
+Writing `articles/strategy-development.html`
+Writing `articles/survivorship-bias.html`
+Writing `articles/sweeps.html`
+Writing `articles/ttr-indicators.html`
+Writing `articles/walk-forward.html`
+Writing `articles/who-ledgr-is-for.html`
+Writing `articles/why-r.html`
+Copying articles/causal-history_files/libs/clipboard/clipboard.min.js
+Copying articles/causal-history_files/libs/quarto-html/light-border.css
+Copying articles/causal-history_files/libs/quarto-html/popper.min.js
+Copying articles/causal-history_files/libs/quarto-html/tippy.css
+Copying articles/causal-history_files/libs/quarto-html/tippy.umd.min.js
+Copying
+articles/corporate-action-adapter-authoring_files/libs/clipboard/clipboard.min.js
+Copying
+articles/corporate-action-adapter-authoring_files/libs/quarto-html/light-border.css
+Copying
+articles/corporate-action-adapter-authoring_files/libs/quarto-html/popper.min.js
+Copying
+articles/corporate-action-adapter-authoring_files/libs/quarto-html/tippy.css
+Copying
+articles/corporate-action-adapter-authoring_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/corporate-action-cash_files/libs/clipboard/clipboard.min.js
+Copying articles/corporate-action-cash_files/libs/quarto-html/light-border.css
+Copying articles/corporate-action-cash_files/libs/quarto-html/popper.min.js
+Copying articles/corporate-action-cash_files/libs/quarto-html/tippy.css
+Copying articles/corporate-action-cash_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/custom-indicators_files/libs/clipboard/clipboard.min.js
+Copying articles/custom-indicators_files/libs/quarto-html/light-border.css
+Copying articles/custom-indicators_files/libs/quarto-html/popper.min.js
+Copying articles/custom-indicators_files/libs/quarto-html/tippy.css
+Copying articles/custom-indicators_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/data-input-and-snapshots_files/libs/clipboard/clipboard.min.js
+Copying
+articles/data-input-and-snapshots_files/libs/quarto-html/light-border.css
+Copying articles/data-input-and-snapshots_files/libs/quarto-html/popper.min.js
+Copying articles/data-input-and-snapshots_files/libs/quarto-html/tippy.css
+Copying
+articles/data-input-and-snapshots_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/execution-semantics_files/libs/clipboard/clipboard.min.js
+Copying articles/execution-semantics_files/libs/quarto-diagram/mermaid-init.js
+Copying articles/execution-semantics_files/libs/quarto-diagram/mermaid.css
+Copying articles/execution-semantics_files/libs/quarto-diagram/mermaid.min.js
+Copying articles/execution-semantics_files/libs/quarto-html/light-border.css
+Copying articles/execution-semantics_files/libs/quarto-html/popper.min.js
+Copying articles/execution-semantics_files/libs/quarto-html/tippy.css
+Copying articles/execution-semantics_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/experiment-store_files/libs/clipboard/clipboard.min.js
+Copying articles/experiment-store_files/libs/quarto-html/light-border.css
+Copying articles/experiment-store_files/libs/quarto-html/popper.min.js
+Copying articles/experiment-store_files/libs/quarto-html/tippy.css
+Copying articles/experiment-store_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/indicators_files/libs/clipboard/clipboard.min.js
+Copying articles/indicators_files/libs/quarto-diagram/mermaid-init.js
+Copying articles/indicators_files/libs/quarto-diagram/mermaid.css
+Copying articles/indicators_files/libs/quarto-diagram/mermaid.min.js
+Copying articles/indicators_files/libs/quarto-html/light-border.css
+Copying articles/indicators_files/libs/quarto-html/popper.min.js
+Copying articles/indicators_files/libs/quarto-html/tippy.css
+Copying articles/indicators_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/leakage_files/libs/clipboard/clipboard.min.js
+Copying articles/leakage_files/libs/quarto-diagram/mermaid-init.js
+Copying articles/leakage_files/libs/quarto-diagram/mermaid.css
+Copying articles/leakage_files/libs/quarto-diagram/mermaid.min.js
+Copying articles/leakage_files/libs/quarto-html/light-border.css
+Copying articles/leakage_files/libs/quarto-html/popper.min.js
+Copying articles/leakage_files/libs/quarto-html/tippy.css
+Copying articles/leakage_files/libs/quarto-html/tippy.umd.min.js
+Copying
+articles/metric-contexts-and-conventions_files/libs/clipboard/clipboard.min.js
+Copying
+articles/metric-contexts-and-conventions_files/libs/quarto-html/light-border.css
+Copying
+articles/metric-contexts-and-conventions_files/libs/quarto-html/popper.min.js
+Copying
+articles/metric-contexts-and-conventions_files/libs/quarto-html/tippy.css
+Copying
+articles/metric-contexts-and-conventions_files/libs/quarto-html/tippy.umd.min.js
+Copying
+articles/metrics-and-accounting_files/figure-html/equity-curve-plot-1.png
+Copying articles/metrics-and-accounting_files/libs/clipboard/clipboard.min.js
+Copying
+articles/metrics-and-accounting_files/libs/quarto-diagram/mermaid-init.js
+Copying articles/metrics-and-accounting_files/libs/quarto-diagram/mermaid.css
+Copying
+articles/metrics-and-accounting_files/libs/quarto-diagram/mermaid.min.js
+Copying articles/metrics-and-accounting_files/libs/quarto-html/light-border.css
+Copying articles/metrics-and-accounting_files/libs/quarto-html/popper.min.js
+Copying articles/metrics-and-accounting_files/libs/quarto-html/tippy.css
+Copying articles/metrics-and-accounting_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/minimum-variance_files/libs/clipboard/clipboard.min.js
+Copying articles/minimum-variance_files/libs/quarto-html/light-border.css
+Copying articles/minimum-variance_files/libs/quarto-html/popper.min.js
+Copying articles/minimum-variance_files/libs/quarto-html/tippy.css
+Copying articles/minimum-variance_files/libs/quarto-html/tippy.umd.min.js
+Copying
+articles/missing-data-and-sessions_files/libs/clipboard/clipboard.min.js
+Copying
+articles/missing-data-and-sessions_files/libs/quarto-html/light-border.css
+Copying articles/missing-data-and-sessions_files/libs/quarto-html/popper.min.js
+Copying articles/missing-data-and-sessions_files/libs/quarto-html/tippy.css
+Copying
+articles/missing-data-and-sessions_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/point-in-time-inputs_files/libs/clipboard/clipboard.min.js
+Copying articles/point-in-time-inputs_files/libs/quarto-diagram/mermaid-init.js
+Copying articles/point-in-time-inputs_files/libs/quarto-diagram/mermaid.css
+Copying articles/point-in-time-inputs_files/libs/quarto-diagram/mermaid.min.js
+Copying articles/point-in-time-inputs_files/libs/quarto-html/light-border.css
+Copying articles/point-in-time-inputs_files/libs/quarto-html/popper.min.js
+Copying articles/point-in-time-inputs_files/libs/quarto-html/tippy.css
+Copying articles/point-in-time-inputs_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/quickstart_files/libs/clipboard/clipboard.min.js
+Copying articles/quickstart_files/libs/quarto-html/light-border.css
+Copying articles/quickstart_files/libs/quarto-html/popper.min.js
+Copying articles/quickstart_files/libs/quarto-html/tippy.css
+Copying articles/quickstart_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/reproducibility_files/libs/clipboard/clipboard.min.js
+Copying articles/reproducibility_files/libs/quarto-diagram/mermaid-init.js
+Copying articles/reproducibility_files/libs/quarto-diagram/mermaid.css
+Copying articles/reproducibility_files/libs/quarto-diagram/mermaid.min.js
+Copying articles/reproducibility_files/libs/quarto-html/light-border.css
+Copying articles/reproducibility_files/libs/quarto-html/popper.min.js
+Copying articles/reproducibility_files/libs/quarto-html/tippy.css
+Copying articles/reproducibility_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/research-to-production_files/libs/clipboard/clipboard.min.js
+Copying
+articles/research-to-production_files/libs/quarto-diagram/mermaid-init.js
+Copying articles/research-to-production_files/libs/quarto-diagram/mermaid.css
+Copying
+articles/research-to-production_files/libs/quarto-diagram/mermaid.min.js
+Copying articles/research-to-production_files/libs/quarto-html/light-border.css
+Copying articles/research-to-production_files/libs/quarto-html/popper.min.js
+Copying articles/research-to-production_files/libs/quarto-html/tippy.css
+Copying articles/research-to-production_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/research-workflow_files/libs/clipboard/clipboard.min.js
+Copying articles/research-workflow_files/libs/quarto-diagram/mermaid-init.js
+Copying articles/research-workflow_files/libs/quarto-diagram/mermaid.css
+Copying articles/research-workflow_files/libs/quarto-diagram/mermaid.min.js
+Copying articles/research-workflow_files/libs/quarto-html/light-border.css
+Copying articles/research-workflow_files/libs/quarto-html/popper.min.js
+Copying articles/research-workflow_files/libs/quarto-html/tippy.css
+Copying articles/research-workflow_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/risk-and-cost_files/libs/clipboard/clipboard.min.js
+Copying articles/risk-and-cost_files/libs/quarto-html/light-border.css
+Copying articles/risk-and-cost_files/libs/quarto-html/popper.min.js
+Copying articles/risk-and-cost_files/libs/quarto-html/tippy.css
+Copying articles/risk-and-cost_files/libs/quarto-html/tippy.umd.min.js
+Copying
+articles/selection-integrity_files/figure-html/dsr-correlation-map-1.png
+Copying articles/selection-integrity_files/libs/clipboard/clipboard.min.js
+Copying articles/selection-integrity_files/libs/quarto-html/light-border.css
+Copying articles/selection-integrity_files/libs/quarto-html/popper.min.js
+Copying articles/selection-integrity_files/libs/quarto-html/tippy.css
+Copying articles/selection-integrity_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/strategy-authoring-tools_files/libs/clipboard/clipboard.min.js
+Copying
+articles/strategy-authoring-tools_files/libs/quarto-html/light-border.css
+Copying articles/strategy-authoring-tools_files/libs/quarto-html/popper.min.js
+Copying articles/strategy-authoring-tools_files/libs/quarto-html/tippy.css
+Copying
+articles/strategy-authoring-tools_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/strategy-development_files/libs/clipboard/clipboard.min.js
+Copying articles/strategy-development_files/libs/quarto-diagram/mermaid-init.js
+Copying articles/strategy-development_files/libs/quarto-diagram/mermaid.css
+Copying articles/strategy-development_files/libs/quarto-diagram/mermaid.min.js
+Copying articles/strategy-development_files/libs/quarto-html/light-border.css
+Copying articles/strategy-development_files/libs/quarto-html/popper.min.js
+Copying articles/strategy-development_files/libs/quarto-html/tippy.css
+Copying articles/strategy-development_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/survivorship-bias_files/figure-html/fig-comparison-1.png
+Copying articles/survivorship-bias_files/figure-html/fig-prices-1.png
+Copying articles/survivorship-bias_files/figure-html/fig-timeline-1.png
+Copying articles/survivorship-bias_files/libs/clipboard/clipboard.min.js
+Copying articles/survivorship-bias_files/libs/quarto-html/light-border.css
+Copying articles/survivorship-bias_files/libs/quarto-html/popper.min.js
+Copying articles/survivorship-bias_files/libs/quarto-html/tippy.css
+Copying articles/survivorship-bias_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/sweeps_files/figure-html/promoted-equity-plot-1.png
+Copying articles/sweeps_files/libs/clipboard/clipboard.min.js
+Copying articles/sweeps_files/libs/quarto-diagram/mermaid-init.js
+Copying articles/sweeps_files/libs/quarto-diagram/mermaid.css
+Copying articles/sweeps_files/libs/quarto-diagram/mermaid.min.js
+Copying articles/sweeps_files/libs/quarto-html/light-border.css
+Copying articles/sweeps_files/libs/quarto-html/popper.min.js
+Copying articles/sweeps_files/libs/quarto-html/tippy.css
+Copying articles/sweeps_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/ttr-indicators_files/libs/clipboard/clipboard.min.js
+Copying articles/ttr-indicators_files/libs/quarto-diagram/mermaid-init.js
+Copying articles/ttr-indicators_files/libs/quarto-diagram/mermaid.css
+Copying articles/ttr-indicators_files/libs/quarto-diagram/mermaid.min.js
+Copying articles/ttr-indicators_files/libs/quarto-html/light-border.css
+Copying articles/ttr-indicators_files/libs/quarto-html/popper.min.js
+Copying articles/ttr-indicators_files/libs/quarto-html/tippy.css
+Copying articles/ttr-indicators_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/walk-forward_files/figure-html/fold-timeline-1.png
+Copying articles/walk-forward_files/libs/clipboard/clipboard.min.js
+Copying articles/walk-forward_files/libs/quarto-html/light-border.css
+Copying articles/walk-forward_files/libs/quarto-html/popper.min.js
+Copying articles/walk-forward_files/libs/quarto-html/tippy.css
+Copying articles/walk-forward_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/who-ledgr-is-for_files/libs/clipboard/clipboard.min.js
+Copying articles/who-ledgr-is-for_files/libs/quarto-html/light-border.css
+Copying articles/who-ledgr-is-for_files/libs/quarto-html/popper.min.js
+Copying articles/who-ledgr-is-for_files/libs/quarto-html/tippy.css
+Copying articles/who-ledgr-is-for_files/libs/quarto-html/tippy.umd.min.js
+Copying articles/why-r_files/libs/clipboard/clipboard.min.js
+Copying articles/why-r_files/libs/quarto-html/light-border.css
+Copying articles/why-r_files/libs/quarto-html/popper.min.js
+Copying articles/why-r_files/libs/quarto-html/tippy.css
+Copying articles/why-r_files/libs/quarto-html/tippy.umd.min.js
+PART articles: ok
+[1] "ok"
+── Building news ───────────────────────────────────────────────────────────────
+Writing `news/index.html`
+PART news: ok
+[1] "ok"
+child exit=0
+
+[exited with code 0]

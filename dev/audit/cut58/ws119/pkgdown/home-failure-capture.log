@@ -1,0 +1,32 @@
+ledgr site build
+  R       : 4.6.1 
+  root    : E:\ledgr-tmp\c58\integration\site\ledgr 
+  quarto  : C:/Program Files/RStudio/resources/app/bin/quarto/bin/quarto.exe 
+  pandoc  : C:/Program Files/RStudio/resources/app/bin/quarto/bin/tools 
+  pkgdown : TRUE 
+  quarto R: TRUE 
+  pkgdown v: 2.2.1 (floor 2.2.1 )
+  cleaning: 4 src artifact(s)
+── Installing package ledgr into temporary library ─────────────────────────────
+── Building pkgdown site for package ledgr ─────────────────────────────────────
+Reading from: E:/ledgr-tmp/c58/integration/site/ledgr
+Writing to: E:/ledgr-tmp/c58/integration/site/ledgr/docs
+── Sitrep ──────────────────────────────────────────────────────────────────────
+✔ URLs ok.
+✔ Favicons ok.
+✔ Open graph metadata ok.
+✔ Articles metadata ok.
+✔ Reference metadata ok.
+── Initialising site ───────────────────────────────────────────────────────────
+── Building home ───────────────────────────────────────────────────────────────
+Reading AGENTS.md
+Reading DISCLAIMER.md
+Reading LICENSE.md
+Reading README.md
+FAILED TEXT >>>
+if (!requireNamespace("pak", quietly = TRUE)) install.packages("pak")
+pak::pak("blechturm/ledgr")
+<<< incorrect number of dimensions
+site status=error: incorrect number of dimensions
+
+[exited with code 0]
