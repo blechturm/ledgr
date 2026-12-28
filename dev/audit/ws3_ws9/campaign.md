@@ -1,132 +1,145 @@
 # WS3 and WS9: campaign proposal and implementation sequence
 
-Role: preparation record, 2026-12-28. A proposal for maintainer review. It
-launches nothing, registers no protocol and reserves no identifier. Cell
+Role: preparation record. Revision 2, 2026-12-29: arithmetic reconciled at
+the maintainer's request and the Stage 6 campaign dispositions applied. The
+first version understated the process total (it said roughly 430; its own
+rows summed far higher) and put more than four hours into a three-hour
+sitting. Both are corrected below, with the sums shown.
+
+It launches nothing, registers no protocol and reserves no identifier. Cell
 names refer to the [measurement matrix](measurement_matrix.md); obligation
 numbers to the [register](obligations.md).
 
-**Every duration below is an estimate.** Each names the record it was scaled
-from. None was measured for this purpose. Expect a factor of two either way
-on the synthetic campaigns and more on real data, where no current timing of
-the retained build exists.
+**Every duration is an estimate** scaled from a named record, not measured
+for this purpose. Expect a factor of two on synthetic cells and more on
+private data. The capacity assumed is the maintainer's: **12 to 15 hours of
+uncontended machine time over several sittings**, a reservation and not an
+authorization to run.
 
 ## 1. Host and windows
 
-- Host: i9-12900K, 24 logical processors, 63.7 GiB memory. At the time of
-  writing 28.1 GiB were available with three agents active, and the power
-  plan was Balanced. The shared runner refuses under Balanced.
-- A **timing window** needs: High performance plan, affinity `0xFFFF`
-  inherited from the launching shell, no other R session, Balanced restored
-  afterwards. Background activity is recorded and does not invalidate.
-- A **memory window** (H1, worker envelope) needs the same and the other
-  agents' large runs stopped, because the job counter is job-wide but free
-  memory is not.
-- An **untimed window** (parity, counts, qualification) needs nothing but
-  serial execution and disk.
-- Temporary files and stores go to `E:` (1.2 TB free; `C:` has 107 GB). A
-  full suite writes about 2.5 GB of temp; the real-data gates copy a store
-  per slot.
+- Host: i9-12900K, 24 logical processors, 63.7 GiB memory. During this work
+  about 28 GiB were free with three agents active, and the power plan was
+  Balanced. The shared runner refuses under Balanced.
+- **Timing window:** High performance plan, affinity `0xFFFF` inherited from
+  the launching shell, no other R session; Balanced restored afterwards.
+- **Memory window:** the same, and the other agents' large runs stopped.
+- **No window:** parity, counts, qualification, drafts. Serial, any time.
+- Temporary files and stores on `E:` (1.2 TB free; `C:` has 107 GB).
+  Expected temporary storage: under 5 GB for synthetic campaigns; 20 to 40 GB
+  for the private ones (one store copy per slot, removed after each slot).
+- Historical v0.2.2 arm: both arms use the pinned DuckDB 2.0.0 library
+  ([procedure](tools/install_duckdb_pin.R)) through `R_LIBS`, because v0.2.2
+  has no workaround for the DuckDB 2.0.1 fault. Qualification on the current
+  DuckDB stays separate (campaigns D to K use the host library).
 
-One request covers all timing and memory windows: about nine hours of
-uncontended machine across three sittings (section 3), coordinated with M1
-and WS11b. Untimed work needs no window.
+## 2. Unit times used
 
-## 2. Campaigns
+| Unit | Estimate | From |
+| --- | --- | --- |
+| Process start, library load, host probe per harness slot | 3 s | harness records |
+| Install two arms for one window | 4 min | this work's installs |
+| v0.2.2 cold run, four shapes | 12, 14, 27, 46 s | bench container medians |
+| Release cold run, four shapes | 5, 5, 7, 14 s | same |
+| 100 short books in one process | 62 s v0.2.2, 84 s release | same |
+| 100 one-candidate sweeps | 32 s v0.2.2, 31 s release | same |
+| One candidate at 100 x 756 | 0.43 s release, 2.07 s v0.2.2 | C3 probe |
+| Cut 56 cells, whole process | 12.6 s sweep, 33.8 s walk | readiness run on the baseline |
+| Verified-open protocol, 264 slots | 42 min | Cut 57 calibration |
+| Full-history private run | about 20 s per candidate | Cut 43 run, 23 s |
 
-| # | Campaign | Cells | Processes | Elapsed (estimate) | Peak memory (estimate) | Scaled from |
-| --- | --- | --- | ---: | --- | --- | --- |
-| A | Parity, untimed: dense lane, pin outcomes, private real-data gate, matched economics of every timed cell | P1 to P5 | about 30 | 1 to 3 h once the runners work | 1.5 to 5.5 GiB on the largest private run | Cut 43 run peaks (1,405 MiB after the redesign, 5,532 before); W1 build 70 s (WS11b, preliminary) |
-| B | Matched v0.2.2 timing, shared harness: four shapes; S1 cold and warm; S2; S3 | F1 to F4, S1 to S3: 8 cells | 128 at 8 pairs | 75 to 100 min | under 1 GiB | Bench medians per process: v0.2.2 warm 10, 12, 22, 45 s and 62 s for N100; release 3, 2.5, 3.5, 11 s and 83 s |
-| C | Short-book attribution, release build and v0.2.2: early and late books, fresh store in a warm process, operation ledger, bytes per book | S4 to S7 | about 20 | 30 min | under 1 GiB | C3 probe: about 1.1 s per book with reads |
-| D | Grids, descriptive, synthetic: 10, 100, 1,000 candidates at 1, 2, 4 workers, five repetitions; one matched v0.2.2 cell; Cut 56 recheck; phase profile | G1, G2, G4 | 45 + 16 + 16 + 4 | 75 min + 35 min + 10 min + 15 min | 2 to 4 GiB at four workers (unmeasured) | C3 probe: 0.43 s per candidate at 100 x 756; v0.2.2 2.07 s |
-| E | Grids, real data | G3 | 15 at 10 and 100 candidates | 1 to 3 h; **1,000 candidates on full history is about 4 to 6 h per repetition at one worker** | 5 to 10 GiB at four workers | A scheduled full-history run takes about 23 s (Cut 43); a verified process floors near 1.1 GiB |
-| F | Walk-forward: fresh studies, carry against independent, inspection of an existing study, feature-cell counts | WF1 to WF4, WF7 | about 25 | 45 min synthetic; private `w4_wf` unknown | under 2 GiB synthetic | Cut 56 walk cell |
-| G | Reads and inspection, cold and repeated | R1 to R7 | about 60 | 60 min | up to 1.5 GiB on the million-row trace | Cut 55 replay: full trace 0.8 to 1.0 s, by-ID pair 0.8 s |
-| H | Snapshot create and verified open against the pre-cut baseline | V1 to V5 | 264 for V1 | 45 min for V1, 30 min for the rest | 0.6 to 1.4 GiB | Cut 57 calibration: 264 slots in 42 min |
-| I | H1 resource record | M1, M2 | 12 | 45 min | job commit about 4.4 GiB at two workers | Staged object 499,764,776 bytes at 11.38% of job commit |
-| J | Worker envelope and transport: start-up, replication, dispatch; payload bytes; reader peak; job size if material; shared against staged at 2, 4, 8 workers | M3 to M8 | about 40 | 2 to 3 h | 8 to 10 GiB at four workers, 16 to 20 GiB at eight | 1.1 GiB floor per verified process plus a 0.5 GB staged copy each |
-| K | Schur fold, three comparisons | M9 | 48 at 8 pairs | 30 min | under 1 GiB | Cut 52 cells |
-| L | PMwR rows, in the bench repository | four rows | 24 for ledgr rows | 15 min if peer timings are reusable, 40 min if the image changes | under 1 GiB | Bench `timing-3`: 65 blocks in 402 min for all peers |
+## 3. Campaigns, with the arithmetic
 
-Total: roughly 430 processes on synthetic inputs and 9 to 14 hours of
-elapsed time, of which about nine hours need a timing or memory window.
+Dispositions are the maintainer's of 2026-12-29.
 
-Three items need a maintainer choice before they can be sized:
+| # | Campaign and disposition | Cells and repetitions | Processes | Elapsed | Window |
+| --- | --- | --- | ---: | ---: | --- |
+| A | Historical parity. Required, subject to the accepted-difference reconciliation. | dense lane, pin outcomes, private gate, economics of every timed cell | about 30 | 60 to 180 min | none |
+| A/A | Calibration of the new protocol | F1 to F4 and S3, 8 pairs, one build on both arms: 5 x 8 x 2 | 80 | 5 x 8 x 2 x (8 + 3) s = 15 min, + 4 install = 19 min | timing |
+| B | Matched v0.2.2. Required. | F1 to F4, S1 cold, S1 warm, S2, S3: 8 cells x 8 pairs x 2 arms | 128 | shapes 8 x 130 s = 17 min; S1 2 x 8 x 146 s = 39 min; S2 8 x 63 s = 8 min; S3 1 min; overhead 128 x 3 s = 6 min; install 4 min: **75 min** | timing |
+| C | Short-book attribution. Investigative. | early and late books, fresh store, ledger, bytes per book, two builds | about 20 | 30 min | none for counts; timing for the clocked part |
+| D | Synthetic grids. Required. | G1: 9 cells x 5 = 45, one repetition 859 s, five 72 min + 2 overhead = 74 min. Matched v0.2.2 at 100 candidates: 16 slots x 250 s / 2 = 33 min + 4. G2: 32 slots, 8 x 2 x 46 s = 12 min + 4. G4: 4 processes, 8 min | 97 | **135 min** | timing |
+| E | Real-data grids. Required at 10 and 100; 1,000 bounded to five years, after calibration. | 10 candidates at 1, 2, 4 workers x 5: 15 processes, 33 min. 100 candidates x 2 repetitions: 6 processes, 120 min. 1,000 on five years x 1: 3 processes, about 106 min if cost is linear in sessions | 24 | **260 min** | timing, private data |
+| F | Walk-forward. Required on integrated behaviour. | WF1 to WF4, WF7, WF8 | about 25 | 45 min | timing |
+| G | Inspection and retrieval. Required on retained readers. | R1 to R7 | about 60 | 60 min | timing |
+| H | Snapshot creation and verified opening. Required. | V1 264 slots 42 min + 4; V2 to V5 about 40 processes 30 min | 304 | **76 min** | timing, private data |
+| I | H1 resource evidence. Required, per-attempt approval. | 12 processes | 12 | 45 min | memory |
+| J | Worker envelope and transport. Required where applicable. | M3, M4, M7, M8 at 1, 2, 4 workers; staged against shared at 2 and 4 | about 40 | 110 min; eight workers, if admitted, + 40 | memory |
+| K | Schur fold. Required. | handwritten rule, two builds: 2 cells x 8 x 2 = 32; composed rule on the retained build: 2 x 5 = 10 | 42 | 42 x 11 s = 8 min + 4 = **12 min** | timing |
+| L | PMwR. Required record, no threshold. | four rows, in the bench repository | 24 | 15 to 40 min | bench container |
 
-1. **E at 1,000 candidates.** A full-history grid of 1,000 is a day of
-   machine for five repetitions. A window or universe bound, or a single
-   repetition, would keep it under three hours.
-2. **J at eight workers.** Eight processes at 24 DuckDB threads each ask for
-   192 threads on 24 logical processors, and 16 to 20 GiB. It fits the host
-   only in a memory window. "Where the workload and host permit a meaningful
-   comparison" may mean it does not.
-3. **J shared-memory arm.** It needs the shared-memory package in a
-   dedicated library. No dependency is authorized; say whether a private dev
-   library counts.
+**Totals.** Processes: 30 + 80 + 128 + 20 + 97 + 24 + 25 + 60 + 304 + 12 +
+40 + 42 = **862** in this repository (552 of them harness slots: 80 + 128 +
+48 + 264 + 32), plus 24 in the bench. Each harness window installs its two
+arms once; six windows, twelve installs, 24 minutes, already counted.
 
-## 3. Order
+Exclusive machine time: 19 + 75 + 135 + 260 + 45 + 60 + 76 + 45 + 110 + 12 =
+**837 minutes, 14.0 hours**, plus 30 for the clocked part of C and 40 if the
+eight-worker arm runs. That is at the top of the 12 to 15 hour reservation.
+What to drop first, in order: the second repetition of E at 100 candidates
+(60 min), the eight-worker arm (40 min), the matched v0.2.2 grid cell
+(37 min). Without them: 12.0 hours.
 
-Run parity before clocks, cheap before expensive, synthetic before private.
+## 4. Sittings
 
-| Step | What | Window | Depends on | Safe stopping point |
-| --- | --- | --- | --- | --- |
-| 1 | Probe each existing runner on the current baseline, untimed: Cut 28, 52, 56 and 57 workloads; dense check; pin candidate runner; private worker | none | nothing | after each runner |
-| 2 | A/A record of the new protocol on the baseline | timing, 20 min | step 1 | - |
-| 3 | C, then the operation ledger with M1's internals counted | none | step 1 | after each build |
-| 4 | Campaign A on the baseline, as a rehearsal of the difference list | none | row 1 disposition; adapter finding from WS11b | per workload |
-| 5 | **Sitting 1** (about 3 h): B, K, D synthetic | timing | step 2; M1 and WS11b integrated | between campaigns; the harness keeps every slot that ran |
-| 6 | **Sitting 2** (about 3 h): H, G, F synthetic | timing | disposable W1 for the private cells | between campaigns |
-| 7 | **Sitting 3** (about 3 h): I, J | memory | H1 registration and decision | between trials; an interrupted H1 attempt stays on record as invalid |
-| 8 | E and the private parts of F | timing | choice 1 above | per grid size |
-| 9 | Frozen build: rerun only the cells whose files changed since the retained build; L; lake rebuild once | timing | freeze | - |
+| Sitting | Content | Minutes | Needs |
+| --- | --- | ---: | --- |
+| 1 | A/A 19, B 75, K 12, D grids 74 + Cut 56 recheck 16 | **196** (3.3 h) | timing window; both correctness repairs integrated; DuckDB 2.0.0 for B |
+| 2 | D matched cell 37 + profile 8, H 76, G 60 | **181** (3.0 h) | timing window; disposable private stores for H |
+| 3 | F 45, I 45, J 110 | **200** (3.3 h); + 40 with eight workers | memory window; H1 registration and approval |
+| 4 | E 260 | **260** (4.3 h) | timing window; private data; bounded-grid calibration done first |
+
+Order inside a sitting: cheapest first, so an interruption loses the least.
+Safe stopping points: between campaigns always; inside a harness window the
+record keeps every executed and unrun slot and the attempt is invalid, on
+record, and needs a disposition before a second attempt under its label;
+untimed steps are idempotent; walk-forward cells use a fresh store per
+repetition and are never retried on a store that holds the session.
 
 Shared preparation: one sealed store per geometry per arm serves B, C, D and
-G. One disposable W1 per format serves A, E, H and I. One installed pair of
-libraries serves every untimed step; the harness reinstalls per window on
-its own.
+G. One disposable private store per format serves A, E, H and I.
 
-Interruption: the harness writes every executed and unrun slot, so a stopped
-window is an invalid attempt that remains on record and needs a disposition
-before a second attempt under the same label. Untimed steps are idempotent.
-Walk-forward cells use a fresh store per repetition; never retry on a store
-that already holds the session.
+Before any sitting, with no window: runner ports, the protocol draft, the
+economic-work check (a zero-fill arm on a trading workload fails the cell; a
+deliberately inactive control is exempt), campaign A's rehearsal, and the
+calibration of E on its 10-candidate cell.
 
-## 4. Necessary, conditional, optional
+## 5. Conditions and bounds
 
-| Class | Items |
-| --- | --- |
-| Necessary for the release record | A (as disposed), B, D, F fresh studies, G on the retained readers, H, I, K, L; E at 10 and 100 |
-| Conditional | J job-size comparison (only if dispatch is material); J shared-memory arm (trigger already fired, form to be decided); V4 driver; E at 1,000; H110 |
-| Investigation, reported without a gate | C, G4, WF7, R7, M7, M8, V5 |
-| Optional | F5 control; more repetitions of anything under 30 ms |
+- **E at 1,000 candidates** uses five years of the representative private
+  workload, stated as such in every record; never presented as full history.
+  If the 10 and 100 candidate cells show five years is still disproportionate,
+  return a smaller interval, universe or repetition design before running.
+- **Shared-memory arm of J** uses the shared-memory package in an isolated
+  private development library. Measurement only: no dependency, default,
+  backend, support or threshold change.
+- **Eight workers** only after two and four establish feasibility, and only
+  with free memory and a margin established first, process and engine thread
+  counts recorded, and default-thread behaviour kept apart from a
+  deliberately bounded-thread run. Eight unconstrained instances would ask
+  for about 192 threads on 24 processors. If no meaningful or safe comparison
+  exists, record that and stop.
+- **Rerun rules** are in the [matrix, section 5](measurement_matrix.md#5-reuse-and-invalidation).
+  A record on the current baseline is preparation; the retained product gets
+  the definitive record; the frozen build reruns only cells whose files changed.
 
-## 5. Proposed implementation sequence (unnumbered)
-
-Smallest sensible pieces. Each is evidence and scripts only unless it says
-otherwise. None is registered.
+## 6. Implementation sequence (unnumbered)
 
 | Piece | Content | Can start | Needs |
 | --- | --- | --- | --- |
-| a. Runner probes | Step 1 above; a short table of which existing workloads still run, with the smallest port for each | now | nothing |
-| b. Dispositions | Row 1 (dense oracle), the short-run comparison environment, the peer-text disagreement, the session-input wording | now | the maintainer |
-| c. Integrated protocol | One new protocol folder under `dev/bench/timing/protocols/` for campaign B, with the Cut 28 strategy bodies and work string and a zero-fill refusal; its sidecar for peak working set; an A/A record | now for the draft; the record needs a timing window | a |
-| d. Short-book profile | Campaign C: companion scripts beside the protocol, built from the C3 probe; early and late books, fresh store, bytes per book; interruption checks on both sides of each commit for the two M1 targets | now on the baseline, repeated on the retained build | c |
-| e. Parity ports | Dense lane repair, pin runner port, private worker port, accepted-differences file per cut since Cut 28 | after b | WS11b's adapter finding; M1 integration for the final list |
-| f. Grid and walk-forward records | Campaigns D and F as descriptive five-process records with a phase-profile companion | protocol draft now; records after M1 and WS11b integrate | c; Cuts 61 and 62 for WF5, WF6, WF8 |
-| g. Read and snapshot records | Campaigns G and H | G after WS11b's reader dispositions; H after a disposable W1 exists | WS11b |
-| h. Resource record | Campaigns I and J: an H1 registration for the retained build; the worker-envelope cells; the feasibility comparison in the form the maintainer chooses | registration draft now | a memory window; maintainer decision per H1 attempt |
-| i. Findings and dispositions | One review record: each material miss with cause, user impact and either a proposed smallest change or a recorded decision to keep the code | after c to h | rule 16 |
-| j. Frozen-build pass | Step 9; PMwR rows; the WS13 entry (owner, invalidation set, rerun or justified reuse) | after the freeze | Cut 64 landed; lake rebuilt |
+| a. Runner ports | From the [readiness report](parity_readiness.md): a new protocol folder carrying the Cut 28 strategy bodies and work string without its pre-switch source pin; a refreshed result digest for the Cut 56 sweep cell; the private input registry re-sealed | now | nothing |
+| b. Integrated protocol and A/A | One protocol folder, its sidecar for peak working set, the economic-work check | draft now; record in sitting 1 | a |
+| c. Short-book profile | Campaign C beside the protocol, built from the C3 probe; transactions and checkpoints timed alone; interruption on both sides of each commit | now on the baseline | b |
+| d. Parity | Dense lane repair, pin runner port, private worker port, accepted differences by cut | now for the ports | WS11b's adapter finding; M1 integration for the final list |
+| e. Grid, walk-forward, read and snapshot records | Campaigns D, F, G, H | drafts now | M1 and WS11b integrated; both correctness repairs |
+| f. Resource record | Campaigns I and J; the H1 registration | registration draft now | memory window; approval per attempt |
+| g. Findings and dispositions | Each material miss with cause, impact and either a smallest change or a recorded decision to keep the code | after b to f | rule 16 |
+| h. Frozen-build pass | Reruns under the invalidation rules, PMwR rows, the WS13 entry | after the freeze | Cut 64 landed; lake rebuilt once |
 
-By dependency:
-
-- **Before M1 and WS11b close:** a, b, the drafts of c, d, f and h, and
-  rehearsals on the current baseline. All labelled baseline, none
-  authoritative.
-- **Needs their integration:** the records of c to h. Cuts 61 and 62 change
-  walk-forward retry, reopen and admission paths; WS11b may change readers.
-- **Needs the product freeze:** j. Cut 64 changes the stored format, so every
-  persisted measurement before it is preparation.
-- **Belongs to WS13:** certifying the candidate against the records,
-  validating the PMwR record without running timings, the release rehearsal.
-  This work hands WS13 the records and their invalidation sets.
+- **Before M1 and WS11b close:** a, the drafts of b to f, rehearsals on the
+  current baseline. All labelled preparation.
+- **Needs their integration and both correctness repairs:** the records of
+  b to f.
+- **Needs the freeze:** h.
+- **WS13's:** certifying the candidate against the records, validating the
+  PMwR record without running timings, the rehearsal.

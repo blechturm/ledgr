@@ -11,7 +11,55 @@ Nothing here changes production code, tests, contracts, plans, tickets, the
 timing harness, a threshold, or another repository. No authoritative
 measurement was run.
 
-## Assessment
+## Update, 2026-12-29: after the maintainer's decisions
+
+The maintainer reviewed the package at `2d5efd48`, decided Stage 6 of C3,
+assigned both correctness defects to this work and accepted the campaign in
+principle. Since then, on this branch:
+
+| Added | What it holds |
+| --- | --- |
+| [Stage 6 decisions](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_maintainer_decisions.md) | Q1 to Q6, Q8, Q9 accepted; Q7 sent to a focused review |
+| [Focused Type 2 review](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_seed_v2_review.md), its [probe](../../spikes/persisted_data_placement/review_3_5/probe_findings.md), and my [dispositions](../../../inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_seed_v2_review_dispositions.md) | Section 3.5: REVISE_SEED, all findings accepted and reproduced; the seed's Section 3.5 replaced and Section 5a added |
+| [Investigation A](correctness_a_membership.md) | Membership precedence and committed decision evidence: nine fixtures, tie semantics, three ways to bind the record to the strategy's axis, seven decisions |
+| [Investigation B](correctness_b_shared_settings.md) | Shared DuckDB settings: 17 surfaces under 8 settings on DuckDB 2.0.0 and 2.0.1, a session-pin control that removes all 28 differences, five decisions |
+| [Parity and runner readiness](parity_readiness.md) | Which existing workloads still run (executed), the anchors' reproduction rule, the proposed baseline corrections |
+| [Campaign, revision 2](campaign.md) | Arithmetic reconciled: 862 processes, 14.0 hours of exclusive time, four sittings |
+| [PMwR amendment draft](pmwr_amendment_draft.md) | Revision 35 against the qualified bench method |
+| [WS13 handoff](ws13_handoff.md) | Terminal fixture (replacement fields verified), minimal dependencies, lint, evidence inconsistencies |
+
+**Where C3 stands.** Stages 1 to 6 done, plus the focused round. Synthesis
+has **not** started, because one decision is open: ledgr itself adds Roaring
+to an instance-wide DuckDB setting on every store open (the contracted Cut
+42 safeguard), which contradicts "never alter a caller's settings".
+
+**New since the first report, both escalated when found.** A caller's
+setting changed between two of ledgr's statements returns another run's
+equity rows under the requested run ID (inside one transaction). A caller's
+`nocase` setting flips a correctly recorded membership run's decoded record
+to the other instrument at read time.
+
+**How to read every number on this branch.** Five kinds of evidence, never
+mixed:
+
+| Kind | Where | Use |
+| --- | --- | --- |
+| 1. Historical | The two evidence inventories; records before Cut 28, 43, 54 to 57 or 58 | Context only |
+| 2. Current baseline | Every probe here: product `4bbd890d`, equal to release `4168ab82`, one process per cell, shared host | Leads and reproductions. No timing here supports a decision |
+| 3. Accepted, not yet in the product | M1 Cuts 59 to 62 (61 and 62 registered, in implementation), reserved 63 to 65; WS11b Cuts 66 to 68 accepted at `84b542ec`; revision 66 | Changes what must be measured, and which scripts need porting |
+| 4. To repeat after integration | Listed in the [matrix, section 6](measurement_matrix.md#6-current-baseline-observations-and-what-must-be-revalidated) | Recount and remeasure on the retained product |
+| 5. Definitive | Nothing yet | The retained product, then the frozen build |
+
+**Evidence kept.** All raw probe observations stay in the repository as text:
+45 CSV files, 2.93 MiB, of which four per-call ledgers are 2.7 MiB. Lossless
+gzip would bring those four to 0.28 MiB and `collate.R` reads compressed
+files unchanged. Recommendation: keep text while the work is under review,
+compress those four if the branch is proposed for integration. No private
+market data, credentials or private adapter code is on the branch. The
+reproduction entry points no longer contain machine-specific paths; the
+portable checkers reproduced the recorded files.
+
+## Assessment (first report, 2026-12-28)
 
 1. **The release is not ready to be measured, and that is expected.** The
    retained product does not exist yet: M1 has two closed cuts off the release
@@ -127,6 +175,28 @@ None is proposed for v0.3.0 by this work. Each needs the matched record first.
 | The maintainer | The dispositions listed below; a machine window; each H1 attempt |
 
 ## Decisions asked of the maintainer
+
+**Open as of 2026-12-29** (the list below it is the first report's; items 2
+to 8 there were decided on 2026-12-29):
+
+1. **The Roaring setting** (blocks C3 synthesis): name it the one explicit
+   exception to "never alter a caller's settings", tied to its retirement
+   trigger, or require it replaced before the freeze.
+2. **Investigation A**, seven decisions: tie semantics; attribution for
+   equivalent declarations; when a future tie refuses; commit-time check
+   alone or with a stored commitment; carrying the format change in Cut 64
+   with WS126; old records; the route.
+3. **Investigation B**, five decisions: session pin as the primary repair;
+   the Roaring disposition again from B's side; scope of the statement
+   rewrites; refusal on caller-supplied connections; the route.
+4. **C3 Section 3.5** as revised, and Section 5a's two obligations.
+5. **The PMwR amendment draft**, and whether to verify the 1.3-1
+   qualification by rerunning the bench's untimed qualification.
+6. **The proposed corrections** to the mislabelled timing record and the
+   session-identity wording.
+7. **The campaign, revision 2**: four sittings, 14.0 hours, what to drop first.
+
+### First report (2026-12-28)
 
 1. **The two correctness defects:** for tied membership declarations, a
    precedence rule or a refusal, an independent check of regenerated holds

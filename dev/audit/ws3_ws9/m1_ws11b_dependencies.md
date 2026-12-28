@@ -6,6 +6,17 @@ tree was edited. Citations are `<branch>:<path>#Lnn`. Statements marked **(infer
 are my reading, not text from their documents. Statements marked **(my reading of base)**
 come from the base source at `4bbd890d`, not from M1.
 
+**Update, 2026-12-29.** Since this extraction: Cuts 61 and 62 are accepted
+and registered on `plan/m1-v0.3.0` at `4d2089b1` (WS122 and WS124 in
+implementation), so section 2's "reservations, not registered" is out of
+date for those two. WS11b's synthesis and implementation proposal are
+accepted at `84b542ec`, with Cuts 66 to 68, WS128 to 130 and LDG-3452 to
+3455 reserved (history-frame integrity and sweep presentation;
+snapshot-scoped promotion-context reader; fold-aligned `wf$test_runs` and
+stored sequence validation) and the C10 core and companion boundary decided.
+The release branch is at `4168ab82` (revision 66, design text only). The
+rest of this file is as extracted on 2026-12-28.
+
 Both tracks are live. `plan/m1-v0.3.0` moved from `cd928386` to `de2be069` while this was
 written. WS11b has one commit (`fa94c380`) and 51 untracked evidence files. Recheck tips
 before relying on any row below.

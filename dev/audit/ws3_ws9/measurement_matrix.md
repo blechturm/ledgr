@@ -252,13 +252,20 @@ authorizes.
 | Cut 63 (review selection) | None existing. Workload scripts adopt the new call. |
 | Cut 64 (metrics, format transition) | **Everything persisted:** P1 to P3 baselines, S1, S4 to S7, V1 to V5, R1 to R7, WF1 to WF4, M1, M2, the PMwR rows. All stores rebuilt. |
 | Cut 65 (retained history, trade export) | Retained-output parts of G1 to G3; R1 exports |
-| WS11b reader retirement or new close and lookup helpers | The affected R cells; workload scripts |
+| Cut 66, WS128 (history-frame integrity and sweep presentation; WS11b, accepted at `84b542ec`) | R1 printing and history-frame reads; sweep print cells in G1 to G3 |
+| Cut 67, WS129 (snapshot-scoped promotion-context reader) | R4: measure the selective read against the by-handle read; WF8 promotion reads |
+| Cut 68, WS130 (fold-aligned `wf$test_runs`, stored sequence validation) | WF1 to WF6 and WF8. **Workload scripts must stop assuming compact indexing and unconditional close**: a fold can have no test run, and only live handles are closed. Affected today: `cut56-assembly/workloads.R`, `cut52-helpers-1/workloads.R`, `dev/bench/cut56/verify.R`, `dev/bench/cut57/ties.R` and `workflows.R`, three Cut 52 helper scripts. Those are recorded protocols and are not edited; the new protocol folder carries the corrected form. |
 | DuckDB or dependency update | All timed cells; H1 |
 | Host change (power plan policy, hardware, OS build) | All timed cells; an A/A record first |
 
 - A changed commit alone invalidates nothing. `git diff --stat <old> <new> -- R src`
   over the files on the measured path decides.
 - Keep every failed attempt, inconclusive window and exception as recorded.
+
+Identifiers held by others, to stay clear of: M1 Cuts 59 to 65, WS120 to 127,
+LDG-3440 to 3451; WS11b Cuts 66 to 68, WS128 to 130, LDG-3452 to 3455. This
+work proposes nothing numbered. The accepted C10 core and companion boundary
+is taken as given: no measurement cell or proposal here moves code across it.
 
 ## 6. Current-baseline observations and what must be revalidated
 

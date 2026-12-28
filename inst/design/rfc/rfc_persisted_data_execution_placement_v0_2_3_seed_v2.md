@@ -7,7 +7,11 @@ changes design text only. **Proposal only.** Applies the
 (Codex, REVISE_SEED, F1 to F8) as disposed in the
 [response review](rfc_persisted_data_execution_placement_v0_2_3_response_review.md).
 [Seed v1](rfc_persisted_data_execution_placement_v0_2_3_seed.md) is history.
-Next: maintainer decisions (stage 6). No production change, ticket, gate or
+**Revision note, 2026-12-29:** after Stage 6, Section 3.5 was replaced and
+Section 5a added, in place, to resolve the question this file itself raised
+(Q7) through the focused Type 2 review the maintainer required. Nothing else
+changed. Next: one maintainer decision (Section 5a), then synthesis by a
+different author. No production change, ticket, gate or
 migration follows from this seed. Answers the due
 [C3 entry](README.md#persisted-data-execution-placement).
 
@@ -173,20 +177,56 @@ inconclusive evidence, leave the code alone.
 
 A correctness move does not wait for a timing record.
 
-### 3.5 Reuse of a proof *(new in v2, not yet challenged)*
+### 3.5 Reuse of a proof *(revised 2026-12-29 after the focused review)*
 
-Added after the maintainer's note of 2026-12-28 on Cuts 61 and 62. It
-restates existing contract and M1 text and grants nothing.
+The first wording (one operation, one connection, prove again at every
+entry) was challenged in the [focused Type 2 review](rfc_persisted_data_execution_placement_v0_2_3_seed_v2_review.md)
+and found both too permissive and too restrictive
+([dispositions](rfc_persisted_data_execution_placement_v0_2_3_seed_v2_review_dispositions.md)).
+One operation on one connection inside one transaction still returned
+another book's rows when a setting changed between two statements. And a
+literal "prove again" would have revoked two contracted longer-lived proofs:
+the process-local snapshot proof and the per-handle validation of the stored
+trace. The reviewer's replacement is adopted as written:
 
-A proof (format marker, snapshot verification, validated evidence,
-candidate admission) may be reused only inside one public operation, on one
-connection, with no callback, writable gap, attachment or recovery between
-proof and use. Every public entry, new connection, callback return,
-recovery, extraction and promotion proves again. Eighteen marker reads are
-not seventeen redundant ones. Cut 61's source proof and calendar
-reconstruction and Cut 62's checks at extraction and at promotion guard
-separate boundaries. What may be measured is a repeat *inside* one
-operation on unchanged evidence, and its materiality comes first.
+> One operation is a caller request and its private continuations through
+> cleanup. Each independent entry owns its contracted admissions and refusals.
+> Retain explicitly contracted proof lifetimes, eligibility checks,
+> invalidation and forced verification. For any new reuse, pass validated
+> inputs privately within one operation, only for the same property, exact
+> subject, ordered scope and rule, while every dependency remains stable
+> through use. For live store evidence require the same admitted connection,
+> qualified binding and consistent view. Show why relevant writes or changes
+> in visibility, settings or interpretation cannot affect the result.
+>
+> At a new entry or reentry, callback return, writable gap, transaction or
+> connection change, attachment change, failure or recovery, discard affected
+> local authority and meet the receiving boundary's checks before reliance.
+> Preserve independent extraction, promotion, terminal admission and
+> publication checks. Share immutable values and derivation code without
+> transferring authority. If stability is unproved, retain the checks and
+> refuse where consistency cannot be established. A failed proof ends the
+> attempt under its own refusal rule. No retry by another route. Apply
+> §3.4 to savings.
+
+Read with it:
+
+- A "writable gap" is any opportunity for a relevant input or its
+  interpretation to change through any connection, not only a write by
+  ledgr. A consistent read view protects the rows it covers. It does not
+  freeze settings.
+- A handle, a successful detector or an earlier returned result confers no
+  authority by itself. A proof of one property never stands in for another:
+  a format marker proves no content, a header proves no market rows,
+  membership checks for review do not imply promotion's pair and draw checks.
+- Eighteen marker reads establish no saving. The adjacent hold and register
+  pair is a measurement lead only; if registration independently accepts a
+  connection it still owes the gate.
+- Cut 62: pass the validated mask and original coordinates explicitly with
+  the exact ordered view to a private consumer; a direct request validates
+  independently; extraction and promotion each check again, also on an equal
+  retry. Cut 61: one status lookup routes, terminal admission still runs;
+  calendar derivation is shared code after each caller proves its own source.
 
 ## 4. Applying it to today's code
 
@@ -214,9 +254,31 @@ operation on unchanged evidence, and its materiality comes first.
    Each returns as an unnumbered proposal or a recorded decision to keep
    the code.
 
-## 6. Questions for the maintainer
+## 5a. Release obligations that outlive this RFC *(added 2026-12-29)*
 
-Each has the author's recommendation and the strongest objection to it.
+C3 design closure closes neither defect and is no evidence that the
+affected paths meet section 3. Each row is to be linked in the RFC pipeline
+and `decisions.md` as an open obligation at acceptance, with its trigger
+**before the v0.3.0 product, identity and format freeze**, and in
+`tickets.yml` once a workstream receives it. A timing result, M1
+coordination or C3 acceptance closes neither.
+
+| Obligation and owner | Receiving route | Minimum evidence of closure |
+| --- | --- | --- |
+| A. Membership precedence and committed decision evidence. WS3/WS9 preparation agent. | [Investigation A](../../../dev/audit/ws3_ws9/correctness_a_membership.md), then the route the maintainer chooses there (a focused RFC or a reviewed cut). Any format change coordinated with WS126. | Renaming IDs cannot choose authority. Temporal controls unchanged. Strategy inputs compared with persisted decisions (IDs, order, sequence, prices) on live, reopened, full and filtered reads. Equal-width substitution, unequal widths, run and sweep outcomes, and a fault that breaks correspondence under deterministic order. Installed baseline failure and corrected integrated-build evidence. Independent Type 1 acceptance linked to the finding. |
+| B. Shared DuckDB settings. WS3/WS9 preparation agent. | [Investigation B](../../../dev/audit/ws3_ws9/correctness_b_shared_settings.md), then a reviewed cut on its decisions. | Unchanged answers and unchanged caller state, or refusal with no effects, under `DESC`, `nocase`, case-distinct keys, a change between statements, owned and caller-supplied connections, warm and cold reads, joins, windows and affected writes, on the DuckDB floor and the current release. Same acceptance requirements as A. |
+
+One decision is open and blocks synthesis: ledgr itself adds Roaring to an
+instance-wide setting on every store open and does not restore it (the
+contracted Cut 42 safeguard). Stage 6 says never alter a caller's settings.
+The maintainer either names this as the one explicit exception, tied to its
+retirement trigger, or requires it replaced before the freeze.
+
+## 6. Questions for the maintainer *(answered at Stage 6)*
+
+Answered in the [decisions record](rfc_persisted_data_execution_placement_v0_2_3_maintainer_decisions.md);
+kept here as asked. Each has the author's recommendation and the strongest
+objection to it.
 
 | # | Question | Recommendation | Strongest objection |
 | --- | --- | --- | --- |

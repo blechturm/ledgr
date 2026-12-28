@@ -152,9 +152,12 @@ observe <- function(name, collation) {
   if (name %in% c("unequal_width_conflict", "no_tie_control")) say("walk-forward: test fills by fold", attempt({
     folds <- ledgr_folds_rolling("2024-01-02", "2024-01-19T23:59:59Z", train_window = "7 days", test_window = "7 days")
     wf <- ledgr_walk_forward(experiment(trade), ledgr_strategy_grid(unused = 1:2), folds, ledgr_rule_argmax("sharpe_ratio"), seed = 1L)
+    # Fold-aligned and tolerant: a fold may have no test run (accepted WS11b
+    # change, Cut 68), and only live handles are closed.
     value <- vapply(wf$test_runs, function(run) {
+      if (!inherits(run, "ledgr_backtest")) return("no test run")
+      on.exit(close(run), add = TRUE)
       fills <- as.data.frame(ledgr_results(run, "fills"))
-      close(run)
       paste(sort(unique(fills$instrument_id), method = "radix"), collapse = "+")
     }, "")
     c(wf$status %||% "", value)
