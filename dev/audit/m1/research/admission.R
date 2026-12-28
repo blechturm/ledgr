@@ -3,8 +3,13 @@ source("dev/audit/m1/common.R")
 args <- commandArgs(TRUE)
 stopifnot(length(args) == 2L, args[1] %in% c("baseline","candidate"))
 check <- function() {
-  s <- availability_snapshot(list(A=rep(c(100,100,110,97,103,91,104),2),
-    B=c(100,100,101,103,104,rep(NA_real_,9))), families=list(availability_terminal("B",6L,"delisted")))
+  bars <- constant_bars(list(A=rep(c(100,100,110,97,103,91,104),2),
+    B=c(100,100,101,103,104,rep(NA_real_,9))),"2020-01-01")
+  bars$ts_utc <- bars$ts_utc + 16 * 3600
+  s <- ledgr_snapshot_from_df(bars[!is.na(bars$close),],data.frame(instrument_id=c("A","B")),
+    db_path=tempfile(fileext=".duckdb"),snapshot_id="admission",
+    facts=ledgr_facts(availability_sessions(14L),availability_terminal("B",6L,"delisted")),
+    price_basis="split_adjusted")
   on.exit(ledgr_snapshot_close(s))
   ex <- ledgr_experiment(s, function(ctx,params) {
     if(ctx$ts_utc >= "2020-01-06") return(ctx$hold())
