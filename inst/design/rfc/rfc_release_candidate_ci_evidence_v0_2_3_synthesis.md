@@ -3,6 +3,8 @@
 Role: record; RFC-cycle synthesis and durable decision record.
 Status: accepted
 Authority: accepted synthesis; binds only its stated scope.
+Amended 2026-12-29 by the maintainer: [v0.3.0 certification amendment](rfc_release_candidate_ci_evidence_v0_3_0_maintainer_decisions.md)
+retires G5, G8 and the profile machinery and amends the gates; it takes precedence where it conflicts.
 Amended 2026-12-27 by the maintainer for the [WS13 portability review](#portability-notices)
 in Section 7 only.
 
