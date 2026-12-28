@@ -88,14 +88,16 @@ to stable-region evidence while the original grid supplies context.
 Preserve independent matrix panels, Cuts 59–60 ordered IDs and both source
 checks, strict panel alignment and explicit foreign-sweep refusal.
 
-### Stable region · proposed for maintainer decision before registration
+### Stable region · Q1 correctness clarification
 
+Maintainer direction (2026-12-28), subject to independent contract review.
 Preserve the [strict lattice](../../../inst/design/contracts.md#contract-result-business-objectives)
 on the supplied grid. Validate original axes and tuples before dropping
 rows. Use only a complete factorial eligible subgrid whose levels on each
 axis form a contiguous interval of those supplied levels. Require all
 existing axis, noncollapse, finite-score and adjacent-pair conditions.
-Use existing classed invalid-grid refusals on a gap or missing cell.
+Use informative classed invalid-grid refusals identifying the exclusion
+problem (gap, missing cell or lost axis) only for stable-region evaluation.
 An edge exclusion that leaves a valid rectangle still works. Never infer
 levels outside the supplied population, look up a parent, interpolate a
 score, join across gaps or treat an exclusion as zero. Reuse coordinates
@@ -104,9 +106,12 @@ Keep tolerance, support, denominator and smoothness on that valid subgrid.
 
 Witness the failed and stopped interior x=2 of 1:4. Today x=3 alone passes
 a two-neighbor threshold. Refuse the invalid lattice before any verdict.
-Also test a missing interior cell, a lost whole interior level, isolated
+Also test a multidimensional hole, a lost whole interior level, isolated
 survivors, a collapsed axis, no usable pair, malformed original grids and
-reordered valid edge exclusions. Preserve no-completed refusal and unchanged
+reordered valid edge exclusions. Verify irregular numeric spacing and
+ordered factors by original level index, including nonlexical order.
+Validate declared levels before excluding any. Compare counts, ratios,
+tolerance and local smoothness with the corresponding valid rectangle. Preserve no-completed refusal and unchanged
 all-complete results. The alternative of scoring disconnected components
 requires a new support policy and separate RFC. Escalate if the accepted
 strict rule cannot cover this case. No change to other criteria.
