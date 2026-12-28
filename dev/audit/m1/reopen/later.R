@@ -10,9 +10,12 @@ study <- function() {
   folds <- ledgr_folds_rolling("2020-01-01","2020-01-10",train_window="3 days",test_window="3 days")
   execute <- function() ledgr_walk_forward(ex,data.frame(row.names=1),folds,
     ledgr_rule_argmax("annualized_return"),seed=8L)
-  tables <- paste0("walk_forward_",c("sessions","grid","folds","evaluations","scores"))
-  read <- function() setNames(lapply(tables,function(tab) DBI::dbGetQuery(
-    ledgr:::get_connection(s),paste("SELECT * FROM",tab,"ORDER BY ALL"))),tables)
+  con <- ledgr:::get_connection(s)
+  read <- function() {
+    id <- DBI::dbGetQuery(con, "SELECT session_id FROM walk_forward_sessions")$session_id
+    stopifnot(length(id) == 1L)
+    walk_publication_rows(con, id)
+  }
   interrupted <- withr::with_options(list(ledgr.walk_forward_interrupt_after_completed_folds=1L),
     tryCatch(execute(),interrupt=identity))
   part <- read()
@@ -21,6 +24,9 @@ study <- function() {
   done <- execute()
   for (bt in done$test_runs) close(bt)
   before <- read()
+  grid <- ledgr_walk_forward_grid(s, done$session_id)
+  session <- ledgr_walk_forward_open(s, done$session_id)
+  tables <- names(before)
   print(part$walk_forward_folds[c("fold_seq","test_run_id","status")])
   print(before$walk_forward_folds[c("fold_seq","test_run_id","status")])
   stopifnot(done$status=="DONE",nrow(before$walk_forward_scores)==36,
@@ -34,8 +40,9 @@ study <- function() {
       append(con,name,...)
     },.package="ledgr")
   stopifnot(inherits(fault,"error"),conditionMessage(fault)=="last append refused",
-            identical(read(),before))
-  cat("last append rollback preserved all five tables\n")
+            identical(read(),before), identical(ledgr_walk_forward_open(s, done$session_id),session),
+            identical(ledgr_walk_forward_grid(s, done$session_id),grid))
+  cat("last append rollback preserved all five tables, native grid, linked runs and completion\n")
 
   original <- ledgr_run_open
   second <- done$test_runs[[2]]$run_id
@@ -51,6 +58,7 @@ study <- function() {
   cat("later refusal",view$status,"test scores",sum(view$scores$window=="test"),"\n")
   print(same)
   if ("--require-preservation" %in% commandArgs(TRUE))
-    stopifnot(all(same),view$status=="DONE",sum(view$scores$window=="test")==18)
+    stopifnot(all(same),view$status=="DONE",sum(view$scores$window=="test")==18,
+              identical(view,session),identical(ledgr_walk_forward_grid(s,done$session_id),grid))
 }
 study()

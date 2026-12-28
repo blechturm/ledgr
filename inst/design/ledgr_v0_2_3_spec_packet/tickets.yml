@@ -12386,6 +12386,10 @@ cuts:
     authority: "[Accepted recovery design](../rfc/rfc_incomplete_reopen_v0_3_0_synthesis.md)"
     sequencing: "WS122 now, WS123 only after independent WS122 close and maintainer acceptance. Parallel to Cut 62."
     identity: "Preserve schema 136, execution, binding, scores and identities. Change refusal handling and verified access only."
+    amended: >-
+      Maintainer, 2026-12-28: LDG-3464 added to WS123 as a separate, bounded
+      ticket for the Windows missing-source binding defect (CI run 52371991864;
+      M1 reproduction dev/audit/m1/reopen/windows-source.md). No other scope change.
   - id: 62
     name: "Require coherent evaluation evidence for admission"
     cut: "2026-12-28"
@@ -12445,6 +12449,22 @@ cuts:
     authority: "WS11b P5, correctness and research task 5."
     sequencing: "Implementation after integrated Cut 61, including WS123. Independently reviewable from Cut 67."
     identity: "No export, class, execution path, stored format or identity change. Public result shape of wf$test_runs changes (NEWS); new prefix refusal."
+  - id: 71
+    name: "Restore dependency-free qualification and the terminal release check"
+    cut: "2026-12-28"
+    status: "open"
+    workstreams: [134]
+    accepted: >-
+      Maintainer accepted the [revised proposal](https://github.com/blechturm/ledgr/blob/4696b4f1/dev/release/v0.3.0/cut71_proposal.md)
+      and the disposition of all eight review findings on 2026-12-28. LDG-3461 and
+      LDG-3462 authorized under the qualification queue; no replacement reference
+      values authorized.
+    cut_review: >-
+      [Independent review](https://github.com/blechturm/ledgr/blob/4696b4f1/dev/release/v0.3.0/cut71_review.md)
+      CHANGES_REQUIRED; eight findings applied from its replacement text.
+    authority: "WS13 preparation; [readiness assessment](https://github.com/blechturm/ledgr/blob/e82fd43e/dev/audit/ws13_prep/readiness.md)."
+    sequencing: "LDG-3461 independent. LDG-3462 diagnostic run in a machine-queue slot. LDG-3463 after LDG-3462 and integration of Cuts 61-68 (and 69-70 if registered), with its own Type 1 review and maintainer acceptance."
+    identity: "No package semantics, contract or stored-format change. The fixture strategy edit changes its recorded strategy and config identities; acceptance belongs to LDG-3463."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14535,7 +14555,21 @@ workstreams:
   - id: 122
     name: "Preserve publication on refused reuse"
     cut: 61
-    status: "pending"
+    status: "complete"
+    close_review: >-
+      Formally accepted and closed by the maintainer on 2026-12-29: implementation,
+      technical review, qualification (dev/audit/m1/reopen/qualification-122.md) and the
+      independent qualification review with its agent-drafted brief. Merged into
+      integration/v0.3.0 from fix/m1-ws122 f5ef6b7e; product identical to the qualified tree.
+      Provisional Type 1 technical PASS by review122 on 4d2089b1..39d37e71
+      with [evidence](../../../dev/audit/m1/reopen/admission-verification.md)
+      at 52a1dcca. Agent-drafted brief awaiting joint acceptance with response.
+      Does the implementation preserve the full published study on refused
+      reuse while retaining legitimate execution and recovery behavior?
+      Are the inputs and evidence sufficient and correct? No material findings.
+      Independent installed PARTIAL lookup fault preserved 54 scores, full
+      grid, bindings, condition and connection. A later scoring fault retained
+      incomplete evidence. Qualification on hold. WS123 remains blocked.
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3443, before WS123", reason: "Isolate publication protection from calendar repair."}
   - id: 123
@@ -14569,6 +14603,12 @@ workstreams:
     status: "pending"
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3455", reason: "Public result shape change with lifecycle preservation."}
+  - id: 134
+    name: "WS13 preparation: dependency-free test, terminal fixture and floor runner"
+    cut: 71
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3462; LDG-3463 separately after integrated evidence", reason: "Restores release evidence; the identity transition freezes evidence and needs its own close."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -29744,7 +29784,7 @@ tickets:
   - id: "LDG-3443"
     title: "Keep terminal admission refusals outside fresh failure publication"
     workstream: 122
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3439"]
@@ -29752,6 +29792,9 @@ tickets:
     acceptance:
       - "Original lookup or open refusal before any replacement on DONE and PARTIAL, alternate ID and later fold. Preserve five tables plus walk_grid parameter_owners and parameter_nodes, public reads, conditions and cleanup."
       - "Verify successful reuse, fresh failure publication, interrupted restart and replacement rollback. Installed red/green, topics, suite, debug comparison, package and release checks."
+    evidence:
+      - "[Refusal and restart controls](../../../dev/audit/m1/reopen/admission-verification.md) went red to green on schema 136. Preserved all nine tables, handles, original errors, successful reuse and atomic rollback."
+      - "All 1,848 installed debug topic checks passed. Full suite, debug comparison, build, package and applicable release checks await the shared qualification window."
   - id: "LDG-3444"
     title: "Derive the execution calendar from verified recorded evidence"
     workstream: 123
@@ -29763,6 +29806,21 @@ tickets:
     acceptance:
       - "Verify zero and valued stop prefixes across sealed bar and declared calendars, continuation, copied and split sources, exact completion and corruption refusals with no repair or execution on read."
       - "Repeat publication controls and separately verify recovery, installed probes, suite, comparison and release checks."
+  - id: "LDG-3464"
+    title: "Refuse a missing external source by provable locator equivalence on every path spelling"
+    workstream: 123
+    status: "pending"
+    priority: "P0"
+    effort: "S"
+    dependencies: ["LDG-3443"]
+    scope: >-
+      Separate bounded ticket in WS123 (maintainer, 2026-12-28). Preserve the existing source-binding
+      contract. Restrict the repair to provable locator equivalence for missing external sources. No global
+      path normalization change, inferred aliases, automatic relocation, weakened identity checks or schema
+      change. Any required semantic change escalates through Type 2.
+    acceptance:
+      - "Independent verification on both Windows path spellings (long and 8.3 short), DONE and unfinished attempts with correct failure recording, conflicting locators, substituted roots, restored sources and read-only reconstruction."
+      - "The original CI assertions at test-persistence-run-lifecycle.R:164 and test-state-reconstruction.R:419 stay unchanged and pass; Windows CI verified green on a dedicated-branch dispatch."
   - id: "LDG-3445"
     title: "Validate supplied members and selected evidence at extraction and promotion"
     workstream: 124
@@ -29830,3 +29888,36 @@ tickets:
     acceptance:
       - "length and names invariants and exact slot contents on live, reopened and copied results; contiguous-prefix refusal with ledgr_walk_forward_evidence_invalid; compact unwind and lifecycle semantics preserved."
       - "Witnesses and positive controls as in the proposal; package build and check; integrated revalidation after Cuts 64 and 65."
+  - id: "LDG-3461"
+    title: "Keep native-record copy coverage without TTR"
+    workstream: 134
+    status: "pending"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: "LDG-3461 in the accepted Cut 71 proposal. Test-only."
+    acceptance:
+      - "The copied-run case runs unconditionally with a TTR-free three-field indicator; ATR-specific coverage only in a guarded optional case; all existing assertions preserved."
+      - "Executed and passed with and without TTR (verified with requireNamespace in fresh sessions); green minimal job on a dedicated-branch dispatch with run ID and SHA recorded."
+  - id: "LDG-3462"
+    title: "Migrate the terminal fixture and floor runner; one diagnostic run"
+    workstream: 134
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: "LDG-3462 in the accepted Cut 71 proposal. Release tooling; no replacement reference values."
+    acceptance:
+      - "Narrow migrations at terminal_release.R lines 111, 140-141 and 185-190; floor runner uses R CMD check on the isolated floor library with its own witness and FLOOR_CHECKS_OK."
+      - "One full diagnostic run without --accept with the field-level report the proposal lists; original pin blob unchanged; positive control on the T10 price against a matching copy of the reference."
+  - id: "LDG-3463"
+    title: "Terminal identity transition record (integrated product)"
+    workstream: 134
+    status: "pending"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3462"]
+    scope: "LDG-3463 in the accepted Cut 71 proposal. Requires explicit maintainer acceptance of the integrated evidence."
+    acceptance:
+      - "Dated record bound to the original pin, the reviewed strategy change and the exact integrated build; exactly eight approved paths; read-only target construction in both checkers with refusal witnesses."
+      - "Own independent Type 1 review and maintainer acceptance; candidate certification stays separate."
