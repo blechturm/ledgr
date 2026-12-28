@@ -110,6 +110,12 @@ DuckDB versions with no difference: `integer_division`,
 
 Independent, on DuckDB 2.0.0 and 2.0.1, on disposable stores.
 
+Already done for the review's own witnesses: its probe, unchanged, rerun on
+the release build `4bbd890d` gives its 56 recorded observations on DuckDB
+2.0.1 and the same on the 2.0.0 floor, the recorded version aside
+([tool](tools/rerun_caller_review.R)). The review ran the integration build
+`a6fe82d0`.
+
 - The 17 surfaces under 8 settings equal the unset baseline; the caller's
   settings read back unchanged; a peer's setting between two statements
   changes nothing. Control: without the pin, 28 differences and the 18-row

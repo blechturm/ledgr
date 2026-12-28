@@ -1,63 +1,96 @@
-# Draft timing protocol for campaign B, and its first exercise
+# Draft timing protocol for campaign B: revision 2 and its exercise
 
 Role: preparation record, 2026-12-29. The four files under
-[ws3-integrated-1/](ws3-integrated-1/protocol.md) are a draft of the
-protocol folder for the matched v0.2.2 comparison. They are **not
-registered**: nothing is under `dev/bench/timing/protocols/`, no record
-exists, and the shared harness is untouched.
+[ws3-integrated-1/](ws3-integrated-1/protocol.md) are revision 2 of the
+draft protocol for the matched v0.2.2 comparison, revised on the
+maintainer's four findings ([dispositions](dispositions.md)). They are
+**not registered**: nothing is under `dev/bench/timing/protocols/`, no record
+exists, and the shared harness is untouched. How a sitting would be run is
+in the [run sheet](aa_run_sheet.md).
 
 ## Exercise
 
 Each cell was called once per build in a fresh process, the way the
-harness's `measure.R` calls a workload, with the package root as the overlay
-([driver](../tools/run_workloads.R)). Installed builds, host DuckDB 2.0.1,
-Balanced power plan, shared host. **Not timing evidence**: no pairing, no
-host check, one call. Results:
-[release](exercise_4bbd890d.csv), [v0.2.2](exercise_7539be45.csv).
+harness's `measure.R` calls a workload ([driver](../tools/run_workloads.R)).
+Installed builds, **pinned DuckDB 2.0.0 on both**, Balanced power plan,
+shared host. **Not timing evidence**: no pairing, no host check, one call.
+Results: [release](exercise_r2_4bbd890d_duckdb2.0.0.csv),
+[v0.2.2](exercise_r2_7539be45_duckdb2.0.0.csv), with their sidecar rows
+([release](exercise_r2_4bbd890d_duckdb2.0.0_sidecar.csv),
+[v0.2.2](exercise_r2_7539be45_duckdb2.0.0_sidecar.csv)).
 
-| Cell | Work string, release `4bbd890d` | Work string, v0.2.2 `7539be45` | Equal |
-| --- | --- | --- | --- |
-| `run_10x7200` (two durable books) | 7,971 fills; final equity 10012372.434941748; digest `b63656f4…` | the same | yes |
-| `books_12x90_n100` (100 durable books) | 109 fills; 10000016.978217633; digest `144cd08d…` | the same | yes |
-| `sweeps_12x90_n100` (100 one-candidate sweeps) | final equity 10000016.978217633; 51 trades | the same | yes |
-| `grid_12x90_n100` (one 100-candidate sweep) | final equity 10000016.978217633; 51 trades | the same | yes |
+**Economic work: equal on both builds in all eight cells.**
 
-What this establishes:
+| Cell | Work string, release `4bbd890d` and v0.2.2 `7539be45` alike |
+| --- | --- |
+| `run_10x7200` | 2 books; 7,971 fills; final equity 10012372.434941748; digest `b63656f4…` |
+| `run_1166x252` | 2 books; 29,111 fills; 10958659.657597443; `9e45e0c2…` |
+| `run_500x1260` | 2 books; 67,725 fills; 10728506.707646202; `9a6f67a1…` |
+| `run_20x23400` | 2 books; 51,242 fills; 10564607.716622392; `0ef40806…` |
+| `book_12x90_cold` | 2 books; 109 fills; 10000016.978217633; `144cd08d…` |
+| `books_12x90_n100` | 100 books, every one verified; 109 fills; 10000016.978217633; `144cd08d…` |
+| `sweeps_12x90_n100` | 100 sweeps of one candidate, every one equal to a durable book of the slot; 10000016.978217633; 51 trades |
+| `grid_12x90_n100` | One sweep of 100 candidates, every one equal to the book; 10000016.978217633; 51 trades |
 
-- The workloads run on both public APIs from one file, branching on what
-  the arm's ledgr exports.
-- **The intended economic work runs and is equal on both arms**: fill count,
-  final equity to 17 digits and the digest of the economic fill columns. A
-  zero-fill book would have stopped the slot.
-- The three 12 x 90 workflows end at the same final equity, as they should:
-  one rule, one input.
+Three of the shapes (10 x 7,200, 500 x 1,260, 20 x 23,400) carry the same
+fills and final equity as the outcomes recorded on the pin `7f65733f`
+([parity port](../parity/README.md), section 6).
 
-Whole-process seconds of that single call, for sizing the window only:
+**Positive controls**, both builds
+([release](exercise_r2_fault_4bbd890d_duckdb2.0.0.csv),
+[v0.2.2](exercise_r2_fault_7539be45_duckdb2.0.0.csv)): with unit 50's final
+equity raised by 1 after it is read,
 
-| Cell | Release | v0.2.2 |
-| --- | ---: | ---: |
-| `run_10x7200` | 9.2 | 26.4 |
-| `books_12x90_n100` | 102.2 | 72.8 |
-| `sweeps_12x90_n100` | 35.1 | 48.9 |
-| `grid_12x90_n100` | 6.8 | 21.1 |
+| Cell | Result |
+| --- | --- |
+| `books_12x90_n100` | Stops: "book 50 differs from book 1" |
+| `sweeps_12x90_n100`, `grid_12x90_n100` | Stop: "first row that fails qualification: 50" |
 
-These include fixture construction and process work outside both clocks.
-They agree in direction with the bench container (short durable books slower
-on the release build, everything else faster) and replace nothing. They are
-current-baseline observations and need the paired record on the retained
-product.
+**Sidecar.** One row per slot on both builds. Its clocks equal the ones the
+workload returned; `warm_units` reads 1 for the two-book cells, 99 for the
+two 100-unit cells and none for the grid; the peak working set and store
+size are taken at the end of the last clock, before the economic checks run.
+
+## What the single call showed, for sizing only
+
+Seconds inside the clock each cell records. One call, unpinned, shared
+host: current-baseline observations that decide nothing.
+
+| Cell | Clock | Release | v0.2.2 |
+| --- | --- | ---: | ---: |
+| `run_10x7200` | warm, 1 book | 3.4 | 12.5 |
+| `run_1166x252` | warm, 1 book | 2.5 | 12.5 |
+| `run_500x1260` | warm, 1 book | 3.3 | 23.9 |
+| `run_20x23400` | warm, 1 book | 11.2 | 45.4 |
+| `book_12x90_cold` | cold | 1.6 | 1.5 |
+| `books_12x90_n100` | warm, 99 books | 87.3 (0.88 per book) | 58.8 (0.59 per book) |
+| `sweeps_12x90_n100` | warm, 99 sweeps | 31.6 | 33.0 |
+| `grid_12x90_n100` | first, 1 sweep of 100 | 5.6 | 14.7 |
+
+The direction agrees with the bench container and with the earlier
+exercise: short durable books are slower on the release build, everything
+else is faster or level. That is the open short-book question, and it
+needs the paired record on the retained product.
+
+Whole-slot seconds, for the window arithmetic in the run sheet: 197 on the
+release build and 344 on v0.2.2 in this run, summed over the eight cells;
+191 to 232 and 318 to 344 across the runs made.
 
 ## Not yet exercised
 
 - The harness itself: the host was on the Balanced plan and the runner
-  refuses to start.
-- Both arms on the pinned DuckDB 2.0.0 library, as the protocol requires for
-  the record. The exercise used the host's 2.0.1; the v0.2.2 arm completed.
-- The three larger shapes (`1166x252`, `500x1260`, `20x23400`).
-- The sidecar: `WS3_SIDECAR` was not set.
+  refuses to start. In particular `check.R --aa` on a self-against-self
+  record of this protocol.
 
 ## Before it is registered
 
-1. The maintainer accepts the draft, or changes it.
+1. The maintainer accepts revision 2, or changes it.
 2. The four files move unchanged to `dev/bench/timing/protocols/ws3-integrated-1/`.
 3. An A/A record on the retained build, then the comparison, in a timing window.
+
+## Earlier exercise
+
+The first draft's exercise files (`exercise_4bbd890d.csv`,
+`exercise_7539be45.csv` and their `_duckdb2.0.0` versions) are kept. They
+used the first draft's workloads, with the overlay. The work strings of the
+seven cells that existed then are unchanged.

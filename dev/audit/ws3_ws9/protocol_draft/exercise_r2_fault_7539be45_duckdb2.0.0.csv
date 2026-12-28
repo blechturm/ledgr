@@ -1,0 +1,4 @@
+"protocol","cell","outcome","seconds","detail","recorded_clock","clocks","build","duckdb","fault"
+"dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1","books_12x90_n100","error","52.7","simpleError ws3-integrated-1: book 50 differs from book 1","","","7539be452ad15f5ee39e408d14c25f83aa58389b","2.0.0","50"
+"dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1","sweeps_12x90_n100","error","31.7","simpleError ws3-integrated-1: 100 sweep rows for 100 candidates; first row that fails qualification: 50","","","7539be452ad15f5ee39e408d14c25f83aa58389b","2.0.0","50"
+"dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1","grid_12x90_n100","error","13.8","simpleError ws3-integrated-1: 100 sweep rows for 100 candidates; first row that fails qualification: 50","","","7539be452ad15f5ee39e408d14c25f83aa58389b","2.0.0","50"

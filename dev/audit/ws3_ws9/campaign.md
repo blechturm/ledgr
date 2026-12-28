@@ -80,6 +80,25 @@ What to drop first, in order: the second repetition of E at 100 candidates
 (60 min), the eight-worker arm (40 min), the matched v0.2.2 grid cell
 (37 min). Without them: 12.0 hours.
 
+**Correction, 2026-12-29: the A/A and B rows above are too low.** They
+used bench medians of one cold run per shape and about 11 s per A/A slot.
+The revised protocol was exercised once per cell on both builds (untimed,
+pinned DuckDB 2.0.0, shared host, Balanced plan): one slot of each of its
+eight cells sums to 191 to 232 s on the release build and 318 to 344 s on
+v0.2.2. The 100-book slot alone is 87 to 112 s on the release build.
+
+| Row | Was | Is, from the exercise |
+| --- | ---: | ---: |
+| A/A | 19 min | 61 to 72 min |
+| B | 75 min | 78 to 87 min |
+| Sitting 1 | 196 min | 242 to 261 min |
+| Exclusive total | 837 min, 14.0 h | 883 to 902 min, 14.7 to 15.0 h |
+
+Upper estimates: a pinned High performance window should be faster. The
+arithmetic is in the [run sheet](protocol_draft/aa_run_sheet.md). The drop
+order above still applies; an A/A on the four 12 x 90 cells alone is 41 to
+49 minutes.
+
 ## 4. Sittings
 
 | Sitting | Content | Minutes | Needs |
