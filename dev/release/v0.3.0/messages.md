@@ -67,3 +67,16 @@ Please:
    edits through me.
 
 The WS13 items from your handoff are taken into WS13 preparation.
+
+One correction to your handoff's terminal-fixture conclusion. The
+replacement `summary()` calls are value-identical to the removed readers,
+but two more breaks stop the fixture:
+- line 111: the strategy calls `getOption()`, which strategy admission has
+  refused since WS85;
+- line 190: `equity` now carries a `run_id` column (LDG-3436).
+
+Also, any strategy edit changes `strategy_source_hash` and `config_hash`
+in the identity pin, which needs an authorized transition. WS13 owns the
+migration. Your profile repairs at `helpers.R:307` and `:404`, and the
+machine window for the full fixture run, will be coordinated through the
+queue. Details: `dev/audit/ws13_prep/readiness.md` on `audit/ws11b-v0.3.0`.
