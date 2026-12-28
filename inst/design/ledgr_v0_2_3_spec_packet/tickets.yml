@@ -12281,6 +12281,97 @@ cuts:
       names, pkgdown reference, contracts and NEWS move with the owning
       tickets. Teaching beyond retargeting belongs to WS12; second-host
       handoff to WS13; overlap review to WS11b.
+  - id: 59
+    name: "Validate ordered panel identities and single-source diagnostic rows"
+    cut: "2026-12-27"
+    status: "closed"
+    closed: "2026-12-27 by the maintainer after independent WS120 Type 1 PASS, dedicated branch only."
+    workstreams: [120]
+    accepted: >-
+      Maintainer acceptance of the independent cut review and revised
+      [proposal](../../../dev/audit/m1/research/proposal.md) at a9f7ab51.
+      [Controls](../../../dev/audit/m1/research/acceptance.md) on installed
+      d22beb29. M1 research validation only, independent of Cut 58.
+    cut_review: >-
+      Independent [cut review](cut_review_59.md) PASS for both checks.
+      Type 1 added isolated later-row source mutations to both families.
+      Type 2 kept one workstream and excluded direct metadata agreement.
+    authority: >-
+      [M1 research validation](macro_plan.md#research-validation),
+      [return panels](../contracts.md#contract-result-return-panels),
+      [diagnostic inputs](../contracts.md#contract-verification-diagnostic-inputs)
+      and [business objectives](../contracts.md#contract-result-business-objectives).
+    opening: >-
+      Contradictory candidate order reaches five diagnostics. Mixed evidence
+      can reverse eligibility against the first source. Reject each before
+      information is discarded. Keep foreign-sweep refusal independent.
+    sequencing: >-
+      LDG-3440 then LDG-3441. One independent Type 1 close before freeze.
+      Recheck on the integrated inspection build. Direct native agreement
+      belongs to a separate cut. H110 remains deferred.
+    identity: >-
+      No change to valid panel, objective, candidate, promotion, sweep or run
+      identities, stored records, format, API or economics. Existing refusal
+      classes apply to inconsistent inputs at their shared entry boundary.
+    closeout: >-
+      The maintainer accepted the agent-drafted brief and [WS120 close
+      review](ws120_close_review.md). Both checks and regression cases
+      are complete. M1 remains open. [Qualification](../../../dev/audit/m1/research/verification.md#qualification)
+      passed on 6ddde56c, with test annotations verified at 5315adb7.
+      Cut 58 and direct-source agreement remain separate. Recheck
+      the integrated candidate before M1 close. No release merge.
+    review_accounting: >-
+      Two independent verdicts over two completed tickets (1.000, measured
+      only). One combined cut review and one Type 1 close invocation.
+      Type 1 added isolated later-row mutations and two regression comments.
+      Type 2 kept mandatory direct metadata outside this cut. No dropped
+      tickets or own-session verdicts. The maintainer accepted the scope,
+      confirmed the allocation and accepted closure. Separate audit and
+      RFC reviews excluded.
+  - id: 60
+    name: "Require direct panel agreement at diagnostic threshold construction"
+    cut: "2026-12-27"
+    status: "closed"
+    closed: "2026-12-27 by the maintainer after independent WS121 Type 1 PASS, dedicated branch only."
+    workstreams: [121]
+    accepted: >-
+      The maintainer accepted the [proposal](../../../dev/audit/m1/research/implementation.md)
+      with the review clarifications and explicitly allocated Cut 60,
+      WS121 and LDG-3442 on 2026-12-27 following Cut 59 at d0534fba.
+    cut_review: >-
+      Independent [cut review](cut_review_60.md) PASS. Type 1 clarified
+      equal-label comparisons, both condition classes and clustered controls.
+      Type 2 confirmed a single separate ticket after Cut 59.
+    authority: >-
+      [Direct agreement](../rfc/rfc_diagnostic_panel_source_v0_3_0_synthesis.md#direct-panel-agreement)
+      and [verification](../rfc/rfc_diagnostic_panel_source_v0_3_0_synthesis.md#direct-panel-verification),
+      accepted at 32b7fe38. Consolidate under
+      [business objectives](../contracts.md#contract-result-business-objectives).
+    opening: >-
+      Uniformly relabeled summary rows can reverse eligibility against
+      another sweep. Check the native direct source before discarding it.
+    sequencing: >-
+      WS121 follows WS120. Independent Type 1 close before freeze.
+      Reopening and safe retry remain separate pending Cut 58 integration.
+    identity: >-
+      New precondition for malformed or inconsistent diagnostics only.
+      No valid hash, record, schema, API, execution or selection change.
+      No retrospective verification of existing snapshots.
+    closeout: >-
+      The maintainer accepted LDG-3442 and the independent [WS121 close
+      review](../../../dev/audit/m1/research/direct_verification.md#independent-type-1-close-review)
+      at 9e32ba25. [Qualification](../../../dev/audit/m1/research/direct_verification.md#qualification)
+      passed on e3a31fe5. M1 remains open pending Cut 58 integration,
+      integrated verification and the separate retry and reopening work.
+      No release merge.
+    review_accounting: >-
+      Two independent verdicts over one completed ticket (2.000, measured
+      only). One combined cut review and one Type 1 close invocation.
+      Type 1 clarified equal labels, both refusal classes and subordinate
+      evidence controls. Type 2 confirmed separate sequencing. Close PASS
+      without corrections. No dropped tickets or own-session verdicts.
+      The maintainer accepted the proposal, assigned the identifiers and
+      accepted closure. Separate audit and RFC reviews excluded.
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14344,6 +14435,30 @@ workstreams:
       F1-F4, CHANGES_REQUIRED on F5 (witness memory) and F6 (gallery gate),
       patches applied verbatim (d3a81871). [Re-review 2](ws119_close_rereview_2.md)
       PASS: both patches verbatim and closed.
+  - id: 120
+    name: "Preserve ordered candidate identity and one diagnostic row source"
+    cut: 59
+    status: "complete"
+    depends_on_workstream: []
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3441, before cut close", reason: "Verify both public boundaries, valid evidence and identity controls."}
+    close_review: >-
+      Independent Type 1 [PASS](ws120_close_review.md) on d22beb29..f05c0cd5.
+      Added both regression comments during review. Maintainer accepted
+      the brief, verdict and closure on 2026-12-27.
+  - id: 121
+    name: "Verify direct diagnostic provenance before freezing evidence"
+    cut: 60
+    status: "complete"
+    depends_on_workstream: 120
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3442, before cut close", reason: "Verify direct agreement, independent sweep comparison and stable valid results."}
+    close_review: >-
+      Independent Type 1 PASS, no findings, ws121_review on d8cf5512..6dd28f18.
+      The reviewer independently verified the baseline reversal on a
+      two-asset sweep, 108 refusals, valid identities, the separate sweep
+      check and Windows qualification. No implementation change requested.
+      The maintainer accepted the brief, verdict and closure on 2026-12-27.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -29409,3 +29524,110 @@ tickets:
         dev/audit/cut58/ws119/README.md#final-round on ce98be23 and rounds 1-2: two-install comparison 480 PASS and 1 INFO, read boundary 16/16 with 3/3 planted reads, copy without TTR 9/9, revision 60 46 PASS and 2 INFO, gallery 143/364 changed with 0 unexplained and first screen 29/29, M1 score states 0 new.
       - >-
         Debug-on whole suite 16,701 tests (four runner failures from an uninstalled track library, the two files rerun 389/0); R CMD check Status OK with all Quarto vignettes; debug comparison identical (12 workloads); pkgdown reference, 28 articles and news built, home page blocked by a pre-existing downlit/pak issue identical on the base; Linux due before push.
+  - id: "LDG-3440"
+    title: "Ordered return-panel candidate identity validation"
+    workstream: 120
+    status: "complete"
+    priority: "P1"
+    effort: "S"
+    dependencies: []
+    scope: >-
+      Validate ordered candidate_ids against matrix columns once before
+      subsetting in R/sweep-retention.R. Preserve normalization and hashing.
+    acceptance:
+      - >-
+        A swapped field alone fails even with explicit selection through
+        the shared diagnostic boundary with ledgr_invalid_return_panel and
+        ledgr_invalid_args. Confirm all five diagnostic consumers.
+      - >-
+        Legitimate reordered and singleton subsets, retained and user
+        panels preserve ordered statistics and normalized hashes.
+    evidence:
+      - >-
+        [Before and after](../../../dev/audit/m1/research/verification.md).
+        The explicit-selection witness failed on d22beb29. At 6ddde56c
+        five diagnostics refused swapped IDs with both classes.
+      - >-
+        [Panel controls](../../../dev/audit/m1/research/probe.R) passed
+        in production and debug. Legitimate reordering and singleton
+        statistics matched, and live and reopened hashes were identical.
+  - id: "LDG-3441"
+    title: "Single-source diagnostic summary validation"
+    workstream: 120
+    status: "complete"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3440"]
+    scope: >-
+      In R/business-objective.R reject malformed, empty or conflicting row
+      sources before constructing threshold records. Preserve the separate
+      R/sweep-filter.R comparison. No metadata precondition in this ticket.
+    acceptance:
+      - >-
+        Both diagnostic families reject a later-hash-only change, row
+        splice, missing or blank identities and malformed or empty inputs
+        with ledgr_invalid_diagnostic_threshold and ledgr_invalid_args.
+        Cover numeric and status paths through public calls.
+      - >-
+        Coherent evidence keeps values, eligibility and source, criterion
+        and objective hashes on live and reopened sweeps. Foreign evidence
+        constructs but raises ledgr_sweep_filter_diagnostic_source_mismatch
+        against the wrong sweep. Keep selection and promotion refusals.
+      - >-
+        Record both M1 verdicts, measurement disposition, installed
+        production and debug results, full suite and package verification.
+    evidence:
+      - >-
+        [Refusal controls](../../../dev/audit/m1/research/verification.md)
+        confirmed four baseline failures. All four corrected paths refused
+        mixed rows before snapshot. Both class checks passed.
+      - >-
+        [Valid identities](../../../dev/audit/m1/research/acceptance.md)
+        matched the corrected installation in order. Valid values and
+        eligibility matched on reopen. The wrong sweep still refused
+        coherent foreign data. Selection and promotion checks passed.
+      - >-
+        [Qualification](../../../dev/audit/m1/research/verification.md#qualification)
+        records both verdicts and measurement scope. The installed topics,
+        full debug suite, debug comparison, build and package check passed.
+  - id: "LDG-3442"
+    title: "Direct diagnostic-source agreement"
+    workstream: 121
+    status: "complete"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3441"]
+    scope: >-
+      In R/business-objective.R require exact, unique metadata, panel and
+      panel_hash fields on native DSR and MinTRL inputs before creating
+      threshold records. Update the objective contract and help.
+    acceptance:
+      - >-
+        For both numeric and both status paths with labels and IDs held
+        fixed, reject uniform relabeling and a swapped direct source.
+        Absent, partial, duplicated, malformed paths and invalid scalar
+        sources raise ledgr_invalid_diagnostic_threshold and ledgr_invalid_args.
+      - >-
+        Preserve valid retained, equivalent user and reopened results,
+        scores, eligibility, snapshots, source, criterion and objective
+        hashes. Coherent foreign evidence still fails only at filtering.
+        Keep Cut 59 checks and selection and promotion refusals.
+      - >-
+        Exercise explicit and clustered DSR. A subordinate hash cannot
+        rescue missing or conflicting direct evidence. Changing it alone
+        leaves the criterion unchanged. Verify public probes, topics,
+        debug suite, installed controls, build, check and updated help.
+    evidence:
+      - >-
+        [Direct controls](../../../dev/audit/m1/research/direct_verification.md)
+        confirmed three topic failures before repair and both refusal
+        classes on all 108 malformed cases in both modes after repair.
+      - >-
+        [Comparison](../../../dev/audit/m1/research/direct_controls.R)
+        matched all twelve live, reopened and user controls exactly.
+        Coherent foreign evidence still failed at filtering. The Cut 59
+        refusal and selection controls passed.
+      - >-
+        [Qualification](../../../dev/audit/m1/research/direct_verification.md#qualification)
+        verified subordinate independence, installed help, debug comparison,
+        full suite, build and package check.

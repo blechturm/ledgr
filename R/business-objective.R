@@ -95,6 +95,11 @@ print.ledgr_business_objective <- function(x, ...) {
 #' already-computed [ledgr_dsr()] or [ledgr_min_track_record()] result. It never
 #' recomputes the diagnostic. Admissible columns are `dsr_probability` and
 #' `status` for DSR, and `min_track_record_length` and `status` for MinTRL.
+#' Supply the full diagnostic result. Every summary row must identify the
+#' same panel as `x$metadata$panel$panel_hash`. Missing, ambiguous or
+#' conflicting direct evidence raises `ledgr_invalid_diagnostic_threshold`.
+#' A nested clustering result cannot supply this identity. Filtering
+#' separately compares the recorded source with the sweep's return panel.
 #' Numeric diagnostic thresholds treat `Inf` and `-Inf` as determinate boundary
 #' evidence; missing values and `NaN` fail closed.
 #'
@@ -695,6 +700,32 @@ ledgr_objective_diagnostic_snapshot <- function(x, column) {
       class = c("ledgr_invalid_diagnostic_threshold", "ledgr_invalid_args")
     )
   }
+  sources <- summary[["panel_hash"]]
+  if (!is.character(sources) || is.object(sources) || !is.null(dim(sources)) ||
+      !length(sources) || length(sources) != nrow(summary) || anyNA(sources) ||
+      !nzchar(trimws(sources[[1L]])) || any(sources != sources[[1L]])) {
+    rlang::abort(
+      "Diagnostic rows must identify one nonblank return-panel source.",
+      class = c("ledgr_invalid_diagnostic_threshold", "ledgr_invalid_args")
+    )
+  }
+  # Only the native panel is the direct source. A cluster summary is separate evidence.
+  direct <- x
+  for (field in c("metadata", "panel", "panel_hash")) {
+    if (typeof(direct) != "list" || !is.null(dim(direct)) ||
+        sum(names(direct) %in% field) != 1L) {
+      direct <- NULL
+      break
+    }
+    direct <- direct[[field, exact = TRUE]]
+  }
+  if (!is.character(direct) || !is.null(dim(direct)) || length(direct) != 1L ||
+      !identical(direct[[1L]], sources[[1L]])) {
+    rlang::abort(
+      "The diagnostic's direct panel hash must match its summary source.",
+      class = c("ledgr_invalid_diagnostic_threshold", "ledgr_invalid_args")
+    )
+  }
   records <- lapply(seq_len(nrow(summary)), function(i) {
     list(
       candidate_id = as.character(summary$candidate_id[[i]]),
@@ -711,7 +742,7 @@ ledgr_objective_diagnostic_snapshot <- function(x, column) {
       diagnostic = as.character(x$metadata$diagnostic %||% diagnostic_id),
       schema_version = as.integer(x$metadata$schema_version %||% 1L),
       native_version = as.character(x$metadata$native_version %||% NA_character_),
-      panel_hash = as.character(unique(summary$panel_hash)[[1L]])
+      panel_hash = sources[[1L]]
     ),
     records = records
   )
