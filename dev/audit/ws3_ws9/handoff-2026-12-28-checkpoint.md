@@ -90,6 +90,22 @@ be requested here before any harness run.
 
 No hunk for a shared planning file is proposed at this checkpoint.
 
+## Added after this handoff: two parity ports
+
+Light work from your list, done the same evening
+([record](parity/README.md)). Both run from the installed release build,
+serial, minutes; no timing.
+
+| Anchor | Result |
+| --- | --- |
+| Dense oracle, nine cases | All run, with one recipe repair (strategy admission refuses the recorded strategy factory). Fill counts equal in eight; the late-start dense arm now trades as the facts arm did. Every price difference is equal after rounding to eight decimals (Cut 44). Eleven kinds of difference listed with a proposed class and owner; two of them not yet proven |
+| Pin outcomes, five crossover workloads | No value differs: fills, trades, equity, ledger and the diagnostic trace equal the pin's record, up to 500 × 1,260 |
+| Pin outcomes, the other 230 workloads | Not ported. The recorded runner no longer starts (two test helpers left `tests/testthat` in the test rebuild) |
+| Private reference | Not started; waits for a working private adapter |
+
+These are listings, not gates. Nothing is accepted by them. They repeat on
+the retained product.
+
 ## Your correction to the WS13 handoff
 
 Applied in [ws13_handoff.md](ws13_handoff.md): the two further breaks at

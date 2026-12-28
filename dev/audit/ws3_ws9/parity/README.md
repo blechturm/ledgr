@@ -1,11 +1,19 @@
-# Parity port, dense lane
+# Parity ports: dense lane, and the pin's crossover workloads
 
-Role: preparation record, 2026-12-28. The first of three parity ports
-([readiness](../parity_readiness.md), section 1). It runs the recorded
-dense-lane recipes on the installed release build `4bbd890d` and lists every
-difference from the recorded oracle (`cbf25359`). It is a listing. It gates
-nothing and accepts nothing; the attributions below are proposals. The
-recorded lane, its oracle and its recipes are untouched.
+Role: preparation record, 2026-12-28. Two of three parity ports
+([readiness](../parity_readiness.md), section 1), both run from the
+installed release build `4bbd890d`.
+
+| Anchor | Result |
+| --- | --- |
+| Dense oracle (`cbf25359`), nine cases | All run with one recipe repair. Eleven kinds of difference, each with a proposed class and owner (sections 1 to 5) |
+| Pin outcomes (`7f65733f`), five crossover workloads | **No value differs.** Fills, trades, equity, ledger and the whole diagnostic trace equal the recorded outcomes (section 6). The other 230 recorded workloads are not ported |
+| Private reference | Not started. Needs a working private adapter on the current schema |
+
+Sections 1 to 5 are the dense lane. It runs the recorded dense-lane recipes
+and lists every difference from the recorded oracle. It is a listing. It
+gates nothing and accepts nothing; the attributions below are proposals.
+The recorded lane, its oracle and its recipes are untouched.
 
 Follows the maintainer's rule for the historical anchors: keep the record,
 repair the recipe enough to run, compare what still applies, list every
@@ -78,7 +86,6 @@ identity and representation, and the port reads public readers only.
   the starting accepted-differences list for this anchor, not the final one.
 - Not the oracle's own check. Its six corruption detectors are not ported.
 - Not timing evidence.
-- The pin-outcomes runner and the private worker are still to port.
 
 ## 5. Reproduce
 
@@ -91,3 +98,54 @@ Under a minute, serial, disposable stores. Files, for build `4bbd890d`:
 [kinds of difference](dense_port_4bbd890d_kinds.csv),
 [diagnostic rows by stage](dense_port_4bbd890d_stages.csv),
 [warnings](dense_port_4bbd890d_conditions.csv).
+
+## 6. Pin outcomes: the five crossover workloads
+
+The pin is the old fold engine at the switch (`7f65733f`, end of Cut 27).
+Its recorded outcomes live outside the repository
+(`pin-outcomes-7f65733f/gate/`, 235 workload files).
+
+**The recorded runner no longer starts.** `dev/lean_core/parity/oracle_candidate.R`
+sources two test helpers that the test rebuild took out of `tests/testthat`
+(`helper-availability-v0-2-0-1-witnesses.R` in LDG-3298, `helper-fold-probe.R`
+in LDG-3300). Tried on
+the release build with one small workload: it stops there. It is left as
+recorded. The port takes the crossover recipe from that file unchanged; the
+recipe needs only the shared fixture, whose bars are rounded to eight
+decimals, so Cut 44's exact prices change nothing here.
+
+| Workload | Fills, pin | Fills, this build | Final equity, pin | Final equity, this build |
+| --- | ---: | ---: | --- | --- |
+| 3 × 40 | 7 | 7 | 9999999.0500194207 | 9999999.0500194207 |
+| 10 × 300 | 313 | 313 | 10000056.672337258 | 10000056.672337258 |
+| 10 × 7,200 | 7,971 | 7,971 | 10012372.434941748 | 10012372.434941748 |
+| 20 × 23,400 | 51,242 | 51,242 | 10564607.716622392 | 10564607.716622392 |
+| 500 × 1,260 | 67,725 | 67,725 | 10728506.707646202 | 10728506.707646202 |
+
+Across the five: 480 column comparisons, all equal, exactly. That covers
+every shared column of fills, trades, equity, the typed ledger and the
+diagnostic trace row for row in sequence order, and every instrument
+decision by time and instrument. No warning on either side.
+
+What differs is shape only, the same as rows 9 and 11 above: native
+diagnostic `detail` and `feature_identity`, and the equity reader's columns.
+Ten stored tables of the pin's record have no counterpart read by this port
+(`runs`, `run_provenance`, `run_completion`, `run_telemetry`, coverage,
+summary, the stored pairs, promotion context, tags, `metrics`).
+
+The same comparison code reports the dense lane's last-digit price
+differences, so "all equal" here is not a comparison that cannot fail.
+
+Not covered: the 230 other recorded workloads (constructed cases, witnesses,
+slices 2 to 5, overflow, features, the output-freeze families) and the
+refusal and FIFO records. They need the two removed helpers replaced or the
+workload files ported. That is the larger part of this anchor and is not
+done.
+
+```
+Rscript --vanilla dev/audit/ws3_ws9/parity/pin_port.R <ledgr library> <repository root> <pin outcomes dir> <out dir> [workload,...]
+```
+
+About two minutes for all five, serial. Files: [runs](pin_port_4bbd890d_runs.csv),
+[every comparison](pin_port_4bbd890d.csv), [kinds](pin_port_4bbd890d_kinds.csv),
+[diagnostic rows by stage](pin_port_4bbd890d_stages.csv).
