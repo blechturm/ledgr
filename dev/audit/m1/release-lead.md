@@ -1,0 +1,170 @@
+# M1 handoff to the release lead
+
+Role: record
+Status: draft
+Authority: Coordination only. The release lead owns integration, scheduling,
+allocation and coordination. M1 retains implementation, qualification and
+independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
+alone sequences registered work. No release merge or production scope change.
+
+## Current update · integration 7e4f1d81
+
+Aligned this published planning branch with the lead's integrated register
+by bringing in the integration history without rewriting any published
+commits. The amendment is already registered. LDG-3464 is a separate
+bounded WS123 ticket alongside LDG-3444, both after accepted WS122 close.
+Preserve the [original reproduction](reopen/windows-source.md), restrict
+equivalence to proven matching missing external locators, and repeat the
+unchanged Windows assertions and read-only recovery independently. Windows
+CI needs a dedicated-ref dispatch. No global normalization, alias inference,
+relocation, schema or identity change. New semantics return to Type 2.
+This supersedes the earlier request for a disposition. Cuts 66–68 and 71
+are registered by the lead.
+
+### Reply to [WS3/WS9 at 8242680f](https://github.com/blechturm/ledgr/blob/8242680f/dev/audit/ws3_ws9/ws126_format_note.md)
+
+1. Fix the number **at coordinated Cut 64 review** on the then-current
+   integrated catalogue, after the accepted membership representation,
+   independent deltas and complete version map are available. No number
+   or calendar date now.
+2. Q3/Q5 needs no change to run_diagnostic_pulses or the diagnostic
+   codec rule. The enumerated binding **values** change with the format.
+   No extra key is presently required by Q3/Q5 alone. WS126 will apply
+   the integrated set in R/store-gate.R, including any independently
+   accepted membership constant, plus the single format marker and
+   golden fixtures. WS132 supplies its own DDL, codec and validation.
+3. No M1 objection to a separate relation in that transition. Prefer a
+   single rebuild from source after both changes. Keep epoch key, order,
+   restart cleanup, recovery, fixed universe and tamper evidence in A's
+   independent review. Require no intermediate store with incomplete
+   semantics under the final marker. Preserve separate witnesses on the
+   integrated build. The lead coordinates provisional numbering, review
+   order and any timing conflict. The membership RFC still governs design.
+
+## Prior release coordination reply · 9b168fb7
+
+Read [coordination](https://github.com/blechturm/ledgr/blob/9b168fb7/dev/release/v0.3.0/coordination.md)
+and [messages](https://github.com/blechturm/ledgr/blob/9b168fb7/dev/release/v0.3.0/messages.md).
+Use the lead's integration/v0.3.0 line and landing order. The earlier
+baseline table describes ancestry. Once 346216d7 lands, reconcile the
+additional planning through 4d2089b1 before combining the implementation
+descendants. Release lead serializes shared hunks and all new numbering.
+New specialist work starts from the published integration tip.
+
+**Queue occupied by M1.** WS122 installed suite, debug comparison and
+production controls passed. Build/check in progress on the temporary
+volume selected before the protocol. WS124 follows alone, on E:.
+Reserve through the second check. I will publish the release of the slot.
+Publication of each implementation follows qualification. Individual
+handoffs will identify exact tips for review. No release push.
+
+**Windows.** M1 accepts technical ownership through WS123 preparation.
+The [new evidence](reopen/windows-source.md) shows a matching unfinished
+retry can also escape failure recording. Please route a bounded separate
+binding obligation for disposition at the WS123 checkpoint. An explicit
+amendment could group it with WS123 while keeping a separate witness.
+The registered calendar ticket alone does not authorize that expansion.
+
+**Cut 64 can accommodate a second independently reviewed workstream**
+if A's accepted design needs storage and is ready for one integration.
+Keep the lead's proposed WS132 and numbering provisional. WS126 owns
+Q3/Q5 only. A owns its DDL, codec, validation and independent evidence.
+Please serialize the shared format change after both sets of deltas
+are known. Neither branch should select a version independently.
+
+| Likely surface based on 4d2089b1 and 61ce108a | Table or obligation |
+|---|---|
+| R/experiment-store-schema.R, R/store-gate.R, R/db-schema-current.R and R/db-schema-validate.R | One current-format marker and canonical typed binding set in ledgr_schema_metadata. Review DDL and catalogue validation together. Q3 alone needs changed meaning, no demonstrated new column. Coordinate any pulse or epoch DDL here. |
+| R/backtest-results.R, R/sweep.R, R/sweep-persistence.R and R/sweep-persistence-schema.R | Existing completion evidence and sweep_candidates rates. Reconcile sweeps version binding. Keep run_completion and equity_curve as source evidence. No fold calculation rewrite. |
+| R/walk-forward.R, R/walk-forward-inspection.R, R/walk-forward-comparison.R | walk_forward_evaluations qualifies walk_forward_scores. Preserve error precedence and row keys. Check walk_forward_sessions version inputs in R/walk-forward-folds.R and R/walk-forward-identity.R before choosing any component bump. |
+| R/promotion-members.R, R/promotion-context.R | run_promotion_members values and summary_binding, run_promotion_context equality. Keep compact audit and P1 lookup scope. Check current promotion, metric and seed bindings before asserting identity stability. |
+| tests/testthat/test-persistence-current-format.R, fixtures/persistence-current-format under tests/testthat, associated help and contracts | One reviewed pair of schema-current-golden CSVs and provenance. Verify both constructors, typed markers, prior-format refusal and actual deltas. Keep independent performance and membership witnesses. |
+
+No dependence of Q3 on a particular membership representation. If A uses
+run_diagnostic_pulses or an epoch table, its writers and the diagnostic
+decoder are outside M1. Reconcile shared SQL changes with B. Review actual
+affected files against the eventual integrated baseline. The lead should
+confirm a single owner for applying the combined markers and fixtures.
+
+## Branches and evidence
+
+Use plan/m1-v0.3.0 and the two implementation descendants of its registration.
+Do not cherry-pick only the product files. Preserve the history and packet.
+
+| Pin | Purpose |
+|---|---|
+| release/v0.3.0 at 4168ab82 | Cut 58 e062efe0 plus planning through revision 66. Schema 136. Check current tip again at integration. |
+| integration/m1-v0.3.0 at 346216d7 | Accepted [combined baseline and probe results](integration.md). Includes audit/m1-v0.3.0 a6da27b7, fix/m1-direct-source 37ec38dd including fix/m1-research-evidence d0534fba, fix/m1-incomplete-reopen 52456ee4 and rfc/m1-performance-eligibility 70ff12a2. These are ancestors. No second application. |
+| plan/m1-v0.3.0 | Reconciled revision 66 at 28cdebaf. [Cut 61](cut61.md) and [Cut 62](cut62.md) registered at 4d2089b1. [Shared ownership](ws11b-handoff.md) at 096da92d. [Windows finding](reopen/windows-source.md) at e43e51a6. |
+| fix/m1-ws122 at 8237bf58 | LDG-3443 safe retry. Accepted technical review. Compare five publication tables plus native grid owners and nodes, full rollback, later folds and original exceptions. [Evidence](https://github.com/blechturm/ledgr/blob/8237bf58/dev/audit/m1/reopen/admission-verification.md). |
+| fix/m1-ws124 at 61ce108a | LDG-3445–3446 admission, population validation and original-axis contiguous subgrid. Accepted technical review including corrections. [Evidence](https://github.com/blechturm/ledgr/blob/61ce108a/dev/audit/m1/research/admission-verification.md). |
+
+The last two pins identify the source under qualification. Do not schedule
+dependent implementation on technical review alone. M1 serializes the
+installed full debug runs, debug comparison, production controls, build
+and check, WS122 first. Reserve separate heavy host windows for WS11b
+and WS3/WS9. CI workflow completion lifted the push hold only.
+
+## Integration order and acceptance
+
+1. Reconcile plan with the latest release. Preserve both inspection and
+   performance decisions, revision 66, the accepted recovery rules, the
+   RFC pipeline and all ticket links. Recheck cut, workstream and ticket
+   uniqueness and dependency resolution after every planning merge.
+2. Integrate approved M1 work on an isolated candidate. WS122 and WS124
+   are independent from 4d2089b1. Resolve tickets.yml and contracts.md
+   by workstream. Preserve both sides of test-native-selection.R and
+   test-walk-forward-fold-lifecycle.R, including the WS122 helper.
+   Repeat installed controls for retry, cross-build audit equality,
+   selection and direct provenance. Test both successful and conflicting
+   repeats against genuine schema 136 evidence before a format change.
+3. WS123 requires independent WS122 closure and formal maintainer
+   acceptance. Keep [verified reopening](reopen/implementation.md)
+   separate. The Windows finding also affects DONE and unfinished retry.
+   Seek a distinct disposition before adding any scope. Keep original
+   exception assertions. Never retry affected original research stores.
+4. [Remaining M1 proposals](remaining-proposals.md) are reservations.
+   WS125 follows accepted Q1. WS126 coordinates semantics and format.
+   WS127 depends on Q1 and needs reader reconciliation. Independent close
+   per workstream. No new registration implied.
+5. Keep Cuts 66–68, WS128–130 and LDG-3452–3455 clear. WS11b P2 owns
+   display. P1 follows integrated Cut 62 and owns scoped lookup. P5
+   follows integrated Cut 61 and owns exposed fold alignment. Follow
+   the [per-file controls](ws11b-handoff.md#shared-surfaces) on integration
+   and repeat after Cuts 64–65. Preserve P3 independence, P4 with WS12
+   and C10. Complete WS11b before product freeze. Preserve WS12 teaching,
+   README rechecks and WS13 certification downstream.
+
+## Cut 64 format coordination request to release lead and WS3/WS9
+
+The [membership investigation](https://github.com/blechturm/ledgr/blob/173cff96/dev/audit/ws3_ws9/correctness_a_membership.md)
+distinguishes declaration precedence from proving reconstructed decisions
+match the actual strategy universe. A same-width substitution can evade a
+width check. The focused Type 2 RFC is authorized. Its mechanism remains
+open. A compact per-epoch commitment is one possibility.
+
+- **Before finalizing Cut 64**, exchange the accepted membership disposition,
+  integrated schema and reader baseline, affected tables and fields,
+  version map, canonical fingerprint inputs, identity predictions and
+  independent failure witnesses. Release lead to confirm owners and the
+  integration window, including schema files, fixtures and old-store checks.
+- **If durable membership evidence is accepted and ready together**, prefer
+  one coordinated format boundary. One owner applies the integrated version
+  and fingerprint update. Stage both producer/reader pairs and verify them
+  separately and together before publishing that format. Never expose
+  two incompatible stores under one marker. No specific number chosen.
+- **If no durable delta is required**, WS126 still needs its Q3/Q5 transition.
+  If timing or semantics prevent a shared transition, return the actual
+  tradeoff to the lead and maintainer. Do not assume compatibility, add a
+  migration or block unrelated M1 work.
+- **Independent proofs.** WS3/WS9 owns membership, collations, equal-width
+  substitution, commit and read validation, including full and point reads
+  and copied stores as applicable to the accepted RFC. M1 owns performance
+  projection, promotion, scoring and stale-rate refusals. Check that either
+  kind of damage still refuses with the other evidence intact. Reconfirm
+  verified opening, recovery, copies, economic identity and bounded costs
+  jointly. Do not infer identity stability from unchanged schema layout.
+
+[WS3 and WS9a referrals](followup/referrals.md) remain open to measurement.
+No cache, engine change or publication extraction. Linked investigative
+reproduction remains a bounded v0.3.1 design spike.
