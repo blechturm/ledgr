@@ -12372,6 +12372,35 @@ cuts:
       without corrections. No dropped tickets or own-session verdicts.
       The maintainer accepted the proposal, assigned the identifiers and
       accepted closure. Separate audit and RFC reviews excluded.
+  - id: 61
+    name: "Preserve published studies and verify incomplete reopening"
+    cut: "2026-12-28"
+    status: "open"
+    workstreams: [122, 123]
+    accepted: >-
+      Maintainer accepted [proposal](../../../dev/audit/m1/cut61.md) at
+      f9aa2f1e, brief, review and full-grid clarification on 2026-12-28.
+    cut_review: >-
+      [Independent coverage and grouping](cut_review_61.md) PASS.
+      Verify native grid records and all prior publication on refusal.
+    authority: "[Accepted recovery design](../rfc/rfc_incomplete_reopen_v0_3_0_synthesis.md)"
+    sequencing: "WS122 now, WS123 only after independent WS122 close and maintainer acceptance. Parallel to Cut 62."
+    identity: "Preserve schema 136, execution, binding, scores and identities. Change refusal handling and verified access only."
+  - id: 62
+    name: "Require coherent evaluation evidence for admission"
+    cut: "2026-12-28"
+    status: "open"
+    workstreams: [124]
+    accepted: >-
+      Maintainer accepted [revised proposal](../../../dev/audit/m1/cut62.md)
+      at fc668128, briefs, reviews, audit equality and contiguous-subgrid
+      clarification on 2026-12-28. Revision 66 keeps sparse research separate.
+    cut_review: >-
+      [Independent review](cut_review_62.md) NEEDS_TYPE_2 and REVISE,
+      focused PASS after binding retry equality and strict original adjacency.
+    authority: "[Q1](../rfc/rfc_performance_admissibility_v0_3_0_synthesis.md#2-positive-admission-at-both-boundaries-q1)"
+    sequencing: "WS124 in ticket order, parallel to WS122. Close before WS125. Independent of withholding and reopening."
+    identity: "No new format, audit encoding or identity. Refuse insufficient proof and invalid lattice exclusions."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14459,6 +14488,25 @@ workstreams:
       two-asset sweep, 108 refusals, valid identities, the separate sweep
       check and Windows qualification. No implementation change requested.
       The maintainer accepted the brief, verdict and closure on 2026-12-27.
+  - id: 122
+    name: "Preserve publication on refused reuse"
+    cut: 61
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3443, before WS123", reason: "Isolate publication protection from calendar repair."}
+  - id: 123
+    name: "Verify incomplete reopening from the proven calendar"
+    cut: 61
+    status: "pending"
+    depends_on_workstream: 122
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3444, before Cut 61 close", reason: "Verify both clocks and preserve independent reconstruction and recovery proofs."}
+  - id: 124
+    name: "Require positive evidence before candidate and population admission"
+    cut: 62
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3446, before dependent work", reason: "One proof protects both admission boundaries and eligible populations."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -29631,3 +29679,48 @@ tickets:
         [Qualification](../../../dev/audit/m1/research/direct_verification.md#qualification)
         verified subordinate independence, installed help, debug comparison,
         full suite, build and package check.
+  - id: "LDG-3443"
+    title: "Keep terminal admission refusals outside fresh failure publication"
+    workstream: 122
+    status: "pending"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3439"]
+    scope: "WS122 in the accepted Cut 61 proposal and review, including contracts and help."
+    acceptance:
+      - "Original lookup or open refusal before any replacement on DONE and PARTIAL, alternate ID and later fold. Preserve five tables plus walk_grid parameter_owners and parameter_nodes, public reads, conditions and cleanup."
+      - "Verify successful reuse, fresh failure publication, interrupted restart and replacement rollback. Installed red/green, topics, suite, debug comparison, package and release checks."
+  - id: "LDG-3444"
+    title: "Derive the execution calendar from verified recorded evidence"
+    workstream: 123
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3443"]
+    scope: "WS123 in the accepted Cut 61 proposal, only after WS122 close acceptance."
+    acceptance:
+      - "Verify zero and valued stop prefixes across sealed bar and declared calendars, continuation, copied and split sources, exact completion and corruption refusals with no repair or execution on read."
+      - "Repeat publication controls and separately verify recovery, installed probes, suite, comparison and release checks."
+  - id: "LDG-3445"
+    title: "Validate supplied members and selected evidence at extraction and promotion"
+    workstream: 124
+    status: "pending"
+    priority: "P0"
+    effort: "M"
+    dependencies: ["LDG-3442"]
+    scope: "LDG-3445 in the accepted Cut 62 proposal with verified test error handoff."
+    acceptance:
+      - "Require typed coherent status, completion and applicable error evidence throughout supplied views at both boundaries including repeats. Preserve failed diagnosis, legitimate views, full member checks and refusals before mutation."
+      - "Prove cross-build schema 136 retry equality including bindings, timestamps, identities and execution counts. Preserve genuine conflicts and compact encoding."
+  - id: "LDG-3446"
+    title: "Check populations before projection and retain supplied lattice adjacency"
+    workstream: 124
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3445"]
+    scope: "LDG-3446 in the accepted Cut 62 proposal including integrated proof, help and contracts."
+    acceptance:
+      - "Verify review, objectives, panels, diagnostic provenance and selected test links. Reuse masks and preserve independently validated entry, warnings, carry and scoring precedence."
+      - "Stable regions alone require contiguous eligible rectangles on original levels. Verify gaps, holes, collapse, valid edges, irregular numeric and ordered axes with unchanged statistical rules."
+      - "Installed red/green, identity, persistence, targeted topics, suite, debug comparison, package and release checks."
