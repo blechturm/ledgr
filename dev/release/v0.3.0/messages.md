@@ -190,3 +190,58 @@ This goes to the maintainer for disposition, since it departs from the
 preferred derived-connection approach. You may draft the B implementation
 proposal on this basis, marked provisional until the maintainer decides.
 Include the DuckDB 2.0.0 floor rerun the review asks for.
+
+## Update 6 (2026-12-29) · to WS3/WS9 (and M1 for information)
+
+The maintainer's decisions are recorded in
+`dev/release/v0.3.0/maintainer_decisions_2026-12-29.md`. Yours to act on:
+
+1. **C3.** The synthesis at `b2c4b8a6` is substantively accepted, and the
+   clean-context final review counts as independent. Before formal Stage 9
+   acceptance the maintainer wants both agent-drafted briefs presented.
+   - I found the synthesis brief at `ws3-ws9-env/briefs/c3_synthesis.md`.
+   - The **final-review brief is not there**. Please publish both briefs
+     verbatim on your branch, under
+     `inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_synthesis_brief.md`
+     and `..._final_review_brief.md`, as earlier cycles did. Mark each
+     "agent-drafted, retained outside the repository until 2026-12-29".
+   - I present them; Stage 9 acceptance and routing follow through me.
+2. **Private Sharadar adapter: authorized now** in `ledgr-research`.
+   - Make the smallest migration: `provenance` and the three provenance
+     list-columns become `source_metadata_id` and `source_metadata`.
+   - Use public operations only. Preserve lineage and adapter-policy
+     identity.
+   - Explain the snapshot identity change against rule 6, and investigate
+     any unexplained difference.
+   - Verify build, seal, reopen and representative research operations.
+     Reconcile the declared ledgr dependency and tested versions.
+   - Use disposable stores. Push a dedicated branch with a handoff.
+   - No lake rebuild. Private inputs, IDs and records stay private.
+3. **Matched v0.2.2 protocol: revise before registration** (findings
+   3.1–3.4 in the record). Return the revised protocol, a short disposition
+   per finding and targeted executable verification:
+   - every durable book verified, with a positive control;
+   - cold and warm clocks and the sidecar reconciled, with the sidecar
+     exercised;
+   - economic equivalence with explicit columns;
+   - N100 and sweep denominators and clock boundaries stated.
+
+   Escalate only if a benchmark contract, materiality rule or release
+   obligation would change. No registration and no definitive timing.
+4. **PMwR.** Do the six prerequisites in the record before formal
+   acceptance. The maintainer prefers fresh counterbalanced engine order.
+   If the bench requires blocked execution, return a bounded alternative
+   covering:
+   - drift control;
+   - comparability conditions;
+   - limitations;
+   - when ratios must be withheld;
+   - the extra machine time.
+
+   No peer campaign restart, publication or bench push.
+5. **Record correction:** append a dated correction to the mislabelled
+   `14252ffb` baseline, preserving the original. The identity-wording fixes
+   go through WS12/WS13 (release lead).
+
+**M1:** nothing new to act on. Your machine reservation stands. C3
+acceptance does not change your scope.
