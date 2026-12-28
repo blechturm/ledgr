@@ -1,6 +1,14 @@
-Sys.setenv(TMPDIR = "C:/Users/maxth/ledgr-wt/ws3-ws9-env/tmp")
+# Usage: Rscript --vanilla check.R <libraries root>
+# Reruns probe.R into scratch directories for both builds, diffs the CSV
+# lines against the recorded ones, runs the gut, and checks package scope.
+# <libraries root> holds lib-4bbd890d/ and lib-v0.2.2/ (see probe.R).
+# Portable entry point (2026-12-29): the first recorded version named one
+# machine's temporary folder and R executable.
+libraries <- commandArgs(TRUE)[1]
+stopifnot(!is.na(libraries), dir.exists(libraries))
 here <- dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(), value = TRUE))))
 root <- normalizePath(file.path(here, "../../../.."))
+rscript <- file.path(R.home("bin"), "Rscript")
 scope <- function() {
   dirs <- file.path(root, c("R", "src", "tests", "man", "inst/design"))
   paths <- c(file.path(root, c("DESCRIPTION", "NAMESPACE")),
@@ -9,12 +17,11 @@ scope <- function() {
 }
 before <- scope()
 compare <- function(build, gut = FALSE) {
-  scratch <- tempfile(tmpdir = Sys.getenv("TMPDIR"))
+  scratch <- tempfile("placement_response_")
   stopifnot(dir.create(scratch))
   on.exit(unlink(scratch, recursive = TRUE))
-  status <- system2("C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe",
-                    c("--vanilla", shQuote(file.path(here, "probe.R")), build,
-                      shQuote(scratch), if (gut) "gut"))
+  status <- system2(rscript, c("--vanilla", shQuote(file.path(here, "probe.R")), build,
+                               shQuote(scratch), shQuote(libraries), if (gut) "gut"))
   stopifnot(status == 0L)
   files <- list.files(here, paste0("-", build, "[.]csv$"))
   stopifnot(length(files) > 0L, identical(files, list.files(scratch)))

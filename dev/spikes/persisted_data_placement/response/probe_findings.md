@@ -4,10 +4,15 @@ Stage 3 evidence, 2026-12-28. Can ordinary reads change the recorded answer
 when the store is unchanged? **Yes.** This is a correctness probe, with no
 speed ranking or change to ledgr. Reproduce from the repository root in PowerShell.
 
-```powershell
-$env:TMPDIR = 'C:/Users/maxth/ledgr-wt/ws3-ws9-env/tmp'
-& 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe' --vanilla dev/spikes/persisted_data_placement/response/check.R
 ```
+Rscript --vanilla dev/spikes/persisted_data_placement/response/check.R <libraries root>
+```
+
+`<libraries root>` holds `lib-4bbd890d/` and `lib-v0.2.2/`, each an installed
+ledgr with a `SOURCE_COMMIT.txt`. (Entry points made portable by the seed
+author on 2026-12-29 at the maintainer's request; the first recorded version
+named one machine's paths. The recorded CSVs are unchanged and the portable
+checker reproduced them.)
 
 [check.R](check.R) runs [probe.R](probe.R) serially in scratch directories,
 diffs CSV lines, checks package scope by file list, size and modification time,

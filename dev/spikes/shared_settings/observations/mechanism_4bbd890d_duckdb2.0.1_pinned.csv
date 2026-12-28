@@ -1,0 +1,226 @@
+"form","setting","answer","same_as_none"
+"order, bare","none","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, ASC NULLS LAST","none","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, binary collation","none","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, encoded bytes","none","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"time order, bare","none","1|2|3|5|0|4",TRUE
+"time order, ASC NULLS LAST","none","1|2|3|5|0|4",TRUE
+"equality, bare","none","1",TRUE
+"equality, binary collation","none","1",TRUE
+"equality, encoded bytes","none","1",TRUE
+"IN list, bare","none","2",TRUE
+"join, bare","none","5",TRUE
+"join, encoded bytes","none","5",TRUE
+"group, bare","none","6",TRUE
+"group, encoded bytes","none","6",TRUE
+"distinct, bare","none","5",TRUE
+"partition, bare","none","6",TRUE
+"window order, bare","none","613245",TRUE
+"window order, encoded bytes","none","613245",TRUE
+"min of text, bare","none","Alpha",TRUE
+"range on text, bare","none","4",TRUE
+"ordered aggregate, bare","none","Alpha,BETA,alpha,beta,Ära",TRUE
+"integer division","none","3.5",TRUE
+"division by zero","none","inf",TRUE
+"timestamp as text","none","2024-01-06 00:00:00",TRUE
+"epoch of timestamp","none","1704499200",TRUE
+"order, bare","default_order = 'DESC'","Ära|beta|alpha|BETA|Alpha|NA",FALSE
+"order, ASC NULLS LAST","default_order = 'DESC'","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, binary collation","default_order = 'DESC'","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, encoded bytes","default_order = 'DESC'","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"time order, bare","default_order = 'DESC'","0|5|3|2|1|4",FALSE
+"time order, ASC NULLS LAST","default_order = 'DESC'","1|2|3|5|0|4",TRUE
+"equality, bare","default_order = 'DESC'","1",TRUE
+"equality, binary collation","default_order = 'DESC'","1",TRUE
+"equality, encoded bytes","default_order = 'DESC'","1",TRUE
+"IN list, bare","default_order = 'DESC'","2",TRUE
+"join, bare","default_order = 'DESC'","5",TRUE
+"join, encoded bytes","default_order = 'DESC'","5",TRUE
+"group, bare","default_order = 'DESC'","6",TRUE
+"group, encoded bytes","default_order = 'DESC'","6",TRUE
+"distinct, bare","default_order = 'DESC'","5",TRUE
+"partition, bare","default_order = 'DESC'","6",TRUE
+"window order, bare","default_order = 'DESC'","653421",FALSE
+"window order, encoded bytes","default_order = 'DESC'","613245",TRUE
+"min of text, bare","default_order = 'DESC'","Alpha",TRUE
+"range on text, bare","default_order = 'DESC'","4",TRUE
+"ordered aggregate, bare","default_order = 'DESC'","Ära,beta,alpha,BETA,Alpha",FALSE
+"integer division","default_order = 'DESC'","3.5",TRUE
+"division by zero","default_order = 'DESC'","inf",TRUE
+"timestamp as text","default_order = 'DESC'","2024-01-06 00:00:00",TRUE
+"epoch of timestamp","default_order = 'DESC'","1704499200",TRUE
+"order, bare","default_null_order = 'NULLS_FIRST'","NA|Alpha|BETA|alpha|beta|Ära",FALSE
+"order, ASC NULLS LAST","default_null_order = 'NULLS_FIRST'","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, binary collation","default_null_order = 'NULLS_FIRST'","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, encoded bytes","default_null_order = 'NULLS_FIRST'","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"time order, bare","default_null_order = 'NULLS_FIRST'","4|1|2|3|5|0",FALSE
+"time order, ASC NULLS LAST","default_null_order = 'NULLS_FIRST'","1|2|3|5|0|4",TRUE
+"equality, bare","default_null_order = 'NULLS_FIRST'","1",TRUE
+"equality, binary collation","default_null_order = 'NULLS_FIRST'","1",TRUE
+"equality, encoded bytes","default_null_order = 'NULLS_FIRST'","1",TRUE
+"IN list, bare","default_null_order = 'NULLS_FIRST'","2",TRUE
+"join, bare","default_null_order = 'NULLS_FIRST'","5",TRUE
+"join, encoded bytes","default_null_order = 'NULLS_FIRST'","5",TRUE
+"group, bare","default_null_order = 'NULLS_FIRST'","6",TRUE
+"group, encoded bytes","default_null_order = 'NULLS_FIRST'","6",TRUE
+"distinct, bare","default_null_order = 'NULLS_FIRST'","5",TRUE
+"partition, bare","default_null_order = 'NULLS_FIRST'","6",TRUE
+"window order, bare","default_null_order = 'NULLS_FIRST'","124356",FALSE
+"window order, encoded bytes","default_null_order = 'NULLS_FIRST'","613245",TRUE
+"min of text, bare","default_null_order = 'NULLS_FIRST'","Alpha",TRUE
+"range on text, bare","default_null_order = 'NULLS_FIRST'","4",TRUE
+"ordered aggregate, bare","default_null_order = 'NULLS_FIRST'","Alpha,BETA,alpha,beta,Ära",TRUE
+"integer division","default_null_order = 'NULLS_FIRST'","3.5",TRUE
+"division by zero","default_null_order = 'NULLS_FIRST'","inf",TRUE
+"timestamp as text","default_null_order = 'NULLS_FIRST'","2024-01-06 00:00:00",TRUE
+"epoch of timestamp","default_null_order = 'NULLS_FIRST'","1704499200",TRUE
+"order, bare","default_collation = 'nocase'","Alpha|alpha|BETA|beta|Ära|NA",FALSE
+"order, ASC NULLS LAST","default_collation = 'nocase'","Alpha|alpha|BETA|beta|Ära|NA",FALSE
+"order, binary collation","default_collation = 'nocase'","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, encoded bytes","default_collation = 'nocase'","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"time order, bare","default_collation = 'nocase'","1|2|3|5|0|4",TRUE
+"time order, ASC NULLS LAST","default_collation = 'nocase'","1|2|3|5|0|4",TRUE
+"equality, bare","default_collation = 'nocase'","2",FALSE
+"equality, binary collation","default_collation = 'nocase'","1",TRUE
+"equality, encoded bytes","default_collation = 'nocase'","1",TRUE
+"IN list, bare","default_collation = 'nocase'","4",FALSE
+"join, bare","default_collation = 'nocase'","9",FALSE
+"join, encoded bytes","default_collation = 'nocase'","5",TRUE
+"group, bare","default_collation = 'nocase'","4",FALSE
+"group, encoded bytes","default_collation = 'nocase'","6",TRUE
+"distinct, bare","default_collation = 'nocase'","3",FALSE
+"partition, bare","default_collation = 'nocase'","8",FALSE
+"window order, bare","default_collation = 'nocase'","612345",FALSE
+"window order, encoded bytes","default_collation = 'nocase'","613245",TRUE
+"min of text, bare","default_collation = 'nocase'","Alpha",TRUE
+"range on text, bare","default_collation = 'nocase'","3",FALSE
+"ordered aggregate, bare","default_collation = 'nocase'","Alpha,alpha,BETA,beta,Ära",FALSE
+"integer division","default_collation = 'nocase'","3.5",TRUE
+"division by zero","default_collation = 'nocase'","inf",TRUE
+"timestamp as text","default_collation = 'nocase'","2024-01-06 00:00:00",TRUE
+"epoch of timestamp","default_collation = 'nocase'","1704499200",TRUE
+"order, bare","integer_division = true","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, ASC NULLS LAST","integer_division = true","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, binary collation","integer_division = true","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, encoded bytes","integer_division = true","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"time order, bare","integer_division = true","1|2|3|5|0|4",TRUE
+"time order, ASC NULLS LAST","integer_division = true","1|2|3|5|0|4",TRUE
+"equality, bare","integer_division = true","1",TRUE
+"equality, binary collation","integer_division = true","1",TRUE
+"equality, encoded bytes","integer_division = true","1",TRUE
+"IN list, bare","integer_division = true","2",TRUE
+"join, bare","integer_division = true","5",TRUE
+"join, encoded bytes","integer_division = true","5",TRUE
+"group, bare","integer_division = true","6",TRUE
+"group, encoded bytes","integer_division = true","6",TRUE
+"distinct, bare","integer_division = true","5",TRUE
+"partition, bare","integer_division = true","6",TRUE
+"window order, bare","integer_division = true","613245",TRUE
+"window order, encoded bytes","integer_division = true","613245",TRUE
+"min of text, bare","integer_division = true","Alpha",TRUE
+"range on text, bare","integer_division = true","4",TRUE
+"ordered aggregate, bare","integer_division = true","Alpha,BETA,alpha,beta,Ära",TRUE
+"integer division","integer_division = true","3",FALSE
+"division by zero","integer_division = true","REFUSED: duckdb_error",FALSE
+"timestamp as text","integer_division = true","2024-01-06 00:00:00",TRUE
+"epoch of timestamp","integer_division = true","1704499200",TRUE
+"order, bare","ieee_floating_point_ops = false","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, ASC NULLS LAST","ieee_floating_point_ops = false","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, binary collation","ieee_floating_point_ops = false","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, encoded bytes","ieee_floating_point_ops = false","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"time order, bare","ieee_floating_point_ops = false","1|2|3|5|0|4",TRUE
+"time order, ASC NULLS LAST","ieee_floating_point_ops = false","1|2|3|5|0|4",TRUE
+"equality, bare","ieee_floating_point_ops = false","1",TRUE
+"equality, binary collation","ieee_floating_point_ops = false","1",TRUE
+"equality, encoded bytes","ieee_floating_point_ops = false","1",TRUE
+"IN list, bare","ieee_floating_point_ops = false","2",TRUE
+"join, bare","ieee_floating_point_ops = false","5",TRUE
+"join, encoded bytes","ieee_floating_point_ops = false","5",TRUE
+"group, bare","ieee_floating_point_ops = false","6",TRUE
+"group, encoded bytes","ieee_floating_point_ops = false","6",TRUE
+"distinct, bare","ieee_floating_point_ops = false","5",TRUE
+"partition, bare","ieee_floating_point_ops = false","6",TRUE
+"window order, bare","ieee_floating_point_ops = false","613245",TRUE
+"window order, encoded bytes","ieee_floating_point_ops = false","613245",TRUE
+"min of text, bare","ieee_floating_point_ops = false","Alpha",TRUE
+"range on text, bare","ieee_floating_point_ops = false","4",TRUE
+"ordered aggregate, bare","ieee_floating_point_ops = false","Alpha,BETA,alpha,beta,Ära",TRUE
+"integer division","ieee_floating_point_ops = false","3.5",TRUE
+"division by zero","ieee_floating_point_ops = false","REFUSED: duckdb_error",FALSE
+"timestamp as text","ieee_floating_point_ops = false","2024-01-06 00:00:00",TRUE
+"epoch of timestamp","ieee_floating_point_ops = false","1704499200",TRUE
+"order, bare","TimeZone = 'Asia/Tokyo'","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, ASC NULLS LAST","TimeZone = 'Asia/Tokyo'","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, binary collation","TimeZone = 'Asia/Tokyo'","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, encoded bytes","TimeZone = 'Asia/Tokyo'","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"time order, bare","TimeZone = 'Asia/Tokyo'","1|2|3|5|0|4",TRUE
+"time order, ASC NULLS LAST","TimeZone = 'Asia/Tokyo'","1|2|3|5|0|4",TRUE
+"equality, bare","TimeZone = 'Asia/Tokyo'","1",TRUE
+"equality, binary collation","TimeZone = 'Asia/Tokyo'","1",TRUE
+"equality, encoded bytes","TimeZone = 'Asia/Tokyo'","1",TRUE
+"IN list, bare","TimeZone = 'Asia/Tokyo'","2",TRUE
+"join, bare","TimeZone = 'Asia/Tokyo'","5",TRUE
+"join, encoded bytes","TimeZone = 'Asia/Tokyo'","5",TRUE
+"group, bare","TimeZone = 'Asia/Tokyo'","6",TRUE
+"group, encoded bytes","TimeZone = 'Asia/Tokyo'","6",TRUE
+"distinct, bare","TimeZone = 'Asia/Tokyo'","5",TRUE
+"partition, bare","TimeZone = 'Asia/Tokyo'","6",TRUE
+"window order, bare","TimeZone = 'Asia/Tokyo'","613245",TRUE
+"window order, encoded bytes","TimeZone = 'Asia/Tokyo'","613245",TRUE
+"min of text, bare","TimeZone = 'Asia/Tokyo'","Alpha",TRUE
+"range on text, bare","TimeZone = 'Asia/Tokyo'","4",TRUE
+"ordered aggregate, bare","TimeZone = 'Asia/Tokyo'","Alpha,BETA,alpha,beta,Ära",TRUE
+"integer division","TimeZone = 'Asia/Tokyo'","3.5",TRUE
+"division by zero","TimeZone = 'Asia/Tokyo'","inf",TRUE
+"timestamp as text","TimeZone = 'Asia/Tokyo'","2024-01-06 00:00:00",TRUE
+"epoch of timestamp","TimeZone = 'Asia/Tokyo'","1704499200",TRUE
+"order, bare","preserve_insertion_order = false","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, ASC NULLS LAST","preserve_insertion_order = false","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, binary collation","preserve_insertion_order = false","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, encoded bytes","preserve_insertion_order = false","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"time order, bare","preserve_insertion_order = false","1|2|3|5|0|4",TRUE
+"time order, ASC NULLS LAST","preserve_insertion_order = false","1|2|3|5|0|4",TRUE
+"equality, bare","preserve_insertion_order = false","1",TRUE
+"equality, binary collation","preserve_insertion_order = false","1",TRUE
+"equality, encoded bytes","preserve_insertion_order = false","1",TRUE
+"IN list, bare","preserve_insertion_order = false","2",TRUE
+"join, bare","preserve_insertion_order = false","5",TRUE
+"join, encoded bytes","preserve_insertion_order = false","5",TRUE
+"group, bare","preserve_insertion_order = false","6",TRUE
+"group, encoded bytes","preserve_insertion_order = false","6",TRUE
+"distinct, bare","preserve_insertion_order = false","5",TRUE
+"partition, bare","preserve_insertion_order = false","6",TRUE
+"window order, bare","preserve_insertion_order = false","613245",TRUE
+"window order, encoded bytes","preserve_insertion_order = false","613245",TRUE
+"min of text, bare","preserve_insertion_order = false","Alpha",TRUE
+"range on text, bare","preserve_insertion_order = false","4",TRUE
+"ordered aggregate, bare","preserve_insertion_order = false","Alpha,BETA,alpha,beta,Ära",TRUE
+"integer division","preserve_insertion_order = false","3.5",TRUE
+"division by zero","preserve_insertion_order = false","inf",TRUE
+"timestamp as text","preserve_insertion_order = false","2024-01-06 00:00:00",TRUE
+"epoch of timestamp","preserve_insertion_order = false","1704499200",TRUE
+"order, bare","threads = 1","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, ASC NULLS LAST","threads = 1","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, binary collation","threads = 1","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"order, encoded bytes","threads = 1","Alpha|BETA|alpha|beta|Ära|NA",TRUE
+"time order, bare","threads = 1","1|2|3|5|0|4",TRUE
+"time order, ASC NULLS LAST","threads = 1","1|2|3|5|0|4",TRUE
+"equality, bare","threads = 1","1",TRUE
+"equality, binary collation","threads = 1","1",TRUE
+"equality, encoded bytes","threads = 1","1",TRUE
+"IN list, bare","threads = 1","2",TRUE
+"join, bare","threads = 1","5",TRUE
+"join, encoded bytes","threads = 1","5",TRUE
+"group, bare","threads = 1","6",TRUE
+"group, encoded bytes","threads = 1","6",TRUE
+"distinct, bare","threads = 1","5",TRUE
+"partition, bare","threads = 1","6",TRUE
+"window order, bare","threads = 1","613245",TRUE
+"window order, encoded bytes","threads = 1","613245",TRUE
+"min of text, bare","threads = 1","Alpha",TRUE
+"range on text, bare","threads = 1","4",TRUE
+"ordered aggregate, bare","threads = 1","Alpha,BETA,alpha,beta,Ära",TRUE
+"integer division","threads = 1","3.5",TRUE
+"division by zero","threads = 1","inf",TRUE
+"timestamp as text","threads = 1","2024-01-06 00:00:00",TRUE
+"epoch of timestamp","threads = 1","1704499200",TRUE

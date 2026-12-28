@@ -1,9 +1,13 @@
-env <- "C:/Users/maxth/ledgr-wt/ws3-ws9-env"
-Sys.setenv(TMPDIR = file.path(env, "tmp"))
+# Usage: Rscript --vanilla probe.R <build> <out dir> <libraries root> [gut]
+# <build> is 4bbd890d or v0.2.2; <libraries root> holds lib-<build>/ with an
+# installed ledgr and a SOURCE_COMMIT.txt. Stores go to the session tempdir().
+# Portable entry point (2026-12-29): the first recorded version named one
+# machine's paths. The recorded CSVs are unchanged.
 args <- commandArgs(TRUE)
+stopifnot(length(args) >= 3L)
 out <- args[2]
 gut <- "gut" %in% args
-lib <- file.path(env, paste0("lib-", args[1]))
+lib <- normalizePath(file.path(args[3], paste0("lib-", args[1])), winslash = "/")
 suppressPackageStartupMessages(library(ledgr, lib.loc = lib))
 commit <- readLines(file.path(lib, "SOURCE_COMMIT.txt"), warn = FALSE)[1]
 stopifnot(args[1] %in% c("4bbd890d", "v0.2.2"), dir.exists(out))
