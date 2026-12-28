@@ -268,7 +268,7 @@ ledgr_sweep_collect_retained_trades <- function(results, sweep_id) {
 #' ledgr_snapshot_close(snapshot)
 #' @export
 ledgr_sweep_returns <- function(x, candidates = NULL) {
-  ledgr_sweep_returns_resolve(x, candidates = candidates)
+  ledgr_sweep_returns_public_columns(ledgr_sweep_returns_resolve(x, candidates = candidates))
 }
 
 #' @describeIn ledgr_sweep_returns Return retained closed-trade evidence for
@@ -292,7 +292,8 @@ ledgr_sweep_returns_wide <- function(x,
                                      candidates = NULL,
                                      value = c("returns", "equity")) {
   value <- match.arg(value)
-  long <- ledgr_sweep_returns_resolve(x, candidates = candidates, require_completed = TRUE)
+  long <- ledgr_sweep_returns_public_columns(
+    ledgr_sweep_returns_resolve(x, candidates = candidates, require_completed = TRUE))
   ids <- if (is.null(candidates)) {
     unique(as.character(long$candidate_id))
   } else {
@@ -449,6 +450,18 @@ ledgr_sweep_panel_project <- function(x, requested, completed, value, complete) 
     candidates = requested,
     require_completed = TRUE
   )
+  # Check the retained owner before projection or structural first-row removal.
+  # A relabelled DONE row must never supply an incomplete history.
+  status <- long[["status"]]
+  origin <- long[["candidate_row"]]
+  if (!is.vector(status, "character") || length(status) != nrow(long) ||
+      anyNA(status) || any(status != "DONE") || anyDuplicated(x$candidate_id) ||
+      (!is.null(origin) && !is.null(x[["candidate_row"]]) &&
+       !identical(origin, x$candidate_row[match(long$candidate_id, x$candidate_id)]))) {
+    rlang::abort("Retained rows must agree with the completed candidates and their original positions.",
+      class = c("ledgr_invalid_sweep_panel_input", "ledgr_invalid_args"))
+  }
+  long <- ledgr_sweep_returns_public_columns(long)
   used <- requested[requested %in% unique(as.character(long$candidate_id))]
   excluded <- setdiff(as.character(x$candidate_id), used)
   if (length(used) == 0L) {
@@ -1033,7 +1046,7 @@ ledgr_sweep_returns_resolve <- function(x, candidates = NULL, require_completed 
     )
     returns <- ledgr_sweep_returns_filter_and_order(returns, candidates)
   }
-  ledgr_sweep_returns_public_columns(returns)
+  returns
 }
 
 ledgr_sweep_returns_filter_and_order <- function(returns, candidates) {

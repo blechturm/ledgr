@@ -76,6 +76,12 @@ test_that("retained series drop structural first NA and wide names escape only r
   expect_identical(panel$first_row_dropped, TRUE)
   expect_identical(panel$panel_hash, ledgr::ledgr_return_panel(panel$matrix, ts = panel$ts_utc)$panel_hash)
   expect_identical(ledgr::ledgr_candidate(sweep, "ts_utc")$candidate_id, "ts_utc")
+  # LDG-3446: status must survive even on the structural first row.
+  broken <- sweep
+  attr(broken, "sweep_returns")$status[1] <- "INCOMPLETE"
+  expect_error(ledgr::ledgr_sweep_returns_panel(broken), class = "ledgr_invalid_sweep_panel_input")
+  attr(broken, "sweep_returns")$status <- NULL
+  expect_error(ledgr::ledgr_sweep_returns_panel(broken), class = "ledgr_invalid_sweep_panel_input")
   ragged <- sweep
   attr(ragged, "sweep_returns") <- long[-5L, ]
   expect_error(ledgr::ledgr_sweep_returns_panel(ragged), class = "ledgr_sweep_returns_incomplete_panel")

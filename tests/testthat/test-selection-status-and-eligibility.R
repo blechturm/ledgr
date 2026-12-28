@@ -23,7 +23,7 @@ test_that("mixed status candidates disclose counts and flags while only DONE rem
     held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
   sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(clean = list(strategy = list(asset = "clean")),
     frozen = list(strategy = list(asset = "AAA")), incomplete = list(strategy = list(asset = "BBB")),
-    failed = list(strategy = list(asset = "fail"))))
+    failed = list(strategy = list(asset = "fail"))), retain = ledgr::ledgr_sweep_retention("completed"))
   expect_identical(sweep$status, c("DONE", "DONE", "INCOMPLETE", "FAILED"))
   expect_identical(sweep$valuation_state, c("current", "frozen", "current", NA_character_))
   expect_identical(sweep$frozen_instrument_sessions, c(0L, 1L, 0L, NA_integer_))
@@ -52,6 +52,15 @@ test_that("mixed status candidates disclose counts and flags while only DONE rem
   expect_identical(reopened$annualized_return[3:4], c(NA_real_, NA_real_))
   # LDG-3446: a relabelled alternative must fail before population projection,
   # even if a panel request names only the unaltered candidate.
+  swapped <- reopened
+  swapped$candidate_id[c(1, 3)] <- swapped$candidate_id[c(3, 1)]
+  expect_error(ledgr::ledgr_sweep_returns_panel(swapped, candidates = "incomplete"),
+    class = "ledgr_invalid_sweep_panel_input")
+  expect_error(ledgr::ledgr_sweep_filter(swapped,
+    ledgr::ledgr_business_objective(ledgr::ledgr_objective_positive_trajectory())),
+    class = "ledgr_invalid_sweep_panel_input")
+  expect_identical(ledgr::ledgr_sweep_returns_panel(reopened[c(2, 1), ])$candidate_ids,
+    c("frozen", "clean"))
   wrong <- reopened
   wrong$status[3] <- "DONE"
   expect_error(ledgr::ledgr_sweep_review(wrong, rank_by = -final_equity),
