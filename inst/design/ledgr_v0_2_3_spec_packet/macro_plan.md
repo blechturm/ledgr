@@ -61,6 +61,8 @@ reviews. The report stays advisory.
 and WS13. The existing governance process applies throughout v0.3.0.
 [Revision 64](#revision-64) adds three questions about work outside the
 fold stages to M1, WS3 and WS9a.
+[Revision 65](#revision-65) asks WS11b to check how researchers use
+public results and WS12 to teach the verified paths.
 
 <a id="pit-scheduling"></a>
 
@@ -444,6 +446,8 @@ Review [the selected references](#revision-62) when integrating Cut 58,
 checking inspection, preparing documentation and verifying portability.
 Use [revision 63](#revision-63) to reconcile design guidance in stages E and F.
 Use [revision 64](#revision-64) in the existing stage D review and stage C profiles.
+Carry the [WS11b findings](#ws11b-public-workflows) from D into the
+[WS12 examples](#ws12-public-workflows) in E under [revision 65](#revision-65).
 
 | Stage | Work and exit condition |
 | --- | --- |
@@ -1722,6 +1726,46 @@ reopening may execute user code. No wholesale environment capture.
   Record [module ownership](#revision-61) alongside the boundary decision.
   Distinguish an internal helper's responsibility from its file location.
 
+<a id="ws11b-public-workflows"></a>
+
+**WS11b audit question.** Can a researcher complete each of the
+[six tasks](../ledgr_roadmap.md#research-ux-completion) using documented
+public operations and ordinary R table manipulation without reconstructing
+relationships between objects, navigating nested implementation records,
+interpreting private attributes or managing internal resource ownership?
+
+Replay the [six exercises](../../../dev/spikes/research_ux/design_inputs.md)
+against the integrated readers. Reuse Cut 58 evidence and the
+[four WS11a questions](#ws11-research-questions). A documented field,
+a table column or a join on documented keys is ordinary R. Flag the step
+where a reader must guess an association, recover evidence lost in a
+projection or know how an object is stored. In particular, check the following.
+
+- **Follow a fold to its test.** Compare live and reopened sessions. Include
+  an earlier fold with no test and a scoring failure after execution.
+  Use the verified session and fold to follow `test_run_id`. List position
+  and matching a training key to a test key can both mislead. Distinguish
+  candidate extraction from opening the test run. Can the reader release
+  resources safely without walking a list of handles or closing a borrowed
+  store? Assess lookup by fold and `close(wf)` only if a gap remains.
+- **Analyse a sweep.** Can the researcher build the sensitivity plot from
+  returned values when settings appear in the print? Try strategy and
+  feature settings with overlapping names and a non-scalar setting.
+  Preserve row order, identity, status and warnings. Separate a useful
+  table for plotting from the evidence needed to select a candidate.
+- **Explain a promotion.** Check what WS11a makes available alongside
+  `ledgr_run_promotion_context()`. Can a reader identify what
+  was compared and selected without unpacking the full audit? A source
+  ID alone does not guarantee a saved sweep. Use the
+  [M1 decision](#revision-65) for selection from a review.
+
+In the existing WS11 findings table, record the shortest working example,
+any unsupported step and its consequence, and the disposition for each
+task. Pass verified recipes to WS12. Require evidence under the
+[scope freeze](../ledgr_roadmap.md#scope-freeze) for the smallest repair.
+Defer conveniences and record recurring gaps for [v0.3.1](../ledgr_roadmap.md#research-read-followups).
+This question adds no export requirement.
+
 ### WS12. Documentation and debt (R2, M1, M5, M7, H5b, U1, M6)
 
 Reconcile [design guidance](#design-consistency) with the integrated product.
@@ -2098,6 +2142,26 @@ functions and loops. Show the guarded lookup from execution to decision,
 window and carry limits, comparison qualifiers, session discovery,
 preparation and the explicit grid read. Explain what sharing discloses,
 including settings for candidates never selected.
+
+<a id="ws12-public-workflows"></a>
+
+**WS12 teaching objective.** A reader can follow a result to the evidence
+needed for the next decision using only public help, visible code and
+ordinary R. Apply the [WS11b findings](#ws11b-public-workflows) in the
+existing examples after WS11b and WS14. Prefer documented reads for
+settings, completion and promotion context. Use named columns directly.
+Replace unnecessary nested indexing, private attributes and manual handle
+traversal wherever the integrated API supplies a public route. Explain
+remaining limitations and who closes any resource the example opens.
+
+Show how to follow a comparison row to the held-out run and how to keep
+the evidence behind a plot or filtered table. Once delivered, teach
+`review |> ledgr_candidate(1)` and selection by unique ID on that review.
+Show why the display limit does not bound selection and why first place
+alone cannot establish a valid winner. Distinguish a withheld statistic
+from an undefined one and investigation from promotion. Execute the visible
+steps on the frozen API, check identities and outcomes after reopening
+where supported, and use the existing R2 cold read to check discoverability.
 
 <a id="ws12-sweep-sensitivity"></a>
 
@@ -3853,6 +3917,29 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-65"></a>
+
+### Revision 65, 2026-12-28
+
+The maintainer added a [public workflow question](#ws11b-public-workflows)
+to WS11b and a [teaching objective](#ws12-public-workflows) to WS12.
+See the [inspection amendment](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#public-workflow-audit)
+and [R2 amendment](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md#public-workflow-teaching).
+Keep the six tasks, Cut 58 scope, stage order, governance and release
+gates unchanged. No general accessor expansion or new cut is authorized.
+
+**M1 dependency.** The [Stage 6 decisions at be46d98b](https://github.com/blechturm/ledgr/blob/be46d98b8bdfce8f20c40e14f27a13c9017026ed/inst/design/rfc/rfc_performance_admissibility_v0_3_0_maintainer_decisions.md)
+include Q6 for v0.3.0, separately verifiable after Q1. The
+[retry reproduction](https://github.com/blechturm/ledgr/blob/be46d98b8bdfce8f20c40e14f27a13c9017026ed/dev/spikes/performance_admissibility/review.R)
+shows why selecting the same ID from the original sweep can change the
+selection audit. For `ledgr_candidate(review, which)`, require an explicit
+position or unique ID in the full ranked population, even for one row.
+The preview limit `n` affects only display. Preserve Q1 checks at extraction
+and promotion, refuse stale displays and never reevaluate the ranking.
+M1 owns synthesis, independent verification and subsequent routing. This plan
+neither closes that cycle nor authorizes implementation. Keep the
+[scope freeze](../ledgr_roadmap.md#scope-freeze) in force throughout.
 
 <a id="revision-64"></a>
 

@@ -4,9 +4,9 @@
 **Status** — Accepted 2026-12-26 with [M1–M7](rfc_documentation_roles_v0_2_3_maintainer_decisions.md#decisions) after Stage 8 and its patches.
 [Revision 59](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-59) records acceptance. The [WS12 cut](README.md#documentation-roles-pin-reset)
 owns implementation and contract amendments. WS13 verifies the independent handoff.
+**Amended 2026-12-28.** The maintainer accepted the [teaching amendment](#public-workflow-teaching) under [revision 65](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-65).
 [Brief](rfc_documentation_roles_v0_2_3_synthesis_brief.md#L3-L13) · [RFC cycle](../rfc_cycle.md#L28-L43) ·
-[Scope freeze](../ledgr_roadmap.md#scope-freeze) · [Revision 44](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44) ·
-[Revision 52](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-52)
+[Scope freeze](../ledgr_roadmap.md#scope-freeze) · [Revision 44](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44) · [Revision 52](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-52)
 
 **Stage 8 patches, 2026-12-26.** The [final review](rfc_documentation_roles_v0_2_3_final_review.md)
 returned PASS_AFTER_PATCHES. Its F1 and F4 patches are applied in place:
@@ -105,7 +105,7 @@ writable copy to the owning cut. [Portability guarantees and limits](rfc_snapsho
 [Rehearsal](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws13-portability)
 
 ### D3. Teach inspection by the question and its evidence
-
+> [Amendment, 2026-12-28](#public-workflow-teaching) adds the WS12 objective for using public results.
 - **Author with a healthy run.** Show the default display, follow the warning to one of the
   four focused reads (completion, valuation, actions, sizing), then explain or extract values.
   Teach silent `s <- summary(bt)`, explicit `print(s)` in functions and loops, and zero store
@@ -272,3 +272,26 @@ caching stay outside this cut. [H137](../horizon.md#h137) · [H067](../horizon.m
 Stage 8 checks the dispositions against seed v2 and maintainer direction, the cited public
 surfaces, and the worked evidence. Changes to `tickets.yml`, contract text and the pipeline
 belong to their receiving stages. [Final-review scope](../rfc_cycle.md#L238-L255)
+
+<a id="public-workflow-teaching"></a>
+## Amendment · From inspection to analysis in R, 2026-12-28
+
+Use the [WS11b examples](rfc_inspection_reporting_api_v0_2_3_synthesis.md#public-workflow-audit)
+in the existing [WS12 teaching pass](../ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-public-workflows).
+A reader should be able to repeat the analysis from visible code and
+documented results. Show the public call, the relevant fields and the
+next decision. Keep filtering, plotting and documented joins in ordinary R.
+Show when a step needs the original evidence, how to find the test run
+and which resources the reader must close.
+
+For example, use a small table to plot scores and retain the ranked
+population for selection. Once [M1 Q6](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-65)
+is available, select explicitly from the review. Moving a displayed ID
+back to the original sweep can change the selection audit. Show how an eligible benchmark can have undefined Sharpe.
+Use the existing example checks and cold read. Keep article placement,
+coverage and the independent receipt exercise intact.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | D3, following the evidence into analysis | Amended | [Public workflow teaching](#public-workflow-teaching) |
+| This synthesis | D1–D2 and D4–D5 | Unchanged | [Binding decisions](#binding-decisions) and [M1–M7](rfc_documentation_roles_v0_2_3_maintainer_decisions.md#decisions) |
