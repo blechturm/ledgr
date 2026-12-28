@@ -159,6 +159,34 @@ verification. No production implementation is authorized at this stage.
 | A. Membership precedence and committed decision evidence | Prefer refusing genuinely ambiguous competing complete declarations. Keep existing temporal precedence. Do not let byte or lexicographic order of caller-supplied IDs choose an economically authoritative declaration. Bind persisted and reconstructed decision evidence to the axis actually presented to the strategy; making every resolver choose the same set is insufficient on its own. Do not infer historical strategy inputs from today's resolver, locale or DuckDB behaviour. Coordinate any durable representation change with M1's WS126. |
 | B. Shared DuckDB settings | Shared instances are a legitimate advanced workflow. Prefer statement-level invariance. Never modify caller-owned settings. Refuse explicitly and before effects where a configuration cannot be supported. No categorical exclusion without showing that narrower protections are insufficient. No indiscriminate rewrite of every statement; a risk-based inventory. |
 
+## Decisions of 2026-12-29, second round
+
+Recorded from the maintainer's written decision on the package at `173cff96`.
+
+- **The Roaring setting.** "I accept the existing Cut 42 Roaring compression
+  safeguard as the sole explicit, contracted exception to the general
+  prohibition on modifying caller-owned settings. Preserve its existing
+  scope, other compression exclusions, failure behaviour, instance-wide
+  disclosure and retirement trigger. The exception grants no broader
+  permission to modify caller settings."
+- **Q7.** The dispositions of the focused Type 2 response and the revised
+  Sections 3.5 and 5a of seed v2 are accepted.
+- **Next.** Independently authored synthesis and independent final
+  verification, then return for acceptance under the established process.
+- **Investigation A.** The order-independent ambiguity rule is supported. A
+  focused Type 2 RFC on membership authority and runtime evidence
+  correspondence is authorized. Format implications are coordinated with
+  WS126 at once. "The precise binding mechanism remains subject to review."
+- **Investigation B.** The session-local settings approach is the preferred
+  design candidate. The remaining between-statement risk on caller-supplied
+  connections is to be investigated explicitly, including whether entry and
+  callback checks give sufficient protection.
+- No production implementation is authorized.
+- **Coordination.** The WS11b agent is primary release lead. Technical
+  ownership of WS3/WS9 and of both correctness investigations stays with the
+  WS3/WS9 preparation agent. Release-level integration, scheduling and
+  cross-agent coordination move to the release lead.
+
 ## What follows
 
 1. Focused Type 2 response on Section 3.5 and the referrals (Q7).
