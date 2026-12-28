@@ -37,6 +37,20 @@ valuation <- summary(bt, what = "valuation")
 corporate <- summary(bt, what = "actions")
 ```
 
+**Correction (2026-12-28, from the release lead).** The substitution is
+right but not sufficient. Two more breaks stop the fixture, found in WS13
+preparation (`dev/audit/ws13_prep/readiness.md` on `audit/ws11b-v0.3.0`):
+
+| Line | Break |
+| --- | --- |
+| 111 | The strategy calls `getOption()`, which strategy admission has refused since WS85 |
+| 190 | `equity` now carries a `run_id` column (LDG-3436), so the comparison's column set differs |
+
+Any edit to the strategy changes `strategy_source_hash` and `config_hash` in
+the fixture's identity pin, which needs an authorized transition. WS13 owns
+the migration (proposed as Cut 71). This note's check covered the two
+readers only and missed both.
+
 **Not checked:** whether the fixture then reproduces its checked-in record.
 It was not run end to end here. It loads the package from source and
 verifies the compiled library's hash, which this shared machine cannot do

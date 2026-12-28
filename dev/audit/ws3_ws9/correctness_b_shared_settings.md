@@ -220,6 +220,41 @@ connection ledgr opened. Pinning it at open would give that connection
 stated defaults; it would also be a setting on a connection the caller now
 owns. Left open deliberately.
 
+## 7b. Connections ledgr opens: the between-statement case *(added 2026-12-28)*
+
+The release lead asked for the evidence that the pin closes this case on
+connections ledgr owns. Probe: [between.R](../../spikes/shared_settings/between.R),
+release build `4bbd890d`, DuckDB 2.0.1 and 2.0.0, identical.
+
+Two runs differ in the case of their ID (`Alpha`, `alpha`) and in cash. The
+equity of `Alpha` is read through its live handle, so on ledgr's own
+connection. A hook makes a second connection execute `SET` after the public
+call is admitted and before its `SELECT`.
+
+| Peer's statement, between ledgr's two | As installed | With the session pin |
+| --- | --- | --- |
+| `SET default_collation = 'nocase'` | 18 rows labelled `Alpha`, nine of them the other book's | 9 rows, equal to the control |
+| The next call, setting still in force | refuses, `ledgr_run_not_found` | 9 rows, equal |
+| `SET default_order = 'DESC'` | 9 rows, not equal to the control | 9 rows, equal |
+| The next call, setting still in force | 9 rows, not equal to the control | 9 rows, equal |
+| `SET default_null_order = 'NULLS_FIRST'` | equal | equal |
+| The peer's own setting, read back | its own value | its own value |
+
+Why the pin closes it: a session value on a connection wins over the instance
+value for that connection, whenever the instance value is set. A peer can
+change the instance value at any moment; it cannot reach another connection's
+session. Only a statement on ledgr's own connection could undo the pin, and
+no caller or strategy holds that connection. That is the difference from
+section 7a, where the caller does.
+
+So the first row above is new evidence for the defect, not only for the
+repair: the wrong-book read does not need a caller-supplied connection.
+
+**Status of the decisions below (2026-12-28).** The maintainer prefers a
+derived, session-pinned connection for caller-supplied connections (option C3)
+and asked for a focused Type 2 review first. The release lead drafted that
+brief; it awaits the maintainer's approval. Nothing here is implemented.
+
 ## 8. Decisions for the maintainer
 
 1. **Mechanism.** Accept the session pin as the primary repair, with refusal

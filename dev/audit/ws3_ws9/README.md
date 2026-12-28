@@ -11,6 +11,21 @@ Nothing here changes production code, tests, contracts, plans, tickets, the
 timing harness, a threshold, or another repository. No authoritative
 measurement was run.
 
+## Checkpoint, 2026-12-28 late: under the release lead's protocol
+
+Coordination now runs through the release lead
+([protocol](https://github.com/blechturm/ledgr/blob/8a0ddd92/dev/release/v0.3.0/coordination.md)).
+The current handoff is the [checkpoint handoff](handoff-2026-12-28-checkpoint.md).
+Added at this checkpoint:
+
+| Added | What it holds |
+| --- | --- |
+| [Representation addendum](../../../inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_seed_addendum_representation.md) to the membership RFC seed | The stored commitment as one column on the pulse header; digest definition with test vectors; what it catches on the release build; measured alternatives |
+| [Investigation B, section 7b](correctness_b_shared_settings.md) | A peer's setting between two of ledgr's statements on a connection ledgr opened: 18 rows, nine from another book, as installed; nine correct rows with the session pin |
+| [WS13 handoff](ws13_handoff.md), corrected | The release lead's two further terminal-fixture breaks |
+
+Files below that are dated 2026-12-29 were written on 2026-12-28.
+
 ## Update, 2026-12-29: after the maintainer's decisions
 
 The maintainer reviewed the package at `2d5efd48`, decided Stage 6 of C3,

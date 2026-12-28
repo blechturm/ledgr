@@ -8,6 +8,23 @@ is under review in the
 the maintainer has said "the precise binding mechanism remains subject to
 review". Nothing here is accepted.
 
+## Update, 2026-12-28
+
+- The maintainer chose commit-time verification plus a stored commitment,
+  with rebuild and no inference. The mechanism still needs the RFC.
+- The proposal is now smaller than the table below: **one column,
+  `member_digest VARCHAR NOT NULL`, on `run_diagnostic_pulses`**; no new
+  relation; the diagnostic codec rule goes 3 to 4; no new version constant.
+  See the [representation addendum](../../../inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_seed_addendum_representation.md),
+  section 6, for what the one transition needs to know.
+- M1 answered on `plan/m1-v0.3.0` at `583be86c`: Cut 64 can carry a second,
+  independently reviewed workstream; this work owns its DDL, codec,
+  validation and evidence; neither branch selects a version independently;
+  one owner, named by the release lead, applies the combined marker and
+  fixtures.
+
+The table below is the earlier, larger shape, kept for the record.
+
 ## What might be added
 
 One small stored relation, written by the fold with the pulse headers:

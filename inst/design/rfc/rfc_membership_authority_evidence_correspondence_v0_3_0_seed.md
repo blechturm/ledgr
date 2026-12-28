@@ -12,6 +12,13 @@ format change or gate follows from this seed.
 The response brief is the maintainer's to write. The seed author does not
 define the test for his own design.
 
+**Addendum, 2026-12-28.** The maintainer chose section 3.2 over 3.3
+(commit-time verification plus a stored commitment; old records rebuilt).
+The stored layout and the digest, left open in sections 3.2 and 10, are
+proposed in the [representation addendum](rfc_membership_authority_evidence_correspondence_v0_3_0_seed_addendum_representation.md):
+one digest column on the pulse header in place of a row per epoch. Nothing
+else in this seed changed.
+
 Research input, all executed on the installed build:
 [investigation A](../../../dev/audit/ws3_ws9/correctness_a_membership.md),
 its [probe and observations](../../../dev/spikes/membership_axis/), and the
