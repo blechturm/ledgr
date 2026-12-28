@@ -3,9 +3,13 @@
 RFC Stage 7 · Decision synthesis · Codex · [C3](README.md#persisted-data-execution-placement),
 v0.3.0, retained v0.2.3 packet.
 
+**Revision note · [Final review of 2026-12-29](rfc_persisted_data_execution_placement_v0_2_3_final_review.md).**
+Patched FR1–FR5 in place.
+
 **Provisional.** The maintainer authorized independent synthesis on
 2026-12-29 and supplied no brief text. Claude, the seed author, drafted
-`c3_synthesis.md`. Under [Briefs](../rfc_cycle.md#briefs) this synthesis
+the synthesis brief (kept outside the repository).
+Under [Briefs](../rfc_cycle.md#briefs) this synthesis
 remains provisional until the maintainer rereads brief and synthesis
 together and accepts the framing. Independent Type 1 final verification
 precedes acceptance and routing.
@@ -93,7 +97,7 @@ Section 3. This requires neither strategy replay nor duplicating every read.
 
 **Membership shows why.** Admission sorts headers by radix. Inspection and
 fold preparation re-sort tied IDs by locale (`R/availability-facts.R:1172–1189`,
-`R/availability-provider.R:75–85`, `R/availability-provider-prepared.R:54–71,566–574`).
+`R/availability-provider.R:75–85`, `R/availability-provider-prepared.R:54–71`).
 The pulse header counts cells and holds without naming omitted instruments
 (`R/fold-loop.R:431–460,905–921`, `R/db-schema-current.R:483–490`).
 Validation checks placement and counts eligible closes using the same
@@ -182,12 +186,16 @@ every open, acceptance, borrow and attachment against the actual qualified
 catalogue. Preserve split run/source bindings, read-only inspection and
 release of owned resources only (`R/store-gate.R:129–201`,
 `R/snapshot-source.R:161–207`). A format check proves no content.
+A handle, a successful detector or an earlier returned result confers no
+authority by itself. Membership checks for review do not imply promotion's
+pair and draw checks.
 
 For **new reuse**, pass validated inputs privately within that operation
 only for the same property, exact subject, ordered scope and rule. Establish
 stability of every dependency through use. Live evidence requires the same
-admitted connection, qualified binding and consistent view. Account for
-writes, visibility, settings and interpretation through any connection.
+admitted connection, qualified binding and consistent view. Show why
+relevant writes or changes in visibility, settings or interpretation
+through any connection cannot affect the result.
 
 Discard affected local authority on new entry or reentry, callback return,
 transaction, connection or attachment change, failure or recovery. Any
@@ -302,8 +310,9 @@ require refusal even if the original tie now refuses at admission.
 [Investigation B](../../../dev/audit/ws3_ws9/correctness_b_shared_settings.md)
 must resolve protection through use before a reviewed cut. Inventory risks
 and prefer invariant statements. Session-local settings are the preferred
-candidate on ledgr-owned connections. Reject blanket exclusion and
-indiscriminate rewriting. Assess whether entry and callback checks cover
+candidate on ledgr-owned connections. Reject indiscriminate rewriting.
+Exclude shared instances categorically only if narrower protections are
+shown insufficient. Assess whether entry and callback checks cover
 changes between statements on caller-supplied connections. An owned
 session's protection cannot establish that. Preserve transaction
 visibility and settle the `ledgr_db_init()`
@@ -323,7 +332,10 @@ direction unspecified.
 None. C3 creates no cut. A and B have separate design routes.
 [WS3 and WS9a](../ledgr_v0_2_3_spec_packet/macro_plan.md#verified-open-follow-up)
 retain the verified-open comparison and measurement of duplication,
-transfer and reader peaks after M1. The
+transfer and reader peaks after M1. Retain the parity review of drawdown
+and total return across the R kernel and both SQL forms. Each measured lead
+returns as an unnumbered proposal or a recorded decision to keep the code.
+The
 [corrected pruning baseline](../spikes/duckdb_membership_resolution_spike/closeout.md)
 still needs its post-verification rerun before use. The
 [fact-integrity gain](../spikes/fact_integrity_verification_spike/closeout.md)
