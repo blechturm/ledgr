@@ -1,9 +1,11 @@
 # RFC Synthesis: Validation Toolkit
 
 Role: record; amended RFC-cycle synthesis and durable decision record.
-Status: amended 2026-06-28
+Status: amended 2026-12-28
 Authority: accepted synthesis as amended; binds only its stated scope.
 Amendments: 2026-06-26 [business-objective promotion](#14-amendment-2026-06-26-maintainer-v0197-business-objective-promotion); 2026-06-28 [selection-integrity diagnostic rename](#15-amendment-2026-06-28-maintainer-selection-integrity-diagnostic-rename).
+On 2026-12-28 the maintainer accepted the [private study amendment](#sparse-parameter-study)
+for the research deferred in Sections 12 and 14.
 
 **Status:** Accepted 2026-06-12. Final review passed 2026-06-12
 (APPROVED WITH PATCHES; see
@@ -544,6 +546,8 @@ These are packet-open decisions, not new RFC work:
 
 ## 12. Future Obligations Recorded
 
+> [Amendment, 2026-12-28](#sparse-parameter-study) routes sparse robustness research only.
+
 These require separate later scope decisions:
 
 - walk-forward `fold_seq` per-candidate return retention;
@@ -581,6 +585,8 @@ Claude final review should verify:
 ---
 
 ## 14. Amendment 2026-06-26 (maintainer): v0.1.9.7 business-objective promotion
+
+> [Amendment, 2026-12-28](#sparse-parameter-study) adds a study to the deferred robustness family. The lattice and D4 identity rules stand.
 
 Authorized by v0.1.9.6 spec section 2.6 (a later maintainer amendment may promote a
 narrowed objective override that composes proven criteria without automatic promotion,
@@ -646,3 +652,47 @@ future K-Ratio diagnostic follows the same unprefixed convention (`ledgr_k_ratio
 v0.1.9.5 naming synthesis's family-first rule is unchanged; this amendment only retires
 the sweep-family lean recorded here. Design detail:
 `inst/design/ledgr_v0_1_9_7_spec_packet/return_panel_entry_point_design.md`.
+
+<a id="sparse-parameter-study"></a>
+## 16. Amendment · Local robustness under sparse search, 2026-12-28
+
+The [private study](../ledgr_roadmap.md#sparse-robustness) asks whether
+performance survives small, meaningful parameter changes. An optimizer
+can concentrate proposals around one promising point. A high count of
+nearby proposals alone says little about the surrounding region.
+
+1. **Define nearby before testing.** For each shortlisted setting `x`,
+   specify a feasible perturbation distribution `Q(x)` independently of
+   proposal density. Declare parameter ranges, linear or log scales,
+   integer steps, constraints and boundary handling. Hold nominal choices
+   fixed and compare compatible active parameters within each branch.
+   Predeclare seeds, budget, coverage requirements and score thresholds.
+2. **Separate three kinds of evidence.** Describe observed neighbours with
+   distances, directional coverage and a maximum radius. Draw fresh
+   settings from `Q(x)` and evaluate them. Report surrogate estimates and
+   their uncertainty separately. A prediction cannot fill an unevaluated
+   point or turn a failed run into observed support.
+3. **Measure quality and sensitivity separately.** For higher scores and
+   `z` drawn from `Q(x)`, estimate how often `score(z) >= floor` and how
+   often `score(z) >= score(x) - tolerance`. A flat but poor region may
+   pass only the second test. Reverse inequalities and the tolerance
+   direction for losses. Use a completed, admissible centre and usable
+   completed scores. Report both shares among usable draws, their
+   uncertainty, usable versus attempted counts and the planned budget.
+   Distinguish failures, incomplete evaluations, undefined scores and
+   untried settings. Show how missing results could affect the conclusion.
+   Withhold a verdict for inadequate coverage, including zero usable draws.
+4. **Check the selection process.** Record the search and probe designs,
+   seeds, snapshot, windows, candidate lineage and all trials that could
+   have influenced selection across sweeps. Fresh settings on the same
+   history still share that history. They cannot establish generalisation
+   or remove selection bias. Follow the [temporal separation rule](rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#nested-robustness).
+
+These are research comparisons. No threshold, sparse criterion or
+automatic promotion is adopted. Revisit [H027](../horizon.md#h027) at
+the [conditional review](../ledgr_roadmap.md#research-consolidation).
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Sections 12 and 14, deferred robustness research | Amended | [Private study](#sparse-parameter-study) |
+| This synthesis | Strict lattice and objective participation in session identity | Unchanged | [Section 14](#14-amendment-2026-06-26-maintainer-v0197-business-objective-promotion) |

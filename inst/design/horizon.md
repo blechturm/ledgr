@@ -105,6 +105,15 @@ to the chosen metric. Local stability alone cannot establish out-of-sample
 performance. Compare with [clustering by return path](#h040) and the
 [visualization question](#h034).
 
+**Private study from v0.3.1, 2026-12-28.** Can a cluster of strong scores
+reflect where an adaptive search concentrated its budget? Would fresh
+perturbations distinguish a plateau from a narrow peak at the same cost?
+How often should the method withhold a conclusion? Compare observed,
+deliberately sampled and model-predicted support in the
+[private study](ledgr_roadmap.md#sparse-robustness). Keep parameter
+sensitivity separate from variation across training seeds, regimes,
+data vintages and execution assumptions.
+
 <a id="h141"></a>
 ### 2026-12-22 [ux] Follow-up reads for inspection
 
@@ -1125,6 +1134,10 @@ This entry authorizes no implementation.
 The [conditional validation work](ledgr_roadmap.md#research-consolidation)
 raises a counting question. Should trials span snapshots, data revisions
 or a whole search? [H038](#h038) asks what constitutes one selection session.
+
+For [adaptive search](#h142), which proposals, repeat evaluations and
+local probes affected the choice across sweeps? How should related trials
+enter bias diagnostics without counting every probe as independent?
 
 **Checkpoint selection, 2026-12-26.** If one [training path](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#fit-checkpoints)
 produces four checkpoints and the researcher compares them all, how
@@ -2434,6 +2447,14 @@ cadence. It is not part of the v0.2.0.0 print-honesty correction.
 Eligibility filtering exists. Broader robustness tests, third-party criteria
 and weighted composition remain open. Using objectives for walk-forward
 selection first requires a session identity decision.
+
+Use [H142](#h142) and [H093](#h093) at the
+[conditional v0.3.5 review](ledgr_roadmap.md#research-consolidation).
+Would sparse evidence justify a separate diagnostic, or would a recipe
+or companion suffice? Keep the strict lattice intact. Any use in
+[nested selection](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#nested-robustness)
+depends on the [identity decision](rfc/README.md#objective-filtered-walk-forward-identity)
+when a business objective drives selection.
 
 <details>
 <summary>Original note (H027)</summary>

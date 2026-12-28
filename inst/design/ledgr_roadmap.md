@@ -33,6 +33,10 @@ On 2026-12-26 the maintainer added a [recurrent allocation policy](#recurrent-po
 alongside the ranking model and adopted the [ML4T follow-ups](rfc/README.md#ml4t-fit-lessons)
 for the research sequence. The v0.3.0 scope freeze stands.
 
+On 2026-12-28 the maintainer scheduled a [private robustness study](#sparse-robustness)
+from v0.3.1. [Revision 66](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-66)
+keeps the v0.3.0 correction within the existing grid contract.
+
 This page answers which releases exist, what each release delivered or owns,
 and where its packet lives. It does not duplicate ticket order, RFC
 obligations, or parked ideas. Historical planning prose is preserved in
@@ -859,6 +863,33 @@ The [feature-engine amendment](rfc/rfc_feature_engine_stages_v0_2_3_synthesis.md
 covers catalogue consolidation, certification and generated reference
 tables. Record [remaining cases](horizon.md#h121) separately.
 
+<a id="sparse-robustness"></a>
+##### Private study of parameter robustness from v0.3.1
+
+In `blechturm/ledgr-research`, ask whether a promising setting still works
+when deliberately varied, even if a Bayesian optimizer has sampled its
+immediate surroundings far more often than other regions. Use the installed
+public ledgr API. Record gaps in that API for later review. The study can
+continue through v0.3.2 without gating either release or changing the PIT
+and corporate action priorities.
+
+Start with a broad plateau and an isolated spike. Add disconnected plateaus
+and a noise-only control. Compare full factorial, uniform random,
+space-filling and Bayesian searches across repeated seeds and comparable
+evaluation budgets. Keep a dense reference separate from the search budget.
+Compare the existing lattice where applicable, distance-limited nearest
+neighbours, fixed radii, clustering, fresh local perturbations and surrogate
+predictions. Apply the [validation study protocol](rfc/rfc_validation_toolkit_v0_1_9_x_synthesis.md#sparse-parameter-study).
+Report false declarations of stability, missed regions, abstentions and
+cost as density, failures and budget vary. Keep the runner, checks and
+evidence private. Return reproducible findings and public API gaps to the
+[open questions](horizon.md#h142).
+
+Try promising methods on the [factor strategy](#factor-research) in
+v0.3.3, then on random and Bayesian hyperparameter searches for
+[externally fitted models](#external-predictions) in v0.3.4. The separate
+[private incubation of ledgr.ml](#ml-companion) still starts in v0.3.4.
+
 <a id="equity-continuity"></a>
 #### v0.3.2 · Corporate actions and economic continuity
 
@@ -1009,6 +1040,14 @@ policy stays with the [execution RFC](rfc/README.md#execution-policy).
 Address [sweep throughput](horizon.md#h117) and memory only
 where those workflows demonstrate a material constraint.
 
+Review the [private study](#sparse-robustness) only if it reveals a
+recurring need. A worked recipe may suffice. If the evidence warrants a
+distinct sparse diagnostic, open a focused validation RFC on neighbourhoods,
+coverage, [trial accounting](horizon.md#h093) and selection bias. Apply the
+[package boundary review](#companion-boundary) before choosing a home.
+Implementation needs separate approval. Keep search algorithms and
+surrogate fitting in the R ecosystem.
+
 Compare the [change evidence](#complexity-containment) since v0.3.0
 with dependency growth, recurring hotspots, duplication, API growth,
 maintainer friction and resource regressions. Use repeated costly changes
@@ -1049,7 +1088,7 @@ the same fitting tasks and their evidence.
 | v0.4.0 | Identify each fit, persist its artifact and distinguish its predictions. Reproduce the complete supervised strategy, reconstruct inference and check the same lifecycle for the policy. |
 | v0.4.1 | [Plan rolling and expanding refits](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-plan) outside the pulse loop. Batch independent fits or process one fold at a time. [Recover completed fits](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#fit-recovery) individually. Record deployment and failures per window. |
 | v0.4.2 | Generalise fitted transforms and imputation. Verify isolation across partitions, including within a batch. |
-| v0.4.3 | Select models and hyperparameters on inner validation windows. Assess [checkpoint selection](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#fit-checkpoints) there. Reuse identical fits across execution-only variants. |
+| v0.4.3 | Select models and hyperparameters on inner validation windows. Assess [checkpoint selection](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#fit-checkpoints) there. If separately accepted, assess [local robustness](rfc/rfc_walk_forward_evaluation_v0_1_9_x_synthesis.md#nested-robustness) there too, keeping outer tests untouched. Reuse identical fits across execution-only variants. |
 | v0.4.4 | Trace decisions to model versions, predictions or policy coefficients and inspect changes across refits. |
 
 **[Core and companion responsibilities](rfc/rfc_asset_availability_point_in_time_universes_v0_1_9_8_synthesis.md#ml-package-boundary).**

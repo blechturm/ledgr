@@ -1,7 +1,7 @@
 # RFC Synthesis: Walk-Forward Evaluation For ledgr
 
 Role: record; amended RFC-cycle synthesis and durable decision record.
-Status: amended 2026-12-26
+Status: amended 2026-12-28
 Authority: accepted synthesis as amended; binds only its stated scope.
 Amendments: 2026-06-04 [Amendment 1](#14-amendment-1-final-review) and [Amendment 2](#16-amendment-2-post-amendment-1-review).
 On 2026-12-26 the maintainer accepted [Amendment 3](#fit-plan) for
@@ -12,6 +12,8 @@ On 2026-12-26 the maintainer accepted [Amendment 5](#ml-dispatch-boundary)
 on the core and companion responsibilities for Section 12.
 On 2026-12-27 the maintainer accepted the [companion boundary amendment](#companion-extension-check)
 for future extension reviews only.
+On 2026-12-28 the maintainer accepted [Amendment 7](#nested-robustness)
+for future validation within Section 12.
 
 **Status:** Accepted synthesis with Amendment 1 and Amendment 2 (both 2026-06-04), gated by Section 17 ticket-cut matrix - binding for the v0.1.9.x walk-forward ticket cut.
 **Date:** 2026-05-27
@@ -566,6 +568,8 @@ Future-RFC questions, not spec-cut blockers:
 ---
 
 ## 12. Future Obligations Recorded
+
+> [Amendment 7, 2026-12-28](#nested-robustness) covers sparse search in future model selection.
 
 > [Amendment, 2026-12-27](#companion-extension-check) adds the companion boundary review.
 
@@ -1236,3 +1240,32 @@ No device scheduler, tensor dependency or second economic loop in core.
 | --- | --- | --- | --- |
 | This synthesis | Section 12 and Amendment 5, evidence across packages | Amended | [Companion boundary review](#companion-extension-check) |
 | This synthesis | Task ownership and restart | Unchanged | [Dispatch](#ml-dispatch-boundary) and [recovery](#fit-recovery) |
+
+<a id="nested-robustness"></a>
+## 22. Amendment 7 · Parameter robustness in nested selection, 2026-12-28
+
+If [private evidence](rfc_validation_toolkit_v0_1_9_x_synthesis.md#sparse-parameter-study)
+leads to a separately accepted method, consider it for
+[v0.4.3 model selection](../ledgr_roadmap.md#ml-research). Within each
+outer training window, fit on inner training data and use only inner
+validation results to adapt proposals, shortlist settings, evaluate
+perturbations and select. Freeze the choice before evaluating the outer
+test. Never feed that test back into search for the same fold.
+
+Keep proposals and deliberate probes distinguishable across sweeps.
+Record their order, dependencies, seeds, fitting inputs, outcomes and
+influence on selection, including failed attempts. Preserve fit identity,
+preprocessing isolation and restart evidence through the preceding ML
+increments. Batch independent evaluations only after their inputs are
+fixed. Preserve the order of adaptive decisions and recurrent steps.
+
+External tools own optimization and surrogate modelling. Core retains
+temporal boundaries, execution, admission and evidence. If a business
+objective drives selection, resolve [session identity](README.md#objective-filtered-walk-forward-identity)
+before execution. This amendment schedules no fitting backend or change
+to current selection.
+
+| Target | Addressed passage | Disposition | Replacement or retained address |
+| --- | --- | --- | --- |
+| This synthesis | Section 12, future model selection | Amended | [Nested validation](#nested-robustness) |
+| This synthesis | Fit ownership, batching and recovery | Unchanged | [Fit plan](#fit-plan), [recovery](#fit-recovery) and [package responsibilities](#ml-dispatch-boundary) |
