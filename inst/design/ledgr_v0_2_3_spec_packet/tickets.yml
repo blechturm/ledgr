@@ -14504,7 +14504,12 @@ workstreams:
   - id: 124
     name: "Require positive evidence before candidate and population admission"
     cut: 62
-    status: "pending"
+    status: "in_progress"
+    close_review: >-
+      Provisional [independent Type 1](ws124_close_review.md) REVISE then
+      focused technical PASS at cadc53e8 after verifying retained owners
+      before panel projection and binding the carry exception. Qualification
+      on hold. Briefs and both responses await maintainer acceptance.
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3446, before dependent work", reason: "One proof protects both admission boundaries and eligible populations."}
 tickets:
@@ -29704,7 +29709,7 @@ tickets:
   - id: "LDG-3445"
     title: "Validate supplied members and selected evidence at extraction and promotion"
     workstream: 124
-    status: "pending"
+    status: "in_progress"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3442"]
@@ -29712,10 +29717,13 @@ tickets:
     acceptance:
       - "Require typed coherent status, completion and applicable error evidence throughout supplied views at both boundaries including repeats. Preserve failed diagnosis, legitimate views, full member checks and refusals before mutation."
       - "Prove cross-build schema 136 retry equality including bindings, timestamps, identities and execution counts. Preserve genuine conflicts and compact encoding."
+    evidence:
+      - "[Admission and cross-build controls](../../../dev/audit/m1/research/admission-verification.md) rejected both bypasses, preserved diagnostic and detached views, and matched full native records on seeded and unseeded retries without execution."
+      - "Verified carried fills on both clocks and rejected a fictitious later timestamp on repeat. Qualification pending."
   - id: "LDG-3446"
     title: "Check populations before projection and retain supplied lattice adjacency"
     workstream: 124
-    status: "pending"
+    status: "in_progress"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3445"]
@@ -29724,3 +29732,6 @@ tickets:
       - "Verify review, objectives, panels, diagnostic provenance and selected test links. Reuse masks and preserve independently validated entry, warnings, carry and scoring precedence."
       - "Stable regions alone require contiguous eligible rectangles on original levels. Verify gaps, holes, collapse, valid edges, irregular numeric and ordered axes with unchanged statistical rules."
       - "Installed red/green, identity, persistence, targeted topics, suite, debug comparison, package and release checks."
+    evidence:
+      - "[Population checks](../../../dev/audit/m1/research/admission-verification.md) refused relabelled and contradictory evidence before research conclusions. Original lattice controls passed, including irregular and ordered axes."
+      - "Both installed modes matched twelve Cut 59-60 controls. Full suite, debug comparison, package and applicable release checks await the shared qualification window."
