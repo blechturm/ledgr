@@ -1076,6 +1076,23 @@ Accepted change pending:
   is presentation only: sweep rows and review `top` and `issues` keep their
   columns and values, and complete parameters remain in the candidate row and
   are extracted with `ledgr_candidate()`.
+- At extraction and independently at promotion (including equal repeats),
+  validate every supplied member before projecting away fields. Require exact,
+  unambiguous, aligned and natively typed evaluation status, the full
+  [completion block](#contract-persistence-completion-evidence) and both
+  error fields. Validate availability, requested and achieved windows,
+  execution and valuation times, stop details, affected IDs, exposure and
+  assumptions together. Preserve unknown versus known-empty evidence.
+  A failure may have no completion or a recorded outcome with a scoring
+  error. A successful evaluation has typed missing errors.
+- Match the selected row to the candidate and the supplied position. Only
+  error-free DONE with available DONE completion and complete performance
+  qualifies. Keep diagnostic extraction of valid FAILED sweep rows by
+  explicit request. A score, class, key or target outcome supplies no proof.
+  Detached, joined, reordered and filtered populations can qualify on their
+  own evidence. Keep both seed rules, the parameter pair and provenance on
+  every member. Omit feature parameters only with proof of emptiness.
+  No claim authenticates a consistently fabricated detached record.
 - `execution_seed` is the actual fold seed used by the candidate. It is
   `NA_integer_` for unseeded candidates and maps to `seed = NULL` when
   promoted. A non-`NA` value must be passed to `ledgr_run(seed = ...)` during
@@ -1105,6 +1122,12 @@ Accepted change pending:
   `require_same_snapshot = FALSE`, which permits promotion on the experiment's
   snapshot. A missing or `NA` candidate snapshot hash refuses with
   `ledgr_candidate_missing_snapshot_hash`.
+- Refuse contradictory or missing admission evidence before registration,
+  execution or audit mutation. Carry verified selected-test error fields
+  through walk-forward admission. Preserve absent errors in its compact
+  one-test summary and typed missing errors in ordinary sweep summaries.
+  Compact records do not recreate admission proof. Preserve exact prior
+  audit equality on repeat apart from the first timestamp, which survives.
 - Promotion uses only the supplied experiment's strategy, direct packages,
   signal quantities, schedule, features and opening. It applies the selected
   strategy and feature parameters, execution seed, cost and risk plans and
