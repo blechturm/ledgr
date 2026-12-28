@@ -85,7 +85,7 @@ completed rows have evidence, then returns everyone's trades. The
 The same run produced two more distinctions.
 
 - Review gave row 1 **rank 1 with missing Sharpe**. [Ordering](../../../R/sweep-review.R#L112-L144)
-  puts missing values last and numbers them anyway. The [worked selection](../../../vignettes/sweeps.qmd#L659-L718)
+  puts missing values last and numbers them anyway. The [worked selection](https://github.com/blechturm/ledgr/blob/37ec38dd820c6370332116c05205b09d64ce16cf/vignettes/sweeps.qmd#L659-L718)
   takes row one. For a statistical decision teach filtering finite values
   and handling an empty result before taking the first row. Keep review as
   ordered inspection, label its ordinal as position, and keep deliberate
