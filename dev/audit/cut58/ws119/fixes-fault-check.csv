@@ -1,0 +1,5 @@
+"fault","witness","file","tests","failed","errors","red"
+"completion-route-missing","test-completion-and-valuation-disclosure.R","R/backtest-results.R",509,1,1,TRUE
+"completion-route-always","test-completion-and-valuation-disclosure.R","R/backtest-results.R",534,1,0,TRUE
+"comparison-route-missing","test-walk-forward-fold-lifecycle.R","R/walk-forward.R",428,1,0,TRUE
+"run-fills-no-run-id","test-fills-and-sweep-restoration.R","R/backtest-fills.R",80,7,0,TRUE

@@ -58,7 +58,8 @@
   that fold's own test score and run. Live and reopened results carry it.
   State columns tell zero, undefined, incomplete, withheld, failed and
   missing scores apart. Use it rather than joining scores by label or
-  candidate key, which can pair a candidate with another's test.
+  candidate key, which can pair a candidate with another's test. The
+  walk-forward print names it below the fold table.
 
 - `ledgr_walk_forward_list(snapshot)` lists a snapshot's walk-forward
   sessions, newest first, with status, criterion and fold count, so a
@@ -98,7 +99,9 @@
   the store. Its first lines give the status, window, return basis, withheld
   metrics, cash refusals with a `ledgr_run_explain()` call for the first
   refusal, and the economic-event fidelity. `print(bt)` states every run's
-  status. In both prints the stop reason appears once, in the status line.
+  status; a run that did not finish also names
+  `summary(bt, what = "completion")`. In both prints the stop reason
+  appears once, in the status line.
 - `summary(bt)` refuses unused arguments that it used to ignore.
 - `summary(bt, what = "sizing")` exposes sizing evidence as a documented
   value. `what = "completion"`, `"valuation"` and `"actions"` read the other
@@ -128,8 +131,9 @@
 - Printed quantity-step lines say that steps govern the sizing verbs and
   that raw and risk-transformed targets stay literal.
 - `run_id` is the first column of the equity, returns, fills, trades and
-  availability tables from `ledgr_results()` and `as_tibble()`, also when
-  they have no rows, so a bind of several runs keeps each run. Code that
+  availability tables from `ledgr_results()` and `as_tibble()`, and of
+  `ledgr_run_fills()`, also when they have no rows, so a bind of several
+  runs keeps each run. Code that
   selects columns by position needs updating.
 
 ## Experiment identity and portable runs

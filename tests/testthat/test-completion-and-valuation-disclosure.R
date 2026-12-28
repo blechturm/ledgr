@@ -221,6 +221,12 @@ test_that("both first screens lead with the run status and show each contracted 
   printed <- capture.output(print(bt))
   expect_identical(sub("^Status:\\s+", "", grep("^Status:", printed, value = TRUE)),
     "INCOMPLETE (valuation_horizon_exhausted)")
+  # The line after the status names the completion route, and evaluating it
+  # returns the completion value.
+  status_at <- grep("^Status:", printed)
+  route <- sub("^Completion Evidence:\\s+", "", printed[[status_at + 1L]])
+  expect_identical(route, "summary(bt, what = \"completion\")")
+  expect_identical(eval(parse(text = route)), summary(bt, what = "completion"))
   once(printed, "valuation_horizon_exhausted")
   for (pattern in c("Cash refusals (insufficient_cash)", "Economic events:", "Valuation: STOPPED", "Price basis:",
                     "2020-01-03T16:00:00Z (AAA)")) {
@@ -255,6 +261,7 @@ test_that("both first screens lead with the run status and show each contracted 
   done <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
   printed <- capture.output(print(done))
   expect_identical(sub("^Status:\\s+", "", grep("^Status:", printed, value = TRUE)), "DONE")
+  expect_false(any(grepl("Completion Evidence:", printed, fixed = TRUE)))
   headline <- grep("Economic events:", printed, fixed = TRUE)
   expect_lt(headline, min(grep("^(Sizing coverage|Final actual invested exposure|Metric Calendar)", printed)))
 })

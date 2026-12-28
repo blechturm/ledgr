@@ -618,7 +618,8 @@ ledgr_print_run_schedule_evidence <- function(evidence, indent = "") {
 #'   and declares when the execution-bar price basis was not supplied.
 #'   The status line and the cash refusal count come from
 #'   `summary(bt, what = "completion")`; a positive count adds a
-#'   [ledgr_run_explain()] call for the first refusal. The status line
+#'   [ledgr_run_explain()] call for the first refusal. A run whose status is
+#'   not `DONE` names that `summary()` call below its status line. The status line
 #'   carries the stop reason, which the valuation headline then omits; without
 #'   completion evidence it shows the completion value's status, which is
 #'   then the run's persisted status, and says the evidence is unavailable.
@@ -685,6 +686,10 @@ print.ledgr_backtest <- function(x, ...) {
   ledgr_print_result_assumption_warning(valuation, corporate_actions)
   cat(sprintf("%-34s %s\n", "Run ID:", x$run_id))
   cat(sprintf("%-34s %s\n", "Status:", ledgr_backtest_status_label(completion)))
+  # A run that did not finish names the route to its completion evidence.
+  if (!identical(completion$completion_status, "DONE")) {
+    cat(sprintf("%-34s %s\n", "Completion Evidence:", "summary(bt, what = \"completion\")"))
+  }
   cat(sprintf("%-34s %s\n", "Period:", period))
   cat(sprintf(
     "%-34s %s\n",

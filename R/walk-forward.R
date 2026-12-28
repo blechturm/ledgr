@@ -456,7 +456,7 @@ ledgr_walk_forward_print_folds <- function(degradation, folds, metric, width) {
   cat(row(as.list(stats::setNames(names(cells), names(cells)))), sep = "\n")
   cat(row(cells), sep = "\n")
   more <- n - length(shown)
-  cat(ledgr_wrap_text(sprintf("%sAll folds and full labels: x$degradation; fold records: x$folds.",
+  cat(ledgr_wrap_text(sprintf("%sAll folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including reused selections: x$candidate_comparison.",
                               if (more > 0L) sprintf("%d more folds. ", more) else ""),
                       width = width), sep = "\n")
 }

@@ -17,6 +17,15 @@ test_that("fills eagerly retain their full schema even when no fill occurred", {
   expect_identical(filled$action, "OPEN")
   expect_identical(filled$realized_pnl, 0)
   expect_identical(filled$recording_pulse_ts_utc, filled$ts_utc)
+  # The same columns and values as ledgr_results(bt, "fills"): run_id first,
+  # typed character, the run's ID, also with no rows.
+  columns <- function(x) stats::setNames(lapply(names(x), function(k) x[[k]]), names(x))
+  for (case in list(list(flat, empty), list(bought, filled))) {
+    expect_identical(columns(case[[2L]]), columns(ledgr::ledgr_results(case[[1L]], "fills")))
+    expect_identical(names(case[[2L]])[[1L]], "run_id")
+    expect_identical(case[[2L]]$run_id, rep(case[[1L]]$run_id, nrow(case[[2L]])))
+  }
+  expect_type(empty$run_id, "character")
 })
 
 test_that("reversal legs split source fees and realize their own gross FIFO P&L", {

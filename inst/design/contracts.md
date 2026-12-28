@@ -502,7 +502,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   a filtered or truncated view keeps them. The print states criterion,
   bounds (UTC instants unless every fold bound is day-aligned), opening
   policy, tie rule and return base, counts every row it receives before
-  display truncation and compounds no window returns.
+  display truncation and compounds no window returns. The walk-forward
+  result print names `x$candidate_comparison` below its fold table, as
+  the route to every candidate of a fold, reused selections included.
 - No selection (Cut 10, LDG-2974). `ledgr_walk_forward(no_selection = )`
   decides what a fold does when no training candidate has a finite, `DONE`
   selection metric. Under the default `"previous"` the fold runs its test
@@ -3706,8 +3708,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   80 characters is shortened; its detail stays in its section. The point
   hint and the warning's details, which name each declaring argument,
   follow the lead, ahead of the metric sections; the existing sections
-  follow. `print(bt)` states the status of every run, `DONE` included, and
-  shows the economic-event, valuation and point-in-time headlines above the
+  follow. `print(bt)` states the status of every run, `DONE` included; for
+  any other status the next line names `summary(bt, what = "completion")`.
+  It shows the economic-event, valuation and point-in-time headlines above the
   sizing, schedule and calendar lines. In both prints the stop reason
   appears once, in the status line; the STOPPED valuation headline keeps
   its stop pulse and holdings. Without completion evidence the status line
@@ -3997,7 +4000,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 ### Fills And Sweep Restoration
 
 - `ledgr_run_fills(bt)` has exactly one public formal and eagerly returns the
-  full fills-schema tibble for empty and populated runs. It has no public
+  full fills-schema tibble for empty and populated runs: the columns and
+  values of `ledgr_results(bt, "fills")`, with `run_id` first (Cut 58). It has no public
   cursor, lazy-read, or row-threshold mode. A continued carry window's
   boundary fill belongs to the deciding run and is returned by it with its
   next-session execution timestamp; the next window's run does not repeat it.

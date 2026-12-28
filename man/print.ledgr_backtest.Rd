@@ -22,7 +22,8 @@ The ordinary print includes the headline corporate-action fidelity
 and declares when the execution-bar price basis was not supplied.
 The status line and the cash refusal count come from
 \code{summary(bt, what = "completion")}; a positive count adds a
-\code{\link[=ledgr_run_explain]{ledgr_run_explain()}} call for the first refusal. The status line
+\code{\link[=ledgr_run_explain]{ledgr_run_explain()}} call for the first refusal. A run whose status is
+not \code{DONE} names that \code{summary()} call below its status line. The status line
 carries the stop reason, which the valuation headline then omits; without
 completion evidence it shows the completion value's status, which is
 then the run's persisted status, and says the evidence is unavailable.

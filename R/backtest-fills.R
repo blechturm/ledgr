@@ -15,7 +15,9 @@ ledgr_empty_fills_table <- function() {
 #' Extract fill events from a backtest
 #'
 #' @param bt A `ledgr_backtest` object.
-#' @return A tibble of fill rows. `ts_utc` is the economic execution time.
+#' @return A tibble of fill rows with the columns of
+#'   `ledgr_results(bt, "fills")`: `run_id` first, then the fill columns.
+#'   `ts_utc` is the economic execution time.
 #'   `recording_pulse_ts_utc` is the close of the uniquely associated execution
 #'   session and is `NA` when that association is unavailable or ambiguous
 #'   in a verified calendar. A missing required calendar raises an error.
@@ -59,7 +61,8 @@ ledgr_empty_fills_table <- function() {
 #' close(bt)
 #' @export
 ledgr_run_fills <- function(bt) {
-  ledgr_extract_fills_impl(bt)
+  # The columns of ledgr_results(bt, "fills"): run_id first.
+  ledgr_result_with_run_id(ledgr_extract_fills_impl(bt), bt$run_id)
 }
 
 # `recording_pulse = FALSE` leaves the recording pulse NA for readers that never

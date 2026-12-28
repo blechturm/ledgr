@@ -10,7 +10,9 @@ ledgr_run_fills(bt)
 \item{bt}{A \code{ledgr_backtest} object.}
 }
 \value{
-A tibble of fill rows. \code{ts_utc} is the economic execution time.
+A tibble of fill rows with the columns of
+\code{ledgr_results(bt, "fills")}: \code{run_id} first, then the fill columns.
+\code{ts_utc} is the economic execution time.
 \code{recording_pulse_ts_utc} is the close of the uniquely associated execution
 session and is \code{NA} when that association is unavailable or ambiguous
 in a verified calendar. A missing required calendar raises an error.

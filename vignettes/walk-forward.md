@@ -176,7 +176,8 @@ wf
 #>      1 DONE   train  1.976  4.234 cd7cc551
 #>      2 DONE   train  3.025 -0.206 cd7cc551
 #>      3 DONE   train  0.657 -4.264 cd7cc551
-#> All folds and full labels: x$degradation; fold records: x$folds.
+#> All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold,
+#> including reused selections: x$candidate_comparison.
 ```
 
 ## Read The Degradation Table First

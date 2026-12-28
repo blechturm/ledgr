@@ -685,6 +685,10 @@ test_that("a many-fold session print states status, criterion, counts and warnin
       percent(wf$degradation$train_metric_value[[k]]), percent(wf$degradation$test_metric_value[[k]]),
       wf$degradation$selected_candidate[[k]]))
   }
+  # Below the fold table the print names the per-fold candidate route.
+  after <- paste(lines[seq(max(grep("^ +[0-9]+ DONE +train ", lines)) + 1L, length(lines))], collapse = " ")
+  expect_match(after, "x$candidate_comparison", fixed = TRUE)
+  expect_s3_class(wf$candidate_comparison, "ledgr_candidate_comparison")
   # A promoted fold reports both scores in the same units.
   promoted <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(wf, fold_seq = 2L), run_id = "fold-two")
   on.exit(close(promoted), add = TRUE)
