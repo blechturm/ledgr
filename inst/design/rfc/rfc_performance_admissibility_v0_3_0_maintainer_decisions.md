@@ -39,8 +39,10 @@ No public operation, name or implementation is approved by that referral.
 
 ## Q3 · Performance admissibility
 
-Supersede Cut 11 / LDG-3003 parity only for retaining partial annualized
-volatility and Sharpe. Withhold annualized return, annualized volatility and
+Supersede [Cut 11, LDG-3202](../ledgr_v0_2_3_spec_packet/tickets.yml#L16397-L16427)
+parity only where it retained partial annualized volatility and Sharpe.
+Extend the [committed rule, LDG-3003](../ledgr_v0_2_2_spec_packet/tickets.yml#L1780-L1789).
+Withhold annualized return, annualized volatility and
 Sharpe uniformly on explicitly false performance completeness for committed,
 sweep, training and held-out results. Preserve registered metric rows, existing
 formulas and actual achieved facts where defined, including final equity, total
