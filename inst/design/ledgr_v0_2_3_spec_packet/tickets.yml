@@ -12224,6 +12224,40 @@ cuts:
       review per workstream at its named point, cross-agent (Claude and
       Codex review each other's tracks). Design concerns return
       NEEDS_TYPE_2. A third correction goes to the maintainer.
+    closeout: >-
+      WS114 through WS119 and LDG-3427 through LDG-3439 are complete on
+      cut58/integration (track 1 with track 2 merged, track 3 and
+      origin/release/v0.3.0), awaiting the maintainer's acceptance; nothing is
+      merged into release/v0.3.0 or pushed. Maintainer decisions during
+      delivery: WS114 F4 completion from the run row (2026-12-27); R CMD check
+      once, in WS119; whole suite only in the final round (2026-12-28); WS117
+      third round disposition and F17 order; LDG-3437 review folded into WS119;
+      WS119 completion route in print(bt), x$candidate_comparison in the
+      walk-forward footer and run_id in ledgr_run_fills(). Held for the
+      maintainer: WS114 re-review 2's two documentation patches.
+    referrals: >-
+      M1 (pre-freeze correctness, separate Type 2 RFC): incomplete sweep and
+      training candidates keep finite partial-run Sharpe and volatility
+      (minimal reproduction E:/ledgr-tmp/c58/closeout/repro_partial_sharpe.R;
+      surfaces: sweep rows and print, saved and reopened sweeps, walk-forward
+      training scores, candidate comparison); incomplete candidates stay
+      excluded from ranking, extraction and walk-forward selection; dropping
+      the status column bypasses extraction and promotion refusals; the wide
+      return projection includes incomplete histories unqualified. All three
+      pre-existing and unchanged by Cut 58 (WS119 score states, M1 section).
+      v0.3.1 indicator catalogue and certification consolidation: duplicated
+      provider-attestation closure test (R/indicator-ttr.R) and simulated-TTR
+      mock. M1 and WS12: README.Rmd and README.md divergence, widened by two
+      hand-maintained output blocks (WS119 F4). WS12: walk-forward narrative
+      Sharpe extrema. WS3 and WS9: unused overview decodes and recorded costs.
+    review_accounting: >-
+      Workstream verdicts: WS114 three, WS115 two, WS116 two, WS117 three
+      (part 1), WS118 joint with WS116, WS119 three, covering LDG-3437 and
+      the maintainer fixes: thirteen independent verdicts over thirteen
+      tickets (1.000, measured only), plus five Codex cut reviews. Codex
+      reviewed the Claude-implemented tracks, a Claude agent the Codex track.
+      One third correction went to the maintainer (WS117 part 1); WS114's
+      held patches would be a third. No own-session verdict.
     release_impact: >-
       Three exports retired, two added, summary(bt) returns a value, one
       store schema bump requiring a rebuild. Help, vignettes for retired
@@ -14203,45 +14237,89 @@ workstreams:
   - id: 114
     name: "Reusable backtest summary and focused reads"
     cut: 58
-    status: "pending"
+    status: "complete"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3429, before WS117", reason: "Verify oracle parity against the pinned base, refusals before I/O, single disclosure, offline print and complete caller migration before display work edits the same files."}
+    close_review: >-
+      Independent Codex (gpt-6.2-sol, high), Type 1. [Review](ws114_close_review.md)
+      CHANGES_REQUIRED (F1-F7), [re-review 1](ws114_close_rereview_1.md)
+      NEEDS_TYPE_2 on F4 (maintainer: completion status from the run row
+      already read, no top-level field or query, 2026-12-27) plus F6, F8-F10,
+      [re-review 2](ws114_close_rereview_2.md) PASS_WITH_PATCHES. Its two
+      documentation-only patches (survivorship-bias.md run_inventory hint
+      order; ws114 audit README provenance) are held for the maintainer as
+      a third correction and are not applied.
   - id: 115
     name: "Walk-forward candidate comparison and session discovery"
     cut: 58
-    status: "pending"
+    status: "complete"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3431, before WS119", reason: "Verify association against independently known rows, every state, snapshot scoping and that discovery reads no scores, grid or runs."}
+    close_review: >-
+      Independent Codex, Type 1. [Review](ws115_close_review.md)
+      CHANGES_REQUIRED (F1-F6), [re-review 1](ws115_close_rereview_1.md)
+      PASS_WITH_PATCHES (F6, F7 documentation patches applied). The WS119
+      integration review later found two comparison defects in this
+      workstream's surface (scoring error shown as withheld; missing
+      valuation warning in the print), fixed in WS119 round 1.
   - id: 116
     name: "Feature preparation reader and used-package provenance"
     cut: 58
-    status: "pending"
+    status: "complete"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3432 (with LDG-3438), and again after LDG-3433, before LDG-3437", reason: "Verify the status and row matrix, hydrated definitions and copied reads; then the M6 groups, attempt boundary, schema bump and refusal."}
+    close_review: >-
+      Independent Claude agent, Type 1. [Joint review with WS118](ws116_118_close_review.md)
+      PASS_WITH_PATCHES (F1 applied; planted fault red);
+      [review 2](ws116_close_review_2.md) after LDG-3433 PASS_WITH_PATCHES
+      (patch applied; schema-135 store refuses).
   - id: 117
     name: "First-screen displays, help corrections, run IDs and labels"
     cut: 58
-    status: "pending"
+    status: "complete"
     depends_on_workstream: 114
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3436, and again after LDG-3437", reason: "Verify no omitted or duplicated disclosure, bounded width, unchanged values; then label stability and grid binding."}
+    close_review: >-
+      Part 1 (LDG-3434-3436), independent Codex, Type 1:
+      [review](ws117a_close_review.md) CHANGES_REQUIRED (F1-F10),
+      [re-review 1](ws117a_close_rereview_1.md) CHANGES_REQUIRED (F2, F4,
+      F5, F8 open; F11-F13 new), [re-review 2](ws117a_close_rereview_2.md)
+      CHANGES_REQUIRED (F14-F16; F17 NEEDS_TYPE_2). Third correction to the
+      maintainer 2026-12-28: the orchestrator applied the F14-F16 patches
+      and the whole suite gated, no further round; F17 order lead metrics,
+      then three settings, then drawdown and trades. Part 2 (LDG-3437): the
+      registered second review point was folded into the WS119 integration
+      review by maintainer decision 2026-12-28.
   - id: 118
     name: "Routed direct repairs"
     cut: 58
-    status: "pending"
+    status: "complete"
     depends_on_workstream: null
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "Joint with the first WS116 review", reason: "Small repairs under existing contracts."}
+    close_review: >-
+      Joint with the first WS116 review ([ws116_118_close_review.md](ws116_118_close_review.md)),
+      PASS_WITH_PATCHES.
   - id: 119
     name: "Qualify the inspection delivery"
     cut: 58
-    status: "pending"
+    status: "complete"
     depends_on_workstream: [114, 115, 116, 117, 118]
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3439, before cut close", reason: "Release readiness on the integrated tree."}
+    close_review: >-
+      Independent Codex, Type 1. [Review](ws119_close_review.md)
+      CHANGES_REQUIRED (F1 scoring error shown as withheld, F2 comparison
+      print without valuation warnings, F3 pkgdown and Linux record, F4 README
+      nit to M1/WS12), also covering LDG-3437 and the maintainer fixes;
+      round 1 42c77b97. [Re-review 1](ws119_close_rereview_1.md) closed
+      F1-F4, CHANGES_REQUIRED on F5 (witness memory) and F6 (gallery gate),
+      patches applied verbatim (d3a81871). [Re-review 2](ws119_close_rereview_2.md)
+      PASS: both patches verbatim and closed.
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -28713,7 +28791,7 @@ tickets:
   - id: "LDG-3427"
     title: "Pin inspection controls on the installed base"
     workstream: 114
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -28750,11 +28828,13 @@ tickets:
         Freeze the caller list from dev/audit/ws11a/round3/evidence/agents/callers.md and the
         summary( site classes, marking which output assertions witness a
         contracted disclosure. A site found later is added before migration.
-    evidence: []
+    evidence:
+      - >-
+        Installed base oracle and read counts pinned before any change (dev/audit/cut58/ws114/); WS114 review.
   - id: "LDG-3428"
     title: "Return summary(bt) as a value with four focused reads"
     workstream: 114
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3427"]
@@ -28818,11 +28898,13 @@ tickets:
         row's explanation. Several primary refusals print the first; a
         secondary-only reason prints count 0 and no hint. A planted omission or
         duplication of a contracted line fails a test.
-    evidence: []
+    evidence:
+      - >-
+        dev/audit/cut58/ws114/ oracle 525/0 strict, statement trace 16/16; WS114 reviews; printed completion route added in WS119 (9ab383c0).
   - id: "LDG-3429"
     title: "Retire the three focused exports and migrate every caller"
     workstream: 114
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3428"]
@@ -28850,11 +28932,13 @@ tickets:
         contracts.md except NEWS; the value classes and their topics remain.
         The two passages that promise an invisible handle are corrected.
         Maintained dev scripts are updated or labelled historical.
-    evidence: []
+    evidence:
+      - >-
+        Three focused exports retired with callers converted; WS114 reviews.
   - id: "LDG-3430"
     title: "Add the eager candidate comparison to walk-forward results"
     workstream: 115
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -28900,11 +28984,13 @@ tickets:
       - >-
         ledgr_candidate_comparison print states criterion, bounds, opening
         policy, tie rule and return base and never compounds window returns.
-    evidence: []
+    evidence:
+      - >-
+        dev/audit/cut58/ws115/; WS115 reviews; WS119 round 1 classification and warning fixes (42c77b97).
   - id: "LDG-3431"
     title: "List walk-forward sessions on a snapshot"
     workstream: 115
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3430"]
@@ -28927,11 +29013,13 @@ tickets:
       - >-
         LDG-3439 shows no score, grid, run or linked-run read. A verified copy
         without TTR lists the same sessions; file bytes are unchanged.
-    evidence: []
+    evidence:
+      - >-
+        dev/audit/cut58/ws115/; WS115 reviews; read boundary shows headers only (WS119 final/read-boundary-gates.csv).
   - id: "LDG-3432"
     title: "Read recorded feature preparation for a run"
     workstream: 116
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -28974,11 +29062,13 @@ tickets:
         run each return their concrete definitions. On a verified copy without
         TTR the empty, unavailable and present answers read, TTR is not loaded
         and md5 is unchanged.
-    evidence: []
+    evidence:
+      - >-
+        dev/audit/cut58/ws116/preparation-copy.txt; joint WS116/WS118 review.
   - id: "LDG-3433"
     title: "Record the packages a run used"
     workstream: 116
-    status: "pending"
+    status: "complete"
     priority: "P2"
     effort: "M"
     dependencies: ["LDG-3432"]
@@ -29047,11 +29137,13 @@ tickets:
         A store at the previous schema refuses with ledgr_store_rebuild_required.
         ledgr_run_info() and ledgr_run_strategy() show the groups. Execution
         identity and economics unchanged (LDG-3439).
-    evidence: []
+    evidence:
+      - >-
+        Schema 135 to 136, golden fixtures changed only in the version column; dev/audit/cut58/ws116/provider-versions.txt; WS116 review 2.
   - id: "LDG-3434"
     title: "Show outcomes and reasons first in result prints"
     workstream: 117
-    status: "pending"
+    status: "complete"
     priority: "P2"
     effort: "M"
     dependencies: ["LDG-3429"]
@@ -29084,11 +29176,13 @@ tickets:
         list.
       - >-
         print.ledgr_walk_forward_grid stays within 80 columns at width 80.
-    evidence: []
+    evidence:
+      - >-
+        dev/audit/cut58/ws117/ (fault-check.csv 58/58 red, values 10/10, first screens); WS117 part 1 reviews and maintainer third-round disposition.
   - id: "LDG-3435"
     title: "Print parameters as columns; one compact renderer; corrected help"
     workstream: 117
-    status: "pending"
+    status: "complete"
     priority: "P2"
     effort: "M"
     dependencies: ["LDG-3434"]
@@ -29119,11 +29213,13 @@ tickets:
         verbs and that raw and risk targets stay literal. Reconciliation help
         distinguishes the marker join by run_id and diagnostic_seq from the
         decision-time join for cash at a decision.
-    evidence: []
+    evidence:
+      - >-
+        dev/audit/cut58/ws117/; F17 column order by maintainer disposition 2026-12-28.
   - id: "LDG-3436"
     title: "Add run_id to run result tables"
     workstream: 117
-    status: "pending"
+    status: "complete"
     priority: "P2"
     effort: "S"
     dependencies: ["LDG-3435"]
@@ -29137,11 +29233,13 @@ tickets:
         returns from both ledgr_results() and as_tibble(), live and reopened,
         typed character, equal to the run's ID, including zero-row tables. A
         list_rbind() of two runs keeps both IDs. No new read (LDG-3439 counts).
-    evidence: []
+    evidence:
+      - >-
+        dev/audit/cut58/ws117/; ledgr_run_fills() gains run_id by maintainer decision in WS119 (9ab383c0).
   - id: "LDG-3437"
     title: "Stable short labels for generated candidates"
     workstream: 117
-    status: "pending"
+    status: "complete"
     priority: "P2"
     effort: "S"
     dependencies: ["LDG-3436", "LDG-3433"]
@@ -29179,11 +29277,13 @@ tickets:
         the cut's identity note; the grid binding and the sweep membership
         digests verify on save and reopen, including a saved subset of a sweep
         and a reopened promotion context.
-    evidence: []
+    evidence:
+      - >-
+        dev/audit/cut58/ws117/ldg3437/ (faults 11/11 red, identity comparison 21/21); WS119 compare_installs S1-S6 and the review's dual-build winner flip.
   - id: "LDG-3438"
     title: "Refuse ineligible selection metrics and correct warm-up help"
     workstream: 118
-    status: "pending"
+    status: "complete"
     priority: "P2"
     effort: "S"
     dependencies: []
@@ -29200,11 +29300,13 @@ tickets:
         eligible history and scoring bounds decisions, fills, equity and metrics
         (contracts.md:445-451). Explicit valuation help names the
         declared-session requirement.
-    evidence: []
+    evidence:
+      - >-
+        dev/audit/cut58/ws118/verification.md; joint WS116/WS118 review.
   - id: "LDG-3439"
     title: "Qualify the inspection delivery on the integrated tree"
     workstream: 119
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3429", "LDG-3431", "LDG-3433", "LDG-3437", "LDG-3438"]
@@ -29278,4 +29380,8 @@ tickets:
         examples, local pkgdown build (dev/build-site.R), affected guides,
         governance report, Linux before push. Contracts, NEWS and help as
         landed by the owning tickets agree with each other and the code.
-    evidence: []
+    evidence:
+      - >-
+        dev/audit/cut58/ws119/README.md#final-round on ce98be23 and rounds 1-2: two-install comparison 480 PASS and 1 INFO, read boundary 16/16 with 3/3 planted reads, copy without TTR 9/9, revision 60 46 PASS and 2 INFO, gallery 143/364 changed with 0 unexplained and first screen 29/29, M1 score states 0 new.
+      - >-
+        Debug-on whole suite 16,701 tests (four runner failures from an uninstalled track library, the two files rerun 389/0); R CMD check Status OK with all Quarto vignettes; debug comparison identical (12 workloads); pkgdown reference, 28 articles and news built, home page blocked by a pre-existing downlit/pak issue identical on the base; Linux due before push.
