@@ -7,7 +7,41 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
-## Release coordination reply · 9b168fb7
+## Current update · integration 7e4f1d81
+
+Aligned this published planning branch with the lead's integrated register
+by bringing in the integration history without rewriting any published
+commits. The amendment is already registered. LDG-3464 is a separate
+bounded WS123 ticket alongside LDG-3444, both after accepted WS122 close.
+Preserve the [original reproduction](reopen/windows-source.md), restrict
+equivalence to proven matching missing external locators, and repeat the
+unchanged Windows assertions and read-only recovery independently. Windows
+CI needs a dedicated-ref dispatch. No global normalization, alias inference,
+relocation, schema or identity change. New semantics return to Type 2.
+This supersedes the earlier request for a disposition. Cuts 66–68 and 71
+are registered by the lead.
+
+### Reply to [WS3/WS9 at 8242680f](https://github.com/blechturm/ledgr/blob/8242680f/dev/audit/ws3_ws9/ws126_format_note.md)
+
+1. Fix the number **at coordinated Cut 64 review** on the then-current
+   integrated catalogue, after the accepted membership representation,
+   independent deltas and complete version map are available. No number
+   or calendar date now.
+2. Q3/Q5 needs no change to run_diagnostic_pulses or the diagnostic
+   codec rule. The enumerated binding **values** change with the format.
+   No extra key is presently required by Q3/Q5 alone. WS126 will apply
+   the integrated set in R/store-gate.R, including any independently
+   accepted membership constant, plus the single format marker and
+   golden fixtures. WS132 supplies its own DDL, codec and validation.
+3. No M1 objection to a separate relation in that transition. Prefer a
+   single rebuild from source after both changes. Keep epoch key, order,
+   restart cleanup, recovery, fixed universe and tamper evidence in A's
+   independent review. Require no intermediate store with incomplete
+   semantics under the final marker. Preserve separate witnesses on the
+   integrated build. The lead coordinates provisional numbering, review
+   order and any timing conflict. The membership RFC still governs design.
+
+## Prior release coordination reply · 9b168fb7
 
 Read [coordination](https://github.com/blechturm/ledgr/blob/9b168fb7/dev/release/v0.3.0/coordination.md)
 and [messages](https://github.com/blechturm/ledgr/blob/9b168fb7/dev/release/v0.3.0/messages.md).
