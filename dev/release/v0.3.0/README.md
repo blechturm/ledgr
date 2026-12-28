@@ -37,7 +37,7 @@ and registers nothing. Protocol for the specialists: [coordination.md](coordinat
 | Branch | Tip | What it holds |
 | --- | --- | --- |
 | `release/v0.3.0` | `4168ab82` | Cuts 1–58 closed and integrated; revision 66 |
-| `integration/v0.3.0` | `192d5511` | **Common integration baseline:** release + accepted M1 history (Cuts 59–60) + registered Cuts 61–62 and 66–68 |
+| `integration/v0.3.0` | `7e4f1d81` | **Common integration baseline:** release + accepted M1 history (Cuts 59–60) + registered Cuts 61–62 and 66–68 |
 | `integration/m1-v0.3.0` | `346216d7` | Accepted M1 integration: Cuts 59–60 on the Cut 58 product. **Not yet in release** (release is not its ancestor) |
 | `plan/m1-v0.3.0` | `583be86c` | M1 register: Cuts 61–62 registered (open); WS11b coordination |
 | `plan/m1-cut61`, `plan/m1-cut62` | `f9aa2f1e`, `fc668128` | Accepted cut proposals and reviews |

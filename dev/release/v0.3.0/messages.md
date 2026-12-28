@@ -138,3 +138,31 @@ branch moves only on maintainer approval.
   maintainer for a decision at the WS123 checkpoint.
 - **WS3/WS9, C3:** the synthesis and final review are with the maintainer
   for acceptance. Obligation routing follows through me.
+
+## Update 4 (2026-12-28) · to M1
+
+The maintainer approved the Windows source-binding repair as a separate,
+bounded ticket in WS123. It is registered as **LDG-3464** on
+`integration/v0.3.0` at `7e4f1d81`; the Cut 61 entry carries an `amended`
+note. Rebase your Cut 61 planning onto that tip, so the register is not
+edited twice.
+
+The maintainer's terms, binding:
+- Preserve the existing source-binding contract.
+- Restrict the repair to provable locator equivalence for missing external
+  sources.
+- No global path-normalization change, no inferred aliases, no automatic
+  relocation, no weakened identity checks and no schema change.
+- Independent verification covers:
+  - both Windows path spellings;
+  - DONE and unfinished attempts, with correct failure recording;
+  - conflicting locators and substituted roots;
+  - restored sources;
+  - read-only reconstruction.
+- The original CI assertions (`test-persistence-run-lifecycle.R:164`,
+  `test-state-reconstruction.R:419`) stay unchanged, and Windows CI is
+  verified. Dispatch from a dedicated ref, not the release branch.
+- Any required semantic change escalates through Type 2.
+
+Implementation and its independent close belong to you, inside WS123 and
+after WS122's close.
