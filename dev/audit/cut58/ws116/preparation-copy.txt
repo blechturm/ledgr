@@ -1,0 +1,11 @@
+Cut 58 track 2, Windows R 4.6.1, debug on
+Probe: preparation-copy.R, make and read in separate processes.
+The read process used a track-local dependency library without TTR.
+
+Empty DONE set: 0 rows
+FAILED read: ledgr_run_preparation_unavailable
+Present DONE set: ttr_bbands_4_up verified_adapter up 0.24.4
+TTR installed: FALSE
+TTR loaded: FALSE
+Snapshot connection released: TRUE
+Copy md5 unchanged: TRUE

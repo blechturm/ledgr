@@ -1,0 +1,28 @@
+Windows x64, R 4.6.1, debug on, worktree loaded with pkgload.
+Run provider-versions.R in separate make, strategy and read processes.
+The read process used a library containing ledgr's loading dependencies
+without TTR. The make and strategy processes used TTR 0.24.4.
+
+No provider feature or strategy requirement: TTR installed, never loaded, providers empty
+Attested run elapsed seconds: 2.48
+Retry: registration kept simulated TTR 999.0.0, preparation records installed TTR 0.24.4
+Strategy-only TTR requirement: loaded and recorded under strategy requirements
+Copied store: version groups and preparation read, TTR absent, md5 unchanged
+Three readers elapsed seconds: 0.51
+
+Matched seed-41 SMA(2) run and single-candidate sweep on 10 daily AAA bars,
+prices 11 to 20, opening cash 100, zero costs, target 2 after readiness.
+The installed Cut 58 base and candidate had identical run ID, snapshot root,
+config hash, feature set and strategy settings hash, and identical fills,
+equity and ledger. Each run had one fill. The candidate reproduction keys
+agreed after projecting out the generated sweep invocation ID, whose inputs
+include time and process ID. The candidate refused the actual base store with
+ledgr_store_rebuild_required, cause older, recorded_version 135.
+
+Debug-on topic suite: files=7 tests=1445 failed=0 errors=0 skipped=0 warnings=0.
+Debug-on whole suite: files=85 tests=15556 failed=0 errors=0 skipped=1 warnings=0.
+Final suite log: E:/ledgr-tmp/c58/t2/logs/suite-20261227-175310.log.
+The installed-parent regression skipped in the load_all suite as designed.
+Restoring DESCRIPTION line endings after the first suite started caused four
+worker build mismatches. Reinstallation and a two-worker sweep smoke test
+preceded the rerun with the worktree stable.

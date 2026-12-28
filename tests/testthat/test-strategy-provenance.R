@@ -182,7 +182,34 @@ test_that("a run passes its params to the strategy, list() by default, and store
     info <- ledgr::ledgr_run_info(snapshot, "params-run")
     expect_identical(info$strategy_source_hash, stored$strategy_source_hash)
     expect_identical(info$strategy_params_hash, stored$strategy_params_hash)
+    versions <- info$dependency_versions
+    expect_identical(versions, stored$dependency_versions)
+    expect_setequal(names(versions), c("R", "ledgr", "engine", "providers"))
+    expect_identical(versions$R, as.character(getRversion()))
+    engine <- c("collapse", "duckdb", "DBI", "digest", "tibble")
+    expect_setequal(names(versions$engine), engine)
+    for (pkg in engine) {
+      expect_identical(versions$engine[[pkg]], as.character(utils::packageVersion(pkg)))
+    }
+    expect_identical(versions$providers, list())
   }, decision_observed = function(event) { seen$params <- event$value })
+})
+
+test_that("run readers refuse versions that disagree with the provenance row", {
+  snapshot <- provenance_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, qty_strategy,
+    opening = ledgr::ledgr_opening(10000), cost_model = ledgr::ledgr_cost_zero())
+  close(ledgr::ledgr_run(exp, params = list(qty = 2), run_id = "versions"))
+  con <- disposable_connection(snapshot$db_path)
+  for (column in c("R_version", "ledgr_version")) {
+    prior <- DBI::dbGetQuery(con, paste("SELECT", column, "FROM run_provenance"))[[1L]]
+    update <- paste("UPDATE run_provenance SET", column, "= ?")
+    DBI::dbExecute(con, update, params = list("0.0.0"))
+    expect_error(ledgr::ledgr_run_info(snapshot, "versions"), class = "ledgr_invalid_run")
+    expect_error(ledgr::ledgr_run_strategy(snapshot, "versions"), class = "ledgr_invalid_run")
+    DBI::dbExecute(con, update, params = list(prior))
+  }
 })
 
 test_that("changing params changes the params hash and changing source changes the source hash", {

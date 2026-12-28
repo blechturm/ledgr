@@ -32,21 +32,38 @@ ledgr_call_strategy_fn <- function(fn, ctx, params = list(), signature = NULL) {
   rlang::abort("Unknown functional strategy signature.", class = "ledgr_invalid_strategy_signature")
 }
 
-ledgr_dependency_versions <- function() {
-  # The core dependencies, then each feature adapter's backend package.
-  packages <- unique(c("ledgr", "collapse", "duckdb", "DBI", "digest", "tibble",
-                       unname(vapply(ledgr_feature_adapters(), function(adapter) adapter$package, character(1)))))
-  versions <- list(R = as.character(getRversion()))
-
-  for (pkg in packages) {
-    versions[[pkg]] <- if (requireNamespace(pkg, quietly = TRUE)) {
-      as.character(utils::packageVersion(pkg))
-    } else {
-      NA_character_
-    }
+ledgr_dependency_versions <- function(definitions) {
+  installed_version <- function(package) {
+    if (!length(find.package(package, quiet = TRUE))) return(NA_character_)
+    as.character(utils::packageVersion(package))
+  }
+  package_versions <- function(packages) {
+    stats::setNames(lapply(packages, installed_version), packages)
   }
 
-  versions
+  providers <- list()
+  attested <- vapply(definitions, ledgr_ttr_attests_provider, logical(1))
+  if (any(attested)) {
+    package <- ledgr_feature_adapters()$TTR$package
+    version <- installed_version(package)
+    imports <- character()
+    if (!is.na(version)) {
+      field <- utils::packageDescription(package, fields = "Imports")
+      if (!is.na(field)) {
+        entries <- strsplit(field, ",", fixed = TRUE)[[1L]]
+        imports <- trimws(sub("\\(.*", "", entries))
+      }
+    }
+    providers[[package]] <- list(
+      version = version,
+      imports = package_versions(imports),
+      definition_ids = vapply(unname(definitions[attested]), `[[`, "", "id")
+    )
+  }
+
+  list(R = as.character(getRversion()), ledgr = installed_version("ledgr"),
+       engine = package_versions(c("collapse", "duckdb", "DBI", "digest", "tibble")),
+       providers = providers)
 }
 
 ledgr_write_strategy_provenance <- function(con, run_id, cfg, context, created_at_utc) {
@@ -54,7 +71,8 @@ ledgr_write_strategy_provenance <- function(con, run_id, cfg, context, created_a
   admission <- if (identical(p$strategy_type, "functional")) {
     ledgr_get_strategy_admission(cfg$strategy$params$strategy_key)
   }
-  versions <- ledgr_dependency_versions()
+  definitions <- attr(cfg, "ledgr_feature_indicators", exact = TRUE)
+  versions <- ledgr_dependency_versions(definitions)
   bindings <- ledgr_run_record_write(con, run_id, cfg, context, admission$evidence, versions)
   row <- c(list(run_id = run_id, strategy_type = p$strategy_type,
     strategy_source = admission$source %||% NA_character_,

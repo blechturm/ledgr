@@ -691,6 +691,7 @@ test_that("session alignment needs its own source only when there are fills", {
   expect_identical(info$snapshot_evidence_invalid, NA)
   expect_identical(info$snapshot_source, "external")
   expect_output(print(info), "Snapshot evidence.*unchecked")
+  expect_identical(nrow(ledgr::ledgr_run_preparation(local, "traded")), 0L)
   expect_identical(ledgr::ledgr_run_compare(local, c("empty", "traded"))$final_equity, c(1000, 1002))
   empty <- ledgr::ledgr_run_open(local, "empty")
   on.exit(close(empty), add = TRUE)

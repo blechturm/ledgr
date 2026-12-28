@@ -17,7 +17,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
   golden <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden-rows.csv"),
     colClasses = c("integer", rep("character", 3), "integer", "character", "character"),
     na.strings = character(), check.names = FALSE)
-  expect_identical(unique(golden$schema_version), 135L)
+  expect_identical(unique(golden$schema_version), 136L)
   counts <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden.csv"),
     colClasses = c("integer", "character", "character", "integer"), na.strings = character())
   for (con in list(memory, file)) {
@@ -25,7 +25,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
     expect_identical(rows, golden[c("dimension", "object", "position", "attribute", "value")])
     expect_identical(as.integer(table(factor(rows$dimension, levels = counts$dimension))), counts$rows)
     expect_true(ledgr:::ledgr_validate_schema(con))
-    expect_identical(ledgr:::ledgr_experiment_store_version(con), 135L)
+    expect_identical(ledgr:::ledgr_experiment_store_version(con), 136L)
     expect_false("execution_mode" %in% DBI::dbListFields(con, "runs"))
     expect_false("execution_mode" %in% DBI::dbListFields(con, "run_telemetry"))
     expect_false("hydration_start_utc" %in% DBI::dbListFields(con, "walk_forward_folds"))
@@ -171,7 +171,7 @@ test_that("noncurrent markers refuse with their cause and never repair a populat
     list("126", "older", 126L), list("127", "older", 127L), list("128", "older", 128L),
     list("999", "newer", 999L), list("129", "older", 129L), list("130", "older", 130L),
     list("131", "older", 131L), list("132", "older", 132L), list("133", "older", 133L),
-    list("134", "older", 134L), list("135", "invalid_marker", 135L))
+    list("134", "older", 134L), list("135", "older", 135L), list("136", "invalid_marker", 136L))
   for (case in cases) {
     local({
       con <- disposable_connection()
@@ -206,7 +206,7 @@ test_that("stale, extra, missing and retyped bindings are identified even after 
                       class = "ledgr_store_rebuild_required")
   expect_match(err$path, "refused.duckdb", fixed = TRUE)
   expect_identical(err$cause, "fingerprint_mismatch")
-  expect_identical(err$recorded_version, 135L)
+  expect_identical(err$recorded_version, 136L)
   expect_null(err$recorded_fingerprint)
   expect_identical(err$differing_constants, c("ledgr_cost_schema_version",
     "ledgr_diagnostic_codec_rule_version", "ledgr_schedule_version", "unknown"))
@@ -385,4 +385,85 @@ test_that("a durable run has exactly one source with the right locator shape", {
   expect_error(insert("bad", "embedded", NA_character_, snapshot = NA_character_), class = "duckdb_error")
   expect_error(insert("bad", "embedded", NA_character_, root = NA_character_), class = "duckdb_error")
   expect_equal(DBI::dbGetQuery(con, "SELECT count(*) n FROM runs")$n, 5)
+})
+
+test_that("feature preparation distinguishes empty, unavailable, complete and contradictory sets", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:16))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  strategy <- function(ctx, params) ctx$flat()
+  custom <- ledgr::ledgr_indicator("range", function(window) mean(window$high - window$low),
+    requires_bars = 2L, required_fields = c("high", "low"), history_class = "bounded",
+    params = list(ttr_version = "0.0.1"))
+  for (id in c("plain", "featured")) {
+    features <- if (id == "plain") list() else list(custom, ledgr::ledgr_ind_sma(3L))
+    exp <- ledgr::ledgr_experiment(snapshot, strategy, features = features,
+      opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
+    close(ledgr::ledgr_run(exp, run_id = id))
+  }
+  con <- disposable_connection(snapshot$db_path)
+  DBI::dbExecute(con, "CREATE TEMP TABLE prepared AS SELECT * FROM run_features")
+  DBI::dbExecute(con, "DELETE FROM run_features")
+  read <- function(id = "featured") ledgr::ledgr_run_preparation(snapshot, id)
+  expect_error(read("absent"), class = "ledgr_run_not_found")
+  expect_error(read(NA_character_), class = "ledgr_invalid_args")
+
+  columns <- c("run_id", "feature_id", "kind", "history_class", "input_carry",
+    "required_fields", "params", "output", "requires_bars", "stable_after",
+    "fingerprint", "params_hash", "provider_version", "provider_attested")
+  types <- c(rep("character", 5L), "list", "list", "character",
+    "integer", "integer", "character", "character", "character", "logical")
+  for (status in c("CREATED", "RUNNING", "FAILED", "DONE", "INCOMPLETE")) {
+    # Change only status and preparation rows to isolate the reader's matrix.
+    DBI::dbExecute(con, "UPDATE runs SET status = ?", params = list(status))
+    empty <- read("plain")
+    expect_identical(attr(empty, "status"), status)
+    expect_identical(nrow(empty), 0L)
+    expect_identical(names(empty), columns)
+    expect_identical(vapply(as.list(empty), typeof, "", USE.NAMES = FALSE), types)
+
+    DBI::dbExecute(con, "INSERT INTO run_features SELECT * FROM prepared")
+    if (status == "CREATED") {
+      err <- expect_error(read(), class = "ledgr_run_preparation_unavailable")
+      expect_identical(err$status, status)
+    } else {
+      out <- read()
+      expect_identical(names(out), columns)
+      expect_identical(attr(out, "status"), status)
+      expect_match(capture.output(print(out))[1L], paste("Run status", status, sep = ": "), fixed = TRUE)
+      expect_identical(out$run_id, rep("featured", 2L))
+      expect_identical(out$feature_id, c("range", "sma_3"))
+      expect_identical(out$kind, c("custom", "native"))
+      expect_identical(out$history_class, rep("bounded", 2L))
+      expect_identical(out$input_carry, rep("eligible", 2L))
+      expect_identical(out$required_fields, list(c("high", "low"), "close"))
+      expect_identical(out$params, list(list(ttr_version = "0.0.1"), list(n = 3L)))
+      expect_identical(out$output, rep(NA_character_, 2L))
+      expect_identical(out$requires_bars, c(2L, 3L))
+      expect_identical(out$stable_after, c(2L, 3L))
+      expect_identical(out$provider_version, c("0.0.1", NA_character_))
+      expect_identical(out$provider_attested, c(FALSE, FALSE))
+    }
+
+    DBI::dbExecute(con, "UPDATE run_features SET required_fields = ['close'] WHERE feature_id = 'range'")
+    expect_error(read(), "preparation fields disagree", class = "ledgr_invalid_run")
+    DBI::dbExecute(con, "UPDATE run_features SET required_fields = ['low', 'high'] WHERE feature_id = 'range'")
+    expect_error(read(), class = "ledgr_invalid_run")
+    DBI::dbExecute(con, "DELETE FROM run_features WHERE feature_id = 'range'")
+    expect_error(read(), class = "ledgr_invalid_run")
+    DBI::dbExecute(con, "UPDATE run_features SET kind = '' WHERE feature_id = 'sma_3'")
+    DBI::dbExecute(con, "INSERT INTO run_features SELECT * FROM prepared WHERE feature_id = 'range'")
+    expect_error(read(), class = "ledgr_invalid_run")
+    DBI::dbExecute(con, "DELETE FROM run_features")
+    class <- if (status %in% c("DONE", "INCOMPLETE")) {
+      "ledgr_invalid_run"
+    } else {
+      "ledgr_run_preparation_unavailable"
+    }
+    expect_error(read(), class = class)
+    DBI::dbExecute(con, "
+      INSERT INTO run_features VALUES ('plain', 'ghost', 'native', 'bounded', ['close'], 'eligible')")
+    expect_error(read("plain"), class = "ledgr_invalid_run")
+    DBI::dbExecute(con, "DELETE FROM run_features WHERE run_id = 'plain'")
+  }
 })

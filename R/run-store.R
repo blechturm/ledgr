@@ -962,6 +962,14 @@ print.ledgr_run_list <- function(x, ...) {
 #'   whether performance is complete, and affected instrument identifiers.
 #'   Runs without that evidence report those fields as unknown. See
 #'   [ledgr_identity_fields] for hash-field semantics.
+#' @details `dependency_versions` describes the registering session. It
+#'   includes `R`, `ledgr`, `engine` (collapse, duckdb, DBI, digest and tibble),
+#'   and `providers` (each attested adapter package's version, direct imports'
+#'   versions and attested definition IDs). Retries retain this record. Use
+#'   [ledgr_run_preparation()] for the exposed attempt and
+#'   [ledgr_run_strategy()] for the strategy's direct package requirements.
+#'   Use renv or an equivalent tool to capture the whole environment.
+#' @seealso [ledgr_run_preparation()] for recorded feature preparation.
 #' @section Articles:
 #' Exploratory sweeps and promotion:
 #' `vignette("sweeps", package = "ledgr")`
@@ -1087,6 +1095,7 @@ print.ledgr_run_info <- function(x, ...) {
   ) {
     cat("\nDiagnostics: ", error_msg, "\n", sep = "")
   }
+  cat("Inspect feature preparation with ledgr_run_preparation(snapshot, run_id).\n")
   invisible(x)
 }
 

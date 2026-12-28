@@ -1,7 +1,7 @@
 # Schema catalogue reference
 
 `schema-current-golden-rows.csv` and `schema-current-golden.csv` are the
-schema-135 catalogue reference. Its baseline is the accepted schema-126
+schema-136 catalogue reference. Its baseline is the accepted schema-126
 catalogue frozen at `a603b657` (LDG-3291). LDG-3320 adds two non-null
 `TIMESTAMP` columns to `sweeps` at ordinals 22 and 23: `scoring_start_utc`
 and `scoring_end_utc`, with no defaults. The normalized diff against the
@@ -11,6 +11,12 @@ of following column properties shift, and the fixture version becomes 127.
 Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
+
+## Schema 136, LDG-3433
+
+The grouped versions record changes typed node values without changing the
+catalogue. In both schema-135 reference files, update only the first column
+from 135 to 136. Counts and all catalogue properties retain the frozen values.
 
 ## Schema 135, LDG-3420
 

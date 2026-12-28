@@ -477,6 +477,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   independently of metrics. Refuse inconsistent links with
   `ledgr_walk_forward_evidence_invalid`. Failed invocations may have only
   training scores and an intended run ID. Never extract a failed fold.
+- A scored metric ineligible for scalar selection refuses with
+  `ledgr_walk_forward_metric_class_invalid`. The message lists the eligible
+  metric names.
 - No selection (Cut 10, LDG-2974). `ledgr_walk_forward(no_selection = )`
   decides what a fold does when no training candidate has a finite, `DONE`
   selection metric. Under the default `"previous"` the fold runs its test
@@ -1965,8 +1968,26 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   A matching completed ID preserves them. Opening stored results needs
   neither provider nor strategy. The rows establish preparation, not which
   values a strategy read. They contain no per-pulse values or display text.
-- Experiment-store schema 135 is the sole current store schema. It binds
-  snapshot hash rule 6 and diagnostic codec rule 3. It retains
+- `ledgr_run_preparation(snapshot, run_id)` joins those rows to the checked,
+  hydrated definitions by concrete feature ID. A complete set has one row
+  per definition ID, the matching run ID, each required field present and
+  ordered `required_fields` identical to the declaration. No declarations
+  and no rows returns typed zero rows on every status. Contradictory rows
+  refuse with `ledgr_invalid_run` on every status. With declarations,
+  CREATED reports `ledgr_run_preparation_unavailable` even with a complete
+  set. RUNNING and FAILED report the same condition when rows are absent.
+  DONE and INCOMPLETE with declarations and no rows refuse with
+  `ledgr_invalid_run`. A complete set on RUNNING, FAILED, DONE or INCOMPLETE
+  returns the recorded evidence with its run status. `provider_version`
+  comes from the hydrated definition's recorded parameter. `provider_attested`
+  is true when the registration record lists the ID for a provider, including
+  adapter closures certified as custom. It is false for unverified provider
+  parameters and for definitions without provider parameters. The reader loads
+  no provider. `ledgr_run_info()`
+  points to the reader without calling it.
+- Experiment-store schema 136 is the sole current store schema. It binds
+  the grouped run versions record, snapshot hash rule 6 and diagnostic codec
+  rule 3. It retains
   the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
   strategy-schedule declaration and hash in `run_provenance` and
@@ -1983,7 +2004,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   corporate-action provenance distinguishes assumed from evidenced knowledge
   (Cut 17 LDG-3085). Neither `runs` nor `run_telemetry` has an
   `execution_mode` column (LR-12). Saved sweeps persist both scoring bounds.
-  Schema 134 and earlier stores are older stores. One opener and
+  Schema 135 and earlier stores are older stores. One opener and
   one gate compare the schema version and typed bindings before any
   package-owned persistent read or write. `mode = "create"` may initialize an
   empty file transactionally with the marker written last. Persistent
@@ -2327,7 +2348,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 <a id="contract-native-parameter-identity"></a>
 ### Native Parameter Identity
 
-Schema 135 binds parameter value, identity encoding and candidate seed
+Schema 136 binds parameter value, identity encoding and candidate seed
 rule 1. Run identity, feature preparation, sweep persistence, grid identity
 and candidate draws use the constructed records. Pulse draws retain rule 2.
 
@@ -2996,10 +3017,19 @@ standard method dispatch keep their existing rules.
   each store one readable definition and identity record. Rows carry compact
   components and digest. Verify those independently and against the parent
   when present. Reject inconsistent, stale and missing evidence before use.
-- Run provenance stores `strategy_source_hash`,
-  `strategy_params_hash`, the admitted definition,
-  dependency versions, R version, and reproducibility tier. Experiment
-  execution must not treat R6 strategy objects as supported Tier 2 strategies.
+- Run provenance stores `strategy_source_hash`, `strategy_params_hash`, the
+  admitted definition and reproducibility tier. The bound versions record
+  describes the registering session and survives retries. Its top-level `R`
+  and `ledgr` versions are cross-checked against `run_provenance`. `engine`
+  records collapse, duckdb, DBI, digest and tibble. `providers` records each
+  adapter package attested by the certification closure test, with its version,
+  direct imports' versions and the definition IDs it attested. Adapter lookup,
+  certification and provider recording never load a provider that none of the
+  run's definitions claim. A claim without attestation can load the package
+  for canonical matching and does not add a provider entry. The strategy's own
+  direct package requirements come from the strategy record. Use renv or an
+  equivalent tool to capture the whole environment. Experiment execution must
+  not treat R6 strategy objects as supported Tier 2 strategies.
 - `strategy_source_hash` is R-version-sensitive and should be compared directly
   only between runs created under the same `R_version`.
 - Mark admitted strategy text as UTF-8 before hashing so the source read
@@ -3498,11 +3528,12 @@ standard method dispatch keep their existing rules.
   `ledgr_invalid_args` before deferral or provider execution. A custom
   causal window can use `ledgr_indicator()`.
 - Resolved adapter definitions bind the provider version. Check it at
-  concrete declared-session admission (no run on refusal) and fresh
-  preparation, including resolved factories and both clocks. A mismatch
+  concrete declared-session admission (no run on refusal) and on entry to
+  feature preparation, including resolved factories and both clocks. A mismatch
   raises `ledgr_indicator_provider_version_mismatch` before strategy entry.
-  Registered durable attempts record `FAILED`. A completed ID may require
-  resolution before registration but skips fresh preparation on return.
+  Registered durable attempts record `FAILED`. Returning a completed ID,
+  recovering a committed fold, and validating finalized INCOMPLETE evidence
+  skip the preparation check. Resolution can still precede registration.
   Custom provider metadata remains the author's claim.
 - Registered TTR forms are package catalogue rows keyed by function, output and
   algorithm-changing argument (`maType`, `wilder`); each row declares its

@@ -55,7 +55,8 @@ instruments in the snapshot, or a rule from \code{\link[=ledgr_universe_members]
 snapshot facts make the experiment availability-aware and it is \code{NULL},
 \code{ledgr_valuation_stale()} with its defaults (5 sessions, \code{"freeze"}) is
 used and disclosed as a default. Supplying a policy on a snapshot without
-availability facts activates availability-aware execution.}
+availability facts activates availability-aware execution and requires a
+complete declared session calendar.}
 
 \item{timing_model}{Timing model object. Defaults to
 \code{ledgr_timing_next_open()}. The timing model proposes fills; cost models

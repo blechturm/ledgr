@@ -338,6 +338,20 @@ ledgr_ttr_functions <- function(indicator_params) {
   )
 }
 
+# Registration uses the closure test in ledgr_feature_adapter_ttr_candidates()
+# without rebuilding the candidate or checking its installed version. Keep the
+# certification body intact because it binds the feature-engine version.
+ledgr_ttr_attests_provider <- function(def) {
+  params <- def$params
+  if (!(is.list(params) && is.character(params$ttr_fn) &&
+        length(params$ttr_fn) == 1L && is.list(params$args %||% list()))) {
+    return(FALSE)
+  }
+  functions <- ledgr_ttr_functions(params)
+  identical(def$fn, functions$fn, ignore.environment = TRUE) &&
+    identical(def$series_fn, functions$series_fn, ignore.environment = TRUE)
+}
+
 ledgr_ttr_declaration_args <- function(history_class, tolerance, input_carry = NULL) {
   out <- list(history_class = history_class, tolerance = tolerance, input_carry = input_carry)
   out[!vapply(out, is.null, logical(1))]

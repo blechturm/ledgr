@@ -48,7 +48,11 @@ requirements, rule versions and any signal quantities.}
 \item{strategy_source_capture_method}{How source was captured.}
 \item{R_version}{R version recorded with the run.}
 \item{ledgr_version}{ledgr version recorded with the run or sweep.}
-\item{dependency_versions}{Decoded run dependency-version metadata.}
+\item{dependency_versions}{Registering session's \code{R} and \code{ledgr} versions,
+computing imports under \code{engine}, and attested adapter packages under
+\code{providers}. Each provider supplies its version, direct import versions
+in \code{imports} and its \code{definition_ids}. Retries retain this record.
+See \code{\link[=ledgr_run_preparation]{ledgr_run_preparation()}} for the exposed attempt.}
 \item{trust}{Whether trusted recovery was requested.}
 \item{hash_verified}{Whether stored source matched its stored hash.}
 \item{warnings}{Character vector of provenance warnings.}

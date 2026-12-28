@@ -10,11 +10,11 @@ ledgr_opening(cash, date = NULL, positions = NULL, cost_basis = NULL)
 \item{cash}{Finite non-negative cash balance. Zero is valid when explicit
 non-zero opening positions are supplied.}
 
-\item{date}{Optional opening timestamp or civil Date. It is also the scoring start: runs,
-sweeps, promotion and feature precompute evaluate the strategy and start
-feature state from the first pulse at or after it, so indicators warm up
-again from this date and earlier bars are not read. For an availability-
-aware experiment a Date resolves to the unique declared venue-session
+\item{date}{Optional opening timestamp or civil Date. It is also the scoring
+start for runs, sweeps, promotion and feature precompute. The scoring start
+bounds decisions, fills, equity and metric input. Features warm from earlier
+eligible history at the data start. For an availability-aware experiment a
+Date resolves to the unique declared venue-session
 open and refuses if there is no unique match; POSIXct remains an exact
 instant. \code{NULL}, or an exact instant before the snapshot, starts at the
 snapshot start.}

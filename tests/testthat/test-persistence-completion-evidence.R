@@ -153,6 +153,47 @@ test_that("nonterminal rows with valid committed completion finalize without a s
   }
 })
 
+test_that("returning terminal or committed runs skips the preparation version check", {
+  skip_if_not_installed("TTR")
+  snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA), CLOCK = rep(1, 4)),
+    venue_id = "V", knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  feature <- ledgr::ledgr_ind_ttr("SMA", "close", n = 2L)
+  experiment <- function(horizon) {
+    ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+      features = list(feature), opening = ledgr::ledgr_opening(100,
+        positions = c(AAA = 2), cost_basis = c(AAA = 8)),
+      cost_model = ledgr::ledgr_cost_zero(),
+      valuation_policy = ledgr::ledgr_valuation_stale(horizon, exhausted = "refuse"))
+  }
+  done <- experiment(4L)
+  incomplete <- experiment(1L)
+  for (id in c("done", "recover")) close(ledgr::ledgr_run(done, run_id = id))
+  close(ledgr::ledgr_run(incomplete, run_id = "incomplete"))
+  status <- function(id) ledgr::ledgr_run_info(snapshot, id)$status
+  expect_identical(status("done"), "DONE")
+  expect_identical(status("incomplete"), "INCOMPLETE")
+  con <- disposable_connection(snapshot$db_path)
+  DBI::dbExecute(con, "UPDATE runs SET status = 'FAILED' WHERE run_id = 'recover'")
+  expect_identical(status("recover"), "FAILED")
+
+  version <- utils::packageVersion
+  testthat::with_mocked_bindings({
+    close(ledgr::ledgr_run(done, run_id = "done"))
+    close(ledgr::ledgr_run(done, run_id = "recover"))
+    close(ledgr::ledgr_run(incomplete, run_id = "incomplete"))
+    expect_error(ledgr::ledgr_run(done, run_id = "fresh"),
+                 class = "ledgr_indicator_provider_version_mismatch")
+  }, packageVersion = function(pkg, ...) {
+    if (identical(pkg, "TTR")) return(package_version("999.0.0"))
+    version(pkg, ...)
+  }, .package = "utils")
+  expect_identical(status("done"), "DONE")
+  expect_identical(status("recover"), "DONE")
+  expect_identical(status("incomplete"), "INCOMPLETE")
+  expect_identical(status("fresh"), "FAILED")
+})
+
 test_that("a stop on the first pulse persists typed empty equity without an invented valuation", {
   snapshot <- availability_snapshot(list(AAA = c(NA, NA, 10, 10), CLOCK = rep(1, 4)),
     venue_id = "V", knowledge_time = NULL)
