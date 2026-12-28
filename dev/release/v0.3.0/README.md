@@ -288,3 +288,16 @@ Sequencing:
 | Windows source-binding defect | Windows certification red | Fix through WS123; never weaken the refusal |
 | Heavy jobs collide | Invalid timing evidence, exhausted memory | One machine queue in [coordination.md](coordination.md#machine-queue) |
 | Large final merge | Hidden semantic conflicts | Integrate each closed cut incrementally onto one integration line |
+
+## Checkpoint 4 (2026-12-29; M1 `317e1a38`, WS3/WS9 `b633a6b0`, integration `7e4f1d81`)
+
+| Item | State |
+| --- | --- |
+| Membership RFC | Response (Codex) REVISE_SEED with a concrete representation: a separate epoch relation, codec 3→4, one store bump. WS3/WS9's own addendum proposes one digest column on the pulse header. Seed v2 reconciles the two, then synthesis. **Critical path** |
+| Caller connections (B) | Review REVISE: C2 plus statement-level protection plus init pin with RESET. Awaiting maintainer disposition |
+| C3 | Synthesis brief located (outside the repository); final-review brief requested from WS3/WS9, not yet published |
+| Cut 66 | Close review PASS_AFTER_PATCHES; implementer applying the five patches. Final round queued |
+| Cut 71 | LDG-3461 and LDG-3462 implemented (`32e1d8f1`); CI dispatched on `fix/ws134-ws13-prep` (run 52396784180); diagnostic run and floor witness queued |
+| Certification amendment | Revision 2 ready for final acceptance (`91a79df3`) |
+| Cut 64 | M1 confirms: the number is fixed at the coordinated Cut 64 review; WS126 applies the integrated marker, version set and golden fixtures; no objection to a separate relation; single rebuild after both changes |
+| Machine queue | M1 (WS122 build/check, then WS124) → Cut 66 final round → Cut 71 diagnostic and floor → integrated checks |
