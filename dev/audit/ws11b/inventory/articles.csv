@@ -1,0 +1,29 @@
+"section","article","source_exists","installed_source","in_installed_vignette_index"
+"Start Here","articles/who-ledgr-is-for",TRUE,FALSE,FALSE
+"Start Here","quickstart",TRUE,FALSE,FALSE
+"Building Blocks","data-input-and-snapshots",TRUE,FALSE,FALSE
+"Building Blocks","strategy-development",TRUE,FALSE,FALSE
+"Building Blocks","indicators",TRUE,FALSE,FALSE
+"Building Blocks","leakage",TRUE,FALSE,FALSE
+"Building Blocks","metrics-and-accounting",TRUE,FALSE,FALSE
+"Building Blocks","risk-and-cost",TRUE,FALSE,FALSE
+"Building Blocks","experiment-store",TRUE,FALSE,FALSE
+"Building Blocks","reproducibility",TRUE,FALSE,FALSE
+"Research Workflow","research-workflow",TRUE,FALSE,FALSE
+"Research Workflow","sweeps",TRUE,FALSE,FALSE
+"Research Workflow","selection-integrity",TRUE,FALSE,FALSE
+"Research Workflow","walk-forward",TRUE,FALSE,FALSE
+"Point-In-Time Evidence","causal-history",TRUE,FALSE,FALSE
+"Point-In-Time Evidence","point-in-time-inputs",TRUE,FALSE,FALSE
+"Point-In-Time Evidence","missing-data-and-sessions",TRUE,FALSE,FALSE
+"Point-In-Time Evidence","corporate-action-cash",TRUE,FALSE,FALSE
+"Point-In-Time Evidence","survivorship-bias",TRUE,FALSE,FALSE
+"Going Deeper","strategy-authoring-tools",TRUE,FALSE,FALSE
+"Going Deeper","minimum-variance",TRUE,FALSE,FALSE
+"Going Deeper","ttr-indicators",TRUE,FALSE,FALSE
+"Going Deeper","custom-indicators",TRUE,FALSE,FALSE
+"Going Deeper","corporate-action-adapter-authoring",TRUE,FALSE,FALSE
+"Going Deeper","metric-contexts-and-conventions",TRUE,FALSE,FALSE
+"Going Deeper","execution-semantics",TRUE,FALSE,FALSE
+"Design / Background","research-to-production",TRUE,FALSE,FALSE
+"Design / Background","articles/why-r",TRUE,FALSE,FALSE

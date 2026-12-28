@@ -1,0 +1,11 @@
+"date","observation","adapter","external","equal","adapter_kind","adapter_attested","adapter_version","adapter_status","external_kind","external_attested","external_version","external_status","same_feature_set_hash"
+2024-01-08,TRUE,NA,NA,TRUE,"verified_adapter",TRUE,"0.24.4","DONE","custom",FALSE,"0.24.4","DONE",FALSE
+2024-01-09,TRUE,NA,NA,TRUE,"verified_adapter",TRUE,"0.24.4","DONE","custom",FALSE,"0.24.4","DONE",FALSE
+2024-01-10,TRUE,101.333333333333,101.333333333333,TRUE,"verified_adapter",TRUE,"0.24.4","DONE","custom",FALSE,"0.24.4","DONE",FALSE
+2024-01-11,TRUE,103,103,TRUE,"verified_adapter",TRUE,"0.24.4","DONE","custom",FALSE,"0.24.4","DONE",FALSE
+2024-01-12,FALSE,NA,NA,TRUE,"verified_adapter",TRUE,"0.24.4","DONE","custom",FALSE,"0.24.4","DONE",FALSE
+2024-01-13,TRUE,NA,NA,TRUE,"verified_adapter",TRUE,"0.24.4","DONE","custom",FALSE,"0.24.4","DONE",FALSE
+2024-01-14,TRUE,NA,NA,TRUE,"verified_adapter",TRUE,"0.24.4","DONE","custom",FALSE,"0.24.4","DONE",FALSE
+2024-01-15,TRUE,106,106,TRUE,"verified_adapter",TRUE,"0.24.4","DONE","custom",FALSE,"0.24.4","DONE",FALSE
+2024-01-16,TRUE,106.333333333333,106.333333333333,TRUE,"verified_adapter",TRUE,"0.24.4","DONE","custom",FALSE,"0.24.4","DONE",FALSE
+2024-01-17,TRUE,108.333333333333,108.333333333333,TRUE,"verified_adapter",TRUE,"0.24.4","DONE","custom",FALSE,"0.24.4","DONE",FALSE

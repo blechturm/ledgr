@@ -1,0 +1,228 @@
+# task6 (read)
+ledgr 0.3.0 from <audit-lib>
+R 4.6.1; dplyr 1.2.1
+
+## ledgr_snapshot_list(path)
+# A tibble: 1 × 9
+  snapshot_id status created_at_utc       sealed_at_utc     snapshot_hash bar_count instrument_count
+  <chr>       <chr>  <chr>                <chr>             <chr>             <int>            <int>
+1 study       SEALED 2026-12-28T16:45:18Z 2026-12-28T16:45… 1fcf398bd5a3…       258                2
+# ℹ 2 more variables: metadata <list>, error_msg <chr>
+
+## ledgr_run_list(snapshot) at 80 columns
+# ledgr run list
+# A tibble: 3 × 10
+  run_id                              label tags  status final_equity
+  <chr>                               <chr> <chr> <chr>         <dbl>
+1 promoted                            <NA>  <NA>  DONE         10122.
+2 wf_40dfda2aa5dd_fold_1_b328aecd2656 <NA>  <NA>  DONE         10010.
+3 wf_40dfda2aa5dd_fold_2_0437d2aa00a4 <NA>  <NA>  DONE         10022.
+  total_return complete_performance achieved_end_utc    valuation_state
+  <chr>        <lgl>                <dttm>              <chr>          
+1 +1.2%        TRUE                 2019-06-28 00:00:00 current        
+2 +0.1%        TRUE                 2019-04-30 00:00:00 current        
+3 +0.1%        TRUE                 2019-05-31 00:00:00 current        
+  reproducibility_level
+  <chr>                
+1 tier_1               
+2 tier_1               
+3 tier_1               
+
+# i 3 runs attempted: 3 done, 0 incomplete, 0 failed.
+# i Full identity and telemetry columns remain available on this tibble.
+# i Inspect one run with ledgr_run_info(snapshot, run_id).
+
+## ledgr_sweep_list(snapshot)
+# ledgr saved sweep list
+# A tibble: 1 × 8
+  sweep_id       created_at_utc      sweep_schema_version n_candidates n_completed retention_returns
+  <chr>          <dttm>                             <int>        <int>       <int> <chr>            
+1 slow_qty_sweep 2026-12-28 16:45:20                   10            4           4 none             
+# ℹ 2 more variables: retention_trades <chr>, note <chr>
+
+# i Open one saved sweep with ledgr_sweep_open(snapshot, sweep_id).
+
+## ledgr_walk_forward_list(snapshot)
+# A tibble: 1 × 8
+  session_id  snapshot_hash status opening_state_policy selection_metric created_at_utc      n_folds
+  <chr>       <chr>         <chr>  <chr>                <chr>            <dttm>                <int>
+1 40dfda2aa5… 1fcf398bd5a3… DONE   carry_test_state     sharpe_ratio     2026-12-28 16:45:25       2
+# ℹ 1 more variable: invalid_evidence <lgl>
+
+## print(bt) on the copy at 80 columns
+ledgr Backtest Results
+======================
+
+Run ID:                            promoted
+Status:                            DONE
+Period:                            2019-01-01 to 2019-06-28
+Execution Clock:                   bar_native
+Opening Cash:                      $10000.00
+Final Equity:                      $10121.98
+Total Return:                      1.22%
+Max Drawdown:                      -1.01%
+Closed Trades:                     14
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    8.52%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+## ledgr_promotion_context(bt) on the copy
+ledgr promotion context
+Run:        promoted
+Source:     sweep sweep_34e3c8d73851e298 (exploratory)
+Promoted:   2026-12-28 16:45:21 UTC
+Note:       Best Sharpe in sample.
+Selected:   ca863e01, member 1 of 4
+Strategy:   {qty=10}
+Features:   {slow_n=8}
+Scores:     sweep sharpe_ratio 1.35, total_return +1.2%
+Identity:   all 6 recorded identities match
+Full record: unclass(x); every member in x$candidate_summary.
+
+CHECK PASS: colleague's recorded decision equals the author's (target, outcome, attempt, position)
+## ledgr_run_info: params and feature_params
+$params
+$params$qty
+[1] 10
+
+
+$feature_params
+$feature_params$slow_n
+[1] 8
+
+
+
+## ledgr_run_preparation on the copy
+Run status: DONE
+# A tibble: 2 × 4
+  feature_id kind   params           requires_bars
+  <chr>      <chr>  <list>                   <int>
+1 sma_3      native <named list [1]>             3
+2 sma_8      native <named list [1]>             8
+
+## strategy source text (inspected, not executed)
+[1] "function (ctx, params) \n{\n    target <- ctx$flat()\n    ready <- is.finite(ctx$fast) & is.finite(ctx$slow)\n    target[ready & ctx$fast > ctx$slow] <- params$qty\n    target\n}"
+
+## colleague's recomputed indicator values at the decision (snapshot form)
+# A tibble: 2 × 5
+  ts_utc              instrument_id feature_id feature_value alias
+  <dttm>              <chr>         <chr>              <dbl> <chr>
+1 2019-01-22 00:00:00 DEMO_01       sma_3               87.2 <NA> 
+2 2019-01-22 00:00:00 DEMO_01       sma_8               87.1 <NA> 
+
+CHECK PASS: recomputed fast/slow equal the author's values
+CHECK PASS: experiment-bound reader equals the handle reader on the copy
+## reopened sweep, first rows at 80 columns
+# ledgr sweep -- slow_qty_sweep
+# i 4 candidates attempted: 4 done, 0 incomplete, 0 failed.
+# i Rows are printed in their current table order; rank or arrange explicitly
+#   before selecting candidates.
+# A tibble: 4 × 10
+    qty slow_n candidate_id status sharpe_ratio total_return max_drawdown
+  <dbl>  <int> <chr>        <chr>         <dbl> <chr>        <chr>       
+1     5      8 ce630278     DONE          1.34  +0.6%        -0.5%       
+2    10      8 ca863e01     DONE          1.35  +1.2%        -1.0%       
+3     5     12 cb116f0f     DONE          0.693 +0.3%        -0.5%       
+4    10     12 c1ab1fb2     DONE          0.700 +0.7%        -1.1%       
+# ℹ 3 more variables: n_trades <int>, candidate_row <int>, execution_seed <int>
+
+# i Retention returns: none.
+# i Retention trades: none.
+# i Snapshot hash:
+#   1fcf398bd5a3cee997cdf0d00037b4e55bb29997c5b14b5e5d91fc8175ccd99b.
+# i Cost model hash:
+#   682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash:
+#   1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay literal.
+# i Saved artifact: schema v10, engine 0.3.0.
+# i Review before saving or sharing. Private strategy source, signals, reachable
+#   helpers, settings and literals travel with the file.
+# i Hidden columns (34): completion_evidence_available, completion_status,
+#   requested_start_utc, requested_end_utc, achieved_start_utc,
+#   achieved_end_utc, stop_reason, last_fully_valued_ts_utc,
+#   last_executed_ts_utc, complete_performance, affected_instrument_ids,
+#   affected_exposure, affected_exposure_ts_utc, affected_exposure_basis,
+#   assumptions_available, valuation_state, frozen_instrument_sessions,
+#   max_frozen_equity_weight, frozen_at_end_value, assumed_terminal_outcomes,
+#   final_equity, annualized_return, volatility, win_rate, avg_trade,
+#   time_in_market, error_class, error_msg, params, feature_params, warnings,
+#   feature_fingerprints, risk_chain_hash, provenance
+
+## promotion context: source record
+[1] "ledgr_promote"
+
+names(pc$source_sweep): sweep_id, snapshot_id, snapshot_hash, scoring_range, universe, master_seed, candidate_seed_contract, pulse_seed_contract, evaluation_scope, strategy_hash, strategy_name, strategy_source_capture_method, feature_union_hash, metric_context, metric_context_hash, metric_context_version, risk_chain_hash, risk_plan, identity_check
+## ledgr_sweep_info(saved sweep)
+ledgr Sweep Info
+================
+
+Sweep ID:          slow_qty_sweep
+Snapshot:          study
+Snapshot Hash:     1fcf398bd5a3cee997cdf0d00037b4e55bb29997c5b14b5e5d91fc8175ccd99b
+Candidates:        4
+Completed:         4
+Failed:            0
+Retention returns: none
+Retention trades:  none
+Cost Model Hash:   682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681
+Metric Hash:       1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40
+Feature Union:     0ce3e63904f928b88cda5089218b64b6490595de6b5d52950f69655b5bf0cf19
+
+Saved artifact
+Created At:        2026-12-28 16:45:20.544658
+Schema Version:    10
+Engine Version:    0.3.0
+Note:              author sweep
+
+source sweep id recorded on the promotion: sweep_34e3c8d73851e298
+## ledgr_sweep_open(snapshot, <promotion's recorded source sweep id>) -> ERROR
+class: ledgr_sweep_not_found, ledgr_invalid_args, rlang_error, error, condition
+message: Saved sweep not found: sweep_34e3c8d73851e298
+
+saved sweep ids in the file: slow_qty_sweep
+CHECK PASS: colleague re-derives the promoted candidate from the saved sweep
+## reopened walk-forward on the copy at 80 columns
+ledgr walk-forward
+==================
+Session: 40dfda2aa5dd9114c8590674f1c6fe7b30323bf1bae59a67fd7bc748b523edc2
+Status: DONE
+Selection metric: sharpe_ratio, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 2
+Fold selections: 2 from training, 0 from a previous fold, 0 without a candidate.
+4 train evaluations attempted: 4 done, 0 incomplete, 0 failed.
+2 test runs attempted: 2 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status source train test selected
+     1 DONE   train   2.80 1.26 ce630278
+     2 DONE   train   2.39 1.34 ce630278
+All folds and full labels: x$degradation; fold records: x$folds; every candidate
+per fold, including reused selections: x$candidate_comparison.
+
+CHECK PASS: held-out run opens on the copy by its documented test_run_id
+## summary(tr, what = 'completion') on the copy
+Completion Evidence:
+  Status:           DONE
+  Requested Window: 2019-04-01T00:00:00Z to 2019-04-30T00:00:00Z
+  Achieved Window:  2019-04-01T00:00:00Z to 2019-04-30T00:00:00Z
+  Stop Reason:      none
+  Last Fully Valued: 2019-04-30T00:00:00Z
+  Last Executed:    2019-04-29T00:00:00Z
+  Performance:       complete
+  Affected IDs:      none recorded
+
+  Cash refusals (insufficient_cash): 0
+  Affected Exposure: unknown
+  Exposure Basis:    unknown
+
+done

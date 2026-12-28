@@ -1,0 +1,23 @@
+Installed ledgr 0.3.0 with TTR 0.24.4 
+Catalogue forms by source:
+
+  TTR ledgr 
+   45     4 
+Distinct TTR families: 18 
+TTR warmup reference rows: 18 
+Catalogue cells changed: 1 (TTR EMA Wilder, width text only)
+Six bars, one instrument, one grid candidate per payload.
+native 
+  engine_changed: TRUE
+  same_feature_union: TRUE
+  same_calculation_payload: TRUE
+  before_admission: accepted
+  old_into_changed: ledgr_precomputed_engine_mismatch
+  rebuilt_into_changed: accepted
+ttr 
+  engine_changed: TRUE
+  same_feature_union: TRUE
+  same_calculation_payload: TRUE
+  before_admission: accepted
+  old_into_changed: ledgr_precomputed_engine_mismatch
+  rebuilt_into_changed: accepted

@@ -1,0 +1,271 @@
+# task5 (main)
+ledgr 0.3.0 from <audit-lib>
+R 4.6.1; dplyr 1.2.1
+
+## print(sweep) at 80 columns
+# ledgr sweep -- sweep_4826e6a977ce3e97
+# i 12 candidates attempted: 12 done, 0 incomplete, 0 failed.
+# i Rows are printed in their current table order; rank or arrange explicitly
+#   before selecting candidates.
+# A tibble: 12 × 12
+     qty threshold fast_n candidate_id status sharpe_ratio total_return
+   <dbl>     <dbl>  <int> <chr>        <chr>         <dbl> <chr>       
+ 1     5       0        5 cb239006     DONE          0.546 +0.2%       
+ 2     5       0.5      5 cb259057     DONE         NA     +0.0%       
+ 3     5       0       10 cd7cc551     DONE          1.80  +0.8%       
+ 4     5       0.5     10 c7dc9587     DONE         NA     +0.0%       
+ 5     5       0       15 cbd7418e     DONE          1.47  +0.6%       
+ 6     5       0.5     15 cb6ee44b     DONE         NA     +0.0%       
+ 7     5       0        5 c9afe19c     DONE          2.29  +0.9%       
+ 8     5       0.5      5 c19ac777     DONE         NA     +0.0%       
+ 9     5       0       10 c7e21a90     DONE          2.03  +0.8%       
+10     5       0.5     10 c055759d     DONE         NA     +0.0%       
+11     5       0       15 c2c8af68     DONE          2.30  +0.9%       
+12     5       0.5     15 c5e120dc     DONE         NA     +0.0%       
+# ℹ 5 more variables: max_drawdown <chr>, n_trades <int>, slow_n <int>,
+#   candidate_row <int>, execution_seed <int>
+
+# i Retention returns: none.
+# i Retention trades: none.
+# i Snapshot hash:
+#   1fcf398bd5a3cee997cdf0d00037b4e55bb29997c5b14b5e5d91fc8175ccd99b.
+# i Cost model hash:
+#   682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash:
+#   1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay literal.
+# i Saved artifact: not saved.
+# i Review before saving or sharing. Private strategy source, signals, reachable
+#   helpers, settings and literals travel with the file.
+# i Hidden columns (38): completion_evidence_available, completion_status,
+#   requested_start_utc, requested_end_utc, achieved_start_utc,
+#   achieved_end_utc, stop_reason, last_fully_valued_ts_utc,
+#   last_executed_ts_utc, complete_performance, affected_instrument_ids,
+#   affected_exposure, affected_exposure_ts_utc, affected_exposure_basis,
+#   assumptions_available, valuation_state, frozen_instrument_sessions,
+#   max_frozen_equity_weight, frozen_at_end_value, assumed_terminal_outcomes,
+#   final_equity, annualized_return, volatility, win_rate, avg_trade,
+#   time_in_market, error_class, error_msg, params, feature_params, warnings,
+#   diagnostics, feature_fingerprints, risk_chain_hash, provenance, t_engine,
+#   t_results, t_fills_extract
+
+## print(review) at 80 columns
+# ledgr sweep review
+# i rank_by: desc(sharpe_ratio)
+# i top rows: 5
+# i 12 candidates attempted: 12 done, 0 incomplete, 0 failed.
+
+Top candidates:
+# A tibble: 5 × 34
+   rank   qty threshold fast_n candidate_id status total_return sharpe_ratio
+  <int> <dbl>     <dbl>  <int> <chr>        <chr>  <chr>               <dbl>
+1     1     5         0     15 c2c8af68     DONE   +0.9%                2.30
+2     2     5         0      5 c9afe19c     DONE   +0.9%                2.29
+3     3     5         0     10 c7e21a90     DONE   +0.8%                2.03
+4     4     5         0     10 cd7cc551     DONE   +0.8%                1.80
+5     5     5         0     15 cbd7418e     DONE   +0.6%                1.47
+# ℹ 26 more variables: max_drawdown <chr>, n_trades <int>, slow_n <int>,
+#   candidate_row <int>, final_equity <dbl>,
+#   completion_evidence_available <lgl>, completion_status <chr>,
+#   requested_start_utc <dttm>, requested_end_utc <dttm>,
+#   achieved_start_utc <dttm>, achieved_end_utc <dttm>, stop_reason <chr>,
+#   last_fully_valued_ts_utc <dttm>, last_executed_ts_utc <dttm>,
+#   complete_performance <lgl>, affected_instrument_ids <list>, …
+
+Issue rows: none.
+
+## Q6 shape: ledgr_candidate(review, 1)  [pending-M1] -> ERROR
+class: tibble_error_incompatible_size, tibble_error, rlang_error, error, condition
+message: Tibble columns must have compatible sizes.
+• Size 0: Column `issues`.
+• Size 5: Column `top`.
+• Size 7: Column `counts`.
+• Size 12: Column `ranked`.
+ℹ Only values of size one are recycled.
+
+## Q6 shape on review$ranked: ledgr_candidate(review$ranked, 1)
+ledgr_sweep_candidate
+=====================
+Strategy params:  {qty=5, threshold=0}
+Feature params:   {fast_n=15, slow_n=30}
+Candidate ID:     c2c8af68
+Status:           DONE
+Execution seed:   2010961480
+Strategy:         5d4121b8e42f
+Snapshot hash:    1fcf398bd5a3cee997cdf0d00037b4e55bb29997c5b14b5e5d91fc8175ccd99b
+Feature-set hash: 49101ed4d18d18c2bc82b5f972a9367aae45f3c7fb7405250e59adfa196631c2
+Evaluation scope: exploratory
+Quantity steps: whole units (default).
+Steps govern the sizing verbs; raw and risk targets stay literal.
+
+## review$top: ledgr_candidate(review$top, 1) -> ERROR
+class: ledgr_invalid_sweep_candidate_input, rlang_error, error, condition
+message: `results` is missing required candidate column(s): params, provenance.
+
+class of the arranged sweep: ledgr_sweep_results, tbl_df, tbl, data.frame
+## candidate from the arranged sweep
+ledgr_sweep_candidate
+=====================
+Strategy params:  {qty=5, threshold=0}
+Feature params:   {fast_n=15, slow_n=30}
+Candidate ID:     c2c8af68
+Status:           DONE
+Execution seed:   2010961480
+Strategy:         5d4121b8e42f
+Snapshot hash:    1fcf398bd5a3cee997cdf0d00037b4e55bb29997c5b14b5e5d91fc8175ccd99b
+Feature-set hash: 49101ed4d18d18c2bc82b5f972a9367aae45f3c7fb7405250e59adfa196631c2
+Evaluation scope: exploratory
+Quantity steps: whole units (default).
+Steps govern the sizing verbs; raw and risk targets stay literal.
+
+CHECK PASS: arranged-sweep candidate equals review's top row
+## print(ledgr_promotion_context(bt)) at 80 columns
+ledgr promotion context
+Run:        promoted_train
+Source:     sweep sweep_4826e6a977ce3e97 (exploratory)
+Promoted:   2026-12-28 16:44:10 UTC
+Note:       Top in-sample Sharpe among completed candidates.
+Selected:   c2c8af68, member 1 of 12
+Strategy:   {qty=5, threshold=0}
+Features:   {fast_n=15, slow_n=30}
+Scores:     sweep sharpe_ratio 2.3, total_return +0.9%
+Identity:   all 6 recorded identities match
+Full record: unclass(x); every member in x$candidate_summary.
+
+names(promotion_context): run_id, promotion_context_version, source, promoted_at_utc, note, selected_position, selected_candidate, source_sweep, candidate_summary, identity_check
+## tidy parameter-by-metric table from the sweep
+# A tibble: 12 × 8
+   candidate_id status sharpe_ratio total_return   qty threshold fast_n slow_n
+   <chr>        <chr>         <dbl>        <dbl> <dbl>     <dbl>  <int>  <int>
+ 1 cb239006     DONE          0.546      0.00240     5       0        5     20
+ 2 cb259057     DONE         NA          0           5       0.5      5     20
+ 3 cd7cc551     DONE          1.80       0.00780     5       0       10     20
+ 4 c7dc9587     DONE         NA          0           5       0.5     10     20
+ 5 cbd7418e     DONE          1.47       0.00625     5       0       15     20
+ 6 cb6ee44b     DONE         NA          0           5       0.5     15     20
+ 7 c9afe19c     DONE          2.29       0.00926     5       0        5     30
+ 8 c19ac777     DONE         NA          0           5       0.5      5     30
+ 9 c7e21a90     DONE          2.03       0.00810     5       0       10     30
+10 c055759d     DONE         NA          0           5       0.5     10     30
+11 c2c8af68     DONE          2.30       0.00907     5       0       15     30
+12 c5e120dc     DONE         NA          0           5       0.5     15     30
+
+## promote the same candidate on the extended snapshot (default require_same_snapshot) -> ERROR
+class: ledgr_candidate_snapshot_mismatch, rlang_error, error, condition
+message: Candidate snapshot hash does not match the target experiment snapshot. For a deliberate train/test promotion, call `ledgr_promote(..., require_same_snapshot = FALSE)`. Same-snapshot replay keeps the default `require_same_snapshot = TRUE`.
+
+route 1 held-out compound return (author arithmetic over full-run rows after the cutoff): 0.00993
+route 1 caveat: the held-out window opens from the in-sample path's state, not a fresh opening
+## print(wf) at 80 columns
+ledgr walk-forward
+==================
+Session: 53d6e7b68b660c2f4dd507692b99ddb30297947058864f66c1f3b13c73aa08f6
+Status: DONE
+Selection metric: sharpe_ratio, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 2
+Fold selections: 2 from training, 0 from a previous fold, 0 without a candidate.
+24 train evaluations attempted: 24 done, 0 incomplete, 0 failed.
+2 test runs attempted: 2 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status source train  test selected
+     1 DONE   train   2.30  5.40 c2c8af68
+     2 DONE   train   2.09 -1.17 c2c8af68
+All folds and full labels: x$degradation; fold records: x$folds; every candidate
+per fold, including reused selections: x$candidate_comparison.
+
+## candidate_comparison print at 80 columns
+# ledgr candidate comparison
+# 24 row(s) in 2 fold(s); 2 selected (by source: 2 train).
+# Criterion: sharpe_ratio. Opening: carry_test_state.
+# Train bounds: 2019-01-01..2019-08-31.
+# Test bounds: 2019-07-01..2019-10-31.
+# Train scores: 12 observed, 12 undefined.
+# Test scores: 22 no_test, 2 observed.
+# Exact training ties select the lowest candidate key.
+# Scores use each window's own opening equity; returns are not compounded.
+# A tibble: 24 × 7
+   fold_seq candidate_label selected train_score train_score_state test_score
+      <int> <chr>           <lgl>          <dbl> <chr>                  <dbl>
+ 1        1 cd7cc551        FALSE           1.80 observed               NA   
+ 2        1 c5e120dc        FALSE          NA    undefined              NA   
+ 3        1 c2c8af68        TRUE            2.30 observed                5.40
+ 4        1 c7dc9587        FALSE          NA    undefined              NA   
+ 5        1 c9afe19c        FALSE           2.29 observed               NA   
+ 6        1 cbd7418e        FALSE           1.47 observed               NA   
+ 7        1 cb259057        FALSE          NA    undefined              NA   
+ 8        1 cb6ee44b        FALSE          NA    undefined              NA   
+ 9        1 c19ac777        FALSE          NA    undefined              NA   
+10        1 c7e21a90        FALSE           2.03 observed               NA   
+# ℹ 14 more rows
+# ℹ 1 more variable: test_score_state <chr>
+
+## per fold: how many candidates, which was tested, held-out score
+# A tibble: 2 × 9
+  fold_seq candidates n_selected tested selected_label source train  test test_state
+     <int>      <int>      <int>  <int> <chr>          <chr>  <dbl> <dbl> <chr>     
+1        1         12          1      1 c2c8af68       train   2.30  5.40 observed  
+2        2         12          1      1 c2c8af68       train   2.09 -1.17 observed  
+
+CHECK PASS: exactly the selected rows carry a test_run_id
+## not-selected test_score_state values
+
+no_test 
+     22 
+
+## selected rows joined to the session grid (settings)
+# A tibble: 2 × 5
+  fold_seq candidate_label.x test_score params           feature_params  
+     <int> <chr>                  <dbl> <list>           <list>          
+1        1 c2c8af68                5.40 <named list [2]> <named list [2]>
+2        2 c2c8af68               -1.17 <named list [2]> <named list [2]>
+
+## held-out run opened by test_run_id
+ledgr Backtest Results
+======================
+
+Run ID:                            wf_53d6e7b68b66_fold_1_25d12ae32a4d
+Status:                            DONE
+Period:                            2019-07-01 to 2019-08-30
+Execution Clock:                   bar_native
+Opening Cash:                      $10000.00
+Final Equity:                      $10067.23
+Total Return:                      0.67%
+Max Drawdown:                      -0.11%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    4.94%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+## ledgr_walk_forward_list(snapshot)
+# A tibble: 1 × 8
+  session_id          snapshot_hash status opening_state_policy selection_metric
+  <chr>               <chr>         <chr>  <chr>                <chr>           
+1 53d6e7b68b660c2f4d… 2773c6e6e29a… DONE   carry_test_state     sharpe_ratio    
+# ℹ 3 more variables: created_at_utc <dttm>, n_folds <int>,
+#   invalid_evidence <lgl>
+
+CHECK PASS: reopened candidate_comparison equals live
+live wf$test_runs element classes: ledgr_backtest
+reopened wf2$test_runs class: list; element classes: character
+## the vignette's cleanup on the reopened session: invisible(lapply(wf2$test_runs, close)) -> ERROR
+class: simpleError, error, condition
+message: no applicable method for 'close' applied to an object of class "character"
+
+## selection case: candidate_comparison, selected vs alternative
+# A tibble: 2 × 7
+  candidate_label selected selection_score selection_state test_score test_score_state test_run_id                        
+  <chr>           <lgl>              <dbl> <chr>                <dbl> <chr>            <chr>                              
+1 two_shares      TRUE                1.12 observed            -0.533 observed         wf_44fb28ebe38e_fold_1_7abddb1d72a3
+2 one_share       FALSE              NA    not_selected        NA     no_test          <NA>                               
+
+done

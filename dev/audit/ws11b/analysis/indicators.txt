@@ -1,0 +1,171 @@
+Names in a fresh session's registry: ema_12 ema_26 return_1 rsi_14 sma_200 sma_50 
+Installed indicator help present:
+      ledgr_indicator_list              ledgr_ind_sma              ledgr_ind_ttr      ledgr_ind_ttr_outputs 
+                      TRUE                       TRUE                       TRUE                       TRUE 
+ledgr_ind_ttr_warmup_rules      ledgr_run_preparation        ledgr_history_frame 
+                      TRUE                       TRUE                       TRUE 
+# A tibble: 1 × 5
+  ttr_fn input formula required_args id_args  
+  <chr>  <chr> <chr>   <list>        <list>   
+1 BBands close n       <chr [1]>     <chr [1]>
+[1] "bbands_dn"   "bbands_mavg" "bbands_up"   "bbands_pctb"
+Aligned prices and feature values at the later cutoff:
+              ts_utc instrument_id close expected observed bbands_dn bbands_mavg bbands_up bbands_pctb
+ 2021-01-04 21:00:00           AAA    11     TRUE     TRUE        NA          NA        NA          NA
+ 2021-01-04 21:00:00           DDD    41     TRUE     TRUE        NA          NA        NA          NA
+ 2021-01-05 21:00:00           AAA    12     TRUE     TRUE        NA          NA        NA          NA
+ 2021-01-05 21:00:00           DDD    43     TRUE     TRUE        NA          NA        NA          NA
+ 2021-01-06 21:00:00           AAA    13     TRUE     TRUE  10.36701    12.00000  13.63299   0.8061862
+ 2021-01-06 21:00:00           DDD    46     TRUE     TRUE  39.22372    43.33333  47.44294   0.8244428
+ 2021-01-07 21:00:00           AAA    13     TRUE    FALSE        NA    12.66667        NA          NA
+ 2021-01-07 21:00:00           DDD    50     TRUE     TRUE  40.59845    46.33333  52.06822   0.8196810
+ 2021-01-08 21:00:00           AAA    15     TRUE     TRUE        NA    13.66667        NA          NA
+ 2021-01-08 21:00:00           DDD    55    FALSE     TRUE  42.96976    50.33333  57.69691   0.8168751
+ 2021-01-11 21:00:00           AAA    16     TRUE     TRUE        NA    14.66667        NA          NA
+ 2021-01-11 21:00:00           DDD    61    FALSE     TRUE  46.33951    55.33333  64.32716   0.8150310
+ 2021-01-12 21:00:00           AAA    17     TRUE     TRUE  14.36701    16.00000  17.63299   0.8061862
+ 2021-01-12 21:00:00           DDD    68     TRUE     TRUE        NA          NA        NA          NA
+      sma
+       NA
+       NA
+       NA
+       NA
+ 12.00000
+ 43.33333
+ 12.66667
+ 46.33333
+ 13.66667
+ 50.33333
+ 14.66667
+ 55.33333
+ 16.00000
+ 54.66667
+Bar and mavg rows for the two retroactively inactive DDD sessions:
+                              ts_utc instrument_id    value expected          missing_reason
+before_price.1   2021-01-08 21:00:00           DDD 55.00000     TRUE                        
+before_price.2   2021-01-11 21:00:00           DDD 61.00000     TRUE                        
+after_price.1    2021-01-08 21:00:00           DDD 55.00000    FALSE inactive_interval_print
+after_price.2    2021-01-11 21:00:00           DDD 61.00000    FALSE inactive_interval_print
+before_feature.1 2021-01-08 21:00:00           DDD 50.33333     TRUE                        
+before_feature.2 2021-01-11 21:00:00           DDD 55.33333     TRUE                        
+after_feature.1  2021-01-08 21:00:00           DDD 50.33333     TRUE                        
+after_feature.2  2021-01-11 21:00:00           DDD 55.33333     TRUE                        
+AAA gap and warm-up, with and without carry:
+$price
+               ts_utc value observed ready input_carried output_carried calculation_valid missing_reason
+1 2021-01-04 21:00:00    11     TRUE  TRUE         FALSE          FALSE              TRUE               
+2 2021-01-05 21:00:00    12     TRUE  TRUE         FALSE          FALSE              TRUE               
+3 2021-01-06 21:00:00    13     TRUE  TRUE         FALSE          FALSE              TRUE               
+4 2021-01-07 21:00:00    13    FALSE  TRUE          TRUE          FALSE              TRUE  input_carried
+5 2021-01-08 21:00:00    15     TRUE  TRUE         FALSE          FALSE              TRUE               
+6 2021-01-11 21:00:00    16     TRUE  TRUE         FALSE          FALSE              TRUE               
+
+$no_carry_price
+               ts_utc value observed ready input_carried output_carried calculation_valid missing_reason
+1 2021-01-04 21:00:00    11     TRUE  TRUE         FALSE          FALSE              TRUE               
+2 2021-01-05 21:00:00    12     TRUE  TRUE         FALSE          FALSE              TRUE               
+3 2021-01-06 21:00:00    13     TRUE  TRUE         FALSE          FALSE              TRUE               
+4 2021-01-07 21:00:00    NA    FALSE FALSE         FALSE          FALSE             FALSE    raw_missing
+5 2021-01-08 21:00:00    15     TRUE  TRUE         FALSE          FALSE              TRUE               
+6 2021-01-11 21:00:00    16     TRUE  TRUE         FALSE          FALSE              TRUE               
+
+$mavg
+               ts_utc    value observed ready input_carried output_carried calculation_valid missing_reason
+1 2021-01-04 21:00:00       NA     TRUE FALSE         FALSE          FALSE             FALSE      not_ready
+2 2021-01-05 21:00:00       NA     TRUE FALSE         FALSE          FALSE             FALSE      not_ready
+3 2021-01-06 21:00:00 12.00000     TRUE  TRUE         FALSE          FALSE              TRUE               
+4 2021-01-07 21:00:00 12.66667    FALSE  TRUE          TRUE          FALSE              TRUE               
+5 2021-01-08 21:00:00 13.66667     TRUE  TRUE         FALSE          FALSE              TRUE               
+6 2021-01-11 21:00:00 14.66667     TRUE  TRUE         FALSE          FALSE              TRUE               
+
+$up
+               ts_utc    value observed ready input_carried output_carried calculation_valid
+1 2021-01-04 21:00:00       NA     TRUE FALSE         FALSE          FALSE             FALSE
+2 2021-01-05 21:00:00       NA     TRUE FALSE         FALSE          FALSE             FALSE
+3 2021-01-06 21:00:00 13.63299     TRUE  TRUE         FALSE          FALSE              TRUE
+4 2021-01-07 21:00:00       NA    FALSE FALSE         FALSE          FALSE             FALSE
+5 2021-01-08 21:00:00       NA     TRUE FALSE         FALSE          FALSE             FALSE
+6 2021-01-11 21:00:00       NA     TRUE FALSE         FALSE          FALSE             FALSE
+          missing_reason
+1              not_ready
+2              not_ready
+3                       
+4 carried_input_excluded
+5              not_ready
+6              not_ready
+
+$sma
+               ts_utc    value observed ready input_carried output_carried calculation_valid missing_reason
+1 2021-01-04 21:00:00       NA     TRUE FALSE         FALSE          FALSE             FALSE      not_ready
+2 2021-01-05 21:00:00       NA     TRUE FALSE         FALSE          FALSE             FALSE      not_ready
+3 2021-01-06 21:00:00 12.00000     TRUE  TRUE         FALSE          FALSE              TRUE               
+4 2021-01-07 21:00:00 12.66667    FALSE  TRUE          TRUE          FALSE              TRUE               
+5 2021-01-08 21:00:00 13.66667     TRUE  TRUE         FALSE          FALSE              TRUE               
+6 2021-01-11 21:00:00 14.66667     TRUE  TRUE         FALSE          FALSE              TRUE               
+
+$no_carry_sma
+               ts_utc value observed ready input_carried output_carried calculation_valid
+1 2021-01-04 21:00:00    NA     TRUE FALSE         FALSE          FALSE             FALSE
+2 2021-01-05 21:00:00    NA     TRUE FALSE         FALSE          FALSE             FALSE
+3 2021-01-06 21:00:00    12     TRUE  TRUE         FALSE          FALSE              TRUE
+4 2021-01-07 21:00:00    NA    FALSE FALSE         FALSE          FALSE             FALSE
+5 2021-01-08 21:00:00    NA     TRUE FALSE         FALSE          FALSE             FALSE
+6 2021-01-11 21:00:00    NA     TRUE FALSE         FALSE          FALSE             FALSE
+          missing_reason
+1              not_ready
+2              not_ready
+3                       
+4 required_input_missing
+5              not_ready
+6              not_ready
+
+History cutoff and observation requirement:
+$cutoff_utc
+[1] "2021-01-12 21:00:00 UTC"
+
+$available_lookback
+[1] 7
+
+$window_start_utc
+[1] "2021-01-04 21:00:00 UTC"
+
+$used_before_window
+[1] FALSE
+
+History sample passes all-sessions default: FALSE 
+Pulse projections:
+# A tibble: 10 × 5
+   ts_utc              instrument_id feature_id  feature_value alias      
+   <dttm>              <chr>         <chr>               <dbl> <chr>      
+ 1 2021-01-12 21:00:00 AAA           bbands_dn          14.4   bbands_dn  
+ 2 2021-01-12 21:00:00 AAA           bbands_mavg        16     bbands_mavg
+ 3 2021-01-12 21:00:00 AAA           bbands_up          17.6   bbands_up  
+ 4 2021-01-12 21:00:00 AAA           bbands_pctb         0.806 bbands_pctb
+ 5 2021-01-12 21:00:00 AAA           sma_3              16     sma        
+ 6 2021-01-12 21:00:00 DDD           bbands_dn          NA     bbands_dn  
+ 7 2021-01-12 21:00:00 DDD           bbands_mavg        NA     bbands_mavg
+ 8 2021-01-12 21:00:00 DDD           bbands_up          NA     bbands_up  
+ 9 2021-01-12 21:00:00 DDD           bbands_pctb        NA     bbands_pctb
+10 2021-01-12 21:00:00 DDD           sma_3              54.7   sma        
+Wide columns: ts_utc cash equity AAA__ohlcv_open AAA__ohlcv_high AAA__ohlcv_low AAA__ohlcv_close AAA__ohlcv_volume AAA__feature_bbands_dn AAA__feature_bbands_mavg AAA__feature_bbands_up AAA__feature_bbands_pctb AAA__feature_sma DDD__ohlcv_open DDD__ohlcv_high DDD__ohlcv_low DDD__ohlcv_close DDD__ohlcv_volume DDD__feature_bbands_dn DDD__feature_bbands_mavg DDD__feature_bbands_up DDD__feature_bbands_pctb DDD__feature_sma 
+# A tibble: 1 × 5
+  AAA__ohlcv_close AAA__feature_bbands_dn AAA__feature_bbands_mavg AAA__feature_bbands_up
+             <dbl>                  <dbl>                    <dbl>                  <dbl>
+1               17                   14.4                       16                   17.6
+  AAA__feature_bbands_pctb
+                     <dbl>
+1                    0.806
+Every output matches TTR::BBands on the first complete window.
+  feature_id             kind output requires_bars stable_after     history_class input_carry
+   bbands_dn verified_adapter     dn             3            3 history_dependent    excluded
+ bbands_mavg verified_adapter   mavg             3            3 history_dependent    eligible
+   bbands_up verified_adapter     up             3            3 history_dependent    excluded
+ bbands_pctb verified_adapter   pctB             3            3 history_dependent    excluded
+       sma_3           native   <NA>             3            3           bounded    eligible
+ provider_version provider_attested
+           0.24.4              TRUE
+           0.24.4              TRUE
+           0.24.4              TRUE
+           0.24.4              TRUE
+             <NA>             FALSE
+Same prepared definitions after reopening by run ID. Strategy source above consults only mavg.

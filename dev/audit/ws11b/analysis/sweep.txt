@@ -1,0 +1,218 @@
+Full ordered population: short2 alternative medium4 short4 deep6 
+Displayed preview: short2 | choice at position 2: alternative 
+# ledgr sweep -- sweep_6cf791e479e6343c
+# i 7 candidates attempted: 5 done, 1 incomplete, 1 failed.
+# i Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues.
+# i Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.
+# A tibble: 7 × 15
+  rule      tranches     strategy_window feature_window candidate_id status     sharpe_ratio total_return
+  <chr>     <chr>                  <int>          <int> <chr>        <chr>             <dbl> <chr>       
+1 <list[2]> <numeric[3]>               1              2 short2       DONE               5.27 +0.4%       
+2 <list[2]> <numeric[3]>               1              4 short4       DONE               3.94 +0.3%       
+3 <list[2]> <numeric[3]>               2              2 medium2      INCOMPLETE        29.4  +0.7%       
+4 <list[2]> <numeric[3]>               2              4 medium4      DONE               3.94 +0.4%       
+5 <list[2]> <numeric[3]>               3              2 deep2        FAILED            NA    <NA>        
+6 <list[2]> <numeric[3]>               3              6 deep6        DONE               3.02 +0.5%       
+7 <list[2]> <numeric[3]>               2              4 alternative  DONE               3.94 +0.5%       
+  max_drawdown n_trades candidate_row execution_seed stop_reason                 valuation_state
+  <chr>           <int>         <int>          <int> <chr>                       <chr>          
+1 -0.0%               8             1      231146292 <NA>                        current        
+2 -0.0%               5             2     1079937333 <NA>                        current        
+3 0.0%                0             3     1116302235 valuation_horizon_exhausted current        
+4 -0.1%               5             4     2059104801 <NA>                        current        
+5 <NA>               NA             5      323847500 <NA>                        <NA>           
+6 -0.3%               2             6     1541325499 <NA>                        current        
+7 -0.1%               5             7     1091584055 <NA>                        current        
+  assumed_terminal_outcomes
+                      <int>
+1                         0
+2                         0
+3                         0
+4                         0
+5                        NA
+6                         0
+7                         0
+
+# i Retention returns: none.
+# i Retention trades: none.
+# i Snapshot hash: f6a02c55939e2234c71d33be16e411466357a6931b4a52e57c0403785586746c.
+# i Cost model hash: 682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash: 1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay literal.
+# i Saved artifact: not saved.
+# i Review before saving or sharing. Private strategy source, signals, reachable helpers, settings and
+#   literals travel with the file.
+# i Hidden columns (35): completion_evidence_available, completion_status, requested_start_utc,
+#   requested_end_utc, achieved_start_utc, achieved_end_utc, last_fully_valued_ts_utc, last_executed_ts_utc,
+#   complete_performance, affected_instrument_ids, affected_exposure, affected_exposure_ts_utc,
+#   affected_exposure_basis, assumptions_available, frozen_instrument_sessions, max_frozen_equity_weight,
+#   frozen_at_end_value, final_equity, annualized_return, volatility, win_rate, avg_trade, time_in_market,
+#   error_class, error_msg, params, feature_params, warnings, diagnostics, feature_fingerprints,
+#   risk_chain_hash, provenance, t_engine, t_results, t_fills_extract
+# ledgr sweep review
+# i rank_by: desc(sharpe_ratio)
+# i top rows: 1
+# i 7 candidates attempted: 5 done, 1 incomplete, 1 failed.
+
+Top candidates:
+# A tibble: 1 × 34
+   rank rule      tranches strategy_window candidate_id status total_return sharpe_ratio max_drawdown n_trades
+  <int> <chr>     <chr>              <int> <chr>        <chr>  <chr>               <dbl> <chr>           <int>
+1     1 <list[2]> <n...3]>               1 short2       DONE   +0.4%                5.27 -0.0%               8
+# ℹ 24 more variables: feature_window <int>, candidate_row <int>, final_equity <dbl>,
+#   completion_evidence_available <lgl>, completion_status <chr>, requested_start_utc <dttm>,
+#   requested_end_utc <dttm>, achieved_start_utc <dttm>, achieved_end_utc <dttm>, stop_reason <chr>,
+#   last_fully_valued_ts_utc <dttm>, last_executed_ts_utc <dttm>, complete_performance <lgl>,
+#   affected_instrument_ids <list>, affected_exposure <dbl>, affected_exposure_ts_utc <dttm>,
+#   affected_exposure_basis <chr>, assumptions_available <lgl>, valuation_state <chr>,
+#   frozen_instrument_sessions <int>, max_frozen_equity_weight <dbl>, frozen_at_end_value <dbl>, …
+
+Issue rows: 2 (status, cause and settings):
+  medium2  INCOMPLETE  stop: valuation_horizon_exhausted
+    settings: {rule=<list[2]>, tranches=<numeric[3]>, window=2}; features {window=2}
+  deep2    FAILED      ledgr_strategy_error: negative trend buffer (at 2025-01-06T16:00:00Z)
+    settings: {rule=<list[2]>, tranches=<numeric[3]>, window=3}; features {window=2}
+Full settings: ledgr_candidate(sweep, "<candidate_id>", allow_failed = TRUE). Error messages and all warnings:
+review$issues.
+Reopened:
+Full ordered population: short2 alternative medium4 short4 deep6 
+Displayed preview: short2 | choice at position 2: alternative 
+# ledgr sweep -- sensitivity
+# i 7 candidates attempted: 5 done, 1 incomplete, 1 failed.
+# i Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues.
+# i Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.
+# A tibble: 7 × 15
+  rule      tranches     strategy_window feature_window candidate_id status     sharpe_ratio total_return
+  <chr>     <chr>                  <int>          <int> <chr>        <chr>             <dbl> <chr>       
+1 <list[2]> <numeric[3]>               1              2 short2       DONE               5.27 +0.4%       
+2 <list[2]> <numeric[3]>               1              4 short4       DONE               3.94 +0.3%       
+3 <list[2]> <numeric[3]>               2              2 medium2      INCOMPLETE        29.4  +0.7%       
+4 <list[2]> <numeric[3]>               2              4 medium4      DONE               3.94 +0.4%       
+5 <list[2]> <numeric[3]>               3              2 deep2        FAILED            NA    <NA>        
+6 <list[2]> <numeric[3]>               3              6 deep6        DONE               3.02 +0.5%       
+7 <list[2]> <numeric[3]>               2              4 alternative  DONE               3.94 +0.5%       
+  max_drawdown n_trades candidate_row execution_seed stop_reason                 valuation_state
+  <chr>           <int>         <int>          <int> <chr>                       <chr>          
+1 -0.0%               8             1      231146292 <NA>                        current        
+2 -0.0%               5             2     1079937333 <NA>                        current        
+3 0.0%                0             3     1116302235 valuation_horizon_exhausted current        
+4 -0.1%               5             4     2059104801 <NA>                        current        
+5 <NA>               NA             5      323847500 <NA>                        <NA>           
+6 -0.3%               2             6     1541325499 <NA>                        current        
+7 -0.1%               5             7     1091584055 <NA>                        current        
+  assumed_terminal_outcomes
+                      <int>
+1                         0
+2                         0
+3                         0
+4                         0
+5                        NA
+6                         0
+7                         0
+
+# i Retention returns: none.
+# i Retention trades: none.
+# i Snapshot hash: f6a02c55939e2234c71d33be16e411466357a6931b4a52e57c0403785586746c.
+# i Cost model hash: 682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash: 1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay literal.
+# i Saved artifact: schema v10, engine 0.3.0.
+# i Review before saving or sharing. Private strategy source, signals, reachable helpers, settings and
+#   literals travel with the file.
+# i Hidden columns (31): completion_evidence_available, completion_status, requested_start_utc,
+#   requested_end_utc, achieved_start_utc, achieved_end_utc, last_fully_valued_ts_utc, last_executed_ts_utc,
+#   complete_performance, affected_instrument_ids, affected_exposure, affected_exposure_ts_utc,
+#   affected_exposure_basis, assumptions_available, frozen_instrument_sessions, max_frozen_equity_weight,
+#   frozen_at_end_value, final_equity, annualized_return, volatility, win_rate, avg_trade, time_in_market,
+#   error_class, error_msg, params, feature_params, warnings, feature_fingerprints, risk_chain_hash,
+#   provenance
+# ledgr sweep review
+# i rank_by: desc(sharpe_ratio)
+# i top rows: 1
+# i 7 candidates attempted: 5 done, 1 incomplete, 1 failed.
+
+Top candidates:
+# A tibble: 1 × 34
+   rank rule      tranches strategy_window candidate_id status total_return sharpe_ratio max_drawdown n_trades
+  <int> <chr>     <chr>              <int> <chr>        <chr>  <chr>               <dbl> <chr>           <int>
+1     1 <list[2]> <n...3]>               1 short2       DONE   +0.4%                5.27 -0.0%               8
+# ℹ 24 more variables: feature_window <int>, candidate_row <int>, final_equity <dbl>,
+#   completion_evidence_available <lgl>, completion_status <chr>, requested_start_utc <dttm>,
+#   requested_end_utc <dttm>, achieved_start_utc <dttm>, achieved_end_utc <dttm>, stop_reason <chr>,
+#   last_fully_valued_ts_utc <dttm>, last_executed_ts_utc <dttm>, complete_performance <lgl>,
+#   affected_instrument_ids <list>, affected_exposure <dbl>, affected_exposure_ts_utc <dttm>,
+#   affected_exposure_basis <chr>, assumptions_available <lgl>, valuation_state <chr>,
+#   frozen_instrument_sessions <int>, max_frozen_equity_weight <dbl>, frozen_at_end_value <dbl>, …
+
+Issue rows: 2 (status, cause and settings):
+  medium2  INCOMPLETE  stop: valuation_horizon_exhausted
+    settings: {rule=<list[2]>, tranches=<numeric[3]>, window=2}; features {window=2}
+  deep2    FAILED      ledgr_strategy_error: negative trend buffer (at 2025-01-06T16:00:00Z)
+    settings: {rule=<list[2]>, tranches=<numeric[3]>, window=3}; features {window=2}
+Full settings: ledgr_candidate(sweep, "<candidate_id>", allow_failed = TRUE). Error messages and all warnings:
+review$issues.
+# A tibble: 7 × 8
+  candidate_id params_window feature_params_window params_rule      params_tranches status     total_return
+  <chr>                <int>                 <int> <list>           <list>          <chr>             <dbl>
+1 short2                   1                     2 <named list [2]> <dbl [3]>       DONE            0.00375
+2 short4                   1                     4 <named list [2]> <dbl [3]>       DONE            0.00275
+3 medium2                  2                     2 <named list [2]> <dbl [3]>       INCOMPLETE      0.00748
+4 medium4                  2                     4 <named list [2]> <dbl [3]>       DONE            0.00440
+5 deep2                    3                     2 <named list [2]> <dbl [3]>       FAILED         NA      
+6 deep6                    3                     6 <named list [2]> <dbl [3]>       DONE            0.00500
+7 alternative              2                     4 <named list [2]> <dbl [3]>       DONE            0.00495
+  note                
+  <chr>               
+1 <NA>                
+2 <NA>                
+3 <NA>                
+4 default tranches    
+5 <NA>                
+6 <NA>                
+7 larger first tranche
+ candidate_id     status complete_performance total_return sharpe_ratio          error_class
+      medium2 INCOMPLETE                FALSE   0.00747859     29.42112                 <NA>
+        deep2     FAILED                   NA           NA           NA ledgr_strategy_error
+                 stop_reason
+ valuation_horizon_exhausted
+                        <NA>
+$sensitivity
+# A tibble: 9 × 4
+  params_window feature_params_window candidate_id total_return
+          <int>                 <int> <chr>               <dbl>
+1             1                     2 short2            0.00375
+2             1                     4 short4            0.00275
+3             1                     6 <NA>             NA      
+4             2                     2 <NA>             NA      
+5             2                     4 medium4           0.00440
+6             2                     6 <NA>             NA      
+7             3                     2 <NA>             NA      
+8             3                     4 <NA>             NA      
+9             3                     6 deep6             0.00500
+
+$attempts
+# A tibble: 9 × 4
+  params_window feature_params_window candidate_id cell      
+          <int>                 <int> <chr>        <chr>     
+1             1                     2 short2       DONE      
+2             1                     4 short4       DONE      
+3             1                     6 <NA>         untested  
+4             2                     2 medium2      INCOMPLETE
+5             2                     4 medium4      DONE      
+6             2                     6 <NA>         untested  
+7             3                     2 deep2        FAILED    
+8             3                     4 <NA>         untested  
+9             3                     6 deep6        DONE      
+
+$neighbours
+# A tibble: 1 × 4
+  candidate_id params_window feature_params_window total_return
+  <chr>                <int>                 <int>        <dbl>
+1 short4                   1                     4      0.00275
+
+$choice
+[1] "alternative"
+
+Analysis tables, ordered selection population and chosen ID identical after reopening. Heatmap rendered.

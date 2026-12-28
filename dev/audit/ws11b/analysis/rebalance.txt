@@ -1,0 +1,77 @@
+Weights are recorded strategy settings in this case:
+AAA BBB CCC 
+0.0 0.6 0.4 
+Single name:
+ instrument_id quantity target_before_risk target_after_risk    execution_ts_utc execution_outcome
+           BBB        0                  6          5.729167 2025-01-07 09:00:00           no_fill
+  execution_reason resulting_position
+ insufficient_cash                  0
+Portfolio:
+ instrument_id quantity target_before_risk target_after_risk    execution_ts_utc execution_outcome
+           AAA        5                  0          0.000000 2025-01-07 09:00:00            filled
+           BBB        0                  6          5.729167 2025-01-07 09:00:00           no_fill
+           CCC        2                  2          2.000000                <NA>         no_action
+  execution_reason resulting_position
+                                    0
+ insufficient_cash                  0
+  no_target_change                  2
+Diagnostic fields by stage:
+ diagnostic_seq instrument_id          stage              reason_code              ts_utc    execution_ts_utc
+              1           AAA         sizing       sizing_liquidation 2025-01-06 16:00:00                <NA>
+              2           BBB         sizing           sizing_rounded 2025-01-06 16:00:00                <NA>
+              3           CCC         sizing           sizing_rounded 2025-01-06 16:00:00                <NA>
+              4           AAA       decision        decision_recorded 2025-01-06 16:00:00                <NA>
+              5           BBB       decision        decision_recorded 2025-01-06 16:00:00                <NA>
+              6           CCC       decision        decision_recorded 2025-01-06 16:00:00                <NA>
+              7           BBB      execution        insufficient_cash 2025-01-06 16:00:00 2025-01-07 09:00:00
+              8           AAA      execution                          2025-01-06 16:00:00 2025-01-07 09:00:00
+              9               reconciliation affordability_reconciled 2025-01-06 16:00:00                <NA>
+ target_before_risk target_after_risk   target quantity price position_before position_after event_seq
+              0.000                NA 0.000000        0    31               5             NA        NA
+              6.875                NA 6.875000        6    24               0             NA        NA
+              2.200                NA 2.200000        2    50               2             NA        NA
+              0.000          0.000000 0.000000        5    31               5              5        NA
+              6.000          5.729167 6.000000        0    24               0              0        NA
+              2.000          2.000000 2.000000        2    50               2              2        NA
+              6.000          5.729167 5.729167        0    40               0              0        NA
+              0.000          0.000000 0.000000        5    31               5              0         3
+                 NA                NA       NA       NA    NA              NA             NA        NA
+ instrument_id requested pre_floor rounded sizing_close
+           AAA     0.000     0.000       0           31
+           BBB     6.875     6.875       6           24
+           CCC     2.200     2.200       2           50
+ instrument_id    execution_ts_utc       reason_code intended_delta price gross_value_at_resolved_price
+           BBB 2025-01-07 09:00:00 insufficient_cash       5.729167    40                      229.1667
+           AAA 2025-01-07 09:00:00                        -5.000000    31                      155.0000
+Reconciliation, actual fills, ledger cash/position effects and equity:
+   run_id diagnostic_seq              ts_utc cash_before virtual_final_cash recorded_final_cash
+ rotation              9 2025-01-06 16:00:00          20                175                 175
+ intended_gross_exposure post_risk_gross_exposure actual_gross_exposure      exposure_basis
+                     244                    237.5                   100 decision_mark_gross
+              ts_utc instrument_id side qty price fee
+ 2025-01-07 09:00:00           AAA SELL   5    31   0
+              ts_utc instrument_id cash_delta position_delta
+ 2025-01-07 09:00:00           AAA        155             -5
+   run_id              ts_utc equity cash positions_value running_max drawdown
+ rotation 2025-01-06 16:00:00    275   20             255         275        0
+ rotation 2025-01-07 16:00:00    275  175             100         275        0
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 1
+  Decisions with unavailable intent: 0
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 88.73%
+  Coverage (minimum decision):       88.73%
+  Coverage (last decision):          88.73%
+  Final actual invested exposure:    36.36% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 275
+    Post-guard pre-floor value:       275
+    Rounded value:                   244
+    Rounding difference:             31
+Insufficient cash refusals: 1 
+Public historical tables matched after close and reopening.

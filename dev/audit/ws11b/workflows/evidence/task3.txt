@@ -1,0 +1,154 @@
+# task3 (main)
+ledgr 0.3.0 from <audit-lib>
+R 4.6.1; dplyr 1.2.1
+
+## print(bt) at 80 columns
+ledgr Backtest Results
+======================
+
+Run ID:                            rotation
+Status:                            DONE
+Period:                            2020-01-06T16:00:00Z to 2020-01-15T16:00:00Z
+Execution Clock:                   declared_sessions
+Opening Cash:                      $10000.00
+Final Equity:                      $10600.67
+Total Return:                      6.01%
+Max Drawdown:                      -0.25%
+Closed Trades:                     1
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: CURRENT - every held mark was a current close
+Point in time: fixed basket; valuation stale-mark horizon 5 sessions (default)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          99.78%
+Final actual invested exposure:    97.68%
+Strategy schedule: explicit dates (2)
+Decision pulses: 2; scheduled skips: 6
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+## summary(bt, what = 'sizing')
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 2
+  Decisions with unavailable intent: 0
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 99.78%
+  Coverage (minimum decision):       99.56%
+  Coverage (last decision):          99.56%
+  Final actual invested exposure:    97.68% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 19815.84
+    Post-guard pre-floor value:       19815.84
+    Rounded value:                   19771.9
+    Rounding difference:             43.9402
+
+class after bind_rows of three explanations: ledgr_run_explanation, tbl_df, tbl, data.frame
+## explanations at the rebalance (selected columns)
+# A tibble: 3 × 8
+  instrument_id quantity target_before_risk target_after_risk intent_reason      execution_ts_utc   
+  <chr>            <dbl>              <dbl>             <dbl> <chr>              <dttm>             
+1 AAA                 49                  0                 0 rotate:BBB=0.6,CC… 2020-01-10 09:30:00
+2 BBB                 98                115               115 rotate:BBB=0.6,CC… 2020-01-10 09:30:00
+3 CCC                  0                191               191 rotate:BBB=0.6,CC… 2020-01-10 09:30:00
+# ℹ 2 more variables: execution_outcome <chr>, resulting_position <dbl>
+
+## diagnostics column names
+ [1] "run_id"             "diagnostic_seq"     "ts_utc"             "instrument_id"     
+ [5] "stage"              "outcome"            "reason_code"        "reasons"           
+ [9] "target"             "quantity"           "price"              "mark_source"       
+[13] "mark_age"           "decision_ts_utc"    "execution_ts_utc"   "event_seq"         
+[17] "target_before_risk" "target_after_risk"  "position_before"    "position_after"    
+[21] "feature_identity"   "detail"            
+
+## diagnostic rows at the rebalance (stage, reason, instrument)
+# A tibble: 11 × 6
+   diagnostic_seq stage          reason_code                instrument_id price quantity
+            <int> <chr>          <chr>                      <chr>         <dbl>    <dbl>
+ 1             14 decision       "strategy_intent"          ""             NA         NA
+ 2             15 sizing         "sizing_liquidation"       "AAA"         103          0
+ 3             16 sizing         "sizing_rounded"           "BBB"          52        115
+ 4             17 sizing         "sizing_rounded"           "CCC"          20.9      191
+ 5             18 decision       "decision_recorded"        "AAA"         103         49
+ 6             19 decision       "decision_recorded"        "BBB"          52         98
+ 7             20 decision       "decision_recorded"        "CCC"          20.9        0
+ 8             21 execution      ""                         "AAA"         104.        49
+ 9             22 execution      ""                         "BBB"          52.6       17
+10             23 execution      ""                         "CCC"          21.1      191
+11             24 reconciliation "affordability_reconciled" ""             NA         NA
+
+rows at the rebalance with a non-NULL detail record: 0
+## sizing rows: every scalar column
+    run_id diagnostic_seq              ts_utc instrument_id  stage  outcome        reason_code   target quantity price mark_source mark_age     decision_ts_utc
+1 rotation             15 2020-01-09 16:00:00           AAA sizing recorded sizing_liquidation   0.0000        0 103.0                   NA 2020-01-09 16:00:00
+2 rotation             16 2020-01-09 16:00:00           BBB sizing recorded     sizing_rounded 115.5674      115  52.0                   NA 2020-01-09 16:00:00
+3 rotation             17 2020-01-09 16:00:00           CCC sizing recorded     sizing_rounded 191.6907      191  20.9                   NA 2020-01-09 16:00:00
+  execution_ts_utc event_seq target_before_risk target_after_risk position_before position_after
+1             <NA>        NA             0.0000                NA              49             NA
+2             <NA>        NA           115.5674                NA              98             NA
+3             <NA>        NA           191.6907                NA               0             NA
+
+## decision and execution rows: every scalar column
+  diagnostic_seq              ts_utc instrument_id     stage  outcome       reason_code target quantity    price   mark_source mark_age     decision_ts_utc
+1             18 2020-01-09 16:00:00           AAA  decision recorded decision_recorded      0       49 103.0000 current_close        0 2020-01-09 16:00:00
+2             19 2020-01-09 16:00:00           BBB  decision recorded decision_recorded    115       98  52.0000 current_close        0 2020-01-09 16:00:00
+3             20 2020-01-09 16:00:00           CCC  decision recorded decision_recorded    191        0  20.9000 current_close        0 2020-01-09 16:00:00
+4             21 2020-01-09 16:00:00           AAA execution   filled                        0       49 104.2080                     NA 2020-01-09 16:00:00
+5             22 2020-01-09 16:00:00           BBB execution   filled                      115       17  52.6050                     NA 2020-01-09 16:00:00
+6             23 2020-01-09 16:00:00           CCC execution   filled                      191      191  21.1422                     NA 2020-01-09 16:00:00
+     execution_ts_utc event_seq target_before_risk target_after_risk position_before position_after
+1                <NA>        NA                  0                 0              49             49
+2                <NA>        NA                115               115              98             98
+3                <NA>        NA                191               191               0              0
+4 2020-01-10 09:30:00         3                  0                 0              49              0
+5 2020-01-10 09:30:00         4                115               115              98            115
+6 2020-01-10 09:30:00         5                191               191               0            191
+
+## reconciliation column names
+ [1] "run_id"                   "diagnostic_seq"           "ts_utc"                  
+ [4] "cash_before"              "virtual_final_cash"       "recorded_final_cash"     
+ [7] "intended_gross_exposure"  "post_risk_gross_exposure" "actual_gross_exposure"   
+[10] "exposure_basis"          
+
+## reconciliation at the decision time
+# A tibble: 1 × 10
+  run_id   diagnostic_seq ts_utc              cash_before virtual_final_cash recorded_final_cash
+  <chr>             <int> <dttm>                    <dbl>              <dbl>               <dbl>
+1 rotation             24 2020-01-09 16:00:00        77.2               246.                246.
+# ℹ 4 more variables: intended_gross_exposure <dbl>, post_risk_gross_exposure <dbl>,
+#   actual_gross_exposure <dbl>, exposure_basis <chr>
+
+## fills at the attempt time
+# A tibble: 3 × 11
+  run_id  event_seq ts_utc              recording_pulse_ts_utc instrument_id side    qty price   fee
+  <chr>       <int> <dttm>              <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>
+1 rotati…         3 2020-01-10 09:30:00 2020-01-10 16:00:00    AAA           SELL     49 104.  2.55 
+2 rotati…         4 2020-01-10 09:30:00 2020-01-10 16:00:00    BBB           BUY      17  52.6 0.447
+3 rotati…         5 2020-01-10 09:30:00 2020-01-10 16:00:00    CCC           BUY     191  21.1 2.02 
+# ℹ 2 more variables: realized_pnl <dbl>, action <chr>
+
+## equity rows around the rebalance
+# A tibble: 3 × 7
+  run_id   ts_utc              equity  cash positions_value running_max drawdown
+  <chr>    <dttm>               <dbl> <dbl>           <dbl>       <dbl>    <dbl>
+1 rotation 2020-01-08 16:00:00 10073.  77.2           9996       10073.        0
+2 rotation 2020-01-09 16:00:00 10220.  77.2          10143       10220.        0
+3 rotation 2020-01-10 16:00:00 10314. 246.           10068.      10314.        0
+
+## author calculation: floor(w * 0.98 * equity_at_decision / close)
+# A tibble: 3 × 6
+  instrument_id weight close held_before independent_target recorded_target
+  <chr>          <dbl> <dbl>       <dbl>              <dbl>           <dbl>
+1 AAA              0   103            49                  0               0
+2 BBB              0.6  52            98                115             115
+3 CCC              0.4  20.9           0                191             191
+
+CHECK PASS: recorded targets equal the independent sizing
+CHECK PASS: reopened explanations equal live
+done

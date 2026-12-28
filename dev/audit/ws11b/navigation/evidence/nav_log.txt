@@ -1,0 +1,182 @@
+ledgr 0.3.0; R 4.6.1; 2026-12-28 16:59:21 UTC
+
+#### S live print
+ledgr walk-forward
+==================
+Session: 48147efbcbf8eb0901c72aa20cfe9fde66d0b75862a92c578769736b9db14575
+Status: DONE
+Selection metric: sharpe_ratio, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 3
+Fold selections: 1 from training, 1 from a previous fold, 1 without a candidate.
+18 train evaluations attempted: 13 done, 2 incomplete, 3 failed.
+Of the done train evaluations, 0 froze a holding and 1 used an assumed terminal outcome; see
+  valuation_state and assumed_terminal_outcomes.
+2 test runs attempted: 2 done, 0 incomplete, 0 failed.
+Health warning: 1 fold(s) had no candidate yet and ran no test window.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status source   train test selected
+     1 DONE   none         -    - -
+     2 DONE   train     18.5    - BBB
+     3 DONE   previous     -    - BBB
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including
+reused selections: x$candidate_comparison.
+
+#### S live folds
+  fold_seq status selection_source                         test_run_id
+1        1   DONE             none                                <NA>
+2        2   DONE            train wf_48147efbcbf8_fold_2_89947e340282
+3        3   DONE         previous wf_48147efbcbf8_fold_3_89947e340282
+
+#### S run list
+# ledgr run list
+# A tibble: 2 × 10
+  run_id                              label tags  status final_equity total_return
+  <chr>                               <chr> <chr> <chr>         <dbl> <chr>       
+1 wf_48147efbcbf8_fold_2_89947e340282 <NA>  <NA>  DONE           1000 +0.0%       
+2 wf_48147efbcbf8_fold_3_89947e340282 <NA>  <NA>  DONE           1000 +0.0%       
+  complete_performance achieved_end_utc    valuation_state reproducibility_level
+  <lgl>                <dttm>              <chr>           <chr>                
+1 TRUE                 2020-01-15 16:00:00 current         tier_1               
+2 TRUE                 2020-01-20 16:00:00 current         tier_1               
+
+# i 2 runs attempted: 2 done, 0 incomplete, 0 failed.
+# i Full identity and telemetry columns remain available on this tibble.
+# i Inspect one run with ledgr_run_info(snapshot, run_id).
+
+#### P live print
+ledgr walk-forward
+==================
+Session: 753429681757ec32605d485b179d9841fe992bca236ef8cb816723f5007b0114
+Status: PARTIAL
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 2
+Fold selections: 2 from training, 0 from a previous fold, 0 without a candidate.
+2 train evaluations attempted: 2 done, 0 incomplete, 0 failed.
+2 test runs attempted: 1 done, 1 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status  source  train   test selected
+     1 DONE    train  +13.4% +13.4% ccc6aca9
+     2 PARTIAL train  +13.4%      - ccc6aca9
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including
+reused selections: x$candidate_comparison.
+
+#### PSF live print
+ledgr walk-forward
+==================
+Session: 753429681757ec32605d485b179d9841fe992bca236ef8cb816723f5007b0114
+Status: PARTIAL
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 2
+Fold selections: 2 from training, 0 from a previous fold, 0 without a candidate.
+2 train evaluations attempted: 2 done, 0 incomplete, 0 failed.
+2 test runs attempted: 1 done, 1 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status  source  train   test selected
+     1 DONE    train  +13.4% +13.4% ccc6aca9
+     2 PARTIAL train  +13.4%      - ccc6aca9
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including
+reused selections: x$candidate_comparison.
+
+#### PB live print
+ledgr walk-forward
+==================
+Session: f7233bbdc6fb29c5f4f8b493b9b8e70537299a51d4c42fe2b0b9461cbd53ffca
+Status: PARTIAL
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 2
+Fold selections: 2 from training, 0 from a previous fold, 0 without a candidate.
+2 train evaluations attempted: 2 done, 0 incomplete, 0 failed.
+2 test runs attempted: 1 done, 1 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status  source train  test selected
+     1 DONE    train  +0.0% +0.0% ccc6aca9
+     2 PARTIAL train  +0.0%     - ccc6aca9
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including
+reused selections: x$candidate_comparison.
+
+#### F session list
+# A tibble: 1 × 8
+  session_id  snapshot_hash status opening_state_policy selection_metric created_at_utc      n_folds
+  <chr>       <chr>         <chr>  <chr>                <chr>            <dttm>                <int>
+1 90d1efc744… c60f635abab1… FAILED carry_test_state     annualized_retu… 2026-12-28 16:58:51       2
+# ℹ 1 more variable: invalid_evidence <lgl>
+
+#### F reopened print
+ledgr walk-forward
+==================
+Session: 90d1efc7449a2006fd992f4f2f17ae39e7c2515908b3d38dff4739d6e13e71a9
+Status: FAILED
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 2
+Fold selections: 2 from training, 0 from a previous fold, 0 without a candidate.
+4 train evaluations attempted: 4 done, 0 incomplete, 0 failed.
+2 test runs attempted: 1 done, 0 incomplete, 1 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status source  train   test selected
+     1 DONE   train  +28.6% +28.6% c1191a1f
+     2 FAILED train  +28.6%      - c1191a1f
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including
+reused selections: x$candidate_comparison.
+
+#### F reopened folds
+  fold_seq status selection_source                         test_run_id
+1        1   DONE            train wf_90d1efc7449a_fold_1_0cfa0767dfa3
+2        2 FAILED            train wf_90d1efc7449a_fold_2_0cfa0767dfa3
+
+#### F reopened comparison (selected)
+  fold_seq fold_status                         test_run_id test_status test_score_state
+1        1        DONE wf_90d1efc7449a_fold_1_0cfa0767dfa3        DONE         observed
+2        2      FAILED wf_90d1efc7449a_fold_2_0cfa0767dfa3      FAILED           failed
+
+#### X session list
+# A tibble: 1 × 8
+  session_id  snapshot_hash status opening_state_policy selection_metric created_at_utc      n_folds
+  <chr>       <chr>         <chr>  <chr>                <chr>            <dttm>                <int>
+1 0810ec0e61… c60f635abab1… FAILED carry_test_state     annualized_retu… 2026-12-28 16:58:57       2
+# ℹ 1 more variable: invalid_evidence <lgl>
+
+#### X reopened print
+ledgr walk-forward
+==================
+Session: 0810ec0e61895a3b882aa4541ce610efb002340ef025aa04c660e6c96910bfbb
+Status: FAILED
+Selection metric: annualized_return, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 2
+Fold selections: 2 from training, 0 from a previous fold, 0 without a candidate.
+4 train evaluations attempted: 4 done, 0 incomplete, 0 failed.
+1 test runs attempted: 1 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (annualized_return on training and test):
+  fold status source  train   test selected
+     1 DONE   train  +28.6% +28.6% c5168c32
+     2 FAILED train  +28.6%      - c5168c32
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including
+reused selections: x$candidate_comparison.
+
+#### X reopened folds
+  fold_seq status selection_source                         test_run_id
+1        1   DONE            train wf_0810ec0e6189_fold_1_7090e19ec886
+2        2 FAILED            train wf_0810ec0e6189_fold_2_7090e19ec886
+
+#### X reopened comparison (selected)
+  fold_seq fold_status                         test_run_id test_status test_score_state
+1        1        DONE wf_0810ec0e6189_fold_1_7090e19ec886        DONE         observed
+2        2      FAILED wf_0810ec0e6189_fold_2_7090e19ec886        <NA>          no_test
+

@@ -1,0 +1,13 @@
+# task6 (make)
+ledgr 0.3.0 from <audit-lib>
+R 4.6.1; dplyr 1.2.1
+
+## author's account of the DEMO_01 decision
+# A tibble: 1 × 10
+  run_id   ts_utc              instrument_id quantity target_after_risk execution_ts_utc    execution_outcome resulting_position  fast  slow
+  <chr>    <dttm>              <chr>            <dbl>             <dbl> <dttm>              <chr>                          <dbl> <dbl> <dbl>
+1 promoted 2019-01-22 00:00:00 DEMO_01              0                10 2019-01-23 00:00:00 filled                            10  87.2  87.1
+
+CHECK PASS: store copied to the handoff folder
+CHECK PASS: original moved away so the copy cannot reach it
+done

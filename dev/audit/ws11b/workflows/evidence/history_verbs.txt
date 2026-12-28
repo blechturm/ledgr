@@ -1,0 +1,76 @@
+# history_verbs (main)
+ledgr 0.3.0 from <audit-lib>
+R 4.6.1; dplyr 1.2.1
+
+## verb x operation outcomes
+   layout        verb class_kept nrow                              print                       history_info   info_included instruments_in_rows                      passed_warmup                          as_matrix
+1    wide    identity       TRUE   10                                 ok                                 ok DEMO_01+DEMO_02     DEMO_01+DEMO_02                                 ok                                 ok
+2    wide        head       TRUE    3                                 ok error:ledgr_invalid_history_result            <NA>     DEMO_01+DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+3    wide filter_rows       TRUE    9                                 ok error:ledgr_invalid_history_result            <NA>     DEMO_01+DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+4    wide     arrange       TRUE   10                                 ok error:ledgr_invalid_history_result            <NA>     DEMO_01+DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+5    wide      select       TRUE   10 error:ledgr_invalid_history_result error:ledgr_invalid_history_result            <NA>             DEMO_01 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+6    wide      rename       TRUE   10                                 ok error:ledgr_invalid_history_result            <NA>             DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+7    wide      mutate       TRUE   10 error:ledgr_invalid_history_result error:ledgr_invalid_history_result            <NA>     DEMO_01+DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+8    wide   left_join       TRUE   10                                 ok error:ledgr_invalid_history_result            <NA>     DEMO_01+DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+9    wide   bind_rows       TRUE   20                                 ok error:ledgr_invalid_history_result            <NA>     DEMO_01+DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+10   wide base_subset       TRUE    9                                 ok error:ledgr_invalid_history_result            <NA>     DEMO_01+DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+11   long    identity       TRUE   20                                 ok                                 ok DEMO_01+DEMO_02     DEMO_01+DEMO_02                                 ok                                 ok
+12   long        head       TRUE    3                                 ok error:ledgr_invalid_history_result            <NA>     DEMO_01+DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+13   long filter_rows       TRUE   10                                 ok error:ledgr_invalid_history_result            <NA>             DEMO_01 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+14   long     arrange       TRUE   20                                 ok                                 ok DEMO_01+DEMO_02     DEMO_01+DEMO_02                                 ok                                 ok
+15   long      select       TRUE   20 error:ledgr_invalid_history_result error:ledgr_invalid_history_result            <NA>     DEMO_01+DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+16   long      rename       TRUE   20                                 ok                                 ok DEMO_01+DEMO_02     DEMO_01+DEMO_02                                 ok                  error:simpleError
+17   long      mutate       TRUE   20 error:ledgr_invalid_history_result error:ledgr_invalid_history_result            <NA>     DEMO_01+DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+18   long   left_join       TRUE   20                                 ok                                 ok DEMO_01+DEMO_02     DEMO_01+DEMO_02                                 ok                                 ok
+19   long   bind_rows       TRUE   40                                 ok error:ledgr_invalid_history_result            <NA>     DEMO_01+DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+20   long base_subset       TRUE   18                                 ok error:ledgr_invalid_history_result            <NA>     DEMO_01+DEMO_02 error:ledgr_invalid_history_result error:ledgr_invalid_history_result
+   as_tibble metadata_matches_rows
+1         ok                  TRUE
+2         ok                    NA
+3         ok                    NA
+4         ok                    NA
+5         ok                    NA
+6         ok                    NA
+7         ok                    NA
+8         ok                    NA
+9         ok                    NA
+10        ok                    NA
+11        ok                  TRUE
+12        ok                    NA
+13        ok                    NA
+14        ok                  TRUE
+15        ok                    NA
+16        ok                  TRUE
+17        ok                    NA
+18        ok                  TRUE
+19        ok                    NA
+20        ok                    NA
+
+CHECK PASS: long arrange(desc(ts_utc)) -> ledgr_history_matrix: same values and dimnames as unmodified
+## rownames of the matrix adapted from the arranged long frame (first 3)
+[1] "2019-02-15T00:00:00Z" "2019-02-18T00:00:00Z" "2019-02-19T00:00:00Z"
+
+## first rows: unmodified vs arranged-long matrix
+$unmodified
+                      DEMO_01  DEMO_02
+2019-02-15T00:00:00Z 95.91142 67.59065
+2019-02-18T00:00:00Z 97.03639 68.90152
+
+$arranged
+                      DEMO_01  DEMO_02
+2019-02-15T00:00:00Z 95.91142 67.59065
+2019-02-18T00:00:00Z 97.03639 68.90152
+
+
+CHECK PASS: long left_join -> ledgr_history_matrix equals the unmodified matrix
+## long rename(value -> close) then ledgr_history_matrix: error text -> ERROR
+class: simpleError, error, condition
+message: replacement has length zero
+
+## print header of wide bind_rows (20 rows)
+[1] "ledgr_history"                    "Source:    bar:close"            
+[3] "Cutoff:    2019-02-28T00:00:00Z"  "Sessions:  10 of requested 10"   
+[5] "Included:  2 of 2 requested"      "Ready:     yes"                  
+[7] "Layout:    wide"                  "       ts_utc   DEMO_01  DEMO_02"
+
+done

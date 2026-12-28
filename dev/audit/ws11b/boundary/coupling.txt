@@ -1,0 +1,257 @@
+Revisions: v0.2.2 7539be45; integrated baseline 4bbd890d (Cut 58 product e062efe0)
+                        v022 cut58
+files                    128   167
+definitions             1905  2192
+span_lines             55305 58689
+span_median               16    15
+span_p95                  98    82
+span_max                 787  1134
+decisions_own           4659  5327
+decisions_all           5147  6100
+decisions_own_p95          8     8
+decisions_all_p95          9     9
+nesting_p95                2     3
+nesting_max                9     9
+nonlocal_sites            92   239
+nonlocal_defs             30    29
+cross_file_pairs        1596  2411
+cross_file_callees_p95     4     5
+equal_bodies              18    16
+equal_body_groups          8     7
+
+Fold ownership witness (line span / own decisions / all decisions / nonlocal assignments):
+                      name           file line span own all nonlocal
+     ledgr_carrier_problem fold-carrier.R  220  269  83  83        0
+ ledgr_fold_envelope_plain    fold-loop.R   50 1134  12 145      112
+   ledgr_walk_forward_impl walk-forward.R  119  236  20  21        2
+
+Nonmerge commits / touching R / touching multiple R files: 1725 228 154 
+pairs
+          R/backtest-runner.R + R/fold-engine.R 
+                                             22 
+       R/backtest-runner.R + R/output-handler.R 
+                                             22 
+                R/backtest-runner.R + R/sweep.R 
+                                             20 
+                   R/sweep.R + R/walk-forward.R 
+                                             19 
+         R/backtest-runner.R + R/walk-forward.R 
+                                             16 
+  R/backtest-runner.R + R/condition-reference.R 
+                                             15 
+R/availability-results.R + R/backtest-results.R 
+                                             14 
+     R/condition-reference.R + R/walk-forward.R 
+                                             14 
+             R/fold-carrier.R + R/fold-engine.R 
+                                             14 
+           R/fold-engine.R + R/output-handler.R 
+                                             14 
+
+DESCRIPTION Imports: DBI, codetools, collapse, digest, duckdb, rlang, tibble 
+DESCRIPTION Suggests: PerformanceAnalytics, TTR, brio, covr, dplyr, ggplot2, gridExtra, knitr, microbenchmark, mirai, nanotime, pbo, pkgload, qlcal, quadprog, quantmod, quarto, rmarkdown, testthat, tidyr, withr, xts, yaml, zoo 
+LinkingTo: cpp11 
+NAMESPACE exports / S3 registrations: 184 107 
+
+Canonical input, seal and fact reads (200 definitions, 5483 lines)
+  Exports: ledgr_facts, ledgr_facts_equity_corporate_actions, ledgr_facts_history, ledgr_facts_lifetime, ledgr_facts_membership_intervals, ledgr_facts_membership_snapshots, ledgr_facts_resolve, ledgr_facts_sessions, ledgr_facts_trading_status, ledgr_facts_validate, ledgr_snapshot_create, ledgr_snapshot_from_csv, ledgr_snapshot_from_df, ledgr_snapshot_quarantine, ledgr_snapshot_seal 
+  Registered methods:  
+  Local external calls (immediate / reachable): 30 95 
+  Called responsibilities (immediate): Other core 
+  Imports (immediate / reachable-only): DBI, digest, duckdb, rlang, tibble /  
+  Suggests (immediate / reachable-only):  /  
+
+Custom indicator wrappers (2 definitions, 133 lines)
+  Exports: ledgr_adapter_csv, ledgr_adapter_r 
+  Registered methods:  
+  Local external calls (immediate / reachable): 3 39 
+  Called responsibilities (immediate): Other core, Shared feature rules 
+  Imports (immediate / reachable-only): digest, rlang / codetools 
+  Suggests (immediate / reachable-only):  /  
+
+Indicator development and registry (9 definitions, 227 lines)
+  Exports: ledgr_indicator_dev, ledgr_indicator_get, ledgr_indicator_list, ledgr_indicator_register, ledgr_indicator_remove 
+  Registered methods: close.ledgr_indicator_dev, print.ledgr_indicator_dev 
+  Local external calls (immediate / reachable): 12 129 
+  Called responsibilities (immediate): Canonical input, seal and fact reads, Other core, Shared feature rules 
+  Imports (immediate / reachable-only): DBI, rlang, tibble / codetools, digest, duckdb 
+  Suggests (immediate / reachable-only):  /  
+
+Native indicators (12 definitions, 249 lines)
+  Exports: ledgr_ind_ema, ledgr_ind_returns, ledgr_ind_rsi, ledgr_ind_sma 
+  Registered methods:  
+  Local external calls (immediate / reachable): 6 38 
+  Called responsibilities (immediate): Shared feature rules 
+  Imports (immediate / reachable-only): rlang /  
+  Suggests (immediate / reachable-only):  /  
+
+Objectives and filters (74 definitions, 1602 lines)
+  Exports: ledgr_business_objective, ledgr_objective_diagnostic_threshold, ledgr_objective_even_profit, ledgr_objective_even_trades, ledgr_objective_max_drawdown, ledgr_objective_min_trades, ledgr_objective_positive_trajectory, ledgr_objective_stable_region, ledgr_objective_stable_runs, ledgr_sweep_filter 
+  Registered methods: as_tibble.ledgr_sweep_filter_result, ledgr_candidate.ledgr_sweep_filter_result, print.ledgr_business_objective, print.ledgr_objective_criterion, print.ledgr_sweep_filter_result 
+  Local external calls (immediate / reachable): 4 40 
+  Called responsibilities (immediate): Other core, Retained sweep evidence 
+  Imports (immediate / reachable-only): rlang, tibble / digest 
+  Suggests (immediate / reachable-only):  /  
+
+Plotting (2 definitions, 38 lines)
+  Exports:  
+  Registered methods: plot.ledgr_backtest 
+  Local external calls (immediate / reachable): 1 93 
+  Called responsibilities (immediate): Result projection 
+  Imports (immediate / reachable-only): rlang / DBI, digest, duckdb, tibble 
+  Suggests (immediate / reachable-only): ggplot2, gridExtra /  
+
+Preparation receipt (5 definitions, 137 lines)
+  Exports: ledgr_run_preparation 
+  Registered methods: print.ledgr_run_preparation 
+  Local external calls (immediate / reachable): 18 121 
+  Called responsibilities (immediate): Canonical input, seal and fact reads, Other core, Shared feature rules 
+  Imports (immediate / reachable-only): DBI, rlang, tibble / digest, duckdb 
+  Suggests (immediate / reachable-only):  /  
+
+Result projection (6 definitions, 109 lines)
+  Exports: ledgr_results 
+  Registered methods: as_tibble.ledgr_backtest 
+  Local external calls (immediate / reachable): 13 224 
+  Called responsibilities (immediate): Canonical input, seal and fact reads, Other core 
+  Imports (immediate / reachable-only): DBI, rlang, tibble / digest, duckdb 
+  Suggests (immediate / reachable-only):  /  
+
+Retained sweep evidence (57 definitions, 1194 lines)
+  Exports: ledgr_return_panel, ledgr_sweep_retention, ledgr_sweep_returns, ledgr_sweep_returns_data_frame, ledgr_sweep_returns_matrix, ledgr_sweep_returns_panel, ledgr_sweep_returns_wide, ledgr_sweep_returns_xts, ledgr_sweep_trades 
+  Registered methods: [.ledgr_sweep_results 
+  Local external calls (immediate / reachable): 3 15 
+  Called responsibilities (immediate): Other core 
+  Imports (immediate / reachable-only): rlang, tibble / digest 
+  Suggests (immediate / reachable-only): xts /  
+
+Shared causal history (129 definitions, 3542 lines)
+  Exports: ledgr_history_frame, ledgr_history_info, ledgr_history_matrix, ledgr_history_policy 
+  Registered methods: Math.ledgr_history_matrix, Ops.ledgr_history_matrix, [.ledgr_history_matrix, [<-.ledgr_history_matrix, as.matrix.ledgr_history_matrix 
+  Local external calls (immediate / reachable): 26 149 
+  Called responsibilities (immediate): Canonical input, seal and fact reads, Other core, Shared feature rules 
+  Imports (immediate / reachable-only): DBI, collapse, rlang, tibble / digest, duckdb 
+  Suggests (immediate / reachable-only):  /  
+
+Shared feature rules (154 definitions, 3571 lines)
+  Exports: ledgr_feature_contract_check, ledgr_feature_contracts, ledgr_feature_id, ledgr_feature_map, ledgr_indicator, ledgr_param, ledgr_parameters, ledgr_passed_warmup, ledgr_precompute_features, ledgr_pulse_features, ledgr_pulse_wide 
+  Registered methods: print.ledgr_feature_map, print.ledgr_indicator, print.ledgr_indicator_bundle, print.ledgr_param_ref, print.ledgr_precomputed_features 
+  Local external calls (immediate / reachable): 48 211 
+  Called responsibilities (immediate): Canonical input, seal and fact reads, Native indicators, Other core, Shared causal history, Signal and selection helpers, TTR bridge, Walk-forward orchestration and evidence 
+  Imports (immediate / reachable-only): DBI, digest, rlang, tibble / codetools, collapse, duckdb 
+  Suggests (immediate / reachable-only):  /  
+
+Shared metric conventions (56 definitions, 585 lines)
+  Exports: ledgr_calendar, ledgr_calendar_crypto, ledgr_calendar_us_equity, ledgr_metric_context, ledgr_metric_context_hash, ledgr_metric_crypto, ledgr_metric_us_equity, ledgr_risk_free_rate 
+  Registered methods: ledgr_metric_context.default, ledgr_metric_context.ledgr_backtest, ledgr_metric_context.ledgr_comparison, ledgr_metric_context.ledgr_experiment, ledgr_metric_context.ledgr_metric_context, ledgr_metric_context.ledgr_metrics, ledgr_metric_context.ledgr_promotion_context, ledgr_metric_context.ledgr_sweep_results 
+  Local external calls (immediate / reachable): 5 116 
+  Called responsibilities (immediate): Other core 
+  Imports (immediate / reachable-only): DBI, rlang / digest, duckdb 
+  Suggests (immediate / reachable-only):  /  
+
+Shared spot execution rules (92 definitions, 2155 lines)
+  Exports: ledgr_cost_chain, ledgr_cost_describe, ledgr_cost_fixed_fee, ledgr_cost_notional_bps_fee, ledgr_cost_spread_bps, ledgr_cost_steps, ledgr_cost_zero, ledgr_timing_next_open 
+  Registered methods:  
+  Local external calls (immediate / reachable): 11 31 
+  Called responsibilities (immediate): Canonical input, seal and fact reads, Other core, Shared feature rules 
+  Imports (immediate / reachable-only): DBI, rlang, tibble / digest 
+  Suggests (immediate / reachable-only):  /  
+
+Signal and selection helpers (25 definitions, 782 lines)
+  Exports: ledgr_align_weights, ledgr_select_lowest, ledgr_select_top, ledgr_selection, ledgr_signal, ledgr_signal_return, ledgr_signal_strategy, ledgr_target, ledgr_weight_equal, ledgr_weights 
+  Registered methods:  
+  Local external calls (immediate / reachable): 5 40 
+  Called responsibilities (immediate): Other core, Shared causal history, Target sizing 
+  Imports (immediate / reachable-only): collapse, rlang /  
+  Suggests (immediate / reachable-only):  /  
+
+Statistical diagnostics (41 definitions, 1168 lines)
+  Exports: ledgr_dsr, ledgr_effective_trials, ledgr_k_ratio, ledgr_min_track_record, ledgr_pbo 
+  Registered methods: as_tibble.ledgr_dsr, as_tibble.ledgr_effective_trials, as_tibble.ledgr_k_ratio, as_tibble.ledgr_min_track_record, as_tibble.ledgr_pbo, print.ledgr_dsr, print.ledgr_effective_trials, print.ledgr_k_ratio, print.ledgr_min_track_record, print.ledgr_pbo 
+  Local external calls (immediate / reachable): 3 41 
+  Called responsibilities (immediate): Other core, Retained sweep evidence 
+  Imports (immediate / reachable-only): rlang, tibble / digest 
+  Suggests (immediate / reachable-only):  /  
+
+Sweep review and ranking (9 definitions, 206 lines)
+  Exports: ledgr_sweep_review 
+  Registered methods:  
+  Local external calls (immediate / reachable): 7 13 
+  Called responsibilities (immediate): Other core, Retained sweep evidence, Text presentation 
+  Imports (immediate / reachable-only): rlang, tibble /  
+  Suggests (immediate / reachable-only):  /  
+
+Synthetic and teaching inputs (23 definitions, 715 lines)
+  Exports: ledgr_demo_sma_crossover_strategy, ledgr_sim_bars, ledgr_sim_pit_inputs 
+  Registered methods:  
+  Local external calls (immediate / reachable): 8 12 
+  Called responsibilities (immediate): Canonical input, seal and fact reads, Other core 
+  Imports (immediate / reachable-only): rlang, tibble /  
+  Suggests (immediate / reachable-only):  /  
+
+TTR bridge (32 definitions, 888 lines)
+  Exports: ledgr_ind_ttr, ledgr_ind_ttr_outputs 
+  Registered methods:  
+  Local external calls (immediate / reachable): 15 66 
+  Called responsibilities (immediate): Other core, Shared feature rules, TTR catalogue and warmup 
+  Imports (immediate / reachable-only): rlang / digest, tibble 
+  Suggests (immediate / reachable-only): TTR /  
+
+TTR catalogue and warmup (5 definitions, 166 lines)
+  Exports: ledgr_ind_ttr_warmup_rules 
+  Registered methods:  
+  Local external calls (immediate / reachable): 3 9 
+  Called responsibilities (immediate): Shared feature rules, TTR bridge 
+  Imports (immediate / reachable-only): tibble / rlang 
+  Suggests (immediate / reachable-only):  /  
+
+Target sizing (19 definitions, 745 lines)
+  Exports: ledgr_adjust_basis, ledgr_target_adjust, ledgr_target_quantity, ledgr_target_rebalance 
+  Registered methods:  
+  Local external calls (immediate / reachable): 5 13 
+  Called responsibilities (immediate): Shared causal history, Shared spot execution rules, Signal and selection helpers 
+  Imports (immediate / reachable-only): collapse, rlang /  
+  Suggests (immediate / reachable-only):  /  
+
+Text presentation (98 definitions, 2280 lines)
+  Exports:  
+  Registered methods: format.ledgr_metrics, print.ledgr_adjust_basis, print.ledgr_backtest, print.ledgr_backtest_summary, print.ledgr_calendar, print.ledgr_candidate_comparison, print.ledgr_comparison, print.ledgr_config, print.ledgr_executable_grid, print.ledgr_experiment, print.ledgr_experiment_plan, print.ledgr_extracted_strategy, print.ledgr_fact_family, print.ledgr_facts, print.ledgr_facts_history, print.ledgr_facts_report, print.ledgr_facts_resolution, print.ledgr_fold, print.ledgr_fold_list, print.ledgr_history, print.ledgr_history_info, print.ledgr_history_policy, print.ledgr_metric_context, print.ledgr_metrics, print.ledgr_opening, print.ledgr_promotion_context, print.ledgr_pulse_context, print.ledgr_result_table, print.ledgr_risk_free_rate, print.ledgr_risk_model, print.ledgr_run_completion, print.ledgr_run_explanation, print.ledgr_run_info, print.ledgr_run_list, print.ledgr_selection, print.ledgr_selection_rule, print.ledgr_signal, print.ledgr_sizing_summary, print.ledgr_snapshot, print.ledgr_strategy_grid, print.ledgr_strategy_preflight, print.ledgr_sweep_candidate, print.ledgr_sweep_info, print.ledgr_sweep_list, print.ledgr_sweep_results, print.ledgr_sweep_review, print.ledgr_target, print.ledgr_universe_rule, print.ledgr_valuation_policy, print.ledgr_valuation_summary, print.ledgr_walk_forward_degradation, print.ledgr_walk_forward_grid, print.ledgr_walk_forward_results, print.ledgr_weights 
+  Local external calls (immediate / reachable): 80 381 
+  Called responsibilities (immediate): Canonical input, seal and fact reads, Other core, Shared causal history, Shared metric conventions, Shared spot execution rules, Signal and selection helpers, Sweep review and ranking, Walk-forward orchestration and evidence 
+  Imports (immediate / reachable-only): DBI, rlang, tibble / digest, duckdb 
+  Suggests (immediate / reachable-only):  /  
+
+Walk-forward orchestration and evidence (128 definitions, 3494 lines)
+  Exports: ledgr_fold, ledgr_folds_anchored, ledgr_folds_rolling, ledgr_rule_argmax, ledgr_rule_argmin, ledgr_walk_forward, ledgr_walk_forward_folds, ledgr_walk_forward_grid, ledgr_walk_forward_list, ledgr_walk_forward_open, ledgr_walk_forward_scores 
+  Registered methods: ledgr_candidate.ledgr_walk_forward_results 
+  Local external calls (immediate / reachable): 111 968 
+  Called responsibilities (immediate): Canonical input, seal and fact reads, Objectives and filters, Other core, Result projection, Shared causal history, Shared feature rules, Shared metric conventions, Shared spot execution rules, Text presentation 
+  Imports (immediate / reachable-only): DBI, collapse, rlang, tibble / codetools, digest, duckdb 
+  Suggests (immediate / reachable-only):  / mirai, nanotime, pkgload 
+
+Yahoo connector (2 definitions, 84 lines)
+  Exports: ledgr_snapshot_from_yahoo 
+  Registered methods:  
+  Local external calls (immediate / reachable): 3 193 
+  Called responsibilities (immediate): Canonical input, seal and fact reads, Other core 
+  Imports (immediate / reachable-only): rlang / DBI, digest, duckdb, tibble 
+  Suggests (immediate / reachable-only): quantmod, zoo /  
+
+qlcal connector (1 definitions, 129 lines)
+  Exports: ledgr_facts_sessions_qlcal 
+  Registered methods:  
+  Local external calls (immediate / reachable): 9 49 
+  Called responsibilities (immediate): Canonical input, seal and fact reads 
+  Imports (immediate / reachable-only): rlang / DBI, digest, duckdb 
+  Suggests (immediate / reachable-only): qlcal /  
+
+Other core: 1011 definitions, 29007 lines
+
+Dedicated TTR test file 662 physical lines and 19 test blocks
+TTR textual references outside the dedicated test: test-context-feature-path.R, test-context-strict-features.R, test-documentation-indicators.R, test-native-run-parameters.R, test-native-run-record.R, test-persistence-completion-evidence.R, test-persistence-current-format.R, test-snapshot-identity-and-verification.R, test-strategy-feature-maps.R, test-strategy-reproducibility.R 
+Docs: man/ledgr_ind_ttr.Rd 131 physical lines
+Docs: man/ledgr_ind_ttr_outputs.Rd 88 physical lines
+Docs: man/ledgr_ind_ttr_warmup_rules.Rd 24 physical lines
+Docs: vignettes/ttr-indicators.qmd 438 physical lines
+Docs: vignettes/indicators.qmd 682 physical lines
+Docs: vignettes/custom-indicators.qmd 406 physical lines

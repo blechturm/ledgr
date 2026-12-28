@@ -1,0 +1,131 @@
+# task4 (main)
+ledgr 0.3.0 from <audit-lib>
+R 4.6.1; dplyr 1.2.1
+
+## ledgr_run_compare: two runs tie
+  run_id final_equity total_return n_trades
+1  run_f          100            0        0
+2  run_m          100            0        0
+
+## print(bt) at 80 columns
+ledgr Backtest Results
+======================
+
+Run ID:                            run_m
+Status:                            DONE
+Period:                            2024-01-08T21:00:00Z to 2024-01-11T21:00:00Z
+Execution Clock:                   bar_native
+Opening Cash:                      $100.00
+Final Equity:                      $100.00
+Total Return:                      0.00%
+Max Drawdown:                      0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 1  See ledgr_results(bt, "diagnostics").
+    First refusal: ledgr_run_explain(bt, "ABC", "2024-01-09 21:00:00")
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    0.00%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+## print(summary(bt)) at 80 columns (first 14 lines)
+ [1] "ledgr Backtest Summary: run_m"                                                
+ [2] "Status: DONE"                                                                 
+ [3] "Window: 2024-01-08 21:00 to 2024-01-11 21:00 UTC, as requested"               
+ [4] "Total Return: 0.00% (requested window)"                                       
+ [5] "Cash refusals (insufficient_cash): 1  See ledgr_results(bt, \"diagnostics\")."
+ [6] "Economic events: NOT SUPPLIED - returns may omit distributions"               
+ [7] ""                                                                             
+ [8] "First cash refusal: ledgr_run_explain(bt, \"ABC\", \"2024-01-09 21:00:00\")"  
+ [9] ""                                                                             
+[10] "Performance Metrics:"                                                         
+[11] "  Total Return:        0.00%"                                                 
+[12] "  Annualized Return:   0.00%"                                                 
+[13] "  Max Drawdown:        0.00%"                                                 
+[14] ""                                                                             
+
+summary(bt, what='completion')$insufficient_cash_count: 1
+CHECK PASS: hint fields as values reach the refused decision
+## ledgr_run_explain(bt, 'ABC') compact print
+Decision explanation | ABC | 4 decisions | 23 columns
+  decision time    attempt time     outcome   reason            target position
+  2024-01-08 21:00 -                no_action no_target_change       0        0
+  2024-01-09 21:00 2024-01-10 21:00 no_fill   insufficient_cash      2        0
+  2024-01-10 21:00 -                no_action no_target_change       0        0
+  2024-01-11 21:00 -                no_action no_target_change       0        0
+All rows and columns: tibble::as_tibble(x).
+
+## refused decision (fact): target, outcome, reason, attempt time
+# A tibble: 1 × 6
+  ts_utc              target_after_risk execution_outcome execution_reason  execution_ts_utc   
+  <dttm>                          <dbl> <chr>             <chr>             <dttm>             
+1 2024-01-09 21:00:00                 2 no_fill           insufficient_cash 2024-01-10 21:00:00
+# ℹ 1 more variable: resulting_position <dbl>
+
+## execution diagnostic for that decision (price at attempt)
+# A tibble: 1 × 6
+  decision_ts_utc     execution_ts_utc    outcome reason_code       price quantity
+  <dttm>              <dttm>              <chr>   <chr>             <dbl>    <dbl>
+1 2024-01-09 21:00:00 2024-01-10 21:00:00 no_fill insufficient_cash    60        0
+
+## reconciliation at the decision time (cash)
+# A tibble: 1 × 4
+  ts_utc              cash_before virtual_final_cash recorded_final_cash
+  <dttm>                    <dbl>              <dbl>               <dbl>
+1 2024-01-09 21:00:00         100                100                 100
+
+CHECK PASS: arithmetic: 2 x attempt price exceeds cash_before
+join exec <-> reconciliation by run_id + diagnostic_seq: 0 rows (help says this joins the marker only)
+## sale_halted: print(bt) at 80 columns
+ledgr Backtest Results
+======================
+
+Run ID:                            sale_halted
+Status:                            DONE
+Period:                            2025-01-06T21:00:00Z to 2025-01-09T21:00:00Z
+Execution Clock:                   declared_sessions
+Opening Cash:                      $1.00
+Final Equity:                      $121.00
+Total Return:                      0.00%
+Max Drawdown:                      0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 1  See ledgr_results(bt, "diagnostics").
+    First refusal: ledgr_run_explain(bt, "BBB", "2025-01-06 21:00:00")
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: CURRENT - every held mark was a current close
+Point in time: fixed basket; valuation stale-mark horizon 5 sessions (default); assumption-backed facts: sessions (knowledge assumed effective); trading_status (knowledge assumed effective)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    99.17%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+## sale_halted: BBB explanation compact print
+Decision explanation | BBB | 4 decisions | 23 columns
+  decision time    attempt time     outcome   reason            target position
+  2025-01-06 21:00 2025-01-07 14:30 no_fill   insufficient_cash      9        0
+  2025-01-07 21:00 -                no_action no_target_change       0        0
+  2025-01-08 21:00 -                no_action no_target_change       0        0
+  2025-01-09 21:00 -                no_action no_target_change       0        0
+All rows and columns: tibble::as_tibble(x).
+
+## rotation cases: both legs at the decision, plus cash at the decision
+# A tibble: 8 × 9
+  case        instrument_id target outcome reason              attempt             position cash_before refusals
+  <chr>       <chr>          <dbl> <chr>   <chr>               <dttm>                 <dbl>       <dbl>    <int>
+1 control     AAA                0 filled  ""                  2025-01-07 14:30:00        0           1        0
+2 control     BBB                9 filled  ""                  2025-01-07 14:30:00        9           1        0
+3 sale_halted AAA                0 no_fill "trading_halted"    2025-01-07 14:30:00       10           1        1
+4 sale_halted BBB                9 no_fill "insufficient_cash" 2025-01-07 14:30:00        0           1        1
+5 gap_up      AAA                0 filled  ""                  2025-01-07 14:30:00        0           1        1
+6 gap_up      BBB                9 no_fill "insufficient_cash" 2025-01-07 14:30:00        0           1        1
+7 buy_halted  AAA                0 filled  ""                  2025-01-07 14:30:00        0           1        0
+8 buy_halted  BBB                9 no_fill "trading_halted"    2025-01-07 14:30:00        0           1        0
+
+done

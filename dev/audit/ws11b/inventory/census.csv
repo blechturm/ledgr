@@ -1,0 +1,13 @@
+"responsibility","exports","task_1","task_2","task_3","task_4","task_5","task_6"
+"Fixtures and teaching",4,4,4,4,4,4,4
+"Recovery and low-level utilities",8,0,0,8,8,8,8
+"Data ingestion, calendars and sealing",24,24,24,24,24,24,24
+"Experiment and execution policy",20,20,0,20,20,20,20
+"Features and indicator authoring",23,23,23,23,0,0,23
+"Strategy authoring and causal context",32,32,32,32,32,32,32
+"Strategy recovery",2,2,0,0,0,2,2
+"Committed run and store lifecycle",10,10,0,10,10,10,10
+"Run inspection and metrics",10,10,10,10,10,10,10
+"Walk-forward design and inspection",11,0,0,0,0,11,11
+"Validation and business objectives",16,0,0,0,0,16,16
+"Sweep, retention and promotion",24,0,0,0,0,24,24

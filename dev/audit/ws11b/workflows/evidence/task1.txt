@@ -1,0 +1,221 @@
+# task1 (main)
+ledgr 0.3.0 from <audit-lib>
+R 4.6.1; dplyr 1.2.1
+
+## print(bt) at 80 columns
+ledgr Backtest Results
+======================
+
+Run ID:                            crossover
+Status:                            DONE
+Period:                            2019-01-01 to 2019-03-29
+Execution Clock:                   bar_native
+Opening Cash:                      $10000.00
+Final Equity:                      $10059.39
+Total Return:                      0.59%
+Max Drawdown:                      -0.23%
+Closed Trades:                     5
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    8.62%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+CHECK PASS: summary(bt) assigned returns a value with metrics
+## fills (first rows)
+# A tibble: 4 × 11
+  run_id    event_seq ts_utc     recording_pulse_ts_utc instrument_id side    qty price   fee
+  <chr>         <int> <date>     <dttm>                 <chr>         <chr> <dbl> <dbl> <dbl>
+1 crossover         1 2019-01-23 2019-01-23 00:00:00    DEMO_01       BUY       5  88.0     0
+2 crossover         2 2019-01-30 2019-01-30 00:00:00    DEMO_02       BUY       5  71.1     0
+3 crossover         3 2019-02-04 2019-02-04 00:00:00    DEMO_02       SELL      5  67.9     0
+4 crossover         4 2019-02-07 2019-02-07 00:00:00    DEMO_01       SELL      5  93.3     0
+# ℹ 2 more variables: realized_pnl <dbl>, action <chr>
+
+## ledgr_run_explain(bt, instrument) compact print, 80 columns
+Decision explanation | DEMO_01 | 64 decisions | 23 columns
+Outcomes: 59 no_action, 5 filled.
+  decision time attempt time outcome   reason           target position
+  2019-01-01    -            no_action no_target_change      0        0
+  2019-01-02    -            no_action no_target_change      0        0
+  2019-01-03    -            no_action no_target_change      0        0
+  2019-01-04    -            no_action no_target_change      0        0
+  2019-01-07    -            no_action no_target_change      0        0
+  2019-01-08    -            no_action no_target_change      0        0
+  2019-01-09    -            no_action no_target_change      0        0
+  2019-01-10    -            no_action no_target_change      0        0
+56 more decisions. All rows and columns: tibble::as_tibble(x).
+
+## reverse lookup row: decision behind the first fill
+Decision explanation | 1 decision | 8 columns
+  decision time instrument_id quantity target_before_risk target attempt time outcome position
+  2019-01-22    DEMO_01              0                  5      5 2019-01-23   filled         5
+All rows and columns: tibble::as_tibble(x).
+
+CHECK PASS: exactly one decision row links to the first fill
+CHECK PASS: that decision was filled
+## feature_identity on that decision (record, not values)
+$feature_set_hash
+[1] "33d016efb61f792215c59826d43c2601cdb06df22e9edeaad0a7cc213e5cebe5"
+
+$feature_fingerprints
+[1] "17e0a33920717a390a32cc7b593fa1e965f16888d55b581874aa16e95f4e867a"
+[2] "ad7db574dbdc2a00cdeaba04ac3acfc605eeb26ea76936f086fe4daf45954509"
+
+
+feature_identity_source: configured
+## pulse snapshot WITHOUT repeating feature_params -> ERROR
+class: ledgr_param_missing, ledgr_invalid_feature_params, ledgr_invalid_args, rlang_error, error, condition
+message: Missing feature parameter `slow_n` required by alias `slow` argument `n`; add it to `feature_params`.
+
+## ledgr_pulse_features(pulse) at the decision
+# A tibble: 4 × 5
+  ts_utc              instrument_id feature_id feature_value alias
+  <dttm>              <chr>         <chr>              <dbl> <chr>
+1 2019-01-22 00:00:00 DEMO_01       sma_3               87.2 fast 
+2 2019-01-22 00:00:00 DEMO_01       sma_8               87.1 slow 
+3 2019-01-22 00:00:00 DEMO_02       sma_3               69.9 fast 
+4 2019-01-22 00:00:00 DEMO_02       sma_8               71.1 slow 
+
+## ledgr_pulse_wide(pulse) column names
+ [1] "ts_utc"                "cash"                  "equity"                "DEMO_01__ohlcv_open"  
+ [5] "DEMO_01__ohlcv_high"   "DEMO_01__ohlcv_low"    "DEMO_01__ohlcv_close"  "DEMO_01__ohlcv_volume"
+ [9] "DEMO_01__feature_fast" "DEMO_01__feature_slow" "DEMO_02__ohlcv_open"   "DEMO_02__ohlcv_high"  
+[13] "DEMO_02__ohlcv_low"    "DEMO_02__ohlcv_close"  "DEMO_02__ohlcv_volume" "DEMO_02__feature_fast"
+[17] "DEMO_02__feature_slow"
+
+CHECK PASS: fast > slow for the traded instrument at the decision
+previous decision 2019-01-21: fast=86.7238972230214 slow=87.2582669106471 target=0
+## history_frame long layout columns
+ [1] "ts_utc"             "instrument_id"      "source"             "value"             
+ [5] "expected"           "observed"           "is_missing"         "input_carried"     
+ [9] "calculated"         "output_carried"     "source_ts_utc"      "carry_age_sessions"
+[13] "ready"              "calculation_valid"  "missing_reason"     "barrier_reason"    
+
+class(aligned) after select/left_join/filter: ledgr_history, data.frame
+## print(aligned) after ordinary dplyr select/join/filter -> ERROR
+class: ledgr_invalid_history_result, ledgr_invalid_args, rlang_error, error, condition
+message: `x` must be an intact ledgr history frame or matrix.
+
+## print(select(closes, ts_utc, value)) alone -> ERROR
+class: ledgr_invalid_history_result, ledgr_invalid_args, rlang_error, error, condition
+message: `x` must be an intact ledgr history frame or matrix.
+
+## print(filter(closes, instrument_id == 'DEMO_01')) alone
+ledgr_history
+Source:    bar:close
+Cutoff:    2019-01-22T00:00:00Z
+Sessions:  12 of requested 12
+Included:  2 of 2 requested
+Ready:     yes
+Layout:    long
+       ts_utc instrument_id    source    value expected observed is_missing input_carried
+1  2019-01-07       DEMO_01 bar:close 89.24225     TRUE     TRUE      FALSE         FALSE
+2  2019-01-08       DEMO_01 bar:close 88.62870     TRUE     TRUE      FALSE         FALSE
+3  2019-01-09       DEMO_01 bar:close 88.59168     TRUE     TRUE      FALSE         FALSE
+4  2019-01-10       DEMO_01 bar:close 89.00911     TRUE     TRUE      FALSE         FALSE
+5  2019-01-11       DEMO_01 bar:close 88.36806     TRUE     TRUE      FALSE         FALSE
+6  2019-01-14       DEMO_01 bar:close 87.60063     TRUE     TRUE      FALSE         FALSE
+7  2019-01-15       DEMO_01 bar:close 87.02894     TRUE     TRUE      FALSE         FALSE
+8  2019-01-16       DEMO_01 bar:close 85.88771     TRUE     TRUE      FALSE         FALSE
+9  2019-01-17       DEMO_01 bar:close 86.21938     TRUE     TRUE      FALSE         FALSE
+10 2019-01-18       DEMO_01 bar:close 87.08524     TRUE     TRUE      FALSE         FALSE
+   calculated output_carried source_ts_utc carry_age_sessions ready calculation_valid
+1        TRUE          FALSE    2019-01-07                  0  TRUE              TRUE
+2        TRUE          FALSE    2019-01-08                  0  TRUE              TRUE
+3        TRUE          FALSE    2019-01-09                  0  TRUE              TRUE
+4        TRUE          FALSE    2019-01-10                  0  TRUE              TRUE
+5        TRUE          FALSE    2019-01-11                  0  TRUE              TRUE
+6        TRUE          FALSE    2019-01-14                  0  TRUE              TRUE
+7        TRUE          FALSE    2019-01-15                  0  TRUE              TRUE
+8        TRUE          FALSE    2019-01-16                  0  TRUE              TRUE
+9        TRUE          FALSE    2019-01-17                  0  TRUE              TRUE
+10       TRUE          FALSE    2019-01-18                  0  TRUE              TRUE
+   missing_reason barrier_reason
+1                               
+2                               
+3                               
+4                               
+5                               
+6                               
+7                               
+8                               
+9                               
+10                              
+# i Selection, exclusions and window: ledgr_history_info(x)
+
+## print(tibble::as_tibble(select(closes, ts_utc, value)))
+# A tibble: 24 × 2
+   ts_utc              value
+   <dttm>              <dbl>
+ 1 2019-01-07 00:00:00  89.2
+ 2 2019-01-07 00:00:00  73.8
+ 3 2019-01-08 00:00:00  88.6
+ 4 2019-01-08 00:00:00  74.4
+ 5 2019-01-09 00:00:00  88.6
+ 6 2019-01-09 00:00:00  73.6
+ 7 2019-01-10 00:00:00  89.0
+ 8 2019-01-10 00:00:00  73.9
+ 9 2019-01-11 00:00:00  88.4
+10 2019-01-11 00:00:00  73.1
+# ℹ 14 more rows
+
+## aligned via as.data.frame
+       ts_utc instrument_id    close     fast     slow
+1  2019-01-07       DEMO_01 89.24225 89.84495       NA
+2  2019-01-08       DEMO_01 88.62870 89.21498       NA
+3  2019-01-09       DEMO_01 88.59168 88.82088       NA
+4  2019-01-10       DEMO_01 89.00911 88.74316 89.82939
+5  2019-01-11       DEMO_01 88.36806 88.65628 89.43515
+6  2019-01-14       DEMO_01 87.60063 88.32593 88.96663
+7  2019-01-15       DEMO_01 87.02894 87.66588 88.53042
+8  2019-01-16       DEMO_01 85.88771 86.83909 88.04463
+9  2019-01-17       DEMO_01 86.21938 86.37867 87.66677
+10 2019-01-18       DEMO_01 87.08524 86.39744 87.47384
+11 2019-01-21       DEMO_01 86.86708 86.72390 87.25827
+12 2019-01-22       DEMO_01 87.69694 87.21642 87.09425
+
+CHECK PASS: diagnostics route (stage == execution, event_seq) finds the same decision time
+## ledgr_run_fills(bt) extra columns vs ledgr_results(bt, 'fills')
+character(0)
+
+CHECK PASS: reopened explanation gives the same decision row
+## ledgr_run_info()$config$feature_params on the reopened run
+$slow_n
+[1] 8
+
+
+## ledgr_run_info()$params
+$qty
+[1] 5
+
+
+## ledgr_run_preparation() on the reopened run
+Run status: DONE
+# A tibble: 2 × 5
+  feature_id kind   params           requires_bars stable_after
+  <chr>      <chr>  <list>                   <int>        <int>
+1 sma_3      native <named list [1]>             3            3
+2 sma_8      native <named list [1]>             8            8
+
+## ledgr_run_strategy(trust = FALSE) class and names
+$class
+[1] "ledgr_extracted_strategy" "list"                    
+
+$names
+ [1] "run_id"                         "strategy_params"               
+ [3] "strategy_params_hash"           "R_version"                     
+ [5] "ledgr_version"                  "dependency_versions"           
+ [7] "strategy_identity"              "strategy_components"           
+ [9] "strategy_record"                "strategy_source_text"          
+[11] "strategy_source_hash"           "strategy_schedule"             
+[13] "reproducibility_level"          "strategy_type"                 
+[15] "strategy_source_capture_method" "trust"                         
+[17] "hash_verified"                  "warnings"                      
+
+
+done

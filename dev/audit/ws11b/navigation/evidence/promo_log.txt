@@ -1,0 +1,30 @@
+ledgr 0.3.0; R 4.6.1
+
+#### ranked print(ledgr_promotion_context(bt))
+ledgr promotion context
+Run:        promo-ranked
+Source:     sweep sweep_22d8e423425c6c2d (exploratory)
+Promoted:   2026-12-28 16:59:24 UTC
+Note:       Top Sharpe ratio in the review ranking.
+Selected:   c2a8e561, member 1 of 4
+Strategy:   {fail=FALSE, qty=5}
+Features:   {}
+Scores:     sweep sharpe_ratio 4.06, total_return +0.2%
+Identity:   all 6 recorded identities match
+Full record: unclass(x); every member in x$candidate_summary.
+
+#### fold print(ledgr_promotion_context(bt))
+ledgr promotion context
+Run:        promo-fold
+Source:     walk-forward session 3661d687...8ae38f90, fold 3
+Promoted:   2026-12-28 16:59:30 UTC
+Note:       Latest fold's training selection.
+Selected:   ce03caed, member 1 of 1
+Strategy:   {fail=FALSE, qty=3}
+Features:   {}
+Rationale:  selected on training fold 3
+Scores:     sharpe_ratio train 7.38, test -0.274
+Identity:   all 2 recorded identities match; not recorded: universe_hash, valuation_policy_hash,
+            corporate_action_policy_hash, opening_hash
+Full record: unclass(x); every member in x$candidate_summary.
+

@@ -1,0 +1,11 @@
+"area","check","value"
+"e3_build","ledgr resolved to audit lib","TRUE"
+"e3_build","adapter Imports ledgr floor","DBI,
+digest,
+duckdb,
+httr2,
+jsonlite,
+ledgr (>= 0.2.2),
+ledgr.universe,
+qlcal (>= 0.1.3)"
+"e3_build","adapter entry point outcome","simpleError/error/condition"

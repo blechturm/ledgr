@@ -1,0 +1,235 @@
+# task2 (main)
+ledgr 0.3.0 from <audit-lib>
+R 4.6.1; dplyr 1.2.1
+
+## policy no_carry: ledgr vs independent median
+# A tibble: 10 × 7
+   day        observed_close treated_close input_carried ledgr independent missing_reason          
+   <date>     <lgl>                  <dbl> <lgl>         <dbl>       <dbl> <chr>                   
+ 1 2024-01-01 TRUE                      10 FALSE            NA          NA "not_ready"             
+ 2 2024-01-02 TRUE                      12 FALSE            NA          NA "not_ready"             
+ 3 2024-01-03 TRUE                      14 FALSE            12          12 ""                      
+ 4 2024-01-04 FALSE                     NA FALSE            NA          NA "required_input_missing"
+ 5 2024-01-05 TRUE                      20 FALSE            NA          NA "not_ready"             
+ 6 2024-01-06 TRUE                      18 FALSE            NA          NA "not_ready"             
+ 7 2024-01-07 TRUE                      16 FALSE            18          18 ""                      
+ 8 2024-01-08 TRUE                      11 FALSE            16          16 ""                      
+ 9 2024-01-09 TRUE                       9 FALSE            11          11 ""                      
+10 2024-01-10 TRUE                       8 FALSE             9           9 ""                      
+
+CHECK PASS: no_carry: ledgr median equals independent calculation on all 10 sessions (NA-aware)
+## no_carry: decisions (compact print)
+Decision explanation | ABC | 10 decisions | 23 columns
+Outcomes: 8 no_action, 2 filled.
+  decision time    attempt time     outcome   reason           target position
+  2024-01-01 16:00 -                no_action no_target_change      0        0
+  2024-01-02 16:00 -                no_action no_target_change      0        0
+  2024-01-03 16:00 -                no_action no_target_change      0        0
+  2024-01-04 16:00 -                no_action no_target_change      0        0
+  2024-01-05 16:00 -                no_action no_target_change      0        0
+  2024-01-06 16:00 -                no_action no_target_change      0        0
+  2024-01-07 16:00 2024-01-08 09:00 filled    -                     2        2
+  2024-01-08 16:00 -                no_action no_target_change      2        2
+2 more decisions. All rows and columns: tibble::as_tibble(x).
+
+CHECK PASS: no_carry: recorded targets agree with the validated median rule
+## no_carry: ledgr_run_preparation
+Run status: DONE
+# A tibble: 1 × 6
+  feature_id kind   history_class input_carry requires_bars provider_attested
+  <chr>      <chr>  <chr>         <chr>               <int> <lgl>            
+1 median_3   custom bounded       eligible                3 FALSE            
+
+## policy default_carry: ledgr vs independent median
+# A tibble: 10 × 7
+   day        observed_close treated_close input_carried ledgr independent missing_reason
+   <date>     <lgl>                  <dbl> <lgl>         <dbl>       <dbl> <chr>         
+ 1 2024-01-01 TRUE                      10 FALSE            NA          NA "not_ready"   
+ 2 2024-01-02 TRUE                      12 FALSE            NA          NA "not_ready"   
+ 3 2024-01-03 TRUE                      14 FALSE            12          12 ""            
+ 4 2024-01-04 FALSE                     14 TRUE             14          14 ""            
+ 5 2024-01-05 TRUE                      20 FALSE            14          14 ""            
+ 6 2024-01-06 TRUE                      18 FALSE            18          18 ""            
+ 7 2024-01-07 TRUE                      16 FALSE            18          18 ""            
+ 8 2024-01-08 TRUE                      11 FALSE            16          16 ""            
+ 9 2024-01-09 TRUE                       9 FALSE            11          11 ""            
+10 2024-01-10 TRUE                       8 FALSE             9           9 ""            
+
+CHECK PASS: default_carry: ledgr median equals independent calculation on all 10 sessions (NA-aware)
+## default_carry: decisions (compact print)
+Decision explanation | ABC | 10 decisions | 23 columns
+Outcomes: 8 no_action, 2 filled.
+  decision time    attempt time     outcome   reason           target position
+  2024-01-01 16:00 -                no_action no_target_change      0        0
+  2024-01-02 16:00 -                no_action no_target_change      0        0
+  2024-01-03 16:00 -                no_action no_target_change      0        0
+  2024-01-04 16:00 -                no_action no_target_change      0        0
+  2024-01-05 16:00 -                no_action no_target_change      0        0
+  2024-01-06 16:00 2024-01-07 09:00 filled    -                     2        2
+  2024-01-07 16:00 -                no_action no_target_change      2        2
+  2024-01-08 16:00 -                no_action no_target_change      2        2
+2 more decisions. All rows and columns: tibble::as_tibble(x).
+
+CHECK PASS: default_carry: recorded targets agree with the validated median rule
+## default_carry: ledgr_run_preparation
+Run status: DONE
+# A tibble: 1 × 6
+  feature_id kind   history_class input_carry requires_bars provider_attested
+  <chr>      <chr>  <chr>         <chr>               <int> <lgl>            
+1 median_3   custom bounded       eligible                3 FALSE            
+
+ledgr_indicator_dev test on day 5: 14 (independent with carry: 14; no carry: NA)
+## feature ids of the two-output bundle
+[1] "bbands_dn" "bbands_up"
+
+## history_frame with two features in one call -> ERROR
+class: ledgr_invalid_history_request, ledgr_invalid_args, rlang_error, error, condition
+message: `feature` or `bar` must be one non-empty name.
+
+## history_frame default min_observations for a warm-up feature (lookback = Inf)
+[1] 1
+
+## bind_rows of two long feature frames, then print
+ledgr_history
+Source:    feature:bbands_dn
+Cutoff:    2018-03-30T00:00:00Z
+Sessions:  65 of requested Inf
+Included:  1 of 1 requested
+Ready:     yes
+Layout:    long
+       ts_utc instrument_id            source value expected observed is_missing input_carried
+1  2018-01-01       DEMO_01 feature:bbands_dn    NA     TRUE     TRUE      FALSE         FALSE
+2  2018-01-02       DEMO_01 feature:bbands_dn    NA     TRUE     TRUE      FALSE         FALSE
+3  2018-01-03       DEMO_01 feature:bbands_dn    NA     TRUE     TRUE      FALSE         FALSE
+4  2018-01-04       DEMO_01 feature:bbands_dn    NA     TRUE     TRUE      FALSE         FALSE
+5  2018-01-05       DEMO_01 feature:bbands_dn    NA     TRUE     TRUE      FALSE         FALSE
+6  2018-01-08       DEMO_01 feature:bbands_dn    NA     TRUE     TRUE      FALSE         FALSE
+7  2018-01-09       DEMO_01 feature:bbands_dn    NA     TRUE     TRUE      FALSE         FALSE
+8  2018-01-10       DEMO_01 feature:bbands_dn    NA     TRUE     TRUE      FALSE         FALSE
+9  2018-01-11       DEMO_01 feature:bbands_dn    NA     TRUE     TRUE      FALSE         FALSE
+10 2018-01-12       DEMO_01 feature:bbands_dn    NA     TRUE     TRUE      FALSE         FALSE
+   calculated output_carried source_ts_utc carry_age_sessions ready calculation_valid
+1        TRUE          FALSE          <NA>                 NA FALSE             FALSE
+2        TRUE          FALSE          <NA>                 NA FALSE             FALSE
+3        TRUE          FALSE          <NA>                 NA FALSE             FALSE
+4        TRUE          FALSE          <NA>                 NA FALSE             FALSE
+5        TRUE          FALSE          <NA>                 NA FALSE             FALSE
+6        TRUE          FALSE          <NA>                 NA FALSE             FALSE
+7        TRUE          FALSE          <NA>                 NA FALSE             FALSE
+8        TRUE          FALSE          <NA>                 NA FALSE             FALSE
+9        TRUE          FALSE          <NA>                 NA FALSE             FALSE
+10       TRUE          FALSE          <NA>                 NA FALSE             FALSE
+   missing_reason barrier_reason
+1       not_ready               
+2       not_ready               
+3       not_ready               
+4       not_ready               
+5       not_ready               
+6       not_ready               
+7       not_ready               
+8       not_ready               
+9       not_ready               
+10      not_ready               
+# i Selection, exclusions and window: ledgr_history_info(x)
+
+class after bind_rows: ledgr_history, data.frame
+## mutate on a long frame, then print -> ERROR
+class: ledgr_invalid_history_result, ledgr_invalid_args, rlang_error, error, condition
+message: `x` must be an intact ledgr history frame or matrix.
+
+## rename on a long frame, then print
+ledgr_history
+Source:    bar:close
+Cutoff:    2018-03-30T00:00:00Z
+Sessions:  65 of requested Inf
+Included:  1 of 1 requested
+Ready:     yes
+Layout:    long
+      ts_utc instrument_id    source    close expected observed is_missing input_carried calculated
+1 2018-01-01       DEMO_01 bar:close 54.68178     TRUE     TRUE      FALSE         FALSE       TRUE
+2 2018-01-02       DEMO_01 bar:close 53.98521     TRUE     TRUE      FALSE         FALSE       TRUE
+3 2018-01-03       DEMO_01 bar:close 54.53331     TRUE     TRUE      FALSE         FALSE       TRUE
+  output_carried source_ts_utc carry_age_sessions ready calculation_valid missing_reason
+1          FALSE    2018-01-01                  0  TRUE              TRUE               
+2          FALSE    2018-01-02                  0  TRUE              TRUE               
+3          FALSE    2018-01-03                  0  TRUE              TRUE               
+  barrier_reason
+1               
+2               
+3               
+# i Selection, exclusions and window: ledgr_history_info(x)
+
+## aligned closes, ledgr bands and TTR bands (head 22)
+# A tibble: 22 × 6
+   ts_utc              close bbands_dn bbands_up ttr_dn ttr_up
+   <dttm>              <dbl>     <dbl>     <dbl>  <dbl>  <dbl>
+ 1 2018-01-01 00:00:00  54.7        NA        NA     NA     NA
+ 2 2018-01-02 00:00:00  54.0        NA        NA     NA     NA
+ 3 2018-01-03 00:00:00  54.5        NA        NA     NA     NA
+ 4 2018-01-04 00:00:00  54.0        NA        NA     NA     NA
+ 5 2018-01-05 00:00:00  52.8        NA        NA     NA     NA
+ 6 2018-01-08 00:00:00  53.2        NA        NA     NA     NA
+ 7 2018-01-09 00:00:00  53.4        NA        NA     NA     NA
+ 8 2018-01-10 00:00:00  52.6        NA        NA     NA     NA
+ 9 2018-01-11 00:00:00  52.5        NA        NA     NA     NA
+10 2018-01-12 00:00:00  53.0        NA        NA     NA     NA
+# ℹ 12 more rows
+
+CHECK PASS: ledgr lower band equals TTR across 65 closes incl. 19 warm-up NAs
+CHECK PASS: ledgr upper band equals TTR
+CHECK PASS: warm-up rows retained (19 leading NA)
+## ledgr_run_preparation for the TTR run
+Run status: DONE
+# A tibble: 2 × 5
+  feature_id kind             output provider_version provider_attested
+  <chr>      <chr>            <chr>  <chr>            <lgl>            
+1 bbands_dn  verified_adapter dn     0.24.4           TRUE             
+2 bbands_up  verified_adapter up     0.24.4           TRUE             
+
+## ledgr_run_info dependency_versions
+$R
+[1] "4.6.1"
+
+$ledgr
+[1] "0.3.0"
+
+$engine
+$engine$collapse
+[1] "2.1.9"
+
+$engine$duckdb
+[1] "2.0.1"
+
+$engine$DBI
+[1] "1.3.0"
+
+$engine$digest
+[1] "0.6.39"
+
+$engine$tibble
+[1] "3.3.1"
+
+
+$providers
+$providers$TTR
+$providers$TTR$version
+[1] "0.24.4"
+
+$providers$TTR$imports
+$providers$TTR$imports$xts
+[1] "0.14.3"
+
+$providers$TTR$imports$zoo
+[1] "1.9.1"
+
+$providers$TTR$imports$curl
+[1] "8.2.0"
+
+
+$providers$TTR$definition_ids
+[1] "bbands_dn" "bbands_up"
+
+
+
+
+done

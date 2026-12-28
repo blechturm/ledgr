@@ -1,0 +1,155 @@
+ledgr 0.3.0; R 4.6.1
+
+========  live
+#### live R1 picked row for fold 3
+  fold_seq fold_status candidate_label selection_source source_fold_seq selection_state
+1        3        DONE             BBB         previous               2        previous
+  selection_score                         test_run_id test_status test_score test_score_state
+1              NA wf_48147efbcbf8_fold_3_89947e340282        DONE         NA        undefined
+
+CHECK live R1 the picked row names fold 3's recorded test run                PASS
+#### live R1b settings
+$asset
+[1] "BBB"
+
+
+CHECK live R1b fold 1 (no candidate yet) refuses extraction                  PASS
+#### live R2 completion
+$completion_status
+[1] "DONE"
+
+$complete_performance
+[1] TRUE
+
+
+#### live R2 decisions for BBB
+Decision explanation | BBB | 5 decisions | 23 columns
+  decision time    attempt time outcome   reason           target position
+  2020-01-16 16:00 -            no_action no_target_change      0        0
+  2020-01-17 16:00 -            no_action no_target_change      0        0
+  2020-01-18 16:00 -            no_action no_target_change      0        0
+  2020-01-19 16:00 -            no_action no_target_change      0        0
+  2020-01-20 16:00 -            no_action no_target_change      0        0
+All rows and columns: tibble::as_tibble(x).
+
+CHECK live R2 the opened run is the fold's run                               PASS
+#### live R3 held-out equity by fold
+   fold_seq                              run_id              ts_utc equity cash positions_value
+1         2 wf_48147efbcbf8_fold_2_89947e340282 2020-01-11 16:00:00   1000 1000               0
+2         2 wf_48147efbcbf8_fold_2_89947e340282 2020-01-12 16:00:00   1000 1000               0
+3         2 wf_48147efbcbf8_fold_2_89947e340282 2020-01-13 16:00:00   1000 1000               0
+4         2 wf_48147efbcbf8_fold_2_89947e340282 2020-01-14 16:00:00   1000 1000               0
+5         2 wf_48147efbcbf8_fold_2_89947e340282 2020-01-15 16:00:00   1000 1000               0
+6         3 wf_48147efbcbf8_fold_3_89947e340282 2020-01-16 16:00:00   1000 1000               0
+7         3 wf_48147efbcbf8_fold_3_89947e340282 2020-01-17 16:00:00   1000 1000               0
+8         3 wf_48147efbcbf8_fold_3_89947e340282 2020-01-18 16:00:00   1000 1000               0
+9         3 wf_48147efbcbf8_fold_3_89947e340282 2020-01-19 16:00:00   1000 1000               0
+10        3 wf_48147efbcbf8_fold_3_89947e340282 2020-01-20 16:00:00   1000 1000               0
+   running_max drawdown
+1         1000        0
+2         1000        0
+3         1000        0
+4         1000        0
+5         1000        0
+6         1000        0
+7         1000        0
+8         1000        0
+9         1000        0
+10        1000        0
+
+CHECK live R3 folds in the equity table are the folds with a test            PASS
+#### R4 sessions
+# A tibble: 1 × 8
+  session_id  snapshot_hash status opening_state_policy selection_metric created_at_utc      n_folds
+  <chr>       <chr>         <chr>  <chr>                <chr>            <dttm>                <int>
+1 48147efbcb… 8c010235df47… DONE   carry_test_state     sharpe_ratio     2026-12-28 16:59:48       3
+# ℹ 1 more variable: invalid_evidence <lgl>
+
+CHECK R4 the listed session is the one run                                   PASS
+========  reopened
+#### reopened R1 picked row for fold 3
+  fold_seq fold_status candidate_label selection_source source_fold_seq selection_state
+1        3        DONE             BBB         previous               2        previous
+  selection_score                         test_run_id test_status test_score test_score_state
+1              NA wf_48147efbcbf8_fold_3_89947e340282        DONE         NA        undefined
+
+CHECK reopened R1 the picked row names fold 3's recorded test run            PASS
+#### reopened R1b settings
+$asset
+[1] "BBB"
+
+
+CHECK reopened R1b fold 1 (no candidate yet) refuses extraction              PASS
+#### reopened R2 completion
+$completion_status
+[1] "DONE"
+
+$complete_performance
+[1] TRUE
+
+
+#### reopened R2 decisions for BBB
+Decision explanation | BBB | 5 decisions | 23 columns
+  decision time    attempt time outcome   reason           target position
+  2020-01-16 16:00 -            no_action no_target_change      0        0
+  2020-01-17 16:00 -            no_action no_target_change      0        0
+  2020-01-18 16:00 -            no_action no_target_change      0        0
+  2020-01-19 16:00 -            no_action no_target_change      0        0
+  2020-01-20 16:00 -            no_action no_target_change      0        0
+All rows and columns: tibble::as_tibble(x).
+
+CHECK reopened R2 the opened run is the fold's run                           PASS
+#### reopened R3 held-out equity by fold
+   fold_seq                              run_id              ts_utc equity cash positions_value
+1         2 wf_48147efbcbf8_fold_2_89947e340282 2020-01-11 16:00:00   1000 1000               0
+2         2 wf_48147efbcbf8_fold_2_89947e340282 2020-01-12 16:00:00   1000 1000               0
+3         2 wf_48147efbcbf8_fold_2_89947e340282 2020-01-13 16:00:00   1000 1000               0
+4         2 wf_48147efbcbf8_fold_2_89947e340282 2020-01-14 16:00:00   1000 1000               0
+5         2 wf_48147efbcbf8_fold_2_89947e340282 2020-01-15 16:00:00   1000 1000               0
+6         3 wf_48147efbcbf8_fold_3_89947e340282 2020-01-16 16:00:00   1000 1000               0
+7         3 wf_48147efbcbf8_fold_3_89947e340282 2020-01-17 16:00:00   1000 1000               0
+8         3 wf_48147efbcbf8_fold_3_89947e340282 2020-01-18 16:00:00   1000 1000               0
+9         3 wf_48147efbcbf8_fold_3_89947e340282 2020-01-19 16:00:00   1000 1000               0
+10        3 wf_48147efbcbf8_fold_3_89947e340282 2020-01-20 16:00:00   1000 1000               0
+   running_max drawdown
+1         1000        0
+2         1000        0
+3         1000        0
+4         1000        0
+5         1000        0
+6         1000        0
+7         1000        0
+8         1000        0
+9         1000        0
+10        1000        0
+
+CHECK reopened R3 folds in the equity table are the folds with a test        PASS
+#### R6 audit print
+ledgr promotion context
+Run:        fold-2-review
+Source:     walk-forward session 48147efb...9db14575, fold 2
+Promoted:   2026-12-28 16:59:52 UTC
+Note:       Fold 2 training selection, for review.
+Selected:   BBB, member 1 of 1
+Strategy:   {asset="BBB"}
+Features:   {}
+Rationale:  selected on training fold 2
+Scores:     sharpe_ratio train 18.5, test unavailable
+Identity:   all 2 recorded identities match; not recorded: universe_hash, valuation_policy_hash,
+            corporate_action_policy_hash, opening_hash
+Full record: unclass(x); every member in x$candidate_summary.
+
+#### R6 the fold's training population
+  candidate_label train_status train_score train_score_state selected
+1            none         DONE          NA         undefined    FALSE
+2             BBB         DONE   18.456748          observed     TRUE
+3             DDD   INCOMPLETE    3.472996        incomplete    FALSE
+4             CCC         DONE   -8.688296          observed    FALSE
+5            boom       FAILED          NA            failed    FALSE
+6             AAA   INCOMPLETE          NA           unknown    FALSE
+
+CHECK R6 the population has every training candidate and one selected row    PASS
+#### R6 recorded members as a table (per-member lapply; bind_rows on the raw list refuses)
+  candidate_id status sharpe_ratio total_return
+1          BBB   DONE           NA            0
+

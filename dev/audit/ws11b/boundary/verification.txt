@@ -1,0 +1,4 @@
+Public indicator comparison equals the recorded CSV.
+Gut changes only the finite cells on 2024-01-10, 2024-01-11, 2024-01-15, 2024-01-16, 2024-01-17
+Catalogue invalidation probe equals the recorded report.
+Archived product scope equals the baseline across 1998 files.
