@@ -22,8 +22,10 @@ Returns a \code{ledgr_backtest}-compatible handle over an existing \code{DONE} o
 \code{INCOMPLETE} run. The run is not recomputed and strategy code is not
 executed. \code{INCOMPLETE} runs retain only their achieved evidence prefix.
 Opening checks the registered snapshot ID and hash against the config
-and, for an embedded run, the sealed header. An incomplete run also
-needs a verified calendar to validate its prefix.
+and, for an embedded run, the sealed header. For an incomplete run,
+opening verifies the recorded snapshot and checks the equity timestamps
+and stop against its bar or declared-session calendar. A stop before
+the first valuation has an empty equity history. Opening never repairs it.
 }
 \examples{
 bars <- subset(ledgr_demo_bars, instrument_id == "DEMO_01")

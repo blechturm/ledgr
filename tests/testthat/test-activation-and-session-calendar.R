@@ -136,6 +136,20 @@ test_that("corporate-action facts alone keep a bar-native clock and split-adjust
   expect_null(bt$config$availability)
   expect_equal(tail(ledgr::ledgr_results(bt, "equity")$cash, 1), 102.5, tolerance = 0)
   expect_equal(tail(ledgr::ledgr_results(bt, "equity")$positions_value, 1), 20, tolerance = 0)
+  # Refusing that same action at the first in-window pulse leaves the
+  # opening position and no valuation. The source has no session table.
+  refuse <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    corporate_action_policy = ledgr::ledgr_corporate_actions(cash_posting = "refuse"),
+    cost_model = ledgr::ledgr_cost_zero())
+  window <- ledgr:::ledgr_experiment_window(refuse, at, at + 86400)
+  stopped <- ledgr:::ledgr_run_window(refuse, window = window)
+  on.exit(close(stopped), add = TRUE)
+  opened <- ledgr::ledgr_run_open(snapshot, stopped$run_id)
+  on.exit(close(opened), add = TRUE)
+  expect_identical(summary(opened, what = "completion")$stop_reason, "corporate_action_cash_refused")
+  expect_identical(nrow(ledgr::ledgr_results(opened, "equity")), 0L)
+  expect_identical(ledgr::ledgr_results(opened, "diagnostics"), ledgr::ledgr_results(stopped, "diagnostics"))
   active <- availability_snapshot(families = list(dividend))
   on.exit(ledgr::ledgr_snapshot_close(active), add = TRUE)
   declared <- ledgr::ledgr_run(ledgr::ledgr_experiment(active, function(ctx, params) ctx$hold(),
