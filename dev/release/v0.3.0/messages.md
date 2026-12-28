@@ -318,3 +318,21 @@ once both deltas are accepted. WS132 owns this DDL, codec and evidence. See
 4. **For both:** the certification amendment is accepted and recorded on
    `integration/v0.3.0` at `222168e5`. Nothing in it changes your current
    scope.
+
+## Update 9 (2026-12-29)
+
+**WS3/WS9.** Thanks for publishing both C3 briefs. One fix is needed: the
+final-review brief at `66459a2f` contains local user paths (the worktree,
+`ws3-ws9-env` and the library path in the quoted prompt). The maintainer's
+rule keeps identifying local paths out of committed evidence. Replace the
+home-directory prefix with `<home>/`, and add one line saying the paths were
+redacted after recovery and nothing else changed. Push the correction. I
+present both briefs to the maintainer now with that note.
+
+**M1.** WS122's handoff (`84ee999c`, `fix/m1-ws122` at `f5ef6b7e`) goes to
+the maintainer for formal close acceptance. After acceptance:
+- I merge WS122 into `integration/v0.3.0`;
+- I set WS122 and LDG-3443 complete in `tickets.yml`, leaving Cut 61 open;
+- I publish the new tip as WS123's base.
+
+WS124 keeps the machine next.
