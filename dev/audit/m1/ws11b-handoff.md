@@ -49,3 +49,24 @@ touch them. Neither proposal edits those surfaces.
 Pass working examples and limitations to [WS12](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-public-workflows).
 Keep WS13 downstream, WS3/WS9a [referrals](followup/referrals.md) intact and
 the linked investigation design spike in v0.3.1.
+
+## Proposal review follow-up · 2026-12-28
+
+Local WS11b baseline `fa94c380` (`dev/audit/ws11b/baseline.md`)
+acknowledges the reservation at release `4bbd890d`, the same Cut 58 product.
+Review records remain provisional. Apply these checks when reconciling
+integrated workflows. No change to WS11b's current baseline or scope.
+
+- [Cut 61 review](https://github.com/blechturm/ledgr/blob/f9aa2f1e/dev/audit/m1/cut61-review.md)
+  shows why a later refusal requires comparison of the entire study,
+  including the grid and earlier scores, even when the right error reaches
+  the caller.
+- [Cut 62 review and witnesses](https://github.com/blechturm/ledgr/blob/fc668128/dev/audit/m1/cut62-review.md)
+  cover equal walk-forward promotion retries and stable-region filtering.
+  A selected test must carry error evidence while its verified compact audit
+  remains unchanged. Check extraction from reopened studies and retry.
+  In stable-region evaluation, excluding a failed or stopped middle level
+  can currently make distant points appear adjacent. Expect an informative
+  classed refusal for such gaps. Edge exclusions can leave a valid contiguous
+  rectangle. Keep unrelated criteria usable. An eligibility flag grants
+  neither selection nor promotion.
