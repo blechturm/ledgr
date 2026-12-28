@@ -62,7 +62,19 @@ On branch `audit/ws11b-v0.3.0`, `dev/audit/ws11b/`:
   lifecycle?
 - **Teaching vs defect:** W1 (history frames under dplyr), W8/P2 (constant
   setting shown, varying hidden), and `ledgr_indicator_dev()` near gaps:
-  argue each the other way.
+  argue each the other way. For P3, judge whether a bounded print fallback
+  (rich print for intact histories, ordinary table when metadata no longer
+  describes the data) can be safe, including the raw `simpleError` after a
+  long `rename()` followed by `ledgr_history_matrix()`.
+- **Walk-forward navigation (maintainer addition):** challenge the
+  deferral of fold-to-run navigation as the maintainer's additions list,
+  across live, reopened, skipped, failed and incomplete folds; establish the
+  smallest sufficient intervention (documentation, representation or
+  public operation) from evidence.
+- **Arithmetic vs evidence:** for every retirement or consolidation and for
+  the validation-in-core position, keep arithmetic equivalence (e.g.
+  `ledgr_pbo()` vs `pbo::pbo()`) distinct from evidence-bearing
+  integration.
 - **Revision 65 lens:** did the audit treat any ordinary `$`, list column or
   join as a defect, or miss a case where a researcher must read internals?
 
