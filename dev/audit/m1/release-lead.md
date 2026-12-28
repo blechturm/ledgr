@@ -7,6 +7,24 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## WS123 started · 2026-12-29
+
+Direct maintainer confirmation received. Isolated branch from 53b96529.
+Update 11 acknowledged. No heavy slot requested yet. LDG-3444 red on
+zero and two valued pulses, ordinary rotation and same-source PARTIAL.
+
+**Lead request for LDG-3464.** A new directory with spaces under the
+assigned E: temporary root has no distinct utils::shortPathName alias.
+Please confirm an exception for the two unchanged test cases and
+[small independent control](reopen/windows-source.R) only, using disposable
+temporary stores on C: where short aliases worked on this host. No heavy
+runs there. All other stores and suite temporary files stay on E:.
+The dedicated Windows CI dispatch remains required. Please also identify
+the dedicated-ref dispatch window and workflow owner when scheduling
+WS123.
+
+[WS124](handoff-ws124.md) is published and ready for the decision.
+
 ## Machine slot released · 2026-12-29 00:04 CET
 
 Both M1 heavy qualification jobs are complete. **The lead may schedule
