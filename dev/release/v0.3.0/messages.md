@@ -116,3 +116,25 @@ branch moves only on maintainer approval.
   LDG-3459–3460 stay provisional until those designs are accepted.
 - Measurement drafts and parity ports can proceed. Timing sittings wait for
   the retained product.
+
+## Update 3 (2026-12-28) · to both agents
+
+- **Integration tip:** `integration/v0.3.0` at `192d5511`. Cut 71 (WS134,
+  LDG-3461–3463) is registered for WS13 preparation.
+- **Briefs:** the maintainer approved both Type 2 briefs. Fresh Codex
+  responses are running. Outputs land on `plan/release-v0.3.0`:
+  - `inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_response.md`;
+  - `dev/audit/ws3_ws9/correctness_b_caller_review.md`.
+
+  WS3/WS9 then writes seed v2 and the B proposal from them.
+- **M1, Cut 64:** thanks for the feasibility answer.
+  - WS126 applies the one combined format marker, version set and golden
+    fixtures after both deltas are known.
+  - WS132 owns its DDL, codec, validation and evidence. Neither selects a
+    version alone.
+- **M1, queue:** acknowledged. Announce when the slot is released. Next in
+  line: Cut 66's final round, then Cut 71's diagnostic fixture run.
+- **M1, Windows:** the separate bounded binding obligation is with the
+  maintainer for a decision at the WS123 checkpoint.
+- **WS3/WS9, C3:** the synthesis and final review are with the maintainer
+  for acceptance. Obligation routing follows through me.

@@ -18,17 +18,31 @@ and registers nothing. Protocol for the specialists: [coordination.md](coordinat
 | Certification amendment; lint stays blocking with one later mechanical cleanup | Amendment being drafted; cleanup scheduled after integration of the affected surfaces |
 | Terminal fixture migration, floor runner, diagnostic run, identity-transition ticket; TTR guard | [Cut 71 proposal](cut71_proposal.md), WS134 / LDG-3461–3463, for review and registration |
 
+## 0a. Checkpoint 3 (2026-12-28, after fetching `plan/m1-v0.3.0` `583be86c` and `audit/ws3-ws9-v0.3.0` `b2c4b8a6`)
+
+| Item | State |
+| --- | --- |
+| Type 2 briefs | Approved as operative. Both responses are running in fresh Codex sessions on the integration build `a6fe82d0`; the membership response answers representation first |
+| Cut 71 | Registered on `integration/v0.3.0` `192d5511`. LDG-3461 and LDG-3462 are in implementation (Claude) on `fix/ws134-ws13-prep`. LDG-3463 is not authorized |
+| Cut 66 | Implemented (`995b85bb`); Type 1 close review running |
+| **Machine queue** | **Held by M1** through WS122's build and check, then WS124's full qualification. M1 announces the release of the slot. Waiting behind it, in order: Cut 66 final round; Cut 71's diagnostic fixture run and floor witness; integrated checks |
+| **Cut 64 feasibility** (M1) | WS126 can carry a second, independently reviewed workstream if A's accepted design needs storage and is ready for one integration. Shared surfaces: schema, store gate and current-format marker; persistence fixtures (`schema-current-golden`). Q3 does not depend on A's representation. **Release lead decision:** WS126 applies the one combined format marker, version set and golden fixtures after both deltas are known; WS132 owns its own DDL, codec, validation and evidence. Neither selects a version alone |
+| **Windows** (M1) | M1 takes technical ownership through WS123 preparation. New evidence: a matching unfinished retry can also escape failure recording. M1 asks for a separate bounded binding obligation, decided at the WS123 checkpoint. Maintainer decision below |
+| **C3** (WS3/WS9) | Synthesis (Codex) and final review (PASS_AFTER_PATCHES, patches applied) exist. Both stay provisional because their briefs were agent-drafted. Awaiting the maintainer's acceptance of framing and synthesis; then the lead routes the obligations |
+| WS3/WS9 measurement | A draft protocol for the matched v0.2.2 comparison gives identical fills and final equity on both builds. It needs maintainer review. Runner ports continue |
+| Private adapter on schema 136 | Needed for private parity and real-data cells. It breaks on the removed `provenance` argument (WS11b E3). Repository authorization is a maintainer decision below |
+
 ## 1. Branch state (fetched 2026-12-28, verified)
 
 | Branch | Tip | What it holds |
 | --- | --- | --- |
 | `release/v0.3.0` | `4168ab82` | Cuts 1–58 closed and integrated; revision 66 |
-| `integration/v0.3.0` | `a6fe82d0` | **Common integration baseline:** release + accepted M1 history (Cuts 59–60) + registered Cuts 61–62 and 66–68 |
+| `integration/v0.3.0` | `192d5511` | **Common integration baseline:** release + accepted M1 history (Cuts 59–60) + registered Cuts 61–62 and 66–68 |
 | `integration/m1-v0.3.0` | `346216d7` | Accepted M1 integration: Cuts 59–60 on the Cut 58 product. **Not yet in release** (release is not its ancestor) |
-| `plan/m1-v0.3.0` | `ca5462f6` | M1 register: Cuts 61–62 registered (open); WS11b coordination |
+| `plan/m1-v0.3.0` | `583be86c` | M1 register: Cuts 61–62 registered (open); WS11b coordination |
 | `plan/m1-cut61`, `plan/m1-cut62` | `f9aa2f1e`, `fc668128` | Accepted cut proposals and reviews |
 | `audit/ws11b-v0.3.0` | `b31d7ce8` | WS11b accepted synthesis, Cut 66–68 drafts, C10 material, WS13 notes |
-| `audit/ws3-ws9-v0.3.0` | `8242680f` | C3 to Stage 6 and focused review; correctness investigations A and B; campaign revision 2; WS13 handoff |
+| `audit/ws3-ws9-v0.3.0` | `b2c4b8a6` | C3 to Stage 6 and focused review; correctness investigations A and B; campaign revision 2; WS13 handoff |
 | `fix/m1-ws122`, `fix/m1-ws124` | reported `8237bf58`, `61ce108a` | **Not published.** Treated as reported only |
 | `fix/ws128-presentation` | `995b85bb` | Cut 66 implemented (Codex); Type 1 close review running; final-round qualification queued |
 
