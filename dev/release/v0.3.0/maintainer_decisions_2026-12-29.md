@@ -27,3 +27,31 @@ push, certification acceptance, freeze or publication is authorized.
 | **C3:** unchanged. Present both briefs; if the final-review brief cannot be recovered, say so and propose the smallest governance-consistent resolution | Awaiting WS3/WS9 | WS3/WS9, then release lead |
 
 **Brief 3 approved** by the maintainer on 2026-12-29: the membership synthesis brief at `57628104` is operative. The synthesis is running in a fresh Codex session; the final review goes to a clean-context Claude.
+
+## Membership design (maintainer, 2026-12-29)
+
+- **Accepted:** the substantive membership design at `a6c3bc83`, MA1–MA4 and
+  the representation.
+- **Authority (MA1):** the order-independent admission rule, including
+  refusal of contradictory declarations outside the run window. Attribution
+  goes to all applicable declarations. Vendor priority is deferred to a
+  separate future decision.
+- **Representation:** a required `member_digest` column on decision pulse
+  headers, SHA-256 over the ordered, length-framed UTF-8 member IDs.
+  - Identity semantics and the single Cut 64 transition are kept.
+  - WS126 owns the combined marker and fixtures. WS132 owns capture,
+    encoding, verification and its independent evidence.
+  - All eight Cut 43 gates apply; no new gate.
+  - Integrated read-side performance and memory evidence is due before
+    format freeze. Material regressions return to the maintainer.
+- **FR3:** LDG-3457 stays in Cut 69 as a bounded interim commit-time
+  comparison.
+  - Prefer an implementation that feeds the final Cut 64 verification path.
+    No extra persistent representation, parallel validation or substantial
+    throwaway machinery; escalate if early protection needs it.
+  - The final product has one coherent commit-time mechanism.
+- **Final review:** its findings and dispositions are accepted. Framing
+  confirmation of the agent-drafted final-review brief is pending; it is
+  reproduced verbatim at
+  `inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_final_review_brief.md`.
+  Stage 9 routing follows that confirmation. B stays separate.
