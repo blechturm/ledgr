@@ -1,13 +1,18 @@
 # WS11b independent challenge brief (Type 2)
 
-**Operative brief, accepted by the maintainer on 2026-12-28 with additions.**
+**Operative brief, accepted by the maintainer on 2026-12-28 with amendments.**
 Drafted by Claude, the WS11b orchestrator, who also wrote the investigation
 briefs and the synthesis. The maintainer accepted this draft as the
-operative Type 2 brief together with the additions in
-[maintainer_dispositions.md](maintainer_dispositions.md), which bind where
-they differ: read that file in full; its "Additional challenge — walk-forward
-navigation", P2 and P3 sections are part of your scope, and you remain free
-to disagree with the maintainer's preliminary dispositions. Role rotation: the synthesis is Claude's and three of the six
+operative Type 2 brief together with the amendments and additions in
+[maintainer_dispositions_2.md](maintainer_dispositions_2.md) (revised,
+governing) and [maintainer_dispositions.md](maintainer_dispositions.md)
+(earlier; superseded where they differ). Those files bind where they differ
+from this text: read `maintainer_dispositions_2.md` in full. Its P1–P5, C10,
+the five additional challenges, the required review output and the
+explicit deferrals are part of your scope. You remain free to disagree with
+the synthesis and with the maintainer's preliminary dispositions.
+Store substantial P5 executable evidence under `dev/audit/ws11b/challenge/`
+and keep `challenge_review.md` as its concise index. Role rotation: the synthesis is Claude's and three of the six
 investigations were Codex's; the challenger should be an independent Codex
 CLI session with no WS11b context (or a clean-context Claude agent if the
 maintainer prefers), reading this brief and the maintainer's WS11b brief
