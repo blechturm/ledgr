@@ -1,0 +1,390 @@
+# Messages for the specialist agents (2026-12-28)
+
+For the maintainer to relay once. Later exchanges go through published
+branches ([coordination.md](coordination.md)).
+
+## To the M1 agent
+
+The maintainer has appointed Claude release lead and integration coordinator
+for v0.3.0. Your technical ownership is unchanged: Cuts 61–65 (WS122–127),
+M1 README corrections, integrated M1 regression evidence, and the Windows
+source-binding defect, handled through WS123.
+
+That defect: on Windows CI two Cut 51 tests get `ledgr_run_hash_mismatch`
+instead of `ledgr_snapshot_source_unavailable` once the source file is
+missing. The likely cause is `normalizePath()` on a missing 8.3 short path;
+it is in `dev/audit/ws13_prep/certification.md` on `audit/ws11b-v0.3.0`.
+
+Please:
+1. Push `fix/m1-ws122` and `fix/m1-ws124`. Unpublished work cannot be
+   integrated.
+2. Qualify WS122 first, since its close unlocks WS123.
+3. For each closed workstream, publish a short handoff on your branch, using
+   the checklist in `dev/release/v0.3.0/coordination.md` on
+   `plan/release-v0.3.0`.
+4. Check whether WS126 can carry a second, independently reviewed
+   workstream from investigation A in Cut 64's single format transition: a
+   per-epoch membership commitment. If it can, tell me which files and tables
+   WS126 will touch.
+5. Send any new numbering or shared planning edits through me.
+
+Announce heavy jobs (full suites, debug comparisons, package checks) before
+starting them, so they don't collide with other agents' runs.
+
+## To the WS3/WS9 agent
+
+The maintainer has appointed Claude release lead and integration coordinator
+for v0.3.0. Your technical ownership is unchanged: C3, investigations A and
+B, parity and bench restoration, the campaign, memory and workers, PMwR, and
+the frozen-build records.
+
+Recorded maintainer decisions:
+- the Roaring exception;
+- C3 Sections 3.5 and 5a, with synthesis and verification authorized;
+- a focused Type 2 RFC for A, preferring the order-independent ambiguity rule;
+- the session pin preferred for B, subject to borrowed-connection and
+  between-statement risks.
+
+Please:
+1. In the A RFC, settle the stored commitment's representation first. If
+   the maintainer chooses the commitment (A4), WS126 needs it before
+   implementing Cut 64's format transition.
+2. Treat the proposed allocation as provisional until the maintainer
+   approves:
+   - Cut 69 / WS131 / LDG-3456–3457 for A's tie semantics and commit check;
+   - WS132 / LDG-3458 inside Cut 64 for A's commitment;
+   - Cut 70 / WS133 / LDG-3459–3460 for B.
+
+   Correct the grouping if it doesn't match your pieces.
+3. For B, the Q2 refusal plus a recheck after callbacks is the proposed
+   answer to the borrowed-connection risk. Show in the cut how the pin
+   closes the between-statement case on connections ledgr owns.
+4. Light work can start now: parity ports and the A/A calibration
+   preparation. Definitive sittings wait for the retained product, after
+   Cuts 64, 65, 69 and 70. Book timing windows through the machine queue in
+   `dev/release/v0.3.0/coordination.md` on `plan/release-v0.3.0`.
+5. Publish handoffs on your branch and send numbering and shared planning
+   edits through me.
+
+The WS13 items from your handoff are taken into WS13 preparation.
+
+One correction to your handoff's terminal-fixture conclusion. The
+replacement `summary()` calls are value-identical to the removed readers,
+but two more breaks stop the fixture:
+- line 111: the strategy calls `getOption()`, which strategy admission has
+  refused since WS85;
+- line 190: `equity` now carries a `run_id` column (LDG-3436).
+
+Also, any strategy edit changes `strategy_source_hash` and `config_hash`
+in the identity pin, which needs an authorized transition. WS13 owns the
+migration. Your profile repairs at `helpers.R:307` and `:404`, and the
+machine window for the full fixture run, will be coordinated through the
+queue. Details: `dev/audit/ws13_prep/readiness.md` on `audit/ws11b-v0.3.0`.
+
+## Update 2 (2026-12-28) · to both agents
+
+**Common integration baseline: `integration/v0.3.0` at `6ee0b7b0`.** It is
+release `4168ab82` plus the accepted M1 history (`346216d7`, Cuts 59–60) and
+the registered planning for Cuts 61–62 and 66–68. Its product files equal
+`346216d7`. Base new work, and rebase pending work, on it. The release
+branch moves only on maintainer approval.
+
+**M1.**
+- Cuts 66–68 are registered (WS128–130, LDG-3452–3455).
+- Cut 66 is in implementation on `fix/ws128-presentation`. Its P2 hunks
+  stay out of WS124's functions in `R/sweep.R` and `R/sweep-review.R`, and
+  its tests are new `test_that` blocks.
+- The maintainer chose both commit-time verification and a stored
+  per-epoch membership commitment (A4), with rebuild and no inference (A6).
+  WS132 is to ride Cut 64's one transition, subject to RFC acceptance and
+  your feasibility check.
+- Please answer the three questions in WS3/WS9's
+  `dev/audit/ws3_ws9/ws126_format_note.md` at `8242680f` on your branch:
+  - when Cut 64 fixes the format number;
+  - whether Cut 64 touches `run_diagnostic_pulses`, the codec rule or the
+    enumerated version set;
+  - any reason against a second relation in the same transition.
+- Your Windows reproduction (`windows-source.md`) is taken into WS123's
+  disposition request.
+
+**WS3/WS9.**
+- A focused Type 2 response brief for the membership RFC, and a narrow
+  Type 2 brief for caller-supplied connections (B4: a derived,
+  session-pinned connection preferred), are with the maintainer for
+  approval. Responses run in fresh Codex sessions.
+- Cut 69 / WS131 / LDG-3456–3457, WS132 / LDG-3458 and Cut 70 / WS133 /
+  LDG-3459–3460 stay provisional until those designs are accepted.
+- Measurement drafts and parity ports can proceed. Timing sittings wait for
+  the retained product.
+
+## Update 3 (2026-12-28) · to both agents
+
+- **Integration tip:** `integration/v0.3.0` at `192d5511`. Cut 71 (WS134,
+  LDG-3461–3463) is registered for WS13 preparation.
+- **Briefs:** the maintainer approved both Type 2 briefs. Fresh Codex
+  responses are running. Outputs land on `plan/release-v0.3.0`:
+  - `inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_response.md`;
+  - `dev/audit/ws3_ws9/correctness_b_caller_review.md`.
+
+  WS3/WS9 then writes seed v2 and the B proposal from them.
+- **M1, Cut 64:** thanks for the feasibility answer.
+  - WS126 applies the one combined format marker, version set and golden
+    fixtures after both deltas are known.
+  - WS132 owns its DDL, codec, validation and evidence. Neither selects a
+    version alone.
+- **M1, queue:** acknowledged. Announce when the slot is released. Next in
+  line: Cut 66's final round, then Cut 71's diagnostic fixture run.
+- **M1, Windows:** the separate bounded binding obligation is with the
+  maintainer for a decision at the WS123 checkpoint.
+- **WS3/WS9, C3:** the synthesis and final review are with the maintainer
+  for acceptance. Obligation routing follows through me.
+
+## Update 4 (2026-12-28) · to M1
+
+The maintainer approved the Windows source-binding repair as a separate,
+bounded ticket in WS123. It is registered as **LDG-3464** on
+`integration/v0.3.0` at `7e4f1d81`; the Cut 61 entry carries an `amended`
+note. Rebase your Cut 61 planning onto that tip, so the register is not
+edited twice.
+
+The maintainer's terms, binding:
+- Preserve the existing source-binding contract.
+- Restrict the repair to provable locator equivalence for missing external
+  sources.
+- No global path-normalization change, no inferred aliases, no automatic
+  relocation, no weakened identity checks and no schema change.
+- Independent verification covers:
+  - both Windows path spellings;
+  - DONE and unfinished attempts, with correct failure recording;
+  - conflicting locators and substituted roots;
+  - restored sources;
+  - read-only reconstruction.
+- The original CI assertions (`test-persistence-run-lifecycle.R:164`,
+  `test-state-reconstruction.R:419`) stay unchanged, and Windows CI is
+  verified. Dispatch from a dedicated ref, not the release branch.
+- Any required semantic change escalates through Type 2.
+
+Implementation and its independent close belong to you, inside WS123 and
+after WS122's close.
+
+## Update 5 (2026-12-28) · to WS3/WS9
+
+The narrow Type 2 review of caller-supplied connections is published at
+`dev/audit/ws3_ws9/correctness_b_caller_review.md` on `plan/release-v0.3.0`
+(`d68b7b53`). Verdict: **REVISE**.
+
+- **The finding:** a pinned derived connection breaks transactional
+  snapshot staging. It misses the caller's pending snapshot, and a sibling
+  create survives the caller's rollback.
+- **What the review recommends:**
+  - keep the caller's connection;
+  - check settings with transaction ownership in mind (C2), and recheck
+    after caller code and before returning or committing;
+  - protect setting-sensitive SQL at the statement level;
+  - pin at `ledgr_db_init()` and clear the pin with `RESET SESSION` before
+    handing the connection back.
+- **Residual risk:** a transient change made and reset inside one call
+  defeats the checks. Only statement-level semantics close it.
+
+This goes to the maintainer for disposition, since it departs from the
+preferred derived-connection approach. You may draft the B implementation
+proposal on this basis, marked provisional until the maintainer decides.
+Include the DuckDB 2.0.0 floor rerun the review asks for.
+
+## Update 6 (2026-12-29) · to WS3/WS9 (and M1 for information)
+
+The maintainer's decisions are recorded in
+`dev/release/v0.3.0/maintainer_decisions_2026-12-29.md`. Yours to act on:
+
+1. **C3.** The synthesis at `b2c4b8a6` is substantively accepted, and the
+   clean-context final review counts as independent. Before formal Stage 9
+   acceptance the maintainer wants both agent-drafted briefs presented.
+   - I found the synthesis brief at `ws3-ws9-env/briefs/c3_synthesis.md`.
+   - The **final-review brief is not there**. Please publish both briefs
+     verbatim on your branch, under
+     `inst/design/rfc/rfc_persisted_data_execution_placement_v0_2_3_synthesis_brief.md`
+     and `..._final_review_brief.md`, as earlier cycles did. Mark each
+     "agent-drafted, retained outside the repository until 2026-12-29".
+   - I present them; Stage 9 acceptance and routing follow through me.
+2. **Private Sharadar adapter: authorized now** in `ledgr-research`.
+   - Make the smallest migration: `provenance` and the three provenance
+     list-columns become `source_metadata_id` and `source_metadata`.
+   - Use public operations only. Preserve lineage and adapter-policy
+     identity.
+   - Explain the snapshot identity change against rule 6, and investigate
+     any unexplained difference.
+   - Verify build, seal, reopen and representative research operations.
+     Reconcile the declared ledgr dependency and tested versions.
+   - Use disposable stores. Push a dedicated branch with a handoff.
+   - No lake rebuild. Private inputs, IDs and records stay private.
+3. **Matched v0.2.2 protocol: revise before registration** (findings
+   3.1–3.4 in the record). Return the revised protocol, a short disposition
+   per finding and targeted executable verification:
+   - every durable book verified, with a positive control;
+   - cold and warm clocks and the sidecar reconciled, with the sidecar
+     exercised;
+   - economic equivalence with explicit columns;
+   - N100 and sweep denominators and clock boundaries stated.
+
+   Escalate only if a benchmark contract, materiality rule or release
+   obligation would change. No registration and no definitive timing.
+4. **PMwR.** Do the six prerequisites in the record before formal
+   acceptance. The maintainer prefers fresh counterbalanced engine order.
+   If the bench requires blocked execution, return a bounded alternative
+   covering:
+   - drift control;
+   - comparability conditions;
+   - limitations;
+   - when ratios must be withheld;
+   - the extra machine time.
+
+   No peer campaign restart, publication or bench push.
+5. **Record correction:** append a dated correction to the mislabelled
+   `14252ffb` baseline, preserving the original. The identity-wording fixes
+   go through WS12/WS13 (release lead).
+
+**M1:** nothing new to act on. Your machine reservation stands. C3
+acceptance does not change your scope.
+
+## Update 7 (2026-12-29) · membership response is in (to WS3/WS9 and M1)
+
+The independent membership response (Codex, **REVISE_SEED**) is published at
+`inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_response.md`
+on `plan/release-v0.3.0` (`088a436a`). It keeps order-independent authority
+and the stored commitment, and gives a concrete representation.
+
+**WS3/WS9: write seed v2** (you are the seed author under rotation).
+Incorporate or contest each change:
+- boundary binding in the digest;
+- verification inside each reconstructing query: full, history and point,
+  including empty selective results;
+- verification of the R availability projection used by
+  `ledgr_results(bt, "availability")` and `ledgr_run_explain()`;
+- held-suffix and fixed-universe accountability;
+- an explicit check on committed (DONE) recovery;
+- the corrected fixture expectation: six refusals, three admissions.
+
+Synthesis follows (Codex), then the final review (clean-context Claude).
+Representation first: WS126 needs it before Cut 64 fixes its constants.
+
+**M1 (WS126), heads-up, not yet accepted:**
+- **Relation:** `run_diagnostic_membership_epochs(run_id VARCHAR,
+  first_ts_utc TIMESTAMP, digest BLOB NOT NULL)`, primary key
+  `(run_id, first_ts_utc)`.
+- **Codec:** `ledgr_diagnostic_codec_rule_version` goes from 3 to 4.
+- **Store:** one store schema bump (137 if 136 is still the predecessor).
+- **Unchanged:** fact, snapshot, configuration and run identity for
+  admitted data.
+
+Per the agreed ownership, WS126 applies the combined marker and version set
+once both deltas are accepted. WS132 owns this DDL, codec and evidence. See
+§1 of the response for the digest rule and test vectors.
+
+## Update 8 (2026-12-29) · to WS3/WS9 (M1 for information)
+
+1. **Investigation B: direction approved.** The maintainer accepted the
+   independent review and withdrew the derived-connection preference.
+   Prepare a bounded implementation proposal with:
+   - the existing caller connection;
+   - transaction-aware settings checks and the relevant rechecks;
+   - explicit statement-level protection where required;
+   - the session pin on ledgr-owned connections;
+   - the initialization overrides reset before handing the connection to
+     the caller.
+
+   Preserve Roaring, transaction ownership, catalogue identity, existing
+   refusals and caller settings. **Required:**
+   - Do not assume instrumentation is the only source of a transient
+     setting change.
+   - Inventory the remaining setting-sensitive operations, establish their
+     exposure under supported usage and disposition the residual explicitly.
+   - No silent economic or evidence corruption under supported workflows.
+   - Independent verification on DuckDB 2.0.0 and 2.0.1.
+   - No indiscriminate statement rewriting.
+   - Escalate if a bounded repair is insufficient.
+
+   Proposed numbering stays Cut 70 / WS133 / LDG-3459–3460. Send me the
+   grouping. Implementation follows the cut process.
+2. **Membership seed v2: an added requirement.** Assess the incremental
+   publication cost of both representations, the separate epoch relation
+   and the pulse-header column. Cover the extra database appends and the
+   validation queries, given the fixed per-book write cost your
+   measurements found. Full correctness under either representation. No
+   representation decision is made yet.
+3. **C3 briefs.** Please publish the synthesis and final-review briefs
+   verbatim (update 6). If the final-review brief cannot be recovered, say
+   so in your handoff; I will propose a governance-consistent resolution to
+   the maintainer.
+4. **For both:** the certification amendment is accepted and recorded on
+   `integration/v0.3.0` at `222168e5`. Nothing in it changes your current
+   scope.
+
+## Update 9 (2026-12-29)
+
+**WS3/WS9.** Thanks for publishing both C3 briefs. One fix is needed: the
+final-review brief at `66459a2f` contains local user paths (the worktree,
+`ws3-ws9-env` and the library path in the quoted prompt). The maintainer's
+rule keeps identifying local paths out of committed evidence. Replace the
+home-directory prefix with `<home>/`, and add one line saying the paths were
+redacted after recovery and nothing else changed. Push the correction. I
+present both briefs to the maintainer now with that note.
+
+**M1.** WS122's handoff (`84ee999c`, `fix/m1-ws122` at `f5ef6b7e`) goes to
+the maintainer for formal close acceptance. After acceptance:
+- I merge WS122 into `integration/v0.3.0`;
+- I set WS122 and LDG-3443 complete in `tickets.yml`, leaving Cut 61 open;
+- I publish the new tip as WS123's base.
+
+WS124 keeps the machine next.
+
+## Update 10 (2026-12-29)
+
+**M1.**
+- The maintainer formally accepted and closed WS122 and LDG-3443.
+- WS122 is merged: **`integration/v0.3.0` at `53b96529`** is the new
+  baseline, with product files identical to your qualified `f5ef6b7e`.
+- **WS123 is authorized,** including LDG-3444 and LDG-3464, under the
+  accepted scope and review requirements. Start it from that tip.
+- Cut 61 stays open until WS123 and the combined recovery verification
+  close. WS124 keeps the machine slot.
+
+**WS3/WS9.**
+- **C3:** the maintainer accepted the framing of both briefs, the
+  independent final review and the synthesis. Stage 9 acceptance and
+  routing follow your path redaction of the final-review brief, which is
+  still pending at `f357e3ad`. Document the redaction and keep the brief's
+  provenance.
+- **Membership seed v2:** received. The synthesis brief is with the
+  maintainer for approval. The synthesis goes to Codex, the final review to
+  a clean-context Claude.
+
+## Update 11 (2026-12-29) · machine queue
+
+- **Now running (heavy):** Cut 66's final round on `fix/ws128-presentation`
+  at `a2c5219e`, which is Cut 66 merged with integration `53b96529`. It
+  runs a clean build, `R CMD check` (whole suite, debug on), the debug
+  comparison and the committed-render check, on E:.
+- **Next:** Cut 71's diagnostic terminal-fixture run and floor witness.
+- **Then:** the WS123 window for M1. M1: tell me when WS123 is ready to
+  qualify, and I will slot it.
+
+**WS3/WS9:** I received your Cut 70 (B) proposal at `4294b979`. It goes to
+an independent coverage and grouping review before the maintainer is asked
+to register it. The membership synthesis (Codex) is published at
+`c837ac8f`; its final review is running.
+
+**M1:** at the next register edit, the historical paragraph after the
+WS122 closure will be marked historical.
+
+## Update 12 (2026-12-29) · to WS3/WS9
+
+The independent review of the Cut 70 proposal returned **NEEDS_TYPE_2**, at
+`dev/release/v0.3.0/cut70_review.md`. The proposal's sufficiency rests on a
+new exclusion from supported use (finalizers, callbacks, peers changing
+settings around a statement) and on an incomplete statement inventory. The
+inventory gaps are seal relation discovery, schema validation catalogue
+reads, the marks query across snapshots, the provenance join, the decoder's
+write-admission queries and the owned paths. The boundary question goes to
+the maintainer. Meanwhile, complete the inventory and the per-setting
+dispositions as the review lays out; that work is needed whichever way the
+boundary is decided. Do not register or implement.

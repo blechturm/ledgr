@@ -1,0 +1,81 @@
+# Maintainer decisions recorded by the release lead (2026-12-29)
+
+Summary of the maintainer's message "Message to the release coordinator"
+(received 2026-12-28 late). The maintainer's own text is the authority; this
+record routes it. Scope freeze, governance and the division of
+responsibilities are unchanged. No product scope, release-branch merge or
+push, certification acceptance, freeze or publication is authorized.
+
+| # | Decision | Status | Receiver |
+| --- | --- | --- | --- |
+| 1 | **C3:** accept the architectural direction, the six review-finding dispositions and the revised synthesis at `b2c4b8a6` as substantively acceptable. The clean-context Claude final review counts as an independent invocation. **Before formal Stage 9 acceptance**, the original agent-drafted synthesis and final-review briefs must be presented, with a framing confirmation. Preserved: <ul><li>one economic path and the canonical R reference;</li><li>all four placement questions applied together;</li><li>no migration authorized by C3;</li><li>the proof-reuse restrictions;</li><li>the Roaring sole exception;</li><li>A and B as separate pre-freeze blockers;</li><li>the WS3/WS9a referrals, including the drawdown and total-return parity review.</li></ul> | Synthesis brief obtained (outside the repository). Final-review brief requested from WS3/WS9 | Release lead (routing after confirmation); WS3/WS9 (briefs) |
+| 2 | **Private Sharadar adapter:** port immediately in `ledgr-research`. <ul><li>Public operations only.</li><li>Replace `provenance` and the three provenance list-columns with `source_metadata_id` and `source_metadata`.</li><li>Preserve lineage and adapter-policy identity.</li><li>Explain the snapshot identity change against rule 6.</li><li>Verify build, seal, reopen and research operations.</li><li>Reconcile the declared ledgr dependency and tested versions.</li><li>Private material stays private.</li><li>Disposable stores only.</li><li>Push a dedicated branch with a handoff.</li></ul> No lake rebuild. Revalidate after Cut 64 and the A and B changes | Authorized | WS3/WS9 |
+| 3 | **WS3 matched v0.2.2 protocol:** direction accepted. Focused revision before registration on four findings: <ul><li>3.1 every durable book verified;</li><li>3.2 cold and warm clocks, matrix and sidecar reconciled, with the sidecar exercised;</li><li>3.3 economic equivalence strengthened (explicit columns, no silent `intersect()`, candidate-level sweep qualification);</li><li>3.4 N100 denominator and clock boundaries stated.</li></ul> Return the revised protocol with dispositions and targeted executable verification. No RFC. Do not register the draft or start definitive timing | Returned for revision | WS3/WS9 |
+| 4 | **Certification amendment:** direction and gate structure accepted, subject to three corrections: <ul><li>4.1 terminal fixture and G9 reconciled with Cut 71 and LDG-3463, defining what runs locally and what G9 and G10 verify and bind;</li><li>4.2 G11 wording allows hard dependencies, testthat and the tooling closure, refuses unrelated optional packages, and verifies the visible environment;</li><li>4.3 tooling clauses reference the registered Cut 71 and LDG-3464.</li></ul> Then return for final acceptance. Tooling preparation may continue | Correction in progress | Release lead |
+| 5 | **Semantic lint:** retirement confirmed (`464ea74f` justified); record it in the amendment and the gate census. Formatting lint stays blocking. Plan one bounded mechanical cleanup cut after the overlapping M1, WS11b and correctness changes integrate: recount, resolve the full inventory, no suppression or relaxation, whole suite and debug comparison. Semantic analysis goes to v0.3.1 | Recorded | Release lead |
+| 6 | **PMwR amendment:** direction accepted (1.3-1 pin, reference container, four workloads, five fresh processes, cold and warm, Linux memory separate, regenerated inputs with hashes). Before formal acceptance: <ul><li>verify the bench revision, lock, adapter and qualification records;</li><li>rerun untimed qualification on the integrated product;</li><li>confirm native trade and balance agreement;</li><li>verify the retained product runs and seals in the image;</li><li>apply the invalidation rules;</li><li>reproducible evidence at a named commit.</li></ul> **Counterbalanced order is not yet replaced:** prefer fresh counterbalanced measurements; otherwise return a bounded blocked-execution alternative with drift control. No peer campaign restart, publication or bench push | Prerequisites and timing-order alternative due | WS3/WS9 |
+| 7 | **Record corrections:** <ul><li>a dated correction to the mislabelled `14252ffb` baseline, preserving the original;</li><li>the walk-forward session identity wording and stale identity-version references, through WS12/WS13 consistency work.</li></ul> No identity, hashing or execution change | Authorized | WS3 (record), release lead (WS12/WS13) |
+| 8 | **Next checkpoint report:** decisions implemented, remaining decisions, integration state and queue, critical-path changes, new blockers | Standing | Release lead |
+
+## Second set (2026-12-29, after checkpoint 4)
+
+| Decision | Status | Receiver |
+| --- | --- | --- |
+| **Investigation B:** accept the independent Type 2 response; withdraw the derived-connection preference for caller-supplied connections. Prepare a bounded proposal: <ul><li>keep the existing caller connection;</li><li>transaction-aware settings checks with relevant rechecks;</li><li>explicit statement-level protection where required;</li><li>session pinning for ledgr-owned connections;</li><li>initialization overrides reset before the ownership handover.</li></ul> Preserve Roaring, transaction ownership, catalogue identity, refusal semantics and caller settings. Do not assume instrumentation is the only source of transient changes: inventory setting-sensitive operations, establish their exposure under supported usage and disposition the residual. No silent economic or evidence corruption under supported workflows. Verify independently on DuckDB 2.0.0 and 2.0.1. No indiscriminate rewriting. Escalate if a bounded repair is insufficient | Direction approved; proposal preparation; implementation via the cut process | WS3/WS9 |
+| **Certification amendment:** accepted at `91a79df3`. Evidence commit accepted as transport; G10 authoritative. Conditions: <ul><li>exact SHA binding;</li><li>parent and restricted-diff verification;</li><li>sensitive-output screening before any public push;</li><li>defined retention;</li><li>local provenance kept distinct from G9 checks;</li><li>LDG-3463 accepted separately.</li></ul> | Recorded on `integration/v0.3.0` `222168e5` (`rfc_release_candidate_ci_evidence_v0_3_0_maintainer_decisions.md`); synthesis header, `decisions.md` and pipeline updated | Release lead (T7 tooling cut) |
+| **Membership:** seed v2 must assess the incremental publication cost of the epoch relation and of the pulse-header column, including extra appends and validation queries, given the fixed per-book write cost. Full correctness under either representation. No representation decision yet | Routed | WS3/WS9 |
+| **C3:** unchanged. Present both briefs; if the final-review brief cannot be recovered, say so and propose the smallest governance-consistent resolution | Awaiting WS3/WS9 | WS3/WS9, then release lead |
+
+**Brief 3 approved** by the maintainer on 2026-12-29: the membership synthesis brief at `57628104` is operative. The synthesis is running in a fresh Codex session; the final review goes to a clean-context Claude.
+
+## Membership design (maintainer, 2026-12-29)
+
+- **Accepted:** the substantive membership design at `a6c3bc83`, MA1–MA4 and
+  the representation.
+- **Authority (MA1):** the order-independent admission rule, including
+  refusal of contradictory declarations outside the run window. Attribution
+  goes to all applicable declarations. Vendor priority is deferred to a
+  separate future decision.
+- **Representation:** a required `member_digest` column on decision pulse
+  headers, SHA-256 over the ordered, length-framed UTF-8 member IDs.
+  - Identity semantics and the single Cut 64 transition are kept.
+  - WS126 owns the combined marker and fixtures. WS132 owns capture,
+    encoding, verification and its independent evidence.
+  - All eight Cut 43 gates apply; no new gate.
+  - Integrated read-side performance and memory evidence is due before
+    format freeze. Material regressions return to the maintainer.
+- **FR3:** LDG-3457 stays in Cut 69 as a bounded interim commit-time
+  comparison.
+  - Prefer an implementation that feeds the final Cut 64 verification path.
+    No extra persistent representation, parallel validation or substantial
+    throwaway machinery; escalate if early protection needs it.
+  - The final product has one coherent commit-time mechanism.
+- **Final review:** its findings and dispositions are accepted. Framing
+  confirmation of the agent-drafted final-review brief is pending; it is
+  reproduced verbatim at
+  `inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_final_review_brief.md`.
+  Stage 9 routing follows that confirmation. B stays separate.
+
+### Amendment (maintainer, 2026-12-29): FR3 reversed; LDG-3457 withdrawn
+
+The FR3 decision above ("retain LDG-3457 in Cut 69 as an interim check") is
+**superseded** and kept here for history. No release ships between Cuts 69
+and 64, and WS132 already requires commit-time verification, so a separate
+temporary mechanism adds work without improving the shipped product.
+
+- **Cut 69** keeps MA1: deterministic membership authority, admission and
+  attribution.
+- **Cut 64 / WS132** owns MA2–MA4 in full, including the mandatory
+  commit-time comparison against the actual strategy inputs.
+- The equal-width substitution reproduction and its positive control are
+  WS132 acceptance evidence.
+- **Interim limitation:** development builds before Cut 64 must not be used
+  to establish authoritative membership-correspondence evidence.
+- **Allocation:** Cut 69 / WS131 / LDG-3456 (MA1); LDG-3457 withdrawn and
+  never registered; WS132 / LDG-3458 in Cut 64 (MA2–MA4).
+- This changes sequencing only. Correctness requirements, performance gates
+  and pre-freeze obligations are unchanged. The cut-review process applies to
+  the revised allocation. No further RFC cycle. B stays separate.
+
+**Framing confirmed:** the maintainer confirmed the final-review brief and
+accepted the review and the patched synthesis. Stage 9 is complete.

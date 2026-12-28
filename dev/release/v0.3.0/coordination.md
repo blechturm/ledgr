@@ -1,0 +1,90 @@
+# v0.3.0 coordination protocol
+
+Role: handoff for the M1 and WS3/WS9 agents from the release lead (Claude),
+2026-12-28. Status: [README.md](README.md). Governance, review rules,
+maintainer authority and the scope freeze are unchanged. This adds no
+approval step and no register.
+
+## Roles
+
+| Who | Owns |
+| --- | --- |
+| Release lead | Release coordination, integration branch and candidates, numbering, shared planning edits, WS11b Cuts 66–68, C10 recording, WS12, WS13, freeze coordination, machine queue, maintainer reporting |
+| M1 agent | Cuts 61–65 (WS122–127) implementation, reviews and qualification; M1 README corrections; integrated M1 regression evidence; the Windows source-binding defect through WS123 |
+| WS3/WS9 agent | C3 completion; correctness A (membership precedence) and B (shared DuckDB settings) through Type 2 and their repair proposals; parity and bench restoration; the performance and resource campaign; PMwR reconciliation; frozen-build records |
+| Maintainer | Scope, semantics, API, RFC and cut acceptance, release-branch merges and pushes, freeze, certification, publication |
+
+## How we exchange work
+
+1. Each agent publishes to its own branch. Nothing local or uncommitted
+   counts until it is pushed.
+2. When a cut, workstream or decision package is ready for integration or
+   for the maintainer, publish a short handoff on your branch, for example
+   `dev/audit/m1/handoff-<cut>.md`, and say so in your report to the
+   maintainer. It needs:
+   - the published tip and its base;
+   - the accepted proposal and review records;
+   - the qualification outcome;
+   - product and identity changes;
+   - files touched;
+   - deviations;
+   - remaining revalidation;
+   - open maintainer decisions.
+
+   Link existing records rather than restating them.
+3. The release lead fetches, inspects and integrates. The lead never edits
+   another agent's branch or worktree.
+4. Numbering: send proposed scope and grouping to the release lead before
+   reserving. The lead checks collisions and registers through
+   `tickets.yml` after maintainer approval. There is no second register.
+5. Shared planning files (`tickets.yml`, macro plan, roadmap, `decisions.md`,
+   RFC pipeline, contracts index): propose hunks on your branch. The lead
+   serializes them onto one planning base.
+
+## Integration line
+
+The integration line is a dedicated branch, `integration/v0.3.0`, started
+from `release/v0.3.0`. Each closed and qualified cut merges into it in
+dependency order, the lead resolves conflicts semantically, and the
+smallest sufficient integrated check runs. The release branch moves only on
+maintainer authorization. New specialist work bases on the latest
+integration tip once it is published. Proposed order:
+
+1. `integration/m1-v0.3.0` (Cuts 59–60, accepted).
+2. Cut 61 WS122, then Cut 62 (WS124). Each lands as it closes.
+3. Cut 66 (independent).
+4. WS123 (closing Cut 61); Cut 63.
+5. Cut 67 (after 62) and Cut 68 (after 61), each reviewed separately.
+6. Correctness A and B repairs, Cut 64 (one format transition), Cut 65.
+7. Integrated revalidation, then the candidate for the definitive campaign.
+
+## Shared files
+
+| File or surface | Owners, in landing order | Rule |
+| --- | --- | --- |
+| `R/walk-forward.R` | WS122 → WS123 → Cut 68 | Cut 68 changes result assembly only; the session writer stays with M1 |
+| `R/walk-forward-inspection.R` | Cut 62 (single-test row) → Cut 68 (reopened view, prefix check) | Hunk-level reconciliation |
+| `R/run-store.R`, `R/derived-state.R` | WS123 (and the Windows source binding) | WS11b does not touch these |
+| `R/promotion-context.R` | Cut 62 (compact projection) → Cut 67 (by-ID lookup) | Keep the compact audit equal |
+| `R/sweep.R`, `R/sweep-review.R` | Cut 62 (admission) and Cut 66 (print call sites) | Cut 66 rebases onto Cut 62 if 62 lands first |
+| SQL retrieval surfaces | Correctness B | Coordinate before broad statement rewrites |
+| Stored format | WS126 (with A if needed) | One transition |
+| Lifecycle, promotion, candidate, selection and persistence topic tests | All of the above | Hunk-level; never weaken another cut's witness |
+| Contracts, help, NEWS, planning indexes | Each cut owns its own; the lead serializes | — |
+
+## Machine queue
+
+There is one heavy job at a time on the shared host. Heavy jobs are:
+- whole-suite runs, debug comparisons and package checks;
+- large real-data workloads;
+- timing-harness windows and H1 memory runs;
+- large worker experiments.
+
+Announce a heavy job on your branch handoff, or to the maintainer, before
+starting it. Timing and memory windows need the host otherwise idle, High
+performance on and Balanced restored afterwards. Light work runs any time.
+Temporary stores and suite temp go on `E:`.
+
+Queue order: M1 closing qualifications (WS122 first) → WS11b Cut 66 →
+integrated checks → campaign sittings. Campaign sittings start only on the
+retained product, after Cut 64.
