@@ -375,3 +375,16 @@ to register it. The membership synthesis (Codex) is published at
 
 **M1:** at the next register edit, the historical paragraph after the
 WS122 closure will be marked historical.
+
+## Update 12 (2026-12-29) · to WS3/WS9
+
+The independent review of the Cut 70 proposal returned **NEEDS_TYPE_2**, at
+`dev/release/v0.3.0/cut70_review.md`. The proposal's sufficiency rests on a
+new exclusion from supported use (finalizers, callbacks, peers changing
+settings around a statement) and on an incomplete statement inventory. The
+inventory gaps are seal relation discovery, schema validation catalogue
+reads, the marks query across snapshots, the provenance join, the decoder's
+write-admission queries and the owned paths. The boundary question goes to
+the maintainer. Meanwhile, complete the inventory and the per-setting
+dispositions as the review lays out; that work is needed whichever way the
+boundary is decided. Do not register or implement.
