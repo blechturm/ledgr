@@ -1,0 +1,69 @@
+# Messages for the specialist agents (2026-12-28)
+
+For the maintainer to relay once. Later exchanges go through published
+branches ([coordination.md](coordination.md)).
+
+## To the M1 agent
+
+The maintainer has appointed Claude release lead and integration coordinator
+for v0.3.0. Your technical ownership is unchanged: Cuts 61–65 (WS122–127),
+M1 README corrections, integrated M1 regression evidence, and the Windows
+source-binding defect, handled through WS123.
+
+That defect: on Windows CI two Cut 51 tests get `ledgr_run_hash_mismatch`
+instead of `ledgr_snapshot_source_unavailable` once the source file is
+missing. The likely cause is `normalizePath()` on a missing 8.3 short path;
+it is in `dev/audit/ws13_prep/certification.md` on `audit/ws11b-v0.3.0`.
+
+Please:
+1. Push `fix/m1-ws122` and `fix/m1-ws124`. Unpublished work cannot be
+   integrated.
+2. Qualify WS122 first, since its close unlocks WS123.
+3. For each closed workstream, publish a short handoff on your branch, using
+   the checklist in `dev/release/v0.3.0/coordination.md` on
+   `plan/release-v0.3.0`.
+4. Check whether WS126 can carry a second, independently reviewed
+   workstream from investigation A in Cut 64's single format transition: a
+   per-epoch membership commitment. If it can, tell me which files and tables
+   WS126 will touch.
+5. Send any new numbering or shared planning edits through me.
+
+Announce heavy jobs (full suites, debug comparisons, package checks) before
+starting them, so they don't collide with other agents' runs.
+
+## To the WS3/WS9 agent
+
+The maintainer has appointed Claude release lead and integration coordinator
+for v0.3.0. Your technical ownership is unchanged: C3, investigations A and
+B, parity and bench restoration, the campaign, memory and workers, PMwR, and
+the frozen-build records.
+
+Recorded maintainer decisions:
+- the Roaring exception;
+- C3 Sections 3.5 and 5a, with synthesis and verification authorized;
+- a focused Type 2 RFC for A, preferring the order-independent ambiguity rule;
+- the session pin preferred for B, subject to borrowed-connection and
+  between-statement risks.
+
+Please:
+1. In the A RFC, settle the stored commitment's representation first. If
+   the maintainer chooses the commitment (A4), WS126 needs it before
+   implementing Cut 64's format transition.
+2. Treat the proposed allocation as provisional until the maintainer
+   approves:
+   - Cut 69 / WS131 / LDG-3456–3457 for A's tie semantics and commit check;
+   - WS132 / LDG-3458 inside Cut 64 for A's commitment;
+   - Cut 70 / WS133 / LDG-3459–3460 for B.
+
+   Correct the grouping if it doesn't match your pieces.
+3. For B, the Q2 refusal plus a recheck after callbacks is the proposed
+   answer to the borrowed-connection risk. Show in the cut how the pin
+   closes the between-statement case on connections ledgr owns.
+4. Light work can start now: parity ports and the A/A calibration
+   preparation. Definitive sittings wait for the retained product, after
+   Cuts 64, 65, 69 and 70. Book timing windows through the machine queue in
+   `dev/release/v0.3.0/coordination.md` on `plan/release-v0.3.0`.
+5. Publish handoffs on your branch and send numbering and shared planning
+   edits through me.
+
+The WS13 items from your handoff are taken into WS13 preparation.

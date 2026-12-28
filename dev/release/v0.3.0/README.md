@@ -1,0 +1,262 @@
+# v0.3.0 release coordination
+
+Role: release lead record (Claude, appointed by the maintainer 2026-12-28).
+Branch `plan/release-v0.3.0`. Authority: the [macro plan](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#remaining-order)
+and [tickets.yml](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml).
+This file reports and coordinates; it decides nothing the maintainer owns
+and registers nothing. Protocol for the specialists: [coordination.md](coordination.md).
+
+## 1. Branch state (fetched 2026-12-28, verified)
+
+| Branch | Tip | What it holds |
+| --- | --- | --- |
+| `release/v0.3.0` | `4168ab82` | Cuts 1–58 closed and integrated; revision 66 |
+| `integration/m1-v0.3.0` | `346216d7` | Accepted M1 integration: Cuts 59–60 on the Cut 58 product. **Not yet in release** (release is not its ancestor) |
+| `plan/m1-v0.3.0` | `096da92d` | M1 register: Cuts 61–62 registered (open); WS11b coordination |
+| `plan/m1-cut61`, `plan/m1-cut62` | `f9aa2f1e`, `fc668128` | Accepted cut proposals and reviews |
+| `audit/ws11b-v0.3.0` | `b31d7ce8` | WS11b accepted synthesis, Cut 66–68 drafts, C10 material, WS13 notes |
+| `audit/ws3-ws9-v0.3.0` | `173cff96` | C3 to Stage 6 and focused review; correctness investigations A and B; campaign revision 2; WS13 handoff |
+| `fix/m1-ws122`, `fix/m1-ws124` | reported `8237bf58`, `61ce108a` | **Not published.** Treated as reported only |
+
+## 2. Where each piece of work stands
+
+| State | Work |
+| --- | --- |
+| Accepted design, ready for registration approval | WS11b Cuts 66–68 (reviewed: [dispositions](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/cuts/cut_review_dispositions.md)) |
+| Integrated and closed | Cuts 1–58 |
+| Closed, awaiting integration into release | Cuts 59, 60 (on `integration/m1-v0.3.0`) |
+| Implemented, technical review passed, qualification pending (unpublished) | WS122 (Cut 61), WS124 (Cut 62) |
+| Registered, not started | WS123 (Cut 61, after WS122 closes) |
+| Accepted, reserved, not registered | Cut 63 WS125, Cut 64 WS126, Cut 65 WS127 (M1); Cuts 66–68 WS128–130 (WS11b; drafts under independent coverage review) |
+| Direction accepted, design open | Correctness A (membership precedence), correctness B (shared DuckDB settings), C3 synthesis (blocked on the Roaring decision) |
+| Prepared, awaiting maintainer decision | PMwR amendment, campaign revision 2, baseline record corrections |
+| Accepted, preparation only | WS12 (R2, Diátaxis, P4, WS11a/WS11b handoffs), WS13 amendment and blockers, C10 recording |
+| After freeze only | Lake rebuild, definitive performance records, final executable documentation, cold read, rehearsal, certification, publication |
+
+## 3. Critical path
+
+```
+A RFC (representation first) ─► Cut 69 (A ties, commit check) ─┐
+                         └─► WS132 (A commitment) ─┐            │
+B route ─► Cut 70 (B pin) ─────────────────────────┤            │
+Cut 62 ─► Cut 63 ──────────────────────────────────┴─► Cut 64 (one format transition) ─► Cut 65 ─► integrated candidate
+                                                                         │
+Cut 61 WS122 ─► WS123 ─► Cut 68 (P5) ───────────────────────────────────┤
+Cut 62 ─► Cut 67 (P1) ──────────────────────────────────────────────────┤
+Cut 66 (P3, P2), independent ───────────────────────────────────────────┤
+                                                                         ▼
+          definitive WS3/WS9 campaign (≈14 h machine) ─► material findings ─► FREEZE
+          ─► lake rebuild ─► frozen-build records + WS12 executable docs + cold read
+          ─► rehearsal ─► certification ─► approval ─► publish
+```
+
+The path is set by correctness A and B, not by the M1 cuts already in
+flight. Cut 64 changes the stored format and voids every persisted
+measurement before it. If A needs a durable change, it must ride with
+WS126 in one transition. So A's representation decision gates Cut 64,
+and Cut 64 gates the definitive campaign.
+
+## 4. Can run in parallel now
+
+| Work | Owner | Machine |
+| --- | --- | --- |
+| WS122 then WS124 qualification | M1 | Heavy (full suite, comparison); serialize |
+| Correctness A and B Type 2 completion | WS3/WS9 | Light |
+| Parity ports, runner repairs, calibration preparation | WS3/WS9 | Light; no timing window |
+| Cut 66 implementation (after registration) | WS11b | Light, then one qualification |
+| Cuts 67, 68 preparation | WS11b | None |
+| WS13 amendment, TTR guard, lint proposal, terminal caller migration, CI policy | Release lead | Light |
+| WS12 inventories, R2 dispositions, Diátaxis plan, link and supersession inventory, NEWS inventory, pkgdown investigation | Release lead | Light |
+
+Executable examples, galleries, workflow demonstrations and the cold read
+wait for the retained product.
+
+## 5. Before and after freeze
+
+**Before freeze:** Cuts 61–68 closed and integrated; A and B repaired with
+installed red/green and independent acceptance; C3 accepted; WS3/WS9
+definitive campaign on the retained product with material findings
+dispositioned; integrated M1 and WS11b revalidation
+([inventory](https://github.com/blechturm/ledgr/blob/b31d7ce8/dev/audit/ws11b/m1_revalidation.md));
+WS13 blockers resolved (TTR guard, Windows source binding, lint disposition,
+terminal fixture migration).
+
+**After freeze:** one lake rebuild and its store verification; frozen-build
+reuse or rerun per the WS3/WS9 invalidation sets, including PMwR; WS12 on
+the frozen product (R2, Diátaxis, executed examples, NEWS with P4, cold
+read); design and index reconciliation under the playbook; rehearsal;
+certification of one commit and archive; promotion and publication.
+
+## 6. Obligations that existing evidence discharges
+
+| Obligation | Evidence | Remaining |
+| --- | --- | --- |
+| WS11b six workflows and export inventory | WS11b accepted synthesis | Repeat after M1 (inventory above) |
+| Terminal fixture replacement fields | [WS3/WS9 WS13 handoff](https://github.com/blechturm/ledgr/blob/173cff96/dev/audit/ws3_ws9/ws13_handoff.md) §1 | Run on the committed candidate |
+| Cut 58 read-boundary counts, staged-copy referral, append cost | WS3/WS9 reusable column | None |
+| Lint comparison | [certification.md](https://github.com/blechturm/ledgr/blob/b31d7ce8/dev/audit/ws13_prep/certification.md) | Policy decision only |
+| C10 boundary decision | Accepted 2026-12-28; [material](https://github.com/blechturm/ledgr/tree/b31d7ce8/dev/audit/ws11b/c10_acceptance) | Integration of the planning patches |
+
+## 7. Timeline (from 2026-12-29)
+
+Observed throughput: a small cut closes in 2–4 hours (Cuts 59, 60 on
+2026-12-27); a six-workstream cut took about 25 hours from registration to
+close (Cut 58). One closing qualification (whole suite in both modes,
+debug comparison, package checks) takes 3–5 hours of exclusive machine time.
+The campaign estimates 14.0 hours of exclusive time in four sittings and
+warns of a factor of two.
+
+| Milestone | Optimistic | Expected | Adverse | Driver |
+| --- | --- | --- | --- | --- |
+| Cuts 59–60 integrated; Cuts 61 WS122 and 62 closed | Dec 29 | Dec 30 | Dec 31 | Qualification queue |
+| A4/A6, B4/B5 decided; Cut 70 (B) registered | Dec 29 | Dec 30 | Jan 1 | Four maintainer decisions |
+| A RFC accepted (representation first); Cut 69 registered | Dec 31 | Jan 2 | Jan 4 | Focused Type 2 cycle; a third round escalates |
+| Cuts 63, 66, 67, 68, 69, 70 closed | Jan 2 | Jan 4 | Jan 7 | Six small or medium cuts; serialized qualification |
+| Cut 64 (one format transition, with WS132), Cut 65 closed | Jan 3 | Jan 6 | Jan 10 | Largest remaining change; waits for A's representation |
+| Integrated candidate qualified | Jan 4 | Jan 7 | Jan 11 | Merge semantics, revalidation |
+| Definitive campaign and findings dispositioned | Jan 6 | Jan 9 | Jan 15 | 14 h machine; a material regression adds a repair and a remeasure |
+| **Product freeze** | **Jan 6** | **Jan 9–10** | **Jan 15+** | |
+| Lake rebuild, frozen records, WS12 final, cold read | Jan 8 | Jan 13 | Jan 19 | WS12 executable docs; maintainer cold read |
+| Rehearsal and certification | Jan 9 | Jan 15 | Jan 21 | Windows and minimal CI; one failure costs a day |
+| **Publication** | **Jan 10–11** | **Jan 15–16** | **Jan 22+** | |
+
+With both correctness repairs now in scope, a Jan 5 freeze is unlikely:
+the optimistic path freezes on Jan 6. A Jan 10–11 publication remains
+possible only on the optimistic path. That needs:
+- A4, A6, B4 and B5 decided by Dec 30;
+- the A RFC settling representation by Dec 31;
+- no third correction round;
+- no material performance regression;
+- WS12 prepared well enough to finish within three days of freeze.
+
+The expected path is about five days later than the targets.
+
+What shortens it safely:
+- decide A4 and B5 first;
+- ask the A RFC for the representation answer before anything else;
+- run WS12 and WS13 preparation now;
+- qualify each cut once, in a serialized machine queue.
+
+Maintainer time on the expected path, about 6–8 hours in all:
+- A4, A6, B4, B5, the A RFC acceptance and the PMwR amendment (about 2–3 h);
+- cut approvals and closures (about 10 short acceptances);
+- the integration and push authorizations;
+- the freeze;
+- the cold read (half a day);
+- certification acceptance and publication.
+
+## 8. WS3/WS9 reconciliation (package `173cff96`)
+
+### Maintainer decisions recorded 2026-12-28
+
+- **Roaring.** The Cut 42 Roaring safeguard is the sole explicit exception
+  to caller settings, and keeps its retirement trigger.
+- **C3.** Revised Sections 3.5 and 5a are accepted; synthesis and
+  independent verification are authorized.
+- **Investigation A.** A focused Type 2 RFC is authorized. The preferred
+  direction is the order-independent ambiguity rule (§4 of the
+  investigation): refuse when two orders of tied declarations give
+  different membership.
+- **Investigation B.** The session pin is the preferred mechanism, subject
+  to resolving borrowed-connection and between-statement risks.
+
+### What the two defects mean for a researcher
+
+- **A, membership ties.** A universe built from two point-in-time
+  membership sets that share the same clocks can give the strategy one
+  instrument while the committed record shows another. Renaming a set's ID
+  can change the universe. Nothing refuses when the two sets have equal
+  width.
+- **B, shared DuckDB settings.** If another connection to the same file
+  changes the default sort order or collation, ledgr can return a reversed
+  return series and different drawdowns. It can also match the wrong run ID
+  inside one transaction, or flip a decoded membership record.
+
+### Remaining decisions, sorted
+
+| # | Decision | Whose | Recommendation |
+| --- | --- | --- | --- |
+| A2 | Attribution of equivalent tied declarations | RFC, at acceptance | Cite every tied declaration in byte order |
+| A3 | When a future tie refuses | RFC, at acceptance | At construction and seal, as other fact families do |
+| **A4** | Commit-time comparison alone, or with a stored per-epoch commitment | **Maintainer, now**: a persistence guarantee that sets the critical path | Both. See below |
+| A5 | Carry the commitment in the Cut 64 transition | Release lead | Yes, as a separate workstream inside Cut 64 |
+| **A6** | Old records: rebuild, no inference | **Maintainer**, with A4 | Accept; it is already the pre-CRAN rule |
+| B1 | Mechanism | Decided (pin) | Pin owned connections, plus Q2 for supplied ones |
+| B3 | Scope of statement rewrites (Q3) | Specialist, in review | Short list: ID lookups and the equity and returns time order |
+| **B4** | Caller-supplied connections | **Maintainer**: a new public refusal | Refuse on any differing value of the three pinned settings, before effects, and recheck after a strategy callback |
+| **B5** | Route | **Maintainer** | Direct reviewed cut. The direction is accepted and the change is a repair with a refusal. Amend the persistence-connection contract in the cut. Independent Type 1 review; a design concern returns NEEDS_TYPE_2 |
+
+**On A4.** The commit-time comparison stops a false record from being
+written. Only the stored commitment detects a wrong reconstruction on a
+later read, on another connection or engine. That is where research
+evidence is rebuilt, and the maintainer's direction asks for independent
+evidence there. The format change costs almost nothing if it rides on
+Cut 64's bump, which already invalidates every older store. The strongest
+alternative is the comparison alone, leaving the read path to the session
+pin and to B's refusal. That keeps A off Cut 64's path, but leaves a
+residual that needs an explicit disposition. **The cost of choosing both:**
+the A RFC must settle the commitment's representation before WS126
+implements the transition. I recommend asking the RFC for that answer first.
+
+### Proposed allocation (collision-checked 2026-12-28 against all refs)
+
+| Cut | Workstream | Ticket | Scope | Depends on | Owner |
+| --- | --- | --- | --- | --- | --- |
+| 69 | WS131 | LDG-3456 | A: tie semantics and refusal at settlement; byte order for the remaining tie-breaks | A RFC acceptance | WS3/WS9 |
+| 69 | WS131 | LDG-3457 | A: commit-time axis comparison | LDG-3456 | WS3/WS9 |
+| 64 | WS132 | LDG-3458 | A: stored per-epoch commitment, read-side comparison; WS126 owns the version bump (only if A4 = both) | A RFC; LDG-3457 | WS3/WS9, reviewed separately from WS126 |
+| 70 | WS133 | LDG-3459 | B: session pin at the one opener; refusal for supplied connections; recheck after callbacks | Maintainer route decision | WS3/WS9 |
+| 70 | WS133 | LDG-3460 | B: short list of statement rewrites | LDG-3459 | WS3/WS9 |
+
+These are proposed only, from the specialist's own piece lists
+(investigation A §9, B §4); nothing is registered. Cut 64 gains a second
+workstream only with M1's agreement.
+
+Sequencing:
+- Cut 70 should land before Cut 64 and before the definitive campaign, so
+  the format transition and every timing run use the pinned product. Its
+  few milliseconds per open belong in the short-book measurement.
+- Cut 69 runs in parallel with M1.
+- Shared files to coordinate:
+  - `R/run-store.R`: WS123 and B's ID lookups;
+  - `R/backtest-results.R`: WS127 and B's time order;
+  - `R/fold-loop.R`, `R/diagnostic-decoder.R` and `R/output-handler.R`:
+    Cut 69, WS132 and WS126.
+
+### Campaign, parity, PMwR
+
+- **Campaign revision 2:** 14.0 hours of exclusive time in four sittings. I
+  adopt it as the scheduling basis. Definitive sittings start only on the
+  retained product: after Cuts 64, 65, 69 and 70 are integrated, since each
+  changes timed paths.
+- **Runs now:** the A/A calibration window (one build, harness noise) and
+  campaign A's parity ports need no retained product. They can run now, in
+  machine-queue gaps.
+- **Parity:** three of four anchors need ports before they run (dense lane,
+  pin outcomes, private worker). That is agent work and light machine time,
+  so start it now. The dense-oracle meaning is already decided.
+- **PMwR:** the draft reconciles revision 35 with the bench's actual method
+  (PMwR 1.3-1, container clocks, Linux memory).
+  - **Recommendation:** accept it after the bench's untimed qualification
+    rerun confirms the labels.
+  - **Alternative:** direct the bench back to the original clauses. That
+    means requalifying on Windows-native clocks, which the bench does not
+    support.
+  - Only the maintainer can resolve a contradiction between two accepted
+    texts. It is not urgent: it gates only the frozen-build PMwR record.
+- **WS13 handoff:** taken into WS13 preparation. The terminal fixture's
+  two-line replacement was structurally verified by WS3/WS9; the run on the
+  committed candidate stays with WS13. The record corrections (mislabelled
+  `14252ffb`, session-identity wording, the NEWS pointer) go to WS3, WS12
+  and WS13 as listed. They are ordinary reconciliation, not decisions.
+
+## 9. Risks
+
+| Risk | Effect | Mitigation |
+| --- | --- | --- |
+| A needs a durable representation change | Pulls Cut 64 later or adds a second format transition | Decide representation before Cut 64 is cut; one transition with WS126 |
+| B's repair touches broad SQL surfaces | Conflicts with M1 readers and WS11b P1 | Session pin first (it removed all 28 differences in WS3/WS9's control); coordinate surfaces through this record |
+| Material short-book regression confirmed | Repair cut and remeasure before freeze | Campaign B and C early; bounded remedy already named |
+| Windows source-binding defect | Windows certification red | Fix through WS123; never weaken the refusal |
+| Heavy jobs collide | Invalid timing evidence, exhausted memory | One machine queue in [coordination.md](coordination.md#machine-queue) |
+| Large final merge | Hidden semantic conflicts | Integrate each closed cut incrementally onto one integration line |
