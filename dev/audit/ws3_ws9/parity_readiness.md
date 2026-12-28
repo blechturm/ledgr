@@ -23,6 +23,11 @@ Not timing evidence: no host check, no pairing.
 | `cut28-switch-1` | run 10 x 7200, run 1166 x 252, run facts | **Refuses by design**: "lean execution sources changed". It pins the pre-switch lean-core sources. | Do not port the protocol. Carry its two v0.2.2 strategy bodies and its work string (fill count, final equity at 17 digits, digest of economic fill columns) into the new integrated protocol. |
 | `cut57-snapshot` | tiny bars | Cannot start: it reads a local, private input registry by environment variable. | Re-seal the registry's stores at schema 136; then the eleven cells are reusable under a new folder. |
 
+**Update, 2026-12-28.** The dense lane is ported and executed from an
+installed build: all nine cases run with one recipe repair, and every
+difference from the oracle is listed with a proposed class and owner in the
+[dense-lane port](parity/README.md). The table below is the state before it.
+
 Not executed here, and why:
 
 | Runner | State | Why not executed |
