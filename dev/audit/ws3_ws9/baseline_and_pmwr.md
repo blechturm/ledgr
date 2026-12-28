@@ -7,8 +7,8 @@ relative to this file. Other repositories are given as absolute paths.
 Shorthand: MP = [macro_plan.md](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md),
 TY = [tickets.yml](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml),
 CT = [contracts.md](../../../inst/design/contracts.md),
-BENCH = `C:/Users/maxth/ledgr-wt/ledgr-bench`,
-RES = `C:/Users/maxth/ledgr-research`.
+BENCH = `<home>/ledgr-wt/ledgr-bench`,
+RES = `<home>/ledgr-research`.
 
 ## Summary
 
@@ -51,10 +51,10 @@ their DESCRIPTION says 0.2.2 (the version stayed 0.2.2 until Cut 47):
 
 | Library | Real commit |
 | --- | --- |
-| `C:/Users/maxth/ledgr-wt/pin-lib-d5b3a151` | `d5b3a151`, Cut 11 close, 2026-11-05 |
-| `C:/Users/maxth/ledgr-wt/pin-lib-7f65733f` | `7f65733f`, end of Cut 27, 2026-11-27 |
+| `<home>/ledgr-wt/pin-lib-d5b3a151` | `d5b3a151`, Cut 11 close, 2026-11-05 |
+| `<home>/ledgr-wt/pin-lib-7f65733f` | `7f65733f`, end of Cut 27, 2026-11-27 |
 | `E:/ledgr-data/r-lib/ledgr-v0.2.3-base-953338df`, `ledgr-ws4a-*`, `ledgr-ws4b-*` | development commits |
-| `C:/Users/maxth/ledgr-wt/quiet-shared/cut45/*`, `cut46/*`, `E:/ledgr-tmp/*` | cut bases and candidates |
+| `<home>/ledgr-wt/quiet-shared/cut45/*`, `cut46/*`, `E:/ledgr-tmp/*` | cut bases and candidates |
 
 **Risk:** a version string cannot identify the v0.2.2 arm. Use the commit
 marker, as the shared harness does (`timing_arm.txt`, [runner.R](../../bench/timing/runner.R) line 127).
@@ -227,10 +227,10 @@ the pin outcomes.
 
 | Pin | Commit | Role | Library |
 | --- | --- | --- | --- |
-| First | `d5b3a151`, Cut 11 close | oracle for the lean-core slices and helper work | `C:/Users/maxth/ledgr-wt/pin-lib-d5b3a151` |
-| Advanced | `7f65733f`, end of Cut 27 | the old fold engine at the switch; source of the recorded outcomes | `C:/Users/maxth/ledgr-wt/pin-lib-7f65733f`, source in `pin-src-7f65733f` |
+| First | `d5b3a151`, Cut 11 close | oracle for the lean-core slices and helper work | `<home>/ledgr-wt/pin-lib-d5b3a151` |
+| Advanced | `7f65733f`, end of Cut 27 | the old fold engine at the switch; source of the recorded outcomes | `<home>/ledgr-wt/pin-lib-7f65733f`, source in `pin-src-7f65733f` |
 
-`C:/Users/maxth/ledgr-wt/pin_compare.R` is a one-off. It compares a damaged
+`<home>/ledgr-wt/pin_compare.R` is a one-off. It compares a damaged
 `d5b3a151` library with its rebuild, object by object. It is not a build
 comparison tool.
 
@@ -238,8 +238,8 @@ comparison tool.
 
 | Location | Content |
 | --- | --- |
-| `C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f/gate/` | 235 workload files, 3,585 tables, 4,440,523 rows |
-| `C:/Users/maxth/ledgr-wt/pin-outcomes-7f65733f/cut18/` | 145 cases: 84 values, 61 refusals |
+| `<home>/ledgr-wt/pin-outcomes-7f65733f/gate/` | 235 workload files, 3,585 tables, 4,440,523 rows |
+| `<home>/ledgr-wt/pin-outcomes-7f65733f/cut18/` | 145 cases: 84 values, 61 refusals |
 | `pin-outcomes-7f65733f-fifo`, `-fifo-live` | FIFO captures |
 | `pin-outcomes-7f65733f-refusals` | 24 topic files of recorded refusals |
 | Manifest in the repository | `oracle_records.csv`, `oracle_tables.csv` (3,730 rows) under `dev/lean_core/parity/evidence/ldg3282/` |
@@ -474,11 +474,11 @@ labels as a one-to-one relabelling. The private gate already does this
 
 | Path | What it is |
 | --- | --- |
-| `C:/Users/maxth/ledgr-wt/ledgr-bench` | The working clone. Branch `main` at `06fb7c9`, 2026-12-24. Clean. |
-| `C:/Users/maxth/ledgr-wt/ledgr-bench-clean` | Worktree, detached at `f272e84` (2026-12-22, eight peers on five workloads) |
-| `C:/Users/maxth/ledgr-wt/bench-design-review-r1` | Worktree, detached at `76f7d57` (2026-12-21, the first commit after the history import) |
-| `C:/Users/maxth/ledgr-wt/bench-review-r3` | Worktree, detached at `e79933f` (2026-12-23, round 9 review state) |
-| `C:/Users/maxth/ledgr-wt/bench-dev-records` | Empty directory, not a repository |
+| `<home>/ledgr-wt/ledgr-bench` | The working clone. Branch `main` at `06fb7c9`, 2026-12-24. Clean. |
+| `<home>/ledgr-wt/ledgr-bench-clean` | Worktree, detached at `f272e84` (2026-12-22, eight peers on five workloads) |
+| `<home>/ledgr-wt/bench-design-review-r1` | Worktree, detached at `76f7d57` (2026-12-21, the first commit after the history import) |
+| `<home>/ledgr-wt/bench-review-r3` | Worktree, detached at `e79933f` (2026-12-23, round 9 review state) |
+| `<home>/ledgr-wt/bench-dev-records` | Empty directory, not a repository |
 
 Development records that the rules keep out of the repository are at
 `E:/ledgr-bench-dev/records/` (six folders for `f40f158e`).
@@ -905,4 +905,4 @@ lines 22-37 of that file (`base.R`, `posting.R`, `edges.R`, `ties.R`,
   reproduction key. The contract states the dependency (CT 903-904); only the
   two ends were read.
 - Whether any PMwR library exists on the Windows host. None was found under
-  `C:/Users/maxth/ledgr-wt`, `E:/ledgr-data` or the user library.
+  `<home>/ledgr-wt`, `E:/ledgr-data` or the user library.

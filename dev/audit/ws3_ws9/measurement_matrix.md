@@ -71,7 +71,7 @@ are history.
 | Frozen build | not yet defined | - | After the last identity change and the one lake rebuild. Final record and PMwR rows. |
 | Cut baselines | `be7c1d87` (pre Cut 57), `19c05266` (pre Cut 52) | by the runner, per window | Named by existing obligations. |
 
-`ws3-ws9-env` is `C:/Users/maxth/ledgr-wt/ws3-ws9-env`: two libraries, exported
+`ws3-ws9-env` is `<home>/ledgr-wt/ws3-ws9-env`: two libraries, exported
 sources, install logs, a temporary folder. It is outside the repository.
 Dependencies on the host: R 4.6.1, DuckDB 2.0.1, DBI 1.3.0, collapse 2.1.9,
 mirai 2.7.4, TTR 0.24.4, yyjsonr 0.1.22. PMwR is not installed on the host;
