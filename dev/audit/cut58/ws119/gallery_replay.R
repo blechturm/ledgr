@@ -112,14 +112,19 @@ ws119_expect_case <- function(kind, value, frame = NULL) {
     },
     sweep = {
       status <- as.character(value$status)
+      warning_rows <- value[["warnings"]]
+      warned <- is.list(warning_rows) && any(lengths(warning_rows) > 0L)
       list(status = attempted(status, "candidates"), outcome = as.character(value$candidate_id[[1L]]),
-           warnings = c(if (any(status %in% "FAILED")) "Failures and warnings:",
+           warnings = c(if (any(!status %in% "DONE") || warned)
+                          "Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues.",
                         flagged(status, value[["valuation_state"]], value[["assumed_terminal_outcomes"]], "candidates")))
     },
     review = {
-      status <- as.character(get("sweep", envir = frame)$status)
+      sweep <- get("sweep", envir = frame)
+      status <- as.character(sweep$status)
       list(status = attempted(status, "candidates"), outcome = as.character(value$top$candidate_id[[1L]]),
-           warnings = character())
+           warnings = flagged(status, sweep[["valuation_state"]], sweep[["assumed_terminal_outcomes"]],
+                              "candidates"))
     },
     "walk-forward" = {
       source <- as.character(value$folds$selection_source)

@@ -1034,7 +1034,7 @@ test_that("the candidate comparison keeps every score state, selection source an
   warning_for <- function(x, prefix, noun) {
     done <- x[[paste0(prefix, "status")]] %in% "DONE"
     frozen <- sum(done & x[[paste0(prefix, "valuation_state")]] %in% "frozen")
-    assumed <- sum(done & x[[paste0(prefix, "assumed_terminal_outcomes")]] %in% seq_len(.Machine$integer.max))
+    assumed <- sum(done & x[[paste0(prefix, "assumed_terminal_outcomes")]] > 0L, na.rm = TRUE)
     if (!frozen && !assumed) return(character())
     sprintf("Of the done %s, %d froze a holding and %d used an assumed terminal outcome; see %svaluation_state and %sassumed_terminal_outcomes.",
             noun, frozen, assumed, prefix, prefix)
