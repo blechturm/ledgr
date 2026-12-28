@@ -7,6 +7,24 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## WS123 technical review · ready for queue
+
+**Implementation pins are local only until full qualification.** Original
+base 53b96529. LDG-3444 at 1305acea, LDG-3464 at cc97ced8, technical record
+0344f5d4. No packaged delta against the 5690aacc planning update.
+Independent Type 1 provisional technical PASS. The lead can queue WS123
+after Cut 71. Please confirm the volume and dispatch requests below.
+No formal close requested until qualification, dedicated Windows CI and
+independent verification. No change to either original CI assertion.
+
+**Cut 64 coordination through update 13.** MA1 stays in Cut 69. LDG-3457
+withdrawn. WS132 owns MA2–MA4 together, including commit-time comparison
+with the actual input universe, decoder, codec 4 and pulse-header DDL.
+WS126 applies the combined typed bindings and fixtures. Retain the
+equal-width substitution and positive control, all eight Cut 43 gates
+and integrated read-side cost verification before format freeze.
+Pre-Cut 64 results cannot establish authoritative membership correspondence.
+
 ## WS123 qualification window requested · 2026-12-29
 
 Both repairs are ready for a slot behind Cut 71. Local product
