@@ -241,6 +241,20 @@ mixed_result_experiment <- function(envir = parent.frame()) {
   list(snapshot = snapshot, exp = exp)
 }
 
+# Read the whole session, including native grid records skipped by ordinary
+# inspection. In these disposable stores keep all run bindings and completions.
+walk_publication_rows <- function(con, id) {
+  tables <- c(paste0("walk_forward_", c("sessions", "grid", "folds", "evaluations", "scores")),
+              "parameter_owners", "parameter_nodes", "runs", "run_completion")
+  lapply(stats::setNames(tables, tables), function(table) {
+    if (table %in% c("runs", "run_completion")) {
+      return(DBI::dbGetQuery(con, paste("SELECT * FROM", table, "ORDER BY ALL")))
+    }
+    filter <- if (startsWith(table, "parameter_")) "owner_kind='walk_grid' AND parent_id=?" else "session_id=?"
+    DBI::dbGetQuery(con, paste("SELECT * FROM", table, "WHERE", filter, "ORDER BY ALL"), params = list(id))
+  })
+}
+
 # A caller-owned temporary connection, closed even when its test fails.
 disposable_connection <- function(path = ":memory:", envir = parent.frame()) {
   con <- DBI::dbConnect(duckdb::duckdb(), path)

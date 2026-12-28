@@ -97,8 +97,13 @@ before running anything, with \code{ledgr_walk_forward_gapped_carry} or
 \code{ledgr_walk_forward_overlapping_carry}. Use folds whose \code{step} equals
 \code{test_window}, or \code{"flat_test_state"}, which accepts any layout.
 
-Rerunning a session with the same arguments reuses its finished test runs
-as recorded and restarts a nonterminal test run from its first pulse.
+Rerunning with the same arguments reopens and rescores each selected
+DONE or INCOMPLETE test. If status lookup or reopening fails, the
+original error reaches the caller and the published session stays
+intact. Even identical data under another snapshot ID cannot reopen
+the original test (\code{ledgr_run_not_found}). A missing or unfinished
+test starts at its first pulse with the same settings, window and seed.
+A fresh execution failure records a failed fold with its training scores.
 Fold boundaries on the snapshot's first or last date resolve to its first
 or last session; a date outside the snapshot refuses. Anchored
 fold definitions intentionally grow the train window over time, so compute

@@ -1,4 +1,5 @@
-# contracts.md#contract-execution-walk-forward-folds, with the walk-forward parts of
+# contracts.md#contract-execution-walk-forward-folds and contracts.md#contract-persistence-run-lifecycle
+# with the walk-forward parts of
 # contracts.md#contract-result-return-panels (PARTIAL folds and sessions),
 # contracts.md#contract-persistence-run-discovery (inherited metric withholding) and
 # contracts.md#contract-result-read-surfaces (carry-window final execution)
@@ -313,9 +314,13 @@ test_that("a failed test run restarts through the ordinary runner without duplic
   expect_identical(c(row$test_candidate_key, row$test_status), c(NA_character_, NA_character_))
   expect_identical(row$test_score, NA_real_)
   expect_error(ledgr::ledgr_candidate(training_only, 1L), class = "ledgr_walk_forward_candidate_not_found")
-  expect_error(ledgr:::ledgr_walk_forward_run_or_open(exp, params = list(changed = 1), feature_params = list(),
+  # The ordinary runner refuses the changed settings. Fold evaluation retains
+  # that same execution failure for FAILED publication before rethrowing it.
+  changed <- function(run) run(exp, params = list(changed = 1), feature_params = list(),
     window = ledgr:::ledgr_experiment_window(exp, "2020-01-04", "2020-01-06T16:00:00Z"),
-    run_id = failed$run_id[[1]], seed = NULL), class = "ledgr_run_hash_mismatch")
+    run_id = failed$run_id[[1]], seed = NULL)
+  expect_error(changed(ledgr:::ledgr_run_window), class = "ledgr_run_hash_mismatch")
+  expect_s3_class(changed(ledgr:::ledgr_walk_forward_run_or_open), "ledgr_run_hash_mismatch")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
   on.exit(lapply(wf$test_runs, close), add = TRUE)
   expect_identical(wf$status, "DONE")
@@ -705,7 +710,7 @@ test_that("a many-fold session print states status, criterion, counts and warnin
 
 # One AAA is bought on day 4 at 14 and carried; AAA is delisted on day 8
 # under a refuse policy, so the second test window stops after day 7.
-terminal_settlement_book <- function() {
+terminal_settlement_book <- function(outcome = "refuse") {
   snapshot <- availability_snapshot(list(AAA = c(10:17, rep(NA_real_, 4)), CLOCK = rep(1, 12)),
     families = list(availability_terminal("AAA", day = 8L, label = "delisted")),
     venue_id = "V", knowledge_time = as.POSIXct("2019-12-31", tz = "UTC"))
@@ -715,10 +720,99 @@ terminal_settlement_book <- function() {
     targets
   }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
   corporate_action_policy = ledgr::ledgr_corporate_actions(
-    held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
+    held_terminal_position = c(delisted = outcome, default = "last_permissible")))
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-12T23:59:59Z", train_window = "3 days", test_window = "3 days")
   list(snapshot = snapshot, exp = exp, folds = folds)
 }
+
+# LDG-3443: a lookup or open error used to publish FAILED over the prior
+# scores even when the error itself reached the caller unchanged.
+test_that("a later test refusal preserves the entire published study and closes earlier handles", {
+  check <- function(outcome, status) {
+    book <- terminal_settlement_book(outcome)
+    s <- book$snapshot
+    on.exit(ledgr::ledgr_snapshot_close(s))
+    folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-10", train_window = "3 days", test_window = "3 days")
+    evaluate <- function() ledgr::ledgr_walk_forward(book$exp, data.frame(size = 1L), folds,
+      ledgr::ledgr_rule_argmax("annualized_return"), seed = 8L)
+    first <- evaluate()
+    invisible(lapply(first$test_runs, close))
+    expect_identical(first$status, status)
+    expect_identical(first$folds$status, c("DONE", status))
+    expect_identical(sum(first$scores$window == "test"), 18L)
+    id <- first$session_id
+    ids <- first$folds$test_run_id
+    con <- ledgr:::get_connection(s)
+    grid <- ledgr::ledgr_walk_forward_grid(s, id)
+    before <- walk_publication_rows(con, id)
+
+    # Reuse rescores the same committed runs. Only session wall times may differ.
+    executed <- published <- FALSE
+    write <- ledgr:::ledgr_walk_forward_write_session
+    local_mocked_bindings(
+      ledgr_run_window = function(...) {
+        executed <<- TRUE
+        stop("unexpected test execution")
+      },
+      ledgr_walk_forward_write_session = function(...) {
+        published <<- TRUE
+        write(...)
+      }, .package = "ledgr")
+    retry <- evaluate()
+    invisible(lapply(retry$test_runs, close))
+    expect_true(published)
+    expect_false(executed)
+    expect_identical(retry$status, status)
+    expect_identical(retry$folds$test_run_id, ids)
+    expect_identical(retry$selected, first$selected)
+    expect_identical(retry$scores, first$scores)
+    expect_identical(ledgr::ledgr_walk_forward_grid(s, id), grid)
+    original <- walk_publication_rows(con, id)
+    after <- original
+    before$walk_forward_sessions$created_at_utc <- after$walk_forward_sessions$created_at_utc <- NULL
+    before$walk_forward_folds$selected_at_utc <- after$walk_forward_folds$selected_at_utc <- NULL
+    expect_identical(after, before)
+
+    view <- ledgr::ledgr_walk_forward_open(s, id)
+    lookup <- ledgr:::ledgr_walk_forward_run_status
+    open <- ledgr::ledgr_run_open
+    for (stage in c("lookup", "open")) {
+      published <- FALSE
+      refusal <- simpleError(paste("second test refused at", stage))
+      checked <- opened <- character()
+      states <- list()
+      error <- local({
+        local_mocked_bindings(
+          ledgr_walk_forward_run_status = function(exp, run_id) {
+            checked <<- c(checked, run_id)
+            if (stage == "lookup" && run_id == ids[2L]) stop(refusal)
+            lookup(exp, run_id)
+          },
+          ledgr_run_open = function(snapshot, run_id, ...) {
+            if (stage == "open" && run_id == ids[2L]) stop(refusal)
+            test <- open(snapshot, run_id, ...)
+            opened <<- c(opened, run_id)
+            states[[length(states) + 1L]] <<- test$.state
+            test
+          }, .package = "ledgr")
+        tryCatch(evaluate(), error = identity)
+      })
+      expect_identical(error, refusal)
+      expect_identical(checked, ids)
+      expect_identical(opened, ids[1L])
+      expect_true(states[[1L]]$closed)
+      expect_true(DBI::dbIsValid(con))
+      expect_false(executed)
+      expect_false(published)
+      expect_identical(walk_publication_rows(con, id), original)
+      expect_identical(ledgr::ledgr_walk_forward_open(s, id), view)
+      expect_identical(ledgr::ledgr_walk_forward_grid(s, id), grid)
+      expect_identical(ledgr::ledgr_walk_forward_scores(s, id), first$scores)
+    }
+  }
+  check("last_permissible", "DONE")
+  check("refuse", "PARTIAL")
+})
 
 test_that("an incomplete test run marks fold and session PARTIAL, ends the carry chain and withholds rate metrics", {
   book <- terminal_settlement_book()
@@ -839,6 +933,22 @@ test_that("an interrupted session reopens PARTIAL with its completed fold", {
   expect_identical(reopened$folds$fold_seq, 1L)
   expect_identical(reopened$folds$status, "DONE")
   expect_identical(as.vector(table(reopened$scores$window)), c(9L, 9L))
+  # LDG-3443: replay training but execute only the missing second test.
+  executed <- character()
+  window <- ledgr:::ledgr_run_window
+  local_mocked_bindings(ledgr_run_window = function(..., run_id) {
+    executed <<- c(executed, run_id)
+    window(..., run_id = run_id)
+  }, .package = "ledgr")
+  resumed <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
+    ledgr::ledgr_rule_argmax("annualized_return"))
+  on.exit(lapply(resumed$test_runs, close), add = TRUE)
+  expect_identical(resumed$status, "DONE")
+  expect_identical(resumed$session_id, session)
+  expect_identical(resumed$folds$test_run_id[1L], reopened$folds$test_run_id)
+  expect_identical(executed, resumed$folds$test_run_id[2L])
+  expect_identical(resumed$scores[resumed$scores$fold_seq == 1L, ], reopened$scores)
+  expect_identical(as.vector(table(resumed$scores$window)), c(18L, 18L))
 })
 
 # A continued window's last trade executes at the next open, outside equity.

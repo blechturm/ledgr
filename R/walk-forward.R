@@ -66,8 +66,13 @@
 #' `ledgr_walk_forward_overlapping_carry`. Use folds whose `step` equals
 #' `test_window`, or `"flat_test_state"`, which accepts any layout.
 #'
-#' Rerunning a session with the same arguments reuses its finished test runs
-#' as recorded and restarts a nonterminal test run from its first pulse.
+#' Rerunning with the same arguments reopens and rescores each selected
+#' DONE or INCOMPLETE test. If status lookup or reopening fails, the
+#' original error reaches the caller and the published session stays
+#' intact. Even identical data under another snapshot ID cannot reopen
+#' the original test (`ledgr_run_not_found`). A missing or unfinished
+#' test starts at its first pulse with the same settings, window and seed.
+#' A fresh execution failure records a failed fold with its training scores.
 #' Fold boundaries on the snapshot's first or last date resolve to its first
 #' or last session; a date outside the snapshot refuses. Anchored
 #' fold definitions intentionally grow the train window over time, so compute
@@ -812,17 +817,14 @@ ledgr_walk_forward_eval_fold <- function(exp,
     quantity_step = exp$quantity_step
   )
   test_run_id <- ledgr_walk_forward_test_run_id(session_id, fold$fold_seq, test_identity$candidate_key)
-  test_run <- tryCatch(
-    ledgr_walk_forward_run_or_open(
-      test_exp,
-      params = selected_row$params[[1]],
-      feature_params = selected_row$feature_params[[1]],
-      window = test_window,
-      run_id = test_run_id,
-      seed = test_identity$execution_seed,
-      history_substrate = history_substrate
-    ),
-    error = ledgr_grid_error
+  test_run <- ledgr_walk_forward_run_or_open(
+    test_exp,
+    params = selected_row$params[[1]],
+    feature_params = selected_row$feature_params[[1]],
+    window = test_window,
+    run_id = test_run_id,
+    seed = test_identity$execution_seed,
+    history_substrate = history_substrate
   )
   if (inherits(test_run, "condition")) {
     return(ledgr_walk_forward_failed_fold_result(
@@ -1280,6 +1282,7 @@ ledgr_walk_forward_run_or_open <- function(exp,
                                            run_id,
                                            seed,
                                            history_substrate = NULL) {
+  # Admission failures must reach the caller before a session can be written.
   # A finished test run (DONE or INCOMPLETE) is reused as recorded. Any other
   # existing row, such as an interrupted run left FAILED, restarts through the
   # ordinary run path with the same window, parameters and seed; that path
@@ -1292,14 +1295,17 @@ ledgr_walk_forward_run_or_open <- function(exp,
   if (length(seed) != 1L || is.na(seed)) {
     seed <- NULL
   }
-  ledgr_run_window(
-    exp,
-    params = params,
-    feature_params = feature_params,
-    window = window,
-    run_id = run_id,
-    seed = seed,
-    history_substrate = history_substrate
+  tryCatch(
+    ledgr_run_window(
+      exp,
+      params = params,
+      feature_params = feature_params,
+      window = window,
+      run_id = run_id,
+      seed = seed,
+      history_substrate = history_substrate
+    ),
+    error = ledgr_grid_error
   )
 }
 

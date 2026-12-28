@@ -584,14 +584,18 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   fixed durations are then added exactly. No boundary is derived from a
   preceding clamped boundary, so a monthly chain anchored on 2019-12-31 has
   neither day drift nor a pulse gap.
-- Test-run restart (Cut 11, LDG-2980; superseded by LDG-3206). When a walk-forward session is rerun, a
-  test run that already exists with status `DONE` or `INCOMPLETE` is opened as
-  recorded and not re-executed. Any other existing test run, such as one an
-  interruption left `FAILED`, restarts through the ordinary run path with the
-  same window, parameters and seed, so rerunning an interrupted session with
-  the same arguments completes with the uninterrupted session's folds,
-  selections and test results. A restarted run whose configuration no longer
-  matches refuses with `ledgr_run_hash_mismatch`.
+- Test-run restart. Look up the selected run ID once. Open a `DONE` or
+  `INCOMPLETE` test as recorded for rescoring. A lookup or open error
+  propagates unchanged, without executing a replacement test or publishing
+  a session. Equal content under a different local snapshot ID still raises
+  `ledgr_run_not_found`. A scored incomplete test retains its achieved
+  evidence and ends the session `PARTIAL`.
+  Missing or restartable tests, including a test left `FAILED` after
+  interruption, use the ordinary run path with the same window, parameters
+  and seed. Retrying an interrupted session with the same arguments produces
+  the uninterrupted folds, selections and results. A changed configuration
+  still raises `ledgr_run_hash_mismatch`. A fresh test execution failure
+  publishes a `FAILED` fold with its training evidence.
 - Sealed-date boundaries (Cut 11, LDG-2991). Window and precompute boundaries
   are checked against the sealed snapshot range by calendar date (UTC). A
   start on the first sealed date before its first bar resolves to that bar's
@@ -2358,8 +2362,11 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   and scores atomically. Check the grid hash and session ID on publication.
   Include unsuccessful and unscored alternatives on every published
   session, even before a first fold completes. A pre-session refusal
-  publishes nothing. A failed replacement leaves the prior publication
-  intact. Release test handles when a result cannot reach its caller.
+  publishes nothing. A selected test lookup or open refusal at any fold
+  leaves the prior publication intact, including native grid owners and
+  nodes. A write failure rolls the entire replacement back. Release all
+  acquired test handles, including earlier folds, when a result cannot
+  reach its caller. Keep borrowed stores open.
 Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - Reopen checks the registered snapshot ID and root against the config.
   Embedded DONE additionally requires a matching sealed header before a
