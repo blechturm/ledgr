@@ -1,0 +1,194 @@
+
+### unnamed settings in compatible table
+[1] "="     "qty=3"
+  1  20 # ledgr sweep review
+  2  25 # i rank_by: total_return
+  3  15 # i top rows: 2
+  4  59 # i 2 candidates attempted: 2 done, 0 incomplete, 0 failed.
+  5   0 
+  6  15 Top candidates:
+  7  17 # A tibble: 2 × 6
+  8  56    rank strategy_   qty candidate_id status total_return
+  9  56   <int>     <dbl> <dbl> <chr>        <chr>  <chr>       
+ 10  56 1     1         7    NA a            DONE   +10.0%      
+ 11  56 2     2        NA     3 a            DONE   +10.0%      
+ 12   0 
+ 13  17 Issue rows: none.
+
+### ellipsis names in compatible table
+  1  20 # ledgr sweep review
+  2  25 # i rank_by: total_return
+  3  15 # i top rows: 1
+  4  59 # i 1 candidates attempted: 1 done, 0 incomplete, 0 failed.
+  5   0 
+  6  15 Top candidates:
+  7  17 # A tibble: 1 × 9
+  8  78    rank  ...1 strategy_..1 strategy_... q...1 candidate_id status total_return
+  9  78   <int> <dbl>        <dbl>        <dbl> <dbl> <chr>        <chr>  <chr>       
+ 10  78 1     1     1            2            3     4 a            DONE   +10.0%      
+ 11  30 # ℹ 1 more variable: qty <dbl>
+ 12   0 
+ 13  17 Issue rows: none.
+# A tibble: 1 × 5
+   ...1 strategy_..1 strategy_... q...1   qty
+  <dbl>        <dbl>        <dbl> <dbl> <dbl>
+1     1            2            3     4     5
+
+### typed review projection on NULL plain records
+[1] "qty=1"                            "<invalid; use ledgr_candidate()>"
+  1  20 # ledgr sweep review
+  2  25 # i rank_by: total_return
+  3  15 # i top rows: 2
+  4  59 # i 2 candidates attempted: 2 done, 0 incomplete, 0 failed.
+  5   0 
+  6  15 Top candidates:
+  7  17 # A tibble: 2 × 4
+  8  40    rank candidate_id status total_return
+  9  40   <int> <chr>        <chr>  <chr>       
+ 10  40 1     1 a            DONE   +10.0%      
+ 11  40 2     2 a            DONE   +10.0%      
+ 12   0 
+ 13  17 Issue rows: none.
+
+### stored issue settings compared with compact rendering
+# A tibble: 1 × 2
+  strategy_params                    feature_params      
+  <chr>                              <chr>               
+1 <truncated; use ledgr_candidate()> fast_n=10, slow_n=25
+[1] "{start=2020-01-01, qty=5, ...}"
+[1] "{fast_n=10, slow_n=25}"
+  1  20 # ledgr sweep review
+  2  25 # i rank_by: total_return
+  3  15 # i top rows: 0
+  4  59 # i 1 candidates attempted: 0 done, 0 incomplete, 1 failed.
+  5   0 
+  6  15 Top candidates:
+  7  17 # A tibble: 0 × 6
+  8  73 # ℹ 6 variables: rank <int>, strategy_params <chr>, feature_params <chr>,
+  9  56 #   candidate_id <chr>, status <chr>, total_return <chr>
+ 10   0 
+ 11  43 Issue rows: 1 (status, cause and settings):
+ 12  26   a  FAILED  error: detail
+ 13  77     settings: {start=2020-01-01, qty=5, ...}; features {fast_n=10, slow_n=25}
+ 14  75 Full settings: the params and feature_params columns of the reviewed table.
+ 15  47 Error messages and all warnings: review$issues.
+
+### escaped-quote clipping
+[1] "{label=\"aaaaaaaaaaaaaaaa...\"}"
+
+### wide tibble cells
+  1  20 # ledgr sweep review
+  2  25 # i rank_by: total_return
+  3  15 # i top rows: 1
+  4  59 # i 1 candidates attempted: 1 done, 0 incomplete, 0 failed.
+  5   0 
+  6  15 Top candidates:
+  7  17 # A tibble: 1 × 7
+  8  78    rank label     qty fast_n candidate_id                  status total_return
+  9  78   <int> <chr>   <dbl>  <int> <chr>                         <chr>  <chr>       
+ 10  78 1     1 界...界     1     10 界界界界界界...界界界界界界界 DONE   +10.0%      
+ 11   0 
+ 12  17 Issue rows: none.
+
+### promotion split score roles at 80
+  1  23 ledgr promotion context
+  2  15 Run:        run
+  3  43 Source:     walk-forward session wf, fold 1
+  4  35 Promoted:   2020-01-01 00:00:00 UTC
+  5  16 Note:       none
+  6  28 Selected:   c, member 1 of 0
+  7  14 Strategy:   {}
+  8  14 Features:   {}
+  9  39 Rationale:  selected on training fold 1
+ 10  71 Scores:     avg_trade_duration_bars train unavailable, test unavailable
+ 11  43 Identity:   all 0 recorded identities match
+ 12  61 Full record: unclass(x); every member in x$candidate_summary.
+
+### crowded public sweep metrics
+  1  39 # ledgr sweep -- sweep_823c70ffba6fd268
+  2  59 # i 2 candidates attempted: 2 done, 0 incomplete, 0 failed.
+  3  77 # i Rows are printed in their current table order; rank or arrange explicitly
+  4  32 #   before selecting candidates.
+  5  18 # A tibble: 2 × 24
+  6  76   knob01 candidate_id status sharpe_ratio total_return max_drawdown n_trades
+  7  76    <int> <chr>        <chr>         <dbl> <chr>        <chr>           <int>
+  8  76 1      1 one          DONE          -1.89 -0.0%        -0.0%               0
+  9  76 2      1 two          DONE          -1.89 -0.0%        -0.1%               0
+ 10  79 # ℹ 17 more variables: candidate_row <int>, execution_seed <int>, knob02 <int>,
+ 11  73 #   knob03 <int>, knob04 <int>, knob05 <int>, knob06 <int>, knob07 <int>,
+ 12  73 #   knob08 <int>, knob09 <int>, knob10 <int>, knob11 <int>, knob12 <int>,
+ 13  55 #   knob13 <int>, knob14 <int>, knob15 <int>, qty <dbl>
+ 14   0 
+ 15  28 # i Retention returns: none.
+ 16  27 # i Retention trades: none.
+ 17  18 # i Snapshot hash:
+ 18  69 #   3e5f0676f47b8888d44c4078da85970429afa2372ca704bcab87b93449dcc22b.
+ 19  20 # i Cost model hash:
+ 20  69 #   682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+ 21  24 # i Metric context hash:
+ 22  69 #   1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+ 23  42 # i Quantity steps: whole units (default).
+ 24  69 # i Steps govern the sizing verbs; raw and risk targets stay literal.
+ 25  30 # i Saved artifact: not saved.
+ 26  80 # i Review before saving or sharing. Private strategy source, signals, reachable
+ 27  56 #   helpers, settings and literals travel with the file.
+ 28  74 # i Hidden columns (38): completion_evidence_available, completion_status,
+ 29  63 #   requested_start_utc, requested_end_utc, achieved_start_utc,
+ 30  60 #   achieved_end_utc, stop_reason, last_fully_valued_ts_utc,
+ 31  72 #   last_executed_ts_utc, complete_performance, affected_instrument_ids,
+ 32  73 #   affected_exposure, affected_exposure_ts_utc, affected_exposure_basis,
+ 33  71 #   assumptions_available, valuation_state, frozen_instrument_sessions,
+ 34  77 #   max_frozen_equity_weight, frozen_at_end_value, assumed_terminal_outcomes,
+ 35  69 #   final_equity, annualized_return, volatility, win_rate, avg_trade,
+ 36  77 #   time_in_market, error_class, error_msg, params, feature_params, warnings,
+ 37  77 #   diagnostics, feature_fingerprints, risk_chain_hash, provenance, t_engine,
+ 38  30 #   t_results, t_fills_extract
+
+### wide native sweep cells
+  1  39 # ledgr sweep -- sweep_d8c8c9b5b75ec331
+  2  59 # i 1 candidates attempted: 1 done, 0 incomplete, 0 failed.
+  3  77 # i Rows are printed in their current table order; rank or arrange explicitly
+  4  32 #   before selecting candidates.
+  5  18 # A tibble: 1 × 10
+  6  78   label candidate_id    status sharpe_ratio total_return max_drawdown n_trades
+  7  78   <chr> <chr>           <chr>         <dbl> <chr>        <chr>           <int>
+  8  78 1 界... 界界界...界界界 DONE          -1.89 -0.0%        -0.0%               0
+  9  74 # ℹ 3 more variables: candidate_row <int>, execution_seed <int>, qty <dbl>
+ 10   0 
+ 11  28 # i Retention returns: none.
+ 12  27 # i Retention trades: none.
+ 13  18 # i Snapshot hash:
+ 14  69 #   3e5f0676f47b8888d44c4078da85970429afa2372ca704bcab87b93449dcc22b.
+ 15  20 # i Cost model hash:
+ 16  69 #   682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+ 17  24 # i Metric context hash:
+ 18  69 #   1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+ 19  42 # i Quantity steps: whole units (default).
+ 20  69 # i Steps govern the sizing verbs; raw and risk targets stay literal.
+ 21  30 # i Saved artifact: not saved.
+ 22  80 # i Review before saving or sharing. Private strategy source, signals, reachable
+ 23  56 #   helpers, settings and literals travel with the file.
+ 24  74 # i Hidden columns (38): completion_evidence_available, completion_status,
+ 25  63 #   requested_start_utc, requested_end_utc, achieved_start_utc,
+ 26  60 #   achieved_end_utc, stop_reason, last_fully_valued_ts_utc,
+ 27  72 #   last_executed_ts_utc, complete_performance, affected_instrument_ids,
+ 28  73 #   affected_exposure, affected_exposure_ts_utc, affected_exposure_basis,
+ 29  71 #   assumptions_available, valuation_state, frozen_instrument_sessions,
+ 30  77 #   max_frozen_equity_weight, frozen_at_end_value, assumed_terminal_outcomes,
+ 31  69 #   final_equity, annualized_return, volatility, win_rate, avg_trade,
+ 32  77 #   time_in_market, error_class, error_msg, params, feature_params, warnings,
+ 33  77 #   diagnostics, feature_fingerprints, risk_chain_hash, provenance, t_engine,
+ 34  30 #   t_results, t_fills_extract
+
+### four-column explanation subset
+  1  47 Decision explanation | 23 decisions | 4 columns
+  2  63   member held  feature_identity               completion_status
+  3  50   TRUE   FALSE {feature_set_hash="ce8aa0..."} DONE
+  4  50   TRUE   TRUE  {feature_set_hash="ce8aa0..."} DONE
+  5  50   TRUE   TRUE  {feature_set_hash="ce8aa0..."} DONE
+  6  50   TRUE   TRUE  {feature_set_hash="ce8aa0..."} DONE
+  7  50   TRUE   TRUE  {feature_set_hash="ce8aa0..."} DONE
+  8  50   TRUE   TRUE  {feature_set_hash="ce8aa0..."} DONE
+  9  50   TRUE   TRUE  {feature_set_hash="ce8aa0..."} DONE
+ 10  50   TRUE   TRUE  {feature_set_hash="ce8aa0..."} DONE
+ 11  62 15 more decisions. All rows and columns: tibble::as_tibble(x).

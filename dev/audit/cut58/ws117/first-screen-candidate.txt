@@ -39,7 +39,7 @@ Decision explanation | DEMO_08 | 1 decision | 23 columns
 All rows and columns: tibble::as_tibble(x).
 
 ==== mixed @ 80
-# ledgr sweep -- sweep_e57c5f43f567cc6b
+# ledgr sweep -- sweep_a211c03321a0017c
 # i 16 candidates attempted: 15 done, 0 incomplete, 1 failed.
 # i Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues.
 # i Rows are printed in their current table order; rank or arrange explicitly
@@ -91,7 +91,7 @@ All rows and columns: tibble::as_tibble(x).
 #   t_results, t_fills_extract
 
 ==== mixed @ 120
-# ledgr sweep -- sweep_e57c5f43f567cc6b
+# ledgr sweep -- sweep_a211c03321a0017c
 # i 16 candidates attempted: 15 done, 0 incomplete, 1 failed.
 # i Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues.
 # i Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.
@@ -141,23 +141,24 @@ All rows and columns: tibble::as_tibble(x).
 
 Top candidates:
 # A tibble: 3 × 31
-   rank   qty candidate_id candidate_row status final_equity total_return
-  <int> <int> <chr>                <int> <chr>         <dbl> <chr>
-1     1     1 case01                   1 DONE           1000 +0.0%
-2     2     2 case02                   2 DONE           1000 +0.0%
-3     3     3 case03                   3 DONE           1000 +0.0%
-# ℹ 24 more variables: sharpe_ratio <dbl>, max_drawdown <chr>, n_trades <int>,
-#   completion_evidence_available <lgl>, completion_status <chr>,
-#   requested_start_utc <dttm>, requested_end_utc <dttm>,
-#   achieved_start_utc <dttm>, achieved_end_utc <dttm>, stop_reason <chr>,
+   rank candidate_id status total_return sharpe_ratio max_drawdown n_trades
+  <int> <chr>        <chr>  <chr>               <dbl> <chr>           <int>
+1     1 case01       DONE   +0.0%                  NA 0.0%                0
+2     2 case02       DONE   +0.0%                  NA 0.0%                0
+3     3 case03       DONE   +0.0%                  NA 0.0%                0
+# ℹ 24 more variables: completion_evidence_available <lgl>,
+#   completion_status <chr>, requested_start_utc <dttm>,
+#   requested_end_utc <dttm>, achieved_start_utc <dttm>,
+#   achieved_end_utc <dttm>, stop_reason <chr>,
 #   last_fully_valued_ts_utc <dttm>, last_executed_ts_utc <dttm>,
 #   complete_performance <lgl>, affected_instrument_ids <list>,
 #   affected_exposure <dbl>, affected_exposure_ts_utc <dttm>, …
 
 Issue rows: 1 (status, cause and settings):
   case16  FAILED  ledgr_strategy_error: Illustrative candidate failure
-    settings: qty=16
-Full records, with settings, error_msg and all warnings: review$issues.
+    settings: {qty=16}
+Full settings: ledgr_candidate(sweep, "<candidate_id>", allow_failed = TRUE).
+Error messages and all warnings: review$issues.
 
 ==== mixed-review @ 120
 # ledgr sweep review
@@ -182,38 +183,39 @@ Top candidates:
 
 Issue rows: 1 (status, cause and settings):
   case16  FAILED  ledgr_strategy_error: Illustrative candidate failure (at 2018-01-01T00:00:00Z)
-    settings: qty=16
-Full records, with settings, error_msg and all warnings: review$issues.
+    settings: {qty=16}
+Full settings: ledgr_candidate(sweep, "<candidate_id>", allow_failed = TRUE). Error messages and all warnings:
+review$issues.
 
 ==== many-candidates @ 80
-# ledgr sweep -- sweep_da8f5fe34c61e500
+# ledgr sweep -- sweep_29e1e039dc4e9680
 # i 20 candidates attempted: 20 done, 0 incomplete, 0 failed.
 # i Rows are printed in their current table order; rank or arrange explicitly
 #   before selecting candidates.
 # A tibble: 20 × 10
-   buffer   qty candidate_id       status sharpe_ratio total_return max_drawdown
-    <dbl> <dbl> <chr>              <chr>         <dbl> <chr>        <chr>
- 1  0         5 strategy_6ba3c3a1… DONE          1.86  +43.8%       -4.5%
- 2  0        10 strategy_5e3e325b… DONE          1.92  +87.6%       -7.1%
- 3  0.005     5 strategy_f6793b0f… DONE          1.52  +33.2%       -8.8%
- 4  0.005    10 strategy_4c2e2df9… DONE          1.57  +65.2%       -13.9%
- 5  0.01      5 strategy_87262106… DONE          1.67  +34.5%       -7.1%
- 6  0.01     10 strategy_7eefce71… DONE          1.69  +67.3%       -11.4%
- 7  0.015     5 strategy_1c2cd1db… DONE          1.73  +33.4%       -4.9%
- 8  0.015    10 strategy_4a6757b8… DONE          1.78  +66.9%       -7.9%
- 9  0.02      5 strategy_faf282e5… DONE          1.61  +29.7%       -4.0%
-10  0.02     10 strategy_7399d92d… DONE          1.66  +60.1%       -7.0%
-11  0.025     5 strategy_5023c245… DONE          1.57  +26.8%       -4.7%
-12  0.025    10 strategy_a3d43804… DONE          1.61  +54.0%       -7.8%
-13  0.03      5 strategy_0c7d2dee… DONE          1.41  +21.8%       -4.6%
-14  0.03     10 strategy_318c3b98… DONE          1.45  +43.8%       -7.9%
-15  0.035     5 strategy_6340c96b… DONE          1.12  +16.3%       -4.4%
-16  0.035    10 strategy_b17e015a… DONE          1.15  +32.8%       -7.9%
-17  0.04      5 strategy_162e2633… DONE          1.02  +13.6%       -4.1%
-18  0.04     10 strategy_bf2d35d4… DONE          1.03  +27.1%       -7.4%
-19  0.045     5 strategy_22689ec6… DONE          0.927 +11.4%       -3.0%
-20  0.045    10 strategy_7561a1b7… DONE          0.932 +22.8%       -5.6%
-# ℹ 3 more variables: n_trades <int>, candidate_row <int>, execution_seed <int>
+   buffer candidate_id    status sharpe_ratio total_return max_drawdown n_trades
+    <dbl> <chr>           <chr>         <dbl> <chr>        <chr>           <int>
+ 1  0     strate...a1eb7a DONE          1.86  +43.8%       -4.5%             732
+ 2  0     strate...5bf7b5 DONE          1.92  +87.6%       -7.1%             728
+ 3  0.005 strate...0f93d6 DONE          1.52  +33.2%       -8.8%             786
+ 4  0.005 strate...f987ba DONE          1.57  +65.2%       -13.9%            778
+ 5  0.01  strate...06e832 DONE          1.67  +34.5%       -7.1%             751
+ 6  0.01  strate...710c27 DONE          1.69  +67.3%       -11.4%            750
+ 7  0.015 strate...dbe68e DONE          1.73  +33.4%       -4.9%             737
+ 8  0.015 strate...b8e612 DONE          1.78  +66.9%       -7.9%             737
+ 9  0.02  strate...e5083a DONE          1.61  +29.7%       -4.0%             708
+10  0.02  strate...2deb44 DONE          1.66  +60.1%       -7.0%             706
+11  0.025 strate...45d9e5 DONE          1.57  +26.8%       -4.7%             640
+12  0.025 strate...048f14 DONE          1.61  +54.0%       -7.8%             638
+13  0.03  strate...eedcda DONE          1.41  +21.8%       -4.6%             599
+14  0.03  strate...9885d6 DONE          1.45  +43.8%       -7.9%             598
+15  0.035 strate...6b3747 DONE          1.12  +16.3%       -4.4%             523
+16  0.035 strate...5af8c7 DONE          1.15  +32.8%       -7.9%             522
+17  0.04  strate...33afe9 DONE          1.02  +13.6%       -4.1%             475
+18  0.04  strate...d4865f DONE          1.03  +27.1%       -7.4%             475
+19  0.045 strate...c6fa80 DONE          0.927 +11.4%       -3.0%             422
+20  0.045 strate...b7e3f1 DONE          0.932 +22.8%       -5.6%             422
+# ℹ 3 more variables: candidate_row <int>, execution_seed <int>, qty <dbl>
 
 # i Retention returns: none.
 # i Retention trades: none.
@@ -241,32 +243,33 @@ Full records, with settings, error_msg and all warnings: review$issues.
 #   t_results, t_fills_extract
 
 ==== many-candidates @ 120
-# ledgr sweep -- sweep_da8f5fe34c61e500
+# ledgr sweep -- sweep_29e1e039dc4e9680
 # i 20 candidates attempted: 20 done, 0 incomplete, 0 failed.
 # i Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.
 # A tibble: 20 × 10
-   buffer   qty candidate_id         status sharpe_ratio total_return max_drawdown n_trades candidate_row execution_seed
-    <dbl> <dbl> <chr>                <chr>         <dbl> <chr>        <chr>           <int>         <int>          <int>
- 1  0         5 strategy_6ba3c3a1eb… DONE          1.86  +43.8%       -4.5%             732             1     1844352820
- 2  0        10 strategy_5e3e325bf7… DONE          1.92  +87.6%       -7.1%             728             2     1205621545
- 3  0.005     5 strategy_f6793b0f93… DONE          1.52  +33.2%       -8.8%             786             3     1540798295
- 4  0.005    10 strategy_4c2e2df987… DONE          1.57  +65.2%       -13.9%            778             4     1111429075
- 5  0.01      5 strategy_87262106e8… DONE          1.67  +34.5%       -7.1%             751             5     1129891668
- 6  0.01     10 strategy_7eefce710c… DONE          1.69  +67.3%       -11.4%            750             6      375850870
- 7  0.015     5 strategy_1c2cd1dbe6… DONE          1.73  +33.4%       -4.9%             737             7     1276686602
- 8  0.015    10 strategy_4a6757b8e6… DONE          1.78  +66.9%       -7.9%             737             8      203685988
- 9  0.02      5 strategy_faf282e508… DONE          1.61  +29.7%       -4.0%             708             9     1094843651
-10  0.02     10 strategy_7399d92deb… DONE          1.66  +60.1%       -7.0%             706            10      944033960
-11  0.025     5 strategy_5023c245d9… DONE          1.57  +26.8%       -4.7%             640            11     1389919306
-12  0.025    10 strategy_a3d438048f… DONE          1.61  +54.0%       -7.8%             638            12     1967183499
-13  0.03      5 strategy_0c7d2deedc… DONE          1.41  +21.8%       -4.6%             599            13      219904817
-14  0.03     10 strategy_318c3b9885… DONE          1.45  +43.8%       -7.9%             598            14     2024728592
-15  0.035     5 strategy_6340c96b37… DONE          1.12  +16.3%       -4.4%             523            15      173395048
-16  0.035    10 strategy_b17e015af8… DONE          1.15  +32.8%       -7.9%             522            16      978452898
-17  0.04      5 strategy_162e2633af… DONE          1.02  +13.6%       -4.1%             475            17      610991045
-18  0.04     10 strategy_bf2d35d486… DONE          1.03  +27.1%       -7.4%             475            18     1883207285
-19  0.045     5 strategy_22689ec6fa… DONE          0.927 +11.4%       -3.0%             422            19     2139086098
-20  0.045    10 strategy_7561a1b7e3… DONE          0.932 +22.8%       -5.6%             422            20     1844086092
+   buffer   qty candidate_id          status sharpe_ratio total_return max_drawdown n_trades candidate_row
+    <dbl> <dbl> <chr>                 <chr>         <dbl> <chr>        <chr>           <int>         <int>
+ 1  0         5 strategy_6ba3c3a1eb7a DONE          1.86  +43.8%       -4.5%             732             1
+ 2  0        10 strategy_5e3e325bf7b5 DONE          1.92  +87.6%       -7.1%             728             2
+ 3  0.005     5 strategy_f6793b0f93d6 DONE          1.52  +33.2%       -8.8%             786             3
+ 4  0.005    10 strategy_4c2e2df987ba DONE          1.57  +65.2%       -13.9%            778             4
+ 5  0.01      5 strategy_87262106e832 DONE          1.67  +34.5%       -7.1%             751             5
+ 6  0.01     10 strategy_7eefce710c27 DONE          1.69  +67.3%       -11.4%            750             6
+ 7  0.015     5 strategy_1c2cd1dbe68e DONE          1.73  +33.4%       -4.9%             737             7
+ 8  0.015    10 strategy_4a6757b8e612 DONE          1.78  +66.9%       -7.9%             737             8
+ 9  0.02      5 strategy_faf282e5083a DONE          1.61  +29.7%       -4.0%             708             9
+10  0.02     10 strategy_7399d92deb44 DONE          1.66  +60.1%       -7.0%             706            10
+11  0.025     5 strategy_5023c245d9e5 DONE          1.57  +26.8%       -4.7%             640            11
+12  0.025    10 strategy_a3d438048f14 DONE          1.61  +54.0%       -7.8%             638            12
+13  0.03      5 strategy_0c7d2deedcda DONE          1.41  +21.8%       -4.6%             599            13
+14  0.03     10 strategy_318c3b9885d6 DONE          1.45  +43.8%       -7.9%             598            14
+15  0.035     5 strategy_6340c96b3747 DONE          1.12  +16.3%       -4.4%             523            15
+16  0.035    10 strategy_b17e015af8c7 DONE          1.15  +32.8%       -7.9%             522            16
+17  0.04      5 strategy_162e2633afe9 DONE          1.02  +13.6%       -4.1%             475            17
+18  0.04     10 strategy_bf2d35d4865f DONE          1.03  +27.1%       -7.4%             475            18
+19  0.045     5 strategy_22689ec6fa80 DONE          0.927 +11.4%       -3.0%             422            19
+20  0.045    10 strategy_7561a1b7e3f1 DONE          0.932 +22.8%       -5.6%             422            20
+# ℹ 1 more variable: execution_seed <int>
 
 # i Retention returns: none.
 # i Retention trades: none.
@@ -319,8 +322,8 @@ Steps govern the sizing verbs; raw and risk targets stay literal.
 ==== promotion @ 80
 ledgr promotion context
 Run:        chosen
-Source:     sweep sweep_da8f5fe34c61e500 (exploratory)
-Promoted:   2026-12-28 00:08:51 UTC
+Source:     sweep sweep_29e1e039dc4e9680 (exploratory)
+Promoted:   2026-12-28 01:48:40 UTC
 Note:       Smallest position for the demonstration.
 Selected:   strategy_6ba3c3a1eb7a, member 1 of 20
 Strategy:   {buffer=0, qty=5}
@@ -332,8 +335,8 @@ Full record: unclass(x); every member in x$candidate_summary.
 ==== promotion @ 120
 ledgr promotion context
 Run:        chosen
-Source:     sweep sweep_da8f5fe34c61e500 (exploratory)
-Promoted:   2026-12-28 00:08:51 UTC
+Source:     sweep sweep_29e1e039dc4e9680 (exploratory)
+Promoted:   2026-12-28 01:48:40 UTC
 Note:       Smallest position for the demonstration.
 Selected:   strategy_6ba3c3a1eb7a, member 1 of 20
 Strategy:   {buffer=0, qty=5}
@@ -412,7 +415,7 @@ Session: 04b3a865ff60a5c679cf551cc15db307d1f04757f812247df913f792888ff83b
 ledgr promotion context
 Run:        wf-chosen
 Source:     walk-forward session 04b3a865...888ff83b, fold 3
-Promoted:   2026-12-28 00:09:01 UTC
+Promoted:   2026-12-28 01:48:49 UTC
 Note:       Fold three winner.
 Selected:   feature_81865c745d54/strategy_2c20acba1fab, member 1 of 1
 Strategy:   {qty=10}
@@ -427,7 +430,7 @@ Full record: unclass(x); every member in x$candidate_summary.
 ledgr promotion context
 Run:        wf-chosen
 Source:     walk-forward session 04b3a865...888ff83b, fold 3
-Promoted:   2026-12-28 00:09:01 UTC
+Promoted:   2026-12-28 01:48:49 UTC
 Note:       Fold three winner.
 Selected:   feature_81865c745d54/strategy_2c20acba1fab, member 1 of 1
 Strategy:   {qty=10}

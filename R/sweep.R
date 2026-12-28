@@ -1025,7 +1025,10 @@ print.ledgr_sweep_results <- function(x, ...) {
     ),
     footer_requires_complete = c(rep(FALSE, 7L + length(step_lines)), TRUE),
     ...,
-    wrap_footer = TRUE
+    wrap_footer = TRUE,
+    # Identity, status and the standard metrics stay on screen; settings
+    # use the remaining width and the overflow list names the rest.
+    keep = .ledgr_sweep_print_keep
   )
 }
 

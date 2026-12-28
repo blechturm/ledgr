@@ -120,8 +120,9 @@ test_that("crossed feature and strategy namespaces survive promotion and paramet
     expect_identical(candidate$params, list(qty = 3L))
     expect_identical(candidate$feature_params, list(n = 2L))
     expect_length(candidate$feature_fingerprints, 1L)
-    # One column per strategy and feature parameter precedes candidate_id.
-    lines <- capture.output(print(surface))
+    # One column per strategy and feature parameter precedes candidate_id
+    # when the width leaves room beside the candidate, status and metrics.
+    lines <- withr::with_options(list(width = 120), capture.output(print(surface)))
     expect_match(lines[grep("candidate_id", lines)[[1L]]], "^ +qty +n +candidate_id ")
   }
   run <- ledgr::ledgr_promote(exp, ledgr::ledgr_candidate(reopened, 1L), run_id = "namespace-promoted")
@@ -169,15 +170,17 @@ test_that("sweep and review prints project parameters into columns while rows ke
   for (k in 1:2) {
     expect_match(shown[[header + 1L + k]], sprintf("%+.1f%%", 100 * review$top$total_return[[k]]), fixed = TRUE)
   }
-  # Three or more parameters print one column each at 80 columns; the tibble
-  # print summarises the rest.
+  # At 80 columns parameters use the width the candidate, status and metrics
+  # leave; the tibble print names the rest.
   wide <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(
     x = list(strategy = list(fast = 1L, slow = 2L, qty = 1), feature = list(n = 2L)),
     y = list(strategy = list(fast = 2L, slow = 3L, qty = 2), feature = list(n = 3L))))
   options(width = 80)
   printed <- capture.output(print(wide))
-  expect_match(printed[[grep("candidate_id", printed)[[1L]]]], "^ +fast +qty +slow +n candidate_id")
+  expect_match(printed[[grep("candidate_id", printed)[[1L]]]],
+    "^ +fast +candidate_id +status +sharpe_ratio +total_return +max_drawdown +n_trades")
   expect_true(any(grepl("more variables", printed, fixed = TRUE)))
+  for (key in c("qty", "slow", "n")) expect_true(any(grepl(paste0("\\b", key, " <"), printed)), label = key)
   expect_true(all(nchar(printed[1:10], type = "width") <= 80L))
 })
 
@@ -201,6 +204,56 @@ test_that("review prints project the top rows by position and keep any admitted 
   # Keys grouped once: sparse distinct keys each get a column with missing cells.
   expect_identical(ledgr:::ledgr_param_columns(list(list(a = 1), list(b = 2L), list(c = "x"))),
     list(a = c(1, NA, NA), b = c(NA, 2L, NA), c = c(NA, NA, "x")))
+  # An unnamed setting keeps its value under its role-prefixed column.
+  unnamed <- tibble::tibble(candidate_id = c("u", "v"), status = "DONE", total_return = c(0.2, 0.1),
+    params = list(list(7), list(qty = 3)), feature_params = list(list(), list()))
+  shown <- capture.output(print(ledgr::ledgr_sweep_review(unnamed, rank_by = -total_return, n = 2)))
+  header <- grep("candidate_id", shown)[[1L]]
+  expect_match(shown[[header]], "^ +rank +strategy_ +qty candidate_id")
+  expect_match(shown[[header + 2L]], "^1 +1 +7 +NA u ")
+})
+
+test_that("sweep and review prints keep wide-character IDs and settings within 80 display columns", {
+  # The candidate ID and a setting value are 45 wide characters (90 columns).
+  wide <- strrep("\u754c", 45L)
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$qty),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  sweep <- ledgr::ledgr_sweep(exp, do.call(ledgr::ledgr_grid_named,
+    stats::setNames(list(list(strategy = list(label = wide, qty = 1))), wide)))
+  plain <- tibble::tibble(candidate_id = wide, status = "DONE", total_return = 0.1,
+    params = list(stats::setNames(list(wide, 1, 2L), c("label", "qty", strrep("\u754c", 20L)))),
+    feature_params = list(list(fast_n = 10L)))
+  withr::local_options(width = 80)
+  prints <- list(sweep = capture.output(print(sweep)),
+    review = capture.output(print(ledgr::ledgr_sweep_review(sweep, rank_by = -sharpe_ratio))),
+    plain = capture.output(print(ledgr::ledgr_sweep_review(plain, rank_by = total_return))))
+  for (name in names(prints)) {
+    shown <- prints[[name]]
+    expect_true(all(nchar(shown, type = "width") <= 80L), label = name)
+    # The row shows a shortened ID beside its status.
+    expect_true(any(grepl("^1 .*\u754c\\.\\.\\.\u754c.* DONE ", shown)), label = name)
+  }
+  # The shortened ID leaves room for every metric.
+  expect_true(any(grepl("candidate_id +status +sharpe_ratio +total_return +max_drawdown +n_trades$", prints$sweep)))
+  # A shortened setting shows in its column where the width allows.
+  short_id <- tibble::tibble(candidate_id = "a", status = "DONE", total_return = 0.1,
+    params = list(list(label = wide)), feature_params = list(list()))
+  shown <- capture.output(print(ledgr::ledgr_sweep_review(short_id, rank_by = total_return)))
+  expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_true(any(grepl("^1 +1 \u754c+\\.\\.\\.\u754c+ +a +DONE ", shown)))
+  # So does a setting whose 20-character wide name is shortened.
+  wide_name <- tibble::tibble(candidate_id = "a", status = "DONE", total_return = 0.1,
+    params = list(stats::setNames(list(7), strrep("\u754c", 20L))), feature_params = list(list()))
+  shown <- capture.output(print(ledgr::ledgr_sweep_review(wide_name, rank_by = total_return)))
+  expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_true(any(grepl("^ +rank \u754c+\\.\\.\\.\u754c+ +candidate_id", shown)))
+  expect_true(any(grepl("^1 +1 +7 a +DONE ", shown)))
+  # Values keep the full text.
+  expect_identical(sweep$candidate_id, wide)
+  expect_identical(sweep$params[[1L]]$label, wide)
 })
 
 test_that("a reopened sweep with a long saved ID prints a bounded title and names the full ID", {
@@ -248,6 +301,13 @@ test_that("grid, promotion and candidate prints render settings with one compact
                             strategy_differences = character())), class = c("ledgr_promotion_context", "list"))
     expect_true(paste("Strategy:  ", expected[[k]]) %in% capture.output(print(context)), label = k)
   }
+  # A string shortened next to an escaped quote drops the partial escape and
+  # keeps both delimiters.
+  escaped <- tibble::new_tibble(list(session_id = "s", candidate_label = "a",
+    params_hash = strrep("0", 64L), feature_params_hash = strrep("1", 64L),
+    params = list(list(label = paste0(strrep("a", 16L), "\"", strrep("z", 50L)))), feature_params = list(list())),
+    nrow = 1L, class = "ledgr_walk_forward_grid")
+  expect_identical(capture.output(print(escaped))[[3L]], "  a  {label=\"aaaaaaaaaaaaaaaa...\"}  {}")
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
     db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)

@@ -1022,10 +1022,17 @@ Accepted change pending:
   holdable as a column name is prefixed with its role (`strategy_`,
   `feature_`); a parameter absent from a candidate shows missing; a column
   holding a value that is not a plain scalar of one type shows the compact
-  settings text. The review's issue print leads each row with its status
-  and cause, follows it with the row's settings, and names `$issues` for the
-  full rows. Sweep prints state the selection counts, the issue pointer and
-  the row order before the rows. Prints
+  settings text. Candidate ID, status and the standard metrics stay within
+  the display width; parameter columns use the remaining width and the
+  printer's column overflow list names the rest. Table prints shorten text
+  cells and column names by display width before the tibble printer sees
+  them. The review's issue print shows the first ten issue rows, each led
+  by its status and cause and followed by a bounded preview of its typed
+  settings on the compact renderer (the review keeps those records for the
+  print; without them, the returned settings text), counts the rest, and
+  names the routes to the full settings and the full rows. Sweep prints
+  state the selection counts, the issue pointer and the row order before
+  the rows. Prints
   that cannot use columns (walk-forward grid, promotion context, sweep
   candidate) show settings through one compact renderer: fields in record
   order within a fixed width, strings quoted once (a long one shortened

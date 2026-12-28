@@ -74,14 +74,18 @@
   warnings before one line per fold. Values are unchanged.
 - Sweep prints state the selection counts and row order before the rows and
   name `ledgr_sweep_review()$issues` when a candidate failed, stopped or
-  warned. The review lists each issue with its status, cause and settings.
-  Returns and drawdowns print as percentages in the review, walk-forward
-  and promotion prints, as in the sweep print.
+  warned. The review prints the first ten issue rows with status, cause and
+  a short settings preview, counts the rest and names the routes to full
+  records. Returns and drawdowns print as percentages in the review,
+  walk-forward and promotion prints, as in the sweep print.
 - Sweep, reopened-sweep and review prints show one column per strategy and
-  feature parameter instead of one compact string. Sweep rows and the
-  review's `top` and `issues` tables are unchanged. The walk-forward grid,
-  promotion context and candidate prints share one compact settings text
-  that quotes strings once and shows dates as dates.
+  feature parameter instead of one compact string. Candidate ID, status and
+  the standard metrics stay on screen; parameter columns use the remaining
+  width and the column overflow list names the rest. Table prints shorten
+  text cells by display width, so wide characters stay within the width.
+  Sweep rows and the review's `top` and `issues` tables are unchanged. The
+  walk-forward grid, promotion context and candidate prints share one
+  compact settings text that quotes strings once and shows dates as dates.
 - Printed quantity-step lines say that steps govern the sizing verbs and
   that raw and risk-transformed targets stay literal.
 - `run_id` is the first column of the equity, returns, fills, trades and

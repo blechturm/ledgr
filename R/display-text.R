@@ -119,7 +119,9 @@ ledgr_settings_text <- function(record, width = .ledgr_settings_width) {
       room <- width - ledgr_text_width(head) - 6L
       if (quoted && room >= 1L) {
         inner <- substr(value, 2L, nchar(value) - 1L)
-        return(paste0(head, "\"", strtrim(inner, room), "...\"}"))
+        # A cut inside an escape would leave a dangling backslash.
+        clipped <- sub("\\\\+$", "", strtrim(inner, room))
+        return(paste0(head, "\"", clipped, "...\"}"))
       }
       return(paste0(ledgr_clip_text(candidate, width - 1L), "}"))
     }
@@ -157,17 +159,23 @@ ledgr_param_columns <- function(params, feature_params = NULL, reserved = charac
   })
   overlap <- intersect(prepared$strategy$keys, prepared$feature$keys)
   unholdable <- function(key) !nzchar(key) | grepl("^\\.\\.(\\.|[0-9]+)$", key)
-  columns <- list()
-  labels <- character()
+  count <- sum(lengths(lapply(prepared, `[[`, "keys")))
+  columns <- vector("list", count)
+  labels <- character(count)
+  offset <- 0L
   for (role in names(prepared)) {
     p <- prepared[[role]]
-    for (key in p$keys) {
-      at <- p$groups[[key]]
-      columns[[length(columns) + 1L]] <- ledgr_param_column(p$values[at], p$owner[at], n,
-                                                            p$lens[at], p$types[at], p$objects[at])
-      prefix <- key %in% overlap || key %in% reserved || unholdable(key)
-      labels <- c(labels, if (prefix) paste0(role, "_", key) else key)
+    prefix <- p$keys %in% overlap | p$keys %in% reserved | unholdable(p$keys)
+    role_labels <- p$keys
+    role_labels[prefix] <- paste0(role, "_", p$keys[prefix], recycle0 = TRUE)
+    labels[offset + seq_along(role_labels)] <- role_labels
+    # Groups are read by position: a name lookup would rescan the keys.
+    for (j in seq_along(p$keys)) {
+      at <- p$groups[[j]]
+      columns[[offset + j]] <- ledgr_param_column(p$values[at], p$owner[at], n,
+                                                  p$lens[at], p$types[at], p$objects[at])
     }
+    offset <- offset + length(role_labels)
   }
   names(columns) <- utils::tail(make.unique(c(reserved, labels), sep = "_"), length(labels))
   columns
@@ -209,4 +217,88 @@ ledgr_wrap_text <- function(lines, prefix = "", indent = prefix, width = ledgr_d
     }
     c(out, current)
   }), use.names = FALSE)
+}
+
+# Table prints (contract sweep printing). The tibble printer shortens wide
+# characters by count, so a row can pass the display width. ledgr prints a
+# display copy instead and does the shortening itself, by display width:
+# character cells and column names on the printed rows are first shortened
+# to `.ledgr_cell_width` columns, and the printer's own shortening is off.
+# Then, like the printer, columns are taken in order at their narrowest (a
+# text column down to its name, at least 5 columns), the rest move to the
+# printer's overflow list, and the room left widens the shortened columns
+# again. Columns named in `keep` are taken first, so they stay on screen;
+# the other columns before the last kept one use the remaining width.
+.ledgr_cell_width <- 30L
+.ledgr_sweep_print_keep <- c("candidate_id", "status", "sharpe_ratio", "total_return", "max_drawdown", "n_trades")
+
+ledgr_print_view <- function(view, keep = character(), ...) {
+  args <- list(...)
+  width <- args$width
+  width <- if (is.numeric(width) && length(width) == 1L && is.finite(width)) as.integer(width) else ledgr_display_width()
+  old <- options(pillar.min_chars = Inf)
+  on.exit(options(old), add = TRUE)
+  rows <- ledgr_view_rows(nrow(view), args$n)
+  cell <- max(10L, min(.ledgr_cell_width, width - 8L))
+  shown <- names(view)
+  names(view) <- make.unique(ledgr_clip_middle(shown, cell), sep = "_")
+  keep <- names(view)[shown %in% keep]
+  at <- seq_len(rows)
+  for (name in names(view)[vapply(view, is.character, logical(1))]) {
+    view[[name]][at] <- ledgr_clip_middle(view[[name]][at], cell)
+  }
+  # A width past the display width asks the printer for several tiers of
+  # columns; each tier then fits the display width on its own.
+  tiers <- is.numeric(args$width) && length(args$width) == 1L && !is.na(args$width) &&
+    args$width > ledgr_display_width()
+  if (rows > 0L && ncol(view) > 0L && !tiers) view <- ledgr_view_fit(view, keep, width, rows)
+  print(view, ...)
+}
+
+# The rows the tibble printer shows for `n`.
+ledgr_view_rows <- function(n_rows, n) {
+  if (is.numeric(n) && length(n) == 1L && !is.na(n)) return(as.integer(min(n_rows, n)))
+  most <- getOption("pillar.print_max", getOption("tibble.print_max", 20L))
+  if (n_rows > most) min(n_rows, getOption("pillar.print_min", getOption("tibble.print_min", 10L))) else n_rows
+}
+
+# The printed width of one column and of its title, measured by the tibble
+# printer itself.
+ledgr_view_column_width <- function(column, rows) {
+  lines <- format(column, width = Inf, n = rows)
+  lines <- lines[!startsWith(lines, "#")]
+  prefix <- nchar(as.character(rows)) + 1L
+  c(max(ledgr_text_width(lines)) - prefix, ledgr_text_width(trimws(lines[[1L]])))
+}
+
+ledgr_view_fit <- function(view, keep, width, rows) {
+  cols <- names(view)
+  last <- if (length(keep)) max(match(keep, cols)) else length(cols)
+  region <- cols[seq_len(last)]
+  measured <- vapply(region, function(name) ledgr_view_column_width(view[name], rows), numeric(2))
+  widths <- measured[1L, ]
+  chars <- vapply(view[region], is.character, logical(1))
+  floors <- widths
+  floors[chars] <- pmin(widths[chars], pmax(5, measured[2L, chars]))
+  others <- setdiff(region, keep)
+  # Kept columns at their narrowest, then the other columns in order at
+  # their narrowest up to the first that does not fit, as the printer does.
+  budget <- width - nchar(as.character(rows)) - sum(floors[keep] + 1)
+  stays <- cumsum(floors[others] + 1) <= budget
+  budget <- budget - sum(floors[others][stays] + 1)
+  # The room left widens shortened text columns, kept ones first.
+  at <- seq_len(rows)
+  for (name in c(keep, others[stays])) {
+    if (widths[[name]] <= floors[[name]]) next
+    target <- floors[[name]] + max(0, min(budget, widths[[name]] - floors[[name]]))
+    budget <- budget - (target - floors[[name]])
+    if (target < widths[[name]]) view[[name]][at] <- ledgr_view_clip(view[[name]][at], target)
+  }
+  moved <- others[!stays]
+  view[c(setdiff(cols, moved), moved)]
+}
+
+# Below seven columns there is no room for both ends of a value.
+ledgr_view_clip <- function(x, width) {
+  if (width >= 7) ledgr_clip_middle(x, width) else ledgr_clip_text(x, width)
 }

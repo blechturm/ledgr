@@ -200,6 +200,16 @@ test_that("the explanation print leads with outcome and reason at 80 columns, la
   expect_length(grep(paste0("^  2020-01-0[1-8] +\\{feature_set_hash=\"", substr(hash, 1L, 6L)), picked), 8L)
   only <- capture.output(print(why["feature_identity"]))
   expect_length(grep("^  \\{feature_set_hash=", only), 8L)
+  # Only the full schema prints the curated columns: selecting exactly
+  # member, held, feature_identity and completion_status shows those rows.
+  expect_identical(names(why), c("run_id", "ts_utc", "instrument_id", "member", "held", "target_restricted",
+    "target_restriction_reason", "target_restriction_reasons", "feature_identity", "feature_identity_source",
+    "intent_reason", "quantity", "target_before_risk", "target_after_risk", "execution_ts_utc",
+    "execution_outcome", "execution_reason", "execution_reasons", "resulting_position", "mark_source",
+    "mark_age", "completion_status", "complete_performance"))
+  four <- capture.output(print(why[c("member", "held", "feature_identity", "completion_status")]))
+  expect_match(four[[2L]], "^  member +held +feature_identity +completion_status$")
+  expect_length(grep("^  TRUE +FALSE +\\{feature_set_hash=.*\\} +DONE$", four), 8L)
   # At 50 columns target and position give way and the reason is shortened;
   # the outcome and the start of the reason stay on the row.
   options(width = 50)

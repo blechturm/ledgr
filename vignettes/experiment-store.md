@@ -244,7 +244,7 @@ comparison
     # A tibble: 2 x 11
       run_id       label final_equity total_return sharpe_ratio max_drawdown n_trades win_rate
       <chr>        <chr>        <dbl> <chr>               <dbl> <chr>           <int> <chr>
-    1 trend_qty_5  Base~       10042. +0.4%               0.838 -0.5%              12 25.0%
+    1 trend_qty_5  Ba...       10042. +0.4%               0.838 -0.5%              12 25.0%
     2 trend_qty_15 <NA>        10125. +1.3%               0.851 -1.5%              12 25.0%
     # i 3 more variables: valuation_state <chr>, assumed_terminal_outcomes <int>,
     #   reproducibility_level <chr>

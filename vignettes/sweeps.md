@@ -382,26 +382,26 @@ sweep
     # i Rows are printed in their current table order; rank or arrange explicitly before
     #   selecting candidates.
     # A tibble: 16 x 12
-         qty threshold fast_n slow_n candidate_id             status sharpe_ratio total_return
-       <dbl>     <dbl>  <int>  <int> <chr>                    <chr>         <dbl> <chr>
-     1     5      0         5     20 feature_7e8c4bf8ad33/st~ DONE          0.546 +0.2%
-     2    10      0         5     20 feature_7e8c4bf8ad33/st~ DONE          0.551 +0.5%
-     3     5      0.01      5     20 feature_7e8c4bf8ad33/st~ DONE          3.08  +1.1%
-     4    10      0.01      5     20 feature_7e8c4bf8ad33/st~ DONE          3.08  +2.3%
-     5     5      0        10     20 feature_b6ef5f5a1627/st~ DONE          1.80  +0.8%
-     6    10      0        10     20 feature_b6ef5f5a1627/st~ DONE          1.81  +1.6%
-     7     5      0.01     10     20 feature_b6ef5f5a1627/st~ DONE          2.06  +0.7%
-     8    10      0.01     10     20 feature_b6ef5f5a1627/st~ DONE          2.06  +1.4%
-     9     5      0         5     40 feature_78de2ce4cf6a/st~ DONE          1.38  +0.6%
-    10    10      0         5     40 feature_78de2ce4cf6a/st~ DONE          1.39  +1.1%
-    11     5      0.01      5     40 feature_78de2ce4cf6a/st~ DONE          2.13  +0.8%
-    12    10      0.01      5     40 feature_78de2ce4cf6a/st~ DONE          2.13  +1.6%
-    13     5      0        10     40 feature_62a665e881f0/st~ DONE          1.34  +0.5%
-    14    10      0        10     40 feature_62a665e881f0/st~ DONE          1.35  +1.1%
-    15     5      0.01     10     40 feature_62a665e881f0/st~ DONE          1.30  +0.5%
-    16    10      0.01     10     40 feature_62a665e881f0/st~ DONE          1.31  +1.0%
-    # i 4 more variables: max_drawdown <chr>, n_trades <int>, candidate_row <int>,
-    #   execution_seed <int>
+         qty threshold candidate_id     status sharpe_ratio total_return max_drawdown n_trades
+       <dbl>     <dbl> <chr>            <chr>         <dbl> <chr>        <chr>           <int>
+     1     5      0    featur...76d8a16 DONE          0.546 +0.2%        -0.5%               6
+     2    10      0    featur...11704a9 DONE          0.551 +0.5%        -1.0%               6
+     3     5      0.01 featur...d8bd0c9 DONE          3.08  +1.1%        -0.3%               3
+     4    10      0.01 featur...b3f5040 DONE          3.08  +2.3%        -0.6%               3
+     5     5      0    featur...76d8a16 DONE          1.80  +0.8%        -0.3%               5
+     6    10      0    featur...11704a9 DONE          1.81  +1.6%        -0.7%               5
+     7     5      0.01 featur...d8bd0c9 DONE          2.06  +0.7%        -0.4%               3
+     8    10      0.01 featur...b3f5040 DONE          2.06  +1.4%        -0.7%               3
+     9     5      0    featur...76d8a16 DONE          1.38  +0.6%        -0.3%               3
+    10    10      0    featur...11704a9 DONE          1.39  +1.1%        -0.7%               3
+    11     5      0.01 featur...d8bd0c9 DONE          2.13  +0.8%        -0.3%               2
+    12    10      0.01 featur...b3f5040 DONE          2.13  +1.6%        -0.6%               2
+    13     5      0    featur...76d8a16 DONE          1.34  +0.5%        -0.4%               2
+    14    10      0    featur...11704a9 DONE          1.35  +1.1%        -0.8%               2
+    15     5      0.01 featur...d8bd0c9 DONE          1.30  +0.5%        -0.4%               2
+    16    10      0.01 featur...b3f5040 DONE          1.31  +1.0%        -0.8%               2
+    # i 4 more variables: candidate_row <int>, execution_seed <int>, fast_n <int>,
+    #   slow_n <int>
 
     # i Retention returns: none.
     # i Retention trades: none.

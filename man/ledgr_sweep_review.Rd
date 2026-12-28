@@ -25,11 +25,13 @@ holding or used an assumed terminal outcome stays rankable but visible.
 \code{issues} shows each incomplete or failed candidate's \code{stop_reason} and
 \code{affected_instrument_ids}. \code{counts} lists attempted, done, incomplete,
 and failed candidates; it is disclosure only. The print projects the top
-candidates' parameters into columns and shows returns and drawdowns as
+candidates' parameters into columns, keeps candidate ID, status and the
+standard metrics on screen, and shows returns and drawdowns as
 percentages. For the first ten issue rows it shows the status, the cause
 (the error class and message for a failure, the stop reason for a stop,
-else the first warning) shortened to the display width, and the
-settings; it counts any further rows. The full rows stay in \code{issues}.
+else the first warning) shortened to the display width, and a short
+preview of the settings; it counts any further rows. The full rows stay
+in \code{issues}; for a sweep, \code{ledgr_candidate(sweep, id, allow_failed = TRUE)} gives a row's full settings.
 }
 \description{
 \code{ledgr_sweep_review()} packages the common sweep-inspection shape into a

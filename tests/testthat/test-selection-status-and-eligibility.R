@@ -135,8 +135,16 @@ test_that("review and sweep prints show each issue's status and cause at 80 colu
   expect_match(text[[issue("failed")]], "^  failed +FAILED +ledgr_strategy_error: deliberate candidate failure")
   expect_match(text[[issue("warned")]], "^  warned +DONE +warning: deliberate candidate warning$")
   expect_identical(text[issue(c("stopped", "failed", "warned")) + 1L],
-    c("    settings: mode=\"stop\"", "    settings: mode=\"fail\"", "    settings: mode=\"warn\""))
-  expect_true("Full records, with settings, error_msg and all warnings: review$issues." %in% text)
+    c("    settings: {mode=\"stop\"}", "    settings: {mode=\"fail\"}", "    settings: {mode=\"warn\"}"))
+  # The named route gives a failed row's full settings.
+  expect_match(paste(text, collapse = " "), paste("Full settings: ledgr_candidate(sweep, \"<candidate_id>\",",
+    "allow_failed = TRUE). Error messages and all warnings: review$issues."), fixed = TRUE)
+  expect_identical(ledgr::ledgr_candidate(sweep, "failed", allow_failed = TRUE)$params, list(mode = "fail"))
+  # A reopened sweep previews the same typed settings.
+  ledgr::ledgr_sweep_save(sweep, snapshot, sweep_id = "issues")
+  reopened <- capture.output(print(ledgr::ledgr_sweep_review(ledgr::ledgr_sweep_open(snapshot, "issues"),
+    rank_by = -final_equity)))
+  expect_identical(reopened[startsWith(reopened, "    settings: ")], text[startsWith(text, "    settings: ")])
   # A long error class leaves room for the message.
   long <- tibble::tibble(candidate_id = c("f", "g"), status = "FAILED", error_class = strrep("c", 90L),
     error_msg = c("meaningful diagnostic", paste("long diagnostic", strrep("detail ", 15L))),
@@ -159,6 +167,47 @@ test_that("review and sweep prints show each issue's status and cause at 80 colu
   expect_false(any(grepl("$issues", clean, fixed = TRUE)))
 })
 
+test_that("the issue print previews a row's typed settings within the width while the issue table keeps its text", {
+  # A failed row with a date, a quantity and a long note: the returned
+  # settings text is the placeholder; the print renders the record.
+  long <- tibble::tibble(candidate_id = "a", status = "FAILED", error_class = "error", error_msg = "detail",
+    total_return = NA_real_,
+    params = list(list(start = as.Date("2020-01-01"), qty = 5, label = strrep("a long arbitrary note ", 4L))),
+    feature_params = list(list(fast_n = 10L, slow_n = 25L)))
+  review <- ledgr::ledgr_sweep_review(long, rank_by = total_return)
+  expect_identical(review$issues$strategy_params, "<truncated; use ledgr_candidate()>")
+  expect_identical(review$issues$feature_params, "fast_n=10, slow_n=25")
+  withr::local_options(width = 80)
+  shown <- capture.output(print(review))
+  expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_true("    settings: {start=2020-01-01, qty=5, ...}; features {fast_n=10, slow_n=25}" %in% shown)
+  expect_match(paste(shown, collapse = " "),
+    "Full settings: the params and feature_params columns of the reviewed table.", fixed = TRUE)
+})
+
+test_that("a sweep with sixteen parameters keeps candidate, status and metrics on its first 20 lines at 80 columns", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12, 13))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$qty),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  knobs <- stats::setNames(as.list(rep(1L, 15L)), sprintf("knob%02d", 1:15))
+  sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(one = list(strategy = c(list(qty = 1), knobs)),
+    two = list(strategy = c(list(qty = 2), knobs))))
+  withr::local_options(width = 80)
+  first <- utils::head(capture.output(print(sweep)), 20L)
+  expect_true(all(nchar(first, type = "width") <= 80L))
+  header <- grep("candidate_id", first)[[1L]]
+  expect_match(first[[header]], "candidate_id +status +sharpe_ratio +total_return +max_drawdown +n_trades")
+  expect_match(first[[header + 2L]], " one +DONE ")
+  # Each parameter shows as a column or is named by the overflow list.
+  for (key in c("qty", names(knobs))) expect_true(any(grepl(paste0("\\b", key, "\\b"), first)), label = key)
+  shown <- utils::head(capture.output(print(ledgr::ledgr_sweep_review(sweep, rank_by = -sharpe_ratio))), 20L)
+  expect_true(all(nchar(shown, type = "width") <= 80L))
+  expect_match(shown[[grep("candidate_id", shown)[[1L]]]],
+    "candidate_id +status +total_return +sharpe_ratio +max_drawdown +n_trades")
+})
+
 test_that("a crowded sweep shows settings, metrics, row order and the issue pointer in its first 20 lines", {
   # Eighteen completed candidates; only the last one warns.
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12, 13))),
@@ -179,7 +228,11 @@ test_that("a crowded sweep shows settings, metrics, row order and the issue poin
   expect_true("# i 18 candidates attempted: 18 done, 0 incomplete, 0 failed." %in% first)
   expect_true("# i Failures and warnings: ledgr_sweep_review(x, rank_by = ...)$issues." %in% first)
   expect_true(any(startsWith(first, "# i Rows are printed in their current table order")))
-  expect_true(any(grepl("^ +noop +qty +slot +warn +candidate_id +status +sharpe_ratio +total_return", first)))
+  # The metrics stay beside the candidate; settings take the remaining width
+  # and the overflow list names the others.
+  expect_true(any(grepl("^ +noop +candidate_id +status +sharpe_ratio +total_return +max_drawdown +n_trades", first)))
+  everything <- capture.output(print(sweep))
+  for (key in c("qty", "slot", "warn")) expect_true(any(grepl(paste0("\\b", key, " <"), everything)), label = key)
 })
 
 test_that("walk-forward training ranks only DONE candidates and score rows carry the full completion block", {

@@ -19,11 +19,14 @@
 #'   `issues` shows each incomplete or failed candidate's `stop_reason` and
 #'   `affected_instrument_ids`. `counts` lists attempted, done, incomplete,
 #'   and failed candidates; it is disclosure only. The print projects the top
-#'   candidates' parameters into columns and shows returns and drawdowns as
+#'   candidates' parameters into columns, keeps candidate ID, status and the
+#'   standard metrics on screen, and shows returns and drawdowns as
 #'   percentages. For the first ten issue rows it shows the status, the cause
 #'   (the error class and message for a failure, the stop reason for a stop,
-#'   else the first warning) shortened to the display width, and the
-#'   settings; it counts any further rows. The full rows stay in `issues`.
+#'   else the first warning) shortened to the display width, and a short
+#'   preview of the settings; it counts any further rows. The full rows stay
+#'   in `issues`; for a sweep, `ledgr_candidate(sweep, id, allow_failed =
+#'   TRUE)` gives a row's full settings.
 #' @examples
 #' \dontrun{
 #' review <- ledgr_sweep_review(sweep, rank_by = desc(sharpe_ratio), n = 5)
@@ -78,7 +81,8 @@ ledgr_sweep_review_impl <- function(sweep, n, rank_expr, rank_env, rank_missing)
   top_view <- tibble::as_tibble(top_data)
   top <- top_view[seq_len(min(n, nrow(top_view))), intersect(top_cols, names(top_view)), drop = FALSE]
   top <- ledgr_sweep_review_parameter_view(top)
-  issues <- ledgr_sweep_review_issue_rows(view)
+  issue_mask <- ledgr_sweep_review_issue_mask(view)
+  issues <- ledgr_sweep_review_issue_rows(view, issue_mask)
   counts <- ledgr_selection_counts(
     view$status,
     valuation_state = view[["valuation_state"]],
@@ -93,7 +97,19 @@ ledgr_sweep_review_impl <- function(sweep, n, rank_expr, rank_env, rank_missing)
     rank_by = paste(deparse(rank_expr), collapse = " "),
     n = n
   )
-  structure(out, class = c("ledgr_sweep_review", "list"))
+  out <- structure(out, class = c("ledgr_sweep_review", "list"))
+  # The print previews the typed settings of the first ten issue rows; the
+  # returned `issues` keep their settings text.
+  attr(out, "ledgr_issue_settings") <- ledgr_sweep_review_issue_settings(view, issue_mask)
+  out
+}
+
+ledgr_sweep_review_issue_settings <- function(view, mask) {
+  params <- view[["params"]]
+  if (!is.list(params)) return(NULL)
+  at <- utils::head(which(mask), 10L)
+  feature <- view[["feature_params"]]
+  list(strategy = params[at], feature = if (is.list(feature)) feature[at] else rep(list(list()), length(at)))
 }
 
 #' @export
@@ -109,16 +125,19 @@ print.ledgr_sweep_review <- function(x, ...) {
   }
   cat("\n")
   cat("Top candidates:\n")
-  print(ledgr_sweep_review_top_display(x), ...)
+  ledgr_print_view(ledgr_sweep_review_top_display(x), keep = c("rank", .ledgr_sweep_print_keep), ...)
   cat("\n")
-  ledgr_sweep_review_print_issues(x$issues)
+  ledgr_sweep_review_print_issues(x$issues, attr(x, "ledgr_issue_settings", exact = TRUE),
+                                  classed = inherits(x$ranked, "ledgr_sweep_results"))
   invisible(x)
 }
 
 # The first ten issue rows, each as a line with candidate, status and the
 # applicable cause, shortened to the display width, then a line with its
-# settings; a count names the rest. The full rows stay in `$issues`.
-ledgr_sweep_review_print_issues <- function(issues) {
+# settings; a count names the rest. The settings preview renders the typed
+# records the review kept for these rows, else the returned settings text.
+# The full rows stay in `$issues`.
+ledgr_sweep_review_print_issues <- function(issues, typed = NULL, classed = FALSE) {
   width <- ledgr_display_width()
   n <- if (is.data.frame(issues)) nrow(issues) else 0L
   if (n == 0L) {
@@ -140,19 +159,48 @@ ledgr_sweep_review_print_issues <- function(issues) {
                  ledgr_pad_text(status, max(ledgr_text_width(status))), "  ")
   room <- pmax(16L, width - ledgr_text_width(head))
   lead <- ledgr_sweep_review_cause_text(cause, room)
-  strategy <- field("strategy_params")[shown]
-  feature <- field("feature_params")[shown]
-  settings <- ifelse(is.na(strategy), "-", strategy)
-  with_features <- !is.na(feature) & feature != "{}"
-  settings[with_features] <- paste0(settings[with_features], "; features ", feature[with_features])
-  settings <- ledgr_clip_text(paste0("    settings: ", settings), width)
+  prefix <- "    settings: "
+  has_typed <- is.list(typed) && length(typed$strategy) == length(shown)
+  if (has_typed) {
+    settings <- ledgr_sweep_review_issue_settings_text(typed$strategy, typed$feature,
+                                                       width - ledgr_text_width(prefix))
+  } else {
+    strategy <- field("strategy_params")[shown]
+    feature <- field("feature_params")[shown]
+    settings <- ifelse(is.na(strategy), "-", strategy)
+    with_features <- !is.na(feature) & feature != "{}"
+    settings[with_features] <- paste0(settings[with_features], "; features ", feature[with_features])
+  }
+  settings <- ledgr_clip_text(paste0(prefix, settings), width)
   cat(as.vector(rbind(paste0(head, lead), settings)), sep = "\n")
   if (n > length(shown)) cat(sprintf("  ... %d more issue rows\n", n - length(shown)))
-  cat(ledgr_wrap_text(
-    "Full records, with settings, error_msg and all warnings: review$issues.",
-    width = width
-  ), sep = "\n")
+  route <- if (has_typed && isTRUE(classed)) {
+    "Full settings: ledgr_candidate(sweep, \"<candidate_id>\", allow_failed = TRUE). Error messages and all warnings: review$issues."
+  } else if (has_typed) {
+    "Full settings: the params and feature_params columns of the reviewed table. Error messages and all warnings: review$issues."
+  } else {
+    "Full records, with settings, error_msg and all warnings: review$issues."
+  }
+  cat(ledgr_wrap_text(route, width = width), sep = "\n")
   invisible(NULL)
+}
+
+# One bounded settings preview per issue row from the typed records: the
+# strategy settings, then the feature settings when there are any, each on
+# the compact renderer. Feature settings take at most a third of the room
+# when both do not fit.
+ledgr_sweep_review_issue_settings_text <- function(strategy, feature, room) {
+  sep <- "; features "
+  vapply(seq_along(strategy), function(i) {
+    f <- feature[[i]]
+    if (!is.list(f) || !length(f)) return(ledgr_settings_text(strategy[[i]], room))
+    both <- paste0(ledgr_settings_text(strategy[[i]], room), sep, ledgr_settings_text(f, room))
+    if (ledgr_text_width(both) <= room) return(both)
+    f_text <- ledgr_settings_text(f, room)
+    f_room <- max(12L, min(ledgr_text_width(f_text), (room - ledgr_text_width(sep)) %/% 3L))
+    s_room <- max(12L, room - ledgr_text_width(sep) - f_room)
+    paste0(ledgr_settings_text(strategy[[i]], s_room), sep, ledgr_settings_text(f, f_room))
+  }, character(1))
 }
 
 # A failure shows both its class and its message within `room`: the class
@@ -261,14 +309,18 @@ ledgr_sweep_review_rank <- function(completed, rank_expr, caller_env) {
   ranked[, c("rank", setdiff(names(ranked), "rank")), drop = FALSE]
 }
 
-ledgr_sweep_review_issue_rows <- function(view) {
+ledgr_sweep_review_issue_mask <- function(view) {
   status <- as.character(view$status)
   failed <- is.na(status) | status != "DONE"
   warned <- rep(FALSE, nrow(view))
   if ("warnings" %in% names(view)) {
     warned <- vapply(view$warnings, function(x) length(x) > 0L, logical(1))
   }
-  issues <- view[failed | warned, , drop = FALSE]
+  failed | warned
+}
+
+ledgr_sweep_review_issue_rows <- function(view, mask) {
+  issues <- view[mask, , drop = FALSE]
   issues <- issues[, intersect(ledgr_sweep_review_issue_cols(), names(issues)), drop = FALSE]
   ledgr_sweep_review_parameter_view(issues)
 }

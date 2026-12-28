@@ -914,6 +914,17 @@ ledgr_run_explain <- function(bt, instrument_id, ts_utc = NULL) {
   out
 }
 
+# The returned explanation schema, in order. Only a value with exactly these
+# columns prints the curated view; any selection prints its own columns.
+.ledgr_run_explanation_columns <- c(
+  "run_id", "ts_utc", "instrument_id", "member", "held", "target_restricted",
+  "target_restriction_reason", "target_restriction_reasons", "feature_identity",
+  "feature_identity_source", "intent_reason", "quantity", "target_before_risk",
+  "target_after_risk", "execution_ts_utc", "execution_outcome", "execution_reason",
+  "execution_reasons", "resulting_position", "mark_source", "mark_age",
+  "completion_status", "complete_performance"
+)
+
 #' @export
 print.ledgr_run_explanation <- function(x, ...) {
   # Outcome and reason lead each row; decision and attempt times are
@@ -926,7 +937,7 @@ print.ledgr_run_explanation <- function(x, ...) {
   # A full explanation shows the six columns above; a selection of columns
   # shows every selected column in its own order, list columns (such as
   # feature_identity) as compact record text.
-  full <- all(c("member", "held", "feature_identity", "completion_status") %in% names(x))
+  full <- identical(names(x), .ledgr_run_explanation_columns)
   keys <- if (full) intersect(names(spec), names(x)) else setdiff(names(x), if (length(instruments) == 1L) "instrument_id")
   if (full && length(instruments) > 1L) keys <- c("instrument_id", keys)
   labels <- ifelse(keys %in% names(spec), spec[keys], keys)
