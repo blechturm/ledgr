@@ -1,0 +1,5 @@
+library(testthat)
+library(ledgr)
+cat(R.version.string, find.package("ledgr"), Sys.getenv("LEDGR_INTERNAL_DEBUG"), tempdir(), "\n")
+test_file("tests/testthat/test-persistence-run-lifecycle.R", desc="a split terminal repeat uses only its recorded calendar and preserves all terminal evidence", reporter="summary", stop_on_failure=FALSE)
+test_file("tests/testthat/test-state-reconstruction.R", desc="a substituted split source cannot change any destination or redirect the next recovery",reporter="summary",stop_on_failure=FALSE)

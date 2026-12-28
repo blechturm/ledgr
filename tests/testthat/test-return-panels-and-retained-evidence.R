@@ -34,6 +34,17 @@ test_that("malformed or tampered panels cannot enter native diagnostics", {
   expect_error(ledgr::ledgr_return_panel(data.frame(candidate_id = c("a", "a"),
     period_label = c("p1", "p1"), period_return = c(0.1, 0.2))), class = "ledgr_invalid_return_panel")
   panel <- ledgr::ledgr_return_panel(cbind(a = c(0.1, 0.2, -0.1, 0.3), b = c(0, -0.1, 0.2, 0.1)))
+  # LDG-3440. Subsetting used to hide IDs that contradicted the matrix order.
+  reversed <- ledgr::ledgr_min_track_record(panel, candidates = c("b", "a"))
+  single <- ledgr::ledgr_min_track_record(panel, candidates = "b")
+  expect_identical(reversed$summary$candidate_id, c("b", "a"))
+  expect_identical(reversed$metadata$panel$panel_hash,
+    ledgr::ledgr_return_panel(panel$matrix[, c("b", "a")])$panel_hash)
+  expect_identical(single$summary$observed_sharpe, reversed$summary$observed_sharpe[1])
+  swapped <- panel
+  swapped$candidate_ids <- rev(panel$candidate_ids)
+  expect_error(ledgr::ledgr_min_track_record(swapped, candidates = "b"),
+    class = "ledgr_invalid_return_panel")
   panel$matrix[1, 1] <- 100
   expect_error(ledgr::ledgr_pbo(panel, S = 2L), class = "ledgr_invalid_return_panel")
 })

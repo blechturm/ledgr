@@ -104,6 +104,11 @@ value before applying \code{max_drawdown}.
 already-computed \code{\link[=ledgr_dsr]{ledgr_dsr()}} or \code{\link[=ledgr_min_track_record]{ledgr_min_track_record()}} result. It never
 recomputes the diagnostic. Admissible columns are \code{dsr_probability} and
 \code{status} for DSR, and \code{min_track_record_length} and \code{status} for MinTRL.
+Supply the full diagnostic result. Every summary row must identify the
+same panel as \code{x$metadata$panel$panel_hash}. Missing, ambiguous or
+conflicting direct evidence raises \code{ledgr_invalid_diagnostic_threshold}.
+A nested clustering result cannot supply this identity. Filtering
+separately compares the recorded source with the sweep's return panel.
 Numeric diagnostic thresholds treat \code{Inf} and \code{-Inf} as determinate boundary
 evidence; missing values and \code{NaN} fail closed.
 }
