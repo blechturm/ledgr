@@ -79,3 +79,40 @@ Verify by execution:
 
 Return a verdict with evidence, and the behavioural rules a cut would have
 to state.
+
+## Brief 3 · Membership authority and evidence correspondence (decision synthesis)
+
+Agent-drafted by the release lead, 2026-12-29, for maintainer approval.
+Rotation: seed v1 and v2 by Claude (Fable 5.2), response by Codex, so the
+synthesis goes to Codex in a fresh session and the final review to a
+clean-context Claude.
+
+**Mode: Decision synthesis.**
+- **Read:** [seed v2](https://github.com/blechturm/ledgr/blob/f357e3ad/inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_seed_v2.md),
+  the [response](https://github.com/blechturm/ledgr/blob/088a436a/inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_response.md),
+  seed v1 with its addendum, investigation A, and the executed probes they
+  cite.
+- **Check:** load-bearing claims against `R/`, citing file:line.
+
+**Non-negotiables.**
+- Committed evidence corresponds to the membership axis the strategy was
+  given.
+- Every later read independently detects a wrong reconstruction: full,
+  selective and point reads, and the R availability projection.
+- Committed recovery verifies the evidence.
+- Commit-time verification plus a stored commitment (A4); rebuild with no
+  inference (A6).
+- No stored holds, no second fold, no execution on read, no migration.
+- One coordinated format transition with WS126 in Cut 64.
+
+**Question.** Which stored representation, digest and verification design
+does ledgr bind?
+- **Weigh:** the seed's per-header digest column against the response's
+  epoch relation, on proof strength and on incremental publication cost:
+  extra appends and validation queries, against the fixed per-book write
+  cost found by WS3. Full correctness holds under either.
+- **Record:** what is rejected and why. Where you disagree with either
+  author, bring it to the maintainer rather than silently choosing.
+- **Give WS126:** the relation or columns, the digest definition with test
+  vectors, the codec and version constants, writer placement, the recovery
+  lifecycle, and the witnesses a cut owes.

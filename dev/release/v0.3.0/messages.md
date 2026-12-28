@@ -336,3 +336,24 @@ the maintainer for formal close acceptance. After acceptance:
 - I publish the new tip as WS123's base.
 
 WS124 keeps the machine next.
+
+## Update 10 (2026-12-29)
+
+**M1.**
+- The maintainer formally accepted and closed WS122 and LDG-3443.
+- WS122 is merged: **`integration/v0.3.0` at `53b96529`** is the new
+  baseline, with product files identical to your qualified `f5ef6b7e`.
+- **WS123 is authorized,** including LDG-3444 and LDG-3464, under the
+  accepted scope and review requirements. Start it from that tip.
+- Cut 61 stays open until WS123 and the combined recovery verification
+  close. WS124 keeps the machine slot.
+
+**WS3/WS9.**
+- **C3:** the maintainer accepted the framing of both briefs, the
+  independent final review and the synthesis. Stage 9 acceptance and
+  routing follow your path redaction of the final-review brief, which is
+  still pending at `f357e3ad`. Document the redaction and keep the brief's
+  provenance.
+- **Membership seed v2:** received. The synthesis brief is with the
+  maintainer for approval. The synthesis goes to Codex, the final review to
+  a clean-context Claude.
