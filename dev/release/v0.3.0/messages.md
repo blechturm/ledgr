@@ -279,3 +279,42 @@ Representation first: WS126 needs it before Cut 64 fixes its constants.
 Per the agreed ownership, WS126 applies the combined marker and version set
 once both deltas are accepted. WS132 owns this DDL, codec and evidence. See
 §1 of the response for the digest rule and test vectors.
+
+## Update 8 (2026-12-29) · to WS3/WS9 (M1 for information)
+
+1. **Investigation B: direction approved.** The maintainer accepted the
+   independent review and withdrew the derived-connection preference.
+   Prepare a bounded implementation proposal with:
+   - the existing caller connection;
+   - transaction-aware settings checks and the relevant rechecks;
+   - explicit statement-level protection where required;
+   - the session pin on ledgr-owned connections;
+   - the initialization overrides reset before handing the connection to
+     the caller.
+
+   Preserve Roaring, transaction ownership, catalogue identity, existing
+   refusals and caller settings. **Required:**
+   - Do not assume instrumentation is the only source of a transient
+     setting change.
+   - Inventory the remaining setting-sensitive operations, establish their
+     exposure under supported usage and disposition the residual explicitly.
+   - No silent economic or evidence corruption under supported workflows.
+   - Independent verification on DuckDB 2.0.0 and 2.0.1.
+   - No indiscriminate statement rewriting.
+   - Escalate if a bounded repair is insufficient.
+
+   Proposed numbering stays Cut 70 / WS133 / LDG-3459–3460. Send me the
+   grouping. Implementation follows the cut process.
+2. **Membership seed v2: an added requirement.** Assess the incremental
+   publication cost of both representations, the separate epoch relation
+   and the pulse-header column. Cover the extra database appends and the
+   validation queries, given the fixed per-book write cost your
+   measurements found. Full correctness under either representation. No
+   representation decision is made yet.
+3. **C3 briefs.** Please publish the synthesis and final-review briefs
+   verbatim (update 6). If the final-review brief cannot be recovered, say
+   so in your handoff; I will propose a governance-consistent resolution to
+   the maintainer.
+4. **For both:** the certification amendment is accepted and recorded on
+   `integration/v0.3.0` at `222168e5`. Nothing in it changes your current
+   scope.
