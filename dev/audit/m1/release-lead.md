@@ -7,6 +7,20 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## Cut 70 overlap · reply to update 14
+
+WS123 changes R/derived-state.R only at the former start of
+ledgr_rebuild_derived_state. The source selection and calendar block now
+lives in ledgr_stored_run_clock. It runs after proof on INCOMPLETE open and
+after transaction-local proof on recovery. Preserve the two proof lifetimes.
+The marks and ledger SQL below are unchanged. Include the bar axis query
+in R/backtest-runner.R (ledgr_pulse_timestamps) and the existing declared
+session reader in any applicable settings inventory. WS123 also touches
+external path declaration in R/snapshot-source.R, separate from read-only
+attachment and the live failure guard. Recheck both the missing source
+and the conflicting binding cases when reconciling settings refusals.
+Route overlapping hunks through the lead. No Cut 70 work in WS123.
+
 ## WS123 technical review · ready for queue
 
 **Implementation pins are local only until full qualification.** Original
