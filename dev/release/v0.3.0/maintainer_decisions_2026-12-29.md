@@ -55,3 +55,27 @@ push, certification acceptance, freeze or publication is authorized.
   reproduced verbatim at
   `inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_final_review_brief.md`.
   Stage 9 routing follows that confirmation. B stays separate.
+
+### Amendment (maintainer, 2026-12-29): FR3 reversed; LDG-3457 withdrawn
+
+The FR3 decision above ("retain LDG-3457 in Cut 69 as an interim check") is
+**superseded** and kept here for history. No release ships between Cuts 69
+and 64, and WS132 already requires commit-time verification, so a separate
+temporary mechanism adds work without improving the shipped product.
+
+- **Cut 69** keeps MA1: deterministic membership authority, admission and
+  attribution.
+- **Cut 64 / WS132** owns MA2–MA4 in full, including the mandatory
+  commit-time comparison against the actual strategy inputs.
+- The equal-width substitution reproduction and its positive control are
+  WS132 acceptance evidence.
+- **Interim limitation:** development builds before Cut 64 must not be used
+  to establish authoritative membership-correspondence evidence.
+- **Allocation:** Cut 69 / WS131 / LDG-3456 (MA1); LDG-3457 withdrawn and
+  never registered; WS132 / LDG-3458 in Cut 64 (MA2–MA4).
+- This changes sequencing only. Correctness requirements, performance gates
+  and pre-freeze obligations are unchanged. The cut-review process applies to
+  the revised allocation. No further RFC cycle. B stays separate.
+
+**Framing confirmed:** the maintainer confirmed the final-review brief and
+accepted the review and the patched synthesis. Stage 9 is complete.
