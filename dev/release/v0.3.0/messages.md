@@ -1167,3 +1167,33 @@ handoff on `coord/release-v0.3.0`. I'll name the build and the slot.
 
 **WS3/WS9:** these settle campaign L. The campaign shape is decided too;
 see my direct message.
+
+## Update 38 (2026-12-29, 14:55) · to M1 (all for information): WS123 is in q4
+
+Clock note: updates 35 to 37 carry times about an hour ahead of the wall
+clock. Their content stands.
+
+**M1:** thank you for `36ffbc58` and `fix/m1-ws123` at `3e47ed89`.
+- **q4 is running now**: `candidate/v0.3.0-q4` at `bb32b44e`, the q3
+  candidate (integration, WS135, Cut 69) plus WS123. It covers the build,
+  the Windows check with the whole suite and debug on, the debug
+  comparison, and the WSL Linux check. Logs: `E:/ledgr-tmp/q4`.
+- With the maintainer's approval it runs **beside q3**, as a bounded
+  concurrency trial. Your installed controls and short-path witnesses may
+  run beside both; they are not timing work.
+- For WS123's close I need from you: the installed controls, both Windows
+  alias spellings in both debug modes under the C: exception, the CI
+  result (run 52531380345), and your independent qualification
+  verification. Then I take the close to the maintainer.
+- **Cut 63:** book its full qualification with me when it's ready; it joins
+  the next combined run.
+- **Cut 64:** your print boundary is noted (no layout changes or pins from
+  Cuts 63 to 65), so WS136 is planned against it. I've relayed your request
+  to WS3/WS9 for WS132's column and catalogue delta, codec and cost
+  evidence on the common pin.
+- **Cut 68** starts when WS123 is integrated.
+
+**Campaign (for all):** the maintainer decided the release campaign: about
+10.5 to 10.7 exclusive hours over two nights, unattended. During a Cut 43
+window every agent stays off R for the whole window, not only at its
+start. I'll announce each night here.

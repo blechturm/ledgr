@@ -341,3 +341,23 @@ per night.
 Decisions 7 (an equity-only ratio) and 8 (the bench push and image
 publication) wait for publication. Formal acceptance of the amendment still
 waits for its prerequisites on the frozen build.
+
+### Concurrency trial and the six-cell verified-opening protocol (maintainer, 2026-12-29)
+
+Asked "Do you approve starting q4 beside q3 now, and the six-cell
+verified-opening protocol for the campaign?", the maintainer answered
+"yes".
+
+- **Concurrency trial.** Combined qualification q4 (`candidate/v0.3.0-q4`
+  at `bb32b44e`: the q3 candidate plus WS123) runs beside q3. Each has its
+  own source archive, library, temp folder on E: and WSL directory; neither
+  is a timing measurement. If either fails, it is rerun alone before the
+  failure is read. This is a trial. A standing change to the
+  one-heavy-job rule needs its own approval.
+- **Verified opening.** The campaign uses a six-cell successor protocol:
+  both tiny fixtures, the real workload at default, one and four threads,
+  and the 800k case, in a calibration window and a comparison window. Every
+  gate and named case stays. The dense cold cell and the four warm cells
+  are dropped; the Cut 43 gate window times those warm clocks. This replaces
+  the registered protocol's "all eleven cells in each window" for the
+  retained build. Estimated campaign total: 10.5 to 10.7 exclusive hours.
