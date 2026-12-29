@@ -176,7 +176,9 @@ development too.
 
 ## Where next
 
-Use [Experiment Store](experiment-store.html) to give a colleague the
-evidence behind a comparison. For the effect of searching many settings,
+[Compare Nearby Settings](sweeps.html) follows three windows through
+a ranking. [Inspect a Held-Out Result](walk-forward.html) shows how
+one choice fared on later prices. Use [Experiment Store](experiment-store.html)
+to share the evidence. For the effect of searching many settings,
 see [Selection Integrity](https://blechturm.github.io/ledgr/articles/selection-integrity.html)
 on the website.

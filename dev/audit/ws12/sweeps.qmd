@@ -53,7 +53,7 @@ grid <- ledgr_grid_cross(
 )
 ```
 
-## What did the ranking leave out?
+## Which window ranked first?
 
 Show just the first row of a review ranked by Sharpe ratio. Compare
 the number displayed with the counts for the full sweep.
@@ -66,10 +66,25 @@ review <- ledgr_sweep_review(sw, rank_by = desc(sharpe_ratio), n = 1)
 review
 ```
 
-The four-day setting comes first by training Sharpe ratio. Three candidates finished.
-Asking for one preview row hasn't reduced the search to one trial.
-In another study check `review$issues` before interpreting a rank.
-An unsuccessful run and an unprofitable one tell different stories.
+Four days came first. All three candidates finished. The preview
+shows one row, but the ranking still contains three. Check the
+criterion before choosing a winner. If every Sharpe ratio were
+missing, there would still be a first row.
+
+```{r}
+#| label: choose-by-rank
+
+stopifnot(any(is.finite(review$ranked$sharpe_ratio)),
+          is.finite(review$ranked$sharpe_ratio[1]))
+winner <- review |> ledgr_candidate(1L)
+winner
+```
+
+Position 1 means first in this ranking. The review requires an
+explicit choice, even with a one-row preview. Choosing a candidate
+doesn't run the strategy again. Keep the original sweep too. Check
+`review$issues` for warnings, failures and early stops before
+drawing conclusions about the whole search.
 
 ## Read the neighbours
 
@@ -81,11 +96,11 @@ window length. Keep `sw` for operations that need the original sweep.
 
 settings <- sw |>
   as_tibble() |>
-  select(params, feature_params, status, sharpe_ratio, total_return) |>
+  select(candidate_id, params, feature_params, status, sharpe_ratio, total_return) |>
   unnest_wider(feature_params) |>
   unnest_wider(params) |>
   arrange(fast_n)
-settings |> select(fast_n, status, sharpe_ratio, total_return)
+settings |> select(fast_n, candidate_id, status, sharpe_ratio, total_return)
 ```
 
 The Sharpe ratio falls from about 0.94 to 0.55 and rises to 0.85.
@@ -103,17 +118,32 @@ to choose what to investigate next.
 ## Inspect a setting you chose in advance
 
 Suppose you wanted the five-day case for comparison with an existing
-rule, regardless of its rank. Locate that setting by its parameter in
-the original sweep. Row one of a ranked preview could refer to a
-different setting. Check that exactly one completed row matches.
+rule, regardless of its rank. Find it by window length in the table
+you just made. Carry its ID into the review. The rows in these two
+tables are in different orders.
 
 ```{r}
 #| label: inspect-five
 
-windows <- vapply(sw$feature_params, function(p) p$fast_n, numeric(1))
-row <- which(windows == 5 & sw$status == "DONE")
-stopifnot(length(row) == 1)
-choice <- ledgr_candidate(sw, row)
+five <- settings |>
+  filter(fast_n == 5, status == "DONE") |>
+  pull(candidate_id)
+stopifnot(length(five) == 1)
+choice <- ledgr_candidate(review, five)
+```
+
+The five-day setting ranked last. You can still choose it by its
+unique ID even though it wasn't printed. If several settings shared
+that window, you'd need to specify which other parameters to match.
+
+## What did we keep when we chose?
+
+Promote the five-day case so you can inspect its trades. Check the
+record of the selection alongside the first two fills.
+
+```{r}
+#| label: inspect-selection
+
 bt <- ledgr_promote(
   study, choice, run_id = "five_days",
   note = "Inspect the pre-specified five-day rule."
@@ -121,13 +151,16 @@ bt <- ledgr_promote(
 ledgr_run_fills(bt) |>
   select(instrument_id, ts_utc, side, qty) |>
   head(2)
+audit <- ledgr_promotion_context(bt)
+c(position = audit$selected_position, compared = length(audit$candidate_summary))
 close(bt)
 close(snapshot)
 ```
 
-Promotion creates a committed run you can inspect. The full sweep
-still contains the other settings. Running a choice on the same
-history doesn't supply a held-out test.
+The record puts the choice third out of three. It preserves the
+order of the full ranking used for selection. It doesn't contain a
+ledger for every alternative. Running the five-day rule on those
+same prices still leaves its performance on new dates untested.
 
 ## Where next
 

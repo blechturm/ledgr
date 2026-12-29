@@ -1,26 +1,35 @@
 # WS12 · Editorial preparation and release lead handoff
 
-## Updates 36 and 41 · standby
+## Update 53 · integrated preparation
 
-**Lead — WS12 item from update 46 complete.** The [scratch render](evidence.md#ws135-scratch-render)
-passed on **WS135 at 1bb5565c**, superseding the update 39 check.
-Quickstart and Reading a Run used installed output throughout. Both
-teach how to find all fields without a prompt on single decisions.
-The exact codes and reason combinations agree with the existing text.
-Early-stop cleanup and offline navigation are prepared. All twelve drafts and the
-[article inventory](evidence.md#cut-72-article-inventory) remain in
-preparation. No shipping changes or integration request.
+**Lead — ready for the next reconciliation.** Merged integration
+`c9ee62fb` at `5f63bc3a2`, preserving published history. Both
+[installed scratch checks](evidence.md#integrated-preparation) passed.
+[Nearby settings](sweeps.qmd) now chooses by rank and by ID beyond the
+preview, then verifies the selection record. [Held-out results](walk-forward.qmd)
+follows one named fold from live handle to saved ID. Kept the integrated
+walk-forward and causal-history sources. The setup patch now preserves
+their guarded cleanup.
 
-| When reactivated | WS12 reconciliation |
+- [NEWS copy](shared-copy.md#proposed-news-wording) covers the stable
+  changes and identifies paragraphs already in integration. Updated the
+  receipt and membership guidance and comparison links. WS135's exact
+  codes and discovery routes stand.
+- [Reference and help](help-proposals.md#reference-index-for-the-lead)
+  include the installed topic check, proposed grouping, revised examples
+  and supplied-connection advice. No shipping edits or integration request.
+- **From the lead:** route shared copy and help through their owners,
+  and name the next integrated build after Cuts 64 and 65. No blocker
+  or additional maintainer decision on the stable material.
+
+| Dependency | WS12 reconciliation |
 | --- | --- |
 | Cut 64 | Recheck metric admissibility, withheld reasons, score states, membership evidence, stored format, receipt and rebuild guidance. |
 | Cut 65 | Check wide returns, trade access and exports against the same eligible runs before finalizing comparison and accounting examples. |
 | WS136 after Cut 64 | Check the overview, summary lead and focused completion against installed output. Keep both corporate-action refusal counts distinct from cash refusals. Run info and the embedded completion block remain controls. |
-| Integration and freeze | Incorporate the delivered candidate and fold workflows. Reconcile shared copy with M1 and the lead. Execute in clean installations, verify both offline routes and links, render once on the frozen product, cold-read and pass receipt to WS13. |
+| Integration and freeze | Revalidate the candidate and fold workflows. Reconcile shared copy with M1 and the lead. Execute in clean installations, verify both offline routes and links, render once on the frozen product, cold-read and pass receipt to WS13. |
 
-WS12 is on standby until the lead reactivates it after Cuts 64 and
-65 integrate. Integration at this handoff is **2ff4dd1c**.
-Branch base **b5f06b03** retained. The [visual handoff](presentation/handoff.md)
+The [visual handoff](presentation/handoff.md)
 and [gallery](presentation/gallery.md) are prior design evidence.
 
 **Accepted preview at 1f54caea.** Open `<home>/ledgr-wt/ws12-console-review/index.html`
@@ -65,11 +74,11 @@ tested table operations.
 | [Which purchase failed?](metrics-and-accounting.qmd#which-purchase-failed) | Filter the explanation history and keep the earliest row. It retains its class and all 23 columns. | Diagnostics still needed across instruments. Explanation `ts_utc` becomes `decision_ts_utc` there. |
 | [What actually filled?](quickstart.qmd#what-does-a-successful-purchase-look-like) | Use the returned attempt time and instrument inside one run. | Quantity held, quantity requested and quantity traded have different meanings. Actual fill terms still need another read. |
 | [What could I afford?](metrics-and-accounting.qmd#where-was-the-money) and [what if the price changed?](experiment-store.qmd) | Reuse the decision key. Count cash once and calculate with unrounded values. | Both pages reconstruct cost. The decision balance alone can't establish cash at every step. [A failed sale](execution-semantics.qmd) shows why the order matters. |
-| [Did I lose precision?](metrics-and-accounting.qmd#work-back-from-a-fill) | Direct verbs work. The tibble shows 65.5 for 65.52536585. Use a cents table in Reading and format the last price column for display in the two short fill examples. | Presentation choice, no precision loss. Explanation selection can abbreviate target and position headings. |
+| [Did I lose precision?](metrics-and-accounting.qmd#work-back-from-a-fill) | Direct verbs work. The tibble shows 65.5 for 65.52536585. Use a cents table in Reading and format the last price column for display in the two short fill examples. | Presentation choice, no precision loss. WS135 keeps selected explanation headings. |
 | [Which studies would I disclose?](experiment-store.qmd#before-you-send-a-file) | Carry the only run ID forward and list archived runs, sweeps and sessions. | Inventory still requires multiple readers for each snapshot. |
 | [Why can't I read a history window?](indicators.qmd) | Distinguish an instrument pulse from an experiment pulse. Supply a [cutoff example](help-proposals.md). | The two pulse forms look similar. Current-feature inspection works on both but the first lacks experiment history. |
-| [Which decision did I ask about?](presentation/gallery.md) | Show outcome and both positions on a single complete row. | The current 48-column view loses the reason and both target and result. Visual direction accepted. Verify after implementation. |
-| [How do I inspect the five-day case?](sweeps.qmd#inspect-a-setting-you-chose-in-advance) | Match the feature value and completed status in the full sweep and require one row. | Even ranked extraction won't resolve a pre-specified parameter. Mapping a list column to a source row invites mistaken rank substitution. Route to v0.3.1. |
+| [Which decision did I ask about?](presentation/gallery.md) | Show outcome and both positions on a single complete row. | WS135 corrected the old clipped view. Keep the [installed evidence](evidence.md#ws135-scratch-render) and recheck with WS136. |
+| [How do I inspect the five-day case?](sweeps.qmd#inspect-a-setting-you-chose-in-advance) | Expand the feature settings, require one completed match and use its ID in the review. | Cut 63 handles rank and ID. Parameter lookup still needs expansion and a uniqueness check. Route to v0.3.1. |
 | [Which rule won the first fold?](walk-forward.qmd#how-did-the-winner-fare) | Join the admitted grid by session and both parameter hashes. Expand the settings. | A quantity alone can describe several rules. Recovering a window length requires knowledge of three identity fields. Route to v0.3.1. |
 | [Which handles do I own?](walk-forward.qmd#finish-the-inspection) | Close the reopened test, then each live test handle before the snapshot. | Opening one stored run doesn't release handles from the original evaluation. Keep as lifecycle evidence. |
 
@@ -79,12 +88,9 @@ tested table operations.
   and R2 dispositions stand. Preserve the current guides and essays.
   Keep advanced recovery, random-seed, calendar and strategy-memory
   examples pending the final contract and offline coverage review.
-- Drafts use the current complete sweep for a pre-specified setting.
-  Teach direct winner extraction after Cut 63. Keep the full population. Reconcile exclusions and stable regions after 62.
-  Recheck metric eligibility, format, receipt and exports after Cuts
-  61 and 64–65, integrated Cut 67 promotion context, fold slots and cleanup
-  after 68, membership and connection boundaries after 69–70.
-  No claims on pending shapes. The fold example follows `test_run_id`.
+- The [review example](sweeps.qmd#which-window-ranked-first) uses the
+  full ranking. The [fold example](walk-forward.qmd#open-the-test-by-its-id)
+  keeps the stored ID lookup. Earlier compact-list warnings are historical.
 - M1 keeps README correctness. Lead serializes shared wording, P4,
   reference and navigation. Frozen execution, full rendering, homepage
   exception, link checks, both install routes, cold read and WS13

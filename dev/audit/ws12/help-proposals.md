@@ -16,8 +16,31 @@ Keep the links to the existing vignette IDs.
 | Why did the run stop early? | `summary(bt, what = "completion")`, then `summary(bt, what = "valuation")` | [Reading a Run](metrics-and-accounting.qmd) and `?ledgr_run_info`. Check achieved dates and the stop reason before comparing returns. |
 | Why can't I explain a run in this copy? | `ledgr_run_list(snapshot)` and `ledgr_run_info(snapshot, run_id)` | [Experiment Store](experiment-store.qmd). Check the bound source before trying another snapshot. |
 | Why was cash short? | `ledgr_results(bt, "reconciliation")` and the attempts at the same decision | [Why a Target Can Differ from a Fill](execution-semantics.qmd). Look for a failed sale too. |
-| Where is this fold's test? | `wf$candidate_comparison` for the session and fold | [Held-out results](walk-forward.qmd). Check score state before opening the returned test ID. |
+| Where is this fold's test? | `wf$test_runs` by a recorded fold name | [Held-out results](walk-forward.qmd). Check the selected row in `wf$candidate_comparison` and open its test by ID. |
 | Why did my rerun differ? | `ledgr_run_strategy(snapshot, run_id, trust = FALSE)` and `ledgr_run_preparation(snapshot, run_id)` | [Reproducibility](reproducibility.qmd). Compare inputs and providers before attributing a difference to the rule. |
+
+## Reference index for the lead
+
+Against `c9ee62fb`, keep the five result methods under Backtests.
+Neither `LEDGR_LAST_BAR_NO_FILL` nor the bare `ledgr_backtest` is
+listed. The three retired readers still have **value** help topics.
+Keep them beside `summary.ledgr_backtest`, without call parentheses.
+Direct readers to `summary(bt, what = "completion")`, `"valuation"`
+and `"actions"`. No missing topic requires a new help page.
+
+Proposed ordering in `_pkgdown.yml`, using the existing selectors.
+
+| Reader task | Current block to keep together |
+| --- | --- |
+| Define and run an experiment | Experiment Workflow through `ledgr_run` |
+| Compare settings and inspect a choice | From `ledgr_feature_grid` through `ledgr_promote`. Put `ledgr_sweep_review` beside `ledgr_candidate`. Move both promotion context readers here. |
+| Evaluate on later dates | From `ledgr_fold` through `print.ledgr_candidate_comparison`. Keep grid and session discovery beside reopening. |
+| Investigate a run | Under Backtests lead with print, summary, the three value topics, `ledgr_run_explain`, `ledgr_results` and `ledgr_run_fills`. Keep conversion, plotting and closure with the object. |
+
+Leave the other groups in place. Several aliases share a page, including
+the grid constructors. Don't remove a public name just because it has
+no separate Rd file. The [coverage check](evidence.md#integrated-preparation)
+covers installed help. Check rendered grouping during the WS13 site pass.
 
 ## Proposed reference wording
 
@@ -34,9 +57,9 @@ Keep the links to the existing vignette IDs.
   the instrument's history, omit the decision time when calling
   `ledgr_run_explain()`.”
 
-  LDG-3465 owns the help edit. The candidate already describes the
-  four forms and the offline route. For the accepted reason correction,
-  retain exact codes and add the following distinction.
+  WS135 already describes the four forms and the offline route.
+  Keep that text. Add only the missing field distinctions above and
+  the following clarification.
 
   “`execution_reason` gives the primary reason. `execution_reasons`
   keeps the full combination, with codes separated by `|`. A history
@@ -59,6 +82,49 @@ Keep the links to the existing vignette IDs.
   use the experiment form. A snapshot with an explicit instrument vector
   can show the current feature but doesn't provide experiment-bound
   history.” Keep the synthetic inspection cash warning.
+
+## Edits for the owning cut
+
+- **R/sweep.R and R/sweep-review.R.** Keep the integrated explicit
+  selector and full ranking rules. In the worked sweep below, compare
+  rank with the pre-specified quantity. Don't route selection through
+  `top`. Link to [Compare Nearby Settings](sweeps.qmd).
+- **Walk-forward help.** Retain the integrated live handle, reopened
+  ID, missing slot and fold-gap qualifications. The example below
+  checks the fold name and keeps the selected test ID for reopening.
+  Retain the same cleanup in causal history.
+- **R/indicator.R.** In register, get and list examples keep the existing
+  `local()` blocks and distinct indicator IDs. Remove the private
+  registry lookup and both direct deletions. Immediately after successful
+  registration add `on.exit(ledgr_indicator_remove(ind$id), add = TRUE)`.
+  Leave overwrite disabled. A collision must leave the existing entry
+  alone. Keep each example's own lookup or listing.
+- **Connection help.** Cross-link the supplied-connection form of
+  `?ledgr_snapshot_list` to `?ledgr_condition_classes` and the session
+  settings below. Retain the path form as the simplest inventory route.
+- **Already covered.** Keep Cut 66's invalid-frame guidance in
+  `?ledgr_history_frame`, Cut 67's missing-audit distinction in
+  `?ledgr_run_promotion_context` and Cut 61's original calendar checks in
+  `?ledgr_run_open`.
+
+### Why did ledgr refuse my DuckDB connection?
+
+If you only need an inventory, pass the store path to
+`ledgr_snapshot_list()`. If you supply an open connection and see
+`ledgr_duckdb_setting_unsupported`, read the named setting and value.
+Sort direction, missing-value order and text comparisons can change
+which records a query returns. On a connection you control, use
+these settings for that session if suitable for its other queries.
+
+```sql
+SET SESSION default_order = 'ASC';
+SET SESSION default_null_order = 'NULLS_LAST';
+SET SESSION default_collation = '';
+```
+
+Connections opened internally by ledgr already use these settings.
+The connection returned to you by `ledgr_db_init()` follows the
+instance settings. Leave shared defaults alone.
 
 ## Worked offline examples
 
@@ -111,10 +177,13 @@ study <- ledgr_experiment(s, rule, opening = ledgr_opening(1000),
                           cost_model = ledgr_cost_zero())
 sw <- ledgr_sweep(study, ledgr_strategy_grid(qty = c(1, 2)))
 sw
+review <- ledgr_sweep_review(sw, rank_by = desc(total_return), n = 1)
+first <- ledgr_candidate(review, 1L)
+first
 units <- vapply(sw$params, function(p) p$qty, numeric(1))
 row <- which(units == 2 & sw$status == "DONE")
 stopifnot(length(row) == 1)
-choice <- ledgr_candidate(sw, row)
+choice <- ledgr_candidate(review, sw$candidate_id[row])
 bt <- ledgr_promote(study, choice, run_id = "two_shares",
                     note = "Inspect the pre-specified two-share case.")
 fills <- ledgr_run_fills(bt)
@@ -148,6 +217,9 @@ wf <- ledgr_walk_forward(
 rows <- wf$candidate_comparison
 picked <- rows[rows$fold_seq == 1 & rows$selected, ]
 stopifnot(nrow(picked) == 1, !is.na(picked$test_run_id))
+fold <- as.character(picked$fold_seq)
+stopifnot(fold %in% names(wf$test_runs),
+          inherits(wf$test_runs[[fold]], "ledgr_backtest"))
 test <- ledgr_run_open(s, picked$test_run_id)
 summary(test, what = "completion")
 ledgr_run_info(s, picked$test_run_id)$params

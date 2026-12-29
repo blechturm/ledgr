@@ -1,5 +1,38 @@
 # WS12 · Installed example evidence
 
+## Integrated preparation
+
+**Update 53.** Installed [integration c9ee62fb](https://github.com/blechturm/ledgr/commit/c9ee62fbe31f4be3b9e9f16ded5c301e78d7ecb0)
+in a fresh private library using the archive inputs and serial install
+below. Windows x64, R 4.6.1, pkgdown 2.2.1, Quarto, `LC_ALL=C`.
+One article per process outside the checkout. Both Quarto loads
+confirmed the private namespace. The scratch copies matched the drafts
+byte for byte and all 6 + 10 rendered chunks matched the parsed source.
+Local outputs under `ws12-c9ee62fb/render/docs/articles/` only.
+
+- **Sweeps.** One preview row, three completed settings. Position 1
+  chose four days (Sharpe 0.940). The five-day ID selected outside the
+  preview (0.546, versus 0.851 for six days). After promotion,
+  `selected_position` was 3 and `candidate_summary` had three entries.
+- **Walk-forward.** Fold 1 held a live backtest. The reopened slot
+  matched the selected row's test ID. Six days and five shares gave
+  3.77 in training and −1.14 held out. The 1 March decision filled on
+  4 March. The loop closed owned handles. Missing slots and gaps follow
+  the integrated Cut 68 help and vignettes, outside this two-test run.
+- **Help.** Ran the two changed offline examples separately. Both
+  recovered two-share fills. The three proposed public indicator
+  cleanup edits each restored the original registry. Checked installed
+  `tools::Rd_db()` against `_pkgdown.yml`. All 158 literal reference
+  selectors resolve as aliases. Together with the two topic prefixes
+  they cover all 163 non-internal pages. The two retired standalone
+  entries are absent. This checks coverage, not rendered grouping.
+- **Scope.** `git apply --check` passed on the six-source proposal.
+  Receipt, membership and comparison changes are prose only. No full
+  build, suite or frozen evidence. Recheck scores after Cuts 64–65
+  and the completion display after WS136.
+
+## Earlier preparation
+
 **Build.** ledgr 0.3.0, integration
 `3c64111e1ed28cc1d0fe291542dce17d7b2e272a` (includes Cut 66).
 The subsequent merge of `b5f06b03` changes planning only. No differences

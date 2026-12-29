@@ -113,7 +113,7 @@ diff --git a/vignettes/causal-history.qmd b/vignettes/causal-history.qmd
    snapshot_id = "late_fact", facts = late_facts, price_basis = "split_adjusted"
  )
  late_exp <- ledgr_experiment(
-@@ -672,13 +642,12 @@
+@@ -673,13 +643,12 @@
 
  ```{r}
  #| label: cleanup
@@ -123,7 +123,7 @@ diff --git a/vignettes/causal-history.qmd b/vignettes/causal-history.qmd
  close(bt)
  close(estimated)
  close(without_keep)
- invisible(lapply(wf$test_runs, close))
+ for (run in wf$test_runs) if (inherits(run, "ledgr_backtest")) close(run)
 -ledgr_snapshot_close(late_snapshot)
 -ledgr_snapshot_close(snapshot)
 +close(late_snapshot)

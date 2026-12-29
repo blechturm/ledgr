@@ -170,9 +170,22 @@ picked |>
 
 ## Open the test by its ID
 
-Read the saved session and follow the selected setting to its test.
-Use the session ID and fold number together. Stop here if the fold
-has no test ID.
+Which test belongs to the first training decision? Each recorded
+fold has its own slot, named by fold number. Check the name first.
+R also returns `NULL` for a name that isn't there.
+
+```{r}
+#| label: live-test
+
+fold <- as.character(picked$fold_seq)
+stopifnot(fold %in% names(wf$test_runs))
+live <- wf$test_runs[[fold]]
+stopifnot(inherits(live, "ledgr_backtest"))
+```
+
+Here the slot holds an open backtest. Reopen the session and look up
+the same fold. This time the slot gives you the run ID. Check it
+against the selected row before opening a separate handle.
 
 ```{r}
 #| label: test-id
@@ -180,7 +193,9 @@ has no test ID.
 saved <- ledgr_walk_forward_open(snapshot, wf$session_id)
 test <- saved$candidate_comparison |>
   filter(fold_seq == picked$fold_seq, selected)
-stopifnot(nrow(test) == 1, !is.na(test$test_run_id))
+stopifnot(nrow(test) == 1, !is.na(test$test_run_id),
+          fold %in% names(saved$test_runs),
+          identical(saved$test_runs[[fold]], test$test_run_id))
 bt <- ledgr_run_open(snapshot, test$test_run_id)
 summary(bt, what = "completion")
 fills <- ledgr_results(bt, "fills")
@@ -203,10 +218,25 @@ filled on 4 March. This is a decision from the held-out test itself.
 Promoting the same settings for a fresh run would tell you what
 happened in that new run.
 
+### What if there's no test in the slot?
+
+A recorded fold with no exposed test keeps its place as `NULL`.
+`length(wf$test_runs)` counts folds. For just the available tests use
+`Filter(Negate(is.null), wf$test_runs)`. Keep the original list for
+lookups by fold number.
+
+If a test failed, check `test_run_id` in the corresponding row of
+`wf$folds`. Scoring can fail after a run was saved. If the run never
+started, the ID may only be the intended name. Where an ID exists,
+`ledgr_run_open()` checks whether you can inspect the run. A gap in
+the stored fold sequence is a different problem. Reopening refuses
+that session. See `?ledgr_walk_forward_open`.
+
 ## Finish the inspection
 
-Close the run you opened and any live test handles owned by the
-original evaluation. The reopened session is for inspection.
+Close the run you opened, then each handle from the original
+evaluation. The loop already covers `live`. The reopened session's
+IDs have nothing to close.
 
 ```{r}
 #| label: close-tests

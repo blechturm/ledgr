@@ -236,7 +236,9 @@ saved sweeps or walk-forward sessions on this snapshot. In a larger
 project, check the records behind each ID before sharing.
 
 - Check run notes, tags, settings and promotion evidence with
-  `ledgr_run_info()`. Read stored strategy and helper text for secrets.
+  `ledgr_run_info()`. A `NULL` promotion record means there's no stored
+  audit. You can't conclude the author ran the rule directly. Read
+  stored strategy and helper text for secrets.
 - Inspect the full table from `ledgr_sweep_open()` with `as_tibble()`,
   including `params` and `feature_params`. Check the sweep note and
   `ledgr_sweep_strategy()`.
@@ -251,11 +253,16 @@ connection in every process before copying.
 ### When you need more than the file
 
 Check `info$snapshot_source`. Here the data are embedded. With an
-external source, a missing `info$snapshot_evidence_invalid` can mean
-it hasn't been checked. The stored ledger, equity and returns of a
-completed run can remain available. Explanations need verified data.
-For `ledgr_snapshot_source_unavailable`, ask for the original source.
-Matching the name alone won't restore the evidence.
+external source, `NA` in `info$snapshot_evidence_invalid` means the
+local records agree but the source hasn't been checked. A completed
+run's ledger, equity and returns can remain available. Explanations
+need verified data. For `ledgr_snapshot_source_unavailable`, ask for
+the original source. Matching the name alone won't restore the evidence.
+
+If the run stopped early, reopening also checks the equity dates
+and stop against the recorded snapshot's calendar. There may be no
+equity rows if the run stopped before its first valuation. See
+`?ledgr_run_open`.
 
 To repeat the study, ask for the recipe and package versions as well.
 See `?ledgr_run_strategy` for trusted recovery. Repairing a damaged

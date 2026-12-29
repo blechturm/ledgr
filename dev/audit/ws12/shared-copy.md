@@ -95,8 +95,42 @@ change is implied by a title in this draft.
 
 ## Proposed NEWS wording
 
-Add the following to the numbered rebuild guidance, avoiding duplicate
-entries already owned by a cut.
+For the lead, against `c9ee62fb`. Add under **Sweeps and walk-forward
+training**. Keep the integrated fold migration and gap refusal.
+
+> - Choose explicitly from a sweep review with
+>   `ledgr_candidate(review, 1L)` or supply a unique candidate ID.
+>   Positions refer to the full ranking. A shorter preview doesn't
+>   remove alternatives from the selection recorded on promotion.
+>   Keep the original sweep to investigate failed candidates.
+> - Keep the completion and error fields for every alternative when
+>   selecting from a table. A missing score alone doesn't imply a
+>   failed run. For `ledgr_objective_stable_region()`, removing the
+>   middle of a grid doesn't make the remaining settings neighbours.
+>   Trim only edges that leave a complete, contiguous grid with at
+>   least two levels on every axis.
+
+Under **Inspecting recorded decisions**, extend the existing
+`ledgr_run_explain()` and reopening guidance.
+
+> - Decision histories show the recorded reason codes together.
+>   For example, a row with two reasons keeps both codes separated
+>   by `|`. Beyond eight decisions, the tally covers the full result.
+>   For a single decision `x`, use `names(x)` to find the fields and
+>   `tibble::as_tibble(x)` to see the full row.
+> - Reopening an incomplete run verifies the recorded snapshot and
+>   checks the equity dates and stop against the original bar or
+>   session calendar. A stop before the first valuation can leave no
+>   equity rows. Opening the run never repairs its history.
+
+Keep the existing Cut 67 refusal bullet and append this qualification.
+
+> A `NULL` result for a known run means no promotion audit was stored.
+> It cannot tell you whether the run was direct.
+
+The integrated paragraphs on membership ties, DuckDB session settings,
+varying parameters and history frames already cover Cuts 69, 70 and 66.
+Avoid repeating them. Add this to the numbered rebuild guidance.
 
 > `ledgr_facts_sessions_qlcal()` removed `provenance`. Use `source` for the
 > feed and `source_text` for a note. In `ledgr_facts_sessions()`,
@@ -116,7 +150,7 @@ while its upstream evidence condition applies.
 
 > Halts and untraded sessions that a data source encodes as zero-volume bars carrying the previous close, as the reference Sharadar data does, are still read as observed prices: they can fill and they bypass valuation ageing and freezing.
 
-Check the schema number, result shapes and replacement steps against
-the final changes, including Cuts 64 and 68. The [standing release
+Leave the format notice to Cut 64 and the export copy to Cut 65.
+Reconcile the summary wording after WS136. The [standing release
 wording proposal](https://github.com/blechturm/ledgr/blob/5649348a/dev/audit/ws12/README.md#p4-wording-for-the-lead)
 remains with the lead.

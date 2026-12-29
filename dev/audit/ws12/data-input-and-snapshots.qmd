@@ -136,7 +136,13 @@ panel is enough to try a rule. If membership changes, retain the
 session calendar and dated membership evidence. Supply status and
 lifetime facts for trading restrictions and explicit corporate-action
 records for distributions. Keep evidence of when each fact became
-known. See `?ledgr_facts` and `?ledgr_snapshot_from_df`.
+known.
+
+Suppose a second list omits a stock. A partial list leaves its
+membership open. A complete list rules it out. If two lists for the
+same universe became effective and known at the same times, their
+claims must agree. Check the source timestamps before treating one
+as a later correction. See `?ledgr_facts` and `?ledgr_snapshot_from_df`.
 
 ## Where next
 
