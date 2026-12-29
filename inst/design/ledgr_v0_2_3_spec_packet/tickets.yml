@@ -12426,7 +12426,8 @@ cuts:
   - id: 67
     name: "Scope the by-ID promotion reader to its experiment"
     cut: "2026-12-28"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-29 by the maintainer, accepting WS129 (LDG-3454) after its independent close review (PASS_AFTER_PATCHES; focused re-check PASS) and combined integration qualification q2 at cf7daf27 (Windows and Linux checks OK, debug comparison identical). Integrated by merge into integration/v0.3.0."
     workstreams: [129]
     accepted: >-
       Maintainer accepted the [revised proposal](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/cuts/cut67.md)
@@ -14664,12 +14665,13 @@ workstreams:
   - id: 129
     name: "Snapshot-scoped promotion-context reader"
     cut: 67
-    status: "in_progress"
+    status: "complete"
+    accepted: "2026-12-29: the maintainer closed Cut 67 (\"yes\") after the close review and combined qualification q2."
     implementation: >-
-      [LDG-3454 implementation and verification](../../../dev/audit/ws129/implementation.md)
-      are ready for independent Type 1 close review.
+      [LDG-3454 implementation and verification](../../../dev/audit/ws129/implementation.md).
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3454", reason: "Correctness repair with retry-equality preservation."}
+    close_review: "PASS_AFTER_PATCHES at 71da5312 (independent clean-context Claude, Type 1; Codex implemented; [close_review.md](../../../dev/audit/ws129/close_review.md)). One test patch (finding 1) applied at 5fa18c13; findings 2 and 3 optional. Focused re-check PASS: candidate 191 pass; fault A (scoped lookup deleted) and fault B (delegation to ledgr_run_info) fail as expected. Full suite, debug comparison and package checks from combined qualification q2."
   - id: 130
     name: "Fold-aligned walk-forward test runs and recorded-prefix validation"
     cut: 68
@@ -29979,7 +29981,7 @@ tickets:
   - id: "LDG-3454"
     title: "Resolve the run in the experiment's snapshot before reading its promotion audit"
     workstream: 129
-    status: "in_progress"
+    status: "complete"
     priority: "P0"
     effort: "S"
     dependencies: ["LDG-3446"]
@@ -30001,7 +30003,7 @@ tickets:
   - id: "LDG-3461"
     title: "Keep native-record copy coverage without TTR"
     workstream: 134
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -30009,10 +30011,12 @@ tickets:
     acceptance:
       - "The copied-run case runs unconditionally with a TTR-free three-field indicator; ATR-specific coverage only in a guarded optional case; all existing assertions preserved."
       - "Executed and passed with and without TTR (verified with requireNamespace in fresh sessions); green minimal job on a dedicated-branch dispatch with run ID and SHA recorded."
+    evidence:
+      - "[Implementation and close review](../../../dev/audit/ws134/close_review.md): Codex close review CHANGES_REQUIRED, findings 3-5 applied and re-checked; minimal CI job green (run 52396784180). Accepted by the maintainer on 2026-12-29 after combined qualification q2 (Windows and Linux checks OK, debug comparison identical)."
   - id: "LDG-3462"
     title: "Migrate the terminal fixture and floor runner; one diagnostic run"
     workstream: 134
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -30020,6 +30024,8 @@ tickets:
     acceptance:
       - "Narrow migrations at terminal_release.R lines 111, 140-141 and 185-190; floor runner uses R CMD check on the isolated floor library with its own witness and FLOOR_CHECKS_OK."
       - "One full diagnostic run without --accept with the field-level report the proposal lists; original pin blob unchanged; positive control on the T10 price against a matching copy of the reference."
+    evidence:
+      - "[Diagnostic run](../../../dev/audit/ws134/diagnostic/) on candidate f305e6fc: pin blob unchanged, 16 stages, 27 assertions pass, outputs and schema identical to the reference; 25 identity differences handed to LDG-3463. [Floor witness](../../../dev/audit/ws134/floor_witness/) FLOOR_CHECKS_OK. Accepted by the maintainer on 2026-12-29 after combined qualification q2."
   - id: "LDG-3463"
     title: "Terminal identity transition record (integrated product)"
     workstream: 134
