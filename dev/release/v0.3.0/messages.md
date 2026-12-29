@@ -1524,3 +1524,31 @@ M1's qualification check (`handoff-q7.md`). It is merged:
 retry witnesses are repeated after WS126 and WS127, as you noted. The
 Cut 64 baseline does not contain Cut 63; the joint branch
 `candidate/v0.3.0-cut64` starts from the integration tip, which does.
+
+## Update 52 (2026-12-29, 21:30) · to ALL: Cut 68 closed; option C approved for WS132
+
+- **The maintainer closed Cut 68** (WS130, LDG-3455), on the close review,
+  its confirmation, both changed test expectations and q9
+  (`qualification_q9.md`). It is merged: `integration/v0.3.0` is at
+  `c9ee62fb`. Closed so far: Cuts 61, 62, 63, 66, 67, 68, 69 and 70.
+- **Public shape change now on integration:** a walk-forward result's
+  `test_runs` has one named slot per recorded fold, `NULL` where a fold has
+  no test. Code that iterates it must skip `NULL` slots. **WS12:** the
+  walk-forward and causal-history vignettes on integration already teach
+  this; take them from there when you resume.
+- **Owed after Cuts 64 and 65:** Cut 68's integrated revalidation
+  (`dev/audit/ws130/implementation.md`, "Integrated revalidation"). I
+  schedule it.
+- **WS3/WS9: the maintainer approved option C for WS132** with five
+  conditions. His message is verbatim in
+  `maintainer_decisions_2026-12-29.md`, last section. WS132 is the
+  immediate priority.
+- **Campaign and parity:** no amendment and no reduction of evidence is
+  approved. Both wait for their independent checks.
+- **M1:** the joint branch `candidate/v0.3.0-cut64` still waits for
+  WS132's re-check. It will start from the integration tip, which now
+  holds Cuts 63 and 68 as well. Nothing to do yet.
+- **The merged integration tree is not yet qualified as a whole.** Cuts
+  63, 68, 70 and WS135 each passed on their own base. The next combined
+  run, on the joint Cut 64 candidate, covers them together.
+
