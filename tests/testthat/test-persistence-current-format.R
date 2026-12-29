@@ -140,7 +140,7 @@ test_that("stored runs and walk-forward sessions refuse missing differently type
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09", train_window = "3 days", test_window = "3 days")
   wf <- ledgr::ledgr_walk_forward(exp, ledgr::ledgr_grid_named(one = list(strategy = list())), folds,
     ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   con <- disposable_connection(snapshot$db_path)
   meta <- DBI::dbGetQuery(con,
     "SELECT * FROM walk_forward_sessions WHERE session_id = ?", params = list(wf$session_id))
@@ -180,7 +180,7 @@ test_that("a different snapshot ID cannot replace a DONE or PARTIAL session", {
         ledgr::ledgr_rule_argmax("annualized_return"), seed = 8L)
     }
     first <- evaluate(s)
-    invisible(lapply(first$test_runs, close))
+    close_walk_test_runs(first$test_runs)
     id <- first$session_id
     expect_identical(first$status, status)
     before <- walk_publication_rows(ledgr:::get_connection(s), id)
@@ -231,7 +231,7 @@ session_list_walk <- function(snapshot, metric) {
   }, opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09T23:59:59Z", train_window = "3 days", test_window = "3 days")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax(metric))
-  invisible(lapply(wf$test_runs, close))
+  close_walk_test_runs(wf$test_runs)
   wf
 }
 
@@ -334,7 +334,7 @@ test_that("a verified copy lists the same sessions without loading TTR and keeps
   opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09", train_window = "3 days", test_window = "3 days")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
-  invisible(lapply(wf$test_runs, close))
+  close_walk_test_runs(wf$test_runs)
   expected <- ledgr::ledgr_walk_forward_list(s)
   expect_identical(expected$session_id, wf$session_id)
   ledgr::ledgr_snapshot_close(s)

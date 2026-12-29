@@ -305,8 +305,8 @@ s5_walk_forward_costs <- function() {
   ), constructor = list(type_id = "explicit"))
   wf <- ledgr::ledgr_walk_forward(exp, grid = grid, folds = folds,
                                   selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 3L)
-  ids <- vapply(wf$test_runs, function(bt) bt$run_id, character(1L))
-  lapply(wf$test_runs, close)
+  ids <- vapply(unname(Filter(Negate(is.null), wf$test_runs)), function(bt) bt$run_id, character(1L))
+  lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run))
   list(walk_forward = c(list(
     wf_folds = a0_canon(as.data.frame(wf$folds), "wf_folds", "fold_seq"),
     wf_scores = a0_canon(as.data.frame(wf$scores), "wf_scores", c("fold_seq", "window", "candidate_key", "metric_name")),
@@ -557,8 +557,8 @@ s5_walk_forward_workers <- function() {
   on.exit(restore(), add = TRUE)
   wf <- ledgr::ledgr_walk_forward(exp, grid = grid, folds = folds, workers = 2L,
                                   selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 3L)
-  ids <- vapply(wf$test_runs, function(bt) bt$run_id, character(1L))
-  lapply(wf$test_runs, close)
+  ids <- vapply(unname(Filter(Negate(is.null), wf$test_runs)), function(bt) bt$run_id, character(1L))
+  lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run))
   list(walk_forward = c(list(
     wf_folds = a0_canon(as.data.frame(wf$folds), "wf_folds", "fold_seq"),
     wf_scores = a0_canon(as.data.frame(wf$scores), "wf_scores", c("fold_seq", "window", "candidate_key", "metric_name")),

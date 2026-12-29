@@ -141,8 +141,9 @@ for (shape in c("transition","schur")) {
   stopifnot(identical(project(ledgr_promote(ex, chosen, run_id = paste0(shape,"saved"))), ref))
   walk <- function(ex) {
     wf <- ledgr_walk_forward(ex, grid, folds, ledgr_rule_argmax("annualized_return"))
-    stopifnot(length(wf$test_runs) > 0)
-    unname(lapply(wf$test_runs, project))
+    tests <- Filter(Negate(is.null), wf$test_runs)
+    stopifnot(length(tests) > 0)
+    unname(lapply(tests, project))
   }
   stopifnot(identical(walk(ex), walk(ordinary)))
   cat(shape, "PARITY PASS\n")

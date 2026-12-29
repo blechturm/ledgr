@@ -904,7 +904,8 @@ wf$folds[, c("fold_seq", "test_start_utc", "status")]
     2        2 2020-10-01 00:00:00 DONE
 
 ``` r
-first_fills <- lapply(wf$test_runs, function(bt) {
+available_tests <- Filter(Negate(is.null), wf$test_runs)
+first_fills <- lapply(available_tests, function(bt) {
   head(as.data.frame(ledgr_results(bt, "fills"))[, c("ts_utc", "instrument_id", "qty")], 1)
 })
 do.call(rbind, first_fills)

@@ -567,7 +567,7 @@ test_that("sweep and walk-forward strategy history reads retain the run's hand v
       train_window = "3 days", test_window = "3 days")
     wf <- ledgr::ledgr_walk_forward(exp, ledgr::ledgr_grid_named(one = list(strategy = list(tag = "wf"))),
       folds, ledgr::ledgr_rule_argmax("annualized_return"))
-    on.exit(lapply(wf$test_runs, close), add = TRUE)
+    on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
     expect_identical(seen$run, c(22, 22, 25))
     expect_identical(seen$sweep, c(22, 22, 25))
     expect_identical(seen$wf, c(22, 22, 25))

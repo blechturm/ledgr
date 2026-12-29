@@ -289,7 +289,7 @@ test_that("walk-forward training ranks only DONE candidates and score rows carry
   folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold("2020-01-01", "2020-01-05T16:00:00Z", "2020-01-06",
     "2020-01-08T16:00:00Z", fold_seq = 1L)), constructor = list(type_id = "explicit"))
   wf <- ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("avg_trade"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   expect_identical(ledgr::ledgr_candidate(wf, 1L)$params, list(bbb = FALSE, qty = 1))
   scores <- wf$scores
   train <- scores[scores$window == "train" & scores$metric_name == "avg_trade", ]
@@ -324,7 +324,7 @@ test_that("walk-forward score rows carry all five valuation flags by value, also
   folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold("2020-01-01", "2020-01-05T16:00:00Z", "2020-01-06",
     "2020-01-08T16:00:00Z", fold_seq = 1L)), constructor = list(type_id = "explicit"))
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   for (scores in list(wf$scores, ledgr::ledgr_walk_forward_scores(snapshot, wf$session_id))) {
     rows <- as.data.frame(scores)[scores$metric_name == "final_equity", ]
     rows <- rows[order(rows$window), ]

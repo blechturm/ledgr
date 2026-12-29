@@ -37,7 +37,7 @@ test_that("composite sweep promotion precompute walk-forward and development rea
   on.exit(close(promoted), add = TRUE)
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09", train_window = "3 days", test_window = "3 days")
   wf <- ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   reopened <- ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)
   ledgr::ledgr_walk_forward_folds(snapshot, wf$session_id)
   ledgr::ledgr_walk_forward_scores(snapshot, wf$session_id)

@@ -467,6 +467,22 @@ On every eligible initial scheduled-skip view, debug compares the full-path and 
 <a id="contract-execution-walk-forward-folds"></a>
 ### Walk-Forward Fold Lifecycle
 Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
+- Fold-aligned test runs (Cut 68, LDG-3455). The shared session reader
+  requires recorded `fold_seq` values to form a contiguous prefix starting
+  at one, including an empty prefix. It refuses a non-prefix with
+  `ledgr_walk_forward_evidence_invalid` before returning or extracting
+  evidence. The returned `test_runs` is a plain list of length `nrow(folds)`
+  with names identical to `as.character(folds$fold_seq)`, including
+  `character(0)` names for an empty prefix. Each exposed slot contains its
+  own fold's backtest handle live or run ID when reopened. `NULL` means the
+  recorded fold exposes no test in this list. After failed scoring a failed
+  fold may have a committed run. After failed invocation it may have only
+  an intended ID. Use the fold's `test_run_id` and the verified run readers
+  to establish what is available. Check name membership before character
+  lookup, since an unknown name also returns `NULL`. Numeric alignment
+  applies to the originally returned list and `length()` counts recorded
+  folds. Iterate over available tests with `Filter(Negate(is.null),
+  wf$test_runs)` and close the live backtest handles you own.
 - Before open, by-ID inspection or extraction, every recorded test requires
   a single test evaluation, the selected train evaluation and a linked run
   with the same two parameter fingerprints. This includes failed scoring

@@ -132,7 +132,7 @@ local({
     constructor = list(type_id = "explicit"))
   wf <- ledgr::ledgr_walk_forward(fx$exp, grid = grid, folds = folds,
                                   selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 101L)
-  lapply(wf$test_runs, close)
+  lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run))
   rec("walk_forward:session_id", wf$session_id)
   rec("walk_forward:selected_candidate_key", wf$folds$selected_candidate_key)
   if (!is.null(wf$scores$candidate_key)) rec("walk_forward:score_candidate_keys", sort(unique(wf$scores$candidate_key)))

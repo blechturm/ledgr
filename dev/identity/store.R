@@ -72,7 +72,7 @@ small <- function() {
   folds <- 2L
   fixture("inspection_cost/fixtures.R", 14:22)
   wf <- clock("session", ledgr_walk_forward(ex, g, f, ledgr_rule_argmax("sharpe_ratio"), seed = 42L))
-  invisible(lapply(wf$test_runs, close))
+  invisible(lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run)))
   sw <- ledgr_sweep(ex, g, seed = 42L)
   ledgr_sweep_save(sw, s, sweep_id = "saved")
   result <- clock("read", collect(s, wf$session_id))

@@ -11,7 +11,7 @@ run <- function(ex) ledgr_walk_forward(ex, grid, folds, ledgr_rule_argmax("annua
 check <- function(fn) {
   ex <- ledgr_experiment(s, fn, opening = ledgr_opening(1000), cost_model = ledgr_cost_zero())
   wf <- run(ex)
-  lapply(wf$test_runs, close)
+  lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run))
   x <- ledgr_candidate(wf, 1L)
   y <- ledgr_candidate(ledgr_walk_forward_open(s, wf$session_id), 1L)
   stopifnot(identical(x$execution_seed, y$execution_seed), !is.na(x$execution_seed),
@@ -60,7 +60,7 @@ refuse(ledgr_candidate(wf, 1L))
 stopifnot(link(cases[[1]]$run) == 1)
 n <- 0L
 invisible(trace("ledgr_walk_forward_eval_fold", quote(n <<- n + 1L), where = ns, print = FALSE))
-lapply(run(cases[[1]]$exp)$test_runs, close)
+for (bt in run(cases[[1]]$exp)$test_runs) if (inherits(bt, "ledgr_backtest")) close(bt)
 stopifnot(n > 0L)
 n <- 0L
 meta <- DBI::dbGetQuery(con, "SELECT meta_json FROM walk_forward_sessions WHERE session_id = ?",

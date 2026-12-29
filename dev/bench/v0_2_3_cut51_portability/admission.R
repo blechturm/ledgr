@@ -47,7 +47,7 @@ other <- ledgr_experiment(s, function(ctx, params) c(AAA = 1),
   opening = ledgr_opening(1000), cost_model = ledgr_cost_zero())
 for (id in names(cases)) close(ledgr_run(other, params = list(p = cases[[id]]), run_id = id))
 a <- list(run = answers(bt), sweep = lapply(sw[1:28], identity),
-          folds = lapply(wf$test_runs, answers), ids = wf$folds$test_run_id,
+          folds = lapply(unname(Filter(Negate(is.null), wf$test_runs)), answers), ids = wf$folds$test_run_id,
           identity = DBI::dbGetQuery(ledgr:::get_connection(s),
             "SELECT run_id, config_hash FROM runs ORDER BY run_id"))
 print(rbind(cold, warm, sweep, folds))

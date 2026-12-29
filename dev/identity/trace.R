@@ -89,9 +89,9 @@ equity <- function(w, i) ledgr_results(w$test_runs[[i]], "equity")$equity
 stopifnot(identical(train(wf), train(other)), identical(equity(wf, 1L), equity(other, 1L)),
           !identical(equity(wf, 2L), equity(other, 2L)),
           identical(ledgr_candidate(other, 2L)$feature_params, feature(2L), num.eq = FALSE))
-invisible(lapply(other$test_runs, close))
+invisible(lapply(other$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run)))
 ledgr_snapshot_close(future)
-invisible(lapply(wf$test_runs, close))
+invisible(lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run)))
 verify <- function(s) {
   saved <- ledgr_sweep_open(s, "trace")
   stopifnot(identical(sw$params[[2L]], params, num.eq = FALSE),

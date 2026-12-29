@@ -200,7 +200,7 @@ test_that("late scoring uses data-start feature history and precompute refuses m
   folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold("2020-01-03", "2020-01-04T16:00:00Z",
     "2020-01-05", "2020-01-06T16:00:00Z", fold_seq = 1L)), constructor = list(type_id = "explicit"))
   wf <- ledgr::ledgr_walk_forward(undated, grid, folds, ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   expect_identical(wf$folds$selection_source, "train")
   expect_identical(ledgr::ledgr_results(wf$test_runs[[1]], "fills")$price, 60)
   short <- ledgr::ledgr_precompute_features(exp, grid, end = "2020-01-05")

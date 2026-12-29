@@ -24,7 +24,7 @@ observe <- function(grid, metric) {
     train_window = "4 days", test_window = "4 days")
   wf <- ledgr_walk_forward(ex, grid, f, ledgr_rule_argmax(metric), seed = 42L,
                            no_selection = "previous")
-  on.exit(invisible(lapply(wf$test_runs, close)), add = TRUE, after = FALSE)
+  on.exit(invisible(lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run))), add = TRUE, after = FALSE)
   z <- wf$scores
   score <- z[z$window == "train" & z$metric_name == metric, ]
   first <- score[score$fold_seq == 1L, ]
@@ -43,7 +43,7 @@ observe <- function(grid, metric) {
       equity = ledgr_results(bt, "equity"), decisions = d[setdiff(names(d),
         c("feature_identity_json", "detail_json", "feature_identity", "detail", "run_id"))])
   }
-  runs <- lapply(wf$test_runs, inspect)
+  runs <- lapply(unname(Filter(Negate(is.null), wf$test_runs)), inspect)
   if (metric == "sharpe_ratio" && nrow(grid) == 8L) {
     check <- function() {
       got <- ledgr_walk_forward_open(s, wf$session_id)
@@ -74,7 +74,7 @@ observe <- function(grid, metric) {
       } else stopifnot(identical(reread, unname(runs), num.eq = FALSE))
       reread
     }
-    invisible(lapply(wf$test_runs, close))
+    invisible(lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run)))
     persisted <- check()
     path <- s$db_path
     ledgr_snapshot_close(s)
