@@ -35,6 +35,26 @@
   evidence IDs in byte order: a member's row comes first, then its list
   (`fact:..|set:..`; it was `set:..|fact:..`).
 
+## DuckDB settings on shared connections
+
+- Three DuckDB settings change what ledgr's statements mean: `default_order`,
+  `default_null_order` and `default_collation`. They apply to every
+  connection of a database instance. Before, a value set by other code on
+  the same instance could reorder results, merge IDs that differ only in
+  case and widen an update to other runs, without an error.
+- ledgr now sets the three for each connection it opens itself, for that
+  connection only. Your own connections keep your values.
+- A connection you pass to ledgr, for example to `ledgr_snapshot_create()`,
+  `ledgr_snapshot_seal()`, `ledgr_snapshot_list()`, `ledgr_snapshot_info()`,
+  `ledgr_validate_schema()` or `ledgr_state_reconstruct()`, is refused with
+  `ledgr_duckdb_setting_unsupported` while one of them has another value.
+  The condition names the `setting` and its `value`. Set the three for that
+  connection with `SET SESSION`, or reset the setting;
+  `ledgr_snapshot_list()` also accepts the store's path. The connection
+  `ledgr_db_init()` returns follows the instance's settings like any other.
+- Code that changes and restores a setting between ledgr's statements to
+  get past these checks is not supported.
+
 ## Sweeps and walk-forward training
 
 - Sweep and review previews give varying settings priority within the same display budget.
@@ -56,6 +76,10 @@
 
 ## Inspecting recorded decisions
 
+- Single-decision explanations show both the strategy target and the post-risk
+  target when they differ. Histories and column selections keep their fields at
+  narrow widths.
+- Snapshot and pulse prints show readable UTC bounds and instants.
 - Transformed history frames print a bounded table when invalid, and history helpers raise `ledgr_invalid_history_result`.
 - `ledgr_run_promotion_context()` signals `ledgr_run_not_found` for unknown, foreign-snapshot and orphaned IDs.
 
@@ -129,8 +153,9 @@
   evidence alone. The completion value names the first cash refusal and,
   when completion evidence is missing, reports the run's recorded status.
 - The explanation, promotion context, sweep review, walk-forward and
-  walk-forward grid prints show the outcome and its reason first and stay
-  within 80 columns. A long explanation starts with a tally of outcomes. A
+  walk-forward grid prints show the outcome and its reason first, and
+  explanation histories wrap long reason combinations to the display width.
+  A long explanation starts with a tally of outcomes. A
   promotion context prints about a dozen lines; `unclass(x)` shows the full
   record. The walk-forward print gives status, criterion, counts and health
   warnings before one line per fold. Values are unchanged.

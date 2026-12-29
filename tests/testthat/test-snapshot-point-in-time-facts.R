@@ -776,7 +776,7 @@ test_that("explicit quarantine is hashed, reopenable and read back as stored", {
   snapshot <- ledgr::ledgr_snapshot_from_df(bars, instruments_df = instruments, facts = ny_2024_facts(), db_path = db_path,
                                             invalid_observations = "quarantine")
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  expect_match(paste(utils::capture.output(print(snapshot)), collapse = "\n"), "Quarantined:  2", fixed = TRUE)
+  expect_match(grep("Quarantined", utils::capture.output(print(snapshot)), value = TRUE), "Quarantined: +2$")
   id <- snapshot$snapshot_id
   root <- ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash
   ledgr::ledgr_snapshot_close(snapshot)

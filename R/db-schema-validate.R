@@ -18,6 +18,7 @@ ledgr_validate_schema <- function(con) {
   ledgr_store_assert_current(con)
   actual <- ledgr_schema_normalized_catalogue(con)
   ledgr_schema_validate_catalogue(actual)
+  ledgr_store_settings_check(con)
   invisible(TRUE)
 }
 

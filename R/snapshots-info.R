@@ -82,6 +82,9 @@ ledgr_snapshot_info <- function(con, snapshot_id) {
   df$metadata <- list(metadata)
   df$start_date <- ledgr_snapshot_info_meta_chr(metadata, "start_date")
   df$end_date <- ledgr_snapshot_info_meta_chr(metadata, "end_date")
+  # A setting left changed while `snapshot_id` was evaluated is refused
+  # before the row is returned.
+  ledgr_store_settings_check(con)
 
   tibble::as_tibble(df[, c(
     "snapshot_id",
