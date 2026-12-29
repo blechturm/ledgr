@@ -20,22 +20,150 @@ verbatim): findings 1 and 2 block the joint pin; 3 to 6 are resolved; 7 and
 | Item | State |
 | --- | --- |
 | 1. The view's check stripped the flags' names while the projection indexed by name | Fixed (`cf969e35`). The member and held flags are read by instrument ID on the unfiltered axis; a missing or ambiguous flag refuses; a held flag must be the one the decision-time position gives; the valuation and the published columns read those same checked values. Witness arms: swapped names, a wrong held flag, an ambiguous name. Recorded with [witness_round2.R](witness_round2.R): on `b40a3160` the case has 12 expectations, 6 fail ([before](witness_round2_f_before.txt)); on the fix all 12 pass ([after](witness_round2_f_after.txt)) |
-| 2. Option A is not the single consistent read MA3 asks for | **Open, with the maintainer.** The reviewer showed a mixed state: with the decode, the provider, the positions and the header check finished, a sealed close deleted by another connection changes the published mark source and age. A read transaction that borrows a caller's active one is required. Whether the cached validation may stand inside ledgr's own read transaction (option C below) is the maintainer's decision; nothing is written for it yet, and the cache rule in `R/diagnostic-decoder.R` is untouched |
+| 2. Option A is not the single consistent read MA3 asks for | Fixed with option C, which the maintainer approved with five conditions (decisions record, "Cut 68 closed; option C approved for WS132; campaign and parity"). An availability or explanation read now runs in one read transaction. See "Finding 2" below |
 | 7. Wording | "One digest per consecutive run of identical lists" throughout |
 | 8. Cost wording | No cost is attributed to hold generation and no saving is claimed for a restored pre-read; the two requests of the eligibility probe are named; option C's cost is labelled unmeasured |
 | Simplification: the point guard's time | Applied: the guard reads the requested pulse from `hdr`; the timestamp formatting is gone |
 | Simplification: bar-native filtered IDs | Applied: one configured vector is proved and filtered |
 | Simplification: one stored-decision union for `xstored` and `stored` | Declined. The two relations filter the two largest trace tables on different keys (the held nonmembers' cells; the requested instrument). Routing both through one union would put the instrument filter on a derived column, and I have not measured whether it still reaches the table scans on the history and point reads, which are the gate-sensitive ones. Two scans with their filters written on the tables stay |
 | Operator macros | Advisory by the coordinator's ruling: inherited, fails closed, routed with the caller-settings work. The limit stays recorded in the round 1 section |
-| Contract | Fold evidence names the reads that prove in their own statement, stored points and empty filtered results among them. Result reads describe the checked flags. The consistent-read sentence follows the decision on finding 2 |
+| Contract | Fold evidence names the reads that prove in their own statement, stored points and empty filtered results among them. Result reads describe the checked flags and now state the consistent read, the two transaction cases, the use-never-store rule and what the store token does and does not show |
 
-**For the decision on finding 2**, a probe on plain DuckDB 2.0.1 and 2.0.0
+### Finding 2: one committed state per view read (option C)
+
+**What was built.** `ledgr_diagnostic_consistent_read()` in
+`R/diagnostic-decoder.R` wraps the two view reads:
+`ledgr_backtest_availability()` and `ledgr_run_explain()` (whose body moved
+unchanged into `ledgr_run_explanation_read()`). Net production change: 74
+lines added and 21 removed in two files, about a third of the additions
+comments. No new stored evidence, no second cache, no general transaction
+helper: one function with one caller pattern.
+
+1. If the connection is already inside a transaction, it is the caller's:
+   the read runs in it, nothing is begun or ended, and validation inside it
+   stays cold exactly as before.
+2. Otherwise, for a read that decodes the trace, the whole-trace validation
+   runs first, outside any transaction, by the unchanged rule. This is the
+   only place a proof is stored.
+3. Then `BEGIN`, and at once the transaction id is read. That statement
+   fixes the snapshot (probe line 1d) and the id is kept on the handle's
+   validation state: `own` in `ledgr_diagnostic_require_coverage()` is true
+   only when the connection's current transaction id equals it.
+4. Every contributing read follows on that connection: the decode with its
+   own proof, the provider, membership, positions, the header check, the
+   marks, the terminal evidence, the projection.
+5. `ROLLBACK` on every exit. Nothing is committed, so nothing is written.
+
+**The correspondence argument (condition 3).** Times: the stored proof's
+token was taken at `tK` by the validation of step 2; the snapshot is fixed
+at `ts` (step 3); inside the transaction the token is taken again at `t1`,
+after the coverage and summary rows have been read from the snapshot. So
+`tK < ts < t1`. The token holds the process nonce, both store paths, the
+snapshot id and root, the run's coverage row and summary hash as read from
+the snapshot, and size and modification time of each store file and its
+WAL.
+
+A hit needs the token at `t1` to equal the stored one. Then the files show
+no commit between `tK` and `t1`, so none between `tK` and `ts`: the
+snapshot is the state the stored validation ran on. What each ordering of a
+concurrent commit does:
+
+| The commit lands | What the read does | Witness |
+| --- | --- | --- |
+| Before `tK` | The validation of step 2 sees it: it is simply the state being read | existing validation cases |
+| Between `tK` and `ts` (after the validation, before the snapshot) | The snapshot holds the new state. The token differs from the stored one: the read validates its own snapshot cold and stores nothing | "a commit around the start...", arm `validated` |
+| Between `ts` and `t1` (after the snapshot, before the file look) | The snapshot holds the old state; the files already show the commit. The token differs: the read validates its own snapshot, the old state, cold, publishes that state and stores nothing. The next read validates the new state itself | same case, arm `summaries` |
+| After `t1`, during the rest of the read | Not visible to the read: it publishes the state it started on. The next read sees a changed token and validates | "a view read publishes one committed state..." and "...publishes the state it started on..." |
+
+A proof is never stored from inside the transaction, because there the
+validated state is the snapshot while a token taken afterwards describes
+the files, which may already show a later commit (the third row).
+
+**Where correspondence cannot be established, the read validates cold:**
+
+- no token can be taken (an in-memory store, a missing path or file stat):
+  no cache at all, as before;
+- the token differs in any part;
+- the transaction is a caller's: an uncommitted change is visible only to
+  that connection, so no stored proof can describe it;
+- the transaction id differs from the one ledgr recorded (another
+  connection of the same handle, or a transaction ledgr did not open).
+
+**What the token cannot show.** It sees a commit only through file size and
+time. Seventy probed commits all changed it, with and without checkpoints,
+on both DuckDB versions; that is evidence, not a guarantee. A commit that
+left both unchanged would let a stored proof stand for a state it did not
+validate, inside or outside a transaction: this is the reuse rule's
+standing limit, unchanged by this round. What then still refuses is each
+read statement's own membership proof, which no reuse replaces. The witness
+"a held nonmember needs a sealed close..." and the second half of "...the
+next read refuses a changed header or membership" make the probe blind on
+purpose and show the statement, respectively the view's header check,
+refusing while the cached validation stands. A deleted header under a blind
+probe is outside that: it is whole-trace coverage, which only validation
+checks.
+
+**One inherited limit, stated because condition 3 asks for it.** The
+validation of step 2 runs in autocommit, as every validation before this
+round. A commit landing between two of its statements would be validated in
+part on each side and its token stored. That exposure predates this work
+and is not widened by it; closing it would mean validating inside a
+transaction and storing afterwards, which is the rule the maintainer
+excluded. I did not change the store rule.
+
+**The error path.** The rollback is registered before `BEGIN` and runs on
+every exit: return, refusal, R error, interrupt. `BEGIN` and the first id
+read are one uninterruptible step, so no interrupt can leave a transaction
+without its rollback registered. After an error the original condition is
+kept; a failed rollback is not allowed to replace it. On a normal return a
+failed rollback is an error. A caller's transaction is never touched: the
+function returns before any of this.
+
+**Conditions and safeguards, with code and witnesses.** All witnesses are
+cases of `tests/testthat/test-persistence-fold-evidence.R`, recorded with
+[witness_round2_finding2.R](witness_round2_finding2.R) against `355be16e`
+(before) and this commit (after) on both DuckDB versions:
+[before 2.0.1](witness_round2_f2_before_2.0.1.txt),
+[before 2.0.0](witness_round2_f2_before_2.0.0.txt),
+[after 2.0.1](witness_round2_f2_after_2.0.1.txt),
+[after 2.0.0](witness_round2_f2_after_2.0.0.txt).
+
+| Condition or safeguard | Code | Witness, before and after (same on both versions) |
+| --- | --- | --- |
+| C1. Reuse only in ledgr's own transaction on an idle connection; a caller's stays cold and is never ended | `own` in `ledgr_diagnostic_require_coverage()`; first line of `ledgr_diagnostic_consistent_read()` | "a view read ends its own read transaction on every exit and leaves a caller's transaction as found": before 2 of 34 fail (no transaction during the read), after all pass. It shows the caller's uncommitted change seen, validated cold, the same transaction id afterwards and the change still uncommitted |
+| C2. One snapshot across all contributing reads | the wrapper around both entry points | "a view read publishes one committed state when a close is deleted during it" (the reviewer's interleaving): before 1 failure and 1 error, after all pass. "...publishes the state it started on...": before errors, after all pass |
+| C3. A commit after the snapshot; A never used or stored as B; cold where unsure | hit and store rules in `ledgr_diagnostic_require_coverage()` | "a commit around the start of a view read is validated cold and stores no proof": before 4 failures and 1 error, after all pass |
+| C4. The membership proof stays in every reading statement, independent of reuse | unchanged decoder statements | "a held nonmember needs a sealed close only when its decision must be generated", rewritten to a blind probe: passes before and after, the cached validation standing in both |
+| C5. Concurrent modification, stale proof, caller's transaction, rollback, error path; read-only | as above | the four cases above; the own-transaction case also shows the store files' size and time unchanged by a read and the transaction gone after a refusal and after an interrupt |
+| S1. Token read inside the transaction; a mismatch validates cold | `ledgr_diagnostic_persisted_state()` call order, commented | C3's case |
+| S2. The reviewer's interleaving fails before | - | C2's first case |
+| S3. The close review examines the token | - | for the reviewer: the correspondence argument above |
+| S4. File look only after the snapshot is fixed | the id read after `BEGIN`; the token after the coverage and summary reads | probe line 1d; C3's case, arm `summaries` |
+| S5. Use, never store, inside the transaction | `!own` on the store branch | C3's case: after the read that validated cold inside, the next read validates again |
+
+**Witnesses of this workstream rewritten to the single-snapshot behaviour**
+(none existed on the baseline `078a685e`; no baseline test was changed):
+
+| Witness | Asserted before | Asserts now |
+| --- | --- | --- |
+| "a decoded decision cannot lose or change its header or membership before projection" (round 1), now "a view read publishes the state it started on and the next read refuses a changed header or membership" | A header deleted, a digest changed or a fact changed by a second connection after the decode made that same read refuse. Its last part recorded option A's limit: a change after the view had read the facts returned the reference projection | Any such change during the read is not seen: the read returns the state it started on, and the next read refuses. A changed digest or fact committed before a read, unnoticed by the probe, is refused by the read itself. Option A's limit is gone: there is no later point in a read at which a change becomes visible |
+| "a held nonmember needs a sealed close only when its decision must be generated" (round 1) | The bar was deleted by a second connection inside the read, after validation | The bar is deleted before the reads, in a commit the probe is made not to notice, so the cached validation stands and the reading statement alone refuses. Same refusal, same pulse, on the same three reads |
+
+**Cost.** Per warm view read the transaction adds about eight small
+statements: two transaction-id reads to see whether the connection is idle,
+the validation of step 2 on its hit path (the coverage row, the summary
+row, two id reads), `BEGIN`, one id read and `ROLLBACK`; inside, each
+validation call reads one id where it read two. Unmeasured. The Cut 43 gate
+window on the joint candidate decides, as for the rest of WS132.
+
+A probe on plain DuckDB 2.0.1 and 2.0.0
 ([snapshot_probe.R](snapshot_probe.R),
 [2.0.1](snapshot_probe_2.0.1.txt), [2.0.0](snapshot_probe_2.0.0.txt), equal
 on both):
 
 - A transaction's snapshot is fixed by its first statement that reads the
-  store. Not by BEGIN, and not by a statement on no table.
+  store or the transaction id (line 1d). Not by BEGIN, and not by a
+  statement on no table.
 - Each of 70 same-size commits by another connection in the same process
   changed the size or time of the store file or its WAL, read by path with
   the writer's handles open. A second process cannot open the store.
