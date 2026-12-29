@@ -42,6 +42,8 @@ test_that("promotion records the original row and reordered selection view after
   on.exit(close(direct), add = TRUE)
   expect_null(ledgr::ledgr_promotion_context(direct))
   expect_null(ledgr::ledgr_run_promotion_context(exp, "direct"))
+  # LDG-3454: NULL means no stored audit; it is also what a failed audit write leaves.
+  expect_null(ledgr::ledgr_run_info(snapshot, "direct")$promotion_context)
   # The bounded print reads the value only: run, source, time, note, the
   # selection and its settings, scores, the identity check and the full record.
   withr::local_options(width = 80)
@@ -108,35 +110,6 @@ test_that("the by-ID promotion reader resolves owners in the experiment snapshot
   expect_error(ledgr::ledgr_run_promotion_context(exp, "unknown"), class = "ledgr_run_not_found")
   expect_error(ledgr::ledgr_run_promotion_context(exp, "owned"), class = "ledgr_run_not_found")
   expect_error(ledgr::ledgr_run_promotion_context(owner, "orphan"), class = "ledgr_run_not_found")
-})
-
-# LDG-3454: An unresolved ID was indistinguishable from an existing run without an audit.
-test_that("all promotion readers return NULL for committed runs without a stored audit", {
-  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
-    db_path = tempfile(fileext = ".duckdb"))
-  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
-  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
-    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
-  direct <- ledgr::ledgr_run(exp, run_id = "direct")
-  on.exit(close(direct), add = TRUE)
-  candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(exp, data.frame(row.names = 1)))
-  execute <- DBI::dbExecute
-  expect_warning(failed <- with_mocked_bindings(
-    ledgr::ledgr_promote(exp, candidate, "audit-failed"),
-    dbExecute = function(conn, statement, ...) {
-      if (grepl("INSERT INTO .*run_promotion_context", statement)) stop("audit insert failed")
-      execute(conn, statement, ...)
-    }, .package = "DBI"), class = "ledgr_promotion_context_write_failed")
-  on.exit(close(failed), add = TRUE)
-
-  for (run in list(direct, failed)) {
-    info <- ledgr::ledgr_run_info(snapshot, run$run_id)
-    expect_identical(info$status, "DONE")
-    expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1002)
-    expect_null(ledgr::ledgr_promotion_context(run))
-    expect_null(ledgr::ledgr_run_promotion_context(exp, run$run_id))
-    expect_null(info$promotion_context)
-  }
 })
 
 # LDG-3454: Resolving the audit owner must preserve valid-owner audit refusals.
@@ -306,6 +279,9 @@ test_that("a promotion-context database failure warns and leaves the committed r
   expect_identical(ledgr::ledgr_run_info(snapshot, "audit-failure")$status, "DONE")
   expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1002)
   expect_null(ledgr::ledgr_promotion_context(run))
+  # LDG-3454: the by-ID readers report the same absent audit as for a direct run.
+  expect_null(ledgr::ledgr_run_promotion_context(exp, "audit-failure"))
+  expect_null(ledgr::ledgr_run_info(snapshot, "audit-failure")$promotion_context)
   expect_error(ledgr::ledgr_promote(exp, candidate, run_id = "audit-failure"), class = "ledgr_selection_conflict")
   expect_null(ledgr::ledgr_promotion_context(run))
 })

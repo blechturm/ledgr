@@ -20,6 +20,7 @@ ledgr_promotion_context(bt)
 Parsed promotion context, or \code{NULL} when no promotion audit is
 stored. This includes direct runs and promotions for which
 \code{\link[=ledgr_promote]{ledgr_promote()}} warned with \code{ledgr_promotion_context_write_failed}.
+\code{NULL} alone does not establish a direct run.
 }
 \description{
 Read promotion context for a promoted run

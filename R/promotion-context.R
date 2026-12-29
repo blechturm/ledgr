@@ -270,6 +270,7 @@ ledgr_warning_classes <- function(warnings) {
 #' @return Parsed promotion context, or `NULL` when no promotion audit is
 #'   stored. This includes direct runs and promotions for which
 #'   [ledgr_promote()] warned with `ledgr_promotion_context_write_failed`.
+#'   `NULL` alone does not establish a direct run.
 #' @details
 #' Promotion context is compact selection-audit metadata written by
 #' [ledgr_promote()]. It stores the selected candidate, source sweep metadata,
@@ -409,6 +410,7 @@ print.ledgr_promotion_context <- function(x, ...) {
 #' @return Parsed promotion context, or `NULL` when no promotion audit is
 #'   stored. This includes direct runs and promotions for which
 #'   [ledgr_promote()] warned with `ledgr_promotion_context_write_failed`.
+#'   `NULL` alone does not establish a direct run.
 #' @details
 #' Reads the same compact promotion context as [ledgr_promotion_context()] from
 #' the experiment store without executing strategy code. Archived runs are

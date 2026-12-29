@@ -958,8 +958,9 @@ print.ledgr_run_list <- function(x, ...) {
 #'   `promotion_context` (the stored promotion audit), and `error_msg` for
 #'   failed runs. `promotion_context` is `NULL` when no promotion audit is
 #'   stored, including direct runs and promotions for which [ledgr_promote()]
-#'   warned with `ledgr_promotion_context_write_failed`. When
-#'   terminal completion evidence exists, the object also reports requested
+#'   warned with `ledgr_promotion_context_write_failed`.
+#'   `NULL` alone does not establish a direct run. When terminal completion
+#'   evidence exists, the object also reports requested
 #'   and achieved windows, stop reason, last fully valued and executed times,
 #'   whether performance is complete, and affected instrument identifiers.
 #'   Runs without that evidence report those fields as unknown. See
