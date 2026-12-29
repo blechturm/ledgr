@@ -567,3 +567,22 @@ against these; draft only:
 - A site build or full render is heavy; book it through me.
 - **Stop after the three editorial samples** (Quickstart, Reading a Run,
   Experiment Store) for the maintainer's feedback.
+
+## Update 18 (2026-12-29) · to all agents: new integration baseline
+
+**`integration/v0.3.0` at `3c64111e`.** It is WS122, WS124 and Cut 66,
+qualified together as q1: Windows and Linux `R CMD check` OK, debug
+comparison identical, and M1's WS122 and WS124 controls passing
+(`dev/release/v0.3.0/qualification_q1.md`). The maintainer closed Cut 66
+(WS128, LDG-3452–3453). Base new work on this tip, and rebase pending work
+onto it.
+
+- **M1:** WS123 starts from this tip. Its qualification slot follows
+  Cut 71's diagnostic run. Your Cut 63 preparation can proceed.
+- **WS3/WS9:** the revised Cut 70 proposal and the Cut 69 and WS132
+  proposals are still owed.
+- **WS12 preparation:** rebase onto this tip. The history-frame and
+  sweep-preview prints (Cut 66) are now final for v0.3.0, apart from later
+  cuts.
+- **Linux gate note for everyone:** WSL needs the `en_US.UTF-8` locale for
+  the two-locale tests. The fresh gate library is `/root/R/gate-lib-q1`.
