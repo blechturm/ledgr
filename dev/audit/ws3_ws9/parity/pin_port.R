@@ -32,7 +32,7 @@ stopifnot(all(ids %in% names(shapes)))
 # The recorded recipe, unchanged: oracle_candidate.R's crossover_exp.
 run_case <- function(id) {
   shape <- shapes[[id]]
-  path <- tempfile(fileext = ".duckdb")
+  path <- tempfile(fileext = ".duckdb", tmpdir = out_dir)
   snapshot <- attempt(ledgr_snapshot_from_df(r_floor_fixture(shape[[1L]], shape[[2L]])$bars, db_path = path,
     snapshot_id = id, price_basis = "split_adjusted"))
   if (refused(snapshot)) return(list(stage = "snapshot", error = snapshot))

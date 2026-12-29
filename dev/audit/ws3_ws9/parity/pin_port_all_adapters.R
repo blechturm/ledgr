@@ -1,4 +1,5 @@
 # Public collection adapters for oracle_candidate.R and output-freeze lib.R.
+# Usage: sourced by pin_port_all.R <library> <root> <records> <out> [workloads]
 # No internal observation seats are installed. Execution paths are retained.
 source(file.path(here, "pin_port_v201_strategy.R"))
 s4_v201 <- new.env(parent = ns)
@@ -88,3 +89,30 @@ recipes$fe_bar_native <- function() fe_public_routes("fe_bar_native")
 recipes$fe_declared <- function() fe_public_routes("fe_declared")
 for (id in intersect(names(a0_workloads), classes$workload[(classes$ported == "yes" | recorded) & classes$step == 4L]))
   recipes[[id]] <- local({ key <- id; function() run_output_freeze(key) })
+
+# Preparation 13: replace the option-to-params repair for these two recipes.
+# The fault mechanism is the caller-scoped marker used by seeded_restart_run;
+# strategy, params, run ID and seed are unchanged between the two attempts.
+pin_restart_strategy <- function() {
+  helper <- new.env(parent = ns)
+  for (expr in parse(file.path(root, "tests/testthat/helper-workloads.R")))
+    if (is.call(expr) && identical(expr[[1L]], as.name("<-")) && identical(expr[[2L]], as.name("seeded_restart_run")))
+      eval(expr, helper)
+  strategy_expr <- Filter(function(x) is.call(x) && identical(x[[1L]], as.name("<-")) &&
+    identical(x[[2L]], as.name("strategy")), as.list(body(helper$seeded_restart_run)))[[1L]][[3L]]
+  eval(strategy_expr, ns)
+}
+pin_restart_failed <- function(name, positions = NULL, cost_basis = NULL) function() {
+  db <- s4_snapshot(name, s4_closes(), NULL)
+  snapshot <- ledgr_snapshot_open(db, name, verify = TRUE)
+  on.exit(ledgr_snapshot_close(snapshot))
+  exp <- s4_exp(pin_restart_strategy(), positions = positions, cost_basis = cost_basis)(snapshot)
+  run_id <- paste0("s5-", name)
+  first <- withRestarts(collect_open(snapshot, db, run_id, exp, seed = 21L), ledgr.s5_fail = identity)
+  second <- collect_open(snapshot, db, run_id, exp, seed = 21L)
+  list(attempt1 = first$run, run = second$run)
+}
+if (!recorded) {
+  recipes$s5_restart_plain <- pin_restart_failed("s5_restart_plain")
+  recipes$s5_restart_opening <- pin_restart_failed("s5_restart_opening", c(A = 3, B = 1), c(A = 30, B = 44))
+}
