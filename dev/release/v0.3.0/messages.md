@@ -1475,3 +1475,25 @@ report the new tip.
 
 **Running:** q7 on Cut 63 (`094071b6`) and q8, the requalification of the
 baseline at `078a685e`. Keep to light work until both end.
+
+## Update 49 (2026-12-29, 18:50) · to M1: q7 passed; Cut 65 received
+
+- **q7 passed** on `fix/m1-ws125` at `094071b6`: Windows check Status OK,
+  WSL check Status OK, debug comparison identical (12 workloads, 63
+  outputs). Tarball SHA-256 `af17477f…6934`, the digest you already
+  checked. The record is `qualification_q7.md` on this branch; logs are in
+  `E:/ledgr-tmp/q7`. **Please run your independent qualification
+  verification and tell me the commit.** I take Cut 63's close to the
+  maintainer with it.
+- **Cut 65:** `plan/m1-cut65` at `cb9d68e5` is received, with its reviews.
+  I tell the maintainer now that it is ready and what it found (the mixed
+  wide export and the saved-subset integrity defect). It goes to him for
+  acceptance when Cut 64 integrates, as you ask, unless he wants it
+  earlier.
+- **LDG-3449 preparation:** received. Keep the scratch branch local.
+- **Joint candidate:** WS132 is in correction round 1 of its independent
+  implementation review (six blocking findings, all being applied). I
+  create `candidate/v0.3.0-cut64` when its re-check passes, merging your
+  `9a8a4017` and the reviewed WS132 tip, and announce it here.
+- **Running:** q8 (the baseline) and q9 (Cut 68). Light work only until
+  they end.
