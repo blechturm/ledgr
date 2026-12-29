@@ -1,7 +1,7 @@
 ﻿# Cut 70 LDG-3460 statement dispositions
 
-Proposal for the owner. Observed HEAD is 7e1d1a1c9 (handoff artifacts only);
-production code is unchanged from the task's 54222a8c baseline. Starts from
+Proposal for the owner. Second-task refresh at HEAD 5001bb0ec, after the
+WS123 merge and the recovery pre-commit settings check. Starts from
 `../ws3_ws9/correctness_b_inventory.md` in the audit checkout and revision 3,
 sections 1-6. No SQL or production file is changed. Locations below are
 statement issue sites or the literal builder, not historical line numbers.
@@ -20,8 +20,8 @@ about coordinated transient interference excluded by proposal section 1.
 | Location | Statement / effect | Disposition | Code reason |
 | --- | --- | --- | --- |
 | R/snapshot-source.R:18 | Catalogue names and paths; selects source | INVARIANT | No text predicate in SQL; exact R equality selects the catalogue. |
-| R/store-gate.R:213 | Metadata, types and effective settings; admission | INVARIANT | Reads every metadata row; R matches keys, validates shape and refuses settings. |
-| R/store-gate.R:195 | SELECT current_setting, three columns; return/commit admission | INVARIANT | No row-dependent ordering or text comparison; R validates literal values. |
+| R/store-gate.R:217 | Metadata, types and effective settings; admission | INVARIANT | Reads every metadata row; R matches keys, validates shape and refuses settings. |
+| R/store-gate.R:199 | SELECT current_setting, three columns; return/commit admission | INVARIANT | No row-dependent ordering or text comparison; R validates literal values. |
 | R/diagnostic-decoder.R:85,89 | Two transaction-ID SELECTs | INVARIANT | Scalar integer identity; independent of the three settings. |
 | R/output-handler.R:82 | DBI BEGIN, COMMIT, error ROLLBACK | INVARIANT | Transaction commands contain no selection, key or order. |
 | R/parameter-read.R:18-46 via :6 | Parameter shape scan SELECT; config/notes admission | HASH | Binding and counts are checked in parameter_read before payload use. |
@@ -63,7 +63,7 @@ about coordinated transient interference excluded by proposal section 1.
 | R/snapshots-seal.R:180,181,187,219,227 | Main seal BEGIN/ROLLBACK/COMMIT (including error rollback) | INVARIANT | No key/order; pre-commit settings check is last query. |
 | R/snapshots-seal.R:198 | UPDATE SEALED status/root/time | INVARIANT | Encoded ID; constrained status. |
 | R/snapshots-seal.R:212 | Verify sealed transition SELECT | INVARIANT | Encoded ID; exactly one row checked in R. |
-| R/public-api.R:101 | CHECKPOINT qualified catalogue | INVARIANT | No row selection or order. |
+| R/public-api.R:92 | CHECKPOINT qualified catalogue | INVARIANT | No row selection or order. |
 | R/snapshots-hash.R:52 | Hash-rule marker SELECT | INVARIANT | Encoded snapshot ID. |
 | R/snapshot-hash-sql.R:152 | Native-engine witness SELECT | INVARIANT | Literal witness with explicit sort keys/directions. |
 | R/snapshot-hash-sql.R:206 | Hash catalogue types/primary keys UNION | CHECK | Catalogue/schema encoded; table-name list and constraint_type compare text; successful seal checks before effect. Recovery has additional entry gates. |
@@ -76,40 +76,40 @@ about coordinated transient interference excluded by proposal section 1.
 | R/snapshot-native.R:18 via :108 | Registered instrument-block hash query | INVARIANT | On supplied source, positional input_index or encoded keys with explicit order; private execution is additionally isolated. |
 | R/observation-fields.R:244 | Observation admission aggregate | INVARIANT | Scope, reason, field names and quarantine keys encoded. |
 | R/observation-fields.R:277 | Observation cursor SELECT | INVARIANT | Encoded joins/scope, integer level order explicit ASC. |
-| R/store-gate.R:334 | Roaring compression SET | INVARIANT | Precedes pin; scalar setting/concat only, no data keys or unqualified order. |
-| R/store-gate.R:144 | SET SESSION default_order | INVARIANT | Literal setting assignment; establishes part of the pin without reading store rows. |
-| R/store-gate.R:145 | SET SESSION default_null_order | INVARIANT | Literal setting assignment; establishes part of the pin without reading store rows. |
-| R/store-gate.R:146 | SET SESSION default_collation | INVARIANT | Literal setting assignment; establishes part of the pin without reading store rows. |
-| R/store-gate.R:152 | RESET SESSION default_order | INVARIANT | Handover assignment, no row keys/order; session scope leaves peers unchanged. |
-| R/store-gate.R:152 | RESET SESSION default_null_order | INVARIANT | Handover assignment, no row keys/order; session scope leaves peers unchanged. |
-| R/store-gate.R:152 | RESET SESSION default_collation | INVARIANT | Handover assignment, no row keys/order; session scope leaves peers unchanged. |
-| R/store-gate.R:289 | Store occupancy SELECT | PIN | Init's connection is pinned before this database-name predicate. |
-| R/store-gate.R:303-307; R/rng.R:246 | DBI transaction and marker append | PIN | Empty-store init only, pin held throughout schema publication. |
+| R/store-gate.R:338 | Roaring compression SET | INVARIANT | Precedes pin; scalar setting/concat only, no data keys or unqualified order. |
+| R/store-gate.R:147 | SET SESSION default_order | INVARIANT | Literal setting assignment; establishes part of the pin without reading store rows. |
+| R/store-gate.R:148 | SET SESSION default_null_order | INVARIANT | Literal setting assignment; establishes part of the pin without reading store rows. |
+| R/store-gate.R:149 | SET SESSION default_collation | INVARIANT | Literal setting assignment; establishes part of the pin without reading store rows. |
+| R/store-gate.R:156 | RESET SESSION default_order | INVARIANT | Handover assignment, no row keys/order; session scope leaves peers unchanged. |
+| R/store-gate.R:156 | RESET SESSION default_null_order | INVARIANT | Handover assignment, no row keys/order; session scope leaves peers unchanged. |
+| R/store-gate.R:156 | RESET SESSION default_collation | INVARIANT | Handover assignment, no row keys/order; session scope leaves peers unchanged. |
+| R/store-gate.R:293 | Store occupancy SELECT | PIN | Init's connection is pinned before this database-name predicate. |
+| R/store-gate.R:306-311; R/rng.R:246 | DBI transaction and marker append | PIN | Empty-store init only, pin held throughout schema publication. |
 | R/db-schema-validate.R:383 | Schema signature SELECT with three ordered aggregates | PIN | Called by init under pin; this entry is not public validate. |
 | R/db-schema-current.R:592 | Tables catalogue SELECT | CHECK | Supplied validate entry/return checks; init uses pin. |
 | R/db-schema-current.R:601 | Columns catalogue SELECT | CHECK | Same protected route; text catalogue filter/order. |
 | R/db-schema-current.R:611 | Constraints catalogue SELECT | CHECK | Same protected route; text catalogue filter/order. |
 | R/db-schema-current.R:626 | Indexes catalogue SELECT | CHECK | Same protected route; text catalogue filter/order. |
 | R/db-schema-validate.R:37-39; R/db-schema-current.R:574,592-632 | Reference DDL and four catalogue SELECTs | ISOLATED | Fresh private in-memory connection; never supplied or handed out. |
-| R/snapshot-source.R:139 | Run source SELECT, before binding and in transaction | CHECK | run_id text equality; recovery repeats store gate after binding and inside transaction. |
-| R/snapshot-source.R:181 | Attached catalogue names SELECT | INVARIANT | No predicate/order; collision check in R lowercases aliases. |
-| R/snapshot-source.R:187,195 | DETACH and ATTACH READ_ONLY | INVARIANT | Quoted aliases/paths, no text comparison or row order. |
+| R/snapshot-source.R:159 | Run source SELECT, before binding and in transaction | CHECK | run_id text equality; recovery repeats store gate after binding and inside transaction, then checks settings at R/derived-state.R:36 before commit. |
+| R/snapshot-source.R:193 | Attached catalogue names SELECT | INVARIANT | No predicate/order; collision check in R lowercases aliases. |
+| R/snapshot-source.R:202,209 | DETACH and ATTACH READ_ONLY | INVARIANT | Quoted aliases/paths, no text comparison or row order. |
 | R/run-finalize.R:9 | Completion row SELECT | CHECK | run_id equality; admission requires one row and exact ID, inside gated recovery. |
 | R/run-record.R:103 | Run features SELECT | CHECK | run_id equality; gated recovery, field-set validation. |
 | R/strategy-extract.R:11-34 | Run/provenance LEFT JOIN SELECT | CHECK | Both ID comparisons follow collation; recovery gates precede it. |
 | R/metric-context.R:634 | Metric context SELECT | CHECK | run_id equality; gated recovery. |
-| R/derived-state.R:102 | Stop existence SELECT | CHECK | run_id/outcome text predicates; inside gated recovery. |
-| R/derived-state.R:138 | Fill existence SELECT | CHECK | run_id/event_type text predicates; inside gated recovery. |
-| R/derived-state.R:151 | Ordered ledger replay SELECT | CHECK | run_id and implicit event_seq order; inside gated recovery. |
+| R/derived-state.R:112 | Stop existence SELECT | CHECK | run_id/outcome text predicates; recovery gates and pre-commit settings check at R/derived-state.R:36. |
+| R/derived-state.R:148 | Fill existence SELECT | CHECK | run_id/event_type text predicates; recovery gates and pre-commit settings check at R/derived-state.R:36. |
+| R/derived-state.R:161 | Ordered ledger replay SELECT | CHECK | run_id and implicit event_seq order; recovery gates and pre-commit settings check at R/derived-state.R:36. |
 | R/run-finalize.R:188 | Stored equity SELECT | CHECK | run_id and implicit time order; inside gated recovery. |
-| R/derived-state.R:276 | DELETE repair equity | OPEN | Entry gates exist, but deferred recovery pre-commit check is absent at this commit; cannot claim full section-3 CHECK guarantee for settings left changed after those gates. |
-| R/run-finalize.R:354 | DELETE publication equity | OPEN | Same deferred pre-commit check; written scope must not be justified by acceptance alone. |
-| R/rng.R:246 via R/derived-state.R:277 and R/run-finalize.R:359 | Append rebuilt equity | INVARIANT | Bound typed rows into qualified relation; deletion admission is separately OPEN. |
-| R/derived-state.R:121 | UPDATE run terminal status | OPEN | No recovery pre-commit setting check yet; supplied-connection effect guarantee remains pending. |
-| R/derived-state.R:126 | Telemetry ON CONFLICT upsert | OPEN | Collation-sensitive conflict target; no recovery pre-commit check yet. |
+| R/derived-state.R:286 | DELETE repair equity | CHECK | Runs inside ledgr_recover_run's transaction; R/derived-state.R:36 checks settings after rebuilding and before commit, so a setting left changed rolls back the deletion. |
+| R/run-finalize.R:354 | DELETE publication equity | CHECK | Recovery publication uses this producer inside the same transaction; R/derived-state.R:36 refuses a setting left changed before commit and rolls back its written scope. |
+| R/rng.R:246 via R/derived-state.R:287 and R/run-finalize.R:359 | Append rebuilt equity | INVARIANT | Bound typed rows into qualified relation; deletion admission is separately CHECK. |
+| R/derived-state.R:131 | UPDATE run terminal status | CHECK | ledgr_publish_status runs inside recovery's transaction; the settings check at R/derived-state.R:36 precedes commit and rolls back any wrong-book update. |
+| R/derived-state.R:136 | Telemetry ON CONFLICT upsert | CHECK | Collation-sensitive conflict target; the recovery transaction's settings check at R/derived-state.R:36 refuses before commit and rolls back the upsert. |
 | R/backtest-runner.R:771 | Dense pulse axis SELECT | CHECK | Snapshot/instrument text filters and implicit chronology; recovery entry gates. |
-| R/derived-state.R:338 | Availability marks SELECT | CHECK | Snapshot text filter can include a collating sibling; recovery entry gates. |
-| R/derived-state.R:286 | Dense closes SELECT | CHECK | Snapshot text filter and implicit order; recovery entry gates. |
+| R/derived-state.R:348 | Availability marks SELECT | CHECK | Snapshot text filter can include a collating sibling; recovery gates and pre-commit settings check at R/derived-state.R:36. |
+| R/derived-state.R:296 | Dense closes SELECT | CHECK | Snapshot text filter and implicit order; recovery gates and pre-commit settings check at R/derived-state.R:36. |
 | R/backtest-runner.R:319 | History-start MIN timestamp SELECT | CHECK | Snapshot text filter; recovery entry gates. |
 | R/availability-provider.R:22 via :357 | Declared sessions SELECT | INVARIANT | Snapshot encoded, encoded text keys and explicit ASC NULLS LAST. |
 | R/diagnostic-decoder.R:135 | Diagnostic run-axis SELECT | CHECK | Text ID predicate; incomplete recovery gates. |
@@ -144,9 +144,15 @@ discovery-summary, stopped-ID and frozen-mark convenience readers (:800,
 
 The audit inventory's REKEY rows were deliberately assigned CHECK here:
 that is justified by the current seal boundary without asserting that every
-availability consumer has independently been proved to rekey. Recovery read
-rows marked CHECK establish entry protection, not the still-missing effect
-protection; the four OPEN write rows name that gap explicitly.
+availability consumer has independently been proved to rekey. Recovery's
+CHECK now includes the effect boundary: ledgr_recover_run checks settings at
+R/derived-state.R:36 after rebuilding and before its transaction commits.
+The four formerly OPEN write rows are CHECK on that code reason. No rows
+were reopened: the WS123 changes preserve the other stated reasons.
+Every row naming R/derived-state.R, R/snapshot-source.R or R/public-api.R
+was rechecked against this checkout. There are no rows naming R/run-store.R
+or R/promotion-context.R; their recovery call paths were inspected for any
+change invalidating a listed reason.
 
 ## Init DDL expansion
 

@@ -1,5 +1,7 @@
 # Same-process witness: worker stage/take consumers use the parent's hydrated
 # substrate, not an independent persistent-store SQL reader. No child R.
+# T8's explicit no-worker-store-read exception applies; see worker_path.md
+# for the public sweep and walk-forward call paths at this checkout.
 setwd(file.path(dirname(normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]))), "..", "..", ".."))
 source("dev/audit/ws133/runtime.R")
 started <- proc.time()[["elapsed"]]
@@ -108,5 +110,9 @@ run <- function() {
   stopifnot(identical(changed$equity$cash, c(100, 89, 89)), identical(changed$equity$equity, c(100, 100, 101)))
   note("witness", previous, proc.time()[["elapsed"]] - t,
     "EXACT cold equity, recovered state, complete staged-worker substrate and root; same store, peer setting false, threads 2")
+  note("worker_process_scope", previous, 0,
+    paste("No worker process started (T8 exception): sweep hydrates in parent R/sweep.R:257,",
+      "stages at :374-381, worker takes at :1629 and executes with memory sink at :1668;",
+      "walk-forward delegates training to that sweep R/walk-forward.R:703. See worker_path.md"))
 }
 run()

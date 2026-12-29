@@ -269,3 +269,94 @@ with debug on, DuckDB 2.0.1: 62 tests, 1,203 expectations, none fail.
 - A witness for the CSV reader's private connection.
 - The whole suite with debug on, the debug comparison and the package
   checks, through the machine queue.
+
+(Part 3 closes the first two.)
+
+## Part 3: the recovery check, on WS123
+
+The coordinator had me merge the published WS123 branch
+(`origin/fix/m1-ws123`, `3e47ed89`) into this branch, a merge and no
+rebase, and build the recovery check on its moved code. The merge was
+clean. WS123 is being qualified separately; if it changes, this branch
+merges it again.
+
+### What changed
+
+| File | Change |
+| --- | --- |
+| `R/derived-state.R` | `ledgr_recover_run()` calls `ledgr_store_settings_check(con)` as its last statement inside the recovery transaction: after `ledgr_rebuild_derived_state()`, before the commit. A refusal rolls the transaction back. `ledgr_state_reconstruct()` and a resumed `ledgr_run()` both pass through it |
+| `inst/design/contracts.md` | Recovery named among the checks before an effect |
+| `tests/testthat/test-persistence-connections.R` | The recovery witness; the CSV-reader witness |
+| `dev/audit/ws133/` | The removal check gains the recovery arm; controls, inventory and the worker-path note from Codex's second task ([task](codex_task_2.md), "Second task" in [its report](codex_report.md)) |
+
+Order of refusals in recovery, as M1 asked me to recheck: the store gate,
+and with it the settings refusal, runs in `ledgr_state_reconstruct()`
+before the source is bound, so a refused setting is reported before a
+missing source or a conflicting binding when both apply. That is the
+ordering the maintainer approved for the other entries. WS123's own cases
+for the missing source and the conflicting binding run under admitted
+settings and pass unchanged.
+
+### Witnesses
+
+- **Standing test.** A setting changed after recovery's last write, inside
+  its transaction, is refused with the setting and its value; the run stays
+  `FAILED` with no equity and no telemetry rows; the same recovery then
+  publishes under admitted settings (one share bought at 11: equity 100,
+  100, 101). The change is made through a replacement of
+  `ledgr_publish_status()`, an existing internal boundary, because
+  `ledgr_state_reconstruct()` has no lazy argument after its gate.
+- **The two control arms that were unreachable are real now**, on the
+  public `ledgr_state_reconstruct()` with a supplied connection, on DuckDB
+  2.0.1 and 2.0.0:
+
+  | Control | With the check | With only the recovery check removed |
+  | --- | --- | --- |
+  | Case-distinct identity: the collation changes just before the publication writes | Refused, naming `default_collation` and `nocase`; everything rolls back | **Committed:** both books, `Alpha` and `alpha`, are set to `DONE`; the upsert rewrites the other book's telemetry and leaves the recovered book without any |
+  | Cross-snapshot marks: the collation changes after the source is proved, before the marks are read | Refused; everything rolls back | **Committed:** equity 100, 130, 131 from the sibling snapshot's marks instead of 100, 100, 101 |
+
+  No other refusal fires first in either removed arm. These are the cases
+  the check exists for.
+- **Removal check**, one-off, rerun on the merged branch: every protection
+  removed in turn fails at least one expectation; removing only the
+  recovery check fails the recovery test.
+
+### Inventory
+
+No row is OPEN. The four recovery writes are CHECK: the check at the end of
+the recovery transaction refuses a setting left changed and rolls back the
+repair, the publication, the status and the telemetry writes. Codex
+re-verified every line number in the files the merge moved; no other
+disposition changed.
+
+### Workers and insertion order
+
+No worker process was started, and that is deliberate: no built-in public
+call reads the store from a worker process. The parent hydrates the
+history and stages it to the workers as a value; a worker takes that value
+and runs the fold against a memory sink. [worker_path.md](worker_path.md)
+traces it with file and line for sweep and walk-forward. So a peer's
+`preserve_insertion_order` can only reach the parent's reads, which the
+witness covers after its sensitivity control. If a later change makes a
+worker read the store, this witness has to be extended.
+
+### Verified on the merged branch
+
+DuckDB 2.0.1 unless said, worktree loader, debug on, topic runs only.
+
+| Check | Result |
+| --- | --- |
+| `test-persistence-connections.R` | 14 tests, 192 expectations, none fail; the same 14 tests pass on DuckDB 2.0.0 |
+| Eight recovery, lifecycle, promotion and store topic files, WS123's among them | 817 expectations, none fail |
+| The 27 control observations | Equal on DuckDB 2.0.1 and 2.0.0; rerun by me |
+
+### Footprint
+
+Seven runtime files against `a4813f38`, WS123's merged lines not counted:
+130 lines added, 5 removed, net 125. Estimate 50 to 70.
+
+### Owed now
+
+- The whole suite with debug on, the debug comparison and the package
+  checks, in the combined qualification.
+- The independent close review.

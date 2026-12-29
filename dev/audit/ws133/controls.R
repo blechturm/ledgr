@@ -9,6 +9,8 @@ unchecked_gate <- without_call("ledgr_store_assert_current", "ledgr_store_settin
 check <- get("ledgr_store_settings_check", ns)
 list_fn <- get("ledgr_snapshot_list", ns)
 unchecked_list <- without_call("ledgr_snapshot_list", "ledgr_store_settings_check", 2L)
+recover <- get("ledgr_recover_run", ns)
+unchecked_recover <- without_call("ledgr_recover_run", "ledgr_store_settings_check", 1L)
 rows <- list()
 record <- function(control, arm, surface, observed, verdict) {
   rows[[length(rows) + 1L]] <<- data.frame(duckdb = version, control, arm, surface,
@@ -85,6 +87,107 @@ producer <- function(control, con, f) {
        replay = DBI::dbGetQuery(con, "SELECT event_seq FROM ledger_events WHERE run_id = 'Alpha' ORDER BY event_seq")$event_seq,
        equity = ledgr:::ledgr_backtest_equity(con, "Alpha")$equity)
 }
+# Keep the historical f_lazy arm names. Recovery has no lazy argument after
+# its gates: inject at an existing internal boundary, inside its transaction.
+recovery_arm <- function(control, remove) {
+  f <- fixture(control)
+  con <- f$peer
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  publish <- get("ledgr_publish_status", ns)
+  marks <- get("ledgr_derived_state_availability_marks", ns)
+  execute <- get("dbExecute", asNamespace("DBI"))
+  on.exit({
+    set_binding("ledgr_recover_run", recover)
+    set_binding("ledgr_publish_status", publish)
+    set_binding("ledgr_derived_state_availability_marks", marks)
+    set_binding("dbExecute", execute, asNamespace("DBI"))
+  }, add = TRUE)
+  # A committed fold with interrupted publication. All fixture changes are
+  # byte-scoped, before the observation; sibling books remain sentinels.
+  DBI::dbExecute(con, "UPDATE runs SET status = 'FAILED', error_msg = 'target' WHERE encode(run_id) = encode('Alpha')")
+  DBI::dbExecute(con, "DELETE FROM equity_curve WHERE encode(run_id) = encode('Alpha')")
+  DBI::dbExecute(con, "DELETE FROM run_telemetry WHERE encode(run_id) = encode('Alpha')")
+  if (control == "case-distinct identity") {
+    DBI::dbExecute(con, "UPDATE runs SET status = 'RUNNING', error_msg = 'sibling' WHERE encode(run_id) = encode('alpha')")
+    DBI::dbExecute(con, paste("UPDATE run_telemetry SET status = 'RUNNING', decision_pulse_count = 17,",
+      "scheduled_skip_count = 19 WHERE encode(run_id) = encode('alpha')"))
+  }
+  capture <- function(con = f$peer) list(
+    runs = DBI::dbGetQuery(con, "SELECT * FROM runs ORDER BY encode(run_id) ASC"),
+    equity = DBI::dbGetQuery(con, "SELECT * FROM equity_curve ORDER BY encode(run_id) ASC, ts_utc ASC"),
+    telemetry = DBI::dbGetQuery(con, "SELECT * FROM run_telemetry ORDER BY encode(run_id) ASC"),
+    ledger = DBI::dbGetQuery(con, "SELECT * FROM ledger_events ORDER BY encode(run_id) ASC, event_seq ASC"),
+    snapshots = DBI::dbGetQuery(con, "SELECT * FROM snapshots ORDER BY encode(snapshot_id) ASC"),
+    bars = DBI::dbGetQuery(con, paste("SELECT * FROM snapshot_bars",
+      "ORDER BY encode(snapshot_id) ASC, encode(instrument_id) ASC, ts_utc ASC")))
+  summary <- function(x) list(runs = x$runs[c("run_id", "status", "error_msg")],
+    equity = x$equity, telemetry = x$telemetry[c("run_id", "status", "decision_pulse_count", "scheduled_skip_count")])
+  before <- capture()
+  reached <- FALSE
+  in_transaction <- FALSE
+  read_marks <- NULL
+  failed_statement <- NULL
+  set_binding("ledgr_recover_run", if (remove) unchecked_recover else recover)
+  change_inside <- function(con) {
+    reached <<- TRUE
+    in_transaction <<- ledgr:::ledgr_diagnostic_explicit_transaction(con)
+    stopifnot(in_transaction)
+    DBI::dbExecute(con, "SET SESSION default_collation = 'nocase'")
+  }
+  if (control == "case-distinct identity") {
+    set_binding("ledgr_publish_status", function(con, ...) {
+      change_inside(con)
+      publish(con, ...)
+    })
+  } else {
+    set_binding("ledgr_derived_state_availability_marks", function(con, ...) {
+      change_inside(con)
+      read_marks <<- marks(con, ...)
+      read_marks
+    })
+  }
+  # Observe, without changing, the actual failing write if another refusal
+  # precedes the recovery check. Preserve DuckDB's original error condition.
+  prefix <- ledgr:::ledgr_run_database(con)$prefix
+  set_binding("dbExecute", function(conn, statement, ...) {
+    tryCatch(execute(conn, statement, ...), error = function(e) {
+      failed_statement <<- gsub(prefix, "{run}", statement, fixed = TRUE)
+      stop(e)
+    })
+  }, asNamespace("DBI"))
+  result <- attempt(ledgr::ledgr_state_reconstruct("Alpha", con))
+  set_binding("dbExecute", execute, asNamespace("DBI"))
+  DBI::dbExecute(con, "RESET SESSION default_collation")
+  after <- capture()
+  unchanged <- identical(before, after)
+  outside_transaction <- !ledgr:::ledgr_diagnostic_explicit_transaction(con)
+  observer <- ledgr::ledgr_db_init(f$path)
+  observer_rows <- tryCatch(capture(observer), finally = DBI::dbDisconnect(observer, shutdown = FALSE))
+  visible_to_peer <- identical(after, observer_rows)
+  siblings <- function(x) lapply(x[c("runs", "equity", "telemetry", "ledger")],
+    function(rows) {out <- rows[rows$run_id != "Alpha", , drop = FALSE]; rownames(out) <- NULL; out})
+  siblings_unchanged <- identical(siblings(before), siblings(after))
+  source_and_ledger_unchanged <- identical(before[c("snapshots", "bars", "ledger")],
+    after[c("snapshots", "bars", "ledger")])
+  refusal <- inherits(result, "condition")
+  wrong <- !refusal && (!siblings_unchanged ||
+    !identical(result$equity_curve$equity, c(100, 100, 101)))
+  outcome <- if (refusal) list(class = class(result)[[1L]], message = conditionMessage(result),
+    statement = failed_statement) else result
+  record(control, paste0("f_lazy_check_", if (remove) "removed" else "present"),
+    paste("public ledgr_state_reconstruct; injection at", if (control == "case-distinct identity")
+      "ledgr_publish_status before writes" else "ledgr_derived_state_availability_marks before SELECT"),
+    list(boundary_reached = reached, inside_transaction = in_transaction, returned = outcome,
+      marks_read = read_marks, all_captured_rows_unchanged = unchanged,
+      outside_transaction = outside_transaction, visible_to_new_connection = visible_to_peer,
+      other_books_unchanged = siblings_unchanged, source_and_ledger_unchanged = source_and_ledger_unchanged,
+      before = summary(before), after = summary(after)),
+    if (inherits(result, "ledgr_duckdb_setting_unsupported")) "settings_refusal_rollback" else
+      if (refusal) "other_refusal_rollback" else if (wrong) "DEFECT_COMMITTED" else "exact_reference")
+  stopifnot(reached, in_transaction, outside_transaction, visible_to_peer, source_and_ledger_unchanged)
+  if (!remove) stopifnot(inherits(result, "ledgr_duckdb_setting_unsupported"), unchanged)
+  if (refusal) stopifnot(unchanged)
+}
 run_control <- function(control) {
   f <- fixture(control)
   peer <- f$peer
@@ -145,8 +248,8 @@ run_control <- function(control) {
         "ledgr_snapshot_list", obs, if (inherits(obs, "ledgr_duckdb_setting_unsupported")) "settings_refusal" else "DEFECT_RETURNED")
     }
   } else {
-    record(control, "f_lazy_check_present", "ledgr_state_reconstruct", "run_id is forced before its gate; no lazy argument after the gate", "UNREACHABLE_ARM")
-    record(control, "f_lazy_check_removed", "ledgr_state_reconstruct", "recovery pre-commit check deferred; no such check to remove at this commit", "UNREACHABLE_ARM")
+    set_binding("ledgr_store_settings_pin", pin)
+    for (remove in c(FALSE, TRUE)) recovery_arm(control, remove)
   }
   reset()
 }
