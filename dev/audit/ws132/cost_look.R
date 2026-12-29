@@ -14,6 +14,7 @@
 a <- commandArgs(trailingOnly = TRUE)
 opt <- function(name) sub(paste0("^--", name, "="), "", grep(paste0("^--", name, "="), a, value = TRUE))
 lib <- normalizePath(a[[1L]], winslash = "/")
+dir.create(a[[3L]], recursive = TRUE, showWarnings = FALSE)
 out <- normalizePath(a[[3L]], winslash = "/", mustWork = TRUE)
 Sys.setenv(CUT43_INPUTS = normalizePath(a[[2L]], winslash = "/", mustWork = TRUE), CUT43_OBSERVATIONS = out)
 suppressPackageStartupMessages(library(ledgr, lib.loc = lib))

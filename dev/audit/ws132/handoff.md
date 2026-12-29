@@ -107,7 +107,104 @@ DuckDB 2.0.1, worktree loader, debug on, topic runs only.
 | `test-snapshot-identity-and-verification.R:720` (one error) | Cut 70's refusal meets a Cut 57 test that seals on a supplied connection under `DESC`, `NULLS_FIRST` and `NOCASE`. Present on the baseline without this branch | Cut 70's; with the maintainer |
 | `test-state-reconstruction.R:241` (one error) | **A consequence of this workstream. See the next section** | Needs the maintainer's disposition |
 
-## Needs the maintainer's disposition: recovery now refuses a ledger edit that contradicts the trace
+## Cost on the long window, before the implementation is final
+
+Preparation, not gate evidence: single calls in fresh processes through the
+guard, Balanced plan, shared machine. Before is the Cut 69 build
+(`40343f75`), after is `c3389bde`. Each build reads its own store of the
+1998 to 2026 Sharadar window; both stores have the same snapshot root, so
+this workstream does not move snapshot identity. Scripts:
+[cost_look.R](cost_look.R) (one registered Cut 43 cell per process, with
+the protocol's own workload), [cost_look_summary.R](cost_look_summary.R),
+[read_probe.R](read_probe.R); aggregates in [cost_look.csv](cost_look.csv).
+
+| Cut 43 clock | Before | After | Ratio | Calls per build |
+| --- | ---: | ---: | ---: | ---: |
+| Unscheduled long run | 31.87 s | 32.15 s | 1.009 | 3 |
+| Validation before commit | 0.557 s | 0.643 s | 1.155 | 3 |
+| Full read, first | 3.905 s | 3.923 s | 1.005 | 2 |
+| Full read, later | 2.863 s | 2.941 s | 1.027 | 2 |
+| History read, first | 4.257 s | 4.674 s | 1.098 | 5 |
+| History read, later | 2.957 s | 3.134 s | 1.060 | 5 |
+| Point read, first | 1.904 s | 2.135 s | 1.122 | 5 |
+| Point read, later | 0.856 s | 1.127 s | 1.316 | 5 |
+
+Process peaks did not grow. The later repetitions of the history and point
+cells ran beside other jobs; the same read varies by about 0.2 s between
+processes here, so a ratio within a few percent of one is not established
+either way by this look.
+
+### The point read: where the 0.2 s goes
+
+The requests of the registered point cell are stored decisions (the
+unscheduled run rebalances every pulse). Before this workstream such a read
+returned the stored rows and resolved no axis. The accepted design requires
+the proof there too: "A point verifies the complete prefix at the requested
+header, including a point served from stored decision rows" (synthesis,
+MA3), confirmed by the maintainer on 2026-12-29.
+
+The read's one statement, timed in parts on the long window (medians of
+five, two requests, [read_probe.R](read_probe.R) `--point-parts`):
+
+| Part | Seconds |
+| --- | ---: |
+| The stored rows alone (the former pre-read) | 0.01 |
+| Resolving the membership spans of the universe | 0.11 to 0.13 |
+| The header with its stored and resolved digest | about 0.015 more |
+| The held nonmembers, for the cells check | about 0.02 more |
+| The proof alone | 0.15 to 0.18 |
+| Stored rows and proof, no hold generation | 0.16 to 0.19 |
+| The statement as built | 0.19 |
+| For comparison: the axis of every header of the run | 0.17 to 0.19 |
+
+So the cost is the membership resolution, which is the same work whether
+one header or all are asked for. Hold generation adds about 0.03 s to a
+stored point and emits nothing. Nothing is materialized that the proof does
+not read.
+
+Alternatives tried or sized, inside the maintainer's limits (no other
+cache, no second decoder, no added stored evidence):
+
+| Alternative | Effect | Verdict |
+| --- | --- | --- |
+| For a point, resolve only the sets and intervals eligible by its pulse (two predicates in the same statement) | Same digest; 0.01 to 0.02 s saved | Measured. Not worth a second path through the statement |
+| Restore the pre-read and put the proof in it | A stored point saves about 0.03 s; a point that is a hold then proves twice and costs about 0.16 s more | Sized from the parts. Worse unless nearly every point is a stored decision |
+| Resolve membership at one instant with its own statement | Perhaps 0.08 s saved | Not written: a second formulation of the membership rule beside the decoder's, which is the duplication this workstream exists to remove |
+
+The single statement is the simplest economical form I can find. Against
+the calibrated baseline of the gate (later point read 0.68 s, limit 1.00 s;
+first 1.42 s, limit 2.00 s) the added 0.2 s leaves both inside their limits
+with less margin.
+
+### The history read
+
+A later history read is about 3 s here, of which the diagnostic decode is
+about 0.13 s and the availability view's own per-pulse work about 84
+percent (profiled, [read_probe.R](read_probe.R) `--profile`). This
+workstream adds the digest aggregation in the decode and the R view check,
+measured at about 0.05 s per read (one R digest of a 500-member list takes
+0.11 ms; a read needs one per run of identical lists). With the R view
+check switched off in the loaded namespace the read is not measurably
+faster. The first read also pays the validation's added 0.04 to 0.09 s.
+
+Expected on the gate's baseline: roughly 0.1 to 0.15 s on a first history
+read of 3.27 s, a ratio near 1.04 to 1.05. **The two 1.05 history gates are
+at risk.** The window on the joint candidate decides; a miss returns to the
+maintainer.
+
+## Disposed by the maintainer (2026-12-29): recovery refuses a ledger edit that contradicts the trace
+
+His words are in `maintainer_decisions_2026-12-29.md` on
+`plan/release-v0.3.0`. Applied in `872bb279`: the reconstruction test's last
+block expects the classed refusal with every stored table unchanged, and
+keeps a positive witness (an alteration coherent with the retained evidence
+still changes the result); the contract states that the ledger remains the
+authoritative source for economic reconstruction, that recovery refuses a
+detectable contradiction between ledger and retained evidence before
+replay, repair or publication, and that snapshot verification does not
+authenticate ledger events. Positive reconstruction, projection repair and
+rollback coverage are unchanged. State-reconstruction topic: 16 tests, 497
+expectations, none fail. What follows is the analysis as it was sent.
 
 `test-state-reconstruction.R:260-267` edits a `DONE` run's ledger fill (price
 11 to 10, debit to match) and expects reconstruction to rebuild equity from
@@ -157,11 +254,8 @@ I have not touched that test.
 
 ## Owed
 
-- **Cost on the long window, before the implementation is final.** The
-  registered cells need the private long-window store rebuilt on this
-  build. A preparation look (single calls, shared machine) comes first;
-  the gate evidence is the Cut 43 window on the joint candidate after
-  WS126's marker.
+- The Cut 43 window on the joint candidate after WS126's marker: the gate
+  evidence. The preparation look above names the clocks to watch.
 - The independent implementation review.
 - The whole suite with debug on, the debug comparison and the package
   checks, in the cut's joint qualification.
