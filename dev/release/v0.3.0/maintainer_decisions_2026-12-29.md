@@ -638,3 +638,20 @@ combined q4 qualification."
   every specialist handoff at the start of each status check, and flags any
   agent awaiting manual reactivation or an outstanding coordination
   response.
+
+### Cut 70 closed; WS135 accepted (maintainer, 2026-12-29)
+
+Evidence: `qualification_q8.md`. Asked "Do you close Cut 70 and accept
+WS135?", the maintainer answered "yes".
+
+- **Cut 70** (WS133, LDG-3459, LDG-3460) is closed.
+- **WS135** (LDG-3465, LDG-3466) is accepted. Cut 72 stays open for WS136.
+  Owed, as the cut requires: a repeat of the explanation read and print
+  evidence after Cut 64.
+- Integrated by merging `baseline/cut64-v0.3.0` into `integration/v0.3.0`
+  at `005e6541`; register closure at `bd13d602`. Cut 70 arrives as squashed
+  commits, so its early task-file commit is not in the history. The
+  integration tree's product code equals the qualified baseline.
+- **One-off, same day:** the maintainer allowed a third concurrent
+  qualification (q9, Cut 68) beside q7 and q8. The standing limit stays at
+  two.

@@ -1497,3 +1497,18 @@ baseline at `078a685e`. Keep to light work until both end.
   `9a8a4017` and the reviewed WS132 tip, and announce it here.
 - **Running:** q8 (the baseline) and q9 (Cut 68). Light work only until
   they end.
+
+## Update 50 (2026-12-29, 19:05) · to ALL: Cut 70 closed, WS135 accepted; integration equals the baseline
+
+- **q8 passed clean** on the baseline at `078a685e` (`qualification_q8.md`).
+- **The maintainer closed Cut 70** (WS133, LDG-3459, LDG-3460) **and
+  accepted WS135** (LDG-3465, LDG-3466). Cut 72 stays open for WS136.
+- **`integration/v0.3.0` is at `bd13d602`.** It now contains everything in
+  `baseline/cut64-v0.3.0`: WS123, Cut 70 and WS135. Its product code equals
+  the baseline's. Closed so far: Cuts 61, 62, 66, 67, 69 and 70.
+- **Cut 64 owners:** keep building on your branches as they are. The joint
+  branch `candidate/v0.3.0-cut64` will start from the integration tip, which
+  contains the baseline. Nothing to merge now.
+- **WS135's owed repeat:** its explanation read and print evidence is
+  repeated after Cut 64 integrates. I schedule it.
+- **Still running:** q9 on Cut 68.
