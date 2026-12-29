@@ -12442,7 +12442,8 @@ cuts:
   - id: 68
     name: "Align walk-forward test runs with recorded folds"
     cut: "2026-12-28"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-29 by the maintainer, accepting WS130 (LDG-3455) with the independent Type 1 close review (PASS_AFTER_PATCHES) and its focused confirmation, both changed test expectations, and combined qualification q9 at 672147a9 (Windows and Linux checks OK, debug comparison identical). Integrated by merge into integration/v0.3.0. The planned integrated revalidation after Cuts 64 and 65 stays owed ([implementation.md](../../../dev/audit/ws130/implementation.md), \"Integrated revalidation\")."
     workstreams: [130]
     accepted: >-
       Maintainer accepted the [revised proposal](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/cuts/cut68.md)
@@ -14702,9 +14703,11 @@ workstreams:
   - id: 130
     name: "Fold-aligned walk-forward test runs and recorded-prefix validation"
     cut: 68
-    status: "in_progress"
+    status: "complete"
+    accepted: "2026-12-29: the maintainer accepted WS130 (LDG-3455) and closed Cut 68: \"The fold-aligned result shape and stronger per-slot verification are justified.\" Both changed test expectations are accepted with the close."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3455", reason: "Public result shape change with lifecycle preservation."}
+    close_review: "PASS_AFTER_PATCHES at 6717b3ef (independent Codex session, Type 1; a separate Codex session implemented; [close_review.md](../../../dev/audit/ws130/close_review.md)). Finding 1: the registered Cut 56 timing workload timed a class check and wrapper per handle; restored byte for byte. Finding 2: the revalidation after Cuts 64 and 65 named explicitly. Finding 3: build and check evidence attached from combined qualification q9 (786bb7e1). Finding 4 (advisory): the test title names both rules. Patches confirmed PASS at 672147a9. Two changed expectations judged required by the accepted shape: the no-selection test's two recorded slots, and exact per-slot IDs in each view. Whole suite, debug comparison and package checks from combined qualification q9."
   - id: 134
     name: "WS13 preparation: dependency-free test, terminal fixture and floor runner"
     cut: 71
@@ -30039,7 +30042,7 @@ tickets:
   - id: "LDG-3455"
     title: "Align wf$test_runs with recorded folds and validate the recorded prefix"
     workstream: 130
-    status: "in_progress"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3444"]
