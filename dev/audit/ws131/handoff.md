@@ -204,13 +204,38 @@ machine queue.
 
 | Item | State |
 | --- | --- |
-| Exact installed green control | Owed: the amended probe on the installed `83ee2a8a` |
+| Exact installed green control | Done: the amended probe on the installed `83ee2a8a`, in the slot the coordinator granted (`axis_83ee2a8a.csv` on the audit branch). Result below |
 | A tie after the run window, at construction and at seal | Done as tests: a tie dated 2031 refuses at construction, and two stored lists dated 2031 refuse at seal on a snapshot whose bars end in 2024 |
 | Exact attribution text and its storage inventory | Inventory above. Exact text is tested; the probe now writes it unredacted beside the text built from the declared rows |
-| Ordered callback IDs, times, prices and targets beside retained decisions | Probe amended: the trading run writes each call and the retained decisions in one format and compares them. Owed with the rerun |
-| Two verified locales | The test requires two different orders. The probe now stops unless a second collation ranks the set IDs differently. Owed with the rerun |
-| Admitted ties through run, sweep (serial and two workers) and walk-forward | Probe amended to run every admitted fixture through both. Owed with the rerun |
+| Ordered callback IDs, times, prices and targets beside retained decisions | Done in the probe: the trading run writes each call and the retained decisions in one format and compares them |
+| Two verified locales | Done: the test requires two different orders, and the probe stops unless a second collation ranks the set IDs differently |
+| Admitted ties through run, sweep (serial and two workers) and walk-forward | Done in the probe, for every admitted fixture |
 | Fresh-process topic on the installed build | Done on `83ee2a8a`: passes |
 | Cost record on 2,500 sets of 3,000 members, before and after, fresh serial processes | Owed, booked |
 | Fact hashes, snapshot root, configuration and run identity for admitted data, before and after | Owed with the cost slot. The probe's snapshot hashes for the three admitted fixtures are equal on `4bbd890d` and `2cfe770c` |
 | Whole suite with debug on, debug comparison, package checks | Owed, in the combined qualification |
+
+### The installed green control
+
+Nine fixtures on the installed `83ee2a8a`, DuckDB 2.0.1, under C (which
+ranks `Set_B` before `set_a`) and `English_United States.utf8` (which ranks
+them the other way). Judged on the six paths the proposal names.
+
+| Path | Six disagreements | Equivalent sets, two partials, later-known control |
+| --- | --- | --- |
+| Facts constructed | Refused with `ledgr_fact_membership_tie_conflict` under both collations | Admitted under both |
+| Resolved members, supporting evidence | not reached | Same members under both. The evidence text equals the text built from the declared rows, character for character: equivalent sets cite both rows and both sets per member, two partials cite each member's own row and set, the control cites the later list alone |
+| Strategy was given | not reached | Same instruments on all 14 pulses under both. In the trading run the retained decisions equal the calls: time, instrument order, close and target |
+| Fills | not reached | Same instruments under both |
+| Sweep and walk-forward | not reached | Serial and two-worker sweeps end `DONE` with the same equity; the walk-forward's test fills name the same instruments; equal under both collations |
+
+Snapshot hashes of the three admitted fixtures are unchanged from the
+release build `4bbd890d` and from `2cfe770c`. The rows "record says,
+reopened, caller SET default_order='DESC'" still refuse with
+`ledgr_diagnostic_corrupt`, the control included. They belong to Cut 70 and
+WS132 and are reported, not judged.
+
+One correction to my own probe on the way: its first run compared numbers as
+padded text and reported the control's retained decisions as different from
+its calls. The values were equal. The probe now writes each number alone and
+was rerun whole; the record is from that run.
