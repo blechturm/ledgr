@@ -41,15 +41,26 @@ unchecked. Now every time at which the decoded trace holds an instrument
 decision must have a header row at the lookup. A missing one is a missing
 operand and refuses.
 
-**What it closes.** Any single change by another connection between the
-view's statements fails closed: a deleted header refuses; a changed digest
-or changed facts make the comparison differ and refuse. The projection's
-facts come from the sealed snapshot, which the source proof covers.
+**What it closes.** At every committed header in scope the axis the view
+publishes is the one its header's digest proves, whatever another
+connection does between the view's statements:
+
+- a header deleted after the decode refuses;
+- a digest changed after the decode refuses;
+- facts changed after the decode and before the view reads them refuse,
+  because the view then resolves a list its header does not prove.
+
+**What it does not refuse, and why that is not a wrong result.** Facts
+changed after the view has read them are not seen by this read. It returns
+the projection of the facts it read, which its headers proved, as if it had
+finished before the change. My first statement of option A said every
+change between the statements refuses; the witness showed this case and
+the claim is corrected here.
 
 **What it is not.** It is not a literal single snapshot of the store across
-the view's statements. The one interleaving left is a change to both the
-header and the facts that keeps them equal, which is the coordinated rewrite
-the contract already places outside the proof.
+the view's statements. Beside the case above, the one interleaving left is a
+change to both the header and the facts that keeps them equal, which is the
+coordinated rewrite the contract already places outside the proof.
 
 **The alternatives, for the reviewer.**
 
@@ -61,6 +72,65 @@ the contract already places outside the proof.
 The release coordinator ruled that A needs no maintainer decision and that
 the reviewer rules on it at the re-check. `ledgr_diagnostic_require_coverage()`
 is untouched.
+
+### The witnesses, the controls and what they showed
+
+Codex wrote the witnesses, the public removal controls and the
+re-measurement under [codex_task_round1.md](codex_task_round1.md); its
+record is [codex_report_round1.md](codex_report_round1.md), with one output
+file per witness before and after its fix. Every witness fails on the code
+before its fix. `test-persistence-fold-evidence.R` now has 25 cases and 472
+expectations, none failing, in my runs after the two adjustments below
+(worktree loader: debug on with DuckDB 2.0.1, and debug off with DuckDB
+2.0.0). Codex's three-way matrix predates the adjustments and shows the
+four expectations they concern as open.
+
+Codex left two witnesses failing, correctly, without weakening them. I
+disposed both, and the reviewer should check the dispositions:
+
+1. **Operator macros (witness a).** My brief asked for more than the
+   finding: caller macros named like the operators (`||`, `+`, `-`, `//`,
+   `%`) beside the `sha256` macro. With those in place the diagnostic
+   validation refuses ("coverage is corrupt"), because the decoder's
+   arithmetic is written with operators and a caller's macro of that name
+   replaces them. That is so with and without this workstream, and it fails
+   closed. The finding's case, a caller's `sha256` macro, is witnessed and
+   passes. I removed the operator part from the suite witness and record it
+   here as an open limit for routing: making the whole decoder immune would
+   mean writing every operator in its statements as a catalogue function,
+   as the snapshot hash does. The file `witness_round1_a_after.txt` shows
+   the witness as Codex left it.
+2. **Facts changed after the view read them (witness g).** Codex injected
+   the facts change inside the header lookup, after the view had read its
+   facts, and the availability result did not refuse. As said above, that
+   read returns the projection its headers proved. The witness now injects
+   the change where the rule applies, between the decode and the view's
+   read of the facts, where both surfaces refuse; and it asserts separately
+   that a change after the view read its facts returns the reference
+   projection. `witness_round1_g_after.txt` shows the witness as Codex left
+   it.
+
+The public removal controls ([script](removal_check_public.R),
+[2.0.1](removal_check_public_2.0.1.csv),
+[2.0.0](removal_check_public_2.0.0.csv), equal on both versions) use public
+calls on a run handle with the whole-trace validation already satisfied:
+a stored point, an empty history, an R-only fault on a declared-session and
+on a bar-native run, and recovery of a retained `INCOMPLETE` run with a
+corrupt digest (refused before replay, all 46 persistent tables unchanged).
+With only the isolated check removed, each returns the wrong or unproved
+result. Codex's report lists, per approved witness class (live, reopened,
+copied store, interval membership, stopped prefix, rollback, attempt
+replacement, interrupted publication), the case that establishes it.
+
+**The point parts, re-measured** on the committed state `7350d76e`
+([point_parts_round1.csv](point_parts_round1.csv); preparation, shared
+machine, medians of five, two requests): stored rows only 0.012 to 0.013 s;
+membership spans 0.11 to 0.13 s; the proof alone 0.17 s; stored rows and
+proof 0.17 to 0.18 s; the statement as built 0.19 to 0.21 s. Separate
+executions, not a plan trace. The guard's effect is established by the
+statement control (no candidate cell is formed for a stored point), not by
+these timings, which do not show a saving: the as-built figure is within
+the look's noise of the earlier one.
 
 ## What a researcher gets
 

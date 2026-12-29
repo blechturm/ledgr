@@ -1,0 +1,44 @@
+1.23
+== Failed ======================================================================
+-- 1. Failure: a held nonmember needs a sealed close only when its decision must
+Expected `read()` to throw a error with class <ledgr_diagnostic_corrupt>.
+Backtrace:
+    x
+ 1. +-testthat::with_mocked_bindings(...)
+ 2. \-testthat::expect_error(read(), "decision-axis evidence", class = "ledgr_diagnostic_corrupt")
+
+-- 2. Failure: a held nonmember needs a sealed close only when its decision must
+Expected `as.numeric(e$ts_utc)` to be identical to `as.numeric(f$first)`.
+Differences:
+  `actual`:           
+`expected`: 1577894400
+
+Backtrace:
+    x
+ 1. +-testthat::with_mocked_bindings(...)
+ 2. \-testthat::expect_identical(as.numeric(e$ts_utc), as.numeric(f$first))
+
+-- 3. Error: a held nonmember needs a sealed close only when its decision must b
+<ledgr_diagnostic_corrupt/rlang_error/error/condition>
+Error in `ledgr_diagnostic_abort_corrupt("hold evidence", run_id)`: Diagnostic codec hold evidence is corrupt for run `member-record`.
+Backtrace:
+     x
+  1. +-testthat::with_mocked_bindings(...)
+  2. +-testthat::expect_error(read(), "decision-axis evidence", class = "ledgr_diagnostic_corrupt")
+  3. | \-testthat:::expect_condition_matching_(...)
+  4. |   \-testthat:::quasi_capture(...)
+  5. |     +-testthat (local) .capture(...)
+  6. |     | \-base::withCallingHandlers(...)
+  7. |     \-rlang::eval_bare(quo_get_expr(.quo), quo_get_env(.quo))
+  8. \-read()
+  9.   \-ledgr::ledgr_run_explain(f$bt, "AAA")
+ 10.     \-ledgr:::ledgr_backtest_terminal_evidence(bt, opened$con) at historical-12a549e25c57/R/availability-results.R:895:3
+ 11.       +-ledgr:::ledgr_evaluation_completion(...) at historical-12a549e25c57/R/availability-results.R:17:3
+ 12.       +-ledgr:::ledgr_stopped_instrument_ids(...) at historical-12a549e25c57/R/evaluation-completion.R:7:3
+ 13.       \-ledgr:::ledgr_diagnostic_decode(opened$con, bt$run_id, outcome = "stopped") at historical-12a549e25c57/R/availability-economics.R:333:3
+ 14.         \-ledgr:::ledgr_diagnostic_require_coverage(con, run_ids) at historical-12a549e25c57/R/diagnostic-decoder.R:728:3
+ 15.           \-ledgr:::ledgr_diagnostic_validate_run(...) at historical-12a549e25c57/R/diagnostic-decoder.R:633:5
+ 16.             \-ledgr:::ledgr_diagnostic_abort_corrupt("hold evidence", run_id) at historical-12a549e25c57/R/diagnostic-decoder.R:558:3
+ 17.               \-rlang::abort(...) at historical-12a549e25c57/R/diagnostic-decoder.R:335:3
+
+== DONE ========================================================================

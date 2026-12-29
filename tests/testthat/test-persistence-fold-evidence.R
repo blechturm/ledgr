@@ -586,6 +586,286 @@ test_that("each decision header stores the digest of the handed member list and 
   expect_identical(headers("dynamic"), stored)
 })
 
+# LDG-3458 review findings 3--5: independent reconstruction must bind the
+# actual dictionary, caller-independent keys, and the cells it can emit.
+member_record_fixture <- function(strategy = function(ctx, params) ctx$hold(),
+                                  dynamic = TRUE, sessions = TRUE) {
+  snapshot <- availability_snapshot(list(AAA = rep(10, 5), BBB = rep(10, 5), CCC = rep(10, 5)),
+    families = if (dynamic) list(availability_membership(list(c("BBB", "CCC")))) else list(),
+    sessions = if (sessions) availability_sessions(5, venue_id = "V", knowledge_time = NULL) else NULL)
+  withr::defer(ledgr::ledgr_snapshot_close(snapshot), envir = parent.frame())
+  bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, strategy,
+    universe = if (dynamic) ledgr::ledgr_universe_members("U") else c("CCC", "AAA"),
+    opening = ledgr::ledgr_opening(100, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero()), run_id = "member-record")
+  withr::defer(close(bt), envir = parent.frame())
+  con <- disposable_connection(snapshot$db_path, envir = parent.frame())
+  list(snapshot = snapshot, bt = bt, con = con,
+       first = as.POSIXct("2020-01-01 16:00:00", tz = "UTC"))
+}
+
+test_that("a caller's sha256 macro under supported settings leaves validation and the decision record unchanged", {
+  f <- member_record_fixture(dynamic = FALSE)
+  reference <- ledgr:::ledgr_diagnostic_decode(f$con, f$bt$run_id)
+  for (scope in c("TEMP ", "")) {
+    DBI::dbExecute(f$con, paste0("CREATE ", scope, "MACRO sha256(x) AS 'wrong'"))
+  }
+  expect_no_error(ledgr:::ledgr_diagnostic_require_coverage(f$con, f$bt$run_id))
+  expect_identical(ledgr:::ledgr_diagnostic_decode(f$con, f$bt$run_id), reference)
+})
+
+test_that("a combining accent instrument remains an instrument decision under noaccent", {
+  id <- "\u0301"
+  snapshot <- availability_snapshot(stats::setNames(list(rep(10, 3)), id))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    stats::setNames(rep(1, length(ctx$hold())), names(ctx$hold()))
+  }, opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero()))
+  on.exit(close(bt), add = TRUE)
+  con <- disposable_connection(snapshot$db_path)
+  reference <- ledgr:::ledgr_diagnostic_decode(con, bt$run_id)
+  expect_identical(reference$instrument_id[reference$stage == "decision"], rep(id, 3L))
+  DBI::dbExecute(con, "SET default_collation = 'noaccent'")
+  expect_identical(ledgr:::ledgr_diagnostic_decode(con, bt$run_id), reference)
+})
+
+test_that("fixed dictionary order is proved in the order used to emit holds", {
+  f <- member_record_fixture(dynamic = FALSE)
+  expect_identical(ledgr::ledgr_results(f$bt, "diagnostics")$instrument_id[
+    ledgr::ledgr_results(f$bt, "diagnostics")$stage == "decision"], rep(c("CCC", "AAA"), 5L))
+  axis <- ledgr:::ledgr_diagnostic_axis_cte
+  testthat::with_mocked_bindings({
+    expect_error(ledgr::ledgr_results(f$bt, "diagnostics"), "decision-axis evidence",
+      class = "ledgr_diagnostic_corrupt")
+  }, ledgr_diagnostic_axis_cte = function(...) {
+    sub("axis_pos AS ordinal FROM ax", "3 - axis_pos AS ordinal FROM ax", axis(...), fixed = TRUE)
+  }, .package = "ledgr")
+})
+
+test_that("a held nonmember needs a sealed close only when its decision must be generated", {
+  f <- member_record_fixture()
+  reference <- ledgr::ledgr_results(f$bt, "diagnostics")
+  # Apply the fault after validation at the existing decode dependency, so
+  # neither a store token change nor cold validation can stand for this read.
+  holds <- ledgr:::ledgr_diagnostic_holds_cte
+  reached <- FALSE
+  testthat::with_mocked_bindings({
+    for (read in list(function() ledgr::ledgr_results(f$bt, "diagnostics"),
+      function() ledgr::ledgr_run_explain(f$bt, "AAA"),
+      function() ledgr::ledgr_run_explain(f$bt, "AAA", f$first))) {
+      reached <- FALSE
+      e <- expect_error(read(), "decision-axis evidence", class = "ledgr_diagnostic_corrupt")
+      expect_true(reached)
+      expect_identical(as.numeric(e$ts_utc), as.numeric(f$first))
+      DBI::dbExecute(f$con, "INSERT INTO snapshot_bars SELECT * FROM saved_member_bar")
+    }
+  }, ledgr_diagnostic_holds_cte = function(con, ...) {
+    DBI::dbExecute(f$con, paste("CREATE OR REPLACE TEMP TABLE saved_member_bar AS SELECT * FROM snapshot_bars",
+      "WHERE instrument_id = 'AAA' AND ts_utc = TIMESTAMP '2020-01-01 16:00:00'"))
+    DBI::dbExecute(f$con, paste("DELETE FROM snapshot_bars WHERE instrument_id = 'AAA'",
+      "AND ts_utc = TIMESTAMP '2020-01-01 16:00:00'"))
+    reached <<- TRUE
+    holds(con, ...)
+  }, .package = "ledgr")
+  expect_identical(ledgr::ledgr_results(f$bt, "diagnostics"), reference)
+  # A nonmember with a stored decision (a changed target) needs no close to
+  # generate it; only its own stored row answers the point.
+  stored <- member_record_fixture(function(ctx, params) {
+    x <- ctx$hold(); if ("AAA" %in% names(x)) x[["AAA"]] <- 0; x
+  })
+  ref <- ledgr:::ledgr_diagnostic_decode(stored$con, stored$bt$run_id,
+    instrument_id = "AAA", explain_ts_utc = stored$first)
+  expect_identical(ref$target_before_risk[ref$stage == "decision"], 0)
+  testthat::with_mocked_bindings({
+    expect_identical(ledgr:::ledgr_diagnostic_decode(stored$con, stored$bt$run_id,
+      instrument_id = "AAA", explain_ts_utc = stored$first), ref)
+  }, ledgr_diagnostic_holds_cte = function(con, ...) {
+    DBI::dbExecute(stored$con, paste("DELETE FROM snapshot_bars WHERE instrument_id = 'AAA'",
+      "AND ts_utc = TIMESTAMP '2020-01-01 16:00:00'"))
+    holds(con, ...)
+  }, .package = "ledgr")
+})
+
+test_that("a stored point returns its recorded target beside an omitted nonmember hold", {
+  f <- member_record_fixture(function(ctx, params) {
+    x <- ctx$hold(); x[["CCC"]] <- 2; x
+  })
+  stored <- DBI::dbGetQuery(f$con, paste("SELECT target, quantity FROM run_diagnostics",
+    "WHERE instrument_id = 'CCC' AND stage = 'decision' AND ts_utc = ?"), params = list(f$first))
+  # A clean fill pair is also a stored decision, outside run_diagnostics.
+  if (!nrow(stored)) stored <- DBI::dbGetQuery(f$con, paste('SELECT "target", position_before AS quantity',
+    "FROM run_diagnostic_implicit WHERE instrument_id = 'CCC' AND ts_utc = ?"), params = list(f$first))
+  expect_identical(stored$target, 2)
+  expect_identical(stored$quantity, 0)
+  point <- ledgr::ledgr_run_explain(f$bt, "CCC", f$first)
+  expect_identical(point$target_before_risk, 2)
+  expect_identical(point$quantity, 0)
+  expect_identical(point$resulting_position, 2)
+})
+
+# LDG-3458 review finding 1: the published projection, rather than a spare
+# intact member vector, must be the operand of the R proof.
+test_that("declared projection proves its published axis flags and held suffix", {
+  f <- member_record_fixture()
+  provider <- ledgr:::ledgr_availability_provider
+  for (fault in c("order", "flag", "suffix")) {
+    testthat::with_mocked_bindings({
+      expect_error(ledgr::ledgr_results(f$bt, "availability"), "decision-axis evidence",
+        class = "ledgr_diagnostic_corrupt")
+      expect_error(ledgr::ledgr_run_explain(f$bt, "CCC", f$first), "decision-axis evidence",
+        class = "ledgr_diagnostic_corrupt")
+    }, ledgr_availability_provider = function(...) {
+      p <- provider(...)
+      view <- p$decision_view
+      p$decision_view <- function(...) {
+        v <- view(...)
+        if (fault == "order") v$axis[1:2] <- v$axis[2:1]
+        if (fault == "flag") v$member[["BBB"]] <- FALSE
+        if (fault == "suffix") v$axis <- v$axis[v$axis != "AAA"]
+        v
+      }
+      p
+    }, .package = "ledgr")
+  }
+})
+
+# LDG-3458 review finding 2: reach the autocommit gap on a second connection,
+# after the SQL decode has succeeded and before the R header lookup.
+test_that("a decoded decision cannot lose or change its header or membership before projection", {
+  f <- member_record_fixture()
+  decoded <- ledgr:::ledgr_backtest_diagnostics_filtered
+  decoded_whole <- ledgr:::ledgr_backtest_diagnostics
+  headers <- ledgr:::ledgr_availability_headers
+  reference <- ledgr::ledgr_results(f$bt, "availability")
+  for (surface in c("explanation", "availability")) {
+    for (fault in c("deleted", "digest", "facts")) {
+      saved <- DBI::dbGetQuery(f$con, "SELECT * FROM run_diagnostic_pulses")
+      reached <- FALSE
+      damage <- function() {
+        if (reached) return(invisible(NULL))
+        reached <<- TRUE
+        if (fault == "deleted") DBI::dbExecute(f$con,
+          "DELETE FROM run_diagnostic_pulses WHERE ts_utc = ?", params = list(f$first))
+        if (fault == "digest") DBI::dbExecute(f$con, paste("UPDATE run_diagnostic_pulses SET member_digest =",
+          "'9a1efa23634224562d127a4111ca02381e43b950ce56cb56911cd045ee986bd2' WHERE ts_utc = ?"), params = list(f$first))
+        if (fault == "facts") DBI::dbExecute(f$con,
+          "UPDATE snapshot_membership SET instrument_id = 'AAA' WHERE instrument_id = 'BBB'")
+      }
+      testthat::with_mocked_bindings({
+        read <- function() if (surface == "explanation") ledgr::ledgr_run_explain(f$bt, "CCC", f$first) else
+          ledgr::ledgr_results(f$bt, "availability")
+        e <- expect_error(read(), "decision-axis evidence", class = "ledgr_diagnostic_corrupt",
+          label = paste(surface, fault))
+        expect_true(reached, info = paste(surface, fault))
+        expect_identical(as.numeric(e$ts_utc), as.numeric(f$first), info = paste(surface, fault))
+      }, ledgr_backtest_diagnostics_filtered = function(...) {
+        out <- decoded(...)
+        if (surface == "explanation") damage()
+        out
+      }, ledgr_backtest_diagnostics = function(...) {
+        out <- decoded_whole(...)
+        if (surface == "availability") damage()
+        out
+      }, .package = "ledgr")
+      DBI::dbExecute(f$con, "DELETE FROM run_diagnostic_pulses")
+      DBI::dbAppendTable(f$con, "run_diagnostic_pulses", saved)
+      if (fault == "facts") DBI::dbExecute(f$con,
+        "UPDATE snapshot_membership SET instrument_id = 'BBB' WHERE instrument_id = 'AAA'")
+    }
+  }
+  # A change to the facts after the view has read them is not seen by this
+  # read: it returns the projection of the facts it read, which its headers
+  # proved, as if it had finished before the change.
+  changed <- FALSE
+  testthat::with_mocked_bindings({
+    expect_identical(ledgr::ledgr_results(f$bt, "availability"), reference)
+  }, ledgr_availability_headers = function(...) {
+    changed <<- DBI::dbExecute(f$con, "UPDATE snapshot_membership SET instrument_id = 'AAA' WHERE instrument_id = 'BBB'") == 1
+    headers(...)
+  }, .package = "ledgr")
+  expect_true(changed)
+  DBI::dbExecute(f$con, "UPDATE snapshot_membership SET instrument_id = 'BBB' WHERE instrument_id = 'AAA'")
+  weekly <- availability_snapshot(list(AAA = rep(10, 10)), knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(weekly), add = TRUE)
+  bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(weekly, function(ctx, params) ctx$hold(),
+    schedule = ledgr::ledgr_schedule_week_start(), opening = ledgr::ledgr_opening(100),
+    cost_model = ledgr::ledgr_cost_zero()))
+  on.exit(close(bt), add = TRUE)
+  con <- disposable_connection(weekly$db_path)
+  at <- DBI::dbGetQuery(con, "SELECT ts_utc FROM run_diagnostic_pulses ORDER BY ts_utc")$ts_utc
+  av <- ledgr::ledgr_results(bt, "availability")
+  expect_true(any(!av$ts_utc %in% at))
+  expect_identical(av$member, rep(TRUE, nrow(av)))
+  expect_no_error(ledgr::ledgr_run_explain(bt, "AAA"))
+})
+
+# LDG-3458 review finding 7: no header can describe zero context cells.
+test_that("deciding pulses without context cells store no header and compute no digest", {
+  snapshot <- availability_snapshot(list(AAA = rep(10, 3)),
+    families = list(availability_membership(list(character()))), knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  calls <- 0L
+  withCallingHandlers({
+    testthat::with_mocked_bindings({
+      bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+        signalCondition(structure(list(message = "zero context"), class = c("empty_context_seen", "condition")))
+        ctx$hold()
+      }, universe = ledgr::ledgr_universe_members("U"), opening = ledgr::ledgr_opening(100),
+        cost_model = ledgr::ledgr_cost_zero()))
+      on.exit(close(bt), add = TRUE)
+    }, ledgr_member_digest = function(...) stop("zero context was digested"), .package = "ledgr")
+  }, empty_context_seen = function(e) { calls <<- calls + 1L })
+  expect_identical(calls, 3L)
+  con <- disposable_connection(snapshot$db_path)
+  expect_equal(DBI::dbGetQuery(con, "SELECT COUNT(*) AS n FROM run_diagnostic_pulses")$n, 0)
+})
+
+# LDG-3458: the same committed member evidence survives interval changes,
+# reopen and copying the store; a copied header is still checked on read.
+test_that("interval member evidence is preserved live reopened and in a copied store", {
+  at <- as.POSIXct("2020-01-03", tz = "UTC")
+  intervals <- ledgr::ledgr_facts_membership_intervals(data.frame(
+    instrument_id = c("A", "BC", "AB", "C"), effective_from = at - c(2, 2, 0, 0) * 86400,
+    effective_to = as.POSIXct(c(as.numeric(at), as.numeric(at), NA, NA), origin = "1970-01-01", tz = "UTC"),
+    knowledge_time = at - 2 * 86400 - 1, member = TRUE), "U")
+  snapshot <- availability_snapshot(setNames(rep(list(rep(10, 4)), 4), c("A", "BC", "AB", "C")),
+    families = list(intervals), knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    universe = ledgr::ledgr_universe_members("U"), opening = ledgr::ledgr_opening(100),
+    cost_model = ledgr::ledgr_cost_zero()), run_id = "interval-copy")
+  on.exit(close(bt), add = TRUE)
+  reference <- ledgr::ledgr_results(bt, "diagnostics")
+  expect_identical(reference$instrument_id[reference$stage == "decision"],
+    c("A", "BC", "A", "BC", "AB", "C", "AB", "C"))
+  con <- disposable_connection(snapshot$db_path)
+  expect_identical(DBI::dbGetQuery(con,
+    "SELECT member_digest FROM run_diagnostic_pulses ORDER BY ts_utc")$member_digest,
+    rep(c("109c7d7574bfde8577511c0b8701c5a6b7c381b01188b9c3393ba77a79f2ef07",
+          "b63aa0a8684d461e9453ba2d4e843d9aab18ec61b28fd58eec92708351e4f8db"), each = 2L))
+  reopened <- ledgr::ledgr_run_open(snapshot, bt$run_id)
+  on.exit(close(reopened), add = TRUE)
+  expect_identical(ledgr::ledgr_results(reopened, "diagnostics"), reference)
+  close(reopened)
+  close(bt)
+  ledgr::ledgr_snapshot_close(snapshot)
+  DBI::dbDisconnect(con, shutdown = TRUE)
+  copy <- tempfile(fileext = ".duckdb")
+  expect_true(file.copy(snapshot$db_path, copy))
+  copy_snapshot <- ledgr::ledgr_snapshot_open(copy, snapshot$snapshot_id, verify = TRUE)
+  on.exit(ledgr::ledgr_snapshot_close(copy_snapshot), add = TRUE)
+  copied <- ledgr::ledgr_run_open(copy_snapshot, "interval-copy")
+  on.exit(close(copied), add = TRUE)
+  expect_identical(ledgr::ledgr_results(copied, "diagnostics"), reference)
+  cc <- disposable_connection(copy)
+  DBI::dbExecute(cc, paste("UPDATE run_diagnostic_pulses SET member_digest =",
+    "'109c7d7574bfde8577511c0b8701c5a6b7c381b01188b9c3393ba77a79f2ef07'",
+    "WHERE ts_utc = TIMESTAMP '2020-01-03 16:00:00'"))
+  e <- expect_error(ledgr::ledgr_results(copied, "diagnostics"), "decision-axis evidence",
+    class = "ledgr_diagnostic_corrupt")
+  expect_identical(as.numeric(e$ts_utc), as.numeric(at + 16 * 3600))
+})
+
 test_that("transfer errors and interrupts roll back the attempt and a retry posts the opening once", {
   snapshot <- availability_snapshot(list(AAA = rep(10, 4)),
     venue_id = "V", knowledge_time = NULL)
@@ -618,6 +898,9 @@ test_that("transfer errors and interrupts roll back the attempt and a retry post
       "SELECT COUNT(*) AS n FROM ledger_events WHERE run_id = ? AND event_type = 'FILL'", params = list(id))$n, 0)
     expect_equal(DBI::dbGetQuery(con,
       "SELECT COUNT(*) AS n FROM equity_curve WHERE run_id = ?", params = list(id))$n, 0)
+    # LDG-3458: rolled-back headers cannot leak into the replacement attempt.
+    expect_equal(DBI::dbGetQuery(con,
+      "SELECT COUNT(*) AS n FROM run_diagnostic_pulses WHERE run_id = ?", params = list(id))$n, 0)
     bt <- ledgr::ledgr_run(exp, run_id = id)
     on.exit(close(bt), add = TRUE)
     fills <- ledgr::ledgr_results(bt, "fills")
@@ -631,6 +914,11 @@ test_that("transfer errors and interrupts roll back the attempt and a retry post
     expect_identical(equity$cash, c(100, 120, 120, 120))
     expect_identical(equity$positions_value, c(20, 0, 0, 0))
     expect_identical(equity$realized_pnl, c(0, 4, 4, 4))
+    # Independent SHA-256 of the hand-framed bytes
+    # "ledgr:membership-axis:1\n3:AAA", checked with .NET SHA256.
+    expect_identical(DBI::dbGetQuery(con, paste("SELECT member_digest FROM run_diagnostic_pulses",
+      "WHERE run_id = ? ORDER BY ts_utc"), params = list(id))$member_digest,
+      rep("b1f0277c31cba0cfd12bfe11dd2e2eb8b86b94636fe3654097d19f5ba7c366f0", 4L))
     close(bt)
   }
 })

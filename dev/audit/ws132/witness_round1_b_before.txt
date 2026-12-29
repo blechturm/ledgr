@@ -1,0 +1,17 @@
+.1
+== Failed ======================================================================
+-- 1. Error: a combining accent instrument remains an instrument decision under 
+<ledgr_diagnostic_corrupt/rlang_error/error/condition>
+Error in `ledgr_diagnostic_abort_corrupt("anchor evidence", run_id)`: Diagnostic codec anchor evidence is corrupt for run `run_fbde6276dd36db3f`.
+Backtrace:
+    x
+ 1. +-testthat::expect_identical(...)
+ 2. | \-testthat::quasi_label(enquo(object), label)
+ 3. |   \-rlang::eval_bare(expr, quo_get_env(quo))
+ 4. \-ledgr:::ledgr_diagnostic_decode(con, bt$run_id)
+ 5.   \-ledgr:::ledgr_diagnostic_require_coverage(con, run_ids) at historical-9d204dca713e/R/diagnostic-decoder.R:726:3
+ 6.     \-ledgr:::ledgr_diagnostic_validate_run(...) at historical-9d204dca713e/R/diagnostic-decoder.R:631:5
+ 7.       \-ledgr:::ledgr_diagnostic_abort_corrupt("anchor evidence", run_id) at historical-9d204dca713e/R/diagnostic-decoder.R:499:5
+ 8.         \-rlang::abort(...) at historical-9d204dca713e/R/diagnostic-decoder.R:333:3
+
+== DONE ========================================================================
