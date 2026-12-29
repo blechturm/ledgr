@@ -110,9 +110,9 @@ three-candidate sweep on the same inputs) the Cut 43 gate window takes.
 Protocol folder plan: one new folder for the retained build, since Cut 57's
 labels are not retried. It holds the six cells, the Cut 57 workloads
 unchanged for them, the same limits and the same pair check
-(`dev/bench/cut57/check-pairs.R`). Two labels: the calibration (the
-candidate on both arms), then the comparison (`be7c1d87` against the
-candidate). The comparison counts only after a valid calibration with both
+(`dev/bench/cut57/check-pairs.R`). Two labels: the calibration (one build
+on both arms, the build Cut 57 used for it), then the comparison
+(`be7c1d87` against the candidate). The comparison counts only after a valid calibration with both
 tiny noise values at most 5 ms, as Cut 57 required. The growth companion
 and its 1.10 limit are separate and unchanged.
 
