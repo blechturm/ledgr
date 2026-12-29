@@ -1,0 +1,6 @@
+== 0_library_paths ==
+$ Rscript --vanilla <probe: cat(.libPaths())>
+E:/ledgr-tmp/ws134-floor/libs/lib-min
+C:/Program Files/R/R-4.6.1/library
+-- exit 0 after 0.3 s E:/ledgr-tmp/ws134-floor/libs/lib-min | C:/Program Files/R/R-4.6.1/library
+

@@ -1,0 +1,19 @@
+[2026-12-29 09:46:32] HEAD f305e6fcf1a5ed9ded5233d459e024e4c4728cbc
+[2026-12-29 09:46:33] build provisional floor library
+[2026-12-29 09:47:13] build_library exit 0
+package 'xfun' successfully unpacked and MD5 sums checked
+package 'xts' successfully unpacked and MD5 sums checked
+package 'yaml' successfully unpacked and MD5 sums checked
+package 'zoo' successfully unpacked and MD5 sums checked
+Installed into E:/ledgr-tmp/ws134-floor/libs/lib-min 
+[2026-12-29 09:47:13] R CMD build
+[2026-12-29 09:47:25] rbuild exit 0
+75bac50e689c68cd82ccb40f94a9ea841d26f93b856f12757c09d46e5d5b7c04 *E:/ledgr-tmp/ws134-floor/build/ledgr_0.3.0.tar.gz
+[2026-12-29 09:47:25] run_floor_checks.R
+[2026-12-29 10:24:01] floor exit 0
+0_library_paths: exit 0 (0.3 s) E:/ledgr-tmp/ws134-floor/libs/lib-min | C:/Program Files/R/R-4.6.1/library
+1_r_cmd_install: exit 0 (32.8 s) 
+2_r_cmd_check: exit 0 (2131.2 s) 
+3_readme_cold_start: exit 0 (31.7 s) 
+FLOOR_CHECKS_OK
+[2026-12-29 10:24:01] DONE
