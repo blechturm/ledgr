@@ -662,3 +662,105 @@ Evidence: `qualification_q7.md` and M1's `handoff-ws125.md` and
 `handoff-q7.md` on `plan/m1-v0.3.0`. Asked "Do you close Cut 63?", the
 maintainer answered "yes". Cut 63 (WS125, LDG-3447) is closed and merged
 into `integration/v0.3.0` at `fd427724`; register closure at `1b6d4552`.
+
+### Cut 68 closed; option C approved for WS132; campaign and parity (maintainer, 2026-12-29, evening)
+
+The maintainer's message, verbatim:
+
+> I accept WS130 (LDG-3455) and close Cut 68, including the independent
+> review and its focused confirmation, both changed test expectations, and
+> the q9 qualification evidence.
+>
+> The fold-aligned result shape and stronger per-slot verification are
+> justified. Proceed with integration and register closure. Preserve the
+> planned integrated revalidation after Cuts 64 and 65.
+>
+> WS132 — consistent availability reads
+>
+> I approve implementation of option C subject to the following
+> conditions, retaining your proposed safeguards wherever they are
+> stronger.
+>
+> 1. Cache reuse within an explicit transaction is eligible only when
+>    ledgr itself established the read transaction on a previously idle
+>    connection. Caller-owned transactions retain cold validation. Never
+>    commit or roll back a caller's transaction.
+>
+> 2. Establish and preserve one consistent database snapshot across all
+>    contributing reads, including diagnostic evidence, membership,
+>    positions, marks, header verification and the resulting availability
+>    or explanation projection.
+>
+> 3. Preserve existing cache invalidation protections. Explicitly address
+>    the possibility that a concurrent commit changes the persisted-state
+>    metadata after the read snapshot has been established. Validation of
+>    snapshot A must never be published or reused as validation of
+>    snapshot B. Where safe correspondence cannot be established, validate
+>    cold. The filesystem probe is supporting evidence, not a general
+>    guarantee.
+>
+> 4. Preserve mandatory membership proof within every reconstructing
+>    statement, including stored points and empty filtered results,
+>    independently of whole-trace validation-cache reuse.
+>
+> 5. Demonstrate the relevant concurrent modification, stale-cache,
+>    caller-owned transaction, rollback and error-path cases on both
+>    supported DuckDB versions. Preserve interactive read-only behaviour,
+>    independent implementation review, integrated qualification and all
+>    eight Cut 43 performance gates.
+>
+> Keep the implementation focused. Avoid a new general-purpose transaction
+> framework, additional persisted evidence or unnecessary cache machinery.
+> If safe reuse requires substantially broader architectural changes,
+> return to me before expanding the implementation.
+>
+> This authorizes the correction within WS132. Final implementation
+> acceptance, the format transition and performance qualification remain
+> subject to the established process.
+>
+> Campaign and parity
+>
+> I acknowledge withdrawal of the six campaign decisions. No campaign
+> amendment or reduction in required evidence is approved at this point.
+> Bring me the corrected consolidated decisions and reconciled night
+> budgets after independent verification.
+>
+> The historical capture results are encouraging. Complete the independent
+> check of the bounds, restart recipes, remaining identity evidence and
+> coverage limitations before requesting my parity disposition. No
+> relaxation of parity requirements.
+>
+> WS132 remains the immediate priority. Preserve the existing scope
+> freeze, governance process and agent responsibilities.
+
+**The release lead's proposed safeguards, which the maintainer retains
+"wherever they are stronger"** (as put to him before this decision):
+
+1. The store-state token is read inside the transaction; any mismatch
+   validates cold.
+2. The reviewer's interleaving (a second connection deletes one sealed
+   close after the header check and before the marks are read) is a
+   witness that fails before the fix.
+3. The clean-context Fable close review examines the token specifically.
+4. The file look comes only after the first SQL read of the store, because
+   DuckDB fixes a transaction's snapshot at the first statement that reads
+   the store, not at BEGIN (`dev/audit/ws132/snapshot_probe.R` on
+   `fix/ws132-member-digest`).
+5. Inside ledgr's own read transaction a cached proof may be used, never
+   stored. The proof is stored only by the existing validation outside a
+   transaction, unchanged, run once before BEGIN. A miss inside the
+   transaction validates cold and stores nothing.
+
+**Release lead's reading, for the implementer.**
+- This is correction round 2 of WS132, finding 2. The cache rule may now be
+  changed in the one case of condition 1.
+- Condition 3 is stricter than the probe: the argument for correspondence
+  between the validated state and the snapshot must be stated in the
+  handoff and the contract, and where it cannot be made the read validates
+  cold. The probe's 70 observed commits support it and do not prove it.
+- Condition 5 names the witness classes: concurrent modification, stale
+  cache, caller-owned transaction, rollback and error path, on DuckDB 2.0.0
+  and 2.0.1.
+- Broader architecture than a read transaction around the view's reads and
+  the one cache condition returns to the maintainer first.
+
