@@ -1,0 +1,12 @@
+duckdb 2.0.0
+1a. BEGIN, then the other connection commits, then the first read sees: bbbbbbbb  (aaaaaaaa: snapshot fixed at BEGIN; bbbbbbbb: fixed at the first statement)
+1b. BEGIN, SELECT 1, commit elsewhere, read sees: cccccccc  (bbbbbbbb: a statement on no table fixes it)
+1c. BEGIN, read of the table, commit elsewhere, read sees: cccccccc  (cccccccc: fixed by then)
+2a. same process, 20 same-size commits: 0 left size and time of both files unchanged
+    last token: db size=12288 mtime=1798569149.3478527 | wal size= 3714 mtime=1798569149.4823895
+2b. 50 same-size commits in quick succession: 0 consecutive pairs with an identical token
+2c. a second process opening the same store: REFUSED: IO Error: Cannot open file
+3a. after CHECKPOINT: db size=798720 mtime=1798569150.5361824 | wal size=absent mtime=NA
+3b. one same-size commit after a checkpoint: token changed | db size=798720 mtime=1798569150.5361824 | wal size=   182 mtime=1798569150.5421829
+3c. commit then CHECKPOINT (WAL folded into the file): token changed | db size=1060864 mtime=1798569150.5506916 | wal size=absent mtime=NA
+3d. 30 times checkpoint, commit, checkpoint: 0 left size and time of both files unchanged
