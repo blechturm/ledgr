@@ -5,11 +5,11 @@
 # Usage: Rscript dev/audit/ws3_ws9/tools/installed_topics.R <ledgr library> <checkout> <file filter regex>
 #
 # Prints counts and one line per failing expectation; exits 1 if any fail.
-# Temporary files go to E:/ledgr-tmp, as the suite wrapper does.
+# Temporary files go where the caller's TMPDIR points (see guarded_run.R).
 
 args <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(args) == 3L)
-Sys.setenv(LEDGR_INTERNAL_DEBUG = "1", TMPDIR = "E:/ledgr-tmp", TMP = "E:/ledgr-tmp", TEMP = "E:/ledgr-tmp")
+Sys.setenv(LEDGR_INTERNAL_DEBUG = "1")
 .libPaths(c(args[[1L]], .libPaths()))
 suppressMessages(library(ledgr, lib.loc = args[[1L]]))
 commit <- file.path(args[[1L]], "SOURCE_COMMIT.txt")
