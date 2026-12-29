@@ -1,0 +1,236 @@
+workload,class,step,ported,reason,strategy_repair
+avail_acquisition,"Several paths (sweep, then one run per candidate)",4,yes,,none
+avail_incomplete,"Several paths (sweep, then one run per candidate)",4,yes,,none
+avail_terminal_resume,"Several paths (sweep, then one run per candidate)",4,no,Restart path captures mutable restart_once environment; typed params cannot preserve shared mutation,other
+crossover_10x300,"Crossover, already ported",0,yes,,none
+crossover_10x7200,"Crossover, already ported",0,yes,,none
+crossover_20x23400,"Crossover, already ported",0,yes,,none
+crossover_3x40,"Crossover, already ported",0,yes,,none
+crossover_500x1260,"Crossover, already ported",0,yes,,none
+dense_cost,"Several paths (sweep, then one run per candidate)",4,yes,,none
+dense_dividend_state,"Several paths (sweep, then one run per candidate)",4,yes,,none
+dense_risk_features,"Several paths (sweep, then one run per candidate)",4,yes,,none
+failures,"Several paths (sweep, then one run per candidate)",4,yes,,none
+fe_bar_native,A fixture copied from history or from dev/,6,yes,,none
+fe_declared,A fixture copied from history or from dev/,6,yes,,none
+fill_heavy_500x1260,"Committed run, exported functions only",1,yes,,none
+final_pulse_trades,"Committed run, exported functions only",2,yes,,params
+momentum_40x504,"Committed run, exported functions only",1,yes,,none
+ovf_delta_then_lot,"Sweep, exported functions only",5,yes,,none
+ovf_hold_1.9,"Sweep, exported functions only",5,yes,,none
+ovf_lot_then_delta,"Sweep, exported functions only",5,yes,,none
+ovf_sell_1.9,"Sweep, exported functions only",5,yes,,none
+ovf_sell_10,"Sweep, exported functions only",5,yes,,none
+prep_fixture,"Committed run, exported functions only",1,yes,,none
+reconciliation_stop,"Committed run, exported functions only",1,yes,,none
+s2_cost_chain,"Committed run, exported functions only",1,yes,,none
+s2_cost_fixed,"Committed run, exported functions only",1,yes,,none
+s2_cost_insufficient,"Committed run, exported functions only",2,yes,,params
+s2_cost_nonpositive_price,"Committed run, exported functions only",2,yes,,params
+s2_cost_notional,"Committed run, exported functions only",1,yes,,none
+s2_cost_sale_consumes,"Committed run, exported functions only",2,yes,,params
+s2_cost_spread,"Committed run, exported functions only",1,yes,,none
+s2_risk_bind,"Committed run, exported functions only",1,yes,,none
+s2_risk_chain,"Committed run, exported functions only",2,yes,,params
+s2_risk_equity_refusal,"Committed run, exported functions only",2,yes,,params
+s2_risk_long_only,"Committed run, exported functions only",2,yes,,params
+s2_risk_nonbinding,"Committed run, exported functions only",1,yes,,none
+s2_risk_short_refusal,"Committed run, exported functions only",2,yes,,params
+s2_sizing_adjust,"Committed run, exported functions only",2,yes,,params
+s2_sizing_batch,"Committed run, exported functions only",2,yes,,params
+s2_sizing_combo,"Committed run, exported functions only",2,yes,,params
+s2_sizing_growth,"Committed run, exported functions only",2,yes,,params
+s2_sizing_malformed,"Committed run, exported functions only",2,yes,,other
+s2_sizing_malformed_target,"Committed run, exported functions only",2,yes,,other
+s2_sizing_notice,"Committed run, exported functions only",2,yes,,params
+s2_sizing_prefix,One experiment field with no exported argument (max_pulses),7,no,The recorded max_pulses field has no exported argument,none
+s2_sizing_reasons,"Committed run, exported functions only",2,yes,,params
+s2_sizing_rebalance,"Committed run, exported functions only",2,yes,,params
+s2_sizing_risk,"Committed run, exported functions only",2,yes,,params
+s2_sizing_stale,"Committed run, exported functions only",2,yes,,params
+s2_sizing_sweep,"Sweep, exported functions only",5,yes,,params
+s3_closed_sessions,"Committed run, exported functions only",2,yes,,params
+s3_exec_bar_missing,"Committed run, exported functions only",2,yes,,params
+s3_freeze_exit,"Committed run, exported functions only",2,yes,,params
+s3_freeze_held,"Committed run, exported functions only",2,yes,,params
+s3_frozen_increase,"Committed run, exported functions only",2,yes,,params
+s3_frozen_liquidate,"Committed run, exported functions only",2,yes,,params
+s3_gap_held,"Committed run, exported functions only",2,yes,,params
+s3_hist_bar_native,"Committed run, exported functions only",2,yes,,params
+s3_hist_declared,"Committed run, exported functions only",2,yes,,params
+s3_hist_offset_bar,"Committed run, exported functions only",2,yes,,params
+s3_hist_offset_feature,"Committed run, exported functions only",2,yes,,params
+s3_many_gaps,"Committed run, exported functions only",2,yes,,params
+s3_missing_sweep,"Sweep, exported functions only",5,yes,,none
+s3_mixed_transition,"Committed run, exported functions only",2,yes,,params
+s3_multi_stop,"Committed run, exported functions only",2,yes,,params
+s3_no_bar_session,"Committed run, exported functions only",2,yes,,params
+s3_offset_first_stale,"Committed run, exported functions only",2,yes,,params
+s3_offset_full,"Committed run, exported functions only",2,yes,,params
+s3_prefix_declared,One experiment field with no exported argument (max_pulses),7,no,The recorded max_pulses field has no exported argument,none
+s3_prescoring_gap,"Committed run, exported functions only",2,yes,,params
+s3_risk_mark_expired,"Committed run, exported functions only",2,yes,,params
+s3_risk_mark_never,"Committed run, exported functions only",2,yes,,params
+s3_sched_full,"Committed run, exported functions only",1,yes,,none
+s3_sched_none,"Committed run, exported functions only",1,yes,,none
+s3_sched_prefix,One experiment field with no exported argument (max_pulses),7,no,The recorded max_pulses field has no exported argument,none
+s3_sched_query,"Committed run, exported functions only",1,yes,,none
+s3_sched_stale,"Committed run, exported functions only",1,yes,,none
+s3_sched_sweep,"Sweep, exported functions only",5,yes,,params
+s3_sessions_full,"Committed run, exported functions only",2,yes,,params
+s3_sizing_liquidate_frozen,"Committed run, exported functions only",2,yes,,params
+s3_sizing_liquidate_stale,"Committed run, exported functions only",2,yes,,params
+s3_sizing_unpriced,"Committed run, exported functions only",2,yes,,params
+s3_skip_stop,"Committed run, exported functions only",2,yes,,params
+s3_skip_stop_first,"Committed run, exported functions only",2,yes,,params
+s3_stale_reduction,"Committed run, exported functions only",2,yes,,params
+s3_stop_refuse,"Committed run, exported functions only",2,yes,,params
+s3_tail_gap,Other single internals,9,no,"Requires internal experiment-window, history-substrate and run-window entries with the recorded execution tail",none
+s4_acq_fills,"Committed run, exported functions only",2,yes,,params
+s4_acq_held,"Committed run, exported functions only",2,yes,,params
+s4_acq_unheld,"Committed run, exported functions only",2,yes,,params
+s4_basis_known,"Sweep, exported functions only",5,yes,,none
+s4_basis_unknown,Other single internals,9,no,Sets private experiment field position_fact_unknown_basis; no exported argument,none
+s4_blocked_group,"Committed run, exported functions only",2,yes,,params
+s4_blocked_scheduled,"Committed run, exported functions only",2,yes,,params
+s4_bound_dispose,"Committed run, exported functions only",2,yes,,params
+s4_capacity_after_fill,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_capacity_after_fill_run,"Sweep, exported functions only",5,yes,,none
+s4_capacity_block,"Sweep, exported functions only",5,yes,,none
+s4_capacity_fill,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_capacity_fill_run,"Sweep, exported functions only",5,yes,,none
+s4_capacity_prefix,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_carried,Other single internals,9,no,Requires unexported ledgr_walk_forward_experiment_with_opening for the recorded carried FIFO lots and position facts,none
+s4_carried_lots,Other single internals,9,no,Requires unexported ledgr_walk_forward_experiment_with_opening for the recorded carried FIFO lots and position facts,none
+s4_cash_acquisition,"Committed run, exported functions only",2,yes,,params
+s4_cash_overflow,"Committed run, exported functions only",2,yes,,params
+s4_cash_quantity_refused,"Committed run, exported functions only",2,yes,,params
+s4_cash_refused,"Committed run, exported functions only",2,yes,,params
+s4_clock_missing,"Committed run, exported functions only",2,yes,,params
+s4_dividend,"Committed run, exported functions only",2,yes,,params
+s4_dividend_bought,"Committed run, exported functions only",2,yes,,params
+s4_dividend_late,"Committed run, exported functions only",2,yes,,params
+s4_dividend_mixed,"Committed run, exported functions only",2,yes,,params
+s4_dividend_next_open,"Committed run, exported functions only",2,yes,,params
+s4_dividend_sessions,"Committed run, exported functions only",2,yes,,params
+s4_dividend_skip,"Committed run, exported functions only",2,yes,,params
+s4_dividend_unheld,"Committed run, exported functions only",2,yes,,params
+s4_entitlement_missing,"Committed run, exported functions only",2,yes,,params
+s4_facts_sweep,"Sweep, exported functions only",5,yes,,params
+s4_frozen_lastmark,"Committed run, exported functions only",2,yes,,params
+s4_frozen_refuse,"Committed run, exported functions only",2,yes,,params
+s4_frozen_writeoff,"Committed run, exported functions only",2,yes,,params
+s4_halt,"Committed run, exported functions only",2,yes,,params
+s4_life_capacity_p1,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_life_capacity_p1_ok,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_life_capacity_p1_ok_run,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_life_capacity_p1_run,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_life_capacity_p5,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_life_capacity_p5_ok,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_life_capacity_p5_ok_run,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_life_capacity_p5_run,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_membership,"Committed run, exported functions only",2,yes,,params
+s4_moves_growth,"Committed run, exported functions only",2,yes,,params
+s4_no_members_held,"Committed run, exported functions only",2,yes,,params
+s4_nonmember_increase,"Committed run, exported functions only",2,yes,,params
+s4_opening,"Committed run, exported functions only",2,yes,,params
+s4_opening_sessions,"Committed run, exported functions only",2,yes,,params
+s4_p1_complete,"Committed run, exported functions only",2,yes,,params
+s4_p1_then_stop,"Committed run, exported functions only",2,yes,,params
+s4_prefix_dispose_stop,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_prefix_dispose_sweep,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_prefix_dividend_bought,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_prefix_dividend_run,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_prefix_dividend_stop,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_prefix_dividend_sweep,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_prefix_opening_run,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_prefix_opening_sweep,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_prefix_terminal_sweep,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_quantity_refused,"Committed run, exported functions only",2,yes,,params
+s4_quantity_reported,"Committed run, exported functions only",2,yes,,params
+s4_reread_nonmember,"Committed run, exported functions only",2,yes,,params
+s4_restricted_target,"Committed run, exported functions only",2,yes,,params
+s4_restrictions,"Committed run, exported functions only",2,yes,,params
+s4_stale_facts,"Committed run, exported functions only",2,yes,,params
+s4_state_context,"Committed run, exported functions only",1,yes,,none
+s4_subset,"Committed run, exported functions only",3,no,Captured mutable environment and/or private context mutation cannot be expressed as typed params without changing the recorded strategy,other
+s4_terminal,"Committed run, exported functions only",2,yes,,params
+s4_terminal_choices,"Committed run, exported functions only",2,yes,,params
+s4_terminal_no_mark,"Committed run, exported functions only",2,yes,,params
+s4_terminal_refuse,"Committed run, exported functions only",2,yes,,params
+s4_terminal_unlabeled,"Committed run, exported functions only",2,yes,,params
+s4_v201_default,A fixture copied from history or from dev/,6,yes,,params
+s4_v201_refuse,A fixture copied from history or from dev/,6,yes,,params
+s4_wrap_drain_run,The fold seat rebound without the probe,10,no,Rebinds the internal fold seat to alter or observe execution,none
+s4_wrap_life_p1,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_wrap_life_p1_eq,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_wrap_life_p1_eq_run,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_wrap_life_p1_run,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_wrap_life_p5,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_wrap_life_p5_eq,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_wrap_life_p5_eq_run,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_wrap_life_p5_run,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_wrap_plan_p1,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_wrap_plan_p1_eq,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_wrap_plan_p1_eq_run,The fold seat rebound without the probe,10,no,Rebinds the internal fold seat to alter or observe execution,none
+s4_wrap_plan_p1_run,The fold seat rebound without the probe,10,no,Rebinds the internal fold seat to alter or observe execution,none
+s4_wrap_plan_p5,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_wrap_plan_p5_eq,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s4_wrap_plan_p5_eq_run,The fold seat rebound without the probe,10,no,Rebinds the internal fold seat to alter or observe execution,none
+s4_wrap_plan_p5_run,The fold seat rebound without the probe,10,no,Rebinds the internal fold seat to alter or observe execution,none
+s5_compiled_availability,"Sweep, exported functions only",5,yes,,none
+s5_compiled_capacity_at,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s5_compiled_capacity_over,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+s5_compiled_costs,Other single internals,9,no,Rebinds ledgr_run_compiled_spot_fifo_batch to observe native dispatch; no public observation point,none
+s5_compiled_durable,"Committed run, exported functions only",1,yes,,none
+s5_compiled_event_kinds,"Sweep, exported functions only",5,yes,,none
+s5_compiled_lots,Other single internals,9,no,Rebinds ledgr_run_compiled_spot_fifo_batch to observe native dispatch; no public observation point,none
+s5_compiled_missing_native,Other single internals,9,no,Rebinds the private native dispatch function to NULL,none
+s5_compiled_overflow,Other single internals,9,no,Rebinds ledgr_run_compiled_spot_fifo_batch to observe native dispatch; no public observation point,none
+s5_recover_completion,The fold seat rebound without the probe,10,no,Rebinds the internal fold seat to alter or observe execution,none
+s5_reopen_incomplete,The fold seat rebound without the probe,10,no,Rebinds the internal fold seat to alter or observe execution,none
+s5_restart_opening,"Committed run, exported functions only",3,yes,,params
+s5_restart_plain,"Committed run, exported functions only",3,yes,,params
+s5_restart_running,One experiment field with no exported argument (max_pulses),7,no,The recorded max_pulses field has no exported argument,none
+s5_walk_forward_costs,Explicit fold list (walk-forward),8,no,Requires the unexported explicit fold-list constructor with the recorded windows,none
+s5_walk_forward_workers,Explicit fold list (walk-forward),8,no,Requires the unexported explicit fold-list constructor with the recorded windows,none
+s5_workers_backstop,"Sweep, exported functions only",5,yes,,none
+s5_workers_backstop_escape,"Sweep, exported functions only",5,yes,,none
+s5_workers_compiled_refused,"Sweep, exported functions only",5,yes,,none
+s5_workers_consecutive,"Sweep, exported functions only",5,yes,,none
+s5_workers_dividend,"Sweep, exported functions only",5,yes,,params
+s5_workers_facts,"Sweep, exported functions only",5,yes,,params
+s5_workers_failing,"Sweep, exported functions only",5,yes,,none
+s5_workers_missing,"Sweep, exported functions only",5,yes,,none
+s5_workers_sizing,"Sweep, exported functions only",5,yes,,params
+sell_buy_same_pulse,"Committed run, exported functions only",2,yes,,params
+tight_cash,"Committed run, exported functions only",2,yes,,params
+walk_forward,Explicit fold list (walk-forward),8,no,Requires the unexported explicit fold-list constructor with the recorded windows,none
+witness_backstop,"Committed run, exported functions only",1,yes,,other
+witness_backstop_kind,"Committed run, exported functions only",1,yes,,other
+witness_backstop_sweep,"Sweep, exported functions only",5,yes,,other
+witness_capacity,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+witness_caught_backstop,"Committed run, exported functions only",1,yes,,other
+witness_caught_backstop_sweep,"Sweep, exported functions only",5,yes,,other
+witness_caught_rethrow,"Committed run, exported functions only",1,yes,,other
+witness_caught_rethrow_sweep,"Sweep, exported functions only",5,yes,,other
+witness_checkpoint_control,Retired at the switch,0,no,The checkpoint_every control was retired,none
+witness_checkpoint_null,Retired at the switch,0,no,The checkpoint_every control was retired,none
+witness_error_cleanup,"Committed run, exported functions only",3,no,Captured mutable environment and/or private context mutation cannot be expressed as typed params without changing the recorded strategy,other
+witness_error_cleanup_error,"Committed run, exported functions only",3,no,Captured mutable environment and/or private context mutation cannot be expressed as typed params without changing the recorded strategy,other
+witness_error_cleanup_seeded,"Committed run, exported functions only",3,no,Captured mutable environment and/or private context mutation cannot be expressed as typed params without changing the recorded strategy,other
+witness_error_custom,"Committed run, exported functions only",3,no,Captured mutable environment and/or private context mutation cannot be expressed as typed params without changing the recorded strategy,other
+witness_max_pulses,One experiment field with no exported argument (max_pulses),7,no,The recorded max_pulses field has no exported argument,none
+witness_nonfinite,"Committed run, exported functions only",1,yes,,none
+witness_outer_handler,"Committed run, exported functions only",1,yes,,other
+witness_prefix_reads,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+witness_prefix_reads_sweep,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+witness_retained_context,"Committed run, exported functions only",3,no,Captured mutable environment and/or private context mutation cannot be expressed as typed params without changing the recorded strategy,other
+witness_state_container,"Committed run, exported functions only",1,yes,,none
+witness_state_refusal,The fold probe,11,no,Requires internal fold observation points or capacity injection; probe not rebuilt,none
+witness_surface_seeded,"Committed run, exported functions only",3,no,Captured mutable environment and/or private context mutation cannot be expressed as typed params without changing the recorded strategy,other
+witness_surface_unseeded,"Committed run, exported functions only",3,no,Captured mutable environment and/or private context mutation cannot be expressed as typed params without changing the recorded strategy,other
+witness_sweep,"Sweep, exported functions only",5,no,Captured mutable kept environment retains pulse contexts; typed params cannot preserve it,other
+witness_sweep_workers,"Sweep, exported functions only",5,yes,,none
+witness_walk_forward,Explicit fold list (walk-forward),8,no,Requires the unexported explicit fold-list constructor with the recorded windows,none
+witness_zero_pulses,The fold seat rebound without the probe,10,no,Rebinds the internal fold seat to alter or observe execution,none
