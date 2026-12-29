@@ -43,6 +43,8 @@
 ## Inspecting recorded decisions
 
 - Transformed history frames print a bounded table when invalid, and history helpers raise `ledgr_invalid_history_result`.
+- `ledgr_run_promotion_context()` signals `ledgr_run_not_found` for unknown, foreign-snapshot and orphaned IDs.
+
 - Use `ledgr_run_preparation(snapshot, run_id)` to see which concrete feature
   definitions a run prepared and the settings it recorded. A FAILED run
   with definitions and no preparation rows reports

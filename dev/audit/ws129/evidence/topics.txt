@@ -1,0 +1,23 @@
+Baseline (65ac3a8d)
+Installed ledgr 0.3.0 | R 4.6.1 | debug 1
+14 blocks, 196 passing expectations, 2 failures, 1 error, 0 warnings, 0 skips
+Failure at tests/testthat/test-promotion-commit-and-audit.R:108
+Expected `ledgr::ledgr_run_promotion_context(exp, "unknown")` to throw a error with class <ledgr_run_not_found>.
+Failure at tests/testthat/test-promotion-commit-and-audit.R:109
+Expected `ledgr::ledgr_run_promotion_context(exp, "owned")` to throw a error with class <ledgr_run_not_found>.
+Error at tests/testthat/test-promotion-commit-and-audit.R:110
+<ledgr_parameter_evidence_invalid/ledgr_invalid_store/rlang_error/error/condition>
+Error: Invalid stored parameter evidence. Missing, oversized or inconsistent owner or payload.
+
+Candidate
+Installed ledgr 0.3.0 | R 4.6.1 | debug 1
+14 blocks, 199 passing expectations, 0 failures, 0 errors, 0 warnings, 0 skips
+
+Candidate with scoped lookup removed
+Installed ledgr 0.3.0 | R 4.6.1 | debug 1
+14 blocks, 196 passing expectations, 2 failures, 1 error, 0 warnings, 0 skips
+Expected `ledgr::ledgr_run_promotion_context(exp, "unknown")` to throw a error with class <ledgr_run_not_found>.
+Expected `ledgr::ledgr_run_promotion_context(exp, "owned")` to throw a error with class <ledgr_run_not_found>.
+<ledgr_parameter_evidence_invalid/ledgr_invalid_store/rlang_error/error/condition>
+Error: Invalid stored parameter evidence. Missing, oversized or inconsistent owner or payload.
+

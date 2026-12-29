@@ -1,0 +1,5 @@
+0_library_paths: exit 0 (0.3 s) E:/ledgr-tmp/ws134-floor/libs/lib-min | C:/Program Files/R/R-4.6.1/library
+1_r_cmd_install: exit 0 (32.8 s) 
+2_r_cmd_check: exit 0 (2131.2 s) 
+3_readme_cold_start: exit 0 (31.7 s) 
+FLOOR_CHECKS_OK

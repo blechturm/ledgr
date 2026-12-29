@@ -267,7 +267,10 @@ ledgr_warning_classes <- function(warnings) {
 #' Read promotion context for a promoted run
 #'
 #' @param bt A `ledgr_backtest`.
-#' @return Parsed promotion context, or `NULL` for direct runs.
+#' @return Parsed promotion context, or `NULL` when no promotion audit is
+#'   stored. This includes direct runs and promotions for which
+#'   [ledgr_promote()] warned with `ledgr_promotion_context_write_failed`.
+#'   `NULL` alone does not establish a direct run.
 #' @details
 #' Promotion context is compact selection-audit metadata written by
 #' [ledgr_promote()]. It stores the selected candidate, source sweep metadata,
@@ -403,12 +406,17 @@ print.ledgr_promotion_context <- function(x, ...) {
 #' Read promotion context from an experiment store
 #'
 #' @param exp A `ledgr_experiment`.
-#' @param run_id Run identifier.
-#' @return Parsed promotion context, or `NULL` for direct runs.
+#' @param run_id Run identifier in the experiment's snapshot.
+#' @return Parsed promotion context, or `NULL` when no promotion audit is
+#'   stored. This includes direct runs and promotions for which
+#'   [ledgr_promote()] warned with `ledgr_promotion_context_write_failed`.
+#'   `NULL` alone does not establish a direct run.
 #' @details
 #' Reads the same compact promotion context as [ledgr_promotion_context()] from
-#' the experiment store without executing strategy code. Source sweep metric
-#' context and committed run metric context remain separate.
+#' the experiment store without executing strategy code. Archived runs are
+#' included. An unknown run ID, a run from another snapshot, or an audit with no
+#' owning run signals `ledgr_run_not_found`. Source sweep metric context and
+#' committed run metric context remain separate.
 #'
 #' @section Articles:
 #' Exploratory sweeps and promotion:
@@ -422,8 +430,14 @@ ledgr_run_promotion_context <- function(exp, run_id) {
   if (!is.character(run_id) || length(run_id) != 1L || is.na(run_id) || !nzchar(run_id)) {
     rlang::abort("`run_id` must be a non-empty character scalar.", class = "ledgr_invalid_args")
   }
+  run_id <- enc2utf8(as.character(run_id))
   opened <- ledgr_run_store_open(exp$snapshot$db_path)
   on.exit(ledgr_run_store_close(opened), add = TRUE)
+  row <- ledgr_run_store_fetch(opened$con, include_archived = TRUE, run_id = run_id,
+    snapshot_id = exp$snapshot$snapshot_id)
+  if (nrow(row) != 1L) {
+    rlang::abort(sprintf("Run not found: %s", run_id), class = "ledgr_run_not_found")
+  }
   ledgr_fetch_promotion_context(opened$con, run_id)
 }
 

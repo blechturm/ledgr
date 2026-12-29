@@ -1,0 +1,21 @@
+mode: without 
+.libPaths():
+  E:/ledgr-tmp/ws134/lib
+  E:/ledgr-tmp/ws134/lib-nottr
+  C:/Program Files/R/R-4.6.1/library
+
+LEDGR_INTERNAL_DEBUG: 1 
+requireNamespace("TTR", quietly = TRUE): FALSE 
+ledgr package: E:/ledgr-tmp/ws134/lib/ledgr 0.3.0 
+native-run-record: ..................................................
+
+══ DONE ════════════════════════════════════════════════════════════════════════
+ledgr namespace loaded from: E:/ledgr-tmp/ws134/lib/ledgr 
+debug option seen by ledgr namespace: LEDGR_INTERNAL_DEBUG = 1 
+  test                                                                     nb
+1 execution envelopes preserve typed bytes and the declared key order      22
+2 copied runs retain ordered input fields, values and independent bindings 28
+  failed skipped error warning passed
+1 0      FALSE   FALSE 0       22    
+2 0      FALSE   FALSE 0       28    
+LDG3461_COPY_CASE_EXECUTED_AND_PASSED mode = without 
