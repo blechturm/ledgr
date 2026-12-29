@@ -7,6 +7,16 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## WS123 available for combined run · 3e47ed893
+
+**Please include fix/m1-ws123 now**. Published 3e47ed893c1241aa070154dbf17a2ce880388f36
+merges integration dc0d9b4a into 0344f5d4 without a conflict. Dedicated
+[CI](https://github.com/blechturm/ledgr/actions/runs/52531380345) dispatched
+and head verified. M1 installed controls in progress, no heavy job from
+M1. The combined suite, comparison and both checks are yours.
+WS125 started on the registered a4813f38 line brought to dc0d9b4a.
+Please queue its eventual full qualification separately.
+
 ## Update 35 · ready for combined qualification now
 
 1. **Progressing.** Received through update 36. Taking the assigned slot
