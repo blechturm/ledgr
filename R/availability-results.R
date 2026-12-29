@@ -535,6 +535,30 @@ ledgr_availability_marks_state <- function(con,
   )
 }
 
+# The R availability view against the committed decision headers: at each
+# header pulse among `times` the view's ordered member list must have the
+# header's digest, for the same run and pulse, read on the same connection
+# with no write in between. `members` holds one list per time, or one list
+# for all. A time without a header is not a decision pulse and is projected
+# as before. Read-only; the caller's transaction stays the caller's.
+ledgr_availability_require_axis <- function(con, run_id, times, members) {
+  headers <- ledgr_diagnostic_db_get_query(con, paste0(
+    ledgr_sql(con, "SELECT ts_utc, member_digest FROM {run}run_diagnostic_pulses WHERE run_id = "),
+    ledgr_diagnostic_key(con, run_id)
+  ))
+  at <- match(as.numeric(times), as.numeric(headers$ts_utc))
+  scope <- which(!is.na(at))
+  if (length(scope) == 0L) return(invisible(TRUE))
+  lists <- if (length(members) == 1L) members else members[scope]
+  # One digest per run of identical lists, as the fold captured them.
+  n <- length(lists)
+  fresh <- c(TRUE, if (n > 1L) !unlist(Map(identical, lists[-1L], lists[-n]), use.names = FALSE))
+  digest <- vapply(lists[fresh], ledgr_member_digest, character(1))[cumsum(fresh)]
+  bad <- which(digest != headers$member_digest[at[scope]])
+  if (length(bad) > 0L) ledgr_diagnostic_require_axis(times[scope][[bad[[1L]]]], run_id)
+  invisible(TRUE)
+}
+
 ledgr_backtest_availability_declared <- function(bt,
                                                  con,
                                                  diagnostics = NULL,
@@ -569,6 +593,7 @@ ledgr_backtest_availability_declared <- function(bt,
   # The decision view and the valuation state are sequential per pulse, as in
   # the fold; everything else is read once.
   views <- lapply(seq_along(times), function(i) provider$decision_view(times[[i]], positions_at(i)))
+  ledgr_availability_require_axis(con, bt$run_id, times, lapply(views, function(view) as.character(view$members)))
   axes <- lapply(views, function(view) {
     axis <- as.character(view$axis)
     if (is.null(instrument_ids)) return(axis)
@@ -644,6 +669,8 @@ ledgr_backtest_availability_bar_native <- function(bt,
   } else {
     times <- as.POSIXct(times, tz = "UTC")
   }
+  # The projected axis is the configured vector, before any instrument filter.
+  ledgr_availability_require_axis(con, bt$run_id, times, list(as.character(bt$config$universe$instrument_ids)))
   if (length(ids) == 0L || length(times) == 0L) {
     return(ledgr_availability_result_empty())
   }

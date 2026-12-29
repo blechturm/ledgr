@@ -484,8 +484,10 @@ ledgr_current_schema_definition <- function() {
         "CREATE TABLE run_diagnostic_pulses(",
         "run_id VARCHAR, ts_utc TIMESTAMP, base_seq INTEGER NOT NULL,",
         "cells INTEGER NOT NULL, holds INTEGER NOT NULL,",
+        "member_digest VARCHAR NOT NULL,",
         "CHECK((base_seq >= 0)), CHECK((cells >= 1)),",
         "CHECK(((holds >= 0) AND (holds <= cells))),",
+        "CHECK(regexp_full_match(member_digest, '[0-9a-f]{64}')),",
         "PRIMARY KEY(run_id, ts_utc))"
       ),
       run_diagnostic_anchors = sql(

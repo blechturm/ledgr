@@ -204,6 +204,13 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   hd_recon <- matrix(NA_real_, n_pulse, 6L)
   hd_has_recon <- logical(n_pulse)
   hd_stop_detail <- logical(n_pulse)
+  # The ordered member list each deciding pulse hands its strategy, as a
+  # digest for its stored header: per pulse an index into the distinct
+  # digests. A pulse reuses the last digest only when it hands the identical
+  # list. A sink that stores no header keeps none.
+  hd_member <- integer(n_pulse)
+  member_digests <- character()
+  member_last <- NULL
   n_done <- 0L                        # pulses with a header
   n_committed <- 0L                   # fill events of completed P5s
   # The run's fill-event limit, as handed to init_buffers() (D3-B).
@@ -398,14 +405,14 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   # P2: a fresh context, the strategy call, the checks on its
   # output, the risk plan and the short-exposure refusal.
   # Shared envelope state, including through pulse_context, loop_add_sizing, loop_add_decisions, feature_fn, schedule_fn, grow:
-  #   reads: bar_axis, bars, book, cash, ctx_pos, dcap, dr, facts_state,
+  #   reads: bar_axis, bars, book, can_encode, cash, ctx_pos, dcap, dr, facts_state,
   #      feature_lookup_state, feature_values, has_risk, history_reader, ids,
-  #      marks_state, members0, n_proj, name_lookup, nd, no_basis, nsz, pos, position_facts,
+  #      marks_state, member_digests, member_last, members0, n_proj, name_lookup, nd, no_basis, nsz, pos, position_facts,
   #      processed, projection_idx, pulse_cols, pulse_notes, pulse_seeds, pulses_iso, pulses_posix,
   #      risk_steps, run_id, scap, seed, strategy_fn, strategy_params, strategy_signature,
   #      strategy_state, szr, ts_num, view0.
-  #   writes: dcap, dr, hd_all_explicit, hd_intent, hd_pre, hd_sizing, live, marks_state, nd, nsz,
-  #      processed, pulse_notes, scap, status, stop_reason, szr.
+  #   writes: dcap, dr, hd_all_explicit, hd_intent, hd_member, hd_pre, hd_sizing, live, marks_state,
+  #      member_digests, member_last, nd, nsz, processed, pulse_notes, scap, status, stop_reason, szr.
   p2_decide <- function(i, v1) {
     marks <- v1$m
     # P2 runs on the pulse's decision axis: the run axis, or on a marked run
@@ -438,6 +445,15 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       view <- marks$p2$view
     }
     ctx <- pulse_context(i, col, close, pv, positions_snapshot, view, marks)
+    if (can_encode) {
+      # Before the callback: the member list of the context it is about to get.
+      members <- .subset2(ctx, "members")
+      if (!identical(members, member_last)) {
+        member_last <<- members
+        member_digests[[length(member_digests) + 1L]] <<- ledgr_member_digest(members)
+      }
+      hd_member[[i]] <<- length(member_digests)
+    }
     pulse_notes$sizing_skipped <- character()
     result <- tryCatch({
       live$cur_stage <- "strategy"
@@ -1074,16 +1090,17 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       taken <- tabulate((unique(taken) - 1L) %/% n + 1L, width)
       block <- lay$ndec[p] > 0L
       holds <- ifelse(block & !hd_all_explicit[p], lay$nctx[p] - taken, 0L)
-      if (any(holds < 0L) || any(!block & !hd_all_explicit[p] & lay$nctx[p] > 0L)) {
+      hp <- p[block]
+      if (any(holds < 0L) || any(!block & !hd_all_explicit[p] & lay$nctx[p] > 0L) || any(hd_member[hp] == 0L)) {
         rlang::abort("A pulse's decision cells do not account for its stored decisions.", class = "ledgr_internal_error")
       }
-      hp <- p[block]
       pulses <- list(
         run_id = rep_len(as.character(run_id), length(hp)),
         ts_utc = ts_num[hp],
         base_seq = as.integer(lay$dec0[hp]),
         cells = as.integer(lay$ndec[hp]),
-        holds = as.integer(holds[block])
+        holds = as.integer(holds[block]),
+        member_digest = member_digests[hd_member[hp]]
       )
       # Position anchors of a..b, copied from the exact owner: the net each
       # P1 settlement installed (its last position-affecting event on the

@@ -20,7 +20,7 @@ ledgr_reconciliation_read <- function(con, ids, summaries) {
   # Keep the three P3 comparison values on a failed affordability stop.
   marks <- paste(rep("?", length(ids)), collapse = ", ")
   bad <- ledgr_diagnostic_db_get_query(con, paste0(
-    ledgr_sql(con, "SELECT run_id FROM {run}run_diagnostics WHERE run_id IN ("), marks, ") AND (",
+    ledgr_sql(con, "SELECT run_id FROM {run}run_diagnostics WHERE run_id COLLATE C IN ("), marks, ") AND (",
     "(stage = 'reconciliation') IS DISTINCT FROM (outcome = 'reconciled') OR ",
     "(stage = 'reconciliation') IS DISTINCT FROM (reason_code = 'affordability_reconciled') OR ",
     "(stage = 'reconciliation' AND (instrument_id <> '' OR reasons <> reason_code OR ",
@@ -48,8 +48,8 @@ ledgr_reconciliation_read <- function(con, ids, summaries) {
   if (nrow(bad)) ledgr_diagnostic_abort_corrupt("residual evidence", bad$run_id[[1L]])
   rows <- ledgr_diagnostic_db_get_query(con, paste0(
     "SELECT run_id, ", paste(.ledgr_reconciliation_fields, collapse = ", "),
-    ledgr_sql(con, " FROM {run}run_diagnostics WHERE stage = 'reconciliation' AND run_id IN ("),
-    marks, ") ORDER BY run_id, diagnostic_seq"
+    ledgr_sql(con, " FROM {run}run_diagnostics WHERE stage = 'reconciliation' AND run_id COLLATE C IN ("),
+    marks, ") ORDER BY run_id COLLATE C ASC, diagnostic_seq ASC"
   ), params = as.list(ids))
   pos <- split(seq_len(nrow(rows)), factor(rows$run_id, levels = ids))
   hashes <- summaries$reconciliation_hash[match(ids, summaries$run_id)]

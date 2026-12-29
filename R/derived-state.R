@@ -95,6 +95,10 @@ ledgr_rebuild_derived_state <- function(con, run_id, input, requested_hash) {
   if (publish || !length(pulses) || !is.null(requested_hash)) {
     ledgr_check_publication_config(input, run_id, requested_hash)
   }
+  # The whole committed decision trace, each header's member digest with it,
+  # before any replay, repair or status write, for DONE and INCOMPLETE alike.
+  # Recovery reads the stored digests and never derives them.
+  ledgr_diagnostic_require_coverage(con, run_id)
   if (terminal == "INCOMPLETE") {
     ledgr_run_completion_require_stop(con, completion, run_id, calendar, length(pulses))
   }
