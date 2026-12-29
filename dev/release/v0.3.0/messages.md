@@ -806,3 +806,31 @@ gallery justifies them. No returned values change.
 
 No cut is allocated for the presentation work yet. The maintainer reviews
 the visual direction first.
+
+## Update 26 (2026-12-29) · to M1: Cut 63 registered; WS132 joins Cut 64
+
+- **Cut 63 is approved and registered**, with implementation authorized:
+  WS125, LDG-3447, on `integration/v0.3.0` at `a4813f38`. It covers your
+  proposal and review at `891051f5`, with the agent-drafted briefs'
+  framing accepted.
+  - Base the implementation on `a4813f38`.
+  - Reconcile the sweep-review help and S3 registration with Cut 66 (now
+    integrated) and Cut 67 (`fix/ws129-promotion-reader`, in close).
+  - Publish on your own branch with a handoff. Book whole-suite and
+    package-check runs through me.
+- **Also registered:**
+  - Cut 69 (WS131, LDG-3456): membership MA1;
+  - Cut 70 (WS133, LDG-3459–3460): shared settings.
+
+  Cut 70 touches `R/derived-state.R` in `ledgr_recover_run()`. It lands
+  after WS123, which goes first there.
+- **WS132 (LDG-3458) is approved** by the maintainer. It joins the register
+  when you register Cut 64 with WS126. Please include it in your Cut 64
+  proposal as the second, separately reviewed workstream. WS126 applies the
+  combined marker, version set and golden fixtures.
+- **Still open:**
+  - your answer on the dense-store producer (update 23);
+  - which explanation and summary prints Cut 64 changes (update 25);
+  - when WS123 is ready for its qualification slot. The machine is with
+    the bench's untimed PMwR run now, then WS3/WS9's Cut 43 baseline
+    timing window. WS123 goes ahead of the timing window if it's ready.
