@@ -1,0 +1,52 @@
+record: E:/ledgr-tmp/ws134-diag/out/terminal_release.json sha256 de114344e56505def6e4516899f1bdeaaf429cb1633256a55879a9426704898c
+pin blob: f2563a8c7822d37390eaf62149a9eda002f3ed49
+record commit: f305e6fcf1a5ed9ded5233d459e024e4c4728cbc
+real record: 25 rows; identical to the committed terminal_diff.csv (25 rows): TRUE
+real record: payload shape identical to the pin: TRUE
+real record: strict checker: Terminal record differs from its oracle
+
+== F1 ==
+strict check_terminal against the unfaulted payload: Terminal record differs from its oracle
+pre-patch helpers: 0 rows; outputs shape differs: FALSE
+patched helpers: 2 rows; payload shape differs: TRUE
+ path                       
+ /native_identities/straight
+ /native_identities/reopened
+ pin                                                                                                                                                   
+ keys: ["kind","run_id","snapshot_id","snapshot_hash","config_hash","feature_set_hash","strategy_source_hash","strategy_params_hash","risk_chain_hash"]
+ keys: ["kind","run_id","snapshot_id","snapshot_hash","config_hash","feature_set_hash","strategy_source_hash","strategy_params_hash","risk_chain_hash"]
+ observed                                                                                                                                              
+ keys: ["risk_chain_hash","strategy_params_hash","strategy_source_hash","feature_set_hash","config_hash","snapshot_hash","snapshot_id","run_id","kind"]
+ keys: ["risk_chain_hash","strategy_params_hash","strategy_source_hash","feature_set_hash","config_hash","snapshot_hash","snapshot_id","run_id","kind"]
+patched against the pin: 27 rows = 25 identity rows kept (TRUE) + fault rows at /native_identities/straight, /native_identities/reopened
+F1: explicit
+
+== F2 ==
+strict check_terminal against the unfaulted payload: Terminal record differs from its oracle
+pre-patch helpers: 1 rows; outputs shape differs: FALSE
+ path                                                       pin   observed
+ /outputs/diagnostics/decision~1recorded~1decision_recorded 14433 14433   
+patched helpers: 1 rows; payload shape differs: TRUE
+ path                                                       pin           
+ /outputs/diagnostics/decision~1recorded~1decision_recorded integer: 14433
+ observed        
+ character: 14433
+patched against the pin: 26 rows = 25 identity rows kept (TRUE) + fault rows at /outputs/diagnostics/decision~1recorded~1decision_recorded
+F2: explicit
+
+== T10 ==
+strict check_terminal against the unfaulted payload: Terminal record differs from its oracle
+pre-patch helpers: 1 rows; outputs shape differs: FALSE
+ path                pin                                          
+ /outputs/events/404 DISPOSITION|T10|NA|1999-01-29T21:00:00Z|778|0
+ observed                                     
+ DISPOSITION|T10|NA|1999-01-29T21:00:00Z|778|1
+patched helpers: 1 rows; payload shape differs: FALSE
+ path                pin                                          
+ /outputs/events/404 DISPOSITION|T10|NA|1999-01-29T21:00:00Z|778|0
+ observed                                     
+ DISPOSITION|T10|NA|1999-01-29T21:00:00Z|778|1
+patched against the pin: 26 rows = 25 identity rows kept (TRUE) + fault rows at /outputs/events/404
+T10: explicit
+
+DETECTOR_PATCH_OK

@@ -54,7 +54,8 @@ eval_named <- function(names) {
   if (length(missing)) stop("Not found in terminal_release.R: ", paste(missing, collapse = ", "))
 }
 eval_named(c("report_path", "report_stages", "report", "report_write", "report_set", "report_stage",
-             "report_columns", "report_differs", "report_absent", "report_text", "report_diff",
+             "report_columns", "report_differs", "report_absent", "report_kind", "report_text",
+             "report_keys", "report_diff",
              "report_shape", "report_identity"))
 fx$report_set("smoke", "LDG-3462 smoke: scaled data, fixture code from terminal_release.R")
 
@@ -145,7 +146,8 @@ cat("straight_retry_parity:", jsonlite::toJSON(report$straight_retry_parity, aut
 cat("raw_schema$equity:", jsonlite::toJSON(report$raw_schema$equity, auto_unbox = TRUE), "\n")
 cat("raw_schema$pin:", report$raw_schema$pin, "\n")
 cat("comparison$difference_count:", report$comparison$difference_count, "\n")
-cat("comparison$normalized_schema$identical:", report$comparison$normalized_schema$identical, "\n")
+cat("comparison$payload_schema$identical:", report$comparison$payload_schema$identical, "\n")
+cat("rollback_rows$diagnostics:", report$rollback_rows$diagnostics, "\n")
 cat("comparison$identity_fields:\n")
 idt <- do.call(rbind, lapply(report$comparison$identity_fields, as.data.frame))
 idt$pin <- substr(idt$pin, 1L, 12L)

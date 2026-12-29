@@ -1,5 +1,23 @@
 # LDG-3462 diagnostic terminal-fixture run (2026-12-29)
 
+**Invocation** (paths as placeholders), with `LEDGR_INTERNAL_DEBUG=1` set
+before R starts:
+
+```
+Rscript --vanilla <candidate>/dev/bench/v0_2_2_long_window_regression/run_release.R --release terminal <candidate> <out>
+```
+
+**Files in this bundle:**
+- `build.log`, `run.log` and `terminal_release.json` from the run, with
+  the home-directory prefix redacted to `<home>` in the two logs.
+- `original_sha256.txt`, the SHA-256 of the three original files before
+  redaction.
+- `build.json`, `terminal_diagnostic.json`, `terminal_diff.csv`,
+  `driver.log` and `environment.log`.
+
+The maintainer widened LDG-3463 to all 25 paths on 2026-12-29; attribution
+and acceptance belong to LDG-3463.
+
 One full run of `run_release.R --release terminal` with no `--accept`, from a
 clean clone of the diagnostic candidate `candidate/v0.3.0-c71diag` at
 `f305e6fc` (integration `3c64111e` plus this cut). Debug on. The run
@@ -15,7 +33,7 @@ uses 504 sessions and 30 instruments.
 | Existing assertions | **All 27 pass** (economic, valuation, terminal outcomes, warnings) |
 | Normalized output schema | **Identical** to the pin |
 | Outputs (events, equity, diagnostics, valuation, outcomes, warnings) | **Identical** to the pin: no difference outside identity fields |
-| Oracle comparison | Refused, as expected: 25 differences, all identity fields ([diff](terminal_diff.csv)) |
+| Oracle comparison | The strict oracle refused on 25 identity paths. Eight were anticipated by the proposal. The remaining 17 require maintainer disposition ([diff](terminal_diff.csv)) |
 
 ## The 25 identity differences
 

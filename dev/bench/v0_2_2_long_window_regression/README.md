@@ -73,7 +73,8 @@ The child also writes terminal_diagnostic.json in the output directory
 `entered` and later stages `unreached`. Before any final refusal, the oracle
 comparison adds a field-level diff against expected.json (also
 terminal_diff.csv), the strategy and config hashes of the four arms, the
-snapshot roots, assertion and parity results, and raw and normalized schemas.
+snapshot roots, assertion and parity results, raw column schemas and a
+recursive schema of the whole compared payload.
 The diagnostic report is evidence only and does not change the pass condition.
 
 Only the accepted Cut 49 transition uses the additional --accept flag on

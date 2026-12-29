@@ -41,7 +41,8 @@ say("(b) T10 price mutation: ", length(mutated), " errors: ", paste(mutated, col
 
 # The fixture's field-level diff, taken from terminal_release.R itself.
 exprs <- parse(file.path(script, "terminal_release.R"), keep.source = FALSE)
-wanted <- c("report_absent", "report_text", "report_diff", "report_shape", "report_identity")
+wanted <- c("report_absent", "report_kind", "report_text", "report_keys", "report_diff", "report_shape",
+            "report_identity")
 fx <- new.env(parent = globalenv())
 for (e in exprs) {
   if (is.call(e) && identical(e[[1L]], as.name("<-")) && is.name(e[[2L]]) && as.character(e[[2L]]) %in% wanted) {

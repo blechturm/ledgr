@@ -367,3 +367,116 @@ G0, pass the G0 tarball as `--tarball`.
   `rebaseline.csv`, `check_terminal_record.R`, `run_release.R`,
   `terminal_build.R`, `tickets.yml` and every product file under `R/`
   and `src/`.
+
+## Close-review patches
+
+[Close review](close_review.md) returned CHANGES_REQUIRED. As directed,
+this section applies findings 4 and 5 exactly as the review specifies.
+Findings 1-3 and 6 passed. The finding 3 evidence patch to the diagnostic
+bundle was not part of this instruction and is not applied here. The pin,
+`expected.json`, `check_terminal()` and LDG-3463 are untouched. Nothing is
+committed. Verification used small serial runs only: no fixture run, no
+`R CMD check`, no second floor witness.
+
+### Finding 4: diagnostic detector (`terminal_release.R`)
+
+- **`report_diff()`** (`:83-116`):
+  - It returns early on `identical()`.
+  - It recurses only when both sides are the same container kind, using
+    `report_kind()` (`:70-75`): absent, null, object, array or the leaf's R
+    type.
+  - When the shared keys of two objects are in a different order, it first
+    emits a row at the object's own path with both ordered key lists
+    (`report_keys()`, `:82`), then walks the children.
+  - Leaf values get a kind prefix when the kinds differ, for example
+    `integer: 14433` against `character: 14433`. Arrays, objects, null and
+    `<absent>` are therefore distinguishable.
+  - Same-type values, such as the identity hashes, keep the old path and
+    text. If two such values still render the same text, both fall back to
+    an exact `deparse(..., control = "digits17")`.
+- **`report_shape()`** (`:119-124`) is recursive. It records the container
+  kind, the ordered keys (objects) or positions (arrays), and each leaf's
+  type and length. The oracle comparison now compares the shapes of
+  `terminal_payload(pin)` and `terminal_payload(saved)` (`:531-539`). The
+  report key `comparison.payload_schema` holds `identical`, the shape
+  differences and the observed shape. It replaces `normalized_schema`.
+- **Stage and rollback.** `report_stage("build_provenance")` now comes
+  immediately before the initial pin hash (`:138-139`), after
+  `terminal_outside()`. In the rollback block (`:309-311`), the decoded
+  trace count is assigned to `diagnostic_rows` and reported as
+  `rollback_rows = list(diagnostics = diagnostic_rows)`, followed by
+  `stopifnot(diagnostic_rows == 0L)`. The three table counts follow as
+  before.
+- The strict `check_terminal(saved, pin)` is unchanged. One README sentence
+  now describes the recursive payload schema. The evidence scripts load
+  the two new helpers, and the smoke test prints the new keys.
+
+**Witness:** `evidence/close_review_detector.R`, output in
+`evidence/close_review_detector.log`. It reprocesses the retained full-run
+record `E:/ledgr-tmp/ws134-diag/out/terminal_release.json` (commit
+`f305e6fc`, sha256 `de114344...898c`) with the patched helpers, which it
+takes verbatim from the worktree file. For contrast it also runs the
+pre-patch helpers from the branch HEAD.
+
+```
+"C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" dev/audit/ws134/evidence/run_env.R dev/audit/ws134/evidence/close_review_detector.log Rscript dev/audit/ws134/evidence/close_review_detector.R <home>/ledgr-wt/ws134 E:/ledgr-tmp/ws134-diag/out/terminal_release.json <home>/ledgr-wt/ws134/dev/audit/ws134/diagnostic/terminal_diff.csv
+```
+
+| Input | Strict checker | Pre-patch diagnostic | Patched diagnostic |
+| --- | --- | --- | --- |
+| Real record against the pin | refuses | 25 rows | 25 rows, identical in path, old and new value to the committed `terminal_diff.csv`; payload shape identical to the pin |
+| F1: field order reversed in the straight and reopened identities | refuses | 0 rows, shape unchanged | 2 rows at `/native_identities/straight` and `/native_identities/reopened`, each with both ordered key lists; payload shape differs; against the pin, 27 rows (the 25 identity rows plus these 2) |
+| F2: first diagnostic count changed from integer to character | refuses | 1 row reading `14433` against `14433`, shape unchanged | 1 row `integer: 14433` against `character: 14433` at `/outputs/diagnostics/decision~1recorded~1decision_recorded`; payload shape differs; against the pin, 26 rows |
+| T10 price 0 to 1 at `outputs.events[[404L]]` | refuses with exactly `Terminal record differs from its oracle` | 1 row | the single row `/outputs/events/404` with `...\|778\|0` against `...\|778\|1`; shape unchanged; against the pin, 26 rows (25 plus this one) |
+
+Result: `DETECTOR_PATCH_OK`, exit 0. The strict checker ran each fault
+against the unfaulted payload.
+
+Reruns with the patched helpers:
+
+- `evidence/positive_control.log`: `POSITIVE_CONTROL_OK`. The output is
+  unchanged: 0 errors on the matching copy, the oracle-mismatch message
+  and the single `/outputs/events/404` row on T10, `--accept` still
+  refuses, and the pin blob is `f2563a8c` before and after.
+- `evidence/smoke_migrated_fixture.log` (scaled data,
+  `E:/ledgr-tmp/ws134/smoke-out-4`): `SMOKE_REACHED_ORACLE_COMPARISON`. It
+  shows `rollback_rows` `{"diagnostics":0,"ledger_events":0,"equity_curve":0,"run_completion":0}`.
+  `comparison.payload_schema` is present; it is not identical here only
+  because the scaled data differs from the pin.
+
+### Finding 5: floor runner (`run_floor_checks.R`)
+
+- `:26-29` normalizes `root` exactly as the review gives, with
+  `mustWork = TRUE` and before the first `setwd()`.
+- `:33` adds `if (dir.exists(tarball)) stop("--tarball= must name a tarball file.")`
+  after `normalizePath()` and before `--out` is created.
+
+Witnesses:
+
+- **Relative root.** `evidence/close_review_floor_root.R` (output in
+  `evidence/close_review_floor_root.log`) is directory-only. It evaluates
+  the `root <-` assignment from HEAD and from the worktree with
+  `--root=ws134` read from `<home>/ledgr-wt`, then repeats the
+  runner's two `setwd(root)` calls. HEAD gives
+  `error: cannot change working directory`. The patched runner gives
+  `root = <home>/ledgr-wt/ws134`, and both directory changes land
+  in the checkout. Result: `FLOOR_ROOT_OK`.
+
+  ```
+  "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" dev/audit/ws134/evidence/run_env.R dev/audit/ws134/evidence/close_review_floor_root.log Rscript dev/audit/ws134/evidence/close_review_floor_root.R <home>/ledgr-wt/ws134 ws134 <home>/ledgr-wt
+  ```
+
+- **Directory as tarball.** The runner with
+  `--tarball=E:/ledgr-tmp/ws134/tmp` exits 1 with
+  `Error: --tarball= must name a tarball file.`, and
+  `E:/ledgr-tmp/ws134/floor-arg-probe` (the `--out`) was not created. No
+  step ran.
+
+  ```
+  "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" --vanilla dev/bench/v0_2_3_install_floor/run_floor_checks.R --lib=E:/ledgr-tmp/ws134/lib --tarball=E:/ledgr-tmp/ws134/tmp --out=E:/ledgr-tmp/ws134/floor-arg-probe
+  ```
+
+The separate floor witness (`E:/ledgr-tmp/ws134-floor/`) runs the clone's
+own copy of the runner at `f305e6fc` and was not touched. It does not
+include these two patches. Its step 2, README step and `FLOOR_CHECKS_OK`
+are still to be recorded when it finishes, as finding 5 notes.

@@ -23,10 +23,14 @@ value_arg <- function(name, default = NULL) {
 }
 file_arg <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]])
 here <- normalizePath(dirname(file_arg), winslash = "/")
-root <- value_arg("root", normalizePath(file.path(here, "..", "..", ".."), winslash = "/"))
+root <- normalizePath(
+  value_arg("root", file.path(here, "..", "..", "..")),
+  winslash = "/", mustWork = TRUE
+)
 lib <- normalizePath(value_arg("lib"), winslash = "/", mustWork = TRUE)
 if (is.null(value_arg("tarball")) || is.null(value_arg("out"))) stop("--tarball= and --out= are required.")
 tarball <- normalizePath(value_arg("tarball"), winslash = "/", mustWork = TRUE)
+if (dir.exists(tarball)) stop("--tarball= must name a tarball file.")
 out <- value_arg("out")
 if (file.exists(out)) stop("Use a fresh output directory: ", out)
 if (!dir.create(out, recursive = TRUE)) stop("Cannot create output directory: ", out)

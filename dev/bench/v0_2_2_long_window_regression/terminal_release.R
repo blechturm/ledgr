@@ -60,37 +60,68 @@ report_stage <- function(name) {
 }
 report_columns <- function(x) lapply(x, function(v) paste(class(v), collapse = "/"))
 report_differs <- function(a, b) as.list(names(a)[!mapply(identical, a, b[names(a)])])
-# A JSON-pointer path ("~" and "/" escaped as in rebaseline.csv) per differing
-# leaf, with 1-based array positions as in R; "<absent>" marks a missing key.
+# A JSON-pointer path ("~" and "/" escaped as in rebaseline.csv) per
+# difference, with 1-based array positions as in R. Kinds are absent, null,
+# object, array or the R type of a leaf. A row at an object's own path gives
+# both ordered key lists when the shared keys are reordered. Leaf values are
+# prefixed with their kinds when the kinds differ, and fall back to exact
+# deparsed values when their text would otherwise read the same.
 report_absent <- structure(list(), class = "report_absent")
+report_kind <- function(x) {
+  if (inherits(x, "report_absent")) return("absent")
+  if (is.null(x)) return("null")
+  if (is.list(x)) return(if (is.null(names(x))) "array" else "object")
+  typeof(x)
+}
 report_text <- function(x) {
   if (inherits(x, "report_absent")) return("<absent>")
   if (is.null(x)) return("null")
   if (is.list(x)) return(as.character(jsonlite::toJSON(x, auto_unbox = TRUE, null = "null", digits = NA)))
   paste(as.character(x), collapse = ",")
 }
+report_keys <- function(x) paste("keys:", jsonlite::toJSON(names(x)))
 report_diff <- function(pin, observed, path = "") {
-  if (is.list(pin) && is.list(observed) && !inherits(pin, "report_absent") &&
-      !inherits(observed, "report_absent")) {
-    named <- !is.null(names(pin)) || !is.null(names(observed))
-    keys <- if (named) union(names(pin), names(observed)) else seq_len(max(length(pin), length(observed)))
+  if (identical(pin, observed)) return(NULL)
+  kind <- c(report_kind(pin), report_kind(observed))
+  if (kind[[1L]] == kind[[2L]] && kind[[1L]] %in% c("object", "array")) {
+    rows <- list()
+    if (kind[[1L]] == "object") {
+      keys <- union(names(pin), names(observed))
+      if (!identical(intersect(names(pin), names(observed)), intersect(names(observed), names(pin)))) {
+        rows <- list(data.frame(path = path, pin = report_keys(pin), observed = report_keys(observed),
+                                stringsAsFactors = FALSE))
+      }
+    } else {
+      keys <- seq_len(max(length(pin), length(observed)))
+    }
     pick <- function(x, k) {
-      present <- if (named) k %in% names(x) else k <= length(x)
+      present <- if (is.character(k)) k %in% names(x) else k <= length(x)
       if (present) x[[k]] else report_absent
     }
-    rows <- lapply(keys, function(k) {
+    children <- lapply(keys, function(k) {
       key <- gsub("/", "~1", gsub("~", "~0", as.character(k), fixed = TRUE), fixed = TRUE)
       report_diff(pick(pin, k), pick(observed, k), paste0(path, "/", key))
     })
-    return(do.call(rbind, rows))
+    return(do.call(rbind, c(rows, children)))
   }
-  if (identical(pin, observed)) return(NULL)
-  data.frame(path = path, pin = report_text(pin), observed = report_text(observed), stringsAsFactors = FALSE)
+  old <- report_text(pin)
+  new <- report_text(observed)
+  if (kind[[1L]] != kind[[2L]]) {
+    old <- paste0(kind[[1L]], ": ", old)
+    new <- paste0(kind[[2L]], ": ", new)
+  } else if (identical(old, new)) {
+    old <- paste0(kind[[1L]], ": ", paste(deparse(pin, control = "digits17"), collapse = ""))
+    new <- paste0(kind[[2L]], ": ", paste(deparse(observed, control = "digits17"), collapse = ""))
+  }
+  data.frame(path = path, pin = old, observed = new, stringsAsFactors = FALSE)
 }
-report_shape <- function(x) lapply(x, function(v) {
-  if (is.list(v) && length(v) && !is.null(names(v))) return(list(kind = "object", keys = as.list(names(v))))
-  list(kind = if (is.list(v)) "array" else class(v)[[1L]], length = length(v))
-})
+# Recursive shape: container kind with ordered keys or positions, leaf types.
+report_shape <- function(x) {
+  kind <- report_kind(x)
+  if (kind == "object") return(list(kind = kind, keys = lapply(x, report_shape)))
+  if (kind == "array") return(list(kind = kind, items = lapply(x, report_shape)))
+  list(kind = kind, length = length(x))
+}
 # Old and observed values at the identity fields the strategy edit moves.
 report_identity <- function(pin, observed) {
   arms <- c("straight", "reopened", "interrupted", "resumed")
@@ -104,8 +135,8 @@ report_identity <- function(pin, observed) {
 }
 source(file.path(script, "terminal_build.R"), local = TRUE)
 terminal_outside(repo, out_dir)
-report_set("pin_blob_start", terminal_git(repo, "hash-object", file.path(script, terminal_pin)))
 report_stage("build_provenance")
+report_set("pin_blob_start", terminal_git(repo, "hash-object", file.path(script, terminal_pin)))
 build <- terminal_verify_build(repo, script, out_dir)
 source(file.path(script, "check_terminal_record.R"), local = TRUE)
 source(file.path(script, "helpers.R"), local = TRUE)
@@ -275,7 +306,9 @@ interrupted_identity <- lwreg_run_native_identity(snapshot, failed)
 report_set("interrupted_identity", interrupted_identity)
 con <- ledgr:::ledgr_snapshot_connection(snapshot)$con
 # Registration creates a valid empty diagnostic trace even after rollback.
-stopifnot(nrow(ledgr:::ledgr_diagnostic_decode(con, retry_id)) == 0L)
+diagnostic_rows <- nrow(ledgr:::ledgr_diagnostic_decode(con, retry_id))
+report_set("rollback_rows", list(diagnostics = diagnostic_rows))
+stopifnot(diagnostic_rows == 0L)
 for (table_name in c("ledger_events", "equity_curve", "run_completion")) {
   count <- DBI::dbGetQuery(con, paste("SELECT COUNT(*) AS n FROM", table_name,
                                       "WHERE run_id = ?"), params = list(retry_id))
@@ -495,13 +528,15 @@ if (accept) {
   differences <- report_diff(terminal_payload(pin), terminal_payload(saved))
   if (is.null(differences)) differences <- data.frame(path = character(), pin = character(), observed = character())
   utils::write.csv(differences, file.path(out_dir, "terminal_diff.csv"), row.names = FALSE)
+  pin_shape <- report_shape(terminal_payload(pin))
+  saved_shape <- report_shape(terminal_payload(saved))
   report_set("comparison", list(
     pin = expected_path, pin_commit_blob = terminal_git(repo, "rev-parse", paste0("HEAD:", terminal_dir, "/", terminal_pin)),
     identity_fields = report_identity(pin$native_identities, saved$native_identities),
     snapshot = list(pin = pin$snapshot, observed = saved$snapshot,
                     arm_roots = lapply(saved$native_identities, `[[`, "snapshot_hash")),
-    normalized_schema = list(identical = identical(report_shape(pin$outputs), report_shape(saved$outputs)),
-                             pin = report_shape(pin$outputs), observed = report_shape(saved$outputs)),
+    payload_schema = list(identical = identical(pin_shape, saved_shape),
+                          differences = report_diff(pin_shape, saved_shape), observed = saved_shape),
     difference_count = nrow(differences), differences = differences
   ))
   failures <- c(failures, check_terminal(saved, pin))
