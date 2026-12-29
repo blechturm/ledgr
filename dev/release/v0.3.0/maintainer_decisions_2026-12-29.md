@@ -554,3 +554,66 @@ through public functions, with 5 earlier, and classified 75 as not ported:
 63 engine-internal, 2 retired, and 10 whose recorded strategies keep a
 mutable environment across pulses, which strategy admission refuses. The
 earlier decision named 164 and 64 from a static count.
+
+### WS132 proof boundary and point-read cost; parity reconciliation (maintainer, 2026-12-29)
+
+Addressed to the release lead and WS3/WS9, after the preliminary WS132
+cost look (point read: first 1.125, later 1.264; first history read 1.052).
+
+**Binding interpretation.** The accepted synthesis
+(`rfc_membership_authority_evidence_correspondence_v0_3_0_synthesis.md`,
+lines 143 to 152) says: "A point verifies the complete prefix at the
+requested header, including a point served from stored decision rows. Keep
+its shortcut for generating holds." The accepted WS132 proposal, section 2,
+confirms it. "The mandatory membership proof therefore stands, including
+for stored-point reads. No relaxation of the proof boundary is authorized."
+Verification stays within the reconstructing statement, independent of
+output filtering, with refusal on empty filtered results where applicable,
+and without relying on an earlier verification or a cache hit as proof.
+
+**Point-read performance.** Investigate, within the existing WS132
+implementation and review scope, whether the implementation removed more
+of the stored-point optimization than necessary: keep the shortcut that
+avoids generating omitted holds when a stored decision already answers the
+request (`R/diagnostic-decoder.R`, lines 776 to 786 at `3d331093`), while
+verifying the complete ordered prefix at the requested header. Establish:
+- which operations account for the additional 0.2 seconds per point read;
+- whether unnecessary axis resolution, hold generation, materialization or
+  other work can be avoided;
+- whether a simpler, cheaper statement satisfies the accepted verification;
+- the measured effect and complexity of any credible alternative.
+
+Keep the corruption, substitution and removal controls, including
+stored-point and empty-filtered reads. Keep it proportionate: "I do not
+want another cache, a second decoder, additional persisted evidence,
+speculative abstractions or substantial architectural complexity
+introduced merely to recover 200 milliseconds." If the current
+implementation is the simplest economical one, report that with evidence.
+
+**History reads and qualification.** Continue the investigation of the
+first-history figure. All eight Cut 43 gates stay binding under the
+registered protocol: no threshold change, methodological relaxation,
+selective retry or removed cell. The shared-machine figures are
+preparation evidence; formal qualification on the joint candidate decides.
+Material regressions stay with the maintainer even where gates pass. He is
+"provisionally comfortable with the projected absolute point-read timings
+if the implementation is economical and the formal gates pass. This is not
+advance acceptance."
+
+**Parity.** Continue the row-level reconciliation of the 50 outstanding
+kinds, with particular attention to: exact-price propagation through
+sizing, fees, cash, positions, realized P&L and equity; the
+`s2_sizing_batch` and `s2_sizing_combo` cases and their transformed
+execution prices; discontinuities at affordability, lot rounding, risk
+limits and rebalancing thresholds; complete sweep vectors where the kept
+first pairs do not establish column maxima; candidate ranking or selection
+consequences; and owners for the structural and diagnostic differences.
+"Small magnitude alone is insufficient grounds for accepting an unexplained
+difference." A genuine economic discrepancy, unexplained decision change or
+evidence-integrity finding is escalated.
+
+**Scope.** Both investigations stay within the existing workstreams. No
+optimization cut, scope expansion, governance change or weakened
+qualification. The consolidated WS132 performance assessment and any
+substantive parity finding return to the maintainer; otherwise the
+implementation, independent review and qualification sequence proceeds.
