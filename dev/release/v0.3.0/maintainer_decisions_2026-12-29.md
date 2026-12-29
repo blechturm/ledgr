@@ -764,3 +764,26 @@ The maintainer's message, verbatim:
 - Broader architecture than a read transaction around the view's reads and
   the one cache condition returns to the maintainer first.
 
+### Allocation and sequencing confirmed; Cut 65 after Cut 64 (maintainer, 2026-12-29, 21:15)
+
+Verbatim:
+
+> Keep the current allocation and sequencing.
+>
+> Defer Cut 65 implementation until Cut 64 integrates, as originally
+> planned. M1 can remain parked until the joint candidate is ready. There
+> is no need to generate additional work simply to maintain utilization.
+>
+> Please flag explicitly when M1 needs manual reactivation for LDG-3449.
+>
+> Continue with the WS132 probe, correction and independent re-check as
+> agreed. Keep parity remediation and campaign preparation progressing
+> alongside it.
+>
+> If the joint candidate becomes available tonight, prioritize the format
+> transition and combined qualification under the existing authorization
+> and machine-queue rules.
+>
+> All governance, qualification requirements and agent responsibilities
+> remain unchanged.
+
