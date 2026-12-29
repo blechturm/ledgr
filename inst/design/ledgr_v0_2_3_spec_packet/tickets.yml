@@ -12409,7 +12409,8 @@ cuts:
   - id: 66
     name: "Present history frames and sweep previews honestly"
     cut: "2026-12-28"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-29 by the maintainer, accepting WS128 (LDG-3452, LDG-3453) after its independent close review with five patches and a focused re-check, its final round (check OK, debug comparison identical) and combined integration qualification q1 (Windows and Linux checks OK). Integrated by fast-forward to f1e4ee8a. Pre-existing stale renders routed to WS12/WS13."
     workstreams: [128]
     accepted: >-
       Maintainer accepted the [WS11b synthesis](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/maintainer_acceptance.md)
@@ -14599,7 +14600,7 @@ workstreams:
   - id: 128
     name: "Honest history-frame and sweep-preview presentation"
     cut: 66
-    status: "pending"
+    status: "complete"
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3453", reason: "One presentation workstream; both tickets share console witnesses."}
   - id: 129
@@ -29864,7 +29865,7 @@ tickets:
   - id: "LDG-3452"
     title: "Fall back to a bounded table and check exact history structure"
     workstream: 128
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -29875,7 +29876,7 @@ tickets:
   - id: "LDG-3453"
     title: "Show varying settings first in bounded sweep and review previews"
     workstream: 128
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []
