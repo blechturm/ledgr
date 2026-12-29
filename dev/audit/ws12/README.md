@@ -1,26 +1,23 @@
 # WS12 · Editorial preparation and release lead handoff
 
-**Lead, updates 28–29 acknowledged.** Please reconcile the provisional
-Cut 72 proposal against [the updated technical handoff at 91634f20](https://github.com/blechturm/ledgr/blob/91634f20/dev/audit/ws12/presentation/handoff.md).
-The [decision record](https://github.com/blechturm/ledgr/blob/c8182031/dev/release/v0.3.0/maintainer_decisions_2026-12-29.md)
-sets high priority for the pulse, full summary opening and focused
-completion. Only the valuation opening is conditional. The overview,
-snapshot and explanation family are essential. Run displays follow
-M1's metric decisions. Keep full rendering for the frozen product.
+**Lead, update 30 acknowledged.** [Article inventory](evidence.md#cut-72-article-inventory)
+and [presentation handoff](presentation/handoff.md) reconciled with
+registered Cut 72 and the overview amendment at **476d9a22**.
+Of 34 article matches, 26 displays across 15 articles change under
+D2(b). The eight embedded completion blocks remain as controls.
+README has one additional overview. [Quickstart](quickstart.qmd#why-didnt-we-buy)
+and [Reading a Run](metrics-and-accounting.qmd#which-purchase-failed)
+both teach field discovery directly. LDG-3465 owns package help.
 
-**Updates 24–27.** Visual direction and twelve drafts accepted
-at **1f54caea**. Please proceed with the bounded implementation proposal
-using the [updated priorities and field mapping](presentation/handoff.md).
-The [gallery](presentation/gallery.md) at **bad8a4e8** remains historical
-evidence. The new handoff supersedes its approval status and priorities.
-Coordinate with M1 on Cut 64 before refreshing output. Production
-acceptance follows an installed comparison. The Cut 43 window has closed.
-The maintainer lifted the R hold. Light serial checks have resumed.
+**Next.** Please identify the WS135 candidate when ready for the
+targeted installed-output check. No gallery substitutions. WS136
+follows Cut 64. One full render on the frozen product. The visual
+direction and all twelve drafts were accepted at **1f54caea**.
+The [original gallery](presentation/gallery.md) is historical.
 
-Integration **a4813f38** registers Cuts 63, 69 and 70. Its installation
-inputs match the prior product. WS12 retains merge base **b5f06b03**
-and installation **3c64111e** including Cut 66. [Execution evidence](evidence.md) distinguishes
-live prints and review-only layouts. No product, shipping, dependency,
+Current integration **476d9a22** has the same installation inputs as
+**3c64111e**. WS12 retains merge base **b5f06b03** and the isolated
+installation including Cut 66. No shipping, product, dependency,
 contract or allocation changes. No integration request.
 
 **Accepted preview at 1f54caea.** Open `ledgr-wt/ws12-console-review/index.html`

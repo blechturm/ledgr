@@ -61,6 +61,62 @@ same result. Converting the four-column selection retained exactly
 those names in order. This checks the guidance for the current reader.
 The proposed console changes still await an installed candidate.
 
+## Cut 72 article inventory
+
+**Committed renders at 476d9a22.** Checked the 28 article Markdown
+files against the calling expressions. The estimate of 34 matches in
+16 articles includes six completion blocks inside full summaries
+and two inside run info (Experiment Store 188 and Reproducibility 159).
+D2(b) leaves those eight sections unchanged. This gives **26 affected
+displays in 15 articles**, plus the README overview at 137. Numbers
+below are Markdown lines at this baseline. Recount after integration.
+
+| Display | Count | Article stems and lines |
+| --- | ---: | --- |
+| WS135 selected explanations | 7 | experiment-store 625, missing-data-and-sessions 454/571/615/642, point-in-time-inputs 346, survivorship-bias 1205 |
+| WS136 overview | 12 | causal-history 53/730, custom-indicators 327, minimum-variance 288, missing-data-and-sessions 401, quickstart 89/191, research-workflow 146, survivorship-bias 935/1128, sweeps 1012, walk-forward 276 |
+| WS136 summary opening | 6 | corporate-action-cash 98, experiment-store 354, metric-contexts-and-conventions 302, strategy-authoring-tools 695, strategy-development 423, sweeps 905 |
+| WS136 focused completion | 1 | missing-data-and-sessions 481 |
+
+The one-row halt example at 642 selects three fields. Keep it a
+selection. No committed full decision, history, snapshot or pulse print
+was found. Do not locate the distribution caveat by line number in
+README.Rmd 171 or Quickstart 125. The [replacement copy](shared-copy.md)
+and [draft tutorial](quickstart.qmd) refer to the evidence itself.
+
+**Accepted drafts.** Counted actual installed-output blocks in the
+1f54caea private preview, excluding the gallery and all substituted
+pages. These replace some existing examples, so do not add these counts
+to the committed inventory.
+
+| Draft | WS135 | WS136 |
+| --- | --- | --- |
+| Quickstart | Refusal and fill | Overview |
+| Reading a Run | Two-row history, four-column selection, two single decisions | Overview, focused completion, summary opening |
+| Portfolio Targets | Existing holding | — |
+| Experiment Store | Three decisions including the isolation check | Focused completion |
+| Indicators | One fill | — |
+| Why a Target Can Differ from a Fill | One unchanged decision | Focused completion |
+| Inspect a Held-Out Result | First held-out fill | Focused completion |
+
+**First use.** On the same installed baseline, ran the Quickstart
+recipe and the Reading a Run filter against that run. The first
+filtered row matched the direct refusal exactly. Checked `names()`
+and `tibble::as_tibble()` on the single row and both filtered rows,
+including after closure. Both retained all 23 fields. The new prose
+in both drafts uses those objects. No executable chunk changed.
+
+**Next evidence.** For WS135 use unmodified draft sources in scratch,
+beginning with Quickstart and Reading a Run. Check both discovery
+routes in rendered prose and the installed help. Print the snapshot
+and inspection pulse separately against the same examples. For WS136
+repeat on integrated Cut 64 semantics. Compare actual returns, period
+basis, withheld evidence, warnings, both corporate-action refusal counts
+when applicable and cash refusals against the records. Keep run info
+and the embedded completion section as controls. Never source the
+gallery renderer or any proposal hook in a candidate build. The full
+production render remains a single frozen pass.
+
 ## Returned values and selected checks
 
 | Source | Chunks | Observations on this installation |

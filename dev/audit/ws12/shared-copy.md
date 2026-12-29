@@ -36,6 +36,20 @@ targets and unaffordable purchases before knitting.
 > [Reading a Run](metrics-and-accounting.qmd), or
 > [open a colleague's copy](experiment-store.qmd#whats-in-the-file).
 
+**After the overview.** Replace the positional wording in README.Rmd
+169–176. The same issue in the current Quickstart is resolved in its
+draft. Retain the link to Cash Distributions.
+
+> This account started entirely in cash. Compare that balance with
+> final equity. A purchase can leave an open
+> position, so the closed-trade count needn't match the number of
+> fills. The example assumes zero trading costs.
+>
+> These prices come without distribution records or a declaration of
+> how the prices were adjusted. Returns may omit dividends or count
+> them twice. See [Cash Distributions](https://blechturm.github.io/ledgr/articles/corporate-action-cash.html)
+> before using real data.
+
 ## Discovery in README and package help
 
 > Start with `?ledgr`. Use `vignette(package = "ledgr")` to list the

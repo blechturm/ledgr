@@ -34,8 +34,9 @@ Keep the links to the existing vignette IDs.
   the instrument's history, omit the decision time when calling
   `ledgr_run_explain()`.”
 
-  For the printer owner, reconcile the current value paragraph with
-  the delivered display. Retain the eight-row history limit, full
+  LDG-3465 owns the help edit. Describe a complete decision, a
+  history, a selection and an empty result separately. A one-row
+  selection still prints the requested fields. Retain the eight-row history limit, full
   outcome counts for longer histories, offline printing, selected
   names and order and the missing-attempt example. Preserve the
   distinction between `no_action` with `no_target_change` and a

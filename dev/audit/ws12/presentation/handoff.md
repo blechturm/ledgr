@@ -1,10 +1,11 @@
 # Accepted console direction and implementation handoff
 
-**Release lead** — The maintainer accepted the visual direction and all
-twelve editorial drafts at [1f54caea](https://github.com/blechturm/ledgr/tree/1f54caea/dev/audit/ws12).
-The visual hold is lifted for your bounded proposal. This handoff supersedes
-the priorities and approval status in the [original gallery](gallery.md).
-Its captures remain the before evidence. No production acceptance yet.
+**Update 30.** [Registered Cut 72](https://github.com/blechturm/ledgr/blob/9b6cd5c2/inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
+and [the overview amendment](https://github.com/blechturm/ledgr/commit/476d9a22)
+govern production. Use the [proposal](https://github.com/blechturm/ledgr/blob/700f15ad/dev/release/v0.3.0/cut72_proposal.md)
+with D1(a) and D2(b). The maintainer accepted the [visual direction](gallery.md)
+and twelve articles at 1f54caea. The gallery records the original comparison.
+Production acceptance awaits installed verification.
 
 Use the [feasibility assessment](https://github.com/blechturm/ledgr/blob/877decd4/dev/release/v0.3.0/presentation_feasibility.md)
 for methods, affected witnesses and read boundaries. The maintainer's
@@ -16,12 +17,16 @@ WS12 owns the subsequent installed comparison and teaching reconciliation.
 
 - **One complete row.** Use the accepted vertical [refusal and purchase](gallery.md#quickstart).
   Instrument and outcome first, meaningful reason, ISO decision in UTC,
-  UTC execution for a fill or attempt for a refusal, then holding before,
-  target and holding after. Use plain ASCII. Keep the two [risk targets](gallery.md#when-a-decision-has-no-ordinary-fill)
+  UTC attempt when recorded, then holding before, target and holding
+  after. The proposal uses exact outcome and reason codes. Its Attempt
+  label also applies to a fill, where the gallery used Execution.
+  Check that the outcome and fill lookup make this clear. Use plain ASCII.
+  Keep the two [risk targets](gallery.md#when-a-decision-has-no-ordinary-fill)
   when different, including 5 reduced to 2.5 and filled. Keep unknowns
   explicit. A final refusal with no opportunity differs from an unchanged
   target. Remove the column count and routine conversion prompt. See
-  [proposed help](../help-proposals.md#proposed-reference-wording) and
+  [proposed help](../help-proposals.md#proposed-reference-wording),
+  [Quickstart](../quickstart.qmd#why-didnt-we-buy) and
   [Reading a Run](../metrics-and-accounting.qmd#which-purchase-failed).
 - **Histories and selections.** Keep first eight rows. Left-align text,
   right-align quantities and separate columns where space permits.
@@ -41,14 +46,16 @@ WS12 owns the subsequent installed comparison and teaching reconciliation.
   fixture. Keep achieved dates and qualify return and drawdown. Distinguish
   an unavailable statistic, a withheld statistic and a failed score.
 
-## Desirable layout within those constraints
+## Layout under the registered decisions
 
-- **History tally.** Prefer filled, unfilled, unchanged in that order
-  with grouped counts. The gallery's DEMO_02 population has 158
-  `filled`, 3 `no_fill` and 1,099 `no_action`. Say *unchanged* only
+- **History tally.** Keep exact codes and grouped counts. The gallery's
+  DEMO_02 population has 158
+  `filled`, 3 `no_fill` and 1,099 `no_action`. In prose, say *unchanged* only
   where the reasons support `no_target_change`. A `no_fill` can include
   a missing opportunity. Do not equate that count with attempts refused.
-  Preserve unfamiliar codes and missing states separately.
+  Preserve unfamiliar codes and missing states separately. History
+  position means the resulting quantity. The existing field `held`
+  carries separate availability evidence.
 - **Overview grouping.** Use Execution, Data and assumptions, and
   Inspect. Keep the clock and refusal count early. Place sizing **after**
   economic-event, valuation and point-in-time headlines, even if it
@@ -56,18 +63,21 @@ WS12 owns the subsequent installed comparison and teaching reconciliation.
   commands executable on one line where they fit. Never repeat the count.
   Keep the completion route immediately after any non-DONE status and
   the stop reason once in the status. Warnings precede metrics.
+  Point-in-time detail may continue on indented lines. When facts are
+  refused, preserve both corporate-action counts, `sealed_refusal_counts`
+  and `refusal_counts`. Neither is an insufficient-cash count.
 - **Summary and completion.** Align the opening vocabulary with the
   overview. The full summary keeps its own maximum of eight nonblank
   lines of up to 80 characters, each contracted item once. Keep the
   point lookup, long ID and warning detail outside that lead. Preserve
-  the existing detail sections. Adopt the [focused completion](gallery.md#does-the-result-cover-the-requested-period)
+  the existing detail sections. The full summary's completion block
+  and run-info output stay verbatim. Adopt the [focused completion](gallery.md#does-the-result-cover-the-requested-period)
   comparison of requested and achieved dates and separate last fully
   valued and executed times. Retain status, performance basis, refusal
   evidence, affected IDs, exposure and basis even when unknown.
 - **Pulse.** Use the accepted UTC headline, universe, Instruments,
   Feature count, State and aligned balances. Remove Daxis and the
-  singular/plural problem. A local valuation opening adjustment is
-  optional if all evidence remains visible.
+  singular/plural problem. Valuation opening changes are outside the cut.
 
 ## Deferred or unchanged
 
@@ -130,7 +140,7 @@ remains to be verified on the installed candidate.
    and [availability](../../../../inst/design/contracts.md#contract-availability-disclosure)
    rules. The lead should reconcile WS119's old header, count and status
    expectations explicitly and keep its first-screen coverage.
-2. On the agreed installation and after the R hold, compare actual output
+2. On the agreed candidate installation, compare actual output
    with the accepted examples, including 48/80/120, offline, selection,
    intraday, incomplete and frozen cases. Reuse the lead's read-boundary,
    value and offline witnesses. Preserve invisible returns and diagnostics.
