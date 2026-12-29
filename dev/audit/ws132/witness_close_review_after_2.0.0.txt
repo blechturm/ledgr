@@ -1,0 +1,4 @@
+code at 7a2f7006; duckdb 2.0.0
+a stored row before the proof row is refused under a reused validation proof: expectations 6, passed 6, failed 0, errors 0
+a reused validation proof stands for no held-suffix count, missing header or bar-native header cells: expectations 11, passed 11, failed 0, errors 0
+declared projection proves its published axis flags and held suffix: expectations 32, passed 32, failed 0, errors 0

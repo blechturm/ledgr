@@ -10,6 +10,38 @@ Authority: LDG-3458 as registered, the approved
 [WS132 proposal](https://github.com/blechturm/ledgr/blob/4edf5de87/dev/audit/ws3_ws9/cut64_ws132.md)
 with W1 to W11, and MA2 to MA4 of the accepted membership synthesis.
 
+## Close review (2026-12-29, on the joint candidate)
+
+The independent Type 1 close review at `7bdc7dc8` is PASS_AFTER_PATCHES
+([close_review.md](close_review.md), verbatim). The maintainer authorized
+its patches, finding 3's product correction included, before the Cut 43
+gate window (decisions record, "WS132 close review: finding 3 taken before
+the gate window"). Applied on `candidate/v0.3.0-cut64`:
+
+| Finding | What changed |
+| --- | --- |
+| 1. Three contracted refusals had no witness that fails when the check is removed | Test only: the review's case "a reused validation proof stands for no held-suffix count, missing header or bar-native header cells", as given. With it, round 3's advisory A1: the projection witness gains the faults `count` (the member count changed with the axis kept) and `held_names` (only the names of the held flags changed), at every pulse and at the third pulse alone |
+| 2. NEWS and the contract said a little more than the code does | Text only, the review's wording: the store gate, the run's source binding and the snapshot's seal check come before the one committed state (A2); the store condition (A4); the run store's snapshot and a separately attached snapshot file (A3); the fold-evidence sentence names reads that generate holds; a change the token cannot see is spelled out. `ledgr_prove_source()` is not moved |
+| 3. The read's refusal assumed that no stored row sorts before its proof row | Product, as the review gives it (`R/diagnostic-decoder.R`, the check after the decode statement): a first row with a sequence at or below zero is examined; a negative one refuses as corrupt coverage, the proof row refuses with the decision-axis condition. One condition changed, two lines added |
+| 6. Text | This file names the amended recovery test (A5); the validator's header comment lists the digest comparison; the help text of `ledgr_diagnostic_corrupt` names the held-nonmember count, the lost close and the missing header beside the member list |
+| 4, 5, 7 | Not taken; no change was asked |
+
+**The witness the maintainer required for finding 3:** "a stored row before
+the proof row is refused under a reused validation proof". The validation
+proof is reused (the store-file probe made blind, as elsewhere in the
+suite); on a second connection one header's digest is set to the
+empty-list digest, and the read refuses with the decision-axis condition;
+then one stored row is added at sequence -1, and the read must still
+refuse. Recorded with [witness_close_review.R](witness_close_review.R):
+without the correction (`3d9024dd`) 1 of its 6 expectations fails, the read
+returning rows; with it all 6 pass, on DuckDB 2.0.1 and 2.0.0
+([before 2.0.1](witness_close_review_before_2.0.1.txt),
+[before 2.0.0](witness_close_review_before_2.0.0.txt),
+[after 2.0.1](witness_close_review_after_2.0.1.txt),
+[after 2.0.0](witness_close_review_after_2.0.0.txt)). The two test-only
+cases pass on both sides, as the review says: the checks existed and only
+their witnesses were missing.
+
 ## Review round 2 (2026-12-29)
 
 The re-check at `b40a3160` is CHANGES_REQUIRED (the section "Round 2
@@ -158,7 +190,10 @@ cases of `tests/testthat/test-persistence-fold-evidence.R`, recorded with
 | S5. Use, never store, inside the transaction | `!own` on the store branch | C3's case: after the read that validated cold inside, the next read validates again |
 
 **Witnesses of this workstream rewritten to the single-snapshot behaviour**
-(none existed on the baseline `078a685e`; no baseline test was changed):
+(none existed on the baseline `078a685e`; no baseline test was changed in
+round 2; the workstream's one baseline amendment is the recovery test,
+`tests/testthat/test-state-reconstruction.R`, under the maintainer's
+disposition recorded below):
 
 | Witness | Asserted before | Asserts now |
 | --- | --- | --- |
