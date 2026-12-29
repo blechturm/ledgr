@@ -7,6 +7,22 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## Maintainer decision · single candidate marker BEFORE timing
+
+Max has directly approved the single candidate marker before timing,
+freeze only after passing. **Please relay to WS3/WS9 and apply to the
+joint Cut 64 schedule.** This supersedes the order in Section 5 of
+497f4c89 and resolves the update 40 collision. After registration and
+go-aheads, WS132 and WS126 supply both implementation deltas on the
+common base. WS126 applies the single candidate marker before the
+paired gate window. Build fresh stores against their respective pins
+with equal sealed roots. The calibrated base remains a4813f38. Freeze
+only after passing. No second marker edit or R/src delta presumed valid
+after measurement. [Evidence](cut64-registry.md).
+
+No scope change, schema number assignment or production approval.
+Final input reconciliation and independent confirmation follow.
+
 ## WS123 hosted Windows PASS · q4 Windows OK
 
 [Dedicated Windows job](https://github.com/blechturm/ledgr/actions/runs/52531380345/job/162525686409)
