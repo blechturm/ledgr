@@ -76,6 +76,10 @@
 
 ## Inspecting recorded decisions
 
+- Single-decision explanations show both the strategy target and the post-risk
+  target when they differ. Histories and column selections keep their fields at
+  narrow widths.
+- Snapshot and pulse prints show readable UTC bounds and instants.
 - Transformed history frames print a bounded table when invalid, and history helpers raise `ledgr_invalid_history_result`.
 - `ledgr_run_promotion_context()` signals `ledgr_run_not_found` for unknown, foreign-snapshot and orphaned IDs.
 
@@ -149,8 +153,9 @@
   evidence alone. The completion value names the first cash refusal and,
   when completion evidence is missing, reports the run's recorded status.
 - The explanation, promotion context, sweep review, walk-forward and
-  walk-forward grid prints show the outcome and its reason first and stay
-  within 80 columns. A long explanation starts with a tally of outcomes. A
+  walk-forward grid prints show the outcome and its reason first, and
+  explanation histories wrap long reason combinations to the display width.
+  A long explanation starts with a tally of outcomes. A
   promotion context prints about a dozen lines; `unclass(x)` shows the full
   record. The walk-forward print gives status, criterion, counts and health
   warnings before one line per fold. Values are unchanged.

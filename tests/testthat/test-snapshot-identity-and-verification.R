@@ -545,6 +545,41 @@ test_that("cold verification refuses a fact clock mutation before the scoring wi
   expect_error(ledgr::ledgr_run(exp), class = "LEDGR_SNAPSHOT_CORRUPTED")
 })
 
+test_that("snapshot prints use typed UTC bounds and keep identity, proof and connection state", {
+  id <- "snapshot-0123456789-abcdefghij-ABCDEFGHI"
+  bars <- constant_bars(list(AAA = c(10, 11, 12)))
+  for (intraday in c(FALSE, TRUE)) {
+    if (intraday) bars$ts_utc <- bars$ts_utc + c(14 * 3600 + 30 * 60 + 5, 21 * 3600, 21 * 3600 + 5)
+    snapshot <- ledgr::ledgr_snapshot_from_df(bars, snapshot_id = id, db_path = tempfile(fileext = ".duckdb"))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    opened <- ledgr::ledgr_snapshot_open(snapshot$db_path, id, verify = TRUE)
+    on.exit(ledgr::ledgr_snapshot_close(opened), add = TRUE)
+    metadata <- opened$metadata
+    con <- ledgr:::get_connection(opened)
+    for (width in c(48L, 80L, 120L)) {
+      withr::local_options(width = width)
+      printed <- capture.output(returned <- withVisible(print(opened)))
+      expect_false(returned$visible)
+      expect_s3_class(returned$value, "ledgr_snapshot")
+      expect_identical(returned$value, opened)
+      expect_identical(returned$value$metadata, metadata)
+      expect_true(DBI::dbIsValid(con))
+      expect_true(all(nchar(printed, type = "width") <= width))
+      end <- grep("[|] Snapshot$", printed)[1L]
+      expect_identical(paste0(sub(" ?[|] Snapshot$", "", printed[seq_len(end)]), collapse = ""), id)
+      expect_match(paste(trimws(printed), collapse = " "), if (intraday)
+        "2020-01-01 14:30:05 to 2020-01-03 21:00:05 UTC" else "2020-01-01 to 2020-01-03 UTC", fixed = TRUE)
+      expect_false(any(grepl("\\b[0-9]{10}\\b", grep(" to ", printed, value = TRUE))))
+      expect_match(paste(trimws(printed), collapse = " "), "\\(verified in this process\\)")
+      expect_match(grep("Connection", printed, value = TRUE), "Open$")
+    }
+    ledgr::ledgr_snapshot_close(opened)
+    closed <- capture.output(print(opened))
+    expect_match(grep("Connection", closed, value = TRUE), "Closed .*opens on demand")
+    expect_false(DBI::dbIsValid(con))
+  }
+})
+
 test_that("an explicit verification recomputes the root even for a verified handle", {
   path <- tempfile(fileext = ".duckdb")
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 11, 12))), db_path = path, snapshot_id = "recheck")

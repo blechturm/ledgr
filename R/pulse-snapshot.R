@@ -275,15 +275,24 @@ ledgr_pulse_inspection_noop <- function(ctx, params) ctx$flat()
 #' ledgr_snapshot_close(snapshot)
 #' @export
 print.ledgr_pulse_context <- function(x, ...) {
-  cat("ledgr Pulse Snapshot\n")
-  cat("Timestamp: ", x$ts_utc, "\n", sep = "")
-  cat("Universe:  ", paste(x$universe, collapse = ", "), "\n", sep = "")
-  cat("Cash:      ", format(x$cash, scientific = FALSE, trim = TRUE), "\n", sep = "")
-  cat("Equity:    ", format(x$equity, scientific = FALSE, trim = TRUE), "\n", sep = "")
-  cat("Positions: ", sum(as.numeric(x$position) != 0), " nonzero\n", sep = "")
-  cat("State:     ", if (length(x$state) == 0L) "none" else "declared", "\n", sep = "")
-  cat("Daxis:     ", length(x$universe), " instruments\n", sep = "")
-  cat("Features:  ", length(ledgr_pulse_context_feature_columns(x$.pulse_lookup)), " columns\n", sep = "")
+  width <- ledgr_display_width()
+  entry <- function(label, value) ledgr_display_entry(label, value, width, label_width = 17L)
+  instant <- as.POSIXct(x$ts_utc, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  universe <- paste(x$universe, collapse = ", ")
+  instruments <- length(x$universe)
+  features <- length(ledgr_pulse_context_feature_columns(x$.pulse_lookup))
+  cat(c(paste("Pulse |", ledgr_display_time(instant, seconds = TRUE), "UTC"),
+        if (any(ledgr_text_width(x$universe) >= width)) {
+          c("  Universe:", unlist(lapply(paste0(x$universe, ifelse(seq_len(instruments) < instruments, ",", "")),
+                                          ledgr_wrap_identifier, width = width), use.names = FALSE))
+        } else entry("Universe:", if (instruments) universe else "none"),
+        entry("Instruments:", ledgr_display_quantity(instruments)),
+        entry("Features:", paste(ledgr_display_quantity(features), if (features == 1L) "feature" else "features")),
+        entry("State:", if (length(x$state)) "declared" else "none"),
+        "",
+        entry("Cash:", ledgr_display_quantity(x$cash)),
+        entry("Equity:", ledgr_display_quantity(x$equity)),
+        entry("Nonzero holdings:", ledgr_display_quantity(sum(as.numeric(x$position) != 0)))), sep = "\n")
   invisible(x)
 }
 

@@ -47,11 +47,12 @@ attempts at \code{t} use \code{at <- why$execution_ts_utc} then
 \code{why[!is.na(at) & at == t, ]}. Fills also have a recording pulse.
 Feature evidence is a record. Its source is \code{"recorded"}, \code{"configured"}
 for the configured fallback, or \code{"absent"}. Configuration cannot establish
-actual use. Printing reads nothing from the file. It shows at most eight
-rows with the outcome and reason first and the decision and attempt times
-labelled, after a tally of outcomes when there are more rows. A selection
-of columns prints every selected column, list columns as compact record
-text.
+actual use. Printing works offline and shows exact recorded codes. A full
+single decision prints as a record. Histories preview eight decisions and
+tally outcomes when further rows exist. Selections preview eight rows with
+their own column names and order, with list columns as compact text. Empty
+values report that they contain no decisions. Use \code{tibble::as_tibble(x)}
+for all row values and \code{names(x)} for the field names.
 }
 \description{
 Joins the durable decision trace, execution diagnostics, completion evidence,
