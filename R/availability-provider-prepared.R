@@ -44,9 +44,7 @@ ledgr_membership_advance_prepared_header <- function(state,
   selected <- selected[keep]
   selected_rows <- selected_rows[keep]
   state$member_header[selected] <- header
-  state$member_fact[selected] <- as.character(
-    set_index$rows$fact_id[selected_rows]
-  )
+  state$member_row[selected] <- selected_rows
   state$member_knowledge[selected] <- header_knowledge[[header]]
   invisible(NULL)
 }
@@ -56,7 +54,7 @@ ledgr_availability_prepared_membership_plan <- function(data, universe_id, key) 
   headers <- headers[as.character(headers$universe_id) == universe_id, , drop = FALSE]
   rows <- data$membership
   rows <- rows[as.character(rows$universe_id) == universe_id, , drop = FALSE]
-  headers <- headers[order(headers$effective_from, headers$knowledge_time, headers$set_id), , drop = FALSE]
+  headers <- headers[order(headers$effective_from, headers$knowledge_time, headers$set_id, method = "radix"), , drop = FALSE]
   n_headers <- nrow(headers)
   h_effective <- ledgr_availability_prepared_seconds(headers$effective_from)
   h_knowledge <- ledgr_availability_prepared_seconds(headers$knowledge_time)
@@ -72,7 +70,7 @@ ledgr_availability_prepared_membership_plan <- function(data, universe_id, key) 
   elig_times <- h_from[elig_order]
 
   interval <- rows[is.na(rows$set_id), , drop = FALSE]
-  interval <- interval[order(interval$effective_from, interval$knowledge_time, interval$fact_id), , drop = FALSE]
+  interval <- interval[order(interval$effective_from, interval$knowledge_time, interval$fact_id, method = "radix"), , drop = FALSE]
   iv_effective <- ledgr_availability_prepared_seconds(interval$effective_from)
   iv_knowledge <- ledgr_availability_prepared_seconds(interval$knowledge_time)
   iv_start <- pmax(iv_effective, iv_knowledge)
@@ -95,6 +93,7 @@ ledgr_availability_prepared_membership_plan <- function(data, universe_id, key) 
     headers = headers,
     header_from = h_from,
     header_complete = h_complete,
+    header_effective = h_effective,
     header_knowledge = h_knowledge,
     set_index = set_index,
     eligibility_order = elig_order,
@@ -114,6 +113,7 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
   key <- plan$key
   headers <- plan$headers
   h_complete <- plan$header_complete
+  h_effective <- plan$header_effective
   h_knowledge <- plan$header_knowledge
   set_index <- plan$set_index
   elig_order <- plan$eligibility_order
@@ -133,7 +133,7 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
   header_state <- new.env(parent = emptyenv())
   header_state$latest_complete <- 0L
   header_state$member_header <- integer(n_key)
-  header_state$member_fact <- rep("", n_key)
+  header_state$member_row <- integer(n_key)
   header_state$member_knowledge <- rep(-Inf, n_key)
 
   # Header-derived planes change only when a header becomes eligible or the
@@ -143,11 +143,61 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
   cached_member <- logical(n_key)
   cached_detail <- NULL
 
+  # Attribution cites by clock group: the declarations that share both clocks.
+  # A run asks for positions and members only, so the two indexes below are
+  # built on the first detail request that needs them, from the numeric
+  # clocks, and hold integers only.
+  #
+  # Headers are in clock order, so a clock group is a run of headers: each
+  # header's group and each group's first and last header.
+  groups <- NULL
+  clock_groups <- function() {
+    if (is.null(groups)) {
+      same <- h_effective[-1L] == h_effective[-n_headers] & h_knowledge[-1L] == h_knowledge[-n_headers]
+      starts <- c(TRUE, !(same %in% TRUE))
+      first <- which(starts)
+      groups <<- list(of_header = cumsum(starts), first = first, last = c(first[-1L] - 1L, n_headers))
+    }
+    groups
+  }
+  # The set rows by cell, where a cell is one clock group and one instrument.
+  cells <- NULL
+  group_cells <- function() {
+    if (is.null(cells)) {
+      position <- match(as.character(set_index$rows$instrument_id), key)
+      header <- integer(length(position))
+      header[unlist(set_index$by_header, use.names = FALSE)] <-
+        rep(seq_len(n_headers), lengths(set_index$by_header))
+      pair <- clock_groups()$of_header[header] * (n_key + 1) + position
+      by <- order(pair, na.last = NA)
+      first <- which(c(TRUE, pair[by][-1L] != pair[by][-length(by)]))
+      size <- diff(c(first, length(by) + 1L))
+      of_row <- integer(length(position))
+      of_row[by] <- rep(seq_along(first), size)
+      cells <<- list(of_row = of_row, rows = by, header = header, start = first, size = size)
+    }
+    cells
+  }
+  # The evidence text of the members whose winning set rows are `rows`: each
+  # cites its cell, collapsed here, where the citations become text.
+  member_citations <- function(rows) {
+    cell <- group_cells()
+    wanted <- cell$of_row[rows]
+    size <- cell$size[wanted]
+    cited <- cell$rows[sequence(size, cell$start[wanted])]
+    citations <- ledgr_membership_citations(
+      rep(seq_along(wanted), size),
+      headers$set_id[cell$header[cited]],
+      set_index$rows$fact_id[cited]
+    )
+    vapply(split(citations$id, citations$cell), paste, character(1), collapse = "|", USE.NAMES = FALSE)
+  }
+
   reset_headers <- function() {
     eligible_count <<- 0L
     header_state$latest_complete <- 0L
     header_state$member_header[] <- 0L
-    header_state$member_fact[] <- ""
+    header_state$member_row[] <- 0L
     header_state$member_knowledge[] <- -Inf
     cached_known[] <<- FALSE
     cached_member[] <<- FALSE
@@ -184,7 +234,6 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
   header_detail <- function() {
     if (!is.null(cached_detail)) return(cached_detail)
     latest_complete <- header_state$latest_complete
-    member_header <- header_state$member_header
     known <- cached_known
     member <- cached_member
     reason <- rep("", n_key)
@@ -193,15 +242,20 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
     winner <- rep("", n_key)
     selected_knowledge <- rep(-Inf, n_key)
     if (latest_complete > 0L) {
+      # An omission cites every complete declaration of the latest complete
+      # clock group: only that group's span of headers is read, and headers
+      # are in byte order within it.
       omitted <- known & !member
-      winner[omitted] <- paste0("set:", headers$set_id[[latest_complete]])
+      if (any(omitted)) {
+        group <- clock_groups()
+        winning <- group$of_header[[latest_complete]]
+        span <- group$first[[winning]]:group$last[[winning]]
+        winner[omitted] <- paste0("set:", headers$set_id[span[h_complete[span]]], collapse = "|")
+      }
       selected_knowledge[omitted] <- h_knowledge[[latest_complete]]
     }
     if (any(member)) {
-      winner[member] <- paste0(
-        "set:", headers$set_id[member_header[member]],
-        "|fact:", header_state$member_fact[member]
-      )
+      winner[member] <- member_citations(header_state$member_row[member])
       selected_knowledge[member] <- header_state$member_knowledge[member]
     }
     cached_detail <<- list(

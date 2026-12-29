@@ -375,6 +375,10 @@ ledgr_snapshot_validate_availability_for_seal <- function(con, snapshot_id) {
     )
     ledgr_fact_validate_membership_conflicts(membership)
   }
+  # The stored set declarations pass the same tie rule as constructed facts,
+  # so rows appended below the constructors cannot seal an ambiguous universe.
+  # It runs on set rows the sweep above has found valid and unique.
+  ledgr_fact_validate_membership_ties(membership_sets, data$snapshot_membership)
 
   status_rows <- data$snapshot_trading_status
   if (nrow(status_rows) > 0L) {
