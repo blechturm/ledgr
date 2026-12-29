@@ -480,8 +480,9 @@ ledgr_sweep_impl <- function(exp,
 #' Selects a single row from a sweep result table and packages its params, seed,
 #' and provenance for promotion or inspection.
 #'
-#' @param results A `ledgr_sweep_results` object, a data frame of sweep rows
-#'   or a `ledgr_walk_forward_results` object. Each sweep row must retain
+#' @param results A `ledgr_sweep_results` object, a data frame of sweep rows,
+#'   a [ledgr_sweep_review()] or a `ledgr_walk_forward_results` object.
+#'   Each sweep row supplied for selection must retain
 #'   `candidate_id`, `params`, `execution_seed`, `provenance`, `status`, the full
 #'   typed completion block from `completion_evidence_available` through
 #'   `assumed_terminal_outcomes`, and both `error_class` and `error_msg`.
@@ -490,10 +491,12 @@ ledgr_sweep_impl <- function(exp,
 #'   record. An unknown original `candidate_row` stays absent. For walk-forward
 #'   results, `candidate_row` is the tested fold number.
 #' @param which Candidate selector. A character scalar selects by
-#'   `candidate_id`; an integer-like scalar selects by row position.
+#'   `candidate_id` matching exactly once. An integer-like scalar selects by
+#'   row position. A review requires an explicit choice even for a single row.
+#'   Both selectors apply to its full ranked table.
 #' @param allow_failed Set to `TRUE` to inspect a recorded `FAILED` sweep row
 #'   for diagnosis only. It cannot be promoted. An `INCOMPLETE` row cannot
-#'   be extracted.
+#'   be extracted. Reviews do not accept this argument.
 #' @param ... Method-specific arguments.
 #' @param fold_seq For walk-forward results, integer fold sequence to extract,
 #'   or `"latest"`.
@@ -505,11 +508,13 @@ ledgr_sweep_impl <- function(exp,
 #'   differ.
 #' @return A `ledgr_sweep_candidate` object.
 #' @details Subset or reorder full result rows before choosing. For example,
-#' `ledgr_candidate(review$ranked, 1L)` selects the first row of the full
-#' ranking from [ledgr_sweep_review()]. Keep a thin display alongside that
-#' table. To choose by ID, pass the ID to `ledgr_candidate()` on the intended
-#' ordered table. Its rows and order become the candidate's `selection_view`
-#' and determine the selection recorded by [ledgr_promote()].
+#' `ledgr_candidate(review, 1L)` makes the same choice as
+#' `ledgr_candidate(review$ranked, 1L)`. The full ranking becomes the
+#' candidate's `selection_view`, independent of the display limit. The
+#' original sweep can place the same ID at another position or include
+#' other alternatives, changing the audit recorded by [ledgr_promote()].
+#' Rebuild a stale review from the intended population. Keep `top` and
+#' `issues` for inspection. Diagnose failed rows on the original sweep.
 #'
 #' Every supplied row must carry consistent terminal evidence, including
 #' alternatives. A promotion-ready choice requires an error-free `DONE`
@@ -541,6 +546,29 @@ ledgr_candidate.default <- function(results, which = 1L, allow_failed = FALSE, .
   ))
 }
 
+#' @rdname ledgr_candidate
+#' @export
+ledgr_candidate.ledgr_sweep_review <- function(results, which, ...) {
+  ledgr_rng_force_args()
+  if (missing(which) || ...length() > 0L || length(which) != 1L ||
+      !(is.vector(which, "character") && !is.na(which) && nzchar(which) ||
+        (is.vector(which, "integer") || is.vector(which, "double")) &&
+          is.finite(which) && which == trunc(which))) {
+    rlang::abort("Supply only an explicit ranked position or candidate ID in `which`.",
+                 class = "ledgr_invalid_args")
+  }
+  ledgr_rng_preserve_caller({
+    fields <- c("ranked", "top", "issues", "counts", "rank_by", "n")
+    if (!is.list(results) || !is.null(dim(results)) || anyDuplicated(names(results)) ||
+        !setequal(names(results), fields) || !is.data.frame(results$ranked)) ledgr_selection_invalid()
+    ranked <- results$ranked
+    if (!nrow(ranked) || (is.numeric(which) && (which < 1L || which > nrow(ranked)))) {
+      rlang::abort("No candidate at that ranked position.", class = "ledgr_sweep_candidate_not_found")
+    }
+    ledgr_candidate_from_table(ranked, which, allow_failed = FALSE, review = results)
+  })
+}
+
 ledgr_candidate_default_impl <- function(results, which, allow_failed, ...) {
   dots <- list(...)
   if (length(dots) > 0L) {
@@ -549,8 +577,13 @@ ledgr_candidate_default_impl <- function(results, which, allow_failed, ...) {
   if (!is.logical(allow_failed) || length(allow_failed) != 1L || is.na(allow_failed)) {
     rlang::abort("`allow_failed` must be TRUE or FALSE.", class = "ledgr_invalid_args")
   }
-  is_sweep_results <- inherits(results, "ledgr_sweep_results")
+  ledgr_candidate_from_table(results, which, allow_failed)
+}
+
+ledgr_candidate_from_table <- function(results, which, allow_failed, review = NULL) {
   eligible <- ledgr_selection_evidence(results)
+  if (!is.null(review)) ledgr_check_review_selection(review, eligible)
+  is_sweep_results <- inherits(results, "ledgr_sweep_results")
   view <- tibble::as_tibble(results)
   # A selection can outlive its parent. Carry only compact evidence.
   attr(view, "strategy_source") <- NULL

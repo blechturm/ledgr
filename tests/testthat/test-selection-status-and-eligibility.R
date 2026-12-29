@@ -74,6 +74,7 @@ test_that("mixed status candidates disclose counts and flags while only DONE rem
   expect_identical(review$counts[c("attempted", "done", "incomplete", "failed", "frozen_done", "assumed_done")],
     list(attempted = 4L, done = 2L, incomplete = 1L, failed = 1L, frozen_done = 1L, assumed_done = 1L))
   expect_identical(review$ranked$candidate_id, c("clean", "frozen"))
+  expect_identical(ledgr::ledgr_candidate(review, "frozen"), ledgr::ledgr_candidate(review$ranked, 2L))
   # Valuation flags travel beside the ranking.
   expect_identical(review$ranked$valuation_state, c("current", "frozen"))
   expect_identical(review$ranked$frozen_instrument_sessions, c(0L, 1L))
@@ -142,6 +143,7 @@ test_that("review and sweep prints show each issue's status and cause at 80 colu
   expect_identical(names(review$issues), c("strategy_params", "feature_params", "candidate_id", "candidate_row",
     "status", evaluation_fields, "error_class", "error_msg", "warnings"))
   expect_identical(review$issues$candidate_id, c("stopped", "failed", "warned"))
+  expect_identical(ledgr::ledgr_candidate(review, "warned"), ledgr::ledgr_candidate(review$ranked, 2L))
   expect_identical(review$issues$strategy_params, c("mode=\"stop\"", "mode=\"fail\"", "mode=\"warn\""))
   expect_identical(review$issues$stop_reason, c("terminal_settlement_unsupported", NA, NA))
   expect_identical(review$issues$error_class[2:3], c("ledgr_strategy_error", NA))

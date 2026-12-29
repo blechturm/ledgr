@@ -1099,6 +1099,12 @@ Accepted change pending:
   own evidence. Keep both seed rules, the parameter pair and provenance on
   every member. Omit feature parameters only with proof of emptiness.
   No claim authenticates a consistently fabricated detached record.
+- `ledgr_candidate(review, which)` requires an explicit positive whole
+  position in the full ranking or one nonempty ID matching exactly once
+  there, even for one row. A repeated ID still permits a positional choice.
+  Refuse an empty ranking, missing, malformed or ambiguous choices, issue-only
+  IDs and extra arguments including `allow_failed`. The ordinary table
+  default and its diagnostic route stay unchanged.
 - `execution_seed` is the actual fold seed used by the candidate. It is
   `NA_integer_` for unseeded candidates and maps to `seed = NULL` when
   promoted. A non-`NA` value must be passed to `ledgr_run(seed = ...)` during
@@ -1206,6 +1212,12 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   panel requests. Only error-free DONE rows with complete performance enter
   that population. Preserve warnings and issue disclosure. A standalone
   return matrix proves only its own observations.
+- Every member of a review ranking must qualify as DONE at extraction,
+  including alternatives beyond the preview. Require coherent counts,
+  unique components, consecutive integer ranks and a positive display
+  limit. Count a warned DONE member once per ranked occurrence even
+  when also shown in issues. It remains selectable. A choice can have
+  an undefined score. Its position alone establishes no optimum.
 - A frozen or assumed-terminal `DONE` candidate or run stays eligible for
   ranking, filtering, extraction and promotion under its declared model; its
   valuation flags travel beside ranking output in review and comparison.
@@ -4145,7 +4157,14 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   `ledgr_sweep_results` view with applicable source and risk lineage, including
   `risk_chain_hash` and `risk_plan`. Compatible plain input must not gain
   invented lineage. `review$top` is a lineage-free presentation table, not a
-  promotion-ready candidate surface.
+  promotion-ready candidate surface. Direct review extraction preserves the
+  exact candidate and [promotion audit](#contract-promotion-commit) of
+  extraction from `review$ranked`, including order, position and any
+  original row and lineage. Never rerun or parse `rank_by`. Require
+  `top` to cover the first `min(n, nrow(ranked))` rows in order and
+  agree on shared native fields, including flags and scores. Settings
+  text supplies no selection evidence. Rebuild stale reviews from the
+  intended population.
 - Sweep-result restoration preserves `risk_chain_hash` and `risk_plan`
   when present and preserves their absence on compatible plain input as `NULL`
   rather than

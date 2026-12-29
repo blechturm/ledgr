@@ -120,6 +120,23 @@ test_that("every supplied evaluation must carry coherent terminal evidence befor
   invalid <- "ledgr_invalid_sweep_candidate_input"
   thin <- view[c("candidate_id", "params", "execution_seed", "provenance", "sharpe_ratio")]
   expect_error(choose(thin, 2L), class = invalid)
+  # Valid failed and incomplete alternatives belong only in the ordinary view.
+  review <- ledgr::ledgr_sweep_review(sweep, candidate_row, n = 1L)
+  expect_identical(ledgr::ledgr_candidate(review, 1L)$status, "DONE")
+  for (i in 2:3) {
+    expect_error(ledgr::ledgr_candidate(review, sweep$candidate_id[i]),
+                 class = "ledgr_sweep_candidate_not_found")
+    mixed <- sweep[c(1L, i), ]
+    expect_identical(ledgr::ledgr_candidate(mixed, 1L)$status, "DONE")
+    stale <- review
+    mixed$rank <- 1:2
+    stale$ranked <- mixed
+    stale$counts$done <- 2L
+    stale$counts$attempted <- 4L
+    expect_error(ledgr::ledgr_candidate(stale, 1L), class = invalid)
+  }
+  empty <- ledgr::ledgr_sweep_review(sweep[2:3, ], candidate_row)
+  expect_error(ledgr::ledgr_candidate(empty, 1L), class = "ledgr_sweep_candidate_not_found")
   labels <- data.frame(candidate_id = view$candidate_id, note = "checked")
   view$note <- "original"
   joined <- merge(view, labels, by = "candidate_id", sort = FALSE)
@@ -163,6 +180,103 @@ test_that("every supplied evaluation must carry coherent terminal evidence befor
     damaged <- view
     damaged$affected_instrument_ids <- ids
     expect_error(choose(damaged), class = invalid)
+  }
+})
+
+test_that("reviews require an explicit choice and check the ranking, issues and preview", {
+  s <- availability_snapshot(list(A = 10:15))
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) c(A = params$x),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  sw <- ledgr::ledgr_sweep(exp, data.frame(x = 0:2))
+  sw$warnings[[1L]] <- list("benchmark")
+  sw$key <- c("a", NA_character_, "b")
+  review <- ledgr::ledgr_sweep_review(sw, key, n = 2L)
+  expect_identical(review$ranked$candidate_row, c(1L, 3L, 2L))
+  expect_identical(review$issues$candidate_id, sw$candidate_id[1L])
+  pick <- ledgr::ledgr_candidate
+  args <- "ledgr_invalid_args"
+  absent <- "ledgr_sweep_candidate_not_found"
+  invalid <- "ledgr_invalid_sweep_candidate_input"
+  singleton <- ledgr::ledgr_sweep_review(sw[1L, ], desc(sharpe_ratio))
+  expect_error(pick(singleton), class = args)
+  expect_identical(pick(singleton, 1L), pick(singleton$ranked))
+  expect_error(pick(review, 1L, allow_failed = FALSE), class = args)
+  expect_error(pick(review, 1L, other = TRUE), class = args)
+  for (bad in list(NULL, "", NA_character_, NA_integer_, FALSE, 1.5, Inf, 1:2,
+                   matrix(2), matrix(sw$candidate_id[1L]))) {
+    expect_no_warning(expect_error(pick(review, bad), class = args))
+  }
+  for (bad in list(0, -1, 4L, 1e15, "missing")) {
+    expect_no_warning(expect_error(pick(review, bad), class = absent))
+  }
+  withr::local_seed(975L)
+  before <- .Random.seed
+  expect_identical(pick(review, 3L), pick(review$ranked, 3L))
+  expect_identical(.Random.seed, before)
+  pick(review, { stats::runif(1); 1L })
+  after <- .Random.seed
+  set.seed(975L)
+  stats::runif(1)
+  expect_identical(after, .Random.seed)
+
+  repeated <- ledgr::ledgr_sweep_review(sw[c(1L, 1L, 2L), ], -candidate_row, n = 1L)
+  expect_identical(repeated$ranked$candidate_row, c(2L, 1L, 1L))
+  expect_identical(repeated$issues$candidate_row, c(1L, 1L))
+  expect_identical(pick(repeated, 2L), pick(repeated$ranked, 2L))
+  expect_error(pick(repeated, sw$candidate_id[1L]), class = absent)
+  ties <- ledgr::ledgr_sweep_review(sw, rep(NA_real_, 3L))
+  expect_identical(pick(ties, 2L), pick(ledgr::ledgr_sweep_review(sw, rep(1, 3L)), 2L))
+  cash <- sw |> ledgr::ledgr_sweep_review(desc(sharpe_ratio), n = 1) |> ledgr::ledgr_candidate(3)
+  expect_identical(cash$candidate_row, 1L)
+  expect_true(is.na(cash$row$sharpe_ratio))
+
+  # LDG-3447. A base join keeps I() on a valid warning list column.
+  detached <- tibble::new_tibble(lapply(sw, identity), nrow = nrow(sw))
+  warnings <- data.frame(candidate_id = detached$candidate_id, warnings = I(detached$warnings))
+  detached$warnings <- NULL
+  joined <- merge(as.data.frame(detached), warnings, by = "candidate_id", sort = FALSE)
+  joined_review <- ledgr::ledgr_sweep_review(joined, -candidate_row, n = 1L)
+  expect_s3_class(joined_review$ranked$warnings, "AsIs")
+  expected <- suppressMessages(pick(joined_review$ranked, 3L))
+  expect_identical(suppressMessages(pick(joined_review, 3L)), expected)
+  expect_identical(suppressMessages(pick(joined_review, sw$candidate_id[1L])), expected)
+  dim(joined_review$ranked$warnings) <- c(3L, 1L)
+  expect_error(pick(joined_review, 3L), class = invalid)
+
+  # Optional columns can be absent on a detached table. The preview
+  # still renders empty feature settings and supplies no native inputs.
+  detached$candidate_row <- detached$feature_params <- NULL
+  unnumbered <- ledgr::ledgr_sweep_review(detached, key, n = 1L)
+  expect_identical(suppressMessages(pick(unnumbered, 2L)),
+                   suppressMessages(pick(unnumbered$ranked, 2L)))
+  expect_null(suppressMessages(pick(unnumbered, 2L))$candidate_row)
+
+  for (field in names(review$counts)) {
+    stale <- review
+    stale$counts[[field]] <- stale$counts[[field]] + 1L
+    expect_error(pick(stale, 1L), class = invalid, info = field)
+  }
+  for (damage in c("component", "column", "n", "text", "rank", "status", "completion",
+                   "order", "short", "missing", "key", "score", "flag", "seed", "issue")) {
+    stale <- review
+    switch(damage,
+      component = names(stale)[2L] <- "ranked",
+      column = names(stale$top)[2L] <- "status",
+      n = stale$n <- 0L,
+      text = stale$rank_by <- NA_character_,
+      rank = stale$ranked$rank[3L] <- 2L,
+      status = stale$ranked$error_msg[3L] <- "fault",
+      completion = stale$ranked$complete_performance[3L] <- FALSE,
+      order = stale$top <- stale$top[2:1, ],
+      short = stale$top <- stale$top[1L, ],
+      missing = stale$top$valuation_state <- NULL,
+      key = stale$top$key[2L] <- "wrong",
+      score = stale$top$sharpe_ratio[1L] <- 123,
+      flag = stale$top$assumed_terminal_outcomes[1L] <- 1L,
+      seed = stale$top$execution_seed <- rep(NA_real_, 2L),
+      issue = stale$issues$candidate_id <- "wrong")
+    expect_error(pick(stale, 1L), class = invalid, info = damage)
   }
 })
 
@@ -728,6 +842,7 @@ test_that("sweep and review previews give varying economic settings the first sl
       expect_true(all(nchar(shown[header + 0:4], type = "width") <= width))
       if (inherits(x, "ledgr_sweep_review")) {
         expect_identical(returned, x)
+        expect_identical(ledgr::ledgr_candidate(returned, 2L), ledgr::ledgr_candidate(review$ranked, 2L))
       } else {
         expect_identical(returned$params, x$params)
         expect_identical(returned$candidate_id, x$candidate_id)

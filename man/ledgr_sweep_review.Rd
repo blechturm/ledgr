@@ -14,7 +14,9 @@ error fields on every row. Keep thin displays alongside this table.}
 \item{rank_by}{Ranking expression evaluated against completed candidate rows.
 Use \code{desc(metric)} or \code{-metric} for descending numeric rankings.}
 
-\item{n}{Number of top completed candidates to keep in \code{top}.}
+\item{n}{Number of top completed candidates to keep in \code{top}. This limits
+display only. \code{\link[=ledgr_candidate]{ledgr_candidate()}} accepts an explicit position or unique
+ID from the full ranking, including rows beyond this limit.}
 }
 \value{
 A \code{ledgr_sweep_review} list with \code{ranked}, \code{top}, \code{issues},
@@ -35,7 +37,8 @@ as percentages. For the first ten issue rows it shows the status, the cause
 (the error class and message for a failure, the stop reason for a stop,
 else the first warning) shortened to the display width, and a short
 preview of the settings; it counts any further rows. The full rows stay
-in \code{issues}; for a sweep, \code{ledgr_candidate(sweep, id, allow_failed = TRUE)} gives a row's full settings.
+in \code{issues}; for a sweep, \code{ledgr_candidate(sweep, id, allow_failed = TRUE)} gives a failed row's full settings for diagnosis. An incomplete
+row cannot be extracted.
 }
 \description{
 \code{ledgr_sweep_review()} packages the common sweep-inspection shape into a
@@ -43,10 +46,21 @@ small list of tables. It ranks completed candidates by an explicit expression,
 returns the top rows, and separates failed or warning-bearing rows for review.
 It does not select or promote a candidate.
 }
+\details{
+A warning on a completed candidate can put it in both \code{ranked}
+and \code{issues}. Choose it through the review. The choice preserves the full
+ranked population and order for promotion. Rebuild the review after
+changing the population. Selection never evaluates \code{rank_by} again.
+Missing keys sort last. An explicit choice can have undefined Sharpe.
+To seek an optimum, first screen the chosen numeric criterion for finite
+values and handle an empty population.
+}
 \examples{
 \dontrun{
-review <- ledgr_sweep_review(sweep, rank_by = desc(sharpe_ratio), n = 5)
-review$top
-review$issues
+review <- ledgr_sweep_review(sw, desc(sharpe_ratio), n = 1)
+if (nrow(review$ranked) >= 2L) {
+  sw |> ledgr_sweep_review(desc(sharpe_ratio), n = 1) |> ledgr_candidate(2)
+  ledgr_candidate(review, review$ranked$candidate_id[2])
+}
 }
 }
