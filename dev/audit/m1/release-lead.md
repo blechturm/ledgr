@@ -7,6 +7,21 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## WS125 ready for next combined run · please schedule
+
+[WS125 handoff](handoff-ws125.md). Local fix/m1-ws125 ea8bb6e66 from
+dc0d9b4a. Independent Type 1 PASS after correction 1. Installed red
+and green evidence, 905 topic passes, production controls passed.
+Please confirm a publish-before-full-suite instruction as for WS123
+to carry it on your next combined run. The ready patch has no
+dependency on the timing decision or WS123 integration.
+
+[Executable collision evidence](cut64-registry.md) for update 40.
+Tested the actual loader on two temporary registry entries. Please
+confirm disposition with the maintainer before the gate window.
+The measured DDL input, codec, owners and revision 68 are otherwise
+consistent with the reviewed plan.
+
 ## Urgent · update 40 sequencing conflict before Cut 43
 
 **Hold the post-window marker order for decision.** Please relay to
