@@ -1,0 +1,87 @@
+# Codex task, campaign preparation 9: the shared dispatcher and the V2 command
+
+Role: task brief for one Codex run in this checkout
+(`audit/ws3-ws9-v0.3.0`). It writes the first two of the sixteen scripts
+scoped in [measurement_scope.md](measurement_scope.md), with the settings
+of [measurement_decisions.md](measurement_decisions.md), part 1. Read both
+first, then [campaign_minimum.md](../campaign_minimum.md) section 4 (H) and
+section 9, and `inst/design/spike_protocol.md`.
+
+This is preparation. Nothing you run is a measurement result: the rehearsal
+below only shows that the command works and how long it takes.
+
+## What to write
+
+Both under `dev/audit/ws3_ws9/night/measure/`.
+
+1. `common.R`, 80 to 120 lines. Sourced by every measurement script. It
+   holds only what the eleven commands share:
+   - run one worker as a fresh `Rscript` process, serially, with `TMPDIR`,
+     `TMP` and `TEMP` set for the child to a folder passed in (on `E:`),
+     and the library path passed in; return exit status, wall seconds and
+     the child's own result file;
+   - refuse to start when the named library does not hold a ledgr build
+     whose `SOURCE_COMMIT.txt` equals the commit passed in, or when DuckDB
+     is not the version passed in;
+   - a completeness check: the expected cells and repetitions against the
+     result files present; a missing result is an error, never a pass.
+   Reuse `dev/audit/ws3_ws9/tools/guarded_run.R` where it already does the
+   job; do not copy it. No framework: plain functions.
+2. `verified-open-v2.R`, 70 to 110 lines, with three modes in the one file:
+   parent (dispatch), worker (one observation), check.
+   - Fixtures: the two tiny fixtures of `dev/bench/cut57/build-public.R`,
+     built once before any clock, into the scratch folder.
+   - Three modes per fixture, five fresh processes each (30 in all):
+     `first` (the first verified open of the store in that process),
+     `forced` (an open that must verify again), `warm` (the second use of
+     an already verified preparation inside one process; the first use is
+     not clocked).
+   - The clock runs from the open call to the first useful result. Close is
+     clocked beside it and reported separately.
+   - Exported ledgr functions only. Find how a first and a forced open are
+     made in `dev/bench/timing/protocols/cut57-snapshot/workloads.R` and
+     `dev/spikes/tiny_open/measure.R` and probe the installed build before
+     writing: if a mode cannot be reached through exported functions, stop
+     and say so; do not reach into the namespace.
+   - Check mode: every expected file present; the snapshot identity equal
+     across all observations of a fixture; the useful result equal across
+     modes; and, from one separate traced process per fixture that is not
+     clocked, evidence that `forced` hashes the snapshot and `warm` does
+     not. State how the trace is taken (tracing DBI calls in the measuring
+     session is allowed; assigning into the package namespace is not).
+   - Output: one CSV row per observation (fixture, mode, repetition, open
+     seconds, close seconds, build commit, DuckDB version) and a summary
+     with median, minimum and maximum per fixture and mode. No ratio is
+     judged: V2 has no gate.
+
+## Rehearsal
+
+One rehearsal on the installed build
+`<home>/ledgr-wt/ws3-ws9-env/lib-40343f75` (the run prompt gives the real
+path), outputs under
+`E:/ledgr-tmp/night-prep/v2/`. One R process at a time. Balanced power
+plan as it is; do not change host settings. Run the check mode on its
+output. Then break one thing on purpose in a copy of the output (remove
+one result file; alter one identity) and show the check refuses each.
+
+## What to produce
+
+1. The two scripts, each with a usage line at the top.
+2. `dev/audit/ws3_ws9/night/codex_report_prep_9.md`, at most 60 lines: what
+   each mode calls (the exported functions, by name); whether every mode
+   was reachable; the rehearsal's wall time in total and per observation
+   (this replaces the eight-minute estimate; it is not a finding about
+   ledgr); the two refusals shown; anything in the settings that could not
+   be built as written.
+3. Do not edit `night1.csv`, `night.R`, the scope or decisions files, or
+   anything outside `dev/audit/ws3_ws9/night/`.
+
+## Rules
+
+- Lines are a stop signal: if either script would pass its upper bound,
+  stop and report why instead of writing more.
+- No path that names a user in any committed file; write `<home>/` or take
+  paths as arguments. The library path above is an argument, not a
+  constant in the script.
+- R only, no Python. Do not commit, push, create branches or change git
+  configuration. Do not install or modify any library.
