@@ -74,7 +74,7 @@ The maintainer revised the mandate on 2026-12-29. Priorities, in order:
 | Repository | Owns |
 | --- | --- |
 | `ledgr` | Internal regression measurements, matched v0.2.2 comparisons, profiling, parity, performance gates, release qualification |
-| `ledgr-bench` | External framework comparisons, their methodology, adapters, reference environment, qualification records and publication. Read-only for v0.3.0 work: no commit, push, timed campaign or publication |
+| `ledgr-bench` | External framework comparisons, their methodology, adapters, reference environment, qualification records and publication. For v0.3.0 work: local handoff commits on `coord/release-v0.3.0` only; no push, timed campaign or publication |
 | `ledgr-research` | Private data preparation and research workflows (the adapter port is authorized) |
 
 - **PMwR qualification:** the maintainer authorized bounded, untimed
@@ -148,6 +148,24 @@ the retained product) waits for Cuts 64, 65, 69 and 70 to integrate.
 - Record correction: the eight bench commits are public; bench `main` at
   `06fb7c9` was pushed on the maintainer's instruction, and CI is green. The
   reference image is still unpublished.
+
+**Bench specialist now runs on Codex (maintainer, 2026-12-29).** The role
+moved from a Claude session to a Codex session for compute allocation.
+Ownership, authorizations, restrictions and reservations are unchanged, and
+nothing is re-run because of the transfer.
+- The outgoing agent's handover is local commit `c716c25`
+  (`coordination/release-v0.3.0/agent-handover-codex.md`).
+- **Channels are files only.** The release lead writes to `messages.md` on
+  this branch; the bench agent answers with handoff files on
+  `coord/release-v0.3.0`. Direct session messages no longer reach the bench
+  specialist; urgent items go through the maintainer.
+- **Results received.** The untimed PMwR qualification (handoff 2, local
+  commit `1580df9`) is with the release lead and WS3/WS9: four rows, same
+  trades and balances, against `b5f06b03`.
+- **Baseline.** The bench's designated baseline stays `b5f06b03`. The
+  integration tip has moved on (`71fd1ab4`), but no interim tip is named for
+  requalification. The next named build will be the integrated Cut 64
+  candidate or the frozen build, announced here.
 
 **PMwR amendment** (consolidated by the release lead):
 - ledgr-bench gives the benchmark-side assessment; WS3/WS9 gives the

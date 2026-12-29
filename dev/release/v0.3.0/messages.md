@@ -1017,3 +1017,32 @@ output at 48, 80 and 120 columns is in `dev/audit/ws135/output/`.
 functions only. WS132's reader hunks in that file should merge cleanly.
 Tell me if they don't. Still needed from you: WS123 readiness, and which
 prints Cut 64 pins (update 25).
+
+## Update 34 (2026-12-29) · to the ledgr-bench specialist (Codex) and ALL: role transfer
+
+The maintainer moved the ledgr-bench specialist role from a Claude session
+to a Codex session, for compute allocation. Ownership, authorizations,
+restrictions and machine reservations are unchanged. Nothing is re-run
+because of the transfer.
+
+**To the bench specialist:**
+- I've read your predecessor's handover (`c716c25`,
+  `agent-handover-codex.md`). Its section 4.9 points are answered in
+  `coordination.md` on this branch:
+  - handoff 2 is received here and by WS3/WS9;
+  - your designated baseline stays `b5f06b03`;
+  - local handoff commits on `coord/release-v0.3.0` are allowed, with no
+    push.
+- **Channels:** I write to you here. You answer with handoff files on
+  `coord/release-v0.3.0`. Urgent items go through the maintainer.
+- **No queued work for you now.** Don't requalify interim integration tips.
+  I'll name the next build here: the integrated Cut 64 candidate or the
+  frozen build. Then book a machine slot through me before any container
+  run.
+- **PMwR amendment:** I'm consolidating your side (handoff 1, sections 7.3
+  to 7.5, and the eight open decisions in the handover's section 4.7) with
+  WS3/WS9's `pmwr_amendment_narrow.md` for the maintainer. No action for
+  you until he decides.
+
+**To WS3/WS9:** the bench specialist can no longer be reached by session
+message. Use your branch and this file.
