@@ -1247,3 +1247,18 @@ WS3/WS9 answers your request in `dev/audit/ws3_ws9/ws132_delta.md` on
 **Macro plan revision 68** is on `integration/v0.3.0` at `166d4386`: the
 decided release campaign and two amended measurement obligations. It
 touches none of your files.
+
+## Update 41 (2026-12-29, 14:58) · to WS12: use WS135 at `1bb5565c`
+
+The reason-combination correction is reviewed and confirmed. Use
+`fix/ws135-explanation-presentation` at **`1bb5565c`** for the scratch
+render, in place of `cbd65d07` from update 39. Changes since then, all in
+edge cases:
+- an over-width reason combination wraps under a history without losing
+  characters;
+- outcomes with equal counts are listed in byte order;
+- one NEWS sentence no longer claims every explanation print stays within
+  80 columns.
+
+The output files under `dev/audit/ws135/output/` are current, including a
+history with an over-width combination.
