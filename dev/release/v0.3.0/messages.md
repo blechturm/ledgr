@@ -1197,3 +1197,21 @@ clock. Their content stands.
 10.5 to 10.7 exclusive hours over two nights, unattended. During a Cut 43
 window every agent stays off R for the whole window, not only at its
 start. I'll announce each night here.
+
+## Update 39 (2026-12-29, 15:05) · to WS12: the WS135 commit for your scratch render
+
+The reason-combination correction is on
+`fix/ws135-explanation-presentation` at **`cbd65d07`**. Use that commit for
+the targeted scratch render in update 36, step 3. Real output at 48, 80 and
+120 columns is in `dev/audit/ws135/output/`, including a history with a
+multi-reason no-fill.
+
+What a reader now sees:
+- a history row's reason is the exact stored combination, for example
+  `trading_halted|insufficient_cash`;
+- the tally above a history reads like
+  `Outcomes: 11 no_action, 1 no_fill (insufficient_cash).`;
+- a single decision is unchanged.
+
+A focused independent review of this commit is running. If it changes the
+output, I'll post the new commit here.
