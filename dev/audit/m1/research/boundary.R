@@ -1,0 +1,46 @@
+source("dev/audit/m1/common.R")
+dir <- commandArgs(TRUE)[1]
+p <- function(n) file.path(dir,paste0(n,".duckdb"))
+m <- ledgr:::ledgr_store_format_bindings()
+stopifnot(length(m)==46L,!ledgr:::.ledgr_debug)
+if (m$ledgr_experiment_store_schema_version==136L) {
+  stopifnot(m$ledgr_diagnostic_codec_rule_version==3L,!file.exists(dir),dir.create(dir))
+  saveRDS(m,file.path(dir,"old.rds"))
+  s <- ledgr_snapshot_from_df(constant_bars(list(A=c(10,11,14,12))),db_path=p("local"),snapshot_id="proof")
+  ex <- experiment(s,function(ctx,params) c(A=1))
+  b <- ledgr_run(ex,run_id="example")
+  cfg <- b$config
+  close(b)
+  substrate <- ledgr:::ledgr_history_substrate_for_experiment(ex)
+  ledgr_snapshot_close(s)
+  cfg$data$snapshot_db_path <- p("local")
+  cfg$db_path <- p("split")
+  invisible(ledgr:::ledgr_run_config(cfg,run_id="separate",history_substrate=substrate,snapshot_source=p("local")))
+  stopifnot(file.copy(p("local"),p("copy")))
+  loc <- ledgr:::new_ledgr_snapshot(p("split"),"proof")
+  b2 <- ledgr_run_open(loc,"separate")
+  close(b2)
+  cat("schema 136 codec 3 live embedded and split plus closed copy created\n")
+} else {
+  stopifnot(m$ledgr_experiment_store_schema_version==137L,m$ledgr_diagnostic_codec_rule_version==4L)
+  old <- readRDS(file.path(dir,"old.rds"))
+  stopifnot(identical(names(old),names(m)))
+  delta <- names(m)[!unlist(Map(identical,m,old))]
+  stopifnot(identical(delta,c("ledgr_diagnostic_codec_rule_version","ledgr_experiment_store_schema_version")))
+  print(delta)
+  before <- tools::md5sum(p(c("local","copy","split")))
+  check <- function(tag,expr){
+    e <- tryCatch(force(expr),error=identity)
+    print(list(tag,class(e),e$cause,e$recorded_version))
+    stopifnot(inherits(e,"ledgr_store_rebuild_required"),identical(e$cause,"older"),identical(e$recorded_version,136L))
+  }
+  check("embedded",ledgr_snapshot_open(p("local"),"proof",verify=TRUE))
+  check("copy",ledgr_snapshot_open(p("copy"),"proof",verify=TRUE))
+  check("split",ledgr_run_open(ledgr:::new_ledgr_snapshot(p("split"),"proof"),"separate"))
+  con <- ledgr_db_init(p("fresh"))
+  check("attachment",ledgr:::ledgr_bind_source(con,list(kind="external", locator=p("local"))))
+  stopifnot(DBI::dbGetQuery(con,"SELECT COUNT(*) AS n FROM duckdb_databases() WHERE NOT internal AND database_name <> current_database()")$n==0)
+  DBI::dbDisconnect(con,shutdown=TRUE)
+  stopifnot(identical(before,tools::md5sum(names(before))))
+  cat("Earlier file hashes unchanged and failed attachment removed\n")
+}

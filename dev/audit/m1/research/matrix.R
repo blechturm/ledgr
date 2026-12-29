@@ -1,0 +1,41 @@
+source("dev/audit/m1/common.R")
+args <- commandArgs(TRUE)
+candidate <- args[1]=="compare"
+stopifnot(candidate==file.exists(args[2]),!ledgr:::.ledgr_debug)
+control <- function(seed,clock) {
+ path <- tempfile(fileext=".duckdb")
+ bars <- constant_bars(list(A=c(100,100,110,97,103,91,104)), "2020-01-01")
+ if(clock=="sessions") bars$ts_utc <- bars$ts_utc+16*3600
+ facts <- if(clock=="sessions") ledgr_facts(availability_sessions(7L)) else NULL
+ s <- ledgr_snapshot_from_df(bars,db_path=path,snapshot_id="matrix",facts=facts)
+ on.exit(ledgr_snapshot_close(s))
+ build <- function(s) ledgr_experiment(s,function(ctx,params) c(A=params$q),opening=ledgr_opening(1000),cost_model=ledgr_cost_zero())
+ ex <- build(s)
+ run <- function(workers) ledgr_sweep(ex,data.frame(q=c(1,2)),seed=seed,retain=ledgr_sweep_retention("completed"),workers=workers)
+ x <- run(1L)
+ y <- run(2L)
+ for(n in setdiff(names(x),c("t_engine","t_results","t_fills_extract"))) if(!identical(x[[n]],y[[n]])) stop(paste("serial mismatch",n))
+ stopifnot(all(x$status=="DONE"),identical(ledgr_sweep_returns_panel(x)$panel_hash,ledgr_sweep_returns_panel(y)$panel_hash))
+ invisible(ledgr_sweep_save(y,s,"paired"))
+ sw <- ledgr_sweep_open(s,"paired")
+ cand <- ledgr_candidate(sw,2L)
+ bt <- ledgr_promote(ex,cand,"chosen")
+ audit <- ledgr_promotion_context(bt)
+ eq <- ledgr_results(bt,"equity")
+ cfg <- DBI::dbGetQuery(ledgr:::get_connection(s),"SELECT run_id, config_hash, status FROM runs ORDER BY run_id")
+ close(bt)
+ stopifnot(identical(audit,ledgr_run_promotion_context(ex,"chosen")))
+ ledgr_snapshot_close(s)
+ copy <- tempfile(fileext=".duckdb")
+ stopifnot(file.copy(path,copy))
+ s <- ledgr_snapshot_open(copy,verify=TRUE)
+ opened <- ledgr_run_open(s,"chosen")
+ stopifnot(identical(eq,ledgr_results(opened,"equity")),identical(audit,ledgr_run_promotion_context(build(s),"chosen")),identical(sw,ledgr_sweep_open(s,"paired")))
+ close(opened)
+ attr(sw,"saved_sweep")$created_at_utc <- NULL
+ audit$promoted_at_utc <- NULL
+ cat(clock,if(is.null(seed)) "unseeded" else "seeded","live/parallel/by-ID/copy PASS\n")
+ list(saved=sw,root=attr(sw,"snapshot_hash"),ctx=attr(sw,"metric_context_hash"),key=ledgr_candidate_reproduction_key(cand),audit=audit,eq=eq,cfg=cfg,panel=ledgr_sweep_returns_panel(sw)$panel_hash)
+}
+result <- list(control(8L,"bars"),control(NULL,"bars"),control(8L,"sessions"),control(NULL,"sessions"))
+if(candidate) {old <- readRDS(args[2]);print(all.equal(old,result));stopifnot(identical(old,result))} else saveRDS(result,args[2])
