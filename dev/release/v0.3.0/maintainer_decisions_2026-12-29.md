@@ -261,3 +261,31 @@ Cut 69 probe fix within the evidence run?", the maintainer answered "yes".
     with no `%.17g` text round trip) is applied within the owed evidence
     run, with no further product round.
   - Codex checks the probe lines together with the evidence record.
+
+### Explanation prints: exact codes, with full reason combinations (maintainer, 2026-12-29)
+
+The WS135 prints show outcome and reason codes exactly (`no_fill`,
+`insufficient_cash`), where the accepted gallery showed "No fill" and
+"Insufficient cash". The approval question for Cut 72 had not named this
+point, so it went back to the maintainer.
+
+- He noted that `no_fill` alone is not enough information, and that when
+  the exact reason is a combination of codes, the combination must be shown
+  ("if the exact reason why there is no fill are the permutations of the two
+  labels we need to show that").
+- Asked "Do you want exact codes kept, with history rows and the tally
+  showing the full reason combination as above?", he answered "yes".
+
+**Decision:**
+- Codes print exactly; no label map.
+- History rows print the exact stored combination (`execution_reasons`),
+  for example `trading_halted|insufficient_cash`, not only the primary
+  reason.
+- The whole-result tally gives the reason combinations of every outcome
+  other than a plain fill, counted over the whole result.
+- The single-decision view is unchanged: the primary reason on its own
+  line, and all reasons when they differ.
+
+Recorded in LDG-3465's scope on `integration/v0.3.0`. Implemented as a
+WS135 correction with a focused re-check; it rides the qualification after
+q3.
