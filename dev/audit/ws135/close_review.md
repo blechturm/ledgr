@@ -246,3 +246,14 @@ The alignment witnesses failed on the pre-patch build and passed on the patched 
 - **Low**, `R/availability-results.R:964` (predates this commit). Outcome ties follow locale collation. Equal counts for `Z_future` and `a_future` reverse between C and English collation. Use `order(-tally, names(tally), method = "radix")`.
 - **Low**, `R/availability-results.R:964`. The extracted tally errors on a zero-row input because `names(tally)` is `NULL`. The public printer already handles empty results. Return `character()` before sorting an empty tally.
 - **Low**, `tests/testthat/test-result-reads-and-explanations.R:204`. The negative check now excludes the heading as well as the tally. Use `printed[-tally_lines]` so a late refusal or date in the heading still fails.
+
+## Confirmation of the four review fixes
+
+**Verdict** `PASS`
+
+1. Shared `Reason` and per-row `Row N` continuations wrap over-width codes intact at 48, 80 and 120 columns and retain the earlier short-code layout. At width 80, a 78-character code after either label moves to a separate 80-column line with two spaces of indentation through `ledgr_display_entry()` (`R/availability-results.R:1068`, `R/display-text.R:376`).
+2. Outcome ties use `method = "radix"`. The witness distinguishes C from English collation through the default sort, and the tally prints `Z_future` before `a_future` under both.
+3. The zero-row tally returns `character()`. Public empty output still prints `No decisions in this result.` and `Fields: names(x)`.
+4. `printed[-tally_lines]` includes the heading. The negative assertion passed on the actual print and failed with each of `no_fill insufficient_cash`, `2020-01-09` and `2020-01-10` planted in the heading.
+
+The change in `NEWS.md:120` matches the history behavior, which uses the active display width. The commit is confined to the four fixes, their witnesses and audit evidence, and the NEWS correction. The affected topic ran once with debug on and had zero failures and seven native-encoding warnings in the existing reconciliation case.
