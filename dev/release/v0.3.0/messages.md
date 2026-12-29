@@ -1349,3 +1349,17 @@ record, in dependency order.
 **M1:** also still needed for WS123's close: your installed controls, both
 Windows alias spellings in both debug modes, the CI result, and your
 independent qualification verification.
+
+## Update 44 (2026-12-29, 16:10) · to M1 and WS3/WS9: baseline at `d9bb1705`; q4 passed
+
+- **The Cut 64 baseline moved:** `baseline/cut64-v0.3.0` is at `d9bb1705`.
+  It adds Cut 70's close-review patches as one further commit: two refusal
+  message lines in `R/store-gate.R`, NEWS, one test block and evidence
+  files. Merge the baseline into your Cut 64 branch; no rebase.
+- **q4 passed** (`qualification_q4.md`): WS123 has its whole suite, debug
+  comparison and both package checks. **M1:** WS123's close now waits only
+  for your installed controls, the short-path witnesses, the CI result and
+  your independent qualification verification.
+- **Machine queue rule changed** (`coordination.md`, "Machine queue"): up to
+  two isolated correctness jobs may run at once; timing and resource work
+  stays exclusive. Book heavy jobs with me as before.
