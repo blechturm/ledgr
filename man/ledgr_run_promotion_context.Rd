@@ -9,18 +9,22 @@ ledgr_run_promotion_context(exp, run_id)
 \arguments{
 \item{exp}{A \code{ledgr_experiment}.}
 
-\item{run_id}{Run identifier.}
+\item{run_id}{Run identifier in the experiment's snapshot.}
 }
 \value{
-Parsed promotion context, or \code{NULL} for direct runs.
+Parsed promotion context, or \code{NULL} when no promotion audit is
+stored. This includes direct runs and promotions for which
+\code{\link[=ledgr_promote]{ledgr_promote()}} warned with \code{ledgr_promotion_context_write_failed}.
 }
 \description{
 Read promotion context from an experiment store
 }
 \details{
 Reads the same compact promotion context as \code{\link[=ledgr_promotion_context]{ledgr_promotion_context()}} from
-the experiment store without executing strategy code. Source sweep metric
-context and committed run metric context remain separate.
+the experiment store without executing strategy code. Archived runs are
+included. An unknown run ID, a run from another snapshot, or an audit with no
+owning run signals \code{ledgr_run_not_found}. Source sweep metric context and
+committed run metric context remain separate.
 }
 \section{Articles}{
 

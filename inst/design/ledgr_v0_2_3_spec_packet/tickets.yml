@@ -14605,7 +14605,10 @@ workstreams:
   - id: 129
     name: "Snapshot-scoped promotion-context reader"
     cut: 67
-    status: "pending"
+    status: "in_progress"
+    implementation: >-
+      [LDG-3454 implementation and verification](../../../dev/audit/ws129/implementation.md)
+      are ready for independent Type 1 close review.
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3454", reason: "Correctness repair with retry-equality preservation."}
   - id: 130
@@ -29886,7 +29889,7 @@ tickets:
   - id: "LDG-3454"
     title: "Resolve the run in the experiment's snapshot before reading its promotion audit"
     workstream: 129
-    status: "pending"
+    status: "in_progress"
     priority: "P0"
     effort: "S"
     dependencies: ["LDG-3446"]

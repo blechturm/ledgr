@@ -955,8 +955,10 @@ print.ledgr_run_list <- function(x, ...) {
 #'   `strategy_params_hash`, `feature_set_hash`, `risk_chain_hash`, `config_hash`,
 #'   `execution_timing_version`, `execution_timing_convention`,
 #'   `reproducibility_level`, `elapsed_sec`, `pulse_count`,
-#'   `promotion_context` for runs created with [ledgr_promote()], and
-#'   `error_msg` for failed runs. When
+#'   `promotion_context` (the stored promotion audit), and `error_msg` for
+#'   failed runs. `promotion_context` is `NULL` when no promotion audit is
+#'   stored, including direct runs and promotions for which [ledgr_promote()]
+#'   warned with `ledgr_promotion_context_write_failed`. When
 #'   terminal completion evidence exists, the object also reports requested
 #'   and achieved windows, stop reason, last fully valued and executed times,
 #'   whether performance is complete, and affected instrument identifiers.

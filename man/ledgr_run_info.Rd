@@ -21,8 +21,10 @@ A \code{ledgr_run_info} object. Important fields include \code{run_id},
 \code{strategy_params_hash}, \code{feature_set_hash}, \code{risk_chain_hash}, \code{config_hash},
 \code{execution_timing_version}, \code{execution_timing_convention},
 \code{reproducibility_level}, \code{elapsed_sec}, \code{pulse_count},
-\code{promotion_context} for runs created with \code{\link[=ledgr_promote]{ledgr_promote()}}, and
-\code{error_msg} for failed runs. When
+\code{promotion_context} (the stored promotion audit), and \code{error_msg} for
+failed runs. \code{promotion_context} is \code{NULL} when no promotion audit is
+stored, including direct runs and promotions for which \code{\link[=ledgr_promote]{ledgr_promote()}}
+warned with \code{ledgr_promotion_context_write_failed}. When
 terminal completion evidence exists, the object also reports requested
 and achieved windows, stop reason, last fully valued and executed times,
 whether performance is complete, and affected instrument identifiers.

@@ -78,6 +78,111 @@ test_that("promotion records the original row and reordered selection view after
   expect_null(ledgr::ledgr_promotion_context(direct))
 })
 
+# LDG-3454: The by-ID reader returned audit results without resolving the run's snapshot.
+test_that("the by-ID promotion reader resolves owners in the experiment snapshot", {
+  path <- tempfile(fileext = ".duckdb")
+  bars <- constant_bars(list(AAA = c(10, 10, 12)))
+  one <- ledgr::ledgr_snapshot_from_df(bars, db_path = path, snapshot_id = "one")
+  on.exit(ledgr::ledgr_snapshot_close(one), add = TRUE)
+  two <- ledgr::ledgr_snapshot_from_df(bars, db_path = path, snapshot_id = "two")
+  on.exit(ledgr::ledgr_snapshot_close(two), add = TRUE)
+  experiment <- function(snapshot) {
+    ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+      opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  }
+  exp <- experiment(one)
+  owner <- experiment(two)
+  candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(owner, data.frame(row.names = 1)))
+  run <- ledgr::ledgr_promote(owner, candidate, "owned")
+  on.exit(close(run), add = TRUE)
+  audit <- ledgr::ledgr_promotion_context(run)
+  expect_s3_class(audit, "ledgr_promotion_context")
+  expect_identical(ledgr::ledgr_run_info(two, "owned")$promotion_context, audit)
+  expect_identical(ledgr::ledgr_run_promotion_context(owner, "owned"), audit)
+  ledgr::ledgr_run_archive(two, "owned")
+  expect_identical(ledgr::ledgr_run_promotion_context(owner, "owned"), audit)
+
+  con <- ledgr:::get_connection(two)
+  DBI::dbExecute(con, "INSERT INTO run_promotion_context
+    SELECT * REPLACE ('orphan' AS run_id) FROM run_promotion_context WHERE run_id = 'owned'")
+  expect_error(ledgr::ledgr_run_promotion_context(exp, "unknown"), class = "ledgr_run_not_found")
+  expect_error(ledgr::ledgr_run_promotion_context(exp, "owned"), class = "ledgr_run_not_found")
+  expect_error(ledgr::ledgr_run_promotion_context(owner, "orphan"), class = "ledgr_run_not_found")
+})
+
+# LDG-3454: An unresolved ID was indistinguishable from an existing run without an audit.
+test_that("all promotion readers return NULL for committed runs without a stored audit", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  direct <- ledgr::ledgr_run(exp, run_id = "direct")
+  on.exit(close(direct), add = TRUE)
+  candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(exp, data.frame(row.names = 1)))
+  execute <- DBI::dbExecute
+  expect_warning(failed <- with_mocked_bindings(
+    ledgr::ledgr_promote(exp, candidate, "audit-failed"),
+    dbExecute = function(conn, statement, ...) {
+      if (grepl("INSERT INTO .*run_promotion_context", statement)) stop("audit insert failed")
+      execute(conn, statement, ...)
+    }, .package = "DBI"), class = "ledgr_promotion_context_write_failed")
+  on.exit(close(failed), add = TRUE)
+
+  for (run in list(direct, failed)) {
+    info <- ledgr::ledgr_run_info(snapshot, run$run_id)
+    expect_identical(info$status, "DONE")
+    expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1002)
+    expect_null(ledgr::ledgr_promotion_context(run))
+    expect_null(ledgr::ledgr_run_promotion_context(exp, run$run_id))
+    expect_null(info$promotion_context)
+  }
+})
+
+# LDG-3454: Resolving the audit owner must preserve valid-owner audit refusals.
+test_that("all promotion readers refuse incompatible versions and malformed bindings", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(exp, data.frame(row.names = 1)))
+  run <- ledgr::ledgr_promote(exp, candidate, "selected")
+  on.exit(close(run), add = TRUE)
+  con <- ledgr:::get_connection(snapshot)
+  version <- DBI::dbGetQuery(con, "SELECT promotion_context_version FROM run_promotion_context")$promotion_context_version
+
+  DBI::dbExecute(con, "UPDATE run_promotion_context SET promotion_context_version = 'incompatible'")
+  expect_error(ledgr::ledgr_promotion_context(run), class = "ledgr_invalid_store")
+  expect_error(ledgr::ledgr_run_promotion_context(exp, "selected"), class = "ledgr_invalid_store")
+  expect_error(ledgr::ledgr_run_info(snapshot, "selected"), class = "ledgr_invalid_store")
+
+  DBI::dbExecute(con, "UPDATE run_promotion_context SET promotion_context_version = ?, source_binding = 'invalid'",
+    params = list(version))
+  expect_error(ledgr::ledgr_promotion_context(run), class = "ledgr_parameter_evidence_invalid")
+  expect_error(ledgr::ledgr_run_promotion_context(exp, "selected"), class = "ledgr_parameter_evidence_invalid")
+  expect_error(ledgr::ledgr_run_info(snapshot, "selected"), class = "ledgr_parameter_evidence_invalid")
+})
+
+# LDG-3454: Full run verification would block an intact audit on unrelated run damage.
+test_that("the by-ID promotion reader reads an intact audit despite unrelated run damage", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  candidate <- ledgr::ledgr_candidate(ledgr::ledgr_sweep(exp, data.frame(row.names = 1)))
+  run <- ledgr::ledgr_promote(exp, candidate, "selected")
+  on.exit(close(run), add = TRUE)
+  audit <- ledgr::ledgr_promotion_context(run)
+  expect_s3_class(audit, "ledgr_promotion_context")
+  DBI::dbExecute(ledgr:::get_connection(snapshot),
+    "UPDATE runs SET feature_set_hash = 'invalid' WHERE run_id = 'selected'")
+
+  expect_identical(ledgr::ledgr_run_promotion_context(exp, "selected"), audit)
+  expect_error(ledgr::ledgr_run_info(snapshot, "selected"), class = "ledgr_invalid_run")
+})
+
 # LDG-3445. A previously selected object is mutable, including on an equal retry.
 test_that("promotion rechecks the supplied choice and alternatives before any run or audit change", {
   s <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12))),

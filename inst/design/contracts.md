@@ -1182,6 +1182,10 @@ Accepted change pending:
 - Direct `ledgr_run()` calls have no promotion context. Promotion context is
   distinct from full run provenance and compact saved-sweep persistence through
   the family-first sweep surfaces.
+- `ledgr_run_promotion_context()` resolves the run in the experiment's
+  snapshot, including archived runs, before selectively reading its audit and
+  signals `ledgr_run_not_found` for unknown, foreign-snapshot or orphaned IDs,
+  while `NULL` from any promotion reader means the run has no stored audit.
 
 <a id="contract-promotion-selection-status"></a>
 ### Selection Status And Eligibility

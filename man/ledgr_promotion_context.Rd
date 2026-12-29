@@ -17,7 +17,9 @@ ledgr_promotion_context(bt)
 \item{...}{Unused.}
 }
 \value{
-Parsed promotion context, or \code{NULL} for direct runs.
+Parsed promotion context, or \code{NULL} when no promotion audit is
+stored. This includes direct runs and promotions for which
+\code{\link[=ledgr_promote]{ledgr_promote()}} warned with \code{ledgr_promotion_context_write_failed}.
 }
 \description{
 Read promotion context for a promoted run
