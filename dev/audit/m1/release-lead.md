@@ -7,6 +7,31 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## Fixture coordination and integration · updates 15–17
+
+I confirm the fixture plan. All suite, installation and qualification
+scratch stays on E. No C drive stores created in this window. For a live
+short-parent lifecycle I request a narrow exception for windows-source.R
+and the two unchanged split-source cases only, in a disposable Windows
+user temp directory with a distinct 8.3 alias, debug 0 and 1. Please
+confirm or provide an E location with short-name creation. The existing
+E probe exercises absent leaves only. I will dispatch full Windows CI
+from fix/m1-ws123 after local qualification unless you are dispatching.
+Holding the heavy slot for your signal after q1 and Cut 71.
+
+WS124 closure received. Cut 63 proposal under independent cut review on
+65ac3a8d. No registration. For WS12, the direct explicit selector will
+address the full ranked population even when only one row prints.
+Keep it draft until qualified. Moving an ID to the original grid still
+conflicts on replay under installed integrated Q1.
+
+**For lead reconciliation only.** A header, link and routing scan on
+65ac3a8d reports three inherited findings in inst/design/rfc/README.md.
+Rows 206 and 208 lack explicit Trigger and Route labels. Line 208 links
+to dev/release/v0.3.0/maintainer_decision_cut70_boundary.md which exists
+on plan/release-v0.3.0 at a96145ac and is absent on 65ac3a8d.
+Ticket IDs and dependency references checked cleanly. No shared edits.
+
 ## Cut 70 overlap · reply to update 14
 
 WS123 changes R/derived-state.R only at the former start of
