@@ -12467,6 +12467,46 @@ cuts:
     authority: "WS13 preparation; [readiness assessment](https://github.com/blechturm/ledgr/blob/e82fd43e/dev/audit/ws13_prep/readiness.md)."
     sequencing: "LDG-3461 independent. LDG-3462 diagnostic run in a machine-queue slot. LDG-3463 after LDG-3462 and integration of Cuts 61-68 (and 69-70 if registered), with its own Type 1 review and maintainer acceptance."
     identity: "No package semantics, contract or stored-format change. The fixture strategy edit changes its recorded strategy and config identities; acceptance belongs to LDG-3463."
+  - id: 63
+    name: "Select explicitly from the reviewed population"
+    cut: "2026-12-29"
+    status: "open"
+    workstreams: [125]
+    accepted: >-
+      Maintainer approved the [proposal](https://github.com/blechturm/ledgr/blob/891051f5/dev/audit/m1/cut63.md)
+      and its [review](https://github.com/blechturm/ledgr/blob/891051f5/dev/audit/m1/cut63-review.md)
+      (Type 1 coverage PASS after one corrected fixture; Type 2 grouping PASS; agent-drafted briefs)
+      for registration and implementation on 2026-12-29.
+    authority: "[Q6](../rfc/rfc_performance_admissibility_v0_3_0_synthesis.md#3-choose-within-the-review-q6)"
+    sequencing: "After WS124 (closed). Independent of WS123 and the format change. Reconcile sweep-review help and S3 registration with Cuts 66 and 67. Recheck after WS126 and WS127."
+    identity: "No economic, parameter, reproduction-key, context, session, snapshot or format change."
+  - id: 69
+    name: "Refuse order-dependent membership ties"
+    cut: "2026-12-29"
+    status: "open"
+    workstreams: [131]
+    accepted: >-
+      Maintainer approved the [proposal](https://github.com/blechturm/ledgr/blob/c635b94c/dev/audit/ws3_ws9/cut69.md)
+      after the [independent coverage review](https://github.com/blechturm/ledgr/blob/bdef987c/dev/release/v0.3.0/cut69_ws132_review.md)
+      (PASS_AFTER_PATCHES, C1-C5 applied) on 2026-12-29, including its reading that a declaration without a
+      resolved knowledge time joins no tie group.
+    authority: "[Membership decisions MA1](../rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_maintainer_decisions.md#decisions)"
+    sequencing: "Independent of Cut 64. Before WS132 (ambiguous-rebuild witness, hunk order in R/availability-provider-prepared.R)."
+    identity: "No format change. Snapshots with an order-dependent tie refuse at construction and seal. Pre-Cut 64 builds establish no authoritative correspondence evidence."
+  - id: 70
+    name: "Protect ledgr from shared DuckDB settings"
+    cut: "2026-12-29"
+    status: "open"
+    workstreams: [133]
+    accepted: >-
+      Maintainer approved [revision 3](https://github.com/blechturm/ledgr/blob/aa4fb8fc/dev/audit/ws3_ws9/correctness_b_proposal.md)
+      on 2026-12-29 after the [boundary decision](https://github.com/blechturm/ledgr/blob/1cc2ccec/dev/release/v0.3.0/maintainer_decision_cut70_boundary.md),
+      the focused Type 2 challenge and its disposition, and the
+      [revision 3 coverage check](https://github.com/blechturm/ledgr/blob/plan/release-v0.3.0/dev/release/v0.3.0/cut70_rev3_coverage.md) (PASS_AFTER_PATCHES, all applied),
+      including the stated refusal ordering (a settings refusal precedes argument refusals that run after the store gate).
+    authority: "C3 obligation 6B; maintainer Cut 70 boundary decision."
+    sequencing: "LDG-3459 then LDG-3460, qualified together on DuckDB 2.0.0 and 2.0.1. After WS123 for R/derived-state.R; before Cut 64 integrated qualification and before the definitive campaign."
+    identity: "No format, identity or signature change. One new condition class."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14621,6 +14661,24 @@ workstreams:
     status: "pending"
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3462; LDG-3463 separately after integrated evidence", reason: "Restores release evidence; the identity transition freezes evidence and needs its own close."}
+  - id: 125
+    name: "Explicit candidate extraction from a review"
+    cut: 63
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3447", reason: "New dispatch with validation against the full ranked population."}
+  - id: 131
+    name: "Order-independent membership authority"
+    cut: 69
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3456", reason: "Admission semantics and attribution change for tied declarations."}
+  - id: 133
+    name: "Connection-level protection against shared DuckDB settings"
+    cut: 70
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3460", reason: "One guarantee across owned and caller-supplied connections."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -29939,3 +29997,47 @@ tickets:
     acceptance:
       - "Dated record bound to the original pin, the reviewed strategy change and the exact integrated build. Scope widened by the maintainer on 2026-12-29 from eight to all 25 identity paths observed in the LDG-3462 diagnostic run (strategy_source_hash, config_hash, snapshot_hash, strategy_params_hash, risk_chain_hash, feature_set_hash across the run arms): for each identity family, establish the responsible accepted cut, the precise change to the identity inputs or encoding, and why it accounts for the observed differences, grouped by family across arms. Read-only target construction in both checkers with refusal witnesses; original reference unchanged; existing economic assertions, schema comparisons, recovery checks and positive controls retained. Any unexplained difference, unintended identity change or economic discrepancy is escalated before acceptance."
       - "Own independent Type 1 review and maintainer acceptance; candidate certification stays separate."
+  - id: "LDG-3447"
+    title: "Extract a candidate from a review by explicit position or unique ID"
+    workstream: 125
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3446"]
+    scope: "LDG-3447 in the accepted Cut 63 proposal, including help, NAMESPACE and contracts."
+    acceptance:
+      - "Explicit in-bounds position or single exact ID in the full ranking; classed refusals for omission, malformed, ambiguous or stale selectors; never rerank; reuse ordinary extraction once with Q1."
+      - "Live, reopened and plain reviews match explicit ranked-table extraction by candidate and compact audit; original-grid conflict preserved; installed red/green, topics, suite, debug comparison, package checks."
+  - id: "LDG-3456"
+    title: "Refuse order-dependent membership ties at settlement and attribute all applicable declarations"
+    workstream: 131
+    status: "pending"
+    priority: "P0"
+    effort: "M"
+    dependencies: []
+    scope: "LDG-3456 in the accepted Cut 69 proposal (MA1), including contracts and help. No commit-time verification."
+    acceptance:
+      - "Six fixtures refuse and three are admitted under both collations; ties outside the run window refuse at construction and seal; byte-order tie-breaks at the anchored sites; attribution cites every applicable declaration."
+      - "Recorded before/after cost; installed red/green, topics, suite, debug comparison, package checks."
+  - id: "LDG-3459"
+    title: "Pin and check DuckDB settings at the store gate; reset before handover"
+    workstream: 133
+    status: "pending"
+    priority: "P0"
+    effort: "M"
+    dependencies: []
+    scope: "LDG-3459 in the accepted Cut 70 revision 3, including contract text, the condition reference and NEWS."
+    acceptance:
+      - "SET SESSION pin at store open; ASC, NULLS_LAST and default collation checked inside the store-gate statement; checks before effects in the exported entries; RESET SESSION at handover with peer read-back; FAILED-marker guard."
+      - "Four-arm controls; DuckDB 2.0.0 and 2.0.1; per-open cost in the short-book profile; gate statement count unchanged."
+  - id: "LDG-3460"
+    title: "Statement inventory, dispositions and regression controls for shared settings"
+    workstream: 133
+    status: "pending"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3459"]
+    scope: "LDG-3460 in the accepted Cut 70 revision 3. No SQL statement edits."
+    acceptance:
+      - "Every statement on the six entries and ledgr_db_init dispositioned; case-distinct identity (incl. the telemetry upsert), cross-snapshot marks and reversed-order controls caught by the protection and returning when it is removed."
+      - "Large multithreaded insertion-order witness with its sensitivity control."
