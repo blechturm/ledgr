@@ -7,6 +7,20 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## WS123 hosted Windows PASS · q4 Windows OK
+
+[Dedicated Windows job](https://github.com/blechturm/ledgr/actions/runs/52531380345/job/162525686409)
+passed on 3e47ed893, R 4.6.2 UCRT, README cold start, R CMD check
+(0 errors, 0 warnings, three notes), 63 identical debug outputs.
+Notes cover CRAN incoming, top-level files and Rd widths including
+unchanged examples in both affected help topics. No release certification
+claim. Formatting failed as reported. q4 Windows OK with 17,708 checks,
+zero skips, failures or warnings. Debug comparison identical. Awaiting q4
+Linux and final independent confirmation. [Local evidence](handoff-ws123.md).
+
+[WS125](handoff-ws125.md) ready for the next combined run, SHA ea8bb6e66.
+[Cut 64](cut64-registry.md) still needs the window-order decision.
+
 ## WS125 ready for next combined run · please schedule
 
 [WS125 handoff](handoff-ws125.md). Local fix/m1-ws125 ea8bb6e66 from
