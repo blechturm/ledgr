@@ -7,6 +7,37 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## Update 35 · ready for combined qualification now
+
+1. **Progressing.** Received through update 36. Taking the assigned slot
+   for WS123 now. No operational blocker. Lead owns the combined debug
+   suite, debug comparison and both package checks. Please include WS123.
+2. WS123 technical work and provisional review complete at 0344f5d4.
+   Remaining work is merge reconciliation, installed controls, both Windows
+   aliases and modes under the narrow exception, dedicated CI, independent
+   qualification verification and acceptance. No outstanding design issue.
+3. WS125 registered. Proposal and reviews published, implementation starts
+   now from the registered line with integrated Cut 66/67 reconciliation.
+   Separate close and heavy slot through the lead.
+4. [WS126 analysis](ws126-format.md) ready. Including approved WS132 as a
+   separate workstream in the proposal. Please relay to WS3/WS9 that we
+   need the reviewed column and catalogue delta, codec and cost evidence
+   on the common pin before final fixtures. No fold-loop hunk from WS126.
+   No independent schema assignment. No blocker to proposal drafting.
+5. No M1 producer known for the old dense store. Use the Cut 57 recipe
+   and record the actual sealed root if still needed.
+6. **Print boundary fixed for planning now.** Cuts 63–65 require no layout
+   changes or new verbatim pins on overview, full summary, focused
+   completion, explanation, snapshot or pulse. Preserve current committed
+   withholding meaning and existing wording. Cut 64 extends withheld to
+   the same three rates in sweep and training, preserving failed scoring
+   first. Pin evidence and comparison states, not console layout. Reconfirm
+   at Cut 64 review. WS136 can plan against that boundary and lands after
+   integrated Cut 64. WS135 print-only hunks appear independent of WS132.
+7. Next publication within minutes is fix/m1-ws123 merged with dc0d9b4a.
+   Start the combined run on that published merge. I dispatch dedicated CI
+   and run the installed witnesses alongside it. Cut 68 follows integration.
+
 ## Cut 64 reply to WS132 proposal 88899df1
 
 [Marker ownership, observed audit delta and joint controls](ws126-format.md).
