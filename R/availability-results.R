@@ -555,15 +555,24 @@ ledgr_availability_headers <- function(con, run_id, times, decided) {
 # A decision view's member and held flags as the projection publishes them:
 # read by instrument ID on the unfiltered axis, with the held flags the
 # decision-time positions give. `sound` is FALSE when a flag is missing or
-# ambiguous for an axis ID, or a held flag is not its position's.
-ledgr_availability_view_flags <- function(view, positions) {
+# ambiguous for an axis ID, or a held flag is not its position's. The names
+# of one pulse are nearly always those of the pulse before: `last` carries
+# them with the indexes they give, worked out once per run of identical names.
+ledgr_availability_view_flags <- function(view, positions, last) {
   axis <- as.character(view$axis)
-  flag <- function(x) unname(x)[match(axis, names(x))]
-  member <- flag(view$member)
-  held <- flag(view$held)
-  quantity <- as.numeric(positions)[match(axis, names(positions))]
-  sound <- !anyNA(member) && !anyNA(held) && anyDuplicated(names(view$member)) == 0L &&
-    anyDuplicated(names(view$held)) == 0L && identical(held, !is.na(quantity) & quantity != 0)
+  ids <- list(axis, names(view$member), names(view$held), names(positions))
+  if (!identical(ids, last$ids)) {
+    last$ids <- ids
+    last$member_at <- match(axis, ids[[2L]])
+    last$held_at <- match(axis, ids[[3L]])
+    last$position_at <- match(axis, ids[[4L]])
+    last$unambiguous <- anyDuplicated(ids[[2L]]) == 0L && anyDuplicated(ids[[3L]]) == 0L
+  }
+  member <- unname(view$member)[last$member_at]
+  held <- unname(view$held)[last$held_at]
+  quantity <- as.numeric(positions)[last$position_at]
+  sound <- last$unambiguous && !anyNA(member) && !anyNA(held) &&
+    identical(held, !is.na(quantity) & quantity != 0)
   list(axis = axis, member = member, held = held, sound = sound)
 }
 
@@ -571,19 +580,29 @@ ledgr_availability_view_flags <- function(view, positions) {
 # very axis and flags the view publishes: the flags are sound, the members
 # come first and have the header's digest; what follows is held, and the
 # whole axis is unique, in byte order after the members, and fills the
-# header's cells. `last` carries the previous member list with its digest, so
-# a consecutive run of identical lists is digested once.
+# header's cells. `last` carries the previous axis with its member count,
+# whether it is unique and ordered, and the previous member list with its
+# digest: a consecutive run of identical lists is digested once, and a run of
+# identical axes is examined once.
 ledgr_availability_require_view <- function(flags, cells, digest, last, run_id, ts_utc) {
   if (!flags$sound) ledgr_diagnostic_require_axis(ts_utc, run_id)
   axis <- flags$axis
-  after <- seq_along(axis) > sum(flags$member)
-  members <- axis[!after]
-  if (!identical(members, last$members)) {
-    last$members <- members
-    last$digest <- ledgr_member_digest(members)
+  n <- sum(flags$member)
+  if (!identical(n, last$n) || !identical(axis, last$axis)) {
+    last$n <- n
+    last$axis <- axis
+    last$after <- seq_along(axis) > n
+    last$shaped <- anyDuplicated(axis) == 0L &&
+      identical(axis[last$after], sort(axis[last$after], method = "radix"))
+    members <- axis[!last$after]
+    if (!identical(members, last$members)) {
+      last$members <- members
+      last$digest <- ledgr_member_digest(members)
+    }
   }
-  proved <- all(flags$member[!after]) && identical(last$digest, digest) && length(axis) == cells &&
-    anyDuplicated(axis) == 0L && all(flags$held[after]) && identical(axis[after], sort(axis[after], method = "radix"))
+  after <- last$after
+  proved <- last$shaped && all(flags$member[!after]) && identical(last$digest, digest) &&
+    length(axis) == cells && all(flags$held[after])
   if (!proved) ledgr_diagnostic_require_axis(ts_utc, run_id)
   invisible(TRUE)
 }
@@ -634,7 +653,7 @@ ledgr_backtest_availability_declared <- function(bt,
   views <- lapply(seq_along(times), function(i) {
     positions <- positions_at(i)
     view <- provider$decision_view(times[[i]], positions)
-    flags <- ledgr_availability_view_flags(view, positions)
+    flags <- ledgr_availability_view_flags(view, positions, last)
     h <- headers$at[[i]]
     if (!is.na(h)) {
       ledgr_availability_require_view(flags, headers$cells[[h]], headers$digest[[h]], last, bt$run_id, times[[i]])
