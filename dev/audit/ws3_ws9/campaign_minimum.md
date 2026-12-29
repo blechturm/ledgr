@@ -1,11 +1,13 @@
 # WS3 and WS9: the release campaign as decided, priced
 
-Role: proposal record, revision 2, 2026-12-29. It prices the one campaign
+Role: proposal record, revision 3, 2026-12-29. It prices the one campaign
 shape the maintainer decided on 2026-12-29
 (`maintainer_decisions_2026-12-29.md`, "Release campaign shape and PMwR
 decisions", on `plan/release-v0.3.0`) and applies the independent check
 (`campaign_minimum_check.md`, same branch). Revision 1 (`6110165e`) proposed
-a smaller campaign; where it was wrong, section 5 says so.
+a smaller campaign; where it was wrong, section 5 says so. Revision 2
+(`b127b79b`) priced verified opening on all eleven cells; revision 3 uses
+the six-cell protocol the maintainer then accepted.
 
 It launches nothing and registers nothing. Registration and execution need
 the integrated Cut 64 candidate and the maintainer's go-ahead per night.
@@ -15,27 +17,26 @@ factor of two on synthetic cells and more on private data.
 
 ## 1. Answer
 
-The decided campaign is **667 to 680 exclusive minutes, 11.1 to 11.3
-hours**, in **two nights of about 5.5 hours each**, with a third night in
+The decided campaign is **629 to 642 exclusive minutes, 10.5 to 10.7
+hours**, in **two nights of about 5 and 5.7 hours**, with a third night in
 reserve. The full campaign, with what it had left out, is 1,027 to 1,047
 minutes (17.1 to 17.5 hours).
 
-That is above the 10 to 10.5 hours estimated when the decision was
-recorded. The difference is verified opening. Keeping its gates means the
-whole eleven-cell protocol twice, once as calibration and once as the
-comparison: 92 minutes. A six-cell successor that keeps every gate and
-every named case would take about 54 and bring the total to 10.5 to 10.7
-hours, but it needs the maintainer's explicit acceptance (section 4, H).
+Verified opening keeps every gate and every named case in a six-cell
+protocol, run as a calibration window and as a comparison window. The
+maintainer accepted it on 2026-12-29 in place of "all eleven cells in each
+window" for the retained build (section 4, H). The eleven-cell protocol
+twice would have been 38 minutes more.
 
 ## 2. Arithmetic, reconciled
 
 | Figure | Full campaign | Revision 1 minimum | Decided shape |
 | --- | ---: | ---: | ---: |
-| Exclusive minutes | 1,027 to 1,047 | 464 to 477 | **667 to 680** |
-| of which timing | 872 to 892 | 399 to 412 | 602 to 615 |
+| Exclusive minutes | 1,027 to 1,047 | 464 to 477 | **629 to 642** |
+| of which timing | 872 to 892 | 399 to 412 | 564 to 577 |
 | of which memory | 155 | 65 | 65 |
-| Fresh processes | 1,334 | 655 | 1,133 |
-| of which harness slots | 1,024 | 496 | 928 |
+| Fresh processes | 1,334 | 655 | 893 |
+| of which harness slots | 1,024 | 496 | 688 |
 | Nights | four with margin | - | two, one in reserve |
 
 Corrections to `campaign.md`, confirmed by the independent check: 910
@@ -63,11 +64,11 @@ J 2, K 42.
 | E Sharadar grids | 259 | 114 | One run at 100 candidates; 1,000 candidates at four workers only; a five-year calibration cell added |
 | F Walk-forward | 45 | 30 | Three cells |
 | G Reads | 60 | 40 | R1, the rest of R2 and obligation 3's remaining clocks; R3 to R7 as counts |
-| H Verified opening | 122 | 100 | Create-and-seal and allocation move out of the window; the direct driver stays conditional |
+| H Verified opening | 122 | 62 | Six cells instead of eleven, in both windows; create-and-seal and allocation move out of the window; the direct driver stays conditional |
 | I H1 record | 45 | 45 | Nothing. Binding |
 | J Worker envelope | 110 | 28 | No shared-memory comparison; worker peaks read from D and E if the sampler is neutral |
 | K Schur fold | 12 | 12 | Nothing |
-| **Total** | **1,027 to 1,047** | **667 to 680** | |
+| **Total** | **1,027 to 1,047** | **629 to 642** | |
 
 Outside the exclusive total in both: parity (campaign A, 1 to 3 hours,
 serial, shared machine), counts, store rebuilds, and the PMwR rows in the
@@ -86,28 +87,38 @@ bench.
 | E | G3 at 10 candidates on 1, 2 and 4 workers x five (33). The same 10-candidate cell on the five-year window at four workers x five (3). 100 candidates on 1, 2 and 4 workers, once each, labelled single observations (60). 1,000 candidates on five years at four workers, once (18) | 24 | 114 |
 | F | A fresh rolling study on synthetic data x five; the private 26-fold study x two; extraction and promotion at 100 candidates x five, with the repeated promotion | 12 | 30 |
 | G | R1: summary and focused reads, cold and repeated, x five (15). R2's remainder: reads on a stopped run and on no-action decisions (10). Obligation 3's remaining clocks on real data: cold preparation, feature preparation, the durable run through its results, reopening, x five (10). Warm reads on the fill-heavy fixture x five (5). Statement counts, proofs, and rows decoded against rows used for R1 to R7: counts, no window | 19, and 5 for counts | 40 |
-| H | V1: all eleven cells, twelve pairs, as a calibration window and as the comparison against `be7c1d87` (2 x 46). V2: first, forced and warm verification (8). Create-and-seal (V3) is recorded while the stores are rebuilt after Cut 64; mixed-store allocation (V5) is counts. The direct driver (V4) stays conditional, as obligation 16 is | 542 | 100 |
+| H | V1: six cells (both tiny fixtures; the real workload at default, one and four threads; the 800k-fact case), twelve pairs, as a calibration window and as the comparison against `be7c1d87` (2 x 27). V2: first, forced and warm verification (8). Create-and-seal (V3) is recorded while the stores are rebuilt after Cut 64; mixed-store allocation (V5) is counts. The direct driver (V4) stays conditional, as obligation 16 is | 302 | 62 |
 | I | M1 and M2: the registered H1 record, three fresh processes per arm and workload | 12 | 45 |
 | J | The reconstruction and large-cold-read peak (M8) x two (20). Worker start-up, replication and first against later jobs (M4), phase clocks at 2 and 4 workers (6). The sampler's neutrality check (2). Worker and parent peaks (M3) on G1 and G3 at 1, 2 and 4 workers are read from D's and E's runs. Payload bytes (M7): counts. Eight workers: feasibility recorded from the 2- and 4-worker runs, no run | 10 | 28 |
 | K | M9: the handwritten rule on two builds, 32 slots; the composed rule, 10 processes | 42 | 12 |
 | L PMwR | The stored PMwR block; fresh ledgr timing on the frozen build; one same-session control of about 25 minutes that stores nothing | 24, bench | 40 to 65, bench |
 
-**H, the option.** The Cut 57 protocol's gates are on four cells: both tiny
-fixtures (same-build paired difference at most 5 ms, paired slowdown at
-most 10 ms), Sharadar at the default thread count (saving above its A/A
-noise, peak no higher), and Sharadar at one thread (any slowdown reported).
-Sharadar at four threads, the dense fixture and the 800k-fact fixture are
-report-only, and the four warm cells are observations
-(`dev/bench/timing/protocols/cut57-snapshot/protocol.md:65-78`). A successor
-with six cold cells (the four gated ones, four threads, and the 800k case
-obligation 15 names) keeps every gate and every named case. It drops the
-dense cold cell and the four warm cells, whose clocks (a warm committed run
-and a three-candidate sweep on the same inputs) the Cut 43 gate window
-takes. Estimated 27 minutes per window instead of 46, so H would be 62
-instead of 100. I have not measured the per-cell times; the estimate
-assumes the warm cells are the long ones. It needs the maintainer's
-acceptance, because the registered protocol says "all eleven cells ... in
-each window" (line 4) and a successor is a new protocol.
+**H, the six-cell protocol (accepted by the maintainer, 2026-12-29).** The
+Cut 57 protocol's gates are on four cells: both tiny fixtures (same-build
+paired difference at most 5 ms, paired slowdown at most 10 ms), Sharadar at
+the default thread count (saving above its A/A noise, peak no higher), and
+Sharadar at one thread (any slowdown reported). Sharadar at four threads,
+the dense fixture and the 800k-fact fixture are report-only, and the four
+warm cells are observations
+(`dev/bench/timing/protocols/cut57-snapshot/protocol.md:65-78`). The
+retained build's protocol has six cold cells: the four gated ones, four
+threads, and the 800k case obligation 15 names. Every gate and every named
+case is kept, with the same limits and twelve pairs. It drops the dense
+cold cell and the four warm cells, whose clocks (a warm committed run and a
+three-candidate sweep on the same inputs) the Cut 43 gate window takes.
+
+Protocol folder plan: one new folder for the retained build, since Cut 57's
+labels are not retried. It holds the six cells, the Cut 57 workloads
+unchanged for them, the same limits and the same pair check
+(`dev/bench/cut57/check-pairs.R`). Two labels: the calibration (the
+candidate on both arms), then the comparison (`be7c1d87` against the
+candidate). The comparison counts only after a valid calibration with both
+tiny noise values at most 5 ms, as Cut 57 required. The growth companion
+and its 1.10 limit are separate and unchanged.
+
+The 27 minutes per window are an estimate: I have not measured the per-cell
+times, and it assumes the warm cells were the long ones in the 42-minute
+eleven-cell window. A rehearsal on the current build replaces it.
 
 **Worker parity and RNG equivalence** stay, as decided. They are
 correctness checks, not timings: every D and E cell compares its results
@@ -126,7 +137,7 @@ candidates on 1, 2 and 4 workers, about 65 minutes more.
 
 | # | Check's point | Disposition |
 | --- | --- | --- |
-| 1 | Verified opening lost gates; no calibration was priced | Accepted. Revision 1 was wrong: obligation 15 lists questions, not four cells, and one tiny control dropped a gate. Both windows of the full protocol are priced. The six-cell successor is offered as an option that needs acceptance |
+| 1 | Verified opening lost gates; no calibration was priced | Accepted. Revision 1 was wrong: obligation 15 lists questions, not four cells, and one tiny control dropped a gate. A calibration window and a comparison window are priced, on the six-cell protocol the maintainer then accepted, which keeps every gate and named case |
 | 2 | Counts cannot replace obligation 6's profile and controls | Accepted, and decided: C is kept in full |
 | 3 | Obligation 22 needs the matched recheck and cost split now | Accepted, and decided: G4 is kept |
 | 4 | The Cut 43 window does not cover all of R2 or of obligation 3 | Accepted. G now holds the stopped-run and no-action reads, the real-data lifecycle clocks before the Cut 43 clocks start, and the warm reads on the fill-heavy fixture; proofs and rows decoded against used are counted |
@@ -244,14 +255,15 @@ library per step.
 
 | Night | Steps, in order | Minutes |
 | --- | --- | ---: |
-| 1, the gates and the version comparison | Cut 43 gate window 70; H1 record 45; Schur fold 12; verified opening, calibration then comparison, and V2, 100; A/A 22 to 26; matched v0.2.2 78 to 87 | 327 to 340 |
+| 1, the gates and the version comparison | Cut 43 gate window 70; H1 record 45; Schur fold 12; verified opening on six cells, calibration 27 then comparison 27, and V2 8; A/A 22 to 26; matched v0.2.2 78 to 87 | 289 to 302 |
 | 2, the product's characteristics | Short-book clocked split 30; sampler neutrality check 2; synthetic grids 98; worker start-up clocks 6; reads 40; walk-forward 30; Sharadar grids 114; reconstruction peak 20 | 340 |
 | Reserve | Whatever a night did not reach, and any second attempt he has disposed | - |
 
-Started at 22:00, each night ends about 03:40 at the estimates and about
-06:30 at one and a half times them. The two nights do not chain: together
-they are over eleven hours. Night 2 does not depend on night 1's results
-and can run first if the H1 registration is late.
+Started at 22:00, night 1 ends about 03:00 and night 2 about 03:40 at the
+estimates, and about 05:30 and 06:30 at one and a half times them. The two
+nights do not chain: together they are ten and a half hours or more. Night
+2 does not depend on night 1's results and can run first if the H1
+registration is late.
 
 By day, on a shared machine: parity, the counts, the store rebuilds with
 their create-and-seal record. In the bench container, after the freeze: the
@@ -320,11 +332,11 @@ opening needs a new protocol folder for the retained build in any case.
 
 ## 12. Still open
 
-1. **Verified opening:** the full protocol twice (100 minutes, priced
-   above), or the six-cell successor (about 62), which needs the
-   maintainer's acceptance.
-2. **The draft protocol `ws3-integrated-1`** awaits his acceptance; the A/A
-   subset is part of what he accepts.
-3. **Unit times for F, G and J** are estimates of estimates: the full
-   campaign gave them only as totals. Rehearsals on the current build,
-   which need no window, will replace them before the nights are booked.
+1. **The draft protocol `ws3-integrated-1`** awaits the maintainer's
+   acceptance; the A/A subset is part of what he accepts.
+2. **The six-cell verified-opening protocol folder** is accepted in shape
+   and not yet written.
+3. **Unit times for F, G, J and the six-cell windows** are estimates of
+   estimates: the full campaign gave them only as totals. Rehearsals on the
+   current build, which need no window, will replace them before the
+   nights are booked.
