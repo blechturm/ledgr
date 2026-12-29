@@ -79,7 +79,8 @@ ledgr_membership_resolve_prepared <- function(data,
     header_order <- order(
       headers$effective_from,
       headers$knowledge_time,
-      headers$set_id
+      headers$set_id,
+      method = "radix"
     )
     headers <- headers[header_order, , drop = FALSE]
   }
@@ -104,7 +105,8 @@ ledgr_membership_resolve_prepared <- function(data,
       order(
         interval_rows$effective_from,
         interval_rows$knowledge_time,
-        interval_rows$fact_id
+        interval_rows$fact_id,
+        method = "radix"
       ),
       ,
       drop = FALSE
@@ -122,31 +124,53 @@ ledgr_membership_resolve_prepared <- function(data,
   interval_instrument_index <- match(interval_rows$instrument_id, all_ids)
   last_complete <- NULL
   if (nrow(headers) > 0L) {
-    for (i in seq_len(nrow(headers))) {
-      header_ref <- paste0("set:", headers$set_id[[i]])
-      if (isTRUE(headers$complete[[i]])) {
+    # Declarations that share both clocks are one authority: admission refuses
+    # the ones that could disagree (ledgr_fact_validate_membership_ties()). A
+    # tied group is therefore applied as a whole, and every declaration in it
+    # that asserts a state is cited, with the evidence IDs in byte order.
+    clock <- ledgr_fact_scope_group(
+      headers, c("effective_from", "knowledge_time"), already_sorted = TRUE
+    )
+    for (group in seq_len(max(clock))) {
+      of_group <- which(clock == group)
+      tied <- length(of_group) > 1L
+      complete <- of_group[headers$complete[of_group] %in% TRUE]
+      if (length(complete) > 0L) {
+        complete_refs <- paste0("set:", headers$set_id[complete])
         if (any(known)) {
           state[known] <- FALSE
           reason[known] <- "omitted_from_complete_set"
-          support[known] <- rep(list(header_ref), sum(known))
+          support[known] <- rep(list(complete_refs), sum(known))
         }
         last_complete <- list(
-          header = headers[i, , drop = FALSE],
-          reference = header_ref
+          header = headers[complete[[length(complete)]], , drop = FALSE],
+          reference = complete_refs
         )
       }
-      row_index <- set_index$by_header[[i]]
+      row_index <- unlist(set_index$by_header[of_group], use.names = FALSE)
       if (length(row_index) > 0L) {
-        row_index <- row_index[!duplicated(set_index$rows$instrument_id[row_index])]
+        header_of_row <- rep(of_group, lengths(set_index$by_header[of_group]))
+        if (!tied) {
+          keep <- !duplicated(set_index$rows$instrument_id[row_index])
+          row_index <- row_index[keep]
+          header_of_row <- header_of_row[keep]
+        }
         instrument_index <- set_instrument_index[row_index]
-        known[instrument_index] <- TRUE
-        state[instrument_index] <- TRUE
-        reason[instrument_index] <- "member_asserted"
-        support[instrument_index] <- Map(
-          c,
-          rep(header_ref, length(row_index)),
-          paste0("fact:", set_index$rows$fact_id[row_index])
+        evidence <- split(
+          c(
+            paste0("set:", headers$set_id[header_of_row]),
+            paste0("fact:", set_index$rows$fact_id[row_index])
+          ),
+          c(instrument_index, instrument_index)
         )
+        if (tied) {
+          evidence <- lapply(evidence, function(ids) sort(unique(ids), method = "radix"))
+        }
+        asserted <- as.integer(names(evidence))
+        known[asserted] <- TRUE
+        state[asserted] <- TRUE
+        reason[asserted] <- "member_asserted"
+        support[asserted] <- unname(evidence)
       }
     }
   }

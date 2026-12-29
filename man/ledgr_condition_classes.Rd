@@ -193,6 +193,7 @@
 \alias{ledgr_fact_invalid_subtype}
 \alias{ledgr_fact_invalid_supersession}
 \alias{ledgr_fact_invalid_time}
+\alias{ledgr_fact_membership_tie_conflict}
 \alias{ledgr_fact_structural_conflict}
 \alias{ledgr_fact_unvalidated_term}
 \alias{ledgr_failed_sweep_candidate}
@@ -1107,6 +1108,8 @@ tier boundary.
 \item \code{ledgr_fact_invalid_supersession} reports the fact invalid supersession
 boundary.
 \item \code{ledgr_fact_invalid_time} reports the fact invalid time boundary.
+\item \code{ledgr_fact_membership_tie_conflict} reports membership sets of one
+universe that share both clocks and disagree.
 \item \code{ledgr_fact_structural_conflict} reports the fact structural conflict
 boundary.
 \item \code{ledgr_fact_unvalidated_term} reports the fact unvalidated term

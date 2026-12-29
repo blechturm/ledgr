@@ -56,8 +56,13 @@ ledgr_availability_prepared_membership_plan <- function(data, universe_id, key) 
   headers <- headers[as.character(headers$universe_id) == universe_id, , drop = FALSE]
   rows <- data$membership
   rows <- rows[as.character(rows$universe_id) == universe_id, , drop = FALSE]
-  headers <- headers[order(headers$effective_from, headers$knowledge_time, headers$set_id), , drop = FALSE]
+  headers <- headers[order(headers$effective_from, headers$knowledge_time, headers$set_id, method = "radix"), , drop = FALSE]
   n_headers <- nrow(headers)
+  # Declarations that share both clocks are one authority (admission refuses
+  # the ones that could disagree), so a winning state cites every tied
+  # declaration that asserts it.
+  h_group <- ledgr_fact_scope_group(headers, c("effective_from", "knowledge_time"), already_sorted = TRUE)
+  h_tied <- tabulate(h_group, max(c(h_group, 0L)))[h_group] > 1L
   h_effective <- ledgr_availability_prepared_seconds(headers$effective_from)
   h_knowledge <- ledgr_availability_prepared_seconds(headers$knowledge_time)
   h_from <- pmax(h_effective, h_knowledge)
@@ -72,7 +77,7 @@ ledgr_availability_prepared_membership_plan <- function(data, universe_id, key) 
   elig_times <- h_from[elig_order]
 
   interval <- rows[is.na(rows$set_id), , drop = FALSE]
-  interval <- interval[order(interval$effective_from, interval$knowledge_time, interval$fact_id), , drop = FALSE]
+  interval <- interval[order(interval$effective_from, interval$knowledge_time, interval$fact_id, method = "radix"), , drop = FALSE]
   iv_effective <- ledgr_availability_prepared_seconds(interval$effective_from)
   iv_knowledge <- ledgr_availability_prepared_seconds(interval$knowledge_time)
   iv_start <- pmax(iv_effective, iv_knowledge)
@@ -87,6 +92,37 @@ ledgr_availability_prepared_membership_plan <- function(data, universe_id, key) 
   # every run, sweep and staged worker holds keeps no other fact column
   # (audit F03).
   set_index$rows <- set_index$rows[c("instrument_id", "fact_id")]
+  # An omission cites every tied complete declaration, in byte order (the
+  # headers are already in that order within a clock group). For a group of
+  # one this is the declaration's own reference.
+  h_omitted <- rep("", n_headers)
+  if (any(h_complete)) {
+    by_group <- vapply(
+      split(paste0("set:", headers$set_id[h_complete]), h_group[h_complete]),
+      paste, character(1), collapse = "|"
+    )
+    h_omitted[h_complete] <- by_group[as.character(h_group[h_complete])]
+  }
+  # A member of a tied group cites every declaration of the group that
+  # contains it, with its asserting rows; evidence IDs unique, in byte order.
+  tie_keys <- character()
+  tie_winner <- character()
+  tied_headers <- which(h_tied)
+  if (length(tied_headers) > 0L) {
+    tied_rows <- unlist(set_index$by_header[tied_headers], use.names = FALSE)
+    header_of_row <- rep(tied_headers, lengths(set_index$by_header[tied_headers]))
+    position <- match(as.character(set_index$rows$instrument_id[tied_rows]), key)
+    held <- !is.na(position)
+    cited <- split(
+      c(paste0("set:", headers$set_id[header_of_row[held]]),
+        paste0("fact:", set_index$rows$fact_id[tied_rows[held]])),
+      rep(paste(h_group[header_of_row[held]], position[held], sep = "\037"), 2L)
+    )
+    tie_keys <- names(cited)
+    tie_winner <- vapply(cited, function(ids) {
+      paste(sort(unique(ids), method = "radix"), collapse = "|")
+    }, character(1), USE.NAMES = FALSE)
+  }
   headers <- headers["set_id"]
   interval <- interval["fact_id"]
 
@@ -96,6 +132,11 @@ ledgr_availability_prepared_membership_plan <- function(data, universe_id, key) 
     header_from = h_from,
     header_complete = h_complete,
     header_knowledge = h_knowledge,
+    header_group = h_group,
+    header_tied = h_tied,
+    header_omitted = h_omitted,
+    tie_keys = tie_keys,
+    tie_winner = tie_winner,
     set_index = set_index,
     eligibility_order = elig_order,
     eligibility_times = elig_times,
@@ -115,6 +156,11 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
   headers <- plan$headers
   h_complete <- plan$header_complete
   h_knowledge <- plan$header_knowledge
+  h_group <- plan$header_group
+  h_tied <- plan$header_tied
+  h_omitted <- plan$header_omitted
+  tie_keys <- plan$tie_keys
+  tie_winner <- plan$tie_winner
   set_index <- plan$set_index
   elig_order <- plan$eligibility_order
   elig_times <- plan$eligibility_times
@@ -194,7 +240,7 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
     selected_knowledge <- rep(-Inf, n_key)
     if (latest_complete > 0L) {
       omitted <- known & !member
-      winner[omitted] <- paste0("set:", headers$set_id[[latest_complete]])
+      winner[omitted] <- h_omitted[[latest_complete]]
       selected_knowledge[omitted] <- h_knowledge[[latest_complete]]
     }
     if (any(member)) {
@@ -203,6 +249,15 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
         "|fact:", header_state$member_fact[member]
       )
       selected_knowledge[member] <- header_state$member_knowledge[member]
+      tied_member <- which(member)
+      tied_member <- tied_member[h_tied[member_header[tied_member]]]
+      if (length(tied_member) > 0L) {
+        cited <- match(
+          paste(h_group[member_header[tied_member]], tied_member, sep = "\037"),
+          tie_keys
+        )
+        winner[tied_member[!is.na(cited)]] <- tie_winner[cited[!is.na(cited)]]
+      }
     }
     cached_detail <<- list(
       reason = reason,

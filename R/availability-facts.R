@@ -48,6 +48,16 @@ ledgr_fact_schema_version <- 2L
 #' about one set or member refuse at construction. For Date inputs inspect
 #' `civil_time` to see the original date and resolved clock.
 #'
+#' Two membership sets of one universe with the same effective time and the
+#' same knowledge time must not disagree, because no order between them is
+#' given. Partial sets combine. If one of them is complete, every other
+#' complete set for those two times must list the same members and every
+#' partial set must stay inside that list; otherwise the family refuses with
+#' `ledgr_fact_membership_tie_conflict`, naming the universe, the two times
+#' and the sets. To resolve it, give the lists different knowledge times if
+#' one was known later, or declare them as separate universes. Date-labelled
+#' sets are checked once [ledgr_facts()] has resolved their sessions.
+#'
 #' Membership intervals require `instrument_id`, `effective_from`, and
 #' `member`; `effective_to` and `knowledge_time` are optional. Membership
 #' snapshots require `effective_from` plus either row-wise `instrument_id` or
@@ -100,7 +110,8 @@ ledgr_fact_schema_version <- 2L
 #' @section Errors:
 #' Structural input failures inherit from `ledgr_invalid_args`. The primary
 #' classes are `ledgr_fact_invalid_shape`, `ledgr_fact_invalid_interval`,
-#' `ledgr_fact_identity_conflict`, `ledgr_fact_structural_conflict`,
+#' `ledgr_fact_identity_conflict`, `ledgr_fact_structural_conflict` (with its
+#' subclass `ledgr_fact_membership_tie_conflict`),
 #' `ledgr_fact_invalid_supersession`, `ledgr_fact_invalid_completeness`,
 #' `ledgr_fact_unvalidated_term`, `ledgr_session_invalid`,
 #' `ledgr_session_time_ambiguous`, and `ledgr_session_time_nonexistent`.
@@ -1188,6 +1199,7 @@ ledgr_fact_family_settle <- function(family,
         rows$instrument_id,
         method = "radix"
       ), , drop = FALSE]
+      ledgr_fact_validate_membership_ties(headers, rows)
     } else {
       if (isTRUE(intervals)) {
         ledgr_fact_validate_intervals(
@@ -2301,6 +2313,72 @@ ledgr_fact_status_unrelated_overlap <- function(rows,
     ancestor <- ancestor[keep]
   }
   opposing > related
+}
+
+# Set declarations of one universe that share both resolved clocks are one
+# authority, so their result must not depend on the order they are applied
+# in (membership authority, MA1). With only partial sets in a tied group their
+# union holds. With a complete set, every complete set in the group must hold
+# the same members and every partial set must stay inside them. A declaration
+# without a resolved knowledge time joins no group. Tied groups are found on
+# the headers, which are few; member lists are compared only inside those
+# groups, with grouped operations and no loop over sets, instruments or pairs.
+ledgr_fact_validate_membership_ties <- function(headers, rows) {
+  if (is.null(headers) || nrow(headers) < 2L) return(invisible(TRUE))
+  known <- !is.na(headers$knowledge_time) & !is.na(headers$effective_from)
+  if (sum(known) < 2L) return(invisible(TRUE))
+  sets <- headers[known, c("universe_id", "set_id", "effective_from", "knowledge_time", "complete"), drop = FALSE]
+  group <- ledgr_fact_scope_group(sets, c("universe_id", "effective_from", "knowledge_time"))
+  complete <- sets$complete %in% TRUE
+  n_groups <- max(group)
+  tied <- (tabulate(group, n_groups) > 1L & tabulate(group[complete], n_groups) > 0L)[group]
+  if (!any(tied)) return(invisible(TRUE))
+  sets <- sets[tied, , drop = FALSE]
+  group <- group[tied]
+  complete <- complete[tied]
+
+  # The reference list of a group is its first complete set in byte order.
+  by_reference <- order(group, !complete, sets$set_id, method = "radix")
+  first_of_group <- by_reference[!duplicated(group[by_reference])]
+  reference <- integer(n_groups)
+  reference[group[first_of_group]] <- first_of_group
+
+  set_key <- function(universe, set) paste(universe, set, sep = "\037")
+  in_set <- which(!is.na(rows$set_id))
+  set_of_row <- match(set_key(rows$universe_id[in_set], rows$set_id[in_set]),
+                      set_key(sets$universe_id, sets$set_id))
+  in_set <- in_set[!is.na(set_of_row)]
+  set_of_row <- set_of_row[!is.na(set_of_row)]
+  group_of_row <- group[set_of_row]
+  member_key <- paste(group_of_row, rows$instrument_id[in_set], sep = "\037")
+  reference_rows <- set_of_row == reference[group_of_row]
+  outside <- is.na(match(member_key, member_key[reference_rows]))
+  size <- tabulate(set_of_row, nrow(sets))
+  unequal <- complete & size != size[reference[group]]
+  conflict <- c(group_of_row[outside], group[unequal])
+  if (length(conflict) == 0L) return(invisible(TRUE))
+
+  first <- which(group == min(conflict))
+  stamp <- function(x) format(x, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  set_ids <- sort(sets$set_id[first], method = "radix")
+  rlang::abort(
+    sprintf(
+      paste(
+        "Membership universe '%s' has %d set declarations effective %s and known %s that disagree: %s.",
+        "A complete list must equal every other complete list declared for the same two times,",
+        "and a partial list must stay inside it.",
+        "Give the lists different knowledge times if one was known later, or declare them as separate universes."
+      ),
+      sets$universe_id[[first[[1L]]]], length(set_ids),
+      stamp(sets$effective_from[[first[[1L]]]]), stamp(sets$knowledge_time[[first[[1L]]]]),
+      paste(set_ids, collapse = ", ")
+    ),
+    class = c("ledgr_fact_membership_tie_conflict", "ledgr_fact_structural_conflict", "ledgr_invalid_args"),
+    universe_id = sets$universe_id[[first[[1L]]]],
+    effective_from = sets$effective_from[[first[[1L]]]],
+    knowledge_time = sets$knowledge_time[[first[[1L]]]],
+    set_ids = set_ids
+  )
 }
 
 ledgr_fact_validate_membership_conflicts <- function(rows) {

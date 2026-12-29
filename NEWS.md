@@ -20,6 +20,15 @@
 - Actions due together now post in economic order. A change of order can
   change cash rounding, a threshold decision and subsequent trades. Compare
   event sequences before attributing a change to strategy behavior.
+- Two membership lists of one universe with the same effective time and the
+  same knowledge time must agree. Complete lists must name the same members
+  and a partial list must stay inside them; otherwise
+  `ledgr_facts_membership_snapshots()`, `ledgr_facts()` or sealing raises
+  `ledgr_fact_membership_tie_conflict` and names the lists. Before, the run
+  proceeded and the winning list depended on the lists' names and the
+  session's locale. Give the lists different knowledge times if one was
+  known later, or declare two universes. Where several lists assert a
+  membership state, its evidence now cites all of them.
 
 ## Sweeps and walk-forward training
 

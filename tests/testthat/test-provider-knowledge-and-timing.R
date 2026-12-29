@@ -53,6 +53,62 @@ test_that("members sort by stable ID before held nonmembers and provider reads a
   expect_identical(fixed$decision_view(late, positions)$axis, c("z", "B", "a", "Zheld"))
 })
 
+test_that("a membership state cites every tied declaration that asserts it, in byte order, in both resolvers", {
+  at <- as.POSIXct("2024-01-02", tz = "UTC")
+  cutoff <- as.POSIXct("2024-02-01", tz = "UTC")
+  key <- c("AAA", "BBB", "CCC")
+  declare <- function(lists, complete, ids, known = rep(at, length(lists)), reversed = FALSE) {
+    input <- data.frame(effective_from = rep(at, length(lists)), knowledge_time = known,
+                        source = paste0("vendor_", seq_along(lists)), set_id = ids, stringsAsFactors = FALSE)
+    input$members <- I(lists)
+    if (reversed) {
+      input <- input[rev(seq_len(nrow(input))), , drop = FALSE]
+      complete <- rev(complete)
+    }
+    ledgr::ledgr_facts_membership_snapshots(input, "U", complete = complete)
+  }
+  # The reading resolver, through the public call, and the fold's prepared one.
+  read <- function(family) {
+    rows <- ledgr::ledgr_facts_resolve(family, "membership", "U", cutoff, key)$rows
+    stats::setNames(rows$evidence_ids, rows$instrument_id)[key]
+  }
+  prepared <- function(family) {
+    data <- ledgr:::ledgr_facts_inspection_data(ledgr::ledgr_facts(family))
+    resolve <- attr(ledgr:::ledgr_availability_prepared_membership(data, "U", key), "resolve")
+    stats::setNames(resolve(as.numeric(cutoff))$winner, key)
+  }
+  ids <- function(text) strsplit(text, "|", fixed = TRUE)[[1L]]
+
+  # A complete list "b" with a contained partial list "a": AAA is asserted by
+  # both, BBB by "b" alone, CCC is omitted by the one complete list.
+  for (reversed in c(FALSE, TRUE)) {
+    contained <- declare(list("AAA", c("AAA", "BBB")), c(FALSE, TRUE), c("a", "b"), reversed = reversed)
+    seen <- read(contained)
+    expect_identical(prepared(contained), seen)
+    both <- ids(seen[["AAA"]])
+    expect_identical(both[startsWith(both, "set:")], c("set:a", "set:b"))
+    expect_identical(sum(startsWith(both, "fact:")), 2L)
+    expect_identical(both, sort(both, method = "radix"))
+    one <- ids(seen[["BBB"]])
+    expect_identical(one[startsWith(one, "set:")], "set:b")
+    expect_identical(length(one), 2L)
+    expect_identical(seen[["CCC"]], "set:b")
+
+    # Two equal complete lists: the omission cites both.
+    equal <- declare(list("AAA", "AAA"), c(TRUE, TRUE), c("m", "k"), reversed = reversed)
+    expect_identical(prepared(equal), read(equal))
+    expect_identical(read(equal)[["BBB"]], "set:k|set:m")
+    expect_identical(ids(read(equal)[["AAA"]])[3:4], c("set:k", "set:m"))
+  }
+
+  # A later-known complete list wins alone and cites only itself.
+  later <- declare(list("AAA", "AAA", "BBB"), c(TRUE, TRUE, TRUE), c("m", "k", "z"),
+                   known = c(at, at, at + 86400))
+  expect_identical(prepared(later), read(later))
+  expect_identical(read(later)[["AAA"]], "set:z")
+  expect_identical(ids(read(later)[["BBB"]])[[1L]], "set:z")
+})
+
 test_that("status coverage is all or nothing and a future-known winner cannot shadow a current conflict", {
   status <- ledgr::ledgr_facts_trading_status(data.frame(instrument_id = "AAA", source = c("one", "two", "correction"),
     status = c("active", "halted", "active"), precedence = c(1L, 1L, 2L),

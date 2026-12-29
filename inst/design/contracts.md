@@ -1446,6 +1446,19 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   headers and member assertions before hashing. `character(0)` is an empty set;
   complete sets establish omission for their knowable effective state, while
   partial sets never fabricate negative assertions.
+- Set declarations of one universe that share both resolved clocks are one
+  authority and must not depend on order (Cut 69 LDG-3456, membership MA1).
+  With only partial sets in a tied group their union holds. With a complete
+  set, every complete set in the group must hold the same members and every
+  partial set must stay inside them; otherwise the family refuses with
+  `ledgr_fact_membership_tie_conflict`, a subclass of
+  `ledgr_fact_structural_conflict` carrying the universe, both clocks and the
+  conflicting set IDs in byte order. The check runs when the family is
+  built, again after civil labels resolve, and on the stored declarations at
+  seal, over the whole bundle including ties outside any run window. A
+  declaration without a resolved knowledge time joins no group.
+  Effective-time then knowledge-time precedence, the interval rules and the
+  missing-knowledge policy are unchanged.
 - Invalid observations fail snapshot creation by default. The dataframe adapter
   may exclude them only through explicit
   `invalid_observations = "quarantine"` with declared sessions. Excluded rows,
@@ -1715,6 +1728,15 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   shadow a lower-precedence tie. Future facts may change snapshot and descendant
   identity but must not rewrite earlier context, errors, features, or supported
   telemetry.
+- A membership state is attributed to every set declaration of its winning
+  clock group that asserts it (Cut 69 LDG-3456). A member cites the complete
+  and partial sets that contain it with their asserting rows; an omission
+  cites every tied complete set. Where more than one declaration is cited,
+  the evidence IDs are unique and in byte order. Both resolvers, the reading
+  one and the fold's prepared one, give the same attribution, and their
+  remaining `set_id` and interval `fact_id` tie-breaks use byte order, never
+  the session locale. Development builds before the Cut 64 format establish
+  no membership-correspondence evidence.
 - Declared-session decisions occur at declared session closes. Each
   non-terminal decision resolves execution-time facts and records accepted
   fills and events at the next declared session opening. Membership remains
