@@ -12499,7 +12499,8 @@ cuts:
   - id: 70
     name: "Protect ledgr from shared DuckDB settings"
     cut: "2026-12-29"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-29 by the maintainer, accepting WS133 (LDG-3459, LDG-3460) after its independent close review (PASS_AFTER_PATCHES, patches confirmed), his disposition of the Cut 57 seal test (the public seal refusal stands; the test expects the typed refusal and an unchanged snapshot, with the hash-level immunity coverage kept) and combined qualification q8 at 078a685e (Windows and Linux checks OK, debug comparison identical). q5 and q6 stay failed qualification records. Integrated as squashed commits through baseline/cut64-v0.3.0; the cut's branch history is not merged."
     workstreams: [133]
     accepted: >-
       Maintainer approved [revision 3](https://github.com/blechturm/ledgr/blob/aa4fb8fc/dev/audit/ws3_ws9/correctness_b_proposal.md)
@@ -14726,15 +14727,19 @@ workstreams:
   - id: 133
     name: "Connection-level protection against shared DuckDB settings"
     cut: 70
-    status: "pending"
+    status: "complete"
+    accepted: "2026-12-29: the maintainer closed Cut 70 (\"yes\" to \"Do you close Cut 70 and accept WS135?\") after the close review, his seal-test disposition and combined qualification q8."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3460", reason: "One guarantee across owned and caller-supplied connections."}
+    close_review: "PASS_AFTER_PATCHES at 9011e79d (independent clean-context Claude on Fable, Type 1; WS3/WS9 implemented with a Codex session for execution and evidence; [close_review.md](../../../dev/audit/ws133/close_review.md)). No hole and no design concern; the scope of SET and RESET confirmed by behaviour on DuckDB 2.0.0 and 2.0.1. Finding 1 (blocking, evidence only): the insertion-order witness could not fail; its fixture now spreads the instrument over row groups and records both versions. Finding 2 (advisory, applied): the refusal and NEWS name SET SESSION on the supplied connection. Finding 3 (advisory, no patch). Both patches confirmed PASS by a fresh Codex session at 4805f1db. Combined runs q5 and q6 then failed one existing Cut 57 seal test; by the maintainer's disposition the refusal stands and the test was amended at 2aba700e, confirmed PASS by a fresh Codex session. Whole suite, debug comparison and package checks from combined qualification q8."
   - id: 135
     name: "Explanation and inspection-context presentation"
     cut: 72
-    status: "in_progress"
+    status: "complete"
+    accepted: "2026-12-29: the maintainer accepted WS135 (LDG-3465, LDG-3466) (\"yes\" to \"Do you close Cut 70 and accept WS135?\"). Cut 72 stays open for WS136. Owed, as the cut requires: a repeat of the explanation read and print evidence after Cut 64."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3466, before WS136 relies on its helpers", reason: "Shared display helpers and evidence-preserving explanation, snapshot and pulse prints."}
+    close_review: "PASS_AFTER_PATCHES at aa3b8d16 (independent clean-context Claude, Type 1; Codex implemented; [close_review.md](../../../dev/audit/ws135/close_review.md)). Four low findings applied (NEWS wording, pulse label width, the Cut 58 replay's mixed-instrument and wrapped-header handling with an LDG-3466 owner rule, right-aligned numeric columns); a replay-gate item fixed and confirmed PASS. By the maintainer's decision codes print exactly and histories and the tally show the stored reason combination (cbd65d07); its independent review returned four items, applied at 98a507fb and confirmed PASS at 1bb5565c. WS12's scratch render passed on 1bb5565c with discovery taught in both introductory guides. Whole suite, debug comparison and package checks from combined qualification q8."
   - id: 136
     name: "Run presentation"
     cut: 72
@@ -30101,7 +30106,7 @@ tickets:
   - id: "LDG-3459"
     title: "Pin and check DuckDB settings at the store gate; reset before handover"
     workstream: 133
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: []
@@ -30112,7 +30117,7 @@ tickets:
   - id: "LDG-3460"
     title: "Statement inventory, dispositions and regression controls for shared settings"
     workstream: 133
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3459"]
@@ -30123,7 +30128,7 @@ tickets:
   - id: "LDG-3465"
     title: "Explanation displays: vertical single decision, histories, selections and empty results"
     workstream: 135
-    status: "in_progress"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -30134,7 +30139,7 @@ tickets:
   - id: "LDG-3466"
     title: "Snapshot and pulse context presentation"
     workstream: 135
-    status: "in_progress"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3465"]
