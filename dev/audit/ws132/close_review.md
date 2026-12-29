@@ -169,3 +169,20 @@ No message about an exclusive timing window reached me. All R work had ended bef
 - An in-memory store. My probe's snapshot turned out to be a file.
 - Identity: that run and snapshot identities are unchanged is from the diff, not from a comparison.
 - The product alternative of finding 4 and the patch of finding 5 were not run.
+
+## Confirmation of the close-review patches
+
+**PASS** at `ab5e0794` against `3d9024dd` (`7a2f7006` the patches, `ab5e0794` the handoff and records). Same reviewer, a focused confirmation and not a new review. Nothing remains open from findings 1, 2, 3 and 6. Findings 4, 5 and 7 were not taken, as decided.
+
+1. **Finding 3: confirmed.** The product change is my patch and nothing wider: one condition changed and two lines added at R/diagnostic-decoder.R:869–873. The only other changes under `R/` are the validator's header comment (:369–370) and the roxygen of `ledgr_diagnostic_corrupt`. `src/` is unchanged. The witness "a stored row before the proof row is refused under a reused validation proof" makes the store-file probe blind, so the validation proof is reused. On DuckDB 2.0.1 in my scratch copy it passes 6 of 6 with the correction and fails 1 of 6 with the two lines reverted. The checked-in 2.0.0 records say the same: 5 of 6 before, 6 of 6 after.
+2. **Finding 1: confirmed.** My case is in as given and passes 11 of 11. The two fault arms `count` and `held_names` are added. Spot-checks in scratch copies, each against the patched tests:
+   - without the read's cells clause (R/diagnostic-decoder.R:756) my case fails 2 of 11;
+   - with the member count out of the key (R/availability-results.R:591) the projection case fails 2 of 32;
+   - with the held names out of the key (:563–564) it fails 2 of 32.
+
+   The failures are counted, not labelled by fault. Round 3 recorded that the six earlier faults stay green under those two key changes, so the failures are the new arms'.
+3. **Finding 2: confirmed.** NEWS and the contract carry my wording: the gates before the one committed state, the store condition, the run store's snapshot and a separately attached snapshot file, the reads that generate holds, and a change the token cannot see. `R/availability-results.R` is unchanged, so every read of condition 2 is still inside the transaction: the decode, membership through the provider, positions, the header lookup, marks, terminal evidence and the projection all run in the callbacks at :782–784 and :886–888. One note on the NEWS sentence: a commit that lands after the opening checks and before the transaction begins is seen whole by that read. "Not mixed into the read" is accurate for it.
+4. **Finding 6: confirmed.** The handoff names the amended recovery test (handoff.md:193–196). The validator's header comment lists the digest comparison. The help text names the held-nonmember count, the lost close and the missing header. The Rd text equals the roxygen text; I compared them by reading and did not run roxygen.
+5. **Tests and scope: confirmed, with one precise note.** Only `tests/testthat/test-persistence-fold-evidence.R` changed under `tests/`: +60 −1. The one changed line is the fault list of the projection case, which gained the two arms. No setup or expectation was removed or weakened. The two commits touch twelve files: NEWS, the contract, two `R/` files, the Rd, one test file, the handoff and five witness files. Nothing else.
+
+**Ran** (scratch copies of `ab5e0794` under E:/…/ws132-close/, DuckDB 2.0.1, debug on): the fold-evidence topic, 619 of 619 in 30 cases (594 before, plus 11, 6 and 8); the three witness cases on the pin and on two mutated copies, with the results above. **Read:** the diff of the two commits, the handoff's close-review section, the witness script and its four records. DuckDB 2.0.0 is from the records only. No whole suite, no package check, no timing. No message that the timing window was starting reached me; all R work has ended.
