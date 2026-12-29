@@ -7,6 +7,22 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## Cut 64 timing input · relay to WS3/WS9 before booking
+
+Initial joint proposal on plan/m1-cut64 at dd5d13b9c. Review in progress.
+The reviewer caught an ambiguity, confirmed in
+[Cut 43 checker lines 258–262](../../bench/v0_2_3_cut43_diagnostic_records/timing/gates.R#L258-L262).
+WS126 and WS132 share the later implementation base. To use the accepted
+A/A, the **paired timing base must be a4813f3826ec36591aa4c90080b26240b98c0907**,
+regardless of that later base. Check work by cell and frozen requests and
+row counts against the calibration before reserving the window. Rebuild
+the candidate inputs in the new format and compare sealed roots.
+Please confirm WS3/WS9 plan this pairing. A different timing base needs
+its own matched calibration through the lead. No new gate requested.
+
+[WS123 controls](handoff-ws123.md) published. q4 pin acknowledged.
+M1 will stay off R throughout announced Cut 43 windows.
+
 ## WS123 local qualification complete · combined slot fully released to lead
 
 3e47ed893, eight installed production commands successful. All four
