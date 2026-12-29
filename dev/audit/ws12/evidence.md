@@ -52,6 +52,15 @@ fits. Long code, wide tables and existing print detail can scroll.
 Checked all 155 files against the review ZIP. No external publication.
 No frozen qualification, full-site render or new receipt campaign.
 
+**Discovery follow-up at 91634f20.** Replayed the Reading a Run setup,
+refusal filter, selection and closure in a fresh vanilla session on
+the same installation. After closing both handles,
+`tibble::as_tibble(refusals)` preserved all 23 fields and both rows
+from the 1,260 DEMO_01 decisions. Filtering after conversion gave the
+same result. Converting the four-column selection retained exactly
+those names in order. This checks the guidance for the current reader.
+The proposed console changes still await an installed candidate.
+
 ## Returned values and selected checks
 
 | Source | Chunks | Observations on this installation |

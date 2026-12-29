@@ -15,7 +15,7 @@ The [gallery](presentation/gallery.md) at **bad8a4e8** remains historical
 evidence. The new handoff supersedes its approval status and priorities.
 Coordinate with M1 on Cut 64 before refreshing output. Production
 acceptance follows an installed comparison. The Cut 43 window has closed.
-WS12 remains off R and rendering at the maintainer's request.
+The maintainer lifted the R hold. Light serial checks have resumed.
 
 Integration **a4813f38** registers Cuts 63, 69 and 70. Its installation
 inputs match the prior product. WS12 retains merge base **b5f06b03**
