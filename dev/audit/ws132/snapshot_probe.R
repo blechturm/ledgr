@@ -54,6 +54,13 @@ invisible(value(c1))
 DBI::dbExecute(c2, "UPDATE t SET v = 'dddddddd' WHERE k = 1")
 say("1c. BEGIN, read of the table, commit elsewhere, read sees: ", value(c1), "  (cccccccc: fixed by then)")
 DBI::dbExecute(c1, "ROLLBACK")
+# The statement ledgr issues right after its own BEGIN.
+DBI::dbExecute(c1, "BEGIN TRANSACTION")
+invisible(DBI::dbGetQuery(c1, "SELECT current_transaction_id() AS transaction_id"))
+DBI::dbExecute(c2, "UPDATE t SET v = 'eeeeeeee' WHERE k = 1")
+say("1d. BEGIN, SELECT current_transaction_id(), commit elsewhere, read sees: ", value(c1),
+    "  (dddddddd: reading the transaction id fixes the snapshot; eeeeeeee: it does not)")
+DBI::dbExecute(c1, "ROLLBACK")
 
 # 2. Does the token see a commit at once? Twenty commits, same process.
 missed <- 0L

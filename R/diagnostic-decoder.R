@@ -79,16 +79,15 @@ ledgr_diagnostic_db_get_query <- function(con, statement, ...) {
 # transaction and reuses the id inside one. A cache hit therefore needs only
 # this constant-size probe to refuse reuse while uncommitted state could be
 # visible on the connection.
+ledgr_diagnostic_transaction_id <- function(con) {
+  ledgr_diagnostic_db_get_query(
+    con,
+    "SELECT current_transaction_id() AS transaction_id"
+  )$transaction_id[[1L]]
+}
+
 ledgr_diagnostic_explicit_transaction <- function(con) {
-  first <- ledgr_diagnostic_db_get_query(
-    con,
-    "SELECT current_transaction_id() AS transaction_id"
-  )$transaction_id[[1L]]
-  second <- ledgr_diagnostic_db_get_query(
-    con,
-    "SELECT current_transaction_id() AS transaction_id"
-  )$transaction_id[[1L]]
-  identical(first, second)
+  identical(ledgr_diagnostic_transaction_id(con), ledgr_diagnostic_transaction_id(con))
 }
 
 ledgr_diagnostic_persisted_state <- function(con, coverage, summaries) {
@@ -599,12 +598,22 @@ ledgr_diagnostic_require_coverage <- function(con, run_ids, reconciliation = FAL
     NULL
   }
   cache_key <- paste(sort(unique(as.character(run_ids)), method = "radix"), collapse = "\r")
+  # TRUE only on the connection and inside the read transaction that ledgr
+  # itself opened while it was idle (ledgr_diagnostic_consistent_read()).
+  own <- if (is.environment(state)) state$diagnostic_read_transaction
+  own <- !is.null(own) && identical(own, ledgr_diagnostic_transaction_id(con))
   validation_state <- NULL
   # Each run's summary exists once and carries its own hash: checked on every
   # call, with or without a read cache, so the validation before commit
   # checks it too. The cached proof below is keyed on these rows.
   summaries <- ledgr_diagnostic_summary_read(con, run_ids)
   if (!is.null(cache)) {
+    # Order matters inside ledgr's own read transaction: its snapshot was
+    # fixed when the transaction was opened, before this look at the store
+    # files. A token equal to a stored one then means the files show no
+    # commit between the stored validation and that snapshot. The files are
+    # supporting evidence: a commit that left their size and time unchanged
+    # would not be seen, which is why each read statement proves its own axis.
     validation_state <- ledgr_diagnostic_persisted_state(
       con, coverage, summaries
     )
@@ -615,12 +624,13 @@ ledgr_diagnostic_require_coverage <- function(con, run_ids, reconciliation = FAL
     } else {
       if (exists(cache_key, envir = cache, inherits = FALSE) &&
           identical(get(cache_key, envir = cache, inherits = FALSE), validation_state)) {
-        if (!ledgr_diagnostic_explicit_transaction(con)) {
+        if (own || !ledgr_diagnostic_explicit_transaction(con)) {
           if (reconciliation) return(ledgr_reconciliation_read(con, run_ids, summaries))
           return(invisible(TRUE))
         }
-        # An uncommitted change can be visible only to this connection. Drop
-        # the persisted-state proof and validate the transaction cold.
+        # A caller's transaction: an uncommitted change can be visible only
+        # to this connection. Drop the persisted-state proof and validate the
+        # transaction cold.
         rm(list = cache_key, envir = cache)
       }
     }
@@ -636,20 +646,59 @@ ledgr_diagnostic_require_coverage <- function(con, run_ids, reconciliation = FAL
     )
   }
   cash <- ledgr_reconciliation_read(con, covered, summaries)
-  if (!is.null(cache)) {
+  # A proof is stored only outside a transaction. Inside ledgr's own read
+  # transaction the validation above proved the snapshot, while the files may
+  # already describe a later commit: a stored proof is used there, never made.
+  if (!is.null(cache) && !own) {
     # Validation registers and removes temporary relations. Capture the
     # store token after that work so the proof describes the persisted state
-    # that later public reads will observe.
+    # that later public reads will observe. Outside a transaction each
+    # statement above saw the latest commit: the proof is stored only when
+    # the token is still the one taken before them, so that the files show
+    # no commit during the validation.
+    before <- validation_state
     validation_state <- ledgr_diagnostic_persisted_state(
       con, coverage, summaries
     )
-    if (!is.null(validation_state) &&
+    if (!is.null(validation_state) && identical(validation_state, before) &&
         !ledgr_diagnostic_explicit_transaction(con)) {
       assign(cache_key, validation_state, envir = cache)
     }
   }
   if (reconciliation) return(cash)
   invisible(TRUE)
+}
+
+# One availability or explanation read sees one committed state of the store,
+# from the decision trace to the published projection. On an idle connection
+# ledgr opens its own read transaction and rolls it back on every exit. A
+# caller's active transaction is borrowed and left exactly as found: nothing
+# is begun or ended, and validation inside it stays cold. With `validate`,
+# the read decodes the trace: its whole-trace proof is established here,
+# before the transaction, which is the only place a proof is stored. Inside,
+# a stored proof is used while the store token still matches; otherwise the
+# snapshot itself is validated and nothing is stored.
+ledgr_diagnostic_consistent_read <- function(con, run_id, validate, read) {
+  if (ledgr_diagnostic_explicit_transaction(con)) return(read())
+  if (validate) ledgr_diagnostic_require_coverage(con, run_id)
+  state <- attr(con, "ledgr_diagnostic_validation_state", exact = TRUE)
+  begun <- finished <- FALSE
+  on.exit({
+    if (is.environment(state)) state$diagnostic_read_transaction <- NULL
+    # After an error the cause stays the error, not a failed rollback.
+    if (finished) DBI::dbRollback(con) else if (begun) try(DBI::dbRollback(con), silent = TRUE)
+  }, add = TRUE)
+  suspendInterrupts({
+    DBI::dbBegin(con)
+    begun <- TRUE
+    # Reading the transaction id fixes the snapshot (BEGIN alone does not),
+    # and names this transaction on this connection as ledgr's own.
+    id <- ledgr_diagnostic_transaction_id(con)
+    if (is.environment(state)) state$diagnostic_read_transaction <- id
+  })
+  value <- read()
+  finished <- TRUE
+  value
 }
 
 # --- the decoder ---------------------------------------------------------------

@@ -3905,6 +3905,21 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   the header's cells. A pulse at which the
   decoded trace holds an instrument decision must have a header; at other
   times the views project as before.
+  An availability or explanation read sees one committed state of the store,
+  from the decision trace through membership, positions, marks and header
+  checks to the published projection. On an idle connection ledgr opens its
+  own read transaction and rolls it back on every exit, a refusal and an
+  interrupt included; it writes nothing. A caller's active transaction is
+  borrowed, neither committed nor rolled back, and validated cold. Inside
+  ledgr's own read transaction the persisted-state proof may be used and is
+  never stored: it is stored only by validation outside a transaction, before
+  the read, and it is used only while the store token, read after the
+  transaction's snapshot is fixed, equals the stored one. Where it differs or
+  cannot be taken, the read validates its own snapshot. The token sees a
+  commit through the size and modification time of the store files. It
+  supports reuse and guarantees nothing: a commit that left both unchanged
+  would not be seen by it, and each read statement proves its own axis
+  whether or not a proof is reused.
   `feature_identity` and `detail` are native list-columns. Absent records
   give `NULL` and an explicitly empty detail gives `list()`. Keep the
   memory sink's restricted retention and original diagnostic sequences.

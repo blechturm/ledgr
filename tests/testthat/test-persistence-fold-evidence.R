@@ -645,27 +645,30 @@ test_that("fixed dictionary order is proved in the order used to emit holds", {
 test_that("a held nonmember needs a sealed close only when its decision must be generated", {
   f <- member_record_fixture()
   reference <- ledgr::ledgr_results(f$bt, "diagnostics")
-  # Apply the fault after validation at the existing decode dependency, so
-  # neither a store token change nor cold validation can stand for this read.
-  holds <- ledgr:::ledgr_diagnostic_holds_cte
-  reached <- FALSE
+  # The bar disappears in a commit the store-file probe does not notice, so
+  # the cached validation stands and neither a token change nor cold
+  # validation can refuse for the reading statement.
+  bar <- "instrument_id = 'AAA' AND ts_utc = TIMESTAMP '2020-01-01 16:00:00'"
+  DBI::dbExecute(f$con, paste("CREATE TEMP TABLE saved_member_bar AS SELECT * FROM snapshot_bars WHERE", bar))
+  validated <- 0L
+  validate <- ledgr:::ledgr_diagnostic_validate_run
   testthat::with_mocked_bindings({
-    for (read in list(function() ledgr::ledgr_results(f$bt, "diagnostics"),
+    reads <- list(function() ledgr::ledgr_results(f$bt, "diagnostics"),
       function() ledgr::ledgr_run_explain(f$bt, "AAA"),
-      function() ledgr::ledgr_run_explain(f$bt, "AAA", f$first))) {
-      reached <- FALSE
+      function() ledgr::ledgr_run_explain(f$bt, "AAA", f$first))
+    expect_identical(reads[[1L]](), reference)
+    expect_identical(validated, 1L)
+    DBI::dbExecute(f$con, paste("DELETE FROM snapshot_bars WHERE", bar))
+    for (read in reads) {
       e <- expect_error(read(), "decision-axis evidence", class = "ledgr_diagnostic_corrupt")
-      expect_true(reached)
       expect_identical(as.numeric(e$ts_utc), as.numeric(f$first))
-      DBI::dbExecute(f$con, "INSERT INTO snapshot_bars SELECT * FROM saved_member_bar")
     }
-  }, ledgr_diagnostic_holds_cte = function(con, ...) {
-    DBI::dbExecute(f$con, paste("CREATE OR REPLACE TEMP TABLE saved_member_bar AS SELECT * FROM snapshot_bars",
-      "WHERE instrument_id = 'AAA' AND ts_utc = TIMESTAMP '2020-01-01 16:00:00'"))
-    DBI::dbExecute(f$con, paste("DELETE FROM snapshot_bars WHERE instrument_id = 'AAA'",
-      "AND ts_utc = TIMESTAMP '2020-01-01 16:00:00'"))
-    reached <<- TRUE
-    holds(con, ...)
+    expect_identical(validated, 1L)
+    DBI::dbExecute(f$con, "INSERT INTO snapshot_bars SELECT * FROM saved_member_bar")
+  }, ledgr_diagnostic_persisted_state = function(...) list("unnoticed"),
+  ledgr_diagnostic_validate_run = function(...) {
+    validated <<- validated + 1L
+    validate(...)
   }, .package = "ledgr")
   expect_identical(ledgr::ledgr_results(f$bt, "diagnostics"), reference)
   # A nonmember with a stored decision (a changed target) needs no close to
@@ -676,6 +679,7 @@ test_that("a held nonmember needs a sealed close only when its decision must be 
   ref <- ledgr:::ledgr_diagnostic_decode(stored$con, stored$bt$run_id,
     instrument_id = "AAA", explain_ts_utc = stored$first)
   expect_identical(ref$target_before_risk[ref$stage == "decision"], 0)
+  holds <- ledgr:::ledgr_diagnostic_holds_cte
   testthat::with_mocked_bindings({
     expect_identical(ledgr:::ledgr_diagnostic_decode(stored$con, stored$bt$run_id,
       instrument_id = "AAA", explain_ts_utc = stored$first), ref)
@@ -735,62 +739,64 @@ test_that("declared projection proves its published axis flags and held suffix",
   }
 })
 
-# LDG-3458 review finding 2: reach the autocommit gap on a second connection,
-# after the SQL decode has succeeded and before the R header lookup.
-test_that("a decoded decision cannot lose or change its header or membership before projection", {
+# LDG-3458 review finding 2, single-snapshot form. A change committed on a
+# second connection during a view read, after its decode, is not seen by that
+# read: it publishes the state it started on, and the next read refuses the
+# changed state. Committed before a read in a commit the store-file probe
+# does not notice, a changed digest or membership fact is refused by the read
+# itself, the cached validation notwithstanding.
+test_that("a view read publishes the state it started on and the next read refuses a changed header or membership", {
   f <- member_record_fixture()
   decoded <- ledgr:::ledgr_backtest_diagnostics_filtered
   decoded_whole <- ledgr:::ledgr_backtest_diagnostics
-  headers <- ledgr:::ledgr_availability_headers
-  reference <- ledgr::ledgr_results(f$bt, "availability")
-  for (surface in c("explanation", "availability")) {
+  reads <- list(explanation = function() ledgr::ledgr_run_explain(f$bt, "CCC", f$first),
+    availability = function() ledgr::ledgr_results(f$bt, "availability"))
+  damage <- function(fault) {
+    if (fault == "deleted") DBI::dbExecute(f$con,
+      "DELETE FROM run_diagnostic_pulses WHERE ts_utc = ?", params = list(f$first))
+    if (fault == "digest") DBI::dbExecute(f$con, paste("UPDATE run_diagnostic_pulses SET member_digest =",
+      "'9a1efa23634224562d127a4111ca02381e43b950ce56cb56911cd045ee986bd2' WHERE ts_utc = ?"), params = list(f$first))
+    if (fault == "facts") DBI::dbExecute(f$con,
+      "UPDATE snapshot_membership SET instrument_id = 'AAA' WHERE instrument_id = 'BBB'")
+  }
+  saved <- DBI::dbGetQuery(f$con, "SELECT * FROM run_diagnostic_pulses")
+  repair <- function() {
+    DBI::dbExecute(f$con, "DELETE FROM run_diagnostic_pulses")
+    DBI::dbAppendTable(f$con, "run_diagnostic_pulses", saved)
+    DBI::dbExecute(f$con, "UPDATE snapshot_membership SET instrument_id = 'BBB' WHERE instrument_id = 'AAA'")
+  }
+  for (surface in names(reads)) {
+    read <- reads[[surface]]
+    reference <- read()
     for (fault in c("deleted", "digest", "facts")) {
-      saved <- DBI::dbGetQuery(f$con, "SELECT * FROM run_diagnostic_pulses")
+      label <- paste(surface, fault)
       reached <- FALSE
-      damage <- function() {
-        if (reached) return(invisible(NULL))
-        reached <<- TRUE
-        if (fault == "deleted") DBI::dbExecute(f$con,
-          "DELETE FROM run_diagnostic_pulses WHERE ts_utc = ?", params = list(f$first))
-        if (fault == "digest") DBI::dbExecute(f$con, paste("UPDATE run_diagnostic_pulses SET member_digest =",
-          "'9a1efa23634224562d127a4111ca02381e43b950ce56cb56911cd045ee986bd2' WHERE ts_utc = ?"), params = list(f$first))
-        if (fault == "facts") DBI::dbExecute(f$con,
-          "UPDATE snapshot_membership SET instrument_id = 'AAA' WHERE instrument_id = 'BBB'")
+      after <- function(out) {
+        if (!reached) {
+          reached <<- TRUE
+          damage(fault)
+        }
+        out
       }
       testthat::with_mocked_bindings({
-        read <- function() if (surface == "explanation") ledgr::ledgr_run_explain(f$bt, "CCC", f$first) else
-          ledgr::ledgr_results(f$bt, "availability")
-        e <- expect_error(read(), "decision-axis evidence", class = "ledgr_diagnostic_corrupt",
-          label = paste(surface, fault))
-        expect_true(reached, info = paste(surface, fault))
-        expect_identical(as.numeric(e$ts_utc), as.numeric(f$first), info = paste(surface, fault))
-      }, ledgr_backtest_diagnostics_filtered = function(...) {
-        out <- decoded(...)
-        if (surface == "explanation") damage()
-        out
-      }, ledgr_backtest_diagnostics = function(...) {
-        out <- decoded_whole(...)
-        if (surface == "availability") damage()
-        out
-      }, .package = "ledgr")
-      DBI::dbExecute(f$con, "DELETE FROM run_diagnostic_pulses")
-      DBI::dbAppendTable(f$con, "run_diagnostic_pulses", saved)
-      if (fault == "facts") DBI::dbExecute(f$con,
-        "UPDATE snapshot_membership SET instrument_id = 'BBB' WHERE instrument_id = 'AAA'")
+        expect_identical(read(), reference, info = label)
+      }, ledgr_backtest_diagnostics_filtered = function(...) after(decoded(...)),
+      ledgr_backtest_diagnostics = function(...) after(decoded_whole(...)), .package = "ledgr")
+      expect_true(reached, info = label)
+      expect_error(read(), class = "ledgr_diagnostic_corrupt", info = label)
+      repair()
+      expect_identical(read(), reference, info = label)
+      if (fault == "deleted") next
+      testthat::with_mocked_bindings({
+        expect_identical(read(), reference, info = label)
+        damage(fault)
+        e <- expect_error(read(), "decision-axis evidence", class = "ledgr_diagnostic_corrupt", label = label)
+        expect_identical(as.numeric(e$ts_utc), as.numeric(f$first), info = label)
+        repair()
+      }, ledgr_diagnostic_persisted_state = function(...) list("unnoticed"), .package = "ledgr")
+      expect_identical(read(), reference, info = label)
     }
   }
-  # A change to the facts after the view has read them is not seen by this
-  # read: it returns the projection of the facts it read, which its headers
-  # proved, as if it had finished before the change.
-  changed <- FALSE
-  testthat::with_mocked_bindings({
-    expect_identical(ledgr::ledgr_results(f$bt, "availability"), reference)
-  }, ledgr_availability_headers = function(...) {
-    changed <<- DBI::dbExecute(f$con, "UPDATE snapshot_membership SET instrument_id = 'AAA' WHERE instrument_id = 'BBB'") == 1
-    headers(...)
-  }, .package = "ledgr")
-  expect_true(changed)
-  DBI::dbExecute(f$con, "UPDATE snapshot_membership SET instrument_id = 'BBB' WHERE instrument_id = 'AAA'")
   weekly <- availability_snapshot(list(AAA = rep(10, 10)), knowledge_time = NULL)
   on.exit(ledgr::ledgr_snapshot_close(weekly), add = TRUE)
   bt <- ledgr::ledgr_run(ledgr::ledgr_experiment(weekly, function(ctx, params) ctx$hold(),
@@ -803,6 +809,162 @@ test_that("a decoded decision cannot lose or change its header or membership bef
   expect_true(any(!av$ts_utc %in% at))
   expect_identical(av$member, rep(TRUE, nrow(av)))
   expect_no_error(ledgr::ledgr_run_explain(bt, "AAA"))
+})
+
+# LDG-3458 review round 2, finding 2: one view read publishes one committed
+# state. A sealed close deleted on a second connection, after the header
+# check and before the marks are read, cannot change the published mark.
+test_that("a view read publishes one committed state when a close is deleted during it", {
+  f <- member_record_fixture()
+  marks <- ledgr:::ledgr_availability_marks_rows
+  close_at <- "instrument_id = 'AAA' AND ts_utc = TIMESTAMP '2020-01-02 16:00:00'"
+  DBI::dbExecute(f$con, paste("CREATE TEMP TABLE saved_close AS SELECT * FROM snapshot_bars WHERE", close_at))
+  reads <- list(availability = function() ledgr::ledgr_results(f$bt, "availability"),
+    explanation = function() ledgr::ledgr_run_explain(f$bt, "AAA"))
+  for (surface in names(reads)) {
+    reference <- reads[[surface]]()
+    reached <- FALSE
+    testthat::with_mocked_bindings({
+      expect_identical(reads[[surface]](), reference, info = surface)
+    }, ledgr_availability_marks_rows = function(...) {
+      if (!reached) reached <<- DBI::dbExecute(f$con, paste("DELETE FROM snapshot_bars WHERE", close_at)) == 1
+      marks(...)
+    }, .package = "ledgr")
+    expect_true(reached, info = surface)
+    # A read that starts on the state after the deletion refuses it.
+    expect_error(reads[[surface]](), class = "ledgr_diagnostic_corrupt", info = surface)
+    DBI::dbExecute(f$con, "INSERT INTO snapshot_bars SELECT * FROM saved_close")
+    expect_identical(reads[[surface]](), reference, info = surface)
+  }
+})
+
+# LDG-3458 review round 2, finding 2: the read transaction is ledgr's own, is
+# ended on every exit and writes nothing; a caller's transaction is borrowed,
+# validated cold and left as found.
+test_that("a view read ends its own read transaction on every exit and leaves a caller's transaction as found", {
+  f <- member_record_fixture()
+  # Hold the handle's read connection, so every read below uses this one.
+  release <- ledgr:::ledgr_backtest_hold(f$bt)
+  on.exit(release(), add = TRUE)
+  con <- ledgr:::ledgr_backtest_read_connection(f$bt)$con
+  active <- function() ledgr:::ledgr_diagnostic_explicit_transaction(con)
+  files <- function() file.info(c(f$snapshot$db_path, paste0(f$snapshot$db_path, ".wal")))[c("size", "mtime")]
+  marks <- ledgr:::ledgr_availability_marks_rows
+  validate <- ledgr:::ledgr_diagnostic_validate_run
+  validated <- 0L
+  inside <- NULL
+  fail <- "none"
+  close_at <- "instrument_id = 'AAA' AND ts_utc = TIMESTAMP '2020-01-02 16:00:00'"
+  testthat::with_mocked_bindings({
+    for (read in list(function() ledgr::ledgr_results(f$bt, "availability"),
+      function() ledgr::ledgr_run_explain(f$bt, "AAA"))) {
+      reference <- read()
+      # Its own transaction: active during the read, gone after it, nothing written.
+      before <- files()
+      inside <- NULL
+      expect_identical(read(), reference)
+      expect_true(inside)
+      expect_false(active())
+      expect_identical(files(), before)
+      # A refusal and an interrupt inside the read end the transaction too.
+      fail <- "error"
+      expect_error(read(), class = "witness_refusal")
+      expect_false(active())
+      fail <- "interrupt"
+      expect_identical(tryCatch(read(), interrupt = function(cnd) "interrupted"), "interrupted")
+      expect_false(active())
+      fail <- "none"
+      expect_identical(read(), reference)
+      # A caller's transaction: borrowed, validated cold, neither committed nor
+      # rolled back. Its uncommitted change is what the read sees.
+      DBI::dbBegin(con)
+      transaction <- function() DBI::dbGetQuery(con, "SELECT current_transaction_id() AS id")$id
+      id <- transaction()
+      count <- validated
+      expect_identical(read(), reference)
+      expect_gt(validated, count)
+      expect_equal(DBI::dbExecute(con, paste("DELETE FROM snapshot_bars WHERE", close_at)), 1)
+      expect_error(read(), class = "ledgr_diagnostic_corrupt")
+      expect_identical(transaction(), id)
+      expect_identical(DBI::dbGetQuery(con, paste("SELECT count(*) AS n FROM snapshot_bars WHERE", close_at))$n, 0)
+      DBI::dbRollback(con)
+      expect_false(active())
+      expect_identical(read(), reference)
+    }
+  }, ledgr_availability_marks_rows = function(con, ...) {
+    inside <<- ledgr:::ledgr_diagnostic_explicit_transaction(con)
+    if (fail == "error") rlang::abort("refused inside the read", class = "witness_refusal")
+    if (fail == "interrupt") rlang::interrupt()
+    marks(con, ...)
+  }, ledgr_diagnostic_validate_run = function(...) {
+    validated <<- validated + 1L
+    validate(...)
+  }, .package = "ledgr")
+})
+
+# LDG-3458 review round 2, finding 2: a proof validated before the read is
+# used only for the snapshot it describes. A commit that lands before the
+# snapshot, or after it and before the store files are looked at, makes the
+# read validate its own snapshot, and no proof is stored from inside it.
+test_that("a commit around the start of a view read is validated cold and stores no proof", {
+  f <- member_record_fixture()
+  in_transaction <- ledgr:::ledgr_diagnostic_explicit_transaction
+  summaries <- ledgr:::ledgr_diagnostic_summary_read
+  proved <- ledgr:::ledgr_diagnostic_require_coverage
+  validate <- ledgr:::ledgr_diagnostic_validate_run
+  validated <- 0L
+  at <- "none"
+  close_at <- "instrument_id = 'AAA' AND ts_utc = TIMESTAMP '2020-01-02 16:00:00'"
+  DBI::dbExecute(f$con, paste("CREATE TEMP TABLE saved_close AS SELECT * FROM snapshot_bars WHERE", close_at))
+  # Commit on the second connection, once, at the chosen point: "validated" is
+  # the return of the validation before the read transaction; "summaries" is
+  # the first summary read inside it, after its snapshot is fixed.
+  commit <- function(where, inside = TRUE) {
+    if (at == where && inside) {
+      at <<- "none"
+      expect_equal(DBI::dbExecute(f$con, paste("DELETE FROM snapshot_bars WHERE", close_at)), 1)
+    }
+  }
+  testthat::with_mocked_bindings({
+    for (read in list(function() ledgr::ledgr_results(f$bt, "availability"),
+      function() ledgr::ledgr_run_explain(f$bt, "AAA"))) {
+      reference <- read()
+      count <- validated
+      expect_identical(read(), reference)
+      expect_identical(validated, count)
+      # After the snapshot (the coverage and summary reads), before the file
+      # look: the read keeps its snapshot and validates it cold. Nothing was
+      # stored for the new files, so the next read validates the new state.
+      at <- "summaries"
+      expect_identical(read(), reference)
+      expect_identical(at, "none")
+      expect_gt(validated, count)
+      count <- validated
+      expect_error(read(), class = "ledgr_diagnostic_corrupt")
+      expect_identical(validated, count + 1L)
+      DBI::dbExecute(f$con, "INSERT INTO snapshot_bars SELECT * FROM saved_close")
+      expect_identical(read(), reference)
+      # After the validation before the read and before the snapshot: the read
+      # sees the new state and validates that.
+      count <- validated
+      at <- "validated"
+      expect_error(read(), class = "ledgr_diagnostic_corrupt")
+      expect_identical(at, "none")
+      expect_identical(validated, count + 1L)
+      DBI::dbExecute(f$con, "INSERT INTO snapshot_bars SELECT * FROM saved_close")
+    }
+  }, ledgr_diagnostic_require_coverage = function(...) {
+    out <- proved(...)
+    commit("validated")
+    out
+  }, ledgr_diagnostic_summary_read = function(con, ...) {
+    out <- summaries(con, ...)
+    commit("summaries", inside = in_transaction(con))
+    out
+  }, ledgr_diagnostic_validate_run = function(...) {
+    validated <<- validated + 1L
+    validate(...)
+  }, .package = "ledgr")
 })
 
 # LDG-3458 review finding 7: no header can describe zero context cells.

@@ -757,12 +757,12 @@ ledgr_backtest_availability_bar_native <- function(bt,
 }
 
 ledgr_backtest_availability <- function(bt, con) {
-  if (identical(ledgr_execution_clock_kind_from_config(bt$config), "declared_sessions")) {
-    con <- ledgr_backtest_ensure_snapshot(con)
-    ledgr_backtest_availability_declared(bt, con)
-  } else {
-    ledgr_backtest_availability_bar_native(bt, con)
-  }
+  declared <- identical(ledgr_execution_clock_kind_from_config(bt$config), "declared_sessions")
+  if (declared) con <- ledgr_backtest_ensure_snapshot(con)
+  # Only the declared view decodes the trace, so only it validates first.
+  ledgr_diagnostic_consistent_read(con, bt$run_id, validate = declared, function() {
+    if (declared) ledgr_backtest_availability_declared(bt, con) else ledgr_backtest_availability_bar_native(bt, con)
+  })
 }
 
 # The explanation's availability rows. Its position lookup reads the run's
@@ -863,9 +863,17 @@ ledgr_run_explain <- function(bt, instrument_id, ts_utc = NULL) {
   }
   opened <- ledgr_backtest_read_connection(bt)
   on.exit(opened$close(), add = TRUE)
-  opened$con <- ledgr_backtest_ensure_snapshot(opened$con)
+  con <- ledgr_backtest_ensure_snapshot(opened$con)
+  ledgr_diagnostic_consistent_read(con, bt$run_id, validate = TRUE, function() {
+    ledgr_run_explanation_read(bt, con, instrument_id, ts, history)
+  })
+}
+
+# The explanation's reads and projection, on one connection and, through its
+# caller, one committed state of the store.
+ledgr_run_explanation_read <- function(bt, con, instrument_id, ts, history) {
   diagnostics <- ledgr_backtest_diagnostics_filtered(
-    opened$con,
+    con,
     bt$run_id,
     instrument_id,
     ts,
@@ -926,7 +934,7 @@ ledgr_run_explain <- function(bt, instrument_id, ts_utc = NULL) {
   } else {
     ledgr_backtest_availability_filtered(
       bt,
-      opened$con,
+      con,
       instrument_ids = instrument_id,
       times = decision_time
     )
@@ -952,7 +960,7 @@ ledgr_run_explain <- function(bt, instrument_id, ts_utc = NULL) {
                  class = "ledgr_run_explanation_unavailable")
   }
   execution_idx <- match(seq_along(decision_time), linked)
-  terminal <- ledgr_backtest_terminal_evidence(bt, opened$con)
+  terminal <- ledgr_backtest_terminal_evidence(bt, con)
   completion <- terminal$completion
   complete_performance <- if (is.null(completion) || nrow(completion) == 0L) {
     identical(terminal$status, "DONE")
