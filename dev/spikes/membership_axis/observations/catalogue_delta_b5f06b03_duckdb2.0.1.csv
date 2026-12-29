@@ -1,0 +1,3 @@
+"part","change","row","build","duckdb"
+"columns","added","table_name=run_diagnostic_pulses ; column_name=member_digest ; ordinal_position=6 ; data_type=VARCHAR ; is_nullable=NO ; column_default=","b5f06b03","2.0.1"
+"constraints","added","table_name=run_diagnostic_pulses ; constraint_type=CHECK ; column_names=member_digest ; referenced_table= ; referenced_column_names= ; expression=regexp_full_match(member_digest, '[0-9a-f]{64}') ; constraint_text=CHECK(regexp_full_match(member_digest, '[0-9a-f]{64}'))","b5f06b03","2.0.1"
