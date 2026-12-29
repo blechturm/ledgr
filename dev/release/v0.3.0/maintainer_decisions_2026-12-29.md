@@ -493,3 +493,21 @@ from `9011e79d`) and WS135 (merged from `1bb5565c`). Its product code and
 tests equal the q5 candidate `ec547564`. It is provisional: WS123, Cut 70
 and WS135 are not yet closed. A correction to any of them lands on the
 baseline as a further commit, never as a rewrite.
+
+### Machine concurrency rule; compute allocation (maintainer, 2026-12-29)
+
+**Concurrency.** Evidence: `qualification_q4.md`, "Concurrency trial". Asked
+"Do you approve the standing rule of up to two isolated correctness jobs at
+once, and one trial of the Windows and Linux checks of a single job running
+in parallel?", the maintainer answered "yes".
+- The standing rule is in `coordination.md`, "Machine queue": exclusive
+  work keeps its isolation in full; at most two isolated correctness jobs
+  share the machine; light work runs beside them.
+- One trial may run the Windows and Linux checks of a single job in
+  parallel. It becomes standard only after a clean run.
+
+**Compute.** The maintainer used the first Fable reset and asked for about
+30% less Claude consumption while keeping throughput: Codex as the default
+executor for coherent delegated units, Claude for coordination, judgement,
+acceptance and reviews where its view adds confidence. An operating target,
+not a cap. No governance change.

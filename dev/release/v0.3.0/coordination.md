@@ -248,24 +248,37 @@ integration tip once it is published. Proposed order:
 
 ## Machine queue
 
-There is one heavy job at a time on the shared host. Heavy jobs are:
-- whole-suite runs, debug comparisons and package checks;
-- large real-data workloads;
-- timing-harness windows and H1 memory runs;
-- large worker experiments.
+The release lead books every heavy job. Since 2026-12-29 (maintainer, after
+a clean trial recorded in `qualification_q4.md`) jobs fall into three
+kinds:
 
-Announce a heavy job on your branch handoff, or to the maintainer, before
-starting it. Timing and memory windows need the host otherwise idle, High
-performance on and Balanced restored afterwards. Light work runs any time.
-Temporary stores and suite temp go on `E:`.
+1. **Exclusive.** Controlled timing, A/A calibration, the Cut 43 gate
+   window, H1 and resource measurements, rehearsals read for unit times,
+   and any PMwR timing. The host is otherwise idle: no other R process, no
+   render, no container. High performance on, Balanced restored afterwards.
+   Their existing isolation rules apply in full.
+2. **Shared, at most two at once.** Correctness work: combined
+   qualifications, package checks on Windows and in WSL, whole-suite runs,
+   debug comparisons, parity, identity, fixture and mutation verification,
+   store rebuilds and targeted renders. Each job has its own source
+   archive, library, temp folder on `E:` and WSL directory, one driver and
+   one log. A failed job is rerun alone before the failure is read. A job
+   that peaks above about 8 GiB books alone. No test setting or product
+   thread setting is changed to make room.
+3. **Light.** Topic files, small probes, reading logs and editing. They run
+   beside kinds 2 and 3, never during an exclusive window.
 
-Queue order as of 2026-12-29:
-1. Cut 71 floor-runner check.
-2. M1 WS123 qualification.
-3. The next combined integration qualification: Cut 67 and WS123, plus
-   whatever else has closed.
-4. Cuts 63, 68, 69 and 70 as they arrive.
-5. Cut 64 and Cut 65.
+Announce a heavy job to the release lead before starting it. Temporary
+stores and suite temp go on `E:`.
+
+Queue order, updated 2026-12-29:
+1. Combined qualifications as work arrives: Cut 70 and WS135 (q5), then
+   Cut 63 and Cut 68.
+2. Cut 64: independent reviews of LDG-3448 and LDG-3458, the joint pin's
+   combined qualification, then the Cut 43 gate window (exclusive).
+3. Cut 65 and WS136, then integrated revalidation and the identity record.
+4. Parity and store rebuilds on the Cut 64 candidate (shared).
+5. The release campaign: two unattended nights and a reserve (exclusive).
 6. Integrated qualification and required release measurements on the
    retained product.
 7. The ledgr-bench untimed PMwR qualification (container), in the first
