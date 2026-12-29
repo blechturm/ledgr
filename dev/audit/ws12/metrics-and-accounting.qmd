@@ -150,8 +150,8 @@ stayed at zero because the purchase failed.
 
 ### Where was the money?
 
-Use diagnostics to see attempts across instruments at the same decision. A sale could have freed
-up cash. Join each attempt to its portfolio balance by run ID and
+A sale could have freed up cash. Use diagnostics to see attempts
+across instruments. Join each to its portfolio balance by run ID and
 **decision time**. The reconciliation table uses `ts_utc` for that time.
 
 ```{r}
@@ -164,13 +164,14 @@ attempts <- trace_rows |>
   left_join(cash, by = c("run_id", "decision_ts_utc" = "ts_utc"))
 
 attempts |>
-  select(instrument_id, outcome, price, cash_before, recorded_final_cash) |>
+  select(ID = instrument_id, Result = outcome, Open = price,
+         Before = cash_before, After = recorded_final_cash) |>
   knitr::kable(digits = 2)
 ```
 
-Both attempts were purchases. Neither filled. Each row shows the
-**same** cash balance, so count it once. The price is what the account
-would have paid per share at the open.
+Neither purchase filled. Before and After show the portfolio's cash
+on either side of the **whole rebalance**. Both rows refer to the
+same money, so count it once. Open is the price per share.
 
 Now separate cash from the value of the investments at the previous
 close. Calculate the cost using the full opening price before rounding.

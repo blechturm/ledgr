@@ -1,51 +1,79 @@
-# WS12 · Execution and rendering, 29 December 2026
+# WS12 · Installed example evidence
 
-[Three drafts at 508e9a01](https://github.com/blechturm/ledgr/tree/508e9a013d4226402b196e817015e23acfdbd1dc/dev/audit/ws12).
-Reused the [private install and recipe](https://github.com/blechturm/ledgr/blob/6e38afe3/dev/audit/ws12/evidence.md#how-to-repeat-the-checks)
-from integration `65ac3a8d818545390a63aa1dbe10083ac2883111`.
-Windows 11 x64 build 26300, R 4.6.1 UCRT, ledgr 0.3.0, schema 136,
-duckdb 2.0.1, DBI 1.3.0, dplyr 1.2.1, tibble 3.3.1. Serial
-`Rscript --vanilla` sessions with fresh temporary working directories
-outside the checkout. Checked installed path and namespace, no pkgload.
-Executed every visible R chunk in order, including folded code.
+**Build.** ledgr 0.3.0, integration
+`3c64111e1ed28cc1d0fe291542dce17d7b2e272a` (includes Cut 66).
+The subsequent merge of `b5f06b03` changes planning only. No differences
+in the following installation inputs. Extracted these with `git archive`
+and ran a fresh serial `R CMD INSTALL --no-multiarch --no-test-load`
+into a new private library on E:.
 
-| Each article | UTC decision → attempt | Before → target → after risk → held | Evidence |
-| --- | --- | --- | --- |
-| DEMO_02 | 2018-01-26 → 2018-01-29 | 0 → 10 → 10 → 10 | BUY 10 at 65.52536585 |
-| DEMO_01 | 2021-12-14 → 2021-12-15 | 0 → 10 → 10 → 0 | insufficient cash, no matching fill |
+```text
+DESCRIPTION NAMESPACE R src inst/testdata inst/DISCLAIMER.md data man LICENSE
+```
 
-- **Quickstart 4/4.** Both decisions, 1,463 fills, completed window and
-  16 cash refusals. Each article closes its run and snapshot handles.
-- **Reading a Run 15/15.** At the 14 December close, equity was
-  17,733.21 and positions 16,978.65 (95.7%). Neither buy filled next
-  open. Cash stayed at 754.55539518. For DEMO_01 the cost was
-  1,106.86350211. Subtracting before rounding gives 352.31.
-  Reverse lookup found the January fill, skipped missing attempt times
-  and reconciled +10 shares with −655.25. Return, drawdown and closed trades
-  matched the summary within 1e-10 (87.65%, −7.08%, 728).
-- **Experiment Store 12/12.** Renamed writable copy, disposable original
-  gone. Verified embedded snapshot, one run, quantity 10, native 20-bar
-  average, source hash verified, no recovered function. Both purchases
-  agreed. Only the working copy gained the revised snapshot. At 70 the
-  same ten shares cost 700 and filled with the same starting cash.
-  Reopened the original evidence and compared the full refusal row.
-  Both files could be renamed and restored after closure.
+Windows 11 x64, R 4.6.1 UCRT, GCC 14.2.0, DBI 1.3.0, duckdb 2.0.1,
+dplyr 1.2.1, tibble 3.3.1, TTR 0.24.4 and ggplot2 4.0.4. Used
+`LC_ALL=C`, Europe/Vienna and UTC observations. In separate
+`Rscript --vanilla` sessions, checked the installation path and ran
+each draft's fenced R bodies verbatim in source order, including folded
+code, from a temporary directory outside the checkout. The code creates
+the inputs and closes owned handles. No package check or site build.
 
-**Independent control on this host.** Traced `ledgr_passed_warmup()`
-before attachment. Counted 1,260 calls in creation, removed the local
-rule, then counted zero during receipt and inventory. All four focused
-summary reads agreed with the overview. Restored the local rule for
-the explicit rerun and counted 1,260 calls again. The received bytes
-matched before inspection, after inspection and after the extension.
+## Returned values and selected checks
 
-**Rendering.** Used pkgdown 2.2.1, Bootstrap 5.3.8, Quarto CLI 1.6.42,
-quarto 1.5.1, knitr 1.52, rmarkdown 2.32 and Pandoc 3.4. In scratch,
-`init_site()` and one `build_article()` at a time used the package
-DESCRIPTION, extra CSS, review navbar and local source links. Checked
-the private namespace path on load. Pandoc made the index.
-Checked all local links, anchors, assets, disclosure labels and parsed
-the rendered code back to the same R expressions as the drafts.
-Inspected static Edge previews at 1,200 and 390 pixels. Tables fit.
-Long code and console lines scroll horizontally. No interactive browser
-or external-link test, full-site build, installed-guide qualification
-or second-host receipt. No pending API assumed.
+| Source | Chunks | Observations on this installation |
+| --- | ---: | --- |
+| [Quickstart](quickstart.qmd) | 4 | DEMO_02, 26 Jan 2018 → 29 Jan, BUY 10 at 65.52536585. DEMO_01, 14 Dec 2021 → 15 Dec, no fill, insufficient cash. Both starting holdings zero and targets ten. |
+| [Strategy Basics](strategy-development.qmd) | 9 | Pulse targets 0 and 10. First DEMO_01 purchase moved from 1 to 15 February. Both rules recorded seven buys and five sales. |
+| [Portfolio Targets](strategy-authoring-tools.qmd) | 7 | DEMO_02 targets 15, 11, 8 and 15. Two held, nine bought. Overlapping keep and zero weight raised the expected strategy-result condition. |
+| [Reading a Run](metrics-and-accounting.qmd) | 15 | Two instrument refusals, 16 overall. January ledger +10 and −655.25 rounded. Recomputed 87.65% return, −7.08% drawdown and 728 closed trades matched the summary within 1e-10 before rounding. |
+| [Experiment Store](experiment-store.qmd) | 12 | Reopened renamed copy with original removed. Identical decisions and fill. Only the working copy acquired revised prices. Same ten-share target and cash, revised cost 700, filled. Both files could be renamed after closure. |
+| [Indicators](indicators.qmd) | 5 | No SMA on 25 January, both ready on 26 January. Verified adapter ttr_sma_20, 20 bars, provider attested. |
+| [Import](data-input-and-snapshots.qmd) | 5 | CSV with trailing Z, 130 bars on two instruments. Reopened and verified. Both split representations worth 1,000, only the as-traded price passed the screen. |
+| [Execution](execution-semantics.qmd) | 6 | AAA missing execution bar, BBB unfunded, nine requested, zero held, one cash refusal on a complete run. Reopened diagnostics recovered both outcomes. |
+| [Comparison](research-workflow.qmd) | 4 | 12 fills each. Instrument counts 3/9 became 9/3. Account changes +14.32 and −0.49. |
+| [Reproduction](reproducibility.qmd) | 5 | Fresh ID, 12 fills. Fills and equity paths identical after excluding IDs. Qualified call identified dplyr as a direct dependency. |
+| [Sweep](sweeps.qmd) | 4 | Three completed settings, one preview row. By window, Sharpe ratios 0.94, 0.55 and 0.85 rounded. Promoted the pre-specified five-day case from the complete sweep. |
+| [Walk-forward](walk-forward.qmd) | 6 | Eight rows over two folds, four intentional training failures, two observed tests. Fold 1 selected six days at quantity five. Training 3.77, test −1.14. Reopened test ID matched. |
+
+**Cash and receipt controls.** 14 December close equity 17,733.21,
+positions 16,978.65 (95.7%), cash 4.3%. No sale on 15 December.
+10 × 110.68635021 − 754.55539518 = 352.30810692 (rounded inputs
+shown here). The guide computes before rounding. Reused the
+[receipt control](https://github.com/blechturm/ledgr/blob/ee01b6e8/dev/audit/ws12/evidence.md).
+Counted 1,260 calls in creation, zero without the sender rule at
+receipt and 1,260 on the explicit alternative. The received file
+remained byte-identical throughout. Four focused summaries matched
+the stored overview.
+
+**Other probes.** Applied [six repairs](visible-setup.patch) only to a
+scratch archive. Parsed the R chunks, ran and verified the two snapshot
+recipes, the private-script path through its pulse check, four-candidate
+objective through 16 criterion rows, and both corporate-action examples
+including cleanup. These are targeted checks. The rest of the long
+articles remain for the final run. All four [help examples](help-proposals.md)
+ran separately with only ledgr attached. A history cutoff returned
+11 and 12, promotion bought two shares, the selected February run
+bought two, and trusted recovery reproduced the original fill.
+
+## Private preview
+
+One article per process using pkgdown 2.2.1, Bootstrap 5.3.8, Quarto
+1.6.42 (R package 1.5.1), knitr 1.52, rmarkdown 2.32 and Pandoc 3.4.
+Used the package DESCRIPTION and extra CSS in scratch, a six-page
+navbar, local source links and a Pandoc index. Verified the private
+namespace on load. Compared rendered R expressions to source, including
+folds. Checked local links, anchors, assets and chart caption/alt text.
+Static Edge checks covered the chart at desktop and 390 CSS pixels
+and the three new article openings at 390. Wide code and console
+blocks scroll. External links, interactive navigation, installed routes
+and full-site freshness remain for the integrated pass.
+
+**Figure provenance.** Inspected the light and dark palette, theme and
+manual scales in [plot-theme.R](https://github.com/blechturm/blechturm.com/blob/main/R/plot-theme.R)
+(blob `62f0d1fc5aaa0876136ea3752ee28f2f567ec7ac`). No root LICENSE,
+LICENSE.md or LICENSE.txt was available. Used the maintainer-specified
+colours and publication conventions in an independently written inline
+ggplot2 chart. No helper copied or sourced and no runtime website access.
+The local ggplot2 binary targets R 4.6.2. The final namespace-qualified
+calls rendered on R 4.6.1 without the attachment warning.

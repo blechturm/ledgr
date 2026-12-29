@@ -114,14 +114,16 @@ who created the file or whether someone edited the results.
 
 ## What happened?
 
-Open the run and check whether it finished. The completion report
+Use the ID from the only row. If your file contains several runs,
+select the intended one first. The completion report
 points to the first cash refusal. Your colleague is asking about
 a later one, the 14 December 2021 decision for `DEMO_01`.
 
 ```{r}
 #| label: read-purchases
 
-id <- "first_run"
+stopifnot(nrow(runs) == 1)
+id <- runs$run_id
 bt <- ledgr_run_open(snapshot, id)
 summary(bt, what = "completion")
 
@@ -174,8 +176,8 @@ prepared |> select(feature_id, kind, requires_bars)
 ```
 
 Once all averages are ready, the rule targets ten shares when the
-close exceeds the 20-day
-moving average. The preparation record confirms that ledgr prepared
+close exceeds the 20-day moving average. The run record confirms
+that ledgr prepared
 `sma_20`, a native feature requiring 20 bars. That record alone
 can't establish which values the strategy consulted or why the
 author chose 20 days.

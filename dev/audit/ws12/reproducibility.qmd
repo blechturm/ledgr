@@ -1,0 +1,181 @@
+---
+title: "Reproduce a Recorded Run"
+format:
+  html:
+    toc: false
+    theme: cosmo
+    code-copy: true
+execute:
+  echo: true
+vignette: >
+  %\VignetteIndexEntry{Reproduce a Recorded Run}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+Your colleague can open a run and see the same trades. Can you
+produce those trades again from the recorded rule?
+
+Inspection ends with the stored evidence. A rerun needs an environment
+that can execute the rule and the inputs that gave the rule meaning.
+Use **ledgr** and **dplyr** for this example.
+
+## Keep a reconstruction recipe
+
+Start with the two instruments from [Strategy Basics](strategy-development.html).
+Keep the feature definition, opening cash, costs and seed together.
+In a real study, retain your project script and package lockfile
+alongside the closed experiment. Work on a separate writable copy.
+
+```{r}
+#| label: original
+#| code-fold: true
+#| code-summary: "Create a local study with known inputs"
+#| message: false
+
+library(ledgr)
+library(dplyr)
+
+instruments <- c("DEMO_01", "DEMO_02")
+bars <- ledgr_demo_bars |>
+  filter(instrument_id %in% instruments, ts_utc < ledgr_utc("2018-04-01"))
+snapshot <- ledgr_snapshot_from_df(bars, snapshot_id = "quarter")
+
+above_trend <- function(ctx, params) {
+  trend <- ctx$sma_20
+  targets <- ctx$flat()
+  if (!ledgr_passed_warmup(trend)) return(targets)
+
+  above <- ctx$close > trend
+  targets[above] <- params$qty
+  targets
+}
+
+features <- list(ledgr_ind_sma(20))
+opening <- ledgr_opening(cash = 10000)
+costs <- ledgr_cost_zero()
+seed <- 41L
+study <- ledgr_experiment(snapshot, above_trend, features = features,
+                          opening = opening, cost_model = costs)
+id <- "original"
+bt <- ledgr_run(study, list(qty = 10), run_id = id, seed = seed)
+```
+
+## Check what you would execute
+
+Read the definition without evaluating it. Check the source, supplied
+quantity and prepared average. Review any helpers too.
+
+```{r}
+#| label: inspect-code
+
+code <- ledgr_run_strategy(snapshot, id, trust = FALSE)
+print(code)
+code$strategy_params
+ledgr_run_preparation(snapshot, id) |>
+  select(feature_id, kind, requires_bars)
+code$R_version
+code$ledgr_version
+names(code$dependency_versions)
+```
+
+Look for ten shares and a 20-bar average. The versions describe the
+registering session. They aren't an installation. Restore the same
+R and ledgr versions and any required providers, packages and their
+dependencies from your trusted project environment. Verify the input
+snapshot, including any external source. A definition alone cannot
+supply missing prices or tell you what the author intended.
+
+If all you need is the recorded trade, stop after closing `bt` and
+`snapshot`. [Experiment Store](experiment-store.html) covers receipt.
+
+## Recover only code you trust
+
+**Trusted recovery can load packages and evaluate code.** Matching
+hashes do not establish authorship or safety. Here you wrote the
+whole example yourself. Never enable trust merely to clear an error.
+
+Recovery gives you a callable rule. To run it, rebuild the experiment
+with the same inputs and pass the recorded schedule separately. Use
+a fresh ID so you can distinguish this execution from the earlier
+one.
+
+```{r}
+#| label: rerun
+
+trusted <- ledgr_run_strategy(snapshot, id, trust = TRUE)
+repeat_study <- ledgr_experiment(
+  snapshot, trusted$strategy_function,
+  features = features, opening = opening, cost_model = costs,
+  schedule = trusted$strategy_schedule
+)
+again <- ledgr_run(
+  repeat_study, params = trusted$strategy_params,
+  seed = seed, run_id = "repeated"
+)
+```
+
+For a study with risk rules, a different execution clock, a changing
+universe or feature parameters, restore those settings too. A seed
+helps repeat random draws under the same conditions. It can't undo
+a change to a rule, an input or a provider.
+
+## Compare the records
+
+Compare all fills and the complete equity path. Drop just the run ID,
+which you deliberately changed. Confirm that there were trades to
+compare.
+
+```{r}
+#| label: compare-records
+
+same_rows <- function(what) {
+  original <- ledgr_results(bt, what) |> select(-run_id)
+  repeated <- ledgr_results(again, what) |> select(-run_id)
+  identical(original, repeated)
+}
+fill_count <- nrow(ledgr_results(bt, "fills"))
+fill_count
+matches <- c(fills = same_rows("fills"), equity = same_rows("equity"))
+matches
+close(again)
+close(bt)
+close(snapshot)
+```
+
+Here the 12 fills and both equity paths match. A match can confirm
+that you reproduced the recorded outcomes even if the original rule
+used an unrealistic assumption. For an example that changes one
+opening price, see [Experiment Store](experiment-store.html).
+
+## When a rule calls another package
+
+Suppose a rule already uses **dplyr** to rank five-bar returns. It
+keeps the top two ranks, including ties. Use a qualified call so a
+reviewer can see the dependency. Preflight can inspect the rule
+without running a backtest or calculating the returns.
+
+```{r}
+#| label: qualified-call
+
+example_rule <- function(ctx, params) {
+  rank <- dplyr::min_rank(-ctx$return_5)
+  targets <- ctx$flat()
+  targets[!is.na(rank) & rank <= 2] <- params$qty
+  targets
+}
+ledgr_strategy_preflight(example_rule)
+```
+
+Look for dplyr in the direct requirements. To run this rule you'd
+also have to register `ledgr_ind_returns(5)` on its experiment. A preflight check
+can identify a dependency without proving that the strategy is safe,
+deterministic or financially meaningful. For exact recovery conditions
+and version checks, see `?ledgr_run_strategy` and
+`?ledgr_strategy_preflight`.
+
+## Where next
+
+[What a Comparison Establishes](research-workflow.html) explains why
+repeating a result and testing a research hypothesis require different
+evidence.
