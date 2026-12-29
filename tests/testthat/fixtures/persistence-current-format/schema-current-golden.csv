@@ -1,5 +1,5 @@
 "schema_version","duckdb_version","dimension","rows"
-136,"2.0.1","table",46
-136,"2.0.1","column",4422
-136,"2.0.1","constraint",532
-136,"2.0.1","index",54
+137,"2.0.1","table",46
+137,"2.0.1","column",4428
+137,"2.0.1","constraint",539
+137,"2.0.1","index",54

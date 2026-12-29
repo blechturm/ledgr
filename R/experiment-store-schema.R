@@ -1,4 +1,4 @@
-ledgr_experiment_store_schema_version <- 136L
+ledgr_experiment_store_schema_version <- 137L
 ledgr_saved_sweep_schema_version <- 10L
 ledgr_sweep_provenance_version <- "ledgr_provenance_v5"
 ledgr_candidate_reproduction_key_version <- "ledgr_candidate_reproduction_key_v5"

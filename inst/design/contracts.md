@@ -2159,9 +2159,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   contradicting the cold-start flag or unbound by a verified identity), and
   readable fields keep their values. Other sessions list normally and opening
   the flagged session still refuses. No sessions give typed zero rows.
-- Experiment-store schema 136 is the sole current store schema. It binds
+- Experiment-store schema 137 is the sole current store schema. It binds
   the grouped run versions record, snapshot hash rule 6 and diagnostic codec
-  rule 3. It retains
+  rule 4. It also binds the withholding of annualized return, volatility
+  and Sharpe ratio when performance is explicitly incomplete. It retains
   the typed `ledger_events` columns
   bound by the accounting contract, and retains the canonical
   strategy-schedule declaration and hash in `run_provenance` and
@@ -2178,7 +2179,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   corporate-action provenance distinguishes assumed from evidenced knowledge
   (Cut 17 LDG-3085). Neither `runs` nor `run_telemetry` has an
   `execution_mode` column (LR-12). Saved sweeps persist both scoring bounds.
-  Schema 135 and earlier stores are older stores. One opener and
+  Schema 136 and earlier stores are older stores. One opener and
   one gate compare the schema version and typed bindings before any
   package-owned persistent read or write. `mode = "create"` may initialize an
   empty file transactionally with the marker written last. Persistent
@@ -2553,7 +2554,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 <a id="contract-native-parameter-identity"></a>
 ### Native Parameter Identity
 
-Schema 136 binds parameter value, identity encoding and candidate seed
+Schema 137 binds parameter value, identity encoding and candidate seed
 rule 1. Run identity, feature preparation, sweep persistence, grid identity
 and candidate draws use the constructed records. Pulse draws retain rule 2.
 

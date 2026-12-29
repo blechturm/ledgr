@@ -2,7 +2,7 @@
 
 ## Rebuild snapshots and experiment stores
 
-- Schema 136 records the registering session's R, ledgr and computing imports,
+- Schema 137 records the registering session's R, ledgr and computing imports,
   plus the feature providers attested by its definitions, their direct import
   versions and the attested definition IDs. `ledgr_run_preparation()` identifies
   the attested rows for the exposed attempt. Adapter lookup, certification and
@@ -153,8 +153,9 @@
   exposure amounts. `run_id` and `diagnostic_seq` join each row to its
   reconciliation marker in the diagnostics; for the cash at a decision,
   join on the decision time.
-  Codec 3 replaces text payloads with native `detail` and `feature_identity`
-  records. Rebuild older stores.
+  Codec 4 keeps native `detail` and `feature_identity`
+  records and adds a digest of the ordered decision universe.
+  Rebuild older stores.
 - `ledgr_run_explain()` adds the linked attempt time and the source of
   feature evidence. The decision time remains the lookup key. Its compact
   display works offline. Multiple attempts for one decision now refuse.
@@ -311,7 +312,7 @@
 - Explicit state reconstruction now verifies the complete snapshot on every
   call and repairs equity atomically. It refuses active or aborted caller
   transactions. The seal does not authenticate the ledger or results.
-- This release uses store schema 136 and saved-sweep format 10. Rebuild
+- This release uses store schema 137 and saved-sweep format 10. Rebuild
   older stores from their inputs. Each open checks named, typed version
   bindings. Rebuild errors list differing names and no longer carry
   `recorded_fingerprint` text. There is no migration. Strategy identity now includes
@@ -406,7 +407,7 @@
 - Snapshot hash rule 6 computes the bar and ordinary fact hashes inside
   DuckDB, keeping full-snapshot verification and the existing process-local
   proof. It does not change trading inputs or override DuckDB threads.
-  Store schema 136 requires rebuilding older stores from their sources;
+  Store schema 137 requires rebuilding older stores from their sources;
   there is no migration or alternate encoder. Snapshot roots and identities
   that depend on them change. A DuckDB encoder that does not match the
   rule-6 byte pins refuses with `ledgr_snapshot_hash_engine_incompatible`.
