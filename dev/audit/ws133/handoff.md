@@ -190,7 +190,7 @@ close review is independent of both of us.
 | The arms that remove a protection | [controls.R](controls.R), [2.0.1](controls_2.0.1.csv), [2.0.0](controls_2.0.0.csv) | For each of the three controls: with the pin, the exact reference; pin removed, the gate refuses with the settings class; pin and gate check removed, **the defect returns** (both books' rows read and written; the sibling snapshot's marks 40, 41, 42; a reversed axis and replay); a change between two statements without the pin, the defect returns; a supplied connection, refused with the gate and wrong without it. A lazy argument that leaves a setting changed: the list's return check refuses, and without it the reversed list is returned |
 | DuckDB 2.0.0 | the same scripts with `--duckdb-lib=` | The connections topic passes on both versions (13 tests). The 27 control observations are equal on both. The defect reproduction gives the same outcomes on both |
 | Per-open cost | [open_cost.R](open_cost.R) and its CSVs | Below |
-| Insertion order | [insertion_order.R](insertion_order.R), [record](insertion_order.csv) | Sensitivity control first: with a peer's `preserve_insertion_order = false` and two threads, an unordered filtered scan of `snapshot_bars` came back out of insertion order at 250,003 rows in three row groups. On that store and setting, the cold run, the recovered state, the pulse axis, the snapshot root and the staged-worker substrate equal the default-setting results |
+| Insertion order | [insertion_order.R](insertion_order.R), [2.0.1](insertion_order_2.0.1.csv), [2.0.0](insertion_order_2.0.0.csv) | A's three bars are separated by two batches of 125,000 filler bars, giving 250,003 rows in seven row groups on both versions. With a peer's `preserve_insertion_order = false`, two threads and a 768 MB limit, the unordered A-only scan (`snapshot_id = 'large' AND instrument_id IN ('A')`) came back out of insertion order in 35 of 50 tries on DuckDB 2.0.1 and 42 of 50 on 2.0.0. On each version, the cold run, recovered state, pulse axis, snapshot root and complete staged-worker substrate are identical under true and false; cash is 100, 89, 89 and equity is 100, 100, 101. The script stops if the control count is zero |
 
 ### Limits, as Codex states them and I confirm
 
@@ -360,3 +360,24 @@ Seven runtime files against `a4813f38`, WS123's merged lines not counted:
 - The whole suite with debug on, the debug comparison and the package
   checks, in the combined qualification.
 - The independent close review.
+
+## Part 4: the close review's patches
+
+The independent close review ([close_review.md](close_review.md), committed
+verbatim) is PASS_AFTER_PATCHES: no hole, no design concern, one evidence
+item blocking the close.
+
+| Finding | Disposition |
+| --- | --- |
+| 1. The insertion-order witness could not fail for the reads it is about (blocks close) | Replaced, evidence only, by Codex under [task 3](codex_task_3.md); [its report](codex_report_3.md). A's three bars now sit in different row groups, the sensitivity control is the consumer-shaped A-only scan, and both DuckDB versions are recorded. The insertion-order row of the evidence table above states the new observations: seven row groups, out of order in 35 of 50 scans on 2.0.1 and 42 of 50 on 2.0.0, every consumer result identical under `true` and `false`, cash 100, 89, 89 and equity 100, 100, 101. The script stops if the control count is zero. The reviewer's own variant saw five row groups and 50 of 50; the count is a property of the run, and any count above zero makes the witness valid |
+| 2. The refusal named a remedy most entries lack (advisory) | Applied. The message and NEWS now say: set the three for this connection with `SET SESSION`, or reset the setting; `ledgr_snapshot_list()` also accepts the store's path. Class and fields unchanged. The refusal test asserts that the message names `SET SESSION` and that a supplied connection with the session value is admitted while the instance keeps `DESC` |
+| 3. A snapshot proof is registered in memory before the settings check (advisory, no patch) | Recorded, unchanged. `ledgr_snapshot_ensure_verified()` registers the proof before the check refuses (`R/snapshots-seal.R`, `R/derived-state.R`). The reviewer found it harmless: the proof is the recomputed root and the hash statements do not follow the three settings. Moving the check into the shared helper is what revision 3 rules out |
+
+Also from the review, no change needed: with the pin and the gate check
+removed, the identity and marks tests stop at their first expectation, so
+their hand values are never the failing line. The defect itself shows in
+`controls.R` and in the order test.
+
+Verified after the patches, worktree loader, debug on, DuckDB 2.0.1:
+`test-persistence-connections.R`, 14 tests, 195 expectations, none fail.
+The message change joins the next combined qualification run.
