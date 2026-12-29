@@ -3,7 +3,9 @@
 Role: task brief for one Codex run in this checkout
 (`audit/ws3-ws9-v0.3.0`). It writes the first two of the sixteen scripts
 scoped in [measurement_scope.md](measurement_scope.md), with the settings
-of [measurement_decisions.md](measurement_decisions.md), part 1. Read both
+of [measurement_decisions.md](measurement_decisions.md) revision 2, part 1
+(rows "V2" and "Instrumentation"). Not to be started before the release
+lead confirms that revision 2 stands. Read both
 first, then [campaign_minimum.md](../campaign_minimum.md) section 4 (H) and
 section 9, and `inst/design/spike_protocol.md`.
 
@@ -31,11 +33,13 @@ Both under `dev/audit/ws3_ws9/night/measure/`.
    parent (dispatch), worker (one observation), check.
    - Fixtures: the two tiny fixtures of `dev/bench/cut57/build-public.R`,
      built once before any clock, into the scratch folder.
-   - Three modes per fixture, five fresh processes each (30 in all):
-     `first` (the first verified open of the store in that process),
-     `forced` (an open that must verify again), `warm` (the second use of
-     an already verified preparation inside one process; the first use is
-     not clocked).
+   - Fourteen timed launches in all, the accepted budget (H's 302 less
+     V1's 288): per fixture, four fresh processes that clock `first` (the
+     first verified open of the store in that process) and then, in the
+     same process, `warm` (the second use of the now verified
+     preparation); and three fresh processes that establish a verified
+     preparation unclocked and then clock `forced` (an open that must
+     verify again). Each process writes one row per clock.
    - The clock runs from the open call to the first useful result. Close is
      clocked beside it and reported separately.
    - Exported ledgr functions only. Find how a first and a forced open are
