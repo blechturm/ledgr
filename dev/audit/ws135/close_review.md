@@ -229,3 +229,31 @@ The alignment witnesses failed on the pre-patch build and passed on the patched 
 1. The gate checks suffix candidates up to the first blank line and accepts the first whose reconstructed ID exactly matches the saved instrument.
 2. R probes confirmed that the 80-column chunk ending in ` | no_action` passed when line 2 completed the header. `AAA`, a blank line, then `| no_fill` failed. A header with no blank line passed, and a blank first line and a block with no suffix candidate both failed.
 3. The commit changes only the wrapped-header check. R probes confirmed that line 20 passed, line 21 failed, and an unexpected valuation warning failed the gate.
+
+## Review of the reason-combination correction
+
+**Verdict** `CHANGES_REQUIRED`
+
+1. The tally uses the whole result, prints exact codes, keeps plain fills and default no-action rows bare, and counts partial coverage explicitly. Missing values, unknown codes and an outcome-only selection behave sensibly. Reason ties use radix order. Long codes wrap intact in the tally but overflow history continuations. The single-decision view is unchanged.
+2. Primary comes first. The rejection planner takes the segment's first token and the decoder starts the joined text with it. The fold writes both values. Fills use the same decoder, and the no-attempt default sets both fields to `no_target_change`.
+3. Rows are masked and split once. The tally loop visits distinct outcomes with visible reasons. Formatting visits tally text, and history row formatting is limited to the eight-row preview.
+4. The assertions check tally contents and row attribution. The byte-order witness distinguishes radix from the default order under English collation. The debug-on topic ran once with zero failures and seven native-encoding warnings in the existing reconciliation case. One negative assertion lost coverage of the heading.
+5. The Cut 58 gate accepts line 20 and rejects line 21, a reason-only outcome, and an unexpected valuation warning. The product uses the current display width.
+6. Help and the result-read contract sentence remain accurate. The 80-column claim in NEWS.md:121 fails for an overlong combination in a history continuation.
+7. Both changed history blocks match fresh renders at 48, 80 and 120 columns.
+
+- **Medium**, `R/availability-results.R:1065` and `R/availability-results.R:1068`. A 144-column combination prints as one line in both shared and per-row continuations. Keep the current layout when the code fits. For an over-width code, print the label and split the exact value with `ledgr_wrap_identifier()`. Assert the width and reconstruct the original code in both layouts.
+- **Low**, `R/availability-results.R:964` (predates this commit). Outcome ties follow locale collation. Equal counts for `Z_future` and `a_future` reverse between C and English collation. Use `order(-tally, names(tally), method = "radix")`.
+- **Low**, `R/availability-results.R:964`. The extracted tally errors on a zero-row input because `names(tally)` is `NULL`. The public printer already handles empty results. Return `character()` before sorting an empty tally.
+- **Low**, `tests/testthat/test-result-reads-and-explanations.R:204`. The negative check now excludes the heading as well as the tally. Use `printed[-tally_lines]` so a late refusal or date in the heading still fails.
+
+## Confirmation of the four review fixes
+
+**Verdict** `PASS`
+
+1. Shared `Reason` and per-row `Row N` continuations wrap over-width codes intact at 48, 80 and 120 columns and retain the earlier short-code layout. At width 80, a 78-character code after either label moves to a separate 80-column line with two spaces of indentation through `ledgr_display_entry()` (`R/availability-results.R:1068`, `R/display-text.R:376`).
+2. Outcome ties use `method = "radix"`. The witness distinguishes C from English collation through the default sort, and the tally prints `Z_future` before `a_future` under both.
+3. The zero-row tally returns `character()`. Public empty output still prints `No decisions in this result.` and `Fields: names(x)`.
+4. `printed[-tally_lines]` includes the heading. The negative assertion passed on the actual print and failed with each of `no_fill insufficient_cash`, `2020-01-09` and `2020-01-10` planted in the heading.
+
+The change in `NEWS.md:120` matches the history behavior, which uses the active display width. The commit is confined to the four fixes, their witnesses and audit evidence, and the NEWS correction. The affected topic ran once with debug on and had zero failures and seven native-encoding warnings in the existing reconciliation case.

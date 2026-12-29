@@ -197,20 +197,26 @@ ws119_explanation_screen <- function(text, expected, role) {
     }
   }
   tally <- grep("^Outcomes: ", text)
-  entries <- character()
+  tally_codes <- character()
+  tally_lines <- integer()
   if (length(tally)) {
     last <- which(seq_along(text) >= tally[1L] & endsWith(text, "."))[1L]
     if (!is.na(last)) {
-      entries <- text[seq.int(tally[1L], last)]
-      entries[1L] <- sub("^Outcomes: ", "", entries[1L])
+      lines <- trimws(text[seq.int(tally[1L], last)])
+      starts <- cumsum(c(1L, nchar(lines[-length(lines)]) + 1L))
+      joined <- sub("[.]$", "", paste(lines, collapse = " "))
+      # Consume each reason list together so its counts cannot be outcomes.
+      entries <- gregexpr("(?:^Outcomes: |, )[0-9]+ ([^ ,()]+)(?: \\([^)]*\\))?", joined, perl = TRUE)[[1L]]
+      if (entries[1L] > 0L) {
+        start <- attr(entries, "capture.start")[, 1L]
+        end <- start + attr(entries, "capture.length")[, 1L] - 1L
+        tally_codes <- substring(joined, start, end)
+        tally_lines <- tally[1L] + findInterval(end, starts) - 1L
+      }
     }
   }
   oc <- vapply(expected$outcome, function(code) {
-    tally_lines <- which(vapply(strsplit(entries, ",", fixed = TRUE), function(parts) {
-      parts <- sub("[.]$", "", trimws(parts))
-      code %in% sub("^[0-9]+ ", "", grep("^[0-9]+ ", parts, value = TRUE))
-    }, logical(1)))
-    hits <- c(which(codes == code), tally[1L] + tally_lines - 1L)
+    hits <- c(which(codes == code), tally_lines[tally_codes == code])
     if (length(hits)) min(hits) else NA_integer_
   }, integer(1))
   list(status = header, st = st, oc = oc)
