@@ -253,20 +253,6 @@ ledgr_membership_citations <- function(cell, set_id, fact_id) {
   list(cell = cell[!repeated], id = id[!repeated])
 }
 
-# One text per cell, its citations joined by "|". Cells are coded 1..n. The
-# loop runs once per distinct citation count, not once per cell.
-ledgr_membership_citation_text <- function(citations, n) {
-  size <- tabulate(citations$cell, n)
-  first <- cumsum(size) - size
-  text <- character(n)
-  for (width in unique(size[size > 0L])) {
-    of <- which(size == width)
-    parts <- lapply(seq_len(width), function(k) citations$id[first[of] + k])
-    text[of] <- do.call(paste, c(parts, sep = "|"))
-  }
-  text
-}
-
 ledgr_membership_index_set_rows <- function(rows, universe_id, set_ids) {
   scoped <- rows$universe_id == universe_id & !is.na(rows$set_id)
   rows <- rows[scoped, , drop = FALSE]

@@ -56,10 +56,6 @@ ledgr_availability_prepared_membership_plan <- function(data, universe_id, key) 
   rows <- rows[as.character(rows$universe_id) == universe_id, , drop = FALSE]
   headers <- headers[order(headers$effective_from, headers$knowledge_time, headers$set_id, method = "radix"), , drop = FALSE]
   n_headers <- nrow(headers)
-  # Declarations that share both clocks are one authority (admission refuses
-  # the ones that could disagree). The cursor needs no more than the header
-  # order; the detail path cites by clock group.
-  h_group <- ledgr_fact_scope_group(headers, c("effective_from", "knowledge_time"), already_sorted = TRUE)
   h_effective <- ledgr_availability_prepared_seconds(headers$effective_from)
   h_knowledge <- ledgr_availability_prepared_seconds(headers$knowledge_time)
   h_from <- pmax(h_effective, h_knowledge)
@@ -97,8 +93,8 @@ ledgr_availability_prepared_membership_plan <- function(data, universe_id, key) 
     headers = headers,
     header_from = h_from,
     header_complete = h_complete,
+    header_effective = h_effective,
     header_knowledge = h_knowledge,
-    header_group = h_group,
     set_index = set_index,
     eligibility_order = elig_order,
     eligibility_times = elig_times,
@@ -117,8 +113,8 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
   key <- plan$key
   headers <- plan$headers
   h_complete <- plan$header_complete
+  h_effective <- plan$header_effective
   h_knowledge <- plan$header_knowledge
-  h_group <- plan$header_group
   set_index <- plan$set_index
   elig_order <- plan$eligibility_order
   elig_times <- plan$eligibility_times
@@ -147,19 +143,32 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
   cached_member <- logical(n_key)
   cached_detail <- NULL
 
-  # The evidence text of the members whose winning set rows are `rows`: each
-  # cites its cell, the declarations of the row's clock group that assert the
-  # row's instrument. The cell index holds integers only and is built on the
-  # first detail request; a run asks for positions and members and never
-  # builds it.
+  # Attribution cites by clock group: the declarations that share both clocks.
+  # A run asks for positions and members only, so the two indexes below are
+  # built on the first detail request that needs them, from the numeric
+  # clocks, and hold integers only.
+  #
+  # Headers are in clock order, so a clock group is a run of headers: each
+  # header's group and each group's first and last header.
+  groups <- NULL
+  clock_groups <- function() {
+    if (is.null(groups)) {
+      same <- h_effective[-1L] == h_effective[-n_headers] & h_knowledge[-1L] == h_knowledge[-n_headers]
+      starts <- c(TRUE, !(same %in% TRUE))
+      first <- which(starts)
+      groups <<- list(of_header = cumsum(starts), first = first, last = c(first[-1L] - 1L, n_headers))
+    }
+    groups
+  }
+  # The set rows by cell, where a cell is one clock group and one instrument.
   cells <- NULL
-  member_citations <- function(rows) {
+  group_cells <- function() {
     if (is.null(cells)) {
       position <- match(as.character(set_index$rows$instrument_id), key)
       header <- integer(length(position))
       header[unlist(set_index$by_header, use.names = FALSE)] <-
         rep(seq_len(n_headers), lengths(set_index$by_header))
-      pair <- h_group[header] * (n_key + 1) + position
+      pair <- clock_groups()$of_header[header] * (n_key + 1) + position
       by <- order(pair, na.last = NA)
       first <- which(c(TRUE, pair[by][-1L] != pair[by][-length(by)]))
       size <- diff(c(first, length(by) + 1L))
@@ -167,17 +176,21 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
       of_row[by] <- rep(seq_along(first), size)
       cells <<- list(of_row = of_row, rows = by, header = header, start = first, size = size)
     }
-    wanted <- cells$of_row[rows]
-    size <- cells$size[wanted]
-    cited <- cells$rows[sequence(size, cells$start[wanted])]
-    ledgr_membership_citation_text(
-      ledgr_membership_citations(
-        rep(seq_along(wanted), size),
-        headers$set_id[cells$header[cited]],
-        set_index$rows$fact_id[cited]
-      ),
-      length(wanted)
+    cells
+  }
+  # The evidence text of the members whose winning set rows are `rows`: each
+  # cites its cell, collapsed here, where the citations become text.
+  member_citations <- function(rows) {
+    cell <- group_cells()
+    wanted <- cell$of_row[rows]
+    size <- cell$size[wanted]
+    cited <- cell$rows[sequence(size, cell$start[wanted])]
+    citations <- ledgr_membership_citations(
+      rep(seq_along(wanted), size),
+      headers$set_id[cell$header[cited]],
+      set_index$rows$fact_id[cited]
     )
+    vapply(split(citations$id, citations$cell), paste, character(1), collapse = "|", USE.NAMES = FALSE)
   }
 
   reset_headers <- function() {
@@ -230,10 +243,15 @@ ledgr_availability_prepared_membership_from_plan <- function(plan) {
     selected_knowledge <- rep(-Inf, n_key)
     if (latest_complete > 0L) {
       # An omission cites every complete declaration of the latest complete
-      # clock group; headers are in byte order within a group.
+      # clock group: only that group's span of headers is read, and headers
+      # are in byte order within it.
       omitted <- known & !member
-      tied <- h_complete & h_group == h_group[[latest_complete]]
-      winner[omitted] <- paste0("set:", headers$set_id[tied], collapse = "|")
+      if (any(omitted)) {
+        group <- clock_groups()
+        winning <- group$of_header[[latest_complete]]
+        span <- group$first[[winning]]:group$last[[winning]]
+        winner[omitted] <- paste0("set:", headers$set_id[span[h_complete[span]]], collapse = "|")
+      }
       selected_knowledge[omitted] <- h_knowledge[[latest_complete]]
     }
     if (any(member)) {
