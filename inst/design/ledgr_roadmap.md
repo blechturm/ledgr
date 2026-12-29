@@ -647,12 +647,72 @@ Use the [extension procedure](rfc/rfc_core_extension_architecture_v0_2_3_synthes
 and [follow-up routes](rfc/README.md#complexity-containment) for this work.
 Keep one execution path and the public companion boundary through v0.4.x.
 
+<a id="fold-stability"></a>
+### Economic fold stability · Maintainer decision, 2026-12-29
+
+Aim to keep the economic execution core substantially stable from
+v0.3.3 through v0.4.x if the [v0.3.2 extension](#equity-continuity)
+succeeds. Develop factor research, portfolio optimisation, external
+predictions, research validation and managed ML primarily through existing
+preparation, observation, strategy, research orchestration, evidence and
+output boundaries. Ordinary research features, data-provider integrations,
+modelling frameworks and companion packages should use those boundaries
+without changes to execution semantics, settlement, lot accounting, fill
+application or the fundamental fold sequence. This is an architectural
+objective, not a prohibition. Use existing governance to revisit affected
+components for demonstrated correctness defects, material performance
+constraints or genuinely new economic requirements.
+
+Retain the accepted [core extension architecture and observable-data decisions](rfc/rfc_core_extension_architecture_v0_2_3_synthesis.md#amendment-2026-11-04-observable-data).
+Extend the smallest necessary set of owners through concrete, package-owned
+changes within existing responsibilities. Avoid speculative plugin
+frameworks, general-purpose event buses, unused hooks, premature universal
+instrument abstractions, alternative economic execution paths and arbitrary
+execution-policy callbacks. For each economic extension, identify changed
+and unchanged responsibilities, explain added dependencies and verify
+economic state ownership. The aim is fewer and narrower changes to the
+execution core over time, while it stays safely extensible when a real
+economic requirement demands it.
+
+Use the existing [complexity-containment reviews](#complexity-containment)
+and [change-impact review](rfc/rfc_core_extension_architecture_v0_2_3_synthesis.md#extension-review)
+to see whether representative research and ML extensions change economic
+execution, whether those changes were anticipated and whether recurring
+edits expose missing or poorly placed boundaries. Use the
+[conditional v0.3.5 assessment](#research-consolidation) where warranted.
+This adds no review cycle, reporting register, numerical stability
+threshold or automated release gate.
+
+Keep canonical R as the executable reference and assess the maturity of
+[individual numerical operations](horizon.md#h118) independently of the fold,
+considering selective native acceleration only for stable kernels with
+measured end-to-end benefits and sustainable verification costs.
+
+| Release range | Architectural maturity objective |
+| --- | --- |
+| v0.3.0 | Consolidated single fold and explicit execution ownership. |
+| v0.3.1 | Causal observation and data-extension boundaries, including PIT fundamentals and external regressors. |
+| v0.3.2 | Daily equity settlement and economic continuity extension, then assess fold stability. |
+| v0.3.3–v0.4.x | Substantial stability of daily equity execution as quantitative research and ML develop. |
+| v0.5.x | Controlled evolution of order lifecycle, execution planning, liquidity and outstanding-order scheduling. |
+| v0.6.x–v0.7.x | Controlled evolution of financing, leverage, account state and instrument-specific economic settlement. |
+| v0.8.x | Maturation of market clocks, intraday execution and event sequencing. |
+| v0.9.x and beyond | Validate the boundary between the economic core and external execution, reconciliation and recovery. |
+
+These indicative milestones confer no feature commitment, implementation
+authority or release prerequisite. This amendment adds no work,
+qualification requirement or release gate to v0.3.0 and authorises no
+compilation work or new runtime dependency.
+
 ### v0.3.x · Quantitative equity research
 
 Build on v0.3.0's inspectable, portable daily equity experiments. Follow
 one question through the series. Does a value and momentum strategy still
 select the same companies when it uses only the filings available at each
 decision and accounts for changes in ownership?
+
+Use the [fold stability objectives](#fold-stability) when reviewing
+extensions to the quantitative research workflow.
 
 <a id="pit-inputs"></a>
 #### v0.3.1 · Point-in-time fundamentals and external regressors
@@ -995,6 +1055,28 @@ to update the ownership map and write the [execution extension guide](horizon.md
 Include behavioural tests for permitted mutations and generated
 [accounting and causality cases](horizon.md#h111) for the admitted actions.
 
+Use the exercise, ownership review and extension guide as the first
+substantive test of [fold stability](#fold-stability). Assess whether
+supported acquisitions, mixed consideration, spin-offs, recipient holdings,
+fractional entitlements, basis allocation and the associated valuation and
+settlement requirements fit the consolidated fold without fundamental
+restructuring while preserving:
+
+- One canonical economic fold.
+- Existing fundamental phase responsibilities and sequencing where
+  applicable.
+- Explicit ownership of economic state and permitted mutations.
+- Shared execution semantics across durable runs, sweeps and
+  walk-forward evaluation.
+- One authoritative accounting event stream.
+- Consistent publication, reconstruction, recovery and failure semantics.
+- Separation of economic execution from providers, research orchestration
+  and inspection.
+
+Use the actual extension experience to identify structural deficiencies
+and decide which boundaries are mature enough for the stability period.
+Avoid speculative preparation or abstractions ahead of demonstrated needs.
+
 <a id="factor-research"></a>
 #### v0.3.3 · Factor research
 
@@ -1133,6 +1215,9 @@ maintainer friction and resource regressions. Use repeated costly changes
 or demonstrated workflow problems to select a bounded consolidation.
 Skip this release if the evidence supports continuing directly to v0.4.x.
 
+Include the [fold stability observations](#fold-stability) in this
+assessment where the preceding experiments provide evidence.
+
 <a id="ml-research"></a>
 ### v0.4.x · Reproducible machine learning
 
@@ -1184,16 +1269,19 @@ estimators, solvers, loss functions, tuning algorithms and serving tools.
 Keep the forest and recurrent policy as worked examples. A general
 model registry remains outside ledgr and ledgr.ml.
 
+Assess managed fitting and inference against the
+[fold stability objectives](#fold-stability) in the existing reviews.
+
 ### Indicative direction beyond v0.4.x
 
 | Release family | Research question and likely work |
 | --- | --- |
-| v0.5.x | Could the strategy execute? Order lifecycle, persistent and partial orders, [average daily volume limits and realised participation](horizon.md#h058), impact, capacity, cash allocation and interactions with corporate actions. |
-| v0.6.x | What does the portfolio cost to finance? Borrow, shorting, leverage, collateral, margin, gross and net exposures and long-short construction. Explore [joint allocation and internal crossing across sleeves](horizon.md#h011) once ownership is defined. Revisit bounded shorting earlier if factor research requires it, subject to the [shorting contract](rfc/README.md#shorting-leverage-contract). |
+| v0.5.x | Could the strategy execute? Order lifecycle, persistent and partial orders, [average daily volume limits and realised participation](horizon.md#h058), impact, capacity, cash allocation and interactions with corporate actions. Use the [fold maturity objectives](#fold-stability) when planning order scheduling. |
+| v0.6.x | What does the portfolio cost to finance? Borrow, shorting, leverage, collateral, margin, gross and net exposures and long-short construction. Explore [joint allocation and internal crossing across sleeves](horizon.md#h011) once ownership is defined. Revisit bounded shorting earlier if factor research requires it, subject to the [shorting contract](rfc/README.md#shorting-leverage-contract). Use the [fold maturity objectives](#fold-stability) to frame financing and settlement across v0.6.x–v0.7.x. |
 | v0.7.x | How do mixed assets settle? Currencies, FX, futures, multipliers and rolls. [Non-spot accounting](rfc/README.md#cross-asset-accounting-events) precedes new economic events. Options may need a separate cycle. |
-| v0.8.x | What changes within a session? Calendars, time since venue open, time to scheduled close, timestamps, intrabar fills, latency and large histories. Measure scale earlier without promising intraday execution. |
+| v0.8.x | What changes within a session? Calendars, time since venue open, time to scheduled close, timestamps, intrabar fills, latency and large histories. Measure scale earlier without promising intraday execution. Use the [fold maturity objectives](#fold-stability) when reviewing clocks and event sequencing. |
 | v0.9.x | Can a paper adapter reconcile external orders, fills and account state? |
-| v1.0.0 | Can a small live strategy operate reliably? Reassess the core and adapter boundary before committing to live scope. |
+| v1.0.0 | Can a small live strategy operate reliably? Reassess the core and adapter boundary before committing to live scope. Use the [fold maturity objectives](#fold-stability) when reviewing the paper-to-live boundary. |
 
 The [2026-12-20 decision](#next-release-scope-dispositions) still supersedes
 the old [OMS version assignments](rfc/rfc_ledgr_oms_seed_synthesis.md#2-roadmap-sequencing).
