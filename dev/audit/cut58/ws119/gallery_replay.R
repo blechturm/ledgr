@@ -43,7 +43,7 @@ ws119_vanilla <- function(script, script_args, env, tmp) {
 ws119_gate_kinds <- list(
   "print(bt)" = c("refused", "held", "flat", "incomplete", "quick", "run", "original", "reopened"),
   "summary(bt)" = c("refused-summary", "held-summary", "flat-summary", "incomplete-summary", "quick-summary"),
-  explanation = c("refused-why", "quick-why-all", "quick-why", "one-decision", "copied-explanation"),
+  explanation = c("refused-why", "quick-why-all", "quick-why", "quick-why-mixed", "one-decision", "copied-explanation"),
   sweep = c("sweep", "mixed", "truncated", "many-candidates"),
   review = c("review"),
   "walk-forward" = c("walk", "many-folds", "copied-session"),
@@ -108,7 +108,8 @@ ws119_expect_case <- function(kind, value, frame = NULL) {
     explanation = {
       n <- nrow(value)
       list(status = sprintf("%d decision%s", n, if (n == 1L) "" else "s"),
-           outcome = unique(as.character(value$execution_outcome)), warnings = character())
+           outcome = unique(as.character(value$execution_outcome)), warnings = character(),
+           instruments = unique(as.character(value$instrument_id)), decisions = n)
     },
     sweep = {
       status <- as.character(value$status)
@@ -158,11 +159,68 @@ ws119_expect_case <- function(kind, value, frame = NULL) {
     })
 }
 
+# 2026-12-29, Cut 72 LDG-3465: bind explanation evidence to the rendered
+# header, outcome cells or tally, with the original base layout retained.
+ws119_explanation_screen <- function(text, expected, role) {
+  if (role == "candidate" && expected$decisions == 1L) {
+    suffix <- paste("|", expected$outcome)
+    header <- paste(expected$instruments, suffix)
+    end <- match(TRUE, !nzchar(trimws(text)), nomatch = length(text) + 1L) - 1L
+    opening <- text[seq_len(end)]
+    for (line in which(opening == suffix | endsWith(opening, paste0(" ", suffix)))) {
+      prefix <- substr(opening[line], 1L, nchar(opening[line]) - nchar(suffix))
+      instrument <- paste0(c(opening[seq_len(line - 1L)], sub(" $", "", prefix)), collapse = "")
+      if (identical(instrument, expected$instruments)) return(list(status = header, st = line, oc = line))
+    }
+    return(list(status = header, st = NA_integer_, oc = NA_integer_))
+  }
+  count <- expected$status
+  if (role == "candidate") {
+    subject <- if (length(expected$instruments) == 1L) expected$instruments else
+      paste(length(expected$instruments), "instruments")
+    header <- paste(subject, "|", count, "(UTC)")
+    st <- if (identical(text[1L], header)) 1L else NA_integer_
+  } else {
+    header <- count
+    st <- if (startsWith(text[1L], "Decision explanation | ") &&
+             grepl(paste("|", count, "|"), text[1L], fixed = TRUE)) 1L else NA_integer_
+  }
+  codes <- character(length(text))
+  column <- NA_integer_
+  for (i in seq_along(text)) {
+    if (!nzchar(trimws(text[i]))) {
+      column <- NA_integer_
+    } else if (!is.na(column) && startsWith(text[i], " ")) {
+      if (column > 0L) codes[i] <- sub(" .*", "", substring(text[i], column))
+    } else if (grepl("^ +(row +|instrument_id +|instrument +|decision )", text[i])) {
+      column <- regexpr("\\boutcome\\b", text[i])[[1L]]
+    }
+  }
+  tally <- grep("^Outcomes: ", text)
+  entries <- character()
+  if (length(tally)) {
+    last <- which(seq_along(text) >= tally[1L] & endsWith(text, "."))[1L]
+    if (!is.na(last)) {
+      entries <- text[seq.int(tally[1L], last)]
+      entries[1L] <- sub("^Outcomes: ", "", entries[1L])
+    }
+  }
+  oc <- vapply(expected$outcome, function(code) {
+    tally_lines <- which(vapply(strsplit(entries, ",", fixed = TRUE), function(parts) {
+      parts <- sub("[.]$", "", trimws(parts))
+      code %in% sub("^[0-9]+ ", "", grep("^[0-9]+ ", parts, value = TRUE))
+    }, logical(1)))
+    hits <- c(which(codes == code), tally[1L] + tally_lines - 1L)
+    if (length(hits)) min(hits) else NA_integer_
+  }, integer(1))
+  list(status = header, st = st, oc = oc)
+}
+
 # Where each expected text ends in the printed lines (whitespace-normalised,
 # leading comment marks dropped, so a wrapped sentence is found whole). The
 # gate passes when status, every outcome text and every expected warning end
 # by line 20, and the print states no valuation warning it should not.
-ws119_first_screen <- function(text, expected, limit = 20L) {
+ws119_first_screen <- function(text, expected, limit = 20L, role = "base") {
   norm <- gsub("[[:space:]]+", " ", trimws(sub("^#( i| ℹ)?", "", text)))
   joined <- paste(norm, collapse = " ")
   starts <- cumsum(c(1L, nchar(norm[-length(norm)]) + 1L))
@@ -175,8 +233,15 @@ ws119_first_screen <- function(text, expected, limit = 20L) {
       if (at < 0L) NA_integer_ else findInterval(at + attr(at, "match.length") - 1L, starts)
     }, integer(1), USE.NAMES = FALSE)
   }
-  st <- end_line(expected$status)
-  oc <- end_line(expected$outcome)
+  if (is.null(expected$decisions)) {
+    st <- end_line(expected$status)
+    oc <- end_line(expected$outcome)
+  } else {
+    evidence <- ws119_explanation_screen(text, expected, role)
+    expected$status <- evidence$status
+    st <- evidence$st
+    oc <- evidence$oc
+  }
   wn <- end_line(expected$warnings)
   shown <- lengths(regmatches(joined, gregexpr("Of the done", joined, fixed = TRUE)))
   wanted <- sum(grepl("^Of the done", expected$warnings))
@@ -281,9 +346,10 @@ ws119_owner <- function(id) {
   rules <- list(
     "LDG-3428 print(bt) status line, headline order, one cash count and point hint" =
       "^(flat|held|refused|quick|incomplete|run|original|reopened)$",
+    "LDG-3466 snapshot and pulse context" = "^(snapshot|pulse|snapshot-summary|after-summary)$",
     "LDG-3428 summary(bt) value and lead block" = "-summary$|^quick-summary$",
     "LDG-3429 focused reads through summary(bt, what = )" = "completion$|-valuation$|^valuation-summary$|^corporate-actions$",
-    "LDG-3434 explanation print" = "-why(-all)?$|^one-decision$|^copied-explanation$|-focused$",
+    "LDG-3465 explanation print" = "-why(-all|-mixed)?$|^one-decision$|^copied-explanation$|-focused$",
     "LDG-3436 run_id first on run result tables" = "fills|trades$|equity$|^returns-run$|availability$",
     "LDG-3434/3435 sweep and review prints" = "^(sweep|mixed|truncated|many-candidates|failed-only|successful-only|subset|filtered|review)$",
     "LDG-3435 renderer and quantity-step wording" = "^(candidate|failure|winner|experiment|plan|saved|sweep-info)$",
@@ -449,7 +515,7 @@ ws119_gallery_compare <- function(work, out, previous = NULL) {
         gate[[length(gate) + 1L]] <- cbind(row, same_display = same, gate = "FAIL: no expectation")
         next
       }
-      g <- ws119_first_screen(x, e)
+      g <- ws119_first_screen(x, e, role = role)
       if (isFALSE(same)) g$gate <- "FAIL: expect pass display differs"
       gate[[length(gate) + 1L]] <- cbind(row, g, same_display = same)
     }

@@ -189,12 +189,49 @@ test_that("a pulse snapshot is the context a run starting at the cutoff passes i
     expect_identical(pulse$hold(), seen$first$hold)
     expect_identical(pulse$fast, seen$first$fast)
     expect_identical(pulse$buyable, seen$first$buyable)
-    expect_output(print(pulse), "Pulse Snapshot", fixed = TRUE)
 
     expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T00:00:00Z", universe = "AAA"), class = "ledgr_invalid_args")
     expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T00:00:00Z", cash = 5), class = "ledgr_invalid_args")
     expect_error(ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T12:00:00Z"), class = "ledgr_history_outside_axis")
   }, decision_observed = function(event) { if (is.null(seen$first)) seen$first <- event$value })
+})
+
+# LDG-3466: the longest pulse label shifted its value out of the value column.
+test_that("pulse prints keep the declared session second, exact balances and aligned context counts", {
+  days <- as.Date("2020-01-01") + 0:2
+  prices <- list(AAA = c(10, 11, 12), BBB = c(20, 21, 22))
+  bars <- constant_bars(prices)
+  bars$ts_utc <- bars$ts_utc + 21 * 3600 + 5
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, facts = ledgr::ledgr_facts(session_facts(days, close = "21:00:05")),
+    price_basis = "split_adjusted")
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(1234567.5), features = ledgr::ledgr_feature_map(fast = ledgr::ledgr_ind_sma(2)),
+    cost_model = ledgr::ledgr_cost_zero())
+  pulse <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = "2020-01-02T21:00:05Z")
+  on.exit(close(pulse), add = TRUE)
+  expect_identical(pulse$cash, 1234567.5)
+  for (width in c(48L, 80L, 120L)) {
+    withr::local_options(width = width)
+    printed <- capture.output(shown <- withVisible(print(pulse)))
+    expect_false(shown$visible)
+    expect_s3_class(shown$value, "ledgr_pulse_context")
+    expect_identical(shown$value, pulse)
+    expect_identical(pulse$cash, 1234567.5)
+    expect_true(all(nchar(printed, type = "width") <= width))
+    expect_match(printed[1L], "^Pulse [|] 2020-01-02 21:00:05 UTC$")
+    expect_match(grep("Universe:", printed, value = TRUE), "AAA, BBB$")
+    expect_match(grep("Instruments:", printed, value = TRUE), paste0(" +", length(pulse$universe), "$"))
+    expect_match(grep("Features:", printed, value = TRUE), " +1 feature$")
+    expect_match(grep("Cash:", printed, value = TRUE), " +1,234,567[.]5$")
+    expect_match(grep("Equity:", printed, value = TRUE), " +1,234,567[.]5$")
+    expect_match(grep("State:", printed, value = TRUE), " none$")
+    expect_match(grep("Nonzero holdings:", printed, value = TRUE), " 0$")
+    entries <- grep("^  (Cash|Equity|Nonzero holdings):", printed, value = TRUE)
+    value_columns <- attr(regexpr("^  [^:]+: +", entries), "match.length") + 1L
+    expect_identical(value_columns, rep(value_columns[1L], 3L))
+    expect_false(any(grepl("Daxis|columns", printed)))
+  }
 })
 
 test_that("a pulse snapshot whose observe-and-settle stops before the context refuses", {

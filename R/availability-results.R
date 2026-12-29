@@ -745,11 +745,12 @@ ledgr_backtest_availability_filtered <- function(bt,
 #' `why[!is.na(at) & at == t, ]`. Fills also have a recording pulse.
 #' Feature evidence is a record. Its source is `"recorded"`, `"configured"`
 #' for the configured fallback, or `"absent"`. Configuration cannot establish
-#' actual use. Printing reads nothing from the file. It shows at most eight
-#' rows with the outcome and reason first and the decision and attempt times
-#' labelled, after a tally of outcomes when there are more rows. A selection
-#' of columns prints every selected column, list columns as compact record
-#' text.
+#' actual use. Printing works offline and shows exact recorded codes. A full
+#' single decision prints as a record. Histories preview eight decisions and
+#' tally outcomes when further rows exist. Selections preview eight rows with
+#' their own column names and order, with list columns as compact text. Empty
+#' values report that they contain no decisions. Use `tibble::as_tibble(x)`
+#' for all row values and `names(x)` for the field names.
 #' @section Articles:
 #' Point-in-time universe workflow:
 #' `vignette("survivorship-bias", package = "ledgr")`
@@ -927,108 +928,196 @@ ledgr_run_explain <- function(bt, instrument_id, ts_utc = NULL) {
 
 #' @export
 print.ledgr_run_explanation <- function(x, ...) {
-  # Outcome and reason lead each row; decision and attempt times are
-  # labelled. The print reads only the returned value.
-  spec <- c(ts_utc = "decision time", execution_ts_utc = "attempt time",
-            execution_outcome = "outcome", execution_reason = "reason",
-            target_after_risk = "target", resulting_position = "position")
-  width <- ledgr_display_width()
-  instruments <- if ("instrument_id" %in% names(x)) unique(as.character(x$instrument_id)) else character()
-  # A full explanation shows the six columns above; a selection of columns
-  # shows every selected column in its own order, list columns (such as
-  # feature_identity) as compact record text.
+  n <- nrow(x)
   full <- identical(names(x), .ledgr_run_explanation_columns)
-  keys <- if (full) names(spec) else names(x)
-  if (full && length(instruments) > 1L) keys <- c("instrument_id", keys)
-  labels <- ifelse(keys %in% names(spec), spec[keys], keys)
-  names(labels) <- keys
-  head_line <- sprintf("Decision explanation | %s%d decision%s | %d columns",
-                       if (full && length(instruments) == 1L) paste0(instruments, " | ") else "",
-                       nrow(x), if (nrow(x) == 1L) "" else "s", ncol(x))
-  cat(ledgr_clip_text(head_line, width), "\n", sep = "")
-  shown <- seq_len(min(8L, nrow(x)))
-  if (nrow(x) > length(shown) && "execution_outcome" %in% names(x)) {
-    tally <- table(as.character(x$execution_outcome), useNA = "ifany")
-    tally <- tally[order(-tally, names(tally))]
-    outcome <- ifelse(is.na(names(tally)), "NA", names(tally))
-    cat(ledgr_wrap_text(paste0("Outcomes: ", paste(sprintf("%d %s", as.integer(tally), outcome), collapse = ", "), "."),
-                        indent = "  ", width = width), sep = "\n")
-  }
-  if (length(shown) > 0L && length(keys) > 0L) {
-    times <- keys[vapply(keys, function(k) inherits(x[[k]], "POSIXt"), logical(1))]
-    instants <- unlist(lapply(times, function(k) as.numeric(as.POSIXct(x[[k]][shown], tz = "UTC"))))
-    instants <- instants[!is.na(instants)]
-    format_time <- if (length(instants) == 0L || all(instants %% 86400 == 0)) {
-      "%Y-%m-%d"
-    } else if (all(instants %% 60 == 0)) {
-      "%Y-%m-%d %H:%M"
+  width <- ledgr_display_width()
+  if (!n) {
+    cat("No decisions in this result.\nFields: names(x)\n")
+  } else if (full && n == 1L) {
+    ledgr_print_decision_record(x, width)
+  } else {
+    shown <- seq_len(min(n, 8L))
+    rest <- n - length(shown)
+    instruments <- if (full) unique(x$instrument_id) else character()
+    if (full && length(instruments) == 1L) {
+      cat(ledgr_wrap_identifier(instruments, sprintf("| %d decisions (UTC)", n), width), sep = "\n")
+    } else if (full) {
+      cat(sprintf("%d instruments | %d decisions (UTC)\n", length(instruments), n))
     } else {
-      "%Y-%m-%d %H:%M:%S"
+      cat(sprintf("%d row%s\n", n, if (n == 1L) "" else "s"))
     }
-    numeric_cols <- keys[vapply(keys, function(k) is.numeric(x[[k]]), logical(1))]
-    cells <- lapply(keys, function(k) {
-      value <- x[[k]][shown]
-      if (k %in% times) {
-        out <- format(as.POSIXct(value, tz = "UTC"), format_time, tz = "UTC")
-        out[is.na(value)] <- "-"
-      } else if (k %in% numeric_cols) {
-        out <- format(value, digits = 6L, trim = TRUE)
-        out[is.na(value)] <- "NA"
-      } else if (is.list(value)) {
-        out <- vapply(value, function(v) {
-          if (is.null(v)) "NULL" else if (is.list(v)) ledgr_settings_text(v) else ledgr_settings_value_text(list(v))
-        }, character(1))
-      } else {
-        out <- as.character(value)
-        out[is.na(out)] <- "NA"
-        out[!nzchar(out)] <- "-"
+    if (rest && "execution_outcome" %in% names(x)) {
+      tally <- table(as.character(x$execution_outcome), useNA = "ifany")
+      tally <- tally[order(-tally, names(tally))]
+      outcome <- ifelse(is.na(names(tally)), "NA", names(tally))
+      cat(ledgr_wrap_text(paste0("Outcomes: ", paste(sprintf("%d %s", as.integer(tally), outcome),
+                                                   collapse = ", "), "."),
+                          indent = "  ", width = width), sep = "\n")
+    }
+    preview <- x[shown, , drop = FALSE]
+    if (full) ledgr_print_decision_history(preview, length(instruments) > 1L, width) else
+      ledgr_print_explanation_selection(preview, width)
+    if (rest) cat(sprintf("%d more %s%s\n", rest, if (full) "decision" else "row", if (rest == 1L) "" else "s"))
+    if (full || rest) cat("All rows and columns: tibble::as_tibble(x).\n")
+  }
+  invisible(x)
+}
+
+ledgr_print_decision_record <- function(x, width) {
+  entry <- function(label, value, wrap = FALSE) {
+    ledgr_display_entry(label, replace(value, is.na(value), "unavailable"), width, label_width = 19L, wrap = wrap)
+  }
+  outcome <- x$execution_outcome
+  instrument <- if (is.na(x$instrument_id)) "unavailable" else x$instrument_id
+  reason <- x$execution_reason
+  reasons <- x$execution_reasons
+  time <- ledgr_display_time(c(x$ts_utc, x$execution_ts_utc))
+  before <- x$target_before_risk
+  after <- x$target_after_risk
+  default <- identical(outcome, "no_action") && identical(reason, "no_target_change") &&
+    identical(reasons, reason) && is.na(time[2L])
+  cat(c(
+    ledgr_wrap_identifier(instrument, paste("|", if (is.na(outcome)) "unavailable" else outcome), width),
+    if (!identical(reason, "")) entry("Reason", reason),
+    if (!identical(reasons, reason)) entry("All reasons", reasons),
+    "",
+    entry("Decision (UTC)", time[1L]),
+    if (!default) entry("Attempt (UTC)", if (is.na(time[2L])) "none recorded" else time[2L]),
+    "",
+    entry("Position before", ledgr_display_quantity(x$quantity)),
+    if (isTRUE(before == after)) entry("Target position", ledgr_display_quantity(after)) else
+      c(entry("Strategy target", ledgr_display_quantity(before)),
+        entry("After risk checks", ledgr_display_quantity(after))),
+    entry("Position after", ledgr_display_quantity(x$resulting_position))
+  ), sep = "\n")
+  if (isTRUE(x$target_restricted)) {
+    restriction <- x$target_restriction_reasons
+    if (is.na(restriction) || !nzchar(restriction)) restriction <- x$target_restriction_reason
+    cat(entry("Restricted", restriction), sep = "\n")
+  }
+  if (!identical(x$mark_source, "current_close")) {
+    mark <- if (is.na(x$mark_source)) "unavailable" else x$mark_source
+    age <- if (is.na(x$mark_age)) "unavailable" else ledgr_display_quantity(x$mark_age)
+    cat(entry("Mark", paste0(mark, " (age ", age, ")"), wrap = TRUE), sep = "\n")
+  }
+  if (!identical(x$completion_status, "DONE") || !isTRUE(x$complete_performance)) {
+    status <- if (is.na(x$completion_status)) "unavailable" else x$completion_status
+    performance <- if (is.na(x$complete_performance)) "performance unavailable" else
+      if (x$complete_performance) "complete performance" else "incomplete performance"
+    cat(entry("Run", paste(status, performance, sep = " | "), wrap = TRUE), sep = "\n")
+  }
+}
+
+ledgr_print_decision_history <- function(x, mixed, width) {
+  n <- nrow(x)
+  time <- ledgr_display_time(c(x$ts_utc, x$execution_ts_utc))
+  attempt <- time[n + seq_len(n)]
+  attempt[is.na(attempt)] <- "-"
+  reason <- x$execution_reason
+  reason[!is.na(reason) & !nzchar(reason)] <- "-"
+  cells <- c(if (mixed) list(instrument = x$instrument_id),
+             list(decision = time[seq_len(n)], attempt = attempt, outcome = x$execution_outcome,
+                  target = ledgr_display_quantity(x$target_after_risk),
+                  position = ledgr_display_quantity(x$resulting_position)),
+             if (any(x$target_before_risk != x$target_after_risk, na.rm = TRUE) ||
+                 any(xor(is.na(x$target_before_risk), is.na(x$target_after_risk))))
+               list(`strategy target` = ledgr_display_quantity(x$target_before_risk)),
+             list(reason = reason))
+  cells <- lapply(cells, function(cell) replace(cell, is.na(cell), "NA"))
+  widths <- ledgr_explanation_column_widths(cells)
+  move_reason <- sum(widths + 1L) > width
+  table_cells <- if (move_reason) cells[names(cells) != "reason"] else cells
+  ledgr_print_explanation_table(table_cells, width,
+                                right = names(table_cells) %in% c("target", "position", "strategy target"),
+                                identifier = if (mixed) 1L else 0L)
+  if (move_reason) {
+    reason <- cells$reason
+    if (length(unique(reason)) == 1L) {
+      cat(ledgr_display_entry("Reason", reason[1L], width, indent = "", wrap = FALSE), sep = "\n")
+    } else {
+      for (i in seq_len(n)) {
+        cat(ledgr_display_entry(paste("Row", i), reason[i], width, indent = "", wrap = FALSE), sep = "\n")
       }
-      out
-    })
-    names(cells) <- keys
-    widths <- vapply(keys, function(k) max(ledgr_text_width(c(labels[[k]], cells[[k]]))), integer(1))
-    # At narrow widths target and position give way first, then the reason
-    # is shortened, then other columns from the right; the decision time,
-    # outcome and reason always stay visible.
-    total <- function() 2L + sum(widths) + length(widths) - 1L
-    protected <- c("ts_utc", "execution_outcome", "execution_reason")
-    dropped <- character()
-    drop <- function(candidates) {
-      for (k in rev(intersect(keys, candidates))) {
-        if (total() <= width || (!full && length(keys) == 1L)) break
-        dropped <<- c(labels[[k]], dropped)
-        keys <<- setdiff(keys, k)
-        widths <<- widths[keys]
-      }
-    }
-    drop(c("target_after_risk", "resulting_position"))
-    if (total() > width && "execution_reason" %in% keys) {
-      widths[["execution_reason"]] <- max(8L, widths[["execution_reason"]] - (total() - width))
-      cells$execution_reason <- ledgr_clip_text(cells$execution_reason, widths[["execution_reason"]])
-    }
-    drop(setdiff(keys, protected))
-    if (!full && length(keys) == 1L && total() > width) {
-      widths[] <- width - 2L
-      cells[[keys]] <- ledgr_clip_middle(cells[[keys]], widths[[1L]])
-    }
-    row_text <- function(values) {
-      parts <- vapply(keys, function(k) {
-        if (k %in% numeric_cols) ledgr_pad_left(values[[k]], widths[[k]]) else ledgr_pad_text(values[[k]], widths[[k]])
-      }, character(length(values[[1L]])))
-      if (is.null(dim(parts))) parts <- matrix(parts, nrow = 1L)
-      sub(" +$", "", paste0("  ", apply(parts, 1L, paste, collapse = " ")))
-    }
-    cat(row_text(as.list(labels[keys])), sep = "\n")
-    cat(row_text(cells[keys]), sep = "\n")
-    if (length(dropped)) {
-      cat(ledgr_wrap_text(sprintf("(%s hidden at this width)", paste(dropped, collapse = ", ")),
-                          prefix = "  ", width = width), sep = "\n")
     }
   }
-  rest <- nrow(x) - length(shown)
-  cat(ledgr_wrap_text(sprintf(
-    "%sAll rows and columns: tibble::as_tibble(x).",
-    if (rest > 0L) sprintf("%d more decision%s. ", rest, if (rest == 1L) "" else "s") else ""
-  ), width = width), sep = "\n")
-  invisible(x)
+}
+
+ledgr_print_explanation_selection <- function(x, width) {
+  times <- vapply(x, inherits, logical(1), "POSIXt")
+  seconds <- any(!vapply(x[times], ledgr_ts_utc_all_midnight, logical(1)))
+  right <- vapply(x, function(value) is.numeric(value) && !is.object(value) && length(dim(value)) != 2L, logical(1))
+  cells <- Map(function(value, quantity) {
+    # A matrix or packed data-frame column also has one cell per preview row.
+    if (length(dim(value)) == 2L) {
+      value <- as.data.frame(value)
+      value <- lapply(seq_len(nrow(value)), function(i) as.list(value[i, , drop = FALSE]))
+    }
+    out <- if (inherits(value, "POSIXt")) {
+      ledgr_display_time(value, seconds)
+    } else if (quantity) {
+      ledgr_display_quantity(value)
+    } else if (is.list(value)) {
+      vapply(value, function(v) {
+        if (is.null(v)) "NULL" else if (is.list(v)) ledgr_settings_text(v) else ledgr_settings_value_text(list(v))
+      }, character(1))
+    } else {
+      as.character(value)
+    }
+    out[is.na(out)] <- "NA"
+    out[!nzchar(out)] <- "-"
+    out
+  }, x, right)
+  if (any(times)) cat("Times in UTC\n")
+  ledgr_print_explanation_table(cells, width, right = right, clip = TRUE)
+}
+
+ledgr_explanation_column_widths <- function(cells) {
+  vapply(seq_along(cells), function(i) max(ledgr_text_width(c(names(cells)[i], cells[[i]]))), integer(1))
+}
+
+ledgr_print_explanation_table <- function(cells, width, right, clip = FALSE, identifier = 0L) {
+  if (!length(cells)) return(invisible(NULL))
+  widths <- ledgr_explanation_column_widths(cells)
+  indent <- if (clip) "  " else " "
+  room <- width - nchar(indent)
+  continued <- length(cells) > 1L && sum(widths + 1L) - 1L > room
+  if (continued) room <- room - 4L
+  if (clip) {
+    cells <- lapply(cells, ledgr_clip_middle, width = room)
+    widths <- ledgr_explanation_column_widths(cells)
+  }
+  # Pack columns in order. Only the displayed rows enter each block.
+  rows <- seq_along(cells[[1L]])
+  first <- 1L
+  while (first <= length(cells)) {
+    last <- first
+    used <- widths[first]
+    while (last < length(cells) && used + 1L + widths[last + 1L] <= room) {
+      last <- last + 1L
+      used <- used + 1L + widths[last]
+    }
+    if (widths[first] > room) {
+      cat(names(cells)[first], "\n", sep = "")
+      for (i in rows) {
+        value <- cells[[first]][i]
+        if (first == identifier) {
+          cat(paste("Row", i), ledgr_wrap_identifier(value, width = width), sep = "\n")
+        } else {
+          cat(ledgr_display_entry(paste("Row", i), value, width, indent = "", wrap = FALSE), sep = "\n")
+        }
+      }
+    } else {
+      block <- first:last
+      padding <- widths[block]
+      if (!right[last]) padding[length(padding)] <- 0L
+      parts <- Map(function(values, size, align_right) {
+        if (align_right) ledgr_pad_left(values, size) else ledgr_pad_text(values, size)
+      }, Map(c, names(cells)[block], cells[block]), padding, right[block])
+      if (continued) parts <- c(list(ledgr_pad_text(c("row", rows), 3L)), parts)
+      cat(paste0(indent, do.call(paste, parts)), sep = "\n")
+    }
+    first <- last + 1L
+    if (first <= length(cells)) cat("\n")
+  }
+  invisible(NULL)
 }

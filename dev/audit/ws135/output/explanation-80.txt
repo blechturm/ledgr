@@ -1,0 +1,244 @@
+== Equal-target fill and incomplete run ==
+AAA | filled
+
+  Decision (UTC)      2020-01-01 16:00:00
+  Attempt (UTC)       2020-01-02 09:30:00
+
+  Position before     0
+  Target position     1
+  Position after      1
+  Run                 INCOMPLETE | incomplete performance
+
+== No action in an incomplete run ==
+AAA | no_action
+  Reason              no_target_change
+
+  Decision (UTC)      2020-01-02 16:00:00
+
+  Position before     1
+  Target position     1
+  Position after      1
+  Run                 INCOMPLETE | incomplete performance
+
+== Whole history with refusal after the preview, shared reason at 48 columns ==
+AAA | 12 decisions (UTC)
+Outcomes: 11 no_action, 1 no_fill.
+ decision   attempt outcome   target position reason
+ 2020-01-01 -       no_action      0        0 no_target_change
+ 2020-01-02 -       no_action      0        0 no_target_change
+ 2020-01-03 -       no_action      0        0 no_target_change
+ 2020-01-04 -       no_action      0        0 no_target_change
+ 2020-01-05 -       no_action      0        0 no_target_change
+ 2020-01-06 -       no_action      0        0 no_target_change
+ 2020-01-07 -       no_action      0        0 no_target_change
+ 2020-01-08 -       no_action      0        0 no_target_change
+4 more decisions
+All rows and columns: tibble::as_tibble(x).
+
+== Cash refusal, with equal positions before and after ==
+AAA | no_fill
+  Reason              insufficient_cash
+
+  Decision (UTC)      2020-01-10
+  Attempt (UTC)       2020-01-11
+
+  Position before     0
+  Target position     200
+  Position after      0
+
+== Mixed instruments and differing reasons, with row attribution ==
+2 instruments | 4 decisions (UTC)
+ instrument decision   attempt    outcome   target position reason
+ AAA        2020-01-09 -          no_action      0        0 no_target_change
+ AAA        2020-01-10 2020-01-11 no_fill      200        0 insufficient_cash
+ BBB        2020-01-09 -          no_action      0        0 no_target_change
+ BBB        2020-01-10 -          no_action      0        0 no_target_change
+All rows and columns: tibble::as_tibble(x).
+
+== Empty explanation ==
+No decisions in this result.
+Fields: names(x)
+
+== Selected times and compact feature records ==
+12 rows
+Times in UTC
+  ts_utc     feature_identity
+  2020-01-01 {feature_set_hash="ce8aa0..."}
+  2020-01-02 {feature_set_hash="ce8aa0..."}
+  2020-01-03 {feature_set_hash="ce8aa0..."}
+  2020-01-04 {feature_set_hash="ce8aa0..."}
+  2020-01-05 {feature_set_hash="ce8aa0..."}
+  2020-01-06 {feature_set_hash="ce8aa0..."}
+  2020-01-07 {feature_set_hash="ce8aa0..."}
+  2020-01-08 {feature_set_hash="ce8aa0..."}
+4 more rows
+All rows and columns: tibble::as_tibble(x).
+
+== Reordered full schema ==
+1 row
+Times in UTC
+  row complete_performance completion_status mark_age mark_source
+  1   TRUE                 DONE                     0 current_close
+
+  row resulting_position execution_reasons execution_reason execution_outcome
+  1                    0 no_target_change  no_target_change no_action
+
+  row execution_ts_utc target_after_risk target_before_risk quantity
+  1   NA                               0                  0        0
+
+  row intent_reason feature_identity_source feature_identity
+  1   NA            configured              {feature_set_hash="ce8aa0..."}
+
+  row target_restriction_reasons target_restriction_reason target_restricted
+  1   -                          -                         FALSE
+
+  row held  member instrument_id ts_utc     run_id
+  1   FALSE TRUE   AAA           2020-01-01 result
+
+== User-added moment column ==
+12 rows
+Outcomes: 12 no_action.
+Times in UTC
+  ts_utc     execution_outcome execution_ts_utc moment
+  2020-01-01 no_action         NA               decision only
+  2020-01-02 no_action         NA               decision only
+  2020-01-03 no_action         NA               decision only
+  2020-01-04 no_action         NA               decision only
+  2020-01-05 no_action         NA               decision only
+  2020-01-06 no_action         NA               decision only
+  2020-01-07 no_action         NA               decision only
+  2020-01-08 no_action         NA               decision only
+4 more rows
+All rows and columns: tibble::as_tibble(x).
+
+== Overlong selection cell ==
+12 rows
+  run_id
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+  aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa...aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa
+4 more rows
+All rows and columns: tibble::as_tibble(x).
+
+== Packed user-added column ==
+2 rows
+Times in UTC
+  ts_utc     pair
+  2020-01-01 {left=1, right=2}
+  2020-01-02 {left=3, right=4}
+
+== Risk cap with requested 100 and achieved 30, decision and attempt seconds ==
+AAA | filled
+
+  Decision (UTC)      2020-01-01 21:00:00
+  Attempt (UTC)       2020-01-02 14:30:05
+
+  Position before     0
+  Strategy target     100
+  After risk checks   30
+  Position after      30
+
+== Explain-time no action ==
+AAA | no_action
+  Reason              no_target_change
+
+  Decision (UTC)      2020-01-02 21:00:00
+
+  Position before     30
+  Target position     30
+  Position after      30
+
+== Final-pulse refusal with no attempt time ==
+AAA | no_fill
+  Reason              final_pulse_no_execution
+
+  Decision (UTC)      2020-01-03 21:00:00
+  Attempt (UTC)       none recorded
+
+  Position before     30
+  Target position     0
+  Position after      30
+
+== History with a strategy-target column ==
+AAA | 3 decisions (UTC)
+ row decision            attempt             outcome   target position
+ 1   2020-01-01 21:00:00 2020-01-02 14:30:05 filled        30       30
+ 2   2020-01-02 21:00:00 -                   no_action     30       30
+ 3   2020-01-03 21:00:00 -                   no_fill        0       30
+
+ row strategy target
+ 1               100
+ 2                30
+ 3                 0
+Row 1 -
+Row 2 no_target_change
+Row 3 final_pulse_no_execution
+All rows and columns: tibble::as_tibble(x).
+
+== Long instrument, unknown codes, fractional and large quantities ==
+wide-instrument-uwide-instrument-uwide-instrument-uwide-instrument-uwide-instrum
+ent-uwide-instrument-uwide-instrument-u | future_outcome
+  Reason              future_reason
+  All reasons         future_reason|another_reason
+
+  Decision (UTC)      2020-01-01 21:00:00
+  Attempt (UTC)       2020-01-02 14:30:05
+
+  Position before     0.83333333
+  Strategy target     0.00000001
+  After risk checks   unavailable
+  Position after      12,345,678.5
+
+== Missing reason and missing post-risk target ==
+wide-instrument-uwide-instrument-uwide-instrument-uwide-instrument-uwide-instrum
+ent-uwide-instrument-uwide-instrument-u | future_outcome
+  Reason              unavailable
+  All reasons         future_reason|another_reason
+
+  Decision (UTC)      2020-01-01 21:00:00
+  Attempt (UTC)       2020-01-02 14:30:05
+
+  Position before     0.83333333
+  Strategy target     0.00000001
+  After risk checks   unavailable
+  Position after      12,345,678.5
+
+== Execution diagnostic with multiple reasons ==
+AAA | no_fill
+  Reason              trading_halted
+  All reasons         trading_halted|insufficient_cash
+
+  Decision (UTC)      2020-01-01 16:00:00
+  Attempt (UTC)       2020-01-02 09:30:00
+
+  Position before     1
+  Target position     4
+  Position after      1
+
+== Halted holding with target restriction ==
+AAA | no_action
+  Reason              no_target_change
+
+  Decision (UTC)      2020-01-02 16:00:00
+
+  Position before     1
+  Target position     1
+  Position after      1
+  Restricted          trading_halted
+
+== Frozen mark with age ==
+AAA | no_action
+  Reason              no_target_change
+
+  Decision (UTC)      2020-01-03 16:00:00
+
+  Position before     1
+  Target position     1
+  Position after      1
+  Restricted          trading_halted|valuation_frozen
+  Mark                frozen_close (age 1)
