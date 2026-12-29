@@ -1,5 +1,12 @@
 # Draft amendment: revision 35 and the qualified bench method
 
+> **Superseded for the timing clauses, 2026-12-29.** The release-side
+> contribution is now [pmwr_amendment_narrow.md](pmwr_amendment_narrow.md),
+> limited to the four PMwR rows. Operational ownership of the PMwR
+> prerequisites moved to the ledgr-bench agent
+> ([handover](pmwr_prerequisites.md)). This file is kept as the first draft;
+> its clause table remains a correct list of what differs.
+
 Role: draft for maintainer review, 2026-12-29. Reconciles
 [revision 35](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35)
 with what `blechturm/ledgr-bench` actually qualified. **Not applied.** It
