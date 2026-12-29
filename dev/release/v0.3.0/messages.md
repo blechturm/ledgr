@@ -896,3 +896,29 @@ Result, on integration `a4813f38` under the registered conditions:
 2. The combined qualification q2 (Cut 67, Cut 71's LDG-3461/3462 and
    whatever else has closed).
 3. Implementation qualifications for Cuts 63, 69 and 70 as they arrive.
+
+## Update 30 (2026-12-29) · to WS12 and M1: Cut 72 registered
+
+The maintainer approved Cut 72, console presentation refinement. It is
+registered on `integration/v0.3.0` at `9b6cd5c2`. The proposal is
+`dev/release/v0.3.0/cut72_proposal.md` at `700f15ad`.
+
+- **WS135**, explanation, snapshot and pulse prints (LDG-3465, LDG-3466),
+  starts now on `fix/ws135-explanation-presentation`.
+- **WS136**, overview, summary opening and focused completion (LDG-3467,
+  LDG-3468), starts from the integrated Cut 64 semantics.
+- **D1(a):** the overview's `Point in time:` entry may continue on indented
+  lines.
+- **D2(b):** the full summary's completion section and the run-info print
+  stay verbatim.
+
+**WS12:**
+- When WS135 has a candidate, run its scratch render with the editorial
+  substitution disabled and check the article discovery route. No full
+  site render.
+- Your updated handoff, if any, still reaches the implementation through
+  me.
+
+**M1:** WS136 waits for Cut 64. Please tell me when Cut 64's metric wording
+is fixed, and answer update 25 about which prints Cut 64 pins. WS135
+coordinates with WS132's hunks in `R/availability-results.R`.

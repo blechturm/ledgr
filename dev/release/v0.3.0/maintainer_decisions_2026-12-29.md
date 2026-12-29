@@ -191,3 +191,27 @@ collision check and stay unregistered until the proposal is accepted.
 6. reusable and incremental verification;
 7. the effect on the critical path;
 8. conditional items recommended for exclusion.
+
+### Cut 72 approved (maintainer, 2026-12-29)
+
+Asked "Do you approve Cut 72 as proposed, with D1 option a and D2 option
+b?", the maintainer answered "yes". The proposal is at `700f15ad`
+(`cut72_proposal.md`; review `cut72_review.md`, PASS_AFTER_PATCHES after
+three rounds).
+
+- **D1, option a:** the overview's `Point in time:` entry is one labelled
+  entry that may continue on indented lines. One contract sentence in
+  `#contract-availability-disclosure`, keeping the `summary()` clause and the
+  no-assumption-label rule.
+- **D2, option b:** the full summary's completion section and the run-info
+  print stay verbatim. Only the focused completion print takes the aligned
+  layout.
+- The valuation opening is excluded.
+
+Registered on `integration/v0.3.0` at `9b6cd5c2`: Cut 72, WS135 (LDG-3465,
+LDG-3466) and WS136 (LDG-3467, LDG-3468).
+
+Not covered by this answer: the corporate-action refusal-count discrepancy
+in the overview, which stays routed to the maintainer, and the Cut 69
+evidence-ID sorting ruling, which stands as the release lead's ruling on
+the accepted text unless the maintainer overrides it.
