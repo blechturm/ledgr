@@ -1,0 +1,22 @@
+== Declared close at 21:00:05, fractional cash, one feature ==
+Pulse | 2020-01-02 21:00:05 UTC
+  Universe:        AAA, BBB
+  Instruments:     2
+  Features:        1 feature
+  State:           none
+
+  Cash:            1,234,567.5
+  Equity:          1,234,567.5
+  Nonzero holdings: 0
+
+== Midnight, wrapped universe, two features, declared state and a holding ==
+Pulse | 2020-01-03 00:00:00 UTC
+  Universe:
+instrument-xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, BBB
+  Instruments:     2
+  Features:        2 features
+  State:           declared
+
+  Cash:            10,000
+  Equity:          10,008
+  Nonzero holdings: 1

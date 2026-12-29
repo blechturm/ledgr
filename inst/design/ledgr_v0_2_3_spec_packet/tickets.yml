@@ -14700,7 +14700,7 @@ workstreams:
   - id: 135
     name: "Explanation and inspection-context presentation"
     cut: 72
-    status: "pending"
+    status: "in_progress"
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3466, before WS136 relies on its helpers", reason: "Shared display helpers and evidence-preserving explanation, snapshot and pulse prints."}
   - id: 136
@@ -30075,7 +30075,7 @@ tickets:
   - id: "LDG-3465"
     title: "Explanation displays: vertical single decision, histories, selections and empty results"
     workstream: 135
-    status: "pending"
+    status: "in_progress"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -30086,7 +30086,7 @@ tickets:
   - id: "LDG-3466"
     title: "Snapshot and pulse context presentation"
     workstream: 135
-    status: "pending"
+    status: "in_progress"
     priority: "P1"
     effort: "S"
     dependencies: ["LDG-3465"]
