@@ -3830,7 +3830,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 - `ledgr_run_explain(bt, instrument_id, ts_utc)` joins one retained decision
   trace to its availability, execution, valuation, feature-identity, position,
   and terminal evidence. The `ledgr_run_explanation` tibble uses filtered
-  trace and availability reads and prints offline. `ts_utc` is decision time.
+  trace and availability reads. It prints offline as a single-decision record,
+  history, selection or empty result, preserving exact recorded codes and
+  using only evidence in the returned value. `ts_utc` is decision time.
   Count linked attempts per decision and instrument before reading execution
   fields. Zero leaves `execution_ts_utc` missing. One supplies the recorded
   UTC time, also missing for a final-pulse refusal without an execution

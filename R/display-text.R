@@ -336,3 +336,45 @@ ledgr_view_fit <- function(view, keep, width, rows, prefer = character()) {
 ledgr_view_clip <- function(x, width) {
   if (width >= 7) ledgr_clip_middle(x, width) else ledgr_clip_text(x, width)
 }
+
+ledgr_display_time <- function(x, seconds = !ledgr_ts_utc_all_midnight(x)) {
+  format(x, if (seconds) "%Y-%m-%d %H:%M:%S" else "%Y-%m-%d", tz = "UTC")
+}
+
+ledgr_display_quantity <- function(x) {
+  vapply(x, function(value) {
+    if (is.na(value)) return(NA_character_)
+    if (!is.finite(value)) return(as.character(value))
+    out <- format(value, digits = 15L, trim = TRUE, scientific = FALSE, decimal.mark = ".")
+    if (as.numeric(out) != value) {
+      out <- format(value, digits = 17L, trim = TRUE, scientific = FALSE, decimal.mark = ".")
+    }
+    prettyNum(out, big.mark = ",", decimal.mark = ".")
+  }, character(1), USE.NAMES = FALSE)
+}
+
+ledgr_wrap_identifier <- function(id, suffix = "", width = ledgr_display_width()) {
+  chunks <- character()
+  while (ledgr_text_width(id) > width) {
+    chunk <- strtrim(id, width)
+    chunks <- c(chunks, chunk)
+    id <- substring(id, nchar(chunk) + 1L)
+  }
+  if (!nzchar(suffix)) return(c(chunks, id))
+  line <- paste(id, suffix)
+  if (ledgr_text_width(line) <= width) c(chunks, line) else
+    c(chunks, id, ledgr_wrap_text(suffix, width = width))
+}
+
+ledgr_display_entry <- function(label, value, width = ledgr_display_width(),
+                                label_width = 0L, indent = "  ", wrap = TRUE) {
+  prefix <- paste0(indent, ledgr_pad_text(label, label_width), " ")
+  line <- paste0(prefix, value)
+  if (ledgr_text_width(line) <= width) return(line)
+  line <- paste0(indent, label, " ", value)
+  if (ledgr_text_width(line) <= width) return(line)
+  if (!wrap) return(c(paste0(indent, label), if (ledgr_text_width(value) <= width - 2L) paste0("  ", value) else value))
+  lines <- ledgr_wrap_text(value, prefix = prefix, indent = paste0(indent, "  "), width = width)
+  if (all(ledgr_text_width(lines) <= width)) return(lines)
+  c(paste0(indent, label), ledgr_wrap_text(value, width = width))
+}

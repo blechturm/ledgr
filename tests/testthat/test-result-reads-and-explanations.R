@@ -134,6 +134,16 @@ test_that("unchanged targets explain as no action and explanations survive reope
   }, strategy_called = function(event) { calls$n <- calls$n + 1L })
 })
 
+expect_explanation_print <- function(x) {
+  before <- serialize(x, NULL)
+  lines <- capture.output(shown <- withVisible(print(x)))
+  expect_false(shown$visible)
+  expect_s3_class(shown$value, "ledgr_run_explanation")
+  expect_identical(serialize(shown$value, NULL), before)
+  expect_identical(serialize(x, NULL), before)
+  lines
+}
+
 test_that("an executed decision explains its fill, resulting position and completion, and history orders those rows", {
   # AAA prints 10, 11, -, 13 on declared sessions; the day-1 target of one
   # share fills at day 2's open of 11, and the missing day-3 mark stops the
@@ -165,66 +175,201 @@ test_that("an executed decision explains its fill, resulting position and comple
   # The history form is the ordered scalar explanations; the stopped day has no decision.
   expect_identical(ledgr::ledgr_run_explain(bt, "AAA"), rbind(first, second))
   expect_identical(ledgr::ledgr_run_explain(bt, "ZZZ"), first[0L, ])
+  displayed <- expect_explanation_print(first)
+  expect_length(grep("Target position", displayed), 1L)
+  expect_false(any(grepl("Strategy target|After risk checks|^  Reason|^  Mark", displayed)))
+  expect_match(grep("^  Run", displayed, value = TRUE), "INCOMPLETE.*incomplete performance")
+
 })
 
-test_that("the explanation print leads with outcome and reason at 80 columns, labels both times and tallies long tables", {
-  # Cash 1000 cannot buy 200 AAA at 10: the day-10 decision is refused at
-  # the day-11 open. Every other decision keeps the empty book.
-  bt <- result_backtest(list(AAA = rep(10, 12)), function(ctx, params) {
+test_that("explanation histories keep attributed rows, exact reasons and a whole-result tally", {
+  # Only the day-10 decision needs more cash than the book holds.
+  bt <- result_backtest(list(AAA = rep(10, 12), BBB = rep(8, 12)), function(ctx, params) {
     target <- ctx$hold()
     if (ctx$ts_utc == "2020-01-10T00:00:00Z") target[["AAA"]] <- 200
     target
   })
-  withr::local_options(width = 80)
   why <- ledgr::ledgr_run_explain(bt, "AAA")
-  printed <- capture.output(shown <- withVisible(print(why)))
-  expect_false(shown$visible)
-  expect_identical(shown$value, why)
-  expect_true(all(nchar(printed, type = "width") <= 80L))
-  expect_identical(printed[[1L]], "Decision explanation | AAA | 12 decisions | 23 columns")
-  # Eight rows are shown; the tally names the refusal they do not show.
-  expect_identical(printed[[2L]], "Outcomes: 11 no_action, 1 no_fill.")
-  expect_match(printed[[3L]], "decision time +attempt time +outcome +reason")
-  expect_length(grep("^  2020-01-0[1-8] ", printed), 8L)
-  expect_identical(printed[[length(printed)]], "4 more decisions. All rows and columns: tibble::as_tibble(x).")
-  one <- capture.output(print(ledgr::ledgr_run_explain(bt, "AAA", "2020-01-10")))
-  expect_true(all(nchar(one, type = "width") <= 80L))
-  expect_false(any(startsWith(one, "Outcomes:")))
-  expect_match(one[[3L]], "^  2020-01-10 +2020-01-11 +no_fill +insufficient_cash +200 +0$")
-  # A selection of columns keeps every selected column, a list column as
-  # compact record text.
-  picked <- capture.output(print(why[c("ts_utc", "feature_identity")]))
-  expect_identical(picked[[2L]], "  decision time feature_identity")
-  hash <- why$feature_identity[[1L]]$feature_set_hash
-  expect_true(is.character(hash))
-  expect_length(grep(paste0("^  2020-01-0[1-8] +\\{feature_set_hash=\"", substr(hash, 1L, 6L)), picked), 8L)
-  only <- capture.output(print(why["feature_identity"]))
-  expect_length(grep("^  \\{feature_set_hash=", only), 8L)
-  # Only the full schema prints the curated columns: selecting exactly
-  # member, held, feature_identity and completion_status shows those rows.
+  refused <- ledgr::ledgr_run_explain(bt, "AAA", "2020-01-10")
+  mixed <- rbind(why[9:10, ], ledgr::ledgr_run_explain(bt, "BBB")[9:10, ])
+  expected <- c("no_target_change", "insufficient_cash", "no_target_change", "no_target_change")
+  for (width in c(48L, 80L, 120L)) {
+    withr::local_options(width = width)
+    printed <- expect_explanation_print(why)
+    expect_true(all(nchar(printed, type = "width") <= width))
+    expect_match(printed[1L], "^AAA [|] 12 decisions")
+    expect_match(grep("^Outcomes:", printed, value = TRUE), "\\b1 no_fill\\b")
+    expect_false(any(grepl("no_fill|insufficient_cash|2020-01-09|2020-01-10", printed[-2L])))
+    expect_length(grep("2020-01-0[1-8]", printed), 8L)
+    expect_length(grep("^4 more decisions", printed), 1L)
+    expect_length(grep("tibble::as_tibble(x)", printed, fixed = TRUE), 1L)
+    expect_true(any(grepl("\\btarget\\b", printed) & grepl("\\bposition\\b", printed)))
+    if (width == 48L) {
+      expect_length(grep("^Reason +no_target_change$", printed), 1L)
+      rows <- expect_explanation_print(mixed)
+      expect_match(rows[1L], "^2 instruments [|] 4 decisions")
+      expect_true(all(nchar(rows, type = "width") <= width))
+      expect_identical(grep("^Row [1-4] ", rows, value = TRUE), paste("Row", 1:4, expected))
+      expect_identical(sub("^ +[1-4] +", "", sub("([AB]{3}).*$", "\\1",
+        grep("^ +[1-4] +[AB]{3} +", rows, value = TRUE))), c("AAA", "AAA", "BBB", "BBB"))
+    }
+    one <- expect_explanation_print(refused)
+    expect_true(all(nchar(one, type = "width") <= width))
+    expect_match(one[1L], "^AAA [|] no_fill$")
+    expect_match(grep("^  Reason", one, value = TRUE), "insufficient_cash$")
+    expect_match(grep("Decision", one, value = TRUE), "2020-01-10$")
+    expect_match(grep("Attempt", one, value = TRUE), "2020-01-11$")
+    expect_match(grep("Position before", one, value = TRUE), " +0$")
+    expect_match(grep("Position after", one, value = TRUE), " +0$")
+    expect_match(grep("Target position", one, value = TRUE), " +200$")
+    expect_false(any(grepl("tibble::as_tibble", one, fixed = TRUE)))
+    if (width == 48L) narrow <- one else expect_identical(one, narrow)
+  }
+  empty <- expect_explanation_print(why[0L, ])
+  expect_true("No decisions in this result." %in% empty)
+  expect_length(grep("names(x)", empty, fixed = TRUE), 1L)
+})
+
+test_that("explanation selections retain the names, order and values of previewed columns", {
+  bt <- result_backtest(list(AAA = rep(10, 12)), function(ctx, params) ctx$hold())
+  why <- ledgr::ledgr_run_explain(bt, "AAA")
   expect_identical(names(why), c("run_id", "ts_utc", "instrument_id", "member", "held", "target_restricted",
     "target_restriction_reason", "target_restriction_reasons", "feature_identity", "feature_identity_source",
     "intent_reason", "quantity", "target_before_risk", "target_after_risk", "execution_ts_utc",
-    "execution_outcome", "execution_reason", "execution_reasons", "resulting_position", "mark_source",
-    "mark_age", "completion_status", "complete_performance"))
-  four <- capture.output(print(why[c("member", "held", "feature_identity", "completion_status")]))
-  expect_match(four[[2L]], "^  member +held +feature_identity +completion_status$")
+    "execution_outcome", "execution_reason", "execution_reasons", "resulting_position", "mark_source", "mark_age",
+    "completion_status", "complete_performance"))
+  withr::local_options(width = 120L)
+  picked <- expect_explanation_print(why[c("ts_utc", "feature_identity")])
+  expect_length(grep("\\bts_utc +feature_identity\\b", picked), 1L)
+  hash <- why$feature_identity[[1L]]$feature_set_hash
+  expect_true(is.character(hash))
+  expect_length(grep(paste0("^  2020-01-0[1-8] +\\{feature_set_hash=\"", substr(hash, 1L, 6L)), picked), 8L)
+  only <- expect_explanation_print(why["feature_identity"])
+  expect_length(grep("^  \\{feature_set_hash=", only), 8L)
+  four <- expect_explanation_print(why[c("member", "held", "feature_identity", "completion_status")])
+  expect_length(grep("\\bmember +held +feature_identity +completion_status\\b", four), 1L)
   expect_length(grep("^  TRUE +FALSE +\\{feature_set_hash=.*\\} +DONE$", four), 8L)
-  instrument <- capture.output(print(why["instrument_id"]))
-  expect_identical(instrument[[2L]], "  instrument_id")
-  expect_length(which(instrument == "  AAA"), 8L)
+  instrument <- expect_explanation_print(why["instrument_id"])
+  expect_true(any(trimws(instrument) == "instrument_id"))
+  expect_length(which(trimws(instrument) == "AAA"), 8L)
   long_id <- why["run_id"]
-  long_id$run_id[] <- strrep("a", 100L)
-  shown <- capture.output(print(long_id))
-  expect_true(all(nchar(shown, type = "width") <= 80L))
-  expect_length(grep("^  a+\\.\\.\\.a+$", shown), 8L)
-  # At 50 columns target and position give way and the reason is shortened;
-  # the outcome and the start of the reason stay on the row.
-  options(width = 50)
-  narrow <- capture.output(print(ledgr::ledgr_run_explain(bt, "AAA", "2020-01-10")))
-  expect_true(all(nchar(narrow, type = "width") <= 50L))
-  expect_match(narrow[[3L]], "^  2020-01-10 +2020-01-11 +no_fill insufficie\\.\\.\\.$")
-  expect_true("  (target, position hidden at this width)" %in% narrow)
+  long_id$run_id[] <- strrep("a", 160L)
+  reordered <- why[1L, rev(names(why))]
+  moment <- why[c("ts_utc", "execution_outcome", "execution_ts_utc")]
+  moment$moment <- ifelse(is.na(moment$execution_ts_utc), "decision only", "attempt recorded")
+  for (width in c(48L, 80L, 120L)) {
+    withr::local_options(width = width)
+    shown <- expect_explanation_print(long_id)
+    expect_true(all(nchar(shown, type = "width") <= width))
+    expect_length(grep("^  a+\\.\\.\\.a+$", shown), 8L)
+    shown <- expect_explanation_print(reordered)
+    headers <- grep("^  row ", shown, value = TRUE)
+    ordered <- strsplit(trimws(sub("^  row +", "", headers)), " +")
+    expect_identical(unlist(ordered, use.names = FALSE), names(reordered))
+    expect_match(shown[1L], "^1 row$")
+    expect_false(any(grepl("tibble::as_tibble", shown, fixed = TRUE)))
+    added <- expect_explanation_print(moment)
+    expect_match(added[1L], "^12 rows$")
+    expect_true(all(nchar(added, type = "width") <= width))
+    expect_length(grep("\\bmoment\\b", added), 1L)
+    expect_length(grep("decision only", added, fixed = TRUE), 8L)
+    expect_length(grep("^Outcomes:.*no_action", added), 1L)
+    expect_length(grep("^4 more rows", added), 1L)
+    expect_length(grep("tibble::as_tibble(x)", added, fixed = TRUE), 1L)
+  }
+  packed <- why[1:2, "ts_utc"]
+  packed$pair <- cbind(left = c(1, 3), right = c(2, 4))
+  picked <- expect_explanation_print(packed)
+  expect_length(grep("{left=1, right=2}", picked, fixed = TRUE), 1L)
+  expect_length(grep("{left=3, right=4}", picked, fixed = TRUE), 1L)
+})
+
+test_that("explanation records show both risk targets, exact codes and seconds with missing evidence", {
+  days <- as.Date("2020-01-01") + 0:2
+  bars <- constant_bars(list(AAA = rep(10, 3)))
+  bars$ts_utc <- bars$ts_utc + 21 * 3600
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, facts = ledgr::ledgr_facts(
+    session_facts(days, open = "14:30:05", close = "21:00:00")), price_basis = "split_adjusted")
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (ctx$ts_utc == "2020-01-01T21:00:00Z") c(AAA = 100) else
+      if (ctx$ts_utc == "2020-01-03T21:00:00Z") ctx$flat() else ctx$hold()
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  risk_chain = ledgr::ledgr_risk_max_weight(0.3))
+  bt <- ledgr::ledgr_run(exp, run_id = "cap")
+  on.exit(close(bt), add = TRUE)
+  why <- ledgr::ledgr_run_explain(bt, "AAA")
+  capped <- why[1L, ]
+  expect_identical(c(capped$target_before_risk, capped$target_after_risk, capped$resulting_position), c(100, 30, 30))
+  report <- expect_explanation_print(capped)
+  expect_match(report[1L], "^AAA [|] filled$")
+  expect_match(grep("Strategy target", report, value = TRUE), " +100$")
+  expect_match(grep("After risk checks", report, value = TRUE), " +30$")
+  expect_match(grep("Position after", report, value = TRUE), " +30$")
+  expect_match(grep("Decision", report, value = TRUE), "2020-01-01 21:00:00$")
+  expect_match(grep("Attempt", report, value = TRUE), "2020-01-02 14:30:05$")
+  idle <- expect_explanation_print(why[2L, ])
+  expect_match(idle[1L], "[|] no_action$")
+  expect_match(grep("Reason", idle, value = TRUE), "no_target_change$")
+  expect_false(any(grepl("Attempt", idle)))
+  final <- expect_explanation_print(why[3L, ])
+  expect_match(final[1L], "[|] no_fill$")
+  expect_match(grep("Reason", final, value = TRUE), "final_pulse_no_execution$")
+  expect_match(grep("Attempt", final, value = TRUE), "none recorded$")
+  expect_length(grep("Target position", final), 1L)
+
+  unfamiliar <- capped
+  id <- paste0(rep(c("wide-instrument-", "u"), 7), collapse = "")
+  unfamiliar$instrument_id <- id
+  unfamiliar$execution_outcome <- "future_outcome"
+  unfamiliar$execution_reason <- "future_reason"
+  unfamiliar$execution_reasons <- "future_reason|another_reason"
+  unfamiliar$quantity <- 0.83333333
+  unfamiliar$resulting_position <- 12345678.5
+  unfamiliar$target_before_risk <- 1e-8
+  unfamiliar$target_after_risk <- NA_real_
+  for (width in c(48L, 80L, 120L)) {
+    withr::local_options(width = width)
+    printed <- expect_explanation_print(unfamiliar)
+    end <- grep("[|] future_outcome$", printed)[1L]
+    expect_identical(paste0(sub(" ?[|] future_outcome$", "", printed[seq_len(end)]), collapse = ""), id)
+    expect_true(all(nchar(printed, type = "width") <= width))
+    expect_match(grep("^  Reason", printed, value = TRUE), "future_reason$")
+    expect_match(grep("All reasons", printed, value = TRUE), "future_reason[|]another_reason$")
+    expect_match(grep("Position before", printed, value = TRUE), "0[.]83333333$")
+    expect_match(grep("Position after", printed, value = TRUE), "12,345,678[.]5$")
+    target <- sub("^ +Strategy target +", "", grep("Strategy target", printed, value = TRUE))
+    expect_identical(as.numeric(target), 1e-8)
+    expect_match(grep("After risk checks", printed, value = TRUE), "unavailable$")
+  }
+  unfamiliar$execution_reason <- NA_character_
+  expect_match(grep("^  Reason", expect_explanation_print(unfamiliar), value = TRUE), "unavailable$")
+})
+
+test_that("explanation record notes disclose a held restriction, all reasons and a frozen mark", {
+  day <- as.POSIXct("2020-01-01", tz = "UTC")
+  status <- ledgr::ledgr_facts_trading_status(data.frame(instrument_id = "AAA", source = "venue",
+    status = c("active", "halted"), effective_from = day + c(0, 86400),
+    effective_to = day + c(86400, NA_real_), knowledge_time = day + c(-86400, 86400)))
+  snapshot <- availability_snapshot(list(AAA = c(10, 100, NA, 10), CLOCK = rep(1, 4)), families = list(status))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    target <- ctx$hold()
+    if (ctx$ts_utc == "2020-01-01T16:00:00Z") target[["AAA"]] <- 4
+    target
+  }, opening = ledgr::ledgr_opening(50, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
+  cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "freeze"))
+  bt <- ledgr::ledgr_run(exp, run_id = "notes")
+  on.exit(close(bt), add = TRUE)
+  why <- ledgr::ledgr_run_explain(bt, "AAA")
+  first <- expect_explanation_print(why[1L, ])
+  expect_identical(why$execution_reasons[1L], "trading_halted|insufficient_cash")
+  expect_match(grep("All reasons", first, value = TRUE), "trading_halted[|]insufficient_cash$")
+  halted <- expect_explanation_print(why[2L, ])
+  expect_true(why$held[2L])
+  expect_match(grep("Restricted", halted, value = TRUE), "trading_halted")
+  frozen <- expect_explanation_print(why[3L, ])
+  expect_match(grep("Mark", frozen, value = TRUE), "frozen_close.*age 1")
 })
 
 test_that("a late scoring start reports a stale mark carried from before it on the first pulse", {
@@ -769,12 +914,29 @@ test_that("a renamed closed file explains its original fill after the old locati
   expect_identical(cash$recorded_final_cash, rep(989, 3))
   expect_identical(cash$actual_gross_exposure, c(10, 11, 12))
   expect_identical(cash$exposure_basis, rep("decision_mark_gross", 3L))
+  views <- list(why[1L, ], why, why[c("ts_utc", "execution_outcome")])
+  live <- lapply(views, expect_explanation_print)
+  reads <- 0L
+  testthat::with_mocked_bindings({
+    expect_identical(lapply(views, expect_explanation_print), live)
+    expect_identical(reads, 0L)
+    expect_error(summary(bt), class = "forbidden_read")
+    expect_identical(reads, 1L)
+  }, ledgr_backtest_read_connection = function(...) {
+    reads <<- reads + 1L
+    stop(errorCondition("A saved value tried to open a store", class = "forbidden_read"))
+  }, .package = "ledgr")
   close(bt)
+  expect_identical(lapply(views, expect_explanation_print), live)
   copy <- tempfile(fileext = ".duckdb")
   expect_true(file.rename(bt$db_path, copy))
-  offline <- capture.output(print(why))
-  expect_true(length(offline) < 20L)
-  expect_match(offline[1L], "Decision explanation")
+  offline <- lapply(views, expect_explanation_print)
+  expect_identical(offline, live)
+  expect_true(length(offline[[2L]]) < 20L)
+  expect_match(offline[[2L]][1L], "^AAA [|] 3 decisions")
+  saved <- tempfile(fileext = ".rds")
+  saveRDS(views, saved)
+  expect_identical(lapply(readRDS(saved), expect_explanation_print), live)
   s <- ledgr::ledgr_snapshot_open(copy, bt$config$data$snapshot_id, verify = TRUE)
   on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
   moved <- ledgr::ledgr_run_open(s, bt$run_id)
