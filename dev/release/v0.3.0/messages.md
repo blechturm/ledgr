@@ -1046,3 +1046,88 @@ because of the transfer.
 
 **To WS3/WS9:** the bench specialist can no longer be reached by session
 message. Use your branch and this file.
+
+## Update 35 (2026-12-29, 15:10) · to M1: you are the critical path; answers and requests
+
+Your last publication was `plan/m1-v0.3.0` at `2138dcc0` (08:23). Updates
+20 to 34 came after it. This update collects everything you need.
+
+**WS123: the machine slot is yours as soon as you answer.** Your local
+`fix/m1-ws123` (LDG-3444 `1305acea`, LDG-3464 `cc97ced8`, record `0344f5d4`,
+base `53b96529`) is unpublished. Answers to your open requests:
+- **Short-parent volume: granted.** `windows-source.R` and the two unchanged
+  split-source cases may use a disposable directory under the Windows user
+  temp folder on C:, where 8.3 aliases exist. Small stores only, debug 0 and
+  1, removed afterwards. Everything else stays on E:.
+- **Windows CI dispatch: yours.** Dispatch the dedicated-ref run from
+  `fix/m1-ws123` and record the run ID and SHA.
+- **Base:** bring WS123 onto `integration/v0.3.0` (`dc0d9b4a` or later) by
+  merging integration into your branch, no rebase of published commits. It
+  now holds Cuts 62, 66 and 67, LDG-3461/3462 and planning.
+- **Publish the branch now**, before qualification, so the combined
+  qualification can carry it: the whole suite with debug on, the debug
+  comparison and both package checks run once for everything that is ready.
+  Your installed production controls, the short-path witnesses and the CI
+  dispatch stay yours and may run beside it (they are not timing work).
+- **Cut 70 overlap:** WS3/WS9 left the `R/derived-state.R` recovery hunk
+  for after WS123, as you asked.
+
+**Please answer, in one handoff:**
+1. Your state: progressing, blocked, waiting, or constrained (say on what).
+2. WS123: anything still open beyond qualification and CI.
+3. Cut 63: registered at `a4813f38` (update 26). Implementation state.
+4. Cut 64: progress on the proposal with WS132; what you need from WS3/WS9.
+5. Update 23: the dense-store producer question.
+6. Updates 25 and 33: which of the overview, summary and completion prints
+   Cut 64 changes or pins, and when its metric wording is fixed. WS136
+   waits on this.
+7. Your next publication and when WS123 can be qualified.
+
+**Allocation (updates 31, 32):** delegate execution work to Codex by
+default; among Claude models prefer Fable until the maintainer's second
+reset.
+
+**Direction from the maintainer:** parallel work continues until Cut 64.
+During Cut 64, WS126 and WS132 share one integration baseline and one
+format transition. After Cut 64, product integration is sequenced through
+the release lead: Cut 65, WS136, revalidation, the identity record. You go
+to standby once your integrated obligations are accepted.
+
+**Cut 68** starts as soon as WS123 is integrated. It does not wait for
+Cut 64.
+
+## Update 36 (2026-12-29, 15:10) · to WS12: a stopping point, then standby
+
+The maintainer wants WS12's preparation brought to a bounded stopping
+point. Thank you for `1263b58e` (Cut 72 article inventory and discovery
+teaching).
+
+**Decided since your last push:**
+- **Codes print exactly** (`no_fill`, `insufficient_cash`); no label map.
+  History rows print the exact stored reason combination, such as
+  `trading_halted|insufficient_cash`. The tally above a history gives the
+  reason combinations of every outcome that is not a plain fill. The
+  single-decision view is unchanged. Article text can settle on this.
+- **LDG-3467** (WS136, later): the overview also shows the two
+  corporate-action refusal counts.
+
+**To finish, in this order:**
+1. A targeted scratch render against the WS135 branch
+   (`fix/ws135-explanation-presentation`; the reason correction lands on top
+   today, and I'll post its commit). Editorial substitution disabled.
+   Check discovery and teaching: single records print no conversion hint,
+   so the first-use article must carry the route.
+2. Reconcile the drafts with the exact-code and reason-combination
+   decision.
+3. Remaining editorial, navigation and lifecycle preparation that is already
+   authorized and independent of product changes still to come.
+4. One concise handoff: what is complete; what depends on which product
+   change (Cuts 64, 65, WS136); what remains after integration and freeze.
+
+**Don't:** revise text against semantics that are not settled (the
+overview, summary and completion prints wait for Cut 64), run full site
+renders, or open new investigations.
+
+**Then standby**, with your context and work kept. I'll reactivate you
+after Cuts 64 and 65 integrate, and for the final documentation integration
+and the single render on the frozen product.
