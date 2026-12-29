@@ -95,7 +95,51 @@ DuckDB 2.0.1, worktree loader, debug on, topic runs only.
 | --- | --- |
 | `test-persistence-fold-evidence.R` | 16 tests, 407 expectations, none fail. The new case: the five accepted vectors in R and in SQL; stored digests of a changing and a fixed universe against hand-listed members; an equal-width substitute in the sealed sets, a digest of another pulse's list and a member list planted on a header without members, each refused at its pulse by full, instrument-filtered, empty-filtered and point reads, the availability result and the explanation; malformed and missing digests refused by the store; the same record under `nocase`, `DESC` and `NULLS_FIRST`; a strategy handed a substitute refused before commit with nothing kept; no digest on a sweep candidate; an interrupted publication refused on a damaged digest with no status write, then recovered with the digests as stored |
 | Removal controls, [script](removal_check.R), [2.0.1](removal_check_2.0.1.csv), [2.0.0](removal_check_2.0.0.csv) | Equal on both versions. Commit comparison removed: the substituted run commits `DONE`. Commit comparison removed: each of the four reads still refuses by its own proof; read proof removed too: the false record is returned (`CCC,bbb,AAA` where the strategy saw `BBB,CCC`). SQL checks removed: both R views still refuse; R view check removed too: `bbb` is shown as a member. Recovery check removed: the damaged run is published `DONE` |
-| Neighbouring topics | See the commit message of the verification commit |
+| The same topic with debug off | 407 expectations, none fail, on DuckDB 2.0.1 and on 2.0.0 |
+| Twenty neighbouring topic files (result reads, reconstruction, completion, recovery, run lifecycle and discovery, connections, current format, durability, provider timing, decision axis, valuation, verification gates, disclosure, corporate actions, price basis, walk-forward) | 239 tests, 4,794 expectations, 4,786 pass. The eight that do not are the four items below |
+
+### The four items that do not pass, and whose they are
+
+| Test | What it shows | Whose |
+| --- | --- | --- |
+| `test-persistence-current-format.R:25-26` (four expectations) | The catalogue has six more column attribute rows and seven more constraint attribute rows: the new column and its check, nothing else | Expected. WS126 amends the two golden files |
+| `test-verification-store-and-codebase-gates.R:24, 39` (three expectations) | The typed binding `ledgr_diagnostic_codec_rule_version` is 4 where the test expects 3 | Expected. WS126 applies the typed bindings with the marker |
+| `test-snapshot-identity-and-verification.R:720` (one error) | Cut 70's refusal meets a Cut 57 test that seals on a supplied connection under `DESC`, `NULLS_FIRST` and `NOCASE`. Present on the baseline without this branch | Cut 70's; with the maintainer |
+| `test-state-reconstruction.R:241` (one error) | **A consequence of this workstream. See the next section** | Needs the maintainer's disposition |
+
+## Needs the maintainer's disposition: recovery now refuses a ledger edit that contradicts the trace
+
+`test-state-reconstruction.R:260-267` edits a `DONE` run's ledger fill (price
+11 to 10, debit to match) and expects reconstruction to rebuild equity from
+the edited ledger: one dollar more wealth. It witnesses the contract
+sentence "The ledger remains authoritative. Snapshot proof does not
+authenticate ledger events. A coherent edit to those events can therefore
+change reconstructed results."
+
+With this branch the same call refuses: `ledgr_diagnostic_corrupt`,
+"association evidence is corrupt". The cause is the recovery check that
+MA4 and the proposal ask for: recovery validates the whole committed trace
+before any replay. That validation has always compared each stored fill pair
+with its ledger event. The edited ledger says 10; the run's own certified
+pair says 11.
+
+This is the accepted design working, not a slip in it. But neither the
+synthesis nor my proposal named this consequence, and it changes an existing
+test's expectation, which only the maintainer may dispose.
+
+- Before this branch, an `INCOMPLETE` run's recovery already decoded the
+  trace and refused the same edit. A `DONE` run's recovery did not. The
+  branch makes the two alike.
+- A rewrite of the ledger and of the trace's pair together still changes
+  the reconstructed result. That is the proof boundary the contract now
+  states: a coordinated rewrite is outside it.
+
+| Option | Consequence |
+| --- | --- |
+| **The refusal stands (recommended).** The test's last block expects the classed refusal with nothing written; the contract sentence says the committed trace binds the fills it recorded, and that a coordinated rewrite of ledger and trace is outside the proof | Recovery of a `DONE` run stops trusting a ledger that its own trace contradicts. One existing expectation changes, by disposition |
+| Recovery compares only the member digests | The old test passes unchanged. Recovery needs a narrower validation entry beside the whole-trace one (more decoder surface), and it departs from MA4's "whole committed proof" |
+
+I have not touched that test.
 
 ## For M1 (WS126)
 

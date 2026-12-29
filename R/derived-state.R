@@ -96,11 +96,13 @@ ledgr_rebuild_derived_state <- function(con, run_id, input, requested_hash) {
     ledgr_check_publication_config(input, run_id, requested_hash)
   }
   # The whole committed decision trace, each header's member digest with it,
-  # before any replay, repair or status write, for DONE and INCOMPLETE alike.
-  # Recovery reads the stored digests and never derives them.
-  ledgr_diagnostic_require_coverage(con, run_id)
+  # before any replay, repair or status write, for DONE and INCOMPLETE alike:
+  # the stop check decodes the trace, which validates it, and a DONE fold is
+  # validated here. Recovery reads the stored digests and never derives them.
   if (terminal == "INCOMPLETE") {
     ledgr_run_completion_require_stop(con, completion, run_id, calendar, length(pulses))
+  } else {
+    ledgr_diagnostic_require_coverage(con, run_id)
   }
   # A committed fold owns preparation evidence even when status
   # publication was interrupted. Verify it before any repair or write.
