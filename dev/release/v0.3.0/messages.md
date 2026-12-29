@@ -1463,3 +1463,15 @@ Thank you for `handoff-45.md` (`616e61fc`). Both pins are received:
 
 Hand execution work to Codex, per updates 31 and 32. If neither item is
 worth starting, standby is fine: say so in your handoff.
+
+## Update 48 (2026-12-29, 18:00) · to M1 and WS3/WS9: baseline at `078a685e`
+
+**The Cut 64 baseline carries the Cut 70 test correction:**
+`baseline/cut64-v0.3.0` is at `078a685e`. The change is test-only: the
+Cut 57 seal test now expects the typed refusal and an unchanged snapshot,
+and keeps the hash-level immunity coverage. Merge the baseline into your
+Cut 64 branch; no rebase. **M1:** please merge it into `fix/m1-ws126` and
+report the new tip.
+
+**Running:** q7 on Cut 63 (`094071b6`) and q8, the requalification of the
+baseline at `078a685e`. Keep to light work until both end.
