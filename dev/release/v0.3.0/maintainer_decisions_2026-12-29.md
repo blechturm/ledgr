@@ -655,3 +655,10 @@ WS135?", the maintainer answered "yes".
 - **One-off, same day:** the maintainer allowed a third concurrent
   qualification (q9, Cut 68) beside q7 and q8. The standing limit stays at
   two.
+
+### Cut 63 closed (maintainer, 2026-12-29)
+
+Evidence: `qualification_q7.md` and M1's `handoff-ws125.md` and
+`handoff-q7.md` on `plan/m1-v0.3.0`. Asked "Do you close Cut 63?", the
+maintainer answered "yes". Cut 63 (WS125, LDG-3447) is closed and merged
+into `integration/v0.3.0` at `fd427724`; register closure at `1b6d4552`.

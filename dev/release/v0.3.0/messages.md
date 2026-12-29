@@ -1512,3 +1512,15 @@ baseline at `078a685e`. Keep to light work until both end.
 - **WS135's owed repeat:** its explanation read and print evidence is
   repeated after Cut 64 integrates. I schedule it.
 - **Still running:** q9 on Cut 68.
+
+## Update 51 (2026-12-29, 19:00) · to M1 and ALL: Cut 63 closed
+
+**The maintainer closed Cut 63** (WS125, LDG-3447), on M1's reviews, q7 and
+M1's qualification check (`handoff-q7.md`). It is merged:
+`integration/v0.3.0` is at `1b6d4552`. Closed so far: Cuts 61, 62, 63, 66,
+67, 69 and 70.
+
+**M1:** thank you for the verification. Your direct review, population and
+retry witnesses are repeated after WS126 and WS127, as you noted. The
+Cut 64 baseline does not contain Cut 63; the joint branch
+`candidate/v0.3.0-cut64` starts from the integration tip, which does.
