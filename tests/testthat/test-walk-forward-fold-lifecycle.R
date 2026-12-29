@@ -706,7 +706,7 @@ test_that("a fold before any training selection runs no test and the next fold o
   expect_identical(nrow(ledgr::ledgr_walk_forward_grid(snapshot, failed$session_id)), 1L)
 })
 
-test_that("two leading unavailable slots keep the numeric and named owners of later tests", {
+test_that("later tests keep numeric and named ownership and readers refuse a fold gap", {
   days <- as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:14
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = cumsum(rep(1:3, 5)))),
     db_path = tempfile(fileext = ".duckdb"))

@@ -128,22 +128,30 @@ passed in the worktree run.
 
 ## Integrated revalidation
 
-- After Cut 64, create new current-format stores and repeat all P5 shape,
-  copy, gap, interruption and rollback witnesses. Pay particular attention
-  to the missing-Sharpe selection fixtures, PARTIAL rate withholding, the
-  distinct DONE and INCOMPLETE scoring failures, and the same-source retry
-  and stopped-run reopening on both clocks. Repeat the strict reader and
-  compact promotion equality controls on same-format pairs. Recheck both
-  help topics and the walk-forward vignette's selection, status, scoring
-  and verified-open guidance against the new format and eligibility rules.
-- After Cut 65, rerun the carry, recovery, failed-run and copied-store
-  checks that read fills, equity and ledger through recorded test IDs.
-  Recheck both help topics' examples and recorded-ID guidance, the
-  walk-forward vignette's ID navigation, and the causal-history vignette's
-  available-only fills and cleanup. Check the revised return, equity and
-  trade access through explicit run IDs, including stopped and unavailable
-  cases. Repeat the P5 and shared M1 witnesses on the final integrated tree.
-  The starting inventory is `43d4463b:dev/audit/ws11b/m1_revalidation.md`.
+- After Cut 64, create new current-format stores and verify old-format
+  refusal. Repeat all P5 shape, copy, gap, interruption and rollback
+  witnesses. Recheck ordered identities, row and direct diagnostic provenance,
+  and stale-rate refusals at the walk-forward and promotion boundaries.
+  Exercise missing-Sharpe selection, PARTIAL rate withholding, the distinct
+  DONE and INCOMPLETE scoring failures, and same-source retry and stopped-run
+  reopening on both clocks. Include live, saved, reopened and copied evidence.
+  Repeat the strict reader and compact promotion equality controls on
+  same-format pairs. Recheck both help topics and the walk-forward vignette's
+  selection, status, scoring and verified-open guidance against the new
+  format and eligibility rules.
+- After Cut 65, exercise return, equity and trade access by explicit run ID,
+  including stopped and unavailable cases. Check wide refusals for mixed or
+  empty eligible populations and ineligible IDs, ordered explicit subsets,
+  named stopped trades with owner status, and zero trades versus unretained
+  output. Include live, saved, reopened and copied evidence. Rerun the carry,
+  recovery, failed-run and copied-store checks that read fills, equity and
+  ledger through recorded test IDs. Recheck both help topics' examples and
+  recorded-ID guidance, the walk-forward vignette's ID navigation, and the
+  causal-history vignette's available-only fills and cleanup.
+- On the final M1 pin, repeat the P5 and shared M1 witnesses. As WS11b close
+  work, rerun the six task scripts (`workflows/task1.R` through
+  `workflows/task6.R`) once and regenerate `inventory/exports.csv`. The
+  starting inventory is `43d4463b:dev/audit/ws11b/m1_revalidation.md`.
 
 ## Deferred verification
 
@@ -152,3 +160,28 @@ to the release lead's combined qualification. The development benchmark
 callers and edited vignette scripts were syntax-checked. Benchmark runs and
 full vignette rendering were outside this verification run. The working
 tree remains uncommitted for the independent review.
+
+## Close-review patches
+
+- **Finding 1.** Restored `invisible(lapply(wf$test_runs, close))`. The
+  entire registered Cut 56 workload matches `2ff4dd1c` byte for byte,
+  including `assembly_run()` and both closes inside the warm and cold clocks.
+  The frozen walk-forward fixture requires two completed tests. Fold 1
+  selects from training and fold 2 carries that selection, so both slots
+  contain backtest handles and the original close call works. Cut 52's
+  timed region also matches `2ff4dd1c` byte for byte. Its filter runs after
+  elapsed time is captured and preserves the unnamed economic digest input.
+- **Finding 2.** Expanded the Cut 64 and Cut 65 revalidation checks and
+  recorded the six task replays and export inventory as WS11b close work
+  on the final M1 pin. Cross-checked the list against the close review,
+  the M1 revalidation inventory and the Cut 65 remaining proposal.
+- **Finding 3. PENDING RELEASE LEAD EVIDENCE.** After combined
+  qualification, attach the package build and check evidence and the
+  qualified candidate pin before closing LDG-3455.
+- **Finding 4.** The lifecycle test title names numeric and named ownership
+  and refusal of a fold gap. A byte comparison confirmed that only the
+  title changed. Ran `test-walk-forward-fold-lifecycle.R` once with R
+  4.6.1 and `LEDGR_INTERNAL_DEBUG=1` before loading the installed candidate.
+  All 755 assertions passed with zero failures, errors, test warnings or skips.
+  R emitted startup locale warnings and the runner selected a Windows UTF-8
+  locale before loading ledgr.
