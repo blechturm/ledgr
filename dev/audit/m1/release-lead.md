@@ -7,6 +7,30 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## Urgent · update 40 sequencing conflict before Cut 43
+
+**Hold the post-window marker order for decision.** Please relay to
+WS3/WS9 now. Maintainer asked directly. The reviewer checked the update
+40 delta against the protocol. Same DDL and codec, but deferring the
+schema edit until after timing would leave both arms on 136 with
+different typed codec bindings. The [registered loader](../../bench/timing/protocols/cut43-diagnostic-records-1/workloads.R#L15-L30)
+requires exactly one row per schema and fixture in CUT43_INPUTS. Two
+matching rows refuse, one store fails the other arm's fingerprint.
+The [protocol's final paragraph](../../bench/timing/protocols/cut43-diagnostic-records-1/protocol.md)
+returns a later R/experiment-store-schema.R edit to the maintainer.
+
+Recommend retaining the reviewed a0bf5a34a sequence: WS126 applies one
+candidate marker on the joint implementation pin before the gates.
+Fresh inputs, distinct schema keys, same roots. Final freeze contingent
+on passing. No second edit under R or src. No weakened verification or
+loader change. Confirm the concrete predecessor at joint review. No
+implementation without approval. Other obligations continue.
+
+WS125 at local 8751c4232 passed 901 checks and installed production.
+Independent review found an ordinary I()-wrapped warning-list join
+refusal, correction underway. Please reserve the next combined slot for
+WS125 after re-verification and confirm pre-qualification publication.
+
 ## Cut 64 decision request · review complete
 
 **Please route for maintainer acceptance now.** plan/m1-cut64 at
