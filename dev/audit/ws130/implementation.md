@@ -175,9 +175,17 @@ tree remains uncommitted for the independent review.
   recorded the six task replays and export inventory as WS11b close work
   on the final M1 pin. Cross-checked the list against the close review,
   the M1 revalidation inventory and the Cut 65 remaining proposal.
-- **Finding 3. PENDING RELEASE LEAD EVIDENCE.** After combined
-  qualification, attach the package build and check evidence and the
-  qualified candidate pin before closing LDG-3455.
+- **Finding 3.** Release lead's combined qualification q9 on 2026-12-29,
+  candidate pin `672147a9` (integration `2ff4dd1c` plus this cut).
+  `R CMD build` exit 0; tarball `ledgr_0.3.0.tar.gz`, SHA-256
+  `f314a45541dba28fa2855a341ca5f7df51ed8b70ae811444180cdce8b1100345`.
+  Windows `R CMD check --no-manual --no-build-vignettes`, whole suite,
+  debug on, R 4.6.1: **Status: OK**, no warnings or notes. WSL Ubuntu
+  24.04 check on the same tarball, R 4.6.0, debug on, DuckDB 2.0.1:
+  **Status: OK**. Fresh install exit 0. `tools/debug-comparison.R`:
+  identical, 12 workloads and 63 compared outputs. Record:
+  `dev/release/v0.3.0/qualification_q9.md` on `plan/release-v0.3.0`.
+  This replaces the deferral under "Deferred verification" above.
 - **Finding 4.** The lifecycle test title names numeric and named ownership
   and refusal of a fold gap. A byte comparison confirmed that only the
   title changed. Ran `test-walk-forward-fold-lifecycle.R` once with R
