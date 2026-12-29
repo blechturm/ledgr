@@ -1388,32 +1388,113 @@ copying, wide tables and plot legibility in both modes. Keep further
 <a id="research-series"></a>
 ### Public research series and adoption
 
+Editorial amendment (maintainer, 2026-12-29).
+
 **Editorial guidance only.** No release, certification or CRAN decision
 depends on marketing, an external site, a companion launch or audience
 response. Keep the existing package demonstrations and claim checks.
 Versions below identify capabilities a story can use, with no publication
 deadline.
 
+Build the public research series on blechturm.com around substantive
+empirical investment questions. Lead with the economic or methodological
+problem and use the investigation to show how ledgr helps researchers
+construct, execute, inspect, reproduce and challenge a strategy. Each
+article should aim for a useful finding regardless of whether it favours
+the strategy or ledgr. Negative and inconclusive results are legitimate
+outcomes. Follow one equity strategy through successive releases. Extend
+the initial momentum portfolio as new capabilities open research questions.
+
+<a id="first-public-study"></a>
+
+**Can you invest more by investing less?** (working title)
+
+The first public empirical study after v0.3.0 builds on the existing
+monthly momentum workload and historical Sharadar research infrastructure.
+It asks how closely a portfolio constructed at the decision close can be
+implemented at the next open, and whether a cash reserve can improve
+realised exposure by reducing unaffordable purchases.
+
+Indicative baseline
+
+- Historical point-in-time S&P 500 membership and available daily history
+  from 1998 onwards, subject to verified coverage and economic admissibility.
+- Long-only, equal-weight top 20 by trailing 252-session price momentum,
+  rebalanced monthly without optimising the investment signal.
+- Decision-close sizing, next-open execution and USD 100,000 initial capital.
+- Explicit assumptions for transaction costs, valuation, dividends, terminal
+  events and cash returns.
+- Intended cash reserves of 0%, 0.25%, 0.5%, 1%, 2%, 3%, 5% and 10%.
+
+These are proposed specifications to be finalised in `ledgr-research`.
+
+Primary research questions
+
+- How often do intended purchases fail because cash is insufficient at
+  execution?
+- How far does realised exposure deviate from requested exposure?
+- Can a smaller intended investment fraction produce greater realised
+  investment?
+- How much of the discrepancy comes from overnight price movements,
+  transaction costs, rounding, failed sales or existing portfolio constraints?
+- How do these effects vary over time and across market conditions?
+- What are the consequences for turnover, risk and realised performance?
+
+Prioritise implementation quality and economic attribution. Treat historical
+investment performance as secondary. Reopen completed v0.3.0 runs and use
+retained evidence to explain actual fills and missed purchases without
+rerunning the strategy.
+
+Potential extensions depend on the initial findings. Consider 5, 10, 20, 50
+and 100 holdings, different initial portfolio sizes, whole-share and
+fractional quantities, transaction costs, rebalancing frequency, drift
+bands and partial rebalancing. Distinguish continuous, path-dependent
+simulations from matched comparisons of single rebalances with identical
+opening states where the public API supports faithful comparison. The
+economic effects of deterministic execution priority under insufficient
+cash may warrant a separate article and inform future execution-policy and
+OMS decisions. It confers no authorisation to alter current execution
+semantics. See the [execution-policy RFC](rfc/README.md#execution-policy).
+
+Use the existing research governance and experiment conventions in
+`ledgr-research`. Preserve historical membership, decision-time information
+boundaries, explicit economic assumptions, incomplete outcomes and
+unsuccessful attempts. Distinguish recorded facts from reconstructed
+quantities. Take particular care with the limits of split-adjusted share
+units when reading portfolio-size and whole-share effects, and with dividend
+knowledge and payment assumptions, terminal-event handling, historical
+coverage and selection bias. Distinguish exploratory findings from
+independent validation. Do not present the historically best-performing
+reserve as an optimal investment policy.
+
+Keep licensed vendor data, private snapshots and restricted evidence in the
+research environment. Subject to data rights, aim to publish aggregate
+findings, reproducible analysis code, a small redistributable synthetic
+example, a portable example store and instructions for researchers supplying
+compatible historical data. The public example should reproduce the economic
+mechanism. Reproducing the full historical findings requires the historical
+data.
+
+| Capability available | Question for a worked example | Editorial themes |
+| --- | --- | --- |
+| [v0.3.0](#first-public-study) | Can I reopen a simple momentum run and explain a fill and a missed purchase without running the strategy again? | Execution feasibility, cash reserves, portfolio concentration, rebalancing and decision reconstruction. |
+| [v0.3.1](#pit-inputs) | Which value and profitability ranks change when a late filing or revision becomes known? | Point-in-time value and profitability signals, filing availability and revisions. |
+| [v0.3.2](#equity-continuity) | What do I own after a spin-off puts a new security outside my universe? | Corporate actions, recipient holdings and economic continuity. |
+| [v0.3.3](#factor-research) | Why did the executed sector exposure exceed the requested cap? Trace the retained holdings, prices and trades. | Factor combinations, portfolio optimisation, sector constraints and realised exposure. |
+| [v0.3.4](#external-predictions) | Can an external score beat the factor baseline under the same allocation rules, and was it available in time? | External predictions and learned allocation policies against the factor baseline. |
+| [v0.4.x](#ml-research) | Which training data, code and fitted artifact produced that score? | Reproducible training, deployment, refitting and prediction provenance. |
+| Later execution releases | Where do implementation constraints limit the strategy at scale? | Liquidity, capacity, persistent orders, financing and increasingly realistic execution constraints. |
+
+An early engineering story could revisit PMwR after the core rewrite.
+Wait for the qualified post-release
+[comparison](rfc/README.md#benchmark-methodology) in `ledgr-bench` and show
+workloads where either engine wins. The internal WS3 record alone cannot
+support that article.
+
 Use the ledgr page on blechturm.com as a starting point for reproducible
 investment research in R. Offer a first example alongside the article feed
-and a short route to installation and help. Lead each article with a
-question, link to a runnable example and send readers to the relevant
-pkgdown guide and function help. An early
-engineering story could revisit PMwR after the core rewrite. Wait for the
-[qualified post-release comparison](rfc/README.md#benchmark-methodology)
-in `ledgr-bench` and show workloads where either engine wins. The internal
-WS3 record alone cannot support that article.
-
-Follow one equity strategy through the existing research sequence.
-
-| Capability available | Question for a worked example |
-| --- | --- |
-| v0.3.0 | Can I reopen a simple momentum run and explain a fill and a missed purchase without running the strategy again? |
-| [v0.3.1](#pit-inputs) | Which value and profitability ranks change when a late filing or revision becomes known? |
-| [v0.3.2](#equity-continuity) | What do I own after a spin-off puts a new security outside my universe? |
-| [v0.3.3](#factor-research) | Why did the executed sector exposure exceed the requested cap? Trace the retained holdings, prices and trades. |
-| [v0.3.4](#external-predictions) | Can an external score beat the factor baseline under the same allocation rules, and was it available in time? |
-| [v0.4.x](#ml-research) | Which training data, code and fitted artifact produced that score? |
+and a short route to installation and help. Link articles to runnable
+examples and the relevant pkgdown guides and function help.
 
 After the [pkgdown refresh](#pkgdown-alignment), invite experienced users
 to try tagged examples through v0.3.2 under the
@@ -1422,6 +1503,16 @@ Ask whether they can reproduce, explain and change a decision. Consider
 broader outreach once the factor workflow works end to end, then reach
 ML practitioners with external predictions. Reuse the material before
 investing in a [book or separate example repository](horizon.md#h119).
+
+Empirical work, experiment plans, scripts, measurements, results and
+research artefacts belong in `blechturm/ledgr-research` after v0.3.0 ships.
+Keep the private portfolio-rebalancing research and the independently
+scheduled EXP-0004 machine-learning integration exercise. Route product
+deficiencies through existing feedback and prioritisation. Research
+findings authorise no product changes. This amendment starts no work,
+reserves no machine time, allocates no agents and creates no tickets.
+The v0.3.0 scope freeze, governance, agent responsibilities, qualification
+gates, shipping priorities and publication schedule remain in force.
 
 ### Canonical R and native acceleration
 
