@@ -390,3 +390,17 @@ For the record: the same user-folder prefix appears in files that are
 already on `main` and in the release tree from earlier cuts (probe scripts
 with default library paths, evidence commands, older packets). They are not
 changed here.
+
+### WS132 go-ahead; q5 beside q4 (maintainer, 2026-12-29)
+
+Asked "Do you approve WS132's implementation once Cut 64 is registered, and
+starting q5 beside q4 now?", the maintainer answered "yes".
+
+- **WS132** (LDG-3458, the membership digest): WS3/WS9 may implement it as
+  soon as Cut 64 is registered with it. Until then, preparation only. WS126
+  and WS132 share one integration baseline and one format transition, with
+  separate ownership and separate independent reviews.
+- **q5** (`candidate/v0.3.0-q5` at `ec547564`: the q4 candidate plus Cut 70
+  at `9011e79d` and the WS135 reason-combination correction at `1bb5565c`)
+  runs beside q4, under the same isolation as the q4 trial. A standing
+  change to the one-heavy-job rule still needs its own approval.
