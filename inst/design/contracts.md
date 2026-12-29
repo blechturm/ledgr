@@ -2000,6 +2000,32 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   compression methods, preserving other exclusions; this also affects joined
   caller connections, is not restored at close, and failure to apply it fails
   the open.
+- Three DuckDB settings change what a statement means and are instance-wide
+  unless a connection sets its own: `default_order`, `default_null_order` and
+  `default_collation` (Cut 70 LDG-3459). Under supported use none of them
+  silently changes economics, chronology, identity, membership, write scope,
+  stored values, recovery or the reading of retained evidence.
+  - **Pin.** On every connection `ledgr_store_open()` opens, right after the
+    Roaring statement and before any store read, ledgr sets the three for
+    that session only (`ASC`, `NULLS_LAST`, empty collation). A peer on the
+    same instance keeps its own values. `ledgr_db_init()` returns its
+    connection with the three session values reset, following the instance.
+  - **Check.** The store gate reads the three values in its one statement.
+    After its format refusals it refuses any other value with
+    `ledgr_duckdb_setting_unsupported` (also `ledgr_invalid_con`), carrying
+    `setting` and `value`. Accepted: `ASC` or `ASCENDING`; `NULLS_LAST` only;
+    the empty collation, not an explicit `binary`. Refusals that run before
+    the gate keep precedence; an argument refusal that runs after it follows
+    the settings refusal.
+  - **Before an effect.** A setting left changed during a call is refused by
+    one further check before `ledgr_snapshot_list()`,
+    `ledgr_snapshot_info()` and `ledgr_validate_schema()` return, before
+    `ledgr_snapshot_seal()` returns an already sealed hash and before it
+    commits. A settings refusal never marks a snapshot `FAILED`: a seal
+    failure with a refused setting in force leaves the snapshot `CREATED`
+    and raises the settings class with the seal error as its parent.
+  - **Boundary.** Code that changes and restores a setting between ledgr's
+    statements to get past these checks is outside the guarantee.
 - Runner-owned DuckDB write connections must issue `CHECKPOINT` before
   disconnect/shutdown when a later fresh connection is expected to read the
   same database file.

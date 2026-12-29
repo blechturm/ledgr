@@ -130,7 +130,10 @@ ledgr_db_init <- function(db_path) {
   if (!isTRUE(opened$created_current)) {
     ledgr_validate_schema_once(con)
   }
-  # On success the raw connection belongs to the caller.
+  # On success the raw connection belongs to the caller. Creation and
+  # validation ran under ledgr's pinned settings; hand the connection over
+  # following the instance again, so it behaves like any supplied connection.
+  ledgr_store_settings_release(con)
   ok <- TRUE
   con
 }

@@ -729,6 +729,10 @@
 #' - `ledgr_db_not_found` reports db was not found.
 #' - `ledgr_distribution_adjusted_bars_unsupported` reports the distribution
 #'   adjusted bars unsupported boundary.
+#' - `ledgr_duckdb_setting_unsupported` reports a supplied connection on which
+#'   `default_order`, `default_null_order` or `default_collation` has a value
+#'   that changes sort order or text comparison. It carries `setting` and
+#'   `value` and inherits from `ledgr_invalid_con`.
 #' - `ledgr_duplicate_corporate_action_event` reports duplicate corporate
 #'   action event evidence.
 #' - `ledgr_duplicate_corporate_action_fact` reports duplicate corporate
@@ -1121,6 +1125,7 @@
 #' @aliases ledgr_corporate_action_entitlement_missing
 #' @aliases ledgr_db_not_found
 #' @aliases ledgr_distribution_adjusted_bars_unsupported
+#' @aliases ledgr_duckdb_setting_unsupported
 #' @aliases ledgr_duplicate_corporate_action_event
 #' @aliases ledgr_duplicate_corporate_action_fact
 #' @aliases ledgr_duplicate_effective_candidate

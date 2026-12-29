@@ -126,6 +126,180 @@ test_that("ledgr joins a caller's DuckDB instance and leaves its connection usab
   expect_identical(disabled_compression(con), c("rle", "roaring"))
 })
 
+# The three settings as a connection sees them: order, null order, collation.
+settings_seen <- function(con) {
+  unlist(DBI::dbGetQuery(con, paste("SELECT current_setting('default_order') AS default_order,",
+    "current_setting('default_null_order') AS default_null_order,",
+    "current_setting('default_collation') AS default_collation")))
+}
+
+# What other code on the same instance can do: every later statement on the
+# instance sorts descending, nulls first, and compares text without case.
+set_instance <- function(con) {
+  DBI::dbExecute(con, "SET GLOBAL default_order = 'DESC'")
+  DBI::dbExecute(con, "SET GLOBAL default_null_order = 'NULLS_FIRST'")
+  DBI::dbExecute(con, "SET GLOBAL default_collation = 'nocase'")
+}
+
+# Cut 70 LDG-3459 (investigation B). A setting made by other code on the same
+# DuckDB instance reached ledgr's own connections: lists came back reversed
+# and IDs that differ only in case were treated as one.
+test_that("connections ledgr opens are pinned for their session and a peer keeps its own settings", {
+  bars <- constant_bars(list(alpha = c(10, 11, 12), Alpha = c(20, 21, 22)))
+  build <- function(path) {
+    snapshot <- ledgr::ledgr_snapshot_from_df(bars, db_path = path, snapshot_id = "b_second")
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(alpha = 1, Alpha = 2),
+      opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+    bt <- ledgr::ledgr_run(exp, run_id = "pinned")
+    on.exit(close(bt), add = TRUE)
+    list(root = ledgr::ledgr_snapshot_info(snapshot)$snapshot_hash, equity = ledgr::ledgr_results(bt, "equity")$equity,
+         fills = as.data.frame(ledgr::ledgr_results(bt, "fills")[c("instrument_id", "qty", "price")]))
+  }
+  clean <- build(tempfile(fileext = ".duckdb"))
+
+  path <- tempfile(fileext = ".duckdb")
+  peer <- disposable_connection(path)
+  set_instance(peer)
+  shared <- build(path)
+  expect_identical(shared, clean)
+  # Independent arithmetic: 1 share bought at 11 and 2 at 21, marked at 12 and 22.
+  expect_identical(clean$equity, c(100, 100, 103))
+
+  opened <- ledgr:::ledgr_store_open(path, mode = "open")
+  on.exit(ledgr:::ledgr_run_store_close(opened), add = TRUE)
+  expect_identical(settings_seen(opened$con), c(default_order = "ASC", default_null_order = "NULLS_LAST", default_collation = ""))
+  expect_identical(settings_seen(peer), c(default_order = "DESC", default_null_order = "NULLS_FIRST", default_collation = "nocase"))
+  # A path makes ledgr open its own connection: the list is in creation order.
+  ledgr::ledgr_snapshot_create(opened$con, "a_first")
+  DBI::dbExecute(opened$con, "UPDATE snapshots SET created_at_utc = TIMESTAMP '2000-01-01 00:00:00' WHERE snapshot_id = 'a_first'")
+  expect_identical(ledgr::ledgr_snapshot_list(path)$snapshot_id, c("a_first", "b_second"))
+})
+
+# Cut 70 LDG-3459. A connection the caller supplies cannot be pinned without
+# changing the caller's session, so a refused value stops the call instead.
+test_that("a supplied connection with another order, null order or collation is refused with the setting and its value", {
+  path <- tempfile(fileext = ".duckdb")
+  con <- ledgr::ledgr_db_init(path)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  ledgr::ledgr_snapshot_create(con, "kept")
+  refused <- list(c("default_order", "DESC"), c("default_null_order", "NULLS_FIRST"),
+    c("default_null_order", "NULLS_LAST_ON_ASC_FIRST_ON_DESC"), c("default_collation", "nocase"),
+    c("default_collation", "binary"))
+  for (case in refused) {
+    DBI::dbExecute(con, sprintf("SET %s = '%s'", case[[1L]], case[[2L]]))
+    for (call in list(function() ledgr::ledgr_snapshot_list(con), function() ledgr::ledgr_validate_schema(con),
+                      function() ledgr::ledgr_snapshot_info(con, "kept"), function() ledgr::ledgr_snapshot_seal(con, "kept"),
+                      function() ledgr::ledgr_snapshot_create(con, "refused"),
+                      # An argument refusal that runs after the gate follows the settings refusal.
+                      function() ledgr::ledgr_snapshot_list(con, status = "no such status"))) {
+      e <- expect_error(call(), class = "ledgr_duckdb_setting_unsupported")
+      expect_s3_class(e, "ledgr_invalid_con")
+      expect_identical(c(e$setting, e$value), case)
+    }
+    DBI::dbExecute(con, paste("RESET", case[[1L]]))
+  }
+  # Nothing was written by the refused calls.
+  expect_identical(ledgr::ledgr_snapshot_list(con)[c("snapshot_id", "status")],
+    tibble::tibble(snapshot_id = "kept", status = "CREATED"))
+  # The other spellings of the accepted values pass.
+  for (accepted in c("default_order = 'ASCENDING'", "default_order = 'asc'", "default_null_order = 'nulls_last'")) {
+    DBI::dbExecute(con, paste("SET", accepted))
+    expect_true(ledgr::ledgr_validate_schema(con))
+  }
+  # A format refusal comes first: an unmarked store says to rebuild, not to reset.
+  other <- disposable_connection(tempfile(fileext = ".duckdb"))
+  DBI::dbExecute(other, "CREATE TABLE unrelated (x INTEGER)")
+  DBI::dbExecute(other, "SET default_order = 'DESC'")
+  expect_error(ledgr::ledgr_snapshot_list(other), class = "ledgr_store_rebuild_required")
+})
+
+# Cut 70 LDG-3459. The gate runs before a lazy argument is evaluated, so a
+# setting that evaluation leaves changed decided the rows returned or sealed.
+test_that("a setting left changed during a call is refused before the return or the commit and never marks a snapshot FAILED", {
+  built <- direct_snapshot(instrument_rows("AAA"), constant_bars(list(AAA = c(10, 11))), seal = FALSE)
+  con <- ledgr::ledgr_db_init(built$path)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  setting <- "ledgr_duckdb_setting_unsupported"
+  # Evaluating the argument changes the instance and leaves it changed.
+  leaving <- function(value) {
+    DBI::dbExecute(con, "SET default_order = 'DESC'")
+    value
+  }
+  status_of <- function() {
+    DBI::dbExecute(con, "RESET default_order")
+    ledgr::ledgr_snapshot_info(con, "direct")$status
+  }
+  expect_error(ledgr::ledgr_snapshot_list(con, status = leaving(NULL)), class = setting)
+  expect_identical(status_of(), "CREATED")
+  # An empty list is a result too: no snapshot here is FAILED.
+  expect_error(ledgr::ledgr_snapshot_list(con, status = leaving("FAILED")), class = setting)
+  expect_identical(status_of(), "CREATED")
+  expect_error(ledgr::ledgr_snapshot_info(con, leaving("direct")), class = setting)
+  expect_identical(status_of(), "CREATED")
+  testthat::with_mocked_bindings(
+    expect_error(ledgr::ledgr_validate_schema(con), class = setting),
+    ledgr_schema_validate_catalogue = function(actual) leaving(TRUE), .package = "ledgr"
+  )
+  expect_identical(status_of(), "CREATED")
+
+  # Seal, not yet sealed: refused, and the snapshot stays CREATED.
+  expect_error(ledgr::ledgr_snapshot_seal(con, leaving("direct")), class = setting)
+  expect_identical(status_of(), "CREATED")
+  # The setting changes inside seal's own transaction, at the hash boundary,
+  # after every gate has passed: refused before the commit.
+  hash <- ledgr:::ledgr_snapshot_hash
+  testthat::with_mocked_bindings(
+    expect_error(ledgr::ledgr_snapshot_seal(con, "direct"), class = setting),
+    ledgr_snapshot_hash = function(con, snapshot_id) leaving(hash(con, snapshot_id)), .package = "ledgr"
+  )
+  expect_identical(status_of(), "CREATED")
+  # The same, and the hash then fails: no FAILED marker, and the settings
+  # refusal carries the seal error.
+  testthat::with_mocked_bindings({
+    e <- expect_error(ledgr::ledgr_snapshot_seal(con, "direct"), class = setting)
+    expect_s3_class(e$parent, "LEDGR_SNAPSHOT_SEAL_FAILED")
+    expect_match(conditionMessage(e$parent), "hash engine stopped", fixed = TRUE)
+  }, ledgr_snapshot_hash = function(con, snapshot_id) leaving(stop("hash engine stopped")), .package = "ledgr")
+  expect_identical(status_of(), "CREATED")
+
+  # Sealed under admitted settings; then the already-sealed return is refused too.
+  root <- ledgr::ledgr_snapshot_seal(con, "direct")
+  expect_error(ledgr::ledgr_snapshot_seal(con, leaving("direct")), class = setting)
+  DBI::dbExecute(con, "RESET default_order")
+  expect_identical(ledgr::ledgr_snapshot_seal(con, "direct"), root)
+
+  # A seal that fails under admitted settings still marks the snapshot FAILED.
+  genuine <- direct_snapshot(instrument_rows("AAA"), constant_bars(list(AAA = c(10, 11))), seal = FALSE)
+  other <- ledgr::ledgr_db_init(genuine$path)
+  on.exit(DBI::dbDisconnect(other, shutdown = TRUE), add = TRUE)
+  testthat::with_mocked_bindings(
+    expect_error(ledgr::ledgr_snapshot_seal(other, "direct"), class = "LEDGR_SNAPSHOT_SEAL_FAILED"),
+    ledgr_snapshot_hash = function(con, snapshot_id) stop("hash engine stopped"), .package = "ledgr"
+  )
+  expect_identical(ledgr::ledgr_snapshot_info(other, "direct")$status, "FAILED")
+})
+
+# Cut 70 LDG-3459. ledgr_db_init() hands its connection to the caller: it
+# must not carry ledgr's pin, and releasing the pin must not touch the peer.
+test_that("ledgr_db_init creates under its pin and returns a connection that follows the instance", {
+  path <- tempfile(fileext = ".duckdb")
+  peer <- disposable_connection(path)
+  set_instance(peer)
+  before <- settings_seen(peer)
+  con <- ledgr::ledgr_db_init(path)
+  on.exit(DBI::dbDisconnect(con), add = TRUE)
+  expect_identical(settings_seen(peer), before)
+  expect_identical(settings_seen(con), before)
+  # The returned connection is a supplied connection from now on.
+  expect_error(ledgr::ledgr_validate_schema(con), class = "ledgr_duckdb_setting_unsupported")
+  # It follows a later instance setting, and the reset of a refused value.
+  for (name in names(before)) DBI::dbExecute(peer, paste("RESET GLOBAL", name))
+  expect_true(ledgr::ledgr_validate_schema(con))
+  DBI::dbExecute(peer, "SET GLOBAL default_collation = 'nocase'")
+  expect_identical(settings_seen(con)[["default_collation"]], "nocase")
+})
+
 test_that("closing a borrower releases no resource owned by a held store", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10))),
     db_path = tempfile(fileext = ".duckdb"))

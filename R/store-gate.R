@@ -126,6 +126,77 @@ ledgr_store_catalog <- function(catalog = NULL) {
   catalog
 }
 
+# Three DuckDB settings change what a statement means: the direction and the
+# null placement of an ORDER BY that names neither, and the collation of every
+# text comparison, key and ordering. They are instance-wide unless a
+# connection sets its own (Cut 70 LDG-3459). ledgr pins them on the
+# connections it opens and refuses a supplied connection that has another
+# value in force: at the store gate, and again before a return or a commit
+# that statements issued after the gate decide.
+ledgr_store_settings <- c("default_order", "default_null_order", "default_collation")
+ledgr_store_settings_select <- paste0(
+  "current_setting('", ledgr_store_settings, "') AS ledgr_", ledgr_store_settings,
+  collapse = ", "
+)
+
+# SESSION scope: a peer on the same instance keeps its own values.
+ledgr_store_settings_pin <- function(con) {
+  DBI::dbExecute(con, "SET SESSION default_order = 'ASC'")
+  DBI::dbExecute(con, "SET SESSION default_null_order = 'NULLS_LAST'")
+  DBI::dbExecute(con, "SET SESSION default_collation = ''")
+  invisible(TRUE)
+}
+
+# A plain RESET would reset the instance's value and change the peer's.
+ledgr_store_settings_release <- function(con) {
+  for (setting in ledgr_store_settings) DBI::dbExecute(con, paste("RESET SESSION", setting))
+  invisible(TRUE)
+}
+
+# `found` holds the three values as the gate statement or the check read them.
+# DuckDB reports its default order as ASCENDING and a set one as ASC. A null
+# order of NULLS_LAST_ON_ASC_FIRST_ON_DESC puts nulls first under an explicit
+# DESC, so only NULLS_LAST passes; so does only the empty collation.
+ledgr_store_settings_refuse <- function(found, parent = NULL) {
+  value <- c(
+    as.character(found$ledgr_default_order[[1L]]),
+    as.character(found$ledgr_default_null_order[[1L]]),
+    as.character(found$ledgr_default_collation[[1L]])
+  )
+  ok <- !is.na(value) & c(
+    toupper(value[[1L]]) %in% c("ASC", "ASCENDING"),
+    identical(toupper(value[[2L]]), "NULLS_LAST"),
+    !nzchar(value[[3L]])
+  )
+  if (all(ok)) return(invisible(TRUE))
+  bad <- which(!ok)[[1L]]
+  rlang::abort(
+    sprintf(
+      paste(
+        "DuckDB setting `%s` is '%s' on this connection.",
+        "ledgr reads and writes a store only under `default_order = 'ASC'`,",
+        "`default_null_order = 'NULLS_LAST'` and an empty `default_collation`,",
+        "because other values change sort order and text comparison.",
+        "Reset the setting, or pass ledgr the store's path so that it opens its own connection."
+      ),
+      ledgr_store_settings[[bad]], value[[bad]]
+    ),
+    class = c("ledgr_duckdb_setting_unsupported", "ledgr_invalid_con"),
+    setting = ledgr_store_settings[[bad]],
+    value = value[[bad]],
+    parent = parent
+  )
+}
+
+# One statement. For the points after the gate where a setting left changed
+# during the call would otherwise decide a return or a commit.
+ledgr_store_settings_check <- function(con, parent = NULL) {
+  ledgr_store_settings_refuse(
+    DBI::dbGetQuery(con, paste("SELECT", ledgr_store_settings_select)),
+    parent
+  )
+}
+
 ledgr_store_assert_current <- function(con, path = NULL, catalog = NULL) {
   if (!DBI::dbIsValid(con)) {
     rlang::abort("`con` must be a valid DBI connection.", class = "ledgr_invalid_con")
@@ -137,9 +208,11 @@ ledgr_store_assert_current <- function(con, path = NULL, catalog = NULL) {
   # One catalogue-qualified read, including the actual SQL types. DBI
   # alone maps both SMALLINT and INTEGER to R integer. Select by wildcard
   # so a prior schema can report its version before current shape checks.
+  # The same statement reads the three settings, so the check adds none.
   rows <- tryCatch(
     DBI::dbGetQuery(con, paste0(
-      "SELECT *, typeof(COLUMNS(*)) AS 'type_\\0' FROM ", prefix, "ledgr_schema_metadata"
+      "SELECT *, typeof(COLUMNS(*)) AS 'type_\\0', ", ledgr_store_settings_select,
+      " FROM ", prefix, "ledgr_schema_metadata"
     )),
     error = function(e) {
       if (inherits(e, "duckdb_error") && identical(e$error_type, "CATALOG") &&
@@ -151,6 +224,9 @@ ledgr_store_assert_current <- function(con, path = NULL, catalog = NULL) {
       stop(e)
     }
   )
+  setting <- names(rows) %in% paste0("ledgr_", ledgr_store_settings)
+  settings <- rows[setting]
+  rows <- rows[!setting]
   schema <- "experiment_store_schema_version"
   if (!is.character(rows[["key"]])) {
     ledgr_store_rebuild_abort("invalid_marker", path)
@@ -190,7 +266,12 @@ ledgr_store_assert_current <- function(con, path = NULL, catalog = NULL) {
   }
   i <- match(expected$key, key)
   if (length(key) == length(i) && identical(rows$value[i], expected$value) &&
-      identical(rows$text_value[i], expected$text_value)) return(invisible(TRUE))
+      identical(rows$text_value[i], expected$text_value)) {
+    # The format is current. A setting in force is refused last, after every
+    # format refusal above.
+    ledgr_store_settings_refuse(settings)
+    return(invisible(TRUE))
+  }
 
   differs <- function(x, y) (is.na(x) != is.na(y)) | (!is.na(x) & !is.na(y) & x != y)
   wrong <- is.na(i) | differs(rows$value[i], expected$value) |
@@ -254,6 +335,9 @@ ledgr_store_open <- function(path, mode = c("open", "create"),
     "SET disabled_compression_methods = concat_ws(',', ",
     "nullif(current_setting('disabled_compression_methods'), ''), 'roaring')"
   ))
+  # Every statement ledgr issues on a connection it opened runs under the
+  # pinned values, whatever a peer set on the instance before or sets later.
+  ledgr_store_settings_pin(opened$con)
   if (identical(mode, "create")) {
     opened$created_current <- isTRUE(
       ledgr_store_create_current(opened$con, path)

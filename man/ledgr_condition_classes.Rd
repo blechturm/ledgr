@@ -162,6 +162,7 @@
 \alias{ledgr_corporate_action_entitlement_missing}
 \alias{ledgr_db_not_found}
 \alias{ledgr_distribution_adjusted_bars_unsupported}
+\alias{ledgr_duckdb_setting_unsupported}
 \alias{ledgr_duplicate_corporate_action_event}
 \alias{ledgr_duplicate_corporate_action_fact}
 \alias{ledgr_duplicate_effective_candidate}
@@ -1058,6 +1059,10 @@ clock.
 \item \code{ledgr_db_not_found} reports db was not found.
 \item \code{ledgr_distribution_adjusted_bars_unsupported} reports the distribution
 adjusted bars unsupported boundary.
+\item \code{ledgr_duckdb_setting_unsupported} reports a supplied connection on which
+\code{default_order}, \code{default_null_order} or \code{default_collation} has a value
+that changes sort order or text comparison. It carries \code{setting} and
+\code{value} and inherits from \code{ledgr_invalid_con}.
 \item \code{ledgr_duplicate_corporate_action_event} reports duplicate corporate
 action event evidence.
 \item \code{ledgr_duplicate_corporate_action_fact} reports duplicate corporate
