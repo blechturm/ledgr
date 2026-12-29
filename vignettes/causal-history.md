@@ -93,7 +93,7 @@ closes <- ctx |> ledgr_history_frame(bar = "close", lookback = Inf)
 closes
 ```
 
-    ledgr_history
+    ledgr_history (originating read)
     Source:    bar:close
     Cutoff:    2020-06-30T16:00:00Z
     Sessions:  129 of requested Inf

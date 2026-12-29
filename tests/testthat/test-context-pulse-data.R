@@ -456,6 +456,76 @@ test_that("history metadata lists only requested exclusions and malformed estima
   expect_error(ledgr::ledgr_align_weights("invalid solution", m + 0), class = "ledgr_invalid_history_result")
 })
 
+# LDG-3452: ordinary transforms could break printing or display stale metadata.
+test_that("history frames fall back to a bounded table when transformed structure is invalid", {
+  skip_if_not_installed("dplyr")
+  exp <- history_experiment()
+  on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = history_iso[[5L]])
+  for (layout in c("wide", "long")) {
+    frame <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = Inf, layout = layout)
+    selected <- dplyr::select(frame, -ts_utc)
+    mutated <- dplyr::mutate(frame, ts_utc = as.numeric(ts_utc))
+    stale <- frame[rep(seq_len(nrow(frame)), 3L), ]
+    for (x in list(selected, mutated, stale)) {
+      expected <- capture.output(print(utils::head(as.data.frame(x), 10L)))
+      # Use the same width for the ordinary preview and the history print.
+      shown <- tryCatch(capture.output(returned <- print(x)), error = identity)
+      expect_true(is.character(shown), info = layout)
+      if (is.character(shown)) {
+        expect_identical(head(shown, -1L), expected, info = layout)
+        expect_match(tail(shown, 1L), "originating read")
+        expect_identical(returned, x)
+      }
+      expect_error(ledgr::ledgr_history_info(x), class = "ledgr_invalid_history_result")
+      expect_error(ledgr::ledgr_history_matrix(x), class = "ledgr_invalid_history_result")
+    }
+  }
+})
+
+test_that("intact and structurally valid transformed history frames retain their read metadata", {
+  exp <- history_experiment()
+  on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = history_iso[[5L]])
+  wide <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = Inf)
+  long <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = Inf, layout = "long")
+  appended <- long
+  appended$tag <- "checked"
+  matrix <- ledgr::ledgr_history_matrix(ctx, bar = "close", lookback = Inf)
+  for (x in list(wide, long, long[rev(seq_len(nrow(long))), ], appended)) {
+    shown <- capture.output(returned <- print(x))
+    expect_match(shown[[1L]], "^ledgr_history.*originating read")
+    expect_identical(returned, x)
+    expect_identical(ledgr::ledgr_history_info(x), ledgr::ledgr_history_info(
+      if (identical(x, wide)) wide else long))
+    expect_identical(ledgr::ledgr_history_matrix(x), matrix)
+  }
+})
+
+# LDG-3452: a long frame could reach adapters with missing or malformed columns.
+test_that("history adapters require exact names, column types and agreeing long source", {
+  skip_if_not_installed("dplyr")
+  exp <- history_experiment()
+  on.exit(ledgr::ledgr_snapshot_close(exp$snapshot), add = TRUE)
+  ctx <- ledgr::ledgr_pulse_snapshot(exp, ts_utc = history_iso[[5L]])
+  long <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = Inf, layout = "long")
+  partial <- dplyr::rename(long, ts_utc_renamed = ts_utc)
+  renamed <- dplyr::rename(long, close = value)
+  text <- other <- typed <- long
+  text$value <- rep("bad", nrow(long))
+  other$source[1L] <- "bar:open"
+  typed$source <- factor(typed$source)
+  wide <- ledgr::ledgr_history_frame(ctx, bar = "close", lookback = Inf)
+  wide_text <- wide_time <- wide
+  wide_text$AAA <- as.character(wide_text$AAA)
+  wide_time$ts_utc <- as.numeric(wide_time$ts_utc)
+  for (x in list(partial, renamed, text, other, typed, wide_text, wide_time)) {
+    expect_s3_class(tryCatch(ledgr::ledgr_history_info(x), error = identity), "ledgr_invalid_history_result")
+    expect_s3_class(tryCatch(suppressWarnings(ledgr::ledgr_history_matrix(x)), error = identity),
+      "ledgr_invalid_history_result")
+  }
+})
+
 test_that("a Tier 1 history estimator aligns its solution into full execution targets in run and sweep", {
   strategy <- function(ctx, params) {
     m <- ledgr::ledgr_history_matrix(ctx, bar = "close", lookback = 2)
