@@ -6,6 +6,14 @@ v0.3.0, retained v0.2.3 packet.
 **Revision note · [Final review of 2026-12-29](rfc_persisted_data_execution_placement_v0_2_3_final_review.md).**
 Patched FR1–FR5 in place.
 
+**Accepted by the maintainer on 2026-12-29 (Stage 9).** The maintainer confirmed
+the framing of both agent-drafted briefs ([synthesis brief](rfc_persisted_data_execution_placement_v0_2_3_synthesis_brief.md),
+[final-review brief](rfc_persisted_data_execution_placement_v0_2_3_final_review_brief.md), local paths redacted),
+accepted the clean-context final review as an independent invocation and accepted
+this synthesis with its applied corrections. The provisional note below is historical.
+Acceptance authorizes no production placement migration, governance machinery or
+release gate. Obligations A and B remain separate pre-freeze blockers.
+
 **Provisional.** The maintainer authorized independent synthesis on
 2026-12-29 and supplied no brief text. Claude, the seed author, drafted
 the synthesis brief (kept outside the repository).
