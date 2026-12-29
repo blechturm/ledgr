@@ -947,12 +947,7 @@ print.ledgr_run_explanation <- function(x, ...) {
       cat(sprintf("%d row%s\n", n, if (n == 1L) "" else "s"))
     }
     if (rest && "execution_outcome" %in% names(x)) {
-      tally <- table(as.character(x$execution_outcome), useNA = "ifany")
-      tally <- tally[order(-tally, names(tally))]
-      outcome <- ifelse(is.na(names(tally)), "NA", names(tally))
-      cat(ledgr_wrap_text(paste0("Outcomes: ", paste(sprintf("%d %s", as.integer(tally), outcome),
-                                                   collapse = ", "), "."),
-                          indent = "  ", width = width), sep = "\n")
+      cat(ledgr_explanation_tally(x, width), sep = "\n")
     }
     preview <- x[shown, , drop = FALSE]
     if (full) ledgr_print_decision_history(preview, length(instruments) > 1L, width) else
@@ -961,6 +956,40 @@ print.ledgr_run_explanation <- function(x, ...) {
     if (full || rest) cat("All rows and columns: tibble::as_tibble(x).\n")
   }
   invisible(x)
+}
+
+ledgr_explanation_tally <- function(x, width) {
+  outcome <- as.character(x$execution_outcome)
+  tally <- table(outcome, useNA = "ifany")
+  tally <- tally[order(-tally, names(tally))]
+  entries <- sprintf("%d %s", as.integer(tally), replace(names(tally), is.na(names(tally)), "NA"))
+  if ("execution_reasons" %in% names(x)) {
+    reasons <- as.character(x$execution_reasons)
+    # Keep default no-action rows bare, while showing any other combination.
+    show <- !is.na(reasons) & nzchar(reasons) &
+      !(outcome %in% "no_action" & reasons == "no_target_change")
+    group <- match(outcome[show], names(tally))
+    by_outcome <- split(reasons[show], factor(group, levels = seq_along(tally)))
+    for (i in which(lengths(by_outcome) > 0L)) {
+      counts <- table(by_outcome[[i]])
+      counts <- counts[order(-counts, names(counts), method = "radix")]
+      label <- if (length(counts) == 1L && counts[[1L]] == tally[[i]]) names(counts) else
+        sprintf("%d %s", as.integer(counts), names(counts))
+      entries[i] <- paste0(entries[i], " (", paste(label, collapse = ", "), ")")
+    }
+  }
+  indent <- "  "
+  lines <- ledgr_wrap_text(paste0("Outcomes: ", paste(entries, collapse = ", "), "."),
+                          indent = indent, width = width)
+  long <- ledgr_text_width(lines) > width
+  if (any(long)) {
+    chunks <- as.list(lines)
+    chunks[long] <- lapply(substring(lines[long], 3L), function(line) {
+      paste0(indent, ledgr_wrap_identifier(line, width = width - 2L))
+    })
+    lines <- unlist(chunks, use.names = FALSE)
+  }
+  lines
 }
 
 ledgr_print_decision_record <- function(x, width) {
@@ -1013,7 +1042,7 @@ ledgr_print_decision_history <- function(x, mixed, width) {
   time <- ledgr_display_time(c(x$ts_utc, x$execution_ts_utc))
   attempt <- time[n + seq_len(n)]
   attempt[is.na(attempt)] <- "-"
-  reason <- x$execution_reason
+  reason <- x$execution_reasons
   reason[!is.na(reason) & !nzchar(reason)] <- "-"
   cells <- c(if (mixed) list(instrument = x$instrument_id),
              list(decision = time[seq_len(n)], attempt = attempt, outcome = x$execution_outcome,

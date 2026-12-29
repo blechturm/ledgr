@@ -189,3 +189,62 @@ controls also passed.
 
 The tally moved to line 21 and the reason-only `no_fill` still failed. The
 unexpected valuation warning also still failed.
+
+## Reason combinations (maintainer, 2026-12-29)
+
+History rows and their continuations print `execution_reasons` verbatim. The
+whole-result tally groups the stored combinations by outcome, orders them by
+descending count, and uses radix order for ties. Plain fills and default
+`no_action` rows contribute only to their outcome totals. A sole combination
+that accounts for the entire outcome prints without a separate count.
+[Result Read Surfaces](../../../inst/design/contracts.md#contract-result-read-surfaces)
+
+The line-20 notice was removed because the brief placed the observation in
+this implementation record. The history prints its heading, tally, preview
+and footer directly at every width. In the crowded topic witness at 80
+columns, the tally spans lines 2–16, the preview spans lines 17–25, and the
+footer spans lines 26–27.
+
+**Primary first.** The stored rejection combination starts with the primary
+reason. `R/fold-plan.R:51` takes the first code of the rejection's segment as
+`primary`, and `R/fold-carrier.R:659–670` starts the joined text with that same
+code. `R/fold-loop.R:676–687` assigns both values and `R/fold-loop.R:1009–1010`
+writes them to the execution diagnostic. Fills use the same decoder at
+`R/fold-loop.R:616,658–659,1019`. The renderer preserves the stored order.
+
+The explanation topic used R 4.6.1 with `LEDGR_INTERNAL_DEBUG=1` set before
+load and temporary files in the WS135 scratch directory. Before this
+follow-up, the topic produced 12 failures and 820 passes on `6f8376c3`,
+including one failure from the former notice assertion. The revised test
+checks that the crowded tally starts on line 2, directly below the heading.
+The debug-on rerun under the native UTF-8 locale passed all 832 assertions
+with zero failures, errors or warnings.
+
+| Witness | Failed on `6f8376c3` | Passed on corrected tree |
+| --- | ---: | ---: |
+| A refusal past the eight-row preview appears in the tally at 48, 80 and 120 columns | 3 | 3 |
+| Whole-result combination counts, including a reason-bearing fill and unknown codes | 1 | 1 |
+| Plain fill and default no-action counts stay bare alongside a reason-bearing refusal | 1 | 1 |
+| Equal counts sort by byte order | 1 | 1 |
+| Full multi-reason row, narrow per-row continuation and narrow shared continuation | 3 | 3 |
+| Unknown combination and missing combination marker in history rows | 2 | 2 |
+
+After the notice was removed, the debug-on Cut 58 replay passed all 27
+present base cases and all 30 candidate cases at 80 columns, with zero
+unexplained display changes. Every explanation case supplied its required
+items by line 4 on both roles. The combination-aware gate found
+`2 no_fill (insufficient_cash)` on line 2 of the 13-line `quick-why-all`
+candidate display. Moving the tally to line 20 passed and moving it to line
+21 failed. A reason named `no_fill` did not satisfy the outcome check, and
+an unexpected valuation warning failed the gate.
+
+The three explanation captures were regenerated from the installed candidate
+at 48, 80 and 120 columns. Their contents matched the prior captures.
+
+| Captured history | 48 columns | 80 columns | 120 columns |
+| --- | ---: | ---: | ---: |
+| Refusal past the preview | 15 lines | 13 lines | 13 lines |
+| Multi-reason no-fill | 17 lines | 11 lines | 7 lines |
+
+The correction adds 36 and removes 7 production lines in
+`R/availability-results.R` (net +29, gross 43).

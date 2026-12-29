@@ -198,8 +198,10 @@ test_that("explanation histories keep attributed rows, exact reasons and a whole
     printed <- expect_explanation_print(why)
     expect_true(all(nchar(printed, type = "width") <= width))
     expect_match(printed[1L], "^AAA [|] 12 decisions")
-    expect_match(grep("^Outcomes:", printed, value = TRUE), "\\b1 no_fill\\b")
-    expect_false(any(grepl("no_fill|insufficient_cash|2020-01-09|2020-01-10", printed[-2L])))
+    tally_lines <- seq.int(2L, which(endsWith(printed, "."))[1L])
+    expect_match(paste(trimws(printed[tally_lines]), collapse = " "),
+      "^Outcomes: 11 no_action, 1 no_fill \\(insufficient_cash\\)[.]$")
+    expect_false(any(grepl("no_fill|insufficient_cash|2020-01-09|2020-01-10", printed[-c(1L, tally_lines)])))
     expect_length(grep("2020-01-0[1-8]", printed), 8L)
     expect_length(grep("^4 more decisions", printed), 1L)
     expect_length(grep("tibble::as_tibble(x)", printed, fixed = TRUE), 1L)
@@ -225,6 +227,35 @@ test_that("explanation histories keep attributed rows, exact reasons and a whole
     expect_false(any(grepl("tibble::as_tibble", one, fixed = TRUE)))
     if (width == 48L) narrow <- one else expect_identical(one, narrow)
   }
+  # Put all refusals after the preview and keep both plain and reason-bearing fills.
+  history <- why[c(1:12, 10L), ]
+  history$execution_outcome[c(1:3, 11:13)] <- c(rep("filled", 3L), "no_fill", "no_fill", "future_outcome")
+  history$execution_reasons[c(1:3, 4L, 10:13)] <- c("", "", "stale_mark_reduction", "later|unfamiliar",
+    "trading_halted|insufficient_cash", "insufficient_cash", "insufficient_cash", "future_reason|another_reason")
+  printed <- withr::with_options(list(width = 80L), expect_explanation_print(history))
+  tally_lines <- seq.int(2L, which(endsWith(printed, "."))[1L])
+  expect_match(paste(trimws(printed[tally_lines]), collapse = " "), paste0(
+    "^Outcomes: 6 no_action \\(1 later[|]unfamiliar\\), 3 filled \\(1 stale_mark_reduction\\), ",
+    "3 no_fill \\(2 insufficient_cash, 1 trading_halted[|]insufficient_cash\\), ",
+    "1 future_outcome \\(future_reason[|]another_reason\\)[.]$"))
+  plain <- why
+  plain$execution_outcome[1L] <- "filled"
+  plain$execution_reasons[1L] <- ""
+  printed <- withr::with_options(list(width = 80L), expect_explanation_print(plain))
+  expect_match(grep("^Outcomes:", printed, value = TRUE),
+    "^Outcomes: 10 no_action, 1 filled, 1 no_fill \\(insufficient_cash\\)[.]$")
+
+  # Equal counts use byte order, including uppercase before lowercase.
+  crowded <- rbind(why, why[rep(10L, 50L), ])
+  crowded$execution_reasons[13:62] <- c("a_future_reason", "Z_future_reason", sprintf("future_reason_%02d", 48:1))
+  printed <- withr::with_options(list(width = 80L), expect_explanation_print(crowded))
+  tally_start <- grep("^Outcomes:", printed)
+  expect_identical(tally_start, 2L)
+  tally_end <- which(seq_along(printed) >= tally_start & endsWith(printed, "."))[1L]
+  tally_text <- paste(trimws(printed[seq.int(tally_start, tally_end)]), collapse = " ")
+  expect_match(tally_text, paste0("1 Z_future_reason, 1 a_future_reason, 1 future_reason_01, ",
+    "1 future_reason_02,.*1 future_reason_48, 1 insufficient_cash"))
+
   empty <- expect_explanation_print(why[0L, ])
   expect_true("No decisions in this result." %in% empty)
   expect_length(grep("names(x)", empty, fixed = TRUE), 1L)
@@ -383,6 +414,17 @@ test_that("explanation record notes disclose a held restriction, all reasons and
   first <- expect_explanation_print(why[1L, ])
   expect_identical(why$execution_reasons[1L], "trading_halted|insufficient_cash")
   expect_match(grep("All reasons", first, value = TRUE), "trading_halted[|]insufficient_cash$")
+  wide <- withr::with_options(list(width = 120L), expect_explanation_print(why))
+  expect_match(grep("^ +2020-01-01.*no_fill", wide, value = TRUE), " trading_halted[|]insufficient_cash$")
+  narrow <- withr::with_options(list(width = 48L), expect_explanation_print(why))
+  expect_match(grep("^Row 1 ", narrow, value = TRUE), "^Row 1 trading_halted[|]insufficient_cash$")
+  shared <- withr::with_options(list(width = 48L), expect_explanation_print(why[c(1L, 1L), ]))
+  expect_match(grep("^Reason ", shared, value = TRUE), "^Reason trading_halted[|]insufficient_cash$")
+  unknown <- why[1:2, ]
+  unknown$execution_reasons <- c("future_reason|another_reason", NA_character_)
+  wide <- withr::with_options(list(width = 120L), expect_explanation_print(unknown))
+  expect_match(grep("^ +2020-01-01.*no_fill", wide, value = TRUE), " future_reason[|]another_reason$")
+  expect_match(grep("^ +2020-01-02.*no_action", wide, value = TRUE), " NA$")
   halted <- expect_explanation_print(why[2L, ])
   expect_true(why$held[2L])
   expect_match(grep("Restricted", halted, value = TRUE), "trading_halted")
