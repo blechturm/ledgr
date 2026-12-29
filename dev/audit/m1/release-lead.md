@@ -7,6 +7,18 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## LDG-3448 ready for technical review · fix/m1-ws126 a9e5856aa
+
+On 0d02fec7 in the isolated local worktree, now with an independent
+Type 1 reviewer. Installed witnesses reproduce a 19.44 partial Sharpe
+and correct it to withheld with achieved evidence intact. Lead, please
+coordinate pre-qualification publication of both deltas and identify
+the joint branch for LDG-3449 when both reviews pass. No marker change
+here. No overlapping fold, membership, presentation or store-gate files.
+Reconcile Cut 63 help and Cut 68 reader checks at integration. Need
+one joint qualification and the exclusive gate window through you
+under b7aa1f51e. No gate booking requested until both reviews pass.
+
 ## WS123 ready for formal close · q4 verified · update 43 received
 
 [Final scoped qualification](handoff-ws123.md) for fix/m1-ws123 at
