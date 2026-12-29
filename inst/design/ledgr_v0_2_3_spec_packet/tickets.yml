@@ -30101,9 +30101,9 @@ tickets:
     priority: "P1"
     effort: "M"
     dependencies: []
-    scope: "LDG-3467 in the accepted Cut 72 proposal, including D1(a)'s contract sentence in contract-availability-disclosure."
+    scope: "LDG-3467 in the accepted Cut 72 proposal, including D1(a)'s contract sentence in contract-availability-disclosure. Added by the maintainer on 2026-12-29: the overview shows the two corporate-action refusal counts (sealed_refusal_counts and refusal_counts), as contract-availability rule on summary(bt, what = \"actions\") requires of print()."
     acceptance:
-      - "Self-identifying headline; warning, long-ID block, complete status line and the completion route immediately after it; grouped financial, execution and data sections on Cut 64 semantics; cash refusals once with both routes for positive counts and a copyable first-refusal call; every existing disclosure kept; Point in time as one entry with indented continuation."
+      - "Self-identifying headline; warning, long-ID block, complete status line and the completion route immediately after it; grouped financial, execution and data sections on Cut 64 semantics; cash refusals once with both routes for positive counts and a copyable first-refusal call; both corporate-action refusal counts shown when facts were refused, with a witness that fails on today's overview; every existing disclosure kept; Point in time as one entry with indented continuation."
       - "Witnesses and planted faults as in the proposal, including the parsed refusal call against the independently selected diagnostic; role-aware Cut 58 replay; affected-cell review on the measurement matrix including R1."
   - id: "LDG-3468"
     title: "Summary opening and focused completion presentation"
