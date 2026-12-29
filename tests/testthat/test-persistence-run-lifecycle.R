@@ -201,3 +201,42 @@ test_that("a proof interrupt invalidates warm trust and fails only a matching un
   expect_identical(row$error_msg, "Run interrupted before completion.")
   expect_identical(lapply(tables, function(name) store_rows(s$db_path, paste("SELECT * FROM", name))), before)
 })
+
+test_that("a missing split source keeps its literal filename across parent spellings", {
+  directory <- tempfile("external snapshot directory ")
+  expect_true(dir.create(directory))
+  parent <- normalizePath(directory, winslash = "/")
+  short <- if (.Platform$OS.type == "windows") utils::shortPathName(parent) else parent
+  original <- file.path(parent, "prices.db")
+  alias <- file.path(short, "prices.db")
+  source <- ledgr::ledgr_snapshot_from_df(constant_bars(list(A = 10:12)), db_path = original)
+  on.exit(ledgr::ledgr_snapshot_close(source), add = TRUE)
+  exp <- ledgr::ledgr_experiment(source, function(ctx, params) c(A = 1),
+    opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  cfg <- bt$config
+  close(bt)
+  substrate <- ledgr:::ledgr_history_substrate_for_experiment(exp)
+  ledgr::ledgr_snapshot_close(source)
+  cfg$db_path <- tempfile(fileext = ".duckdb")
+  invoke <- function(path, declared = path) {
+    cfg$data$snapshot_db_path <- declared
+    ledgr:::ledgr_run_config(cfg, run_id = "split", history_substrate = substrate, snapshot_source = path)
+  }
+  invoke(alias, original)
+  header <- function() store_rows(cfg$db_path, "SELECT * FROM runs")
+  before <- header()
+  expect_identical(before$status, "DONE")
+  expect_identical(before$snapshot_locator, original)
+  moved <- file.path(parent, "moved.db")
+  expect_true(file.rename(original, moved))
+  expect_error(invoke(alias, original), "missing", class = "ledgr_snapshot_source_unavailable")
+  expect_error(invoke(original, alias), "missing", class = "ledgr_snapshot_source_unavailable")
+  expect_error(invoke(moved), class = "ledgr_run_hash_mismatch")
+  expect_error(invoke(file.path(short, "other.db")), class = "ledgr_run_hash_mismatch")
+  expect_error(invoke(alias, moved), class = "ledgr_invalid_config")
+  expect_identical(header(), before)
+  expect_true(file.rename(moved, original))
+  invoke(original, alias)
+  expect_identical(header(), before)
+})

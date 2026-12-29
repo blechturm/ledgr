@@ -1,0 +1,19 @@
+[2026-12-29 09:22:51] clone
+[2026-12-29 09:23:09] HEAD f305e6fcf1a5ed9ded5233d459e024e4c4728cbc
+[2026-12-29 09:23:09] pin blob before f2563a8c7822d37390eaf62149a9eda002f3ed49
+[2026-12-29 09:23:09] run_release.R --release terminal (no --accept)
+[2026-12-29 09:23:54] run exit 1
+[2026-12-29 09:23:54] pin blob after f2563a8c7822d37390eaf62149a9eda002f3ed49
+[2026-12-29 09:23:54] status lines 0
+Interrupt at 1998-07-17T21:00:00Z FAILED Run interrupted before completion. No partial output.
+Exact reopen and restart: 678 events, 504 equity rows, 17017 diagnostics.
+Session 1 eligible 30 reserved 0 budget 980000 T01 units 653 
+Session 127 eligible 29 reserved 31630.1076 budget 955900.466122 T01 units 547 
+Error: Terminal record differs from its oracle
+Execution halted
+build.json
+build.log
+terminal_diagnostic.json
+terminal_diff.csv
+terminal_release.json
+[2026-12-29 09:23:54] DONE

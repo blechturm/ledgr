@@ -130,7 +130,8 @@ belong to [v0.3.1](#complexity-checks).
 [Revision 63](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-63) keeps the
 current governance process. WS12 checks design guidance across `inst/design/`.
 WS13 reconciles changes before certification. Neither review adds a gate.
-[Governance consolidation](#governance-consolidation) follows in v0.3.1.
+[Governance consolidation](#governance-consolidation) follows in v0.3.1,
+with a bounded [development-process review](#process-review).
 [Revision 65](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-65) adds
 one question and a teaching objective within WS11b and WS12. The same
 scope test applies.
@@ -825,6 +826,52 @@ Keep PIT work primary and the report advisory.
   by consequence. Record calibration errors and [open questions](horizon.md#h145)
   before considering enforcement. Activation requires a separate decision
   under the existing prerequisites.
+
+<a id="process-review"></a>
+**Development-process review (maintainer, 2026-12-29).** Alongside the
+document governance and reporting work, review whether the effort spent on
+planning, review, verification and coordination is proportionate to its
+contribution to product quality, correctness and long-term maintainability.
+Keep it bounded. PIT fundamentals and external regressors stay primary.
+
+- **Review effectiveness.** Which independent reviews found material
+  defects, changed substantive decisions, prevented unnecessary
+  implementation or improved verification? Which mainly produced
+  administrative corrections?
+- **Process proportionality.** Do RFCs, spikes, direct tickets, workstreams
+  and documentation chores fit changes of different complexity, risk and
+  reversibility?
+- **Documentation production and retention.** Which design and
+  implementation records keep lasting value? Where are accepted decisions
+  restated, evidence duplicated or parallel descriptions maintained?
+- **Verification economics.** Where can qualification, regression evidence
+  and expensive machine runs be shared or reused safely? Separate genuinely
+  independent verification from repeated verification of unchanged
+  behaviour.
+- **Maintainer workload and coordination.** Which decisions need substantive
+  maintainer judgement? Where would clearer standing instructions, ownership
+  boundaries or delegated authority reduce procedural confirmations and
+  coordination overhead?
+
+Distinguish shortcomings in the governance design from shortcomings in how
+it is applied; several simplification mechanisms already exist. Use
+representative v0.3.0 examples across kinds of work, such as the fold-core
+consolidation, the membership correspondence investigation, Cuts 67, 69, 71
+and 72, and combined qualifications q1 and q2. These illustrate; they are
+not an audit inventory. Reuse existing review statistics, correction
+records, findings, maintainer decision turns, qualification records and
+development history, and state their limits. Build no substantial new
+measurement infrastructure and no new mechanism to evaluate governance.
+
+For each process requirement, recommend whether to retain, simplify,
+consolidate or retire it. The review may propose explicit risk-proportionate
+development and verification routes. Weigh every recommendation against the
+correctness defects, unnecessary engineering and weak verification the
+current process has prevented. The review authorizes investigation only.
+Changing an accepted governance rule needs its own maintainer disposition
+under the applicable process. The current v0.3.0 process is unchanged. The
+broader question of sustainable agent-assisted development stays a
+non-binding [Horizon note](horizon.md#h146).
 
 <a id="decision-preview"></a>
 ##### Preview one portfolio decision
