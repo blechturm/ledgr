@@ -1,0 +1,10 @@
+.1
+== Failed ======================================================================
+-- 1. Failure: fixed dictionary order is proved in the order used to emit holds 
+Expected `ledgr::ledgr_results(f$bt, "diagnostics")` to throw a error with class <ledgr_diagnostic_corrupt>.
+Backtrace:
+    x
+ 1. +-testthat::with_mocked_bindings(...)
+ 2. \-testthat::expect_error(...)
+
+== DONE ========================================================================

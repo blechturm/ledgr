@@ -1,0 +1,29 @@
+Witness h commit 37665a94 DuckDB 2.0.1
+1
+== Failed ======================================================================
+-- 1. Error: deciding pulses without context cells store no header and compute n
+Error in `ledgr_member_digest(members)`: zero context was digested
+Backtrace:
+     x
+  1. +-base::withCallingHandlers(...)
+  2. +-testthat::with_mocked_bindings(...)
+  3. \-ledgr::ledgr_run(...)
+  4.   +-ledgr:::ledgr_rng_preserve_caller(...) at historical-114bc6bcc5c01/R/backtest.R:125:3
+  5.   | \-base::withVisible(expr) at historical-114bc6bcc5c01/R/rng.R:193:3
+  6.   \-ledgr:::ledgr_run_impl(...)
+  7.     \-ledgr:::ledgr_run_experiment(...) at historical-114bc6bcc5c01/R/backtest.R:145:3
+  8.       \-ledgr:::ledgr_run_config(...) at historical-114bc6bcc5c01/R/backtest.R:255:3
+  9.         \-ledgr:::ledgr_run_fold(...) at historical-114bc6bcc5c01/R/backtest.R:12:3
+ 10.           +-base::withCallingHandlers(...) at historical-114bc6bcc5c01/R/backtest-runner.R:272:3
+ 11.           \-ledgr:::ledgr_run_fold_impl(...)
+ 12.             +-base::tryCatch(...) at historical-114bc6bcc5c01/R/backtest-runner.R:695:3
+ 13.             | \-base (local) tryCatchList(expr, classes, parentenv, handlers)
+ 14.             |   \-base (local) tryCatchOne(expr, names, parentenv, handlers[[1L]])
+ 15.             |     \-base (local) doTryCatch(return(expr), name, parentenv, handler)
+ 16.             \-ledgr:::ledgr_execute_fold(fold_execution, output_handler)
+ 17.               \-ledgr:::ledgr_fold_envelope(execution, output_handler) at historical-114bc6bcc5c01/R/fold-engine.R:191:3
+ 18.                 \-ledgr:::ledgr_fold_envelope_plain(execution, output_handler) at historical-114bc6bcc5c01/R/fold-loop.R:1246:3
+ 19.                   \-rlang::cnd_signal(fold_error) at historical-114bc6bcc5c01/R/fold-loop.R:1181:5
+
+== DONE ========================================================================
+No one gets it right on their first try

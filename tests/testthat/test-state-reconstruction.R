@@ -257,11 +257,24 @@ test_that("reconstruction repairs only a different projection and rolls back an 
     expect_identical(recover()$equity_curve$equity, original$equity)
     expect_identical(store_rows(path, sql)[-1L], original[-1L])
   }
-  # The snapshot authenticates no ledger. A coherent change to the purchase
-  # price and debit leaves a valid seal and adds one dollar to ending wealth.
+  # The snapshot authenticates no ledger, and the ledger is the authority for
+  # reconstruction. A changed purchase price and debit leave a valid seal but
+  # contradict the fill the run's own trace recorded: recovery refuses before
+  # any replay, repair or publication and leaves every stored row as it was
+  # (Cut 64 LDG-3458, maintainer disposition 2026-12-29).
   local({
     con <- disposable_connection(path)
     DBI::dbExecute(con, "UPDATE ledger_events SET price = 10, cash_delta = -10 WHERE event_type = 'FILL'")
+  })
+  edited <- recovery_store_rows(path)
+  expect_error(recover(), "association evidence is corrupt for run `result`", fixed = TRUE,
+    class = "ledgr_diagnostic_corrupt")
+  expect_identical(recovery_store_rows(path), edited)
+  # An alteration coherent with that retained evidence evades the available
+  # checks: reconstruction follows the ledger and adds one dollar to ending wealth.
+  local({
+    con <- disposable_connection(path)
+    DBI::dbExecute(con, "UPDATE run_diagnostic_implicit SET fill_price = 10 WHERE run_id = 'result'")
   })
   expect_identical(recover()$equity_curve$equity, c(1000, 1001, 1002))
   expect_identical(store_rows(path, sql)$equity, c(1000, 1001, 1002))

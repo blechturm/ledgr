@@ -1,0 +1,2 @@
+code at a492e1e1; case: declared projection proves its published axis flags and held suffix
+expectations 12, passed 12, failed 0, errors 0

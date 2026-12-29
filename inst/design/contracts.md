@@ -2171,7 +2171,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   `ledgr_diagnostic_codec_rule_version`. Physical diagnostic residuals,
   compact clean-fill pairs, certified pulse decision headers, exact position
   anchors, logical coverage and exact run summaries form the sole current
-  diagnostic representation under codec rule 3. Missing or inconsistent
+  diagnostic representation under codec rule 4. Missing or inconsistent
   evidence refuses; older representations have no compatibility reader. It
   stores no
   `walk_forward_folds.hydration_start_utc` column, and its sealed
@@ -2207,7 +2207,27 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   Clean holds may be represented by pulse decision headers and exact final
   book-net anchors; every unproved field or path remains physical residual
   evidence. Headers certify presence, axis extent, omitted-hold count and
-  sequence interval. Anchor keys cover all accepted position-affecting ledger
+  sequence interval. Each header also stores `member_digest`: the SHA-256
+  digest of the ordered member list handed to the strategy at that pulse,
+  taken before the callback (the configured vector on a fixed universe; the
+  empty list where no instrument is a member; held nonmembers are cells but
+  not in it). The digest is lower-case hex over `ledgr:membership-axis:1`, a
+  line feed and, per ID in order, the decimal length of its UTF-8 bytes, a
+  colon and those bytes. A sink that keeps no trace digests nothing. Every
+  reconstruction of the decision axis is compared with it: whole-trace
+  validation in its axis statement; each read of the decision trace in its
+  own statement, a full or filtered history, a point read also when a stored
+  decision answers it, and a read whose filters select no row; the
+  availability views at committed headers; and recovery. A difference refuses
+  `ledgr_diagnostic_corrupt` with the run and the pulse. The comparison proves
+  that a reconstruction names the list the producer handed over, in its
+  order, an equal-width substitute included. It assumes intact producer
+  evidence and correct capture and checking: an answer wrong in both
+  resolvers alike is the tie rule's and the authority witnesses' subject, and
+  a coordinated rewrite of evidence and facts is outside it. The validation
+  and read statements compare text keys by bytes and name their sort
+  directions; they do not follow the session's collation or sort settings.
+  Anchor keys cover all accepted position-affecting ledger
   boundaries, including openings, uniquely and without unexplained extras.
   Whole-trace production validation before fold commit and before diagnostic
   reads checks stored association/order, interval coverage, axis-conditioned
@@ -2472,7 +2492,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   records no sampled per-stage clocks (LR-27).
 - A failure after the fold has committed but before equity and `DONE`
   finalization records `FAILED` with the original error. Valid committed
-  completion evidence permits publication recovery without strategy execution;
+  completion evidence permits publication recovery without strategy execution,
+  after the committed decision trace has been validated as
+  [State Reconstruction](#contract-result-reconstruction) requires;
   if completion is absent the next admitted execution atomically replaces
   derived attempt output and restarts the same run identity from pulse one.
   It must not mix attempts, and
@@ -3905,7 +3927,38 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   rows, or changes run identity.
   Whole-trace validation, or its valid persisted-state proof, precedes every
   diagnostic result, including point/filtered reads; only the requested
-  dependency window is decoded.
+  dependency window is decoded. That proof does not stand for the decision
+  axis a read rebuilds: a read that generates holds compares, in its own
+  statement, the member list of every header in its time scope with the
+  header's [`member_digest`](#contract-persistence-fold-evidence), and a
+  point read its header's whole list, also when a stored row answers it. A
+  read whose filters select no row still refuses an unproved axis. A read of
+  one cell whose decision is stored generates no hold. A held nonmember of a
+  header in scope needs a stored decision or a finite sealed close, or the
+  read refuses. The availability views are checked on the axis and flags
+  they publish, before any instrument filter. The flags are read by
+  instrument ID; a missing or ambiguous flag refuses; a held flag is the one
+  the decision-time position gives; and the published values are the checked
+  ones. At each committed header the members come first with the header's
+  digest, the rest are held, unique and in byte order, and the axis fills
+  the header's cells. A pulse at which the
+  decoded trace holds an instrument decision must have a header; at other
+  times the views project as before.
+  An availability or explanation read sees one committed state of the store,
+  from the decision trace through membership, positions, marks and header
+  checks to the published projection. On an idle connection ledgr opens its
+  own read transaction and rolls it back on every exit, a refusal and an
+  interrupt included; it writes nothing. A caller's active transaction is
+  borrowed, neither committed nor rolled back, and validated cold. Inside
+  ledgr's own read transaction the persisted-state proof may be used and is
+  never stored: it is stored only by validation outside a transaction, before
+  the read, and it is used only while the store token, read after the
+  transaction's snapshot is fixed, equals the stored one. Where it differs or
+  cannot be taken, the read validates its own snapshot. The token sees a
+  commit through the size and modification time of the store files. It
+  supports reuse and guarantees nothing: a commit that left both unchanged
+  would not be seen by it, and each read statement proves its own axis
+  whether or not a proof is reused.
   `feature_identity` and `detail` are native list-columns. Absent records
   give `NULL` and an explicitly empty detail gives `list()`. Keep the
   memory sink's restricted retention and original diagnostic sequences.
@@ -4126,6 +4179,18 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   including open sessions without observations. A permitted continuation
   adds only the next execution opportunity. Never derive pulses from
   surviving equity rows.
+- Validate the whole committed decision trace, each header's
+  [`member_digest`](#contract-persistence-fold-evidence) with it, before any
+  replay, repair or status publication, for `DONE` and `INCOMPLETE` alike.
+  Recovery reads the stored digests and never derives them.
+- The ledger remains the authoritative source for economic reconstruction.
+  Recovery refuses a detectable contradiction between the ledger and the
+  run's retained evidence before replay, repair or publication, with
+  `ledgr_diagnostic_corrupt`, and leaves persistent state unchanged: a
+  ledger fill edited away from the fill the run's diagnostic trace recorded
+  is such a contradiction. Snapshot verification does not authenticate
+  ledger events. A coherent alteration that evades the available
+  consistency checks can still affect reconstruction.
 - Validate terminal evidence against the run calendar. An `INCOMPLETE`
   stop must agree in stage, reason and pulse, including before the first
   valuation. In that case verify the config and return the opening positions
@@ -4140,10 +4205,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 - For an already terminal run, compare all ordered equity values and
   timestamp instants exactly. On equality write nothing. Otherwise replace
   only the run's equity rows atomically, including a missing or partial
-  projection. Refuse detected
-  contradictions. The ledger remains authoritative. Snapshot proof does
-  not authenticate ledger events. A coherent edit to those events can
-  therefore change reconstructed results.
+  projection. Refuse detected contradictions.
 - `ledgr_run_fills()` and `ledgr_results(bt, "equity")` are user-facing
   read helpers over existing run artifacts; they must not become alternate
   reconstruction implementations.

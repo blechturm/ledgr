@@ -1,0 +1,11 @@
+Witness e commit aed76acd DuckDB 2.0.1
+.....1.
+== Failed ======================================================================
+-- 1. Failure: the stored point closes candidate hold cells --------------------
+Expected `got$cells` to equal 0.
+Differences:
+  `actual`: 1.0
+`expected`: 0.0
+
+
+== DONE ========================================================================

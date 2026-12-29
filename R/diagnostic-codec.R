@@ -1,9 +1,32 @@
 # The physical diagnostic codec is a store-format rule only. It does not
-# participate in economic run identity. Rule 3: typed residual rows,
+# participate in economic run identity. Rule 4: typed residual rows,
 # certified clean-fill pairs, one header per nonempty instrument decision
-# block and exact position anchors; a clean hold is not stored
+# block with the digest of the ordered member list the strategy was handed,
+# and exact position anchors; a clean hold is not stored
 # (diagnostic-decoder.R generates it).
-ledgr_diagnostic_codec_rule_version <- 3L
+ledgr_diagnostic_codec_rule_version <- 4L
+
+# The digest of one ordered member list: lower-case hex SHA-256 of the tag,
+# a line feed and, per ID in the order given, the decimal byte length of its
+# UTF-8 bytes, a colon and those bytes. No case folding or normalization.
+ledgr_member_digest_tag <- "ledgr:membership-axis:1"
+ledgr_member_digest <- function(ids) {
+  ids <- enc2utf8(as.character(ids))
+  frames <- if (length(ids) > 0L) paste0(nchar(ids, type = "bytes"), ":", ids)
+  framed <- paste0(c(ledgr_member_digest_tag, "\n", frames), collapse = "")
+  digest::digest(charToRaw(framed), algo = "sha256", serialize = FALSE)
+}
+ledgr_member_digest_empty <- "9a1efa23634224562d127a4111ca02381e43b950ce56cb56911cd045ee986bd2"
+
+# The same digest in SQL over the rows of one group: `id` in ascending
+# `ordinal`. An empty group gives the empty list's digest. Every function is
+# named in DuckDB's own catalogue and no operator is used, so a caller's
+# macro of the same name cannot stand in for one.
+ledgr_member_digest_sql <- function(id, ordinal) {
+  paste0("system.main.sha256(system.main.concat('", ledgr_member_digest_tag, "', system.main.chr(10), ",
+         "COALESCE(system.main.string_agg(system.main.concat(CAST(system.main.strlen(", id, ") AS VARCHAR), ':', ", id,
+         "), '' ORDER BY ", ordinal, " ASC), '')))")
+}
 
 # Every registered attempt has a valid empty logical trace before execution.
 # This makes CREATED and crash-orphan RUNNING rows readable without inventing
@@ -210,7 +233,7 @@ ledgr_diagnostic_summary_read <- function(con, run_ids) {
   marks <- paste(rep("?", length(run_ids)), collapse = ", ")
   rows <- ledgr_diagnostic_db_get_query(
     con,
-    paste0(ledgr_sql(con, "SELECT * FROM {run}run_diagnostic_summary WHERE run_id IN ("), marks, ")"),
+    paste0(ledgr_sql(con, "SELECT * FROM {run}run_diagnostic_summary WHERE run_id COLLATE C IN ("), marks, ")"),
     params = as.list(run_ids)
   )
   if (nrow(rows) != length(run_ids) || !setequal(as.character(rows$run_id), run_ids)) {
