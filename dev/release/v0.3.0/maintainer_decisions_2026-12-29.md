@@ -361,3 +361,32 @@ verified-opening protocol for the campaign?", the maintainer answered
   are dropped; the Cut 43 gate window times those warm clocks. This replaces
   the registered protocol's "all eleven cells in each window" for the
   retained build. Estimated campaign total: 10.5 to 10.7 exclusive hours.
+
+### Cut 69 closed; home-directory paths (maintainer, 2026-12-29)
+
+**Cut 69.** The maintainer's words: "I accept the independent review and
+qualification evidence and approve closure of Cut 69 (WS131, LDG-3456). The
+production-line variance is accepted as justified by the validation,
+deterministic resolution and attribution requirements. The recorded cost
+evidence is sufficient for this cut." Merged into `integration/v0.3.0` at
+`7391f90d`; register closure at `d7538e05`. Qualification record:
+`qualification_q3.md`.
+
+**Home-directory paths.** Commit `7e1d1a1c` on `fix/ws133-shared-settings`
+carries six ordinary local paths under the Windows user folder in a task
+file, later redacted at `3238455b`. It holds no credentials or other
+sensitive data. The maintainer's decision:
+- keep the no-rewrite rule; no branch is rewritten;
+- keep the affected commit out of the release history: Cut 70 integrates as
+  one squashed commit;
+- redact the remaining coordinator paths in a forward commit (three lines in
+  `coordination.md` and `messages.md`; done);
+- remind agents to use repository-relative paths or `<home>` (update 42);
+- consider a simple automated check for home-directory prefixes in the
+  scheduled v0.3.1 governance review;
+- no new workstream or qualification gate.
+
+For the record: the same user-folder prefix appears in files that are
+already on `main` and in the release tree from earlier cuts (probe scripts
+with default library paths, evidence commands, older packets). They are not
+changed here.

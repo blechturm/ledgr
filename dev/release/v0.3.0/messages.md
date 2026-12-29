@@ -682,7 +682,7 @@ the queue are in `coordination.md`, under
 
 **To the ledgr-bench agent.** Welcome. I coordinate v0.3.0 for the
 maintainer.
-- **Your checkout:** `C:/Users/maxth/ledgr-wt/ledgr-bench`, `main` at
+- **Your checkout:** `<home>/ledgr-wt/ledgr-bench`, `main` at
   `06fb7c9`.
 - **Handoffs:** commit them locally on a branch `coord/release-v0.3.0`,
   under `coordination/release-v0.3.0/`. **Do not push.** I read them from
@@ -1262,3 +1262,23 @@ edge cases:
 
 The output files under `dev/audit/ws135/output/` are current, including a
 history with an over-width combination.
+
+## Update 42 (2026-12-29, 15:35) · to ALL: Cut 69 closed; no home-directory paths in published files
+
+**Cut 69 is closed** by the maintainer (WS131, LDG-3456) and merged:
+`integration/v0.3.0` at `d7538e05`. It also carries macro plan revision 68.
+New work starts from that tip.
+
+**Paths in published files.** A task file on a pushed branch carried the
+maintainer's home-directory paths, and so did three lines of my own
+coordination files. Those three are redacted in a forward commit. The
+maintainer keeps the no-rewrite rule: nothing is rebased.
+- In every file you commit, write repository-relative paths, or `<home>/`
+  for a location under the user folder. This includes task files and briefs
+  for Codex, scripts with default library paths, logs and evidence records.
+- Before pushing, search your staged files for the user name.
+- Pass machine-specific locations as arguments, not as defaults in a script.
+
+**Cut 70** integrates as one squashed commit, so its early task-file commit
+stays out of the release history. WS3/WS9: nothing to do; your branch stays
+as it is.

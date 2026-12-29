@@ -13,7 +13,7 @@ approval step and no register.
 | M1 agent | Cuts 61–65 (WS122–127) implementation, reviews and qualification; M1 README corrections; integrated M1 regression evidence; the Windows source-binding defect through WS123 |
 | WS3/WS9 agent | Correctness A (membership: Cut 69 MA1 and WS132 in Cut 64) and B (Cut 70) proposals and implementation; parity runner ports and the private worker; short-book profiling and resource protocols; Cut 43 measurement preparation; the performance and resource campaign; internal regression analysis and the matched v0.2.2 comparison; the release-side assessment of PMwR evidence and of the amendment; frozen-build records. PMwR operations moved to ledgr-bench on 2026-12-29. Priorities as revised 2026-12-29: see [WS3/WS9 priorities](#ws3ws9-priorities-and-repository-boundaries) |
 | WS12 preparation agent (since 2026-12-29) | Isolated WS12 preparation on `prep/ws12-v0.3.0`: documentation reconciliation against R2, Diátaxis, WS11a and WS11b; continued preparation as listed in [WS12 preparation scope](#ws12-preparation-scope). No shipping-source changes, gates, ticket allocations or heavy jobs without the lead |
-| ledgr-bench agent (since 2026-12-29) | In `blechturm/ledgr-bench` (checkout `C:/Users/maxth/ledgr-wt/ledgr-bench`, `main` at `06fb7c9`): external framework comparisons, benchmark infrastructure, PMwR qualification, comparative methodology and external evidence. Keeps its repository's technical integrity and design obligations. No bench push, no publication, no timed campaign without the maintainer. See [ledgr-bench handoff](#ledgr-bench-handoff-and-pmwr-transfer) |
+| ledgr-bench agent (since 2026-12-29) | In `blechturm/ledgr-bench` (checkout `<home>/ledgr-wt/ledgr-bench`, `main` at `06fb7c9`): external framework comparisons, benchmark infrastructure, PMwR qualification, comparative methodology and external evidence. Keeps its repository's technical integrity and design obligations. No bench push, no publication, no timed campaign without the maintainer. See [ledgr-bench handoff](#ledgr-bench-handoff-and-pmwr-transfer) |
 | Maintainer | Scope, semantics, API, RFC and cut acceptance, release-branch merges and pushes, freeze, certification, publication |
 
 ## WS12 preparation scope
@@ -110,7 +110,7 @@ the retained product) waits for Cuts 64, 65, 69 and 70 to integrate.
 - The bench agent commits its handoffs **locally** in its checkout, on a
   branch `coord/release-v0.3.0`, as
   `coordination/release-v0.3.0/handoff-<date>.md`. It does not push. The
-  release lead reads them with `git -C C:/Users/maxth/ledgr-wt/ledgr-bench
+  release lead reads them with `git -C <home>/ledgr-wt/ledgr-bench
   show coord/release-v0.3.0:<path>`.
 - The release lead's messages to the bench agent stay in this branch's
   `messages.md`. The bench agent reads them from GitHub or the shared local
