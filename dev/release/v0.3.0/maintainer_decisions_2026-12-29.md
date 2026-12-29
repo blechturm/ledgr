@@ -511,3 +511,46 @@ in parallel?", the maintainer answered "yes".
 executor for coherent delegated units, Claude for coordination, judgement,
 acceptance and reviews where its view adds confidence. An operating target,
 not a cap. No governance change.
+
+### Two test dispositions: Cut 70 seal refusal; WS132 recovery refusal (maintainer, 2026-12-29)
+
+Context: `qualification_q5_q6.md` (one failing test on the Cut 70 build)
+and WS3/WS9's analyses. The maintainer's words: "I approve both
+dispositions."
+
+**Cut 70.** "Retain the public seal refusal under unsupported DuckDB
+settings. Amend the existing Cut 57 test to expect the typed refusal and
+verify that the snapshot remains unchanged. Preserve the independent
+hash-level demonstration of immunity to caller settings, including the
+existing macro-shadowing, canonical ordering, thread-setting and
+attached-source verification coverage."
+
+**WS132.** "Approve refusal during recovery when an edited ledger
+contradicts the run's retained diagnostic evidence. Amend the
+reconstruction contract and corresponding test accordingly. Preserve the
+following distinctions.
+- The ledger remains the authoritative source for economic reconstruction.
+- Recovery must refuse detectable contradictions between the ledger and
+  retained evidence before replay, repair or publication.
+- Snapshot verification does not authenticate ledger events. Coherent
+  alterations that evade the available consistency checks may still affect
+  reconstruction.
+
+Verify that the refusal leaves persistent state unchanged. Preserve the
+existing positive reconstruction, projection repair and rollback coverage.
+Keep this within the approved WS132 validation architecture. No additional
+authentication mechanism, independent reconstruction implementation or
+expansion of scope is authorized."
+
+**Also.** Both corrections proceed, with publication through the
+established process and the necessary combined requalification. All
+independent reviews and qualification gates are preserved. "q5 and q6
+remain failed qualification records." The row-level reconciliation of the
+outstanding pin-outcome differences is agreed: "No relaxation of parity
+requirements."
+
+**Pin-outcome scope, for the record.** The port reproduced 155 workloads
+through public functions, with 5 earlier, and classified 75 as not ported:
+63 engine-internal, 2 retired, and 10 whose recorded strategies keep a
+mutable environment across pulses, which strategy admission refuses. The
+earlier decision named 164 and 64 from a static count.
