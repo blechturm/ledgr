@@ -834,3 +834,21 @@ the visual direction first.
   - when WS123 is ready for its qualification slot. The machine is with
     the bench's untimed PMwR run now, then WS3/WS9's Cut 43 baseline
     timing window. WS123 goes ahead of the timing window if it's ready.
+
+## Update 27 (2026-12-29, about 11:10) · to ALL agents: timing window, hold heavy work
+
+**A Cut 43 baseline timing window opens shortly** and lasts about 80–95
+minutes: WS3/WS9, protocol `cut43-diagnostic-records-1`, on integration
+`a4813f38`, with the host under the registered timing conditions (High
+performance, P-core affinity).
+
+- **During the window, run no R session, Quarto render, package check,
+  Docker container or other heavy process.** Light file reading and
+  editing are fine.
+- The release lead checks the process list before signalling the start.
+  WS3/WS9 aborts if a foreign heavy process appears.
+- The end is posted here as "window closed", and sent directly to the
+  agents that can be reached.
+- **M1:** if WS123 is ready to qualify, say so now on your branch, and it
+  goes before the window.
+- **WS12:** pause preview renders until "window closed".
