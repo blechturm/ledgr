@@ -75,13 +75,19 @@ trade <- function(ctx, params) {
   target[ctx$buyable] <- 1
   target
 }
-# The same strategy, printing one row per instrument of each call, in the
-# order given: time, instrument, close and target. "%.17g" writes a double so
-# that reading it back gives the same number.
+# The same strategy, recording each call in the order given. The time and
+# the instruments are text and are printed. The closes and the targets are
+# numbers and stay numbers: they are appended as binary doubles to the file
+# named in `params`, never written as text and read back. (Strategy preflight
+# refuses a strategy that reaches outside through options or captured
+# objects, so a file named in `params` is the channel.)
 trade_logged <- function(ctx, params) {
   target <- ctx$flat()
   target[ctx$buyable] <- 1
-  cat(sprintf("ROW %s %s %.17g %.17g\n", ctx$ts_utc, names(target), as.numeric(ctx$close), as.numeric(target)), sep = "")
+  cat("CALL", ctx$ts_utc, names(target), "\n")
+  values <- file(params$values, "ab")
+  writeBin(c(as.numeric(ctx$close), as.numeric(target)), values)
+  close(values)
   target
 }
 out <- list()
@@ -173,10 +179,18 @@ observe <- function(name, collation) {
   # sorted or grouped on either side.
   calls <- retained <- NULL
   say("trading run: instruments filled", attempt({
-    lines <- utils::capture.output(bt <- ledgr_run(experiment(trade_logged), run_id = "trade"))
-    row <- strsplit(sub("^ROW ", "", grep("^ROW ", lines, value = TRUE)), " ", fixed = TRUE)
-    calls <- data.frame(time = vapply(row, `[[`, "", 1L), instrument = vapply(row, `[[`, "", 2L),
-      price = as.numeric(vapply(row, `[[`, "", 3L)), target = as.numeric(vapply(row, `[[`, "", 4L)), stringsAsFactors = FALSE)
+    values <- tempfile(fileext = ".bin")
+    lines <- utils::capture.output(bt <- ledgr_run(experiment(trade_logged), params = list(values = values), run_id = "trade"))
+    call <- strsplit(trimws(sub("^CALL ", "", grep("^CALL ", lines, value = TRUE))), " ", fixed = TRUE)
+    width <- lengths(call) - 1L
+    # Each call wrote its closes, then its targets: two blocks of `width` doubles.
+    number <- readBin(values, "double", n = 2L * sum(width))
+    stopifnot(length(number) == 2L * sum(width), file.size(values) == 16 * sum(width))
+    start <- 2L * (cumsum(width) - width)
+    calls <- data.frame(time = rep(vapply(call, `[[`, "", 1L), width),
+      instrument = unlist(lapply(call, `[`, -1L), use.names = FALSE),
+      price = number[sequence(width, start + 1L)], target = number[sequence(width, start + width + 1L)],
+      stringsAsFactors = FALSE)
     fills <- as.data.frame(ledgr_results(bt, "fills"))
     record <- same(decoded(bt))
     d <- as.data.frame(ledgr_results(bt, "diagnostics"))
@@ -188,6 +202,7 @@ observe <- function(name, collation) {
     c(paste(sort(unique(fills$instrument_id), method = "radix"), collapse = "+"), "; record:", record)
   }))
   if (!is.null(calls) && !is.null(retained)) {
+    # Text for the record only; the comparison below is on the values.
     rows <- function(x) paste(sprintf("%s %s %.17g %.17g", x$time, x$instrument, x$price, x$target), collapse = " | ")
     say("trading run: strategy calls in order (time instrument close target)", rows(calls))
     say("trading run: retained decisions in sequence (time instrument price target)", rows(retained))
