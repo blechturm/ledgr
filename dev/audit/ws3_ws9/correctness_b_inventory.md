@@ -1,8 +1,18 @@
 # Investigation B: statement inventory by effect
 
-Role: inventory for the [Cut 70 proposal, revision 2](correctness_b_proposal.md),
+Role: inventory for the [Cut 70 proposal, revision 3](correctness_b_proposal.md),
 2026-12-29. Product: integration line; every file named here is identical
 there and on the release build `4bbd890d`. Nothing here is implemented.
+
+> **Revision 3, on the maintainer's disposition of the focused Type 2
+> challenge (2026-12-29): no statement is edited.** Every row marked
+> PROTECT below is now disposed **CHECK** on a supplied connection (a
+> setting in force is refused at the store gate or before the effect) and
+> **PIN** on a connection ledgr opened. The rows are kept as written: they
+> record what each statement does and what a setting could change, which is
+> what the controls in the proposal's section 3 exercise. A setting changed
+> and restored between two checks by coordinated caller code is outside the
+> v0.3.0 guarantee and is recorded there as a residual limitation.
 
 **How it was made.** A read-only agent followed the call chain of each of
 the six caller-connection entries and `ledgr_db_init()` and listed every
@@ -18,7 +28,7 @@ C: a text comparison, join, grouping or order under the default collation.
 
 | Code | Meaning |
 | --- | --- |
-| PROTECT | Write the statement in setting-independent form: byte equality, stated direction and null placement. LDG-3460 |
+| PROTECT | Revision 2: write the statement in setting-independent form. **Withdrawn in revision 3; read as CHECK on a supplied connection and PIN on an owned one** |
 | INVARIANT | Already in that form. No change; kept as a witness |
 | HASH | The rows read are bound by a hash checked afterwards; a different row set refuses |
 | REKEY | R re-keys or re-sorts every consumer with byte order; the row set is selected by bytes |
@@ -93,7 +103,7 @@ ledgr's transaction.
 | **Stored equity**, `WHERE run_id = ? ORDER BY ts_utc` | `R/run-finalize.R:188-196` | O, C | Decides whether repair rewrites | PROTECT | map |
 | **`DELETE` equity** | `R/derived-state.R:276`, `R/run-finalize.R:354-358` | C | **Write scope** | PROTECT | read |
 | **`UPDATE` run status** | `R/derived-state.R:121` | C | **Write scope** | PROTECT | read |
-| Telemetry upsert, `ON CONFLICT (run_id)` | `R/derived-state.R:126-132` | Whether the key follows the collation is not known | Written | The cut establishes it; PROTECT if it does | read |
+| Telemetry upsert, `ON CONFLICT (run_id)` | `R/derived-state.R:126-132` | C. **The conflict target follows the collation.** Challenge, run: under `nocase` an upsert of one run updated every case variant and inserted nothing; with the session pin it inserted the one run | **Write scope** | PIN on owned connections, CHECK on supplied ones. No rewrite. In the case-distinct controls | read, challenge (run) |
 | **Dense pulse axis**: `snapshot_id = ?`, instrument join, `DISTINCT ts_utc`, `ORDER BY ts_utc` | `R/backtest-runner.R:771-794` | O, C | **The clock** (`R/history-substrate.R:13-42`). Review, run: reversed under a descending default | PROTECT | map, review (run) |
 | **Availability marks**: `snapshot_id = ?`, instrument list, no order | `R/derived-state.R:338-345` | C | **Marks written.** R places by instrument and pulse, not snapshot. Review, run: another snapshot's closes entered | PROTECT `snapshot_id`; the instrument list is exact-matched in R | read, review (run) |
 | Dense close map; history start | `R/derived-state.R:286-296`, `R/backtest-runner.R:319-326` | C `snapshot_id` | Marks; calendar | PROTECT `snapshot_id` | map |
@@ -112,17 +122,18 @@ ledgr's transaction.
 
 | Mechanism | Found | Handling |
 | --- | --- | --- |
-| Lazy arguments first evaluated after the gate | `snapshot_id`, `meta` in create (`:50`, `:56`); `snapshot_id` in seal (`:84`) and info (`:108`); `status` in list (`:54`, read) | A recheck after the entry has evaluated what it consumes, before the first dependent read or effect |
+| Lazy arguments first evaluated after the gate | `snapshot_id`, `meta` in create (`:50`, `:56`); `snapshot_id` in seal (`:84`) and info (`:108`); `status` in list (`:54`, read) | Revision 3: a setting left changed is refused by the check before return or before the effect; one restored before the argument returns touches no ledgr statement |
 | Method dispatch on a classed argument | Wherever an argument is re-validated, for example `R/snapshots-hash.R:35` during seal | The same rechecks |
 | Callbacks | None in these chains | - |
 | Conditions signalled before the last statement | None found by reading; a driver or base warning cannot be ruled out | The same rechecks |
 | Error unwinding | Seal: an error between lines 179 and 200 reaches a caller handler with ledgr's transaction open; a hash failure is followed by the FAILED-marker transaction | The marker's guard, LDG-3459 |
-| Finalizers | Possible at any allocation | Persistent change: the next check. Change and restore: the proposal's residual |
+| Finalizers | Possible at any allocation | Persistent change: the next check. Change and restore inside one finalizer: no ledgr statement runs under it (challenge, run). Coordinated change and restore across statements: outside the guarantee, recorded as a residual |
 
 ## 9. Counts
 
 | | Statements |
 | --- | ---: |
-| PROTECT | about 30, in twelve files |
+| Edited | none (revision 3) |
+| Marked PROTECT in revision 2, now CHECK and PIN | about 30, in twelve files |
 | Left as they are, with a stated reason | every other statement on the six entries |
 | On pinned connections, not edited | about 180 identifier comparisons and 80 unqualified orders (static count, investigation B section 2) |

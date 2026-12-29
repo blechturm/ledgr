@@ -133,6 +133,8 @@ A semantic question that the accepted rule does not answer goes to Type 2.
 Shared files: `R/availability-persistence.R` with Cut 70, which makes the
 relation discovery at lines 102-111 byte-exact. Cut 69 edits only the seal
 validator. The work is hunk-level, and whichever cut lands second rebases.
+(Later on 2026-12-29: Cut 70 revision 3 withdrew its statement edits on the
+maintainer's disposition and no longer touches this file.)
 `R/availability-provider-prepared.R` with WS132, which later adds the
 same-prefix signal to the decision view. Cut 69 lands first. Cut 69 touches
 no other cut's file.
