@@ -106,6 +106,7 @@ ledgr_snapshot_list <- function(con, status = NULL) {
   )
 
   if (nrow(df) == 0) {
+    ledgr_store_settings_check(con)
     return(tibble::tibble(
       snapshot_id = character(),
       status = character(),
@@ -124,6 +125,9 @@ ledgr_snapshot_list <- function(con, status = NULL) {
   df$instrument_count <- as.integer(df$instrument_count)
 
   df$metadata <- lapply(seq_len(nrow(df)), function(i) ledgr_metadata_read(con, df[i, , drop = FALSE]))
+  # A setting left changed while `status` was evaluated would have ordered
+  # and filtered the rows above: refuse before returning them.
+  ledgr_store_settings_check(con)
   tibble::as_tibble(df[c("snapshot_id", "status", "created_at_utc", "sealed_at_utc", "snapshot_hash",
                          "bar_count", "instrument_count", "metadata", "error_msg")])
 }

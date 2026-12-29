@@ -1,0 +1,6 @@
+"duckdb","stage","filler_rows","elapsed_s","observed"
+"2.0.1","sensitivity",250000,0.31,"row_groups 3 rows 250003 out_of_order TRUE"
+"2.0.1","cost_estimate",250000,0.32,"projected_total_s 22.56 memory: DuckDB 768MB plus estimated R/driver <1GB; no worker processes"
+"2.0.1","default",250000,3.09,"cold/recovery/staged-worker consumers returned"
+"2.0.1","witness",250000,3.07,"EXACT cold equity, recovered state, complete staged-worker substrate and root; same store, peer setting false, threads 2"
+"2.0.1","worker_process_scope",250000,0,"No worker process started (T8 exception): sweep hydrates in parent R/sweep.R:257, stages at :374-381, worker takes at :1629 and executes with memory sink at :1668; walk-forward delegates training to that sweep R/walk-forward.R:703. See worker_path.md"
