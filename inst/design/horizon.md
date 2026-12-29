@@ -134,6 +134,19 @@ Which steps still require knowledge of object layout once the
 [public recipes](ledgr_v0_2_3_spec_packet/macro_plan.md#ws12-public-workflows)
 are taught?
 
+**WS12 examples, 2026-12-29.** The [executed examples](https://github.com/blechturm/ledgr/tree/dd2465123d4226402b196e817015e23acfdbd1dc/dev/audit/ws12)
+explain a purchase and a cash refusal, then repeat the refusal at a changed
+open. The [v0.3.1 review](ledgr_roadmap.md#ws12-workflow-evidence) receives
+them. Should one decision explanation show the fill quantity, execution
+price and fees? How can a reader establish the economic reason for a
+refusal without joining several result tables by hand? Is a decision or a
+whole rebalance the better unit of explanation? Any answer must keep
+execution order, proceeds from earlier sales, transaction costs and
+incomplete evidence distinct. Do the documented recipes remain preferable
+once taught well? Do conversions between classed results, tibbles and data
+frames still add needless steps for [analysis](#h143)? No particular reader,
+including `ledgr_run_explain()`, is implied.
+
 <a id="h140"></a>
 ### 2026-12-22 [research] Verifying experiment identity outside R
 
@@ -1554,6 +1567,21 @@ a stop. Both wait for the measured stage profile LDG-3054 records.
 Which distinctions still confuse researchers after the two target verbs and the
 single results reader? Use the six workflows to find examples. A broader API
 redesign remains open.
+
+**WS12 examples, 2026-12-29.** The [executed examples](https://github.com/blechturm/ledgr/tree/dd2465123d4226402b196e817015e23acfdbd1dc/dev/audit/ws12)
+meet neighbouring public names for related quantities. Decision time is
+`ts_utc` in an explanation and in reconciliation but `decision_ts_utc` in
+diagnostics, while `ts_utc` in fills is the execution time. The starting
+holding is `quantity` in an explanation and `position_before` in
+diagnostics. Fills report `qty`, explanations `resulting_position`, and an
+`outcome` such as `no_fill` sits beside a separate `reason_code`. Which
+distinctions carry necessary economic meaning, and which only add
+object-specific knowledge? Can a reader find what a shared file contains,
+and what it discloses, with the existing list and open operations without
+visiting each snapshot, run, sweep and session in turn? A store inventory
+operation is one possible alternative. It is neither an accepted feature
+nor a scheduled investigation. The caution below against a universal facade
+stands. Names feed the eventual [public API review](ledgr_roadmap.md#export-tiering).
 
 <details>
 <summary>Original note (H001)</summary>

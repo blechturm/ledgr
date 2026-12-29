@@ -5,6 +5,7 @@
 [Revision 59](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-59) records acceptance. The [WS12 cut](README.md#documentation-roles-pin-reset)
 owns implementation and contract amendments. WS13 verifies the independent handoff.
 **Amended 2026-12-28.** The maintainer accepted the [teaching amendment](#public-workflow-teaching) under [revision 65](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-65).
+**Clarified 2026-12-29.** The [WS12 handoff](#ws12-workflow-friction) keeps unresolved workflow friction as evidence under [revision 67](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-67).
 [Brief](rfc_documentation_roles_v0_2_3_synthesis_brief.md#L3-L13) · [RFC cycle](../rfc_cycle.md#L28-L43) ·
 [Scope freeze](../ledgr_roadmap.md#scope-freeze) · [Revision 44](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-44) · [Revision 52](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-52)
 
@@ -290,6 +291,14 @@ is available, select explicitly from the review. Moving a displayed ID
 back to the original sweep can change the selection audit. Show how an eligible benchmark can have undefined Sharpe.
 Use the existing example checks and cold read. Keep article placement,
 coverage and the independent receipt exercise intact.
+
+<a id="ws12-workflow-friction"></a>
+**Clarification, 2026-12-29.** When teaching the accepted examples exposes
+public-workflow friction that teaching cannot resolve, keep it as evidence
+for the existing later reviews in [H141](../horizon.md#h141),
+[H001](../horizon.md#h001) and the [v0.3.1 research workflows](../ledgr_roadmap.md#research-read-followups).
+D1–D5, M1–M7, the article disposition, offline discovery and the existing
+verification duties stand. No new documentation review mechanism follows.
 
 | Target | Addressed passage | Disposition | Replacement or retained address |
 | --- | --- | --- | --- |
