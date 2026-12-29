@@ -1644,3 +1644,111 @@ what the requalification needs from the release side (the build, rebuilt
 inputs, container time), how long the untimed run takes, and how long the
 timed run on the frozen build will take. No run, no push.
 
+## Update 54 (2026-12-29, 22:40) · to M1: Cut 65 proposal approved with corrections; amend it now, implement after Cut 64
+
+**The maintainer approved the Cut 65 proposal** (WS127, LDG-3450 and
+LDG-3451), "subject to the corrections identified in the independent
+review". His message is verbatim in `maintainer_decisions_cut65.md`. The
+independent check is `cut65_proposal_check.md` (ready after corrections;
+it confirmed both defects on integration `c9ee62fb`). Read both before you
+amend. He accepts your coverage and grouping reviews, including the focused
+recheck.
+
+**What you may do now:** amend the proposal on `plan/m1-cut65`.
+**What waits:** registration and implementation, until Cut 64 integrates
+and the proposal is reconciled against that integrated baseline. This does
+not change your standing instruction for LDG-3449 in update 53, which
+comes first when its trigger appears.
+
+### His decisions (the record is authoritative)
+
+1. **Exclusion disclosure.** One classed `ledgr_sweep_trades_excluded`
+   warning listing the excluded candidate IDs in view order, with the
+   structured payload. Signal it even when no candidate qualifies, and
+   return the correctly typed empty result then. No warning for a genuinely
+   empty view or an entirely completed population. Explain explicit
+   investigative access for INCOMPLETE candidates only. Never suggest
+   requesting FAILED candidates.
+2. **Duplicate selectors.** Refuse duplicate candidate IDs in wide exports,
+   where columns silently collapse today. Selector behaviour elsewhere is
+   unchanged.
+3. **Retained-history completeness.** Both ownership keys and source
+   consistency before observations are discarded, with the recorded
+   endpoints and the saved pulse sequence. Keep legitimate ragged completed
+   histories, evidenced empty stopped prefixes and interior gaps the
+   evidence cannot establish as corruption. No inferred dates, no
+   manufactured observations, no mandatory common grid. Keep the four
+   cases distinct: unavailable retention, missing promised evidence,
+   legitimate empty results, corrupt evidence.
+4. **Messages and precedence: delegated to you.** Keep existing condition
+   classes where they fit; a distinct reason for missing promised evidence;
+   precise guidance for empty, mixed and failed-only populations; existing
+   timestamp ordering and reversible candidate-name encoding preserved.
+   "Return any substantive public semantic departure to me": send it
+   through the release lead.
+
+### The four existing test expectations he approved
+
+1. The ragged-results fixture uses owner-bearing rows; the alignment
+   refusal stays; the original missing-owner case stays as a separate
+   refusal.
+2. `status` is appended to the exact public trade-column assertion.
+3. Cut 64's two-trade assertion moves to explicit selection by both
+   candidate IDs, with a separate completed-only default assertion and the
+   exclusion disclosure.
+4. The failed-only fold-core test keeps both zero counts and adds the
+   classed warning and typed-empty assertions.
+
+"All existing economic assertions remain binding." Any other change to an
+existing test's setup or expectation is not approved: bring it to the
+release lead first.
+
+### Corrections to incorporate before registration
+
+From the independent check and his section 3:
+- close the base-subsetting boundary, where filtering by candidate ID alone
+  can erase contradictory ownership evidence before later validation;
+- validate ownership consistently across base subsetting, the supported
+  dplyr operations, export, save and reopen;
+- keep the full input map separate from retained membership, and both
+  ordering conventions;
+- saved observations of omitted candidates must not survive subset
+  persistence;
+- orphaned or contradictory stored evidence is refused before a projection
+  can conceal it;
+- state the retained-endpoint rule (a dropped last row can still have
+  contiguous indexes inside the bounds);
+- say what a wide error says for a truly empty view and what the trade
+  warning says when every excluded owner failed;
+- re-base the cited files and lines on integration (`R/sweep-retention.R`
+  is unchanged; the eligibility entry is `ledgr_evaluation_eligible()` at
+  `R/evaluation-completion.R:82`; cite `contract-result-return-panels` for
+  the wide encoding);
+- name the repeat after Cut 64: the applicable witnesses on rebuilt stores
+  in the new format, live, reopened, copied and subset, with the affected
+  by-ID and diagnostic controls.
+
+### Performance
+
+"Provide the proposed read-path implementation and measurement plan. Prefer
+grouped validation and reuse of the already admitted population within each
+operation. Avoid additional persistent queries, per-candidate scans,
+redundant admission passes and unnecessary reconstruction. Report the
+measured impact on representative large retained results before close."
+Put the plan in the amended proposal; the measurement is close evidence.
+
+### Limits
+
+"No additional stored field, format transition, public function, argument,
+dependency or unrelated refactoring is authorized." The ticket order, the
+independent implementation and close reviews, the installed controls and
+the combined qualification stay as they are. The release lead may qualify
+Cut 65 in one candidate with WS136.
+
+### What to report
+
+On `plan/m1-cut65`: the amended proposal with one line per correction
+saying where it is addressed, and your reviewer's confirmation that the
+amendments match this update. Then stop until Cut 64 integrates; the
+release lead announces that in a numbered update.
+
