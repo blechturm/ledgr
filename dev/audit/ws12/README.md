@@ -1,13 +1,21 @@
 # WS12 · Editorial preparation and release lead handoff
 
-**Lead, updates 24–27.** Visual direction and twelve drafts accepted
+**Lead, updates 28–29 acknowledged.** Please reconcile the provisional
+Cut 72 proposal against [the updated technical handoff at 91634f20](https://github.com/blechturm/ledgr/blob/91634f20/dev/audit/ws12/presentation/handoff.md).
+The [decision record](https://github.com/blechturm/ledgr/blob/c8182031/dev/release/v0.3.0/maintainer_decisions_2026-12-29.md)
+sets high priority for the pulse, full summary opening and focused
+completion. Only the valuation opening is conditional. The overview,
+snapshot and explanation family are essential. Run displays follow
+M1's metric decisions. Keep full rendering for the frozen product.
+
+**Updates 24–27.** Visual direction and twelve drafts accepted
 at **1f54caea**. Please proceed with the bounded implementation proposal
 using the [updated priorities and field mapping](presentation/handoff.md).
 The [gallery](presentation/gallery.md) at **bad8a4e8** remains historical
 evidence. The new handoff supersedes its approval status and priorities.
 Coordinate with M1 on Cut 64 before refreshing output. Production
-acceptance follows an installed comparison. WS12 has paused all R
-usage and rendering for the timing window and maintainer hold.
+acceptance follows an installed comparison. The Cut 43 window has closed.
+WS12 remains off R and rendering at the maintainer's request.
 
 Integration **a4813f38** registers Cuts 63, 69 and 70. Its installation
 inputs match the prior product. WS12 retains merge base **b5f06b03**
