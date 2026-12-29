@@ -66,7 +66,7 @@ review <- ledgr_sweep_review(sw, rank_by = desc(sharpe_ratio), n = 1)
 review
 ```
 
-The four-day setting comes first. Three candidates finished.
+The four-day setting comes first by training Sharpe ratio. Three candidates finished.
 Asking for one preview row hasn't reduced the search to one trial.
 In another study check `review$issues` before interpreting a rank.
 An unsuccessful run and an unprofitable one tell different stories.
@@ -85,7 +85,7 @@ settings <- sw |>
   unnest_wider(feature_params) |>
   unnest_wider(params) |>
   arrange(fast_n)
-settings
+settings |> select(fast_n, status, sharpe_ratio, total_return)
 ```
 
 The Sharpe ratio falls from about 0.94 to 0.55 and rises to 0.85.
@@ -95,6 +95,8 @@ three days. A missing setting shouldn't be assigned a score of zero.
 
 All three scores use the same short development period and zero
 fees. Display order alone can't establish statistical eligibility.
+A ranking answers which setting scored highest. It doesn't tell you
+which observations can support a statistical test.
 Record the settings tried and the criterion before using the results
 to choose what to investigate next.
 
@@ -102,7 +104,8 @@ to choose what to investigate next.
 
 Suppose you wanted the five-day case for comparison with an existing
 rule, regardless of its rank. Locate that setting by its parameter in
-the original sweep. Check that exactly one completed row matches.
+the original sweep. Row one of a ranked preview could refer to a
+different setting. Check that exactly one completed row matches.
 
 ```{r}
 #| label: inspect-five

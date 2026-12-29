@@ -80,6 +80,21 @@ Read down a column for the **whole portfolio** you want.
 - Adjusting only `DEMO_02` leaves both other positions alone. With
   both reserved, the same fraction covers eight shares.
 
+How many **additional** shares would you buy? Subtract the holding
+you already have from each target for `DEMO_02`.
+
+```{r}
+#| label: additional
+
+tibble(
+  Instruction = c("Full rebalance", "Keep DEMO_01", "Adjust DEMO_02 only"),
+  Held = held[["DEMO_02"]],
+  Target = c(full[["DEMO_02"]], around[["DEMO_02"]], adjust[["DEMO_02"]])
+) |> mutate(Additional = Target - Held)
+```
+
+So the same 50% instruction can call for 13, nine or six more shares.
+
 Check the middle calculation. Divide the budget by Friday's close
 and round down to whole shares.
 
@@ -107,25 +122,6 @@ cbind(around, total)
 
 Using total equity gives 15 shares again, **in addition** to the
 reserved holding. That can put more than half your equity to work.
-
-A zero weight asks to close a position. It conflicts with an instruction
-to keep the same shares. Catch the expected refusal to see its class.
-
-```{r}
-#| label: contradiction
-
-tryCatch(
-  ledgr_target_rebalance(
-    pulse, weights = c(DEMO_01 = 0, DEMO_02 = 1),
-    keep = "DEMO_01", capital_base = "remaining_equity"
-  ),
-  error = function(e) class(e)[1]
-)
-```
-
-Omit the name from `weights` if you intend to keep it. For changing
-membership, also decide what to do with held index leavers. See
-`?ledgr_target_rebalance`.
 
 ## How many shares traded?
 
@@ -159,8 +155,36 @@ The sale of five shares of `DEMO_03` and the purchase both used
 Monday's opening prices. Cash ended near $731. A change in the opening
 price could make even a carefully sized purchase unaffordable.
 
-The last close supplies another decision but no further open. The
-inspection pulse and the run each have their own handle.
+Friday's close determined the size of the target. Monday's open
+determined the cost. The last close supplies another decision but
+no further open.
+
+## Optional check. Can you keep a zero-weight holding?
+
+A zero weight asks to close a position. It conflicts with an instruction
+to keep the same shares. Catch the expected refusal to see its class.
+
+```{r}
+#| label: contradiction
+
+tryCatch(
+  ledgr_target_rebalance(
+    pulse, weights = c(DEMO_01 = 0, DEMO_02 = 1),
+    keep = "DEMO_01", capital_base = "remaining_equity"
+  ),
+  error = function(e) class(e)[1]
+)
+```
+
+Omit the name from `weights` if you intend to keep it. For changing
+membership, also decide what to do with held index leavers. See
+`?ledgr_target_rebalance`.
+
+## Release the inspection context
+
+You created `pulse` to try the sizing rule outside the run. Close it
+separately. A context passed to your strategy during a run belongs
+to ledgr. Leave that one open.
 
 ```{r}
 #| label: close-book

@@ -112,7 +112,7 @@ There's one completed run, `first_run`. Verification checked the
 snapshot's contents against its recorded hash. It can't establish
 who created the file or whether someone edited the results.
 
-## What happened?
+## Why was the purchase refused?
 
 Use the ID from the only row. If your file contains several runs,
 select the intended one first. The completion report
@@ -146,8 +146,7 @@ buy
 fills <- ledgr_results(bt, "fills")
 fills |>
   filter(instrument_id == buy$instrument_id, ts_utc == buy$execution_ts_utc) |>
-  select(side, qty, price) |>
-  as.data.frame()
+  transmute(side, qty, price = sprintf("%.2f", price))
 ```
 
 The 26 January decision led to a purchase of ten shares on 29 January
@@ -177,8 +176,7 @@ prepared |> select(feature_id, kind, requires_bars)
 
 Once all averages are ready, the rule targets ten shares when the
 close exceeds the 20-day moving average. The run record confirms
-that ledgr prepared
-`sma_20`, a native feature requiring 20 bars. That record alone
+that ledgr prepared `sma_20`, a native feature requiring 20 bars. That record alone
 can't establish which values the strategy consulted or why the
 author chose 20 days.
 
@@ -201,7 +199,10 @@ You don't need it for inspection.
 | Why did the author choose this rule? | Ask for the research rationale. |
 | Will the strategy work in the future? | The backtest can't establish that. |
 
-Close both handles. This completes the inspection.
+## Finish inspecting the copy
+
+Close both handles before copying or sharing the file. This leaves
+the stored run available for another session.
 
 ```{r}
 #| label: close-receipt
@@ -247,23 +248,19 @@ Confirm permission to redistribute the data and code. If anything
 must stay private, don't send the file. Close every handle and database
 connection in every process before copying.
 
-## When the file alone isn't enough
+### When you need more than the file
 
-**Missing market data.** Check `info$snapshot_source`. Here it's
-`embedded`. For an `external` source, a missing value in
-`info$snapshot_evidence_invalid` can mean the source is unchecked.
-A completed run can still supply its stored ledger, equity and returns.
-Explanations require verified market data. If you see
-`ledgr_snapshot_source_unavailable`, ask for the original source to
-be restored. Another snapshot with the same name can't replace it.
+Check `info$snapshot_source`. Here the data are embedded. With an
+external source, a missing `info$snapshot_evidence_invalid` can mean
+it hasn't been checked. The stored ledger, equity and returns of a
+completed run can remain available. Explanations need verified data.
+For `ledgr_snapshot_source_unavailable`, ask for the original source.
+Matching the name alone won't restore the evidence.
 
-**Repeating the run.** Ask for the matching inputs, strategy and helpers,
-feature definitions, settings, schedule, opening portfolio, risk and
-execution assumptions, costs and any seed. Check `code$dependency_versions`
-for the registration environment. You'll need to supply the packages
-yourself. See `?ledgr_run_strategy` for recovery. For a damaged equity
-curve, `?ledgr_state_reconstruct` describes a separate repair that can
-write to the file.
+To repeat the study, ask for the recipe and package versions as well.
+See [Reproduce a Recorded Run](reproducibility.html) and
+`?ledgr_run_strategy`. Repairing a damaged equity curve is a separate
+operation that can write to the file. See `?ledgr_state_reconstruct`.
 
 ## Optional experiment — what happens when historical data changes?
 

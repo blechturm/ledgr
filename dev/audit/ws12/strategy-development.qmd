@@ -83,26 +83,6 @@ yourself. The rule sees data through this close. It can't see the
 opening price it might pay on Monday. You still need to check that
 the data you supplied were available on each decision date.
 
-### Another way to express the same choice
-
-Once the averages are ready you can write the same decision as a
-selection followed by a quantity. In this example all names are
-eligible.
-
-```{r}
-#| label: pipeline
-
-chosen <- pulse |>
-  ledgr_selection(where = pulse$close > pulse$sma_20, missing = "exclude") |>
-  ledgr_target_quantity(pulse, 10)
-chosen
-close(pulse)
-```
-
-You get the same zero and ten. Here a missing comparison excludes
-that name. That's useful for separate histories. It differs from
-waiting for *all* averages in the first rule if only some are ready.
-
 ## Change one line
 
 Raise the threshold and leave the quantity alone. Read the exit
@@ -152,8 +132,9 @@ scores <- ledgr_run_compare(snapshot, run_ids = ids)
 
 ## Did the rule trade less?
 
-Count fills within each run. Keep the run ID on every row so you can
-work back from a count to a particular trade.
+Count fills within each run. A fill records a purchase or sale.
+A closed trade pairs an exit with an earlier entry. A purchase can
+remain open at the end of the quarter.
 
 ```{r}
 #| label: compare-activity
@@ -206,9 +187,34 @@ make the threshold a parameter and use a sweep. Either way, once you
 use these observations to choose a rule, they are in-sample evidence.
 Reserve a later period before deciding how you'll evaluate the choice.
 
+## Optional exercise. Another way to express the same choice
+
+Once the averages are ready you can write the same decision as a
+selection followed by a quantity. In this example all names are
+eligible.
+
+```{r}
+#| label: pipeline
+
+chosen <- pulse |>
+  ledgr_selection(where = pulse$close > pulse$sma_20, missing = "exclude") |>
+  ledgr_target_quantity(pulse, 10)
+chosen
+```
+
+You get the same zero and ten. Here a missing comparison excludes
+that name. That's useful for separate histories. It differs from
+waiting for *all* averages in the first rule if only some are ready.
+
+## Finish the comparison
+
+Close the inspection context and both runs before releasing the
+snapshot they share. Closing one run leaves the other available.
+
 ```{r}
 #| label: close-rules
 
+close(pulse)
 close(first)
 close(second)
 close(snapshot)

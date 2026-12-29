@@ -87,58 +87,86 @@ wf <- ledgr_walk_forward(
 evidence <- as_tibble(wf$candidate_comparison)
 ```
 
-There are two clocks to check here. Earlier eligible history can
-warm the moving averages before a scoring window. The carry policy
-passes portfolio state from one test to the next. It doesn't give
-the first test the winning training portfolio.
+## How did the winner fare?
 
-## Who reached the test?
+| Fold | Jan–Feb | Mar–Apr | May–Jun |
+| --- | --- | --- | --- |
+| 1 | Train | Test | |
+| 2 | | Train | Test |
 
-Use the session's comparison for the link between training and test.
-Candidate keys can differ across the two roles. Recover the settings
-from the admitted grid by session and **both** parameter hashes.
-The same quantity can be used with several moving averages.
+The first fold uses January and February to choose a rule. The
+March and April prices enter its test only after the choice. Those
+same months become training data in the next fold.
+
+Expand the lookup to recover the settings behind each score. You
+can run it as a block and start by reading the first selected row.
 
 ```{r}
 #| label: grid-lookup
+#| code-fold: true
+#| code-summary: "Recover settings from the session's admitted grid"
 
+# A quantity can occur with several feature definitions.
+# Match both sets of parameters within this evaluation.
 admitted <- ledgr_walk_forward_grid(snapshot, wf$session_id) |>
   select(session_id, params_hash, feature_params_hash, params, feature_params)
 joined <- evidence |>
   left_join(admitted, by = c("session_id", "params_hash", "feature_params_hash")) |>
   unnest_wider(params) |>
   unnest_wider(feature_params)
-joined |>
-  select(fold_seq, fast_n, qty, train_score_state, selected, test_score_state,
-         test_score) |> print(width = Inf)
 ```
-
-In the first fold, the five-share rule with a six-day average reached
-the test. The four-day rule with five shares earned a training score
-but has `no_test`. The two requests for 15 shares failed in training.
-None of those missing test scores is a zero return.
-
-## Which score belongs to the first fold?
-
-Keep the bounds, selection criterion, opening policy and valuation
-evidence beside the scores. Look at one selected row at a time.
 
 ```{r}
 #| label: scope-of-result
 
 picked <- joined |> filter(fold_seq == 1, selected)
-picked |>
-  select(train_start_utc, train_end_utc, test_start_utc, test_end_utc,
-         opening_state_policy, selection_metric, selection_score,
-         train_valuation_state, test_valuation_state, test_score_state,
-         test_score) |>
-  print(width = Inf)
+stopifnot(nrow(picked) == 1)
+tibble(
+  Stage = c("Training", "Held out"),
+  Start = as.Date(c(picked$train_start_utc, picked$test_start_utc)),
+  End = as.Date(c(picked$train_end_utc, picked$test_end_utc)),
+  Days = picked$fast_n,
+  Shares = picked$qty,
+  Sharpe = round(c(picked$selection_score, picked$test_score), 2)
+)
 ```
 
-The training Sharpe ratio was about 3.77 in January and February.
-The observed test score was about −1.14 in March and April. A missing
-valuation flag doesn't certify a clean price history. Inspect the
-actual test before explaining a surprising score.
+The six-day average won with five shares. Its training Sharpe ratio
+was 3.77. With the same settings it fell to **−1.14** in the next
+two months. The rule won the comparison we used to pick it. The
+subsequent result gives us a reason to question that choice.
+
+The averages can use eligible earlier prices to warm up. The carry
+policy passes portfolio state between **tests**. The first test
+doesn't inherit the winning training portfolio.
+
+## Did the four-day rule lose the test?
+
+```{r}
+#| label: first-field
+
+joined |>
+  filter(fold_seq == picked$fold_seq) |>
+  select(fast_n, qty, train_score_state, selected, test_score_state)
+```
+
+The four-day rule with five shares earned a training score. It
+wasn't selected, so it has no test score. The two 15-share requests
+failed in training. None of those absences counts as a zero return.
+Here all four settings entered the comparison. A setting excluded
+before evaluation would need separate evidence of that decision.
+
+For a closer look, check the criterion, portfolio policy and price
+evidence. A missing valuation flag alone can't certify a price history.
+
+```{r}
+#| label: check-basis
+
+picked |>
+  select(selection_metric, opening_state_policy, train_valuation_state,
+         test_valuation_state, test_score_state) |>
+  print(width = Inf)
+```
 
 ## Open the test by its ID
 
@@ -155,13 +183,27 @@ test <- saved$candidate_comparison |>
 stopifnot(nrow(test) == 1, !is.na(test$test_run_id))
 bt <- ledgr_run_open(snapshot, test$test_run_id)
 summary(bt, what = "completion")
-ledgr_results(bt, "fills") |>
-  select(instrument_id, ts_utc, side, qty) |>
-  head(3)
+fills <- ledgr_results(bt, "fills")
+fills |> select(instrument_id, ts_utc, side, qty) |> head(3)
 ```
 
-You can now investigate the trades from the test window. Selecting
-a candidate again for a new run would answer a different question.
+What led to the first fill? Look up that instrument's decisions
+inside the reopened test. Match the attempt to the fill time.
+
+```{r}
+#| label: test-decision
+
+trade <- fills |> slice_min(ts_utc, n = 1, with_ties = FALSE)
+ledgr_run_explain(bt, trade$instrument_id) |>
+  filter(!is.na(execution_ts_utc), execution_ts_utc == trade$ts_utc)
+```
+
+You're inspecting the original test. Selecting a candidate again for
+a fresh run would answer a different question.
+
+## Finish the inspection
+
+
 Close the run you opened and any live test handles owned by the
 original evaluation. The reopened session is for inspection.
 

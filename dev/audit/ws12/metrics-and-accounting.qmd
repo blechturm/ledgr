@@ -59,8 +59,7 @@ bt <- ledgr_run(study, params = list(qty = 10), run_id = "first_run")
 
 ### Did the run finish?
 
-Start at the console. Look for the status and the cash warning near
-the top. In the summary, compare the requested and achieved dates.
+Start with the status and cash warning near the top.
 
 ```{r}
 #| label: inspect-run
@@ -68,37 +67,11 @@ the top. In the summary, compare the requested and achieved dates.
 bt
 ```
 
-For the full report, type `summary(bt)`. You can expand it here.
-
-<details>
-<summary>Inspect the full summary</summary>
-
-```{r}
-#| label: full-report
-
-summary(bt)
-```
-
-</details>
-
 The run reached the end of the requested period. The 16 cash refusals
 are purchases that failed along the way. A run can finish with the
 portfolio holding fewer shares than the strategy wanted.
 
-Save the report to use it again. Assignment is silent. In a function
-or loop, print the saved report explicitly. This prints the same
-summary as above without reading the store again.
-
-```{r}
-#| label: keep-overview
-#| output: false
-
-overview <- summary(bt)
-print(overview)
-```
-
-If the dates look wrong, you can ask for completion evidence alone.
-It's also available as `overview$completion`.
+Check the requested and achieved dates side by side.
 
 ```{r}
 #| label: check-window
@@ -150,59 +123,16 @@ stayed at zero because the purchase failed.
 
 ### Where was the money?
 
-A sale could have freed up cash. Use diagnostics to see attempts
-across instruments. Join each to its portfolio balance by run ID and
-**decision time**. The reconciliation table uses `ts_utc` for that time.
+Start at the previous close, before the opening price was known.
+How much of the account was already invested?
 
 ```{r}
-#| label: price-and-cash
-
-trace_rows <- ledgr_results(bt, "diagnostics")
-cash <- ledgr_results(bt, "reconciliation")
-attempts <- trace_rows |>
-  filter(stage == "execution", decision_ts_utc == miss$ts_utc) |>
-  left_join(cash, by = c("run_id", "decision_ts_utc" = "ts_utc"))
-
-attempts |>
-  select(ID = instrument_id, Result = outcome, Open = price,
-         Before = cash_before, After = recorded_final_cash) |>
-  knitr::kable(digits = 2)
-```
-
-Neither purchase filled. Before and After show the portfolio's cash
-on either side of the **whole rebalance**. Both rows refer to the
-same money, so count it once. Open is the price per share.
-
-Now separate cash from the value of the investments at the previous
-close. Calculate the cost using the full opening price before rounding.
-
-```{r}
-#| label: funding
+#| label: composition
 
 curve <- ledgr_results(bt, "equity")
 account <- curve |>
   filter(run_id == miss$run_id, ts_utc == miss$ts_utc)
-purchase <- attempts |> filter(instrument_id == miss$instrument_id)
-needed <- (purchase$target_after_risk - purchase$position_before) * purchase$price
-shortfall <- needed - purchase$cash_before
-
-tibble(
-  When = c("14 Dec close", "14 Dec close", "15 Dec open",
-           "15 Dec open", "15 Dec open"),
-  Item = c("Portfolio equity", "Invested positions", "Available cash",
-           "Cost of ten shares", "Cash shortfall"),
-  USD = c(account$equity, account$positions_value, purchase$cash_before,
-          needed, shortfall)
-) |>
-  knitr::kable(digits = 2, format.args = list(big.mark = ",", nsmall = 2))
 ```
-
-**The account was $352.31 short.** Only $754.56 was available at
-the open and no sale freed up more cash. Subtracting the displayed
-amounts gives a cent less because both have been rounded.
-
-Why did the account look so well funded? Look at the previous
-close, before the next day's opening price was known.
 
 ```{r}
 #| label: cash-share
@@ -238,10 +168,85 @@ ggplot2::ggplot(allocation) +
   )
 ```
 
+### How much more cash did we need?
+
+A sale could have freed up cash. Use diagnostics to see attempts
+across instruments. Join each to its portfolio balance by run ID and
+**decision time**. The reconciliation table uses `ts_utc` for that time.
+
+```{r}
+#| label: price-and-cash
+
+trace_rows <- ledgr_results(bt, "diagnostics")
+cash <- ledgr_results(bt, "reconciliation")
+attempts <- trace_rows |>
+  filter(stage == "execution", decision_ts_utc == miss$ts_utc) |>
+  left_join(cash, by = c("run_id", "decision_ts_utc" = "ts_utc"))
+
+attempts |>
+  select(ID = instrument_id, Result = outcome, Open = price,
+         Before = cash_before, After = recorded_final_cash) |>
+  knitr::kable(digits = 2)
+```
+
+Neither purchase filled. Before and After show the portfolio's cash
+on either side of the **whole rebalance**. Both rows refer to the
+same money, so count it once. Open is the price per share.
+
+Calculate the cost using the full opening price before rounding.
+
+```{r}
+#| label: funding
+purchase <- attempts |> filter(instrument_id == miss$instrument_id)
+needed <- (purchase$target_after_risk - purchase$position_before) * purchase$price
+shortfall <- needed - purchase$cash_before
+
+tibble(
+  When = c("14 Dec close", "14 Dec close", "15 Dec open",
+           "15 Dec open", "15 Dec open"),
+  Item = c("Portfolio equity", "Invested positions", "Available cash",
+           "Cost of ten shares", "Cash shortfall"),
+  USD = c(account$equity, account$positions_value, purchase$cash_before,
+          needed, shortfall)
+) |>
+  knitr::kable(digits = 2, format.args = list(big.mark = ",", nsmall = 2))
+```
+
+**The account was $352.31 short.** Only $754.56 was available at
+the open and no sale freed up more cash. Subtracting the displayed
+amounts gives a cent less because both have been rounded.
+
 If that was your question, you can [close the run](#finish-here)
 and stop here.
 
 ## Check the accounts yourself
+
+### Keep the report for later
+
+For the full report, type `summary(bt)`. You can expand it here.
+
+<details>
+<summary>Inspect the full summary</summary>
+
+```{r}
+#| label: full-report
+
+summary(bt)
+```
+
+</details>
+
+Save the report to use it again. Assignment is silent. In a function
+or loop, print the saved report explicitly. This prints the same
+summary as above without reading the store again.
+
+```{r}
+#| label: keep-overview
+#| output: false
+
+overview <- summary(bt)
+print(overview)
+```
 
 An unfunded purchase leaves no fill. A purchase that went through gives you
 two records to compare. The fill gives the terms of the trade and

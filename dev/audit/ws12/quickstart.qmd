@@ -88,42 +88,66 @@ bt
 Look for `DONE` and **16 cash refusals**. The run reached the end of the
 requested period. Some purchases still cost more than the cash available.
 
-## Follow two decisions
+## Why didn't we buy?
 
-We've picked two dates from this run so you can compare a purchase
-that went through with one that failed. Ask about the day the strategy
-decided. Then use the attempt time to find the successful purchase
-in the fills table.
+These two dates let us compare a refusal with a successful purchase.
+Ask about the day the strategy decided. [Reading a Run](metrics-and-accounting.html)
+shows how to find the dates yourself.
 
 ```{r}
-#| label: follow-decisions
+#| label: missing
+
+miss <- ledgr_run_explain(bt, "DEMO_01", ledgr_utc("2021-12-14"))
+miss
+```
+
+On 14 December the strategy wanted ten shares. At the next open on
+15 December the account didn't have enough cash to buy them. The
+holding stayed at zero. The request expired. At the next decision
+the strategy sets a fresh target.
+
+## What does a successful purchase look like?
+
+```{r}
+#| label: bought
 
 buy <- ledgr_run_explain(bt, "DEMO_02", ledgr_utc("2018-01-26"))
-miss <- ledgr_run_explain(bt, "DEMO_01", ledgr_utc("2021-12-14"))
 buy
-miss
+```
 
-fills <- ledgr_results(bt, "fills")
-fills |>
+On Friday, 26 January the target was also ten. On Monday, 29 January
+the purchase went through and the holding reached ten.
+
+What price did we pay? Use the instrument and **execution time** from
+the explanation to look up the fill.
+
+```{r}
+#| label: purchase
+
+ledgr_results(bt, "fills") |>
   filter(instrument_id == buy$instrument_id, ts_utc == buy$execution_ts_utc) |>
-  select(side, qty, price) |>
-  as.data.frame()
+  transmute(side, qty, price = sprintf("%.2f", price))
+```
+
+The account bought ten shares at about $65.53 each. We formatted
+the price for display. Keep the original value for calculations.
+
+## Finish your session
+
+While you inspect a backtest, ledgr can keep a database connection
+open. Close the backtest first, then its snapshot.
+
+```{r}
+#| label: finish
 
 close(bt)
 close(snapshot)
 ```
 
-- On **26 January 2018**, the target for `DEMO_02` was ten shares.
-  The next bar was 29 January. The purchase filled all ten at about
-  $65.53 each, bringing the holding to ten.
-- On **14 December 2021**, the target for `DEMO_01` was also ten.
-  At the 15 December open the purchase failed. The record says
-  `no_fill` and gives the reason `insufficient_cash`. Zero shares
-  changed hands and the holding stayed at zero.
-
-The unfilled request expires. The strategy states a fresh target at
-the next decision. The last two calls close the run and its temporary
-snapshot after inspection.
+Closing releases resources. The run was already recorded when
+`ledgr_run()` returned. This example uses a temporary file.
+[Experiment Store](experiment-store.html) shows how to keep a file
+you can reopen and share.
 
 ::: {.ledgr-callout .ledgr-callout-note}
 **About the reported return**

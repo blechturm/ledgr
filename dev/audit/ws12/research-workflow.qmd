@@ -116,14 +116,24 @@ fills <- bind_rows(
   ledgr_results(first, "fills"),
   ledgr_results(second, "fills")
 )
-fills |> count(run_id, instrument_id)
-fills |> count(run_id)
-scores |>
-  as_tibble() |>
-  transmute(run_id, gain = sprintf("%.2f", final_equity - 10000))
+comparison <- function(id) {
+  activity <- fills |> filter(run_id == id)
+  result <- scores |> filter(run_id == id)
+  c(sum(activity$instrument_id == "DEMO_01"),
+    sum(activity$instrument_id == "DEMO_02"),
+    nrow(activity), result$n_trades,
+    sprintf("%+.2f", result$final_equity - 10000))
+}
+
+tibble(
+  Measure = c("DEMO_01 fills", "DEMO_02 fills", "Total fills",
+              "Closed trades", "Equity change (USD)"),
+  Original = comparison("plain"),
+  Stricter = comparison("margin")
+)
 ```
 
-Both rules made 12 trades measured by fills. For `DEMO_01`, the count
+Both rules produced 12 fills and closed five trades. For `DEMO_01`, the count
 rose from three to nine. For `DEMO_02`, it fell from nine to three.
 The threshold changed the mix. It didn't reduce total activity.
 
