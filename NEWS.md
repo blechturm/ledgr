@@ -34,6 +34,18 @@
   `ledgr_facts_resolve()` now cites all of them, and it gives a state's
   evidence IDs in byte order: a member's row comes first, then its list
   (`fact:..|set:..`; it was `set:..|fact:..`).
+- A run's decision record now names the instruments its strategy was shown,
+  and says so on every later read. Each stored decision header carries a
+  digest of the ordered member list handed to the strategy at that pulse.
+  Before a run commits, on every read of the diagnostics, an explanation or
+  the availability view, and when a run is recovered, ledgr compares the
+  members it resolves from the sealed facts with that digest and refuses a
+  difference with `ledgr_diagnostic_corrupt`, naming the run and the pulse.
+  Before, the record was rebuilt by the same query that checked it: a list
+  of the same size naming another instrument passed, and a session
+  collation could change a correct record on read. Stores written by
+  earlier builds have no digest and must be rebuilt; nothing is migrated or
+  inferred.
 
 ## DuckDB settings on shared connections
 

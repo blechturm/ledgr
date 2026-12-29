@@ -2133,7 +2133,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   `ledgr_diagnostic_codec_rule_version`. Physical diagnostic residuals,
   compact clean-fill pairs, certified pulse decision headers, exact position
   anchors, logical coverage and exact run summaries form the sole current
-  diagnostic representation under codec rule 3. Missing or inconsistent
+  diagnostic representation under codec rule 4. Missing or inconsistent
   evidence refuses; older representations have no compatibility reader. It
   stores no
   `walk_forward_folds.hydration_start_utc` column, and its sealed
@@ -2169,7 +2169,26 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   Clean holds may be represented by pulse decision headers and exact final
   book-net anchors; every unproved field or path remains physical residual
   evidence. Headers certify presence, axis extent, omitted-hold count and
-  sequence interval. Anchor keys cover all accepted position-affecting ledger
+  sequence interval. Each header also stores `member_digest`: the SHA-256
+  digest of the ordered member list handed to the strategy at that pulse,
+  taken before the callback (the configured vector on a fixed universe; the
+  empty list where no instrument is a member; held nonmembers are cells but
+  not in it). The digest is lower-case hex over `ledgr:membership-axis:1`, a
+  line feed and, per ID in order, the decimal length of its UTF-8 bytes, a
+  colon and those bytes. A sink that keeps no trace digests nothing. Every
+  reconstruction of the decision axis is compared with it: whole-trace
+  validation in its axis statement, each read that generates holds in that
+  same statement whatever its filters select, the availability views at
+  committed headers, and recovery. A difference refuses
+  `ledgr_diagnostic_corrupt` with the run and the pulse. The comparison proves
+  that a reconstruction names the list the producer handed over, in its
+  order, an equal-width substitute included. It assumes intact producer
+  evidence and correct capture and checking: an answer wrong in both
+  resolvers alike is the tie rule's and the authority witnesses' subject, and
+  a coordinated rewrite of evidence and facts is outside it. The validation
+  and read statements compare text keys by bytes and name their sort
+  directions; they do not follow the session's collation or sort settings.
+  Anchor keys cover all accepted position-affecting ledger
   boundaries, including openings, uniquely and without unexplained extras.
   Whole-trace production validation before fold commit and before diagnostic
   reads checks stored association/order, interval coverage, axis-conditioned
@@ -3866,7 +3885,14 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   rows, or changes run identity.
   Whole-trace validation, or its valid persisted-state proof, precedes every
   diagnostic result, including point/filtered reads; only the requested
-  dependency window is decoded.
+  dependency window is decoded. That proof does not stand for the decision
+  axis a read rebuilds: a read that generates holds compares, in its own
+  statement, the member list of every header in its time scope with the
+  header's [`member_digest`](#contract-persistence-fold-evidence), and a
+  point read its header's whole list, also when a stored row answers it. A
+  read whose filters select no row still refuses an unproved axis. The
+  availability views compare their own ordered members at each committed
+  header before any instrument filter; at other times they project as before.
   `feature_identity` and `detail` are native list-columns. Absent records
   give `NULL` and an explicitly empty detail gives `list()`. Keep the
   memory sink's restricted retention and original diagnostic sequences.
@@ -4087,6 +4113,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   including open sessions without observations. A permitted continuation
   adds only the next execution opportunity. Never derive pulses from
   surviving equity rows.
+- Validate the whole committed decision trace, each header's
+  [`member_digest`](#contract-persistence-fold-evidence) with it, before any
+  replay, repair or status publication, for `DONE` and `INCOMPLETE` alike.
+  Recovery reads the stored digests and never derives them.
 - Validate terminal evidence against the run calendar. An `INCOMPLETE`
   stop must agree in stage, reason and pulse, including before the first
   valuation. In that case verify the config and return the opening positions

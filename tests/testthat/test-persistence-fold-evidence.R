@@ -449,6 +449,143 @@ test_that("fixed and membership diagnostic decoders refuse damaged sequence, ord
   expect_no_error(ledgr:::ledgr_diagnostic_decode(weekly_con, "weekly-hold"))
 })
 
+# Cut 64 LDG-3458. A run's decision record was rebuilt by the query that
+# checked it: a member list of the same width naming another instrument passed
+# every count, and a session collation changed a correct record on read. Each
+# header now stores the digest of the member list the strategy was handed.
+test_that("each decision header stores the digest of the handed member list and every reconstruction is compared with it", {
+  # The accepted vectors, in R and in SQL.
+  lists <- list(character(), c("A", "BC"), c("AB", "C"), c("A:", "\u00e9"), c("\u00e9", "A:"))
+  pinned <- c("9a1efa23634224562d127a4111ca02381e43b950ce56cb56911cd045ee986bd2",
+    "109c7d7574bfde8577511c0b8701c5a6b7c381b01188b9c3393ba77a79f2ef07",
+    "b63aa0a8684d461e9453ba2d4e843d9aab18ec61b28fd58eec92708351e4f8db",
+    "6a95280c28d84fc8ea6584e915506e675ff8dcb9ba2814bd75eac196ab7e23ea",
+    "72a91a663a2e0596720883a658aacfbb32223946512b11f0659547096ba173da")
+  expect_identical(vapply(lists, ledgr:::ledgr_member_digest, ""), pinned)
+  expect_identical(ledgr:::ledgr_member_digest_empty, pinned[[1L]])
+  memory <- disposable_connection()
+  in_sql <- vapply(lists, function(ids) {
+    duckdb::duckdb_register(memory, "list_rows", data.frame(id = ids, ordinal = rev(seq_along(ids))), overwrite = TRUE)
+    DBI::dbGetQuery(memory, paste("SELECT", ledgr:::ledgr_member_digest_sql("id", "-ordinal"), "AS d FROM list_rows"))$d
+  }, "")
+  expect_identical(in_sql, pinned)
+
+  # Members: BBB and CCC on days one and two, CCC on day three, nobody after.
+  # AAA is held and never a member; `bbb` is never a member and never held.
+  ids <- c("AAA", "BBB", "CCC", "bbb")
+  snapshot <- availability_snapshot(stats::setNames(rep(list(rep(10, 5)), 4), ids),
+    families = list(availability_membership(list(c("BBB", "CCC"), "CCC", character()), days = c(1L, 3L, 4L))),
+    venue_id = "V", knowledge_time = NULL)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  con <- disposable_connection(snapshot$db_path)
+  experiment <- function(universe) ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    universe = universe, opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 1), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero())
+  dynamic <- ledgr::ledgr_run(experiment(ledgr::ledgr_universe_members("U")), run_id = "dynamic")
+  on.exit(close(dynamic), add = TRUE)
+  fixed <- ledgr::ledgr_run(experiment(c("CCC", "AAA", "bbb", "BBB")), run_id = "fixed")
+  on.exit(close(fixed), add = TRUE)
+  headers <- function(id) DBI::dbGetQuery(con,
+    "SELECT cells, member_digest FROM run_diagnostic_pulses WHERE run_id = ? ORDER BY ts_utc", params = list(id))
+  digest <- ledgr:::ledgr_member_digest
+  # A changing universe: the members in byte order; the held nonmember is a
+  # cell but not in the digest; a header with no member has the empty digest.
+  expect_identical(headers("dynamic"), data.frame(cells = c(3L, 3L, 2L, 1L, 1L),
+    member_digest = c(digest(c("BBB", "CCC")), digest(c("BBB", "CCC")), digest("CCC"), pinned[[1L]], pinned[[1L]])))
+  # A fixed universe: the configured vector in configured order, every pulse.
+  expect_identical(headers("fixed"), data.frame(cells = rep(4L, 5L),
+    member_digest = rep(digest(c("CCC", "AAA", "bbb", "BBB")), 5L)))
+
+  decode <- function(...) ledgr:::ledgr_diagnostic_decode(con, "dynamic", ...)
+  record <- decode()
+  first <- min(record$ts_utc)
+  expect_identical(record$instrument_id[record$stage == "decision" & record$ts_utc == first], c("BBB", "CCC", "AAA"))
+  reads <- list(function() decode(), function() decode(instrument_id = "CCC"),
+    # A filter that selects nothing still refuses an unproved axis.
+    function() decode(instrument_id = "ZZZ"),
+    function() decode(instrument_id = "CCC", explain_ts_utc = first),
+    function() ledgr::ledgr_results(dynamic, "availability"),
+    function() ledgr::ledgr_run_explain(dynamic, "CCC", first))
+  refused_at <- function(read, at) {
+    e <- expect_error(read(), "decision-axis evidence is corrupt for run `dynamic`", fixed = TRUE,
+      class = "ledgr_diagnostic_corrupt")
+    expect_identical(as.numeric(e$ts_utc), as.numeric(at))
+  }
+  days <- sort(unique(record$ts_utc))
+  # Another list of the same width in the sealed sets: every count, order and
+  # close of the old checks still agrees, and the record would name `bbb`.
+  swap <- "UPDATE snapshot_membership SET instrument_id = 'bbb' WHERE instrument_id = 'BBB'"
+  # The digest of another pulse's list on an interior header, and a member
+  # list planted on a header that had none.
+  interior <- sprintf("UPDATE run_diagnostic_pulses SET member_digest = '%s' WHERE run_id = 'dynamic' AND ts_utc = ?", digest("CCC"))
+  for (fault in list(list(swap, list(), days[[1L]]), list(interior, list(days[[2L]]), days[[2L]]),
+                     list(interior, list(days[[5L]]), days[[5L]]))) {
+    DBI::dbBegin(con)
+    expect_equal(DBI::dbExecute(con, fault[[1L]], params = fault[[2L]]), 1)
+    for (read in reads[1:3]) refused_at(read, fault[[3L]])
+    # A point read proves its own header: it refuses there and nowhere else.
+    refused_at(function() decode(instrument_id = "AAA", explain_ts_utc = fault[[3L]]), fault[[3L]])
+    DBI::dbRollback(con)
+  }
+  # The store refuses a malformed or missing digest outright.
+  for (value in c("'ABC'", sprintf("'%s'", toupper(pinned[[1L]])), "NULL")) {
+    expect_error(DBI::dbExecute(con, paste("UPDATE run_diagnostic_pulses SET member_digest =", value)), class = "duckdb_error")
+  }
+  # Committed, the substitution refuses every read surface, the R views among them.
+  DBI::dbExecute(con, swap)
+  for (read in reads) refused_at(read, days[[1L]])
+  DBI::dbExecute(con, "UPDATE snapshot_membership SET instrument_id = 'BBB' WHERE instrument_id = 'bbb'")
+  for (read in reads) expect_no_error(read())
+  expect_identical(decode(), record)
+
+  # The reconstruction does not follow the session's collation or sort
+  # settings: under all three changed it returns the same record. `bbb` and
+  # `BBB` are equal under the collation set here.
+  DBI::dbExecute(con, paste("SET SESSION default_collation = 'nocase';",
+    "SET SESSION default_order = 'DESC'; SET SESSION default_null_order = 'NULLS_FIRST'"))
+  expect_identical(decode(), record)
+  expect_identical(decode(instrument_id = "CCC"), record[record$instrument_id == "CCC", ])
+  expect_identical(ledgr:::ledgr_diagnostic_decode(con, "fixed", instrument_id = "bbb")$instrument_id, rep("bbb", 5L))
+  DBI::dbExecute(con, "RESET SESSION default_collation; RESET SESSION default_order; RESET SESSION default_null_order")
+
+  # A strategy handed another list of the same width than the sealed facts
+  # resolve: the run refuses before its fold commits, and keeps nothing.
+  handed <- ledgr:::ledgr_carrier_p2_input
+  testthat::with_mocked_bindings({
+    refused <- expect_error(ledgr::ledgr_run(experiment(ledgr::ledgr_universe_members("U")), run_id = "substituted"),
+      class = "ledgr_diagnostic_corrupt")
+  }, ledgr_carrier_p2_input = function(packet, context_ids) {
+    out <- handed(packet, context_ids)
+    out$members[out$members == "BBB"] <- "bbb"
+    out
+  }, .package = "ledgr")
+  expect_identical(as.numeric(refused$ts_utc), as.numeric(days[[1L]]))
+  expect_equal(nrow(headers("substituted")), 0)
+
+  # A candidate whose trace is discarded digests nothing.
+  testthat::with_mocked_bindings({
+    expect_no_error(ledgr::ledgr_sweep(experiment(ledgr::ledgr_universe_members("U")),
+      ledgr::ledgr_grid_named(one = list(strategy = list(unused = 1)))))
+  }, ledgr_member_digest = function(ids) stop("a discarded trace was digested"), .package = "ledgr")
+
+  # An interrupted publication is recovered from the committed fold with its
+  # digests as stored; a damaged digest refuses before any status write.
+  stored <- headers("dynamic")
+  DBI::dbExecute(con, "UPDATE runs SET status = 'FAILED' WHERE run_id = 'dynamic'")
+  DBI::dbExecute(con, "DELETE FROM equity_curve WHERE run_id = 'dynamic'")
+  DBI::dbExecute(con, "DELETE FROM run_telemetry WHERE run_id = 'dynamic'")
+  published <- function() c(DBI::dbGetQuery(con, "SELECT status FROM runs WHERE run_id = 'dynamic'")$status,
+    DBI::dbGetQuery(con, "SELECT count(*) AS n FROM equity_curve WHERE run_id = 'dynamic'")$n)
+  DBI::dbExecute(con, interior, params = list(days[[2L]]))
+  refused_at(function() ledgr::ledgr_state_reconstruct("dynamic", con), days[[2L]])
+  expect_identical(published(), c("FAILED", "0"))
+  DBI::dbExecute(con, sprintf("UPDATE run_diagnostic_pulses SET member_digest = '%s' WHERE run_id = 'dynamic' AND ts_utc = ?",
+    digest(c("BBB", "CCC"))), params = list(days[[2L]]))
+  expect_identical(ledgr::ledgr_state_reconstruct("dynamic", con)$equity_curve$equity, rep(110, 5L))
+  expect_identical(published(), c("DONE", "5"))
+  expect_identical(headers("dynamic"), stored)
+})
+
 test_that("transfer errors and interrupts roll back the attempt and a retry posts the opening once", {
   snapshot <- availability_snapshot(list(AAA = rep(10, 4)),
     venue_id = "V", knowledge_time = NULL)

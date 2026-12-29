@@ -1044,7 +1044,9 @@
 #' - `ledgr_snapshot_sessions_invalid` reports the snapshot sessions invalid
 #'   boundary.
 #' - `ledgr_diagnostic_corrupt` reports that the durable diagnostic trace is
-#'   not an exact, ordered logical record.
+#'   not an exact, ordered logical record. When the members resolved from the
+#'   sealed facts are not the list the strategy was handed, it carries
+#'   `run_id` and `ts_utc`, the first such decision pulse.
 #' - `ledgr_diagnostic_resource_exhausted` reports that exact diagnostic
 #'   validation or decoding exhausted the database engine's available memory.
 #' - `ledgr_strategy_ambient_rng_not_supported` reports the strategy ambient
