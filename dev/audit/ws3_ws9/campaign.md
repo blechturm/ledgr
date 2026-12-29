@@ -6,14 +6,15 @@ first version understated the process total (it said roughly 430; its own
 rows summed far higher) and put more than four hours into a three-hour
 sitting. Both are corrected below, with the sums shown.
 
-**Later on 2026-12-29:** the summary figures below are reconciled in
-[campaign_minimum.md, section 2](campaign_minimum.md#2-the-full-campaigns-arithmetic-reconciled),
-which also sets a minimum sufficient campaign beside this one at the
-maintainer's request. In short: 910 processes, not 862; sitting 1 is 241 to
-261 minutes, not 196; and the Cut 43 gate window on the Cut 64 candidate
-(70 minutes) and campaign C's clocked 30 minutes are missing from the
-total, which is 981 to 1,001 exclusive minutes with them. The rows below
-are unchanged and remain the reference proposal.
+**Later on 2026-12-29:** the maintainer replaced this campaign with a
+reduced one, priced in [campaign_minimum.md](campaign_minimum.md), whose
+[section 2](campaign_minimum.md#2-arithmetic-reconciled) also reconciles the
+summary figures below. In short: 910 processes, not 862; sitting 1 is 241
+to 261 minutes, not 196; and three items are missing from the total: the
+Cut 43 gate window on the Cut 64 candidate (70 minutes), campaign C's
+clocked 30 minutes and verified opening's calibration window (46 minutes).
+With them this campaign is 1,027 to 1,047 exclusive minutes. The rows below
+are unchanged and kept as the record of the full proposal.
 
 It launches nothing, registers no protocol and reserves no identifier. Cell
 names refer to the [measurement matrix](measurement_matrix.md); obligation
