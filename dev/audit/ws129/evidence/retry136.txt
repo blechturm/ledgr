@@ -1,0 +1,18 @@
+Mode create | R 4.6.1 | ledgr 0.3.0 | debug 1
+seeded choice | fold executions 1 | all three readers identical
+seeded sweep | fold executions 1 | all three readers identical
+seeded | schema 136 | walk-forward summary binding fe66030c9447c0d4c5f488e979bf6d7f9e0a1a59bbb50c25786b84d02ca62b5d
+unseeded choice | fold executions 1 | all three readers identical
+unseeded sweep | fold executions 1 | all three readers identical
+unseeded | schema 136 | walk-forward summary binding 1a40db1b321207839f1e75f8e00df12fe35535299148654000cbc3d7b4070727
+
+Mode retry | R 4.6.1 | ledgr 0.3.0 | debug 1
+seeded choice | fold executions 0 | all three readers identical
+seeded sweep | fold executions 0 | all three readers identical
+seeded | full audits, first timestamps, native rows, bindings and key identical; late evidence and changed audits refused
+seeded | schema 136 | walk-forward summary binding fe66030c9447c0d4c5f488e979bf6d7f9e0a1a59bbb50c25786b84d02ca62b5d
+unseeded choice | fold executions 0 | all three readers identical
+unseeded sweep | fold executions 0 | all three readers identical
+unseeded | full audits, first timestamps, native rows, bindings and key identical; late evidence and changed audits refused
+unseeded | schema 136 | walk-forward summary binding 1a40db1b321207839f1e75f8e00df12fe35535299148654000cbc3d7b4070727
+
