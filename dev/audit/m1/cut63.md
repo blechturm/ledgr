@@ -31,9 +31,12 @@ returned identical candidates and equal promotion audits. This cash
 benchmark has undefined Sharpe. The key ran once per review. Moving that
 same ID to the original grid retained the reproduction key but changed
 position to 1 and retry raised `ledgr_selection_conflict`. Repeating with
-`tibble::as_tibble(sw)` as a third input gave the same results without
-sweep metadata. A singleton with no finite Sharpe accepts implicit first
-on the ordinary table. Preserve that default there alone.
+`tibble::new_tibble(lapply(sw, identity), nrow = nrow(sw))` in the input
+list gave the same results with NULL candidate sweep_meta. Check that the
+detached ranking has only names, row.names and class attributes.
+`as_tibble(sw)` alone retained sweep attributes here. A singleton with
+no finite Sharpe accepts implicit first on the ordinary table. Preserve
+that default there alone. See [independent review](cut63-review.md).
 
 ## LDG-3447 · explicit choice
 
@@ -41,14 +44,19 @@ on the ordinary table. Preserve that default there alone.
   explicit positive whole in-bounds scalar position in the full ranking
   or a single exact nonempty ID matching once, even for one row. Reject
   omission, malformed or ambiguous selectors, empty rankings, unused
-  arguments including allow_failed, and issue-only IDs. Use classed
+  arguments including allow_failed, and issue-only IDs. Check scalar shape
+  and bounds before coercion
+  (matrix(2) and 1e15 must give classed refusals without warnings). Use classed
   argument, missing-choice and invalid-evidence refusals consistent with
   [ordinary extraction](../../../R/sweep.R#L524-L597). A warned DONE member
   in both tables stays selectable. Never pick from top or issues.
 - Check exact unique components, native shapes, positive preview limit,
   rank text, consecutive integer ranks and coherent counts. Reconcile
   attempted, DONE, failed and incomplete with ranking and issue populations.
-  Count warned DONE once. Preserve frozen and assumed disclosures. Counts
+  Count each warned DONE row once, including joined repeats. With grid
+  rows 1, 1, 2 and a warning on row 1, retain all three positions. A
+  repeated ID refuses by ID, while explicit position remains valid.
+  Preserve frozen and assumed disclosures. Counts
   and settings cannot authorize a choice. Validate all ranked members
   under [Q1](../../../R/promotion-members.R#L17-L40) and require every one
   eligible DONE, including hidden alternatives. Ordinary ordered views may
