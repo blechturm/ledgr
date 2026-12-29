@@ -2,7 +2,7 @@
 # does on a store whose DuckDB instance carries a setting another connection
 # made. Disposable stores, serial, seconds.
 #
-# Usage: Rscript dev/audit/ws133/defect_repro.R <installed ledgr library | ledgr checkout>
+# Usage: Rscript dev/audit/ws133/defect_repro.R <installed ledgr library | ledgr checkout> [--duckdb-lib=<library>]
 #
 # For each setting, alone and combined, a peer connection opens an empty
 # store file and sets it for the instance. Then:
@@ -13,7 +13,16 @@
 #   3. ledgr_validate_schema() is called on the connection ledgr_db_init()
 #      returned, which follows the instance's settings.
 
-where <- commandArgs(trailingOnly = TRUE)[[1L]]
+# An optional `--duckdb-lib=<library>` puts another DuckDB version first on
+# the library path before anything loads duckdb.
+dir.create("E:/ledgr-tmp/ws133", recursive = TRUE, showWarnings = FALSE)
+Sys.setenv(TMPDIR = "E:/ledgr-tmp/ws133", TMP = "E:/ledgr-tmp/ws133", TEMP = "E:/ledgr-tmp/ws133",
+  LEDGR_INTERNAL_DEBUG = "1")
+args <- commandArgs(trailingOnly = TRUE)
+duckdb_lib <- sub("^--duckdb-lib=", "", grep("^--duckdb-lib=", args, value = TRUE))
+args <- args[!grepl("^--duckdb-lib=", args)]
+if (length(duckdb_lib)) .libPaths(c(duckdb_lib[[1L]], .libPaths()))
+where <- args[[1L]]
 if (file.exists(file.path(where, "DESCRIPTION"))) {
   suppressMessages(pkgload::load_all(where, quiet = TRUE))
   cat("ledgr loaded from the checkout", normalizePath(where, winslash = "/"), "\n")

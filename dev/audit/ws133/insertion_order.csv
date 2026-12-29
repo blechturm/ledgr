@@ -1,0 +1,5 @@
+"duckdb","stage","filler_rows","elapsed_s","observed"
+"2.0.1","sensitivity",250000,0.41,"row_groups 3 rows 250003 out_of_order TRUE"
+"2.0.1","cost_estimate",250000,0.43,"projected_total_s 23.38 memory: DuckDB 768MB plus estimated R/driver <1GB; no worker processes"
+"2.0.1","default",250000,4.41,"cold/recovery/staged-worker consumers returned"
+"2.0.1","witness",250000,4.67,"EXACT cold equity, recovered state, complete staged-worker substrate and root; same store, peer setting false, threads 2"

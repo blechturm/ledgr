@@ -3,7 +3,7 @@
 Role: task handoff from the WS3/WS9 agent, who owns Cut 70 and accepts or
 rejects what you return. Not a review brief. 2026-12-29.
 
-You work in the checkout `C:/Users/maxth/ledgr-wt/ws133-shared-settings`
+You work in the checkout `<home>/ledgr-wt/ws133-shared-settings`
 (branch `fix/ws133-shared-settings`, commit `54222a8c` plus uncommitted
 files under `dev/audit/ws133/`). ledgr is an R package for deterministic
 backtesting on DuckDB.
@@ -13,9 +13,9 @@ backtesting on DuckDB.
 1. `AGENTS.md` and `tests/README.md` in this checkout.
 2. `dev/audit/ws133/handoff.md`: what LDG-3459 part 1 built and what is owed.
 3. The approved proposal, revision 3, sections 1 to 6:
-   `C:/Users/maxth/ledgr-wt/ws3-ws9/dev/audit/ws3_ws9/correctness_b_proposal.md`.
+   `<home>/ledgr-wt/ws3-ws9/dev/audit/ws3_ws9/correctness_b_proposal.md`.
 4. The statement inventory it refers to:
-   `C:/Users/maxth/ledgr-wt/ws3-ws9/dev/audit/ws3_ws9/correctness_b_inventory.md`.
+   `<home>/ledgr-wt/ws3-ws9/dev/audit/ws3_ws9/correctness_b_inventory.md`.
 5. The code: `R/store-gate.R` (pin, check, gate), `R/public-api.R`
    (`ledgr_db_init()`), `R/snapshots-seal.R`, `R/snapshots-list.R`,
    `R/snapshots-info.R`, `R/db-schema-validate.R`, and the new cases in
@@ -79,7 +79,7 @@ cross-snapshot marks, reversed order) and four arms.
 ### T3. DuckDB 2.0.0
 
 Repeat on DuckDB 2.0.0, with the library
-`C:/Users/maxth/ledgr-wt/ws3-ws9-env/lib-duckdb-2.0.0` put first on
+`<home>/ledgr-wt/ws3-ws9-env/lib-duckdb-2.0.0` put first on
 `.libPaths()` inside the script before anything loads `duckdb` (no
 environment-variable prefix on the command): the connections topic file,
 `defect_repro.R`, and `controls.R`. Each output must print the `duckdb`
@@ -98,7 +98,7 @@ say so in the output).
 - Statements: confirm by counting that the store gate still issues one
   statement (count calls that reach DuckDB during
   `ledgr:::ledgr_store_assert_current()` on this checkout and on the
-  installed integration build `C:/Users/maxth/ledgr-wt/ws3-ws9-env/lib-b5f06b03`),
+  installed integration build `<home>/ledgr-wt/ws3-ws9-env/lib-b5f06b03`),
   and that an open issues three more than before.
 - End to end: a short-book workload (many short runs in one process, which
   opens the store often), pin on against off, the difference in total time.
@@ -145,7 +145,7 @@ booking.
 - **Git.** No commit, no push, no branch or worktree change, no `git clean`,
   no `git reset`. Loading the package may modify `R/cpp11.R` and
   `src/cpp11.cpp`; leave them, the owner reverts them. Other checkouts
-  under `C:/Users/maxth/ledgr-wt/` are read-only for you.
+  under `<home>/ledgr-wt/` are read-only for you.
 - **Text.** UTF-8 or ASCII. No machine user names or home paths in files you
   write under `dev/audit/`; `E:/ledgr-tmp` and the library paths above are
   fine in scripts.

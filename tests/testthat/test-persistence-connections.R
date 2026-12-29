@@ -1,5 +1,7 @@
 # contracts.md#contract-persistence-connections
 # contracts.md#contract-persistence-durability (fresh metadata visibility)
+# contracts.md#contract-result-reconstruction (connection settings controls)
+# contracts.md#contract-persistence-telemetry-and-recovery (publication scope)
 # Independent reference: one share at 10, cash 100, zero fees.
 
 # The compression methods DuckDB reports as disabled, as sorted lower-case tokens.
@@ -312,4 +314,129 @@ test_that("closing a borrower releases no resource owned by a held store", {
   expect_true(DBI::dbIsValid(con))
   release()
   expect_false(DBI::dbIsValid(con))
+})
+
+# Cut 70 LDG-3460: nocase merged case-distinct run identities in reads and
+# publication SQL, including the telemetry conflict target. Independent
+# arithmetic: buy one A at 11 from 100; buy two A at 11 from 200.
+test_that("session pins preserve case-distinct identities and recovery writes only the selected book", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(A = c(10, 11, 12))),
+    db_path = tempfile(fileext = ".duckdb"), snapshot_id = "identity")
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  first <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(A = 1),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  second <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(A = 2),
+    opening = ledgr::ledgr_opening(cash = 200), cost_model = ledgr::ledgr_cost_zero())
+  ids <- c("Alpha", "alpha", "\u00c9", "\u00e9")
+  for (i in seq_along(ids)) {
+    bt <- ledgr::ledgr_run(if (i == 1L) first else second, run_id = ids[[i]])
+    close(bt)
+  }
+  peer <- disposable_connection(snapshot$db_path)
+  sentinels <- function() lapply(c("runs", "equity_curve", "ledger_events", "run_telemetry"), function(table) {
+    DBI::dbGetQuery(peer, paste0("SELECT * FROM ", table,
+      " WHERE encode(run_id) <> encode('Alpha') ORDER BY encode(run_id) ASC",
+      if (table == "ledger_events") ", event_seq ASC" else if (table == "equity_curve") ", ts_utc ASC" else ""))
+  })
+  before <- sentinels()
+  # A committed fold whose publication must be reconstructed, with the other
+  # books retained as witnesses for DELETE, UPDATE and ON CONFLICT scope.
+  DBI::dbExecute(peer, "UPDATE runs SET status = 'FAILED' WHERE encode(run_id) = encode('Alpha')")
+  DBI::dbExecute(peer, "DELETE FROM equity_curve WHERE encode(run_id) = encode('Alpha')")
+  DBI::dbExecute(peer, "DELETE FROM run_telemetry WHERE encode(run_id) = encode('Alpha')")
+  DBI::dbExecute(peer, "SET GLOBAL default_collation = 'nocase'")
+  expect_error(ledgr::ledgr_state_reconstruct("Alpha", peer), class = "ledgr_duckdb_setting_unsupported")
+  recovered <- ledgr::ledgr_run(first, run_id = "Alpha")
+  on.exit(close(recovered), add = TRUE)
+  eq <- ledgr::ledgr_results(recovered, "equity")
+  expect_identical(eq$ts_utc, as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:2)
+  expect_identical(eq$cash, c(100, 89, 89))
+  expect_identical(eq$positions_value, c(0, 11, 12))
+  expect_identical(eq$equity, c(100, 100, 101))
+  expect_identical(sentinels(), before)
+  opened <- ledgr:::ledgr_store_open(snapshot$db_path)
+  on.exit(ledgr:::ledgr_run_store_close(opened), add = TRUE)
+  state <- ledgr::ledgr_state_reconstruct("Alpha", opened$con)
+  expect_identical(state$positions$instrument_id, "A")
+  expect_identical(state$positions$qty, 1)
+  ledger <- DBI::dbGetQuery(opened$con, "SELECT run_id, instrument_id, qty, price, cash_delta, position_delta FROM ledger_events WHERE run_id = 'Alpha' AND event_type = 'FILL' ORDER BY event_seq")
+  expect_identical(ledger, data.frame(run_id = "Alpha", instrument_id = "A", qty = 1,
+    price = 11, cash_delta = -11, position_delta = 1))
+  expect_identical(DBI::dbGetQuery(opened$con, "SELECT run_id FROM runs ORDER BY encode(run_id) ASC")$run_id, ids)
+  expect_identical(DBI::dbGetQuery(opened$con, "SELECT status, decision_pulse_count, scheduled_skip_count FROM run_telemetry WHERE run_id = 'Alpha'"),
+    data.frame(status = "DONE", decision_pulse_count = 3L, scheduled_skip_count = 0L))
+})
+
+# Cut 70 LDG-3460: a collation-equal sibling snapshot supplied closes to the
+# availability mark read. Literal marks 10,11,12 must win over 40,41,42.
+test_that("session pins keep reconstruction marks within the exact snapshot identity", {
+  path <- tempfile(fileext = ".duckdb")
+  facts <- ledgr::ledgr_facts(availability_sessions(3L))
+  bars <- constant_bars(list(A = c(10, 11, 12)))
+  bars$ts_utc <- bars$ts_utc + 16 * 3600
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars, facts = facts, db_path = path, snapshot_id = "Book")
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  sibling <- ledgr::ledgr_snapshot_from_df(transform(bars, open = open + 30, high = high + 30,
+    low = low + 30, close = close + 30), facts = facts, db_path = path, snapshot_id = "book")
+  on.exit(ledgr::ledgr_snapshot_close(sibling), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(A = 1),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "marks")
+  on.exit(close(bt), add = TRUE)
+  peer <- disposable_connection(path)
+  ledger <- DBI::dbGetQuery(peer, "SELECT * FROM ledger_events ORDER BY event_seq ASC")
+  roots <- DBI::dbGetQuery(peer, "SELECT snapshot_id, snapshot_hash FROM snapshots ORDER BY encode(snapshot_id) ASC")
+  DBI::dbExecute(peer, "SET GLOBAL default_collation = 'nocase'")
+  expect_error(ledgr::ledgr_state_reconstruct("marks", peer), class = "ledgr_duckdb_setting_unsupported")
+  opened <- ledgr:::ledgr_store_open(path)
+  on.exit(ledgr:::ledgr_run_store_close(opened), add = TRUE)
+  state <- ledgr::ledgr_state_reconstruct("marks", opened$con)
+  expect_identical(state$equity_curve$ts_utc, c("2020-01-01T16:00:00Z", "2020-01-02T16:00:00Z", "2020-01-03T16:00:00Z"))
+  expect_identical(state$equity_curve$cash, c(100, 89, 89))
+  expect_identical(state$equity_curve$positions_value, c(0, 11, 12))
+  expect_identical(state$equity_curve$equity, c(100, 100, 101))
+  expect_identical(state$positions$qty, 1)
+  expect_identical(DBI::dbGetQuery(peer, "SELECT * FROM ledger_events ORDER BY event_seq ASC"), ledger)
+  expect_identical(DBI::dbGetQuery(peer, "SELECT snapshot_id, snapshot_hash FROM snapshots ORDER BY encode(snapshot_id) ASC"), roots)
+  expect_identical(roots$snapshot_id, c("Book", "book"))
+  expect_false(identical(roots$snapshot_hash[[1L]], roots$snapshot_hash[[2L]]))
+})
+
+# Cut 70 LDG-3460: implicit ORDER BY directions reversed list order, pulse
+# chronology and replay. Independent expected axis is three consecutive days.
+test_that("session pins preserve ascending pulse and ledger axes and a lazy setting change refuses the list", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(A = c(10, 11, 12))),
+    db_path = tempfile(fileext = ".duckdb"), snapshot_id = "b")
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  peer <- disposable_connection(snapshot$db_path)
+  ledgr::ledgr_snapshot_create(peer, "a")
+  DBI::dbExecute(peer, "UPDATE snapshots SET created_at_utc = TIMESTAMP '2000-01-01'")
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    c(A = if (ctx$ts_utc < "2020-01-02T00:00:00Z") 1 else 2)
+  },
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "chronology")
+  on.exit(close(bt), add = TRUE)
+  ledger <- DBI::dbGetQuery(peer, "SELECT * FROM ledger_events ORDER BY event_seq ASC")
+  DBI::dbExecute(peer, "SET GLOBAL default_order = 'DESC'")
+  expect_identical(ledgr::ledgr_snapshot_list(snapshot$db_path)$snapshot_id, c("a", "b"))
+  expect_error(ledgr::ledgr_state_reconstruct("chronology", peer), class = "ledgr_duckdb_setting_unsupported")
+  opened <- ledgr:::ledgr_store_open(snapshot$db_path)
+  on.exit(ledgr:::ledgr_run_store_close(opened), add = TRUE)
+  state <- ledgr::ledgr_state_reconstruct("chronology", opened$con)
+  expect_identical(state$equity_curve$ts_utc, c("2020-01-01T00:00:00Z", "2020-01-02T00:00:00Z", "2020-01-03T00:00:00Z"))
+  expect_identical(state$equity_curve$cash, c(100, 89, 77))
+  expect_identical(state$equity_curve$equity, c(100, 100, 101))
+  expect_identical(state$positions$qty, 2)
+  expect_identical(ledger$event_seq, 1:2)
+  expect_identical(ledger$price, c(11, 12))
+  expect_identical(ledger$cash_delta, c(-11, -12))
+  expect_identical(DBI::dbGetQuery(peer, "SELECT * FROM ledger_events ORDER BY event_seq ASC"), ledger)
+  DBI::dbExecute(peer, "RESET GLOBAL default_order")
+  leaving <- function() {
+    DBI::dbExecute(peer, "SET GLOBAL default_order = 'DESC'")
+    NULL
+  }
+  expect_error(ledgr::ledgr_snapshot_list(peer, status = leaving()), class = "ledgr_duckdb_setting_unsupported")
+  DBI::dbExecute(peer, "RESET GLOBAL default_order")
 })

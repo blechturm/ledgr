@@ -33,10 +33,10 @@ values in the statement it already issued.
 
 ## As built
 
-- **Pin.** Three `SET SESSION` statements per open, on every connection
-  `ledgr_store_open()` opens, before the store-existence probe and the first
-  format read. That is three more statements per open; the per-open cost is
-  owed (below).
+- **Pin.** Three `SET SESSION` statements, sent to the driver in one call,
+  on every connection `ledgr_store_open()` opens, before the store-existence
+  probe and the first format read. Part 2 below has the measured cost and
+  why it is one call.
 - **Check.** Accepted values: `ASC` or `ASCENDING`, case-insensitively;
   `NULLS_LAST` only; the empty collation. The first refused setting, in the
   order order, null order, collation, is reported with its value.
@@ -142,9 +142,10 @@ standing check). Every removal makes at least one expectation fail:
 
 ## Footprint
 
-Six runtime files: 119 lines added, 5 removed, net 114. The estimate was 50
-to 70 in seven files. About 35 of the lines are comments and the refusal's
-message in `R/store-gate.R`. The recovery hunk will add about 2.
+Six runtime files: 123 lines added, 5 removed, net 118 (after part 2's
+one-call pin). The estimate was 50 to 70 in seven files. About 38 of the
+lines are comments and the refusal's message in `R/store-gate.R`. The
+recovery hunk will add about 2.
 
 ## Owed
 
@@ -171,3 +172,100 @@ message in `R/store-gate.R`. The recovery hunk will add about 2.
 - The Roaring statement: unchanged.
 - The two findings routed elsewhere by the maintainer (section 9 of the
   proposal).
+
+## Part 2: LDG-3460 and the owed evidence
+
+Execution and evidence work was handed to Codex on the coordinator's
+instruction, under my ownership ([task](codex_task.md),
+[its report as received](codex_report.md)). I reviewed everything it
+returned, reran it, and changed what is listed under "My corrections". The
+close review is independent of both of us.
+
+### What exists now
+
+| Item | File | Result |
+| --- | --- | --- |
+| Statement inventory with one disposition per statement (LDG-3460) | [inventory.md](inventory.md) | 106 statements on the six entries and on init, and the init DDL. I accept the dispositions as proposed. **Four rows are OPEN**, all recovery writes: the two equity deletes, the terminal status update and the telemetry upsert. Their entry checks exist; the check before the recovery commit does not until the recovery hunk lands. They close with it |
+| Three standing control tests (LDG-3460) | `tests/testthat/test-persistence-connections.R` | Case-distinct run identities (`Alpha`, `alpha`, and two non-ASCII IDs) with surviving other-book rows for the status update, the equity delete and the telemetry upsert; marks of a snapshot whose ID differs only in case; ascending pulse and ledger axes under a descending default. Exact cash, equity, positions and ledger from hand arithmetic |
+| The arms that remove a protection | [controls.R](controls.R), [2.0.1](controls_2.0.1.csv), [2.0.0](controls_2.0.0.csv) | For each of the three controls: with the pin, the exact reference; pin removed, the gate refuses with the settings class; pin and gate check removed, **the defect returns** (both books' rows read and written; the sibling snapshot's marks 40, 41, 42; a reversed axis and replay); a change between two statements without the pin, the defect returns; a supplied connection, refused with the gate and wrong without it. A lazy argument that leaves a setting changed: the list's return check refuses, and without it the reversed list is returned |
+| DuckDB 2.0.0 | the same scripts with `--duckdb-lib=` | The connections topic passes on both versions (13 tests). The 27 control observations are equal on both. The defect reproduction gives the same outcomes on both |
+| Per-open cost | [open_cost.R](open_cost.R) and its CSVs | Below |
+| Insertion order | [insertion_order.R](insertion_order.R), [record](insertion_order.csv) | Sensitivity control first: with a peer's `preserve_insertion_order = false` and two threads, an unordered filtered scan of `snapshot_bars` came back out of insertion order at 250,003 rows in three row groups. On that store and setting, the cold run, the recovered state, the pulse axis, the snapshot root and the staged-worker substrate equal the default-setting results |
+
+### Limits, as Codex states them and I confirm
+
+- **Two arms are unreachable today** for the identity and marks controls: a
+  lazy argument on reconstruction. Its arguments are forced before the gate,
+  and the check before the recovery commit does not exist yet. They become
+  reachable with the recovery hunk.
+- **Where the defects show.** With the gate removed, the public
+  `ledgr_state_reconstruct()` does not return wrong economics for these
+  fixtures; it stops with other refusals (`ledgr_invalid_args`,
+  `ledgr_run_snapshot_mismatch`, `ledgr_invalid_accounting_event`). The
+  defects return in the statements' producers, which the controls call
+  after the real gate, with every write rolled back. That is what the
+  controls show, and it is labelled so in the record.
+- **Workers.** The insertion-order witness calls the worker stage and take
+  consumers in one process. No worker process was started; workers read the
+  parent's staged substrate, not the store.
+- **The three private in-memory connections.** Initialising a store and
+  building a snapshot under a peer's settings exercise the schema reference
+  and the admission connection. The CSV reader has no witness yet.
+
+### Per-open cost
+
+Preparation only: Balanced plan, shared machine while two qualification
+runs were active. Not a timing gate.
+
+| Measure | Result |
+| --- | --- |
+| Calls into the driver during the store gate | 1, on this branch and on the integration build `b5f06b03`: unchanged |
+| Calls into the driver per open and close | 5 with the pin, 4 without, 4 on integration: one more call, carrying three statements |
+| The pin alone, 2,000 repetitions, DuckDB 2.0.1 and 2.0.0 | One call with three statements: 1.0 to 1.4 ms. Three calls: 2.2 to 2.6 ms. Same effect on the session, the peer untouched |
+| Per open, 300 alternating pairs, pin against a no-op | Median paired difference 1.5 ms on a normal open and 2.1 ms on a joined one, on opens of 44 to 49 ms and 33 to 35 ms |
+| Per short durable book (three pulses), 40 alternating pairs | Median paired difference 14 ms on books of about 0.83 s: about 2% |
+
+So the pin costs one to two milliseconds per open, and about 2% on a very
+short durable book, which opens the store several times. That belongs to
+the short-book question the release campaign measures against v0.2.2; it is
+recorded here and not gated.
+
+### My corrections to what Codex returned
+
+- **One call for the pin.** Codex's first measurement used a clock with a
+  10 ms step and showed no difference. With a fine clock the three separate
+  calls cost 2.2 to 2.9 ms per open. I changed `ledgr_store_settings_pin()`
+  to send the three statements in one call, and the release likewise. The
+  statements, their order and their effect are the same; the cost is about
+  halved. Topic tests and all 27 controls were rerun after the change.
+- **No home-directory path in the scripts.** The DuckDB 2.0.0 library is now
+  the `--duckdb-lib=` argument.
+- **The scripts find the checkout from their own location**, so they run from
+  any working directory.
+- **A fine clock, paired differences and 40 books** in the cost script.
+
+Commands, each one fresh R process, from any directory:
+
+```
+Rscript dev/audit/ws133/topic.R . 2.0.1 persistence-connections
+Rscript dev/audit/ws133/topic.R . 2.0.0 persistence-connections --duckdb-lib=<DuckDB 2.0.0 library>
+Rscript dev/audit/ws133/controls.R . 2.0.1
+Rscript dev/audit/ws133/controls.R . 2.0.0 --duckdb-lib=<DuckDB 2.0.0 library>
+Rscript dev/audit/ws133/defect_repro.R <checkout or library> [--duckdb-lib=<library>]
+Rscript dev/audit/ws133/open_cost.R . 2.0.1
+Rscript dev/audit/ws133/insertion_order.R . 2.0.1
+```
+
+### Verified after part 2
+
+Seven store, snapshot and recovery topic files, loaded from the worktree
+with debug on, DuckDB 2.0.1: 62 tests, 1,203 expectations, none fail.
+
+### Still owed
+
+- The recovery hunk in `ledgr_recover_run()` after WS123 is integrated,
+  with its witness; then the four OPEN inventory rows and the two
+  unreachable control arms close.
+- A witness for the CSV reader's private connection.
+- The whole suite with debug on, the debug comparison and the package
+  checks, through the machine queue.
