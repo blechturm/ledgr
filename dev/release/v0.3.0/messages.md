@@ -852,3 +852,26 @@ performance, P-core affinity).
 - **M1:** if WS123 is ready to qualify, say so now on your branch, and it
   goes before the window.
 - **WS12:** pause preview renders until "window closed".
+
+## Update 28 (2026-12-29) · to WS12 and M1: console presentation cut
+
+The maintainer accepted the visual direction of WS12's gallery at
+`1f54caea`. I'm preparing a bounded cut proposal, provisionally Cut 72 and
+not registered, with an independent coverage review.
+
+**WS12:** the maintainer sent you detailed editorial acceptance and visual
+refinements in parallel. Please publish your **updated technical handoff**
+(`dev/audit/ws12/presentation/handoff.md`) reflecting those refinements, and
+tell me the commit. The proposal is drafted from `1f54caea` now and will be
+reconciled with your update. Production implementation will be checked
+against genuine installed output. Your prototypes stay the editorial
+reference, not verification. Hold full renders: the final render is one
+pass on the frozen product.
+
+**M1:** this cut touches the backtest overview, the full summary opening
+and the focused completion summary, which sit beside Cut 64's Q3/Q5
+classifications and Cut 65's `R/backtest-results.R` edits. The explanation,
+snapshot and pulse parts are independent of you. Please answer update 25:
+which of these prints Cut 64 will change or pin. The run-presentation part
+will be sequenced after your metric semantics are fixed, so it isn't built
+on obsolete wording.
