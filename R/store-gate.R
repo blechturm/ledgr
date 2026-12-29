@@ -181,7 +181,8 @@ ledgr_store_settings_refuse <- function(found, parent = NULL) {
         "ledgr reads and writes a store only under `default_order = 'ASC'`,",
         "`default_null_order = 'NULLS_LAST'` and an empty `default_collation`,",
         "because other values change sort order and text comparison.",
-        "Reset the setting, or pass ledgr the store's path so that it opens its own connection."
+        "Set the three for this connection with `SET SESSION`, or reset the setting.",
+        "`ledgr_snapshot_list()` also accepts the store's path."
       ),
       ledgr_store_settings[[bad]], value[[bad]]
     ),

@@ -11,7 +11,8 @@ note <- function(stage, n, seconds, value) {
   evidence[[length(evidence) + 1L]] <<- data.frame(duckdb = as.character(utils::packageVersion("duckdb")),
     stage, filler_rows = n, elapsed_s = seconds, observed = value)
   cat(stage, n, seconds, value, "\n")
-  utils::write.csv(do.call(rbind, evidence), "dev/audit/ws133/insertion_order.csv", row.names = FALSE)
+  utils::write.csv(do.call(rbind, evidence), sprintf("dev/audit/ws133/insertion_order_%s.csv",
+    as.character(utils::packageVersion("duckdb"))), row.names = FALSE)
 }
 run <- function() {
   path <- scratch()
@@ -24,40 +25,33 @@ run <- function() {
   DBI::dbAppendTable(peer, "snapshot_instruments", data.frame(snapshot_id = "large",
     instrument_id = c("A", "F"), symbol = c("A", "F"), currency = "USD",
     asset_class = "equity", multiplier = 1, tick_size = 0.01, source_text = NA_character_))
-  DBI::dbAppendTable(peer, "snapshot_bars", cbind(snapshot_id = "large", bars3()))
-  # Insertion order is independently tracked by rowid (never ORDER BY in the
-  # sensitivity SELECT). Query returns enough rows to expose parallel scans.
-  scan <- function() DBI::dbGetQuery(peer, paste("SELECT rowid AS insertion_ordinal FROM snapshot_bars",
-    "WHERE snapshot_id = 'large' AND close > 0"))$insertion_ordinal
-  previous <- 0L
-  sensitive <- FALSE
-  for (n in c(250000L, 500000L, 1000000L, 2000000L)) {
-    t <- proc.time()[["elapsed"]]
+  previous <- 250000L
+  a <- cbind(snapshot_id = "large", bars3())
+  DBI::dbAppendTable(peer, "snapshot_bars", a[1L, ])
+  for (part in 1:2) {
     DBI::dbExecute(peer, sprintf(paste("INSERT INTO snapshot_bars",
       "SELECT 'large', 'F', TIMESTAMP '2020-01-01' + i * INTERVAL '1 second',",
-      "20.0,20.0,20.0,20.0,1000.0 FROM range(%d,%d) t(i)"), previous, n))
-    previous <- n
-    # More than one row group is required even if DuckDB's row-group default
-    # changes. Inspect physical storage rather than assume a row-group size.
-    storage <- DBI::dbGetQuery(peer, "PRAGMA storage_info('snapshot_bars')")
-    groups <- length(unique(storage$row_group_id))
-    for (j in 1:3) {
-      ord <- scan()
-      sensitive <- groups > 1L && is.unsorted(ord, strictly = TRUE)
-      note("sensitivity", n, proc.time()[["elapsed"]] - t,
-        paste("row_groups", groups, "rows", length(ord), "out_of_order", sensitive))
-      if (sensitive) break
-    }
-    if (sensitive) break
-    if (proc.time()[["elapsed"]] - started > 35) {
-      note("booking", n, 0, "Sensitivity absent; larger same-store experiment needs a booked run; no witness claimed")
-      return(invisible(NULL))
-    }
+      "20.0,20.0,20.0,20.0,1000.0 FROM range(%d,%d) t(i)"),
+      (part - 1L) * previous / 2L, part * previous / 2L))
+    DBI::dbAppendTable(peer, "snapshot_bars", a[part + 1L, ])
   }
-  if (!sensitive) {
-    note("booking", previous, 0, "No out-of-order scan through 2 million rows; witness does not count")
-    return(invisible(NULL))
+  # A's bars now span row groups. Track their insertion order by rowid in
+  # the consumer-shaped sensitivity SELECT, which deliberately has no sort.
+  scan <- function() DBI::dbGetQuery(peer, paste("SELECT rowid AS insertion_ordinal FROM snapshot_bars",
+    "WHERE snapshot_id = 'large' AND instrument_id IN ('A')"))$insertion_ordinal
+  t <- proc.time()[["elapsed"]]
+  storage <- DBI::dbGetQuery(peer, "PRAGMA storage_info('snapshot_bars')")
+  groups <- length(unique(storage$row_group_id))
+  out_of_order <- 0L
+  for (j in 1:50) {
+    ord <- scan()
+    stopifnot(length(ord) == 3L)
+    out_of_order <- out_of_order + as.integer(is.unsorted(ord, strictly = TRUE))
   }
+  note("sensitivity", previous, proc.time()[["elapsed"]] - t,
+    paste("row_groups", groups, "rows", length(ord), "out_of_order", out_of_order, "of 50"))
+  if (out_of_order == 0L) stop("Sensitivity absent: A-only scan was out of insertion order in 0 of 50; no witness claimed")
+  stopifnot(groups > 1L)
   # Cost calibration uses the real bounded rule-6 hash on this smaller
   # fixture first. It is not replaced with a harness-generated root.
   t <- proc.time()[["elapsed"]]
@@ -110,6 +104,12 @@ run <- function() {
   stopifnot(identical(changed$equity$cash, c(100, 89, 89)), identical(changed$equity$equity, c(100, 100, 101)))
   note("witness", previous, proc.time()[["elapsed"]] - t,
     "EXACT cold equity, recovered state, complete staged-worker substrate and root; same store, peer setting false, threads 2")
+  for (consumer in c("equity", "state", "axis", "root", "substrate")) {
+    note(paste0("comparison_", consumer), previous, 0,
+      paste("preserve_insertion_order true versus false identical", identical(baseline[[consumer]], changed[[consumer]])))
+  }
+  note("hand_values", previous, 0, paste("under true and false: cash", paste(changed$equity$cash, collapse = ", "),
+    "equity", paste(changed$equity$equity, collapse = ", ")))
   note("worker_process_scope", previous, 0,
     paste("No worker process started (T8 exception): sweep hydrates in parent R/sweep.R:257,",
       "stages at :374-381, worker takes at :1629 and executes with memory sink at :1668;",

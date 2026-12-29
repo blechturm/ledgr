@@ -222,6 +222,13 @@ test_that("a supplied connection with another order, null order or collation is 
     DBI::dbExecute(con, paste("SET", accepted))
     expect_true(ledgr::ledgr_validate_schema(con))
   }
+  # The remedy the refusal names: session values on the supplied connection
+  # are admitted while the instance keeps a refused one.
+  DBI::dbExecute(con, "SET GLOBAL default_order = 'DESC'")
+  e <- expect_error(ledgr::ledgr_snapshot_list(con), class = "ledgr_duckdb_setting_unsupported")
+  expect_match(conditionMessage(e), "SET SESSION", fixed = TRUE)
+  DBI::dbExecute(con, "SET SESSION default_order = 'ASC'")
+  expect_identical(ledgr::ledgr_snapshot_list(con)$snapshot_id, "kept")
   # A format refusal comes first: an unmarked store says to rebuild, not to reset.
   other <- disposable_connection(tempfile(fileext = ".duckdb"))
   DBI::dbExecute(other, "CREATE TABLE unrelated (x INTEGER)")
