@@ -53,3 +53,12 @@ Findings 1, 2, 4, 5 and 6 remain resolved. The patch preserves stored format, id
 
 - **Blocks close.** The installed green control on the six judged paths, installed topics, debug suite and comparison, package checks, admitted-data identity comparison, and fresh serial 2,500 × 3,000 cost record remain due under LDG-3456.
 - **Advisory.** The 167 net runtime lines still exceed the estimate.
+
+## Final check: evidence and probe
+
+**PASS.** Static review. R was not run.
+
+- **Finding 7.** Prices and targets stay binary doubles through the file named in `params`. The four columns are compared row by row in callback and diagnostic-sequence order. A swapped pulse or a one-bit change to a fixture price fails. Preflight refuses captured user data and direct `getOption()` with `ledgr_strategy_tier3`.
+- **Evidence.** Both verified collations show six refusals and three admissions. Exact citations, ordered callback rows (28/28, 28/28, 14/14), fills, serial and two-worker sweep results at recorded precision, and walk-forward fills agree. The topic summary totals 849 expectations across four files with zero failures. The calendar count of 89 includes the four fresh-process expectations. All 36 identity values match. Four fresh serial 2,500 x 3,000 cost runs sealed and recorded the same snapshot hash prefix.
+- **Cost.** The mean changes were +1.91 s for construction, -0.62 s for bundling and -0.645 s for write and seal, all smaller than the largest within-build spreads. Peak memory rose 4 MiB. No material regression was observed in these runs. Two runs per build on a shared machine cannot resolve a small one.
+- **Privacy.** The fixtures are synthetic, with no private data or user-directory paths in the record. **Advisory.** Replace the machine-specific scratch directory in the evidence README with a placeholder.
