@@ -961,7 +961,8 @@ print.ledgr_run_explanation <- function(x, ...) {
 ledgr_explanation_tally <- function(x, width) {
   outcome <- as.character(x$execution_outcome)
   tally <- table(outcome, useNA = "ifany")
-  tally <- tally[order(-tally, names(tally))]
+  if (!length(tally)) return(character())
+  tally <- tally[order(-tally, names(tally), method = "radix")]
   entries <- sprintf("%d %s", as.integer(tally), replace(names(tally), is.na(names(tally)), "NA"))
   if ("execution_reasons" %in% names(x)) {
     reasons <- as.character(x$execution_reasons)
@@ -1060,12 +1061,20 @@ ledgr_print_decision_history <- function(x, mixed, width) {
                                 right = names(table_cells) %in% c("target", "position", "strategy target"),
                                 identifier = if (mixed) 1L else 0L)
   if (move_reason) {
+    print_reason <- function(label, code) {
+      lines <- if (ledgr_text_width(code) > width) {
+        c(label, ledgr_wrap_identifier(code, width = width))
+      } else {
+        ledgr_display_entry(label, code, width, indent = "", wrap = FALSE)
+      }
+      cat(lines, sep = "\n")
+    }
     reason <- cells$reason
     if (length(unique(reason)) == 1L) {
-      cat(ledgr_display_entry("Reason", reason[1L], width, indent = "", wrap = FALSE), sep = "\n")
+      print_reason("Reason", reason[1L])
     } else {
       for (i in seq_len(n)) {
-        cat(ledgr_display_entry(paste("Row", i), reason[i], width, indent = "", wrap = FALSE), sep = "\n")
+        print_reason(paste("Row", i), reason[i])
       }
     }
   }

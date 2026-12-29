@@ -281,6 +281,22 @@ Row 3 no_target_change
 Row 4 no_target_change
 All rows and columns: tibble::as_tibble(x).
 
+== History with an over-width combination on row 1 ==
+AAA | 2 decisions (UTC)
+ row decision            attempt
+ 1   2020-01-01 16:00:00 2020-01-02 09:30:00
+ 2   2020-01-02 16:00:00 -
+
+ row outcome   target position
+ 1   no_fill        4        1
+ 2   no_action      1        1
+Row 1
+trading_halted|insufficient_cash|future_reason_0
+1|future_reason_02|future_reason_03|future_reaso
+n_04|future_reason_05|future_reason_06
+Row 2 no_target_change
+All rows and columns: tibble::as_tibble(x).
+
 == Halted holding with target restriction ==
 AAA | no_action
   Reason              no_target_change

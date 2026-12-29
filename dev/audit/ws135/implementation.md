@@ -248,3 +248,26 @@ at 48, 80 and 120 columns. Their contents matched the prior captures.
 
 The correction adds 36 and removes 7 production lines in
 `R/availability-results.R` (net +29, gross 43).
+
+## Review items on the reason correction
+
+| Witness | Before | After |
+| --- | --- | --- |
+| Width and exact reconstruction in shared and per-row history continuations at 48, 80 and 120 columns | All 12 assertions failed. Each continuation printed the 134-column code on one line. | All 12 passed. Each label precedes the split code, and joining its pieces recovers the original value. |
+| Equal counts for `Z_future` and `a_future` | C and English collation gave opposite tally orders. | The tally uses byte order under both collations. |
+| Direct zero-row tally | The call errored in `order()` because the empty table had no names. | The call returns `character()`. |
+| Late refusal and dates outside the tally | The old assertion passed with `no_fill insufficient_cash`, `2020-01-09` or `2020-01-10` planted in the heading. | The corrected assertion failed for all three planted headings and passed on the actual print with the refusal confined to the tally. |
+
+The affected topic ran once on the corrected build with R 4.6.1 and
+`LEDGR_INTERNAL_DEBUG=1` set before load. All 846 assertions passed, with
+zero failures, errors or warnings.
+
+At width 80 the longest history line was 80 columns. The same code in a
+single-decision record still printed a 134-column line, so NEWS now states
+the width behavior for history continuations. The prior explanation
+captures matched fresh renders. The 48-, 80- and 120-column captures each
+add the history with an over-width combination on row 1.
+
+The debug-on Cut 58 replay passed the 80-column first-screen gate for all
+27 present base cases and all 30 candidate cases. It compared 366
+case-widths, with 38 changed displays and zero unexplained changes.

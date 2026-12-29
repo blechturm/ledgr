@@ -201,7 +201,7 @@ test_that("explanation histories keep attributed rows, exact reasons and a whole
     tally_lines <- seq.int(2L, which(endsWith(printed, "."))[1L])
     expect_match(paste(trimws(printed[tally_lines]), collapse = " "),
       "^Outcomes: 11 no_action, 1 no_fill \\(insufficient_cash\\)[.]$")
-    expect_false(any(grepl("no_fill|insufficient_cash|2020-01-09|2020-01-10", printed[-c(1L, tally_lines)])))
+    expect_false(any(grepl("no_fill|insufficient_cash|2020-01-09|2020-01-10", printed[-tally_lines])))
     expect_length(grep("2020-01-0[1-8]", printed), 8L)
     expect_length(grep("^4 more decisions", printed), 1L)
     expect_length(grep("tibble::as_tibble(x)", printed, fixed = TRUE), 1L)
@@ -259,6 +259,25 @@ test_that("explanation histories keep attributed rows, exact reasons and a whole
   empty <- expect_explanation_print(why[0L, ])
   expect_true("No decisions in this result." %in% empty)
   expect_length(grep("names(x)", empty, fixed = TRUE), 1L)
+  # LDG-3465: the tally also accepts zero rows directly.
+  expect_identical(ledgr:::ledgr_explanation_tally(why[0L, ], 80L), character())
+})
+
+# LDG-3465: a locale change must not reorder tied outcomes.
+test_that("explanation tallies sort outcome ties by byte order", {
+  x <- data.frame(execution_outcome = c("Z_future", "a_future"))
+  original <- Sys.getlocale("LC_COLLATE")
+  on.exit(Sys.setlocale("LC_COLLATE", original), add = TRUE)
+  orders <- character()
+  tallies <- character()
+  for (locale in c("C", "en_US.UTF-8", "English_United States.utf8")) {
+    active <- suppressWarnings(Sys.setlocale("LC_COLLATE", locale))
+    if (is.na(active) || !nzchar(active)) next
+    orders <- c(orders, paste(sort(x$execution_outcome), collapse = ","))
+    tallies <- c(tallies, ledgr:::ledgr_explanation_tally(x, 80L))
+  }
+  expect_identical(list(unique(orders), unique(tallies)),
+    list(c("Z_future,a_future", "a_future,Z_future"), "Outcomes: 1 Z_future, 1 a_future."))
 })
 
 # LDG-3465: numeric selections need a common right edge, even in the final column.
@@ -420,6 +439,22 @@ test_that("explanation record notes disclose a held restriction, all reasons and
   expect_match(grep("^Row 1 ", narrow, value = TRUE), "^Row 1 trading_halted[|]insufficient_cash$")
   shared <- withr::with_options(list(width = 48L), expect_explanation_print(why[c(1L, 1L), ]))
   expect_match(grep("^Reason ", shared, value = TRUE), "^Reason trading_halted[|]insufficient_cash$")
+  # LDG-3465: neither continuation can overflow or lose part of the stored code.
+  long_reason <- paste(c(why$execution_reasons[1L], sprintf("future_reason_%02d", 1:6)), collapse = "|")
+  long_history <- why[1:2, ]
+  long_history$execution_reasons[1L] <- long_reason
+  long_histories <- list(Reason = long_history[c(1L, 1L), ], `Row 1` = long_history)
+  for (width in c(48L, 80L, 120L)) {
+    for (label in names(long_histories)) {
+      printed <- withr::with_options(list(width = width), capture.output(print(long_histories[[label]])))
+      expect_true(all(nchar(printed, type = "width") <= width), info = label)
+      start <- match(label, printed, nomatch = length(printed))
+      end <- grep("^(Row 2 |All rows and columns:)", printed)[1L]
+      pieces <- printed[seq_along(printed) > start & seq_along(printed) < end]
+      expect_identical(list(split = length(pieces) > 1L, code = paste0(pieces, collapse = "")),
+        list(split = TRUE, code = long_reason), info = label)
+    }
+  }
   unknown <- why[1:2, ]
   unknown$execution_reasons <- c("future_reason|another_reason", NA_character_)
   wide <- withr::with_options(list(width = 120L), expect_explanation_print(unknown))

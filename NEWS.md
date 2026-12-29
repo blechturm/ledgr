@@ -117,8 +117,9 @@
   evidence alone. The completion value names the first cash refusal and,
   when completion evidence is missing, reports the run's recorded status.
 - The explanation, promotion context, sweep review, walk-forward and
-  walk-forward grid prints show the outcome and its reason first and stay
-  within 80 columns. A long explanation starts with a tally of outcomes. A
+  walk-forward grid prints show the outcome and its reason first, and
+  explanation histories wrap long reason combinations to the display width.
+  A long explanation starts with a tally of outcomes. A
   promotion context prints about a dozen lines; `unclass(x)` shows the full
   record. The walk-forward print gives status, criterion, counts and health
   warnings before one line per fold. Values are unchanged.
