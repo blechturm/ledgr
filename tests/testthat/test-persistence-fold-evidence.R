@@ -708,7 +708,10 @@ test_that("a stored point returns its recorded target beside an omitted nonmembe
 test_that("declared projection proves its published axis flags and held suffix", {
   f <- member_record_fixture()
   provider <- ledgr:::ledgr_availability_provider
-  for (fault in c("order", "flag", "suffix")) {
+  # Round 2: the flags are read by instrument ID, as the projection reads
+  # them. Swapping only the names BBB and AAA on the member flags passed the
+  # digest and published BBB as a nonmember and AAA as a member.
+  for (fault in c("order", "flag", "suffix", "names", "held", "ambiguous")) {
     testthat::with_mocked_bindings({
       expect_error(ledgr::ledgr_results(f$bt, "availability"), "decision-axis evidence",
         class = "ledgr_diagnostic_corrupt")
@@ -722,6 +725,9 @@ test_that("declared projection proves its published axis flags and held suffix",
         if (fault == "order") v$axis[1:2] <- v$axis[2:1]
         if (fault == "flag") v$member[["BBB"]] <- FALSE
         if (fault == "suffix") v$axis <- v$axis[v$axis != "AAA"]
+        if (fault == "names") names(v$member)[match(c("BBB", "AAA"), names(v$member))] <- c("AAA", "BBB")
+        if (fault == "held") v$held[["BBB"]] <- TRUE
+        if (fault == "ambiguous") names(v$member)[names(v$member) == "CCC"] <- "BBB"
         v
       }
       p

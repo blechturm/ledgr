@@ -552,22 +552,38 @@ ledgr_availability_headers <- function(con, run_id, times, decided) {
   list(at = at, cells = headers$cells, digest = headers$member_digest)
 }
 
+# A decision view's member and held flags as the projection publishes them:
+# read by instrument ID on the unfiltered axis, with the held flags the
+# decision-time positions give. `sound` is FALSE when a flag is missing or
+# ambiguous for an axis ID, or a held flag is not its position's.
+ledgr_availability_view_flags <- function(view, positions) {
+  axis <- as.character(view$axis)
+  flag <- function(x) unname(x)[match(axis, names(x))]
+  member <- flag(view$member)
+  held <- flag(view$held)
+  quantity <- as.numeric(positions)[match(axis, names(positions))]
+  sound <- !anyNA(member) && !anyNA(held) && anyDuplicated(names(view$member)) == 0L &&
+    anyDuplicated(names(view$held)) == 0L && identical(held, !is.na(quantity) & quantity != 0)
+  list(axis = axis, member = member, held = held, sound = sound)
+}
+
 # One pulse's projected decision axis against its committed header, on the
-# very axis and flags the view publishes: the members come first and have
-# the header's digest; what follows is held, and the whole axis is unique, in
-# byte order after the members, and fills the header's cells. `last` carries
-# the previous member list with its digest, so a consecutive run of identical
-# lists is digested once.
-ledgr_availability_require_view <- function(axis, member, held, cells, digest, last, run_id, ts_utc) {
-  k <- sum(member)
-  after <- seq_along(axis) > k
+# very axis and flags the view publishes: the flags are sound, the members
+# come first and have the header's digest; what follows is held, and the
+# whole axis is unique, in byte order after the members, and fills the
+# header's cells. `last` carries the previous member list with its digest, so
+# a consecutive run of identical lists is digested once.
+ledgr_availability_require_view <- function(flags, cells, digest, last, run_id, ts_utc) {
+  if (!flags$sound) ledgr_diagnostic_require_axis(ts_utc, run_id)
+  axis <- flags$axis
+  after <- seq_along(axis) > sum(flags$member)
   members <- axis[!after]
   if (!identical(members, last$members)) {
     last$members <- members
     last$digest <- ledgr_member_digest(members)
   }
-  proved <- all(member[!after]) && identical(last$digest, digest) && length(axis) == cells &&
-    anyDuplicated(axis) == 0L && all(held[after]) && identical(axis[after], sort(axis[after], method = "radix"))
+  proved <- all(flags$member[!after]) && identical(last$digest, digest) && length(axis) == cells &&
+    anyDuplicated(axis) == 0L && all(flags$held[after]) && identical(axis[after], sort(axis[after], method = "radix"))
   if (!proved) ledgr_diagnostic_require_axis(ts_utc, run_id)
   invisible(TRUE)
 }
@@ -616,18 +632,21 @@ ledgr_backtest_availability_declared <- function(bt,
   # the fold; everything else is read once. At a committed header the view is
   # proved on the axis and flags it goes on to publish, before any filter.
   views <- lapply(seq_along(times), function(i) {
-    view <- provider$decision_view(times[[i]], positions_at(i))
+    positions <- positions_at(i)
+    view <- provider$decision_view(times[[i]], positions)
+    flags <- ledgr_availability_view_flags(view, positions)
     h <- headers$at[[i]]
     if (!is.na(h)) {
-      ledgr_availability_require_view(as.character(view$axis), unname(view$member), unname(view$held),
-        headers$cells[[h]], headers$digest[[h]], last, bt$run_id, times[[i]])
+      ledgr_availability_require_view(flags, headers$cells[[h]], headers$digest[[h]], last, bt$run_id, times[[i]])
     }
-    view
+    list(view = view, flags = flags)
   })
-  axes <- lapply(views, function(view) {
-    axis <- as.character(view$axis)
-    if (is.null(instrument_ids)) return(axis)
-    axis[!is.na(match(axis, instrument_ids))]
+  # The checked flags are the published ones: every later step reads them.
+  flags <- lapply(views, `[[`, "flags")
+  views <- lapply(views, `[[`, "view")
+  axes <- lapply(flags, function(f) {
+    if (is.null(instrument_ids)) return(f$axis)
+    f$axis[!is.na(match(f$axis, instrument_ids))]
   })
   # Mark history starts at the data start, as in the fold: the marks state
   # runs on the session calendar from the snapshot's first bar.
@@ -649,11 +668,13 @@ ledgr_backtest_availability_declared <- function(bt,
   parts <- lapply(seq_along(times), function(i) {
     ids <- axes[[i]]
     view <- views[[i]]
-    valuation <- valuation_state$advance(history_idx[[i]], ids, held = as.logical(view$held[ids]))
+    at <- match(ids, flags[[i]]$axis)
+    held <- flags[[i]]$held[at]
+    valuation <- valuation_state$advance(history_idx[[i]], ids, held = held)
     view <- ledgr_availability_restrict_frozen(view, valuation)
     list(
-      member = as.logical(view$member[ids]),
-      held = as.logical(view$held[ids]),
+      member = flags[[i]]$member[at],
+      held = held,
       target_restricted = as.logical(view$target_restricted[ids]),
       target_restriction_reason = as.character(view$target_restriction_reason[ids]),
       target_restriction_reasons = as.character(view$target_restriction_reasons[ids]),
@@ -688,10 +709,9 @@ ledgr_backtest_availability_bar_native <- function(bt,
                                                    instrument_ids = NULL,
                                                    times = NULL,
                                                    anchors = FALSE) {
-  ids <- as.character(bt$config$universe$instrument_ids)
-  if (!is.null(instrument_ids)) {
-    ids <- ids[!is.na(match(ids, instrument_ids))]
-  }
+  # One configured vector: proved below, and filtered here for the projection.
+  axis <- as.character(bt$config$universe$instrument_ids)
+  ids <- if (is.null(instrument_ids)) axis else axis[!is.na(match(axis, instrument_ids))]
   explained <- !is.null(times)
   if (is.null(times)) {
     equity <- ledgr_compute_equity_curve_impl(bt, con = con)
@@ -704,7 +724,6 @@ ledgr_backtest_availability_bar_native <- function(bt,
   # before any instrument filter: at each committed header in scope it has the
   # header's digest and fills its cells. Times given by an explanation are
   # decision pulses, so each has a header.
-  axis <- as.character(bt$config$universe$instrument_ids)
   headers <- ledgr_availability_headers(con, bt$run_id, times, rep(explained, length(times)))
   at <- headers$at
   wrong <- which(!is.na(at))
