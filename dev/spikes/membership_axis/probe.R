@@ -6,15 +6,20 @@
 # <ledgr library> is an installed build with SOURCE_COMMIT.txt beside the
 # package folder. Writes axis_<build>.csv: one row per observation, long.
 # Every fixture seals its own disposable store in tempdir(). Serial, a few
-# minutes, well under 1 GB. Two short two-worker sweeps are the only worker
-# use. Collations are the C locale and the session's own.
+# minutes, well under 1 GB. Each admitted fixture runs one short two-worker
+# sweep per collation; that is the only worker use. Collations are the C
+# locale and a language collation that is verified to rank the fixture's set
+# IDs the other way; the probe stops if it cannot set one.
 #
 # What is compared, per fixture and collation:
 #   seen     the instruments the strategy was called with, pulse by pulse
 #   decoded  the instruments of the committed decision record, read live,
 #            reopened, from a copied store, and under two caller settings
-# plus resolved members, traded instruments, sweep equity serial and on two
-# workers, and a small walk-forward. Final equity alone proves nothing here.
+#   callback the trading strategy's calls in order: time, and per instrument
+#            its close and its target, beside the retained decisions
+# plus resolved members with their exact evidence IDs, traded instruments,
+# sweep equity serial and on two workers, and a small walk-forward. Final
+# equity alone proves nothing here.
 
 a <- commandArgs(trailingOnly = TRUE)
 stopifnot(length(a) >= 2L)
@@ -23,6 +28,17 @@ stopifnot(dir.exists(out_dir))
 suppressPackageStartupMessages(library(ledgr, lib.loc = lib))
 build <- trimws(readLines(file.path(lib, "SOURCE_COMMIT.txt"), warn = FALSE)[[1L]])
 session_collation <- Sys.getlocale("LC_COLLATE")
+# The order a collation gives the two set IDs the fixtures use; NA if it cannot be set.
+ranks <- function(collation) {
+  on.exit(Sys.setlocale("LC_COLLATE", session_collation), add = TRUE)
+  set <- suppressWarnings(Sys.setlocale("LC_COLLATE", collation))
+  if (is.na(set) || !nzchar(set)) return(NA_character_)
+  paste(sort(c("set_a", "Set_B")), collapse = "<")
+}
+language <- Filter(function(x) !is.na(ranks(x)) && !identical(ranks(x), ranks("C")),
+  unique(c(session_collation, "en_US.UTF-8", "English_United States.utf8")))
+if (length(language) == 0L) stop("No collation that ranks the set IDs differently from C could be set.")
+collations <- c("C", language[[1L]])
 
 ids <- c("AAA", "BBB", "CCC", "DDD")
 pit <- ledgr_sim_pit_inputs(ids, from = "2024-01-02", to = "2024-01-19", seed = 7L, cases = character())
@@ -59,6 +75,13 @@ trade <- function(ctx, params) {
   target[ctx$buyable] <- 1
   target
 }
+# The same strategy, printing each call: time, then instrument=close:target in axis order.
+trade_logged <- function(ctx, params) {
+  target <- ctx$flat()
+  target[ctx$buyable] <- 1
+  cat("CALL", ctx$ts_utc, paste0(names(target), "=", format(as.numeric(ctx$close), digits = 15), ":", target), "\n")
+  target
+}
 out <- list()
 note <- function(fixture, collation, path, value) {
   out[[length(out) + 1L]] <<- data.frame(fixture = fixture, collation = collation, path = path,
@@ -78,9 +101,12 @@ observe <- function(name, collation) {
   on.exit(Sys.setlocale("LC_COLLATE", session_collation), add = TRUE)
   fixture <- fixtures[[name]]
   say <- function(path, value) note(name, collation, path, value)
-  facts <- attempt(ledgr_facts(
-    ledgr_facts_sessions(pit$sessions, venue_id = "DEMO_VENUE", knowledge = "evidenced", timezone = "UTC"),
-    ledgr_facts_membership_snapshots(fixture$rows, universe_id = "U", complete = fixture$complete)))
+  say("collation ranks the set IDs", paste(sort(c("set_a", "Set_B")), collapse = "<"))
+  declared <- NULL
+  facts <- attempt({
+    declared <- ledgr_facts_membership_snapshots(fixture$rows, universe_id = "U", complete = fixture$complete)
+    ledgr_facts(ledgr_facts_sessions(pit$sessions, venue_id = "DEMO_VENUE", knowledge = "evidenced", timezone = "UTC"), declared)
+  })
   if (is.character(facts)) return(say("facts constructed", facts))
   say("resolved members, first bar", attempt({
     rows <- ledgr_facts_resolve(facts, "membership", "U", at = days[[1L]])$rows
@@ -88,7 +114,16 @@ observe <- function(name, collation) {
   }))
   say("supporting evidence, first bar", attempt({
     rows <- ledgr_facts_resolve(facts, "membership", "U", at = days[[1L]])$rows
-    sub("fact:[^|]*", "fact", paste(rows$instrument_id, rows$evidence_ids))
+    paste(rows$instrument_id, rows$evidence_ids)
+  }))
+  # The same text built from the declared rows. In these fixtures the sets
+  # known latest before the first bar decide: each member cites its fact IDs
+  # in those sets, then the sets, each in byte order.
+  say("supporting evidence, expected from the declared rows", attempt({
+    known <- declared$headers$knowledge_time
+    held <- declared$rows[declared$rows$set_id %in% declared$headers$set_id[known == max(known[known <= days[[1L]]])], ]
+    vapply(split(held, held$instrument_id), function(r) paste(r$instrument_id[[1L]], paste(c(
+      paste0("fact:", sort(r$fact_id, method = "radix")), paste0("set:", sort(r$set_id, method = "radix"))), collapse = "|")), "")
   }))
   path <- tempfile(fileext = ".duckdb")
   snapshot <- attempt(ledgr_snapshot_from_df(pit$bars, instruments_df = pit$instruments, db_path = path,
@@ -129,14 +164,29 @@ observe <- function(name, collation) {
     }
   }
 
-  # Committed run that trades: stored fills name instruments.
+  # Committed run that trades: stored fills name instruments, and the retained
+  # decisions are set beside the strategy's calls: time, then per instrument
+  # its close and its target, in the order given.
+  calls <- retained <- NULL
   say("trading run: instruments filled", attempt({
-    bt <- ledgr_run(experiment(trade), run_id = "trade")
+    lines <- utils::capture.output(bt <- ledgr_run(experiment(trade_logged), run_id = "trade"))
+    calls <- trimws(sub("^CALL ", "", grep("^CALL ", lines, value = TRUE)))
     fills <- as.data.frame(ledgr_results(bt, "fills"))
     record <- same(decoded(bt))
+    d <- as.data.frame(ledgr_results(bt, "diagnostics"))
+    d <- d[d$stage == "decision", ]
+    d <- d[order(d$diagnostic_seq), ]
+    cell <- paste0(d$instrument_id, "=", format(d$price, digits = 15), ":", d$target)
+    by_pulse <- split(cell, format(d$ts_utc, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
+    retained <- paste(names(by_pulse), vapply(by_pulse, paste, "", collapse = " "))
     close(bt)
     c(paste(sort(unique(fills$instrument_id), method = "radix"), collapse = "+"), "; record:", record)
   }))
+  if (!is.null(calls) && !is.null(retained)) {
+    say("trading run: strategy calls (time, instrument=close:target)", paste(calls, collapse = " | "))
+    say("trading run: retained decisions (time, instrument=price:target)", paste(retained, collapse = " | "))
+    say("trading run: retained decisions equal the calls", identical(unname(calls), unname(retained)))
+  }
   say("fixed universe control: instruments filled", attempt({
     bt <- ledgr_run(experiment(trade, universe = NULL), run_id = "fixed")
     fills <- as.data.frame(ledgr_results(bt, "fills"))
@@ -148,8 +198,9 @@ observe <- function(name, collation) {
     paste(sweep$status, format(sweep$final_equity, digits = 12))
   })
   say("sweep, serial: status and final equity", equity(1L))
-  if (name %in% c("unequal_width_conflict", "no_tie_control")) say("sweep, two workers: status and final equity", equity(2L))
-  if (name %in% c("unequal_width_conflict", "no_tie_control")) say("walk-forward: test fills by fold", attempt({
+  # Every fixture that reaches this point is admitted; each runs both paths.
+  say("sweep, two workers: status and final equity", equity(2L))
+  say("walk-forward: test fills by fold", attempt({
     folds <- ledgr_folds_rolling("2024-01-02", "2024-01-19T23:59:59Z", train_window = "7 days", test_window = "7 days")
     wf <- ledgr_walk_forward(experiment(trade), ledgr_strategy_grid(unused = 1:2), folds, ledgr_rule_argmax("sharpe_ratio"), seed = 1L)
     # Fold-aligned and tolerant: a fold may have no test run (accepted WS11b
@@ -178,7 +229,7 @@ observe <- function(name, collation) {
 }
 `%||%` <- function(x, y) if (is.null(x)) y else x
 
-for (name in names(fixtures)) for (collation in unique(c("C", session_collation))) {
+for (name in names(fixtures)) for (collation in collations) {
   attempt(observe(name, collation))
   cat(name, collation, "\n")
 }
