@@ -16,6 +16,11 @@ vignette: >
 The price closed above its moving average, yet you still hold no shares
 after the next open. Did your rule ask for a purchase? Could you afford it?
 
+A snapshot fixes the data for your backtest. An experiment combines
+that snapshot with a strategy and trading assumptions. When you run
+the experiment, ledgr records the decisions, trades and portfolio
+values so you can inspect them later.
+
 Use **ledgr** to run a backtest and **dplyr** to look up a fill.
 With both packages installed, start in a fresh R session.
 
@@ -82,17 +87,13 @@ bt
 
 Look for `DONE` and **16 cash refusals**. The run reached the end of the
 requested period. Some purchases still cost more than the cash available.
-The return describes these synthetic prices with no trading costs.
-It tells you little about how the rule would perform on real investments.
-
-The prices come without a record of distributions or a declaration of
-how prices were adjusted. See [Cash Distributions](https://blechturm.github.io/ledgr/articles/corporate-action-cash.html)
-on the website before interpreting returns on real data.
 
 ## Follow two decisions
 
-Ask about the day the strategy decided. For the successful purchase,
-use the attempt time in the answer to find the price in the fills table.
+We've picked two dates from this run so you can compare a purchase
+that went through with one that failed. Ask about the day the strategy
+decided. Then use the attempt time to find the successful purchase
+in the fills table.
 
 ```{r}
 #| label: follow-decisions
@@ -124,7 +125,18 @@ The unfilled request expires. The strategy states a fresh target at
 the next decision. The last two calls close the run and its temporary
 snapshot after inspection.
 
-## Where Next
+::: {.ledgr-callout .ledgr-callout-note}
+**About the reported return**
 
-Check how much cash was missing in [Reading a Run](metrics-and-accounting.html).
-To change the rule yourself, start with [Strategy Basics](strategy-development.html).
+These fictional prices come without a record of distributions or a
+declaration of how prices were adjusted. The return assumes zero
+trading costs and tells you little about future performance. See
+[Cash Distributions](https://blechturm.github.io/ledgr/articles/corporate-action-cash.html)
+on the website before interpreting returns on real data.
+:::
+
+## Where next
+
+[Reading a Run](metrics-and-accounting.html) shows how to find the
+dates yourself and calculate how much cash was missing. To change
+the rule, open `vignette("strategy-development", package = "ledgr")`.
