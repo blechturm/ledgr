@@ -33,7 +33,7 @@ C: a text comparison, join, grouping or order under the default collation.
 | HASH | The rows read are bound by a hash checked afterwards; a different row set refuses |
 | REKEY | R re-keys or re-sorts every consumer with byte order; the row set is selected by bytes |
 | EXAMPLE | Changes which examples or what wording a refusal shows, not whether it refuses |
-| CHECK | Covered by the settings checks around it; see the residual in the proposal, section 4 |
+| CHECK | Covered by the settings checks around it; see the residual limitations in the proposal, section 1 |
 | PIN | Runs only on a pinned connection |
 | ISOLATED | Runs on a private in-memory instance ledgr never hands out |
 
@@ -122,10 +122,10 @@ ledgr's transaction.
 
 | Mechanism | Found | Handling |
 | --- | --- | --- |
-| Lazy arguments first evaluated after the gate | `snapshot_id`, `meta` in create (`:50`, `:56`); `snapshot_id` in seal (`:84`) and info (`:108`); `status` in list (`:54`, read) | Revision 3: a setting left changed is refused by the check before return or before the effect; one restored before the argument returns touches no ledgr statement |
-| Method dispatch on a classed argument | Wherever an argument is re-validated, for example `R/snapshots-hash.R:35` during seal | The same rechecks |
+| Lazy arguments first evaluated after the gate | `snapshot_id`, `meta` in create (`:50`, `:56`); `snapshot_id` in seal (`:84`) and info (`:108`); `status` in list (`:54`, read) | A setting left changed is refused by the next check, before the return or the effect. Create has no check beyond the gate, because its statements are invariant (section 2). A setting restored before the argument returns touches no ledgr statement |
+| Method dispatch on a classed argument | Wherever an argument is re-validated, for example `R/snapshots-hash.R:35` during seal | As lazy arguments |
 | Callbacks | None in these chains | - |
-| Conditions signalled before the last statement | None found by reading; a driver or base warning cannot be ruled out | The same rechecks |
+| Conditions signalled before the last statement | None found by reading; a driver or base warning cannot be ruled out | As lazy arguments |
 | Error unwinding | Seal: an error between lines 179 and 200 reaches a caller handler with ledgr's transaction open; a hash failure is followed by the FAILED-marker transaction | The marker's guard, LDG-3459 |
 | Finalizers | Possible at any allocation | Persistent change: the next check. Change and restore inside one finalizer: no ledgr statement runs under it (challenge, run). Coordinated change and restore across statements: outside the guarantee, recorded as a residual |
 
