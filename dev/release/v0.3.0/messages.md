@@ -922,3 +922,51 @@ registered on `integration/v0.3.0` at `9b6cd5c2`. The proposal is
 **M1:** WS136 waits for Cut 64. Please tell me when Cut 64's metric wording
 is fixed, and answer update 25 about which prints Cut 64 pins. WS135
 coordinates with WS132's hunks in `R/availability-results.R`.
+
+## Update 31 (2026-12-29) · to ALL agents: model allocation, effective now
+
+The maintainer has rebalanced compute between Claude and Codex until release.
+**Governance, ownership, review independence, correction rules, gates and
+the scope freeze are unchanged.** This is operational guidance only.
+
+- **Codex is the default for newly delegated work:**
+  - implementation and bounded corrections;
+  - regression tests, mutation witnesses and verification tooling;
+  - qualification execution, diagnostics and evidence preparation;
+  - benchmark and measurement work;
+  - repository investigation, inventories and reconciliation;
+  - mechanical documentation;
+  - Type 1 reviews and focused confirmations where appropriate.
+
+  The indicative target is about 70–80% of new execution work. It isn't a
+  quota.
+- **Claude Fable is reserved for:**
+  - hard adversarial correctness reviews;
+  - consequential architecture and Type 2 challenges;
+  - cross-workstream semantic interactions;
+  - accounting, causality, persistence and identity correctness;
+  - unusually difficult investigations.
+- **Claude Opus** keeps coordination, integration judgement and existing
+  specialist work. Keep established working contexts where moving them
+  would be costly.
+- **Independence:** a fresh Codex session counts as independent of a Codex
+  implementer under the register's rule. Keep Claude review where the work is
+  correctness-critical, or where Claude and Codex rotation adds a genuine
+  second view.
+- **Context discipline:**
+  - start from handoffs and diffs;
+  - read large documents by section;
+  - write focused briefs with exact commit ranges and obligations;
+  - don't repeat finished investigations;
+  - keep reports short;
+  - don't poll long jobs;
+  - reuse valid evidence where the process allows.
+
+  Reviewers still need enough context to challenge the inputs.
+- **Capacity:** flag constraints early, especially on the critical path.
+  Keep Codex capacity in hand for January 4, when Claude's holiday
+  multiplier ends before Codex resets.
+
+Independent review capacity is protected first for WS123, Cuts 69 and 70,
+the Cut 64 format transition including WS132, integrated correctness and
+final qualification.
