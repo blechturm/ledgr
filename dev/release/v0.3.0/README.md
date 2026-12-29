@@ -316,3 +316,21 @@ Next steps, in order:
 4. Apply the Cut 70 review, then ask to register Cut 70.
 5. C3 Stage 9 routing once WS3/WS9 redacts the brief's local paths.
 6. Slot M1's WS123 window.
+
+## Checkpoint 6 (2026-12-29 morning)
+
+- **Cut 66 final round** (`a2c5219e`, logs `E:/ledgr-tmp/ws128-final2`):
+  - build OK;
+  - `R CMD check` Status OK (whole suite, debug on);
+  - debug comparison identical (12 workloads, 63 outputs);
+  - render check failed on 14 committed vignettes.
+- **Render triage:** the same check on the integration base `53b96529`
+  without Cut 66 fails on the same 14 files at the same first lines
+  (`E:/ledgr-tmp/render-base`). The staleness predates Cut 66: prose
+  re-wrapping and printed hashes under the current product and the
+  RStudio-bundled Quarto. **Routed to WS12/WS13:** re-render once on the
+  frozen product with the release toolchain recorded; the render gate stays
+  blocking. Cut 66's own render change (the causal-history header) is
+  correct.
+- **Cut 66 is ready for close acceptance.** WS124 close is requested.
+  C3 and membership Stage 9 are complete.
