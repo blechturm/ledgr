@@ -1,0 +1,231 @@
+M4 floor checks, 2026-12-29 09:47:25 CET
+R: R version 4.6.1 (2026-06-24 ucrt) on Windows 11 x64 (build 26300)
+root: E:/ledgr-tmp/ws134-floor/ledgr (commit f305e6fcf1a5ed9ded5233d459e024e4c4728cbc)
+tarball: E:/ledgr-tmp/ws134-floor/build/ledgr_0.3.0.tar.gz (2368963 bytes, sha256 75bac50e689c68cd82ccb40f94a9ea841d26f93b856f12757c09d46e5d5b7c04)
+R_LIBS=E:/ledgr-tmp/ws134-floor/libs/lib-min R_LIBS_USER=E:/ledgr-tmp/ws134-floor/libs/no-such-library R_LIBS_SITE=E:/ledgr-tmp/ws134-floor/libs/no-such-library
+
+== 0_library_paths ==
+$ Rscript --vanilla <probe: cat(.libPaths())>
+E:/ledgr-tmp/ws134-floor/libs/lib-min
+C:/Program Files/R/R-4.6.1/library
+-- exit 0 after 0.3 s E:/ledgr-tmp/ws134-floor/libs/lib-min | C:/Program Files/R/R-4.6.1/library
+
+== 1_r_cmd_install ==
+$ R CMD INSTALL --preclean -l E:/ledgr-tmp/ws134-floor/libs/lib-min .
+* installing *source* package 'ledgr' ...
+** this is package 'ledgr' version '0.3.0'
+** using staged installation
+** libs
+using C++ compiler: 'G__~1.EXE (GCC) 14.2.0'
+g++ -std=gnu++20  -I"C:/PROGRA~1/R/R-46~1.1/include" -DNDEBUG  -I'E:/ledgr-tmp/ws134-floor/libs/lib-min/cpp11/include'   -I"C:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c cpp11.cpp -o cpp11.o
+g++ -std=gnu++20  -I"C:/PROGRA~1/R/R-46~1.1/include" -DNDEBUG  -I'E:/ledgr-tmp/ws134-floor/libs/lib-min/cpp11/include'   -I"C:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c history_compact.cpp -o history_compact.o
+g++ -std=gnu++20  -I"C:/PROGRA~1/R/R-46~1.1/include" -DNDEBUG  -I'E:/ledgr-tmp/ws134-floor/libs/lib-min/cpp11/include'   -I"C:/rtools45/x86_64-w64-mingw32.static.posix/include"      -O2 -Wall  -mfpmath=sse -msse2 -mstackrealign    -c spot_fifo.cpp -o spot_fifo.o
+g++ -std=gnu++20 -shared -s -static-libgcc -o ledgr.dll tmp.def cpp11.o history_compact.o spot_fifo.o -LC:/rtools45/x86_64-w64-mingw32.static.posix/lib/x64 -LC:/rtools45/x86_64-w64-mingw32.static.posix/lib -LC:/PROGRA~1/R/R-46~1.1/bin/x64 -lR
+installing to E:/ledgr-tmp/ws134-floor/libs/lib-min/00LOCK-ledgr/00new/ledgr/libs/x64
+** R
+** data
+*** moving datasets to lazyload DB
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+*** copying figures
+** building package indices
+** installing vignettes
+** testing if installed package can be loaded from temporary location
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ledgr)
+-- exit 0 after 32.8 s 
+
+== 2_r_cmd_check ==
+$ R CMD check --no-manual --no-build-vignettes E:/ledgr-tmp/ws134-floor/build/ledgr_0.3.0.tar.gz
+* using log directory 'E:/ledgr-tmp/ws134-floor/out/ledgr.Rcheck'
+* using R version 4.6.1 (2026-06-24 ucrt)
+* using platform: x86_64-w64-mingw32
+* R was compiled by
+    gcc.exe (GCC) 14.3.0
+    GNU Fortran (GCC) 14.3.0
+* running under: Windows 11 x64 (build 26300)
+* using session charset: UTF-8
+* current time: 2026-12-29 08:47:59 UTC
+* using options '--no-manual --no-build-vignettes'
+* checking for file 'ledgr/DESCRIPTION' ... OK
+* this is package 'ledgr' version '0.3.0'
+* package encoding: UTF-8
+* checking package namespace information ... OK
+* checking package dependencies ... OK
+* checking if this is a source package ... OK
+* checking if there is a namespace ... OK
+* checking for executable files ... OK
+* checking for hidden files and directories ... OK
+* checking for portable file names ... OK
+* checking whether package 'ledgr' can be installed ... OK
+* used C++ compiler: 'G__~1.EXE (GCC) 14.2.0'
+* checking installed package size ... INFO
+  installed size is  6.1Mb
+  sub-directories of 1Mb or more:
+    R   3.5Mb
+* checking package directory ... OK
+* checking DESCRIPTION meta-information ... OK
+* checking top-level files ... OK
+* checking for left-over files ... OK
+* checking index information ... OK
+* checking package subdirectories ... OK
+* checking code files for non-ASCII characters ... OK
+* checking R files for syntax errors ... OK
+* checking whether the package can be loaded ... OK
+* checking whether the package can be loaded with stated dependencies ... OK
+* checking whether the package can be unloaded cleanly ... OK
+* checking whether the namespace can be loaded with stated dependencies ... OK
+* checking whether the namespace can be unloaded cleanly ... OK
+* checking loading without being on the library search path ... OK
+* checking whether startup messages can be suppressed ... OK
+* checking dependencies in R code ... OK
+* checking S3 generic/method consistency ... OK
+* checking replacement functions ... OK
+* checking foreign function calls ... OK
+* checking R code for possible problems ... OK
+* checking Rd files ... OK
+* checking Rd metadata ... OK
+* checking Rd cross-references ... OK
+* checking for missing documentation entries ... OK
+* checking for code/documentation mismatches ... OK
+* checking Rd \usage sections ... OK
+* checking Rd contents ... OK
+* checking for unstated dependencies in examples ... OK
+* checking contents of 'data' directory ... OK
+* checking data for non-ASCII characters ... OK
+* checking LazyData ... OK
+* checking data for ASCII and uncompressed saves ... OK
+* checking line endings in C/C++/Fortran sources/headers ... OK
+* checking compiled code ... OK
+* checking files in 'vignettes' ... WARNING
+Files in the 'vignettes' directory but no files in 'inst/doc':
+  'articles/who-ledgr-is-for.md' 'articles/who-ledgr-is-for.qmd'
+  'articles/why-r.md' 'articles/why-r.qmd' 'causal-history.md'
+  'causal-history.qmd' 'corporate-action-adapter-authoring.md'
+  'corporate-action-adapter-authoring.qmd' 'corporate-action-cash.md'
+  'corporate-action-cash.qmd' 'custom-indicators.md'
+  'custom-indicators.qmd' 'data-input-and-snapshots.md'
+  'data-input-and-snapshots.qmd' 'execution-semantics.md'
+  'execution-semantics.qmd' 'experiment-store.md'
+  'experiment-store.qmd' 'fictional-corporate-action-adapter.R'
+  'indicators.md' 'indicators.qmd' 'leakage.md' 'leakage.qmd'
+  'metric-contexts-and-conventions.md'
+  'metric-contexts-and-conventions.qmd' 'metrics-and-accounting.md'
+  'metrics-and-accounting.qmd' 'minimum-variance.md'
+  'minimum-variance.qmd' 'missing-data-and-sessions.md'
+  'missing-data-and-sessions.qmd' 'point-in-time-inputs.md'
+  'point-in-time-inputs.qmd' 'quickstart.md' 'quickstart.qmd'
+  'reproducibility.md' 'reproducibility.qmd'
+  'research-to-production.md' 'research-to-production.qmd'
+  'research-workflow.md' 'research-workflow.qmd' 'risk-and-cost.md'
+  'risk-and-cost.qmd' 'selection-integrity.md'
+  'selection-integrity.qmd' 'strategy-authoring-tools.md'
+  'strategy-authoring-tools.qmd' 'strategy-development.md'
+  'strategy-development.qmd' 'survivorship-bias.md'
+  'survivorship-bias.qmd' 'sweeps.md' 'sweeps.qmd' 'ttr-indicators.md'
+  'ttr-indicators.qmd' 'walk-forward.md' 'walk-forward.qmd'
+* checking examples ... OK
+* checking for unstated dependencies in 'tests' ... OK
+* checking tests ...
+  Running 'testthat.R'
+ OK
+* checking for unstated dependencies in vignettes ... OK
+* checking package vignettes ... WARNING
+Directory 'inst/doc' does not exist.
+Package vignettes without corresponding single PDF/HTML:
+  'causal-history.qmd'
+  'corporate-action-adapter-authoring.qmd'
+  'corporate-action-cash.qmd'
+  'custom-indicators.qmd'
+  'data-input-and-snapshots.qmd'
+  'execution-semantics.qmd'
+  'experiment-store.qmd'
+  'indicators.qmd'
+  'leakage.qmd'
+  'metric-contexts-and-conventions.qmd'
+  'metrics-and-accounting.qmd'
+  'minimum-variance.qmd'
+  'missing-data-and-sessions.qmd'
+  'point-in-time-inputs.qmd'
+  'quickstart.qmd'
+  'reproducibility.qmd'
+  'research-to-production.qmd'
+  'research-workflow.qmd'
+  'risk-and-cost.qmd'
+  'selection-integrity.qmd'
+  'strategy-authoring-tools.qmd'
+  'strategy-development.qmd'
+  'survivorship-bias.qmd'
+  'sweeps.qmd'
+  'ttr-indicators.qmd'
+  'walk-forward.qmd'
+* checking running R code from vignettes ...
+  'causal-history.qmd' using 'UTF-8'... OK
+  'corporate-action-adapter-authoring.qmd' using 'UTF-8'... OK
+  'corporate-action-cash.qmd' using 'UTF-8'... OK
+  'custom-indicators.qmd' using 'UTF-8'... OK
+  'data-input-and-snapshots.qmd' using 'UTF-8'... OK
+  'execution-semantics.qmd' using 'UTF-8'... OK
+  'experiment-store.qmd' using 'UTF-8'... OK
+  'indicators.qmd' using 'UTF-8'... OK
+  'leakage.qmd' using 'UTF-8'... OK
+  'metric-contexts-and-conventions.qmd' using 'UTF-8'... OK
+  'metrics-and-accounting.qmd' using 'UTF-8'... OK
+  'minimum-variance.qmd' using 'UTF-8'... OK
+  'missing-data-and-sessions.qmd' using 'UTF-8'... OK
+  'point-in-time-inputs.qmd' using 'UTF-8'... OK
+  'quickstart.qmd' using 'UTF-8'... OK
+  'reproducibility.qmd' using 'UTF-8'... OK
+  'research-to-production.qmd' using 'UTF-8'... OK
+  'research-workflow.qmd' using 'UTF-8'... OK
+  'risk-and-cost.qmd' using 'UTF-8'... OK
+  'selection-integrity.qmd' using 'UTF-8'... OK
+  'strategy-authoring-tools.qmd' using 'UTF-8'... OK
+  'strategy-development.qmd' using 'UTF-8'... OK
+  'survivorship-bias.qmd' using 'UTF-8'... OK
+  'sweeps.qmd' using 'UTF-8'... OK
+  'ttr-indicators.qmd' using 'UTF-8'... OK
+  'walk-forward.qmd' using 'UTF-8'... OK
+ OK
+* checking re-building of vignette outputs ... SKIPPED
+* DONE
+
+Status: 2 WARNINGs
+See
+  'E:/ledgr-tmp/ws134-floor/out/ledgr.Rcheck/00check.log'
+for details.
+
+-- exit 0 after 2131.2 s 
+
+== 3_readme_cold_start ==
+$ Rscript --vanilla tools/check-readme-example.R
+Installing ledgr into temporary library for README check: E:\ledgr-tmp\ws134-floor\tmp\RtmpsFwM5v\ledgr-readme-lib-123ec54bf6f07
+* installing *source* package 'ledgr' ...
+** this is package 'ledgr' version '0.3.0'
+** using staged installation
+** libs
+using C++ compiler: 'G__~1.EXE (GCC) 14.2.0'
+make: Nothing to be done for 'all'.
+installing to E:/ledgr-tmp/ws134-floor/tmp/RtmpsFwM5v/ledgr-readme-lib-123ec54bf6f07/00LOCK-ledgr/00new/ledgr/libs/x64
+** R
+** data
+*** moving datasets to lazyload DB
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+*** copying figures
+** building package indices
+** installing vignettes
+** testing if installed package can be loaded from temporary location
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (ledgr)
+Executing README.Rmd chunks under installed-package semantics.
+[1] "E:\\ledgr-tmp\\ws134-floor\\tmp\\RtmpsFwM5v\\README-123ec171a308e.md"
+README example check passed.
+-- exit 0 after 31.7 s 
+
