@@ -231,10 +231,22 @@ test_that("reviews require an explicit choice and check the ranking, issues and 
   expect_identical(cash$candidate_row, 1L)
   expect_true(is.na(cash$row$sharpe_ratio))
 
+  # LDG-3447. A base join keeps I() on a valid warning list column.
+  detached <- tibble::new_tibble(lapply(sw, identity), nrow = nrow(sw))
+  warnings <- data.frame(candidate_id = detached$candidate_id, warnings = I(detached$warnings))
+  detached$warnings <- NULL
+  joined <- merge(as.data.frame(detached), warnings, by = "candidate_id", sort = FALSE)
+  joined_review <- ledgr::ledgr_sweep_review(joined, -candidate_row, n = 1L)
+  expect_s3_class(joined_review$ranked$warnings, "AsIs")
+  expected <- suppressMessages(pick(joined_review$ranked, 3L))
+  expect_identical(suppressMessages(pick(joined_review, 3L)), expected)
+  expect_identical(suppressMessages(pick(joined_review, sw$candidate_id[1L])), expected)
+  dim(joined_review$ranked$warnings) <- c(3L, 1L)
+  expect_error(pick(joined_review, 3L), class = invalid)
+
   # Optional columns can be absent on a detached table. The preview
   # still renders empty feature settings and supplies no native inputs.
-  detached <- tibble::new_tibble(lapply(sw, identity), nrow = nrow(sw))
-  detached$candidate_row <- detached$feature_params <- detached$warnings <- NULL
+  detached$candidate_row <- detached$feature_params <- NULL
   unnumbered <- ledgr::ledgr_sweep_review(detached, key, n = 1L)
   expect_identical(suppressMessages(pick(unnumbered, 2L)),
                    suppressMessages(pick(unnumbered$ranked, 2L)))

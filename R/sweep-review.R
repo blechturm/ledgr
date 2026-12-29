@@ -182,7 +182,8 @@ ledgr_check_review_selection <- function(review, eligible) {
       anyNA(issues$candidate_id) || any(!nzchar(issues$candidate_id))) invalid()
   done <- status == "DONE"
   warnings <- ranked[["warnings"]]
-  if (!is.null(warnings) && (!is.vector(warnings, "list") || length(warnings) != nrow(ranked))) invalid()
+  if (!is.null(warnings) && (typeof(warnings) != "list" || !is.null(dim(warnings)) ||
+                            length(warnings) != nrow(ranked))) invalid()
   warned <- lengths(warnings) > 0L
   if (sum(done) != sum(warned)) invalid()
   if (any(done)) {
