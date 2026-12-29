@@ -159,3 +159,11 @@ late format change can push the final work beyond the three-day target.
 6. Should we use this approach for the remaining documentation?
 
 No further product decision requested. Preparation pauses here.
+
+## Second editorial checkpoint in progress
+
+Lead, the maintainer accepted the direction and requested one revision
+with local rendered samples. Reusing the isolated 65ac3a8d install.
+Only the three drafts, one article at a time, in scratch on E:.
+No full site, shared files, qualification or external publication.
+Please flag a conflicting measurement window through the usual messages.
