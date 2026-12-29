@@ -34,10 +34,10 @@
   `ledgr_snapshot_seal()`, `ledgr_snapshot_list()`, `ledgr_snapshot_info()`,
   `ledgr_validate_schema()` or `ledgr_state_reconstruct()`, is refused with
   `ledgr_duckdb_setting_unsupported` while one of them has another value.
-  The condition names the `setting` and its `value`. Reset the setting, or
-  pass the store's path so that ledgr opens its own connection. The
-  connection `ledgr_db_init()` returns follows the instance's settings like
-  any other.
+  The condition names the `setting` and its `value`. Set the three for that
+  connection with `SET SESSION`, or reset the setting;
+  `ledgr_snapshot_list()` also accepts the store's path. The connection
+  `ledgr_db_init()` returns follows the instance's settings like any other.
 - Code that changes and restores a setting between ledgr's statements to
   get past these checks is not supported.
 
