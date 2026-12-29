@@ -79,7 +79,7 @@ trade <- function(ctx, params) {
 trade_logged <- function(ctx, params) {
   target <- ctx$flat()
   target[ctx$buyable] <- 1
-  cat("CALL", ctx$ts_utc, paste0(names(target), "=", format(as.numeric(ctx$close), digits = 15), ":", target), "\n")
+  cat("CALL", ctx$ts_utc, paste0(names(target), "=", sprintf("%.15g", as.numeric(ctx$close)), ":", target), "\n")
   target
 }
 out <- list()
@@ -176,7 +176,8 @@ observe <- function(name, collation) {
     d <- as.data.frame(ledgr_results(bt, "diagnostics"))
     d <- d[d$stage == "decision", ]
     d <- d[order(d$diagnostic_seq), ]
-    cell <- paste0(d$instrument_id, "=", format(d$price, digits = 15), ":", d$target)
+    # sprintf() writes each value alone; format() would pad a vector to one width.
+    cell <- paste0(d$instrument_id, "=", sprintf("%.15g", d$price), ":", d$target)
     by_pulse <- split(cell, format(d$ts_utc, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
     retained <- paste(names(by_pulse), vapply(by_pulse, paste, "", collapse = " "))
     close(bt)
