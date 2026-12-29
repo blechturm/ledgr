@@ -43,10 +43,33 @@ The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
 records H110–H125. The [December 27 supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-27) covers H144–H145.
-H126–H143 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
+H126–H143 and H146 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
 The dated ML4T links illustrate that engine’s approach.
 
 ## Open
+
+<a id="h146"></a>
+### 2026-12-29 [infrastructure] Sustainable agent-assisted development for one maintainer
+
+How can a single maintainer sustainably govern an increasingly
+sophisticated project developed with several AI agents? Does
+implementation throughput accumulate maintenance obligations faster than
+they are retired? How much project knowledge must a maintainer or a fresh
+agent reconstruct before making a change safely, and what does returning
+after a long absence actually cost? Do development records, coordination
+and verification grow in proportion to product capability?
+
+How can independent technical challenge be kept while redundant
+administrative work shrinks? Do agent-written proposals, reviews and
+implementation plans drift towards unnecessary complexity, and how would
+one recognise it? Which decisions should stay with the maintainer as the
+project grows?
+
+This note is non-binding and separate from the scheduled
+[development-process review](ledgr_roadmap.md#process-review). Read it
+with [governance consolidation](ledgr_roadmap.md#governance-consolidation),
+[complexity containment](ledgr_roadmap.md#complexity-containment),
+[H144](#h144) and [H145](#h145).
 
 <a id="h145"></a>
 ### 2026-12-27 [infrastructure] When does a changed citation mislead a reviewer?
