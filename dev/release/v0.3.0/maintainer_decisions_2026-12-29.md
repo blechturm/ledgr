@@ -124,3 +124,70 @@ grouping. The maintainer reviews the visual direction before any production
 work. No cut is allocated and no qualification campaign is started yet. The
 work stays parallel to the correctness path. Implementation is coordinated
 with M1 and WS12 to avoid re-rendering and duplicate verification.
+
+### Visual direction accepted; cut proposal authorized (maintainer, 2026-12-29)
+
+The maintainer reviewed WS12's checkpoint at `1f54caea`
+(`dev/audit/ws12/presentation/gallery.md`, `handoff.md` and
+`evidence.md`). He accepted the visual direction and authorized preparing a
+bounded implementation proposal, with an independent coverage and grouping
+review.
+
+**Surfaces:**
+
+| Surface | Disposition |
+| --- | --- |
+| Single-decision explanation | Essential |
+| Decision histories | Essential |
+| Explicit explanation selections | Essential |
+| Backtest overview | Essential |
+| Snapshot | Essential |
+| Pulse context | High |
+| Full summary opening | High |
+| Focused completion summary | High |
+| Valuation opening | Conditional: only if local and cheap |
+| Sizing redesign; corporate-action presentation; sweep, review, walk-forward and target prints | Outside scope |
+
+**Binding visual and evidence principles:**
+- the vertical single-decision layout;
+- strategy and post-risk targets both shown where they differ;
+- explicit unavailable targets;
+- absent and refused attempts kept distinct;
+- no inferred prices, sizes, fees or affordability;
+- UTC and timestamp precision kept;
+- ordinary S3 return and invisible print;
+- the structural header removed from complete single-decision displays, with
+  the conversion hint reconciled with discovery requirements;
+- histories keep counts, preview limits, omitted rows, attribution and
+  discovery, with narrow-width continuation;
+- selections keep exact names and order;
+- the backtest overview grouped, with cash refusals prominent and every
+  disclosure kept;
+- snapshot dates in readable UTC;
+- no internal pulse terminology;
+- the full summary opening aligned with the overview;
+- the completion summary's requested and achieved periods aligned.
+
+**Technical boundaries** as before: no new exports, arguments, classes,
+columns, values, reads, read-boundary changes, execution, statistics,
+persistence, identity, format, lifecycle or dependency changes; no
+rendering framework, templating, colour, Unicode or interactivity
+requirement; no new gates; no reopening of unrelated inspection work. Small
+shared helpers only where they remove real duplication. Production code
+must handle arbitrary identifiers, values, evidence states and reason
+codes.
+
+**Grouping:** the preferred shape is one cut with one integrated
+qualification, possibly with workstreams for explanation, run and context
+presentation. No cut per print method. Identifiers come from the normal
+collision check and stay unregistered until the proposal is accepted.
+
+**Next checkpoint returns:**
+1. allocation and grouping;
+2. the smallest footprint;
+3. affected methods, contracts and tests;
+4. conflicts with accepted obligations;
+5. ownership and sequencing against M1 and WS12;
+6. reusable and incremental verification;
+7. the effect on the critical path;
+8. conditional items recommended for exclusion.
