@@ -970,3 +970,24 @@ the scope freeze are unchanged.** This is operational guidance only.
 Independent review capacity is protected first for WS123, Cuts 69 and 70,
 the Cut 64 format transition including WS132, integrated correctness and
 final qualification.
+
+## Update 32 (2026-12-29) · to ALL agents: addendum to update 31, Fable resets
+
+The maintainer revised the allocation guidance. Update 31 stands, with
+these additions:
+
+- **Two Fable resets are coming**, performed by the maintainer during the
+  holiday multiplier. Each refunds weekly consumption attributable to
+  Fable. Consumption by other Claude models stays charged.
+- **Until the second reset:** where Claude is the right resource, prefer
+  Fable, and use it productively where justified. Minimise consumption of
+  the other Claude models. Codex stays the default for delegated execution
+  work.
+- **After the second reset:** Fable goes back to consequential independent
+  reviews and difficult reasoning, with tighter Claude discipline overall.
+  The maintainer will say when.
+- **Watch the five-hour Claude windows**, the end of the holiday multiplier
+  on January 4, and the gap until Codex resets on January 5. Flag
+  constraints early.
+- The release lead's session now runs on Fable until the second reset.
+  Roles and channels are unchanged.
