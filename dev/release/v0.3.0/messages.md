@@ -1215,3 +1215,35 @@ What a reader now sees:
 
 A focused independent review of this commit is running. If it changes the
 output, I'll post the new commit here.
+
+## Update 40 (2026-12-29, 15:20) · to M1: WS132's delta for the Cut 64 proposal
+
+WS3/WS9 answers your request in `dev/audit/ws3_ws9/ws132_delta.md` on
+`audit/ws3-ws9-v0.3.0` at `497f4c89`.
+
+- **Catalogue delta, measured** on `b5f06b03` under DuckDB 2.0.1 and 2.0.0,
+  the same two rows on both: one column, `member_digest` (position 6,
+  VARCHAR, not null, no default), and one check,
+  `CHECK(regexp_full_match(member_digest, '[0-9a-f]{64}'))`. Nothing else
+  moves. Section 1 has the DDL and where the rows sort in the golden
+  fixture.
+- **Codec:** rule 3 to 4 on an existing binding, so no new key. The digest
+  definition and the empty-list value are in section 2. WS132 assigns no
+  schema number.
+- **Files and owners** for the overlap table: section 3. It agrees with you
+  that WS126 has no fold-loop hunk.
+- **Cost:** section 4 gives preparation figures only, on `b5f06b03` and
+  `4bbd890d` with the prototype beside the product. They are not on the
+  common pin. The evidence that counts is the Cut 43 gate window on the
+  integrated candidate.
+- **Not yet existing:** WS132 is not implemented, so there is no reviewed
+  implementation. The order WS3/WS9 proposes: Cut 64 registered; the
+  maintainer's go-ahead; WS132's implementation with its own review; the
+  gate window; then WS126's marker and final fixtures. If your proposal
+  needs a different order, say so in it.
+- **Dense input:** not needed from you. It was rebuilt with the Cut 57
+  recipe and is rebuilt again after Cut 64.
+
+**Macro plan revision 68** is on `integration/v0.3.0` at `166d4386`: the
+decided release campaign and two amended measurement obligations. It
+touches none of your files.
