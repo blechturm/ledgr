@@ -12,8 +12,38 @@ approval step and no register.
 | Release lead | Release coordination, integration branch and candidates, numbering, shared planning edits, WS11b Cuts 66–68, C10 recording, WS12, WS13, freeze coordination, machine queue, maintainer reporting |
 | M1 agent | Cuts 61–65 (WS122–127) implementation, reviews and qualification; M1 README corrections; integrated M1 regression evidence; the Windows source-binding defect through WS123 |
 | WS3/WS9 agent | C3 completion; correctness A (membership precedence) and B (shared DuckDB settings) through Type 2 and their repair proposals; parity and bench restoration; the performance and resource campaign; PMwR reconciliation; frozen-build records |
-| WS12 preparation agent (since 2026-12-29) | Isolated WS12 preparation on `prep/ws12-v0.3.0`: documentation reconciliation against R2, Diátaxis, WS11a and WS11b; three editorial samples (Quickstart, Reading a Run, Experiment Store) for the maintainer; light execution checks; the remaining editorial sequence. Stops after the samples for maintainer feedback. No shipping-source changes, gates, ticket allocations or heavy jobs without the lead |
+| WS12 preparation agent (since 2026-12-29) | Isolated WS12 preparation on `prep/ws12-v0.3.0`: documentation reconciliation against R2, Diátaxis, WS11a and WS11b; continued preparation as listed in [WS12 preparation scope](#ws12-preparation-scope). No shipping-source changes, gates, ticket allocations or heavy jobs without the lead |
 | Maintainer | Scope, semantics, API, RFC and cut acceptance, release-branch merges and pushes, freeze, certification, publication |
+
+## WS12 preparation scope
+
+The maintainer accepted the three editorial samples as editorial direction
+on 2026-12-29 (`508e9a01`, with verification and handoff at `e180713d`): a
+run, then explaining an unexpected result, then inspecting the same evidence
+independently from a received file. This is not final WS12 acceptance.
+Continued preparation is authorized for:
+
+- Strategy Basics and Portfolio Targets;
+- indicators and feature preparation;
+- data import and snapshot creation;
+- existing hidden-setup and visible-code corrections;
+- execution semantics, reproducibility and research methodology;
+- troubleshooting, discovery and reference-help proposals;
+- sweep and walk-forward teaching, as those product changes land;
+- README, NEWS and navigation proposals, with their owners (see the
+  ownership table).
+
+Also authorized:
+- the approved M7 portfolio-composition illustration in Reading a Run, in
+  ggplot2 and documentation-only, adapting the blechturm.com plot
+  conventions with provenance. No production plotting API, theme package or
+  new dependency.
+- Documentation-driven API findings: kept in the WS12 handoff and routed
+  through the planning amendments of 2026-12-29 (H141, H001, the v0.3.1
+  research-workflow investigation, C9 inputs). The immediate teaching fixes
+  are WS12's: consistent `close()`, fewer conversions, the
+  explanation-history route for refusals, and less manual re-entry of dates
+  and IDs.
 
 ## How we exchange work
 
