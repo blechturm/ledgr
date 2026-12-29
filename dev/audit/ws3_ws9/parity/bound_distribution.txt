@@ -1,0 +1,13 @@
+cells: 3601; equal: 1320; differing: 1886; both missing: 395; one side missing: 0
+cells without a bound: 0; differing cells outside their bound: 0
+zero-bound cells: 1715, of which differing: 0
+absolute difference, differing cells:
+  min = 1.110e-16; p01 = 2.220e-16; p05 = 5.746e-13; p25 = 5.711e-12; median = 1.805e-09; p75 = 1.024e-08; p95 = 1.190e-07; p99 = 3.161e-07; max = 6.259e-07
+bound, differing cells:
+  min = 9.107e-15; p01 = 3.131e-13; p05 = 1.167e-11; p25 = 1.743e-10; median = 5.077e-09; p75 = 5.464e-08; p95 = 6.016e-07; p99 = 1.186e-06; max = 1.430e-06
+difference / bound, differing cells:
+  min = 4.702e-06; p01 = 9.183e-06; p05 = 6.078e-03; p25 = 4.809e-02; median = 1.574e-01; p75 = 3.924e-01; p95 = 1.000e+00; p99 = 1.000e+00; max = 1.000e+00
+differing cells above 0.9 of their bound: 219; by column: annualized_return 2, equity 33, final_equity 2, max_frozen_equity_weight 2, period_return 8, realized_pnl 170, total_return 2
+value / bound, cells with a positive value and bound (1886): a defect as large as the cell lies this many bounds outside
+  min = 6.127e-06; p01 = 2.643e+06; p05 = 7.853e+06; p25 = 4.749e+07; median = 4.602e+08; p75 = 1.028e+10; p95 = 1.852e+11; p99 = 7.093e+13; max = 2.171e+14
+such cells whose value does not exceed their bound: 2
