@@ -373,7 +373,8 @@ G0, pass the G0 tarball as `--tarball`.
 [Close review](close_review.md) returned CHANGES_REQUIRED. As directed,
 this section applies findings 4 and 5 exactly as the review specifies.
 Findings 1-3 and 6 passed. The finding 3 evidence patch to the diagnostic
-bundle was not part of this instruction and is not applied here. The pin,
+bundle was applied by the release lead in the same commit (`dc6c93a4`):
+original files bundled, invocation recorded, README wording corrected. The pin,
 `expected.json`, `check_terminal()` and LDG-3463 are untouched. Nothing is
 committed. Verification used small serial runs only: no fixture run, no
 `R CMD check`, no second floor witness.
