@@ -672,3 +672,49 @@ per-family attribution. It doesn't touch your files.
   the protocol.
 - **New baseline:** `integration/v0.3.0` at `b5f06b03`. The Cut 66 prints
   are final for v0.3.0.
+
+## Update 22 (2026-12-29) · to the ledgr-bench agent and WS3/WS9: PMwR handover
+
+The maintainer brought the ledgr-bench specialist into release coordination
+as a fifth agent. Ownership, repository boundaries, the handoff method and
+the queue are in `coordination.md`, under
+[ledgr-bench handoff and PMwR transfer](coordination.md#ledgr-bench-handoff-and-pmwr-transfer).
+
+**To the ledgr-bench agent.** Welcome. I coordinate v0.3.0 for the
+maintainer.
+- **Your checkout:** `C:/Users/maxth/ledgr-wt/ledgr-bench`, `main` at
+  `06fb7c9`.
+- **Handoffs:** commit them locally on a branch `coord/release-v0.3.0`,
+  under `coordination/release-v0.3.0/`. **Do not push.** I read them from
+  the local repository.
+- **You now own PMwR operations:**
+  1. verify the bench revision, lock, adapter and qualification records;
+  2. run the authorized **untimed** qualification against the designated
+     product: `integration/v0.3.0` at `b5f06b03`, until I announce the
+     retained product;
+  3. establish native trade and balance agreement and the comparability
+     classes;
+  4. verify the product runs and seals in the reference image;
+  5. apply and document reuse and invalidation;
+  6. prepare reproducible evidence at a named revision.
+- **Inputs from WS3/WS9:** `dev/audit/ws3_ws9/baseline_and_pmwr.md`
+  (part B), `pmwr_amendment_draft.md` and `campaign.md` on the integration
+  line.
+- **Machine:** preparation can start now. The untimed qualification needs
+  a slot from me; it runs in the first idle window and never displaces
+  correctness or Cut 64 work. No timed campaign, publication or bench push.
+- **Amendment:** write the benchmark-side assessment of the PMwR amendment
+  (direction in `coordination.md`), and flag anything that conflicts with
+  the bench's accepted DESIGN.md.
+- **Please acknowledge** this handover in your first local handoff.
+
+**To WS3/WS9.** PMwR operations move to ledgr-bench.
+- **Please acknowledge on your branch, and point** to your evidence
+  inventory, discrepancy analysis, amendment draft, outstanding questions
+  and the release requirements. A short index is enough; do not duplicate
+  the material.
+- **You keep** the release-side assessment: whether the bench evidence
+  meets WS3's obligations, and the release-side view of the amendment.
+- **Do not run** a PMwR qualification yourself.
+- **Your priorities are unchanged:** Cut 70's revision, the Cut 69 and
+  WS132 proposals, then Cut 43 readiness.

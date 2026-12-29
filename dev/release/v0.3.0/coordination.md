@@ -9,10 +9,11 @@ approval step and no register.
 
 | Who | Owns |
 | --- | --- |
-| Release lead | Release coordination, integration branch and candidates, numbering, shared planning edits, WS11b Cuts 66–68, C10 recording, WS12, WS13, freeze coordination, machine queue, maintainer reporting |
+| Release lead | Release coordination, integration branch and candidates, numbering, shared planning edits, WS11b Cuts 66–68, C10 recording, WS12 oversight, WS13, freeze coordination, machine queue, maintainer reporting. Since 2026-12-29 also cross-repository scheduling, dependency coordination, baseline designation and evidence handoffs with ledgr-bench and ledgr-research |
 | M1 agent | Cuts 61–65 (WS122–127) implementation, reviews and qualification; M1 README corrections; integrated M1 regression evidence; the Windows source-binding defect through WS123 |
-| WS3/WS9 agent | Correctness A (membership: Cut 69 MA1 and WS132 in Cut 64) and B (Cut 70) proposals and implementation; parity runner ports and the private worker; short-book profiling and resource protocols; Cut 43 measurement preparation; the performance and resource campaign; PMwR qualification and amendment; frozen-build records. Priorities as revised 2026-12-29: see [WS3/WS9 priorities](#ws3ws9-priorities-and-repository-boundaries) |
+| WS3/WS9 agent | Correctness A (membership: Cut 69 MA1 and WS132 in Cut 64) and B (Cut 70) proposals and implementation; parity runner ports and the private worker; short-book profiling and resource protocols; Cut 43 measurement preparation; the performance and resource campaign; internal regression analysis and the matched v0.2.2 comparison; the release-side assessment of PMwR evidence and of the amendment; frozen-build records. PMwR operations moved to ledgr-bench on 2026-12-29. Priorities as revised 2026-12-29: see [WS3/WS9 priorities](#ws3ws9-priorities-and-repository-boundaries) |
 | WS12 preparation agent (since 2026-12-29) | Isolated WS12 preparation on `prep/ws12-v0.3.0`: documentation reconciliation against R2, Diátaxis, WS11a and WS11b; continued preparation as listed in [WS12 preparation scope](#ws12-preparation-scope). No shipping-source changes, gates, ticket allocations or heavy jobs without the lead |
+| ledgr-bench agent (since 2026-12-29) | In `blechturm/ledgr-bench` (checkout `C:/Users/maxth/ledgr-wt/ledgr-bench`, `main` at `06fb7c9`): external framework comparisons, benchmark infrastructure, PMwR qualification, comparative methodology and external evidence. Keeps its repository's technical integrity and design obligations. No bench push, no publication, no timed campaign without the maintainer. See [ledgr-bench handoff](#ledgr-bench-handoff-and-pmwr-transfer) |
 | Maintainer | Scope, semantics, API, RFC and cut acceptance, release-branch merges and pushes, freeze, certification, publication |
 
 ## WS12 preparation scope
@@ -86,6 +87,68 @@ The maintainer revised the mandate on 2026-12-29. Priorities, in order:
 untimed probes on disposable stores) needs only the current integration tip
 and may run now. Execution (definitive timing, campaign sittings, records on
 the retained product) waits for Cuts 64, 65, 69 and 70 to integrate.
+
+## ledgr-bench handoff and PMwR transfer
+
+**Repository boundaries, as revised 2026-12-29:**
+
+| Repository | Owns |
+| --- | --- |
+| `ledgr` | Internal regression assessment; matched v0.2.2 comparison; A/A calibration; dense-oracle and pin-outcome parity; short-book profiling; Cut 43 performance gates; WS132 measurement; memory, worker scaling and resource qualification; interpretation and acceptance of external evidence for release purposes |
+| `ledgr-bench` | External framework comparisons; public-API-only benchmarking; peer adapters and qualification; reference container and locks; comparative workloads and inputs; timing and memory methodology; comparative records, reuse and invalidation; eventual public reporting |
+| `ledgr-research` | Private data preparation; the Sharadar adapter and private input registry; private workflows and workers. Release qualification protocols that use private inputs stay governed by ledgr. No private data enters ledgr-bench |
+
+**Handoffs without a bench push:**
+- The bench agent commits its handoffs **locally** in its checkout, on a
+  branch `coord/release-v0.3.0`, as
+  `coordination/release-v0.3.0/handoff-<date>.md`. It does not push. The
+  release lead reads them with `git -C C:/Users/maxth/ledgr-wt/ledgr-bench
+  show coord/release-v0.3.0:<path>`.
+- The release lead's messages to the bench agent stay in this branch's
+  `messages.md`. The bench agent reads them from GitHub or the shared local
+  repository.
+
+**PMwR transfer, from WS3/WS9 to ledgr-bench:**
+- **WS3/WS9 hands over:**
+  - its evidence inventory (`baseline_and_pmwr.md`, part B);
+  - the methodological discrepancy analysis;
+  - `pmwr_amendment_draft.md`;
+  - its outstanding questions and the release requirements.
+
+  All of this is already on `audit/ws3-ws9-v0.3.0` and on the integration
+  line under `dev/audit/ws3_ws9/`.
+- **ledgr-bench takes over the operations:**
+  - verify the bench revision, lock, adapter and qualification records;
+  - run the authorized untimed qualification against the designated
+    product;
+  - establish native trade and balance agreement and the comparability
+    classes;
+  - verify that the retained product runs and seals in the reference image;
+  - apply and document reuse and invalidation;
+  - prepare reproducible evidence at a named revision.
+- **WS3/WS9 keeps** the assessment of whether that evidence meets WS3's
+  release obligations.
+- **No duplicate qualification runs or inventories.**
+- **Both specialists acknowledge the handover in writing:** WS3/WS9 on its
+  branch, ledgr-bench in its local handoff.
+
+**PMwR amendment** (consolidated by the release lead):
+- ledgr-bench gives the benchmark-side assessment; WS3/WS9 gives the
+  release-side assessment.
+- Direction: keep the matched, counterbalanced internal v0.2.2 comparison,
+  and adopt the bench method for the four external PMwR rows with
+  compute-once where its reuse conditions hold.
+- Address:
+  - drift and timing order;
+  - comparability and memory definitions;
+  - invalidation and ratio admissibility;
+  - development qualification versus publication.
+- No speed threshold; the wider peer campaign stays outside v0.3.0.
+- Revision 35's clauses stay operative until the maintainer accepts.
+
+**Designated product baseline for external work:** the current
+`integration/v0.3.0` tip (now `b5f06b03`), until the retained product
+exists. The lead announces each new baseline and any invalidation here.
 
 ## How we exchange work
 
@@ -166,14 +229,24 @@ Queue order as of 2026-12-29:
 2. M1 WS123 qualification.
 3. The next combined integration qualification: Cut 67 and WS123, plus
    whatever else has closed.
-4. WS3/WS9 untimed PMwR qualification (container; booked, so it doesn't
-   overlap a qualification run).
-5. Cuts 63, 68, 69 and 70 as they arrive.
-6. Cut 64 and Cut 65.
-7. Campaign sittings, only on the retained product after Cuts 64, 65, 69
-   and 70.
+4. Cuts 63, 68, 69 and 70 as they arrive.
+5. Cut 64 and Cut 65.
+6. Integrated qualification and required release measurements on the
+   retained product.
+7. The ledgr-bench untimed PMwR qualification (container), in the first
+   idle window, booked through the lead. It never displaces items 1–6.
+8. Discretionary external benchmark preparation and any timed campaign, the
+   latter only with the maintainer's authorization.
 
-Critical-path jobs take precedence over external benchmark preparation.
+The maintainer's priority order:
+1. correctness implementation and qualification for integration;
+2. Cut 64 dependencies (WS132, Cut 43 measurement readiness);
+3. integrated qualification and required release measurements;
+4. required external qualification and evidence;
+5. discretionary external work.
+
+Idle windows may be used for lower items. External work never delays
+freeze, certification or publication beyond accepted obligations.
 
 ## Documentation ownership (from 2026-12-29)
 
