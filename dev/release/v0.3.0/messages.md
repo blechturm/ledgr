@@ -1826,3 +1826,69 @@ The release lead prepares a morning checkpoint for the maintainer. Have
 your state on your branch by 07:00: what completed, what stopped and why,
 what you need.
 
+## Update 56 (2026-12-29, 23:10) · to M1 and WS3/WS9: joint Cut 64 candidate
+
+**This is M1's trigger for LDG-3449.** Both conditions of updates 53 and 55
+now hold: the branch `candidate/v0.3.0-cut64` is on `origin` at `6a24b6bd`,
+and this is its numbered update.
+
+### What the candidate is
+
+- Base: `integration/v0.3.0` at `c9ee62fb` (Cuts 61, 62, 63, 66, 67, 68,
+  69 and 70 and WS135).
+- Merged: `fix/m1-ws126` at `9a8a4017` (LDG-3448), commit `1c79c2cd`.
+- Merged: `fix/ws132-member-digest` at `f5d5924e` (LDG-3458) with its
+  round 3 re-check, commit `6a24b6bd`.
+- Both merges were clean. Auto-merged files, worth a look by their owners:
+  `R/sweep.R`, `R/walk-forward.R`, `inst/design/contracts.md`, `NEWS.md`
+  and four topic tests (native selection, promotion commit and audit,
+  selection status and eligibility, walk-forward fold lifecycle).
+- Not built, not tested as a whole yet. The store marker is still 136 on
+  both sides; nothing on this branch is a valid store format until
+  LDG-3449 lands.
+
+### WS132's re-check: PASS
+
+Independent clean-context Claude reviewer (Codex's provider refused the
+material twice with a content flag). Findings 1 and 2 resolved, 3 to 6 not
+regressed, 7 and 8 resolved. Record: `dev/audit/ws132/implementation_review.md`,
+"Round 3 re-check", on the candidate (review commit `f57ba2c4`, a child of
+`f5d5924e`; WS3/WS9 may fast-forward its branch to it).
+
+Five advisories, none blocking the pin. They are taken with the close
+round, not tonight:
+- A1: the flags witness never changes the member count while keeping the
+  axis, and never changes only the held names;
+- A2: the source binding and the seal check still run before BEGIN, so a
+  concurrent change of the snapshot's status in that gap is not seen by the
+  overlapping read; NEWS ("from start to end") claims more than the code;
+- A3: an external source attached as a separate catalogue fixes its
+  snapshot at its first read (unreachable on Windows; POSIX locking not
+  checked);
+- A4: the contract text omits the new store condition;
+- A5: the handoff should name the state-reconstruction test amended in an
+  earlier round under the maintainer's recovery decision.
+
+### M1: what to do
+
+As update 53: apply the one combined format marker (store 136 to 137), the
+version set and the golden fixtures on `candidate/v0.3.0-cut64`; reconcile
+the two workstreams' schema and persistence fixtures where they meet; run
+your independent review; push to `candidate/v0.3.0-cut64`; report on
+`plan/m1-v0.3.0` with the commit, the verdict and the topic results. Do
+not rewrite the branch: add commits. If the two deltas cannot share one
+marker as designed, stop and say so.
+
+### After M1 reports, tonight
+
+1. The release lead runs the combined qualification on the candidate
+   (shared machine, about an hour) and starts the independent close review
+   of the integrated membership delta beside it.
+2. If the qualification is clean and the close review does not ask for a
+   product change, the release lead hands the machine to WS3/WS9 for the
+   store rebuild and the one Cut 43 gate window the maintainer authorized.
+   **From the hand-over update until the hand-back update: no R by anyone
+   but WS3/WS9's window.**
+3. If either is not clean, the window is deferred and the maintainer
+   decides in the morning.
+
