@@ -648,6 +648,9 @@ tied_sets <- function(lists, complete, at = utc("2024-01-02"), known = rep(at, l
   ledgr::ledgr_facts_membership_snapshots(input, "U", complete = complete)
 }
 
+# Cut 69 LDG-3456 (investigation A). Two lists tied on both clocks were both
+# admitted, and the run took whichever sorted last by set name under the
+# session collation, with no refusal and no record of the choice.
 test_that("membership sets tied on both clocks must not depend on order: complete lists agree and partial lists stay inside", {
   tie <- "ledgr_fact_membership_tie_conflict"
   # The six disagreements of investigation A refuse, however the sets are
@@ -664,6 +667,8 @@ test_that("membership sets tied on both clocks must not depend on order: complet
   expect_identical(conflict$universe_id, "U")
   expect_identical(conflict$set_ids, c("a", "z"))
   expect_identical(c(conflict$effective_from, conflict$knowledge_time), utc(c("2024-01-02", "2024-01-02")))
+  # The whole bundle is checked, so a tie years after any bar refuses too.
+  expect_error(tied_sets(list("AAA", "BBB"), TRUE, at = utc("2031-01-02")), class = tie)
 
   # Admitted: lists that cannot disagree, in either submission order.
   members_of <- function(family) {
@@ -839,7 +844,9 @@ test_that("seal validation checks a complete membership set's stored rows", {
                class = "ledgr_snapshot_membership_set_invalid")
 })
 
-test_that("a membership tie refuses after civil labels resolve and on stored declarations at seal", {
+# Cut 69 LDG-3456. Close review round 1: the seal's check joined universe and
+# set ID into one key, so a set of one universe could count in another's tie.
+test_that("a membership tie refuses after civil labels resolve and on stored declarations at seal, one universe at a time", {
   tie <- "ledgr_fact_membership_tie_conflict"
   # Two Date-labelled lists are only known to tie once the sessions resolve them.
   dated <- data.frame(effective_from = as.Date(c("2024-01-03", "2024-01-03")),
@@ -857,10 +864,32 @@ test_that("a membership tie refuses after civil labels resolve and on stored dec
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   con <- ledgr:::get_connection(snapshot)
   expect_true(ledgr:::ledgr_snapshot_validate_availability_for_seal(con, snapshot$snapshot_id))
-  DBI::dbExecute(con, "INSERT INTO snapshot_membership_sets SELECT * REPLACE ('other' AS set_id) FROM snapshot_membership_sets")
-  DBI::dbExecute(con, paste("INSERT INTO snapshot_membership SELECT * REPLACE ('other' AS set_id, 'fact_other' AS fact_id)",
-                            "FROM snapshot_membership WHERE instrument_id = 'AAA'"))
+  # Two complete lists that disagree, both dated years after the last bar.
+  late <- "TIMESTAMP '2031-01-01 00:00:00' AS effective_from, TIMESTAMP '2031-01-01 00:00:00' AS knowledge_time"
+  for (set in c("late_a", "late_b")) {
+    DBI::dbExecute(con, sprintf("INSERT INTO snapshot_membership_sets SELECT * REPLACE ('%s' AS set_id, %s) FROM snapshot_membership_sets WHERE set_id NOT LIKE 'late%%'",
+                                set, late))
+    DBI::dbExecute(con, sprintf(paste("INSERT INTO snapshot_membership SELECT * REPLACE ('%s' AS set_id, 'fact_%s' AS fact_id, %s)",
+                                      "FROM snapshot_membership WHERE instrument_id = '%s' AND set_id NOT LIKE 'late%%'"),
+                                set, set, late, if (set == "late_a") "AAA" else "BBB"))
+  }
   stored <- refused_with(ledgr:::ledgr_snapshot_validate_availability_for_seal(con, snapshot$snapshot_id))
   expect_s3_class(stored, tie)
-  expect_identical(length(stored$set_ids), 2L)
+  expect_identical(stored$set_ids, c("late_a", "late_b"))
+  expect_identical(stored$effective_from, utc("2031-01-01"))
+
+  # Universe "U" holds two equal empty lists; universe "U<sep>x" holds a list
+  # "y" with a member. Joined with the separator, ("U<sep>x", "y") reads as
+  # ("U", "x<sep>y") and would give one empty list a member.
+  sep <- "\037"
+  empty <- data.frame(effective_from = utc("2023-12-01"), knowledge_time = utc("2023-12-01"),
+                      source = c("v1", "v2"), set_id = c(paste0("x", sep, "y"), "z"))
+  empty$members <- I(list(character(), character()))
+  other <- data.frame(effective_from = utc("2023-12-01"), knowledge_time = utc("2023-12-01"), source = "v", set_id = "y")
+  other$members <- I(list("AAA"))
+  apart <- ledgr::ledgr_snapshot_from_df(daily_labels(), db_path = tempfile(fileext = ".duckdb"), facts = ny_2024_facts(
+    ledgr::ledgr_facts_membership_snapshots(empty, universe_id = "U", complete = TRUE),
+    ledgr::ledgr_facts_membership_snapshots(other, universe_id = paste0("U", sep, "x"), complete = TRUE)))
+  on.exit(ledgr::ledgr_snapshot_close(apart), add = TRUE)
+  expect_true(ledgr:::ledgr_snapshot_validate_availability_for_seal(ledgr:::get_connection(apart), apart$snapshot_id))
 })

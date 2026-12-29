@@ -2343,14 +2343,23 @@ ledgr_fact_validate_membership_ties <- function(headers, rows) {
   reference <- integer(n_groups)
   reference[group[first_of_group]] <- first_of_group
 
-  set_key <- function(universe, set) paste(universe, set, sep = "\037")
-  in_set <- which(!is.na(rows$set_id))
-  set_of_row <- match(set_key(rows$universe_id[in_set], rows$set_id[in_set]),
-                      set_key(sets$universe_id, sets$set_id))
+  # A row finds its set by universe and set ID, compared column by column: a
+  # pasted key would alias identifiers that hold its separator.
+  in_set <- which(!is.na(rows$set_id) & rows$universe_id %in% sets$universe_id)
+  identity <- ledgr_fact_scope_group(
+    data.frame(
+      universe_id = c(sets$universe_id, rows$universe_id[in_set]),
+      set_id = c(sets$set_id, rows$set_id[in_set]),
+      stringsAsFactors = FALSE
+    ),
+    c("universe_id", "set_id")
+  )
+  set_of_row <- match(identity[nrow(sets) + seq_along(in_set)], identity[seq_len(nrow(sets))])
   in_set <- in_set[!is.na(set_of_row)]
   set_of_row <- set_of_row[!is.na(set_of_row)]
   group_of_row <- group[set_of_row]
-  member_key <- paste(group_of_row, rows$instrument_id[in_set], sep = "\037")
+  instrument <- match(rows$instrument_id[in_set], unique(rows$instrument_id[in_set]))
+  member_key <- group_of_row * (length(in_set) + 1) + instrument
   reference_rows <- set_of_row == reference[group_of_row]
   outside <- is.na(match(member_key, member_key[reference_rows]))
   size <- tabulate(set_of_row, nrow(sets))
@@ -2364,7 +2373,7 @@ ledgr_fact_validate_membership_ties <- function(headers, rows) {
   rlang::abort(
     sprintf(
       paste(
-        "Membership universe '%s' has %d set declarations effective %s and known %s that disagree: %s.",
+        "Membership universe '%s' has %d set declarations effective %s and known %s, and they do not all agree: %s.",
         "A complete list must equal every other complete list declared for the same two times,",
         "and a partial list must stay inside it.",
         "Give the lists different knowledge times if one was known later, or declare them as separate universes."

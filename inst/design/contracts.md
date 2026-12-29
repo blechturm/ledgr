@@ -1452,8 +1452,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   set, every complete set in the group must hold the same members and every
   partial set must stay inside them; otherwise the family refuses with
   `ledgr_fact_membership_tie_conflict`, a subclass of
-  `ledgr_fact_structural_conflict` carrying the universe, both clocks and the
-  conflicting set IDs in byte order. The check runs when the family is
+  `ledgr_fact_structural_conflict` carrying the universe, both clocks and, in
+  byte order, the set IDs of the group that holds the disagreement. The check
+  runs when the family is
   built, again after civil labels resolve, and on the stored declarations at
   seal, over the whole bundle including ties outside any run window. A
   declaration without a resolved knowledge time joins no group.
@@ -1731,8 +1732,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 - A membership state is attributed to every set declaration of its winning
   clock group that asserts it (Cut 69 LDG-3456). A member cites the complete
   and partial sets that contain it with their asserting rows; an omission
-  cites every tied complete set. Where more than one declaration is cited,
-  the evidence IDs are unique and in byte order. Both resolvers, the reading
+  cites every tied complete set. The evidence IDs of a state are unique and
+  in byte order, so a member asserted by one set cites its row and then its
+  set (`fact:..|set:..`). Both resolvers, the reading
   one and the fold's prepared one, give the same attribution, and their
   remaining `set_id` and interval `fact_id` tie-breaks use byte order, never
   the session locale. Development builds before the Cut 64 format establish
