@@ -670,23 +670,46 @@ ledgr_diagnostic_require_coverage <- function(con, run_ids, reconciliation = FAL
 # anchors or to the whole bar table.
 #
 # `unproved` is the proof of this reconstruction, on the very `hx`, `dict`
-# and `extras` the holds are generated from and before any instrument filter:
-# the first header in scope whose resolved member list is not the one the
-# strategy was handed, or whose held nonmembers do not fill its cells.
+# and held-nonmember cells the holds are generated from and before any
+# instrument filter: the first header in scope whose resolved member list is
+# not the one the strategy was handed, whose held nonmembers do not fill its
+# cells, or one of whose held nonmembers has neither a stored decision nor a
+# finite sealed close to generate its hold from. `suffix` holds those cells
+# once: the proof counts them and the holds read them.
+#
+# A read of one cell whose decision is stored generates no hold: `point`
+# closes the hold relations for it. The proof does not depend on `point`.
 ledgr_diagnostic_holds_cte <- function(con, meta, axis_relation, instrument_id = NULL, header_ts = NULL) {
   run <- ledgr_diagnostic_key(con, meta$run_id)
   snapshot <- ledgr_diagnostic_key(con, meta$snapshot_id)
   wanted <- function(alias = "") {
     if (is.null(instrument_id)) "" else paste0(" AND ", alias, "instrument_id = ", ledgr_diagnostic_key(con, instrument_id))
   }
+  one_cell <- !is.null(instrument_id) && !is.null(header_ts)
+  open <- if (one_cell) " AND (SELECT open FROM point)" else ""
+  suffix_keys <- "(instrument_id, ts_utc) IN (SELECT instrument_id, ts_utc FROM extras)"
   paste0(
     ledgr_diagnostic_axis_cte(con, meta, axis_relation, header_ts = header_ts), ", ",
+    ledgr_sql(con, "xbar AS (SELECT ts_utc, instrument_id, close FROM {source}snapshot_bars WHERE snapshot_id = "), snapshot,
+    " AND ", suffix_keys, "), ",
+    ledgr_sql(con, "xstored AS (SELECT ts_utc, instrument_id COLLATE C AS instrument_id FROM {run}run_diagnostics WHERE run_id = "), run,
+    " AND stage = 'decision' AND ", suffix_keys,
+    ledgr_sql(con, " UNION ALL SELECT ts_utc, instrument_id COLLATE C FROM {run}run_diagnostic_implicit WHERE run_id = "), run,
+    " AND ", suffix_keys, "), ",
+    "suffix AS MATERIALIZED (SELECT x.ts_utc, x.base_seq, x.instrument_id, x.ordinal, b.close, b.ts_utc IS NOT NULL AS sealed, ",
+    "NOT COALESCE(isfinite(b.close), FALSE) AND NOT EXISTS (SELECT 1 FROM xstored s ",
+    "WHERE s.ts_utc = x.ts_utc AND s.instrument_id = x.instrument_id) AS lost FROM extras x ",
+    "LEFT JOIN xbar b ON b.ts_utc = x.ts_utc AND b.instrument_id = x.instrument_id), ",
     "unproved AS (SELECT MIN(h.ts_utc) AS ts_utc FROM hx h ",
-    "LEFT JOIN (SELECT ts_utc, COUNT(*) AS n FROM extras GROUP BY ts_utc) x ON x.ts_utc = h.ts_utc ",
-    "WHERE h.member_digest IS DISTINCT FROM h.axis_digest OR h.cells <> h.member_n + COALESCE(x.n, 0)), ",
+    "LEFT JOIN (SELECT ts_utc, COUNT(*) AS n, COUNT(*) FILTER (WHERE lost) AS lost FROM suffix GROUP BY ts_utc) x ",
+    "ON x.ts_utc = h.ts_utc WHERE h.member_digest COLLATE C IS DISTINCT FROM h.axis_digest OR ",
+    "h.cells <> h.member_n + COALESCE(x.n, 0) OR COALESCE(x.lost, 0) <> 0), ",
     ledgr_sql(con, "stored AS MATERIALIZED (SELECT ts_utc, instrument_id FROM {run}run_diagnostics "),
     "WHERE run_id = ", run, " AND stage = 'decision' AND instrument_id COLLATE C <> ''", wanted(),
     ledgr_sql(con, " UNION ALL SELECT ts_utc, instrument_id FROM {run}run_diagnostic_implicit WHERE run_id = "), run, wanted(), "), ",
+    if (one_cell) paste0("point AS MATERIALIZED (SELECT COUNT(*) = 0 AS open FROM stored WHERE ts_utc = ",
+      as.character(DBI::dbQuoteString(con, format(as.POSIXct(header_ts, tz = "UTC"), "%Y-%m-%d %H:%M:%S", tz = "UTC"))),
+      "::TIMESTAMP), "),
     # A held interval is an anchor of a net other than positive zero, up to
     # the instrument's next anchor. Its pulses are a run of pulse numbers:
     # from the pulse after the last one before it to the last one before its
@@ -697,16 +720,13 @@ ledgr_diagnostic_holds_cte <- function(con, meta, axis_relation, instrument_id =
     "ASOF LEFT JOIN hpos a ON a.slot < r.lo ASOF LEFT JOIN hpos b ON b.slot < r.hi), ",
     "hnet AS MATERIALIZED (SELECT p.ts_utc, e.instrument_id, e.net FROM (SELECT instrument_id, net, ",
     "UNNEST(range(i0, i1 + 1)) AS pidx FROM hrun WHERE i1 >= i0) e JOIN hpos p ON p.pidx = e.pidx), ",
-    ledgr_sql(con, "xbar AS (SELECT b.ts_utc, b.instrument_id, b.close FROM {source}snapshot_bars b WHERE b.snapshot_id = "), snapshot,
-    " AND (b.instrument_id, b.ts_utc) IN (SELECT instrument_id, ts_utc FROM extras WHERE TRUE", wanted(), ")), ",
     ledgr_sql(con, "cells AS (SELECT h.ts_utc, h.base_seq, d.instrument_id, d.ordinal, b.close FROM {source}snapshot_bars b "),
     "JOIN (SELECT * FROM mspans WHERE TRUE", wanted(), ") s ",
     "ON s.instrument_id = b.instrument_id AND s.lo <= b.ts_utc AND b.ts_utc < s.hi ",
     "JOIN hx h ON h.ts_utc = b.ts_utc ",
     "JOIN (SELECT * FROM dict WHERE TRUE", wanted(), ") d ON d.ep = h.ep AND d.instrument_id = b.instrument_id ",
-    "WHERE b.snapshot_id = ", snapshot, wanted("b."), " AND h.holds > 0 UNION ALL ",
-    "SELECT x.ts_utc, x.base_seq, x.instrument_id, x.ordinal, b.close FROM extras x ",
-    "JOIN xbar b ON b.ts_utc = x.ts_utc AND b.instrument_id = x.instrument_id), ",
+    "WHERE b.snapshot_id = ", snapshot, wanted("b."), " AND h.holds > 0", open, " UNION ALL ",
+    "SELECT x.ts_utc, x.base_seq, x.instrument_id, x.ordinal, x.close FROM suffix x WHERE x.sealed", wanted("x."), open, "), ",
     "gaps AS (SELECT c.* FROM cells c WHERE NOT EXISTS (SELECT 1 FROM stored s ",
     "WHERE s.ts_utc = c.ts_utc AND s.instrument_id = c.instrument_id)), ",
     "held AS (SELECT g.ts_utc, g.base_seq, g.instrument_id, g.ordinal, g.close, COALESCE((SELECT n.net ",
