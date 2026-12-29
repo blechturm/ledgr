@@ -366,7 +366,8 @@ ledgr_diagnostic_require_axis <- function(ts_utc, run_id) {
 #      directions with each boundary's last event; an opening anchor equals
 #      the configured opening position; later anchors agree with the ledger
 #      deltas within the rounding rule of the cut's derivation;
-#   4. on the axis resolved with those anchors each header's extent is its
+#   4. on the axis resolved with those anchors each header's member list has
+#      the header's digest, its extent is its
 #      members and held nonmembers, each stored decision sits at its base
 #      plus its ordinal (a pair also at its stored decision order), stored
 #      decisions and omitted holds make the extent, and the omitted cells
@@ -865,7 +866,9 @@ ledgr_diagnostic_decode <- function(con, run_ids, stage = NULL, outcome = NULL,
       ),
       params = params
     )
-    if (with_holds && nrow(answer) > 0L && answer$diagnostic_seq[[1L]] == 0L) {
+    if (with_holds && nrow(answer) > 0L && answer$diagnostic_seq[[1L]] <= 0L) {
+      # A stored sequence is positive: a row before the proof's row is corrupt.
+      if (answer$diagnostic_seq[[1L]] < 0L) ledgr_diagnostic_abort_corrupt("coverage", ids)
       ledgr_diagnostic_require_axis(answer$ts_utc[[1L]], ids)
     }
     # Avoid a vector per exceptional field on a million implicit holds.

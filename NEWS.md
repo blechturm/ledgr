@@ -46,11 +46,13 @@
   collation could change a correct record on read. Stores written by
   earlier builds have no digest and must be rebuilt; nothing is migrated or
   inferred.
-- `ledgr_results(bt, "availability")` and `ledgr_run_explain()` now read one
-  committed state of the store from start to end. A change committed on
-  another connection during the read is not mixed into it; the next read
-  sees it. The read writes nothing, and a transaction you have open on the
-  connection is used as it is and left open.
+- `ledgr_results(bt, "availability")` and `ledgr_run_explain()` now take the
+  decision trace, membership, positions, marks and decision headers from one
+  committed state of the store. The checks that open the store and confirm
+  the snapshot's seal come first. A change committed on another connection
+  after them is not mixed into the read; the next read sees it. The read
+  writes nothing, and a transaction you have open on the connection is used
+  as it is and left open.
 
 ## DuckDB settings on shared connections
 

@@ -1375,9 +1375,12 @@ quarantine unacknowledged boundary.
 \item \code{ledgr_snapshot_sessions_invalid} reports the snapshot sessions invalid
 boundary.
 \item \code{ledgr_diagnostic_corrupt} reports that the durable diagnostic trace is
-not an exact, ordered logical record. When the members resolved from the
-sealed facts are not the list the strategy was handed, it carries
-\code{run_id} and \code{ts_utc}, the first such decision pulse.
+not an exact, ordered logical record. When the decision axis rebuilt from
+the sealed facts is not the one a decision header records, it carries
+\code{run_id} and \code{ts_utc}, the first such decision pulse: the members are
+not the list the strategy was handed, the held nonmembers do not fill
+the header's cells, a held nonmember has lost its sealed close, or a
+decided pulse has no header.
 \item \code{ledgr_diagnostic_resource_exhausted} reports that exact diagnostic
 validation or decoding exhausted the database engine's available memory.
 \item \code{ledgr_strategy_ambient_rng_not_supported} reports the strategy ambient

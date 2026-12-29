@@ -2216,9 +2216,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   line feed and, per ID in order, the decimal length of its UTF-8 bytes, a
   colon and those bytes. A sink that keeps no trace digests nothing. Every
   reconstruction of the decision axis is compared with it: whole-trace
-  validation in its axis statement; each read of the decision trace in its
-  own statement, a full or filtered history, a point read also when a stored
-  decision answers it, and a read whose filters select no row; the
+  validation in its axis statement; each read that generates holds, in its
+  own statement: a full or filtered history, a point read also when a stored
+  decision answers it, and such a read whose filters select no row; the
   availability views at committed headers; and recovery. A difference refuses
   `ledgr_diagnostic_corrupt` with the run and the pulse. The comparison proves
   that a reconstruction names the list the producer handed over, in its
@@ -3947,19 +3947,25 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   times the views project as before.
   An availability or explanation read sees one committed state of the store,
   from the decision trace through membership, positions, marks and header
-  checks to the published projection. On an idle connection ledgr opens its
+  checks to the published projection. The store gate, the run's source
+  binding and the snapshot's seal check come before that state. On an idle
+  connection ledgr opens its
   own read transaction and rolls it back on every exit, a refusal and an
   interrupt included; it writes nothing. A caller's active transaction is
   borrowed, neither committed nor rolled back, and validated cold. Inside
   ledgr's own read transaction the persisted-state proof may be used and is
   never stored: it is stored only by validation outside a transaction, before
-  the read, and it is used only while the store token, read after the
-  transaction's snapshot is fixed, equals the stored one. Where it differs or
+  the read, and only when the store token is the same before and after that
+  validation, and it is used only while the store token, read after the
+  transaction's snapshot of the run store is fixed, equals the stored one. A
+  separately attached snapshot file is read-only on the connection, and its
+  snapshot is fixed at its first read. Where the token differs or
   cannot be taken, the read validates its own snapshot. The token sees a
   commit through the size and modification time of the store files. It
-  supports reuse and guarantees nothing: a commit that left both unchanged
-  would not be seen by it, and each read statement proves its own axis
-  whether or not a proof is reused.
+  supports reuse and guarantees nothing: a change that left both unchanged (a
+  commit inside one file-time tick, or a file replaced by one of the same
+  size and time) would not be seen by it, and each read statement proves its
+  own axis whether or not a proof is reused.
   `feature_identity` and `detail` are native list-columns. Absent records
   give `NULL` and an explicitly empty detail gives `list()`. Keep the
   memory sink's restricted retention and original diagnostic sequences.

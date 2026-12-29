@@ -721,7 +721,9 @@ test_that("declared projection proves its published axis flags and held suffix",
   # through them.
   seen <- 0L
   only <- NA_integer_
-  for (fault in c("order", "flag", "suffix", "names", "held", "ambiguous")) {
+  # `count` changes the member count with the axis kept; `held_names` changes
+  # only the names of the held flags.
+  for (fault in c("order", "flag", "suffix", "names", "held", "ambiguous", "count", "held_names")) {
     testthat::with_mocked_bindings({
       expect_error(ledgr::ledgr_results(f$bt, "availability"), "decision-axis evidence",
         class = "ledgr_diagnostic_corrupt")
@@ -746,6 +748,8 @@ test_that("declared projection proves its published axis flags and held suffix",
         if (fault == "names") names(v$member)[match(c("BBB", "AAA"), names(v$member))] <- c("AAA", "BBB")
         if (fault == "held") v$held[["BBB"]] <- TRUE
         if (fault == "ambiguous") names(v$member)[names(v$member) == "CCC"] <- "BBB"
+        if (fault == "count") v$member[["AAA"]] <- TRUE
+        if (fault == "held_names") names(v$held)[match(c("BBB", "AAA"), names(v$held))] <- c("AAA", "BBB")
         v
       }
       p
@@ -823,6 +827,61 @@ test_that("a view read publishes the state it started on and the next read refus
   expect_true(any(!av$ts_utc %in% at))
   expect_identical(av$member, rep(TRUE, nrow(av)))
   expect_no_error(ledgr::ledgr_run_explain(bt, "AAA"))
+})
+
+# LDG-3458 close review, finding 1: three contracted refusals that a reused
+# validation proof cannot stand for. The store-file probe is made blind, so
+# only the read's own check can refuse.
+test_that("a reused validation proof stands for no held-suffix count, missing header or bar-native header cells", {
+  refused <- function(read, at) {
+    e <- expect_error(read(), "decision-axis evidence", class = "ledgr_diagnostic_corrupt")
+    expect_identical(as.numeric(e$ts_utc), as.numeric(at))
+  }
+  # The read counts its own held nonmembers: cells = members + held nonmembers.
+  f <- member_record_fixture()
+  testthat::with_mocked_bindings({
+    expect_no_error(ledgr::ledgr_results(f$bt, "diagnostics"))
+    DBI::dbExecute(f$con, "DELETE FROM run_diagnostic_anchors WHERE instrument_id = 'AAA'")
+    refused(function() ledgr::ledgr_results(f$bt, "diagnostics"), f$first)
+  }, ledgr_diagnostic_persisted_state = function(...) list("unnoticed"), .package = "ledgr")
+  # A pulse with a decoded instrument decision must have a header at the view's lookup.
+  g <- member_record_fixture(function(ctx, params) {
+    x <- ctx$hold(); x[["CCC"]] <- 2; x
+  })
+  testthat::with_mocked_bindings({
+    expect_no_error(ledgr::ledgr_results(g$bt, "availability"))
+    DBI::dbExecute(g$con, "DELETE FROM run_diagnostic_pulses WHERE ts_utc = ?", params = list(g$first))
+    refused(function() ledgr::ledgr_results(g$bt, "availability"), g$first)
+    refused(function() ledgr::ledgr_run_explain(g$bt, "CCC", g$first), g$first)
+  }, ledgr_diagnostic_persisted_state = function(...) list("unnoticed"), .package = "ledgr")
+  # The bar-native view's configured vector fills each committed header's cells.
+  h <- member_record_fixture(dynamic = FALSE, sessions = FALSE)
+  expect_no_error(ledgr::ledgr_results(h$bt, "availability"))
+  DBI::dbExecute(h$con, "UPDATE run_diagnostic_pulses SET cells = 3 WHERE ts_utc = ?", params = list(h$first))
+  refused(function() ledgr::ledgr_results(h$bt, "availability"), h$first)
+})
+
+# LDG-3458 close review, finding 3: the read's refusal does not rest on stored
+# sequences being positive, which only whole-trace validation shows. With the
+# validation proof reused, a header whose digest is wrong refuses also when a
+# stored row sorts before the read's proof row.
+test_that("a stored row before the proof row is refused under a reused validation proof", {
+  f <- member_record_fixture()
+  empty <- "9a1efa23634224562d127a4111ca02381e43b950ce56cb56911cd045ee986bd2"
+  testthat::with_mocked_bindings({
+    reference <- ledgr::ledgr_results(f$bt, "diagnostics")
+    expect_true(all(reference$diagnostic_seq > 0L))
+    expect_equal(DBI::dbExecute(f$con, "UPDATE run_diagnostic_pulses SET member_digest = ? WHERE ts_utc = ?",
+      params = list(empty, f$first)), 1)
+    e <- expect_error(ledgr::ledgr_results(f$bt, "diagnostics"), "decision-axis evidence",
+      class = "ledgr_diagnostic_corrupt")
+    expect_identical(as.numeric(e$ts_utc), as.numeric(f$first))
+    row <- DBI::dbGetQuery(f$con, "SELECT * FROM run_diagnostics ORDER BY diagnostic_seq LIMIT 1")
+    expect_identical(nrow(row), 1L)
+    row$diagnostic_seq <- -1L
+    DBI::dbAppendTable(f$con, "run_diagnostics", row)
+    expect_error(ledgr::ledgr_results(f$bt, "diagnostics"), "coverage", class = "ledgr_diagnostic_corrupt")
+  }, ledgr_diagnostic_persisted_state = function(...) list("unnoticed"), .package = "ledgr")
 })
 
 # LDG-3458 review round 2, finding 2: one view read publishes one committed
