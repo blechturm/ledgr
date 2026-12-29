@@ -717,8 +717,24 @@ test_that("borrowed and attached verification keep canonical order and the actua
     # check has already succeeded on a different connection.
     DBI::dbExecute(con, "CREATE MACRO sha256(x) AS 'wrong'")
     shadow_r5_operators(con)
-    expect_identical(ledgr::ledgr_snapshot_seal(con, candidate$snapshot_id), baseline$root)
+    # Cut 70 LDG-3459: maintainer disposition 2026-12-29 retains the public
+    # refusal and unchanged snapshot, alongside Cut 57's hash-level immunity.
+    before <- DBI::dbGetQuery(con, "SELECT * FROM snapshots WHERE snapshot_id = ?",
+                             params = list(candidate$snapshot_id))
+    expect_error(ledgr::ledgr_snapshot_seal(con, candidate$snapshot_id),
+                 class = "ledgr_duckdb_setting_unsupported")
+    after <- DBI::dbGetQuery(con, "SELECT * FROM snapshots WHERE snapshot_id = ?",
+                            params = list(candidate$snapshot_id))
+    expect_identical(after, before)
+    expect_identical(after$status, "CREATED")
+    expect_true(is.na(after$snapshot_hash))
+    expect_true(is.na(after$snapshot_hash_rule_version))
+    expect_identical(ledgr:::ledgr_snapshot_hash(con, candidate$snapshot_id), baseline$root)
     expect_identical(r5_reference_root(con, candidate$snapshot_id), baseline$root)
+    DBI::dbExecute(con, "SET SESSION default_order = 'ASC'")
+    DBI::dbExecute(con, "SET SESSION default_null_order = 'NULLS_LAST'")
+    DBI::dbExecute(con, "SET SESSION default_collation = ''")
+    expect_identical(ledgr::ledgr_snapshot_seal(con, candidate$snapshot_id), baseline$root)
     expect_equal(threads(con), 2)
     expect_equal(threads(brother), 2)
   })
