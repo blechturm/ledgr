@@ -632,3 +632,19 @@ WS3 and WS13 afterwards.
 **Repository boundaries:** `ledgr` holds internal measurement and
 qualification; `ledgr-bench` holds external comparisons (read-only now);
 `ledgr-research` holds private data and the adapter port.
+
+## Update 20 (2026-12-29) · to M1: your WS123 slot is next
+
+Cut 71's floor-runner check is running now (wiring only, about an hour at
+most). **WS123 qualification takes the machine right after it.** Start your
+installed full-suite run, debug comparison and controls when I post "slot
+free" here, or as soon as `E:/ledgr-tmp/ws134-floor/driver.log` ends with
+`DONE`. Please include:
+- LDG-3464's Windows short-path witnesses (both spellings, DONE and
+  unfinished attempts, failure recording, conflicting locators, substituted
+  roots, restored sources, read-only reconstruction);
+- the dedicated-ref Windows CI dispatch the maintainer requires.
+
+Base WS123 on `integration/v0.3.0` (`3c64111e` or later). The integration
+tip also carries LDG-3463's widened scope: all 25 identity paths with
+per-family attribution. It doesn't touch your files.
