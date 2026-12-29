@@ -36,18 +36,25 @@ order checks must survive score and recovery tests.
 | WS126 · LDG-3449 | M1 after both implementation deltas. One combined marker, fixtures, integrated checks and reconciliation. | Separate WS126 Type 1 close across both tickets. Independent WS132 Type 1 close covers the integrated membership delta. |
 
 Use disposable development stores only on partial branches. No intermediate
-format for consumers. Follow [WS132's handoff, Section 5](https://github.com/blechturm/ledgr/blob/497f4c89/dev/audit/ws3_ws9/ws132_delta.md).
+format for consumers. The [maintainer's 2026-12-29 decision](https://github.com/blechturm/ledgr/blob/028594ab2/dev/audit/m1/release-lead.md)
+supersedes the order of steps 3 and 4 for the marker in
+[WS132's handoff, Section 5](https://github.com/blechturm/ledgr/blob/497f4c89/dev/audit/ws3_ws9/ws132_delta.md).
 After registration and explicit go-aheads, obtain independent technical
 review of both implementations. Combine both deltas on the common pin.
-Run the eight gates on this private candidate with codec 4 and newly
-created stores. Only after they pass does WS126 apply the combined schema
-marker and final fixtures once. No store-gate bypass, historical store
-reuse or pre-gate fixtures promoted as final. On a miss stop finalization
-and return to the maintainer. Record both SHAs and confirm only the
-reviewed format closeout separates gate evidence from final qualification.
-A measured-path change requires lead reconciliation before relying on
-that evidence. Keep both reviews separate from the joint qualification.
-No duplicate heavy run.
+**WS126 applies the single candidate marker before timing.** Use the
+joint candidate with codec 4, its typed bindings and the independently
+reviewed catalogue delta. Create separate fresh stores for the two
+timing arms. Confirm both constructors and fixtures. Keep the candidate
+provisional. Freeze and final acceptance require passing all eight gates.
+
+[The registry witness](https://github.com/blechturm/ledgr/blob/c7ca9a3c2/dev/audit/m1/cut64-registry.md)
+shows why two arms at the same schema with incompatible codec markers
+cannot share the registered lookup. Do not bypass the gate or promote
+a partial build. On a miss stop finalization and return to the maintainer.
+Record the measured commit. No second marker edit. Any subsequent R or
+src change returns the applicability of the window to the maintainer.
+Keep both reviews separate from the joint qualification. No duplicate
+heavy run.
 
 ## LDG-3448 · what the researcher can compare
 
