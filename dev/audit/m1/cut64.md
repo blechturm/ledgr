@@ -17,7 +17,9 @@ in full. LDG-3457 withdrawn. No membership redesign. One release boundary
 prevents two rebuilds and avoids different meanings under one current
 format. Neither workstream changes the other's proof.
 
-Planning pin dc0d9b4a includes Q1, Cut 66 and Cut 67. Before implementation
+Planning pin dc0d9b4a includes Q1, Cut 66 and Cut 67. [Revision 68](https://github.com/blechturm/ledgr/blob/166d4386/inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#revision-68)
+changes campaign scope without changing the registered Cut 43 gates.
+Before implementation
 the lead names one later integrated base for both teams. Reconcile WS123,
 Cuts 63, 68, 69 and 70 and the WS135 prints on that base. Preserve Cut 69
 admission and hunk order in availability-provider-prepared.R. Land WS123
@@ -34,11 +36,18 @@ order checks must survive score and recovery tests.
 | WS126 · LDG-3449 | M1 after both implementation deltas. One combined marker, fixtures, integrated checks and reconciliation. | Separate WS126 Type 1 close across both tickets. Independent WS132 Type 1 close covers the integrated membership delta. |
 
 Use disposable development stores only on partial branches. No intermediate
-format for consumers. Assemble both deltas on the lead's candidate before
-setting the candidate marker and running the integrated gates. The marker
-is provisional until all eight gates pass. If performance or a proof fails,
-stop finalization and return to the maintainer. Keep both reviews separate
-from the joint qualification. No duplicate heavy run.
+format for consumers. Follow [WS132's handoff, Section 5](https://github.com/blechturm/ledgr/blob/497f4c89/dev/audit/ws3_ws9/ws132_delta.md).
+After registration and explicit go-aheads, obtain independent technical
+review of both implementations. Combine both deltas on the common pin.
+Run the eight gates on this private candidate with codec 4 and newly
+created stores. Only after they pass does WS126 apply the combined schema
+marker and final fixtures once. No store-gate bypass, historical store
+reuse or pre-gate fixtures promoted as final. On a miss stop finalization
+and return to the maintainer. Record both SHAs and confirm only the
+reviewed format closeout separates gate evidence from final qualification.
+A measured-path change requires lead reconciliation before relying on
+that evidence. Keep both reviews separate from the joint qualification.
+No duplicate heavy run.
 
 ## LDG-3448 · what the researcher can compare
 
@@ -171,6 +180,18 @@ verified predecessor. No number allocated here. Confirm the concrete
 map at coordinated review on the common base. Reconcile
 R/experiment-store-schema.R, R/store-gate.R, WS132's codec declaration
 and R/db-schema-current.R. Both changed integers already have keys.
+The [accepted conditional rule](https://github.com/blechturm/ledgr/blob/166d4386/inst/design/rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_synthesis.md#L216-L224)
+applies only if 136 remains the verified predecessor. Recheck all 46
+typed bindings against the common base. The only expected changes are
+experiment_store_schema_version and ledgr_diagnostic_codec_rule_version.
+No new key. The [measured catalogue input](https://github.com/blechturm/ledgr/blob/497f4c89/dev/audit/ws3_ws9/ws132_delta.md#1-column-and-catalogue-delta)
+on b5f06b03 under DuckDB 2.0.0 and 2.0.1 adds just two rows to
+run_diagnostic_pulses. Expect ordinal 6 member_digest VARCHAR NOT NULL without
+default, then a CHECK using regexp_full_match(member_digest, '[0-9a-f]{64}').
+Verify row ordering and any shifted fixture ordinals. WS132 supplies
+the measured implementation delta on the common pin for independent
+comparison. Preserve WS135 explanation prints. Prototype cost is
+preparation evidence only.
 Verify typed values, exact differences and refusal for missing, stale,
 malformed or extra entries. No parallel fingerprint.
 
