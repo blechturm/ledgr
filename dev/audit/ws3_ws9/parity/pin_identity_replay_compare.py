@@ -1,4 +1,4 @@
-"""Usage: python -B pin_identity_replay_compare.py <checkout> <prep6-capture> <prep8> <old-dir> <new-dir> <fresh-out> [new-overlay]
+"""Usage: python -B pin_identity_replay_compare.py <checkout> <prep6-capture> <prep8> <old-dir> <new-dir> <fresh-out> [new-overlay] [old-overlay]
 Reuse prep 8's projection/comparison, then dispose each remaining occurrence.
 No numerical tolerance, path normalization, or digest-gate exemption.
 """
@@ -14,6 +14,7 @@ import sys
 sys.dont_write_bytecode = True
 root, capture, prep8, old, new, out = map(pathlib.Path, sys.argv[1:7])
 overlay = pathlib.Path(sys.argv[7]) if len(sys.argv) > 7 else new
+old_overlay = pathlib.Path(sys.argv[8]) if len(sys.argv) > 8 else old
 out.mkdir(parents=True, exist_ok=False)
 support = root / 'dev/audit/ws3_ws9/parity'
 sys.path.insert(0, str(support))
@@ -32,6 +33,10 @@ assert sorted(inventory, key=lambda r: tuple(r.values())) == sorted(list(csv.Dic
 captures = load_captures([capture])
 previous = {(r['workload'], r['path'], r['location'], r['field'], r['build']): r for r in prior['checks']}
 gate = list(csv.DictReader((old / 'table_digests.csv').open(encoding='utf-8')))
+if old_overlay != old:
+    extra=list(csv.DictReader((old_overlay/'table_digests.csv').open(encoding='utf-8')))
+    replaced={r['workload'] for r in extra}
+    gate=[r for r in gate if r['workload'] not in replaced]+extra
 gated = {w: all(r['equal'] == 'TRUE' for r in gate if r['workload'] == w) for w in {r['workload'] for r in gate}}
 missing = object()
 
@@ -106,7 +111,8 @@ for r in inventory:
             port_tabs = read(folder, w + '_identity.json')
             paths = [path for path, tabs in port_tabs.items() if isinstance(tabs, dict) and 'sweep' in tabs]
             assert len(paths) == len(data.get('sweeps', [])), (w, paths, len(data.get('sweeps', [])))
-            cache[w] = (read(old, w + '_identity.json'), port_tabs, data, dict(zip(paths, data.get('sweeps', []))))
+        old_folder = old_overlay if (old_overlay/(w+'_identity.json')).exists() else old
+        cache[w] = (read(old_folder, w + '_identity.json'), port_tabs, data, dict(zip(paths, data.get('sweeps', []))))
         old_tabs, port_tabs, data, sweeps = cache[w]
         if gated.get(w):
             old_value = generated(old_tabs[p], loc, field)

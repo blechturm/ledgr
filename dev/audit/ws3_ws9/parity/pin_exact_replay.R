@@ -16,6 +16,16 @@ norm <- function(x) {
   sub("[.]000000Z$", "Z", as.character(x))
 }
 same <- function(x, y) (is.na(x) & is.na(y)) | (!is.na(x) & !is.na(y) & x == y)
+checked_match <- function(x, table, label) {
+  if (anyDuplicated(table)) stop("Duplicated lookup key: ", label)
+  j <- match(x, table)
+  if (anyNA(j)) stop("Unmatched lookup key: ", label)
+  j
+}
+checked_index <- function(x, j, label) {
+  if (length(j) != 1L || is.na(j) || j < 1L || j > length(x)) stop("Invalid indexed lookup: ", label)
+  x[[j]]
+}
 rowkey <- function(d) {
   fields <- intersect(c("run_id", "candidate_id", "ts_utc", "instrument_id", "event_seq", "diagnostic_seq", "trade_seq", "seq", "metric"), names(d))
   if (!nrow(d)) return(character())
@@ -50,6 +60,8 @@ replay <- function(now, bars, workload, rounded, run_key, is_sweep) {
   tabs <- lapply(now, function(d) if (is.data.frame(d)) numeric_frame(d) else d)
   events <- tabs$ledger_events; events <- events[order(events$event_seq), ]
   eq <- tabs$equity_curve; eq <- eq[order(eq$ts_utc), ]
+  checked_match(events$event_seq, events$event_seq, "ledger event sequence")
+  checked_match(eq$ts_utc, eq$ts_utc, "equity pulse")
   diag <- tabs$run_diagnostics
   ids <- sort(unique(c(as.character(bars$instrument_id), as.character(events$instrument_id))))
   ids <- ids[!is.na(ids) & nzchar(ids)]
@@ -104,7 +116,10 @@ replay <- function(now, bars, workload, rounded, run_key, is_sweep) {
         price <- rounding(transformed)
         fee <- (0 + fixed) + abs(q * transformed) * bps / 10000
         delta <- if (ev$side == "BUY") -(q * price + fee) else q * price - fee
-      } else if (!opening && ev$event_type == "DISPOSITION") price <- rounding(price)
+      }
+      # No disposition occurs in this inventory. Refuse rather than round a
+      # copied output price without an independently supplied rule/input.
+      if (ev$event_type == "DISPOSITION") stop("Disposition arithmetic is not established by this replay")
       cash <- cash + delta
       gross <- closed <- 0; remaining <- q
       if (fill || ev$event_type == "DISPOSITION") {
@@ -172,8 +187,7 @@ replay <- function(now, bars, workload, rounded, run_key, is_sweep) {
     }
   }
   if (nrow(expected_fills)) for (i in seq_len(nrow(expected_fills))) {
-    j <- match(expected_fills$event_seq[[i]], expected_events$event_seq)
-    if (is.na(j)) next
+    j <- checked_match(expected_fills$event_seq[[i]], expected_events$event_seq, "fill event link")
     for (col in c("price", "fee", "qty")) expected_fills[[col]][[i]] <- expected_events[[col]][[j]]
     expected_fills$realized_pnl[[i]] <- if (expected_fills$action[[i]] == "CLOSE") event_pnl[[j]] else 0
   }
@@ -194,8 +208,8 @@ replay <- function(now, bars, workload, rounded, run_key, is_sweep) {
     if (same(raw, diag$position_before[[i]])) raw <- snap$held[[instrument]]
     if (is.finite(raw) && is.finite(diag$target_after_risk[[i]])) expected_diag$target_after_risk[[i]] <- if (is.null(cap)) raw else min(max(raw, 0), (cap * snap$equity) / snap$marks[[instrument]])
     if (diag$stage[[i]] == "execution") {
-      j <- match(diag$event_seq[[i]], expected_events$event_seq)
-      if (!is.na(j)) {
+      if (!is.na(diag$event_seq[[i]])) {
+        j <- checked_match(diag$event_seq[[i]], expected_events$event_seq, "execution diagnostic event link")
         expected_diag$price[[i]] <- expected_events$price[[j]]; expected_diag$quantity[[i]] <- expected_events$qty[[j]]
         expected_diag$position_before[[i]] <- event_before[[j]]; expected_diag$position_after[[i]] <- event_after[[j]]
       }
@@ -224,11 +238,12 @@ replay <- function(now, bars, workload, rounded, run_key, is_sweep) {
 # Prepare once per current run/candidate. No pin trace or pin quantity is
 # passed to replay, including for the worker-named committed witnesses.
 cache <- new.env(parent = emptyenv()); captures <- new.env(parent = emptyenv())
+price_checks <- list()
 labels <- read.csv(file.path(dirname(a[[2L]]), "analysis-delivery/candidate_label_alignment.csv"), colClasses = "character")
 get_capture <- function(w) {
   if (!exists(w, captures, inherits = FALSE)) {
     d <- readRDS(file.path(a[[2L]], paste0(w, "_tables.rds")))
-    assign(w, list(now = d$now, bars = d$bars, probes = d$probes), captures)
+    assign(w, list(oracle = d$oracle, now = d$now, bars = d$bars, probes = d$probes), captures)
   }
   get(w, captures)
 }
@@ -238,29 +253,87 @@ get_run <- function(w, path, rid, sweep) {
   d <- get_capture(w)
   if (sweep) {
     paths <- names(Filter(function(x) is.list(x) && is.data.frame(x$sweep), d$now))
-    si <- match(path, paths); label <- labels[labels$workload == w & labels$path == path & labels$recorded == rid, ]
+    si <- checked_match(path, paths, "sweep path"); label <- labels[labels$workload == w & labels$path == path & labels$recorded == rid, ]
+    stopifnot(nrow(label) <= 1L)
     cid <- if (nrow(label)) label$current[[1L]] else rid
-    now <- if (!is.na(si) && length(d$probes) >= si) d$probes[[si]][[cid]] else NULL
+    if (length(d$probes) < si || !cid %in% names(d$probes[[si]])) stop("Missing candidate probe")
+    now <- d$probes[[si]][[cid]]
   } else {
     now <- lapply(d$now[[path]], function(t) if (is.data.frame(t) && "run_id" %in% names(t)) t[t$run_id == rid, , drop = FALSE] else t)
   }
   bars <- if (length(d$bars)) do.call(rbind, d$bars) else data.frame()
-  z <- tryCatch(list(rounded = replay(now, bars, w, TRUE, rid, sweep), current = replay(now, bars, w, FALSE, rid, sweep)), error = function(e) list(error = conditionMessage(e)))
+  z <- list(rounded = replay(now, bars, w, TRUE, rid, sweep), current = replay(now, bars, w, FALSE, rid, sweep))
   for (arm in c("rounded", "current")) if (!is.null(z[[arm]])) {
     z[[arm]]$keys <- lapply(z[[arm]], function(t) if (is.data.frame(t)) rowkey(t) else NULL)
+  }
+  # Cover prices even when equal baseline prices excluded them from the 36
+  # differing kinds. Same arithmetic, fresh table endpoints, literal equality.
+  if (!sweep) for (arm in c("rounded", "current")) {
+    endpoint <- d[[if (arm == "rounded") "oracle" else "now"]][[path]]
+    for (tabname in c("ledger_events", "fills", "trades")) {
+      tab <- endpoint[[tabname]]; pred <- z[[arm]][[tabname]]
+      if (!is.data.frame(tab) || !is.data.frame(pred)) next
+      tab <- tab[tab$run_id == rid, , drop = FALSE]
+      if (tabname == "ledger_events") tab <- tab[tab$event_type == "FILL", , drop = FALSE]
+      link <- function(t) if (tabname == "ledger_events") as.character(t$event_seq) else paste(t$event_seq, t$action)
+      ix <- checked_match(link(tab), link(pred), "complete event price")
+      if (nrow(tab)) price_checks[[length(price_checks) + 1L]] <<- data.frame(workload = w, path = path, run_id = rid,
+        arm = arm, table = tabname, key = link(tab), field = "price", target = sprintf("%.17g", num(tab$price)),
+        replayed = sprintf("%.17g", pred$price[ix]), exact = same(num(tab$price), pred$price[ix]))
+    }
   }
   cat(key, if (is.null(z$error)) "replayed" else z$error, "\n")
   assign(key, z, cache); z
 }
+endpoint_value <- function(r, arm) {
+  parts <- strsplit(r$key, ";", fixed = TRUE)[[1L]]
+  kv <- setNames(sub("^[^=]*=", "", parts), sub("=.*$", "", parts))
+  sweep <- r$table %in% c("sweep", "sweep_returns", "sweep_trades")
+  rid <- if (sweep) kv[["candidate_id"]] else if (r$kind == "K53") sub(" [^ ]*$", "", r$key) else kv[["run_id"]]
+  path <- if (r$kind == "K53") "run" else r$path
+  d <- get_capture(r$workload)
+  # Comparison targets come from the captured tables on this invocation,
+  # never from replay output. The saved inventory is only a checked index.
+    tabs <- d[[arm]][[path]]
+    tabname <- sub(",.*$", "", r$table)
+    tab <- tabs[[tabname]]
+    if (!is.data.frame(tab) || !r$column %in% names(tab)) stop("Missing endpoint table/column")
+    if (r$kind == "K53") {
+      j <- checked_match(r$key, paste(tab$run_id, as.integer(tab$diagnostic_seq)), "reason endpoint")
+    } else if (sweep) {
+      cid <- rid
+      if (arm == "now") {
+        label <- labels[labels$workload == r$workload & labels$path == path & labels$recorded == rid, ]
+        stopifnot(nrow(label) <= 1L)
+        if (nrow(label)) cid <- label$current[[1L]]
+      }
+      tab <- tab[tab$candidate_id == cid, , drop = FALSE]
+      tab$candidate_id <- rid
+      j <- checked_match(r$key, rowkey(tab), "sweep endpoint")
+    } else j <- checked_match(r$key, rowkey(tab), "run endpoint")
+    checked_index(tab[[r$column]], j, "endpoint value")
+}
+check_rows <- function(inventory) {
 results <- inventory
 results$replayed <- results$current_replayed <- ""
-results$exact <- FALSE; results$reason <- "No independent replay for this row"
+results$exact <- FALSE; results$both_missing <- FALSE
+results$standing <- "not established"; results$reason <- "No conditional replay for this row"
+results$target_verified <- FALSE
+results$direct_reason_equal <- FALSE; results$reason_rebuilt <- FALSE
 for (i in seq_len(nrow(results))) {
   r <- results[i, ]; parts <- strsplit(r$key, ";", fixed = TRUE)[[1L]]
   kv <- setNames(sub("^[^=]*=", "", parts), sub("=.*$", "", parts))
   sweep <- r$table %in% c("sweep", "sweep_returns", "sweep_trades")
   rid <- if (sweep) kv[["candidate_id"]] else if (r$kind == "K53") sub(" [^ ]*$", "", r$key) else kv[["run_id"]]
   path <- if (r$kind == "K53") "run" else r$path
+  t0 <- endpoint_value(r, "oracle"); t1 <- endpoint_value(r, "now")
+  if (r$kind != "K53") { t0 <- num(t0); t1 <- num(t1) }
+  saved0 <- if (r$kind == "K53") r$recorded else num(r$recorded)
+  saved1 <- if (r$kind == "K53") r$current else num(r$current)
+  if (!same(t0, saved0) || !same(t1, saved1)) stop("Stale inventory target: ", r$workload, "/", r$kind, "/", r$key, "/", r$column)
+  results$target_verified[[i]] <- TRUE
+  results$recorded[[i]] <- if (r$kind == "K53") t0 else sprintf("%.17g", t0)
+  results$current[[i]] <- if (r$kind == "K53") t1 else sprintf("%.17g", t1)
   z <- get_run(r$workload, path, rid, sweep)
   if (!is.null(z$error)) { results$reason[[i]] <- z$error; next }
   actual <- sub(",.*$", "", r$table)
@@ -268,8 +341,7 @@ for (i in seq_len(nrow(results))) {
     if (is.null(pred)) return(NULL)
     if (r$kind == "K53") {
       d <- get_capture(r$workload); current_diag <- d$now$run$run_diagnostics
-      j <- match(r$key, paste(current_diag$run_id, as.integer(current_diag$diagnostic_seq)))
-      if (is.na(j)) return(NULL)
+      j <- checked_match(r$key, paste(current_diag$run_id, as.integer(current_diag$diagnostic_seq)), "reason replay")
       text <- as.character(current_diag$reasons[[j]])
       if (is.na(text) || !grepl(",", text, fixed = TRUE)) return(text)
       cutoff <- substr(norm(current_diag$ts_utc[[j]]), 1L, 10L); values <- numeric()
@@ -283,40 +355,52 @@ for (i in seq_len(nrow(results))) {
       }
       return(paste(format(values, digits = 17L), collapse = ","))
     }
-    if (actual == "metrics") return(unname(pred$metrics[kv[["metric"]]]))
-    if (actual == "sweep") return(unname(pred$metrics[r$column]))
+    if (actual == "metrics") return(unname(pred$metrics[[checked_match(kv[["metric"]], names(pred$metrics), "metric")]]))
+    if (actual == "sweep") return(unname(pred$metrics[[checked_match(r$column, names(pred$metrics), "sweep metric")]]))
     if (actual == "sweep_returns") {
-      e <- pred$equity_curve; j <- match(kv[["ts_utc"]], norm(e$ts_utc))
+      e <- pred$equity_curve; j <- checked_match(kv[["ts_utc"]], norm(e$ts_utc), "return pulse")
       return(if (r$column == "equity") e$equity[j] else c(NA_real_, e$equity[-1L] / head(e$equity, -1L) - 1)[j])
     }
-    if (actual == "sweep_trades") return(pred$trades$realized_pnl[as.integer(kv[["seq"]])])
+    if (actual == "sweep_trades") return(checked_index(pred$trades$realized_pnl, as.integer(kv[["seq"]]), "retained trade"))
     tab <- pred[[actual]]
     if (!is.data.frame(tab) || !r$column %in% names(tab)) return(NULL)
     key <- pred$keys[[actual]]
     # Current keyed diagnostic columns include the same event_seq NA token.
-    j <- match(r$key, key)
-    if (is.na(j)) return(NULL)
+    j <- checked_match(r$key, key, "replayed row")
     tab[[r$column]][[j]]
   }
   p <- extract(z$rounded); c <- extract(z$current)
   if (length(p) != 1L || length(c) != 1L) next
   if (r$kind == "K53") {
-    exact <- same(p, r$recorded) && same(c, r$current)
+    direct <- !is.na(t0) && !is.na(t1) && nzchar(t0) && nzchar(t1) && t0 == t1
+    rebuilt <- !is.na(t1) && grepl(",", t1, fixed = TRUE)
+    results$direct_reason_equal[[i]] <- direct; results$reason_rebuilt[[i]] <- rebuilt
+    exact <- direct || (rebuilt && same(p, t0) && same(c, t1))
+    missing <- (is.na(t0) || !nzchar(t0)) && (is.na(t1) || !nzchar(t1))
     results$replayed[[i]] <- if (is.na(p)) "" else p
     results$current_replayed[[i]] <- if (is.na(c)) "" else c
   } else {
-    exact <- same(p, num(r$recorded)) && same(c, num(r$current))
+    exact <- same(p, t0) && same(c, t1)
+    missing <- is.na(t0) && is.na(t1)
     results$replayed[[i]] <- sprintf("%.17g", p); results$current_replayed[[i]] <- sprintf("%.17g", c)
   }
-  results$exact[[i]] <- isTRUE(exact)
-  results$reason[[i]] <- if (isTRUE(exact)) "Both endpoint values reproduced by literal equality from current-side inputs" else "Literal replay differs; no bound credited"
+  results$both_missing[[i]] <- missing
+  results$exact[[i]] <- isTRUE(exact) && !missing
+  results$standing[[i]] <- if (missing) "both missing" else if (r$kind == "K53" && direct) "direct reason equality" else if (isTRUE(exact)) "exact conditional arithmetic" else "not established"
+  results$reason[[i]] <- if (missing) "Both endpoints missing; no exact credit" else if (r$kind == "K53" && direct) "Recorded and current full reason text compared directly" else if (isTRUE(exact)) "Exact, given the current build's event sequence and stated quantity inputs" else "Literal replay differs; no bound credited"
 }
+results
+}
+results <- check_rows(inventory)
 write.csv(results, file.path(a[[4L]], "exact_rows.csv"), row.names = FALSE, na = "", fileEncoding = "UTF-8")
+write.csv(do.call(rbind, price_checks), file.path(a[[4L]], "complete_event_prices.csv"), row.names = FALSE)
 groups <- split(seq_len(nrow(results)), paste(results$kind, results$workload, sep = "/"))
 summary <- do.call(rbind, lapply(groups, function(ix) data.frame(kind = results$kind[ix[[1L]]], workload = results$workload[ix[[1L]]],
   rows = length(ix), exact = sum(results$exact[ix]), inside_fault_sensitive_bound = 0L,
-  not_established = sum(!results$exact[ix]), smallest_defect_rejected = "not applicable; no bound used",
-  standing = if (all(results$exact[ix])) "exact" else "not established")))
+  both_missing = sum(results$both_missing[ix]),
+  direct_reason_equal = sum(results$direct_reason_equal[ix]),
+  not_established = sum(results$standing[ix] == "not established"), smallest_defect_rejected = "not applicable; no bound used",
+  standing = if (all(results$exact[ix] | results$both_missing[ix])) "established within stated conditional/direct scope" else "not established")))
 write.csv(summary, file.path(a[[4L]], "pin_exact_replay.csv"), row.names = FALSE)
 # The check is against independently reconstructed cash and positions on each
 # arm, never an identity made from that arm's recorded equity components.

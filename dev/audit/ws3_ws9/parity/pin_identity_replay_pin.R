@@ -1,4 +1,5 @@
 # Usage: Rscript --vanilla pin_identity_replay_pin.R <pin-lib> <recipes> <records> <fresh-out> feasibility <workloads>
+# Append recorded-locations [absent-location-probe.csv] to run at its recorded parent.
 # Reuse prep 8's canonical digest and recorded-run setup without its workload guard.
 script <- normalizePath(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]), winslash = "/")
 support <- dirname(script)
@@ -14,6 +15,21 @@ for (id in intersect(ids, names(a0_workloads))) recipes[[id]] <- local({
   key <- id; function() a0_run_workload(key, work)$tables
 })
 for (id in ids) {
+  if (length(a) >= 7L && a[[7L]] == "recorded-locations") {
+    recorded <- readRDS(file.path(records, "gate", paste0(id, ".rds")))
+    configs <- unlist(lapply(recorded, function(p) if (is.data.frame(p$runs)) p$runs$config_json else character()))
+    configs <- lapply(configs, function(v) jsonlite::fromJSON(gsub("\\\\", "\\", v, fixed = TRUE), simplifyVector = FALSE))
+    locators <- unique(unlist(lapply(configs, function(z) c(z$db_path, z$data$snapshot_db_path))))
+    stopifnot(length(locators) == 1L, dir.exists(dirname(locators)))
+    if (file.exists(locators)) {
+      stopifnot(length(a) == 8L)
+      baseline <- read.csv(a[[8L]])
+      absent <- baseline[baseline$workload == id & baseline$field == "db_path", ]
+      stopifnot(nrow(absent) == 1L, !absent$store_exists, absent$parent_recreated)
+    }
+    # dirname() normalizes separators on Windows; that changes config bytes.
+    work <- substr(locators, 1L, nchar(locators) - nchar(basename(locators)) - 1L); setwd(work)
+  }
   if (!is.null(loop_entry_rng[[id]])) loop_entry_rng[[id]]()
   result <- tryCatch(recipes[[id]](), error = function(e) list(escaped = list(error = data.frame(
     class = class(e)[[1L]], message = redact(conditionMessage(e))))))

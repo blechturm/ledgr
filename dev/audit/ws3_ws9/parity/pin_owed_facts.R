@@ -1,13 +1,52 @@
 # Usage: Rscript --vanilla pin_owed_facts.R <library> <checkout> <recording-recipes> <records> <fresh-out> <old|new> [workload,...]
+# Optional after workloads: recorded-locations [absent-location-probe.csv]
 # Regenerate original fixture facts with public constructors. Old full recipes
 # first reproduce every recorded table; failed digest gates withhold facts.
 task <- commandArgs(TRUE)
-stopifnot(length(task) %in% 6:7, task[[6L]] %in% c("old", "new"), !dir.exists(task[[5L]]))
+# Usage: Rscript --vanilla pin_owed_facts.R --locations <records> <fresh-out>
+# Inspect and try to recreate only absent recorded fixture directories. Never
+# overwrite an existing store. Personal locators stay in memory, not outputs.
+if (length(task) == 3L && task[[1L]] == "--locations") {
+  stopifnot(!dir.exists(task[[3L]]), startsWith(task[[3L]], "E:/ledgr-tmp/pin-port-all/"))
+  dir.create(task[[3L]], recursive = TRUE)
+  report <- list()
+  script_path <- sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]])
+  k <- read.csv(file.path(dirname(script_path), "pin_port_all_40343f75_kinds.csv"))
+  wanted <- c(sub("/.*", "", strsplit(k$which[[54L]], "; ", fixed = TRUE)[[1L]]),
+    "ovf_delta_then_lot", "ovf_hold_1.9", "ovf_lot_then_delta", "ovf_sell_1.9", "ovf_sell_10")
+  for (f in list.files(file.path(task[[2L]], "gate"), pattern = "[.]rds$", full.names = TRUE)) {
+    w <- sub("[.]rds$", "", basename(f))
+    if (!w %in% wanted) next
+    d <- readRDS(f)
+    for (p in names(d)) if (is.data.frame(d[[p]]$runs)) for (i in seq_len(nrow(d[[p]]$runs))) {
+      conf <- tryCatch(jsonlite::fromJSON(gsub("\\\\", "\\", d[[p]]$runs$config_json[[i]], fixed = TRUE), simplifyVector = FALSE), error = function(e) NULL)
+      if (is.null(conf)) next
+      for (field in c("db_path", "data.snapshot_db_path")) {
+        loc <- if (field == "db_path") conf$db_path else conf$data$snapshot_db_path
+        if (is.null(loc) || length(loc) != 1L || !grepl("^[A-Za-z]:[/\\\\]", loc)) next
+        parent <- dirname(loc); ancestor <- parent; depth <- 0L
+        while (!dir.exists(ancestor) && dirname(ancestor) != ancestor) { ancestor <- dirname(ancestor); depth <- depth + 1L }
+        # This is the necessary directory-creation probe authorized by item 7.
+        # Its diagnostics are deliberately not printed (they contain locators).
+        created <- if (dir.exists(parent)) TRUE else suppressWarnings(tryCatch(dir.create(parent, recursive = TRUE), error = function(e) FALSE))
+        report[[length(report) + 1L]] <- data.frame(workload = w, path = p, row = i, field = field,
+          location = paste0("<recorded location>/", basename(loc)), store_exists = file.exists(loc),
+          missing_parent_levels = depth, nearest_existing_parent_writable = file.access(ancestor, 2L) == 0L,
+          parent_recreated = created,
+          reason = if (!created) "Directory creation denied at recorded location by filesystem permissions" else
+            if (file.exists(loc)) "Existing recorded-location store; overwrite prohibited pending identification" else "Recorded parent recreated; literal-location rerun still required")
+      }
+    }
+  }
+  write.csv(do.call(rbind, report), file.path(task[[3L]], "recorded_locations.csv"), row.names = FALSE)
+  quit()
+}
+stopifnot(length(task) %in% 6:9, task[[6L]] %in% c("old", "new"), !dir.exists(task[[5L]]))
 entry <- getwd(); support <- file.path(task[[2L]], "dev/audit/ws3_ws9/parity")
 kinds <- read.csv(file.path(support, "pin_port_all_40343f75_kinds.csv"))
 task_ids <- sub("/.*", "", strsplit(kinds$which[[54L]], "; ", fixed = TRUE)[[1L]])
 stopifnot(length(task_ids) == 23L)
-if (length(task) == 7L) task_ids <- intersect(task_ids, strsplit(task[[7L]], ",", fixed = TRUE)[[1L]])
+if (length(task) >= 7L) task_ids <- intersect(task_ids, strsplit(task[[7L]], ",", fixed = TRUE)[[1L]])
 if (task[[6L]] == "old") {
   a <- c(task[[1L]], task[[3L]], task[[4L]], task[[5L]], "feasibility", paste(task_ids, collapse = ","))
   for (expr in parse(file.path(support, "pin_capture_probe.R"), keep.source = FALSE)) {
@@ -19,8 +58,27 @@ if (task[[6L]] == "old") {
     key <- id; function() a0_run_workload(key, work)$tables
   })
   gated <- setNames(rep(FALSE, length(task_ids)), task_ids)
+  scratch_work <- work
   differences <- list()
   for (id in task_ids) {
+    if (length(task) >= 8L && task[[8L]] == "recorded-locations") {
+      recorded <- readRDS(file.path(records, "gate", paste0(id, ".rds")))
+      configs <- unlist(lapply(recorded, function(p) if (is.data.frame(p$runs)) p$runs$config_json else character()))
+      configs <- lapply(configs, function(v) jsonlite::fromJSON(gsub("\\\\", "\\", v, fixed = TRUE), simplifyVector = FALSE))
+      locators <- unique(unlist(lapply(configs, function(z) c(z$db_path, z$data$snapshot_db_path))))
+      locators <- locators[grepl("^[A-Za-z]:[/\\\\]", locators)]
+      work <- scratch_work
+      if (length(locators)) {
+        stopifnot(length(locators) == 1L, dir.exists(dirname(locators)))
+        if (file.exists(locators)) {
+          stopifnot(length(task) == 9L)
+          baseline <- read.csv(task[[9L]])
+          absent <- baseline[baseline$workload == id & baseline$field == "db_path", ]
+          stopifnot(nrow(absent) == 1L, !absent$store_exists, absent$parent_recreated)
+        }
+        work <- substr(locators, 1L, nchar(locators) - nchar(basename(locators)) - 1L); setwd(work)
+      }
+    }
     result <- recipes[[id]]()
     recorded <- readRDS(file.path(records, "gate", paste0(id, ".rds")))
     cmp <- list()
@@ -88,6 +146,15 @@ owed_snapshot <- function(..., facts = NULL) {
 all_facts <- list(); statuses <- list()
 for (id in task_ids) {
   if (!gated[[id]]) next
+  if (task[[6L]] == "old" && length(task) >= 8L && task[[8L]] == "recorded-locations") {
+    recorded <- readRDS(file.path(records, "gate", paste0(id, ".rds")))
+    configs <- unlist(lapply(recorded, function(p) if (is.data.frame(p$runs)) p$runs$config_json else character()))
+    configs <- lapply(configs, function(v) jsonlite::fromJSON(gsub("\\\\", "\\", v, fixed = TRUE), simplifyVector = FALSE))
+    locators <- unique(unlist(lapply(configs, function(z) c(z$db_path, z$data$snapshot_db_path))))
+    locators <- locators[grepl("^[A-Za-z]:[/\\\\]", locators)]
+    work <- scratch_work
+    if (length(locators)) { work <- substr(locators[[1L]], 1L, nchar(locators[[1L]]) - nchar(basename(locators[[1L]])) - 1L); setwd(work) }
+  }
   fact_capture <- NULL
   err <- tryCatch({ recipes[[id]](); NULL }, error = identity)
   ok <- inherits(err, "owed_fixture_done") && length(fact_capture) > 0L

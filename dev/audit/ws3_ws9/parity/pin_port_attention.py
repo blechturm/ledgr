@@ -163,7 +163,7 @@ def main():
                 vb=(b.get('completion_status'),b.get('stop_reason'),norm(b.get('achieved_end_utc')))
                 compare('committed completion status/stop',rid,a,b,va,vb)
             for k,a,b in pair_rows(of,nf,['event_seq','action']):
-                compare('fill instrument/side/time',k,a,b,tuple(norm((a or {}).get(c)) for c in ['ts_utc','instrument_id','side']),tuple(norm((b or {}).get(c)) for c in ['ts_utc','instrument_id','side']))
+                compare('fill instrument/side/time/quantity',k,a,b,tuple(norm((a or {}).get(c)) for c in ['ts_utc','instrument_id','side'])+(number((a or {}).get('qty')),),tuple(norm((b or {}).get(c)) for c in ['ts_utc','instrument_id','side'])+(number((b or {}).get('qty')),))
             for k,a,b in pair_rows(od,nd,['diagnostic_seq']):
                 cols=['ts_utc','instrument_id','stage','outcome','reason_code','mark_source','mark_age']
                 compare('diagnostic categorical fields',k,a,b,tuple(norm((a or {}).get(c)) for c in cols),tuple(norm((b or {}).get(c)) for c in cols))
@@ -321,4 +321,70 @@ def main():
     (out/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
     print(json.dumps(summary,indent=2))
 
-if __name__=='__main__':main()
+def direct_events(root, capture, pin7, pin8, out):
+    """Usage: python -B pin_port_attention.py --direct <root> <capture> <pin7> <pin8> <fresh-out>
+    Literal event comparisons only; no arithmetic bounds or report overwrites.
+    Pin traces are the previously whole-outcome-digest-gated committed witnesses,
+    not actual worker observations. Retained projections are gated again here.
+    """
+    out.mkdir(parents=True, exist_ok=False)
+    captures=load_captures([capture]); checks=[]; scopes=[]
+    pin={f.name.removesuffix('_pin_traces.json'):json.loads(f.read_text(encoding='utf-8'))['probes']
+         for folder in (pin7,pin8) for f in folder.glob('*_pin_traces.json')}
+    def unique(rs, keys):
+        result={}
+        for r in rows(rs):
+            k=tuple(norm(r.get(c)) for c in keys)
+            if k in result:raise ValueError('Duplicated direct-event key '+str(k))
+            result[k]=r
+        return result
+    def gate(tabs, retained, cid):
+        e=unique(rows(tabs.get('equity_curve')),['ts_utc'])
+        er=[r for r in rows(retained.get('sweep_returns')) if r['candidate_id']==cid]
+        tr=[r for r in rows(retained.get('sweep_trades')) if r['candidate_id']==cid]
+        cl=[r for r in rows(tabs.get('fills')) if r.get('action')=='CLOSE']
+        return bool(er) and len(e)==len(er) and all((norm(r['ts_utc']),) in e and number(r['equity'])==number(e[(norm(r['ts_utc']),)]['equity']) for r in er) and len(tr)==len(cl) and all(number(a['realized_pnl'])==number(b['realized_pnl']) and norm(a['close_ts_utc'])==norm(b['ts_utc']) for a,b in zip(tr,cl))
+    for w,d in captures.items():
+        align_candidate_names(d)
+        for path,rid,old,now,sweep in run_pairs(w,d):
+            scope='committed run'
+            if sweep:
+                scope='committed candidate witness; not actual worker trace'
+                if w in pin and rid in pin[w]:
+                    old=pin[w][rid]
+                    if not gate(old,d['oracle'][path],rid) or not gate(now,d['now'][path],rid):
+                        raise ValueError('Retained witness gate differs '+w+'/'+path+'/'+rid)
+            for tab,kind,keys in [('ledger_events','ledger fill',['event_seq']),('ledger_events','opening lot',['event_seq']),('fills','fill reader',['event_seq','action'])]:
+                def subset(t):
+                    rs=rows(t.get(tab))
+                    if kind=='ledger fill':rs=[r for r in rs if r.get('event_type')=='FILL']
+                    if kind=='opening lot':rs=[r for r in rs if r.get('source')=='opening_position']
+                    return unique(rs,keys)
+                left,right=subset(old),subset(now)
+                scopes.append(dict(workload=w,path=path,run_or_candidate=rid,kind=kind,recorded=len(left),current=len(right),scope=scope))
+                for k in dict.fromkeys(list(left)+list(right)):
+                    x,y=left.get(k),right.get(k)
+                    for field in (['qty','price','instrument_id','side','ts_utc','position_delta'] if kind=='opening lot' else ['qty','instrument_id','side','ts_utc']):
+                        v0=(x or {}).get(field);v1=(y or {}).get(field)
+                        available=x is not None and y is not None and field in x and field in y and v0 is not None and v1 is not None
+                        if field in ('qty','price','position_delta'):
+                            equal=available and number(v0)==number(v1)
+                        else:equal=available and norm(v0)==norm(v1)
+                        both_missing=x is not None and y is not None and field in x and field in y and v0 is None and v1 is None
+                        checks.append(dict(workload=w,path=path,run_or_candidate=rid,kind=kind,key=text(k),field=field,recorded=v0,current=v1,standing='both missing' if both_missing else 'equal' if equal else 'different' if available else 'not available on one side',scope=scope))
+    write_csv(out/'event_rows.csv',checks,['workload','path','run_or_candidate','kind','key','field','recorded','current','standing','scope'])
+    write_csv(out/'event_scope.csv',scopes,['workload','path','run_or_candidate','kind','recorded','current','scope'])
+    summary=[]
+    for w in captures:
+        row=dict(workload=w)
+        for kind,prefix in [('ledger fill','ledger_fill_quantity'),('fill reader','fill_quantity'),('opening lot','opening_quantity')]:
+            z=[r for r in checks if r['workload']==w and r['kind']==kind and r['field']=='qty']
+            row.update({prefix+'_rows':len(z),prefix+'_compared':sum(r['standing'] in ('equal','different') for r in z),prefix+'_equal':sum(r['standing']=='equal' for r in z),prefix+'_different':sum(r['standing']=='different' for r in z),prefix+'_both_missing':sum(r['standing']=='both missing' for r in z),prefix+'_not_available':sum(r['standing']=='not available on one side' for r in z)})
+        row['scope']='captured runs and gated candidate witnesses; see event_scope.csv'
+        summary.append(row)
+    write_csv(out/'pin_quantity_comparison.csv',summary,list(summary[0]))
+    print(json.dumps(dict(workloads=len(summary),checks=len(checks),standings=dict(Counter(r['standing'] for r in checks)),quantity_standings=dict(Counter(r['standing'] for r in checks if r['field']=='qty'))),indent=2))
+
+if __name__=='__main__':
+    if len(sys.argv)>1 and sys.argv[1]=='--direct':direct_events(*map(pathlib.Path,sys.argv[2:]))
+    else:main()
