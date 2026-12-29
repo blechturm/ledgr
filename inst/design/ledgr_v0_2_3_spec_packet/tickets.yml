@@ -12375,7 +12375,8 @@ cuts:
   - id: 61
     name: "Preserve published studies and verify incomplete reopening"
     cut: "2026-12-28"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-29 by the maintainer, accepting WS123 (LDG-3444, LDG-3464) after WS122's earlier close: M1's independent Type 1 reviews of the implementation and of the qualification, the installed production evidence, the Windows alias controls (long and short parent, debug off and on), the dedicated Windows CI job and combined integration qualification q4 at bb32b44e (Windows and Linux checks OK, debug comparison identical). The hosted lint findings stay with WS13's planned cleanup; no release certification requirement is waived. Integrated by merge into integration/v0.3.0."
     workstreams: [122, 123]
     accepted: >-
       Maintainer accepted [proposal](../../../dev/audit/m1/cut61.md) at
@@ -14658,10 +14659,12 @@ workstreams:
   - id: 123
     name: "Verify incomplete reopening from the proven calendar"
     cut: 61
-    status: "pending"
+    status: "complete"
+    accepted: "2026-12-29: the maintainer accepted WS123 (LDG-3444 and LDG-3464) and closed Cut 61, including the independent review briefs and responses, installed production evidence, Windows alias controls, dedicated CI results and combined q4 qualification."
     depends_on_workstream: 122
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3444, before Cut 61 close", reason: "Verify both clocks and preserve independent reconstruction and recovery proofs."}
+    close_review: "Independent Type 1 reviews by M1's reviewer (agent-drafted briefs, accepted by the maintainer with the close): provisional technical PASS on 53b96529..cc97ced8, and PASS on the merge 3e47ed89 with the local and combined qualification ([handoff](https://github.com/blechturm/ledgr/blob/450f792a/dev/audit/m1/handoff-ws123.md), [technical record](https://github.com/blechturm/ledgr/blob/3e47ed893/dev/audit/m1/reopen/technical-123.md)). Installed controls on both clocks without replay; all four Windows parent spellings and debug modes; the dedicated Windows job passed (package check 0 errors, 0 warnings, identical debug comparison). Whole suite, debug comparison and package checks from combined qualification q4."
   - id: 124
     name: "Require positive evidence before candidate and population admission"
     cut: 62
@@ -29940,7 +29943,7 @@ tickets:
   - id: "LDG-3444"
     title: "Derive the execution calendar from verified recorded evidence"
     workstream: 123
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3443"]
@@ -29951,7 +29954,7 @@ tickets:
   - id: "LDG-3464"
     title: "Refuse a missing external source by provable locator equivalence on every path spelling"
     workstream: 123
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "S"
     dependencies: ["LDG-3443"]
