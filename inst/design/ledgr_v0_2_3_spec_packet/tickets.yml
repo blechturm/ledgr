@@ -12472,7 +12472,8 @@ cuts:
   - id: 63
     name: "Select explicitly from the reviewed population"
     cut: "2026-12-29"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-29 by the maintainer, accepting WS125 (LDG-3447) after M1's independent Type 1 reviews of the implementation (REVISE, then PASS after one correction) and of the qualification, and combined integration qualification q7 at 094071b6 (Windows and Linux checks OK, debug comparison identical). Integrated by merge into integration/v0.3.0. The direct review, population and retry witnesses are repeated after WS126 and WS127."
     workstreams: [125]
     accepted: >-
       Maintainer approved the [proposal](https://github.com/blechturm/ledgr/blob/891051f5/dev/audit/m1/cut63.md)
@@ -14713,9 +14714,11 @@ workstreams:
   - id: 125
     name: "Explicit candidate extraction from a review"
     cut: 63
-    status: "pending"
+    status: "complete"
+    accepted: "2026-12-29: the maintainer closed Cut 63 (\"yes\" to \"Do you close Cut 63?\") after M1's independent reviews and combined qualification q7."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3447", reason: "New dispatch with validation against the full ranked population."}
+    close_review: "Independent Type 1 reviews by M1's reviewer (agent-drafted brief, accepted by the maintainer with the close; [handoff](https://github.com/blechturm/ledgr/blob/1d411cce7/dev/audit/m1/handoff-ws125.md), [qualification check](https://github.com/blechturm/ledgr/blob/1d411cce7/dev/audit/m1/handoff-q7.md)). REVISE on 8751c423: a plain join carrying a warning list through I() passed ranked extraction and promotion but was refused by both direct selectors. Correction 1 checks list type, dimensions and aligned length; PASS at ea8bb6e6 with the joined-warning control and a malformed counterexample. Qualification PASS at 094071b6: 517 inputs match the commit, the tarball digest matches, 17,395 Windows passes, production controls repeated on the q7 installation. Whole suite, debug comparison and package checks from combined qualification q7."
   - id: 131
     name: "Order-independent membership authority"
     cut: 69
@@ -30084,7 +30087,7 @@ tickets:
   - id: "LDG-3447"
     title: "Extract a candidate from a review by explicit position or unique ID"
     workstream: 125
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3446"]
