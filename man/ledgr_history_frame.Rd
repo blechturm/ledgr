@@ -109,6 +109,17 @@ readiness requirement without filtering another instrument. Exclusion is
 estimation only: it creates no target, zero target, liquidation or fill.
 The strategy still returns a target for every instrument on its decision
 axis.
+
+The history print header describes the originating read. If the frame no
+longer matches its recorded structure, printing shows an ordinary preview
+of up to ten rows with a note. History result helpers refuse invalid
+structure with \code{ledgr_invalid_history_result}.
+
+A long frame can be reordered or gain columns and still match its read.
+Its \code{value} column must remain numeric and, when present, its \code{source}
+column must be character and agree with the recorded source. Numeric cell
+edits and mixtures with matching structure can retain the header if
+there is no conflicting row evidence. Wide frames carry no source column.
 }
 \section{Articles}{
 

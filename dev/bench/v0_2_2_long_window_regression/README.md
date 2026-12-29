@@ -68,6 +68,15 @@ agree before rounding, then match evidence/terminal_release/expected.json.
 Other profiles still use the shared historical helpers. This check gives
 no evidence for ordinary, scale, walk-forward or memory benchmarks.
 
+The child also writes terminal_diagnostic.json in the output directory
+(LDG-3462), rewritten at each stage. A stopped run leaves its stage marked
+`entered` and later stages `unreached`. Before any final refusal, the oracle
+comparison adds a field-level diff against expected.json (also
+terminal_diff.csv), the strategy and config hashes of the four arms, the
+snapshot roots, assertion and parity results, raw column schemas and a
+recursive schema of the whole compared payload.
+The diagnostic report is evidence only and does not change the pass condition.
+
 Only the accepted Cut 49 transition uses the additional --accept flag on
 the first command. It requires the repaired scripts with the original
 expected.json Git blob d2f5c5752a17d014ca90491812d13ab701467ca3 and the

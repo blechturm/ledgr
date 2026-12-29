@@ -1,0 +1,373 @@
+"build","shape","class","category","db_seconds","operations"
+"4bbd890d","100x756","snapshot create and seal","other reads",0.4039,48
+"4bbd890d","100x756","snapshot create and seal","checkpoint",0.0407,3
+"4bbd890d","100x756","snapshot create and seal","append rows",0.0321,3
+"4bbd890d","100x756","snapshot create and seal","other writes",0.0311,66
+"4bbd890d","100x756","snapshot create and seal","connect and disconnect",0.0286,2
+"4bbd890d","100x756","snapshot create and seal","R work inside dbWithTransaction (not a database call)",0.0083,1
+"4bbd890d","100x756","snapshot create and seal","diagnostic records and validation",0.0072,6
+"4bbd890d","100x756","snapshot create and seal","store marker check",0.0051,3
+"4bbd890d","100x756","snapshot create and seal","begin, commit, rollback",0.0015,4
+"7539be45","100x756","snapshot create and seal","other reads",0.3302,47
+"7539be45","100x756","snapshot create and seal","connect and disconnect",0.0433,2
+"7539be45","100x756","snapshot create and seal","checkpoint",0.0286,3
+"7539be45","100x756","snapshot create and seal","other writes",0.0273,53
+"7539be45","100x756","snapshot create and seal","R work inside dbWithTransaction (not a database call)",0.0121,2
+"7539be45","100x756","snapshot create and seal","begin, commit, rollback",0.0027,4
+"4bbd890d","100x756","snapshot open, verified","other reads",0.0789,13
+"4bbd890d","100x756","snapshot open, verified","connect and disconnect",0.0461,2
+"4bbd890d","100x756","snapshot open, verified","store marker check",0.0036,2
+"4bbd890d","100x756","snapshot open, verified","checkpoint",0.0013,3
+"4bbd890d","100x756","snapshot open, verified","other writes",4e-04,1
+"7539be45","100x756","snapshot open, verified","other reads",0.0528,20
+"7539be45","100x756","snapshot open, verified","connect and disconnect",0.0406,2
+"7539be45","100x756","snapshot open, verified","checkpoint",0.0014,3
+"4bbd890d","100x756","experiment","connect and disconnect",0.0368,2
+"4bbd890d","100x756","experiment","other reads",0.0114,5
+"4bbd890d","100x756","experiment","store marker check",0.0064,4
+"4bbd890d","100x756","experiment","other writes",3e-04,1
+"7539be45","100x756","experiment","other reads",0.0323,15
+"7539be45","100x756","experiment","connect and disconnect",0.0201,2
+"4bbd890d","100x756","first run","R work inside dbWithTransaction (not a database call)",0.3482,4
+"4bbd890d","100x756","first run","other reads",0.2868,32
+"4bbd890d","100x756","first run","append rows",0.2331,18
+"4bbd890d","100x756","first run","diagnostic records and validation",0.1617,23
+"4bbd890d","100x756","first run","checkpoint",0.0581,3
+"4bbd890d","100x756","first run","other writes",0.0429,64
+"4bbd890d","100x756","first run","connect and disconnect",0.038,4
+"4bbd890d","100x756","first run","store marker check",0.0283,18
+"4bbd890d","100x756","first run","begin, commit, rollback",0.0051,8
+"7539be45","100x756","first run","R work inside dbWithTransaction (not a database call)",1.8011,2
+"7539be45","100x756","first run","other reads",0.3672,24
+"7539be45","100x756","first run","connect and disconnect",0.0459,4
+"7539be45","100x756","first run","other writes",0.0277,52
+"7539be45","100x756","first run","append rows",0.0267,2
+"7539be45","100x756","first run","checkpoint",0.0191,3
+"7539be45","100x756","first run","begin, commit, rollback",0.0021,4
+"4bbd890d","100x756","first read fills","other reads",0.0239,8
+"4bbd890d","100x756","first read fills","connect and disconnect",0.0228,2
+"4bbd890d","100x756","first read fills","append rows",0.013,1
+"4bbd890d","100x756","first read fills","store marker check",0.0036,2
+"4bbd890d","100x756","first read fills","other writes",0.0014,3
+"7539be45","100x756","first read fills","connect and disconnect",0.0248,2
+"7539be45","100x756","first read fills","other reads",0.0167,7
+"7539be45","100x756","first read fills","append rows",0.0134,1
+"7539be45","100x756","first read fills","other writes",0.0012,3
+"4bbd890d","100x756","first read equity","connect and disconnect",0.0213,2
+"4bbd890d","100x756","first read equity","other reads",0.0063,3
+"4bbd890d","100x756","first read equity","store marker check",0.0035,2
+"4bbd890d","100x756","first read equity","other writes",4e-04,1
+"7539be45","100x756","first read equity","connect and disconnect",0.0211,2
+"7539be45","100x756","first read equity","other reads",0.0036,2
+"4bbd890d","100x756","first read ledger","connect and disconnect",0.02,2
+"4bbd890d","100x756","first read ledger","other reads",0.0114,3
+"4bbd890d","100x756","first read ledger","store marker check",0.003,2
+"4bbd890d","100x756","first read ledger","other writes",4e-04,1
+"7539be45","100x756","first read ledger","connect and disconnect",0.0218,2
+"7539be45","100x756","first read ledger","other reads",0.0082,2
+"4bbd890d","100x756","first summary","diagnostic records and validation",0.1383,19
+"4bbd890d","100x756","first summary","other reads",0.0857,23
+"4bbd890d","100x756","first summary","connect and disconnect",0.0247,2
+"4bbd890d","100x756","first summary","append rows",0.0109,1
+"4bbd890d","100x756","first summary","R work inside dbWithTransaction (not a database call)",0.0069,2
+"4bbd890d","100x756","first summary","store marker check",0.0065,3
+"4bbd890d","100x756","first summary","other writes",0.002,3
+"4bbd890d","100x756","first summary","begin, commit, rollback",0.0019,4
+"7539be45","100x756","first summary","other reads",0.103,37
+"7539be45","100x756","first summary","connect and disconnect",0.0431,4
+"7539be45","100x756","first summary","append rows",0.0115,1
+"7539be45","100x756","first summary","other writes",0.003,7
+"4bbd890d","100x756","first close","connect and disconnect",0.0347,2
+"4bbd890d","100x756","first close","other reads",0.0032,1
+"4bbd890d","100x756","first close","store marker check",0.003,1
+"4bbd890d","100x756","first close","checkpoint",0.002,3
+"4bbd890d","100x756","first close","other writes",7e-04,1
+"7539be45","100x756","first close","connect and disconnect",0.0231,2
+"7539be45","100x756","first close","other reads",0.0017,1
+"7539be45","100x756","first close","checkpoint",0.001,3
+"4bbd890d","100x756","warm run","R work inside dbWithTransaction (not a database call)",0.3549,4
+"4bbd890d","100x756","warm run","append rows",0.248,18
+"4bbd890d","100x756","warm run","other reads",0.1758,22
+"4bbd890d","100x756","warm run","diagnostic records and validation",0.1535,23
+"4bbd890d","100x756","warm run","checkpoint",0.0612,3
+"4bbd890d","100x756","warm run","store marker check",0.0377,18
+"4bbd890d","100x756","warm run","connect and disconnect",0.026,2
+"4bbd890d","100x756","warm run","other writes",0.0104,9
+"4bbd890d","100x756","warm run","begin, commit, rollback",0.0052,8
+"7539be45","100x756","warm run","R work inside dbWithTransaction (not a database call)",1.9725,2
+"7539be45","100x756","warm run","other reads",0.1855,16
+"7539be45","100x756","warm run","append rows",0.0284,2
+"7539be45","100x756","warm run","checkpoint",0.0251,3
+"7539be45","100x756","warm run","connect and disconnect",0.0246,2
+"7539be45","100x756","warm run","other writes",0.0106,12
+"7539be45","100x756","warm run","begin, commit, rollback",0.0021,4
+"4bbd890d","100x756","warm read fills","connect and disconnect",0.0238,2
+"4bbd890d","100x756","warm read fills","other reads",0.0236,8
+"4bbd890d","100x756","warm read fills","append rows",0.0126,1
+"4bbd890d","100x756","warm read fills","store marker check",0.0036,2
+"4bbd890d","100x756","warm read fills","other writes",0.0014,3
+"7539be45","100x756","warm read fills","connect and disconnect",0.0236,2
+"7539be45","100x756","warm read fills","other reads",0.0173,7
+"7539be45","100x756","warm read fills","append rows",0.0136,1
+"7539be45","100x756","warm read fills","other writes",0.0012,3
+"4bbd890d","100x756","warm read equity","connect and disconnect",0.0226,2
+"4bbd890d","100x756","warm read equity","other reads",0.0076,3
+"4bbd890d","100x756","warm read equity","store marker check",0.0038,2
+"4bbd890d","100x756","warm read equity","other writes",5e-04,1
+"7539be45","100x756","warm read equity","connect and disconnect",0.0247,2
+"7539be45","100x756","warm read equity","other reads",0.004,2
+"4bbd890d","100x756","warm read ledger","connect and disconnect",0.0251,2
+"4bbd890d","100x756","warm read ledger","other reads",0.0145,3
+"4bbd890d","100x756","warm read ledger","store marker check",0.0039,2
+"4bbd890d","100x756","warm read ledger","other writes",5e-04,1
+"7539be45","100x756","warm read ledger","connect and disconnect",0.0254,2
+"7539be45","100x756","warm read ledger","other reads",0.0094,2
+"4bbd890d","100x756","warm summary","diagnostic records and validation",0.1464,19
+"4bbd890d","100x756","warm summary","other reads",0.0926,23
+"4bbd890d","100x756","warm summary","connect and disconnect",0.0274,2
+"4bbd890d","100x756","warm summary","append rows",0.0137,1
+"4bbd890d","100x756","warm summary","R work inside dbWithTransaction (not a database call)",0.0085,2
+"4bbd890d","100x756","warm summary","store marker check",0.0054,3
+"4bbd890d","100x756","warm summary","begin, commit, rollback",0.0027,4
+"4bbd890d","100x756","warm summary","other writes",0.0027,3
+"7539be45","100x756","warm summary","other reads",0.0894,37
+"7539be45","100x756","warm summary","connect and disconnect",0.0452,4
+"7539be45","100x756","warm summary","append rows",0.0115,1
+"7539be45","100x756","warm summary","other writes",0.0035,7
+"4bbd890d","100x756","warm close","connect and disconnect",0.0233,2
+"4bbd890d","100x756","warm close","other reads",0.0027,1
+"4bbd890d","100x756","warm close","store marker check",0.0019,1
+"4bbd890d","100x756","warm close","checkpoint",0.0013,3
+"4bbd890d","100x756","warm close","other writes",5e-04,1
+"7539be45","100x756","warm close","connect and disconnect",0.0265,2
+"7539be45","100x756","warm close","other reads",0.0025,1
+"7539be45","100x756","warm close","checkpoint",0.0011,3
+"4bbd890d","100x756","reopen book 1","other reads",0.0908,10
+"4bbd890d","100x756","reopen book 1","connect and disconnect",0.0256,2
+"4bbd890d","100x756","reopen book 1","R work inside dbWithTransaction (not a database call)",0.0133,2
+"4bbd890d","100x756","reopen book 1","diagnostic records and validation",0.0126,8
+"4bbd890d","100x756","reopen book 1","begin, commit, rollback",0.0027,4
+"4bbd890d","100x756","reopen book 1","store marker check",0.002,1
+"4bbd890d","100x756","reopen book 1","other writes",0.0019,1
+"4bbd890d","100x756","reopen book 1","checkpoint",0.0018,3
+"7539be45","100x756","reopen book 1","connect and disconnect",0.0237,2
+"7539be45","100x756","reopen book 1","other reads",0.0048,2
+"7539be45","100x756","reopen book 1","checkpoint",0.001,3
+"4bbd890d","100x756","reopened read fills","other reads",0.0269,8
+"4bbd890d","100x756","reopened read fills","connect and disconnect",0.0261,2
+"4bbd890d","100x756","reopened read fills","append rows",0.0127,1
+"4bbd890d","100x756","reopened read fills","store marker check",0.0052,2
+"4bbd890d","100x756","reopened read fills","other writes",0.0031,3
+"7539be45","100x756","reopened read fills","connect and disconnect",0.0224,2
+"7539be45","100x756","reopened read fills","other reads",0.0183,7
+"7539be45","100x756","reopened read fills","append rows",0.0142,1
+"7539be45","100x756","reopened read fills","other writes",0.0014,3
+"4bbd890d","100x756","reopened close","connect and disconnect",0.0404,4
+"4bbd890d","100x756","reopened close","other reads",0.0152,6
+"4bbd890d","100x756","reopened close","store marker check",0.0089,5
+"4bbd890d","100x756","reopened close","checkpoint",0.0013,3
+"4bbd890d","100x756","reopened close","other writes",0.001,2
+"7539be45","100x756","reopened close","connect and disconnect",0.0491,4
+"7539be45","100x756","reopened close","other reads",0.0354,16
+"7539be45","100x756","reopened close","checkpoint",0.001,3
+"4bbd890d","100x756","sweep, 10 candidates","other reads",0.0562,13
+"4bbd890d","100x756","sweep, 10 candidates","store marker check",0.0403,20
+"4bbd890d","100x756","sweep, 10 candidates","connect and disconnect",0.0243,2
+"4bbd890d","100x756","sweep, 10 candidates","other writes",9e-04,1
+"7539be45","100x756","sweep, 10 candidates","other reads",0.0708,26
+"7539be45","100x756","sweep, 10 candidates","connect and disconnect",0.024,2
+"4bbd890d","100x756","run list","other reads",0.0658,8
+"4bbd890d","100x756","run list","connect and disconnect",0.0218,2
+"4bbd890d","100x756","run list","diagnostic records and validation",0.0206,4
+"4bbd890d","100x756","run list","store marker check",0.0036,2
+"4bbd890d","100x756","run list","checkpoint",0.0019,3
+"4bbd890d","100x756","run list","other writes",5e-04,1
+"7539be45","100x756","run list","other reads",0.0597,12
+"7539be45","100x756","run list","connect and disconnect",0.0294,2
+"7539be45","100x756","run list","checkpoint",0.0013,3
+"4bbd890d","12x90","snapshot create and seal","other reads",0.2413,48
+"4bbd890d","12x90","snapshot create and seal","connect and disconnect",0.0379,2
+"4bbd890d","12x90","snapshot create and seal","checkpoint",0.0361,3
+"4bbd890d","12x90","snapshot create and seal","other writes",0.0315,66
+"4bbd890d","12x90","snapshot create and seal","append rows",0.0268,3
+"4bbd890d","12x90","snapshot create and seal","diagnostic records and validation",0.0097,6
+"4bbd890d","12x90","snapshot create and seal","R work inside dbWithTransaction (not a database call)",0.0092,1
+"4bbd890d","12x90","snapshot create and seal","store marker check",0.0057,3
+"4bbd890d","12x90","snapshot create and seal","begin, commit, rollback",0.0019,4
+"7539be45","12x90","snapshot create and seal","other reads",0.1737,37
+"7539be45","12x90","snapshot create and seal","connect and disconnect",0.029,2
+"7539be45","12x90","snapshot create and seal","other writes",0.0264,53
+"7539be45","12x90","snapshot create and seal","checkpoint",0.0135,3
+"7539be45","12x90","snapshot create and seal","R work inside dbWithTransaction (not a database call)",0.0105,2
+"7539be45","12x90","snapshot create and seal","begin, commit, rollback",0.0027,4
+"4bbd890d","12x90","snapshot open, verified","other reads",0.0523,13
+"4bbd890d","12x90","snapshot open, verified","connect and disconnect",0.0267,2
+"4bbd890d","12x90","snapshot open, verified","store marker check",0.0039,2
+"4bbd890d","12x90","snapshot open, verified","checkpoint",0.0012,3
+"4bbd890d","12x90","snapshot open, verified","other writes",5e-04,1
+"7539be45","12x90","snapshot open, verified","connect and disconnect",0.032,2
+"7539be45","12x90","snapshot open, verified","other reads",0.0294,10
+"7539be45","12x90","snapshot open, verified","checkpoint",0.001,3
+"4bbd890d","12x90","experiment","connect and disconnect",0.022,2
+"4bbd890d","12x90","experiment","other reads",0.0107,5
+"4bbd890d","12x90","experiment","store marker check",0.0058,4
+"4bbd890d","12x90","experiment","other writes",3e-04,1
+"7539be45","12x90","experiment","connect and disconnect",0.0305,2
+"7539be45","12x90","experiment","other reads",0.0276,15
+"4bbd890d","12x90","first run","other reads",0.2133,32
+"4bbd890d","12x90","first run","append rows",0.2049,18
+"4bbd890d","12x90","first run","diagnostic records and validation",0.1147,23
+"4bbd890d","12x90","first run","R work inside dbWithTransaction (not a database call)",0.0936,4
+"4bbd890d","12x90","first run","other writes",0.0312,64
+"4bbd890d","12x90","first run","connect and disconnect",0.0311,4
+"4bbd890d","12x90","first run","store marker check",0.0288,18
+"4bbd890d","12x90","first run","checkpoint",0.0262,3
+"4bbd890d","12x90","first run","begin, commit, rollback",0.0048,8
+"7539be45","12x90","first run","other reads",0.3865,24
+"7539be45","12x90","first run","R work inside dbWithTransaction (not a database call)",0.1038,2
+"7539be45","12x90","first run","connect and disconnect",0.041,4
+"7539be45","12x90","first run","other writes",0.0256,52
+"7539be45","12x90","first run","append rows",0.0245,2
+"7539be45","12x90","first run","checkpoint",0.0137,3
+"7539be45","12x90","first run","begin, commit, rollback",0.0021,4
+"4bbd890d","12x90","first read fills","connect and disconnect",0.0321,2
+"4bbd890d","12x90","first read fills","other reads",0.0137,8
+"4bbd890d","12x90","first read fills","append rows",0.0081,1
+"4bbd890d","12x90","first read fills","store marker check",0.0033,2
+"4bbd890d","12x90","first read fills","other writes",0.0015,3
+"7539be45","12x90","first read fills","connect and disconnect",0.0322,2
+"7539be45","12x90","first read fills","other reads",0.0173,7
+"7539be45","12x90","first read fills","append rows",0.0151,1
+"7539be45","12x90","first read fills","other writes",0.0019,3
+"4bbd890d","12x90","first read equity","connect and disconnect",0.0217,2
+"4bbd890d","12x90","first read equity","other reads",0.0064,3
+"4bbd890d","12x90","first read equity","store marker check",0.0031,2
+"4bbd890d","12x90","first read equity","other writes",4e-04,1
+"7539be45","12x90","first read equity","connect and disconnect",0.024,2
+"7539be45","12x90","first read equity","other reads",0.0045,2
+"4bbd890d","12x90","first read ledger","connect and disconnect",0.0236,2
+"4bbd890d","12x90","first read ledger","other reads",0.0075,3
+"4bbd890d","12x90","first read ledger","store marker check",0.0067,2
+"4bbd890d","12x90","first read ledger","other writes",4e-04,1
+"7539be45","12x90","first read ledger","connect and disconnect",0.0284,2
+"7539be45","12x90","first read ledger","other reads",0.0045,2
+"4bbd890d","12x90","first summary","diagnostic records and validation",0.1127,19
+"4bbd890d","12x90","first summary","other reads",0.0712,23
+"4bbd890d","12x90","first summary","connect and disconnect",0.0238,2
+"4bbd890d","12x90","first summary","append rows",0.0076,1
+"4bbd890d","12x90","first summary","R work inside dbWithTransaction (not a database call)",0.0065,2
+"4bbd890d","12x90","first summary","store marker check",0.0049,3
+"4bbd890d","12x90","first summary","begin, commit, rollback",0.0022,4
+"4bbd890d","12x90","first summary","other writes",0.0022,3
+"7539be45","12x90","first summary","other reads",0.101,37
+"7539be45","12x90","first summary","connect and disconnect",0.0586,4
+"7539be45","12x90","first summary","append rows",0.0151,1
+"7539be45","12x90","first summary","other writes",0.0045,7
+"4bbd890d","12x90","first close","connect and disconnect",0.0223,2
+"4bbd890d","12x90","first close","other reads",0.0022,1
+"4bbd890d","12x90","first close","store marker check",0.0019,1
+"4bbd890d","12x90","first close","checkpoint",0.0017,3
+"4bbd890d","12x90","first close","other writes",3e-04,1
+"7539be45","12x90","first close","connect and disconnect",0.0293,2
+"7539be45","12x90","first close","other reads",0.0023,1
+"7539be45","12x90","first close","checkpoint",0.0013,3
+"4bbd890d","12x90","warm run","append rows",0.2193,18
+"4bbd890d","12x90","warm run","other reads",0.1201,22
+"4bbd890d","12x90","warm run","diagnostic records and validation",0.11,23
+"4bbd890d","12x90","warm run","R work inside dbWithTransaction (not a database call)",0.0716,4
+"4bbd890d","12x90","warm run","checkpoint",0.0364,3
+"4bbd890d","12x90","warm run","store marker check",0.0339,18
+"4bbd890d","12x90","warm run","connect and disconnect",0.0255,2
+"4bbd890d","12x90","warm run","other writes",0.0105,9
+"4bbd890d","12x90","warm run","begin, commit, rollback",0.0049,8
+"7539be45","12x90","warm run","other reads",0.1185,16
+"7539be45","12x90","warm run","R work inside dbWithTransaction (not a database call)",0.0922,2
+"7539be45","12x90","warm run","connect and disconnect",0.0284,2
+"7539be45","12x90","warm run","append rows",0.0205,2
+"7539be45","12x90","warm run","checkpoint",0.0165,3
+"7539be45","12x90","warm run","other writes",0.0111,12
+"7539be45","12x90","warm run","begin, commit, rollback",0.0021,4
+"4bbd890d","12x90","warm read fills","connect and disconnect",0.0263,2
+"4bbd890d","12x90","warm read fills","other reads",0.0147,8
+"4bbd890d","12x90","warm read fills","append rows",0.0087,1
+"4bbd890d","12x90","warm read fills","store marker check",0.0042,2
+"4bbd890d","12x90","warm read fills","other writes",0.0015,3
+"7539be45","12x90","warm read fills","connect and disconnect",0.0264,2
+"7539be45","12x90","warm read fills","other reads",0.0114,7
+"7539be45","12x90","warm read fills","append rows",0.0091,1
+"7539be45","12x90","warm read fills","other writes",0.0014,3
+"4bbd890d","12x90","warm read equity","connect and disconnect",0.0258,2
+"4bbd890d","12x90","warm read equity","other reads",0.007,3
+"4bbd890d","12x90","warm read equity","store marker check",0.0038,2
+"4bbd890d","12x90","warm read equity","other writes",4e-04,1
+"7539be45","12x90","warm read equity","connect and disconnect",0.0216,2
+"7539be45","12x90","warm read equity","other reads",0.0041,2
+"4bbd890d","12x90","warm read ledger","connect and disconnect",0.0248,2
+"4bbd890d","12x90","warm read ledger","other reads",0.0095,3
+"4bbd890d","12x90","warm read ledger","store marker check",0.004,2
+"4bbd890d","12x90","warm read ledger","other writes",4e-04,1
+"7539be45","12x90","warm read ledger","connect and disconnect",0.0221,2
+"7539be45","12x90","warm read ledger","other reads",0.0043,2
+"4bbd890d","12x90","warm summary","diagnostic records and validation",0.1181,19
+"4bbd890d","12x90","warm summary","other reads",0.076,23
+"4bbd890d","12x90","warm summary","connect and disconnect",0.0248,2
+"4bbd890d","12x90","warm summary","append rows",0.0097,1
+"4bbd890d","12x90","warm summary","R work inside dbWithTransaction (not a database call)",0.0078,2
+"4bbd890d","12x90","warm summary","store marker check",0.0062,3
+"4bbd890d","12x90","warm summary","begin, commit, rollback",0.0027,4
+"4bbd890d","12x90","warm summary","other writes",0.0027,3
+"7539be45","12x90","warm summary","other reads",0.0809,37
+"7539be45","12x90","warm summary","connect and disconnect",0.0535,4
+"7539be45","12x90","warm summary","append rows",0.0098,1
+"7539be45","12x90","warm summary","other writes",0.0036,7
+"4bbd890d","12x90","warm close","connect and disconnect",0.028,2
+"4bbd890d","12x90","warm close","other reads",0.003,1
+"4bbd890d","12x90","warm close","store marker check",0.0019,1
+"4bbd890d","12x90","warm close","checkpoint",0.0014,3
+"4bbd890d","12x90","warm close","other writes",5e-04,1
+"7539be45","12x90","warm close","connect and disconnect",0.0229,2
+"7539be45","12x90","warm close","other reads",0.0019,1
+"7539be45","12x90","warm close","checkpoint",0.0011,3
+"4bbd890d","12x90","reopen book 1","other reads",0.0674,10
+"4bbd890d","12x90","reopen book 1","connect and disconnect",0.0232,2
+"4bbd890d","12x90","reopen book 1","R work inside dbWithTransaction (not a database call)",0.0112,2
+"4bbd890d","12x90","reopen book 1","diagnostic records and validation",0.0105,8
+"4bbd890d","12x90","reopen book 1","begin, commit, rollback",0.0021,4
+"4bbd890d","12x90","reopen book 1","store marker check",0.0019,1
+"4bbd890d","12x90","reopen book 1","checkpoint",0.0015,3
+"4bbd890d","12x90","reopen book 1","other writes",0.0015,1
+"7539be45","12x90","reopen book 1","connect and disconnect",0.0209,2
+"7539be45","12x90","reopen book 1","other reads",0.0056,2
+"7539be45","12x90","reopen book 1","checkpoint",0.0013,3
+"4bbd890d","12x90","reopened read fills","connect and disconnect",0.0246,2
+"4bbd890d","12x90","reopened read fills","other reads",0.0167,8
+"4bbd890d","12x90","reopened read fills","append rows",0.0106,1
+"4bbd890d","12x90","reopened read fills","store marker check",0.0045,2
+"4bbd890d","12x90","reopened read fills","other writes",0.0026,3
+"7539be45","12x90","reopened read fills","connect and disconnect",0.0199,2
+"7539be45","12x90","reopened read fills","other reads",0.0143,7
+"7539be45","12x90","reopened read fills","append rows",0.0083,1
+"7539be45","12x90","reopened read fills","other writes",0.0011,3
+"4bbd890d","12x90","reopened close","connect and disconnect",0.0474,4
+"4bbd890d","12x90","reopened close","other reads",0.0154,6
+"4bbd890d","12x90","reopened close","store marker check",0.0094,5
+"4bbd890d","12x90","reopened close","checkpoint",0.0017,3
+"4bbd890d","12x90","reopened close","other writes",0.0012,2
+"7539be45","12x90","reopened close","connect and disconnect",0.0425,4
+"7539be45","12x90","reopened close","other reads",0.0305,16
+"7539be45","12x90","reopened close","checkpoint",0.0011,3
+"4bbd890d","12x90","sweep, 10 candidates","other reads",0.0376,13
+"4bbd890d","12x90","sweep, 10 candidates","store marker check",0.0358,20
+"4bbd890d","12x90","sweep, 10 candidates","connect and disconnect",0.0248,2
+"4bbd890d","12x90","sweep, 10 candidates","other writes",6e-04,1
+"7539be45","12x90","sweep, 10 candidates","other reads",0.047,26
+"7539be45","12x90","sweep, 10 candidates","connect and disconnect",0.02,2
+"4bbd890d","12x90","run list","other reads",0.0275,8
+"4bbd890d","12x90","run list","connect and disconnect",0.0206,2
+"4bbd890d","12x90","run list","diagnostic records and validation",0.0164,4
+"4bbd890d","12x90","run list","store marker check",0.0036,2
+"4bbd890d","12x90","run list","checkpoint",0.0026,3
+"4bbd890d","12x90","run list","other writes",6e-04,1
+"7539be45","12x90","run list","other reads",0.0276,12
+"7539be45","12x90","run list","connect and disconnect",0.0207,2
+"7539be45","12x90","run list","checkpoint",0.001,3

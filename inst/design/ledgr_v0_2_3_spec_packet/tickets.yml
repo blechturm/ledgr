@@ -12393,7 +12393,8 @@ cuts:
   - id: 62
     name: "Require coherent evaluation evidence for admission"
     cut: "2026-12-28"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-29 by the maintainer, accepting WS124 (LDG-3445, LDG-3446) after its technical review, correction round, Windows qualification and independent qualification review. Integrated through integration/v0.3.0."
     workstreams: [124]
     accepted: >-
       Maintainer accepted [revised proposal](../../../dev/audit/m1/cut62.md)
@@ -12408,7 +12409,8 @@ cuts:
   - id: 66
     name: "Present history frames and sweep previews honestly"
     cut: "2026-12-28"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-29 by the maintainer, accepting WS128 (LDG-3452, LDG-3453) after its independent close review with five patches and a focused re-check, its final round (check OK, debug comparison identical) and combined integration qualification q1 (Windows and Linux checks OK). Integrated by fast-forward to f1e4ee8a. Pre-existing stale renders routed to WS12/WS13."
     workstreams: [128]
     accepted: >-
       Maintainer accepted the [WS11b synthesis](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/maintainer_acceptance.md)
@@ -12424,7 +12426,8 @@ cuts:
   - id: 67
     name: "Scope the by-ID promotion reader to its experiment"
     cut: "2026-12-28"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-29 by the maintainer, accepting WS129 (LDG-3454) after its independent close review (PASS_AFTER_PATCHES; focused re-check PASS) and combined integration qualification q2 at cf7daf27 (Windows and Linux checks OK, debug comparison identical). Integrated by merge into integration/v0.3.0."
     workstreams: [129]
     accepted: >-
       Maintainer accepted the [revised proposal](https://github.com/blechturm/ledgr/blob/43d4463b/dev/audit/ws11b/cuts/cut67.md)
@@ -12465,6 +12468,64 @@ cuts:
     authority: "WS13 preparation; [readiness assessment](https://github.com/blechturm/ledgr/blob/e82fd43e/dev/audit/ws13_prep/readiness.md)."
     sequencing: "LDG-3461 independent. LDG-3462 diagnostic run in a machine-queue slot. LDG-3463 after LDG-3462 and integration of Cuts 61-68 (and 69-70 if registered), with its own Type 1 review and maintainer acceptance."
     identity: "No package semantics, contract or stored-format change. The fixture strategy edit changes its recorded strategy and config identities; acceptance belongs to LDG-3463."
+  - id: 63
+    name: "Select explicitly from the reviewed population"
+    cut: "2026-12-29"
+    status: "open"
+    workstreams: [125]
+    accepted: >-
+      Maintainer approved the [proposal](https://github.com/blechturm/ledgr/blob/891051f5/dev/audit/m1/cut63.md)
+      and its [review](https://github.com/blechturm/ledgr/blob/891051f5/dev/audit/m1/cut63-review.md)
+      (Type 1 coverage PASS after one corrected fixture; Type 2 grouping PASS; agent-drafted briefs)
+      for registration and implementation on 2026-12-29.
+    authority: "[Q6](../rfc/rfc_performance_admissibility_v0_3_0_synthesis.md#3-choose-within-the-review-q6)"
+    sequencing: "After WS124 (closed). Independent of WS123 and the format change. Reconcile sweep-review help and S3 registration with Cuts 66 and 67. Recheck after WS126 and WS127."
+    identity: "No economic, parameter, reproduction-key, context, session, snapshot or format change."
+  - id: 69
+    name: "Refuse order-dependent membership ties"
+    cut: "2026-12-29"
+    status: "open"
+    workstreams: [131]
+    accepted: >-
+      Maintainer approved the [proposal](https://github.com/blechturm/ledgr/blob/c635b94c/dev/audit/ws3_ws9/cut69.md)
+      after the [independent coverage review](https://github.com/blechturm/ledgr/blob/bdef987c/dev/release/v0.3.0/cut69_ws132_review.md)
+      (PASS_AFTER_PATCHES, C1-C5 applied) on 2026-12-29, including its reading that a declaration without a
+      resolved knowledge time joins no tie group.
+    authority: "[Membership decisions MA1](../rfc/rfc_membership_authority_evidence_correspondence_v0_3_0_maintainer_decisions.md#decisions)"
+    sequencing: "Independent of Cut 64. Before WS132 (ambiguous-rebuild witness, hunk order in R/availability-provider-prepared.R)."
+    identity: "No format change. Snapshots with an order-dependent tie refuse at construction and seal. Pre-Cut 64 builds establish no authoritative correspondence evidence."
+  - id: 70
+    name: "Protect ledgr from shared DuckDB settings"
+    cut: "2026-12-29"
+    status: "open"
+    workstreams: [133]
+    accepted: >-
+      Maintainer approved [revision 3](https://github.com/blechturm/ledgr/blob/aa4fb8fc/dev/audit/ws3_ws9/correctness_b_proposal.md)
+      on 2026-12-29 after the [boundary decision](https://github.com/blechturm/ledgr/blob/1cc2ccec/dev/release/v0.3.0/maintainer_decision_cut70_boundary.md),
+      the focused Type 2 challenge and its disposition, and the
+      [revision 3 coverage check](https://github.com/blechturm/ledgr/blob/plan/release-v0.3.0/dev/release/v0.3.0/cut70_rev3_coverage.md) (PASS_AFTER_PATCHES, all applied),
+      including the stated refusal ordering (a settings refusal precedes argument refusals that run after the store gate).
+    authority: "C3 obligation 6B; maintainer Cut 70 boundary decision."
+    sequencing: "LDG-3459 then LDG-3460, qualified together on DuckDB 2.0.0 and 2.0.1. After WS123 for R/derived-state.R; before Cut 64 integrated qualification and before the definitive campaign."
+    identity: "No format, identity or signature change. One new condition class."
+  - id: 72
+    name: "Console presentation refinement"
+    cut: "2026-12-29"
+    status: "open"
+    workstreams: [135, 136]
+    accepted: >-
+      Maintainer approved the [proposal](https://github.com/blechturm/ledgr/blob/700f15ad/dev/release/v0.3.0/cut72_proposal.md)
+      on 2026-12-29 under the console presentation scope exception, after accepting WS12's visual direction at 1f54caea,
+      with D1 option a (the overview's Point in time entry may continue on indented lines; one contract sentence that
+      keeps the summary clause and the no-assumption-label rule) and D2 option b (the full summary's completion section
+      stays verbatim; only the focused completion print takes the aligned layout). Valuation opening excluded.
+    cut_review: >-
+      [Independent coverage and grouping review](https://github.com/blechturm/ledgr/blob/700f15ad/dev/release/v0.3.0/cut72_review.md)
+      (Codex): CHANGES_REQUIRED, then CHANGES_REQUIRED, then PASS_AFTER_PATCHES; all findings applied; F2 and F5 carried
+      to the close review.
+    authority: "Maintainer console presentation decisions, 2026-12-29 (plan/release-v0.3.0 maintainer_decisions_2026-12-29.md)."
+    sequencing: "Independent workstreams. WS135 after registration, coordinating with WS132's hunks in R/availability-results.R and repeating its read and print evidence after Cut 64. WS136 from the integrated Cut 64 semantics, reconciled on Cut 65's tree, after WS135's close review. Both accepted before freeze. Renders ride WS12's single re-render."
+    identity: "Printed text of six print methods only. No value, class, column, read, identity, persistence or format change."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14569,7 +14630,7 @@ workstreams:
       Are the inputs and evidence sufficient and correct? No material findings.
       Independent installed PARTIAL lookup fault preserved 54 scores, full
       grid, bindings, condition and connection. A later scoring fault retained
-      incomplete evidence. Qualification on hold. WS123 remains blocked.
+      incomplete evidence. (Historical: the qualification hold ended with formal closure above.)
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3443, before WS123", reason: "Isolate publication protection from calendar repair."}
   - id: 123
@@ -14582,21 +14643,35 @@ workstreams:
   - id: 124
     name: "Require positive evidence before candidate and population admission"
     cut: 62
-    status: "pending"
+    status: "complete"
+    close_review: >-
+      Formally accepted and closed by the maintainer on 2026-12-29: implementation,
+      technical review, correction disposition, Windows qualification
+      (dev/audit/m1/research/qualification-124.md) and the independent qualification
+      review with its agent-drafted brief. Merged into integration/v0.3.0 from
+      fix/m1-ws124 b4f8818e. (Historical: the qualification hold below ended with this closure.)
+      Provisional [independent Type 1](ws124_close_review.md) REVISE then
+      focused technical PASS at cadc53e8 after verifying retained owners
+      before panel projection and binding the carry exception. Qualification
+      on hold. Briefs and both responses await maintainer acceptance.
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3446, before dependent work", reason: "One proof protects both admission boundaries and eligible populations."}
   - id: 128
     name: "Honest history-frame and sweep-preview presentation"
     cut: 66
-    status: "pending"
+    status: "complete"
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3453", reason: "One presentation workstream; both tickets share console witnesses."}
   - id: 129
     name: "Snapshot-scoped promotion-context reader"
     cut: 67
-    status: "pending"
+    status: "complete"
+    accepted: "2026-12-29: the maintainer closed Cut 67 (\"yes\") after the close review and combined qualification q2."
+    implementation: >-
+      [LDG-3454 implementation and verification](../../../dev/audit/ws129/implementation.md).
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3454", reason: "Correctness repair with retry-equality preservation."}
+    close_review: "PASS_AFTER_PATCHES at 71da5312 (independent clean-context Claude, Type 1; Codex implemented; [close_review.md](../../../dev/audit/ws129/close_review.md)). One test patch (finding 1) applied at 5fa18c13; findings 2 and 3 optional. Focused re-check PASS: candidate 191 pass; fault A (scoped lookup deleted) and fault B (delegation to ledgr_run_info) fail as expected. Full suite, debug comparison and package checks from combined qualification q2."
   - id: 130
     name: "Fold-aligned walk-forward test runs and recorded-prefix validation"
     cut: 68
@@ -14609,6 +14684,37 @@ workstreams:
     status: "pending"
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3462; LDG-3463 separately after integrated evidence", reason: "Restores release evidence; the identity transition freezes evidence and needs its own close."}
+  - id: 125
+    name: "Explicit candidate extraction from a review"
+    cut: 63
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3447", reason: "New dispatch with validation against the full ranked population."}
+  - id: 131
+    name: "Order-independent membership authority"
+    cut: 69
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3456", reason: "Admission semantics and attribution change for tied declarations."}
+  - id: 133
+    name: "Connection-level protection against shared DuckDB settings"
+    cut: 70
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3460", reason: "One guarantee across owned and caller-supplied connections."}
+  - id: 135
+    name: "Explanation and inspection-context presentation"
+    cut: 72
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3466, before WS136 relies on its helpers", reason: "Shared display helpers and evidence-preserving explanation, snapshot and pulse prints."}
+  - id: 136
+    name: "Run presentation"
+    cut: 72
+    status: "pending"
+    depends_on_workstream: 135
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3468", reason: "Overview, summary opening and completion prints against Cut 64 metric semantics and the contracted disclosures; carries round 3 F2 and F5."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -29824,7 +29930,7 @@ tickets:
   - id: "LDG-3445"
     title: "Validate supplied members and selected evidence at extraction and promotion"
     workstream: 124
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3442"]
@@ -29832,10 +29938,13 @@ tickets:
     acceptance:
       - "Require typed coherent status, completion and applicable error evidence throughout supplied views at both boundaries including repeats. Preserve failed diagnosis, legitimate views, full member checks and refusals before mutation."
       - "Prove cross-build schema 136 retry equality including bindings, timestamps, identities and execution counts. Preserve genuine conflicts and compact encoding."
+    evidence:
+      - "[Admission and cross-build controls](../../../dev/audit/m1/research/admission-verification.md) rejected both bypasses, preserved diagnostic and detached views, and matched full native records on seeded and unseeded retries without execution."
+      - "Verified carried fills on both clocks and rejected a fictitious later timestamp on repeat. Qualification pending."
   - id: "LDG-3446"
     title: "Check populations before projection and retain supplied lattice adjacency"
     workstream: 124
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: ["LDG-3445"]
@@ -29844,10 +29953,13 @@ tickets:
       - "Verify review, objectives, panels, diagnostic provenance and selected test links. Reuse masks and preserve independently validated entry, warnings, carry and scoring precedence."
       - "Stable regions alone require contiguous eligible rectangles on original levels. Verify gaps, holes, collapse, valid edges, irregular numeric and ordered axes with unchanged statistical rules."
       - "Installed red/green, identity, persistence, targeted topics, suite, debug comparison, package and release checks."
+    evidence:
+      - "[Population checks](../../../dev/audit/m1/research/admission-verification.md) refused relabelled and contradictory evidence before research conclusions. Original lattice controls passed, including irregular and ordered axes."
+      - "Both installed modes matched twelve Cut 59-60 controls. Full suite, debug comparison, package and applicable release checks await the shared qualification window."
   - id: "LDG-3452"
     title: "Fall back to a bounded table and check exact history structure"
     workstream: 128
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -29858,7 +29970,7 @@ tickets:
   - id: "LDG-3453"
     title: "Show varying settings first in bounded sweep and review previews"
     workstream: 128
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -29869,7 +29981,7 @@ tickets:
   - id: "LDG-3454"
     title: "Resolve the run in the experiment's snapshot before reading its promotion audit"
     workstream: 129
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "S"
     dependencies: ["LDG-3446"]
@@ -29891,7 +30003,7 @@ tickets:
   - id: "LDG-3461"
     title: "Keep native-record copy coverage without TTR"
     workstream: 134
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "S"
     dependencies: []
@@ -29899,10 +30011,12 @@ tickets:
     acceptance:
       - "The copied-run case runs unconditionally with a TTR-free three-field indicator; ATR-specific coverage only in a guarded optional case; all existing assertions preserved."
       - "Executed and passed with and without TTR (verified with requireNamespace in fresh sessions); green minimal job on a dedicated-branch dispatch with run ID and SHA recorded."
+    evidence:
+      - "[Implementation and close review](../../../dev/audit/ws134/close_review.md): Codex close review CHANGES_REQUIRED, findings 3-5 applied and re-checked; minimal CI job green (run 52396784180). Accepted by the maintainer on 2026-12-29 after combined qualification q2 (Windows and Linux checks OK, debug comparison identical)."
   - id: "LDG-3462"
     title: "Migrate the terminal fixture and floor runner; one diagnostic run"
     workstream: 134
-    status: "pending"
+    status: "complete"
     priority: "P1"
     effort: "M"
     dependencies: []
@@ -29910,6 +30024,8 @@ tickets:
     acceptance:
       - "Narrow migrations at terminal_release.R lines 111, 140-141 and 185-190; floor runner uses R CMD check on the isolated floor library with its own witness and FLOOR_CHECKS_OK."
       - "One full diagnostic run without --accept with the field-level report the proposal lists; original pin blob unchanged; positive control on the T10 price against a matching copy of the reference."
+    evidence:
+      - "[Diagnostic run](../../../dev/audit/ws134/diagnostic/) on candidate f305e6fc: pin blob unchanged, 16 stages, 27 assertions pass, outputs and schema identical to the reference; 25 identity differences handed to LDG-3463. [Floor witness](../../../dev/audit/ws134/floor_witness/) FLOOR_CHECKS_OK. Accepted by the maintainer on 2026-12-29 after combined qualification q2."
   - id: "LDG-3463"
     title: "Terminal identity transition record (integrated product)"
     workstream: 134
@@ -29919,5 +30035,93 @@ tickets:
     dependencies: ["LDG-3462"]
     scope: "LDG-3463 in the accepted Cut 71 proposal. Requires explicit maintainer acceptance of the integrated evidence."
     acceptance:
-      - "Dated record bound to the original pin, the reviewed strategy change and the exact integrated build; exactly eight approved paths; read-only target construction in both checkers with refusal witnesses."
+      - "Dated record bound to the original pin, the reviewed strategy change and the exact integrated build. Scope widened by the maintainer on 2026-12-29 from eight to all 25 identity paths observed in the LDG-3462 diagnostic run (strategy_source_hash, config_hash, snapshot_hash, strategy_params_hash, risk_chain_hash, feature_set_hash across the run arms): for each identity family, establish the responsible accepted cut, the precise change to the identity inputs or encoding, and why it accounts for the observed differences, grouped by family across arms. Read-only target construction in both checkers with refusal witnesses; original reference unchanged; existing economic assertions, schema comparisons, recovery checks and positive controls retained. Any unexplained difference, unintended identity change or economic discrepancy is escalated before acceptance."
       - "Own independent Type 1 review and maintainer acceptance; candidate certification stays separate."
+  - id: "LDG-3447"
+    title: "Extract a candidate from a review by explicit position or unique ID"
+    workstream: 125
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3446"]
+    scope: "LDG-3447 in the accepted Cut 63 proposal, including help, NAMESPACE and contracts."
+    acceptance:
+      - "Explicit in-bounds position or single exact ID in the full ranking; classed refusals for omission, malformed, ambiguous or stale selectors; never rerank; reuse ordinary extraction once with Q1."
+      - "Live, reopened and plain reviews match explicit ranked-table extraction by candidate and compact audit; original-grid conflict preserved; installed red/green, topics, suite, debug comparison, package checks."
+  - id: "LDG-3456"
+    title: "Refuse order-dependent membership ties at settlement and attribute all applicable declarations"
+    workstream: 131
+    status: "pending"
+    priority: "P0"
+    effort: "M"
+    dependencies: []
+    scope: "LDG-3456 in the accepted Cut 69 proposal (MA1), including contracts and help. No commit-time verification."
+    acceptance:
+      - "Six fixtures refuse and three are admitted under both collations; ties outside the run window refuse at construction and seal; byte-order tie-breaks at the anchored sites; attribution cites every applicable declaration."
+      - "Recorded before/after cost; installed red/green, topics, suite, debug comparison, package checks."
+  - id: "LDG-3459"
+    title: "Pin and check DuckDB settings at the store gate; reset before handover"
+    workstream: 133
+    status: "pending"
+    priority: "P0"
+    effort: "M"
+    dependencies: []
+    scope: "LDG-3459 in the accepted Cut 70 revision 3, including contract text, the condition reference and NEWS."
+    acceptance:
+      - "SET SESSION pin at store open; ASC, NULLS_LAST and default collation checked inside the store-gate statement; checks before effects in the exported entries; RESET SESSION at handover with peer read-back; FAILED-marker guard."
+      - "Four-arm controls; DuckDB 2.0.0 and 2.0.1; per-open cost in the short-book profile; gate statement count unchanged."
+  - id: "LDG-3460"
+    title: "Statement inventory, dispositions and regression controls for shared settings"
+    workstream: 133
+    status: "pending"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3459"]
+    scope: "LDG-3460 in the accepted Cut 70 revision 3. No SQL statement edits."
+    acceptance:
+      - "Every statement on the six entries and ledgr_db_init dispositioned; case-distinct identity (incl. the telemetry upsert), cross-snapshot marks and reversed-order controls caught by the protection and returning when it is removed."
+      - "Large multithreaded insertion-order witness with its sensitivity control."
+  - id: "LDG-3465"
+    title: "Explanation displays: vertical single decision, histories, selections and empty results"
+    workstream: 135
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: "LDG-3465 in the accepted Cut 72 proposal, including help and one contract sentence in contract-result-read-surfaces. Maintainer, 2026-12-29: outcome and reason codes print exactly, with no label map; wherever a history prints a reason it prints the exact stored combination (execution_reasons), and the whole-result tally gives the reason combinations of every outcome other than a plain fill."
+    acceptance:
+      - "Accepted vertical layout from existing evidence only; strategy and post-risk targets where they differ; explicit unavailable evidence; absent versus refused attempts; exact codes, unknown codes intelligible; UTC precision; histories keep counts, preview limit, omitted rows, attribution and one discovery route with narrow-width continuation; selections keep exact names, order and every column."
+      - "Witnesses and planted faults as in the proposal at 48, 80 and 120 columns; offline printing with the forbidden-read control; unchanged values, classes and invisibility; role-aware Cut 58 replay; topics, suite, debug comparison and package checks in the integrated qualification."
+  - id: "LDG-3466"
+    title: "Snapshot and pulse context presentation"
+    workstream: 135
+    status: "pending"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3465"]
+    scope: "LDG-3466 in the accepted Cut 72 proposal."
+    acceptance:
+      - "Snapshot date ranges in readable UTC with precision, connection state, verification scope and identity kept; existing info call and open/closed behaviour unchanged; pulse context without internal terminology."
+      - "Witnesses as in the proposal, including seconds and cash inputs that carry those values."
+  - id: "LDG-3467"
+    title: "Backtest overview presentation"
+    workstream: 136
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: "LDG-3467 in the accepted Cut 72 proposal, including D1(a)'s contract sentence in contract-availability-disclosure. Added by the maintainer on 2026-12-29: the overview shows the two corporate-action refusal counts (sealed_refusal_counts and refusal_counts), as contract-availability rule on summary(bt, what = \"actions\") requires of print()."
+    acceptance:
+      - "Self-identifying headline; warning, long-ID block, complete status line and the completion route immediately after it; grouped financial, execution and data sections on Cut 64 semantics; cash refusals once with both routes for positive counts and a copyable first-refusal call; both corporate-action refusal counts shown when facts were refused, with a witness that fails on today's overview; every existing disclosure kept; Point in time as one entry with indented continuation."
+      - "Witnesses and planted faults as in the proposal, including the parsed refusal call against the independently selected diagnostic; role-aware Cut 58 replay; affected-cell review on the measurement matrix including R1."
+  - id: "LDG-3468"
+    title: "Summary opening and focused completion presentation"
+    workstream: 136
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3467"]
+    scope: "LDG-3468 in the accepted Cut 72 proposal. D2 option b: the full summary's completion section and the run-info print stay verbatim."
+    acceptance:
+      - "Summary opening aligned with the overview within the eight-line, 80-column lead, ID-only clipping on the status line and the contracted window and withheld fallbacks for empty and nonempty intraday prefixes (round 3 F2); focused completion with aligned requested and achieved periods, separate last valuation and execution times, stop reasons and exposure evidence; zero, unavailable, unknown and inapplicable kept distinct."
+      - "Witnesses and planted faults as in the proposal, including the first-pulse requested-window fixture and achieved-bound substitution at the formatting seam; replay expectations of round 3 F5; offline printing; integrated qualification on the Cut 64 candidate."

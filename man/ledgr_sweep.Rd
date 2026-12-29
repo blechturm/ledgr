@@ -77,6 +77,10 @@ exploratory surface: it returns candidate summaries, does not rank candidates
 automatically, and does not create committed run artifacts.
 }
 \details{
+The print preview puts varying settings first, based on the displayed rows
+and their clipped values. Missing and present values count as different.
+Within each group, settings keep their projected order.
+
 For larger grids, precompute shared feature payloads with
 \code{\link[=ledgr_precompute_features]{ledgr_precompute_features()}}. When a grid has more than 20 combinations and
 \code{precomputed_features = NULL}, ledgr warns because feature computation may be

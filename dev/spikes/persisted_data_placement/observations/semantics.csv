@@ -1,0 +1,35 @@
+"case","check","r","duckdb","agree"
+"identifier order","R sort() in the session locale","_X      0700.HK 1A      a       A-B     A.B     A_B     A1      A10     A2      aapl    AAPL    ÄB      B       BRK.A   brk.b   BRK_B   É       Z      ","0700.HK 1A      A-B     A.B     A1      A10     A2      AAPL    A_B     B       BRK.A   BRK_B   Z       _X      a       aapl    brk.b   ÄB      É      ",FALSE
+"identifier order","R sort(method = 'radix')","0700.HK 1A      A-B     A.B     A1      A10     A2      AAPL    A_B     B       BRK.A   BRK_B   Z       _X      a       aapl    brk.b   ÄB      É      ","0700.HK 1A      A-B     A.B     A1      A10     A2      AAPL    A_B     B       BRK.A   BRK_B   Z       _X      a       aapl    brk.b   ÄB      É      ",TRUE
+"identifier order","R order() after enc2native in C locale (stringi-free)","0700.HK 1A      A-B     A.B     A1      A10     A2      AAPL    A_B     B       BRK.A   BRK_B   Z       _X      a       aapl    brk.b   ÄB      É      ","0700.HK 1A      A-B     A.B     A1      A10     A2      AAPL    A_B     B       BRK.A   BRK_B   Z       _X      a       aapl    brk.b   ÄB      É      ",TRUE
+"identifier order","SQL min(id) against R min(id)","_X","0700.HK",FALSE
+"non-finite","NA survives a round trip as NA (not NaN)","2","2",TRUE
+"non-finite","NaN survives a round trip as NaN","3","3",TRUE
+"non-finite","ascending order of row ids (R order() default, SQL ORDER BY x)","5 6 7 1 8 4 2 3","5 6 7 1 8 4 3 2",FALSE
+"non-finite","max ignoring missing (R max(na.rm = TRUE), SQL max())","Inf","NaN",FALSE
+"non-finite","sum ignoring missing (R sum(na.rm = TRUE), SQL sum())","3","3",TRUE
+"non-finite","count of rows equal to NaN (R sum(x == NaN), SQL WHERE x = 'NaN')","0","1",FALSE
+"non-finite","distinct non-missing values (R unique(), SQL DISTINCT): count","5","6",FALSE
+"non-finite","sign of negative zero survives a round trip","-Inf","-Inf",TRUE
+"row order","same rows in same order at 1 thread and three 8-thread repeats: SELECT payload FROM ties ORDER BY k","818d88df0c3a4c1c","369a7b9f76a6edb5 817031980b1dd6df 4d32d5211d87208e",FALSE
+"row order","same rows in same order at 1 thread and three 8-thread repeats: SELECT payload FROM ties","5adb93822ec90285","5adb93822ec90285",TRUE
+"row order","same rows in same order at 1 thread and three 8-thread repeats: SELECT min(payload) AS payload FROM ties GROUP BY k","7a3edaffb5b6771b","7a3edaffb5b6771b",TRUE
+"row order","same rows in same order at 1 thread and three 8-thread repeats: SELECT payload FROM ties WHERE payload % 7 = 0","893def08661adacc","893def08661adacc",TRUE
+"row order","same filter with preserve_insertion_order = false","893def08661adacc","8cc5b22b1813af3a 9f105d6972fecca1 cde962edbf718139",FALSE
+"float sum","R sum() (long double accumulator) against SQL sum() at 1 thread","0x1.44ea3caa16a7p+29","0x1.44ea3caa16ce6p+29",FALSE
+"float sum","plain left-to-right double loop against SQL sum() at 1 thread","0x1.44ea3caa16ce6p+29","0x1.44ea3caa16ce6p+29",TRUE
+"float sum","collapse::fsum() against SQL sum() at 1 thread","0x1.44ea3caa16a59p+29","0x1.44ea3caa16ce6p+29",FALSE
+"float sum","SQL sum() identical across 1, 2 and three 8-thread runs","0x1.44ea3caa16ce6p+29","0x1.44ea3caa16ba4p+29 0x1.44ea3caa16a3dp+29 0x1.44ea3caa16a34p+29 0x1.44ea3caa16a4ep+29",FALSE
+"float sum","SQL fsum() (Kahan) identical across 1, 2 and 8 threads","0x1.44ea3caa16a7p+29","0x1.44ea3caa16a7p+29",TRUE
+"float sum","grouped SQL sum() bit-identical at 1 and two 8-thread runs","29502863c7e1bfeb","7954ab38bdc82f45 6bdce53003ef16ba",FALSE
+"float sum","grouped R sum() by split() against grouped SQL sum() at 1 thread: groups that differ","0","50",FALSE
+"float sum","SQL sum(v ORDER BY i) at 1 and 8 threads","0x1.44ea3caa16ce6p+29","0x1.44ea3caa16ce6p+29",TRUE
+"float sum","SQL sum(v ORDER BY i) against the plain left-to-right loop","0x1.44ea3caa16ce6p+29","0x1.44ea3caa16ce6p+29",TRUE
+"types","POSIXct seconds survive a TIMESTAMP round trip exactly: rows that differ","0","1",FALSE
+"types","time zone attribute after the round trip","UTC","UTC",TRUE
+"types","class of count(*) in R","integer","numeric",FALSE
+"types","class of sum(INTEGER) in R","integer","numeric",FALSE
+"types","BIGINT 2^53 + 1 returned exactly","9007199254740993","9007199254740992",FALSE
+"types","0.1 + 0.2 == 0.3 (R doubles; SQL decimal literals)","FALSE","TRUE",FALSE
+"types","type of the SQL literal 0.1","double","DECIMAL(2,1)",FALSE
+"types","7 / 2 (R numeric; SQL integer literals)","3.5","3.5",TRUE

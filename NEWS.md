@@ -23,6 +23,7 @@
 
 ## Sweeps and walk-forward training
 
+- Sweep and review previews give varying settings priority within the same display budget.
 - Sweeps now assemble candidate results in one table at the end of each
   grid. This reduces temporary copies when comparing many short strategies.
   Walk-forward training uses the same path.
@@ -40,6 +41,9 @@
   run still sees its own run ID.
 
 ## Inspecting recorded decisions
+
+- Transformed history frames print a bounded table when invalid, and history helpers raise `ledgr_invalid_history_result`.
+- `ledgr_run_promotion_context()` signals `ledgr_run_not_found` for unknown, foreign-snapshot and orphaned IDs.
 
 - Use `ledgr_run_preparation(snapshot, run_id)` to see which concrete feature
   definitions a run prepared and the settings it recorded. A FAILED run
@@ -124,8 +128,8 @@
   walk-forward and promotion prints, as in the sweep print.
 - Sweep, reopened-sweep and review prints show one column per strategy and
   feature parameter instead of one compact string. Candidate ID, status,
-  Sharpe ratio and total return stay on screen; the first three parameters
-  follow as columns, then drawdown and trade count where the width allows,
+  Sharpe ratio and total return stay on screen; three parameters follow as
+  columns, varying ones first, then drawdown and trade count where the width allows,
   and the column overflow list names the rest. These prints shorten text
   cells by display width, so wide characters stay within the width.
   Sweep rows and the review's `top` and `issues` tables are unchanged. The

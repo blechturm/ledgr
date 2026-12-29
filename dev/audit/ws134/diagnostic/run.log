@@ -1,0 +1,6 @@
+Interrupt at 1998-07-17T21:00:00Z FAILED Run interrupted before completion. No partial output.
+Exact reopen and restart: 678 events, 504 equity rows, 17017 diagnostics.
+Session 1 eligible 30 reserved 0 budget 980000 T01 units 653 
+Session 127 eligible 29 reserved 31630.1076 budget 955900.466122 T01 units 547 
+Error: Terminal record differs from its oracle
+Execution halted

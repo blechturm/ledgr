@@ -1,0 +1,222 @@
+# DRAFT protocol ws3-integrated-1 (WS3 campaign B): the retained v0.3.0
+# product against the v0.2.2 release. Not registered and not yet under
+# dev/bench/timing/protocols/; it moves there unchanged when the maintainer
+# accepts it. measure.R sources this file after loading the arm's ledgr.
+#
+# No candidate overlay. The fixture and both strategy bodies are in this
+# file, so both arms read the same definitions from the frozen protocol, a
+# self-against-self window is an A/A record in the harness's own terms, and
+# the comparison's two arms differ in their ledgr alone. The arm is
+# recognised by what its ledgr exports, as cut28-switch-1 did: v0.2.2 has no
+# ledgr_strategy_result().
+#
+# One rule on both arms: SMA 5 and 10 on closes through the TTR adapter;
+# enter on a fresh fast-above-slow crossing, exit on the reverse, both only
+# when the previous pulse was usable; one share; cash 1e7; zero costs. The
+# v0.2.2 body is cut28-switch-1's, unchanged. The current body and the bars
+# are dev/spikes/r_floor/fixture.R's (r_floor_transition, r_floor_fixture),
+# copied so the protocol stands alone; the fixture rounds bars to eight
+# decimals, which keeps Cut 44's exact prices from separating the arms.
+#
+# Clocks, as.numeric(Sys.time()) differences. A unit is one durable book or
+# one sweep call.
+#   cold   from just before the snapshot is created to the end of the first
+#          unit: creation, sealing, verified open, experiment, the unit and
+#          its result reads
+#   first  the first unit alone, from just after the verified open
+#   warm   units 2..n on the same verified snapshot, each a new experiment
+#          (and a new run ID for a book); n - 1 units. Not returned by the
+#          grid kind, which has one unit.
+# A book's unit ends when its fills and equity are read into R. The harness
+# records the cell's clock. When WS3_SIDECAR names a directory, every clock,
+# the unit counts, the peak working set and the store size go to one CSV row
+# per slot there as well.
+#
+# Economic work is checked after the clocks and before the slot reports:
+#   - every durable book of the slot, not a sample: fill count, final equity
+#     at 17 digits and a digest of the economic fill columns must be one
+#     value across all n books;
+#   - every candidate of every sweep: DONE, the same final equity and trade
+#     count, and that final equity equal to a durable book run in the same
+#     slot after the clocks;
+#   - a book that was meant to trade and filled nothing stops the slot;
+#   - a result that lacks a required column stops the slot.
+# The work string carries those values and must be equal on both arms.
+#
+# `fault=<i>` exists for the positive control of that check and for nothing
+# else: it adds 1 to the final equity read for book or sweep row i, and the
+# slot must stop. No matrix cell sets it.
+
+ws3_fill_columns <- c("ts_utc", "instrument_id", "side", "qty", "price", "realized_pnl")
+ws3_sweep_columns <- c("status", "final_equity", "n_trades")
+`%||%` <- function(x, y) if (is.null(x)) y else x
+ws3_require <- function(frame, columns, what) {
+  missing <- setdiff(columns, names(frame))
+  if (length(missing)) stop(sprintf("ws3-integrated-1: %s lacks column(s) %s", what, paste(missing, collapse = ", ")))
+  frame[columns]
+}
+
+# shape "NxM": N instruments, M daily pulses.
+ws3_bars <- function(shape) {
+  d <- as.integer(strsplit(shape, "x", fixed = TRUE)[[1L]])
+  stopifnot(length(d) == 2L, !anyNA(d))
+  bars <- ledgr::ledgr_sim_bars(d[[1L]], d[[2L]], seed = 20260530L, start = "2020-01-01", instrument_prefix = "P")
+  bars$ts_utc <- bars$ts_utc + 21 * 3600
+  for (name in c("open", "high", "low", "close", "volume")) bars[[name]] <- round(bars[[name]], 8L)
+  bars <- bars[order(bars$instrument_id, bars$ts_utc, method = "radix"), ]
+  rownames(bars) <- NULL
+  bars
+}
+
+ws3_transition <- function(ctx, params) {
+  fast <- ctx$fast
+  slow <- ctx$slow
+  usable <- is.finite(fast) & is.finite(slow)
+  above <- usable & fast > slow
+  targets <- ctx$hold()
+  enter <- ctx$state$usable & usable & above & !ctx$state$above
+  exit <- ctx$state$usable & usable & !above & ctx$state$above
+  targets[enter] <- 1
+  targets[exit] <- 0
+  ledgr_strategy_result(targets, above = above, usable = usable)
+}
+
+ws3_v022_transition <- function(ctx, params) {
+  fast <- ctx$vec$feature("fast")
+  slow <- ctx$vec$feature("slow")
+  usable <- is.finite(fast) & is.finite(slow)
+  above <- usable & fast > slow
+  n <- length(usable)
+  prev_above <- if (is.null(ctx$state_prev$above)) rep(FALSE, n) else as.logical(ctx$state_prev$above)
+  prev_usable <- if (is.null(ctx$state_prev$usable)) rep(FALSE, n) else as.logical(ctx$state_prev$usable)
+  targets <- ctx$hold()
+  targets[prev_usable & usable & above & !prev_above] <- 1
+  targets[prev_usable & usable & !above & prev_above] <- 0
+  list(targets = targets, state_update = list(above = above, usable = usable))
+}
+
+ws3_setup <- function(args, work_dir) {
+  ns <- asNamespace("ledgr")
+  current <- exists("ledgr_strategy_result", envir = ns, inherits = FALSE)
+  features <- function() ledgr::ledgr_feature_map(
+    fast = ledgr::ledgr_ind_ttr("SMA", input = "close", id = "fast", n = 5L),
+    slow = ledgr::ledgr_ind_ttr("SMA", input = "close", id = "slow", n = 10L))
+  strategy <- if (current) { f <- ws3_transition; environment(f) <- ns; f } else ws3_v022_transition
+  experiment <- function(snapshot) {
+    if (current) {
+      ledgr::ledgr_experiment(snapshot, strategy, features = features(), opening = ledgr::ledgr_opening(cash = 1e7),
+        cost_model = ledgr::ledgr_cost_zero(), risk_chain = ledgr::ledgr_risk_none(),
+        asset_state = list(above = FALSE, usable = FALSE))
+    } else {
+      ledgr::ledgr_experiment(snapshot, strategy, features = features(), opening = ledgr::ledgr_opening(cash = 1e7),
+        cost_model = ledgr::ledgr_cost_zero(), risk_chain = ledgr::ledgr_risk_none())
+    }
+  }
+  list(bars = ws3_bars(args$shape), experiment = experiment, store = file.path(work_dir, "store.duckdb"),
+    fault = if (is.null(args$fault)) NA_integer_ else as.integer(args$fault))
+}
+
+# One durable book through its required results: its fills and last equity.
+ws3_book <- function(setup, snapshot, run_id) {
+  bt <- ledgr::ledgr_run(setup$experiment(snapshot), run_id = run_id)
+  on.exit(close(bt), add = TRUE)
+  fills <- as.data.frame(ledgr::ledgr_results(bt, "fills"))
+  equity <- as.data.frame(ledgr::ledgr_results(bt, "equity"))
+  list(fills = fills, final_equity = ws3_require(equity, "equity", "equity")$equity[[nrow(equity)]])
+}
+
+# The economic value of one book: fill count, final equity, digest of the
+# economic fill columns.
+ws3_work <- function(book) {
+  if (nrow(book$fills) == 0L) stop("ws3-integrated-1: a book that was meant to trade filled nothing")
+  economic <- ws3_require(book$fills, ws3_fill_columns, "fills")
+  economic$ts_utc <- format(economic$ts_utc, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
+  paste(nrow(book$fills), sprintf("%.17g", book$final_equity),
+    digest::digest(lapply(economic, as.character), algo = "sha256", serializeVersion = 2L))
+}
+
+# The process peak and the store size, taken at the end of the last clock,
+# before the economic checks do any work of their own.
+ws3_observe <- function(store) {
+  list(peak = if (requireNamespace("ps", quietly = TRUE)) unname(ps::ps_memory_info()[["peak_wset"]]) else NA_real_,
+    store_bytes = file.size(store))
+}
+ws3_sidecar <- function(args, seconds, units, observed) {
+  dir <- Sys.getenv("WS3_SIDECAR")
+  if (!nzchar(dir) || !dir.exists(dir)) return(invisible(NULL))
+  warm <- if ("warm" %in% names(seconds)) seconds[["warm"]] else NA_real_
+  row <- data.frame(pid = Sys.getpid(), shape = args$shape, kind = args$kind %||% "book", units = units,
+    cold = seconds[["cold"]], first = seconds[["first"]], warm = warm, warm_units = units - 1L,
+    warm_per_unit = if (units > 1L) warm / (units - 1L) else NA_real_,
+    peak_working_set_bytes = observed$peak, store_bytes = observed$store_bytes,
+    ledgr = as.character(utils::packageVersion("ledgr")),
+    duckdb = as.character(utils::packageVersion("duckdb")), stringsAsFactors = FALSE)
+  utils::write.csv(row, file.path(dir, sprintf("slot_%d.csv", Sys.getpid())), row.names = FALSE, fileEncoding = "UTF-8")
+}
+
+ws3_open <- function(setup) {
+  ledgr::ledgr_snapshot_close(ledgr::ledgr_snapshot_from_df(setup$bars, db_path = setup$store, snapshot_id = "ws3",
+    price_basis = "split_adjusted"))
+  ledgr::ledgr_snapshot_open(setup$store, "ws3", verify = TRUE)
+}
+
+# Durable books. args: shape; n (books, at least 2). The 100-book cell is
+# shape=12x90;n=100: its warm clock covers 99 books.
+ws3_books <- function(args, work_dir) {
+  setup <- ws3_setup(args, work_dir)
+  n <- as.integer(args$n %||% "2")
+  stopifnot(n >= 2L)
+  books <- vector("list", n)
+  t0 <- as.numeric(Sys.time())
+  snapshot <- ws3_open(setup)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  t_open <- as.numeric(Sys.time())
+  books[[1L]] <- ws3_book(setup, snapshot, "book_001")
+  t1 <- as.numeric(Sys.time())
+  for (i in seq.int(2L, n)) books[[i]] <- ws3_book(setup, snapshot, sprintf("book_%03d", i))
+  t2 <- as.numeric(Sys.time())
+  observed <- ws3_observe(setup$store)
+  if (!is.na(setup$fault)) books[[setup$fault]]$final_equity <- books[[setup$fault]]$final_equity + 1
+  work <- vapply(books, ws3_work, "")
+  if (length(unique(work)) != 1L) {
+    stop(sprintf("ws3-integrated-1: book %d differs from book 1", which(work != work[[1L]])[[1L]]))
+  }
+  seconds <- c(cold = t1 - t0, first = t1 - t_open, warm = t2 - t1)
+  ws3_sidecar(args, seconds, n, observed)
+  list(seconds = seconds, work = paste("books", n, work[[1L]]))
+}
+
+# Sweeps on the same input. args: shape; n; kind = "separate" (n sweep calls
+# of one candidate each; warm covers n - 1 calls) or "grid" (one sweep call
+# of n candidates; clocks cold and first only). A sweep stores nothing.
+ws3_sweeps <- function(args, work_dir) {
+  setup <- ws3_setup(args, work_dir)
+  n <- as.integer(args$n %||% "100")
+  kind <- args$kind %||% "grid"
+  stopifnot(kind %in% c("separate", "grid"), n >= 2L)
+  one <- function(candidates) as.data.frame(ledgr::ledgr_sweep(setup$experiment(snapshot),
+    ledgr::ledgr_strategy_grid(candidate = candidates), seed = 20260530L))
+  t0 <- as.numeric(Sys.time())
+  snapshot <- ws3_open(setup)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  t_open <- as.numeric(Sys.time())
+  first <- one(if (kind == "grid") seq_len(n) else 1L)
+  t1 <- as.numeric(Sys.time())
+  rest <- if (kind == "separate") lapply(seq.int(2L, n), one) else list()
+  t2 <- as.numeric(Sys.time())
+  observed <- ws3_observe(setup$store)
+  # After the clocks: every candidate, against a durable book of the slot.
+  rows <- do.call(rbind, lapply(c(list(first), rest), ws3_require, columns = ws3_sweep_columns, what = "the sweep result"))
+  if (!is.na(setup$fault)) rows$final_equity[[setup$fault]] <- rows$final_equity[[setup$fault]] + 1
+  book <- ws3_book(setup, snapshot, "reference_book")
+  ws3_work(book)
+  bad <- which(rows$status != "DONE" | is.na(rows$final_equity) | rows$final_equity != book$final_equity |
+    is.na(rows$n_trades) | rows$n_trades != rows$n_trades[[1L]] | rows$n_trades <= 0L)
+  if (nrow(rows) != n || length(bad)) {
+    stop(sprintf("ws3-integrated-1: %d sweep rows for %d candidates; first row that fails qualification: %s",
+      nrow(rows), n, if (length(bad)) bad[[1L]] else "none"))
+  }
+  seconds <- c(cold = t1 - t0, first = t1 - t_open, if (kind == "separate") c(warm = t2 - t1))
+  ws3_sidecar(args, seconds, if (kind == "separate") n else 1L, observed)
+  list(seconds = seconds, work = paste("sweeps", kind, n, sprintf("%.17g", rows$final_equity[[1L]]), rows$n_trades[[1L]]))
+}

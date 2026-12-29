@@ -1,0 +1,13 @@
+build,case,rows,cols,iterations,median_ms,min_ms,max_ms
+base,wide check,2000,251,200,0,0,0.1
+base,wide print,2000,251,20,12.5,12.5,13.5
+base,long check,500000,16,10,11,9,13
+base,long print,500000,16,10,1,1,2
+base,sweep print,5000,46,10,77,75,81
+base,review print,50,32,20,68,66.5,70
+candidate,wide check,2000,251,200,0.1,0.05,0.15
+candidate,wide print,2000,251,20,12.5,12,13.5
+candidate,long check,500000,16,10,11,11,13
+candidate,long print,500000,16,10,14,12,14
+candidate,sweep print,5000,46,10,78,76,83
+candidate,review print,50,32,20,69,68,71

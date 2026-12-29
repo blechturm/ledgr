@@ -1,0 +1,18 @@
+pin: dev/bench/v0_2_2_long_window_regression/evidence/terminal_release/expected.json
+pin blob (HEAD): f2563a8c7822d37390eaf62149a9eda002f3ed49
+pin blob (working file, before): f2563a8c7822d37390eaf62149a9eda002f3ed49
+(a) matching copy: 0 errors
+(b) events[[404]] DISPOSITION|T10|NA|1999-01-29T21:00:00Z|778|0 -> DISPOSITION|T10|NA|1999-01-29T21:00:00Z|778|1
+(b) changed event positions: 404; all other payload parts identical: TRUE
+(b) T10 price mutation: 1 errors: Terminal record differs from its oracle
+(a) field-level diff rows: 0
+(b) field-level diff rows: 1
+  path                pin                                          
+1 /outputs/events/404 DISPOSITION|T10|NA|1999-01-29T21:00:00Z|778|0
+  observed                                     
+1 DISPOSITION|T10|NA|1999-01-29T21:00:00Z|778|1
+normalized schema identical on (b): TRUE
+identity fields table on (b): 8 rows, all equal: TRUE
+legacy --accept target: refused: --accept requires the original LDG-3363 pin
+pin blob (working file, after): f2563a8c7822d37390eaf62149a9eda002f3ed49
+POSITIVE_CONTROL_OK

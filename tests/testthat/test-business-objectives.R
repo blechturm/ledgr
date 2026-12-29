@@ -232,3 +232,48 @@ test_that("business filters expose every criterion failure and are refused as se
     diagnostic, "min_track_record_length", 20))
   expect_error(ledgr::ledgr_sweep_filter(sweep, mismatch), class = "ledgr_sweep_filter_diagnostic_source_mismatch")
 })
+
+# LDG-3446: dropping the interior level made 1 and 10 look adjacent.
+test_that("stable regions retain supplied level distances across exclusions", {
+  s <- availability_snapshot(list(A = c(100, 100, 110, 97, 103),
+    B = c(100, 100, 101, NA, NA)), families = list(availability_terminal("B", 4L, "delisted")))
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  ex <- ledgr::ledgr_experiment(s, function(ctx, params) {
+    if (params$x == 3 && params$fail) stop("failure at level two")
+    if (params$x == 3) c(A = 0, B = 1) else c(A = 1, B = 0)
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  corporate_action_policy = ledgr::ledgr_corporate_actions(
+    held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
+  stable <- ledgr::ledgr_business_objective(ledgr::ledgr_objective_stable_region(
+    min_neighbors = 2L, metric = "total_return", parameter_columns = "x"))
+  ordinary <- ledgr::ledgr_business_objective(ledgr::ledgr_objective_max_drawdown(1))
+  for (fail in c(FALSE, TRUE)) {
+    sw <- ledgr::ledgr_sweep(ex, data.frame(x = c(1, 3, 10, 30, 110), fail = fail))
+    expect_identical(sw$status[2], if (fail) "FAILED" else "INCOMPLETE")
+    expect_error(ledgr::ledgr_sweep_filter(sw, stable), "exclusions", class = "ledgr_stable_region_invalid_grid")
+    expect_equal(nrow(ledgr::ledgr_sweep_filter(sw, ordinary)$tear_down), 4L)
+    # The supplied view starts at 3. Excluding that edge leaves 10, 30, 110.
+    edge <- ledgr::ledgr_sweep_filter(sw[c(5, 2, 4, 3), ], stable)$tear_down
+    expect_identical(edge$candidate_row, c(5L, 4L, 3L))
+    expect_equal(edge$observed_value, c(1, 2, 1))
+    expect_identical(edge$eligible, c(FALSE, TRUE, FALSE))
+    expect_equal(edge$details[[2]]$tau, 0)
+    expect_equal(edge$details[[2]]$available_neighbors, 2)
+    expect_equal(edge$details[[2]]$support_ratio, 1)
+    expect_equal(edge$details[[2]]$local_smoothness_range, 0)
+  }
+})
+
+test_that("a retained rectangle can trim an ordered edge but cannot lose a cell or axis", {
+  levels <- c("cold", "warm", "hot", "boiling")
+  grid <- expand.grid(x = ordered(levels, levels), y = c(1, 20, 200))
+  grid$candidate_id <- paste0("p", seq_len(nrow(grid)))
+  region <- function(keep) ledgr:::ledgr_stable_region_detect(
+    grid, rep(1, 12), c("x", "y"), admitted = keep)
+  expect_error(region(grid$x != "warm"), class = "ledgr_stable_region_invalid_grid")
+  expect_error(region(grid$x != "hot" | grid$y != 20), class = "ledgr_stable_region_invalid_grid")
+  expect_error(region(grid$y == 1), class = "ledgr_stable_region_collapsed_axis")
+  kept <- region(grid$x != "cold" & grid$y != 200)
+  expect_identical(kept$metadata$level_sets$x, levels[2:4])
+  expect_equal(kept$summary$good_neighbors, c(2, 3, 2, 2, 3, 2))
+})

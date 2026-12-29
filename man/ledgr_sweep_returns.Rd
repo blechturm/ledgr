@@ -91,6 +91,8 @@ structural \code{ts_utc} column or the reserved \code{..ledgr_candidate_} prefix
 represented by that prefix followed by their lowercase UTF-8 hex bytes.
 
 \item \code{ledgr_sweep_returns_panel()}: Return a normalized retained-return panel.
+Keep status, completion and both error fields on every sweep row, even
+for an explicit candidate request.
 For \code{value = "returns"}, the structural first timestamp is dropped after
 verifying each candidate's first \code{period_return} is \code{NA_real_}.
 

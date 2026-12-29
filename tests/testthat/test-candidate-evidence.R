@@ -102,6 +102,70 @@ test_that("candidate extraction retains complete params, typed seeds and compact
   expect_identical(key$seed$execution_seed, seeded$execution_seed[[1]])
 })
 
+# LDG-3445. Losing status through projection or a join once authorized a stopped choice.
+test_that("every supplied evaluation must carry coherent terminal evidence before extraction", {
+  s <- availability_snapshot(list(A = 10:16, B = c(30, 30, 31, rep(NA_real_, 4))),
+    families = list(availability_terminal("B", 4L, "delisted")))
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
+    if (params$x == 3L) stop("candidate fault")
+    if (params$x == 2L) c(A = 0, B = 1) else c(A = 1, B = 0)
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  corporate_action_policy = ledgr::ledgr_corporate_actions(
+    held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
+  sweep <- ledgr::ledgr_sweep(exp, data.frame(x = 1:3), seed = 8L)
+  expect_identical(sweep$status, c("DONE", "INCOMPLETE", "FAILED"))
+  view <- as.data.frame(sweep)
+  choose <- function(x, which = 1L) suppressMessages(ledgr::ledgr_candidate(x, which, allow_failed = TRUE))
+  invalid <- "ledgr_invalid_sweep_candidate_input"
+  thin <- view[c("candidate_id", "params", "execution_seed", "provenance", "sharpe_ratio")]
+  expect_error(choose(thin, 2L), class = invalid)
+  labels <- data.frame(candidate_id = view$candidate_id, note = "checked")
+  view$note <- "original"
+  joined <- merge(view, labels, by = "candidate_id", sort = FALSE)
+  expect_identical(choose(joined, view$candidate_id[1])$status, "DONE")
+  expect_identical(choose(joined, view$candidate_id[3])$status, "FAILED")
+  labels$status <- "tracked"
+  expect_error(choose(merge(view, labels, by = "candidate_id")), class = invalid)
+
+  duplicate <- view
+  names(duplicate)[names(duplicate) == "note"] <- "status"
+  expect_error(choose(duplicate), class = invalid)
+  short <- unclass(view)
+  short$complete_performance <- TRUE
+  class(short) <- "data.frame"
+  expect_error(choose(short), class = invalid)
+  for (field in c("status", "error_class", "error_msg", evaluation_fields)) {
+    missing <- view
+    missing[[field]] <- NULL
+    expect_error(choose(missing), class = invalid, info = field)
+  }
+  for (bad in list(
+    transform(view, status = factor(status)),
+    transform(view, achieved_start_utc = as.double(achieved_start_utc)),
+    transform(view, complete_performance = as.integer(complete_performance)),
+    transform(view, status = c("DONE", "DONE", "FAILED")),
+    transform(view, stop_reason = c(NA, "", NA)),
+    transform(view, error_class = NA_character_),
+    transform(view, error_msg = c("scoring fault", NA, "failed")),
+    transform(view, requested_end_utc = requested_end_utc - 1),
+    transform(view, last_executed_ts_utc = requested_start_utc - 1),
+    transform(view, affected_exposure = c(1, 31, NA)),
+    transform(view, affected_exposure_basis = NA_character_),
+    transform(view, assumptions_available = c(TRUE, FALSE, NA)),
+    transform(view, frozen_instrument_sessions = c(0L, 2L, NA_integer_)),
+    transform(view, assumed_terminal_outcomes = c(0L, -1L, NA_integer_)))) {
+    expect_error(choose(bad), class = invalid)
+  }
+  for (ids in list(list("A", "B", NA_character_), list(character(), character(), NA_character_),
+                   list(character(), "B", character()), list(integer(), "B", NA_character_),
+                   list(character(), c("B", "B"), NA_character_))) {
+    damaged <- view
+    damaged$affected_instrument_ids <- ids
+    expect_error(choose(damaged), class = invalid)
+  }
+})
+
 test_that("crossed feature and strategy namespaces survive promotion and parameter columns lead printing", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12, 14))),
     db_path = tempfile(fileext = ".duckdb"))
@@ -188,7 +252,14 @@ test_that("sweep and review prints project parameters into columns while rows ke
 test_that("review prints project the top rows by position and keep any admitted parameter name", {
   # A compatible table may repeat candidate IDs; each top row shows its own
   # settings beside its own return. `...` is an admitted parameter name.
+  s <- availability_snapshot()
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  ex <- ledgr::ledgr_experiment(s, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  row <- ledgr::ledgr_sweep(ex, data.frame(qty = 1))
+  proof <- tibble::as_tibble(row)[c(evaluation_fields, "error_class", "error_msg")]
   plain <- tibble::tibble(candidate_id = c("repeat", "repeat"), status = "DONE", total_return = c(0.1, 0.2),
+    !!!proof,
     params = list(list(qty = 1), list(qty = 2)), feature_params = list(list(), list()))
   review <- ledgr::ledgr_sweep_review(plain, rank_by = -total_return, n = 2)
   expect_identical(review$top$strategy_params, c("qty=2", "qty=1"))
@@ -199,6 +270,7 @@ test_that("review prints project the top rows by position and keep any admitted 
   expect_match(shown[[header + 2L]], "^1 +1 +2 repeat +DONE +\\+20\\.0%")
   expect_match(shown[[header + 3L]], "^2 +2 +1 repeat +DONE +\\+10\\.0%")
   dots <- tibble::tibble(candidate_id = "a", status = "DONE", total_return = 0.1,
+    !!!proof,
     params = list(list(`...` = 1, `..1` = 2)), feature_params = list(list()))
   shown <- capture.output(print(ledgr::ledgr_sweep_review(dots, rank_by = total_return)))
   expect_match(shown[[grep("candidate_id", shown)[[1L]]]], "strategy_\\.\\.\\. +strategy_\\.\\.1 +candidate_id")
@@ -207,6 +279,7 @@ test_that("review prints project the top rows by position and keep any admitted 
     list(a = c(1, NA, NA), b = c(NA, 2L, NA), c = c(NA, NA, "x")))
   # An unnamed setting keeps its value under its role-prefixed column.
   unnamed <- tibble::tibble(candidate_id = c("u", "v"), status = "DONE", total_return = c(0.2, 0.1),
+    !!!proof,
     params = list(list(7), list(qty = 3)), feature_params = list(list(), list()))
   shown <- capture.output(print(ledgr::ledgr_sweep_review(unnamed, rank_by = -total_return, n = 2)))
   header <- grep("candidate_id", shown)[[1L]]
@@ -224,7 +297,9 @@ test_that("sweep and review prints keep wide-character IDs and settings within 8
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   sweep <- ledgr::ledgr_sweep(exp, do.call(ledgr::ledgr_grid_named,
     stats::setNames(list(list(strategy = list(label = wide, qty = 1))), wide)))
+  proof <- tibble::as_tibble(sweep)[c(evaluation_fields, "error_class", "error_msg")]
   plain <- tibble::tibble(candidate_id = wide, status = "DONE", total_return = 0.1,
+    !!!proof,
     params = list(stats::setNames(list(wide, 1, 2L), c("label", "qty", strrep("\u754c", 20L)))),
     feature_params = list(list(fast_n = 10L)))
   withr::local_options(width = 80)
@@ -242,12 +317,14 @@ test_that("sweep and review prints keep wide-character IDs and settings within 8
   for (key in c("max_drawdown", "n_trades")) expect_true(any(grepl(paste0("\\b", key, "\\b"), prints$sweep)), label = key)
   # A shortened setting shows in its column where the width allows.
   short_id <- tibble::tibble(candidate_id = "a", status = "DONE", total_return = 0.1,
+    !!!proof,
     params = list(list(label = wide)), feature_params = list(list()))
   shown <- capture.output(print(ledgr::ledgr_sweep_review(short_id, rank_by = total_return)))
   expect_true(all(nchar(shown, type = "width") <= 80L))
   expect_true(any(grepl("^1 +1 \u754c+\\.\\.\\.\u754c+ +a +DONE ", shown)))
   # So does a setting whose 20-character wide name is shortened.
   wide_name <- tibble::tibble(candidate_id = "a", status = "DONE", total_return = 0.1,
+    !!!proof,
     params = list(stats::setNames(list(7), strrep("\u754c", 20L))), feature_params = list(list()))
   shown <- capture.output(print(ledgr::ledgr_sweep_review(wide_name, rank_by = total_return)))
   expect_true(all(nchar(shown, type = "width") <= 80L))
@@ -627,4 +704,37 @@ test_that("stored candidate feature rows group per request, keep repeated reques
   empty <- ledgr:::ledgr_sweep_storage_candidate_feature_rows(
     data.frame(candidate_row = integer(), feature_id = character()), integer())
   expect_identical(empty, list())
+})
+
+# LDG-3453: leading constants could hide the quantity driving different returns.
+test_that("sweep and review previews give varying economic settings the first slots", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(10, 10, 12, 14))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$z_qty),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  sweep <- ledgr::ledgr_sweep(exp, data.frame(a_constant = TRUE, b_constant = "a",
+    c_constant = 3L, z_mode = c("fast", "slow", "fast"), z_qty = c(1L, 2L, 3L)))
+  expect_identical(sweep$status, rep("DONE", 3L))
+  expect_length(unique(sweep$total_return), 3L)
+  review <- ledgr::ledgr_sweep_review(sweep, rank_by = -total_return, n = 3L)
+  expect_identical(review$top$candidate_id, rev(sweep$candidate_id))
+  for (width in c(80L, 120L)) {
+    for (x in list(sweep, review)) {
+      shown <- withr::with_options(list(width = width), capture.output(returned <- print(x, width = width)))
+      header <- grep("^# A tibble:", shown)[[1L]] + 1L
+      expect_match(shown[[header]], "^ *(rank +)?z_mode +z_qty +")
+      expect_match(shown[[header]], "candidate_id +status +(sharpe_ratio +total_return|total_return +sharpe_ratio)")
+      expect_true(all(nchar(shown[header + 0:4], type = "width") <= width))
+      if (inherits(x, "ledgr_sweep_review")) {
+        expect_identical(returned, x)
+      } else {
+        expect_identical(returned$params, x$params)
+        expect_identical(returned$candidate_id, x$candidate_id)
+        expect_identical(returned$total_return, x$total_return)
+        expect_false("z_qty" %in% names(x))
+      }
+      expect_identical(shown, withr::with_options(list(width = width), capture.output(print(x, width = width))))
+    }
+  }
 })

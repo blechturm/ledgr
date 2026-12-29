@@ -268,7 +268,7 @@ ledgr_sweep_collect_retained_trades <- function(results, sweep_id) {
 #' ledgr_snapshot_close(snapshot)
 #' @export
 ledgr_sweep_returns <- function(x, candidates = NULL) {
-  ledgr_sweep_returns_resolve(x, candidates = candidates)
+  ledgr_sweep_returns_public_columns(ledgr_sweep_returns_resolve(x, candidates = candidates))
 }
 
 #' @describeIn ledgr_sweep_returns Return retained closed-trade evidence for
@@ -292,7 +292,8 @@ ledgr_sweep_returns_wide <- function(x,
                                      candidates = NULL,
                                      value = c("returns", "equity")) {
   value <- match.arg(value)
-  long <- ledgr_sweep_returns_resolve(x, candidates = candidates, require_completed = TRUE)
+  long <- ledgr_sweep_returns_public_columns(
+    ledgr_sweep_returns_resolve(x, candidates = candidates, require_completed = TRUE))
   ids <- if (is.null(candidates)) {
     unique(as.character(long$candidate_id))
   } else {
@@ -405,6 +406,8 @@ ledgr_return_panel <- function(returns,
 }
 
 #' @describeIn ledgr_sweep_returns Return a normalized retained-return panel.
+#'   Keep status, completion and both error fields on every sweep row, even
+#'   for an explicit candidate request.
 #'   For `value = "returns"`, the structural first timestamp is dropped after
 #'   verifying each candidate's first `period_return` is `NA_real_`.
 #' @param complete Logical scalar. If `TRUE`, require every selected completed
@@ -416,8 +419,19 @@ ledgr_sweep_returns_panel <- function(x,
                                       complete = TRUE) {
   value <- match.arg(value)
   ledgr_sweep_returns_validate_complete(complete)
-  requested <- ledgr_sweep_returns_requested_candidates(x, candidates)
-  completed <- ledgr_sweep_returns_completed_candidates(x)
+  invalid <- function() rlang::abort(
+    "A sweep panel requires candidate IDs and consistent status, completion and errors on all supplied rows.",
+    class = c("ledgr_invalid_sweep_panel_input", "ledgr_invalid_args")
+  )
+  if (!inherits(x, "ledgr_sweep_results") || !"candidate_id" %in% names(x)) invalid()
+  admitted <- ledgr_evaluation_eligible(x, invalid)
+  completed <- as.character(x$candidate_id[admitted])
+  requested <- if (is.null(candidates)) completed else ledgr_sweep_returns_normalize_candidates(candidates)
+  ledgr_sweep_panel_project(x, requested, completed, value, complete)
+}
+
+# Both the filter and the public reader have already admitted the full population.
+ledgr_sweep_panel_project <- function(x, requested, completed, value, complete) {
   if (length(requested) == 0L) {
     rlang::abort(
       "No completed candidates are available for a return-panel projection.",
@@ -436,6 +450,18 @@ ledgr_sweep_returns_panel <- function(x,
     candidates = requested,
     require_completed = TRUE
   )
+  # Check the retained owner before projection or structural first-row removal.
+  # A relabelled DONE row must never supply an incomplete history.
+  status <- long[["status"]]
+  origin <- long[["candidate_row"]]
+  if (!is.vector(status, "character") || length(status) != nrow(long) ||
+      anyNA(status) || any(status != "DONE") || anyDuplicated(x$candidate_id) ||
+      (!is.null(origin) && !is.null(x[["candidate_row"]]) &&
+       !identical(origin, x$candidate_row[match(long$candidate_id, x$candidate_id)]))) {
+    rlang::abort("Retained rows must agree with the completed candidates and their original positions.",
+      class = c("ledgr_invalid_sweep_panel_input", "ledgr_invalid_args"))
+  }
+  long <- ledgr_sweep_returns_public_columns(long)
   used <- requested[requested %in% unique(as.character(long$candidate_id))]
   excluded <- setdiff(as.character(x$candidate_id), used)
   if (length(used) == 0L) {
@@ -1020,7 +1046,7 @@ ledgr_sweep_returns_resolve <- function(x, candidates = NULL, require_completed 
     )
     returns <- ledgr_sweep_returns_filter_and_order(returns, candidates)
   }
-  ledgr_sweep_returns_public_columns(returns)
+  returns
 }
 
 ledgr_sweep_returns_filter_and_order <- function(returns, candidates) {
@@ -1102,24 +1128,6 @@ ledgr_sweep_returns_validate_complete <- function(complete) {
     rlang::abort("`complete` must be TRUE or FALSE.", class = "ledgr_invalid_args")
   }
   invisible(TRUE)
-}
-
-ledgr_sweep_returns_requested_candidates <- function(x, candidates) {
-  if (!inherits(x, "ledgr_sweep_results")) {
-    rlang::abort("`x` must be a ledgr_sweep_results object.", class = "ledgr_invalid_args")
-  }
-  if (is.null(candidates)) {
-    return(ledgr_sweep_returns_completed_candidates(x))
-  }
-  ledgr_sweep_returns_normalize_candidates(candidates)
-}
-
-ledgr_sweep_returns_completed_candidates <- function(x) {
-  ids <- as.character(x$candidate_id)
-  if (!"status" %in% names(x)) {
-    return(character())
-  }
-  ids[as.character(x$status) == "DONE"]
 }
 
 ledgr_sweep_returns_panel_rows <- function(long, candidate_id, drop_first) {

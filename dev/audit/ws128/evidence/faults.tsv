@@ -1,0 +1,9 @@
+fault	passed	failed	error	skipped	warning	test
+presence	32	4	FALSE	FALSE	0	history frames fall back to a bounded table when transformed structure is invalid
+exact_name	8	2	FALSE	FALSE	0	history adapters require exact long value names, numeric values and agreeing source
+value	6	4	FALSE	FALSE	0	history adapters require exact long value names, numeric values and agreeing source
+source_type	8	2	FALSE	FALSE	0	history adapters require exact long value names, numeric values and agreeing source
+source_agreement	8	2	FALSE	FALSE	0	history adapters require exact long value names, numeric values and agreeing source
+declaration	25	4	FALSE	FALSE	0	sweep and review previews give varying economic settings the first slots
+declaration	21	3	FALSE	FALSE	0	a sweep with sixteen parameters keeps candidate, status, lead metrics and three settings on its first 20 lines at 80 columns
+declaration	27	6	FALSE	FALSE	0	preview preference follows rendered settings, preview row limits and stable ties

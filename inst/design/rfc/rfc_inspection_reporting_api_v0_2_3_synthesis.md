@@ -22,6 +22,7 @@ the maintainer accepted [D3](rfc_inspection_reporting_api_v0_2_3_maintainer_deci
 D3 resolves the measured trace escalation and the two pre-cut choices.
 Implementation remains pending.
 **Amended 2026-12-28.** The maintainer accepted [amendment 2](#public-workflow-audit) under [revision 65](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-65).
+**Follow-up note 2026-12-29.** [Section 10](#ws12-workflow-evidence) routes WS12 evidence to later questions under [revision 67](../ledgr_v0_2_3_spec_packet/macro_plan.md#revision-67). No decision changes.
 
 ## 1. Verdict
 
@@ -348,6 +349,9 @@ proofs remain due there.
 - **WS13.** Repeat the copied-file handoff with the new readers.
 
 **Speculative, horizon only.** A multi-series history reader. A reverse-lookup argument. Filters or keyed reads for large traces. [Quarto](../horizon.md#h137) and [Shiny](../horizon.md#h067) consumers. None of this is authorized.
+
+<a id="ws12-workflow-evidence"></a>
+**WS12 evidence, 2026-12-29.** The [executed WS12 examples](../ledgr_roadmap.md#ws12-workflow-evidence) add evidence on three questions: explaining an individual execution or refusal in economic terms, the vocabulary of related results and the meaning of public joins, and reusing inspected evidence in analysis. [H141](../horizon.md#h141), [H001](../horizon.md#h001) and the [v0.3.1 review](../ledgr_roadmap.md#research-read-followups) take these up. The decisions, scope, result contracts and implementation obligations of this synthesis stand. The RFC does not reopen.
 
 ## 11. Disclosures for NEWS
 

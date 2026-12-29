@@ -1,0 +1,8 @@
+"protocol","cell","outcome","seconds","detail","build","duckdb"
+"dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1","run_10x7200","ok","10.0","books 2 7971 10012372.434941748 b63656f4b69f68aa9b8590520094fb24a45babf2771d2f170e4c17c9ddb028e4","4bbd890dea8bb6af5346f38cb29ade6b1a1013da","2.0.0"
+"dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1","run_1166x252","ok","17.0","books 2 29111 10958659.657597443 9e45e0c2599a74620fdb9509aafb1469ffdd2f13920614fa3b541e114e6af910","4bbd890dea8bb6af5346f38cb29ade6b1a1013da","2.0.0"
+"dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1","run_500x1260","ok","19.1","books 2 67725 10728506.707646202 9a6f67a187efdcd2600cb61475734747e2a978fa5d0ccaea903a74d471309637","4bbd890dea8bb6af5346f38cb29ade6b1a1013da","2.0.0"
+"dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1","run_20x23400","ok","30.1","books 2 51242 10564607.716622392 0ef40806f0c82c159f40a12bcb25a6d94655d73c372d2bb253928f6a9146ac58","4bbd890dea8bb6af5346f38cb29ade6b1a1013da","2.0.0"
+"dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1","books_12x90_n100","ok","111.9","books 100 109 10000016.978217633 144cd08d3d9148f23f1e57461b2bfb93c5490112e3e6e4189464b9443fe50a27","4bbd890dea8bb6af5346f38cb29ade6b1a1013da","2.0.0"
+"dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1","sweeps_12x90_n100","ok","37.1","sweeps separate 100 10000016.978217633 51","4bbd890dea8bb6af5346f38cb29ade6b1a1013da","2.0.0"
+"dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1","grid_12x90_n100","ok","6.4","sweeps grid 100 10000016.978217633 51","4bbd890dea8bb6af5346f38cb29ade6b1a1013da","2.0.0"
