@@ -4117,6 +4117,14 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   [`member_digest`](#contract-persistence-fold-evidence) with it, before any
   replay, repair or status publication, for `DONE` and `INCOMPLETE` alike.
   Recovery reads the stored digests and never derives them.
+- The ledger remains the authoritative source for economic reconstruction.
+  Recovery refuses a detectable contradiction between the ledger and the
+  run's retained evidence before replay, repair or publication, with
+  `ledgr_diagnostic_corrupt`, and leaves persistent state unchanged: a
+  ledger fill edited away from the fill the run's diagnostic trace recorded
+  is such a contradiction. Snapshot verification does not authenticate
+  ledger events. A coherent alteration that evades the available
+  consistency checks can still affect reconstruction.
 - Validate terminal evidence against the run calendar. An `INCOMPLETE`
   stop must agree in stage, reason and pulse, including before the first
   valuation. In that case verify the config and return the opening positions
@@ -4131,10 +4139,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 - For an already terminal run, compare all ordered equity values and
   timestamp instants exactly. On equality write nothing. Otherwise replace
   only the run's equity rows atomically, including a missing or partial
-  projection. Refuse detected
-  contradictions. The ledger remains authoritative. Snapshot proof does
-  not authenticate ledger events. A coherent edit to those events can
-  therefore change reconstructed results.
+  projection. Refuse detected contradictions.
 - `ledgr_run_fills()` and `ledgr_results(bt, "equity")` are user-facing
   read helpers over existing run artifacts; they must not become alternate
   reconstruction implementations.
