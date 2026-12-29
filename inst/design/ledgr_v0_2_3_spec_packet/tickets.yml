@@ -12507,6 +12507,24 @@ cuts:
     authority: "C3 obligation 6B; maintainer Cut 70 boundary decision."
     sequencing: "LDG-3459 then LDG-3460, qualified together on DuckDB 2.0.0 and 2.0.1. After WS123 for R/derived-state.R; before Cut 64 integrated qualification and before the definitive campaign."
     identity: "No format, identity or signature change. One new condition class."
+  - id: 72
+    name: "Console presentation refinement"
+    cut: "2026-12-29"
+    status: "open"
+    workstreams: [135, 136]
+    accepted: >-
+      Maintainer approved the [proposal](https://github.com/blechturm/ledgr/blob/700f15ad/dev/release/v0.3.0/cut72_proposal.md)
+      on 2026-12-29 under the console presentation scope exception, after accepting WS12's visual direction at 1f54caea,
+      with D1 option a (the overview's Point in time entry may continue on indented lines; one contract sentence that
+      keeps the summary clause and the no-assumption-label rule) and D2 option b (the full summary's completion section
+      stays verbatim; only the focused completion print takes the aligned layout). Valuation opening excluded.
+    cut_review: >-
+      [Independent coverage and grouping review](https://github.com/blechturm/ledgr/blob/700f15ad/dev/release/v0.3.0/cut72_review.md)
+      (Codex): CHANGES_REQUIRED, then CHANGES_REQUIRED, then PASS_AFTER_PATCHES; all findings applied; F2 and F5 carried
+      to the close review.
+    authority: "Maintainer console presentation decisions, 2026-12-29 (plan/release-v0.3.0 maintainer_decisions_2026-12-29.md)."
+    sequencing: "Independent workstreams. WS135 after registration, coordinating with WS132's hunks in R/availability-results.R and repeating its read and print evidence after Cut 64. WS136 from the integrated Cut 64 semantics, reconciled on Cut 65's tree, after WS135's close review. Both accepted before freeze. Renders ride WS12's single re-render."
+    identity: "Printed text of six print methods only. No value, class, column, read, identity, persistence or format change."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14679,6 +14697,19 @@ workstreams:
     status: "pending"
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3460", reason: "One guarantee across owned and caller-supplied connections."}
+  - id: 135
+    name: "Explanation and inspection-context presentation"
+    cut: 72
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3466, before WS136 relies on its helpers", reason: "Shared display helpers and evidence-preserving explanation, snapshot and pulse prints."}
+  - id: 136
+    name: "Run presentation"
+    cut: 72
+    status: "pending"
+    depends_on_workstream: 135
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3468", reason: "Overview, summary opening and completion prints against Cut 64 metric semantics and the contracted disclosures; carries round 3 F2 and F5."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -30041,3 +30072,47 @@ tickets:
     acceptance:
       - "Every statement on the six entries and ledgr_db_init dispositioned; case-distinct identity (incl. the telemetry upsert), cross-snapshot marks and reversed-order controls caught by the protection and returning when it is removed."
       - "Large multithreaded insertion-order witness with its sensitivity control."
+  - id: "LDG-3465"
+    title: "Explanation displays: vertical single decision, histories, selections and empty results"
+    workstream: 135
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: "LDG-3465 in the accepted Cut 72 proposal, including help and one contract sentence in contract-result-read-surfaces."
+    acceptance:
+      - "Accepted vertical layout from existing evidence only; strategy and post-risk targets where they differ; explicit unavailable evidence; absent versus refused attempts; exact codes, unknown codes intelligible; UTC precision; histories keep counts, preview limit, omitted rows, attribution and one discovery route with narrow-width continuation; selections keep exact names, order and every column."
+      - "Witnesses and planted faults as in the proposal at 48, 80 and 120 columns; offline printing with the forbidden-read control; unchanged values, classes and invisibility; role-aware Cut 58 replay; topics, suite, debug comparison and package checks in the integrated qualification."
+  - id: "LDG-3466"
+    title: "Snapshot and pulse context presentation"
+    workstream: 135
+    status: "pending"
+    priority: "P1"
+    effort: "S"
+    dependencies: ["LDG-3465"]
+    scope: "LDG-3466 in the accepted Cut 72 proposal."
+    acceptance:
+      - "Snapshot date ranges in readable UTC with precision, connection state, verification scope and identity kept; existing info call and open/closed behaviour unchanged; pulse context without internal terminology."
+      - "Witnesses as in the proposal, including seconds and cash inputs that carry those values."
+  - id: "LDG-3467"
+    title: "Backtest overview presentation"
+    workstream: 136
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: []
+    scope: "LDG-3467 in the accepted Cut 72 proposal, including D1(a)'s contract sentence in contract-availability-disclosure."
+    acceptance:
+      - "Self-identifying headline; warning, long-ID block, complete status line and the completion route immediately after it; grouped financial, execution and data sections on Cut 64 semantics; cash refusals once with both routes for positive counts and a copyable first-refusal call; every existing disclosure kept; Point in time as one entry with indented continuation."
+      - "Witnesses and planted faults as in the proposal, including the parsed refusal call against the independently selected diagnostic; role-aware Cut 58 replay; affected-cell review on the measurement matrix including R1."
+  - id: "LDG-3468"
+    title: "Summary opening and focused completion presentation"
+    workstream: 136
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3467"]
+    scope: "LDG-3468 in the accepted Cut 72 proposal. D2 option b: the full summary's completion section and the run-info print stay verbatim."
+    acceptance:
+      - "Summary opening aligned with the overview within the eight-line, 80-column lead, ID-only clipping on the status line and the contracted window and withheld fallbacks for empty and nonempty intraday prefixes (round 3 F2); focused completion with aligned requested and achieved periods, separate last valuation and execution times, stop reasons and exposure evidence; zero, unavailable, unknown and inapplicable kept distinct."
+      - "Witnesses and planted faults as in the proposal, including the first-pulse requested-window fixture and achieved-bound substitution at the formatting seam; replay expectations of round 3 F5; offline printing; integrated qualification on the Cut 64 candidate."
