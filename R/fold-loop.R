@@ -205,10 +205,11 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
   hd_has_recon <- logical(n_pulse)
   hd_stop_detail <- logical(n_pulse)
   # The ordered member list each deciding pulse hands its strategy, as a
-  # digest for its stored header: per pulse an index into the distinct
-  # digests. A pulse reuses the last digest only when it hands the identical
-  # list. A sink that stores no header keeps none.
-  hd_member <- integer(n_pulse)
+  # digest for its stored header: per pulse an index into the digests, one
+  # per consecutive run of identical lists. A pulse reuses the last digest
+  # only when it hands the identical list. A sink that stores no header
+  # allocates and keeps none.
+  hd_member <- if (can_encode) integer(n_pulse) else integer()
   member_digests <- character()
   member_last <- NULL
   n_done <- 0L                        # pulses with a header
@@ -445,8 +446,9 @@ ledgr_fold_envelope_plain <- function(execution, output_handler) {
       view <- marks$p2$view
     }
     ctx <- pulse_context(i, col, close, pv, positions_snapshot, view, marks)
-    if (can_encode) {
-      # Before the callback: the member list of the context it is about to get.
+    if (can_encode && n_decision > 0L) {
+      # Before the callback: the member list of the context it is about to
+      # get. A pulse with no context cell has no header.
       members <- .subset2(ctx, "members")
       if (!identical(members, member_last)) {
         member_last <<- members
