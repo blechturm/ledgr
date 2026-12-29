@@ -65,11 +65,29 @@ values in the statement it already issued.
    place.
 3. **`ledgr_snapshot_create()` has no check beyond the gate,** as the
    proposal says.
-4. **Found on the unpatched build.** With a peer's instance settings in
-   force, `ledgr_db_init()` and `ledgr_snapshot_from_df()` on the installed
-   integration build stop with "Schema catalogue mismatch": the catalogue
-   read follows the instance's order. With the pin they succeed and the
-   result equals a store built without a peer.
+
+## The defect the cut fixes, with its reproduction
+
+[`defect_repro.R`](defect_repro.R), one argument: an installed ledgr library
+or a checkout. A peer connection opens an empty store file and sets one
+setting for the instance. ledgr then builds a snapshot in that store by
+path and runs a strategy on two instruments, `alpha` and `Alpha`;
+`ledgr_db_init()` opens a second such store; and `ledgr_validate_schema()`
+is called on the connection it returned. DuckDB 2.0.1.
+
+| Peer's setting | Integration build `b5f06b03` | This branch |
+| --- | --- | --- |
+| none | all three succeed | all three succeed |
+| `default_order = 'DESC'` | Snapshot and run: stops with "Schema catalogue mismatch", an unclassed error that blames the store. Validation of the returned connection: the same | Snapshot and run succeed, equity 100, 100, 103. Validation of the returned connection is refused with `ledgr_duckdb_setting_unsupported`, naming `default_order` and `DESC` |
+| `default_null_order = 'NULLS_FIRST'` | all three succeed | Snapshot and run succeed. Validation of the returned connection is refused, naming the setting |
+| `default_collation = 'nocase'` | Snapshot is built; the run stops with `ledgr_diagnostic_corrupt` ("Diagnostic codec association evidence is corrupt"), which blames the run's record | Snapshot and run succeed. Validation of the returned connection is refused, naming the setting |
+| all three | as for the descending order | as above |
+
+So on the unpatched build ledgr's own connections fail, with messages that
+point at the store or the run, because of a setting another connection made.
+The silent differences of investigation B (28 surfaces: reversed lists,
+merged case-distinct IDs, another run's rows) are LDG-3460's controls and
+are not shown by this script.
 
 ## Verified
 
