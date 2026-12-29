@@ -11,7 +11,7 @@ approval step and no register.
 | --- | --- |
 | Release lead | Release coordination, integration branch and candidates, numbering, shared planning edits, WS11b Cuts 66–68, C10 recording, WS12, WS13, freeze coordination, machine queue, maintainer reporting |
 | M1 agent | Cuts 61–65 (WS122–127) implementation, reviews and qualification; M1 README corrections; integrated M1 regression evidence; the Windows source-binding defect through WS123 |
-| WS3/WS9 agent | C3 completion; correctness A (membership precedence) and B (shared DuckDB settings) through Type 2 and their repair proposals; parity and bench restoration; the performance and resource campaign; PMwR reconciliation; frozen-build records |
+| WS3/WS9 agent | Correctness A (membership: Cut 69 MA1 and WS132 in Cut 64) and B (Cut 70) proposals and implementation; parity runner ports and the private worker; short-book profiling and resource protocols; Cut 43 measurement preparation; the performance and resource campaign; PMwR qualification and amendment; frozen-build records. Priorities as revised 2026-12-29: see [WS3/WS9 priorities](#ws3ws9-priorities-and-repository-boundaries) |
 | WS12 preparation agent (since 2026-12-29) | Isolated WS12 preparation on `prep/ws12-v0.3.0`: documentation reconciliation against R2, Diátaxis, WS11a and WS11b; continued preparation as listed in [WS12 preparation scope](#ws12-preparation-scope). No shipping-source changes, gates, ticket allocations or heavy jobs without the lead |
 | Maintainer | Scope, semantics, API, RFC and cut acceptance, release-branch merges and pushes, freeze, certification, publication |
 
@@ -44,6 +44,46 @@ Also authorized:
   are WS12's: consistent `close()`, fewer conversions, the
   explanation-history route for refusals, and less manual re-entry of dates
   and IDs.
+
+## WS3/WS9 priorities and repository boundaries
+
+The maintainer revised the mandate on 2026-12-29. Priorities, in order:
+1. **Critical path:**
+   - Cut 69 (MA1), Cut 70 (B) and WS132;
+   - the long-window snapshot worker;
+   - Cut 43 measurement preparation.
+2. **Ahead of integration:**
+   - parity runner ports and the private worker;
+   - short-book profiling;
+   - resource measurement protocols.
+3. **External slice:**
+   - PMwR qualification reconciliation;
+   - the four external PMwR rows.
+
+| Repository | Owns |
+| --- | --- |
+| `ledgr` | Internal regression measurements, matched v0.2.2 comparisons, profiling, parity, performance gates, release qualification |
+| `ledgr-bench` | External framework comparisons, their methodology, adapters, reference environment, qualification records and publication. Read-only for v0.3.0 work: no commit, push, timed campaign or publication |
+| `ledgr-research` | Private data preparation and research workflows (the adapter port is authorized) |
+
+- **PMwR qualification:** the maintainer authorized bounded, untimed
+  qualification against an identified integration build, booked through the
+  machine queue, with isolated external records and cache directories.
+- **PMwR amendment, still to accept:** counterbalancing stays for internal
+  regression measurements; the four external PMwR rows use ledgr-bench's
+  compute-once method. It must address:
+  - cross-session drift;
+  - invalidation;
+  - ratio admissibility;
+  - pre-release evidence versus formal publication.
+
+  Peer performance stays descriptive, with no speed threshold. The lead
+  reconciles it with revision 35, WS3 and WS13 once accepted.
+
+**Two kinds of dependency.** Preparation (drafts, ports, protocol folders,
+untimed probes on disposable stores) needs only the current integration tip
+and may run now. Execution (definitive timing, campaign sittings, records on
+the retained product) waits for Cuts 64, 65, 69 and 70 to integrate.
 
 ## How we exchange work
 
@@ -116,9 +156,19 @@ starting it. Timing and memory windows need the host otherwise idle, High
 performance on and Balanced restored afterwards. Light work runs any time.
 Temporary stores and suite temp go on `E:`.
 
-Queue order: M1 closing qualifications (WS122 first) → WS11b Cut 66 →
-integrated checks → campaign sittings. Campaign sittings start only on the
-retained product, after Cut 64.
+Queue order as of 2026-12-29:
+1. Cut 71 floor-runner check.
+2. M1 WS123 qualification.
+3. The next combined integration qualification: Cut 67 and WS123, plus
+   whatever else has closed.
+4. WS3/WS9 untimed PMwR qualification (container; booked, so it doesn't
+   overlap a qualification run).
+5. Cuts 63, 68, 69 and 70 as they arrive.
+6. Cut 64 and Cut 65.
+7. Campaign sittings, only on the retained product after Cuts 64, 65, 69
+   and 70.
+
+Critical-path jobs take precedence over external benchmark preparation.
 
 ## Documentation ownership (from 2026-12-29)
 

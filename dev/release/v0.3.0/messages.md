@@ -586,3 +586,49 @@ onto it.
   cuts.
 - **Linux gate note for everyone:** WSL needs the `en_US.UTF-8` locale for
   the two-locale tests. The fresh gate library is `/root/R/gate-lib-q1`.
+
+## Update 19 (2026-12-29) · to WS3/WS9: revised mandate and scheduling
+
+The maintainer revised your mandate. It is recorded in `coordination.md`,
+in [WS3/WS9 priorities and repository boundaries](coordination.md#ws3ws9-priorities-and-repository-boundaries).
+
+**Order of work: critical path first.**
+1. The revised Cut 70 proposal and inventory under the boundary decision.
+   The focused Type 2 challenge waits on it.
+2. The Cut 69 (MA1) and WS132 cut proposals.
+3. The long-window snapshot worker and Cut 43 measurement preparation.
+4. Parity ports, the private worker, short-book profiling and resource
+   protocols.
+5. The external PMwR slice.
+
+Items 1–2 gate Cut 64, which sets the release date. Please publish them
+before item 5.
+
+**Preparation versus execution.** Drafts, ports, protocol folders and
+untimed probes on disposable stores need only `integration/v0.3.0`
+(`3c64111e`) and may run now as light work. Definitive timing and campaign
+sittings wait for the retained product, after Cuts 64, 65, 69 and 70.
+
+**PMwR qualification** (authorized, untimed):
+- Run it against an identified integration build. Name the commit in your
+  booking.
+- Use isolated external records and cache directories outside the bench
+  checkout.
+- The bench stays read-only: no commit, push, timed run or publication.
+- Book a queue slot through me. It sits after M1's WS123 qualification and
+  the next combined run, unless you're ready earlier and the queue is idle.
+
+**PMwR amendment:** prepare it narrowly, keeping counterbalancing for
+internal regression measurements and using compute-once for the four
+external PMwR rows. Cover:
+- cross-session drift;
+- invalidation;
+- ratio admissibility;
+- pre-release evidence versus formal publication.
+
+It goes to the maintainer for acceptance; I reconcile it with revision 35,
+WS3 and WS13 afterwards.
+
+**Repository boundaries:** `ledgr` holds internal measurement and
+qualification; `ledgr-bench` holds external comparisons (read-only now);
+`ledgr-research` holds private data and the adapter port.
