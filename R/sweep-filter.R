@@ -28,10 +28,8 @@ ledgr_sweep_filter_schema_version <- 1L
 #' }
 #' @export
 ledgr_sweep_filter <- function(sweep_results, objective) {
-  sweep_results <- ledgr_sweep_filter_validate_sweep(sweep_results)
+  completed_mask <- ledgr_sweep_filter_validate_sweep(sweep_results)
   objective <- ledgr_business_objective_validate(objective)
-  status <- as.character(sweep_results$status)
-  completed_mask <- !is.na(status) & status == "DONE"
   completed <- sweep_results[completed_mask, , drop = FALSE]
   if (nrow(completed) == 0L) {
     rlang::abort(
@@ -40,7 +38,7 @@ ledgr_sweep_filter <- function(sweep_results, objective) {
     )
   }
 
-  context <- ledgr_sweep_filter_context(sweep_results, completed, objective$criteria)
+  context <- ledgr_sweep_filter_context(sweep_results, completed, completed_mask, objective$criteria)
   rows <- vector("list", nrow(completed) * length(objective$criteria))
   row_index <- 0L
   for (candidate_index in seq_len(nrow(completed))) {
@@ -159,21 +157,20 @@ ledgr_sweep_filter_validate_sweep <- function(x) {
       class = c("ledgr_invalid_sweep_filter_input", "ledgr_invalid_args")
     )
   }
-  x
+  ledgr_evaluation_eligible(x, function() rlang::abort(
+    "Every supplied candidate needs consistent status, completion and error evidence.",
+    class = c("ledgr_invalid_sweep_filter_input", "ledgr_invalid_args")
+  ))
 }
 
-ledgr_sweep_filter_context <- function(sweep, completed, criteria) {
+ledgr_sweep_filter_context <- function(sweep, completed, completed_mask, criteria) {
   criterion_ids <- vapply(criteria, `[[`, character(1), "criterion_id")
   needs_return_panel <- any(
     criterion_ids == "positive_trajectory" | grepl("^diagnostic_", criterion_ids)
   )
   panel <- if (needs_return_panel) {
-    ledgr_sweep_returns_panel(
-      sweep,
-      candidates = as.character(completed$candidate_id),
-      value = "returns",
-      complete = TRUE
-    )
+    ids <- as.character(completed$candidate_id)
+    ledgr_sweep_panel_project(sweep, ids, ids, "returns", TRUE)
   } else {
     NULL
   }
@@ -193,7 +190,7 @@ ledgr_sweep_filter_context <- function(sweep, completed, criteria) {
   for (i in stable_indexes) {
     step <- criteria[[i]]
     stable_regions[[step$criterion_hash]] <- ledgr_sweep_filter_stable_region(
-      completed,
+      sweep, completed_mask,
       step
     )
   }
@@ -260,28 +257,29 @@ ledgr_sweep_filter_evidence <- function(context,
   )
 }
 
-ledgr_sweep_filter_stable_region <- function(completed, step) {
+ledgr_sweep_filter_stable_region <- function(sweep, admitted, step) {
   metric <- step$params$metric
-  if (!(metric %in% names(completed))) {
+  if (!(metric %in% names(sweep))) {
     ledgr_objective_abort_missing("stable_region", paste0("summary.", metric))
   }
   grid <- ledgr_sweep_filter_parameter_grid(
-    completed,
+    sweep,
     parameter_columns = step$params$parameter_columns
   )
   ledgr_stable_region_detect(
     grid = grid,
-    metric = completed[[metric]],
+    admitted = admitted,
+    metric = sweep[[metric]],
     parameter_columns = setdiff(names(grid), "candidate_id"),
     direction = step$params$direction,
     min_neighbors = step$params$min_neighbors
   )
 }
 
-ledgr_sweep_filter_parameter_grid <- function(completed, parameter_columns = NULL) {
-  records <- lapply(seq_len(nrow(completed)), function(i) {
-    strategy <- completed$params[[i]]
-    feature <- completed$feature_params[[i]]
+ledgr_sweep_filter_parameter_grid <- function(sweep, parameter_columns = NULL) {
+  records <- lapply(seq_len(nrow(sweep)), function(i) {
+    strategy <- sweep$params[[i]]
+    feature <- sweep$feature_params[[i]]
     if (!is.list(strategy) || is.data.frame(strategy) ||
       !is.list(feature) || is.data.frame(feature)) {
       rlang::abort(
@@ -338,7 +336,7 @@ ledgr_sweep_filter_parameter_grid <- function(completed, parameter_columns = NUL
   })
   names(columns) <- parameter_columns
   data.frame(
-    candidate_id = as.character(completed$candidate_id),
+    candidate_id = as.character(sweep$candidate_id),
     columns,
     check.names = FALSE,
     stringsAsFactors = FALSE

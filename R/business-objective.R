@@ -83,6 +83,9 @@ print.ledgr_business_objective <- function(x, ...) {
 #' `ledgr_objective_stable_region()` implements ledgr's strict-lattice
 #' operationalization of Pardo's broad-plateau idea. It is not a transcription
 #' of a Pardo formula and does not support sparse or unordered parameter spaces.
+#' Sweep exclusions may trim edges only if the surviving levels form a
+#' contiguous complete factorial grid with at least two levels per axis.
+#' An excluded interior level cannot make distant points neighbors.
 #' Lattice-boundary candidates have fewer available neighbors and cannot pass
 #' when `min_neighbors` exceeds that available count; the detector retains the
 #' available-neighbor count as audit evidence.
@@ -1153,7 +1156,8 @@ ledgr_stable_region_detect <- function(grid,
                                        metric,
                                        parameter_columns = NULL,
                                        direction = c("maximize", "minimize"),
-                                       min_neighbors = 2L) {
+                                       min_neighbors = 2L,
+                                       admitted = NULL) {
   direction <- match.arg(direction)
   min_neighbors <- ledgr_stable_region_validate_min_neighbors(min_neighbors)
   if (!is.data.frame(grid) || !"candidate_id" %in% names(grid)) {
@@ -1172,7 +1176,7 @@ ledgr_stable_region_detect <- function(grid,
   metric_name <- if (is.character(metric) && length(metric) == 1L && metric %in% names(grid)) metric else NULL
   metric_values <- if (is.null(metric_name)) metric else grid[[metric_name]]
   if (!is.numeric(metric_values) || length(metric_values) != nrow(grid) ||
-      anyNA(metric_values) || any(!is.finite(metric_values))) {
+      any(!is.finite(if (is.null(admitted)) metric_values else metric_values[admitted]))) {
     rlang::abort(
       "Stable-region metric evidence must be one finite numeric value per candidate.",
       class = c("ledgr_stable_region_invalid_metric", "ledgr_invalid_args")
@@ -1239,18 +1243,52 @@ ledgr_stable_region_detect <- function(grid,
     )
   }
 
-  row_by_key <- stats::setNames(seq_len(nrow(grid)), keys)
+  # Original tuples are unique and complete. A subset fills its bounding
+  # rectangle exactly iff its size equals the product of the index spans.
+  # Keep original coordinates so an excluded interior level cannot disappear.
+  lower <- stats::setNames(rep.int(1L, length(parameter_columns)), parameter_columns)
+  upper <- lengths(levels_by_axis)
+  if (!is.null(admitted) && !all(admitted)) {
+    index <- index[admitted, , drop = FALSE]
+    keys <- keys[admitted]
+    candidate_ids <- candidate_ids[admitted]
+    metric_values <- metric_values[admitted]
+    if (!length(keys)) rlang::abort("Stable-region exclusions leave no eligible observations.",
+      class = c("ledgr_stable_region_invalid_grid", "ledgr_invalid_args"))
+    lower <- vapply(index, min, integer(1))
+    upper <- vapply(index, max, integer(1))
+    collapsed <- parameter_columns[lower == upper]
+    if (length(collapsed)) {
+      rlang::abort(
+        sprintf("Stable-region exclusions collapse axes: %s.", paste(collapsed, collapse = ", ")),
+        class = c("ledgr_stable_region_collapsed_axis", "ledgr_stable_region_invalid_grid", "ledgr_invalid_args"),
+        axes = collapsed
+      )
+    }
+    expected <- prod(upper - lower + 1L)
+    if (length(keys) != expected) {
+      rlang::abort(
+        "Stable-region exclusions leave a gap or missing combination on the supplied axes.",
+        class = c("ledgr_stable_region_incomplete_grid", "ledgr_stable_region_invalid_grid", "ledgr_invalid_args"),
+        expected_count = expected, observed_count = length(keys), parameter_columns = parameter_columns
+      )
+    }
+    levels_by_axis <- Map(function(x, lo, hi) x[lo:hi], levels_by_axis, lower, upper)
+  }
+
+  n <- length(keys)
+  row_by_key <- stats::setNames(seq_len(n), keys)
   score <- if (identical(direction, "maximize")) as.numeric(metric_values) else -as.numeric(metric_values)
-  neighbors <- vector("list", nrow(grid))
+  neighbors <- vector("list", n)
   adjacent_differences <- numeric()
-  for (i in seq_len(nrow(grid))) {
+  for (i in seq_len(n)) {
     local <- integer()
     for (axis in parameter_columns) {
       for (delta in c(-1L, 1L)) {
         neighbor_index <- index[i, , drop = FALSE]
         neighbor_index[[axis]] <- neighbor_index[[axis]] + delta
-        if (neighbor_index[[axis]] < 1L ||
-            neighbor_index[[axis]] > length(levels_by_axis[[axis]])) {
+        if (neighbor_index[[axis]] < lower[[axis]] ||
+            neighbor_index[[axis]] > upper[[axis]]) {
           next
         }
         key <- do.call(paste, c(neighbor_index, sep = "\r"))
@@ -1268,10 +1306,10 @@ ledgr_stable_region_detect <- function(grid,
     )
   }
   tau <- as.numeric(stats::median(adjacent_differences))
-  available <- good <- integer(nrow(grid))
-  support <- smoothness <- numeric(nrow(grid))
-  eligible <- logical(nrow(grid))
-  for (i in seq_len(nrow(grid))) {
+  available <- good <- integer(n)
+  support <- smoothness <- numeric(n)
+  eligible <- logical(n)
+  for (i in seq_len(n)) {
     local_scores <- score[neighbors[[i]]]
     good_mask <- local_scores >= score[[i]] - tau
     available[[i]] <- length(local_scores)

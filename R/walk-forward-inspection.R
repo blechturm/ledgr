@@ -287,8 +287,7 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
   candidate_row <- tibble::tibble(
     candidate_id = candidate_id,
     candidate_row = as.integer(fold_seq),
-    status = "DONE",
-    !!!test[.ledgr_completion_fields],
+    !!!test[c("status", .ledgr_completion_fields, "error_class", "error_msg")],
     final_equity = as.numeric(test_metrics$final_equity %||% NA_real_),
     total_return = as.numeric(test_metrics$total_return %||% NA_real_),
     annualized_return = as.numeric(test_metrics$annualized_return %||% NA_real_),
@@ -336,6 +335,16 @@ ledgr_walk_forward_candidate_from_snapshot <- function(snapshot,
   attr(candidate_row, "risk_plan") <- risk_identity$risk_plan
   attr(candidate_row, "walk_forward_train_metrics") <- train_metrics
   attr(candidate_row, "walk_forward_test_metrics") <- test_metrics
+  # The linked completion has already matched the evaluation. Only a fill
+  # at the configured continuation may exceed the final scored close.
+  executed <- test$last_executed_ts_utc
+  if (isTRUE(executed > test$requested_end_utc)) {
+    boundary <- cfg$backtest[["final_execution_ts_utc"]]
+    if (is.null(boundary) || !identical(executed, ledgr_history_utc(boundary))) {
+      ledgr_walk_forward_invalid_evidence()
+    }
+    attr(candidate_row, "walk_forward_boundary_fill") <- executed
+  }
   class(candidate_row) <- c("ledgr_sweep_results", class(candidate_row))
 
   ledgr_candidate(candidate_row, which = 1L)
@@ -630,6 +639,8 @@ ledgr_walk_forward_verify_linked_runs <- function(con, snapshot, session, folds,
   expected <- folds$status[pos]
   expected[expected == "PARTIAL"] <- "INCOMPLETE"
   if (!identical(test$status, expected) || any(!test$completion_evidence_available) ||
+      !is.character(test[["error_class"]]) || !is.character(test[["error_msg"]]) ||
+      any(test$status == "DONE" & (!is.na(test$error_class) | !is.na(test$error_msg))) ||
       !identical(test$candidate_label, folds$test_run_id[pos]) ||
       !identical(ledgr_walk_forward_test_run_id(session$session_id, test$fold_seq,
                                                 test$candidate_key), folds$test_run_id[pos])) invalid()

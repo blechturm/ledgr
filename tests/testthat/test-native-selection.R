@@ -186,6 +186,8 @@ selection_expect_invalid <- function(s, wf, damage) {
     criterion = c("DELETE FROM walk_forward_scores WHERE fold_seq=1 AND metric_name='sharpe_ratio'",
                   "DELETE FROM runs WHERE run_id=(SELECT test_run_id FROM walk_forward_folds WHERE fold_seq=1)"),
     status = "UPDATE walk_forward_evaluations SET status='FAILED' WHERE fold_seq=1 AND \"window\"='test'",
+    score_error = "UPDATE walk_forward_evaluations SET error_class='scoring_fault', error_msg='broken'
+      WHERE fold_seq=1 AND \"window\"='test'",
     bound = "UPDATE walk_forward_evaluations SET last_executed_ts_utc='2018-01-01' WHERE fold_seq=1 AND \"window\"='test'",
     partial_missing = c("UPDATE walk_forward_folds SET selected_at_utc=NULL, status='PARTIAL' WHERE fold_seq=1",
                         "DELETE FROM walk_forward_scores WHERE fold_seq=1 AND \"window\"='test'",
@@ -216,7 +218,7 @@ test_that("every strict session reader verifies the selected training pair and s
   invisible(lapply(wf$test_runs, close))
   ledgr::ledgr_snapshot_close(s)
   for (damage in c("origin", "other", "two", "train", "test", "link", "partial", "record",
-                   "time", "criterion", "status", "bound", "partial_missing", "training", "mismatch", "ids",
+                   "time", "criterion", "status", "score_error", "bound", "partial_missing", "training", "mismatch", "ids",
                    "train_scores", "test_scores", "noncriterion", "criterion_only", "all_scores")) {
     selection_expect_invalid(s, wf, damage)
   }
@@ -301,6 +303,10 @@ test_that("promoted walk-forward selections preserve typed missing scores and fi
     expect_identical(a$params, list())
     expect_identical(a$feature_params, list(n = 2L))
     expect_identical(a$provenance$walk_forward, p)
+    # LDG-3445. Require typed test evidence without changing the compact binding.
+    expect_identical(pick$row$error_class, NA_character_)
+    expect_identical(pick$row$error_msg, NA_character_)
+    expect_identical(a[c("error_class", "error_msg")], list(error_class = NULL, error_msg = NULL))
     expect_identical(audit$selected_position, 1L)
     expect_identical(a$candidate_row, p$fold_seq)
     expect_identical(a$candidate_row, i)
@@ -330,6 +336,11 @@ test_that("promoted walk-forward selections preserve typed missing scores and fi
     }
     expect_identical(ledgr::ledgr_run_promotion_context(exp, id), audit)
     changed <- pick
+    # The run ID contains only a key prefix. Its suffix is still binding.
+    changed$provenance$walk_forward$test_candidate_key <- paste0(p$test_candidate_key, "0")
+    changed$row$provenance[[1]] <- changed$selection_view$provenance[[1]] <- changed$provenance
+    expect_error(ledgr::ledgr_promote(exp, changed, "changed"), class = "ledgr_invalid_sweep_candidate_input")
+    changed <- pick
     changed$provenance$walk_forward$fold_seq <- 4L
     expect_error(ledgr::ledgr_promote(exp, changed, "changed"), class = "ledgr_seed_rule_mismatch")
   }
@@ -353,8 +364,8 @@ test_that("a detached view proves every pair and selects by position without inv
   exp <- selection_experiment(copy)
   y <- ledgr::ledgr_sweep_open(copy, "unused")
   expect_true(identical(x$feature_params, y$feature_params, num.eq = FALSE))
-  detached <- function(x) tibble::tibble(candidate_id = x$candidate_id, params = x$params,
-    execution_seed = x$execution_seed, provenance = x$provenance)
+  detached <- function(x) tibble::as_tibble(x)[c("candidate_id", "params", "execution_seed",
+    "provenance", "status", evaluation_fields, "error_class", "error_msg")]
   view <- detached(y)[3:1, ]
   choose <- function(tbl) suppressMessages(ledgr::ledgr_candidate(tbl, 2L))
   expect_error(choose(view), class = "ledgr_seed_rule_mismatch")

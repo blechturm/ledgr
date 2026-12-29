@@ -23,7 +23,7 @@ test_that("mixed status candidates disclose counts and flags while only DONE rem
     held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
   sweep <- ledgr::ledgr_sweep(exp, ledgr::ledgr_grid_named(clean = list(strategy = list(asset = "clean")),
     frozen = list(strategy = list(asset = "AAA")), incomplete = list(strategy = list(asset = "BBB")),
-    failed = list(strategy = list(asset = "fail"))))
+    failed = list(strategy = list(asset = "fail"))), retain = ledgr::ledgr_sweep_retention("completed"))
   expect_identical(sweep$status, c("DONE", "DONE", "INCOMPLETE", "FAILED"))
   expect_identical(sweep$valuation_state, c("current", "frozen", "current", NA_character_))
   expect_identical(sweep$frozen_instrument_sessions, c(0L, 1L, 0L, NA_integer_))
@@ -50,6 +50,26 @@ test_that("mixed status candidates disclose counts and flags while only DONE rem
   expect_identical(reopened$status, sweep$status)
   for (field in evaluation_fields) expect_identical(reopened[[field]], sweep[[field]], label = field)
   expect_identical(reopened$annualized_return[3:4], c(NA_real_, NA_real_))
+  # LDG-3446: a relabelled alternative must fail before population projection,
+  # even if a panel request names only the unaltered candidate.
+  swapped <- reopened
+  swapped$candidate_id[c(1, 3)] <- swapped$candidate_id[c(3, 1)]
+  expect_error(ledgr::ledgr_sweep_returns_panel(swapped, candidates = "incomplete"),
+    class = "ledgr_invalid_sweep_panel_input")
+  expect_error(ledgr::ledgr_sweep_filter(swapped,
+    ledgr::ledgr_business_objective(ledgr::ledgr_objective_positive_trajectory())),
+    class = "ledgr_invalid_sweep_panel_input")
+  expect_identical(ledgr::ledgr_sweep_returns_panel(reopened[c(2, 1), ])$candidate_ids,
+    c("frozen", "clean"))
+  wrong <- reopened
+  wrong$status[3] <- "DONE"
+  expect_error(ledgr::ledgr_sweep_review(wrong, rank_by = -final_equity),
+    class = "ledgr_invalid_sweep_review_input")
+  expect_error(ledgr::ledgr_sweep_filter(wrong,
+    ledgr::ledgr_business_objective(ledgr::ledgr_objective_max_drawdown(1))),
+    class = "ledgr_invalid_sweep_filter_input")
+  expect_error(ledgr::ledgr_sweep_returns_panel(wrong, candidates = "clean"),
+    class = "ledgr_invalid_sweep_panel_input")
   review <- ledgr::ledgr_sweep_review(sweep, rank_by = -final_equity)
   expect_identical(review$counts[c("attempted", "done", "incomplete", "failed", "frozen_done", "assumed_done")],
     list(attempted = 4L, done = 2L, incomplete = 1L, failed = 1L, frozen_done = 1L, assumed_done = 1L))
@@ -146,7 +166,8 @@ test_that("review and sweep prints show each issue's status and cause at 80 colu
     rank_by = -final_equity)))
   expect_identical(reopened[startsWith(reopened, "    settings: ")], text[startsWith(text, "    settings: ")])
   # A long error class leaves room for the message.
-  long <- tibble::tibble(candidate_id = c("f", "g"), status = "FAILED", error_class = strrep("c", 90L),
+  long <- tibble::tibble(!!!ledgr:::ledgr_evaluation_completion(),
+    candidate_id = c("f", "g"), status = "FAILED", error_class = strrep("c", 90L),
     error_msg = c("meaningful diagnostic", paste("long diagnostic", strrep("detail ", 15L))),
     params = list(list(qty = 1), list(qty = 2)), feature_params = list(list(), list()))
   shown <- capture.output(print(ledgr::ledgr_sweep_review(long, rank_by = candidate_id)))
@@ -170,7 +191,8 @@ test_that("review and sweep prints show each issue's status and cause at 80 colu
 test_that("the issue print previews a row's typed settings within the width while the issue table keeps its text", {
   # A failed row with a date, a quantity and a long note: the returned
   # settings text is the placeholder; the print renders the record.
-  long <- tibble::tibble(candidate_id = "a", status = "FAILED", error_class = "error", error_msg = "detail",
+  long <- tibble::tibble(!!!ledgr:::ledgr_evaluation_completion(),
+    candidate_id = "a", status = "FAILED", error_class = "error", error_msg = "detail",
     total_return = NA_real_,
     params = list(list(start = as.Date("2020-01-01"), qty = 5, label = strrep("a long arbitrary note ", 4L))),
     feature_params = list(list(fast_n = 10L, slow_n = 25L)))

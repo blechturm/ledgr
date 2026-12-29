@@ -74,7 +74,89 @@ ledgr_check_evaluation_completion <- function(rows, invalid) {
   for (name in .ledgr_completion_fields[16:20]) {
     if (any(!is.na(rows[[name]][no_flags]))) invalid()
   }
-  invisible(TRUE)
+  invisible(done)
+}
+
+# Admission works on the supplied columns before a tibble can repair names
+# or recycle a shortened field. Width is fixed by the producer, not the grid.
+ledgr_evaluation_eligible <- function(rows, invalid, allow_carry = FALSE) {
+  schema <- c(list(status = NA_character_), ledgr_evaluation_completion(),
+              list(error_class = NA_character_, error_msg = NA_character_))
+  if (!is.data.frame(rows) || anyNA(names(rows)) || any(!nzchar(names(rows))) ||
+      anyDuplicated(names(rows)) || !all(names(schema) %in% names(rows))) invalid()
+  n <- nrow(rows)
+  for (field in names(schema)) {
+    x <- rows[[field]]
+    prototype <- schema[[field]]
+    if (length(x) != n || !is.null(dim(x)) || typeof(x) != typeof(prototype) ||
+        !identical(attr(x, "class", exact = TRUE), attr(prototype, "class", exact = TRUE))) invalid()
+    if (inherits(prototype, "POSIXct") &&
+        (!identical(attr(x, "tzone", exact = TRUE), "UTC") || any(is.infinite(x)) || any(is.nan(x)))) invalid()
+  }
+
+  ids <- rows$affected_instrument_ids
+  if (any(collapse::vtypes(ids) != "character")) invalid()
+  done <- ledgr_check_evaluation_completion(rows, invalid)
+  failed <- rows$status == "FAILED"
+  if (any(is.na(rows$error_class) == failed | is.na(rows$error_msg) == failed) ||
+      any(!nzchar(rows$error_class[failed]))) invalid()
+
+  # A carried test may execute the last decision at the next opening.
+  executed <- rows$last_executed_ts_utc
+  if (any(executed < rows$requested_start_utc, na.rm = TRUE) ||
+      (!allow_carry && any(executed > rows$requested_end_utc, na.rm = TRUE))) invalid()
+
+  # Valuation stops precede the missing close. Risk and affordability
+  # follow a valued pulse. Only the latter has no instrument-level stop.
+  stopped <- rows$completion_status %in% "INCOMPLETE"
+  risk <- rows$stop_reason %in% "risk_mark_unavailable"
+  cash <- rows$stop_reason %in% "affordability_reconciliation_failed"
+  valuation <- rows$stop_reason %in% c("valuation_horizon_exhausted", "terminal_mark_unavailable",
+    "terminal_settlement_unsupported", "corporate_action_cash_refused", "corporate_action_quantity_refused")
+  affected <- risk | valuation
+  exposure <- rows$affected_exposure
+  at <- rows$affected_exposure_ts_utc
+  basis <- rows$affected_exposure_basis
+  end <- rows$achieved_end_utc
+  if (any(stopped != (affected | cash)) ||
+      any((risk | cash) & is.na(end)) ||
+      any(affected != !is.na(at) | affected != !is.na(basis)) ||
+      any(affected & !basis %in% "last_accepted_close_gross") ||
+      any(is.nan(exposure) | is.infinite(exposure) | (!is.na(exposure) & (!affected | exposure < 0))) ||
+      any(at < rows$requested_start_utc | at > rows$requested_end_utc | executed > at, na.rm = TRUE) ||
+      any(risk & at != end) ||
+      any(valuation & ifelse(is.na(end), at != rows$requested_start_utc, at <= end))) invalid()
+
+  # Known none, unknown and one or more distinct instrument IDs have
+  # different native list cells. Group only the actual stop IDs.
+  have <- rows$completion_evidence_available
+  empty <- have & !affected
+  if (!identical(unname(ids[empty]), rep(list(character()), sum(empty))) ||
+      !identical(unname(ids[!have]), rep(list(NA_character_), sum(!have)))) invalid()
+  if (any(affected)) {
+    groups <- unname(ids[affected])
+    widths <- lengths(groups)
+    values <- unlist(groups, use.names = FALSE)
+    owner <- rep.int(seq_along(groups), widths)
+    if (any(!widths) || !identical(groups, unname(split(values, owner))) ||
+        collapse::any_duplicated(list(owner, values))) invalid()
+  }
+
+  flags <- rows$assumptions_available %in% TRUE
+  frozen <- rows$valuation_state %in% "frozen"
+  sessions <- rows$frozen_instrument_sessions
+  value <- rows$frozen_at_end_value
+  weight <- rows$max_frozen_equity_weight
+  assumed <- rows$assumed_terminal_outcomes
+  if (any(is.nan(value) | is.nan(weight)) ||
+      any(flags & (!rows$valuation_state %in% c("current", "stale", "frozen") |
+                   is.na(sessions) | sessions < 0L | frozen != (sessions > 0L) |
+                   !is.finite(value) | value < 0 | is.na(weight) |
+                   (!frozen & (weight != 0 | value != 0)) |
+                   is.na(assumed) | assumed < 0L))) invalid()
+
+  # A fully valued completion can still have a scoring failure.
+  done & !failed
 }
 
 ledgr_sweep_invalid_completion <- function() {

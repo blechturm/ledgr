@@ -61,6 +61,13 @@ The default \code{require_same_snapshot = TRUE} protects same-snapshot replay. F
 train/test evaluation, pass a candidate selected on the train snapshot to a
 test-snapshot experiment and set \code{require_same_snapshot = FALSE} deliberately.
 
+Before a new run or a repeat, promotion rechecks the full typed completion
+block, status and error fields of every member of the ordered selection
+view. The selected row must agree with the candidate and its position
+and show error-free \code{DONE} evaluation, available \code{DONE} completion and
+complete performance. Keep the original result rows for this evidence.
+The compact promotion audit records only a summary of each member.
+
 Promotion checks the candidate's two parameter fingerprints, execution seed
 and both rule markers (\code{ledgr_candidate_seed_v1} and \code{ledgr_seed_v2}).
 Stale or missing seed evidence raises \code{ledgr_seed_rule_mismatch}. Rerun

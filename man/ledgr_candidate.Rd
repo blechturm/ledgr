@@ -19,19 +19,24 @@ ledgr_candidate(results, ...)
 )
 }
 \arguments{
-\item{results}{A \code{ledgr_sweep_results} object, a tibble-like object with
-\code{candidate_id}, \code{params}, \code{execution_seed}, and \code{provenance} columns, or a
-\code{ledgr_walk_forward_results} object. Keep \code{feature_params} unless every
-row's provenance verifies an empty feature record. Selection uses the
-current view position. An unknown original \code{candidate_row} stays absent.
-For walk-forward results, \code{candidate_row} is the tested fold number.}
+\item{results}{A \code{ledgr_sweep_results} object, a data frame of sweep rows
+or a \code{ledgr_walk_forward_results} object. Each sweep row must retain
+\code{candidate_id}, \code{params}, \code{execution_seed}, \code{provenance}, \code{status}, the full
+typed completion block from \code{completion_evidence_available} through
+\code{assumed_terminal_outcomes}, and both \code{error_class} and \code{error_msg}.
+Keep exact, unique column names and the original types. Keep
+\code{feature_params} unless every row's provenance verifies an empty feature
+record. An unknown original \code{candidate_row} stays absent. For walk-forward
+results, \code{candidate_row} is the tested fold number.}
 
 \item{...}{Method-specific arguments.}
 
 \item{which}{Candidate selector. A character scalar selects by
 \code{candidate_id}; an integer-like scalar selects by row position.}
 
-\item{allow_failed}{Logical. Failed candidates error by default.}
+\item{allow_failed}{Set to \code{TRUE} to inspect a recorded \code{FAILED} sweep row
+for diagnosis only. It cannot be promoted. An \code{INCOMPLETE} row cannot
+be extracted.}
 
 \item{fold_seq}{For walk-forward results, integer fold sequence to extract,
 or \code{"latest"}.}
@@ -52,14 +57,21 @@ Selects a single row from a sweep result table and packages its params, seed,
 and provenance for promotion or inspection.
 }
 \details{
-The returned candidate carries \code{selection_view}, the tibble-like
-view passed to \code{ledgr_candidate()}. Promotion-context storage uses that
-view to record the filtered/sorted candidate table the user selected from.
-\code{ledgr_candidate()} is the supported way to extract params, execution seed,
-and row-level provenance for promotion. The selected candidate also carries
-the compact reproduction key exposed by
-\code{\link[=ledgr_candidate_reproduction_key]{ledgr_candidate_reproduction_key()}}. It avoids making users manually pull
-\code{params[[1]]}, \code{execution_seed}, and provenance fields from a tibble row.
+Subset or reorder full result rows before choosing. For example,
+\code{ledgr_candidate(review$ranked, 1L)} selects the first row of the full
+ranking from \code{\link[=ledgr_sweep_review]{ledgr_sweep_review()}}. Keep a thin display alongside that
+table. To choose by ID, pass the ID to \code{ledgr_candidate()} on the intended
+ordered table. Its rows and order become the candidate's \code{selection_view}
+and determine the selection recorded by \code{\link[=ledgr_promote]{ledgr_promote()}}.
+
+Every supplied row must carry consistent terminal evidence, including
+alternatives. A promotion-ready choice requires an error-free \code{DONE}
+evaluation with available \code{DONE} completion and \code{complete_performance = TRUE}.
+Successful rows retain \code{NA_character_} for both error fields. A failed
+row retains its recorded error. A missing metric alone does not disqualify
+a completed row. For a selected walk-forward fold the view contains
+the single verified test row. See \code{\link[=ledgr_candidate_reproduction_key]{ledgr_candidate_reproduction_key()}}
+for the compact identity of the choice.
 }
 \section{Articles}{
 
