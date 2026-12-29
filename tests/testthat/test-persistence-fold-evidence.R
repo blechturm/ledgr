@@ -952,6 +952,18 @@ test_that("a commit around the start of a view read is validated cold and stores
       expect_identical(at, "none")
       expect_identical(validated, count + 1L)
       DBI::dbExecute(f$con, "INSERT INTO snapshot_bars SELECT * FROM saved_close")
+      # During the validation before the read, commits that move the files and
+      # leave every value as it was: that validation's statements did not all
+      # see one state, so its proof is not stored. The next read validates
+      # again, and that proof is stored and reused.
+      at <- "validating"
+      expect_identical(read(), reference)
+      expect_identical(at, "none")
+      count <- validated
+      expect_identical(read(), reference)
+      expect_identical(validated, count + 1L)
+      expect_identical(read(), reference)
+      expect_identical(validated, count + 1L)
     }
   }, ledgr_diagnostic_require_coverage = function(...) {
     out <- proved(...)
@@ -963,7 +975,16 @@ test_that("a commit around the start of a view read is validated cold and stores
     out
   }, ledgr_diagnostic_validate_run = function(...) {
     validated <<- validated + 1L
-    validate(...)
+    out <- validate(...)
+    if (at == "validating") {
+      at <<- "none"
+      # Two commits that move the store files and leave every value as it was
+      # (an update of a column to itself writes nothing).
+      for (step in c("+ 1", "- 1")) {
+        expect_equal(DBI::dbExecute(f$con, paste("UPDATE snapshot_bars SET volume = volume", step, "WHERE", close_at)), 1)
+      }
+    }
+    out
   }, .package = "ledgr")
 })
 

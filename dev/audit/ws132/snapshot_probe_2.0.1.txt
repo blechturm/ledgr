@@ -4,10 +4,11 @@ duckdb 2.0.1
 1c. BEGIN, read of the table, commit elsewhere, read sees: cccccccc  (cccccccc: fixed by then)
 1d. BEGIN, SELECT current_transaction_id(), commit elsewhere, read sees: dddddddd  (dddddddd: reading the transaction id fixes the snapshot; eeeeeeee: it does not)
 2a. same process, 20 same-size commits: 0 left size and time of both files unchanged
-    last token: db size=12288 mtime=1798573441.6049595 | wal size= 3866 mtime=1798573441.7292995
+    last token: db size=12288 mtime=1798576051.3315945 | wal size= 3864 mtime=1798576051.4467983
 2b. 50 same-size commits in quick succession: 0 consecutive pairs with an identical token
 2c. a second process opening the same store: REFUSED: IO Error: Cannot open file
-3a. after CHECKPOINT: db size=798720 mtime=1798573442.7262974 | wal size=absent mtime=NA
-3b. one same-size commit after a checkpoint: token changed | db size=798720 mtime=1798573442.7262974 | wal size=   188 mtime=1798573442.7326393
-3c. commit then CHECKPOINT (WAL folded into the file): token changed | db size=1060864 mtime=1798573442.7389736 | wal size=absent mtime=NA
+3a. after CHECKPOINT: db size=798720 mtime=1798576052.5452881 | wal size=absent mtime=NA
+3b. one same-size commit after a checkpoint: token changed | db size=798720 mtime=1798576052.5452881 | wal size=   186 mtime=1798576052.5485878
+3c. commit then CHECKPOINT (WAL folded into the file): token changed | db size=1060864 mtime=1798576052.5550861 | wal size=absent mtime=NA
 3d. 30 times checkpoint, commit, checkpoint: 0 left size and time of both files unchanged
+3e. an update of a column to itself (1 row): token UNCHANGED

@@ -108,6 +108,10 @@ for (i in 1:30) {
   if (identical(before, stat())) same <- same + 1L
 }
 say("3d. 30 times checkpoint, commit, checkpoint: ", same, " left size and time of both files unchanged")
+# A commit that changes no value: an update of a column to itself.
+before <- stat()
+n <- DBI::dbExecute(c2, "UPDATE t SET v = v WHERE k = 1")
+say("3e. an update of a column to itself (", n, " row): token ", if (identical(before, stat())) "UNCHANGED" else "changed")
 
 DBI::dbDisconnect(c1)
 DBI::dbDisconnect(c2, shutdown = TRUE)
