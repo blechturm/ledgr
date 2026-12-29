@@ -3,8 +3,9 @@
 Role: record. From the WS3/WS9 agent, 2026-12-29, for the independent
 implementation review, M1 (WS126) and the release coordinator.
 
-Branch `fix/ws132-member-digest`, from `baseline/cut64-v0.3.0` at `d9bb1705`
-(integration plus WS123, Cut 70 with its review patches, and WS135).
+Branch `fix/ws132-member-digest`, from `baseline/cut64-v0.3.0`, merged up to
+`078a685e` (integration plus WS123, Cut 70 with its review patches and its
+amended seal test, and WS135).
 Authority: LDG-3458 as registered, the approved
 [WS132 proposal](https://github.com/blechturm/ledgr/blob/4edf5de87/dev/audit/ws3_ws9/cut64_ws132.md)
 with W1 to W11, and MA2 to MA4 of the accepted membership synthesis.
@@ -104,8 +105,13 @@ DuckDB 2.0.1, worktree loader, debug on, topic runs only.
 | --- | --- | --- |
 | `test-persistence-current-format.R:25-26` (four expectations) | The catalogue has six more column attribute rows and seven more constraint attribute rows: the new column and its check, nothing else | Expected. WS126 amends the two golden files |
 | `test-verification-store-and-codebase-gates.R:24, 39` (three expectations) | The typed binding `ledgr_diagnostic_codec_rule_version` is 4 where the test expects 3 | Expected. WS126 applies the typed bindings with the marker |
-| `test-snapshot-identity-and-verification.R:720` (one error) | Cut 70's refusal meets a Cut 57 test that seals on a supplied connection under `DESC`, `NULLS_FIRST` and `NOCASE`. Present on the baseline without this branch | Cut 70's; with the maintainer |
-| `test-state-reconstruction.R:241` (one error) | **A consequence of this workstream. See the next section** | Needs the maintainer's disposition |
+| `test-snapshot-identity-and-verification.R:720` (one error) | Cut 70's refusal met a Cut 57 test that seals on a supplied connection under `DESC`, `NULLS_FIRST` and `NOCASE`. It was present on the baseline without this branch | Closed. The maintainer disposed it, the baseline carries the amended test (`078a685e`), and this branch merged it |
+| `test-state-reconstruction.R:241` (one error) | **A consequence of this workstream.** Recovery refuses a ledger edit that the run's trace contradicts | Closed. Disposed by the maintainer and applied in `872bb279`; see below |
+
+After the merge of baseline `078a685e`: the snapshot-identity, fold-evidence,
+state-reconstruction and connections topics pass together (67 tests, 1,450
+expectations, none fail). What still fails on this branch is only the six
+expectations that wait for WS126's fixtures and bindings.
 
 ## Cost on the long window, before the implementation is final
 
