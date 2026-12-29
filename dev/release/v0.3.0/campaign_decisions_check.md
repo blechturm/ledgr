@@ -127,3 +127,55 @@ Still missing
 - Unpriced work includes growth runtime, Q5 slot workload and daytime companions, qualification and registration, rebuilds and V3/V5, instrumentation and overlap work, C audits and controls, any refit confirmation, and triggered V4, M5, Schur, memory and reinstatement work. The reader allowance is a full-G envelope. R:193–202, M:167–177,339–342.
 
 Time — Part 1 reconciles to 289–302 and 340 minutes. With recommendations, the booked nights are 289–302 and 372, or 661–674 together. Including recommended reserve work gives 668.2–681.2 plus growth and Q5 workload time, before triggers and daytime work. R:195–202, M:258–260.
+
+---
+
+# Confirmation of revision 3 (2026-12-29, evening)
+
+Independent Codex session, read only, on
+`dev/audit/ws3_ws9/night/measurement_decisions.md` at `d6fae5c7`. Verbatim
+below.
+
+**Release lead's reading.** Revision 3 is confirmed with minor corrections.
+The substance stands: the recommendations preserve the binding gates and
+the owed comparisons, and the budgets reconcile. Four rows must show a
+choice the maintainer would otherwise not see (Q1, Q12, Q13, Q15), and
+several others need a clarifying sentence. The campaign files that drive a
+night (the V1 companion, both night sheets, the A/A sheet) are not yet
+consistent with the decisions and are corrected after he decides. The
+release lead checks the corrected table himself; no fourth independent
+check is commissioned.
+
+---
+
+CONFIRMED WITH MINOR CORRECTIONS
+
+Revision 3 applies the substantive re-check corrections. The recommendations preserve the binding gates and owed comparisons. The sampler sequence and fallback are specified for transfer to the run sheet. (`measurement_decisions.md:62–75,97–105,197–247,302–335`)
+
+Decision table, row by row (`measurement_decisions.md:11–28`)
+
+- **Q1** Put the candidate intervals and baselines in the table. The choice is which changes to qualify first. A second interval is optional. **Changes what the maintainer decides.** (:81–87)
+- **Q2** Ask for an explicit confirmation rule covering all three comparisons and both clocks, with referral before release. The 42-launch, 12-minute allowance stands. **Clarifies the decision.** (:89–95, `macro_plan.md:1154–1164`)
+- **Q3** The strict four-launch check plus separate 16-slot compatibility record is correct. Slot-bound sample proof is required. The +12-minute estimate and option A’s amendment requirement reconcile. (:97–105)
+- **Q4 / Q5** Isolated dispatch governs the M5 decision. Q5 retains the historical comparator, four cells, warm/plain controls and every connection-boundary check. Its 64 slots cost 7.2 minutes overhead plus unpriced workload and daytime work. (:107–123)
+- **Q6a / Q6b** The 66 growth launches and 1.10 limit stand. For G2, specify how the port will validate any approved arm-specific digests and still return a common work string. The existing workload embeds the digest in that string. **Clarifies implementation and qualification.** (:125–133, `cut56-assembly/workloads.R:38–67`)
+- **Q7 / Q8** Missing figures return with their obligation, seam and price. Overlap adequacy needs process and phase evidence. The unlike-counter gap alone cannot establish it. (:135–149)
+- **Q9 / Q10** Both five-year cells keep full same-input worker parity. Four daytime launches and about 111.6 minutes are a planning estimate. The memory investigation and timed reinstatement triggers remain separate. (:151–167)
+- **Q11** Four base launches and four more at a second size reconcile. Say in the table that the second size repeats both workflows and requires separate workspace evidence. **Clarifies the decision.** (:169–175)
+- **Q12** Surface the choice to authorize V4’s behaviour work separately from confirming owners and commands. The comparison remains the prerequisite to timing. **Changes what the maintainer decides.** (:177–185)
+- **Q13** Put the exact three-cell A/A offer in the table and let the maintainer accept B independently of V1 registration. The 48/128/288 slot counts stand. **Changes what the maintainer decides.** (:187–199)
+- **Q14** The roughly 65-minute reserve applies if either sampler check fails. Thirty launches is a proposed allocation. (:201–205)
+- **Q15** The combined design gives seven fresh observations per clock per fixture. Surface the proposed whole durable book as the warm workload requiring confirmation. The +6 launches and roughly 3.4 minutes for separate processes remain an estimate. **Changes what the maintainer decides.** (:207–219)
+- **Q16** The two booked launches give one independent start-up and staging observation per worker setting. State in the table that inadequate evidence calls for confirmation, priced at +2 launches and about six minutes. **Clarifies the decision.** (:221–227)
+- **Q17** Make the choice staged booking versus booking the full cold inventory up front. Both owe the remaining cold clocks and peaks and carry the same `5(S−1)` extra-launch estimate if completed as specified. **Clarifies the choice and price.** (:229–237)
+
+**Budget.** Accepted nights are 289–302 and 340 minutes. Recommended nights are 289–302 and 372, or 661–674 together. Reserve overhead brings that to 668.2–681.2 plus growth and Q5 workload. Harness slots reconcile to 784 before triggers. Every re-check category is listed. Explicitly name daytime M7 payload counts and state that the five reader-count launches sit outside G’s 40 minutes. **No decision change.** (`measurement_decisions.md:34–48,249–261`, `campaign_minimum.md:89–92,258–260`)
+
+**Before a night run.** Both reported pending items are accurate. The V1 companion shares one attempt ordinal, and night 1 also hard-codes `attempt-1`. Night 2 still puts neutrality before the reference and lacks the separate compatibility step. The driver has no sampler dependency, so the completed commands must enforce both passes and route either failure to reserve. The older A/A sheet still selects all eight cells. Also carry forward the matched-grid and walk-forward reinstatement triggers when wiring the pending commands. **No decision change.** (`ws9-verified-open-1-check-pairs.R:13–19,29–44`, `night1.csv:5–9`, `night2.csv:3–8`, `night.R:331–363`, `aa_run_sheet.md:28–36`, `campaign_minimum.md:169–176`)
+
+Decisions that matter most for release claims
+
+- **Q1** Choose which changes the five binding memory limits will qualify.
+- **Q2** Decide how to confirm a Schur slowdown so any confirmed regression reaches correction before release.
+- **Q9** Establish worker parity on both five-year grids. A speedup claim at 1,000 candidates still needs a measured one-worker reference.
+- **Q13** Approve the exact version-comparison calibration and qualify the verified-opening protocol before using either record for release claims.
