@@ -9,6 +9,13 @@ Authority: the registered cut (`tickets.yml`, Cut 69) and the approved
 proposal with its review dispositions (`dev/audit/ws3_ws9/cut69.md` on
 `audit/ws3-ws9-v0.3.0` at `c635b94c`).
 
+**Later on 2026-12-29:** the close review of `2cfe770c` returned
+CHANGES_REQUIRED ([close_review.md](close_review.md)).
+[Correction round 1](#correction-round-1) at the end of this file answers
+it and replaces three sections below: "Two readings the reviewer should rule
+on", "Footprint" and "Not done, owed at close". The rest describes
+`2cfe770c` and still holds except where round 1 says otherwise.
+
 ## What changed
 
 | File | Change |
@@ -107,3 +114,103 @@ lines), and the refusal's message and fields.
 - The locale `order()` at `R/history-substrate.R:899`: outside this cut,
   routed by the coordinator.
 - The decoder's SQL and the stored digest: WS132.
+
+## Correction round 1
+
+Review `5779ca56` (verbatim), patches `83ee2a8a`. Dispositions are the
+release coordinator's; the maintainer confirmed reading (a) himself ("sort
+everywhere is good", recorded in `maintainer_decisions_2026-12-29.md` on
+`plan/release-v0.3.0`).
+
+| Finding | What changed |
+| --- | --- |
+| 1. Empty tied lists break the prepared resolver | The eager citation build is gone from the plan (finding 3), so there is nothing to run on zero rows. Two empty complete lists now pass through `ledgr_availability_provider_prepare()` and both resolvers cite both lists for every omitted instrument |
+| 2. Seal can mix universes | The check matches a row to its set column by column (`ledgr_fact_scope_group()` on `universe_id`, `set_id`) and pairs group and instrument by integer code; no pasted key is left. At seal it runs after the set-row sweep, so the existing malformed-row refusals come first and it counts valid, unique rows |
+| 3. Scale-dependent work | Reading resolver: the header loop is replaced by grouped index work. The latest clock group per instrument decides its state; cited rows are selected by one comparison, sorted and deduplicated in one pass, and split once into the returned list. `last_complete$header` is removed. Prepared resolver: the plan keeps one integer group code per header and nothing else new; the cursor keeps the winning row's index instead of its fact text; attribution is built in `header_detail()` from an integer cell index made on the first detail request |
+| 4. Attribution tests | Both resolvers are compared with exact text built from the fixture's own rows, under C and a language collation that ranks the set IDs `p` and `Q` the other way (the test requires two different orders). Cases: a complete list with a contained partial; two equal complete lists; two empty complete lists; a tied pair that wins later, omitting an instrument asserted before and one never asserted; a single later winner; tied interval rows. Defect and ticket lines sit beside the tests |
+| 5. Reading (a) | No declaration-count exception. Every membership citation is unique and in byte order, so one positive declaration reads `fact:y\|set:x`. Contract text and both resolvers changed; inventory below |
+| 6. Class name, NEWS | Class kept. NEWS says partial lists combine and that the reported IDs are the lists sharing the two times, the group that holds the disagreement. The refusal message says the same |
+| 7. Close evidence | Accepted list below, with what is done |
+
+### Things the reviewer should know
+
+- **The prepared resolver's detail path has no production caller.**
+  `attr(members_at, "resolve")` is set at
+  `R/availability-provider-prepared.R` and read only by this cut's test and
+  two old spike scripts. Runs, sweeps and walk-forward read positions and
+  members. So the only place a user sees attribution text is
+  `ledgr_facts_resolve()`, through the reading resolver. I kept the detail
+  path in step because the accepted proposal names both resolvers; whether
+  it should exist at all is not this cut's question.
+- **Interval fact IDs cannot be made collation-sensitive through the
+  constructors.** ledgr generates them as `fact_` plus lowercase hex, which
+  every collation ranks alike. The test therefore checks the public path
+  with generated IDs, and checks the byte-order tie-break by handing both
+  resolvers the same two rows renamed `p` and `Q`. Only rows written below
+  the constructors could carry such IDs.
+- **The reading resolver now decides state by clock group, the cursor still
+  by header index.** For admitted data these agree, because an admitted tie
+  cannot hold a member outside its complete list. The test compares the two
+  on every case.
+- **Loops left as they were:** the reading resolver's loop over interval
+  rows and its per-instrument assembly of the result, and the cursor's
+  advance per eligible header. None is new, and none was changed.
+
+### Attribution text that changes, and where it is stored
+
+| Where | Before | Now |
+| --- | --- | --- |
+| `ledgr_facts_resolve(, "membership")`: `rows$evidence_ids` and the `support` list, member asserted by one set | `set:x\|fact:y` | `fact:y\|set:x` |
+| Same, member asserted by several sets tied on both clocks | one set and its row, chosen by set name | every asserting set and row, in byte order |
+| Same, omission by tied complete sets | one set | every tied complete set, in byte order |
+| Same, omission by one set; interval states | `set:x`; `fact:y` | unchanged |
+| The prepared resolver's `winner` text | as the first three rows | as the first three rows; no production reader |
+
+Stored: none. No table, result or run record holds membership evidence
+text; `ledgr_results()` views do not carry it. The evidence table of a
+resolution (`$evidence`) selects rows by ID and does not depend on the
+order. No vignette or help page prints the text. No existing test pinned the
+old order: `test-snapshot-native-evidence.R` compares sets, and the omission
+in `test-fact-inspection-and-calendar-adapters.R` has one ID. The only
+expectations changed are in this cut's own attribution test.
+
+### Verified in round 1
+
+DuckDB 2.0.1. Topic runs only.
+
+| Check | Result |
+| --- | --- |
+| The two topic files, loaded from the worktree with debug on | 422 expectations pass, none fail |
+| Eight further topic files that read membership facts, attribution or the condition reference, same loader | Pass (six of them: 900 expectations, none fail), except the fresh-process case named before, which needs an installed build |
+| The same two files against the installed build of the reviewed commit `2cfe770c` | Two tests fail, as they should: provider preparation stops on the empty tie with the reviewer's `split()` error, and the two-universe seal refuses falsely |
+| Four topic files against an installed build of `83ee2a8a`, among them the fresh-process topic | 849 expectations pass, none fail |
+| Light scale look, 400 sets of 1,000 members (400,000 rows), single unpinned calls on installed builds. Not the cost record | Construction 3.2 s (integration `b5f06b03`: 3.5 s); public resolve 2.1 s (2.7 s); plan 0.18 s (0.24 s); first detail request 0.03 s. With an admitted tie of two equal lists: 3.1 s, 1.8 s, 0.22 s, 0.03 s. Both resolvers return identical text for all 1,000 members |
+| Nine fixtures on the installed `2cfe770c`, before round 1 (`axis_2cfe770c.csv` on the audit branch) | The six disagreements refuse at construction under both collations. The three admitted fixtures give the same members, strategy inputs, fills and serial sweep under both. This run has the gaps finding 7 names; the probe is amended and the rerun on `83ee2a8a` is owed |
+
+### Footprint
+
+Four runtime files, against `a4813f38`: 209 lines added, 46 removed, net
+163. The estimate was 60 to 90, and `2cfe770c` stood at about 150. Round 1
+removed the eager attribution and the header loop and added two small bulk
+helpers and the lazy cell index, so the net did not fall. By part: the
+grouped check with its message, fields and comments about 73, its help text
+about 14, the reading resolver 36 with the two helpers, the prepared
+resolver 36, the seal call 4.
+
+### Owed at close
+
+The coordinator accepted this list. Heavy parts are booked through the
+machine queue.
+
+| Item | State |
+| --- | --- |
+| Exact installed green control | Owed: the amended probe on the installed `83ee2a8a` |
+| A tie after the run window, at construction and at seal | Done as tests: a tie dated 2031 refuses at construction, and two stored lists dated 2031 refuse at seal on a snapshot whose bars end in 2024 |
+| Exact attribution text and its storage inventory | Inventory above. Exact text is tested; the probe now writes it unredacted beside the text built from the declared rows |
+| Ordered callback IDs, times, prices and targets beside retained decisions | Probe amended: the trading run writes each call and the retained decisions in one format and compares them. Owed with the rerun |
+| Two verified locales | The test requires two different orders. The probe now stops unless a second collation ranks the set IDs differently. Owed with the rerun |
+| Admitted ties through run, sweep (serial and two workers) and walk-forward | Probe amended to run every admitted fixture through both. Owed with the rerun |
+| Fresh-process topic on the installed build | Done on `83ee2a8a`: passes |
+| Cost record on 2,500 sets of 3,000 members, before and after, fresh serial processes | Owed, booked |
+| Fact hashes, snapshot root, configuration and run identity for admitted data, before and after | Owed with the cost slot. The probe's snapshot hashes for the three admitted fixtures are equal on `4bbd890d` and `2cfe770c` |
+| Whole suite with debug on, debug comparison, package checks | Owed, in the combined qualification |
