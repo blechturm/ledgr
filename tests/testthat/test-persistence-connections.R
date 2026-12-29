@@ -295,6 +295,46 @@ test_that("a setting left changed during a call is refused before the return or 
   expect_identical(ledgr::ledgr_snapshot_info(other, "direct")$status, "FAILED")
 })
 
+# Cut 70 LDG-3459. Recovery reads the ledger and writes equity, status and
+# telemetry in one transaction, after its gate. A setting left changed in
+# between decided which rows it read and wrote.
+test_that("a setting left changed inside recovery is refused before the commit and the recovery rolls back", {
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(A = c(10, 11, 12))),
+    db_path = tempfile(fileext = ".duckdb"), snapshot_id = "recovery")
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(A = 1),
+    opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
+  close(ledgr::ledgr_run(exp, run_id = "r"))
+  ledgr::ledgr_snapshot_close(snapshot)
+  con <- ledgr::ledgr_db_init(snapshot$db_path)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE), add = TRUE)
+  # A committed fold whose publication was interrupted.
+  DBI::dbExecute(con, "UPDATE runs SET status = 'FAILED' WHERE run_id = 'r'")
+  DBI::dbExecute(con, "DELETE FROM equity_curve WHERE run_id = 'r'")
+  DBI::dbExecute(con, "DELETE FROM run_telemetry WHERE run_id = 'r'")
+  published <- function() {
+    c(status = DBI::dbGetQuery(con, "SELECT status FROM runs WHERE run_id = 'r'")$status,
+      equity_rows = DBI::dbGetQuery(con, "SELECT count(*) AS n FROM equity_curve WHERE run_id = 'r'")$n,
+      telemetry_rows = DBI::dbGetQuery(con, "SELECT count(*) AS n FROM run_telemetry WHERE run_id = 'r'")$n)
+  }
+  # The setting changes after recovery's last write, inside its transaction.
+  publish <- ledgr:::ledgr_publish_status
+  testthat::with_mocked_bindings({
+    e <- expect_error(ledgr::ledgr_state_reconstruct("r", con), class = "ledgr_duckdb_setting_unsupported")
+    expect_identical(c(e$setting, e$value), c("default_null_order", "NULLS_FIRST"))
+  }, ledgr_publish_status = function(con, ...) {
+    publish(con, ...)
+    DBI::dbExecute(con, "SET default_null_order = 'NULLS_FIRST'")
+    invisible(TRUE)
+  }, .package = "ledgr")
+  DBI::dbExecute(con, "RESET default_null_order")
+  expect_identical(published(), c(status = "FAILED", equity_rows = "0", telemetry_rows = "0"))
+  # Under admitted settings the same recovery publishes: one A bought at 11.
+  state <- ledgr::ledgr_state_reconstruct("r", con)
+  expect_identical(state$equity_curve$equity, c(100, 100, 101))
+  expect_identical(published(), c(status = "DONE", equity_rows = "3", telemetry_rows = "1"))
+})
+
 # Cut 70 LDG-3459. ledgr_db_init() hands its connection to the caller: it
 # must not carry ledgr's pin, and releasing the pin must not touch the peer.
 test_that("ledgr_db_init creates under its pin and returns a connection that follows the instance", {

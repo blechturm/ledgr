@@ -69,6 +69,7 @@ report("validate_schema: return check removed", cut("ledgr_validate_schema", "le
 report("seal: already-sealed check removed", cut("ledgr_snapshot_seal", "ledgr_store_settings_check", 1L))
 report("seal: FAILED-marker guard removed", cut("ledgr_snapshot_seal", "ledgr_store_settings_check", 2L))
 report("seal: pre-commit check removed", cut("ledgr_snapshot_seal", "ledgr_store_settings_check", 3L))
+report("recovery: pre-commit check removed", cut("ledgr_recover_run", "ledgr_store_settings_check", 1L))
 report("handover: reset removed", swap("ledgr_store_settings_release", function(con) invisible(TRUE)))
 report("handover: plain RESET instead of RESET SESSION", swap("ledgr_store_settings_release", function(con) {
   for (setting in c("default_order", "default_null_order", "default_collation")) DBI::dbExecute(con, paste("RESET", setting))

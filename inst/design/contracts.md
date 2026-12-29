@@ -2024,8 +2024,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   - **Before an effect.** A setting left changed during a call is refused by
     one further check before `ledgr_snapshot_list()`,
     `ledgr_snapshot_info()` and `ledgr_validate_schema()` return, before
-    `ledgr_snapshot_seal()` returns an already sealed hash and before it
-    commits. A settings refusal never marks a snapshot `FAILED`: a seal
+    `ledgr_snapshot_seal()` returns an already sealed hash, before it
+    commits, and before recovery commits (`ledgr_state_reconstruct()` and a
+    resumed `ledgr_run()`), whose transaction then rolls back with nothing
+    published. A settings refusal never marks a snapshot `FAILED`: a seal
     failure with a refused setting in force leaves the snapshot `CREATED`
     and raises the settings class with the seal error as its parent.
   - **Boundary.** Code that changes and restores a setting between ledgr's
