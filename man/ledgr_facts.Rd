@@ -107,6 +107,16 @@ and links. Member notes never fill set fields. Contradictory statements
 about one set or member refuse at construction. For Date inputs inspect
 \code{civil_time} to see the original date and resolved clock.
 
+Two membership sets of one universe with the same effective time and the
+same knowledge time must not disagree, because no order between them is
+given. Partial sets combine. If one of them is complete, every other
+complete set for those two times must list the same members and every
+partial set must stay inside that list; otherwise the family refuses with
+\code{ledgr_fact_membership_tie_conflict}, naming the universe, the two times
+and the sets. To resolve it, give the lists different knowledge times if
+one was known later, or declare them as separate universes. Date-labelled
+sets are checked once \code{\link[=ledgr_facts]{ledgr_facts()}} has resolved their sessions.
+
 Membership intervals require \code{instrument_id}, \code{effective_from}, and
 \code{member}; \code{effective_to} and \code{knowledge_time} are optional. Membership
 snapshots require \code{effective_from} plus either row-wise \code{instrument_id} or
@@ -160,7 +170,8 @@ may share an open or a close instant (\code{ledgr_session_instant_duplicate}).
 
 Structural input failures inherit from \code{ledgr_invalid_args}. The primary
 classes are \code{ledgr_fact_invalid_shape}, \code{ledgr_fact_invalid_interval},
-\code{ledgr_fact_identity_conflict}, \code{ledgr_fact_structural_conflict},
+\code{ledgr_fact_identity_conflict}, \code{ledgr_fact_structural_conflict} (with its
+subclass \code{ledgr_fact_membership_tie_conflict}),
 \code{ledgr_fact_invalid_supersession}, \code{ledgr_fact_invalid_completeness},
 \code{ledgr_fact_unvalidated_term}, \code{ledgr_session_invalid},
 \code{ledgr_session_time_ambiguous}, and \code{ledgr_session_time_nonexistent}.

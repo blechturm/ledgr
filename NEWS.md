@@ -20,6 +20,20 @@
 - Actions due together now post in economic order. A change of order can
   change cash rounding, a threshold decision and subsequent trades. Compare
   event sequences before attributing a change to strategy behavior.
+- Membership lists of one universe with the same effective time and the
+  same knowledge time must agree. Partial lists combine. If one of the lists
+  is complete, every complete list must name the same members and every
+  partial list must stay inside them; otherwise
+  `ledgr_facts_membership_snapshots()`, `ledgr_facts()` or sealing raises
+  `ledgr_fact_membership_tie_conflict`. It reports the universe, the two
+  times and the IDs of the lists that share them, which is the group that
+  holds the disagreement. Before, the run proceeded and the winning list
+  depended on the lists' names and the session's locale. Give the lists
+  different knowledge times if one was known later, or declare two
+  universes. Where several lists assert a membership state,
+  `ledgr_facts_resolve()` now cites all of them, and it gives a state's
+  evidence IDs in byte order: a member's row comes first, then its list
+  (`fact:..|set:..`; it was `set:..|fact:..`).
 
 ## Sweeps and walk-forward training
 
