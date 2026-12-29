@@ -198,6 +198,78 @@ test_that("promotion rechecks the supplied choice and alternatives before any ru
   expect_identical(ledgr::ledgr_promotion_context(bt), audit)
 })
 
+# LDG-3448. An alternative's numeric rates escaped validation even when
+# its compact summary binding was intact and the selected member was valid.
+test_that("promotion admits omitted rates and rejects stale alternatives before reuse or execution", {
+  s <- availability_snapshot(list(A = 10:13, B = c(10, 10, NA, NA)))
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
+    signalCondition(structure(list(), class = c("strategy_called", "condition")))
+    if (params$b) c(A = 0, B = 1) else c(A = 1, B = 0)
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"))
+  view <- as.data.frame(ledgr::ledgr_sweep(exp, data.frame(b = c(FALSE, TRUE))))
+  expect_identical(view$status, c("DONE", "INCOMPLETE"))
+  choose <- function(rows) suppressMessages(ledgr::ledgr_candidate(rows, 1L))
+  full <- choose(view)
+  view$volatility <- NULL
+  pick <- choose(view)
+  expect_null(pick$sweep_meta)
+  run <- ledgr::ledgr_promote(exp, pick, "winner")
+  on.exit(close(run), add = TRUE)
+  audit <- ledgr::ledgr_promotion_context(run)
+  alternative <- audit$candidate_summary[[2]]
+  expect_identical(alternative$status, "INCOMPLETE")
+  expect_false("volatility" %in% names(alternative))
+  expect_identical(alternative$sharpe_ratio, NA_real_)
+  before <- ledgr::ledgr_run_list(s)
+  called <- FALSE
+  withCallingHandlers({
+    # A legitimate omission changes the compact audit and keeps the same draw.
+    other <- view
+    other$total_return <- NULL
+    expect_identical(ledgr::ledgr_candidate_reproduction_key(choose(other)),
+      ledgr::ledgr_candidate_reproduction_key(pick))
+    expect_error(ledgr::ledgr_promote(exp, choose(other), "winner"), class = "ledgr_selection_conflict")
+    stale <- c(annualized_return = 0, volatility = Inf, sharpe_ratio = NaN)
+    for (field in names(stale)) {
+      bad <- if (field == "volatility") full else pick
+      bad$selection_view[[field]][2] <- stale[[field]]
+      expect_error(choose(bad$selection_view), class = "ledgr_invalid_sweep_candidate_input", info = field)
+      for (id in c(field, "winner")) {
+        result <- tryCatch(close(ledgr::ledgr_promote(exp, bad, id)), error = identity)
+        expect_s3_class(result, "ledgr_invalid_sweep_candidate_input")
+      }
+    }
+    again <- ledgr::ledgr_promote(exp, pick, "winner")
+    on.exit(close(again), add = TRUE)
+    expect_identical(ledgr::ledgr_promotion_context(again), audit)
+  }, strategy_called = function(e) called <<- TRUE)
+  expect_false(called)
+  expect_identical(ledgr::ledgr_run_list(s), before)
+  expect_identical(ledgr::ledgr_run_promotion_context(exp, "winner"), audit)
+
+  # Change only a native column, first a declared rate on the stopped
+  # alternative, then an undeclared rate on the completed member.
+  con <- ledgr:::get_connection(s)
+  for (damage in c("annualized_return = 0 WHERE member = 2",
+                   "sharpe_ratio = 'NaN'::DOUBLE WHERE member = 2",
+                   "volatility = 'Infinity'::DOUBLE WHERE member = 1")) {
+    sql <- paste("UPDATE run_promotion_members SET", damage, "AND run_id = 'winner'")
+    expect_identical(DBI::dbExecute(con, sql), 1)
+    invalid <- "ledgr_parameter_evidence_invalid"
+    expect_error(ledgr::ledgr_promotion_context(run), class = invalid, info = damage)
+    expect_error(ledgr::ledgr_run_promotion_context(exp, "winner"), class = invalid, info = damage)
+    expect_error(ledgr::ledgr_run_info(s, "winner"), class = invalid, info = damage)
+    retry <- tryCatch(close(ledgr::ledgr_promote(exp, pick, "winner")), error = identity)
+    expect_s3_class(retry, invalid)
+    DBI::dbExecute(con, "UPDATE run_promotion_members SET annualized_return = NULL, sharpe_ratio = NULL
+      WHERE member = 2 AND run_id = 'winner'")
+    DBI::dbExecute(con, "UPDATE run_promotion_members SET volatility = NULL WHERE member = 1 AND run_id = 'winner'")
+    expect_identical(ledgr::ledgr_promotion_context(run), audit)
+  }
+})
+
 test_that("the promotion print bounds physical lines and keeps the start and end of long identifiers", {
   # A forty-line note, a 100-character run ID and a 60-character label.
   run_id <- paste0("run-", strrep("R", 92L), "-end")

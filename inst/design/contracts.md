@@ -494,9 +494,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   previous selection the latest earlier one, whose `selection_score` is
   missing with state `previous`. Each score has a state from its status,
   completion evidence, recorded scoring error and value: `observed` (zero
-  included), `undefined`, `incomplete`, `withheld` (annualized return in
-  training; annualized return, volatility and Sharpe ratio in a test
-  window), `failed` (a failed evaluation, or a missing value whose
+  included), `undefined`, `incomplete`, `withheld` (annualized return,
+  annualized volatility and Sharpe ratio on explicitly incomplete
+  performance in either window), `failed` (a failed evaluation, or a missing value whose
   evaluation recorded a scoring error, whatever its status; never
   `withheld`), `missing_score`, `no_test`, `missing_criterion` or `unknown`
   where the evidence cannot separate them. Every row carries its criterion, fold
@@ -1143,7 +1143,11 @@ Accepted change pending:
   in `run_promotion_context` with
   `promotion_context_version = "ledgr_promotion_v6"`. Promotion context records
   the selected candidate, `sweep_id`, source sweep metadata, user note, and the
-  compact selection-view summary passed to `ledgr_candidate()`. Version 2 adds
+  compact selection-view summary passed to `ledgr_candidate()`. Read each
+  stored rate against its declared presence and member status. An omitted
+  rate or an admitted `INCOMPLETE` member must have a missing stored rate.
+  A `FAILED` member alone proves no completion. Never infer the source
+  outcome from the target run. Version 2 adds
   `identity_check` (Cut 12 LDG-3005): the candidate's strategy, feature-set,
   universe, valuation-policy, corporate-action-policy and opening identity
   hashes, recorded by the sweep in its execution assumptions, beside the
@@ -1199,7 +1203,13 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   review rows and walk-forward scores. They travel with the ordered
   completion block and its five valuation fields. Counts are disclosure
   only. Undefined and withheld values keep their metric rows. No
-  evaluation means no metric rows for it.
+  evaluation means no metric rows for it. Each recorded evaluation carries
+  exactly one row per registered metric, including on scoring failure.
+  Match even partial projections on the full evaluation key. Reject
+  [inadmissible rates](#contract-result-standard-metrics) on supplied
+  rows before any completed-only projection, including alternatives at
+  candidate extraction, promotion and retry. Refuse contradictory values
+  on save and read without rewriting the evidence.
 - Review, objective filtering and sweep-sourced return panels validate
   [terminal evidence](#contract-promotion-candidate-evidence) on every
   supplied row before projecting a completed population, including explicit
@@ -2408,7 +2418,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   the established metric content and order. `ledgr_compute_metrics()` follows
   the same completion evidence: those three fields are `NA` with a `withheld`
   attribute and print as withheld, and total return and maximum drawdown stay
-  (Cut 12 LDG-3003). Walk-forward test-window metrics inherit the rule.
+  (Cut 12 LDG-3003). The same [disclosure policy](#contract-result-standard-metrics)
+  applies to sweeps and both walk-forward windows.
 - `print.ledgr_run_info()` presents status and any recorded completion evidence
   before identity and telemetry fields without removing any field from the
   record. Neither the run list, run info, run comparison nor their prints
@@ -4167,6 +4178,17 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   completed run. Total return is `final_equity / initial_equity - 1`, where
   `final_equity` is the `equity` value in the last public equity row. If no
   equity row exists or `initial_equity` is zero, total return is `NA`.
+- After calculation, a recorded `complete_performance = FALSE` withholds
+  annualized return, annualized volatility and Sharpe ratio as `NA_real_`
+  for committed runs, sweeps and both walk-forward windows. This supersedes
+  Cut 11 LDG-3202 for incomplete sweep and training volatility and Sharpe.
+  A supplied rate on such a row must be a missing double. Finite values,
+  infinities and NaN contradict withholding. A scoring error takes
+  precedence in [comparison](#contract-execution-walk-forward-folds).
+  Neither a missing record nor status alone establishes this policy.
+  Keep achieved final equity, return, drawdown, closed trades, win rate,
+  average trade and time in market where defined. Exposure uses the
+  achieved valued timestamps as its denominator.
 - Annualized return is the geometric annualized return from the same first and
   last public equity rows: `(final_equity / initial_equity)^(1 / years) - 1`,
   where `years = (n_equity_rows - 1) / bars_per_year`. If fewer than two equity

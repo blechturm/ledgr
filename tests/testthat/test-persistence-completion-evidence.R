@@ -16,6 +16,9 @@ test_that("an incomplete saved candidate preserves affected-ID arrays and the fi
   for (field in evaluation_fields) expect_identical(reopened[[field]], sweep[[field]], label = field)
   for (surface in list(sweep, reopened)) {
     expect_identical(surface$status, "INCOMPLETE")
+    for (rate in c("annualized_return", "volatility", "sharpe_ratio")) {
+      expect_identical(surface[[rate]], NA_real_, label = rate)
+    }
     expect_identical(surface$completion_status, "INCOMPLETE")
     expect_true(surface$completion_evidence_available)
     expect_true(surface$assumptions_available)
@@ -33,9 +36,30 @@ test_that("an incomplete saved candidate preserves affected-ID arrays and the fi
     expect_error(ledgr::ledgr_sweep_open(snapshot, "incomplete-evidence"),
                  class = "ledgr_sweep_invalid_completion")
   }
+  # LDG-3448. A numeric rate survived both save and open on a one-pulse prefix.
+  change("annualized_return = 0")
+  change("annualized_return = NULL, volatility = '-Infinity'::DOUBLE")
+  change("volatility = NULL, sharpe_ratio = 'NaN'::DOUBLE")
+  DBI::dbExecute(con, "UPDATE sweep_candidates SET sharpe_ratio = NULL")
   change("completion_status = 'DONE'")
   change("completion_status = 'INCOMPLETE', completion_evidence_available = FALSE")
   change("completion_evidence_available = TRUE, affected_instrument_ids = [NULL]::VARCHAR[]")
+  stale <- c(annualized_return = 0, volatility = -Inf, sharpe_ratio = NaN)
+  for (field in names(stale)) {
+    bad <- sweep
+    bad[[field]] <- stale[[field]]
+    expect_error(ledgr::ledgr_sweep_save(bad, snapshot, sweep_id = field),
+      class = "ledgr_sweep_invalid_completion", info = field)
+  }
+  # Unlike a detached selection, storage needs one unambiguous rate column.
+  bad <- sweep
+  bad$volatility <- NULL
+  expect_error(ledgr::ledgr_sweep_save(bad, snapshot, "missing"), class = "ledgr_sweep_invalid_completion")
+  bad <- sweep
+  bad$extra <- 999
+  names(bad)[names(bad) == "extra"] <- "volatility"
+  expect_error(ledgr::ledgr_sweep_save(bad, snapshot, "duplicate"), class = "ledgr_sweep_invalid_completion")
+  expect_identical(ledgr::ledgr_sweep_list(snapshot)$sweep_id, "incomplete-evidence")
 })
 
 test_that("incomplete terminal evidence reopens and repeats unchanged without replay", {
@@ -245,6 +269,13 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
   metrics <- ledgr::ledgr_compute_metrics(bt)
   expect_setequal(attr(metrics, "withheld"), c("annualized_return", "volatility", "sharpe_ratio"))
   expect_true(all(is.na(unlist(metrics[c("annualized_return", "volatility", "sharpe_ratio")]))))
+  # LDG-3448. A stop before the first valuation must not synthesize rates.
+  sweep <- ledgr::ledgr_sweep(exp, data.frame(row.names = 1))
+  expect_identical(sweep$status, "INCOMPLETE")
+  expect_true(is.na(sweep$achieved_end_utc))
+  for (rate in c("annualized_return", "volatility", "sharpe_ratio")) {
+    expect_identical(sweep[[rate]], NA_real_, label = rate)
+  }
   opened <- ledgr::ledgr_run_open(snapshot, bt$run_id)
   on.exit(close(opened), add = TRUE)
   expect_identical(nrow(ledgr::ledgr_results(opened, "equity")), 0L)

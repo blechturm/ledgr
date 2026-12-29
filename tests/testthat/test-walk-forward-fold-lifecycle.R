@@ -4,6 +4,7 @@
 # contracts.md#contract-persistence-run-discovery (inherited metric withholding) and
 # contracts.md#contract-result-read-surfaces (carry-window final execution)
 # contracts.md#contract-result-reconstruction and contracts.md#contract-execution-fold-carrier
+# contracts.md#contract-persistence-completion-evidence
 # Reference: civil calendar boundaries and cash/quantity arithmetic below.
 
 test_that("monthly and yearly boundaries derive from the original anchor without clamp drift", {
@@ -900,8 +901,11 @@ test_that("a recorded held-out scoring error is a failed score, never withheld, 
   test <- wf$scores[wf$scores$window == "test" & wf$scores$fold_seq == 2L, ]
   expect_identical(unique(test$status), "INCOMPLETE")
   expect_identical(unique(test$error_class), "planted_score_error")
+  expect_identical(test$completion_status, rep("INCOMPLETE", 9L))
+  expect_identical(test$metric_value, rep(NA_real_, 9L))
   ledgr::ledgr_snapshot_close(snapshot)
   reopened <- ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)
+  expect_identical(reopened$scores, wf$scores)
   for (cmp in list(wf$candidate_comparison, reopened$candidate_comparison)) {
     picked <- cmp[cmp$fold_seq == 2L, ]
     expect_identical(c(picked$fold_status, picked$test_status, picked$test_score_state),
@@ -1032,6 +1036,66 @@ comparison_states_book <- function() {
   list(snapshot = snapshot, exp = exp, grid = grid)
 }
 
+# LDG-3448: otherwise valid sessions admitted numeric rates on stopped evaluations.
+test_that("a stale rate on a stopped alternative or test refuses the whole session", {
+  check <- function(role) {
+    if (role == "train") {
+      book <- comparison_states_book()
+      folds <- ledgr::ledgr_folds_rolling("2020-01-06", "2020-01-15T23:59:59Z", "5 days", "5 days")
+      grid <- data.frame(asset = c("BBB", "DDD"))
+    } else {
+      book <- terminal_settlement_book()
+      folds <- book$folds
+      grid <- data.frame(row.names = 1)
+    }
+    s <- book$snapshot
+    on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
+    wf <- ledgr::ledgr_walk_forward(book$exp, grid, folds, ledgr::ledgr_rule_argmax("annualized_return"))
+    invisible(lapply(wf$test_runs, close))
+    id <- wf$session_id
+    rows <- wf$scores[wf$scores$window == role & wf$scores$status == "INCOMPLETE", ]
+    expect_identical(nrow(rows), 9L)
+    # The producer and the projection join must reject the same damage.
+    wide <- rows[1L, setdiff(names(rows), c("metric_name", "metric_value"))]
+    wide[rows$metric_name] <- as.list(rows$metric_value)
+    expect_error(ledgr:::ledgr_walk_forward_split_scores(wide[setdiff(names(wide), "volatility")]),
+      class = "ledgr_walk_forward_evidence_invalid")
+    wide$annualized_return <- Inf
+    expect_error(ledgr:::ledgr_walk_forward_split_scores(wide), class = "ledgr_walk_forward_evidence_invalid")
+    # Two evaluations, one projected metric each, in reverse order.
+    pair <- wf$scores[wf$scores$metric_name == "volatility", ]
+    pair <- pair[c(which(pair$status == "INCOMPLETE"), which(pair$status == "DONE")[1L]), ]
+    ev <- pair[setdiff(names(pair), c("metric_name", "metric_value"))]
+    met <- pair[2:1, c("session_id", "fold_seq", "window", "candidate_key", "metric_name", "metric_value")]
+    met$metric_value <- c(0, NA_real_)
+    expect_identical(ledgr:::ledgr_walk_forward_join_scores(ev, met)$metric_value, c(0, NA_real_))
+    met$metric_value[2] <- NaN
+    expect_error(ledgr:::ledgr_walk_forward_join_scores(ev, met), class = "ledgr_walk_forward_evidence_invalid")
+
+    # Fold one is extractable even when a later test stopped.
+    expect_no_error(ledgr::ledgr_candidate(wf, 1L))
+    db <- ledgr:::get_connection(s)
+    sql <- paste('UPDATE walk_forward_scores SET metric_value = CAST(? AS DOUBLE)',
+                 'WHERE session_id = ? AND fold_seq = ? AND "window" = ? AND candidate_key = ? AND metric_name = ?')
+    stale <- c(annualized_return = "0", volatility = "Inf", sharpe_ratio = "NaN")
+    for (metric in names(stale)) {
+      key <- list(id, rows$fold_seq[[1]], role, rows$candidate_key[[1]], metric)
+      expect_identical(DBI::dbExecute(db, sql, params = c(list(stale[[metric]]), key)), 1)
+      for (read in list(ledgr::ledgr_walk_forward_open, ledgr::ledgr_walk_forward_scores,
+                        ledgr::ledgr_walk_forward_folds)) {
+        expect_error(read(s, id), class = "ledgr_walk_forward_evidence_invalid")
+      }
+      expect_error(ledgr::ledgr_candidate(wf, 1L), class = "ledgr_walk_forward_evidence_invalid")
+      original <- rows$metric_value[rows$metric_name == metric]
+      expect_identical(DBI::dbExecute(db, sql, params = c(list(original), key)), 1)
+    }
+    expect_identical(ledgr::ledgr_walk_forward_scores(s, id), wf$scores)
+  }
+  check("train")
+  check("test")
+})
+
+# LDG-3448: flat and varying stopped training previously disagreed on Sharpe availability.
 test_that("the candidate comparison keeps every score state, selection source and qualifier on live and reopened rows", {
   book <- comparison_states_book()
   s <- book$snapshot
@@ -1062,12 +1126,20 @@ test_that("the candidate comparison keeps every score state, selection source an
   quiet <- c(AAA = "undefined", BBB = "undefined", CCC = "undefined", DDD = "undefined", none = "undefined", boom = "failed")
   expect_identical(states(rolling, 1L, labels), quiet)
   expect_identical(states(rolling, 3L, labels), quiet)
-  expect_identical(states(rolling, 2L, labels), c(AAA = "unknown", BBB = "observed", CCC = "observed",
-    DDD = "incomplete", none = "undefined", boom = "failed"))
+  expect_identical(states(rolling, 2L, labels), c(AAA = "withheld", BBB = "observed", CCC = "observed",
+    DDD = "withheld", none = "undefined", boom = "failed"))
   expect_identical(vapply(labels, function(l) at(rolling, 2L, l)$train_status, ""),
     c(AAA = "INCOMPLETE", BBB = "DONE", CCC = "DONE", DDD = "INCOMPLETE", none = "DONE", boom = "FAILED"))
   for (l in c("BBB", "CCC", "DDD")) expect_identical(at(rolling, 2L, l)$train_score, score(rolling, 2L, l, "sharpe_ratio"))
-  expect_true(is.finite(at(rolling, 2L, "DDD")$train_score))
+  for (label in c("AAA", "DDD")) {
+    expect_identical(at(rolling, 2L, label)$train_score, NA_real_)
+    for (rate in c("annualized_return", "volatility", "sharpe_ratio")) {
+      expect_identical(score(rolling, 2L, label, rate), NA_real_)
+    }
+  }
+  # DDD buys at 21 on day 7. The last valued price is 22 on day 9.
+  expect_identical(score(rolling, 2L, "DDD", "final_equity"), 1001)
+  expect_identical(score(rolling, 2L, "AAA", "total_return"), 0)
   # The none fold selects nothing and has no test.
   expect_false(any(cmp$selected[cmp$fold_seq == 1L]))
   expect_identical(unique(cmp$selection_source[cmp$fold_seq == 1L]), "none")
@@ -1139,7 +1211,7 @@ test_that("the candidate comparison keeps every score state, selection source an
   # Counts cover every row received, before the display shows three.
   text <- capture.output(print(cmp, n = 3))
   expect_true(all(c("# 18 row(s) in 3 fold(s); 2 selected (by source: 1 previous, 1 train).",
-    "# Train scores: 3 failed, 1 incomplete, 2 observed, 11 undefined, 1 unknown.",
+    "# Train scores: 3 failed, 2 observed, 11 undefined, 2 withheld.",
     "# Test scores: 16 no_test, 2 undefined.") %in% text))
   expect_true(any(grepl("15 more rows", text, fixed = TRUE)))
   # Material valuation warnings, counted from every row received and worded
@@ -1193,16 +1265,26 @@ test_that("the candidate comparison keeps every score state, selection source an
   expect_identical(best$test_score, 0)
   expect_identical(best$test_score_state, "observed")
 
+  volatility <- run(single, "volatility")
+  expect_identical(states(volatility, 1L, c("AAA", "DDD", "none")),
+                   c(AAA = "withheld", DDD = "withheld", none = "observed"))
+  expect_identical(at(volatility, 1L, "none")$train_score, 0)
+  # No trade closed in these windows. Only a complete sample establishes undefined.
+  trades <- run(single, "avg_trade")
+  expect_identical(states(trades, 1L, c("AAA", "DDD", "none")),
+                   c(AAA = "unknown", DDD = "unknown", none = "undefined"))
+
   # Anchored folds grow the training window from one start.
   anchored <- run(ledgr::ledgr_folds_anchored("2020-01-01", "2020-01-20T23:59:59Z",
     train_window_initial = "5 days", test_window = "5 days"), "sharpe_ratio")
   grown <- anchored$candidate_comparison
   expect_identical(nrow(grown), 18L)
   expect_length(unique(grown$train_start_utc), 1L)
+  expect_identical(grown$train_score[grown$train_status == "INCOMPLETE"], rep(NA_real_, 4L))
   expect_identical(anchored$folds$selection_source, c("none", "train", "train"))
   expect_identical(grown$source_fold_seq[grown$selected], c(2L, 3L))
-  expect_identical(states(anchored, 3L, labels), c(AAA = "unknown", BBB = "observed", CCC = "observed",
-    DDD = "incomplete", none = "undefined", boom = "failed"))
+  expect_identical(states(anchored, 3L, labels), c(AAA = "withheld", BBB = "observed", CCC = "observed",
+    DDD = "withheld", none = "undefined", boom = "failed"))
 })
 
 # Regression for LDG-3430. Candidate comparison print dropped intraday fold bounds.

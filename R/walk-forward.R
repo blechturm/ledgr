@@ -1139,8 +1139,9 @@ ledgr_walk_forward_match_train <- function(scores, identities) {
 ledgr_walk_forward_split_scores <- function(wide) {
   if (!nrow(wide)) return(list(evaluations = wide, metrics = wide))
   fields <- .ledgr_wf_metrics
+  if (anyDuplicated(names(wide)) || !all(fields %in% names(wide))) ledgr_walk_forward_invalid_evidence()
+  ledgr_check_evaluation_completion(wide, ledgr_walk_forward_invalid_evidence)
   evaluations <- wide[setdiff(colnames(wide), fields)]
-  ledgr_check_evaluation_completion(evaluations, ledgr_walk_forward_invalid_evidence)
   idx <- rep(seq_len(nrow(wide)), each = length(fields))
   metrics <- wide[idx, .ledgr_wf_key]
   metrics$metric_name <- rep.int(fields, nrow(wide))
@@ -1158,6 +1159,16 @@ ledgr_walk_forward_join_scores <- function(evaluations, metrics) {
   if (nrow(metrics) && !nrow(evaluations)) ledgr_walk_forward_invalid_evidence()
   idx <- if (nrow(metrics)) collapse::fmatch(metrics[key], evaluations[key], overid = 2L) else integer()
   if (anyNA(idx)) ledgr_walk_forward_invalid_evidence()
+  # A projection may contain only some metrics. Check the supplied
+  # values against their own evaluation using the existing full-key map.
+  if (nrow(metrics) && any(evaluations$complete_performance %in% FALSE)) {
+    value <- metrics[["metric_value"]]
+    if (!is.vector(value, "double") || length(value) != nrow(metrics)) ledgr_walk_forward_invalid_evidence()
+    rate <- metrics$metric_name %in% .ledgr_horizon_rates
+    if (any(evaluations$complete_performance[idx[rate]] %in% FALSE & ledgr_rate_present(value[rate]))) {
+      ledgr_walk_forward_invalid_evidence()
+    }
+  }
   before <- seq_len(match("window", names(evaluations)))
   tibble::as_tibble(c(as.list(evaluations[idx, before]), as.list(metrics[c("metric_name", "metric_value")]),
                       as.list(evaluations[idx, -before])))

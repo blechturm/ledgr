@@ -68,6 +68,12 @@
 #' or [ledgr_run()]. Same-snapshot promotion is useful for audit and replay, but
 #' remains in-sample.
 #'
+#' When `complete_performance` is false, annualized return, annualized
+#' volatility and Sharpe ratio are withheld as `NA`. Other measures describe
+#' the achieved window where defined. Time in market counts invested
+#' timestamps among valued timestamps in that window. Choose retention
+#' before execution if you need to analyse the underlying history.
+#'
 #' Sweep candidate metrics use the experiment's metric context. The returned
 #' table has exactly one sweep-level metric context, available with
 #' `ledgr_metric_context(results)`, and promotion context records that source
@@ -1871,9 +1877,7 @@ ledgr_sweep_run_candidate <- function(exp,
   telemetry$t_fills_extract <- 0
 
   completion <- output_handler$completion()
-  if (identical(fold_result$status, "INCOMPLETE")) {
-    summary$metrics$annualized_return <- NA_real_
-  }
+  summary$metrics <- ledgr_admissible_metrics(summary$metrics, completion)
   candidate_diagnostics <- output_handler$diagnostics()
   candidate_flags <- ledgr_assumption_flags_from_memory(
     availability_provider$valuation_policy,
