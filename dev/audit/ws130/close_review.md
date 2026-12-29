@@ -31,3 +31,12 @@
 | `tests/testthat/test-walk-forward-fold-lifecycle.R:9–25,964–970` | **B** | Replace live/reopened compact ID equality with exact per-slot ID, type, length and names in each view, including the copy. Stronger and justified. The existing fold-table equality still binds the IDs across views. |
 | `tests/testthat/test-native-selection.R:491–521` | Added | Public fault and rollback assertions extend the existing test. Its duplicate-key and strict reader assertions remain. |
 | `tests/testthat/test-persistence-current-format.R:143,183,234,337` and the other changed topics | Cleanup | No changed expected value, tolerance, refusal class, fixture or assertion. |
+
+## Confirmation of the close-review patches
+
+**PASS**
+
+- **Finding 1.** Cut 56 is byte-identical to `2ff4dd1c`. Fold 1 selects from training and fold 2 carries that selection. Both completed test runs populate their slots, so no `NULL` reaches the original `close` call. Cut 52's only change against `2ff4dd1c` filters `NULL` slots after timing and preserves the unnamed economic results used as digest input.
+- **Finding 2.** Cut 64 names old-format refusal, ordered identities, row and direct diagnostic provenance, and stale-rate refusals at the walk-forward and promotion boundaries. Cut 65 names wide refusals for mixed or empty eligible populations and ineligible IDs, ordered explicit subsets, named stopped trades with owner status, and zero trades versus unretained output. Both require saved, reopened and copied evidence. The six task replays and export inventory are WS11b close work on the final M1 pin.
+- **Finding 4.** The test title names numeric and named ownership and refusal of a fold gap. All assertions are unchanged.
+- **Finding 3.** The release lead's build and check evidence and qualified candidate pin are pending. The patch commit touched only the three files for Findings 1, 2 and 4.
