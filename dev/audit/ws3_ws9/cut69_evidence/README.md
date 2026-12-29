@@ -15,7 +15,8 @@ Builds, both installed from a git archive, DuckDB 2.0.1:
 Host: Windows, Balanced power plan, no pinning, one R process at a time.
 The only other R on the machine was light topic runs of another
 workstream. Every step ran through `tools/guarded_run.R` with its temporary
-files in `E:/ledgr-tmp/cut69-evidence`.
+files in `<temp>/cut69-evidence`, a directory on the data drive, not the
+system drive.
 
 ## 1. Installed green control
 
