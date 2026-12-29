@@ -114,3 +114,81 @@ For the maintainer
 - Replay the recoverable identity inputs and identify any genuinely unavailable preimage by occurrence.
 - Decide which uncovered internal witnesses remain release obligations, including walk-forward selection and completion recovery.
 - Repeat the comparison on the joint Cut 64 candidate, including the five crossover workloads.
+
+---
+
+# Independent check of the exact replay (2026-12-29, late evening)
+
+Independent Codex session on `dev/audit/ws3_ws9/parity/pin_exact_replay.R`
+and the revised table at `a0b5d522`. It read the script, reran it
+(14,645 of 14,645 reproduced), and injected single defects into scratch
+copies of the captured tables. Verbatim below.
+
+**Release lead's reading.** The replay is real evidence and it is weaker
+than "14,645 rows exact". It does not stand as independent proof for all
+of them.
+- **What it proves:** given the current build's event sequence and, in 57
+  workloads, its fill quantities, the prices, fees, cash and equity follow
+  from the fixture under the pin's rounded-price rule to the pin's
+  recorded values, and without that rule to the current values, by literal
+  equality. Cut 44's rule is implemented as documented. With the
+  comparison targets refreshed, it flags most injected defects.
+- **What it does not prove:**
+  - 6,154 rows depend on fill quantities and opening lots read from the
+    current build's ledger. The replay does not derive them, and the
+    discrete comparison omits fill quantity. They need the pin-against-
+    current comparison of those quantities shown per workload.
+  - 328 of 390 reason-text checks copy the current value into both arms.
+    That is a copy check.
+  - 1,061 rows are equal because both sides are missing.
+  - The replay compares against saved comparison columns. A changed table
+    does not change them, so the targets must be regenerated from the
+    tables on every run.
+  - A previous-bar fill price in two workloads and a pin-side quantity
+    defect passed, because the corrupted fields lie outside the 36 kinds.
+    Whether another comparison covers those fields must be shown.
+  - Two further differences between the arms (live lot quantities
+    re-summed; a copied disposition price rounded) need their own
+    attribution, though neither changes a comparison here.
+No behavioural difference was found. No parity requirement is relaxed.
+
+---
+
+REPLAY DOES NOT STAND
+
+**1. Inputs.** I read `pin_exact_replay.R` end to end.
+
+- Fixture bars supply `instrument_id`, `ts_utc`, `open` and `close`. History uses the last three closes per instrument, with a two-bar SMA for `s3_hist_offset_feature` (lines 74–86, 275–284).
+- Hardcoded recipe inputs supply opening cash, spread, fixed and notional fees, risk caps, sizing pulses, weights and investment fraction. Metric constants include the risk-free rate, 252 periods and the exposure cutoff (33–46, 59–74, 166–170, 204).
+- Current `now` tables or candidate `probes` supply ledger `event_seq`, `ts_utc`, `event_type`, `instrument_id`, `side`, `source`, `qty`, `price`, `fee`, `cash_delta` and `position_delta`. Fill arithmetic replaces several of those fields. Opening events retain their supplied quantity and price. Equity supplies the pulse grid. Fills supply `event_seq` and `action`, with trades selected from `CLOSE` fills. Diagnostics supply `diagnostic_seq`, `ts_utc`, `decision_ts_utc`, `instrument_id`, `stage`, `event_seq`, `quantity`, `position_before`, `position_after`, `price`, `target_before_risk`, `target_after_risk`, `mark_source` and `reasons`. Several act as presence checks or hold markers. `public_completion` supplies `complete_performance` (48–54, 88–219).
+- The inventory supplies `kind`, `workload`, `path`, `table`, `column` and `key`. Row keys use available run/candidate IDs, timestamps, instrument IDs, sequence fields and metric names. The candidate-label CSV maps recorded labels to current probes. The run label also selects the dense-risk cap. The pin’s economic values enter only as the CSV’s `recorded` comparison column. Current targets likewise come from the CSV’s `current` column, so changing a captured table alone can leave its comparison target stale (9–12, 19–25, 227–263, 301–309).
+- **328 of 390 K53 checks copy the current reason into both arms**, including 42 empty strings. The current comparison for those rows is a copy check. The other 62 strings are rebuilt from bars. I found zero finite diagnostic quantities using the direct copy fallback in the inventoried rows (187–190, 269–284).
+
+**2. Literal comparison.** Numeric targets are parsed as doubles and compared with `==`. There is no `all.equal`, comparison tolerance, `signif` or rounding of target doubles. `sprintf("%.17g")` logs numeric results. K53 reconstructs text with `format(..., digits = 17)` and compares strings. Both-NA counts as equal. I counted **1,019 paired numeric missings** and **42 paired empty K53 strings** (1,061 rows with blank endpoints). The 36-kind filter is explicit. `match()` takes the first match and some indexed lookups can yield an `NA` that passes against missing targets. The baseline had no duplicate lookup keys, unmatched fill links or missing metric, return or trade lookups (18–30, 286–312).
+
+**3. Defects.** R reproduced **14,645/14,645**, using a scratch copy with only the output-path guard changed. I injected isolated output defects into scratch table copies and refreshed the affected inventory cells where present. The counts below are **pin/current rows flagged**. Zero means the defect passed.
+
+| Workload | Fill +1 | Fee delayed | Next-bar mark | FIFO swap | Previous-bar fill price | Cash +$0.01 |
+|---|---:|---:|---:|---:|---:|---:|
+| `s2_sizing_combo` | 4/4 | 7/7 | 3/3 | 2/2 | 3/3 | 1/1 |
+| `s2_sizing_risk` | 4/4 | No fee | 2/2 | 2/2 | **0/0** | 1/1 |
+| `s2_sizing_batch` | 4/4 | 7/7 | 3/3 | 2/2 | 3/3 | 1/1 |
+| `s2_cost_chain` | **0/609** | 2/2 | 1/1 | No eligible two-lot close | **0/0** | 1/1 |
+
+The passing price defects were risk event 4 and cost-chain event 7. The passing pin quantity defect was cost-chain event 1. Those corrupted fields were outside the selected inventory. The 609 current quantity flags were downstream mismatches after the replay consumed the bad quantity. With the saved CSV endpoints left untouched, every applicable table-only injection passed except that current quantity case. These were capture-level tests.
+
+**4. Fixed quantities.** The 57 workloads without quantity feedback contribute 7,603 rows. Perturbing their supplied fill quantities demonstrated dependence in **6,154** rows:
+
+- K16 1,272, K17 1,252, K22 396, K24 396, K25 252, K27 694.
+- K33 4, K35 3, K36 3, K37 4, K84 29, K86 417.
+- K87 32, K88 32, K89 24, K90 32, K91 32, K92 24, K94 626, K95 626, K114 4.
+
+Zero rows used non-instrument cash. The discrete check compares **185 sizing-helper quantities** (101 in these workloads) and checks fill instrument, side and time. It omits fill quantity (`pin_port_attention.py:165–175`). Separate port records do compare some quantities, including all 313 cost-chain ledger and fill quantities (`pin_port_all_40343f75.csv:386,464`). The replay leaves the derivation of fixed fill quantities and opening lots unverified.
+
+**5. Cut 44.** The old rule rounds imported prices and the final booked fill price to eight decimals. Fees use the transformed price before booking round. The replay implements those rules for its fixture prices. The sources agree (`contracts.md:801–807,1316–1322`, `tickets.yml:8668–8679,8896–8903`, `NEWS.md:273–287`, pin `cost-model.R:415–432`). Two additional switches exist. The current arm re-sums live FIFO quantities (line 131, Cut 44 LDG-3353, `tickets.yml:8524–8529`). The rounded arm also rounds a copied disposition price (line 107), which needs separate attribution if used. Forcing either reduction on both arms changed zero comparisons, and the inputs contained no dispositions. Fee rounding, FIFO match order and cash/equity summation order are shared.
+
+**6. Coverage.** I matched the earlier `kind_rows.csv` to the fresh `exact_rows.csv`. All 14,645 original keys and rows were present exactly once. `pin_exact_replay.csv` matched the checked-in 458 kind/workload aggregates. It contains aggregate counts rather than individual keys.
+
+**7. Restart.** Both recorded recipes went `FAILED` → `DONE`. The pin configuration bytes and hashes matched across attempts. The current port reused one strategy and experiment per recipe, empty params, the same run ID and seed 21 (`pin_check_restart.R:15–39`, `restart_status.csv`). I recomputed the completed shared-column comparisons from saved tables. Both matched by value across equity, ledger, diagnostics, fills, trades and metrics. Failed-attempt raw rows and projection-only columns remain outside that check.
+
+**For the maintainer.** The replay reproduces the selected saved values and catches many pricing and accounting defects when the comparison targets are refreshed. Its evidence is conditional on the captured event inputs and inventory coverage. The copied reasons and the quantity and price defects that passed prevent treating all 14,645 matches as independent parity proof.
