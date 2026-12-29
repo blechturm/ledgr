@@ -215,3 +215,15 @@ Not covered by this answer: the corporate-action refusal-count discrepancy
 in the overview, which stays routed to the maintainer, and the Cut 69
 evidence-ID sorting ruling, which stands as the release lead's ruling on
 the accepted text unless the maintainer overrides it.
+
+### Cut 69 sorting and corporate-action counts (maintainer, 2026-12-29)
+
+Answering "1: sort everywhere is good. 2: accepted":
+
+1. **Cut 69 evidence IDs.** Every membership citation is deduplicated and
+   byte-sorted, including the single-declaration case (`fact:…|set:…`), as
+   the accepted MA1 text states. No exception for existing text.
+2. **Corporate-action refusal counts.** The overview `print(bt)` shows the
+   two refusal counts the contract requires of `print()`. The fix is folded
+   into WS136's LDG-3467 (register `integration/v0.3.0`), with a witness that
+   fails on today's overview.
