@@ -1,173 +1,224 @@
-# Investigation B: bounded implementation proposal
+# Investigation B: bounded implementation proposal, revision 2
 
-Role: implementation proposal for the cut process, 2026-12-28. Proposed
-numbering, from the release lead: Cut 70, WS133, LDG-3459 and LDG-3460.
-**Nothing here is implemented or authorized for implementation.**
+Role: implementation proposal for the cut process, 2026-12-29. Numbering as
+the maintainer retained it: Cut 70, WS133, LDG-3459 and LDG-3460.
+**Nothing here is registered, implemented or authorized for implementation.**
 
-Direction, as the maintainer approved it after the
-[independent review](correctness_b_caller_review.md): keep the caller's
-connection; transaction-aware settings checks with rechecks; statement-level
-protection where required; a session pin on connections ledgr opens;
-initialization overrides reset before the connection is handed over.
-Preserve the Roaring exception, transaction ownership, catalogue identity,
-existing refusals and caller settings.
+Revision 2 replaces revision 1 (`4294b979`). It follows the independent
+coverage review (NEEDS_TYPE_2) and the maintainer's Cut 70 boundary decision
+of 2026-12-29, both on `plan/release-v0.3.0` under `dev/release/v0.3.0/`.
+What changed:
 
-Evidence: [investigation B](correctness_b_shared_settings.md) (sections 7a
-and 7b), the review's probe, and a statement-by-statement map of the SQL the
-six caller-connection entries run. The map was made by a read-only agent;
-the lines marked "read" below I checked myself, the rest the cut confirms.
-
-## 1. The repair
-
-| # | Piece | What | Ticket |
-| --- | --- | --- | --- |
-| 1 | **Pin** | Three `SET SESSION` statements (`default_order`, `default_null_order`, `default_collation`) on every connection ledgr opens, at the one opener, before the format gate reads anything. Worker processes use the same opener | LDG-3459 |
-| 2 | **Handover** | `ledgr_db_init()` keeps the pin through creation and validation, then clears the three session values (`RESET SESSION`) before returning the connection. The connection then follows the instance again. Roaring is untouched | LDG-3459 |
-| 3 | **Check** | On a supplied connection, at the one store gate and after the existing connection, transaction and format refusals: the effective values must be ascending, nulls last, binary collation. Otherwise a classed refusal naming the setting and the value found. A pinned connection is marked and skips the check, so the run path gains no statement | LDG-3459 |
-| 4 | **Arguments first** | Each of the six entries forces every argument and reduces it to a plain value before its first statement. That moves the only caller code found inside these calls in front of the check | LDG-3459 |
-| 5 | **Recheck** | By who owns the transaction: section 2 | LDG-3459 |
-| 6 | **Statement protection** | Byte equality and explicit order on the statements of section 3, and only those | LDG-3460 |
-
-Never done: a `SET` on a connection the caller supplied.
-
-## 2. Recheck, by transaction owner
-
-| Entry | Transaction | Check before | Recheck | On a mismatch |
-| --- | --- | --- | --- | --- |
-| `ledgr_snapshot_create()`, no caller transaction | ledgr's | First write | Before commit | Roll back, refuse. Nothing written |
-| `ledgr_snapshot_create()` inside the caller's transaction | The caller's | First write | None. A later refusal cannot undo the caller's transaction; the review showed a refused create left visible | Refuse before writing. The publication statements are already invariant: byte-equal duplicate check, explicit values |
-| `ledgr_snapshot_seal()` | ledgr's | Validation reads | Before commit | Roll back, refuse. Never through the path that writes the FAILED marker |
-| `ledgr_snapshot_list()`, `ledgr_snapshot_info()`, `ledgr_validate_schema()` | None | First read | Before returning | Refuse, return nothing |
-| `ledgr_state_reconstruct()` | ledgr's. An active or aborted caller transaction is refused first, as today | First read | Before commit | Roll back, refuse |
-
-## 3. Statement protection: the whole list
-
-Rule for inclusion: the statement runs on a supplied connection, and its
-result reaches a written row, the scope of a write, or a value returned to
-the caller.
-
-| Statement | Where | Today | Checked |
-| --- | --- | --- | --- |
-| `UPDATE runs SET status … WHERE run_id = ?` | `R/derived-state.R:121` | Scope by default collation | read |
-| `DELETE FROM equity_curve WHERE run_id = ?` | `R/derived-state.R:276`, `R/run-finalize.R:356` | Scope by default collation | read |
-| Ledger replay, `WHERE run_id = ? ORDER BY event_seq` | `R/derived-state.R:151-158` | Collation and default direction | read |
-| Stored equity, `WHERE run_id = ? ORDER BY ts_utc` | `R/run-finalize.R:188-196` | Same; decides whether repair rewrites | map |
-| Run row, completion, features, provenance, metric context, by `run_id` | `R/snapshot-source.R:139`, `R/run-finalize.R:9`, `R/run-record.R:103`, `R/strategy-extract.R:11`, `R/metric-context.R:634` | Default collation | map |
-| Two existence probes by `run_id` | `R/derived-state.R:102`, `:138` | Default collation | read |
-| Bars by `snapshot_id` and instrument list, three reads; history start | `R/derived-state.R:286-296`, `:338-345`, `R/backtest-runner.R:771-794`, `:319-326` | Default collation; R places rows by key | map |
-| Snapshot envelope, `WHERE snapshot_id = ?` | `R/snapshot-verification.R:87` | Default collation | read |
-| Snapshot list order, `ORDER BY s.created_at_utc, s.snapshot_id` | `R/snapshots-list.R:102` | Returned as is | read |
-
-About seventeen statements in nine files. Some also run on connections
-ledgr owns, where the pin already covers them.
-
-**Left alone, and why.**
-
-| Statements | Why |
+| Revision 1 | Revision 2 |
 | --- | --- |
-| Everything on connections ledgr opens | The pin. Executed: 28 differing observations become none; a peer's setting between two statements no longer changes a read (section 7b) |
-| Seal's validation reads | Order picks which examples a refusal shows. Whether it refuses does not depend on it |
-| Availability reads during seal | R re-keys or re-sorts every one |
-| Comparisons with package constants (status, role, kind, reason) | The constants differ in more than case. The cut confirms each set |
-| Schema catalogue queries | Compared with `identical()` against a private connection, so order matters. With piece 3 a non-default setting refuses first, with a class. A change during the call reorders one side and gives a refusal |
-| Decoder validations during reconstruction of an incomplete run | Refusal only |
+| Declared code that runs inside a call without being passed to it as unsupported | Withdrawn. Shared instances, lazy arguments, dispatch, handlers, callbacks and finalizers are supported, and so is a setting changed during an operation. Only deliberate interference and mechanisms with no shown exposure are residual |
+| Forced every argument before the first statement | Withdrawn. Each entry evaluates only what it consumes, in its existing order, and rechecks after caller code has run |
+| A list of about seventeen statements | A [full inventory by effect](correctness_b_inventory.md), with the gaps the review named |
+| "Refusal only" was enough for validations | Not where a validation authorizes a write. Those are protected or shown to fail closed |
 
-## 4. Who can change a setting during a call, and what is left
+The inventory is the companion file. This file is the repair.
 
-On a supplied connection, in one R process. A peer connection counts: its
-plain `SET` reaches the supplied connection.
+## 1. The guarantee
 
-| Actor | Supported use? | After the repair |
+Under supported use, a DuckDB setting does not silently change economics,
+chronology, identity, membership, provenance, write eligibility, write
+scope, stored values, recovery or the reading of retained evidence. Where
+that cannot be kept, ledgr refuses before a wrong result is returned or a
+durable effect is committed. A settings refusal never publishes FAILED and
+never leaves effects in a caller's transaction. Wording, example selection
+and presentation order of a refusal may vary.
+
+Three mechanisms deliver it. Each covers a group once.
+
+| Group | Mechanism | Covers |
 | --- | --- | --- |
-| A setting made before the call, by the caller or a peer | Yes | Refused at the gate, before any effect |
-| A setting made between two calls | Yes | The next call refuses |
-| Code in an argument: a lazy argument, or a classed vector with its own methods. Found: `snapshot_id` and `meta` in create, `snapshot_id` in seal and info, `status` in list are forced after the gate today. The review reversed a list result this way | Yes | Runs before the check (piece 4) |
-| A strategy or other callback | - | None of the six entries calls one |
-| A condition handler the caller wrapped around the call | Yes | No message or warning is signalled in these calls. After an error, what ledgr still runs is a rollback and, when sealing fails at the hash, the FAILED marker, whose row is found by byte equality |
-| Code that runs inside the call without being passed to it: a finalizer at garbage collection, a trace hook or debugger, an event-loop callback during a driver call | **No.** Stated as outside supported use | A change that persists is caught by the recheck. A change made and undone in the gap cannot alter the statements of section 3. Elsewhere it can cause a refusal, or change which examples a refusal shows |
+| Connections ledgr opens on the persistent store | **Pin** | Every statement on them, for the three defaults |
+| The six entries on a supplied connection | **Check and recheck** at the store boundary | Any setting in force at a check |
+| The same six entries | **Explicit SQL** on the material statements | A setting that changes and changes back between two checks |
 
-So, under supported use, no setting changes a value ledgr writes or returns
-on a supplied connection. The one place the repair cannot turn a late
-change into a refusal is create inside the caller's own transaction after
-its first write; there the statements are invariant and the transaction is
-the caller's to roll back.
+## 2. LDG-3459: connection-level protection
 
-**Other settings.** Five more were run against 17 public surfaces on both
-DuckDB versions with no difference: `integer_division`,
-`ieee_floating_point_ops`, `TimeZone`, `preserve_insertion_order`,
-`threads`. Not pinned. The few SQL divisions are reviewed in the cut.
+**Pin.**
 
-## 5. Cost
+- `SET SESSION default_order = 'ASC'`, `default_null_order = 'NULLS_LAST'`,
+  `default_collation = ''` on each connection ledgr opens on a persistent
+  store, before its first format read: normal and joined opens, held and
+  reopened handles, workers. The existing open-failure cleanup applies.
+- The connection is marked as pinned only after all three succeed. A marked
+  connection skips the settings check, so the warm, verified owned path
+  gains no statement.
+- Three private connections do not go through that opener: the schema
+  reference ([`R/db-schema-validate.R:35`](../../../R/db-schema-validate.R#L35)),
+  the CSV scratch reader ([`R/csv-utils.R:74`](../../../R/csv-utils.R#L74))
+  and the admission connection ([`R/snapshot-native.R:8`](../../../R/snapshot-native.R#L8)).
+  Each is a fresh in-memory instance that ledgr never hands out; no peer
+  can set anything on it. Read. No pin; one witness that a peer's settings
+  do not reach them.
 
-- Pin: three small statements per connection open. Measured so far only as
-  "a trivial statement is about 0.7 ms, an open 50 to 70 ms". It lands on
-  the short-book path and is measured there on the retained build.
-- Check and recheck: one query each, on supplied connections only.
-- Pinned connections skip the check by a mark set at the pin. The gate runs
-  about 18 times in a warm durable run; none of those gains a statement.
+**Handover.** `ledgr_db_init()` keeps the pin through creation and
+validation. Before returning, it resets the three session values and clears
+the mark. A pin, validation or reset failure closes ledgr's connection and
+leaves the peer alone. The returned connection follows later instance
+settings, and passing it to any of the six entries takes the caller check.
 
-## 6. Verification the cut owes
+**Roaring.** Unchanged in full: added to the instance exclusions at store
+open in both modes, other exclusions preserved, instance-wide and
+disclosed, the open fails if it fails, retired only when the DuckDB floor
+carries the fix. Handover resets the three session values and nothing else.
 
-Independent, on DuckDB 2.0.0 and 2.0.1, on disposable stores.
+**Check.** On an unmarked connection, at the existing store boundary and
+after each entry's existing argument, connection, transaction and format
+refusals: read the three effective values together and require ascending,
+nulls last, binary collation. Equivalent readbacks (`ASC` and `ASCENDING`,
+the empty default collation) are accepted. One public condition class,
+carrying the setting and the value found. An aborted transaction keeps the
+DuckDB error where the entry propagates it today.
 
-Already done for the review's own witnesses: its probe, unchanged, rerun on
-the release build `4bbd890d` gives its 56 recorded observations on DuckDB
-2.0.1 and the same on the 2.0.0 floor, the recorded version aside
-([tool](tools/rerun_caller_review.R)). The review ran the integration build
-`a6fe82d0`.
+**Recheck**, where caller code can have run or a transaction is ledgr's:
 
-- The 17 surfaces under 8 settings equal the unset baseline; the caller's
-  settings read back unchanged; a peer's setting between two statements
-  changes nothing. Control: without the pin, 28 differences and the 18-row
-  read return.
-- Each of the six entries under each of the three settings: classed refusal
-  before any write, unchanged otherwise. Create, caller appends, seal.
-  Active and aborted caller transactions. `USE` of another catalogue,
-  temporary shadows, an attached in-memory catalogue.
-- A lazy argument that changes a setting: refused. A change that persists
-  to the end of the call: rolled back and refused; no FAILED marker.
-- A change made and undone between two statements, forced by a hook: the
-  statements of section 3 return and write the same values. Control: with
-  their protection removed, the wrong-run delete and the reversed list
-  return.
-- `ledgr_db_init()`: validation succeeds under a peer's settings; the
-  returned connection carries no session value and follows a later instance
-  setting; failure closes the connection and leaves the peer alone; the
-  caller's own compression exclusions survive beside Roaring.
-- Economic values, not final equity alone: instruments, order, timestamps,
-  equity, ledger rows, run and snapshot identity.
+| Entry | Checks |
+| --- | --- |
+| `ledgr_snapshot_create()`, idle | Before publication; again inside ledgr's transaction after envelope and parameters, before commit. A late refusal rolls back and leaves nothing |
+| `ledgr_snapshot_create()` in the caller's transaction | Immediately before publication. No later refusal: the rows are the caller's. Duplicate detection stays byte-keyed and the writes explicit, as today |
+| `ledgr_snapshot_list()`, `ledgr_snapshot_info()`, `ledgr_validate_schema()` | Before the first dependent read, after the arguments the route consumes are evaluated; again before every successful return, an empty list included. They read the caller's transactional view |
+| `ledgr_snapshot_seal()` | Before the validation reads; before publication if work intervened; inside ledgr's transaction before commit; and before the separate FAILED-marker write and its commit. An already-SEALED early return is checked like a read. A settings refusal or a failure a setting caused leaves the marker unwritten; a genuine seal failure under admitted settings still writes it. Never a new refusal after a successful commit |
+| `ledgr_state_reconstruct()` | Before the preliminary lookup and source binding; inside ledgr's transaction before dependent reads if binding intervened; after repair or publication, before commit. Active and aborted caller transactions refuse first with `ledgr_invalid_con`, as today |
 
-## 7. Found beside it
+Unchanged: transaction ownership, catalogue identity, each entry's argument
+evaluation and refusal order, ignored handle arguments, the caller's
+settings. No derived connection.
 
-Not part of the repair unless the maintainer says so.
+## 3. LDG-3460: statement-level protection
 
-| Finding | Evidence | Proposal |
+Full rows are in the [inventory](correctness_b_inventory.md). Explicit SQL
+(byte equality, stated direction and null placement) goes on the statements
+of a supplied-connection route whose result reaches an identity lookup, a
+write's scope, a stored or returned economic or evidence value, or the
+admission of a write. About thirty statements in twelve files:
+
+| Group | Statements | Why a check is not enough |
 | --- | --- | --- |
-| Sealing a CREATED snapshot inside a caller's transaction fails at ledgr's own `BEGIN` and leaves the caller's transaction aborted | The review, executed | Refuse before any statement with `ledgr_invalid_con`, as reconstruction does. A new public refusal: the maintainer's call |
-| `ledgr_validate_schema()` under a descending default ends in an unclassed stop | Investigation B, executed | Piece 3 refuses earlier, with a class. Nothing more |
-| `R/snapshots-seal.R:209` clears every exit handler with `on.exit(NULL, add = FALSE)`, including the hold release registered at line 77 when a snapshot handle is passed | Read, not executed. Consequence not established | For the release lead to route |
+| Run identity in reconstruction | Run row, completion, features, metric context, two existence probes; the status `UPDATE`; both equity `DELETE`s; both sides of the provenance join | A case-variant run's rows can be read, deleted or updated |
+| Chronology | Ledger replay order; stored equity order; the dense pulse axis | The pulse axis forms the clock. The review reversed it |
+| Cross-snapshot bars | Marks, close map, pulse axis and history start, by `snapshot_id` | R places rows by instrument and pulse only. The review contaminated marks with another snapshot's closes |
+| Snapshot identity and returned evidence | The verification envelope; the list's order and tie-break; info's quarantine reason | A sealed hash, a list order or a count returned to the caller |
+| Catalogue and relation discovery | The availability relation lookup at seal; the four schema-catalogue reads and the init signature; the hash path's catalogue selectors | A collation can match another catalogue or relation. The review got a false refusal from an accent-distinct catalogue |
 
-## 8. Grouping
+**Covered without editing statements:**
 
-| Ticket | Content | Files |
+| Group | Guarantee | Evidence the cut owes |
 | --- | --- | --- |
-| LDG-3459 | Pieces 1 to 5; contract text for persistence connections and the store gate; the witnesses of section 6 | The connection opener, `R/store-gate.R`, `R/public-api.R`, `R/snapshots-create.R`, `R/snapshots-seal.R`, `R/snapshots-list.R`, `R/snapshots-info.R`, `R/db-schema-validate.R` |
-| LDG-3460 | Piece 6 and its control | `R/derived-state.R`, `R/run-finalize.R`, `R/snapshot-source.R`, `R/run-record.R`, `R/strategy-extract.R`, `R/metric-context.R`, `R/backtest-runner.R`, `R/snapshot-verification.R`, `R/snapshots-list.R` |
+| Everything on pinned connections | The pin | The 17 surfaces under 8 settings and the between-statement read, pin on and off |
+| Create's lookup and writes; the rule-6 hash; declared-session reads | Already byte-keyed with stated order | Kept in the inventory; one active-transaction witness over both tables |
+| Metadata and parameter payloads | Bound by a content hash and a binding hash after the read | A case-variant role or kind row refuses |
+| Seal's validation examples | The refusal class rests on an explicitly ordered discriminator; the rest picks examples | Value domain shown; wording may vary |
+| Availability fact reads at seal | The snapshot is selected by bytes; R re-keys or re-sorts every consumer | Each consumer traced in the inventory |
+| The decoder's validation during reconstruction of an incomplete run | Runs inside ledgr's transaction between two settings checks; a mismatch at either rolls back before repair or publication | See section 4. Its axis statement becomes byte-exact in WS132 |
 
-Overlap to schedule: `R/derived-state.R` is WS123's. LDG-3460 should land
-after it. No dependency on investigation A, except one statement both want:
-the instrument rank in `R/diagnostic-decoder.R`, proposed for WS132.
+No blanket rewrite: the roughly 180 identifier comparisons and 80
+unqualified orders elsewhere run on pinned connections.
 
-No format, identity or public signature changes. One new condition class.
-Order: Cut 70 before Cut 64, so the format transition and every timing run
-use the pinned product.
+## 4. What is left, and how it is classed
 
-## 9. Is a bounded repair enough?
+A setting can be in force at a check, or change and change back between
+two checks.
 
-Yes, with the boundary of section 4 stated in the contract: code that
-changes a setting on the caller's connection while a ledgr call is running,
-without being passed to that call, is outside supported use. Without that
-sentence the only complete answer is to protect every statement on the six
-entries, including the validations; that is the indiscriminate rewrite the
-direction rules out. If the maintainer does not want the boundary stated,
-this needs to come back.
+| Schedule | On a supplied connection |
+| --- | --- |
+| In force at entry, at a recheck or at return | Refused before the effect, or rolled back |
+| Changes and changes back between two checks, around a statement of section 3 | No effect: the statement does not depend on it |
+| Changes and changes back between two checks, around another statement | The remaining statements are validations and example lists. Possible outcomes: a refusal, different examples, or, for the decoder validations that admit a repair, a pass that should have been a refusal |
+
+The last cell is the residual. It needs a setting to flip and flip back
+between two specific statements of one `ledgr_state_reconstruct()` call on
+an incomplete run, and stored evidence that is wrong in a way only that
+setting hides. Reconstruction evaluates its two arguments before any
+statement, calls no callback and signals no condition; what remains is a
+finalizer or similar that sets and then restores a setting during the
+call. No such exposure has been shown. It is recorded as a residual for
+the focused Type 2 challenge to test, not excluded from supported use. If
+the challenge shows exposure, the smallest correction is byte-exact form
+for the decoder's validation statements, most of which WS132 writes anyway.
+
+**The five other settings.**
+
+| Setting | Disposition | Basis |
+| --- | --- | --- |
+| `integer_division` | No change | The two stored drawdown forms divide `DOUBLE` equity with `NULLIF`; the review's probe left them at 0.5 and NA. The cut confirms no other `/` on integers |
+| `ieee_floating_point_ops` | No change | The same two forms guard zero with `NULLIF` |
+| `TimeZone` | No change | Timestamps are zone-free `TIMESTAMP`; the cut confirms no zone-dependent conversion at the DBI boundary |
+| `preserve_insertion_order` | No change | Consumers that need order state it or place rows by key; the cut shows this for cold, recovery and worker paths |
+| `threads` | No change here | Order ties and parallel sums are the placement RFC's subject, routed there |
+
+All five: no difference on the 17 surfaces, both DuckDB versions. That
+covers the cases run, not every path.
+
+## 5. Verification the cut owes
+
+On DuckDB 2.0.0 and 2.0.1, fresh processes, disposable stores, serial, with
+the dependency library verified before each run. The review's section 6 is
+adopted as the plan; in short, each mechanism gets a control that fails
+when it is removed:
+
+1. **Pin:** the surface comparison and the between-statement read, pin on
+   and off; all three settings, with a nullable fixture for null order;
+   first open, joined instance, held and reopened handles, workers,
+   recovery, saved sweeps, walk-forward lookup.
+2. **Check and precedence:** each entry under each mismatch gives the named
+   class and value; with the gate removed the assertions fail; earlier
+   refusals keep precedence; create, metadata and appends staged together
+   with caller and peer visibility before commit and after rollback; `USE`,
+   temporary shadows, an attached in-memory catalogue, an accent-distinct
+   decoy.
+3. **Rechecks:** ordinary lazy and classed inputs; an injected change after
+   the last pre-effect check; each recheck removed in turn; both sealing
+   transactions; no FAILED marker from a setting; the marker kept for a
+   genuine failure.
+4. **Statements:** settings changed and restored around the statement with
+   entry and exit equal; each protection removed alone. `Alpha` and `alpha`
+   with distinct cash and marks; non-ASCII IDs; a surviving other-book
+   sentinel for the `UPDATE` and `DELETE`; reversed pulse and list order;
+   contaminated marks; the provenance join; stopped evidence that cannot
+   authorize another run's repair. Exact axes, positions, cash, equity,
+   ledger, diagnostics, identities and written row scope.
+5. **Handover:** init succeeds under peer settings; the returned connection
+   reads as a fresh peer and follows a second setting; with the reset
+   disabled the assertions fail; pin and reset failures clean up.
+
+Already executed on the release build: the pin's surface and
+between-statement controls (both versions), and the caller review's 56
+observations, which reproduce on the 2.0.0 floor.
+
+**Cost.** Before the exclusive campaign, a serial short-book comparison in
+the existing harness, pin on against off: per-open delta on normal and
+joined opens, opens by path, end-to-end delta. Confirm the warm owned gate
+gains no statement. No new gate.
+
+## 6. Grouping, footprint, order
+
+| Ticket | Content | Estimated production change |
+| --- | --- | --- |
+| LDG-3459 | Pin and mark, handover, check, rechecks, the FAILED-marker guard, contract text | About 90 lines in eight files: the opener, `R/store-gate.R`, `R/public-api.R`, `R/snapshots-create.R`, `R/snapshots-seal.R`, `R/snapshots-list.R`, `R/snapshots-info.R`, `R/db-schema-validate.R` |
+| LDG-3460 | The statements of section 3 and their controls | About 60 to 80 lines in twelve files; most are one-line predicate or order changes |
+
+One workstream, qualified together. No format, identity or signature
+change; one new condition class.
+
+| Shared file | With | Order |
+| --- | --- | --- |
+| `R/derived-state.R`, `R/run-store.R` | WS123 | After WS123 |
+| `R/store-gate.R`, `R/db-schema-current.R`, `R/db-schema-validate.R` | WS126 | Before Cut 64; WS126 rebases |
+| `R/diagnostic-decoder.R` | WS132 | Cut 70 does not edit it. The instrument rank and the axis statement are WS132's |
+| `R/backtest-results.R`, `R/promotion-context.R` | WS127, Cut 67 | Not edited here: owned paths under the pin. Their witnesses rerun under it |
+
+Cut 70 lands before Cut 64's integrated qualification and before the
+definitive campaign.
+
+## 7. Found beside it, for separate routing
+
+Out of this cut by the maintainer's decision.
+
+| Finding | Evidence |
+| --- | --- |
+| Sealing a populated CREATED snapshot inside a caller's transaction fails at ledgr's `BEGIN` and leaves the caller's transaction aborted | The caller review, executed |
+| `R/snapshots-seal.R:209` replaces every exit handler, including the hold release registered at line 77 for a snapshot handle | Read; consequence not established |
