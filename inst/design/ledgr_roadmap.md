@@ -862,6 +862,9 @@ not an audit inventory. Reuse existing review statistics, correction
 records, findings, maintainer decision turns, qualification records and
 development history, and state their limits. Build no substantial new
 measurement infrastructure and no new mechanism to evaluate governance.
+Consider one simple automated check for personal home-directory prefixes in
+committed files (maintainer, 2026-12-29): published evidence, task files and
+scripts should use repository-relative paths or `<home>`.
 
 For each process requirement, recommend whether to retain, simplify,
 consolidate or retire it. The review may propose explicit risk-proportionate
