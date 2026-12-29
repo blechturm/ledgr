@@ -40,3 +40,16 @@ The shared validator is reached at exact-time construction, after civil resoluti
 **Handoff rulings.** (i) Keep prepared detail. Both resolvers are in the accepted attribution rule. (ii) The renamed interval rows are an adequate resolver witness. Even supplied IDs are hashed by `R/snapshot-native.R:116–127`. The public test covers generated IDs. (iii) **Advisory.** The 163 net lines exceed the estimate. The changes above remove avoidable preparation and collapse code. The grouped validator, refusal fields and both attribution outputs earn their space.
 
 The correction diff stays within MA1. No stored-format, identity-input or public-signature change was found. Executed identity evidence remains due.
+
+## Round 3 re-check
+
+**CHANGES_REQUIRED.** Static Type 1 re-check of `be6f8d8a..40343f75` and the probe at `223342f8`. R was not run.
+
+- **Finding 3 resolved.** The first detail request that needs set citations builds clock groups and header spans from both numeric clocks. Subsequent omission lookups read only the winning span and share its collapsed text. Positive citations collapse once per returned cell. Accept `header_effective`. The plan retains the numeric vector already computed for eligibility and builds no detail-only group vector. Eligibility and knowledge alone can lose the effective-time distinction (`R/availability-provider-prepared.R:57–62,146–193,244–258`).
+- **Seven shapes.** (1) Bulk vectors, with no per-element frames. (2) One lazy index build, followed by indexed reads. (3) Numeric clock comparisons, with no per-element parsing or formatting. (4) No JSON. (5) Lazy grouping and one collapse per output cell replace eager grouping and the width loop. (6) No new pairwise validation. (7) No new scalar writes into environment-held vectors.
+- **Finding 7 not resolved, blocks close.** The four columns are compared in callback and diagnostic-sequence order. The comparison has no pulse-key grouping, so swapping two distinct pulses makes the time comparison false. The price and target comparison uses doubles, but the callback values still pass through `sprintf("%.17g")` and reparsing. Capture them as numeric values and reserve formatting for display (`223342f8:dev/spikes/membership_axis/probe.R:81–85,174–197`).
+
+Findings 1, 2, 4, 5 and 6 remain resolved. The patch preserves stored format, identity inputs and public signatures. The prepared detail path still satisfies the attribution rule in [Availability Provider and Timing](../../../inst/design/contracts.md#contract-availability-provider-and-timing).
+
+- **Blocks close.** The installed green control on the six judged paths, installed topics, debug suite and comparison, package checks, admitted-data identity comparison, and fresh serial 2,500 × 3,000 cost record remain due under LDG-3456.
+- **Advisory.** The 167 net runtime lines still exceed the estimate.
