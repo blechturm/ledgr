@@ -18,7 +18,9 @@ approval step and no register.
 ## WS12 preparation scope
 
 The maintainer accepted the three editorial samples as editorial direction
-on 2026-12-29 (`508e9a01`, with verification and handoff at `e180713d`): a
+on 2026-12-29 (`508e9a01`, with verification and handoff at `e180713d`;
+after a rebase the published, content-identical commits are `dd246512` and
+`ee01b6e8`, which the planning links use): a
 run, then explaining an unexpected result, then inspecting the same evidence
 independently from a received file. This is not final WS12 acceptance.
 Continued preparation is authorized for:
@@ -87,6 +89,9 @@ the retained product) waits for Cuts 64, 65, 69 and 70 to integrate.
 
 ## How we exchange work
 
+0. **Never rewrite published history** (no rebase or force-push of pushed
+   commits). Other records cite your SHAs; merge the integration tip in
+   instead.
 1. Each agent publishes to its own branch. Nothing local or uncommitted
    counts until it is pushed.
 2. When a cut, workstream or decision package is ready for integration or

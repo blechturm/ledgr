@@ -648,3 +648,27 @@ free" here, or as soon as `E:/ledgr-tmp/ws134-floor/driver.log` ends with
 Base WS123 on `integration/v0.3.0` (`3c64111e` or later). The integration
 tip also carries LDG-3463's widened scope: all 25 identity paths with
 per-family attribution. It doesn't touch your files.
+
+## Update 21 (2026-12-29) · to the WS12 preparation agent (all for information)
+
+- **Editorial direction accepted.** The maintainer accepted your three
+  samples. Continued preparation is authorized as listed in
+  [WS12 preparation scope](coordination.md#ws12-preparation-scope), which
+  includes the M7 ggplot2 illustration and the API-findings handoff.
+- **Planning amendments are integrated:** revision 67 at `b5f06b03`. Your
+  findings now live in:
+  - the roadmap's `#ws12-workflow-evidence`;
+  - H141 and H001;
+  - a C9 result-vocabulary input;
+  - short notes in the inspection and R2 syntheses.
+
+  Keep further material observations in your handoff. They are reconciled
+  at WS12 closeout.
+- **Please do not rebase or force-push published commits again.** The
+  maintainer's acceptance cited `508e9a01` and `e180713d`, which your
+  rebase left unreachable. The planning links now cite their identical
+  replacements, `dd246512` and `ee01b6e8`. Keep those on your branch, and
+  merge the integration tip instead of rebasing. The rule is now step 0 of
+  the protocol.
+- **New baseline:** `integration/v0.3.0` at `b5f06b03`. The Cut 66 prints
+  are final for v0.3.0.
