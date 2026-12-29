@@ -75,7 +75,7 @@ received <- local({
     nrow(ledgr_sweep_list(snapshot)) == 0,
     nrow(ledgr_walk_forward_list(snapshot)) == 0
   )
-  ledgr_snapshot_close(snapshot)
+  close(snapshot)
 
   copy <- ledgr_temp_store(pattern = "received_")
   stopifnot(file.copy(original, copy), file.access(copy, 2) == 0)
@@ -205,7 +205,7 @@ Close both handles. This completes the inspection.
 #| label: close-receipt
 
 close(bt)
-ledgr_snapshot_close(snapshot)
+close(snapshot)
 ```
 
 ## Before you send a file
@@ -225,7 +225,7 @@ item <- ledgr_snapshot_open(received, "prices")
 ledgr_run_list(item, include_archived = TRUE)$run_id
 ledgr_sweep_list(item)$sweep_id
 ledgr_walk_forward_list(item)$session_id
-ledgr_snapshot_close(item)
+close(item)
 ```
 
 Here only `first_run` appears. The two empty vectors mean there are no
@@ -356,9 +356,9 @@ ledgr_snapshot_list(working)$snapshot_id
 ledgr_snapshot_list(received)$snapshot_id
 again
 close(rerun)
-ledgr_snapshot_close(updated)
+close(updated)
 close(original_run)
-ledgr_snapshot_close(original_prices)
+close(original_prices)
 ```
 
 Only the working copy contains `revised_prices`. A change in the data

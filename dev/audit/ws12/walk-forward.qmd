@@ -1,0 +1,183 @@
+---
+title: "Inspect a Held-Out Result"
+format:
+  html:
+    toc: false
+    theme: cosmo
+    code-copy: true
+execute:
+  echo: true
+vignette: >
+  %\VignetteIndexEntry{Inspect a Held-Out Result}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+A colleague says the six-day average won the first round. Did it
+also do well on the next two months? And did anyone test the
+four-day alternative on those dates?
+
+Follow the training decision to its own test run. Use **ledgr**,
+**dplyr** and **tidyr** in a fresh session.
+
+## Make the choice explicit
+
+Compare four and six days against a 20-day average. Hold five shares
+while the fast average is above the slow one. Missing averages leave
+the rule out of the market. Include a deliberately invalid request
+for 15 shares to show how a failed candidate differs from one that
+ran successfully and lost.
+
+The sealed data extend through 1 July to cover the last window's
+Sunday boundary. Only the observations inside the scoring windows
+contribute to their scores.
+
+```{r}
+#| label: study
+#| code-fold: true
+#| code-summary: "Set up the two instruments and the ten-share limit"
+#| message: false
+
+library(ledgr)
+library(dplyr)
+library(tidyr)
+
+bars <- ledgr_demo_bars |>
+  filter(
+    instrument_id %in% c("DEMO_01", "DEMO_02"),
+    between(ts_utc, ledgr_utc("2019-01-01"), ledgr_utc("2019-07-01"))
+  )
+snapshot <- ledgr_snapshot_from_df(bars, snapshot_id = "windows")
+crossing <- function(ctx, params) {
+  if (params$qty > 10) stop("This study permits at most ten shares.")
+  rising <- ctx$fast > ctx$slow
+  ctx |>
+    ledgr_selection(where = rising, missing = "exclude") |>
+    ledgr_target_quantity(ctx, params$qty)
+}
+
+study <- ledgr_experiment(
+  snapshot, crossing,
+  features = ledgr_feature_map(
+    fast = ledgr_ind_sma(ledgr_param("fast_n")),
+    slow = ledgr_ind_sma(ledgr_param("slow_n"))
+  ),
+  opening = ledgr_opening(10000), cost_model = ledgr_cost_zero()
+)
+grid <- ledgr_grid_cross(
+  features = ledgr_feature_grid(fast_n = c(4L, 6L), slow_n = 20L),
+  strategy = ledgr_strategy_grid(qty = c(5, 15))
+)
+```
+
+Choose the highest training Sharpe ratio in each two-month window.
+Test only the selected setting in the following two months.
+
+```{r}
+#| label: train-and-test
+
+folds <- ledgr_folds_rolling(
+  start = "2019-01-01", end = "2019-07-01",
+  train_window = "2 months", test_window = "2 months", step = "2 months"
+)
+wf <- ledgr_walk_forward(
+  study, grid, folds, selection_rule = ledgr_rule_argmax("sharpe_ratio"),
+  opening_state_policy = "carry_test_state", seed = 7L
+)
+evidence <- as_tibble(wf$candidate_comparison)
+```
+
+There are two clocks to check here. Earlier eligible history can
+warm the moving averages before a scoring window. The carry policy
+passes portfolio state from one test to the next. It doesn't give
+the first test the winning training portfolio.
+
+## Who reached the test?
+
+Use the session's comparison for the link between training and test.
+Candidate keys can differ across the two roles. Recover the settings
+from the admitted grid by session and **both** parameter hashes.
+The same quantity can be used with several moving averages.
+
+```{r}
+#| label: grid-lookup
+
+admitted <- ledgr_walk_forward_grid(snapshot, wf$session_id) |>
+  select(session_id, params_hash, feature_params_hash, params, feature_params)
+joined <- evidence |>
+  left_join(admitted, by = c("session_id", "params_hash", "feature_params_hash")) |>
+  unnest_wider(params) |>
+  unnest_wider(feature_params)
+joined |>
+  select(fold_seq, fast_n, qty, train_score_state, selected, test_score_state,
+         test_score) |> print(width = Inf)
+```
+
+In the first fold, the five-share rule with a six-day average reached
+the test. The four-day rule with five shares earned a training score
+but has `no_test`. The two requests for 15 shares failed in training.
+None of those missing test scores is a zero return.
+
+## Which score belongs to the first fold?
+
+Keep the bounds, selection criterion, opening policy and valuation
+evidence beside the scores. Look at one selected row at a time.
+
+```{r}
+#| label: scope-of-result
+
+picked <- joined |> filter(fold_seq == 1, selected)
+picked |>
+  select(train_start_utc, train_end_utc, test_start_utc, test_end_utc,
+         opening_state_policy, selection_metric, selection_score,
+         train_valuation_state, test_valuation_state, test_score_state,
+         test_score) |>
+  print(width = Inf)
+```
+
+The training Sharpe ratio was about 3.77 in January and February.
+The observed test score was about −1.14 in March and April. A missing
+valuation flag doesn't certify a clean price history. Inspect the
+actual test before explaining a surprising score.
+
+## Open the test by its ID
+
+Read the saved session and follow the selected setting to its test.
+Use the session ID and fold number together. Stop here if the fold
+has no test ID.
+
+```{r}
+#| label: test-id
+
+saved <- ledgr_walk_forward_open(snapshot, wf$session_id)
+test <- saved$candidate_comparison |>
+  filter(fold_seq == picked$fold_seq, selected)
+stopifnot(nrow(test) == 1, !is.na(test$test_run_id))
+bt <- ledgr_run_open(snapshot, test$test_run_id)
+summary(bt, what = "completion")
+ledgr_results(bt, "fills") |>
+  select(instrument_id, ts_utc, side, qty) |>
+  head(3)
+```
+
+You can now investigate the trades from the test window. Selecting
+a candidate again for a new run would answer a different question.
+Close the run you opened and any live test handles owned by the
+original evaluation. The reopened session is for inspection.
+
+```{r}
+#| label: close-tests
+
+close(bt)
+for (run in wf$test_runs) {
+  if (inherits(run, "ledgr_backtest")) close(run)
+}
+close(snapshot)
+```
+
+## Where next
+
+Use [Reading a Run](metrics-and-accounting.html) for the next trade.
+A short synthetic test illustrates how to track a choice. Assessing
+a selection procedure needs more evidence and a plan fixed before
+examining the tests. See [What a Comparison Establishes](research-workflow.html).

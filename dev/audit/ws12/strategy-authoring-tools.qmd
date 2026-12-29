@@ -1,0 +1,177 @@
+---
+title: "Portfolio Targets"
+format:
+  html:
+    toc: false
+    theme: cosmo
+    code-copy: true
+execute:
+  echo: true
+vignette: >
+  %\VignetteIndexEntry{Portfolio Targets}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+You want half your available capital in one instrument. You already
+own two shares of it and have two other holdings. Should you buy
+six shares, nine, or thirteen?
+
+The answer depends on what you want to keep and which capital you
+intend to use. Work through one account with **ledgr** and **dplyr**.
+
+## Start with the same account each time
+
+Use two consecutive bars from the bundled data. On Friday, 26 January,
+you hold three positions and $1,000 in cash. Monday supplies the next
+opening prices.
+
+```{r}
+#| label: book
+#| message: false
+
+library(ledgr)
+library(dplyr)
+
+instruments <- c("DEMO_01", "DEMO_02", "DEMO_03")
+day <- ledgr_utc("2018-01-26")
+bars <- ledgr_demo_bars |>
+  filter(instrument_id %in% instruments,
+         ts_utc %in% c(day, ledgr_utc("2018-01-29")))
+snapshot <- ledgr_snapshot_from_df(bars, snapshot_id = "book")
+held <- c(DEMO_01 = 10, DEMO_02 = 2, DEMO_03 = 5)
+pulse <- ledgr_pulse_snapshot(snapshot, instruments, day,
+                              cash = 1000, positions = held)
+pulse$close
+pulse$equity
+```
+
+Equity includes all three positions. At Friday's close it's about
+$1,967. You're going to allocate half of a budget to `DEMO_02`.
+Give it the entire weight inside that half.
+
+## Which holdings should survive?
+
+Try three instructions using the same weights and fraction. Start
+each one from Friday's account.
+
+```{r}
+#| label: three-choices
+
+weights <- c(DEMO_02 = 1)
+fraction <- 0.5
+full <- ledgr_target_rebalance(pulse, weights, invest_fraction = fraction)
+around <- ledgr_target_rebalance(
+  pulse, weights, keep = "DEMO_01", invest_fraction = fraction,
+  capital_base = "remaining_equity"
+)
+adjust <- ledgr_target_adjust(
+  pulse, weights, invest_fraction = fraction, capital_base = "remaining_equity"
+)
+cbind(held, full, around, adjust)
+```
+
+Read down a column for the **whole portfolio** you want.
+
+- A full rebalance sells both other positions. Half of equity buys
+  15 whole shares of `DEMO_02` at the sizing price.
+- Keeping `DEMO_01` reserves its value first. You can still sell
+  `DEMO_03`. Half the remaining equity covers 11 shares.
+- Adjusting only `DEMO_02` leaves both other positions alone. With
+  both reserved, the same fraction covers eight shares.
+
+Check the middle calculation. Divide the budget by Friday's close
+and round down to whole shares.
+
+```{r}
+#| label: reserved
+
+reserved <- held["DEMO_01"] * pulse$close["DEMO_01"]
+budget <- fraction * (pulse$equity - unname(reserved))
+floor(budget / pulse$close["DEMO_02"])
+```
+
+## What does half mean?
+
+Keep `DEMO_01` in both cases. Now change only the capital base.
+
+```{r}
+#| label: denominator
+
+total <- ledgr_target_rebalance(
+  pulse, weights, keep = "DEMO_01", invest_fraction = fraction,
+  capital_base = "total_equity"
+)
+cbind(around, total)
+```
+
+Using total equity gives 15 shares again, **in addition** to the
+reserved holding. That can put more than half your equity to work.
+
+A zero weight asks to close a position. It conflicts with an instruction
+to keep the same shares. Catch the expected refusal to see its class.
+
+```{r}
+#| label: contradiction
+
+tryCatch(
+  ledgr_target_rebalance(
+    pulse, weights = c(DEMO_01 = 0, DEMO_02 = 1),
+    keep = "DEMO_01", capital_base = "remaining_equity"
+  ),
+  error = function(e) class(e)[1]
+)
+```
+
+Omit the name from `weights` if you intend to keep it. For changing
+membership, also decide what to do with held index leavers. See
+`?ledgr_target_rebalance`.
+
+## How many shares traded?
+
+Run the middle instruction with Friday's holdings and cash. For this
+illustration, use Friday's closes as the opening cost basis and assume
+zero fees. The rule receives the same settings on each decision.
+
+```{r}
+#| label: trade-around
+
+rebalance <- function(ctx, params) {
+  ledgr_target_rebalance(
+    ctx, weights = params$weights, keep = "DEMO_01",
+    invest_fraction = params$fraction, capital_base = "remaining_equity"
+  )
+}
+study <- ledgr_experiment(
+  snapshot, rebalance,
+  opening = ledgr_opening(cash = 1000, positions = held, cost_basis = pulse$close),
+  cost_model = ledgr_cost_zero()
+)
+bt <- ledgr_run(study, list(weights = weights, fraction = fraction),
+                run_id = "keep_one")
+ledgr_run_explain(bt, "DEMO_02", day)
+ledgr_results(bt, "fills") |> select(instrument_id, side, qty, price)
+ledgr_results(bt, "equity") |> select(ts_utc, cash, equity)
+```
+
+The target was 11. You owned two, so the purchase was **nine shares**.
+The sale of five shares of `DEMO_03` and the purchase both used
+Monday's opening prices. Cash ended near $731. A change in the opening
+price could make even a carefully sized purchase unaffordable.
+
+The last close supplies another decision but no further open. The
+inspection pulse and the run each have their own handle.
+
+```{r}
+#| label: close-book
+
+close(bt)
+close(pulse)
+close(snapshot)
+```
+
+## Where next
+
+[Reading a Run](metrics-and-accounting.html) follows an unaffordable
+purchase from the target through the cash records. For the distinction
+between shares and weights, see `?ledgr_target_adjust`.

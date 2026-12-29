@@ -1,0 +1,149 @@
+---
+title: "Importing and Sealing Market Data"
+format:
+  html:
+    toc: false
+    theme: cosmo
+    code-copy: true
+execute:
+  echo: true
+vignette: >
+  %\VignetteIndexEntry{Importing and Sealing Market Data}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+A vendor sends a corrected price file. How can you check which
+observations went into last month's backtest?
+
+Keep the exact data used by the run in a sealed snapshot. Try the
+round trip with a CSV you can create locally. You'll need **ledgr**
+and **dplyr**.
+
+## Check the keys and the clock
+
+A bar needs an instrument ID, a UTC observation time and four prices
+(open, high, low and close). Volume is optional. Give each physical
+instrument a stable ID even if its ticker changes.
+
+```{r}
+#| label: check-bars
+#| message: false
+
+library(ledgr)
+library(dplyr)
+
+instruments <- c("DEMO_01", "DEMO_02")
+bars <- ledgr_demo_bars |>
+  filter(instrument_id %in% instruments, ts_utc < ledgr_utc("2018-04-01"))
+bars |> slice_head(n = 2)
+bars |> count(instrument_id, ts_utc) |> filter(n > 1)
+```
+
+The second table should be empty. A repeated key needs investigation
+before you import it. A missing bar is a different problem. Bars alone
+can't tell you whether the venue was closed or the price was missing.
+
+## Make a CSV you can inspect
+
+These fictional observations are already in UTC. For exchange-local
+times, establish the venue timezone and resolve ambiguous timestamps
+before converting. Only label a time with `Z` once it's in UTC.
+
+```{r}
+#| label: write-csv
+
+path <- tempfile(fileext = ".csv")
+bars |>
+  mutate(ts_utc = format(ts_utc, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")) |>
+  write.csv(path, row.names = FALSE)
+
+readLines(path, n = 2)
+```
+
+For your own file, set `path` to its location and check the same
+header and whole-second timestamps.
+
+## Seal and verify
+
+Use a temporary store to practise. For real research, choose a
+persistent database path and retain the original input and its
+provenance alongside the study.
+
+```{r}
+#| label: seal-csv
+
+store <- ledgr_temp_store()
+snapshot <- ledgr_snapshot_from_csv(path, db_path = store, snapshot_id = "quarter")
+info <- ledgr_snapshot_info(snapshot)
+info |> select(status, bar_count, instrument_count, start_date, end_date)
+close(snapshot)
+```
+
+Expect 130 rows across two instruments from 1 January to 30 March
+2018. If you already have the data frame, you can skip the CSV and
+pass `bars` to `ledgr_snapshot_from_df()` with the same arguments
+on a fresh path.
+
+Reopen the sealed data and check the hash against the one you saved.
+
+```{r}
+#| label: reopen-csv
+
+again <- ledgr_snapshot_open(store, "quarter", verify = TRUE)
+identical(info$snapshot_hash, ledgr_snapshot_info(again)$snapshot_hash)
+close(again)
+```
+
+A match confirms the recorded snapshot identity. Verification checks
+the stored contents. Neither check establishes when the vendor first
+published a correction. Give corrected data a new snapshot ID and
+keep the old snapshot to inspect the earlier result.
+
+## Check the units before trading
+
+Suppose a share trades at $100 before a two-for-one split. A vendor
+using split-adjusted units shows $50 on that **same pre-split date**.
+Try a $75 minimum-price screen on the two representations.
+
+```{r}
+#| label: price-screen
+
+units <- tibble(
+  basis = c("As traded", "Split adjusted"),
+  shares = c(10, 20),
+  price = c(100, 50)
+) |>
+  mutate(exposure = shares * price, passes = price >= 75)
+units
+```
+
+Each row represents $1,000. Only the first passes. Consistently
+adjusted returns can be comparable even when a price screen changes
+the decision.
+
+In ledgr, represent splits through adjusted prices and share units.
+Historical positions and fills use those units too. A whole adjusted
+share can differ from a whole share traded at the time. Reconsider
+per-share fees and lot sizes. Don't infer a reverse-split cash-in-lieu
+payment from a fractional quantity. The example CSV doesn't declare
+an adjustment basis. Declare `price_basis = "split_adjusted"` only
+when the supplied data support it.
+
+For the exact boundary see the [price and share contract](https://github.com/blechturm/ledgr/blob/HEAD/inst/design/contracts.md#contract-availability-units-and-universe)
+and the [as-traded proposal](https://github.com/blechturm/ledgr/blob/HEAD/inst/design/horizon.md#2026-10-20-data-raw-bars-with-point-in-time-adjustment).
+
+## When are bars enough?
+
+For a fixed set of instruments observed on every bar, this small
+panel is enough to try a rule. If membership changes, retain the
+session calendar and dated membership evidence. Supply status and
+lifetime facts for trading restrictions and explicit corporate-action
+records for distributions. Keep evidence of when each fact became
+known. See `?ledgr_facts` and `?ledgr_snapshot_from_df`.
+
+## Where next
+
+[Indicators](indicators.html) checks the first usable signal on these
+same dates. [Experiment Store](experiment-store.html) shows how to
+share a file after closing it.

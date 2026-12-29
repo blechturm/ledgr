@@ -1,0 +1,106 @@
+---
+title: "Compare Nearby Settings"
+format:
+  html:
+    toc: false
+    theme: cosmo
+    code-copy: true
+execute:
+  echo: true
+vignette: >
+  %\VignetteIndexEntry{Compare Nearby Settings}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+Does a moving-average rule still look attractive if you change the
+window by a day? Keep every setting in view, including those that
+didn't reach the top of the table.
+
+## Try three nearby windows
+
+Use **ledgr**, **dplyr** and **tidyr**. On the same two fictional
+instruments, try fast averages of four, five and six closes against
+a slow average of 20. The bundled crossover rule targets five shares
+when the fast average exceeds the slow one by more than the threshold
+(zero here). Otherwise it targets zero.
+
+```{r}
+#| label: grid
+#| message: false
+
+library(ledgr)
+library(dplyr)
+library(tidyr)
+
+bars <- ledgr_demo_bars |>
+  filter(
+    instrument_id %in% c("DEMO_01", "DEMO_02"),
+    between(ts_utc, ledgr_utc("2019-01-01"), ledgr_utc("2019-06-30"))
+  )
+snapshot <- ledgr_snapshot_from_df(bars, snapshot_id = "windows")
+study <- ledgr_experiment(
+  snapshot, ledgr_demo_sma_crossover_strategy(),
+  features = ledgr_feature_map(
+    fast = ledgr_ind_sma(ledgr_param("fast_n")),
+    slow = ledgr_ind_sma(ledgr_param("slow_n"))
+  ),
+  opening = ledgr_opening(10000), cost_model = ledgr_cost_zero()
+)
+grid <- ledgr_grid_cross(
+  features = ledgr_feature_grid(fast_n = c(4L, 5L, 6L), slow_n = 20L),
+  strategy = ledgr_strategy_grid(qty = 5, threshold = 0)
+)
+```
+
+## What did the ranking leave out?
+
+Show just the first row of a review ranked by Sharpe ratio. Compare
+the number displayed with the counts for the full sweep.
+
+```{r}
+#| label: review
+
+sw <- ledgr_sweep(study, grid, seed = 7L)
+review <- ledgr_sweep_review(sw, rank_by = desc(sharpe_ratio), n = 1)
+review
+```
+
+The four-day setting comes first. Three candidates finished.
+Asking for one preview row hasn't reduced the search to one trial.
+In another study check `review$issues` before interpreting a rank.
+An unsuccessful run and an unprofitable one tell different stories.
+
+## Read the neighbours
+
+Expand the two parameter records on the full result and arrange by
+window length. Keep `sw` for operations that need the original sweep.
+
+```{r}
+#| label: neighbours
+
+settings <- sw |>
+  as_tibble() |>
+  select(params, feature_params, status, sharpe_ratio, total_return) |>
+  unnest_wider(feature_params) |>
+  unnest_wider(params) |>
+  arrange(fast_n)
+settings
+close(snapshot)
+```
+
+The Sharpe ratio falls from about 0.94 to 0.55 and rises to 0.85.
+The middle setting did worse than both neighbours. Four days is at
+the edge of the range we tried. The table gives no evidence about
+three days. A missing setting shouldn't be assigned a score of zero.
+
+All three scores use the same short development period and zero
+fees. Display order alone can't establish statistical eligibility.
+Record the settings tried and the criterion before using the results
+to choose what to investigate next.
+
+## Where next
+
+[What a Comparison Establishes](research-workflow.html) separates
+the choice from the evidence behind it. To inspect an evaluation on
+later dates, see [Walk-forward](walk-forward.html).

@@ -1,0 +1,218 @@
+---
+title: "Why a Target Can Differ from a Fill"
+format:
+  html:
+    toc: false
+    theme: cosmo
+    code-copy: true
+execute:
+  echo: true
+vignette: >
+  %\VignetteIndexEntry{Why a Target Can Differ from a Fill}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+Your strategy plans to sell one holding to pay for another.
+The portfolio is worth $121 and the new purchase costs $108.
+Why might you still own the old holding tomorrow?
+
+The answer depends on what could trade at the next open. First,
+consider what it means to ask for a holding twice.
+
+## When ten shares means no purchase
+
+Run this one-instrument example in a fresh session with **ledgr**
+and **dplyr**. Request ten shares at two consecutive closes, then
+return to zero.
+
+```{r}
+#| label: holdings
+#| code-fold: true
+#| code-summary: "Run the two decisions and inspect the fills"
+#| message: false
+
+library(ledgr)
+library(dplyr)
+
+bars <- ledgr_demo_bars |>
+  filter(
+    instrument_id == "DEMO_01",
+    between(ts_utc, ledgr_utc("2019-01-07"), ledgr_utc("2019-01-15"))
+  )
+
+hold_then_flat <- function(ctx, params) {
+  targets <- ctx$flat()
+  ts <- ledgr_utc(ctx$ts_utc)
+  if (ts >= ledgr_utc("2019-01-08") && ts < ledgr_utc("2019-01-10")) {
+    targets["DEMO_01"] <- 10
+  }
+  targets
+}
+
+snapshot <- ledgr_snapshot_from_df(
+  bars,
+  snapshot_id = "execution-semantics"
+)
+
+exp <- ledgr_experiment(
+  snapshot,
+  hold_then_flat,
+  opening = ledgr_opening(cash = 10000),
+  cost_model = ledgr_cost_zero()
+)
+
+bt <- ledgr_run(
+  exp,
+  run_id = "how_targets_holdings",
+  params = list()
+)
+
+ledgr_results(bt, what = "fills") |>
+  select(ts_utc, side, qty, price)
+```
+
+The request on 8 January buys ten at the 9 January open. The next
+request for ten needs no trade. The request for zero on 10 January
+sells on the 11th. An opening fill creates a position. The sale
+closes the trade.
+
+```{r}
+#| label: unchanged
+
+ledgr_run_explain(bt, "DEMO_01", ledgr_utc("2019-01-09"))
+close(bt)
+close(snapshot)
+```
+
+An unchanged target can have no attempt time. A different target
+on the final bar also has no next opening price. Check the reason
+before treating an absent fill as a refusal. Today's close can't
+inform an order filled at this morning's open.
+
+## A sale that has to go through first
+
+Start with ten shares of AAA worth $12 each and $1 in cash. At
+Monday's close, ask for 90% in BBB and nothing in AAA. Both marks
+are $12. There's a session on Tuesday but no bar for AAA that day.
+The example allows stale valuation and charges no fees.
+
+```{r}
+#| label: rotation
+#| code-fold: true
+#| code-summary: "Create the four sessions with a missing AAA bar"
+
+days <- as.Date("2025-01-06") + 0:3
+sessions <- ledgr_facts_sessions(
+  data.frame(session_date = days, status = "open",
+             session_open = "14:30:00", session_close = "21:00:00"),
+  venue_id = "XTST", knowledge = "assume_effective"
+)
+bars <- function(id, dates) {
+  data.frame(
+    ts_utc = as.POSIXct(paste(dates, "21:00:00"), tz = "UTC"),
+    instrument_id = id, open = 12, high = 12, low = 12, close = 12,
+    volume = 1000
+  )
+}
+snapshot <- ledgr_snapshot_from_df(
+  rbind(bars("AAA", days[-2]), bars("BBB", days)),
+  snapshot_id = "rotation", facts = ledgr_facts(sessions),
+  price_basis = "split_adjusted"
+)
+
+rotate <- function(ctx, params) {
+  if (as.Date(ctx$ts_utc) != params$day) return(ctx$hold())
+  ledgr_target_rebalance(ctx, weights = params$weights, index_leavers = "sell")
+}
+
+study <- ledgr_experiment(
+  snapshot, rotate,
+  opening = ledgr_opening(1, positions = c(AAA = 10), cost_basis = c(AAA = 12)),
+  cost_model = ledgr_cost_zero(), valuation_policy = ledgr_valuation_stale()
+)
+weights <- c(AAA = 0, BBB = 0.9)
+bt <- ledgr_run(study, list(day = days[1], weights = weights), run_id = "switch")
+```
+
+The sizing rule uses Monday's marks. A $108.90 budget buys nine whole
+shares at $12 with $0.90 of that budget left over. A risk limit could
+reduce a target further. Check the recorded quantities before blaming
+execution.
+
+```{r}
+#| label: two-legs
+
+decision <- ledgr_utc("2025-01-06 21:00:00")
+sale <- ledgr_run_explain(bt, "AAA", decision)
+buy <- ledgr_run_explain(bt, "BBB", decision)
+legs <- bind_rows(sale, buy)
+legs |>
+  select(instrument_id, target_before_risk, target_after_risk,
+         execution_reason, resulting_position) |>
+  as_tibble()
+```
+
+The targets survived the risk checks. The sale couldn't execute
+because the bar was missing. A carried valuation lets you value the
+position but supplies no opening trade. Without the sale, the $1 in
+cash couldn't buy nine shares. A later bar doesn't revive that order.
+This strategy holds whatever it has after Monday's decision.
+
+## Compare the intended and actual portfolios
+
+Use the same prices for both. The weights and constant $12 marks
+come from the example. The quantities and final cash come from the
+record. The percentages below are our calculations.
+
+```{r}
+#| label: weights-at-decision
+
+balance <- ledgr_results(bt, "reconciliation") |>
+  filter(ts_utc == decision)
+equity <- balance$cash_before + sum(legs$quantity * 12)
+legs |>
+  as_tibble() |>
+  transmute(
+    instrument_id,
+    input_pct = 100 * weights[instrument_id],
+    target_shares = target_before_risk,
+    sized_pct = 100 * target_shares * 12 / equity,
+    held_pct = 100 * resulting_position * 12 / equity
+  )
+balance |> select(cash_before, recorded_final_cash)
+```
+
+The nine-share target would have put about 89.3% in BBB. Instead,
+about 99.2% stayed in AAA and cash remained $1. Even with both bars
+present, a higher opening price or a fee can change affordability.
+
+## Can a completed run contain a refusal?
+
+Check the requested window and cash count. Then close the run and
+read the attempts again from its stored ID.
+
+```{r}
+#| label: check-again
+
+completion <- summary(bt, what = "completion")
+completion
+close(bt)
+saved <- ledgr_run_open(snapshot, "switch")
+attempts <- ledgr_results(saved, "diagnostics") |>
+  filter(stage == "execution", decision_ts_utc == decision)
+attempts |> select(instrument_id, execution_ts_utc, outcome, reason_code)
+close(saved)
+close(snapshot)
+```
+
+The run reached its end. Only BBB counts as a cash refusal. The
+missing bar explains the failed sale, and the missing proceeds
+explain why the purchase failed. Neither result establishes what
+a real broker would have done with that order.
+
+## Where next
+
+[Reading a Run](metrics-and-accounting.html) finds a refusal from
+the instrument alone. For the sizing choices, see
+[Portfolio Targets](strategy-authoring-tools.html).

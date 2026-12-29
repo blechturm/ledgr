@@ -1,0 +1,164 @@
+---
+title: "Indicators"
+format:
+  html:
+    toc: false
+    theme: cosmo
+    code-copy: true
+execute:
+  echo: true
+vignette: >
+  %\VignetteIndexEntry{Indicators}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+The first 19 closes are in the file. Why hasn't your moving-average
+rule bought anything yet? Check the signal on either side of the
+twentieth close. Then check which definition a saved run actually used.
+
+## Give the average a name
+
+Start with **ledgr**, **dplyr** and **TTR** installed. Use TTR's
+simple moving average of the last 20 closes. Give it a short name,
+`trend`, for use inside the strategy.
+
+```{r}
+#| label: declare
+#| message: false
+
+library(ledgr)
+library(dplyr)
+
+instruments <- c("DEMO_01", "DEMO_02")
+bars <- ledgr_demo_bars |>
+  filter(instrument_id %in% instruments, ts_utc < ledgr_utc("2018-04-01"))
+snapshot <- ledgr_snapshot_from_df(bars, snapshot_id = "quarter")
+
+features <- ledgr_feature_map(
+  trend = ledgr_ind_ttr("SMA", input = "close", n = 20)
+)
+ledgr_feature_id(features)
+```
+
+The name on the left is your alias. The value, `ttr_sma_20`, identifies
+the resolved feature. Use `ledgr_ind_sma(20)` in place of the TTR
+declaration for ledgr's native moving average. Record which you used
+even if the numbers look alike.
+
+## Inspect two closes
+
+Each call below builds a fresh inspection context at one cutoff.
+Check the entire vector for readiness because this rule waits for
+all the instruments.
+
+```{r}
+#| label: readiness
+
+check_day <- function(day) {
+  pulse <- ledgr_pulse_snapshot(
+    snapshot, instruments, ledgr_utc(day), features = features
+  )
+  on.exit(close(pulse))
+  tibble(
+    instrument = names(pulse$close),
+    close = pulse$close,
+    average = pulse$trend,
+    ready = ledgr_passed_warmup(pulse$trend)
+  )
+}
+before <- check_day("2018-01-25")
+before
+after <- check_day("2018-01-26")
+after
+```
+
+On 25 January both averages are missing. On 26 January both are ready,
+but only `DEMO_02` closes above its average. Check one value directly
+from the data, stopping at the same close.
+
+```{r}
+#| label: verify-average
+
+bars |>
+  filter(instrument_id == "DEMO_02", ts_utc <= ledgr_utc("2018-01-26")) |>
+  arrange(ts_utc) |>
+  slice_tail(n = 20) |>
+  summarise(average = mean(close))
+```
+
+You should get about 62.32. A different indicator may require more
+history before its values settle. Check `?ledgr_feature_contracts`.
+For a session calendar with gaps, inspect the experiment's actual
+history with `ledgr_pulse_snapshot(study, ts_utc = ...)` and
+`ledgr_history_frame()` on a declared-session experiment. The
+snapshot-and-instruments form above has no experiment-bound history.
+
+## Follow the ready signal into a run
+
+Wait in cash until both averages are ready. Target ten shares above
+the average and zero otherwise. A zero also requests an exit if you
+already hold the instrument.
+
+```{r}
+#| label: start-feature-run
+
+rule <- function(ctx, params) {
+  trend <- ctx$trend
+  if (!ledgr_passed_warmup(trend)) return(ctx$flat())
+  ctx |>
+    ledgr_selection(where = ctx$close > trend, missing = "exclude") |>
+    ledgr_target_quantity(ctx, params$qty)
+}
+
+study <- ledgr_experiment(
+  snapshot, rule, features = features,
+  opening = ledgr_opening(cash = 10000), cost_model = ledgr_cost_zero()
+)
+bt <- ledgr_run(study, list(qty = 10), run_id = "using_ttr")
+ledgr_run_explain(bt, "DEMO_02", ledgr_utc("2018-01-26"))
+```
+
+The request on 26 January led to a purchase on the 29th. The
+inspection above calculated a signal. This row records what happened.
+
+## Check the saved definition
+
+A colleague may have changed the configuration since the run.
+Read the preparation evidence attached to `using_ttr`.
+
+```{r}
+#| label: stored-feature
+
+record <- ledgr_run_preparation(snapshot, "using_ttr")
+record |>
+  select(feature_id, kind, requires_bars, provider_version, provider_attested)
+record$params
+packageVersion("TTR")
+close(bt)
+close(snapshot)
+```
+
+Look for `ttr_sma_20`, a verified adapter requiring 20 bars.
+The recorded parameters identify the input, window and TTR version.
+Attestation links the definition to the registering session's provider
+record. A version entered by an author on a custom definition alone
+doesn't establish that link.
+
+The installed version today may differ. Reading stored evidence needs
+no fresh calculation. A fresh preparation checks a verified adapter's
+resolved version against the installation. On a mismatch, restore the
+matching environment to reproduce the study or resolve a new definition
+and treat that as a change.
+
+A definition shows what was prepared. It can't establish which values
+the strategy consulted. An empty table can establish that there were no
+definitions. Unavailable evidence leaves that question open, and an
+integrity refusal means the records disagree. See `?ledgr_run_preparation`.
+
+## Where next
+
+Use [Strategy Basics](strategy-development.html) to change a rule.
+For selecting a particular output, see `?ledgr_ind_ttr_outputs` and
+[TTR Indicators](https://blechturm.github.io/ledgr/articles/ttr-indicators.html)
+on the website.

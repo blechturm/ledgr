@@ -22,7 +22,7 @@ successful purchase and reproduce the headline figures.
 
 ## Investigate the missing purchase
 
-Start in a fresh session with **ledgr**, **dplyr** and **knitr**
+Start in a fresh session with **ledgr**, **dplyr**, **ggplot2** and **knitr**
 installed. Run the setup below to recreate the [Quickstart](quickstart.html)
 backtest. The rule targets ten shares when the close exceeds the
 20-day moving average. It uses fictional prices and zero trading costs.
@@ -113,20 +113,16 @@ over the whole requested period.
 
 ### Which purchase failed?
 
-The first refusal concerns `DEMO_08`. We're interested in `DEMO_01`.
-A list of fills would omit the failed purchases, so look in the
-execution records.
+The first warning concerns `DEMO_08`. What happened to `DEMO_01`?
+Ask for that instrument's decisions without specifying a date. A
+refused purchase won't appear among the fills.
 
 ```{r}
 #| label: find-refusals
 
-trace_rows <- ledgr_results(bt, "diagnostics") |> as_tibble()
-refusals <- trace_rows |>
-  filter(stage == "execution", reason_code == "insufficient_cash")
-
-refusals |>
-  filter(instrument_id == "DEMO_01") |>
-  select(decision_ts_utc, execution_ts_utc, outcome, reason_code)
+refusals <- ledgr_run_explain(bt, "DEMO_01") |>
+  filter(execution_reason == "insufficient_cash")
+refusals
 ```
 
 There are two attempts on consecutive days. Take the first one.
@@ -136,16 +132,14 @@ attempt came from a fresh decision.
 
 ### Did the target change?
 
-Ask about **14 December**, the decision date. Compare the shares
-already held with the target before and after risk checks.
+Keep the earliest refusal and compare the shares already held with
+the targets before and after risk checks.
 
 ```{r}
 #| label: trace-request
 
-miss <- ledgr_run_explain(bt, "DEMO_01", ledgr_utc("2021-12-14"))
-miss
+miss <- refusals |> slice_min(ts_utc, n = 1, with_ties = FALSE)
 miss |>
-  as_tibble() |>
   select(quantity, target_before_risk, target_after_risk, resulting_position)
 ```
 
@@ -156,21 +150,22 @@ stayed at zero because the purchase failed.
 
 ### Where was the money?
 
-Look at all attempts from the same decision. A sale could have freed
+Use diagnostics to see attempts across instruments at the same decision. A sale could have freed
 up cash. Join each attempt to its portfolio balance by run ID and
 **decision time**. The reconciliation table uses `ts_utc` for that time.
 
 ```{r}
 #| label: price-and-cash
 
-cash <- ledgr_results(bt, "reconciliation") |> as_tibble()
+trace_rows <- ledgr_results(bt, "diagnostics")
+cash <- ledgr_results(bt, "reconciliation")
 attempts <- trace_rows |>
   filter(stage == "execution", decision_ts_utc == miss$ts_utc) |>
   left_join(cash, by = c("run_id", "decision_ts_utc" = "ts_utc"))
 
 attempts |>
   select(instrument_id, outcome, price, cash_before, recorded_final_cash) |>
-  as.data.frame()
+  knitr::kable(digits = 2)
 ```
 
 Both attempts were purchases. Neither filled. Each row shows the
@@ -183,7 +178,7 @@ close. Calculate the cost using the full opening price before rounding.
 ```{r}
 #| label: funding
 
-curve <- ledgr_results(bt, "equity") |> as_tibble()
+curve <- ledgr_results(bt, "equity")
 account <- curve |>
   filter(run_id == miss$run_id, ts_utc == miss$ts_utc)
 purchase <- attempts |> filter(instrument_id == miss$instrument_id)
@@ -201,43 +196,53 @@ tibble(
   knitr::kable(digits = 2, format.args = list(big.mark = ",", nsmall = 2))
 ```
 
-**The account was $352.31 short.** At the close, $16,978.65 of its
-$17,733.21 was invested. Only $754.56 was available to spend at the
-next open. The ten shares would have cost $1,106.86. Subtracting the
-displayed amounts gives a cent less because both have been rounded.
+**The account was $352.31 short.** Only $754.56 was available at
+the open and no sale freed up more cash. Subtracting the displayed
+amounts gives a cent less because both have been rounded.
+
+Why did the account look so well funded? Look at the previous
+close, before the next day's opening price was known.
 
 ```{r}
 #| label: cash-share
-#| fig-show: hold
-#| fig-width: 5
-#| fig-height: 0.85
-#| fig-alt: "At the 14 December close, 95.7% was invested and 4.3% was cash."
 #| code-fold: true
-#| code-summary: "Draw the bar in base R"
+#| code-summary: "Draw the bar with ggplot2"
+#| fig-width: 5
+#| fig-height: 0.95
+#| fig-cap: "Portfolio at the 14 December close. Only the cash portion was available for the next purchase."
+#| fig-alt: "Of $17,733.21 in equity, 95.7% was invested and 4.3% was cash."
 
-amounts <- c(account$positions_value, account$cash)
-shares <- 100 * amounts / account$equity
-old <- par(mar = c(0, 0.1, 0.1, 0.1), xaxs = "i", yaxs = "i")
-barplot(
-  matrix(shares, ncol = 1), horiz = TRUE, space = 0, axes = FALSE,
-  col = c("#245473", "#D98A32"), border = NA, ylim = c(0, 2.2)
+allocation <- tibble(
+  holding = c("Invested", "Cash"),
+  share = c(account$positions_value, account$cash) / account$equity
 )
-text(c(0, 100), 1.65, sprintf(c("Invested %.1f%%", "Cash %.1f%%"), shares),
-     pos = c(4, 2), offset = 0, font = 2, cex = 1.15,
-     col = "#193649")
-par(old)
-```
 
-The portfolio was worth enough to cover the purchase, but there
-was no sale to fund it. The recorded reason, `insufficient_cash`,
-agrees with the account balance.
+ggplot2::ggplot(allocation) +
+  ggplot2::geom_col(
+    ggplot2::aes(x = share, y = 0, fill = holding),
+    width = 0.6, orientation = "y"
+  ) +
+  ggplot2::geom_text(
+    ggplot2::aes(x = c(0, 1), y = 0.64, hjust = c(0, 1),
+        label = sprintf("%s %.1f%%", holding, share * 100)),
+    family = "serif", colour = "#252525", size = 5
+  ) +
+  ggplot2::scale_fill_manual(values = c(Invested = "#003366", Cash = "#bb431b")) +
+  ggplot2::scale_x_continuous(expand = ggplot2::expansion(0.03)) +
+  ggplot2::scale_y_continuous(limits = c(-0.4, 1)) +
+  ggplot2::theme_void() +
+  ggplot2::theme(
+    legend.position = "none",
+    plot.background = ggplot2::element_rect(fill = "#f8f8f8", colour = NA)
+  )
+```
 
 If that was your question, you can [close the run](#finish-here)
 and stop here.
 
 ## Check the accounts yourself
 
-A refusal leaves no fill. A purchase that went through gives you
+An unfunded purchase leaves no fill. A purchase that went through gives you
 two records to compare. The fill gives the terms of the trade and
 the ledger shows what changed in the account.
 
@@ -266,17 +271,17 @@ you have no recorded request to explain.
 ```{r}
 #| label: posted-effects
 
-fills <- ledgr_results(bt, "fills") |> as_tibble()
-ledger <- ledgr_results(bt, "ledger") |> as_tibble()
+fills <- ledgr_results(bt, "fills")
+ledger <- ledgr_results(bt, "ledger")
 
 fills |>
   filter(instrument_id == "DEMO_02", ts_utc == when) |>
   select(side, qty, price, fee, action) |>
-  as.data.frame()
+  knitr::kable(digits = 2)
 ledger |>
   filter(instrument_id == "DEMO_02", ts_utc == when) |>
   select(event_type, cash_delta, position_delta) |>
-  as.data.frame()
+  knitr::kable(digits = 2)
 ```
 
 Ten shares came in and about $655.25 went out. This opening fill adds
@@ -294,7 +299,7 @@ positions on each date.
 curve |>
   filter(ts_utc %in% c(miss$ts_utc, miss$execution_ts_utc)) |>
   select(ts_utc, cash, positions_value, equity) |>
-  as.data.frame()
+  knitr::kable(digits = 2)
 ```
 
 Cash stayed at $754.56. The investments fell in value, so equity
@@ -349,7 +354,7 @@ cash investigation.
 #| label: close-run
 
 close(bt)
-ledgr_snapshot_close(snapshot)
+close(snapshot)
 ```
 
 ## Where next

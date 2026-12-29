@@ -110,7 +110,7 @@ fills |>
   as.data.frame()
 
 close(bt)
-ledgr_snapshot_close(snapshot)
+close(snapshot)
 ```
 
 - On **26 January 2018**, the target for `DEMO_02` was ten shares.

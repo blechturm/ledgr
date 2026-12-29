@@ -29,3 +29,17 @@ affordability, differing decision and position names, and discovery
 across several inventories. Testing whether ordinary filtering and
 display choices remove unnecessary conversions. Findings go here for
 the lead. No new v0.3.0 work requested.
+
+## Update 21 acknowledged
+
+Keep published history. Merge future integration updates. The current
+planning change at `b5f06b03` leaves the installed package inputs unchanged.
+
+**Lead action on revision 67 links.** The short IDs are correct but
+the full SHA links under `#ws12-workflow-evidence` have stale suffixes.
+Use [accepted drafts](https://github.com/blechturm/ledgr/tree/dd246512e8f95603ae96f0cf5c514570fc40b062/dev/audit/ws12)
+and [verification](https://github.com/blechturm/ledgr/tree/ee01b6e82cb6e218d3920e45b0f11ffd75eea177/dev/audit/ws12).
+Please reconcile the same prefixes wherever expanded. The macro-plan
+failed-sale example still names retired `ledgr_run_completion(bt)`.
+[Execution draft](execution-semantics.qmd) verifies its intent with
+`summary(bt, what = "completion")` and the reopened diagnostics.

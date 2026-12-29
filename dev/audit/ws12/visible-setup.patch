@@ -1,0 +1,646 @@
+diff --git a/vignettes/causal-history.qmd b/vignettes/causal-history.qmd
+--- a/vignettes/causal-history.qmd
++++ b/vignettes/causal-history.qmd
+@@ -13,38 +13,31 @@
+   %\VignetteEncoding{UTF-8}
+ ---
+
+-```{r}
+-#| label: setup
+-#| include: false
++A strategy sees one pulse at a time, but most estimators need a window of
++past values: a covariance matrix, a trailing volatility, a momentum score.
++`ledgr_history_frame()` returns that window from inside the strategy, already
++aligned to the venue's sessions and cut off at the pulse. Every value in it
++was observed at or before the pulse, and every fact behind it was knowable
++then.
+
+-options(width = 90)
+-options(cli.unicode = FALSE)
+-pkg_root <- if (file.exists("DESCRIPTION")) {
+-  "."
+-} else if (file.exists("../DESCRIPTION")) {
+-  ".."
+-} else {
+-  NA_character_
+-}
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-default_output_hook <- knitr::knit_hooks$get("output")
+-knitr::knit_hooks$set(
+-  output = function(x, options) {
+-    x <- gsub(
+-      "Database:(\\s+)[^\\r\\n]+[.]duckdb",
+-      "Database:\\1<temporary DuckDB path>",
+-      x,
+-      perl = TRUE
+-    )
+-    x <- gsub("[ \t]+(?=\n)", "", x, perl = TRUE)
+-    default_output_hook(x, options)
+-  }
+-)
++This article starts from a snapshot that already exists, runs it once, and
++then reads history the way a strategy would: defaults first, then the
++explicit choices, then the evidence that explains each cell. It ends with one
++portfolio estimate that goes from history to targets without rebuilding any
++timestamp or instrument name by hand.
+
+-# A sealed point-in-time snapshot that an adapter or a colleague built
+-# earlier. The next article shows how such a snapshot is prepared.
++## Open A Snapshot And Run It
++
++Create a year of synthetic observations for eight instruments. Keep
++`pit` for the checks below.
++Use a temporary store for practice and a persistent path for a real
++study. The recipe closes the file before you open it for inspection.
++
++```{r}
++#| label: seal-inputs
++#| code-fold: true
++#| code-summary: "Create the sealed example snapshot"
++
+ ids <- sprintf("DEMO_%02d", 1:8)
+ pit <- ledgr::ledgr_sim_pit_inputs(ids, from = "2020-01-01", to = "2020-12-31", seed = 7L)
+ facts <- ledgr::ledgr_facts(
+@@ -56,38 +49,15 @@
+   ledgr::ledgr_facts_lifetime(pit$lifetime, knowledge = "evidenced"),
+   ledgr::ledgr_facts_equity_corporate_actions(pit$corporate_actions)
+ )
+-snapshot_path <- file.path(tempdir(), "causal-history-demo.duckdb")
+-if (file.exists(snapshot_path)) unlink(snapshot_path)
++snapshot_path <- ledgr::ledgr_temp_store()
+ built <- ledgr::ledgr_snapshot_from_df(
+   pit$bars, instruments_df = pit$instruments, facts = facts,
+   db_path = snapshot_path, snapshot_id = "history_demo",
+   price_basis = "split_adjusted"
+ )
+-ledgr::ledgr_snapshot_close(built)
++close(built)
+ ```
+
+-A strategy sees one pulse at a time, but most estimators need a window of
+-past values: a covariance matrix, a trailing volatility, a momentum score.
+-`ledgr_history_frame()` returns that window from inside the strategy, already
+-aligned to the venue's sessions and cut off at the pulse. Every value in it
+-was observed at or before the pulse, and every fact behind it was knowable
+-then.
+-
+-This article starts from a snapshot that already exists, runs it once, and
+-then reads history the way a strategy would: defaults first, then the
+-explicit choices, then the evidence that explains each cell. It ends with one
+-portfolio estimate that goes from history to targets without rebuilding any
+-timestamp or instrument name by hand.
+-
+-## Open A Snapshot And Run It
+-
+-Someone has already sealed a point-in-time snapshot of eight synthetic
+-instruments over 2020. In this article it was built in a setup step that is
+-not shown, from the inputs `ledgr_sim_pit_inputs()` returns (kept as `pit`),
+-and written to the DuckDB file whose path is `snapshot_path`. The next
+-article, on point-in-time inputs, shows that preparation step by step.
+-Opening the file, declaring an experiment and running it takes three calls.
+-
+ ```{r}
+ #| label: hello-world
+ #| message: false
+@@ -536,7 +506,7 @@
+ )
+ late_snapshot <- ledgr_snapshot_from_df(
+   late_bars, data.frame(instrument_id = c("AAA", "DDD")),
+-  db_path = file.path(tempdir(), "late-fact.duckdb"),
++  db_path = ledgr_temp_store(),
+   snapshot_id = "late_fact", facts = late_facts, price_basis = "split_adjusted"
+ )
+ late_exp <- ledgr_experiment(
+@@ -672,13 +642,12 @@
+
+ ```{r}
+ #| label: cleanup
+-#| include: false
+
+ invisible(lapply(list(ctx, early, gap_ctx, gap_ctx1, june), close))
+ close(bt)
+ close(estimated)
+ close(without_keep)
+ invisible(lapply(wf$test_runs, close))
+-ledgr_snapshot_close(late_snapshot)
+-ledgr_snapshot_close(snapshot)
++close(late_snapshot)
++close(snapshot)
+ ```
+diff --git a/vignettes/minimum-variance.qmd b/vignettes/minimum-variance.qmd
+--- a/vignettes/minimum-variance.qmd
++++ b/vignettes/minimum-variance.qmd
+@@ -13,39 +13,46 @@
+   %\VignetteEncoding{UTF-8}
+ ---
+
+-```{r}
+-#| label: setup
+-#| include: false
++A minimum-variance portfolio asks a precise question: among the portfolios
++you permit, which one has the lowest estimated variance? This article answers
++that question inside a complete ledgr strategy. You will read a causal return
++matrix, check that it contains a usable sample, estimate and solve the
++portfolio in ordinary R, and turn the solution into share targets.
+
+-options(width = 90)
+-options(cli.unicode = FALSE)
+-pkg_root <- if (file.exists("DESCRIPTION")) {
+-  "."
+-} else if (file.exists("../DESCRIPTION")) {
+-  ".."
+-} else {
+-  NA_character_
+-}
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-default_output_hook <- knitr::knit_hooks$get("output")
+-knitr::knit_hooks$set(
+-  output = function(x, options) {
+-    x <- gsub(
+-      "Database:(\\s+)[^\\r\\n]+[.]duckdb",
+-      "Database:\\1<temporary DuckDB path>",
+-      x,
+-      perl = TRUE
+-    )
+-    x <- gsub("[ \t]+(?=\n)", "", x, perl = TRUE)
+-    default_output_hook(x, options)
+-  }
+-)
++This is the global minimum-variance portfolio: it uses estimated covariance,
++not an expected-return forecast. That makes it a useful first optimization
++example because the statistical input, constraints and execution intent stay
++easy to see.
+
+-# This article starts from a sealed snapshot. Build its deterministic offline
+-# fixture here so every shown workflow chunk can execute without teaching data
+-# preparation a second time.
++The complete path is:
++
++```text
++causal returns -> ready sample -> covariance -> long-only weights -> targets
++```
++
++Ledgr then applies execution and cost policy, records fills and accounting
++events, and stores a reproducible result. The statistical estimate remains
++ordinary R code; ledgr owns the causal input and the economic record.
++
++The quadratic solver comes from `quadprog`; `dplyr` and `tidyr` keep the shown
++result tables compact. Install them before running the article yourself:
++
++```r
++install.packages(c("quadprog", "dplyr", "tidyr"))
++```
++
++## Start From A Sealed Snapshot
++
++Create a synthetic three-year panel with a deliberately redundant
++asset so you can see the effect of a binding constraint.
++Use a temporary store for practice and a persistent path for a real
++study. The recipe closes the file before you open it for inspection.
++
++```{r}
++#| label: seal-inputs
++#| code-fold: true
++#| code-summary: "Create the sealed example snapshot"
++
+ ids <- sprintf("DEMO_%02d", 1:8)
+ pit <- ledgr::ledgr_sim_pit_inputs(
+   ids,
+@@ -91,8 +98,7 @@
+   ),
+   ledgr::ledgr_facts_equity_corporate_actions(pit$corporate_actions)
+ )
+-snapshot_path <- file.path(tempdir(), "minimum-variance-demo.duckdb")
+-if (file.exists(snapshot_path)) unlink(snapshot_path)
++snapshot_path <- ledgr::ledgr_temp_store()
+ built <- ledgr::ledgr_snapshot_from_df(
+   pit$bars,
+   instruments_df = pit$instruments,
+@@ -101,45 +107,9 @@
+   snapshot_id = "minimum_variance_demo",
+   price_basis = "split_adjusted"
+ )
+-ledgr::ledgr_snapshot_close(built)
+-```
+-
+-A minimum-variance portfolio asks a precise question: among the portfolios
+-you permit, which one has the lowest estimated variance? This article answers
+-that question inside a complete ledgr strategy. You will read a causal return
+-matrix, check that it contains a usable sample, estimate and solve the
+-portfolio in ordinary R, and turn the solution into share targets.
+-
+-This is the global minimum-variance portfolio: it uses estimated covariance,
+-not an expected-return forecast. That makes it a useful first optimization
+-example because the statistical input, constraints and execution intent stay
+-easy to see.
+-
+-The complete path is:
+-
+-```text
+-causal returns -> ready sample -> covariance -> long-only weights -> targets
+-```
+-
+-Ledgr then applies execution and cost policy, records fills and accounting
+-events, and stores a reproducible result. The statistical estimate remains
+-ordinary R code; ledgr owns the causal input and the economic record.
+-
+-The quadratic solver comes from `quadprog`; `dplyr` and `tidyr` keep the shown
+-result tables compact. Install them before running the article yourself:
+-
+-```r
+-install.packages(c("quadprog", "dplyr", "tidyr"))
++close(built)
+ ```
+
+-## Start From A Sealed Snapshot
+-
+-This article starts where portfolio research normally starts: with a sealed
+-snapshot prepared by an adapter or a previous data step. Its hidden setup
+-builds a deterministic, offline snapshot of eight synthetic equities over
+-three years, including a venue calendar and point-in-time membership. Open it
+-like any other snapshot:
+-
+ ```{r}
+ #| label: open-snapshot
+ #| message: false
+@@ -542,9 +512,8 @@
+
+ ```{r}
+ #| label: cleanup
+-#| include: false
+
+ if (exists("bt")) close(bt)
+ if (exists("turnover_bt")) close(turnover_bt)
+-ledgr_snapshot_close(snapshot)
++close(snapshot)
+ ```
+diff --git a/vignettes/strategy-authoring-tools.qmd b/vignettes/strategy-authoring-tools.qmd
+--- a/vignettes/strategy-authoring-tools.qmd
++++ b/vignettes/strategy-authoring-tools.qmd
+@@ -13,41 +13,6 @@
+   %\VignetteEncoding{UTF-8}
+ ---
+
+-```{r}
+-#| label: setup
+-#| include: false
+-
+-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+-options(width = 90)
+-options(cli.unicode = FALSE)
+-# Local renders load ledgr from source; installed builds use the library call
+-# in the prerequisites chunk.
+-pkg_root <- if (file.exists("DESCRIPTION")) {
+-  "."
+-} else if (file.exists("../DESCRIPTION")) {
+-  ".."
+-} else {
+-  NA_character_
+-}
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-default_output_hook <- knitr::knit_hooks$get("output")
+-knitr::knit_hooks$set(
+-  output = function(x, options) {
+-    default_output_hook(gsub("[ \t]+(?=\n)", "", x, perl = TRUE), options)
+-  }
+-)
+-demo_data_path <- if (file.exists("data/ledgr_demo_bars.rda")) {
+-  "data/ledgr_demo_bars.rda"
+-} else {
+-  file.path("..", "data", "ledgr_demo_bars.rda")
+-}
+-if (!exists("ledgr_demo_bars") && file.exists(demo_data_path)) {
+-  load(demo_data_path)
+-}
+-```
+-
+ `vignette("strategy-development", package = "ledgr")` showed the contract: a
+ strategy is a function of `ctx` and `params` that returns the holdings you want
+ after the next fill. That is enough to run a first idea. It is not yet enough to
+@@ -699,7 +664,8 @@
+
+ ```{r}
+ #| label: common-calendar-boundaries
+-#| echo: false
++#| code-fold: true
++#| code-summary: "Check calendar boundaries"
+
+ calendar_probe <- function(ctx, params) {
+   list(targets = ctx$hold(), intent_reason = "calendar_probe")
+@@ -751,15 +717,14 @@
+
+ friday_decisions
+ close(friday_run)
+-ledgr_snapshot_close(calendar_snapshot)
++close(calendar_snapshot)
+ ```
+
+ ## Reuse a rule from your own script
+
+ Suppose you use the same return threshold in several strategies. Keep
+ the comparison in one small function. Pass it the return known at the
+-decision and the threshold you want to test. Save this definition in
+-`rules.R` in your project.
++decision and the threshold you want to test. In your own project you can save this definition in `rules.R`.
+
+ ```{r}
+ #| label: threshold-file
+@@ -767,17 +732,11 @@
+ above_cutoff <- function(x, cutoff) !is.na(x) & x > cutoff
+ ```
+
+-Set the path to your copy of the script.
+-
+-```{r}
+-#| label: rules-path
+-
+-rules_path <- "rules.R"
+-```
++For practice, write the function to a fresh temporary script. Remove the
++in-memory definition so the next step uses the file.
+
+ ```{r}
+ #| label: prepare-private-script
+-#| include: false
+
+ rules_path <- tempfile(fileext = ".R")
+ writeLines(c("above_cutoff <-", deparse(above_cutoff)), rules_path)
+@@ -806,9 +765,8 @@
+
+ ```{r}
+ #| label: leave-private-script
+-#| include: false
+
+-unlink(rules_path)
++stopifnot(file.remove(rules_path))
+ ```
+
+ Check one decision in the experiment you intend to run. This example
+@@ -1217,7 +1175,7 @@
+ close(holding_pulse)
+ close(keep_pulse)
+ close(book_pulse)
+-ledgr_snapshot_close(snapshot)
++close(snapshot)
+ ```
+
+ ## Where Next
+diff --git a/vignettes/selection-integrity.qmd b/vignettes/selection-integrity.qmd
+--- a/vignettes/selection-integrity.qmd
++++ b/vignettes/selection-integrity.qmd
+@@ -13,20 +13,6 @@
+   %\VignetteEncoding{UTF-8}
+ ---
+
+-```{r}
+-#| label: setup
+-#| include: false
+-
+-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+-options(width = 92)
+-options(cli.unicode = FALSE)
+-options(pillar.sigfig = 5)
+-pkg_root <- if (file.exists("DESCRIPTION")) "." else if (file.exists("../DESCRIPTION")) ".." else NA_character_
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-```
+-
+ You have run a family of strategy variants. Several look attractive. The hard
+ question is no longer which row has the largest Sharpe ratio; it is whether the
+ search, sample length, return path, and number of trials give you enough reason
+@@ -522,21 +508,19 @@
+ evidence with drawdown, minimum-trade, trade-distribution, profit-distribution,
+ run-stability, positive-trajectory, and strict-lattice stable-region criteria.
+
+-Assume you already have a retained sweep called `objective_sweep`. The executed
+-setup behind this example runs four named SMA candidates on the package's demo
++Create a retained sweep called `objective_sweep`. The example runs four named SMA candidates on the package's demo
+ bars with `ledgr_demo_sma_crossover_strategy()`, which holds `qty` shares of an
+ instrument while its fast moving average over `fast_n` bars is more than
+ `threshold` above its slow average over `slow_n` bars, and nothing otherwise.
+-The setup is hidden here because snapshot, experiment, grid, and sweep
+-construction are the preceding workflow, not part of declaring an eligibility
+-policy. Return retention is explicit because both DSR and
++Return retention is explicit because both DSR and
+ `positive_trajectory` consume the retained candidate paths. Read
+ `vignette("sweeps", package = "ledgr")` for the full construction, retention,
+ and reopening workflow.
+
+ ```{r}
+ #| label: objective-sweep
+-#| include: false
++#| code-fold: true
++#| code-summary: "Run the four named settings"
+ #| message: false
+
+ data("ledgr_demo_bars", package = "ledgr")
+@@ -548,7 +532,7 @@
+   )
+ objective_snapshot <- ledgr_snapshot_from_df(
+   objective_bars,
+-  db_path = tempfile(fileext = ".duckdb"),
++  db_path = ledgr_temp_store(),
+   snapshot_id = "selection_integrity_objective"
+ )
+ objective_features <- ledgr_feature_map(
+@@ -620,7 +604,8 @@
+
+ ```{r}
+ #| label: objective-filter-output
+-#| echo: false
++#| code-fold: true
++#| code-summary: "Inspect each eligibility test"
+
+ as_tibble(eligibility) |>
+   select(
+@@ -635,7 +620,7 @@
+   mutate(observed_value = signif(observed_value, 4)) |>
+   print(n = Inf, width = Inf)
+
+-ledgr_snapshot_close(objective_snapshot)
++close(objective_snapshot)
+ ```
+
+ The output has 16 rows because four candidates are evaluated against four
+diff --git a/vignettes/corporate-action-cash.qmd b/vignettes/corporate-action-cash.qmd
+--- a/vignettes/corporate-action-cash.qmd
++++ b/vignettes/corporate-action-cash.qmd
+@@ -13,20 +13,6 @@
+   %\VignetteEncoding{UTF-8}
+ ---
+
+-```{r}
+-#| label: setup
+-#| include: false
+-
+-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+-options(width = 90)
+-options(cli.unicode = FALSE)
+-pkg_root <- if (file.exists("DESCRIPTION")) "." else if (file.exists("../DESCRIPTION")) ".." else NA_character_
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-library(ledgr)
+-```
+-
+ Your strategy holds a stock that pays a dividend. Without corporate-action
+ evidence the run cannot credit that cash; with it, you choose how and when it
+ is credited. You need this article when distributions matter to your returns.
+@@ -56,6 +42,8 @@
+ ```{r}
+ #| label: dividend-data
+
++library(ledgr)
++
+ times <- as.POSIXct("2020-01-01 16:00:00", tz = "UTC") + 86400 * 0:3
+ bars <- data.frame(
+   instrument_id = "AAA",
+@@ -82,7 +70,7 @@
+   source = "vignette-example"
+ )
+
+-store <- tempfile(fileext = ".duckdb")
++store <- ledgr_temp_store()
+ snapshot <- ledgr_snapshot_from_df(
+   bars,
+   facts = ledgr_facts(ledgr_facts_equity_corporate_actions(terms)),
+@@ -204,9 +192,8 @@
+
+ ```{r}
+ #| label: cleanup
+-#| include: false
+
++close(strict_run)
+ close(research_run)
+-ledgr_snapshot_close(snapshot)
+-unlink(store)
++close(snapshot)
+ ```
+diff --git a/vignettes/corporate-action-adapter-authoring.qmd b/vignettes/corporate-action-adapter-authoring.qmd
+--- a/vignettes/corporate-action-adapter-authoring.qmd
++++ b/vignettes/corporate-action-adapter-authoring.qmd
+@@ -13,28 +13,6 @@
+   %\VignetteEncoding{UTF-8}
+ ---
+
+-```{r}
+-#| label: setup
+-#| include: false
+-
+-knitr::opts_chunk$set(collapse = TRUE, comment = "#>")
+-options(width = 90)
+-options(cli.unicode = FALSE)
+-pkg_root <- if (file.exists("DESCRIPTION")) "." else if (file.exists("../DESCRIPTION")) ".." else NA_character_
+-if (!is.na(pkg_root) && requireNamespace("pkgload", quietly = TRUE)) {
+-  pkgload::load_all(pkg_root, quiet = TRUE)
+-}
+-library(ledgr)
+-input_path <- knitr::current_input(dir = TRUE)
+-adapter_dir <- if (length(input_path) == 1L && nzchar(input_path)) {
+-  dirname(input_path)
+-} else {
+-  getwd()
+-}
+-adapter_path <- file.path(adapter_dir, "fictional-corporate-action-adapter.R")
+-source(adapter_path)
+-```
+-
+ You have corporate-action records from a data vendor and want ledgr to use
+ them. This article shows how to write the adapter that translates those
+ records into ledgr's canonical facts, and how to seal the result. It is for
+@@ -114,13 +92,63 @@
+
+ ## The Adapter
+
+-The setup chunk sources the same companion file shown below, so the displayed
+-function is the function the example executes. It validates the source shape,
+-maps the source vocabulary, normalizes cash units, and then hands the canonical
+-rows to ledgr's public fact constructor.
++Run the adapter below before constructing the facts. It validates
++the records and translates vendor units into the snapshot's units.
+
+-```r
+-{{< include fictional-corporate-action-adapter.R >}}
++```{r}
++#| label: define-adapter
++#| code-fold: true
++#| code-summary: "Define the fictional adapter"
++#| message: false
++
++library(ledgr)
++
++fictional_corporate_action_adapter <- function(records) {
++  required <- c(
++    "record_key", "effect_code", "subject_key", "rights_at",
++    "changes_at", "seen_at", "settles_at", "terms_ready",
++    "why_refused", "lineage_level", "source_build", "price_release",
++    "cash_units", "parent_unit_multiplier", "cash_checked", "destination_key",
++    "destination_checked", "share_units", "share_units_checked"
++  )
++  if (!is.data.frame(records) || !all(required %in% names(records))) {
++    stop("Fictional records do not match the adapter contract.", call. = FALSE)
++  }
++  subtype_map <- c(
++    PAYMENT = "ordinary_cash_dividend",
++    CHILD_GRANT = "spin_off"
++  )
++  subtype <- unname(subtype_map[as.character(records$effect_code)])
++  if (anyNA(subtype)) {
++    stop("Fictional records contain an unknown effect code.", call. = FALSE)
++  }
++
++  canonical <- data.frame(
++    fact_id = as.character(records$record_key),
++    subtype = subtype,
++    parent_instrument_id = as.character(records$subject_key),
++    entitlement_time = records$rights_at,
++    effective_time = records$changes_at,
++    knowledge_time = records$seen_at,
++    payment_time = records$settles_at,
++    complete = as.logical(records$terms_ready),
++    refusal_reason = as.character(records$why_refused),
++    provenance_tier = as.character(records$lineage_level),
++    upstream_build_id = as.character(records$source_build),
++    bar_vintage_id = as.character(records$price_release),
++    gross_cash_per_parent_unit = as.numeric(
++      records$cash_units * records$parent_unit_multiplier
++    ),
++    gross_cash_validated = as.logical(records$cash_checked),
++    recipient_instrument_id = as.character(records$destination_key),
++    recipient_identity_validated = as.logical(records$destination_checked),
++    recipient_quantity_per_parent_unit = as.numeric(records$share_units),
++    recipient_quantity_validated = as.logical(records$share_units_checked),
++    source = "fictional_adapter",
++    stringsAsFactors = FALSE
++  )
++  ledgr_facts_equity_corporate_actions(canonical)
++}
+ ```
+
+ ## A Fictional Source
+@@ -186,7 +214,7 @@
+     volume = 1000
+   )
+ }))
+-store <- tempfile(fileext = ".duckdb")
++store <- ledgr_temp_store()
+ snapshot <- ledgr_snapshot_from_df(
+   bars,
+   instruments_df = data.frame(instrument_id = c("AAA", "BBB")),
+@@ -245,8 +273,6 @@
+
+ ```{r}
+ #| label: cleanup
+-#| include: false
+
+-ledgr_snapshot_close(snapshot)
+-unlink(store)
++close(snapshot)
+ ```

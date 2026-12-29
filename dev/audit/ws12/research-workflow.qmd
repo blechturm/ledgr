@@ -1,0 +1,172 @@
+---
+title: "What a Comparison Establishes"
+format:
+  html:
+    toc: false
+    theme: cosmo
+    code-copy: true
+execute:
+  echo: true
+vignette: >
+  %\VignetteIndexEntry{What a Comparison Establishes}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+Two rules trade the same instruments over the same quarter. One
+finishes with more money. Does it do a better job?
+
+Suppose you added a threshold to cut down on unnecessary trading.
+The first number to compare is how often the rules trade. Ending
+wealth answers a different question.
+
+## Decide what would count as an improvement
+
+In [Strategy Basics](strategy-development.html), one rule targets
+ten shares above the 20-day average. The other requires a close more
+than 2% above it. Both sell when their condition fails. Before
+looking at the results, suppose the test is **fewer fills**.
+
+To reproduce the comparison, start in a fresh session with **ledgr**
+and **dplyr**. Both runs use the same two fictional instruments, dates,
+starting cash and zero costs.
+
+```{r}
+#| label: comparison-pair
+#| code-fold: true
+#| code-summary: "Run the two rules on the same sealed prices"
+#| message: false
+
+library(ledgr)
+library(dplyr)
+
+instruments <- c("DEMO_01", "DEMO_02")
+bars <- ledgr_demo_bars |>
+  filter(instrument_id %in% instruments, ts_utc < ledgr_utc("2018-04-01"))
+snapshot <- ledgr_snapshot_from_df(bars, snapshot_id = "quarter")
+
+above_trend <- function(ctx, params) {
+  trend <- ctx$sma_20
+  targets <- ctx$flat()
+  if (!ledgr_passed_warmup(trend)) return(targets)
+
+  above <- ctx$close > trend
+  targets[above] <- params$qty
+  targets
+}
+
+with_margin <- function(ctx, params) {
+  trend <- ctx$sma_20
+  targets <- ctx$flat()
+  if (!ledgr_passed_warmup(trend)) return(targets)
+
+  above <- ctx$close > 1.02 * trend
+  targets[above] <- params$qty
+  targets
+}
+
+study <- function(rule) {
+  ledgr_experiment(
+    snapshot, rule,
+    features = list(ledgr_ind_sma(20)),
+    opening = ledgr_opening(cash = 10000),
+    cost_model = ledgr_cost_zero()
+  )
+}
+
+settings <- list(qty = 10)
+first <- ledgr_run(study(above_trend), settings, run_id = "plain")
+second <- ledgr_run(study(with_margin), settings, run_id = "margin")
+snapshot |>
+  ledgr_run_label("plain", "Above average") |>
+  ledgr_run_label("margin", "More than 2% above")
+
+ids <- c("plain", "margin")
+scores <- ledgr_run_compare(snapshot, run_ids = ids)
+```
+
+Check which runs finished and how their trades were timed.
+
+```{r}
+#| label: scope
+
+ledgr_run_list(snapshot) |>
+  select(run_id, status, achieved_end_utc)
+scores |>
+  as_tibble() |>
+  select(run_id, execution_timing_convention, valuation_state)
+```
+
+Both reached 30 March under the same timing convention. In another
+study, a run that stopped early could be missing the very decline you
+wanted to measure. Check the run list before drawing conclusions from
+a table of completed runs. If a price was frozen or a terminal value
+assumed, investigate that valuation before treating the endpoint as
+a price you could have obtained.
+
+## A count can hide a change
+
+Keep the instrument in the calculation. Count actual fills, then
+compare those counts with the final account values.
+
+```{r}
+#| label: by-instrument
+
+fills <- bind_rows(
+  ledgr_results(first, "fills"),
+  ledgr_results(second, "fills")
+)
+fills |> count(run_id, instrument_id)
+fills |> count(run_id)
+scores |>
+  as_tibble() |>
+  transmute(run_id, gain = sprintf("%.2f", final_equity - 10000))
+```
+
+Both rules made 12 trades measured by fills. For `DEMO_01`, the count
+rose from three to nine. For `DEMO_02`, it fell from nine to three.
+The threshold changed the mix. It didn't reduce total activity.
+
+The original rule gained $14.32 and the stricter one lost $0.49.
+These are changes in marked account value, including any open
+positions. To investigate trading costs, you'd also want trade sizes,
+prices and a cost model. Two sets of 12 fills needn't cost the same.
+
+## What did we change?
+
+The higher threshold affects both entry and exit. A price slightly
+above the moving average keeps an existing position under the first
+rule and asks to sell it under the second. This comparison can't
+isolate the effect of delaying entry.
+
+A useful follow-up would keep the original exit and change only the
+entry. Write that down now, including the two versions already tried.
+
+```{r}
+#| label: finish-comparison
+
+close(first)
+close(second)
+close(snapshot)
+```
+
+## When a comparison becomes selection
+
+Suppose you try five more thresholds and report the most profitable.
+The chosen result now reflects seven attempts. Saving only the winner
+would conceal how much choice you had. Retain the settings, failed
+attempts, scoring rule and any changes you made after seeing results.
+
+Repeating the calculations can confirm the numbers. It can't make this
+quarter independent of the choices it influenced. Before looking at a
+later period, fix the rule for choosing a setting, the cost assumptions
+and the measure of success. Assess that procedure on the later data.
+If you revise the procedure in response, record that period as part of
+development too.
+
+## Where next
+
+Use [Experiment Store](experiment-store.html) to give a colleague the
+evidence behind a comparison. For the effect of searching many settings,
+see [Selection Integrity](https://blechturm.github.io/ledgr/articles/selection-integrity.html)
+on the website.
