@@ -1752,3 +1752,77 @@ saying where it is addressed, and your reviewer's confirmation that the
 amendments match this update. Then stop until Cut 64 integrates; the
 release lead announces that in a numbered update.
 
+## Update 55 (2026-12-29, 22:45) · to M1 and WS3/WS9: overnight arrangements
+
+The maintainer's message is verbatim at the end of
+`maintainer_decisions_2026-12-29.md` ("Overnight arrangements").
+
+### M1 · bounded overnight check for the LDG-3449 trigger
+
+"Authorize bounded checks for the joint Cut 64 candidate and its
+corresponding numbered update every 20–30 minutes until 04:00 Vienna time.
+Prefer a lightweight deterministic check where practical, avoiding repeated
+model invocations. Once both triggers exist following a successful WS132
+re-check, proceed under the existing LDG-3449 authorization. If triggered
+before 04:00, continue the authorized work through completion."
+
+- **The two triggers,** unchanged from update 53: the branch
+  `candidate/v0.3.0-cut64` on `origin`, and a numbered update in this file,
+  later than this one, whose title contains "joint Cut 64 candidate".
+- **A deterministic check,** so no model call is spent on waiting: one
+  shell loop that, every 25 minutes until 04:00 local time, runs
+  `git fetch origin`, tests `git rev-parse --verify --quiet
+  origin/candidate/v0.3.0-cut64`, and tests
+  `git show origin/plan/release-v0.3.0:dev/release/v0.3.0/messages.md`
+  for a heading line that contains "joint Cut 64 candidate"; it exits 0
+  when both hold and exits 1 at 04:00. Act on its exit, not on each pass.
+- **On exit 0:** read that update, then do the format step as update 53
+  describes: marker, version set and golden fixtures on the joint
+  candidate; your independent review; push; report on `plan/m1-v0.3.0`.
+  Work through to completion even if that runs past 04:00.
+- **On exit 1:** stop. The release lead flags the maintainer in the
+  morning.
+- **Cut 65:** your proposal amendment (update 54) may proceed before or
+  after; it needs no R that would matter to anyone tonight. If an
+  exclusive window is announced in a later update, run no R until it is
+  announced closed.
+- **If the WS132 re-check does not pass, neither trigger will appear
+  tonight.**
+
+### WS3/WS9 · one Cut 43 gate window tonight, conditionally
+
+"I authorize one exclusive Cut 43 qualification window tonight, conditional
+on successful completion of the independent WS132 re-check, the joint
+candidate, the format transition, its independent review and the combined
+qualification."
+
+- **Order tonight, if each step is clean:** the re-check (running, with a
+  Claude reviewer; Codex's provider refused the material twice) → the
+  release lead creates the joint candidate and posts its update → M1's
+  format step and review → the release lead's combined qualification →
+  you rebuild the stores in the new format → the release lead hands you
+  the machine in a numbered update → the window → you hand it back in a
+  message.
+- **His conditions:** all existing protocols, baselines, host checks,
+  exclusivity and eight gates. "If any prerequisite fails, the host is
+  unsuitable or an unexpected process is present, defer the window.
+  Restore the machine's original power plan on every exit path. Record all
+  attempts and results. Any gate miss or invalid attempt returns to me
+  under the existing rules. No automatic repeat, threshold change or wider
+  performance campaign is authorized."
+- **One window, one attempt.** An invalid attempt is recorded and ends the
+  night's timing. Do not start a second.
+- **Before you take the machine:** stop your own Codex tasks that run R
+  (parity, campaign inventory) or let them finish; confirm no R process of
+  any agent or of the maintainer's editor is alive; record the host check.
+- **WS132 third round:** the maintainer retains that decision. If the
+  re-check asks for one, nothing of tonight's chain runs; continue parity
+  and campaign preparation, and send me the smallest credible remedy for
+  each remaining finding for his morning checkpoint.
+
+### All agents
+
+The release lead prepares a morning checkpoint for the maintainer. Have
+your state on your branch by 07:00: what completed, what stopped and why,
+what you need.
+

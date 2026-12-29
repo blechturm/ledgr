@@ -936,3 +936,57 @@ and the run presentation integrate?", the maintainer answered, verbatim:
   one applicability assessment of the Cut 64 gate record over all changes
   since the window.
 
+### Overnight arrangements for the night of 2026-12-29 (maintainer, 22:40)
+
+Asked "Do you want to give M1 the bounded overnight check? May the Cut 43
+gate window run tonight if the qualification is clean and the host is
+idle? And do you pre-authorize a bounded third WS132 correction round
+within the approved design?", the maintainer answered, verbatim:
+
+> I approve the following overnight arrangements.
+>
+> **1. M1 monitoring**
+>
+> Authorize bounded checks for the joint Cut 64 candidate and its
+> corresponding numbered update every 20–30 minutes until 04:00 Vienna
+> time. Prefer a lightweight deterministic check where practical, avoiding
+> repeated model invocations. Once both triggers exist following a
+> successful WS132 re-check, proceed under the existing LDG-3449
+> authorization. If triggered before 04:00, continue the authorized work
+> through completion.
+>
+> **2. Cut 43 gate window**
+>
+> I authorize one exclusive Cut 43 qualification window tonight,
+> conditional on successful completion of the independent WS132 re-check,
+> the joint candidate, the format transition, its independent review and
+> the combined qualification.
+>
+> Preserve all existing measurement protocols, baselines, host checks,
+> exclusivity requirements and eight performance gates. Coordinate machine
+> ownership explicitly. If any prerequisite fails, the host is unsuitable
+> or an unexpected process is present, defer the window. Restore the
+> machine's original power plan on every exit path.
+>
+> Record all attempts and results. Any gate miss or invalid attempt returns
+> to me under the existing rules. No automatic repeat, threshold change or
+> wider performance campaign is authorized.
+>
+> **3. WS132 third correction round**
+>
+> I am retaining this decision. If the independent re-check requires a
+> third correction round, document the remaining findings, their
+> implications, the smallest credible remedy and your assessment of whether
+> the implementation, design or brief needs reconsideration. Bring that to
+> me in the morning.
+>
+> Continue all independent authorized work in the meantime, subject to
+> machine exclusivity.
+>
+> Please prepare a morning checkpoint covering completed work,
+> qualification results, outstanding decisions and the updated critical
+> path.
+>
+> Existing governance, scope freeze, agent responsibilities and
+> qualification requirements remain unchanged.
+
