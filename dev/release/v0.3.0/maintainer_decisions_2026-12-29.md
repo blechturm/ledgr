@@ -404,3 +404,34 @@ starting q5 beside q4 now?", the maintainer answered "yes".
   at `9011e79d` and the WS135 reason-combination correction at `1bb5565c`)
   runs beside q4, under the same isolation as the q4 trial. A standing
   change to the one-heavy-job rule still needs its own approval.
+
+### Parity scope for the pin outcomes and the private v0.2.2 worker (maintainer, 2026-12-29)
+
+Sources on `audit/ws3-ws9-v0.3.0`: `dev/audit/ws3_ws9/parity/pin_port_map.md`
+and `private_worker_port_map.md`. Asked "Do you approve porting 164 pin
+workloads with the 64 internal ones recorded as not ported, and the six
+private-worker defaults?", the maintainer answered "yes". This disposes
+what "reproduce" means under measurement obligation 1 for these two
+records.
+
+**Pin outcomes (235 recorded workloads).**
+- Five crossover workloads are ported already, with no value differing.
+- 164 more are ported through exported functions and copied fixtures.
+- 64 that drive engine internals (the `max_pulses` field, explicit fold
+  lists, other single internals, fold seats and the fold probe) and the 2
+  retired at the switch are recorded as not ported, with the reason per
+  class. The probe is not rebuilt.
+- Every difference is listed and attributed to its owning cut. Tables with
+  no public reader are listed as not compared.
+
+**Private v0.2.2 parity worker.** The six proposed defaults are accepted:
+1. a content check of every snapshot table against the reference replaces
+   snapshot-hash equality across versions;
+2. only the tables the v0.2.2 reference froze are compared: equity, fills,
+   ledger, sweep candidates, walk-forward folds and scores;
+3. a table whose public shape changed is compared on shared outcome columns
+   from a committed column list, ordered by an outcome key;
+4. numeric equality stays exact; a difference is listed and attributed,
+   never tolerated in advance;
+5. printed text and summary objects are not compared;
+6. a new commit gate names the v0.2.2 tag and the retained product.
