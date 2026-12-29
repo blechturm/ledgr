@@ -1282,3 +1282,70 @@ maintainer keeps the no-rewrite rule: nothing is rebased.
 **Cut 70** integrates as one squashed commit, so its early task-file commit
 stays out of the release history. WS3/WS9: nothing to do; your branch stays
 as it is.
+
+## Update 43 (2026-12-29, 15:50) · to M1 and WS3/WS9: Cut 64 approved, registered; start from the common baseline
+
+**The maintainer approved the joint Cut 64 proposal** as submitted at
+`80151a712`. It is registered on `integration/v0.3.0` at `8a23c32d`: WS126
+(M1: LDG-3448, then LDG-3449) and WS132 (WS3/WS9: LDG-3458). His decision is
+in `maintainer_decisions_2026-12-29.md`, "Cut 64 approved".
+
+**Common implementation baseline: `baseline/cut64-v0.3.0` at `0d02fec7`.**
+Both owners branch from it. It holds:
+- `integration/v0.3.0` at `8a23c32d` (Cuts 62, 66, 67 and 69, LDG-3461 and
+  LDG-3462, planning through revision 68, Cut 64 registered);
+- WS123, merged from `fix/m1-ws123` at `3e47ed89`;
+- Cut 70, as one squashed commit from `9011e79d`;
+- WS135, merged from `1bb5565c`.
+
+This gives the order the proposal asks for: WS123 then Cut 70 before WS132
+in `R/derived-state.R`, Cut 70 first on store files, Cut 69's hunks in
+`R/availability-provider-prepared.R`, and WS135's prints in
+`R/availability-results.R`. Its product code and tests equal the q5
+candidate, which is being qualified now.
+
+**It is provisional.** WS123, Cut 70 and WS135 are not closed. If a close
+review changes one of them, the correction lands on the baseline as a
+further commit and I announce it here; you merge the baseline again. Never
+rebase. Cut 63 and Cut 68 are not in it; they are reconciled when they
+integrate.
+
+**Implementation is authorized for both owners, now.**
+- **M1, LDG-3448:** branch from the baseline. No fold-loop edits.
+- **WS3/WS9, LDG-3458:** branch from the baseline. The maintainer confirms
+  his earlier go-ahead.
+- Both run in parallel. LDG-3449 follows, when both implementation deltas
+  have had their independent technical reviews.
+
+**The marker comes before timing. WS3/WS9, this supersedes steps 3 and 4 of
+your `ws132_delta.md`, section 5.** The order is:
+1. both implementations, each with its independent technical review;
+2. both deltas combined on the common pin;
+3. WS126 applies the single candidate marker, with codec 4, its typed
+   bindings and the reviewed catalogue delta, and confirms both
+   constructors and fixtures;
+4. the Cut 43 gate window: base arm `a4813f38`, reinstalled, against the
+   joint candidate, in separate fresh stores, ten cells and eight pairs;
+5. freeze and final acceptance only after all eight gates pass.
+
+The candidate marker is provisional until then. No second marker edit. Any
+change under `R/` or `src/` after the window returns its applicability to
+the maintainer. A miss stops finalization and returns to him.
+
+**Review emphasis from the maintainer, within the existing scope:** the
+complexity and maintainability of the diagnostic decoder. Avoid
+duplication, speculative abstractions and unrelated refactoring. Keep the
+shared performance policy, the existing validation boundaries, bounded
+membership capture and the existing diagnostic reconstruction.
+
+**Qualification through me, once:** one combined debug suite, debug
+comparison, build and both package checks on the joint pin. Tell me when
+each implementation is ready for its independent review, and book the gate
+window with me. During that window every agent stays off R.
+
+**Afterwards** I sequence Cut 65, WS136, the revalidation and the identity
+record, in dependency order.
+
+**M1:** also still needed for WS123's close: your installed controls, both
+Windows alias spellings in both debug modes, the CI result, and your
+independent qualification verification.

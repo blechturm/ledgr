@@ -435,3 +435,61 @@ records.
    never tolerated in advance;
 5. printed text and summary objects are not compared;
 6. a new commit gate names the v0.2.2 tag and the retained product.
+
+### Cut 64 approved; registration and implementation authorized (maintainer, 2026-12-29)
+
+The maintainer's words: "I approve the joint Cut 64 proposal as submitted at
+`80151a712` on `plan/m1-cut64`, including the reconciled WS132 proposal, the
+independent review briefs and responses, the applied corrections and the
+final focused verification. I accept the proposed grouping, ownership,
+implementation sequence and qualification requirements."
+
+**Registered** on `integration/v0.3.0` at `8a23c32d`: Cut 64 with WS126
+(M1: LDG-3448, then LDG-3449) and WS132 (WS3/WS9: LDG-3458).
+
+**Authorization.** Both owners may implement once the cut is registered and
+the release lead has named the common implementation baseline. LDG-3448 and
+LDG-3458 run in parallel; the coordinated transition under LDG-3449 follows.
+This confirms the earlier WS132 implementation authorization.
+
+**Format transition, confirmed as proposed.**
+- One common implementation baseline.
+- One verified predecessor and one combined candidate format marker,
+  applied by WS126 **before timing**. This supersedes the marker-after-window
+  order in WS132's earlier handoff.
+- The accepted membership digest representation and diagnostic codec
+  transition.
+- No intermediate consumer format, migration, compatibility reader,
+  retrospective masking or historical inference.
+- Existing component versions and identity semantics stay where the
+  proposal specifies and the implementation evidence confirms.
+- The candidate marker is provisional until qualification passes. No second
+  marker edit is authorized.
+
+**Qualification and acceptance, unchanged in full.** Separate independent
+implementation and close reviews for WS126 and WS132; installed positive
+and negative controls; corruption and removal witnesses; identity and
+recovery verification; the combined debug qualification, debug comparison
+and both package checks; all eight Cut 43 gates on the calibrated base
+`a4813f38`, the registered protocol, ten cells and eight pairs, under the
+exclusive conditions. A gate miss, material regression, unexplained
+identity movement, changed proof boundary or substantive design departure
+returns to the maintainer. No threshold or requirement is relaxed.
+
+**Implementation discipline.** Keep to the accepted design: the shared
+performance policy, existing validation boundaries, bounded membership
+capture and reuse of the existing diagnostic reconstruction. Review
+emphasis, without new tickets or gates: the complexity and maintainability
+of the diagnostic decoder; no unnecessary duplication, speculative
+abstraction or unrelated refactoring.
+
+**Not covered.** Final workstream acceptance, the format freeze,
+measurement execution and publication keep their own decisions.
+
+**Common implementation baseline** (release lead): branch
+`baseline/cut64-v0.3.0` at `0d02fec7`. It is `integration/v0.3.0` at
+`8a23c32d` plus WS123 (merged from `3e47ed89`), Cut 70 (one squashed commit
+from `9011e79d`) and WS135 (merged from `1bb5565c`). Its product code and
+tests equal the q5 candidate `ec547564`. It is provisional: WS123, Cut 70
+and WS135 are not yet closed. A correction to any of them lands on the
+baseline as a further commit, never as a rewrite.
