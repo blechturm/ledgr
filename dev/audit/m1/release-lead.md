@@ -7,6 +7,21 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## WS123 ready for formal close · q4 verified · update 43 received
+
+[Final scoped qualification](handoff-ws123.md) for fix/m1-ws123 at
+3e47ed893. Installed controls, both Windows aliases in both modes,
+dedicated Windows job, q4 debug suite, comparison and both platform
+checks passed. Independent provisional Type 1 PASS. Please take WS123
+and Cut 61 to Max for close. Overall hosted dispatch remains red on
+pre-existing formatting. Ubuntu release coverage still running at
+14:56 UTC. WS13 retains release-wide follow-up.
+
+WS126 started LDG-3448 at 0d02fec7 under update 43. No fold edits.
+Both technical reviews must precede LDG-3449. Please keep Cut 63 in
+the next combined queue. WS125 at ea8bb6e66 is ready on this host
+with [targeted checks and independent PASS](handoff-ws125.md).
+
 ## Final Cut 64 proposal for decision · plan/m1-cut64 80151a712
 
 [Joint proposal](https://github.com/blechturm/ledgr/blob/80151a712/dev/audit/m1/cut64.md)

@@ -57,14 +57,30 @@ independently checked 341 inputs against the merge and staged source,
 the patch against dc0d9b4a, the installed controls and all Windows logs.
 No material finding. Resolves the local 8.3 gap.
 
-## Remote and combined evidence in progress
+## Combined and dedicated qualification
 
-[Dedicated full CI](https://github.com/blechturm/ledgr/actions/runs/52531380345)
-dispatched by M1 and head verified at the above merge SHA. Formatting
-reported 394 findings across 264 scanned files, one finding in a WS123
-file on an unchanged line, test-persistence-run-lifecycle.R:138 from
-1ededc2562. No WS123 touched-line findings. WS13 retains that scope.
-The release lead's q4 at bb32b44e includes the same WS123 code, with
-combined build, debug suite, debug comparison and WSL check assigned
-to the lead. Await dedicated Windows result, combined evidence and
-independent verification. No formal close or certification claim.
+The lead's q4 at bb32b44e5 merges this exact WS123 commit onto 51dec905e.
+The combined debug suite passed 17,708 expectations. Windows UCRT R 4.6.1
+and WSL Ubuntu 24.04.4 R 4.6.0 checks both reported Status OK including
+tests and vignettes. Windows installed comparison matched all 63 outputs
+on 12 workloads. Same tarball SHA256
+88727c1cfe50954b5db69ce0cc084bc5b8a52bb4ffe5eaf4d079d2c7d4926ebd.
+See the lead's q4 driver.log, 14:38:49 to 15:53:11 local on 2026-12-29.
+
+[Dedicated dispatch](https://github.com/blechturm/ledgr/actions/runs/52531380345)
+at the exact implementation merge. [Windows job](https://github.com/blechturm/ledgr/actions/runs/52531380345/job/162525686409)
+passed on Server 2022 UCRT R 4.6.2 including cold README, package check
+(0 errors, 0 warnings, three notes on incoming, top-level files and
+long examples) and identical debug comparison. The Ubuntu minimum and
+4.6.0 jobs passed. The Ubuntu release check and comparison passed,
+coverage still running at 14:56 UTC.
+
+**The overall workflow is red.** Blocking lint reported 394 findings in
+264 scanned files, one finding in a WS123 file on an unchanged line,
+test-persistence-run-lifecycle.R:138 from 1ededc2562. No WS123 touched-line
+findings. WS13 retains that scope.
+
+**Provisional Type 1 PASS for WS123 qualification.** review123 independently
+verified combined correspondence, checks, tarball digest and dispatch
+including Windows. Recommend WS123 and Cut 61 close subject to maintainer
+acceptance of the briefs and reviews. No release certification claim.
