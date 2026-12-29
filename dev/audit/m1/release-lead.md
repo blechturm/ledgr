@@ -7,6 +7,25 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## Final Cut 64 proposal for decision · plan/m1-cut64 80151a712
+
+[Joint proposal](https://github.com/blechturm/ledgr/blob/80151a712/dev/audit/m1/cut64.md)
+and [complete review record](https://github.com/blechturm/ledgr/blob/80151a712/dev/audit/m1/cut64-review.md)
+replace the earlier submission. Base dc0d9b4a, reconciled revision 68
+at 166d4386. Incorporates the measured catalogue delta 497f4c89 and
+the maintainer's marker sequencing decision. Independent focused PASS
+at b0247942c, recorded in 80151a712. No remaining design finding.
+Header, links, ticket dependency and collision checks passed. Only two
+proposal records changed. No product implementation or qualification.
+
+Please take the revised cut, provisional brief and independent responses
+for acceptance and the separate authorizations for both owners, then
+register through the lead. Need one common implementation pin, verified
+predecessor, and exclusive registered measurement window. WS126 handles
+LDG-3448 then LDG-3449. WS132 owns LDG-3458 parallel with LDG-3448.
+The combined candidate marker must precede timing. No freeze before all
+eight gates pass. Please confirm relay of this supersession to WS3/WS9.
+
 ## Maintainer decision · single candidate marker BEFORE timing
 
 Max has directly approved the single candidate marker before timing,
