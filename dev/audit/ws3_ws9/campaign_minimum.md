@@ -123,7 +123,7 @@ my reading and the maintainer should say so.
 
 | # | Reduction | Saves, min | Evidence kept or reused | Lost | Reinstate when | Amend? | Deferred work goes to |
 | --- | --- | ---: | --- | --- | --- | --- | --- |
-| 1 | **A/A on three cells** (`sweeps_12x90_n100`, `grid_12x90_n100`, one shape) instead of eight. The A/A of the 100-book cell alone is 23 to 30 min | 39 to 46 | B is a record, not a gate; the manual describes the A/A as calibration for gates. The two sweep cells sit near one (0.94 in the bench), where noise decides the reading. The shapes (0.2 to 0.36) and the 100 books (1.35) are far from one. Each arm of B has eight fresh processes per cell, which give its spread. The Cut 43 window ran an A/A on the same harness and host on 2026-12-29: 0.988 to 1.000 | A direct noise figure for the 100-book cell and three shapes | A B ratio for a dropped cell lands between 0.90 and 1.10, or one arm's eight values spread by more than 5% | No. A subset is a second small protocol folder, because the checker needs a record to cover its matrix exactly. The draft is not registered yet | - |
+| 1 | **A/A on three cells** (`sweeps_12x90_n100`, `grid_12x90_n100`, one shape) instead of eight. The A/A of the 100-book cell alone is 23 to 30 min | 39 to 46 | B is a record, not a gate; the manual describes the A/A as calibration for gates. The two sweep cells sit near one (0.94 in the bench), where noise decides the reading. The shapes (0.2 to 0.36) and the 100 books (1.35) are far from one. Each arm of B has eight fresh processes per cell, which give its spread. The Cut 43 window ran an A/A on the same harness and host on 2026-12-29: 0.988 to 1.000 | A direct noise figure for the 100-book cell and three shapes | A B ratio for a dropped cell lands between 0.90 and 1.10, or one arm's eight values spread by more than 5% | No. The runner takes `--cells=` and the checker accepts the subset (section 10), so the A/A is the one protocol run on three of its cells | - |
 | 2 | **C: counts only.** Operation counts per book (S6, S7) need no window. The clocked early-late split (S4, S5) waits | 30 | The C3 probe: 18 appends per warm book against 2, 18 marker reads. The fixed cost of one append, measured earlier at 15 to 20 ms and remeasured with the counts. Together they would account for most of the 0.34 s per book | A clocked split by phase | Counts times per-call cost explain less than 70% of the gap B measures, or the maintainer wants a pre-release fix | Confirm that a count-based attribution meets obligation 6's "attribute" | Short-run cost work after release |
 | 3 | **D: the matched v0.2.2 grid cell** at 100 x 756 | 37 | B's `grid_12x90_n100` is a matched v0.2.2 sweep of 100 candidates on one worker. G1 gives the release's cost at 100 x 756 | The version ratio at the larger geometry | B's sweep or grid ratio is above 1.0 | Confirm that B's cell is obligation 4's "one matched v0.2.2 cell" | - |
 | 4 | **D: G1 at 1,000 candidates on four workers only**, five processes; 10 and 100 stay at 1, 2 and 4 workers | 53 | Per-candidate cost at one worker comes from the 100-candidate cell. Collection and retained output run in the parent whatever the worker count, and G1 clocks them apart | Direct one- and two-worker points at 1,000 | Collection or retained-output time per candidate at 1,000 is more than 1.2 times that at 100, or the four-worker speedup at 1,000 differs from the one at 100 by more than 15% | **Yes**: obligation 4 names all nine cells | - |
@@ -132,7 +132,7 @@ my reading and the maintainer should say so.
 | 7 | **E: 1,000 candidates on five years at four workers only**, once | 88 | Per-candidate cost and worker scaling come from 10 and 100; candidate-count scaling of the machinery comes from G1. One real 1,000-candidate run still shows that it completes, how long it takes and its peak | One- and two-worker points at 1,000 on real data | The run fails, or its time per candidate is more than 1.2 times the 100-candidate figure scaled to five years | **Yes**: obligation 4, and the 2026-12-29 disposition that bounded this cell | - |
 | 8 | **F: three cells** (WF1 rolling, the private 26-fold study, extraction and promotion at 100). Feature-cell counts (WF7) move out of the window; opening a large study (WF4) is deferred with G's readers | 15 | Every obligation behind F is investigative or conditional. Cuts 62 and 68 changed these paths, so the three cells are fresh | Anchored windows, carry against independent openings, extraction at 10 and 1,000 | A kept cell is more than 1.2 times the Cut 56 walk cell's cost per fold after scaling | No | Report as untimed; later study work |
 | 9 | **G: R1 only.** R2 comes from the Cut 43 gate window. R3 to R7 are deferred | 45 | The Cut 43 window times full diagnostics, one decision and one history, first and later, on real runs: that is R2. Cut 58's statement counts for R3 to R6 are class 1 and do not depend on the format. Obligation 19's decision, WS11b's dispositions, is made | Times for by-ID reads, promotion context, candidate grid, run list and fills on the retained build | A reader's statement count changes in Cut 64, 65 or 72, or a user-facing claim about read speed is wanted | No: R3 to R7 are investigative | Report as counts only |
-| 10 | **H: the four verified-open cells obligation 15 names** (W1 at default and at one thread, 800k facts, one tiny control), twelve pairs each, and V2. Create-and-seal (V3) is recorded during the store rebuild that Cut 64 forces anyway; mixed-store allocation (V5) is counts | 52 | Obligation 15 names exactly these cases. The other seven cells are Cut 57's breadth. Both Cut 57 calibrations missed the 5 ms noise precondition, so the tiny cells resolve little. Cut 70's per-open cost is measured in its own close | Confirmation that the seven other cells still pass with Cut 70's three statements per open | A rerun cell is worse than its Cut 57 figure by more than that cell's recorded noise, or Cut 70's per-open cost is above 2 ms | No. The subset is a new protocol folder, which the matrix already requires for the retained build | - |
+| 10 | **H: the four verified-open cells obligation 15 names** (W1 at default and at one thread, 800k facts, one tiny control), twelve pairs each, and V2. Create-and-seal (V3) is recorded during the store rebuild that Cut 64 forces anyway; mixed-store allocation (V5) is counts | 52 | Obligation 15 names exactly these cases. The other seven cells are Cut 57's breadth. Both Cut 57 calibrations missed the 5 ms noise precondition, so the tiny cells resolve little. Cut 70's per-open cost is measured in its own close | Confirmation that the seven other cells still pass with Cut 70's three statements per open | A rerun cell is worse than its Cut 57 figure by more than that cell's recorded noise, or Cut 70's per-open cost is above 2 ms | No. The retained build needs a new protocol folder in any case (the matrix says so: Cut 57's labels are not retried). It can keep all eleven cells and be run with `--cells=` on the four (section 10), so the full set stays one argument away | - |
 | 11 | **J: the shared-memory comparison (M6) leaves the release path** | about 50 | The referral itself (M2, the staged copy against the 10% line) stays in the H1 record. The comparison is "feasibility only" and by its own terms changes no dependency, default or support in v0.3.0 | Evidence for a later transport decision | The maintainer wants the transport decision before the release | **Yes**: obligation 25 | The sweep-architecture RFC |
 | 12 | **J: worker peaks (M3) read from E's runs**, with the sampler outside the timed cores; start-up and dispatch (M4) read from G1's phase clocks; payload bytes (M7) as counts. Only the reconstruction peak (M8) keeps its own run | about 40 | The same workloads at 1, 2 and 4 workers run in E anyway | Nothing, if the sampler does not disturb timing | The sampler is not accepted beside a timed run: then one 100-candidate pass at 1, 2 and 4 workers in a memory window, 60 min | Confirm the sampler beside timed runs | - |
 | 13 | **Eight workers** | 40, optional in the full campaign | Two and four workers | The eight-worker point | A statement about eight workers is wanted | No | Later |
@@ -258,7 +258,31 @@ driver script, the two protocol folders, rehearsals on the current build.
    night.
 
 Not checked for this assessment and stated as such: unit times for F, G and
-J, which the full campaign gives only as totals; whether the shared runner
-can select cells, which decides between a second protocol folder and a
-selection argument; the bench's cache state, which is the bench
-specialist's to verify.
+J, which the full campaign gives only as totals; the bench's cache state,
+which is the bench specialist's to verify.
+
+## 10. The shared runner can select cells
+
+Settled by reading the harness, at the coordinator's request; nothing was
+run. The four harness files are identical on `integration/v0.3.0`.
+
+- `dev/bench/timing/runner.R:17-18`: `--cells=<a,b,...>` "time only these
+  protocol cells (default all); recorded in session.csv, and the checker
+  reports the others as not measured".
+- `dev/bench/timing/protocol.R:95-97`, `timing_select_cells()`: the subset
+  keeps matrix order, and a cell outside it is "reported as not measured,
+  never as passing". An unknown cell name is refused.
+- `dev/bench/timing/check.R:112-122`: the checker reads the recorded subset
+  from the session and requires the saved plan to be that subset's plan,
+  slot for slot. `check.R:314-318`: a valid subset record prints
+  "A/A VALID" or "CHECK PASS" followed by "(cell subset; not measured: ...)".
+- `dev/bench/timing/demo/check_demo.R:250-255`: three demonstration cases,
+  a subset record that passes and names the other cell, a full record that
+  claims a subset and fails, and an unknown cell that fails.
+
+So neither reduction needs a second protocol folder. The reduced A/A is
+`ws3-integrated-1` run with `--cells=` on three cells under its own label,
+and the comparison is the same protocol run on all eight. The reduced
+verified-open set is the retained build's protocol run with `--cells=` on
+four cells; reinstating the other seven is the same command without the
+argument, under a new label.
