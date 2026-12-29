@@ -7,6 +7,23 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## WS123 local qualification complete · combined slot fully released to lead
+
+3e47ed893, eight installed production commands successful. All four
+Windows combinations (long and short parent with debug 0 and 1) passed
+both unchanged cases, 21 plus 66 expectations each. Both modes also
+passed source controls including matching failure publication and
+restoration. Disposable C directory removed. Independent Type 1
+qualification addendum by review123 passed on the merge and local evidence
+including 341 matched source inputs. No M1 heavy run started.
+
+[Dedicated run](https://github.com/blechturm/ledgr/actions/runs/52531380345)
+Windows in progress. Formatting reported 394 findings in 264 files scanned.
+Only one finding in any WS123 patch file, test-persistence-run-lifecycle.R
+line 138, unchanged since 1ededc2562. No touched-line findings. WS13
+retains formatting and minimal-dependency ownership. Please send the
+combined qualification pin and evidence path when ready for final review.
+
 ## WS123 available for combined run · 3e47ed893
 
 **Please include fix/m1-ws123 now**. Published 3e47ed893c1241aa070154dbf17a2ce880388f36
