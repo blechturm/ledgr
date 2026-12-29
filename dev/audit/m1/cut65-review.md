@@ -2,9 +2,10 @@
 
 Role: record
 Status: draft
-Authority: Provisional pending maintainer acceptance of the agent-drafted
-brief and responses together. [Revised proposal](cut65.md) at db8e669b8
-on 9a8a4017a. Registration belongs to the release lead.
+Authority: The [maintainer](https://github.com/blechturm/ledgr/blob/b6e5bc1cc/dev/release/v0.3.0/maintainer_decisions_cut65.md)
+accepted the coverage and grouping reviews including the focused recheck.
+The original review concerned db8e669b8 on 9a8a4017a. Registration belongs
+to the release lead after Cut 64 integration and reconciliation.
 
 ## Operative brief
 
@@ -49,3 +50,19 @@ The revision resolves the findings above. Read-only recheck. One
 correction round, no outstanding design issue. No implementation or
 qualification claim. The lead can submit the package with the proposed
 classed disclosure once Cut 64 integrates.
+
+## Update 54 · independent confirmation of the amendment
+
+The release lead's [additional check](https://github.com/blechturm/ledgr/blob/b6e5bc1cc/dev/release/v0.3.0/cut65_proposal_check.md)
+identified gaps in the earlier recheck. In particular, base subsetting
+can discard a one-sided match, and bounds and sequence alone miss a
+deleted final observation. The [amendment](cut65.md) at 63520d378
+addresses the corrections in its closing index.
+
+Same independent reviewer (review65), focused **PASS** on 63520d378
+against c9ee62fb. The reviewer confirmed the amendment and index match
+update 54 and the maintainer's decisions in full, including the four test
+dispositions, owner and endpoint checks, disclosure, integrated repeats
+and read-cost measurement. No remaining issue. Read-only confirmation,
+no R runs or edits. This confirms proposal scope only. Registration and
+implementation still require reconciliation after Cut 64 integrates.
