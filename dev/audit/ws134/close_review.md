@@ -212,3 +212,66 @@ and the branch head. The accepted direction supports the repairs below.
 Independent execution was limited to serial comparisons and mutations of
 saved records, a directory-path probe and read-only Git and CI inspection.
 The existing full-fixture and floor runs supplied the heavy evidence.
+
+## Focused re-check
+
+**Verdict — PASS** for the finding 3–5 patches in `dc6c93a4`. The
+LDG-3462 floor-runner acceptance result remains pending as recorded below.
+
+3. **Diagnostic evidence.** The bundle retains `build.log`, `run.log` and
+   `terminal_release.json`. All three original SHA-256 values match the
+   recorded manifest. The archived logs match the originals line for line
+   after home-directory redaction, and the archived JSON is byte-identical.
+   The README records the wrapper invocation with placeholders and
+   `LEDGR_INTERNAL_DEBUG=1`. Its comparison row distinguishes the eight
+   anticipated paths from the 17 requiring disposition. The diagnostic
+   build record, driver, environment, report and CSV are unchanged. The
+   statement in `implementation.md` that the evidence patch was omitted
+   is stale. [Diagnostic bundle](diagnostic/README.md)
+
+4. **Detector.** I reran the probe serially on the original `f305e6fc`
+   `terminal_release.json`. The scratch copy selected `b000a14f` explicitly
+   for the pre-patch helpers because HEAD now contains the fix. The rerun
+   exited 0 with `DETECTOR_PATCH_OK` and matched the archived log. The
+   real comparison retains all 25 rows with their exact paths and values,
+   with equal payload shapes. Reversing the two native identity objects
+   emits two parent rows with both ordered key lists. Changing the count
+   emits `integer: 14433` and `character: 14433` at the diagnostic path.
+   Both faults change the recursive shape. The T10 price mutation produces
+   only `/outputs/events/404` with an unchanged shape. The strict checker
+   refuses all three faults. Small additional probes confirmed distinct
+   array, object, null and absent values and a missing pin leaving
+   `build_provenance` entered. The parsed rollback statements write the
+   diagnostic count before refusing a nonzero count. The scaled smoke
+   log shows the diagnostic count and the three table counts at zero.
+   [Detector probe](evidence/close_review_detector.R) ·
+   [Detector log](evidence/close_review_detector.log) ·
+   [Scaled smoke log](evidence/smoke_migrated_fixture.log)
+
+5. **Floor runner.** The patch normalizes `--root` before any `setwd()` and
+   rejects a directory as `--tarball` before creating `--out`. In an
+   independent run of the directory-only probe, the pre-patch expression
+   failed on the second directory change and the patched expression resolved
+   both changes to the checkout (`FLOOR_ROOT_OK`). The patched runner
+   refused a directory tarball with exit 1 and left the output path absent.
+   The wiring probes suffice for these two changes. The step commands,
+   library isolation and exit aggregation are identical to the pre-patch
+   runner. A fresh full witness for this patch is unnecessary. T6 owns
+   frozen-manifest floor qualification.
+   [Root probe](evidence/close_review_floor_root.R) ·
+   [Root log](evidence/close_review_floor_root.log)
+
+   At 10:02 CET on 2026-12-29, the existing provisional witness at
+   `f305e6fc` had exited 0 for steps 0 and 1 and reached the tests in step 2.
+   Step 2 and the README cold-start step had no recorded exit status, and
+   `FLOOR_CHECKS_OK` was still pending. LDG-3462's end-to-end command-wiring
+   acceptance still requires the result of that witness.
+
+The `b000a14f..dc6c93a4` diff contains the close review, supporting audit
+material and the two release-tooling repairs with their documentation.
+Product files, `expected.json` (pin blob
+`f2563a8c7822d37390eaf62149a9eda002f3ed49`), `check_terminal()`, `verify.R`
+and the LDG-3463 ticket and deliverables are unchanged. The LDG-3463 note
+in the diagnostic README records the maintainer’s existing scope decision.
+Re-check runs were small and serial. The original fixture and floor check
+supplied the full-run evidence.
