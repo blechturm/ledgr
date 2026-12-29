@@ -109,14 +109,14 @@ miss
 ```
 
 On 14 December the strategy wanted ten shares. At the next open on
-15 December the account didn't have enough cash to buy them. The
-holding stayed at zero. The request expired. At the next decision
-the strategy sets a fresh target.
+15 December, none were bought (`no_fill`). The reason was
+`insufficient_cash`. The holding stayed at zero. The request expired
+and the strategy set a fresh target at the next decision.
 
 The explanation is also a table. Use `names(miss)` to find its fields
 and `tibble::as_tibble(miss)` to work with the row as an ordinary
-tibble. For example, `miss$execution_reason` gives the code
-`insufficient_cash` you can search for in other decisions.
+tibble. You can use `miss$execution_reason` to look for other
+decisions with the same reason.
 
 ## What does a successful purchase look like?
 
@@ -130,10 +130,10 @@ buy
 ```
 
 On Friday, 26 January the target was also ten. On Monday, 29 January
-the purchase went through and the holding reached ten.
+the purchase went through (`filled`) and the holding reached ten.
 
-What price did we pay? This attempt filled, so its time is the
-**execution time**. Use it with the instrument ID to find the fill.
+What price did we pay? Since the purchase filled, the attempt time
+is the **execution time**. Use it with the instrument ID to find the fill.
 
 ```{r}
 #| label: purchase

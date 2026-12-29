@@ -223,5 +223,7 @@ close(snapshot)
 ## Where next
 
 [Portfolio Targets](strategy-authoring-tools.html) starts with existing
-holdings and works out how many shares to request. For more on what
-the numbers mean, see [What a Comparison Establishes](research-workflow.html).
+holdings and works out how many shares to request. For the comparison
+columns, see `?ledgr_run_compare`. To investigate how the fills changed,
+read [What a Comparison Establishes](https://blechturm.github.io/ledgr/articles/research-workflow.html)
+on the website.

@@ -86,9 +86,10 @@ over the whole requested period.
 
 ### Which purchase failed?
 
-The first warning concerns `DEMO_08`. What happened to `DEMO_01`?
-Ask for that instrument's decisions without specifying a date. A
-refused purchase won't appear among the fills.
+The first cash refusal concerns `DEMO_08`. What happened to `DEMO_01`?
+A refused purchase won't appear among the fills. Ask for the
+instrument's decisions without specifying a date. Keep the ones
+whose primary reason was `insufficient_cash`.
 
 ```{r}
 #| label: find-refusals
@@ -98,10 +99,9 @@ refusals <- ledgr_run_explain(bt, "DEMO_01") |>
 refusals
 ```
 
-There are two attempts on consecutive days. Take the first one.
-The strategy decided on 14 December 2021, when it knew the closing
-price. The attempt came at the next open on 15 December. The second
-attempt came from a fresh decision.
+Both attempts ended in `no_fill`. The strategy made the first
+decision at the 14 December 2021 close. The attempt came at the
+15 December open. The next day's attempt came from a fresh decision.
 
 Which fields can you use to check the request? `names(refusals)`
 lists them all. `tibble::as_tibble(refusals)` gives you the same two
@@ -220,8 +220,8 @@ tibble(
 the open and no sale freed up more cash. Subtracting the displayed
 amounts gives a cent less because both have been rounded.
 
-If that was your question, you can [close the run](#finish-here)
-and stop here.
+If that answers your question, [close the run and its snapshot](#finish-here)
+now. To check the accounts below, keep both open.
 
 ## Check the accounts yourself
 
@@ -273,10 +273,13 @@ history[is.na(at), ] |> head(1)
 
 The purchase goes back to 26 January. The `!is.na(at)` guard keeps
 missing times out of the match. The second read shows an unchanged
-target with `no_action`. A changed target on the final bar can also
-lack an attempt time because there's no next open. Read the reason
-before interpreting a missing time. If there's no decision row,
-you have no recorded request to explain.
+target (`no_action`, reason `no_target_change`). On a final bar a
+changed target can also lack an attempt time because there's no next
+open. Look for `no_fill` with `final_pulse_no_execution`. If there's
+no decision row, you have no recorded request to explain.
+
+Now compare the 29 January fill with the cash and share movements
+posted to the ledger.
 
 ```{r}
 #| label: posted-effects
@@ -354,6 +357,15 @@ can help you spot rounding. For a portfolio-wide discrepancy, compare
 intended and actual gross exposure in the reconciliation row at the
 decision marks. Its `run_id` and `diagnostic_seq` identify the matching
 reconciliation marker in the trace. Each attempt has its own sequence.
+
+### Could there be more than one reason?
+
+Both refusals we found had only one reason. Check
+`refusals$execution_reasons` to see the full record for each.
+If a decision has several reasons, ledgr separates their codes with
+`|`. Filtering on the primary `execution_reason` alone can miss a
+code that occurs second. Keep the full combination when explaining
+why an attempt failed.
 
 ### Finish here
 

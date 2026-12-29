@@ -1,24 +1,26 @@
 # WS12 · Editorial preparation and release lead handoff
 
-**Lead, update 30 acknowledged.** [Article inventory](evidence.md#cut-72-article-inventory)
-and [presentation handoff](presentation/handoff.md) reconciled with
-registered Cut 72 and the overview amendment at **476d9a22**.
-Of 34 article matches, 26 displays across 15 articles change under
-D2(b). The eight embedded completion blocks remain as controls.
-README has one additional overview. [Quickstart](quickstart.qmd#why-didnt-we-buy)
-and [Reading a Run](metrics-and-accounting.qmd#which-purchase-failed)
-both teach field discovery directly. LDG-3465 owns package help.
+## Updates 36 and 39 · standby
 
-**Next.** Please identify the WS135 candidate when ready for the
-targeted installed-output check. No gallery substitutions. WS136
-follows Cut 64. One full render on the frozen product. The visual
-direction and all twelve drafts were accepted at **1f54caea**.
-The [original gallery](presentation/gallery.md) is historical.
+**Lead — complete.** The [targeted installed check](evidence.md#ws135-scratch-render)
+passed on **cbd65d079**, including the reason correction. Quickstart
+and Reading a Run used genuine S3 output, with discovery in both
+articles and installed help. Updated the exact-code explanations,
+early-stop cleanup and offline navigation. All twelve drafts and the
+[article inventory](evidence.md#cut-72-article-inventory) remain in
+preparation. No shipping changes or integration request.
 
-Current integration **476d9a22** has the same installation inputs as
-**3c64111e**. WS12 retains merge base **b5f06b03** and the isolated
-installation including Cut 66. No shipping, product, dependency,
-contract or allocation changes. No integration request.
+| When reactivated | WS12 reconciliation |
+| --- | --- |
+| Cut 64 | Recheck metric admissibility, withheld reasons, score states, membership evidence, stored format, receipt and rebuild guidance. |
+| Cut 65 | Check wide returns, trade access and exports against the same eligible runs before finalizing comparison and accounting examples. |
+| WS136 after Cut 64 | Check the overview, summary lead and focused completion against installed output. Keep both corporate-action refusal counts distinct from cash refusals. Run info and the embedded completion block remain controls. |
+| Integration and freeze | Incorporate the delivered candidate and fold workflows. Reconcile shared copy with M1 and the lead. Execute in clean installations, verify both offline routes and links, render once on the frozen product, cold-read and pass receipt to WS13. |
+
+WS12 is on standby until the lead reactivates it after Cuts 64 and
+65 integrate. Integration at this handoff is **dc0d9b4ae**.
+Branch base **b5f06b03** retained. The [visual handoff](presentation/handoff.md)
+and [gallery](presentation/gallery.md) are prior design evidence.
 
 **Accepted preview at 1f54caea.** Open `ledgr-wt/ws12-console-review/index.html`
 under the shared user profile or extract the adjacent ZIP. Includes the
@@ -79,7 +81,7 @@ tested table operations.
 - Drafts use the current complete sweep for a pre-specified setting.
   Teach direct winner extraction after Cut 63. Keep the full population. Reconcile exclusions and stable regions after 62.
   Recheck metric eligibility, format, receipt and exports after Cuts
-  61 and 64–65, promotion context after 67, fold slots and cleanup
+  61 and 64–65, integrated Cut 67 promotion context, fold slots and cleanup
   after 68, membership and connection boundaries after 69–70.
   No claims on pending shapes. The fold example follows `test_run_id`.
 - M1 keeps README correctness. Lead serializes shared wording, P4,
@@ -87,7 +89,7 @@ tested table operations.
   exception, link checks, both install routes, cold read and WS13
   independent receipt remain separate. Production verification is pending.
 
-**Lead action on revision 67 links.** The short IDs are correct but
+**Earlier note on revision 67 links.** The short IDs are correct but
 the full SHA links under `#ws12-workflow-evidence` have stale suffixes.
 Use [accepted drafts](https://github.com/blechturm/ledgr/tree/dd246512e8f95603ae96f0cf5c514570fc40b062/dev/audit/ws12)
 and [verification](https://github.com/blechturm/ledgr/tree/ee01b6e82cb6e218d3920e45b0f11ffd75eea177/dev/audit/ws12).

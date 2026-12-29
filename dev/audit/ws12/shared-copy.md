@@ -41,9 +41,9 @@ targets and unaffordable purchases before knitting.
 draft. Retain the link to Cash Distributions.
 
 > This account started entirely in cash. Compare that balance with
-> final equity. A purchase can leave an open
-> position, so the closed-trade count needn't match the number of
-> fills. The example assumes zero trading costs.
+> final equity. A purchase can leave an open position, so the
+> closed-trade count needn't match the number of fills. The example
+> assumes zero trading costs.
 >
 > These prices come without distribution records or a declaration of
 > how the prices were adjusted. Returns may omit dividends or count
@@ -54,9 +54,18 @@ draft. Retain the link to Cash Distributions.
 
 > Start with `?ledgr`. Use `vignette(package = "ledgr")` to list the
 > installed guides and `vignette("quickstart", package = "ledgr")` to
-> open the first one. To find the files without opening a browser, use
-> `system.file("doc", package = "ledgr")`. A build without guides still
-> includes function help and examples.
+> open the first one. In Rscript, `system.file("doc", package = "ledgr")`
+> gives the directory. To locate one guide without opening a browser,
+> supply its HTML filename. For example, use
+> `system.file("doc", "quickstart.html", package = "ledgr")`.
+> If this returns an empty string, the guide isn't installed. You can
+> still use `?ledgr_run_explain` and the examples in local help.
+
+For package help retain the named paths for Strategy Basics, Reading
+a Run and Experiment Store. Pair the vignette ID with the matching
+HTML filename. Link signal and pulse help to Strategy Basics and
+Indicators. Verify these paths against the certified archive before
+removing any current guide.
 
 Insert the certified archive name, acquisition link and tested install
 command when WS13 confirms the artifact. Preserve the existing

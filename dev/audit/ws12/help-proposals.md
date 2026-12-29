@@ -34,13 +34,18 @@ Keep the links to the existing vignette IDs.
   the instrument's history, omit the decision time when calling
   `ledgr_run_explain()`.”
 
-  LDG-3465 owns the help edit. Describe a complete decision, a
-  history, a selection and an empty result separately. A one-row
-  selection still prints the requested fields. Retain the eight-row history limit, full
-  outcome counts for longer histories, offline printing, selected
-  names and order and the missing-attempt example. Preserve the
-  distinction between `no_action` with `no_target_change` and a
-  final-pulse refusal even when both lack an attempt time.
+  LDG-3465 owns the help edit. The candidate already describes the
+  four forms and the offline route. For the accepted reason correction,
+  retain exact codes and add the following distinction.
+
+  “`execution_reason` gives the primary reason. `execution_reasons`
+  keeps the full combination, with codes separated by `|`. A history
+  shows the full combination on each row. When the history exceeds
+  eight rows, the counts cover the entire result. The tally includes
+  the stored combinations beside the outcomes. Plain fills and the
+  default `no_action` appear as counts alone. A missing attempt time
+  can mean an unchanged target or no opportunity to trade. Read the
+  outcome and reason together.”
 - **`?ledgr_results`**. “An execution row's `position_before` is a
   holding. A fill's `qty` is a traded amount. An attempted price alone
   doesn't establish a fill. `cash_before` on a reconciliation row is a

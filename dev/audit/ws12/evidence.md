@@ -106,16 +106,38 @@ and `tibble::as_tibble()` on the single row and both filtered rows,
 including after closure. Both retained all 23 fields. The new prose
 in both drafts uses those objects. No executable chunk changed.
 
-**Next evidence.** For WS135 use unmodified draft sources in scratch,
-beginning with Quickstart and Reading a Run. Check both discovery
-routes in rendered prose and the installed help. Print the snapshot
-and inspection pulse separately against the same examples. For WS136
-repeat on integrated Cut 64 semantics. Compare actual returns, period
-basis, withheld evidence, warnings, both corporate-action refusal counts
-when applicable and cash refusals against the records. Keep run info
-and the embedded completion section as controls. Never source the
-gallery renderer or any proposal hook in a candidate build. The full
-production render remains a single frozen pass.
+## WS135 scratch render
+
+**Passed on [cbd65d079](https://github.com/blechturm/ledgr/commit/cbd65d0799bb9fd9141dccbef1ee59350005e817).**
+Installed the archived product inputs listed above into a new private
+library. Ran only Quickstart and Reading a Run, serially with the
+toolchain below. Both Quarto processes confirmed the candidate
+namespace. The copied sources matched the drafts byte for byte.
+No gallery script, output substitution, site build or shipping render.
+The local files are in `E:/ledgr-tmp/ws12-cbd65d079/render/docs/articles/`.
+The earlier library mismatch was caught and that output discarded.
+
+- All 7 + 16 visible chunks matched their rendered expressions.
+  Four single records showed the positions and exact outcome codes
+  without a conversion prompt. Both pages and installed help retained
+  `names()` and `tibble::as_tibble()`. The selected headings kept their
+  exact names and order. The two-row history carried the route once.
+- The direct refusal matched the first filtered decision. Both
+  refusals recorded only `insufficient_cash`. Conversion retained all
+  23 fields after closure. The filled attempt led to ten shares at
+  $65.53 displayed. The unrounded cash calculation still gave $352.31.
+- At 48, 80 and 120 columns the saved 1,260-row history counted
+  1,110 `no_action`, 148 `filled` and two `no_fill` with
+  `insufficient_cash`. The default unchanged case contributes only to
+  the outcome tally. For a genuine combined reason use the lead's
+  [multi-reason capture](https://github.com/blechturm/ledgr/blob/cbd65d079/dev/audit/ws135/output/explanation-80.txt).
+  Snapshot dates printed in UTC. The pulse showed one feature without
+  internal terminology. The candidate uses `prices | Snapshot` and
+  labels the filled instant `Attempt (UTC)`. The tutorial connects that
+  instant to the actual fill.
+- Source review of the seven intended installed guides found all local
+  article links within that set and no changes to the executable chunks.
+  This does not certify the offline installation routes.
 
 ## Returned values and selected checks
 

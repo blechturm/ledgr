@@ -131,9 +131,9 @@ miss <- ledgr_run_explain(bt, "DEMO_01", ledgr_utc("2021-12-14"))
 miss
 ```
 
-The target was ten shares. At the 15 December open the attempt failed
-with `insufficient_cash`. The holding stayed at zero. The run itself
-finished with 16 cash refusals.
+The target was ten shares. The outcome at the 15 December open
+was `no_fill`. The recorded reason, `insufficient_cash`, explains
+why the holding stayed at zero. The run finished with 16 cash refusals.
 
 Check one successful purchase too. Use the attempt time in the
 explanation to find its fill.
@@ -258,9 +258,9 @@ For `ledgr_snapshot_source_unavailable`, ask for the original source.
 Matching the name alone won't restore the evidence.
 
 To repeat the study, ask for the recipe and package versions as well.
-See [Reproduce a Recorded Run](reproducibility.html) and
-`?ledgr_run_strategy`. Repairing a damaged equity curve is a separate
-operation that can write to the file. See `?ledgr_state_reconstruct`.
+See `?ledgr_run_strategy` for trusted recovery. Repairing a damaged
+equity curve is a separate operation that can write to the file.
+See `?ledgr_state_reconstruct`.
 
 ## Optional experiment — what happens when historical data changes? {#revised-prices}
 
@@ -369,5 +369,5 @@ exact history and the dates you tested with each result.
 
 [Reading a Run](metrics-and-accounting.html) follows the money through
 the ledger. To repeat a study with trusted code, see
-[Reproducibility](https://blechturm.github.io/ledgr/articles/reproducibility.html)
+[Reproduce a Recorded Run](https://blechturm.github.io/ledgr/articles/reproducibility.html)
 on the website.
