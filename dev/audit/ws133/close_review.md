@@ -158,3 +158,11 @@ DuckDB 2.0.1 unless said; scratch scripts, not committed; debug on.
 - Read both control records and compared them.
 
 `pkgload::load_all()` left ignored build files in the checkout's `src/`.
+
+## Confirmation of the close-review patches
+
+**PASS**
+
+1. **Finding 1.** The fixture puts 125,000 filler rows between successive A bars, placing all three in separate row groups. The unsorted A-only scan is the sensitivity control, and the script stops at zero out-of-order scans. Both records report seven row groups and a positive control, with 35 of 50 on DuckDB 2.0.1 and 42 of 50 on 2.0.0. A positive count establishes the required sensitivity, so fewer than 50 does not weaken this witness. Cold equity, recovered state, pulse axis, snapshot root and the full staged-worker substrate are identical under both settings on both versions. Cash is 100, 89, 89 and equity is 100, 100, 101. The insertion-order script was not rerun.
+2. **Finding 2.** The refusal and NEWS name `SET SESSION` on the supplied connection. The condition classes and fields are unchanged. The test sets instance-wide `DESC`, checks the refusal for the literal `SET SESSION`, and confirms admission with session `ASC` while the instance retains `DESC` by session scope. Removing the remedy text fails the literal match, and omitting the session setting leaves the call refused. `ledgr_snapshot_list()` accepts a store path and opens its own connection (`R/snapshots-list.R:32`). The debug-on run on DuckDB 2.0.1 passed all 195 expectations across 14 tests, with R startup locale warnings and two encoding warnings in an existing test.
+3. **Scope.** The patch changes only the refusal text and the corresponding test in product code and tests. The handoff records finding 3 as advisory with no patch.
