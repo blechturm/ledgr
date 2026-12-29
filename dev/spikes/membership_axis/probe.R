@@ -75,11 +75,13 @@ trade <- function(ctx, params) {
   target[ctx$buyable] <- 1
   target
 }
-# The same strategy, printing each call: time, then instrument=close:target in axis order.
+# The same strategy, printing one row per instrument of each call, in the
+# order given: time, instrument, close and target. "%.17g" writes a double so
+# that reading it back gives the same number.
 trade_logged <- function(ctx, params) {
   target <- ctx$flat()
   target[ctx$buyable] <- 1
-  cat("CALL", ctx$ts_utc, paste0(names(target), "=", sprintf("%.15g", as.numeric(ctx$close)), ":", target), "\n")
+  cat(sprintf("ROW %s %s %.17g %.17g\n", ctx$ts_utc, names(target), as.numeric(ctx$close), as.numeric(target)), sep = "")
   target
 }
 out <- list()
@@ -165,28 +167,34 @@ observe <- function(name, collation) {
   }
 
   # Committed run that trades: stored fills name instruments, and the retained
-  # decisions are set beside the strategy's calls: time, then per instrument
-  # its close and its target, in the order given.
+  # decisions are compared with the strategy's calls row by row: time,
+  # instrument, numeric price and numeric target, the calls in the order they
+  # were made and the decisions in diagnostic-sequence order. Nothing is
+  # sorted or grouped on either side.
   calls <- retained <- NULL
   say("trading run: instruments filled", attempt({
     lines <- utils::capture.output(bt <- ledgr_run(experiment(trade_logged), run_id = "trade"))
-    calls <- trimws(sub("^CALL ", "", grep("^CALL ", lines, value = TRUE)))
+    row <- strsplit(sub("^ROW ", "", grep("^ROW ", lines, value = TRUE)), " ", fixed = TRUE)
+    calls <- data.frame(time = vapply(row, `[[`, "", 1L), instrument = vapply(row, `[[`, "", 2L),
+      price = as.numeric(vapply(row, `[[`, "", 3L)), target = as.numeric(vapply(row, `[[`, "", 4L)), stringsAsFactors = FALSE)
     fills <- as.data.frame(ledgr_results(bt, "fills"))
     record <- same(decoded(bt))
     d <- as.data.frame(ledgr_results(bt, "diagnostics"))
     d <- d[d$stage == "decision", ]
     d <- d[order(d$diagnostic_seq), ]
-    # sprintf() writes each value alone; format() would pad a vector to one width.
-    cell <- paste0(d$instrument_id, "=", sprintf("%.15g", d$price), ":", d$target)
-    by_pulse <- split(cell, format(d$ts_utc, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
-    retained <- paste(names(by_pulse), vapply(by_pulse, paste, "", collapse = " "))
+    retained <- data.frame(time = format(d$ts_utc, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), instrument = as.character(d$instrument_id),
+      price = as.numeric(d$price), target = as.numeric(d$target), stringsAsFactors = FALSE)
     close(bt)
     c(paste(sort(unique(fills$instrument_id), method = "radix"), collapse = "+"), "; record:", record)
   }))
   if (!is.null(calls) && !is.null(retained)) {
-    say("trading run: strategy calls (time, instrument=close:target)", paste(calls, collapse = " | "))
-    say("trading run: retained decisions (time, instrument=price:target)", paste(retained, collapse = " | "))
-    say("trading run: retained decisions equal the calls", identical(unname(calls), unname(retained)))
+    rows <- function(x) paste(sprintf("%s %s %.17g %.17g", x$time, x$instrument, x$price, x$target), collapse = " | ")
+    say("trading run: strategy calls in order (time instrument close target)", rows(calls))
+    say("trading run: retained decisions in sequence (time instrument price target)", rows(retained))
+    say("trading run: rows compared", c(nrow(calls), "calls,", nrow(retained), "decisions"))
+    for (column in names(calls)) {
+      say(paste0("trading run: retained ", column, " equals the calls, row by row"), identical(calls[[column]], retained[[column]]))
+    }
   }
   say("fixed universe control: instruments filled", attempt({
     bt <- ledgr_run(experiment(trade, universe = NULL), run_id = "fixed")
