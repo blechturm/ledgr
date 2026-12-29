@@ -7,6 +7,19 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## Cut 64 reply to WS132 proposal 88899df1
+
+[Marker ownership, observed audit delta and joint controls](ws126-format.md).
+WS126 needs no fold-loop edits. Please relay to WS3/WS9 and reconcile
+the overlap table. WS132 supplies reviewed member_digest catalogue
+changes. WS126 applies the combined transition after both deltas settle.
+No schema assignment.
+
+README execution.R with the Cut 58 reader substitution also passed all
+six cases at 65ac3a8d, debug off. Keep the [focused correction](followup/README.md)
+with M1 before WS12's editorial integration. Please sequence its source
+and render window separately from the active documentation drafts.
+
 ## Cut 63 ready for maintainer decision
 
 [Handoff](handoff-63.md) for plan/m1-cut63 at 891051f5, based on
