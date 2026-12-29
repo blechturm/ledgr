@@ -2,8 +2,9 @@
 
 Role: record
 Status: draft, revised after the [independent coverage review](cut72_review.md)
-(CHANGES_REQUIRED, correction round 1; dispositions at the end). For
-maintainer approval after re-review.
+(CHANGES_REQUIRED in round 1 and in the round 2 re-check; dispositions for
+both rounds at the end). A third round goes to the maintainer. For
+maintainer approval after re-check.
 Authority: the maintainer's "Console presentation refinement" and "Visual
 direction accepted; cut proposal authorized" decisions of 2026-12-29
 ([record](maintainer_decisions_2026-12-29.md)). This is a bounded
@@ -61,9 +62,11 @@ workstream has its own Type 1 claim and review point in `tickets.yml`.
 - **Times.** Use one display rule.
   - When every shown instant is at UTC midnight, print dates; otherwise
     print date and time to the second. State UTC once.
-  - This retires the minute form that two sites print today when every
-    shown instant is a whole minute (`R/availability-results.R:961-967`,
-    `R/backtest-results.R:1045-1049`).
+  - This retires the minute forms printed today. The explanation chooses
+    minutes for all shown instants when every one is a whole minute
+    (`R/availability-results.R:961-967`). The summary's time label chooses
+    for each instant separately: a date at midnight, minutes when the
+    seconds are zero, otherwise seconds (`R/backtest-results.R:1045-1049`).
 - **Numbers.**
   - Quantities and targets go through one formatter: thousands separator,
     no forced decimals, and enough significant digits that 0.83333333 and
@@ -163,7 +166,11 @@ workstream has its own Type 1 claim and review point in `tickets.yml`.
     exact values, the offline print, and `tibble::as_tibble(x)` and
     `names(x)` for every field. Regenerate `man/ledgr_run_explain.Rd`.
   - **First-use article, owned by WS12:** Quickstart and Reading a Run
-    teach the route on the frozen-product render.
+    teach the route.
+  - **Checked before close:** the close review checks the draft article
+    route in WS12's pre-close scratch render on the Cut 72 candidate (item
+    6), with the editorial substitution disabled. The frozen-product
+    re-render stays the single production render.
 
 **Witnesses.** Extend `tests/testthat/test-result-reads-and-explanations.R`.
 Rework the cases at `:170-228` and `:757-788` in place, from exact pins to
@@ -220,10 +227,15 @@ invisibility checks, with no golden output.
 - **Empty.** Zero rows print the empty form and `names(x)`.
 - **Offline.** Record, history and selection each print identically after
   close, after a file rename and after `saveRDS()` and `readRDS()`.
-  - Under `testthat::with_mocked_bindings()` on the ledgr read-connection
-    opener, which counts calls and fails, each print makes zero calls.
-  - Forbidden-read control: `summary(bt)` under the same mock fails, which
-    shows the mock is reached.
+  - The opener is `ledgr_backtest_read_connection()`
+    (`R/backtest-handle.R:186`). Under `testthat::with_mocked_bindings()` it
+    is replaced by a stub that increments a counter and then raises a
+    test-local condition of class `forbidden_read`. Each print leaves the
+    counter at 0.
+  - Forbidden-read control: under the same stub, `summary(bt)`, which
+    opens through it (`R/backtest-results.R:993`), raises exactly
+    `forbidden_read`, and the counter reads 1. A stub that is never reached
+    therefore cannot pass the control.
 
 **Planted faults** (each named input discriminates):
 1. **Recognise the schema by set, not order.** The reordered-selection
@@ -320,6 +332,8 @@ The layout, from the top:
      kept.
    - The period is the equity headline's own bounds, never a completion
      window. It keeps `no valued pulse` (`:749-759`).
+   - The header is composed by a small internal helper from values already
+     read, so its period source can be tested directly.
 4. **Completion route.** For any status other than `DONE`, the line
    immediately after the status line names
    `summary(bt, what = "completion")`.
@@ -372,15 +386,26 @@ reworked semantically. Each item below names a discriminating input.
     line, and it evaluates to the completion value.
   - A 64-character run ID prints first, in its own block. The status line
     still follows directly, and the route follows that.
-- **Period source.** A run that stops on its first pulse prints
-  `no valued pulse` while its completion windows are known. The witness
-  first asserts that the equity headline bounds and the completion windows
-  differ for that fixture, and only then checks the header.
-  - Fixture: an availability snapshot with an opening position whose
-    first-session mark is missing, under
-    `ledgr_valuation_stale(0, exhausted = "refuse")`.
-  - The intraday case at `test-result-reads-and-explanations.R:251-266`
-    keeps its seconds check.
+- **Period source: requested window.** This reuses the existing
+  first-pulse fixture, `no-valued-pulse`
+  (`tests/testthat/test-persistence-completion-evidence.R:197-213`). The
+  run has empty equity and a missing achieved end, while its requested
+  window is known; finalisation requires exactly this
+  (`R/run-finalize.R:59-77, 106-123`).
+  - The witness first asserts that equity is empty and the requested
+    window is present.
+  - It then asserts that the header reads `no valued pulse` and contains
+    neither requested endpoint.
+- **Period source: achieved window.** Finalisation makes the equity bounds
+  equal the achieved prefix on every real run, so no run fixture can tell
+  the two apart. The header is therefore composed by an internal helper
+  from values already read: the headline bounds and the completion value.
+  - The witness calls that helper directly (`tests/README.md` permits
+    calling internal producers), with headline bounds deliberately
+    different from the completion value's achieved and requested bounds.
+  - It asserts that the header prints the headline bounds only.
+- **Intraday.** The intraday case at
+  `test-result-reads-and-explanations.R:251-266` keeps its seconds check.
 - **Cash and routes, in all three prints.** This reworks `:337-356` of the
   same file.
   - The count appears once.
@@ -413,8 +438,10 @@ reworked semantically. Each item below names a discriminating input.
 - Print the count twice: the once-witness fails.
 - Wrap inside the quoted ID: the parse-and-compare witness fails.
 - Put sizing before `Economic events:`: the order witness fails.
-- Take the period from either completion window: the empty-prefix witness
-  fails, because its precondition showed they differ.
+- Take the period from the requested window: the `no-valued-pulse` witness
+  fails.
+- Take the period from the achieved window: the seam witness, with
+  deliberately different bounds, fails.
 - Print the route for a zero count: the zero witness fails.
 
 ## WS136 · LDG-3468 · summary opening and focused completion
@@ -433,13 +460,23 @@ reworked semantically. Each item below names a discriminating input.
   - the first-refusal call and every declaring argument after the lead and
     before the metric sections.
 - **Opening layout.** The opening is aligned with the overview.
-  - `<run_id> | <status>`. When the line would pass 80 characters, only the
-    ID is shortened, never the status or stop reason. The full ID is then
-    restored after the lead, as today.
-  - Then: the window line (achieved against requested, under the shared
+  - **Status line:** `<run_id> | <status>`. When this line would pass 80
+    characters, only the ID is shortened, never the status or stop reason.
+    The full ID is then restored after the lead, as today.
+  - **Then:** the window line (achieved against requested, under the shared
     time rule), the assumption line, the return with its basis, the
     withheld metrics in Cut 64's form, the cash count, and the
     `Economic events:` line.
+  - **Other long lead lines** keep the contracted shortening: "a lead line
+    that would pass 80 characters is shortened; its detail stays in its
+    section" (`contracts.md:3755-3756`).
+    - The window line falls back to its compact form, `requested window
+      differs` (`R/backtest-results.R:1063-1066`). This happens, for
+      example, for an empty or partial achieved prefix with intraday
+      requested endpoints to the second.
+    - The withheld line drops its reason, which the metric sections state
+      (`:1088-1092`).
+    - Full detail stays in the Completion Evidence and metric sections.
   - The sections below the opening are unchanged.
 - **Focused completion** (`print.ledgr_run_completion()`,
   `R/availability-results.R:249-272`). It gets its own layout, as a new
@@ -474,6 +511,13 @@ reworked semantically. Each item below names a discriminating input.
   the hint and details after the lead.
   - A 64-character ID shortens only the ID. Status and stop reason stay
     whole on the line, and the full ID follows the lead.
+  - Long window line: an intraday stopped run whose achieved window
+    differs from its requested window at both ends, and whose window line
+    would pass 80 characters. The lead shows `requested window differs`
+    within 80 characters, and the Completion Evidence section holds both
+    windows in full.
+  - Long withheld line: a withheld line forced past 80 characters keeps the
+    metric names in the lead, and the metric sections keep the reason.
 - **Unavailable evidence.** The case at `:269-295` keeps its semantics,
   with the new wording.
 - **Offline reprint.** The case at `test-result-reads-and-explanations.R:564-578`
@@ -495,6 +539,9 @@ reworked semantically. Each item below names a discriminating input.
 - Insert a blank line or the hint into the lead: `lead_of()` fails.
 - Clip the combined line rather than the ID: the long-ID lead witness
   fails.
+- Clip the long window line instead of falling back: the long-window
+  witness fails, because the line loses its `UTC` end or the requested
+  window disappears from the section.
 - Print last valued in place of last executed: the held-only stopped
   witness fails.
 - Swap the requested and achieved end: the per-field endpoint check fails.
@@ -511,8 +558,17 @@ reworked semantically. Each item below names a discriminating input.
 - **NEWS.** Three lines.
 - **Identity.** No change to snapshot, run configuration, store format,
   values, classes or columns.
-- **Release impact.** The printed text of six surfaces, and the help prose
-  of two pages (`ledgr_run_explain`, `print.ledgr_backtest`).
+- **Release impact.** The printed text of six print methods, covering the
+  eight approved surfaces.
+  - The methods are `print.ledgr_run_explanation`, `print.ledgr_snapshot`,
+    `print.ledgr_pulse_context`, `print.ledgr_backtest`,
+    `print.ledgr_backtest_summary` and `print.ledgr_run_completion`.
+  - The surfaces are the single decision, decision histories, explicit
+    selections (with empty results), the backtest overview, the snapshot,
+    the pulse context, the full summary opening and the focused completion
+    summary.
+  - The help prose of two pages also changes (`ledgr_run_explain`,
+    `print.ledgr_backtest`).
 - **Close review.** One independent Type 1 close per workstream.
   - WS135's technical review is accepted before WS136 relies on its helpers.
   - Both formal closes follow the one integrated qualification, and both
@@ -582,16 +638,18 @@ come first, gross lines touched in brackets.
 | Shared display helpers | fixed | `R/display-text.R` | +35 to +50 (35–50) |
 | Snapshot (LDG-3466) | fixed | `R/snapshot.R` | +5 to +15 (40–55) |
 | Backtest overview: long ID, callable hints, no-valued-pulse (LDG-3467) | fixed | `R/backtest-results.R`, `R/availability-results.R` (cash helpers) | +50 to +100 (100–150) |
-| D1(a) `Point in time:` continuation | fixed if chosen | `R/backtest-results.R` | +5 to +10 |
+| D1(a) `Point in time:` continuation | fixed if chosen | `R/backtest-results.R`, plus one sentence in `#contract-availability-disclosure` (`contracts.md:1642-1645`); joined-entry test updates at `test-plan-and-result-disclosure.R:64, 77, 93-94, 97` and `test-standard-metrics.R:100-104` if the calendar entry wraps | +5 to +10 |
 | Pulse context (LDG-3466) | high | `R/pulse-snapshot.R` | +3 to +8 (12–20) |
 | Summary opening, ID-only clipping (LDG-3468) | high | `R/backtest-results.R` | +10 to +25 (30–50) |
 | Focused completion renderer (LDG-3468) | high | `R/availability-results.R` | +30 to +50 (35–55) |
-| D2(a) summary section on the new renderer | high if chosen | `R/backtest-results.R` | +2 to +5 |
+| D2(a) summary evidence block reformatted | high if chosen | the summary caller at `R/backtest-results.R:1207-1208`; a section-only variant of the focused renderer in `R/availability-results.R`, without its cash routes or exposure lines | +10 to +20 |
 | Valuation opening | conditional; excluded (item 8) | `R/valuation-summary.R` | +15 to +30, plus contract |
 
 - **Fixed:** about 150 to 275 net lines in 4 files.
 - **High:** about 45 to 90 more.
-- **Gross:** about 430 to 650 lines touched overall.
+- **Gross, production only:** about 430 to 650 lines touched (the
+  bracketed figures plus the D1 and D2 rows). It excludes the test,
+  replay-harness, help and NEWS estimates below.
 - **Tests:** about 300 to 450 lines of rework and witnesses, in about 7
   files.
 - **Replay harness:** `gallery_replay.R`, about 40 to 80 lines (item 6).
@@ -666,7 +724,7 @@ come first, gross lines touched in brackets.
 | `test-completion-and-valuation-disclosure.R` | 288-292 | `Status:` label and the unavailable cash wording | rework |
 | `test-completion-and-valuation-disclosure.R` | 337-356 | `diagnostics` on the count line; one-physical-line call parse | rework (multiline call, separate route) |
 | `test-plan-and-result-disclosure.R` | 93-94, 97 | two different whole `Point in time:` entries (fixed, membership) | keep under D1(b); join each entry under D1(a) |
-| `test-plan-and-result-disclosure.R` | 64 | contiguous `valuation stale-mark horizon 5 sessions (default)` | keep under D1(b); join under D1(a) |
+| `test-plan-and-result-disclosure.R` | 64, 77 | contiguous horizon phrases: `... 5 sessions (default)` and `... 2 sessions (declared)` | keep under D1(b); join under D1(a) |
 | `test-standard-metrics.R` | 100-104 | `Metric Calendar:` marker and the explicit or default check | rework the label; keep the check on the joined entry if it wraps |
 | `test-snapshot-point-in-time-facts.R` | 724 | `Quarantined:  2` spacing | rework |
 | `test-context-inspection.R` | 192 | `Pulse Snapshot` | rework |
@@ -695,7 +753,7 @@ come first, gross lines touched in brackets.
 | Disclosure order: economic events, valuation and point in time before sizing, schedule and calendar; exact schedule lines and the unscheduled omission; history policy where applicable | Kept. Contracted labels keep their words, including the colon in `Economic events:` |
 | Full-schema recognition | Unchanged (`identical()` on names in order) |
 | Offline printing of saved objects; no live handle | Explanation, summary and completion values read nothing, shown by the mocked-opener witnesses and their control |
-| Summary lead: eight nonblank lines of at most 80 characters | Kept. Only the ID shortens; the full ID follows the lead. The prototype's blank line and in-opening hint move after the lead |
+| Summary lead: eight nonblank lines of at most 80 characters; long lines shortened with detail kept in their sections | Kept. On the status line only the ID shortens, and the full ID follows the lead. The window and withheld lines keep their contracted compact fallbacks. The prototype's blank line and in-opening hint move after the lead |
 | Conversion route | Removed from single records, with discovery moved to help (LDG-3465) and the first-use article (WS12), as WS12's accepted gallery supports. Kept once on histories and truncated selections, and as `names(x)` on empty values |
 | 20-line first screen (`dev/audit/cut58/ws119/gallery_replay.R:95-112, 161-184`) | The rule is kept for every existing case, through role-aware expectations (item 6) |
 
@@ -705,10 +763,20 @@ entry.** The contract says `print()` shows "one `Point in time:` line"
 declared-session runs. It is the only overview disclosure whose physical
 form is contracted that the layout would wrap.
 - **Option a (recommended).** Treat it as one labelled entry with indented
-  continuation in the overview only. Amend that sentence in
-  `#contract-availability-disclosure` to say so. Tests join the entry
-  (`test-plan-and-result-disclosure.R:64, 93-97`). Cost: about 5 to 10
-  lines and one sentence.
+  continuation, in the overview only. Cost: about 5 to 10 lines and one
+  contract sentence.
+  - **The contract sentence**, in `#contract-availability-disclosure`
+    (`contracts.md:1642-1645`), would read: "`print()` of a result shows one
+    `Point in time:` entry, which may continue on indented lines at the
+    console width."
+  - **Joined-entry checks** replace the physical-line matches:
+    - `test-plan-and-result-disclosure.R:64` (the default-horizon phrase);
+    - `:77` (the declared-horizon phrase
+      `valuation stale-mark horizon 2 sessions (declared)`);
+    - `:93-94` and `:97` (the fixed-basket and membership entries);
+    - `test-standard-metrics.R:100-104`, which checks the default or
+      explicit calendar marker on the joined entry if the calendar line
+      wraps.
 - **Option b.** The `Point in time:` line stays one physical line and keeps
   its tests. It may exceed narrow widths.
 - **Under either option:**
@@ -724,15 +792,30 @@ form is contracted that the layout would wrap.
 
 <a id="d2"></a>**D2, for the maintainer: may the summary's Completion
 Evidence section change?** The accepted gallery keeps the summary sections
-verbatim below the opening. Sharing code is an ordinary choice; changing an
-accepted verbatim section is not. The run-info print keeps the existing
-block either way, so the existing helper remains in use.
-- **Option a.** The summary section moves to the focused renderer, with
-  the stop reason still suppressed there (it is in the status line). It
-  then matches the focused read but no longer matches run info.
+verbatim below the opening (`1f54caea:dev/audit/ws12/presentation/gallery.md:453`).
+Changing an accepted verbatim section needs the maintainer.
 - **Option b (recommended).** The section stays verbatim on the existing
-  helper, which it shares with run info. Only the focused read gets the
-  new layout.
+  `ledgr_print_completion_info()`. Only the focused read gets the new
+  layout. This fits the gallery.
+  - The summary and run-info prints keep sharing the helper. Each calls it
+    with different arguments: the summary suppresses the stop reason and
+    the trailing blank (`R/backtest-results.R:1207-1208`); run info uses the
+    defaults (`R/run-store.R:1051-1054`).
+  - Sharing supports this option but does not require it.
+- **Option a,** with explicit approval. Only the existing summary evidence
+  block is reformatted, at its caller (`R/backtest-results.R:1207-1208`),
+  into the aligned window table. The approval must cover all of these
+  conditions:
+  - It keeps its availability guard: no block when completion evidence is
+    unavailable (`:1207`, `R/availability-results.R:282`).
+  - It keeps the suppressed stop reason, because the summary states it once
+    in the status line (`contracts.md:3750-3768`).
+  - The focused renderer's cash count and routes stay out of the block,
+    since the summary discloses the count once, in its lead
+    (`contracts.md:3871-3876`). So do its exposure lines
+    (`R/availability-results.R:259-270`).
+  - The run-info print stays on the existing helper, unchanged
+    (`contracts.md:2354-2356`).
 
 Ordinary resolutions, not for decision:
 - Each print keeps its own period source.
@@ -781,7 +864,7 @@ Most checks are cheap and run with each ticket. The heavy ones run once.
 | --- | --- |
 | 48, 80, 120 columns | Topic witnesses at all three widths, with the stated exceptions. The [feasibility probe](presentation_feasibility/probe.R) is rerun on the candidate (60, 80, 120) as the after capture against its committed `out/` |
 | Interactive, batch, redirected | All output is ASCII through `cat()` with no `interactive()` branch. WS12's `capture.R` runs on the candidate in interactive Rterm and `Rscript`, and once with output redirected to a file, including after close. The probe's `ansi.csv` shows no escape codes |
-| Quarto and pkgdown | WS12's scratch renders (`render.R`) on the candidate with the editorial substitution disabled, so the rendered blocks are the candidate's own S3 output. Build and check renders the vignettes into the tarball. No site build |
+| Quarto and pkgdown | WS12's pre-close scratch renders (`render.R`) on the candidate, with the editorial substitution disabled, so the rendered blocks are the candidate's own S3 output. The same renders let the close review check the draft first-use article's discovery route (LDG-3465). Build and check renders the vignettes into the tarball. No site build. The frozen-product re-render stays the single production render |
 | Long identifiers; intraday seconds; fractional and large quantities | LDG-3465 to LDG-3467 witnesses, with discriminating inputs |
 | Unknown or missing evidence; multiple reasons | LDG-3465 exact-code and value-edit witnesses; LDG-3468 unavailable performance |
 | Empty and mixed-instrument histories; explicit and reordered selections | LDG-3465 witnesses |
@@ -793,18 +876,35 @@ Most checks are cheap and run with each ticket. The heavy ones run once.
 | Changed displays and the 20-line gate | `gallery_replay.R`, made role-aware with a dated edit (below). Every changed display is dispositioned against LDG-3465 to LDG-3468 in Cut 72's evidence |
 
 **The replay edit** (`dev/audit/cut58/ws119/gallery_replay.R:63-192`).
-- **Rule.** The 20-line rule applies to every existing case, base and
-  candidate.
-- **Role-aware expectations.** Each role uses its own layout's expectations
-  (old layout on the base, new on the candidate). Each expected item is
-  bound to its rendered entry, not searched as a bare string:
-  - the status and stop on the status line;
-  - the return and its basis on one entry;
-  - each applicable warning on its warning entry;
-  - for a complete single record, instrument and outcome on line 1;
-  - for a history, the full count and the outcomes.
+- **Rule.** The 20-line rule applies at 80 columns to every existing case,
+  base and candidate, as the gate does today (`:161-192`, `:426-459`).
+- **Base expectations stay as they are today** (`:83-112`):
+  - **Explanation:** the base prints a header with the decision count and
+    puts the outcome in a table row (`R/availability-results.R:929-947,
+    1014-1022`). The base expectation stays "count in the header, outcome
+    in a row".
+  - **Overview:** the base prints `Status:` and, for a complete run, a
+    return with no explicit basis (`Total Return:`). It writes
+    `Total Return (achieved prefix):` only under a prefix-only run
+    (`R/backtest-results.R:676-702`). The base expectation keeps exactly
+    that.
+- **Candidate expectations,** each bound to its rendered entry, never
+  searched as a bare string:
+  - **Overview and summary:** the new header line holds the run, status and
+    stop. Under a prefix-only run, the return and its applicable basis share
+    one entry.
+  - **Complete single record:** the instrument and the exact outcome on
+    line 1.
+  - **History:** the full count in the header, and the exact outcomes in
+    the tally or rows.
+- **Run-warning expectations,** both roles, are derived from recorded facts
+  read through public calls, never from the print code:
+  - the cash refusal count from the diagnostics, as today;
+  - the assumption warning when the recorded valuation shows frozen
+    instrument-sessions, or the recorded terminal outcomes include an
+    assumed outcome.
 - **Negative check.** The existing check for valuation warnings that should
-  not appear is kept.
+  not appear is kept unchanged.
 - **Red demonstrations,** recorded on scratch copies of candidate captures:
   - one with a required item delayed past line 20;
   - one with the right value in the wrong entry, such as a return under the
@@ -884,5 +984,24 @@ The figures here are estimates.
 | F7 overlap wording, WS132, review points | Applied | Shape; item 1; item 5; sequencing; verification "Close review" and "Revalidation" |
 | F8 estimates, valuation | Applied. Valuation stays excluded; the help-page count is corrected to two | Item 2; item 8; verification "Release impact" |
 | F9 critical path | Applied | Item 7 |
+
+Nothing was declined.
+
+## Round 2 dispositions
+
+Each new citation was checked at `a4813f38`, or at the named commit for
+WS12's gallery.
+
+| Finding | Disposition | Where |
+| --- | --- | --- |
+| F1 draft article route before close | Applied. The close review checks the draft route in WS12's pre-close scratch render; the single production re-render is kept | LDG-3465 "Discovery"; item 6 Quarto row |
+| F2 lead fallbacks | Applied. ID-only clipping applies to the status line only. The contracted compact window and withheld fallbacks stay, with full detail in their sections. New witnesses and a planted fault cover the long window line | LDG-3468 "Opening layout", witnesses, planted faults; item 4 table |
+| F3 D2 | Applied. Option b stays recommended. Sharing supports it without requiring it, because the two callers use different arguments. Option a needs explicit approval and is limited to the existing summary block, with its guard and suppressed stop reason kept, and the cash routes and exposure lines kept out | Item 4 D2 |
+| F4 discriminating inputs | Applied. The requested-window fault uses the existing `no-valued-pulse` fixture. The achieved-window substitution is caught by differing bounds at the header helper. The mocked-opener control raises the specific `forbidden_read` class and asserts a call count of 1 | LDG-3467 scope, witnesses, faults; LDG-3465 "Offline" |
+| F5 role rules at 80 columns | Applied. The base keeps the outcome-in-a-row and no-explicit-basis expectations; the candidate requires the new header and the applicable basis. Run-warning expectations come from recorded facts, and the negative check is unchanged | Item 6 "The replay edit" |
+| F6 minute form, horizon phrase | Applied | Rules "Times" (per-instant summary choice); item 3 test table and D1(a) (`test-plan-and-result-disclosure.R:77`) |
+| F7 | Resolved in round 2 | — |
+| F8 estimate labels and decision costs | Applied. The gross figure is labelled production-only. The D1(a) row lists its contract sentence and tests, and the D2(a) row lists the summary caller. The release impact now reads six methods across eight approved surfaces | Item 2; item 4 D1; verification "Release impact" |
+| F9 | Resolved in round 2 | — |
 
 Nothing was declined.
