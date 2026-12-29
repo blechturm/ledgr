@@ -3,12 +3,15 @@
 \name{ledgr_candidate}
 \alias{ledgr_candidate}
 \alias{ledgr_candidate.default}
+\alias{ledgr_candidate.ledgr_sweep_review}
 \alias{ledgr_candidate.ledgr_walk_forward_results}
 \title{Select one sweep candidate for promotion}
 \usage{
 ledgr_candidate(results, ...)
 
 \method{ledgr_candidate}{default}(results, which = 1L, allow_failed = FALSE, ...)
+
+\method{ledgr_candidate}{ledgr_sweep_review}(results, which, ...)
 
 \method{ledgr_candidate}{ledgr_walk_forward_results}(
   results,
@@ -19,8 +22,9 @@ ledgr_candidate(results, ...)
 )
 }
 \arguments{
-\item{results}{A \code{ledgr_sweep_results} object, a data frame of sweep rows
-or a \code{ledgr_walk_forward_results} object. Each sweep row must retain
+\item{results}{A \code{ledgr_sweep_results} object, a data frame of sweep rows,
+a \code{\link[=ledgr_sweep_review]{ledgr_sweep_review()}} or a \code{ledgr_walk_forward_results} object.
+Each sweep row supplied for selection must retain
 \code{candidate_id}, \code{params}, \code{execution_seed}, \code{provenance}, \code{status}, the full
 typed completion block from \code{completion_evidence_available} through
 \code{assumed_terminal_outcomes}, and both \code{error_class} and \code{error_msg}.
@@ -32,11 +36,13 @@ results, \code{candidate_row} is the tested fold number.}
 \item{...}{Method-specific arguments.}
 
 \item{which}{Candidate selector. A character scalar selects by
-\code{candidate_id}; an integer-like scalar selects by row position.}
+\code{candidate_id} matching exactly once. An integer-like scalar selects by
+row position. A review requires an explicit choice even for a single row.
+Both selectors apply to its full ranked table.}
 
 \item{allow_failed}{Set to \code{TRUE} to inspect a recorded \code{FAILED} sweep row
 for diagnosis only. It cannot be promoted. An \code{INCOMPLETE} row cannot
-be extracted.}
+be extracted. Reviews do not accept this argument.}
 
 \item{fold_seq}{For walk-forward results, integer fold sequence to extract,
 or \code{"latest"}.}
@@ -58,11 +64,13 @@ and provenance for promotion or inspection.
 }
 \details{
 Subset or reorder full result rows before choosing. For example,
-\code{ledgr_candidate(review$ranked, 1L)} selects the first row of the full
-ranking from \code{\link[=ledgr_sweep_review]{ledgr_sweep_review()}}. Keep a thin display alongside that
-table. To choose by ID, pass the ID to \code{ledgr_candidate()} on the intended
-ordered table. Its rows and order become the candidate's \code{selection_view}
-and determine the selection recorded by \code{\link[=ledgr_promote]{ledgr_promote()}}.
+\code{ledgr_candidate(review, 1L)} makes the same choice as
+\code{ledgr_candidate(review$ranked, 1L)}. The full ranking becomes the
+candidate's \code{selection_view}, independent of the display limit. The
+original sweep can place the same ID at another position or include
+other alternatives, changing the audit recorded by \code{\link[=ledgr_promote]{ledgr_promote()}}.
+Rebuild a stale review from the intended population. Keep \code{top} and
+\code{issues} for inspection. Diagnose failed rows on the original sweep.
 
 Every supplied row must carry consistent terminal evidence, including
 alternatives. A promotion-ready choice requires an error-free \code{DONE}

@@ -10,7 +10,9 @@
 #'   error fields on every row. Keep thin displays alongside this table.
 #' @param rank_by Ranking expression evaluated against completed candidate rows.
 #'   Use `desc(metric)` or `-metric` for descending numeric rankings.
-#' @param n Number of top completed candidates to keep in `top`.
+#' @param n Number of top completed candidates to keep in `top`. This limits
+#'   display only. [ledgr_candidate()] accepts an explicit position or unique
+#'   ID from the full ranking, including rows beyond this limit.
 #' @return A `ledgr_sweep_review` list with `ranked`, `top`, `issues`,
 #'   `counts`, `rank_by`, and `n`. For classed sweep input, `ranked` retains
 #'   the source sweep lineage needed for explicit candidate extraction; `top`
@@ -30,12 +32,22 @@
 #'   else the first warning) shortened to the display width, and a short
 #'   preview of the settings; it counts any further rows. The full rows stay
 #'   in `issues`; for a sweep, `ledgr_candidate(sweep, id, allow_failed =
-#'   TRUE)` gives a row's full settings.
+#'   TRUE)` gives a failed row's full settings for diagnosis. An incomplete
+#'   row cannot be extracted.
+#' @details A warning on a completed candidate can put it in both `ranked`
+#' and `issues`. Choose it through the review. The choice preserves the full
+#' ranked population and order for promotion. Rebuild the review after
+#' changing the population. Selection never evaluates `rank_by` again.
+#' Missing keys sort last. An explicit choice can have undefined Sharpe.
+#' To seek an optimum, first screen the chosen numeric criterion for finite
+#' values and handle an empty population.
 #' @examples
 #' \dontrun{
-#' review <- ledgr_sweep_review(sweep, rank_by = desc(sharpe_ratio), n = 5)
-#' review$top
-#' review$issues
+#' review <- ledgr_sweep_review(sw, desc(sharpe_ratio), n = 1)
+#' if (nrow(review$ranked) >= 2L) {
+#'   sw |> ledgr_sweep_review(desc(sharpe_ratio), n = 1) |> ledgr_candidate(2)
+#'   ledgr_candidate(review, review$ranked$candidate_id[2])
+#' }
 #' }
 #' @export
 ledgr_sweep_review <- function(sweep, rank_by, n = 5L) {
@@ -111,6 +123,83 @@ ledgr_sweep_review_issue_settings <- function(view, mask) {
   at <- utils::head(which(mask), 10L)
   feature <- view[["feature_params"]]
   list(strategy = params[at], feature = if (is.list(feature)) feature[at] else rep(list(list()), length(at)))
+}
+
+# The ranking supplies all selection evidence. Check the two projections
+# against it without evaluating rank_by or materializing another ranking.
+ledgr_check_review_selection <- function(review, eligible) {
+  invalid <- function() rlang::abort(
+    "Rebuild the sweep review from the intended population before choosing a candidate.",
+    class = c("ledgr_invalid_sweep_candidate_input", "ledgr_invalid_args")
+  )
+  if (!all(eligible)) invalid()
+  ranked <- review$ranked
+  top <- review$top
+  issues <- review$issues
+  n <- review$n
+  key <- review$rank_by
+  if (!is.vector(n, "integer") || length(n) != 1L || is.na(n) || n < 1L ||
+      !is.vector(key, "character") || length(key) != 1L || is.na(key) || !nzchar(trimws(key)) ||
+      !identical(ranked[["rank"]], seq_len(nrow(ranked)))) invalid()
+
+  # Settings are transformed text, never an alternative to native inputs.
+  settings <- c("strategy_params", "feature_params")
+  for (table in list(top, issues)) {
+    if (!is.data.frame(table) || anyDuplicated(names(table)) ||
+        !all(names(table) %in% c(names(ranked), settings)) || "params" %in% names(table)) invalid()
+    for (field in settings) {
+      text <- table[[field]]
+      if (!is.vector(text, "character") || length(text) != nrow(table) || anyNA(text)) invalid()
+    }
+  }
+  required <- function(fields) setdiff(intersect(fields, names(ranked)), c("params", settings))
+  shown <- min(n, nrow(ranked))
+  if (nrow(top) != shown || !all(required(ledgr_sweep_review_top_cols()) %in% names(top)) ||
+      !all(required(ledgr_sweep_review_issue_cols()) %in% names(issues))) invalid()
+  # Slice only preview columns. Additional ranking variables can include
+  # matrix columns and other native classes supported by tibble.
+  native <- setdiff(names(top), settings)
+  columns <- lapply(native, function(field) {
+    column <- ranked[[field]]
+    if (NROW(column) != nrow(ranked)) invalid()
+    column
+  })
+  names(columns) <- native
+  preview <- tibble::new_tibble(columns, nrow = nrow(ranked))[seq_len(shown), ]
+  for (field in native) {
+    if (!identical(top[[field]], preview[[field]], num.eq = FALSE)) invalid()
+  }
+
+  # Issues retain input order. Match warned DONE rows as a multiset,
+  # including every occurrence of a repeated row after a join.
+  for (field in required(ledgr_sweep_review_issue_cols())) {
+    x <- issues[[field]]
+    if (length(x) != nrow(issues) || !is.null(dim(x)) ||
+        typeof(x) != typeof(ranked[[field]]) || !identical(class(x), class(ranked[[field]]))) invalid()
+  }
+  status <- issues$status
+  if (any(!status %in% c("DONE", "INCOMPLETE", "FAILED")) ||
+      anyNA(issues$candidate_id) || any(!nzchar(issues$candidate_id))) invalid()
+  done <- status == "DONE"
+  warnings <- ranked[["warnings"]]
+  if (!is.null(warnings) && (!is.vector(warnings, "list") || length(warnings) != nrow(ranked))) invalid()
+  warned <- lengths(warnings) > 0L
+  if (sum(done) != sum(warned)) invalid()
+  if (any(done)) {
+    if (any(!lengths(issues[["warnings"]])[done])) invalid()
+    keys <- function(x, mask) {
+      id <- x$candidate_id[mask]
+      row <- x[["candidate_row"]][mask]
+      at <- if (is.null(row)) order(id, method = "radix") else order(id, row, method = "radix")
+      list(unname(id[at]), unname(row[at]))
+    }
+    if (!identical(keys(issues, done), keys(ranked, warned))) invalid()
+  }
+  counts <- ledgr_selection_counts(ranked$status, ranked$valuation_state, ranked$assumed_terminal_outcomes)
+  counts$incomplete <- sum(status == "INCOMPLETE")
+  counts$failed <- sum(status == "FAILED")
+  counts$attempted <- counts$done + counts$incomplete + counts$failed
+  if (!identical(review$counts, counts)) invalid()
 }
 
 #' @export
