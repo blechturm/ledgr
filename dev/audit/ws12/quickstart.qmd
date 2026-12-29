@@ -37,7 +37,9 @@ check later.
 library(ledgr)
 library(dplyr)
 
-snapshot <- ledgr_snapshot_from_df(ledgr_demo_bars, snapshot_id = "prices")
+snapshot <- ledgr_snapshot_from_df(
+  ledgr_demo_bars, snapshot_id = "prices"
+)
 ```
 
 ## Decide how much to hold
@@ -81,7 +83,10 @@ study <- ledgr_experiment(
   opening = ledgr_opening(cash = 10000),
   cost_model = ledgr_cost_zero()
 )
-bt <- ledgr_run(study, params = list(qty = 10), run_id = "first_run")
+bt <- ledgr_run(
+  study, params = list(qty = 10),
+  run_id = "first_run"
+)
 bt
 ```
 
@@ -97,7 +102,9 @@ shows how to find the dates yourself.
 ```{r}
 #| label: missing
 
-miss <- ledgr_run_explain(bt, "DEMO_01", ledgr_utc("2021-12-14"))
+miss <- ledgr_run_explain(
+  bt, "DEMO_01", ledgr_utc("2021-12-14")
+)
 miss
 ```
 
@@ -111,7 +118,9 @@ the strategy sets a fresh target.
 ```{r}
 #| label: bought
 
-buy <- ledgr_run_explain(bt, "DEMO_02", ledgr_utc("2018-01-26"))
+buy <- ledgr_run_explain(
+  bt, "DEMO_02", ledgr_utc("2018-01-26")
+)
 buy
 ```
 
@@ -125,8 +134,10 @@ the explanation to look up the fill.
 #| label: purchase
 
 ledgr_results(bt, "fills") |>
-  filter(instrument_id == buy$instrument_id, ts_utc == buy$execution_ts_utc) |>
-  transmute(side, qty, price = sprintf("%.2f", price))
+  filter(instrument_id == buy$instrument_id,
+         ts_utc == buy$execution_ts_utc) |>
+  transmute(side, qty,
+            price = sprintf("%.2f", price))
 ```
 
 The account bought ten shares at about $65.53 each. We formatted

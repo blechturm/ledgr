@@ -29,7 +29,7 @@ return to zero.
 ```{r}
 #| label: holdings
 #| code-fold: true
-#| code-summary: "Run the two decisions and inspect the fills"
+#| code-summary: "Request ten shares twice, return to zero and inspect the fills"
 #| message: false
 
 library(ledgr)
@@ -180,8 +180,17 @@ legs |>
     sized_pct = 100 * target_shares * 12 / equity,
     held_pct = 100 * resulting_position * 12 / equity
   )
-balance |> select(cash_before, recorded_final_cash)
+tibble(
+  Stage = c("Monday close", "After Tuesday attempts"),
+  AAA = c(sale$quantity, sale$resulting_position),
+  BBB = c(buy$quantity, buy$resulting_position),
+  Cash = c(balance$cash_before, balance$recorded_final_cash)
+) |> mutate(At_Monday_marks = Cash + 12 * (AAA + BBB))
 ```
+
+Both portfolios are worth $121 at Monday's marks. The second row
+revalues the resulting holdings at those same prices. It doesn't
+supply an observed Tuesday opening quote for AAA.
 
 The nine-share target would have put about 89.3% in BBB. Instead,
 about 99.2% stayed in AAA and cash remained $1. Even with both bars

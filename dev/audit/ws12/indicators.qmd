@@ -19,9 +19,8 @@ twentieth close. Then check which definition a saved run actually used.
 
 ## Give the average a name
 
-Start with **ledgr**, **dplyr** and **TTR** installed. Use TTR's
-simple moving average of the last 20 closes. Give it a short name,
-`trend`, for use inside the strategy.
+Start with **ledgr**, **dplyr** and **TTR** installed. Start with the
+20-day average from Quickstart. Call it `trend` in the strategy.
 
 ```{r}
 #| label: declare
@@ -35,22 +34,31 @@ bars <- ledgr_demo_bars |>
   filter(instrument_id %in% instruments, ts_utc < ledgr_utc("2018-04-01"))
 snapshot <- ledgr_snapshot_from_df(bars, snapshot_id = "quarter")
 
+features <- ledgr_feature_map(trend = ledgr_ind_sma(20))
+ledgr_feature_id(features)
+```
+
+Now suppose a colleague calculated the same average with TTR.
+Keep the name in your rule and change the definition behind it.
+
+```{r}
+#| label: ttr-average
+
 features <- ledgr_feature_map(
   trend = ledgr_ind_ttr("SMA", input = "close", n = 20)
 )
 ledgr_feature_id(features)
 ```
 
-The name on the left is your alias. The value, `ttr_sma_20`, identifies
-the resolved feature. Use `ledgr_ind_sma(20)` in place of the TTR
-declaration for ledgr's native moving average. Record which you used
-even if the numbers look alike.
+The alias stays `trend`. The identifier changes from `sma_20` to
+`ttr_sma_20`. Keep this second definition for the rest of the study.
 
 ## Inspect two closes
 
 Each call below builds a fresh inspection context at one cutoff.
 Check the entire vector for readiness because this rule waits for
-all the instruments.
+all the instruments. Register `close(pulse)` with `on.exit()` so the
+context is released when the function returns, even on an error.
 
 ```{r}
 #| label: readiness
@@ -139,22 +147,15 @@ close(bt)
 close(snapshot)
 ```
 
-Look for `ttr_sma_20`, a verified adapter requiring 20 bars.
-The recorded parameters identify the input, window and TTR version.
-Attestation links the definition to the registering session's provider
-record. A version entered by an author on a custom definition alone
-doesn't establish that link.
+Compare the TTR version recorded for `ttr_sma_20` with the one
+installed today. You can inspect the record without recalculating
+the average. To reproduce it, restore the matching provider version.
+Changing the definition gives you a different study.
 
-The installed version today may differ. Reading stored evidence needs
-no fresh calculation. A fresh preparation checks a verified adapter's
-resolved version against the installation. On a mismatch, restore the
-matching environment to reproduce the study or resolve a new definition
-and treat that as a change.
-
-A definition shows what was prepared. It can't establish which values
-the strategy consulted. An empty table can establish that there were no
-definitions. Unavailable evidence leaves that question open, and an
-integrity refusal means the records disagree. See `?ledgr_run_preparation`.
+The record confirms that ledgr prepared the feature. It can't tell
+you which values the strategy consulted. See `?ledgr_run_preparation`
+for provider checks and the distinction between an empty record,
+unavailable evidence and conflicting records.
 
 ## Where next
 

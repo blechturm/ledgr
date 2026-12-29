@@ -262,7 +262,7 @@ See [Reproduce a Recorded Run](reproducibility.html) and
 `?ledgr_run_strategy`. Repairing a damaged equity curve is a separate
 operation that can write to the file. See `?ledgr_state_reconstruct`.
 
-## Optional experiment — what happens when historical data changes?
+## Optional experiment — what happens when historical data changes? {#revised-prices}
 
 Suppose the 15 December open had been $70. Would the same target
 have filled? Use only the practice file, the local rule from the setup

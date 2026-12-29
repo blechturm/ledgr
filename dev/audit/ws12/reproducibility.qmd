@@ -79,26 +79,21 @@ code$ledgr_version
 names(code$dependency_versions)
 ```
 
-Look for ten shares and a 20-bar average. The versions describe the
-registering session. They aren't an installation. Restore the same
-R and ledgr versions and any required providers, packages and their
-dependencies from your trusted project environment. Verify the input
-snapshot, including any external source. A definition alone cannot
-supply missing prices or tell you what the author intended.
+Look for ten shares and a 20-bar average.
 
 If all you need is the recorded trade, stop after closing `bt` and
 `snapshot`. [Experiment Store](experiment-store.html) covers receipt.
 
 ## Recover only code you trust
 
-**Trusted recovery can load packages and evaluate code.** Matching
-hashes do not establish authorship or safety. Here you wrote the
-whole example yourself. Never enable trust merely to clear an error.
-
 Recovery gives you a callable rule. To run it, rebuild the experiment
 with the same inputs and pass the recorded schedule separately. Use
 a fresh ID so you can distinguish this execution from the earlier
 one.
+
+**Trusted recovery can load packages and evaluate code.** Matching
+hashes do not establish authorship or safety. Here you wrote the
+whole example yourself. Never enable trust merely to clear an error.
 
 ```{r}
 #| label: rerun
@@ -115,11 +110,6 @@ again <- ledgr_run(
 )
 ```
 
-For a study with risk rules, a different execution clock, a changing
-universe or feature parameters, restore those settings too. A seed
-helps repeat random draws under the same conditions. It can't undo
-a change to a rule, an input or a provider.
-
 ## Compare the records
 
 Compare all fills and the complete equity path. Drop just the run ID,
@@ -135,7 +125,7 @@ same_rows <- function(what) {
   identical(original, repeated)
 }
 fill_count <- nrow(ledgr_results(bt, "fills"))
-fill_count
+stopifnot(fill_count > 0)
 matches <- c(fills = same_rows("fills"), equity = same_rows("equity"))
 matches
 close(again)
@@ -143,12 +133,25 @@ close(bt)
 close(snapshot)
 ```
 
-Here the 12 fills and both equity paths match. A match can confirm
+**Both checks returned TRUE.** The 12 fills and the entire equity path match. A match can confirm
 that you reproduced the recorded outcomes even if the original rule
 used an unrealistic assumption. For an example that changes one
 opening price, see [Experiment Store](experiment-store.html).
 
-## When a rule calls another package
+## What can prevent a match?
+
+The versions in `code` describe the registering session. They aren't an installation. Restore the same
+R and ledgr versions and any required providers, packages and their
+dependencies from your trusted project environment. Verify the input
+snapshot, including any external source. A definition alone cannot
+supply missing prices or tell you what the author intended.
+
+For a study with risk rules, a different execution clock, a changing
+universe or feature parameters, restore those settings too. A seed
+helps repeat random draws under the same conditions. It can't undo
+a change to a rule, an input or a provider.
+
+## Optional check. When a rule calls another package
 
 Suppose a rule already uses **dplyr** to rank five-bar returns. It
 keeps the top two ranks, including ties. Use a qualified call so a

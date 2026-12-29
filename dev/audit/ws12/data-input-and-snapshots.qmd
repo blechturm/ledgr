@@ -123,15 +123,11 @@ adjusted returns can be comparable even when a price screen changes
 the decision.
 
 In ledgr, represent splits through adjusted prices and share units.
-Historical positions and fills use those units too. A whole adjusted
-share can differ from a whole share traded at the time. Reconsider
-per-share fees and lot sizes. Don't infer a reverse-split cash-in-lieu
-payment from a fractional quantity. The example CSV doesn't declare
-an adjustment basis. Declare `price_basis = "split_adjusted"` only
-when the supplied data support it.
-
-For the exact boundary see the [price and share contract](https://github.com/blechturm/ledgr/blob/HEAD/inst/design/contracts.md#contract-availability-units-and-universe)
-and the [as-traded proposal](https://github.com/blechturm/ledgr/blob/HEAD/inst/design/horizon.md#2026-10-20-data-raw-bars-with-point-in-time-adjustment).
+A whole adjusted share can differ from one traded at the time.
+Check fees and lot sizes. This CSV doesn't declare an adjustment
+basis. Use `price_basis = "split_adjusted"` only when supported by
+the source. See the [price and share contract](https://github.com/blechturm/ledgr/blob/HEAD/inst/design/contracts.md#contract-availability-units-and-universe)
+for fractional units and the limits of split handling.
 
 ## When are bars enough?
 
@@ -145,5 +141,10 @@ known. See `?ledgr_facts` and `?ledgr_snapshot_from_df`.
 ## Where next
 
 [Indicators](indicators.html) checks the first usable signal on these
-same dates. [Experiment Store](experiment-store.html) shows how to
-share a file after closing it.
+same dates.
+
+When your vendor sends a correction, keep the verified original.
+Seal the corrected observations separately. You can then identify
+which prices each run used and compare the two decisions. Try the
+[revised opening price in Experiment Store](experiment-store.html#revised-prices)
+to see one correction turn a refused purchase into a fill.

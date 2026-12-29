@@ -198,11 +198,12 @@ ledgr_run_explain(bt, trade$instrument_id) |>
   filter(!is.na(execution_ts_utc), execution_ts_utc == trade$ts_utc)
 ```
 
-You're inspecting the original test. Selecting a candidate again for
-a fresh run would answer a different question.
+On 1 March the rule targeted five shares of `DEMO_01`. The purchase
+filled on 4 March. This is a decision from the held-out test itself.
+Promoting the same settings for a fresh run would tell you what
+happened in that new run.
 
 ## Finish the inspection
-
 
 Close the run you opened and any live test handles owned by the
 original evaluation. The reopened session is for inspection.
