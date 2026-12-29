@@ -5,6 +5,7 @@ Status: draft
 Authority: For independent coverage and grouping review and maintainer
 approval. Registration belongs to the release lead through tickets.yml.
 No marker or implementation approved by this proposal.
+[Independent coverage and grouping review](cut64-review.md).
 
 ## Decision and handoffs
 
@@ -105,9 +106,12 @@ Reuse the existing classed refusals at the following boundaries.
 2. Walk-forward split and full-key join in walk-forward.R and the
    read-session checks in walk-forward-inspection.R. Verify the existing
    D4 membership and link guarantees before interpreting metrics. Each
-   evaluation has exactly one row per registered metric (nine today,
-   plus separate trade count), including errors. No rows for an absent
-   evaluation. Require ledgr_walk_forward_evidence_invalid for missing,
+   evaluation in a full session has exactly one row per registered
+   metric (nine today, plus separate trade count), including errors.
+   Require full sets at production and whole-session read. Check the
+   mapped values supplied to a projection join without demanding the
+   full set there. Preserve [shuffled partial joins](../../../tests/testthat/test-native-selection.R#L520-L542)
+   and nonfinite controls. No rows for an absent evaluation. Require ledgr_walk_forward_evidence_invalid for missing,
    duplicate, foreign or inconsistent rows on open, both by-ID readers and
    extraction. Keep the actual recorded errors and statuses.
 3. [Compact promotion](../../../inst/design/contracts.md#contract-promotion-commit)
@@ -143,9 +147,16 @@ WS132 review owns these witnesses on the combined candidate.
 
 Use the [Cut 43 protocol](../../bench/timing/protocols/cut43-diagnostic-records-1/protocol.md#gates)
 unchanged. The [same-build window](https://github.com/blechturm/ledgr/blob/4edf5de87/dev/audit/ws3_ws9/cut43_baseline/README.md)
-at a4813f38 establishes variation only. WS3/WS9 records fresh
-format-compatible inputs and their sealed roots on the common arms,
-including the rebuilt dense store. Measure validation and peak before
+at a4813f38 establishes variation only. For that calibration WS3/WS9
+must reinstall a4813f3826ec36591aa4c90080b26240b98c0907 as the paired
+timing base. Use the joint integrated Cut 64 candidate in the other arm.
+The teams' shared implementation base serves a different purpose. Check
+the exact timing commit, work by cell, frozen requests and row counts
+against the calibration under [the existing checker](../../bench/v0_2_3_cut43_diagnostic_records/timing/gates.R#L258-L262).
+Confirm equal sealed roots across separate format-compatible stores,
+including the rebuilt dense store. A different timing base needs a
+matching A/A agreed with the lead and maintainer before booking.
+Measure validation and peak before
 finalizing the implementation. Require checker-valid integrated evidence
 on ten cells, eight pairs and all eight gates before freeze. Include
 the 1.05 history limits. A miss or changed proof boundary returns to
