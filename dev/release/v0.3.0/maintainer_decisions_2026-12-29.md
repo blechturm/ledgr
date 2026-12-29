@@ -243,3 +243,21 @@ limited to:
 2. **Finding 7:** the probe compares ordered rows of time, instrument,
    numeric price and target. The owed evidence run follows a passing
    re-check.
+
+### Cut 67 closed, LDG-3461 and LDG-3462 accepted, Cut 69 probe disposition (maintainer, 2026-12-29)
+
+Asked "Do you close Cut 67 and accept LDG-3461 and LDG-3462, and approve the
+Cut 69 probe fix within the evidence run?", the maintainer answered "yes".
+
+- **Cut 67** (WS129, LDG-3454) is closed after its close review and
+  combined qualification q2 (`qualification_q2.md`).
+- **LDG-3461 and LDG-3462** are complete. Cut 71 stays open for LDG-3463.
+- The q2 candidate `cf7daf27` is merged into `integration/v0.3.0` at
+  `6fc21983`. Only planning files differ from the qualified tree. The
+  register closure is at `71fd1ab4`.
+- **Cut 69:**
+  - Round 3 resolved finding 3; the product passes.
+  - The remaining probe item (finding 7: capture callback values as numbers,
+    with no `%.17g` text round trip) is applied within the owed evidence
+    run, with no further product round.
+  - Codex checks the probe lines together with the evidence record.
