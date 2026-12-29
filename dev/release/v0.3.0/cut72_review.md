@@ -49,3 +49,19 @@ The allocation fits the accepted direction. Patch the display obligations, witne
 9. **F9 — Resolved.** The affected-cell review, conditional machine slot, late-landing cost and fallback authority are explicit.
 
 The round 2 changes identify no other surface expansion. The pre-existing corporate-action refusal-count discrepancy stays with the maintainer. R was not run.
+
+## Round 3 re-check
+
+**PASS_AFTER_PATCHES.** Reviewed `0d2cb96b` and checked the changed citations against `a4813f38` and the WS12 citation against `1f54caea`. No R run.
+
+- **F1 — Resolved.** WS12's pre-close scratch render checks article discovery on the candidate. The production re-render remains a single pass.
+- **F2 — Not resolved as written.** The lead fallbacks are back, but the general shortening rule still conflicts with them.
+- **F3 — Resolved.** D2(a) needs explicit approval and keeps the summary guard, once-only stop reason and run-info output. D2(b) matches the gallery.
+- **F4 — Resolved.** The first-pulse fixture, differing bounds at the helper and class-and-count opener control distinguish the faults.
+- **F5 — Not resolved as written.** The 80-column rule and recorded warning inputs are explicit. The base history and candidate summary expectations still have gaps.
+- **F6 — Resolved.** The summary's old format is per instant, and the declared-horizon check is listed at line 77.
+- **F8 — Resolved.** The production estimate, conditional edit costs and six-method, eight-surface count are explicit.
+
+- **Blocks registration — D1 and D2.** Record the maintainer's choices. If D1(a) is chosen, amend only the overview wording. The quoted replacement drops the requirement that `summary()` list the same fields with the valuation evidence. Keep that clause and the no-assumption-label rule for fully evidenced runs (`inst/design/contracts.md:1642-1645`).
+- **Carry to close review — F2.** Apply the 80-character fallback to both empty and nonempty intraday prefixes and reconcile the general shortening rule with it. A nonempty achieved prefix shares the requested start, and the current `requested to` branch can reach 88 characters before the fallback is checked (`R/run-finalize.R:51-69`, `R/backtest-results.R:1051-1066`).
+- **Carry to close review — F5.** Match outcomes in the base tally for truncated histories. `quick-why-all` has `filled` and `no_fill` only in its tally at 80 columns. Require the candidate summary's return and its applicable basis together in the lead for every case, and retain the withheld check (`dev/audit/cut58/ws119/final/gallery-changed.txt:4449-4459`, `dev/audit/cut58/ws119/gallery_replay.R:102-112`, `inst/design/contracts.md:3750-3756`).

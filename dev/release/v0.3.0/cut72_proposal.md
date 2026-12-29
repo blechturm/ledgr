@@ -766,9 +766,12 @@ form is contracted that the layout would wrap.
   continuation, in the overview only. Cost: about 5 to 10 lines and one
   contract sentence.
   - **The contract sentence**, in `#contract-availability-disclosure`
-    (`contracts.md:1642-1645`), would read: "`print()` of a result shows one
-    `Point in time:` entry, which may continue on indented lines at the
-    console width."
+    (`contracts.md:1642-1645`), would change only the overview wording:
+    "`print()` of a result shows one `Point in time:` entry, which may
+    continue on indented lines at the console width, and `summary()` lists
+    the same fields with the valuation evidence." The following sentence
+    stays unchanged: a run whose applied facts are all evidenced shows no
+    assumption label.
   - **Joined-entry checks** replace the physical-line matches:
     - `test-plan-and-result-disclosure.R:64` (the default-horizon phrase);
     - `:77` (the declared-horizon phrase
@@ -1005,3 +1008,24 @@ WS12's gallery.
 | F9 | Resolved in round 2 | — |
 
 Nothing was declined.
+
+## Round 3 outcome and carried items
+
+Round 3 re-check: **PASS_AFTER_PATCHES** (`cut72_review.md`). Registration
+waits only for the maintainer's D1 and D2 choices. The D1(a) sentence above
+now keeps the `summary()` clause and the no-assumption-label rule, as round 3
+asked.
+
+Carried to the implementation's close review (binding on WS136):
+
+- **F2, intraday window fallback.** Apply the 80-character fallback to both
+  empty and nonempty intraday achieved prefixes, and reconcile the general
+  shortening rule with it. A nonempty prefix shares the requested start, and
+  today's `requested to` branch can reach 88 characters before the fallback is
+  checked (`R/run-finalize.R:51-69`, `R/backtest-results.R:1051-1066`).
+- **F5, replay expectations.** In the base role, match outcomes in the tally
+  for truncated histories (`quick-why-all` shows `filled` and `no_fill` only
+  in its tally at 80 columns). In the candidate role, require the summary's
+  return and its applicable basis together in the lead for every case, and
+  keep the withheld check (`dev/audit/cut58/ws119/gallery_replay.R:102-112`,
+  `inst/design/contracts.md:3750-3756`).
