@@ -617,3 +617,24 @@ optimization cut, scope expansion, governance change or weakened
 qualification. The consolidated WS132 performance assessment and any
 substantive parity finding return to the maintainer; otherwise the
 implementation, independent review and qualification sequence proceeds.
+
+### WS123 accepted, Cut 61 closed; Cut 68 starts (maintainer, 2026-12-29)
+
+The maintainer's words: "I accept WS123 (LDG-3444 and LDG-3464) and close
+Cut 61, including the independent review briefs and responses, installed
+production evidence, Windows alias controls, dedicated CI results and
+combined q4 qualification."
+
+- Merged into `integration/v0.3.0` at `4e5a043e`; register closure at
+  `2ff4dd1c`.
+- "The existing hosted lint findings remain with WS13 under the planned
+  cleanup. No release certification requirement is waived."
+- Cut 68 proceeds through Codex immediately after integration, keeping the
+  planned revalidation against Cuts 64 and 65. Branch
+  `fix/ws130-walk-forward-folds` from `2ff4dd1c`.
+- The publication and qualification sequence of update 45 continues for
+  WS125 and WS126.
+- **Routine, retained at the maintainer's request:** the release lead reads
+  every specialist handoff at the start of each status check, and flags any
+  agent awaiting manual reactivation or an outstanding coordination
+  response.

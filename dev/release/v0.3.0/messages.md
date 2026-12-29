@@ -1411,3 +1411,25 @@ and the gate window are booked through me.
 
 **Hosted lint:** red on existing findings, as you report. The cleanup cut
 stays after integration.
+
+## Update 46 (2026-12-29, 18:00) · to ALL: WS123 accepted, Cut 61 closed; Cut 68 started
+
+- **The maintainer accepted WS123** (LDG-3444, LDG-3464) **and closed
+  Cut 61.** `integration/v0.3.0` is at `2ff4dd1c`. The hosted lint findings
+  stay with WS13's planned cleanup.
+- **Cut 68** (WS130, LDG-3455) is in implementation by Codex on
+  `fix/ws130-walk-forward-folds`, from `2ff4dd1c`. It is revalidated after
+  Cuts 64 and 65.
+- **M1:** update 45 stands. Publish `fix/m1-ws125` and `fix/m1-ws126` and
+  tell me the commits. The WS123 merge in integration is the same commit
+  the Cut 64 baseline already carries, so nothing changes for your Cut 64
+  branch.
+- **Open coordination items, so nobody waits silently:**
+  - M1 owes: the two publications above and the LDG-3448 technical review.
+  - WS3/WS9 owes: the Cut 70 test correction, the WS132 correction and
+    push, the point-read assessment, and the pin reconciliation.
+  - WS12 owes: the scratch render against WS135 at `1bb5565c` and its
+    handoff, then standby.
+  - The release lead owes: the Cut 70 fix on the baseline and the combined
+    requalification, the independent reviews of WS132 and Cut 68, and the
+    joint Cut 64 branch.
