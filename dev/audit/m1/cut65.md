@@ -34,6 +34,12 @@ green3-lib build c965788e4 has identical production code.
   These corruption probes establish refusal obligations. Ordinary
   mixed exports need no manipulation.
 
+- With optional dplyr 1.2.1, filter to DONE or slice the first row.
+  Both views expose eight returns and no trades, like base subsetting.
+  Unlike the base subset they keep both owners in attached attributes.
+  Saving each view persisted 13 returns and one trade. A stricter read
+  alone would refuse artifacts just written by a supported workflow.
+
 ## LDG-3450 · qualify long histories and refuse ambiguous wide requests
 
 1. At the [resolvers](../../../R/sweep-retention.R#L1022-L1075) retain
@@ -43,8 +49,16 @@ green3-lib build c965788e4 has identical production code.
    candidate ID as unambiguous owner keys, with source sweep ID. Reject
    missing, duplicate, malformed and conflicting authority before coercion
    or deduplication. Use exact matching and the original row even on a
-   filtered or reordered view. Keep explicit ID order. Refuse ambiguous
-   repeated requests. Do not recover missing fields from labels.
+   filtered or reordered view. Keep view order by default and explicit
+   ID order otherwise. Refuse repeated requests with ledgr_invalid_args
+   before wide names can collapse. Do not recover missing fields from labels.
+   For both histories and trades scope inherited attributes to the view
+   before export or save. A match on either ID or original row requires
+   both to identify the same member in this sweep. Never filter away a
+   one-sided or cross-wired match. Exclude out-of-view parent observations
+   without dropping their [grid settings](../../../inst/design/contracts.md#contract-native-sweep-inputs).
+   On save check omitted pairs against the already admitted full map.
+   Use the same scoping in both tickets for the respective child.
 2. Keep DONE and INCOMPLETE long rows in scope and qualify every row,
    including the first, against its owner. No invented DONE. Explicit
    FAILED refuses, default supplies no failed observations. Require
@@ -75,7 +89,11 @@ green3-lib build c965788e4 has identical production code.
    supported. At open preserve every child for this sweep, for example
    by a child-led left join, rejecting missing owners before projection.
    Check recorded pulse indexes in order, and reconcile histories
-   against validated owners before returning results. Keep unretained,
+   against validated owners before returning results. Every stored child
+   must belong to a saved member, even when its row exists in the full
+   grid. Preserve saved_position separately from the reader's original
+   candidate_row order. Never backfill or silently clean up orphans.
+   Keep unretained,
    missing and corrupt evidence distinct. No new lookup per candidate.
    A malformed live owner or saved association needs a classed invalid
    input or invalid store refusal respectively. Preserve existing
@@ -92,7 +110,8 @@ green3-lib build c965788e4 has identical production code.
   No fills reconstruction or status column in storage.
 - Default to completed owners. On exclusions signal one classed warning
   ledgr_sweep_trades_excluded with excluded_candidate_ids in view order,
-  identify the IDs and explain named investigative access. Signal even
+  identify the IDs and explain named investigative access only for
+  INCOMPLETE owners. Never suggest requesting FAILED rows. Signal even
   when none qualify, returning a typed empty tibble. No warning on a
   genuinely empty view or all-complete request. A warning is visible to
   pooled analyses where a column alone or a quiet attribute can be missed.
@@ -103,7 +122,9 @@ green3-lib build c965788e4 has identical production code.
   to every public trade, including the typed zero-row schema. Keep
   unretained, not-found, not-completed and candidate-not-retained
   refusals. Preserve closed-trade objectives' [explicit completed
-  population](../../../R/sweep-filter.R#L165-L185) and scores.
+  population](../../../R/sweep-filter.R#L165-L185) and scores. As for
+  panels, reuse the filter's admitted population inside that call while
+  independently checking trade evidence. No second Q1 traversal.
 - Group validation at existing boundaries using aligned vectors and
   grouped counts. No R loop over rows or new per-candidate scan, additional
   persistent query, execution, hash, schema, retention mode or API.
@@ -114,9 +135,8 @@ green3-lib build c965788e4 has identical production code.
 ## Review and verification
 
 Obtain Type 2 review of the proposed disclosure and evidence boundaries
-before implementation. One WS127 in ticket order, with an independent
-Type 1 close across both
-tickets. They share owner checks, retention readers and help. Separate
+before implementation. One WS127 in ticket order with an independent
+Type 1 close across both tickets. They share owner checks, retention readers and help. Separate
 witnesses prevent a completed-only default from concealing lost history.
 Keep WS126 and the format transition independent. Return unresolved
 semantics to Type 2. Preserve rejection reasons and escalate a third
@@ -132,6 +152,12 @@ correction. Lead sequences WS136, revalidation and identity evidence.
   deletion, duplicate/gap and saved orphans independently. Refuse invalid
   writes before mutation. Preserve legitimate completed rankings,
   diagnostic results, panel hashes, membership, selection and retry audit.
+- Compare base subsets to optional dplyr filter, slice and arrange on
+  exports and save-as. Check raw saved child counts and member keys,
+  including the omitted owner's sole win, before reopening. Preserve
+  the [full map and both orders](../../../tests/testthat/test-native-sweep-inputs.R#L230-L238).
+  Test one-sided ID and row matches, cross-wiring and orphans owned
+  by mapping-only candidates. No new dependency.
 - Preserve the [ragged panel refusal](../../../tests/testthat/test-return-panels-and-retained-evidence.R#L85-L87)
   with a genuine owner-bearing control. The current fixture substitutes
   public long output without candidate_row. Keep that missing-owner case

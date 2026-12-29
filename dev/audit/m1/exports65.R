@@ -32,6 +32,21 @@ check <- function() {
     print(result(ledgr_sweep_trades(bad)$trade_seq))
   }
   con <- ledgr:::get_connection(s)
+  if (requireNamespace("dplyr", quietly=TRUE)) {
+    views <- list(base=sw[1L,], filtered=dplyr::filter(sw,status=="DONE"),
+                  sliced=dplyr::slice(sw,1L))
+    for (id in names(views)) {
+      v <- views[[id]]
+      print(list(id=id, attached=c(nrow(attr(v,"sweep_returns")),nrow(attr(v,"sweep_trades"))),
+        public=c(nrow(ledgr_sweep_returns(v)),nrow(ledgr_sweep_trades(v))),
+        saved=result({
+          invisible(ledgr_sweep_save(v,s,id))
+          read <- ledgr_sweep_open(s,id)
+          DBI::dbGetQuery(con,paste("SELECT (SELECT count(*) FROM sweep_returns WHERE sweep_id=?) AS histories,",
+            "(SELECT count(*) FROM sweep_trades WHERE sweep_id=?) AS trades"),params=list(id,id))
+        })))
+    }
+  }
   for (tab in c("sweep_returns","sweep_trades")) {
     n <- DBI::dbExecute(con,paste("UPDATE",tab,"SET candidate_row=77 WHERE sweep_id='mixed' AND candidate_row=2"))
     print(list(table=tab, changed=n, reopened=result({
