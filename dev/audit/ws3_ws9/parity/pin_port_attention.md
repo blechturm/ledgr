@@ -1,0 +1,63 @@
+10 attributed with evidence; 26 attributed by bound; 14 unexplained. These are the preparation-5 kinds, rerun with the saved scripts.
+
+## 1. Transformed execution prices, fees, cash and quantities
+
+324 row pairs compared; 324 reproduced; 0 not reproduced. These are 81 fills (batch 36, combo 45), four fields per fill, with both endpoints checked by literal numeric equality.
+Recorded: u0 = round(open,8)*(1+side*10/20000); booked p0=round(u0,8). Current: u1=open*(1+side*10/20000); booked p1=u1. Side is +1 for BUY, -1 for SELL.
+The script decodes the cost chain, risk cap and initial cash from each recorded runs.config_json. Both chains charge (0+1)+abs(q*u)*5/10000 before final booked-price rounding. Cash delta is -(q*p+fee) for a buy and q*p-fee for a sale.
+Each full trajectory starts with cash 5000 and zero holdings. Execute the preceding targets, sales before buys, in instrument order. Mark at round(close,8) or exact close. E=cash+sum(held*mark). On authored sizing pulses request floor(weight*0.9*E/mark), otherwise hold; apply min(request,0.25*E/mark). Quantity is abs(target-held).
+[Every fill and all four comparisons](E:/ledgr-tmp/pin-port-all/attention6-final-2/prices-recorded-chain/price_rule_rows.csv) gives both observed values, both rule values and all four equality flags; every recorded value equals the rounded rule and every current value equals the exact rule. No tolerance decides equality. Cross-rule coincidences are retained explicitly.
+The first replay wrongly assumed unrounded legacy opens; it was corrected to include legacy input rounding before classification. The exact trajectory already reproduced all current values. This was an input-rule correction, not a bound adjustment.
+
+## 2. Decision-boundary discontinuities
+
+46458 keyed discrete comparisons across 64 workloads; 15 differences, all listed with their pulse and continuous endpoint values in pin_port_attention_rows.csv.
+Compared 1282 fill instrument/side/time rows, 1634 decided-instrument sets, 1634 held-instrument sets, 185 helper quantities, 15076 diagnostic stage/outcome/reason-code/mark rows, 15076 reason structures, 11462 sign/risk-binding rows, and 7 diagnostic stops. Also compared 57 committed and 45 sweep status/stop/completion records.
+None found in fill instruments/sides/times, pulse sets, whole-unit quantities, diagnostic stages/outcomes/reason codes/mark sources or ages, or stops, among those counted rows. Numeric history payloads are separated from discrete text; K53 already reconciles 390 reason rows, and its saved replay verifies all 558 numeric elements.
+The 15 differences are five BBB raw-target sign/risk-binding changes, repeated in run, sweep_w1 and sweep_w2 for dense_risk_features/loose. Pulses 2020-01-01 and 2020-01-02: 0 -> -5; 2020-01-04, 2020-01-05 and 2020-01-07: -5 -> 0. Corresponding prices are 50,51,49,48,52 on both sides. Long-only keeps every risked target at zero. No price straddles a threshold here.
+Preparation 5 already reproduces the seed rule and eight branches using recorded/current candidate seeds 669714175/1789470332; reuse that complete proof rather than rerunning it. Owner: Cut 54 / LDG-3398, tickets.yml:27176-27184; contracts.md#contract-strategy-reproducibility; NEWS.md:216-219.
+Coverage limits: 54 records in [diagnostic_coverage.csv](E:/ledgr-tmp/pin-port-all/attention6-final-2/analysis-delivery/diagnostic_coverage.csv) name missing old traces. A retained terminal tail is compared only on its recorded keys. Missing worker fills or earlier decisions/holdings/stale/frozen flags are not called equal. Full recorded instrument traces are missing for the two feature workloads and worker-only paths; public functions cannot recreate their historical outcomes.
+The A0 committed records are reused for a sweep only after every retained equity and closed-trade projection agrees independently on the recorded side; the current public witness must also match its retained equity. Unseeded witnesses advance exactly one recipe draw per pulse between candidates, restoring the caller state afterward.
+[Every compared discrete row](E:/ledgr-tmp/pin-port-all/attention6-final-2/analysis-delivery/discrete_rows.csv) retains the continuous context. The failures reader omission is aligned by run_id/diagnostic_seq, excluding only a0-failures-bad/1, as preparation 5 already established on 14 shared diagnostics.
+
+## 3. Complete sweep vectors
+
+3601 numeric row comparisons: 1218 candidate-metric cells, 1952 retained-return cells (976 rows), and 431 retained-trade P&Ls. 2374 inside their bounds; 1227 without a derivable bound; 0 beyond a finite bound. All unavailable-bound rows are listed under point 3 in the exception CSV.
+[Both complete retained rows](E:/ledgr-tmp/pin-port-all/attention6-final-2/analysis-delivery/complete_retained_rows.csv) also check the shared status, timestamp, sequence and win/loss fields: 1407 row pairs; 0 discrete differences. Format-only added columns remain visible in the complete row values.
+Primitive dP is the own-input difference after the stated rounding/transform rule. d(q*p) <= abs(q0)*dP+abs(p1)*dQ. dQ follows the authored sizing/cap rule and prior holdings; cash sums checked event bounds; position value sums held/mark product bounds; equity adds cash and position value. FIFO bounds propagate matched quantities, both prices, allocated entry fees and exit fees.
+For d(a/b), use da/abs(b0)+abs(a1)*db/abs(b0*b1). Return and annual return propagate E_last/E_first-1 and (E_last/E_first)^(252/(n-1))-1. Period return uses adjacent equities. dMean <= mean(dR), dSd <= sqrt(sum(dR^2)/(m-1)); volatility scales dSd by sqrt(252), Sharpe applies the quotient bound to (mean-rf_period)/sd. The dense risk recipe uses its authored 0.04 annual rate, rf_period=(1.04)^(1/252)-1; the others use zero. Drawdown uses each prefix maximum; avg_trade averages the FIFO bounds. Frozen weight checks every frozen gross/equity ratio and both retained maxima.
+The arithmetic allowance is exactly 4 ULPs per operation at the larger operand, propagated onward; ULP(x)=2^(floor(log2(abs(x)))-52), ULP(0)=2^-1074. No decimal/relative tolerance is added. Equal cells and paired missing values have bound zero. Missing derivations have NA bounds and are counted outside, not as measured finite-bound exceedances.
+Corrections to the saved derivation: cash accumulation must use the balance magnitude, not the smaller event delta; stale_reduction has the authored 0.3 cap; skipped decisions require last accepted marks; risk/execute diagnostic rows project their keyed decision/fill; opening lots enter once. Different FIFO exhaustion topology receives no guessed bound.
+An initial position-sum endpoint check used unordered ordinary Python addition with one final four-ULP check. It now sorts instruments and uses compensated summation to match the R sum rule; the propagated per-operation allowance is unchanged. This corrects the summation rule, rather than enlarging an allowance after a failed row.
+The worker-missing recipe reuses the identical missing-bar recipe only after every old and current retained equity/return element agrees. The fixed-quantity worker recipe checks E_t=5000+q*(close_t-second_open), q=1/2, on both endpoints. These formulas are saved in pin_port_bounds.py and pin_port_attention.py.
+Unavailable dependencies by workload: fe_bar_native 756, fe_declared 328, s5_workers_sizing 143. The missing old sizing/FIFO/mark traces are the same remaining gap preparation 5 reports; retained scalar metrics alone do not supply them.
+The unproved-row multiset was checked against preparation 5 by workload/table/column and both numeric values: 0 only in preparation 5; 0 only here. Keys and all repeated paths remain in the full row file.
+[Complete sweep vectors and row bounds](E:/ledgr-tmp/pin-port-all/attention6-final-2/analysis-delivery/complete_sweep_numeric_rows.csv) include equal rows and every candidate. [Preparation-5 numeric replay](E:/ledgr-tmp/pin-port-all/attention6-final-2/reconciliation-delivery/numeric_rows.csv) and [50 recomputed classes](E:/ledgr-tmp/pin-port-all/attention6-final-2/reconciliation-delivery/kinds.csv) preserve the original three counts; H is independently replayed with public TTR 0.24.4.
+
+## 4. Ranking, selection and promotion
+
+47 candidate table orders and 87 original grid coordinates compared; 0 changed orders. 0 recorded ranking criteria, 0 selected candidates and 0 promotions are authored by these affected sweep recipes.
+These sweeps return candidate rows; no selection may be invented from the largest retained metric. The walk-forward recipes that author argmax(sharpe_ratio) are outside this affected public-port set. Consequently there are no recorded criterion-value swaps or selected/promotion results to compare here.
+The eight feature-route tables rename 16 labels but preserve candidate_row order. [All grid-coordinate/label pairs](E:/ledgr-tmp/pin-port-all/attention6-final-2/analysis-delivery/candidate_label_alignment.csv) retain the names on both sides; [candidate_orders.csv](E:/ledgr-tmp/pin-port-all/attention6-final-2/analysis-delivery/candidate_orders.csv) records every order. Alignment uses the supplied original coordinate, never a current view position.
+
+## 5. Structural and diagnostic owners
+
+47 field/text rows inventoried; 25 have a named-field commit/ticket citation; 1 reuses the complete 390-row reason proof; 21 remain undisposed. See pin_port_attention_owners.csv for every field, change, commit, cut and citation.
+The previously uncited native alias_identity_map sweep/candidate field is introduced by 11352356b (Cut 55 / LDG-3409, R/precompute-features.R and R/sweep.R). definition_links and sweep_definitions are introduced by b41c7aeea (Cut 54 / LDG-3398). strategy_source is introduced by 36d210b87 (Cut 52 / LDG-3377). Each CSV citation names the exact field in the patch and joins it to the ticket scope; no owner is inferred from size or a version resemblance.
+Preparation 5 already completes native diagnostic payloads: 47 cells, 111 logical rows; K83 belongs to 2d08ee697, Cut 55 / LDG-3406, native feature_identity/detail (contracts.md#contract-result-read-surfaces; NEWS.md:90-91). Its 52 price and four target leaves were bounded. The three changed-message cells K111-K113 belong to e9b46a706, Cut 57 / LDG-3423. Both full-text git log -S searches confirm a literal replacement at the existing finite guards, with no check-order change; reuse those complete proofs.
+Undisposed changed value/compound fields: alias_map_hash, candidate_features, candidate_label, cost_model_hash, execution_assumptions, feature_engine_version, feature_fingerprints, feature_ids, feature_set_hash, feature_union, feature_union_hash, identity_rule_version, metric_context_hash, params, resolved_schedule_hash, risk_chain_hash, schedule_hash, snapshot_hash, strategy_hash, strategy_preflight, strategy_schedule_hash. Their field-introduction search alone does not reproduce or dispose of changed hash/nested leaves. K79-K82 therefore stay unexplained despite the four newly located field owners.
+[Exact git searches and named-field patches](E:/ledgr-tmp/pin-port-all/attention6-final-2/owners-verified/owner_searches.json) retain the git log -S evidence. tickets.yml, NEWS.md and the stable contract groups are cited per field in the owners CSV.
+
+## Rerun commands and scope
+
+Run from the checkout, one command per call. The single driver invokes each R process serially, through public functions, with workers=1. The library stays pinned to 40343f75; the outcome directory is read-only. Choose a fresh output directory.
+```powershell
+python -B dev/audit/ws3_ws9/parity/pin_port_prep6.py ../ws3-ws9-env/lib-40343f75 . ../pin-outcomes-7f65733f E:/ledgr-tmp/pin-port-all/prep6-rerun
+```
+The driver runs pin_port_capture.R, pin_port_redact.R, pin_port_prices.R, pin_port_history.R, pin_port_attention.py, pin_port_reconcile.py, and pin_port_owners.py in that order. Every script has its standalone usage line; pin_port_bounds.py supplies the common arithmetic and recorded-codec parser. Redaction covers legacy multiply escaped home locators in scratch metadata.
+This run's complete raw captures and numeric rows are under E:/ledgr-tmp/pin-port-all/attention6-final-2/capture. Successful commands and expected workload refusals remain visible in the command output. Earlier development captures are superseded; no failing attempt is blended into these results.
+No package/design/test files, prior attribution/reconciliation files, git configuration, branch or commit were changed. No acceptability judgment is made.
+
+## Kind-class changes
+
+None.
