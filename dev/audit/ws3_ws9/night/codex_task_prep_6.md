@@ -73,6 +73,13 @@ counts and do not repeat the work.
 4. If a result changes the class of a kind in
    `pin_port_reconciliation.csv`, do not edit that file: list the kind and
    its new class at the end of the report.
+5. **The scripts.** Preparation 5 used an in-memory capture companion and
+   bound calculations that were not saved. Save every script this task and
+   preparation 5 need to be rerun under `dev/audit/ws3_ws9/parity/`
+   (for example `pin_port_capture.R` and `pin_port_bounds.R`), each with a
+   usage line, so that the reconciliation's three counts and this task's
+   results can be reproduced from the repository and the recorded outcomes.
+   State the commands in the report.
 
 ## Rules added to preparation 5's
 
