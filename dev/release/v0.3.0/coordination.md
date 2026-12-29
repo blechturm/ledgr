@@ -132,6 +132,15 @@ the retained product) waits for Cuts 64, 65, 69 and 70 to integrate.
 - **Both specialists acknowledge the handover in writing:** WS3/WS9 on its
   branch, ledgr-bench in its local handoff.
 
+**Handover confirmed, 2026-12-29.**
+- WS3/WS9 acknowledged on `audit/ws3-ws9-v0.3.0` at `437a6030`, with
+  `pmwr_prerequisites.md` and `pmwr_amendment_narrow.md`.
+- ledgr-bench acknowledged in local commit `1f83d41` on
+  `coord/release-v0.3.0`, `coordination/release-v0.3.0/handoff-2026-12-29.md`.
+- Record correction: the eight bench commits are public; bench `main` at
+  `06fb7c9` was pushed on the maintainer's instruction, and CI is green. The
+  reference image is still unpublished.
+
 **PMwR amendment** (consolidated by the release lead):
 - ledgr-bench gives the benchmark-side assessment; WS3/WS9 gives the
   release-side assessment.
