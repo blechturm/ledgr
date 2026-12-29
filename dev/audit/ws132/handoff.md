@@ -10,6 +10,58 @@ Authority: LDG-3458 as registered, the approved
 [WS132 proposal](https://github.com/blechturm/ledgr/blob/4edf5de87/dev/audit/ws3_ws9/cut64_ws132.md)
 with W1 to W11, and MA2 to MA4 of the accepted membership synthesis.
 
+## Review round 1 (2026-12-29)
+
+The independent implementation review
+([implementation_review.md](implementation_review.md), verbatim) is
+CHANGES_REQUIRED: six blocking findings and two advisories, every fix
+inside the accepted design. All eight are applied.
+
+| Finding | What changed | Commit |
+| --- | --- | --- |
+| 1. The declared-session view proved `view$members` but published `view$axis`, `view$member` and `view$held` | At each committed header the view is checked on the very axis and flags it publishes, before any filter: members first with the header's digest, the rest held, unique and in byte order, the axis filling the header's cells. The bar-native view's configured vector must have the header's digest and fill its cells | `37665a94` |
+| 2. The view's inputs and headers come from separate statements | Option A, below. A pulse at which the decoded trace holds an instrument decision must have a header at the lookup; a missing one refuses | `37665a94` |
+| 3. The fixed path hashed `ax` while holds use `dict`; the suffix check counted held nonmembers upstream of the bar join | The fixed header's digest and member count come from the dictionary in its ordinal order. The held nonmembers' cells are formed once, before any filter; the read refuses a header one of whose held nonmembers has neither a stored decision nor a finite sealed close, and the holds are read from that same relation | `aed76acd`, `9c7558b5` |
+| 4. Unqualified digest functions; the empty-ID test and `IS DISTINCT FROM` followed the collation | Every digest function is named in DuckDB's own catalogue and no operator is used. The empty-ID tests and the digest comparisons are typed `COLLATE C` | `aed76acd`, `9c7558b5` |
+| 5. The hold-generation shortcut had lost its guard | A read of one cell whose decision is stored generates no hold: a guard inside the one statement. The header proof does not depend on it | `9c7558b5` |
+| 6. The removal controls did not isolate the reads | Public removal pairs with validation already satisfied, the INCOMPLETE recovery witness and the witness index: Codex, under [codex_task_round1.md](codex_task_round1.md) | with the witnesses |
+| 7. Work for sinks and pulses without a header; wording; extra passes in the view | No digest index for a sink without headers; no digest for a pulse without a context cell. One digest per consecutive run of identical lists, in the fold and in the view. The view's check runs inside its existing per-pulse preparation | `4d50236c`, `37665a94` |
+| 8. Cost wording; stale comments; telemetry recovery link | The cost section below states the observed peaks and calls margins and stage costs estimates. Codec-3 comments removed. Telemetry And Recovery links to the reconstruction rule | `aed76acd`, this commit |
+
+### Finding 2: why no transaction, and what that leaves
+
+The synthesis asks for the comparison "in the same consistent store read".
+The finding's wording asks for one consistent read across the trace scope,
+the projection inputs and the header lookup.
+
+**What option A does.** The view already compares what it resolves with
+each header's digest. The hole was a header deleted after the decode and
+before the lookup: that pulse then counted as having no header and passed
+unchecked. Now every time at which the decoded trace holds an instrument
+decision must have a header row at the lookup. A missing one is a missing
+operand and refuses.
+
+**What it closes.** Any single change by another connection between the
+view's statements fails closed: a deleted header refuses; a changed digest
+or changed facts make the comparison differ and refuse. The projection's
+facts come from the sealed snapshot, which the source proof covers.
+
+**What it is not.** It is not a literal single snapshot of the store across
+the view's statements. The one interleaving left is a change to both the
+header and the facts that keeps them equal, which is the coordinated rewrite
+the contract already places outside the proof.
+
+**The alternatives, for the reviewer.**
+
+| Option | Effect | Cost |
+| --- | --- | --- |
+| B. A read transaction, validation cold on every read | A single snapshot. The cached validation is refused inside an explicit transaction (`R/diagnostic-decoder.R`, `ledgr_diagnostic_require_coverage()`), because an uncommitted change is visible only to that connection | One whole-trace validation per availability or explanation read: 0.35 to 0.40 s on the gate's calibrated baseline. A later history read would go from 2.25 s to about 2.6 s (ratio about 1.16 against the 1.05 gate), a later point read from 0.68 s to about 1.05 s (limit 1.00 s). Estimates from the baseline record and the look; both gates would miss |
+| C. A read transaction with the cached validation admitted when ledgr opened it on an idle connection | A single snapshot at no read cost. ledgr's own read transaction holds no uncommitted row, so the reason for the rule does not apply to it | It changes the accepted validation boundary: a decision for the maintainer |
+
+The release coordinator ruled that A needs no maintainer decision and that
+the reviewer rules on it at the re-check. `ledgr_diagnostic_require_coverage()`
+is untouched.
+
 ## What a researcher gets
 
 The decision record of a run names the instruments its strategy was shown,
@@ -45,8 +97,10 @@ Each is a choice inside the accepted design. The reviewer should check them.
 1. **No hunk in the prepared provider.** The proposal expected the provider
    to expose a "same prefix" signal. The fold compares the member vector it
    is about to hand over with the last one it digested (`identical()`), and
-   digests only when it differs. That is the strongest form of "known to be
-   the same", and it needs nothing from the provider. A fixed basket hands
+   digests only when it differs: one digest per consecutive run of
+   identical lists (a sequence A, B, A digests A twice). That is the
+   strongest form of "known to be the same", and it needs nothing from the
+   provider. A fixed basket hands
    the same vector every pulse and is digested once.
 2. **The stored-point pre-read is gone.** A point read used to ask first
    whether the cell had a stored decision, and resolved the axis only for a
@@ -135,10 +189,20 @@ the protocol's own workload), [cost_look_summary.R](cost_look_summary.R),
 | Point read, first | 1.904 s | 2.135 s | 1.122 | 5 |
 | Point read, later | 0.856 s | 1.127 s | 1.316 | 5 |
 
-Process peaks did not grow. The later repetitions of the history and point
-cells ran beside other jobs; the same read varies by about 0.2 s between
-processes here, so a ratio within a few percent of one is not established
-either way by this look.
+Process peaks, medians: the full unscheduled read 3,077 to 3,112 MiB, the
+point read 1,193 to 1,196 MiB, the history read 1,196 to 1,193 MiB, the
+unscheduled run 1,549 to 1,385 MiB (three calls). These are preparation
+figures; the later repetitions of the history and point cells ran beside
+other jobs, and the same read varies by about 0.2 s between processes here,
+so a ratio within a few percent of one is not established either way.
+Every margin against a gate below is an estimate from these figures and the
+calibrated baseline, not a measurement under the gate's conditions.
+
+**The figures in this section were measured on `c3389bde`, before review
+round 1.** Round 1 changed the point read's statement (the hold-generation
+guard and the held-nonmember relation). The re-measured parts are in
+`point_parts_round1.csv` once Codex's task has run; until then the parts
+table below describes the statement as it was.
 
 ### The point read: where the 0.2 s goes
 
@@ -164,9 +228,11 @@ five, two requests, [read_probe.R](read_probe.R) `--point-parts`):
 | For comparison: the axis of every header of the run | 0.17 to 0.19 |
 
 So the cost is the membership resolution, which is the same work whether
-one header or all are asked for. Hold generation adds about 0.03 s to a
-stored point and emits nothing. Nothing is materialized that the proof does
-not read.
+one header or all are asked for. Hold generation added about 0.03 s to a
+stored point and emitted nothing; round 1 closes it with a guard. The parts
+are separate executions of pieces of the statement, not a plan trace: they
+bound what each piece costs alone and do not establish what the whole
+statement materializes.
 
 Alternatives tried or sized, inside the maintainer's limits (no other
 cache, no second decoder, no added stored evidence):

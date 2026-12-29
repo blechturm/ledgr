@@ -2452,7 +2452,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   records no sampled per-stage clocks (LR-27).
 - A failure after the fold has committed but before equity and `DONE`
   finalization records `FAILED` with the original error. Valid committed
-  completion evidence permits publication recovery without strategy execution;
+  completion evidence permits publication recovery without strategy execution,
+  after the committed decision trace has been validated as
+  [State Reconstruction](#contract-result-reconstruction) requires;
   if completion is absent the next admitted execution atomically replaces
   derived attempt output and restarts the same run identity from pulse one.
   It must not mix attempts, and
@@ -3890,9 +3892,15 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   statement, the member list of every header in its time scope with the
   header's [`member_digest`](#contract-persistence-fold-evidence), and a
   point read its header's whole list, also when a stored row answers it. A
-  read whose filters select no row still refuses an unproved axis. The
-  availability views compare their own ordered members at each committed
-  header before any instrument filter; at other times they project as before.
+  read whose filters select no row still refuses an unproved axis. A read of
+  one cell whose decision is stored generates no hold. A held nonmember of a
+  header in scope needs a stored decision or a finite sealed close, or the
+  read refuses. The availability views are checked on the axis and flags
+  they publish, before any instrument filter: at each committed header the
+  members come first with the header's digest, the rest are held, unique and
+  in byte order, and the axis fills the header's cells. A pulse at which the
+  decoded trace holds an instrument decision must have a header; at other
+  times the views project as before.
   `feature_identity` and `detail` are native list-columns. Absent records
   give `NULL` and an explicitly empty detail gives `list()`. Keep the
   memory sink's restricted retention and original diagnostic sequences.
