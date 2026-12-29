@@ -49,3 +49,85 @@ Debug-on DuckDB 2.0.1 topic run on a scratch copy of the pin: 1,450 passing expe
 **Contract · blocks the joint pin.** Restore MA3's consistent-read requirement in `#contract-result-read-surfaces` and describe the checked flags after fixing 1 and 2. Option A detects a missing header at lookup for a decoded decision and can mix states after lookup. Clarify in `#contract-persistence-fold-evidence` that the statement rule includes stored points and empty filtered results. `#contract-result-reconstruction` preserves ledger authority, refusal before replay or writes on detectable contradictions, and the limit of snapshot verification for ledger events (inst/design/contracts.md:2181–2189, :3892–3903, :4124–4134).
 
 Debug on, DuckDB 2.0.1. Fold evidence passed 472 expectations and state reconstruction passed 497. Both new counterexamples reproduced separately. The two-engine removal results come from the checked-in records. No timing was run.
+
+## Round 3 re-check
+
+**PASS** at `f5d5924e` against `b40a3160`. Reviewed by an independent clean-context Claude reviewer, continuing the earlier reviewer's record after that tool became unavailable. Nothing blocks the joint pin. Items A1 to A6 below are advisory.
+
+### Earlier findings
+
+1. **Resolved.** Flags are read by ID on the unfiltered axis (R/availability-results.R:561–577). A missing or duplicate flag name refuses, and held must equal what the decision-time position gives (:574–575, :588). Valuation and the published `member` and `held` columns use the checked values (:690–696). The kept state is keyed on every input it is derived from: the axis and the member, held and position name lists (:563–564), and the axis with its member count (:591). The witness applies its six faults at pulse 3 after two clean pulses. It fails when the indexes are computed once (4 failures), when the member names leave the key (4) and when the axis leaves the key (2). It does not exercise two key elements (A1).
+2. **Resolved.** Each view read is one rollback-only transaction around all its reads of the projection. The cache rules hold at all six placements on both engines (table below). My round 2 interleaving now returns the reference on both reads, and a fresh read refuses. Two reads still happen before BEGIN (A2, A3).
+3. **Resolved, not regressed.** The decoder statements are unchanged except the point guard, which now reads its pulse from `hdr` (R/diagnostic-decoder.R:760). This is equivalent because `hdr` is filtered to `header_ts` (:210–212). Witnesses c and d pass.
+4. **Resolved, not regressed.** Witnesses a and b pass on both engines.
+5. **Resolved, not regressed.** Witness e passes. The guard change is the equivalence above.
+6. **Resolved, not regressed.** No reader or recovery code changed this round. The removal records were not re-run.
+7. **Resolved.** The handoff says "one digest per consecutive run of identical lists" throughout.
+8. **Resolved.** The 0.03 s attribution and the promised pre-read saving are gone, the two probe requests are named (handoff.md:538), and option C's cost is labelled unmeasured.
+
+### Check 3: one view read, in order (from the code, then run)
+
+`ledgr_diagnostic_consistent_read()` (R/diagnostic-decoder.R:681–702) does these steps:
+
+1. Two transaction-id reads (:682). If they match, the transaction is the caller's. ledgr runs the read inside it, issues no BEGIN or ROLLBACK, and validates cold (the hit at :627 fails `own` and the explicit-transaction test, so :634 drops the proof).
+2. The validation before BEGIN (:683), in autocommit. It reads the coverage row and the summary row, then takes token T0 (:617). On a hit it stops. On a miss it validates, reads the reconciliation rows, and takes T1 (:660). It stores T1 only if T1 equals T0 and no transaction is open (:663–664).
+3. BEGIN and an id read under `suspendInterrupts` (:691–698). The id read fixes the run catalogue's snapshot (probe line 1d). The id is recorded as ledgr's own.
+4. Inside, each decode's `require_coverage()` reads the coverage row, the id (`own`) and the summary row, then takes token Tin. If Tin equals the stored token, it uses the stored proof. Otherwise it validates the snapshot cold. It never stores (:652, and also :664).
+5. ROLLBACK on every exit (:686–690).
+
+One commit by a second connection, deleting AAA's sealed close at 2020-01-02 (E:/…/r3c_placements.R). "Validations" counts whole-trace validations in the read, so 0 means a stored proof was used. The results were identical on DuckDB 2.0.1 and 2.0.0:
+
+| The commit lands | Availability read | Explanation read | Next read | Proof of one state used for another? |
+| --- | --- | --- | --- | --- |
+| before the validation before BEGIN | refuses, 1 | refuses, 1 | refuses, 1 | no: the miss validates the new state |
+| during it, after T0 and before its statements | refuses, 1 | refuses, 1 | refuses, 1 | no |
+| during it, after its statements and before T1 | refuses, 2 | refuses, 2 | refuses, 1 | no: T1 differs from T0, nothing is stored, and the inside validates cold |
+| between it and BEGIN | refuses, 1 | refuses, 1 | refuses, 1 | no: Tin differs |
+| between BEGIN and the id read | refuses, 1 | refuses, 1 | refuses, 1 | no: the snapshot holds the commit and Tin differs |
+| between the first SQL read and the file look | reference, 1 | reference, 4 | refuses, 1 | no: the old snapshot is validated cold |
+| after the file look | reference, 0 | reference, 3 | refuses, 1 | no: the stored proof is for the snapshot. Later decodes in the explanation see a changed token and validate cold |
+
+**Store rule.** It holds. Its witness ("…stores no proof", the arm `validating`) fails when only `identical(validation_state, before)` is removed (4 of 42 fail). The use-never-store rule also holds. Removing `!own` at :652 leaves that witness green, because :664 already refuses to store inside any transaction (A6).
+
+**The update-to-itself question.** By reading, the claim holds for this case. Validation depends only on committed rows of the run and source catalogues, R-side inputs and the session's own settings. A commit that writes nothing to either file cannot change any value a validation statement reads. Catalogue changes, macros and sequences committed by another connection write the WAL. Changes the token cannot see are not commits: session or global settings and caller-defined operator macros, which are the routed caller-settings limit. The token's real limit is file-time resolution. A commit plus checkpoint that left the WAL absent, kept the main file's size and fell in the same timestamp tick would be missed. This was not observed (probe 3d) and is the inherited limit the contract states.
+
+### Check 5: witnesses of condition 5
+
+| Class | Witness | Before (`355be16e`) | After (`4d8e7ba9`), 2.0.1 and 2.0.0 |
+| --- | --- | --- | --- |
+| concurrent modification | "a view read publishes one committed state when a close is deleted during it"; "…publishes the state it started on…" | fails (1 failure and 1 error; error) | passes 8 of 8 and 43 of 43 |
+| stale cache | "a commit around the start of a view read is validated cold and stores no proof" | fails (4 failures and 1 error) | passes 42 of 42 |
+| caller-owned transaction | "…ends its own read transaction on every exit and leaves a caller's transaction as found", caller part | passes (the old code had no transaction) | passes: cold validation, same id, change still uncommitted |
+| rollback | same case: transaction active inside, gone after, file size and time unchanged | fails (2 of 34) | passes 34 of 34 |
+| error path | same case: refusal arm and interrupt arm | in the 2 above | passes |
+
+The before and after columns come from the checked-in records. I re-ran the whole fold-evidence file at f5d5924e on both engines.
+
+The store-rule arm was added after `355be16e`, so its "before" record does not isolate the rule. My mutation run above does.
+
+### Check 6: scope
+
+The round adds 150 and removes 56 production lines in two files, net +94, many of them comments. It adds one function (`ledgr_diagnostic_consistent_read`), one handle field (`diagnostic_read_transaction`) and one store condition. The explanation body moved unchanged into `ledgr_run_explanation_read()`. `last` is a per-read local memo. There is no transaction framework, no second cache and no persisted evidence. The store marker, binding keys, snapshot and run identity and economics are untouched: the package diff is only R/availability-results.R and R/diagnostic-decoder.R.
+
+### Check 8: baseline tests
+
+`git diff 078a685e f5d5924e -- tests/` adds lines only to test-persistence-fold-evidence.R. In test-state-reconstruction.R:257–281, one baseline case is amended: it now first expects the refusal, then makes the edit coherent and keeps the original +1 dollar expectation. That is the maintainer's recovery-refusal disposition of 2026-12-29, settled in round 1. No baseline test changed this round.
+
+### Check 9
+
+Advisories 7 and 8 are applied. The operator-macro limit stays routed to the caller-settings work. Two simplifications are applied. The `xstored`/`stored` union was declined with a reason (scan placement unmeasured). I accept that.
+
+### Remaining items (all advisory)
+
+- **A1 · advisory. The witness misses two key elements.** In `fault`, test-persistence-fold-evidence.R:743–748, no fault changes the member count with an equal axis or changes only the held names. If `last$n` leaves the key at R/availability-results.R:591, the input "`member[["AAA"]] <- TRUE` at pulse 3" publishes AAA as a member and the witness stays green. If the held names leave the key at :563, a held-name swap or duplicate at pulse 3 is not refused (values still match positions). The current code refuses all three (r3c_flags_extra.R, 2.0.1). Patch: add `if (fault == "count") v$member[["AAA"]] <- TRUE` and `if (fault == "held_names") names(v$held)[match(c("BBB", "AAA"), names(v$held))] <- c("AAA", "BBB")` to the fault list.
+- **A2 · advisory. The source binding and seal check run before BEGIN.** These are `ledgr_backtest_ensure_snapshot()` at R/availability-results.R:780 and :885, and the envelope read in R/snapshot-verification.R:125–154. Sequence: the check passes, then a second connection commits `UPDATE snapshots SET status = 'FAILED'`, then BEGIN. The overlapping read publishes the reference from a snapshot whose committed status is unsealed, and the next read refuses `LEDGR_SNAPSHOT_NOT_SEALED` (r3c_envelope.R, 2.0.1). The values were unchanged. Condition 2's list and the contract text do not claim this check, and the hash is process-cached in any case. NEWS ("from start to end") claims more. Patch: call `ledgr_prove_source(con)` first inside the read callback (an envelope read plus the cached hash), or change NEWS to "from the decision trace to the published projection".
+- **A3 · advisory, uncertain reach. An external source catalogue's snapshot is fixed later.** A separately attached catalogue's snapshot is fixed at its first read, which comes after the file look, not at the id read (r3c_attached.R (a)). On Windows nothing in the process can commit to a READ_ONLY attachment: same-instance writes, re-attach, and second-instance open or attach are all refused (b1–b4). I did not check POSIX locking. Patch: read the source catalogue once right after the id read when it is a separate attachment, or state the limit in the contract.
+- **A4 · advisory. Contract text.** `#contract-result-read-surfaces` (inst/design/contracts.md:3908–3922) omits the new store condition (the token before validation must equal the token after). "Read after the transaction's snapshot is fixed" holds for the run catalogue only (A3). Add one clause for each.
+- **A5 · advisory. Handoff wording.** "no baseline test was changed" (handoff.md:161) should name the state-reconstruction amendment made under the disposition.
+- **A6 · advisory, no change needed.** For correctness, `!own` at R/diagnostic-decoder.R:652 duplicates the explicit-transaction test at :664. It saves two token reads inside the transaction. The S5 witness rests on :664.
+
+### What I ran and what I only read
+
+- **Ran.** All runs used a scratch copy of `f5d5924e` with debug on; its R, tests, inst, DESCRIPTION and NAMESPACE are identical to the checkout. On DuckDB 2.0.1: fold evidence 594 of 594, result reads 846 of 846, state reconstruction 497 of 497. On 2.0.0: fold evidence 594 of 594.
+- **Ran, scratch scripts** (E:/…/ws132-review/, not committed): the six-placement probe on both engines, the witness mutations and the extra flag faults on 2.0.1, the envelope probe on 2.0.1, and the attached-catalogue probe on 2.0.1.
+- **Read only.** The before records of the condition-5 witnesses, the removal-control records, and POSIX locking behaviour. No timing was run.
