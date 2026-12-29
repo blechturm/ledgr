@@ -1,0 +1,375 @@
+### quickstart single: filled buy (DEMO_02 2018-01-26) | width 60 | 4 lines, widest 59
+Decision explanation | DEMO_02 | 1 decision | 23 columns
+  decision time attempt time outcome reason target position
+  2018-01-26    2018-01-29   filled  -          10       10
+All rows and columns: tibble::as_tibble(x).
+
+### quickstart single: filled buy (DEMO_02 2018-01-26) | width 80 | 4 lines, widest 59
+Decision explanation | DEMO_02 | 1 decision | 23 columns
+  decision time attempt time outcome reason target position
+  2018-01-26    2018-01-29   filled  -          10       10
+All rows and columns: tibble::as_tibble(x).
+
+### quickstart single: filled buy (DEMO_02 2018-01-26) | width 120 | 4 lines, widest 59
+Decision explanation | DEMO_02 | 1 decision | 23 columns
+  decision time attempt time outcome reason target position
+  2018-01-26    2018-01-29   filled  -          10       10
+All rows and columns: tibble::as_tibble(x).
+
+### quickstart single: cash refusal (DEMO_01 2021-12-14) | width 60 | 5 lines, widest 56
+Decision explanation | DEMO_01 | 1 decision | 23 columns
+  decision time attempt time outcome reason
+  2021-12-14    2021-12-15   no_fill insufficient_cash
+  (target, position hidden at this width)
+All rows and columns: tibble::as_tibble(x).
+
+### quickstart single: cash refusal (DEMO_01 2021-12-14) | width 80 | 4 lines, widest 70
+Decision explanation | DEMO_01 | 1 decision | 23 columns
+  decision time attempt time outcome reason            target position
+  2021-12-14    2021-12-15   no_fill insufficient_cash     10        0
+All rows and columns: tibble::as_tibble(x).
+
+### quickstart single: cash refusal (DEMO_01 2021-12-14) | width 120 | 4 lines, widest 70
+Decision explanation | DEMO_01 | 1 decision | 23 columns
+  decision time attempt time outcome reason            target position
+  2021-12-14    2021-12-15   no_fill insufficient_cash     10        0
+All rows and columns: tibble::as_tibble(x).
+
+### quickstart history (DEMO_01, all decisions) | width 60 | 14 lines, widest 60
+Decision explanation | DEMO_01 | 1260 decisions | 23 columns
+Outcomes: 1110 no_action, 148 filled, 2 no_fill.
+  decision time attempt time outcome   reason
+  2018-01-01    -            no_action no_target_change
+  2018-01-02    -            no_action no_target_change
+  2018-01-03    -            no_action no_target_change
+  2018-01-04    -            no_action no_target_change
+  2018-01-05    -            no_action no_target_change
+  2018-01-08    -            no_action no_target_change
+  2018-01-09    -            no_action no_target_change
+  2018-01-10    -            no_action no_target_change
+  (target, position hidden at this width)
+1252 more decisions. All rows and columns:
+tibble::as_tibble(x).
+
+### quickstart history (DEMO_01, all decisions) | width 80 | 12 lines, widest 71
+Decision explanation | DEMO_01 | 1260 decisions | 23 columns
+Outcomes: 1110 no_action, 148 filled, 2 no_fill.
+  decision time attempt time outcome   reason           target position
+  2018-01-01    -            no_action no_target_change      0        0
+  2018-01-02    -            no_action no_target_change      0        0
+  2018-01-03    -            no_action no_target_change      0        0
+  2018-01-04    -            no_action no_target_change      0        0
+  2018-01-05    -            no_action no_target_change      0        0
+  2018-01-08    -            no_action no_target_change      0        0
+  2018-01-09    -            no_action no_target_change      0        0
+  2018-01-10    -            no_action no_target_change      0        0
+1252 more decisions. All rows and columns: tibble::as_tibble(x).
+
+### quickstart history (DEMO_01, all decisions) | width 120 | 12 lines, widest 71
+Decision explanation | DEMO_01 | 1260 decisions | 23 columns
+Outcomes: 1110 no_action, 148 filled, 2 no_fill.
+  decision time attempt time outcome   reason           target position
+  2018-01-01    -            no_action no_target_change      0        0
+  2018-01-02    -            no_action no_target_change      0        0
+  2018-01-03    -            no_action no_target_change      0        0
+  2018-01-04    -            no_action no_target_change      0        0
+  2018-01-05    -            no_action no_target_change      0        0
+  2018-01-08    -            no_action no_target_change      0        0
+  2018-01-09    -            no_action no_target_change      0        0
+  2018-01-10    -            no_action no_target_change      0        0
+1252 more decisions. All rows and columns: tibble::as_tibble(x).
+
+### quickstart history, user filter to non-no_action rows | width 60 | 13 lines, widest 59
+Decision explanation | DEMO_01 | 150 decisions | 23 columns
+Outcomes: 148 filled, 2 no_fill.
+  decision time attempt time outcome reason target position
+  2018-01-31    2018-02-01   filled  -          10       10
+  2018-02-20    2018-02-21   filled  -           0        0
+  2018-02-26    2018-02-27   filled  -          10       10
+  2018-05-22    2018-05-23   filled  -           0        0
+  2018-05-30    2018-05-31   filled  -          10       10
+  2018-07-16    2018-07-17   filled  -           0        0
+  2018-07-19    2018-07-20   filled  -          10       10
+  2018-07-23    2018-07-24   filled  -           0        0
+142 more decisions. All rows and columns:
+tibble::as_tibble(x).
+
+### quickstart history, user filter to non-no_action rows | width 80 | 12 lines, widest 63
+Decision explanation | DEMO_01 | 150 decisions | 23 columns
+Outcomes: 148 filled, 2 no_fill.
+  decision time attempt time outcome reason target position
+  2018-01-31    2018-02-01   filled  -          10       10
+  2018-02-20    2018-02-21   filled  -           0        0
+  2018-02-26    2018-02-27   filled  -          10       10
+  2018-05-22    2018-05-23   filled  -           0        0
+  2018-05-30    2018-05-31   filled  -          10       10
+  2018-07-16    2018-07-17   filled  -           0        0
+  2018-07-19    2018-07-20   filled  -          10       10
+  2018-07-23    2018-07-24   filled  -           0        0
+142 more decisions. All rows and columns: tibble::as_tibble(x).
+
+### quickstart history, user filter to non-no_action rows | width 120 | 12 lines, widest 63
+Decision explanation | DEMO_01 | 150 decisions | 23 columns
+Outcomes: 148 filled, 2 no_fill.
+  decision time attempt time outcome reason target position
+  2018-01-31    2018-02-01   filled  -          10       10
+  2018-02-20    2018-02-21   filled  -           0        0
+  2018-02-26    2018-02-27   filled  -          10       10
+  2018-05-22    2018-05-23   filled  -           0        0
+  2018-05-30    2018-05-31   filled  -          10       10
+  2018-07-16    2018-07-17   filled  -           0        0
+  2018-07-19    2018-07-20   filled  -          10       10
+  2018-07-23    2018-07-24   filled  -           0        0
+142 more decisions. All rows and columns: tibble::as_tibble(x).
+
+### quickstart single, full row as tibble (reference: what the object holds) | width 120 | 13 lines, widest 112
+# A tibble: 1 × 23
+  run_id    ts_utc              instrument_id member held  target_restricted target_restriction_reason
+  <chr>     <dttm>              <chr>         <lgl>  <lgl> <lgl>             <chr>
+1 first_run 2021-12-14 00:00:00 DEMO_01       TRUE   FALSE FALSE             ""
+  target_restriction_reasons feature_identity feature_identity_source intent_reason quantity target_before_risk
+  <chr>                      <list>           <chr>                   <chr>            <dbl>              <dbl>
+1 ""                         <named list [2]> configured              <NA>                 0                 10
+  target_after_risk execution_ts_utc    execution_outcome execution_reason  execution_reasons resulting_position
+              <dbl> <dttm>              <chr>             <chr>             <chr>                          <dbl>
+1                10 2021-12-15 00:00:00 no_fill           insufficient_cash insufficient_cash                  0
+  mark_source   mark_age completion_status complete_performance
+  <chr>            <int> <chr>             <lgl>
+1 current_close        0 DONE              TRUE
+
+### intraday single: filled (2020-01-02 09:30) | width 60 | 5 lines, widest 57
+Decision explanation | AAA | 1 decision | 23 columns
+  decision time    attempt time     outcome reason target
+  2020-01-02 09:30 2020-01-02 10:30 filled  -           5
+  (position hidden at this width)
+All rows and columns: tibble::as_tibble(x).
+
+### intraday single: filled (2020-01-02 09:30) | width 80 | 4 lines, widest 66
+Decision explanation | AAA | 1 decision | 23 columns
+  decision time    attempt time     outcome reason target position
+  2020-01-02 09:30 2020-01-02 10:30 filled  -           5        5
+All rows and columns: tibble::as_tibble(x).
+
+### intraday single: filled (2020-01-02 09:30) | width 120 | 4 lines, widest 66
+Decision explanation | AAA | 1 decision | 23 columns
+  decision time    attempt time     outcome reason target position
+  2020-01-02 09:30 2020-01-02 10:30 filled  -           5        5
+All rows and columns: tibble::as_tibble(x).
+
+### intraday history | width 60 | 10 lines, widest 60
+Decision explanation | AAA | 6 decisions | 23 columns
+  decision time    attempt time     outcome   reason
+  2020-01-02 09:30 2020-01-02 10:30 filled    -
+  2020-01-02 10:30 -                no_action no_target_c...
+  2020-01-02 11:30 2020-01-02 12:30 filled    -
+  2020-01-02 12:30 -                no_action no_target_c...
+  2020-01-02 13:30 -                no_action no_target_c...
+  2020-01-02 14:30 -                no_action no_target_c...
+  (target, position hidden at this width)
+All rows and columns: tibble::as_tibble(x).
+
+### intraday history | width 80 | 9 lines, widest 78
+Decision explanation | AAA | 6 decisions | 23 columns
+  decision time    attempt time     outcome   reason           target position
+  2020-01-02 09:30 2020-01-02 10:30 filled    -                     5        5
+  2020-01-02 10:30 -                no_action no_target_change      5        5
+  2020-01-02 11:30 2020-01-02 12:30 filled    -                     0        0
+  2020-01-02 12:30 -                no_action no_target_change      0        0
+  2020-01-02 13:30 -                no_action no_target_change      0        0
+  2020-01-02 14:30 -                no_action no_target_change      0        0
+All rows and columns: tibble::as_tibble(x).
+
+### intraday history | width 120 | 9 lines, widest 78
+Decision explanation | AAA | 6 decisions | 23 columns
+  decision time    attempt time     outcome   reason           target position
+  2020-01-02 09:30 2020-01-02 10:30 filled    -                     5        5
+  2020-01-02 10:30 -                no_action no_target_change      5        5
+  2020-01-02 11:30 2020-01-02 12:30 filled    -                     0        0
+  2020-01-02 12:30 -                no_action no_target_change      0        0
+  2020-01-02 13:30 -                no_action no_target_change      0        0
+  2020-01-02 14:30 -                no_action no_target_change      0        0
+All rows and columns: tibble::as_tibble(x).
+
+### incomplete single: BBB cash refusal (day 1) | width 60 | 5 lines, widest 60
+Decision explanation | BBB | 1 decision | 23 columns
+  decision time    attempt time     outcome reason
+  2020-01-01 16:00 2020-01-02 09:30 no_fill insufficient_...
+  (target, position hidden at this width)
+All rows and columns: tibble::as_tibble(x).
+
+### incomplete single: BBB cash refusal (day 1) | width 80 | 4 lines, widest 77
+Decision explanation | BBB | 1 decision | 23 columns
+  decision time    attempt time     outcome reason            target position
+  2020-01-01 16:00 2020-01-02 09:30 no_fill insufficient_cash      6        0
+All rows and columns: tibble::as_tibble(x).
+
+### incomplete single: BBB cash refusal (day 1) | width 120 | 4 lines, widest 77
+Decision explanation | BBB | 1 decision | 23 columns
+  decision time    attempt time     outcome reason            target position
+  2020-01-01 16:00 2020-01-02 09:30 no_fill insufficient_cash      6        0
+All rows and columns: tibble::as_tibble(x).
+
+### incomplete history: BBB | width 60 | 6 lines, widest 60
+Decision explanation | BBB | 2 decisions | 23 columns
+  decision time    attempt time     outcome reason
+  2020-01-01 16:00 2020-01-02 09:30 no_fill insufficient_...
+  2020-01-02 16:00 2020-01-03 09:30 no_fill insufficient_...
+  (target, position hidden at this width)
+All rows and columns: tibble::as_tibble(x).
+
+### incomplete history: BBB | width 80 | 5 lines, widest 77
+Decision explanation | BBB | 2 decisions | 23 columns
+  decision time    attempt time     outcome reason            target position
+  2020-01-01 16:00 2020-01-02 09:30 no_fill insufficient_cash      6        0
+  2020-01-02 16:00 2020-01-03 09:30 no_fill insufficient_cash      6        0
+All rows and columns: tibble::as_tibble(x).
+
+### incomplete history: BBB | width 120 | 5 lines, widest 77
+Decision explanation | BBB | 2 decisions | 23 columns
+  decision time    attempt time     outcome reason            target position
+  2020-01-01 16:00 2020-01-02 09:30 no_fill insufficient_cash      6        0
+  2020-01-02 16:00 2020-01-03 09:30 no_fill insufficient_cash      6        0
+All rows and columns: tibble::as_tibble(x).
+
+### incomplete history: AAA (held, then stop) | width 60 | 6 lines, widest 58
+Decision explanation | AAA | 2 decisions | 23 columns
+  decision time    attempt time outcome   reason
+  2020-01-01 16:00 -            no_action no_target_change
+  2020-01-02 16:00 -            no_action no_target_change
+  (target, position hidden at this width)
+All rows and columns: tibble::as_tibble(x).
+
+### incomplete history: AAA (held, then stop) | width 80 | 5 lines, widest 74
+Decision explanation | AAA | 2 decisions | 23 columns
+  decision time    attempt time outcome   reason           target position
+  2020-01-01 16:00 -            no_action no_target_change      2        2
+  2020-01-02 16:00 -            no_action no_target_change      2        2
+All rows and columns: tibble::as_tibble(x).
+
+### incomplete history: AAA (held, then stop) | width 120 | 5 lines, widest 74
+Decision explanation | AAA | 2 decisions | 23 columns
+  decision time    attempt time outcome   reason           target position
+  2020-01-01 16:00 -            no_action no_target_change      2        2
+  2020-01-02 16:00 -            no_action no_target_change      2        2
+All rows and columns: tibble::as_tibble(x).
+
+### frozen history: AAA | width 60 | 9 lines, widest 58
+Decision explanation | AAA | 5 decisions | 23 columns
+  decision time    attempt time outcome   reason
+  2020-01-01 16:00 -            no_action no_target_change
+  2020-01-02 16:00 -            no_action no_target_change
+  2020-01-03 16:00 -            no_action no_target_change
+  2020-01-04 16:00 -            no_action no_target_change
+  2020-01-05 16:00 -            no_action no_target_change
+  (target, position hidden at this width)
+All rows and columns: tibble::as_tibble(x).
+
+### frozen history: AAA | width 80 | 8 lines, widest 74
+Decision explanation | AAA | 5 decisions | 23 columns
+  decision time    attempt time outcome   reason           target position
+  2020-01-01 16:00 -            no_action no_target_change      2        2
+  2020-01-02 16:00 -            no_action no_target_change      2        2
+  2020-01-03 16:00 -            no_action no_target_change      2        2
+  2020-01-04 16:00 -            no_action no_target_change      0        0
+  2020-01-05 16:00 -            no_action no_target_change      0        0
+All rows and columns: tibble::as_tibble(x).
+
+### frozen history: AAA | width 120 | 8 lines, widest 74
+Decision explanation | AAA | 5 decisions | 23 columns
+  decision time    attempt time outcome   reason           target position
+  2020-01-01 16:00 -            no_action no_target_change      2        2
+  2020-01-02 16:00 -            no_action no_target_change      2        2
+  2020-01-03 16:00 -            no_action no_target_change      2        2
+  2020-01-04 16:00 -            no_action no_target_change      0        0
+  2020-01-05 16:00 -            no_action no_target_change      0        0
+All rows and columns: tibble::as_tibble(x).
+
+### frozen history as tibble: mark and holding columns the print omits | width 120 | 8 lines, widest 114
+# A tibble: 5 × 8
+  ts_utc              held  quantity target_after_risk resulting_position mark_source   mark_age completion_status
+  <dttm>              <lgl>    <dbl>             <dbl>              <dbl> <chr>            <int> <chr>
+1 2020-01-01 16:00:00 TRUE         2                 2                  2 current_close        0 DONE
+2 2020-01-02 16:00:00 TRUE         2                 2                  2 frozen_close         1 DONE
+3 2020-01-03 16:00:00 TRUE         2                 2                  2 frozen_close         2 DONE
+4 2020-01-04 16:00:00 FALSE        0                 0                  0 expired_close        3 DONE
+5 2020-01-05 16:00:00 FALSE        0                 0                  0 expired_close        4 DONE
+
+### risk-capped single: target 100 before risk (day 1) | width 60 | 5 lines, widest 57
+Decision explanation | AAA | 1 decision | 23 columns
+  decision time    attempt time     outcome reason target
+  2020-01-01 16:00 2020-01-02 09:30 filled  -          30
+  (position hidden at this width)
+All rows and columns: tibble::as_tibble(x).
+
+### risk-capped single: target 100 before risk (day 1) | width 80 | 4 lines, widest 66
+Decision explanation | AAA | 1 decision | 23 columns
+  decision time    attempt time     outcome reason target position
+  2020-01-01 16:00 2020-01-02 09:30 filled  -          30       30
+All rows and columns: tibble::as_tibble(x).
+
+### risk-capped single: target 100 before risk (day 1) | width 120 | 4 lines, widest 66
+Decision explanation | AAA | 1 decision | 23 columns
+  decision time    attempt time     outcome reason target position
+  2020-01-01 16:00 2020-01-02 09:30 filled  -          30       30
+All rows and columns: tibble::as_tibble(x).
+
+### risk-capped history | width 60 | 8 lines, widest 60
+Decision explanation | AAA | 4 decisions | 23 columns
+  decision time    attempt time     outcome   reason
+  2020-01-01 16:00 2020-01-02 09:30 filled    -
+  2020-01-02 16:00 -                no_action no_target_c...
+  2020-01-03 16:00 -                no_action no_target_c...
+  2020-01-04 16:00 -                no_action no_target_c...
+  (target, position hidden at this width)
+All rows and columns: tibble::as_tibble(x).
+
+### risk-capped history | width 80 | 7 lines, widest 78
+Decision explanation | AAA | 4 decisions | 23 columns
+  decision time    attempt time     outcome   reason           target position
+  2020-01-01 16:00 2020-01-02 09:30 filled    -                    30       30
+  2020-01-02 16:00 -                no_action no_target_change     30       30
+  2020-01-03 16:00 -                no_action no_target_change     30       30
+  2020-01-04 16:00 -                no_action no_target_change     30       30
+All rows and columns: tibble::as_tibble(x).
+
+### risk-capped history | width 120 | 7 lines, widest 78
+Decision explanation | AAA | 4 decisions | 23 columns
+  decision time    attempt time     outcome   reason           target position
+  2020-01-01 16:00 2020-01-02 09:30 filled    -                    30       30
+  2020-01-02 16:00 -                no_action no_target_change     30       30
+  2020-01-03 16:00 -                no_action no_target_change     30       30
+  2020-01-04 16:00 -                no_action no_target_change     30       30
+All rows and columns: tibble::as_tibble(x).
+
+### risk-capped single as tibble: requested vs achieved columns | width 120 | 4 lines, widest 101
+# A tibble: 1 × 6
+  quantity target_before_risk target_after_risk execution_outcome execution_reason resulting_position
+     <dbl>              <dbl>             <dbl> <chr>             <chr>                         <dbl>
+1        0                100                30 filled            ""                               30
+
+### halted single: BBB restricted (day 1) | width 60 | 5 lines, widest 58
+Decision explanation | BBB | 1 decision | 23 columns
+  decision time    attempt time outcome   reason
+  2020-01-01 16:00 -            no_action no_target_change
+  (target, position hidden at this width)
+All rows and columns: tibble::as_tibble(x).
+
+### halted single: BBB restricted (day 1) | width 80 | 4 lines, widest 74
+Decision explanation | BBB | 1 decision | 23 columns
+  decision time    attempt time outcome   reason           target position
+  2020-01-01 16:00 -            no_action no_target_change      0        0
+All rows and columns: tibble::as_tibble(x).
+
+### halted single: BBB restricted (day 1) | width 120 | 4 lines, widest 74
+Decision explanation | BBB | 1 decision | 23 columns
+  decision time    attempt time outcome   reason           target position
+  2020-01-01 16:00 -            no_action no_target_change      0        0
+All rows and columns: tibble::as_tibble(x).
+
+### halted single as tibble: restriction columns | width 120 | 5 lines, widest 120
+# A tibble: 1 × 8
+  member held  target_restricted target_restriction_r…¹ execution_outcome execution_reason mark_source completion_status
+  <lgl>  <lgl> <lgl>             <chr>                  <chr>             <chr>            <chr>       <chr>
+1 TRUE   FALSE TRUE              trading_halted         no_action         no_target_change current_cl… DONE
+# ℹ abbreviated name: ¹​target_restriction_reason
+

@@ -1,0 +1,294 @@
+### sweep print (3 candidates) | width 60 | 43 lines, widest 69
+# ledgr sweep -- sweep_9f4caef3ea141149
+# i 3 candidates attempted: 3 done, 0 incomplete, 0 failed.
+# i Rows are printed in their current table order; rank or
+#   arrange explicitly before selecting candidates.
+# A tibble: 3 × 9
+    qty candidate_id status sharpe_ratio total_return
+  <dbl> <chr>        <chr>         <dbl> <chr>
+1     5 c6598130     DONE           1.86 +43.8%
+2    10 ccda58a2     DONE           1.92 +87.6%
+3    20 ce4f529e     DONE           2.19 +174.7%
+# ℹ 4 more variables: max_drawdown <chr>, n_trades <int>,
+#   candidate_row <int>, execution_seed <int>
+
+# i Retention returns: none.
+# i Retention trades: none.
+# i Snapshot hash:
+#   7d35f9181c4dc43356aff97b4371c8d75890b30467200700a6b0162caa77b1ea.
+# i Cost model hash:
+#   682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash:
+#   1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay
+#   literal.
+# i Saved artifact: not saved.
+# i Review before saving or sharing. Private strategy
+#   source, signals, reachable helpers, settings and
+#   literals travel with the file.
+# i Hidden columns (38): completion_evidence_available,
+#   completion_status, requested_start_utc,
+#   requested_end_utc, achieved_start_utc, achieved_end_utc,
+#   stop_reason, last_fully_valued_ts_utc,
+#   last_executed_ts_utc, complete_performance,
+#   affected_instrument_ids, affected_exposure,
+#   affected_exposure_ts_utc, affected_exposure_basis,
+#   assumptions_available, valuation_state,
+#   frozen_instrument_sessions, max_frozen_equity_weight,
+#   frozen_at_end_value, assumed_terminal_outcomes,
+#   final_equity, annualized_return, volatility, win_rate,
+#   avg_trade, time_in_market, error_class, error_msg,
+#   params, feature_params, warnings, diagnostics,
+#   feature_fingerprints, risk_chain_hash, provenance,
+#   t_engine, t_results, t_fills_extract
+
+### sweep print (3 candidates) | width 80 | 36 lines, widest 80
+# ledgr sweep -- sweep_9f4caef3ea141149
+# i 3 candidates attempted: 3 done, 0 incomplete, 0 failed.
+# i Rows are printed in their current table order; rank or arrange explicitly
+#   before selecting candidates.
+# A tibble: 3 × 9
+    qty candidate_id status sharpe_ratio total_return max_drawdown n_trades
+  <dbl> <chr>        <chr>         <dbl> <chr>        <chr>           <int>
+1     5 c6598130     DONE           1.86 +43.8%       -4.5%             732
+2    10 ccda58a2     DONE           1.92 +87.6%       -7.1%             728
+3    20 ce4f529e     DONE           2.19 +174.7%      -6.0%             579
+# ℹ 2 more variables: candidate_row <int>, execution_seed <int>
+
+# i Retention returns: none.
+# i Retention trades: none.
+# i Snapshot hash:
+#   7d35f9181c4dc43356aff97b4371c8d75890b30467200700a6b0162caa77b1ea.
+# i Cost model hash:
+#   682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash:
+#   1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay literal.
+# i Saved artifact: not saved.
+# i Review before saving or sharing. Private strategy source, signals, reachable
+#   helpers, settings and literals travel with the file.
+# i Hidden columns (38): completion_evidence_available, completion_status,
+#   requested_start_utc, requested_end_utc, achieved_start_utc,
+#   achieved_end_utc, stop_reason, last_fully_valued_ts_utc,
+#   last_executed_ts_utc, complete_performance, affected_instrument_ids,
+#   affected_exposure, affected_exposure_ts_utc, affected_exposure_basis,
+#   assumptions_available, valuation_state, frozen_instrument_sessions,
+#   max_frozen_equity_weight, frozen_at_end_value, assumed_terminal_outcomes,
+#   final_equity, annualized_return, volatility, win_rate, avg_trade,
+#   time_in_market, error_class, error_msg, params, feature_params, warnings,
+#   diagnostics, feature_fingerprints, risk_chain_hash, provenance, t_engine,
+#   t_results, t_fills_extract
+
+### sweep print (3 candidates) | width 120 | 27 lines, widest 120
+# ledgr sweep -- sweep_9f4caef3ea141149
+# i 3 candidates attempted: 3 done, 0 incomplete, 0 failed.
+# i Rows are printed in their current table order; rank or arrange explicitly before selecting candidates.
+# A tibble: 3 × 9
+    qty candidate_id status sharpe_ratio total_return max_drawdown n_trades candidate_row execution_seed
+  <dbl> <chr>        <chr>         <dbl> <chr>        <chr>           <int>         <int>          <int>
+1     5 c6598130     DONE           1.86 +43.8%       -4.5%             732             1      717873800
+2    10 ccda58a2     DONE           1.92 +87.6%       -7.1%             728             2       27684298
+3    20 ce4f529e     DONE           2.19 +174.7%      -6.0%             579             3      434127691
+
+# i Retention returns: none.
+# i Retention trades: none.
+# i Snapshot hash: 7d35f9181c4dc43356aff97b4371c8d75890b30467200700a6b0162caa77b1ea.
+# i Cost model hash: 682084b5d87014fd590c8fed8fe1a645706fc353d72369f527756c5642d58681.
+# i Metric context hash: 1f35c348dec265936ae19ca828de4d9069b4079e3803f6367e9c1dd3d1cfbc40.
+# i Quantity steps: whole units (default).
+# i Steps govern the sizing verbs; raw and risk targets stay literal.
+# i Saved artifact: not saved.
+# i Review before saving or sharing. Private strategy source, signals, reachable helpers, settings and literals travel
+#   with the file.
+# i Hidden columns (38): completion_evidence_available, completion_status, requested_start_utc, requested_end_utc,
+#   achieved_start_utc, achieved_end_utc, stop_reason, last_fully_valued_ts_utc, last_executed_ts_utc,
+#   complete_performance, affected_instrument_ids, affected_exposure, affected_exposure_ts_utc, affected_exposure_basis,
+#   assumptions_available, valuation_state, frozen_instrument_sessions, max_frozen_equity_weight, frozen_at_end_value,
+#   assumed_terminal_outcomes, final_equity, annualized_return, volatility, win_rate, avg_trade, time_in_market,
+#   error_class, error_msg, params, feature_params, warnings, diagnostics, feature_fingerprints, risk_chain_hash,
+#   provenance, t_engine, t_results, t_fills_extract
+
+### sweep review print | width 60 | 21 lines, widest 59
+# ledgr sweep review
+# i rank_by: sharpe_ratio
+# i top rows: 3
+# i 3 candidates attempted: 3 done, 0 incomplete, 0 failed.
+
+Top candidates:
+# A tibble: 3 × 31
+   rank   qty candidate_id status total_return sharpe_ratio
+  <int> <dbl> <chr>        <chr>  <chr>               <dbl>
+1     1     5 c6598130     DONE   +43.8%               1.86
+2     2    10 ccda58a2     DONE   +87.6%               1.92
+3     3    20 ce4f529e     DONE   +174.7%              2.19
+# ℹ 25 more variables: max_drawdown <chr>, n_trades <int>,
+#   candidate_row <int>, final_equity <dbl>,
+#   completion_evidence_available <lgl>,
+#   completion_status <chr>, requested_start_utc <dttm>,
+#   requested_end_utc <dttm>, achieved_start_utc <dttm>,
+#   achieved_end_utc <dttm>, stop_reason <chr>,
+#   last_fully_valued_ts_utc <dttm>, …
+
+Issue rows: none.
+
+### sweep review print | width 80 | 21 lines, widest 79
+# ledgr sweep review
+# i rank_by: sharpe_ratio
+# i top rows: 3
+# i 3 candidates attempted: 3 done, 0 incomplete, 0 failed.
+
+Top candidates:
+# A tibble: 3 × 31
+   rank   qty candidate_id status total_return sharpe_ratio max_drawdown
+  <int> <dbl> <chr>        <chr>  <chr>               <dbl> <chr>
+1     1     5 c6598130     DONE   +43.8%               1.86 -4.5%
+2     2    10 ccda58a2     DONE   +87.6%               1.92 -7.1%
+3     3    20 ce4f529e     DONE   +174.7%              2.19 -6.0%
+# ℹ 24 more variables: n_trades <int>, candidate_row <int>, final_equity <dbl>,
+#   completion_evidence_available <lgl>, completion_status <chr>,
+#   requested_start_utc <dttm>, requested_end_utc <dttm>,
+#   achieved_start_utc <dttm>, achieved_end_utc <dttm>, stop_reason <chr>,
+#   last_fully_valued_ts_utc <dttm>, last_executed_ts_utc <dttm>,
+#   complete_performance <lgl>, affected_instrument_ids <list>,
+#   affected_exposure <dbl>, affected_exposure_ts_utc <dttm>, …
+
+Issue rows: none.
+
+### sweep review print | width 120 | 21 lines, widest 112
+# ledgr sweep review
+# i rank_by: sharpe_ratio
+# i top rows: 3
+# i 3 candidates attempted: 3 done, 0 incomplete, 0 failed.
+
+Top candidates:
+# A tibble: 3 × 31
+   rank   qty candidate_id candidate_row status final_equity total_return sharpe_ratio max_drawdown n_trades
+  <int> <dbl> <chr>                <int> <chr>         <dbl> <chr>               <dbl> <chr>           <int>
+1     1     5 c6598130                 1 DONE         14382. +43.8%               1.86 -4.5%             732
+2     2    10 ccda58a2                 2 DONE         18765. +87.6%               1.92 -7.1%             728
+3     3    20 ce4f529e                 3 DONE         27466. +174.7%              2.19 -6.0%             579
+# ℹ 21 more variables: completion_evidence_available <lgl>, completion_status <chr>, requested_start_utc <dttm>,
+#   requested_end_utc <dttm>, achieved_start_utc <dttm>, achieved_end_utc <dttm>, stop_reason <chr>,
+#   last_fully_valued_ts_utc <dttm>, last_executed_ts_utc <dttm>, complete_performance <lgl>,
+#   affected_instrument_ids <list>, affected_exposure <dbl>, affected_exposure_ts_utc <dttm>,
+#   affected_exposure_basis <chr>, assumptions_available <lgl>, valuation_state <chr>,
+#   frozen_instrument_sessions <int>, max_frozen_equity_weight <dbl>, frozen_at_end_value <dbl>,
+#   assumed_terminal_outcomes <int>, execution_seed <int>
+
+Issue rows: none.
+
+### candidate print | width 60 | 13 lines, widest 82
+ledgr_sweep_candidate
+=====================
+Strategy params:  {qty=5}
+Feature params:   {}
+Candidate ID:     c6598130
+Status:           DONE
+Execution seed:   717873800
+Strategy:         8571abe59b72
+Snapshot hash:    7d35f9181c4dc43356aff97b4371c8d75890b30467200700a6b0162caa77b1ea
+Feature-set hash: 1b93b8cc633cc3b37e3bf1950dc1712a9069c8e3b73e3802a9a3e15bb6bd4002
+Evaluation scope: exploratory
+Quantity steps: whole units (default).
+Steps govern the sizing verbs; raw and risk targets stay literal.
+
+### candidate print | width 80 | 13 lines, widest 82
+ledgr_sweep_candidate
+=====================
+Strategy params:  {qty=5}
+Feature params:   {}
+Candidate ID:     c6598130
+Status:           DONE
+Execution seed:   717873800
+Strategy:         8571abe59b72
+Snapshot hash:    7d35f9181c4dc43356aff97b4371c8d75890b30467200700a6b0162caa77b1ea
+Feature-set hash: 1b93b8cc633cc3b37e3bf1950dc1712a9069c8e3b73e3802a9a3e15bb6bd4002
+Evaluation scope: exploratory
+Quantity steps: whole units (default).
+Steps govern the sizing verbs; raw and risk targets stay literal.
+
+### candidate print | width 120 | 13 lines, widest 82
+ledgr_sweep_candidate
+=====================
+Strategy params:  {qty=5}
+Feature params:   {}
+Candidate ID:     c6598130
+Status:           DONE
+Execution seed:   717873800
+Strategy:         8571abe59b72
+Snapshot hash:    7d35f9181c4dc43356aff97b4371c8d75890b30467200700a6b0162caa77b1ea
+Feature-set hash: 1b93b8cc633cc3b37e3bf1950dc1712a9069c8e3b73e3802a9a3e15bb6bd4002
+Evaluation scope: exploratory
+Quantity steps: whole units (default).
+Steps govern the sizing verbs; raw and risk targets stay literal.
+
+### walk-forward print | width 60 | 24 lines, widest 60
+ledgr walk-forward
+==================
+Session: 3f38cbcd47dea8bde80239c2...2d6be9cfb59c0ecc5b5b551b
+Status: DONE
+Selection metric: sharpe_ratio, chosen on each fold's
+  training window
+Opening state: carry_test_state
+Folds: 3
+Fold selections: 3 from training, 0 from a previous fold, 0
+  without a candidate.
+6 train evaluations attempted: 6 done, 0 incomplete, 0
+  failed.
+3 test runs attempted: 3 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90
+  calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status source train   test selected
+     1 DONE   train  1.976  4.234 cd7cc551
+     2 DONE   train  3.025 -0.206 cd7cc551
+     3 DONE   train  0.657 -4.264 cd7cc551
+All folds and full labels: x$degradation; fold records:
+x$folds; every candidate per fold, including reused
+selections: x$candidate_comparison.
+
+### walk-forward print | width 80 | 19 lines, widest 80
+ledgr walk-forward
+==================
+Session: 3f38cbcd47dea8bde80239c292f6129c97073d152d6be9cfb59c0ecc5b5b551b
+Status: DONE
+Selection metric: sharpe_ratio, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 3
+Fold selections: 3 from training, 0 from a previous fold, 0 without a candidate.
+6 train evaluations attempted: 6 done, 0 incomplete, 0 failed.
+3 test runs attempted: 3 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status source train   test selected
+     1 DONE   train  1.976  4.234 cd7cc551
+     2 DONE   train  3.025 -0.206 cd7cc551
+     3 DONE   train  0.657 -4.264 cd7cc551
+All folds and full labels: x$degradation; fold records: x$folds; every candidate
+per fold, including reused selections: x$candidate_comparison.
+
+### walk-forward print | width 120 | 19 lines, widest 119
+ledgr walk-forward
+==================
+Session: 3f38cbcd47dea8bde80239c292f6129c97073d152d6be9cfb59c0ecc5b5b551b
+Status: DONE
+Selection metric: sharpe_ratio, chosen on each fold's training window
+Opening state: carry_test_state
+Folds: 3
+Fold selections: 3 from training, 0 from a previous fold, 0 without a candidate.
+6 train evaluations attempted: 6 done, 0 incomplete, 0 failed.
+3 test runs attempted: 3 done, 0 incomplete, 0 failed.
+Health warning: one or more test windows are shorter than 90 calendar days.
+
+Folds (sharpe_ratio on training and test):
+  fold status source train   test selected
+     1 DONE   train  1.976  4.234 cd7cc551
+     2 DONE   train  3.025 -0.206 cd7cc551
+     3 DONE   train  0.657 -4.264 cd7cc551
+All folds and full labels: x$degradation; fold records: x$folds; every candidate per fold, including reused selections:
+x$candidate_comparison.
+

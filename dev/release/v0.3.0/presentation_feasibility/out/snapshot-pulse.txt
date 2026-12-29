@@ -1,0 +1,171 @@
+### quickstart snapshot print | width 60 | 9 lines, widest 44
+ledgr_snapshot
+==============
+Bars:         12600
+Instruments:  10
+Date Range:   1514764800 to 1666915200
+Database:     <work>/quickstart-32900.duckdb
+Snapshot ID:  prices
+Hash rule:    6 (verified in this process)
+Connection:  Closed (opens on-demand)
+
+### quickstart snapshot print | width 80 | 9 lines, widest 44
+ledgr_snapshot
+==============
+Bars:         12600
+Instruments:  10
+Date Range:   1514764800 to 1666915200
+Database:     <work>/quickstart-32900.duckdb
+Snapshot ID:  prices
+Hash rule:    6 (verified in this process)
+Connection:  Closed (opens on-demand)
+
+### quickstart snapshot print | width 120 | 9 lines, widest 44
+ledgr_snapshot
+==============
+Bars:         12600
+Instruments:  10
+Date Range:   1514764800 to 1666915200
+Database:     <work>/quickstart-32900.duckdb
+Snapshot ID:  prices
+Hash rule:    6 (verified in this process)
+Connection:  Closed (opens on-demand)
+
+### quickstart pulse snapshot print | width 60 | 9 lines, widest 31
+ledgr Pulse Snapshot
+Timestamp: 2018-01-26T00:00:00Z
+Universe:  DEMO_01, DEMO_02
+Cash:      10000
+Equity:    10000
+Positions: 0 nonzero
+State:     none
+Daxis:     2 instruments
+Features:  1 columns
+
+### quickstart pulse snapshot print | width 80 | 9 lines, widest 31
+ledgr Pulse Snapshot
+Timestamp: 2018-01-26T00:00:00Z
+Universe:  DEMO_01, DEMO_02
+Cash:      10000
+Equity:    10000
+Positions: 0 nonzero
+State:     none
+Daxis:     2 instruments
+Features:  1 columns
+
+### quickstart pulse snapshot print | width 120 | 9 lines, widest 31
+ledgr Pulse Snapshot
+Timestamp: 2018-01-26T00:00:00Z
+Universe:  DEMO_01, DEMO_02
+Cash:      10000
+Equity:    10000
+Positions: 0 nonzero
+State:     none
+Daxis:     2 instruments
+Features:  1 columns
+
+### intraday snapshot print | width 60 | 9 lines, widest 43
+ledgr_snapshot
+==============
+Bars:         6
+Instruments:  1
+Date Range:   1577957400 to 1577975400
+Database:     <work>/intraday-32900.duckdb
+Snapshot ID:  snapshot_20261229_093001_5d1e
+Hash rule:    6 (verified in this process)
+Connection:  Closed (opens on-demand)
+
+### intraday snapshot print | width 80 | 9 lines, widest 43
+ledgr_snapshot
+==============
+Bars:         6
+Instruments:  1
+Date Range:   1577957400 to 1577975400
+Database:     <work>/intraday-32900.duckdb
+Snapshot ID:  snapshot_20261229_093001_5d1e
+Hash rule:    6 (verified in this process)
+Connection:  Closed (opens on-demand)
+
+### intraday snapshot print | width 120 | 9 lines, widest 43
+ledgr_snapshot
+==============
+Bars:         6
+Instruments:  1
+Date Range:   1577957400 to 1577975400
+Database:     <work>/intraday-32900.duckdb
+Snapshot ID:  snapshot_20261229_093001_5d1e
+Hash rule:    6 (verified in this process)
+Connection:  Closed (opens on-demand)
+
+### intraday pulse snapshot print | width 60 | 9 lines, widest 31
+ledgr Pulse Snapshot
+Timestamp: 2020-01-02T11:30:00Z
+Universe:  AAA
+Cash:      100000
+Equity:    100000
+Positions: 0 nonzero
+State:     none
+Daxis:     1 instruments
+Features:  0 columns
+
+### intraday pulse snapshot print | width 80 | 9 lines, widest 31
+ledgr Pulse Snapshot
+Timestamp: 2020-01-02T11:30:00Z
+Universe:  AAA
+Cash:      100000
+Equity:    100000
+Positions: 0 nonzero
+State:     none
+Daxis:     1 instruments
+Features:  0 columns
+
+### intraday pulse snapshot print | width 120 | 9 lines, widest 31
+ledgr Pulse Snapshot
+Timestamp: 2020-01-02T11:30:00Z
+Universe:  AAA
+Cash:      100000
+Equity:    100000
+Positions: 0 nonzero
+State:     none
+Daxis:     1 instruments
+Features:  0 columns
+
+### declared-session snapshot print | width 60 | 11 lines, widest 43
+ledgr_snapshot
+==============
+Bars:         7
+Instruments:  2
+Date Range:   1577894400 to 1578153600
+Fact families: 1
+Quarantined:  0
+Database:     <work>/stopped-32900.duckdb
+Snapshot ID:  snapshot_20261229_093005_665d
+Hash rule:    6 (verified in this process)
+Connection:  Closed (opens on-demand)
+
+### declared-session snapshot print | width 80 | 11 lines, widest 43
+ledgr_snapshot
+==============
+Bars:         7
+Instruments:  2
+Date Range:   1577894400 to 1578153600
+Fact families: 1
+Quarantined:  0
+Database:     <work>/stopped-32900.duckdb
+Snapshot ID:  snapshot_20261229_093005_665d
+Hash rule:    6 (verified in this process)
+Connection:  Closed (opens on-demand)
+
+### declared-session snapshot print | width 120 | 11 lines, widest 43
+ledgr_snapshot
+==============
+Bars:         7
+Instruments:  2
+Date Range:   1577894400 to 1578153600
+Fact families: 1
+Quarantined:  0
+Database:     <work>/stopped-32900.duckdb
+Snapshot ID:  snapshot_20261229_093005_665d
+Hash rule:    6 (verified in this process)
+Connection:  Closed (opens on-demand)
+

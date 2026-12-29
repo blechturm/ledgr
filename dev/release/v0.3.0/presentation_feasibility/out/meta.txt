@@ -1,0 +1,2 @@
+ledgr 0.3.0 from the q1 library
+R 4.6.1; interactive() = FALSE; quickstart block 9.9 s

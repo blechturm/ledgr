@@ -1,0 +1,396 @@
+### quickstart print(bt) | width 60 | 22 lines, widest 105
+ledgr Backtest Results
+======================
+
+Run ID:                            first_run
+Status:                            DONE
+Period:                            2018-01-01 to 2022-10-28
+Execution Clock:                   bar_native
+Opening Cash:                      $10000.00
+Final Equity:                      $18764.75
+Total Return:                      87.65%
+Max Drawdown:                      -7.08%
+Closed Trades:                     728
+  Cash refusals (insufficient_cash): 16  See ledgr_results(bt, "diagnostics").
+    First refusal: ledgr_run_explain(bt, "DEMO_08", "2020-04-22")
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    98.60%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### quickstart print(bt) | width 80 | 22 lines, widest 105
+ledgr Backtest Results
+======================
+
+Run ID:                            first_run
+Status:                            DONE
+Period:                            2018-01-01 to 2022-10-28
+Execution Clock:                   bar_native
+Opening Cash:                      $10000.00
+Final Equity:                      $18764.75
+Total Return:                      87.65%
+Max Drawdown:                      -7.08%
+Closed Trades:                     728
+  Cash refusals (insufficient_cash): 16  See ledgr_results(bt, "diagnostics").
+    First refusal: ledgr_run_explain(bt, "DEMO_08", "2020-04-22")
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    98.60%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### quickstart print(bt) | width 120 | 22 lines, widest 105
+ledgr Backtest Results
+======================
+
+Run ID:                            first_run
+Status:                            DONE
+Period:                            2018-01-01 to 2022-10-28
+Execution Clock:                   bar_native
+Opening Cash:                      $10000.00
+Final Equity:                      $18764.75
+Total Return:                      87.65%
+Max Drawdown:                      -7.08%
+Closed Trades:                     728
+  Cash refusals (insufficient_cash): 16  See ledgr_results(bt, "diagnostics").
+    First refusal: ledgr_run_explain(bt, "DEMO_08", "2020-04-22")
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    98.60%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### intraday print(bt) | width 60 | 21 lines, widest 105
+ledgr Backtest Results
+======================
+
+Run ID:                            intraday
+Status:                            DONE
+Period:                            2020-01-02T09:30:00Z to 2020-01-02T14:30:00Z
+Execution Clock:                   bar_native
+Opening Cash:                      $100.00
+Final Equity:                      $110.00
+Total Return:                      10.00%
+Max Drawdown:                      0.00%
+Closed Trades:                     1
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    0.00%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### intraday print(bt) | width 80 | 21 lines, widest 105
+ledgr Backtest Results
+======================
+
+Run ID:                            intraday
+Status:                            DONE
+Period:                            2020-01-02T09:30:00Z to 2020-01-02T14:30:00Z
+Execution Clock:                   bar_native
+Opening Cash:                      $100.00
+Final Equity:                      $110.00
+Total Return:                      10.00%
+Max Drawdown:                      0.00%
+Closed Trades:                     1
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    0.00%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### intraday print(bt) | width 120 | 21 lines, widest 105
+ledgr Backtest Results
+======================
+
+Run ID:                            intraday
+Status:                            DONE
+Period:                            2020-01-02T09:30:00Z to 2020-01-02T14:30:00Z
+Execution Clock:                   bar_native
+Opening Cash:                      $100.00
+Final Equity:                      $110.00
+Total Return:                      10.00%
+Max Drawdown:                      0.00%
+Closed Trades:                     1
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    0.00%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### incomplete + refusals print(bt) | width 60 | 26 lines, widest 125
+ledgr Backtest Results
+======================
+
+Run ID:                            first-screen
+Status:                            INCOMPLETE (valuation_horizon_exhausted)
+Completion Evidence:               summary(bt, what = "completion")
+Period:                            2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z
+Execution Clock:                   declared_sessions
+Opening Cash:                      $50.00
+Final Equity:                      $70.00
+Total Return (achieved prefix):    0.00%
+Max Drawdown (achieved prefix):    0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 2  See ledgr_results(bt, "diagnostics").
+    First refusal: ledgr_run_explain(bt, "BBB", "2020-01-01 16:00:00")
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: STOPPED - 1 holding without a permissible mark at 2020-01-03T16:00:00Z (AAA)
+Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    28.57%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### incomplete + refusals print(bt) | width 80 | 26 lines, widest 125
+ledgr Backtest Results
+======================
+
+Run ID:                            first-screen
+Status:                            INCOMPLETE (valuation_horizon_exhausted)
+Completion Evidence:               summary(bt, what = "completion")
+Period:                            2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z
+Execution Clock:                   declared_sessions
+Opening Cash:                      $50.00
+Final Equity:                      $70.00
+Total Return (achieved prefix):    0.00%
+Max Drawdown (achieved prefix):    0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 2  See ledgr_results(bt, "diagnostics").
+    First refusal: ledgr_run_explain(bt, "BBB", "2020-01-01 16:00:00")
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: STOPPED - 1 holding without a permissible mark at 2020-01-03T16:00:00Z (AAA)
+Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    28.57%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### incomplete + refusals print(bt) | width 120 | 26 lines, widest 125
+ledgr Backtest Results
+======================
+
+Run ID:                            first-screen
+Status:                            INCOMPLETE (valuation_horizon_exhausted)
+Completion Evidence:               summary(bt, what = "completion")
+Period:                            2020-01-01T16:00:00Z to 2020-01-02T16:00:00Z
+Execution Clock:                   declared_sessions
+Opening Cash:                      $50.00
+Final Equity:                      $70.00
+Total Return (achieved prefix):    0.00%
+Max Drawdown (achieved prefix):    0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 2  See ledgr_results(bt, "diagnostics").
+    First refusal: ledgr_run_explain(bt, "BBB", "2020-01-01 16:00:00")
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: STOPPED - 1 holding without a permissible mark at 2020-01-03T16:00:00Z (AAA)
+Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    28.57%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### frozen print(bt) | width 60 | 29 lines, widest 142
+ledgr Backtest Results
+======================
+
+WARNING: this result relies on declared valuation or terminal assumptions.
+  Frozen valuation: 1 holding carried at the last close beyond max_sessions = 0 for 2 instrument-sessions (exhausted = "freeze", the default).
+  Assumed terminal outcomes: 1.
+    AAA 2020-01-04: default: assumed worthless (frozen_terminal_position = "write_off", the research default).
+
+Run ID:                            frozen
+Status:                            DONE
+Period:                            2020-01-01T16:00:00Z to 2020-01-05T16:00:00Z
+Execution Clock:                   declared_sessions
+Opening Cash:                      $100.00
+Final Equity:                      $100.00
+Total Return:                      -16.67%
+Max Drawdown:                      -16.67%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: MODELED - configured settlement conventions were exercised
+Price basis: split_adjusted (declared)
+Valuation: FROZEN - 1 holding frozen (longest 2 sessions, max 20 or 16.67% of equity)
+Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    0.00%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### frozen print(bt) | width 80 | 29 lines, widest 142
+ledgr Backtest Results
+======================
+
+WARNING: this result relies on declared valuation or terminal assumptions.
+  Frozen valuation: 1 holding carried at the last close beyond max_sessions = 0 for 2 instrument-sessions (exhausted = "freeze", the default).
+  Assumed terminal outcomes: 1.
+    AAA 2020-01-04: default: assumed worthless (frozen_terminal_position = "write_off", the research default).
+
+Run ID:                            frozen
+Status:                            DONE
+Period:                            2020-01-01T16:00:00Z to 2020-01-05T16:00:00Z
+Execution Clock:                   declared_sessions
+Opening Cash:                      $100.00
+Final Equity:                      $100.00
+Total Return:                      -16.67%
+Max Drawdown:                      -16.67%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: MODELED - configured settlement conventions were exercised
+Price basis: split_adjusted (declared)
+Valuation: FROZEN - 1 holding frozen (longest 2 sessions, max 20 or 16.67% of equity)
+Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    0.00%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### frozen print(bt) | width 120 | 29 lines, widest 142
+ledgr Backtest Results
+======================
+
+WARNING: this result relies on declared valuation or terminal assumptions.
+  Frozen valuation: 1 holding carried at the last close beyond max_sessions = 0 for 2 instrument-sessions (exhausted = "freeze", the default).
+  Assumed terminal outcomes: 1.
+    AAA 2020-01-04: default: assumed worthless (frozen_terminal_position = "write_off", the research default).
+
+Run ID:                            frozen
+Status:                            DONE
+Period:                            2020-01-01T16:00:00Z to 2020-01-05T16:00:00Z
+Execution Clock:                   declared_sessions
+Opening Cash:                      $100.00
+Final Equity:                      $100.00
+Total Return:                      -16.67%
+Max Drawdown:                      -16.67%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: MODELED - configured settlement conventions were exercised
+Price basis: split_adjusted (declared)
+Valuation: FROZEN - 1 holding frozen (longest 2 sessions, max 20 or 16.67% of equity)
+Point in time: fixed basket; valuation stale-mark horizon 0 sessions (declared)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    0.00%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### halted print(bt) | width 60 | 24 lines, widest 149
+ledgr Backtest Results
+======================
+
+Run ID:                            halted
+Status:                            DONE
+Period:                            2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
+Execution Clock:                   declared_sessions
+Opening Cash:                      $1000.00
+Final Equity:                      $1000.00
+Total Return:                      0.00%
+Max Drawdown:                      0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: CURRENT - every held mark was a current close
+Point in time: fixed basket; valuation stale-mark horizon 5 sessions (default); assumption-backed facts: trading_status (knowledge assumed effective)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    1.00%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### halted print(bt) | width 80 | 24 lines, widest 149
+ledgr Backtest Results
+======================
+
+Run ID:                            halted
+Status:                            DONE
+Period:                            2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
+Execution Clock:                   declared_sessions
+Opening Cash:                      $1000.00
+Final Equity:                      $1000.00
+Total Return:                      0.00%
+Max Drawdown:                      0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: CURRENT - every held mark was a current close
+Point in time: fixed basket; valuation stale-mark horizon 5 sessions (default); assumption-backed facts: trading_status (knowledge assumed effective)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    1.00%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
+### halted print(bt) | width 120 | 24 lines, widest 149
+ledgr Backtest Results
+======================
+
+Run ID:                            halted
+Status:                            DONE
+Period:                            2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z
+Execution Clock:                   declared_sessions
+Opening Cash:                      $1000.00
+Final Equity:                      $1000.00
+Total Return:                      0.00%
+Max Drawdown:                      0.00%
+Closed Trades:                     0
+  Cash refusals (insufficient_cash): 0
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: split_adjusted (declared)
+Valuation: CURRENT - every held mark was a current close
+Point in time: fixed basket; valuation stale-mark horizon 5 sessions (default); assumption-backed facts: trading_status (knowledge assumed effective)
+History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16 (default)
+Sizing coverage (pooled):          N/A
+Final actual invested exposure:    1.00%
+Sizing intent coverage:            unavailable (raw quantity targets)
+Metric Calendar:                   US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)
+
+Use summary(bt) for metrics and evidence
+
