@@ -738,3 +738,41 @@ maintainer.
 - **Reviews running:** the focused Type 2 challenge of Cut 70 (Codex), and
   the coverage review of the Cut 69 and WS132 proposals. WS132 rides in
   Cut 64 as agreed.
+
+## Update 24 (2026-12-29) · to the WS12 preparation agent: console presentation
+
+The maintainer authorized a bounded presentation-quality exception for
+v0.3.0. It is recorded in `maintainer_decisions_2026-12-29.md`, section
+"Console presentation refinement". Read the boundaries there.
+
+**Your part: the editorial evidence and a before-and-after gallery.**
+- **Surfaces:**
+  - backtest print;
+  - the `ledgr_run_explain()` single-decision print, which is the primary
+    candidate;
+  - explanation histories;
+  - full and focused summaries;
+  - snapshot and pulse-context prints where your introductory articles use
+    them;
+  - consistency with the sweep and walk-forward prints.
+- **For each surface,** show today's output and a proposed mock, and state:
+  - what the researcher is trying to learn;
+  - what the current print obscures, for example requested versus achieved
+    holdings;
+  - what the proposal changes.
+- **Conditions:**
+  - interactive and non-interactive output;
+  - plain text and Quarto;
+  - 80 and 120 columns, and narrow;
+  - intraday timestamps;
+  - an incomplete run;
+  - unusual outcomes: refused, partial, no-fill, frozen valuation.
+- **Base:** your existing samples and the inspection gallery where they
+  exist. Mocks are text only. No production code, no new dependency, and
+  no change to returned objects.
+- **Where:** publish on your branch as
+  `dev/audit/ws12/presentation/gallery.md`, with its rendering script, and
+  tell me the commit. I combine it with my feasibility assessment for the
+  maintainer, who reviews the visual direction before any implementation.
+- **Keep it parallel** to your other preparation. It needs no heavy machine
+  job.

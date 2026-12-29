@@ -79,3 +79,48 @@ temporary mechanism adds work without improving the shipped product.
 
 **Framing confirmed:** the maintainer confirmed the final-review brief and
 accepted the review and the patched synthesis. Stage 9 is complete.
+
+## Console presentation refinement (maintainer, 2026-12-29)
+
+A bounded presentation-quality exception for v0.3.0. The aim is a coherent,
+professional console experience across the introductory research journey.
+The trigger is WS12's finding that the `ledgr_run_explain()` single-decision
+print is dense, emphasizes object structure over the research outcome, and
+makes requested versus achieved holdings hard to read.
+
+**Surfaces to assess:**
+- backtest printing;
+- single-decision explanations (the primary implementation candidate);
+- explanation histories;
+- full and focused summaries;
+- snapshot and pulse-context printing where introductory workflows use them;
+- consistency with the sweep and walk-forward prints.
+
+Other surfaces enter implementation only where rendered evidence shows a
+material improvement.
+
+**Assessment conditions:**
+- interactive and non-interactive output;
+- plain text and Quarto;
+- 80 and 120 columns, and narrow rendering;
+- intraday timestamps;
+- incomplete runs and unusual execution outcomes.
+
+**Boundaries:**
+- no new exports or arguments;
+- no change to returned classes, columns or values;
+- no extra database reads;
+- no change to execution, persistence, identities or statistics;
+- no loss of warnings, evidence or disclosures;
+- no new framework or dependency without separate justification;
+- no reopening completed inspection cuts for style;
+- the scope freeze is otherwise unchanged;
+- WS11a and WS11b architecture and decisions are preserved.
+
+**Division:** WS12 prepares the editorial evidence and a before-and-after
+gallery. The release lead prepares the feasibility assessment, the affected
+contracts and tests, the coordination requirements and the smallest
+grouping. The maintainer reviews the visual direction before any production
+work. No cut is allocated and no qualification campaign is started yet. The
+work stays parallel to the correctness path. Implementation is coordinated
+with M1 and WS12 to avoid re-rendering and duplicate verification.
