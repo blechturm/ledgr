@@ -707,9 +707,8 @@ ledgr_diagnostic_holds_cte <- function(con, meta, axis_relation, instrument_id =
     ledgr_sql(con, "stored AS MATERIALIZED (SELECT ts_utc, instrument_id FROM {run}run_diagnostics "),
     "WHERE run_id = ", run, " AND stage = 'decision' AND instrument_id COLLATE C <> ''", wanted(),
     ledgr_sql(con, " UNION ALL SELECT ts_utc, instrument_id FROM {run}run_diagnostic_implicit WHERE run_id = "), run, wanted(), "), ",
-    if (one_cell) paste0("point AS MATERIALIZED (SELECT COUNT(*) = 0 AS open FROM stored WHERE ts_utc = ",
-      as.character(DBI::dbQuoteString(con, format(as.POSIXct(header_ts, tz = "UTC"), "%Y-%m-%d %H:%M:%S", tz = "UTC"))),
-      "::TIMESTAMP), "),
+    # `hdr` holds the one requested pulse.
+    if (one_cell) "point AS MATERIALIZED (SELECT COUNT(*) = 0 AS open FROM stored WHERE ts_utc IN (SELECT ts_utc FROM hdr)), ",
     # A held interval is an anchor of a net other than positive zero, up to
     # the instrument's next anchor. Its pulses are a run of pulse numbers:
     # from the pulse after the last one before it to the last one before its

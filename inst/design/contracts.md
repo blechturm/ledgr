@@ -2177,9 +2177,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   line feed and, per ID in order, the decimal length of its UTF-8 bytes, a
   colon and those bytes. A sink that keeps no trace digests nothing. Every
   reconstruction of the decision axis is compared with it: whole-trace
-  validation in its axis statement, each read that generates holds in that
-  same statement whatever its filters select, the availability views at
-  committed headers, and recovery. A difference refuses
+  validation in its axis statement; each read of the decision trace in its
+  own statement, a full or filtered history, a point read also when a stored
+  decision answers it, and a read whose filters select no row; the
+  availability views at committed headers; and recovery. A difference refuses
   `ledgr_diagnostic_corrupt` with the run and the pulse. The comparison proves
   that a reconstruction names the list the producer handed over, in its
   order, an equal-width substitute included. It assumes intact producer
@@ -3896,9 +3897,12 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   one cell whose decision is stored generates no hold. A held nonmember of a
   header in scope needs a stored decision or a finite sealed close, or the
   read refuses. The availability views are checked on the axis and flags
-  they publish, before any instrument filter: at each committed header the
-  members come first with the header's digest, the rest are held, unique and
-  in byte order, and the axis fills the header's cells. A pulse at which the
+  they publish, before any instrument filter. The flags are read by
+  instrument ID; a missing or ambiguous flag refuses; a held flag is the one
+  the decision-time position gives; and the published values are the checked
+  ones. At each committed header the members come first with the header's
+  digest, the rest are held, unique and in byte order, and the axis fills
+  the header's cells. A pulse at which the
   decoded trace holds an instrument decision must have a header; at other
   times the views project as before.
   `feature_identity` and `detail` are native list-columns. Absent records

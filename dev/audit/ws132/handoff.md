@@ -10,6 +10,48 @@ Authority: LDG-3458 as registered, the approved
 [WS132 proposal](https://github.com/blechturm/ledgr/blob/4edf5de87/dev/audit/ws3_ws9/cut64_ws132.md)
 with W1 to W11, and MA2 to MA4 of the accepted membership synthesis.
 
+## Review round 2 (2026-12-29)
+
+The re-check at `b40a3160` is CHANGES_REQUIRED (the section "Round 2
+re-check" of [implementation_review.md](implementation_review.md),
+verbatim): findings 1 and 2 block the joint pin; 3 to 6 are resolved; 7 and
+8 are advisories.
+
+| Item | State |
+| --- | --- |
+| 1. The view's check stripped the flags' names while the projection indexed by name | Fixed (`cf969e35`). The member and held flags are read by instrument ID on the unfiltered axis; a missing or ambiguous flag refuses; a held flag must be the one the decision-time position gives; the valuation and the published columns read those same checked values. Witness arms: swapped names, a wrong held flag, an ambiguous name. Recorded with [witness_round2.R](witness_round2.R): on `b40a3160` the case has 12 expectations, 6 fail ([before](witness_round2_f_before.txt)); on the fix all 12 pass ([after](witness_round2_f_after.txt)) |
+| 2. Option A is not the single consistent read MA3 asks for | **Open, with the maintainer.** The reviewer showed a mixed state: with the decode, the provider, the positions and the header check finished, a sealed close deleted by another connection changes the published mark source and age. A read transaction that borrows a caller's active one is required. Whether the cached validation may stand inside ledgr's own read transaction (option C below) is the maintainer's decision; nothing is written for it yet, and the cache rule in `R/diagnostic-decoder.R` is untouched |
+| 7. Wording | "One digest per consecutive run of identical lists" throughout |
+| 8. Cost wording | No cost is attributed to hold generation and no saving is claimed for a restored pre-read; the two requests of the eligibility probe are named; option C's cost is labelled unmeasured |
+| Simplification: the point guard's time | Applied: the guard reads the requested pulse from `hdr`; the timestamp formatting is gone |
+| Simplification: bar-native filtered IDs | Applied: one configured vector is proved and filtered |
+| Simplification: one stored-decision union for `xstored` and `stored` | Declined. The two relations filter the two largest trace tables on different keys (the held nonmembers' cells; the requested instrument). Routing both through one union would put the instrument filter on a derived column, and I have not measured whether it still reaches the table scans on the history and point reads, which are the gate-sensitive ones. Two scans with their filters written on the tables stay |
+| Operator macros | Advisory by the coordinator's ruling: inherited, fails closed, routed with the caller-settings work. The limit stays recorded in the round 1 section |
+| Contract | Fold evidence names the reads that prove in their own statement, stored points and empty filtered results among them. Result reads describe the checked flags. The consistent-read sentence follows the decision on finding 2 |
+
+**For the decision on finding 2**, a probe on plain DuckDB 2.0.1 and 2.0.0
+([snapshot_probe.R](snapshot_probe.R),
+[2.0.1](snapshot_probe_2.0.1.txt), [2.0.0](snapshot_probe_2.0.0.txt), equal
+on both):
+
+- A transaction's snapshot is fixed by its first statement that reads the
+  store. Not by BEGIN, and not by a statement on no table.
+- Each of 70 same-size commits by another connection in the same process
+  changed the size or time of the store file or its WAL, read by path with
+  the writer's handles open. A second process cannot open the store.
+- No commit was found that leaves both files' size and time unchanged, with
+  or without checkpoints. That is an observation on one small table, not a
+  proof.
+
+If option C is approved, the order becomes a stated rule: inside ledgr's
+own transaction the files are looked at only after the first SQL read of
+the store has fixed the snapshot.
+
+Checks after the round 2 changes (worktree loader, debug on, DuckDB 2.0.1):
+fold evidence, result reads and reconstruction, 70 tests, 1,821
+expectations, none fail; five view topics after the finding 1 fix, 96
+tests, 2,207 expectations, none fail.
+
 ## Review round 1 (2026-12-29)
 
 The independent implementation review
@@ -67,7 +109,7 @@ coordinated rewrite the contract already places outside the proof.
 | Option | Effect | Cost |
 | --- | --- | --- |
 | B. A read transaction, validation cold on every read | A single snapshot. The cached validation is refused inside an explicit transaction (`R/diagnostic-decoder.R`, `ledgr_diagnostic_require_coverage()`), because an uncommitted change is visible only to that connection | One whole-trace validation per availability or explanation read: 0.35 to 0.40 s on the gate's calibrated baseline. A later history read would go from 2.25 s to about 2.6 s (ratio about 1.16 against the 1.05 gate), a later point read from 0.68 s to about 1.05 s (limit 1.00 s). Estimates from the baseline record and the look; both gates would miss |
-| C. A read transaction with the cached validation admitted when ledgr opened it on an idle connection | A single snapshot at no read cost. ledgr's own read transaction holds no uncommitted row, so the reason for the rule does not apply to it | It changes the accepted validation boundary: a decision for the maintainer |
+| C. A read transaction with the cached validation admitted when ledgr opened it on an idle connection | A single snapshot. ledgr's own read transaction holds no uncommitted row, so the reason for the rule does not apply to it | Unmeasured: one BEGIN and one ROLLBACK per view read beside the existing transaction probe; no added validation. It changes the accepted validation boundary: a decision for the maintainer |
 
 The release coordinator ruled that A needs no maintainer decision and that
 the reviewer rules on it at the re-check. `ledgr_diagnostic_require_coverage()`
@@ -146,7 +188,7 @@ collation changed a correct record on read.
 | --- | --- |
 | `R/db-schema-current.R` | `run_diagnostic_pulses` gains `member_digest VARCHAR NOT NULL` and `CHECK(regexp_full_match(member_digest, '[0-9a-f]{64}'))`. The statement is the one measured in the delta note |
 | `R/diagnostic-codec.R` | Codec rule 3 to 4. `ledgr_member_digest()` (R), `ledgr_member_digest_sql()` (the same over a group's rows) and the empty-list digest |
-| `R/fold-loop.R` | Capture in P2, after the context is built and before the callback, from the context's own `members`. One integer per pulse and one digest per distinct list. The digest joins the header where the fold assembles it |
+| `R/fold-loop.R` | Capture in P2, after the context is built and before the callback, from the context's own `members`. One integer per pulse and one digest per consecutive run of identical lists. The digest joins the header where the fold assembles it |
 | `R/diagnostic-decoder.R` | The shared axis statement carries each header's stored digest and the digest of the list it resolves. The validator compares them in its axis statement. A read that generates holds proves its axis in the same statement. The validation and read statements compare text keys by bytes and name their sort directions |
 | `R/diagnostic-records.R` | Three run-key predicates and one sort made independent of session settings, on the same read path |
 | `R/availability-results.R` | `ledgr_availability_require_axis()`: the declared-session view's ordered members, and the bar-native view's configured vector, against the committed headers, before any instrument filter |
@@ -298,25 +340,27 @@ five, two requests, [read_probe.R](read_probe.R) `--point-parts`):
 | For comparison: the axis of every header of the run | 0.17 to 0.19 |
 
 So the cost is the membership resolution, which is the same work whether
-one header or all are asked for. Hold generation added about 0.03 s to a
-stored point and emitted nothing; round 1 closes it with a guard. The parts
-are separate executions of pieces of the statement, not a plan trace: they
-bound what each piece costs alone and do not establish what the whole
-statement materializes.
+one header or all are asked for. The parts are separate executions of
+pieces of the statement, not a plan trace: they do not establish a cost per
+stage, a saving, or what the whole statement materializes. In particular
+they attribute no cost to hold generation. Round 1 restored the guard that
+keeps a stored point from forming a candidate hold; a statement control
+shows it works, and the re-measured parts show no saving from it.
 
 Alternatives tried or sized, inside the maintainer's limits (no other
 cache, no second decoder, no added stored evidence):
 
 | Alternative | Effect | Verdict |
 | --- | --- | --- |
-| For a point, resolve only the sets and intervals eligible by its pulse (two predicates in the same statement) | Same digest; 0.01 to 0.02 s saved | Measured. Not worth a second path through the statement |
-| Restore the pre-read and put the proof in it | A stored point saves about 0.03 s; a point that is a hold then proves twice and costs about 0.16 s more | Sized from the parts. Worse unless nearly every point is a stored decision |
-| Resolve membership at one instant with its own statement | Perhaps 0.08 s saved | Not written: a second formulation of the membership rule beside the decoder's, which is the duplication this workstream exists to remove |
+| For a point, resolve only the sets and intervals eligible by its pulse (two predicates in the same statement) | Same header digest on both requests tried; the piece ran 0.01 to 0.02 s faster in separate executions | Tried on two requests only: the first and the fourth request of the registered point cell (one instrument at the middle of its buy fills, another instrument at the middle of its own), by editing the statement text in the probe. Not a measured saving of the whole read. Not worth a second path through the statement |
+| Restore the pre-read and put the proof in it | Not measured and not implemented. A point that is a hold would then run the proof in two statements | Sized by reasoning only; no saving is claimed |
+| Resolve membership at one instant with its own statement | Not written, not measured | A second formulation of the membership rule beside the decoder's, which is the duplication this workstream exists to remove |
 
-The single statement is the simplest economical form I can find. Against
-the calibrated baseline of the gate (later point read 0.68 s, limit 1.00 s;
-first 1.42 s, limit 2.00 s) the added 0.2 s leaves both inside their limits
-with less margin.
+The single statement is the simplest form I can find inside those limits.
+Against the calibrated baseline of the gate (later point read 0.68 s, limit
+1.00 s; first 1.42 s, limit 2.00 s) the look's added 0.2 s would leave both
+inside their limits with less margin. That is an estimate; the window on the
+joint candidate measures it.
 
 ### The history read
 

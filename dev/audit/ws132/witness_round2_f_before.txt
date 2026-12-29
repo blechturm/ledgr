@@ -1,0 +1,2 @@
+code at b40a3160; case: declared projection proves its published axis flags and held suffix
+expectations 12, passed 6, failed 6, errors 0
