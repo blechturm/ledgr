@@ -51,8 +51,11 @@ BBB under an English one.
   distinct knowledge instants if one is known later, or declare two
   universes.
 - **Attribution.** In both R resolvers
-  ([resolver](../../../R/availability-provider.R#L79-L83),
-  [prepared plan](../../../R/availability-provider-prepared.R#L59) and its
+  ([resolver headers](../../../R/availability-provider.R#L79-L83) and
+  [intervals](../../../R/availability-provider.R#L104-L108);
+  [prepared headers](../../../R/availability-provider-prepared.R#L59),
+  [intervals](../../../R/availability-provider-prepared.R#L75),
+  [header advance](../../../R/availability-provider-prepared.R#L23-L52) and
   [header detail](../../../R/availability-provider-prepared.R#L184-L213)),
   cite every declaration of the winning clock group that asserts the state:
   for a member, the complete and partial lists that contain it, with their
@@ -61,9 +64,11 @@ BBB under an English one.
   interval `fact_id` tie-breaks use byte order, as admission already does;
   the locale-sensitive `order()` calls go.
 - **Not in this cut.** The decoder's SQL and the stored commitment are
-  WS132's, in Cut 64. After this cut the SQL rank among tied sets can no
-  longer change membership, because admitted ties do not depend on order.
-  Vendor priority is deferred by the maintainer.
+  WS132's, in Cut 64. After this cut, under default settings, the SQL rank
+  among tied sets no longer changes membership, because admitted ties do
+  not depend on order. This is not correspondence evidence. Caller settings
+  and the stored commitment are Cut 70's and WS132's. Vendor priority is
+  deferred by the maintainer.
 - **Interim, as the maintainer recorded it.** Development builds before
   Cut 64 do not establish authoritative membership-correspondence evidence.
   A store sealed before this cut is not re-checked on load here; Cut 64's
@@ -83,6 +88,18 @@ prices, targets. Never final equity alone.
   complete with an outside partial. Three are admitted and resolve
   identically under both: equivalent sets, two partials, the later-known
   control.
+- **Green is judged on these probe paths only,** each under both R
+  collations:
+  - "facts constructed";
+  - "resolved members" and "supporting evidence";
+  - "strategy was given";
+  - fills;
+  - sweep and walk-forward.
+
+  For the three admitted fixtures, "supporting evidence" must name every
+  tied declaration in byte order under both collations. The paths "record
+  says, reopened, caller SET ..." and "record matches the strategy" stay
+  with Cut 70 and WS132. They are reported, not judged here.
 - Attribution: a complete list with a contained partial; a complete
   omission; each with a later winner. Exact evidence IDs.
 - Civil labels that resolve to a tie; a tie outside the run window; a
@@ -92,8 +109,11 @@ prices, targets. Never final equity alone.
 - Unchanged for admitted data, compared before and after: fact hashes,
   snapshot root, configuration and run identity. Any stored attribution
   text that changes is listed.
-- Cost: the check on a wide input (2,500 sets of 3,000 members, no tie)
-  adds no measurable construction or seal time beyond the header grouping.
+- Cost, recorded and not gated: construction and seal time on a wide input
+  (2,500 sets of 3,000 members, no tie), before and after, in fresh serial
+  processes. Review confirms the check groups headers first and has no
+  R-level loop over sets, instruments or pairs. A material regression
+  returns to the maintainer.
 
 ## Verification and release boundary
 
@@ -110,10 +130,32 @@ topic files while editing, then once at close: the whole suite with debug
 on, the debug comparison and the package checks, through the machine queue.
 A semantic question that the accepted rule does not answer goes to Type 2.
 
-Shared files: none claimed by another cut. `R/availability-facts.R`,
-`R/availability-provider.R`, `R/availability-provider-prepared.R` and
-`R/availability-persistence.R` are touched by WS132 only in the prepared
-provider's decision view, which lands later.
+Shared files: `R/availability-persistence.R` with Cut 70, which makes the
+relation discovery at lines 102-111 byte-exact. Cut 69 edits only the seal
+validator. The work is hunk-level, and whichever cut lands second rebases.
+`R/availability-provider-prepared.R` with WS132, which later adds the
+same-prefix signal to the decision view. Cut 69 lands first. Cut 69 touches
+no other cut's file.
 
 Estimated production footprint: about 60 to 90 lines across four files,
 most of it the grouped check and the two attribution sites.
+
+## Review dispositions
+
+Independent coverage and grouping review, 2026-12-29: PASS_AFTER_PATCHES, no
+design concern (`dev/release/v0.3.0/cut69_ws132_review.md` on
+`plan/release-v0.3.0`). All five findings are applied with the review's
+text.
+
+| Finding | Disposition |
+| --- | --- |
+| C1 Shared files are not "none" | Applied. `R/availability-persistence.R` is shared with Cut 70 at hunk level; the prepared provider with WS132 |
+| C2 Two locale-sensitive tie-breaks not anchored | Applied. Both interval orders and the header advance are now cited. I confirmed the two `order()` sites on the integration tip |
+| C3 The green control must exclude paths this cut does not repair | Applied. Green is judged on six named probe paths; the caller-setting and record-match paths are reported, not judged |
+| C4 The SQL-rank sentence could read as interim correspondence | Applied. "Under default settings"; "not correspondence evidence" |
+| C5 The cost witness could not fail | Applied. Recorded, not gated; review checks the grouped shape |
+
+Left for the maintainer, as the review says: the reading that a declaration
+without a resolved knowledge time joins no tie group. The review's
+observation about `R/history-substrate.R:899` is outside this cut and is
+routed by the release coordinator.
