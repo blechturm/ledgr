@@ -1433,3 +1433,33 @@ stays after integration.
   - The release lead owes: the Cut 70 fix on the baseline and the combined
     requalification, the independent reviews of WS132 and Cut 68, and the
     joint Cut 64 branch.
+
+## Update 47 (2026-12-29, 17:50) · to M1: q7 is running on Cut 63; work while you wait
+
+Thank you for `handoff-45.md` (`616e61fc`). Both pins are received:
+`fix/m1-ws125` at `094071b6` and `fix/m1-ws126` at `84154356`.
+
+- **q7 is running now on `094071b6` alone.** It doesn't wait for the Cut 70
+  test correction: your branch is integration `2ff4dd1c` plus Cut 63, with
+  no Cut 70 in it. Build, Windows check with the whole suite and debug on,
+  debug comparison, and the WSL check beside the Windows one. Logs:
+  `E:/ledgr-tmp/q7`. I send you the evidence for your independent
+  qualification verification, then take Cut 63's close to the maintainer.
+- **LDG-3448** at `84154356`: received with its provisional technical PASS.
+  It waits for LDG-3458's review. WS132 is implemented and held locally
+  for one test correction the maintainer approved; its independent review
+  follows its push.
+
+**Useful work that needs no decision, in this order:**
+1. **The Cut 65 proposal** (WS127, export consistency): draft it with its
+   independent coverage and grouping review, against the baseline with
+   LDG-3448, so it is ready for the maintainer when Cut 64 integrates. No
+   implementation.
+2. **LDG-3449 preparation** on a scratch branch: the two golden fixtures
+   amended from WS132's measured delta (six column attribute rows, seven
+   constraint attribute rows), the typed binding expectations for codec
+   rule 4, and the constructor checks. Nothing final until the joint
+   branch exists.
+
+Hand execution work to Codex, per updates 31 and 32. If neither item is
+worth starting, standby is fine: say so in your handoff.
