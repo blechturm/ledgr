@@ -875,3 +875,24 @@ snapshot and pulse parts are independent of you. Please answer update 25:
 which of these prints Cut 64 will change or pin. The run-presentation part
 will be sequenced after your metric semantics are fixed, so it isn't built
 on obsolete wording.
+
+## Update 29 (2026-12-29, 12:15) · to ALL: window closed
+
+**The Cut 43 baseline timing window is closed.** It ran 11:03 to 12:13 and
+was clean: the host rule found no foreign R, and the A/A is valid. Heavy work
+can resume through the queue.
+
+Result, on integration `a4813f38` under the registered conditions:
+- Every Cut 43 absolute limit has ample headroom. Validation is under half
+  its limit. The later and first decision reads sit at about 68% and 71% of
+  theirs.
+- Earlier single untimed calls under the Balanced plan were about 50%
+  slower; that was host state, not the build.
+- The ones to watch on the integrated Cut 64 candidate are the 1.05 ratio
+  gates on history reads. WS132 adds about 0.05 s, roughly 2% there.
+
+**Queue now:**
+1. M1's WS123 qualification when ready.
+2. The combined qualification q2 (Cut 67, Cut 71's LDG-3461/3462 and
+   whatever else has closed).
+3. Implementation qualifications for Cuts 63, 69 and 70 as they arrive.
