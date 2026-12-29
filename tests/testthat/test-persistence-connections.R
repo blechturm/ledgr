@@ -167,6 +167,19 @@ test_that("connections ledgr opens are pinned for their session and a peer keeps
   expect_identical(shared, clean)
   # Independent arithmetic: 1 share bought at 11 and 2 at 21, marked at 12 and 22.
   expect_identical(clean$equity, c(100, 100, 103))
+  # The CSV reader works on a private in-memory instance, which the peer's
+  # settings cannot reach: an import into the peer's store gives the root
+  # the same file gives in a clean one.
+  csv <- tempfile(fileext = ".csv")
+  writeLines(c("instrument_id,ts_utc,open,high,low,close,volume",
+    "alpha,2020-01-01T00:00:00Z,10,10,10,10,1000", "Alpha,2020-01-01T00:00:00Z,20,20,20,20,1000",
+    "alpha,2020-01-02T00:00:00Z,11,11,11,11,1000", "Alpha,2020-01-02T00:00:00Z,21,21,21,21,1000"), csv)
+  csv_root <- function(db) {
+    imported <- ledgr::ledgr_snapshot_from_csv(csv, db_path = db, snapshot_id = "from_csv")
+    on.exit(ledgr::ledgr_snapshot_close(imported), add = TRUE)
+    ledgr::ledgr_snapshot_info(imported)[c("snapshot_hash", "bar_count", "instrument_count")]
+  }
+  expect_identical(csv_root(path), csv_root(tempfile(fileext = ".duckdb")))
 
   opened <- ledgr:::ledgr_store_open(path, mode = "open")
   on.exit(ledgr:::ledgr_run_store_close(opened), add = TRUE)
@@ -175,7 +188,7 @@ test_that("connections ledgr opens are pinned for their session and a peer keeps
   # A path makes ledgr open its own connection: the list is in creation order.
   ledgr::ledgr_snapshot_create(opened$con, "a_first")
   DBI::dbExecute(opened$con, "UPDATE snapshots SET created_at_utc = TIMESTAMP '2000-01-01 00:00:00' WHERE snapshot_id = 'a_first'")
-  expect_identical(ledgr::ledgr_snapshot_list(path)$snapshot_id, c("a_first", "b_second"))
+  expect_identical(ledgr::ledgr_snapshot_list(path)$snapshot_id, c("a_first", "b_second", "from_csv"))
 })
 
 # Cut 70 LDG-3459. A connection the caller supplies cannot be pinned without
