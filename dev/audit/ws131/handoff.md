@@ -281,3 +281,35 @@ The installed green control on the six judged paths with the row-by-row
 probe; the installed topics; the whole suite with debug on and the debug
 comparison; the package checks; the identity comparison for admitted data;
 the cost record on 2,500 sets of 3,000 members.
+
+## After the round 3 re-check: the evidence run
+
+Round 3 re-check `13672a5b` (verbatim). It resolved finding 3 and accepted
+`header_effective`. One item was left, in the probe: the callback numbers
+still went through text. The maintainer disposed of it as a probe fix
+inside the evidence run, with no product change and no further review round
+on the product. Product code is as at `1aef1e81`.
+
+**Probe.** The strategy prints the time and the instruments of each call
+and appends its closes and its targets as binary doubles to a file named in
+`params`. The probe reads them with `readBin()` and compares four columns
+with the retained decisions, row by row, calls in the order made and
+decisions in diagnostic-sequence order. Numbers are formatted only for the
+displayed rows. An R object could not carry the values out of the strategy:
+strategy preflight refuses a strategy that calls `getOption()` or captures
+an object (`ledgr_strategy_tier3`), so a file named in `params` is the
+channel.
+
+**Evidence**, one booked slot, serial, on installed builds: before is the
+integration build `b5f06b03`, after is `40343f75`. Record and commands:
+`dev/audit/ws3_ws9/cut69_evidence/README.md` on `audit/ws3-ws9-v0.3.0`.
+
+| Item | Result |
+| --- | --- |
+| Installed green control, six judged paths, two verified collations | The six disagreements refuse under both. The three admitted fixtures give the same members, evidence text equal to the declared rows, calls equal to retained decisions on time, instrument, price and target (28 rows against 28; 14 against 14 for the control), fills, serial and two-worker sweeps and walk-forward, equal under both |
+| Installed topics, fresh-process case included | 4 files, 849 expectations, none fail |
+| Identity for admitted data, before and after | 36 values equal: set headers, member rows, fact IDs, snapshot root, run ID, config hash, ledger, equity and decisions, for four fixtures |
+| Cost, 2,500 sets of 3,000 members, two fresh runs per build | Before: construction 80.3 and 78.6 s, write and seal 102.0 and 99.1 s, peak 10,752 MiB. After: 77.9 and 84.8 s, 101.9 and 97.9 s, peak 10,756 MiB. The builds differ by less than two runs of one build do. Recorded on a shared machine, not gated: no material regression; a small one would not show |
+
+Still owed: the whole suite with debug on, the debug comparison and the
+package checks, in the next combined qualification.
