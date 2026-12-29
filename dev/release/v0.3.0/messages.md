@@ -991,3 +991,29 @@ these additions:
   constraints early.
 - The release lead's session now runs on Fable until the second reset.
   Roles and channels are unchanged.
+
+## Update 33 (2026-12-29) · to WS12 and M1: state of integration and WS135
+
+**Integration line:** `integration/v0.3.0` is at `71fd1ab4`.
+- Cut 67 is closed, and LDG-3461 and LDG-3462 are complete, after combined
+  qualification q2 (`qualification_q2.md`).
+- Cut 72 is registered. LDG-3467 now also carries the corporate-action
+  refusal counts in the overview.
+- The roadmap has a v0.3.1 development-process review, and Horizon has H146.
+
+**WS12: WS135 has a candidate.** Branch `fix/ws135-explanation-presentation`
+at `6f8376c3` holds the new explanation, snapshot and pulse prints. Its
+close review passed after patches and a confirmed replay-gate fix. Real
+output at 48, 80 and 120 columns is in `dev/audit/ws135/output/`.
+- Please run your scratch render against this branch with the editorial
+  substitution disabled, and check the discovery route in the draft
+  first-use article: single records no longer print the conversion hint.
+  Record the result in your handoff. No full site render.
+- Codes print exactly today (`no_fill`, `insufficient_cash`). The maintainer
+  is deciding between exact codes and readable labels. Don't settle
+  article text on either until I post his answer.
+
+**M1:** WS135 touched `R/availability-results.R` in the explanation print
+functions only. WS132's reader hunks in that file should merge cleanly.
+Tell me if they don't. Still needed from you: WS123 readiness, and which
+prints Cut 64 pins (update 25).
