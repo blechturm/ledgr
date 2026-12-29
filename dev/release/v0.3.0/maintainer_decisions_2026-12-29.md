@@ -990,3 +990,43 @@ within the approved design?", the maintainer answered, verbatim:
 > Existing governance, scope freeze, agent responsibilities and
 > qualification requirements remain unchanged.
 
+### WS132 close review: finding 3 taken before the gate window (maintainer, 2026-12-29, 23:30)
+
+Evidence: `dev/audit/ws132/close_review.md` on `candidate/v0.3.0-cut64`
+(PASS_AFTER_PATCHES at `7bdc7dc8`, independent clean-context Claude
+reviewer). Asked "Do you approve taking finding 3's two-line product patch
+tonight, before the gate window?", the maintainer answered, verbatim:
+
+> I approve option A. Take finding 3 tonight before the Cut 43 gate window.
+>
+> The demonstrated case falls within the intent of my existing condition 4
+> requiring mandatory membership proof independently of whole-trace
+> validation-cache reuse.
+>
+> Authorize WS3/WS9 to apply the narrowly scoped two-line correction
+> alongside the required test and documentation patches.
+>
+> Include a permanent regression witness for finding 3 that exercises the
+> reused-validation case and demonstrates that removing the correction
+> restores the failure. Preserve the existing proof boundary, refusal
+> semantics and all baseline economic assertions.
+>
+> I accept the proposed clarification of NEWS and the contract regarding
+> the transaction boundary, provided the wording accurately describes the
+> implemented guarantees and all contributing reads remain covered by the
+> consistent snapshot.
+>
+> Have the independent reviewer confirm the patches, requalify the
+> resulting candidate and proceed with the previously authorized single
+> exclusive Cut 43 gate window once all prerequisites are satisfied.
+>
+> Retain all eight performance gates, host controls, power-plan restoration
+> and the existing stop and escalation conditions. No automatic retry or
+> broader product change is authorized.
+>
+> An estimated completion of 03:30 is entirely acceptable.
+>
+> Please report the final candidate commit, review confirmation,
+> qualification results and gate results in the morning checkpoint. Formal
+> Cut 64 acceptance remains with me.
+
