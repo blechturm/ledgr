@@ -130,6 +130,10 @@ test_that("an increased long target without a permissible risk mark stops a coun
   stopped <- d[d$outcome == "stopped", ]
   expect_identical(stopped$stage, "risk")
   expect_identical(stopped$reason_code, "risk_mark_unavailable")
+  reopened <- ledgr::ledgr_run_open(snapshot, bt$run_id)
+  on.exit(close(reopened), add = TRUE)
+  expect_identical(summary(reopened, what = "completion"), completion)
+  expect_identical(ledgr::ledgr_results(reopened, "diagnostics"), d)
   expect_identical(stopped$instrument_id, "AAA")
   decided <- d[d$stage == "decision" & d$instrument_id == "AAA" &
     d$ts_utc == as.POSIXct("2020-01-02 16:00:00", tz = "UTC"), ]

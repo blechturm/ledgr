@@ -30088,7 +30088,7 @@ tickets:
     priority: "P1"
     effort: "M"
     dependencies: []
-    scope: "LDG-3465 in the accepted Cut 72 proposal, including help and one contract sentence in contract-result-read-surfaces."
+    scope: "LDG-3465 in the accepted Cut 72 proposal, including help and one contract sentence in contract-result-read-surfaces. Maintainer, 2026-12-29: outcome and reason codes print exactly, with no label map; wherever a history prints a reason it prints the exact stored combination (execution_reasons), and the whole-result tally gives the reason combinations of every outcome other than a plain fill."
     acceptance:
       - "Accepted vertical layout from existing evidence only; strategy and post-risk targets where they differ; explicit unavailable evidence; absent versus refused attempts; exact codes, unknown codes intelligible; UTC precision; histories keep counts, preview limit, omitted rows, attribution and one discovery route with narrow-width continuation; selections keep exact names, order and every column."
       - "Witnesses and planted faults as in the proposal at 48, 80 and 120 columns; offline printing with the forbidden-read control; unchanged values, classes and invisibility; role-aware Cut 58 replay; topics, suite, debug comparison and package checks in the integrated qualification."
