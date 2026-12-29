@@ -25,7 +25,21 @@ Keep the links to the existing vignette IDs.
   before trading. The targets are desired holdings before and after risk
   checks. `resulting_position` gives the holding after the outcome. For
   executed units and prices see the fills for this run, instrument and
-  attempt time. A refusal has no corresponding fill.”
+  attempt time. A refusal has no corresponding fill.
+
+  To see every field of a returned explanation `x`, use
+  `tibble::as_tibble(x)`. This works for a single decision too.
+  Use `names(x)` for the field names. Converting a filtered result
+  keeps only the rows and columns you retained. To start again with
+  the instrument's history, omit the decision time when calling
+  `ledgr_run_explain()`.”
+
+  For the printer owner, reconcile the current value paragraph with
+  the delivered display. Retain the eight-row history limit, full
+  outcome counts for longer histories, offline printing, selected
+  names and order and the missing-attempt example. Preserve the
+  distinction between `no_action` with `no_target_change` and a
+  final-pulse refusal even when both lack an attempt time.
 - **`?ledgr_results`**. “An execution row's `position_before` is a
   holding. A fill's `qty` is a traded amount. An attempted price alone
   doesn't establish a fill. `cash_before` on a reconciliation row is a

@@ -103,6 +103,10 @@ The strategy decided on 14 December 2021, when it knew the closing
 price. The attempt came at the next open on 15 December. The second
 attempt came from a fresh decision.
 
+For all the fields on those two decisions, use
+`tibble::as_tibble(refusals)`. The conversion keeps your filter.
+You can also select the fields you need directly.
+
 ### Did the target change?
 
 Keep the earliest refusal and compare the shares already held with

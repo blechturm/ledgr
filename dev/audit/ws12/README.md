@@ -1,21 +1,21 @@
 # WS12 · Editorial preparation and release lead handoff
 
-**Lead, updates 24 and 25.** The maintainer accepted the editorial
-direction of the twelve guides. [First-use gallery](presentation/gallery.md)
-and [field and disclosure handoff](presentation/handoff.md) published
-at **bad8a4e8** on `prep/ws12-v0.3.0`. Please use that evidence for
-feasibility and hold any implementation proposal for visual acceptance.
-Priority is one complete decision, including conditional post-risk
-quantities and a readable refusal on narrow consoles. Retain the
-existing sweep and walk-forward controls. Coordinate Q3/Q5 and print
-expectations with M1 before the final pass.
+**Lead, updates 24–27.** Visual direction and twelve drafts accepted
+at **1f54caea**. Please proceed with the bounded implementation proposal
+using the [updated priorities and field mapping](presentation/handoff.md).
+The [gallery](presentation/gallery.md) at **bad8a4e8** remains historical
+evidence. The new handoff supersedes its approval status and priorities.
+Coordinate with M1 on Cut 64 before refreshing output. Production
+acceptance follows an installed comparison. WS12 has paused all R
+usage and rendering for the timing window and maintainer hold.
 
-Existing merge base **b5f06b03**, same installed product **3c64111e**
-including Cut 66. [Execution evidence](evidence.md) distinguishes
+Integration **a4813f38** registers Cuts 63, 69 and 70. Its installation
+inputs match the prior product. WS12 retains merge base **b5f06b03**
+and installation **3c64111e** including Cut 66. [Execution evidence](evidence.md) distinguishes
 live prints and review-only layouts. No product, shipping, dependency,
 contract or allocation changes. No integration request.
 
-**Private preview.** Open `ledgr-wt/ws12-console-review/index.html`
+**Accepted preview at 1f54caea.** Open `ledgr-wt/ws12-console-review/index.html`
 under the shared user profile or extract the adjacent ZIP. Includes the
 twelve revised guides with installed output, the console gallery,
 three labelled alternatives and plain transcripts.
@@ -60,7 +60,7 @@ tested table operations.
 | [Did I lose precision?](metrics-and-accounting.qmd#work-back-from-a-fill) | Direct verbs work. The tibble shows 65.5 for 65.52536585. Use a cents table in Reading and format the last price column for display in the two short fill examples. | Presentation choice, no precision loss. Explanation selection can abbreviate target and position headings. |
 | [Which studies would I disclose?](experiment-store.qmd#before-you-send-a-file) | Carry the only run ID forward and list archived runs, sweeps and sessions. | Inventory still requires multiple readers for each snapshot. |
 | [Why can't I read a history window?](indicators.qmd) | Distinguish an instrument pulse from an experiment pulse. Supply a [cutoff example](help-proposals.md). | The two pulse forms look similar. Current-feature inspection works on both but the first lacks experiment history. |
-| [Which decision did I ask about?](presentation/gallery.md) | Show outcome and both positions on a single complete row. | The current 48-column view loses the reason and both target and result. For visual acceptance only. |
+| [Which decision did I ask about?](presentation/gallery.md) | Show outcome and both positions on a single complete row. | The current 48-column view loses the reason and both target and result. Visual direction accepted. Verify after implementation. |
 | [How do I inspect the five-day case?](sweeps.qmd#inspect-a-setting-you-chose-in-advance) | Match the feature value and completed status in the full sweep and require one row. | Even ranked extraction won't resolve a pre-specified parameter. Mapping a list column to a source row invites mistaken rank substitution. Route to v0.3.1. |
 | [Which rule won the first fold?](walk-forward.qmd#how-did-the-winner-fare) | Join the admitted grid by session and both parameter hashes. Expand the settings. | A quantity alone can describe several rules. Recovering a window length requires knowledge of three identity fields. Route to v0.3.1. |
 | [Which handles do I own?](walk-forward.qmd#finish-the-inspection) | Close the reopened test, then each live test handle before the snapshot. | Opening one stored run doesn't release handles from the original evaluation. Keep as lifecycle evidence. |
@@ -80,7 +80,7 @@ tested table operations.
 - M1 keeps README correctness. Lead serializes shared wording, P4,
   reference and navigation. Frozen execution, full rendering, homepage
   exception, link checks, both install routes, cold read and WS13
-  independent receipt remain separate. The outstanding review is visual.
+  independent receipt remain separate. Production verification is pending.
 
 **Lead action on revision 67 links.** The short IDs are correct but
 the full SHA links under `#ws12-workflow-evidence` have stale suffixes.
