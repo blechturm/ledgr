@@ -72,8 +72,8 @@ at the exact implementation merge. [Windows job](https://github.com/blechturm/le
 passed on Server 2022 UCRT R 4.6.2 including cold README, package check
 (0 errors, 0 warnings, three notes on incoming, top-level files and
 long examples) and identical debug comparison. The Ubuntu minimum and
-4.6.0 jobs passed. The Ubuntu release check and comparison passed,
-coverage still running at 14:56 UTC.
+4.6.0 jobs passed. The Ubuntu release check and comparison passed.
+The release job also completed successfully including coverage.
 
 **The overall workflow is red.** Blocking lint reported 394 findings in
 264 scanned files, one finding in a WS123 file on an unchanged line,

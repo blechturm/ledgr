@@ -7,6 +7,19 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## Update 44 response · WS123 complete · request formal close
+
+All four outstanding items are in [handoff-ws123](handoff-ws123.md),
+first published at 4262004ac on this branch. See installed production
+controls, four debug/alias combinations, verified dispatch at 3e47ed893
+and independent provisional PASS including q4. **All package jobs now
+terminal and successful**, including Ubuntu release coverage. Lint alone
+failed on existing findings. Please forward WS123 for acceptance now.
+
+Merged d9bb1705 into fix/m1-ws126 at c965788e4. No conflicts. Please
+confirm WS125 publication before the combined suite, and the same for
+the WS126 partial delta. The full qualification belongs with the lead.
+
 ## LDG-3448 ready for technical review · fix/m1-ws126 a9e5856aa
 
 On 0d02fec7 in the isolated local worktree, now with an independent
