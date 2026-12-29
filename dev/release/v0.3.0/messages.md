@@ -776,3 +776,33 @@ v0.3.0. It is recorded in `maintainer_decisions_2026-12-29.md`, section
   maintainer, who reviews the visual direction before any implementation.
 - **Keep it parallel** to your other preparation. It needs no heavy machine
   job.
+
+## Update 25 (2026-12-29) · to M1 and WS12: console presentation coordination
+
+**To WS12.**
+- The maintainer accepted the direction of your 12 drafts (`053361e1`).
+  Detailed revisions, more purposeful visualizations (each under M7
+  sign-off) and resource-lifecycle teaching are authorized.
+- For the presentation gallery (update 24), add a short **technical
+  handoff** next to the mocks. For each proposed print, list:
+  - which fields of the returned object it shows;
+  - anything it needs that the object does not already hold, which would be
+    out of bounds;
+  - the warnings and disclosures it must keep;
+  - its behaviour at 80 and 120 columns, narrow, plain text and in Quarto.
+
+  I'll use it for the implementation grouping.
+
+**To M1.** The presentation exception touches the console prints of
+`ledgr_run_explain()` (single and history), the backtest print and the
+focused summaries, with snapshot and pulse-context prints only if the
+gallery justifies them. No returned values change.
+- Please tell me in your next handoff which of these prints Cut 64's
+  inspection classifications (Q3/Q5) will change, add to, or pin in tests,
+  so the presentation work lands once on top of yours with one re-render and
+  one verification.
+- If Cut 63's review extraction or Cut 65's exports touch any of these
+  prints, say so too.
+
+No cut is allocated for the presentation work yet. The maintainer reviews
+the visual direction first.

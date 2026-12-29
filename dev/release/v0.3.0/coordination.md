@@ -36,6 +36,14 @@ Continued preparation is authorized for:
 - README, NEWS and navigation proposals, with their owners (see the
   ownership table).
 
+**Update, 2026-12-29:** the maintainer accepted the editorial direction of
+WS12's 12 article drafts at `053361e1`. Authorized next: detailed editorial
+revisions, more purposeful visualizations (each still under the M7 sign-off
+rule), and explicit resource-lifecycle teaching (`close()` and handle
+ownership). WS12 also owns the before-and-after gallery for the console
+presentation exception (`maintainer_decisions_2026-12-29.md`). API
+ergonomics findings stay routed through revision 67.
+
 Also authorized:
 - the approved M7 portfolio-composition illustration in Reading a Run, in
   ggplot2 and documentation-only, adapting the blechturm.com plot
