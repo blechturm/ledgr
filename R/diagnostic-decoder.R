@@ -226,8 +226,10 @@ ledgr_diagnostic_axis_cte <- function(con, meta, axis_relation, header_ts = NULL
       "dict AS MATERIALIZED (SELECT TIMESTAMP '1970-01-01 00:00:00' AS ep, instrument_id, axis_pos, ",
       "axis_pos AS ordinal FROM ax), ",
       "hx AS MATERIALIZED (SELECT ts_utc, base_seq, cells, holds, member_digest, TIMESTAMP '1970-01-01 00:00:00' AS ep, ",
-      "(SELECT COUNT(*) FROM ax) AS member_n, (SELECT ", ledgr_member_digest_sql("instrument_id", "axis_pos"),
-      " FROM ax) AS axis_digest, 3 * epoch(ts_utc) + 1 AS slot FROM hdr), ",
+      # The digest is of the dictionary the holds are generated from, in its
+      # own ordinal order.
+      "(SELECT COUNT(*) FROM dict) AS member_n, (SELECT ", ledgr_member_digest_sql("instrument_id", "ordinal"),
+      " FROM dict) AS axis_digest, 3 * epoch(ts_utc) + 1 AS slot FROM hdr), ",
       "extras AS MATERIALIZED (SELECT ts_utc, base_seq, instrument_id, axis_pos, ordinal ",
       "FROM (SELECT h.ts_utc, h.base_seq, a.instrument_id, a.axis_pos, a.axis_pos AS ordinal ",
       "FROM hdr h, ax a WHERE FALSE) none)"
@@ -321,7 +323,7 @@ ledgr_diagnostic_axis_cte <- function(con, meta, axis_relation, header_ts = NULL
 ledgr_diagnostic_stored_decisions_sql <- function(con, run) {
   paste0(
     "SELECT ts_utc, instrument_id COLLATE C AS instrument_id, diagnostic_seq AS seq, NULL::BIGINT AS ord, NULL::BOOLEAN AS fin ",
-    ledgr_sql(con, "FROM {run}run_diagnostics WHERE run_id = "), run, " AND stage = 'decision' AND instrument_id <> '' UNION ALL ",
+    ledgr_sql(con, "FROM {run}run_diagnostics WHERE run_id = "), run, " AND stage = 'decision' AND instrument_id COLLATE C <> '' UNION ALL ",
     "SELECT ts_utc, instrument_id COLLATE C, decision_seq, decision_order, COALESCE(isfinite(decision_price), FALSE) ",
     ledgr_sql(con, "FROM {run}run_diagnostic_implicit WHERE run_id = "), run
   )
@@ -386,7 +388,7 @@ ledgr_diagnostic_validate_run <- function(con, run_id, logical_count) {
     "WITH iv AS (SELECT base_seq + 1 AS lo, base_seq + cells AS hi, ts_utc, TRUE AS header ",
     ledgr_sql(con, "FROM {run}run_diagnostic_pulses WHERE run_id = "), run,
     ledgr_sql(con, " UNION ALL SELECT diagnostic_seq, diagnostic_seq, ts_utc, FALSE FROM {run}run_diagnostics WHERE run_id = "), run,
-    " AND NOT (stage = 'decision' AND instrument_id <> '') UNION ALL ",
+    " AND NOT (stage = 'decision' AND instrument_id COLLATE C <> '') UNION ALL ",
     ledgr_sql(con, "SELECT execution_seq, execution_seq, ts_utc, FALSE FROM {run}run_diagnostic_implicit WHERE run_id = "), run, "), ",
     "n AS (SELECT lo, hi, ts_utc, header, LAG(hi, 1, 0) OVER w AS prev, LAG(ts_utc) OVER w AS prior, ",
     "LEAD(ts_utc) OVER w AS next_ts, LEAD(header) OVER w AS next_header FROM iv WINDOW w AS (ORDER BY lo ASC, hi ASC)) ",
@@ -466,7 +468,7 @@ ledgr_diagnostic_validate_run <- function(con, run_id, logical_count) {
     "CASE WHEN e.event_type = 'FILL' THEN 4 WHEN e.source = 'opening_position' THEN 0 ELSE 1 END AS phase, ",
     "CASE WHEN e.event_type = 'FILL' THEN x.ts_utc ELSE e.ts_utc END AS ts_utc ",
     ledgr_sql(con, "FROM {run}ledger_events e LEFT JOIN exec x ON e.event_type = 'FILL' AND x.event_seq = e.event_seq "),
-    "WHERE e.run_id = ", run, " AND e.instrument_id <> '' AND ",
+    "WHERE e.run_id = ", run, " AND e.instrument_id COLLATE C <> '' AND ",
     "(e.position_delta <> 0 OR e.event_type = 'DISPOSITION')), ",
     "keys AS (SELECT instrument_id, ts_utc, phase, MAX(event_seq) AS last_seq FROM changes ",
     "GROUP BY instrument_id, ts_utc, phase), ",
@@ -545,7 +547,7 @@ ledgr_diagnostic_validate_run <- function(con, run_id, logical_count) {
     "(SELECT bad FROM ordering) AS ordering, (SELECT shifted FROM ordering) AS shifted, ",
     "(SELECT bad FROM closes) AS closes, ",
     # The member list resolved here against the one the strategy was handed.
-    "(SELECT MIN(ts_utc) FROM hx WHERE member_digest IS DISTINCT FROM axis_digest) AS unproved"
+    "(SELECT MIN(ts_utc) FROM hx WHERE member_digest COLLATE C IS DISTINCT FROM axis_digest) AS unproved"
   ))
   ledgr_diagnostic_require_axis(axis_bad$unproved[[1L]], run_id)
   if (axis_bad$ordering[[1L]] != 0) ledgr_diagnostic_abort_corrupt("decision-order evidence", run_id)
@@ -683,7 +685,7 @@ ledgr_diagnostic_holds_cte <- function(con, meta, axis_relation, instrument_id =
     "LEFT JOIN (SELECT ts_utc, COUNT(*) AS n FROM extras GROUP BY ts_utc) x ON x.ts_utc = h.ts_utc ",
     "WHERE h.member_digest IS DISTINCT FROM h.axis_digest OR h.cells <> h.member_n + COALESCE(x.n, 0)), ",
     ledgr_sql(con, "stored AS MATERIALIZED (SELECT ts_utc, instrument_id FROM {run}run_diagnostics "),
-    "WHERE run_id = ", run, " AND stage = 'decision' AND instrument_id <> ''", wanted(),
+    "WHERE run_id = ", run, " AND stage = 'decision' AND instrument_id COLLATE C <> ''", wanted(),
     ledgr_sql(con, " UNION ALL SELECT ts_utc, instrument_id FROM {run}run_diagnostic_implicit WHERE run_id = "), run, wanted(), "), ",
     # A held interval is an anchor of a net other than positive zero, up to
     # the instrument's next anchor. Its pulses are a run of pulse numbers:
@@ -755,7 +757,7 @@ ledgr_diagnostic_decode <- function(con, run_ids, stage = NULL, outcome = NULL,
       if (isTRUE(include_strategy_intent)) {
         where <- c(where, paste(
           "((instrument_id COLLATE C = ? AND stage IN ('decision', 'execution'))",
-          "OR (instrument_id = '' AND stage = 'decision'",
+          "OR (instrument_id COLLATE C = '' AND stage = 'decision'",
           "AND reason_code = 'strategy_intent'))"
         ))
       } else {
@@ -856,7 +858,7 @@ ledgr_diagnostic_next_seq <- function(con, run_id) {
   as.integer(row$next_seq[[1L]])
 }
 
-# Codec 3 contributes one row per residual, two per clean pair and
+# Codec 4 contributes one row per residual, two per clean pair and
 # one per omitted hold. Discovery checks the recorded extent and summary
 # without resolving a market axis or certifying the logical trace.
 ledgr_diagnostic_discovery_summary <- function(con, run_ids) {
@@ -869,7 +871,7 @@ ledgr_diagnostic_discovery_summary <- function(con, run_ids) {
     # Instrument decisions live inside the header's interval. Other stored
     # rows and the execution half of a clean pair each occupy a single slot.
     "items AS (SELECT run_id, diagnostic_seq AS lo, diagnostic_seq AS hi, 1 AS n,",
-    "NOT (stage = 'decision' AND instrument_id <> '') AS slot FROM {run}run_diagnostics",
+    "NOT (stage = 'decision' AND instrument_id COLLATE C <> '') AS slot FROM {run}run_diagnostics",
     "JOIN selected USING (run_id) UNION ALL",
     "SELECT run_id, execution_seq, execution_seq, 2, TRUE FROM {run}run_diagnostic_implicit",
     "JOIN selected USING (run_id) UNION ALL",
@@ -896,7 +898,7 @@ ledgr_diagnostic_stopped_ids <- function(con, run_ids) {
   ids <- unique(as.character(run_ids))
   rows <- ledgr_diagnostic_db_get_query(con, paste0(
     ledgr_sql(con, "SELECT run_id, instrument_id FROM {run}run_diagnostics WHERE run_id IN ("),
-    paste(rep("?", length(ids)), collapse = ", "), ") AND outcome = 'stopped' AND instrument_id <> '' ",
+    paste(rep("?", length(ids)), collapse = ", "), ") AND outcome = 'stopped' AND instrument_id COLLATE C <> '' ",
     "GROUP BY run_id, instrument_id ORDER BY run_id, min(diagnostic_seq)"
   ), params = as.list(ids))
   split(as.character(rows$instrument_id), as.character(rows$run_id))

@@ -19,10 +19,13 @@ ledgr_member_digest <- function(ids) {
 ledgr_member_digest_empty <- "9a1efa23634224562d127a4111ca02381e43b950ce56cb56911cd045ee986bd2"
 
 # The same digest in SQL over the rows of one group: `id` in ascending
-# `ordinal`. An empty group gives the empty list's digest.
+# `ordinal`. An empty group gives the empty list's digest. Every function is
+# named in DuckDB's own catalogue and no operator is used, so a caller's
+# macro of the same name cannot stand in for one.
 ledgr_member_digest_sql <- function(id, ordinal) {
-  paste0("sha256('", ledgr_member_digest_tag, "' || chr(10) || COALESCE(string_agg(CAST(strlen(", id,
-         ") AS VARCHAR) || ':' || ", id, ", '' ORDER BY ", ordinal, " ASC), ''))")
+  paste0("system.main.sha256(system.main.concat('", ledgr_member_digest_tag, "', system.main.chr(10), ",
+         "COALESCE(system.main.string_agg(system.main.concat(CAST(system.main.strlen(", id, ") AS VARCHAR), ':', ", id,
+         "), '' ORDER BY ", ordinal, " ASC), '')))")
 }
 
 # Every registered attempt has a valid empty logical trace before execution.
