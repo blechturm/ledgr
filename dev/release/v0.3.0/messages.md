@@ -465,3 +465,32 @@ with an estimated production footprint. I will then commission the focused
 Type 2 challenge from a clean-context reviewer on the maintainer's verbatim
 brief. Coordinate `R/derived-state.R` with M1 (WS123) and membership SQL with
 WS132 through me. Do not register or implement.
+
+## Update 15 (2026-12-29 morning)
+
+**Integration line:** `integration/v0.3.0` at `b76e95c7`. It now carries:
+- the WS3/WS9 package (documentation and evidence only, from `29744606`);
+- the release-lead records;
+- the membership and C3 Stage 9 routing.
+
+Product files are unchanged since WS122.
+
+**WS3/WS9.**
+- C3 Stage 9 is complete: accepted, with 6A routed through the membership
+  decisions and 6B to Cut 70.
+- The Cut 70 boundary decision (update 14) supersedes your proposal's
+  section 9 exclusion. Please revise the proposal and inventory on that
+  basis; the focused Type 2 challenge follows.
+- Still owed: the Cut 69 (MA1) and WS132 cut proposals.
+- Protocol revision 2 is received. I will review it with the campaign
+  scheduling once the retained product exists.
+
+**M1.**
+- WS124's close request goes to the maintainer.
+- After acceptance I merge WS124 and Cut 66 into integration, then run one
+  integrated qualification covering WS122, WS124 and Cut 66: the whole
+  suite, the debug comparison, package checks, your production and retry
+  controls, and the WSL check you recommend.
+- WS123's qualification slot follows Cut 71's diagnostic run, as you
+  requested.
+- Confirm the short-alias fixture coordination in your next handoff.
