@@ -399,7 +399,7 @@ reader paths. The original evidence and rejected alternatives still apply.
   Limit shared-memory work to the existing WS9 measurement and feasibility
   checks. Any implementation or change to defaults must meet the
   [scope freeze](#scope-freeze) and follow its existing decision route.
-- **Explicit export tiering (maintainer, 2026-10-26):** after this release's
+- <a id="export-tiering"></a>**Explicit export tiering (maintainer, 2026-10-26):** after this release's
   cleanup work (the prove-or-retire pass over thin surfaces, the
   one-result-reader merge and the export-shape repairs) and before the first
   CRAN tag, decide one tier for every export: ordinary research surface,
@@ -409,6 +409,12 @@ reader paths. The original evidence and rejected alternatives still apply.
   distinction today, and let the export lock test encode the tier so no
   export lands untiered. Source: the horizon entry
   ["Explicit export tiering before CRAN"](horizon.md#2026-10-26-ux-explicit-export-tiering-before-cran).
+  **Result vocabulary (2026-12-29).** WS11b defers C9 to the CRAN decision.
+  When that public API review runs, it also takes the
+  [result names in H001](horizon.md#h001) as input. Do differently named
+  fields represent distinct concepts? Are ordinary research joins
+  understandable? Would a renaming cost more in migration than it saves?
+  v0.3.0 renames, removes, deprecates and exports nothing for this.
 - <a id="companion-boundary"></a>**Core boundary and sister packages (maintainer, 2026-10-26):** measure,
   then decide, what stays in core and what incubates as a private sister
   package in ledgr-research.
@@ -720,6 +726,29 @@ Check whether repeated joins cause errors or lose evidence. Keep recorded
 decisions distinct from reconstructed histories and the separate
 [decision preview](#decision-preview). Revisit unresolved lookup, cleanup
 or settings-table friction only where the examples demonstrate a need.
+
+<a id="ws12-workflow-evidence"></a>
+**WS12 examples, 2026-12-29.** Add three executed teaching examples to
+the WS11b evidence: the successful purchase in [Quickstart](https://github.com/blechturm/ledgr/blob/dd2465123d4226402b196e817015e23acfdbd1dc/dev/audit/ws12/quickstart.qmd),
+the insufficient-cash refusal in [Reading a Run](https://github.com/blechturm/ledgr/blob/dd2465123d4226402b196e817015e23acfdbd1dc/dev/audit/ws12/metrics-and-accounting.qmd)
+and the changed opening price in [Experiment Store](https://github.com/blechturm/ledgr/blob/dd2465123d4226402b196e817015e23acfdbd1dc/dev/audit/ws12/experiment-store.qmd).
+The [execution record](https://github.com/blechturm/ledgr/blob/ee01b6e809007c6b141f958a20237b5be065fd0d/dev/audit/ws12/evidence.md)
+and [handoff](https://github.com/blechturm/ledgr/blob/ee01b6e809007c6b141f958a20237b5be065fd0d/dev/audit/ws12/README.md)
+give the results. Each example explains a decision with `ledgr_run_explain()`
+and then joins other tables by hand. The fill quantity and price need a
+separate lookup in `fills` on the attempt time. Explaining the refusal needs
+the execution diagnostics, the reconciliation row joined on the decision
+time, the equity row and a cost rebuilt from target, starting position and
+price. The changed-price check repeats the diagnostics and reconciliation
+reads for a second run, carrying the run ID and decision time across by
+hand. Compare these recipes with richer decision explanations and a
+combined rebalance-level view. Establish
+whether repeated joins, manually transferred identifiers or reconstructed
+economic quantities cause mistakes or obscure the evidence. Preserve
+execution order, the cash available to each attempt, costs, partial evidence
+and the distinction between recorded facts and derived quantities. The open
+questions sit in [H141](horizon.md#h141) and [H001](horizon.md#h001).
+No reader, function, result field or implementation is committed.
 
 At [M1 routing](ledgr_v0_2_3_spec_packet/macro_plan.md#revision-65),
 take up Q2’s bounded design spike on linking an investigative

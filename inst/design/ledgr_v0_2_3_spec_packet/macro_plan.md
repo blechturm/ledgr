@@ -65,6 +65,8 @@ fold stages to M1, WS3 and WS9a.
 public results and WS12 to teach the verified paths.
 [Revision 66](#revision-66) separates the M1 grid correction from later
 research on sparse parameter searches.
+[Revision 67](#revision-67) keeps public-workflow friction found in WS12
+as evidence for later reviews.
 
 <a id="pit-scheduling"></a>
 
@@ -451,6 +453,7 @@ Use [revision 64](#revision-64) in the existing stage D review and stage C profi
 Carry the [WS11b findings](#ws11b-public-workflows) from D into the
 [WS12 examples](#ws12-public-workflows) in E under [revision 65](#revision-65).
 Keep [revision 66](#revision-66) within M1 and the existing sweep example.
+Keep [revision 67](#revision-67) within the WS12 editorial pass in E.
 
 | Stage | Work and exit condition |
 | --- | --- |
@@ -2178,6 +2181,17 @@ alone cannot establish a valid winner. Distinguish a withheld statistic
 from an undefined one and investigation from promotion. Execute the visible
 steps on the frozen API, check identities and outcomes after reopening
 where supported, and use the existing R2 cold read to check discoverability.
+
+**Workflow friction, [revision 67](#revision-67).** During the editorial
+pass, keep any material API friction that the executed examples expose.
+Record the research question, the current public recipe, the remaining
+difficulty and whether better teaching resolves it. Reuse the article and
+its executed evidence. Separate correctness defects, which follow the
+[scope freeze](../ledgr_roadmap.md#scope-freeze), from later usability
+opportunities. Reconcile what remains with the [inspection follow-ups](../horizon.md#h141),
+the [conceptual-surface question](../horizon.md#h001) and the eventual
+[pre-CRAN API review](../ledgr_roadmap.md#export-tiering). This adds no
+audit, gate, register or production scope.
 
 <a id="ws12-sweep-sensitivity"></a>
 
@@ -3936,6 +3950,21 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-67"></a>
+
+### Revision 67, 2026-12-29
+
+The maintainer asked WS12 to [keep workflow friction](#ws12-public-workflows)
+found while teaching the accepted examples. The [first WS12 examples](../ledgr_roadmap.md#ws12-workflow-evidence)
+go to the v0.3.1 research-workflow review, [H141](../horizon.md#h141),
+[H001](../horizon.md#h001) and the eventual [C9 review](../ledgr_roadmap.md#export-tiering).
+See the [inspection note](../rfc/rfc_inspection_reporting_api_v0_2_3_synthesis.md#ws12-workflow-evidence)
+and the [R2 clarification](../rfc/rfc_documentation_roles_v0_2_3_synthesis.md#ws12-workflow-friction).
+This revision adds no audit, gate, register, workstream, ticket, cut or
+product scope. v0.3.0 renames, removes, deprecates and exports nothing
+as a result. The [scope freeze](../ledgr_roadmap.md#scope-freeze) and
+stage order stand.
 
 <a id="revision-66"></a>
 
