@@ -156,3 +156,51 @@ If the focused challenge establishes that the repair is sufficient within this b
 Continue all unrelated authorized work in parallel.
 
 Please apply proportionality throughout. The amount of engineering and verification should be justified by the supported researcher workflows and consequences at stake.
+
+---
+
+## Disposition of the focused Type 2 challenge (maintainer, 2026-12-29)
+
+The challenge response is at [cut70_type2_response.md](cut70_type2_response.md)
+(REVISE_SEED). Codex refused the run on a cybersecurity-filter false positive.
+The maintainer accepted an independent clean-context Claude reviewer as the
+substitute, with the original brief and the reviewer's provenance recorded.
+
+1. **Finding 1, accepted.**
+   - Withdraw the statement-level SQL edits. LDG-3460 stays as the completed
+     statement inventory, its evidence-based dispositions, and regression
+     controls showing that the connection-level protections fix the original
+     defects.
+   - Coordinated application behaviour that changes and restores
+     instance-wide settings across ledgr statements to circumvent validation
+     is outside the v0.3.0 correctness guarantee.
+   - Ordinary R evaluation stays supported: lazy arguments, dispatch,
+     condition handling, finalizers and supported callbacks. No execution
+     mechanism is excluded categorically.
+   - The transient-interference scenario and the single-thread assumption
+     are recorded as residual limitations. The question reopens if a
+     material supported workflow is demonstrated.
+2. **Finding 2:** the telemetry upsert goes in the inventory and in the
+   case-distinct identity controls. No separate SQL rewrite.
+3. **Finding 3:** explicit `SET SESSION` and `RESET SESSION`, with
+   verification that the peer connection's settings are unchanged after
+   handover.
+4. **Finding 4:** the precise accepted settings for ordering, null order
+   (`NULLS_LAST` only) and collation, as the reviewer identified.
+5. **Finding 5:** a strengthened insertion-order witness, using a large
+   multithreaded fixture. No production protection without demonstrated
+   need.
+6. **Finding 6:** adopt the simplifications wherever they preserve the
+   guarantee, refusal precedence and transaction semantics. Prefer the
+   settings check inside the existing store-gate query.
+
+**Kept:**
+- the two-ticket grouping, qualified together on DuckDB 2.0.0 and 2.0.1;
+- transaction ownership and catalogue identity;
+- the Cut 42 Roaring exception;
+- the failure-path protections and the performance obligations.
+
+**Next:** WS3/WS9 revises the proposal, then the existing cut-approval
+checkpoint. No further RFC cycle or Type 2 challenge unless a new
+substantive design issue emerges. Implementation is not authorized before
+cut approval. Cut 69 and WS132 remain separate decisions.
