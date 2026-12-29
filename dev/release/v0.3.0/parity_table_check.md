@@ -192,3 +192,131 @@ Zero rows used non-instrument cash. The discrete check compares **185 sizing-hel
 **7. Restart.** Both recorded recipes went `FAILED` → `DONE`. The pin configuration bytes and hashes matched across attempts. The current port reused one strategy and experiment per recipe, empty params, the same run ID and seed 21 (`pin_check_restart.R:15–39`, `restart_status.csv`). I recomputed the completed shared-column comparisons from saved tables. Both matched by value across equity, ledger, diagnostics, fills, trades and metrics. Failed-attempt raw rows and projection-only columns remain outside that check.
 
 **For the maintainer.** The replay reproduces the selected saved values and catches many pricing and accounting defects when the comparison targets are refreshed. Its evidence is conditional on the captured event inputs and inventory coverage. The copied reasons and the quantity and price defects that passed prevent treating all 14,645 matches as independent parity proof.
+
+---
+
+# Independent check of the repaired evidence and the five-class table (2026-12-29, night)
+
+Independent Codex session on `audit/ws3-ws9-v0.3.0` at `137a942e`. It reran
+the replay and the direct comparator, regenerated the earlier reviewer's
+substitutions and added two of its own, recomputed the locator reruns'
+digests, and read the tests behind the uncovered engine-internal
+workloads. Verbatim below.
+
+**Release lead's reading.** The repair holds where it was aimed, and the
+table does not stand yet. What remains is a short, specific list.
+- **Holds:** the quantity comparison (1,859 ledger and 1,859 fill-reader
+  quantities literally equal in the 57 supplied-quantity workloads); the
+  counts (13,298 conditional, 286 direct reason strings, 1,061 both
+  missing); the refusals on stale targets and bad keys; all 44 earlier
+  substitutions flagged; the locator reruns under the unchanged digest
+  rule (90 of 90 and 388 of 388; 650 identity matches); the class
+  inventories (8, 48, 11, 30, 21 kinds); none of the eight class 1 kinds
+  rests on the replay.
+- **Does not hold:**
+  1. one new substitution passes on both arms: a ledger `position_delta`
+     changed by one alone, because the direct comparator checks that field
+     only for opening lots;
+  2. some class 2 kinds still rest on the earlier bounds (some K19, and
+     K32, K34, K38, K40), and K26's eight-decimal agreement does not
+     establish the cash-delta rule; twelve supplementary kinds need
+     field-specific evidence;
+  3. class 3 credits three kinds (K115, K117, K118) by aligning labels
+     without regenerating them;
+  4. class 4 has two kinds without an owning cut (K3, K4) and one whose
+     payload leaves lack a literal comparison (K83);
+  5. the table still states 15 discrete differences; with fill quantity
+     included the run flags 128 of 46,458 (the 15 and 113 quantity
+     differences in the workloads with sizing feedback);
+  6. 3,602 numeric pairs and 24 price pairs that the replay covers are
+     directly equal between the pin's record and the current build, so
+     they need no reconstructed arithmetic and belong in class 1.
+- **Useful for the maintainer's disposition:** for each group of the 46
+  uncovered engine-internal workloads, the current test that covers the
+  behaviour and what stays open; both public obstructions are confirmed,
+  and each has a passing current test of the behaviour on a different
+  fixture.
+No behavioural difference was found. No parity requirement is relaxed.
+
+---
+
+**DOES NOT STAND**
+
+The repaired replay reproduces its scoped results. The table still credits some differences supported only by the earlier bounds, and one additional substitution passed on both arms.
+
+### 1. Replay
+
+- I reran the replay and direct comparator. In the 57 supplied-quantity workloads, 1,859 ledger quantities and 1,859 fill-reader quantities compare literally equal, with zero opening lots. Each 1,859 includes 977 committed-run rows and 882 committed candidate-witness rows. Across 87 captures, the quantity counts are 3,899 equal, 226 different and 61 unavailable.
+- Fill quantity is now discrete at `pin_port_attention.py:166`. The updated discrete run flags **128 of 46,458**, comprising the earlier 15 seed-branch differences and 113 fill-quantity differences. `maintainer_table.md:27` still gives the historical 15.
+- Fresh output matches the owner’s `exact_rows.csv` byte for byte. It contains **13,298 conditional exact**, **286 directly equal reason strings**, and **1,061 both missing**. The latter includes 1,019 numeric pairs and 42 empty reason pairs. The other 62 reason strings were rebuilt from bars.
+- On scratch copies, stale targets, duplicate and unmatched endpoint keys, a missing endpoint column and a missing fill link refused. The endpoint gate reads both tables on each run. The separate direct comparator reports one-sided keys as unavailable.
+- Cut 44 / LDG-3353 owns the live-lot re-sum at `pin_exact_replay.R:146`. The 63 workloads’ captured ledgers, memory events and candidate probes contain zero dispositions. Removing the copied-price calculation is right for this scope. A valid injected disposition refused at line 122.
+
+### 2. Substituted values
+
+I reproduced the owner’s reruns and regenerated the earlier reviewer’s exact substitutions. Counts are **replay / supplemental price / direct rows flagged**. A single triple applies to both arms. Arrows show pin → current. A row can appear in more than one check.
+
+| Workload | Fill +1 | Fee next pulse | Next-bar mark | FIFO swap | Previous-bar price | Cash +$0.01 |
+|---|---:|---:|---:|---:|---:|---:|
+| `s2_sizing_combo` | 4/0/2 | 7/0/0 | 3/0/0 | 2/0/0 | 3/3/0 | 1/0/0 |
+| `s2_sizing_risk` | 4/0/2 | No fee | 2/0/0 | 2/0/0 | 0/3/0 | 1/0/0 |
+| `s2_sizing_batch` | 4/0/2 | 7/0/0 | 3/0/0 | 2/0/0 | 3/3/0 | 1/0/0 |
+| `s2_cost_chain` | 0/0/2 → 609/0/2 | 2/0/0 | 1/0/0 | No eligible close | 0/3/0 | 1/0/0 |
+
+All 44 applicable earlier cases flagged, including risk price event 4, cost-chain price event 7 and cost-chain quantity event 1. Two additional substitutions at `s2_cost_spread/run`, event 1:
+
+| Substitution | Pin | Current |
+|---|---:|---:|
+| Ledger `position_delta` +1 only | **0/0/0** | **0/0/0** |
+| Fill-reader `qty` +1 only | 0/0/1 | 0/0/1 |
+
+The first is a gap in the repaired checks. The replay derives fill deltas from quantity and the direct comparator checks `position_delta` only for opening lots. The older port CSV already has a literal comparison of all 313 `s2_cost_spread` ledger deltas.
+
+### 3. Locators
+
+I recomputed the recorded digests and matched both saved digest columns, **90/90 overflow and 388/388 fact tables**. The recorded digests also match the earlier gates. `pin_capture_probe.R:64` still hashes all keyed columns and their recorded types, including both locator fields. I reran the joins and reproduced 650 pin identity matches, 54 fact references per arm and 23 equal fact multisets.
+
+Both supervisors point to the installed pin library. Their before/after inventories agree, and all 1,115 installed files still match recorded size and mtime. Historical byte identity remains unverified. I did not rerun at the recorded locations because those runs write outside the authorized scratch directory. The repair’s changed files have zero home-path hits and the reports use `<recorded location>`. The full committed text tree has pre-existing hits in 1,433 files, including `dev/audit/cut58/closeout/repro_partial_sharpe.R:10`. The redacted list is in `parity-repair-check/committed-home-path-hits.txt`.
+
+### 4. Five classes
+
+The inventories add up. Kinds are **8/48/11/30/21**, workloads **92/63/5/0/75**, with no duplicate reporting homes.
+
+1. **Direct.** K55–K58 reproduce by economic key in `s4_acq_held` and `s4_dividend_mixed`. K59–K62 use direct restart comparisons, including metrics and conditions. None of the eight rests on replay.
+2. **Conditional.** Prices and fees use the event keys and fixture/cost inputs. Cash, equity, FIFO P&L and metrics also use the pulse grid, fill actions and quantities. Diagnostics and history also use current decision timing, raw targets, mark state or field presence. Class 1 covers keyed fills, supplied quantities and observed opening lots within its scope. It leaves full pulse/decision sequences, raw targets, mark and completion inputs, and actual worker traces uncovered. The 12 supplementary kinds need field-specific evidence at `maintainer_table.md:168–195`. In particular, some K19 and K32/K34/K38/K40 differences still rest on bounds. K26’s eight-decimal agreement alone does not establish the cash-delta rule.
+3. **Identity.** K115/K117/K118 align candidate labels by grid row without regenerating them. K85/K116 compare typed parameters and order. The 47 port effects are separately identified. Six `feature_union_hash` rows at `pin_identity_replay_compare.py:147` reuse a hash after checking its fingerprint inputs. I regenerated all six from the original-grid inputs on `40343f75` and they matched.
+4. **Structure.** Cut 55 / LDG-3406 and LDG-3408 predict the diagnostic and completion fields observed. The 47 attribute sets reproduce the named +9/−3 changes under Cuts 52/54/55. K111–K113 match the Cut 57 literal change and recorded refusal class. K3/K4 are observed reader projections with no owning cut cited. K83 has shape evidence. Its 52 price and four target leaves still lack a literal comparison in the cited evidence.
+5. **Outstanding.** Add the unresolved numeric attributions, K83 payload leaves and candidate-label regeneration. The table already discloses unread stored values, unavailable worker traces and joint Cut 64 parity.
+
+### 5. Current coverage
+
+Both public obstructions are accurate. `ledgr_run()` exposes no post-commit fault hook. “A post-fold error survives telemetry failure and committed completion recovers without replay” passed on `40343f75`. Both exported fold makers impose a one-second gap and the recorded folds use 24 hours. “Continuous carry executes a boundary decision and carries its separate FIFO lots” and the training-ranking test passed on that build. They use different fixtures from the recorded selection workload. Installed exports confirm the full actual worker trace has no reader.
+
+The map’s **0 full, 17 partial, 46 uncovered** describes its port evidence. Reading the tests gives this coverage for those 46:
+
+| Behaviour | Current test evidence |
+|---|---|
+| Scoring-tail gap (1), unknown basis (1) | Related valuation and position-fact tests. Exact tail and private basis override remain open. |
+| Carried lots (2) | Carry tests cover FIFO lots, ages and dividends. The recorded injections remain open. |
+| Capacity and append wrappers (23) | Event-staging tests cover capacity refusal and ordered transfer. Legacy wrapper routes and exact prefixes remain open. |
+| Disposition/dividend before stop and drain order (3) | Accounting and corporate-action tests cover the component behaviours. Exact combined prefixes remain open. |
+| Compiled accounting (5) | `test-compiled-accounting.R:94` passed against the pin’s missing-native fixture. Multi-lot and overflow tests cover related behaviour. Exact capacity prefixes, overflow shape and dispatch counts remain open. |
+| Recovery and incomplete reopen (2) | Both have passing no-refold tests in the persistence topics. |
+| Forced prefixes and RUNNING replacement (2) | `test-persistence-fold-evidence.R:277` covers empty RUNNING replacement. Forced nonempty prefixes remain open. |
+| Walk-forward selection (4) | Current selection tests pass. Recorded windows and worker dispatch remain open. |
+| Sweep prefix and state refusal (2) | State tests cover typed refusal and candidate isolation. The recorded in-flight combinations remain open. |
+| Zero pulses (1) | `test-fold-core.R:13` covers opening-state preservation and absent completion. Full return hashes remain open. |
+
+### 6–7. Reuse and remaining claims
+
+The replay is **418 lines**. Direct equality discharges **3,602** of its numeric pairs and **24** supplemental price pairs. The keyed lists are `directly_equal_replay_rows.csv` and `directly_equal_price_rows.csv` in scratch. They include cash, equity, FIFO P&L, diagnostic quantities and holdings, metrics and returns. Those rows require no reconstructed engine arithmetic. The bound-only attributions, label regeneration and unflagged delta are the remaining corrections to the closure claims. The checkout is clean.
+
+### For the maintainer
+
+The repair establishes literal quantity parity within its stated witness scope and exact arithmetic conditional on captured inputs. The locator reruns satisfy the unchanged digest gate and release the fact-ID joins. The table still leaves some numeric attributions, stored values, actual worker traces and joint-build parity open.
+
+- Which internal assertions remain release obligations, given the current tests and pinned missing-native fixture, and can each retained assertion be discharged with a focused comparison to its recorded fields?
+- Does durable-completion recovery still need a pin comparison, given the passing no-refold test, in which case would reusing its publication fault with the recorded fixture suffice?
+- Does two-fold selection need exact pin parity, in which case can the existing private fold-list constructor supply the recorded windows for comparing scores, winners and test-run rows?
+- Are full two-worker traces required, in which case can the existing worker sink be observed for the named fields and compared with actual pin worker records where available?
+- Which unread values must be discharged through a read-only keyed comparison of the stored pin and current tables?
