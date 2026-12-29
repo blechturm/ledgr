@@ -204,3 +204,20 @@ Observations, no patch:
   `tools/debug-comparison.R`, build and check, and the read-boundary rerun.
 - The branch is reported as available only as a bundle, not pushed
   (`implementation.md:129-137`).
+
+## Focused re-check
+
+**Verdict** `CHANGES_REQUIRED`
+
+1. NEWS uses “strategy target” and “post-risk target,” as requested.
+2. Pulse uses `label_width = 17L`. The witness checks that the cash, equity and holdings values start in the same column at all three widths.
+3. Cut 58 recognizes mixed rows, passes the wrapped-record witness and assigns all eight context displays to LDG-3466. The 20-line limit and negative warning check are unchanged. The wrapped-header check has one remaining defect below.
+4. Histories and selections right-align quantity columns, including a final numeric column. Both witnesses compare the right edges of specific values.
+
+`quick-why-mixed` is sound. Running the capture expression confirmed that `rbind` preserves the explanation class and exact ordered schema, and the print identifies two instruments. The new case is confined to the dev capture and replay.
+
+Both table callers supply `right`. Each supplies one nonmissing flag per cell column. Empty selections return before indexing, and each packed matrix or data-frame column contributes one `FALSE` flag and one cell per row.
+
+The alignment witnesses failed on the pre-patch build and passed on the patched build. The mixed and wrapped replay probes failed against the old gate, and the late tally, reason-only outcome and extra warning still failed against the patched gate. The witnesses check values, roles or relative alignment. No existing test was weakened. Both topic files passed with debug on. All nine captures matched fresh output at 48, 80 and 120 columns after removing the capture harness’s final blank separator.
+
+**Remaining item, patch 3.** `dev/audit/cut58/ws119/gallery_replay.R:168` stops at the first suffix match. A real record whose 80-column instrument chunk ends in ` | no_action` fails even when the next line completes the correct header. The check also accepts `AAA`, a blank line and `| no_fill` as a header. Search suffix candidates within the opening contiguous block and accept the first whose reconstructed ID matches the saved instrument. Add both cases to the replay probe.
