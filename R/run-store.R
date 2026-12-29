@@ -1108,8 +1108,10 @@ print.ledgr_run_info <- function(x, ...) {
 #' `INCOMPLETE` run. The run is not recomputed and strategy code is not
 #' executed. `INCOMPLETE` runs retain only their achieved evidence prefix.
 #' Opening checks the registered snapshot ID and hash against the config
-#' and, for an embedded run, the sealed header. An incomplete run also
-#' needs a verified calendar to validate its prefix.
+#' and, for an embedded run, the sealed header. For an incomplete run,
+#' opening verifies the recorded snapshot and checks the equity timestamps
+#' and stop against its bar or declared-session calendar. A stop before
+#' the first valuation has an empty equity history. Opening never repairs it.
 #'
 #' @param snapshot A sealed `ledgr_snapshot` object. Use
 #'   `ledgr_snapshot_open(db_path, snapshot_id)` to resume from a durable
@@ -1209,20 +1211,10 @@ ledgr_run_open <- function(snapshot, run_id) {
   ledgr_run_check_fields(opened$con, run_id, cfg)
   if (identical(status, "DONE")) ledgr_check_embedded_header(opened$con, record)
   if (identical(status, "INCOMPLETE")) {
-    if (!ledgr_availability_config_active(cfg)) {
-      ledgr_run_terminal_evidence_abort(
-        sprintf("Run '%s' is INCOMPLETE without an availability-aware terminal contract.", run_id)
-      )
-    }
     bound <- ledgr_bind_source(opened$con, record)
     on.exit(bound$release(), add = TRUE, after = FALSE)
     ledgr_prove_source(bound$con)
-    calendar <- ledgr_availability_run_calendar(
-      ledgr_availability_session_source(bound$con, record$id),
-      cfg$backtest$start_ts_utc,
-      cfg$backtest$end_ts_utc,
-      cfg$backtest$final_execution_ts_utc
-    )
+    calendar <- ledgr_stored_run_clock(bound$con, cfg)$calendar
     completion <- ledgr_run_completion_read(bound$con, run_id, required = TRUE)
     completion <- ledgr_run_completion_validate(
       completion,
