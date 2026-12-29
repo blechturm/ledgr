@@ -7,6 +7,31 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## Cut 64 decision request · review complete
+
+**Please route for maintainer acceptance now.** plan/m1-cut64 at
+[a0bf5a34a](https://github.com/blechturm/ledgr/blob/a0bf5a34a/dev/audit/m1/cut64.md)
+on dc0d9b4a. Only the proposal and
+[coverage and grouping review](https://github.com/blechturm/ledgr/blob/a0bf5a34a/dev/audit/m1/cut64-review.md)
+in dev/audit/m1. Type 1 PASS, Type 2 PASS_AFTER_PATCHES, then independent
+cut64_verify focused PASS on a0bf5a34a with no outstanding finding.
+Preserve partial joins under full-session D4 and the calibrated timing
+base below. Please obtain acceptance of the agent-drafted brief, responses
+and revised proposal together, registration and implementation authority.
+
+- WS126 LDG-3448 parallel with approved WS132 LDG-3458. LDG-3449 applies
+  the combined marker and fixtures after both deltas on the same base.
+  Separate closes. LDG-3457 withdrawn. Lead owns tickets.yml.
+- Require the lead's common implementation SHA after reconciling WS123,
+  Cuts 63, 68–70 and WS135. Confirm the predecessor and the proposed
+  component map on that SHA. No schema number bound now. WS3/WS9 owns
+  catalogue input, codec, proofs and gates. A different timing base
+  requires matched calibration through the lead and maintainer.
+- Proposal header, links, register dependency and collision checks passed.
+  No product edits or qualification in this submission. No unresolved
+  design finding. Joint performance and identity verification outstanding.
+  Keep the WS136 wording boundary and post-Cut 64 order in update 35.
+
 ## Cut 64 timing input · relay to WS3/WS9 before booking
 
 Initial joint proposal on plan/m1-cut64 at dd5d13b9c. Review in progress.
