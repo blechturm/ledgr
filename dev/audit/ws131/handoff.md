@@ -239,3 +239,45 @@ One correction to my own probe on the way: its first run compared numbers as
 padded text and reported the control's retained decisions as different from
 its calls. The values were equal. The probe now writes each number alone and
 was rerun whole; the record is from that run.
+
+## Correction after the round 2 re-check
+
+Re-check `0b6be66f` (verbatim, appended to [close_review.md](close_review.md)),
+patch `1aef1e81`. The re-check resolved findings 1, 2, 4, 5 and 6 and ruled
+on the three handoff points: keep the prepared detail path; the renamed
+interval rows are an adequate witness; the footprint is advisory. The
+maintainer authorized this third correction round himself, limited to the
+two blocking items (`maintainer_decisions_2026-12-29.md` on
+`plan/release-v0.3.0`). Nothing else changed.
+
+| Blocking item | What changed |
+| --- | --- |
+| Finding 3: `header_detail()` rescanned every header after each invalidation | Clock groups and their header spans are built once, on the first detail request, from the numeric clocks: headers are in clock order, so a group is a run of headers. An omission looks up the winning group and reads only its span |
+| Finding 3: the ordinary plan computed a detail-only group vector | Removed. The plan keeps the numeric effective clock it had already computed beside the knowledge clock it already kept (one existing vector retained, nothing computed), because both clocks are needed to tell groups apart later |
+| Finding 3: the width loop called R per citation position | Removed with its helper. Citations are collapsed once per returned cell in the prepared resolver's detail path, where they become text. The reading resolver returns the split list and collapses in its existing result assembly, as before |
+| Finding 7: the probe compared padded text and grouped by sorted pulse keys | The trading run's calls and its retained decisions are compared as ordered rows of time, instrument, numeric price and numeric target: calls in the order made, decisions in diagnostic-sequence order, nothing sorted or grouped. The probe reports the row counts and one equality per column. Audit branch `223342f8` |
+
+This replaces, in round 1 above: "the plan keeps one integer group code per
+header", and the callback comparison in the installed green control, which
+the re-check treats as superseded. The rest of that control (refusals,
+members, evidence text, fills, sweeps, walk-forward) was not questioned and
+is rerun with the booked evidence.
+
+### Verified
+
+| Check | Result |
+| --- | --- |
+| The two topic files and three membership readers' topics, worktree, debug on, DuckDB 2.0.1 | 932 expectations pass, none fail |
+| Light scale look, 400 sets of 1,000 members, worktree | Both resolvers return identical text for all 1,000 members, with and without an admitted tie; first detail request 0.05 s. The machine was shared with other checks, so the other times say nothing |
+| The amended probe, one admitted fixture on the installed `83ee2a8a`, written to scratch only | 14 calls against 14 decisions; time, instrument, price and target each equal row by row, under both collations |
+
+Footprint after this round: 213 lines added and 46 removed in the four
+runtime files, net 167 (round 1: 163). The width loop and its helper went;
+the two lazy indexes and their comments came.
+
+### Owed, to book as one evidence run after a pass
+
+The installed green control on the six judged paths with the row-by-row
+probe; the installed topics; the whole suite with debug on and the debug
+comparison; the package checks; the identity comparison for admitted data;
+the cost record on 2,500 sets of 3,000 members.
