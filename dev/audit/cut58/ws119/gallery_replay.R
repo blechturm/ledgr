@@ -165,13 +165,14 @@ ws119_explanation_screen <- function(text, expected, role) {
   if (role == "candidate" && expected$decisions == 1L) {
     suffix <- paste("|", expected$outcome)
     header <- paste(expected$instruments, suffix)
-    line <- which(text == suffix | endsWith(text, paste0(" ", suffix)))[1L]
-    if (!is.na(line)) {
-      prefix <- substr(text[line], 1L, nchar(text[line]) - nchar(suffix))
-      instrument <- paste0(c(text[seq_len(line - 1L)], sub(" $", "", prefix)), collapse = "")
-      if (!identical(instrument, expected$instruments)) line <- NA_integer_
+    end <- match(TRUE, !nzchar(trimws(text)), nomatch = length(text) + 1L) - 1L
+    opening <- text[seq_len(end)]
+    for (line in which(opening == suffix | endsWith(opening, paste0(" ", suffix)))) {
+      prefix <- substr(opening[line], 1L, nchar(opening[line]) - nchar(suffix))
+      instrument <- paste0(c(opening[seq_len(line - 1L)], sub(" $", "", prefix)), collapse = "")
+      if (identical(instrument, expected$instruments)) return(list(status = header, st = line, oc = line))
     }
-    return(list(status = header, st = line, oc = line))
+    return(list(status = header, st = NA_integer_, oc = NA_integer_))
   }
   count <- expected$status
   if (role == "candidate") {

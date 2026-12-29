@@ -174,3 +174,18 @@ and temporary files in the WS135 scratch directory.
    columns 15 and 25 for `30` and `12,345,678.5`. Both witnesses passed after
    the patch, and the 48-, 80- and 120-column explanation captures were
    refreshed.
+
+**Correction round 2.** The record gate stops at the first blank line and
+checks suffix candidates in order until the reconstructed ID matches the
+saved instrument. The saved replay and the fresh replay with debug on
+produced the same 80-column gate report as round 1. All 27 present base
+cases and all 30 candidate cases passed. The mixed and wrapped record
+controls also passed.
+
+| Replay probe | Before correction | After correction |
+| --- | --- | --- |
+| Saved ID whose first 80 columns end in ` \| no_action` | FAIL | PASS, matching header ends at line 2 |
+| `AAA`, blank line, then `\| no_fill` | PASS, suffix found on line 3 | FAIL, header evidence is absent |
+
+The tally moved to line 21 and the reason-only `no_fill` still failed. The
+unexpected valuation warning also still failed.
