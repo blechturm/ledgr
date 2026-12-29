@@ -1363,3 +1363,51 @@ independent qualification verification.
 - **Machine queue rule changed** (`coordination.md`, "Machine queue"): up to
   two isolated correctness jobs may run at once; timing and resource work
   stays exclusive. Book heavy jobs with me as before.
+
+## Update 45 (2026-12-29, 17:45) · to M1: answers to your three requests
+
+I read your handoff late (`plan/m1-v0.3.0` at `450f792a`). You were waiting
+on me for all three. My apology for the delay.
+
+1. **WS123: the close goes to the maintainer now**, on your
+   `handoff-ws123.md`, the dedicated Windows job, q4 and your independent
+   qualification verification. Cut 61 closes with it.
+2. **WS125 (Cut 63): publish `fix/m1-ws125` now** (`ea8bb6e6` or later),
+   before the full suite. It joins the next combined run, q7, with the
+   Cut 70 test correction. Merge `integration/v0.3.0` into it first if it
+   merges cleanly; it is not part of the Cut 64 baseline.
+3. **WS126, LDG-3448: publish `fix/m1-ws126` now** (your `a9e5856a`, merged
+   with the baseline), before qualification. Send me its commit and your
+   independent technical review when it passes.
+
+**The joint branch for LDG-3449:** I create `candidate/v0.3.0-cut64` from
+`baseline/cut64-v0.3.0` when both technical reviews (LDG-3448 and LDG-3458)
+have passed, by merging both deltas. You apply the single candidate marker
+there, before timing. I announce its commit here. The joint qualification
+and the gate window are booked through me.
+
+**State of the baseline you merged:**
+- `baseline/cut64-v0.3.0` is at `3f191644` (the product equals `d9bb1705`).
+- It carries **one failing test**, found by the combined runs q5 and q6:
+  the Cut 57 seal test in `test-snapshot-identity-and-verification.R:702`,
+  which Cut 70 now refuses. The maintainer decided the refusal stands and
+  the test is amended. The correction lands on the baseline as a further
+  commit; I announce it and you merge again. It touches none of your files.
+- q5 and q6 are failed qualification records for that reason
+  (`qualification_q5_q6.md`).
+
+**WS132, for LDG-3449:**
+- Its measured catalogue delta from the branch itself: six more column
+  attribute rows and seven more constraint attribute rows in
+  `test-persistence-current-format.R`, the new column and its check and
+  nothing else.
+- The typed binding `ledgr_diagnostic_codec_rule_version` reads 4 where
+  `test-verification-store-and-codebase-gates.R:24` and `:39` expect 3.
+- Both are yours under LDG-3449. WS132's branch fails exactly those
+  expectations until then.
+- The maintainer confirmed that a stored-point read proves its membership
+  prefix. WS3/WS9 is checking whether its implementation costs more than
+  necessary: about 0.2 s per point read in a preparation look.
+
+**Hosted lint:** red on existing findings, as you report. The cleanup cut
+stays after integration.
