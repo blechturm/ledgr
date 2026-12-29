@@ -31,7 +31,7 @@ assembly_run <- function(s, kind) {
   f <- ledgr_folds_rolling("2020-01-01", "2020-01-12T23:59:59Z",
     train_window = "4 days", test_window = "4 days")
   wf <- ledgr_walk_forward(ex, g, f, ledgr_rule_argmax("sharpe_ratio"), seed = 42L)
-  invisible(lapply(wf$test_runs, close))
+  invisible(lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run)))
   wf
 }
 

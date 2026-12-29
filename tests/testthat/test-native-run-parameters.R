@@ -223,7 +223,7 @@ test_that("feature preparation reads the concrete definitions recorded by each r
     train_window = "4 days", test_window = "4 days")
   wf <- ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("annualized_return"))
   bt <- wf$test_runs[[1L]]
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   for (case in list(list(bar_snapshot, "bar", 2L), list(session_snapshot, "session", 3L),
                     list(bar_snapshot, "promotion", 4L), list(bar_snapshot, bt$run_id, 4L))) {
     out <- ledgr::ledgr_run_preparation(case[[1L]], case[[2L]])

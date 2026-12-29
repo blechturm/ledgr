@@ -6,6 +6,31 @@
 # contracts.md#contract-result-reconstruction and contracts.md#contract-execution-fold-carrier
 # Reference: civil calendar boundaries and cash/quantity arithmetic below.
 
+# LDG-3455: compact indexing could silently return a later fold's test.
+expect_fold_test_slots <- function(wf, exposed, live = FALSE) {
+  expect_identical(class(wf$test_runs), "list")
+  expect_length(wf$test_runs, nrow(wf$folds))
+  expect_identical(names(wf$test_runs), as.character(wf$folds$fold_seq))
+  expected <- vector("list", nrow(wf$folds))
+  expected[exposed] <- as.list(wf$folds$test_run_id[exposed])
+  if (live) {
+    expect_identical(which(vapply(unname(wf$test_runs), inherits, logical(1), "ledgr_backtest")), exposed)
+  } else {
+    expect_identical(which(vapply(unname(wf$test_runs), is.character, logical(1))), exposed)
+  }
+  ids <- lapply(wf$test_runs, function(run) {
+    if (inherits(run, "ledgr_backtest")) run$run_id else run
+  })
+  expect_identical(unname(ids), expected)
+}
+
+copy_walk_snapshot <- function(snapshot) {
+  ledgr::ledgr_snapshot_close(snapshot)
+  path <- tempfile(fileext = ".duckdb")
+  expect_true(file.copy(snapshot$db_path, path))
+  ledgr::ledgr_snapshot_open(path, snapshot$snapshot_id, verify = TRUE)
+}
+
 test_that("monthly and yearly boundaries derive from the original anchor without clamp drift", {
   for (folds in list(
     ledgr::ledgr_folds_rolling("2019-12-31", "2020-05-31", train_window = "1 month", test_window = "1 month"),
@@ -45,7 +70,7 @@ test_that("carry refuses gaps and overlaps before writes while flat state accept
   expect_warning(flat <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
     ledgr::ledgr_rule_argmax("annualized_return"), opening_state_policy = "flat_test_state"),
     class = "ledgr_walk_forward_cold_start_warning")
-  on.exit(lapply(flat$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(flat$test_runs), add = TRUE)
   expect_identical(flat$status, "DONE")
   expect_true(flat$cold_start_distorted)
 })
@@ -63,7 +88,7 @@ test_that("continuous carry executes a boundary decision and carries its separat
     constructor = list(type_id = "explicit"))
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
     ledgr::ledgr_rule_argmax("annualized_return"), seed = 8L)
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   expect_identical(wf$folds$selection_source, c("train", "train"))
   first <- wf$test_runs[[1]]
   second <- wf$test_runs[[2]]
@@ -91,7 +116,7 @@ test_that("continuous carry executes a boundary decision and carries its separat
   before <- DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT * FROM run_telemetry ORDER BY run_id")
   again <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
     ledgr::ledgr_rule_argmax("annualized_return"), seed = 8L)
-  on.exit(lapply(again$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(again$test_runs), add = TRUE)
   expect_identical(again$session_id, wf$session_id)
   expect_identical(DBI::dbGetQuery(ledgr:::get_connection(snapshot), "SELECT * FROM run_telemetry ORDER BY run_id"), before)
 })
@@ -116,7 +141,7 @@ test_that("a carried position after fractional trading equals its lots and a lat
     ledgr::ledgr_fold("2020-01-04", "2020-01-10T16:00:00Z", "2020-01-11", "2020-01-14T23:59:59Z", fold_seq = 2L)),
     constructor = list(type_id = "explicit"))
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   second <- wf$test_runs[[2]]
   lots <- second$config$opening$carried$lots
   expect_identical(unname(unlist(second$config$opening$positions)), Reduce(`+`, unlist(lots$qty)))
@@ -237,7 +262,7 @@ test_that("no-selection folds reuse the latest selection and none folds create n
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-13", train_window = "3 days", test_window = "3 days")
   wf <- ledgr::ledgr_walk_forward(exp, ledgr::ledgr_strategy_grid(asset = c("AAA", "BBB")), folds,
     ledgr::ledgr_rule_argmax("sharpe_ratio"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   expect_identical(wf$no_selection, "previous")
   expect_identical(wf$folds$selection_source, c("train", "train", "previous"))
   expect_identical(vapply(1:3, function(k) ledgr::ledgr_candidate(wf, k)$params$asset, ""), c("AAA", "BBB", "BBB"))
@@ -260,12 +285,21 @@ test_that("no-selection folds reuse the latest selection and none folds create n
   cash <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$flat(),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   none <- ledgr::ledgr_walk_forward(cash, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("sharpe_ratio"))
+  on.exit(close_walk_test_runs(none$test_runs), add = TRUE)
   expect_identical(none$folds$selection_source, rep("none", 3L))
   expect_identical(none$folds$test_run_id, rep(NA_character_, 3L))
   expect_identical(nrow(none$selected), 0L)
   expect_error(ledgr::ledgr_candidate(none, 1L), class = "ledgr_walk_forward_candidate_not_found")
   expect_error(ledgr::ledgr_walk_forward(cash, data.frame(row.names = 1), folds,
     ledgr::ledgr_rule_argmax("sharpe_ratio"), no_selection = "fail"), class = "ledgr_walk_forward_no_selection")
+  copy <- copy_walk_snapshot(snapshot)
+  on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
+  expect_fold_test_slots(wf, 1:3, live = TRUE)
+  expect_fold_test_slots(none, integer(), live = TRUE)
+  for (s in list(snapshot, copy)) {
+    expect_fold_test_slots(ledgr::ledgr_walk_forward_open(s, wf$session_id), 1:3)
+    expect_fold_test_slots(ledgr::ledgr_walk_forward_open(s, none$session_id), integer())
+  }
 })
 
 test_that("a failed test run restarts through the ordinary runner without duplicating its opening", {
@@ -314,6 +348,10 @@ test_that("a failed test run restarts through the ordinary runner without duplic
   expect_identical(c(row$test_candidate_key, row$test_status), c(NA_character_, NA_character_))
   expect_identical(row$test_score, NA_real_)
   expect_error(ledgr::ledgr_candidate(training_only, 1L), class = "ledgr_walk_forward_candidate_not_found")
+  copy <- copy_walk_snapshot(snapshot)
+  on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
+  expect_fold_test_slots(training_only, integer())
+  expect_fold_test_slots(ledgr::ledgr_walk_forward_open(copy, stored$session_id), integer())
   # The ordinary runner refuses the changed settings. Fold evaluation retains
   # that same execution failure for FAILED publication before rethrowing it.
   changed <- function(run) run(exp, params = list(changed = 1), feature_params = list(),
@@ -322,7 +360,7 @@ test_that("a failed test run restarts through the ordinary runner without duplic
   expect_error(changed(ledgr:::ledgr_run_window), class = "ledgr_run_hash_mismatch")
   expect_s3_class(changed(ledgr:::ledgr_walk_forward_run_or_open), "ledgr_run_hash_mismatch")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   expect_identical(wf$status, "DONE")
   expect_identical(wf$folds$selected_candidate_key, stored$selected_candidate_key)
   expect_identical(ledgr::ledgr_results(wf$test_runs[[1]], "fills")$qty, 1)
@@ -337,8 +375,12 @@ test_that("cleanup failures preserve a session interruption after closing comple
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-10", train_window = "3 days", test_window = "3 days")
   withr::local_options(list(ledgr.walk_forward_interrupt_after_completed_folds = 1L))
+  borrowed <- ledgr:::get_connection(snapshot)
+  independent <- ledgr::ledgr_run(exp, run_id = "independent")
+  equity <- ledgr::ledgr_results(independent, "equity")
   states <- list()
   close_run <- ledgr:::close.ledgr_backtest
+  on.exit(close_run(independent), add = TRUE)
   local_mocked_bindings(close.ledgr_backtest = function(con, ...) {
     close_run(con, ...)
     states[[length(states) + 1L]] <<- con$.state
@@ -349,6 +391,9 @@ test_that("cleanup failures preserve a session interruption after closing comple
   expect_s3_class(e, "interrupt")
   expect_length(states, 1L)
   expect_true(states[[1]]$closed)
+  expect_null(states[[1]]$con)
+  expect_true(DBI::dbIsValid(borrowed))
+  expect_identical(ledgr::ledgr_results(independent, "equity"), equity)
 })
 
 # LDG-3304, mined regression LTB-1877: ISO parsing discarded the creation time
@@ -405,7 +450,7 @@ test_that("continuous carry settles a previously bound dividend once in the next
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-10", train_window = "3 days", test_window = "3 days")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
     ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   equity <- ledgr::ledgr_results(wf$test_runs[[2]], "equity")
   expect_identical(equity$cash, c(1000, 1001, 1001))
   expect_identical(equity$equity, c(1032, 1035, 1037))
@@ -441,7 +486,7 @@ test_that("a flat successor receives the original dividend after the boundary sa
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-10", train_window = "3 days", test_window = "3 days")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
     ledgr::ledgr_rule_argmax("annualized_return"), seed = 8L)
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   first <- wf$test_runs[[1L]]
   second <- wf$test_runs[[2L]]
   sale <- ledgr::ledgr_results(first, "fills")
@@ -466,7 +511,7 @@ test_that("a flat successor receives the original dividend after the boundary sa
   expect_identical(credit$late_arrival, TRUE)
   expect_identical(credit$ts_utc, day[8])
   expect_identical(credit$cash_delta, 1)
-  equity <- do.call(rbind, lapply(wf$test_runs, ledgr::ledgr_results, "equity"))
+  equity <- do.call(rbind, lapply(unname(wf$test_runs), ledgr::ledgr_results, "equity"))
   expect_identical(equity$cash, c(1000, 1000, 1000, 1032, 1033, 1033))
   expect_identical(equity$equity, c(1026, 1028, 1030, 1032, 1033, 1033))
   # Each window names its own run (M1); every other column matches the single run.
@@ -487,7 +532,7 @@ test_that("same-pulse dividends give identical cash and decisions through the ne
   grid <- ledgr::ledgr_grid_named(only = list(strategy = list()))
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-13", train_window = "3 days", test_window = "3 days")
   wf <- ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("annualized_return"), seed = 8L)
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   runs <- wf$test_runs
   ledger <- ledgr::ledgr_results(single, "ledger")
   credit <- ledger[ledger$source %in% "corporate_action_cash", ]
@@ -596,7 +641,7 @@ test_that("carried test windows continue entry and exit anchors and bar ages fro
       ledgr::ledgr_fold(day(4), day(7), day(8), day(10), fold_seq = 2L),
       ledgr::ledgr_fold(day(8), day(10), day(11), day(13), fold_seq = 3L)), constructor = list(type_id = "explicit"))
     wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
-    on.exit(lapply(wf$test_runs, close), add = TRUE)
+    on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
     expect_identical(wf$folds$selection_source, rep("train", 3L))
     expect_identical(ledgr::ledgr_results(wf$test_runs[[1]], "fills")$price, c(15, 16, 17))
     facts <- function(window, k) unname(seen[[paste(wf$test_runs[[window]]$run_id, format(day(k), "%Y-%m-%dT%H:%M:%SZ"))]])
@@ -622,13 +667,17 @@ test_that("a fold before any training selection runs no test and the next fold o
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-10", train_window = "3 days", test_window = "3 days")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("sharpe_ratio"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   expect_identical(wf$status, "DONE")
   expect_identical(wf$folds$status, c("DONE", "DONE"))
   expect_identical(wf$folds$selection_source, c("none", "train"))
   expect_identical(is.na(wf$folds$test_run_id), c(TRUE, FALSE))
-  expect_length(wf$test_runs, 1L)
-  run <- wf$test_runs[[1]]
+  copy <- copy_walk_snapshot(snapshot)
+  on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
+  expect_fold_test_slots(wf, 2L, live = TRUE)
+  expect_fold_test_slots(ledgr::ledgr_walk_forward_open(snapshot, wf$session_id), 2L)
+  expect_fold_test_slots(ledgr::ledgr_walk_forward_open(copy, wf$session_id), 2L)
+  run <- wf$test_runs[[2]]
   # The none fold carried the original opening: one AAA bought on day 8 at 14.
   expect_identical(run$config$opening$cash, 1000)
   expect_identical(ledgr::ledgr_results(run, "fills")$price, 14)
@@ -657,6 +706,58 @@ test_that("a fold before any training selection runs no test and the next fold o
   expect_identical(nrow(ledgr::ledgr_walk_forward_grid(snapshot, failed$session_id)), 1L)
 })
 
+test_that("two leading unavailable slots keep the numeric and named owners of later tests", {
+  days <- as.POSIXct("2020-01-01", tz = "UTC") + 86400 * 0:14
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = cumsum(rep(1:3, 5)))),
+    db_path = tempfile(fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    c(AAA = as.numeric(ctx$ts_utc >= "2020-01-07" && ctx$ts_utc < "2020-01-10"))
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  folds <- ledgr::ledgr_folds_rolling(days[1L], days[15L] + 86399, "3 days", "3 days")
+  wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
+    ledgr::ledgr_rule_argmax("sharpe_ratio"))
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
+  expect_identical(wf$folds$selection_source, c("none", "none", "train", "previous"))
+  copy <- copy_walk_snapshot(snapshot)
+  on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
+  reopened <- ledgr::ledgr_walk_forward_open(snapshot, wf$session_id)
+  copied <- ledgr::ledgr_walk_forward_open(copy, wf$session_id)
+  expect_fold_test_slots(wf, 3:4, live = TRUE)
+  for (view in list(reopened, copied)) expect_fold_test_slots(view, 3:4)
+  for (view in list(wf, reopened, copied)) {
+    slots <- view$test_runs
+    expect_null(slots[[2L]])
+    expect_null(slots[["2"]])
+    numeric_slot <- tryCatch(slots[[3L]], error = identity)
+    named_slot <- slots[["3"]]
+    expect_identical(numeric_slot, named_slot)
+    expect_identical(if (inherits(named_slot, "ledgr_backtest")) named_slot$run_id else named_slot,
+      wf$folds$test_run_id[3L])
+    expect_true("2" %in% names(slots))
+    expect_false("unknown" %in% names(slots))
+    expect_null(slots[["unknown"]])
+  }
+
+  # Delete both the skipped middle fold and its children. The surviving
+  # folds, evaluations and run links still agree with each other.
+  expect_identical(ledgr::ledgr_walk_forward_scores(copy, wf$session_id), copied$scores)
+  expect_identical(ledgr::ledgr_walk_forward_folds(copy, wf$session_id), copied$folds)
+  expect_identical(ledgr::ledgr_candidate(wf, 3L, snapshot = copy)$provenance$walk_forward$fold_seq, 3L)
+  ledgr::ledgr_snapshot_close(copy)
+  con <- disposable_connection(copy$db_path)
+  for (table in c("walk_forward_scores", "walk_forward_evaluations", "walk_forward_folds")) {
+    expect_gt(DBI::dbExecute(con, paste("DELETE FROM", table, "WHERE fold_seq = 2")), 0)
+  }
+  DBI::dbDisconnect(con, shutdown = TRUE)
+  for (reader in list(ledgr::ledgr_walk_forward_open, ledgr::ledgr_walk_forward_folds,
+                      ledgr::ledgr_walk_forward_scores)) {
+    expect_error(reader(copy, wf$session_id), "contiguous prefix", class = "ledgr_walk_forward_evidence_invalid")
+  }
+  expect_error(ledgr::ledgr_candidate(wf, 3L, snapshot = copy), "contiguous prefix",
+    class = "ledgr_walk_forward_evidence_invalid")
+})
+
 test_that("a many-fold session print states status, criterion, counts and warnings first and one line per fold", {
   # Nine contiguous two-day test windows after four training days; every test
   # window is shorter than 90 days.
@@ -667,7 +768,7 @@ test_that("a many-fold session print states status, criterion, counts and warnin
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-22", train_window = "4 days", test_window = "2 days")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(qty = c(1, 2)), folds, ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   n <- nrow(wf$folds)
   expect_gte(n, 8L)
   withr::local_options(width = 80)
@@ -736,7 +837,7 @@ test_that("a later test refusal preserves the entire published study and closes 
     evaluate <- function() ledgr::ledgr_walk_forward(book$exp, data.frame(size = 1L), folds,
       ledgr::ledgr_rule_argmax("annualized_return"), seed = 8L)
     first <- evaluate()
-    invisible(lapply(first$test_runs, close))
+    close_walk_test_runs(first$test_runs)
     expect_identical(first$status, status)
     expect_identical(first$folds$status, c("DONE", status))
     expect_identical(sum(first$scores$window == "test"), 18L)
@@ -759,7 +860,7 @@ test_that("a later test refusal preserves the entire published study and closes 
         write(...)
       }, .package = "ledgr")
     retry <- evaluate()
-    invisible(lapply(retry$test_runs, close))
+    close_walk_test_runs(retry$test_runs)
     expect_true(published)
     expect_false(executed)
     expect_identical(retry$status, status)
@@ -822,7 +923,7 @@ test_that("an incomplete test run marks fold and session PARTIAL, ends the carry
   folds <- book$folds
   expect_length(folds, 3L)
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   expect_identical(wf$status, "PARTIAL")
   # The third fold is never constructed.
   expect_identical(wf$folds$fold_seq, 1:2)
@@ -860,9 +961,13 @@ test_that("an incomplete test run marks fold and session PARTIAL, ends the carry
   for (field in c("status", "folds", "scores", "degradation", "candidate_comparison")) {
     expect_identical(reopened[[field]], wf[[field]], label = field)
   }
-  expect_identical(unlist(reopened$test_runs), vapply(wf$test_runs, `[[`, "", "run_id"))
+  expect_fold_test_slots(wf, 1:2, live = TRUE)
+  expect_fold_test_slots(reopened, 1:2)
   expect_identical(count(), before)
   expect_error(ledgr::ledgr_walk_forward_open(snapshot, "no-such-session"), class = "ledgr_walk_forward_session_not_found")
+  copy <- copy_walk_snapshot(snapshot)
+  on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
+  expect_fold_test_slots(ledgr::ledgr_walk_forward_open(copy, wf$session_id), 1:2)
   # LDG-3370: an intact first fold and matching session hash cannot vouch for
   # the second link if its registered binding changes.
   con <- disposable_connection(snapshot$db_path)
@@ -894,7 +999,7 @@ test_that("a recorded held-out scoring error is a failed score, never withheld, 
     ledgr::ledgr_walk_forward(book$exp, data.frame(row.names = 1), book$folds,
       ledgr::ledgr_rule_argmax("annualized_return"))
   })
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   expect_identical(wf$status, "PARTIAL")
   expect_identical(wf$folds$status, c("DONE", "PARTIAL"))
   test <- wf$scores[wf$scores$window == "test" & wf$scores$fold_seq == 2L, ]
@@ -912,6 +1017,11 @@ test_that("a recorded held-out scoring error is a failed score, never withheld, 
     expect_false(any(grepl("withheld", text, fixed = TRUE)))
   }
   expect_identical(reopened$candidate_comparison, wf$candidate_comparison)
+  copy <- copy_walk_snapshot(snapshot)
+  on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
+  expect_fold_test_slots(wf, 1:2, live = TRUE)
+  expect_fold_test_slots(reopened, 1:2)
+  expect_fold_test_slots(ledgr::ledgr_walk_forward_open(copy, wf$session_id), 1:2)
 })
 
 test_that("an interrupted session reopens PARTIAL with its completed fold", {
@@ -933,6 +1043,10 @@ test_that("an interrupted session reopens PARTIAL with its completed fold", {
   expect_identical(reopened$folds$fold_seq, 1L)
   expect_identical(reopened$folds$status, "DONE")
   expect_identical(as.vector(table(reopened$scores$window)), c(9L, 9L))
+  copy <- copy_walk_snapshot(snapshot)
+  on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
+  expect_fold_test_slots(reopened, 1L)
+  expect_fold_test_slots(ledgr::ledgr_walk_forward_open(copy, session), 1L)
   # LDG-3443: replay training but execute only the missing second test.
   executed <- character()
   window <- ledgr:::ledgr_run_window
@@ -942,13 +1056,94 @@ test_that("an interrupted session reopens PARTIAL with its completed fold", {
   }, .package = "ledgr")
   resumed <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
     ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(resumed$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(resumed$test_runs), add = TRUE)
   expect_identical(resumed$status, "DONE")
   expect_identical(resumed$session_id, session)
   expect_identical(resumed$folds$test_run_id[1L], reopened$folds$test_run_id)
   expect_identical(executed, resumed$folds$test_run_id[2L])
   expect_identical(resumed$scores[resumed$scores$fold_seq == 1L, ], reopened$scores)
   expect_identical(as.vector(table(resumed$scores$window)), c(18L, 18L))
+})
+
+test_that("an interruption before a fold finishes publishes a named empty test list", {
+  snapshot <- availability_snapshot(list(AAA = as.numeric(10:18)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+    opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+  folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09T23:59:59Z", "3 days", "3 days")
+  interruption <- structure(list(message = "before first fold", call = NULL), class = c("interrupt", "condition"))
+  e <- local({
+    local_mocked_bindings(ledgr_walk_forward_eval_fold = function(...) stop(interruption), .package = "ledgr")
+    tryCatch(ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
+      ledgr::ledgr_rule_argmax("annualized_return")), interrupt = identity)
+  })
+  expect_identical(e, interruption)
+  session <- ledgr::ledgr_walk_forward_list(snapshot)
+  expect_identical(session$status, "INTERRUPTED")
+  copy <- copy_walk_snapshot(snapshot)
+  on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
+  for (s in list(snapshot, copy)) {
+    opened <- ledgr::ledgr_walk_forward_open(s, session$session_id)
+    expect_identical(opened$folds$fold_seq, integer())
+    expect_identical(nrow(opened$scores), 0L)
+    expect_fold_test_slots(opened, integer())
+  }
+})
+
+test_that("failed invocation and failed scoring keep recorded IDs but expose no test handle", {
+  for (stage in c("invocation", "scoring")) local({
+    snapshot <- availability_snapshot(list(AAA = as.numeric(10:18)))
+    on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+    exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = 1),
+      opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
+    folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09T23:59:59Z", "3 days", "3 days")
+    expect_length(folds, 2L)
+    states <- list()
+    run_window <- ledgr:::ledgr_run_window
+    score <- ledgr:::ledgr_compute_metrics
+    close_run <- ledgr:::close.ledgr_backtest
+    local_mocked_bindings(
+      ledgr_run_window = function(..., run_id) {
+        if (stage == "invocation" && grepl("_fold_2_", run_id, fixed = TRUE)) {
+          rlang::abort("test invocation failed", class = "planted_test_failure")
+        }
+        run_window(..., run_id = run_id)
+      },
+      ledgr_compute_metrics = function(bt, ...) {
+        if (stage == "scoring" && grepl("_fold_2_", bt$run_id, fixed = TRUE)) {
+          rlang::abort("test scoring failed", class = "planted_test_failure")
+        }
+        score(bt, ...)
+      },
+      close.ledgr_backtest = function(con, ...) {
+        close_run(con, ...)
+        states[[con$run_id]] <<- con$.state
+      }, .package = "ledgr")
+    expect_error(ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
+      ledgr::ledgr_rule_argmax("annualized_return")), class = "planted_test_failure")
+    sessions <- ledgr::ledgr_walk_forward_list(snapshot)
+    opened <- ledgr::ledgr_walk_forward_open(snapshot, sessions$session_id)
+    expect_identical(opened$status, "FAILED")
+    expect_identical(opened$folds$status, c("DONE", "FAILED"))
+    ids <- opened$folds$test_run_id
+    expect_match(ids[2L], "_fold_2_", fixed = TRUE)
+    expect_setequal(names(states), if (stage == "scoring") ids else ids[1L])
+    for (state in states) {
+      expect_true(state$closed)
+      expect_null(state$con)
+    }
+    if (stage == "scoring") {
+      run <- ledgr::ledgr_run_open(snapshot, ids[2L])
+      on.exit(close(run), add = TRUE)
+      expect_identical(ledgr::ledgr_run_info(snapshot, run$run_id)$status, "DONE")
+    } else {
+      expect_error(ledgr::ledgr_run_open(snapshot, ids[2L]), class = "ledgr_run_not_found")
+    }
+    copy <- copy_walk_snapshot(snapshot)
+    on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
+    expect_fold_test_slots(opened, 1L)
+    expect_fold_test_slots(ledgr::ledgr_walk_forward_open(copy, opened$session_id), 1L)
+  })
 })
 
 # A continued window's last trade executes at the next open, outside equity.
@@ -968,7 +1163,7 @@ test_that("recovery keeps a boundary fill outside the valued prefix on both cloc
     ), constructor = list(type_id = "explicit"))
     wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
       ledgr::ledgr_rule_argmax("annualized_return"))
-    on.exit(lapply(wf$test_runs, close), add = TRUE)
+    on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
     bt <- wf$test_runs[[1L]]
     con <- ledgr:::get_connection(s)
     id <- bt$run_id
@@ -1038,7 +1233,7 @@ test_that("the candidate comparison keeps every score state, selection source an
   on.exit(ledgr::ledgr_snapshot_close(s), add = TRUE)
   run <- function(folds, metric) {
     wf <- ledgr::ledgr_walk_forward(book$exp, book$grid, folds, ledgr::ledgr_rule_argmax(metric))
-    on.exit(lapply(wf$test_runs, close))
+    on.exit(close_walk_test_runs(wf$test_runs))
     expect_identical(ledgr::ledgr_walk_forward_open(s, wf$session_id)$candidate_comparison, wf$candidate_comparison)
     wf
   }
@@ -1220,7 +1415,7 @@ test_that("the candidate comparison print keeps intraday fold bounds within 80 c
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1),
     ledgr:::ledgr_fold_list(list(timed), constructor = list(type_id = "explicit")),
     ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   cmp <- wf$candidate_comparison
   expect_identical(cmp$train_start_utc, as.POSIXct("2020-01-01 10:00:00", tz = "UTC"))
   expect_identical(cmp$test_end_utc, as.POSIXct("2020-01-08 16:45:00", tz = "UTC"))

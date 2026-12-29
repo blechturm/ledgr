@@ -34,7 +34,7 @@ test_that("a previous selection retains both settings and uses the new test cale
     s <- selection_book()
     on.exit(ledgr::ledgr_snapshot_close(s))
     wf <- selection_walk(s, windows)
-    on.exit(lapply(wf$test_runs, close), add = TRUE)
+    on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
     expect_identical(wf$folds$selection_source, c("train", "previous"))
     expect_identical(wf$selected$sharpe_ratio[2], NA_real_)
     train <- wf$scores[wf$scores$window == "train" & wf$scores$fold_seq == 2L, ]
@@ -87,7 +87,7 @@ test_that("the candidate comparison pairs each fold's selected training row with
     13.6, 12.1, 14.3, 13.2, 15.8, rep(15.8, 4), 16.4, 15.1, 17.2, 16.6))), db_path = tempfile(fileext = ".duckdb"))
   on.exit(ledgr::ledgr_snapshot_close(s))
   wf <- comparison_walk(s)
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   expect_identical(wf$folds$selection_source, c("train", "train", "train", "previous"))
   cmp <- wf$candidate_comparison
   expect_s3_class(cmp, c("ledgr_candidate_comparison", "tbl_df"))
@@ -215,7 +215,7 @@ test_that("every strict session reader verifies the selected training pair and s
   s <- selection_book()
   on.exit(ledgr::ledgr_snapshot_close(s))
   wf <- selection_walk(s)
-  invisible(lapply(wf$test_runs, close))
+  close_walk_test_runs(wf$test_runs)
   ledgr::ledgr_snapshot_close(s)
   for (damage in c("origin", "other", "two", "train", "test", "link", "partial", "record",
                    "time", "criterion", "status", "score_error", "bound", "partial_missing", "training", "mismatch", "ids",
@@ -278,7 +278,7 @@ test_that("promoted walk-forward selections preserve typed missing scores and fi
   s <- selection_book()
   on.exit(ledgr::ledgr_snapshot_close(s))
   wf <- selection_walk(s)
-  invisible(lapply(wf$test_runs, close))
+  close_walk_test_runs(wf$test_runs)
   ledgr::ledgr_snapshot_close(s)
   copy <- selection_copy(s)
   on.exit(ledgr::ledgr_snapshot_close(copy), add = TRUE)
@@ -470,7 +470,7 @@ test_that("complete sessions publish atomically and projections join on the full
   s <- selection_book()
   on.exit(ledgr::ledgr_snapshot_close(s))
   wf <- selection_walk(s)
-  invisible(lapply(wf$test_runs, close))
+  close_walk_test_runs(wf$test_runs)
   con <- ledgr:::get_connection(s)
   read <- function(name) tibble::as_tibble(DBI::dbReadTable(con, name))
   ev <- read("walk_forward_evaluations")
@@ -488,6 +488,38 @@ test_that("complete sessions publish atomically and projections join on the full
   folds <- read("walk_forward_folds")
   bad <- rbind(met, met[1L, ])
   grid <- ledgr::ledgr_walk_forward_grid(s, wf$session_id)
+  independent <- ledgr::ledgr_run_open(s, folds$test_run_id[1L])
+  on.exit(close(independent), add = TRUE)
+  equity <- ledgr::ledgr_results(independent, "equity")
+  closed <- list()
+  append <- DBI::dbAppendTable
+  close_run <- ledgr:::close.ledgr_backtest
+  local({
+    local_mocked_bindings(dbAppendTable = function(conn, name, value, ...) {
+      if (inherits(name, "Id") && identical(name@name[["table"]], "walk_forward_scores")) {
+        rlang::abort("last session append failed", class = "planted_session_write_failure")
+      }
+      append(conn, name, value, ...)
+    }, .package = "DBI")
+    local_mocked_bindings(close.ledgr_backtest = function(con, ...) {
+      close_run(con, ...)
+      closed[[con$run_id]] <<- con$.state
+    }, .package = "ledgr")
+    expect_error(selection_walk(s), class = "planted_session_write_failure")
+  })
+  expect_setequal(names(closed), folds$test_run_id)
+  for (state in closed) {
+    expect_true(state$closed)
+    expect_null(state$con)
+  }
+  expect_true(DBI::dbIsValid(con))
+  expect_identical(ledgr::ledgr_results(independent, "equity"), equity)
+  expect_identical(read("walk_forward_sessions"), session)
+  expect_identical(read("walk_forward_folds"), folds)
+  expect_identical(read("walk_forward_evaluations"), ev)
+  expect_identical(read("walk_forward_scores"), met)
+  expect_identical(ledgr::ledgr_walk_forward_grid(s, wf$session_id), grid)
+
   failure <- expect_error(ledgr:::ledgr_walk_forward_write_session(selection_experiment(s),
     session, folds, transform(ev, candidate_label = "replaced"), bad, grid), "duplicate key",
     fixed = TRUE, class = "duckdb_error")
@@ -556,7 +588,7 @@ test_that("a portable grid records all admitted settings once and only its reade
       train_window = "4 days", test_window = "4 days")
     wf <- ledgr::ledgr_walk_forward(selection_experiment(s), grid, folds,
       ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 42L)
-    on.exit(lapply(wf$test_runs, close))
+    on.exit(close_walk_test_runs(wf$test_runs))
     expect_identical(wf$selection_metric, "sharpe_ratio")
     wf$session_id
   }
@@ -633,7 +665,7 @@ test_that("grid evidence rejects missing, extra, malformed, swapped and foreign 
   s <- selection_book()
   on.exit(ledgr::ledgr_snapshot_close(s))
   wf <- selection_walk(s)
-  invisible(lapply(wf$test_runs, close))
+  close_walk_test_runs(wf$test_runs)
   id <- wf$session_id
   ledgr::ledgr_snapshot_close(s)
   # In each case change only one family, leaving ordinary evidence intact.
@@ -670,11 +702,11 @@ test_that("a different complete superset cannot stand in for the requested sessi
   s <- selection_book()
   on.exit(ledgr::ledgr_snapshot_close(s))
   wf <- selection_walk(s)
-  invisible(lapply(wf$test_runs, close))
+  close_walk_test_runs(wf$test_runs)
   id <- wf$session_id
   con <- ledgr:::get_connection(s)
   larger <- selection_walk(s, 3:1)
-  invisible(lapply(larger$test_runs, close))
+  close_walk_test_runs(larger$test_runs)
   large <- ledgr::ledgr_walk_forward_grid(s, larger$session_id)
   original <- ledgr::ledgr_walk_forward_grid(s, id)
   expect_identical(large$feature_params[1:2], original$feature_params)
@@ -739,7 +771,7 @@ test_that("a different complete superset cannot stand in for the requested sessi
     expect_error(ledgr::ledgr_walk_forward_grid(copy, id), class = "ledgr_parameter_evidence_invalid")
   })
   restart <- selection_walk(s)
-  invisible(lapply(restart$test_runs, close))
+  close_walk_test_runs(restart$test_runs)
   expect_identical(restart$scores, wf$scores)
   expect_identical(ledgr::ledgr_run_list(s)$run_id, before)
   expect_identical(ledgr::ledgr_walk_forward_grid(s, id), original)

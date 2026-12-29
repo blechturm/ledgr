@@ -17,11 +17,11 @@ test_that("walk-forward recovery locators stay outside run, candidate and sessio
       opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero())
     wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
       ledgr::ledgr_rule_argmax("annualized_return"), seed = 12L)
-    on.exit(lapply(wf$test_runs, close), add = TRUE)
+    on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
     locators[[id]] <- attributes(wf)[c("db_path", "snapshot_id", "snapshot_hash")]
     identities[[id]] <- list(config_hash = ledgr:::config_hash(wf$test_runs[[1]]$config),
       candidate_key = wf$scores$candidate_key, session_id = wf$session_id)
-    lapply(wf$test_runs, close)
+    close_walk_test_runs(wf$test_runs)
     ledgr::ledgr_snapshot_close(snapshot)
   }
   expect_false(identical(locators[[1]]$db_path, locators[[2]]$db_path))
@@ -221,8 +221,8 @@ test_that("walk-forward candidate overrides verify snapshot ID and hash while al
     "2020-01-04", "2020-01-06", fold_seq = 1L)), constructor = list(type_id = "explicit"))
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds,
     ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
-  lapply(wf$test_runs, close)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
+  close_walk_test_runs(wf$test_runs)
   ledgr::ledgr_snapshot_close(snapshot)
   path <- tempfile(fileext = ".duckdb")
   expect_true(file.copy(snapshot$db_path, path))
@@ -273,7 +273,7 @@ test_that("scheduled candidates retain distinct authored and resolved schedule i
     "2020-01-15", "2020-01-28T16:00:00Z", fold_seq = 1L)), constructor = list(type_id = "explicit"))
   wf <- ledgr::ledgr_walk_forward(exp, ledgr::ledgr_strategy_grid(when = "week_start"), folds,
     ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   expect_identical(ledgr::ledgr_candidate(wf, 1L)$provenance[hashes], first[hashes])
 })
 
@@ -364,7 +364,7 @@ test_that("stored runs, saved sweeps and walk-forward sessions under another ide
   expect_s3_class(e, "ledgr_invalid_store")
   folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-07", train_window = "3 days", test_window = "3 days")
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
-  lapply(wf$test_runs, close)
+  close_walk_test_runs(wf$test_runs)
   meta <- DBI::dbGetQuery(con, "SELECT * FROM walk_forward_sessions")
   expect_identical(meta$identity_rule_version, 9L)
   DBI::dbExecute(con, "UPDATE walk_forward_sessions SET identity_rule_version = 6")

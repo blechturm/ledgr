@@ -123,7 +123,7 @@ create <- function(id) {
         ledgr_folds_rolling("2020-01-01", "2020-01-10", train_window = "3 days",
           test_window = "3 days"), ledgr_rule_argmax("annualized_return"), seed = 8)
       saveRDS(wf$session_id, record("session"))
-      lapply(wf$test_runs, close)
+      lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run))
     }
   }
   invisible(NULL)
@@ -179,9 +179,10 @@ inspect <- function() {
         }
       }
       note <- out$sessions$results$selected$promotion
+      tests <- Filter(Negate(is.null), wf$test_runs)
       stopifnot(note$note == "row two", note$source_sweep$sweep_id == "audit",
                 note$selected_candidate$candidate_id == "two",
-                length(wf$test_runs) > 0L, all(unlist(wf$test_runs) %in% runs$run_id))
+                length(tests) > 0L, all(unlist(tests, use.names = FALSE) %in% runs$run_id))
       out$selection <- list(sweep = lapply(sw, identity), walk = lapply(wf, identity))
     }
     ledgr_snapshot_close(s)
@@ -207,6 +208,9 @@ stable <- function(x) {
     x[[id]]$runs <- lapply(runs[setdiff(names(runs), omit)], identity)
   }
   x$sessions$results$selected$promotion$promoted_at_utc <- NULL
+  if (!is.null(x$selection$walk)) {
+    x$selection$walk$test_runs <- unname(Filter(Negate(is.null), x$selection$walk$test_runs))
+  }
   x
 }
 prior <- readRDS(record("create"))

@@ -37,6 +37,13 @@
 
 ## Sweeps and walk-forward training
 
+- `wf$test_runs` changes from a compact list to one slot per recorded fold,
+  named by `fold_seq`. Unavailable slots are `NULL`. Numeric indices in the
+  returned list identify recorded folds, and `length()` counts those folds.
+  Use `Filter(Negate(is.null), wf$test_runs)` for available-only iteration and
+  close entries you own that inherit from `ledgr_backtest`. Opening a session,
+  reading its folds or scores by ID, and extracting its candidate refuse gaps with
+  `ledgr_walk_forward_evidence_invalid`.
 - Sweep and review previews give varying settings priority within the same display budget.
 - Sweeps now assemble candidate results in one table at the end of each
   grid. This reduces temporary copies when comparing many short strategies.

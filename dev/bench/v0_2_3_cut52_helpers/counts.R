@@ -53,7 +53,7 @@ report <- rbind(
   measure("select",chosen <- ledgr_candidate(saved,1L)),
   measure("promote",close(ledgr_promote(ex,chosen,run_id="promoted"))),
   measure("walk",wf <- ledgr_walk_forward(ex,grid[2:4,,drop=FALSE],folds,ledgr_rule_argmax("annualized_return"))))
-invisible(lapply(wf$test_runs,close))
+invisible(lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run)))
 if (ws87) {
   report <- rbind(report,
     measure("sweep_inspect", ledgr_sweep_strategy(s, "saved")),
@@ -94,7 +94,7 @@ if ("ledgr_strategy_check" %in% targets) {
   stopifnot(length(fields)==2L,calls("construct","strategy_admit")==1L,
             calls("inspect","strategy_parse_definition")==0L,
             calls("trust","strategy_parse_definition")==1L,
-            calls("walk","strategy_check")==1L+2L*length(wf$test_runs),
+            calls("walk","strategy_check")==1L+2L*length(Filter(Negate(is.null), wf$test_runs)),
             calls("save","strategy_check_row")==nrow(sw),
             calls("open","strategy_check_row")==nrow(sw),
             calls("select","candidate_strategy_check")==1L,

@@ -330,7 +330,7 @@ test_that("each changed candidate identity warns, is recorded as the only mismat
     "2020-01-04T16:00:00Z", fold_seq = 1L)), constructor = list(type_id = "explicit"))
   wf <- ledgr::ledgr_walk_forward(do.call(ledgr::ledgr_experiment, base), data.frame(row.names = 1), folds,
     ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   expect_no_warning(run <- ledgr::ledgr_promote(do.call(ledgr::ledgr_experiment, base), ledgr::ledgr_candidate(wf, 1L),
     run_id = "walk-forward"))
   on.exit(close(run), add = TRUE)

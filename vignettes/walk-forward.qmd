@@ -344,6 +344,23 @@ settings to scores, use `session_id`, `params_hash` and
 Opening the session alone leaves the grid on disk. Check
 `wf$selection_metric` for the criterion.
 
+## Locate A Recorded Test Run
+
+`wf$test_runs` has one slot per recorded row of `wf$folds`, named by
+`fold_seq`. When fold 2 is recorded, `wf$test_runs[[2L]]` and
+`wf$test_runs[["2"]]` both refer to it on the original result. Live slots
+hold backtest handles. After `ledgr_walk_forward_open()` they hold run ID
+strings. `NULL` means a recorded fold exposes no test here. An unknown
+character name also returns `NULL`, so check membership in
+`names(wf$test_runs)` before a named lookup.
+
+A failed fold can still have a committed run if scoring failed after
+execution, or only an intended ID if invoking the run failed. Find the ID
+in `wf$folds$test_run_id` and use `ledgr_run_open(snapshot, run_id)` to
+verify and open a recorded run. `length(wf$test_runs)` counts recorded folds.
+To iterate over exposed tests only, use `Filter(Negate(is.null), wf$test_runs)`.
+Close handles you own with `if (inherits(run, "ledgr_backtest")) close(run)`.
+
 ## Extract A Candidate With A Rationale
 
 Use `ledgr_candidate()` to extract the selected candidate for a specific fold.
@@ -473,7 +490,7 @@ identity introduced here.
 #| label: cleanup
 #| include: false
 
-invisible(lapply(wf$test_runs, close))
+for (run in wf$test_runs) if (inherits(run, "ledgr_backtest")) close(run)
 close(promoted)
 ledgr_snapshot_close(snapshot)
 ```

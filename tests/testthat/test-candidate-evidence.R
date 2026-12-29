@@ -437,7 +437,7 @@ test_that("walk-forward candidates copy the pulse-seed marker and promotion refu
     label <- if (is.null(seed)) "unseeded" else "seeded"
     wf <- ledgr::ledgr_walk_forward(exp, ledgr::ledgr_strategy_grid(qty = c(1, 2)), folds,
       ledgr::ledgr_rule_argmax("annualized_return"), seed = seed)
-    lapply(wf$test_runs, close)
+    close_walk_test_runs(wf$test_runs)
     expect_identical(attr(wf, "pulse_seed_contract"), "ledgr_seed_v2")
     current <- ledgr::ledgr_candidate(wf, 1L)
     expect_identical(current$provenance[names(markers)], markers, label = label)
@@ -638,7 +638,7 @@ test_that("in sweeps and walk-forward training ctx$run_id is the candidate label
     expect_identical(tail(ledgr::ledgr_results(run, "equity")$equity, 1), 1000 + 7 * 13)
     folds <- ledgr::ledgr_folds_rolling("2020-01-01", "2020-01-09", train_window = "3 days", test_window = "3 days")
     wf <- ledgr::ledgr_walk_forward(exp, grid, folds, ledgr::ledgr_rule_argmax("annualized_return"))
-    on.exit(lapply(wf$test_runs, close), add = TRUE)
+    on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
     test_id <- wf$folds$test_run_id
     expect_identical(ids(), c(labels, test_id))
     # Training on rising prices selects the most shares: the second row's label.
@@ -662,7 +662,7 @@ test_that("walk-forward candidates carry version-5 provenance with their cost an
   folds <- ledgr:::ledgr_fold_list(list(ledgr::ledgr_fold("2020-01-01", "2020-01-03", "2020-01-04", "2020-01-06",
     fold_seq = 1L)), constructor = list(type_id = "explicit"))
   wf <- ledgr::ledgr_walk_forward(exp, data.frame(row.names = 1), folds, ledgr::ledgr_rule_argmax("annualized_return"))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   candidate <- ledgr::ledgr_candidate(wf, 1L)
   expect_identical(candidate$provenance$provenance_version, "ledgr_walk_forward_candidate_v5")
   expect_identical(candidate$provenance[c("cost_model_hash", "risk_chain_hash")],

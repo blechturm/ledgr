@@ -101,8 +101,8 @@ scenario_wf <- function(strategy) {
     grid <- ledgr::ledgr_grid_named(small = list(strategy = list(qty = 5)), large = list(strategy = list(qty = 20)))
     wf <- ledgr::ledgr_walk_forward(exp_of(s, strat), grid = grid, folds = folds,
       selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 9L)
-    ids <- vapply(wf$test_runs, function(bt) bt$run_id, character(1L))
-    lapply(wf$test_runs, close)
+    ids <- vapply(unname(Filter(Negate(is.null), wf$test_runs)), function(bt) bt$run_id, character(1L))
+    lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run))
     sc <- as.data.frame(wf$scores); fo <- as.data.frame(wf$folds)
     st <- a0_store_tables(db, ids[[1L]])
     list(scores1 = sc[sc$fold_seq == 1L, setdiff(names(sc), c("session_id", "candidate_label")), drop = FALSE], selected1 = fo[fo$fold_seq == 1L, setdiff(names(fo), c("selected_at_utc", "session_id", "test_run_id")), drop = FALSE],

@@ -19,9 +19,16 @@ ledgr_walk_forward_folds(snapshot, session_id)
 }
 \value{
 \code{ledgr_walk_forward_open()} returns a
-\code{ledgr_walk_forward_results} list. Reopened sessions do not rehydrate live
-backtest objects in \code{test_runs}; that field contains linked test \code{run_id}
-strings. The reopened object includes the same programmatic \code{degradation}
+\code{ledgr_walk_forward_results} list. \code{test_runs} is a plain list of length
+\code{nrow(folds)} with names identical to \code{as.character(folds$fold_seq)}.
+An empty recorded prefix has length zero and \code{character(0)} names.
+An exposed slot contains its linked \code{run_id} string. \code{NULL} means that
+the recorded fold exposes no test in this list. Use the fold's
+\code{test_run_id} and \code{\link[=ledgr_run_open]{ledgr_run_open()}} to check whether a run is available.
+After failed scoring the ID may identify a committed run. After failed
+invocation it may be only an intended ID. See \code{\link[=ledgr_walk_forward]{ledgr_walk_forward()}}
+for slot lookups, available-only iteration and cleanup of live handles.
+The reopened object includes the same programmatic \code{degradation}
 table fields used by print and the same \code{candidate_comparison} as the
 live result (\code{\link[=print.ledgr_candidate_comparison]{print.ledgr_candidate_comparison()}}), built from the rows
 the reader already holds. \code{selection_metric} names the recorded
@@ -34,8 +41,10 @@ evaluation by session, fold, window and candidate key. Each recorded
 evaluation has all nine metric rows, including undefined values (\code{NA}).
 Missing rows invalidate the session. A failed scoring step can still
 have a \code{DONE} terminal record.
-Open, by-ID inspection and extraction verify returned tests against
-the selected training evaluation and the committed test run.
+Open, by-ID inspection and extraction verify that recorded folds form
+a contiguous prefix starting at one, and verify returned tests against
+the selected training evaluation and the committed test run. Invalid
+fold sequences raise \code{ledgr_walk_forward_evidence_invalid}.
 }
 \description{
 These helpers reopen compact walk-forward evidence from the experiment store
@@ -72,5 +81,6 @@ ledgr_walk_forward_grid(snapshot, wf$session_id)
 ledgr_walk_forward_scores(snapshot, wf$session_id)
 ledgr_walk_forward_folds(snapshot, wf$session_id)
 
+for (run in wf$test_runs) if (inherits(run, "ledgr_backtest")) close(run)
 ledgr_snapshot_close(snapshot)
 }

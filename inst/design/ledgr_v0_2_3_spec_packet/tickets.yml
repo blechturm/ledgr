@@ -14700,7 +14700,7 @@ workstreams:
   - id: 130
     name: "Fold-aligned walk-forward test runs and recorded-prefix validation"
     cut: 68
-    status: "pending"
+    status: "in_progress"
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3455", reason: "Public result shape change with lifecycle preservation."}
   - id: 134
@@ -30031,7 +30031,7 @@ tickets:
   - id: "LDG-3455"
     title: "Align wf$test_runs with recorded folds and validate the recorded prefix"
     workstream: 130
-    status: "pending"
+    status: "in_progress"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3444"]

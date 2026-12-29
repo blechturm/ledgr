@@ -313,7 +313,7 @@ entitlement_run <- function(subtype, effective, known = NA_integer_, window = NU
     ledgr:::ledgr_fold_list(fold_list, constructor = list(type_id = "explicit")),
     selection_rule = ledgr::ledgr_rule_argmax("annualized_return"), seed = 1L)), error = identity)
   if (inherits(result, "error")) return(result)
-  lapply(result$test_runs, close)
+  close_walk_test_runs(result$test_runs)
   NULL
 }
 
