@@ -227,3 +227,19 @@ Answering "1: sort everywhere is good. 2: accepted":
    two refusal counts the contract requires of `print()`. The fix is folded
    into WS136's LDG-3467 (register `integration/v0.3.0`), with a witness that
    fails on today's overview.
+
+### Cut 69 third correction round authorized (maintainer, 2026-12-29)
+
+The round 2 re-check (`dev/audit/ws131/close_review.md` on
+`fix/ws131-membership-ties`) was CHANGES_REQUIRED, with findings 1, 2, 4, 5
+and 6 resolved. Asked "Do you authorize a third correction round on Cut 69,
+limited to those two items?", the maintainer answered "yes". The round is
+limited to:
+
+1. **Finding 3:** the remaining shapes on the detail path. Clock groups are
+   built on first detail use, the detail-only vector is dropped from the
+   ordinary plan, only the winning span is looked up, and each cell is
+   collapsed once at the boundary.
+2. **Finding 7:** the probe compares ordered rows of time, instrument,
+   numeric price and target. The owed evidence run follows a passing
+   re-check.
