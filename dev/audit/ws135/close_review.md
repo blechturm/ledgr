@@ -221,3 +221,11 @@ Both table callers supply `right`. Each supplies one nonmissing flag per cell co
 The alignment witnesses failed on the pre-patch build and passed on the patched build. The mixed and wrapped replay probes failed against the old gate, and the late tally, reason-only outcome and extra warning still failed against the patched gate. The witnesses check values, roles or relative alignment. No existing test was weakened. Both topic files passed with debug on. All nine captures matched fresh output at 48, 80 and 120 columns after removing the capture harness’s final blank separator.
 
 **Remaining item, patch 3.** `dev/audit/cut58/ws119/gallery_replay.R:168` stops at the first suffix match. A real record whose 80-column instrument chunk ends in ` | no_action` fails even when the next line completes the correct header. The check also accepts `AAA`, a blank line and `| no_fill` as a header. Search suffix candidates within the opening contiguous block and accept the first whose reconstructed ID matches the saved instrument. Add both cases to the replay probe.
+
+## Confirmation of the replay-gate fix
+
+**Verdict** `PASS`
+
+1. The gate checks suffix candidates up to the first blank line and accepts the first whose reconstructed ID exactly matches the saved instrument.
+2. R probes confirmed that the 80-column chunk ending in ` | no_action` passed when line 2 completed the header. `AAA`, a blank line, then `| no_fill` failed. A header with no blank line passed, and a blank first line and a block with no suffix candidate both failed.
+3. The commit changes only the wrapped-header check. R probes confirmed that line 20 passed, line 21 failed, and an unexpected valuation warning failed the gate.
