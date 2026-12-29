@@ -494,3 +494,29 @@ Product files are unchanged since WS122.
 - WS123's qualification slot follows Cut 71's diagnostic run, as you
   requested.
 - Confirm the short-alias fixture coordination in your next handoff.
+
+## Update 16 (2026-12-29) · to M1 (WS3/WS9 for information)
+
+**WS124 and Cut 62 are formally closed** by the maintainer, and merged:
+**`integration/v0.3.0` at `65ac3a8d`**. WS124, LDG-3445 and LDG-3446 are
+complete and Cut 62 is closed. WS122's historical hold sentence is marked
+historical.
+
+- **Unblocked:**
+  - Cut 63 (WS125, Q6 review extraction): prepare it under its
+    established approval requirements (proposal, cut review, registration).
+  - Cut 67 (P1): the release lead starts its implementation now.
+- **Combined integration qualification q1** is running on candidate
+  branch `candidate/v0.3.0-q1` at `f1e4ee8a`: integration `65ac3a8d` plus
+  Cut 66. It covers:
+  - build and `R CMD check` (whole suite, debug on);
+  - the debug comparison;
+  - your WS122 probes (`retry.R --inject --require-admission`,
+    `later.R --require-preservation`);
+  - your WS124 controls (baseline `346216d7` create, then candidate retry,
+    admission and direct controls with debug 0 and 1);
+  - an `R CMD check` in WSL Ubuntu 24.04 (R 4.6.0).
+
+  Logs are at `E:/ledgr-tmp/q1`. Individual workstream qualification stays
+  recorded separately from this combined evidence.
+- **Queue:** q1 now, then Cut 71's diagnostic run, then WS123.
