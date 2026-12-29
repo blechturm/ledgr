@@ -52,3 +52,18 @@ Rscript dev/bench/timing/check.R \
   --protocol=dev/bench/timing/protocols/ws5-timing-1 \
   --record=dev/bench/timing/records/ws5-timing-1/<label>/attempt-1
 ```
+
+## Correction, 2026-12-29 (maintainer disposition)
+
+Nothing above is changed. The text under "Release comparison" calls
+`14252ffb` "the v0.2.2 release base". It is not the release:
+
+| Commit | What it is |
+| --- | --- |
+| `14252ffb` | The head of Cut 6, "Accept v0.2.3 one-execution-path workstream", 2026-11-01. The base that `cut7-final-v022-fixed/attempt-1/session.csv` records |
+| `7539be45` | Tag `v0.2.2`, the release, 2026-10-27 |
+
+The measurements and ratios above stand as recorded, against `14252ffb`.
+They are not evidence about the v0.2.2 release. Records whose base is the
+release, by their `session.csv`: `ws5-timing-1/cut11-milestone-v022`,
+`ws4b-timing-1/v022-release-final` and `cut28-switch-1/v022-switched`.

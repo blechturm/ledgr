@@ -1,0 +1,7 @@
+"step","statements","ours_order","ours_equal","ours_sees","peer_order","peer_equal","peer_sees","duckdb"
+"1. nothing set","","Alpha BETA alpha","1","ASCENDING/","Alpha BETA alpha","1","ASCENDING/","2.0.0"
+"2. peer sets both, plain SET","ok; ok","BETA Alpha alpha","2","DESC/nocase","BETA Alpha alpha","2","DESC/nocase","2.0.0"
+"3. ours pins both with SET SESSION","ok; ok","Alpha BETA alpha","1","ASC/","BETA Alpha alpha","2","DESC/nocase","2.0.0"
+"4. peer sets both again, SET GLOBAL","ok; ok","Alpha BETA alpha","1","ASC/","BETA Alpha alpha","2","DESC/nocase","2.0.0"
+"5. peer resets","ok; ok; ok; ok","Alpha BETA alpha","1","ASC/","Alpha BETA alpha","1","ASCENDING/","2.0.0"
+"6. ours resets its session pins","ok; ok","Alpha BETA alpha","1","ASCENDING/","Alpha BETA alpha","1","ASCENDING/","2.0.0"

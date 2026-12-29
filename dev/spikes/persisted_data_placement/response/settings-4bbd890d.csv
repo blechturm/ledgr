@@ -1,0 +1,6 @@
+"sql","universe","run2","equity","min_drawdown","returns","first_day","jan03_return","key_matches","explicit_matches"
+"SET default_order='ASC'","AAA/BBB","AAA/AAA/AAA/AAA/AAA/AAA/AAA/AAA/AAA","9","-5.3689480727925343e-07","9","2024-01-02","8.1421265951675537e-08",1,TRUE
+"SET default_order='DESC'","BBB/AAA","ledgr_diagnostic_corrupt","9","-3.2114248524894862e-06","9","2024-01-12","-1.0965044429100956e-06",1,TRUE
+"RESET default_order","AAA/BBB","AAA/AAA/AAA/AAA/AAA/AAA/AAA/AAA/AAA","9","-5.3689480727925343e-07","9","2024-01-02","8.1421265951675537e-08",1,TRUE
+"SET default_collation='nocase'","AAA/BBB","BBB/BBB/BBB/BBB/BBB/BBB/BBB/BBB/BBB","ledgr_run_not_found",NA,"ledgr_run_not_found",NA,NA,2,TRUE
+"RESET default_collation","AAA/BBB","AAA/AAA/AAA/AAA/AAA/AAA/AAA/AAA/AAA","9","-5.3689480727925343e-07","9","2024-01-02","8.1421265951675537e-08",1,TRUE

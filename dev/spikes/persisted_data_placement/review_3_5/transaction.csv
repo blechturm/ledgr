@@ -1,0 +1,4 @@
+"phase","same_tx","rows","labels","upper_matches","lower_matches","reference_rows","reference_exact"
+"control",TRUE,9,"Alpha",9,0,9,TRUE
+"interleaved",TRUE,18,"Alpha",9,9,9,TRUE
+"reset",TRUE,9,"Alpha",9,0,9,TRUE

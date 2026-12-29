@@ -1,0 +1,83 @@
+"build","shape","class","table","seconds","rows_in","calls_per_step"
+"4bbd890d","100x756","first read fills","temp_fills",0.013,8150,1
+"7539be45","100x756","first read fills","temp_fills",0.0134,8150,1
+"4bbd890d","100x756","first run","equity_curve",0.0163,756,1
+"4bbd890d","100x756","first run","ledger_events",0.0201,8150,1
+"4bbd890d","100x756","first run","parameter_nodes",0.0109,4,3
+"4bbd890d","100x756","first run","parameter_owners",0.01,2,3
+"4bbd890d","100x756","first run","run_completion",0.0129,1,1
+"4bbd890d","100x756","first run","run_diagnostic_anchors",0.0144,8150,1
+"4bbd890d","100x756","first run","run_diagnostic_implicit",0.0213,8150,1
+"4bbd890d","100x756","first run","run_diagnostic_pulses",0.0113,756,1
+"4bbd890d","100x756","first run","run_diagnostic_summary",0.0102,1,3
+"4bbd890d","100x756","first run","run_diagnostics",0.0141,783,1
+"4bbd890d","100x756","first run","run_features",0.0129,2,1
+"4bbd890d","100x756","first run","run_provenance",0.0156,1,1
+"7539be45","100x756","first run","equity_curve",0.0105,756,1
+"7539be45","100x756","first run","ledger_events",0.0162,8150,1
+"4bbd890d","100x756","first summary","temp_fills",0.0109,8150,1
+"7539be45","100x756","first summary","temp_fills",0.0115,8150,1
+"4bbd890d","100x756","reopened read fills","temp_fills",0.0127,8150,1
+"7539be45","100x756","reopened read fills","temp_fills",0.0142,8150,1
+"4bbd890d","100x756","snapshot create and seal","ledgr_schema_metadata",0.0091,46,1
+"4bbd890d","100x756","snapshot create and seal","parameter_nodes",0.0123,1,1
+"4bbd890d","100x756","snapshot create and seal","parameter_owners",0.0107,1,1
+"4bbd890d","100x756","warm read fills","temp_fills",0.0126,8150,1
+"7539be45","100x756","warm read fills","temp_fills",0.0136,8150,1
+"4bbd890d","100x756","warm run","equity_curve",0.0174,756,1
+"4bbd890d","100x756","warm run","ledger_events",0.0282,8150,1
+"4bbd890d","100x756","warm run","parameter_nodes",0.0111,4,3
+"4bbd890d","100x756","warm run","parameter_owners",0.009,2,3
+"4bbd890d","100x756","warm run","run_completion",0.0106,1,1
+"4bbd890d","100x756","warm run","run_diagnostic_anchors",0.0151,8150,1
+"4bbd890d","100x756","warm run","run_diagnostic_implicit",0.0194,8150,1
+"4bbd890d","100x756","warm run","run_diagnostic_pulses",0.0105,756,1
+"4bbd890d","100x756","warm run","run_diagnostic_summary",0.0117,1,3
+"4bbd890d","100x756","warm run","run_diagnostics",0.0172,783,1
+"4bbd890d","100x756","warm run","run_features",0.0094,2,1
+"4bbd890d","100x756","warm run","run_provenance",0.0155,1,1
+"7539be45","100x756","warm run","equity_curve",0.0102,756,1
+"7539be45","100x756","warm run","ledger_events",0.0181,8150,1
+"4bbd890d","100x756","warm summary","temp_fills",0.0137,8150,1
+"7539be45","100x756","warm summary","temp_fills",0.0115,8150,1
+"4bbd890d","12x90","first read fills","temp_fills",0.0081,121,1
+"7539be45","12x90","first read fills","temp_fills",0.0151,121,1
+"4bbd890d","12x90","first run","equity_curve",0.0137,90,1
+"4bbd890d","12x90","first run","ledger_events",0.0153,121,1
+"4bbd890d","12x90","first run","parameter_nodes",0.0096,4,3
+"4bbd890d","12x90","first run","parameter_owners",0.0084,2,3
+"4bbd890d","12x90","first run","run_completion",0.0091,1,1
+"4bbd890d","12x90","first run","run_diagnostic_anchors",0.0101,121,1
+"4bbd890d","12x90","first run","run_diagnostic_implicit",0.0145,121,1
+"4bbd890d","12x90","first run","run_diagnostic_pulses",0.0093,90,1
+"4bbd890d","12x90","first run","run_diagnostic_summary",0.012,1,3
+"4bbd890d","12x90","first run","run_diagnostics",0.0151,91,1
+"4bbd890d","12x90","first run","run_features",0.0101,2,1
+"4bbd890d","12x90","first run","run_provenance",0.0119,1,1
+"7539be45","12x90","first run","equity_curve",0.0073,90,1
+"7539be45","12x90","first run","ledger_events",0.0172,121,1
+"4bbd890d","12x90","first summary","temp_fills",0.0076,121,1
+"7539be45","12x90","first summary","temp_fills",0.0151,121,1
+"4bbd890d","12x90","reopened read fills","temp_fills",0.0106,121,1
+"7539be45","12x90","reopened read fills","temp_fills",0.0083,121,1
+"4bbd890d","12x90","snapshot create and seal","ledgr_schema_metadata",0.0092,46,1
+"4bbd890d","12x90","snapshot create and seal","parameter_nodes",0.0099,1,1
+"4bbd890d","12x90","snapshot create and seal","parameter_owners",0.0077,1,1
+"4bbd890d","12x90","warm read fills","temp_fills",0.0087,121,1
+"7539be45","12x90","warm read fills","temp_fills",0.0091,121,1
+"4bbd890d","12x90","warm run","equity_curve",0.0152,90,1
+"4bbd890d","12x90","warm run","ledger_events",0.0147,121,1
+"4bbd890d","12x90","warm run","parameter_nodes",0.0098,4,3
+"4bbd890d","12x90","warm run","parameter_owners",0.0103,2,3
+"4bbd890d","12x90","warm run","run_completion",0.0103,1,1
+"4bbd890d","12x90","warm run","run_diagnostic_anchors",0.0102,121,1
+"4bbd890d","12x90","warm run","run_diagnostic_implicit",0.0119,121,1
+"4bbd890d","12x90","warm run","run_diagnostic_pulses",0.0096,90,1
+"4bbd890d","12x90","warm run","run_diagnostic_summary",0.0121,1,3
+"4bbd890d","12x90","warm run","run_diagnostics",0.0146,91,1
+"4bbd890d","12x90","warm run","run_features",0.0083,2,1
+"4bbd890d","12x90","warm run","run_provenance",0.0131,1,1
+"7539be45","12x90","warm run","equity_curve",0.0085,90,1
+"7539be45","12x90","warm run","ledger_events",0.0117,121,1
+"4bbd890d","12x90","warm summary","temp_fills",0.0097,121,1
+"7539be45","12x90","warm summary","temp_fills",0.0098,121,1

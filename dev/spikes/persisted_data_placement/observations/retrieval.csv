@@ -1,0 +1,31 @@
+"rows","threads","route","seconds","peak_working_set_mib","answer","duckdb","logical_cores"
+500000,"1","count rows in SQL",0.002086,103.7,"500000","2.0.1",24
+500000,"1","whole ordered result into one R data frame",0.2776,226.1,"8.53397e+07","2.0.1",24
+500000,"1","ordered result fetched in 10,000-row chunks, each discarded",0.309053,225,"8.53397e+07","2.0.1",24
+500000,"1","unordered result fetched in 10,000-row chunks, each discarded",0.08305,205.4,"8.53397e+07","2.0.1",24
+500000,"1","ordered reduction in SQL, one row returned",0.111898,149.6,"2.5602e+08","2.0.1",24
+500000,"default","count rows in SQL",0.00126,104.5,"500000","2.0.1",24
+500000,"default","whole ordered result into one R data frame",0.167746,225.5,"8.53397e+07","2.0.1",24
+500000,"default","ordered result fetched in 10,000-row chunks, each discarded",0.201872,225.6,"8.53397e+07","2.0.1",24
+500000,"default","unordered result fetched in 10,000-row chunks, each discarded",0.125805,205.9,"8.53397e+07","2.0.1",24
+500000,"default","ordered reduction in SQL, one row returned",0.038812,170,"2.5602e+08","2.0.1",24
+1000000,"1","count rows in SQL",0.001654,103.7,"1e+06","2.0.1",24
+1000000,"1","whole ordered result into one R data frame",0.632431,313.2,"1.70709e+08","2.0.1",24
+1000000,"1","ordered result fetched in 10,000-row chunks, each discarded",0.694382,313.6,"1.70709e+08","2.0.1",24
+1000000,"1","unordered result fetched in 10,000-row chunks, each discarded",0.211175,267.1,"1.70709e+08","2.0.1",24
+1000000,"1","ordered reduction in SQL, one row returned",0.269779,192.7,"5.12127e+08","2.0.1",24
+1000000,"default","count rows in SQL",0.002631,104.3,"1e+06","2.0.1",24
+1000000,"default","whole ordered result into one R data frame",0.363493,325.5,"1.70709e+08","2.0.1",24
+1000000,"default","ordered result fetched in 10,000-row chunks, each discarded",0.524529,324,"1.70709e+08","2.0.1",24
+1000000,"default","unordered result fetched in 10,000-row chunks, each discarded",0.168384,267.1,"1.70709e+08","2.0.1",24
+1000000,"default","ordered reduction in SQL, one row returned",0.063429,240.7,"5.12127e+08","2.0.1",24
+2000000,"1","count rows in SQL",0.001337,103.9,"2e+06","2.0.1",24
+2000000,"1","whole ordered result into one R data frame",1.40091,516.4,"3.41419e+08","2.0.1",24
+2000000,"1","ordered result fetched in 10,000-row chunks, each discarded",1.623289,516.7,"3.41419e+08","2.0.1",24
+2000000,"1","unordered result fetched in 10,000-row chunks, each discarded",0.371013,416,"3.41419e+08","2.0.1",24
+2000000,"1","ordered reduction in SQL, one row returned",0.540859,277.9,"1.02426e+09","2.0.1",24
+2000000,"default","count rows in SQL",0.001207,103.9,"2e+06","2.0.1",24
+2000000,"default","whole ordered result into one R data frame",1.186057,524.5,"3.41419e+08","2.0.1",24
+2000000,"default","ordered result fetched in 10,000-row chunks, each discarded",1.360868,524.2,"3.41419e+08","2.0.1",24
+2000000,"default","unordered result fetched in 10,000-row chunks, each discarded",0.40816,416.5,"3.41419e+08","2.0.1",24
+2000000,"default","ordered reduction in SQL, one row returned",0.085874,360,"1.02426e+09","2.0.1",24

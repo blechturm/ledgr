@@ -1,0 +1,6 @@
+"phase","calls","axis","decoded","wrong","validation","envelope","hash"
+"initial",9,"AAA","AAA",0,1,1,0
+"repeat",9,"AAA","AAA",0,0,1,0
+"nocase",9,"AAA","BBB",9,0,1,0
+"fresh_nocase",9,"AAA","BBB",9,1,1,0
+"reset",9,"AAA","AAA",0,0,1,0
