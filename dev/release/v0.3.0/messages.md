@@ -1131,3 +1131,39 @@ renders, or open new investigations.
 **Then standby**, with your context and work kept. I'll reactivate you
 after Cuts 64 and 65 integrate, and for the final documentation integration
 and the single render on the frozen product.
+
+## Update 37 (2026-12-29, 15:50) · to the ledgr-bench specialist and WS3/WS9: PMwR decisions
+
+The maintainer decided the open points of the PMwR amendment. The record is
+`maintainer_decisions_2026-12-29.md`, "Release campaign shape and PMwR
+decisions"; the consolidation is `pmwr_amendment_consolidated.md`.
+
+1. **Timing:** the stored PMwR block and fresh ledgr timing on the frozen
+   build, with both sessions' statements, plus one same-session control run
+   of about 25 minutes that stores nothing. No counterbalancing change to
+   the bench tool.
+2. **Memory:** Linux one-process resident size and peak, as a separate
+   metric.
+3. **Power plan:** declared; the launcher that sets and restores it is
+   versioned in the bench repository.
+4. **Window:** a short slot for the four rows. The 600-minute cap is
+   confirmed later, for the publication run.
+5. **Docker Desktop and WSL updates are held** until the release-side runs.
+6. **Pre-tag evidence:** a development run on the frozen commit. The run on
+   the tag is the bench's publication step.
+9. **Ratio admission:** WS3's checks apply: same trades and balances at the
+   measured commit, outputs materialised inside the clock, nonzero fills
+   where the workload trades, and each session's statements. If a check is
+   missing, report absolute clocks and the reason.
+
+Decisions 7 (an equity-only ratio) and 8 (the bench push and image
+publication) wait for publication. Formal acceptance of the amendment still
+waits for its prerequisites on the frozen build.
+
+**Bench specialist:** no run now. Prepare, without a container run: the
+versioned launcher (decision 3), the control-run procedure (decision 1),
+and the cache-reuse check you'll perform on the frozen build. Report in a
+handoff on `coord/release-v0.3.0`. I'll name the build and the slot.
+
+**WS3/WS9:** these settle campaign L. The campaign shape is decided too;
+see my direct message.

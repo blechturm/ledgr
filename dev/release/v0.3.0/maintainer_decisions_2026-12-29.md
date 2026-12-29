@@ -289,3 +289,55 @@ point, so it went back to the maintainer.
 Recorded in LDG-3465's scope on `integration/v0.3.0`. Implemented as a
 WS135 correction with a focused re-check; it rides the qualification after
 q3.
+
+### Release campaign shape and PMwR decisions (maintainer, 2026-12-29)
+
+Sources: WS3/WS9's `campaign_minimum.md` (`6110165e`), the maintainer's
+written position on it, the independent check (`campaign_minimum_check.md`)
+and `pmwr_amendment_consolidated.md`. Asked "Do you confirm the campaign as
+you outlined it, with the verified-opening gates and the clocked short-book
+split kept, and the PMwR decisions 1 to 6 and 9 as recommended?", the
+maintainer answered "yes".
+
+**Campaign.** The full campaign (981 to 1,001 exclusive minutes) is
+replaced by the reduced campaign with these dispositions. Every binding
+gate, parity and the measurement-integrity rules are unchanged.
+
+| Item | Decision |
+| --- | --- |
+| Synthetic grid, obligation 4 | **Not amended.** All nine cells stay: 10, 100 and 1,000 candidates at 1, 2 and 4 workers |
+| Sharadar 1,000 candidates on five years, obligation 4 | **Amended:** four workers only, one run. Reinstate if the run fails or its cost per candidate exceeds the scaled 100-candidate figure by more than 20%. The comparison accounts for the differing windows; unexpected memory growth or a worker failure triggers investigation; no quantitative real-data speedup claim at 1,000 without a measured sequential reference |
+| Shared-memory feasibility comparison, obligation 25 | **Amended:** deferred to the sweep-architecture RFC with its research questions. Kept in v0.3.0: H1's five limits, the staged-copy measurement and the 10% referral, parent and worker memory evidence, worker parity, RNG equivalence, the supported worker envelope and guidance |
+| One-worker phase profile (G4), obligations 5 and 22 | **Kept** |
+| Short-book attribution, obligation 6 | **Kept in full:** counts and the clocked early/late split |
+| Verified opening, obligation 15 and the snapshot method | **Gates kept:** both tiny fixtures, the same-workload A/A calibration, the saving and one-thread checks. WS3/WS9 prices it |
+| Matched v0.2.2 grid cell | B's grid cell serves obligation 4's matched cell, with the larger geometry reported separately |
+| Memory sampler beside timed runs | Only with demonstrated measurement neutrality and protocol compatibility; otherwise its own memory window |
+| Other reductions (A/A subset, one Sharadar repetition at 100, walk-forward and inspection subsets) | As in revision 2 of the proposal, corrected per the independent check |
+
+WS3/WS9 delivers revision 2 with the priced total (estimate: about 10 to
+10.5 exclusive hours, two nights). The campaign runs overnight, unattended,
+under the stop rules of the proposal's section 7. The macro-plan record of
+the two amendments is installed with revision 2. Registration and execution
+still need the integrated Cut 64 candidate and the maintainer's go-ahead
+per night.
+
+**PMwR.** Decisions on the open points of the amendment
+(`pmwr_amendment_consolidated.md`, section 2):
+
+1. Blocked timing with drift control: the stored PMwR block and fresh ledgr
+   timing on the frozen build, with both sessions' statements, plus one
+   same-session control run (about 25 minutes) that stores nothing.
+2. Linux one-process memory reported as a separate metric.
+3. The power plan is declared; the launcher that sets and restores it is
+   versioned.
+4. A short timing slot for the four rows; the 600-minute cap is confirmed
+   later, for the publication run.
+5. Docker Desktop and WSL updates are held until the release-side runs.
+6. Pre-tag evidence is a development run on the frozen commit; the run on
+   the tag is the bench's publication step.
+9. WS3's ratio admission checks apply.
+
+Decisions 7 (an equity-only ratio) and 8 (the bench push and image
+publication) wait for publication. Formal acceptance of the amendment still
+waits for its prerequisites on the frozen build.
