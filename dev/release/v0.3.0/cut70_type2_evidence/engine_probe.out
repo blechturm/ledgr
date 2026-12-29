@@ -1,0 +1,40 @@
+# stdout of engine_probe.R, 2026-12-29, DuckDB 2.0.1, R 4.6.1, fresh process.
+# Removed: the package-build warning, the duckdb storage-home notice and the
+# "[1] 0" return values of dbExecute.
+duckdb 2.0.1
+
+## P1 scope of SET SESSION / RESET
+fresh a                                        order=ASCENDING null=NULLS_LAST coll=''
+a pinned, peer GLOBAL DESC + plain nocase      order=ASC null=NULLS_LAST coll=''
+peer b                                         order=DESC null=NULLS_LAST coll='nocase'
+a after plain RESET default_order              order=ASC null=NULLS_LAST coll=''
+peer b after a's plain RESET default_order     order=ASCENDING null=NULLS_LAST coll='nocase'
+a after RESET SESSION default_order            order=DESC null=NULLS_LAST coll=''
+peer b after a's RESET SESSION default_order   order=DESC null=NULLS_LAST coll='nocase'
+a after cleanup                                order=ASCENDING null=NULLS_LAST coll=''
+b after cleanup                                order=ASCENDING null=NULLS_LAST coll=''
+
+## P2 readback forms
+default_order = 'asc'                          order=ASC null=NULLS_LAST coll=''
+default_order = 'ascending'                    order=ASC null=NULLS_LAST coll=''
+default_null_order = 'nulls_last'              order=ASC null=NULLS_LAST coll=''
+default_null_order = 'NULLS_LAST_ON_ASC_FIRST_ON_DESC' order=ASC null=NULLS_LAST_ON_ASC_FIRST_ON_DESC coll=''
+default_collation = 'binary'                   order=ASC null=NULLS_LAST_ON_ASC_FIRST_ON_DESC coll='binary'
+default_collation = 'BINARY'                   order=ASC null=NULLS_LAST_ON_ASC_FIRST_ON_DESC coll='BINARY'
+default_collation = 'nfc'                      order=ASC null=NULLS_LAST_ON_ASC_FIRST_ON_DESC coll='nfc'
+NULLS_LAST_ON_ASC_FIRST_ON_DESC: ORDER BY v -> a,c,b | ORDER BY v DESC -> b,c,a
+NULLS_LAST:                      ORDER BY v -> a,c,b | ORDER BY v DESC -> c,a,b
+
+## P3 TimeZone and timestamp binding
+TimeZone default             param type=TIMESTAMP stored epochs=1577872800,1577872800,1577872800  count(ts <= x)=3
+peer TimeZone New_York       param type=TIMESTAMP stored epochs=1577872800,1577872800,1577872800  count(ts <= x)=3
+
+## P4 preserve_insertion_order: small vs large table
+rows=1000     baseline in insertion order=TRUE  under peer false/threads=4 same order=TRUE
+rows=2000000  baseline in insertion order=TRUE  under peer false/threads=4 same order=FALSE
+
+## P5 key constraints and ON CONFLICT under nocase
+plain insert of 'alpha': inserted | upsert 'ALPHA': ok | rows: Alpha=30,alpha=30
+WHERE run_id = 'alpha' under nocase -> Alpha,alpha
+
+done

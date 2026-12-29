@@ -1,0 +1,9 @@
+# stdout of reach_probe.R (second run, with the finalizer flag), 2026-12-29.
+# Installed integration build from the designated library, internal debug on.
+# Removed: the "[1] 0" return value of the final dbExecute.
+ledgr 0.3.0 | duckdb 2.0.1 | debug 1
+1 baseline list                                  : snap_a,snap_b,snap_c
+2 set+restore inside one lazy argument           : snap_a,snap_b,snap_c | equal: TRUE | setting after: ASCENDING
+3 set+restore inside one finalizer during the call: snap_a,snap_b,snap_c | equal: TRUE | finalizer ran: TRUE | setting after: ASCENDING
+4 persistent change inside one lazy argument     : snap_c,snap_b,snap_a | equal: FALSE | setting after: DESC
+done

@@ -1,0 +1,17 @@
+# stdout of engine_probe2.R, 2026-12-29, DuckDB 2.0.1, R 4.6.1, fresh process.
+# Removed: the package-build warning.
+duckdb 2.0.1
+
+## ON CONFLICT target under the instance collation (a has no session pin)
+instance collation ''       upsert ALPHA -> ALPHA=INCOMPLETE, Alpha=DONE, alpha=DONE
+instance collation 'nocase' upsert ALPHA -> Alpha=INCOMPLETE, alpha=INCOMPLETE
+
+## Same upsert with a session pin on a, peer nocase
+pinned a:  ALPHA=INCOMPLETE, Alpha=DONE, alpha=DONE
+
+## Scope of preserve_insertion_order and threads
+SET SESSION preserve_insertion_order = true    accepted
+SET SESSION threads = 1                        Catalog Error: option "threads" cannot be set locally ℹ Context: rapi_execute ℹ Error type: CATALOG
+a reads preserve_insertion_order = TRUE
+
+done
