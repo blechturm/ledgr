@@ -25,19 +25,106 @@ out_dir <- normalizePath(args[[2L]], winslash = "/", mustWork = TRUE)
 script <- dirname(normalizePath(sub("^--file=", "", grep(
   "^--file=", commandArgs(FALSE), value = TRUE
 )[[1L]]), winslash = "/"))
+
+# Diagnostic report (LDG-3462) --------------------------------------------
+# terminal_diagnostic.json in out_dir is rewritten at every stage. Stages
+# run in order. A "completed" stage ran to its end without a refusal; its
+# assertion or comparison outcomes are in their own fields. When
+# `completed` is false, the stage still "entered" is where the run stopped
+# and later stages are "unreached". The oracle comparison writes its
+# field-level evidence (also terminal_diff.csv) before any equality refusal.
+report_path <- file.path(out_dir, "terminal_diagnostic.json")
+report_stages <- c(
+  "build_provenance", "product_tree", "loaded_build", "snapshot", "straight_run",
+  "reopen_parity", "interrupted_attempt", "rollback", "retry_run", "retry_identity",
+  "equity_run_ids", "straight_retry_parity", "assertions", "record_written",
+  "provenance_recheck", "oracle_comparison"
+)
+report <- list(
+  completed = FALSE, accept = accept, command = commandArgs(FALSE),
+  stages = as.list(stats::setNames(rep("unreached", length(report_stages)), report_stages))
+)
+report_write <- function() {
+  jsonlite::write_json(report, report_path, auto_unbox = TRUE, pretty = TRUE,
+                       null = "null", digits = NA)
+}
+report_set <- function(name, value) {
+  report[[name]] <<- value
+  report_write()
+}
+report_stage <- function(name) {
+  entered <- vapply(report$stages, identical, logical(1L), "entered")
+  report$stages[entered] <<- "completed"
+  if (!is.null(name)) report$stages[[name]] <<- "entered"
+  report_write()
+}
+report_columns <- function(x) lapply(x, function(v) paste(class(v), collapse = "/"))
+report_differs <- function(a, b) as.list(names(a)[!mapply(identical, a, b[names(a)])])
+# A JSON-pointer path ("~" and "/" escaped as in rebaseline.csv) per differing
+# leaf, with 1-based array positions as in R; "<absent>" marks a missing key.
+report_absent <- structure(list(), class = "report_absent")
+report_text <- function(x) {
+  if (inherits(x, "report_absent")) return("<absent>")
+  if (is.null(x)) return("null")
+  if (is.list(x)) return(as.character(jsonlite::toJSON(x, auto_unbox = TRUE, null = "null", digits = NA)))
+  paste(as.character(x), collapse = ",")
+}
+report_diff <- function(pin, observed, path = "") {
+  if (is.list(pin) && is.list(observed) && !inherits(pin, "report_absent") &&
+      !inherits(observed, "report_absent")) {
+    named <- !is.null(names(pin)) || !is.null(names(observed))
+    keys <- if (named) union(names(pin), names(observed)) else seq_len(max(length(pin), length(observed)))
+    pick <- function(x, k) {
+      present <- if (named) k %in% names(x) else k <= length(x)
+      if (present) x[[k]] else report_absent
+    }
+    rows <- lapply(keys, function(k) {
+      key <- gsub("/", "~1", gsub("~", "~0", as.character(k), fixed = TRUE), fixed = TRUE)
+      report_diff(pick(pin, k), pick(observed, k), paste0(path, "/", key))
+    })
+    return(do.call(rbind, rows))
+  }
+  if (identical(pin, observed)) return(NULL)
+  data.frame(path = path, pin = report_text(pin), observed = report_text(observed), stringsAsFactors = FALSE)
+}
+report_shape <- function(x) lapply(x, function(v) {
+  if (is.list(v) && length(v) && !is.null(names(v))) return(list(kind = "object", keys = as.list(names(v))))
+  list(kind = if (is.list(v)) "array" else class(v)[[1L]], length = length(v))
+})
+# Old and observed values at the identity fields the strategy edit moves.
+report_identity <- function(pin, observed) {
+  arms <- c("straight", "reopened", "interrupted", "resumed")
+  do.call(rbind, lapply(arms, function(arm) do.call(rbind, lapply(
+    c("strategy_source_hash", "config_hash"), function(field) {
+      old <- report_text(pin[[arm]][[field]])
+      new <- report_text(observed[[arm]][[field]])
+      data.frame(arm = arm, field = field, pin = old, observed = new, equal = identical(old, new),
+                 stringsAsFactors = FALSE)
+    }))))
+}
 source(file.path(script, "terminal_build.R"), local = TRUE)
+terminal_outside(repo, out_dir)
+report_set("pin_blob_start", terminal_git(repo, "hash-object", file.path(script, terminal_pin)))
+report_stage("build_provenance")
 build <- terminal_verify_build(repo, script, out_dir)
 source(file.path(script, "check_terminal_record.R"), local = TRUE)
 source(file.path(script, "helpers.R"), local = TRUE)
 if (accept) invisible(terminal_update_target(repo, script))
+report_stage("product_tree")
 product_tree_status <- lwreg_product_tree_status(repo)
 if (nzchar(product_tree_status)) {
   stop("Product tree is dirty:\n", product_tree_status)
 }
+report_stage("loaded_build")
 suppressMessages(pkgload::load_all(repo, quiet = TRUE, compile = FALSE))
 dll <- terminal_path(getLoadedDLLs()[["ledgr"]][["path"]])
 stopifnot(identical(terminal_sha(dll), terminal_sha(build$library)))
 expected_path <- file.path(script, terminal_pin)
+report_set("environment", list(
+  commit = build$commit, r_version = R.version.string, platform = R.version$platform,
+  packages = lapply(stats::setNames(nm = sort(loadedNamespaces())), function(p) as.character(getNamespaceVersion(p)))
+))
+report_stage("snapshot")
 
 # Fixture -------------------------------------------------------------------
 
@@ -104,11 +191,12 @@ snapshot <- ledgr_snapshot_from_df(
   price_basis = "split_adjusted"
 )
 on.exit(ledgr_snapshot_close(snapshot), add = TRUE)
+report_set("snapshot", lwreg_snapshot_info(snapshot))
 
 rebalance_at <- lwreg_utc_token(ts[seq(1L, sessions_n, by = 21L)])
 interrupt_at <- lwreg_utc_token(ts[[140L]]) # T05 is frozen here
 strategy <- function(ctx, params) {
-  if (isTRUE(params$interrupt) && isTRUE(getOption("ledgr.probe.interrupt")) && identical(ctx$ts_utc, params$interrupt_at)) {
+  if (isTRUE(params$interrupt) && !is.null(findRestart("ledgr.probe.interrupt")) && identical(ctx$ts_utc, params$interrupt_at)) {
     rlang::interrupt()
   }
   if (!ctx$ts_utc %in% params$rebalance_at) return(ctx$hold())
@@ -137,8 +225,8 @@ num <- function(x) sprintf("%.12g", as.numeric(x))
 # Capture the public rows before grouping diagnostics or formatting prices.
 capture_result <- function(bt) {
   on.exit(close(bt))
-  valuation <- ledgr_valuation_summary(bt)
-  corporate <- ledgr_corporate_action_summary(bt)
+  valuation <- summary(bt, what = "valuation")
+  corporate <- summary(bt, what = "actions")
   info <- ledgr_run_info(snapshot, bt$run_id)
   stopifnot(identical(info$status, "DONE"))
   list(
@@ -153,40 +241,73 @@ capture_result <- function(bt) {
 }
 
 params <- list(rebalance_at = rebalance_at, interrupt_at = interrupt_at)
+report_stage("straight_run")
 raw <- capture_result(ledgr_run(exp, params = c(params, interrupt = FALSE),
                                 run_id = "terminal-straight"))
+report_set("straight_identity", raw$identity)
+report_set("raw_schema", list(
+  source = paste("observed at commit", build$commit),
+  pin = "unavailable: expected.json records only normalized outputs, and no historical raw schema is recorded",
+  ledger = report_columns(raw$events), equity = report_columns(raw$equity),
+  diagnostics = report_columns(raw$diagnostics), outcomes = report_columns(raw$outcomes),
+  valuation = lapply(unclass(raw$valuation), function(v) sprintf("%s[%d]", typeof(v), length(v)))
+))
+report_stage("reopen_parity")
 again <- capture_result(ledgr_run_open(snapshot, "terminal-straight"))
+report_set("reopen_parity", list(identical = identical(raw, again), differing = report_differs(raw, again)))
 stopifnot(identical(raw, again))
 
 # Only the fault is invocation-scoped. The retry has the same ID and params.
+report_stage("interrupted_attempt")
 retry_id <- "terminal-resumed"
 retry <- function() ledgr_run(exp, params = c(params, interrupt = TRUE), run_id = retry_id)
-first <- withr::with_options(list(ledgr.probe.interrupt = TRUE),
-                             tryCatch(retry(), interrupt = identity))
+first <- withRestarts(tryCatch(retry(), interrupt = identity),
+                      ledgr.probe.interrupt = identity)
 stopifnot(inherits(first, "interrupt"))
 failed <- ledgr_run_info(snapshot, retry_id)
+report_set("interrupted_attempt", list(status = failed$status, error_msg = failed$error_msg,
+                                     completion_evidence_available = failed$completion_evidence_available))
 stopifnot(identical(failed$status, "FAILED"),
           identical(failed$error_msg, "Run interrupted before completion."),
           identical(failed$completion_evidence_available, FALSE))
+report_stage("rollback")
 interrupted_identity <- lwreg_run_native_identity(snapshot, failed)
+report_set("interrupted_identity", interrupted_identity)
 con <- ledgr:::ledgr_snapshot_connection(snapshot)$con
 # Registration creates a valid empty diagnostic trace even after rollback.
 stopifnot(nrow(ledgr:::ledgr_diagnostic_decode(con, retry_id)) == 0L)
 for (table_name in c("ledger_events", "equity_curve", "run_completion")) {
   count <- DBI::dbGetQuery(con, paste("SELECT COUNT(*) AS n FROM", table_name,
                                       "WHERE run_id = ?"), params = list(retry_id))
+  report_set("rollback_rows", c(report$rollback_rows, stats::setNames(list(count$n), table_name)))
   if (count$n != 0) stop("Partial output after interruption in ", table_name)
 }
 cat("Interrupt at", interrupt_at, failed$status, failed$error_msg, "No partial output.\n")
-restart <- withr::with_options(list(ledgr.probe.interrupt = FALSE), capture_result(retry()))
+report_stage("retry_run")
+restart <- capture_result(retry())
+report_set("resumed_identity", restart$identity)
+report_stage("retry_identity")
 stopifnot(identical(restart$identity, interrupted_identity),
           identical(restart$identity$run_id, retry_id),
           identical(raw$identity$run_id, "terminal-straight"))
+# The equity reader carries run_id (LDG-3436): check it on each arm, then
+# drop it for cross-run parity.
+report_stage("equity_run_ids")
+equity_ids <- list(straight = unique(raw$equity$run_id), reopened = unique(again$equity$run_id),
+                   resumed = unique(restart$equity$run_id))
+report_set("equity_run_ids", equity_ids)
+stopifnot(identical(equity_ids$straight, "terminal-straight"),
+          identical(equity_ids$reopened, "terminal-straight"),
+          identical(equity_ids$resumed, retry_id))
 comparable <- function(x) {
   x$identity <- NULL
   x$events$event_id <- x$events$run_id <- x$diagnostics$run_id <- NULL
+  x$equity$run_id <- NULL
   x
 }
+report_stage("straight_retry_parity")
+report_set("straight_retry_parity", list(identical = identical(comparable(raw), comparable(restart)),
+                                       differing = report_differs(comparable(raw), comparable(restart))))
 stopifnot(identical(comparable(raw), comparable(restart)))
 cat("Exact reopen and restart:", nrow(raw$events), "events,", nrow(raw$equity),
     "equity rows,", nrow(raw$diagnostics), "diagnostics.\n")
@@ -234,8 +355,11 @@ resumed_identity <- restart$identity
 
 # Checks --------------------------------------------------------------------
 
+report_stage("assertions")
 failures <- character()
+assertions <- list()
 check <- function(ok, label) {
+  assertions[[label]] <<- isTRUE(ok)
   if (!isTRUE(ok)) failures <<- c(failures, label)
 }
 check(identical(reopened, straight), "reopened outputs differ from the straight run")
@@ -334,7 +458,9 @@ for (i in c(1L, 127L)) {
 }
 open_at <- as.POSIXct(paste(dates, "14:30:00"), tz = "UTC")
 check(all(fills$ts_utc %in% open_at[seq(2L, sessions_n, by = 21L)]), "fill outside next open")
+report_set("assertions", assertions)
 
+report_stage("record_written")
 expected_record <- list(
   snapshot = lwreg_snapshot_info(snapshot),
   native_identities = list(
@@ -355,6 +481,7 @@ record_path <- file.path(out_dir, "terminal_release.json")
 jsonlite::write_json(record, record_path, auto_unbox = TRUE, pretty = TRUE,
                      null = "null", digits = NA)
 saved <- jsonlite::read_json(record_path)
+report_stage("provenance_recheck")
 verified <- terminal_verify_build(repo, script, out_dir)
 stopifnot(identical(build, verified))
 check_provenance(saved, verified)
@@ -363,7 +490,25 @@ if (accept) {
                        expected_path, failures)
   cat("LEDGR_TERMINAL_PIN_UPDATED (rerun on the committed candidate)\n")
 } else {
-  failures <- c(failures, check_terminal(saved, jsonlite::read_json(expected_path)))
+  report_stage("oracle_comparison")
+  pin <- jsonlite::read_json(expected_path)
+  differences <- report_diff(terminal_payload(pin), terminal_payload(saved))
+  if (is.null(differences)) differences <- data.frame(path = character(), pin = character(), observed = character())
+  utils::write.csv(differences, file.path(out_dir, "terminal_diff.csv"), row.names = FALSE)
+  report_set("comparison", list(
+    pin = expected_path, pin_commit_blob = terminal_git(repo, "rev-parse", paste0("HEAD:", terminal_dir, "/", terminal_pin)),
+    identity_fields = report_identity(pin$native_identities, saved$native_identities),
+    snapshot = list(pin = pin$snapshot, observed = saved$snapshot,
+                    arm_roots = lapply(saved$native_identities, `[[`, "snapshot_hash")),
+    normalized_schema = list(identical = identical(report_shape(pin$outputs), report_shape(saved$outputs)),
+                             pin = report_shape(pin$outputs), observed = report_shape(saved$outputs)),
+    difference_count = nrow(differences), differences = differences
+  ))
+  failures <- c(failures, check_terminal(saved, pin))
+  report_set("final_failures", as.list(failures))
+  report_set("pin_blob_end", terminal_git(repo, "hash-object", expected_path))
+  report$completed <- TRUE
+  report_stage(NULL)
   if (length(failures)) stop(paste(failures, collapse = "\n"))
   cat("LEDGR_TERMINAL_RELEASE_OK events=", length(straight$events),
       " dispositions=", nrow(dispositions), "\n", sep = "")

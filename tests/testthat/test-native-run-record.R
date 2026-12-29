@@ -52,8 +52,13 @@ test_that("copied runs retain ordered input fields, values and independent bindi
   path <- tempfile(fileext = ".duckdb")
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = as.numeric(10:18))),
     snapshot_id = "book", db_path = original)
+  # A TTR-free second indicator declaring three ordered fields, so the case
+  # runs without Suggests. The TTR adapter's own hlc declaration is witnessed
+  # in test-context-ttr-adapter.R.
+  typical <- ledgr::ledgr_indicator("typical_price", function(window) (window$high + window$low + window$close) / 3,
+    requires_bars = 1, history_class = "bounded", required_fields = c("high", "low", "close"))
   ex <- ledgr::ledgr_experiment(snapshot, function(ctx, params) c(AAA = params$q),
-    features = list(ledgr::ledgr_ind_sma(2), ledgr::ledgr_ind_ttr("ATR", "hlc", n = 2, output = "atr")),
+    features = list(ledgr::ledgr_ind_sma(2), typical),
     opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_fixed_fee(0.125),
     metric_context = ledgr::ledgr_metric_crypto())
   bt <- ledgr::ledgr_run(ex, params = list(q = 1L), run_id = "typed")
