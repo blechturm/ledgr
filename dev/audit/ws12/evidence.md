@@ -108,14 +108,14 @@ in both drafts uses those objects. No executable chunk changed.
 
 ## WS135 scratch render
 
-**Passed on [cbd65d079](https://github.com/blechturm/ledgr/commit/cbd65d0799bb9fd9141dccbef1ee59350005e817).**
+**Passed on [1bb5565c](https://github.com/blechturm/ledgr/commit/1bb5565c9b534b8c757b9fcf17d1bdd28f9d5194).**
 Installed the archived product inputs listed above into a new private
 library. Ran only Quickstart and Reading a Run, serially with the
 toolchain below. Both Quarto processes confirmed the candidate
-namespace. The copied sources matched the drafts byte for byte.
-No gallery script, output substitution, site build or shipping render.
-The local files are in `E:/ledgr-tmp/ws12-cbd65d079/render/docs/articles/`.
-The earlier library mismatch was caught and that output discarded.
+namespace. The copies matched the drafts at `f9f289898` byte for byte.
+No gallery script, output substitution, full site build or shipping render.
+The scratch folder `ws12-1bb5565c` contains `quickstart.html` and
+`metrics-and-accounting.html` under `render/docs/articles/`.
 
 - All 7 + 16 visible chunks matched their rendered expressions.
   Four single records showed the positions and exact outcome codes
@@ -130,8 +130,11 @@ The earlier library mismatch was caught and that output discarded.
   1,110 `no_action`, 148 `filled` and two `no_fill` with
   `insufficient_cash`. The default unchanged case contributes only to
   the outcome tally. For a genuine combined reason use the lead's
-  [multi-reason capture](https://github.com/blechturm/ledgr/blob/cbd65d079/dev/audit/ws135/output/explanation-80.txt).
-  Snapshot dates printed in UTC. The pulse showed one feature without
+  [multi-reason capture](https://github.com/blechturm/ledgr/blob/1bb5565c/dev/audit/ws135/output/explanation-80.txt).
+  For lossless wrapping and tied counts in byte order, see the
+  [WS135 review](https://github.com/blechturm/ledgr/blob/1bb5565c/dev/audit/ws135/implementation.md#review-items-on-the-reason-correction).
+  A long code on a single record can still exceed 80 columns.
+- Snapshot dates printed in UTC. The pulse showed one feature without
   internal terminology. The candidate uses `prices | Snapshot` and
   labels the filled instant `Attempt (UTC)`. The tutorial connects that
   instant to the actual fill.

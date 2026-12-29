@@ -1,12 +1,13 @@
 # WS12 · Editorial preparation and release lead handoff
 
-## Updates 36 and 39 · standby
+## Updates 36 and 41 · standby
 
-**Lead — complete.** The [targeted installed check](evidence.md#ws135-scratch-render)
-passed on **cbd65d079**, including the reason correction. Quickstart
-and Reading a Run used genuine S3 output, with discovery in both
-articles and installed help. Updated the exact-code explanations,
-early-stop cleanup and offline navigation. All twelve drafts and the
+**Lead — WS12 item from update 46 complete.** The [scratch render](evidence.md#ws135-scratch-render)
+passed on **WS135 at 1bb5565c**, superseding the update 39 check.
+Quickstart and Reading a Run used installed output throughout. Both
+teach how to find all fields without a prompt on single decisions.
+The exact codes and reason combinations agree with the existing text.
+Early-stop cleanup and offline navigation are prepared. All twelve drafts and the
 [article inventory](evidence.md#cut-72-article-inventory) remain in
 preparation. No shipping changes or integration request.
 
@@ -18,12 +19,12 @@ preparation. No shipping changes or integration request.
 | Integration and freeze | Incorporate the delivered candidate and fold workflows. Reconcile shared copy with M1 and the lead. Execute in clean installations, verify both offline routes and links, render once on the frozen product, cold-read and pass receipt to WS13. |
 
 WS12 is on standby until the lead reactivates it after Cuts 64 and
-65 integrate. Integration at this handoff is **dc0d9b4ae**.
+65 integrate. Integration at this handoff is **2ff4dd1c**.
 Branch base **b5f06b03** retained. The [visual handoff](presentation/handoff.md)
 and [gallery](presentation/gallery.md) are prior design evidence.
 
-**Accepted preview at 1f54caea.** Open `ledgr-wt/ws12-console-review/index.html`
-under the shared user profile or extract the adjacent ZIP. Includes the
+**Accepted preview at 1f54caea.** Open `<home>/ledgr-wt/ws12-console-review/index.html`
+or extract the adjacent ZIP. Includes the
 twelve revised guides with installed output, the console gallery,
 three labelled alternatives and plain transcripts.
 
