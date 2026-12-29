@@ -106,3 +106,27 @@ Optional patch: append the following to each of the three entries (`R/promotion-
 - Ran one R process at a time.
 - Not run, per the brief: the whole suite, the debug comparison and `R CMD check`.
 - Scratch worktrees for the candidate and the faults were removed. The base worktree and all libraries remain under `E:/ledgr-tmp/ws129-review/`.
+
+## Focused re-check
+
+Reviewed `5fa18c13`, the patch commit on top of `46cb64d9`, which records this review. The diff covers `71da5312..5fa18c13`.
+
+**Verdict: PASS.**
+
+- **Finding 1 is resolved exactly as proposed.** The test file at `5fa18c13` is blob `6ac0a50a`. That is the same blob as this review's verified scratch patch:
+  - the duplicate `NULL` block is deleted;
+  - lines 45-46 add the direct-run `ledgr_run_info()` check;
+  - lines 282-284 add the two by-ID checks to the audit-write-failure case.
+- **Finding 2 is resolved as proposed.** "`NULL` alone does not establish a direct run." appears in all three readers: `R/promotion-context.R:273`, `R/promotion-context.R:413` and `R/run-store.R:962`. The `ledgr_run_info` paragraph was reflowed and its wording is otherwise unchanged.
+- **The R changes are roxygen-only.** The three hunks touch `#'` lines only. The three `man/` pages match roxygen2 8.1.1 output from the installed candidate (`load_installed`). As before, the only difference is the trailing blank line on the two promotion-context pages, which the implementer trims.
+- **Nothing else changed.** The rest of the diff is `dev/audit/ws129/close_review.md` (this file, committed unchanged) and `dev/audit/ws129/implementation.md`. Its updated line references match the patched test file. There are no changes to NEWS, contracts, tickets or production code.
+
+Re-run: `5fa18c13` and two planted-fault copies were installed fresh into separate libraries under `E:/ledgr-tmp/ws129-review/`. Each used `R CMD INSTALL --preclean`, with temporary files under `E:/ledgr-tmp/ws129-review/tmp`. load_all was not used. The topic file ran with `LEDGR_INTERNAL_DEBUG=1`.
+
+| Library | Result |
+| --- | --- |
+| candidate `5fa18c13` | FAIL 0 / WARN 0 / SKIP 0 / PASS 191 |
+| fault A: scoped lookup and refusal deleted | FAIL 3. Failures at 110 (unknown) and 111 (foreign), and an error at 112 (orphan, `ledgr_parameter_evidence_invalid`). PASS 188. |
+| fault B: reader delegates to `ledgr_run_info()` | FAIL 1. Error at 155, the selectivity witness (`ledgr_invalid_run`). PASS 189. |
+
+The scratch worktrees were removed after the run. The whole suite and `R CMD check` were not run, per the brief.
