@@ -34,10 +34,11 @@ verbatim): findings 1 and 2 block the joint pin; 3 to 6 are resolved; 7 and
 **What was built.** `ledgr_diagnostic_consistent_read()` in
 `R/diagnostic-decoder.R` wraps the two view reads:
 `ledgr_backtest_availability()` and `ledgr_run_explain()` (whose body moved
-unchanged into `ledgr_run_explanation_read()`). Net production change: 74
-lines added and 21 removed in two files, about a third of the additions
-comments. No new stored evidence, no second cache, no general transaction
-helper: one function with one caller pattern.
+unchanged into `ledgr_run_explanation_read()`). Net production change since
+`355be16e`, the performance repair below included: 117 lines added and 41
+removed in two files, about a third of the additions comments. No new
+stored evidence, no second cache, no general transaction helper: one
+function with one caller pattern.
 
 1. If the connection is already inside a transaction, it is the caller's:
    the read runs in it, nothing is begun or ended, and validation inside it
@@ -90,8 +91,11 @@ the files, which may already show a later commit (the third row).
   connection of the same handle, or a transaction ledgr did not open).
 
 **What the token cannot show.** It sees a commit only through file size and
-time. Seventy probed commits all changed it, with and without checkpoints,
-on both DuckDB versions; that is evidence, not a guarantee. A commit that
+time. Seventy probed commits that changed a value all changed it, with and
+without checkpoints, on both DuckDB versions; a commit that changes no
+value (an update of a column to itself) writes nothing and leaves it
+unchanged (probe line 3e). That is evidence, not a guarantee. A commit that
+changed a value and
 left both unchanged would let a stored proof stand for a state it did not
 validate, inside or outside a transaction: this is the reuse rule's
 standing limit, unchanged by this round. What then still refuses is each
@@ -103,13 +107,25 @@ refusing while the cached validation stands. A deleted header under a blind
 probe is outside that: it is whole-trace coverage, which only validation
 checks.
 
-**One inherited limit, stated because condition 3 asks for it.** The
-validation of step 2 runs in autocommit, as every validation before this
-round. A commit landing between two of its statements would be validated in
-part on each side and its token stored. That exposure predates this work
-and is not widened by it; closing it would mean validating inside a
-transaction and storing afterwards, which is the rule the maintainer
-excluded. I did not change the store rule.
+**One change to the inherited store rule, flagged for the reviewer and the
+maintainer.** The validation of step 2 runs in autocommit, as every
+validation before this round, so each of its statements sees the latest
+commit. A commit landing between two of them would be validated in part on
+each side, and the old rule stored the token taken afterwards: a proof of
+no single state. Condition 3 forbids that. The proof is now stored only
+when the token taken before the validation's statements equals the one
+taken after them (one comparison with a value the function already had).
+The existing comment warned that validation's own temporary relations
+might move the token. They do not: on the test fixtures the proof is stored
+and reused, and on the real store the later reads use the stored proof
+([read_probe_round2.txt](read_probe_round2.txt)). Its witness is the last
+arm of the case "a commit around the start...": two commits that move the
+store files and leave every value as it was land during the validation
+before a read; that proof is not stored, the next read validates again, and
+the read after that reuses the new proof. The
+maintainer approved it under condition 3 with its dedicated witness
+(decisions on the campaign, revision 4, section 4). It can be struck
+without touching the rest: the transaction does not depend on it.
 
 **The error path.** The rollback is registered before `BEGIN` and runs on
 every exit: return, refusal, R error, interrupt. `BEGIN` and the first id
@@ -149,12 +165,34 @@ cases of `tests/testthat/test-persistence-fold-evidence.R`, recorded with
 | "a decoded decision cannot lose or change its header or membership before projection" (round 1), now "a view read publishes the state it started on and the next read refuses a changed header or membership" | A header deleted, a digest changed or a fact changed by a second connection after the decode made that same read refuse. Its last part recorded option A's limit: a change after the view had read the facts returned the reference projection | Any such change during the read is not seen: the read returns the state it started on, and the next read refuses. A changed digest or fact committed before a read, unnoticed by the probe, is refused by the read itself. Option A's limit is gone: there is no later point in a read at which a change becomes visible |
 | "a held nonmember needs a sealed close only when its decision must be generated" (round 1) | The bar was deleted by a second connection inside the read, after validation | The bar is deleted before the reads, in a commit the probe is made not to notice, so the cached validation stands and the reading statement alone refuses. Same refusal, same pulse, on the same three reads |
 
-**Cost.** Per warm view read the transaction adds about eight small
-statements: two transaction-id reads to see whether the connection is idle,
-the validation of step 2 on its hit path (the coverage row, the summary
-row, two id reads), `BEGIN`, one id read and `ROLLBACK`; inside, each
-validation call reads one id where it read two. Unmeasured. The Cut 43 gate
-window on the joint candidate decides, as for the rest of WS132.
+**Cost, and a regression of this round that the probe found.** Per warm
+view read the transaction adds about eight small statements: two
+transaction-id reads to see whether the connection is idle, the validation
+of step 2 on its hit path (the coverage row, the summary row, two id
+reads), `BEGIN`, one id read and `ROLLBACK`; inside, each validation call
+reads one id where it read two.
+
+A preparation probe on the real store, one session, not gate evidence
+([read_probe_round2.txt](read_probe_round2.txt)):
+
+| Build | Later history | Later point | Later full |
+| --- | ---: | ---: | ---: |
+| `7350d76e`, round 1 | 3.261 s | 0.957 s | 2.653 s |
+| `5b480feb`, round 2 with the transaction | 4.579 s, then 3.831 s | 0.992 s, 0.983 s | 2.857 s, 2.876 s |
+| `ef67afad`, the repair below | 3.131 s | 0.911 s | 2.827 s |
+
+The later history read had become about a second slower. The profile put
+it in the view's per-pulse checks, not in the transaction: the round 2 fix
+for finding 1 (`cf969e35`, already in the pushed `355be16e`) matched flag
+names to the axis and tested their uniqueness at every pulse. I had not
+measured that fix on the long window. `ef67afad` keeps the previous pulse's
+name lists with the indexes they give, and the previous axis with its
+uniqueness and suffix order, and recomputes only when one changes: the same
+checks and refusals, about a fifth of the time in the two functions. The
+transaction itself does not show above the session's noise: the point read
+is no slower than on the round 1 build. The full read does not pass
+through any of this code; its differences are the session's spread. The Cut
+43 gate window on the joint candidate decides, as for the rest of WS132.
 
 A probe on plain DuckDB 2.0.1 and 2.0.0
 ([snapshot_probe.R](snapshot_probe.R),
@@ -167,18 +205,35 @@ on both):
 - Each of 70 same-size commits by another connection in the same process
   changed the size or time of the store file or its WAL, read by path with
   the writer's handles open. A second process cannot open the store.
-- No commit was found that leaves both files' size and time unchanged, with
-  or without checkpoints. That is an observation on one small table, not a
-  proof.
+- No commit that changed a value was found to leave both files' size and
+  time unchanged, with or without checkpoints. An update of a column to
+  itself writes nothing and leaves both unchanged (line 3e). These are
+  observations on one small table, not a proof.
 
-If option C is approved, the order becomes a stated rule: inside ledgr's
-own transaction the files are looked at only after the first SQL read of
-the store has fixed the snapshot.
+Checks on the final code of this round (worktree loader; light topic runs
+only, the whole suite is the coordinator's qualification):
 
-Checks after the round 2 changes (worktree loader, debug on, DuckDB 2.0.1):
-fold evidence, result reads and reconstruction, 70 tests, 1,821
-expectations, none fail; five view topics after the finding 1 fix, 96
-tests, 2,207 expectations, none fail.
+| Topics | DuckDB, debug | Tests | Expectations | Failures |
+| --- | --- | ---: | ---: | ---: |
+| Fold evidence, result reads | 2.0.1, on | 57 | 1,440 | 0 |
+| Fold evidence, result reads | 2.0.0, off | 57 | 1,440 | 0 |
+| The eight other topics whose tests read availability or explanations (completion and valuation disclosure, prepared views, provider knowledge and timing, point-in-time facts, state reconstruction, strategy outputs, valuation and terminal outcomes, walk-forward fold lifecycle) | 2.0.1, on | 145 | 2,706 | 0 |
+
+The eight other topics ran on `ef67afad`, before the last witness arms were
+added to the fold-evidence file; no product code changed after it. The
+before and after records of the finding 2 witnesses were taken at
+`355be16e` and `4d8e7ba9`.
+
+**For the reviewer, as the maintainer asked:** examine both the store-rule
+change in `ledgr_diagnostic_require_coverage()` and the index reuse in
+`ledgr_availability_view_flags()` and `ledgr_availability_require_view()`,
+its invalidation when a name list or the axis changes included. The reuse
+is keyed on the four name lists (axis, member flags, held flags, positions)
+and on the axis with its member count. The witness "declared projection
+proves its published axis flags and held suffix" now also applies each of
+its six faults (order, flag, suffix, swapped names, held, ambiguous name)
+at the third pulse of a read alone, after two clean pulses have filled the
+kept indexes, and requires the refusal at that pulse.
 
 ## Review round 1 (2026-12-29)
 

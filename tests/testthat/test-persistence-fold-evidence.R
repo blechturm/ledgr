@@ -715,17 +715,31 @@ test_that("declared projection proves its published axis flags and held suffix",
   # Round 2: the flags are read by instrument ID, as the projection reads
   # them. Swapping only the names BBB and AAA on the member flags passed the
   # digest and published BBB as a nonmember and AAA as a member.
+  # `only`: the fault at every pulse, or at the third pulse of a read alone.
+  # The view keeps the previous pulse's names with the indexes they give; a
+  # pulse whose names or flags differ from the one before must not be read
+  # through them.
+  seen <- 0L
+  only <- NA_integer_
   for (fault in c("order", "flag", "suffix", "names", "held", "ambiguous")) {
     testthat::with_mocked_bindings({
       expect_error(ledgr::ledgr_results(f$bt, "availability"), "decision-axis evidence",
         class = "ledgr_diagnostic_corrupt")
       expect_error(ledgr::ledgr_run_explain(f$bt, "CCC", f$first), "decision-axis evidence",
         class = "ledgr_diagnostic_corrupt")
+      only <- 3L
+      seen <- 0L
+      e <- expect_error(ledgr::ledgr_results(f$bt, "availability"), "decision-axis evidence",
+        class = "ledgr_diagnostic_corrupt")
+      expect_identical(as.numeric(e$ts_utc), as.numeric(f$first) + 2 * 86400)
+      only <- NA_integer_
     }, ledgr_availability_provider = function(...) {
       p <- provider(...)
       view <- p$decision_view
       p$decision_view <- function(...) {
         v <- view(...)
+        seen <<- seen + 1L
+        if (!is.na(only) && seen != only) return(v)
         if (fault == "order") v$axis[1:2] <- v$axis[2:1]
         if (fault == "flag") v$member[["BBB"]] <- FALSE
         if (fault == "suffix") v$axis <- v$axis[v$axis != "AAA"]
