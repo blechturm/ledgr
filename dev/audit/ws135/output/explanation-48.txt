@@ -24,14 +24,14 @@ AAA | no_action
 AAA | 12 decisions (UTC)
 Outcomes: 11 no_action, 1 no_fill.
  decision   attempt outcome   target position
- 2020-01-01 -       no_action 0      0
- 2020-01-02 -       no_action 0      0
- 2020-01-03 -       no_action 0      0
- 2020-01-04 -       no_action 0      0
- 2020-01-05 -       no_action 0      0
- 2020-01-06 -       no_action 0      0
- 2020-01-07 -       no_action 0      0
- 2020-01-08 -       no_action 0      0
+ 2020-01-01 -       no_action      0        0
+ 2020-01-02 -       no_action      0        0
+ 2020-01-03 -       no_action      0        0
+ 2020-01-04 -       no_action      0        0
+ 2020-01-05 -       no_action      0        0
+ 2020-01-06 -       no_action      0        0
+ 2020-01-07 -       no_action      0        0
+ 2020-01-08 -       no_action      0        0
 Reason no_target_change
 4 more decisions
 All rows and columns: tibble::as_tibble(x).
@@ -56,10 +56,10 @@ AAA | no_fill
  4   BBB        2020-01-10 -          no_action
 
  row target position
- 1   0      0
- 2   200    0
- 3   0      0
- 4   0      0
+ 1        0        0
+ 2      200        0
+ 3        0        0
+ 4        0        0
 Row 1 no_target_change
 Row 2 insufficient_cash
 Row 3 no_target_change
@@ -92,7 +92,7 @@ Times in UTC
   1   TRUE                 DONE
 
   row mark_age mark_source   resulting_position
-  1   0        current_close 0
+  1          0 current_close                  0
 
   row execution_reasons execution_reason
   1   no_target_change  no_target_change
@@ -101,10 +101,10 @@ Times in UTC
   1   no_action         NA
 
   row target_after_risk target_before_risk
-  1   0                 0
+  1                   0                  0
 
   row quantity intent_reason
-  1   0        NA
+  1          0 NA
 
   row feature_identity_source
   1   configured
@@ -211,9 +211,9 @@ AAA | 3 decisions (UTC)
  3   2020-01-03 21:00:00 -
 
  row outcome   target position strategy target
- 1   filled    30     30       100
- 2   no_action 30     30       30
- 3   no_fill   0      30       0
+ 1   filled        30       30             100
+ 2   no_action     30       30              30
+ 3   no_fill        0       30               0
 Row 1 -
 Row 2 no_target_change
 Row 3 final_pulse_no_execution

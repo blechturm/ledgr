@@ -196,7 +196,8 @@ test_that("a pulse snapshot is the context a run starting at the cutoff passes i
   }, decision_observed = function(event) { if (is.null(seen$first)) seen$first <- event$value })
 })
 
-test_that("pulse prints keep the declared session second, exact balances and context counts", {
+# LDG-3466: the longest pulse label shifted its value out of the value column.
+test_that("pulse prints keep the declared session second, exact balances and aligned context counts", {
   days <- as.Date("2020-01-01") + 0:2
   prices <- list(AAA = c(10, 11, 12), BBB = c(20, 21, 22))
   bars <- constant_bars(prices)
@@ -226,6 +227,9 @@ test_that("pulse prints keep the declared session second, exact balances and con
     expect_match(grep("Equity:", printed, value = TRUE), " +1,234,567[.]5$")
     expect_match(grep("State:", printed, value = TRUE), " none$")
     expect_match(grep("Nonzero holdings:", printed, value = TRUE), " 0$")
+    entries <- grep("^  (Cash|Equity|Nonzero holdings):", printed, value = TRUE)
+    value_columns <- attr(regexpr("^  [^:]+: +", entries), "match.length") + 1L
+    expect_identical(value_columns, rep(value_columns[1L], 3L))
     expect_false(any(grepl("Daxis|columns", printed)))
   }
 })

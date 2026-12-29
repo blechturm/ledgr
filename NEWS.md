@@ -42,8 +42,9 @@
 
 ## Inspecting recorded decisions
 
-- Single-decision explanations show both rule and post-risk targets when they
-  differ. Histories and column selections keep their fields at narrow widths.
+- Single-decision explanations show both the strategy target and the post-risk
+  target when they differ. Histories and column selections keep their fields at
+  narrow widths.
 - Snapshot and pulse prints show readable UTC bounds and instants.
 - Transformed history frames print a bounded table when invalid, and history helpers raise `ledgr_invalid_history_result`.
 - Use `ledgr_run_preparation(snapshot, run_id)` to see which concrete feature

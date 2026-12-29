@@ -230,7 +230,8 @@ test_that("explanation histories keep attributed rows, exact reasons and a whole
   expect_length(grep("names(x)", empty, fixed = TRUE), 1L)
 })
 
-test_that("explanation selections retain the names, order and values of previewed columns", {
+# LDG-3465: numeric selections need a common right edge, even in the final column.
+test_that("explanation selections retain the names, order and values of previewed columns and align numbers", {
   bt <- result_backtest(list(AAA = rep(10, 12)), function(ctx, params) ctx$hold())
   why <- ledgr::ledgr_run_explain(bt, "AAA")
   expect_identical(names(why), c("run_id", "ts_utc", "instrument_id", "member", "held", "target_restricted",
@@ -282,6 +283,14 @@ test_that("explanation selections retain the names, order and values of previewe
   picked <- expect_explanation_print(packed)
   expect_length(grep("{left=1, right=2}", picked, fixed = TRUE), 1L)
   expect_length(grep("{left=3, right=4}", picked, fixed = TRUE), 1L)
+  quantities <- why[1:2, "ts_utc"]
+  quantities$quantity <- c(30, 12345678.5)
+  printed <- expect_explanation_print(quantities)
+  rows <- grep("^ +2020-01-0[12] ", printed, value = TRUE)
+  values <- regexpr("(30|12,345,678[.]5)$", rows)
+  expect_identical(regmatches(rows, values), c("30", "12,345,678.5"))
+  right_edges <- as.integer(values) + attr(values, "match.length") - 1L
+  expect_identical(right_edges, rep(right_edges[1L], 2L))
 })
 
 test_that("explanation records show both risk targets, exact codes and seconds with missing evidence", {
@@ -301,6 +310,15 @@ test_that("explanation records show both risk targets, exact codes and seconds w
   why <- ledgr::ledgr_run_explain(bt, "AAA")
   capped <- why[1L, ]
   expect_identical(c(capped$target_before_risk, capped$target_after_risk, capped$resulting_position), c(100, 30, 30))
+  # LDG-3465: align both targets and the position in the history by their right edges.
+  history <- why
+  history$resulting_position[3L] <- 12345678.5
+  printed <- withr::with_options(list(width = 120L), expect_explanation_print(history))
+  rows <- grep("^ +2020-01-0[13] ", printed, value = TRUE)
+  cells <- gregexpr("(?<!\\S)[0-9][0-9,.]*(?!\\S)", rows, perl = TRUE)
+  expect_identical(regmatches(rows, cells), list(c("30", "30", "100"), c("0", "12,345,678.5", "0")))
+  right_edges <- vapply(cells, function(cell) as.integer(cell) + attr(cell, "match.length") - 1L, integer(3L))
+  expect_identical(right_edges[, 1L], right_edges[, 2L])
   report <- expect_explanation_print(capped)
   expect_match(report[1L], "^AAA [|] filled$")
   expect_match(grep("Strategy target", report, value = TRUE), " +100$")

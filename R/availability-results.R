@@ -1026,7 +1026,9 @@ ledgr_print_decision_history <- function(x, mixed, width) {
   cells <- lapply(cells, function(cell) replace(cell, is.na(cell), "NA"))
   widths <- ledgr_explanation_column_widths(cells)
   move_reason <- sum(widths + 1L) > width
-  ledgr_print_explanation_table(if (move_reason) cells[names(cells) != "reason"] else cells, width,
+  table_cells <- if (move_reason) cells[names(cells) != "reason"] else cells
+  ledgr_print_explanation_table(table_cells, width,
+                                right = names(table_cells) %in% c("target", "position", "strategy target"),
                                 identifier = if (mixed) 1L else 0L)
   if (move_reason) {
     reason <- cells$reason
@@ -1043,7 +1045,8 @@ ledgr_print_decision_history <- function(x, mixed, width) {
 ledgr_print_explanation_selection <- function(x, width) {
   times <- vapply(x, inherits, logical(1), "POSIXt")
   seconds <- any(!vapply(x[times], ledgr_ts_utc_all_midnight, logical(1)))
-  cells <- lapply(x, function(value) {
+  right <- vapply(x, function(value) is.numeric(value) && !is.object(value) && length(dim(value)) != 2L, logical(1))
+  cells <- Map(function(value, quantity) {
     # A matrix or packed data-frame column also has one cell per preview row.
     if (length(dim(value)) == 2L) {
       value <- as.data.frame(value)
@@ -1051,7 +1054,7 @@ ledgr_print_explanation_selection <- function(x, width) {
     }
     out <- if (inherits(value, "POSIXt")) {
       ledgr_display_time(value, seconds)
-    } else if (is.numeric(value) && !is.object(value)) {
+    } else if (quantity) {
       ledgr_display_quantity(value)
     } else if (is.list(value)) {
       vapply(value, function(v) {
@@ -1063,16 +1066,16 @@ ledgr_print_explanation_selection <- function(x, width) {
     out[is.na(out)] <- "NA"
     out[!nzchar(out)] <- "-"
     out
-  })
+  }, x, right)
   if (any(times)) cat("Times in UTC\n")
-  ledgr_print_explanation_table(cells, width, clip = TRUE)
+  ledgr_print_explanation_table(cells, width, right = right, clip = TRUE)
 }
 
 ledgr_explanation_column_widths <- function(cells) {
   vapply(seq_along(cells), function(i) max(ledgr_text_width(c(names(cells)[i], cells[[i]]))), integer(1))
 }
 
-ledgr_print_explanation_table <- function(cells, width, clip = FALSE, identifier = 0L) {
+ledgr_print_explanation_table <- function(cells, width, right, clip = FALSE, identifier = 0L) {
   if (!length(cells)) return(invisible(NULL))
   widths <- ledgr_explanation_column_widths(cells)
   indent <- if (clip) "  " else " "
@@ -1106,8 +1109,10 @@ ledgr_print_explanation_table <- function(cells, width, clip = FALSE, identifier
     } else {
       block <- first:last
       padding <- widths[block]
-      padding[length(padding)] <- 0L
-      parts <- Map(ledgr_pad_text, Map(c, names(cells)[block], cells[block]), padding)
+      if (!right[last]) padding[length(padding)] <- 0L
+      parts <- Map(function(values, size, align_right) {
+        if (align_right) ledgr_pad_left(values, size) else ledgr_pad_text(values, size)
+      }, Map(c, names(cells)[block], cells[block]), padding, right[block])
       if (continued) parts <- c(list(ledgr_pad_text(c("row", rows), 3L)), parts)
       cat(paste0(indent, do.call(paste, parts)), sep = "\n")
     }

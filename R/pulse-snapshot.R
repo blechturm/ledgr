@@ -276,7 +276,7 @@ ledgr_pulse_inspection_noop <- function(ctx, params) ctx$flat()
 #' @export
 print.ledgr_pulse_context <- function(x, ...) {
   width <- ledgr_display_width()
-  entry <- function(label, value) ledgr_display_entry(label, value, width, label_width = 16L)
+  entry <- function(label, value) ledgr_display_entry(label, value, width, label_width = 17L)
   instant <- as.POSIXct(x$ts_utc, format = "%Y-%m-%dT%H:%M:%SZ", tz = "UTC")
   universe <- paste(x$universe, collapse = ", ")
   instruments <- length(x$universe)

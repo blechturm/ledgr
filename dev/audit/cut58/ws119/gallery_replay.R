@@ -43,7 +43,7 @@ ws119_vanilla <- function(script, script_args, env, tmp) {
 ws119_gate_kinds <- list(
   "print(bt)" = c("refused", "held", "flat", "incomplete", "quick", "run", "original", "reopened"),
   "summary(bt)" = c("refused-summary", "held-summary", "flat-summary", "incomplete-summary", "quick-summary"),
-  explanation = c("refused-why", "quick-why-all", "quick-why", "one-decision", "copied-explanation"),
+  explanation = c("refused-why", "quick-why-all", "quick-why", "quick-why-mixed", "one-decision", "copied-explanation"),
   sweep = c("sweep", "mixed", "truncated", "many-candidates"),
   review = c("review"),
   "walk-forward" = c("walk", "many-folds", "copied-session"),
@@ -163,8 +163,14 @@ ws119_expect_case <- function(kind, value, frame = NULL) {
 # header, outcome cells or tally, with the original base layout retained.
 ws119_explanation_screen <- function(text, expected, role) {
   if (role == "candidate" && expected$decisions == 1L) {
-    header <- paste(expected$instruments, "|", expected$outcome)
-    line <- if (identical(text[1L], header)) 1L else NA_integer_
+    suffix <- paste("|", expected$outcome)
+    header <- paste(expected$instruments, suffix)
+    line <- which(text == suffix | endsWith(text, paste0(" ", suffix)))[1L]
+    if (!is.na(line)) {
+      prefix <- substr(text[line], 1L, nchar(text[line]) - nchar(suffix))
+      instrument <- paste0(c(text[seq_len(line - 1L)], sub(" $", "", prefix)), collapse = "")
+      if (!identical(instrument, expected$instruments)) line <- NA_integer_
+    }
     return(list(status = header, st = line, oc = line))
   }
   count <- expected$status
@@ -179,12 +185,13 @@ ws119_explanation_screen <- function(text, expected, role) {
              grepl(paste("|", count, "|"), text[1L], fixed = TRUE)) 1L else NA_integer_
   }
   codes <- character(length(text))
-  column <- -1L
+  column <- NA_integer_
   for (i in seq_along(text)) {
-    if (!nzchar(text[i])) column <- -1L
-    if (grepl("^ +[0-9]{4}-[0-9]{2}-[0-9]{2} |^ +[1-8] +", text[i])) {
+    if (!nzchar(trimws(text[i]))) {
+      column <- NA_integer_
+    } else if (!is.na(column) && startsWith(text[i], " ")) {
       if (column > 0L) codes[i] <- sub(" .*", "", substring(text[i], column))
-    } else if (grepl("^ +(row +|instrument_id +|decision )", text[i])) {
+    } else if (grepl("^ +(row +|instrument_id +|instrument +|decision )", text[i])) {
       column <- regexpr("\\boutcome\\b", text[i])[[1L]]
     }
   }
@@ -338,9 +345,10 @@ ws119_owner <- function(id) {
   rules <- list(
     "LDG-3428 print(bt) status line, headline order, one cash count and point hint" =
       "^(flat|held|refused|quick|incomplete|run|original|reopened)$",
+    "LDG-3466 snapshot and pulse context" = "^(snapshot|pulse|snapshot-summary|after-summary)$",
     "LDG-3428 summary(bt) value and lead block" = "-summary$|^quick-summary$",
     "LDG-3429 focused reads through summary(bt, what = )" = "completion$|-valuation$|^valuation-summary$|^corporate-actions$",
-    "LDG-3465 explanation print" = "-why(-all)?$|^one-decision$|^copied-explanation$|-focused$",
+    "LDG-3465 explanation print" = "-why(-all|-mixed)?$|^one-decision$|^copied-explanation$|-focused$",
     "LDG-3436 run_id first on run result tables" = "fills|trades$|equity$|^returns-run$|availability$",
     "LDG-3434/3435 sweep and review prints" = "^(sweep|mixed|truncated|many-candidates|failed-only|successful-only|subset|filtered|review)$",
     "LDG-3435 renderer and quantity-step wording" = "^(candidate|failure|winner|experiment|plan|saved|sweep-info)$",

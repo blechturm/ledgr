@@ -24,14 +24,14 @@ AAA | no_action
 AAA | 12 decisions (UTC)
 Outcomes: 11 no_action, 1 no_fill.
  decision   attempt outcome   target position reason
- 2020-01-01 -       no_action 0      0        no_target_change
- 2020-01-02 -       no_action 0      0        no_target_change
- 2020-01-03 -       no_action 0      0        no_target_change
- 2020-01-04 -       no_action 0      0        no_target_change
- 2020-01-05 -       no_action 0      0        no_target_change
- 2020-01-06 -       no_action 0      0        no_target_change
- 2020-01-07 -       no_action 0      0        no_target_change
- 2020-01-08 -       no_action 0      0        no_target_change
+ 2020-01-01 -       no_action      0        0 no_target_change
+ 2020-01-02 -       no_action      0        0 no_target_change
+ 2020-01-03 -       no_action      0        0 no_target_change
+ 2020-01-04 -       no_action      0        0 no_target_change
+ 2020-01-05 -       no_action      0        0 no_target_change
+ 2020-01-06 -       no_action      0        0 no_target_change
+ 2020-01-07 -       no_action      0        0 no_target_change
+ 2020-01-08 -       no_action      0        0 no_target_change
 4 more decisions
 All rows and columns: tibble::as_tibble(x).
 
@@ -49,10 +49,10 @@ AAA | no_fill
 == Mixed instruments and differing reasons, with row attribution ==
 2 instruments | 4 decisions (UTC)
  instrument decision   attempt    outcome   target position reason
- AAA        2020-01-09 -          no_action 0      0        no_target_change
- AAA        2020-01-10 2020-01-11 no_fill   200    0        insufficient_cash
- BBB        2020-01-09 -          no_action 0      0        no_target_change
- BBB        2020-01-10 -          no_action 0      0        no_target_change
+ AAA        2020-01-09 -          no_action      0        0 no_target_change
+ AAA        2020-01-10 2020-01-11 no_fill      200        0 insufficient_cash
+ BBB        2020-01-09 -          no_action      0        0 no_target_change
+ BBB        2020-01-10 -          no_action      0        0 no_target_change
 All rows and columns: tibble::as_tibble(x).
 
 == Empty explanation ==
@@ -78,13 +78,13 @@ All rows and columns: tibble::as_tibble(x).
 1 row
 Times in UTC
   row complete_performance completion_status mark_age mark_source
-  1   TRUE                 DONE              0        current_close
+  1   TRUE                 DONE                     0 current_close
 
   row resulting_position execution_reasons execution_reason execution_outcome
-  1   0                  no_target_change  no_target_change no_action
+  1                    0 no_target_change  no_target_change no_action
 
   row execution_ts_utc target_after_risk target_before_risk quantity
-  1   NA               0                 0                  0
+  1   NA                               0                  0        0
 
   row intent_reason feature_identity_source feature_identity
   1   NA            configured              {feature_set_hash="ce8aa0..."}
@@ -167,14 +167,14 @@ AAA | no_fill
 == History with a strategy-target column ==
 AAA | 3 decisions (UTC)
  row decision            attempt             outcome   target position
- 1   2020-01-01 21:00:00 2020-01-02 14:30:05 filled    30     30
- 2   2020-01-02 21:00:00 -                   no_action 30     30
- 3   2020-01-03 21:00:00 -                   no_fill   0      30
+ 1   2020-01-01 21:00:00 2020-01-02 14:30:05 filled        30       30
+ 2   2020-01-02 21:00:00 -                   no_action     30       30
+ 3   2020-01-03 21:00:00 -                   no_fill        0       30
 
  row strategy target
- 1   100
- 2   30
- 3   0
+ 1               100
+ 2                30
+ 3                 0
 Row 1 -
 Row 2 no_target_change
 Row 3 final_pulse_no_execution

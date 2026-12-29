@@ -135,3 +135,42 @@ The GitHub connector also required approval, which this session cannot grant.
 The remote branch remains unpublished. The verified bundle is available at
 `E:/ledgr-tmp/ws135/ws135.bundle` and names the requested branch with
 `9b6cd5c2` as its prerequisite.
+
+## Close-review patches
+
+Both affected topics, `test-context-inspection.R` and
+`test-result-reads-and-explanations.R`, passed with `LEDGR_INTERNAL_DEBUG=1`
+and temporary files in the WS135 scratch directory.
+
+1. **NEWS wording.** The entry now says "the strategy target and the
+   post-risk target". The wording matches the separate `Strategy target`
+   and `After risk checks` fields in the recaptured 100/30 risk-cap record.
+2. **Pulse label alignment.** A 17-column label field aligns `Nonzero
+   holdings:` with the other values. Before the patch, the topic witness
+   found cash and equity starting at column 20 and holdings at column 21
+   at each of 48, 80 and 120 columns. All three comparisons passed after
+   the patch, and all three pulse captures were refreshed.
+3. **Cut 58 replay.** The gate recognizes `instrument` headers and
+   indented rows through the next blank line. It reconstructs a wrapped
+   record's instrument ID through the line ending in its outcome. The
+   owner map assigns the snapshot and pulse context cases to LDG-3466.
+   The new `quick-why-mixed` case uses two instruments from the existing
+   quickstart run. The old gate missed the mixed history's outcome cells
+   and the wrapped record's header. The patched gate found the mixed
+   outcomes by line 4 on both roles and the wrapped header on line 3.
+   With debug on, all 27 present base cases and all 30 candidate cases
+   passed the 80-column gate. All eight changed context case-widths were
+   assigned to LDG-3466, with zero unexplained displays across the replay.
+   The earlier faults still failed. Moving the `quick-why-all` tally to
+   line 21 put its outcome evidence beyond the 20-line limit. Moving
+   `no_fill` from the `one-decision` header into `Reason` left no header
+   evidence. An unexpected valuation warning also failed the gate.
+4. **Numeric alignment.** The history passes `target`, `position` and
+   `strategy target` to the table's `right` argument. Selections pass
+   the columns formatted as quantities. The renderer uses `ledgr_pad_left`
+   and retains the width of a final numeric column. Before the patch, the
+   history witness found different right edges for all three numeric
+   columns across its two rows. The selection witness found right edges at
+   columns 15 and 25 for `30` and `12,345,678.5`. Both witnesses passed after
+   the patch, and the 48-, 80- and 120-column explanation captures were
+   refreshed.
