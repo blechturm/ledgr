@@ -29,6 +29,11 @@ ledgr_recover_run <- function(con, run_id, record, requested_hash = NULL) {
     if (!identical(input$record, record)) ledgr_snapshot_mismatch()
     ledgr_prove_source(con, force = TRUE)
     rebuilt <- ledgr_rebuild_derived_state(con, run_id, input, requested_hash)
+    # Last statement before the commit (Cut 70 LDG-3459). A setting left
+    # changed after the gate above would have decided which rows the replay
+    # read and which the repair or publication wrote: refuse, and the
+    # transaction rolls back.
+    ledgr_store_settings_check(con)
     ledgr_reconstructed_state(rebuilt, input$config$universe$instrument_ids)
   })
 }

@@ -103,6 +103,9 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
       con,
       snapshot_id
     )
+    # A setting left changed while `snapshot_id` was evaluated is refused
+    # before the stored hash is returned as proved.
+    ledgr_store_settings_check(con)
     if (!is.null(snapshot_obj)) {
       snapshot_obj$metadata$snapshot_hash <- hash
       return(invisible(list(hash = hash, snapshot = snapshot_obj)))
@@ -138,7 +141,20 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
   ledgr_snapshot_validate_availability_for_seal(con, snapshot_id)
   metadata <- ledgr_snapshot_metadata_for_seal(con, snapshot_id)
 
-  seal_failed <- function(msg) {
+  seal_failed <- function(msg, cause = NULL) {
+    # A failure under a setting ledgr refuses says nothing about the snapshot.
+    # Leave it CREATED and report the setting, with the seal error as its
+    # parent. The marker is best-effort, so a check that cannot run does not
+    # stop it.
+    setting <- tryCatch(
+      ledgr_store_settings_check(
+        con,
+        parent = rlang::error_cnd("LEDGR_SNAPSHOT_SEAL_FAILED", message = msg, parent = cause)
+      ),
+      ledgr_duckdb_setting_unsupported = function(e) e,
+      error = function(e) NULL
+    )
+    if (inherits(setting, "condition")) rlang::cnd_signal(setting)
     # Best-effort: mark CREATED snapshot as FAILED with error_msg (no partial seal).
     try(DBI::dbExecute(con, "BEGIN TRANSACTION"), silent = TRUE)
     try(
@@ -171,7 +187,7 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
       try(DBI::dbExecute(con, "ROLLBACK"), silent = TRUE)
       ledgr_snapshot_verified_remove(ledgr_source_database(con)$key, snapshot_id)
       if (inherits(e, "ledgr_snapshot_hash_engine_incompatible")) stop(e)
-      seal_failed(msg)
+      seal_failed(msg, e)
       rlang::abort(msg, class = "LEDGR_SNAPSHOT_SEAL_FAILED", parent = e)
     }
   )
@@ -205,6 +221,9 @@ ledgr_snapshot_seal <- function(con, snapshot_id) {
     rlang::abort(msg, class = "LEDGR_SNAPSHOT_SEAL_FAILED")
   }
 
+  # Last statement before the commit: a setting in force rolls the seal back
+  # and leaves the snapshot CREATED, with no FAILED marker.
+  ledgr_store_settings_check(con)
   DBI::dbExecute(con, "COMMIT")
   on.exit(NULL, add = FALSE)
   ledgr_snapshot_verified_register(

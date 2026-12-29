@@ -35,6 +35,26 @@
   evidence IDs in byte order: a member's row comes first, then its list
   (`fact:..|set:..`; it was `set:..|fact:..`).
 
+## DuckDB settings on shared connections
+
+- Three DuckDB settings change what ledgr's statements mean: `default_order`,
+  `default_null_order` and `default_collation`. They apply to every
+  connection of a database instance. Before, a value set by other code on
+  the same instance could reorder results, merge IDs that differ only in
+  case and widen an update to other runs, without an error.
+- ledgr now sets the three for each connection it opens itself, for that
+  connection only. Your own connections keep your values.
+- A connection you pass to ledgr, for example to `ledgr_snapshot_create()`,
+  `ledgr_snapshot_seal()`, `ledgr_snapshot_list()`, `ledgr_snapshot_info()`,
+  `ledgr_validate_schema()` or `ledgr_state_reconstruct()`, is refused with
+  `ledgr_duckdb_setting_unsupported` while one of them has another value.
+  The condition names the `setting` and its `value`. Reset the setting, or
+  pass the store's path so that ledgr opens its own connection. The
+  connection `ledgr_db_init()` returns follows the instance's settings like
+  any other.
+- Code that changes and restores a setting between ledgr's statements to
+  get past these checks is not supported.
+
 ## Sweeps and walk-forward training
 
 - Sweep and review previews give varying settings priority within the same display budget.
