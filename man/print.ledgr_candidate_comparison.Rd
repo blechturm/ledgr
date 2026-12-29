@@ -48,8 +48,8 @@ Alternatives have \code{selection_state} \code{"not_selected"}.
 Score states: \code{observed} (any recorded value, including zero), \code{undefined}
 (a complete evaluation with no defined value), \code{incomplete} (a value over
 the achieved prefix of an incomplete evaluation), \code{withheld} (withheld for
-incomplete performance: annualized return in training; annualized return,
-volatility and Sharpe ratio in a test window), \code{failed} (a failed
+incomplete performance in either window, covering annualized return,
+annualized volatility and Sharpe ratio), \code{failed} (a failed
 evaluation, or a missing value whose evaluation recorded a scoring error,
 whatever its status; never \code{withheld}), \code{missing_score} (an
 evaluation without a row at the criterion), \code{no_test} (no test evaluation is

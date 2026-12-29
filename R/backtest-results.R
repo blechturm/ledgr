@@ -434,18 +434,11 @@ ledgr_compute_metrics <- function(bt,
     metric_context = metric_context,
     risk_free_rate = risk_free_rate
   )
-  # Annualized figures follow completion evidence, as summary() does: a run
-  # whose achieved window is shorter than requested withholds them.
+  # Disclose the same achieved prefix as the candidate projection.
   opened <- ledgr_backtest_read_connection(bt)
   on.exit(opened$close(), add = TRUE)
   completion <- ledgr_run_completion_read(opened$con, bt$run_id)
-  if (!is.null(completion) && identical(completion$complete_performance[[1L]], FALSE)) {
-    withheld <- c("annualized_return", "volatility", "sharpe_ratio")
-    for (field in withheld) out[[field]] <- NA_real_
-    attr(out, "withheld") <- withheld
-    attr(out, "withheld_reason") <- "achieved window is shorter than requested"
-  }
-  out
+  ledgr_admissible_metrics(out, completion)
 }
 
 #' @rdname ledgr_compute_metrics

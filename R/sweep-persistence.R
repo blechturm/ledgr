@@ -520,6 +520,7 @@ ledgr_sweep_strategy_record <- function(parent) {
 }
 
 ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs) {
+  ledgr_check_evaluation_completion(candidates, ledgr_sweep_invalid_completion)
   invalid <- function() ledgr_parameter_invalid("sweep", "Inconsistent saved candidate evidence.")
   record <- ledgr_sweep_strategy_record(parent)
   execution_assumptions <- record$assumptions
@@ -591,7 +592,6 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs)
     risk_chain_hash = candidates$risk_chain_hash,
     provenance = provenance
   )
-  ledgr_check_evaluation_completion(out, ledgr_sweep_invalid_completion)
 
   attr(out, "sweep_id") <- as.character(parent$sweep_id[[1]])
   attr(out, "snapshot_id") <- as.character(parent$snapshot_id[[1]])

@@ -19,7 +19,7 @@ ledgr_walk_forward_candidate_comparison <- function(folds, evaluations, scores, 
   value <- as.numeric(scores$metric_value[take][pos])
   # The scoring error each evaluation already records, as the producer wrote it.
   error <- !is.na(evaluations$error_class) | !is.na(evaluations$error_msg)
-  state <- ledgr_walk_forward_score_state(window, as.character(evaluations$status),
+  state <- ledgr_walk_forward_score_state(as.character(evaluations$status),
                                           evaluations$complete_performance, value, !is.na(pos), metric, error)
 
   train <- which(window == "train")
@@ -91,19 +91,15 @@ ledgr_walk_forward_candidate_comparison <- function(folds, evaluations, scores, 
 }
 
 # Score states come from the recorded rows: status, completion evidence,
-# recorded scoring error and the value. Under incomplete performance the
-# producers withhold annualized return in training and annualized return,
-# volatility and Sharpe ratio in a test window; an absent value whose
-# evaluation recorded a scoring error failed, whatever its status, and is
-# never withheld. An absent value they cannot attribute stays unknown.
-ledgr_walk_forward_score_state <- function(window, status, complete, value, has_row, metric, error) {
+# recorded scoring error and the value. A scoring fault takes precedence
+# over withholding in both windows.
+ledgr_walk_forward_score_state <- function(status, complete, value, has_row, metric, error) {
   out <- rep("unknown", length(status))
   out[!has_row] <- "missing_score"
   absent <- is.na(value)
   done <- has_row & status %in% "DONE"
   incomplete <- has_row & status %in% "INCOMPLETE"
-  withheld <- metric %in% "annualized_return" |
-    (window == "test" & metric %in% c("volatility", "sharpe_ratio"))
+  withheld <- complete %in% FALSE & metric %in% .ledgr_horizon_rates
   out[done & !absent] <- "observed"
   out[done & absent & complete %in% TRUE] <- "undefined"
   out[incomplete & !absent] <- "incomplete"
@@ -153,8 +149,8 @@ ledgr_new_candidate_comparison <- function(x) {
 #' Score states: `observed` (any recorded value, including zero), `undefined`
 #' (a complete evaluation with no defined value), `incomplete` (a value over
 #' the achieved prefix of an incomplete evaluation), `withheld` (withheld for
-#' incomplete performance: annualized return in training; annualized return,
-#' volatility and Sharpe ratio in a test window), `failed` (a failed
+#' incomplete performance in either window, covering annualized return,
+#' annualized volatility and Sharpe ratio), `failed` (a failed
 #' evaluation, or a missing value whose evaluation recorded a scoring error,
 #' whatever its status; never `withheld`), `missing_score` (an
 #' evaluation without a row at the criterion), `no_test` (no test evaluation is
