@@ -53,3 +53,77 @@ Paths below are repository-relative. `campaign_minimum.md`, `obligations.md`, an
 **Missing** — 23 of the 24 doubts have a named counterpart. The last, “Separate obligations,” is only partly covered by Q6(a). V3 rebuild and V5 allocation still need owners and commands, and V4 needs an owner and disposition of its behavior prerequisite. Also absent are acceptance of `ws3-integrated-1` and its exact A/A subset, registration of the drafted six-cell V1 protocol, and pricing and scheduling the fallback M3 window if either sampler check fails. `measurement_scope.md:79`, `campaign_minimum.md:90,128–134,215,333–342`.
 
 **Time** — Q3’s +10 minutes reconciles as 16 launches at the priced 30 seconds each plus about four minutes for installs minus two already booked. Q5’s +10 is plausible for 32 slots plus installs and remains unpriced by workload. Q6(a) is unknown. Part 1 already exceeds the H, G and J launch budgets described above, so zero added exclusive time is unsubstantiated. `campaign_minimum.md:89–92,258–259`, `dev/audit/ws3_ws9/campaign.md:48–57,78–84`.
+
+---
+
+# Re-check of revision 2 (2026-12-29, evening)
+
+Independent Codex session, read only, on
+`dev/audit/ws3_ws9/night/measurement_decisions.md` at `d1a74f8e`. Verbatim
+below.
+
+**Release lead's reading.** Revision 2 stands with corrections. Every item
+of the first check has a counterpart and the launch overages are gone. The
+corrections are: three refit repetition counts that may no longer support
+what the measurement must show (V2 forced mode, M4 for the materiality
+decision, the cold reads), which become maintainer questions; the options
+of Q3; the attempt ordinal in Q13; the eight-worker feasibility outputs;
+and a stated list of unpriced work. The maintainer has approved nothing
+here. He receives the consolidated decisions and the reconciled budgets
+after the campaign owner has applied these corrections.
+
+---
+
+STANDS WITH CORRECTIONS
+
+References are repository-relative. `R` is `dev/audit/ws3_ws9/night/measurement_decisions.md`. `M`, `X` and `O` are `campaign_minimum.md`, `measurement_matrix.md` and `obligations.md` under `dev/audit/ws3_ws9/`. `MP` is the release macro plan.
+
+First check, row by row
+
+- **210–211, H1 and instrumentation.** Restored in R:15–16,114–118. Requalification and attempt approval stay. Clarify that the separate-pass rule preserves V1’s existing matched traces. `contracts.md:4452–4482`, `protocol_draft/ws9-verified-open-1/protocol.md:36–41`.
+- **212, V2.** Fixtures and clocks restored, repetition question open. Four first/warm and three forced processes per fixture give 14. Three single forced calls cannot establish the repeated-verification comparison or the five-process descriptive baseline. Ask the maintainer to choose repeated forced batches or combined clocks within 14, or approve and price a different design. Define the warm work and how fixed setup is separated from hash work. R:17,186, X:19,196, MP:1003–1014.
+- **213–214, C.** Restored in R:18–20. Eight pairs plus two resets per build give 20, including 16 harness slots. Two resets per build can show a within-series reset effect with observed spread. A cross-build reset verdict would need paired evidence. Separate profiles, storage checkpoints and interruption controls on both sides of each commit are specified. M:85, X:122–136.
+- **215–216, sampler reference and M3.** Moving D’s same five unsampled runs is valid. Overlap adequacy is correctly open in Q8. Explicitly assign sampled evidence for the moved cell and retain phase coverage for both private commit and working set. R:21,120–126, O:57,62, MP:1059–1065.
+- **217–219, parity, G4 and G2.** Whole-result parity is restored, subject to Q9. G4 restores the fixed/per-pulse/per-diagnostic split with two profiles on each named input. G2 keeps the historical assertion and requires a field diff before approval. R:22–24, X:152–154.
+- **220, J/M4.** Four M8, two M4 and four sampler launches give 10. One process per worker setting supports first-versus-later job clocks within that process. It gives one startup and staging observation per setting. Ask under Q4 whether that can support the materiality decision and price independent confirmation if needed. R:25,90,187, M:92, MP:1165–1172.
+- **221–223, G.** Allocation is 5+5+5+2+2=19, plus five daytime count launches. The lifecycle clocks and reader trigger are restored. Two runs per status are controls with observed spread. Specify which R1 surfaces get genuinely cold processes and separately attributable peaks. A fresh handle in a used process cannot supply either. Refer any evidence shortfall to the maintainer. R:26–28,185, M:89,174–185, X:19,23,179–180.
+- **224–228, F and E/M8.** F’s private 26-fold cell and same-view reuse are restored, with its historical comparison in Q5. E’s two windows and common ten-candidate grid are restored. E parity, E memory and M8 were correctly moved to Q9–Q11. R:29–30,92–100,128–152.
+- **229–235.** H1, Schur, sampler, dispatch, obligation 18, growth and digest rows are substantively corrected as proposals. The remaining issues are in the question review below. R:58–110.
+- **236–240.** V3/V5, conditional V4, the exact A/A offer, V1 registration and fallback M3 all have counterparts. Commands and registrations remain pending. R:154–178.
+- **241.** The launch overages are gone. Adding C’s 16 existing slots to 688 gives 704. Recommended Q3 and Q5 add 80 more harness slots, giving 784 before triggers. R:184–202, M:38–39,85–93.
+
+Maintainer questions
+
+The quoted fragments in Q1–Q14 match their cited text. The prices below are planning estimates where the sources supply no measured unit cost.
+
+Block, for the recommended dispositions only
+
+- **Q5** — Keep all four cells and the connection attribution. The 64 slots and 7.2 minutes of overhead reconcile. Workload, profiles and script verification remain unpriced. Explicitly retain checks at every connection boundary. Deferral needs its own decision. R:94–100, MP:1044–1058.
+- **Q6(a)** — Reserve 66 launches, with minutes to be rehearsed. The 1.10 limit stays binding. R:104–106, M:115–121.
+- **Q7** — Refer each missing figure with its seam and price. Decide any replacement or exception individually. R:114–118.
+- **Q9** — Approve four same-input result launches. About 112 daytime minutes is an inverse-scaling estimate and needs rehearsal. Any parity exception needs its own decision. Keep the 1,000-candidate timing reinstatement trigger separate. R:130–136, M:172,283–290.
+- **Q12** — Confirm owners and qualify commands by day. Price V5 separately and keep V4’s behaviour prerequisite, including attachment and supported-version lifecycle coverage. R:156–162, MP:1015–1025.
+- **Q14** — Reserve 65 minutes for either sampler failure. Thirty launches is a proposed allocation across six cells. Confirm its coverage and fit. R:176–178, M:128–134.
+
+Individual attention
+
+- **Q1** — The change interval selects the baseline for five binding H1 limits. One interval fits 12 launches and 45 minutes, plus qualification. R:60–64.
+- **Q2** — Set confirmation and referral for all three Schur comparisons and both clocks, with identical economics. Cut 56’s 1.000 does not govern Schur. Initial 42 launches and 12 minutes fit. R:68–72, MP:1154–1164.
+- **Q3** — B preserves the strict neutrality rule and supplies a separate compatibility record for +16 launches and about +12 minutes. Require slot-bound proof of sampling. A’s +12 launches/+10 minutes checks arithmetically, but arm-based toggling produces on/off/off/on under harness ordering and changes the accepted design. R:76–82, M:128–134, `dev/bench/timing/protocol.R:110–119`.
+- **Q4** — Decide what evidence makes isolated dispatch material enough to trigger M5. Initial M4 is two launches and six minutes. Confirmation and M5 remain unpriced. R:86–90, MP:1165–1179.
+- **Q6(b)** — Replacement digests change the oracle. Require approved identity changes and unchanged economics, seeds and order as applicable. Preserve G2’s 1.000 bounds and the checker’s common useful-work string. R:24,108–110, `measurement_scope.md:24`, `dev/bench/timing/check.R:279–292`.
+- **Q8** — Define adequate overlap frequency and peak evidence before relying on samples. The rehearsal is reusable or one extra daytime launch. A working-set/job-commit gap cannot itself judge capture. R:122–126.
+- **Q10** — Decide how unexpected growth is investigated before acceptance. The booked comparisons show conditional effects. Preserve the existing failure and scaled-cost triggers. R:140–144, M:172,283–290.
+- **Q11** — Approve separate process peaks and evidence for the chunk bound. A second size adds four launches and an estimated 20 minutes. Require phase/workspace evidence separating output growth from reconstruction memory. R:148–152, X:212.
+- **Q13** — Approve B’s protocol and exact calibration subset. Register V1 with the existing gates and calibration prerequisite. The 48/128/288 slot counts stand. The V1 companion currently ties calibration and comparison to the same attempt ordinal. Resolve that before relying on separately approved later attempts. R:166–172, `protocol_draft/ws9-verified-open-1-check-pairs.R:13–19,29–44`.
+
+Q13 exercise note
+
+Accurate. The four recorded warm-clock ratios are about 0.27, 0.20, 0.14 and 0.25. The cold short book and repeated sweeps read about 1.09 and 0.96. `run_10x7200` is an eligible representative shape. Keep M:169’s reinstatement rule for uncalibrated cells and reconcile the older all-cell run sheet with the three-cell command. `protocol_draft/README.md:13–20,59–68`, `ws3-integrated-1/matrix.csv:2–9`, `protocol_draft/aa_run_sheet.md:28–36`.
+
+Still missing
+
+- State the eight-worker feasibility outputs explicitly, including free memory and margin, process counts and engine threads. Carry the confirmed sampler sequence and fallback into the night sheet. M:304–311, `night/night2.csv:3–4`.
+- Unpriced work includes growth runtime, Q5 slot workload and daytime companions, qualification and registration, rebuilds and V3/V5, instrumentation and overlap work, C audits and controls, any refit confirmation, and triggered V4, M5, Schur, memory and reinstatement work. The reader allowance is a full-G envelope. R:193–202, M:167–177,339–342.
+
+Time — Part 1 reconciles to 289–302 and 340 minutes. With recommendations, the booked nights are 289–302 and 372, or 661–674 together. Including recommended reserve work gives 668.2–681.2 plus growth and Q5 workload time, before triggers and daytime work. R:195–202, M:258–260.
