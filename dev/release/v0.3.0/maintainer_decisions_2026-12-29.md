@@ -881,3 +881,58 @@ Evidence: `forecast_2026-12-29.md`, `parity_table_check.md`,
 >
 > Max
 
+### Lint cleanup: option A approved (maintainer, 2026-12-29, 22:20)
+
+Evidence: `lint_cleanup_proposal.md` (399 blocking findings on integration
+`c9ee62fb`: 185 layout-only, 214 token-level). Asked "Do you approve option
+A for the lint cleanup cut: layout fixes and mechanical token-level fixes
+in one cut of two commits, each with its proof, to run after Cut 64, Cut 65
+and the run presentation integrate?", the maintainer answered, verbatim:
+
+> I approve option A for the lint cleanup.
+>
+> Proceed with one bounded cut comprising two separately reviewable
+> commits, the first for layout-only changes and the second for the
+> specified mechanical token-level changes. Retain the existing blocking
+> lint configuration without suppressions or exceptions.
+>
+> Sequence the cut after Cut 64, Cut 65 and WS136 integrate, as proposed.
+> Recount against the retained integration tip before implementation.
+>
+> For the second commit, restrict the equivalence checker to the explicitly
+> authorized transformations. Please account for ledgr's use of deparsed
+> function bodies and source representations in deterministic fingerprints
+> and strategy identity. Normalized expression-tree equivalence alone does
+> not establish identity equivalence.
+>
+> Preserve all existing economic assertions, expected values, fixtures,
+> identity requirements, independent reviews and qualification gates.
+> Return any unexpected identity movement or non-mechanical change to me.
+>
+> Retain the 70-minute Cut 43 gate window as a separately identified
+> contingency in the campaign budget. Once Cut 65, WS136 and lint have
+> integrated, bring me one consolidated applicability assessment covering
+> all changes since the Cut 64 gate window. Reuse valid evidence wherever
+> justified. I am not granting an advance waiver.
+>
+> The WS132 Claude fallback is appropriate. Continue as planned.
+>
+> The existing scope freeze, governance process and agent responsibilities
+> remain unchanged.
+
+**Release lead's notes.**
+- The authorized token-level transformations are exactly three: a compound
+  semicolon becomes a newline; a multi-line function body is wrapped in
+  braces; an `if`/`else` with braces on one branch gets them on both.
+- Before the second commit, an inventory of every place where ledgr
+  deparses a function body or hashes source text (strategy identity,
+  deterministic fingerprints, worker bootstrap agreement, test fixtures
+  that pin such values), and for each edited function whether it can reach
+  one. Identity values are compared before and after on the installed
+  build, not inferred from tree equivalence.
+- The cut is not registered. It is registered when its dependencies have
+  integrated and the recount is done.
+- Owed to the maintainer after Cut 65, WS136 and the lint cut integrate:
+  one applicability assessment of the Cut 64 gate record over all changes
+  since the window.
+
