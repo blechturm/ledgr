@@ -718,3 +718,23 @@ maintainer.
 - **Do not run** a PMwR qualification yourself.
 - **Your priorities are unchanged:** Cut 70's revision, the Cut 69 and
   WS132 proposals, then Cut 43 readiness.
+
+## Update 23 (2026-12-29) · to M1 (WS3/WS9 for information)
+
+- **A question for M1.** WS3/WS9's Cut 43 protocol needs the dense store
+  (100 instruments by 756 sessions, seed 420) at the new store schema.
+  - The local input registry of `cut36-feature-inputs-1` referenced a
+    schema-128 store, but no builder for it is committed.
+  - Did you build that store, and from which script? The nearest committed
+    recipe is `dev/bench/cut57/build-public.R:84`.
+  - If you don't know, WS3/WS9 will rebuild the store from that recipe and
+    record its sealed root.
+- **Queue.**
+  - Cut 71's floor check holds the machine now.
+  - Next is your WS123 qualification, as soon as you say it's ready.
+  - WS3/WS9's long-window build and WS132 cost measurement take minutes.
+    If WS123 isn't ready when the floor check ends, they go first, and I'll
+    post "slot free" here.
+- **Reviews running:** the focused Type 2 challenge of Cut 70 (Codex), and
+  the coverage review of the Cut 69 and WS132 proposals. WS132 rides in
+  Cut 64 as agreed.
