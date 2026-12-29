@@ -53,6 +53,96 @@ test_that("members sort by stable ID before held nonmembers and provider reads a
   expect_identical(fixed$decision_view(late, positions)$axis, c("z", "B", "a", "Zheld"))
 })
 
+# Cut 69 LDG-3456 (investigation A). Of the sets tied on both clocks only one
+# was cited, chosen by set name under the session collation, and the interval
+# tie-break followed the collation too. Close review round 1: two empty tied
+# lists broke provider preparation, and a wrong fact ID could pass.
+test_that("a membership state cites every declaration of its clock group that asserts it, in byte order, in both resolvers", {
+  at <- as.POSIXct("2024-01-02", tz = "UTC")
+  cutoff <- as.POSIXct("2024-02-01", tz = "UTC")
+  key <- c("AAA", "BBB", "CCC")
+  declare <- function(lists, complete, ids, known = rep(at, length(lists)), reversed = FALSE) {
+    input <- data.frame(effective_from = rep(at, length(lists)), knowledge_time = known,
+                        source = paste0("vendor_", seq_along(lists)), set_id = ids, stringsAsFactors = FALSE)
+    input$members <- I(lists)
+    if (reversed) {
+      input <- input[rev(seq_len(nrow(input))), , drop = FALSE]
+      complete <- rev(complete)
+    }
+    ledgr::ledgr_facts_membership_snapshots(input, "U", complete = complete)
+  }
+  # The reading resolver, through the public call, and the fold's prepared
+  # one, through provider preparation.
+  read <- function(family) {
+    rows <- ledgr::ledgr_facts_resolve(family, "membership", "U", cutoff, key)$rows
+    stats::setNames(rows$evidence_ids, rows$instrument_id)[key]
+  }
+  inspection <- function(family) ledgr:::ledgr_facts_inspection_data(ledgr::ledgr_facts(family))
+  prepared <- function(data) {
+    config <- list(universe = list(instrument_ids = key),
+      availability = list(active = TRUE, universe_rule = unclass(ledgr::ledgr_universe_members("U"))))
+    plan <- ledgr:::ledgr_availability_provider_prepare(data, config)
+    resolve <- attr(ledgr:::ledgr_availability_prepared_membership_from_plan(plan$membership), "resolve")
+    stats::setNames(resolve(as.numeric(cutoff))$winner, plan$key)[key]
+  }
+  expect_cited <- function(family, expected) {
+    expect_identical(read(family), expected)
+    expect_identical(prepared(inspection(family)), expected)
+  }
+  # The expected text, from the fixture: the instrument's rows in the named
+  # sets, then those sets. `sets` is written in byte order.
+  cites <- function(family, instrument, sets) {
+    rows <- family$rows[family$rows$instrument_id == instrument & family$rows$set_id %in% sets, ]
+    paste(c(paste0("fact:", sort(rows$fact_id, method = "radix")), paste0("set:", sets)), collapse = "|")
+  }
+
+  # "Q" sorts before "p" in bytes and after it in a language collation.
+  original <- Sys.getlocale("LC_COLLATE")
+  on.exit(suppressWarnings(Sys.setlocale("LC_COLLATE", original)), add = TRUE)
+  orders <- character()
+  for (locale in c("C", "en_US.UTF-8", "English_United States.utf8")) {
+    active <- suppressWarnings(Sys.setlocale("LC_COLLATE", locale))
+    if (is.na(active) || !nzchar(active)) next
+    orders <- c(orders, paste(sort(c("p", "Q")), collapse = ","))
+    for (reversed in c(FALSE, TRUE)) {
+      # A complete list "b" with a contained partial list "a": AAA is asserted
+      # by both, BBB by "b" alone, and CCC, never asserted, is omitted by "b".
+      contained <- declare(list("AAA", c("AAA", "BBB")), c(FALSE, TRUE), c("a", "b"), reversed = reversed)
+      expect_cited(contained, c(AAA = cites(contained, "AAA", c("a", "b")),
+                                BBB = cites(contained, "BBB", "b"), CCC = "set:b"))
+      # Two equal complete lists: the member and the omission cite both.
+      equal <- declare(list("AAA", "AAA"), c(TRUE, TRUE), c("p", "Q"), reversed = reversed)
+      expect_cited(equal, c(AAA = cites(equal, "AAA", c("Q", "p")), BBB = "set:Q|set:p", CCC = "set:Q|set:p"))
+      # Two empty complete lists are a valid tie and omit every instrument.
+      empty <- declare(list(character(), character()), c(TRUE, TRUE), c("p", "Q"), reversed = reversed)
+      expect_cited(empty, c(AAA = "set:Q|set:p", BBB = "set:Q|set:p", CCC = "set:Q|set:p"))
+    }
+    # A tied pair known later wins: it omits AAA, which "z" asserted before,
+    # and CCC, which no list ever asserted. Nothing cites "z" any more.
+    later <- declare(list("AAA", "BBB", "BBB"), c(TRUE, TRUE, TRUE), c("z", "p", "Q"),
+                     known = c(at, at + 86400, at + 86400))
+    expect_cited(later, c(AAA = "set:Q|set:p", BBB = cites(later, "BBB", c("Q", "p")), CCC = "set:Q|set:p"))
+    # A list known later than a tied pair wins alone.
+    alone <- declare(list("AAA", "AAA", "BBB"), c(TRUE, TRUE, TRUE), c("p", "Q", "z"),
+                     known = c(at, at, at + 86400))
+    expect_cited(alone, c(AAA = "set:z", BBB = cites(alone, "BBB", "z"), CCC = "set:z"))
+    # Interval assertions tied on both clocks: the byte-greater fact ID wins.
+    intervals <- ledgr::ledgr_facts_membership_intervals(data.frame(instrument_id = "AAA", member = TRUE,
+      effective_from = at, knowledge_time = at, source = c("one", "two")), "U")
+    greater <- sort(intervals$rows$fact_id, method = "radix")[[2L]]
+    expect_cited(intervals, c(AAA = paste0("fact:", greater), BBB = "", CCC = ""))
+    # Generated fact IDs are lowercase hex, which every collation ranks alike.
+    # Stored rows are not bound to that form, so the resolvers also read the
+    # same two rows under IDs the collations rank differently.
+    renamed <- inspection(intervals)
+    renamed$membership$fact_id <- c("p", "Q")
+    stored <- ledgr:::ledgr_membership_resolve_at(renamed, "U", cutoff, key)$rows
+    expect_identical(stats::setNames(stored$evidence_ids, stored$instrument_id)[key], c(AAA = "fact:p", BBB = "", CCC = ""))
+    expect_identical(prepared(renamed), c(AAA = "fact:p", BBB = "", CCC = ""))
+  }
+  expect_gte(length(unique(orders)), 2L)
+})
+
 test_that("status coverage is all or nothing and a future-known winner cannot shadow a current conflict", {
   status <- ledgr::ledgr_facts_trading_status(data.frame(instrument_id = "AAA", source = c("one", "two", "correction"),
     status = c("active", "halted", "active"), precedence = c(1L, 1L, 2L),

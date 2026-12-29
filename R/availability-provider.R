@@ -79,7 +79,8 @@ ledgr_membership_resolve_prepared <- function(data,
     header_order <- order(
       headers$effective_from,
       headers$knowledge_time,
-      headers$set_id
+      headers$set_id,
+      method = "radix"
     )
     headers <- headers[header_order, , drop = FALSE]
   }
@@ -104,7 +105,8 @@ ledgr_membership_resolve_prepared <- function(data,
       order(
         interval_rows$effective_from,
         interval_rows$knowledge_time,
-        interval_rows$fact_id
+        interval_rows$fact_id,
+        method = "radix"
       ),
       ,
       drop = FALSE
@@ -118,36 +120,42 @@ ledgr_membership_resolve_prepared <- function(data,
   state <- rep(FALSE, length(all_ids))
   reason <- rep("", length(all_ids))
   support <- rep(list(character()), length(all_ids))
-  set_instrument_index <- match(set_index$rows$instrument_id, all_ids)
   interval_instrument_index <- match(interval_rows$instrument_id, all_ids)
-  last_complete <- NULL
+  complete_refs <- NULL
   if (nrow(headers) > 0L) {
-    for (i in seq_len(nrow(headers))) {
-      header_ref <- paste0("set:", headers$set_id[[i]])
-      if (isTRUE(headers$complete[[i]])) {
-        if (any(known)) {
-          state[known] <- FALSE
-          reason[known] <- "omitted_from_complete_set"
-          support[known] <- rep(list(header_ref), sum(known))
-        }
-        last_complete <- list(
-          header = headers[i, , drop = FALSE],
-          reference = header_ref
-        )
-      }
-      row_index <- set_index$by_header[[i]]
-      if (length(row_index) > 0L) {
-        row_index <- row_index[!duplicated(set_index$rows$instrument_id[row_index])]
-        instrument_index <- set_instrument_index[row_index]
-        known[instrument_index] <- TRUE
-        state[instrument_index] <- TRUE
-        reason[instrument_index] <- "member_asserted"
-        support[instrument_index] <- Map(
-          c,
-          rep(header_ref, length(row_index)),
-          paste0("fact:", set_index$rows$fact_id[row_index])
-        )
-      }
+    # Declarations that share both clocks are one authority: admission refuses
+    # the ones that could disagree (ledgr_fact_validate_membership_ties()). The
+    # latest clock group that speaks for an instrument therefore decides its
+    # state, and every declaration of that group that asserts it is cited.
+    clock <- ledgr_fact_scope_group(
+      headers, c("effective_from", "knowledge_time"), already_sorted = TRUE
+    )
+    complete <- which(headers$complete %in% TRUE)
+    latest_complete <- 0L
+    if (length(complete) > 0L) {
+      latest_complete <- clock[[complete[[length(complete)]]]]
+      complete_refs <- paste0("set:", headers$set_id[complete[clock[complete] == latest_complete]])
+    }
+    row_index <- unlist(set_index$by_header, use.names = FALSE)
+    if (length(row_index) > 0L) {
+      row_header <- rep(seq_len(nrow(headers)), lengths(set_index$by_header))
+      row_instrument <- match(set_index$rows$instrument_id[row_index], all_ids)
+      # Rows are in header order: an instrument's last row is in its latest group.
+      last <- !duplicated(row_instrument, fromLast = TRUE)
+      latest <- integer(length(all_ids))
+      latest[row_instrument[last]] <- clock[row_header[last]]
+      known <- latest > 0L
+      state <- known & latest >= latest_complete
+      reason[known] <- "omitted_from_complete_set"
+      reason[state] <- "member_asserted"
+      support[known & !state] <- list(complete_refs)
+      cited <- which(state[row_instrument] & clock[row_header] == latest[row_instrument])
+      evidence <- ledgr_membership_citations(
+        row_instrument[cited],
+        headers$set_id[row_header[cited]],
+        set_index$rows$fact_id[row_index[cited]]
+      )
+      support[state] <- unname(split(evidence$id, evidence$cell))
     }
   }
   if (nrow(interval_rows) > 0L) {
@@ -182,12 +190,12 @@ ledgr_membership_resolve_prepared <- function(data,
         evidence_ids = support[[instrument_index]] %||% character()
       ))
     }
-    if (!is.null(last_complete)) {
+    if (!is.null(complete_refs)) {
       return(list(
         instrument_id = id,
         member = FALSE,
         reason = "omitted_from_complete_set",
-        evidence_ids = last_complete$reference
+        evidence_ids = complete_refs
       ))
     }
     list(
@@ -229,6 +237,20 @@ ledgr_membership_resolve_at <- function(data,
     instruments = instruments,
     knowledge_cutoff = knowledge_cutoff
   )
+}
+
+# The citations of each cell, where a cell is the declarations of one clock
+# group that assert one instrument: every `fact:` and `set:` reference,
+# unique and in byte order. One element per citation, sorted by cell.
+ledgr_membership_citations <- function(cell, set_id, fact_id) {
+  if (length(cell) == 0L) return(list(cell = integer(), id = character()))
+  cell <- c(cell, cell)
+  id <- c(paste0("fact:", fact_id), paste0("set:", set_id))
+  by <- order(cell, id, method = "radix")
+  cell <- cell[by]
+  id <- id[by]
+  repeated <- c(FALSE, cell[-1L] == cell[-length(cell)] & id[-1L] == id[-length(id)])
+  list(cell = cell[!repeated], id = id[!repeated])
 }
 
 ledgr_membership_index_set_rows <- function(rows, universe_id, set_ids) {

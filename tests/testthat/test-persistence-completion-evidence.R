@@ -194,6 +194,37 @@ test_that("returning terminal or committed runs skips the preparation version ch
   expect_identical(status("fresh"), "FAILED")
 })
 
+test_that("a stopped intraday rotation reopens on the sealed bar axis without repairing a damaged prefix", {
+  # The second decision attempts a fully funded rotation. It stops in P3
+  # on the opening-cash reconciliation, after the second valuation.
+  bars <- constant_bars(list(A = rep(50.01, 3), B = rep(150.01, 3)))
+  times <- as.POSIXct("2020-01-02 10:00:00", tz = "UTC") + c(0, 900, 2700)
+  bars$ts_utc <- rep(times, 2)
+  snapshot <- ledgr::ledgr_snapshot_from_df(bars)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    if (ctx$ts_utc == "2020-01-02T10:00:00Z") ctx$hold() else c(A = 0, B = 1000000)
+  }, opening = ledgr::ledgr_opening(99999949.99, positions = c(A = 1000001), cost_basis = c(A = 50.01)),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "rotate")
+  on.exit(close(bt), add = TRUE)
+  completion <- summary(bt, what = "completion")
+  expect_identical(completion$stop_reason, "affordability_reconciliation_failed")
+  expect_identical(completion$achieved_end_utc, times[2])
+  expect_identical(ledgr::ledgr_results(bt, "equity")$ts_utc, times[1:2])
+  opened <- ledgr::ledgr_run_open(snapshot, "rotate")
+  on.exit(close(opened), add = TRUE)
+  expect_identical(summary(opened, what = "completion"), completion)
+  for (what in c("equity", "ledger", "diagnostics")) {
+    expect_identical(ledgr::ledgr_results(opened, what), ledgr::ledgr_results(bt, what))
+  }
+  con <- ledgr:::get_connection(snapshot)
+  DBI::dbExecute(con, "UPDATE equity_curve SET ts_utc = ts_utc + INTERVAL 1 SECOND WHERE ts_utc = ?", params = list(times[1]))
+  before <- DBI::dbReadTable(con, "equity_curve")
+  expect_error(ledgr::ledgr_run_open(snapshot, "rotate"), class = "ledgr_run_terminal_evidence_invalid")
+  expect_identical(DBI::dbReadTable(con, "equity_curve"), before)
+})
+
 test_that("a stop on the first pulse persists typed empty equity without an invented valuation", {
   snapshot <- availability_snapshot(list(AAA = c(NA, NA, 10, 10), CLOCK = rep(1, 4)),
     venue_id = "V", knowledge_time = NULL)

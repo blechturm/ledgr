@@ -293,6 +293,10 @@ in stage D. Cut 54 closed [PARAM-1](#param-1).
 [Revision 57](#revision-57) records the inspection handoffs at those cuts.
 [Revision 58](#revision-58) (2026-12-22) applies inspection D3 after Cut 54.
 
+[Revision 68](#revision-68) (2026-12-29) records the decided release
+measurement campaign and amends the Sharadar grid cells and the
+shared-memory comparison for v0.3.0.
+
 Inputs: the roadmap and the [inventory reconciliation](https://github.com/blechturm/ledgr/blob/ea580bc6b1d345f7aae9e6836b4f12fe94e18afe/inst/design/ledgr_v0_2_3_spec_packet/inventory_reconciliation.md).
 
 **Release goal.** A researcher can build a causal strategy with reusable
@@ -587,6 +591,7 @@ Cut 27. Use matched builds for ratios. Preserve the earlier records.
   and repeated reads. Separate sweep work from durable publication.
 - Keep the 2026-10-31 parameter-grid commitment. On one prepared experiment
   run 10, 100 and 1,000 candidates with 1, 2 and 4 workers where admissible.
+  [Revision 68](#revision-68-grids) amends the Sharadar cells for v0.3.0.
   Record dispatch, computation, collection and retained output separately.
   Preserve strategy-first execution. Repeated one-candidate sessions answer
   a different question from a grid.
@@ -1211,6 +1216,9 @@ belong here.
   materialisation during lookup, interruption cleanup and exact results.
   Stop at the existing feasibility comparison and worker guidance.
   No dependency, support or default change is authorised.
+  [Revision 68](#revision-68-shared-memory) moves the comparison to the
+  sweep-architecture RFC for v0.3.0 and keeps the staged-copy measurement
+  and its referral.
 - **Inspection (same decision).** WS9a investigates repeated preparation
   of availability data and selective retrieval. WS9b measures cold and
   repeated reads. Full diagnostics took 0.588 s for 204,405 rows, one
@@ -3950,6 +3958,67 @@ dependency, fitted-policy artifact support, interactive simulation sessions,
 or an additional execution mode. These remain outside this release.
 
 ## 6. Maintainer decisions recorded in this revision
+
+<a id="revision-68"></a>
+
+### Revision 68, 2026-12-29
+
+The maintainer decided the shape of the release measurement campaign and
+amended two measurement obligations for v0.3.0. Sources: his
+[instruction](https://github.com/blechturm/ledgr/blob/plan/release-v0.3.0/dev/release/v0.3.0/maintainer_instruction_minimum_campaign.md),
+the [priced campaign](https://github.com/blechturm/ledgr/blob/bf20f734/dev/audit/ws3_ws9/campaign_minimum.md),
+its [independent check](https://github.com/blechturm/ledgr/blob/plan/release-v0.3.0/dev/release/v0.3.0/campaign_minimum_check.md)
+and the [decision record](https://github.com/blechturm/ledgr/blob/plan/release-v0.3.0/dev/release/v0.3.0/maintainer_decisions_2026-12-29.md).
+No binding gate, parity requirement or measurement-integrity rule changes.
+
+<a id="revision-68-grids"></a>
+**Parameter grids** ([WS3](#ws3-integrated-ledgr-performance-and-parity-x4)).
+
+For v0.3.0 the synthetic grid keeps all nine cells: 10, 100 and 1,000
+candidates on 1, 2 and 4 workers. The point-in-time Sharadar grid is
+measured at 10 and 100 candidates on 1, 2 and 4 workers, and at 1,000
+candidates on four workers only, once, on five years of the
+representative workload. The 100-candidate Sharadar cells are single
+observations and are labelled so.
+
+The 1,000-candidate Sharadar cells on one and two workers return if the
+four-worker run fails, or if its cost per candidate exceeds the
+100-candidate four-worker figure, scaled to the five-year window, by more
+than 20%. The comparison states both historical windows and accounts for
+their difference with a scale measured on the 10-candidate cell. Unexpected
+memory growth or a worker failure in that run is investigated before the
+record is accepted. No quantitative real-data speedup at 1,000 candidates
+is claimed without a measured one-worker reference.
+
+The matched v0.2.2 grid cell is the matched comparison's 100-candidate
+sweep on the 12 x 90 geometry. The release's cost at 100 x 756 is reported
+separately and is not presented as a version comparison.
+
+<a id="revision-68-shared-memory"></a>
+**Staged copy and shared memory** ([WS9](#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc)).
+
+For v0.3.0 the shared-memory feasibility comparison (staging against
+shared immutable inputs at 2, 4 and, where feasible, 8 workers) is not
+measured. It moves, with its research questions, to the sweep-architecture
+RFC, which owns any decision on worker transport.
+
+Unchanged in v0.3.0: the H1 record and its five limits at 1.10; the
+staged-copy measurement and its referral line at 10% of job commit; parent
+and concurrent worker memory evidence at 1, 2 and 4 workers on the
+synthetic and the real grid; worker parity; RNG equivalence; the supported
+worker envelope and its guidance. Eight-worker feasibility is recorded from
+the two- and four-worker runs: free memory and margin, process and engine
+thread counts. An eight-worker measurement runs only on a separate
+maintainer decision. No dependency, default, backend or support change
+follows from this amendment.
+
+**Also decided.** The one-worker phase profile and the short-book
+attribution, counts and clocked split, stay in full. Verified opening uses
+a six-cell successor protocol for the retained build that keeps every gate
+and named case, in a calibration window and a comparison window. The
+memory sampler runs beside timed processes only after a neutrality check.
+The campaign runs unattended overnight, on the maintainer's go-ahead per
+night, after the integrated Cut 64 candidate exists.
 
 <a id="revision-67"></a>
 
