@@ -334,3 +334,29 @@ Next steps, in order:
   correct.
 - **Cut 66 is ready for close acceptance.** WS124 close is requested.
   C3 and membership Stage 9 are complete.
+
+### Render classification (matched baseline, 2026-12-29)
+
+The same 14 files differ at the same first lines on the integration base
+`53b96529` and on Cut 66. Committed and rendered lines are taken from the
+check log.
+
+| Class | Files | What differs | Classification |
+| --- | --- | --- | --- |
+| Line wrapping | corporate-action-cash, custom-indicators, indicators, point-in-time-inputs, research-to-production, walk-forward | Prose re-wrapped | Toolchain: the bundled Quarto/Pandoc wraps differently |
+| Typography | ttr-indicators | Straight versus curly apostrophe | Toolchain |
+| Environment message | missing-data-and-sessions | "package 'qlcal' was built under R version 4.6.2" | Local library noise |
+| Printed snapshot hash | causal-history, metric-contexts-and-conventions | Snapshot hash value | **Substantive, explained:** native snapshot rule 6 (Cut 57, `e8287b3b`, 2026-12-26) postdates those renders' hash lines |
+| Printed cost-model hash | risk-and-cost, survivorship-bias | Cost-model hash value | **Substantive, explained:** typed experiment identity (WS103, `2b5a36fd`, 2026-12-26); `risk-and-cost` was last rendered 2026-11-01 |
+| New printed line | experiment-store, reproducibility | "Inspect feature preparation with ledgr_run_preparation(…)" | **Substantive, explained:** the recorded-preparation hint added by LDG-3432 (`1cfc24c7`, 2026-12-27) |
+
+Cut 58 deliberately restored unrelated render hunks to keep its diff narrow
+(`848fc333`, WS114 re-review F6), so these renders stayed stale. None of the
+differences is caused by Cut 66, and none shows an unexplained identity or
+economic change. The check reports only the first difference per file, so
+the full content is verified at re-render.
+
+**Routing:** WS12/WS13 re-render all public articles once on the frozen
+product, with a pinned Quarto and Pandoc version recorded. Each printed
+identity must equal the frozen build's own output. No unrelated render is
+regenerated now. The render gate stays blocking.
