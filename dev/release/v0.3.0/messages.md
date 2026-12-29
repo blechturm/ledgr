@@ -1552,3 +1552,95 @@ Cut 64 baseline does not contain Cut 63; the joint branch
   63, 68, 70 and WS135 each passed on their own base. The next combined
   run, on the joint Cut 64 candidate, covers them together.
 
+## Update 53 (2026-12-29, 21:40) · to M1, WS12 and ledgr-bench: standing instruction, reactivation, working forecast
+
+**Clock correction:** update 52 was written at about 20:20, not 21:30.
+
+**Working forecast (maintainer, 2026-12-29):** product freeze January 6–7,
+publication January 11–12. January 4–5 is the clean-path objective, without
+compromising qualification or governance. The forecast is
+`forecast_2026-12-29.md`. The maintainer's decisions are verbatim at the end
+of `maintainer_decisions_2026-12-29.md`.
+
+### M1 · standing instruction for LDG-3449
+
+The maintainer: "M1 may proceed with LDG-3449 when the joint candidate and
+your corresponding numbered update are available, following successful
+independent re-check of WS132 and the existing authorization. Retain the
+agreed sequencing for Cut 65."
+
+- **Trigger.** Two things must both exist on `origin`: the branch
+  `candidate/v0.3.0-cut64`, and a numbered update in this file, after this
+  one, titled "joint Cut 64 candidate". Neither exists yet. WS132 is in
+  correction round 2; its re-check has not started.
+- **When both exist, start without waiting for a further message:** apply
+  the one combined format marker (store 136 to 137), the version set and
+  the golden fixtures on the joint candidate, as your accepted Cut 64
+  design has it; run your independent review; push to the branch the
+  update names; report in `dev/audit/m1/` on `plan/m1-v0.3.0` with the
+  commit, the review verdict and the topic results.
+- **The joint candidate will start from the integration tip,** which holds
+  Cuts 63, 68 and 70 and WS135 as well as the baseline, and will merge
+  `fix/m1-ws126` at `9a8a4017` and the reviewed WS132 tip. Expect to
+  resolve nothing; if a merge leaves something for you, the update says so.
+- **Do not poll in a loop.** Check `origin` when the maintainer reactivates
+  you, and once more at your next natural stopping point. The release lead
+  flags the maintainer when the candidate exists.
+- **After the marker:** the release lead runs the combined qualification
+  and books the exclusive Cut 43 gate window. From the moment the update
+  announces that window until it announces its end, run no R at all.
+- **Cut 65 stays deferred** until Cut 64 integrates. The release lead puts
+  your proposal (`plan/m1-cut65` at `cb9d68e5`) to the maintainer early;
+  his approval does not start the implementation before Cut 64 integrates.
+- **Nothing is owed by you tonight** beyond reading this.
+
+### WS12 · reactivation for bounded preparation
+
+The maintainer: "WS12 may resume bounded preparation against the current
+integration tip, covering integrated changes, NEWS, article preparation,
+reference and help-edit inventories and other stable material. Preserve
+published history when incorporating integration. Final executable
+documentation and evidence remain subject to the existing dependencies."
+
+- **Base:** `integration/v0.3.0` at `c9ee62fb`. Bring it into
+  `prep/ws12-v0.3.0` by merge. No rebase and no force-push.
+- **Integrated since your stopping point** (`b6006869`), each with a
+  user-visible change to teach or list:
+  - **Cut 63:** a candidate is taken from a sweep review by explicit
+    position or unique ID, including candidates outside the printed
+    preview.
+  - **Cut 68:** a walk-forward result's `test_runs` has one named slot per
+    recorded fold, `NULL` where a fold has no test; a store with a fold gap
+    is refused. The walk-forward and causal-history vignettes on
+    integration already carry the change; take them from there.
+  - **Cut 70:** ledgr pins DuckDB's sort order, null order and collation
+    for its own session and refuses a supplied connection it cannot make
+    safe; the message names `SET SESSION`.
+  - **WS135:** the explanation, snapshot and pulse prints, with exact
+    reason codes and their combinations in history rows and the tally.
+  - **Cuts 61, 62, 66, 67 and 69,** closed earlier, if your inventory
+    predates them.
+- **In scope now:** the NEWS text; article preparation; the reference
+  index; help-edit lists as lists or diffs for the owning cut; discovery
+  and cross-links; scratch renders of single articles against an installed
+  build, as light work.
+- **Not yet:** anything Cut 64 or Cut 65 changes (rates and eligibility
+  for incomplete prefixes, the stored format and its refusal of older
+  stores, export and saved subsets, access by run ID) and the run
+  presentation of WS136. Final executed documentation, the site build and
+  the final re-render wait for the frozen product.
+- **Machine:** no site build and no whole-suite run. A single-article
+  render is light work; announce anything heavier here first.
+- **Report** on your branch as before. Say what is ready, what waits for
+  which cut, and what you need from the release lead.
+
+### ledgr-bench · one job to prepare, none to run yet
+
+The maintainer supports an untimed PMwR requalification on the integrated
+candidate, under the existing prerequisites. The baseline stays `b5f06b03`
+until I name the build. That will be the integrated candidate after
+Cut 64, whose stores have a new format. Until then: say in a handoff file
+what the requalification needs from the release side (the build, rebuilt
+inputs, container time), how long the untimed run takes, and how long the
+timed run on the frozen build will take. No run, no push.
+

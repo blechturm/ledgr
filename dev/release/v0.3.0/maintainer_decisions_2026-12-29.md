@@ -787,3 +787,97 @@ Verbatim:
 > All governance, qualification requirements and agent responsibilities
 > remain unchanged.
 
+### Working forecast accepted; scheduling improvements; capacity; parity and calibration direction (maintainer, 2026-12-29, about 22:30)
+
+Evidence: `forecast_2026-12-29.md`, `parity_table_check.md`,
+`protocol_review_ws3_integrated_1.md`. Verbatim:
+
+> I accept January 6–7 as the working freeze forecast and January 11–12 as
+> the working publication forecast. Retain January 4–5 as the achievable
+> clean-path objective, without compromising qualification or governance.
+>
+> Please proceed with the proposed scheduling improvements under the
+> existing rules.
+>
+> **1. M1 and WS12**
+>
+> Post both the standing instruction for M1 and the reactivation note for
+> WS12. I will nudge both sessions tonight.
+>
+> M1 may proceed with LDG-3449 when the joint candidate and your
+> corresponding numbered update are available, following successful
+> independent re-check of WS132 and the existing authorization. Retain the
+> agreed sequencing for Cut 65.
+>
+> WS12 may resume bounded preparation against the current integration tip,
+> covering integrated changes, NEWS, article preparation, reference and
+> help-edit inventories and other stable material. Preserve published
+> history when incorporating integration. Final executable documentation
+> and evidence remain subject to the existing dependencies.
+>
+> Continue explicitly flagging any manual reactivation required from me.
+> Avoid continuous model-driven polling.
+>
+> **2. Capacity correction**
+>
+> M1 is already running on Codex Astra, as are WS12 and ledgr-bench. Only
+> the coordinator and WS3/WS9 are currently running on Claude.
+>
+> The Claude holiday multiplier ends January 3. The weekly allowance resets
+> January 3 at 14:00. Codex resets January 5 at 00:23. I have one remaining
+> Fable reset and will notify you when I use it.
+>
+> Retain the existing consumption guidance and responsibility allocation.
+>
+> **3. Scheduling improvements**
+>
+> I support the proposed second WS3/WS9 worktree, advance preparation of
+> the lint and certification material, combined qualification of Cut 65
+> and WS136 where applicable, advance submission of maintainer decisions,
+> and untimed integrated-candidate bench qualification under the existing
+> prerequisites.
+>
+> Please bring the Cut 65 proposal, lint proposal and calibration-noise
+> recommendation as soon as each is decision-ready. Approval of a proposal
+> does not supersede its implementation dependencies.
+>
+> **4. Campaign accounting**
+>
+> Please reconcile the Cut 43 gate window in the revised forecast and
+> campaign budget. It currently appears both in the Cut 64 qualification
+> sequence and in the original night-one allowance.
+>
+> Reuse the qualification record wherever the existing applicability and
+> invalidation rules permit. If a repeat is required, identify the
+> specific reason and price it separately. Preserve all eight gates.
+>
+> **5. Parity**
+>
+> I accept the independent review's findings and the proposed corrective
+> work. The exact replay is useful conditional arithmetic evidence.
+>
+> Please distinguish independently compared economic events, arithmetic
+> conditional on those events, identity reconciliation, structural
+> differences and outstanding coverage explicitly in the revised table.
+>
+> Prefer direct comparison of recorded historical and current values
+> wherever available. Avoid developing another independent implementation
+> of the economic engine where simpler evidence discharges the obligation.
+>
+> No parity relaxation or acceptance of outstanding gaps is granted. Treat
+> parity as near-critical until the revised evidence passes independent
+> review and the remaining questions are ready for my disposition.
+>
+> **6. Calibration**
+>
+> Bring the proposed calibration-noise margin with its empirical or
+> methodological basis before registration and measurement. Keep
+> calibration validity distinct from the economic interpretation of
+> performance differences.
+>
+> All existing governance, independent reviews, qualification gates, scope
+> freeze, agent responsibilities and timing-authority requirements remain
+> unchanged.
+>
+> Max
+
