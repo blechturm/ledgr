@@ -1,0 +1,322 @@
+---
+title: "Reading a Run"
+format:
+  html:
+    toc: false
+    theme: cosmo
+    code-copy: true
+execute:
+  echo: true
+vignette: >
+  %\VignetteIndexEntry{Reading a Run}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+The account is worth more than $17,000. Why can't it buy ten shares at
+about $111 each?
+
+Work back from a cash warning to the decision that produced it. Then
+check the account balance against the record of what actually traded.
+
+## Recreate the run
+
+With **ledgr** and **dplyr** installed, run this in a fresh session.
+The strategy targets ten shares when an instrument closes above its
+20-day moving average and zero otherwise. It waits for all ten averages
+to be ready. The prices are synthetic and trading costs are zero.
+
+```{r}
+#| label: run-trend
+#| message: false
+
+library(ledgr)
+library(dplyr)
+
+snapshot <- ledgr_snapshot_from_df(ledgr_demo_bars, snapshot_id = "prices")
+
+above_trend <- function(ctx, params) {
+  trend <- ctx$sma_20
+  targets <- ctx$flat()
+  if (!ledgr_passed_warmup(trend)) return(targets)
+
+  above <- ctx$close > trend
+  targets[above] <- params$qty
+  targets
+}
+
+study <- ledgr_experiment(
+  snapshot, above_trend,
+  features = list(ledgr_ind_sma(20)),
+  opening = ledgr_opening(cash = 10000),
+  cost_model = ledgr_cost_zero()
+)
+bt <- ledgr_run(study, params = list(qty = 10), run_id = "first_run")
+```
+
+## Did the run stop early?
+
+Start as you would at the console. Look for the status, the dates
+and the cash warning near the top of each display.
+
+```{r}
+#| label: inspect-run
+
+bt
+summary(bt)
+```
+
+The run is `DONE` and the achieved window matches the requested one.
+The 16 cash refusals count unsuccessful purchases within that window.
+For a separate check, read the warning about economic events. With no
+distributions supplied and the price basis undeclared, you can't tell
+how distributions affect the return.
+
+To keep the report, assign it. Assignment is silent. Inside a function or
+loop, print it explicitly. Reprinting reads nothing from the store.
+This gives the same report as above.
+
+```{r}
+#| label: keep-overview
+#| output: false
+
+overview <- summary(bt)
+print(overview)
+```
+
+If all you need is the completion evidence, ask for it directly.
+This reads just that part of the report. If you've already saved the
+overview, you can also use `overview$completion`.
+
+```{r}
+#| label: check-window
+
+completion <- summary(bt, what = "completion")
+completion
+```
+
+For an `INCOMPLETE` run, check the stop reason and last fully valued
+time. A return on the part you observed can't stand in for a result
+over the whole requested window.
+
+## Which purchase failed?
+
+The console points to the first refusal, for `DEMO_08`. Suppose you're
+investigating `DEMO_01` instead. Find its refusals in the execution
+records. A list of fills alone would leave them out.
+
+```{r}
+#| label: find-refusals
+
+trace_rows <- ledgr_results(bt, "diagnostics") |> as_tibble()
+refusals <- trace_rows |>
+  filter(stage == "execution", reason_code == "insufficient_cash")
+
+refusals |>
+  filter(instrument_id == "DEMO_01") |>
+  select(decision_ts_utc, execution_ts_utc, outcome, reason_code)
+```
+
+Take the attempt on 15 December 2021. What did the strategy ask for?
+Look up the **decision** on 14 December, when the closing price was
+known and the following open was still in the future.
+
+```{r}
+#| label: trace-request
+
+miss <- ledgr_run_explain(bt, "DEMO_01", ledgr_utc("2021-12-14"))
+miss
+miss |>
+  as_tibble() |>
+  select(quantity, target_before_risk, target_after_risk, resulting_position)
+```
+
+Here `quantity` is the starting holding, zero shares. The strategy
+requested ten. The target was still ten after risk checks. The attempt
+ended in `no_fill` and the holding stayed at zero.
+
+This strategy supplies share counts directly. There was no weight to
+convert or fractional share to round down. With a sizing rule, check
+`summary(bt, what = "sizing")` for the effect of rounding before you
+look for a cash shortage. Here the sizing report has no such instructions
+to measure.
+
+## How much cash was available?
+
+Look at **all** attempts from that decision. A sale in another instrument
+could have funded the purchase. Match each attempt to the portfolio's
+cash record using the run ID and decision time. Both attempts share one
+cash balance. Adding the two balances would count the same money twice.
+
+```{r}
+#| label: price-and-cash
+
+cash <- ledgr_results(bt, "reconciliation") |> as_tibble()
+attempts <- trace_rows |>
+  filter(stage == "execution", decision_ts_utc == miss$ts_utc) |>
+  left_join(cash, by = c("run_id", "decision_ts_utc" = "ts_utc"))
+
+attempts |>
+  transmute(
+    instrument_id, outcome,
+    shares_needed = target_after_risk - position_before,
+    cost = round(shares_needed * price, 2),
+    available = round(cash_before, 2),
+    remaining = round(recorded_final_cash, 2)
+  ) |>
+  as.data.frame()
+```
+
+Both attempts were purchases. Neither filled. At the next open,
+ten shares of `DEMO_01` would have cost $1,106.86 with zero fees.
+The account had $754.56 in cash and kept it all. The price on a
+refused attempt is the price used to assess the purchase. There was
+no payment.
+
+Notice the second refusal for `DEMO_01`. The strategy asked again at
+the 15 December close. The earlier request had already expired.
+
+The cash record also compares intended and actual holdings at the
+**decision marks**, the prices used to value them when the strategy
+decided. Read it once per decision.
+
+```{r}
+#| label: exposure-gap
+
+cash |>
+  filter(run_id == miss$run_id, ts_utc == miss$ts_utc) |>
+  select(intended_gross_exposure, post_risk_gross_exposure,
+         actual_gross_exposure, exposure_basis)
+```
+
+The intended exposure was about $19,299. Actual exposure was about
+$16,979. The difference values the missing holdings at those marks.
+It isn't a cash loss. If you also need the reconciliation marker in
+the trace, match it on `run_id` and `diagnostic_seq`. That sequence
+identifies the marker itself. Each attempt has its own sequence.
+
+## What if you only know the fill date?
+
+Try the successful purchase of `DEMO_02` on 29 January 2018. Omit
+the decision date to get the instrument's history. Then search the
+attempt times.
+
+```{r}
+#| label: reverse-lookup
+
+history <- ledgr_run_explain(bt, "DEMO_02")
+at <- history$execution_ts_utc
+when <- ledgr_utc("2018-01-29")
+history[!is.na(at) & at == when, ]
+history[is.na(at), ] |> head(1)
+```
+
+The purchase goes back to 26 January. The `!is.na(at)` guard keeps
+unknown times out of the match. An unchanged holding can have
+`no_action` and `no_target_change`. A changed target on the last bar
+can also lack an attempt time because there's no next open. Read the
+outcome and reason before interpreting a missing time. If there's no
+decision row at all, you have no recorded request to explain.
+
+## What changed in the account?
+
+Check the fill for the trade terms and the ledger for the posted
+effects. Here there's one purchase for this instrument at this open.
+
+```{r}
+#| label: posted-effects
+
+fills <- ledgr_results(bt, "fills") |> as_tibble()
+ledger <- ledgr_results(bt, "ledger") |> as_tibble()
+
+fills |>
+  filter(instrument_id == "DEMO_02", ts_utc == when) |>
+  select(side, qty, price, fee, action) |>
+  as.data.frame()
+ledger |>
+  filter(instrument_id == "DEMO_02", ts_utc == when) |>
+  select(event_type, cash_delta, position_delta) |>
+  as.data.frame()
+```
+
+Ten shares came in and about $655.25 went out. This opening fill adds
+nothing to the closed trade count. A run with open positions can have
+zero closed trades and still gain or lose value. With no closed trades,
+win rate and average trade are undefined.
+
+Now return to December. How much of the account was already invested?
+
+```{r}
+#| label: equity-split
+
+curve <- ledgr_results(bt, "equity") |> as_tibble()
+curve |>
+  filter(ts_utc %in% c(miss$ts_utc, miss$execution_ts_utc)) |>
+  select(ts_utc, cash, positions_value, equity) |>
+  as.data.frame()
+```
+
+Equity includes cash and the value of positions. On 14 December,
+nearly all of it was invested. By the next close equity had fallen
+even though cash hadn't changed. The holdings had changed in value.
+
+## Can you reproduce the headline figures?
+
+Use the first and last **equity rows** for total return. Compare each
+row with the highest equity so far for drawdown. Use closed trades for
+trade statistics.
+
+```{r}
+#| label: check-figures
+
+trades <- ledgr_results(bt, "trades")
+value <- curve$equity
+check <- tibble(
+  total_return = last(value) / first(value) - 1,
+  max_drawdown = min(value / cummax(value) - 1),
+  n_trades = nrow(trades)
+)
+check
+nrow(fills)
+overview$metrics[names(check)]
+ledgr_metric_context(bt)
+```
+
+You should find about 87.65% total return, a worst drawdown of
+7.08% and 728 closed trades from 1,463 fills. For the individual
+returns, use `ledgr_results(bt, "returns")`. The first return is
+missing because there is no preceding equity row.
+
+The metric context here uses 252 periods per year and a zero risk-free
+rate. The annualized return compounds growth at that frequency.
+Volatility measures the spread of adjacent returns and the Sharpe ratio
+relates average excess return to its variability. Changing the assumed
+frequency changes annualized figures while leaving total return alone.
+These are descriptions of this artificial price history. They give no
+evidence of an advantage in future trading.
+
+For a surprisingly smooth curve, try `summary(bt, what = "valuation")`
+to check for stale or frozen prices. For a missing distribution, use
+`summary(bt, what = "actions")` to check the supplied events and policy.
+Each focused call reads its own evidence, so it can work even if
+another part of the overview is unavailable.
+
+For a named list of metric values, use `ledgr_compute_metrics(bt)`.
+Read it alongside completion and check `overview$withheld` and
+`overview$withheld_reason` before using a number in a comparison.
+See `?summary.ledgr_backtest` for the formulas, including win rate,
+average trade and time in market.
+
+```{r}
+#| label: close-run
+
+close(bt)
+ledgr_snapshot_close(snapshot)
+```
+
+## Where Next
+
+[Experiment Store](experiment-store.html) shows how to follow the same
+two purchases from a file someone sends you. For the effect of a different
+calendar or risk-free rate, see [Metric Contexts and Conventions](https://blechturm.github.io/ledgr/articles/metric-contexts-and-conventions.html)
+on the website.

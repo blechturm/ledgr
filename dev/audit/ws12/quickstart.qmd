@@ -1,0 +1,130 @@
+---
+title: "Quickstart"
+format:
+  html:
+    toc: false
+    theme: cosmo
+    code-copy: true
+execute:
+  echo: true
+vignette: >
+  %\VignetteIndexEntry{Quickstart}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+The price closed above its moving average, yet you still hold no shares
+after the next open. Did your rule ask for a purchase? Could you afford it?
+
+Use **ledgr** to run a backtest and **dplyr** to look up a fill.
+With both packages installed, start in a fresh R session.
+
+## Seal the example data
+
+The package includes daily prices for ten fictional instruments.
+Sealing them in a snapshot gives the run a fixed set of inputs you can
+check later.
+
+```{r}
+#| label: seal-prices
+#| message: false
+
+library(ledgr)
+library(dplyr)
+
+snapshot <- ledgr_snapshot_from_df(ledgr_demo_bars, snapshot_id = "prices")
+```
+
+## Decide how much to hold
+
+Aim to hold ten shares of each instrument whose closing price exceeds
+its average close over the last 20 trading days. At each close, `ctx`
+gives you the current prices and averages. Start with a named vector
+of zeros, one per instrument. Keep those zeros until all the averages
+are available.
+
+```{r}
+#| label: above-trend
+
+above_trend <- function(ctx, params) {
+  trend <- ctx$sma_20
+  targets <- ctx$flat()
+  if (!ledgr_passed_warmup(trend)) return(targets)
+
+  above <- ctx$close > trend
+  targets[above] <- params$qty
+  targets
+}
+```
+
+The numbers are **desired holdings**. If you already own ten shares,
+another target of ten asks for no change. A zero asks to sell any shares
+you hold.
+
+## Run with a cash limit
+
+Start with $10,000 and set trading costs to zero. The rule sees prices
+through today's close. ledgr uses the next bar's open to try to reach
+the targets. The feature below supplies the average as `ctx$sma_20`.
+
+```{r}
+#| label: first-run
+
+study <- ledgr_experiment(
+  snapshot, above_trend,
+  features = list(ledgr_ind_sma(20)),
+  opening = ledgr_opening(cash = 10000),
+  cost_model = ledgr_cost_zero()
+)
+bt <- ledgr_run(study, params = list(qty = 10), run_id = "first_run")
+bt
+```
+
+Look for `DONE` and **16 cash refusals**. The run reached the end of the
+requested period. Some purchases still cost more than the cash available.
+The return describes these synthetic prices with no trading costs.
+It tells you little about how the rule would perform on real investments.
+
+The prices come without a record of distributions or a declaration of
+how prices were adjusted. See [Cash Distributions](https://blechturm.github.io/ledgr/articles/corporate-action-cash.html)
+on the website before interpreting returns on real data.
+
+## Follow two decisions
+
+Ask about the day the strategy decided. For the successful purchase,
+use the attempt time in the answer to find the price in the fills table.
+
+```{r}
+#| label: follow-decisions
+
+buy <- ledgr_run_explain(bt, "DEMO_02", ledgr_utc("2018-01-26"))
+miss <- ledgr_run_explain(bt, "DEMO_01", ledgr_utc("2021-12-14"))
+buy
+miss
+
+fills <- ledgr_results(bt, "fills")
+fills |>
+  filter(instrument_id == buy$instrument_id, ts_utc == buy$execution_ts_utc) |>
+  select(side, qty, price) |>
+  as.data.frame()
+
+close(bt)
+ledgr_snapshot_close(snapshot)
+```
+
+- On **26 January 2018**, the target for `DEMO_02` was ten shares.
+  The next bar was 29 January. The purchase filled all ten at about
+  $65.53 each, bringing the holding to ten.
+- On **14 December 2021**, the target for `DEMO_01` was also ten.
+  At the 15 December open the purchase failed. The record says
+  `no_fill` and gives the reason `insufficient_cash`. Zero shares
+  changed hands and the holding stayed at zero.
+
+The unfilled request expires. The strategy states a fresh target at
+the next decision. The last two calls close the run and its temporary
+snapshot after inspection.
+
+## Where Next
+
+Check how much cash was missing in [Reading a Run](metrics-and-accounting.html).
+To change the rule yourself, start with [Strategy Basics](strategy-development.html).

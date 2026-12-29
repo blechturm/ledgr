@@ -1,0 +1,306 @@
+---
+title: "Experiment Store"
+format:
+  html:
+    toc: false
+    theme: cosmo
+    code-copy: true
+execute:
+  echo: true
+vignette: >
+  %\VignetteIndexEntry{Experiment Store}
+  %\VignetteEngine{quarto::html}
+  %\VignetteEncoding{UTF-8}
+---
+
+A colleague sends you a backtest. Can you tell why a purchase failed
+without running their strategy?
+
+Ask for a **closed** DuckDB file from a trusted source, the versions
+of R, ledgr and DuckDB used to write it, and the snapshot and run IDs
+if known. Use compatible software. A newer ledgr build can refuse an
+older store format. Keep the original untouched and work on a writable
+copy on your own machine.
+
+With **ledgr** and **dplyr** installed, you can practise both sides of
+the exchange in one R session.
+
+```{r}
+#| label: libraries
+#| message: false
+
+library(ledgr)
+library(dplyr)
+```
+
+**Already have the file?** Set `received` to the path of your writable
+copy. Go straight to [Find the run](#find-the-run) and use your own
+IDs, instruments and dates. Stop after inspecting the strategy.
+
+## For practice only — make the file as the sender
+
+Use fictional prices and zero trading costs. The rule targets ten
+shares when the close exceeds the 20-day moving average and zero
+otherwise. In a real project, start with a separate persistent file for
+the work you have permission to share. Here we use disposable paths.
+
+```{r}
+#| label: sender-rule
+
+above_trend <- function(ctx, params) {
+  trend <- ctx$sma_20
+  targets <- ctx$flat()
+  if (!ledgr_passed_warmup(trend)) return(targets)
+
+  above <- ctx$close > trend
+  targets[above] <- params$qty
+  targets
+}
+```
+
+Before sending anything, list the snapshots and review the contents
+of each one. This example creates just one, called `prices`. The
+`local()` block keeps the sender's paths and handles inside the example.
+Only the path of the renamed copy comes out.
+
+```{r}
+#| label: sender-copy
+
+received <- local({
+  original <- ledgr_temp_store()
+  snapshot <- ledgr_snapshot_from_df(
+    ledgr_demo_bars, db_path = original, snapshot_id = "prices"
+  )
+  study <- ledgr_experiment(
+    snapshot, above_trend,
+    features = list(ledgr_ind_sma(20)),
+    opening = ledgr_opening(cash = 10000),
+    cost_model = ledgr_cost_zero()
+  )
+  bt <- ledgr_run(study, params = list(qty = 10), run_id = "first_run")
+  close(bt)
+
+  print(ledgr_snapshot_list(original) |> select(snapshot_id, status))
+  print(ledgr_run_list(snapshot, include_archived = TRUE)$run_id)
+  print(ledgr_sweep_list(snapshot)$sweep_id)
+  print(ledgr_walk_forward_list(snapshot)$session_id)
+  ledgr_snapshot_close(snapshot)
+
+  copy <- ledgr_temp_store(pattern = "received_")
+  stopifnot(file.copy(original, copy), file.access(copy, 2) == 0)
+  stopifnot(file.remove(original), !file.exists(original))
+  copy
+})
+```
+
+Only this disposable example deletes its original, so a successful read
+can't be using the old path. For a real transfer or backup, close **all**
+handles and database connections in every process before copying.
+Keep the source file.
+
+### What would the sender disclose?
+
+This file has one run and no saved sweeps or walk-forward sessions.
+Another file might hold prices alone or several studies. A file copy
+includes them all. Archiving hides a run from the default list and
+leaves the record in the file.
+
+Before sharing a real project, review every snapshot and its metadata,
+including any that never sealed. Repeat the three list calls for each
+sealed snapshot. Check the underlying records as well as the previews.
+
+- For each run, review settings, notes, labels, tags and promotion
+  evidence with `ledgr_run_info()`. Inspect stored strategy and helper
+  text with `ledgr_run_strategy()`. Look for confidential literals.
+- For each saved sweep, open it with `ledgr_sweep_open()` and inspect
+  the full candidate table with `as_tibble()`, including `params` and
+  `feature_params`. Check the note and `ledgr_sweep_strategy()` too.
+- For each session, use `ledgr_walk_forward_grid()` for all admitted
+  settings, even those never selected. Review the folds and scores
+  with `ledgr_walk_forward_open()`.
+
+A list of successful runs alone can't tell you everything the file
+contains. Check redistribution rights for the data and code separately.
+If any part must stay private, don't send the file.
+
+## Find the run
+
+Start from the copy alone. Look for a sealed snapshot. Then verify
+its contents and find the run by ID, including archived entries.
+
+```{r}
+#| label: find-record
+
+ledgr_snapshot_list(received) |>
+  select(snapshot_id, status, instrument_count, bar_count)
+
+snapshot <- ledgr_snapshot_open(received, "prices", verify = TRUE)
+runs <- ledgr_run_list(snapshot, include_archived = TRUE)
+runs
+ledgr_sweep_list(snapshot)
+ledgr_walk_forward_list(snapshot)
+
+id <- "first_run"
+info <- ledgr_run_info(snapshot, id)
+info[c("status", "snapshot_source", "snapshot_evidence_invalid", "params")]
+```
+
+Here `prices` contains 12,600 bars for ten instruments. The run is
+`DONE`, its source is `embedded` and the quantity parameter is ten.
+The `FALSE` mismatch flag means the local records agree. The stronger
+check was `verify = TRUE`, which recomputed the snapshot hash and checked it against the sealed value.
+Neither check authenticates the author, rules out consistent edits to
+the file or establishes that its results are correct.
+
+## Recover the two purchases
+
+Open the existing run. Check completion first, then ask about the two
+decision dates. You need neither the sender's R objects nor the script
+that created the file. A `DONE` run covers this example. For a run
+marked `INCOMPLETE`, restrict conclusions to the recorded part and
+check the last fully valued time.
+
+```{r}
+#| label: read-purchases
+
+bt <- ledgr_run_open(snapshot, id)
+summary(bt, what = "completion")
+
+buy <- ledgr_run_explain(bt, "DEMO_02", ledgr_utc("2018-01-26"))
+miss <- ledgr_run_explain(bt, "DEMO_01", ledgr_utc("2021-12-14"))
+buy
+miss
+
+fills <- ledgr_results(bt, "fills")
+fills |>
+  filter(instrument_id == buy$instrument_id, ts_utc == buy$execution_ts_utc) |>
+  select(side, qty, price) |>
+  as.data.frame()
+```
+
+The account bought ten `DEMO_02` shares at about $65.53 on 29 January
+2018 after the 26 January decision. The 14 December 2021 target for
+ten `DEMO_01` shares produced `no_fill` on 15 December. The recorded
+reason was `insufficient_cash`. The position remained zero. Both
+answers come from the file, including the refusal that left no fill.
+
+### What if the prices are elsewhere?
+
+An `external` source means some answers need another file. An `NA`
+mismatch flag can mean that source is unchecked. Listing runs doesn't
+contact it. For a completed run you can still inspect the stored
+ledger, equity and returns without the market rows. Explanations and
+diagnostics require the verified source. If it's unavailable, look for
+`ledgr_snapshot_source_unavailable` and ask the sender to restore the
+bound source. A same-named local snapshot can't replace it.
+
+## What would you need to repeat the run?
+
+Inspect the code as text. Compare the strategy settings with the
+feature definitions prepared for this run.
+
+```{r}
+#| label: read-code
+
+code <- ledgr_run_strategy(snapshot, id, trust = FALSE)
+print(code)
+prepared <- ledgr_run_preparation(snapshot, id)
+prepared |> select(feature_id, kind, requires_bars)
+code$strategy_params
+code$dependency_versions$engine
+
+close(bt)
+ledgr_snapshot_close(snapshot)
+```
+
+Look for `sma_20` and `native`. The file records that ledgr prepared
+this moving average. That alone can't tell you which values the strategy
+consulted or why the author chose 20 days. The default source reader
+checks the captured text and displays it without evaluating it. A
+matching hash doesn't make code safe to run.
+
+For a rerun, obtain the matching inputs, strategy and helpers, schedule,
+parameter values, feature definitions, starting portfolio, risk and
+execution settings, costs and any seed. Ask for the software environment
+too. The recorded versions describe registration. They don't install
+the author's packages or preserve every dependency.
+
+Only request `trust = TRUE` after reviewing the code and trusting the
+store and dependencies. Recovery can load packages and evaluate a
+function definition. Running a new experiment with a fresh run ID is
+a separate step. To repair missing equity from a committed ledger,
+see `?ledgr_state_reconstruct`. That operation can write to the
+database. Ordinary inspection needs no repair.
+
+## Try a different opening price on a separate copy
+
+This optional experiment uses **only the practice file and the local
+rule above**. Suppose a data correction put the 15 December open at
+70. Would the same ten-share target still have failed? Adjust the
+daily low to include that price and seal a new snapshot. Leave the
+received copy closed.
+
+```{r}
+#| label: revise-open
+
+working <- ledgr_temp_store(pattern = "working_")
+stopifnot(file.copy(received, working))
+
+revised <- ledgr_demo_bars |>
+  mutate(
+    change = instrument_id == "DEMO_01" & ts_utc == ledgr_utc("2021-12-15"),
+    open = if_else(change, 70, open),
+    low = pmin(low, open)
+  ) |>
+  select(-change)
+
+updated <- ledgr_snapshot_from_df(
+  revised, db_path = working, snapshot_id = "revised_prices"
+)
+alternative <- ledgr_experiment(
+  updated, above_trend,
+  features = list(ledgr_ind_sma(20)),
+  opening = ledgr_opening(cash = 10000),
+  cost_model = ledgr_cost_zero()
+)
+rerun <- ledgr_run(alternative, params = list(qty = 10), run_id = "lower_open")
+ledgr_run_explain(rerun, "DEMO_01", ledgr_utc("2021-12-14"))
+ledgr_results(rerun, "fills") |>
+  filter(instrument_id == "DEMO_01", ts_utc == ledgr_utc("2021-12-15")) |>
+  select(run_id, side, qty, price)
+close(rerun)
+ledgr_snapshot_close(updated)
+```
+
+The decision still calls for ten shares. At $70 each, they cost $700
+and the purchase fills. Check which file now contains the new snapshot,
+then reopen the received file and check the original refusal once more.
+
+```{r}
+#| label: check-isolation
+
+ledgr_snapshot_list(working)$snapshot_id
+ledgr_snapshot_list(received)$snapshot_id
+
+original_prices <- ledgr_snapshot_open(received, "prices", verify = TRUE)
+original_run <- ledgr_run_open(original_prices, id)
+again <- ledgr_run_explain(original_run, "DEMO_01", ledgr_utc("2021-12-14"))
+again
+stopifnot(identical(again, miss))
+close(original_run)
+ledgr_snapshot_close(original_prices)
+```
+
+Only the working file contains `revised_prices` and its new run.
+The received file still explains the refusal. Changing history can
+change trades even when the strategy stays the same. Extending an
+unchanged history can also add a next open for a previously unfilled
+final target and change the period measured. Keep the inputs and dates
+with each result.
+
+## Where Next
+
+Use [Reading a Run](metrics-and-accounting.html) to check the original
+cash balance. For a trusted rerun, start with `?ledgr_run_strategy`
+and [Reproducibility](https://blechturm.github.io/ledgr/articles/reproducibility.html)
+on the website.
