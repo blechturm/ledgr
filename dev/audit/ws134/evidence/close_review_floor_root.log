@@ -1,0 +1,4 @@
+start directory: <home>/ledgr-wt; --root=ws134
+HEAD: error: cannot change working directory
+patched: root = <home>/ledgr-wt/ws134; after first setwd <home>/ledgr-wt/ws134; after second setwd <home>/ledgr-wt/ws134; both equal the checkout: TRUE
+FLOOR_ROOT_OK 

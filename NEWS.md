@@ -20,9 +20,50 @@
 - Actions due together now post in economic order. A change of order can
   change cash rounding, a threshold decision and subsequent trades. Compare
   event sequences before attributing a change to strategy behavior.
+- Membership lists of one universe with the same effective time and the
+  same knowledge time must agree. Partial lists combine. If one of the lists
+  is complete, every complete list must name the same members and every
+  partial list must stay inside them; otherwise
+  `ledgr_facts_membership_snapshots()`, `ledgr_facts()` or sealing raises
+  `ledgr_fact_membership_tie_conflict`. It reports the universe, the two
+  times and the IDs of the lists that share them, which is the group that
+  holds the disagreement. Before, the run proceeded and the winning list
+  depended on the lists' names and the session's locale. Give the lists
+  different knowledge times if one was known later, or declare two
+  universes. Where several lists assert a membership state,
+  `ledgr_facts_resolve()` now cites all of them, and it gives a state's
+  evidence IDs in byte order: a member's row comes first, then its list
+  (`fact:..|set:..`; it was `set:..|fact:..`).
+
+## DuckDB settings on shared connections
+
+- Three DuckDB settings change what ledgr's statements mean: `default_order`,
+  `default_null_order` and `default_collation`. They apply to every
+  connection of a database instance. Before, a value set by other code on
+  the same instance could reorder results, merge IDs that differ only in
+  case and widen an update to other runs, without an error.
+- ledgr now sets the three for each connection it opens itself, for that
+  connection only. Your own connections keep your values.
+- A connection you pass to ledgr, for example to `ledgr_snapshot_create()`,
+  `ledgr_snapshot_seal()`, `ledgr_snapshot_list()`, `ledgr_snapshot_info()`,
+  `ledgr_validate_schema()` or `ledgr_state_reconstruct()`, is refused with
+  `ledgr_duckdb_setting_unsupported` while one of them has another value.
+  The condition names the `setting` and its `value`. Set the three for that
+  connection with `SET SESSION`, or reset the setting;
+  `ledgr_snapshot_list()` also accepts the store's path. The connection
+  `ledgr_db_init()` returns follows the instance's settings like any other.
+- Code that changes and restores a setting between ledgr's statements to
+  get past these checks is not supported.
 
 ## Sweeps and walk-forward training
 
+- `wf$test_runs` changes from a compact list to one slot per recorded fold,
+  named by `fold_seq`. Unavailable slots are `NULL`. Numeric indices in the
+  returned list identify recorded folds, and `length()` counts those folds.
+  Use `Filter(Negate(is.null), wf$test_runs)` for available-only iteration and
+  close entries you own that inherit from `ledgr_backtest`. Opening a session,
+  reading its folds or scores by ID, and extracting its candidate refuse gaps with
+  `ledgr_walk_forward_evidence_invalid`.
 - Sweep and review previews give varying settings priority within the same display budget.
 - Sweeps now assemble candidate results in one table at the end of each
   grid. This reduces temporary copies when comparing many short strategies.
@@ -42,7 +83,13 @@
 
 ## Inspecting recorded decisions
 
+- Single-decision explanations show both the strategy target and the post-risk
+  target when they differ. Histories and column selections keep their fields at
+  narrow widths.
+- Snapshot and pulse prints show readable UTC bounds and instants.
 - Transformed history frames print a bounded table when invalid, and history helpers raise `ledgr_invalid_history_result`.
+- `ledgr_run_promotion_context()` signals `ledgr_run_not_found` for unknown, foreign-snapshot and orphaned IDs.
+
 - Use `ledgr_run_preparation(snapshot, run_id)` to see which concrete feature
   definitions a run prepared and the settings it recorded. A FAILED run
   with definitions and no preparation rows reports
@@ -113,8 +160,9 @@
   evidence alone. The completion value names the first cash refusal and,
   when completion evidence is missing, reports the run's recorded status.
 - The explanation, promotion context, sweep review, walk-forward and
-  walk-forward grid prints show the outcome and its reason first and stay
-  within 80 columns. A long explanation starts with a tally of outcomes. A
+  walk-forward grid prints show the outcome and its reason first, and
+  explanation histories wrap long reason combinations to the display width.
+  A long explanation starts with a tally of outcomes. A
   promotion context prints about a dozen lines; `unclass(x)` shows the full
   record. The walk-forward print gives status, criterion, counts and health
   warnings before one line per fold. Values are unchanged.

@@ -388,6 +388,9 @@ if (args[2] == "read") {
   first <- refusals[order(refusals$decision_ts_utc), ][1, ]
   show_case("quick-why-all", ledgr_run_explain(bt, first$instrument_id))
   show_case("quick-why", ledgr_run_explain(bt, first$instrument_id, first$decision_ts_utc))
+  other <- setdiff(c("DEMO_01", "DEMO_02"), first$instrument_id)[1L]
+  show_case("quick-why-mixed", rbind(ledgr_run_explain(bt, first$instrument_id, first$decision_ts_utc),
+                                   head(ledgr_run_explain(bt, other), 1L)))
   show_case("quick-diagnostics", ledgr_results(bt, "diagnostics"))
   show_case("quick-reconciliation", ledgr_results(bt, "reconciliation"))
   show_case("quick-fills", ledgr_results(bt, "fills"))

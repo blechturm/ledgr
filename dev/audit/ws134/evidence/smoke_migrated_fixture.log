@@ -1,0 +1,35 @@
+ledgr 0.3.0 from E:/ledgr-tmp/ws134/lib/ledgr ; LEDGR_INTERNAL_DEBUG = 1 
+migrated strategy admitted: experiment class ledgr_experiment 
+evaluating terminal_release.R lines 274 to 387 verbatim
+Interrupt at 1998-02-06T21:00:00Z FAILED Run interrupted before completion. No partial output.
+Exact reopen and restart: 50 events, 60 equity rows, 692 diagnostics.
+evaluating the else branch of the final `if (accept)` (oracle comparison)
+oracle comparison outcome: refused: Terminal record differs from its oracle 
+
+terminal_diagnostic.json
+completed: TRUE 
+stages: build_provenance=unreached, product_tree=unreached, loaded_build=unreached, snapshot=completed, straight_run=completed, reopen_parity=completed, interrupted_attempt=completed, rollback=completed, retry_run=completed, retry_identity=completed, equity_run_ids=completed, straight_retry_parity=completed, assertions=completed, record_written=completed, provenance_recheck=completed, oracle_comparison=completed 
+interrupted_attempt: {"status":"FAILED","error_msg":"Run interrupted before completion.","completion_evidence_available":false} 
+rollback_rows: {"diagnostics":0,"ledger_events":0,"equity_curve":0,"run_completion":0} 
+equity_run_ids: {"straight":"terminal-straight","reopened":"terminal-straight","resumed":"terminal-resumed"} 
+reopen_parity: {"identical":true,"differing":[]} 
+straight_retry_parity: {"identical":true,"differing":[]} 
+raw_schema$equity: {"run_id":"character","ts_utc":"POSIXct/POSIXt","equity":"numeric","cash":"numeric","positions_value":"numeric","running_max":"numeric","drawdown":"numeric"} 
+raw_schema$pin: unavailable: expected.json records only normalized outputs, and no historical raw schema is recorded 
+comparison$difference_count: 1231 
+comparison$payload_schema$identical: FALSE 
+rollback_rows$diagnostics: 0 
+comparison$identity_fields:
+  arm         field                pin          observed     equal
+1 straight    strategy_source_hash 42b0662cfe89 233c69d5b8c5 FALSE
+2 straight    config_hash          9fcd4065b56a f27caffb827e FALSE
+3 reopened    strategy_source_hash 42b0662cfe89 233c69d5b8c5 FALSE
+4 reopened    config_hash          9fcd4065b56a f27caffb827e FALSE
+5 interrupted strategy_source_hash 42b0662cfe89 233c69d5b8c5 FALSE
+6 interrupted config_hash          b928111b12ea 2e046dbe909b FALSE
+7 resumed     strategy_source_hash 42b0662cfe89 233c69d5b8c5 FALSE
+8 resumed     config_hash          b928111b12ea 2e046dbe909b FALSE
+comparison$snapshot$arm_roots equal to observed root: TRUE 
+final_failures: Terminal record differs from its oracle 
+terminal_diff.csv rows: 1231 ; first paths: /snapshot/snapshot_hash, /native_identities/straight/snapshot_hash, /native_identities/straight/config_hash, /native_identities/straight/feature_set_hash, /native_identities/straight/strategy_source_hash 
+SMOKE_REACHED_ORACLE_COMPARISON 

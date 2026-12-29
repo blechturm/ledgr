@@ -266,45 +266,44 @@ print.ledgr_snapshot <- function(x, ...) {
     error = function(e) NULL
   )
 
-  n_bars <- meta$n_bars
-  n_instruments <- meta$n_instruments
-  start_date <- meta$start_date
-  end_date <- meta$end_date
-
-  cat("ledgr_snapshot\n")
-  cat("==============\n")
-  cat("Bars:        ", if (is.null(n_bars)) NA else n_bars, "\n")
-  cat("Instruments: ", if (is.null(n_instruments)) NA else n_instruments, "\n")
-  cat("Date Range:  ", if (is.null(start_date)) NA else start_date, "to", if (is.null(end_date)) NA else end_date, "\n")
-  if (!is.null(meta$fact_family_count)) {
-    cat("Fact families:", meta$fact_family_count, "\n")
-    cat("Quarantined: ", meta$quarantined_observation_count %||% 0L, "\n")
-  }
-  cat("Database:    ", x$db_path, "\n")
-  cat("Snapshot ID: ", paste0(substr(x$snapshot_id, 1, 32), if (nchar(x$snapshot_id) > 32) "..." else ""), "\n")
+  width <- ledgr_display_width()
+  count <- function(n) if (is.null(n) || is.na(n)) "unknown" else ledgr_display_quantity(n)
+  counted <- function(n, noun) paste0(count(n), " ", noun, if (!isTRUE(n == 1L)) "s")
+  missing_time <- .POSIXct(NA_real_, tz = "UTC")
+  dates <- ledgr_display_time(c(meta$start_date %||% missing_time, meta$end_date %||% missing_time))
+  dates[is.na(dates)] <- "unknown"
+  cat(c(ledgr_wrap_identifier(x$snapshot_id, "| Snapshot", width),
+        ledgr_wrap_text(paste(dates[1L], "to", dates[2L], "UTC"), prefix = "  ", width = width),
+        ledgr_wrap_text(paste(counted(meta$n_bars, "bar"), "across", counted(meta$n_instruments, "instrument")),
+                        prefix = "  ", width = width),
+        if (!is.null(meta$fact_family_count)) paste("  Fact families:", count(meta$fact_family_count)),
+        if (!is.null(meta$quarantined_observation_count)) paste("  Quarantined:", count(meta$quarantined_observation_count)),
+        ""), sep = "\n")
   hash_rule <- if (is.null(info)) {
     meta$snapshot_hash_rule_version
   } else {
     info$hash_rule_version[[1L]]
   }
-  hash_label <- if (is.null(hash_rule) || length(hash_rule) != 1L) {
+  hash_label <- if (length(hash_rule) != 1L || is.na(hash_rule)) {
     "unknown"
-  } else if (is.na(hash_rule)) {
-    "missing"
   } else {
     as.character(hash_rule)
   }
   verified <- !is.null(info) && isTRUE(info$verified_in_process[[1L]])
-  cat(
-    "Hash rule:   ", hash_label,
-    if (verified) "(verified in this process)\n" else "(not verified in this process)\n"
-  )
+  proof <- if (verified) "verified in this process" else "not verified in this process"
+  cat(ledgr_display_entry("Hash rule:", paste0(hash_label, " (", proof, ")"), width), sep = "\n")
+  path <- x$db_path
+  if (ledgr_text_width(path) + 12L <= width) {
+    cat(ledgr_display_entry("Database:", path, width, wrap = FALSE), sep = "\n")
+  } else {
+    cat("  Database:", ledgr_wrap_identifier(path, width = width), sep = "\n")
+  }
 
   state <- snapshot_state(x)
   if (!is.null(state$con) && DBI::dbIsValid(state$con)) {
-    cat("Connection:  Open\n")
+    cat("  Connection: Open\n")
   } else {
-    cat("Connection:  Closed (opens on-demand)\n")
+    cat("  Connection: Closed (opens on demand)\n")
   }
 
   invisible(x)

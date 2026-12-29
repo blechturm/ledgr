@@ -603,7 +603,8 @@ wf <- ledgr_walk_forward(
   opening_state_policy = "flat_test_state"
 )
 wf$folds[, c("fold_seq", "test_start_utc", "status")]
-first_fills <- lapply(wf$test_runs, function(bt) {
+available_tests <- Filter(Negate(is.null), wf$test_runs)
+first_fills <- lapply(available_tests, function(bt) {
   head(as.data.frame(ledgr_results(bt, "fills"))[, c("ts_utc", "instrument_id", "qty")], 1)
 })
 do.call(rbind, first_fills)
@@ -678,7 +679,7 @@ invisible(lapply(list(ctx, early, gap_ctx, gap_ctx1, june), close))
 close(bt)
 close(estimated)
 close(without_keep)
-invisible(lapply(wf$test_runs, close))
+for (run in wf$test_runs) if (inherits(run, "ledgr_backtest")) close(run)
 ledgr_snapshot_close(late_snapshot)
 ledgr_snapshot_close(snapshot)
 ```

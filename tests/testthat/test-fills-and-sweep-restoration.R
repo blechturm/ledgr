@@ -93,6 +93,74 @@ test_that("sweep review restores ranked risk lineage and leaves presentation top
   }
 })
 
+test_that("a review choice preserves the full ordered population and its promotion audit", {
+  s <- availability_snapshot(list(A = 10:16, B = c(30, 30, 31, rep(NA_real_, 4))),
+    families = list(availability_terminal("B", 4L, "delisted")))
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
+    signalCondition(structure(list(), class = c("strategy_called", "condition")))
+    c(A = params$a, B = params$b)
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  features = ledgr::ledgr_feature_map(average = ledgr::ledgr_ind_sma(ledgr::ledgr_param("n"))),
+  corporate_action_policy = ledgr::ledgr_corporate_actions(
+    held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
+  grid <- ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = 2L),
+    strategy = data.frame(a = c(0, 1, 2, 0), b = c(0, 0, 0, 1)))
+  sweep <- ledgr::ledgr_sweep(exp, grid, seed = 8L)
+  expect_identical(sweep$status, c(rep("DONE", 3), "INCOMPLETE"))
+  ledgr::ledgr_sweep_save(sweep, s, "review")
+  reopened <- ledgr::ledgr_sweep_open(s, "review")
+  plain <- tibble::new_tibble(lapply(sweep, identity), nrow = nrow(sweep))
+  calls <- 0L
+  key <- function(i) {
+    calls <<- calls + 1L
+    c("b", "b", "a")[i]
+  }
+  promote <- function(candidate, id) {
+    run <- ledgr::ledgr_promote(exp, candidate, id)
+    on.exit(close(run))
+    ledgr::ledgr_promotion_context(run)
+  }
+  for (source in list(sweep, reopened, plain)) {
+    review <- ledgr::ledgr_sweep_review(source, key(candidate_row), n = 1L)
+    expect_identical(review$ranked$candidate_row, c(3L, 1L, 2L))
+    expect_identical(review$top$candidate_row, 3L)
+    if (identical(source, plain)) {
+      expect_setequal(names(attributes(review$ranked)), c("names", "row.names", "class"))
+    }
+    id <- source$candidate_id[1L]
+    select <- function(x, which) suppressMessages(ledgr::ledgr_candidate(x, which))
+    ranked <- select(review$ranked, 2L)
+    position <- select(review, 2)
+    by_id <- select(review, id)
+    expect_identical(position, ranked)
+    expect_identical(by_id, select(review$ranked, id))
+    expect_identical(position, by_id)
+    expect_identical(position$selected_position, 2L)
+    expect_identical(position$candidate_row, 1L)
+    expect_identical(position$feature_params, list(n = 2L))
+    expect_identical(position$execution_seed, source$execution_seed[1L])
+    expect_identical(is.null(position$sweep_meta), identical(source, plain))
+    expect_true(is.na(position$row$sharpe_ratio))
+    original <- select(source, id)
+    expect_identical(original$selected_position, 1L)
+    expect_identical(ledgr::ledgr_candidate_reproduction_key(position),
+                     ledgr::ledgr_candidate_reproduction_key(original))
+    run_id <- paste0("ranked", calls)
+    audit <- promote(ranked, run_id)
+    expect_identical(audit$selected_position, 2L)
+    expect_identical(vapply(audit$candidate_summary, `[[`, "", "candidate_id"),
+                     source$candidate_id[c(3L, 1L, 2L)])
+    withCallingHandlers({
+      expect_identical(promote(position, run_id), audit)
+      expect_identical(promote(by_id, run_id), audit)
+      expect_error(promote(original, run_id), class = "ledgr_selection_conflict")
+    }, strategy_called = function(e) fail("Retry executed the strategy"))
+    expect_identical(ledgr::ledgr_run_promotion_context(exp, run_id), audit)
+  }
+  expect_identical(calls, 3L)
+})
+
 # LCL-0488 (run level): lots of 0.1, 0.2 and 0.3 units close with two sales
 # of 0.3; the float residue of the first sale must not survive as a lot.
 test_that("fractional lots closed by two sales leave a flat position on both clocks, also on reopening and reconstruction", {

@@ -88,7 +88,7 @@ selection <- function() {
   fixture("parameter_identity/probe_previous.R", c(4:7, 9:10, 12:20))
   on.exit(ledgr_snapshot_close(s))
   wf <- clock("fallback", ledgr_walk_forward(ex, g, f, ledgr_rule_argmax("sharpe_ratio"), seed = 42L))
-  invisible(lapply(wf$test_runs, close))
+  invisible(lapply(wf$test_runs, function(run) if (inherits(run, "ledgr_backtest")) close(run)))
   a <- clock("select", ledgr_candidate(wf, 2L))
   stopifnot(a$feature_params$n == 2, wf$folds$selection_source[2] == "previous")
   b <- clock("promote", ledgr_promote(ex, a, "full"))

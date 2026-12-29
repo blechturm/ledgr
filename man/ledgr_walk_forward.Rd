@@ -62,9 +62,13 @@ by name with class \code{ledgr_retired_control}.}
 }
 \value{
 A \code{ledgr_walk_forward_results} list with \code{folds}, \code{scores},
-\code{selected}, \code{degradation}, selected test-run handles and
+\code{selected}, \code{degradation}, fold-aligned \code{test_runs} and
 \code{candidate_comparison}, every training candidate of every fold beside
 its selection and test (see \code{\link[=print.ledgr_candidate_comparison]{print.ledgr_candidate_comparison()}}).
+\code{test_runs} is a plain list of length \code{nrow(folds)} with names identical
+to \code{as.character(folds$fold_seq)}. Each slot holds its fold's live
+backtest handle or \code{NULL} when the fold exposes no test. Reopened results
+hold run ID strings in exposed slots (see \code{\link[=ledgr_walk_forward_open]{ledgr_walk_forward_open()}}).
 }
 \description{
 \code{ledgr_walk_forward()} orchestrates fold-local train sweeps, deterministic
@@ -104,6 +108,18 @@ intact. Even identical data under another snapshot ID cannot reopen
 the original test (\code{ledgr_run_not_found}). A missing or unfinished
 test starts at its first pulse with the same settings, window and seed.
 A fresh execution failure records a failed fold with its training scores.
+A failed fold may have a committed run after failed scoring or only an
+intended run ID after failed invocation. Find the ID in
+\code{folds$test_run_id} and use the verified run reader \code{\link[=ledgr_run_open]{ledgr_run_open()}}
+to establish whether the run is available.
+
+Numeric indices in the originally returned \code{test_runs} align with
+\code{fold_seq}. An unknown character name also returns \code{NULL}, so check
+membership in \code{names(wf$test_runs)} before a named lookup.
+\code{length(wf$test_runs)} counts recorded folds. For available tests only,
+use \code{Filter(Negate(is.null), wf$test_runs)}. For cleanup, close handles
+you own with \code{if (inherits(run, "ledgr_backtest")) close(run)}.
+
 Fold boundaries on the snapshot's first or last date resolve to its first
 or last session; a date outside the snapshot refuses. Anchored
 fold definitions intentionally grow the train window over time, so compute

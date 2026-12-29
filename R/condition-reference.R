@@ -729,6 +729,10 @@
 #' - `ledgr_db_not_found` reports db was not found.
 #' - `ledgr_distribution_adjusted_bars_unsupported` reports the distribution
 #'   adjusted bars unsupported boundary.
+#' - `ledgr_duckdb_setting_unsupported` reports a supplied connection on which
+#'   `default_order`, `default_null_order` or `default_collation` has a value
+#'   that changes sort order or text comparison. It carries `setting` and
+#'   `value` and inherits from `ledgr_invalid_con`.
 #' - `ledgr_duplicate_corporate_action_event` reports duplicate corporate
 #'   action event evidence.
 #' - `ledgr_duplicate_corporate_action_fact` reports duplicate corporate
@@ -778,6 +782,8 @@
 #' - `ledgr_fact_invalid_supersession` reports the fact invalid supersession
 #'   boundary.
 #' - `ledgr_fact_invalid_time` reports the fact invalid time boundary.
+#' - `ledgr_fact_membership_tie_conflict` reports membership sets of one
+#'   universe that share both clocks and disagree.
 #' - `ledgr_fact_structural_conflict` reports the fact structural conflict
 #'   boundary.
 #' - `ledgr_fact_unvalidated_term` reports the fact unvalidated term
@@ -1121,6 +1127,7 @@
 #' @aliases ledgr_corporate_action_entitlement_missing
 #' @aliases ledgr_db_not_found
 #' @aliases ledgr_distribution_adjusted_bars_unsupported
+#' @aliases ledgr_duckdb_setting_unsupported
 #' @aliases ledgr_duplicate_corporate_action_event
 #' @aliases ledgr_duplicate_corporate_action_fact
 #' @aliases ledgr_duplicate_effective_candidate
@@ -1152,6 +1159,7 @@
 #' @aliases ledgr_fact_invalid_subtype
 #' @aliases ledgr_fact_invalid_supersession
 #' @aliases ledgr_fact_invalid_time
+#' @aliases ledgr_fact_membership_tie_conflict
 #' @aliases ledgr_fact_structural_conflict
 #' @aliases ledgr_fact_unvalidated_term
 #' @aliases ledgr_failed_sweep_candidate

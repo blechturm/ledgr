@@ -6,9 +6,16 @@
 #' @param snapshot A sealed `ledgr_snapshot` locating the experiment store.
 #' @param session_id Walk-forward session identifier.
 #' @return `ledgr_walk_forward_open()` returns a
-#'   `ledgr_walk_forward_results` list. Reopened sessions do not rehydrate live
-#'   backtest objects in `test_runs`; that field contains linked test `run_id`
-#'   strings. The reopened object includes the same programmatic `degradation`
+#'   `ledgr_walk_forward_results` list. `test_runs` is a plain list of length
+#'   `nrow(folds)` with names identical to `as.character(folds$fold_seq)`.
+#'   An empty recorded prefix has length zero and `character(0)` names.
+#'   An exposed slot contains its linked `run_id` string. `NULL` means that
+#'   the recorded fold exposes no test in this list. Use the fold's
+#'   `test_run_id` and [ledgr_run_open()] to check whether a run is available.
+#'   After failed scoring the ID may identify a committed run. After failed
+#'   invocation it may be only an intended ID. See [ledgr_walk_forward()]
+#'   for slot lookups, available-only iteration and cleanup of live handles.
+#'   The reopened object includes the same programmatic `degradation`
 #'   table fields used by print and the same `candidate_comparison` as the
 #'   live result ([print.ledgr_candidate_comparison()]), built from the rows
 #'   the reader already holds. `selection_metric` names the recorded
@@ -21,8 +28,10 @@
 #'   evaluation has all nine metric rows, including undefined values (`NA`).
 #'   Missing rows invalidate the session. A failed scoring step can still
 #'   have a `DONE` terminal record.
-#'   Open, by-ID inspection and extraction verify returned tests against
-#'   the selected training evaluation and the committed test run.
+#'   Open, by-ID inspection and extraction verify that recorded folds form
+#'   a contiguous prefix starting at one, and verify returned tests against
+#'   the selected training evaluation and the committed test run. Invalid
+#'   fold sequences raise `ledgr_walk_forward_evidence_invalid`.
 #' @examples
 #' bars <- ledgr_sim_bars(n_instruments = 2, n_days = 60, seed = 1)
 #' snapshot <- ledgr_snapshot_from_df(bars, db_path = tempfile(fileext = ".duckdb"))
@@ -54,11 +63,14 @@
 #' ledgr_walk_forward_scores(snapshot, wf$session_id)
 #' ledgr_walk_forward_folds(snapshot, wf$session_id)
 #'
+#' for (run in wf$test_runs) if (inherits(run, "ledgr_backtest")) close(run)
 #' ledgr_snapshot_close(snapshot)
 #' @export
 ledgr_walk_forward_open <- function(snapshot, session_id) {
   data <- ledgr_walk_forward_read_session(snapshot, session_id)
   selected <- ledgr_walk_forward_selected_from_rows(data$folds, data$scores, data$evaluations, data$meta$selection_metric %||% NULL)
+  ids <- as.character(data$folds$test_run_id)
+  exposed <- !is.na(ids) & nzchar(ids) & data$folds$status %in% c("DONE", "PARTIAL")
   out <- structure(
     list(
       session_id = data$session$session_id[[1]],
@@ -77,11 +89,7 @@ ledgr_walk_forward_open <- function(snapshot, session_id) {
         cold_start_distorted = isTRUE(data$meta$cold_start_distorted)
       ),
       selected = selected,
-      test_runs = as.list(as.character(data$folds$test_run_id[
-        !is.na(data$folds$test_run_id) &
-          nzchar(as.character(data$folds$test_run_id)) &
-          as.character(data$folds$status) %in% c("DONE", "PARTIAL")
-      ])),
+      test_runs = ledgr_walk_forward_test_slots(data$folds, data$folds$fold_seq[exposed], as.list(ids[exposed])),
       candidate_comparison = ledgr_walk_forward_candidate_comparison(
         data$folds, data$evaluations, data$scores, data$meta$selection_metric %||% NULL
       )
@@ -428,6 +436,12 @@ ledgr_walk_forward_header <- function(con, snapshot, session_id) {
   list(session = session, meta = meta)
 }
 
+ledgr_walk_forward_test_slots <- function(folds, fold_seq, runs) {
+  slots <- stats::setNames(vector("list", nrow(folds)), as.character(folds$fold_seq))
+  slots[fold_seq] <- runs
+  slots
+}
+
 ledgr_walk_forward_read_session <- function(snapshot, session_id, extract = NULL) {
   ledgr_walk_forward_validate_snapshot(snapshot)
   release <- ledgr_snapshot_hold(snapshot)
@@ -444,6 +458,9 @@ ledgr_walk_forward_read_session <- function(snapshot, session_id, extract = NULL
     ledgr_sql(opened$con, "SELECT * FROM {run}walk_forward_folds WHERE session_id = ? ORDER BY fold_seq"),
     params = list(session_id)
   ))
+  if (!identical(folds$fold_seq, seq_len(nrow(folds)))) {
+    ledgr_walk_forward_invalid_evidence("Recorded walk-forward folds must form a contiguous prefix starting at one.")
+  }
   evaluations <- tibble::as_tibble(DBI::dbGetQuery(
     opened$con,
     ledgr_sql(opened$con, "SELECT * FROM {run}walk_forward_evaluations WHERE session_id = ? ORDER BY fold_seq, \"window\", candidate_key"),
@@ -607,8 +624,8 @@ ledgr_walk_forward_read_run_config <- function(con, snapshot, run_id) {
   )
 }
 
-ledgr_walk_forward_invalid_evidence <- function() {
-  rlang::abort("Walk-forward selection, test scores and linked run do not agree.",
+ledgr_walk_forward_invalid_evidence <- function(message = "Walk-forward selection, test scores and linked run do not agree.") {
+  rlang::abort(message,
                class = c("ledgr_walk_forward_evidence_invalid", "ledgr_walk_forward_invalid_session"))
 }
 

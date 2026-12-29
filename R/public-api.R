@@ -130,7 +130,10 @@ ledgr_db_init <- function(db_path) {
   if (!isTRUE(opened$created_current)) {
     ledgr_validate_schema_once(con)
   }
-  # On success the raw connection belongs to the caller.
+  # On success the raw connection belongs to the caller. Creation and
+  # validation ran under ledgr's pinned settings; hand the connection over
+  # following the instance again, so it behaves like any supplied connection.
+  ledgr_store_settings_release(con)
   ok <- TRUE
   con
 }
@@ -166,10 +169,11 @@ ledgr_db_init <- function(db_path) {
 #' invented. Fills after the last valued pulse remain in the ledger and
 #' fills and do not enter the returned state.
 #'
-#' An availability-aware run is rebuilt on its session calendar up to its last
-#' fully valued pulse, valuing each holding at its last observed close, which
-#' is the current, stale or frozen mark the run used, so members may miss
-#' bars. A dense run needs a close for every instrument at every pulse.
+#' Reconstruction uses the same verified calendar as reopening an incomplete
+#' run. With declared sessions, each holding uses its last observed close,
+#' including history before the window, through the last fully valued pulse.
+#' A bar-native run needs a close for every instrument at every pulse.
+#' A final execution opportunity after the window adds no valuation.
 #'
 #' @examples
 #' bars <- data.frame(

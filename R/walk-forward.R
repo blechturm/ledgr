@@ -39,9 +39,13 @@
 #'   `event_mode`, `db_live`, `checkpoint_every`, `telemetry_stride`) refuses
 #'   by name with class `ledgr_retired_control`.
 #' @return A `ledgr_walk_forward_results` list with `folds`, `scores`,
-#'   `selected`, `degradation`, selected test-run handles and
+#'   `selected`, `degradation`, fold-aligned `test_runs` and
 #'   `candidate_comparison`, every training candidate of every fold beside
 #'   its selection and test (see [print.ledgr_candidate_comparison()]).
+#'   `test_runs` is a plain list of length `nrow(folds)` with names identical
+#'   to `as.character(folds$fold_seq)`. Each slot holds its fold's live
+#'   backtest handle or `NULL` when the fold exposes no test. Reopened results
+#'   hold run ID strings in exposed slots (see [ledgr_walk_forward_open()]).
 #' @details
 #' v1 walk-forward scores scalar train-window candidates, selects one candidate
 #' per fold, and runs only that selected candidate on the matching test window.
@@ -73,6 +77,18 @@
 #' the original test (`ledgr_run_not_found`). A missing or unfinished
 #' test starts at its first pulse with the same settings, window and seed.
 #' A fresh execution failure records a failed fold with its training scores.
+#' A failed fold may have a committed run after failed scoring or only an
+#' intended run ID after failed invocation. Find the ID in
+#' `folds$test_run_id` and use the verified run reader [ledgr_run_open()]
+#' to establish whether the run is available.
+#'
+#' Numeric indices in the originally returned `test_runs` align with
+#' `fold_seq`. An unknown character name also returns `NULL`, so check
+#' membership in `names(wf$test_runs)` before a named lookup.
+#' `length(wf$test_runs)` counts recorded folds. For available tests only,
+#' use `Filter(Negate(is.null), wf$test_runs)`. For cleanup, close handles
+#' you own with `if (inherits(run, "ledgr_backtest")) close(run)`.
+#'
 #' Fold boundaries on the snapshot's first or last date resolve to its first
 #' or last session; a date outside the snapshot refuses. Anchored
 #' fold definitions intentionally grow the train window over time, so compute
@@ -208,6 +224,7 @@ ledgr_walk_forward_impl <- function(exp,
   score_rows <- list()
   fold_results <- list()
   selected_tests <- list()
+  test_fold_seq <- integer(length(folds))
   # Until the result reaches its caller, this frame owns the test handles.
   # A failed publication must release them without masking its cause.
   handed_off <- FALSE
@@ -258,7 +275,9 @@ ledgr_walk_forward_impl <- function(exp,
       fold_results[[length(fold_results) + 1L]] <- result$selected
     }
     if (!is.null(result$test_run)) {
-      selected_tests[[length(selected_tests) + 1L]] <- result$test_run
+      test_idx <- length(selected_tests) + 1L
+      selected_tests[[test_idx]] <- result$test_run
+      test_fold_seq[test_idx] <- result$fold_row$fold_seq
     }
     if (identical(result$selection_source, "train")) {
       previous_pair <- result$selected_pair
@@ -342,7 +361,9 @@ ledgr_walk_forward_impl <- function(exp,
         cold_start_distorted = identical(opening_state_policy, "flat_test_state")
       ),
       selected = ledgr_walk_forward_bind_rows(fold_results),
-      test_runs = selected_tests,
+      test_runs = ledgr_walk_forward_test_slots(
+        fold_table, test_fold_seq[seq_along(selected_tests)], selected_tests
+      ),
       candidate_comparison = ledgr_walk_forward_candidate_comparison(
         fold_table, parts$evaluations, score_table, selection_rule$metric
       )

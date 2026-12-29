@@ -243,6 +243,11 @@ mixed_result_experiment <- function(envir = parent.frame()) {
 
 # Read the whole session, including native grid records skipped by ordinary
 # inspection. In these disposable stores keep all run bindings and completions.
+close_walk_test_runs <- function(runs) {
+  for (run in runs) if (inherits(run, "ledgr_backtest")) close(run)
+  invisible(NULL)
+}
+
 walk_publication_rows <- function(con, id) {
   tables <- c(paste0("walk_forward_", c("sessions", "grid", "folds", "evaluations", "scores")),
               "parameter_owners", "parameter_nodes", "runs", "run_completion")

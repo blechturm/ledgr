@@ -155,7 +155,7 @@ test_that("sweep and walk-forward metric surfaces warn on subdaily evidence unde
   expect_identical(cadence(collect(ledgr::ledgr_sweep(daily, grid))), 1L)
   seen <- collect(wf <- ledgr::ledgr_walk_forward(daily, grid, folds,
     selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 1L))
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   # Training scores and the test window's metrics each warn once.
   expect_identical(cadence(seen), 2L)
   # The strategy's own warnings from the test run still reach the caller.
@@ -164,7 +164,7 @@ test_that("sweep and walk-forward metric surfaces warn on subdaily evidence unde
   expect_identical(cadence(collect(ledgr::ledgr_sweep(intraday, grid))), 0L)
   seen <- collect(quiet <- ledgr::ledgr_walk_forward(intraday, grid, folds,
     selection_rule = ledgr::ledgr_rule_argmax("sharpe_ratio"), seed = 1L))
-  on.exit(lapply(quiet$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(quiet$test_runs), add = TRUE)
   expect_identical(cadence(seen), 0L)
 })
 

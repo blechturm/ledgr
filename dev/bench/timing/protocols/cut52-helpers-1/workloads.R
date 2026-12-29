@@ -246,7 +246,11 @@ cut52 <- function(args, work_dir) {
       select = list(x$params, x$execution_seed),
       inspect = , trust = {stopifnot(x$hash_verified, identical(is.function(x$strategy_function), op == "trust")); x$strategy_params},
       repair = {stopifnot(identical(x$equity_curve$equity, original[[2L]])); x$equity_curve$equity},
-      walk = {stopifnot(length(x$test_runs) > 0L); lapply(unname(x$test_runs), cut52_economics)})
+      walk = {
+        tests <- Filter(Negate(is.null), x$test_runs)
+        stopifnot(length(tests) > 0L)
+        lapply(unname(tests), cut52_economics)
+      })
   }
   if (op == "fold") {
     stopifnot(calls == n)

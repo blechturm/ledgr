@@ -467,6 +467,22 @@ On every eligible initial scheduled-skip view, debug compares the full-path and 
 <a id="contract-execution-walk-forward-folds"></a>
 ### Walk-Forward Fold Lifecycle
 Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
+- Fold-aligned test runs (Cut 68, LDG-3455). The shared session reader
+  requires recorded `fold_seq` values to form a contiguous prefix starting
+  at one, including an empty prefix. It refuses a non-prefix with
+  `ledgr_walk_forward_evidence_invalid` before returning or extracting
+  evidence. The returned `test_runs` is a plain list of length `nrow(folds)`
+  with names identical to `as.character(folds$fold_seq)`, including
+  `character(0)` names for an empty prefix. Each exposed slot contains its
+  own fold's backtest handle live or run ID when reopened. `NULL` means the
+  recorded fold exposes no test in this list. After failed scoring a failed
+  fold may have a committed run. After failed invocation it may have only
+  an intended ID. Use the fold's `test_run_id` and the verified run readers
+  to establish what is available. Check name membership before character
+  lookup, since an unknown name also returns `NULL`. Numeric alignment
+  applies to the originally returned list and `length()` counts recorded
+  folds. Iterate over available tests with `Filter(Negate(is.null),
+  wf$test_runs)` and close the live backtest handles you own.
 - Before open, by-ID inspection or extraction, every recorded test requires
   a single test evaluation, the selected train evaluation and a linked run
   with the same two parameter fingerprints. This includes failed scoring
@@ -1099,6 +1115,12 @@ Accepted change pending:
   own evidence. Keep both seed rules, the parameter pair and provenance on
   every member. Omit feature parameters only with proof of emptiness.
   No claim authenticates a consistently fabricated detached record.
+- `ledgr_candidate(review, which)` requires an explicit positive whole
+  position in the full ranking or one nonempty ID matching exactly once
+  there, even for one row. A repeated ID still permits a positional choice.
+  Refuse an empty ranking, missing, malformed or ambiguous choices, issue-only
+  IDs and extra arguments including `allow_failed`. The ordinary table
+  default and its diagnostic route stay unchanged.
 - `execution_seed` is the actual fold seed used by the candidate. It is
   `NA_integer_` for unseeded candidates and maps to `seed = NULL` when
   promoted. A non-`NA` value must be passed to `ledgr_run(seed = ...)` during
@@ -1184,6 +1206,10 @@ Accepted change pending:
 - Direct `ledgr_run()` calls have no promotion context. Promotion context is
   distinct from full run provenance and compact saved-sweep persistence through
   the family-first sweep surfaces.
+- `ledgr_run_promotion_context()` resolves the run in the experiment's
+  snapshot, including archived runs, before selectively reading its audit and
+  signals `ledgr_run_not_found` for unknown, foreign-snapshot or orphaned IDs,
+  while `NULL` from any promotion reader means the run has no stored audit.
 
 <a id="contract-promotion-selection-status"></a>
 ### Selection Status And Eligibility
@@ -1202,6 +1228,12 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   panel requests. Only error-free DONE rows with complete performance enter
   that population. Preserve warnings and issue disclosure. A standalone
   return matrix proves only its own observations.
+- Every member of a review ranking must qualify as DONE at extraction,
+  including alternatives beyond the preview. Require coherent counts,
+  unique components, consecutive integer ranks and a positive display
+  limit. Count a warned DONE member once per ranked occurrence even
+  when also shown in issues. It remains selectable. A choice can have
+  an undefined score. Its position alone establishes no optimum.
 - A frozen or assumed-terminal `DONE` candidate or run stays eligible for
   ranking, filtering, extraction and promotion under its declared model; its
   valuation flags travel beside ranking output in review and comparison.
@@ -1446,6 +1478,20 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   headers and member assertions before hashing. `character(0)` is an empty set;
   complete sets establish omission for their knowable effective state, while
   partial sets never fabricate negative assertions.
+- Set declarations of one universe that share both resolved clocks are one
+  authority and must not depend on order (Cut 69 LDG-3456, membership MA1).
+  With only partial sets in a tied group their union holds. With a complete
+  set, every complete set in the group must hold the same members and every
+  partial set must stay inside them; otherwise the family refuses with
+  `ledgr_fact_membership_tie_conflict`, a subclass of
+  `ledgr_fact_structural_conflict` carrying the universe, both clocks and, in
+  byte order, the set IDs of the group that holds the disagreement. The check
+  runs when the family is
+  built, again after civil labels resolve, and on the stored declarations at
+  seal, over the whole bundle including ties outside any run window. A
+  declaration without a resolved knowledge time joins no group.
+  Effective-time then knowledge-time precedence, the interval rules and the
+  missing-knowledge policy are unchanged.
 - Invalid observations fail snapshot creation by default. The dataframe adapter
   may exclude them only through explicit
   `invalid_observations = "quarantine"` with declared sessions. Excluded rows,
@@ -1715,6 +1761,16 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   shadow a lower-precedence tie. Future facts may change snapshot and descendant
   identity but must not rewrite earlier context, errors, features, or supported
   telemetry.
+- A membership state is attributed to every set declaration of its winning
+  clock group that asserts it (Cut 69 LDG-3456). A member cites the complete
+  and partial sets that contain it with their asserting rows; an omission
+  cites every tied complete set. The evidence IDs of a state are unique and
+  in byte order, so a member asserted by one set cites its row and then its
+  set (`fact:..|set:..`). Both resolvers, the reading
+  one and the fold's prepared one, give the same attribution, and their
+  remaining `set_id` and interval `fact_id` tie-breaks use byte order, never
+  the session locale. Development builds before the Cut 64 format establish
+  no membership-correspondence evidence.
 - Declared-session decisions occur at declared session closes. Each
   non-terminal decision resolves execution-time facts and records accepted
   fills and events at the next declared session opening. Membership remains
@@ -2000,6 +2056,34 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   compression methods, preserving other exclusions; this also affects joined
   caller connections, is not restored at close, and failure to apply it fails
   the open.
+- Three DuckDB settings change what a statement means and are instance-wide
+  unless a connection sets its own: `default_order`, `default_null_order` and
+  `default_collation` (Cut 70 LDG-3459). Under supported use none of them
+  silently changes economics, chronology, identity, membership, write scope,
+  stored values, recovery or the reading of retained evidence.
+  - **Pin.** On every connection `ledgr_store_open()` opens, right after the
+    Roaring statement and before any store read, ledgr sets the three for
+    that session only (`ASC`, `NULLS_LAST`, empty collation). A peer on the
+    same instance keeps its own values. `ledgr_db_init()` returns its
+    connection with the three session values reset, following the instance.
+  - **Check.** The store gate reads the three values in its one statement.
+    After its format refusals it refuses any other value with
+    `ledgr_duckdb_setting_unsupported` (also `ledgr_invalid_con`), carrying
+    `setting` and `value`. Accepted: `ASC` or `ASCENDING`; `NULLS_LAST` only;
+    the empty collation, not an explicit `binary`. Refusals that run before
+    the gate keep precedence; an argument refusal that runs after it follows
+    the settings refusal.
+  - **Before an effect.** A setting left changed during a call is refused by
+    one further check before `ledgr_snapshot_list()`,
+    `ledgr_snapshot_info()` and `ledgr_validate_schema()` return, before
+    `ledgr_snapshot_seal()` returns an already sealed hash, before it
+    commits, and before recovery commits (`ledgr_state_reconstruct()` and a
+    resumed `ledgr_run()`), whose transaction then rolls back with nothing
+    published. A settings refusal never marks a snapshot `FAILED`: a seal
+    failure with a refused setting in force leaves the snapshot `CREATED`
+    and raises the settings class with the seal error as its parent.
+  - **Boundary.** Code that changes and restores a setting between ledgr's
+    statements to get past these checks is outside the guarantee.
 - Runner-owned DuckDB write connections must issue `CHECKPOINT` before
   disconnect/shutdown when a later fresh connection is expected to read the
   same database file.
@@ -2129,7 +2213,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   Expected valuation exhaustion, unavailable risk marks, unsupported terminal
   settlement, and reconciliation stops return through the normal fold
   transaction and finalize as `INCOMPLETE`, preserving only accepted prefix
-  economics. Unexpected fold exceptions remain `FAILED`, roll back the fold
+  economics. For n valued pulses, decoded stop rows must agree with the
+  completion reason and stage at pulse n + 1 for valuation, or pulse n for
+  risk and affordability. Unexpected fold exceptions remain `FAILED`, roll back the fold
   transaction, and record error diagnostics only after that rollback.
   A nonterminal attempt may retain its evidence until the next invocation.
   Before rerunning, ledgr validates identity, snapshot trust and any terminal
@@ -2210,7 +2296,7 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   on stopped IDs, assumption availability and all five flags. Preserve
   zero values, partial intervals, UTC timestamps and exposure evidence.
   Reject inconsistent saved completion with `ledgr_sweep_invalid_completion`.
-- Availability-aware `DONE` and `INCOMPLETE` completion rows are terminal
+- On both clocks, `DONE` and `INCOMPLETE` completion rows are terminal
   evidence. Repeating an achieved `INCOMPLETE` run ID verifies identity and
   validates the exact stored equity timestamp prefix and recorded stop
   diagnostic before returning without invoking strategy code, deleting a
@@ -2419,9 +2505,12 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   exact committed prefix against the bound calendar without rewriting it.
 
 - `ledgr_run_open()` returns a `ledgr_backtest` handle for terminal `DONE` and
-  availability-aware `INCOMPLETE` runs. Opening validates incomplete bounds
-  and must not execute strategy code, recompute fills, or mutate persistent
-  run artifacts.
+  `INCOMPLETE` runs on either clock. For INCOMPLETE, bind and prove the
+  recorded snapshot before deriving the calendar. Require intended bounds
+  and the exact ordered equity timestamps through the last fully valued
+  pulse, or an empty prefix before the first valuation. Check the
+  [recorded stop](#contract-persistence-fold-evidence). Opening never
+  executes strategy code, recomputes fills or repairs persistent evidence.
 - `ledgr_run_label()` and `ledgr_run_archive()` mutate only run metadata.
   They must never rename `run_id`, delete artifacts, or change experiment
   identity hashes. Archive is non-destructive and idempotent.
@@ -3830,7 +3919,9 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 - `ledgr_run_explain(bt, instrument_id, ts_utc)` joins one retained decision
   trace to its availability, execution, valuation, feature-identity, position,
   and terminal evidence. The `ledgr_run_explanation` tibble uses filtered
-  trace and availability reads and prints offline. `ts_utc` is decision time.
+  trace and availability reads. It prints offline as a single-decision record,
+  history, selection or empty result, preserving exact recorded codes and
+  using only evidence in the returned value. `ts_utc` is decision time.
   Count linked attempts per decision and instrument before reading execution
   fields. Zero leaves `execution_ts_utc` missing. One supplies the recorded
   UTC time, also missing for a final-pulse refusal without an execution
@@ -4017,6 +4108,13 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   Without committed completion, refuse and direct the caller to full
   admission through `ledgr_run()`. A contradictory proof cannot authorize
   publication or a new attempt. `ledgr_run_open()` remains read-only.
+- Reopening an incomplete run and reconstruction derive the same calendar
+  from the verified recorded source, each retaining its own proof and
+  source lifetime. Use ordered distinct sealed instants with complete
+  registered-universe coverage for bars, or the full declared sessions
+  including open sessions without observations. A permitted continuation
+  adds only the next execution opportunity. Never derive pulses from
+  surviving equity rows.
 - Validate terminal evidence against the run calendar. An `INCOMPLETE`
   stop must agree in stage, reason and pulse, including before the first
   valuation. In that case verify the config and return the opening positions
@@ -4075,7 +4173,14 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   `ledgr_sweep_results` view with applicable source and risk lineage, including
   `risk_chain_hash` and `risk_plan`. Compatible plain input must not gain
   invented lineage. `review$top` is a lineage-free presentation table, not a
-  promotion-ready candidate surface.
+  promotion-ready candidate surface. Direct review extraction preserves the
+  exact candidate and [promotion audit](#contract-promotion-commit) of
+  extraction from `review$ranked`, including order, position and any
+  original row and lineage. Never rerun or parse `rank_by`. Require
+  `top` to cover the first `min(n, nrow(ranked))` rows in order and
+  agree on shared native fields, including flags and scores. Settings
+  text supplies no selection evidence. Rebuild stale reviews from the
+  intended population.
 - Sweep-result restoration preserves `risk_chain_hash` and `risk_plan`
   when present and preserves their absence on compatible plain input as `NULL`
   rather than

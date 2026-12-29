@@ -129,7 +129,7 @@ test_that("seed coordinates ignore grid authoring and labels and include both re
   grid <- ledgr::ledgr_grid_named(low = list(strategy = list(n = 1L), feature = list(k = 1L)),
                                    high = list(strategy = list(n = 2L), feature = list(k = 2L)))
   wf <- grid_walk(mapped, grid, 7L)
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   scores <- wf$scores
   for (i in 1:2) {
     train <- scores$window == "train" & scores$candidate_label == grid$labels[i]
@@ -143,7 +143,7 @@ test_that("seed coordinates ignore grid authoring and labels and include both re
   grid_spec <- function(i) list(strategy = list(n = i), feature = list(k = i))
   other <- ledgr::ledgr_grid_named(a = grid_spec(2L), b = grid_spec(1L))
   again <- grid_walk(mapped, other, 7L)
-  on.exit(lapply(again$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(again$test_runs), add = TRUE)
   expect_identical(again$session_id, wf$session_id)
   expect_identical(again$test_runs[[1L]]$run_id, wf$test_runs[[1L]]$run_id)
   con <- ledgr:::get_connection(s)
@@ -257,7 +257,7 @@ test_that("generated labels reach every stored label field and their bindings ve
   # Walk-forward members, training rows and selections carry the labels; the
   # test row keeps its test run ID and the grid binding protects the labels.
   wf <- grid_walk(exp, grid, 7L)
-  on.exit(lapply(wf$test_runs, close), add = TRUE)
+  on.exit(close_walk_test_runs(wf$test_runs), add = TRUE)
   id <- wf$session_id
   expect_identical(column("SELECT candidate_label FROM walk_forward_grid WHERE session_id=? ORDER BY member", id),
                    labels)
@@ -280,7 +280,7 @@ test_that("a portable sweep keeps unresolved, empty, omitted and shared definiti
   make <- function(w) ledgr::ledgr_sweep(exp,
     ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = w)), seed = 12L)
   wf <- grid_walk(exp, ledgr::ledgr_grid_cross(features = ledgr::ledgr_feature_grid(n = 0:2)), 7L)
-  invisible(lapply(wf$test_runs, close))
+  close_walk_test_runs(wf$test_runs)
   scores <- ledgr::ledgr_walk_forward_scores(s, wf$session_id)
   bad <- scores$status == "FAILED"
   expect_true(any(bad))

@@ -81,19 +81,39 @@ ledgr_external_path <- function(x) {
   }
 }
 
+# A missing leaf can prevent Windows from expanding a short directory
+# name. Resolve only the existing parent and keep the literal filename.
+# Registration still compares this locator exactly before attachment.
+ledgr_external_locator <- function(path) {
+  key <- ledgr_db_path_key(path)
+  if (.Platform$OS.type != "windows" || file.exists(path) ||
+      !ledgr_external_path(key) || endsWith(key, "/")) return(key)
+  parent <- dirname(key)
+  if (!dir.exists(parent)) return(key)
+  resolved <- tryCatch(normalizePath(parent, winslash = "/", mustWork = TRUE),
+                       error = function(e) NULL)
+  if (is.null(resolved) || identical(parent, resolved)) return(key)
+  file.path(resolved, basename(key))
+}
+
 ledgr_declared_source <- function(cfg, external) {
   if (!ledgr_binding_text(cfg$data$snapshot_id) || !ledgr_binding_text(cfg$data$snapshot_hash)) {
     rlang::abort("Snapshot ID and root must be nonblank.", class = "ledgr_invalid_config")
   }
   path <- cfg$data$snapshot_db_path
-  if (!is.null(external) &&
-      (!ledgr_binding_text(external) || identical(external, ":memory:") ||
-       dir.exists(external) || ledgr_same_db_path(external, cfg$db_path))) {
-    rlang::abort("A split run requires a distinct snapshot file.", class = "ledgr_invalid_config")
+  if (is.null(external)) {
+    locator <- NA_character_
+    agrees <- is.null(path) || ledgr_same_db_path(path, cfg$db_path)
+  } else {
+    if (!ledgr_binding_text(external) || identical(external, ":memory:") ||
+        dir.exists(external) || ledgr_same_db_path(external, cfg$db_path)) {
+      rlang::abort("A split run requires a distinct snapshot file.", class = "ledgr_invalid_config")
+    }
+    locator <- ledgr_external_locator(external)
+    agrees <- ledgr_external_path(locator) &&
+      (is.null(path) || identical(path, external) || identical(ledgr_external_locator(path), locator))
   }
-  locator <- if (is.null(external)) NA_character_ else ledgr_db_path_key(external)
-  if ((!is.null(external) && !ledgr_external_path(locator)) ||
-      (!is.null(path) && !ledgr_same_db_path(path, external %||% cfg$db_path))) {
+  if (!agrees) {
     rlang::abort("Ambiguous snapshot source declaration.", class = "ledgr_invalid_config")
   }
   list(id = cfg$data$snapshot_id, root = cfg$data$snapshot_hash,

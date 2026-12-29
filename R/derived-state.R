@@ -29,6 +29,11 @@ ledgr_recover_run <- function(con, run_id, record, requested_hash = NULL) {
     if (!identical(input$record, record)) ledgr_snapshot_mismatch()
     ledgr_prove_source(con, force = TRUE)
     rebuilt <- ledgr_rebuild_derived_state(con, run_id, input, requested_hash)
+    # Last statement before the commit (Cut 70 LDG-3459). A setting left
+    # changed after the gate above would have decided which rows the replay
+    # read and which the repair or publication wrote: refuse, and the
+    # transaction rolls back.
+    ledgr_store_settings_check(con)
     ledgr_reconstructed_state(rebuilt, input$config$universe$instrument_ids)
   })
 }
@@ -46,26 +51,31 @@ ledgr_check_publication_config <- function(input, run_id, requested_hash) {
   invisible(TRUE)
 }
 
-# Called only within the recovery transaction, after proof of the bound source.
-ledgr_rebuild_derived_state <- function(con, run_id, input, requested_hash) {
-  cfg <- ledgr_run_parameters(con, run_id, input$config)
-  record <- input$record
-  instrument_ids <- cfg$universe$instrument_ids
-  start_ts_utc <- cfg$backtest$start_ts_utc
-  end_ts_utc <- cfg$backtest$end_ts_utc
-  availability_active <- ledgr_availability_config_active(cfg)
-  if (availability_active) {
-    provider <- ledgr_availability_session_source(con, record$id)
+# Opening and recovery each bind and prove their own source. Keep all
+# declared sessions for scheduling and pre-window marks. A carry window's
+# next open extends execution only, never the valued prefix.
+ledgr_stored_run_clock <- function(con, cfg) {
+  window <- cfg$backtest
+  id <- cfg$data$snapshot_id
+  if (ledgr_availability_config_active(cfg)) {
+    provider <- ledgr_availability_session_source(con, id)
   } else {
-    # Carry windows can execute the final decision on the next bar. Include
-    # that bar in the proven clock, never in the valued window or its marks.
-    axis <- ledgr_pulse_timestamps(con, record$id, instrument_ids, start_ts_utc,
-      cfg$backtest$final_execution_ts_utc %||% end_ts_utc)
+    axis <- ledgr_pulse_timestamps(con, id, cfg$universe$instrument_ids,
+      window$start_ts_utc, window$final_execution_ts_utc %||% window$end_ts_utc)
     provider <- list(sessions = ledgr_bar_native_sessions(axis))
   }
   calendar <- ledgr_availability_run_calendar(
-    provider, start_ts_utc, end_ts_utc, cfg$backtest$final_execution_ts_utc
+    provider, window$start_ts_utc, window$end_ts_utc, window$final_execution_ts_utc
   )
+  list(provider = provider, calendar = calendar)
+}
+
+# Called only within the recovery transaction, after proof of the bound source.
+ledgr_rebuild_derived_state <- function(con, run_id, input, requested_hash) {
+  cfg <- ledgr_run_parameters(con, run_id, input$config)
+  clock <- ledgr_stored_run_clock(con, cfg)
+  provider <- clock$provider
+  calendar <- clock$calendar
   proof <- ledgr_run_completion_read(con, run_id)
   if (input$status == "CREATED" && !is.null(proof)) {
     ledgr_run_terminal_evidence_abort("CREATED status contradicts a committed terminal fold.")
