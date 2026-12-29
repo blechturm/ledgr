@@ -12484,7 +12484,8 @@ cuts:
   - id: 69
     name: "Refuse order-dependent membership ties"
     cut: "2026-12-29"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-29 by the maintainer, accepting WS131 (LDG-3456) after its independent close review (three correction rounds, the third authorized by him, and a passing final check of the probe and evidence) and combined integration qualification q3 at 51dec905 (Windows and Linux checks OK, debug comparison identical). He accepted the production-line variance (167 net against 60 to 90 estimated) as justified by validation, deterministic resolution and attribution, and the recorded cost evidence as sufficient. Integrated by merge into integration/v0.3.0."
     workstreams: [131]
     accepted: >-
       Maintainer approved the [proposal](https://github.com/blechturm/ledgr/blob/c635b94c/dev/audit/ws3_ws9/cut69.md)
@@ -14693,9 +14694,11 @@ workstreams:
   - id: 131
     name: "Order-independent membership authority"
     cut: 69
-    status: "pending"
+    status: "complete"
+    accepted: "2026-12-29: the maintainer accepted the independent review and qualification evidence and approved closure of Cut 69 (WS131, LDG-3456)."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3456", reason: "Admission semantics and attribution change for tied declarations."}
+    close_review: "Independent Codex sessions, Type 1; WS3/WS9 (Claude) implemented; [close_review.md](../../../dev/audit/ws131/close_review.md). Round 1 at 2cfe770c: CHANGES_REQUIRED, five major findings (admitted empty ties broke the prepared resolver; a pasted key could mix universes at seal; scale-dependent citation work; attribution tests missed a wrong fact ID and locale order; byte-sorted evidence IDs everywhere, confirmed by the maintainer). Round 2 at be6f8d8a: CHANGES_REQUIRED, findings 1, 2, 4, 5 and 6 resolved; two items left. Round 3 at 40343f75, authorized by the maintainer: finding 3 resolved (lazy clock groups, one collapse per cell); the probe's numeric channel left. Final check at 811a71a2 with the evidence run: PASS (callback values as binary doubles; six refusals and three admissions under two collations; 849 installed topic expectations; 36 identity values equal; no material cost regression in two runs per build on a shared machine). Whole suite, debug comparison and package checks from combined qualification q3."
   - id: 133
     name: "Connection-level protection against shared DuckDB settings"
     cut: 70
@@ -30051,7 +30054,7 @@ tickets:
   - id: "LDG-3456"
     title: "Refuse order-dependent membership ties at settlement and attribute all applicable declarations"
     workstream: 131
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: []
