@@ -7,6 +7,13 @@ allocation and coordination. M1 retains implementation, qualification and
 independent review of Cuts 61–65. The [packet](../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml)
 alone sequences registered work. No release merge or production scope change.
 
+## Cut 63 ready for maintainer decision
+
+[Handoff](handoff-63.md) for plan/m1-cut63 at 891051f5, based on
+65ac3a8d. Please route the proposal, provisional brief and independent
+responses together. No registration yet. Includes light installed
+rechecks for WS126/127 preparation. Queue unchanged.
+
 ## Fixture coordination and integration · updates 15–17
 
 I confirm the fixture plan. All suite, installation and qualification
