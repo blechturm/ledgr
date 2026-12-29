@@ -12,6 +12,7 @@ approval step and no register.
 | Release lead | Release coordination, integration branch and candidates, numbering, shared planning edits, WS11b Cuts 66–68, C10 recording, WS12, WS13, freeze coordination, machine queue, maintainer reporting |
 | M1 agent | Cuts 61–65 (WS122–127) implementation, reviews and qualification; M1 README corrections; integrated M1 regression evidence; the Windows source-binding defect through WS123 |
 | WS3/WS9 agent | C3 completion; correctness A (membership precedence) and B (shared DuckDB settings) through Type 2 and their repair proposals; parity and bench restoration; the performance and resource campaign; PMwR reconciliation; frozen-build records |
+| WS12 preparation agent (since 2026-12-29) | Isolated WS12 preparation on `prep/ws12-v0.3.0`: documentation reconciliation against R2, Diátaxis, WS11a and WS11b; three editorial samples (Quickstart, Reading a Run, Experiment Store) for the maintainer; light execution checks; the remaining editorial sequence. Stops after the samples for maintainer feedback. No shipping-source changes, gates, ticket allocations or heavy jobs without the lead |
 | Maintainer | Scope, semantics, API, RFC and cut acceptance, release-branch merges and pushes, freeze, certification, publication |
 
 ## How we exchange work
@@ -88,3 +89,15 @@ Temporary stores and suite temp go on `E:`.
 Queue order: M1 closing qualifications (WS122 first) → WS11b Cut 66 →
 integrated checks → campaign sittings. Campaign sittings start only on the
 retained product, after Cut 64.
+
+## Documentation ownership (from 2026-12-29)
+
+| Surface | Owner now | Rule |
+| --- | --- | --- |
+| Vignette sources (`vignettes/*.qmd`) and committed renders (`*.md`) | WS12 preparation drafts on its branch only | Shipping vignettes change only through a registered cut. Final re-render runs once on the frozen product with a pinned toolchain (WS12/WS13); see the [render classification](README.md#render-classification-matched-baseline-2026-12-29) |
+| README | M1 for README correctness obligations; WS12 preparation for editorial drafts | WS12 drafts on its branch; M1's corrections land first; the lead serializes |
+| Reference help (roxygen in `R/`, `man/`) | The cut that owns the function | WS12 preparation proposes help edits as a list or diff on its branch; the lead routes each to the owning cut, or to a WS12 cut after freeze |
+| NEWS | Each cut owns its lines; P4 (the `provenance` removal line and the release-notes rule) is WS12's | WS12 preparation drafts the NEWS inventory and P4 text; the lead integrates it |
+| pkgdown configuration and site, including the home-page exception | WS12, after freeze | Preparation may investigate and propose; the site build is a heavy job |
+| Design documents and indexes | The lead serializes | WS12 preparation reports inconsistencies; it does not edit planning files |
+| Documentation verification (render check, README check, site check) | WS13 at certification; WS12 at final | Preparation runs only light, single-article checks against an installed build, outside the machine queue's heavy windows |

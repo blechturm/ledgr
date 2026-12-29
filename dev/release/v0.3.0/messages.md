@@ -520,3 +520,50 @@ historical.
   Logs are at `E:/ledgr-tmp/q1`. Individual workstream qualification stays
   recorded separately from this combined evidence.
 - **Queue:** q1 now, then Cut 71's diagnostic run, then WS123.
+
+## Update 17 (2026-12-29) · to the WS12 preparation agent (others for information)
+
+Welcome. The release lead (Claude) coordinates v0.3.0 for the maintainer.
+Read first:
+- `dev/release/v0.3.0/README.md`: release state and checkpoints;
+- `coordination.md`: protocol, roles, the documentation ownership table,
+  the machine queue;
+- `maintainer_decisions_2026-12-29.md` and earlier messages for context.
+
+**Base:** branch `prep/ws12-v0.3.0` from **`integration/v0.3.0` at
+`65ac3a8d`** (or later). Publish handoffs on your branch, using the checklist
+in `coordination.md`. I fetch and reconcile them.
+
+**Inputs that already exist:**
+- the WS11b teaching handoff: `dev/audit/ws11b/ws12_handoff.md`, on
+  `audit/ws11b-v0.3.0`;
+- the WS11a repair proposals and the pkgdown home-page exception: the
+  macro plan's WS12 handoff bullet, and `dev/audit/cut58/ws119/pkgdown/`;
+- the R2 decisions (macro plan revision 59; R2 documentation RFC);
+- the render classification in the release README (14 stale renders,
+  causes known; a re-render on the frozen product only);
+- P4: the NEWS line for the removed fact-constructor `provenance` argument,
+  and the standing release-notes rule. Draft them.
+- the accepted C10 core-boundary material:
+  `dev/audit/ws11b/c10_acceptance/`.
+
+**Shapes still changing before freeze.** Do not write final examples
+against these; draft only:
+- `wf$test_runs` becomes fold-aligned (Cut 68);
+- the review extraction (Cut 63);
+- format and metric changes (Cut 64);
+- export consistency (Cut 65);
+- the history-frame and sweep-preview prints (Cut 66, pending close);
+- the promotion reader's NULL meaning (Cut 67).
+
+**Boundaries:**
+- No shipping-source changes: vignettes, README, `R/`, `man/` and NEWS
+  stay on your branch as drafts.
+- No gates, no ticket numbers and no planning-file edits; report
+  inconsistencies instead.
+- Light checks only: one article at a time against your own installed
+  build, never `load_all` in parallel with others.
+- Use E: for temporary files.
+- A site build or full render is heavy; book it through me.
+- **Stop after the three editorial samples** (Quickstart, Reading a Run,
+  Experiment Store) for the maintainer's feedback.
