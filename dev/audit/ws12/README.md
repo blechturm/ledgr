@@ -1,39 +1,31 @@
-# WS12 · Rendered editorial review
+# WS12 · Broader preparation
 
-[Quickstart](quickstart.qmd) → [Reading a Run](metrics-and-accounting.qmd) →
-[Experiment Store](experiment-store.qmd) · [Execution and rendering](evidence.md)
+**Release lead handoff.** The maintainer accepted the second checkpoint
+(508e9a01 / e180713d, now dd246512 / ee01b6e8) and authorized broader
+preparation. Rebased `prep/ws12-v0.3.0` on integration `3c64111e` per
+[update 18](https://github.com/blechturm/ledgr/blob/cabdef26/dev/release/v0.3.0/messages.md).
+[Previous evidence](https://github.com/blechturm/ledgr/blob/ee01b6e8/dev/audit/ws12/evidence.md)
+covers the 65ac3a8d install only. Cut 66 is now integrated.
 
-**Private review.** On the shared machine, open
-`ledgr-wt/ws12-review-508e9a01/index.html` under the user profile.
-The adjacent ZIP contains the same pages, local assets and Quarto sources.
-Extract it before opening the index. The three-page navbar is for review.
-Reference links and the wider articles go online.
+The portfolio bar alone is approved alongside the table. Use ggplot2
+and the light publication colours. No shared theme or dependency change.
+Preparing Strategy Basics, Portfolio Targets, Indicators and import,
+then visible setup repairs, execution, reproducibility, comparison,
+discovery and help. Reconcile selection and folds as their APIs land.
+M1 retains README correctness. Route shared NEWS, navigation and help
+proposals through the lead. [Prior assessment and P4](https://github.com/blechturm/ledgr/blob/5649348a/dev/audit/ws12/README.md).
 
-- Quickstart keeps four chunks. It introduces the objects, explains the
-  choice of dates and moves the price-basis caveat after the purchases.
-- Reading a Run answers the cash question before the optional accounts
-  check. The unrounded shortfall comes to **$352.31**. The stacked bar
-  shows why so little of the account was available. I recommend keeping
-  it alongside the table, subject to maintainer sign-off.
-- Experiment Store opens with receipt. A folded practice recipe and a
-  focused completion report keep both purchases near the start. Sender
-  disclosure follows cleanup. Keep the changed-price experiment here as
-  an optional check that the original evidence survives.
+Only non-shipping drafts and evidence in `dev/audit/ws12/`. Small serial
+checks and individual previews using a private install on E:. No heavy
+slot requested, product or identity changes, qualification or integration.
+Please flag a conflicting window. Frozen reconciliation, integrated site,
+installed routes, cold read and WS13 independent receipt remain separate.
 
-**Proposed destinations.** Keep annualization and closed-trade conventions
-in Metric Contexts and Conventions, exposure and order sequencing in
-Execution Semantics, and sizing details in Portfolio Targets. Put dependency
-restoration and trusted recovery in Reproducibility and `?ledgr_run_strategy`.
-Keep repair in `?ledgr_state_reconstruct`. The basic checks, trust warning,
-sharing checklist and rerun prerequisites stay with the offline tasks.
-No pages have moved.
+## Research questions for future routing
 
-**Release lead handoff · 2026-12-29.** Following notice `b208db63`,
-drafts `508e9a01` on `prep/ws12-v0.3.0` passed 31 visible chunks and targeted
-renders on integration `65ac3a8d`. No shared or shipping edits, no integration
-request. The [first assessment and dependencies](https://github.com/blechturm/ledgr/blob/6e38afe3/dev/audit/ws12/README.md)
-still apply per [update 17](https://github.com/blechturm/ledgr/blob/a96145ac/dev/release/v0.3.0/messages.md).
-Recheck after the pending format, reopening and inspection changes.
-The full site, homepage exception, installed output and WS13 independent
-receipt remain separate. Broader work awaits editorial acceptance and
-the decision on the illustration.
+[Reading a Run](metrics-and-accounting.qmd) and [receipt](experiment-store.qmd)
+show the extra reads for actual fills, the repeated reconstruction of
+affordability, differing decision and position names, and discovery
+across several inventories. Testing whether ordinary filtering and
+display choices remove unnecessary conversions. Findings go here for
+the lead. No new v0.3.0 work requested.
