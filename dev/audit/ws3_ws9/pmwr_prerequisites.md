@@ -10,6 +10,30 @@ I keep one thing: the ledgr release's reading of the resulting evidence, and
 the release side of the amendment
 ([pmwr_amendment_narrow.md](pmwr_amendment_narrow.md)).
 
+## Corrections, later on 2026-12-29
+
+From the bench agent's first handoff (bench branch `coord/release-v0.3.0`,
+local commit `1f83d41`, `coordination/release-v0.3.0/handoff-2026-12-29.md`).
+I checked the first two myself. The text below is left as written.
+
+1. **The bench commits are public.** The eight commits were pushed at about
+   09:52 Vienna time on the maintainer's instruction. I read the remote again:
+   `main` is `06fb7c9`. My earlier read of `eb364b8` predates the push.
+   Section 3's "Unpushed" row, section 5 item 6 and the first row of section
+   8 no longer hold: a record made with the current harness can be replayed
+   the documented way. The image is still unpublished.
+2. **A stored timing block cannot be re-timed by a correction.** In
+   `bench.R` the reuse branch comes before the correction branch, so a
+   completed stored block is always reused; `--correction` only reopens a
+   block that was attempted and left no stored result. This corrects the
+   amendment contribution, not this file.
+3. **`qualify` does keep attempts.** Each record folder has its
+   `attempts.json`. What it lacks is a refusal across records. Section 5
+   item 3 said it has no attempt ledger; that was too strong.
+
+The bench agent also confirmed the seeding step of section 4 as the bench
+owner and used it in a probe on a workload outside the four rows.
+
 ## 1. What you take over
 
 1. Bench revision, lock, adapter and qualification verification.

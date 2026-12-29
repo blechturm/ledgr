@@ -11,6 +11,55 @@ Scope: the four external PMwR rows only (10 x 7200, 1166 x 252, 20 x 23400,
 local bench `main` `06fb7c9`, whose plan differs from the public one
 ([handover, section 3](pmwr_prerequisites.md)).
 
+## Revision after the bench agent's handoff (later on 2026-12-29)
+
+Source: the bench agent's handoff 1 (bench branch `coord/release-v0.3.0`,
+local commit `1f83d41`), sections 2 and 7. It found no conflict between the
+proposed text below and the bench's accepted design, and corrected one row
+of my decision table. What changes here:
+
+- **Row 6 of the table is resolved.** The bench's commits are public
+  (`main` at `06fb7c9`, which I confirmed on the remote). The method this
+  amendment adopts is at a public commit. What remains unpublished is the
+  image: a record replays exactly only where that image exists.
+- **Row 1's second option does not exist.** I wrote that the bench allows a
+  stored block to be timed again as a recorded correction. It does not: a
+  completed stored block is always reused. I checked the runner; the reuse
+  branch comes before the correction branch.
+- **What exists instead** is the bench owner's proposal, which I support
+  from the release side:
+  1. The release row uses the stored PMwR timing and ledgr's timing on the
+     frozen commit, with both sessions' statements, under proposed item 3.
+  2. Beside it, as a control and not as the row, one same-session
+     development run of PMwR and ledgr on the four workloads, reported
+     apart. It stores nothing, and it turns the stated limit of the blocked,
+     cross-session method into a measured figure. About 25 minutes.
+- **Two additions to the proposed text**, taken from the bench assessment:
+  - A ratio is stated to two significant figures, and a difference below
+    about 10 percent is not interpreted. Two sessions 14 hours apart on this
+    host moved PMwR's and ledgr's warm medians by 2 to 5 percent in the same
+    direction; that is two sessions, not a calibration.
+  - A stored timing is void if the host identity changes. An update of
+    Docker Desktop or of the WSL kernel before the release run voids every
+    stored peer timing.
+
+**Does this meet WS3's obligation?** In direction, yes. Revision 35 asks for
+four rows, recorded and not gating, validated on the frozen build or with
+their reuse justified. The proposal times ledgr on the frozen commit,
+justifies PMwR's reuse by the bench's identity rule and shows it with the
+control. Two things are still owed before I can say it is met: the four
+qualification results on a v0.3.0 build, and then on the frozen one.
+
+**Decisions this leaves for the maintainer**, replacing rows 1 and 6:
+
+| # | Decision | Release-side view |
+| --- | --- | --- |
+| 1 | Blocked order with a stored PMwR timing for the release row | Accept, with the same-session control beside it |
+| 6a | Which run is the release's evidence. The bench's release run needs the release tag to exist, so it can only follow the tag | A development run on the frozen commit, under the plan's conditions, is enough for WS3: the rows are descriptive and not gating. The run on the tag is the bench's publication step and is not a release dependency |
+| 6b | Hold Docker Desktop and WSL updates until the release-side runs are done | Yes. Otherwise every stored peer timing is void |
+
+Rows 2, 3, 4, 5 and 7 stand as written below.
+
 ## What does not change
 
 - **The internal v0.2.2 comparison** stays in ledgr, on the shared timing
