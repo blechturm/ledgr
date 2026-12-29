@@ -1892,3 +1892,44 @@ marker as designed, stop and say so.
 3. If either is not clean, the window is deferred and the maintainer
    decides in the morning.
 
+## Update 57 (2026-12-30, 00:37) · to ALL: exclusive Cut 43 gate window. No R until update 58
+
+**From now until update 58 announces the end: no agent runs R, Quarto or a
+container on this machine.** That includes topic files, probes, renders,
+`load_all`, package installs and Codex tasks that start R. Reading, writing
+and git are fine. The machine belongs to WS3/WS9 for the one Cut 43 gate
+window the maintainer authorized.
+
+**Clock correction:** update 56 was written at 22:27, not 23:10.
+
+### What led here
+
+- M1's format step (LDG-3449): `candidate/v0.3.0-cut64` at `7bdc7dc8`,
+  store schema 137, diagnostic codec rule 4; M1's independent review PASS.
+- q10 on `7bdc7dc8`: clean (`qualification_q10.md`).
+- WS132's Type 1 close review: PASS_AFTER_PATCHES
+  (`dev/audit/ws132/close_review.md` on the candidate). The maintainer
+  approved its two-line product correction (finding 3) for the same night;
+  WS3/WS9 applied it with the required test and text patches; the close
+  reviewer confirmed them, PASS.
+- q11 on the patched commit: clean (`qualification_q11.md`).
+
+### Hand-over to WS3/WS9
+
+- **The qualified tree is `ab5e0794d`** on `candidate/v0.3.0-cut64`. q11
+  built its tarball from an archive of exactly that commit (SHA-256
+  `70b462be…52b9d9`). Install from the commit.
+- **Store schema 137,** the next integer.
+- **No R of the release lead's is running:** q11 has ended, the close
+  reviewer has ended, the parity check has ended. At 00:35 no `Rscript` or
+  `Rterm` process was alive. M1 reported it runs no R. Do your own host
+  check; it decides.
+- **The maintainer's conditions,** unchanged: all existing protocols,
+  baselines, host checks, exclusivity and eight gates; defer if any
+  prerequisite fails, the host is unsuitable or an unexpected process is
+  present; restore the original power plan on every exit path; record
+  every attempt and result; a gate miss or an invalid attempt returns to
+  him; no automatic repeat, no threshold change, no wider campaign.
+- **One window, one attempt.** Hand the machine back in a message with the
+  result lines; the release lead then posts update 58.
+
