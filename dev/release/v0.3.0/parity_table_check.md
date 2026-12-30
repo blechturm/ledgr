@@ -390,3 +390,36 @@ The evidence establishes literal agreement for the keyed values that compare equ
 - Should durable recovery and two-fold selection be closed by reusing the publication fault and private fold-list constructor with the recorded fixtures?
 - Which actual two-worker and unread stored fields should be closed through the existing worker sink and read-only keyed table access, where pin records exist?
 - Which witnesses survive the joint Cut 64 change, and which need repeating under the existing invalidation rules?
+---
+
+## Release lead's read of the answer to the fifth check (2026-12-30, 03:17)
+
+Subject: `audit/ws3-ws9-v0.3.0` at `d6a21c42`, diff against `185c183f` in
+`dev/audit/ws3_ws9/parity/` (the table, the answer's "Preparation 19"
+section and five scripts). The whole diff was read; no R was run. No sixth
+commissioned check: no recorded count changed.
+
+| Owed by the fifth check | In the diff |
+|---|---|
+| Overlapping counts stated | Yes: 134 price cells (81 K49, 53 K51); 1,624 repeated cells in four diagnostics and projection pairs, 406 each (872 direct, 752 conditional) |
+| K3 and K4 named as inherited reader projections | Yes: LDG-302; both stay in outstanding coverage; the closing comparison is named and not run |
+| Delta and quantity differences linked to exact rows | Yes: 109 deltas to K31 plus four witness repeats; 113 quantities to K30 and K44 (226 join rows); the table says these rows do not establish LDG-3353's lot re-sum effect |
+| Substitution counter ignores rows that already differed | Yes, in `pin_replay_injections.R`: direct flags fall from eight to two; all 44 applicable cases stay caught (43 by a replay comparator, one by the direct comparator alone) |
+| Guard gaps | Six closed with a named refusal (invalid numeric text, price census population, duplicate grid mappings, current-only run IDs, mixed-source witness, absent fingerprint input); three stated as limits (discrete population filter, occurrence-order pairing in the old bounds script, capture credit by count and standing) |
+| Both-missing rows | Stated: 1,061 rows sit in class 2 in `row_homes.csv` and earn no arithmetic credit |
+| Questions for the maintainer | The fifth check's eight questions, each with the priced option that covers it or "none" |
+
+**Not verified by this read:** the guard probes and the unchanged-output
+comparison (WS3/WS9 did not rerun them either; the Codex task that wrote
+them reports them). The figures above are internally consistent.
+
+**One sentence still missing from the table,** taken from the fifth
+check's first finding: the six regenerated `feature_union_hash` values are
+all hashes of empty unions on both arms. They show that both builds hash
+an empty union alike; they say nothing about a non-empty union. Asked of
+WS3/WS9.
+
+**Standing.** Five independent checks and this read found no behavioural
+difference between the pin and the current build. Outstanding coverage is
+39 of 118 kinds and 75 of 235 workloads. The joint Cut 64 comparison is
+owed. The table can go to the maintainer with its questions.
