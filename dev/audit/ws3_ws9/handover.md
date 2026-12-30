@@ -47,6 +47,20 @@ observed and not attributed, 20 unavailable; both original union sweeps
 refused at admission on the integrated tree (Cut 52 LDG-3377). The
 coordinator's check 9 was interrupted and restarts with the host.
 
+Codex model choice for new delegations (maintainer's sixteenth message,
+plan `fa0e88a4e`, read it): default GPT-6.2 Sol at medium reasoning
+(`-m gpt-6.2-sol --effort medium`) for driver corrections, bounded
+investigations and documents; GPT-6.3 Astra high for residual parity
+attribution needing economic reasoning, methodology and substantive
+reviews; Sol low for routine verification and reconciliation; Luna low for
+mechanical edits, test runs and inventories. Start with the cheapest
+suitable model, escalate one tier on real complexity or when a finding may
+touch economic correctness, persistence, reproducibility or release
+integrity. A model change does not reset a correction counter; no review is
+weakened; no silent fallback to Astra high; running sessions are not
+interrupted to change model. For the four resumptions above: the two
+visible parity differences on Astra high, the other three on Sol medium.
+
 Not yet done and mine: the operator's private preparation script; the
 driver for the observer's control slot; adding the declaration capture and
 the checker exit statuses to the calibration driver; the calibration
