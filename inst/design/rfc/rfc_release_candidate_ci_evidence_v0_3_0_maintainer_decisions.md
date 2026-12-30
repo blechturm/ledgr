@@ -84,6 +84,104 @@ named. Acceptance does not claim implementation.
 The playbook and the release-gates contract are amended by the
 implementation cut, as the synthesis's Section 4 provides, not here.
 
+## Amendments of 2026-12-30, second set: the simplified certification (maintainer)
+
+Decided by the maintainer on 2026-12-30
+([record](https://github.com/blechturm/ledgr/blob/a1bb4a453/dev/release/v0.3.0/maintainer_decisions_2026-12-30.md),
+"Eighth message", and his acceptance of the focused review's five corrections and of
+the directory amendment the same day). The design is summarized in
+[ws13_design.md](https://github.com/blechturm/ledgr/blob/c9a2d2d83/dev/release/v0.3.0/ws13_design.md); the focused review is
+[ws13_third_review.md](https://github.com/blechturm/ledgr/blob/c9a2d2d83/dev/release/v0.3.0/ws13_third_review.md).
+Every clause of the synthesis and of this amendment that is not named here
+stands. Acceptance does not claim implementation, and authorizes no
+publication, production setting, credential or external repository.
+
+5. **Certificate (synthesis D1 and D7).** The bespoke machine-validated
+   certificate and the per-job record architecture are replaced by the
+   certification run on GitHub, artifact identity (the source tarball's
+   SHA-256 and the site's content identity) and a concise qualification
+   record. Conditions:
+   - *Completeness.* A successful aggregate job alone does not establish
+     that every mandatory job was among its dependencies. The final job
+     compares the run's actual jobs and matrix legs with a committed list
+     of expected ones; a missing, failed, cancelled or improperly skipped
+     mandatory result prevents certification. The independent census
+     review reconciles the accepted obligations with the implemented
+     workflow, including aggregate dependencies, matrix configurations,
+     conditional execution and skipped checks.
+   - *Durability.* The qualification record (Markdown is acceptable) and
+     the required evidence are attached to the GitHub Release and stay
+     useful after GitHub's log and artifact retention ends: candidate and
+     artifact identities, gate outcomes, exceptions, failure dispositions,
+     retry history and evidence references or attachments.
+   - *Terminal and registered evidence.* Section 2.3 and the registered-
+     record obligations are preserved in full. The hosted terminal-evidence
+     check is retained, using the existing verification functions. The
+     record may reference durable outputs of the existing checkers.
+6. **Retry (synthesis D8).** One native rerun of failed jobs, after the
+   coordinator has established eligibility from the original failure
+   evidence and recorded the run, the affected job, the failure class, the
+   supporting evidence and the time. Accepted transient classes only; one
+   clean retry on the same candidate and the same immutable build
+   artifact; both attempts and their evidence preserved; product and test
+   failures are never retried; a second failure blocks certification;
+   ambiguous cases go to the maintainer. A successful retry does not
+   establish that the first failure was transient. Documented coordinator
+   judgement and GitHub's attempt history replace machine enforcement of
+   the declaration's chronology.
+7. **Census (synthesis Section 5, item 1).** The permanent mechanical
+   checker is replaced by an independent review at the cut: an
+   independently enumerated inventory of workflow steps, playbook
+   prerequisites and binding contract requirements, reconciled with the
+   implemented gate structure, with one bounded deliberate omission to
+   show that the method detects a missing obligation.
+8. **Website identity (synthesis D1 and D9, step 7).** Archive-byte
+   identity of the site bundle is replaced by content identity: the
+   complete, deterministically ordered set of relative file paths with
+   their content hashes, computed and verified on both sides of the
+   transfer, detecting changed contents, additions, removals and renames.
+   The site is built once; publication deploys the certified contents
+   without rebuilding or substitution. The source package stays
+   byte-identical.
+9. **Rehearsal (synthesis D12 and Section 5, item 8).** The self-checking
+   rehearsal driver is replaced by a documented execution of the real
+   publication workflow against a disposable repository, recorded on a
+   checklist: refusal of altered artifacts and of unsuccessful or foreign
+   certification runs; publisher provenance and detection of a changed
+   publication implementation; protected approval and the agent-client
+   confirmation boundary; all six ruleset outcomes; actual promotion, tag
+   creation, Release creation and certified website deployment;
+   interrupted publication and controlled recovery; failure diagnostics
+   and the required measurements; confirmation that production state is
+   unchanged. A missing mandatory exercise or measurement leaves the
+   rehearsal incomplete. Creating and configuring the disposable
+   repository needs the maintainer's separate authorization.
+10. **Publication verification and provenance.** Publication is one
+    protected `workflow_dispatch` workflow of plain steps. After approval
+    and before any write it establishes: the named run is this
+    repository's certification workflow on an eligible ref at the
+    candidate commit, and the named attempt and its final job succeeded;
+    the executing workflow's commit (`github.workflow_sha`) is the
+    candidate, and every directly invoked helper runs from a checkout of
+    that commit; the tarball's hash and the site's content identity equal
+    the recorded values; the evidence commit exists with the candidate as
+    its sole parent; the effective ruleset equals the recorded
+    configuration, an incomplete read stopping publication; `main` can
+    fast-forward and the tag does not exist; the Pages policy admits the
+    run's ref. Artifact attestations are not required. On any failure the
+    workflow records what was completed and what is outstanding.
+11. **Evidence directory (Section 2.3, "What G9 receives").** The
+    evidence commit adds files only under `dev/release_evidence/terminal/`,
+    in place of `dev/release/v0.3.0/certification/terminal/`. The same
+    location is used for the declared evidence boundary, manifest
+    handling, hosted verification, fixtures and the playbook. A directory
+    amendment only: the version-specific evidence branch convention, the
+    candidate as sole parent, write-once additions-only transport,
+    candidate and evidence commit identity, manifest verification,
+    screening, retention and every terminal qualification and refusal
+    requirement are unchanged, as are the economic identity transition
+    and LDG-3463.
+
 ---
 
 
@@ -256,7 +354,7 @@ G9.
 evidence commit, on `refs/heads/evidence/v0.3.0-<n>`.
 
 - Its only parent is the candidate SHA.
-- It adds files only under `dev/release/v0.3.0/certification/terminal/`:
+- It adds files only under `dev/release_evidence/terminal/`:
   - `clone-1/` and `clone-2/`, each holding the complete output directory
     (`terminal_release.json`, `build.json`, `build.log`) plus the captured
     stdout and stderr and the exit codes of both commands;
