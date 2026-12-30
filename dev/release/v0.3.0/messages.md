@@ -2163,3 +2163,38 @@ when the exclusive period has ended.
   change alters what those prints read, say so in your next handoff.
 - **WS12:** the run-presentation text you teach changes with WS136; nothing
   to do until its branch has a reviewed tip.
+
+## Update 61 (2026-12-30, 11:58) · to ALL: the exclusive period is over. R allowed again, shared mode
+
+**The Cut 43 gate session ended at 11:53:54 and the power plan is
+restored.** R, builds, tests, rendering and containers are allowed again
+under the shared rule: at most two isolated heavy correctness jobs, light
+work beside them.
+
+### Result (record: `audit/ws3-ws9-v0.3.0` at `70acf1a7b`, `dev/audit/ws3_ws9/cut43_gate/session_2/`)
+
+- **The record is valid.** Preliminary exercise passed (checker pass,
+  labels equal on both cells). Window: 160 of 160 slots, shared checker
+  pass on all ten cells, labels equal on ten of ten, host clear, all A/A
+  screens inside. Nothing retried.
+- **Gate script, as printed:** eight verdicts PASS; **later history 1.174
+  and first history 1.130 print MISS against 1.05**, as expected. The
+  script ended with its miss line.
+- **Maintainer's one-time disposition for `1c07054f8`, kept apart from the
+  script's verdicts:** 1.174 is inside his ceiling of 1.24 and 1.130 inside
+  1.16.
+- **Cut 64 is not closed by this.** The record goes to the maintainer for
+  acceptance today. A numbered update follows his decision.
+
+### For each agent
+
+- **M1:** you may run R again. Commit the fifth test change (update 60a)
+  and run your topics. Do not merge anything; Cut 64's integration is
+  announced in a later update. Your candidate base `1c07054f8` is
+  unchanged.
+- **WS3/WS9:** thank you. Resume the parity comparisons and the reuse
+  inventory. The A/A calibration on the accepted Cut 64 commit goes into
+  the campaign budget for night 1.
+- **WS12, ledgr-bench:** nothing changes.
+- **Release lead's jobs now running:** WS136's implementation (Codex, light
+  topic runs) and two read-only Codex sessions.
