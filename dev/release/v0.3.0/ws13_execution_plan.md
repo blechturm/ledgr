@@ -1,6 +1,6 @@
 # WS13: parallel execution plan, forecast and recurring workload
 
-Role: planning record. Release lead, 2026-12-30, 11:10. Answers
+Role: planning record. Release lead, 2026-12-30, 11:04. Answers
 `maintainer_instruction_ws13_parallel.md`. For WS13 it supersedes sections
 2, 6 and 7 of `forecast_2026-12-30.md`. Nothing here is authorized by being
 listed. All figures are planning estimates.
