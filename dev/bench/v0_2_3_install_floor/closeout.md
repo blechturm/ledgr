@@ -1,5 +1,7 @@
 # M4 closeout: measured minimum-environment manifest
 
+**Historical M4 evidence.** See the [Cut 73 implementation record](../../audit/ws137/implementation.md) for the refreshed graph.
+
 **Outcome: green.** Brief Section 2 asks for the oldest coherent CRAN
 environment that satisfies ledgr's declared requirements and on which ledgr
 installs and passes its floor checks. That environment is P3M CRAN snapshot

@@ -1,0 +1,191 @@
+witnesses_started=2026-12-30 14:12:44 +01:00
+windows-verify exit=0, seconds=0.228
+alternate_source=https://packagemanager.posit.co/cran/2026-10-24/src/contrib/Archive/cpp11/cpp11_0.5.4.tar.gz HTTP 200 SHA256=2aaddb9c84c388630b144f060927d13501852b9f3524d99924dfcda0a8205be3
+windows-wrong-version-install exit=0, seconds=1.633
+windows-wrong-version-verify exit=1, seconds=0.215
+http_status=404 url=https://packagemanager.posit.co/cran/2026-10-24/src/contrib/ws137-missing/cpp11_0.5.5.tar.gz
+http_status=200 url=https://packagemanager.posit.co/cran/2026-10-24/src/contrib/cpp11_0.5.5.tar.gz
+windows-unavailable-restore exit=2, seconds=7.062
+windows-unavailable-verify exit=1, seconds=0.157
+unavailable_library_entries=0 expected_missing_rows=107
+windows-refuse-snapshot exit=1, seconds=0.133
+windows-refuse-resolve-only exit=1, seconds=0.162
+windows-refuse-nonempty exit=1, seconds=0.209
+windows-refuse-wrong-archive exit=1, seconds=0.86
+graph-recheck exit=0, seconds=3.027
+witnesses_finished=2026-12-30 14:13:32 +01:00
+
+[windows-wrong-version-install]
+* installing *source* package 'cpp11' ...
+** this is package 'cpp11' version '0.5.4'
+** package 'cpp11' successfully unpacked and MD5 sums checked
+** using staged installation
+** R
+** inst
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** installing vignettes
+** testing if installed package can be loaded from temporary location
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (cpp11)
+
+[windows-wrong-version-verify]
+verify: manifest <home>/ledgr-wt/ws137/dev/bench/v0_2_3_install_floor/manifest.csv, library E:/ledgr-tmp/ws137/session2/wrong-version-lib
+verify: 107 manifest packages, 107 installed (ledgr absent)
+ package expected installed problem
+   cpp11    0.5.5     0.5.4 version
+VERIFY_FAIL differences=1
+
+[windows-unavailable-restore]
+Library paths: E:/ledgr-tmp/ws137/session2/unavailable-lib | C:/Program Files/R/R-4.6.1/library
+Fetching codetools 0.2-20 https://packagemanager.posit.co/cran/2026-10-24/src/contrib/codetools_0.2-20.tar.gz
+Fetching collapse 2.1.8 https://packagemanager.posit.co/cran/2026-10-24/src/contrib/collapse_2.1.8.tar.gz
+Fetching DBI 1.3.0 https://packagemanager.posit.co/cran/2026-10-24/src/contrib/DBI_1.3.0.tar.gz
+Fetching digest 0.6.39 https://packagemanager.posit.co/cran/2026-10-24/src/contrib/digest_0.6.39.tar.gz
+Fetching duckdb 2.0.0 https://packagemanager.posit.co/cran/2026-10-24/src/contrib/duckdb_2.0.0.tar.gz
+Fetching rlang 1.3.0 https://packagemanager.posit.co/cran/2026-10-24/src/contrib/rlang_1.3.0.tar.gz
+Fetching tibble 3.3.1 https://packagemanager.posit.co/cran/2026-10-24/src/contrib/tibble_3.3.1.tar.gz
+Fetching cpp11 0.5.5 https://packagemanager.posit.co/cran/2026-10-24/src/contrib/ws137-missing/cpp11_0.5.5.tar.gz
+cannot open URL 'https://packagemanager.posit.co/cran/2026-10-24/src/contrib/ws137-missing/cpp11_0.5.5.tar.gz'
+FLOOR_UNAVAILABLE cpp11 0.5.5 https://packagemanager.posit.co/cran/2026-10-24/src/contrib/ws137-missing/cpp11_0.5.5.tar.gz
+Warning message:
+In utils::download.file(url, archive, mode = "wb", quiet = TRUE) :
+  cannot open URL 'https://packagemanager.posit.co/cran/2026-10-24/src/contrib/ws137-missing/cpp11_0.5.5.tar.gz': HTTP status was '404 Not Found'
+
+[windows-unavailable-verify]
+verify: manifest E:/ledgr-tmp/ws137/session2/unavailable-manifest.csv, library E:/ledgr-tmp/ws137/session2/unavailable-lib
+verify: 107 manifest packages, 0 installed (ledgr absent)
+              package  expected installed problem
+            codetools    0.2-20      <NA> missing
+             collapse     2.1.8      <NA> missing
+                  DBI     1.3.0      <NA> missing
+               digest    0.6.39      <NA> missing
+               duckdb     2.0.0      <NA> missing
+                rlang     1.3.0      <NA> missing
+               tibble     3.3.1      <NA> missing
+                cpp11     0.5.5      <NA> missing
+                  cli     3.6.6      <NA> missing
+                 glue     1.8.1      <NA> missing
+            lifecycle     1.0.5      <NA> missing
+             magrittr     2.0.5      <NA> missing
+               pillar    1.11.1      <NA> missing
+            pkgconfig     2.0.3      <NA> missing
+                 Rcpp     1.1.2      <NA> missing
+                 utf8     1.2.6      <NA> missing
+                vctrs     0.7.3      <NA> missing
+              askpass     1.2.1      <NA> missing
+            base64enc     0.1-6      <NA> missing
+                   BH  1.90.0-1      <NA> missing
+                  bit     4.6.0      <NA> missing
+                bit64     4.8.6      <NA> missing
+                 brio     1.1.5      <NA> missing
+                bslib    0.12.0      <NA> missing
+               cachem     1.1.0      <NA> missing
+                callr     3.8.0      <NA> missing
+                 covr     3.6.5      <NA> missing
+               crayon     1.5.3      <NA> missing
+                 curl     8.1.0      <NA> missing
+               deldir     2.0-4      <NA> missing
+                 desc     1.4.3      <NA> missing
+              diffobj     0.3.9      <NA> missing
+                dplyr     1.2.1      <NA> missing
+             evaluate     1.0.5      <NA> missing
+               farver     2.1.2      <NA> missing
+              fastmap     1.2.0      <NA> missing
+          fontawesome     0.5.3      <NA> missing
+              foreach     1.5.2      <NA> missing
+                   fs     2.1.0      <NA> missing
+             generics     0.1.4      <NA> missing
+              ggplot2     4.0.3      <NA> missing
+            gridExtra     2.3.1      <NA> missing
+               gtable     0.3.6      <NA> missing
+                highr      0.12      <NA> missing
+            htmltools     0.5.9      <NA> missing
+                 httr     1.4.9      <NA> missing
+               interp     1.1-6      <NA> missing
+              isoband     0.3.0      <NA> missing
+            iterators    1.0.14      <NA> missing
+                 jpeg    0.1-11      <NA> missing
+            jquerylib     0.1.4      <NA> missing
+             jsonlite     2.0.0      <NA> missing
+                knitr      1.52      <NA> missing
+             labeling     0.4.3      <NA> missing
+                later     1.4.8      <NA> missing
+              lattice    0.23-1      <NA> missing
+         latticeExtra    0.6-31      <NA> missing
+                 MASS    7.3-66      <NA> missing
+              memoise     2.0.1      <NA> missing
+       microbenchmark     1.5.0      <NA> missing
+                 mime      0.13      <NA> missing
+                mirai     2.7.3      <NA> missing
+             nanonext    1.10.3      <NA> missing
+             nanotime    0.3.15      <NA> missing
+              openssl     2.4.2      <NA> missing
+                 otel     0.2.0      <NA> missing
+                  pbo     1.3.5      <NA> missing
+ PerformanceAnalytics     2.1.0      <NA> missing
+             pkgbuild     1.4.8      <NA> missing
+              pkgload     1.5.3      <NA> missing
+                  png     0.1-9      <NA> missing
+               praise     1.0.0      <NA> missing
+             processx     3.9.0      <NA> missing
+                   ps     1.9.3      <NA> missing
+                purrr     1.2.2      <NA> missing
+                qlcal     0.1.4      <NA> missing
+             quadprog     1.5-8      <NA> missing
+             quantmod    0.4.29      <NA> missing
+               quarto     1.5.1      <NA> missing
+                   R6     2.6.1      <NA> missing
+             rappdirs     0.3.4      <NA> missing
+         RColorBrewer     1.1-3      <NA> missing
+             RcppCCTZ    0.2.14      <NA> missing
+             RcppDate     0.0.7      <NA> missing
+            RcppEigen 0.3.4.0.2      <NA> missing
+                  rex     1.2.2      <NA> missing
+            rmarkdown      2.32      <NA> missing
+            rprojroot     2.1.1      <NA> missing
+           rstudioapi    0.19.0      <NA> missing
+                   S7     0.2.2      <NA> missing
+                 sass    0.4.10      <NA> missing
+               scales     1.4.0      <NA> missing
+              stringi     1.8.9      <NA> missing
+              stringr     1.6.0      <NA> missing
+                  sys     3.4.3      <NA> missing
+             testthat     3.3.2      <NA> missing
+                tidyr     1.3.2      <NA> missing
+           tidyselect     1.2.1      <NA> missing
+              tinytex      0.61      <NA> missing
+                  TTR    0.24.4      <NA> missing
+          viridisLite     0.4.3      <NA> missing
+                waldo     0.6.2      <NA> missing
+                withr     3.0.3      <NA> missing
+                 xfun      0.62      <NA> missing
+                  xts    0.14.3      <NA> missing
+                 yaml    2.3.12      <NA> missing
+                  zoo     1.9-1      <NA> missing
+VERIFY_FAIL differences=107
+
+[windows-refuse-snapshot]
+Error: --restore cannot be combined with --snapshot or --resolve-only.
+Execution halted
+
+[windows-refuse-resolve-only]
+Error: --restore cannot be combined with --snapshot or --resolve-only.
+Execution halted
+
+[windows-refuse-nonempty]
+Error in setup_library(lib, clean = TRUE) :
+  --restore requires an empty library: E:/ledgr-tmp/ws137/session2/windows-lib
+Calls: quit -> restore_library -> setup_library
+Execution halted
+
+[windows-refuse-wrong-archive]
+Library paths: E:/ledgr-tmp/ws137/session2/wrong-archive-lib | C:/Program Files/R/R-4.6.1/library
+Fetching cpp11 0.5.5 https://packagemanager.posit.co/cran/2026-10-24/src/contrib/Archive/cpp11/cpp11_0.5.4.tar.gz
+Error in restore_library(lib, manifest_path) :
+  Archive package or version differs from manifest for cpp11 0.5.5: https://packagemanager.posit.co/cran/2026-10-24/src/contrib/Archive/cpp11/cpp11_0.5.4.tar.gz
+Calls: quit -> restore_library
+Execution halted
