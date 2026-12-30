@@ -168,13 +168,23 @@ ledgr_promotion_read_members <- function(con, parent) {
   summaries <- ledgr_parameter_read(con, "promotion_record", id, m$member, rep.int("summary", n),
                                      m$summary_binding)
   metrics <- as.list(m[.ledgr_sweep_metrics])
+  # One selection table supplies the same columns for all members.
+  # The binding covers their names. Check the separate values as well.
+  recorded <- summaries[[1L]]$value$metric_fields
+  supplied <- rep(FALSE, n)
+  for (field in .ledgr_horizon_rates) {
+    present <- ledgr_rate_present(metrics[[field]])
+    if (!field %in% recorded && any(present)) invalid()
+    supplied <- supplied | present
+  }
   selection <- as.list(m[names(.ledgr_selection_fields)])
   # Materialize each public list record once after the grouped owner read.
   records <- lapply(seq_len(n), function(i) {
     row <- summaries[[i]]$value
-    present <- row$metric_fields
+    if (!identical(row$metric_fields, recorded) ||
+        (supplied[i] && identical(row$status, "INCOMPLETE"))) invalid()
     row$metric_fields <- NULL
-    row[present] <- lapply(metrics[present], `[[`, i)
+    row[recorded] <- lapply(metrics[recorded], `[[`, i)
     p <- row$provenance
     ledgr_check_seed_markers(p)
     if (!identical(p$params_hash, m$strategy_hash[i]) ||

@@ -1,0 +1,23 @@
+..12
+== Failed ======================================================================
+-- 1. Failure: caller macros under supported settings preserve validation and th
+Expected `ledgr:::ledgr_diagnostic_require_coverage(f$con, f$bt$run_id)` not to throw any errors.
+Actually got a <ledgr_diagnostic_corrupt> with message:
+  Diagnostic codec coverage is corrupt for run `member-record`.
+
+-- 2. Error: caller macros under supported settings preserve validation and the 
+<ledgr_diagnostic_corrupt/rlang_error/error/condition>
+Error in `ledgr_diagnostic_abort_corrupt("coverage", run_id)`: Diagnostic codec coverage is corrupt for run `member-record`.
+Backtrace:
+    x
+ 1. +-testthat::expect_identical(...)
+ 2. | \-testthat::quasi_label(enquo(object), label)
+ 3. |   \-rlang::eval_bare(expr, quo_get_env(quo))
+ 4. \-ledgr:::ledgr_diagnostic_decode(f$con, f$bt$run_id)
+ 5.   \-ledgr:::ledgr_diagnostic_require_coverage(con, run_ids) at ws132-member-digest/R/diagnostic-decoder.R:748:3
+ 6.     \-ledgr:::ledgr_diagnostic_validate_run(...) at ws132-member-digest/R/diagnostic-decoder.R:633:5
+ 7.       \-ledgr:::ledgr_diagnostic_abort_corrupt("coverage", run_id) at ws132-member-digest/R/diagnostic-decoder.R:403:5
+ 8.         \-rlang::abort(...) at ws132-member-digest/R/diagnostic-decoder.R:335:3
+
+== DONE ========================================================================
+Frustration is a natural part of programming :)

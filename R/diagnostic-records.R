@@ -1,4 +1,4 @@
-# Codec 3. Reconciliation belongs to its physical sequence. The summary
+# Codec 4. Reconciliation belongs to its physical sequence. The summary
 # binds the projection independently of the logical coverage check.
 .ledgr_reconciliation_fields <- c(
   "diagnostic_seq", "ts_utc", "cash_before", "virtual_final_cash", "recorded_final_cash",
@@ -20,10 +20,10 @@ ledgr_reconciliation_read <- function(con, ids, summaries) {
   # Keep the three P3 comparison values on a failed affordability stop.
   marks <- paste(rep("?", length(ids)), collapse = ", ")
   bad <- ledgr_diagnostic_db_get_query(con, paste0(
-    ledgr_sql(con, "SELECT run_id FROM {run}run_diagnostics WHERE run_id IN ("), marks, ") AND (",
+    ledgr_sql(con, "SELECT run_id FROM {run}run_diagnostics WHERE run_id COLLATE C IN ("), marks, ") AND (",
     "(stage = 'reconciliation') IS DISTINCT FROM (outcome = 'reconciled') OR ",
     "(stage = 'reconciliation') IS DISTINCT FROM (reason_code = 'affordability_reconciled') OR ",
-    "(stage = 'reconciliation' AND (instrument_id <> '' OR reasons <> reason_code OR ",
+    "(stage = 'reconciliation' AND (instrument_id COLLATE C <> '' OR reasons <> reason_code OR ",
     "exposure_basis IS DISTINCT FROM 'decision_mark_gross' OR NOT COALESCE(",
     "isfinite(intended_gross_exposure) AND isfinite(post_risk_gross_exposure) AND ",
     "isfinite(actual_gross_exposure), FALSE))) OR ",
@@ -43,13 +43,13 @@ ledgr_reconciliation_read <- function(con, ids, summaries) {
     "CASE WHEN quantity = 0 THEN 0 WHEN isfinite(price) THEN abs(quantity * price) END)) OR ",
     "(feature_set_hash IS NULL AND feature_fingerprints IS NOT NULL) OR feature_set_hash = '' OR ",
     "len(feature_fingerprints) <> list_count(feature_fingerprints) OR ",
-    "(feature_set_hash IS NOT NULL AND (stage <> 'decision' OR instrument_id = ''))) LIMIT 1"
+    "(feature_set_hash IS NOT NULL AND (stage <> 'decision' OR instrument_id COLLATE C = ''))) LIMIT 1"
   ), params = as.list(ids))
   if (nrow(bad)) ledgr_diagnostic_abort_corrupt("residual evidence", bad$run_id[[1L]])
   rows <- ledgr_diagnostic_db_get_query(con, paste0(
     "SELECT run_id, ", paste(.ledgr_reconciliation_fields, collapse = ", "),
-    ledgr_sql(con, " FROM {run}run_diagnostics WHERE stage = 'reconciliation' AND run_id IN ("),
-    marks, ") ORDER BY run_id, diagnostic_seq"
+    ledgr_sql(con, " FROM {run}run_diagnostics WHERE stage = 'reconciliation' AND run_id COLLATE C IN ("),
+    marks, ") ORDER BY run_id COLLATE C ASC, diagnostic_seq ASC"
   ), params = as.list(ids))
   pos <- split(seq_len(nrow(rows)), factor(rows$run_id, levels = ids))
   hashes <- summaries$reconciliation_hash[match(ids, summaries$run_id)]

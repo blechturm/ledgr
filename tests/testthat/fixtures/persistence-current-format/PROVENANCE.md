@@ -1,7 +1,7 @@
 # Schema catalogue reference
 
 `schema-current-golden-rows.csv` and `schema-current-golden.csv` are the
-schema-136 catalogue reference. Its baseline is the accepted schema-126
+schema-137 catalogue reference. Its baseline is the accepted schema-126
 catalogue frozen at `a603b657` (LDG-3291). LDG-3320 adds two non-null
 `TIMESTAMP` columns to `sweeps` at ordinals 22 and 23: `scoring_start_utc`
 and `scoring_end_utc`, with no defaults. The normalized diff against the
@@ -11,6 +11,21 @@ of following column properties shift, and the fixture version becomes 127.
 Schema 128 changes no catalogue value.
 The recorded DuckDB version is 2.0.1. They moved unchanged from the archived
 suite for LDG-3309. The original files had no provenance note.
+
+## Schema 137 candidate, LDG-3449
+
+Starting from the schema-136 fixtures at 9a8a4017a, use the measured
+[WS132 catalogue delta](https://github.com/blechturm/ledgr/blob/497f4c89/dev/audit/ws3_ws9/ws132_delta.md#1-column-and-catalogue-delta).
+The two rows measured on b5f06b03 agree in DuckDB 2.0.0 and 2.0.1.
+At column position 124 insert six properties of
+`run_diagnostic_pulses.member_digest` (ordinal 6, VARCHAR, non-null,
+no default). At constraint position 25 insert seven properties of
+`CHECK(regexp_full_match(member_digest, '[0-9a-f]{64}'))` before the
+primary key. Advance each later position by one within those two
+dimensions. Use 137 in the version column of both fixtures. The counts
+become 4428 column and 539 constraint properties. The 46 table and
+54 index properties remain unchanged. The performance rules add no
+catalogue properties.
 
 ## Schema 136, LDG-3433
 

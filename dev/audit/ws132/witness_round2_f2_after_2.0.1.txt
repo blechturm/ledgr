@@ -1,0 +1,6 @@
+code at 4d8e7ba9; duckdb 2.0.1
+a view read publishes one committed state when a close is deleted during it: expectations 8, passed 8, failed 0, errors 0
+a view read publishes the state it started on and the next read refuses a changed header or membership: expectations 43, passed 43, failed 0, errors 0
+a view read ends its own read transaction on every exit and leaves a caller's transaction as found: expectations 34, passed 34, failed 0, errors 0
+a commit around the start of a view read is validated cold and stores no proof: expectations 42, passed 42, failed 0, errors 0
+a held nonmember needs a sealed close only when its decision must be generated: expectations 12, passed 12, failed 0, errors 0

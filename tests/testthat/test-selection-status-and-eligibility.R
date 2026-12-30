@@ -50,6 +50,36 @@ test_that("mixed status candidates disclose counts and flags while only DONE rem
   expect_identical(reopened$status, sweep$status)
   for (field in evaluation_fields) expect_identical(reopened[[field]], sweep[[field]], label = field)
   expect_identical(reopened$annualized_return[3:4], c(NA_real_, NA_real_))
+  # LDG-3448. Even a zero volatility on a flat stopped prefix is withheld.
+  for (view in list(sweep, reopened)) {
+    expect_identical(view$volatility[c(1, 3)], c(0, NA_real_))
+    expect_identical(view$sharpe_ratio[c(1, 3)], c(NA_real_, NA_real_))
+  }
+  stale <- c(annualized_return = 0, volatility = Inf, sharpe_ratio = NaN)
+  for (field in names(stale)) {
+    bad <- reopened
+    bad[[field]][3] <- stale[[field]]
+    expect_error(ledgr::ledgr_sweep_review(bad, rank_by = -final_equity),
+      class = "ledgr_invalid_sweep_review_input", info = field)
+    expect_error(ledgr::ledgr_sweep_filter(bad,
+      ledgr::ledgr_business_objective(ledgr::ledgr_objective_max_drawdown(1))),
+      class = "ledgr_invalid_sweep_filter_input", info = field)
+    expect_error(ledgr::ledgr_sweep_returns_panel(bad, candidates = "clean"),
+      class = "ledgr_invalid_sweep_panel_input", info = field)
+    for (id in c("clean", "incomplete")) {
+      result <- tryCatch(ledgr::ledgr_candidate(bad, id), error = identity)
+      expect_s3_class(result, "ledgr_invalid_sweep_candidate_input")
+    }
+  }
+  # Detached inputs can omit the rate, but cannot recycle or coerce it.
+  view <- as.data.frame(reopened)
+  for (rate in list(NA_real_, rep(NA, 4), matrix(NA_real_, 4, 1))) {
+    bad <- unclass(view)
+    bad$annualized_return <- rate
+    class(bad) <- "data.frame"
+    result <- tryCatch(suppressMessages(ledgr::ledgr_candidate(bad)), error = identity)
+    expect_s3_class(result, "ledgr_invalid_sweep_candidate_input")
+  }
   # LDG-3446: a relabelled alternative must fail before population projection,
   # even if a panel request names only the unaltered candidate.
   swapped <- reopened
@@ -297,6 +327,10 @@ test_that("walk-forward training ranks only DONE candidates and score rows carry
   expect_identical(train$candidate_label, c("broken", "steady", "stopper"))
   expect_identical(train$status, c("FAILED", "DONE", "INCOMPLETE"))
   expect_identical(train$metric_value, c(NA_real_, 10, 20))
+  cmp <- wf$candidate_comparison
+  stopped <- cmp[cmp$candidate_label == "stopper", ]
+  expect_identical(stopped$train_score_state, "incomplete")
+  expect_identical(stopped$train_score, 20)
   expect_identical(train$stop_reason, c(NA_character_, NA_character_, "terminal_settlement_unsupported"))
   expect_identical(train$affected_instrument_ids[[3]], "BBB")
   expect_identical(train$valuation_state[2:3], c("current", "current"))

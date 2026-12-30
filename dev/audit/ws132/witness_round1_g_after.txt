@@ -1,0 +1,21 @@
+...............1.2...
+== Failed ======================================================================
+-- 1. Failure: a decoded decision cannot lose or change its header or membership
+Expected `read()` to throw a error with class <ledgr_diagnostic_corrupt>.
+Backtrace:
+    x
+ 1. +-testthat::with_mocked_bindings(...)
+ 2. \-testthat::expect_error(read(), "decision-axis evidence", class = "ledgr_diagnostic_corrupt")
+
+-- 2. Failure: a decoded decision cannot lose or change its header or membership
+Expected `as.numeric(e$ts_utc)` to be identical to `as.numeric(f$first)`.
+Differences:
+  `actual`:           
+`expected`: 1577894400
+
+Backtrace:
+    x
+ 1. +-testthat::with_mocked_bindings(...)
+ 2. \-testthat::expect_identical(as.numeric(e$ts_utc), as.numeric(f$first))
+
+== DONE ========================================================================

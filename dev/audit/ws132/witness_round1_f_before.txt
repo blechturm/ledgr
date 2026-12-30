@@ -1,0 +1,47 @@
+Witness f commit 9c7558b5 DuckDB 2.0.1
+123456
+== Failed ======================================================================
+-- 1. Failure: declared projection proves its published axis flags and held suff
+Expected `ledgr::ledgr_results(f$bt, "availability")` to throw a error with class <ledgr_diagnostic_corrupt>.
+Backtrace:
+    x
+ 1. +-testthat::with_mocked_bindings(...)
+ 2. \-testthat::expect_error(...)
+
+-- 2. Failure: declared projection proves its published axis flags and held suff
+Expected `ledgr::ledgr_run_explain(f$bt, "CCC", f$first)` to throw a error with class <ledgr_diagnostic_corrupt>.
+Backtrace:
+    x
+ 1. +-testthat::with_mocked_bindings(...)
+ 2. \-testthat::expect_error(...)
+
+-- 3. Failure: declared projection proves its published axis flags and held suff
+Expected `ledgr::ledgr_results(f$bt, "availability")` to throw a error with class <ledgr_diagnostic_corrupt>.
+Backtrace:
+    x
+ 1. +-testthat::with_mocked_bindings(...)
+ 2. \-testthat::expect_error(...)
+
+-- 4. Failure: declared projection proves its published axis flags and held suff
+Expected `ledgr::ledgr_run_explain(f$bt, "CCC", f$first)` to throw a error with class <ledgr_diagnostic_corrupt>.
+Backtrace:
+    x
+ 1. +-testthat::with_mocked_bindings(...)
+ 2. \-testthat::expect_error(...)
+
+-- 5. Failure: declared projection proves its published axis flags and held suff
+Expected `ledgr::ledgr_results(f$bt, "availability")` to throw a error with class <ledgr_diagnostic_corrupt>.
+Backtrace:
+    x
+ 1. +-testthat::with_mocked_bindings(...)
+ 2. \-testthat::expect_error(...)
+
+-- 6. Failure: declared projection proves its published axis flags and held suff
+Expected `ledgr::ledgr_run_explain(f$bt, "CCC", f$first)` to throw a error with class <ledgr_diagnostic_corrupt>.
+Backtrace:
+    x
+ 1. +-testthat::with_mocked_bindings(...)
+ 2. \-testthat::expect_error(...)
+
+== DONE ========================================================================
+Frustration is a natural part of programming :)

@@ -241,6 +241,8 @@ test_that("a test scored after commit retains its run obligation on a failed fol
   rows <- x$scores[x$scores$window == "test", ]
   expect_identical(rows$status, rep("FAILED", 9L))
   expect_identical(rows$completion_status, rep("DONE", 9L))
+  expect_identical(rows$error_class, rep("test_scoring_trap", 9L))
+  expect_identical(rows$metric_value, rep(NA_real_, 9L))
   expect_identical(rows$assumptions_available, rep(FALSE, 9L))
   # The comparison reads the persisted failure: the selected row keeps its
   # failed test evaluation and linked run; the other row has no test.

@@ -39,6 +39,23 @@ ledgr_evaluation_completion <- function(completion = NULL, affected_instrument_i
   "assumed_terminal_outcomes"
 )
 
+# These statistics describe the requested horizon. Keep the calculated
+# prefix measures and the existing run disclosure on either projection.
+.ledgr_horizon_rates <- c("annualized_return", "volatility", "sharpe_ratio")
+
+ledgr_admissible_metrics <- function(metrics, completion) {
+  if (isFALSE(completion[["complete_performance"]])) {
+    for (field in .ledgr_horizon_rates) metrics[[field]] <- NA_real_
+    attr(metrics, "withheld") <- .ledgr_horizon_rates
+    attr(metrics, "withheld_reason") <- "achieved window is shorter than requested"
+  }
+  metrics
+}
+
+# NaN is a supplied number for this check. Only a native missing rate
+# represents withholding. Detached views may omit the column entirely.
+ledgr_rate_present <- function(x) !is.na(x) | is.nan(x)
+
 ledgr_check_evaluation_completion <- function(rows, invalid) {
   have <- rows$completion_evidence_available
   if (!all(.ledgr_completion_fields %in% names(rows)) || anyNA(have) ||
@@ -66,6 +83,14 @@ ledgr_check_evaluation_completion <- function(rows, invalid) {
           rows$achieved_end_utc > rows$requested_end_utc |
           rows$achieved_start_utc > rows$achieved_end_utc, na.rm = TRUE) ||
       any(lengths(ids)[absent] != 1L) || any(!is.na(unlist(ids[absent], use.names = FALSE)))) invalid()
+  incomplete <- rows$complete_performance %in% FALSE
+  if (any(incomplete)) {
+    for (field in intersect(.ledgr_horizon_rates, names(rows))) {
+      rate <- rows[[field]]
+      if (!is.vector(rate, "double") || length(rate) != length(have) ||
+          any(ledgr_rate_present(rate[incomplete]))) invalid()
+    }
+  }
   # Fixed-width field groups, independent of the number of evaluations.
   for (name in setdiff(.ledgr_completion_fields[2:15], "affected_instrument_ids")) {
     if (any(!is.na(rows[[name]][absent]))) invalid()

@@ -1,0 +1,26 @@
+"test","nb","failed","error","warning","skipped","passed"
+"restarted acquisition and spin-off composition bind only the processed run",62,0,FALSE,0,FALSE,62
+"context construction failures are valuation and state application failures are accounting",7,0,FALSE,0,FALSE,7
+"a failure before terminal append preserves the error and commits no terminal effects",13,0,FALSE,0,FALSE,13
+"durable restarts preserve carried entry and exit anchors and absolute bar ages",12,0,FALSE,0,FALSE,12
+"preparation errors and interrupts persist FAILED and reach the caller",6,0,FALSE,0,FALSE,6
+"risk-changed decisions keep physical targets and corrupt coverage never implies hold",11,0,FALSE,0,FALSE,11
+"only exact fresh unrestricted marks qualify for implicit clean evidence",8,0,FALSE,0,FALSE,8
+"no-fill rows retain strategy and risk targets and the actual pulse-start holding",14,0,FALSE,0,FALSE,14
+"empty CREATED and RUNNING attempts restart from pulse one and post their opening once",12,0,FALSE,0,FALSE,12
+"fixed and membership diagnostic decoders refuse damaged sequence, order and fill associations",114,0,FALSE,0,FALSE,114
+"each decision header stores the digest of the handed member list and every reconstruction is compared with it",68,0,FALSE,0,FALSE,68
+"caller macros under supported settings preserve validation and the decision record",3,1,TRUE,0,FALSE,2
+"a combining accent instrument remains an instrument decision under noaccent",2,0,FALSE,0,FALSE,2
+"fixed dictionary order is proved in the order used to emit holds",2,0,FALSE,0,FALSE,2
+"a held nonmember needs a sealed close only when its decision must be generated",12,0,FALSE,0,FALSE,12
+"a stored point returns its recorded target beside an omitted nonmember hold",5,0,FALSE,0,FALSE,5
+"declared projection proves its published axis flags and held suffix",6,0,FALSE,0,FALSE,6
+"a decoded decision cannot lose or change its header or membership before projection",21,2,FALSE,0,FALSE,19
+"deciding pulses without context cells store no header and compute no digest",2,0,FALSE,0,FALSE,2
+"interval member evidence is preserved live reopened and in a copied store",7,0,FALSE,0,FALSE,7
+"transfer errors and interrupts roll back the attempt and a retry posts the opening once",30,0,FALSE,0,FALSE,30
+"a dividend excludes shares bought at the entitlement session open",6,0,FALSE,0,FALSE,6
+"decisions after a fill and a cash acquisition record the holding each change left",6,0,FALSE,0,FALSE,6
+"a clean fill and clean holds cannot supply a freeze or a stop",38,0,FALSE,0,FALSE,38
+"a stop preserves each contribution in context order with missing reference data",4,0,FALSE,0,FALSE,4

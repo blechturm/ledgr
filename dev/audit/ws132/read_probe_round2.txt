@@ -1,0 +1,17 @@
+Preparation figures, not gate evidence. One session, 2026-12-29, shared machine (a small parity
+task was running beside it), Balanced plan, DuckDB 2.0.1, the private long window, the Cut 43
+unscheduled run; read_probe.R, later reads only. Aggregates only.
+
+build     | what it is                                              | later history | later point | later full
+7350d76e  | round 1 (finding 1 as first fixed, no transaction)      | 3.261 s       | 0.957 s     | 2.653 s
+5b480feb  | round 2 with the read transaction, before ef67afad      | 4.579 s       | 0.992 s     | 2.857 s
+5b480feb  | the same build again, profiled                          | 3.831 s       | 0.983 s     | 2.876 s
+ef67afad  | round 2, flag and axis checks indexed once per name run | 3.131 s       | 0.911 s     | 2.827 s
+
+Medians of 5 history, 7 point and 5 full reads; the first read of each kind is not counted.
+
+Profile of three later history reads, share of sampled time:
+5b480feb  ledgr_availability_view_flags 0.575 of 3.915 s; ledgr_availability_require_view 0.530
+ef67afad  ledgr_availability_view_flags 0.170 of 3.445 s; ledgr_availability_require_view 0.200
+No whole-trace validation appears among the forty largest entries of either profile: the later
+reads use the stored proof, with the stricter store rule in both builds.

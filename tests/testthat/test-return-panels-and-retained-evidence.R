@@ -95,6 +95,44 @@ test_that("retained series drop structural first NA and wide names escape only r
   expect_identical(without, with)
 })
 
+# LDG-3448. A varying prefix reported annualized volatility and Sharpe in a sweep.
+test_that("a stopped sweep retains its valued prefix and closed trades while withholding rates", {
+  s <- availability_snapshot(list(A = c(100, 100, 102, 100, 99, 98), B = c(100, 100, 102, 100, 99, NA)),
+    families = list(availability_terminal("B", 6L, "delisted")))
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) {
+    if (ctx$ts_utc == "2020-01-02T16:00:00Z") return(ctx$flat())
+    if (params$b) c(A = 0, B = 1) else c(A = 1, B = 0)
+  }, opening = ledgr::ledgr_opening(1000), cost_model = ledgr::ledgr_cost_zero(),
+  corporate_action_policy = ledgr::ledgr_corporate_actions(
+    held_terminal_position = c(delisted = "refuse", default = "last_permissible")))
+  x <- ledgr::ledgr_sweep(exp, data.frame(b = c(FALSE, TRUE)), seed = 8L,
+    retain = ledgr::ledgr_sweep_retention("completed", trades = "closed"))
+  ledgr::ledgr_sweep_save(x, s, "prefix")
+  reopened <- ledgr::ledgr_sweep_open(s, "prefix")
+  # Buy at 100, sell at 102, then rebuy at 100. Only A sees the sixth close.
+  for (sweep in list(x, reopened)) {
+    history <- ledgr::ledgr_sweep_returns(sweep)
+    expect_identical(history$equity[history$status == "INCOMPLETE"], c(1000, 1000, 1002, 1002, 1001))
+    expect_identical(ledgr::ledgr_sweep_trades(sweep)$realized_pnl, c(2, 2))
+    expect_identical(sweep$final_equity, c(1000, 1001))
+    expect_identical(sweep$total_return, c(0, 1001 / 1000 - 1))
+    expect_identical(sweep$max_drawdown[2], 1001 / 1002 - 1)
+    expect_identical(sweep$time_in_market, c(4 / 6, 3 / 5))
+    expect_identical(sweep$n_trades, c(1L, 1L))
+    expect_identical(sweep$win_rate, c(1, 1))
+    expect_identical(sweep$avg_trade, c(2, 2))
+    expect_identical(sweep$annualized_return, c(0, NA_real_))
+    for (field in c("volatility", "sharpe_ratio")) {
+      expect_true(is.finite(sweep[[field]][1]))
+      expect_identical(sweep[[field]][2], NA_real_, label = field)
+    }
+    expect_identical(ledgr::ledgr_sweep_returns_panel(sweep)$candidate_ids, x$candidate_id[1])
+  }
+  expect_identical(ledgr::ledgr_sweep_returns_panel(reopened)$panel_hash,
+    ledgr::ledgr_sweep_returns_panel(x)$panel_hash)
+})
+
 test_that("closed trade retention is minimal opt-in evidence and reopens without reconstructing fills", {
   snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(A = c(10, 10, 12, 12, 11))))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)

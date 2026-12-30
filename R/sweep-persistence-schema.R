@@ -105,8 +105,11 @@ ledgr_warning_record <- function(w) {
 ledgr_sweep_storage_candidate_rows <- function(sweep, sweep_id = attr(sweep, "sweep_id", exact = TRUE)) {
   ledgr_sweep_storage_assert_sweep(sweep)
   a <- attributes(sweep)
+  if (anyDuplicated(names(sweep)) || !all(.ledgr_horizon_rates %in% names(sweep))) {
+    ledgr_sweep_invalid_completion()
+  }
+  ledgr_check_evaluation_completion(sweep, ledgr_sweep_invalid_completion)
   columns <- as.data.frame(sweep)
-  ledgr_check_evaluation_completion(columns, ledgr_sweep_invalid_completion)
   p <- columns$provenance
   # Only heterogeneous identities and warning lists require inspection by
   # member. Project all ordinary columns at once without slicing row frames.

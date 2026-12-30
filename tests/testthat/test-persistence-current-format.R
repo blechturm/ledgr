@@ -8,6 +8,8 @@
 # LDG-3392 adds run_features in 132.
 # LDG-3395 adds typed parameter storage and sweep membership in 133.
 # LDG-3403 replaces the JSON fingerprint with typed markers in 134.
+# LDG-3449 combines the performance disclosure change with codec 4 and
+# the member_digest column and check specified in the fixture provenance.
 
 test_that("both schema constructors produce the frozen current catalogue and typed storage", {
   memory <- disposable_connection()
@@ -17,7 +19,7 @@ test_that("both schema constructors produce the frozen current catalogue and typ
   golden <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden-rows.csv"),
     colClasses = c("integer", rep("character", 3), "integer", "character", "character"),
     na.strings = character(), check.names = FALSE)
-  expect_identical(unique(golden$schema_version), 136L)
+  expect_identical(unique(golden$schema_version), 137L)
   counts <- utils::read.csv(testthat::test_path("fixtures", "persistence-current-format", "schema-current-golden.csv"),
     colClasses = c("integer", "character", "character", "integer"), na.strings = character())
   for (con in list(memory, file)) {
@@ -25,7 +27,11 @@ test_that("both schema constructors produce the frozen current catalogue and typ
     expect_identical(rows, golden[c("dimension", "object", "position", "attribute", "value")])
     expect_identical(as.integer(table(factor(rows$dimension, levels = counts$dimension))), counts$rows)
     expect_true(ledgr:::ledgr_validate_schema(con))
-    expect_identical(ledgr:::ledgr_experiment_store_version(con), 136L)
+    expect_identical(ledgr:::ledgr_experiment_store_version(con), 137L)
+    codec <- DBI::dbGetQuery(con, paste("SELECT value, text_value FROM ledgr_schema_metadata",
+      "WHERE key = 'ledgr_diagnostic_codec_rule_version'"))
+    expect_identical(codec$value, 4L)
+    expect_identical(codec$text_value, NA_character_)
     expect_false("execution_mode" %in% DBI::dbListFields(con, "runs"))
     expect_false("execution_mode" %in% DBI::dbListFields(con, "run_telemetry"))
     expect_false("hydration_start_utc" %in% DBI::dbListFields(con, "walk_forward_folds"))
@@ -376,7 +382,8 @@ test_that("noncurrent markers refuse with their cause and never repair a populat
     list("126", "older", 126L), list("127", "older", 127L), list("128", "older", 128L),
     list("999", "newer", 999L), list("129", "older", 129L), list("130", "older", 130L),
     list("131", "older", 131L), list("132", "older", 132L), list("133", "older", 133L),
-    list("134", "older", 134L), list("135", "older", 135L), list("136", "invalid_marker", 136L))
+    list("134", "older", 134L), list("135", "older", 135L), list("136", "older", 136L),
+    list("137", "invalid_marker", 137L))
   for (case in cases) {
     local({
       con <- disposable_connection()
@@ -411,7 +418,7 @@ test_that("stale, extra, missing and retyped bindings are identified even after 
                       class = "ledgr_store_rebuild_required")
   expect_match(err$path, "refused.duckdb", fixed = TRUE)
   expect_identical(err$cause, "fingerprint_mismatch")
-  expect_identical(err$recorded_version, 136L)
+  expect_identical(err$recorded_version, 137L)
   expect_null(err$recorded_fingerprint)
   expect_identical(err$differing_constants, c("ledgr_cost_schema_version",
     "ledgr_diagnostic_codec_rule_version", "ledgr_schedule_version", "unknown"))
