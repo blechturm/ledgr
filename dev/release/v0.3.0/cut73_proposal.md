@@ -167,3 +167,67 @@ tickets:
       - "Ubuntu R 4.6.0 and local Windows verify the same manifest and pass the plain check and README cold start on the integrated archive."
       - "One wrong installed version fails verification and one unavailable source blocks without substitution. Both outcomes are recorded."
 ```
+## 12. Amendments after the independent cut review
+
+The cut review (`cut73_review.md`: Type 1 PASS_AFTER_PATCHES, Type 2
+PASS_AFTER_PATCHES) required three patches and advised five. All are
+applied here. Where this section and the text above differ, this section
+governs.
+
+**Required**
+
+1. **The runner tests the checkout, not the archive.** `run_floor_checks.R`
+   and `tools/check-readme-example.R` install ledgr from `--root`; only the
+   `R CMD check` step uses the tarball. So in this cut: the qualification
+   runs from a clean checkout whose HEAD is the archive's source commit,
+   and the record states that commit, the archive's SHA-256 and their
+   correspondence. Making both scripts install from the archive belongs to
+   the certification cut (`ws13_design.md`, correction 3), not to this one.
+   LDG-3470's first acceptance line gains "at the archive's source commit".
+2. **Which candidate the evidence covers.** This cut's evidence discharges
+   T6: the floors, the manifest and the restore are shown to work on the
+   integrated tree before the freeze. It is not the final candidate's
+   proof. The procedure's step 6 (the local Windows floor proof) is run
+   again on the final candidate, and G3 of the certification run covers
+   Ubuntu there. A later change to `DESCRIPTION` or to a dependency
+   invalidates this cut's evidence.
+3. **A decision that was missing** (decision 4 below), and one fact for
+   decision 2: `build_library.R:37` hardcodes `r_floor <- "4.6.0"`, so a
+   changed R floor is also a change to that line.
+
+**Advised, applied**
+
+4. **Why a restore mode at all.** A scratch builder run, a comparison with
+   the committed manifest and `verify.R` would already fail on any version
+   difference and cannot substitute current versions, because the
+   repository is fixed to the snapshot; LDG-3462 used that route. The
+   restore mode is needed for two accepted sentences: D4's "G3 installs
+   that manifest", and the focused review's correction 2 ("a read-only
+   input ... from the recorded sources"). Today the builder installs a
+   fresh resolution, and on Windows it may use binaries the manifest does
+   not record. In restore mode the builder refuses `--snapshot` and
+   `--resolve-only` and writes no manifest.
+5. **Unavailable-source witness.** Record the HTTP status of the planted
+   404; then run `verify.R` on the refused library and require a failure
+   that lists every package as missing. For the wrong-version witness,
+   record the URL the alternate cpp11 came from.
+6. **No extra files.** `snapshot_search.csv` is overwritten in place; no
+   `cut73_snapshot_search.csv`. `closeout.md` and
+   `proposed_description_floors.md` get a one-line header pointing to this
+   cut, because they still list `yyjsonr`. The evidence bundle lives under
+   `dev/audit/ws137/`, with the cut's close review beside it.
+7. **Register text.** LDG-3469's scope reads "LDG-3469 in the accepted
+   Cut 73 proposal". It gains the acceptance line: "Restore leaves the
+   manifest byte-identical; the manifest is exactly the closure of the
+   settled DESCRIPTION, without yyjsonr; coherence shows zero unmet
+   constraints."
+8. **Environment record.** Add the presence and versions of Quarto and
+   Pandoc.
+
+**Decision 4 for the maintainer.** If the historical graph (snapshot of
+2026-10-24) cannot qualify on Ubuntu with R 4.6.0 or on Windows although no
+product change is needed, or the new search lands on a later snapshot:
+either move to the earliest snapshot that qualifies and report the raised
+floors (faster; the supported range narrows without a further question),
+or stop and return the failure to the maintainer (recommended: the
+supported range is his to set).
