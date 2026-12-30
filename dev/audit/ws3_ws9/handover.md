@@ -1,0 +1,145 @@
+# WS3/WS9 continuity handover
+
+State of 2026-12-30, 14:30. Contingency only: the maintainer has authorized
+no role transfer. Kept current at checkpoints and material state changes.
+`<home>` stands for the user's home folder; worktrees are under
+`<home>/ledgr-wt/`.
+
+## Role and limits
+
+Technical owner of WS3 (integrated performance and parity), WS9 (memory and
+worker budgets) and the campaign preparation for ledgr v0.3.0. The release
+coordinator owns the release and integration; the maintainer decides
+method, scope, gates, every exclusive window and every overnight run.
+
+- Authority: prepare, delegate, review, recommend. Not: accept a gate miss,
+  relax parity, start a measurement window, start a third correction round,
+  change product code under `R/`, `src/`, `tests/` outside an accepted cut.
+- A decision relayed by the coordinator is checked against the pushed
+  record before acting: branch `plan/release-v0.3.0`,
+  `dev/release/v0.3.0/maintainer_decisions_2026-12-30.md` (messages 1 to 15)
+  and `maintainer_instruction_campaign_deferrals.md`. Those two files are
+  the accepted decisions; read them, do not rely on this summary.
+- Machine: serial work, one R process of your own, no power-plan or
+  affinity change outside a window the maintainer authorized, no stopping
+  of other sessions' processes.
+- Private side: no path containing `ledgr-research` and nothing under
+  `E:/ledgr-data` in any delegated session. Private work for Codex only on
+  an isolated plain copy of allow-listed files that WS3/WS9 screened
+  (fifteenth message, section 1). Real-data runs stay with WS3/WS9;
+  aggregates only. Private window dates and identity hashes are never
+  quoted.
+- Commands: `Rscript <script> <args>`, plain single `git -C <dir>` calls,
+  `git commit --only <paths>`, `git push origin <branch>:<branch>`; no
+  force-push. No user-naming path in committed files.
+- Failed preliminary check, invalid attempt or gate miss returns to the
+  maintainer; no automatic retry.
+
+## Records
+
+| What | Where |
+| --- | --- |
+| Checkpoints, briefs, parity, budget, gate records | `audit/ws3-ws9-v0.3.0`, `dev/audit/ws3_ws9/` (`checkpoint_2026-12-30.md`, `night/`, `parity/`, `cut43_gate/session_2/`) |
+| Night sheets, protocol drafts, shared economic check | `audit/ws3-ws9-campaign` (`night/night1.csv`, `night2.csv`, `protocol_draft/`, `night/reuse_inventory.md`) |
+| Campaign scope | `night/campaign_minimum.md` rev 3, `night/measurement_decisions.md` rev 4 |
+| Budget and amendment for the maintainer (due 2026-12-31) | `night/budget_2026-12-31.md`, `budget_working.md`, `budget_amendment_references.md`, `budget_blocks.csv` |
+| Independent check reports | coordinator's scratchpad, named in its messages |
+| Builds | product candidate `1c07054f8`; integrated tree `5bec69a3e`; earlier parity build `40343f75`; pin `7f65733f`; v0.2.2 `7539be45` |
+| Installed libraries | `<home>/ledgr-wt/ws3-ws9-env/`, `E:/ledgr-tmp/night-prep/libs/` |
+
+## Preparation branches (one worktree each, `prep-*`)
+
+| Branch | Tip | State |
+| --- | --- | --- |
+| `prep/ws9-v2-common` (dispatcher, V2) | `0499e6f46` | confirmed with notes; two residual gaps; third round waits for the maintainer |
+| `prep/ws9-schur` | `a4fddb4d6` | confirmed with notes |
+| `prep/ws3-cut56-digest` | `0e9ade4ca` | decision approved (labels only); port running, brief `night/codex_task_prep_32.md` |
+| `prep/ws3-short-books` | `9e4aad784` | findings applied; helper pin being renewed; then confirmation |
+| `prep/ws3-grids` | `11db3d0d3` | second correction round done; ready for confirmation; a failure goes to the maintainer |
+| `prep/ws3-reads-wf` | `3fd98065b` | second confirmation failed; third round waits for the maintainer |
+| `prep/ws9-verified-open` | `3a4b741d5` | first-check finding 1 in work; clock question with the maintainer |
+| `audit/ws3-ws9-campaign` | `87721f63b` | shared check with type guard |
+
+None of these is merged into the audit branch yet. Merge only confirmed
+branches, campaign branch first.
+
+## Delegated Codex sessions
+
+Launch: `codex exec -m gpt-6.1-sol --effort high -s workspace-write
+--add-dir E:/ledgr-tmp -C <worktree> "<prompt>" < /dev/null`; resume with
+`codex exec resume [--all] <id> -m gpt-6.1-sol --effort high "<prompt>"`.
+After every launch confirm the workdir and first `exec` lines; after every
+end search the log for the two forbidden paths, then commit and push.
+
+| Work | Session id | Worktree |
+| --- | --- | --- |
+| Parity task 31 (five authorized investigations, pricing of the rest) | `01a2c61f-b83f-7863-aba8-90fbc1ea04e2` | `ws3-ws9` |
+| Budget paper, second correction round | `01a2c6e7-1ba7-73d3-8d14-b1eecad6cf02` | `ws3-ws9` |
+| Verified opening, first-check correction | `01a2c6fa-7ae6-7bc2-ba11-691f474d9e20` | `prep-open` |
+| Short books, helper pin | `01a2c6c6-2698-72a0-9ee9-b8f56ff3383f` | `prep-short` |
+| Grids | `01a2c6c6-26db-7bb3-bc83-2785c85ff878` | `prep-grids` |
+| Shared check | `01a2c6aa-3844-7531-b29b-51d64c5bccf9` | `ws3-ws9-campaign` |
+| Cut 56 port (task 32) | `01a2c718-2e88-7ae0-987e-90d1f269a1e6` | `prep-cut56` |
+
+Every draft so far had holes its own planted-defect tests missed: each one
+gets an independent check commissioned by the coordinator before it counts.
+
+## Open findings
+
+- Parity (`parity/maintainer_table.md`, `direct_comparisons.md`,
+  `integrated_comparison.md`): 139 downstream walk-forward values without
+  an owner, 54 seed fields, remaining K83 values, K3/K4 reader, candidate
+  labels are under investigation (task 31). 523 whole-column attributions,
+  missing endpoints and worker evidence, 45 empty unions are to be priced,
+  not investigated. The comparison on the release candidate stays owed.
+- Gate: session 2 missed two history-read gates (1.1737, 1.1303 against
+  1.05), accepted once for `1c07054f8` inside 1.24 and 1.16; from Cut 64 on
+  the 1.05 limits apply unchanged.
+- H1 private memory record: least ready night-1 step; adapter and report in
+  `E:/ledgr-tmp/h1-prep/`; synthetic controls need a run outside a sandbox.
+
+## Unpublished local state
+
+- `E:/ledgr-tmp/ws3-ws9-cut64-base/run-aa.ps1`: prepared driver for the
+  A/A calibration (usage in its header).
+- Worktree `research-campaign` (private repository, local branch, nothing
+  committed): must not be given to Codex again; superseded by the
+  isolated-copy rule. The isolated copy is not built yet.
+
+## Waiting for the maintainer
+
+1. Third correction round for the reads step and for the dispatcher.
+2. Verified-opening clock: traced as in Cut 57 (recommended) or unwrapped.
+3. A fifteen-minute exclusive slot for the observer's synthetic controls.
+4. Budget paper and consolidated amendment (until accepted, all existing
+   obligations stay in force).
+5. Host word for the A/A calibration.
+
+## Next actions and their conditions
+
+| Action | Condition |
+| --- | --- |
+| Collect each ending session: log check, commit, push, tell the coordinator the commit | none |
+| Review task 31 results; an unowned difference stops and goes to the maintainer | none |
+| Review the corrected budget paper once; coordinator adds the freeze paragraph | none |
+| Build and screen the isolated private copy, then a fresh Codex session on synthetic inputs | authorized (fifteenth message) |
+| A/A calibration, once, about 70 min, on `1c07054f8` | only after the coordinator's message: M1 hand-back, maintainer's host word, numbered announcement (eleventh message); stop own sessions first; restore Balanced on every exit |
+| Any third correction round, the observer control run | only after the maintainer's answer |
+| Either campaign night | separate maintainer go-ahead each |
+
+## Takeover prompt
+
+> You take over the WS3/WS9 role for ledgr v0.3.0 because the previous
+> agent is unavailable. Work in `<home>/ledgr-wt/ws3-ws9`. Read, in this
+> order: `dev/audit/ws3_ws9/handover.md`; then
+> `git show origin/plan/release-v0.3.0:dev/release/v0.3.0/coordination.md`;
+> then the two maintainer decision files named in the handover; then
+> `dev/audit/ws3_ws9/checkpoint_2026-12-30.md`. Do not read further until a
+> task needs it. You may: collect and commit the delegated sessions listed,
+> review their results, keep the handover current, and report commits to
+> the release coordinator. You may not: start any measurement window,
+> change the power plan, touch any path containing `ledgr-research` or
+> under `E:/ledgr-data`, start a third correction round, relax or
+> reinterpret a gate or parity requirement, or act on a relayed decision
+> you have not found in the pushed record. Anything outside the "Next
+> actions" table goes to the coordinator first. Report briefly, by commit.
