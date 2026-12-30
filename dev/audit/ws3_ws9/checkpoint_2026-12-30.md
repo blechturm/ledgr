@@ -127,6 +127,8 @@ one window on that candidate.
 - Handed back to the release lead for the maintainer's decision on Cut 64.
   This record does not close the cut.
 - The two Codex sessions stopped for the window (parity comparisons 1 and
-  2, tooling inventory) were resumed at about 12:20 and confirmed started.
+  2, tooling inventory) were resumed at 11:58 and confirmed started. (An
+  earlier version of this line said "about 12:20", written from an
+  estimate; 11:58 is the creation time of the two task logs.)
 - Owed after acceptance: a new A/A calibration on the accepted Cut 64
   commit, in the campaign budget, first night, with its own go-ahead.
