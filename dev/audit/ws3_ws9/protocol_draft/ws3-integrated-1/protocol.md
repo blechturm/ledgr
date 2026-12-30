@@ -1,6 +1,6 @@
 # DRAFT · ws3-integrated-1: the retained v0.3.0 product against v0.2.2
 
-**Draft, revision 2, not registered.** It lives under
+**Draft, revision 3, not registered.** It lives under
 `dev/audit/ws3_ws9/protocol_draft/` until the maintainer accepts it; then
 the four files move unchanged to `dev/bench/timing/protocols/ws3-integrated-1/`.
 No record exists. An existing protocol is never edited after its first
@@ -19,13 +19,17 @@ two arms differ in their ledgr alone, and a window with one commit on both
 arms is an A/A record that `check.R --aa` accepts.
 
 Both arms run on the pinned DuckDB 2.0.0 library, put first through `R_LIBS`
-for the window ([procedure](../../tools/install_duckdb_pin.R)). v0.2.2 has no
+for the window ([procedure](../../../../audit/ws3_ws9/tools/install_duckdb_pin.R);
+the link works here and in the registration folder). v0.2.2 has no
 workaround for the DuckDB 2.0.1 fault of Cut 42, and the harness never
 retries a failed slot. The record states the DuckDB version of both arms.
 Qualification on the current DuckDB is a separate record and not this one.
 
 Registered Windows host, High performance plan, affinity `0xFFFF`, release
-debug off, eight alternating fresh-process pairs per cell.
+debug off, eight alternating fresh-process pairs per cell. Effective DuckDB
+2.0.0, TTR 0.24.4, DuckDB's default 24 threads and the five numeric-library
+thread variables set to 1 are frozen and checked per slot; the sidecar
+records these and the effective debug flag. See the run sheet for startup.
 
 ## What is run
 
@@ -38,8 +42,11 @@ windows, affordability, seeds, exact prices beyond eight decimals). The
 v0.2.2 strategy body is `cut28-switch-1`'s, unchanged.
 
 Inputs: the `r_floor` fixture (simulated daily bars, seed 20260530, rounded
-to eight decimals), copied into `workloads.R`. Each slot seals its own store
-in its work directory.
+to eight decimals), copied into `workloads.R`. Both simulators are called
+under Mersenne-Twister/Inversion/Rejection. Outside the clocks, a SHA-256
+digest covers canonical generated bar values and the full sorted universe;
+it joins the work string for comparison across arms and slots. Each slot
+seals its own store in its work directory.
 
 A **unit** is one durable book or one sweep call.
 
@@ -49,7 +56,7 @@ A **unit** is one durable book or one sweep call.
 | `book_12x90_cold` | `cold` | Snapshot creation, sealing, verified open and the first durable book | 1 |
 | `books_12x90_n100` | `warm` | Books 2 to 100 on the verified snapshot, each with its own run ID | **99** |
 | `sweeps_12x90_n100` | `warm` | Sweep calls 2 to 100, one candidate each | **99** |
-| `grid_12x90_n100` | `first` | One sweep call of 100 candidates, after the verified open | 1 call, 100 candidates |
+| `grid_12x90_n100` | `first` | One batch of 100 economically identical submissions, after the verified open | 1 call, 100 submitted rows |
 
 Per-book and per-sweep figures divide the 100-unit cells by 99, not 100.
 The first unit of those slots is outside their clock.
@@ -57,6 +64,9 @@ The first unit of those slots is outside their clock.
 The last three cells answer different questions and retain different
 evidence: a durable book stores its full record; a sweep stores nothing.
 Their difference is not "the cost of durability".
+The grid's returned parameter rows are checked against all 100 submissions;
+this is not evidence that 100 candidates were executed. No general
+parameter-search or per-evaluation performance claim follows from it.
 
 ## Clocks
 
@@ -69,12 +79,24 @@ the verified open; after the first unit; after the last unit.
 | `first` | After the verified open | End of the first unit |
 | `warm` | End of the first unit | End of unit n |
 
-A book's unit ends when its fills and equity are in R; cash and holdings are
-columns of those tables. A sweep's unit ends when its result frame is in R.
-The grid kind returns no `warm` clock: it has one unit.
+A book's unit includes experiment and indicator construction, product
+preparation and store access, execution and publication, fills/equity reads,
+and backtest close, including any checkpoint. Cash and aggregate position
+value are equity columns. A sweep's unit includes experiment, indicators
+and grid construction, sweep execution, and result-frame conversion.
+The timed strategy adapters differ between versions in state access,
+coercion and return construction; the ratio includes these API adapter
+costs. First use may include lazy TTR loading. The grid kind returns no
+`warm` clock: it has one unit.
 
-The harness records the one clock its cell names. With `WS3_SIDECAR` set to
-an existing directory, each slot also writes one row with all its clocks,
+"Cold" begins at snapshot creation in an already running R process,
+after bar generation and input hashing. Process startup and initial ledgr
+load, final snapshot close, sidecar collection and qualification checks
+are outside every reported clock. Explicit snapshot creation, sealing,
+closing its creation handle and verified reopening precede `first`/`warm`.
+
+The harness records the one clock its cell names. `WS3_SIDECAR` must name
+an existing directory; each slot also writes one row with all its clocks,
 its unit counts, `warm` per unit, the process's peak working set and the
 store size. The sidecar is an observation beside the record, not part of
 what the checker validates.
@@ -87,16 +109,19 @@ slot, and the harness never retries.
 - **Every durable book of the slot**, not a sample: fill count, final
   equity at 17 digits and a digest of six named fill columns (`ts_utc`,
   `instrument_id`, `side`, `qty`, `price`, `realized_pnl`) must be one
-  value across all n books.
-- **Every candidate of every sweep**: status `DONE`, one final equity, one
-  positive trade count, and that final equity equal to a durable book run
-  in the same slot after the clocks.
+  value across all n books. The complete expected equity pulse axis must
+  match in order, and final equity must be finite. Fill doubles are hashed
+  as serialized numeric primitives, without decimal-string conversion.
+- **Every submitted sweep row**: nonmissing status `DONE`, finite final
+  equity and positive closed-trade count equal to the reference durable
+  book run after the clocks. Every separate call returns exactly one row;
+  the batch returns exactly its submitted parameter rows in order.
 - A book that was meant to trade and filled nothing.
 - A result that lacks a required column. Columns are named; none is
   skipped when absent.
 
 The work string carries the unit count, the fill count or trade count, the
-final equity and, for books, the digest. The harness requires every row of
+final equity, the input digest and, for books, the fill digest. The harness requires every row of
 a cell, on both arms, to report the same string. `event_seq`, `action`, the
 recording pulse and the leg fee are left out of the digest, as in the Cut 28
 record, because they may differ without a changed fill.
@@ -108,12 +133,14 @@ and the slot must stop. No cell of the matrix sets it.
 ## Not in this protocol
 
 Memory limits (H1 has its own observer), phase clocks and operation counts
-(companion scripts), private data, walk-forward, reads beyond fills and
-equity, and any cell on the current DuckDB.
+(companion scripts), private data, walk-forward, timed reads beyond fills
+and equity, and any cell on the current DuckDB. Closed trades are read
+only for the untimed sweep reference book's trade-count qualification.
 
 ## Status of the draft
 
-Exercised once per cell, untimed, outside the harness, on the release build
-`4bbd890d` and on `v0.2.2`, both with the pinned DuckDB 2.0.0, with the
-sidecar and with the positive controls: see the note beside this folder.
-Not yet exercised: the harness itself.
+Revision 3's untimed qualification and planted-defect records are indexed
+in [corrections_answer.md](../corrections_answer.md). The exercise builds
+are `4bbd890d` and `7539be45`, both with pinned DuckDB 2.0.0.
+The eventual retained build still needs qualification before a window.
+Not yet exercised: the harness itself. No calibration record exists.

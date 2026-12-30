@@ -1,4 +1,30 @@
-# Draft timing protocol for campaign B: revision 2 and its exercise
+# Draft timing protocol for campaign B: revision 3 qualification
+
+Revision 3 applies the independent protocol review's corrections. See
+[corrections_answer.md](corrections_answer.md) for witnesses and planted
+defects. The eight-cell exercises on installed `ws3-ws9-env/lib-4bbd890d`
+and `ws3-ws9-env/lib-v0.2.2` use `ws3-ws9-env/lib-duckdb-2.0.0` first
+(these libraries are outside this checkout, under `<home>/ledgr-wt/`).
+Records are named `exercise_r3_*`; their seconds are exercise metadata,
+not results. The shared harness and exercise driver are unchanged.
+Clean records: [release](exercise_r3_4bbd890d_duckdb2.0.0.csv) and
+[v0.2.2](exercise_r3_7539be45_duckdb2.0.0.csv), each with an accompanying
+`_sidecar.csv`. [Full work-label comparison](exercise_r3_labels.csv).
+Planted-defect records: [release](exercise_r3_fault_4bbd890d_duckdb2.0.0.csv)
+and [v0.2.2](exercise_r3_fault_7539be45_duckdb2.0.0.csv).
+
+The grid is **one batch of 100 economically identical submissions**.
+Returned parameter rows are verified; execution count is not claimed.
+Before every future window, exercise both arms' actual inputs and compare
+every cell's complete work string, including the input digest, between
+arms and with the calibration record wherever one exists. A difference
+blocks the window. There is no calibration record for this draft yet.
+
+The run sheet uses the approved three-cell A/A (48 slots), followed by the
+eight-cell comparison (128 slots). The A/A noise margin is **OPEN, owed by
+the maintainer**. Thresholds remain 1000; no ratio is judged by this sentinel.
+
+## Revision 2 exercise (historical)
 
 Role: preparation record, 2026-12-29. The four files under
 [ws3-integrated-1/](ws3-integrated-1/protocol.md) are revision 2 of the
@@ -53,7 +79,7 @@ size are taken at the end of the last clock, before the economic checks run.
 
 ## What the single call showed, for sizing only
 
-Seconds inside the clock each cell records. One call, unpinned, shared
+Seconds inside the clock each cell records. One call, CPU-affinity unpinned, shared
 host: current-baseline observations that decide nothing.
 
 | Cell | Clock | Release | v0.2.2 |
@@ -84,7 +110,7 @@ release build and 344 on v0.2.2 in this run, summed over the eight cells;
 
 ## Before it is registered
 
-1. The maintainer accepts revision 2, or changes it.
+1. The maintainer accepts the corrected draft and names the A/A noise margin.
 2. The four files move unchanged to `dev/bench/timing/protocols/ws3-integrated-1/`.
 3. An A/A record on the retained build, then the comparison, in a timing window.
 

@@ -3,6 +3,11 @@
 #   [--now=<ISO local time>] [--set name=value ...]
 # CSV command chains use ' && ' solely as an ordered list of R invocations;
 # they are tokenized here, never passed to a shell. No retry or relabeling.
+# Pre-window prerequisite, in addition to the preflight checks below:
+# exercise both arms' actual inputs untimed; compare every cell's work
+# label between arms and to the calibration record wherever one exists.
+# Any difference blocks the window. See ../protocol_draft/aa_run_sheet.md
+# and ../cut43_gate/label_check.R. This is a manual preparation prerequisite.
 night_balanced <- "381b4222-f694-41f0-9685-ff5bb260df2e"
 night_high <- "8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c"
 night_rscript <- "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe"

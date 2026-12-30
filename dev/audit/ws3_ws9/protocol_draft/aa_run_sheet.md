@@ -15,6 +15,17 @@ product.
 | The commit that holds the protocol checked out (the runner verifies its inputs against `HEAD`) | - |
 | The pinned DuckDB 2.0.0 library | Present, [procedure](../tools/install_duckdb_pin.R) |
 | A queue slot; no other R session on the host | Release lead |
+| Both arms exercised untimed on their actual inputs, all eight work strings equal between arms and to the calibration record wherever one exists | Required before every window; stop on any difference. Reuse [label_check.R](../cut43_gate/label_check.R)'s comparison; see the [label defect](../cut43_gate/label_defect.md). No calibration record yet. |
+| Manual idle check immediately before the window | Inspect the process list for every R/Rscript/Rterm/Rgui process and CPU activity; wait for other jobs to finish. Host annotations do not enforce idleness. |
+| A/A noise margin | **OPEN: maintainer decision required before calibration can be relied on.** Not set by this preparation. |
+
+Freeze both arms' effective DuckDB 2.0.0 and TTR 0.24.4 libraries. The
+workload refuses other versions, debug on, a changed DuckDB default thread
+count (24), or a thread environment other than the values below. Every
+slot's sidecar must exist and agree with these values before reliance.
+The debug flag is checked in the loaded namespace; startup environment
+alone is insufficient. TTR's loaded version is checked after the clocks
+so first-use loading remains inside the appropriate clock.
 
 ## 2. The window
 
@@ -24,12 +35,20 @@ PowerShell, from the package root. Every step is one call.
 powercfg /getactivescheme                                    # expect Balanced
 powercfg /setactive 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c     # High performance
 $env:R_LIBS = "<pinned DuckDB 2.0.0 library>"
+$env:LEDGR_INTERNAL_DEBUG = "0"  # before any ledgr load
+$env:OMP_NUM_THREADS = "1"
+$env:OPENBLAS_NUM_THREADS = "1"
+$env:MKL_NUM_THREADS = "1"
+$env:VECLIB_MAXIMUM_THREADS = "1"
+$env:BLIS_NUM_THREADS = "1"
+$env:WS3_SIDECAR = "<existing empty sidecar directory for this window>"
 
 # A/A: one build on both arms
 [System.Diagnostics.Process]::GetCurrentProcess().ProcessorAffinity = [IntPtr]0xFFFF; `
 & "C:\Program Files\R\R-4.6.1\bin\x64\Rscript.exe" dev/bench/timing/runner.R `
   --protocol=dev/bench/timing/protocols/ws3-integrated-1 `
-  --base=<retained> --candidate=<retained> --label=aa-retained
+  --base=<retained> --candidate=<retained> --label=aa-retained `
+  --cells=run_10x7200,book_12x90_cold,sweeps_12x90_n100
 
 & "C:\Program Files\R\R-4.6.1\bin\x64\Rscript.exe" dev/bench/timing/check.R `
   --protocol=dev/bench/timing/protocols/ws3-integrated-1 `
@@ -46,23 +65,37 @@ $env:R_LIBS = "<pinned DuckDB 2.0.0 library>"
   --record=dev/bench/timing/records/ws3-integrated-1/v022-retained/attempt-1
 
 Remove-Item Env:R_LIBS
+Remove-Item Env:WS3_SIDECAR
 powercfg /setactive 381b4222-f694-41f0-9685-ff5bb260df2e     # back to Balanced
 ```
 
-For the per-slot sidecar (both clocks, peak working set, store size) set
-`$env:WS3_SIDECAR` to an existing empty directory before the runner call.
+Use a distinct existing empty sidecar directory for each runner call.
+The sidecar records all clocks, peak working set, store size, input digest,
+RNG kind, DuckDB/TTR versions, DuckDB threads, numeric-library thread
+variables and debug off. Restore prior environment values after the sitting.
 
 ## 3. What each record is for
 
 - **A/A.** Both arms install the same commit, so every ratio is noise. The
-  checker reports it per cell. That spread is the size below which a ratio
-  in the comparison says nothing.
+  checker reports it per cell. Its validity-only pass does not establish
+  acceptable noise. Until the maintainer names a meaningful noise margin,
+  no A/A record can support a "within margin" claim or reliance on ratios.
 - **Comparison.** Records, not a gate: every bound is 1000 and checks
   validity only. What the ratios show goes to the findings step.
 
 A slot whose book filled nothing, or whose work string differs from the
 other rows of its cell, fails the attempt. Nothing is retried. A second
 attempt under a label needs a recorded disposition.
+
+Show both medians and both arm spreads, `(max - min)/median`, beside each
+ratio. For each omitted A/A cell, reinstate calibration if its comparison
+ratio is in [0.90, 1.10] or either arm's spread exceeds 5%. Low spread alone
+cannot rule out stable arm bias. Examine `run_1166x252`'s spread closely
+(its earlier exercise clock was below the manual's roughly 3-second target).
+Keep the campaign's other reinstatement triggers, including the larger
+matched grid if either sweep ratio exceeds 1.0; explain the repeated-book
+regression before certification. Invalid records, unequal work/environment,
+an unset margin or noise outside the declared margin block reliance.
 
 ## 4. How long
 
@@ -77,12 +110,9 @@ with pinned cores should be shorter; these are upper estimates.
 
 | Window | Arithmetic | Minutes |
 | --- | --- | ---: |
-| A/A | 8 pairs x 2 slots x (191 to 232 s) = 51 to 62; 128 slots x 3 s process start = 6; two installs = 4 | **61 to 72** |
-| Comparison | 8 pairs x (191 to 232 + 318 to 344 s) = 68 to 77; + 6; + 4 | **78 to 87** |
+| A/A, approved three cells | 3 cells x 8 pairs x 2 arms = **48 slots** | No revised duration claimed |
+| Comparison, all eight cells | 8 cells x 8 pairs x 2 arms = **128 slots** | Earlier sizing only: 78 to 87 |
 
-The campaign's first sitting assumed 19 and 75 minutes. With these it is
-242 to 261 minutes, not 196, and the campaign total moves from 14.0 to
-about 14.7 to 15.0 hours. The longest single slot is the 100-book cell:
-87 to 112 s on the release build. If the sitting must shrink, the A/A can
-run the four 12 x 90 cells alone (41 to 49 minutes); they carry the
-short-book question.
+Earlier eight-cell A/A duration and campaign-total estimates are superseded
+by the approved three-cell subset. Revision 3 qualification seconds are
+exercise metadata only and are not timing or sizing results.

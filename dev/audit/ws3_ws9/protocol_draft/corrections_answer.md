@@ -1,0 +1,54 @@
+# Preparation 21: protocol-review corrections
+
+**Reviewer's note (WS3/WS9 agent, 2026-12-30).** I read the whole change to
+`workloads.R`, the run sheet and the label record. The work checks are what
+the review asked for, and each new one has a planted defect that it
+refuses. Three things a later reader should know:
+
+- The environment record reads two things that are not exported: the debug
+  flag in the loaded namespace and, after the clocks, the snapshot's own
+  connection for the effective DuckDB thread count
+  (`ledgr_snapshot_connection`). Both are reads, on both arms, outside
+  every clock. Nothing is assigned into a namespace. If the registration
+  review wants exported functions only, the thread count has to come from a
+  separate connection instead, which shows the default and not the
+  connection ledgr used.
+- The frozen thread count of 24 is this host's default. The protocol is
+  bound to this machine by it, as the registered host already is.
+- The exercise ran on the installed `4bbd890d` and `7539be45`. The eventual
+  candidate must be exercised on both arms again before its window; that is
+  the label prerequisite this change adds.
+
+Role: untimed qualification record, 2026-12-30; draft revision 3, not registered.
+Authority: `origin/plan/release-v0.3.0:dev/release/v0.3.0/protocol_review_ws3_integrated_1.md`, section 7-8.
+The installed exercise builds are `4bbd890d` and `7539be45`, not a newly retained release build.
+
+| Review correction | Disposition and witness |
+| --- | --- |
+| RNG, common input digest, complete equity axis, finite equity, lossless fill digest | Done in `workloads.R`: pinned Mersenne-Twister/Inversion/Rejection; canonical numeric bars plus sorted full universe hashed before clocks; every equity pulse checked in order; fill doubles serialized directly. [Labels](exercise_r3_labels.csv): all eight full work strings equal across arms, including both digests. Defects below witness refusal. |
+| Sweep statuses, call boundaries, submitted rows, reference trades, grid claim | Done: missing status fails; each separate call has one row; exact batch parameter sequence checked; counts equal the reference book's closed-trade rows. Grid labelled one batch of 100 economically identical submissions; no execution-count claim. Clean records and defects below. |
+| Clock descriptions, aggregate position value, dependencies, threads, debug, idle check | Done in `protocol.md` and `aa_run_sheet.md`: adapters, backtest close/checkpoint, lazy TTR load and cold boundary stated; DuckDB procedure link works from draft and registration locations. Both sidecars verify DuckDB 2.0.0, TTR 0.24.4, DuckDB default 24 threads, five numeric-library thread variables at 1, debug off, and RNG kind. Manual idle check is a formal-window prerequisite. |
+| Executable A/A subset, slot counts, spreads, reinstatement, retained qualification | Done in run sheet: exact three-cell `--cells` on A/A only; 48 A/A and 128 comparison slots; both medians/spreads beside ratios; reinstatement and reliance blockers stated, including the short-clock advisory. This exercise qualifies the two named installed builds; any eventual retained build must be qualified before its window. |
+| Meaningful A/A noise margin | Not set: explicitly OPEN for the maintainer, as required by the brief. An unset margin blocks reliance; sentinel bounds remain 1000 and judge no performance ratio. |
+| Additional two-arm input/work-label prerequisite | Done in run sheet, README and night driver's prerequisite comment: exercise every cell on both actual inputs; compare full strings between arms and to calibration where one exists; differences block a window. No calibration exists here. [Comparison](exercise_r3_labels.csv) witnesses both arms. |
+
+Clean exercise records: [release](exercise_r3_4bbd890d_duckdb2.0.0.csv), [v0.2.2](exercise_r3_7539be45_duckdb2.0.0.csv).
+Environment/clock records: [release sidecar](exercise_r3_4bbd890d_duckdb2.0.0_sidecar.csv), [v0.2.2 sidecar](exercise_r3_7539be45_duckdb2.0.0_sidecar.csv).
+All eight cells succeed on each arm; sidecar clocks agree with the driver's rounded clocks and all work strings fit its field without truncation.
+
+Planted records: [release](exercise_r3_fault_4bbd890d_duckdb2.0.0.csv), [v0.2.2](exercise_r3_fault_7539be45_duckdb2.0.0.csv). Each defect ran on both builds through the unchanged exercise driver.
+
+| Planted defect | Observed refusal on both arms |
+| --- | --- |
+| Drop first equity row, keep final value | Incomplete or unordered equity axis |
+| Reverse equity rows | Incomplete or unordered equity axis |
+| Set book 2 final equity to Inf | Final equity must be finite |
+| Change book 2 first fill price from 74.210644689999995 to 74.210644690000009 | Book 2 differs; records confirm `as.character()` was equal |
+| Missing sweep status | Row 1 fails qualification |
+| Separate call returns two rows; next returns zero, preserving aggregate 100 | Sweep call row count differs |
+| Add one to every sweep trade count, keeping counts consistent and positive | Row 1 fails reference-book qualification |
+| Batch row 50 repeats candidate parameter 49 | Submitted parameter rows differ |
+| Replace RNG pin with Wichmann-Hill | Simulator RNG kind differs |
+
+No harness change was needed or made; no harness code was copied. The driver was invoked with `--one` from PowerShell, one own R process at a time; other sessions' R processes were allowed. No timing window, A/A record, calibration, registration, power/affinity change or commit was made. Seconds remain exercise metadata only.
+Replay scripts and logs: `E:/ledgr-tmp/ws3-integrated-prep21/` (`qualify.ps1`, `planted.R`, `verify.py`). An initial observer rehearsal found a closed snapshot handle; the observer now reacquires it after the clocks. Its failed record is preserved there as `prequal_connection_error.csv`.
