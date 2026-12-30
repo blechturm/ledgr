@@ -232,6 +232,26 @@ exists. The lead announces each new baseline and any invalidation here.
    needs his intervention or a manual reactivation (for example after a
    waiting period has run out).
 
+8. **Order to protect when machine or Codex capacity is short** (maintainer,
+   2026-12-30): (1) economic parity and correctness; (2) campaign
+   preparation for night 1, including shared dependencies; (3) campaign
+   preparation for night 2, particularly the private observer and the
+   shared dispatcher; (4) the measured dependency floor and remaining
+   product qualification; (5) WS136 and the certification tooling, while
+   keeping their necessary readiness dates. The release lead's own
+   sessions yield first.
+9. **Codex on the private side** (maintainer, 2026-12-30): Codex sessions
+   under WS3/WS9 may read and edit the private source code in
+   `ledgr-research` for campaign preparation. No vendor rows, individual
+   observations, private input identifiers, raw database contents,
+   credentials or sensitive diagnostics may reach agent context, in
+   normal output, errors, logs or fixtures. Real-data steps that cannot
+   meet this stay with the existing authorized operator. Private products
+   stay on E:. Nothing private enters public ledgr or ledgr-bench.
+10. **Exclusive periods never open on a clock time alone** (maintainer,
+   2026-12-30): they open on his word that the host is free, the release
+   lead's message and a numbered update.
+
 ## Integration line
 
 The integration line is a dedicated branch, `integration/v0.3.0`, started

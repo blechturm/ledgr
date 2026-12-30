@@ -1345,7 +1345,7 @@ remain unchanged.
 
 ---
 
-# Twelfth message: Codex on the private side; capacity priorities (2026-12-30, about 12:28)
+# Twelfth message: Codex on the private side; capacity priorities (2026-12-30, about 12:23)
 
 Answer to "May Codex sessions work in `ledgr-research` under the
 aggregates-only rule, reading and writing private code but printing no
