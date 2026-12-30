@@ -82,3 +82,31 @@ The test diff stayed within the nine approved groups. No fixture or setup change
 Zero failures, errors, warnings or skips across 80 cases. I ran the six topic files, the corrected and reverted witness, and the incorrect-output controls serially in debug-on R 4.6.1 from the `552b0ccd0` scratch export, reusing the existing native DLL. R finished at 14:06 local time. The checkout was untouched.
 
 I read the close review, the full Fourteenth message, the implementation table, both diffs, the relevant Cut 72 layout requirements, and the NEWS, help and capture evidence.
+---
+
+<!-- Second focused confirmation, of correction round 2 at 0583a4a37. Fresh Codex session, 2026-12-30. Verbatim, local home prefix redacted. CHANGES_REQUIRED: seven of fifteen independent incorrect outputs still pass. A third correction round is the maintainer's to dispose. -->
+
+CHANGES_REQUIRED
+
+1. **Previous findings.** At `0583a4a37`, all eight unmodified control cases passed and all fourteen recorded incorrect outputs triggered assertion failures. This includes the six false accepts from the previous confirmation. The focused print passed 16 checks and rejected the old 64- and 60-column lines at width 48. The excluded `FAILED` weakness is described correctly. The unchanged sweep checks the timestamp suffix and the presence of one cash-count entry (`test-result-reads-and-explanations.R:506–509`).
+
+2. **Independent controls.** Eight of fifteen were rejected. Seven still pass.
+
+   In `test-completion-and-valuation-disclosure.R`
+
+   - Line 242 accepts the stopped status and valued period merged into one 87-column line at width 80.
+   - Line 294 accepts `summary(object = bt, what = "completion")` on a DONE overview.
+   - Line 448 accepts a second full `Run ID:` entry when its label is indented.
+   - Line 608 accepts a duplicate unavailable-evidence overview header appended after the body.
+   - Lines 604–616 accept moving the unavailable cash count out of the summary lead to after the metrics.
+   - Line 610 accepts a leading space on the first unavailable-evidence status line. The parent assertion rejected it.
+
+   In `test-result-reads-and-explanations.R`
+
+   - Line 513 accepts `7 cash refusals (insufficient_cash)` in place of `0` at width 80.
+
+3. **Diff and coverage.** The three changed test files stay within the nine approved groups. Fixture data, run setup, and evidence-value checks were preserved. Two tests now pin the console width to 80. The unavailable-evidence overview’s first status-line anchor was weakened.
+
+4. **Product documentation.** The product diff changes only roxygen and `man/print.ledgr_backtest.Rd`. The Rd parsed, and the real stopped overview printed `Valuation: STOPPED` with the holding count and UTC pulse.
+
+5. **Topic counts.** One debug-on R 4.6.1 run recorded 987 completion, 190 corporate actions, 183 persistence, 119 plan, 864 result reads, and 90 standard metrics passes. It had zero failed expectations or skips and one error with an accompanying warning because my scratch copy omitted a CSV fixture. With the unchanged fixture in place, the isolated case passed both checks, accounting for the remaining expectation and bringing verified coverage to 2,434. The worktree stayed clean.
