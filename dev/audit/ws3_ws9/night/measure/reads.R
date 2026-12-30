@@ -44,8 +44,8 @@ p28_equal <- function(x, y, label) {
   invisible(TRUE)
 }
 p28_clock <- function(f) {
-  t <- proc.time()[["elapsed"]]; value <- f()
-  list(value = value, seconds = proc.time()[["elapsed"]] - t)
+  t <- as.numeric(Sys.time()); value <- f()
+  list(value = value, seconds = as.numeric(Sys.time()) - t)
 }
 p28_copy <- function(m, scratch) {
   path <- file.path(scratch, "reader.duckdb")
