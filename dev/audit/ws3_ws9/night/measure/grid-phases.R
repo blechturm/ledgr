@@ -100,6 +100,7 @@ phase_check <- function(out, input, grid, workers, build, reference) {
   invisible(TRUE)
 }
 phase_main <- function(a) {
+  if (a[1] %in% c("schedule", "schedule-check")) return(measure_schedule(a, "dev/audit/ws3_ws9/night/measure/grid-phases.R"))
   if (length(a) < 8L) stop("See positional usage")
   input <- measure_input(a[5]); limits <- measure_limits(a[10], a[11], input$outside)
   mode <- a[1]; build <- grid_build(a[2], a[3], a[4]); input <- measure_input(a[5]); grid <- grid_read(a[6]); workers <- as.integer(a[8])

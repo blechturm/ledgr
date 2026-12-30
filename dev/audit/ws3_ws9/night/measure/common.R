@@ -53,7 +53,7 @@ measure_entry <- function(main, a, input_at, output_at) {
   if (is.null(con)) { cat("REFUSE log_unavailable\n"); quit(status = 1L) }
   sink(con); sink(con, type = "message")
   active <- TRUE; reason <- "driver_error"
-  reference_reasons <- paste0("reference_", c("zero_fees_required", "long_only_required", "complete_lots_required", "argmax_required", "flat_opening_required", "fill_only_required"))
+  reference_reasons <- paste0("reference_", c("test_handle_unavailable", "sharpe_unverified", "metric_unverified", "zero_fees_required", "long_only_required", "complete_lots_required", "argmax_required", "flat_opening_required", "fill_only_required"))
   restore <- function() { if (active) { sink(type = "message"); sink(); close(con); active <<- FALSE } }
   on.exit(restore())
   ok <- tryCatch({
@@ -69,6 +69,57 @@ measure_entry <- function(main, a, input_at, output_at) {
   restore()
   cat(if (ok) "PASS\n" else paste0("REFUSE ", reason, "\n"))
   if (!ok) quit(status = 1L)
+  invisible(NULL)
+}
+
+measure_schedule <- function(a, script) {
+  e <- utils::read.csv(a[6], stringsAsFactors = FALSE)
+  fields <- c("cell", "repetition", "file", "input", "grid", "workers", "n", "minutes", "gib", "mode", "selector", "reference")
+  ws3_require(e, fields, "expected")
+  if (!nrow(e) || anyNA(e) || anyDuplicated(e$file) || anyDuplicated(paste(e$cell, e$repetition)) ||
+      any(e$repetition < 1 | e$repetition != as.integer(e$repetition)) || any(e$workers != 1L)) stop("expected_rows")
+  out <- measure_scratch(a[7]); options(measure.commit = a[4])
+  phase <- basename(script) == "grid-phases.R"
+  if (phase) build <- grid_build(a[2], a[3], a[4]) else { .libPaths(c(a[3], .libPaths())); p28_start(a[2], out) }
+  for (i in seq_len(nrow(e))) {
+    row <- e[i, ]; row.names(row) <- NULL; m <- measure_input(row$input)
+    limits <- measure_limits(row$minutes, row$gib, m$outside)
+    if (!identical(row$grid, m$grid) || nrow(read.csv(row$grid)) != row$n) stop("expected_grid_mismatch")
+    allowed <- if (phase) "profile" else if (basename(script) == "reads.R") c("read", "lifecycle") else "run"
+    if (!row$mode %in% allowed) stop("expected_mode_mismatch")
+    result <- file.path(out, row$file); scratch <- file.path(out, paste0("temp-", i))
+    args <- if (phase) c(paste0("run-", row$mode), a[2:4], row$input, row$grid, result, row$workers, "unused", limits) else
+      c(row$mode, a[2], row$input, if (basename(script) == "walk-forward.R") row$n else row$selector, scratch, result, a[4], limits)
+    if (a[1] == "schedule") {
+      launched <- measure_worker(script, args, a[2], a[4], "2.0.0", scratch, result, max_minutes = limits[1], max_gib = limits[2])
+      x <- launched$result
+      utils::write.csv(data.frame(row, status = launched$status, wall_seconds = launched$wall_seconds,
+        pid = if (phase && !is.null(x)) x$pid else 0L, created = if (phase && !is.null(x)) as.numeric(x$created) else 0), paste0(result, ".launch.csv"), row.names = FALSE)
+    }
+    launch <- read.csv(paste0(result, ".launch.csv"), stringsAsFactors = FALSE)
+    if (nrow(launch) == 1L && launch$status != 0L) {
+      labels <- grep("^REFUSE reference_", readLines(paste0(result, ".stdout.log"), warn = FALSE), value = TRUE)
+      if (length(labels)) stop(sub("^REFUSE ", "", tail(labels, 1)))
+    }
+    if (nrow(launch) != 1L || !identical(as.list(launch[fields]), as.list(row[fields])) || launch$status != 0L ||
+        !is.finite(launch$wall_seconds) || launch$wall_seconds <= 0) stop("expected_run_mismatch")
+    x <- readRDS(result)
+    if (phase) {
+      grid_validate(x, m, grid_read(row$grid), row$workers, build, clocked = row$mode == "startup")
+      grid_validate(readRDS(row$reference), m, grid_read(row$grid), 1L, build)
+    } else {
+      if (!identical(x$input_digest, m$input_digest) || !identical(x$build, a[4])) stop("expected_work_mismatch")
+      if (basename(script) == "walk-forward.R") { if (x$n != row$n) stop("expected_work_mismatch"); p28_equal(x$rule, p28_wf_rule(m$rule), "expected rule"); p28_wf_check(x) }
+      else if (basename(script) == "read-counts.R") { if (x$surface != row$selector) stop("expected_work_mismatch"); p28_count_check(x) }
+      else if (row$mode == "lifecycle") p28_lifecycle_check(x)
+      else { if (x$surface != row$selector) stop("expected_work_mismatch"); p28_check(x) }
+    }
+  }
+  complete <- e
+  if (basename(script) == "walk-forward.R") for (suffix in c(".answers.rds", ".input.rds", ".counts.rds"))
+    complete <- rbind(complete, transform(e, cell = paste0(cell, suffix), file = paste0(file, suffix)))
+  measure_complete(complete, out)
+  if (phase) phase_check(out, measure_input(e$input[1]), grid_read(e$grid[1]), e$workers[1], build, e$reference[1])
   invisible(NULL)
 }
 

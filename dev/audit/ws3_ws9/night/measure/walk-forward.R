@@ -22,12 +22,21 @@ p28_wf_prepare <- function(input, n) {
   saveRDS(list(db_path = path, snapshot_id = "study", root = root, universe = "A001", axis = sort(unique(as.double(bars$ts_utc))),
     input_digest = ws3_input_digest(bars), experiment = paths[1], grid = paths[2], folds = paths[3], gap_folds = paths[4], seed = 42L, outside = FALSE), paths[5]); paths[5]
 }
+p28_wf_rule <- function(rule) {
+  rule <- rule %||% list(metric = "annualized_return", direction = "max")
+  eligible <- c("annualized_return", "volatility", "sharpe_ratio", "win_rate", "avg_trade")
+  if (!is.list(rule) || !identical(sort(names(rule)), c("direction", "metric")) ||
+      !identical(rule$direction, "max") || !is.character(rule$metric) || length(rule$metric) != 1L || is.na(rule$metric) || !rule$metric %in% eligible) stop("reference_argmax_required")
+  if (rule$metric == "sharpe_ratio") stop("reference_sharpe_unverified")
+  if (rule$metric != "annualized_return") stop("reference_metric_unverified")
+  rule
+}
 p28_wf_input <- function(input, n) {
   m <- measure_input(input)
   for (field in c("folds", "gap_folds")) if (is.null(m[[field]])) stop("descriptor_field: ", field)
   m$grid <- read.csv(m$grid); m$folds <- readRDS(m$folds); m$gap_folds <- readRDS(m$gap_folds)
   m$seed <- m$seed %||% 42L
-  if (!is.null(m$rule) && !identical(m$rule, list(metric = "annualized_return", direction = "max"))) stop("reference_argmax_required")
+  m$rule <- p28_wf_rule(m$rule)
   m
 }
 p28_wf_ex <- function(s, input) {
@@ -41,7 +50,7 @@ p28_wf_factory <- function(s) {
 p28_wf_check <- function(x) {
   p28_equal(x$folds$fold_seq, x$expected_folds, "expected folds")
   stopifnot(length(x$expected_folds) > 0L, length(x$tests) == length(x$expected_folds),
-    length(x$trade_reference) == length(x$expected_folds), identical(x$rule, list(metric = "annualized_return", direction = "max")))
+    length(x$trade_reference) == length(x$expected_folds), identical(x$rule, p28_wf_rule(x$rule)))
   previous <- NULL
   for (i in x$expected_folds) {
     r <- x$scores[x$scores$fold_seq == i & x$scores$window == "train" & x$scores$metric_name == x$rule$metric &
@@ -106,10 +115,11 @@ p28_wf_run <- function(input, n, scratch) {
   s <- setup$value; on.exit(ledgr_snapshot_close(s), add = TRUE)
   ex <- p28_wf_ex(s, data); p28_payload(ex, data, data$grid)
   rolling <- p28_clock(function() ledgr_walk_forward(ex, data$grid, data$folds,
-    ledgr_rule_argmax("annualized_return"), seed = data$seed))
+    ledgr_rule_argmax(data$rule$metric), seed = data$seed))
   w <- rolling$value
   # Cut 68: only live handles are closed; NULL slots remain fold-aligned.
   on.exit(lapply(w$test_runs, function(bt) if (inherits(bt, "ledgr_backtest")) close(bt)), add = TRUE)
+  if (any(!vapply(w$test_runs, inherits, TRUE, "ledgr_backtest"))) stop("reference_test_handle_unavailable")
   trade_reference <- lapply(w$test_runs, p28_trade_reference)
   tests <- lapply(w$test_runs, p28_wf_economics)
   view <- ledgr_walk_forward_open(s, w$session_id)
@@ -135,9 +145,9 @@ p28_wf_run <- function(input, n, scratch) {
   # Public carry policy rejects gaps; no fault injection in package code.
   gap_class <- NA_character_
   gap_class <- tryCatch({ ledgr_walk_forward(p28_wf_ex(s, data), data$grid, data$gap_folds,
-    ledgr_rule_argmax("annualized_return"), seed = data$seed); "accepted" }, error = function(e) class(e)[[1L]])
+    ledgr_rule_argmax(data$rule$metric), seed = data$seed); "accepted" }, error = function(e) class(e)[[1L]])
   x <- list(build = p28_commit(), input_digest = data$input_digest,
-    expected_folds = seq_along(data$folds), rule = list(metric = "annualized_return", direction = "max"), trade_reference = trade_reference,
+    expected_folds = seq_along(data$folds), rule = data$rule, trade_reference = trade_reference,
     n = n, grid = grid, reopened_grid = ledgr_walk_forward_grid(s, w$session_id),
     folds = w$folds, reopened_folds = restored$folds, scores = w$scores, reopened_scores = restored$scores,
     candidate = candidate, reopened_candidate = ledgr_candidate(restored, fold_seq = 1L),

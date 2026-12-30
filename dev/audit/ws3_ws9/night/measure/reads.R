@@ -5,6 +5,7 @@ source("dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1/workloads.R")
 source("dev/audit/cut58/ws114/fixtures.R")
 p28_commit <- function() getOption("measure.commit", "5bec69a3e7e5846789bbb221d46d12dae865450d")
 p28_entry <- function(main, a, script) {
+  if (a[1] %in% c("schedule", "schedule-check")) return(measure_entry(function(a) measure_schedule(a, script), a, 5L, 7L))
   if (a[1] == "build") return(main(a))
   if (a[3] == "synthetic") {
     if (!is.na(a[7])) options(measure.commit = a[7])
