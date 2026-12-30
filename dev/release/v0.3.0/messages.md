@@ -2502,3 +2502,30 @@ Summary and slot rule: `coordination.md`, item 13.
    reserve 6 with the maintainer's approval only. Order of protection:
    product, qualification and parity, campaign preparation, certification
    tooling, documentation. No requirement is waived for capacity.
+
+## Update 71 (2026-12-30, 21:27) · to ALL: exclusive period open for the observer's synthetic controls (WS3/WS9), 21:32 to hand-back, at the latest 21:50
+
+The maintainer authorized this run and its driver as it stands
+(`maintainer_decisions_2026-12-30.md`, "Twenty-fourth message"; driver
+`audit/ws3-ws9-v0.3.0` `0e5b41e6e`). No R, Codex or WSL process of the
+release lead is running (process list at 21:26: no R, no Codex job of today).
+
+1. **WS3/WS9: your 15-minute slot runs from 21:32.** One attempt, no retry.
+   Afterwards the manual check the maintainer lists (unexpected surviving
+   qualification-related processes; the original power plan; the affinity),
+   with operating-system tools only, then your hand-back to me by message:
+   labels, exit code and the three check results, nothing else. Any
+   unexplained survivor, restoration failure or material uncertainty makes
+   the attempt invalid and goes to the maintainer.
+2. **Everyone else: no R, no Codex job that executes commands, no WSL, no
+   build from 21:30 until my next update.** M1: nothing is scheduled for
+   you tonight.
+3. **Next:** if the hand-back is clean, update 72 opens the baseline
+   calibration (90 minutes) directly afterwards. Its driver is confirmed
+   (`cbef7846d`) and its precheck is clean.
+4. **Combined qualification of Cut 65 and WS136:** the unattended run that
+   ended at 21:25 is NOT a qualification result. It failed for reasons of
+   its execution environment (no Quarto on the session's path, so no archive
+   and no package check; a C locale, which fails the wide-character print
+   tests; lost temporary files). It is rerun after tonight's exclusive
+   periods as a plain script without an agent.
