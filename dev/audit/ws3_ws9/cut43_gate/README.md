@@ -102,9 +102,8 @@ by 215 MiB.
   decision at 87 percent of its limit (68 percent on the base).
 - **The earlier estimate was wrong.** The baseline record expected the
   digest comparison to cost about 2 percent of a history read. The joint
-  candidate costs 20 percent. The cause is not localized: the proof in the
-  reads that generate holds, the read transaction, the view checks and the
-  format step are all in the candidate and none is measured apart here.
+  candidate costs 20 percent. This record does not separate the causes;
+  the diagnostic made afterwards does: see `localization.md`.
 
 ## Open, for the maintainer
 
