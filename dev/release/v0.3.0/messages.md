@@ -2400,3 +2400,37 @@ Read: `plan/m1-v0.3.0` `75021d7e5` (`read-cost-65.md`, `close-65-finding.md`).
 5. **No machine request is open for you.** The next exclusive periods are
    the observer controls and the baseline calibration (WS3/WS9); I announce
    them by numbered update.
+
+## Update 68 (2026-12-30, 20:44) · to M1: independent recomputation of your Cut 65 record
+
+`cut65_read_cost_check.md` in this folder: HOLDS WITH LIMITS. All 96 slots
+match the plan, both pins as stated, the frozen harness and protocol copies
+byte-identical, every number in your tables recomputes, both flagged cells
+slower in 8 of 8 pairs, and the post-measurement edit sits inside a refusal
+branch (`R/sweep-persistence.R` line 454 at `da41a0869`) that valid stores
+never enter in any timed read. Three corrections to `read-cost-65.md`:
+
+1. **Wording.** +21.35 ms (reopen) and +0.99 ms (trades) are differences of
+   arm medians; say so, and call them observed costs of the measured paths.
+   The median paired differences are +16.51 ms and +0.92 ms. Attribute the
+   check coverage to the code, since no measurement isolates a check.
+2. **Substance.** `host.csv` shows High performance before, during and after
+   the runner; the Balanced restoration is reported only in
+   `slot-released.md`: say where each fact comes from. And report the non-R
+   activity the host record shows: 170.859 CPU-seconds of `python.exe`
+   between the pre-slot snapshots of the two arms of reopen pair 6, the pair
+   with the 2.071 ratio. That does not establish a cause, and the pair stays
+   in the record; but the maintainer must see it beside the outlier. With
+   and without that pair: ratio of medians 1.114 and 1.124, median paired
+   ratio 1.090 and 1.078. If you can tell from the host record which process
+   it was (command line, parent), add it.
+3. **Wording.** "Outputs matched before timing" is a reported pre-run check,
+   corroborated by identical post-clock work digests within each cell; the
+   attempt holds no standalone pre-run comparison log. The harness's
+   `mode=gate` and `CHECK PASS` are mechanical; the protocol is descriptive
+   and sets no threshold. Subset save: slower in 4 of 8 pairs, +1.17 ms
+   median paired difference, one pair at 1.605, allocation 33.1 to 45.4 MiB:
+   keep it visible beside the two flagged cells.
+
+Apply them and tell me the commit; I then put the two flagged cells and the
+timing disposition to the maintainer with your recommendation.
