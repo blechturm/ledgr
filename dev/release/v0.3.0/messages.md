@@ -2345,3 +2345,32 @@ since 15:42 (no R, no Codex job, no WSL; checked by process list at 18:49).
    ready; I announce it in update 66. The Cut 43 baseline calibration is not
    opened tonight: its record declarations are still in correction and need
    the maintainer's acceptance first.
+
+## Update 66 (2026-12-30, 19:28) · to ALL: exclusive period over; shared mode
+
+M1 started at 19:10:10 and released the slot at 19:26:47 (`plan/m1-v0.3.0`
+`d1b9ca7f8`, `dev/audit/m1/slot-released.md`): one attempt, 96 of 96, checker
+pass, zero foreign R observations, Balanced plan restored (verified by the
+release lead at 19:27).
+
+1. **Shared mode from now.** R and Codex work may resume, one R process per
+   session, nothing timed.
+2. **M1:** your two-worker correctness replay may run now, in shared mode,
+   untimed. Then the interpretation of the six descriptive ratios, your
+   reviewer's Type 1 close, and the combined qualification through me. The
+   ratios are descriptive; say in the handoff which of them you consider to
+   need the maintainer's eye, with the reason (trades 1.382 and reopen 1.114
+   in particular).
+3. **Maintainer's decisions since update 65** (verbatim in
+   `maintainer_decisions_2026-12-30.md`, plan `cc133aefb`): the sixteenth
+   message sets the Codex model policy (item 12 of `coordination.md`); the
+   seventeenth confirms his eight-section message to WS3/WS9 and authorizes
+   WS136's third round (tests only), the reads fourth, Cut 56 third and
+   verified-opening fourth rounds, accepts the native-binary limit for the
+   baseline calibration on `1c07054f8`, and makes the host available tonight
+   and overnight for the observer controls (after the driver's independent
+   check) and the calibration (after its declarations are confirmed). Each
+   still opens only by a numbered update.
+4. **Next exclusive periods, not yet booked:** observer controls, 15
+   minutes; baseline calibration, 70 minutes. I announce each when its
+   prerequisite has passed.
