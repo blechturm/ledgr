@@ -78,27 +78,26 @@ Use the same private local `CUT33_INPUTS` registry as Cut 57, with columns
 `schema,fixture,path,id,root,source,universe,content_digest`. Each arm has separately sealed,
 rebuilt stores from the same declared inputs, an expected root and a shared
 source digest/name. No store path or vendor record enters args or work.
-Before the unchanged shared runner, the operator runs verified-open-preflight.R
-with the same --protocol, --label and --out values and the qualified registry.
-It checks sealed headers, recomputes every digest and requires cross-arm equality;
-failure blocks the window. It predicts max(existing attempt suffixes)+1, or 1
-when none exist, exactly as the runner does, without creating an attempt folder.
-The output folder's basename must equal the label that the runner records.
-Freeze those stores and the registry through both windows.
-The slot requires `<out>/preflight-attempt-N.rds` before any clock: version 3 binds
-the predicted attempt path, session label and ordinal as well as the registry's
-path and SHA-256, verified content digests, normalized protocol directory and the
-SHA-256 of all four protocol files. Missing, invalid, registry-mismatched or
-protocol-mismatched receipts refuse with the named `verified_open_preflight_*`
-reason. The runner's frozen copy must match those hashes and its session's
-protocol_source must resolve to that registered directory. A receipt is written
-only after successful recomputation for that predicted attempt and cannot be reissued
-in place. The slot learns its actual folder from --protocol=<attempt>/protocol
-and reads the existing adjacent session.csv; any reservation race, interrupted
-or subsequent attempt must match its own preflight, not a copied earlier receipt.
-The slot checks registry
-parity before timing and its own root after timing, and returns
-`fixture:source:content_digest` outside the clock. There is no slot-time digest scan.
+Run verified-open-preflight.R by absolute path with the runner's absolute
+--protocol and --out arguments, the same --label, and the absolute registry
+path. The output folder basename must equal the label recorded by the runner.
+Preflight verifies sealed headers and recomputes the content digests for both
+formats. It prints the absolute path of a version-4 receipt. Pass that exact
+path to the runner through CUT33_RECEIPT and the registry through CUT33_INPUTS.
+The receipt binds the registry path and SHA-256, the protocol directory and
+four file hashes, the output folder and label, and each store's verified
+content digest, absolute path, byte size and modification time.
+
+Before any clock the slot derives the output folder from the parent of the
+attempt directory in --protocol=<attempt>/protocol. It checks the label in
+adjacent session.csv and resolves the recorded protocol source against the
+checkout recorded by preflight. It checks the registry SHA-256 and stats
+every store without reading store content. A retry in the same output folder
+with unchanged files and a valid receipt is accepted. A store edit that
+preserves size and modification time is invisible to this slot check.
+Preflight's digest verification establishes content identity. The verified
+open still checks its own root and returns the digest-bearing label outside
+the clock.
 The exact common-content v1 rule and exclusions are in
 `dev/audit/ws3_ws9/night/measure/verified-open-content-rule.md`; this is content
 parity of the listed fields, not equivalence of format-specific provenance.

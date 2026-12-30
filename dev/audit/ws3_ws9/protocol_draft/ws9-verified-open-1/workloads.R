@@ -60,79 +60,89 @@ verified_open_protocol_digests <- function(protocol) {
   stats::setNames(vapply(file.path(protocol, files), function(p) digest::digest(file = p, algo = "sha256"), ""), files)
 }
 
-verified_open_receipt_content <- function(inputs) {
-  x <- inputs[order(inputs$schema, inputs$fixture), c("schema", "fixture", "root", "content_digest")]
-  rownames(x) <- NULL
-  x
+verified_open_is_absolute <- function(path) {
+  is.character(path) && length(path) == 1L && !is.na(path) &&
+    grepl("^(?:[A-Za-z]:[/\\\\]|/|\\\\\\\\)", path, perl = TRUE)
 }
 
-verified_open_attempt <- function(protocol) {
-  attempt <- normalizePath(dirname(protocol), winslash = "/", mustWork = TRUE)
+verified_open_absolute <- function(path) {
+  stopifnot(verified_open_is_absolute(path))
+  normalizePath(path, winslash = "/", mustWork = TRUE)
+}
+
+verified_open_store_files <- function(inputs) {
+  paths <- vapply(inputs$path, verified_open_absolute, "", USE.NAMES = FALSE)
+  info <- file.info(paths)
+  stopifnot(all(!is.na(info$isdir) & !info$isdir), all(is.finite(info$size)),
+    all(is.finite(as.numeric(info$mtime))))
+  data.frame(path = paths, size = info$size, mtime = as.numeric(info$mtime))
+}
+
+verified_open_registry <- function(path) {
+  size <- file.size(path)
+  bytes <- readBin(path, "raw", n = size)
+  stopifnot(length(bytes) == size)
+  list(inputs = read.csv(text = rawToChar(bytes), colClasses = c(universe = "character")),
+    hash = digest::digest(bytes, algo = "sha256", serialize = FALSE))
+}
+
+verified_open_issue_receipt <- function(registry, protocol, label, out, repo) {
+  registry <- verified_open_absolute(registry)
+  protocol <- verified_open_absolute(protocol)
+  repo <- verified_open_absolute(repo)
+  stopifnot(label %in% c("calibration", "comparison"))
+  stopifnot(verified_open_is_absolute(out))
+  dir.create(out, recursive = TRUE, showWarnings = FALSE)
+  out <- verified_open_absolute(out)
+  stopifnot(identical(basename(out), label))
+  read <- verified_open_registry(registry)
+  files <- verified_open_store_files(read$inputs)
+  verified_open_check_inputs(read$inputs, recompute = TRUE)
+  stopifnot(identical(files, verified_open_store_files(read$inputs)),
+    identical(read$hash, digest::digest(file = registry, algo = "sha256")))
+  receipt <- list(version = 4L, out = out, label = label, repo = repo, registry = registry,
+    registry_digest = read$hash, protocol = protocol,
+    protocol_digests = verified_open_protocol_digests(protocol),
+    stores = cbind(files, content_digest = read$inputs$content_digest))
+  # Publish a complete receipt at a fresh absolute path selected by the operator.
+  path <- tempfile("verified-open-", tmpdir = out, fileext = ".rds")
+  tmp <- paste0(path, ".tmp")
+  on.exit(unlink(tmp))
+  saveRDS(receipt, tmp, version = 3L)
+  stopifnot(file.rename(tmp, path))
+  path
+}
+
+verified_open_require_receipt <- function(registry, protocol, receipt_path) {
+  refuse <- function(reason) stop(structure(list(message = paste0(reason, ": check verified-open preflight and launch arguments"),
+    call = NULL), class = c(reason, "error", "condition")))
+  if (!verified_open_is_absolute(receipt_path) || !file.exists(receipt_path)) refuse("verified_open_preflight_missing")
+  receipt <- tryCatch(readRDS(verified_open_absolute(receipt_path)), error = function(e) NULL)
+  if (!is.list(receipt) || !identical(receipt$version, 4L)) refuse("verified_open_preflight_invalid")
+  protocol <- tryCatch(verified_open_absolute(protocol), error = function(e) NULL)
+  if (is.null(protocol) || basename(protocol) != "protocol") refuse("verified_open_preflight_attempt_mismatch")
+  attempt <- dirname(protocol)
   session <- read.csv(file.path(attempt, "session.csv"), colClasses = "character")
   get <- function(key) session$value[session$key == key]
-  stopifnot(basename(protocol) == "protocol", get("status") == "running",
-    get("label") %in% c("calibration", "comparison"),
-    identical(basename(attempt), paste0("attempt-", get("attempt"))))
-  list(path = attempt, label = get("label"), ordinal = get("attempt"),
-    source = normalizePath(get("protocol_source"), winslash = "/", mustWork = TRUE))
-}
-
-verified_open_receipt_path <- function(attempt) {
-  file.path(dirname(attempt), paste0("preflight-", basename(attempt), ".rds"))
-}
-
-verified_open_issue_receipt <- function(registry, inputs, protocol, label, out) {
-  stopifnot(label %in% c("calibration", "comparison"))
-  dir.create(out, recursive = TRUE, showWarnings = FALSE)
-  out <- normalizePath(out, winslash = "/", mustWork = TRUE)
-  stopifnot(identical(basename(out), label)) # runner records basename(label_dir).
-  existing <- list.files(out, pattern = "^attempt-[0-9]+$")
-  n <- if (length(existing)) max(as.integer(sub("^attempt-", "", existing))) + 1L else 1L
-  attempt <- file.path(out, sprintf("attempt-%d", n))
-  identity <- list(path = attempt, label = label, ordinal = as.character(n),
-    source = normalizePath(protocol, winslash = "/", mustWork = TRUE))
-  receipt_path <- verified_open_receipt_path(attempt)
-  stopifnot(!file.exists(attempt), !file.exists(receipt_path))
-  verified_open_check_inputs(inputs, recompute = TRUE)
-  receipt <- list(version = 3L, attempt = identity, registry = normalizePath(registry, winslash = "/"),
-    registry_digest = digest::digest(file = registry, algo = "sha256"), protocol = normalizePath(protocol, winslash = "/"),
-    protocol_digests = verified_open_protocol_digests(protocol), content = verified_open_receipt_content(inputs))
-  stopifnot(!file.exists(attempt)) # A reservation during verification invalidates this prediction.
-  saveRDS(receipt, receipt_path, version = 3L)
-  invisible(receipt)
-}
-
-verified_open_require_receipt <- function(registry, inputs, protocol) {
-  refuse <- function(reason) stop(structure(list(message = paste0(reason, ": run verified-open-preflight.R on this registry and protocol"),
-    call = NULL), class = c(reason, "error", "condition")))
-  identity <- tryCatch(verified_open_attempt(protocol), error = function(e) NULL)
-  if (is.null(identity)) refuse("verified_open_preflight_attempt_mismatch")
-  path <- verified_open_receipt_path(identity$path)
-  if (!file.exists(path)) refuse("verified_open_preflight_missing")
-  receipt <- tryCatch(readRDS(path), error = function(e) NULL)
-  if (!is.list(receipt) || !identical(receipt$version, 3L)) refuse("verified_open_preflight_invalid")
-  if (!identical(receipt$attempt, identity)) refuse("verified_open_preflight_attempt_mismatch")
-  registry <- normalizePath(registry, winslash = "/", mustWork = TRUE)
-  if (!identical(receipt$registry, registry) ||
-      !identical(receipt$registry_digest, digest::digest(file = registry, algo = "sha256")) ||
-      !identical(receipt$content, verified_open_receipt_content(inputs))) refuse("verified_open_preflight_registry_mismatch")
-  if (length(protocol) != 1L || !dir.exists(protocol)) refuse("verified_open_preflight_protocol_mismatch")
-  protocol <- normalizePath(protocol, winslash = "/", mustWork = TRUE)
-  # runner.R executes a frozen protocol beside session.csv. Bind that copy
-  # to the registered source directory recorded by the shared runner as well.
-  source <- protocol
-  if (!identical(protocol, receipt$protocol)) {
-    session_file <- file.path(dirname(protocol), "session.csv")
-    if (basename(protocol) != "protocol" || !file.exists(session_file)) refuse("verified_open_preflight_protocol_mismatch")
-    session <- read.csv(session_file, colClasses = "character")
-    source <- session$value[session$key == "protocol_source"]
-    if (length(source) != 1L || !dir.exists(source)) refuse("verified_open_preflight_protocol_mismatch")
-    source <- normalizePath(source, winslash = "/", mustWork = TRUE)
-  }
+  label <- get("label")
+  if (!identical(dirname(attempt), receipt$out) || !identical(label, receipt$label) ||
+      !identical(label, basename(dirname(attempt))) || !identical(get("status"), "running"))
+    refuse("verified_open_preflight_attempt_mismatch")
+  source <- get("protocol_source")
+  # The runner records a repository-relative source, even with absolute CLI arguments.
+  source <- tryCatch(verified_open_absolute(file.path(receipt$repo, source)), error = function(e) NULL)
   hashes <- tryCatch(verified_open_protocol_digests(protocol), error = function(e) NULL)
   if (!identical(source, receipt$protocol) || !identical(hashes, receipt$protocol_digests))
     refuse("verified_open_preflight_protocol_mismatch")
-  invisible(identity)
+  registry <- tryCatch(verified_open_absolute(registry), error = function(e) NULL)
+  if (!identical(receipt$registry, registry)) refuse("verified_open_preflight_registry_mismatch")
+  read <- tryCatch(verified_open_registry(registry), error = function(e) NULL)
+  if (is.null(read) || !identical(read$hash, receipt$registry_digest))
+    refuse("verified_open_preflight_registry_mismatch")
+  stores <- tryCatch(cbind(verified_open_store_files(read$inputs), content_digest = read$inputs$content_digest),
+    error = function(e) NULL)
+  if (!identical(stores, receipt$stores)) refuse("verified_open_preflight_store_mismatch")
+  list(path = attempt, label = label, ordinal = get("attempt"), inputs = read$inputs)
 }
 
 cut33_momentum <- function(ctx, params) {
@@ -148,9 +158,9 @@ cut33_snapshot <- function(args, work_dir) {
   if (!requireNamespace("ps", quietly = TRUE)) stop("Cut 33 requires the declared peak sampler")
   ns <- asNamespace("ledgr")
   schema <- get("ledgr_experiment_store_schema_version", envir = ns)
-  inputs <- utils::read.csv(Sys.getenv("CUT33_INPUTS"), stringsAsFactors = FALSE)
   protocol <- sub("^--protocol=", "", grep("^--protocol=", commandArgs(TRUE), value = TRUE))
-  attempt <- verified_open_require_receipt(Sys.getenv("CUT33_INPUTS"), inputs, protocol)
+  attempt <- verified_open_require_receipt(Sys.getenv("CUT33_INPUTS"), protocol, Sys.getenv("CUT33_RECEIPT"))
+  inputs <- attempt$inputs
   dir.create(file.path(attempt$path, "observations"), showWarnings = FALSE)
   verified_open_check_inputs(inputs)
   input <- inputs[inputs$schema == schema & inputs$fixture == args$fixture, , drop = FALSE]

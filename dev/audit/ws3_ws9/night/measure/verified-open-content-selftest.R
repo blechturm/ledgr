@@ -11,10 +11,11 @@ old <- if (length(a) == 1L) {
 } else NULL
 x <- read.csv("E:/ledgr-tmp/night-prep/30/inputs.csv", colClasses = c(universe = "character"))
 results <- list()
-for (case in c("knowledge", "instrument", "window")) {
+for (case in c("knowledge", "instrument", "window", "volume")) {
   bars <- ledgr_sim_bars(2L, 64L, seed = 420L)
   if (case == "instrument") bars <- bars[bars$instrument_id == bars$instrument_id[1L], ]
   if (case == "window") bars$ts_utc <- bars$ts_utc + 7 * 86400
+  if (case == "volume") bars$volume[1L] <- bars$volume[1L] + 1
   days_open <- unique(as.Date(bars$ts_utc)); days <- seq(min(days_open), max(days_open), by = "day")
   open <- days %in% days_open
   bars$ts_utc <- as.POSIXct(as.Date(bars$ts_utc), tz = "UTC") + 16 * 3600
@@ -32,17 +33,27 @@ for (case in c("knowledge", "instrument", "window")) {
   e <- new.env()
   if (length(a) == 1L) eval(parse(text = old), e) else sys.source(draft, e)
   if (length(a) == 2L) {
-    stale <- y
-    stopifnot(inherits(try(e$verified_open_check_inputs(stale, recompute = TRUE), silent = TRUE), "try-error"))
+    repo <- normalizePath(".", winslash = "/")
+    registry <- file.path(normalizePath(out, winslash = "/"), basename(registry))
+    issue <- function(rows) {
+      write.csv(rows, registry, row.names = FALSE)
+      tryCatch(e$verified_open_issue_receipt(registry, file.path(repo, dirname(draft)),
+        "comparison", file.path(dirname(registry), "comparison"), repo), error = conditionMessage)
+    }
+    stopifnot(identical(issue(y), "Verified-open content digest is stale: tiny_facts"))
     y$content_digest[at] <- e$verified_open_content(path, "tiny_facts")
-    refused <- inherits(try(e$verified_open_check_inputs(y), silent = TRUE), "try-error")
+    answer <- issue(y)
+    stopifnot(identical(answer, "Verified-open common content differs across arms: tiny_facts"))
+    results[[case]] <- data.frame(case = case, label = answer)
+    cat(case, "stale and recomputed digests refused\n")
+    next
   }
   write.csv(y, registry, row.names = FALSE)
   Sys.setenv(CUT33_INPUTS = registry, CUT33_OBSERVATIONS = file.path(out, "obs"))
   e$commandArgs <- function(...) c(paste0("--slot=", case), "--cell=tiny_facts", "--arm=candidate")
   answer <- tryCatch(e$cut33_snapshot(list(fixture = "tiny_facts", threads = "default"), out)$work,
     error = function(err) paste("REFUSED", conditionMessage(err)))
-  if (length(a) == 1L) stopifnot(answer == "tiny_facts:tiny_facts") else stopifnot(refused, startsWith(answer, "REFUSED"))
+  stopifnot(answer == "tiny_facts:tiny_facts")
   results[[case]] <- data.frame(case = case, label = answer)
   cat(case, answer, "\n")
 }
