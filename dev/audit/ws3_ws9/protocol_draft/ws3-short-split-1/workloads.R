@@ -2,7 +2,7 @@
 # or historical protocol is loaded. WS3_HELPERS can name a frozen copy later.
 short_helper_path <- Sys.getenv("WS3_HELPERS", "dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1/workloads.R")
 short_helper_bytes <- readBin(short_helper_path, "raw", n = file.info(short_helper_path)$size)
-short_helper_pin <- "f72b323ad839fd30f6cd47546c243c8729de619333f1f0ac204a2492aa3f6832"
+short_helper_pin <- "1dd65cb67385cb5ab498eee5fbf080b2fbe21de1fde7c438e91f3834169a2362"
 if (!identical(digest::digest(short_helper_bytes, algo = "sha256", serialize = FALSE), short_helper_pin))
   stop("short books: helper bytes differ from frozen digest")
 short_helper_con <- rawConnection(short_helper_bytes)
@@ -45,7 +45,7 @@ short_check <- function(x, mode = x$mode) {
     work <- vapply(x$books, function(b) {
       stopifnot(nrow(b$fills) == 0L, identical(as.double(b$equity$ts_utc), x$axis),
         all(is.finite(b$equity$equity)), all(b$equity$equity == 1e7), b$final_equity == 1e7)
-      "flat 0 10000000"
+      paste("flat 0", ws3_equity_digest(b, x$axis))
     }, "")
   } else work <- vapply(x$books, ws3_work, "", axis = x$axis)
   if (length(unique(work)) != 1L) stop("short books: economic work differs between books")
@@ -159,7 +159,7 @@ short_series <- function(args, work_dir, observe = function(...) NULL) {
     debug_requested = isTRUE(getOption("ledgr.debug", FALSE)) || Sys.getenv("LEDGR_INTERNAL_DEBUG") != "0",
     numeric_threads = Sys.getenv(ws3_thread_vars), rng = RNGkind(), reset_seconds = reset_seconds,
     clocks = data.frame(book = seq_len(n), segment = 1L + as.integer(reset & seq_len(n) >= 51L), seconds = seconds))
-  x$clocks$work <- if (flat) rep("flat 0 10000000", n) else vapply(books, ws3_work, "", axis = setup$axis)
+  x$clocks$work <- if (flat) vapply(books, function(b) paste("flat 0", ws3_equity_digest(b, setup$axis)), "") else vapply(books, ws3_work, "", axis = setup$axis)
   x$clocks$work <- paste(x$clocks$work, "persisted", vapply(persisted, function(p) paste(p$rows, collapse = "/"), ""))
   x$seconds <- c(series = if (timed) sum(seconds) else NA_real_)
   x$work <- paste("books", n, x$clocks$work[[1L]], setup$input_digest)
