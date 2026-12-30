@@ -9,19 +9,19 @@ write_csv <- function(x, suffix) utils::write.csv(x, file.path(out, paste0(opt("
 if (mode %in% c("check", "negative")) {
   if (mode == "check") {
     expected <- utils::read.csv(opt("expected"), stringsAsFactors = FALSE)
-    stopifnot(all(c("mode", "build", "n", "reset", "flat", "exit_status") %in% names(expected)), all(expected$exit_status == 0L))
+    stopifnot(all(c("mode", "build", "n", "reset", "flat", "exit_status") %in% names(expected)), all(expected[["exit_status", exact = TRUE]] == 0L))
     paths <- measure_complete(expected, out)
     xs <- lapply(paths, readRDS)
     for (i in seq_along(xs)) {
-      short_observation_check(xs[[i]], expected$mode[[i]], paths[[i]])
-      stopifnot(identical(xs[[i]]$build, expected$build[[i]]), xs[[i]]$n == expected$n[[i]],
-        xs[[i]]$reset == expected$reset[[i]], xs[[i]]$flat == expected$flat[[i]])
-      if (expected$mode[[i]] == "counts" && is.null(xs[[i]]$audit)) stop("Missing audit outputs")
+      short_observation_check(xs[[i]], expected[["mode", exact = TRUE]][[i]], paths[[i]])
+      stopifnot(identical(xs[[i]][["build", exact = TRUE]], expected[["build", exact = TRUE]][[i]]), xs[[i]][["n", exact = TRUE]] == expected[["n", exact = TRUE]][[i]],
+        xs[[i]][["reset", exact = TRUE]] == expected[["reset", exact = TRUE]][[i]], xs[[i]][["flat", exact = TRUE]] == expected[["flat", exact = TRUE]][[i]])
+      if (expected[["mode", exact = TRUE]][[i]] == "counts" && is.null(xs[[i]][["audit", exact = TRUE]])) stop("Missing audit outputs")
     }
-    groups <- split(xs, vapply(xs, function(x) paste(x$n, x$flat), ""))
+    groups <- split(xs, vapply(xs, function(x) paste(x[["n", exact = TRUE]], x[["flat", exact = TRUE]]), ""))
     for (group in groups) if (length(unique(vapply(group, `[[`, "", "work"))) != 1L)
       stop("short books: cross-series/build economic work differs")
-    rows <- lapply(seq_along(xs), function(i) cbind(file = expected$file[[i]], short_summary(xs[[i]])))
+    rows <- lapply(seq_along(xs), function(i) cbind(file = expected[["file", exact = TRUE]][[i]], short_summary(xs[[i]])))
     write_csv(do.call(rbind, rows), "_summary.csv")
     cat("SHORT CHECK PASS", length(xs), "observations; manifest completeness and equal work\n")
   } else {
