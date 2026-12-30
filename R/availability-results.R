@@ -247,6 +247,52 @@ ledgr_cash_refusal_routes <- function(completion, width) {
   c(ledgr_cash_refusal_hint(completion, width), 'See ledgr_results(bt, "diagnostics").')
 }
 
+ledgr_focused_affected_ids <- function(ids, width) {
+  label <- "Affected IDs:"
+  ids <- ids[!is.na(ids) & nzchar(ids)]
+  if (!length(ids)) ids <- "none recorded"
+  quoted <- grepl('[,"\\\\]|[[:cntrl:]]|^ | $', ids)
+  ids[quoted] <- encodeString(ids[quoted], quote = '"')
+  tokens <- paste0(ids, c(rep(",", length(ids) - 1L), ""))
+  sizes <- ledgr_text_width(tokens)
+  if (nchar(label) + sum(sizes + 1L) <= width) {
+    return(ledgr_display_entry(label, paste(tokens, collapse = " "), width,
+                               label_width = 18L, indent = "", wrap = FALSE))
+  }
+
+  room <- width - 2L
+  # Reserve slots once. Each pass splits one prefix from every remaining long ID.
+  slots <- ifelse(sizes > room, ceiling(sizes / (room - 1L)), 1L)
+  ends <- cumsum(slots)
+  starts <- ends - slots + 1L
+  pieces <- character(sum(slots))
+  pieces[starts] <- tokens
+  long <- starts[sizes > room]
+  while (length(long)) {
+    prefix <- strtrim(pieces[long], room)
+    next_slot <- long + 1L
+    pieces[next_slot] <- substring(pieces[long], nchar(prefix) + 1L)
+    pieces[long] <- prefix
+    long <- next_slot[ledgr_text_width(pieces[next_slot]) > room]
+  }
+  used <- nzchar(pieces)
+  continuation <- rep(TRUE, length(pieces))
+  continuation[starts] <- FALSE
+  pieces <- pieces[used]
+
+  # Batch adjacent pieces in fixed-width buckets. A piece crossing a bucket
+  # boundary takes its own line, so every line fits without padding the IDs.
+  sizes <- ledgr_text_width(pieces) + 1L
+  ends <- cumsum(sizes)
+  bucket <- (ends - sizes) %/% (room + 1L)
+  crosses <- bucket != (ends - 1L) %/% (room + 1L)
+  last <- length(pieces)
+  breaks <- diff(bucket) != 0L | crosses[-1L] | crosses[-last] | continuation[used][-1L]
+  gaps <- c(ifelse(breaks, "\n  ", " "), "")
+  lines <- paste0("  ", paste0(pieces, gaps, collapse = ""))
+  c(label, strsplit(lines, "\n", fixed = TRUE)[[1L]])
+}
+
 #' @rdname ledgr_run_completion
 #' @param x A `ledgr_run_completion` object.
 #' @param ... Unused.
@@ -293,8 +339,6 @@ print.ledgr_run_completion <- function(x, ...) {
   done <- identical(status, "DONE")
   stop <- x$stop_reason
   if (is.na(stop) || !nzchar(stop)) stop <- if (done) "none" else "unknown"
-  ids <- x$affected_instrument_ids
-  ids <- ids[!is.na(ids) & nzchar(ids)]
   absent_exposure <- if (done) "not applicable" else "unknown"
   exposure <- if (is.finite(x$affected_exposure)) ledgr_display_quantity(x$affected_exposure) else absent_exposure
   basis <- if (is.na(x$affected_exposure_basis) || !nzchar(x$affected_exposure_basis)) {
@@ -302,9 +346,9 @@ print.ledgr_run_completion <- function(x, ...) {
   } else {
     x$affected_exposure_basis
   }
-  affected <- if (!length(ids)) "none recorded" else paste(ids, collapse = ", ")
+  affected <- ledgr_focused_affected_ids(x$affected_instrument_ids, width)
   cat(c("", windows, entry("Last Fully Valued:", labels[5L]), entry("Last Executed:", labels[6L]), "",
-    entry("Stop Reason:", stop), entry("Affected IDs:", affected), entry("Affected Exposure:", exposure),
+    entry("Stop Reason:", stop), affected, entry("Affected Exposure:", exposure),
     entry("Exposure Basis:", basis), ledgr_cash_refusal_routes(x, width)), sep = "\n")
   invisible(x)
 }

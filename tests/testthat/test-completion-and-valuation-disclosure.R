@@ -462,6 +462,39 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
 
 })
 
+# LDG-3468 guards the focused affected-ID entry against overflow on long held IDs.
+test_that("focused completion wraps affected IDs without losing them", {
+  check <- function(ids) {
+    prices <- c(stats::setNames(rep(list(c(10, 10, NA, 10)), length(ids)), ids),
+                list(CLOCK = rep(1, 4L)))
+    snapshot <- availability_snapshot(prices)
+    withr::defer(ledgr_snapshot_close(snapshot))
+    opening <- ledgr_opening(100, positions = stats::setNames(rep(1, length(ids)), ids),
+                             cost_basis = stats::setNames(rep(10, length(ids)), ids))
+    exp <- ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), opening = opening,
+                            valuation_policy = ledgr_valuation_stale(0, exhausted = "refuse"),
+                            cost_model = ledgr_cost_zero())
+    bt <- ledgr_run(exp)
+    withr::defer(close(bt))
+    completion <- summary(bt, what = "completion")
+    expect_identical(completion$stop_reason, "valuation_horizon_exhausted")
+    expect_identical(sort(completion$affected_instrument_ids), sort(ids))
+
+    for (width in c(48L, 80L, 120L)) {
+      shown <- withr::with_options(list(width = width), capture.output(print(completion)))
+      at <- grep("^Affected IDs:", shown)
+      end <- grep("^Affected Exposure:", shown)
+      entry <- shown[seq.int(at, end - 1L)]
+      entry[[1L]] <- sub("^Affected IDs:", "", entry[[1L]])
+      recovered <- strsplit(paste0(sub("^ +", "", entry), collapse = ""), ", *")[[1L]]
+      expect_identical(recovered, completion$affected_instrument_ids)
+      expect_lte(max(nchar(shown, type = "width")), width)
+    }
+  }
+  check(strrep("L", 64L))
+  check(c(sprintf("HELD-%03d", seq_len(96L)), strrep("M", 60L)))
+})
+
 test_that("the warning names both assumptions before the return and keeps declaring arguments below the lead", {
   snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA, NA), CLOCK = rep(1, 5)),
     families = list(availability_terminal("AAA", day = 4L)))

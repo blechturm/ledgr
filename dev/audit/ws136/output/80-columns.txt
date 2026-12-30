@@ -1430,3 +1430,61 @@ print(summary(bt, what = "completion"))
 DONE | Performance: unavailable
 unavailable cash refusals (insufficient_cash)
 
+## Stopped prefix with one 64-character affected ID
+
+print(summary(bt, what = "completion"))
+INCOMPLETE | Performance: incomplete
+0 cash refusals (insufficient_cash)
+
+UTC       From                Through
+Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
+Achieved  2020-01-01 16:00:00 2020-01-02 16:00:00
+Last Fully Valued: 2020-01-02 16:00:00
+Last Executed:     unknown
+
+Stop Reason:       valuation_horizon_exhausted
+Affected IDs: LLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLLL
+Affected Exposure: 10
+Exposure Basis:    last_accepted_close_gross
+
+## Stopped prefix with 97 affected IDs
+
+print(summary(bt, what = "completion"))
+INCOMPLETE | Performance: incomplete
+0 cash refusals (insufficient_cash)
+
+UTC       From                Through
+Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
+Achieved  2020-01-01 16:00:00 2020-01-02 16:00:00
+Last Fully Valued: 2020-01-02 16:00:00
+Last Executed:     unknown
+
+Stop Reason:       valuation_horizon_exhausted
+Affected IDs:
+  HELD-001, HELD-002, HELD-003, HELD-004, HELD-005, HELD-006, HELD-007,
+  HELD-008,
+  HELD-009, HELD-010, HELD-011, HELD-012, HELD-013, HELD-014, HELD-015,
+  HELD-016,
+  HELD-017, HELD-018, HELD-019, HELD-020, HELD-021, HELD-022, HELD-023,
+  HELD-024,
+  HELD-025, HELD-026, HELD-027, HELD-028, HELD-029, HELD-030, HELD-031,
+  HELD-032,
+  HELD-033, HELD-034, HELD-035, HELD-036, HELD-037, HELD-038, HELD-039,
+  HELD-040,
+  HELD-041, HELD-042, HELD-043, HELD-044, HELD-045, HELD-046, HELD-047,
+  HELD-048,
+  HELD-049, HELD-050, HELD-051, HELD-052, HELD-053, HELD-054, HELD-055,
+  HELD-056,
+  HELD-057, HELD-058, HELD-059, HELD-060, HELD-061, HELD-062, HELD-063,
+  HELD-064,
+  HELD-065, HELD-066, HELD-067, HELD-068, HELD-069, HELD-070, HELD-071,
+  HELD-072,
+  HELD-073, HELD-074, HELD-075, HELD-076, HELD-077, HELD-078, HELD-079,
+  HELD-080, HELD-081, HELD-082, HELD-083, HELD-084, HELD-085, HELD-086,
+  HELD-087,
+  HELD-088, HELD-089, HELD-090, HELD-091, HELD-092, HELD-093, HELD-094,
+  HELD-095,
+  HELD-096, MMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMMM
+Affected Exposure: 970
+Exposure Basis:    last_accepted_close_gross
+

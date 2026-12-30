@@ -227,3 +227,53 @@ of the legacy assertions. The combined qualification owns the full debug
 suite, debug comparison, R CMD build and check, and rendered evidence.
 WS136 verifies the affected topics, print captures, replay, fault controls
 and targeted Rd within the shared-machine scope.
+
+## Correction round 1
+
+Finding 1 replaces the focused affected-ID prose wrapper with width-bounded
+continuations. The formatter reserves the split-ID slots once, splits long
+IDs in vector batches, and assembles adjacent pieces into lines. The stopped
+run witness covers one 64-character held ID and a separate run with 97 held
+IDs. It reconstructs the exact ordered IDs and measures every focused print
+line at 48, 80 and 120 columns. Against the original formatter, 14
+expectations passed and two failed. At width 48 the longest lines were 64
+and 60 columns, respectively. All 16 expectations passed with the correction.
+The existing 33 prints at each width matched their previous captures after
+normalizing line endings.
+The focused outputs for both cases are in the [48-column](output/48-columns.txt),
+[80-column](output/80-columns.txt) and [120-column](output/120-columns.txt) captures.
+
+Finding 3 qualifies the NEWS and roxygen openings to account for the
+assumption warning and its declaring arguments. Roxygen2 8.1.1 regenerated
+only `man/print.ledgr_backtest.Rd`, and the generated page parsed.
+
+The six topic files ran in 272.91 seconds with debug enabled in R 4.6.1 and
+the Windows UTF-8 locale. Verification used the existing candidate library
+and loaded the corrected print method from the worktree.
+
+| Topic | Passed | Failed | Errors |
+| --- | ---: | ---: | ---: |
+| Completion and valuation disclosure | 766 | 35 | 1 |
+| Corporate actions and valuation | 190 | 0 | 0 |
+| Persistence completion evidence | 182 | 1 | 0 |
+| Plan and result disclosure | 111 | 2 | 0 |
+| Result reads and explanations | 862 | 1 | 0 |
+| Standard metrics | 90 | 0 | 0 |
+| Total | 2,201 | 39 | 1 |
+
+There were zero warnings and skips. The 39 failures and one follow-on error
+matched the prior candidate run by file, test name, kind and message.
+
+| Test name | Legacy result |
+| --- | ---: |
+| both first screens lead with the run status and show each contracted disclosure once | 7 failures, 1 error |
+| without completion evidence both prints show the recorded status and an unavailable cash count | 4 failures |
+| cash refusals count primary execution reasons on live and reopened runs | 24 failures |
+| incomplete terminal evidence reopens and repeats unchanged without replay | 1 failure |
+| results name a membership universe and show no assumption label when every applied fact is evidenced | 2 failures |
+| the print headline states an intraday period in full UTC instants and the closed-trade count | 1 failure |
+
+The correction adds 48 and removes 4 production lines in
+`R/availability-results.R` (52 gross, +44 net). Including the roxygen edit
+under the production-count convention above, the correction adds 51 and
+removes 6 lines in `R/` (57 gross, +45 net).

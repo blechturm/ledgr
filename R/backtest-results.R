@@ -607,8 +607,9 @@ ledgr_print_run_schedule_evidence <- function(evidence, indent = "") {
 #' @param x A `ledgr_backtest` object.
 #' @param ... Unused.
 #' @return The input object, invisibly.
-#' @details The overview opens with the run ID, status and valued period,
-#'   then groups the metrics, data disclosures and execution evidence.
+#' @details After any assumption warning and its declaring arguments, the
+#'   overview shows the run ID, status and valued period, then groups the
+#'   metrics, data disclosures and execution evidence.
 #'   The status and cash refusal count come from `summary(bt, what = "completion")`.
 #'   A positive count adds a [ledgr_run_explain()] call for the first refusal
 #'   and the diagnostics route. A run whose status is not `DONE` names

@@ -9,14 +9,14 @@ capture_cases <- function(out) {
   widths <- c(48L, 80L, 120L)
   files <- file.path(out, paste0(widths, "-columns.txt"))
   for (file in files) writeLines(character(), file)
-  show <- function(case, bt) {
-    overview <- summary(bt)
+  show <- function(case, bt, focused_only = FALSE) {
+    if (!focused_only) overview <- summary(bt)
     completion <- summary(bt, what = "completion")
     for (i in seq_along(widths)) {
       lines <- withr::with_options(list(width = widths[[i]]), c(
         paste("##", case), "",
-        "print(bt)", capture.output(print(bt)), "",
-        "print(summary(bt))", capture.output(print(overview)), "",
+        if (!focused_only) c("print(bt)", capture.output(print(bt)), "",
+          "print(summary(bt))", capture.output(print(overview)), ""),
         'print(summary(bt, what = "completion"))', capture.output(print(completion)), ""
       ))
       cat(lines, file = files[[i]], append = TRUE, sep = "\n")
@@ -91,6 +91,18 @@ capture_cases <- function(out) {
   stopifnot(DBI::dbExecute(ledgr:::get_connection(snapshot),
     "DELETE FROM run_completion WHERE run_id = 'unavailable'") == 1L)
   show("Unavailable completion on a disposable store", unavailable)
+
+  show_affected <- function(case, ids, run_id) {
+    prices <- c(stats::setNames(rep(list(c(10, 10, NA, 10)), length(ids)), ids),
+                list(CLOCK = rep(1, 4L)))
+    opening <- ledgr_opening(100, positions = stats::setNames(rep(1, length(ids)), ids),
+                             cost_basis = stats::setNames(rep(10, length(ids)), ids))
+    show(case, open(availability_snapshot(prices), run_id, opening = opening,
+                   valuation_policy = refuse), focused_only = TRUE)
+  }
+  show_affected("Stopped prefix with one 64-character affected ID", strrep("L", 64L), "long-affected")
+  show_affected("Stopped prefix with 97 affected IDs",
+                c(sprintf("HELD-%03d", seq_len(96L)), strrep("M", 60L)), "many-affected")
 }
 
 capture_cases(file.path("dev", "audit", "ws136", "output"))
