@@ -66,13 +66,52 @@ verified_open_receipt_content <- function(inputs) {
   x
 }
 
+verified_open_attempt <- function(protocol) {
+  attempt <- normalizePath(dirname(protocol), winslash = "/", mustWork = TRUE)
+  session <- read.csv(file.path(attempt, "session.csv"), colClasses = "character")
+  get <- function(key) session$value[session$key == key]
+  stopifnot(basename(protocol) == "protocol", get("status") == "running",
+    get("label") %in% c("calibration", "comparison"),
+    identical(basename(attempt), paste0("attempt-", get("attempt"))))
+  list(path = attempt, label = get("label"), ordinal = get("attempt"),
+    source = normalizePath(get("protocol_source"), winslash = "/", mustWork = TRUE))
+}
+
+verified_open_receipt_path <- function(attempt) {
+  file.path(dirname(attempt), paste0("preflight-", basename(attempt), ".rds"))
+}
+
+verified_open_issue_receipt <- function(registry, inputs, protocol, label, out) {
+  stopifnot(label %in% c("calibration", "comparison"))
+  dir.create(out, recursive = TRUE, showWarnings = FALSE)
+  out <- normalizePath(out, winslash = "/", mustWork = TRUE)
+  stopifnot(identical(basename(out), label)) # runner records basename(label_dir).
+  existing <- list.files(out, pattern = "^attempt-[0-9]+$")
+  n <- if (length(existing)) max(as.integer(sub("^attempt-", "", existing))) + 1L else 1L
+  attempt <- file.path(out, sprintf("attempt-%d", n))
+  identity <- list(path = attempt, label = label, ordinal = as.character(n),
+    source = normalizePath(protocol, winslash = "/", mustWork = TRUE))
+  receipt_path <- verified_open_receipt_path(attempt)
+  stopifnot(!file.exists(attempt), !file.exists(receipt_path))
+  verified_open_check_inputs(inputs, recompute = TRUE)
+  receipt <- list(version = 3L, attempt = identity, registry = normalizePath(registry, winslash = "/"),
+    registry_digest = digest::digest(file = registry, algo = "sha256"), protocol = normalizePath(protocol, winslash = "/"),
+    protocol_digests = verified_open_protocol_digests(protocol), content = verified_open_receipt_content(inputs))
+  stopifnot(!file.exists(attempt)) # A reservation during verification invalidates this prediction.
+  saveRDS(receipt, receipt_path, version = 3L)
+  invisible(receipt)
+}
+
 verified_open_require_receipt <- function(registry, inputs, protocol) {
   refuse <- function(reason) stop(structure(list(message = paste0(reason, ": run verified-open-preflight.R on this registry and protocol"),
     call = NULL), class = c(reason, "error", "condition")))
-  path <- paste0(registry, ".verified-open.rds")
+  identity <- tryCatch(verified_open_attempt(protocol), error = function(e) NULL)
+  if (is.null(identity)) refuse("verified_open_preflight_attempt_mismatch")
+  path <- verified_open_receipt_path(identity$path)
   if (!file.exists(path)) refuse("verified_open_preflight_missing")
   receipt <- tryCatch(readRDS(path), error = function(e) NULL)
-  if (!is.list(receipt) || !identical(receipt$version, 1L)) refuse("verified_open_preflight_invalid")
+  if (!is.list(receipt) || !identical(receipt$version, 3L)) refuse("verified_open_preflight_invalid")
+  if (!identical(receipt$attempt, identity)) refuse("verified_open_preflight_attempt_mismatch")
   registry <- normalizePath(registry, winslash = "/", mustWork = TRUE)
   if (!identical(receipt$registry, registry) ||
       !identical(receipt$registry_digest, digest::digest(file = registry, algo = "sha256")) ||
@@ -93,7 +132,7 @@ verified_open_require_receipt <- function(registry, inputs, protocol) {
   hashes <- tryCatch(verified_open_protocol_digests(protocol), error = function(e) NULL)
   if (!identical(source, receipt$protocol) || !identical(hashes, receipt$protocol_digests))
     refuse("verified_open_preflight_protocol_mismatch")
-  invisible(TRUE)
+  invisible(identity)
 }
 
 cut33_momentum <- function(ctx, params) {
@@ -111,7 +150,8 @@ cut33_snapshot <- function(args, work_dir) {
   schema <- get("ledgr_experiment_store_schema_version", envir = ns)
   inputs <- utils::read.csv(Sys.getenv("CUT33_INPUTS"), stringsAsFactors = FALSE)
   protocol <- sub("^--protocol=", "", grep("^--protocol=", commandArgs(TRUE), value = TRUE))
-  verified_open_require_receipt(Sys.getenv("CUT33_INPUTS"), inputs, protocol)
+  attempt <- verified_open_require_receipt(Sys.getenv("CUT33_INPUTS"), inputs, protocol)
+  dir.create(file.path(attempt$path, "observations"), showWarnings = FALSE)
   verified_open_check_inputs(inputs)
   input <- inputs[inputs$schema == schema & inputs$fixture == args$fixture, , drop = FALSE]
   if (nrow(input) != 1L || !file.exists(input$path) ||
@@ -197,12 +237,13 @@ cut33_snapshot <- function(args, work_dir) {
   }
   opt <- function(name) sub(paste0("^--", name, "="), "",
     grep(paste0("^--", name, "="), commandArgs(TRUE), value = TRUE))
-  dir <- Sys.getenv("CUT33_OBSERVATIONS")
+  dir <- file.path(attempt$path, "observations")
   if (!dir.exists(dir)) stop("Cut 33 sidecar folder not set")
   slot <- opt("slot")
   out <- file.path(dir, paste0(slot, ".csv"))
   if (file.exists(out)) stop("Cut 33 sidecar already exists")
   utils::write.csv(data.frame(slot = slot, cell = opt("cell"), arm = opt("arm"),
+                              attempt = attempt$path, label = attempt$label, attempt_ordinal = attempt$ordinal,
                               threads = obs$threads, peak_bytes = obs$peak,
                               planner_s = obs$planner, end_spill_bytes = obs$spill),
                    out, row.names = FALSE)

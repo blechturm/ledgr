@@ -18,6 +18,12 @@ commit <- system2("git", c("rev-parse", "HEAD"), stdout = TRUE)
 base <- "be7c1d873846ff886f0a34719b5d038ce62e952c"
 candidate <- "5bec69a3e7e5846789bbb221d46d12dae865450d"
 spec <- timing_read_protocol(draft)
+protocol_source <- draft
+# Synthetic validity records use committed inputs; exercise the current companion
+# against those records without pretending uncommitted inputs are registered.
+draft <- file.path(out, "protocols", "ws9-verified-open-1")
+dir.create(draft, recursive = TRUE)
+for (f in timing_protocol_files) writeLines(system2("git", c("show", paste0(commit, ":", protocol_source, "/", f)), stdout = TRUE), file.path(draft, f))
 plan <- timing_plan(spec)
 write <- function(x, p) write.csv(x, p, row.names = FALSE)
 record <- function(dir, aa) {
@@ -25,11 +31,12 @@ record <- function(dir, aa) {
   dir.create(file.path(dir, "harness"))
   stopifnot(all(file.copy(file.path(draft, timing_protocol_files), file.path(dir, "protocol"))),
     all(file.copy(file.path(harness, timing_harness_files), file.path(dir, "harness"))))
+  for (f in timing_harness_files) writeLines(system2("git", c("show", paste0(commit, ":", harness, "/", f)), stdout = TRUE), file.path(dir, "harness", f))
   s <- list(protocol = spec$id, attempt = sub("^attempt-", "", basename(dir)),
     label = if (aa) "calibration" else "comparison", mode = if (aa) "aa" else "gate",
     test_hook = "none", disposition = "synthetic approved attempt", disposition_role = "maintainer",
     disposition_ref = "synthetic-only", status = "complete", status_reason = "none",
-    harness_commit = commit, harness_source = harness, protocol_source = draft,
+    harness_commit = commit, harness_source = harness, protocol_source = protocol_source,
     inputs_start = "verified", inputs_end = "verified", base_commit = base, base_product = base,
     base_lib = "E:/synthetic/base", candidate_commit = if (aa) base else candidate,
     candidate_product = if (aa) base else candidate, candidate_lib = "E:/synthetic/candidate",
@@ -60,7 +67,7 @@ record <- function(dir, aa) {
 run <- function(comparison, calibration, observations) {
   e <- new.env(parent = globalenv())
   e$commandArgs <- function(trailingOnly = FALSE) if (trailingOnly)
-    c(comparison, observations, candidate, calibration) else paste0("--file=", checker)
+    c(comparison, candidate, calibration) else paste0("--file=", checker)
   # Only redirect the unregistered protocol location; execute the real shared checker.
   e$source <- function(file) {
     target <- parent.frame(); sys.source(file, envir = target); target$protocol <- draft
@@ -80,9 +87,10 @@ for (case in cases) {
   cal <- file.path(dir, "calibration", if (case == "same_ordinals") "attempt-2" else "attempt-1")
   cmp <- file.path(dir, "comparison", "attempt-2")
   record(cal, TRUE); record(cmp, FALSE)
-  obs <- file.path(dir, "observations"); dir.create(obs)
+  obs <- file.path(cmp, "observations"); dir.create(obs)
   for (i in seq_len(nrow(plan))) write(data.frame(slot = plan$slot[i], cell = plan$cell[i],
-    arm = plan$arm[i], threads = if (plan$cell[i] == "sharadar_one") 1L else 4L, peak_bytes = 1e6),
+    arm = plan$arm[i], threads = if (plan$cell[i] == "sharadar_one") 1L else 4L, peak_bytes = 1e6,
+    attempt = normalizePath(cmp, winslash = "/"), label = "comparison", attempt_ordinal = "2"),
     file.path(obs, paste0(plan$slot[i], ".csv")))
   s <- timing_read_kv(file.path(cal, "session.csv"))
   if (case == "wrong_ordinal") s$attempt <- "2"

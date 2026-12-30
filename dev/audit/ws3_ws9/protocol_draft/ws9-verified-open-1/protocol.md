@@ -78,26 +78,34 @@ Use the same private local `CUT33_INPUTS` registry as Cut 57, with columns
 `schema,fixture,path,id,root,source,universe,content_digest`. Each arm has separately sealed,
 rebuilt stores from the same declared inputs, an expected root and a shared
 source digest/name. No store path or vendor record enters args or work.
-Before EVERY calibration and comparison window, in a separate process, run
-`Rscript --vanilla dev/audit/ws3_ws9/night/measure/verified-open-preflight.R --protocol=<same directory passed to runner.R> <registry.csv>`.
-It checks sealed headers against registered roots, recomputes every digest and
-requires both schemas' digest for each fixture to agree. Failure blocks the window;
-freeze those stores and the registry through both windows. The slot requires
-receipt `<registry.csv>.verified-open.rds` before any clock: it binds the registry's
+Before the unchanged shared runner, the operator runs verified-open-preflight.R
+with the same --protocol, --label and --out values and the qualified registry.
+It checks sealed headers, recomputes every digest and requires cross-arm equality;
+failure blocks the window. It predicts max(existing attempt suffixes)+1, or 1
+when none exist, exactly as the runner does, without creating an attempt folder.
+The output folder's basename must equal the label that the runner records.
+Freeze those stores and the registry through both windows.
+The slot requires `<out>/preflight-attempt-N.rds` before any clock: version 3 binds
+the predicted attempt path, session label and ordinal as well as the registry's
 path and SHA-256, verified content digests, normalized protocol directory and the
 SHA-256 of all four protocol files. Missing, invalid, registry-mismatched or
 protocol-mismatched receipts refuse with the named `verified_open_preflight_*`
 reason. The runner's frozen copy must match those hashes and its session's
 protocol_source must resolve to that registered directory. A receipt is written
-only after successful recomputation; rerun preflight before each window.
+only after successful recomputation for that predicted attempt and cannot be reissued
+in place. The slot learns its actual folder from --protocol=<attempt>/protocol
+and reads the existing adjacent session.csv; any reservation race, interrupted
+or subsequent attempt must match its own preflight, not a copied earlier receipt.
 The slot checks registry
 parity before timing and its own root after timing, and returns
 `fixture:source:content_digest` outside the clock. There is no slot-time digest scan.
 The exact common-content v1 rule and exclusions are in
 `dev/audit/ws3_ws9/night/measure/verified-open-content-rule.md`; this is content
 parity of the listed fields, not equivalence of format-specific provenance.
-`CUT33_OBSERVATIONS` is a new empty sidecar directory per window, containing
-one slot CSV with effective threads and OS peak bytes. Verify input mapping
+Sidecars are written to `<attempt>/observations/`, with attempt path, label,
+ordinal, slot, effective threads and OS peak bytes; the pair checker derives
+that directory and refuses cross-attempt rows. No free sidecar path is accepted.
+Verify input mapping
 and economics separately before comparison. Benchmark stores are not sinks.
 
 `dev/bench/v0_2_3_cut33_snapshot/run-growth.R` remains separate and unchanged:
@@ -106,3 +114,7 @@ fresh verified opens, three observations per size/layout; endpoint exponent
 of median cold wall including planning <= 1.10 per candidate series.
 Report both arms' wall, peak and end-of-operation temporary-file bytes;
 the last is a gauge, not a spill peak. No growth gate is discharged here.
+
+On 2026-12-30 the maintainer retained Cut 57's traced clock for methodological continuity and the 800,000-fact cell as report-only, as originally specified.
+The tiny-cell limits, calibration requirements, private-cell obligations and referral of a one-thread loss are preserved.
+Report results and verdicts without reinterpretation, distinguishing the previously accepted cost of Cut 57's rule-6 hash projection from evidence of any additional regression where the evidence permits.
