@@ -1,0 +1,33 @@
+name: Certification
+
+on:
+  push:
+    branches: ['cert/**']
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Full candidate commit SHA
+        type: string
+        required: true
+      evidence:
+        description: Full terminal evidence commit SHA
+        type: string
+        required: true
+
+permissions:
+  contents: read
+  actions: read
+
+concurrency:
+  group: certify-${{ inputs.candidate || github.sha }}
+  queue: max
+  cancel-in-progress: false
+
+jobs:
+  certify:
+    name: Certify
+    uses: ./.github/workflows/R-CMD-check.yaml
+    with:
+      tier: certify
+      candidate: ${{ inputs.candidate || github.sha }}
+      evidence: ${{ inputs.evidence }}

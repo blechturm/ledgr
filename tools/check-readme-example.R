@@ -12,6 +12,18 @@ repo_root <- normalizePath(
   winslash = "/",
   mustWork = TRUE
 )
+args <- commandArgs(trailingOnly = TRUE)
+archive <- "."
+if (length(args) > 0L) {
+  if (length(args) != 1L || !startsWith(args[[1L]], "--archive=")) {
+    stop("Usage: check-readme-example.R [--archive=<source tarball>]", call. = FALSE)
+  }
+  archive <- sub("^--archive=", "", args[[1L]])
+  if (!grepl("[.]tar[.]gz$", archive) || !file.exists(archive) || dir.exists(archive)) {
+    stop("README install archive must be an existing .tar.gz file.", call. = FALSE)
+  }
+  archive <- normalizePath(archive, winslash = "/", mustWork = TRUE)
+}
 setwd(repo_root)
 
 check_lib <- tempfile("ledgr-readme-lib-")
@@ -37,7 +49,7 @@ for (pkg in c("knitr")) require_package(pkg)
 message("Installing ledgr into temporary library for README check: ", check_lib)
 install_status <- system2(
   file.path(R.home("bin"), "R"),
-  c("CMD", "INSTALL", "-l", shQuote(check_lib), ".")
+  c("CMD", "INSTALL", "-l", shQuote(check_lib), shQuote(archive))
 )
 if (!identical(install_status, 0L)) {
   stop("Temporary package installation failed.", call. = FALSE)

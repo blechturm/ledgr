@@ -1,0 +1,46 @@
+name: Verify certification archive
+description: Download the immutable G0 archive and verify its one-line digest
+inputs:
+  candidate:
+    required: true
+    description: Expected checkout SHA
+  artifact-id:
+    required: true
+    description: G0 artifact ID
+  sha256:
+    required: true
+    description: G0 SHA-256
+outputs:
+  archive:
+    description: Path to the verified archive
+    value: ${{ steps.verify.outputs.archive }}
+runs:
+  using: composite
+  steps:
+    - shell: bash
+      env:
+        CANDIDATE: ${{ inputs.candidate }}
+      run: test "$(git rev-parse HEAD)" = "$CANDIDATE"
+    - uses: actions/download-artifact@v4
+      with:
+        artifact-ids: ${{ inputs.artifact-id }}
+        github-token: ${{ github.token }}
+        run-id: ${{ github.run_id }}
+        merge-multiple: true
+        path: ${{ runner.temp }}/cert-archive
+    - id: verify
+      shell: bash
+      env:
+        EXPECTED: ${{ inputs.sha256 }}
+      run: |
+        set -euo pipefail
+        shopt -s nullglob
+        root="$RUNNER_TEMP/cert-archive"
+        archives=("$root"/ledgr_*.tar.gz)
+        test "${#archives[@]}" = 1
+        [[ "$EXPECTED" =~ ^[0-9a-f]{64}$ ]]
+        printf '%s\n' "$EXPECTED" | cmp - "$root/tarball.sha256"
+        actual=$(sha256sum "${archives[0]}")
+        test "${actual%% *}" = "$EXPECTED"
+        printf 'archive=%s\n' "${archives[0]}" >> "$GITHUB_OUTPUT"
+        printf 'Verified G0 archive SHA-256 %s\n' "$EXPECTED"

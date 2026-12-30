@@ -2,6 +2,8 @@ name: R-CMD-check
 
 on:
   push:
+    branches-ignore: ['cert/**', 'evidence/**']
+    tags: ['**']
   pull_request:
   schedule:
     # Nightly full matrix, so drift on the platforms we cannot run locally
@@ -14,12 +16,23 @@ on:
         type: choice
         options: [full, quick]
         default: full
+  workflow_call:
+    inputs:
+      tier:
+        type: string
+        required: true
+      candidate:
+        type: string
+        required: true
+      evidence:
+        type: string
 
 # Supersede an in-flight run when the same branch is pushed again. Never cancel
 # main or a release tag: those runs are the record.
+# The certification caller handles SHA-keyed queueing for its reusable tier.
 concurrency:
-  group: ${{ github.workflow }}-${{ github.ref }}
-  cancel-in-progress: ${{ github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/v') }}
+  group: ${{ inputs.tier == 'certify' && format('certify-tier-{0}-{1}', github.run_id, github.run_attempt) || format('{0}-{1}', github.workflow, github.ref) }}
+  cancel-in-progress: ${{ inputs.tier != 'certify' && github.ref != 'refs/heads/main' && !startsWith(github.ref, 'refs/tags/v') }}
 
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
@@ -31,6 +44,7 @@ jobs:
   # minimal-dependency job; windows, the DESCRIPTION floor and coverage wait
   # for main, a release tag, a pull request or the nightly schedule.
   plan:
+    if: inputs.tier != 'certify'
     runs-on: ubuntu-latest
     outputs:
       run: ${{ steps.tier.outputs.run }}
@@ -284,3 +298,477 @@ jobs:
         run: |
           R CMD build --no-build-vignettes --no-manual .
           R CMD check --no-manual --no-build-vignettes --ignore-vignettes ledgr_*.tar.gz
+
+  cert-build:
+    name: G0 build
+    if: inputs.tier == 'certify'
+    runs-on: ubuntu-latest
+    outputs:
+      evidence: ${{ steps.inputs.outputs.evidence }}
+      version: ${{ steps.build.outputs.version }}
+      floor: ${{ steps.build.outputs.floor }}
+      sha256: ${{ steps.build.outputs.sha256 }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - name: Check candidate inputs
+        shell: bash
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          JOB_WORKFLOW_SHA: ${{ job.workflow_sha }}
+          JOB_WORKFLOW_REF: ${{ job.workflow_ref }}
+        run: |
+          set -euo pipefail
+          printf 'event SHA %s\nworkflow %s %s\njob workflow %s %s\n' \
+            "$GITHUB_SHA" "$WORKFLOW_SHA" "$WORKFLOW_REF" "$JOB_WORKFLOW_SHA" "$JOB_WORKFLOW_REF"
+          [[ "$CANDIDATE" =~ ^[0-9a-f]{40}$ && "$GITHUB_REF" == refs/heads/cert/* ]]
+          test "$CANDIDATE" = "$GITHUB_SHA"
+          test "$CANDIDATE" = "$WORKFLOW_SHA"
+          test "$GITHUB_RUN_ATTEMPT" = 1 || { echo "G0 cannot rebuild on retry"; exit 1; }
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate }}
+          persist-credentials: false
+      - name: Resolve evidence commit
+        id: inputs
+        shell: bash
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+          EVIDENCE: ${{ inputs.evidence }}
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE" || { echo "Wrong candidate checkout"; exit 1; }
+          if [ "$GITHUB_EVENT_NAME" = push ]; then
+            paired="evidence/${GITHUB_REF#refs/heads/cert/}"
+            EVIDENCE=$(gh api "repos/$GITHUB_REPOSITORY/git/ref/heads/$paired" --jq .object.sha)
+          fi
+          [[ "$EVIDENCE" =~ ^[0-9a-f]{40}$ ]]
+          printf 'evidence=%s\n' "$EVIDENCE" >> "$GITHUB_OUTPUT"
+          printf 'Candidate %s; evidence %s\n' "$CANDIDATE" "$EVIDENCE"
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: release
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: check
+          extra-packages: any::quarto, any::knitr, any::rmarkdown
+      - name: Build source archive
+        id: build
+        shell: bash
+        run: |
+          set -euo pipefail
+          version=$(Rscript --vanilla -e 'cat(read.dcf("DESCRIPTION", "Version"))')
+          floor=$(sed -n 's/.*R (>= *\([0-9.]*\)).*/\1/p' DESCRIPTION)
+          [[ "$floor" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          printf 'version=%s\nfloor=%s\n' "$version" "$floor" >> "$GITHUB_OUTPUT"
+          bash dev/release_tooling/gates.sh build R CMD build .
+          archive="ledgr_$version.tar.gz"
+          test -f "$archive"
+          mkdir "$RUNNER_TEMP/g0"
+          mv "$archive" "$RUNNER_TEMP/g0/"
+          sha=$(sha256sum "$RUNNER_TEMP/g0/$archive")
+          printf '%s\n' "${sha%% *}" > "$RUNNER_TEMP/g0/tarball.sha256"
+          printf 'sha256=%s\n' "${sha%% *}" >> "$GITHUB_OUTPUT"
+      - name: Upload source archive
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: cert-g0
+          path: ${{ runner.temp }}/g0/
+          if-no-files-found: error
+      - name: Record job evidence
+        if: always()
+        uses: ./.github/actions/cert-evidence
+        with:
+          key: build
+          result: ${{ job.status }}
+
+  cert-check:
+    name: Check (${{ matrix.leg }})
+    needs: cert-build
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - {leg: ubuntu-debug-on, os: ubuntu-latest, r: release, debug: '1'}
+          - {leg: ubuntu-debug-off, os: ubuntu-latest, r: release, debug: '0'}
+          - {leg: ubuntu-r-floor, os: ubuntu-latest, r: '${{ needs.cert-build.outputs.floor }}', debug: '1'}
+          - {leg: windows-as-cran, os: windows-latest, r: release, debug: '1'}
+          - {leg: minimal, os: ubuntu-latest, r: release, debug: '1'}
+    env:
+      NOT_CRAN: 'true'
+      _R_CHECK_FORCE_SUGGESTS_: 'false'
+      LEDGR_INTERNAL_DEBUG: ${{ matrix.debug }}
+      LEG: ${{ matrix.leg }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate }}
+          persist-credentials: false
+      - name: Verify G0 archive
+        id: archive
+        uses: ./.github/actions/cert-archive
+        with:
+          candidate: ${{ inputs.candidate }}
+          artifact-id: ${{ needs.cert-build.outputs.artifact-id }}
+          sha256: ${{ needs.cert-build.outputs.sha256 }}
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: ${{ matrix.r }}
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-pandoc@v2
+        if: matrix.leg != 'minimal'
+      - uses: quarto-dev/quarto-actions/setup@v2
+        if: matrix.leg != 'minimal'
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        if: matrix.leg != 'minimal'
+        with:
+          needs: check
+          extra-packages: any::rcmdcheck, any::quarto, any::knitr, any::rmarkdown, any::DT, any::htmltools
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        if: matrix.leg == 'minimal'
+        with:
+          cache: false
+          dependencies: '"hard"'
+          extra-packages: any::testthat
+          install-pandoc: false
+          install-quarto: false
+      - name: Verify visible libraries
+        if: matrix.leg == 'minimal'
+        shell: bash
+        run: bash dev/release_tooling/gates.sh libraries Rscript --vanilla dev/release_tooling/probes.R libraries
+      - name: Verify collation
+        if: matrix.leg != 'minimal'
+        shell: bash
+        run: |
+          if [ "$RUNNER_OS" = Linux ]; then sudo locale-gen en_US.UTF-8; fi
+          bash dev/release_tooling/gates.sh collation Rscript --vanilla dev/release_tooling/probes.R collation
+      - name: Run README cold start
+        if: matrix.leg != 'minimal'
+        shell: bash
+        env:
+          ARCHIVE: ${{ steps.archive.outputs.archive }}
+        run: bash dev/release_tooling/gates.sh readme Rscript --vanilla tools/check-readme-example.R "--archive=$ARCHIVE"
+      - name: Run R CMD check
+        shell: bash
+        env:
+          ARCHIVE: ${{ steps.archive.outputs.archive }}
+        run: |
+          if [ "$LEG" = minimal ]; then
+            mkdir check
+            bash dev/release_tooling/gates.sh check R CMD check --output=check --no-manual --no-build-vignettes --ignore-vignettes "$ARCHIVE"
+          else
+            bash dev/release_tooling/gates.sh check Rscript --vanilla -e \
+              'rcmdcheck::rcmdcheck(Sys.getenv("ARCHIVE"), args = c("--no-manual", "--no-build-vignettes", if (.Platform$OS.type == "windows") "--as-cran"), error_on = "warning", check_dir = "check")'
+          fi
+      - name: Compare debug off and on
+        if: matrix.leg != 'minimal'
+        shell: bash
+        run: bash dev/release_tooling/gates.sh debug Rscript --vanilla tools/debug-comparison.R --lib=check/ledgr.Rcheck
+      - name: Record job evidence
+        if: always()
+        uses: ./.github/actions/cert-evidence
+        with:
+          key: ${{ matrix.leg }}
+          result: ${{ job.status }}
+
+  cert-lint:
+    name: G1 lint
+    needs: cert-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate }}
+          persist-credentials: false
+      - name: Verify G0 archive
+        id: archive
+        uses: ./.github/actions/cert-archive
+        with:
+          candidate: ${{ inputs.candidate }}
+          artifact-id: ${{ needs.cert-build.outputs.artifact-id }}
+          sha256: ${{ needs.cert-build.outputs.sha256 }}
+      - uses: r-lib/actions/setup-r@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          extra-packages: any::lintr@3.4.0, any::styler@1.11.0
+      - name: Run formatting lint
+        shell: bash
+        env:
+          ARCHIVE: ${{ steps.archive.outputs.archive }}
+        run: |
+          mkdir "$RUNNER_TEMP/lint-source"
+          tar -xzf "$ARCHIVE" -C "$RUNNER_TEMP/lint-source"
+          # Lint configuration and maintenance tools are excluded from R CMD build.
+          cp .lintr "$RUNNER_TEMP/lint-source/ledgr/"
+          cp -R tools/. "$RUNNER_TEMP/lint-source/ledgr/tools/"
+          bash dev/release_tooling/gates.sh lint Rscript --vanilla tools/run-advisory-lint.R \
+            "--root=$RUNNER_TEMP/lint-source/ledgr" "--output=$RUNNER_TEMP/cert-output/lint" \
+            --fail-on-findings=true
+      - name: Record job evidence
+        if: always()
+        uses: ./.github/actions/cert-evidence
+        with:
+          key: lint
+          result: ${{ job.status }}
+
+  cert-floor:
+    name: G3 measured floor
+    needs: cert-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LEDGR_INTERNAL_DEBUG: '1'
+      NOT_CRAN: 'true'
+      _R_CHECK_FORCE_SUGGESTS_: 'false'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate }}
+          persist-credentials: false
+      - name: Verify G0 archive
+        id: archive
+        uses: ./.github/actions/cert-archive
+        with:
+          candidate: ${{ inputs.candidate }}
+          artifact-id: ${{ needs.cert-build.outputs.artifact-id }}
+          sha256: ${{ needs.cert-build.outputs.sha256 }}
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          r-version: '4.6.0'
+      - name: Run measured floor checks
+        shell: bash
+        env:
+          ARCHIVE: ${{ steps.archive.outputs.archive }}
+        run: |
+          floor="$GITHUB_WORKSPACE/dev/bench/v0_2_3_install_floor"
+          logs="$RUNNER_TEMP/cert-output/floor"
+          mkdir -p "$logs" "$RUNNER_TEMP/floor-lib"
+          if ! grep -q -- '--restore' "$floor/build_library.R"; then
+            echo "Measured floor waits for Cut 73 --restore" | tee "$logs/unavailable.log"
+            exit 1
+          fi
+          if ! grep -q -- '--archive=' "$floor/run_floor_checks.R"; then
+            echo "Measured floor waits for archive-only install and README wiring" | tee "$logs/unavailable.log"
+            exit 1
+          fi
+          gate=dev/release_tooling/gates.sh
+          lib="$RUNNER_TEMP/floor-lib"
+          manifest="$floor/manifest.csv"
+          sha256sum "$manifest" > "$logs/manifest.sha256"
+          sudo locale-gen en_US.UTF-8
+          bash "$gate" collation Rscript --vanilla dev/release_tooling/probes.R collation
+          bash "$gate" floor-restore Rscript --vanilla "$floor/build_library.R" --restore "--manifest=$manifest" "--lib=$lib"
+          cp "$RUNNER_TEMP/cert-floor-restore.log" "$logs/"
+          sha256sum -c "$logs/manifest.sha256"
+          bash "$gate" floor-verify Rscript --vanilla "$floor/verify.R" "--manifest=$manifest" "--lib=$lib"
+          cp "$RUNNER_TEMP/cert-floor-verify.log" "$logs/"
+          status=0
+          checks="$RUNNER_TEMP/floor-checks"
+          bash "$gate" floor-check Rscript --vanilla "$floor/run_floor_checks.R" \
+            "--root=$GITHUB_WORKSPACE" "--tarball=$ARCHIVE" "--lib=$lib" "--out=$checks" || status=$?
+          if [ -d "$checks" ]; then
+            find "$checks" -maxdepth 1 -type f \( -name '*.log' -o -name '*.csv' \) -exec cp {} "$logs/" \;
+          fi
+          if [ "$status" != 0 ]; then exit "$status"; fi
+          bash "$gate" floor-archive Rscript --vanilla dev/release_tooling/probes.R \
+            floor-archive "$logs/floor_checks.csv" "$ARCHIVE"
+      - name: Record job evidence
+        if: always()
+        uses: ./.github/actions/cert-evidence
+        with:
+          key: floor
+          result: ${{ job.status }}
+
+  cert-coverage:
+    name: G6 coverage
+    needs: cert-build
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      LEDGR_INTERNAL_DEBUG: '1'
+      LEDGR_COVERAGE_ATTEMPTS: '1'
+      NOT_CRAN: 'true'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate }}
+          persist-credentials: false
+      - name: Verify G0 archive
+        id: archive
+        uses: ./.github/actions/cert-archive
+        with:
+          candidate: ${{ inputs.candidate }}
+          artifact-id: ${{ needs.cert-build.outputs.artifact-id }}
+          sha256: ${{ needs.cert-build.outputs.sha256 }}
+      - uses: r-lib/actions/setup-r@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: check
+          extra-packages: any::covr, any::DT, any::htmltools
+      - name: Collect coverage
+        shell: bash
+        env:
+          ARCHIVE: ${{ steps.archive.outputs.archive }}
+        run: |
+          source_dir="$RUNNER_TEMP/coverage-source"
+          mkdir "$source_dir"
+          tar -xzf "$ARCHIVE" -C "$source_dir"
+          bash dev/release_tooling/gates.sh coverage Rscript --vanilla -e \
+            'source("tools/check-coverage.R"); setwd(commandArgs(TRUE)[[1L]]); ledgr_check_coverage_main()' "$source_dir/ledgr"
+          cp "$RUNNER_TEMP/cert-coverage.log" "$RUNNER_TEMP/cert-output/coverage.log"
+          mv "$source_dir/ledgr/coverage.html" "$RUNNER_TEMP/cert-output/"
+      - name: Record job evidence
+        if: always()
+        uses: ./.github/actions/cert-evidence
+        with:
+          key: coverage
+          result: ${{ job.status }}
+
+  cert-site:
+    name: G7 site
+    needs: cert-build
+    runs-on: ubuntu-latest
+    outputs:
+      sha256: ${{ steps.site.outputs.sha256 }}
+      artifact-id: ${{ steps.upload.outputs.artifact-id }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate }}
+          persist-credentials: false
+      - name: Verify G0 archive
+        id: archive
+        uses: ./.github/actions/cert-archive
+        with:
+          candidate: ${{ inputs.candidate }}
+          artifact-id: ${{ needs.cert-build.outputs.artifact-id }}
+          sha256: ${{ needs.cert-build.outputs.sha256 }}
+      - uses: r-lib/actions/setup-r@v2
+        with:
+          use-public-rspm: true
+      - uses: r-lib/actions/setup-pandoc@v2
+      - uses: quarto-dev/quarto-actions/setup@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          needs: website
+          extra-packages: any::pkgdown, any::knitr, any::quarto, any::rmarkdown, any::ggplot2, any::gridExtra, any::DT, any::htmltools
+      - name: Check documentation freshness
+        run: bash dev/release_tooling/gates.sh freshness Rscript --vanilla tools/render-vignettes-gfm.R --check --all
+      - name: Build and identify site
+        id: site
+        shell: bash
+        env:
+          ARCHIVE: ${{ steps.archive.outputs.archive }}
+        run: |
+          gate=dev/release_tooling/gates.sh
+          bash "$gate" site-install R CMD INSTALL "$ARCHIVE"
+          mkdir "$RUNNER_TEMP/cert-site"
+          site="$RUNNER_TEMP/cert-site/site"
+          bash "$gate" pkgdown Rscript --vanilla -e \
+            'pkgdown::build_site(new_process = FALSE, install = FALSE, override = list(destination = commandArgs(TRUE)[[1L]]))' "$site"
+          python3 dev/release_tooling/site_identity.py "$site" "$RUNNER_TEMP/cert-site/site-identity.json"
+          sha=$(sha256sum "$RUNNER_TEMP/cert-site/site-identity.json")
+          printf 'sha256=%s\n' "${sha%% *}" >> "$GITHUB_OUTPUT"
+      - name: Upload certified site
+        id: upload
+        uses: actions/upload-artifact@v4
+        with:
+          name: cert-site-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cert-site/
+          include-hidden-files: true
+          if-no-files-found: error
+      - name: Record job evidence
+        if: always()
+        uses: ./.github/actions/cert-evidence
+        with:
+          key: site
+          result: ${{ job.status }}
+
+  cert-terminal:
+    name: G9 terminal evidence
+    needs: cert-build
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate }}
+      - uses: r-lib/actions/setup-r@v2
+      - uses: r-lib/actions/setup-r-dependencies@v2
+        with:
+          packages: any::digest, any::jsonlite
+          dependencies: '"hard"'
+          install-pandoc: false
+          install-quarto: false
+      - name: Verify terminal evidence
+        shell: bash
+        env:
+          CANDIDATE: ${{ inputs.candidate }}
+          EVIDENCE: ${{ needs.cert-build.outputs.evidence }}
+        run: |
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          git fetch --no-tags origin "$EVIDENCE"
+          bash dev/release_tooling/gates.sh terminal Rscript --vanilla tools/check-terminal-evidence.R \
+            "$CANDIDATE" "$EVIDENCE" "$RUNNER_TEMP/cert-output/terminal.json"
+      - name: Record job evidence
+        if: always()
+        uses: ./.github/actions/cert-evidence
+        with:
+          key: terminal
+          result: ${{ job.status }}
+
+  cert-final:
+    name: G10 final
+    needs: [cert-build, cert-check, cert-lint, cert-floor, cert-coverage, cert-site, cert-terminal]
+    if: always() && inputs.tier == 'certify'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+      - uses: r-lib/actions/setup-r@v2
+      - name: Download job evidence
+        if: always()
+        uses: actions/download-artifact@v4
+        with:
+          pattern: cert-output-*
+          github-token: ${{ github.token }}
+          run-id: ${{ github.run_id }}
+          path: ${{ runner.temp }}/job-evidence
+      - name: Record final R session
+        if: always()
+        run: |
+          mkdir -p "$RUNNER_TEMP/cert-evidence"
+          Rscript --vanilla -e 'sessionInfo()' > "$RUNNER_TEMP/cert-evidence/sessionInfo.txt"
+      - name: Verify census and write summary
+        if: always()
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          CANDIDATE: ${{ inputs.candidate }}
+          EVIDENCE: ${{ needs.cert-build.outputs.evidence }}
+          VERSION: ${{ needs.cert-build.outputs.version }}
+          TARBALL_SHA: ${{ needs.cert-build.outputs.sha256 }}
+          TARBALL_ARTIFACT: ${{ needs.cert-build.outputs.artifact-id }}
+          SITE_SHA: ${{ needs.cert-site.outputs.sha256 }}
+          SITE_ARTIFACT: ${{ needs.cert-site.outputs.artifact-id }}
+          WORKFLOW_SHA: ${{ github.workflow_sha }}
+          WORKFLOW_REF: ${{ github.workflow_ref }}
+          CERTIFY_TIER: ${{ inputs.tier }}
+          NEEDS: ${{ toJSON(needs) }}
+        run: python3 dev/release_tooling/finalize.py
+      - name: Upload certification evidence
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: cert-evidence-${{ github.run_attempt }}
+          path: ${{ runner.temp }}/cert-evidence/
+          if-no-files-found: error

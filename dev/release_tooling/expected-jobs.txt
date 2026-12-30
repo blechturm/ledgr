@@ -1,0 +1,17 @@
+# API name | needs job | evidence key | condition | required steps
+Certify / G0 build|cert-build|build|always|Check candidate inputs;Resolve evidence commit;Build source archive;Upload source archive
+Certify / Check (ubuntu-debug-on)|cert-check|ubuntu-debug-on|always|Verify G0 archive;Verify collation;Run README cold start;Run R CMD check;Compare debug off and on
+Certify / Check (ubuntu-debug-off)|cert-check|ubuntu-debug-off|always|Verify G0 archive;Verify collation;Run README cold start;Run R CMD check;Compare debug off and on
+Certify / Check (ubuntu-r-floor)|cert-check|ubuntu-r-floor|always|Verify G0 archive;Verify collation;Run README cold start;Run R CMD check;Compare debug off and on
+Certify / Check (windows-as-cran)|cert-check|windows-as-cran|always|Verify G0 archive;Verify collation;Run README cold start;Run R CMD check;Compare debug off and on
+Certify / Check (minimal)|cert-check|minimal|always|Verify G0 archive;Verify visible libraries;Run R CMD check
+Certify / G1 lint|cert-lint|lint|always|Verify G0 archive;Run formatting lint
+Certify / G3 measured floor|cert-floor|floor|always|Verify G0 archive;Run measured floor checks
+Certify / G6 coverage|cert-coverage|coverage|always|Verify G0 archive;Collect coverage
+Certify / G7 site|cert-site|site|always|Verify G0 archive;Check documentation freshness;Build and identify site;Upload certified site
+Certify / G9 terminal evidence|cert-terminal|terminal|always|Verify terminal evidence
+Certify / G10 final|-|-|self|Record final R session
+Certify / plan|-|-|ordinary tier|
+Certify / Lint (formatting, blocking)|-|-|ordinary tier|
+Certify / R-CMD-check|-|-|ordinary tier|
+Certify / R-CMD-check-minimal|-|-|ordinary tier|

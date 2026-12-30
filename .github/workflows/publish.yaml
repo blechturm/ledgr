@@ -1,0 +1,305 @@
+name: Publish certified release
+
+on:
+  workflow_dispatch:
+    inputs:
+      candidate:
+        description: Certified candidate SHA
+        required: true
+        type: string
+      certification_run:
+        description: Certification run ID in this repository
+        required: true
+        type: string
+      attempt:
+        description: Successful certification attempt
+        required: true
+        type: string
+      evidence:
+        description: Evidence SHA from the qualification record
+        required: true
+        type: string
+      tarball_sha256:
+        description: Tarball SHA-256 from the qualification record
+        required: true
+        type: string
+      site_sha256:
+        description: Site identity SHA-256 from the qualification record
+        required: true
+        type: string
+      ruleset_sha256:
+        description: Ruleset snapshot SHA-256 from the setup record
+        required: true
+        type: string
+      qualification:
+        description: Reviewed Markdown qualification record with release notes
+        required: true
+        type: string
+      dry_run:
+        description: Print the publication commands after verification
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+  actions: read
+  pages: read
+
+jobs:
+  publish:
+    runs-on: ubuntu-latest
+    environment: release-publication
+    env:
+      GH_TOKEN: ${{ github.token }}
+      CANDIDATE: ${{ inputs.candidate }}
+      RUN: ${{ inputs.certification_run }}
+      ATTEMPT: ${{ inputs.attempt }}
+      EVIDENCE: ${{ inputs.evidence }}
+      TARBALL_SHA: ${{ inputs.tarball_sha256 }}
+      SITE_SHA: ${{ inputs.site_sha256 }}
+      RULESET_SHA: ${{ inputs.ruleset_sha256 }}
+      WORKFLOW_SHA: ${{ github.workflow_sha }}
+      QUALIFICATION: ${{ inputs.qualification }}
+      DRY_RUN: ${{ inputs.dry_run }}
+    steps:
+      - name: Verify publisher provenance and certification attempt
+        run: |
+          set -euo pipefail
+          for sha in "$CANDIDATE" "$EVIDENCE"; do [[ "$sha" =~ ^[0-9a-f]{40}$ ]]; done
+          for sha in "$TARBALL_SHA" "$SITE_SHA" "$RULESET_SHA"; do [[ "$sha" =~ ^[0-9a-f]{64}$ ]]; done
+          for n in "$RUN" "$ATTEMPT"; do [[ "$n" =~ ^[1-9][0-9]*$ ]]; done
+          [[ "$ATTEMPT" == 1 || "$ATTEMPT" == 2 ]]
+          if [[ "$GITHUB_REF" == refs/heads/cert/scratch-* ]]; then
+            echo "Scratch certification is ineligible for publication"
+            exit 1
+          fi
+          test "$WORKFLOW_SHA" = "$CANDIDATE" && test "$GITHUB_SHA" = "$CANDIDATE" || {
+            echo "Publisher workflow SHA differs from certified candidate"; exit 1;
+          }
+          test "$GITHUB_WORKFLOW_REF" = "$GITHUB_REPOSITORY/.github/workflows/publish.yaml@$GITHUB_REF"
+          test -n "${QUALIFICATION//[[:space:]]/}"
+          api="repos/$GITHUB_REPOSITORY"
+          gh api "$api/actions/workflows/publish.yaml" |
+            jq -e '.path == ".github/workflows/publish.yaml" and .state == "active"' > /dev/null
+          workflow_id=$(gh api "$api/actions/workflows/certify.yaml" --jq .id)
+          endpoint="$api/actions/runs/$RUN/attempts/$ATTEMPT"
+          run=$(gh api "$endpoint")
+          branch=$(jq -er .head_branch <<< "$run")
+          if [[ "$branch" == cert/scratch-* ]]; then
+            echo "Scratch certification is ineligible for publication"
+            exit 1
+          fi
+          [[ "$branch" =~ ^cert/v[0-9]+\.[0-9]+\.[0-9]+-[1-9][0-9]*$ ]]
+          test "$GITHUB_REF" = "refs/heads/$branch"
+          jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$CANDIDATE" \
+            --argjson workflow "$workflow_id" --argjson attempt "$ATTEMPT" --argjson id "$RUN" \
+            '.repository.full_name == $repo and .head_repository.full_name == $repo and
+             .id == $id and .head_sha == $sha and .workflow_id == $workflow and
+             .path == ".github/workflows/certify.yaml" and .run_attempt == $attempt and
+             (.event == "push" or .event == "workflow_dispatch") and
+             .status == "completed" and .conclusion == "success"' <<< "$run" > /dev/null || {
+               echo "Named attempt is not an eligible successful certification"; exit 1;
+             }
+          gh api --paginate --slurp "$endpoint/jobs" | jq -e --argjson attempt "$ATTEMPT" '
+            ([.[].jobs[]] | length) == .[0].total_count and
+            ([.[].jobs[] | select(.name == "Certify / G10 final")] |
+             length == 1 and all(.[]; .status == "completed" and .conclusion == "success"
+                                       and (.run_attempt // $attempt) == $attempt))' > /dev/null || {
+               echo "Named attempt has no successful G10 final job"; exit 1;
+             }
+
+      - uses: actions/checkout@v4
+        with:
+          ref: ${{ inputs.candidate }}
+          fetch-depth: 0
+          persist-credentials: false
+
+      - name: Verify checkout, evidence parent and destination refs
+        run: |
+          set -euo pipefail
+          test "$(git rev-parse HEAD)" = "$CANDIDATE"
+          version=$(sed -n 's/^Version: //p' DESCRIPTION)
+          [[ "$version" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]
+          label="${GITHUB_REF#refs/heads/cert/}"
+          test "${label%-*}" = "v$version"
+          git fetch --no-tags origin "$EVIDENCE" refs/heads/main
+          test "$(git cat-file -t "$EVIDENCE")" = commit
+          parents=$(git cat-file commit "$EVIDENCE" | sed '/^$/q' | sed -n 's/^parent //p')
+          test "$parents" = "$CANDIDATE" || { echo "Wrong evidence parent"; exit 1; }
+          main=$(git ls-remote --exit-code origin refs/heads/main | cut -f1)
+          git merge-base --is-ancestor "$main" "$CANDIDATE"
+          tag="v$version"
+          tag_ref=$(git ls-remote origin "refs/tags/$tag")
+          test -z "$tag_ref" || { echo "Release tag already exists"; exit 1; }
+          printf 'VERSION=%s\nTAG=%s\n' "$version" "$tag" >> "$GITHUB_ENV"
+
+      - name: Retrieve and verify certified artifacts
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY/actions"
+          dir="$RUNNER_TEMP/publication"
+          mkdir -p "$dir"/{evidence,source,site}
+          gh api --paginate --slurp "$api/runs/$RUN/artifacts" > "$dir/artifacts.json"
+          fetch_artifact() {
+            local id=$1 dest=$2
+            [[ "$id" =~ ^[1-9][0-9]*$ ]]
+            gh api "$api/artifacts/$id/zip" > "$dest.zip"
+            unzip -q "$dest.zip" -d "$dest"
+          }
+          bundle=$(jq -er --arg name "cert-evidence-$ATTEMPT" '
+            [.[].artifacts[] | select(.name == $name and .expired == false)] |
+            if length == 1 then .[0].id else error("Missing or duplicate evidence bundle") end' "$dir/artifacts.json")
+          fetch_artifact "$bundle" "$dir/evidence"
+          summary="$dir/evidence/summary.json"
+          jq -e --arg repo "$GITHUB_REPOSITORY" --arg sha "$CANDIDATE" --arg evidence "$EVIDENCE" \
+            --arg ref "$GITHUB_REF" --arg version "$VERSION" --arg tar "$TARBALL_SHA" --arg site "$SITE_SHA" \
+            --argjson run "$RUN" --argjson attempt "$ATTEMPT" '
+            .repository == $repo and .run == $run and .attempt == $attempt and .ref == $ref and
+            .scratch == false and .candidate == $sha and .workflow_sha == $sha and
+            .version == $version and .errors == [] and .tarball_sha == $tar and .site_sha == $site and
+            .evidence == $evidence and .terminal.evidence == $evidence and
+            .terminal.candidate == $sha and .terminal.transport.parent == $sha and
+            (.terminal.transport.files | length > 0) and
+            (.terminal.transition.pin_blob | length > 0) and (.terminal.transition.transition_blob | length > 0) and
+            (.terminal.clones | length == 2 and all(.[]; (.compiler | length > 0) and (.outputs | length > 0))) and
+            (.terminal.checks | keys == ["1","2","3","4","5","6","7"]) and
+            all(.terminal.checks[]; . == "success")' "$summary" > /dev/null
+          tar_id=$(jq -er .tarball_artifact "$summary")
+          site_id=$(jq -er .site_artifact "$summary")
+          jq -e --argjson tar "$tar_id" --argjson site "$site_id" '
+            ([.[].artifacts[]] | length) == .[0].total_count and
+            any(.[].artifacts[]; .id == $tar and .name == "cert-g0" and .expired == false) and
+            any(.[].artifacts[]; .id == $site and (.name | startswith("cert-site-")) and .expired == false)
+            ' "$dir/artifacts.json" > /dev/null
+          fetch_artifact "$tar_id" "$dir/source"
+          fetch_artifact "$site_id" "$dir/site"
+          archive="$dir/source/ledgr_$VERSION.tar.gz"
+          printf '%s  %s\n' "$TARBALL_SHA" "$archive" | sha256sum -c
+          printf '%s\n' "$TARBALL_SHA" | cmp - "$dir/source/tarball.sha256"
+          identity="$dir/site/site-identity.json"
+          python3 dev/release_tooling/site_identity.py "$dir/site/site" "$dir/reconstructed.json"
+          cmp "$identity" "$dir/reconstructed.json"
+          printf '%s  %s\n' "$SITE_SHA" "$identity" | sha256sum -c
+          printf '%s\n' "$QUALIFICATION" > "$dir/qualification.md"
+          printf 'ARCHIVE=%s\nPUBLICATION_DIR=%s\n' "$archive" "$dir" >> "$GITHUB_ENV"
+
+      - name: Verify effective rules and Pages policy
+        env:
+          GH_TOKEN: ${{ secrets.WS13_SETTINGS_READ_TOKEN || github.token }}
+        run: |
+          set -euo pipefail
+          api="repos/$GITHUB_REPOSITORY"
+          dir="$PUBLICATION_DIR"
+          gh api --paginate --slurp "$api/rulesets?includes_parents=true" > "$dir/rulesets.json"
+          jq -er 'if all(.[][]; (.id | type) == "number") then .[][].id else error("Incomplete ruleset list") end' \
+            "$dir/rulesets.json" > "$dir/ruleset-ids"
+          mkdir "$dir/rules"
+          while read -r id; do
+            gh api "$api/rulesets/$id?includes_parents=true" | jq -e '
+              if has("conditions") and (.rules | type) == "array" and (.bypass_actors | type) == "array"
+              then {id, name, target, source_type, source, enforcement, bypass_actors, conditions, rules}
+              else error("Incomplete ruleset detail") end' > "$dir/rules/$id.json"
+          done < "$dir/ruleset-ids"
+          gh api --paginate --slurp "$api/rules/branches/main" | jq '[.[][]]' > "$dir/main-rules.json"
+          gh api "$api/branches/main" > "$dir/main.json"
+          jq -e 'has("protected") and has("protection")' "$dir/main.json" > /dev/null
+          if jq -e '.protection != {} and .protection != null and .protection.enabled != false' "$dir/main.json" > /dev/null; then
+            gh api "$api/branches/main/protection" | jq -e '
+              if type == "object" and has("url") then walk(if type == "object" then del(.url) else . end)
+              else error("Incomplete main branch protection") end' > "$dir/main-protection.json"
+          else
+            printf 'null\n' > "$dir/main-protection.json"
+          fi
+          jq -sS '{rulesets: (.[2:] | sort_by(.id)), main_rules: (.[0] | sort_by(.ruleset_id, .type)), main_protection: .[1]}' \
+            "$dir/main-rules.json" "$dir/main-protection.json" "$dir"/rules/*.json > "$dir/effective-rules.json"
+          printf '%s  %s\n' "$RULESET_SHA" "$dir/effective-rules.json" | sha256sum -c
+
+          pages=$(gh api "$api/pages")
+          jq -e '.build_type == "workflow" and (.html_url | startswith("https://"))' <<< "$pages" > /dev/null
+          policy=$(gh api "$api/environments/github-pages" | jq -c '
+            if has("deployment_branch_policy") then .deployment_branch_policy else error("Incomplete Pages policy") end')
+          branch="${GITHUB_REF#refs/heads/}"
+          case "$policy" in
+            null) ;;
+            *)
+              if jq -e '.custom_branch_policies == true and .protected_branches == false' <<< "$policy" > /dev/null; then
+                gh api --paginate --slurp "$api/environments/github-pages/deployment-branch-policies" > "$dir/pages-policy.json"
+                ruby -rjson -e '
+                  pages = JSON.parse(File.read(ARGV[0]))
+                  policies = pages.flat_map { |page| page.fetch("branch_policies") }
+                  abort "Incomplete Pages branch policies" unless policies.size == pages.first.fetch("total_count")
+                  admit = policies.any? { |p| p.fetch("type") == "branch" &&
+                    File.fnmatch?(p.fetch("name"), ARGV[1], File::FNM_PATHNAME) }
+                  abort "Pages policy excludes the publication ref" unless admit
+                ' "$dir/pages-policy.json" "$branch"
+              elif jq -e '.protected_branches == true and .custom_branch_policies == false' <<< "$policy" > /dev/null; then
+                branch_uri=$(jq -rn --arg branch "$branch" '$branch | @uri')
+                gh api "$api/branches/$branch_uri" --jq .protected | grep -Fx true
+              else
+                echo "Incomplete or unsupported Pages branch policy"; exit 1
+              fi ;;
+          esac
+          printf 'PAGES_URL=%s\n' "$(jq -er .html_url <<< "$pages")" >> "$GITHUB_ENV"
+
+      - name: Preview fast-forward main
+        id: promote
+        run: |
+          test "$DRY_RUN" = true || { echo "mutation not implemented"; exit 1; }
+          printf 'git push origin %q\n' "$CANDIDATE:refs/heads/main"
+
+      - name: Preview release tag
+        id: tag
+        run: |
+          test "$DRY_RUN" = true || { echo "mutation not implemented"; exit 1; }
+          printf 'git push origin %q\n' "$CANDIDATE:refs/tags/$TAG"
+
+      - name: Preview creating the release
+        id: release
+        run: |
+          test "$DRY_RUN" = true || { echo "mutation not implemented"; exit 1; }
+          printf 'gh release create %q --verify-tag --target %q --notes-file %q %q %q %q\n' \
+            "$TAG" "$CANDIDATE" "$PUBLICATION_DIR/qualification.md" "$ARCHIVE" \
+            "$PUBLICATION_DIR/qualification.md" "$PUBLICATION_DIR/evidence.zip"
+
+      - name: Preview deploying the certified site
+        id: deploy
+        run: |
+          test "$DRY_RUN" = true || { echo "mutation not implemented"; exit 1; }
+          printf 'tar -C %q -cf %q .\n' "$PUBLICATION_DIR/site/site" "$PUBLICATION_DIR/artifact.tar"
+          printf '%s\n' '- uses: actions/upload-artifact@v4' '  with:' '    name: github-pages' \
+            "    path: $PUBLICATION_DIR/artifact.tar" '    if-no-files-found: error' \
+            '- uses: actions/deploy-pages@v4' '  with:' '    artifact_name: github-pages'
+
+      - name: Preview read-back and site smoke check
+        id: smoke
+        run: |
+          test "$DRY_RUN" = true || { echo "mutation not implemented"; exit 1; }
+          printf 'git ls-remote origin %q %q\ngh release view %q --json tagName,assets,url\ncurl --fail --location %q\n' \
+            refs/heads/main "refs/tags/$TAG" "$TAG" "$PAGES_URL"
+          printf 'gh release download %q --pattern %q --dir %q\n' \
+            "$TAG" "ledgr_$VERSION.tar.gz" "$PUBLICATION_DIR/read-back"
+          printf "printf '%%s  %%s\\\\n' %q %q | sha256sum -c\n" \
+            "$TARBALL_SHA" "$PUBLICATION_DIR/read-back/ledgr_$VERSION.tar.gz"
+          printf 'Rscript --vanilla tools/check-readme-example.R %q\n' \
+            "--archive=$PUBLICATION_DIR/read-back/ledgr_$VERSION.tar.gz"
+
+      - name: Record publication closeout
+        if: always()
+        env:
+          PROMOTE: ${{ steps.promote.outcome }}
+          TAG_STEP: ${{ steps.tag.outcome }}
+          RELEASE: ${{ steps.release.outcome }}
+          DEPLOY: ${{ steps.deploy.outcome }}
+          SMOKE: ${{ steps.smoke.outcome }}
+        run: |
+          if [ "$DRY_RUN" != true ]; then echo "mutation not implemented"; fi
+          {
+            echo "## Publication closeout"
+            echo
+            printf 'Candidate `%s`. Certification run `%s`, attempt `%s`. Dry run `%s`.\n\n' \
+              "$CANDIDATE" "$RUN" "$ATTEMPT" "$DRY_RUN"
+            printf '| Operation | Preview outcome | Publication state |\n| --- | --- | --- |\n'
+            printf '| %s | %s | Outstanding |\n' \
+              "Fast-forward main" "$PROMOTE" "Tag" "$TAG_STEP" "Release" "$RELEASE" \
+              "Pages deployment" "$DEPLOY" "Read-back and smoke check" "$SMOKE"
+          } >> "$GITHUB_STEP_SUMMARY"
