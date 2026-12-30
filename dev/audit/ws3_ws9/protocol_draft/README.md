@@ -1,4 +1,12 @@
-# Draft timing protocol for campaign B: revision 3 qualification
+# Draft timing protocol for campaign B: revision 4 qualification
+
+Revision 4 follows the short-books first check: full ordered economic
+series (timestamp, equity, cash, positions_value) must be present and
+finite and are hashed losslessly into every work label. All eight cells
+match exactly across the two installed builds in `exercise_r4_*`.
+See [After the short-books first check](corrections_answer.md#after-the-short-books-first-check)
+for the reproduction and updated qualification/defect evidence. Revision 3
+records below are historical and do not witness the full-series check.
 
 Revision 3 applies the independent protocol review's corrections. See
 [corrections_answer.md](corrections_answer.md) for witnesses and planted

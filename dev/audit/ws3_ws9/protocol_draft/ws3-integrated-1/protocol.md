@@ -1,6 +1,6 @@
 # DRAFT · ws3-integrated-1: the retained v0.3.0 product against v0.2.2
 
-**Draft, revision 3, not registered.** It lives under
+**Draft, revision 4, not registered.** It lives under
 `dev/audit/ws3_ws9/protocol_draft/` until the maintainer accepts it; then
 the four files move unchanged to `dev/bench/timing/protocols/ws3-integrated-1/`.
 No record exists. An existing protocol is never edited after its first
@@ -107,10 +107,12 @@ Checked after the clocks and before the slot reports. Any failure stops the
 slot, and the harness never retries.
 
 - **Every durable book of the slot**, not a sample: fill count, final
-  equity at 17 digits and a digest of six named fill columns (`ts_utc`,
+  a lossless full-series economic digest and a digest of six named fill columns (`ts_utc`,
   `instrument_id`, `side`, `qty`, `price`, `realized_pnl`) must be one
   value across all n books. The complete expected equity pulse axis must
-  match in order, and final equity must be finite. Fill doubles are hashed
+  match in order; equity, cash and positions_value are required and every
+  pulse value must be finite. The ordered timestamp/equity/cash/positions_value
+  series is hashed as serialized double vectors. Fill doubles are hashed
   as serialized numeric primitives, without decimal-string conversion.
 - **Every submitted sweep row**: nonmissing status `DONE`, finite final
   equity and positive closed-trade count equal to the reference durable
@@ -121,7 +123,9 @@ slot, and the harness never retries.
   skipped when absent.
 
 The work string carries the unit count, the fill count or trade count, the
-final equity, the input digest and, for books, the fill digest. The harness requires every row of
+the input digest, the full economic series digest (including terminal
+equity) and, for books, the fill digest. Sweeps carry their reference book's
+series digest as well as explicit final equity. The harness requires every row of
 a cell, on both arms, to report the same string. `event_seq`, `action`, the
 recording pulse and the leg fee are left out of the digest, as in the Cut 28
 record, because they may differ without a changed fill.
@@ -139,7 +143,7 @@ only for the untimed sweep reference book's trade-count qualification.
 
 ## Status of the draft
 
-Revision 3's untimed qualification and planted-defect records are indexed
+Untimed qualification and planted-defect records are indexed
 in [corrections_answer.md](../corrections_answer.md). The exercise builds
 are `4bbd890d` and `7539be45`, both with pinned DuckDB 2.0.0.
 The eventual retained build still needs qualification before a window.
