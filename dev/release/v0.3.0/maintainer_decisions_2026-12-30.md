@@ -2445,3 +2445,133 @@ The maintainer's answer, verbatim:
 ---
 
 yes
+
+---
+
+# Twenty-second message, to the coordinator and WS3/WS9: temporary Codex budget and concurrency limit (2026-12-30, about 21:05)
+
+Verbatim.
+
+---
+
+**To the coordinator and WS3/WS9**
+
+Effective immediately, please adopt the following temporary resource management policy until the Codex weekly reset on January 6 at 02:48 Vienna time.
+
+## 1. Background
+
+I have independently analysed today's Codex usage logs.
+
+Since the reset at 02:48 this morning, we have consumed 39% of the weekly allowance across 164 recorded sessions. Approximately 748 million tokens have been processed, with WS3/WS9 and campaign preparation accounting for approximately 62% of that volume.
+
+Between noon and 15:41 alone, we consumed 25 percentage points of the weekly allowance.
+
+The current execution pattern is unsustainable within the remaining allowance. We need to manage computational capacity alongside machine availability and calendar time.
+
+## 2. Shared Codex budget
+
+The following budget applies across the entire release, including all agents and delegated sessions.
+
+| Date | Daily budget | Target remaining at end of day |
+|---|---:|---:|
+| December 30, remainder | 2 pp | 59% |
+| December 31 | 11 pp | 48% |
+| January 1 | 11 pp | 37% |
+| January 2 | 9 pp | 28% |
+| January 3 | 8 pp | 20% |
+| January 4 | 7 pp | 13% |
+| January 5 | 7 pp | 6% |
+| Contingency reserve through reset | 6 pp | |
+
+These are percentage points of the weekly allowance.
+
+Unused capacity carries forward. The coordinator may redistribute the daily allocations according to actual dependencies and readiness while protecting the overall reserve.
+
+Consumption of the contingency reserve requires my explicit approval.
+
+Please use the actual reported allowance as the controlling measure. Processed token counts are useful for attribution but do not directly establish allowance consumption.
+
+## 3. Concurrency
+
+Introduce a temporary maximum of **three concurrently active Codex execution or review sessions across the entire release**.
+
+This includes:
+
+- Independently launched Codex sessions.
+- Delegated Codex sessions and subagents.
+- Active persistent Codex specialists, including M1, WS12 and ledgr-bench.
+
+Parked sessions, existing unattended deterministic scripts and hosted CI jobs do not count while they consume no agent inference.
+
+Allow work already underway to reach a safe stopping point. Do not discard completed work or interrupt a measurement to comply with the new limit. Start no additional sessions until capacity is available.
+
+The coordinator manages the shared allocation through the existing coordination process. WS3/WS9 should coordinate its launches accordingly.
+
+The three-session limit is a ceiling. There is no obligation to fill all three slots.
+
+## 4. Model allocation
+
+Retain the recently established model allocation and escalation policy.
+
+- **GPT-6.3 Astra** for substantive correctness reviews, difficult investigations, economic semantics, persistence and genuinely complex implementation.
+- **GPT-6.2 Sol** as the default for routine implementation, bounded corrections, campaign scripts and workflow work.
+- **GPT-6 Luna** for straightforward mechanical tasks where appropriate.
+- **Terra** for suitable visual inspection tasks.
+
+Use the least expensive suitable model and reasoning effort. Escalate when the evidence or task complexity warrants it.
+
+Existing requirements concerning reviewer independence, reviewer suitability and review depth remain fully binding.
+
+## 5. Execution priorities
+
+Protect work in the following order, allowing for actual critical-path dependencies:
+
+1. Product correctness and completion.
+2. Mandatory release qualification and outstanding parity obligations.
+3. Campaign preparation necessary to satisfy accepted obligations.
+4. Certification and publication tooling.
+5. Documentation required for release.
+
+Continue to maintain the scope freeze.
+
+Defer discretionary investigation, speculative improvements, additional historical exploration and infrastructure enhancements that are unnecessary for the accepted release obligations.
+
+Where possible:
+
+- Reuse existing scripts, evidence and established infrastructure.
+- Run deterministic jobs without continuous agent supervision.
+- Provide delegated sessions with precise briefs and relevant file references.
+- Avoid repeated reconstruction of unrelated project context.
+- Keep correction confirmations focused on the findings, affected surfaces and regression risks wherever the existing review requirements permit.
+- Avoid duplicating analyses that have already been independently established.
+
+## 6. Monitoring
+
+Please include a brief resource assessment in the morning and evening checkpoints covering:
+
+- Current remaining weekly Codex allowance, where available.
+- Consumption against the agreed budget.
+- Active sessions and planned launches.
+- Any material risk to the release schedule arising from resource constraints.
+
+I will provide allowance readings where these are unavailable to you.
+
+Use the existing coordination records. No new monitoring infrastructure, dashboards or dedicated tooling are requested.
+
+The existing Claude conservation instructions remain in effect. Do not compensate for reduced Codex capacity by transferring substantial execution work back to Claude.
+
+## 7. Schedule and governance
+
+I explicitly accept that these resource constraints may move the optimistic freeze and publication dates.
+
+Please optimise for completing v0.3.0 with sufficient remaining capacity to deal with unexpected findings, corrections and certification issues.
+
+**All existing substantive qualification requirements, governance processes, review obligations, acceptance authorities, agent responsibilities, data restrictions and timing authorizations remain unchanged.**
+
+Resource constraints do not authorize any waiver, reduced evidence standard, omitted comparison, premature closure or modification of an accepted protocol.
+
+If a mandatory obligation cannot be completed within the available capacity, bring me the resulting scheduling consequence and your recommendation.
+
+Please record this instruction and apply it through the existing coordination process. A short acknowledgement and the revised immediate execution allocation are sufficient.
+
+The temporary budget and concurrency restriction expire at the January 6 reset unless renewed.

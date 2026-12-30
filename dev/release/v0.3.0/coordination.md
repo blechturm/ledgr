@@ -299,6 +299,38 @@ exists. The lead announces each new baseline and any invalidation here.
     framework: say so when capacity becomes a concern or when lower-tier work
     is generating disproportionate correction rounds.
 
+13. **Temporary Codex budget and concurrency limit, until the reset on
+    January 6, 02:48** (maintainer, 2026-12-30 evening; verbatim in
+    `maintainer_decisions_2026-12-30.md`, "Twenty-second message").
+    - **At most three Codex sessions active at once across the whole
+      release**: delegated sessions of the release lead and of WS3/WS9, and
+      the persistent specialists M1, WS12 and ledgr-bench while they are
+      working. Parked sessions, unattended deterministic scripts (a
+      calibration, a suite run) and hosted CI do not count while they use no
+      inference. A ceiling, not a target.
+    - **Slots.** The release lead allocates them. Standing allocation: one
+      for the release lead, one for WS3/WS9, one floating, assigned by the
+      release lead in a message or a numbered update. Nobody starts a session
+      beyond its standing slot without that assignment. M1, WS12 and
+      ledgr-bench say in a handoff when they start and stop working.
+    - **Budget in percentage points of the weekly allowance**: remainder of
+      December 30: 2; December 31: 11; January 1: 11; January 2: 9;
+      January 3: 8; January 4: 7; January 5: 7; reserve 6, usable only with
+      the maintainer's approval. Unused points carry forward; the release
+      lead may move points between days. The reported allowance governs, not
+      token counts; the maintainer supplies readings.
+    - **Order of protection**: product correctness and completion; mandatory
+      qualification and parity obligations; campaign preparation the accepted
+      obligations need; certification and publication tooling; release
+      documentation. Discretionary investigation waits.
+    - **Not changed**: every qualification requirement, review obligation,
+      reviewer independence and depth, acceptance authority, data
+      restriction. Capacity is no reason to waive, shorten or close early.
+      An obligation that does not fit goes to the maintainer with its
+      schedule consequence. Work is not moved back to Claude to compensate.
+    - Morning and evening checkpoints carry four lines: allowance remaining,
+      use against budget, sessions active and planned, schedule risk.
+
 ## Integration line
 
 The integration line is a dedicated branch, `integration/v0.3.0`, started

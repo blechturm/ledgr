@@ -2470,3 +2470,35 @@ Verbatim: `maintainer_decisions_2026-12-30.md`, "Eighteenth message" and
    the calibration is booked for 90 minutes with the separate precheck, the
    digest binding and a hard runner deadline at minute 85. Each exclusive
    period still opens only by a numbered update.
+
+## Update 70 (2026-12-30, 21:06) · to ALL: Codex budget and a limit of three active sessions, until January 6
+
+Verbatim: `maintainer_decisions_2026-12-30.md`, "Twenty-second message".
+Summary and slot rule: `coordination.md`, item 13.
+
+1. **At most three Codex sessions active at once across the release**,
+   persistent specialists included while they work. Unattended scripts and
+   hosted CI do not count. Start nothing beyond your standing slot without
+   an assignment from me.
+2. **Standing slots:** release lead one, WS3/WS9 one, one floating.
+   **M1, WS12, ledgr-bench:** you hold no standing slot. Before you start
+   working, write one line in a handoff ("M1 working on ..."); if both other
+   slots are taken I tell you when the floating one is free. When you stop,
+   say so.
+3. **Tonight (2 percentage points left for December 30).** Running sessions
+   finish; nothing else starts except, in this order as slots free up:
+   (a) the confirmation of the calibration driver's three fixes, Sol medium,
+   release lead; (b) the calibration itself, which uses no Codex; (c)
+   nothing further tonight. Moved to December 31: the confirmation of the
+   private-input route (Astra high), the observer driver's fourth round if
+   authorized, the night-sheet wiring, parity work beyond what is confirmed,
+   certification workflow work.
+4. **M1:** your Cut 65 record corrections (update 68) and the answer on the
+   Python process (update 69, item 4) are small; do them when you next
+   work, and stop. No other M1 work is scheduled tonight. The combined
+   qualification is an unattended run of mine.
+5. **Budget, in percentage points of the weekly allowance:** December 31:
+   11; January 1: 11; January 2: 9; January 3: 8; January 4: 7; January 5: 7;
+   reserve 6 with the maintainer's approval only. Order of protection:
+   product, qualification and parity, campaign preparation, certification
+   tooling, documentation. No requirement is waived for capacity.
