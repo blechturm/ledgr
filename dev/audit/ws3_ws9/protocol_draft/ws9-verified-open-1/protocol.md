@@ -12,11 +12,9 @@ fresh-process pairs per cell, six cells, 144 slots per window. Both tiny
 fixtures, Sharadar at default/one/four threads and 800,000 ordinary facts
 retain Cut 57's inputs, workload, clock, args and pair count.
 
-`workloads.R` is byte-identical to
-`dev/bench/timing/protocols/cut57-snapshot/workloads.R`; nothing differs.
-This includes unused warm-cycle and growth branches. Preserving the file
-does not certify its compatibility with the eventual candidate: the night
-preparation report records the read-only compatibility findings.
+`workloads.R` retains Cut 57's timed region and unused warm-cycle and growth
+branches. The common-content registry validation and digest in the work label
+are untimed additions after the first independent check; qualification is still required.
 
 ## Arms and labels, in order
 
@@ -39,6 +37,10 @@ as Cut 57. Explicit one/four-thread slots set only their selected connection;
 default slots do not set threads. The opener return trace records actual
 threads; the close trace records Windows `ps::ps_memory_info()` peak_wset
 before disconnect. Both traces and their overhead remain in both arms.
+The cold clock includes the open, the thread query and the peak sample under
+the two traced functions on both arms. This preserves like-for-like comparison
+with the Cut 57 record and its 5 ms and 10 ms limits, and is an explicit exception
+to the campaign rule against timing instrumented runs.
 
 ## Retained rules
 
@@ -73,9 +75,19 @@ replacement dense cold-open measurement.
 ## Inputs and companion
 
 Use the same private local `CUT33_INPUTS` registry as Cut 57, with columns
-`schema,fixture,path,id,root,source,universe`. Each arm has separately sealed,
+`schema,fixture,path,id,root,source,universe,content_digest`. Each arm has separately sealed,
 rebuilt stores from the same declared inputs, an expected root and a shared
 source digest/name. No store path or vendor record enters args or work.
+Before EVERY calibration and comparison window, in a separate process, run
+`Rscript --vanilla dev/audit/ws3_ws9/night/measure/verified-open-preflight.R <registry.csv>`.
+It checks sealed headers against registered roots, recomputes every digest and
+requires both schemas' digest for each fixture to agree. Failure blocks the window;
+freeze those stores and the registry through both windows. The slot checks registry
+parity before timing and its own root after timing, and returns
+`fixture:source:content_digest` outside the clock. There is no slot-time digest scan.
+The exact common-content v1 rule and exclusions are in
+`dev/audit/ws3_ws9/night/measure/verified-open-content-rule.md`; this is content
+parity of the listed fields, not equivalence of format-specific provenance.
 `CUT33_OBSERVATIONS` is a new empty sidecar directory per window, containing
 one slot CSV with effective threads and OS peak bytes. Verify input mapping
 and economics separately before comparison. Benchmark stores are not sinks.

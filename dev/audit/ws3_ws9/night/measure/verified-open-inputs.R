@@ -13,10 +13,13 @@ stopifnot(length(build) == 1L, grepl("^[0-9a-f]{40}$", build))
 out <- a[[2L]]
 stopifnot(dir.create(out, recursive = TRUE))
 schema <- get("ledgr_experiment_store_schema_version", asNamespace("ledgr"))
+here <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[1L]))
+content <- new.env(); sys.source(file.path(here, "../../protocol_draft/ws9-verified-open-1/workloads.R"), content)
 describe <- function(id, path, source) {
   snapshot <- ledgr_snapshot_open(path, id, verify = TRUE)
   info <- ledgr_snapshot_info(snapshot)
   ledgr_snapshot_close(snapshot)
+  common <- content$verified_open_content(path, id, info$snapshot_hash)
   con <- DBI::dbConnect(duckdb::duckdb(), path, read_only = TRUE)
   on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
   count <- function(table) DBI::dbGetQuery(con, paste("SELECT count(*) n FROM", table))$n[[1L]]
@@ -24,7 +27,7 @@ describe <- function(id, path, source) {
     id = id, root = info$snapshot_hash, source = source, universe = "", build = build,
     bars = info$bar_count, instruments = info$instrument_count,
     sessions = count("snapshot_sessions"), lifetime = count("snapshot_lifetime"),
-    fact_families = count("snapshot_fact_families"))
+    fact_families = count("snapshot_fact_families"), content_digest = common)
 }
 tiny <- function(facts) {
   id <- if (facts) "tiny_facts" else "tiny_bars"

@@ -1,3 +1,60 @@
+# Common-content v1 is specified in protocol.md. Never called inside a slot clock.
+verified_open_content <- function(path, id, root = NULL) {
+  con <- DBI::dbConnect(duckdb::duckdb(shared_home = FALSE), path, read_only = TRUE)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
+  header <- DBI::dbGetQuery(con, "SELECT status, snapshot_hash FROM snapshots WHERE snapshot_id = ?", params = list(id))
+  stopifnot(nrow(header) == 1L, header$status == "SEALED")
+  if (!is.null(root)) stopifnot(identical(header$snapshot_hash, root))
+  fields <- c(
+    bars = "instrument_id,ts_utc,open,high,low,close,volume",
+    instruments = "instrument_id,symbol,currency,asset_class,multiplier,tick_size",
+    fact_families = "family,scope_id",
+    lifetime = "fact_id,instrument_id,effective_from,effective_to,knowledge_time,assertion,terminal_event",
+    membership = "fact_id,instrument_id,universe_id,set_id,effective_from,effective_to,knowledge_time,member",
+    membership_sets = "universe_id,set_id,effective_from,knowledge_time,complete",
+    trading_status = "fact_id,instrument_id,effective_from,effective_to,knowledge_time,status,source,precedence,revision_id,supersedes_fact_id",
+    sessions = "venue_id,session_date,effective_from,effective_to,knowledge_time,status,session_open,session_close",
+    observation_quarantine = "quarantine_id,supplied_instrument_id,supplied_ts_utc,reason",
+    equity_corporate_actions = paste0("fact_id,subtype,parent_instrument_id,entitlement_time,effective_time,knowledge_time,payment_time,complete,refusal_reason,provenance_tier,upstream_build_id,bar_vintage_id,",
+      "gross_cash_per_parent_unit,gross_cash_validated,recipient_instrument_id,recipient_identity_validated,recipient_quantity_per_parent_unit,recipient_quantity_validated"))
+  sections <- vapply(sort(names(fields), method = "radix"), function(name) {
+    table <- paste0("snapshot_", name)
+    columns <- sort(strsplit(fields[[name]], ",", fixed = TRUE)[[1L]], method = "radix")
+    info <- DBI::dbGetQuery(con, paste("DESCRIBE", table))
+    types <- info$column_type[match(columns, info$column_name)]
+    stopifnot(!anyNA(types))
+    encoded <- vapply(seq_along(columns), function(i) {
+      q <- as.character(DBI::dbQuoteIdentifier(con, columns[i]))
+      value <- if (types[i] == "TIMESTAMP") paste0("CAST(epoch_us(", q, ") AS VARCHAR)") else
+        if (types[i] == "DOUBLE") paste0("printf('%.17g', CASE WHEN ", q, " = 0 THEN 0 ELSE ", q, " END)") else paste0("CAST(", q, " AS VARCHAR)")
+      h <- paste0("hex(encode(", value, "))")
+      paste0("CASE WHEN ", q, " IS NULL THEN 'N;' ELSE concat('V', length(", h, "), ':', ", h, ", ';') END")
+    }, "")
+    sql <- paste0("SELECT count(*) n, sha256(coalesce(string_agg(h, '' ORDER BY h), '')) h FROM (SELECT sha256(concat(",
+      paste(encoded, collapse = ","), ")) h FROM ", table, " WHERE snapshot_id = ?) t")
+    row <- DBI::dbGetQuery(con, sql, params = list(id))
+    paste(name, paste(paste(columns, types, sep = ":"), collapse = ","), sprintf("%.0f", row$n), row$h, sep = "|")
+  }, "")
+  digest::digest(paste0("ledgr-common-content-v1\n", paste(sections, collapse = "\n"), "\n"), algo = "sha256", serialize = FALSE)
+}
+
+verified_open_check_inputs <- function(inputs, recompute = FALSE) {
+  stopifnot(all(c("schema", "fixture", "path", "id", "root", "content_digest") %in% names(inputs)),
+    nrow(inputs) > 0L, !anyDuplicated(inputs[c("schema", "fixture")]),
+    all(inputs$schema %in% c(134L, 137L)),
+    all(grepl("^[0-9a-f]{64}$", inputs$content_digest)))
+  for (fixture in unique(inputs$fixture)) {
+    rows <- inputs[inputs$fixture == fixture, ]
+    if (!setequal(rows$schema, c(134L, 137L)) || length(unique(rows$content_digest)) != 1L)
+      stop("Verified-open common content differs across arms: ", fixture)
+  }
+  if (recompute) for (i in seq_len(nrow(inputs))) {
+    actual <- verified_open_content(inputs$path[i], inputs$id[i], inputs$root[i])
+    if (!identical(actual, inputs$content_digest[i])) stop("Verified-open content digest is stale: ", inputs$fixture[i])
+  }
+  invisible(TRUE)
+}
+
 cut33_momentum <- function(ctx, params) {
   score <- ledgr::ledgr_signal_return(ctx, 252L)
   selected <- ledgr::ledgr_select_top(score, n = params$n, within = ctx$buyable)
@@ -12,6 +69,7 @@ cut33_snapshot <- function(args, work_dir) {
   ns <- asNamespace("ledgr")
   schema <- get("ledgr_experiment_store_schema_version", envir = ns)
   inputs <- utils::read.csv(Sys.getenv("CUT33_INPUTS"), stringsAsFactors = FALSE)
+  verified_open_check_inputs(inputs)
   input <- inputs[inputs$schema == schema & inputs$fixture == args$fixture, , drop = FALSE]
   if (nrow(input) != 1L || !file.exists(input$path) ||
       !grepl("^[a-zA-Z0-9_-]+$", input$source)) stop("Cut 33 input not registered")
@@ -105,5 +163,5 @@ cut33_snapshot <- function(args, work_dir) {
                               threads = obs$threads, peak_bytes = obs$peak,
                               planner_s = obs$planner, end_spill_bytes = obs$spill),
                    out, row.names = FALSE)
-  list(seconds = seconds, work = paste(args$fixture, input$source, sep = ":"))
+  list(seconds = seconds, work = paste(args$fixture, input$source, input$content_digest, sep = ":"))
 }

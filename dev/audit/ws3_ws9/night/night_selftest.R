@@ -80,8 +80,11 @@ extra <- tryCatch({
     invisible(parse(file = p))
   base <- "dev/bench/timing/protocols/cut57-snapshot"
   draft <- "dev/audit/ws3_ws9/protocol_draft/ws9-verified-open-1"
-  stopifnot(identical(unname(tools::md5sum(file.path(base, "workloads.R"))),
-    unname(tools::md5sum(file.path(draft, "workloads.R")))))
+  traced_open <- function(dir) {
+    lines <- readLines(file.path(dir, "workloads.R"))
+    lines[grep("^  options[(]ledgr.debug", lines):grep("^  seconds <- c[(]cold = cold[)]", lines)]
+  }
+  stopifnot(identical(traced_open(base), traced_open(draft)))
   m <- read.csv(file.path(base, "matrix.csv"))
   d <- read.csv(file.path(draft, "matrix.csv"))
   stopifnot(identical(d, m[m$cell %in% d$cell, , drop = FALSE] |> `rownames<-`(NULL)),
