@@ -597,3 +597,121 @@ The guiding principle remains that ledgr is the product. Release
 engineering should be conventional, comprehensible, reliable and economical
 to maintain. We have now established the intended architecture. Please keep
 the remaining design work bounded and move towards execution.
+
+---
+
+# Sixth message: the parallel execution plan accepted (2026-12-30, about 11:10)
+
+Answer to `ws13_execution_plan.md` (plan `e32d470d4`) and to the question
+"May sessions B1, B2 and C start scaffolding on scratch branches once the
+third review returns no design defect, and may the new certification
+workflow run on `cert/scratch-*` and `evidence/scratch-*` branches in the
+production repository?" Verbatim.
+
+---
+
+I accept the parallel execution plan and the resource-based scheduling
+approach.
+
+Please retain tooling readiness around January 6–7 as the working
+objective, with January 4 as the earliest credible outcome and January
+11–12 as the publication objective.
+
+I approve the following decisions.
+
+## 1. Bounded scaffolding before registration
+
+Following a satisfactory focused third review with no unresolved design
+defects, I authorize B1, B2 and C to begin bounded scaffolding on dedicated
+scratch branches while the combined cut proposal undergoes review and
+registration.
+
+This is an explicit, limited sequencing exception for WS13.
+
+Permitted preparation includes:
+
+- Shared interface definitions.
+- Workflow skeletons and reusable job scaffolding.
+- Synthetic fixtures and development harnesses.
+- Provisional evidence and certificate structures.
+- Non-mutating publication verification scaffolding.
+
+Freeze the short interface contract before starting the sessions, as
+proposed.
+
+Preserve the independent cut review's authority to require changes or
+reject the approach. Prepare the required detecting witnesses before
+implementing the behaviour they govern.
+
+No integration into the product or release branches, operative cutover,
+production configuration change or publication is authorized before the
+applicable registration and authorization requirements are satisfied.
+
+## 2. Hosted scratch certification runs
+
+I authorize hosted development runs in the existing ledgr repository using
+the dedicated "cert/scratch-*" and "evidence/scratch-*" branch namespaces.
+
+Preserve the accepted trigger architecture. Certification branches trigger
+certification runs, while evidence branches supply their corresponding
+evidence. Avoid duplicate ordinary CI runs.
+
+Apply the following boundaries:
+
+- Synthetic, screened fixtures and authorized repository content only.
+- Development results remain explicitly distinguishable from binding
+  release evidence.
+- Scratch certification results must be ineligible for actual publication.
+- No publication dispatch, protected-environment approval, deployment,
+  release creation, release tag creation or production ref mutation.
+- No production settings, ruleset, credential or permission changes.
+- No access to publication credentials or publication write permissions
+  through scratch jobs.
+- Preserve the existing restrictions on private data, licensed inputs and
+  sensitive local information.
+
+Use the hosted runs to settle the outstanding GitHub implementation
+assumptions as early as practical.
+
+## 3. Combined cut for Parts B and C
+
+Approve one coordinated cut containing the three workstreams B1, B2 and C.
+
+Retain distinct technical ownership, bounded file ownership, relevant
+independent implementation reviews, detecting witnesses and qualification
+obligations.
+
+Use one coherent proposal, registration and integrated close process
+wherever the existing governance permits.
+
+Part A continues separately through its already authorized process.
+
+## 4. Parallel execution capacity
+
+Prefer the four-session arrangement, subject to available Codex capacity
+and the existing model-consumption instructions.
+
+Avoid unnecessary idle polling and repeated context reconstruction. Retain
+the delegated-work startup verification rule.
+
+If capacity becomes restrictive, consolidate B2 and C as proposed and
+report the resulting schedule impact. Do not silently displace
+higher-priority product work or required independent reviews.
+
+## 5. Remaining conditions
+
+The disposable repository and its bounded rehearsal plan remain subject to
+separate authorization.
+
+The existing publication approval boundary, exact-artifact requirements,
+qualification gates, independent review requirements, agent
+responsibilities and v0.3.0 scope freeze remain unchanged, except for the
+explicit scaffolding sequencing exception above.
+
+Respect the exclusive gate session and machine reservations.
+
+Continue recording estimated versus actual execution durations using
+existing records. In particular, distinguish productive execution time,
+hosted waiting time, review turnaround and maintainer handoffs.
+
+Please proceed accordingly.
