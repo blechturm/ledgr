@@ -261,3 +261,30 @@ unchanged. Decision 4 concerning WS13 remains open.
 - The future investigation is parked in `inst/design/horizon.md` on
   `integration/v0.3.0`.
 - The startup rule is in `coordination.md` and update 60.
+
+---
+
+# Third message: M1's polling cadence (2026-12-30, about 10:02)
+
+Verbatim.
+
+---
+
+M1 has already responded to update 59. Please read its latest handoff at
+`8516c031` on `plan/m1-v0.3.0`, particularly the Cut 65 implementation
+report, the fifth test disposition and the requested publication
+sequencing.
+
+I am authorizing M1 to poll your planning branch approximately every 20
+minutes during bounded waiting periods of up to eight hours for the
+remainder of its active v0.3.0 responsibilities.
+
+Please continue issuing numbered updates and checking M1's published
+handoffs at your checkpoints.
+
+This changes communication cadence only. Governance, technical ownership,
+qualification requirements, integration authority and maintainer decision
+rights remain unchanged.
+
+Flag any occasion where M1 genuinely requires my intervention or manual
+reactivation.

@@ -215,6 +215,23 @@ exists. The lead announces each new baseline and any invalidation here.
    RFC pipeline, contracts index): propose hunks on your branch. The lead
    serializes them onto one planning base.
 
+6. **Startup check for delegated work** (maintainer, 2026-12-30). Before
+   you record unattended delegated work as running, confirm that the
+   process has begun executing and is making progress: its session header
+   and first output lines, or a first file written. A launch command that
+   returned is not evidence. Look once after launch and once more at the
+   first point where output is due. No monitoring tooling. Reason: on
+   2026-12-30 two delegated Codex jobs were found never to have started,
+   eight and two hours after launch, because the CLI waited on an open
+   input stream.
+7. **M1 polls the plan branch** (maintainer, 2026-12-30): about every 20
+   minutes during bounded waiting periods of up to eight hours, for the
+   rest of its v0.3.0 responsibilities. This changes cadence only. The
+   release lead keeps issuing numbered updates, reads M1's handoffs at
+   each checkpoint, and flags to the maintainer any occasion where M1
+   needs his intervention or a manual reactivation (for example after a
+   waiting period has run out).
+
 ## Integration line
 
 The integration line is a dedicated branch, `integration/v0.3.0`, started
