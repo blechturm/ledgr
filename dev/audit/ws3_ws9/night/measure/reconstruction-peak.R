@@ -12,14 +12,12 @@
 # verified snapshot/run opening. Neither clock includes the answer-sidecar read.
 # Run this companion separately from read-counts.R; never trace a peak worker.
 # Two sizes use the same generator, strategy and package default chunk setting.
-# Peak subtraction is deliberately absent: a lifetime high water mark cannot
-# distinguish retained output from transient native or R workspace allocation.
 source("dev/audit/ws3_ws9/night/measure/reads.R")
 p28_reconstruction_check <- function(x) {
   p28_peak_check(x$peak)
   stopifnot(x$workflow %in% c("reconstruct", "cold"),
     identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"), nzchar(x$input_digest),
-    is.finite(x$seconds), x$seconds >= 0, all(is.finite(x$peak)), all(x$peak > 0),
+    is.finite(x$seconds), x$seconds >= 0,
     is.finite(x$output_bytes), x$output_bytes > 0, x$output_rows > 0)
   p28_equal(x$answer, x$expected, "reconstruction or cold durable answer")
   p28_equal(x$output_rows, x$expected_rows, "ordered output completeness")
@@ -29,13 +27,9 @@ p28_reconstruction_check <- function(x) {
     p28_equal(raw$cash, raw$equity_curve[c("ts_utc", "cash")], "complete reconstructed cash axis")
     p28_equal(raw$pnl, raw$equity_curve[c("ts_utc", "realized_pnl", "unrealized_pnl")], "complete reconstructed pnl axis")
     p28_equal(raw$positions, x$expected$positions, "terminal positions from public trace")
-    # Different summation order: bound rounding by 64 eps times total fill notional.
-    stopifnot(is.data.frame(x$pnl_reference), identical(names(x$pnl_reference), c("realized_pnl", "unrealized_pnl")),
-      nrow(x$pnl_reference) == nrow(raw$pnl), all(is.finite(as.matrix(x$pnl_reference))),
-      length(x$pnl_roundoff) == 1L, is.finite(x$pnl_roundoff), x$pnl_roundoff >= 0,
-      length(raw$pnl$realized_pnl) == nrow(x$pnl_reference),
-      all(abs(raw$pnl$realized_pnl - x$pnl_reference$realized_pnl) <= x$pnl_roundoff),
-      all(abs(raw$pnl$unrealized_pnl - x$pnl_reference$unrealized_pnl) <= x$pnl_roundoff))
+    expected <- p28_pnl_reference(x$reference_fills, x$expected$equity)
+    p28_equal(raw$pnl$realized_pnl, expected$realized_pnl, "exact realized P&L")
+    p28_equal(raw$pnl$unrealized_pnl, expected$unrealized_pnl, "exact marked P&L")
   }
 }
 p28_reconstructed_equity <- function(x) {
@@ -65,16 +59,17 @@ p28_reconstruction <- function(m, workflow, scratch) {
     observed <- p28_clock(function() ledgr_state_reconstruct(m$run_id, con))
     peak <- p28_peak() # in the live worker, before any oracle/result materialisation
     raw <- observed$value
+    m <- modifyList(m, readRDS(m$answers)); m$answers <- NULL
     eq <- p28_expected(m, "equity")
     answer <- list(equity = p28_reconstructed_equity(raw$equity_curve), positions = raw$positions)
     expected <- list(equity = p28_reconstructed_equity(eq), positions = p28_terminal_positions(
       p28_expected(m, "diagnostics"), m$universe, tail(eq$ts_utc, 1L)))
     rows <- nrow(raw$equity_curve)
     expected_rows <- nrow(expected$equity)
-    refs <- readRDS(m$answers)
+    refs <- m
     if (any(refs$tables$ledger$event_type != "FILL")) stop("Non-fill ledger needs a qualified independent P&L reference")
-    pnl_reference <- p28_pnl_reference(refs$tables$fills, eq, refs$reference$info$config$opening)
-    pnl_roundoff <- 64 * .Machine$double.eps * max(1, sum(abs(refs$tables$fills$qty * refs$tables$fills$price)))
+    if (length(refs$reference$info$config$opening$positions)) stop("Exact P&L reference requires a flat opening")
+    reference_fills <- refs$tables$ledger
     # Also compare the durable reader after reconstruction, on its own store.
     DBI::dbDisconnect(con, shutdown = TRUE)
     con <- NULL
@@ -94,22 +89,35 @@ p28_reconstruction <- function(m, workflow, scratch) {
   list(workflow = workflow, build = m$build, input_digest = m$input_digest,
     seconds = observed$seconds, peak = peak, raw_answer = raw, answer = answer, expected = expected,
     output_rows = rows, expected_rows = expected_rows, output_bytes = as.numeric(object.size(raw)),
-    pnl_reference = if (workflow == "reconstruct") pnl_reference else NULL,
-    pnl_roundoff = if (workflow == "reconstruct") pnl_roundoff else NULL,
+    reference_fills = if (workflow == "reconstruct") reference_fills else NULL,
     store_bytes = file.size(path), workspace = "OUTSTANDING: no public workspace/native phase observer")
 }
-p28_pnl_reference <- function(fills, equity, opening) {
-  # Independent arithmetic over public fills and marked position values; no replay call.
-  if (length(opening$positions) || any(fills$fee != 0)) stop("Independent P&L input requires flat opening and zero fees")
-  n <- nrow(equity); out <- data.frame(realized_pnl = numeric(n), unrealized_pnl = numeric(n))
-  if (!nrow(fills)) return(out)
-  stopifnot(all(fills$side %in% c("BUY", "SELL")))
-  realized <- cumsum(fills$realized_pnl)
-  basis <- cumsum(ifelse(fills$side == "BUY", fills$qty * fills$price, -fills$qty * fills$price + fills$realized_pnl))
-  i <- findInterval(as.double(equity$ts_utc), as.double(fills$ts_utc))
-  out$realized_pnl <- c(0, realized)[i + 1L]
-  out$unrealized_pnl <- equity$positions_value - c(0, basis)[i + 1L]
-  out
+p28_fill_reference <- function(e, opening = list(positions = numeric(), cost_basis = numeric())) {
+  # Independent complete-lot arithmetic; ordered scalar scan preserves binary operation order.
+  stopifnot(all(e$fee == 0), all(e$side %in% c("BUY", "SELL")), !anyDuplicated(opening$carried$lots$instrument_id))
+  ids <- union(names(opening$positions), unique(e$instrument_id)); q <- p <- cost <- numeric(length(ids)); total <- r <- comp <- 0
+  if (length(opening$positions)) { k <- match(names(opening$positions), ids); q[k] <- opening$positions; p[k] <- opening$cost_basis; cost[k] <- q[k] * p[k]; for (v in cost) total <- total + v }
+  delta <- basis <- realized <- numeric(nrow(e))
+  for (j in seq_len(nrow(e))) {
+    k <- match(e$instrument_id[j], ids); old <- cost[k]
+    if (e$side[j] == "BUY") {
+      if (q[k] != 0) stop("Reference requires one complete lot per instrument")
+      q[k] <- e$qty[j]; p[k] <- e$price[j]; cost[k] <- q[k] * p[k]
+    } else {
+      if (q[k] <= 0 || q[k] < e$qty[j]) stop("Reference requires a covered long close")
+      delta[j] <- 0 + ((e$price[j] - p[k]) * 1) * e$qty[j]; q[k] <- q[k] - e$qty[j]
+      cost[k] <- old + (0 + -1 * (e$qty[j] * p[k])); if (q[k] == 0) cost[k] <- 0
+    }
+    total <- total - old + cost[k]; y <- delta[j] - comp; t <- r + y; comp <- (t - r) - y; r <- t
+    basis[j] <- total; realized[j] <- r
+  }
+  e$realized_pnl <- delta
+  list(fills = e, basis = basis, realized = realized)
+}
+p28_pnl_reference <- function(e, equity) {
+  a <- p28_fill_reference(e); ts <- if (inherits(e$ts_utc, "POSIXct")) as.double(e$ts_utc) else e$ts_utc
+  i <- findInterval(equity$ts_utc, ts)
+  data.frame(realized_pnl = c(0, a$realized)[i + 1L], unrealized_pnl = equity$positions_value - c(0, a$basis)[i + 1L])
 }
 p28_reconstruction_main <- function(a) {
   stopifnot(length(a) == 6L); p28_start(a[[2L]], a[[5L]])
@@ -123,9 +131,10 @@ p28_reconstruction_main <- function(a) {
   }
   stopifnot(a[[1L]] == "run", a[[4L]] %in% c("reconstruct", "cold"), !file.exists(a[[6L]]))
   x <- p28_reconstruction(readRDS(a[[3L]]), a[[4L]], a[[5L]])
-  p28_reconstruction_check(x); saveRDS(x, a[[6L]])
-  write.csv(data.frame(workflow = x$workflow, seconds = x$seconds,
+  p28_reconstruction_check(x)
+  p28_csv(data.frame(workflow = x$workflow, seconds = x$seconds,
     peak_wset = x$peak[[1L]], peak_pagefile = x$peak[[2L]], output_rows = x$output_rows,
-    output_bytes = x$output_bytes, store_bytes = x$store_bytes), paste0(a[[6L]], ".csv"), row.names = FALSE)
+    output_bytes = x$output_bytes, store_bytes = x$store_bytes), paste0(a[[6L]], ".csv"))
+  saveRDS(x, a[[6L]])
 }
 if (sys.nframe() == 0L) p28_reconstruction_main(commandArgs(TRUE))

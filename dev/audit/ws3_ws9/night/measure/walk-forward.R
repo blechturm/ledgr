@@ -3,7 +3,7 @@
 # Private inputs supply the qualified experiment via an RDS reusable-function
 # factory: input$experiment(snapshot). Its packages must already be installed.
 # check LIB OUTPUT UNUSED SCRATCH REPORT keeps one damaged output per check.
-source("dev/audit/ws3_ws9/night/measure/reads.R")
+source("dev/audit/ws3_ws9/night/measure/reconstruction-peak.R")
 p28_wf_input <- function(input, n) {
   if (input != "synthetic") return(readRDS(input))
   x <- c(10:13, rep(14, 4), 15, 14.75, 16, 17)
@@ -67,12 +67,12 @@ p28_wf_economics <- function(bt) {
   list(run_id = bt$run_id, seed = bt$config$engine$seed, metrics = ledgr_compute_metrics(bt),
     fills = ledgr_results(bt, "fills"), trades = ledgr_results(bt, "trades"), equity = ledgr_results(bt, "equity"), ledger = ledgr_results(bt, "ledger"))
 }
-p28_trade_columns <- c("ts_utc", "instrument_id", "side", "qty", "price", "fee")
+p28_trade_columns <- c("ts_utc", "instrument_id", "side", "qty", "price", "fee", "realized_pnl")
 p28_trade_frame <- function(x) as.data.frame(lapply(x[p28_trade_columns], identity), row.names = NULL)
 p28_trade_reference <- function(bt) {
   # Primitive durable ledger, independently of the fill/trade reconstruction reader.
   d <- ledgr_results(bt, "diagnostics"); stopifnot(all(d$position_after[is.finite(d$position_after)] >= 0))
-  e <- as.data.frame(ledgr_results(bt, "ledger")); e <- e[e$event_type == "FILL", p28_trade_columns]
+  e <- as.data.frame(ledgr_results(bt, "ledger")); e <- p28_fill_reference(e[e$event_type == "FILL", ], bt$config$opening)$fills
   p28_trade_frame(e)
 }
 p28_wf_run <- function(input, n, scratch) {
@@ -153,7 +153,7 @@ p28_wf_main <- function(a) {
   stopifnot(a[[1L]] == "run", !file.exists(a[[6L]]))
   x <- p28_wf_run(a[[3L]], as.integer(a[[4L]]), a[[5L]])
   p28_wf_check(x)
-  write.csv(data.frame(clock = names(x$seconds), seconds = unname(x$seconds)), paste0(a[[6L]], ".csv"), row.names = FALSE)
+  p28_csv(data.frame(clock = names(x$seconds), seconds = unname(x$seconds)), paste0(a[[6L]], ".csv"))
   # Independent full public answers for later untimed session-reader counts.
   s <- ledgr_snapshot_open(file.path(a[[5L]], "study.duckdb"), "study", verify = TRUE)
   on.exit(ledgr_snapshot_close(s), add = TRUE)
@@ -174,6 +174,7 @@ p28_wf_main <- function(a) {
   m$answers <- paste0(a[[6L]], ".answers.rds"); saveRDS(m[keys], m$answers)
   m[keys] <- NULL; p28_manifest_check(m); saveRDS(m, paste0(a[[6L]], ".input.rds"))
   m$experiment <- count_experiment; saveRDS(m, paste0(a[[6L]], ".counts.rds"))
+  stopifnot(identical(names(readRDS(m$answers)), keys), is.function(readRDS(paste0(a[[6L]], ".counts.rds"))$experiment)); p28_manifest_check(readRDS(paste0(a[[6L]], ".input.rds")))
   saveRDS(x, a[[6L]]) # Only after all output and manifest checks succeed.
 }
 if (sys.nframe() == 0L) p28_wf_main(commandArgs(TRUE))

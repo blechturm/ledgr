@@ -43,7 +43,7 @@ p28_count_untrace <- function() {
 }
 p28_count_check <- function(x) {
   if (x$surface %in% c("promotion", "promotion_id") && any(grepl(
-    "SELECT r.run_id, r.status, r.config_binding", x$statements$statement, fixed = TRUE)))
+    "selectr.run_id,r.status,r.config_binding", tolower(gsub("[[:space:]]+", "", x$statements$statement)), fixed = TRUE)))
     stop("Opener header found in promotion-reader trace")
   stopifnot(identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"),
     nzchar(x$input_digest),
@@ -57,7 +57,7 @@ p28_count_check <- function(x) {
     levels = c("dbGetQuery", "dbSendQuery", "dbFetch", "dbExecute", "dbSendStatement"))), "statement totals")
 }
 p28_counts <- function(m, surface, scratch) {
-  h <- p28_copy(m, scratch)
+  h <- p28_copy(m, scratch, timed = FALSE)
   on.exit(ledgr_snapshot_close(h$snapshot), add = TRUE); on.exit(close(h$bt), add = TRUE)
   if (surface == "promotion") { b <- ledgr_run_open(h$snapshot, m$promotion_run_id); on.exit(close(b), add = TRUE) }
   if (surface == "promotion_id") ex <- m$experiment(h$snapshot)
@@ -109,9 +109,10 @@ p28_counts_main <- function(a) {
   }
   stopifnot(a[[1L]] == "run", !file.exists(a[[6L]]))
   x <- p28_counts(readRDS(a[[3L]]), a[[4L]], a[[5L]])
-  p28_count_check(x); saveRDS(x, a[[6L]])
-  write.csv(x$statements, paste0(a[[6L]], ".csv"), row.names = FALSE)
-  write.csv(data.frame(operation = names(x$counts), calls = as.integer(x$counts), used_rows = x$used_rows,
-    proofs = x$proofs, decoded_rows = x$decoded_rows), paste0(a[[6L]], ".totals.csv"), row.names = FALSE)
+  p28_count_check(x)
+  p28_csv(x$statements, paste0(a[[6L]], ".csv"))
+  p28_csv(data.frame(operation = names(x$counts), calls = as.integer(x$counts), used_rows = x$used_rows,
+    proofs = x$proofs, decoded_rows = x$decoded_rows), paste0(a[[6L]], ".totals.csv"))
+  saveRDS(x, a[[6L]])
 }
 if (sys.nframe() == 0L) p28_counts_main(commandArgs(TRUE))
