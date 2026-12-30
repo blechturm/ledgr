@@ -1,2 +1,3 @@
 cell,bound
 run_schur,1000
+fold_schur,1000

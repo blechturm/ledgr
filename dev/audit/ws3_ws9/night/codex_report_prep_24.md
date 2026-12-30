@@ -68,3 +68,60 @@ not timing records). Valid 21-row control passes with ratios 1.5/1.333333/2.
 Fresh three-case smoke passes; creation ms matches .NET; loaded-debug refusal passes.
 Updated scripts: schur.R 72 lines, workloads.R 124. Fold remains deferred.
 No commits, registered window, harness changes or product changes.
+
+## The fold clock through existing telemetry
+Stopped under step (4): the requested four-case public probe is not supported.
+Telemetry is accessible in the original three comparison cases; the additional
+base-composed case refuses. No fold cell or composed fold worker was added.
+Exact source addresses below are R/sweep.R at 19c05266 / 5bec69a3e respectively.
+1832-1859 / 1843-1870: prepare execution, sink, fingerprints and telemetry, untimed.
+1860 / 1871: engine_start; 1861 / 1872: ledgr_execute_fold(execution, output_handler);
+1862 / 1873: record t_engine. The adapter calls ledgr_fold_envelope on both builds.
+1864 / 1875: results_start; 1865 / 1876: select the inline_summary branch.
+1866-1870 / 1877-1881: inline summary using run ID, metric kernel and fold equity.
+1871-1876 / 1882-1887: otherwise obtain typed_events(), or events().
+1877-1886 / 1888-1897: summarize events with pulses, closes, opening cash, axis,
+run ID, metric kernel and execution opportunities; 1887 / 1898 closes the branch.
+1888-1897 / 1899-1908: if fills exist, add their recording-pulse association.
+1898 / 1909: record t_results; 1899 / 1910: set t_fills_extract=0 outside it.
+The 39-line timed blocks are identical. Completion, admissibility, diagnostics,
+flags, candidate-row construction and retention happen after these clocks.
+Rows receive both clocks at 1936-1937 / 1945-1946; exported ledgr_sweep returns them.
+Execution: handwritten on both builds and composed on candidate returned finite
+t_engine/t_results; t_results was 0 at timer resolution. Each retained 252-point
+equity vector exactly matched its committed run at the candidate execution seed.
+Base composed refused ledgr_invalid_args: unused `helpers` in ledgr_experiment;
+R/experiment.R:260-278 has no helpers formal; candidate:273-292 adds it at 291.
+This memory-sink engine clock differs from Cut 52's durable-run envelope wrapper.
+Evidence: E:/ledgr-tmp/night-prep/schur-telemetry/{probe.R,base.log,candidate.log,clock-lines.txt}.
+
+## Second correction round and fold implementation
+
+This supersedes the preceding stop: composed on base is outside the owed cases.
+Finding 2(a) reproduced: rewritten composed IDs passed. Fixed with parent-written
+launches.csv rows (sequence, scoped one-time token, start, clock) before launch;
+parent records accepted PID@creation-ms after return, worker records its token.
+Checker requires complete sequence and bijective tokens, identities and clocks.
+Rewritten-ID copies now refuse; copied launch row, reused token, foreign-directory
+token and missing launch file also refuse. An existing launch file blocks parent.
+Finding 2(b) reproduced: 1 ms falsely refused. Fixed: exact PID and creation time
+within 1 ms (commented). Both +1/-1 ms pass; 2 ms and a different PID refuse.
+These boundary cases were rerun after adding both clocks; valid 42-row control passes.
+Both matrix cells have eight pairs (32 slots); composed parent has five workers
+per clock (ten). Rehearsal uses one fresh worker per clock, parent-recorded.
+Fold reads exported ledgr_sweep t_engine for one candidate; no tracing or binding
+replacement. The source-line mapping above still applies; protocol.md spells out
+the memory sink and its difference from Cut 52's durable-envelope wrapper.
+Each sweep's retained timestamps/equity exactly match its untimed committed run
+at the returned candidate seed. Fee-inclusive reference economics match all cases.
+Rehearsal: handwritten base fold 0.50 s, candidate fold 0.54 s, composed fold 0.58 s.
+Measured proc.time elapsed minimum positive tick: 0.01 s (100000 reads).
+One fold is measurable without repetitions; resolution alone cannot settle
+sub-percent differences. No new repetition count or timing conclusion is claimed.
+Six-observation rehearsal and LABELS_EQUAL 2/2 pass. Fee, quantity, missing observation, altered
+composed economics, retained-equity corruption, sidecar-time alteration, missing
+fold and debug-on controls all refuse. Evidence/fixtures/logs remain under
+E:/ledgr-tmp/night-prep/schur-round2/ (before-*, fixed-*, final-*, rehearsal*, parent.log).
+schur.R is 97 lines: tokens/launch validation and two-clock completeness require
+25 more than the prior 72; no check was cut. workloads.R is 140 lines.
+No commits, registration, product/harness changes or host-setting changes.

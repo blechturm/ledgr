@@ -1,2 +1,3 @@
 cell,workload,clock,args,pairs
-run_schur,schur,run,,8
+run_schur,schur,run,clock=run,8
+fold_schur,schur,fold,clock=fold,8

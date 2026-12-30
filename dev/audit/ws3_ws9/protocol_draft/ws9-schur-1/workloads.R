@@ -80,7 +80,8 @@ schur_make <- function(s, composed = FALSE) {
   do.call(ledgr_experiment, common)
 }
 
-schur_observe <- function(work_dir, composed = FALSE, stamp = "timing_arm.txt") {
+schur_observe <- function(work_dir, composed = FALSE, stamp = "timing_arm.txt", clock = "run") {
+  stopifnot(clock %in% c("run", "fold"))
   if (!Sys.getenv("LEDGR_INTERNAL_DEBUG") %in% c("", "0") ||
       isTRUE(get(".ledgr_debug", asNamespace("ledgr")))) stop("Schur requires debug off")
   launch <- paste0(Sys.getpid(), "@", sprintf("%.0f", floor(as.numeric(ps::ps_create_time(ps::ps_handle())) * 1000)))
@@ -98,15 +99,28 @@ schur_observe <- function(work_dir, composed = FALSE, stamp = "timing_arm.txt") 
   stopifnot(identical(rec$strategy_source_text, expected), rec$hash_verified)
   if (composed) stopifnot(identical(rec$strategy_source_capture_method, "composed_helpers"),
     is.character(rec$strategy_identity), nzchar(rec$strategy_identity))
-  results <- vector("list", 4L)
-  elapsed <- 0
-  for (i in seq_len(4L)) {
-    start <- as.numeric(Sys.time())
-    bt <- run(paste0("trial", i))
-    elapsed <- elapsed + (as.numeric(Sys.time()) - start)
-    results[[i]] <- cut52_economics(bt)
+  retained <- NULL
+  if (clock == "fold") {
+    sw <- ledgr_sweep(ex, grid[1L, , drop = FALSE], seed = 42L, workers = 1L,
+      stop_on_error = TRUE, retain = ledgr_sweep_retention(returns = "completed"))
+    stopifnot(nrow(sw) == 1L, sw$status == "DONE", is.finite(sw$t_engine), sw$t_engine > 0,
+      is.finite(sw$t_results), sw$t_results >= 0)
+    results <- list(cut52_economics(ledgr_run(ex, params = params, seed = sw$execution_seed, run_id = "sweep_reference")))
+    eq <- ledgr_sweep_returns(sw)
+    retained <- list(as.numeric(eq$ts_utc), eq$equity)
+    stopifnot(identical(retained, results[[1L]][1:2]))
+    elapsed <- sw$t_engine
+  } else {
+    results <- vector("list", 4L)
+    elapsed <- 0
+    for (i in seq_len(4L)) {
+      start <- as.numeric(Sys.time())
+      bt <- run(paste0("trial", i))
+      elapsed <- elapsed + (as.numeric(Sys.time()) - start)
+      results[[i]] <- cut52_economics(bt)
+    }
   }
-  work <- paste("run", "schur", 4L, cut52_hash(results), sep = "|")
+  work <- paste(clock, "schur", length(results), cut52_hash(results), sep = "|")
   out <- Sys.getenv("WS9_SCHUR_OBSERVATIONS")
   if (nzchar(out)) {
     stopifnot(dir.exists(out))
@@ -114,11 +128,13 @@ schur_observe <- function(work_dir, composed = FALSE, stamp = "timing_arm.txt") 
     build <- readLines(file.path(lib, stamp), warn = FALSE)[[1L]]
     stopifnot(grepl("^[0-9a-f]{40}$", build))
     saveRDS(list(build = build, rule = if (composed) "composed" else "handwritten",
-      cell = "run_schur", clock = "run", seconds = elapsed, work = work, economics = results, launch = launch),
+      cell = paste0(clock, "_schur"), clock = clock, seconds = elapsed, work = work, economics = results, launch = launch,
+      retained = retained,
+      token = if (composed) Sys.getenv("WS9_SCHUR_TOKEN") else ""),
       tempfile("observation_", tmpdir = out, fileext = ".rds"))
   }
-  list(seconds = c(run = elapsed), work = work)
+  list(seconds = stats::setNames(elapsed, clock), work = work)
 }
 
 schur <- function(args, work_dir) schur_observe(work_dir, composed = FALSE,
-  stamp = Sys.getenv("WS9_SCHUR_STAMP", "timing_arm.txt"))
+  stamp = Sys.getenv("WS9_SCHUR_STAMP", "timing_arm.txt"), clock = args$clock)
