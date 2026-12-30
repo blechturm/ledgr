@@ -1,0 +1,37 @@
+<!-- Independent Type 1 close review of WS136 at 610130b4a. Fresh Codex session, 2026-12-30. Verbatim, with the local home-directory prefix replaced by <home>/. -->
+
+# WS136 close review
+
+**CHANGES_REQUIRED** at `610130b4a` for Cut 72, LDG-3467 and LDG-3468. Reviewed by an independent Codex session conducting the Type 1 close. I did not implement WS136.
+
+## Findings
+
+1. **Blocks close · Product patch.** Focused completion sends the entire affected-ID list through a prose wrapper (`R/availability-results.R:291–307`, `R/display-text.R:202–218,369–379`). On a real stopped run with one 64-character held ID, `print(completion)` produced a 64-column line at width 48. With many affected instruments, the same path adds an R loop over the list’s words and repeatedly grows the output vector. The smallest patch is to change only the focused affected-ID entry to emit width-bounded continuations from the ID vector in batches. Add a stopped-run witness that reconstructs the exact IDs and checks the line widths.
+2. **Blocks close · Test-only patch.** The 39 existing failures and one follow-on error remain for maintainer disposition (`dev/audit/ws136/implementation.md:200–219`). Apply the layout replacements below while retaining the evidence assertions, then run the affected topics. The formal close also awaits the retained-tree qualification required by `cut72_proposal.md:572–587`.
+3. **Advisory · Documentation-only patch.** `NEWS.md:109` and `man/print.ledgr_backtest.Rd:21` describe the overview as opening with status or run ID. In the assumption-backed capture, the warning and declaring arguments come first. Qualify the opening sentence in NEWS and the roxygen source at `R/backtest-results.R:610`, then regenerate that help page.
+
+## Acceptance checks
+
+- **LDG-3467 overview.** The captures at 48, 80 and 120 show the warning first when applicable, a lossless long-ID block, the exact status and stop code, and the callable completion route immediately after the complete non-DONE status. The header uses equity bounds, including `no valued pulse` for the first-pulse stop. Opening cash, final equity, return, drawdown and `Closed Trades` stay together with Cut 64’s achieved-prefix labels. The cash count appears once, and positive counts have both routes. The quoted first-refusal call evaluates to the independently selected diagnostic.
+- **LDG-3467 disclosures and evidence.** The captures keep economic events, price basis, valuation, D1(a)’s joined `Point in time` entry, applicable history policy, execution clock, sizing, exact schedule lines when scheduled, metric calendar and the summary route. The STOPPED headline keeps its pulse and holdings. The action fixture shows one held refusal and two sealed refusals by the stored reason. The recorded base control misses both counts. The role-aware replay records 27 base and 30 candidate passes. I reran its five red controls and separately confirmed that missing or incorrect candidate summary return basis fails.
+- **LDG-3468 lead and completion.** The captured leads reach at most six nonblank lines and 80 columns. The stopped long-ID case clips only the ID and restores it below the lead. F2 works for empty and nonempty intraday prefixes, with full endpoints in Completion Evidence and withheld reasons in the metric sections. The focused table uses the four correct endpoints and separates last valuation from execution. The evidence distinguishes complete, incomplete, unavailable, zero, unknown and inapplicable. The affected-ID exception is finding 1.
+- **Scope, offline and D2(b).** The diff preserves the public interfaces, returned values, metric and comparison semantics, identity, persistence and stored format. It reuses WS135’s display helpers. Explanation, snapshot and pulse prints are untouched. The saved-summary and focused-completion prints made zero opener calls after close, rename and RDS round-trip. The `summary(bt)` control raised `forbidden_read` after one call. The overview keeps its existing read and cleanup scope. The full-summary Completion Evidence section and run-info output matched byte for byte across both pins on the same saved stopped run.
+- **Performance and documentation.** R1 rendering is affected. The value producers and store reads are unchanged, and the other matrix cells have no identified path through the changed renderers. The affected-cell record should include the focused ID loop until it is removed. D1(a)’s contract sentence retains the summary clause and the no-assumption-label rule. The changed help page parses and describes the routes and refusal counts.
+
+## Legacy expectations for maintainer disposition
+
+Line numbers are from `1c07054f8`. Each replacement is test-only.
+
+| Existing group | Classification and replacement |
+|---|---|
+| Completion `193,203–205` · 4 | Superseded by proposal lines 455–479 and F2. Check the combined run/status entry and compact window. Keep the exact stop code and the endpoint detail below the lead. |
+| Completion `207–208,217–219` · 2 | Superseded by lines 340, 364–367 and 466–469. Check the count-first text and exact count once. Keep the separate valuation instant and holding assertion. |
+| Completion `222–229` · 1 + error | Superseded by lines 325–339. Find the end of the status entry, check adjacency and evaluate the bare route. Keep equality with the completion value. |
+| Completion `231–234,248–249,263–264` · after abort | Lines 327–353, 418–421 and 463–465 support the proposed replacements. Join the STOPPED entry and keep its pulse, holdings and once-only checks. Use the long stopped ID for clipping and restoration. Keep the DONE header and absence of the completion route. |
+| Completion `288–292` · 4 | Superseded by lines 330–332, 340, 463–469 and 521–522. Check the recorded DONE status, explicit unavailable evidence and unavailable count in both views. Keep typed missing values and route absence. |
+| Completion `346` · 24 | Superseded by lines 340–347 and 409–417. Assert a separate diagnostics route and parse the joined call. Keep live/reopened parity, exact counts, primary-reason selection, first instrument and decision time, and the explained outcome and reason. |
+| Persistence `107` · 1 | Superseded by lines 484–485 and 531–533. Check `Performance: unavailable` and the unavailable count. Keep the typed missing and corruption-refusal assertions. |
+| Plan `93–94,97` · 2 | Superseded by D1(a), lines 765–779. Compare each complete joined entry. Keep the exact fixed-basket and membership text, horizon and evidenced-run assumption check. |
+| Result reads `503–504` · 1 | Superseded by lines 62–64 and 327–336. Check both endpoints to the second in the UTC header. Keep the independent `Closed Trades` count. |
+
+I read the accepted proposal and review, maintainer decisions, register, repository rules, optimization guide, implementation record, diff, measurement matrix and all three capture widths. I ran serial, debug-on R 4.6.1 single cases from exported source with an existing native library and scratch storage. Reverting the cash wording failed 12 assertions. Restoring the nonempty-window bypass failed six and produced an 88-column lead line. I reproduced 31 legacy failures and the indexing error directly and classified the rest from the assertions and recorded results. The checkout stayed clean. The paired R1 rerun, Cut 65 reconciliation, full debug suite, debug comparison, build, check and renders remain outside this review.
