@@ -1,7 +1,6 @@
 """Usage: python -B dev/audit/ws3_ws9/parity/pin_port_attention.py <root> <price-rows.csv> <fresh-analysis-out> <capture-dir> [...]
 
-Writes only the named preparation-6 report/exception CSV in the repository.
-All complete comparisons and count replays go to the fresh analysis folder.
+All comparisons, exceptions and count replays go to the fresh analysis folder.
 The preserved preparation-5 CSVs are read, never rewritten.
 """
 import sys
@@ -12,6 +11,9 @@ import math
 import pathlib
 from collections import Counter, defaultdict
 from pin_port_bounds import *
+
+class PinAuditPopulationError(ValueError):
+    """Refuse an ambiguous grid or an omitted committed run population."""
 
 def write_csv(path, data, fields):
     with path.open('w', encoding='utf-8', newline='') as f:
@@ -45,6 +47,9 @@ def align_candidate_names(d):
         if not isinstance(old,dict) or 'sweep' not in old:continue
         now=(d.get('now') or {}).get(path,{})
         if not isinstance(now,dict):continue
+        for grid in (rows(old.get('sweep')),rows(now.get('sweep'))):
+            if len({str(r.get('candidate_row')) for r in grid})!=len(grid) or len({r.get('candidate_id') for r in grid})!=len(grid):
+                raise PinAuditPopulationError('Duplicate raw candidate grid: '+path)
         byrow={str(r.get('candidate_row')):r for r in rows(old.get('sweep'))}
         mapping={}
         for r in rows(now.get('sweep')):
@@ -67,6 +72,12 @@ def restrict(tabs,rid):
     return {t:[r for r in rows(rs) if str(r.get('run_id'))==str(rid)] for t,rs in tabs.items()}
 
 def run_pairs(w,d):
+    for path,now in (d.get('now') or {}).items():
+        if not isinstance(now,dict) or 'ledger_events' not in now:continue
+        old=(d.get('oracle') or {}).get(path,{})
+        ids=lambda tabs:{str(r['run_id']) for rs in tabs.values() for r in rows(rs) if isinstance(r,dict) and 'run_id' in r}
+        if ids(now)-ids(old):
+            raise PinAuditPopulationError('Current-only committed run ID: '+w+'/'+path)
     for path,old in (d.get('oracle') or {}).items():
         now=(d.get('now') or {}).get(path,{})
         if not isinstance(old,dict) or not isinstance(now,dict):continue
@@ -163,7 +174,7 @@ def main():
                 vb=(b.get('completion_status'),b.get('stop_reason'),norm(b.get('achieved_end_utc')))
                 compare('committed completion status/stop',rid,a,b,va,vb)
             for k,a,b in pair_rows(of,nf,['event_seq','action']):
-                compare('fill instrument/side/time',k,a,b,tuple(norm((a or {}).get(c)) for c in ['ts_utc','instrument_id','side']),tuple(norm((b or {}).get(c)) for c in ['ts_utc','instrument_id','side']))
+                compare('fill instrument/side/time/quantity',k,a,b,tuple(norm((a or {}).get(c)) for c in ['ts_utc','instrument_id','side'])+(number((a or {}).get('qty')),),tuple(norm((b or {}).get(c)) for c in ['ts_utc','instrument_id','side'])+(number((b or {}).get('qty')),))
             for k,a,b in pair_rows(od,nd,['diagnostic_seq']):
                 cols=['ts_utc','instrument_id','stage','outcome','reason_code','mark_source','mark_age']
                 compare('diagnostic categorical fields',k,a,b,tuple(norm((a or {}).get(c)) for c in cols),tuple(norm((b or {}).get(c)) for c in cols))
@@ -301,7 +312,7 @@ def main():
     write_csv(out/'discrete_rows.csv',discrete,['workload','path','run_or_candidate','kind','key','recorded','current','equal','continuous_values'])
     write_csv(out/'diagnostic_coverage.csv',coverage,['workload','path','candidate','recorded_diagnostics','current_diagnostics','limitation'])
     write_csv(out/'candidate_orders.csv',ranks,['workload','path','recorded','current','criteria','selection'])
-    write_csv(here/'pin_port_attention_rows.csv',exceptions,['point','workload','key','recorded','current','bound','what_was_tried'])
+    write_csv(out/'exceptions.csv',exceptions,['point','workload','key','recorded','current','bound','what_was_tried'])
     # These are the preserved reconciliation's counts, independently recounted
     # from its 50 per-kind rows. Numeric rechecks above never mutate that record.
     rec=list(csv.DictReader((here/'pin_port_reconciliation.csv').open(encoding='utf-8')))
@@ -321,4 +332,91 @@ def main():
     (out/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
     print(json.dumps(summary,indent=2))
 
-if __name__=='__main__':main()
+def direct_events(root, capture, pin7, pin8, out, captures_override=None):
+    """Usage: python -B pin_port_attention.py --direct <root> <capture> <pin7> <pin8> <fresh-out>
+    Literal event comparisons only; no arithmetic bounds or report overwrites.
+    Pin traces are the previously whole-outcome-digest-gated committed witnesses,
+    not actual worker observations. Retained projections are gated again here.
+    """
+    out.mkdir(parents=True, exist_ok=False)
+    captures=load_captures([capture]) if captures_override is None else captures_override
+    checks=[]; scopes=[]
+    pin={f.name.removesuffix('_pin_traces.json'):json.loads(f.read_text(encoding='utf-8'))['probes']
+         for folder in (pin7,pin8) for f in folder.glob('*_pin_traces.json')}
+    def unique(rs, keys):
+        result={}
+        for r in rows(rs):
+            k=tuple(norm(r.get(c)) for c in keys)
+            if k in result:raise ValueError('Duplicated direct-event key '+str(k))
+            result[k]=r
+        return result
+    def gate(tabs, retained, cid):
+        e=unique(rows(tabs.get('equity_curve')),['ts_utc'])
+        er=[r for r in rows(retained.get('sweep_returns')) if r['candidate_id']==cid]
+        tr=[r for r in rows(retained.get('sweep_trades')) if r['candidate_id']==cid]
+        cl=[r for r in rows(tabs.get('fills')) if r.get('action')=='CLOSE']
+        return bool(er) and len(e)==len(er) and all((norm(r['ts_utc']),) in e and number(r['equity'])==number(e[(norm(r['ts_utc']),)]['equity']) for r in er) and len(tr)==len(cl) and all(number(a['realized_pnl'])==number(b['realized_pnl']) and norm(a['close_ts_utc'])==norm(b['ts_utc']) for a,b in zip(tr,cl))
+    for w,d in captures.items():
+        align_candidate_names(d)
+        for path,rid,old,now,sweep in run_pairs(w,d):
+            scope='committed run'
+            if sweep:
+                scope='committed candidate witness; not actual worker trace'
+                if w in pin and rid in pin[w]:
+                    old=pin[w][rid]
+                    if not gate(old,d['oracle'][path],rid) or not gate(now,d['now'][path],rid):
+                        raise ValueError('Retained witness gate differs '+w+'/'+path+'/'+rid)
+            for tab,kind,keys in [('ledger_events','ledger fill',['event_seq']),('ledger_events','ledger delta',['event_seq']),('ledger_events','opening lot',['event_seq']),('fills','fill reader',['event_seq','action'])]:
+                def subset(t):
+                    rs=rows(t.get(tab))
+                    if kind=='ledger fill':rs=[r for r in rs if r.get('event_type')=='FILL']
+                    if kind=='opening lot':rs=[r for r in rs if r.get('source')=='opening_position']
+                    return unique(rs,keys)
+                left,right=subset(old),subset(now)
+                scopes.append(dict(workload=w,path=path,run_or_candidate=rid,kind=kind,recorded=len(left),current=len(right),scope=scope))
+                for k in dict.fromkeys(list(left)+list(right)):
+                    x,y=left.get(k),right.get(k)
+                    for field in (['position_delta'] if kind=='ledger delta' else ['qty','price','instrument_id','side','ts_utc','position_delta'] if kind=='opening lot' else ['qty','instrument_id','side','ts_utc']):
+                        v0=(x or {}).get(field);v1=(y or {}).get(field)
+                        available=x is not None and y is not None and field in x and field in y and v0 is not None and v1 is not None
+                        if field in ('qty','price','position_delta'):
+                            equal=available and number(v0)==number(v1)
+                        else:equal=available and norm(v0)==norm(v1)
+                        both_missing=x is not None and y is not None and field in x and field in y and v0 is None and v1 is None
+                        checks.append(dict(workload=w,path=path,run_or_candidate=rid,kind=kind,key=text(k),field=field,recorded=v0,current=v1,standing='both missing' if both_missing else 'equal' if equal else 'different' if available else 'not available on one side',scope=scope))
+    write_csv(out/'event_rows.csv',checks,['workload','path','run_or_candidate','kind','key','field','recorded','current','standing','scope'])
+    write_csv(out/'event_scope.csv',scopes,['workload','path','run_or_candidate','kind','recorded','current','scope'])
+    summary=[]
+    for w in captures:
+        row=dict(workload=w)
+        for kind,prefix in [('ledger fill','ledger_fill_quantity'),('fill reader','fill_quantity'),('opening lot','opening_quantity')]:
+            z=[r for r in checks if r['workload']==w and r['kind']==kind and r['field']=='qty']
+            row.update({prefix+'_rows':len(z),prefix+'_compared':sum(r['standing'] in ('equal','different') for r in z),prefix+'_equal':sum(r['standing']=='equal' for r in z),prefix+'_different':sum(r['standing']=='different' for r in z),prefix+'_both_missing':sum(r['standing']=='both missing' for r in z),prefix+'_not_available':sum(r['standing']=='not available on one side' for r in z)})
+        row['scope']='captured runs and gated candidate witnesses; see event_scope.csv'
+        summary.append(row)
+    write_csv(out/'pin_quantity_comparison.csv',summary,list(summary[0]))
+    print(json.dumps(dict(workloads=len(summary),checks=len(checks),standings=dict(Counter(r['standing'] for r in checks)),quantity_standings=dict(Counter(r['standing'] for r in checks if r['field']=='qty'))),indent=2))
+
+def delta_injections(root, capture, pin7, pin8, out):
+    """Usage: python -B pin_port_attention.py --delta-injections <root> <capture> <pin7> <pin8> <fresh-out>"""
+    import copy
+    out.mkdir(parents=True, exist_ok=False)
+    original=load_captures([capture])['s2_cost_spread']
+    checks=[]
+    for arm in ('oracle','now'):
+        d=copy.deepcopy(original)
+        ev=[r for r in rows(d[arm]['run']['ledger_events']) if number(r['event_seq'])==1]
+        assert len(ev)==1
+        ev[0]['position_delta']=number(ev[0]['position_delta'])+1
+        direct_events(root,capture,pin7,pin8,out/arm,{'s2_cost_spread':d})
+        found=list(csv.DictReader((out/arm/'event_rows.csv').open(encoding='utf-8')))
+        flagged=[r for r in found if r['kind']=='ledger delta' and r['key']==text(('1',)) and r['standing']=='different']
+        assert len(flagged)==1
+        checks.append(dict(workload='s2_cost_spread',path='run',event_seq=1,arm=arm,
+          defect='position_delta +1 only',comparison='direct ledger delta',flags=len(flagged),standing='flagged'))
+    write_csv(out/'delta_injections.csv',checks,list(checks[0]))
+
+if __name__=='__main__':
+    if len(sys.argv)>1 and sys.argv[1]=='--delta-injections':delta_injections(*map(pathlib.Path,sys.argv[2:]))
+    elif len(sys.argv)>1 and sys.argv[1]=='--direct':direct_events(*map(pathlib.Path,sys.argv[2:]))
+    else:main()

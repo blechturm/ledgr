@@ -1,0 +1,3 @@
+"cell","slots","base_slots","candidate_slots","labels_in_record","label","aa_label","equal"
+"run_sharadar_short",16,8,8,1,"sharadar:short:sharadar-b5f06b03-long","sharadar:short:sharadar-b5f06b03-long",TRUE
+"read_point_unscheduled",16,8,8,1,"sharadar:long:sharadar-b5f06b03-long:unscheduled:point","sharadar:long:sharadar-b5f06b03-long:unscheduled:point",TRUE

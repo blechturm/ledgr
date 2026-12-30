@@ -1,4 +1,5 @@
-"""Usage: python -B pin_identity_replay_compare.py <checkout> <prep6-capture> <prep8> <old-dir> <new-dir> <fresh-out> [new-overlay]
+"""Usage: python -B pin_identity_replay_compare.py <checkout> <prep6-capture> <prep8> <old-dir> <new-dir> <fresh-out> [new-overlay] [old-overlay] [union-checks.csv]
+Or: python -B pin_identity_replay_compare.py --union-inputs <original-new-dir> <identity-checks.csv> <fresh-output.json>
 Reuse prep 8's projection/comparison, then dispose each remaining occurrence.
 No numerical tolerance, path normalization, or digest-gate exemption.
 """
@@ -12,8 +13,35 @@ import runpy
 import sys
 
 sys.dont_write_bytecode = True
+if len(sys.argv)>1 and sys.argv[1]=='--union-inputs':
+    sys.path.insert(0,str(pathlib.Path(__file__).parent))
+    from pin_port_bounds import decode
+    base, checks, target=map(pathlib.Path,sys.argv[2:])
+    assert not target.exists() and target.as_posix().startswith('E:/ledgr-tmp/pin-port-all/')
+    inputs=[]
+    for r in csv.DictReader(checks.open(encoding='utf-8-sig')):
+        if r['field']!='feature_union_hash' or not r['method'].startswith('public snapshot'):continue
+        data=json.loads((base/(r['workload']+'_inputs.json')).read_text(encoding='utf-8'))
+        port=json.loads((base/(r['workload']+'_identity.json')).read_text(encoding='utf-8'))
+        paths=[p for p,t in port.items() if isinstance(t,dict) and 'sweep' in t]
+        features=data['sweeps'][paths.index(r['path'])]['original_features']
+        cf=decode(next(x['value'] for x in features['sweep_attrs'] if x['attribute']=='candidate_features'))
+        def flatten(x):
+            if isinstance(x,list):return [v for a in x for v in flatten(a)]
+            return [] if x is None else [x]
+        inputs.append(dict(workload=r['workload'],path=r['path'],fingerprints=flatten(cf['feature_fingerprints']),expected=json.loads(r['current'])))
+    assert len(inputs)==6
+    target.write_text(json.dumps(inputs,indent=2),encoding='utf-8')
+    sys.exit()
 root, capture, prep8, old, new, out = map(pathlib.Path, sys.argv[1:7])
 overlay = pathlib.Path(sys.argv[7]) if len(sys.argv) > 7 else new
+old_overlay = pathlib.Path(sys.argv[8]) if len(sys.argv) > 8 else old
+unions={}
+if len(sys.argv)>9:
+    for r in csv.DictReader(open(sys.argv[9],encoding='utf-8-sig')):
+        k=(r['workload'],r['path'])
+        assert k not in unions and r['equal']=='TRUE'
+        unions[k]=r
 out.mkdir(parents=True, exist_ok=False)
 support = root / 'dev/audit/ws3_ws9/parity'
 sys.path.insert(0, str(support))
@@ -32,6 +60,10 @@ assert sorted(inventory, key=lambda r: tuple(r.values())) == sorted(list(csv.Dic
 captures = load_captures([capture])
 previous = {(r['workload'], r['path'], r['location'], r['field'], r['build']): r for r in prior['checks']}
 gate = list(csv.DictReader((old / 'table_digests.csv').open(encoding='utf-8')))
+if old_overlay != old:
+    extra=list(csv.DictReader((old_overlay/'table_digests.csv').open(encoding='utf-8')))
+    replaced={r['workload'] for r in extra}
+    gate=[r for r in gate if r['workload'] not in replaced]+extra
 gated = {w: all(r['equal'] == 'TRUE' for r in gate if r['workload'] == w) for w in {r['workload'] for r in gate}}
 missing = object()
 
@@ -106,7 +138,8 @@ for r in inventory:
             port_tabs = read(folder, w + '_identity.json')
             paths = [path for path, tabs in port_tabs.items() if isinstance(tabs, dict) and 'sweep' in tabs]
             assert len(paths) == len(data.get('sweeps', [])), (w, paths, len(data.get('sweeps', [])))
-            cache[w] = (read(old, w + '_identity.json'), port_tabs, data, dict(zip(paths, data.get('sweeps', []))))
+        old_folder = old_overlay if (old_overlay/(w+'_identity.json')).exists() else old
+        cache[w] = (read(old_folder, w + '_identity.json'), port_tabs, data, dict(zip(paths, data.get('sweeps', []))))
         old_tabs, port_tabs, data, sweeps = cache[w]
         if gated.get(w):
             old_value = generated(old_tabs[p], loc, field)
@@ -138,8 +171,17 @@ for r in inventory:
                         cf0 = decode(features['sweep_attrs'][0]['value'])
                         cf1 = decode(next(x['value'] for x in port_tabs[p]['sweep_attrs'] if x['attribute'] == 'candidate_features'))
                         assert cf0['feature_fingerprints'] == cf1['feature_fingerprints']
-                        new_value = port_value
+                        def flatten(x):
+                            if isinstance(x,list):return [v for a in x for v in flatten(a)]
+                            return [] if x is None else [x]
+                        if (w,p) not in unions:
+                            raise ValueError('Missing regenerated feature union check: '+w+'/'+p+'; run --union-inputs and pin_owed_surfaces.R --unions first')
+                        u=unions[(w,p)]
+                        assert json.loads(u['fingerprints'])==flatten(cf0['feature_fingerprints'])
+                        new_value = u['regenerated']
+                        assert new_value==expected_new
                     method = 'public snapshot constructor / original-grid feature precompute; repaired strategy ancillary to these fields'
+                    if field == 'feature_union_hash':method += '; union hash regenerated from original-grid fingerprint union under the current record rule'
                 if field in ('strategy_hash', 'strategy_preflight', 'execution_assumptions'):
                     inp = data['inputs'][int(sweep['input_index']) - 1]
                     new_value = decode(inp['original_preflight']) if field == 'strategy_preflight' and 'original_preflight' in inp else original['refusal']

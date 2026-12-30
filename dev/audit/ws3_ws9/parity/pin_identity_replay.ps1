@@ -1,10 +1,12 @@
 # Usage: powershell -File pin_identity_replay.ps1 <pin-lib> <pin-source> <records> <current-lib> <fresh-out>
+# Optional: -PinOnly|-FactsOnly -Workloads <ids> -RecordedLocations [-LocationBaseline <absent-location-probe.csv>]
 param([Parameter(Mandatory=$true,Position=0)][string]$PinLibrary,
   [Parameter(Mandatory=$true,Position=1)][string]$PinSource,
   [Parameter(Mandatory=$true,Position=2)][string]$Records,
   [Parameter(Mandatory=$true,Position=3)][string]$CurrentLibrary,
   [Parameter(Mandatory=$true,Position=4)][string]$FreshOutput,
-  [string]$Workloads='', [switch]$PinOnly, [switch]$RestartOnly, [switch]$CurrentOnly)
+  [string]$Workloads='', [switch]$PinOnly, [switch]$RestartOnly, [switch]$CurrentOnly,
+  [switch]$RecordedLocations, [switch]$FactsOnly, [string]$LocationBaseline='')
 $ErrorActionPreference = 'Stop'
 $taskRoot = [IO.Path]::GetFullPath((Join-Path $PSScriptRoot '../../../..')).Replace('\','/')
 $taskOut = [IO.Path]::GetFullPath($FreshOutput).Replace('\','/')
@@ -41,11 +43,21 @@ try {
   $taskIds=(@($taskInventory.workload | Sort-Object -Unique | Where-Object {$_ -notin @('fe_bar_native','fe_declared')}) -join ',')
   $taskPinIds="$taskIds,s5_restart_opening,s5_restart_plain"
   if ($Workloads) { $taskPinIds=$Workloads; $taskIds=$Workloads }
-  if (-not $RestartOnly -and -not $CurrentOnly) { Invoke-TaskR 'pin_identity_replay_pin.R' @($taskInputs[0],"$taskOut/recipes",$taskInputs[2],"$taskOut/old",'feasibility',$taskPinIds) }
-  if (-not $PinOnly -and -not $RestartOnly) {
+  if ($FactsOnly) {
+    $taskFactArgs=@($taskInputs[0],$taskRoot,"$taskOut/recipes",$taskInputs[2],"$taskOut/old",'old',$taskPinIds)
+    if ($RecordedLocations) { $taskFactArgs+= 'recorded-locations' }
+    if ($LocationBaseline) { $taskFactArgs+= $LocationBaseline }
+    Invoke-TaskR 'pin_owed_facts.R' $taskFactArgs
+  } elseif (-not $RestartOnly -and -not $CurrentOnly) {
+    $taskPinArgs=@($taskInputs[0],"$taskOut/recipes",$taskInputs[2],"$taskOut/old",'feasibility',$taskPinIds)
+    if ($RecordedLocations) { $taskPinArgs+= 'recorded-locations' }
+    if ($LocationBaseline) { $taskPinArgs+= $LocationBaseline }
+    Invoke-TaskR 'pin_identity_replay_pin.R' $taskPinArgs
+  }
+  if (-not $PinOnly -and -not $RestartOnly -and -not $FactsOnly) {
     Invoke-TaskR 'pin_identity_replay_current.R' @($taskInputs[3],$taskRoot,$taskInputs[2],"$taskOut/new",$taskIds,"$taskOut/recipes")
   }
-  if (-not $PinOnly -and -not $CurrentOnly) {
+  if (-not $PinOnly -and -not $CurrentOnly -and -not $FactsOnly) {
     Invoke-TaskR 'pin_identity_replay_restart.R' @($taskInputs[3],"$taskOut/recipes",$taskInputs[2],"$taskOut/restart")
   }
 } finally {

@@ -1,0 +1,1646 @@
+"build","kind","phase","fn","sender","class","calls","total_s"
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10026 chars",1,0.3141
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 8453 chars",1,0.314
+"base","history","01 first","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2899
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic,ledger_events] 2711 chars",1,0.1015
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic,ledger_events,snapshot_bars,bars,runs] 1304 chars",1,0.0703
+"base","history","01 first","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",2,0.0352
+"base","history","01 first","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0245
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic] 1085 chars",1,0.0232
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1974 chars",1,0.0205
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 390 chars",1,0.0183
+"base","history","01 first","dbGetQuery","ledgr_parameter_query","select [] 492 chars",2,0.0148
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",12,0.014
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0092
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0087
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 298 chars",1,0.0077
+"base","history","01 first","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0073
+"base","history","01 first","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0065
+"base","history","01 first","duckdb_register","ledgr_diagnostic_register","",5,0.0058
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0057
+"base","history","01 first","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0052
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.005
+"base","history","01 first","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.005
+"base","history","01 first","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",3,0.0049
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",2,0.0046
+"base","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0041
+"base","history","01 first","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0038
+"base","history","01 first","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0037
+"base","history","01 first","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0033
+"base","history","01 first","dbCommit","ledgr_store_transaction","",2,0.0032
+"base","history","01 first","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0031
+"base","history","01 first","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0029
+"base","history","01 first","dbBegin","ledgr_store_transaction","",2,0.0028
+"base","history","01 first","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0025
+"base","history","01 first","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0024
+"base","history","01 first","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0021
+"base","history","01 first","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0017
+"base","history","01 first","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0016
+"base","history","01 first","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0014
+"base","history","01 first","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0013
+"base","history","01 first","duckdb_unregister","ledgr_diagnostic_validate_run","",2,0.0011
+"base","history","01 first","duckdb_unregister","ledgr_store_transaction","",2,8e-04
+"base","history","01 first","duckdb_unregister","ledgr_diagnostic_decode","",1,6e-04
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12027 chars",1,0.2667
+"candidate","history","01 first","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2625
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 9326 chars",1,0.2595
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic,ledger_events,snapshot_bars,bars,runs] 1394 chars",1,0.0878
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic,ledger_events] 2820 chars",1,0.0827
+"candidate","history","01 first","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.028
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 2004 chars",1,0.0236
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic] 1143 chars",1,0.0236
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 404 chars",1,0.0191
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",13,0.0168
+"candidate","history","01 first","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",1,0.0139
+"candidate","history","01 first","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",1,0.0127
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",5,0.0108
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0096
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 326 chars",1,0.0085
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",5,0.0084
+"candidate","history","01 first","dbGetQuery","ledgr_parameter_query","select [] 492 chars",1,0.0066
+"candidate","history","01 first","duckdb_register","ledgr_diagnostic_register","",5,0.0065
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",1,0.0062
+"candidate","history","01 first","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0061
+"candidate","history","01 first","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0061
+"candidate","history","01 first","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.006
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",1,0.0058
+"candidate","history","01 first","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0051
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",2,0.0048
+"candidate","history","01 first","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0046
+"candidate","history","01 first","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0036
+"candidate","history","01 first","dbGetQuery","ledgr_parameter_query","select [] 493 chars",1,0.0036
+"candidate","history","01 first","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0036
+"candidate","history","01 first","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0035
+"candidate","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",1,0.0035
+"candidate","history","01 first","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0033
+"candidate","history","01 first","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0032
+"candidate","history","01 first","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.003
+"candidate","history","01 first","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0029
+"candidate","history","01 first","dbCommit","ledgr_store_transaction","",1,0.0021
+"candidate","history","01 first","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0021
+"candidate","history","01 first","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0019
+"candidate","history","01 first","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0019
+"candidate","history","01 first","dbBegin","ledgr_store_transaction","",1,0.0018
+"candidate","history","01 first","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0018
+"candidate","history","01 first","dbBegin","ledgr_diagnostic_consistent_read","",1,0.0016
+"candidate","history","01 first","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0016
+"candidate","history","01 first","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0015
+"candidate","history","01 first","duckdb_unregister","ledgr_diagnostic_validate_run","",2,0.0013
+"candidate","history","01 first","dbRollback","ledgr_diagnostic_consistent_read","",1,0.001
+"candidate","history","01 first","duckdb_unregister","ledgr_diagnostic_decode","",1,6e-04
+"candidate","history","01 first","duckdb_unregister","ledgr_store_transaction","",1,6e-04
+"candidate","history","01 first","duckdb_unregister","ledgr_parameter_read","",1,3e-04
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10028 chars",1,0.3043
+"integration","history","01 first","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2683
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 8454 chars",1,0.2658
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic,ledger_events] 2711 chars",1,0.0976
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic,ledger_events,snapshot_bars,bars,runs] 1304 chars",1,0.076
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic] 1085 chars",1,0.0309
+"integration","history","01 first","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0272
+"integration","history","01 first","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",1,0.0184
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 390 chars",1,0.0164
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",12,0.0131
+"integration","history","01 first","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",1,0.0119
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1974 chars",1,0.0117
+"integration","history","01 first","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0097
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0093
+"integration","history","01 first","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0089
+"integration","history","01 first","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0081
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0072
+"integration","history","01 first","dbGetQuery","ledgr_parameter_query","select [] 493 chars",1,0.0071
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0067
+"integration","history","01 first","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0064
+"integration","history","01 first","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0063
+"integration","history","01 first","duckdb_register","ledgr_diagnostic_register","",5,0.0054
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0049
+"integration","history","01 first","dbGetQuery","ledgr_parameter_query","select [] 492 chars",1,0.0048
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0044
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 298 chars",1,0.0043
+"integration","history","01 first","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0039
+"integration","history","01 first","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0037
+"integration","history","01 first","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",2,0.0034
+"integration","history","01 first","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0033
+"integration","history","01 first","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0029
+"integration","history","01 first","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0027
+"integration","history","01 first","dbCommit","ledgr_store_transaction","",2,0.0025
+"integration","history","01 first","dbBegin","ledgr_store_transaction","",2,0.0023
+"integration","history","01 first","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0023
+"integration","history","01 first","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0022
+"integration","history","01 first","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0022
+"integration","history","01 first","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0018
+"integration","history","01 first","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0012
+"integration","history","01 first","duckdb_unregister","ledgr_diagnostic_validate_run","",2,0.0011
+"integration","history","01 first","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0011
+"integration","history","01 first","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0011
+"integration","history","01 first","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.001
+"integration","history","01 first","duckdb_unregister","ledgr_store_transaction","",2,9e-04
+"integration","history","01 first","duckdb_unregister","ledgr_diagnostic_decode","",1,6e-04
+"base","history","02 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.271
+"base","history","02 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10027 chars",1,0.2438
+"base","history","02 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0195
+"base","history","02 later","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",1,0.0168
+"base","history","02 later","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",3,0.0124
+"base","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",10,0.0092
+"base","history","02 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0085
+"base","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0079
+"base","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0071
+"base","history","02 later","dbGetQuery","ledgr_parameter_query","select [] 492 chars",1,0.0068
+"base","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0065
+"base","history","02 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.006
+"base","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0057
+"base","history","02 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0052
+"base","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0048
+"base","history","02 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0036
+"base","history","02 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0033
+"base","history","02 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0033
+"base","history","02 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.003
+"base","history","02 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0027
+"base","history","02 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0024
+"base","history","02 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0023
+"base","history","02 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0021
+"base","history","02 later","duckdb_register","ledgr_diagnostic_register","",2,0.002
+"base","history","02 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0018
+"base","history","02 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0016
+"base","history","02 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0015
+"base","history","02 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0015
+"base","history","02 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0014
+"base","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",1,0.0013
+"base","history","02 later","dbBegin","ledgr_store_transaction","",1,9e-04
+"base","history","02 later","dbCommit","ledgr_store_transaction","",1,8e-04
+"base","history","02 later","duckdb_unregister","ledgr_diagnostic_decode","",1,6e-04
+"base","history","02 later","duckdb_unregister","ledgr_store_transaction","",1,3e-04
+"candidate","history","02 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12027 chars",1,0.2499
+"candidate","history","02 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2335
+"candidate","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",11,0.0207
+"candidate","history","02 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0168
+"candidate","history","02 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0147
+"candidate","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",5,0.0131
+"candidate","history","02 later","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",1,0.0109
+"candidate","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",5,0.0088
+"candidate","history","02 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0079
+"candidate","history","02 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0077
+"candidate","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0068
+"candidate","history","02 later","dbGetQuery","ledgr_parameter_query","select [] 492 chars",1,0.0057
+"candidate","history","02 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0054
+"candidate","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",1,0.0051
+"candidate","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",1,0.0045
+"candidate","history","02 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0042
+"candidate","history","02 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0038
+"candidate","history","02 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0036
+"candidate","history","02 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0032
+"candidate","history","02 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0028
+"candidate","history","02 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0027
+"candidate","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",1,0.0027
+"candidate","history","02 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0023
+"candidate","history","02 later","duckdb_register","ledgr_diagnostic_register","",2,0.0021
+"candidate","history","02 later","duckdb_unregister","ledgr_parameter_read","",1,0.0021
+"candidate","history","02 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0021
+"candidate","history","02 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0019
+"candidate","history","02 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0016
+"candidate","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",1,0.0016
+"candidate","history","02 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0012
+"candidate","history","02 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0012
+"candidate","history","02 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0011
+"candidate","history","02 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0011
+"candidate","history","02 later","dbBegin","ledgr_diagnostic_consistent_read","",1,0.001
+"candidate","history","02 later","dbRollback","ledgr_diagnostic_consistent_read","",1,0.001
+"candidate","history","02 later","duckdb_unregister","ledgr_diagnostic_decode","",1,6e-04
+"integration","history","02 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.212
+"integration","history","02 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10028 chars",1,0.2119
+"integration","history","02 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0189
+"integration","history","02 later","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",1,0.0104
+"integration","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",10,0.0093
+"integration","history","02 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0088
+"integration","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.008
+"integration","history","02 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0074
+"integration","history","02 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0071
+"integration","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.007
+"integration","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0054
+"integration","history","02 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0052
+"integration","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0052
+"integration","history","02 later","dbGetQuery","ledgr_parameter_query","select [] 492 chars",1,0.0051
+"integration","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0049
+"integration","history","02 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0044
+"integration","history","02 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0041
+"integration","history","02 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0039
+"integration","history","02 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.003
+"integration","history","02 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0027
+"integration","history","02 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0024
+"integration","history","02 later","dbCommit","ledgr_store_transaction","",1,0.0022
+"integration","history","02 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0021
+"integration","history","02 later","duckdb_register","ledgr_diagnostic_register","",2,0.002
+"integration","history","02 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0019
+"integration","history","02 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0019
+"integration","history","02 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0017
+"integration","history","02 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0016
+"integration","history","02 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0016
+"integration","history","02 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",1,0.0015
+"integration","history","02 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0014
+"integration","history","02 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0013
+"integration","history","02 later","dbBegin","ledgr_store_transaction","",1,0.001
+"integration","history","02 later","duckdb_unregister","ledgr_diagnostic_decode","",1,9e-04
+"integration","history","02 later","duckdb_unregister","ledgr_store_transaction","",1,6e-04
+"base","history","03 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2332
+"base","history","03 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10026 chars",1,0.2143
+"base","history","03 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0278
+"base","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",10,0.0173
+"base","history","03 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0121
+"base","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0106
+"base","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0094
+"base","history","03 later","dbGetQuery","ledgr_parameter_query","with [] 1924 chars",1,0.0094
+"base","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0087
+"base","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.007
+"base","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0065
+"base","history","03 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.006
+"base","history","03 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0057
+"base","history","03 later","dbGetQuery","ledgr_parameter_query","select [] 491 chars",1,0.0056
+"base","history","03 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0042
+"base","history","03 later","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",3,0.0041
+"base","history","03 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0038
+"base","history","03 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0035
+"base","history","03 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0031
+"base","history","03 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0028
+"base","history","03 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0024
+"base","history","03 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0024
+"base","history","03 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0023
+"base","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",1,0.002
+"base","history","03 later","duckdb_register","ledgr_diagnostic_register","",2,0.0018
+"base","history","03 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0016
+"base","history","03 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0015
+"base","history","03 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0012
+"base","history","03 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0011
+"base","history","03 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.001
+"base","history","03 later","dbCommit","ledgr_store_transaction","",1,9e-04
+"base","history","03 later","dbBegin","ledgr_store_transaction","",1,8e-04
+"base","history","03 later","duckdb_unregister","ledgr_diagnostic_decode","",1,7e-04
+"base","history","03 later","duckdb_unregister","ledgr_store_transaction","",1,3e-04
+"candidate","history","03 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12026 chars",1,0.2801
+"candidate","history","03 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2401
+"candidate","history","03 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0271
+"candidate","history","03 later","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",1,0.0102
+"candidate","history","03 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.01
+"candidate","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",5,0.0096
+"candidate","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",5,0.0095
+"candidate","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",11,0.009
+"candidate","history","03 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0074
+"candidate","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0068
+"candidate","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",1,0.0059
+"candidate","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",1,0.0051
+"candidate","history","03 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0048
+"candidate","history","03 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0045
+"candidate","history","03 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0045
+"candidate","history","03 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0043
+"candidate","history","03 later","dbGetQuery","ledgr_parameter_query","select [] 492 chars",1,0.0038
+"candidate","history","03 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0036
+"candidate","history","03 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0032
+"candidate","history","03 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0026
+"candidate","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",1,0.0026
+"candidate","history","03 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0024
+"candidate","history","03 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0018
+"candidate","history","03 later","duckdb_register","ledgr_diagnostic_register","",2,0.0017
+"candidate","history","03 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0016
+"candidate","history","03 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0016
+"candidate","history","03 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0015
+"candidate","history","03 later","dbRollback","ledgr_diagnostic_consistent_read","",1,0.0013
+"candidate","history","03 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0013
+"candidate","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",1,0.0011
+"candidate","history","03 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.001
+"candidate","history","03 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.001
+"candidate","history","03 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.001
+"candidate","history","03 later","dbBegin","ledgr_diagnostic_consistent_read","",1,9e-04
+"candidate","history","03 later","duckdb_unregister","ledgr_diagnostic_decode","",1,5e-04
+"candidate","history","03 later","duckdb_unregister","ledgr_parameter_read","",1,3e-04
+"integration","history","03 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2205
+"integration","history","03 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10028 chars",1,0.217
+"integration","history","03 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0215
+"integration","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",10,0.0177
+"integration","history","03 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0115
+"integration","history","03 later","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",1,0.0096
+"integration","history","03 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0094
+"integration","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0084
+"integration","history","03 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0073
+"integration","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0071
+"integration","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0066
+"integration","history","03 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0054
+"integration","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0053
+"integration","history","03 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0051
+"integration","history","03 later","dbGetQuery","ledgr_parameter_query","select [] 492 chars",1,0.0048
+"integration","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0047
+"integration","history","03 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0042
+"integration","history","03 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0042
+"integration","history","03 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0042
+"integration","history","03 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0033
+"integration","history","03 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0022
+"integration","history","03 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0022
+"integration","history","03 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0021
+"integration","history","03 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0019
+"integration","history","03 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0017
+"integration","history","03 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",1,0.0016
+"integration","history","03 later","duckdb_register","ledgr_diagnostic_register","",2,0.0015
+"integration","history","03 later","dbBegin","ledgr_store_transaction","",1,0.0014
+"integration","history","03 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0013
+"integration","history","03 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0013
+"integration","history","03 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0013
+"integration","history","03 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0012
+"integration","history","03 later","dbCommit","ledgr_store_transaction","",1,0.001
+"integration","history","03 later","duckdb_unregister","ledgr_diagnostic_decode","",1,5e-04
+"integration","history","03 later","duckdb_unregister","ledgr_store_transaction","",1,3e-04
+"base","history","04 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2492
+"base","history","04 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10027 chars",1,0.2167
+"base","history","04 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0213
+"base","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.011
+"base","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",10,0.0098
+"base","history","04 later","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",1,0.0094
+"base","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.009
+"base","history","04 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.009
+"base","history","04 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0076
+"base","history","04 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0069
+"base","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.006
+"base","history","04 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0059
+"base","history","04 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0056
+"base","history","04 later","dbGetQuery","ledgr_parameter_query","select [] 492 chars",1,0.0047
+"base","history","04 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0046
+"base","history","04 later","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",3,0.0045
+"base","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0044
+"base","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0039
+"base","history","04 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0036
+"base","history","04 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0033
+"base","history","04 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.003
+"base","history","04 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0028
+"base","history","04 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0023
+"base","history","04 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0019
+"base","history","04 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0016
+"base","history","04 later","duckdb_register","ledgr_diagnostic_register","",2,0.0015
+"base","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",1,0.0014
+"base","history","04 later","dbCommit","ledgr_store_transaction","",1,0.0013
+"base","history","04 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0013
+"base","history","04 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0012
+"base","history","04 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0011
+"base","history","04 later","dbBegin","ledgr_store_transaction","",1,8e-04
+"base","history","04 later","duckdb_unregister","ledgr_diagnostic_decode","",1,7e-04
+"base","history","04 later","duckdb_unregister","ledgr_store_transaction","",1,4e-04
+"candidate","history","04 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12027 chars",1,0.2824
+"candidate","history","04 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2129
+"candidate","history","04 later","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",1,0.0324
+"candidate","history","04 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0315
+"candidate","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",11,0.0127
+"candidate","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",5,0.0123
+"candidate","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",5,0.0095
+"candidate","history","04 later","dbGetQuery","ledgr_parameter_query","select [] 493 chars",1,0.0088
+"candidate","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",1,0.0079
+"candidate","history","04 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0069
+"candidate","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0065
+"candidate","history","04 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0056
+"candidate","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",1,0.0056
+"candidate","history","04 later","duckdb_register","ledgr_diagnostic_register","",2,0.0055
+"candidate","history","04 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0049
+"candidate","history","04 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0049
+"candidate","history","04 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0043
+"candidate","history","04 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0042
+"candidate","history","04 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0041
+"candidate","history","04 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.004
+"candidate","history","04 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.004
+"candidate","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",1,0.0032
+"candidate","history","04 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0028
+"candidate","history","04 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0027
+"candidate","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",1,0.0024
+"candidate","history","04 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0021
+"candidate","history","04 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0019
+"candidate","history","04 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0019
+"candidate","history","04 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0014
+"candidate","history","04 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0013
+"candidate","history","04 later","dbRollback","ledgr_diagnostic_consistent_read","",1,0.0011
+"candidate","history","04 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.001
+"candidate","history","04 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,9e-04
+"candidate","history","04 later","dbBegin","ledgr_diagnostic_consistent_read","",1,8e-04
+"candidate","history","04 later","duckdb_unregister","ledgr_diagnostic_decode","",1,4e-04
+"candidate","history","04 later","duckdb_unregister","ledgr_parameter_read","",1,3e-04
+"integration","history","04 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10028 chars",1,0.298
+"integration","history","04 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2193
+"integration","history","04 later","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",1,0.0396
+"integration","history","04 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0148
+"integration","history","04 later","dbGetQuery","ledgr_parameter_query","select [] 493 chars",1,0.0092
+"integration","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",10,0.0087
+"integration","history","04 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0085
+"integration","history","04 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.008
+"integration","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0076
+"integration","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0069
+"integration","history","04 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0057
+"integration","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0052
+"integration","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0051
+"integration","history","04 later","duckdb_register","ledgr_diagnostic_register","",2,0.0049
+"integration","history","04 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0043
+"integration","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0041
+"integration","history","04 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.004
+"integration","history","04 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0036
+"integration","history","04 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",1,0.0035
+"integration","history","04 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0031
+"integration","history","04 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0031
+"integration","history","04 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0026
+"integration","history","04 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0024
+"integration","history","04 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0018
+"integration","history","04 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0017
+"integration","history","04 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0016
+"integration","history","04 later","dbBegin","ledgr_store_transaction","",1,0.0014
+"integration","history","04 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0014
+"integration","history","04 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0013
+"integration","history","04 later","dbCommit","ledgr_store_transaction","",1,0.0011
+"integration","history","04 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0011
+"integration","history","04 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,9e-04
+"integration","history","04 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,9e-04
+"integration","history","04 later","duckdb_unregister","ledgr_store_transaction","",1,7e-04
+"integration","history","04 later","duckdb_unregister","ledgr_diagnostic_decode","",1,6e-04
+"base","history","05 other","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10027 chars",1,0.2577
+"base","history","05 other","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2293
+"base","history","05 other","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",3,0.0138
+"base","history","05 other","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0135
+"base","history","05 other","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",1,0.0134
+"base","history","05 other","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0115
+"base","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",10,0.0101
+"base","history","05 other","dbGetQuery","ledgr_parameter_query","select [] 492 chars",1,0.0092
+"base","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0092
+"base","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0091
+"base","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0089
+"base","history","05 other","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0085
+"base","history","05 other","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.006
+"base","history","05 other","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.005
+"base","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0048
+"base","history","05 other","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0042
+"base","history","05 other","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0039
+"base","history","05 other","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0038
+"base","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0038
+"base","history","05 other","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.003
+"base","history","05 other","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0027
+"base","history","05 other","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0026
+"base","history","05 other","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0022
+"base","history","05 other","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0018
+"base","history","05 other","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0018
+"base","history","05 other","duckdb_register","ledgr_diagnostic_register","",2,0.0015
+"base","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",1,0.0013
+"base","history","05 other","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0012
+"base","history","05 other","dbBegin","ledgr_store_transaction","",1,0.0011
+"base","history","05 other","dbCommit","ledgr_store_transaction","",1,0.001
+"base","history","05 other","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.001
+"base","history","05 other","dbExecute","ledgr_store_open","set [] 121 chars",1,0.001
+"base","history","05 other","duckdb_unregister","ledgr_diagnostic_decode","",1,5e-04
+"base","history","05 other","duckdb_unregister","ledgr_store_transaction","",1,3e-04
+"candidate","history","05 other","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12027 chars",1,0.3108
+"candidate","history","05 other","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2143
+"candidate","history","05 other","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0146
+"candidate","history","05 other","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",1,0.0138
+"candidate","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",11,0.0111
+"candidate","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",5,0.0094
+"candidate","history","05 other","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0094
+"candidate","history","05 other","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.008
+"candidate","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",5,0.0061
+"candidate","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0058
+"candidate","history","05 other","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0055
+"candidate","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",1,0.0053
+"candidate","history","05 other","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.005
+"candidate","history","05 other","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0041
+"candidate","history","05 other","dbGetQuery","ledgr_parameter_query","select [] 493 chars",1,0.004
+"candidate","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",1,0.0037
+"candidate","history","05 other","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0034
+"candidate","history","05 other","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0032
+"candidate","history","05 other","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0031
+"candidate","history","05 other","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0031
+"candidate","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",1,0.0031
+"candidate","history","05 other","duckdb_register","ledgr_diagnostic_register","",2,0.0028
+"candidate","history","05 other","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0026
+"candidate","history","05 other","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.002
+"candidate","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",1,0.0018
+"candidate","history","05 other","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0017
+"candidate","history","05 other","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0016
+"candidate","history","05 other","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0016
+"candidate","history","05 other","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0016
+"candidate","history","05 other","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0013
+"candidate","history","05 other","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0013
+"candidate","history","05 other","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.001
+"candidate","history","05 other","dbRollback","ledgr_diagnostic_consistent_read","",1,9e-04
+"candidate","history","05 other","duckdb_unregister","ledgr_parameter_read","",1,9e-04
+"candidate","history","05 other","dbBegin","ledgr_diagnostic_consistent_read","",1,8e-04
+"candidate","history","05 other","duckdb_unregister","ledgr_diagnostic_decode","",1,5e-04
+"integration","history","05 other","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10028 chars",1,0.2431
+"integration","history","05 other","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2348
+"integration","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",10,0.0182
+"integration","history","05 other","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",1,0.0173
+"integration","history","05 other","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0125
+"integration","history","05 other","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0114
+"integration","history","05 other","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0093
+"integration","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0091
+"integration","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0075
+"integration","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0073
+"integration","history","05 other","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0066
+"integration","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0061
+"integration","history","05 other","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0059
+"integration","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0051
+"integration","history","05 other","dbGetQuery","ledgr_parameter_query","select [] 493 chars",1,0.004
+"integration","history","05 other","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0039
+"integration","history","05 other","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0036
+"integration","history","05 other","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0032
+"integration","history","05 other","duckdb_register","ledgr_diagnostic_register","",2,0.0031
+"integration","history","05 other","dbBegin","ledgr_store_transaction","",1,0.0026
+"integration","history","05 other","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0026
+"integration","history","05 other","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0026
+"integration","history","05 other","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0025
+"integration","history","05 other","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0022
+"integration","history","05 other","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0019
+"integration","history","05 other","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0018
+"integration","history","05 other","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",1,0.0017
+"integration","history","05 other","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0016
+"integration","history","05 other","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0012
+"integration","history","05 other","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0012
+"integration","history","05 other","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0012
+"integration","history","05 other","dbCommit","ledgr_store_transaction","",1,0.0011
+"integration","history","05 other","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0011
+"integration","history","05 other","duckdb_unregister","ledgr_diagnostic_decode","",1,6e-04
+"integration","history","05 other","duckdb_unregister","ledgr_store_transaction","",1,3e-04
+"base","history","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2357 chars",10,3.0592
+"base","history","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2356 chars",2,0.5566
+"base","history","open","dbGetQuery","ledgr_r5_query","select [membership,universe,equity] 12099 chars",1,0.4136
+"base","history","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2351 chars",1,0.3038
+"base","history","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 1866 chars",1,0.2091
+"base","history","open","dbGetQuery","ledgr_r5_query","select [snapshot_bars,bars] 1294 chars",1,0.0574
+"base","history","open","dbGetQuery","ledgr_r5_query","select [membership,snapshot_bars,bars,equity] 7725 chars",1,0.0501
+"base","history","open","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",2,0.0255
+"base","history","open","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",3,0.0168
+"base","history","open","dbGetQuery","ledgr_parameter_query","with [] 1922 chars",1,0.0154
+"base","history","open","dbGetQuery","ledgr_native_query","with [] 1093 chars",1,0.015
+"base","history","open","dbGetQuery","ledgr_r5_query","select [membership,snapshot_bars,bars,equity,duckdb_] 1307 chars",1,0.0117
+"base","history","open","dbGetQuery","ledgr_parameter_query","select [] 492 chars",2,0.0104
+"base","history","open","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",5,0.0084
+"base","history","open","dbGetQuery","ledgr_parameter_query","select [] 490 chars",1,0.008
+"base","history","open","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.008
+"base","history","open","dbGetQuery","ledgr_parameter_query","select [] 913 chars",1,0.0048
+"base","history","open","dbGetQuery","ledgr_run_open","select [runs] 762 chars",1,0.0048
+"base","history","open","dbExecute","ledgr_store_open","set [] 121 chars",3,0.0046
+"base","history","open","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",3,0.0037
+"base","history","open","duckdb_register","ledgr_diagnostic_register","",4,0.0034
+"base","history","open","dbGetQuery","ledgr_r5_query","with [] 873 chars",1,0.0034
+"base","history","open","dbGetQuery","","select [] 121 chars",1,0.003
+"base","history","open","dbSendQuery","ledgr_instrument_section","select [] 351 chars",1,0.003
+"base","history","open","dbExecute","ledgr_checkpoint_duckdb","checkpoint [] 18 chars",2,0.0029
+"base","history","open","dbGetQuery","ledgr_check_embedded_header","select [] 80 chars",1,0.0028
+"base","history","open","dbCommit","ledgr_store_transaction","",2,0.0027
+"base","history","open","dbGetQuery","ledgr_run_check_fields","select [features] 84 chars",1,0.0026
+"base","history","open","dbGetQuery","ledgr_snapshot_metadata_rows","select [bars] 340 chars",1,0.0024
+"base","history","open","dbBegin","ledgr_store_transaction","",2,0.0023
+"base","history","open","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0018
+"base","history","open","dbGetQuery","ledgr_r5_query","select [] 127 chars",1,0.0016
+"base","history","open","dbGetQuery","ledgr_r5_query","select [] 47 chars",1,0.0013
+"base","history","open","duckdb_unregister","ledgr_parameter_read","",2,9e-04
+"base","history","open","duckdb_unregister","ledgr_native_query","",1,4e-04
+"base","history","open","duckdb_unregister","ledgr_store_transaction","",1,4e-04
+"base","history","open","dbFetch","ledgr_instrument_section","",2,2e-04
+"base","history","open","dbClearResult","ledgr_instrument_section","",1,1e-04
+"candidate","history","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2357 chars",10,2.9436
+"candidate","history","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2356 chars",2,0.5596
+"candidate","history","open","dbGetQuery","ledgr_r5_query","select [membership,universe,equity] 12099 chars",1,0.3975
+"candidate","history","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2351 chars",1,0.2894
+"candidate","history","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 1866 chars",1,0.196
+"candidate","history","open","dbGetQuery","ledgr_r5_query","select [membership,snapshot_bars,bars,equity] 7725 chars",1,0.0525
+"candidate","history","open","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",3,0.0352
+"candidate","history","open","dbGetQuery","ledgr_r5_query","select [snapshot_bars,bars] 1294 chars",1,0.0346
+"candidate","history","open","dbGetQuery","ledgr_parameter_query","select [] 493 chars",3,0.0176
+"candidate","history","open","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",3,0.0163
+"candidate","history","open","dbGetQuery","ledgr_r5_query","select [membership,snapshot_bars,bars,equity,duckdb_] 1307 chars",1,0.0102
+"candidate","history","open","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",5,0.0081
+"candidate","history","open","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0076
+"candidate","history","open","dbGetQuery","ledgr_native_query","with [] 1094 chars",1,0.0066
+"candidate","history","open","dbGetQuery","ledgr_run_open","select [runs] 762 chars",1,0.0049
+"candidate","history","open","dbGetQuery","ledgr_parameter_query","select [] 913 chars",1,0.0047
+"candidate","history","open","dbExecute","ledgr_store_open","set [] 121 chars",3,0.004
+"candidate","history","open","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",3,0.0036
+"candidate","history","open","dbGetQuery","","select [] 121 chars",1,0.0034
+"candidate","history","open","duckdb_register","ledgr_diagnostic_register","",4,0.0031
+"candidate","history","open","dbExecute","ledgr_store_settings_pin","set [] 116 chars",3,0.0031
+"candidate","history","open","dbSendQuery","ledgr_instrument_section","select [] 351 chars",1,0.003
+"candidate","history","open","dbGetQuery","ledgr_r5_query","with [] 873 chars",1,0.0026
+"candidate","history","open","dbGetQuery","ledgr_check_embedded_header","select [] 80 chars",1,0.0024
+"candidate","history","open","dbGetQuery","ledgr_snapshot_metadata_rows","select [bars] 340 chars",1,0.0024
+"candidate","history","open","dbBegin","ledgr_store_transaction","",2,0.0023
+"candidate","history","open","dbExecute","ledgr_checkpoint_duckdb","checkpoint [] 18 chars",2,0.002
+"candidate","history","open","dbCommit","ledgr_store_transaction","",2,0.0018
+"candidate","history","open","dbGetQuery","ledgr_r5_query","select [] 127 chars",1,0.0018
+"candidate","history","open","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0017
+"candidate","history","open","dbGetQuery","ledgr_run_check_fields","select [features] 84 chars",1,0.0015
+"candidate","history","open","dbGetQuery","ledgr_r5_query","select [] 47 chars",1,0.0014
+"candidate","history","open","duckdb_unregister","ledgr_parameter_read","",2,9e-04
+"candidate","history","open","duckdb_unregister","ledgr_native_query","",1,4e-04
+"candidate","history","open","duckdb_unregister","ledgr_store_transaction","",1,3e-04
+"candidate","history","open","dbFetch","ledgr_instrument_section","",2,2e-04
+"candidate","history","open","dbClearResult","ledgr_instrument_section","",1,1e-04
+"integration","history","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2357 chars",10,3
+"integration","history","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2356 chars",2,0.637
+"integration","history","open","dbGetQuery","ledgr_r5_query","select [membership,universe,equity] 12099 chars",1,0.4032
+"integration","history","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2351 chars",1,0.3631
+"integration","history","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 1866 chars",1,0.2269
+"integration","history","open","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",3,0.0629
+"integration","history","open","dbGetQuery","ledgr_r5_query","select [membership,snapshot_bars,bars,equity] 7725 chars",1,0.0476
+"integration","history","open","dbGetQuery","ledgr_r5_query","select [snapshot_bars,bars] 1294 chars",1,0.0431
+"integration","history","open","dbGetQuery","ledgr_parameter_query","select [] 493 chars",3,0.0377
+"integration","history","open","dbGetQuery","ledgr_run_open","select [runs] 762 chars",1,0.0171
+"integration","history","open","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.017
+"integration","history","open","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",3,0.0163
+"integration","history","open","duckdb_register","ledgr_diagnostic_register","",4,0.0117
+"integration","history","open","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",5,0.0109
+"integration","history","open","dbGetQuery","ledgr_r5_query","select [membership,snapshot_bars,bars,equity,duckdb_] 1307 chars",1,0.0101
+"integration","history","open","dbExecute","ledgr_store_open","set [] 121 chars",3,0.0082
+"integration","history","open","dbGetQuery","ledgr_native_query","with [] 1094 chars",1,0.0077
+"integration","history","open","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",3,0.0053
+"integration","history","open","dbBegin","ledgr_store_transaction","",2,0.0047
+"integration","history","open","dbCommit","ledgr_store_transaction","",2,0.0043
+"integration","history","open","dbGetQuery","","select [] 121 chars",1,0.004
+"integration","history","open","dbGetQuery","ledgr_parameter_query","select [] 913 chars",1,0.004
+"integration","history","open","dbExecute","ledgr_store_settings_pin","set [] 116 chars",3,0.0036
+"integration","history","open","dbGetQuery","ledgr_run_check_fields","select [features] 84 chars",1,0.0034
+"integration","history","open","dbSendQuery","ledgr_instrument_section","select [] 351 chars",1,0.0033
+"integration","history","open","dbGetQuery","ledgr_check_embedded_header","select [] 80 chars",1,0.0027
+"integration","history","open","dbExecute","ledgr_checkpoint_duckdb","checkpoint [] 18 chars",2,0.0026
+"integration","history","open","dbGetQuery","ledgr_r5_query","with [] 873 chars",1,0.0024
+"integration","history","open","dbGetQuery","ledgr_snapshot_metadata_rows","select [bars] 340 chars",1,0.002
+"integration","history","open","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0019
+"integration","history","open","dbGetQuery","ledgr_r5_query","select [] 127 chars",1,0.0016
+"integration","history","open","dbGetQuery","ledgr_r5_query","select [] 47 chars",1,0.0013
+"integration","history","open","dbFetch","ledgr_instrument_section","",2,8e-04
+"integration","history","open","duckdb_unregister","ledgr_parameter_read","",2,7e-04
+"integration","history","open","duckdb_unregister","ledgr_native_query","",1,4e-04
+"integration","history","open","duckdb_unregister","ledgr_store_transaction","",1,3e-04
+"integration","history","open","dbClearResult","ledgr_instrument_section","",1,1e-04
+"base","history","profile","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",3,0.738
+"base","history","profile","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10026 chars",2,0.5
+"base","history","profile","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10027 chars",1,0.2386
+"base","history","profile","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",3,0.0491
+"base","history","profile","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",3,0.0358
+"base","history","profile","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",3,0.0335
+"base","history","profile","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",30,0.0305
+"base","history","profile","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",3,0.0268
+"base","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",12,0.0253
+"base","history","profile","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",3,0.023
+"base","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",12,0.0193
+"base","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",3,0.0191
+"base","history","profile","dbGetQuery","ledgr_parameter_query","select [] 492 chars",3,0.0183
+"base","history","profile","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",9,0.0177
+"base","history","profile","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",3,0.0167
+"base","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",3,0.0158
+"base","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",3,0.014
+"base","history","profile","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",3,0.0123
+"base","history","profile","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",3,0.0123
+"base","history","profile","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",3,0.0118
+"base","history","profile","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",3,0.0109
+"base","history","profile","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",3,0.0068
+"base","history","profile","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",3,0.0067
+"base","history","profile","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",3,0.0063
+"base","history","profile","duckdb_register","ledgr_diagnostic_register","",6,0.0061
+"base","history","profile","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",3,0.0061
+"base","history","profile","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",3,0.0055
+"base","history","profile","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",3,0.0054
+"base","history","profile","dbExecute","ledgr_store_open","set [] 121 chars",3,0.0052
+"base","history","profile","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",3,0.004
+"base","history","profile","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",3,0.0037
+"base","history","profile","dbCommit","ledgr_store_transaction","",3,0.0034
+"base","history","profile","dbBegin","ledgr_store_transaction","",3,0.0032
+"base","history","profile","duckdb_unregister","ledgr_diagnostic_decode","",3,0.0018
+"base","history","profile","duckdb_unregister","ledgr_store_transaction","",3,0.0012
+"candidate","history","profile","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",3,0.7424
+"candidate","history","profile","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12027 chars",2,0.6678
+"candidate","history","profile","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12026 chars",1,0.2513
+"candidate","history","profile","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",3,0.0864
+"candidate","history","profile","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",33,0.0568
+"candidate","history","profile","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",3,0.0534
+"candidate","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",15,0.0349
+"candidate","history","profile","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",3,0.0334
+"candidate","history","profile","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",3,0.033
+"candidate","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",3,0.0231
+"candidate","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",15,0.0221
+"candidate","history","profile","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",3,0.0197
+"candidate","history","profile","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",3,0.0193
+"candidate","history","profile","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",3,0.019
+"candidate","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",3,0.0158
+"candidate","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",3,0.015
+"candidate","history","profile","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",3,0.0148
+"candidate","history","profile","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",3,0.0131
+"candidate","history","profile","dbGetQuery","ledgr_parameter_query","select [] 493 chars",3,0.0127
+"candidate","history","profile","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",9,0.0124
+"candidate","history","profile","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",3,0.0119
+"candidate","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",3,0.0091
+"candidate","history","profile","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",3,0.009
+"candidate","history","profile","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",3,0.0074
+"candidate","history","profile","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",3,0.0069
+"candidate","history","profile","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",3,0.0064
+"candidate","history","profile","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",3,0.0053
+"candidate","history","profile","duckdb_register","ledgr_diagnostic_register","",6,0.0051
+"candidate","history","profile","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",3,0.0045
+"candidate","history","profile","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",3,0.0044
+"candidate","history","profile","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",3,0.0039
+"candidate","history","profile","dbExecute","ledgr_store_open","set [] 121 chars",3,0.0038
+"candidate","history","profile","dbRollback","ledgr_diagnostic_consistent_read","",3,0.0037
+"candidate","history","profile","dbExecute","ledgr_store_settings_pin","set [] 116 chars",3,0.0035
+"candidate","history","profile","dbBegin","ledgr_diagnostic_consistent_read","",3,0.0024
+"candidate","history","profile","duckdb_unregister","ledgr_diagnostic_decode","",3,0.0016
+"candidate","history","profile","duckdb_unregister","ledgr_parameter_read","",3,0.0011
+"integration","history","profile","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 10027 chars",3,0.8168
+"integration","history","profile","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",3,0.7085
+"integration","history","profile","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",3,0.0467
+"integration","history","profile","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",30,0.0316
+"integration","history","profile","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",3,0.0288
+"integration","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",12,0.0283
+"integration","history","profile","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",3,0.0282
+"integration","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",3,0.0237
+"integration","history","profile","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",3,0.023
+"integration","history","profile","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",9,0.0225
+"integration","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",12,0.0185
+"integration","history","profile","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",3,0.018
+"integration","history","profile","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",3,0.0174
+"integration","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",3,0.0152
+"integration","history","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",3,0.0139
+"integration","history","profile","dbGetQuery","ledgr_parameter_query","select [] 493 chars",3,0.0124
+"integration","history","profile","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",3,0.0113
+"integration","history","profile","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",3,0.011
+"integration","history","profile","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",3,0.0087
+"integration","history","profile","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",3,0.0084
+"integration","history","profile","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",3,0.0073
+"integration","history","profile","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",3,0.0062
+"integration","history","profile","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",3,0.006
+"integration","history","profile","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",3,0.0057
+"integration","history","profile","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",3,0.0056
+"integration","history","profile","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",3,0.0046
+"integration","history","profile","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",3,0.0046
+"integration","history","profile","duckdb_register","ledgr_diagnostic_register","",6,0.0042
+"integration","history","profile","dbExecute","ledgr_store_open","set [] 121 chars",3,0.0034
+"integration","history","profile","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",3,0.0033
+"integration","history","profile","dbExecute","ledgr_store_settings_pin","set [] 116 chars",3,0.0029
+"integration","history","profile","dbCommit","ledgr_store_transaction","",3,0.0027
+"integration","history","profile","dbBegin","ledgr_store_transaction","",3,0.0026
+"integration","history","profile","duckdb_unregister","ledgr_diagnostic_decode","",3,0.0018
+"integration","history","profile","duckdb_unregister","ledgr_store_transaction","",3,8e-04
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 8453 chars",1,0.3092
+"base","point","01 first","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2672
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic,ledger_events] 2711 chars",1,0.1662
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic,ledger_events,snapshot_bars,bars,runs] 1304 chars",1,0.0829
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic] 1085 chars",1,0.0227
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1974 chars",1,0.0222
+"base","point","01 first","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",1,0.0199
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 390 chars",1,0.0188
+"base","point","01 first","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0181
+"base","point","01 first","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0178
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0152
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",10,0.0143
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0109
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0105
+"base","point","01 first","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0092
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 298 chars",1,0.0087
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0084
+"base","point","01 first","dbGetQuery","ledgr_parameter_query","select [] 492 chars",1,0.0082
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0078
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.006
+"base","point","01 first","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0058
+"base","point","01 first","duckdb_register","ledgr_diagnostic_register","",3,0.0052
+"base","point","01 first","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.005
+"base","point","01 first","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",3,0.0048
+"base","point","01 first","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0043
+"base","point","01 first","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0041
+"base","point","01 first","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0038
+"base","point","01 first","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0035
+"base","point","01 first","dbCommit","ledgr_store_transaction","",1,0.0029
+"base","point","01 first","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0028
+"base","point","01 first","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0027
+"base","point","01 first","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0026
+"base","point","01 first","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0025
+"base","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",1,0.0023
+"base","point","01 first","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0019
+"base","point","01 first","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0017
+"base","point","01 first","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0017
+"base","point","01 first","dbBegin","ledgr_store_transaction","",1,0.0016
+"base","point","01 first","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0013
+"base","point","01 first","duckdb_unregister","ledgr_diagnostic_validate_run","",2,0.0012
+"base","point","01 first","duckdb_unregister","ledgr_store_transaction","",1,0.001
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 9325 chars",1,0.2595
+"candidate","point","01 first","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2536
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12328 chars",1,0.2213
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic,ledger_events] 2819 chars",1,0.1048
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic,ledger_events,snapshot_bars,bars,runs] 1394 chars",1,0.0744
+"candidate","point","01 first","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",2,0.0495
+"candidate","point","01 first","dbGetQuery","ledgr_parameter_query","select [] 493 chars",2,0.0355
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic] 1143 chars",1,0.0263
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 2004 chars",1,0.0227
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 404 chars",1,0.0194
+"candidate","point","01 first","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0174
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",13,0.0168
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",5,0.0149
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",5,0.0102
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0098
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",1,0.0082
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 326 chars",1,0.0082
+"candidate","point","01 first","duckdb_register","ledgr_diagnostic_register","",5,0.0079
+"candidate","point","01 first","dbCommit","ledgr_store_transaction","",1,0.0077
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",1,0.0066
+"candidate","point","01 first","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0063
+"candidate","point","01 first","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0063
+"candidate","point","01 first","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0057
+"candidate","point","01 first","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0053
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",2,0.0045
+"candidate","point","01 first","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0043
+"candidate","point","01 first","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0039
+"candidate","point","01 first","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0035
+"candidate","point","01 first","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0031
+"candidate","point","01 first","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.003
+"candidate","point","01 first","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0029
+"candidate","point","01 first","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0027
+"candidate","point","01 first","duckdb_unregister","ledgr_store_transaction","",1,0.0025
+"candidate","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",1,0.0022
+"candidate","point","01 first","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0022
+"candidate","point","01 first","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0021
+"candidate","point","01 first","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0021
+"candidate","point","01 first","dbRollback","ledgr_diagnostic_consistent_read","",1,0.0019
+"candidate","point","01 first","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0018
+"candidate","point","01 first","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0015
+"candidate","point","01 first","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0014
+"candidate","point","01 first","dbBegin","ledgr_diagnostic_consistent_read","",1,0.0013
+"candidate","point","01 first","dbBegin","ledgr_store_transaction","",1,0.0013
+"candidate","point","01 first","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0013
+"candidate","point","01 first","duckdb_unregister","ledgr_diagnostic_validate_run","",2,0.0011
+"candidate","point","01 first","duckdb_unregister","ledgr_diagnostic_decode","",1,6e-04
+"candidate","point","01 first","duckdb_unregister","ledgr_parameter_read","",1,3e-04
+"integration","point","01 first","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.3206
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,holds,hx,mspans,extras,arange] 8453 chars",1,0.2668
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic,ledger_events] 2712 chars",1,0.0938
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic,ledger_events,snapshot_bars,bars,runs] 1304 chars",1,0.0736
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic] 1085 chars",1,0.0251
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0226
+"integration","point","01 first","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",1,0.0215
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1974 chars",1,0.0205
+"integration","point","01 first","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0165
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",10,0.016
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 390 chars",1,0.0146
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0121
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0121
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0091
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 298 chars",1,0.0086
+"integration","point","01 first","dbGetQuery","ledgr_parameter_query","select [] 493 chars",1,0.0085
+"integration","point","01 first","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0076
+"integration","point","01 first","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0075
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0069
+"integration","point","01 first","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0065
+"integration","point","01 first","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.006
+"integration","point","01 first","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0054
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0051
+"integration","point","01 first","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.005
+"integration","point","01 first","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0048
+"integration","point","01 first","duckdb_register","ledgr_diagnostic_register","",3,0.0039
+"integration","point","01 first","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0036
+"integration","point","01 first","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0034
+"integration","point","01 first","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0033
+"integration","point","01 first","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0031
+"integration","point","01 first","dbGetQuery","ledgr_diagnostic_query","select [runs] 84 chars",1,0.0027
+"integration","point","01 first","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0025
+"integration","point","01 first","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0022
+"integration","point","01 first","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.002
+"integration","point","01 first","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.002
+"integration","point","01 first","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0018
+"integration","point","01 first","dbCommit","ledgr_store_transaction","",1,0.0016
+"integration","point","01 first","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0016
+"integration","point","01 first","dbBegin","ledgr_store_transaction","",1,0.0015
+"integration","point","01 first","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0015
+"integration","point","01 first","duckdb_unregister","ledgr_diagnostic_validate_run","",2,0.001
+"integration","point","01 first","duckdb_unregister","ledgr_store_transaction","",1,6e-04
+"base","point","02 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2095
+"base","point","02 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0292
+"base","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0157
+"base","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0134
+"base","point","02 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0118
+"base","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0102
+"base","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0092
+"base","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0088
+"base","point","02 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0084
+"base","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0074
+"base","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0059
+"base","point","02 later","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",3,0.0049
+"base","point","02 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0041
+"base","point","02 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0034
+"base","point","02 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0029
+"base","point","02 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0028
+"base","point","02 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0028
+"base","point","02 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0027
+"base","point","02 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0024
+"base","point","02 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.002
+"base","point","02 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.002
+"base","point","02 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0018
+"base","point","02 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0016
+"base","point","02 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0015
+"base","point","02 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0014
+"base","point","02 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0013
+"candidate","point","02 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2567
+"candidate","point","02 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12328 chars",1,0.2167
+"candidate","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",11,0.0162
+"candidate","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",5,0.015
+"candidate","point","02 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0141
+"candidate","point","02 later","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",1,0.013
+"candidate","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0113
+"candidate","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",5,0.0105
+"candidate","point","02 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0086
+"candidate","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",1,0.0086
+"candidate","point","02 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.008
+"candidate","point","02 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0077
+"candidate","point","02 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0065
+"candidate","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",1,0.0064
+"candidate","point","02 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0063
+"candidate","point","02 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0043
+"candidate","point","02 later","dbGetQuery","ledgr_parameter_query","select [] 493 chars",1,0.0042
+"candidate","point","02 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0034
+"candidate","point","02 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0031
+"candidate","point","02 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0031
+"candidate","point","02 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0029
+"candidate","point","02 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0028
+"candidate","point","02 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0028
+"candidate","point","02 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0028
+"candidate","point","02 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0027
+"candidate","point","02 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0024
+"candidate","point","02 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0022
+"candidate","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",1,0.0022
+"candidate","point","02 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.002
+"candidate","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",1,0.0019
+"candidate","point","02 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0019
+"candidate","point","02 later","dbRollback","ledgr_diagnostic_consistent_read","",1,0.0017
+"candidate","point","02 later","duckdb_register","ledgr_diagnostic_register","",2,0.0014
+"candidate","point","02 later","dbBegin","ledgr_diagnostic_consistent_read","",1,0.0013
+"candidate","point","02 later","duckdb_unregister","ledgr_diagnostic_decode","",1,5e-04
+"candidate","point","02 later","duckdb_unregister","ledgr_parameter_read","",1,3e-04
+"integration","point","02 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2005
+"integration","point","02 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0249
+"integration","point","02 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0162
+"integration","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0114
+"integration","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0113
+"integration","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0095
+"integration","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0089
+"integration","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0082
+"integration","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0074
+"integration","point","02 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0074
+"integration","point","02 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0058
+"integration","point","02 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0052
+"integration","point","02 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0039
+"integration","point","02 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0039
+"integration","point","02 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0036
+"integration","point","02 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0036
+"integration","point","02 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0034
+"integration","point","02 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0032
+"integration","point","02 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0028
+"integration","point","02 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0018
+"integration","point","02 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0018
+"integration","point","02 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0017
+"integration","point","02 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0017
+"integration","point","02 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0013
+"integration","point","02 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0012
+"integration","point","02 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0012
+"integration","point","02 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0011
+"base","point","03 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2267
+"base","point","03 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0141
+"base","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0129
+"base","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0127
+"base","point","03 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0108
+"base","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0106
+"base","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0095
+"base","point","03 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0091
+"base","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0082
+"base","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0073
+"base","point","03 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0071
+"base","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0063
+"base","point","03 later","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",3,0.0052
+"base","point","03 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0051
+"base","point","03 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0047
+"base","point","03 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0045
+"base","point","03 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0034
+"base","point","03 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0026
+"base","point","03 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0025
+"base","point","03 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0022
+"base","point","03 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0017
+"base","point","03 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0017
+"base","point","03 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0016
+"base","point","03 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0015
+"base","point","03 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0014
+"base","point","03 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0013
+"candidate","point","03 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2259
+"candidate","point","03 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12327 chars",1,0.1679
+"candidate","point","03 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0145
+"candidate","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",11,0.0118
+"candidate","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",5,0.0116
+"candidate","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0099
+"candidate","point","03 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0097
+"candidate","point","03 later","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",1,0.0097
+"candidate","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",5,0.0088
+"candidate","point","03 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0084
+"candidate","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",1,0.008
+"candidate","point","03 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0076
+"candidate","point","03 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.007
+"candidate","point","03 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0069
+"candidate","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",1,0.006
+"candidate","point","03 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.005
+"candidate","point","03 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0048
+"candidate","point","03 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0045
+"candidate","point","03 later","dbRollback","ledgr_diagnostic_consistent_read","",1,0.0044
+"candidate","point","03 later","dbGetQuery","ledgr_parameter_query","select [] 493 chars",1,0.0044
+"candidate","point","03 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0026
+"candidate","point","03 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0025
+"candidate","point","03 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0025
+"candidate","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",1,0.0021
+"candidate","point","03 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0021
+"candidate","point","03 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.002
+"candidate","point","03 later","duckdb_register","ledgr_diagnostic_register","",2,0.0017
+"candidate","point","03 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0017
+"candidate","point","03 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0014
+"candidate","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",1,0.0014
+"candidate","point","03 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0012
+"candidate","point","03 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0011
+"candidate","point","03 later","dbBegin","ledgr_diagnostic_consistent_read","",1,0.001
+"candidate","point","03 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.001
+"candidate","point","03 later","duckdb_unregister","ledgr_diagnostic_decode","",1,6e-04
+"candidate","point","03 later","duckdb_unregister","ledgr_parameter_read","",1,4e-04
+"integration","point","03 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2024
+"integration","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0187
+"integration","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.018
+"integration","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.017
+"integration","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0155
+"integration","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.015
+"integration","point","03 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0134
+"integration","point","03 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0114
+"integration","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0091
+"integration","point","03 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0077
+"integration","point","03 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0055
+"integration","point","03 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0046
+"integration","point","03 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0045
+"integration","point","03 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0042
+"integration","point","03 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0033
+"integration","point","03 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0031
+"integration","point","03 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0029
+"integration","point","03 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0028
+"integration","point","03 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0026
+"integration","point","03 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0023
+"integration","point","03 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0022
+"integration","point","03 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0016
+"integration","point","03 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0015
+"integration","point","03 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0014
+"integration","point","03 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0014
+"integration","point","03 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0013
+"integration","point","03 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0013
+"base","point","04 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2332
+"base","point","04 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0207
+"base","point","04 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0148
+"base","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0121
+"base","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0109
+"base","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0107
+"base","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0098
+"base","point","04 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0086
+"base","point","04 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0084
+"base","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0081
+"base","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0075
+"base","point","04 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0066
+"base","point","04 later","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",3,0.0058
+"base","point","04 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0056
+"base","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0048
+"base","point","04 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0046
+"base","point","04 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0037
+"base","point","04 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0034
+"base","point","04 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0032
+"base","point","04 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0029
+"base","point","04 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0022
+"base","point","04 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0022
+"base","point","04 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0021
+"base","point","04 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0018
+"base","point","04 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0016
+"base","point","04 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0014
+"candidate","point","04 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2114
+"candidate","point","04 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12328 chars",1,0.1747
+"candidate","point","04 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0142
+"candidate","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",5,0.0141
+"candidate","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",11,0.0132
+"candidate","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",5,0.0126
+"candidate","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0113
+"candidate","point","04 later","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",1,0.0103
+"candidate","point","04 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0091
+"candidate","point","04 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0081
+"candidate","point","04 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0076
+"candidate","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",1,0.0068
+"candidate","point","04 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0062
+"candidate","point","04 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0052
+"candidate","point","04 later","dbGetQuery","ledgr_parameter_query","select [] 493 chars",1,0.0044
+"candidate","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",1,0.0043
+"candidate","point","04 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0039
+"candidate","point","04 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0038
+"candidate","point","04 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0031
+"candidate","point","04 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.003
+"candidate","point","04 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0026
+"candidate","point","04 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0025
+"candidate","point","04 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0025
+"candidate","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",1,0.002
+"candidate","point","04 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.002
+"candidate","point","04 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.002
+"candidate","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",1,0.0019
+"candidate","point","04 later","dbBegin","ledgr_diagnostic_consistent_read","",1,0.0018
+"candidate","point","04 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0018
+"candidate","point","04 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0017
+"candidate","point","04 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0016
+"candidate","point","04 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0015
+"candidate","point","04 later","duckdb_register","ledgr_diagnostic_register","",2,0.0014
+"candidate","point","04 later","dbRollback","ledgr_diagnostic_consistent_read","",1,8e-04
+"candidate","point","04 later","duckdb_unregister","ledgr_diagnostic_decode","",1,7e-04
+"candidate","point","04 later","duckdb_unregister","ledgr_parameter_read","",1,3e-04
+"integration","point","04 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.1977
+"integration","point","04 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0151
+"integration","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0116
+"integration","point","04 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0115
+"integration","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0091
+"integration","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0091
+"integration","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0083
+"integration","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0073
+"integration","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0059
+"integration","point","04 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0058
+"integration","point","04 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0053
+"integration","point","04 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0036
+"integration","point","04 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0035
+"integration","point","04 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0034
+"integration","point","04 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0033
+"integration","point","04 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0033
+"integration","point","04 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0032
+"integration","point","04 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0028
+"integration","point","04 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0027
+"integration","point","04 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0025
+"integration","point","04 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0019
+"integration","point","04 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0018
+"integration","point","04 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0015
+"integration","point","04 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0015
+"integration","point","04 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0013
+"integration","point","04 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0013
+"integration","point","04 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.001
+"base","point","05 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.1976
+"base","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0157
+"base","point","05 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0147
+"base","point","05 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0138
+"base","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0118
+"base","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0107
+"base","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0105
+"base","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0091
+"base","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0087
+"base","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0077
+"base","point","05 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0067
+"base","point","05 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0065
+"base","point","05 later","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",3,0.0063
+"base","point","05 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0047
+"base","point","05 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0034
+"base","point","05 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0032
+"base","point","05 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0032
+"base","point","05 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0032
+"base","point","05 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.003
+"base","point","05 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0027
+"base","point","05 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0024
+"base","point","05 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0023
+"base","point","05 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.002
+"base","point","05 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0015
+"base","point","05 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0014
+"base","point","05 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0012
+"candidate","point","05 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2508
+"candidate","point","05 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12328 chars",1,0.2489
+"candidate","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",11,0.0309
+"candidate","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",5,0.0307
+"candidate","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",5,0.0188
+"candidate","point","05 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0184
+"candidate","point","05 later","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",1,0.0091
+"candidate","point","05 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0088
+"candidate","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0075
+"candidate","point","05 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0075
+"candidate","point","05 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.007
+"candidate","point","05 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0053
+"candidate","point","05 later","dbBegin","ledgr_diagnostic_consistent_read","",1,0.0052
+"candidate","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",1,0.0051
+"candidate","point","05 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0051
+"candidate","point","05 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0047
+"candidate","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",1,0.0044
+"candidate","point","05 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0044
+"candidate","point","05 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0041
+"candidate","point","05 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0038
+"candidate","point","05 later","dbGetQuery","ledgr_parameter_query","select [] 492 chars",1,0.0037
+"candidate","point","05 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0036
+"candidate","point","05 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0027
+"candidate","point","05 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0026
+"candidate","point","05 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0023
+"candidate","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",1,0.0022
+"candidate","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",1,0.0022
+"candidate","point","05 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0019
+"candidate","point","05 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0018
+"candidate","point","05 later","duckdb_register","ledgr_diagnostic_register","",2,0.0017
+"candidate","point","05 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0017
+"candidate","point","05 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0016
+"candidate","point","05 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0014
+"candidate","point","05 later","dbRollback","ledgr_diagnostic_consistent_read","",1,0.001
+"candidate","point","05 later","duckdb_unregister","ledgr_diagnostic_decode","",1,6e-04
+"candidate","point","05 later","duckdb_unregister","ledgr_parameter_read","",1,3e-04
+"integration","point","05 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2151
+"integration","point","05 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0238
+"integration","point","05 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0168
+"integration","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0132
+"integration","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0121
+"integration","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0119
+"integration","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0092
+"integration","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0083
+"integration","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0073
+"integration","point","05 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0071
+"integration","point","05 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.005
+"integration","point","05 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0042
+"integration","point","05 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0041
+"integration","point","05 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.004
+"integration","point","05 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0035
+"integration","point","05 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0034
+"integration","point","05 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0034
+"integration","point","05 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0031
+"integration","point","05 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0025
+"integration","point","05 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0022
+"integration","point","05 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0022
+"integration","point","05 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0022
+"integration","point","05 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0018
+"integration","point","05 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0014
+"integration","point","05 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0011
+"integration","point","05 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0011
+"integration","point","05 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.001
+"base","point","06 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2388
+"base","point","06 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0163
+"base","point","06 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0116
+"base","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0096
+"base","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0086
+"base","point","06 later","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",3,0.0084
+"base","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0082
+"base","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0081
+"base","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0078
+"base","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0064
+"base","point","06 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.005
+"base","point","06 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0048
+"base","point","06 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0042
+"base","point","06 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0039
+"base","point","06 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0038
+"base","point","06 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0038
+"base","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0038
+"base","point","06 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0037
+"base","point","06 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0026
+"base","point","06 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0022
+"base","point","06 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.002
+"base","point","06 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.002
+"base","point","06 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0018
+"base","point","06 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0015
+"base","point","06 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0014
+"base","point","06 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0012
+"candidate","point","06 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12328 chars",1,0.2382
+"candidate","point","06 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2269
+"candidate","point","06 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0181
+"candidate","point","06 later","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",1,0.0181
+"candidate","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",5,0.0145
+"candidate","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",11,0.0144
+"candidate","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0127
+"candidate","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",5,0.0115
+"candidate","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",1,0.0094
+"candidate","point","06 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0088
+"candidate","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",1,0.0066
+"candidate","point","06 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.006
+"candidate","point","06 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0057
+"candidate","point","06 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0055
+"candidate","point","06 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0049
+"candidate","point","06 later","dbGetQuery","ledgr_parameter_query","select [] 493 chars",1,0.0047
+"candidate","point","06 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0042
+"candidate","point","06 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0037
+"candidate","point","06 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0034
+"candidate","point","06 later","duckdb_register","ledgr_diagnostic_register","",2,0.0031
+"candidate","point","06 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0031
+"candidate","point","06 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0031
+"candidate","point","06 later","dbRollback","ledgr_diagnostic_consistent_read","",1,0.0029
+"candidate","point","06 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0028
+"candidate","point","06 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0025
+"candidate","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",1,0.0023
+"candidate","point","06 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0021
+"candidate","point","06 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0021
+"candidate","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",1,0.0018
+"candidate","point","06 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0013
+"candidate","point","06 later","dbBegin","ledgr_diagnostic_consistent_read","",1,0.0012
+"candidate","point","06 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0012
+"candidate","point","06 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0011
+"candidate","point","06 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.001
+"candidate","point","06 later","duckdb_unregister","ledgr_diagnostic_decode","",1,5e-04
+"candidate","point","06 later","duckdb_unregister","ledgr_parameter_read","",1,3e-04
+"integration","point","06 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2619
+"integration","point","06 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0284
+"integration","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0176
+"integration","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0135
+"integration","point","06 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0132
+"integration","point","06 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0128
+"integration","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0106
+"integration","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0102
+"integration","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0101
+"integration","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0099
+"integration","point","06 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0095
+"integration","point","06 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0075
+"integration","point","06 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0059
+"integration","point","06 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0046
+"integration","point","06 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0044
+"integration","point","06 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0038
+"integration","point","06 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0033
+"integration","point","06 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0031
+"integration","point","06 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0029
+"integration","point","06 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0028
+"integration","point","06 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0028
+"integration","point","06 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0028
+"integration","point","06 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0022
+"integration","point","06 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0013
+"integration","point","06 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0011
+"integration","point","06 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.001
+"integration","point","06 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.001
+"base","point","07 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2016
+"base","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.022
+"base","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0194
+"base","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0138
+"base","point","07 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0136
+"base","point","07 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0129
+"base","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.008
+"base","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0075
+"base","point","07 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0074
+"base","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.007
+"base","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0057
+"base","point","07 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0056
+"base","point","07 later","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",3,0.0041
+"base","point","07 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0036
+"base","point","07 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0034
+"base","point","07 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0032
+"base","point","07 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0028
+"base","point","07 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0027
+"base","point","07 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0022
+"base","point","07 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0022
+"base","point","07 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0019
+"base","point","07 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0018
+"base","point","07 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0014
+"base","point","07 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0013
+"base","point","07 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.001
+"base","point","07 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.001
+"candidate","point","07 later","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12328 chars",1,0.2429
+"candidate","point","07 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.2126
+"candidate","point","07 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0189
+"candidate","point","07 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0174
+"candidate","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",11,0.0152
+"candidate","point","07 later","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",1,0.0143
+"candidate","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",5,0.0136
+"candidate","point","07 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0107
+"candidate","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0104
+"candidate","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",5,0.0102
+"candidate","point","07 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0096
+"candidate","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",1,0.008
+"candidate","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",1,0.0074
+"candidate","point","07 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0069
+"candidate","point","07 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.0064
+"candidate","point","07 later","dbGetQuery","ledgr_parameter_query","select [] 492 chars",1,0.0052
+"candidate","point","07 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0051
+"candidate","point","07 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0037
+"candidate","point","07 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0034
+"candidate","point","07 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.003
+"candidate","point","07 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0029
+"candidate","point","07 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0028
+"candidate","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",1,0.0026
+"candidate","point","07 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0022
+"candidate","point","07 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0019
+"candidate","point","07 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0018
+"candidate","point","07 later","duckdb_register","ledgr_diagnostic_register","",2,0.0017
+"candidate","point","07 later","dbRollback","ledgr_diagnostic_consistent_read","",1,0.0014
+"candidate","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",1,0.0014
+"candidate","point","07 later","dbBegin","ledgr_diagnostic_consistent_read","",1,0.0013
+"candidate","point","07 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.0011
+"candidate","point","07 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.0011
+"candidate","point","07 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0011
+"candidate","point","07 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.001
+"candidate","point","07 later","duckdb_unregister","ledgr_diagnostic_decode","",1,6e-04
+"candidate","point","07 later","duckdb_unregister","ledgr_parameter_read","",1,4e-04
+"integration","point","07 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",1,0.1886
+"integration","point","07 later","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",3,0.0277
+"integration","point","07 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",1,0.0254
+"integration","point","07 later","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",1,0.0143
+"integration","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",4,0.0114
+"integration","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",1,0.0111
+"integration","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0108
+"integration","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",1,0.0086
+"integration","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",4,0.0085
+"integration","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",1,0.0084
+"integration","point","07 later","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",1,0.0078
+"integration","point","07 later","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",1,0.0075
+"integration","point","07 later","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",1,0.0068
+"integration","point","07 later","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",1,0.005
+"integration","point","07 later","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",1,0.0041
+"integration","point","07 later","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",1,0.0034
+"integration","point","07 later","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",1,0.0033
+"integration","point","07 later","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",1,0.0031
+"integration","point","07 later","dbExecute","ledgr_store_open","set [] 121 chars",1,0.0031
+"integration","point","07 later","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",1,0.0029
+"integration","point","07 later","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",1,0.0024
+"integration","point","07 later","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",1,0.0024
+"integration","point","07 later","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",1,0.0023
+"integration","point","07 later","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",1,0.002
+"integration","point","07 later","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0017
+"integration","point","07 later","dbExecute","ledgr_store_settings_pin","set [] 116 chars",1,0.0015
+"integration","point","07 later","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",1,0.001
+"base","point","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2357 chars",10,2.8015
+"base","point","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2356 chars",2,0.6041
+"base","point","open","dbGetQuery","ledgr_r5_query","select [membership,universe,equity] 12099 chars",1,0.44
+"base","point","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2351 chars",1,0.3017
+"base","point","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 1866 chars",1,0.213
+"base","point","open","dbGetQuery","ledgr_r5_query","select [membership,snapshot_bars,bars,equity] 7725 chars",1,0.0569
+"base","point","open","dbGetQuery","ledgr_r5_query","select [snapshot_bars,bars] 1294 chars",1,0.0315
+"base","point","open","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",2,0.0271
+"base","point","open","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",3,0.0172
+"base","point","open","dbGetQuery","ledgr_parameter_query","with [] 1924 chars",1,0.0125
+"base","point","open","dbGetQuery","ledgr_parameter_query","select [] 492 chars",2,0.0104
+"base","point","open","dbGetQuery","ledgr_r5_query","select [membership,snapshot_bars,bars,equity,duckdb_] 1307 chars",1,0.0092
+"base","point","open","dbGetQuery","ledgr_parameter_query","select [] 491 chars",1,0.0077
+"base","point","open","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",5,0.0076
+"base","point","open","dbGetQuery","ledgr_native_query","with [] 1093 chars",1,0.0064
+"base","point","open","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0063
+"base","point","open","dbExecute","ledgr_store_open","set [] 121 chars",3,0.0056
+"base","point","open","dbGetQuery","ledgr_parameter_query","select [] 913 chars",1,0.0051
+"base","point","open","dbGetQuery","ledgr_r5_query","with [] 873 chars",1,0.0051
+"base","point","open","dbGetQuery","ledgr_run_open","select [runs] 762 chars",1,0.005
+"base","point","open","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",3,0.0043
+"base","point","open","dbCommit","ledgr_store_transaction","",2,0.0036
+"base","point","open","dbGetQuery","","select [] 121 chars",1,0.0035
+"base","point","open","duckdb_register","ledgr_diagnostic_register","",4,0.0033
+"base","point","open","dbSendQuery","ledgr_instrument_section","select [] 351 chars",1,0.0027
+"base","point","open","dbGetQuery","ledgr_snapshot_metadata_rows","select [bars] 340 chars",1,0.0026
+"base","point","open","dbBegin","ledgr_store_transaction","",2,0.0024
+"base","point","open","dbGetQuery","ledgr_check_embedded_header","select [] 80 chars",1,0.0023
+"base","point","open","dbExecute","ledgr_checkpoint_duckdb","checkpoint [] 18 chars",2,0.0022
+"base","point","open","dbGetQuery","ledgr_r5_query","select [] 127 chars",1,0.0019
+"base","point","open","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0017
+"base","point","open","dbGetQuery","ledgr_run_check_fields","select [features] 84 chars",1,0.0016
+"base","point","open","dbGetQuery","ledgr_r5_query","select [] 47 chars",1,0.0012
+"base","point","open","duckdb_unregister","ledgr_parameter_read","",2,0.001
+"base","point","open","duckdb_unregister","ledgr_native_query","",1,4e-04
+"base","point","open","duckdb_unregister","ledgr_store_transaction","",1,3e-04
+"base","point","open","dbFetch","ledgr_instrument_section","",2,2e-04
+"base","point","open","dbClearResult","ledgr_instrument_section","",1,1e-04
+"candidate","point","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2357 chars",10,2.9598
+"candidate","point","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2356 chars",2,0.6363
+"candidate","point","open","dbGetQuery","ledgr_r5_query","select [membership,universe,equity] 12099 chars",1,0.4069
+"candidate","point","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2351 chars",1,0.3478
+"candidate","point","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 1866 chars",1,0.2524
+"candidate","point","open","dbGetQuery","ledgr_r5_query","select [membership,snapshot_bars,bars,equity] 7725 chars",1,0.0509
+"candidate","point","open","dbGetQuery","ledgr_r5_query","select [snapshot_bars,bars] 1294 chars",1,0.049
+"candidate","point","open","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",2,0.026
+"candidate","point","open","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",3,0.0168
+"candidate","point","open","dbGetQuery","ledgr_r5_query","select [membership,snapshot_bars,bars,equity,duckdb_] 1307 chars",1,0.0119
+"candidate","point","open","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",1,0.0114
+"candidate","point","open","dbGetQuery","ledgr_check_embedded_header","select [] 80 chars",1,0.0103
+"candidate","point","open","dbGetQuery","ledgr_parameter_query","select [] 492 chars",2,0.0089
+"candidate","point","open","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",5,0.0088
+"candidate","point","open","dbGetQuery","ledgr_native_query","with [] 1094 chars",1,0.0088
+"candidate","point","open","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0073
+"candidate","point","open","dbGetQuery","ledgr_parameter_query","select [] 493 chars",1,0.0061
+"candidate","point","open","dbGetQuery","ledgr_parameter_query","select [] 913 chars",1,0.0057
+"candidate","point","open","dbSendQuery","ledgr_instrument_section","select [] 351 chars",1,0.0048
+"candidate","point","open","dbExecute","ledgr_store_open","set [] 121 chars",3,0.0048
+"candidate","point","open","dbGetQuery","ledgr_run_open","select [runs] 762 chars",1,0.0047
+"candidate","point","open","duckdb_register","ledgr_diagnostic_register","",4,0.0039
+"candidate","point","open","dbGetQuery","","select [] 121 chars",1,0.0037
+"candidate","point","open","dbExecute","ledgr_store_settings_pin","set [] 116 chars",3,0.0032
+"candidate","point","open","dbCommit","ledgr_store_transaction","",2,0.0031
+"candidate","point","open","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",3,0.0031
+"candidate","point","open","dbGetQuery","ledgr_r5_query","with [] 873 chars",1,0.0027
+"candidate","point","open","dbExecute","ledgr_checkpoint_duckdb","checkpoint [] 18 chars",2,0.0026
+"candidate","point","open","dbBegin","ledgr_store_transaction","",2,0.0025
+"candidate","point","open","dbGetQuery","ledgr_snapshot_metadata_rows","select [bars] 340 chars",1,0.0022
+"candidate","point","open","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.002
+"candidate","point","open","dbGetQuery","ledgr_r5_query","select [] 47 chars",1,0.0019
+"candidate","point","open","dbGetQuery","ledgr_run_check_fields","select [features] 84 chars",1,0.0019
+"candidate","point","open","dbGetQuery","ledgr_r5_query","select [] 127 chars",1,0.0018
+"candidate","point","open","duckdb_unregister","ledgr_parameter_read","",2,0.0011
+"candidate","point","open","duckdb_unregister","ledgr_native_query","",1,4e-04
+"candidate","point","open","duckdb_unregister","ledgr_store_transaction","",1,3e-04
+"candidate","point","open","dbFetch","ledgr_instrument_section","",2,2e-04
+"candidate","point","open","dbClearResult","ledgr_instrument_section","",1,1e-04
+"integration","point","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2357 chars",10,2.9729
+"integration","point","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2356 chars",2,0.6178
+"integration","point","open","dbGetQuery","ledgr_r5_query","select [membership,universe,equity] 12099 chars",1,0.4366
+"integration","point","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 2351 chars",1,0.3559
+"integration","point","open","dbGetQuery","ledgr_r5_query","with [snapshot_bars,bars] 1866 chars",1,0.2263
+"integration","point","open","dbGetQuery","ledgr_r5_query","select [membership,snapshot_bars,bars,equity] 7725 chars",1,0.0578
+"integration","point","open","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",3,0.0427
+"integration","point","open","dbGetQuery","ledgr_r5_query","select [snapshot_bars,bars] 1294 chars",1,0.0344
+"integration","point","open","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",3,0.0178
+"integration","point","open","dbGetQuery","ledgr_parameter_query","select [] 493 chars",3,0.0129
+"integration","point","open","dbGetQuery","ledgr_r5_query","select [membership,snapshot_bars,bars,equity,duckdb_] 1307 chars",1,0.0127
+"integration","point","open","dbGetQuery","ledgr_native_query","with [] 1094 chars",1,0.01
+"integration","point","open","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",5,0.0099
+"integration","point","open","dbGetQuery","ledgr_check_embedded_header","select [] 80 chars",1,0.0068
+"integration","point","open","duckdb_register","ledgr_diagnostic_register","",4,0.0065
+"integration","point","open","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",8,0.0065
+"integration","point","open","dbGetQuery","ledgr_run_open","select [runs] 762 chars",1,0.0059
+"integration","point","open","dbSendQuery","ledgr_instrument_section","select [] 351 chars",1,0.0058
+"integration","point","open","dbExecute","ledgr_store_open","set [] 121 chars",3,0.0057
+"integration","point","open","dbGetQuery","ledgr_parameter_query","select [] 913 chars",1,0.0052
+"integration","point","open","dbExecute","ledgr_checkpoint_duckdb","checkpoint [] 18 chars",2,0.0044
+"integration","point","open","dbExecute","ledgr_store_settings_pin","set [] 116 chars",3,0.004
+"integration","point","open","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",3,0.0039
+"integration","point","open","dbGetQuery","","select [] 121 chars",1,0.0038
+"integration","point","open","dbGetQuery","ledgr_r5_query","with [] 873 chars",1,0.0028
+"integration","point","open","dbBegin","ledgr_store_transaction","",2,0.0024
+"integration","point","open","dbGetQuery","ledgr_snapshot_metadata_rows","select [bars] 340 chars",1,0.0023
+"integration","point","open","dbCommit","ledgr_store_transaction","",2,0.002
+"integration","point","open","dbGetQuery","ledgr_run_check_fields","select [features] 84 chars",1,0.002
+"integration","point","open","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",1,0.0019
+"integration","point","open","dbGetQuery","ledgr_r5_query","select [] 127 chars",1,0.0015
+"integration","point","open","dbGetQuery","ledgr_r5_query","select [] 47 chars",1,0.0013
+"integration","point","open","duckdb_unregister","ledgr_native_query","",1,7e-04
+"integration","point","open","dbFetch","ledgr_instrument_section","",2,6e-04
+"integration","point","open","duckdb_unregister","ledgr_parameter_read","",2,5e-04
+"integration","point","open","duckdb_unregister","ledgr_store_transaction","",1,3e-04
+"integration","point","open","dbClearResult","ledgr_instrument_section","",1,2e-04
+"base","point","profile","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",6,1.4904
+"base","point","profile","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",6,0.0983
+"base","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",6,0.0934
+"base","point","profile","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",6,0.0912
+"base","point","profile","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",48,0.0789
+"base","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",6,0.0772
+"base","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",24,0.0753
+"base","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",24,0.0585
+"base","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",6,0.0501
+"base","point","profile","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",6,0.0497
+"base","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",6,0.047
+"base","point","profile","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",6,0.0366
+"base","point","profile","dbGetQuery","ledgr_store_assert_current","select [] 83 chars",18,0.0362
+"base","point","profile","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",6,0.0264
+"base","point","profile","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",6,0.026
+"base","point","profile","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",6,0.0224
+"base","point","profile","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",6,0.0199
+"base","point","profile","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",6,0.0187
+"base","point","profile","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",6,0.0176
+"base","point","profile","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",6,0.0171
+"base","point","profile","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",6,0.0158
+"base","point","profile","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",6,0.0152
+"base","point","profile","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",6,0.0139
+"base","point","profile","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",6,0.0092
+"base","point","profile","dbExecute","ledgr_store_open","set [] 121 chars",6,0.0087
+"base","point","profile","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",6,0.008
+"candidate","point","profile","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",6,1.5852
+"candidate","point","profile","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12328 chars",5,1.2187
+"candidate","point","profile","dbGetQuery","ledgr_diagnostic_query","with [run_diagnostic_pulses,run_diagnostic,membership,universe,snapshot_bars,bars,unproved,holds,hx,mspans,extras,arange] 12327 chars",1,0.2035
+"candidate","point","profile","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",6,0.112
+"candidate","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",6,0.0894
+"candidate","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 81 chars",30,0.0833
+"candidate","point","profile","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",66,0.0783
+"candidate","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 122 chars",30,0.0647
+"candidate","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1513 chars",6,0.0463
+"candidate","point","profile","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",6,0.0458
+"candidate","point","profile","dbGetQuery","ledgr_parameter_query","with [] 1928 chars",4,0.0447
+"candidate","point","profile","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",6,0.0396
+"candidate","point","profile","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",6,0.0394
+"candidate","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1492 chars",6,0.039
+"candidate","point","profile","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",6,0.0368
+"candidate","point","profile","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",18,0.0323
+"candidate","point","profile","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",6,0.0307
+"candidate","point","profile","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",6,0.0244
+"candidate","point","profile","dbGetQuery","ledgr_parameter_query","with [] 1926 chars",2,0.0225
+"candidate","point","profile","dbGetQuery","ledgr_parameter_query","select [] 493 chars",4,0.0219
+"candidate","point","profile","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",6,0.0218
+"candidate","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic_pulses,run_diagnostic] 110 chars",6,0.021
+"candidate","point","profile","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",6,0.0208
+"candidate","point","profile","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",6,0.0207
+"candidate","point","profile","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",6,0.0189
+"candidate","point","profile","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",6,0.0152
+"candidate","point","profile","dbGetQuery","ledgr_parameter_query","select [] 492 chars",2,0.0122
+"candidate","point","profile","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",6,0.0116
+"candidate","point","profile","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",6,0.0113
+"candidate","point","profile","duckdb_register","ledgr_diagnostic_register","",12,0.0107
+"candidate","point","profile","dbRollback","ledgr_diagnostic_consistent_read","",6,0.0102
+"candidate","point","profile","dbGetQuery","ledgr_diagnostic_query","select [runs] 94 chars",6,0.01
+"candidate","point","profile","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",6,0.0098
+"candidate","point","profile","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",6,0.0082
+"candidate","point","profile","dbExecute","ledgr_store_open","set [] 121 chars",6,0.008
+"candidate","point","profile","dbBegin","ledgr_diagnostic_consistent_read","",6,0.0068
+"candidate","point","profile","dbExecute","ledgr_store_settings_pin","set [] 116 chars",6,0.0068
+"candidate","point","profile","duckdb_unregister","ledgr_diagnostic_decode","",6,0.0032
+"candidate","point","profile","duckdb_unregister","ledgr_parameter_read","",6,0.0027
+"integration","point","profile","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 361 chars",6,1.4458
+"integration","point","profile","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 213 chars",6,0.1096
+"integration","point","profile","dbGetQuery","ledgr_run_snapshot_history_start","select [snapshot_bars,bars] 98 chars",6,0.0853
+"integration","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 71 chars",24,0.0836
+"integration","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1485 chars",6,0.0762
+"integration","point","profile","dbGetQuery","ledgr_diagnostic_query","select [current_transaction_id] 49 chars",48,0.0744
+"integration","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 112 chars",24,0.0706
+"integration","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1698 chars",6,0.0655
+"integration","point","profile","dbGetQuery","ledgr_store_assert_current","select [] 272 chars",18,0.0539
+"integration","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1478 chars",6,0.0507
+"integration","point","profile","dbGetQuery","ledgr_diagnostic_query","select [run_diagnostic] 1499 chars",6,0.0479
+"integration","point","profile","dbGetQuery","ledgr_availability_marks_rows","select [snapshot_bars,bars] 163 chars",6,0.0466
+"integration","point","profile","dbGetQuery","ledgr_availability_read_table","select [] 722 chars",6,0.0373
+"integration","point","profile","dbGetQuery","ledgr_availability_read_table","select [] 355 chars",6,0.0286
+"integration","point","profile","dbGetQuery","ledgr_availability_read_table","select [] 286 chars",6,0.0279
+"integration","point","profile","dbGetQuery","ledgr_availability_read_table","select [membership,universe] 323 chars",6,0.0255
+"integration","point","profile","dbGetQuery","ledgr_availability_read_table","select [] 391 chars",6,0.0202
+"integration","point","profile","dbGetQuery","ledgr_valuation_summary_evidence","select [equity] 87 chars",6,0.0192
+"integration","point","profile","dbGetQuery","ledgr_availability_positions_timeline","select [run_diagnostic,ledger_events] 406 chars",6,0.0173
+"integration","point","profile","dbGetQuery","ledgr_run_completion_read","select [] 60 chars",6,0.0138
+"integration","point","profile","dbGetQuery","ledgr_run_source_row","select [runs] 189 chars",6,0.012
+"integration","point","profile","dbGetQuery","ledgr_snapshot_verification_envelope","select [] 99 chars",6,0.0118
+"integration","point","profile","dbGetQuery","ledgr_backtest_terminal_evidence","select [runs] 55 chars",6,0.0109
+"integration","point","profile","dbGetQuery","ledgr_open_duckdb_with_retry","select [duckdb_] 42 chars",6,0.0106
+"integration","point","profile","dbExecute","ledgr_store_open","set [] 121 chars",6,0.0084
+"integration","point","profile","dbGetQuery","ledgr_database","select [duckdb_] 81 chars",6,0.0077
+"integration","point","profile","dbExecute","ledgr_store_settings_pin","set [] 116 chars",6,0.0069

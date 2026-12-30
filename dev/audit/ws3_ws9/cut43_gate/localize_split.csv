@@ -1,0 +1,49 @@
+"build","kind","phase","calls","dbi_s","read_s","r_side_s"
+"base","history","01 first",72,1.3586,4.218,2.8594
+"candidate","history","01 first",77,1.2422,4.5476,3.3054
+"integration","history","01 first",73,1.2752,3.983,2.7078
+"base","point","01 first",61,1.1068,1.8956,0.7888
+"candidate","point","01 first",77,1.2495,1.95,0.7005
+"integration","point","01 first",62,1.0353,1.7565,0.7212
+"base","history","02 later",52,0.6677,2.9072,2.2395
+"candidate","history","02 later",57,0.6549,3.5861,2.9312
+"integration","history","02 later",53,0.5689,2.7497,2.1808
+"base","point","02 later",41,0.367,0.8554,0.4884
+"candidate","point","02 later",57,0.6557,1.1473,0.4916
+"integration","point","02 later",42,0.3527,0.7807,0.428
+"base","history","03 later",52,0.6152,2.8068,2.1916
+"candidate","history","03 later",57,0.6738,3.2327,2.5589
+"integration","history","03 later",53,0.5993,2.6931,2.0938
+"base","point","03 later",41,0.3748,0.8018,0.427
+"candidate","point","03 later",57,0.5619,1.0344,0.4725
+"integration","point","03 later",42,0.3747,0.8083,0.4336
+"base","history","04 later",52,0.6177,3.0459,2.4282
+"candidate","history","04 later",57,0.6945,3.2903,2.5958
+"integration","history","04 later",53,0.6871,3.0516,2.3645
+"base","point","04 later",41,0.3965,0.9704,0.5739
+"candidate","point","04 later",57,0.5544,1.062,0.5076
+"integration","point","04 later",42,0.325,0.7783,0.4533
+"base","point","05 later",41,0.3538,0.7766,0.4228
+"candidate","point","05 later",57,0.712,1.154,0.442
+"integration","point","05 later",42,0.3708,0.7835,0.4127
+"base","history","05 other",52,0.6487,3.0572,2.4085
+"candidate","history","05 other",57,0.6691,3.7599,3.0908
+"integration","history","05 other",53,0.6384,3.0786,2.4402
+"base","point","06 later",41,0.3714,0.8159,0.4445
+"candidate","point","06 later",57,0.6498,1.1109,0.4611
+"integration","point","06 later",42,0.4483,0.8545,0.4062
+"base","point","07 later",41,0.3571,0.7685,0.4114
+"candidate","point","07 later",57,0.6502,1.1098,0.4596
+"integration","point","07 later",42,0.3749,0.841,0.4661
+"base","history","open",75,4.8221,NA,NA
+"candidate","history","open",78,4.6262,NA,NA
+"integration","history","open",78,4.9699,NA,NA
+"base","point","open",75,4.6089,NA,NA
+"candidate","point","open",78,4.8757,NA,NA
+"integration","point","open",78,4.8843,NA,NA
+"base","history","profile",156,1.9338,NA,NA
+"candidate","history","profile",171,2.2367,NA,NA
+"integration","history","profile",159,1.9547,NA,NA
+"base","point","profile",246,2.5016,NA,NA
+"candidate","point","profile",342,4.0885,NA,NA
+"integration","point","profile",252,2.468,NA,NA
