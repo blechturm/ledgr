@@ -58,3 +58,19 @@ Patch: add "Quarto and Pandoc presence and versions" to the record list in secti
 ## What was verified and what was not
 
 I read the proposal. I read the fifth and eighth messages (`maintainer_decisions_2026-12-30.md:359-531,819-862`), D4, D5 and section 5 of the synthesis, and rows 14-18, procedure steps 1-15 and T5-T8 of the v0.3.0 decisions. I read `build_library.R`, `verify.R`, `run_floor_checks.R`, `find_snapshot.R`, `gut_verify.R`, `closeout.md`, `proposed_description_floors.md`, the manifest (with row and role counts), `DESCRIPTION` and `tools/check-readme-example.R`. I also read `ws13_design.md` section 1, the third review's restore finding, the LDG-3462 floor witness, `rfc_cycle.md:267-334`, and the Cut 71, WS134, WS135, WS136 and LDG-3462 entries in `tickets.yml`. I compared `DESCRIPTION` and the floor folder across `1c07054f8`, `8459f56b0` and HEAD with `git diff`. I did not check the Cut 65 diff, the WS136 or lint file lists, the forecast, `coordination.md` or the CI workflow lines. I did not check whether P3M still serves the 2026-10-24 archives, whether cpp11 0.5.4 is fetchable, or whether WSL can provide R 4.6.0 and its toolchain. I ran nothing.
+
+## Focused confirmation of the amendments
+
+Read only. I checked section 12 of `cut73_proposal.md` (lines 170-233) against F1-F8, and did not re-review the rest.
+
+- F1: resolved. Clean checkout at the archive's source commit, recorded with the SHA-256. The adaptation is assigned to the certification cut. The LDG-3470 line is amended (`:179-186`).
+- F2: resolved. The evidence discharges T6 and is not the final candidate's proof. Step 6 reruns on the final candidate and G3 covers Ubuntu (`:187-193`).
+- F3: resolved. Decision 4 has both options and their consequences (`:227-233`). The `r_floor` line is tied to decision 2 (`:194-196`).
+- F4: resolved. The rationale rests on the two deciding sentences. Restore mode refuses `--snapshot` and `--resolve-only` and writes no manifest (`:200-209`).
+- F5: resolved. One small note. `verify.R:21` stops on a library that does not exist, and that output is not `VERIFY_FAIL`. So create the witness library empty before running restore.
+- F6: resolved. One note. Logs are now kept under `dev/audit/ws137/`. Redact the home-directory prefix as the LDG-3462 witness did (`dev/audit/ws134/floor_witness/README.md:24`).
+- F7: resolved (`:219-223`).
+- F8: resolved (`:224-225`).
+- New problems: none. Section 12 governs over the earlier mentions of `M4/cut73_close_review.md` and `cut73_snapshot_search.csv`. Those mentions are stale but harmless.
+
+**Verdict: PASS.**
