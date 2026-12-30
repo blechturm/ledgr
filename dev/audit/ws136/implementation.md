@@ -316,3 +316,59 @@ local time.
 The rerun recorded zero failures, errors, skips and warnings. The diff
 against the first correction changes only the nine assertion groups and
 this audit entry.
+
+## Correction round 2
+
+The controls use the real fixtures and alter the captured lines in scratch
+copies of the selected topic cases. Each control ran with its unmodified
+output alongside it. The group numbers and line references follow the
+nine groups in the [close review](close_review.md).
+
+| Group | Planted incorrect output | Before | After | Final assertion |
+| --- | --- | --- | --- | --- |
+| 1 · Completion 193, 203–205 | Repeat the compact `Window:` entry immediately below the original. | Passes | Fails | The exact compact window is line 2 and is the only `Window:` entry. Both full windows still compare in order below the lead. |
+| 2 · Completion 207–208, 217–219 | Swap `2 cash refusals (insufficient_cash)` with `Withheld:` in the summary lead. | Passes | Fails | The exact count immediately precedes `Economic events:` and the reason code occurs once. |
+| 3 · Completion 222–229 | Append `Completion Evidence: summary(bt,what="completion")` after the existing route. | Passes | Fails | One completion call in the whole output, allowing whitespace and quote variants for detection. The exact bare call immediately follows the full status and evaluates to the expected value. |
+| 4 · Completion 231–234, 248–249, 263–264 | Append a second `Run ID:` with the same full 64-character ID to the stopped summary. | Passes | Fails | The full ID is restored exactly once at the expected line below the clipped lead. |
+| 4 · Completion 231–234, 248–249, 263–264 | Insert `Completion Evidence: summary(bt,what="completion")` below the DONE overview header. | Passes | Fails | The DONE overview has the exact header and zero completion calls. |
+| 4 · Completion 231–234, 248–249, 263–264 | Move `Price basis:` before `Economic events:` in the stopped overview. | Passes | Fails | Economic events, price basis and the exact joined STOPPED headline occur in that order. |
+| 5 · Completion 288–292 | Drop the overview's valued period, start with `unevidenced \| DONE (completion evidence unavailable)`, and append `Performance Metrics:`. | Passes | Fails | Choose the overview by the printed object. Compare the ID and full joined status and period before the unavailable count, with indented continuations within 80 columns. |
+| 5 · Completion 288–292 | Repeat the unavailable-evidence summary header after the metric sections. | Passes | Fails | Choose the summary by the printed object. Its exact header appears once at line 1. |
+| 6 · Completion 346 | Omit `First cash refusal:` and leave the bare explanation call. | Passes | Fails | The unique label starts the explanation call and the complete joined labelled entry compares exactly. The call still parses and evaluates. |
+| 6 · Completion 346 | At 80 columns, break immediately after `First cash refusal: ledgr_run_explain(` and put `bt,` on its own indented line. | Passes | Fails | Compare the exact reconstructed labelled command, require indented continuations, and check each physical line against the width. The accepted layout exempts the indivisible quoted instrument argument when it exceeds the width. |
+| 6 · Completion 346 | Append a second `First cash refusal:` label without a call. | Passes | Fails | The label and the call identify the same single entry. |
+| 8 · Plan 93–94, 97 | Pad the fixed-basket continuation with 48 extra spaces at width 48. | Passes | Fails | The exact joined disclosure retains its indentation and each physical line fits the width. |
+| 9 · Result reads 503–504 | At 80 columns, put `intraday` on its own line and place `DONE` and the full UTC period on the next. | Passes | Fails | The complete header occupies the first physical line and the cash count immediately follows. The independent closed-trade count remains exact. |
+| 9 · Result reads 503–504 | Append a second complete intraday header. | Passes | Fails | The intraday header starts exactly once at line 1. |
+
+Group 7's control swapped `INCOMPLETE | Performance: unavailable` and
+`unavailable cash refusals (insufficient_cash)` in the focused persistence
+print. The existing exact two-line vector rejected it before and after.
+
+The pre-existing intraday width sweep accepted the status entry
+`FAILED 2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC` at width 48,
+with the original ID, wrapping and cash count. It accepted the control
+before and after this correction. The sweep checks the timestamp suffix
+and the number of cash count entries. It remains outside the nine
+replacement groups.
+
+The stopped-run overview prints `Valuation: STOPPED`. The roxygen source
+now lists `STOPPED`, and the regenerated `print.ledgr_backtest.Rd` parsed.
+
+All real-output controls passed before and after. The after-control runner
+reported a trailing parse error after saving its complete results. A fresh
+R process verified both saved control runs.
+
+The six topics ran in 263.59 seconds in R 4.6.1 with debug enabled and a
+UTF-8 locale. The topic run finished at 2026-12-30 14:22:32 CET. Across
+80 cases there were zero failures, errors, warnings and skips.
+
+| Topic | Passed |
+| --- | ---: |
+| Completion and valuation disclosure | 987 |
+| Corporate actions and valuation | 190 |
+| Persistence completion evidence | 183 |
+| Plan and result disclosure | 119 |
+| Result reads and explanations | 865 |
+| Standard metrics | 90 |
+| **Total** | **2,434** |

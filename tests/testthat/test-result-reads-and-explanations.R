@@ -499,6 +499,7 @@ test_that("the print headline states an intraday period in full UTC instants and
   }, opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp, run_id = "intraday")
   on.exit(close(bt), add = TRUE)
+  withr::local_options(width = 80L)
   printed <- utils::capture.output(print(bt))
   for (width in c(48L, 80L, 120L)) {
     lines <- withr::with_options(list(width = width), utils::capture.output(print(bt)))
@@ -507,11 +508,9 @@ test_that("the print headline states an intraday period in full UTC instants and
     header <- paste(trimws(lines[seq_len(count - 1L)]), collapse = " ")
     expect_match(header, "2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC$", fixed = FALSE)
   }
-  count <- grep("cash refusals (insufficient_cash)", printed, fixed = TRUE)
-  header <- printed[seq_len(count - 1L)]
-  if (identical(header[[1L]], "intraday")) header[[1L]] <- "intraday |"
-  expect_identical(paste(trimws(header), collapse = " "),
-    "intraday | DONE 2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC")
+  expect_identical(printed[[1L]], "intraday | DONE 2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC")
+  expect_identical(grep("^intraday( \\||$)", printed), 1L)
+  expect_identical(grep("cash refusals (insufficient_cash)", printed, fixed = TRUE), 2L)
   expect_identical(sub("^Closed Trades:\\s+", "", grep("^Closed Trades:", printed, value = TRUE)), "1")
 })
 

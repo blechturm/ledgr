@@ -30,8 +30,8 @@ completion evidence it shows the completion value's status, which is
 then the run's persisted status, and says the evidence is unavailable.
 Economic-event fidelity includes counts by reason when corporate-action
 facts were refused, and the price basis discloses an undeclared basis.
-Availability-aware runs add one valuation headline: current, stale or
-frozen. When any holding froze or any terminal outcome rested on an
+Availability-aware runs add a current, stale, frozen or \code{STOPPED} valuation
+headline. When any holding froze or any terminal outcome rested on an
 assumption rather than settlement evidence, one warning precedes the
 metrics; it has no materiality threshold.
 }

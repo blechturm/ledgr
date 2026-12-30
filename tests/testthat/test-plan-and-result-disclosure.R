@@ -102,6 +102,7 @@ test_that("results name a membership universe and show no assumption label when 
       expect_length(until, 1L)
       entry <- wrapped[seq.int(at, until - 1L)]
       expect_true(all(startsWith(entry[-1L], "  ")))
+      expect_lte(max(nchar(entry, type = "width")), width)
       universe_label <- if (is.character(universe)) {
         "fixed basket (the snapshot's membership facts are not applied)"
       } else {

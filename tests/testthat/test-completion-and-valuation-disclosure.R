@@ -173,6 +173,12 @@ test_that("missing and ambiguous fill associations remain typed UTC missing inst
   expect_identical(ledgr:::ledgr_fill_recording_pulses_from_sessions(fills, sessions[FALSE, ], timing), missing)
 })
 
+completion_route_count <- function(lines) {
+  output <- paste(lines, collapse = "\n")
+  route <- "\\bsummary\\s*\\(\\s*bt\\s*,\\s*what\\s*=\\s*[\"']completion[\"']\\s*\\)"
+  length(regmatches(output, gregexpr(route, output, perl = TRUE))[[1L]])
+}
+
 test_that("both first screens lead with the run status and show each contracted disclosure once", {
   # AAA has no mark on day 3 under a zero-session horizon, so the run stops
   # INCOMPLETE; BBB's six shares never fit the cash.
@@ -203,6 +209,7 @@ test_that("both first screens lead with the run status and show each contracted 
   expect_identical(lead[[1L]], "first-screen | INCOMPLETE (valuation_horizon_exhausted)")
   expect_identical(lead[[2L]],
     "Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC; requested window differs")
+  expect_identical(grep("^Window:", shown), 2L)
   windows <- grep("^  (Requested|Achieved) Window:", shown)
   expect_identical(sub("^  (Requested|Achieved) Window: +", "\\1 Window: ", shown[windows]), c(
     "Requested Window: 2020-01-01T16:00:00Z to 2020-01-04T16:00:00Z",
@@ -221,8 +228,7 @@ test_that("both first screens lead with the run status and show each contracted 
   # other contracted lines appear once.
   once(shown, "valuation_horizon_exhausted")
   expect_lt(2L, grep("Valuation: STOPPED", shown, fixed = TRUE))
-  expect_identical(grep("insufficient_cash", lead, value = TRUE, fixed = TRUE),
-    "2 cash refusals (insufficient_cash)")
+  expect_identical(lead[[length(lead) - 1L]], "2 cash refusals (insufficient_cash)")
   once(shown, "insufficient_cash")
   for (pattern in c("Economic events:", "Valuation: STOPPED", "Price basis:",
                     "Stale-mark horizon:", "History Policy", "2020-01-03T16:00:00Z (AAA)")) {
@@ -238,7 +244,7 @@ test_that("both first screens lead with the run status and show each contracted 
     "2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC"))
   route <- printed[[after_status]]
   expect_identical(route, "summary(bt, what = \"completion\")")
-  expect_identical(which(printed == route), after_status)
+  expect_identical(completion_route_count(printed), 1L)
   expect_identical(eval(parse(text = route)), summary(bt, what = "completion"))
   once(printed, "valuation_horizon_exhausted")
   expect_identical(grep("insufficient_cash", printed, value = TRUE, fixed = TRUE),
@@ -246,6 +252,9 @@ test_that("both first screens lead with the run status and show each contracted 
   expect_identical(printed[[after_status + 1L]], "2 cash refusals (insufficient_cash)")
   valuation_at <- grep("^Valuation: STOPPED", printed)
   expect_length(valuation_at, 1L)
+  price_basis_at <- grep("^Price basis:", printed)
+  expect_lt(grep("^Economic events:", printed), price_basis_at)
+  expect_lt(price_basis_at, valuation_at)
   valuation <- printed[seq.int(valuation_at, grep("^Point in time:", printed) - 1L)]
   expect_identical(paste(trimws(valuation), collapse = " "),
     "Valuation: STOPPED - 1 holding without a permissible mark at 2020-01-03T16:00:00Z (AAA)")
@@ -282,7 +291,7 @@ test_that("both first screens lead with the run status and show each contracted 
   done <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
   printed <- capture.output(print(done))
   expect_identical(printed[[1L]], "result | DONE 2020-01-01 to 2020-01-03 UTC")
-  expect_false(any(grepl('summary(bt, what = "completion")', printed, fixed = TRUE)))
+  expect_identical(completion_route_count(printed), 0L)
   headline <- grep("Economic events:", printed, fixed = TRUE)
   expect_lt(headline, min(grep("^(Sizing coverage|Final actual invested exposure|Metric Calendar)", printed)))
 })
@@ -312,6 +321,9 @@ test_that("the overview keeps the valued period, stop and cash evidence in their
   first <- refused[order(refused$decision_ts_utc, refused$diagnostic_seq)[1L], ]
   expect_identical(first$instrument_id, id)
   expected <- ledgr::ledgr_run_explain(bt, first$instrument_id, first$decision_ts_utc)
+  argument <- paste0(encodeString(id, quote = '"'), ",")
+  time <- format(first$decision_ts_utc, "%Y-%m-%d %H:%M:%S", tz = "UTC")
+  entry <- sprintf('First cash refusal: ledgr_run_explain(bt, %s "%s")', argument, time)
 
   for (width in c(48L, 80L, 120L)) {
     withr::with_options(list(width = width), {
@@ -334,6 +346,12 @@ test_that("the overview keeps the valued period, stop and cash evidence in their
           expect_identical(at, end + 2L)
         }
         call_lines <- shown[seq.int(at, route - 1L)]
+        expect_identical(paste(trimws(call_lines), collapse = " "), entry)
+        expect_true(all(startsWith(call_lines[-1L], "  ")))
+        # An indivisible quoted instrument argument may exceed the console width.
+        over_width <- call_lines[nchar(call_lines, type = "width") > width]
+        allowed <- if (nchar(argument, type = "width") > width) paste0("  ", argument) else character()
+        expect_true(all(over_width %in% allowed))
         call <- sub("^First cash refusal: ", "", paste(call_lines, collapse = "\n"))
         expect_identical(eval(parse(text = call)), expected)
       }
@@ -427,6 +445,7 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
       expect_match(lead[1L], "^x+\\.\\.\\. \\| INCOMPLETE \\(valuation_horizon_exhausted\\)$")
       expect_identical(shown[end + 1L], "")
       expect_identical(shown[end + 2L], paste("Run ID:", id))
+      expect_identical(grep("^Run ID:", shown), end + 2L)
       expect_identical(lead[2L],
         "Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC; requested window differs")
       expect_identical(grep("^Total Return:", lead, value = TRUE), "Total Return: 0.00% (achieved prefix)")
@@ -577,28 +596,27 @@ test_that("without completion evidence both prints show the recorded status and 
   focused <- capture.output(display <- withVisible(print(completion)))
   expect_identical(display, list(value = completion, visible = FALSE))
   expect_identical(focused, c("DONE | Performance: unavailable", "unavailable cash refusals (insufficient_cash)"))
+  withr::local_options(width = 80L)
+  status <- "DONE (completion evidence unavailable)"
   for (object in list(bt, s)) {
     shown <- capture.output(display <- withVisible(print(object)))
     expect_identical(display, list(value = object, visible = FALSE))
-    expect_true(any(grepl("^(unevidenced \\| )?DONE \\(completion evidence unavailable\\)", head(shown, 2L))))
-    expect_identical(grep("cash refusals (insufficient_cash)", shown, fixed = TRUE, value = TRUE),
-                     "unavailable cash refusals (insufficient_cash)")
-    expect_false(any(grepl("ledgr_(run_explain|results)\\(", shown)))
-  }
-  for (shown in list(capture.output(print(bt)), capture.output(print(s)))) {
-    cash <- grep("insufficient_cash", shown, value = TRUE, fixed = TRUE)
+    cash <- grep("insufficient_cash", shown, fixed = TRUE)
     expect_length(cash, 1L)
-    expect_identical(cash, "unavailable cash refusals (insufficient_cash)")
-    if ("Performance Metrics:" %in% shown) {
-      expect_identical(shown[[1L]], "unevidenced | DONE (completion evidence unavailable)")
+    expect_identical(shown[cash], "unavailable cash refusals (insufficient_cash)")
+    if (identical(object, bt)) {
+      header <- shown[seq_len(cash - 1L)]
+      expect_identical(header[[1L]], "unevidenced")
+      expect_true(all(startsWith(header[-(1:2)], "  ")))
+      expect_lte(max(nchar(header, type = "width")), 80L)
+      expect_identical(paste(trimws(header[-1L]), collapse = " "), paste(
+        status, "2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC"))
     } else {
-      header <- shown[seq_len(which(shown == cash) - 1L)]
-      if (identical(header[[1L]], "unevidenced")) header[[1L]] <- "unevidenced |"
-      expect_identical(paste(trimws(header), collapse = " "), paste(
-        "unevidenced | DONE (completion evidence unavailable)",
-        "2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC"))
+      header <- paste("unevidenced |", status)
+      expect_identical(which(shown == header), 1L)
     }
-    expect_length(grep("ledgr_run_explain(", shown, fixed = TRUE), 0L)
+    expect_false(any(grepl("^First cash refusal:|ledgr_(run_explain|results)\\(", shown)))
+    expect_identical(completion_route_count(shown), 0L)
   }
 })
 
@@ -650,6 +668,7 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
         expect_length(line, 1L)
         expect_identical(line, sprintf("%d cash refusals (insufficient_cash)", expected))
         hint <- grep("ledgr_run_explain(", lines, fixed = TRUE)
+        expect_identical(grep("^First cash refusal:", lines), hint)
         diagnostics <- 'See ledgr_results(bt, "diagnostics").'
         route <- grep("ledgr_results(", lines, fixed = TRUE)
         if (expected > 0L) {
@@ -659,9 +678,9 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
           expect_lt(hint, route)
           call_lines <- lines[seq.int(hint, route - 1L)]
           expect_true(all(startsWith(call_lines[-1L], "  ")))
+          expect_identical(paste(trimws(call_lines), collapse = " "), sprintf(
+            'First cash refusal: ledgr_run_explain(bt, "%s", "2020-01-01 16:00:00")', expected_ids[[1L]]))
           call_lines[[1L]] <- sub("^First cash refusal: ", "", call_lines[[1L]])
-          expect_identical(paste(trimws(call_lines), collapse = " "),
-            sprintf('ledgr_run_explain(bt, "%s", "2020-01-01 16:00:00")', expected_ids[[1L]]))
           why <- eval(parse(text = call_lines), list(bt = bt))
           expect_identical(why$instrument_id, expected_ids[[1L]])
           expect_identical(why$ts_utc, first_time)
