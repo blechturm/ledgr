@@ -372,3 +372,50 @@ UTF-8 locale. The topic run finished at 2026-12-30 14:22:32 CET. Across
 | Result reads and explanations | 865 |
 | Standard metrics | 90 |
 | **Total** | **2,434** |
+
+## Correction round 3
+
+Each affected print is compared as one exact vector of physical lines,
+including blank lines and continuations. The unchanged persistence
+assertion already does this. The seven reported controls were reproduced
+in the original tests before editing. The corrected assertions were
+then run with their real fixture output and with the seven reported
+controls and 27 additional substitutions. Each reported control passed
+before and failed after. The additional substitutions were run against
+the corrected assertions and all failed.
+
+| Approved group | Exact print and console widths | Reported case before → after | Three additional cases rejected | Values supplied by the fixture |
+| --- | --- | --- | --- | --- |
+| 1 · Completion 193, 203–205 | Stopped summary at 80 | — | Merge run and compact window, duplicate requested window, rename achieved window | Fixed run ID and UTC bounds |
+| 2 · Completion 207–208, 217–219 | Same stopped summary at 80 | — | Change count to four, move count below economic events, pad count | Fixed count, stop pulse and holding |
+| 3 · Completion 222–229 | Stopped overview at 80 | Merged 87-column status and valued period passes → fails | Move completion route below count, relabel route, split route | Fixed run ID and valued period. The printed route is evaluated against the completion value |
+| 4 · Completion 231–234, 248–249, 263–264 | Stopped and DONE overviews and frozen summary at 80. Long stopped summary at 48, 80 and 120 | Named-object completion call on DONE and indented duplicate full Run ID both pass → fail | Merge frozen warning and return, move DONE price basis below execution clock, rename restored ID | Frozen ID from `long_id`. The clipped and restored lines use the stopped run's `id` |
+| 5 · Completion 288–292 | Unavailable overview and summary at 48, 80 and 120. Focused two-line print is width-independent | Duplicate overview header, cash count moved out of the summary lead and indented status line all pass → fail | Merge status and total return, relabel focused performance, pad overview status continuation | Fixed ID, persisted status and fixture UTC period. Typed missing values remain separate assertions |
+| 6 · Completion 346 | All three prints for the six live and reopened cases at 80, plus the long-instrument witness at 48, 80 and 120 | — | Merge explanation timestamp and diagnostics route, duplicate positive count, change only the explanation timestamp's seconds | Run ID and independently expected count, first instrument and decision time. The long witness uses its existing run ID, quoted argument and UTC stamp |
+| 7 · Persistence 107 | Existing exact, width-independent two-line focused print | — | Duplicate performance line, claim zero instead of unavailable, pad performance line | Fixed persisted status and unavailable count. Refusal and typed-missing assertions remain |
+| 8 · Plan 93–94, 97 | Fixed-basket and membership overviews at 48, 80 and 120 | — | Remove fixed continuation indent, duplicate membership entry, change default horizon marker to declared | Run ID selected by the fixture and fixed universe, horizon and UTC bounds |
+| 9 · Result reads 503–504 | Intraday overview at 48, 80 and 120 | Seven instead of zero cash refusals at 80 passes → fails | Change closed trades to two, pad split valued period, move calendar above economic events | Fixed fixture endpoints and independently checked closed-trade count |
+
+The 80-column settings for the unavailable and intraday overviews now
+live inside the 48, 80 and 120 sweeps because their header wrapping depends
+on console width. The first-screen fixture retains its 80-column setting.
+The live and reopened cash checks also set width 80 because their
+physical overview, explanation call and completion table are compared at
+that width. The long stopped summary matches the same 80-column lead at
+all three console widths. No generated run ID, timestamp or temporary
+path varies in the compared output.
+
+The six topics ran serially in R 4.6.1 with debug enabled and a UTF-8
+locale in 254.17 seconds. Across 80 cases there were zero failures,
+errors, warnings and skips. The focused independent confirmation also
+verified the seven before-and-after controls and the 27 additional controls.
+
+| Topic | Passed |
+| --- | ---: |
+| Completion and valuation disclosure | 612 |
+| Corporate actions and valuation | 190 |
+| Persistence completion evidence | 183 |
+| Plan and result disclosure | 97 |
+| Result reads and explanations | 861 |
+| Standard metrics | 90 |
+| **Total** | **2,033** |

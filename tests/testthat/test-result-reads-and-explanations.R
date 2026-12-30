@@ -499,19 +499,66 @@ test_that("the print headline states an intraday period in full UTC instants and
   }, opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp, run_id = "intraday")
   on.exit(close(bt), add = TRUE)
-  withr::local_options(width = 80L)
-  printed <- utils::capture.output(print(bt))
   for (width in c(48L, 80L, 120L)) {
+    expected <- c(
+      if (width == 48L) {
+        c(
+          "intraday",
+          "DONE 2020-01-01 09:30:00 to 2020-01-01 12:30:00",
+          "  UTC"
+        )
+      } else {
+        "intraday | DONE 2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC"
+      },
+      "0 cash refusals (insufficient_cash)",
+      "",
+      "Opening Cash: $100.00",
+      "Final Equity: $102.00",
+      "Total Return: 2.00%",
+      "Max Drawdown: 0.00%",
+      "Closed Trades: 1",
+      "",
+      if (width == 48L) {
+        c(
+          "Economic events: NOT SUPPLIED - returns may omit",
+          "  distributions",
+          "Price basis: UNDECLARED - distribution double",
+          "  counting cannot be ruled out"
+        )
+      } else {
+        c(
+          "Economic events: NOT SUPPLIED - returns may omit distributions",
+          "Price basis: UNDECLARED - distribution double counting cannot be ruled out"
+        )
+      },
+      "",
+      "Execution Clock: bar_native",
+      "Sizing coverage (pooled): N/A",
+      "Final actual invested exposure: 0.00%",
+      switch(as.character(width),
+        "48" = c(
+          "Sizing intent coverage: unavailable (raw",
+          "  quantity targets)",
+          "Metric Calendar: US equity daily (default) (252",
+          "  days/year * 1 bars/day = 252 bars/year)"
+        ),
+        "80" = c(
+          "Sizing intent coverage: unavailable (raw quantity targets)",
+          "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252",
+          "  bars/year)"
+        ),
+        "120" = c(
+          "Sizing intent coverage: unavailable (raw quantity targets)",
+          "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)"
+        )
+      ),
+      "",
+      "Use summary(bt) for metrics and evidence"
+    )
     lines <- withr::with_options(list(width = width), utils::capture.output(print(bt)))
-    count <- which(grepl("cash refusals (insufficient_cash)", lines, fixed = TRUE))
-    expect_length(count, 1L)
-    header <- paste(trimws(lines[seq_len(count - 1L)]), collapse = " ")
-    expect_match(header, "2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC$", fixed = FALSE)
+    expect_identical(lines, expected)
+    expect_identical(sub("^Closed Trades:\\s+", "", grep("^Closed Trades:", lines, value = TRUE)), "1")
   }
-  expect_identical(printed[[1L]], "intraday | DONE 2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC")
-  expect_identical(grep("^intraday( \\||$)", printed), 1L)
-  expect_identical(grep("cash refusals (insufficient_cash)", printed, fixed = TRUE), 2L)
-  expect_identical(sub("^Closed Trades:\\s+", "", grep("^Closed Trades:", printed, value = TRUE)), "1")
 })
 
 # Routed by LDG-3305: durable completed-result reads need no snapshot content trust.

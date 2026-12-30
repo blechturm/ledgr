@@ -90,45 +90,129 @@ test_that("results name a membership universe and show no assumption label when 
   for (universe in list(ledgr::ledgr_universe_members("U"), "AAA")) {
     exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(), universe = universe,
       opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
-    bt <- ledgr::ledgr_run(exp, run_id = if (is.character(universe)) "fixed" else "members")
+    run_id <- if (is.character(universe)) "fixed" else "members"
+    bt <- ledgr::ledgr_run(exp, run_id = run_id)
     v <- summary(bt, what = "valuation")
-    printed <- utils::capture.output(print(bt))
     summarized <- utils::capture.output(summary(bt))
     for (width in c(48L, 80L, 120L)) {
-      wrapped <- withr::with_options(list(width = width), utils::capture.output(print(bt)))
-      at <- grep("^Point in time:", wrapped)
-      expect_length(at, 1L)
-      until <- grep("^History policy:", wrapped)
-      expect_length(until, 1L)
-      entry <- wrapped[seq.int(at, until - 1L)]
-      expect_true(all(startsWith(entry[-1L], "  ")))
-      expect_lte(max(nchar(entry, type = "width")), width)
-      universe_label <- if (is.character(universe)) {
-        "fixed basket (the snapshot's membership facts are not applied)"
+      point_in_time <- if (is.character(universe)) {
+        switch(as.character(width),
+          "48" = c(
+            "Point in time: fixed basket (the snapshot's",
+            "  membership facts are not applied); valuation",
+            "  stale-mark horizon 5 sessions (default)"
+          ),
+          "80" = c(
+            "Point in time: fixed basket (the snapshot's membership facts are not applied);",
+            "  valuation stale-mark horizon 5 sessions (default)"
+          ),
+          "120" = c(
+            "Point in time: fixed basket (the snapshot's membership facts are not applied); valuation stale-mark horizon 5 sessions",
+            "  (default)"
+          )
+        )
       } else {
-        "membership rule 'U'"
+        switch(as.character(width),
+          "48" = c(
+            "Point in time: membership rule 'U'; valuation",
+            "  stale-mark horizon 5 sessions (default)"
+          ),
+          "80" = c(
+            "Point in time: membership rule 'U'; valuation stale-mark horizon 5 sessions",
+            "  (default)"
+          ),
+          "120" = "Point in time: membership rule 'U'; valuation stale-mark horizon 5 sessions (default)"
+        )
       }
-      expect_identical(paste(trimws(entry), collapse = " "),
-        paste0("Point in time: ", universe_label, "; valuation stale-mark horizon 5 sessions (default)"))
+      expected <- c(
+        if (width == 48L) {
+          c(
+            run_id,
+            "DONE 2020-01-01 16:00:00 to 2020-01-04 16:00:00",
+            "  UTC"
+          )
+        } else {
+          paste(run_id, "| DONE 2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC")
+        },
+        "0 cash refusals (insufficient_cash)",
+        "",
+        "Opening Cash: $100.00",
+        "Final Equity: $100.00",
+        "Total Return: 0.00%",
+        "Max Drawdown: 0.00%",
+        "Closed Trades: 0",
+        "",
+        if (width == 48L) {
+          c(
+            "Economic events: NOT SUPPLIED - returns may omit",
+            "  distributions"
+          )
+        } else {
+          "Economic events: NOT SUPPLIED - returns may omit distributions"
+        },
+        "Price basis: split_adjusted (declared)",
+        if (width == 48L) {
+          c(
+            "Valuation: CURRENT - every held mark was a",
+            "  current close"
+          )
+        } else {
+          "Valuation: CURRENT - every held mark was a current close"
+        },
+        point_in_time,
+        switch(as.character(width),
+          "48" = c(
+            "History policy: price carry 5 sessions",
+            "  (default); output carry off (default); segment",
+            "  limit 4 per fact, at least 16 (default)"
+          ),
+          "80" = c(
+            "History policy: price carry 5 sessions (default); output carry off (default);",
+            "  segment limit 4 per fact, at least 16 (default)"
+          ),
+          "120" = c(
+            "History policy: price carry 5 sessions (default); output carry off (default); segment limit 4 per fact, at least 16",
+            "  (default)"
+          )
+        ),
+        "",
+        "Execution Clock: declared_sessions",
+        "Sizing coverage (pooled): N/A",
+        "Final actual invested exposure: 0.00%",
+        switch(as.character(width),
+          "48" = c(
+            "Sizing intent coverage: unavailable (raw",
+            "  quantity targets)",
+            "Metric Calendar: US equity daily (default) (252",
+            "  days/year * 1 bars/day = 252 bars/year)"
+          ),
+          "80" = c(
+            "Sizing intent coverage: unavailable (raw quantity targets)",
+            "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252",
+            "  bars/year)"
+          ),
+          "120" = c(
+            "Sizing intent coverage: unavailable (raw quantity targets)",
+            "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)"
+          )
+        ),
+        "",
+        "Use summary(bt) for metrics and evidence"
+      )
+      wrapped <- withr::with_options(list(width = width), utils::capture.output(print(bt)))
+      expect_identical(wrapped, expected)
+      expect_false(any(grepl("assumption-backed", wrapped, ignore.case = TRUE)))
     }
     close(bt)
     if (is.character(universe)) {
       expect_identical(v[c("universe_kind", "universe_id")], list(universe_kind = "fixed", universe_id = NA_character_))
-      entry <- printed[seq.int(grep("^Point in time:", printed), grep("^History policy:", printed) - 1L)]
-      expect_identical(paste(trimws(entry), collapse = " "),
-        paste("Point in time: fixed basket (the snapshot's membership facts are not applied);",
-          "valuation stale-mark horizon 5 sessions (default)"))
     } else {
       expect_identical(v[c("universe_kind", "universe_id")], list(universe_kind = "membership", universe_id = "U"))
-      entry <- printed[seq.int(grep("^Point in time:", printed), grep("^History policy:", printed) - 1L)]
-      expect_identical(paste(trimws(entry), collapse = " "),
-        "Point in time: membership rule 'U'; valuation stale-mark horizon 5 sessions (default)")
     }
     expect_true(v$membership_declared)
     # Sessions and membership both carry supplied knowledge times.
     expect_identical(v$assumption_backed_families, character())
     expect_identical(v$assumption_reasons, character())
-    expect_false(any(grepl("assumption-backed", printed, ignore.case = TRUE)))
     expect_false(any(grepl("assumption-backed", summarized, ignore.case = TRUE)))
   }
 })
