@@ -81,6 +81,13 @@ the binding of the restart stores.
    build identity. If a log or record of preparation 6 names the build that
    wrote those session folders, cite it.
 
+**Correction to finding 4 (2026-12-30, after the answer).** The reviewer
+read the two columns of `union_values.csv` the wrong way round: the
+recorded members are `172240c4...` and `68136c1c...`, the current ones
+`22c6d365...` and `c67c5cfa...`. The finding itself stands (members and
+hash both differ); the separate pin precompute of finding 5 confirmed the
+direction. See `parity/direct_review_answer.md`, item 4.
+
 ## What to produce
 
 The corrected two documents and scripts, the new scratch evidence under
