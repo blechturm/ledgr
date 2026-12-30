@@ -424,7 +424,7 @@ difference between the pin and the current build. Outstanding coverage is
 39 of 118 kinds and 75 of 235 workloads. The joint Cut 64 comparison is
 owed. The table can go to the maintainer with its questions.
 
-### Addition (2026-12-30, 03:30): the union hashes
+### Addition (2026-12-30, 03:21): the union hashes
 
 WS3/WS9 added the owed sentence at `3364111d` and, with it, a read-only
 census of the recorded outcomes (`parity/pin_union_census.R`). Reported by
