@@ -9,42 +9,71 @@ Authority: [updates 63–66](https://github.com/blechturm/ledgr/blob/0c77aabcc/d
 · [checker](../../bench/timing/records/cut65-retained-1/report65/checker.txt)
 · [memory](../../bench/timing/records/cut65-retained-1/report65/memory/).
 
-## For the maintainer
+## Disposition and scope
 
-Flag **reopen and trades**. Both cost more in all eight pairs. Recommend
-accepting the measured costs of fail-closed checks for v0.3.0 and retaining
-the resource evidence for WS9. No timing waiver, new gate, automatic
-repeat or optimization request. The lead owns the combined qualification.
+The maintainer accepted the observed costs for v0.3.0 and retaining
+this descriptive comparison at **da41a0869** without repeat for the
+specific invalid-index correction only. The corrected **661c93258**
+was checked for exact equality on valid controls. It was never timed.
+No waiver, threshold change, general exemption or optimization cut.
+See [updates 68–69 and the eighteenth message](https://github.com/blechturm/ledgr/blob/5e607f504/dev/release/v0.3.0/maintainer_decisions_2026-12-30.md)
+and [independent recomputation](https://github.com/blechturm/ledgr/blob/002e6a9a7/dev/release/v0.3.0/cut65_read_cost_check.md).
 
-- Reopen costs another 21.35 ms per warm read of the full sweep and
-  allocates another 30.9 MiB in R. The OS observation also rose.
-  The new checks cover 131,072 history and 34,048 trade rows. The
-  candidate retains two child queries and validates the returned owners,
-  endpoints, sequences and counts. This cost can matter to repeated
-  saved-result inspection, particularly on larger stores. The worst pair
-  exceeds twice baseline. It is included. The median paired ratio is
-  1.090. No evidence here identifies the cause of the outlier.
-- Trades cost another 0.99 ms for all 34,048 rows. The relative change
-  is substantial even though absolute cost is small. This public path
-  now checks admission, associations, counts and sequence and appends
-  owner status. No measurement isolates which accounts for how much.
-  A pooled analysis could otherwise include the stopped owner's only win.
-- The other four need no separate decision in my assessment. Long and
-  panel were faster in all pairs. The filter used both projections.
-  Save took longer in half the pairs, with a higher allocation count
-  and peak. Keep the memory increase visible. No aggregate speedup,
-  extrapolation to other sizes or claim of improved execution speed.
+The following are observed costs of entire public paths, for one
+attempt on a single 20,983,808-byte synthetic control. Both columns
+are candidate minus base in ms per call. Subtracting the two arm
+medians differs from taking the median of eight within-pair differences.
+Use the unrounded batch times in raw.csv divided by the matrix counts.
+
+| Operation | Difference of arm medians | Median paired difference |
+| --- | ---: | ---: |
+| reopen | 21.35 | 16.51 |
+| long | -3.34 | -3.36 |
+| trades | 0.99 | 0.92 |
+| panel | -34.72 | -27.06 |
+| filter | -28.51 | -33.14 |
+| save | 8.62 | 1.17 |
+
+- **Reopen** was slower 8/8 times and allocated 30.9 MiB more in R.
+  The two retained-child queries, owner, endpoint, sequence and count
+  checks are established by code inspection. The measurements isolate
+  no individual check. Retain the allocation observation for future
+  investigation. Do not extrapolate to larger store sizes.
+- **Trades** was slower 8/8 times, a substantial relative difference
+  despite the small absolute cost. Code checks admission, associations,
+  counts and sequence and appends owner status to all 34,048 trades.
+- **Subset save** was slower 4/8 times. Median paired difference
+  +1.17 ms exceeds trades at +0.92 ms. Pair five reached 1.605
+  (+192.79 ms). Allocations increased from 33.1 to 45.4 MiB and
+  post-call process high-water from 233.0 to 265.6 MiB.
+- Long and panel were faster in all pairs. Filter used both projections.
+  No aggregate speedup or claim about execution speed.
+
+**Reopen pair six stays in all tables.** Base 204.34 and candidate
+423.24 ms per call, ratio 2.071. The [host record](../../bench/timing/records/cut65-retained-1/report65/attempt-1/host.csv)
+shows 170.859 CPU-seconds by python.exe between the pre-slot snapshots
+of the two arms. There is no evidence isolating the cause. See
+[all recorded Python intervals and attribution limits](host-65.md).
+For sensitivity only, the ratio of medians is 1.114 with the pair
+and 1.124 without. The median paired ratio is 1.090 with and 1.078
+without. No observation dropped.
 
 ## One exclusive attempt
 
-Original Balanced plan restored. The shared checker passed again on
+All 98 host snapshots show High performance before, during and after
+the measured slots. Restoration to Balanced was verified by the shell
+afterward and reported in [hand-back](slot-released.md), independently
+confirmed by the lead in update 66. The shared checker passed again on
 the copied attempt. 96 slots, no foreign R, eight alternating pairs
-per cell, all work labels equal within cell. The 1000 field follows
-the descriptive Cut 57 convention. It establishes no release threshold.
-All six exact comparisons passed again before the runner. Same fresh
-closed control as in readiness. The public DONE status is verified then
-removed for trade equality. The subset comparison ignores its destination
-creation time. Different mixed populations are outside this comparison.
+per cell. The harness mode gate, numeric placeholder 1000 following
+Cut 57 and CHECK PASS are mechanical. This descriptive protocol sets
+no performance threshold. The [pre-run comparisons](handoff-65-ready.md)
+were reported separately and corroborated by identical post-clock work
+digests within each cell. The committed attempt holds no standalone
+pre-run comparison log. Same fresh closed control as in readiness.
+The public DONE status is verified then removed for trade equality.
+The subset comparison ignores its destination creation time.
+Different mixed populations are outside this comparison.
 
 Time in ms per call, min / median / max of eight batch averages. Ratio is
 median candidate divided by median base. Paired range reports min /
@@ -88,5 +117,6 @@ eligible metrics, diagnostic inputs and results, Q6 promotion retry
 and objective conclusions agreed on like evidence. Another 541 debug
 candidate-evidence assertions passed. Together with readiness this is
 4,727 assertions in 14 distinct topics on the reconciled build, no
-warnings, failures, errors or skips. Separate independent close and
-combined qualification still required.
+warnings, failures, errors or skips. Correctness evidence is separate from the timing record.
+[Close recheck](close-review-65.md) passed after the later correction.
+Combined qualification remains with the release lead.
