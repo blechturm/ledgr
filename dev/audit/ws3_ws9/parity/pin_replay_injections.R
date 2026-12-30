@@ -137,9 +137,10 @@ for (w in c("s2_sizing_combo", "s2_sizing_risk", "s2_sizing_batch", "s2_cost_cha
       base <- original[[arm]]$run$ledger_events; other <- original[[if (arm=="oracle") "now" else "oracle"]]$run$ledger_events
       ix <- checked_match(affected_event, num(base$event_seq), "baseline injected event")
       iy <- checked_match(affected_event, num(other$event_seq), "other injected event")
-      # This exact injected quantity must be flagged by the shared script,
-      # regardless of other, already-attributed quantity differences.
-      any(direct$kind=="ledger fill" & direct$field=="qty" & direct$key==paste0("('",affected_event,"',)") & direct$standing=="different")
+      # A pre-existing difference earns no new substitution flag. Require
+      # literal baseline equality at this event before crediting the defect.
+      same(num(base$qty[[ix]]), num(other$qty[[iy]])) &&
+        any(direct$kind=="ledger fill" & direct$field=="qty" & direct$key==paste0("('",affected_event,"',)") & direct$standing=="different")
     } else FALSE
     count_direct <- if (isTRUE(baseline_diff)) 1L else 0L
     write.csv(bad,file.path(folder,"replay_flags.csv"),row.names=FALSE)

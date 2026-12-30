@@ -10,7 +10,14 @@ inventory <- read.csv(file.path(a[[3L]], "bounds/kind_rows.csv"), colClasses = "
 classes <- read.csv(file.path(a[[3L]], "bounds/kinds.csv"))
 inventory <- inventory[inventory$kind %in% classes$kind[classes$current == "attributed by bound"], ]
 stopifnot(nrow(inventory) == 14645L, length(unique(inventory$kind)) == 36L)
-num <- function(x) suppressWarnings(as.numeric(x))
+audit_refuse <- function(message, class) stop(structure(list(message = message, call = NULL),
+  class = c(class, "error", "condition")))
+num <- function(x) {
+  value <- suppressWarnings(as.numeric(x))
+  if (any(is.na(value) & !is.na(x) & !as.character(x) %in% c("", "NA", "NaN")))
+    audit_refuse("Invalid numeric input; not a missing value", "pin_audit_invalid_numeric")
+  value
+}
 norm <- function(x) {
   if (inherits(x, "POSIXt")) return(format(x, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"))
   sub("[.]000000Z$", "Z", as.character(x))
@@ -412,16 +419,24 @@ results <- check_rows(inventory)
 # directly (for example failures/ok); it never calls replay for those runs.
 for (w in unique(inventory$workload)) {
   d <- get_capture(w)
-  for (path in names(d$oracle)) {
-    if (is.data.frame(d$oracle[[path]]$sweep)) next
+  for (path in union(names(d$oracle), names(d$now))) {
+    if (is.data.frame(d$oracle[[path]]$sweep) || is.data.frame(d$now[[path]]$sweep)) next
     for (tabname in c("ledger_events", "fills", "trades")) {
       left <- d$oracle[[path]][[tabname]]; right <- d$now[[path]][[tabname]]
+      # An absent table opposite a recorded empty table has no price rows.
+      # It earns no table-equality credit; nonempty one-sided inputs refuse.
+      populated <- function(t) is.data.frame(t) && nrow(t) > 0L
+      if (is.data.frame(left) != is.data.frame(right) && (populated(left) || populated(right)))
+        audit_refuse("One-sided price census table", "pin_audit_price_population")
       if (!is.data.frame(left) || !is.data.frame(right)) next
       if (tabname == "ledger_events") {
         left <- left[left$event_type == "FILL", ]; right <- right[right$event_type == "FILL", ]
       }
       link <- function(t) if (tabname == "ledger_events") as.character(t$event_seq) else paste(t$event_seq, t$action)
-      j <- checked_match(paste(left$run_id, link(left)), paste(right$run_id, link(right)), "direct price census")
+      lk <- paste(left$run_id, link(left)); rk <- paste(right$run_id, link(right))
+      if (anyDuplicated(lk) || anyDuplicated(rk) || !setequal(lk, rk))
+        audit_refuse("Duplicate or one-sided price census key", "pin_audit_price_population")
+      j <- checked_match(lk, rk, "direct price census")
       direct <- is.finite(num(left$price)) & is.finite(num(right$price[j])) & num(left$price) == num(right$price[j])
       if (any(direct)) direct_prices[[length(direct_prices) + 1L]] <- data.frame(
         workload = w, path = path, run_id = left$run_id[direct], table = tabname, key = link(left)[direct], field = "price",

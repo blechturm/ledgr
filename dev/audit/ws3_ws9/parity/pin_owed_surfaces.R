@@ -11,6 +11,10 @@ if (length(a) == 4L && a[[1L]] == "--unions") {
   # R/record-identity.R and R/precompute-features.R: the owned record rule,
   # applied to the original-grid preimages, never a reused port hash.
   result <- lapply(input, function(x) {
+    if (!"fingerprints" %in% names(x) || is.null(x$fingerprints) ||
+        any(vapply(x$fingerprints, function(f) !is.character(f) || length(f) != 1L || is.na(f), logical(1))))
+      stop(structure(list(message = "Missing or invalid fingerprint input", call = NULL),
+        class = c("pin_audit_fingerprint_input", "error", "condition")))
     fp <- as.character(unlist(x$fingerprints, use.names = FALSE))
     normalized <- sort(unique(unname(enc2utf8(fp))), method = "radix")
     h <- digest::digest(list("ledgr.feature_set", 1L, normalized), algo = "sha256",

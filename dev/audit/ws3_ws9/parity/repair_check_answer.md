@@ -48,3 +48,31 @@ Not checked by me: the identity regeneration, K83's leaves, the test
 locations and the scripts' code. The independent check reads those.
 
 Files in checkout: maintainer_table.md, repair_check_answer.md; corrected scripts pin_check_report.py, pin_exact_replay.R, pin_port_attention.py, pin_port_inventory.R, pin_identity_replay_compare.py and pin_owed_surfaces.R (all have usage lines). Scratch evidence: E:/ledgr-tmp/pin-port-all/prep18/. Earlier result files were not edited; no product/test/design changes, commit or gate-directory work.
+
+## Preparation 19
+
+Pin 7f65733f; compared installed build 40343f75. No product or pin workload was run. Preparation 18 is read-only.
+
+| Correction / guard gap | Result |
+| --- | --- |
+| 1. Overlaps | Regenerated keyed lists: 134 price/inventory cells (81 K49, 53 K51); 1,624 diagnostics/projection repeats (872 direct, 752 conditional). Named K33/K39, K35/K41, K36/K42 and K37/K43. |
+| 2. K3/K4 | Identified inherited LDG-302 reader projections on both builds. Pin storage was compared with the current reader. Both remain in class 5; both readers on keyed recorded equity is the named, unrun comparison. |
+| 3. Delta and quantity attribution | Joined 109 original delta differences to exact K31 rows, plus four witness repeats. All 113 discrete quantities join K30 and K44 (226 rows). The repeats are dense_risk_features/tight events 6/8 on sweep_w1/w2 committed witnesses. Cut 44 owns feedback; these rows do not establish LDG-3353's lot re-sum effect. The 15 seed branches remain Cut 54 / LDG-3398. |
+| 4. Substitution counter | Baseline differences earn no new direct flag. Rerun: direct 2, inventory replay 39, price replay 8, either replay 43; direct and replay 1. All 44 applicable cases remain caught; four fee/lot cases are inapplicable. Six removed direct flags retain replay flags. |
+| Numeric parsing | Closed with pin_audit_invalid_numeric. Invalid text refuses; missing tokens remain missing. Replay standings unchanged. |
+| Price census | Closed for populated tables with pin_audit_price_population: both path/key sets checked; duplicate or one-sided keys/tables refuse. Baseline has no one-sided price rows. Empty versus absent run_abort tables earn no equality credit. Price counts unchanged. |
+| Duplicate grid mapping | Closed with PinAuditPopulationError; negative probe refuses. No duplicate raw grids in the baseline. Direct/discrete reruns unchanged. |
+| Current-only committed IDs | Closed with PinAuditPopulationError; negative probe refuses. Baseline has none. Direct/discrete reruns unchanged. |
+| Discrete population filter | Stated limit: 46,458 checks cover 64 selected price-affected workloads from 87 captures. Widening the filter changes scope; unchanged rerun retains 128 differences. |
+| Duplicate base-key pairing | Stated limit: older bounds pair occurrences by order. New semantic keys need field-specific work. The baseline has no duplicate raw grids or current-only committed ledger IDs; this does not prove all base keys unique. No old bound closes the twelve supplementary kinds. |
+| Mixed-source port witness | Closed with PinAuditWitnessError; negative probe refuses. All 53 credited port records have one coherent source. Evidence-only report rerun unchanged. |
+| Capture credit by count/standing | Stated limit: no independent join to every original key. Needs stored-table access. Baseline captures remain 1,987 equal / 113 different / 37 unavailable; 603 original events remain unavailable. |
+| Absent fingerprints | Closed with pin_audit_fingerprint_input; negative probe refuses. Both arms supplied the fields in the six baseline cases; current union rerun still matches all six. |
+| Both-missing rows | Table now says row_homes.csv puts 1,061 in class 2 with no arithmetic credit. |
+| Maintainer questions | Replaced with the fifth check's eight questions, attributed to it and linked to the four retained priced options where applicable. None was built. |
+
+Recomputed inventory 3,602 / 286 / 9,696 / 1,061; prices 24 / 2,709; overlaps 134 / 1,624; original deltas 199,089 / 198,486 / 198,377 / 109 / 603; capture deltas 1,987 / 113 / 37; discrete 46,458 / 128 / 113 / 15; six unions; identity 650 / 603 / 47; class kinds 8 / 36 / 8 / 27 / 39 and workloads 92 / 63 / 5 / 0 / 75. None of these counts changed. Only the requested direct-credit correction changes eight flags to two; 44 case outcomes and four lookup refusals are unchanged.
+
+Review by the WS3/WS9 agent: read the whole diff. From the scratch files: the K31 join has 109 original events and four witness repeats; the K30/K44 join 218 and eight; the overlap lists 134 (81 K49, 53 K51) and 1,624 (872 direct, 752 conditional); the substitution file 44 flagged and four inapplicable of 48. The two cited ticket lines exist and say what the table says. Not rerun by me: the guard probes and the unchanged-output comparison.
+
+Files: maintainer_table.md, this appended section, pin_exact_replay.R, pin_port_attention.py, pin_check_report.py, pin_owed_surfaces.R and pin_replay_injections.R. Scratch lists, joins, reruns, probes and file index: E:/ledgr-tmp/pin-port-all/prep19/. No commit or protected-path changes.

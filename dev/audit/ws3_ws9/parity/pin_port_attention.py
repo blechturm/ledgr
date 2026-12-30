@@ -12,6 +12,9 @@ import pathlib
 from collections import Counter, defaultdict
 from pin_port_bounds import *
 
+class PinAuditPopulationError(ValueError):
+    """Refuse an ambiguous grid or an omitted committed run population."""
+
 def write_csv(path, data, fields):
     with path.open('w', encoding='utf-8', newline='') as f:
         w=csv.DictWriter(f, fieldnames=fields, extrasaction='ignore');w.writeheader()
@@ -44,6 +47,9 @@ def align_candidate_names(d):
         if not isinstance(old,dict) or 'sweep' not in old:continue
         now=(d.get('now') or {}).get(path,{})
         if not isinstance(now,dict):continue
+        for grid in (rows(old.get('sweep')),rows(now.get('sweep'))):
+            if len({str(r.get('candidate_row')) for r in grid})!=len(grid) or len({r.get('candidate_id') for r in grid})!=len(grid):
+                raise PinAuditPopulationError('Duplicate raw candidate grid: '+path)
         byrow={str(r.get('candidate_row')):r for r in rows(old.get('sweep'))}
         mapping={}
         for r in rows(now.get('sweep')):
@@ -66,6 +72,12 @@ def restrict(tabs,rid):
     return {t:[r for r in rows(rs) if str(r.get('run_id'))==str(rid)] for t,rs in tabs.items()}
 
 def run_pairs(w,d):
+    for path,now in (d.get('now') or {}).items():
+        if not isinstance(now,dict) or 'ledger_events' not in now:continue
+        old=(d.get('oracle') or {}).get(path,{})
+        ids=lambda tabs:{str(r['run_id']) for rs in tabs.values() for r in rows(rs) if isinstance(r,dict) and 'run_id' in r}
+        if ids(now)-ids(old):
+            raise PinAuditPopulationError('Current-only committed run ID: '+w+'/'+path)
     for path,old in (d.get('oracle') or {}).items():
         now=(d.get('now') or {}).get(path,{})
         if not isinstance(old,dict) or not isinstance(now,dict):continue

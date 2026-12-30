@@ -1,5 +1,6 @@
 """Usage: python -B pin_check_report.py <checkout> <completed-prep17-output>
 Or: python -B pin_check_report.py --repair <checkout> <completed-prep18-output>
+Or: python -B pin_check_report.py --repair-evidence <checkout> <fresh-scratch-input-copy>
 Render the five-class table, the <=80-line answer and quantity comparison.
 Earlier result files other than maintainer_table.md are never rewritten.
 """
@@ -8,7 +9,10 @@ import csv
 import pathlib
 import sys
 
-def repair_report(root, out):
+class PinAuditWitnessError(ValueError):
+    """Refuse a witness assembled from more than one historical source."""
+
+def repair_report(root, out, evidence_only=False):
     """Preparation 18: direct comparisons and conservative reporting homes.
     All input captures and previous results are read-only. This mode writes
     only the table/answer in the checkout, and new evidence in scratch.
@@ -84,6 +88,8 @@ def repair_report(root, out):
         rs=[x for x in port if x['case']==case and x['table']==t]
         columns=['position_delta','run_id','event_seq','ts_utc','instrument_id','event_type','source']
         full=all(any(x['column']==c and x['status']=='same' and x['rows_oracle']==x['rows_now']==r['rows'] for x in rs) for c in columns)
+        if full and len({x['record'] for x in rs})!=1:
+            raise PinAuditWitnessError('Port witness spans sources: '+case+'/'+t)
         capture=[x for x in deltas if x['workload']==w and x['path']==p and x['scope']=='committed run'] if t=='ledger_events' else []
         captured=n>0 and len(capture)==n and all(x['standing'] in ('equal','different','both missing') for x in capture)
         credit=captured or full
@@ -167,6 +173,9 @@ def repair_report(root, out):
         coverage.append(f'| {group} | '+', '.join(links)+' | '+scope+' |')
     assert sum(g[1] for g in groups)==46
     write(out/'current_test_locations.csv',testrows)
+    if evidence_only:
+        print('Recomputed repair evidence; table and earlier answer sections untouched')
+        return
     original=out/'maintainer_table_before.md'
     if not original.exists():original.write_bytes((here/'maintainer_table.md').read_bytes())
     text=original.read_text(encoding='utf-8')
@@ -264,6 +273,8 @@ def repair_report(root, out):
     (here/'repair_check_answer.md').write_text('\n'.join(answer)+'\n',encoding='utf-8')
     print(json.dumps(dict(kind_counts_before=before,kind_counts_after=after,workloads=[92,63,5,0,75],inventory_standings=dict(counts),ledger_recorded_unavailable=missing,K83_differences=dict(pc)),indent=2))
 
+if len(sys.argv)>1 and sys.argv[1]=='--repair-evidence':
+    repair_report(*map(pathlib.Path,sys.argv[2:]),evidence_only=True);sys.exit()
 if len(sys.argv)>1 and sys.argv[1]=='--repair':
     repair_report(*map(pathlib.Path,sys.argv[2:]));sys.exit()
 
