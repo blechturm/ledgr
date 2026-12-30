@@ -423,3 +423,25 @@ WS3/WS9.
 difference between the pin and the current build. Outstanding coverage is
 39 of 118 kinds and 75 of 235 workloads. The joint Cut 64 comparison is
 owed. The table can go to the maintainer with its questions.
+
+### Addition (2026-12-30, 03:30): the union hashes
+
+WS3/WS9 added the owed sentence at `3364111d` and, with it, a read-only
+census of the recorded outcomes (`parity/pin_union_census.R`). Reported by
+WS3/WS9; not independently checked:
+
+- The pin recorded 94 `feature_union_hash` values in 80 workloads. The
+  inventory holds 47 of them in 35 workloads.
+- Of those 47, 37 are empty unions and ten are not (`fe_bar_native` four,
+  `fe_declared` four, `dense_risk_features` two). WS3/WS9 states the ten
+  were regenerated on each arm under its own rule and match. The fifth
+  check ran both hash rules on the six empty ones only, so the ten rest on
+  WS3/WS9's own regeneration.
+- **The other 47, in 45 workloads with no port, are not compared at all:**
+  45 are the pin's empty-union hash and two are non-empty
+  (`witness_prefix_reads_sweep` and `witness_sweep`, one shared value).
+  Whether those two can be regenerated is not established.
+
+No count in the table changed. For the maintainer this belongs to
+outstanding coverage: 47 recorded union hashes uncompared, two of them
+non-empty.
