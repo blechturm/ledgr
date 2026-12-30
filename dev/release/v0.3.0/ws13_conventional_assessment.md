@@ -2,7 +2,10 @@
 
 Role: proposal for the maintainer's consideration. Release lead, 2026-12-30.
 Answers `maintainer_instruction_ws13_prior_art.md`. It binds nothing and
-assumes no amendment is accepted. Hours are guesses. **Not yet
+assumes no amendment is accepted. Hours are guesses. **Decided by the
+maintainer on 2026-12-30 (eighth message): direction and all five
+amendments approved with conditions; his message governs where this text
+differs.** **Not yet
 independently checked:** the focused third review takes this document as
 its subject at the gate hand-back, with your three earlier points.
 
@@ -99,7 +102,7 @@ a change to D8. It is amendment 2 below so that it is explicit.
 | # | Accepted text | Proposed | What changes in practice | Residual risk |
 | --- | --- | --- | --- | --- |
 | 1 | D1 and D7: a certificate that records every gate's ID, class, outcome and owner, job IDs, each job's environment manifest, evidence hashes; per-gate summaries with failure class and smallest failing block | The certificate is the certification run on GitHub, the tarball's attestation, and a one-page qualification record that names commit, version, tarball hash, run and attempt, the local evidence with hashes and its independent checks, and your acceptance. Each job uploads its `sessionInfo()` | No JSON to validate. Classes and owners live in the playbook's gate table. A failure is classified by a person from the native log | A conditional skip misread. Bounded: the summary job accepts only success, so a skip must be an explicit, named exception in the workflow |
-| 2 | Your fifth message, section 1, on retry binding; the architecture's G10 retry rules | The procedure of section 3 | Eligibility is a recorded judgement, not a computed check | A coordinator reruns a deterministic failure. It would fail again; the record shows the rerun |
+| 2 | Your fifth message, section 1, on retry binding; the architecture's G10 retry rules | The procedure of section 3 | Eligibility is a recorded judgement, not a computed check | A coordinator misclassifies a product defect as transient and it passes on the rerun. A successful retry does not show that the first failure was transient. The record keeps the first failure and its classification open to review; ambiguous cases go to the maintainer |
 | 3 | S section 5 item 1: a census "checked mechanically", with an independently enumerated inventory | The independent cut review of the tooling cut checks the table of old steps against new owners | A reviewer's comparison instead of a script | A step overlooked by both drafter and reviewer |
 | 4 | D9 step 7 and D1: the site bundle's SHA-256; "re-uploads the verified site bundle ... and deploys it unchanged" | The site is built once in certification; publication deploys that artifact's files without rebuilding; identity is a hash over the sorted list of file hashes, computed on both sides | Content identity instead of archive-byte identity (GitHub's Pages upload re-packs files) | None I can name for the content. This was the least certain item of the previous design and it disappears |
 | 5 | D12 and S section 5 item 8: a rehearsal that asserts inventories and fails on a missing measurement; items 2 and 3 as registered detecting evidence | One execution of the real publication workflow on the disposable repository, with an altered tarball and a foreign run each refused once, timings noted from the run pages, recorded on a checklist | A checklist instead of a self-checking driver | A rehearsal step skipped by oversight |
