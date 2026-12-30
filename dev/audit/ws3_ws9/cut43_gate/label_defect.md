@@ -63,3 +63,41 @@ twelve minutes), which needs the maintainer's word for the plan.
 
 Before any gate window: run the exercise on both arms' registry rows and
 compare the labels with the A/A record's, as here.
+
+## Authorized on 2026-12-30
+
+The maintainer's decision 2 of 2026-12-30
+(`dev/release/v0.3.0/maintainer_decisions_2026-12-30.md` on
+`plan/release-v0.3.0`): "I accept the two stores as representing the same
+sealed workload on the evidence of their identical snapshot roots and all
+29 matching content digests. Authorize the proposed correction to the
+local workload registry. Preserve the original registry, invalid attempt
+and all associated evidence unchanged. No retrospective relabelling or
+reinterpretation of that attempt as valid gate evidence."
+
+The correction is a second file beside the first. Both are local input
+files and are not in the repository (`registry_versions.R` prints the
+lines below):
+
+| Version | File | SHA-256 |
+| --- | --- | --- |
+| Used by the invalid window, unchanged | `registry_gate.csv` | `2288e051cbd542d1f15355968bef07b52232b46db4c6065d04a9b75b7d4aebd5` |
+| Corrected, for any later window | `registry_gate_one_label.csv` | `abb916f52933c1b091b1c43e96595dd0c0f2184ac71c451014fe5054a2b0907e` |
+
+Both hold four rows. One cell differs: the schema 137 row of the Sharadar
+fixture (snapshot root `16834a41…`) has source `sharadar-b5f06b03-long`
+instead of `sharadar-ab5e0794-long`, the text the base arm's schema 136
+row of the same sealed snapshot carries.
+
+The window's record, its checker output and this note's account of it
+stay as they are. The invalid attempt is not relabelled and is not gate
+evidence. The window and its preliminary two-cell exercise wait for the
+maintainer's disposition of the history-read cost
+([correction_sizing.md](correction_sizing.md)).
+
+He also asked: "Please incorporate the two-arm workload and label
+verification into future campaign preparation." The preparation rule
+above is that verification for this protocol. The same prerequisite is
+owed in the campaign protocol and in the night drivers: no window starts
+until both arms' labels have been exercised and compared. It is not
+written there yet.
