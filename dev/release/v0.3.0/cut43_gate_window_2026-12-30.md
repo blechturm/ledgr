@@ -100,3 +100,11 @@ cost.
    maintainer's decision.
 4. Cut 64 is not offered for acceptance until the maintainer has disposed
    of the gate result.
+
+## Localization (added 02:50)
+
+Done by WS3/WS9 (`dev/audit/ws3_ws9/cut43_gate/localization.md` on
+`audit/ws3-ws9-v0.3.0` at `0010bd1a`) and checked by the release lead
+(`cut43_read_cost_check.md`): the cost arrives with Cut 64, in the read
+paths of LDG-3458. Integration without Cut 64 is not distinguishable from
+the base.
