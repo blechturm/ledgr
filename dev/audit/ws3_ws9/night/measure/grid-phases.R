@@ -101,6 +101,7 @@ phase_check <- function(out, input, grid, workers, build, reference) {
 }
 phase_main <- function(a) {
   if (length(a) < 8L) stop("See positional usage")
+  if (isTRUE(readRDS(a[5])$outside)) stop("outside_phase_pending")
   mode <- a[1]; build <- grid_build(a[2], a[3], a[4]); input <- readRDS(a[5]); grid <- grid_read(a[6]); workers <- as.integer(a[8])
   if (!workers %in% c(1L, 2L, 4L)) stop("Unsupported workers")
   if (mode %in% c("run-profile", "run-startup")) {
@@ -147,4 +148,4 @@ phase_main <- function(a) {
     grid_validate(x, input, grid, workers, build, clocked = mode == "startup") # parent, guard/clock already ended
   }
 }
-if (sys.nframe() == 0L) phase_main(commandArgs(TRUE))
+if (sys.nframe() == 0L) measure_entry(phase_main, commandArgs(TRUE), 5L, 7L)

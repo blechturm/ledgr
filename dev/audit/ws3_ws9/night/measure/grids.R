@@ -4,6 +4,7 @@
 # dispatch|check|faults LIB DEPS COMMIT INPUT.rds GRID_DIRECTORY OUT SIZES REPS
 # SIZES is comma-separated; rehearsal dispatch accepts 10,100 only, REPS=5.
 # plan LIB DEPS COMMIT INPUT.rds GRID_DIRECTORY OUT (lists all 45 slots).
+# Outside run appends booked MINUTES GIB; schedule|schedule-check replaces GRID_DIRECTORY with EXPECTED.csv.
 source("dev/audit/ws3_ws9/night/measure/common.R")
 source("dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1/workloads.R")
 
@@ -79,7 +80,7 @@ grid_expected <- function(input, grid, prepared = NULL) {
     on.exit(ledgr::ledgr_snapshot_close(prepared$snapshot))
   }
   f <- prepared$features
-  if (length(f$universe) != input$instruments) stop("Declared instrument count differs from executed universe")
+  if (!identical(f$universe, input$universe)) stop("descriptor_universe")
   list(root = input$root, grid = grid, count = nrow(grid), seed = 420L,
     features = f$candidate_features, instruments = f$universe, window = range(input$axis), experiment = grid_declaration(prepared$experiment))
 }
@@ -97,10 +98,15 @@ grid_init <- function(input, grids, scratch) {
   on.exit(ledgr::ledgr_snapshot_close(s))
   info <- ledgr::ledgr_snapshot_info(s)
   stopifnot(identical(info$snapshot_hash, sealed$snapshot_hash), info$status == "SEALED")
-  saveRDS(list(store = normalizePath(store, winslash = "/"), id = "dense", root = info$snapshot_hash[[1L]],
-    source = "sim_100x756_seed420_rebuilt_not_reproduced", digest = ws3_input_digest(bars),
-    axis = sort(unique(as.double(bars$ts_utc))), instruments = 100L,
-    experiment_args = list(opening = ledgr::ledgr_opening(1e6))), input)
+  factory <- paste0(input, ".experiment.rds")
+  factory_fun <- function(snapshot, universe) ledgr::ledgr_experiment(snapshot, cut33_momentum,
+    universe = universe, features = list(ledgr::ledgr_ind_returns(252L)),
+    opening = ledgr::ledgr_opening(1e6), cost_model = ledgr::ledgr_cost_zero())
+  environment(factory_fun) <- globalenv(); saveRDS(factory_fun, factory)
+  saveRDS(list(db_path = normalizePath(store, winslash = "/"), snapshot_id = "dense", root = info$snapshot_hash[[1L]],
+    input_digest = ws3_input_digest(bars), universe = sort(unique(bars$instrument_id)),
+    axis = sort(unique(as.double(bars$ts_utc))), experiment = factory,
+    grid = file.path(grids, "10.csv"), outside = FALSE), input)
   # n cycles through the historical 8/10/12 settings. candidate makes rows distinct;
   # it is ignored by the frozen strategy. Larger grids repeat economic settings.
   for (n in c(10L, 100L, 1000L)) {
@@ -110,17 +116,21 @@ grid_init <- function(input, grids, scratch) {
   }
 }
 grid_prepare <- function(input, grid) {
-  s <- ledgr::ledgr_snapshot_open(input$store, input$id, verify = TRUE)
+  s <- measure_copy(input, tempfile("grid-", tmpdir = getOption("measure.scratch", tempdir()), fileext = ".duckdb"))
   ok <- FALSE
   on.exit(if (!ok) ledgr::ledgr_snapshot_close(s))
-  info <- ledgr::ledgr_snapshot_info(s)
-  if (!identical(info$snapshot_hash[[1L]], input$root) || info$status != "SEALED") stop("Input root differs")
-  if (any(c("snapshot", "strategy", "features") %in% names(input$experiment_args))) stop("Reserved experiment argument")
-  exp <- do.call(ledgr::ledgr_experiment, c(list(snapshot = s, strategy = cut33_momentum,
-    features = list(ledgr::ledgr_ind_returns(252L))), input$experiment_args,
-    list(cost_model = ledgr::ledgr_cost_zero())))
+  factory <- readRDS(input$experiment)
+  if (!is.function(factory)) stop("descriptor_experiment")
+  exp <- factory(s, input$universe)
+  if (!inherits(exp, "ledgr_experiment") || !identical(exp$snapshot, s)) stop("descriptor_experiment")
+  if (!identical(exp$universe, input$universe)) stop("descriptor_universe")
   # One experiment and one reusable feature payload for this exact grid.
   features <- ledgr::ledgr_precompute_features(exp, grid)
+  axis <- as.double(features$projection$pulses_posix)
+  range <- features$scoring_range
+  bounds <- as.double(ledgr::ledgr_utc(c(range$start, range$end)))
+  axis <- axis[axis >= bounds[1L] & axis <= bounds[2L]]
+  if (!identical(axis, input$axis)) stop("descriptor_axis")
   ok <- TRUE
   list(snapshot = s, experiment = exp, features = features)
 }
@@ -254,11 +264,50 @@ grid_faults <- function(input, grids, out, sizes, reps, build) {
     if (message == "ACCEPTED") stop("Planted defect accepted: ", name)
   }
 }
+grid_schedule <- function(a, build) {
+  e <- utils::read.csv(a[6], stringsAsFactors = FALSE)
+  fields <- c("cell", "repetition", "file", "input", "grid", "workers", "n", "minutes", "gib")
+  ws3_require(e, fields, "expected")
+  if (!nrow(e) || anyNA(e) || anyDuplicated(e$file) || anyDuplicated(paste(e$cell, e$repetition)) ||
+      any(!e$workers %in% c(1L, 2L, 4L)) || any(e$repetition < 1 | e$repetition != as.integer(e$repetition))) stop("expected_rows")
+  out <- measure_scratch(a[7]); records <- vector("list", nrow(e))
+  for (i in seq_len(nrow(e))) {
+    row <- e[i, ]; row.names(row) <- NULL; m <- measure_input(row$input); g <- grid_cell(row$grid, row$n)
+    limits <- measure_limits(row$minutes, row$gib, m$outside)
+    result <- file.path(out, row$file); grid_destination(g, row$workers, result, TRUE)
+    if (a[1] == "schedule") {
+      launched <- measure_worker("dev/audit/ws3_ws9/night/measure/grids.R",
+        c("run", a[2:4], row$input, row$grid, result, row$workers, "booked", limits),
+        a[2], a[4], "2.0.0", file.path(out, paste0("temp-", i)), result,
+        max_minutes = limits[1L], max_gib = limits[2L])
+      utils::write.csv(data.frame(row, status = launched$status, wall_seconds = launched$wall_seconds),
+        paste0(result, ".launch.csv"), row.names = FALSE)
+    }
+    launch <- utils::read.csv(paste0(result, ".launch.csv"), stringsAsFactors = FALSE)
+    if (nrow(launch) != 1L || !identical(launch[fields], row[fields]) || launch$status != 0L ||
+        !is.finite(launch$wall_seconds) || launch$wall_seconds <= 0) stop("expected_run_mismatch")
+    x <- readRDS(result); grid_validate(x, m, g, row$workers, build); records[[i]] <- x
+  }
+  measure_complete(e, out)
+  identities <- vapply(records, function(x) paste(x$pid, x$created), "")
+  if (anyDuplicated(identities)) stop("Observation process reused")
+  groups <- split(seq_len(nrow(e)), vapply(records, function(x) digest::digest(x$work, algo = "sha256"), ""))
+  for (group in groups) for (i in group)
+    if (!identical(grid_projection(records[[i]]$result), grid_projection(records[[group[1L]]]$result))) stop("Whole candidate result differs")
+  invisible(records)
+}
+
 grid_main <- function(a) {
   if (length(a) < 7L) stop("See positional usage at top of grids.R")
   mode <- a[1]; build <- grid_build(a[2], a[3], a[4])
   if (mode == "init") return(grid_init(a[5], a[6], a[7]))
-  input <- readRDS(a[5])
+  input <- measure_input(a[5])
+  if (mode %in% c("schedule", "schedule-check")) return(grid_schedule(a, build))
+  if (mode == "run" && a[6] == "descriptor") a[6] <- input$grid
+  if (input$outside) {
+    measure_limits(a[10], a[11], TRUE)
+    if (mode != "run") stop("outside_use_expected_schedule")
+  }
   if (mode == "run") {
     grid <- grid_read(a[6]); workers <- as.integer(a[8])
     grid_destination(grid, workers, a[7], identical(a[9], "booked"))
@@ -298,4 +347,4 @@ grid_main <- function(a) {
   }
   grid_check(input, a[6], out, sizes, reps, build)
 }
-if (sys.nframe() == 0L) grid_main(commandArgs(TRUE))
+if (sys.nframe() == 0L) measure_entry(grid_main, commandArgs(TRUE), 5L, 7L)

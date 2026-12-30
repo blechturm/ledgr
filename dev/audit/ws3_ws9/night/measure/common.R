@@ -4,6 +4,73 @@
 # implement the requested fresh-process dispatch and existing guard; unrelated
 # sessions are expected on the shared machine and do not block preparation.
 
+measure_input <- function(path, extra = c("folds", "gap_folds")) {
+  m <- readRDS(path)
+  required <- c("db_path", "snapshot_id", "root", "universe", "axis", "input_digest", "experiment", "grid", "outside")
+  refuse <- function(field) stop("descriptor_field: ", field, call. = FALSE)
+  if (!is.list(m) || is.null(names(m)) || anyDuplicated(names(m))) refuse("names")
+  unknown <- setdiff(names(m), c(required, extra))
+  missing <- setdiff(required, names(m))
+  if (length(unknown)) refuse(unknown[1L])
+  if (length(missing)) refuse(missing[1L])
+  callback <- function(x) is.function(x) || is.environment(x) ||
+    (is.list(x) && any(vapply(x, callback, TRUE))) ||
+    (!is.null(attributes(x)) && any(vapply(attributes(x), callback, TRUE)))
+  for (field in names(m)) if (callback(m[[field]])) refuse(field)
+  for (field in setdiff(required, c("universe", "axis", "outside")))
+    if (!is.character(m[[field]]) || length(m[[field]]) != 1L || is.na(m[[field]]) || !nzchar(m[[field]])) refuse(field)
+  if (!is.character(m$universe) || !length(m$universe) || anyNA(m$universe) ||
+      any(!nzchar(m$universe)) || anyDuplicated(m$universe)) refuse("universe")
+  if (!is.double(m$axis) || length(m$axis) < 2L || any(!is.finite(m$axis)) || any(diff(m$axis) <= 0)) refuse("axis")
+  if (!is.logical(m$outside) || length(m$outside) != 1L || is.na(m$outside)) refuse("outside")
+  m
+}
+
+measure_copy <- function(m, path) {
+  if (file.exists(path) || !file.copy(m$db_path, path)) stop("fresh_copy_required")
+  s <- ledgr::ledgr_snapshot_open(path, m$snapshot_id, verify = TRUE)
+  info <- ledgr::ledgr_snapshot_info(s)
+  if (!identical(info$snapshot_hash[[1L]], m$root) || info$status != "SEALED") {
+    ledgr::ledgr_snapshot_close(s); stop("descriptor_root")
+  }
+  s
+}
+
+measure_limits <- function(minutes, gib, outside) {
+  if (outside && (is.na(minutes) || is.na(gib))) stop("outside_limits_required")
+  x <- as.numeric(c(if (is.na(minutes)) 2 else minutes, if (is.na(gib)) 2 else gib))
+  if (any(!is.finite(x) | x <= 0)) stop("invalid_limits")
+  x
+}
+
+# Capture before inspecting the descriptor, including malformed-input errors.
+# Outside console output is fixed; full conditions and incidental prints stay local.
+measure_entry <- function(main, a, input_at, output_at) {
+  if (length(a) < output_at) stop("driver_arguments")
+  if (identical(a[1L], "init")) return(invisible(main(a)))
+  log <- if (dir.exists(a[output_at])) file.path(a[output_at], "driver.log") else paste0(a[output_at], ".log")
+  con <- tryCatch(suppressWarnings(file(log, "at")), error = function(e) NULL)
+  if (is.null(con)) { cat("REFUSE log_unavailable\n"); quit(status = 1L) }
+  sink(con); sink(con, type = "message")
+  active <- TRUE
+  restore <- function() { if (active) { sink(type = "message"); sink(); close(con); active <<- FALSE } }
+  on.exit(restore())
+  ok <- tryCatch({
+    m <- readRDS(a[input_at])
+    if (identical(m$outside, FALSE)) restore()
+    options(measure.scratch = if (dir.exists(a[output_at])) a[output_at] else dirname(a[output_at]))
+    withCallingHandlers(main(a), warning = function(w) {
+      if (active) { cat(conditionMessage(w), "\n", file = stderr()); invokeRestart("muffleWarning") }
+    }, message = function(m) {
+      if (active) { cat(conditionMessage(m), "\n", file = stderr()); invokeRestart("muffleMessage") }
+    }); TRUE
+  }, error = function(e) { cat(conditionMessage(e), "\n", file = stderr()); FALSE })
+  restore()
+  cat(if (ok) "PASS\n" else "REFUSE driver_error\n")
+  if (!ok) quit(status = 1L)
+  invisible(NULL)
+}
+
 measure_build <- function(lib, commit, duckdb) {
   lib <- normalizePath(lib, winslash = "/", mustWork = TRUE)
   marker <- file.path(lib, "SOURCE_COMMIT.txt")
@@ -47,8 +114,8 @@ measure_worker <- function(script, args, lib, commit, duckdb, temp, result,
   measure_build(lib, commit, duckdb)
   temp <- measure_scratch(temp)
   if (file.exists(result)) stop("Worker result already exists: ", result)
-  if (!is.finite(max_minutes) || max_minutes <= 0 || max_minutes > 2) {
-    stop("A worker must have a positive time limit of at most two minutes")
+  if (!is.finite(max_minutes) || max_minutes <= 0) {
+    stop("A worker must have a positive time limit")
   }
   guard <- "dev/audit/ws3_ws9/tools/guarded_run.R"
   if (!file.exists(guard)) stop("Run from the checkout root; guard not found")
