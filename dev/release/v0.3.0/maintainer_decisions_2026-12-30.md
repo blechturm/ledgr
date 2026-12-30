@@ -1424,3 +1424,109 @@ remain unchanged.
 
 I will confirm host availability separately. Neither exclusive measurement
 period should begin solely on the provisional clock time.
+
+---
+
+# Thirteenth message: model allocation and Claude consumption (2026-12-30, about 12:35)
+
+Verbatim.
+
+---
+
+I would like to rebalance our model allocation to maintain uninterrupted
+development through the weekly resets and the end of the holiday allowance.
+
+At the latest checkpoint, Codex had 92% of its weekly allowance remaining,
+while Claude had consumed 50% of its weekly allowance and 59% of its Fable
+allowance. I have one Fable reset remaining.
+
+## 1. Model allocation
+
+Effective immediately, retain the following allocation:
+
+* Coordinator: continue on Fable until I use the remaining reset. I will
+  then switch your existing session back to Opus.
+* WS3/WS9: retain Fable, including after the second reset.
+* M1, WS12 and ledgr-bench: retain Codex Astra.
+* Delegated implementation, investigation, testing and independent review:
+  Codex Astra by default, subject to existing review requirements and
+  established fallback arrangements.
+
+I do not want to transfer WS3/WS9 at this stage. Its accumulated knowledge
+of performance methodology, parity and campaign preparation is particularly
+valuable while it owns the critical path.
+
+## 2. Claude consumption
+
+Please coordinate with WS3/WS9 to reduce aggregate Claude consumption by
+approximately 35–40% relative to the preceding 24 hours, wherever
+achievable without compromising release quality.
+
+Both principal Claude sessions should concentrate on:
+
+* Technical judgement and interpretation.
+* Architecture and methodology decisions.
+* Reviewing significant findings.
+* Integration and cross-workstream coordination.
+* Escalation of substantive maintainer decisions.
+
+Delegate routine execution, implementation, evidence collection, mechanical
+investigation, test execution, comparison tables and first-pass document
+preparation to Codex wherever practical.
+
+Continue using focused Claude reviews where independent model diversity,
+persistence correctness, provider limitations or an existing requirement
+justify them.
+
+Avoid unnecessary context accumulation, repeated reading of unchanged
+material and verbose intermediate reporting. Preserve the accumulated
+knowledge of both principal sessions.
+
+## 3. Codex capacity
+
+At present, I see no reason to constrain the existing Codex parallelism on
+account of token availability.
+
+Continue the parallel campaign preparation and WS13 implementation within
+the existing machine, worktree and ownership constraints.
+
+This is not an instruction to maximize concurrency. Use additional sessions
+where they shorten the critical path or remove substantive waiting.
+
+## 4. After the second Fable reset
+
+Once I switch the coordinator back to Opus, WS3/WS9 should become the
+principal Fable consumer.
+
+I will monitor the actual consumption rate and reassess whether a transfer
+of WS3/WS9 to Astra is necessary. For now, no transfer or dedicated
+handover exercise is requested.
+
+Keep the existing handoff records sufficiently current to permit an orderly
+transfer if required.
+
+For planning purposes:
+
+* Claude weekly reset: January 3, 14:00 Vienna time.
+* Claude holiday allowance ends: January 4, 01:00 Vienna time.
+* Codex weekly reset: January 6, 02:48 Vienna time, according to the latest
+  usage display.
+
+## 5. Governance and continuity
+
+This is a resource-allocation decision only.
+
+All existing agent responsibilities, independent review requirements,
+qualification gates, scope restrictions, publication controls and
+maintainer decision rights remain unchanged.
+
+Please communicate the allocation to WS3/WS9 through the established
+coordination channel and incorporate it into the existing operating
+instructions.
+
+No additional monitoring infrastructure is required. I will supply usage
+figures periodically.
+
+The objective is sustained development without capacity-related
+interruptions, while retaining the January 4–5 freeze objective wherever
+supported by the actual remaining work.

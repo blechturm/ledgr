@@ -252,6 +252,21 @@ exists. The lead announces each new baseline and any invalidation here.
    2026-12-30): they open on his word that the host is free, the release
    lead's message and a numbered update.
 
+11. **Model allocation and Claude consumption** (maintainer, 2026-12-30):
+   the release lead on Fable until the remaining reset is used, then on
+   Opus; WS3/WS9 stays on Fable; M1, WS12 and ledgr-bench on Codex Astra;
+   delegated implementation, investigation, testing and independent
+   review on Codex Astra by default, with focused Claude reviews where
+   model diversity, persistence correctness, a provider limitation or an
+   existing requirement justifies one. Both Claude sessions aim to use
+   about 35 to 40 percent less than in the preceding 24 hours: judgement,
+   methodology, significant findings, integration and escalation stay
+   with them; routine execution, evidence collection, comparison tables
+   and first drafts go to Codex; no re-reading of unchanged material and
+   short intermediate reports. Handoff records stay current enough for
+   an orderly transfer. Resets: Claude weekly January 3, 14:00; holiday
+   allowance ends January 4, 01:00; Codex weekly January 6, 02:48.
+
 ## Integration line
 
 The integration line is a dedicated branch, `integration/v0.3.0`, started
