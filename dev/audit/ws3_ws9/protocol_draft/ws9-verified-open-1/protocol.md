@@ -102,7 +102,8 @@ adjacent session.csv and resolves the recorded protocol source against the
 checkout recorded by preflight. It checks the registry SHA-256 and stats
 every store without reading store content. The tool would accept an existing valid
 receipt in the same output folder with unchanged files. The procedure requires
-a fresh preflight for an authorized repeat. A store edit that
+a fresh preflight for an authorized repeat. "No automatic retry is
+authorized." (maintainer, twentieth message). A store edit that
 preserves size and modification time is invisible to this slot check.
 Preflight's digest verification establishes content identity. The verified
 open still checks its own root and returns the digest-bearing label outside
