@@ -111,3 +111,77 @@ check and README cold start on both platforms from the clean integrated
 archive's source commit. Record the commit and archive SHA-256 for the
 independent Type 1 close. The final candidate requires the Windows floor
 proof again and Ubuntu G3 in certification.
+
+## Windows archive checks (step 4)
+
+Windows 11 x64 (build 26300), R 4.6.1 x64 (UCRT), and Rtools45 GCC 14.2.0
+on 2026-12-30. The detached checkout was clean at
+`328df2cdbf0a5dae72341f0f905ced33584c162e`. A single build from that checkout
+produced `ledgr_0.3.0.tar.gz` (2,418,958 bytes), SHA-256
+`08c7691eb93463384c27f8038e056e5eec372eaf36beb4da9542042cf4f5aa2c`.
+The runner recorded the same commit and archive digest. The manifest SHA-256
+was `0783288c4714caf8f96d83ad48fec3f306097650e71f3b8a32855e214b8ddeee`.
+
+`<root>` is `<home>/ledgr-wt/ws137`, `<step>` is `E:/ledgr-tmp/ws137/step4`,
+`<floor>` is `<step>/source/dev/bench/v0_2_3_install_floor`, `<rbin>` is
+`C:/Program Files/R/R-4.6.1/bin/x64`, and `<commit>` is the SHA above.
+`TMPDIR`, `TEMP`, and `TMP` pointed to `<step>/tmp`. `R_USER` pointed to
+`<step>/r-user` and `LEDGR_INTERNAL_DEBUG=1` was set before R started. The
+build exited 0 in 13.53 s after R startup warned that Windows could not set
+four categories to the inherited `C.UTF-8` locale. The runner used
+`English_United States.utf8` and the check recorded a UTF-8 session.
+
+The library copy keeps the runner's ledgr installation under `<step>`.
+`verify.R` returned `VERIFY_OK` on the original restoration (0.36 s) and the
+copy (0.27 s). Both held exactly 107 manifest packages before the run.
+
+```text
+git -C "<root>" archive --format=tar --output=<step>/committed-tree.tar <commit>
+git -C "<root>" -c core.autocrlf=false clone --no-local --no-checkout --single-branch --branch fix/ws137-measured-floor "<root>" "<step>/source"
+tar --force-local -xf "<step>/committed-tree.tar" -C "<step>/source"
+git -C "<step>/source" update-ref --no-deref HEAD <commit>
+git -C "<step>/source" -c core.autocrlf=false reset --mixed <commit>
+git -C "<step>/source" status --porcelain=v1
+robocopy E:/ledgr-tmp/ws137/session2/windows-lib "<step>/windows-lib" /E /COPY:DAT /DCOPY:DAT /XJ /R:0 /W:0 /NFL /NDL /NJH /NP
+"<rbin>/Rscript.exe" --vanilla "<floor>/verify.R" "--manifest=<floor>/manifest.csv" --lib=E:/ledgr-tmp/ws137/session2/windows-lib
+"<rbin>/Rscript.exe" --vanilla "<floor>/verify.R" "--manifest=<floor>/manifest.csv" "--lib=<step>/windows-lib"
+"<rbin>/R.exe" CMD build --no-build-vignettes "<step>/source"
+Get-FileHash -Algorithm SHA256 -LiteralPath "<step>/archive/ledgr_0.3.0.tar.gz", "<floor>/manifest.csv"
+"<rbin>/Rscript.exe" --vanilla "<floor>/run_floor_checks.R" "--root=<step>/source" "--tarball=<step>/archive/ledgr_0.3.0.tar.gz" "--lib=<step>/windows-lib" "--out=<step>/checks"
+```
+
+The build ran from `<step>/archive`. The runner installed ledgr and executed
+`tools/check-readme-example.R` from the checkout. It executed
+`R CMD check --no-manual --no-build-vignettes` on the archive from
+`<step>/checks`.
+
+The runner set `R_LIBS` to `<step>/windows-lib` and set `R_LIBS_USER`
+and `R_LIBS_SITE` to the nonexistent `<step>/no-such-library`. Its child
+`.libPaths()` probe recorded only `<step>/windows-lib` followed by
+`C:/Program Files/R/R-4.6.1/library`. The check's `00install.out` shows
+`-I'<step>/windows-lib/cpp11/include'`. The installed `DESCRIPTION` files in
+the probed floor path identify the following versions.
+
+| Package | Version |
+| --- | --- |
+| codetools | 0.2-20 |
+| DBI | 1.3.0 |
+| digest | 0.6.39 |
+| rlang | 1.3.0 |
+| tibble | 3.3.1 |
+| cpp11 | 0.5.5 |
+| collapse | 2.1.8 |
+| duckdb | 2.0.0 |
+
+All four runner steps exited 0 and the runner printed `FLOOR_CHECKS_OK`.
+The checkout install took 34.5 s. The native check took 2,801.1 s and
+reported `Status: 2 WARNINGs` (0 errors, 2 warnings, 0 notes). The two
+warnings were `checking files in 'vignettes'` and `checking package
+vignettes`. Both report missing rendered vignette outputs in `inst/doc`
+for the archive built with `--no-build-vignettes`. The testthat run reported
+`[ FAIL 0 | WARN 0 | SKIP 0 | PASS 18780 ]`. The README cold start took
+34.1 s and printed `README example check passed.` R finished at 15:09:17 CET.
+
+The raw runner CSV, check output and step logs are under `<step>/checks`.
+The [redacted transcript](windows-archive-checks-step4.log) records the
+library probe, versions, native check status, and README output.
