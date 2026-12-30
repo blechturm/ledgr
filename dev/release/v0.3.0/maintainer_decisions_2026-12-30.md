@@ -2611,3 +2611,61 @@ The observer driver's separate disposition remains open.
 Please observe the current Codex budget and concurrency limits. If the correction cannot reasonably be completed within tonight's remaining allocation, schedule it tomorrow.
 
 All existing governance, agent responsibilities and substantive qualification requirements remain unchanged.
+
+---
+
+# Twenty-fourth message, to the coordinator and WS3/WS9: observer control driver, fourth round declined, limitation accepted (2026-12-30, about 21:12)
+
+Verbatim.
+
+---
+
+Coordinator and WS3/WS9,
+
+I decline the proposed fourth correction round for the observer control driver.
+
+Having considered the existing implementation, the operating environment and the practical consequences of the remaining finding, I consider the current safeguards proportionate to the intended purpose.
+
+1. Residual limitation
+
+I explicitly accept the residual limitation concerning surviving processes whose relevant Windows process metadata is unavailable or unreadable and which consequently escape identification by the existing cleanup and survivor checks.
+
+Record this limitation alongside the previously accepted limitation concerning descendants of unsampled parents.
+
+The evidence must accurately describe the extent of the verification and must not claim exhaustive process-tree detection.
+
+2. Proceed with qualification
+
+Retain the current driver at `0e5b41e6e`, subject to independent confirmation that no other blocking findings remain.
+
+Proceed with the previously authorized 15-minute synthetic observer qualification under the existing exclusive-period arrangements.
+
+Immediately following execution, WS3/WS9 should perform a simple manual operational check covering:
+
+* Unexpected surviving qualification-related processes.
+* Restoration of the original power plan.
+* Successful restoration of the applicable processor affinity settings.
+
+Use existing operating-system facilities. No additional monitoring infrastructure, scripts or automated verification machinery are required.
+
+Any actual unexplained qualification-related survivor, restoration failure or material uncertainty affecting the validity of the qualification invalidates the attempt and returns to me for disposition.
+
+3. Scope and proportionality
+
+Do not pursue further speculative hardening of this driver.
+
+Further correction proposals should arise only from an observed failure or a credible outstanding defect that materially affects measurement validity, machine restoration or a binding qualification requirement.
+
+The assurance effort invested in temporary operational tooling should remain proportionate to its purpose, exposure and consequences of failure.
+
+4. Existing requirements
+
+This disposition concerns the identified operational limitation only.
+
+All substantive observer qualification requirements, synthetic controls, acceptance criteria, host safeguards, evidence requirements, independent review obligations, private-data restrictions and existing retry rules remain unchanged.
+
+The coordinator retains scheduling authority. WS3/WS9 retains technical and operational responsibility for the observer qualification.
+
+The current Codex resource budget and concurrency limits remain in effect.
+
+Please record this disposition, proceed when the prerequisites are satisfied and report the qualification result through the normal coordination process.
