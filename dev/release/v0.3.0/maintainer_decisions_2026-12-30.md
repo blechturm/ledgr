@@ -1533,7 +1533,7 @@ supported by the actual remaining work.
 
 ---
 
-# Fourteenth message: WS136, the superseded presentation expectations (2026-12-30, about 13:36)
+# Fourteenth message: WS136, the superseded presentation expectations (2026-12-30, about 13:34)
 
 Answer to "Do you approve replacing the 39 superseded layout expectations in
 those four test files as the close reviewer lists them, keeping every
@@ -1586,3 +1586,152 @@ This disposition does not itself close WS136 or Cut 72.
 
 All existing governance, scope and qualification requirements remain
 unchanged.
+
+---
+
+# Fifteenth message: private Codex access, parity investigations, Cut 74, Cut 56 (2026-12-30, about 14:12)
+
+Answer to the five decisions walked through at about 14:00. Verbatim.
+
+---
+
+I have reviewed the four outstanding technical decisions. Please record the
+following dispositions and communicate them to the relevant agents.
+
+## 1. Private Codex access — approved with additional safeguards
+
+Codex may resume private-side campaign preparation under WS3/WS9's
+supervision, subject to the following conditions.
+
+- Use a fresh session with an isolated, task-specific copy of explicitly
+  allow-listed source files.
+- WS3/WS9 screens those files locally before making them accessible to
+  Codex, including embedded expectations, identifiers, hashes, dates, paths
+  and fixtures.
+- Codex must have no access to the original repository history, private
+  stores, historical logs, credentials or other unscreened material.
+- Use synthetic fixtures for implementation and development checks.
+- Real-data execution and integration remain with WS3/WS9 under the
+  existing data-handling and licensing restrictions.
+- Preserve the existing storage and repository boundaries.
+
+Where these conditions cannot be satisfied, retain the affected work with
+WS3/WS9.
+
+Please keep the remedy proportional. I am not commissioning generalized
+data-governance infrastructure.
+
+## 2. Parity — targeted investigations approved
+
+I authorize the first group of outstanding investigations in the
+consolidated parity paper:
+
+- Exact replay of the 139 downstream walk-forward differences, including
+  opening, cost chain and fold carry.
+- Regeneration and verification of the six seeds underlying the 54 changed
+  seed fields.
+- Attribution of the remaining K83 prices and targets.
+- The K3/K4 reader comparison.
+- Regeneration and verification of the candidate labels.
+
+Proceed in parallel with campaign preparation where practical, under the
+existing review arrangements.
+
+For the larger group, I authorize **pricing and assessment only**:
+
+- The 523 outstanding whole-column attributions.
+- Internal assertions and unported recipes.
+- Missing endpoints, deltas and worker evidence.
+- The two original union sweeps.
+
+For each, please identify the smallest sufficient investigation, estimated
+effort, existing evidence that can be reused, incremental assurance gained
+and the specific release claim that depends on it.
+
+Distinguish unresolved observed differences from limitations of historical
+coverage. Neither category is accepted as agreement by this decision.
+
+The applicable release-candidate comparison remains mandatory. No parity
+requirement is relaxed.
+
+## 3. Cut 74 — proposal accepted
+
+I accept the amended revision 2 proposal, including its closing amendments
+and the final independent Type 1 and Type 2 confirmations.
+
+Proceed with registration and implementation of WS138 and LDG-3471 through
+LDG-3474 under the normal process and the accepted simplified WS13
+architecture.
+
+Retain the existing emphasis on conventional GitHub Actions infrastructure,
+reuse, a small maintained code surface and documented procedures where
+those satisfy the accepted requirements.
+
+The disposable repository, bounded remote mutations, production settings,
+credentials, workflow bootstrap and publication actions remain subject to
+their existing separate authorizations.
+
+The product-freeze versus tooling-completion decision remains open pending
+tomorrow's assessment.
+
+### First hosted scratch run
+
+My independent adviser checked the three GitHub Actions records:
+
+| Run | Result | Jobs started |
+|---|---|---:|
+| 52754766389 — certification | Failed | 0 |
+| 52754764539 — ordinary CI on certification branch | Failed | 0 |
+| 52754708314 — ordinary CI on evidence branch | Failed | 0 |
+
+Both scratch branches already contain the intended `branches-ignore`
+configuration.
+
+A shared workflow validation problem could explain all three recorded
+failures. There is currently no evidence that ordinary CI actually executed
+any checks.
+
+Please establish the precise validation error before changing the branch
+filters or introducing additional machinery. Retain the existing
+scratch-run acceptance requirements, including zero ordinary CI runs,
+correct ref pairing, read-only permissions and explicit publication
+ineligibility.
+
+## 4. Cut 56 — replacement expectation approved
+
+I approve the replacement sweep digest expectation documented in
+`cut56_digest_difference.md`, limited to the generated candidate-label
+change attributable to Cut 58, LDG-3437.
+
+The approval rests on the demonstrated agreement at all 1,000 positions for
+candidate ordering, strategy parameters, execution seeds, final equity and
+trade counts.
+
+Preserve:
+
+- The historical baseline and its original expectation.
+- The existing walk-forward expectation.
+- The common useful-work comparison.
+- All existing performance thresholds.
+- The refusal of any further unexplained difference.
+
+Record explicitly that this fixture primarily qualifies the assembly
+workload and provides limited independent economic assurance because none
+of its candidates closes a trade.
+
+## General direction
+
+All existing governance arrangements, agent responsibilities, scope
+restrictions, independent reviews and substantive qualification
+requirements remain unchanged.
+
+Tomorrow's consolidated campaign amendment and budget should proceed as
+requested. No further measurement obligation is waived by today's
+decisions.
+
+Please continue against the January 5 freeze objective where technically
+credible, while retaining the evidence-based forecast.
+
+I will confirm host availability for M1's measurement slot and the
+subsequent calibration separately. Neither should start without that
+confirmation and the established machine handover.
