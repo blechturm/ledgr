@@ -27,8 +27,7 @@ p28_wf_rule <- function(rule) {
   eligible <- c("annualized_return", "volatility", "sharpe_ratio", "win_rate", "avg_trade")
   if (!is.list(rule) || !identical(sort(names(rule)), c("direction", "metric")) ||
       !identical(rule$direction, "max") || !is.character(rule$metric) || length(rule$metric) != 1L || is.na(rule$metric) || !rule$metric %in% eligible) stop("reference_argmax_required")
-  if (rule$metric == "sharpe_ratio") stop("reference_sharpe_unverified")
-  if (rule$metric != "annualized_return") stop("reference_metric_unverified")
+  if (!rule$metric %in% c("annualized_return", "sharpe_ratio")) stop("reference_metric_unverified")
   rule
 }
 p28_wf_input <- function(input, n) {
@@ -48,17 +47,19 @@ p28_wf_factory <- function(s) {
   }, opening = ledgr_opening(1e7), cost_model = ledgr_cost_zero())
 }
 p28_wf_check <- function(x) {
+  p28_equal(x$selection_reference, measure_selection_reference(), "selection reference disclosure")
   p28_equal(x$folds$fold_seq, x$expected_folds, "expected folds")
   stopifnot(length(x$expected_folds) > 0L, length(x$tests) == length(x$expected_folds),
     length(x$trade_reference) == length(x$expected_folds), identical(x$rule, p28_wf_rule(x$rule)))
   previous <- NULL
   for (i in x$expected_folds) {
-    r <- x$scores[x$scores$fold_seq == i & x$scores$window == "train" & x$scores$metric_name == x$rule$metric &
-      x$scores$status == "DONE" & is.finite(x$scores$metric_value), ]
-    winner <- if (nrow(r)) sort(r$candidate_key[r$metric_value == max(r$metric_value)], method = "radix")[[1L]] else previous
+    r <- x$scores[x$scores$fold_seq == i & x$scores$window == "train" & x$scores$metric_name == x$rule$metric, ]
+    eligible <- r[r$status == "DONE" & is.finite(r$metric_value), ]
+    winner <- if (nrow(eligible)) sort(eligible$candidate_key[eligible$metric_value == max(eligible$metric_value)], method = "radix")[[1L]] else
+      unique(r$candidate_key[r$params_hash == previous$params_hash & r$feature_params_hash == previous$feature_params_hash])
     stopifnot(length(winner) == 1L)
     p28_equal(x$folds$selected_candidate_key[[i]], winner, "declared argmax winner")
-    previous <- winner
+    previous <- r[match(winner, r$candidate_key), c("params_hash", "feature_params_hash"), drop = FALSE]
     p28_equal(p28_trade_frame(x$tests[[i]]$fills), x$trade_reference[[i]], "independent ordered held-out fills")
     p28_equal(p28_trade_frame(x$tests[[i]]$trades),
       p28_trade_frame(x$trade_reference[[i]][x$trade_reference[[i]]$side == "SELL", , drop = FALSE]), "independent ordered held-out trades")
@@ -146,7 +147,7 @@ p28_wf_run <- function(input, n, scratch) {
   gap_class <- NA_character_
   gap_class <- tryCatch({ ledgr_walk_forward(p28_wf_ex(s, data), data$grid, data$gap_folds,
     ledgr_rule_argmax(data$rule$metric), seed = data$seed); "accepted" }, error = function(e) class(e)[[1L]])
-  x <- list(build = p28_commit(), input_digest = data$input_digest,
+  x <- list(build = p28_commit(), input_digest = data$input_digest, selection_reference = measure_selection_reference(),
     expected_folds = seq_along(data$folds), rule = data$rule, trade_reference = trade_reference,
     n = n, grid = grid, reopened_grid = ledgr_walk_forward_grid(s, w$session_id),
     folds = w$folds, reopened_folds = restored$folds, scores = w$scores, reopened_scores = restored$scores,

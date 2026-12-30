@@ -1,3 +1,4 @@
+measure_selection_reference <- function() "Score values are computed by the package; only selection is recomputed."
 # Usage: source("dev/audit/ws3_ws9/night/measure/common.R") from the checkout root.
 # Shared helpers only; sourcing this file starts no work and loads no ledgr build.
 # Dispatch is synchronous: only one workload runs at a time. Idle R supervisors
@@ -94,7 +95,7 @@ measure_schedule <- function(a, script) {
       launched <- measure_worker(script, args, a[2], a[4], "2.0.0", scratch, result, max_minutes = limits[1], max_gib = limits[2])
       x <- launched$result
       utils::write.csv(data.frame(row, status = launched$status, wall_seconds = launched$wall_seconds,
-        pid = if (phase && !is.null(x)) x$pid else 0L, created = if (phase && !is.null(x)) as.numeric(x$created) else 0), paste0(result, ".launch.csv"), row.names = FALSE)
+        selection_reference = if (!phase && basename(script) == "walk-forward.R") measure_selection_reference() else "", pid = if (phase && !is.null(x)) x$pid else 0L, created = if (phase && !is.null(x)) as.numeric(x$created) else 0), paste0(result, ".launch.csv"), row.names = FALSE)
     }
     launch <- read.csv(paste0(result, ".launch.csv"), stringsAsFactors = FALSE)
     if (nrow(launch) == 1L && launch$status != 0L) {
@@ -104,6 +105,7 @@ measure_schedule <- function(a, script) {
     if (nrow(launch) != 1L || !identical(as.list(launch[fields]), as.list(row[fields])) || launch$status != 0L ||
         !is.finite(launch$wall_seconds) || launch$wall_seconds <= 0) stop("expected_run_mismatch")
     x <- readRDS(result)
+    if (!phase && basename(script) == "walk-forward.R" && !identical(launch$selection_reference, measure_selection_reference())) stop("expected_reference_mismatch")
     if (phase) {
       grid_validate(x, m, grid_read(row$grid), row$workers, build, clocked = row$mode == "startup")
       grid_validate(readRDS(row$reference), m, grid_read(row$grid), 1L, build)
