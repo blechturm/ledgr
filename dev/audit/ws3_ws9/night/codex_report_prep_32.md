@@ -62,3 +62,7 @@ Reproduced the old receipt in a scratch clone with local export-ignore omitting 
 Extra R/extra.R refused both as a ZIP member and after extraction. The pinned tree has no export-subst placeholder, so the content witness used a same-length edit to R/csv-utils.R in the ZIP and the blob check named and refused it.
 Blob verification accepts the Windows CRLF export conversion without editing installation input. ZIP SHA-256 is informational because timestamps vary. The protocol records the maintainer's exact provenance pins.
 Both round-two installs and a clean install through the fixed command passed the same manifest. Scratch evidence is under E:/ledgr-tmp/night-prep/32/round3/.
+
+## Maintainer closure
+The Twentieth message, section 4, accepted provisioning plus the calibration archive precheck on both builds before measurement. The protocol records the command, single-row base-reference registry, verified refusals, manifest coverage, label probes and exact build pins.
+The frozen runner exports and installs separately. Its installation is unobserved by provisioning and the archive precheck. The protocol records that limit, the CRLF fallback's binary and mixed-ending cases, and the skipped ZIP directory entries.

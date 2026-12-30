@@ -1279,3 +1279,75 @@ duplicate entries and refuses. It also checks the extracted files against the
 commit blob hashes, accepting CRLF-to-LF conversion for the comparison only
 to account for Git's Windows export. The archive digest is excluded from
 preflight equality.
+
+## Maintainer closure and pre-window check
+
+> I accept the current provisioning approach supplemented by the archive-against-commit verification already developed for the calibration, applied to each relevant build before measurement.
+
+Source: `git show origin/plan/release-v0.3.0:dev/release/v0.3.0/maintainer_decisions_2026-12-30.md`,
+Twentieth message, section 4. The maintainer closed the draft without a
+fourth correction round.
+
+Provisioning compares ZIP file members and extracted paths against the
+commit's recursive tree and compares extracted bytes against Git blob IDs.
+Independent confirmation witnessed refusals for a missing file, an extra
+file and an altered file caused by `export-subst`. The CRLF fallback strips
+CRLF from a mismatching file without checking Git's text classification.
+A binary altered by a local line-ending rule can therefore pass, and a
+mixed-ending text fixture can be falsely refused. A hand-injected extra ZIP
+directory entry passes because the comparison skips directory entries.
+
+The stable-file manifest covers every installed file except the seven
+listed below. It includes the R loader `R/ledgr` and hashes `DESCRIPTION`
+with LF line endings and only the `Built` timestamp normalized. Fresh
+install verification reproduced the same manifest. The exclusions are
+`help/ledgr.rdb`, `help/ledgr.rdx`, `help/paths.rds`, `libs/x64/ledgr.dll`,
+`Meta/package.rds`, `R/ledgr.rdb` and `R/ledgr.rdx`. Both cells independently
+probe generated labels outside the clock. The base must generate
+`strategy_` plus twelve hex digits, and the candidate must generate
+`c` plus seven hex digits.
+
+| Expectation | Base `ed259ed0` | Candidate `5bec69a3e` |
+| --- | --- | --- |
+| Sweep digest | `af3bd24887356cae6af8c5e603588c314ab7d560af38f0b1dbce83ad93621db7` | `89d2633de1e196487f10fc82dd6e367e58fc502a4f128307d4dd870e08048927` |
+| Walk digest | `4d0359b96a84bce9044081a5068d05c0f31c1168bff196d6819eb1a5b319491f` | Same historical digest |
+| Snapshot hash | `0aa84b16e92067f423ab72243da59d5b97eb7d04006eae1ec381a70a8689a5bc` (rule 5) | `a3b0345713cb0730cb3850bd3dc31b31ee2d7dbdd3f8ebce0f9c292496b631c4` (rule 6) |
+| Feature-engine fingerprint | `b0d3b4d750cb9df76a6000770d101638973ac49edce7438bfdc005de02c4b122` | `feeb7db59739d7d56ecc00c227252aa9e586b8f60747d170beae0a348b3bef00` |
+
+Before measurement, run the declaration once for both arms from the same
+checkout and Git attributes environment the frozen runner will use.
+Use `dev/audit/ws3_ws9/night/declare.R` from `origin/audit/ws3-ws9-v0.3.0`
+(inspected at `0e5b41e6ec2d4f3316e647ba1d720e0e925a1e27`). Its precheck
+exports each commit with the runner's Git archive command, compares file
+members with the recursive tree, and records the tree identities and
+attribute evidence. It checks paths and records substitution markers and
+rules. The separate provisioning check also compares file contents.
+
+This workload has no store registry. The script accepts any existing
+regular file in a nonempty registry with a `path` column. Use a CSV with
+this header and this single data row, replacing the placeholder with the
+absolute path to the frozen `night/cut56_fields/base-sweep.csv` from the
+decision paper. The file is reference evidence. The script records its path,
+size and modification time under its generic store fields.
+
+```csv
+path
+"<absolute-path-to-night/cut56_fields/base-sweep.csv>"
+```
+
+In PowerShell, substitute the operator's paths, use a new precheck CSV
+path, and retain the output with the window evidence. The environment
+variable records the intended runner command. Precheck does not execute it.
+
+```powershell
+$env:LEDGR_DECLARE_COMMAND = 'Rscript dev/bench/timing/runner.R --protocol=dev/bench/timing/protocols/ws3-assembly-1 --base=ed259ed09d3a11afc1d09ec6399ad7e741a5df32 --candidate=5bec69a3e7e5846789bbb221d46d12dae865450d --label=ed259ed0-5bec69a3'
+& '<Rscript.exe>' --vanilla '<path-to-branch-copy-of-declare.R>' '<dependency-library>' '<reference-registry.csv>' '<runner-checkout>' ed259ed09d3a11afc1d09ec6399ad7e741a5df32 5bec69a3e7e5846789bbb221d46d12dae865450d '<new-precheck.csv>' 8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c 0xFFFF ed259ed0-5bec69a3 '<window-record-label-directory>' precheck
+```
+
+The frozen runner exports and installs each arm itself, separately from
+provisioning. The archive and installation it actually uses are not
+observed by the provisioning or pre-window archive checks. Build identity
+rests on the commit, the runner's stored tree identities, the stable-file
+manifest, the label probe and the pre-window archive check. The independent
+review showed why these are complementary: an earlier install missing the
+CSV reader still passed the stable-file preflight and the untimed sweep.
