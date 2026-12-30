@@ -2575,3 +2575,39 @@ If a mandatory obligation cannot be completed within the available capacity, bri
 Please record this instruction and apply it through the existing coordination process. A short acknowledgement and the revised immediate execution allocation are sufficient.
 
 The temporary budget and concurrency restriction expire at the January 6 reset unless renewed.
+
+---
+
+# Twenty-third message, to the coordinator and WS3/WS9: calibration driver, timeout-only process enumeration (2026-12-30, about 21:09)
+
+Verbatim.
+
+---
+
+Coordinator and WS3/WS9,
+
+I approve the proposed replacement of continuous process sampling with a single bounded wait and timeout-only process enumeration.
+
+Please implement the following:
+
+* No additional process-table sampling by the supervisory driver during normal measurement.
+* At the minute-85 timeout, enumerate the process tree, identify the runner's discoverable descendants, terminate the owned tree and verify the outcome.
+* Report any identified survivors or uncertainty explicitly. Do not terminate unrelated processes.
+* A timeout invalidates the calibration regardless of whether cleanup succeeds.
+* Preserve the existing power-plan and affinity restoration requirements on every exit path.
+
+I accept the stated limitation concerning descendants whose intermediate parent has already exited before enumeration. The record must describe the actual extent of the verification and avoid claiming exhaustive process-tree detection.
+
+This is a bounded correction to the supervisory driver. The frozen measurement protocol, workload, checker, acceptance criteria and all other safeguards remain unchanged.
+
+Please obtain a focused independent confirmation of the correction, using Sol under the current resource policy. Reuse the existing confirmation of unaffected functionality.
+
+Do not develop additional tracking infrastructure or pursue speculative hardening. Any further blocking finding must identify a credible operational failure affecting measurement validity, machine restoration or an existing binding requirement.
+
+The existing 90-minute calibration authorization stands, subject to successful confirmation, a clean precheck, the exclusive machine reservation and the existing conditions. No retry is authorized.
+
+The observer driver's separate disposition remains open.
+
+Please observe the current Codex budget and concurrency limits. If the correction cannot reasonably be completed within tonight's remaining allocation, schedule it tomorrow.
+
+All existing governance, agent responsibilities and substantive qualification requirements remain unchanged.
