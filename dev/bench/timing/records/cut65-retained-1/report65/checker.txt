@@ -1,0 +1,10 @@
+Cells (ratio = median candidate / median base; PASS when ratio <= bound):
+   cell clock bound n_candidate n_base median_candidate median_base     ratio verdict
+ reopen  read  1000           8      8         2.511899    2.255717 1.1135700    PASS
+   long  read  1000           8      8         2.146723    2.948383 0.7281018    PASS
+ trades  read  1000           8      8         1.715369    1.241573 1.3816097    PASS
+  panel  read  1000           8      8         4.936358    5.353055 0.9221572    PASS
+ filter  read  1000           8      8         2.327022    2.441047 0.9532886    PASS
+   save  read  1000           8      8         2.651693    2.582717 1.0267065    PASS
+
+CHECK PASS

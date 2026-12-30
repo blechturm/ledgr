@@ -1,0 +1,7 @@
+cell,workload,clock,args,pairs
+reopen,read65,read,op=reopen;n=12,8
+long,read65,read,op=long;n=240,8
+trades,read65,read,op=trades;n=480,8
+panel,read65,read,op=panel;n=12,8
+filter,read65,read,op=filter;n=4,8
+save,read65,read,op=save;n=8,8
