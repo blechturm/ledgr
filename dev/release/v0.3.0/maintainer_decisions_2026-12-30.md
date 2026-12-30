@@ -1735,3 +1735,151 @@ credible, while retaining the evidence-based forecast.
 I will confirm host availability for M1's measurement slot and the
 subsequent calibration separately. Neither should start without that
 confirmation and the established machine handover.
+
+---
+
+# Sixteenth message to the release lead: Codex model allocation (2026-12-30, about 18:55)
+
+Verbatim. (Earlier the same afternoon the maintainer sent two messages to
+WS3/WS9 directly; they are not recorded here until he confirms the text to
+the release lead.)
+
+---
+
+We are now consuming Codex capacity considerably faster as a consequence of
+the successful redistribution of work away from Claude.
+
+Codex weekly capacity has fallen from 92% remaining around midday to 70%
+remaining this evening. The next reset is January 6.
+
+We have sufficient capacity if we allocate models more selectively.
+
+Effective immediately, please adopt the following policy for newly delegated
+Codex work.
+
+## 1. Model allocation
+
+**GPT-6.2 Sol with medium reasoning becomes the default delegated execution
+model.**
+
+Select the model according to the complexity and consequences of the task.
+
+| Model | Reasoning | Intended use |
+|---|---|---|
+| GPT-6.3 Astra | High | Architecture, economic correctness, complex debugging, substantive independent reviews, persistence integrity and difficult methodological questions |
+| GPT-6.3 Astra | Medium | Complex implementation, performance engineering and qualification methodology |
+| GPT-6.2 Sol | Medium | General implementation, benchmark drivers, routine corrections, test development and bounded technical investigations |
+| GPT-6.2 Sol | Low | Documentation, straightforward evidence reconciliation and routine verification |
+| GPT-6 Luna | Low | Mechanical edits, formatting, test execution, record collection and inventory preparation |
+| GPT-6.1 Terra | Appropriate available effort | Visual inspection, rendered documentation and presentation verification |
+
+Use the closest available reasoning level where a specified combination is
+unavailable.
+
+Do not silently fall back to Astra High when the requested model is
+unavailable. Select an appropriate alternative or report the limitation.
+
+## 2. Application to the current release
+
+Use the following as guidance for delegated work:
+
+| Task | Preferred model |
+|---|---|
+| Residual parity attribution requiring economic reasoning | Astra High |
+| Original union sweep execution | Sol Medium |
+| Campaign driver implementation and bounded corrections | Sol Medium |
+| Campaign methodology and substantive validity reviews | Astra High |
+| Dependency-floor implementation | Sol Medium |
+| Certification workflow implementation | Sol Medium |
+| Publication integrity and release-critical provenance review | Astra High |
+| Mechanical lint cleanup | Luna |
+| Lint equivalence and semantic verification | Astra High |
+| Routine test execution and evidence collection | Luna |
+| Documentation preparation and reconciliation | Sol Medium |
+| Rendered presentation inspection | Terra |
+| Release records and inventories | Luna |
+
+Where a task combines mechanical execution with substantive judgement,
+separate those activities where practical and economical.
+
+Prefer existing deterministic scripts for repeatable operations.
+
+## 3. Escalation policy
+
+Start with the least expensive suitable model for the task.
+
+Escalate from Luna to Sol or from Sol to Astra when:
+
+- Unexpected technical complexity emerges.
+- The task requires interpretation of ambiguous contracts or accepted
+  requirements.
+- A finding may affect economic correctness, persistence, reproducibility or
+  release integrity.
+- A lower-tier model cannot resolve a substantive issue reliably.
+- Continued correction attempts are likely to cost more than stronger
+  reasoning.
+
+Avoid repeated unsuccessful attempts on weaker models. Equally, avoid
+unnecessary escalation for straightforward mechanical failures.
+
+Existing correction-round limits remain binding. Changing models does not
+reset a correction counter.
+
+## 4. Independent reviews
+
+Preserve all existing review requirements, independence rules,
+clean-context requirements and acceptance criteria.
+
+Use Astra High for substantive independent reviews involving
+release-critical correctness, architecture, methodology or evidence
+integrity.
+
+Routine mechanical confirmation may use Sol where consistent with the
+accepted review requirements.
+
+No review may be omitted, weakened or converted into self-review for
+resource reasons.
+
+## 5. Resource objectives
+
+As an indicative distribution of newly delegated tasks, aim for
+approximately:
+
+- 25% Astra.
+- 55% Sol.
+- 15% Luna.
+- 5% Terra, where visual work exists.
+
+These are planning guidelines, not quotas. Select models on merit and task
+suitability.
+
+Our operational objective is approximately 10 percentage points of Codex
+weekly allowance per day until the January 6 reset, where compatible with
+the critical path.
+
+I will monitor actual subscription consumption. Please flag material
+capacity concerns or evidence that lower-tier delegation is generating
+disproportionate correction work.
+
+Do not introduce a new tracking framework or additional administrative
+reporting solely for this purpose.
+
+## 6. Existing sessions and responsibilities
+
+Do not interrupt productive sessions solely to change their model. Apply
+this policy to new delegations and natural task boundaries.
+
+The current five specialist roles, coordinator responsibilities, repository
+ownership and authority boundaries remain unchanged. No agent transfer is
+authorized.
+
+The existing Claude consumption-reduction policy and planned transition to
+Opus remain in effect.
+
+All governance arrangements, scope restrictions, privacy safeguards,
+qualification obligations, performance gates and maintainer approval
+requirements remain unchanged.
+
+Please incorporate this into the existing coordination instructions and
+continuity handovers, acknowledge briefly and continue the authorized
+release work.
