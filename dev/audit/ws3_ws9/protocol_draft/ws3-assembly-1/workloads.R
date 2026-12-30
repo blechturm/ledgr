@@ -35,12 +35,36 @@ assembly_manifest <- function(lib) {
   package <- file.path(lib, "ledgr")
   files <- sort(list.files(package, recursive = TRUE, all.files = TRUE), method = "radix")
   files <- files[!dir.exists(file.path(package, files))]
-  data.frame(file = files, sha256 = unname(vapply(file.path(package, files),
-    digest::digest, "", algo = "sha256", file = TRUE)))
+  files <- setdiff(files, c("help/ledgr.rdb", "help/ledgr.rdx", "help/paths.rds",
+    "libs/x64/ledgr.dll", "Meta/package.rds", "R/ledgr.rdb", "R/ledgr.rdx"))
+  hashes <- vapply(files, function(f) {
+    path <- file.path(package, f)
+    if (f == "DESCRIPTION") {
+      text <- readLines(path)
+      stopifnot(sum(grepl("^Built: ", text)) == 1L)
+      text <- sub("^(Built: [^;]+;[^;]+;)[^;]+(;.*)$", "\\1 <build-time>\\2", text)
+      digest::digest(paste(text, collapse = "\n"), algo = "sha256", serialize = FALSE)
+    } else digest::digest(path, algo = "sha256", file = TRUE)
+  }, "")
+  data.frame(file = files, sha256 = unname(hashes))
+}
+assembly_proof <- function(build) {
+  pins <- list(
+    "ed259ed09d3a11afc1d09ec6399ad7e741a5df32" = c(archive = "d487c842618d95a309bc1ce25a4dabab5d28ce8da89070a6f0c34c7726163779", R = "4ab644da1e0b5939006b7d677095693a50b70ad1", src = "b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a", DESCRIPTION = "db7a7f894f15ce83835f670e936bd209159e77c9", NAMESPACE = "0c8515ba3fb88f2c4871244178546f0c39910e95"),
+    "5bec69a3e7e5846789bbb221d46d12dae865450d" = c(archive = "9042531c8aca45dcecb3de7090684871f0fee4ec0e7220faa2c831fee0c3ad32", R = "4766426d567237b87ff00dc25aacdfe2e1f0356c", src = "b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a", DESCRIPTION = "7123d9ed7c167f382a9b9bd7a44081af11af6358", NAMESPACE = "5959943d0e8581c069ab654ea921415fb41d51a3")
+  )
+  pins[[build]]
 }
 assembly_preflight <- function(build) {
   lib <- dirname(getNamespaceInfo(asNamespace("ledgr"), "path"))
   refs <- utils::read.csv(text = assembly_block("install-roots"), stringsAsFactors = FALSE)
+  stopifnot(all(c("format", "archive", "R", "src", "DESCRIPTION", "NAMESPACE") %in% names(refs)))
+  proof <- refs[refs$build == build, , drop = FALSE]
+  stopifnot(nrow(proof) == 1L, proof$format == "cut56-provision-v1",
+    grepl("^[0-9a-f]{64}$", proof$archive),
+    all(grepl("^[0-9a-f]{40}$", unlist(proof[c("R", "src", "DESCRIPTION", "NAMESPACE")]))))
+  stopifnot(identical(unname(unlist(proof[c("archive", "R", "src", "DESCRIPTION", "NAMESPACE")])),
+    unname(assembly_proof(build))))
   root <- assembly_hash(unname(as.list(assembly_manifest(lib))))
   stopifnot(identical(root, refs$root[refs$build == build]))
   assembly_labels(build)
@@ -60,7 +84,18 @@ assembly_inputs <- function(kind) {
     windows = if (kind == "walk") c("2020-01-01", "2020-01-12T23:59:59Z", "4 days", "4 days") else NULL,
     opening = 1000, costs = "zero", quantity = if (kind == "sweep") "n modulo 3" else "one above SMA")
 }
-assembly_fingerprint <- function(s, inputs) assembly_hash(list(inputs, attr(s, "assembly_bars")))
+assembly_fingerprint <- function(s, inputs) {
+  con <- DBI::dbConnect(duckdb::duckdb(), dbdir = s$db_path)
+  on.exit(DBI::dbDisconnect(con, shutdown = TRUE))
+  instruments <- DBI::dbGetQuery(con, "SELECT * FROM snapshot_instruments ORDER BY instrument_id")
+  old <- c("snapshot_id", "instrument_id", "symbol", "currency", "asset_class", "multiplier", "tick_size", "meta_json")
+  added <- c("provider", "exchange_short_name", "instrument_id_policy", "source_priority", "source_text")
+  expected <- if (assembly_expectation(assembly_build()) == "historical") old else c(old[old != "meta_json"], added)
+  stopifnot(identical(names(instruments), expected))
+  for (field in setdiff(c(old, added), names(instruments))) instruments[[field]] <- NA_character_
+  instruments <- instruments[c(old, added)]
+  assembly_hash(list(inputs, attr(s, "assembly_bars"), instruments))
+}
 assembly_normal <- function(v, build) {
   historical <- assembly_expectation(build) == "historical"
   root <- if (historical) "0aa84b16e92067f423ab72243da59d5b97eb7d04006eae1ec381a70a8689a5bc" else
@@ -71,6 +106,8 @@ assembly_normal <- function(v, build) {
     all(vapply(v$provenance, function(p) identical(p$snapshot_hash, root) &&
       identical(p$provenance_version, "ledgr_provenance_v5"), logical(1))))
   attrs <- attributes(v)
+  stopifnot(is.character(attrs$sweep_id), length(attrs$sweep_id) == 1L,
+    !is.na(attrs$sweep_id), grepl("^sweep_[0-9a-f]{16}$", attrs$sweep_id))
   stopifnot(identical(attrs$candidate_features$candidate_label, v$candidate_id))
   attrs$candidate_features$candidate_label <- assembly_reference$candidate_id
   attrs$snapshot_hash <- "snapshot-rule-5-or-6"; attrs$feature_engine_version <- "bound-feature-code"

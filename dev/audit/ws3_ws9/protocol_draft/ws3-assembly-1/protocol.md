@@ -1,5 +1,8 @@
 # DRAFT: Cut 56 assembly recheck, ws3-assembly-1
 
+Current provisioning and stored-input rules are in Second correction round below;
+they supersede the first-round provisioning instructions and exclusions.
+
 Preparation only; not registered and no measurement result. Two cells, eight
 alternating fresh-process pairs per cell: 32 slots. Base ed259ed0 against the
 qualified candidate, one worker, debug off, UTC, the registered Windows host
@@ -1139,9 +1142,9 @@ Historical expectations, matrix, thresholds and bounds are unchanged.
 
 ```csv
 <!-- install-roots -->
-"build","root"
-"ed259ed09d3a11afc1d09ec6399ad7e741a5df32","d159ea2c6511467f7c2960094571bb2e01466cb75ba6561db97530b51bb98afb"
-"5bec69a3e7e5846789bbb221d46d12dae865450d","a1009f7997b0f30bb5a787bbfde438d673b597bcd412b603b7e183cedfaeb574"
+build,root,format,archive,R,src,DESCRIPTION,NAMESPACE
+ed259ed09d3a11afc1d09ec6399ad7e741a5df32,41463f71022fbea49555f1f76951a57badee31c2d9d3c4eea720b02497b39bba,cut56-provision-v1,d487c842618d95a309bc1ce25a4dabab5d28ce8da89070a6f0c34c7726163779,4ab644da1e0b5939006b7d677095693a50b70ad1,b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a,db7a7f894f15ce83835f670e936bd209159e77c9,0c8515ba3fb88f2c4871244178546f0c39910e95
+5bec69a3e7e5846789bbb221d46d12dae865450d,48b9c0543a76a5f961c9ef2f35e2f58c029e48195ea55ad54558729a81ddcb99,cut56-provision-v1,9042531c8aca45dcecb3de7090684871f0fee4ec0e7220faa2c831fee0c3ad32,4766426d567237b87ff00dc25aacdfe2e1f0356c,b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a,7123d9ed7c167f382a9b9bd7a44081af11af6358,5959943d0e8581c069ab654ea921415fb41d51a3
 <!-- /install-roots -->
 ```
 
@@ -1199,8 +1202,8 @@ Historical expectations, matrix, thresholds and bounds are unchanged.
 ```csv
 <!-- input-roots -->
 "kind","root"
-"sweep","1920bfd5cfdefe7c1e4274c91cb0af51d8073b3118309fdb899684f733bda56f"
-"walk","4506917546f8d47bca320a5700f51d8d6ebc01bff68161e7174d1212905391b4"
+"sweep","5076490e5a2c73cffa931af8ba38d7bf7057b3ffb1e6e8c88d2a1bcb8a6c85ab"
+"walk","d9e3eb8acf8b6ae7752cc06992501ed9513caef44f4a6fbf74069d1d17631663"
 <!-- /input-roots -->
 ```
 
@@ -1210,3 +1213,57 @@ It refuses a missing or altered full limitation, and prints it beside its
 workload-check PASS. The shared checker's gate verdict remains authoritative.
 The earlier source ledger describes the initial draft; correction 1 changes
 argument plumbing to the input specification and adds the preflight/full checks.
+
+## Second correction round
+
+The unchanged runner.R install_arm exports each commit with git archive and
+installs a fresh library for every window; it does not consume supplied libraries.
+Two separate fresh candidate installs had 1,484 byte-identical files and seven
+different files: DESCRIPTION, help/ledgr.rdb, help/ledgr.rdx, help/paths.rds,
+libs/x64/ledgr.dll, Meta/package.rds and R/ledgr.rdb. The complete file-by-file
+inventory, including both SHA-256 values, is installed-comparison.csv in the
+round2 scratch evidence. A third candidate install through the new command
+also varied R/ledgr.rdx. It is therefore excluded as well.
+
+The manifest hashes every other installed file. DESCRIPTION normalizes only
+the third semicolon-delimited component of the single Built field, the build
+timestamp; other fields remain bound. DESCRIPTION text uses LF line endings.
+The seven excluded binary/path artifacts are the three help files above, DLL,
+Meta/package.rds, R/ledgr.rdb and R/ledgr.rdx. Their bytes varied with fresh
+installation or compilation; no unspecified bytes inside them are normalized.
+This is deliberately not full binary-code attestation. The source provenance
+comes from construction and the label probe remains the behavioural check.
+The deterministic results, provenance pins and original expectations still bind.
+
+One provisioning command, from the checkout, takes Git storage, a commit and
+two nonexistent output directories (library and evidence):
+`Rscript --vanilla dev/audit/ws3_ws9/tools/cut56_manifest.R <git-dir> <commit> <new-library> <new-record-dir> <protocol-folder>`.
+It resolves the commit, records Git object hashes for R/, src/, DESCRIPTION
+and NAMESPACE, exports the commit, installs that archive into the new library
+with the runner's flags, and only on success writes manifest.csv and
+provision.csv. The latter binds build, manifest root, archive SHA-256, format
+cut56-provision-v1 and the four source hashes. Existing-library capture and
+the old unauthenticated three-argument interface refuse. Each install has a
+900-second limit. Preserve archive, source, logs and both manifest records.
+The frozen install-roots table now contains those construction records.
+Preflight refuses records without the construction format, archive or source
+hash fields. The standalone command also checks the loaded namespace path
+against the requested library before it can report PASS. The two exploratory
+candidate installs and the constructed candidate pass the same manifest;
+the constructed base differs and refuses the candidate manifest.
+
+Both stored instrument schemas are checked explicitly and every field's value
+is fingerprinted, including currency, asset_class, multiplier and tick_size.
+The historical schema has meta_json; the candidate has provider,
+exchange_short_name, instrument_id_policy, source_priority and source_text.
+For common input comparison only, fields absent in one historical schema map
+to typed missing character values in the union. A populated metadata field
+cannot disappear in this mapping; unexpected schemas refuse. Stored source_text
+and its provider/source_priority neighbours now change work and refuse.
+
+Summary refuses duplicate normalized sidecar paths and duplicate pid/kind/build
+rows, including copies reached by another directory. sweep_id must be present,
+one nonmissing character value matching sweep_ and exactly 16 lowercase hex
+digits; its generated value is still excluded from deterministic equality.
+The independently confirmed snapshot and feature-engine attributions above
+remain unchanged. The full economic-assurance limitation remains beside PASS.
