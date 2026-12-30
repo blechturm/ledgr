@@ -264,45 +264,12 @@ grid_faults <- function(input, grids, out, sizes, reps, build) {
     if (message == "ACCEPTED") stop("Planted defect accepted: ", name)
   }
 }
-grid_schedule <- function(a, build) {
-  e <- utils::read.csv(a[6], stringsAsFactors = FALSE)
-  fields <- c("cell", "repetition", "file", "input", "grid", "workers", "n", "minutes", "gib")
-  ws3_require(e, fields, "expected")
-  if (!nrow(e) || anyNA(e) || anyDuplicated(e$file) || anyDuplicated(paste(e$cell, e$repetition)) ||
-      any(!e$workers %in% c(1L, 2L, 4L)) || any(e$repetition < 1 | e$repetition != as.integer(e$repetition))) stop("expected_rows")
-  out <- measure_scratch(a[7]); records <- vector("list", nrow(e))
-  for (i in seq_len(nrow(e))) {
-    row <- e[i, ]; row.names(row) <- NULL; m <- measure_input(row$input); g <- grid_cell(row$grid, row$n)
-    limits <- measure_limits(row$minutes, row$gib, m$outside)
-    result <- file.path(out, row$file); grid_destination(g, row$workers, result, TRUE)
-    if (a[1] == "schedule") {
-      launched <- measure_worker("dev/audit/ws3_ws9/night/measure/grids.R",
-        c("run", a[2:4], row$input, row$grid, result, row$workers, "booked", limits),
-        a[2], a[4], "2.0.0", file.path(out, paste0("temp-", i)), result,
-        max_minutes = limits[1L], max_gib = limits[2L])
-      utils::write.csv(data.frame(row, status = launched$status, wall_seconds = launched$wall_seconds),
-        paste0(result, ".launch.csv"), row.names = FALSE)
-    }
-    launch <- utils::read.csv(paste0(result, ".launch.csv"), stringsAsFactors = FALSE)
-    if (nrow(launch) != 1L || !identical(launch[fields], row[fields]) || launch$status != 0L ||
-        !is.finite(launch$wall_seconds) || launch$wall_seconds <= 0) stop("expected_run_mismatch")
-    x <- readRDS(result); grid_validate(x, m, g, row$workers, build); records[[i]] <- x
-  }
-  measure_complete(e, out)
-  identities <- vapply(records, function(x) paste(x$pid, x$created), "")
-  if (anyDuplicated(identities)) stop("Observation process reused")
-  groups <- split(seq_len(nrow(e)), vapply(records, function(x) digest::digest(x$work, algo = "sha256"), ""))
-  for (group in groups) for (i in group)
-    if (!identical(grid_projection(records[[i]]$result), grid_projection(records[[group[1L]]]$result))) stop("Whole candidate result differs")
-  invisible(records)
-}
-
 grid_main <- function(a) {
   if (length(a) < 7L) stop("See positional usage at top of grids.R")
   mode <- a[1]; build <- grid_build(a[2], a[3], a[4])
-  if (mode == "init") return(grid_init(a[5], a[6], a[7]))
+  if (mode == "init") return(grid_init(measure_output(a[5]), measure_output(a[6]), a[7]))
   input <- measure_input(a[5])
-  if (mode %in% c("schedule", "schedule-check")) return(grid_schedule(a, build))
+  if (mode %in% c("schedule", "schedule-check")) return(measure_schedule(a, "dev/audit/ws3_ws9/night/measure/grids.R"))
   if (mode == "run" && a[6] == "descriptor") a[6] <- input$grid
   if (input$outside) {
     measure_limits(a[10], a[11], TRUE)
@@ -347,4 +314,4 @@ grid_main <- function(a) {
   }
   grid_check(input, a[6], out, sizes, reps, build)
 }
-if (sys.nframe() == 0L) measure_entry(grid_main, commandArgs(TRUE), 5L, 7L)
+if (sys.nframe() == 0L) measure_launch(function() measure_entry(grid_main, commandArgs(TRUE), 7L), commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/grids.R", 7L)

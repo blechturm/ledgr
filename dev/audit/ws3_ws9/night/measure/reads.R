@@ -5,7 +5,7 @@ source("dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1/workloads.R")
 source("dev/audit/cut58/ws114/fixtures.R")
 p28_commit <- function() getOption("measure.commit", "5bec69a3e7e5846789bbb221d46d12dae865450d")
 p28_entry <- function(main, a, script) {
-  if (a[1] %in% c("schedule", "schedule-check")) return(measure_entry(function(a) measure_schedule(a, script), a, 5L, 7L))
+  if (a[1] %in% c("schedule", "schedule-check")) return(measure_entry(function(a) measure_schedule(a, script), a, 7L))
   if (a[1] == "build") return(main(a))
   if (a[3] == "synthetic") {
     if (!is.na(a[7])) options(measure.commit = a[7])
@@ -25,7 +25,7 @@ p28_entry <- function(main, a, script) {
         stop(if (length(labels)) sub("^REFUSE ", "", tail(labels, 1)) else "guarded_driver_refused")
       }
     } else main(a[1:6])
-  }, a, 3L, 6L)
+  }, a, 6L)
 }
 p28_experiment <- function(m, s) {
   ex <- readRDS(m$experiment)(s, m$universe)
@@ -132,6 +132,7 @@ p28_build <- function(shape, kind, scratch) {
     prices <- list(AAA = c(10, 12, 14, NA, 20, 18, 16, 11, 9, 8))
     s <- ws114_snapshot(prices, path, "input")
     bars <- ws114_constant_bars(prices); bars$ts_utc <- bars$ts_utc + 16 * 3600
+    stopped_axis <- sort(unique(as.double(bars$ts_utc)))
     bars <- bars[!is.na(bars$close), ]
     ex <- ledgr_experiment(s, function(ctx, params) ctx$hold(),
       opening = ledgr_opening(100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
@@ -150,6 +151,7 @@ p28_build <- function(shape, kind, scratch) {
   bt <- ledgr_run(ex, run_id = "read_book")
   on.exit(close(bt), add = TRUE)
   m <- p28_oracle(s, bt, bars, kind, ws3_input_digest(bars))
+  if (kind == "stopped") m$axis <- stopped_axis
   factory <- local({ declaration <- ex; function(snapshot, universe) { declaration$snapshot <- snapshot; declaration } })
   parent.env(environment(factory)) <- globalenv()
   m$experiment <- file.path(scratch, "experiment.rds"); saveRDS(factory, m$experiment)
@@ -279,4 +281,4 @@ p28_main <- function(a) {
   if (!is.null(x$control_clocks)) { names(row)[2L] <- names(x$control_clocks)[2L]; row$terminal_validation_opening <- h$terminal_validation_opening }
   p28_csv(row, paste0(a[[6L]], ".csv")); saveRDS(x, a[[6L]])
 }
-if (sys.nframe() == 0L) p28_entry(p28_main, commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/reads.R")
+if (sys.nframe() == 0L) measure_launch(function() p28_entry(p28_main, commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/reads.R"), commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/reads.R", if (commandArgs(TRUE)[1] %in% c("schedule", "schedule-check")) 7L else 6L)

@@ -116,4 +116,4 @@ p28_counts_main <- function(a) {
     proofs = x$proofs, decoded_rows = x$decoded_rows), paste0(a[[6L]], ".totals.csv"))
   saveRDS(x, a[[6L]])
 }
-if (sys.nframe() == 0L) p28_entry(p28_counts_main, commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/read-counts.R")
+if (sys.nframe() == 0L) measure_launch(function() p28_entry(p28_counts_main, commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/read-counts.R"), commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/read-counts.R", if (commandArgs(TRUE)[1] %in% c("schedule", "schedule-check")) 7L else 6L)

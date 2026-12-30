@@ -33,7 +33,10 @@ p28_wf_rule <- function(rule) {
 p28_wf_input <- function(input, n) {
   m <- measure_input(input)
   for (field in c("folds", "gap_folds")) if (is.null(m[[field]])) stop("descriptor_field: ", field)
+  paths <- m
+  m$input_files <- measure_binding(paths)
   m$grid <- read.csv(m$grid); m$folds <- readRDS(m$folds); m$gap_folds <- readRDS(m$gap_folds)
+  if (!identical(m$input_files, measure_binding(paths))) stop("expected_input_files_mismatch")
   m$seed <- m$seed %||% 42L
   m$rule <- p28_wf_rule(m$rule)
   m
@@ -115,6 +118,11 @@ p28_wf_run <- function(input, n, scratch) {
   })
   s <- setup$value; on.exit(ledgr_snapshot_close(s), add = TRUE)
   ex <- p28_wf_ex(s, data); p28_payload(ex, data, data$grid)
+  fees <- Filter(function(step) identical(step$stage, "fee_adder"), ex$cost_plan$steps)
+  if (any(vapply(fees, function(step) any(unlist(step$args) != 0), TRUE))) stop("reference_zero_fees_required")
+  qualification <- ledgr_sweep(ex, data$grid, seed = data$seed, stop_on_error = FALSE, workers = 1L)
+  if (any(grepl("short_exposure_unsupported", qualification$error_class))) stop("reference_long_only_required")
+  if (any(qualification$status != "DONE")) stop("reference_preflight_failed")
   rolling <- p28_clock(function() ledgr_walk_forward(ex, data$grid, data$folds,
     ledgr_rule_argmax(data$rule$metric), seed = data$seed))
   w <- rolling$value
@@ -147,7 +155,7 @@ p28_wf_run <- function(input, n, scratch) {
   gap_class <- NA_character_
   gap_class <- tryCatch({ ledgr_walk_forward(p28_wf_ex(s, data), data$grid, data$gap_folds,
     ledgr_rule_argmax(data$rule$metric), seed = data$seed); "accepted" }, error = function(e) class(e)[[1L]])
-  x <- list(build = p28_commit(), input_digest = data$input_digest, selection_reference = measure_selection_reference(),
+  x <- list(build = p28_commit(), input_digest = data$input_digest, input_files = data$input_files, selection_reference = measure_selection_reference(),
     expected_folds = seq_along(data$folds), rule = data$rule, trade_reference = trade_reference,
     n = n, grid = grid, reopened_grid = ledgr_walk_forward_grid(s, w$session_id),
     folds = w$folds, reopened_folds = restored$folds, scores = w$scores, reopened_scores = restored$scores,
@@ -200,4 +208,4 @@ p28_wf_main <- function(a) {
   stopifnot(identical(names(readRDS(m$answers)), keys), is.character(readRDS(paste0(a[[6L]], ".counts.rds"))$experiment)); p28_manifest_check(readRDS(paste0(a[[6L]], ".input.rds")))
   saveRDS(x, a[[6L]]) # Only after all output and manifest checks succeed.
 }
-if (sys.nframe() == 0L) p28_entry(p28_wf_main, commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/walk-forward.R")
+if (sys.nframe() == 0L) measure_launch(function() p28_entry(p28_wf_main, commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/walk-forward.R"), commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/walk-forward.R", if (commandArgs(TRUE)[1] %in% c("schedule", "schedule-check")) 7L else 6L)

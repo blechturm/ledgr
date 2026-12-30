@@ -1,10 +1,11 @@
 source("dev/audit/ws3_ws9/night/measure/common.R")
 # Rscript --vanilla aggregate-33.R EXPECTED.csv RECORD_DIRECTORY OUTPUT.csv
 # Cell ordinals deliberately exclude operator cell labels and all input metadata.
-a <- commandArgs(TRUE)
+aggregate_main <- function(a) {
 ok <- tryCatch(suppressWarnings({
   stopifnot(length(a) == 3L)
   e <- read.csv(a[1], stringsAsFactors = FALSE)
+  if (Sys.getenv("LEDGR_MEASURE_VERBOSE") == "1") invisible(lapply(e$input, measure_input))
   rows <- lapply(seq_len(nrow(e)), function(i) {
     x <- tryCatch(readRDS(file.path(a[2], e$file[i])), error = function(e) NULL)
     launch <- tryCatch(read.csv(file.path(a[2], paste0(e$file[i], ".launch.csv"))), error = function(e) NULL)
@@ -13,7 +14,7 @@ ok <- tryCatch(suppressWarnings({
       if (wf) identical(x$selection_reference, measure_selection_reference()) && x$n == e$n[i] && all(x$folds$status == "DONE") else
         identical(x$workers, e$workers[i]) && nrow(x$grid) == e$n[i] && all(x$result$status == "DONE") && all(x$result$n_trades > 0)
     pass <- pass && identical(as.list(launch[names(e)]), as.list(e[i, , drop = FALSE]))
-    if (wf) pass <- pass && identical(launch$selection_reference, measure_selection_reference())
+    if (wf) pass <- pass && identical(launch$selection_reference, measure_selection_reference()) && identical(x$input_files, measure_binding(measure_input(e$input[i])))
     seconds <- if (pass) unname(x$seconds[if (wf) "rolling" else "sweep"]) else NA_real_
     data.frame(cell = match(e$cell[i], unique(e$cell)), seconds = seconds,
       count = as.integer(is.finite(seconds)), status = if (is.finite(seconds)) "pass" else "refuse")
@@ -23,7 +24,8 @@ ok <- tryCatch(suppressWarnings({
     median = if (any(x$count > 0)) median(x$seconds, na.rm = TRUE) else NA_real_,
     count = sum(x$count), status = if (all(x$status == "pass")) "pass" else "refuse")))
   summary$selection_reference <- measure_selection_reference()
-  write.csv(summary, a[3], row.names = FALSE); TRUE
-}), error = function(e) { writeLines(conditionMessage(e), paste0(a[3], ".log")); FALSE })
-cat(if (ok) "SUMMARY PASS\n" else "REFUSE summary_error\n")
-if (!ok) quit(status = 1L)
+  write.csv(summary, a[3], row.names = FALSE); if (any(summary$status != "pass")) stop("aggregate_evidence_refused"); TRUE
+ }), error = function(e) stop(e))
+invisible(ok)
+}
+if (sys.nframe() == 0L) measure_launch(function() aggregate_main(commandArgs(TRUE)), commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/aggregate-33.R", 3L)

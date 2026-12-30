@@ -149,4 +149,4 @@ phase_main <- function(a) {
     grid_validate(x, input, grid, workers, build, clocked = mode == "startup") # parent, guard/clock already ended
   }
 }
-if (sys.nframe() == 0L) measure_entry(phase_main, commandArgs(TRUE), 5L, 7L)
+if (sys.nframe() == 0L) measure_launch(function() measure_entry(phase_main, commandArgs(TRUE), 7L), commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/grid-phases.R", 7L)
