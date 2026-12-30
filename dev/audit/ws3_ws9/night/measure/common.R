@@ -70,7 +70,7 @@ measure_summary <- function(rows, groups) {
 
 # Expected is an explicit table of cell, repetition and file. Callers enumerate
 # their accepted budget, including separately labelled untimed observations.
-measure_complete <- function(expected, directory) {
+measure_complete <- function(expected, directory, verify_digest = TRUE) {
   stopifnot(is.data.frame(expected), all(c("cell", "repetition", "file") %in% names(expected)))
   key <- paste(expected$cell, expected$repetition, sep = ":")
   if (!nrow(expected) || anyNA(expected) || anyDuplicated(key) ||
@@ -82,7 +82,7 @@ measure_complete <- function(expected, directory) {
   if (length(extra)) stop("Unexpected result: ", paste(extra, collapse = ", "))
   paths <- file.path(directory, expected$file)
   if (any(!file_test("-f", paths))) stop("Expected result is not a regular file")
-  for (path in paths) measure_read_rds(path)
+  for (path in paths) measure_read_rds(path, verify_digest)
   invisible(paths)
 }
 
@@ -93,7 +93,7 @@ measure_read <- function(path, value) {
   tryCatch(tryCatch(force(value), error = refuse), warning = refuse)
 }
 
-measure_read_rds <- function(path) {
+measure_read_rds <- function(path, verify_digest = FALSE) {
   read <- function() {
     if (!identical(readBin(path, "raw", n = 2L), as.raw(c(31, 139)))) return(readRDS(path))
     con <- gzfile(path, "rb")
@@ -103,16 +103,35 @@ measure_read_rds <- function(path) {
     while (length(readBin(con, "raw", n = 65536L))) {}
     value
   }
-  measure_read(path, read())
+  value <- measure_read(path, read())
+  if (verify_digest) measure_result_digest(path)
+  value
+}
+
+# Each result has one manifest entry beside it, keyed by its filename.
+measure_result_digest <- function(path, publish = FALSE) {
+  entry <- paste0(path, ".sha256")
+  if (!publish) {
+    recorded <- if (file_test("-f", entry)) measure_read(entry, readLines(entry)) else character()
+    if (length(recorded) != 1L || !grepl("^[0-9a-f]{64}$", recorded))
+      stop(errorCondition(paste0("Missing or invalid result digest: ", basename(path)),
+        class = "measure_missing_result_digest"))
+  }
+  sha256 <- digest::digest(file = path, algo = "sha256")
+  if (publish) writeLines(sha256, entry, useBytes = TRUE)
+  else if (!identical(sha256, recorded))
+    stop(errorCondition(paste0("Result digest mismatch: ", basename(path)),
+      class = "measure_result_digest_mismatch"))
 }
 
 # Same-directory temporary serialization is never an inventory-visible result.
 measure_publish <- function(value, path) {
-  if (file.exists(path)) stop("Result already exists: ", path)
+  if (file.exists(path) || file.exists(paste0(path, ".sha256"))) stop("Result already exists: ", path)
   tmp <- tempfile(pattern = paste0(".", basename(path), "-"), tmpdir = dirname(path), fileext = ".tmp")
   on.exit(unlink(tmp), add = TRUE)
   saveRDS(value, tmp)
   measure_read_rds(tmp)
   if (file.exists(path) || !file.rename(tmp, path)) stop("Result publication failed: ", path)
+  measure_result_digest(path, publish = TRUE)
   invisible(path)
 }

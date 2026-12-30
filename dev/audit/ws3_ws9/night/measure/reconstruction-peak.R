@@ -122,7 +122,7 @@ p28_pnl_reference <- function(e, equity) {
 p28_reconstruction_main <- function(a) {
   stopifnot(length(a) == 6L); p28_start(a[[2L]], a[[5L]])
   if (a[[1L]] == "check") {
-    x <- measure_read_rds(a[[3L]]); p28_reconstruction_check(x)
+    x <- measure_read_rds(a[[3L]], verify_digest = TRUE); p28_reconstruction_check(x)
     rows <- p28_faults(x, p28_reconstruction_check,
       c("answer", "expected", "output_rows", "output_bytes", "peak", "seconds", "build", "input_digest",
         if (x$workflow == "reconstruct") c("cash", "pnl", "positions")),

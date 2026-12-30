@@ -144,7 +144,7 @@ p28_wf_run <- function(input, n, scratch) {
 p28_wf_main <- function(a) {
   stopifnot(length(a) == 6L); p28_start(a[[2L]], a[[5L]])
   if (a[[1L]] == "check") {
-    x <- measure_read_rds(a[[3L]]); p28_wf_check(x)
+    x <- measure_read_rds(a[[3L]], verify_digest = TRUE); p28_wf_check(x)
     fields <- c("build", "input_digest", "seconds", "n", "reopened_folds", "reopened_scores", "reopened_grid",
       "reopened_candidate", "repeat_promotion", "reopened_promotion", "repeat_promoted", "reopened_tests", "gap_class")
     report <- p28_faults(x, p28_wf_check, fields, file.path(a[[5L]], "planted"))

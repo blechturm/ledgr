@@ -102,7 +102,7 @@ p28_counts <- function(m, surface, scratch) {
 p28_counts_main <- function(a) {
   stopifnot(length(a) == 6L); p28_start(a[[2L]], a[[5L]])
   if (a[[1L]] == "check") {
-    x <- measure_read_rds(a[[3L]]); p28_count_check(x)
+    x <- measure_read_rds(a[[3L]], verify_digest = TRUE); p28_count_check(x)
     rows <- p28_faults(x, p28_count_check, c("value", "expected", "used_rows", "counts", "statements", "build", "input_digest", "proofs", "decoded_rows"),
       file.path(a[[5L]], "planted"))
     write.csv(rows, a[[6L]], row.names = FALSE); return(invisible(NULL))

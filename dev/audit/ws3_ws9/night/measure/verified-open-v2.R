@@ -74,7 +74,7 @@ if (a[1] == "parent") {
   }
   writeLines(as.character(built$wall_seconds), file.path(out, "builder-wall.txt"))
 }
-files <- measure_complete(jobs[c("cell", "repetition", "file")], results)
+files <- measure_complete(jobs[c("cell", "repetition", "file")], results, verify_digest = FALSE)
 observations <- lapply(files, readRDS)
 for (z in observations) if (z$order != "trace") stopifnot(identical(z$rows$clock,
   if (z$order == "control") c("forced", "first", "warm") else c("first", "warm", "forced")))

@@ -199,7 +199,7 @@ p28_main <- function(a) {
     measure_publish(x$value, a[[6L]]); cat("BUILD seconds", x$seconds, "\n"); return(invisible(NULL))
   }
   if (mode == "check") {
-    x <- measure_read_rds(a[[3L]])
+    x <- measure_read_rds(a[[3L]], verify_digest = TRUE)
     checker <- if (!is.null(x$live)) p28_lifecycle_check else p28_check
     checker(x)
     fields <- if (!is.null(x$live)) c("reopened", "seconds", "build", "input_digest", "axis") else
