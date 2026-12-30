@@ -156,3 +156,108 @@ publication forecast.
   exercise, then the window. Neither starts before the decision 1
   correction is reviewed and the corrected candidate is requalified.
 - The numbered update for the agents is update 59 in `messages.md`.
+
+---
+
+# Second message: LDG-3458 disposition and gate authorization (2026-12-30, about 10:05)
+
+The maintainer's answer to `ldg3458_correction_findings.md` (plan
+`faf90ade5`) and to the question "Do you accept the history-read cost with
+no correction, set 1.24 (later history) and 1.16 (first history) as the
+values you accept for gates 5 and 7, and authorize the preliminary exercise
+and the one gate window on `1c07054f8`?" Verbatim.
+
+---
+
+I accept your recommendation to retain the existing implementation without
+further product changes.
+
+The measured cost of the additional membership verification is acceptable
+for the research workload concerned. The available bounded optimizations do
+not justify their implementation, maintenance, review and requalification
+costs.
+
+## 1. LDG-3458 correction
+
+Close the proposed bounded correction without implementation.
+
+Preserve the complete membership proof, transaction consistency, cache
+invalidation protections and existing refusal behaviour.
+
+Record the possibility of incorporating the proof into the existing
+hold-generating database statement as a future performance investigation,
+without implementation commitment or expansion of v0.3.0 scope.
+
+## 2. History-read performance disposition
+
+For the specific Cut 64 candidate "1c07054f8", I approve the following
+maximum ratios for my acceptance of the additional verification cost:
+
+- Gate 5, later history — 1.24.
+- Gate 7, first history — 1.16.
+
+This is an explicit, narrowly scoped, one-time maintainer disposition for
+the introduction of the mandatory membership proof.
+
+Preserve the frozen protocol, gate script, original 1.05 thresholds, A/A
+screens and actual PASS/MISS verdicts unchanged. Record the original misses
+and their separate maintainer disposition transparently.
+
+All other gates remain binding without amendment.
+
+A result exceeding either acceptance ceiling, any other gate miss, a failed
+calibration screen or an invalid attempt returns to me. No automatic retry.
+
+## 3. Gate authorization
+
+I supersede the correction-dependent prerequisite in my earlier
+authorization.
+
+Authorize the preliminary two-arm exercise on the qualified candidate
+"1c07054f8", followed by one complete Cut 43 gate window if the preliminary
+exercise passes and all existing prerequisites are satisfied.
+
+Retain the existing exclusivity requirements, host controls, power-plan
+restoration, calibrated baseline and evidence preservation requirements.
+
+Bring the complete valid record back to me for Cut 64 acceptance. This
+message does not itself close Cut 64.
+
+## 4. Subsequent baseline
+
+Following acceptance of Cut 64, use the accepted Cut 64 commit as the
+performance baseline for subsequent cuts, with the original 1.05
+history-read limits applying unchanged.
+
+Include the required new A/A calibration in the revised campaign budget,
+preferably within the first campaign night, subject to its separate
+execution authorization.
+
+Preserve the historical baseline and cumulative regression evidence.
+
+## 5. Delegated task execution
+
+Given the lost time on the campaign and parity tasks, please require a
+lightweight startup verification for unattended delegated work. Confirm
+that the delegated process has actually begun executing and is making
+progress before recording it as running.
+
+No additional monitoring infrastructure is requested.
+
+All other governance, scope and qualification requirements remain
+unchanged. Decision 4 concerning WS13 remains open.
+
+---
+
+## Release lead's notes (not part of the maintainer's message)
+
+- The gate script will print MISS for gates 5 and 7 and exit without its
+  PASS line. That is the expected, recorded outcome. The disposition is
+  applied in the record beside the script's verdicts, never in place of
+  them.
+- "Returns to me" now covers: gate 5 above 1.24, gate 7 above 1.16, any
+  other gate missed, a failed A/A screen, an invalid attempt, a failed
+  preliminary exercise.
+- The future investigation is parked in `inst/design/horizon.md` on
+  `integration/v0.3.0`.
+- The startup rule is in `coordination.md` and update 60.
