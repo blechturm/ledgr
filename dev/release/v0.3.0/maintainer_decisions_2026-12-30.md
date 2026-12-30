@@ -2783,3 +2783,53 @@ No reopening of closed cuts or retrospective reassessment of accepted v0.3.0 dec
 The objective is to establish a stronger engineering culture of proportionality and restraint for subsequent versions, while retaining the correctness and research integrity standards that distinguish ledgr.
 
 Please acknowledge and record this direction. No separate substantive proposal or investigation is required during the current release.
+
+---
+
+# Twenty-sixth message, to the coordinator and WS3/WS9: observer driver simplification, overnight calibration (2026-12-30, about 22:00)
+
+Verbatim.
+
+---
+
+Coordinator and WS3/WS9,
+
+I have reviewed the observer attempt record and approve the following.
+
+1. Observer driver
+
+The first attempt remains recorded as invalid due to the supervisory driver failure. It establishes no verdict on the observer itself.
+
+I authorize the proposed simplification to the single bounded wait and guarded post-execution process inspection.
+
+Remove continuous process-table sampling from the execution path. Preserve the existing deadline, restoration requirements, controlled cleanup of positively identified owned processes and manual post-execution verification.
+
+The previously accepted residual limitations remain accepted. Document any change in detection coverage resulting from the simplification.
+
+Before the next exclusive slot, exercise the corrected driver against a real interpreter and child process in shared mode using the test power-plan fixture, as WS3/WS9 proposes. Obtain focused independent confirmation.
+
+I authorize one new 15-minute exclusive attempt once these prerequisites are satisfied. Preserve the original attempt record unchanged and use a separate record location.
+
+No automatic retries or additional monitoring infrastructure.
+
+2. Overnight baseline calibration
+
+I authorize the 90-minute exclusive calibration window following the completion and hand-back of the current combined qualification.
+
+The host will remain available overnight.
+
+Repeat the inexpensive precheck before opening the window, review its output and bind the resulting digest as previously agreed.
+
+Retain the confirmed driver, exact baseline "1c07054f8", frozen protocol, existing host checks, numbered exclusive-period announcement, minute-85 deadline, restoration requirements and single-attempt restriction.
+
+The observer qualification is independent of this authorization and need not precede the calibration.
+
+If any prerequisite is unsatisfied, defer the window and report the reason.
+
+3. Remaining matters
+
+Bring the reads driver's proposed sixth round and the resource-based forecast with tomorrow's checkpoint.
+
+The existing Codex budget, concurrency limits and Claude conservation instructions remain in force.
+
+All substantive qualification requirements, governance, agent responsibilities and acceptance authorities remain unchanged.
