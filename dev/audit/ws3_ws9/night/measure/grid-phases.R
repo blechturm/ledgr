@@ -101,8 +101,8 @@ phase_check <- function(out, input, grid, workers, build, reference) {
 }
 phase_main <- function(a) {
   if (length(a) < 8L) stop("See positional usage")
-  if (isTRUE(readRDS(a[5])$outside)) stop("outside_phase_pending")
-  mode <- a[1]; build <- grid_build(a[2], a[3], a[4]); input <- readRDS(a[5]); grid <- grid_read(a[6]); workers <- as.integer(a[8])
+  input <- measure_input(a[5]); limits <- measure_limits(a[10], a[11], input$outside)
+  mode <- a[1]; build <- grid_build(a[2], a[3], a[4]); input <- measure_input(a[5]); grid <- grid_read(a[6]); workers <- as.integer(a[8])
   if (!workers %in% c(1L, 2L, 4L)) stop("Unsupported workers")
   if (mode %in% c("run-profile", "run-startup")) {
     if ((mode == "run-profile") != (workers == 1L)) stop("Mode/worker mismatch")
@@ -140,7 +140,7 @@ phase_main <- function(a) {
   for (i in seq_len(if (mode == "profile") 2L else 1L)) {
     result <- file.path(out, paste0(mode, i, ".rds"))
     launched <- measure_worker("dev/audit/ws3_ws9/night/measure/grid-phases.R",
-      c(paste0("run-", mode), a[2:6], result, workers), a[2], a[4], "2.0.0", file.path(out, paste0("temp", i)), result)
+      c(paste0("run-", mode), a[2:6], result, workers, "unused", limits), a[2], a[4], "2.0.0", file.path(out, paste0("temp", i)), result, max_minutes = limits[1], max_gib = limits[2])
     if (launched$status != 0L || is.null(launched$result)) stop("Observation failed; preserved, no automatic retry")
     x <- launched$result
     utils::write.csv(data.frame(file = basename(result), mode = mode, pid = x$pid, created = as.numeric(x$created),

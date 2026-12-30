@@ -67,8 +67,8 @@ p28_reconstruction <- function(m, workflow, scratch) {
     rows <- nrow(raw$equity_curve)
     expected_rows <- nrow(expected$equity)
     refs <- m
-    if (any(refs$tables$ledger$event_type != "FILL")) stop("Non-fill ledger needs a qualified independent P&L reference")
-    if (length(refs$reference$info$config$opening$positions)) stop("Exact P&L reference requires a flat opening")
+    if (any(refs$tables$ledger$event_type != "FILL")) stop("reference_fill_only_required")
+    if (length(refs$reference$info$config$opening$positions)) stop("reference_flat_opening_required")
     reference_fills <- refs$tables$ledger
     # Also compare the durable reader after reconstruction, on its own store.
     DBI::dbDisconnect(con, shutdown = TRUE)

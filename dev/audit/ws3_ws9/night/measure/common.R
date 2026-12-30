@@ -4,7 +4,7 @@
 # implement the requested fresh-process dispatch and existing guard; unrelated
 # sessions are expected on the shared machine and do not block preparation.
 
-measure_input <- function(path, extra = c("folds", "gap_folds")) {
+measure_input <- function(path, extra = c("folds", "gap_folds", "seed", "rule", "run_id", "kind", "instrument", "point", "points", "answers", "session_id", "promotion_run_id", "build")) {
   m <- readRDS(path)
   required <- c("db_path", "snapshot_id", "root", "universe", "axis", "input_digest", "experiment", "grid", "outside")
   refuse <- function(field) stop("descriptor_field: ", field, call. = FALSE)
@@ -52,7 +52,8 @@ measure_entry <- function(main, a, input_at, output_at) {
   con <- tryCatch(suppressWarnings(file(log, "at")), error = function(e) NULL)
   if (is.null(con)) { cat("REFUSE log_unavailable\n"); quit(status = 1L) }
   sink(con); sink(con, type = "message")
-  active <- TRUE
+  active <- TRUE; reason <- "driver_error"
+  reference_reasons <- paste0("reference_", c("zero_fees_required", "long_only_required", "complete_lots_required", "argmax_required", "flat_opening_required", "fill_only_required"))
   restore <- function() { if (active) { sink(type = "message"); sink(); close(con); active <<- FALSE } }
   on.exit(restore())
   ok <- tryCatch({
@@ -64,9 +65,9 @@ measure_entry <- function(main, a, input_at, output_at) {
     }, message = function(m) {
       if (active) { cat(conditionMessage(m), "\n", file = stderr()); invokeRestart("muffleMessage") }
     }); TRUE
-  }, error = function(e) { cat(conditionMessage(e), "\n", file = stderr()); FALSE })
+  }, error = function(e) { cat(conditionMessage(e), "\n", file = stderr()); if (conditionMessage(e) %in% reference_reasons) reason <<- conditionMessage(e); FALSE })
   restore()
-  cat(if (ok) "PASS\n" else "REFUSE driver_error\n")
+  cat(if (ok) "PASS\n" else paste0("REFUSE ", reason, "\n"))
   if (!ok) quit(status = 1L)
   invisible(NULL)
 }

@@ -45,7 +45,7 @@ p28_count_check <- function(x) {
   if (x$surface %in% c("promotion", "promotion_id") && any(grepl(
     "selectr.run_id,r.status,r.config_binding", tolower(gsub("[[:space:]]+", "", x$statements$statement)), fixed = TRUE)))
     stop("Opener header found in promotion-reader trace")
-  stopifnot(identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"),
+  stopifnot(identical(x$build, p28_commit()),
     nzchar(x$input_digest),
     all(x$statements$operation %in% c("dbGetQuery", "dbSendQuery", "dbFetch", "dbExecute", "dbSendStatement")),
     identical(x$statements$surface, rep(x$surface, nrow(x$statements))),
@@ -60,7 +60,7 @@ p28_counts <- function(m, surface, scratch) {
   h <- p28_copy(m, scratch, timed = FALSE)
   on.exit(ledgr_snapshot_close(h$snapshot), add = TRUE); on.exit(close(h$bt), add = TRUE)
   if (surface == "promotion") { b <- ledgr_run_open(h$snapshot, m$promotion_run_id); on.exit(close(b), add = TRUE) }
-  if (surface == "promotion_id") ex <- m$experiment(h$snapshot)
+  if (surface == "promotion_id") ex <- readRDS(m$experiment)(h$snapshot, m$universe)
   # Opening is disclosed separately, outside this reader-only inventory.
   p28_count_log$rows <- list(); p28_count_log$surface <- surface
   p28_count_trace(); on.exit(p28_count_untrace(), add = TRUE)
@@ -108,11 +108,12 @@ p28_counts_main <- function(a) {
     write.csv(rows, a[[6L]], row.names = FALSE); return(invisible(NULL))
   }
   stopifnot(a[[1L]] == "run", !file.exists(a[[6L]]))
-  x <- p28_counts(readRDS(a[[3L]]), a[[4L]], a[[5L]])
+  m <- measure_input(a[[3L]]); m$build <- p28_commit()
+  x <- p28_counts(m, a[[4L]], a[[5L]])
   p28_count_check(x)
   p28_csv(x$statements, paste0(a[[6L]], ".csv"))
   p28_csv(data.frame(operation = names(x$counts), calls = as.integer(x$counts), used_rows = x$used_rows,
     proofs = x$proofs, decoded_rows = x$decoded_rows), paste0(a[[6L]], ".totals.csv"))
   saveRDS(x, a[[6L]])
 }
-if (sys.nframe() == 0L) p28_counts_main(commandArgs(TRUE))
+if (sys.nframe() == 0L) p28_entry(p28_counts_main, commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/read-counts.R")

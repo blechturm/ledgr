@@ -39,3 +39,31 @@ Walk-forward reference still assumes zero-fee long FIFO lots and annualized-retu
 Reads lifecycle checker still requires trading work; independent answer sidecars and durable reader selectors remain owed. No claim is made for non-zero-fee walk-forward references.
 Publish only the reviewed aggregate CSV (numeric cell ordinals, medians, counts, pass/refuse); it passed for two cells with counts 2 and 1. Descriptor/factories/CSVs/IDs/paths/answers/logs/raw records are operator-local and unsafe to publish.
 Remaining: reads/counts/lifecycle and walk-forward descriptor integration, explicit builds/budgets, outside quietness, both outside rehearsals, reference qualification, and guarded-dispatch rehearsal. No commit/push/install/product-source/test changes.
+
+## Part 2
+Preparation only, on committed Part 1; stopped at 217 changed lines including this 28-line extension. No commit or registration.
+Walk-forward, reads/lifecycle and counts now load the shared descriptor; synthetic preparation emits that same shape and execution consumes paths only.
+Synthetic walk-forward input digest, candidate grid and independent held-out trade reference match the pre-change baseline; synthetic reads input digest and ws3_work string also match.
+The original Part 1 synthetic work strings above remain unchanged; grid execution semantics were not edited in Part 2.
+Build selection is explicit for outside inputs: trailing COMMIT MINUTES GIB; verified library marker and dependency checks remain. Guarded dispatch enforces booked limits.
+Private F: `Rscript --vanilla dev/audit/ws3_ws9/night/measure/walk-forward.R dispatch-run <LIB> <INPUT.rds> <CANDIDATES> <SCRATCH> <OUTPUT.rds> <COMMIT> <MINUTES> <GIB>`
+Private G reader: `Rscript --vanilla dev/audit/ws3_ws9/night/measure/reads.R dispatch-read <LIB> <INPUT.rds> <SURFACE> <SCRATCH> <OUTPUT.rds> <COMMIT> <MINUTES> <GIB>`
+G lifecycle: replace `dispatch-read` with `dispatch-lifecycle` and SURFACE with `unused`; its grid must contain exactly one parameter row.
+G counts: `Rscript --vanilla dev/audit/ws3_ws9/night/measure/read-counts.R dispatch-run <LIB> <INPUT.rds> <SURFACE> <SCRATCH> <OUTPUT.rds> <COMMIT> <MINUTES> <GIB>`
+Private G4: `Rscript --vanilla dev/audit/ws3_ws9/night/measure/grid-phases.R profile <LIB> <DEPS> <COMMIT> <INPUT.rds> <GRID.csv> <OUT_DIRECTORY> 1 unused <MINUTES> <GIB>`
+Phase checker: replace `profile` with `check`, and `unused` with the validated one-worker grid reference RDS; keep the two limits.
+Operator additions: write folds/gap paths, optional integer seed (default 42), optional rule exactly list(metric="annualized_return", direction="max"); preserve the qualified population and window.
+Reader additions: supply durable run_id, kind, answers path, instrument/point/points as the surface needs; session_id/promotion_run_id for session/promotion counts. Factories remain paths, including counts manifests.
+Prepare independent full public answers locally; lifecycle uses a one-row CSV. No measured child builds or ingests the outside seal; all writes use fresh disposable copies.
+Guarded rehearsal passed: Part 1 grid schedule, synthetic walk-forward, non-zero-fee outside reads, counts, lifecycle, two outside phase profiles and the independent phase checker.
+The non-zero-fee stand-in walk-forward was rehearsed and correctly refused with `reference_zero_fees_required`; it is not qualified study evidence.
+Outside errors, messages and warnings stay in local logs; known reference reasons propagate through guarded children as fixed console labels, with other failures labelled driver_error.
+Both drivers refused wrong root, changed universe, short axis, missing root, builder callback, absent limits and instrument-bearing child error. Console disclosure checks passed.
+Additional controls refused a walk-forward candidate-count mismatch, a reader full-answer mismatch and a non-argmax rule. New drivers do not accept expected-table rows; their argument/result association remains a later unit.
+Named assumptions: `reference_zero_fees_required`, `reference_long_only_required`, `reference_complete_lots_required`, `reference_argmax_required` for the walk-forward independent reference.
+Reconstruction's existing restrictions now have fixed labels `reference_fill_only_required` and `reference_flat_opening_required`; their conditions and reference arithmetic are unchanged.
+Fee, complete-lot, argmax, fill-only and flat-opening refusal witnesses passed. Fill/flat controls use planted answer sidecars; they do not qualify real economics.
+The long-only guard passed a direct negative-position witness. The real short-study control refused earlier because a test handle was unavailable; reaching the long-only guard through a complete short study remains unverified.
+No zero-fee/long-only/flat-opening restriction was added to ordinary readers: they compare full independently prepared answers and the non-zero-fee rehearsal passed.
+Part 2 code diff (added/deleted): common 5/4, reads 64/23, walk-forward 43/31, counts 5/4, phases 3/3, reconstruction 2/2; extension 28 lines.
+Scratch preparation and refusal runners are operator-local under E:/ledgr-tmp/night-prep/33/part2/. Publish only reviewed aggregates; descriptors, factories, selectors, sidecars, logs and raw records remain unsafe to publish.
