@@ -16,7 +16,7 @@ cut33_momentum <- function(ctx, params) {
     index_leavers = "keep", capital_base = "remaining_equity")
   list(targets = target)
 }
-grid_clock <- function() proc.time()[["elapsed"]]
+grid_clock <- function() as.numeric(Sys.time())
 grid_build <- function(lib, deps, commit) {
   .libPaths(c(normalizePath(deps, winslash = "/", mustWork = TRUE), .libPaths()))
   build <- measure_build(lib, commit, "2.0.0")
@@ -35,6 +35,25 @@ grid_read <- function(path) {
   if (!nrow(g) || anyNA(g) || anyDuplicated(g) || any(g$n < 1 | g$n != as.integer(g$n)))
     stop("Invalid submitted grid")
   g
+}
+grid_cell <- function(path, count) {
+  g <- grid_read(path)
+  if (nrow(g) != count) stop("Grid count differs from planned cell")
+  g
+}
+grid_work <- function(result, grid) {
+  list(root = attr(result, "snapshot_hash"), grid = grid, count = nrow(result), seed = attr(result, "master_seed"),
+    features = attr(result, "candidate_features"), instruments = attr(result, "universe"))
+}
+grid_expected <- function(input, grid, prepared = NULL) {
+  if (is.null(prepared)) {
+    prepared <- grid_prepare(input, grid)
+    on.exit(ledgr::ledgr_snapshot_close(prepared$snapshot))
+  }
+  f <- prepared$features
+  if (length(f$universe) != input$instruments) stop("Declared instrument count differs from executed universe")
+  list(root = input$root, grid = grid, count = nrow(grid), seed = 420L,
+    features = f$candidate_features, instruments = f$universe)
 }
 grid_init <- function(input, grids, scratch) {
   scratch <- measure_scratch(scratch)
@@ -63,7 +82,6 @@ grid_init <- function(input, grids, scratch) {
   }
 }
 grid_prepare <- function(input, grid) {
-  t <- grid_clock()
   s <- ledgr::ledgr_snapshot_open(input$store, input$id, verify = TRUE)
   ok <- FALSE
   on.exit(if (!ok) ledgr::ledgr_snapshot_close(s))
@@ -76,12 +94,20 @@ grid_prepare <- function(input, grid) {
   # One experiment and one reusable feature payload for this exact grid.
   features <- ledgr::ledgr_precompute_features(exp, grid)
   ok <- TRUE
-  list(snapshot = s, experiment = exp, features = features, seconds = grid_clock() - t)
+  list(snapshot = s, experiment = exp, features = features)
 }
 grid_sweep <- function(prepared, grid, workers) {
   ledgr::ledgr_sweep(prepared$experiment, grid, precomputed_features = prepared$features,
     retain = ledgr::ledgr_sweep_retention(returns = "completed", trades = "closed"),
     seed = 420L, stop_on_error = TRUE, workers = workers)
+}
+grid_observe <- function(input, grid, workers, build) {
+  t <- grid_clock(); p <- grid_prepare(input, grid); preparation <- grid_clock() - t
+  on.exit(ledgr::ledgr_snapshot_close(p$snapshot))
+  t <- grid_clock(); result <- grid_sweep(p, grid, workers); elapsed <- grid_clock() - t
+  x <- grid_record(result, grid, input, workers, build, c(preparation = preparation, sweep = elapsed))
+  grid_validate(x, input, grid, workers, build, grid_expected(input, grid, p))
+  x
 }
 # Only generated wall durations and sweep identity are removed from candidate
 # evidence. Candidate IDs, seeds, economic timestamps and nested provenance stay.
@@ -101,13 +127,16 @@ grid_projection <- function(x) {
 }
 grid_record <- function(result, grid, input, workers, build, seconds) {
   list(result = result, grid = grid, input = input, workers = workers, build = build,
-    seconds = seconds, pid = Sys.getpid(), created = ps::ps_create_time(), rng = RNGkind())
+    work = grid_work(result, grid), seconds = seconds, pid = Sys.getpid(), created = ps::ps_create_time(), rng = RNGkind())
 }
-grid_validate <- function(x, input, grid, workers, build) {
+grid_validate <- function(x, input, grid, workers, build, expected = grid_expected(input, grid), clocked = TRUE) {
   if (!identical(x$input, input) || !identical(x$grid, grid) || !identical(x$workers, workers) ||
       !identical(x$build, build)) stop("Build/input/grid/worker declaration differs")
-  if (!identical(names(x$seconds), c("preparation", "sweep")) ||
-      any(!is.finite(x$seconds) | x$seconds < 0)) stop("Invalid clock")
+  if (clocked) {
+    if (!identical(names(x$seconds), c("preparation", "sweep")) ||
+        any(!is.finite(x$seconds) | x$seconds < 0)) stop("Invalid clock")
+  } else if (!is.null(x$seconds) || any(c("t_engine", "t_results", "t_fills_extract") %in% names(x$result))) stop("Profile contains elapsed clocks")
+  if (!identical(grid_work(x$result, grid), expected) || !identical(x$work, expected)) stop("Executed work differs from frozen plan")
   if (length(x$pid) != 1L || !is.finite(x$pid) || x$pid <= 0 ||
       !inherits(x$created, "POSIXt") || length(x$created) != 1L || !is.finite(x$created)) stop("Invalid process identity")
   if (!identical(x$rng, c("Mersenne-Twister", "Inversion", "Rejection")) ||
@@ -133,6 +162,7 @@ grid_manifest <- function(sizes, reps) {
   e
 }
 grid_check <- function(input, grids, out, sizes, reps, build) {
+  plans <- lapply(sizes, function(n) grid_expected(input, grid_cell(file.path(grids, paste0(n, ".csv")), n)))
   expected <- grid_manifest(sizes, reps)
   paths <- measure_complete(expected, out)
   records <- lapply(paths, readRDS)
@@ -146,7 +176,8 @@ grid_check <- function(input, grids, out, sizes, reps, build) {
   if (anyDuplicated(process)) stop("Observation process reused")
   # Serial observation-boundary iteration, outside all product/timing paths.
   for (i in seq_along(records)) grid_validate(records[[i]], input,
-    grid_read(file.path(grids, paste0(expected$n[i], ".csv"))), expected$workers[i], build)
+    grid_cell(file.path(grids, paste0(expected$n[i], ".csv")), expected$n[i]), expected$workers[i], build,
+    plans[[match(expected$n[i], sizes)]])
   for (n in sizes) {
     group <- which(expected$n == n)
     reference <- grid_projection(records[[group[1L]]]$result)
@@ -154,8 +185,10 @@ grid_check <- function(input, grids, out, sizes, reps, build) {
       stop("Whole candidate result differs: ", expected$file[i])
   }
   clocks <- transform(expected, seconds = vapply(records, function(x) x$seconds[["sweep"]], 0))
+  clocks$work <- vapply(records, function(x) digest::digest(x$work, algo = "sha256", serializeVersion = 2L), "")
+  saveRDS(plans, file.path(out, "checked-work-plans")) # exact records, outside result completeness set
   names(clocks)[names(clocks) == "n"] <- "candidates"
-  utils::write.csv(measure_summary(clocks, c("candidates", "workers")), file.path(out, "summary.csv"), row.names = FALSE)
+  utils::write.csv(measure_summary(clocks, c("candidates", "workers", "work")), file.path(out, "summary.csv"), row.names = FALSE)
   invisible(records)
 }
 grid_faults <- function(input, grids, out, sizes, reps, build) {
@@ -199,11 +232,8 @@ grid_main <- function(a) {
     if (!workers %in% c(1L, 2L, 4L)) stop("Unsupported workers")
     if (nrow(grid) > 100L && !identical(a[9], "booked")) stop("Book large cells; no rehearsal over 100")
     if (file.exists(a[7])) stop("Result already exists")
-    prepared <- grid_prepare(input, grid)
-    on.exit(ledgr::ledgr_snapshot_close(prepared$snapshot))
-    t <- grid_clock(); result <- grid_sweep(prepared, grid, workers); elapsed <- grid_clock() - t
-    x <- grid_record(result, grid, input, workers, build, c(preparation = prepared$seconds, sweep = elapsed))
-    saveRDS(x, a[7]); grid_validate(x, input, grid, workers, build)
+    x <- grid_observe(input, grid, workers, build)
+    saveRDS(x, a[7])
     return(invisible(x))
   }
   sizes <- if (mode == "plan") c(10L, 100L, 1000L) else as.integer(strsplit(a[8], ",", fixed = TRUE)[[1]])
@@ -222,6 +252,7 @@ grid_main <- function(a) {
     return(invisible(expected)) # common.R caps guarded dispatch at two minutes
   }
   if (mode != "dispatch" || any(sizes > 100L)) stop("Only 10/100 rehearsal dispatch is authorized")
+  for (n in sizes) grid_cell(file.path(a[6], paste0(n, ".csv")), n)
   for (i in seq_len(nrow(expected))) {
     e <- expected[i, ]; result <- file.path(out, e$file)
     launched <- measure_worker("dev/audit/ws3_ws9/night/measure/grids.R",
