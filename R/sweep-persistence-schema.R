@@ -108,7 +108,7 @@ ledgr_sweep_storage_candidate_rows <- function(sweep, sweep_id = attr(sweep, "sw
   if (anyDuplicated(names(sweep)) || !all(.ledgr_horizon_rates %in% names(sweep))) {
     ledgr_sweep_invalid_completion()
   }
-  ledgr_check_evaluation_completion(sweep, ledgr_sweep_invalid_completion)
+  ledgr_evaluation_eligible(sweep, ledgr_sweep_invalid_completion)
   columns <- as.data.frame(sweep)
   p <- columns$provenance
   # Only heterogeneous identities and warning lists require inspection by
@@ -174,21 +174,20 @@ ledgr_sweep_storage_return_rows <- function(sweep,
                                             sweep_id = attr(sweep, "sweep_id", exact = TRUE)) {
   ledgr_sweep_storage_assert_sweep(sweep)
   returns <- attr(sweep, "sweep_returns", exact = TRUE)
-  if (is.null(returns) || nrow(returns) == 0L) {
+  retain <- attr(sweep, "sweep_retention", exact = TRUE)
+  if (retain$returns == "none") {
+    if (!is.null(returns)) ledgr_sweep_retained_error("Unexpected retained history with retention disabled.")
     return(tibble::tibble(
-      sweep_id = character(),
-      candidate_row = integer(),
-      pulse_index = integer(),
-      ts_utc = as.POSIXct(character(), tz = "UTC"),
-      equity = numeric(),
-      period_return = numeric()
+      sweep_id = character(), candidate_row = integer(), pulse_index = integer(),
+      ts_utc = as.POSIXct(character(), tz = "UTC"), equity = numeric(), period_return = numeric()
     ))
   }
-  returns <- tibble::as_tibble(returns)
-  at <- order(returns$candidate_row, returns$ts_utc, method = "radix")
-  row <- as.integer(returns$candidate_row[at])
+  if (is.null(returns)) ledgr_sweep_missing_history(sweep$candidate_id, ledgr_sweep_retained_error)
+  owner <- ledgr_sweep_observation_owners(sweep, returns, ledgr_sweep_retained_error)
+  at <- ledgr_sweep_history(sweep, returns, owner, ledgr_sweep_retained_error)
+  row <- returns$candidate_row[at]
   tibble::tibble(
-    sweep_id = as.character(sweep_id), candidate_row = row,
+    sweep_id = rep(as.character(sweep_id), length(row)), candidate_row = row,
     pulse_index = sequence(rle(row)$lengths),
     ts_utc = as.POSIXct(returns$ts_utc[at], tz = "UTC"),
     equity = as.numeric(returns$equity[at]), period_return = as.numeric(returns$period_return[at])

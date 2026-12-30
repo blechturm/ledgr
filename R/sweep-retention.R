@@ -293,7 +293,7 @@ ledgr_sweep_returns_wide <- function(x,
                                      value = c("returns", "equity")) {
   value <- match.arg(value)
   long <- ledgr_sweep_returns_public_columns(
-    ledgr_sweep_returns_resolve(x, candidates = candidates, require_completed = TRUE))
+    ledgr_sweep_returns_resolve(x, candidates = candidates, wide = TRUE))
   ids <- if (is.null(candidates)) {
     unique(as.character(long$candidate_id))
   } else {
@@ -445,23 +445,7 @@ ledgr_sweep_panel_project <- function(x, requested, completed, value, complete) 
       excluded_candidate_ids = as.character(x$candidate_id)
     )
   }
-  long <- ledgr_sweep_returns_resolve(
-    x,
-    candidates = requested,
-    require_completed = TRUE
-  )
-  # Check the retained owner before projection or structural first-row removal.
-  # A relabelled DONE row must never supply an incomplete history.
-  status <- long[["status"]]
-  origin <- long[["candidate_row"]]
-  if (!is.vector(status, "character") || length(status) != nrow(long) ||
-      anyNA(status) || any(status != "DONE") || anyDuplicated(x$candidate_id) ||
-      (!is.null(origin) && !is.null(x[["candidate_row"]]) &&
-       !identical(origin, x$candidate_row[match(long$candidate_id, x$candidate_id)]))) {
-    rlang::abort("Retained rows must agree with the completed candidates and their original positions.",
-      class = c("ledgr_invalid_sweep_panel_input", "ledgr_invalid_args"))
-  }
-  long <- ledgr_sweep_returns_public_columns(long)
+  long <- ledgr_sweep_returns_public_columns(ledgr_sweep_returns_resolve(x, requested, completed = completed))
   used <- requested[requested %in% unique(as.character(long$candidate_id))]
   excluded <- setdiff(as.character(x$candidate_id), used)
   if (length(used) == 0L) {
@@ -1019,58 +1003,156 @@ ledgr_return_panel_scalar_attr <- function(x, name) {
   NA_character_
 }
 
-ledgr_sweep_returns_resolve <- function(x, candidates = NULL, require_completed = FALSE) {
+ledgr_sweep_retained_error <- function(message, class = NULL, reason = "corrupt_evidence",
+                                        candidate_ids = NULL) {
+  rlang::abort(message, class = c(class, "ledgr_invalid_args"), reason = reason, candidate_ids = candidate_ids)
+}
+
+ledgr_sweep_stored_error <- function(message, class = NULL, reason = "corrupt_evidence",
+                                     candidate_ids = NULL) {
+  rlang::abort(message, class = c("ledgr_sweep_schema_incompatible", "ledgr_invalid_store"),
+               reason = reason, candidate_ids = candidate_ids)
+}
+
+# Inherited dplyr attributes may still refer to the full input population.
+# Match before narrowing. A map-only owner can explain an inherited row,
+# but can never authorize a child in a saved store.
+ledgr_sweep_observation_owners <- function(x, rows, invalid, stored = FALSE) {
+  source <- attr(x, "sweep_id", exact = TRUE)
+  id <- x[["candidate_id"]]
+  index <- x[["candidate_row"]]
+  n <- nrow(x)
+  bad <- function() invalid("Retained observations must match the source sweep, candidate ID and original row.")
+  if (!is.data.frame(rows) || anyDuplicated(names(rows)) || anyDuplicated(names(x)) ||
+      !is.vector(source, "character") || length(source) != 1L || is.na(source) || !nzchar(source) ||
+      !is.vector(id, "character") || length(id) != n || anyNA(id) || any(!nzchar(id)) || anyDuplicated(id) ||
+      !is.vector(index, "integer") || length(index) != n || anyNA(index) || any(index < 1L) || anyDuplicated(index)) bad()
+  child <- rows[["candidate_row"]]
+  label <- rows[["candidate_id"]]
+  origin <- rows[["sweep_id"]]
+  if (!is.vector(child, "integer") || !is.vector(label, "character") || !is.vector(origin, "character") ||
+      any(c(length(child), length(label), length(origin)) != nrow(rows)) ||
+      anyNA(child) || any(child < 1L) || anyNA(label) || anyNA(origin) || any(origin != source)) bad()
+  owner <- match(child, index)
+  absent <- is.na(owner)
+  if (any(label != id[owner], na.rm = TRUE)) bad()
+  if (stored) {
+    if (any(absent)) bad()
+    return(owner)
+  }
+  map <- attr(x, "candidate_features", exact = TRUE)
+  if (!is.null(map)) {
+    if (!is.data.frame(map) || anyDuplicated(names(map))) bad()
+    labels <- map[["candidate_label"]]
+    if (!identical(map[["candidate_row"]], seq_len(nrow(map))) ||
+        !is.vector(labels, "character") || length(labels) != nrow(map) ||
+        !identical(labels[index], id)) bad()
+  }
+  if (any(absent)) {
+    if (is.null(map) || anyDuplicated(labels) || !identical(labels[child[absent]], label[absent])) bad()
+  }
+  owner
+}
+
+ledgr_sweep_missing_history <- function(ids, invalid) {
+  invalid(sprintf("Missing promised return history or achieved endpoint for %s.", paste(ids, collapse = ", ")),
+          "ledgr_sweep_returns_candidate_not_completed", "missing_promised_evidence", ids)
+}
+
+# Validate all owners in the supplied view, including the first observation.
+# Stored rows arrive in owner and pulse order. No common calendar is implied.
+ledgr_sweep_history <- function(x, rows, owner, invalid, stored = FALSE) {
+  time <- rows[["ts_utc"]]
+  status <- rows[["status"]]
+  ret <- rows[["period_return"]]
+  size <- length(owner)
+  if (!is.vector(status, "character") || !inherits(time, "POSIXct") || !is.null(dim(time)) ||
+      !is.vector(ret, "double") || !is.vector(rows[["equity"]], "double") ||
+      any(c(length(time), length(status), length(ret), length(rows$equity)) != size) ||
+      any(!is.finite(time)) || anyNA(status) || any(!status %in% c("DONE", "INCOMPLETE")) ||
+      any(status != x$status[owner], na.rm = TRUE)) invalid("Invalid retained history or candidate status.")
+
+  at <- if (stored) seq_along(owner) else order(owner, as.numeric(time), na.last = NA, method = "radix")
+  groups <- owner[at]
+  counts <- tabulate(groups, nrow(x))
+  have <- which(counts > 0L)
+  last <- cumsum(counts)[have]
+  first <- last - counts[have] + 1L
+  start <- x$achieved_start_utc
+  end <- x$achieved_end_utc
+  if (any(is.na(start[have])) || any(time[at[first]] < start[have]) || any(time[at[last]] > end[have])) {
+    invalid("Retained history is outside its owner's achieved window.")
+  }
+  if (length(at) > 1L && any(diff(groups) == 0L & diff(as.numeric(time)[at]) <= 0)) {
+    invalid("Retained history requires distinct, increasing timestamps per owner.")
+  }
+  missing <- counts == 0L & x$status != "FAILED" & !is.na(start)
+  missing[have] <- time[at[first]] != start[have] | time[at[last]] != end[have]
+  if (any(missing)) ledgr_sweep_missing_history(x$candidate_id[missing], invalid)
+  bad <- !is.na(ret[at[first]]) | is.nan(ret[at[first]])
+  if (any(bad)) invalid("The first retained return for each candidate must be NA.",
+                        "ledgr_sweep_returns_first_row_invalid", candidate_ids = x$candidate_id[have[bad]])
+  at
+}
+
+ledgr_sweep_returns_resolve <- function(x, candidates = NULL, wide = FALSE, completed = NULL) {
   if (!inherits(x, "ledgr_sweep_results")) {
     rlang::abort("`x` must be a ledgr_sweep_results object.", class = "ledgr_invalid_args")
   }
   retain <- attr(x, "sweep_retention", exact = TRUE)
-  returns <- attr(x, "sweep_returns", exact = TRUE)
-  if (!inherits(retain, "ledgr_sweep_retention") ||
-      !identical(retain$returns, "completed") ||
-      is.null(returns)) {
+  if (!inherits(retain, "ledgr_sweep_retention") || !identical(retain[["returns"]], "completed")) {
     rlang::abort(
       "Sweep returns were not retained. Run ledgr_sweep(..., retain = ledgr_sweep_retention(\"completed\")) first.",
       class = c("ledgr_sweep_returns_unretained", "ledgr_invalid_args")
     )
   }
-  candidates <- ledgr_sweep_returns_normalize_candidates(candidates)
-  if (is.null(candidates)) {
-    candidates_scope <- unique(as.character(x$candidate_id))
-    returns <- ledgr_sweep_returns_filter_and_order(returns, candidates_scope)
-  } else {
-    ledgr_sweep_returns_validate_candidates(
-      x,
-      returns,
-      candidates,
-      require_completed = require_completed
-    )
-    returns <- ledgr_sweep_returns_filter_and_order(returns, candidates)
+  requested <- ledgr_sweep_returns_normalize_candidates(candidates)
+  if (wide && anyDuplicated(requested)) {
+    rlang::abort("Request each wide candidate ID only once.", class = "ledgr_invalid_args")
   }
-  returns
-}
-
-ledgr_sweep_returns_filter_and_order <- function(returns, candidates) {
-  if (length(candidates) == 0L) {
-    return(returns[FALSE, , drop = FALSE])
+  ids <- x[["candidate_id"]]
+  unknown <- setdiff(requested, ids)
+  if (length(unknown)) {
+    rlang::abort(sprintf("Unknown sweep candidate_id: %s.", paste(unknown, collapse = ", ")),
+                 class = c("ledgr_sweep_returns_candidate_not_found", "ledgr_invalid_args"))
   }
-  returns <- returns[as.character(returns$candidate_id) %in% candidates, , drop = FALSE]
-  id_order <- match(as.character(returns$candidate_id), candidates)
-  ts_order <- order(id_order, as.POSIXct(returns$ts_utc, tz = "UTC"))
-  returns[ts_order, , drop = FALSE]
+  panel <- !is.null(completed)
+  invalid <- if (panel) function(message, class = "ledgr_invalid_sweep_panel_input", ...) {
+    ledgr_sweep_retained_error(message, class, ...)
+  } else ledgr_sweep_retained_error
+  if (!panel) ledgr_evaluation_eligible(x, function() invalid("Inconsistent candidate completion evidence."))
+  rows <- attr(x, "sweep_returns", exact = TRUE)
+  if (is.null(rows)) ledgr_sweep_missing_history(ids, invalid)
+  owner <- ledgr_sweep_observation_owners(x, rows, invalid)
+  if (wide || panel || !is.null(requested)) {
+    target <- requested %||% ids
+    state <- x$status[match(target, ids)]
+    excluded <- if (panel) target[!target %in% completed] else if (wide) target[state != "DONE"] else target[state == "FAILED"]
+    if (!length(target) || length(excluded)) {
+      guidance <- if (!length(target)) {
+        "No candidates in this view. Supply a nonempty completed view."
+      } else if (all(state == "FAILED")) {
+        "All requested candidates failed. Inspect candidate errors. No performance history is available."
+      } else if (wide || panel) {
+        if (any(state == "DONE")) "Request completed IDs explicitly." else "Supply a view with completed candidates."
+      } else "Omit failed candidates."
+      if (any(state == "INCOMPLETE")) guidance <- paste(guidance, "Use ledgr_sweep_returns() for qualified prefixes.")
+      if (length(excluded)) guidance <- paste0(guidance, " Excluded: ", paste(excluded, collapse = ", "), ".")
+      rlang::abort(guidance, class = c("ledgr_sweep_returns_candidate_not_completed", "ledgr_invalid_args"),
+                   excluded_candidate_ids = excluded)
+    }
+  }
+  at <- ledgr_sweep_history(x, rows, owner, invalid)
+  if (!is.null(requested) && !identical(requested, ids)) {
+    rank <- match(ids, requested)
+    at <- at[order(rank[owner[at]], na.last = NA, method = "radix")]
+  }
+  if (identical(at, seq_len(nrow(rows)))) rows else rows[at, , drop = FALSE]
 }
 
 ledgr_sweep_returns_public_columns <- function(returns) {
-  out <- tibble::as_tibble(returns)
-  if (!"status" %in% names(out)) {
-    out$status <- rep("DONE", nrow(out))
-  }
   columns <- c("sweep_id", "candidate_id", "status", "ts_utc", "equity", "period_return")
-  out <- out[, columns, drop = FALSE]
-  out$status <- as.character(out$status)
-  out$ts_utc <- as.POSIXct(out$ts_utc, tz = "UTC")
-  out$equity <- as.numeric(out$equity)
-  out$period_return <- as.numeric(out$period_return)
-  out
+  tibble::as_tibble(returns[, columns, drop = FALSE])
 }
 
 ledgr_sweep_trades_resolve <- function(x, candidates = NULL) {
@@ -1259,41 +1341,6 @@ ledgr_sweep_returns_normalize_candidates <- function(candidates) {
   as.character(candidates)
 }
 
-ledgr_sweep_returns_validate_candidates <- function(x,
-                                                     returns,
-                                                     candidates,
-                                                     require_completed = FALSE) {
-  known <- as.character(x$candidate_id)
-  missing <- setdiff(candidates, known)
-  if (length(missing) > 0L) {
-    rlang::abort(
-      sprintf("Unknown sweep candidate_id: %s.", paste(missing, collapse = ", ")),
-      class = c("ledgr_sweep_returns_candidate_not_found", "ledgr_invalid_args")
-    )
-  }
-  status <- stats::setNames(as.character(x$status), known)
-  not_completed <- if (isTRUE(require_completed)) {
-    candidates[status[candidates] != "DONE"]
-  } else {
-    candidates[!status[candidates] %in% c("DONE", "INCOMPLETE")]
-  }
-  if (length(not_completed) > 0L) {
-    rlang::abort(
-      sprintf("Retained returns are available only for completed candidates: %s.", paste(not_completed, collapse = ", ")),
-      class = c("ledgr_sweep_returns_candidate_not_completed", "ledgr_invalid_args")
-    )
-  }
-  retained_ids <- unique(as.character(returns$candidate_id))
-  missing_retained <- setdiff(candidates, retained_ids)
-  if (length(missing_retained) > 0L) {
-    rlang::abort(
-      sprintf("Retained returns are missing for completed candidate_id: %s.", paste(missing_retained, collapse = ", ")),
-      class = c("ledgr_sweep_returns_candidate_not_completed", "ledgr_invalid_args")
-    )
-  }
-  invisible(TRUE)
-}
-
 ledgr_sweep_trades_validate_candidates <- function(x, trades, candidates) {
   known <- as.character(x$candidate_id)
   missing <- setdiff(candidates, known)
@@ -1372,7 +1419,7 @@ ledgr_sweep_results_restore <- function(out, template) {
   }
   attr(out, "sweep_returns") <- ledgr_sweep_returns_filter_to_result(
     attr(template, "sweep_returns", exact = TRUE),
-    out
+    out, template
   )
   attr(out, "sweep_trades") <- ledgr_sweep_trades_filter_to_result(
     attr(template, "sweep_trades", exact = TRUE),
@@ -1385,11 +1432,13 @@ ledgr_sweep_results_restore <- function(out, template) {
   out
 }
 
-ledgr_sweep_returns_filter_to_result <- function(returns, out) {
-  if (!is.data.frame(returns) || !"candidate_id" %in% names(out)) {
-    return(returns)
-  }
-  ledgr_sweep_returns_filter_and_order(returns, unique(as.character(out$candidate_id)))
+ledgr_sweep_returns_filter_to_result <- function(returns, out, template) {
+  keys <- c("candidate_id", "candidate_row")
+  if (is.null(returns) || !all(keys %in% names(out)) || !all(keys %in% names(template))) return(returns)
+  owner <- ledgr_sweep_observation_owners(template, returns, ledgr_sweep_retained_error)
+  rank <- match(template$candidate_row, out$candidate_row)
+  at <- order(rank[owner], as.numeric(returns$ts_utc), na.last = NA, method = "radix")
+  returns[at, , drop = FALSE]
 }
 
 ledgr_sweep_trades_filter_to_result <- function(trades, out) {

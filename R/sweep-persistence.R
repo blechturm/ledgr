@@ -437,7 +437,7 @@ ledgr_sweep_fetch_returns <- function(con, sweep_id, candidates) {
     ledgr_sql(con, "
     SELECT r.*, c.candidate_id, c.status
     FROM {run}sweep_returns r
-    INNER JOIN {run}sweep_candidates c
+    LEFT JOIN {run}sweep_candidates c
       ON r.sweep_id = c.sweep_id
      AND r.candidate_row = c.candidate_row
     WHERE r.sweep_id = ?
@@ -447,6 +447,10 @@ ledgr_sweep_fetch_returns <- function(con, sweep_id, candidates) {
   )
   if (nrow(returns) == 0L) {
     return(ledgr_sweep_empty_returns(include_sweep_id = TRUE))
+  }
+  if (anyNA(returns$candidate_id) ||
+      !identical(returns$pulse_index, sequence(rle(returns$candidate_row)$lengths))) {
+    ledgr_sweep_stored_error("Saved returns need a saved owner and consecutive pulse indexes starting at one.")
   }
   tibble::tibble(
     sweep_id = as.character(returns$sweep_id),
@@ -520,7 +524,7 @@ ledgr_sweep_strategy_record <- function(parent) {
 }
 
 ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs) {
-  ledgr_check_evaluation_completion(candidates, ledgr_sweep_invalid_completion)
+  ledgr_evaluation_eligible(candidates, ledgr_sweep_invalid_completion)
   invalid <- function() ledgr_parameter_invalid("sweep", "Inconsistent saved candidate evidence.")
   record <- ledgr_sweep_strategy_record(parent)
   execution_assumptions <- record$assumptions
@@ -636,7 +640,11 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs)
   attr(out, "sweep_retention") <- retain
   attr(out, "execution_assumptions") <- execution_assumptions
   attr(out, "evaluation_scope") <- "exploratory"
-  if (retain$returns == "completed") attr(out, "sweep_returns") <- returns else if (nrow(returns)) invalid()
+  if (retain$returns == "completed") {
+    owner <- ledgr_sweep_observation_owners(out, returns, ledgr_sweep_stored_error, stored = TRUE)
+    ledgr_sweep_history(out, returns, owner, ledgr_sweep_stored_error, stored = TRUE)
+    attr(out, "sweep_returns") <- returns
+  } else if (nrow(returns)) ledgr_sweep_stored_error("Unexpected history with retention disabled.")
   if (retain$trades == "closed") attr(out, "sweep_trades") <- trades else if (nrow(trades)) invalid()
   attr(out, "saved_sweep") <- list(
     saved = TRUE,
