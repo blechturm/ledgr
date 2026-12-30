@@ -813,3 +813,269 @@ previously authorized bounded scaffolding and parallel execution plan.
 All existing governance, agent responsibilities, qualification
 requirements, publication safeguards and scope restrictions remain
 unchanged.
+
+---
+
+# Eighth message: the simplified WS13 architecture approved (2026-12-30, about 11:50)
+
+Answer to `ws13_conventional_assessment.md` (plan `f160290d0`). It
+supersedes the architectural choices of the fifth message where they
+differ; the fifth message's amendments of D9's order, of publisher
+provenance and of the terminal path wording stand. Verbatim.
+
+---
+
+I have reviewed "ws13_conventional_assessment.md" at "f160290d0".
+
+I approve the simplified WS13 architectural direction and the five
+amendments, subject to the corrections and conditions below. I retain the
+hosted terminal-evidence check and authorize the focused third review of
+this revised design.
+
+The revised approach is considerably closer to my intended balance between
+qualification rigour and engineering proportionality.
+
+Ledgr is the product. Release engineering should remain conventional,
+dependable, inexpensive to operate and straightforward to maintain.
+
+## 1. Architectural direction — approved
+
+Adopt the conventional alternative in place of the previously selected
+architecture.
+
+I approve:
+
+- Reuse of the existing dependency-floor builder and verifier wherever they
+  demonstrably satisfy the accepted requirements.
+- Certification as an extension of the existing check workflow.
+- Native GitHub facilities for job execution, diagnostics, artifact storage
+  and retry handling.
+- A concise, durable qualification record.
+- A protected publication workflow using standard tooling.
+- Elimination of the separate publication script, rehearsal driver, custom
+  certificate infrastructure and four-session interface contract where the
+  revised architecture makes them unnecessary.
+- The proposed two-session execution arrangement.
+
+Retain the existing principle of parallel preparation alongside product
+development.
+
+## 2. Amendment 1 — Simplified certificate approved with corrections
+
+I approve replacing the bespoke machine-validated certificate and per-job
+record architecture with the proposed combination of GitHub's certification
+run, artifact identity and a concise qualification record.
+
+Three conditions apply.
+
+**Completeness**
+
+A successful aggregate job alone cannot establish that every mandatory job
+was included in its dependencies.
+
+The independent census review must explicitly reconcile the accepted
+obligations with the implemented workflow, including aggregate
+dependencies, matrix configurations, conditional execution and skipped
+checks.
+
+Missing, failed, cancelled or improperly skipped mandatory results must
+prevent certification.
+
+**Durability**
+
+The qualification record must remain useful after GitHub's ordinary log and
+artifact retention periods expire.
+
+Attach a durable qualification record and the required evidence to the
+GitHub Release. Markdown is acceptable. Preserve the necessary candidate
+and artifact identities, gate outcomes, exceptions, failure dispositions,
+retry history and evidence references or attachments.
+
+Do not recreate the previous certificate architecture to accomplish this.
+
+**Terminal and registered evidence**
+
+Preserve the accepted terminal-evidence requirements in full, including the
+binding requirements of Section 2.3 and the existing registered-record
+obligations.
+
+The concise qualification record may reference durable outputs from the
+existing checkers rather than restating them.
+
+## 3. Amendment 2 — Procedural retry approved
+
+I explicitly approve the procedural retry mechanism in Section 3.
+
+The coordinator is responsible for establishing eligibility from the
+original failure evidence and recording the run, affected job, failure
+class, supporting evidence and time before initiating the retry.
+
+Preserve:
+
+- The accepted transient classes only.
+- One clean retry on the same candidate and immutable build artifact.
+- Both attempts and their evidence.
+- The prohibition on retrying product and test failures.
+- A second failure blocking certification.
+- Referral of ambiguous cases to me.
+
+Do not assume that an incorrectly classified product defect will
+necessarily fail again. A successful retry does not retrospectively
+establish that the original failure was transient.
+
+I accept documented coordinator judgement and GitHub's native attempt
+history in place of dedicated machine enforcement of the declaration
+chronology.
+
+No retry branch, declaration commit, custom retry workflow or generalized
+failure classifier is required.
+
+## 4. Amendment 3 — Independent census review approved
+
+I approve replacing the permanent mechanical census checker with an
+explicit independent review obligation.
+
+Retain the independently enumerated source inventory and reconciliation
+against the implemented gate structure, including workflow steps, playbook
+prerequisites and binding contract requirements.
+
+Include a bounded deliberate-omission exercise to demonstrate that the
+review method detects a missing obligation.
+
+This is cut-level verification. It does not require permanent release
+machinery.
+
+## 5. Amendment 4 — Website content identity approved
+
+I approve replacing archive-byte identity for the website with content
+identity.
+
+The comparison must cover the complete, deterministically ordered set of
+relative file paths and their content hashes, detecting changed contents,
+additions, removals and renames.
+
+Compute and verify the identity on both sides of the transfer.
+
+The website is built once. Publication deploys the certified contents
+without rebuilding or substitution.
+
+The source package's exact-byte identity requirement remains unchanged.
+
+## 6. Amendment 5 — Checklist-based rehearsal approved
+
+I approve replacing the self-checking rehearsal driver with a documented
+execution of the real publication workflow against the disposable
+repository.
+
+Preserve the substantive rehearsal exercises, including:
+
+- Refusal of altered artifacts and unsuccessful or foreign certification
+  runs.
+- Publisher provenance and detection of a changed publication
+  implementation.
+- Protected approval and the agent-client confirmation boundary.
+- All six ruleset outcomes.
+- Actual promotion, tag creation, Release creation and certified website
+  deployment.
+- Interrupted publication and controlled recovery.
+- Failure diagnostics and the existing required rehearsal measurements.
+- Confirmation that production state remains unchanged by the rehearsal.
+
+A checklist is sufficient to record these results. Missing mandatory
+exercises or measurements leave the rehearsal incomplete.
+
+The separate authorization requirement for creating and configuring the
+disposable repository remains in force.
+
+## 7. Hosted terminal-evidence check — retained
+
+Retain the proposed hosted terminal-evidence check using the existing
+verification functions.
+
+This is a justified ledgr-specific addition protecting economic identity
+and the connection between private qualification evidence and the certified
+candidate.
+
+Preserve the six accepted conditions, the existing refusal witnesses and
+the separate independent review and maintainer acceptance of LDG-3463.
+
+## 8. Two technical points for the focused review
+
+**Publisher provenance**
+
+Please investigate GitHub's native "github.workflow_sha" and
+"github.workflow_ref" properties, together with the corresponding job-level
+properties where applicable.
+
+Use the simplest reliable mechanism to establish that the executing
+publisher corresponds to the certified candidate's implementation. Confirm
+the behaviour through the permitted hosted exercises and rehearsal.
+
+Preserve the existing provenance obligation for any directly invoked
+publication helpers.
+
+**Artifact attestations**
+
+The standard GitHub attestation mechanism requires additional permissions,
+including "id-token: write" and "attestations: write".
+
+Please determine whether attestations provide a material advantage over
+verifying the trusted certification run, candidate identity, artifact
+identity and recorded SHA-256 immediately before publication.
+
+Attestations are optional unless an existing binding requirement
+independently requires them. Prefer the simpler sufficient solution.
+
+The existing read-only scratch-run authorization remains unchanged. This
+instruction does not authorize additional permissions.
+
+## 9. Focused third review — authorized
+
+Redirect the already authorized focused third review to
+"ws13_conventional_assessment.md", these decisions and the three previously
+identified attention points.
+
+The review should distinguish explicitly between:
+
+1. Genuine loss of a substantive qualification requirement, evidence
+   obligation or publication safeguard.
+2. An intentional transfer from machine enforcement to documented human
+   judgement.
+3. An optional opportunity to strengthen the design.
+
+The first category is blocking. The second is acceptable where explicitly
+authorized above, with any additional departure returned to me. The third
+is advisory.
+
+Please avoid reintroducing infrastructure solely because a stronger
+automated guarantee is theoretically possible.
+
+The purpose of this review is to establish that the simplified architecture
+is sufficient and sound.
+
+## 10. Execution and next checkpoint
+
+Continue Part A through its existing process. Once the focused review is
+satisfactory, proceed with the simplified architecture through the existing
+cut registration, review and implementation arrangements, adapting the
+previously authorized scaffolding boundaries accordingly.
+
+Retain the existing publication order, protected approval, scope freeze,
+agent responsibilities and all substantive qualification gates.
+
+No publication, production configuration change, external repository
+creation or additional credential authority is granted by this message.
+
+At the next checkpoint, please provide:
+
+- The focused review verdict and any remaining substantive findings.
+- Confirmation of the resulting architecture and amendments.
+- Any material revision to the 50–85-hour estimate.
+- Updated tooling readiness and implications for the freeze and publication
+  forecast.
+
+Unless the review identifies a substantive defect, I consider the
+architectural discussion settled. I do not want another general design
+cycle.
+
+We should now move towards implementation and qualification.
