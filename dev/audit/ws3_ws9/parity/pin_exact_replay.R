@@ -238,7 +238,7 @@ replay <- function(now, bars, workload, rounded, run_key, is_sweep) {
 # Prepare once per current run/candidate. No pin trace or pin quantity is
 # passed to replay, including for the worker-named committed witnesses.
 cache <- new.env(parent = emptyenv()); captures <- new.env(parent = emptyenv())
-price_checks <- list()
+price_checks <- list(); direct_prices <- list()
 labels <- read.csv(file.path(dirname(a[[2L]]), "analysis-delivery/candidate_label_alignment.csv"), colClasses = "character")
 get_capture <- function(w) {
   if (!exists(w, captures, inherits = FALSE)) {
@@ -276,6 +276,12 @@ get_run <- function(w, path, rid, sweep) {
       tab <- tab[tab$run_id == rid, , drop = FALSE]
       if (tabname == "ledger_events") tab <- tab[tab$event_type == "FILL", , drop = FALSE]
       link <- function(t) if (tabname == "ledger_events") as.character(t$event_seq) else paste(t$event_seq, t$action)
+      other <- d[[if (arm == "rounded") "now" else "oracle"]][[path]][[tabname]]
+      other <- other[other$run_id == rid, , drop = FALSE]
+      if (tabname == "ledger_events") other <- other[other$event_type == "FILL", , drop = FALSE]
+      paired <- checked_match(link(tab), link(other), "direct event price")
+      direct <- is.finite(num(tab$price)) & is.finite(num(other$price[paired])) & num(tab$price) == num(other$price[paired])
+      tab <- tab[!direct, , drop = FALSE]
       ix <- checked_match(link(tab), link(pred), "complete event price")
       if (nrow(tab)) price_checks[[length(price_checks) + 1L]] <<- data.frame(workload = w, path = path, run_id = rid,
         arm = arm, table = tabname, key = link(tab), field = "price", target = sprintf("%.17g", num(tab$price)),
@@ -334,6 +340,16 @@ for (i in seq_len(nrow(results))) {
   results$target_verified[[i]] <- TRUE
   results$recorded[[i]] <- if (r$kind == "K53") t0 else sprintf("%.17g", t0)
   results$current[[i]] <- if (r$kind == "K53") t1 else sprintf("%.17g", t1)
+  missing <- if (r$kind == "K53") (is.na(t0) || !nzchar(t0)) && (is.na(t1) || !nzchar(t1)) else is.na(t0) && is.na(t1)
+  direct <- if (r$kind == "K53") !missing && !is.na(t0) && !is.na(t1) && t0 == t1 else is.finite(t0) && is.finite(t1) && t0 == t1
+  if (missing || direct) {
+    results$both_missing[[i]] <- missing
+    results$exact[[i]] <- direct
+    results$direct_reason_equal[[i]] <- direct && r$kind == "K53"
+    results$standing[[i]] <- if (missing) "both missing" else if (r$kind == "K53") "direct reason equality" else "direct numeric equality"
+    results$reason[[i]] <- if (missing) "Both endpoints missing; no exact credit" else "Fresh recorded/current endpoints compared directly; no replay used"
+    next
+  }
   z <- get_run(r$workload, path, rid, sweep)
   if (!is.null(z$error)) { results$reason[[i]] <- z$error; next }
   actual <- sub(",.*$", "", r$table)
@@ -392,13 +408,39 @@ for (i in seq_len(nrow(results))) {
 results
 }
 results <- check_rows(inventory)
+# This census must also visit runs whose entire inventory was discharged
+# directly (for example failures/ok); it never calls replay for those runs.
+for (w in unique(inventory$workload)) {
+  d <- get_capture(w)
+  for (path in names(d$oracle)) {
+    if (is.data.frame(d$oracle[[path]]$sweep)) next
+    for (tabname in c("ledger_events", "fills", "trades")) {
+      left <- d$oracle[[path]][[tabname]]; right <- d$now[[path]][[tabname]]
+      if (!is.data.frame(left) || !is.data.frame(right)) next
+      if (tabname == "ledger_events") {
+        left <- left[left$event_type == "FILL", ]; right <- right[right$event_type == "FILL", ]
+      }
+      link <- function(t) if (tabname == "ledger_events") as.character(t$event_seq) else paste(t$event_seq, t$action)
+      j <- checked_match(paste(left$run_id, link(left)), paste(right$run_id, link(right)), "direct price census")
+      direct <- is.finite(num(left$price)) & is.finite(num(right$price[j])) & num(left$price) == num(right$price[j])
+      if (any(direct)) direct_prices[[length(direct_prices) + 1L]] <- data.frame(
+        workload = w, path = path, run_id = left$run_id[direct], table = tabname, key = link(left)[direct], field = "price",
+        recorded = sprintf("%.17g", num(left$price[direct])), current = sprintf("%.17g", num(right$price[j][direct])),
+        standing = "direct numeric equality")
+      for (rid in unique(left$run_id[!direct])) get_run(w, path, rid, FALSE)
+    }
+  }
+}
 write.csv(results, file.path(a[[4L]], "exact_rows.csv"), row.names = FALSE, na = "", fileEncoding = "UTF-8")
 write.csv(do.call(rbind, price_checks), file.path(a[[4L]], "complete_event_prices.csv"), row.names = FALSE)
+write.csv(results[results$standing == "direct numeric equality", ], file.path(a[[4L]], "directly_equal_replay_rows.csv"), row.names = FALSE)
+write.csv(do.call(rbind, direct_prices), file.path(a[[4L]], "directly_equal_price_rows.csv"), row.names = FALSE)
 groups <- split(seq_len(nrow(results)), paste(results$kind, results$workload, sep = "/"))
 summary <- do.call(rbind, lapply(groups, function(ix) data.frame(kind = results$kind[ix[[1L]]], workload = results$workload[ix[[1L]]],
   rows = length(ix), exact = sum(results$exact[ix]), inside_fault_sensitive_bound = 0L,
   both_missing = sum(results$both_missing[ix]),
   direct_reason_equal = sum(results$direct_reason_equal[ix]),
+  direct_numeric_equal = sum(results$standing[ix] == "direct numeric equality"),
   not_established = sum(results$standing[ix] == "not established"), smallest_defect_rejected = "not applicable; no bound used",
   standing = if (all(results$exact[ix] | results$both_missing[ix])) "established within stated conditional/direct scope" else "not established")))
 write.csv(summary, file.path(a[[4L]], "pin_exact_replay.csv"), row.names = FALSE)

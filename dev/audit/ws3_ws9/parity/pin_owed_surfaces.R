@@ -1,7 +1,31 @@
 # Usage: Rscript --vanilla pin_owed_surfaces.R <current-lib> <fresh-out>
+# Or: Rscript --vanilla pin_owed_surfaces.R --unions <current-lib> <union-inputs.json> <fresh-out>
 # Inspect exported surface definitions on the compared installed build. This
 # records the unavailable full worker trace, not another candidate execution.
 a <- commandArgs(TRUE)
+if (length(a) == 4L && a[[1L]] == "--unions") {
+  stopifnot(!dir.exists(a[[4L]]), startsWith(a[[4L]], "E:/ledgr-tmp/pin-port-all/"))
+  .libPaths(c(normalizePath(a[[2L]], winslash = "/"), .libPaths()))
+  stopifnot(startsWith(readLines(file.path(a[[2L]], "SOURCE_COMMIT.txt"))[[1L]], "40343f75"))
+  input <- jsonlite::fromJSON(a[[3L]], simplifyVector = FALSE)
+  # R/record-identity.R and R/precompute-features.R: the owned record rule,
+  # applied to the original-grid preimages, never a reused port hash.
+  result <- lapply(input, function(x) {
+    fp <- as.character(unlist(x$fingerprints, use.names = FALSE))
+    normalized <- sort(unique(unname(enc2utf8(fp))), method = "radix")
+    h <- digest::digest(list("ledgr.feature_set", 1L, normalized), algo = "sha256",
+      serialize = TRUE, serializeVersion = 2L, skip = "auto", raw = TRUE)
+    regenerated <- paste(as.character(h), collapse = "")
+    data.frame(workload = x$workload, path = x$path,
+      fingerprints = jsonlite::toJSON(fp, auto_unbox = FALSE), regenerated = regenerated,
+      expected = x$expected, equal = identical(regenerated, x$expected))
+  })
+  stopifnot(length(result) == 6L)
+  dir.create(a[[4L]], recursive = TRUE)
+  write.csv(do.call(rbind, result), file.path(a[[4L]], "union_checks.csv"), row.names = FALSE)
+  stopifnot(all(vapply(result, function(x) x$equal, TRUE)))
+  quit()
+}
 stopifnot(length(a) == 2L, !dir.exists(a[[2L]]), startsWith(a[[2L]], "E:/ledgr-tmp/pin-port-all/"))
 .libPaths(c(normalizePath(a[[1L]], winslash = "/"), .libPaths()))
 suppressPackageStartupMessages(library(ledgr))

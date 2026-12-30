@@ -1,4 +1,5 @@
 """Usage: python -B pin_check_report.py <checkout> <completed-prep17-output>
+Or: python -B pin_check_report.py --repair <checkout> <completed-prep18-output>
 Render the five-class table, the <=80-line answer and quantity comparison.
 Earlier result files other than maintainer_table.md are never rewritten.
 """
@@ -6,6 +7,265 @@ import collections
 import csv
 import pathlib
 import sys
+
+def repair_report(root, out):
+    """Preparation 18: direct comparisons and conservative reporting homes.
+    All input captures and previous results are read-only. This mode writes
+    only the table/answer in the checkout, and new evidence in scratch.
+    """
+    import json
+    import math
+    import re
+    here=root/'dev/audit/ws3_ws9/parity'
+    base=pathlib.Path('E:/ledgr-tmp/pin-port-all')
+    reviewer=pathlib.Path('E:/ledgr-tmp/parity-repair-check')
+    assert out.as_posix().startswith(base.as_posix()+'/')
+    sys.path.insert(0,str(here))
+    from pin_port_bounds import decode, number
+    def read(p):
+        with p.open(encoding='utf-8-sig',newline='') as f:return list(csv.DictReader(f))
+    def write(p, data):
+        assert data
+        with p.open('w',encoding='utf-8',newline='') as f:
+            w=csv.DictWriter(f,fieldnames=list(data[0]));w.writeheader();w.writerows(data)
+    def finite_equal(a,b):return math.isfinite(number(a)) and math.isfinite(number(b)) and number(a)==number(b)
+    def signature(r,fields):return tuple(r[f] for f in fields)
+    replay=read(out/'replay-complete/exact_rows.csv')
+    counts=collections.Counter(r['standing'] for r in replay)
+    assert counts=={'exact conditional arithmetic':9696,'direct numeric equality':3602,'direct reason equality':286,'both missing':1061}
+    assert len(replay)==14645 and all(r['target_verified']=='TRUE' for r in replay)
+    price=read(out/'replay-complete/complete_event_prices.csv')
+    assert len(price)==5418 and all(r['exact']=='TRUE' for r in price)
+    pricekey=lambda r:signature(r,('workload','path','run_id','table','key','field'))
+    rounded={pricekey(r):r for r in price if r['arm']=='rounded'}
+    current={pricekey(r):r for r in price if r['arm']=='current'}
+    assert len(rounded)==len(current)==2709 and rounded.keys()==current.keys()
+    assert all(not finite_equal(r['target'],current[k]['target']) for k,r in rounded.items())
+    assert all(r['recorded']!=r['current'] for r in replay if r['standing']=='exact conditional arithmetic')
+    comparisons=[]
+    for leaf, fields, total in [
+        ('directly_equal_replay_rows.csv',('kind','workload','path','table','column','key'),3602),
+        ('directly_equal_price_rows.csv',('workload','path','run_id','table','key','field'),24)]:
+        own=read(out/'replay-complete'/leaf); other=read(reviewer/leaf)
+        k=lambda r:signature(r,fields)
+        assert len(own)==len(other)==total and len({k(r) for r in own})==total
+        indexed={k(r):r for r in other}
+        assert set(indexed)=={k(r) for r in own}
+        for r in own:
+            old=indexed[k(r)]
+            recorded=old['recorded'] if 'recorded' in old else old['target']
+            assert finite_equal(r['recorded'],r['current']) and finite_equal(r['recorded'],recorded) and finite_equal(r['current'],old['current'])
+        comparisons.append(dict(file=leaf,own_rows=total,reviewer_rows=total,unique_key_sets_equal=True,endpoint_values_equal=True))
+    write(out/'reviewer_list_comparison.csv',comparisons)
+    # Every numeric/reason occurrence has one row home. A mixed original kind
+    # keeps one inventory home; its direct leaves are credited only in class 1.
+    write(out/'row_homes.csv',[dict(kind=r['kind'],workload=r['workload'],path=r['path'],table=r['table'],column=r['column'],key=r['key'],
+        evidence_class=1 if r['standing'].startswith('direct ') else 2,standing=r['standing']) for r in replay])
+    events=read(out/'direct/event_rows.csv')
+    deltas=[r for r in events if r['kind']=='ledger delta']
+    dc=collections.Counter(r['standing'] for r in deltas)
+    assert dc=={'equal':1987,'different':113,'not available on one side':37}
+    assert len(read(out/'delta-injections/delta_injections.csv'))==2
+    assert all(r['standing']=='flagged' for r in read(out/'delta-injections/delta_injections.csv'))
+    injections=read(out/'injections/injections.csv')
+    assert len(injections)==48 and collections.Counter(r['standing'] for r in injections)=={'flagged':44,'No fee':2,'No eligible two-lot close':2}
+    guards=read(out/'injections/lookup_injections.csv')
+    assert len(guards)==4 and all(r['refused']=='TRUE' for r in guards)
+    port=[]
+    for source in [here/'pin_port_all_40343f75.csv',base/'prep13/restart-full-port/pin_port_all_40343f75.csv',base/'prep13/crossover/pin_port_40343f75.csv']:
+        data=read(source)
+        if 'restart-full-port' in source.as_posix():port=[r for r in port if r['case'] not in {x['case'] for x in data}]
+        port.extend(dict(r,record=source.as_posix()) for r in data)
+    records=[]
+    classes=read(here/'pin_port_classes.csv'); classby={r['workload']:r for r in classes}
+    for r in read(out/'recorded_deltas.csv'):
+        w,p,t=r['workload'],r['path'],r['table']; n=int(r['rows'])
+        case=w if classby[w]['step']=='0' and p=='run' else w+'/'+p
+        rs=[x for x in port if x['case']==case and x['table']==t]
+        columns=['position_delta','run_id','event_seq','ts_utc','instrument_id','event_type','source']
+        full=all(any(x['column']==c and x['status']=='same' and x['rows_oracle']==x['rows_now']==r['rows'] for x in rs) for c in columns)
+        capture=[x for x in deltas if x['workload']==w and x['path']==p and x['scope']=='committed run'] if t=='ledger_events' else []
+        captured=n>0 and len(capture)==n and all(x['standing'] in ('equal','different','both missing') for x in capture)
+        credit=captured or full
+        records.append(dict(workload=w,path=p,table=t,recorded_events=n,
+          compared=n if credit else 0,equal=sum(x['standing']=='equal' for x in capture) if captured else n-int(r['both_missing']) if full else 0,
+          different=sum(x['standing']=='different' for x in capture) if captured else 0,
+          both_missing=sum(x['standing']=='both missing' for x in capture) if captured else int(r['both_missing']) if full else 0,
+          unavailable=0 if credit else n,standing='zero recorded events; no equality credit' if n==0 else 'fresh literal keyed capture' if captured else 'reused full-column literal port comparison' if full else 'not available',
+          comparison='none' if n==0 else 'direct/event_rows.csv' if captured else '; '.join(sorted({x['record'] for x in rs})) if rs else 'none',
+          limitation='Observed recorded zero; no current-path equality inferred' if n==0 else 'Committed-run capture' if captured else 'Historical full-column literal witness reused' if full else 'No complete keyed capture or full literal port-column witness for this recorded path; reader/refusal and unported-workload gaps remain',
+          comparison_key='case='+case+';table='+t+';column=position_delta; keys='+','.join(columns[1:])))
+    write(out/'ledger_delta_records.csv',records)
+    totals=[]
+    for w in classby:
+        rs=[r for r in records if r['workload']==w]
+        totals.append(dict(workload=w,**{c:sum(r[c] for r in rs) for c in ('recorded_events','compared','equal','different','both_missing','unavailable')}))
+    write(out/'ledger_delta_workloads.csv',totals)
+    spread=[r for r in records if r['workload']=='s2_cost_spread']
+    assert len(spread)==1 and spread[0]['equal']==spread[0]['compared']==313
+    # K83: compare the numeric payload leaves literally by grid row and
+    # diagnostic sequence. Label alignment is disclosed, never regeneration.
+    kinds=read(here/'pin_port_all_40343f75_kinds.csv'); payload=[]
+    def values(x):return x if isinstance(x,list) else [x]
+    def diagnostics(x):
+        if x is None:return {}
+        assert isinstance(x,dict)
+        seq=values(x['diagnostic_seq']); assert len(set(seq))==len(seq)
+        return {s:{k:values(v)[i] for k,v in x.items()} for i,s in enumerate(seq)}
+    for case in kinds[82]['which'].split('; '):
+        w,p=case.split('/',1)
+        d=json.loads((base/'attention6-final-2/capture'/(w+'_tables.json')).read_text(encoding='utf-8'))
+        left={str(x['candidate_row']):x for x in d['oracle'][p]['sweep']}
+        right={str(x['candidate_row']):x for x in d['now'][p]['sweep']}
+        assert len(left)==len(d['oracle'][p]['sweep']) and len(right)==len(d['now'][p]['sweep']) and left.keys()==right.keys()
+        for row,a in left.items():
+            x,y=diagnostics(decode(a['diagnostics'])),diagnostics(decode(right[row]['diagnostics']))
+            assert x.keys()==y.keys()
+            for seq,v in x.items():
+                for field in ('price','target','target_before_risk','target_after_risk','quantity','position_before','position_after'):
+                    if field not in v and field not in y[seq]:continue
+                    assert field in v and field in y[seq]
+                    a0,a1=v[field],y[seq][field]
+                    standing='both missing' if a0 is None and a1 is None else 'equal' if finite_equal(a0,a1) else 'different'
+                    payload.append(dict(workload=w,path=p,candidate_row=row,diagnostic_seq=seq,field=field,recorded=a0,current=a1,standing=standing))
+    write(out/'K83_payload_leaves.csv',payload)
+    pc=collections.Counter(r['field'] for r in payload if r['standing']=='different')
+    assert pc=={'price':52,'target':2,'target_after_risk':2}
+    discrete=read(out/'discrete/discrete_rows.csv'); diffs=[r for r in discrete if r['equal']=='False']
+    assert len(discrete)==46458 and len(diffs)==128
+    quantity=[r for r in diffs if r['kind']=='fill instrument/side/time/quantity']
+    assert len(quantity)==113
+    qcounts=collections.Counter(r['workload'] for r in quantity)
+    write(out/'discrete_quantity_differences.csv',quantity)
+    unions=read(out/'unions/union_checks.csv');assert len(unions)==6 and all(r['equal']=='TRUE' for r in unions)
+    identities=read(out/'identity-joins/identity_checks.csv')
+    assert len(identities)==650 and all(r['old_status']=='matched' for r in identities)
+    assert collections.Counter(r['new_status'] for r in identities)=={'matched':603,'port effect':47}
+    # The check's grouped coverage is attributed to it. Existence/title
+    # verification here is not a new execution or a pin-fixture comparison.
+    groups=[
+      ('Scoring-tail gap (1), unknown basis (1)',2,[('test-valuation-and-terminal-outcomes.R','a current-only refusing horizon stops at the first missing close with its valued prefix'),('test-fold-accounting.R','an opening book enters as opening rows and its lots are closed first, as the pin recorded')],'Related valuation and position-fact tests. Exact tail and private basis override remain open.'),
+      ('Carried lots (2)',2,[('test-walk-forward-fold-lifecycle.R','continuous carry executes a boundary decision and carries its separate FIFO lots'),('test-walk-forward-fold-lifecycle.R','carried test windows continue entry and exit anchors and bar ages from earlier windows'),('test-walk-forward-fold-lifecycle.R','continuous carry settles a previously bound dividend once in the next window')],'Carry tests cover FIFO lots, ages and dividends. The recorded injections remain open.'),
+      ('Capacity and append wrappers (23)',23,[('test-event-staging-and-parallel-sweeps.R','a memory sink refuses captured rows beyond its entry-relative room'),('test-event-staging-and-parallel-sweeps.R','public runs and sweeps transfer every committed fill once across the batch boundary')],'Event-staging tests cover capacity refusal and ordered transfer. Legacy wrapper routes and exact prefixes remain open.'),
+      ('Disposition/dividend before stop and drain order (3)',3,[('test-fold-accounting.R','a lifetime terminal posts one disposition before the decision, at its mark, with no fee and no fill'),('test-corporate-actions-and-valuation.R','cash refusal stops at the effective pulse without posting the dividend')],'Accounting and corporate-action tests cover the component behaviours. Exact combined prefixes remain open.'),
+      ('Compiled accounting (5)',5,[('test-compiled-accounting.R','a spot_fifo sweep refuses at fold entry when the compiled routine is missing from the install'),('test-compiled-accounting.R','a spot_fifo sweep accounts multi-lot partial closes exactly as the canonical R path'),('test-fold-accounting.R','a sweep candidate refuses the same overflows as the run, also under spot_fifo')],'The check reports the missing-native fixture test ran on 40343f75; multi-lot and overflow tests cover related behaviour. Exact capacity prefixes, overflow shape and dispatch counts remain open.'),
+      ('Recovery and incomplete reopen (2)',2,[('test-persistence-telemetry-and-recovery.R','a post-fold error survives telemetry failure and committed completion recovers without replay'),('test-persistence-completion-evidence.R','incomplete terminal evidence reopens and repeats unchanged without replay'),('test-persistence-completion-evidence.R','nonterminal rows with valid committed completion finalize without a second fold')],'The check reports both have no-refold test evidence. A faithful comparison with the recorded workload is still absent.'),
+      ('Forced prefixes and RUNNING replacement (2)',2,[('test-persistence-fold-evidence.R','empty CREATED and RUNNING attempts restart from pulse one and post their opening once')],'Empty RUNNING replacement is covered. Forced nonempty prefixes remain open.'),
+      ('Walk-forward selection (4)',4,[('test-selection-status-and-eligibility.R','walk-forward training ranks only DONE candidates and score rows carry the full completion block'),('test-walk-forward-fold-lifecycle.R','the candidate comparison keeps every score state, selection source and qualifier on live and reopened rows')],'The check reports current selection tests ran. Recorded windows and worker dispatch remain open.'),
+      ('Sweep prefix and state refusal (2)',2,[('test-context-planes-and-strategy-state.R','state updates refuse malformed containers before reading their fields'),('test-context-planes-and-strategy-state.R','economically identical candidates start declared state from defaults sequentially and on workers')],'State tests cover typed refusal and candidate isolation. The recorded in-flight combinations remain open.'),
+      ('Zero pulses (1)',1,[('test-fold-core.R','a fold without pulses preserves its opening state axis and writes no completion')],'Opening-state preservation and absent completion are covered. Full return hashes remain open.')]
+    testrows=[]; coverage=[]
+    for group,n,tests,scope in groups:
+        links=[]
+        for file,title in tests:
+            path=root/'tests/testthat'/file; text=path.read_text(encoding='utf-8')
+            marker='test_that('+json.dumps(title)+','
+            assert marker in text,(file,title)
+            line=text[:text.index(marker)].count('\n')+1
+            testrows.append(dict(group=group,path='tests/testthat/'+file,line=line,title=title,exists=True))
+            links.append(f'[{file}:{line}](../../../../tests/testthat/{file}#L{line})')
+        coverage.append(f'| {group} | '+', '.join(links)+' | '+scope+' |')
+    assert sum(g[1] for g in groups)==46
+    write(out/'current_test_locations.csv',testrows)
+    original=out/'maintainer_table_before.md'
+    if not original.exists():original.write_bytes((here/'maintainer_table.md').read_bytes())
+    text=original.read_text(encoding='utf-8')
+    pieces=re.split(r'(?=^## [1-5]\. )',text,flags=re.M);assert len(pieces)==6
+    rowmap={}; home={}
+    for n,sec in enumerate(pieces[1:],1):
+        for line in sec.splitlines():
+            m=re.match(r'\| K(\d+) \|',line)
+            if m:rowmap[int(m[1])]=line;home[int(m[1])]=n
+    before=[sum(v==n for v in home.values()) for n in range(1,6)]
+    assert before==[8,48,11,30,21]
+    supplementary={18,19,20,21,23,26,28,32,34,38,40,46}
+    for k in supplementary|{3,4,83,115,117,118}:home[k]=5
+    for k in supplementary:
+        suffix='K26: agreement after rounding to eight decimals does not establish cash_delta arithmetic.' if k==26 else 'Some rows have scoped price/replay witnesses, but no complete field-specific direct or exact-rule comparison is established for this kind.'
+        rowmap[k]=' | '.join(rowmap[k].split(' | ')[:2])+' | Not established; no earlier bound credited. '+suffix+' |'
+    for k in (3,4):rowmap[k]=' | '.join(rowmap[k].split(' | ')[:2])+' | Current-reader-only projection; no owning semantic cut/ticket/contract rule group is established. 321e78d6c moves existing backtest code; it does not establish the owner of this observed projection difference. |'
+    rowmap[83]=' | '.join(rowmap[83].split(' | ')[:2])+' | Cut 55 / LDG-3406 owns shape only. Fresh literal payload comparison finds 52 differing price and four differing target leaves; their exact numeric attribution stays open. K83_payload_leaves.csv. |'
+    for k in (115,117,118):rowmap[k]=' | '.join(rowmap[k].split(' | ')[:2])+' | Candidate labels aligned by candidate_row only; not regenerated. Cut 58 / LDG-3437 is a cited label owner, not a regeneration witness. |'
+    for k in {int(r['kind'][1:]) for r in replay}:
+        z=[r for r in replay if r['kind']=='K'+str(k)]; c=collections.Counter(r['standing'] for r in z)
+        rowmap[k]=' | '.join(rowmap[k].split(' | ')[:2])+f" | {len(z)} rows: {c['exact conditional arithmetic']} conditional exact, {c['direct numeric equality']} direct numeric and {c['direct reason equality']} direct text in class 1, {c['both missing']} both missing, {c['not established']} not established |"
+    for n in range(1,6):
+        block='| Kind | Original table / field | Standing / owner |\n| --- | --- | --- |\n'+'\n'.join(rowmap[k] for k in sorted(home) if home[k]==n)
+        pieces[n]=re.sub(r'\| Kind \| Original table / field \| Standing / owner \|\n\| --- \| --- \| --- \|\n(?:\| K\d+ \|[^\n]*\n?)+',lambda m:block+'\n',pieces[n],count=1)
+    after=[sum(v==n for v in home.values()) for n in range(1,6)];assert after==[8,36,8,27,39]
+    pieces[0]=pieces[0].replace('Role: preparation 17 evidence, 2026-12-29.','Role: preparation 18 correction, 2026-12-30; preparation 17 evidence retained in its unchanged scope.')
+    for n in range(1,6):
+        pieces[0]=re.sub(r'(\| '+str(n)+r'\. [^|]+\|) \d+ (\| \d+ \|)',lambda m:m[1]+' '+str(after[n-1])+' '+m[2],pieces[0])
+    pieces[0]=pieces[0].replace('New outputs live under', 'Retained preparation 17 outputs live under').replace('Final evidence directories are', 'Retained preparation 17 evidence directories are')
+    pieces[0]+=('Preparation 18 outputs: `E:/ledgr-tmp/pin-port-all/prep18/`. Reproduce with the scripts\' usage lines: inventory `--deltas`, attention `--direct` and `--delta-injections`, exact replay, identity comparison `--union-inputs`, surfaces `--unions`, identity comparison with `union_checks.csv`, then this report\'s `--repair` mode. `replay-complete/` is the final replay; earlier prep18 attempts are diagnostic only.\n\n'
+        'Original kinds keep one reporting home; mixed class 2 kinds cite their directly equal leaves in class 1. `row_homes.csv` assigns each of the 14,645 inventoried occurrences exactly one evidence class. No direct leaf is counted as conditional arithmetic. No new pin or product workload was run; prior whole-outcome digest gates remain unchanged.\n\n')
+    pieces[1]=pieces[1].replace('46,458 / 2,362 / 9,058 checks with 15 / 0 / 0 differences','46,458 / 2,362 / 9,058 checks with 128 / 0 / 0 differences')
+    pieces[1]=pieces[1].replace('Existing discrete witnesses are reused in their scope: 46,458 / 2,362 / 9,058 checks with 128 / 0 / 0 differences, and 47 candidate table orders.', 'The preparation 18 discrete rerun flags 128 of 46,458 checks; retained supplementary witnesses contain 2,362 and 9,058 checks with zero differences, and all 47 candidate table orders match.')
+    pieces[1]+=(f'Fresh direct-first evidence moves 3,602 numeric pairs and 24 supplemental price pairs here, plus the retained 286 directly equal nonempty reasons. All fresh endpoints were compared literally; both keyed lists and values match the reviewer\'s read-only lists (`reviewer_list_comparison.csv`). These occurrences span mixed kinds, whose inventory homes remain in class 2.\n\n'
+        f'Ledger position_delta is now compared for every captured ledger event, not only openings: {dc["equal"]} equal, {dc["different"]} different and {dc["not available on one side"]} unavailable in `direct/event_rows.csv` (kind=ledger delta). Both event-1 delta-only substitutions are flagged (`delta-injections/delta_injections.csv`). All 235 workloads are inventoried in `ledger_delta_workloads.csv`; `ledger_delta_records.csv` reuses literal full-column port witnesses with equal key columns and row counts, including all 313 s2_cost_spread deltas. Unavailable recorded events remain in class 5. Capture/witness occurrences and original recorded rows are separate scopes.\n\n'
+        'The 113 additional discrete differences are fill quantities in '+', '.join(f'{w} ({n})' for w,n in sorted(qcounts.items()))+'. The 15 seed-branch differences remain Cut 54 / LDG-3398. Quantity differences retain the existing Cut 44 / LDG-3346, LDG-3347 and LDG-3353 feedback arithmetic attribution in class 2; `discrete_quantity_differences.csv` gives every key.\n\n')
+    pieces[2]=re.sub(r'The 36-kind inventory has[^\n]*',
+        'The 36-kind inventory has 14,645 rows: 9,696 conditional exact arithmetic rows here, 3,602 direct numeric pairs and 286 direct nonempty reason pairs in class 1, and 1,061 both-missing rows (1,019 numeric, 42 empty text). Zero not established within this inventory. The twelve supplementary kinds are outside that inventory and now outstanding in class 5; no old bound is credited. Fresh row standings and counts: `replay-complete/exact_rows.csv` and `replay-complete/pin_exact_replay.csv`.',pieces[2])
+    pieces[2]=re.sub(r'Complete event-price checks extend beyond[^\n]*',
+        'Complete committed-event price scope: 2,733 pairs, of which 24 are directly equal (class 1) and 2,709 differ. Only the differing pairs carry conditional price arithmetic: 5,418 own-rule arm checks, zero differences from their targets (`replay-complete/complete_event_prices.csv`). This scoped witness does not establish every row of the supplementary kinds; those full-kind obligations stay in class 5. The previously passing risk event 4 and cost-chain event 7 prices remain covered on both arms.',pieces[2])
+    pieces[3]+=('Six feature_union_hash occurrences formerly reused a port hash after checking its inputs. They now regenerate from the original-grid fingerprint union under the current record rule, with six literal matches (`unions/union_checks.csv`). The corrected identity comparison consumes those generated values and checks their preimages, retaining 650 pin matches and 603 current matches plus 47 port effects. K115/K117/K118 are grid-row alignment only and now in class 5; none is claimed regenerated.\n\n')
+    pieces[4]=pieces[4].replace('Added, removed and renamed fields have named owners;','The structural fields retained here have named owners;')
+    pieces[4]+=('K3/K4 ownership is not established, so both move to class 5. K83\'s shape owner does not discharge its differing numeric leaves: all seven shared numeric payload fields were literally compared by candidate row and diagnostic sequence; the 52 differing price leaves and four differing target leaves remain class 5.\n\n')
+    missing=sum(r['unavailable'] for r in records)
+    pieces[5]+=(f'Preparation 18 adds 18 unresolved kinds: the twelve supplementary numeric kinds; K115/K117/K118 label regeneration; K3/K4 ownership; and K83 numeric attribution. All 56 K83 differing leaves are now literally compared, but no exact-rule attribution is claimed. `ledger_delta_records.csv` also leaves {missing:,} original recorded ledger/memory-event deltas unavailable; zero recorded rows in a workload is an observed count, not a comparison of an absent current path.\n\n'
+        '### Current tests for the 46 uncovered engine-internal workloads\n\n'
+        'Attributed to section 5 of the independent check at `origin/plan/release-v0.3.0:dev/release/v0.3.0/parity_table_check.md` (check of `137a942e`). The grouped counts and remaining gaps below are its assessment, not new pin-port coverage. Every test title and path was confirmed in this checkout (`current_test_locations.csv`); this task did not rerun them. The 63-row map remains 0 full, 17 partial and 46 uncovered. Passing-current-test statements are attributed to the check on 40343f75 and use other fixtures.\n\n'
+        '| Behaviour | Confirmed current tests | Check evidence and remaining gap |\n| --- | --- | --- |\n'+'\n'.join(coverage)+'\n\n')
+    # Keep the existing question table last, adding concrete prices without
+    # building any of the four proposed observation/comparison routes.
+    text=''.join(pieces)
+    start=text.index('## Questions for the maintainer')
+    end=text.index('Preparation 18 adds 18 unresolved kinds:',start)
+    questions=text[start:end]
+    text=text[:start]+text[end:]
+    text+='\n'+questions.rstrip()+'\n\n'
+    text+=('The four options below are planning estimates, not measured durations or authorized implementations. None was built or run in preparation 18. The maintainer decides which assertions remain release obligations. Each would retain the pin digest condition and use separate pin/current sessions, one R parent at a time.\n\n'
+      '| Option | What would be written | What would be run | Rough price |\n| --- | --- | --- | --- |\n'
+      '| Recovery after durable completion | A recorded-fixture adapter reusing the existing publication fault; keyed completion, run-status and economics comparison | Both recorded recovery attempts and a no-refold observation on the compared build, with the recorded run identity | 1-2 hours to prepare/review; 5-15 minutes of serial execution |\n'
+      '| Recorded two-fold selection | A thin adapter calling the existing private fold-list constructor with the recorded 24-hour gap and unequal two-fold windows; keyed scores, winners and test-run rows | Exact recorded folds and candidates, with the original seed and parameters, on pin/current in separate sessions | 1-2 hours to prepare/review; 10-30 minutes serial execution |\n'
+      '| Full two-worker traces | A worker-sink observation adapter limited to ledger events, all fills/lots, cash/position equity decomposition and all-pulse diagnostics; keyed comparison with actual pin worker records where available | The five named priority workloads with two workers; the parent recipe may launch its prescribed workers | 2-4 hours to prepare/review; 15-45 minutes execution; absent actual pin traces stay unavailable |\n'
+      '| Unread stored values | A read-only table/key/field inventory and comparator, with type and missing-side records; no persistent writes | Stored pin/current tables for the recorded P&L values, failed-attempt/failed-strategy rows and other fields omitted by the port | 2-4 hours to prepare/review; 10-30 minutes serial reads, subject to store availability |\n')
+    text=text.replace('E:/ledgr-tmp/pin-port-all/prep17/replay/','E:/ledgr-tmp/pin-port-all/prep18/replay-complete/')
+    text=text.replace('E:/ledgr-tmp/pin-port-all/prep17/direct/','E:/ledgr-tmp/pin-port-all/prep18/direct/')
+    text=text.replace('E:/ledgr-tmp/pin-port-all/prep17/identity-joins/','E:/ledgr-tmp/pin-port-all/prep18/identity-joins/')
+    text=text.replace('E:/ledgr-tmp/pin-port-all/prep17/injections/','E:/ledgr-tmp/pin-port-all/prep18/injections/')
+    text=text.replace('The three formerly passing fields are now flagged.', 'The three formerly passing fields remain flagged after the direct-first change. The fresh substitution rerun flags all 44 applicable cases (four fee/lot cases inapplicable); all four lookup guards refuse. The two new delta-only cases are separately flagged on both arms.')
+    # Every original kind and workload still has one inventory home.
+    assert len(re.findall(r'^\| K\d+ \|',text,re.M))==118
+    assert all(len(line.split('|'))==5 for line in text.splitlines() if re.match(r'^\| K\d+ \|',line))
+    homes=[]; ws=[]
+    for sec in re.split(r'^## [1-5]\. ',text,flags=re.M)[1:]:
+        homes+=re.findall(r'^\| (K\d+) \|',sec,re.M)
+        ws+=re.findall(r'^\| `([a-z0-9_.-]+)` \|',sec,re.M)
+    assert len(homes)==len(set(homes))==118 and len(ws)==len(set(ws))==235
+    personal_segment=r'[/\\]'+'(?:Users|home)'+r'[/\\]'
+    assert not re.search(personal_segment,text,re.I)
+    (here/'maintainer_table.md').write_text(text,encoding='utf-8')
+    answer=['# Preparation 18 correction answer','','Pin 7f65733f; compared installed build 40343f75. No acceptability judgement.','',
+      '| Correction | Done / not done and why |','| --- | --- |',
+      f'| 1. position_delta | Done for available captures and reusable literal port witnesses. All 235 workloads inventoried; 1,987 equal / 113 different / 37 unavailable capture occurrences. Both delta-only injections flagged. All 313 s2_cost_spread deltas compare equal. {missing:,} original recorded ledger/memory events remain unavailable for lack of a complete keyed capture or literal port witness, explicitly in class 5. |',
+      '| 2. Supplementary numeric kinds | Done by reclassification: all twelve move from class 2 to class 5. Earlier bounds, generic price citations and K26 eight-decimal agreement are not credited as full field-specific evidence. No new engine arithmetic was built. |',
+      '| 3. Identity | Six feature_union_hash values regenerated from original-grid fingerprints, all six match; full identity join rerun. K115/K117/K118 were not regenerated: grid-row alignment is now stated explicitly and all three are in class 5. |',
+      '| 4. Structure | K3/K4: no owning semantic cut/ticket/rule group established; extraction commit 321e78d6c does not supply one. Both move to class 5. K83 shared numeric leaves literally compared; 52 price and four target leaves differ, with exact attribution still open in class 5. |',
+      '| 5. Discrete count | Rerun: 128 / 46,458 differences = 15 seed-branch + 113 feedback fill quantities. Each feedback workload/count and Cut 44 attribution are recorded in the table; all quantity keys in discrete_quantity_differences.csv. |',
+      '| 6. Direct before replay | Fresh endpoint comparison: 3,602 numeric and 24 price pairs moved to class 1. Both independently regenerated key lists and endpoint values match the read-only reviewer lists. Replay carries 9,696 differing inventory pairs and 2,709 differing price pairs; 1,061 both-missing inventory rows stay separate. |',
+      '| Last section | Done: attributed the check\'s ten groups covering 46 uncovered workloads, confirmed every named test path/title, and priced all four options. None of the four proposed routes was built or run. |','',
+      '| Class | Kinds before | Kinds after | Workloads before / after |','| --- | ---: | ---: | ---: |']
+    for n,w in enumerate((92,63,5,0,75),1):answer.append(f'| {n} | {before[n-1]} | {after[n-1]} | {w} / {w} |')
+    answer+=['', 'Mixed kinds retain one inventory home; their direct leaves are credited solely in class 1 (row_homes.csv). Direct numeric 3,602 + direct text 286 + conditional 9,696 + both missing 1,061 = 14,645.', '',
+      'Verification: fresh substitution rerun flags all 44 applicable cases; four fee/lot cases are inapplicable. Both new delta-only cases are flagged, and all four lookup guards refuse. Python syntax, table homes/shape, UTF-8 reads, personal-location exclusion and git diff whitespace checks were also verified.', '',
+      'Files in checkout: maintainer_table.md, repair_check_answer.md; corrected scripts pin_check_report.py, pin_exact_replay.R, pin_port_attention.py, pin_port_inventory.R, pin_identity_replay_compare.py and pin_owed_surfaces.R (all have usage lines). Scratch evidence: E:/ledgr-tmp/pin-port-all/prep18/. Earlier result files were not edited; no product/test/design changes, commit or gate-directory work.']
+    assert len(answer)<=60
+    (here/'repair_check_answer.md').write_text('\n'.join(answer)+'\n',encoding='utf-8')
+    print(json.dumps(dict(kind_counts_before=before,kind_counts_after=after,workloads=[92,63,5,0,75],inventory_standings=dict(counts),ledger_recorded_unavailable=missing,K83_differences=dict(pc)),indent=2))
+
+if len(sys.argv)>1 and sys.argv[1]=='--repair':
+    repair_report(*map(pathlib.Path,sys.argv[2:]));sys.exit()
 
 root, out = map(pathlib.Path, sys.argv[1:])
 here = root/'dev/audit/ws3_ws9/parity'

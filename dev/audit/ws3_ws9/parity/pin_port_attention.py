@@ -1,7 +1,6 @@
 """Usage: python -B dev/audit/ws3_ws9/parity/pin_port_attention.py <root> <price-rows.csv> <fresh-analysis-out> <capture-dir> [...]
 
-Writes only the named preparation-6 report/exception CSV in the repository.
-All complete comparisons and count replays go to the fresh analysis folder.
+All comparisons, exceptions and count replays go to the fresh analysis folder.
 The preserved preparation-5 CSVs are read, never rewritten.
 """
 import sys
@@ -301,7 +300,7 @@ def main():
     write_csv(out/'discrete_rows.csv',discrete,['workload','path','run_or_candidate','kind','key','recorded','current','equal','continuous_values'])
     write_csv(out/'diagnostic_coverage.csv',coverage,['workload','path','candidate','recorded_diagnostics','current_diagnostics','limitation'])
     write_csv(out/'candidate_orders.csv',ranks,['workload','path','recorded','current','criteria','selection'])
-    write_csv(here/'pin_port_attention_rows.csv',exceptions,['point','workload','key','recorded','current','bound','what_was_tried'])
+    write_csv(out/'exceptions.csv',exceptions,['point','workload','key','recorded','current','bound','what_was_tried'])
     # These are the preserved reconciliation's counts, independently recounted
     # from its 50 per-kind rows. Numeric rechecks above never mutate that record.
     rec=list(csv.DictReader((here/'pin_port_reconciliation.csv').open(encoding='utf-8')))
@@ -321,14 +320,15 @@ def main():
     (out/'summary.json').write_text(json.dumps(summary,indent=2),encoding='utf-8')
     print(json.dumps(summary,indent=2))
 
-def direct_events(root, capture, pin7, pin8, out):
+def direct_events(root, capture, pin7, pin8, out, captures_override=None):
     """Usage: python -B pin_port_attention.py --direct <root> <capture> <pin7> <pin8> <fresh-out>
     Literal event comparisons only; no arithmetic bounds or report overwrites.
     Pin traces are the previously whole-outcome-digest-gated committed witnesses,
     not actual worker observations. Retained projections are gated again here.
     """
     out.mkdir(parents=True, exist_ok=False)
-    captures=load_captures([capture]); checks=[]; scopes=[]
+    captures=load_captures([capture]) if captures_override is None else captures_override
+    checks=[]; scopes=[]
     pin={f.name.removesuffix('_pin_traces.json'):json.loads(f.read_text(encoding='utf-8'))['probes']
          for folder in (pin7,pin8) for f in folder.glob('*_pin_traces.json')}
     def unique(rs, keys):
@@ -354,7 +354,7 @@ def direct_events(root, capture, pin7, pin8, out):
                     old=pin[w][rid]
                     if not gate(old,d['oracle'][path],rid) or not gate(now,d['now'][path],rid):
                         raise ValueError('Retained witness gate differs '+w+'/'+path+'/'+rid)
-            for tab,kind,keys in [('ledger_events','ledger fill',['event_seq']),('ledger_events','opening lot',['event_seq']),('fills','fill reader',['event_seq','action'])]:
+            for tab,kind,keys in [('ledger_events','ledger fill',['event_seq']),('ledger_events','ledger delta',['event_seq']),('ledger_events','opening lot',['event_seq']),('fills','fill reader',['event_seq','action'])]:
                 def subset(t):
                     rs=rows(t.get(tab))
                     if kind=='ledger fill':rs=[r for r in rs if r.get('event_type')=='FILL']
@@ -364,7 +364,7 @@ def direct_events(root, capture, pin7, pin8, out):
                 scopes.append(dict(workload=w,path=path,run_or_candidate=rid,kind=kind,recorded=len(left),current=len(right),scope=scope))
                 for k in dict.fromkeys(list(left)+list(right)):
                     x,y=left.get(k),right.get(k)
-                    for field in (['qty','price','instrument_id','side','ts_utc','position_delta'] if kind=='opening lot' else ['qty','instrument_id','side','ts_utc']):
+                    for field in (['position_delta'] if kind=='ledger delta' else ['qty','price','instrument_id','side','ts_utc','position_delta'] if kind=='opening lot' else ['qty','instrument_id','side','ts_utc']):
                         v0=(x or {}).get(field);v1=(y or {}).get(field)
                         available=x is not None and y is not None and field in x and field in y and v0 is not None and v1 is not None
                         if field in ('qty','price','position_delta'):
@@ -385,6 +385,26 @@ def direct_events(root, capture, pin7, pin8, out):
     write_csv(out/'pin_quantity_comparison.csv',summary,list(summary[0]))
     print(json.dumps(dict(workloads=len(summary),checks=len(checks),standings=dict(Counter(r['standing'] for r in checks)),quantity_standings=dict(Counter(r['standing'] for r in checks if r['field']=='qty'))),indent=2))
 
+def delta_injections(root, capture, pin7, pin8, out):
+    """Usage: python -B pin_port_attention.py --delta-injections <root> <capture> <pin7> <pin8> <fresh-out>"""
+    import copy
+    out.mkdir(parents=True, exist_ok=False)
+    original=load_captures([capture])['s2_cost_spread']
+    checks=[]
+    for arm in ('oracle','now'):
+        d=copy.deepcopy(original)
+        ev=[r for r in rows(d[arm]['run']['ledger_events']) if number(r['event_seq'])==1]
+        assert len(ev)==1
+        ev[0]['position_delta']=number(ev[0]['position_delta'])+1
+        direct_events(root,capture,pin7,pin8,out/arm,{'s2_cost_spread':d})
+        found=list(csv.DictReader((out/arm/'event_rows.csv').open(encoding='utf-8')))
+        flagged=[r for r in found if r['kind']=='ledger delta' and r['key']==text(('1',)) and r['standing']=='different']
+        assert len(flagged)==1
+        checks.append(dict(workload='s2_cost_spread',path='run',event_seq=1,arm=arm,
+          defect='position_delta +1 only',comparison='direct ledger delta',flags=len(flagged),standing='flagged'))
+    write_csv(out/'delta_injections.csv',checks,list(checks[0]))
+
 if __name__=='__main__':
-    if len(sys.argv)>1 and sys.argv[1]=='--direct':direct_events(*map(pathlib.Path,sys.argv[2:]))
+    if len(sys.argv)>1 and sys.argv[1]=='--delta-injections':delta_injections(*map(pathlib.Path,sys.argv[2:]))
+    elif len(sys.argv)>1 and sys.argv[1]=='--direct':direct_events(*map(pathlib.Path,sys.argv[2:]))
     else:main()
