@@ -12593,6 +12593,25 @@ cuts:
     authority: "WS13 Part A (T6): [synthesis D4 and Section 5 item 4](../rfc/rfc_release_candidate_ci_evidence_v0_2_3_synthesis.md#d4-isolation-and-the-minimum-environment); [certification amendment](../rfc/rfc_release_candidate_ci_evidence_v0_3_0_maintainer_decisions.md), row 18 and procedure step 6."
     sequencing: "LDG-3469 then LDG-3470. Preparation and implementation now; measure on the integrated Cut 64 tree; confirm the graph against the settled dependency metadata and the actual integrated changes of Cut 65, WS136 and the lint cut before the definitive qualification; DESCRIPTION, manifest and restore integrated and qualified before product freeze. This cut's evidence discharges T6; the Windows floor proof is rerun on the final candidate and the certification run covers Ubuntu there. No redundant qualification for scheduling reasons alone."
     identity: "The supported dependency range and the archive change. No durable identity or stored-format change intended. Installed DESCRIPTION feeds worker bootstrap identity: one build is used consistently across workers."
+  - id: 74
+    name: "Certify and publish the exact ledgr release candidate"
+    cut: "2026-12-30"
+    status: "open"
+    workstreams: [138]
+    accepted: >-
+      Maintainer accepted the amended revision 2 [proposal](https://github.com/blechturm/ledgr/blob/20699d4d4/dev/release/v0.3.0/cut74_proposal.md) on 2026-12-30, including its closing amendments and the final
+      independent Type 1 and Type 2 confirmations ([record](https://github.com/blechturm/ledgr/blob/4bf737b59/dev/release/v0.3.0/maintainer_decisions_2026-12-30.md),
+      "Fifteenth message"). His conditions: registration and implementation under the normal process and the accepted simplified WS13 architecture;
+      conventional GitHub Actions infrastructure, reuse, a small maintained code surface and documented procedures where those satisfy the accepted
+      requirements; the disposable repository, bounded remote mutations, production settings, credentials, workflow bootstrap and publication actions
+      remain subject to their existing separate authorizations; the product-freeze versus tooling-completion decision remains open.
+    cut_review: >-
+      [Independent cut review](https://github.com/blechturm/ledgr/blob/e4e828c12/dev/release/v0.3.0/cut74_review.md) (fresh Codex sessions, did not draft): CHANGES_REQUIRED twice,
+      dispositions in the proposal ("Disposition of the review's findings"), then two closing amendments; second focused confirmation Type 1 PASS and
+      Type 2 PASS. Agent-drafted brief.
+    authority: "WS13 T7, both 2026-12-30 amendments in the [maintainer decisions](../rfc/rfc_release_candidate_ci_evidence_v0_3_0_maintainer_decisions.md), and the release CI playbook."
+    sequencing: "Register witnesses first. Scratch preparation and drafting may overlap. Integrate after registration. Census and close follow integration and authorized rehearsal."
+    identity: "Binds the candidate SHA, exact G0 tarball, site contents and terminal evidence. No durable identity or stored-format change."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14822,6 +14841,12 @@ workstreams:
     status: "pending"
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "After LDG-3470, before product freeze", reason: "Verify the settled floor inputs, the read-only exact restore, both platforms at the archive's source commit and both blocking witnesses."}
+  - id: 138
+    name: "WS13 certification and protected publication"
+    cut: 74
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After integrated witnesses and authorized rehearsal, before final certification", reason: "Verify gate coverage, exact inputs, durable evidence, readiness and publication refusals."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -30314,3 +30339,47 @@ tickets:
     acceptance:
       - "Ubuntu with R 4.6.0 (local WSL) and local Windows restore and verify the same manifest and pass the plain check and the README cold start, from a clean checkout at the archive's source commit, with that commit and the archive's SHA-256 recorded."
       - "One wrong installed version fails verification; one unavailable source blocks without substitution, shown on a witness library created empty, with the planted HTTP status recorded and the verifier listing every package as missing. Both outcomes are recorded."
+  - id: "LDG-3471"
+    title: "Certify one build in the existing check workflow"
+    workstream: 138
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3461", "LDG-3462", "LDG-3464", "LDG-3470"]
+    scope: "LDG-3471 in the accepted Cut 74 proposal: shared workflow wiring, amended gate matrix, G0 artifact, site identity, G10 and evidence bundle."
+    acceptance:
+      - "The hosted matrix satisfies the proposal's Section 3; the nightly G3 is witnessed as its closing amendment 1 places it (in the rehearsal before close, on the production default branch at the release closeout). Every package consumer traces to the verified original G0 bytes."
+      - "A completed successful run and successful G10 are both required. Incomplete native results and missing mandatory results fail. The rerun witness proves attempt-aware checks and original artifact retention."
+  - id: "LDG-3472"
+    title: "Verify terminal and registered release evidence"
+    workstream: 138
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3463"]
+    scope: "LDG-3472 in the accepted Cut 74 proposal: G9 checks using the existing functions, accepted constructor and owning record reviews."
+    acceptance:
+      - "The complete two-clone pack passes all checks of the proposal's Section 2.3. The named transport, constructor and per-clone mutations fail."
+      - "Absent, stale or corrupted applicable records and incomplete terminal bindings block certification."
+  - id: "LDG-3473"
+    title: "Publish from the protected candidate ref"
+    workstream: 138
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3471", "LDG-3472"]
+    scope: "LDG-3473 in the accepted Cut 74 proposal: protected publisher, reviewed bootstrap, manual site-only pkgdown and disposable rehearsal. Owner actions stay with the maintainer under their separate authorizations."
+    acceptance:
+      - "The real publisher refuses every named preflight defect before writes; an incomplete read of the effective ruleset stops publication (closing amendment 2)."
+      - "Rehearsal proves protected approval, ordered writes, durable attachments, exact read-back, installed smoke and controlled recovery."
+  - id: "LDG-3474"
+    title: "Document and independently reconcile the release gates"
+    workstream: 138
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3471", "LDG-3472", "LDG-3473"]
+    scope: "LDG-3474 in the accepted Cut 74 proposal: playbook, qualification record template, retry checklist, tag-validity rule and independent census. Drafting may overlap."
+    acceptance:
+      - "The coordinator's original-failure record precedes any eligible rerun. The checklist refuses every ineligible case in the proposal's Section 3."
+      - "The independent inventory accounts for every binding obligation and detects the planted omission. Missing bindings, rehearsal evidence or measurements fail close."
