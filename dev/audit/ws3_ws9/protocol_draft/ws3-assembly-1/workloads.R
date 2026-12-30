@@ -50,20 +50,19 @@ assembly_manifest <- function(lib) {
 }
 assembly_proof <- function(build) {
   pins <- list(
-    "ed259ed09d3a11afc1d09ec6399ad7e741a5df32" = c(archive = "d487c842618d95a309bc1ce25a4dabab5d28ce8da89070a6f0c34c7726163779", R = "4ab644da1e0b5939006b7d677095693a50b70ad1", src = "b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a", DESCRIPTION = "db7a7f894f15ce83835f670e936bd209159e77c9", NAMESPACE = "0c8515ba3fb88f2c4871244178546f0c39910e95"),
-    "5bec69a3e7e5846789bbb221d46d12dae865450d" = c(archive = "9042531c8aca45dcecb3de7090684871f0fee4ec0e7220faa2c831fee0c3ad32", R = "4766426d567237b87ff00dc25aacdfe2e1f0356c", src = "b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a", DESCRIPTION = "7123d9ed7c167f382a9b9bd7a44081af11af6358", NAMESPACE = "5959943d0e8581c069ab654ea921415fb41d51a3")
+    "ed259ed09d3a11afc1d09ec6399ad7e741a5df32" = c(R = "4ab644da1e0b5939006b7d677095693a50b70ad1", src = "b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a", DESCRIPTION = "db7a7f894f15ce83835f670e936bd209159e77c9", NAMESPACE = "0c8515ba3fb88f2c4871244178546f0c39910e95"),
+    "5bec69a3e7e5846789bbb221d46d12dae865450d" = c(R = "4766426d567237b87ff00dc25aacdfe2e1f0356c", src = "b8e90af3c4a5592f4e411e01c2cc7ccfc0699a1a", DESCRIPTION = "7123d9ed7c167f382a9b9bd7a44081af11af6358", NAMESPACE = "5959943d0e8581c069ab654ea921415fb41d51a3")
   )
   pins[[build]]
 }
 assembly_preflight <- function(build) {
   lib <- dirname(getNamespaceInfo(asNamespace("ledgr"), "path"))
   refs <- utils::read.csv(text = assembly_block("install-roots"), stringsAsFactors = FALSE)
-  stopifnot(all(c("format", "archive", "R", "src", "DESCRIPTION", "NAMESPACE") %in% names(refs)))
+  stopifnot(all(c("format", "R", "src", "DESCRIPTION", "NAMESPACE") %in% names(refs)))
   proof <- refs[refs$build == build, , drop = FALSE]
   stopifnot(nrow(proof) == 1L, proof$format == "cut56-provision-v1",
-    grepl("^[0-9a-f]{64}$", proof$archive),
     all(grepl("^[0-9a-f]{40}$", unlist(proof[c("R", "src", "DESCRIPTION", "NAMESPACE")]))))
-  stopifnot(identical(unname(unlist(proof[c("archive", "R", "src", "DESCRIPTION", "NAMESPACE")])),
+  stopifnot(identical(unname(unlist(proof[c("R", "src", "DESCRIPTION", "NAMESPACE")])),
     unname(assembly_proof(build))))
   root <- assembly_hash(unname(as.list(assembly_manifest(lib))))
   stopifnot(identical(root, refs$root[refs$build == build]))

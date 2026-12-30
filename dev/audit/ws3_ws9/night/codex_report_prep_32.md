@@ -56,3 +56,9 @@ Bind all sealed instrument fields, explicitly mapping historical meta_json and f
 Duplicate canonical sidecar paths and duplicate pid/kind/build rows refuse (two/three/four copies); sweep_id must be one nonmissing character value matching sweep_ plus 16 lowercase hex digits (missing/bad/vector cases refuse).
 Clean wall/warm seconds, sizing only: base sweep 21.472/20.089, walk 52.983/51.290; candidate sweep 16.088/14.598, walk 43.572/41.861. Both common strings match. PASS (workload checks only): limited independent economic assurance because no candidate closes a trade; full maintainer limitation remains beside the summary verdict.
 Evidence: E:/ledgr-tmp/night-prep/32/round2/ retains archives, install logs, per-file inventory, construction manifests/source hashes, old selection records, clean sidecars and witness scripts/results. Registration awaits independent confirmation; prior manifest instructions are superseded. Two provenance attributions, historical expectations, matrix, thresholds/1.000 bounds and shared harness unchanged; no commit.
+
+## Third correction round
+Reproduced the old receipt in a scratch clone with local export-ignore omitting R/csv-utils.R. The fixed command named the omission and refused before installing.
+Extra R/extra.R refused both as a ZIP member and after extraction. The pinned tree has no export-subst placeholder, so the content witness used a same-length edit to R/csv-utils.R in the ZIP and the blob check named and refused it.
+Blob verification accepts the Windows CRLF export conversion without editing installation input. ZIP SHA-256 is informational because timestamps vary. The protocol records the maintainer's exact provenance pins.
+Both round-two installs and a clean install through the fixed command passed the same manifest. Scratch evidence is under E:/ledgr-tmp/night-prep/32/round3/.

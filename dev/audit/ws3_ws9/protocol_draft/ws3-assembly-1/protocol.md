@@ -1241,12 +1241,14 @@ two nonexistent output directories (library and evidence):
 It resolves the commit, records Git object hashes for R/, src/, DESCRIPTION
 and NAMESPACE, exports the commit, installs that archive into the new library
 with the runner's flags, and only on success writes manifest.csv and
-provision.csv. The latter binds build, manifest root, archive SHA-256, format
-cut56-provision-v1 and the four source hashes. Existing-library capture and
+provision.csv. The latter binds build, manifest root, format
+cut56-provision-v1 and the four source hashes. It records the archive SHA-256
+for information because ZIP timestamp bytes can vary for the same commit.
+Existing-library capture and
 the old unauthenticated three-argument interface refuse. Each install has a
 900-second limit. Preserve archive, source, logs and both manifest records.
 The frozen install-roots table now contains those construction records.
-Preflight refuses records without the construction format, archive or source
+Preflight refuses records without the construction format or source
 hash fields. The standalone command also checks the loaded namespace path
 against the requested library before it can report PASS. The two exploratory
 candidate installs and the constructed candidate pass the same manifest;
@@ -1267,3 +1269,13 @@ one nonmissing character value matching sweep_ and exactly 16 lowercase hex
 digits; its generated value is still excluded from deterministic equality.
 The independently confirmed snapshot and feature-engine attributions above
 remain unchanged. The full economic-assurance limitation remains beside PASS.
+
+The maintainer accepted the rule 5 to rule 6 snapshot hash and the feature-engine fingerprint as exact build-specific pins (eight-section message to WS3/WS9, section 4, in `git show origin/plan/release-v0.3.0:dev/release/v0.3.0/maintainer_decisions_2026-12-30.md`).
+Arbitrary provenance differences still refuse.
+
+Provisioning compares ZIP file members and extracted paths with
+`git ls-tree -r --name-only` before installation. It names missing, added or
+duplicate entries and refuses. It also checks the extracted files against the
+commit blob hashes, accepting CRLF-to-LF conversion for the comparison only
+to account for Git's Windows export. The archive digest is excluded from
+preflight equality.
