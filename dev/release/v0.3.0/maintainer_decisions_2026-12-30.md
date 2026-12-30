@@ -2669,3 +2669,117 @@ The coordinator retains scheduling authority. WS3/WS9 retains technical and oper
 The current Codex resource budget and concurrency limits remain in effect.
 
 Please record this disposition, proceed when the prerequisites are satisfied and report the qualification result through the normal coordination process.
+
+---
+
+# Twenty-fifth message to the release lead: proportionality of safeguards, for the v0.3.1 process review (2026-12-30, about 21:17)
+
+Verbatim.
+
+---
+
+Coordinator,
+
+Please incorporate the following into the existing v0.3.1 process review and schedule a targeted assessment of defensive programming after v0.3.0 publication.
+
+I have observed a recurring pattern throughout v0.3.0 in which technically valid but practically irrelevant findings have led to disproportionate defensive implementation, additional complexity, performance overhead and repeated correction rounds.
+
+The independent review process has identified numerous genuine defects and remains valuable. However, the process must also actively protect maintainability, simplicity and engineering proportionality.
+
+1. Introduce a proportionality principle
+
+Develop a proposed amendment to the review and implementation guidance for v0.3.1 establishing the following principle:
+
+The complexity of a safeguard should be proportionate to the credibility, likelihood and consequences of the failure it prevents, accounting for the safeguards already present and the costs introduced by the remedy itself.
+
+Correctness, maintainability, performance and simplicity are all engineering objectives.
+
+A theoretically possible failure does not automatically justify preventive implementation.
+
+2. Classification of review findings
+
+The process review should consider distinguishing between:
+
+* Silent economic corruption, incorrect research results, look-ahead bias and violations of substantive product guarantees.
+* Plausible mistakes arising through ordinary supported usage.
+* Credible operational failures, including interruption, incomplete persistence and resource exhaustion.
+* Unsupported usage, deliberate misuse and manipulation of internal implementation details.
+* Speculative or highly contrived combinations of failures.
+
+These categories should inform the appropriate disposition.
+
+Preserve strict treatment of economic correctness, research integrity, persistence integrity and explicitly contracted guarantees. Artificially constructed test cases remain valuable where they expose credible defects or violations of those guarantees.
+
+Unsupported usage and speculative failure scenarios should generally be candidates for documented limitations, explicit API boundaries or accepted residual risk, unless their consequences justify stronger protection.
+
+3. Expectations of independent reviewers
+
+Consider requiring blocking findings to establish, where applicable:
+
+* A credible route by which the failure can occur.
+* Its practical consequences and likely exposure.
+* The insufficiency of existing safeguards.
+* The relationship to the supported contract or accepted requirement.
+* The proportionality of the proposed remedy.
+
+Reviewers should also actively identify:
+
+* Unnecessary defensive programming.
+* Duplicate or redundant validation.
+* Repeated verification of invariants already established at an appropriate boundary.
+* Excessive exception handling and fallback paths.
+* Protection against explicitly unsupported usage.
+* Safeguards that introduce greater operational risk than they remove.
+* Opportunities to simplify or remove code while preserving substantive guarantees.
+
+A reasoned recommendation to make no change, remove code or accept a residual limitation is an explicitly valued review outcome.
+
+Implementing agents should likewise be encouraged to challenge disproportionate findings with evidence rather than automatically implementing every suggested safeguard.
+
+4. Different assurance levels for different components
+
+Assess whether the review process sufficiently distinguishes between:
+
+* The economic fold and research semantics.
+* Persistence, identity and evidence integrity.
+* Public API behaviour and usability.
+* Internal implementation details.
+* Development utilities and temporary operational tooling.
+* Release and measurement machinery.
+
+A temporary qualification launcher should not automatically attract the same degree of defensive engineering as the economic fold.
+
+5. Targeted post-publication assessment
+
+Schedule a bounded, assessment-only review of unnecessary defensive programming accumulated during v0.3.0, following publication and as an input to v0.3.1 planning.
+
+Prioritise:
+
+* Redundant validation across execution, persistence and inspection boundaries.
+* Defensive checks on frequently executed paths.
+* Protection against unsupported manipulation of internal objects.
+* Overlapping integrity checks and repeated reconstruction.
+* Disproportionate operational and release tooling.
+* Complexity introduced specifically through successive review and correction rounds.
+
+For each material opportunity, identify the existing protection, the credible failure it addresses, the consequences of simplification, the approximate maintenance or performance benefit and the evidence required to demonstrate that simplification is safe.
+
+Produce a prioritised shortlist of worthwhile candidates. Avoid an exhaustive catalogue of minor stylistic concerns.
+
+No implementation is authorized through this assessment. Any resulting changes require separate consideration and the normal governance process.
+
+The assessment itself should remain proportionate, reuse existing review and performance evidence wherever possible, and avoid introducing new machinery or becoming a substantial workstream of its own.
+
+6. Scope and timing
+
+Record these items in the appropriate v0.3.1 process-review and planning records.
+
+Do not commission the targeted assessment before v0.3.0 publication.
+
+The v0.3.0 scope freeze, existing implementation decisions, governance, agent responsibilities, review obligations and substantive qualification requirements remain unchanged.
+
+No reopening of closed cuts or retrospective reassessment of accepted v0.3.0 decisions is requested.
+
+The objective is to establish a stronger engineering culture of proportionality and restraint for subsequent versions, while retaining the correctness and research integrity standards that distinguish ledgr.
+
+Please acknowledge and record this direction. No separate substantive proposal or investigation is required during the current release.
