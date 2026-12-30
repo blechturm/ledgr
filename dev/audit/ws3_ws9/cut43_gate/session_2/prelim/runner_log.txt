@@ -1,0 +1,36 @@
+2026-12-30T09:25:23Z installing base a4813f3826ec36591aa4c90080b26240b98c0907
+2026-12-30T09:25:55Z installing candidate 1c07054f87229dcc99bc8fdce5f94f2b55b6da3a
+2026-12-30T09:26:47Z slot 1/32 pair 1 run_sharadar_short base ok 7.4877750873565674
+2026-12-30T09:27:03Z slot 2/32 pair 1 run_sharadar_short candidate ok 7.418287992477417
+2026-12-30T09:27:45Z slot 3/32 pair 1 read_point_unscheduled base ok 1.4311139583587646
+2026-12-30T09:28:29Z slot 4/32 pair 1 read_point_unscheduled candidate ok 1.628629207611084
+2026-12-30T09:28:45Z slot 5/32 pair 2 run_sharadar_short candidate ok 7.4645600318908691
+2026-12-30T09:29:01Z slot 6/32 pair 2 run_sharadar_short base ok 7.5634129047393799
+2026-12-30T09:29:45Z slot 7/32 pair 2 read_point_unscheduled candidate ok 1.6254599094390869
+2026-12-30T09:30:28Z slot 8/32 pair 2 read_point_unscheduled base ok 1.5247089862823486
+2026-12-30T09:30:44Z slot 9/32 pair 3 run_sharadar_short base ok 7.5828630924224854
+2026-12-30T09:31:00Z slot 10/32 pair 3 run_sharadar_short candidate ok 7.5553040504455566
+2026-12-30T09:31:42Z slot 11/32 pair 3 read_point_unscheduled base ok 1.39286208152771
+2026-12-30T09:32:26Z slot 12/32 pair 3 read_point_unscheduled candidate ok 1.6028511524200439
+2026-12-30T09:32:42Z slot 13/32 pair 4 run_sharadar_short candidate ok 7.60378098487854
+2026-12-30T09:32:58Z slot 14/32 pair 4 run_sharadar_short base ok 7.4694609642028809
+2026-12-30T09:33:42Z slot 15/32 pair 4 read_point_unscheduled candidate ok 1.6178929805755615
+2026-12-30T09:34:24Z slot 16/32 pair 4 read_point_unscheduled base ok 1.413409948348999
+2026-12-30T09:34:40Z slot 17/32 pair 5 run_sharadar_short base ok 7.4408578872680664
+2026-12-30T09:34:56Z slot 18/32 pair 5 run_sharadar_short candidate ok 7.708453893661499
+2026-12-30T09:35:39Z slot 19/32 pair 5 read_point_unscheduled base ok 1.4072539806365967
+2026-12-30T09:36:22Z slot 20/32 pair 5 read_point_unscheduled candidate ok 1.5929989814758301
+2026-12-30T09:36:38Z slot 21/32 pair 6 run_sharadar_short candidate ok 7.4372689723968506
+2026-12-30T09:36:54Z slot 22/32 pair 6 run_sharadar_short base ok 7.4897360801696777
+2026-12-30T09:37:37Z slot 23/32 pair 6 read_point_unscheduled candidate ok 1.6567957401275635
+2026-12-30T09:38:20Z slot 24/32 pair 6 read_point_unscheduled base ok 1.4168469905853271
+2026-12-30T09:38:36Z slot 25/32 pair 7 run_sharadar_short base ok 7.5921919345855713
+2026-12-30T09:38:52Z slot 26/32 pair 7 run_sharadar_short candidate ok 7.5013730525970459
+2026-12-30T09:39:34Z slot 27/32 pair 7 read_point_unscheduled base ok 1.4091019630432129
+2026-12-30T09:40:18Z slot 28/32 pair 7 read_point_unscheduled candidate ok 1.6007339954376221
+2026-12-30T09:40:33Z slot 29/32 pair 8 run_sharadar_short candidate ok 7.4654610157012939
+2026-12-30T09:40:49Z slot 30/32 pair 8 run_sharadar_short base ok 7.4828319549560547
+2026-12-30T09:41:33Z slot 31/32 pair 8 read_point_unscheduled candidate ok 1.6015028953552246
+2026-12-30T09:42:15Z slot 32/32 pair 8 read_point_unscheduled base ok 1.3915181159973145
+attempt E:/ledgr-tmp/ws3-ws9-cut43-gate/prelim/attempt-1: complete 
+check: Rscript dev/bench/timing/check.R --protocol=<home>/ledgr-wt/cut43-baseline-harness/dev/bench/timing/protocols/cut43-diagnostic-records-1 --record=E:/ledgr-tmp/ws3-ws9-cut43-gate/prelim/attempt-1

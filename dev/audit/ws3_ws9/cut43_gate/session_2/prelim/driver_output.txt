@@ -1,0 +1,11 @@
+STAGE_START prelim 2026-12-30T10:25:18.6033781+01:00 plan_before=381b4222-f694-41f0-9685-ff5bb260df2e base=a4813f3826ec36591aa4c90080b26240b98c0907 candidate=1c07054f87229dcc99bc8fdce5f94f2b55b6da3a
+RUNNER_EXIT 0
+PLAN_RESTORED 381b4222-f694-41f0-9685-ff5bb260df2e 2026-12-30T10:42:23.8829395+01:00
+ACTIVE_PLAN_NOW Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)
+Cells (ratio = median candidate / median base; PASS when ratio <= bound):
+                   cell clock bound n_candidate n_base median_candidate median_base     ratio verdict
+     run_sharadar_short   run  1000           8      8         7.483417    7.488756 0.9992871    PASS
+ read_point_unscheduled first  1000           8      8         1.610372    1.411256 1.1410914    PASS
+
+CHECK PASS (cell subset; not measured: run_sharadar_long, run_dense, sweep_sharadar_short, sweep_dense, run_sharadar_long_unscheduled, read_full_unscheduled, read_history_unscheduled, read_full_scheduled)
+SHARED_CHECKER_EXIT 0

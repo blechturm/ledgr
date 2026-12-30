@@ -1,0 +1,78 @@
+STAGE_START window 2026-12-30T10:42:49.0511092+01:00 plan_before=381b4222-f694-41f0-9685-ff5bb260df2e base=a4813f3826ec36591aa4c90080b26240b98c0907 candidate=1c07054f87229dcc99bc8fdce5f94f2b55b6da3a
+RUNNER_EXIT 0
+PLAN_RESTORED 381b4222-f694-41f0-9685-ff5bb260df2e 2026-12-30T11:53:54.6686341+01:00
+ACTIVE_PLAN_NOW Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)
+Cells (ratio = median candidate / median base; PASS when ratio <= bound):
+                          cell clock bound n_candidate n_base median_candidate median_base     ratio verdict
+             run_sharadar_long   run  1000           8      8       11.0078175  10.9382465 1.0063603    PASS
+            run_sharadar_short   run  1000           8      8        7.4620529   7.4864370 0.9967429    PASS
+                     run_dense   run  1000           8      8        1.4780685   1.4874775 0.9936745    PASS
+          sweep_sharadar_short sweep  1000           8      8        8.0438056   7.9370300 1.0134528    PASS
+                   sweep_dense sweep  1000           8      8        2.1949099   2.2022605 0.9966623    PASS
+ run_sharadar_long_unscheduled   run  1000           8      8       23.9587796  23.7690500 1.0079822    PASS
+         read_full_unscheduled first  1000           8      8        2.9943606   2.9589086 1.0119814    PASS
+      read_history_unscheduled first  1000           8      8        3.7037551   3.2766529 1.1303471    PASS
+        read_point_unscheduled first  1000           8      8        1.6123819   1.4023036 1.1498095    PASS
+           read_full_scheduled first  1000           8      8        0.7684616   0.7549251 1.0179309    PASS
+
+CHECK PASS
+SHARED_CHECKER_EXIT 0
+                             gate                          cell
+         validation before commit run_sharadar_long_unscheduled
+       validation on a first read         read_full_unscheduled
+ validation peak, unscheduled run         read_full_unscheduled
+   validation peak, scheduled run           read_full_scheduled
+                 later full table         read_full_unscheduled
+                    later history      read_history_unscheduled
+                 first full table         read_full_unscheduled
+                    first history      read_history_unscheduled
+                   later decision        read_point_unscheduled
+                   first decision        read_point_unscheduled
+                 measure         base    candidate     kind        value
+            validation_s    0.3462514    0.3928415 absolute    0.3928415
+            validation_s    0.3978120    0.4053839 absolute    0.4053839
+ validation_peak_out_mib 1184.7050781 1188.8515625 absolute 1188.8515625
+ validation_peak_out_mib 1186.0488281 1186.9609375 absolute 1186.9609375
+                 later_s    2.2179096    2.2296935    ratio    1.0053131
+                 later_s    2.3082025    2.7091626    ratio    1.1737110
+                   first    2.9589086    2.9943606    ratio    1.0119814
+                   first    3.2766529    3.7037551    ratio    1.1303471
+                 later_s    0.6845670    0.8815970 absolute    0.8815970
+                   first    1.4023036    1.6123819 absolute    1.6123819
+   limit  aa_ratio result
+    0.75        NA   PASS
+    0.75        NA   PASS
+ 1536.00        NA   PASS
+ 1536.00        NA   PASS
+    1.60 0.9957772   PASS
+    1.05 0.9996006   MISS
+    1.05 0.9939398   PASS
+    1.05 0.9884362   MISS
+    1.00        NA   PASS
+    2.00        NA   PASS
+
+Recorded, not gated:
+                          cell    base_s candidate_s  change_ms  noise_ms
+             run_sharadar_long 10.938246   11.007818 140.391946  18.05556
+            run_sharadar_short  7.486437    7.462053  -9.039998  62.20388
+                     run_dense  1.487478    1.478068 -11.204004  21.96681
+          sweep_sharadar_short  7.937030    8.043806 113.958120  40.70151
+                   sweep_dense  2.202260    2.194910   2.429962  21.23702
+ run_sharadar_long_unscheduled 23.769050   23.958780 155.213356 122.72644
+ slower_beyond_noise base_peak_mib candidate_peak_mib candidate_validation_s
+                TRUE     1207.2988          1267.6934             0.25846910
+               FALSE     1301.5449          1304.0020             0.23304999
+               FALSE      337.3320           335.7676             0.09149814
+                TRUE     1298.1172          1238.8047                     NA
+               FALSE      298.7402           298.7461                     NA
+                TRUE     1531.3730          1497.8828             0.39284146
+ candidate_validation_rise_mib
+                      83.12695
+                       0.00000
+                      21.07227
+                            NA
+                            NA
+                     220.55859
+host: this window CLEAR, A/A window CLEAR
+CUT43_GATE_MISS
+CUT43_GATES_EXIT 1
