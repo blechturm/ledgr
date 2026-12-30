@@ -936,6 +936,82 @@ under the applicable process. The current v0.3.0 process is unchanged. The
 broader question of sustainable agent-assisted development stays a
 non-binding [Horizon note](horizon.md#h146).
 
+<a id="safeguard-proportionality"></a>
+**Proportionality of safeguards (maintainer, 2026-12-30).** Part of the
+development-process review above. Through v0.3.0, technically valid but
+practically irrelevant findings repeatedly led to disproportionate
+defensive implementation, added complexity, performance overhead and
+repeated correction rounds. Independent review found many genuine defects
+and stays; the process must also protect maintainability, simplicity and
+proportion. The review develops a proposed amendment to the review and
+implementation guidance on this principle:
+
+> The complexity of a safeguard should be proportionate to the credibility,
+> likelihood and consequences of the failure it prevents, accounting for the
+> safeguards already present and the costs introduced by the remedy itself.
+
+Correctness, maintainability, performance and simplicity are all engineering
+objectives. A theoretically possible failure does not by itself justify
+preventive implementation.
+
+- **Classes of finding.** Consider distinguishing: silent economic
+  corruption, incorrect research results, look-ahead bias and violations of
+  substantive product guarantees; plausible mistakes in ordinary supported
+  use; credible operational failures such as interruption, incomplete
+  persistence and resource exhaustion; unsupported use, deliberate misuse
+  and manipulation of internal details; speculative or contrived
+  combinations of failures. The class informs the disposition. Economic
+  correctness, research integrity, persistence integrity and contracted
+  guarantees keep strict treatment, and constructed cases stay valuable
+  where they expose credible defects in them. Unsupported use and
+  speculative scenarios are generally candidates for a documented limit, an
+  explicit API boundary or accepted residual risk, unless the consequences
+  justify more.
+- **What a blocking finding establishes.** Consider requiring, where
+  applicable: a credible route to the failure; its practical consequences
+  and likely exposure; why existing safeguards are insufficient; the
+  relation to the supported contract or accepted requirement; and the
+  proportionality of the proposed remedy.
+- **What reviewers also look for.** Unnecessary defensive programming;
+  duplicate or redundant validation; repeated verification of invariants
+  already established at an appropriate boundary; excessive exception
+  handling and fallback paths; protection against explicitly unsupported
+  use; safeguards that add more operational risk than they remove;
+  opportunities to simplify or remove code while preserving substantive
+  guarantees. A reasoned recommendation to change nothing, remove code or
+  accept a residual limit is a valued review outcome. Implementing agents
+  are encouraged to challenge a disproportionate finding with evidence
+  instead of implementing every suggested safeguard.
+- **Assurance by component.** Assess whether the process distinguishes
+  enough between the economic fold and research semantics; persistence,
+  identity and evidence integrity; public API behaviour and usability;
+  internal implementation details; development utilities and temporary
+  operational tooling; release and measurement machinery. A temporary
+  qualification launcher should not attract the defensive engineering of the
+  economic fold.
+- **Targeted assessment after v0.3.0 publication.** One bounded,
+  assessment-only review of unnecessary defensive programming accumulated
+  during v0.3.0, as an input to v0.3.1 planning. It is not commissioned
+  before publication. Priorities: redundant validation across execution,
+  persistence and inspection boundaries; defensive checks on frequently
+  executed paths; protection against unsupported manipulation of internal
+  objects; overlapping integrity checks and repeated reconstruction;
+  disproportionate operational and release tooling; complexity introduced
+  through successive review and correction rounds. For each material
+  opportunity: the existing protection, the credible failure it addresses,
+  the consequences of simplifying, the approximate maintenance or
+  performance benefit, and the evidence that would show simplification is
+  safe. The product is a prioritised shortlist, not a catalogue of stylistic
+  points. It reuses existing review and performance evidence, adds no
+  machinery and stays small.
+
+The assessment authorizes no implementation; any change needs separate
+consideration under the normal governance process. No closed cut is reopened
+and no accepted v0.3.0 decision is reassessed. The v0.3.0 scope freeze,
+governance, review obligations and qualification requirements are unchanged.
+Verbatim instruction: `dev/release/v0.3.0/maintainer_decisions_2026-12-30.md`
+on `plan/release-v0.3.0`, "Twenty-fifth message".
+
 <a id="decision-preview"></a>
 ##### Preview one portfolio decision
 
