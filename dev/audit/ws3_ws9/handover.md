@@ -5,6 +5,55 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
+## State at 15:45, 2026-12-30: paused, host with the maintainer
+
+The maintainer took the host for audio work for a few hours. Nothing of
+WS3/WS9 runs. Start nothing until he says the host is free. Where this
+section and the tables further down differ, this section is newer.
+
+Decisions received this afternoon directly by WS3/WS9 (verbatim record on
+the plan branch pending with the release coordinator): one bounded third
+correction round per draft, fixing what ordinary execution can produce and
+stating hand-edit cases as limits; verified opening keeps Cut 57's traced
+clock, large cell report-only; a 15-minute exclusive slot for the memory
+observer's synthetic controls (coordinator schedules); two further Cut 56
+provenance values accepted as pinned; parity: 499 columns and two union
+sweeps commissioned; record reuse under D5 resolved per record before
+measurement; a bounded representativeness assessment of the
+verified-opening cost with a Horizon record.
+
+Closed: short books (`prep/ws3-short-books` `2689655d2`), dispatcher
+(`prep/ws9-v2-common` `5ab286e6b`), grids with a stated limit
+(`prep/ws3-grids` `dbb6430aa`), budget paper sound (`aba3c4846`).
+
+Resume when the host is free (sessions stopped mid-work, uncommitted
+changes in their worktrees; resume with `codex exec resume --all <id>`):
+
+| Work | Session | Worktree | Check file to work from |
+| --- | --- | --- | --- |
+| Outside-input drivers, first correction round (console leaks first) | `01a2c71f-c642-7b70-8941-802ff297651a` | `prep-extin` | `brief33_check_codex.md` |
+| Representativeness, second round | `01a2c750-1d93-7823-af57-08ffe4d63967` | `ws3-ws9-campaign` | `representativeness_confirm_codex.md` |
+| Two visible parity differences (10.5 against 21; 0 against -5) | fresh session, prompt in the session log of 15:36 | `ws3-ws9-campaign` | writes `parity/two_visible_differences.md` |
+| Declarations, second round | `01a2c74c-cd4b-7f93-aaa0-e825ee274d9a` | `ws3-ws9` | `declarations_confirm_codex.md` |
+
+Waiting for the maintainer, start none: a fourth round for reads (a
+warning while reading a result is a refusal); a third for the Cut 56 port
+(archive member list against the commit's tree); a fourth for verified
+opening (receipt as a statement about files, checked by stat); explicit
+acceptance of the limit that the loaded native binary is not hashed.
+
+Parity as committed (`c13754300`): 355 of 499 columns attributed, 124
+observed and not attributed, 20 unavailable; both original union sweeps
+refused at admission on the integrated tree (Cut 52 LDG-3377). The
+coordinator's check 9 was interrupted and restarts with the host.
+
+Not yet done and mine: the operator's private preparation script; the
+driver for the observer's control slot; adding the declaration capture and
+the checker exit statuses to the calibration driver; the calibration
+itself (needs M1's hand-back, the host and the coordinator's message).
+No real input goes through the outside-input drivers until their
+confirmation passes.
+
 ## Role and limits
 
 Technical owner of WS3 (integrated performance and parity), WS9 (memory and
