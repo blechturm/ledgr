@@ -159,7 +159,7 @@ publication forecast.
 
 ---
 
-# Second message: LDG-3458 disposition and gate authorization (2026-12-30, about 10:05)
+# Second message: LDG-3458 disposition and gate authorization (2026-12-30, about 09:58)
 
 The maintainer's answer to `ldg3458_correction_findings.md` (plan
 `faf90ade5`) and to the question "Do you accept the history-read cost with
