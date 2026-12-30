@@ -2,7 +2,7 @@
 # or historical protocol is loaded. WS3_HELPERS can name a frozen copy later.
 short_helper_path <- Sys.getenv("WS3_HELPERS", "dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1/workloads.R")
 short_helper_bytes <- readBin(short_helper_path, "raw", n = file.info(short_helper_path)$size)
-short_helper_pin <- "1dd65cb67385cb5ab498eee5fbf080b2fbe21de1fde7c438e91f3834169a2362"
+short_helper_pin <- "373ec20e510cdf14a7c51287c39b59f6f3ec0241457cad416008892a593a9010"
 if (!identical(digest::digest(short_helper_bytes, algo = "sha256", serialize = FALSE), short_helper_pin))
   stop("short books: helper bytes differ from frozen digest")
 short_helper_con <- rawConnection(short_helper_bytes)

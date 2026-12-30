@@ -66,3 +66,9 @@ Final line counts: workload 236 (76 over 160; retained byte/run/store/mode/group
 Interruption and exclusive phase/transaction/checkpoint experiments remain proposed for deferral; no new observation type prepared. Finding 3 is cleared; formal registration, scheduling and night approval remain separate. No commit.
 Renewed byte pin: `1dd65cb67385cb5ab498eee5fbf080b2fbe21de1fde7c438e91f3834169a2362`; frozen old pin refuses the merged helper (`old-pin-refusal.txt`). Original 69 planted cases, 23 mirrored baseline clock cases, six series defects and the first-check refusals rerun; copies/logs retained in `check3/`.
 Sizing only: two-book baseline/integrated 3.381/4.465 s; 100-book 74.465/112.391 s; reset 51 baseline 39.417 s; counts/profile 2 integrated 9.809/4.588 s; flat 2 baseline/integrated 3.413/4.631 s. `work-strings.csv`, `expected.csv`, `finding3-refusals.csv` and replay scripts retain evidence; no timing verdict.
+
+### Type-check helper pin renewal
+On merge `9e4aad784` (helper change `87721f63b`), renewed the exact-byte pin to `373ec20e510cdf14a7c51287c39b59f6f3ec0241457cad416008892a593a9010`; the previous pin refused before renewal.
+Ran one untimed two-book counts rehearsal per arm, serially: both complete work strings and each book's work are unchanged from `check3/` and equal across arms; companion checker passes both observations with NA-only clocks.
+All 92 retained planted cases, 28 invalid-type cases, six economic-series cases and six first-check cases refuse again. Raw grouped-count and manifest checks were replayed; no performance verdict.
+Evidence: `E:/ledgr-tmp/night-prep/26/check4/` (scripts, work strings, manifests, refusals). Only this report and the pin changed; shared helper untouched, path restrictions observed, no commit. Final lines: workload 236, companion 146, protocol 65, matrix 2, thresholds 2, report 74.
