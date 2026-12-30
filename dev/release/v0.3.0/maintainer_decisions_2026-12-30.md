@@ -2334,3 +2334,95 @@ Proceed with the observer controls and calibration in separately announced exclu
 The host remains available tonight and overnight as previously communicated.
 
 Please keep both corrections narrowly scoped and proceed without further administrative expansion.
+
+---
+
+# Twentieth message to the release lead: calibration adequacy, reads fifth round, verified-opening receipt, Cut 56 build identity, private-input route, host discipline (2026-12-30, about 21:00)
+
+Verbatim.
+
+---
+
+I have reviewed the five outstanding questions and the revised calibration declarations.
+
+1. Calibration adequacy — all four points accepted
+
+I accept the following evidence arrangements specifically for the fixed-baseline A/A calibration on `1c07054f8`:
+
+* Checker wiring. Retain all three post-run checks and their failure propagation.
+* Dependency evidence. Accept the pre-window dependency versions and resolved library locations, with the disclosed limitation that actual loading inside every timed process is not independently observed.
+* Archive evidence. Accept the pre-window archive-against-tree verification, recorded Git and attribute identities and associated checks, with the disclosed limitation that the frozen runner's own archive contents are not independently observed.
+* Capture placement. Accept declaration capture inside the exclusive period before installation and outside the measured slots.
+
+Dependencies, libraries, Git configuration, relevant attributes and other controlled inputs must remain unchanged throughout the window.
+
+Retain the previously accepted native-binary limitation, all remaining D5 requirements and the existing measurement safeguards.
+
+These dispositions establish adequacy for this particular fixed-baseline noise measurement. They do not establish independently verified binary identity or general applicability to other comparisons.
+
+Proceed with the previously authorized 90-minute calibration booking once the outstanding driver correction and independent confirmation are satisfactory, under the established numbered exclusive-period procedure.
+
+2. Reads driver — bounded fifth correction authorized
+
+I authorize the proposed result-file integrity correction.
+
+Record a SHA-256 digest of each result at publication and verify it during subsequent inventory and validation. Missing or mismatched digests must refuse the affected record.
+
+Retain the existing warning, truncation, completeness and atomic-publication checks.
+
+Obtain focused independent confirmation using clean controls and damaged-file witnesses, including appended bytes.
+
+Keep the implementation minimal. No additional generalized integrity framework is authorized.
+
+3. Verified-opening receipt — accept with procedural clarification
+
+I accept the current file-based receipt design, including its binding to the verified stores, registry, protocol, output folder and label.
+
+Require a fresh preflight before every authorized calibration or comparison attempt, including any subsequently authorized repeat.
+
+Record the receipt used for each attempt and preserve the existing attempt-specific sidecar checks.
+
+Implement this as an explicit operating and protocol requirement. No further attempt-number enforcement mechanism or driver correction is requested.
+
+Retain the disclosed limitations of file-size and modification-time checks. The actual content verification remains the responsibility of preflight and the contracted snapshot verification.
+
+No automatic retry is authorized.
+
+4. Cut 56 build identity — close without a fourth round
+
+I accept the current provisioning approach supplemented by the archive-against-commit verification already developed for the calibration, applied to each relevant build before measurement.
+
+Record precisely what has been verified and the remaining limitation concerning the frozen runner's separate installation.
+
+Preserve the accepted provenance pins, economic comparisons, work identity, historical evidence and performance bounds.
+
+No fourth correction round is authorized or required for this question.
+
+5. Private-input route — bounded third correction authorized
+
+I authorize both proposed corrections:
+
+* Compare the declared instrument universe against the universe actually recorded by the executed workload, using an independent source of truth.
+* Keep the potentially path-bearing log inside the designated private output location.
+
+Require a detecting witness for a mismatched actual universe, including a same-size substitution, alongside the existing privacy and valid-input controls.
+
+No real private input may pass through this route until independent confirmation is satisfactory.
+
+All existing licensing, privacy, repository and provider-access restrictions remain in force.
+
+6. Host discipline
+
+Retain the Python and multimedia activity in the Cut 65 record without attributing its cause.
+
+For future exclusive measurements I will ensure that no unrelated interactive multimedia processing, encoding, rendering or other computational work takes place on the host.
+
+Use the existing host controls and operational coordination. I am not requesting an expanded process-monitoring framework.
+
+7. General direction
+
+These decisions are intended to conclude the named questions. Do not expand defensive engineering beyond the accepted requirements without identifying a credible failure mode that could compromise substantive qualification.
+
+All existing governance arrangements, independent review requirements, agent responsibilities, performance gates, qualification obligations and the product scope freeze remain unchanged.
+
+Please record and proceed.
