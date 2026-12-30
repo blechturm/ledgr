@@ -18,7 +18,7 @@ if (a[1] == "worker") {
   input <- read.csv(file.path(out, "fixtures", "inputs.csv"), stringsAsFactors = FALSE)
   input <- input[input$fixture == fixture, ]; stopifnot(nrow(input) == 1L)
   path <- paste0(result, ".duckdb"); stopifnot(!file.exists(path), file.copy(input$path, path))
-  phase <- ""; sql <- list(); clocks <- list(); roots <- character(); closed <- 0
+  phase <- ""; sql <- list(); clocks <- list(); roots <- character(); closed <- 0; process <- data.frame(process = Sys.getpid(), process_created = as.numeric(ps::ps_create_time()))
   now <- function() if (order == "trace") 0 else as.numeric(Sys.time())
   close_snapshot <- function(s) {
     force(s); t <- now(); ledgr_snapshot_close(s); closed <<- closed + measure_elapsed(t, now(), order != "trace")
@@ -48,12 +48,12 @@ if (a[1] == "worker") {
     if (phase == "forced") for (i in seq_len(20L)) close_snapshot(open_snapshot())
     seconds <- measure_elapsed(t, now(), order != "trace")
     if (phase == "warm") { t <- now(); close(bt); closed <- closed + measure_elapsed(t, now(), order != "trace"); close_snapshot(s) }
-    clocks[[phase]] <- data.frame(fixture, process = Sys.getpid(), order, repetition, clock = phase,
+    clocks[[phase]] <- data.frame(fixture, process, order, repetition, clock = phase,
       seconds, per_reopen = if (phase == "forced") seconds / 20 else NA_real_,
       close_seconds = if (phase == "first") NA_real_ else closed - before_close, build_commit = commit, duckdb_version = duckdb)
   }
   if (order == "trace") untrace("dbGetQuery", where = asNamespace("DBI"))
-  saveRDS(list(fixture = fixture, order = order, repetition = repetition, roots = roots, book = book,
+  saveRDS(list(fixture = fixture, process = process, order = order, repetition = repetition, roots = roots, book = book,
     rows = if (order != "trace") do.call(rbind, clocks) else NULL, sql = sql, worker_wall = measure_elapsed(started, now(), order != "trace")), result)
   quit()
 }
@@ -76,8 +76,8 @@ if (a[1] == "parent") {
 }
 files <- measure_complete(jobs[c("cell", "repetition", "file")], results)
 observations <- lapply(files, readRDS)
-for (z in observations) if (z$order != "trace") stopifnot(identical(z$rows$clock,
-  if (z$order == "control") c("forced", "first", "warm") else c("first", "warm", "forced")))
+for (z in observations) { stopifnot(identical(dim(z$process), c(1L, 2L)), identical(names(z$process), c("process", "process_created"))); if (z$order != "trace") stopifnot(all(z$rows$process == z$process$process), all(z$rows$process_created == z$process$process_created), identical(z$rows$clock,
+  if (z$order == "control") c("forced", "first", "warm") else c("first", "warm", "forced"))) }
 inputs <- read.csv(file.path(out, "fixtures", "inputs.csv"), stringsAsFactors = FALSE)
 for (j in seq_len(nrow(jobs))) stopifnot(observations[[j]]$order == jobs$order[j],
   observations[[j]]$repetition == jobs$repetition[j], observations[[j]]$fixture == jobs$fixture[j])
@@ -94,9 +94,9 @@ for (fixture in unique(jobs$fixture)) {
   stopifnot(sum(hashed & phases == "forced") == 20L, sum(hashed & phases == "first") == 1L,
     sum(hashed & phases == "warm") == 0L)
 }
-rows <- do.call(rbind, lapply(observations, "[[", "rows"))
+rows <- do.call(rbind, lapply(observations, "[[", "rows")); processes <- do.call(rbind, lapply(observations, "[[", "process"))
 stopifnot(nrow(rows) == 54L, all(rows$build_commit == commit), all(rows$duckdb_version == duckdb),
-  with(rows, all(ifelse(clock == "first", is.na(close_seconds), is.finite(close_seconds) & close_seconds > 0))), length(unique(rows$process)) == 18L)
+  with(rows, all(ifelse(clock == "first", is.na(close_seconds), is.finite(close_seconds) & close_seconds > 0))), all(is.finite(as.matrix(processes))), nrow(unique(processes)) == 20L)
 summary <- measure_summary(rows, c("fixture", "order", "clock"))
 if (a[1] == "parent") {
   write.csv(rows, file.path(out, "clocks.csv"), row.names = FALSE)

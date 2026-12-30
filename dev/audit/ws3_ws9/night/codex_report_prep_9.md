@@ -1,7 +1,7 @@
 # Preparation 9 closing report
 
 Completed on `prep/ws9-v2-common`; no commit, library installation or host-setting change.
-Delivered `measure/common.R` (86 lines) and `measure/verified-open-v2.R` (110 lines).
+Delivered `measure/common.R` (94 lines) and `measure/verified-open-v2.R` (110 lines).
 Both have usage lines; run from the checkout root with library, full commit,
 DuckDB version and E: scratch arguments. Dispatch reuses `tools/guarded_run.R`.
 One workload runs at a time; idle R dispatch/guard supervisors coexist with it.
@@ -25,31 +25,31 @@ Clock boundaries (all reachable through exported functions):
 - Close: `close(bt)` and `ledgr_snapshot_close()` measured separately. Warm excludes
   close; forced batch includes it. First retains its handle until warm finishes.
 
-New output: `E:/ledgr-tmp/night-prep/v2/first-check/rehearsal/`; 54 CSV clock rows.
-Total parent wall approximately 156.815 s (log timestamps): builder 3.355 s,
-14 main workers 107.558 s, four controls 30.182 s, two untimed trace workers 15.108 s;
-remaining startup/check overhead approximately 0.611 s. All 20 worker exits were zero.
+New output: `E:/ledgr-tmp/night-prep/v2/pid-reuse/rehearsal/`; 54 CSV clock rows.
+Total parent wall approximately 160.776 s (log timestamps): builder 3.454 s,
+14 main workers 110.514 s, four controls 30.019 s, two untimed trace workers 16.142 s;
+remaining startup/check overhead approximately 0.646 s. All 20 worker exits were zero.
 Per-process supervised wall seconds, in repetition order:
 
-- Bars main: 7.474, 7.593, 7.491, 7.535, 8.573, 7.514, 7.511.
-- Facts main: 7.571, 7.500, 7.521, 8.581, 7.589, 7.531, 7.575.
-- Bars controls: 7.484, 7.614; facts controls: 7.562, 7.521; traces: 7.504, 7.604.
+- Bars main: 7.509, 8.536, 7.520, 7.449, 8.525, 7.547, 7.498.
+- Facts main: 7.550, 7.531, 7.517, 8.596, 8.592, 8.592, 7.553.
+- Bars controls: 7.481, 7.501; facts controls: 7.504, 7.532; traces: 7.569, 8.573.
 
 Seconds below are median [minimum, maximum]; controls are outside the fourteen.
 
 | Fixture / clock | Main: first, warm, forced (n=7) | Control: forced, first, warm (n=2) |
 | --- | --- | --- |
-| Bars / first | 0.292516 [0.254995, 0.314984] | 0.213038 [0.202482, 0.223593] |
-| Bars / warm | 1.398088 [1.292973, 1.528752] | 1.416201 [1.343477, 1.488924] |
-| Bars / forced batch | 4.337955 [4.045881, 4.580083] | 4.292994 [4.141031, 4.444956] |
-| Facts / first | 0.313127 [0.275077, 0.346062] | 0.214855 [0.184083, 0.245626] |
-| Facts / warm | 1.490560 [1.337905, 1.622433] | 1.453605 [1.406838, 1.500371] |
-| Facts / forced batch | 4.516542 [4.304772, 4.827396] | 4.565610 [4.474429, 4.656791] |
+| Bars / first | 0.318615 [0.290421, 0.348266] | 0.195477 [0.188558, 0.202395] |
+| Bars / warm | 1.441165 [1.342817, 1.556537] | 1.394096 [1.346252, 1.441941] |
+| Bars / forced batch | 4.468343 [3.853851, 4.774827] | 4.226539 [3.989019, 4.464059] |
+| Facts / first | 0.310272 [0.264718, 0.323724] | 0.229340 [0.221914, 0.236767] |
+| Facts / warm | 1.539185 [1.460925, 1.642737] | 1.541089 [1.504324, 1.577854] |
+| Facts / forced batch | 4.524779 [4.423268, 4.729480] | 4.586924 [4.542539, 4.631309] |
 
 Controls show lower first-slot times after forced work; other differences are descriptive.
 Clocks share a process and may carry order effects; no ratio is judged.
-Main warm-close medians: bars 0.058400 s, facts 0.054461 s; forced-close totals:
-bars 0.001037 s, facts 0.001032 s. First-close columns are zero by retention.
+Main warm-close medians: bars 0.058488 s, facts 0.060939 s; forced-close totals:
+bars 0.001055 s, facts 0.001014 s. First-close columns are NA by retention.
 Separate untimed workers trace only DBI's `dbGetQuery`, recording SQL and phase.
 Snapshot-bar BLOCK hash SQL occurs once in first, 20 times in forced, zero in warm,
 for each fixture. No ledgr namespace was instrumented. Check mode exited zero:
@@ -78,3 +78,6 @@ One whole post-fix rehearsal completed; check and both original refusals passed.
 Clock rollback follow-up on `abe31b46f`: reproduced -0.005 s; rollback and equal-end probes now refuse `measure_invalid_observation`, reason `clock_end_not_later` (`E:/ledgr-tmp/night-prep/v2/rollback/{before,after}.log`).
 Every measured interval requires end > start; unmeasured first-close and trace durations are NA; common/V2 remain within bounds at 94/110 lines.
 Valid dispatcher/V2 worker passed (`rollback/valid-single.log`); all 20 full-run clock checks passed, but the unchanged PID-uniqueness check refused reused PID 75292, leaving the full check blocked.
+PID reuse follow-up on `a1a7b2f85`: reproduced the false refusal with synthetic equal PIDs and distinct creation times (`E:/ledgr-tmp/night-prep/v2/pid-reuse/before.log`).
+Workers now record PID plus `ps::ps_create_time()` in each result and clock row; all 20 process instances are checked. Distinct births pass; equal PID/equal birth refuses (`after2.log`, `post.log`); V2 remains 110 lines.
+The full rerun and separate check passed (`pid-reuse/{parent.stdout,check}.log`), resolving the earlier PID-blocked status; changed timing values and accompanying totals above were replaced with this rehearsal's output.
