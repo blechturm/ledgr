@@ -1,6 +1,6 @@
 # WS3/WS9 continuity handover
 
-State of 2026-12-30, 14:30. Contingency only: the maintainer has authorized
+State of 2026-12-30, 14:22 (machine clock; read `date` before stamping). Contingency only: the maintainer has authorized
 no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
@@ -54,11 +54,12 @@ method, scope, gates, every exclusive window and every overnight run.
 | `prep/ws9-v2-common` (dispatcher, V2) | `0499e6f46` | confirmed with notes; two residual gaps; third round waits for the maintainer |
 | `prep/ws9-schur` | `a4fddb4d6` | confirmed with notes |
 | `prep/ws3-cut56-digest` | `0e9ade4ca` | decision approved (labels only); port running, brief `night/codex_task_prep_32.md` |
-| `prep/ws3-short-books` | `9e4aad784` | findings applied; helper pin being renewed; then confirmation |
-| `prep/ws3-grids` | `11db3d0d3` | second correction round done; ready for confirmation; a failure goes to the maintainer |
+| `prep/ws3-short-books` | `e063fcce6` | in confirmation |
+| `prep/ws3-grids` | `11db3d0d3` | second correction round in confirmation; a failure goes to the maintainer |
 | `prep/ws3-reads-wf` | `3fd98065b` | second confirmation failed; third round waits for the maintainer |
-| `prep/ws9-verified-open` | `3a4b741d5` | first-check finding 1 in work; clock question with the maintainer |
-| `audit/ws3-ws9-campaign` | `87721f63b` | shared check with type guard |
+| `prep/ws9-verified-open` | `55d0c3c90` | first-check finding 1 applied; in confirmation; clock question with the maintainer |
+| `prep/ws3-external-input` (worktree `prep-extin`) | merge `ee63f6d06` | task 33 running: the public drivers accept one operator-held input file, so the private steps need no private code in Codex |
+| `audit/ws3-ws9-campaign` | `963097674` | shared check with type guard; survey `night/private_input_interface.md` |
 
 None of these is merged into the audit branch yet. Merge only confirmed
 branches, campaign branch first.
@@ -80,6 +81,7 @@ end search the log for the two forbidden paths, then commit and push.
 | Grids | `01a2c6c6-26db-7bb3-bc83-2785c85ff878` | `prep-grids` |
 | Shared check | `01a2c6aa-3844-7531-b29b-51d64c5bccf9` | `ws3-ws9-campaign` |
 | Cut 56 port (task 32) | `01a2c718-2e88-7ae0-987e-90d1f269a1e6` | `prep-cut56` |
+| Outside input for the drivers (task 33) | see the head of its log | `prep-extin` |
 
 Every draft so far had holes its own planted-defect tests missed: each one
 gets an independent check commissioned by the coordinator before it counts.
@@ -87,11 +89,13 @@ gets an independent check commissioned by the coordinator before it counts.
 ## Open findings
 
 - Parity (`parity/maintainer_table.md`, `direct_comparisons.md`,
-  `integrated_comparison.md`): 139 downstream walk-forward values without
-  an owner, 54 seed fields, remaining K83 values, K3/K4 reader, candidate
-  labels are under investigation (task 31). 523 whole-column attributions,
-  missing endpoints and worker evidence, 45 empty unions are to be priced,
-  not investigated. The comparison on the release candidate stays owed.
+  `integrated_comparison.md`): task 31 is done
+  (`parity/targeted_investigations.md` with my reviewer's note): the 139
+  downstream walk-forward values, the 54 seed fields, the remaining K83
+  values, the K3/K4 reader rule and the candidate labels are attributed;
+  an independent check is owed. The four larger groups are priced, not
+  investigated (`parity/remaining_pricing.md`); starting any of them needs
+  the maintainer. The comparison on the release candidate stays owed.
 - Gate: session 2 missed two history-read gates (1.1737, 1.1303 against
   1.05), accepted once for `1c07054f8` inside 1.24 and 1.16; from Cut 64 on
   the 1.05 limits apply unchanged.

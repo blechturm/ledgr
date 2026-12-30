@@ -630,7 +630,7 @@ These are proposed replacement texts, not accepted changes. Select the dispatch 
 >   numerical threshold or dispatcher change is authorized.
 
 **Replace that dispatch clarification and Q4/Q16's isolated-measurement/confirmation settings with:**
-> For v0.3.0, retain end-to-end worker scaling, representative profiles, parent and concurrent-worker memory, worker/RNG parity and practical guidance. First use existing telemetry to separate start-up, staging and dispatch where it credibly can. If dedicated instrumentation would be needed, defer exact isolated dispatch, daemon-ready timestamps, per-worker replication acknowledgements, detailed first/later-job chronology and internal submission/collection timestamps. Also defer the separately booked initial start-up and staging phase observations and their independent confirmation where those observations cannot be obtained without that instrumentation. Record each unavailable component as unresolved. End-to-end public workflow totals do not substitute for separate start-up, staging or dispatch evidence. No immateriality finding, batching saving, default change or automatic negative M5 decision follows. If retained evidence independently establishes material dispatch cost, return it for disposition and obtain independent confirmation at both worker settings if needed; its cost must be booked. Preserve the existing job-size eligibility rule, including width 64 only where enough jobs remain. Detailed job-size research with unestablished materiality moves to the existing parked sweep-architecture RFC.
+> For v0.3.0 retain end-to-end scaling, profiles, native memory evidence and guidance. The maintainer alone judges dispatch materiality. Where isolated evidence cannot be obtained economically it remains unresolved, never immaterial by default. If retained evidence establishes a material dispatch cost and the maintainer judges it material, M5 is mandatory, not a separately optional authorization. Compare one-candidate jobs with widths 4 and 16; include 64 only where enough jobs remain to use the workers. Hold grid, workers, staging and retention fixed. Within each job evaluate the existing candidate evaluator sequentially, with one live fold per worker, strategy-first order and no forced per-job garbage collection. Preserve exact results/RNG, ordering, warnings/failures, discard-all interruption and worker cleanup checks, wall/throughput/parent-worker peak/utilization/finish-spread measurements, defaults and scope-freeze review requirements. Independent confirmation at both worker settings remains required if initial materiality evidence is insufficient. Only dedicated isolated phase observations/chronology with unavailable economic instrumentation, including the initial separate start-up/staging observations and their otherwise-needed confirmation, are deferred by the exact broader package; the six-minute primary/conditional six-minute reserve savings require accepting that explicit deferral.
 
 **Existing — measurement_decisions.md:266–268**
 
@@ -639,7 +639,7 @@ These are proposed replacement texts, not accepted changes. Select the dispatch 
 > Options: review the initial observations and their attribution before deciding adequacy (+0 launches/minutes beyond the booked night-2 allowance); or independently repeat both settings with the same production route, frozen experiment/job sequence and phase boundaries. One confirmation of each is a priced option of +2 launches/about six exclusive minutes on reserve, extrapolated from `M:92`, subject to rehearsal. It supplies two independent observations per setting, not a five-process baseline or a new numerical materiality test. More repetitions and M5 itself remain unpriced until specified. Owner recommendation: return the adequacy choice under Q4; book confirmation if the initial evidence cannot support the decision. No confirmation is silently included in J's ten launches or its 372-minute recommended night.
 
 **Replace the Q16 initial/confirmation allocation in those sentences with:**
-> The separate two-setting start-up/staging and isolated-dispatch observations are deferred only under the accepted dispatch package above. Remove the six-minute initial allowance only if that explicit broader deferral is accepted. Remove the six-minute reserve confirmation only if it would otherwise be needed and the same deferral is accepted. If separate observations remain required, retain the original six-minute booking provisionally and qualify/price the observations; the current public profiles do not discharge them. Independent confirmation required for an otherwise established material dispatch finding remains owed and is separately priced.
+> The maintainer alone judges dispatch materiality. Where isolated evidence cannot be obtained economically it remains unresolved, never immaterial by default. If retained evidence establishes a material dispatch cost and the maintainer judges it material, M5 is mandatory, not a separately optional authorization. Compare one-candidate jobs with widths 4 and 16; include 64 only where enough jobs remain to use the workers. Hold grid, workers, staging and retention fixed. Within each job evaluate the existing candidate evaluator sequentially, with one live fold per worker, strategy-first order and no forced per-job garbage collection. Preserve exact results/RNG, ordering, warnings/failures, discard-all interruption and worker cleanup checks, wall/throughput/parent-worker peak/utilization/finish-spread measurements, defaults and scope-freeze review requirements. Independent confirmation at both worker settings remains required if initial materiality evidence is insufficient. Only dedicated isolated phase observations/chronology with unavailable economic instrumentation, including the initial separate start-up/staging observations and their otherwise-needed confirmation, are deferred by the exact broader package; the six-minute primary/conditional six-minute reserve savings require accepting that explicit deferral. If separate phase observations remain required instead, keep the six-minute booking provisionally and qualify/price them; public end-to-end totals do not substitute.
 
 **Existing — integration/v0.3.0:macro_plan.md:595**
 
@@ -662,7 +662,7 @@ These are proposed replacement texts, not accepted changes. Select the dispatch 
 >   and avoid forced garbage collection per job.
 
 **Replace those start-up/dispatch and job-size sentences with:**
-> Separate worker start-up, immutable-input staging and dispatch using existing credible evidence where available. If dedicated instrumentation is required, apply the accepted dispatch package, explicitly mark missing components unresolved and defer the separate initial observations and confirmation only under that package. If retained evidence independently establishes material dispatch cost, return it to the maintainer; obtain sufficient independent confirmation at both worker settings before relying on it. Where a job-size comparison is then authorized, compare one candidate per job with 4 and 16, and include 64 only where enough jobs remain to use the workers. Hold grid, workers, staging and retention fixed and preserve candidate-local execution and defaults.
+> Separate worker start-up, immutable-input staging and dispatch using existing credible evidence where available. The maintainer alone judges dispatch materiality. Where isolated evidence cannot be obtained economically it remains unresolved, never immaterial by default. If retained evidence establishes a material dispatch cost and the maintainer judges it material, M5 is mandatory, not a separately optional authorization. Compare one-candidate jobs with widths 4 and 16; include 64 only where enough jobs remain to use the workers. Hold grid, workers, staging and retention fixed. Within each job evaluate the existing candidate evaluator sequentially, with one live fold per worker, strategy-first order and no forced per-job garbage collection. Preserve exact results/RNG, ordering, warnings/failures, discard-all interruption and worker cleanup checks, wall/throughput/parent-worker peak/utilization/finish-spread measurements, defaults and scope-freeze review requirements. Independent confirmation at both worker settings remains required if initial materiality evidence is insufficient. Only dedicated isolated phase observations/chronology with unavailable economic instrumentation, including the initial separate start-up/staging observations and their otherwise-needed confirmation, are deferred by the exact broader package; the six-minute primary/conditional six-minute reserve savings require accepting that explicit deferral.
 
 <a id="workspace-replacement"></a>
 ### Separately selectable workspace option: Q11 and obligation 24
@@ -721,4 +721,299 @@ These are proposed replacement texts, not accepted changes. Select the dispatch 
 ### Requirement classes after splitting the original fourteen rows
 
 The budget and working record split mixed rows without double-counting block costs: transaction/scaling investigation versus conditional feature/version optimization; retained residual-fold investigation versus exhaustive future detail; present transport counters versus future savings; representative feature qualification versus deeper reuse; five numerical H1 gates versus observer/overlap/parity/sampler qualification; opening/growth bounds versus other qualification and investigative follow-ups. Exhaustive commit-removal safety experiments are conditional optimization research. PMwR obligation 10 retains all four non-gating rows; direct-driver obligation 16/Q12 remains pending, not authorized or waived.
+
+
+
+## Retained-row quotation completion (confirmation rows 133–138)
+
+These retained rows defer nothing, but still need governing quotations. All macro-plan and contract quotations below use `origin/integration/v0.3.0`; earlier accepted decisions use `origin/plan/release-v0.3.0`. Line numbers identify those source versions, not this checkout's older copies.
+
+<a id="row-133"></a>
+### Five memory-ratio gates — retained, no loss
+
+**contracts.md:4709–4729**
+
+> - Changes to causal-history preparation, worker transport or fold memory
+>   require the paired H1 resource check on the registered Sharadar workload
+>   and Windows host. For each of a full-history `ledgr_run()` and a
+>   two-candidate `ledgr_sweep()` on two local workers, alternate three fresh
+>   processes per arm against a freshly built pre-change baseline.
+> - **H1 memory revision 3.** For new comparisons the maintainer replaces
+>   only the sampling and peak definitions of [history v12 Section 10](rfc/rfc_point_in_time_historical_projection_v0_2_x_synthesis_v12.md#10-detecting-evidence-and-release-gates)
+>   and Cut 16 decision (9). Use the same monitor and boundaries on both arms.
+>   For each stage take the parent process's Windows lifetime peaks for
+>   working set and private commit through completion of all measured work.
+>   For the sweep use Windows `PeakJobMemoryUsed` for the whole job from
+>   launch through teardown. Never substitute individual peaks or periodic
+>   sums. Disclose sampled summed working set separately when available.
+>   Apply the [H1 measurement rules](manual/benchmark_methodology.qmd#h1-memory-revision-3)
+>   for process coverage, counter reads and record validity.
+> - Each of these five limits passes separately when the candidate median of
+>   three peaks is at most **1.10 times** the corresponding baseline median,
+>   using unrounded bytes. Incomplete evidence blocks certification. Preserve
+>   prior records under their original protocol. A miss requires correction or
+>   an explicit maintainer exception with a user-visible limit and a routed
+>   follow-up.
+
+
+<a id="row-134"></a>
+### Observer, overlap, parity, sampler and guidance — retained, no loss
+
+**macro_plan.md:1070–1076**
+
+> - **WS9b.** On the WS3 workloads measure phase peaks for the parent and
+>   concurrent workers, including private commit and working set. Verify
+>   chunk-bounded result reconstruction, large cold reads, worker parity,
+>   RNG equivalence and the supported worker envelope. Record admissible
+>   counts, workload sizes, limits and practical worker guidance. Apply the
+>   [paired H1 gate and shared-memory trigger](../contracts.md#contract-verification-release-gates)
+>   where required. A four-worker measurement alone does not extend support.
+
+
+**macro_plan.md:4005–4012**
+
+> Unchanged in v0.3.0: the H1 record and its five limits at 1.10; the
+> staged-copy measurement and its referral line at 10% of job commit; parent
+> and concurrent worker memory evidence at 1, 2 and 4 workers on the
+> synthetic and the real grid; worker parity; RNG equivalence; the supported
+> worker envelope and its guidance. Eight-worker feasibility is recorded from
+> the two- and four-worker runs: free memory and margin, process and engine
+> thread counts. An eight-worker measurement runs only on a separate
+> maintainer decision. No dependency, default, backend or support change
+
+
+**contracts.md:4730–4739**
+
+> - The same record shows that sequential, current-dispatch and
+>   staged-dispatch sweeps agree on final equity, trade count, execution seed
+>   and the snapshot, strategy and reproduction-key hashes; reports
+>   `(workers - 1) * staged_invariant_bytes / median_sweep_job_commit`, below
+>   10 percent of which shared-memory transport stays rejected and at or above
+>   which it is routed to a maintainer decision rather than implemented; and
+>   records the read-side peak of the full decision trace through
+>   `ledgr_results(bt, "diagnostics")` and `ledgr_run_explain()`; a material
+>   read cost is routed as performance work and never answered by weakening
+>   the trace.
+
+
+**measurement_decisions.md:280–288**
+
+> ### Sampler sequence to carry into the night sheet
+>
+> The accepted ordering constraint is confirmed by `M:128-134`: the reference range precedes neutrality, and both neutrality and compatibility precede sampling beside timed grids. `N/night2.csv:3-4` still combines a four-launch neutrality/compatibility placeholder and puts all of D after it. These copy-ready instructions replace that interpretation; the sheet itself is outside this document task's two-file edit scope and still needs the approved commands and prices.
+>
+> 1. After C, run D's same five unsampled G1 100-candidate/four-worker observations first, saving that cell's own range. They remain five of D's 45, and their time remains in D's 98 minutes.
+> 2. Run the four strictly alternating sampler-on/off neutrality observations, same workload, input and grid. Require the absolute median difference to be strictly less than that saved five-process range, as accepted; equality does not pass.
+> 3. Under recommended Q3(B), run the separate same-build, sampler-on-in-both-arms 16-slot compatibility record, with `mode=aa`, distinct installed arm libraries, no overlay, shared `check.R --aa`, and the slot-bound sample proof in Q3. Add about 12 minutes and 16 slots to the night sheet before the remaining D cells. Assign this record's qualified sampled phase evidence to the moved D cell; do not reclassify its five unsampled clocks as sampled.
+> 4. Only after both checks pass may the remaining D and E timed cells carry the qualified sampler. Preserve private-commit and working-set phase coverage, process/thread counts, overlap evidence and the eight-worker feasibility outputs. Account for D once: move its five processes, do not add five more.
+> 5. If either check fails, keep sampling disabled beside D/E timing and invoke the separately scheduled M3 memory window: G1/G3 at 100 candidates on one/two/four workers, about 65 minutes on reserve, with parent/concurrent-worker and overlap evidence. Thirty launches is the six-cell, five-observation option under Q14; confirm its fit. Do not waive M3 or treat the compatibility work as the fallback. Preserve invalid attempts and require disposition before another attempt. The night sheet and reserve plan must carry this branch before launch authorization.
+
+
+<a id="row-135"></a>
+### Schur — retained, no loss
+
+**macro_plan.md:1173–1175**
+
+>   original gap persists. Report isolated fold and full run separately for
+>   each comparison. Route any confirmed regression for correction before
+>   release. The Cut 52 exception does not carry forward.
+
+
+**maintainer_decisions_campaign_revision4.md:30–45**
+
+> **Schur confirmation — approved with one clarification.** [Q2]
+>
+> Retain the proposed initial record and conditional full repeat whenever an
+> initial comparison exceeds 1.00.
+>
+> A regression is confirmed when the same comparison and clock show a
+> reproducible slowdown across both valid records that is distinguishable
+> from the demonstrated measurement variation.
+>
+> Two marginal ratios above 1.00 within measurement noise are insufficient by
+> themselves to establish a confirmed regression. Return ambiguous cases to
+> me with the underlying observations and spread before disposition.
+>
+> Retain all three comparisons, both clocks, identical economics and referral
+> of every confirmed regression for correction before release, including a
+> composed-only regression.
+
+
+<a id="row-136"></a>
+### Other qualification, PMwR and pending driver — retained, no loss
+
+**maintainer_decisions_campaign_revision4.md:47–57**
+
+> **Version-comparison protocol — approved as recommended, subject to the
+> independent protocol review.** [Q13]
+>
+> Accept the proposed eight-cell comparison and exact three-cell A/A subset
+> covering `run_10x7200`, `book_12x90_cold` and `sweeps_12x90_n100`.
+>
+> Retain all calibration reinstatement triggers.
+>
+> The verified-opening protocol proceeds separately through qualification and
+> registration after correction and qualification of the attempt association.
+> All existing gates and attempt-integrity requirements stand.
+
+
+**maintainer_decisions_campaign_revision4.md:83–102**
+
+> - **Cold reads.** [Q17] Staged booking is acceptable. Establish the complete
+>   applicable surface and scale inventory and its estimated cost before final
+>   schedule approval. The initial five cold summaries do not establish
+>   complete coverage. Preserve genuinely cold processes, separately
+>   attributable peaks and all required repetitions.
+> - **Verification clocks.** [Q15] Confirm the proposed whole durable book as
+>   the warm experiment workload. Use seven independent processes per tiny
+>   fixture with the proposed combined clocks, subject to rehearsal and
+>   disclosure of clock-order effects.
+> - **Worker parity.** [Q9] Retain complete same-input economic comparisons on
+>   both five-year grids. Untimed parity supplies no sequential timing
+>   reference or quantitative speedup claim.
+> - **Missing evidence.** [Q7] Any required figure that cannot be obtained
+>   returns to me with the relevant obligation, proposed remedy and price.
+>   Reporting its absence leaves the obligation outstanding.
+>
+> The remaining recommendations are accepted as submitted, including the
+> historical signal comparison [Q5], snapshot-growth companion [Q6a], sampler
+> sequence and fallback [Q3, Q14], reconstruction evidence [Q11], overlap
+> assessment [Q8] and memory investigation requirements [Q10].
+
+
+**obligations.md:33–33**
+
+> | 10 | Four PMwR rows, recorded, not gating; validate on the frozen build under the rerun and reuse rules | MP [revision 35](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#revision-35) | bench repository | Bench development records at `f40f158e`, PMwR 1.3-1. Class 2 for PMwR rows (image, host and adapter unchanged), 6 for ledgr rows | Plan names 1.3-0. Bench method departs from D7 and D8. Records not at a public commit | ledgr-side amendment; rerun of ledgr rows on the frozen build | Release record; no threshold | R |
+
+
+**maintainer_decisions_campaign_revision4.md:59–66**
+
+> **Direct driver — leave pending.** [Q12, second part]
+>
+> Retain the current implementation. No direct-driver behavioural
+> investigation, timing or implementation change is authorized at this point.
+>
+> Keep the conditional obligation visible and return it for disposition if
+> the integrated measurements establish a sufficiently material reason to
+> pursue it. Do not silently discharge or waive it.
+
+
+<a id="row-137"></a>
+### Opening and growth bounds — retained, no loss
+
+**contracts.md:4768–4774**
+
+> - The production rule-6 encoder must reproduce the independent byte and root
+>   pins on Windows and Ubuntu. The [rule-5 amendment, Section 4](rfc/rfc_snapshot_hash_rule_5_v0_2_3_amendment.md#4-detecting-evidence-before-adoption)
+>   binds local floor-version evidence, tiny/default installed gates and
+>   one-thread growth. Report every installed one-thread loss to the
+>   maintainer. Hosted-CI clocks do not gate. The [Cut 57 disposition](ledgr_v0_2_3_spec_packet/ws113_optimization.md#cut-disposition)
+>   accepts the recorded misses for that cut alone. No corrected W1 result
+>   or change to the general limits follows.
+
+
+**origin/prep/ws9-verified-open:dev/audit/ws3_ws9/protocol_draft/ws9-verified-open-1/protocol.md:43–61**
+
+> ## Retained rules
+>
+> Verbatim from `cut57-snapshot/protocol.md:65-71`, annotated by status:
+>
+> > For each tiny fixture: same-build median absolute paired difference at most
+> > 5 ms and comparative paired median slowdown at most 10 ms. For default
+> > Sharadar: paired median saving strictly exceeds its A/A median absolute
+> > difference and candidate median peak memory is no higher. Report any
+> > positive paired median slowdown at one thread for maintainer disposition;
+> > four threads, dense and large facts are report-only here. Growth gates are
+> > separate. No invalid, dropped, late or retried pair is treated as green.
+>
+> - **Gate:** each tiny noise <= 5 ms and comparative paired slowdown <= 10 ms.
+> - **Gate:** default Sharadar saving strictly exceeds A/A noise and candidate
+>   median peak is no higher.
+> - **Referral:** positive one-thread paired median slowdown goes to the maintainer.
+> - **Report-only:** four threads and large facts; dense is outside this matrix.
+> - **Separate gate:** the growth companion retains its 1.10 limit, unchanged.
+> - **Validity rule:** no invalid, dropped, late or retried pair counts as green.
+
+
+**measurement_decisions.md Q6a:168–170**
+
+> (a) Source: "The growth companion" / "and its 1.10 limit are separate and unchanged." (`M:116-117`); `if (any(ans$exponent[ans$arm == "candidate"] > 1.10)) quit(status = 1L)` (`dev/bench/v0_2_3_cut33_snapshot/run-growth.R:59`). The script defines four sizes in each of two bar layouts and three fact sizes, three observations and two arms (`run-growth.R:24-37`): **(4 + 4 + 3) x 3 x 2 = 66 launches**.
+>
+> Options: after H on night 1 if rehearsal leaves room; or reserve under the same exclusive conditions. Both add 66 launches/**g minutes, unknown until rehearsal**, not zero. Rebuild the registry first. **Owner recommendation:** reserve provisionally, then move after H only when g is known and booked. The binding exponent limit stays unchanged.
+
+
+<a id="row-138"></a>
+### Public inspection/publication — retained, no public-facing measurement relinquished
+
+**macro_plan.md:1090–1112**
+
+> - **Inspection memory and scaling (WS9a).** Record cold and repeated time,
+>   retained heap, transient allocations, process peaks and used versus free
+>   DuckDB blocks separately. Check D3 on long single-name and broad runs.
+>   Scale publication across sessions and folds, realistic grid widths and
+>   replacement. The 1,000-pair grid used 4–5 extra blocks and took 258–314 ms
+>   to read explicitly. Ordinary open read no grid payload. Check the full
+>   completion block, index costs, typed binding query and eager comparison
+>   (2–4 ms repeated on 2,000 rows). Compare against the delivered readers.
+>   These synthetic observations are neither ceilings nor H1 evidence.
+> - **Cut 55 measurements.** [The installed comparison](../../../dev/identity/native-boundary.md#cost-observations)
+>   found faster 1,000-row saves and reopens alongside slower synthetic
+>   sweep execution. WS3 and WS9a will isolate setup, repeated seed and
+>   linked-run checks, grid binding, schedule validation, detached audit
+>   records and promotion. With 18,018 scores the expanded native table
+>   retained 5.90 MB against 4.27 MB. Price the roughly 90 MB temporary
+>   heap estimate separately. On the two-fold 1,000-pair example the
+>   process working set rose from 361.5 to 568.0 MB and private peak
+>   from 383.0 to 601.7 MB. At Cut 55 close the maintainer accepted
+>   this observation and assigned [the investigation](../../../dev/identity/native-boundary.md#session-peak-investigation)
+>   to WS9a. The [training investigation](#sweep-assembly) isolated the
+>   increase after candidate evaluation, before grid publication and reopening.
+>   Include cold cash digests and histories alongside points. Preserve
+>   all corruption checks.
+
+
+**obligations.md:47–47**
+
+> | 19 | Inspection and publication costs: by-ID reads against one open (762 to 863 against 386 to 427 ms at 1,000 candidates, two folds); repeated seed derivation; linked checks; point reads at a million decisions | MP WS9, [revision 57](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#revision-57), [revision 58](../../../inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md#revision-58) | R1 to R6, WF4 | Cut 55 baseline at `df69f65b`; Cut 58 closeout counts on an installed build equal to the baseline. Counts class 1, times class 6 | WS11b owns overlap and may retire or add readers | Cold and repeated time, proofs, rows decoded against used, peak | WS11b's dispositions cite it | I |
+
+
+**obligations.md:48–48**
+
+> | 20 | Inspection memory and scaling; D3 on long single-name and broad runs; publication across sessions, folds and grid widths | MP WS9 | R1 to R5 | Synthetic observations, "neither ceilings nor H1 evidence". Class 6 | - | Fresh record | Report | I |
+
+
+**obligations.md:49–49**
+
+> | 21 | Cut 54 and 55 measurements: save and reopen of 1,000 rows, session peak (361.5 to 568.0 MB working set), grid binding, detached audit records | MP WS9 | G2, WF1, R5 | Paired observations across `df69f65b` and `8a458b40`. Class 4 for the peak (Cut 56 removed the bind), 6 for the rest | Cut 56 changed assembly | Fresh record | Report | I |
+
+
+## Remaining trigger entries and evidence invalidation
+
+| Trigger | Evaluation after amendment |
+| --- | --- |
+| Staged-copy share at or above 10% of median job commit — contracts.md:4733–4735 | Retained staged bytes/native job counters evaluate it; route to the maintainer, never implement transport automatically. |
+| Unexpected grid memory growth/worker failure — campaign_minimum.md:172 and Q10 | Retained parent/concurrent memory and scaled-cost/failure evidence must be investigated before acceptance; missing coverage remains unresolved. |
+| Second memory interval — accepted Q1 attribution need | A second interval remains conditional on attribution need; qualify its own baseline/inputs/observer and register/approve separately. Adds 12 jobs/45 reserve minutes plus unknown qualification. |
+| Verified-opening one-thread slowdown — contracts.md:4770–4774 and six-cell protocol | Any positive paired one-thread slowdown returns to the maintainer; clock-choice decision is pending, no gate/referral is waived. |
+All three reader predicates remain independent: missing qualified SQL counts leave only the unexplained-count predicate unresolved; later path changes and a speed claim can still fire. The direct driver remains dormant pending authorization. Changes to measured paths, inputs, environment or protocol require applicability/invalidation review under measurement_matrix.md section 5 and the recorded protocols; a changed commit alone is not blanket invalidation, and unchanged observations are not automatically reusable.
+## Full-profile scope reconciliation
+
+Macro-plan:4015–4016 keeps the one-worker profile and short-book attribution/counts/clocked split in full. Retain those public profiles, representative matched attribution and rule-16 explanations; the proposed amendment changes only specifically named dedicated exclusive/count/commit experiments and deeper optimization detail. It must not be read as dropping the retained split. Counter duty and future savings research are separate rows; retained residual-fold investigation gives up no claim.
+Wire/action wording search uses macro_plan.md:1037–1042. Feasible existing serialized-object bytes/census and unused-column observations stay; exact wire traffic/action-read counters needing dedicated work are the proposed deferral. No staged-object measurement is relabelled as actual wire traffic.
+
+### Future transport research and retained full-profile boundary
+
+**origin/integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:4000–4003**
+
+> For v0.3.0 the shared-memory feasibility comparison (staging against
+> shared immutable inputs at 2, 4 and, where feasible, 8 workers) is not
+> measured. It moves, with its research questions, to the sweep-architecture
+> RFC, which owns any decision on worker transport.
+
+**Same source:4015–4016**
+
+> **Also decided.** The one-worker phase profile and the short-book
+> attribution, counts and clocked split, stay in full. Verified opening uses
+
+The first governs conditional comparative transport research, not a waiver of present counter evidence; the second keeps representative profiles and short-book attribution/counts/clocked split unless a named, accepted amendment changes a specific dedicated detail.
 
