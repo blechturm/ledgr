@@ -2224,7 +2224,7 @@ All existing governance arrangements, agent responsibilities, privacy restrictio
 
 ---
 
-# Eighteenth message to the release lead: Cut 65 performance disposition, measurement applicability, combined qualification, host activity (2026-12-30, about 20:55)
+# Eighteenth message to the release lead: Cut 65 performance disposition, measurement applicability, combined qualification, host activity (2026-12-30, about 20:50)
 
 Verbatim.
 
@@ -2286,7 +2286,7 @@ Please record and proceed.
 
 ---
 
-# Nineteenth message to the release lead: observer driver third round, 90-minute calibration booking (2026-12-30, about 20:55)
+# Nineteenth message to the release lead: observer driver third round, 90-minute calibration booking (2026-12-30, about 20:50)
 
 Verbatim. Sent together with the eighteenth.
 
