@@ -173,8 +173,29 @@ ws3_book <- function(setup, snapshot, run_id) {
     final_equity = ws3_require(equity, "equity", "equity")$equity[[nrow(equity)]])
 }
 
+ws3_digest_types <- function(frame, numeric_columns, character_columns = character(), what) {
+  plain_numeric <- function(x) typeof(x) %in% c("integer", "double") && is.null(attributes(x))
+  refuse <- function(column, expected) {
+    stop(structure(list(message = sprintf("ws3-integrated-1: %s.%s must be %s", what, column, expected),
+      call = NULL, column = paste(what, column, sep = ".")),
+      class = c("ws3_invalid_digest_column", "error", "condition")))
+  }
+  timestamp <- frame$ts_utc
+  if (!(plain_numeric(timestamp) || inherits(timestamp, "POSIXct") || inherits(timestamp, "POSIXlt")) ||
+      !is.null(dim(timestamp))) refuse("ts_utc", "a date-time or plain numeric vector")
+  for (column in numeric_columns) {
+    if (!plain_numeric(frame[[column]])) refuse(column, "a plain numeric vector")
+  }
+  for (column in character_columns) {
+    if (!is.character(frame[[column]]) || !is.null(attributes(frame[[column]])))
+      refuse(column, "a plain character vector")
+  }
+  invisible(NULL)
+}
+
 ws3_equity_digest <- function(book, axis) {
   equity <- ws3_require(book$equity, c("ts_utc", "equity", "cash", "positions_value"), "equity")
+  ws3_digest_types(equity, c("equity", "cash", "positions_value"), what = "equity")
   if (!identical(as.double(equity$ts_utc), axis)) stop("ws3-integrated-1: incomplete or unordered equity axis")
   canonical <- lapply(equity, as.double)
   if (!all(vapply(canonical, function(x) all(is.finite(x)), TRUE)))
@@ -192,6 +213,7 @@ ws3_work <- function(book, axis, equity_digest = ws3_equity_digest(book, axis)) 
     stop("ws3-integrated-1: final equity differs from economic series")
   if (nrow(book$fills) == 0L) stop("ws3-integrated-1: a book that was meant to trade filled nothing")
   economic <- ws3_require(book$fills, ws3_fill_columns, "fills")
+  ws3_digest_types(economic, c("qty", "price", "realized_pnl"), c("instrument_id", "side"), "fills")
   economic$ts_utc <- as.double(economic$ts_utc)
   economic$instrument_id <- as.character(economic$instrument_id)
   economic$side <- as.character(economic$side)
