@@ -2302,7 +2302,7 @@ WS3/WS9: your integrated parity run pauses for that slot. A second
 exclusive period may follow the same evening if the maintainer authorizes
 the calibration on the new base; both are announced by numbered updates.
 
-## Update 64 (2026-12-30, 14:17): maintainer's fifteenth message; Cut 74 registered; M1's slot still not open
+## Update 64 (2026-12-30, 14:15): maintainer's fifteenth message; Cut 74 registered; M1's slot still not open
 
 For all agents. Verbatim record: `maintainer_decisions_2026-12-30.md`, "Fifteenth message" (plan `4bf737b59`).
 
