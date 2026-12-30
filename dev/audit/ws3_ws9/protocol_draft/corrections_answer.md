@@ -68,3 +68,7 @@ All nine prior planted defects plus these four were refused on both arms: [relea
 | Separately read terminal equity raised by 1 | Final equity differs from economic series |
 
 Replay scripts/logs are under `E:/ledgr-tmp/ws3-integrated-r4/`. One own R process ran at a time; no harness/product changes, timing results, registration, power/affinity changes or commit. Version mismatch would have stopped qualification at the first differing cell; that stop condition was not reached.
+
+- Confirmation item 6 reproduced on `ef31f417e`: [factor label 999 collided with numeric 1](exercise_r5_type_reproduction.csv) in the positions_value digest before the fix.
+- Before coercion, economic/fill numeric columns now require plain integer/double vectors, fill identifiers/sides require plain character vectors, and timestamps require date-time or plain numeric vectors; [28 factor/character/integer64-like cases](exercise_r5_type_refusals.csv) refuse with `ws3_invalid_digest_column` and a named table.column reason, including the original factor case.
+- [R5 qualification](exercise_r5_labels.csv): all eight cells pass on each installed build, every full work string unchanged from r4 and equal across arms; per-build `exercise_r5_*_duckdb2.0.0.csv` and sidecars retain the exercises. Replay: `E:/ledgr-tmp/ws3-integrated-r5/`; one own R process at a time, no commit.
