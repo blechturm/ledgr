@@ -101,7 +101,7 @@ cost.
 4. Cut 64 is not offered for acceptance until the maintainer has disposed
    of the gate result.
 
-## Localization (added 02:50)
+## Localization (added 02:15)
 
 Done by WS3/WS9 (`dev/audit/ws3_ws9/cut43_gate/localization.md` on
 `audit/ws3-ws9-v0.3.0` at `0010bd1a`) and checked by the release lead

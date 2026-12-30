@@ -5,7 +5,7 @@ only, on `integration/v0.3.0` at `c9ee62fb`. **It binds nothing and
 registers nothing.** The maintainer writes every operative brief; this is
 input for that.
 
-Read by the release lead (2026-12-30, about 04:50). Confirmed: the
+Read by the release lead (2026-12-30, 02:36). Confirmed: the
 amendment's acceptance and its six conditions, the macro plan's WS13 text,
 and that no certification or publication workflow exists. The three-part
 split, the owner-only lists and the decisions (a) to (e) are consistent

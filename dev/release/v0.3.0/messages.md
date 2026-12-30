@@ -1934,7 +1934,7 @@ window the maintainer authorized.
   result lines; the release lead then posts update 58.
 
 
-## Update 58 (2026-12-30, 02:00) · to ALL: gate window over. R allowed again, shared mode
+## Update 58 (2026-12-30, 01:52) · to ALL: gate window over. R allowed again, shared mode
 
 **The exclusive window ended at 01:48. R, Quarto and containers are allowed
 again under the shared rule** (at most two isolated correctness jobs).

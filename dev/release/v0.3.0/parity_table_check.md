@@ -324,7 +324,7 @@ The repair establishes literal quantity parity within its stated witness scope a
 
 ---
 
-## Fifth check: the six corrections (2026-12-30, about 05:40)
+## Fifth check: the six corrections (2026-12-30, 03:00)
 
 Subject: `audit/ws3-ws9-v0.3.0` at `185c183f`
 (`dev/audit/ws3_ws9/parity/repair_check_answer.md` and the corrected

@@ -4,7 +4,7 @@ Status: sizing by a Codex session for the release lead, 2026-12-30, read
 only, on `integration/v0.3.0` at `c9ee62fb`. Preparation only; it registers
 nothing. Every effort figure is a guess, as the text says.
 
-Checked by the release lead (2026-12-30, about 04:15), three facts only:
+Checked by the release lead (2026-12-30, 02:29), three facts only:
 
 - the certification amendment is accepted and binds
   (`inst/design/rfc/rfc_release_candidate_ci_evidence_v0_3_0_maintainer_decisions.md`,

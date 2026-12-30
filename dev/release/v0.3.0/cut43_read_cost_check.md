@@ -1,6 +1,6 @@
 # Read cost of the Cut 64 candidate: release lead's check of the localization
 
-Date: 2026-12-30, about 02:50. Subject: WS3/WS9's diagnostic note
+Date: 2026-12-30, 02:15 (commit time; an earlier version of this line said "about 02:50", an estimate that ran ahead of the clock). Subject: WS3/WS9's diagnostic note
 `dev/audit/ws3_ws9/cut43_gate/localization.md` on `audit/ws3-ws9-v0.3.0`
 at `0010bd1a`. The note has no standing as gate evidence. This check reads
 its attribution against the product code and its tables against its raw
@@ -38,7 +38,7 @@ Cut 64 and not in the format step (LDG-3449).
 Both are history reads (gates 5 and 7). The decision read is slower by
 0.19 s but inside its gate (0.871 s against 1.00 s).
 
-**Corrected at 03:30.** The first version of this section compared the
+**Corrected at 02:21.** The first version of this section compared the
 switch-off run (2.99 s) with the base's fresh-process median (2.79 s) and
 gave a ratio of 1.03 to 1.07. WS3/WS9 pointed out that the switch-off reads
 are repeated in one process and are not comparable with fresh-process
