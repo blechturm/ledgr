@@ -23,6 +23,15 @@ decision document. Read it with these limits:
   runner. The Cut 56 sweep digest, the two schema pins of the tiny-open
   spike, the schema 133 pin of the inspection spike, the mixed-store
   builder and one removed private function are real stops on this build.
+- **Private locations, not for delegated sessions.** Some sources named
+  below sit in the private repository: the two rows marked
+  "private-relative" (the H1 observer in block 2 and the 26-fold study in
+  block 9), and the raw slots behind the calibration rows 33a, 33b and 33w,
+  which the Cut 33 evidence README locates in the private repository's
+  scratch area. A reviewer or delegated session works from the committed
+  aggregates in this repository only and opens, lists or searches nothing
+  in the private repository and nothing under the private data root. A
+  check that needs those raw slots stays with the operator.
 - Checked by me: the stamp is written by the runner; the calibration rows
   R19 and R19s agree with the A/A ratios the Cut 43 gate script prints
   (0.9958, 0.9996, 0.9939, 0.9884). Not checked by me: the other
