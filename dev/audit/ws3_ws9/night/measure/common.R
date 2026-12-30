@@ -14,8 +14,10 @@ measure_build <- function(lib, commit, duckdb) {
   package <- find.package("ledgr", lib.loc = lib, quiet = TRUE)
   if (length(package) != 1L) stop("The named library has no ledgr build")
   .libPaths(c(lib, .libPaths()))
-  actual <- as.character(utils::packageVersion("duckdb"))
+  actual <- as.character(utils::packageVersion("duckdb", lib.loc = .libPaths()))
   if (!identical(actual, duckdb)) stop("DuckDB version differs from the requested version")
+  if ("duckdb" %in% loadedNamespaces() && !identical(as.character(getNamespaceVersion("duckdb")), duckdb))
+    stop("Loaded DuckDB namespace differs from the requested version")
   if ("ledgr" %in% loadedNamespaces() &&
       !identical(normalizePath(getNamespaceInfo("ledgr", "path"), winslash = "/"),
                  normalizePath(package, winslash = "/"))) {
@@ -42,14 +44,14 @@ measure_worker <- function(script, args, lib, commit, duckdb, temp, result,
   }
   guard <- "dev/audit/ws3_ws9/tools/guarded_run.R"
   if (!file.exists(guard)) stop("Run from the checkout root; guard not found")
-  started <- proc.time()[["elapsed"]]
+  started <- as.numeric(Sys.time())
   child <- processx::run(file.path(R.home("bin"), "Rscript"),
     c("--vanilla", guard, temp, max_gib, max_minutes, min_free_gib, script, args),
     env = c("current", R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep),
             TMPDIR = temp, TMP = temp, TEMP = temp),
     stdout = paste0(result, ".stdout.log"), stderr = paste0(result, ".stderr.log"),
     error_on_status = FALSE, timeout = 1000 * (60 * max_minutes + 10))
-  wall <- proc.time()[["elapsed"]] - started
+  wall <- as.numeric(Sys.time()) - started
   list(status = child$status, wall_seconds = wall, result_file = result,
        result = if (file.exists(result)) readRDS(result) else NULL)
 }
@@ -78,5 +80,7 @@ measure_complete <- function(expected, directory) {
   extra <- setdiff(present, expected$file)
   if (length(missing)) stop("Missing result: ", paste(missing, collapse = ", "))
   if (length(extra)) stop("Unexpected result: ", paste(extra, collapse = ", "))
-  invisible(file.path(directory, expected$file))
+  paths <- file.path(directory, expected$file)
+  if (any(!file_test("-f", paths))) stop("Expected result is not a regular file")
+  invisible(paths)
 }

@@ -19,7 +19,7 @@ if (a[1] == "worker") {
   input <- input[input$fixture == fixture, ]; stopifnot(nrow(input) == 1L)
   path <- paste0(result, ".duckdb"); stopifnot(!file.exists(path), file.copy(input$path, path))
   phase <- ""; sql <- list(); clocks <- list(); roots <- character(); closed <- 0
-  now <- function() if (order == "trace") 0 else proc.time()[["elapsed"]]
+  now <- function() if (order == "trace") 0 else as.numeric(Sys.time())
   close_snapshot <- function(s) {
     force(s); t <- now(); ledgr_snapshot_close(s); closed <<- closed + (now() - t)
   }
@@ -81,9 +81,9 @@ for (z in observations) if (z$order != "trace") stopifnot(identical(z$rows$clock
 inputs <- read.csv(file.path(out, "fixtures", "inputs.csv"), stringsAsFactors = FALSE)
 for (j in seq_len(nrow(jobs))) stopifnot(observations[[j]]$order == jobs$order[j],
   observations[[j]]$repetition == jobs$repetition[j], observations[[j]]$fixture == jobs$fixture[j])
-for (fixture in inputs$fixture) {
+for (fixture in unique(jobs$fixture)) {
   x <- observations[vapply(observations, function(z) identical(z$fixture, fixture), logical(1))]
-  stopifnot(length(x) == 10L)
+  stopifnot(length(x) == 10L, nrow(inputs) == length(unique(jobs$fixture)), sum(inputs$fixture == fixture) == 1L)
   for (z in x) {
     stopifnot(length(z$roots) == 21L, all(z$roots == inputs$root[inputs$fixture == fixture]),
       identical(z$book, x[[1L]]$book), nrow(z$book$fills) > 0L, nrow(z$book$equity) == 64L)
