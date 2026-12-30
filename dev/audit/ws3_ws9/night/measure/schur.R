@@ -55,14 +55,19 @@ if (a[1] == "worker") {
     all(diff(launches$start) >= 0), !anyNA(m), !anyDuplicated(m), length(m) == nrow(launches),
     identical(launch[comp], launches$launch[m]), identical(clock[comp], launches$clock[m]))
   for (x in rows) {
-    n <- if (x$clock == "run") 4L else 1L
+    n <- if (x$clock == "run") 4L else 7L
     stopifnot(identical(x$cell, paste0(x$clock, "_schur")),
       length(x$seconds) == 1L, is.finite(x$seconds), x$seconds > 0, length(x$economics) == n)
     stopifnot(all(vapply(x$economics, function(y) length(y) == 9L && length(y[[2]]) > 0L &&
       is.numeric(y[[9]]) && length(y[[9]]) == length(y[[6]]) && all(is.finite(y[[9]])), TRUE)))
     if (!identical(x$work, paste(x$clock, "schur", n, cut52_hash(x$economics), sep = "|"))) stop("economic projection hash differs")
     if (!all(vapply(x$economics, identical, TRUE, rows[[1]]$economics[[1]]))) stop("three-case economic projection differs")
-    if (x$clock == "fold" && !identical(x$retained, x$economics[[1]][1:2])) stop("retained sweep equity differs")
+    if (x$clock == "fold") {
+      if (!identical(x$retained, lapply(x$economics, `[`, 1:2))) stop("retained sweep equity differs")
+      stopifnot(length(x$engines) == 7L, all(is.finite(x$engines)), all(x$engines > 0),
+        identical(x$seconds, sum(x$engines)), length(x$sweep_ids) == 7L,
+        is.character(x$sweep_ids), all(nzchar(x$sweep_ids)), !anyDuplicated(x$sweep_ids))
+    }
   }
   if (!rehearsal) {
     raw_all <- read.csv(a[6], colClasses = "character", stringsAsFactors = FALSE)

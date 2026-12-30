@@ -125,3 +125,14 @@ E:/ledgr-tmp/night-prep/schur-round2/ (before-*, fixed-*, final-*, rehearsal*, p
 schur.R is 97 lines: tokens/launch validation and two-clock completeness require
 25 more than the prior 72; no check was cut. workloads.R is 140 lines.
 No commits, registration, product/harness changes or host-setting changes.
+
+## Seven-fold repetition
+
+Historical matrix: fold_schur n=7, run_schur n=4; full-run count remains four.
+Both builds use ledgr_time_now, R/backtest-runner.R:50-53, proc.time()[["elapsed"]] at 51; tick 0.01 s.
+Fold now sums seven one-candidate sweeps with distinct sweep IDs; every retained equity/reference pair is checked.
+Rehearsal sums base/candidate/composed: 4.58/4.46/4.14 s; 100*0.01/sum = 0.218/0.224/0.242% nominal resolution.
+Seven interval errors may accumulate: 100*7*0.01/sum = 1.528/1.570/1.691% conservative bounds, not guaranteed precision.
+Six-observation rehearsal passes; planted defects refuse, including last-repeat equity/fee corruption, missing repetition, duplicate ID and altered sum.
+Evidence: E:/ledgr-tmp/night-prep/schur-seven/; valid and +/-1 ms controls pass; other identity/token/time/economic controls refuse.
+schur.R 102 lines; workloads.R 145 lines. No commit, registration, host, product or harness change.

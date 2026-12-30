@@ -14,8 +14,16 @@ return. Snapshot creation/sealing, experiment construction and the untimed
 and handle closes follow each clock. Each invocation has a distinct run ID.
 The composed worker uses exactly the same boundary and four calls.
 
-`fold_schur` reads `t_engine` from the exported `ledgr_sweep()` result for
-one candidate, one worker, master seed 42, first grid row, canonical R.
+`fold_schur` sums `t_engine` from seven exported `ledgr_sweep()` results in
+one process: each has one candidate, one worker, master seed 42, first grid
+row and canonical R. Seven is frozen from Cut 52's matrix row
+`fold_schur,...,op=fold;shape=schur;n=7,12`; its run row has `n=4`, which
+the unchanged full-run cell already matches. The historical workload loop
+at lines 216-250 gives each repetition a distinct `trial<i>` identifier.
+Here every sweep has its own generated sweep_id (checked distinct); each
+untimed committed reference uses the distinct ID `sweep_reference<i>`.
+This follows the methodology manual's Short cells rule (lines 315-318),
+targeting about three seconds per timed section with a frozen count.
 R/sweep.R at 19c05266:1860 starts the clock, 1861 calls
 `ledgr_execute_fold(execution, output_handler)`, 1862 ends it; at 5bec69a3e
 the corresponding lines are 1871-1873. The adapter calls the envelope.
@@ -33,19 +41,31 @@ must not be compared. There is no namespace replacement, trace or new
 production instrumentation. The three owed cases exclude composed on base,
 which predates the helpers argument.
 
-After the sweep, an untimed committed run uses the candidate's returned
-execution seed. Retained sweep timestamps and equity must equal that run
-exactly. Its fee-inclusive projection supplies the fold work label; this
+After every sweep, an untimed committed run uses that candidate's returned
+execution seed. Every repetition's retained timestamps and equity must equal
+its reference exactly, both in the workload and in check mode. All seven
+engine times, generated sweep IDs and retained projections are saved;
+check mode also verifies their count, ID uniqueness and the clock sum.
+The seven fee-inclusive reference projections supply the fold work label; this
 does not claim that a sweep exposes complete fill rows. Check mode also
 requires equality across all cases, clocks and trials.
 
 Eight pairs per cell produce 32 handwritten slots; composed mode launches
-five fresh processes per clock (ten). The fold cell contains one sweep,
-without repetition. The measured timer tick and single-fold durations are
-recorded in the closing report; no repetition count is inferred from them.
-The local elapsed-clock minimum positive tick was 0.01 s; single folds were
-0.50/0.54/0.58 s in rehearsal. No repetitions are needed to obtain a nonzero
-observation, but this resolution alone cannot resolve sub-percent changes.
+five fresh processes per clock (ten). Each fold process contains seven sweeps.
+On both builds the product uses `ledgr_time_now()` at R/backtest-runner.R:50,
+reading `proc.time()[["elapsed"]]` at line 51 and returning it at 52-53.
+Only an unavailable elapsed clock falls back to nanotime (55-59) or Sys.time
+(61); those fallbacks were not used here. The observed elapsed tick is 0.01 s.
+The summed clock remains on a 0.01 s lattice. Its nominal relative resolution
+is `100 * 0.01 / sum(t_engine)` percent; rehearsal values are recorded below.
+This is not a bound on total quantization error: seven independently timed
+intervals can accumulate up to seven tick errors. The conservative relative
+bound is `100 * 7 * 0.01 / sum(t_engine)` percent, not a precision guarantee.
+For handwritten base/candidate and composed candidate respectively, the
+rehearsal sums were 4.58/4.46/4.14 s. Thus the nominal resolutions are
+`100*0.01/4.58 = 0.218%`, `100*0.01/4.46 = 0.224%` and
+`100*0.01/4.14 = 0.242%`. The corresponding conservative seven-tick bounds
+are 1.528%, 1.570% and 1.691%. These are sizing observations on a shared host.
 
 ## Frozen subset provenance
 
@@ -71,7 +91,7 @@ The work string is `run|schur|4|SHA256`, hashing the four ordered projections
 of equity timestamps/values and fill timestamps, instrument, side, quantity,
 price, realized P&L and fee. Optional `WS9_SCHUR_OBSERVATIONS` writes these same
 projections after timing, for the companion's three-case check. The fold
-label is `fold|schur|1|SHA256` for its one committed reference projection.
+label is `fold|schur|7|SHA256` for its seven ordered reference projections.
 The paired harness supplies `timing_arm.txt`; for readiness only, explicitly
 set `WS9_SCHUR_STAMP=SOURCE_COMMIT.txt` to use the preparation installer stamp.
 The composed worker explicitly reads that preparation stamp. No missing-file

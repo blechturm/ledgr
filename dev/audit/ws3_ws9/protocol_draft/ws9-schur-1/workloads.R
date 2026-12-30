@@ -100,16 +100,21 @@ schur_observe <- function(work_dir, composed = FALSE, stamp = "timing_arm.txt", 
   if (composed) stopifnot(identical(rec$strategy_source_capture_method, "composed_helpers"),
     is.character(rec$strategy_identity), nzchar(rec$strategy_identity))
   retained <- NULL
+  engines <- sweep_ids <- NULL
   if (clock == "fold") {
-    sw <- ledgr_sweep(ex, grid[1L, , drop = FALSE], seed = 42L, workers = 1L,
-      stop_on_error = TRUE, retain = ledgr_sweep_retention(returns = "completed"))
-    stopifnot(nrow(sw) == 1L, sw$status == "DONE", is.finite(sw$t_engine), sw$t_engine > 0,
-      is.finite(sw$t_results), sw$t_results >= 0)
-    results <- list(cut52_economics(ledgr_run(ex, params = params, seed = sw$execution_seed, run_id = "sweep_reference")))
-    eq <- ledgr_sweep_returns(sw)
-    retained <- list(as.numeric(eq$ts_utc), eq$equity)
-    stopifnot(identical(retained, results[[1L]][1:2]))
-    elapsed <- sw$t_engine
+    results <- retained <- vector("list", 7L); engines <- numeric(7L); sweep_ids <- character(7L)
+    for (i in seq_len(7L)) {
+      sw <- ledgr_sweep(ex, grid[1L, , drop = FALSE], seed = 42L, workers = 1L,
+        stop_on_error = TRUE, retain = ledgr_sweep_retention(returns = "completed"))
+      stopifnot(nrow(sw) == 1L, sw$status == "DONE", is.finite(sw$t_engine), sw$t_engine > 0,
+        is.finite(sw$t_results), sw$t_results >= 0)
+      results[[i]] <- cut52_economics(ledgr_run(ex, params = params, seed = sw$execution_seed, run_id = paste0("sweep_reference", i)))
+      eq <- ledgr_sweep_returns(sw)
+      retained[[i]] <- list(as.numeric(eq$ts_utc), eq$equity)
+      stopifnot(identical(retained[[i]], results[[i]][1:2]))
+      engines[i] <- sw$t_engine; sweep_ids[i] <- attr(sw, "sweep_id")
+    }
+    stopifnot(!anyDuplicated(sweep_ids), all(nzchar(sweep_ids))); elapsed <- sum(engines)
   } else {
     results <- vector("list", 4L)
     elapsed <- 0
@@ -129,7 +134,7 @@ schur_observe <- function(work_dir, composed = FALSE, stamp = "timing_arm.txt", 
     stopifnot(grepl("^[0-9a-f]{40}$", build))
     saveRDS(list(build = build, rule = if (composed) "composed" else "handwritten",
       cell = paste0(clock, "_schur"), clock = clock, seconds = elapsed, work = work, economics = results, launch = launch,
-      retained = retained,
+      retained = retained, engines = engines, sweep_ids = sweep_ids,
       token = if (composed) Sys.getenv("WS9_SCHUR_TOKEN") else ""),
       tempfile("observation_", tmpdir = out, fileext = ".rds"))
   }
