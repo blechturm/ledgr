@@ -1219,7 +1219,7 @@ process and all substantive qualification requirements.
 
 ---
 
-# Eleventh message: Cut 73 accepted; parity comparisons 3 and 4; calibration tonight (2026-12-30, about 12:20)
+# Eleventh message: Cut 73 accepted; parity comparisons 3 and 4; calibration tonight (2026-12-30, about 12:14)
 
 Answer to "Do you accept the Cut 73 proposal with decisions 1 to 4 as
 recommended, approve comparisons 3 and 4 on the integrated build only, and
@@ -1342,3 +1342,85 @@ meantime.
 
 All other governance, scope, qualification and publication requirements
 remain unchanged.
+
+---
+
+# Twelfth message: Codex on the private side; capacity priorities (2026-12-30, about 12:28)
+
+Answer to "May Codex sessions work in `ledgr-research` under the
+aggregates-only rule, reading and writing private code but printing no
+vendor rows?" Verbatim.
+
+---
+
+I approve option (a) with the following boundaries.
+
+Codex sessions under WS3/WS9 may work in `ledgr-research` on the
+private-side campaign preparation, including the adapter, observer,
+sampler-neutrality checks, Sharadar grid execution infrastructure and the
+private portions of inspection and walk-forward qualification.
+
+This authorization covers my own source code and release-related
+infrastructure. It does not authorize disclosure of licensed market data to
+an additional provider.
+
+## Data handling
+
+* Codex may read and edit the relevant private source code.
+* Prefer synthetic fixtures for implementation and development checks
+  wherever practical.
+* Real-data execution is permitted only where consistent with the
+  applicable licence and where agent-visible output is restricted to
+  permitted, screened aggregates.
+* Do not expose vendor rows, individual observations, private input
+  identifiers, raw database contents, credentials or sensitive diagnostic
+  output to agent context.
+* Account for error messages, logs, debugging output and embedded fixtures
+  as well as normal command output.
+* Keep private execution products and records on the existing designated
+  storage on E:.
+* Preserve the existing repository boundaries. No private material enters
+  public ledgr or ledgr-bench.
+
+Where these restrictions cannot be satisfied, retain the affected execution
+or inspection step with the existing authorized operator. Codex may still
+develop the surrounding infrastructure using synthetic inputs.
+
+Avoid building new generalized data-governance infrastructure for this
+purpose. Use the existing private execution and aggregate-reporting
+conventions.
+
+## Ownership and execution
+
+WS3/WS9 retains responsibility for the methodology, implementation
+acceptance, evidence quality and campaign preparation. The coordinator
+retains scheduling and independent review coordination.
+
+Proceed with the parallel preparation already proposed, respecting the
+existing file ownership and machine-concurrency rules.
+
+Protect the following priorities if capacity becomes constrained:
+
+1. Economic parity and correctness.
+2. Campaign preparation for night 1, including shared dependencies.
+3. Campaign preparation for night 2, particularly the private observer and
+   shared dispatcher.
+4. The measured dependency floor and remaining product qualification.
+5. WS136 and certification tooling, while preserving their necessary
+   readiness dates.
+
+Keep the Cut 56 digest replacement and any proposed product instrumentation
+for the Schur clock subject to my explicit disposition. No expectation
+replacement, product change, qualification relaxation or additional timing
+authorization follows from this message.
+
+Please retain January 4–5 as the freeze objective pending the priced
+campaign schedule. Distinguish total agent effort from elapsed
+critical-path time and separate work required for the accepted campaign
+from contingent or wider investigations.
+
+All existing governance, agent responsibilities and scope restrictions
+remain unchanged.
+
+I will confirm host availability separately. Neither exclusive measurement
+period should begin solely on the provisional clock time.
