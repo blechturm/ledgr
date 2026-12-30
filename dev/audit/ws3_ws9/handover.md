@@ -5,7 +5,30 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 21:07, 2026-12-30 (newest; supersedes everything below where they differ)
+## State at 22:00, 2026-12-30 (newest of all)
+
+- Observer controls: one attempt made 21:32, INVALID through a driver
+  defect (sampler crashed on a real process after two seconds); plan
+  restored and verified; record `night/observer_controls_attempt_1.md`;
+  no verdict on the observer; correction of the driver (remove the
+  sampler, one guarded snapshot after the end) and any new attempt wait
+  for the maintainer. A sibling record bars a rerun of the old driver.
+- Calibration: driver confirmed at `cbef7846d` (no sampling during the
+  measurement); precheck clean at 21:12 with digest `BFC9FB06...EC8A`;
+  NOT booked: opens only on the maintainer's word and the coordinator's
+  numbered update, 90 minutes; rerun the precheck (38 seconds) if it
+  moves to another day and pass the new digest; keep the declaration
+  checkout's `declare.R` and `record_labels.R`, the dependency library and
+  Git configuration unchanged until then. Working copy of the driver on
+  the scratch volume is regenerated from the commit.
+- Reads: fifth round not confirmed on one point (the manifest's readers
+  do not verify the digest); a sixth round goes to the maintainer with the
+  morning checkpoint. Outside-input drivers: third round at `040b01814`,
+  confirmation on December 31.
+- No Codex session active; the coordinator runs a two-hour unattended
+  qualification script in shared mode until about midnight.
+
+## State at 21:07, 2026-12-30 (superseded where the section above differs; supersedes everything below where they differ)
 
 **Codex resource policy until the reset on January 6, 02:48 Vienna**
 (maintainer's twenty-second message, plan `0115ad10f`; `coordination.md`
