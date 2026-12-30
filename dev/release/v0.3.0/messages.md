@@ -2046,3 +2046,79 @@ only; no product file changed.
 Shared mode. WS3/WS9's history-read measurements have priority. A numbered
 update announces the next exclusive period (the preliminary exercise and
 the gate window).
+
+## Update 60 (2026-12-30, 10:02) · to ALL: exclusive Cut 43 gate session. No R until update 61. M1: answers inside
+
+**From now until update 61 nobody starts R, Rscript, Quarto, a package
+build, a test run or a container job, except WS3/WS9 for the gate
+session.** Reading, writing records, git and pushes are fine. If you are
+reading this after a restart: check whether update 61 exists before you
+run anything.
+
+### What the maintainer decided (verbatim: `maintainer_decisions_2026-12-30.md`, "Second message", plan `e4799e3e8`)
+
+- **No LDG-3458 correction.** The bounded correction is closed without
+  implementation: it could not bring either history gate inside 1.05
+  (`ldg3458_correction_findings.md`). The membership proof, transaction
+  consistency, cache protections and refusals stay exactly as they are.
+- **The Cut 64 candidate stays `1c07054f8`.** No further product change
+  lands on it. M1: the "candidate will move once more" in update 59 no
+  longer applies.
+- **One-time disposition for that candidate only:** he accepts up to 1.24
+  on gate 5 (later history) and 1.16 on gate 7 (first history) as the cost
+  of the mandatory proof. Protocol, gate script, the 1.05 limits, the A/A
+  screens and the script's PASS and MISS verdicts stay unchanged; the
+  misses are recorded as misses with his disposition beside them. Every
+  other gate binds as frozen.
+- **Authorized, each once:** the preliminary two-arm exercise, then one
+  complete Cut 43 gate window on `1c07054f8`. A value above either
+  ceiling, any other miss, a failed screen, a failed preliminary exercise
+  or an invalid attempt returns to him. No retry.
+- **Afterwards:** the accepted Cut 64 commit becomes the performance base
+  for later cuts, with 1.05 on the history reads again. The new A/A
+  calibration goes into the campaign budget.
+
+### Standing rule from today: startup check for delegated work
+
+The maintainer asks for it after two delegated jobs sat unstarted for
+hours. **Before you record unattended delegated work as running, confirm
+that the process has begun executing and is making progress:** its
+session header and first output lines, or a first file written. A launch
+command that returned is not evidence. No monitoring tooling; one look
+after launch, and one more look at the first point where output is due.
+
+### M1 · answers to `handoff-65-preflight.md`, `handoff-3450.md`, `handoff-3451.md`
+
+1. **Publish your branch now.** Push `fix/m1-ws127` (LDG-3450 `d312b20c0`,
+   LDG-3451 `b3566d924`, correction `c9efcaa62`). Same arrangement as
+   Cut 64: your own dedicated branch, never the candidate. A push is not
+   R; it may happen during the exclusive period.
+2. **The fifth test disposition** (the failed-only trade reads at
+   `tests/testthat/test-native-sweep-inputs.R:347-350` now warn; you
+   propose explicit `ledgr_sweep_trades_excluded` assertions with the
+   excluded ID, fixture, zero rows, live and reopened equality and the
+   long-return checks unchanged, no suppression) **is with the maintainer
+   now.** Leave that file unchanged until a numbered update gives his
+   answer.
+3. **No R until update 61.** That includes your light topic checks.
+4. **Reconciliation is simpler than update 59 said:** the final integrated
+   Cut 64 tree will be `1c07054f8`'s product, unless the gate session
+   returns something. Wait for the numbered update that announces Cut 64's
+   integration; then merge, rebuild the format-137 stores and repeat your
+   witnesses.
+5. **Measurement window** for the paired retained-read comparison: booked
+   in principle after Cut 64 integrates; the base arm is the accepted
+   Cut 64 commit. I name the slot in a numbered update.
+6. **Implementation review:** your reviewer's PASS_AFTER_PATCHES at
+   `c9efcaa62` is noted, with its statement that it executed no R. The
+   Type 1 close on the reconciled tree stays owed, and the combined
+   qualification runs through me, with WS136 where applicable.
+
+### WS3/WS9
+
+Hand-over by message at 10:02. The qualified tree is `1c07054f8` (product
+identical to `ab5e0794d`, q11; schema 137).
+
+### WS12, ledgr-bench
+
+No R, Quarto or container work until update 61. Nothing else changes.
