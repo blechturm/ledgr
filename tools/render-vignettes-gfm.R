@@ -10,8 +10,12 @@ setwd(repo_root)
 
 check_only <- "--check" %in% args
 render_all <- "--all" %in% args
-path_args <- setdiff(args, c("--check", "--all"))
+use_installed <- "--installed" %in% args
+path_args <- setdiff(args, c("--check", "--all", "--installed"))
 
+if (use_installed && !check_only) {
+  stop("--installed requires --check.")
+}
 if (render_all && length(path_args) > 0L) {
   stop("Pass either --all or explicit vignette .qmd files, not both.")
 }
@@ -205,7 +209,7 @@ for (qmd in qmd_files) {
     if (!file.copy(qmd, rendered_qmd, overwrite = TRUE)) {
       stop("Could not copy vignette source for freshness check: ", rel)
     }
-    run_quarto(rendered_qmd, repo_root)
+    run_quarto(rendered_qmd, if (use_installed) check_root else repo_root)
     rendered_md <- file.path(check_root, rel_md)
     if (!file.exists(rendered_md)) {
       stop("Quarto did not produce the expected Markdown: ", rendered_md)

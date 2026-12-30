@@ -34,13 +34,18 @@ jobs:
         run: |
           test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
           sha256sum ledgr_*.tar.gz | cmp tarball.sha256 -
+          R CMD INSTALL ledgr_*.tar.gz
       - name: Check documentation freshness
         if: inputs.certify
-        run: Rscript --vanilla tools/render-vignettes-gfm.R --check --all
+        run: Rscript --vanilla tools/render-vignettes-gfm.R --check --all --installed
       - name: Build pkgdown site
         env: {CERTIFY: "${{ inputs.certify }}"}
         run: |
-          if [ "$CERTIFY" = true ]; then R CMD INSTALL g0/ledgr_*.tar.gz; fi
+          if [ "$CERTIFY" = true ]; then
+            execute_dir=$(mktemp -d)
+            printf '%s\n' 'project:' '  render: ["*.qmd"]' 'knitr:' '  opts_knit:' \
+              "    root.dir: '$execute_dir'" > vignettes/_quarto.yaml
+          fi
           Rscript --vanilla -e 'pkgdown::build_site(new_process = FALSE, install = Sys.getenv("CERTIFY") != "true")'
       - name: Identify and pack site
         working-directory: docs
