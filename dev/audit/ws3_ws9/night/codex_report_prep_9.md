@@ -81,3 +81,9 @@ Valid dispatcher/V2 worker passed (`rollback/valid-single.log`); all 20 full-run
 PID reuse follow-up on `a1a7b2f85`: reproduced the false refusal with synthetic equal PIDs and distinct creation times (`E:/ledgr-tmp/night-prep/v2/pid-reuse/before.log`).
 Workers now record PID plus `ps::ps_create_time()` in each result and clock row; all 20 process instances are checked. Distinct births pass; equal PID/equal birth refuses (`after2.log`, `post.log`); V2 remains 110 lines.
 The full rerun and separate check passed (`pid-reuse/{parent.stdout,check}.log`), resolving the earlier PID-blocked status; changed timing values and accompanying totals above were replaced with this rehearsal's output.
+
+## Third correction round
+
+On `0499e6f46`, reproduced acceptance of creation-time shifts 0.999999, 1 and 1.000001 seconds; all now refuse. Creation-time CSV strings use 17 significant digits and exact comparison; clean identity passes (`E:/ledgr-tmp/night-prep/v2/third-correction/{before,after}.log`).
+Clean common dispatcher and full V2 parent/check passed (`third-correction/{common-clean,clean.stdout,check}.log`); V2 remains 110 lines. Only creation-time serialization/comparison and the required limitation comment changed.
+Stated limitation: check mode accepts a negative worker wall time in a deliberately hand-edited record; the run path already refuses a backward clock, so no run can write one.

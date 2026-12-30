@@ -99,12 +99,12 @@ stopifnot(nrow(rows) == 54L, all(rows$build_commit == commit), all(rows$duckdb_v
   with(rows, all(ifelse(clock == "first", is.na(close_seconds), is.finite(close_seconds) & close_seconds > 0))), all(is.finite(as.matrix(processes))), nrow(unique(processes)) == 20L)
 summary <- measure_summary(rows, c("fixture", "order", "clock"))
 if (a[1] == "parent") {
-  write.csv(rows, file.path(out, "clocks.csv"), row.names = FALSE)
+  write.csv(transform(rows, process_created = sprintf("%.17g", process_created)), file.path(out, "clocks.csv"), row.names = FALSE)
   write.csv(summary, file.path(out, "summary.csv"), row.names = FALSE)
   writeLines("Clocks share a process and may carry order effects; control runs forced before first/warm. No V2 ratio gate.",
     file.path(out, "summary-note.txt"))
-} else {
-  stopifnot(isTRUE(all.equal(read.csv(file.path(out, "clocks.csv")), rows, check.attributes = FALSE)),
+} else { # Hand-edited negative worker_wall passes check mode; the run path refuses backward clocks and cannot write one.
+  stopifnot(identical(read.csv(file.path(out, "clocks.csv"), colClasses = c(process_created = "character"))$process_created, sprintf("%.17g", rows$process_created)), isTRUE(all.equal(read.csv(file.path(out, "clocks.csv")), rows, check.attributes = FALSE)),
     isTRUE(all.equal(read.csv(file.path(out, "summary.csv")), summary, check.attributes = FALSE)))
 }
 cat("V2 complete: 14 main, 4 order controls, 2 untimed traces; identities and books equal.\n")
