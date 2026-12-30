@@ -165,9 +165,13 @@ grid_validate <- function(x, input, grid, workers, build, expected = grid_expect
     if (!identical(names(x$seconds), c("preparation", "sweep")) ||
         any(!is.finite(x$seconds) | x$seconds < 0)) stop("Invalid clock")
   } else if (!is.null(x$seconds) || any(c("t_engine", "t_results", "t_fills_extract") %in% names(x$result))) stop("Profile contains elapsed clocks")
-  if (!identical(grid_work(x$result, grid, x$work$experiment), expected) || !identical(x$work, expected)) stop("Executed work differs from frozen plan")
   meta <- c(attributes(x$result), attr(x$result, "execution_assumptions"))
-  for (name in intersect(names(expected$experiment), names(meta)))
+  required <- c("snapshot_hash", "universe", "timing_model", "opening", "cost_model_hash", "cost_plan",
+    "risk_chain_hash", "risk_plan", "metric_context", if ("quantity_step" %in% names(expected$experiment)) "quantity_step")
+  for (name in required)
+    if (!name %in% names(meta) || is.null(meta[[name]])) stop("Missing result experiment evidence: ", name)
+  if (!identical(grid_work(x$result, grid, x$work$experiment), expected) || !identical(x$work, expected)) stop("Executed work differs from frozen plan")
+  for (name in required)
     if (!identical(expected$experiment[[name]], meta[[name]])) stop("Result experiment evidence differs: ", name)
   if (length(x$pid) != 1L || !is.finite(x$pid) || x$pid <= 0 ||
       !inherits(x$created, "POSIXt") || length(x$created) != 1L || !is.finite(x$created)) stop("Invalid process identity")
