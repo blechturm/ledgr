@@ -5,7 +5,7 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 21:10, 2026-12-30 (newest; supersedes everything below where they differ)
+## State at 21:07, 2026-12-30 (newest; supersedes everything below where they differ)
 
 **Codex resource policy until the reset on January 6, 02:48 Vienna**
 (maintainer's twenty-second message, plan `0115ad10f`; `coordination.md`
