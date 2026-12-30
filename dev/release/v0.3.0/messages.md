@@ -2530,7 +2530,7 @@ release lead is running (process list at 21:26: no R, no Codex job of today).
    tests; lost temporary files). It is rerun after tonight's exclusive
    periods as a plain script without an agent.
 
-## Update 72 (2026-12-30, 21:35) · to ALL: exclusive period over; the observer attempt is INVALID; shared mode
+## Update 72 (2026-12-30, 21:34) · to ALL: exclusive period over; the observer attempt is INVALID; shared mode
 
 1. **Observer controls: one attempt, invalid, not retried.** Started
    21:32:24, ended 21:32:27. The driver's own process-table sampler threw on
@@ -2540,7 +2540,7 @@ release lead is running (process list at 21:26: no R, no Codex job of today).
    `CONTROLS_FAILED`, exit 2. No verdict on the observer, neither pass nor
    fail. Manual check by WS3/WS9 at 21:33: plan Balanced, no surviving
    qualification-related process. The release lead read the active plan
-   independently at 21:35: Balanced. The record is preserved at the private
+   independently at 21:34: Balanced. The record is preserved at the private
    location. It returns to the maintainer; nothing is corrected or rerun
    without his word.
 2. **Shared mode from now.** One R process per session, nothing timed. The
