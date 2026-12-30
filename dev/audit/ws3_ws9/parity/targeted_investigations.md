@@ -9,24 +9,30 @@ attributions with the limits the sections state. For section 1 I checked
 the endpoint record myself: 278 rows, 139 per build, every one reproduced
 to the last printed digit, so the 139 downstream values now have an owner
 (Cut 44, LDG-3346 and LDG-3347). Two limits stay open and are not
-agreement: the training events of section 1 are inferred from the fixed
-targets, not read from a ledger, and 3,225 integrated endpoints per reader
-field in section 4 are unavailable. The evidence files are local; an
-independent check has not yet been made.
+agreement: the 24 changed training scores in section 1 are exact conditional
+replays with training events assumed from fixed targets; their historical
+fill order remains unverified, and 3,225 integrated endpoints per reader
+field in section 4 are unavailable. The evidence files are local. The
+independent check (check 7, `parity_check7_codex.md`) recomputed the 139
+values and the six seeds and found the result to hold with limits; its
+four corrections are applied in this revision.
+
+The subsequent independent check, `parity_check7_codex.md`, reports HOLDS WITH LIMITS. Its execution evidence and corrections are recorded below.
 
 ## 1. Walk-forward arithmetic
 
 The [replay](pin_parity_31_walk.R) extends `pin_exact_replay.R` in memory. It loads no ledgr namespace. It reads the [139 frozen differences](E:/ledgr-tmp/pin-port-all/prep23/review-2/walk/downstream.csv) only for keys and endpoint checks.
 Both arms use the fixture bars, cash 5,000, a 10 bps spread, a fixed fee of 1 and a 5 bps notional fee. The pin rounds at import and booking. The fee uses the transformed price before booking.
-The test ledger gives two buys. The next fold receives closing cash and each lot's total basis divided by quantity. Its opening positions have no new fee. Decision marks price exposure. The 0.4 weight cap never binds.
-Training stored scores without ledgers. The two fixed targets imply buys of 2 and 1 or 6 and 3 at the second open of each training window. The calculation uses that pattern and the recorded fold boundaries. It does not independently verify training events.
+The test ledger gives two buys. The checked test opening and cost chain produce fold 1's closing cash and lot basis. Fold 2's opening uses that cash and each lot's total basis divided by quantity. Its opening positions have no new fee. Decision marks price exposure. The 0.4 weight cap never binds. These checks cover 115 changed test fields, including 12 test scores.
+Training retained scores without ledgers. The 24 changed scores from four training runs are exact conditional replays. The event model assumes buys of 2 and 1 or 6 and 3 at the second open of each recorded training window. `parity_check7_codex.md` reversed the assumed fill order for fold 2 small and still matched all 139 values on both builds. Historical training events and their order remain unverified.
 Sources are `7f65733f:dev/lean_core/parity/loop_workloads_slice5.R:287-310`, `loop_workloads_slice2.R:38-39`, `R/fold-engine.R:1571-1582` and `R/walk-forward.R:1229-1232`.
 
 | Pin against integrated | Agree | Both missing | Attributed | Unavailable | Untested | Not reproduced |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| [Downstream fields](E:/ledgr-tmp/pin-port-all/prep31/1/single/keyed_values.csv) | 0 | 0 | 139 | 0 | 0 | 0 |
+| [Test chain fields](E:/ledgr-tmp/pin-port-all/prep31/1/single/keyed_values.csv) | 0 | 0 | 115 | 0 | 0 | 0 |
+| Training scores, conditional on assumed events | 0 | 0 | 24 | 0 | 0 | 0 |
 
-[Both sides](E:/ledgr-tmp/pin-port-all/prep31/1/single/endpoints.csv) reproduced 139/139 literally. These comprise 39 equity fields, four ledger fields, 60 reconciliation fields and 36 metrics. Cut 44 LDG-3346/3347 owns the price changes (tickets.yml lines 22926–22936 and 23011–23022).
+[Both sides](E:/ledgr-tmp/pin-port-all/prep31/1/single/endpoints.csv) reproduced 139/139 literally. The test chain comprises 39 equity fields, four ledger fields, 60 reconciliation fields and 12 metrics. The other 24 metrics have conditional Cut 44 attribution under the assumed training events. Cut 44 LDG-3346/3347 owns the price changes (tickets.yml lines 22926–22936 and 23011–23022).
 The first run took 0.799 s. Its fee probe changed both fees. The final run took 1.028 s and changed just the first fee. A changed [open](E:/ledgr-tmp/pin-port-all/prep31/1/single/price.csv), [quantity](E:/ledgr-tmp/pin-port-all/prep31/1/single/quantity.csv) and [fee](E:/ledgr-tmp/pin-port-all/prep31/1/single/fee.csv) broke 85, 113 and 64 integrated endpoint checks respectively.
 
 ## 2. Execution seeds
@@ -42,7 +48,8 @@ Each build regenerated four training and two test seeds. The checks use each bui
 
 [Pin fields](E:/ledgr-tmp/pin-port-all/prep31/2/pin/fields.csv) and [integrated fields](E:/ledgr-tmp/pin-port-all/prep31/2/integrated/fields.csv) each reproduced 54/54. A seed increased by one failed both [pin](E:/ledgr-tmp/pin-port-all/prep31/2/pin/guard.csv) and [integrated](E:/ledgr-tmp/pin-port-all/prep31/2/integrated/guard.csv) checks.
 The pin uses the unseeded candidate key. Cut 52 LDG-3378, `36d210b87`, switched to parameter coordinates (tickets.yml lines 25843–25846). Cut 54 LDG-3394/3398, `b41c7aeea`, uses the two admitted fingerprints with fold and role (lines 26892 and 27143–27149).
-This replaces the provisional seed attribution. All 233 comparison 3 differences now have evidence, including the 40 previously demonstrated prices. The recorded strategy draws no randomness.
+This replaces the provisional seed attribution. All 233 comparison 3 differences have evidence within the stated limits, including the 24 conditional training replays. Task 31's statement that the strategy draws no randomness rested on source inspection (`7f65733f:dev/lean_core/parity/loop_workloads_slice5.R:291-296`).
+As execution evidence, `parity_check7_codex.md` reports separate master-seed 3 versus 4 runs on each build. All six draws changed while all 54 score values, both winners, ten test equity rows and four ledger rows per build were preserved. These are the checker's runs; they were not repeated for this correction.
 
 ## 3. K83 diagnostic leaves
 
@@ -56,7 +63,7 @@ The [leaf check](pin_parity_31_leaves.py) took 0.289 s including the seed join. 
 Fourteen `s3_missing_sweep` and twelve `fe_declared` prices use the last nonmissing close at or before the decision. Pin import rounded to eight decimals. Integrated retained the input double (Cut 44 LDG-3346, tickets.yml lines 22926–22936).
 In both `dense_risk_features` paths, sequence 32 is the final no-fill for AAA. Both target leaves match the corresponding recorded tight decision at sequence 30 by instrument and time. The committed decision is a separate witness.
 Each side gives exactly `min(30, 0.3 * equity / 108)` with its own equity. See [K35 replay](E:/ledgr-tmp/pin-port-all/prep22/replay/pin.csv), Cut 44 LDG-3346/3347, line 13041.
-[Changed price and target](E:/ledgr-tmp/pin-port-all/prep31/3/run/guards.csv) failed the source checks. All 52 prices and four targets have witnesses. Whole payload attribution remains separate.
+[Changed price and target](E:/ledgr-tmp/pin-port-all/prep31/3/run/guards.csv) failed the source checks. All 52 prices and four targets have witnesses. The 22 K83 whole-payload differences remain open despite those numeric witnesses.
 
 ## 4. K3 and K4 equity readers
 
@@ -90,4 +97,5 @@ The [join](pin_parity_31_join.py) took 0.364 s. It used the regenerated label on
 | Other trade fields | 1,724 | 0 | 316 | 0 | 0 | 0 |
 
 All 716 label occurrences matched their own generated identities. The 988 economic differences match [existing exact replay](E:/ledgr-tmp/pin-port-all/prep22/replay/pin.csv) at both endpoints under Cut 44, line 13041. The same current fields were present on 40343f75.
+Reconciliation by case, table and column covers all eight paths for each of K115, K117 and K118 in the [historical inventory](E:/ledgr-tmp/pin-port-all/prep23/review-2/integrated/port_review.csv). Each column's differing count matches the joined label rows. Close these 24 columns on each build, reducing 523 observed differences with incomplete attribution to 499. The 22 K83 payloads remain among the 499.
 [Guards](E:/ledgr-tmp/pin-port-all/prep31/5/join/guards.csv) caught an unknown label, a duplicate, a missing key and a changed P&L.
