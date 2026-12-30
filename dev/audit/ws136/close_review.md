@@ -35,3 +35,50 @@ Line numbers are from `1c07054f8`. Each replacement is test-only.
 | Result reads `503–504` · 1 | Superseded by lines 62–64 and 327–336. Check both endpoints to the second in the UTC header. Keep the independent `Closed Trades` count. |
 
 I read the accepted proposal and review, maintainer decisions, register, repository rules, optimization guide, implementation record, diff, measurement matrix and all three capture widths. I ran serial, debug-on R 4.6.1 single cases from exported source with an existing native library and scratch storage. Reverting the cash wording failed 12 assertions. Restoring the nonempty-window bypass failed six and produced an 88-column lead line. I reproduced 31 legacy failures and the indexing error directly and classified the rest from the assertions and recorded results. The checkout stayed clean. The paired R1 rerun, Cut 65 reconciliation, full debug suite, debug comparison, build, check and renders remain outside this review.
+---
+
+<!-- Focused confirmation of the corrections at 552b0ccd0. Fresh Codex session, 2026-12-30. Verbatim, local home prefix redacted. CHANGES_REQUIRED: several replaced assertions still accept incorrect output. -->
+
+# WS136: focused confirmation of the corrections
+
+**CHANGES_REQUIRED** at `552b0ccd0`. The formatter correction and all six topic files passed. Several assertion groups still accepted incorrect output in isolated tests.
+
+## 1. Finding 1
+
+The focused print recovered the exact ordered IDs and stayed within 48, 80 and 120 columns for one 64-character ID and for 97 IDs. The witness passed 16/16 checks. Restoring the old print method in memory produced two failures at width 48, with lines of 64 and 60 columns.
+
+The loop over words is gone. The formatter splits long IDs in vector batches. The `610130b4a..cbba88f49` R diff changes only the focused affected-ID entry at runtime. All prior capture lines are unchanged.
+
+## 2. Finding 3
+
+NEWS, the roxygen source and the help page now correctly put the assumption warning and its declaring arguments before the overview header. The help page’s existing list of valuation headlines still omits `STOPPED`.
+
+## 3. The nine groups
+
+The test diff stayed within the nine approved groups. No fixture or setup changed. Typed missing values, unavailable and zero counts, unknown execution and exposure, and inapplicable exposure basis remain distinct.
+
+- **Completion 193, 203–205.** Exact ID, status, stop code and compact window. Both full UTC windows are compared in order below the lead. Lead width, line count and blank-line checks remain.
+- **Completion 207–208, 217–219.** The exact count of two appears once. The STOPPED pulse, `AAA` holding and other once-only checks remain.
+- **Completion 222–229.** The joined status and valued period match exactly. The unique bare completion call immediately follows and evaluates to the expected completion value.
+- **Completion 231–234, 248–249, 263–264.** The joined STOPPED entry retains the pulse and holding count. Clipping and restoration are covered on the stopped fixture, but a second restored `Run ID:` line passes. The DONE check also accepts `Completion Evidence: summary(bt,what="completion")`.
+- **Completion 288–292.** Persisted DONE, typed missing values, the exact unavailable count and absent refusal routes remain asserted. The test selects its header check by looking for `Performance Metrics:`. An overview that drops its valued period and adds that heading passes.
+- **Completion 346.** Counts, live/reopened parity, primary reason, affected IDs, first refusal instrument and timestamp, and explained outcome and reason remain asserted. The joined command is compared exactly and evaluated. The check accepts a bare call without `First cash refusal:`, and the separate wrapped-call witness accepts a break immediately after `ledgr_run_explain(`.
+- **Persistence 107.** The exact unavailable print replaces the substring check. Typed missing values, live/reopened evidence, persisted INCOMPLETE and every corruption refusal remain asserted.
+- **Plan 93–94, 97.** The joined fixed-basket and membership entries match exactly, with ordering, indentation, uniqueness, horizon and evidenced-run assumption checks retained.
+- **Result reads 503–504.** Both UTC endpoints and the independent closed-trades count of one remain exact. The new normalization accepts an unnecessary header split at 80 columns. The unchanged width sweep accepts `FAILED` at 48 columns when the timestamps are correct.
+
+## 4. Topic results
+
+| Topic | Passed |
+|---|---:|
+| Completion and valuation disclosure | 919 |
+| Corporate actions and valuation | 190 |
+| Persistence completion evidence | 183 |
+| Plan and result disclosure | 113 |
+| Result reads and explanations | 863 |
+| Standard metrics | 90 |
+| **Total** | **2,358** |
+
+Zero failures, errors, warnings or skips across 80 cases. I ran the six topic files, the corrected and reverted witness, and the incorrect-output controls serially in debug-on R 4.6.1 from the `552b0ccd0` scratch export, reusing the existing native DLL. R finished at 14:06 local time. The checkout was untouched.
+
+I read the close review, the full Fourteenth message, the implementation table, both diffs, the relevant Cut 72 layout requirements, and the NEWS, help and capture evidence.
