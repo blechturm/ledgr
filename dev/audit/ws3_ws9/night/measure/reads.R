@@ -28,6 +28,17 @@ p28_peak <- function() {
   stopifnot(length(x) == 2L, all(is.finite(x)), all(x > 0))
   x
 }
+p28_peak_check <- function(x) {
+  stopifnot(identical(names(x), c("peak_wset", "peak_pagefile")), length(x) == 2L,
+    all(vapply(x, function(v) is.numeric(v) && length(v) == 1L && is.finite(v) && v > 0, TRUE)))
+}
+p28_manifest_check <- function(m) {
+  stopifnot(!any(vapply(m, function(x) is.function(x) || is.environment(x), TRUE)))
+  if (!is.null(m$experiment)) stop("Count callbacks are forbidden in timed manifests")
+}
+p28_history_axis <- function(d, instrument) {
+  d$ts_utc[d$stage == "decision" & d$instrument_id == instrument]
+}
 p28_equal <- function(x, y, label) {
   if (!identical(x, y)) stop("Part28 mismatch: ", label)
   invisible(TRUE)
@@ -43,7 +54,8 @@ p28_copy <- function(m, scratch) {
   # bindings must remain available, sealed and unchanged at their recorded path.
   s <- ledgr_snapshot_open(path, m$snapshot_id, verify = TRUE)
   p28_equal(ledgr_snapshot_info(s)$snapshot_hash[[1L]], m$root, "input sealed root")
-  list(snapshot = s, bt = ledgr_run_open(s, m$run_id), path = path)
+  opening <- p28_clock(function() ledgr_run_open(s, m$run_id))
+  list(snapshot = s, bt = opening$value, path = path, terminal_validation_opening = opening$seconds)
 }
 p28_surfaces <- c("overview", "completion", "valuation", "actions", "sizing",
                   "diagnostics", "point", "history", "successive", "fills", "equity", "ledger")
@@ -57,6 +69,7 @@ p28_read <- function(bt, surface, m) {
 }
 p28_expected <- function(m, surface) {
   if (!is.null(m$answers)) m <- modifyList(m, readRDS(m$answers))
+  p28_equal(m$history$ts_utc, p28_history_axis(m$tables$diagnostics, m$instrument), "history decision coverage")
   if (surface == "overview") return(m$overview)
   if (surface %in% c("completion", "valuation", "actions", "sizing")) return(m$overview[[surface]])
   # A point is the corresponding ordered row of the complete public history.
@@ -117,6 +130,11 @@ p28_build <- function(shape, kind, scratch) {
   p28_oracle(s, bt, bars, kind, ws3_input_digest(bars))
 }
 p28_check <- function(x) {
+  p28_peak_check(x$cold_peak)
+  if (x$surface == "history") p28_equal(x$cold$ts_utc, x$decision_axis, "history decision coverage")
+  if (x$kind %in% c("stopped", "noaction")) stopifnot(identical(names(x$control_clocks),
+    c("terminal_validation_opening", "first_read_after_terminal_validation")), length(x$control_clocks) == 2L,
+    all(is.finite(x$control_clocks)), all(x$control_clocks >= 0))
   stopifnot(x$surface %in% p28_surfaces, is.character(x$input_digest), nzchar(x$input_digest),
     identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"),
     length(x$seconds) == 2L, all(is.finite(x$seconds)), all(x$seconds >= 0),
@@ -211,22 +229,30 @@ p28_main <- function(a) {
     write.csv(rows, a[[6L]], row.names = FALSE); return(invisible(NULL))
   }
   if (mode == "lifecycle") {
-    x <- p28_lifecycle(a[[3L]], a[[5L]]); saveRDS(x, a[[6L]]); p28_lifecycle_check(x)
+    x <- p28_lifecycle(a[[3L]], a[[5L]]); p28_lifecycle_check(x); saveRDS(x, a[[6L]])
     write.csv(data.frame(clock = names(x$seconds), seconds = unname(x$seconds)), paste0(a[[6L]], ".csv"), row.names = FALSE)
     return(invisible(NULL))
   }
   stopifnot(mode == "read", a[[4L]] %in% p28_surfaces, !file.exists(a[[6L]]))
-  m <- readRDS(a[[3L]]); h <- p28_copy(m, a[[5L]])
+  m <- readRDS(a[[3L]]); p28_manifest_check(m); h <- p28_copy(m, a[[5L]])
   on.exit(ledgr_snapshot_close(h$snapshot), add = TRUE); on.exit(close(h$bt), add = TRUE)
   cold <- p28_clock(function() p28_read(h$bt, a[[4L]], m))
   peak <- p28_peak() # before the repeat, oracle loading or comparison
   again <- p28_clock(function() p28_read(h$bt, a[[4L]], m))
-  x <- list(surface = a[[4L]], input_digest = m$input_digest, build = m$build,
+  x <- list(surface = a[[4L]], kind = m$kind, input_digest = m$input_digest, build = m$build,
     seconds = c(cold = cold$seconds, repeated = again$seconds), cold_peak = peak,
     cold = cold$value, repeat_value = again$value, expected = p28_expected(m, a[[4L]]))
-  saveRDS(x, a[[6L]]); p28_check(x)
-  write.csv(data.frame(surface = x$surface, cold = x$seconds[[1L]], repeated = x$seconds[[2L]],
+  x$decision_axis <- p28_history_axis(p28_expected(m, "diagnostics"), m$instrument)
+  if (m$kind %in% c("stopped", "noaction")) x$control_clocks <- c(
+    terminal_validation_opening = h$terminal_validation_opening, first_read_after_terminal_validation = cold$seconds)
+  if (!is.null(x$control_clocks)) names(x$seconds)[1L] <- "first_read_after_terminal_validation"
+  p28_check(x); saveRDS(x, a[[6L]])
+  if (!is.null(x$control_clocks)) write.csv(data.frame(clock = names(x$control_clocks), seconds = unname(x$control_clocks)),
+    paste0(a[[6L]], ".control-clocks.csv"), row.names = FALSE)
+  row <- data.frame(surface = x$surface, cold = x$seconds[[1L]], repeated = x$seconds[[2L]],
     peak_wset = peak[[1L]], peak_pagefile = peak[[2L]], rows = if (is.data.frame(x$cold)) nrow(x$cold) else length(x$cold),
-    output_bytes = as.numeric(object.size(x$cold)), store_bytes = file.size(h$path)), paste0(a[[6L]], ".csv"), row.names = FALSE)
+    output_bytes = as.numeric(object.size(x$cold)), store_bytes = file.size(h$path))
+  if (!is.null(x$control_clocks)) { names(row)[2L] <- names(x$control_clocks)[2L]; row$terminal_validation_opening <- h$terminal_validation_opening }
+  write.csv(row, paste0(a[[6L]], ".csv"), row.names = FALSE)
 }
 if (sys.nframe() == 0L) p28_main(commandArgs(TRUE))

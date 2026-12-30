@@ -15,11 +15,29 @@ p28_wf_input <- function(input, n) {
 }
 p28_wf_ex <- function(s, input) {
   if (!is.null(input$experiment)) return(input$experiment(s))
+  p28_wf_factory(s)
+}
+p28_wf_factory <- function(s) {
   ledgr_experiment(s, function(ctx, params) {
     t <- ctx$flat(); t[] <- params$qty; t
   }, opening = ledgr_opening(1e7), cost_model = ledgr_cost_zero())
 }
 p28_wf_check <- function(x) {
+  p28_equal(x$folds$fold_seq, x$expected_folds, "expected folds")
+  stopifnot(length(x$expected_folds) > 0L, length(x$tests) == length(x$expected_folds),
+    length(x$trade_reference) == length(x$expected_folds), identical(x$rule, list(metric = "annualized_return", direction = "max")))
+  previous <- NULL
+  for (i in x$expected_folds) {
+    r <- x$scores[x$scores$fold_seq == i & x$scores$window == "train" & x$scores$metric_name == x$rule$metric &
+      x$scores$status == "DONE" & is.finite(x$scores$metric_value), ]
+    winner <- if (nrow(r)) sort(r$candidate_key[r$metric_value == max(r$metric_value)], method = "radix")[[1L]] else previous
+    stopifnot(length(winner) == 1L)
+    p28_equal(x$folds$selected_candidate_key[[i]], winner, "declared argmax winner")
+    previous <- winner
+    p28_equal(p28_trade_frame(x$tests[[i]]$fills), x$trade_reference[[i]], "independent ordered held-out fills")
+    p28_equal(p28_trade_frame(x$tests[[i]]$trades),
+      p28_trade_frame(x$trade_reference[[i]][x$trade_reference[[i]]$side == "SELL", , drop = FALSE]), "independent ordered held-out trades")
+  }
   stopifnot(identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"), nzchar(x$input_digest),
     all(is.finite(x$seconds)), all(x$seconds >= 0), x$n == nrow(x$grid),
     identical(x$folds$fold_seq, seq_len(nrow(x$folds))),
@@ -47,7 +65,15 @@ p28_wf_check <- function(x) {
 }
 p28_wf_economics <- function(bt) {
   list(run_id = bt$run_id, seed = bt$config$engine$seed, metrics = ledgr_compute_metrics(bt),
-    fills = ledgr_results(bt, "fills"), equity = ledgr_results(bt, "equity"), ledger = ledgr_results(bt, "ledger"))
+    fills = ledgr_results(bt, "fills"), trades = ledgr_results(bt, "trades"), equity = ledgr_results(bt, "equity"), ledger = ledgr_results(bt, "ledger"))
+}
+p28_trade_columns <- c("ts_utc", "instrument_id", "side", "qty", "price", "fee")
+p28_trade_frame <- function(x) as.data.frame(lapply(x[p28_trade_columns], identity), row.names = NULL)
+p28_trade_reference <- function(bt) {
+  # Primitive durable ledger, independently of the fill/trade reconstruction reader.
+  d <- ledgr_results(bt, "diagnostics"); stopifnot(all(d$position_after[is.finite(d$position_after)] >= 0))
+  e <- as.data.frame(ledgr_results(bt, "ledger")); e <- e[e$event_type == "FILL", p28_trade_columns]
+  p28_trade_frame(e)
 }
 p28_wf_run <- function(input, n, scratch) {
   data <- p28_wf_input(input, n)
@@ -65,6 +91,7 @@ p28_wf_run <- function(input, n, scratch) {
   w <- rolling$value
   # Cut 68: only live handles are closed; NULL slots remain fold-aligned.
   on.exit(lapply(w$test_runs, function(bt) if (inherits(bt, "ledgr_backtest")) close(bt)), add = TRUE)
+  trade_reference <- lapply(w$test_runs, p28_trade_reference)
   tests <- lapply(w$test_runs, p28_wf_economics)
   view <- ledgr_walk_forward_open(s, w$session_id)
   grid <- ledgr_walk_forward_grid(s, w$session_id)
@@ -99,6 +126,7 @@ p28_wf_run <- function(input, n, scratch) {
       ledgr_rule_argmax("annualized_return"), seed = data$seed); "accepted" }, error = function(e) class(e)[[1L]])
   }
   x <- list(build = "5bec69a3e7e5846789bbb221d46d12dae865450d", input_digest = ws3_input_digest(data$bars),
+    expected_folds = seq_along(data$folds), rule = list(metric = "annualized_return", direction = "max"), trade_reference = trade_reference,
     n = n, grid = grid, reopened_grid = ledgr_walk_forward_grid(s, w$session_id),
     folds = w$folds, reopened_folds = restored$folds, scores = w$scores, reopened_scores = restored$scores,
     candidate = candidate, reopened_candidate = ledgr_candidate(restored, fold_seq = 1L),
@@ -124,7 +152,7 @@ p28_wf_main <- function(a) {
   }
   stopifnot(a[[1L]] == "run", !file.exists(a[[6L]]))
   x <- p28_wf_run(a[[3L]], as.integer(a[[4L]]), a[[5L]])
-  saveRDS(x, a[[6L]]); p28_wf_check(x)
+  p28_wf_check(x)
   write.csv(data.frame(clock = names(x$seconds), seconds = unname(x$seconds)), paste0(a[[6L]], ".csv"), row.names = FALSE)
   # Independent full public answers for later untimed session-reader counts.
   s <- ledgr_snapshot_open(file.path(a[[5L]], "study.duckdb"), "study", verify = TRUE)
@@ -141,12 +169,11 @@ p28_wf_main <- function(a) {
   m$reference$promotion <- ledgr_promotion_context(promoted)
   m$reference$promotion_id <- m$reference$promotion
   m$promotion_run_id <- "promoted"
-  m$experiment <- if (!is.null(data$experiment)) data$experiment else function(s) {
-    ledgr_experiment(s, function(ctx, params) { t <- ctx$flat(); t[] <- params$qty; t },
-      opening = ledgr_opening(1e7), cost_model = ledgr_cost_zero())
-  }
+  count_experiment <- if (!is.null(data$experiment)) data$experiment else p28_wf_factory
   keys <- c("overview", "metrics", "tables", "history", "reference")
   m$answers <- paste0(a[[6L]], ".answers.rds"); saveRDS(m[keys], m$answers)
-  m[keys] <- NULL; saveRDS(m, paste0(a[[6L]], ".input.rds"))
+  m[keys] <- NULL; p28_manifest_check(m); saveRDS(m, paste0(a[[6L]], ".input.rds"))
+  m$experiment <- count_experiment; saveRDS(m, paste0(a[[6L]], ".counts.rds"))
+  saveRDS(x, a[[6L]]) # Only after all output and manifest checks succeed.
 }
 if (sys.nframe() == 0L) p28_wf_main(commandArgs(TRUE))

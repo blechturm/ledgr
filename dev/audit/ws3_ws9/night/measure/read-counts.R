@@ -42,6 +42,9 @@ p28_count_untrace <- function() {
   p28_count_log$tracing <- FALSE
 }
 p28_count_check <- function(x) {
+  if (x$surface %in% c("promotion", "promotion_id") && any(grepl(
+    "SELECT r.run_id, r.status, r.config_binding", x$statements$statement, fixed = TRUE)))
+    stop("Opener header found in promotion-reader trace")
   stopifnot(identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"),
     nzchar(x$input_digest),
     all(x$statements$operation %in% c("dbGetQuery", "dbSendQuery", "dbFetch", "dbExecute", "dbSendStatement")),
@@ -56,6 +59,8 @@ p28_count_check <- function(x) {
 p28_counts <- function(m, surface, scratch) {
   h <- p28_copy(m, scratch)
   on.exit(ledgr_snapshot_close(h$snapshot), add = TRUE); on.exit(close(h$bt), add = TRUE)
+  if (surface == "promotion") { b <- ledgr_run_open(h$snapshot, m$promotion_run_id); on.exit(close(b), add = TRUE) }
+  if (surface == "promotion_id") ex <- m$experiment(h$snapshot)
   # Opening is disclosed separately, outside this reader-only inventory.
   p28_count_log$rows <- list(); p28_count_log$surface <- surface
   p28_count_trace(); on.exit(p28_count_untrace(), add = TRUE)
@@ -65,8 +70,8 @@ p28_counts <- function(m, surface, scratch) {
     folds = ledgr_walk_forward_folds(h$snapshot, m$session_id),
     scores = ledgr_walk_forward_scores(h$snapshot, m$session_id),
     grid = ledgr_walk_forward_grid(h$snapshot, m$session_id),
-    promotion = { b <- ledgr_run_open(h$snapshot, m$promotion_run_id); on.exit(close(b), add = TRUE); ledgr_promotion_context(b) },
-    promotion_id = ledgr_run_promotion_context(m$experiment(h$snapshot), m$promotion_run_id),
+    promotion = ledgr_promotion_context(b),
+    promotion_id = ledgr_run_promotion_context(ex, m$promotion_run_id),
     p28_read(h$bt, surface, m))
   p28_count_untrace()
   sql <- if (length(p28_count_log$rows)) do.call(rbind,
@@ -104,7 +109,7 @@ p28_counts_main <- function(a) {
   }
   stopifnot(a[[1L]] == "run", !file.exists(a[[6L]]))
   x <- p28_counts(readRDS(a[[3L]]), a[[4L]], a[[5L]])
-  saveRDS(x, a[[6L]]); p28_count_check(x)
+  p28_count_check(x); saveRDS(x, a[[6L]])
   write.csv(x$statements, paste0(a[[6L]], ".csv"), row.names = FALSE)
   write.csv(data.frame(operation = names(x$counts), calls = as.integer(x$counts), used_rows = x$used_rows,
     proofs = x$proofs, decoded_rows = x$decoded_rows), paste0(a[[6L]], ".totals.csv"), row.names = FALSE)

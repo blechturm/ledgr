@@ -16,6 +16,7 @@
 # distinguish retained output from transient native or R workspace allocation.
 source("dev/audit/ws3_ws9/night/measure/reads.R")
 p28_reconstruction_check <- function(x) {
+  p28_peak_check(x$peak)
   stopifnot(x$workflow %in% c("reconstruct", "cold"),
     identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"), nzchar(x$input_digest),
     is.finite(x$seconds), x$seconds >= 0, all(is.finite(x$peak)), all(x$peak > 0),
@@ -28,6 +29,13 @@ p28_reconstruction_check <- function(x) {
     p28_equal(raw$cash, raw$equity_curve[c("ts_utc", "cash")], "complete reconstructed cash axis")
     p28_equal(raw$pnl, raw$equity_curve[c("ts_utc", "realized_pnl", "unrealized_pnl")], "complete reconstructed pnl axis")
     p28_equal(raw$positions, x$expected$positions, "terminal positions from public trace")
+    # Different summation order: bound rounding by 64 eps times total fill notional.
+    stopifnot(is.data.frame(x$pnl_reference), identical(names(x$pnl_reference), c("realized_pnl", "unrealized_pnl")),
+      nrow(x$pnl_reference) == nrow(raw$pnl), all(is.finite(as.matrix(x$pnl_reference))),
+      length(x$pnl_roundoff) == 1L, is.finite(x$pnl_roundoff), x$pnl_roundoff >= 0,
+      length(raw$pnl$realized_pnl) == nrow(x$pnl_reference),
+      all(abs(raw$pnl$realized_pnl - x$pnl_reference$realized_pnl) <= x$pnl_roundoff),
+      all(abs(raw$pnl$unrealized_pnl - x$pnl_reference$unrealized_pnl) <= x$pnl_roundoff))
   }
 }
 p28_reconstructed_equity <- function(x) {
@@ -48,6 +56,7 @@ p28_terminal_positions <- function(diagnostics, ids, cutoff) {
   data.frame(instrument_id = ids, qty = as.double(d$position_after[index]))
 }
 p28_reconstruction <- function(m, workflow, scratch) {
+  p28_manifest_check(m)
   path <- file.path(scratch, "peak.duckdb")
   if (file.exists(path) || !file.copy(m$db_path, path)) stop("A new copy is required")
   if (workflow == "reconstruct") {
@@ -62,6 +71,10 @@ p28_reconstruction <- function(m, workflow, scratch) {
       p28_expected(m, "diagnostics"), m$universe, tail(eq$ts_utc, 1L)))
     rows <- nrow(raw$equity_curve)
     expected_rows <- nrow(expected$equity)
+    refs <- readRDS(m$answers)
+    if (any(refs$tables$ledger$event_type != "FILL")) stop("Non-fill ledger needs a qualified independent P&L reference")
+    pnl_reference <- p28_pnl_reference(refs$tables$fills, eq, refs$reference$info$config$opening)
+    pnl_roundoff <- 64 * .Machine$double.eps * max(1, sum(abs(refs$tables$fills$qty * refs$tables$fills$price)))
     # Also compare the durable reader after reconstruction, on its own store.
     DBI::dbDisconnect(con, shutdown = TRUE)
     con <- NULL
@@ -81,7 +94,22 @@ p28_reconstruction <- function(m, workflow, scratch) {
   list(workflow = workflow, build = m$build, input_digest = m$input_digest,
     seconds = observed$seconds, peak = peak, raw_answer = raw, answer = answer, expected = expected,
     output_rows = rows, expected_rows = expected_rows, output_bytes = as.numeric(object.size(raw)),
+    pnl_reference = if (workflow == "reconstruct") pnl_reference else NULL,
+    pnl_roundoff = if (workflow == "reconstruct") pnl_roundoff else NULL,
     store_bytes = file.size(path), workspace = "OUTSTANDING: no public workspace/native phase observer")
+}
+p28_pnl_reference <- function(fills, equity, opening) {
+  # Independent arithmetic over public fills and marked position values; no replay call.
+  if (length(opening$positions) || any(fills$fee != 0)) stop("Independent P&L input requires flat opening and zero fees")
+  n <- nrow(equity); out <- data.frame(realized_pnl = numeric(n), unrealized_pnl = numeric(n))
+  if (!nrow(fills)) return(out)
+  stopifnot(all(fills$side %in% c("BUY", "SELL")))
+  realized <- cumsum(fills$realized_pnl)
+  basis <- cumsum(ifelse(fills$side == "BUY", fills$qty * fills$price, -fills$qty * fills$price + fills$realized_pnl))
+  i <- findInterval(as.double(equity$ts_utc), as.double(fills$ts_utc))
+  out$realized_pnl <- c(0, realized)[i + 1L]
+  out$unrealized_pnl <- equity$positions_value - c(0, basis)[i + 1L]
+  out
 }
 p28_reconstruction_main <- function(a) {
   stopifnot(length(a) == 6L); p28_start(a[[2L]], a[[5L]])
@@ -95,7 +123,7 @@ p28_reconstruction_main <- function(a) {
   }
   stopifnot(a[[1L]] == "run", a[[4L]] %in% c("reconstruct", "cold"), !file.exists(a[[6L]]))
   x <- p28_reconstruction(readRDS(a[[3L]]), a[[4L]], a[[5L]])
-  saveRDS(x, a[[6L]]); p28_reconstruction_check(x)
+  p28_reconstruction_check(x); saveRDS(x, a[[6L]])
   write.csv(data.frame(workflow = x$workflow, seconds = x$seconds,
     peak_wset = x$peak[[1L]], peak_pagefile = x$peak[[2L]], output_rows = x$output_rows,
     output_bytes = x$output_bytes, store_bytes = x$store_bytes), paste0(a[[6L]], ".csv"), row.names = FALSE)
