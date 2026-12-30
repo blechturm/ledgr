@@ -1792,6 +1792,32 @@ semantics; deterministic ordering and block boundaries; all existing
 corruption refusals and trust guarantees; bounded memory behaviour and
 qualification on representative real data.
 
+**2026-12-30.** Could `ledgr_sweep_open()` allocate less in R when validating
+retained child records, while preserving every fail-closed check?
+
+Cut 65 compared base `1c07054f8` with candidate `da41a0869` on a format-137
+control with 128 owners, 1,024 daily marks, 131,072 history rows and 34,048
+trades. Medians of batch averages, in ms/call, rose from 187.98 to 209.32
+for warm reopen (candidate/base ratio of medians 1.114) and from 2.59 to
+3.57 for all trades (1.382). Both were slower in 8/8 pairs. Reopen's median
+paired ratio was 1.090. Single-call Rprofmem counts rose from 5,007 to 5,314
+and recorded volume from 16.9 to 47.8 MiB (+30.9 MiB), excluding native
+allocations and page markers. Process working-set high-water before/after
+was 207.5/217.1 MiB on base and 225.5/253.0 MiB on candidate, including
+setup and opening. Memory was sampled once per arm and cell, outside paired
+timing.
+
+One attempt of eight pairs per cell was descriptive, with no release gate.
+Reopen pair 6 (204.34 to 423.24 ms/call) stayed in the sample. The host
+recorded non-R activity, including 170.859 CPU-seconds for `python.exe`
+between those arms' pre-slot snapshots. The outlier's cause, individual
+check costs and scaling remain unknown. `661c93258` was unmeasured.
+
+Any optimization must preserve the fail-closed checks: reopen validates the
+returned owners, endpoints, sequences and counts; the trades path checks
+admission, associations, counts and sequence and appends owner status.
+No release, ticket or commitment.
+
 <details>
 <summary>Original note (H007)</summary>
 
