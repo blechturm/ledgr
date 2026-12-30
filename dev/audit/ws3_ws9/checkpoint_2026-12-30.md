@@ -1,0 +1,61 @@
+# WS3/WS9 morning state, 2026-12-30
+
+Role: checkpoint for the release lead and the maintainer. Records are under
+`dev/audit/ws3_ws9/cut43_gate/` on this branch.
+
+## Completed overnight
+
+| Item | Result | Record |
+| --- | --- | --- |
+| Close-review patches on the joint candidate | Applied and confirmed; candidate `ab5e0794` | candidate branch |
+| Cut 43 gate window, the one authorized | Ran once, 00:37 to 01:48, 160 of 160 slots ok, Balanced restored. **Invalid: the shared checker refused the record** | `README.md` |
+| Localization of the read cost | Arrives with Cut 64, in the LDG-3458 read paths | `localization.md` |
+| Label defect | Cause, proposed correction, label dry run 10 of 10 | `label_defect.md` |
+
+## What stopped and why
+
+- **The window gives no verdict.** My input registry gave the rebuilt schema
+  137 Sharadar store another source text than the base arm's store, so the
+  checker found two work labels per Sharadar cell. My preparation error: the
+  exercise before the window ran one arm only. Nothing was retried.
+- **Two history gates read outside on the same data** (information only,
+  frozen arithmetic without the checker): later history 1.205 and first
+  history 1.133 against 1.05. All other gates read inside. The spread is
+  tight, so a repeat with one label would very likely read the same.
+- **Cause of the history cost:** an R check of every decision pulse's view
+  against its committed header, added by LDG-3458 for review round 1,
+  finding 1. About 0.4 s of the 0.5 to 0.6 s per history read. After rounds
+  1 and 2 enlarged that check I did not measure it against a build from
+  before the workstream. That omission is mine.
+- **Not written:** any repair. A further correction on LDG-3458 is the
+  maintainer's.
+
+## Needed from the maintainer
+
+1. **The invalid attempt.** The single window is spent. Is a second window
+   authorized, and when: on this candidate as it is, or only after item 2?
+2. **The history-read cost.** The options as I see them, without a
+   recommendation on the first two:
+   - a correction of the per-pulse R check in LDG-3458 (its own review and
+     witnesses; this diagnostic cannot say whether the gate then holds: it
+     would read between about 1.00 and 1.07);
+   - a reading of the two 1.05 history gates for a candidate that adds this
+     proof;
+   - both gates stay as they are and Cut 64 does not pass them.
+3. **The label.** May the two stores of one sealed snapshot at two store
+   schemas carry one source text, as the protocol's wording suggests? If
+   not, a new A/A record is needed before any window.
+4. **A checker dry run before a second window** needs the timing power plan
+   for about twelve minutes. Authorized or not?
+
+## Running now
+
+- Parity task 18 (the six corrections to the parity table) and the
+  reuse-first tooling inventory (task 16), both with Codex since about
+  03:00. Neither is reviewed yet; nothing from them goes on unreviewed.
+
+## Still owed, unchanged
+
+- The consolidated campaign budget, after the inventory.
+- The protocol-review corrections to `ws3-integrated-1` and the calibration
+  noise-margin proposal.
