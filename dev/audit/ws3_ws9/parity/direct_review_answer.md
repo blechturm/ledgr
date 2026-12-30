@@ -1,6 +1,6 @@
 # Preparation 20, review 1
 
-Comparisons 1 and 2 are complete. No possible behavioural difference appeared in the actual evidence. Counts below use distinct keys and fields.
+Comparisons 1 and 2 are complete. Comparisons 1 and 2 found no unexplained change in their shared fields. Counts below use distinct keys and fields.
 
 | Comparison by distinct key and field | Value agreements | Both missing | Attributed differences | Unavailable | Untested |
 | --- | ---: | ---: | ---: | ---: | ---: |
