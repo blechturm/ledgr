@@ -14,7 +14,8 @@ ok <- tryCatch(suppressWarnings({
       if (wf) identical(x$selection_reference, measure_selection_reference()) && x$n == e$n[i] && all(x$folds$status == "DONE") else
         identical(x$workers, e$workers[i]) && nrow(x$grid) == e$n[i] && all(x$result$status == "DONE") && all(x$result$n_trades > 0)
     pass <- pass && identical(as.list(launch[names(e)]), as.list(e[i, , drop = FALSE]))
-    if (wf) pass <- pass && identical(launch$selection_reference, measure_selection_reference()) && identical(x$input_files, measure_binding(measure_input(e$input[i])))
+    if (wf) pass <- pass && identical(launch$selection_reference, measure_selection_reference())
+    pass <- pass && tryCatch({ measure_binding(e$input[i], e$grid[i], x$input_files); TRUE }, error = function(e) FALSE)
     seconds <- if (pass) unname(x$seconds[if (wf) "rolling" else "sweep"]) else NA_real_
     data.frame(cell = match(e$cell[i], unique(e$cell)), seconds = seconds,
       count = as.integer(is.finite(seconds)), status = if (is.finite(seconds)) "pass" else "refuse")

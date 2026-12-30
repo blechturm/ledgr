@@ -102,18 +102,21 @@ p28_counts <- function(m, surface, scratch) {
 p28_counts_main <- function(a) {
   stopifnot(length(a) == 6L); p28_start(a[[2L]], a[[5L]])
   if (a[[1L]] == "check") {
-    x <- readRDS(a[[3L]]); p28_count_check(x)
+    x <- readRDS(a[[3L]])
+    measure_binding(x$input_files$input, x$input_files$grid, x$input_files); p28_count_check(x)
     rows <- p28_faults(x, p28_count_check, c("value", "expected", "used_rows", "counts", "statements", "build", "input_digest", "proofs", "decoded_rows"),
       file.path(a[[5L]], "planted"))
     write.csv(rows, a[[6L]], row.names = FALSE); return(invisible(NULL))
   }
   stopifnot(a[[1L]] == "run", !file.exists(a[[6L]]))
+  binding <- measure_binding(a[[3L]])
   m <- measure_input(a[[3L]]); m$build <- p28_commit()
   x <- p28_counts(m, a[[4L]], a[[5L]])
   p28_count_check(x)
   p28_csv(x$statements, paste0(a[[6L]], ".csv"))
   p28_csv(data.frame(operation = names(x$counts), calls = as.integer(x$counts), used_rows = x$used_rows,
     proofs = x$proofs, decoded_rows = x$decoded_rows), paste0(a[[6L]], ".totals.csv"))
+  x$input_files <- measure_binding(a[[3L]], expected = binding)
   saveRDS(x, a[[6L]])
 }
 if (sys.nframe() == 0L) measure_launch(function() p28_entry(p28_counts_main, commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/read-counts.R"), commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/read-counts.R", if (commandArgs(TRUE)[1] %in% c("schedule", "schedule-check")) 7L else 6L)

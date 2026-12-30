@@ -72,10 +72,8 @@ p28_clock <- function(f) { t <- as.numeric(Sys.time()); value <- f(); list(value
 p28_copy <- function(m, scratch, timed = TRUE) {
   for (field in c("run_id", "kind", "answers")) if (is.null(m[[field]])) stop("descriptor_field: ", field)
   path <- file.path(scratch, "reader.duckdb")
-  if (file.exists(path) || !file.copy(m$db_path, path)) stop("A new store copy is required")
-  s <- ledgr_snapshot_open(path, m$snapshot_id, verify = TRUE)
+  s <- measure_copy(m, path)
   ex <- p28_experiment(m, s); p28_payload(ex, m, read.csv(m$grid))
-  p28_equal(ledgr_snapshot_info(s)$snapshot_hash[[1L]], m$root, "input sealed root")
   opening <- if (timed) p28_clock(function() ledgr_run_open(s, m$run_id)) else list(value = ledgr_run_open(s, m$run_id), seconds = NULL)
   list(snapshot = s, bt = opening$value, path = path, terminal_validation_opening = opening$seconds)
 }
@@ -244,6 +242,7 @@ p28_main <- function(a) {
   }
   if (mode == "check") {
     x <- readRDS(a[[3L]])
+    measure_binding(x$input_files$input, x$input_files$grid, x$input_files)
     checker <- if (!is.null(x$live)) p28_lifecycle_check else p28_check
     checker(x)
     fields <- if (!is.null(x$live)) c("reopened", "seconds", "build", "input_digest", "axis") else
@@ -252,9 +251,11 @@ p28_main <- function(a) {
                        file.path(a[[5L]], "planted"))
     write.csv(rows, a[[6L]], row.names = FALSE); return(invisible(NULL))
   }
+  binding <- measure_binding(a[[3L]])
   if (mode == "lifecycle") {
     x <- p28_lifecycle(a[[3L]], a[[5L]]); p28_lifecycle_check(x)
     p28_csv(data.frame(clock = names(x$seconds), seconds = unname(x$seconds)), paste0(a[[6L]], ".csv"))
+    x$input_files <- measure_binding(a[[3L]], expected = binding)
     saveRDS(x, a[[6L]])
     return(invisible(NULL))
   }
@@ -279,6 +280,7 @@ p28_main <- function(a) {
     peak_wset = peak[[1L]], peak_pagefile = peak[[2L]], rows = if (is.data.frame(x$cold)) nrow(x$cold) else length(x$cold),
     output_bytes = as.numeric(object.size(x$cold)), store_bytes = file.size(h$path))
   if (!is.null(x$control_clocks)) { names(row)[2L] <- names(x$control_clocks)[2L]; row$terminal_validation_opening <- h$terminal_validation_opening }
+  x$input_files <- measure_binding(a[[3L]], expected = binding)
   p28_csv(row, paste0(a[[6L]], ".csv")); saveRDS(x, a[[6L]])
 }
 if (sys.nframe() == 0L) measure_launch(function() p28_entry(p28_main, commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/reads.R"), commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/reads.R", if (commandArgs(TRUE)[1] %in% c("schedule", "schedule-check")) 7L else 6L)

@@ -31,7 +31,7 @@ phase_profile <- function(path) {
 phase_normalization <- function(result, grid, input) {
   c(candidates = nrow(grid), pulses = nrow(grid) * length(input$axis), instruments = length(attr(result, "universe")),
     retained_returns = nrow(attr(result, "sweep_returns")), retained_trades = nrow(attr(result, "sweep_trades")),
-    returned_diagnostics = sum(vapply(result$diagnostics, nrow, 0L)))
+    returned_diagnostics = sum(vapply(result[["diagnostics"]], function(d) if (is.null(d)) 0L else nrow(d), 0L)))
 }
 phase_costs <- function(profile, normalization) {
   x <- profile$selected
@@ -41,7 +41,7 @@ phase_costs <- function(profile, normalization) {
   x$sample_seconds_per_unit <- ifelse(is.na(x$units) | x$units == 0, NA_real_, x$sample_seconds / x$units)
   x # Descriptive allocation at sample resolution, not isolated elapsed costs.
 }
-phase_run <- function(input, grid, workers, build, out, mode) {
+phase_run <- function(input, grid, workers, build, out, mode, binding) {
   grid_destination(grid, workers, out)
   if (nrow(grid) > 100L || file.exists(out)) stop("Large profile or existing result")
   if (mode == "profile") {
@@ -60,6 +60,7 @@ phase_run <- function(input, grid, workers, build, out, mode) {
     utils::write.csv(x$costs, paste0(out, ".phases.csv"), row.names = FALSE)
     utils::write.csv(x$profile$all, paste0(out, ".functions.csv"), row.names = FALSE)
   } else x <- grid_observe(input, grid, workers, build)
+  x$input_files <- measure_binding(binding$input, binding$grid, binding)
   x$mode <- mode; x$file <- basename(out)
   # Final independent validation belongs to the parent after the guarded observation exits.
   saveRDS(x, out); invisible(x)
@@ -68,11 +69,11 @@ phase_check <- function(out, input, grid, workers, build, reference) {
   mode <- if (workers == 1L) "profile" else "startup"
   expected <- if (workers == 1L) c("profile1.rds", "profile2.rds") else "startup1.rds"
   files <- measure_complete(data.frame(cell = mode, repetition = seq_along(expected), file = expected), out)
-  ref <- readRDS(reference); plan <- grid_expected(input, grid)
+  ref <- readRDS(reference); measure_binding(ref$input_files$input, ref$input_files$grid, ref$input_files); plan <- grid_expected(input, grid)
   grid_validate(ref, input, grid, 1L, build, plan)
   identities <- character(length(files))
   for (i in seq_along(files)) {
-    file <- files[i]; x <- readRDS(file)
+    file <- files[i]; x <- readRDS(file); measure_binding(x$input_files$input, x$input_files$grid, x$input_files)
     grid_validate(x, input, grid, workers, build, plan, clocked = mode == "startup")
     identities[i] <- paste(x$pid, as.numeric(x$created))
     launch <- utils::read.csv(paste0(file, ".launch.csv"), stringsAsFactors = FALSE)
@@ -107,7 +108,7 @@ phase_main <- function(a) {
   if (!workers %in% c(1L, 2L, 4L)) stop("Unsupported workers")
   if (mode %in% c("run-profile", "run-startup")) {
     if ((mode == "run-profile") != (workers == 1L)) stop("Mode/worker mismatch")
-    return(phase_run(input, grid, workers, build, a[7], substring(mode, 5)))
+    return(phase_run(input, grid, workers, build, a[7], substring(mode, 5), measure_binding(a[5], a[6])))
   }
   if (mode == "check") return(phase_check(a[7], input, grid, workers, build, a[9]))
   if (mode == "faults") {

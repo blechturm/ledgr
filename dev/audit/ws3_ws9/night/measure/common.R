@@ -29,6 +29,7 @@ measure_input <- function(path, extra = c("folds", "gap_folds", "seed", "rule", 
 }
 
 measure_copy <- function(m, path) {
+  path <- measure_output(path)
   if (file.exists(path) || !file.copy(m$db_path, path)) stop("fresh_copy_required")
   s <- ledgr::ledgr_snapshot_open(path, m$snapshot_id, verify = TRUE)
   info <- ledgr::ledgr_snapshot_info(s)
@@ -50,12 +51,29 @@ measure_output <- function(path) {
   parent <- normalizePath(dirname(path), winslash = "/", mustWork = TRUE)
   path <- file.path(parent, basename(path))
   if (file.exists(path)) path <- normalizePath(path, winslash = "/", mustWork = TRUE)
-  checkout <- tolower(normalizePath(".", winslash = "/"))
-  if (startsWith(tolower(paste0(path, "/")), paste0(checkout, "/"))) stop("checkout_output_refused")
+  parent <- if (dir.exists(path)) path else dirname(path)
+  repeat {
+    if (file.exists(file.path(parent, ".git"))) stop("checkout_output_refused")
+    next_parent <- dirname(parent)
+    if (identical(parent, next_parent)) break
+    parent <- next_parent
+  }
   path
 }
-measure_binding <- function(m) vapply(m[intersect(c("grid", "folds", "gap_folds"), names(m))],
-  function(path) digest::digest(file = path, algo = "sha256"), "")
+measure_binding <- function(input, grid = NULL, expected = NULL) {
+  m <- measure_input(input)
+  files <- c(list(descriptor = input), m[intersect(c("experiment", "grid", "folds", "gap_folds", "answers"), names(m))])
+  if (!is.null(grid)) files$grid <- grid
+  if (!is.null(m$run_id)) {
+    files$store <- m$db_path
+    if (file.exists(paste0(m$db_path, ".wal"))) files$wal <- paste0(m$db_path, ".wal")
+  }
+  binding <- list(input = input, grid = files$grid,
+    digests = vapply(files, function(path) digest::digest(file = path, algo = "sha256"), ""),
+    identity = m[intersect(c("snapshot_id", "root", "seed", "run_id", "session_id", "promotion_run_id"), names(m))])
+  if (!missing(expected) && !identical(binding, expected)) stop("expected_input_files_mismatch")
+  binding
+}
 measure_entry <- function(main, a, output_at) {
   options(measure.scratch = if (dir.exists(a[output_at])) a[output_at] else dirname(a[output_at]))
   main(a)
@@ -75,7 +93,10 @@ measure_launch <- function(main, a, script, output_at) {
   }
   label <- "REFUSE driver_error"
   tryCatch(suppressWarnings({
-    out <- measure_output(a[output_at]); prefix <- if (dir.exists(out)) file.path(out, "driver") else out
+    out <- measure_output(a[output_at])
+    if (a[1] %in% c("schedule", "schedule-check", "dispatch", "profile", "startup", "plan") && !dir.exists(out)) dir.create(out)
+    if (a[1] %in% c("schedule", "schedule-check", "dispatch", "profile", "startup", "plan") && !dir.exists(out)) stop("driver_error")
+    prefix <- if (dir.exists(out)) file.path(out, "driver") else out
     logs <- vapply(paste0(prefix, c(".console.log", ".error.log")), measure_output, "")
     child <- processx::run(file.path(R.home("bin"), "Rscript"), c("--vanilla", script, a),
       env = c("current", LEDGR_MEASURE_CHILD = "1"), stdout = logs[1], stderr = logs[2], error_on_status = FALSE)
@@ -126,6 +147,7 @@ measure_schedule <- function(a, script) {
     if (nrow(launch) != 1L || !identical(as.list(launch[fields]), as.list(row[fields])) || launch$status != 0L ||
         !is.finite(launch$wall_seconds) || launch$wall_seconds <= 0) stop("expected_run_mismatch")
     x <- readRDS(result)
+    measure_binding(row$input, row$grid, x$input_files)
     if (!phase && basename(script) == "walk-forward.R" && !identical(launch$selection_reference, measure_selection_reference())) stop("expected_reference_mismatch")
     records[[i]] <- x
     if (phase || grid_mode) {
@@ -133,7 +155,7 @@ measure_schedule <- function(a, script) {
       if (phase) grid_validate(readRDS(row$reference), m, grid_read(row$grid), 1L, build)
     } else {
       if (!identical(x$input_digest, m$input_digest) || !identical(x$build, a[4])) stop("expected_work_mismatch")
-      if (basename(script) == "walk-forward.R") { if (!identical(x$input_files, measure_binding(m))) stop("expected_input_files_mismatch"); if (x$n != row$n) stop("expected_work_mismatch"); p28_equal(x$rule, p28_wf_rule(m$rule), "expected rule"); p28_wf_check(x) }
+      if (basename(script) == "walk-forward.R") { if (x$n != row$n) stop("expected_work_mismatch"); p28_equal(x$rule, p28_wf_rule(m$rule), "expected rule"); p28_wf_check(x) }
       else if (basename(script) == "read-counts.R") { if (x$surface != row$selector) stop("expected_work_mismatch"); p28_count_check(x) }
       else if (row$mode == "lifecycle") p28_lifecycle_check(x)
       else { if (x$surface != row$selector) stop("expected_work_mismatch"); p28_check(x) }
@@ -207,7 +229,7 @@ measure_worker <- function(script, args, lib, commit, duckdb, temp, result,
     c("--vanilla", guard, temp, max_gib, max_minutes, min_free_gib, script, args),
     env = c("current", R_LIBS = paste(.libPaths(), collapse = .Platform$path.sep),
             TMPDIR = temp, TMP = temp, TEMP = temp),
-    stdout = paste0(result, ".stdout.log"), stderr = paste0(result, ".stderr.log"),
+    stdout = measure_output(paste0(result, ".stdout.log")), stderr = measure_output(paste0(result, ".stderr.log")),
     error_on_status = FALSE, timeout = 1000 * (60 * max_minutes + 10))
   wall <- measure_elapsed(started)
   list(status = child$status, wall_seconds = wall, result_file = result,

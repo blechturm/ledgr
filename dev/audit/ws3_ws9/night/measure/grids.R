@@ -208,6 +208,7 @@ grid_check <- function(input, grids, out, sizes, reps, build) {
   expected <- grid_manifest(sizes, reps)
   paths <- measure_complete(expected, out)
   records <- lapply(paths, readRDS)
+  for (x in records) measure_binding(x$input_files$input, x$input_files$grid, x$input_files)
   for (i in seq_along(paths)) {
     launch <- utils::read.csv(paste0(paths[i], ".launch.csv"), stringsAsFactors = FALSE)
     if (nrow(launch) != 1L || anyNA(launch) || launch$status != 0L ||
@@ -281,7 +282,9 @@ grid_main <- function(a) {
     if (!workers %in% c(1L, 2L, 4L)) stop("Unsupported workers")
     if (nrow(grid) > 100L && !identical(a[9], "booked")) stop("Book large cells; no rehearsal over 100")
     if (file.exists(a[7])) stop("Result already exists")
+    binding <- measure_binding(a[5], a[6])
     x <- grid_observe(input, grid, workers, build)
+    x$input_files <- measure_binding(a[5], a[6], binding)
     saveRDS(x, a[7])
     return(invisible(x))
   }

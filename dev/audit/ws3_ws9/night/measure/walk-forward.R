@@ -33,10 +33,7 @@ p28_wf_rule <- function(rule) {
 p28_wf_input <- function(input, n) {
   m <- measure_input(input)
   for (field in c("folds", "gap_folds")) if (is.null(m[[field]])) stop("descriptor_field: ", field)
-  paths <- m
-  m$input_files <- measure_binding(paths)
   m$grid <- read.csv(m$grid); m$folds <- readRDS(m$folds); m$gap_folds <- readRDS(m$gap_folds)
-  if (!identical(m$input_files, measure_binding(paths))) stop("expected_input_files_mismatch")
   m$seed <- m$seed %||% 42L
   m$rule <- p28_wf_rule(m$rule)
   m
@@ -113,20 +110,29 @@ p28_wf_run <- function(input, n, scratch) {
   data <- p28_wf_input(input, n)
   path <- file.path(scratch, "study.duckdb")
   if (file.exists(path)) stop("A fresh study store is required")
-  setup <- p28_clock(function() {
-    measure_copy(data, path)
-  })
+  # Exact untimed fold replay on a separate copy preserves seeds and carried openings.
+  study <- function(ex) tryCatch({
+    w <- ledgr_walk_forward(ex, data$grid, data$folds, ledgr_rule_argmax(data$rule$metric), seed = data$seed)
+    if (any(grepl("short_exposure_unsupported", w$scores$error_class))) stop("reference_long_only_required")
+    w
+  }, ledgr_short_exposure_unsupported = function(e) stop("reference_long_only_required"))
+  qualify <- function() {
+    s <- measure_copy(data, file.path(scratch, "qualification.duckdb")); on.exit(ledgr_snapshot_close(s))
+    ex <- p28_wf_ex(s, data); p28_payload(ex, data, data$grid)
+    fees <- Filter(function(step) identical(step$stage, "fee_adder"), ex$cost_plan$steps)
+    if (any(vapply(fees, function(step) any(unlist(step$args) != 0), TRUE))) stop("reference_zero_fees_required")
+    if (any(ex$opening$positions < 0)) stop("reference_long_only_required")
+    w <- study(ex)
+    on.exit(lapply(w$test_runs, function(bt) if (inherits(bt, "ledgr_backtest")) close(bt)), add = TRUE, after = FALSE)
+    if (any(!vapply(w$test_runs, inherits, TRUE, "ledgr_backtest"))) stop("reference_test_handle_unavailable")
+    invisible(lapply(w$test_runs, p28_trade_reference))
+  }
+  qualify()
+  setup <- p28_clock(function() measure_copy(data, path))
   s <- setup$value; on.exit(ledgr_snapshot_close(s), add = TRUE)
-  ex <- p28_wf_ex(s, data); p28_payload(ex, data, data$grid)
-  fees <- Filter(function(step) identical(step$stage, "fee_adder"), ex$cost_plan$steps)
-  if (any(vapply(fees, function(step) any(unlist(step$args) != 0), TRUE))) stop("reference_zero_fees_required")
-  qualification <- ledgr_sweep(ex, data$grid, seed = data$seed, stop_on_error = FALSE, workers = 1L)
-  if (any(grepl("short_exposure_unsupported", qualification$error_class))) stop("reference_long_only_required")
-  if (any(qualification$status != "DONE")) stop("reference_preflight_failed")
-  rolling <- p28_clock(function() ledgr_walk_forward(ex, data$grid, data$folds,
-    ledgr_rule_argmax(data$rule$metric), seed = data$seed))
+  ex <- p28_wf_ex(s, data)
+  rolling <- p28_clock(function() study(ex))
   w <- rolling$value
-  # Cut 68: only live handles are closed; NULL slots remain fold-aligned.
   on.exit(lapply(w$test_runs, function(bt) if (inherits(bt, "ledgr_backtest")) close(bt)), add = TRUE)
   if (any(!vapply(w$test_runs, inherits, TRUE, "ledgr_backtest"))) stop("reference_test_handle_unavailable")
   trade_reference <- lapply(w$test_runs, p28_trade_reference)
@@ -155,7 +161,7 @@ p28_wf_run <- function(input, n, scratch) {
   gap_class <- NA_character_
   gap_class <- tryCatch({ ledgr_walk_forward(p28_wf_ex(s, data), data$grid, data$gap_folds,
     ledgr_rule_argmax(data$rule$metric), seed = data$seed); "accepted" }, error = function(e) class(e)[[1L]])
-  x <- list(build = p28_commit(), input_digest = data$input_digest, input_files = data$input_files, selection_reference = measure_selection_reference(),
+  x <- list(build = p28_commit(), input_digest = data$input_digest, selection_reference = measure_selection_reference(),
     expected_folds = seq_along(data$folds), rule = data$rule, trade_reference = trade_reference,
     n = n, grid = grid, reopened_grid = ledgr_walk_forward_grid(s, w$session_id),
     folds = w$folds, reopened_folds = restored$folds, scores = w$scores, reopened_scores = restored$scores,
@@ -174,13 +180,15 @@ p28_wf_run <- function(input, n, scratch) {
 p28_wf_main <- function(a) {
   stopifnot(length(a) == 6L); p28_start(a[[2L]], a[[5L]])
   if (a[[1L]] == "check") {
-    x <- readRDS(a[[3L]]); p28_wf_check(x)
+    x <- readRDS(a[[3L]])
+    measure_binding(x$input_files$input, x$input_files$grid, x$input_files); p28_wf_check(x)
     fields <- c("build", "input_digest", "seconds", "n", "reopened_folds", "reopened_scores", "reopened_grid",
       "reopened_candidate", "repeat_promotion", "reopened_promotion", "repeat_promoted", "reopened_tests", "gap_class")
     report <- p28_faults(x, p28_wf_check, fields, file.path(a[[5L]], "planted"))
     write.csv(report, a[[6L]], row.names = FALSE); return(invisible(NULL))
   }
   stopifnot(a[[1L]] == "run", !file.exists(a[[6L]]))
+  binding <- measure_binding(a[[3L]])
   x <- p28_wf_run(a[[3L]], as.integer(a[[4L]]), a[[5L]])
   p28_wf_check(x)
   p28_csv(data.frame(clock = names(x$seconds), seconds = unname(x$seconds)), paste0(a[[6L]], ".csv"))
@@ -206,6 +214,7 @@ p28_wf_main <- function(a) {
   m[keys] <- NULL; p28_manifest_check(m); saveRDS(m, paste0(a[[6L]], ".input.rds"))
   m$experiment <- count_experiment; saveRDS(m, paste0(a[[6L]], ".counts.rds"))
   stopifnot(identical(names(readRDS(m$answers)), keys), is.character(readRDS(paste0(a[[6L]], ".counts.rds"))$experiment)); p28_manifest_check(readRDS(paste0(a[[6L]], ".input.rds")))
+  x$input_files <- measure_binding(a[[3L]], expected = binding)
   saveRDS(x, a[[6L]]) # Only after all output and manifest checks succeed.
 }
 if (sys.nframe() == 0L) measure_launch(function() p28_entry(p28_wf_main, commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/walk-forward.R"), commandArgs(TRUE), "dev/audit/ws3_ws9/night/measure/walk-forward.R", if (commandArgs(TRUE)[1] %in% c("schedule", "schedule-check")) 7L else 6L)
