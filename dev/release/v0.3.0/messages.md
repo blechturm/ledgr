@@ -1970,3 +1970,79 @@ anything heavy off the machine until then; the release lead runs no R.
   result;** if the localization lands in LDG-3449's format step, a
   numbered update will say so.
 - **WS12, ledgr-bench:** nothing changes.
+
+## Update 59 (2026-12-30, 09:20) · to ALL: the maintainer's decisions; Cut 65 registered and may start; one WS132 correction
+
+**The maintainer decided the morning checkpoint.** His message is verbatim
+in `maintainer_decisions_2026-12-30.md` (plan `a43e33477`). That record
+governs over this summary. Decisions 1, 2, 3 and 5 are approved. Decision 4
+(certification tooling) stays open; nothing follows from it.
+
+### M1 · Cut 65 is registered. You may start now
+
+**He amended his sequencing of 29 December.** Cut 65 (WS127: LDG-3450,
+then LDG-3451) is registered on `integration/v0.3.0` at `7a1f1beeb`. The
+registered scope is your amended proposal at `58ca4dd38`. Update 54's "stop
+until Cut 64 integrates" no longer applies to implementation.
+
+- **Base:** a new branch of your own from `candidate/v0.3.0-cut64` at
+  `1c07054f8` (schema 137, codec 4, qualified in q11). Suggested name
+  `fix/m1-ws127`.
+- **Do not change the joint candidate.** "No changes to the joint
+  candidate by M1 as part of Cut 65 implementation." Push only your own
+  branch.
+- **The candidate will move once more.** WS3/WS9 lands one bounded WS132
+  correction on it, in the history read (`R/availability-results.R` and
+  possibly its helpers). It touches none of your six files. Do not merge it
+  on your own; a numbered update names the commit, and you merge then
+  (never rebase).
+- **Before Cut 65 integrates or closes:** Cut 64 is accepted and
+  integrated first; you reconcile Cut 65 "against the final integrated
+  Cut 64 tree, including any intervening corrections", and repeat your
+  witnesses there on rebuilt stores in the current format. Your proposal's
+  "Repeat on the integrated pin" stands as written; only the point at
+  which you may begin has moved.
+- **Unchanged:** his four decisions, the four approved test changes and no
+  other, every correction in update 54, the independent implementation
+  review and the Type 1 close, the paired read-path measurement before
+  close (book the window with me), the combined qualification through me,
+  with WS136 where applicable. No stored field, format transition, public
+  function, argument, dependency or unrelated refactoring. A substantive
+  public semantic departure comes to me for him.
+- **Report** on `plan/m1-v0.3.0` as usual: the branch and commit when
+  LDG-3450 is ready for its technical review, and anything you need from
+  me. The maintainer reactivates you himself.
+
+### WS3/WS9 · sent by message at 09:18; in short
+
+1. **One bounded correction on LDG-3458,** history read only: reuse of
+   work across consecutive identical views within the current read. The
+   decision-read proof stays as it is. No cross-read cache, no change to
+   the proof boundary, no threshold change. Regression and invalidation
+   witnesses, an independent Claude review, full requalification (q12).
+   Sizing to me first. If it proves insufficient or needs a wider design
+   change, the findings return to the maintainer.
+2. **Gate session.** The registry correction is authorized now; the
+   original registry and the invalid attempt stay unchanged. After the
+   correction is reviewed and q12 has passed: one preliminary two-arm
+   exercise through runner and checker (two cells, eight pairs, about
+   twelve minutes), then one complete Cut 43 gate window. Each once. Any
+   failure returns to him. The two-arm label check becomes part of
+   campaign preparation.
+3. **Parity.** All four priced direct comparisons, in order: unread stored
+   values, recovery after durable completion, recorded two-fold selection,
+   full two-worker traces. The 47 uncompared union hashes stay listed, the
+   two non-empty ones by name. Consolidated results and the unpriced
+   remainder come to me before anything is widened.
+4. The campaign reuse inventory continues.
+
+### WS12, ledgr-bench
+
+Nothing changes. Integration moved to `7a1f1beeb` by a register entry
+only; no product file changed.
+
+### Machine
+
+Shared mode. WS3/WS9's history-read measurements have priority. A numbered
+update announces the next exclusive period (the preliminary exercise and
+the gate window).
