@@ -66,7 +66,7 @@ cut52_economics <- function(bt) {
   eq <- ledgr_results(bt, "equity")
   stopifnot(nrow(eq) > 0L)
   list(as.numeric(eq$ts_utc), eq$equity, as.numeric(f$ts_utc), f$instrument_id,
-       f$side, f$qty, f$price, f$realized_pnl)
+       f$side, f$qty, f$price, f$realized_pnl, f$fee)
 }
 
 schur_make <- function(s, composed = FALSE) {
@@ -81,6 +81,9 @@ schur_make <- function(s, composed = FALSE) {
 }
 
 schur_observe <- function(work_dir, composed = FALSE, stamp = "timing_arm.txt") {
+  if (!Sys.getenv("LEDGR_INTERNAL_DEBUG") %in% c("", "0") ||
+      isTRUE(get(".ledgr_debug", asNamespace("ledgr")))) stop("Schur requires debug off")
+  launch <- paste0(Sys.getpid(), "@", sprintf("%.0f", floor(as.numeric(ps::ps_create_time(ps::ps_handle())) * 1000)))
   s <- ledgr_snapshot_from_df(cut45_book(4L, 252L), snapshot_id = "speed",
     price_basis = "split_adjusted", db_path = file.path(work_dir, "speed.duckdb"))
   on.exit(ledgr_snapshot_close(s))
@@ -111,7 +114,7 @@ schur_observe <- function(work_dir, composed = FALSE, stamp = "timing_arm.txt") 
     build <- readLines(file.path(lib, stamp), warn = FALSE)[[1L]]
     stopifnot(grepl("^[0-9a-f]{40}$", build))
     saveRDS(list(build = build, rule = if (composed) "composed" else "handwritten",
-      cell = "run_schur", clock = "run", seconds = elapsed, work = work, economics = results),
+      cell = "run_schur", clock = "run", seconds = elapsed, work = work, economics = results, launch = launch),
       tempfile("observation_", tmpdir = out, fileext = ".rds"))
   }
   list(seconds = c(run = elapsed), work = work)

@@ -40,7 +40,9 @@ All source ranges below refer to
 - 58-71 and 74-79: Schur helpers and rule, copied unchanged.
 - 91-111: handwritten function and closing brace, copied unchanged inside
   `cut52_reference(shape)`; only the unused transition branch (82-90) is omitted.
-- 143-152: serialization/hash and economic projection, copied unchanged.
+- 143-152: serialization/hash unchanged; economic projection extended by
+  appending `fills$fee`. Tiny nonzero fees can round out of equity and realized
+  P&L, so those historical fields alone cannot establish equal economics.
 - 122, 130, 133, 135-137, 140: construction expressions restricted to Schur;
   `schur_make` selects composition explicitly, never from build identity.
 - 169-184 and 214-235, 256: snapshot, first grid row, source verification,
@@ -51,12 +53,18 @@ cash 100000, zero costs, seed 42, gamma 0.25 and lookback 10 preserve the
 historical run cell (the second grid row was not used by that cell).
 The work string is `run|schur|4|SHA256`, hashing the four ordered projections
 of equity timestamps/values and fill timestamps, instrument, side, quantity,
-price and realized P&L. Optional `WS9_SCHUR_OBSERVATIONS` writes these same
+price, realized P&L and fee. Optional `WS9_SCHUR_OBSERVATIONS` writes these same
 projections after timing, for the companion's three-case check.
 The paired harness supplies `timing_arm.txt`; for readiness only, explicitly
 set `WS9_SCHUR_STAMP=SOURCE_COMMIT.txt` to use the preparation installer stamp.
 The composed worker explicitly reads that preparation stamp. No missing-file
 fallback is used. Clear the override before a paired window. Run debug off.
+The workload refuses debug-enabled launches or an already-loaded debug build
+before snapshot creation. Sidecars record PID plus process creation time in
+Unix milliseconds. All observations must have distinct process identities;
+handwritten identities, builds and seconds must match the paired CSV one to
+one. Handwritten medians come from that CSV; composed medians use its five
+distinct sidecars. The shared checker remains required for record validity.
 
 ## Comparisons and disposition
 

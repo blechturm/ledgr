@@ -48,3 +48,23 @@ The exact run-subset chain below is written only, not launched or inserted.
 Before a future registered window, create a fresh empty `E:/ledgr-tmp/night-prep/schur-record/observations`, set `WS9_SCHUR_OBSERVATIONS` to it, clear `WS9_SCHUR_STAMP`, and set `LEDGR_INTERNAL_DEBUG=0`. Freeze/commit/register inputs first; replace the rehearsal candidate when retained.
 
 `"C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" dev/bench/timing/runner.R --protocol=dev/audit/ws3_ws9/protocol_draft/ws9-schur-1 --base=19c05266c99693b8524e58fd34af0d61e86d17bb --candidate=5bec69a3e7e5846789bbb221d46d12dae865450d --label=schur-run-1 --out=E:/ledgr-tmp/night-prep/schur-record/paired && "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" dev/bench/timing/check.R --protocol=dev/audit/ws3_ws9/protocol_draft/ws9-schur-1 --record=E:/ledgr-tmp/night-prep/schur-record/paired/attempt-1 && "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" dev/audit/ws3_ws9/night/measure/schur.R parent ../ws3-ws9-env/lib-5bec69a3 . E:/ledgr-tmp/night-prep/schur-record/observations && "C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe" dev/audit/ws3_ws9/night/measure/schur.R check . E:/ledgr-tmp/night-prep/schur-record/observations 19c05266c99693b8524e58fd34af0d61e86d17bb 5bec69a3e7e5846789bbb221d46d12dae865450d E:/ledgr-tmp/night-prep/schur-record/paired/attempt-1/raw.csv`
+## After the first check
+
+1. Reproduced: zero and 1e-20 fees on all 921 fills per run produced equal
+   labels and passed. Fixed: append fills$fee to label/sidecar projections;
+   protocol explains the extension. Refused: three-case projection differs.
+2. Reproduced: eight sidecars per arm plus five composed copies passed.
+   Fixed: unique PID@creation-ms identities and paired handwritten matching.
+   Refused: repeated process identity; mismatched handwritten identity refuses too.
+3. Reproduced: candidate sidecar seconds 3 -> 30 changed build ratio 1.5 -> 15.
+   Fixed: match seconds to paired CSV and take handwritten medians from it.
+   Refused: handwritten seconds differ from paired record.
+4. Reproduced: LEDGR_INTERNAL_DEBUG=1 ran the handwritten workload.
+   Fixed: refuse inherited or loaded debug mode before creating the snapshot.
+   Refused: READINESS error, Schur requires debug off, workload wall 0.0 s.
+Evidence: E:/ledgr-tmp/night-prep/schur-review1/, before-*.log and after-*.log;
+fee-probe.R and fixtures.R retain the runnable cases (CSV fixtures are synthetic,
+not timing records). Valid 21-row control passes with ratios 1.5/1.333333/2.
+Fresh three-case smoke passes; creation ms matches .NET; loaded-debug refusal passes.
+Updated scripts: schur.R 72 lines, workloads.R 124. Fold remains deferred.
+No commits, registered window, harness changes or product changes.
