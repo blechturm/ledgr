@@ -1,0 +1,158 @@
+# Maintainer decisions on the morning checkpoint (2026-12-30)
+
+Role: record. Release lead. The maintainer's message of 2026-12-30, received
+about 09:15, verbatim. It answers the five decisions in
+`checkpoint_2026-12-30_morning.md`. Decisions 1, 2, 3 and 5 are approved
+with the dispositions below. Decision 4 stays open.
+
+Where this record and a relayed summary differ, this record governs.
+
+---
+
+I approve decisions 1, 2, 3 and 5 from the morning checkpoint as proposed,
+with the following dispositions. Decision 4 remains open.
+
+## 1. History-read regression — approved
+
+Authorize one bounded correction on LDG-3458, confined to the history-read
+performance regression.
+
+Pursue the proposed reuse of work across consecutive identical views within
+the current read. Preserve the mandatory membership proof, verification
+against every applicable committed header, cache invalidation protections,
+transaction consistency, existing refusal behaviour and reconstruction
+guarantees.
+
+Keep the decision-read proof unchanged. No cross-read cache expansion,
+relaxation of the proof boundary, broader optimization cut or threshold
+amendment is authorized.
+
+Require appropriate regression and invalidation witnesses, independent
+Claude review and full requalification of the corrected candidate.
+
+If the bounded correction proves insufficient or requires a wider design
+change, return the findings to me.
+
+## 2. Second Cut 43 gate session — approved
+
+I accept the two stores as representing the same sealed workload on the
+evidence of their identical snapshot roots and all 29 matching content
+digests.
+
+Authorize the proposed correction to the local workload registry. Preserve
+the original registry, invalid attempt and all associated evidence
+unchanged. No retrospective relabelling or reinterpretation of that attempt
+as valid gate evidence.
+
+Following the correction in decision 1, independent review and successful
+requalification, authorize:
+
+* One preliminary two-arm exercise through the shared runner and checker on
+  the proposed two cells, with all eight pairs, approximately twelve
+  minutes.
+* One complete Cut 43 gate window if the preliminary exercise passes and
+  all existing prerequisites are satisfied.
+
+Retain the calibrated baseline, frozen protocol, all eight gates, existing
+thresholds, host controls, exclusivity requirements and power-plan
+restoration.
+
+Any failed preliminary check, invalid attempt or gate miss returns to me.
+No automatic retry.
+
+Please incorporate the two-arm workload and label verification into future
+campaign preparation.
+
+## 3. Cut 65 early implementation — approved
+
+I explicitly amend my previous sequencing decision of 29 December.
+
+M1 may begin Cut 65 on a separate branch based on the current reviewed
+joint Cut 64 candidate at `1c07054f`, following the normal registration
+process and the previously approved proposal, corrections and test
+dispositions.
+
+The format transition is complete and the outstanding WS132 performance
+correction is sufficiently isolated to permit parallel implementation.
+
+Preserve the following boundaries:
+
+* Cut 64 must be accepted and integrated before Cut 65 integrates or
+  closes.
+* Reconcile Cut 65 against the final integrated Cut 64 tree, including any
+  intervening corrections.
+* Preserve the existing independent reviews, rebuilt-store witnesses,
+  read-path measurements and qualification requirements.
+* Retain the planned combined qualification with WS136 where applicable.
+* No changes to the joint candidate by M1 as part of Cut 65 implementation.
+
+Please register and communicate the revised sequencing promptly through a
+numbered update. I will reactivate M1 directly.
+
+## 4. Certification tooling — decision deferred
+
+I am keeping this decision open pending a separate assessment of the
+proposed implementation, its effort, maintenance burden and opportunities
+for simplification and reuse.
+
+The existing accepted certification obligations remain in force. No waiver,
+deferral of binding requirements, implementation authorization, repository
+configuration change or publication authorization follows from this
+disposition.
+
+Continue existing authorized preparation and read-only assessment. Keep the
+certification tooling proposal available for our separate discussion.
+
+## 5. Parity — approved
+
+Authorize all four priced direct comparisons, in the proposed order of
+priority:
+
+1. Previously unread stored values.
+2. Recovery after durable completion.
+3. Recorded two-fold selection.
+4. Full two-worker traces.
+
+Reuse existing harnesses, recorded inputs and evidence wherever possible.
+Preserve the pin digest requirements, separate execution environments,
+exact economic comparisons and existing evidence classification.
+
+Report any genuine behavioural difference promptly. Distinguish unavailable
+evidence, untested behaviour, attributed differences and independently
+established agreement.
+
+Retain the outstanding feature-union hash coverage explicitly, particularly
+the two non-empty uncompared occurrences.
+
+Bring me the consolidated results and remaining unpriced obligations before
+expanding the investigation further. The applicable comparison on the joint
+Cut 64 candidate remains owed.
+
+## General direction
+
+Proceed with decisions 1, 2, 3 and 5 in parallel wherever dependencies and
+machine reservations permit.
+
+Preserve the current governance process, agent responsibilities, scope
+freeze, independent review requirements and all existing qualification and
+certification gates.
+
+Continue the campaign reuse inventory and explicitly flag any manual agent
+reactivation required from me.
+
+Please update the critical-path forecast once the bounded repair is sized.
+Keep the unresolved certification tooling route visible separately in the
+publication forecast.
+
+---
+
+## Release lead's notes (not part of the maintainer's message)
+
+- Decision 3 amends "Sequencing and qualification" in
+  `maintainer_decisions_cut65.md` ("Implementation remains conditional on
+  Cut 64 integration") and the deferral recorded on 2026-12-29 at 21:15.
+  Everything else in that record stands.
+- Decision 2 authorizes two things in order, each once: the preliminary
+  exercise, then the window. Neither starts before the decision 1
+  correction is reviewed and the corrected candidate is requalified.
+- The numbered update for the agents is update 59 in `messages.md`.
