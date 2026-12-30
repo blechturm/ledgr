@@ -10,8 +10,8 @@ source(file.path(harness, "host.R"))
 source(file.path(harness, "protocol.R"))
 source(file.path(harness, "check.R"))
 
-attempt <- basename(normalizePath(args[[1L]], winslash = "/"))
 checked <- function(dir, aa) {
+  attempt <- basename(normalizePath(dir, winslash = "/", mustWork = TRUE))
   session <- timing_read_kv(file.path(dir, "session.csv"))
   stopifnot(identical(paste0("attempt-", session$attempt), attempt),
             identical(session$label, if (aa) "calibration" else "comparison"))
