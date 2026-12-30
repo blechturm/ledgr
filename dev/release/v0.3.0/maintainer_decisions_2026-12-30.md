@@ -1167,3 +1167,52 @@ Cut 64 is accepted.
   `5bec69a3e`. The merged tree's product, tests and help equal the
   candidate's (empty difference, checked before the merge commit).
 - Performance base for later cuts: the build of `1c07054f8`.
+
+---
+
+# Tenth message: evidence directory; the review's corrections accepted; architecture settled (2026-12-30, about 12:08)
+
+Answer to "Do you approve replacing the evidence directory in the accepted
+Section 2.3 by `dev/release_evidence/terminal/`?" and to the WS13
+checkpoint. Verbatim.
+
+---
+
+I approve replacing "dev/release/v0.3.0/certification/terminal/" with the
+version-independent "dev/release_evidence/terminal/" in the accepted
+Section 2.3.
+
+Apply the same location consistently across the declared evidence boundary,
+manifest handling, hosted verification, fixtures and release playbook.
+
+Preserve all other substantive requirements unchanged, including:
+
+- The existing version-specific evidence branch convention.
+- Candidate as the evidence commit's sole parent.
+- Write-once, additions-only evidence transport.
+- Candidate and evidence commit identity.
+- Manifest verification, screening and retention.
+- All existing terminal qualification and refusal requirements.
+
+This is a directory amendment only. It does not change the economic
+identity transition, LDG-3463 or any qualification requirement.
+
+I acknowledge the focused third review and accept the five corrections
+described in "ws13_design.md" as consistent with the previously approved
+simplified architecture.
+
+Please install the accepted amendments in the authoritative record and
+proceed through the existing implementation and review process. I consider
+the architectural discussion settled.
+
+On the potential distinction between product freeze and tooling completion,
+please bring me a bounded assessment when the dates are firmer. Identify
+which tooling-only changes could safely follow product freeze, how
+candidate identity and existing evidence would be preserved, and whether
+doing so would introduce additional machinery or requalification costs.
+
+Keep that decision open for now. Do not introduce a new evidence-reuse
+mechanism in anticipation of it.
+
+Retain the January 4–5 product freeze objective, the existing governance
+process and all substantive qualification requirements.
