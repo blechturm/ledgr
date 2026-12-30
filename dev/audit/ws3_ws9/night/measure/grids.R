@@ -41,9 +41,37 @@ grid_cell <- function(path, count) {
   if (nrow(g) != count) stop("Grid count differs from planned cell")
   g
 }
-grid_work <- function(result, grid) {
+grid_destination <- function(grid, workers, path, booked = FALSE) {
+  cell <- regmatches(basename(path), regexec("^n([0-9]+)_w([0-9]+)_r([0-9]+)[.]rds$", basename(path)))[[1L]]
+  if (length(cell) && (nrow(grid) != as.integer(cell[2]) || workers != as.integer(cell[3]))) stop("Planned result name differs from grid/worker")
+  if (booked && !length(cell)) stop("Booked result needs a planned cell name")
+}
+grid_declaration <- function(exp) {
+  # Transport handle/path are excluded; their logical snapshot id/root remain.
+  exp$snapshot <- list(id = exp$snapshot$snapshot_id, root = exp$snapshot_hash)
+  canonical <- function(x) {
+    if (is.function(x)) {
+      node <- list(formals = formals(x), body = paste(deparse(body(x)), collapse = "\n"), scope = canonical(environment(x)))
+      attrs <- attributes(x)[setdiff(names(attributes(x)), c("srcref", "wholeSrcref", "srcfile"))]
+      if (length(attrs)) node$attributes <- canonical(attrs) # semantic function attributes bind too
+      return(node)
+    }
+    if (is.environment(x)) {
+      if (identical(x, globalenv()) || identical(x, baseenv()) || identical(x, emptyenv()) || isNamespace(x))
+        return(environmentName(x)) # ambient runtime, not a captured strategy binding; admission evidence is retained
+      return(list(bindings = canonical(as.list(x, all.names = TRUE)[sort(ls(x, all.names = TRUE))]),
+        parent = canonical(parent.env(x))))
+    }
+    if (typeof(x) == "externalptr") stop("Unsupported pointer in experiment declaration")
+    if (is.list(x)) { out <- lapply(x, canonical); attributes(out) <- attributes(x); return(out) }
+    x
+  }
+  canonical(exp) # every declared field, including future fields, not an allowlist
+}
+grid_work <- function(result, grid, declaration) {
   list(root = attr(result, "snapshot_hash"), grid = grid, count = nrow(result), seed = attr(result, "master_seed"),
-    features = attr(result, "candidate_features"), instruments = attr(result, "universe"))
+    features = attr(result, "candidate_features"), instruments = attr(result, "universe"),
+    window = range(as.double(attr(result, "sweep_returns")$ts_utc)), experiment = declaration)
 }
 grid_expected <- function(input, grid, prepared = NULL) {
   if (is.null(prepared)) {
@@ -53,7 +81,7 @@ grid_expected <- function(input, grid, prepared = NULL) {
   f <- prepared$features
   if (length(f$universe) != input$instruments) stop("Declared instrument count differs from executed universe")
   list(root = input$root, grid = grid, count = nrow(grid), seed = 420L,
-    features = f$candidate_features, instruments = f$universe)
+    features = f$candidate_features, instruments = f$universe, window = range(input$axis), experiment = grid_declaration(prepared$experiment))
 }
 grid_init <- function(input, grids, scratch) {
   scratch <- measure_scratch(scratch)
@@ -104,8 +132,9 @@ grid_sweep <- function(prepared, grid, workers) {
 grid_observe <- function(input, grid, workers, build) {
   t <- grid_clock(); p <- grid_prepare(input, grid); preparation <- grid_clock() - t
   on.exit(ledgr::ledgr_snapshot_close(p$snapshot))
+  declaration <- grid_declaration(p$experiment)
   t <- grid_clock(); result <- grid_sweep(p, grid, workers); elapsed <- grid_clock() - t
-  x <- grid_record(result, grid, input, workers, build, c(preparation = preparation, sweep = elapsed))
+  x <- grid_record(result, grid, input, workers, build, c(preparation = preparation, sweep = elapsed), declaration)
   grid_validate(x, input, grid, workers, build, grid_expected(input, grid, p))
   x
 }
@@ -125,9 +154,9 @@ grid_projection <- function(x) {
   }
   list(rows = rows, metadata = a)
 }
-grid_record <- function(result, grid, input, workers, build, seconds) {
+grid_record <- function(result, grid, input, workers, build, seconds, declaration) {
   list(result = result, grid = grid, input = input, workers = workers, build = build,
-    work = grid_work(result, grid), seconds = seconds, pid = Sys.getpid(), created = ps::ps_create_time(), rng = RNGkind())
+    work = grid_work(result, grid, declaration), seconds = seconds, pid = Sys.getpid(), created = ps::ps_create_time(), rng = RNGkind())
 }
 grid_validate <- function(x, input, grid, workers, build, expected = grid_expected(input, grid), clocked = TRUE) {
   if (!identical(x$input, input) || !identical(x$grid, grid) || !identical(x$workers, workers) ||
@@ -136,7 +165,10 @@ grid_validate <- function(x, input, grid, workers, build, expected = grid_expect
     if (!identical(names(x$seconds), c("preparation", "sweep")) ||
         any(!is.finite(x$seconds) | x$seconds < 0)) stop("Invalid clock")
   } else if (!is.null(x$seconds) || any(c("t_engine", "t_results", "t_fills_extract") %in% names(x$result))) stop("Profile contains elapsed clocks")
-  if (!identical(grid_work(x$result, grid), expected) || !identical(x$work, expected)) stop("Executed work differs from frozen plan")
+  if (!identical(grid_work(x$result, grid, x$work$experiment), expected) || !identical(x$work, expected)) stop("Executed work differs from frozen plan")
+  meta <- c(attributes(x$result), attr(x$result, "execution_assumptions"))
+  for (name in intersect(names(expected$experiment), names(meta)))
+    if (!identical(expected$experiment[[name]], meta[[name]])) stop("Result experiment evidence differs: ", name)
   if (length(x$pid) != 1L || !is.finite(x$pid) || x$pid <= 0 ||
       !inherits(x$created, "POSIXt") || length(x$created) != 1L || !is.finite(x$created)) stop("Invalid process identity")
   if (!identical(x$rng, c("Mersenne-Twister", "Inversion", "Rejection")) ||
@@ -229,6 +261,7 @@ grid_main <- function(a) {
   input <- readRDS(a[5])
   if (mode == "run") {
     grid <- grid_read(a[6]); workers <- as.integer(a[8])
+    grid_destination(grid, workers, a[7], identical(a[9], "booked"))
     if (!workers %in% c(1L, 2L, 4L)) stop("Unsupported workers")
     if (nrow(grid) > 100L && !identical(a[9], "booked")) stop("Book large cells; no rehearsal over 100")
     if (file.exists(a[7])) stop("Result already exists")

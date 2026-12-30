@@ -42,23 +42,26 @@ phase_costs <- function(profile, normalization) {
   x # Descriptive allocation at sample resolution, not isolated elapsed costs.
 }
 phase_run <- function(input, grid, workers, build, out, mode) {
+  grid_destination(grid, workers, out)
   if (nrow(grid) > 100L || file.exists(out)) stop("Large profile or existing result")
   if (mode == "profile") {
     utils::Rprof(paste0(out, ".Rprof"), interval = 0.01)
     on.exit(utils::Rprof(NULL), add = TRUE)
     p <- grid_prepare(input, grid)
     on.exit(ledgr::ledgr_snapshot_close(p$snapshot), add = TRUE)
+    declaration <- grid_declaration(p$experiment)
     result <- grid_sweep(p, grid, workers)
     utils::Rprof(NULL)
     result[c("t_engine", "t_results", "t_fills_extract")] <- NULL
-    x <- grid_record(result, grid, input, workers, build, NULL)
+    x <- grid_record(result, grid, input, workers, build, NULL, declaration)
+    x$raw_digest <- digest::digest(file = paste0(out, ".Rprof"), algo = "sha256")
     x$profile <- phase_profile(paste0(out, ".Rprof"))
     x$normalization <- phase_normalization(result, grid, input); x$costs <- phase_costs(x$profile, x$normalization)
     utils::write.csv(x$costs, paste0(out, ".phases.csv"), row.names = FALSE)
     utils::write.csv(x$profile$all, paste0(out, ".functions.csv"), row.names = FALSE)
   } else x <- grid_observe(input, grid, workers, build)
   x$mode <- mode; x$file <- basename(out)
-  grid_validate(x, input, grid, workers, build, clocked = mode == "startup")
+  # Final independent validation belongs to the parent after the guarded observation exits.
   saveRDS(x, out); invisible(x)
 }
 phase_check <- function(out, input, grid, workers, build, reference) {
@@ -79,10 +82,18 @@ phase_check <- function(out, input, grid, workers, build, reference) {
         abs(launch$created - as.numeric(x$created)) > 1e-5) stop("Invalid phase launch/mode association")
     if (!identical(grid_projection(x$result), grid_projection(ref$result))) stop("Phase candidate parity differs")
     if (mode == "profile") {
+      if (!identical(x$raw_digest, digest::digest(file = paste0(file, ".Rprof"), algo = "sha256"))) stop("Raw profile digest differs from worker record")
       actual <- phase_profile(paste0(file, ".Rprof"))
       if (!identical(x$profile, actual)) stop("Profile summary differs from raw samples")
       if (!identical(x$normalization, phase_normalization(x$result, grid, input)) ||
           !identical(x$costs, phase_costs(actual, x$normalization))) stop("Invalid phase normalization")
+      for (table in c("phases", "functions")) {
+        want <- if (table == "phases") phase_costs(actual, x$normalization) else actual$all
+        encoded <- textConnection("text", "w", local = TRUE); utils::write.csv(want, encoded, row.names = FALSE); close(encoded)
+        decoded <- utils::read.csv(text = paste(text, collapse = "\n"), stringsAsFactors = FALSE)
+        published <- utils::read.csv(paste0(file, ".", table, ".csv"), stringsAsFactors = FALSE)
+        if (!identical(published, decoded)) stop("Published profile table differs: ", table)
+      }
     } else if (!is.null(x$profile)) stop("Startup is an unprofiled end-to-end workflow")
   }
   if (anyDuplicated(identities)) stop("Profile process replayed")
@@ -133,6 +144,7 @@ phase_main <- function(a) {
     x <- launched$result
     utils::write.csv(data.frame(file = basename(result), mode = mode, pid = x$pid, created = as.numeric(x$created),
       status = launched$status, wall_seconds = launched$wall_seconds), paste0(result, ".launch.csv"), row.names = FALSE)
+    grid_validate(x, input, grid, workers, build, clocked = mode == "startup") # parent, guard/clock already ended
   }
 }
 if (sys.nframe() == 0L) phase_main(commandArgs(TRUE))
