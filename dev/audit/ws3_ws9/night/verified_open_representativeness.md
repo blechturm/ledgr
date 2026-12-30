@@ -2,14 +2,19 @@
 
 ## Owner's answer (WS3/WS9, 2026-12-30)
 
-Corrected after the independent check (2026-12-30). What the evidence
-supports is narrower than my first version said: for the one
-Sharadar-backed store inspected, and for the one real fixture Cut 57
-measured, the whole verified open grew by about 54 ms on about 3.5 s. That
-does not look material for that store. It is not a verdict on every store
-we hold, and I withdraw the row-count threshold I implied.
+The one store inspected for counts only on 2026-12-30 had 829 lifetime
+rows, 290,811 membership rows and no trading-status rows, with sparse
+civil-time fields and partly populated provenance. On historical Cut 57
+W1 at default threads, installed verified open went from 3.465 to 3.527
+seconds (`be7c1d87` to `e9b46a70`), a paired increase of 54.0 ms against
+15.6 ms of same-build noise. Isolated W1 calls show membership cost more
+than lifetime, but they cannot allocate the whole-open increase. A
+previously sealed snapshot typically pays for verification on first
+content use in a new session and on each forced verification, while sweep
+workers use inputs staged by the verified parent. Current-build
+materiality and the cost in other stores remain open.
 
-**Measured today** (one read-only, counts-only pass over the rule-6
+**Measured 2026-12-30** (one read-only, counts-only pass over the rule-6
 long-window Sharadar-backed store used for the Cut 43 gate; script
 `lifetime_density.R`; no timing, no rows read out):
 
@@ -31,16 +36,17 @@ membership, `effective_to` is absent in every row.
 - Which tables matter: rule 6 widened all three evidence rows, lifetime
   from 9 to 24 hashed fields, membership from 10 to 25, trading status
   from 12 to 26. With 829 lifetime rows and 290,811 membership rows, it is
-  membership that carries the rows here. Cut 57 measured the isolated
-  membership call at 319 ms before and 336 ms after (880 and 1,019 ms on
-  one thread), and the isolated lifetime call at about 14 ms on either
-  format.
+  membership that carries the rows here. On its W1 fixture, Cut 57's
+  isolated comparison used `be7c1d87` and the focused patch on `f8afea4a`.
+  At default threads, membership took 319 ms before and 336 ms after,
+  and lifetime took about 14 ms on either format. Membership took 880 and
+  1,019 ms on one thread. This diagnostic has no paired noise estimate.
 - Whole open: on fixture W1 at default threads Cut 57 measured 3.465 s
-  before and 3.527 s after, a paired loss of 54.0 ms with a same-build
-  noise of 15.6 ms. That is the cost of the whole switch on the first
-  native build. No part of it is verified as belonging to a section. The
-  corrected build never had a full installed comparison; night 1 supplies
-  it.
+  on `be7c1d87` and 3.527 s on `e9b46a70`, a paired loss of 54.0 ms
+  against 15.6 ms of same-build noise. That is the cost of the whole
+  switch on the first native build. No part of it is verified as belonging
+  to a section. The corrected build never had a full installed comparison
+  in that record.
 - Frequency (from contracts and code, not measured): a recomputation runs
   on the first content use per snapshot in a new session, and on each
   forced verification. Repeated runs, walk-forward folds and promotion
@@ -105,8 +111,8 @@ Supported inference: Similar costs are plausible for substantial membership/stat
 Measured: Membership was the largest isolated Sharadar evidence cost: native 336 / 1,019 ms versus old 319 / 880 ms, default / one thread; actions were 213 / 352 versus 193 / 391 ms (C57:629-633).
 Unknown: The recorded Sharadar fixture offers no substantial status population to qualify that risk; the earlier public census reports zero status facts (census above:9-10).
 
-Measured: (5) Real-data installed total opening medians, old / initial native, are W1 default 3.465 / 3.527 s (54.0 ms paired loss), one thread 5.865 / 5.922 s (56.8 ms), four threads 3.712 / 3.778 s (52.7 ms); peaks are 1215 / 1182, 1116 / 1082, 1122 / 1125 MiB (C57:505-511).
-Supported inference: Published isolated lifetime calls have medians old / focused native of 14.15 / 14.44 ms default and 7.62 / 9.01 ms one thread, calculated from four calls per arm (S:6,11,20,25,34,39,48,53,66,71,88,93,110,115,132,137).
+Measured: (5) Real-data installed total opening medians, `be7c1d87` / initial native `e9b46a70`, are W1 default 3.465 / 3.527 s (54.0 ms paired loss), one thread 5.865 / 5.922 s (56.8 ms), four threads 3.712 / 3.778 s (52.7 ms); peaks are 1215 / 1182, 1116 / 1082, 1122 / 1125 MiB (C57:505-511).
+Supported inference: On the isolated W1 comparison (`be7c1d87` and the focused patch on `f8afea4a`), lifetime calls have medians of 14.15 / 14.44 ms default and 7.62 / 9.01 ms one thread, calculated from four calls per arm. This diagnostic has no paired noise estimate (S:6,11,20,25,34,39,48,53,66,71,88,93,110,115,132,137).
 Measured: Focused native bar-section medians are 4,043 / 5,760 ms default / one thread (C57:620-621); full hash component observations span 4.458-4.627 s default and 6.971-7.600 s one thread (F:413,427,441,455,469,483,497,511).
 Supported inference: Lifetime is small beside bars and membership in this retained fixture. Separate isolated calls include their own overhead and cannot be summed into a fused opening or divided by a different installed window to claim an exact lifetime share (C57:613-618).
 Unknown: There is no matched cold-open lifetime fraction for real stores in these records, nor a full installed comparison of the corrected build; subtracting tiny setup savings from W1 would invent evidence (W113:163-182).
@@ -116,7 +122,7 @@ Supported inference: Ordered block construction and wide-row encoding concentrat
 Supported inference: (6) First metadata-only open with default `verify = FALSE` does not recompute. The first content-dependent read on a proof miss does; experiment construction can already pay it (`R/snapshots-list.R`:178-211; `R/experiment.R`:478-490; contracts:1338-1352).
 Supported inference: Explicit `ledgr_snapshot_open(..., verify = TRUE)` always recomputes, even warm; explicit snapshot validation also forces it (contracts, Open/List/Trust:1539-1542; `R/snapshots-list.R`:201-208; `R/snapshots-hash.R`:94-100).
 Supported inference: Holding/reusing a handle shares the connection, not a fresh proof obligation. Ordinary ensures recheck sealed status, root and rule, then reuse the process entry; closing a handle does not remove that entry (`R/snapshot.R`:148-167,199-217; `R/snapshot-verification.R`:119-166).
-Supported inference: Repeated committed runs reuse a matching proof rather than rehashing each run; misses still recompute the full snapshot, not only the selected run window (contracts, Snapshot Trust:688-699; Open/List/Trust:1558-1560; `R/run-preparation.R`:63-68).
+Supported inference: Repeated committed runs reuse a matching proof rather than rehashing each run; misses still recompute the full snapshot, not only the selected run window (contracts, Snapshot Trust:688-699; Open/List/Trust:1558-1560; `R/run-registration.R`:148-150).
 Supported inference: Sweeps ensure in the parent before candidate execution; each worker consumes staged prepared inputs rather than recomputing the store root (`R/sweep.R`:229,379-393; `R/parallel-workers.R`:402-419; `R/history-substrate.R`:154-190).
 Measured: The corrected Cut 57 worker witness records one proof and two distinct workers per case, with zero worker proofs (C57:709-714).
 Supported inference: Walk-forward ensures at its outer content read; inner train/test fold guards reuse the same proof, not a rehash per fold (contracts:695-697; `R/walk-forward.R`:163-169,242-259).
