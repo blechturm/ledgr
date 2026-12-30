@@ -255,3 +255,34 @@ None. The review findings fit the settled workflow and checklist scope.
 | 13 | Sections 3 and 9, documents, independent census and close refusals |
 | 14 | Sections 8, 9 and 12, ownership, readiness, freeze and reviews |
 | 15 | Section 2, both amendment sets, planner predicate and corrected register citations |
+## Amendments after the focused confirmation (release lead, 2026-12-30)
+
+The focused confirmation (`cut74_review.md`, last section) found twelve of
+fifteen findings resolved, three partly, no excluded machinery and sizes
+within the design. What remained is two points. This section governs where
+it differs from the text above.
+
+1. **The nightly G3 witness (findings 1 and 14, and the confirmation's new
+   issue).** A scheduled run exists only on a default branch, and the
+   production default branch receives the new workflow only at
+   publication. So the witness is split and placed where it can run:
+   - **Before close, in the rehearsal:** on the disposable repository's
+     default branch, the floor job is started through the same entry the
+     nightly schedule uses (a manual dispatch of that entry stands in for
+     waiting for the clock) and must restore, verify and check as in
+     certification. This is a line of the rehearsal checklist.
+   - **After publication, in the release closeout:** the first scheduled
+     run on the production default branch is read and recorded; a floor
+     job that is missing or failing there is a closeout finding that
+     returns to the maintainer.
+   `scratch-gates` and LDG-3471's acceptance no longer require a nightly
+   observation on the production repository before close.
+2. **The identity that reads the effective ruleset (finding 12).** The
+   publication job reads the rulesets with its own workflow token. The
+   rehearsal shows whether that token returns the effective rules
+   including inherited rules and bypass actors. If it does, nothing else is
+   configured. If it does not, the read is incomplete and publication
+   stops, as the design requires; the maintainer then decides, as one of
+   the owner-only actions of section 7, whether to give the publication
+   environment a read-only credential for that one call. No credential is
+   created or configured by this cut.

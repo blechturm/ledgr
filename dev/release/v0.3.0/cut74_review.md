@@ -50,3 +50,33 @@ The scope exclusions at `cut74_proposal.md:61` match the settled design. The scr
 I read `ws13_design.md`, the specified maintainer messages, `ws13_third_review.md`, both accepted certification RFCs, `cut73_proposal.md`, the workflows, release tools, floor and terminal sources, registered-record checkers, playbook, contracts and register. The existing CI, README, floor, coverage, Pages and terminal descriptions check out by inspection, subject to the corrections above. I found no standalone hosted checker for H1 revision 3, rule 4 or WSL in the searched sources.
 
 Unverified by this read-only review are hosted trigger and attempt behavior, artifact retention, live protections and client approvals, private records, and rehearsal results. I ran no package tooling or tests and made no changes.
+---
+
+<!-- Focused confirmation of revision 2. Fresh Codex session, read-only, 2026-12-30. Verbatim. Two points remained; the proposal's closing section disposes of them. -->
+
+# Cut 74: focused confirmation of the amendments
+
+1. **Partly resolved — Gate coverage.** The amended matrix and skipped-step refusal are explicit. The nightly G3 witness still needs an authorized default-branch run.
+2. **Resolved — Exact archive wiring.** Each consumer has a command and digest trace, including both README paths and G6. Checkout installs and second builds fail review.
+3. **Resolved — Completeness.** G10 requires complete, attempt-aware reads, rejects missing mandatory results, and preserves diagnostics and completed siblings in the planted failure.
+4. **Resolved — Retry.** The checklist records eligibility before the single native rerun, binds both attempts to the original inputs, and refuses the specified ineligible cases.
+5. **Resolved — Terminal evidence.** The two clone packs, command captures, manifest, empty checker error vector, and G10 and publisher refusals are explicit.
+6. **Resolved — Registered records.** All five routes have owners, triggers, accepted proof, passing and refusal witnesses, and D5 dispositions.
+7. **Resolved — Durable evidence.** The coordinator screens the attachments, the protected publisher attaches them, and rehearsal reads them back with Actions evidence treated as unavailable.
+8. **Resolved — Publisher preflight.** The provenance, repository-state and identity comparisons are explicit, with separate changed-workflow and changed-helper refusals and a dropped-dotfile witness.
+9. **Resolved — Scratch refs.** Exact pairing, evidence-first ordering, trigger counts and the real publisher’s scratch refusal are covered.
+10. **Resolved — Bootstrap.** The reviewed bootstrap removes the old Pages trigger, enters candidate ancestry, and is exercised for discovery, approval and dispatch-ref admission.
+11. **Resolved — Publication recovery.** Rehearsal interrupts between Release creation and Pages success, records outstanding work, and proves recovery with the certified assets and an installed smoke check.
+12. **Partly resolved — Owner settings.** Approval, both client boundaries, all six ruleset outcomes, inventories and measurements are covered. The proposal still defers naming and binding the approved identity the publisher will use for the effective-ruleset read.
+13. **Resolved — Documents and census.** The independent inventory, planted Windows omission, retained obligations and close refusals are explicit.
+14. **Partly resolved — Dependencies and freeze.** Ownership, readiness, handoff and fresh proof after a SHA change are covered. The pre-certification close still needs a feasible place in the sequence for the nightly G3 witness.
+15. **Resolved — Measured inputs.** Both amendment sets, the planner’s usable-diff predicate and the corrected register pointers check out.
+
+**Findings not adopted as written.** Revision 2 lists none. There are no rejection reasons or substitutes to assess.
+
+**(2) Machinery and size.** The proposal adds no excluded machinery. Its estimates match the design at 120–170 certification workflow lines, 90–120 publication workflow lines, and about 100 terminal-script lines.
+
+**(3) New issue.** Revision 2 makes a nightly G3 observation part of `scratch-gates` and LDG-3471 acceptance. The schedule runs on the default branch, and the proposed sequence establishes no default-branch G3 lane before close. Name the authorized default-branch target for that witness and place it before close.
+
+**Type 1 — CHANGES_REQUIRED.**  
+**Type 2 — CHANGES_REQUIRED.**
