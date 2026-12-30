@@ -52,3 +52,5 @@ synthetic format-137 stores only. No campaign or combined qualification.
 **Order remaining.** Explicit opening, exact repeat, shared runner and
 checker, separate untimed memory observations, release handoff, independent
 Type 1 close, combined qualification through you. No integration by M1.
+
+Update 65 · slot started at 2026-12-30 19:10:10 Vienna. M1 holds the host until hand-back by 20:05.
