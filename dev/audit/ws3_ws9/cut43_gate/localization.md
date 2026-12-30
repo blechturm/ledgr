@@ -12,6 +12,30 @@ check of every decision pulse's view against its committed header (about
 0.4 s of the 0.5 to 0.6 s measured here). Neither is spared by the warm
 validation proof.
 
+**Which gates this concerns.** The two gates outside their limits are the
+history ratio gates, so the gate question is the R check of section 3. The
+decision read's statement of section 2 is gated by absolute limits, which
+it stays inside (0.87 s against 1.00 s, 1.58 s against 2.00 s).
+
+## Why the two checks are there
+
+- **Decision read.** The stored-row answer was removed because the accepted
+  design asks for the proof on that read too: "A point verifies the
+  complete prefix at the requested header, including a point served from
+  stored decision rows" (synthesis, MA3, confirmed by the maintainer on
+  2026-12-29). The WS132 handoff disclosed the cost as about 0.2 s and
+  expected both decision limits to hold ("The point read: where the 0.2 s
+  goes"). Restoring the stored-row answer is open only if MA3 changes.
+- **History read.** The per-pulse R check answers review round 1,
+  finding 1: the R view is proved on the axis and flags it publishes, not
+  on an intermediate list (witness f: a reversed axis, a cleared member
+  flag, a dropped held nonmember each refuse). Round 2 added the checks of
+  the flags themselves. The WS132 handoff measured the history read
+  against the Cut 69 build once, before round 1 (preparation: later 1.06,
+  first 1.10) and said "The two 1.05 history gates are at risk". After
+  rounds 1 and 2 enlarged the R check I compared WS132 builds with each
+  other only, not with a build before WS132. That omission is mine.
+
 ## How it was measured
 
 - Three installed builds: base `a4813f38` (product equal to `b5f06b03`,
@@ -103,7 +127,9 @@ them (median of six later reads, traced reader):
 | Header comparison and flag soundness off | 2.99 s | 3.26 s |
 
   Both parts together cost about 0.38 s and 0.45 s. The split between the
-  two parts is inside this sample's noise of about 0.1 s.
+  two parts is inside this sample's noise of about 0.1 s. These are reads
+  repeated in one process; they are not comparable with the fresh-process
+  medians of section 1, so the last row gives no ratio against the base.
 - The profile agrees: per later read, `ledgr_availability_require_view`
   about 0.18 s (of which `ledgr_member_digest` 0.10 s) and
   `ledgr_availability_view_flags` about 0.16 s.

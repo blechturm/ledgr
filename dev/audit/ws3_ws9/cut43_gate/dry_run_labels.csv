@@ -1,0 +1,11 @@
+"cell","exercised","label","aa_label","equal"
+"run_sharadar_long",TRUE,"sharadar:long:sharadar-b5f06b03-long","sharadar:long:sharadar-b5f06b03-long",TRUE
+"run_sharadar_short",TRUE,"sharadar:short:sharadar-b5f06b03-long","sharadar:short:sharadar-b5f06b03-long",TRUE
+"run_dense",TRUE,"dense:all:sim_100x756_seed420","dense:all:sim_100x756_seed420",TRUE
+"sweep_sharadar_short",TRUE,"sharadar:short:sharadar-b5f06b03-long","sharadar:short:sharadar-b5f06b03-long",TRUE
+"sweep_dense",TRUE,"dense:all:sim_100x756_seed420","dense:all:sim_100x756_seed420",TRUE
+"run_sharadar_long_unscheduled",TRUE,"sharadar:long:sharadar-b5f06b03-long:unscheduled","sharadar:long:sharadar-b5f06b03-long:unscheduled",TRUE
+"read_full_unscheduled",TRUE,"sharadar:long:sharadar-b5f06b03-long:unscheduled:full","sharadar:long:sharadar-b5f06b03-long:unscheduled:full",TRUE
+"read_history_unscheduled",TRUE,"sharadar:long:sharadar-b5f06b03-long:unscheduled:history","sharadar:long:sharadar-b5f06b03-long:unscheduled:history",TRUE
+"read_point_unscheduled",TRUE,"sharadar:long:sharadar-b5f06b03-long:unscheduled:point","sharadar:long:sharadar-b5f06b03-long:unscheduled:point",TRUE
+"read_full_scheduled",TRUE,"sharadar:long:sharadar-b5f06b03-long:full","sharadar:long:sharadar-b5f06b03-long:full",TRUE
