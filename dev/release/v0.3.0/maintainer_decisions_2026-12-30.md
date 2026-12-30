@@ -288,3 +288,68 @@ rights remain unchanged.
 
 Flag any occasion where M1 genuinely requires my intervention or manual
 reactivation.
+
+---
+
+# Fourth message: fifth test disposition for Cut 65; WS136 may start (2026-12-30, about 10:12)
+
+Answer to "Do you approve the fifth test change for Cut 65 as M1 proposes,
+and may WS136 start now on its own branch from `1c07054f8`?" Verbatim.
+
+---
+
+I approve both outstanding decisions.
+
+## 1. Cut 65 — Fifth test disposition
+
+Approve M1's proposed amendment to
+`tests/testthat/test-native-sweep-inputs.R:347-350`.
+
+Explicitly assert the `ledgr_sweep_trades_excluded` warning and the
+excluded candidate ID on each affected trade read.
+
+Preserve the existing failed-only fixture, both zero-row assertions, live
+versus reopened equality, the long-return checks and all existing economic
+assertions. No warning suppression.
+
+This follows directly from the previously accepted requirement to disclose
+excluded candidates even when no candidate qualifies.
+
+Please record this as the fifth authorized test disposition and communicate
+it to M1 through the numbered update channel.
+
+## 2. WS136 — Early implementation authorized
+
+I authorize WS136 implementation on its own dedicated branch from the
+reviewed joint Cut 64 candidate at `1c07054f8`, subject to the existing
+registration and review requirements.
+
+Apply the same sequencing boundaries as Cut 65:
+
+* No modification of the joint Cut 64 candidate.
+* Preserve the previously accepted presentation design and scope.
+* Cut 64 must be accepted and integrated before WS136 integrates or closes.
+* Reconcile against the final integrated Cut 64 tree, including any
+  intervening changes.
+* Preserve all required independent reviews, presentation witnesses,
+  documentation checks and qualification requirements.
+* Combine qualification with Cut 65 where appropriate.
+
+Respect the exclusive machine reservation. Preparation and implementation
+may proceed, but no R execution, rendering, builds or tests until the
+exclusive period has formally ended.
+
+## 3. WS13
+
+Decision 4 remains open.
+
+Please bring me revision 2 after its independent re-check, together with a
+concise account of why the first proposal was judged unsound, how each
+substantive finding was resolved and any remaining limitations or residual
+risks.
+
+The objective remains the minimum sufficient release infrastructure that
+preserves our substantive qualification requirements.
+
+All existing governance, agent responsibilities, qualification requirements
+and the v0.3.0 scope freeze remain unchanged.

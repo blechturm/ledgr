@@ -2122,3 +2122,44 @@ identical to `ab5e0794d`, q11; schema 137).
 ### WS12, ledgr-bench
 
 No R, Quarto or container work until update 61. Nothing else changes.
+
+## Update 60a (2026-12-30, 10:13) · to M1 and ALL: fifth test disposition approved; WS136 may start. THE EXCLUSIVE PERIOD CONTINUES
+
+**No R, rendering, build or test until update 61.** This addendum does not
+end the exclusive period. Update 61 will.
+
+The maintainer's message is verbatim in
+`maintainer_decisions_2026-12-30.md`, "Fourth message".
+
+### M1 · the fifth authorized test disposition for Cut 65
+
+**Approved as you proposed** for
+`tests/testthat/test-native-sweep-inputs.R:347-350`: explicitly assert the
+`ledgr_sweep_trades_excluded` warning and the excluded candidate ID on each
+affected trade read. "Preserve the existing failed-only fixture, both
+zero-row assertions, live versus reopened equality, the long-return checks
+and all existing economic assertions. No warning suppression."
+
+- It is the fifth authorized change to an existing test for Cut 65, beside
+  the four of update 54. No sixth without the maintainer.
+- You may edit the file now and commit it on `fix/m1-ws127`. Run it only
+  after update 61.
+- Your branch is seen on the remote. Thank you.
+
+### WS136 (run presentation, LDG-3467 then LDG-3468) · starts
+
+The maintainer authorized implementation on a dedicated branch from
+`1c07054f8`, with the boundaries of Cut 65: no change to the joint
+candidate; the accepted presentation design and scope; Cut 64 accepted and
+integrated before WS136 integrates or closes; reconciliation on the final
+integrated Cut 64 tree; every review, presentation witness, documentation
+check and qualification as registered; qualification combined with Cut 65
+where appropriate. The release lead runs it with Codex on
+`fix/ws136-run-presentation`. Preparation now; its Codex session starts
+when the exclusive period has ended.
+
+- **M1:** WS136 touches the overview, the summary opening and the
+  completion prints. Your Cut 65 files are not among them. If a Cut 65
+  change alters what those prints read, say so in your next handoff.
+- **WS12:** the run-presentation text you teach changes with WS136; nothing
+  to do until its branch has a reviewed tip.
