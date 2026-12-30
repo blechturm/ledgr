@@ -1216,3 +1216,129 @@ mechanism in anticipation of it.
 
 Retain the January 4–5 product freeze objective, the existing governance
 process and all substantive qualification requirements.
+
+---
+
+# Eleventh message: Cut 73 accepted; parity comparisons 3 and 4; calibration tonight (2026-12-30, about 12:20)
+
+Answer to "Do you accept the Cut 73 proposal with decisions 1 to 4 as
+recommended, approve comparisons 3 and 4 on the integrated build only, and
+authorize the 70-minute calibration window on `1c07054f8` for tonight?"
+Verbatim.
+
+---
+
+I approve all three requests as recommended, subject to the following
+conditions.
+
+## 1. Cut 73 — proposal accepted
+
+I accept the Cut 73 proposal at "b5d78efa6", including the independent
+review's confirmed amendments in Section 12, for registration and
+implementation through the existing governance process.
+
+Register Cut 73, WS137, LDG-3469 and LDG-3470.
+
+**Decision 1 — Package floors**
+
+Approve the following floors conditional on successful qualification of the
+refreshed dependency graph.
+
+- codetools 0.2-20
+- DBI 1.3.0
+- digest 0.6.39
+- rlang 1.3.0
+- tibble 3.3.1
+- cpp11 0.5.5
+
+Retain collapse 2.1.8 and duckdb 2.0.0.
+
+Record these as qualified sufficient versions. No additional investigation
+into the absolute oldest compatible versions is requested for v0.3.0.
+
+**Decision 2 — R floor**
+
+Retain R 4.6.0.
+
+**Decision 3 — Ubuntu qualification**
+
+Approve local WSL with Ubuntu and R 4.6.0 in a booked shared slot under the
+existing machine-concurrency rules.
+
+**Decision 4 — Historical graph failure**
+
+If the historical graph cannot qualify, the snapshot search requires a
+later snapshot, or any dependency floor must rise beyond the approved
+values, stop and return the evidence, affected packages and proposed
+disposition to me before changing the supported range.
+
+Do not change product code or existing test expectations to accommodate a
+failed floor qualification without separate authorization.
+
+Retain the read-only restore mode, exact manifest verification, both
+failure witnesses, independent Type 1 close and final-candidate
+qualification obligations.
+
+Apply the reviewer's two remaining operational notes concerning the empty
+witness library and redaction of local home-directory paths.
+
+Please reconcile the implementation schedule with Section 6 of the
+proposal. Preparation and implementation may proceed now. Confirm the graph
+against the settled dependency metadata and actual integrated changes
+before definitive qualification. Avoid redundant qualification solely
+because of scheduling.
+
+## 2. Parity comparisons 3 and 4 — approved
+
+Authorize the recorded two-fold selection and full two-worker trace
+comparisons directly on the integrated Cut 64 build at "5bec69a3e".
+
+Retain the historical pin, recorded input and digest requirements, separate
+execution environments, exact economic comparisons and existing evidence
+classification.
+
+Use the earlier development build as an additional comparison arm only
+where necessary to attribute a difference.
+
+Preserve all substantive comparison coverage and the obligation to assess
+applicability to the subsequent release candidate.
+
+Report any genuine behavioural difference promptly.
+
+## 3. Performance baseline calibration — authorized tonight
+
+Authorize one exclusive A/A calibration window of approximately 70 minutes
+on the accepted Cut 64 performance baseline "1c07054f8" on the evening of
+December 30.
+
+Use the existing frozen protocol, registered cells, checker, calibration
+screens and host controls without modification.
+
+Schedule this separately from M1's measurement slot, following its explicit
+hand-back and once the host is available after my audio work.
+
+Retain the numbered exclusive-period announcements, host preflight,
+complete isolation, power-plan restoration on every exit path and
+preservation of all attempt records.
+
+If the prerequisites are unsatisfied, defer. An invalid attempt or failed
+calibration screen returns to me without automatic retry.
+
+On successful completion, remove the corresponding 70 minutes from the
+first campaign night's budget. Preserve the historical baseline and
+cumulative regression evidence.
+
+This authorization covers the baseline calibration only. The definitive
+campaign nights remain subject to separate approval.
+
+## 4. Forecast
+
+Retain the January 4–5 freeze objective.
+
+Please continue to track the potential conflict between WS13 tooling
+readiness and product freeze explicitly until the previously requested
+assessment resolves it. Keep the existing freeze definition in force in the
+meantime.
+
+All other governance, scope, qualification and publication requirements
+remain unchanged.
