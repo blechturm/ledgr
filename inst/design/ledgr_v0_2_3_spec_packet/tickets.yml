@@ -12573,6 +12573,26 @@ cuts:
     authority: "[Q4](../rfc/rfc_performance_admissibility_v0_3_0_synthesis.md#5-retained-observations-q4a-b) and the [maintainer's choices](../rfc/rfc_performance_admissibility_v0_3_0_maintainer_decisions.md)."
     sequencing: "LDG-3450 then LDG-3451, on a separate branch based on the joint Cut 64 candidate at 1c07054f (maintainer, 2026-12-30, amending his sequencing of 2026-12-29). M1 makes no change to the joint candidate. Cut 64 is accepted and integrated before Cut 65 integrates or closes. Cut 65 is reconciled against the final integrated Cut 64 tree, including any intervening corrections, and its witnesses are repeated there on rebuilt stores in the current format. Independent reviews, read-path measurement and qualification as approved; combined qualification with WS136 where applicable."
     identity: "No stored field, format, identity or hash change. A saved subset no longer carries observations of candidates it omits. Unexplained identity movement returns to the maintainer."
+  - id: 73
+    name: "Measure and qualify the dependency floor"
+    cut: "2026-12-30"
+    status: "open"
+    workstreams: [137]
+    accepted: >-
+      Maintainer accepted the [proposal](https://github.com/blechturm/ledgr/blob/b5d78efa6/dev/release/v0.3.0/cut73_proposal.md) at b5d78efa6 on 2026-12-30,
+      including the cut review's confirmed amendments in its Section 12 ([record](https://github.com/blechturm/ledgr/blob/1adaa054c/dev/release/v0.3.0/maintainer_decisions_2026-12-30.md),
+      "Eleventh message"). His decisions: the floors codetools 0.2-20, DBI 1.3.0, digest 0.6.39, rlang 1.3.0, tibble 3.3.1 and cpp11 0.5.5,
+      conditional on successful qualification of the refreshed graph, recorded as qualified sufficient versions; collapse 2.1.8 and duckdb 2.0.0 kept;
+      R 4.6.0 kept; the Ubuntu proof under local WSL with R 4.6.0 in a booked shared slot; if the historical graph cannot qualify, the search needs a
+      later snapshot or a floor must rise beyond these values, stop and return to him before the supported range changes. No product code or existing
+      test expectation changes to accommodate a failed floor qualification without separate authorization.
+    cut_review: >-
+      [Independent cut review](https://github.com/blechturm/ledgr/blob/b5d78efa6/dev/release/v0.3.0/cut73_review.md) (clean-context Claude, did not draft; Codex drafted):
+      Type 1 PASS_AFTER_PATCHES, Type 2 PASS_AFTER_PATCHES; three required and five advised patches applied as Section 12; focused confirmation PASS.
+      Agent-drafted brief.
+    authority: "WS13 Part A (T6): [synthesis D4 and Section 5 item 4](../rfc/rfc_release_candidate_ci_evidence_v0_2_3_synthesis.md#d4-isolation-and-the-minimum-environment); [certification amendment](../rfc/rfc_release_candidate_ci_evidence_v0_3_0_maintainer_decisions.md), row 18 and procedure step 6."
+    sequencing: "LDG-3469 then LDG-3470. Preparation and implementation now; measure on the integrated Cut 64 tree; confirm the graph against the settled dependency metadata and the actual integrated changes of Cut 65, WS136 and the lint cut before the definitive qualification; DESCRIPTION, manifest and restore integrated and qualified before product freeze. This cut's evidence discharges T6; the Windows floor proof is rerun on the final candidate and the certification run covers Ubuntu there. No redundant qualification for scheduling reasons alone."
+    identity: "The supported dependency range and the archive change. No durable identity or stored-format change intended. Installed DESCRIPTION feeds worker bootstrap identity: one build is used consistently across workers."
 review_gate:
   status: "retired"
   authority: "inst/design/rfc/rfc_governance_lifecycle_v0_2_2_synthesis.md Section 5, accepted 2026-10-14"
@@ -14796,6 +14816,12 @@ workstreams:
     status: "pending"
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "Independent implementation review after LDG-3451; one independent Type 1 close across LDG-3450 and LDG-3451 on the tree reconciled with integrated Cut 64", reason: "Ownership checked on both keys and source before narrowing at subset, export, save and open; completed-only default pools with classed disclosure; unavailable retention, missing promised evidence, legitimate empty results and corrupt evidence kept apart. Review emphasis (maintainer): grouped validation and reuse of the admitted population within one operation; no added persistent queries, per-candidate scans, redundant admission passes or unnecessary reconstruction."}
+  - id: 137
+    name: "Measured dependency floor"
+    cut: 73
+    status: "pending"
+    requires_review_acceptance: true
+    review: {mode: "Type 1", point: "After LDG-3470, before product freeze", reason: "Verify the settled floor inputs, the read-only exact restore, both platforms at the archive's source commit and both blocking witnesses."}
 tickets:
   - id: "LDG-3126"
     title: "Activate the v0.2.3 ticket authority"
@@ -30266,3 +30292,25 @@ tickets:
       - "The default returns completed owners only and signals one ledgr_sweep_trades_excluded warning listing the excluded IDs in view order in text and payload, also when none qualifies, with the typed empty result; no warning for an empty view or an entirely completed population; investigative access is explained for INCOMPLETE only, never for FAILED; a named failed ID refuses."
       - "Duplicate, missing, excess, zero, gapped and orphan trade rows refuse; character status from validated membership on every public trade row including the typed zero-row schema; filter objectives, their explicit completed population and scores preserved; of the existing tests only approved changes 2, 3 and 4; all existing economic assertions binding."
       - "Paired read-path measurement on large retained results against integrated Cut 64 under the shared protocol, reported before close, with no added persistent query, per-candidate scan or R loop over a growing collection; the proposal's repeat on the integrated pin; one combined qualification through the release lead; a substantive public semantic departure returns to the maintainer."
+  - id: "LDG-3469"
+    title: "Refresh hard floors, manifest and exact restore"
+    workstream: 137
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3462"]
+    scope: "LDG-3469 in the accepted Cut 73 proposal: DESCRIPTION floors, the regenerated manifest and coherence record, and one read-only restore mode in the existing builder. No workflow change and no change under R/, src/ or tests/."
+    acceptance:
+      - "Settled DESCRIPTION carries the approved floors; the manifest is exactly its closure, including check-only dependencies and source URLs, without yyjsonr; coherence shows zero unmet constraints."
+      - "Restore reads the committed manifest into a clean library from the recorded sources, refuses --snapshot and --resolve-only, leaves the manifest byte-identical, and blocks with FLOOR_UNAVAILABLE when a recorded source is unavailable."
+  - id: "LDG-3470"
+    title: "Qualify the measured floor on Ubuntu and Windows"
+    workstream: 137
+    status: "pending"
+    priority: "P1"
+    effort: "M"
+    dependencies: ["LDG-3469"]
+    scope: "LDG-3470 in the accepted Cut 73 proposal: qualification of the integrated archive on both platforms and the two D4 failure witnesses, recorded under dev/audit/ws137/ with local home-directory paths redacted."
+    acceptance:
+      - "Ubuntu with R 4.6.0 (local WSL) and local Windows restore and verify the same manifest and pass the plain check and the README cold start, from a clean checkout at the archive's source commit, with that commit and the archive's SHA-256 recorded."
+      - "One wrong installed version fails verification; one unavailable source blocks without substitution, shown on a witness library created empty, with the planted HTTP status recorded and the verifier listing every package as missing. Both outcomes are recorded."
