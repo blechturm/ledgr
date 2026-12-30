@@ -1,0 +1,2 @@
+"probe","accepted","digest_equal","numeric_digest","factor_digest"
+"factor label 999 vs numeric 1",TRUE,TRUE,"df1dba48c3c06a7e10f9dd6175af753d7b253e7ccb2e7a818197e9792e426e73","df1dba48c3c06a7e10f9dd6175af753d7b253e7ccb2e7a818197e9792e426e73"

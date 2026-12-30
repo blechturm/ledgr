@@ -37,7 +37,8 @@
 #   - every durable book of the slot, not a sample: fill count, final equity
 #     at 17 digits and a digest of the economic fill columns must be one
 #     value across all n books;
-#   - the complete equity pulse axis in order, and finite final equity;
+#   - the complete economic series in pulse order, every value finite,
+#     with a lossless digest of timestamp, equity, cash and positions_value;
 #   - every submitted row of every sweep: nonmissing DONE, final equity and
 #     closed-trade count equal to a durable book run after the clocks;
 #   - exact submitted parameter rows and one row per separate sweep call;
@@ -172,21 +173,52 @@ ws3_book <- function(setup, snapshot, run_id) {
     final_equity = ws3_require(equity, "equity", "equity")$equity[[nrow(equity)]])
 }
 
-# The economic value of one book: fill count, final equity, digest of the
-# economic fill columns.
-ws3_work <- function(book, axis) {
-  equity <- ws3_require(book$equity, c("ts_utc", "equity"), "equity")
+ws3_digest_types <- function(frame, numeric_columns, character_columns = character(), what) {
+  plain_numeric <- function(x) typeof(x) %in% c("integer", "double") && is.null(attributes(x))
+  refuse <- function(column, expected) {
+    stop(structure(list(message = sprintf("ws3-integrated-1: %s.%s must be %s", what, column, expected),
+      call = NULL, column = paste(what, column, sep = ".")),
+      class = c("ws3_invalid_digest_column", "error", "condition")))
+  }
+  timestamp <- frame$ts_utc
+  if (!(plain_numeric(timestamp) || inherits(timestamp, "POSIXct") || inherits(timestamp, "POSIXlt")) ||
+      !is.null(dim(timestamp))) refuse("ts_utc", "a date-time or plain numeric vector")
+  for (column in numeric_columns) {
+    if (!plain_numeric(frame[[column]])) refuse(column, "a plain numeric vector")
+  }
+  for (column in character_columns) {
+    if (!is.character(frame[[column]]) || !is.null(attributes(frame[[column]])))
+      refuse(column, "a plain character vector")
+  }
+  invisible(NULL)
+}
+
+ws3_equity_digest <- function(book, axis) {
+  equity <- ws3_require(book$equity, c("ts_utc", "equity", "cash", "positions_value"), "equity")
+  ws3_digest_types(equity, c("equity", "cash", "positions_value"), what = "equity")
   if (!identical(as.double(equity$ts_utc), axis)) stop("ws3-integrated-1: incomplete or unordered equity axis")
+  canonical <- lapply(equity, as.double)
+  if (!all(vapply(canonical, function(x) all(is.finite(x)), TRUE)))
+    stop("ws3-integrated-1: every economic pulse value must be finite")
+  digest::digest(canonical, algo = "sha256", serializeVersion = 2L)
+}
+
+# Full terminal economics are carried by the series digest, keeping all
+# three SHA-256 digests inside the existing exercise driver's work field.
+ws3_work <- function(book, axis, equity_digest = ws3_equity_digest(book, axis)) {
+  equity_digest <- force(equity_digest)
   if (length(book$final_equity) != 1L || !is.finite(book$final_equity))
     stop("ws3-integrated-1: final equity must be finite")
+  if (book$final_equity != tail(book$equity$equity, 1L))
+    stop("ws3-integrated-1: final equity differs from economic series")
   if (nrow(book$fills) == 0L) stop("ws3-integrated-1: a book that was meant to trade filled nothing")
   economic <- ws3_require(book$fills, ws3_fill_columns, "fills")
+  ws3_digest_types(economic, c("qty", "price", "realized_pnl"), c("instrument_id", "side"), "fills")
   economic$ts_utc <- as.double(economic$ts_utc)
   economic$instrument_id <- as.character(economic$instrument_id)
   economic$side <- as.character(economic$side)
   for (name in c("qty", "price", "realized_pnl")) economic[[name]] <- as.double(economic[[name]])
-  paste(nrow(book$fills), sprintf("%.17g", book$final_equity),
-    digest::digest(as.list(economic), algo = "sha256", serializeVersion = 2L))
+  paste(nrow(book$fills), digest::digest(as.list(economic), algo = "sha256", serializeVersion = 2L), equity_digest)
 }
 
 # The process peak and the store size, taken at the end of the last clock,
@@ -289,11 +321,12 @@ ws3_sweeps <- function(args, work_dir) {
   rows <- ws3_sweep_rows(c(list(first), rest), kind, n)
   if (!is.na(setup$fault)) rows$final_equity[[setup$fault]] <- rows$final_equity[[setup$fault]] + 1
   book <- ws3_book(setup, snapshot, "reference_book")
-  ws3_work(book, setup$axis)
+  equity_digest <- ws3_equity_digest(book, setup$axis)
+  ws3_work(book, setup$axis, equity_digest)
   ws3_check_sweeps(rows, book, n)
   seconds <- c(cold = t1 - t0, first = t1 - t_open, if (kind == "separate") c(warm = t2 - t1))
   environment <- ws3_environment(snapshot)
   ws3_sidecar(args, seconds, if (kind == "separate") n else 1L, observed, environment, setup$input_digest)
   list(seconds = seconds, work = paste("sweeps", kind, n, sprintf("%.17g", rows$final_equity[[1L]]),
-    rows$n_trades[[1L]], setup$input_digest))
+    rows$n_trades[[1L]], equity_digest, setup$input_digest))
 }

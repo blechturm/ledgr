@@ -52,3 +52,23 @@ Planted records: [release](exercise_r3_fault_4bbd890d_duckdb2.0.0.csv), [v0.2.2]
 
 No harness change was needed or made; no harness code was copied. The driver was invoked with `--one` from PowerShell, one own R process at a time; other sessions' R processes were allowed. No timing window, A/A record, calibration, registration, power/affinity change or commit was made. Seconds remain exercise metadata only.
 Replay scripts and logs: `E:/ledgr-tmp/ws3-integrated-prep21/` (`qualify.ps1`, `planted.R`, `verify.py`). An initial observer rehearsal found a closed snapshot handle; the observer now reacquires it after the clocks. Its failed record is preserved there as `prequal_connection_error.csv`.
+
+## After the short-books first check
+
+Reproduced on `ec0add74f` before editing: removing book 2's cash and positions_value columns and setting its second equity value to Inf was [accepted](exercise_r4_reproduce_4bbd890d_duckdb2.0.0.csv). The earlier economics check was incomplete.
+Revision 4 requires timestamp, equity, cash and positions_value, the complete ordered pulse axis, and finite values at every pulse. SHA-256 hashes serialized double vectors of the full ordered series; every book and each sweep reference book carries that digest in its work label. Terminal equity is carried losslessly by that digest and must equal the separately read endpoint. All three book digests fit the unchanged driver's field (maximum label length 208, limit 220).
+Untimed qualification: all eight cells succeed on [release](exercise_r4_4bbd890d_duckdb2.0.0.csv) and [v0.2.2](exercise_r4_7539be45_duckdb2.0.0.csv); [all eight full work strings and series digests are exactly equal](exercise_r4_labels.csv). No differing pulse was found. Each arm's accompanying `_sidecar.csv` verifies the same frozen environment and clock correspondence as r3. R4 supersedes r3 for the current helper.
+All nine prior planted defects plus these four were refused on both arms: [release](exercise_r4_fault_4bbd890d_duckdb2.0.0.csv), [v0.2.2](exercise_r4_fault_7539be45_duckdb2.0.0.csv), 26 expected refusals in total.
+
+| New planted defect | Observed refusal on both arms |
+| --- | --- |
+| Remove cash column | Equity lacks column cash |
+| Interior equity Inf, terminal value unchanged | Every economic pulse value must be finite |
+| Finite interior cash change of 1e-8, terminal value unchanged | Book 2 differs from book 1 (full-series digest) |
+| Separately read terminal equity raised by 1 | Final equity differs from economic series |
+
+Replay scripts/logs are under `E:/ledgr-tmp/ws3-integrated-r4/`. One own R process ran at a time; no harness/product changes, timing results, registration, power/affinity changes or commit. Version mismatch would have stopped qualification at the first differing cell; that stop condition was not reached.
+
+- Confirmation item 6 reproduced on `ef31f417e`: [factor label 999 collided with numeric 1](exercise_r5_type_reproduction.csv) in the positions_value digest before the fix.
+- Before coercion, economic/fill numeric columns now require plain integer/double vectors, fill identifiers/sides require plain character vectors, and timestamps require date-time or plain numeric vectors; [28 factor/character/integer64-like cases](exercise_r5_type_refusals.csv) refuse with `ws3_invalid_digest_column` and a named table.column reason, including the original factor case.
+- [R5 qualification](exercise_r5_labels.csv): all eight cells pass on each installed build, every full work string unchanged from r4 and equal across arms; per-build `exercise_r5_*_duckdb2.0.0.csv` and sidecars retain the exercises. Replay: `E:/ledgr-tmp/ws3-integrated-r5/`; one own R process at a time, no commit.
