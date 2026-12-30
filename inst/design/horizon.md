@@ -96,6 +96,15 @@ with [governance consolidation](ledgr_roadmap.md#governance-consolidation),
 [complexity containment](ledgr_roadmap.md#complexity-containment),
 [H144](#h144) and [H145](#h145).
 
+**Added by the maintainer on 2026-12-30, for the v0.3.1 governance review.**
+Detailed performance attribution should become a release requirement where
+necessary to establish correctness, evaluate a binding gate, explain a
+material regression or support a specific public performance claim. Further
+optimization research should remain in Horizon until a concrete engineering
+decision requires it. This does not change the current governance process.
+([record](https://github.com/blechturm/ledgr/blob/582413fd9/dev/release/v0.3.0/maintainer_instruction_campaign_deferrals.md),
+section 9.)
+
 <a id="h145"></a>
 ### 2026-12-27 [infrastructure] When does a changed citation mislead a reviewer?
 
