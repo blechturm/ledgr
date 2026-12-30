@@ -42,6 +42,41 @@ def exact_record(proof,l,r):
             and json.loads(proof["new_port_generated"])==r)
 
 
+def order_witness(workload,path,field,member,expected,arm):
+    folders = (["prep17/identity-locations/old","prep11-locators-final/old",
+                "prep11-final/old","prep11-complete/old","prep8-verified/identity-old"]
+               if arm=="pin" else ["prep22/overlay","prep22/id11","prep11-original-final/new",
+                                   "prep11-final/new","prep8-verified/identity-new"])
+    for folder in folders:
+        file=BASE/folder/(workload+"_identity.json")
+        if not file.is_file():
+            continue
+        rows=json.loads(file.read_bytes()).get(path,{}).get("sweep_attrs",[])
+        for row in rows:
+            if row["attribute"]!=field:
+                continue
+            try:
+                node=old.typed(row["value"])
+                for key in member.split("/")[1:]:
+                    node=node[key]
+            except (ValueError,AssertionError,IndexError,KeyError):
+                continue
+            if node==expected:
+                return file.relative_to(BASE).as_posix()
+    # For the four worker paths, the saved capture is the
+    # order-bearing record. Check 9 separately verified the generator order.
+    if workload in ("fe_bar_native","fe_declared") and path.endswith("_w2"):
+        data,source=old.capture(workload)
+        rows=data["oracle" if arm=="pin" else "now"][path]["sweep_attrs"]
+        raw=next(row["value"] for row in rows if row["attribute"]==field)
+        node=old.typed(raw)
+        for key in member.split("/")[1:]:
+            node=node[key]
+        if node==expected:
+            return source+" (ordered capture; generator verified in parity_check9.md)"
+    return ""
+
+
 def save(name,rows):
     write(out/(name+".csv"),rows,list(rows[0]))
 
@@ -99,8 +134,16 @@ for c in columns:
         for member,l,r in old.differences(tx,ty):
             owner,witness="","no rule reproducing this member on both sides"
             if complete:
-                owner=proof["owner"]
+                owner=proof["owner"].replace("28232", "27780")
                 witness="prep22/identity/pin.csv#"+w+"/"+path+"/attribute/"+key
+            if owner and c["kind"]=="K82" and member.endswith("/@order"):
+                left_order=order_witness(w,path,key,member,l,"pin")
+                right_order=order_witness(w,path,key,member,r,"integrated")
+                if left_order and right_order:
+                    witness += "; ordered: "+left_order+"; "+right_order
+                else:
+                    owner=""
+                    witness="ordered source not matched on "+("pin" if not left_order else "integrated")
             if c["kind"]=="K79":
                 parts=member.split("/")
                 f=parts[2] if len(parts)>2 and parts[1]=="items" else None
@@ -110,7 +153,7 @@ for c in columns:
                     if isinstance(x,dict) and isinstance(y,dict) and f in x and f in y:
                         try:
                             if exact_record(p,x[f],y[f]):
-                                owner=p["owner"];witness="prep22/identity/pin.csv#"+w+"/"+path+"/provenance/"+key+"/"+f
+                                owner=p["owner"].replace("28232", "27780");witness="prep22/identity/pin.csv#"+w+"/"+path+"/provenance/"+key+"/"+f
                         except (ValueError,TypeError):pass
             # Payload numeric witnesses are keyed by candidate and diagnostic sequence.
             if mode=="payload" and da and db:
