@@ -113,11 +113,15 @@ test_that("results name a membership universe and show no assumption label when 
     close(bt)
     if (is.character(universe)) {
       expect_identical(v[c("universe_kind", "universe_id")], list(universe_kind = "fixed", universe_id = NA_character_))
-      expect_true(paste("Point in time: fixed basket (the snapshot's membership facts are not applied);",
-        "valuation stale-mark horizon 5 sessions (default)") %in% printed)
+      entry <- printed[seq.int(grep("^Point in time:", printed), grep("^History policy:", printed) - 1L)]
+      expect_identical(paste(trimws(entry), collapse = " "),
+        paste("Point in time: fixed basket (the snapshot's membership facts are not applied);",
+          "valuation stale-mark horizon 5 sessions (default)"))
     } else {
       expect_identical(v[c("universe_kind", "universe_id")], list(universe_kind = "membership", universe_id = "U"))
-      expect_true("Point in time: membership rule 'U'; valuation stale-mark horizon 5 sessions (default)" %in% printed)
+      entry <- printed[seq.int(grep("^Point in time:", printed), grep("^History policy:", printed) - 1L)]
+      expect_identical(paste(trimws(entry), collapse = " "),
+        "Point in time: membership rule 'U'; valuation stale-mark horizon 5 sessions (default)")
     }
     expect_true(v$membership_declared)
     # Sessions and membership both carry supplied knowledge times.

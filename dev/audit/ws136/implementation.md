@@ -277,3 +277,42 @@ The correction adds 48 and removes 4 production lines in
 `R/availability-results.R` (52 gross, +44 net). Including the roxygen edit
 under the production-count convention above, the correction adds 51 and
 removes 6 lines in `R/` (57 gross, +45 net).
+
+## Legacy expectations replaced
+
+The old line numbers are from `1c07054f8`. The test changes follow the nine
+groups in the close review approved in the maintainer's fourteenth message
+of 2026-12-30.
+
+| File and old lines | Old assertion | New assertion | Evidence retained |
+| --- | --- | --- | --- |
+| `test-completion-and-valuation-disclosure.R:193,203–205` | Separate summary ID and status lines, then an expanded requested-window line. | Exact `first-screen \| INCOMPLETE (valuation_horizon_exhausted)` and compact window in the lead. The ordered requested and achieved windows are exact in Completion Evidence. | Full stop code and both UTC endpoints of each window. The lead remains nonblank and within eight lines and 80 columns. |
+| `test-completion-and-valuation-disclosure.R:207–208,217–219` | Title-case cash label with count last and a once-only label check. | Exact `2 cash refusals (insufficient_cash)` in the summary lead and one occurrence of the reason code in the print. | Exact refusal count, the separate STOPPED pulse `2020-01-03T16:00:00Z` and holding `AAA`, and the other once-only disclosures. |
+| `test-completion-and-valuation-disclosure.R:222–229` | Standalone `Status:` followed by a labelled completion route. | Join the status and UTC period through the last continuation. The unique bare `summary(bt, what = "completion")` immediately follows. | Exact incomplete status, stop code and valued endpoints. Parsing and evaluating the printed route returns the completion value. |
+| `test-completion-and-valuation-disclosure.R:231–234,248–249,263–264` | Old cash label, separate STOPPED heading and pulse checks, clipping and restored ID for the frozen summary, and standalone DONE overview status. | Check the exact count-first entry after the completion route and the joined STOPPED entry. The frozen DONE lead fits the full ID. The existing long stopped-run witness checks clipping and restoration. The DONE overview has the exact header and no completion call. | STOPPED holding count, pulse, affected holding and once-only disclosures. The existing warning order and details, long-ID coverage and DONE status remain. |
+| `test-completion-and-valuation-disclosure.R:288–292` | Standalone DONE status and a count with `unavailable` at the end. | Exact summary header and reconstructed overview header with `DONE (completion evidence unavailable)`. Each view has one exact `unavailable cash refusals (insufficient_cash)` entry. | Persisted DONE status, typed missing instant and count, explicit unavailable evidence, and absent refusal routes. |
+| `test-completion-and-valuation-disclosure.R:343–355` (failure at 346) | Diagnostics route on the count line and explanation call extracted from one line. | Exact count-first entry. Compare the separate diagnostics route and the complete joined explanation call. Parse and evaluate the call with its original line breaks. Zero has neither route. | Live and reopened diagnostic parity, exact counts, primary-reason selection, first instrument and decision instant, and the explained execution outcome and reason. |
+| `test-persistence-completion-evidence.R:107` | Focused print contains `not available`. | Exact `INCOMPLETE \| Performance: unavailable` and `unavailable cash refusals (insufficient_cash)` lines. | Typed missing count, persisted INCOMPLETE status, live and reopened evidence, and every corruption refusal. |
+| `test-plan-and-result-disclosure.R:93–94,97` | Each complete `Point in time:` entry must fit on one physical line. | Join the labelled line and its continuations up to History policy. Compare the complete fixed-basket and membership entries verbatim. | Exact universe names and stale-mark horizon, including the default marker, and absence of an assumption label for evidenced facts. |
+| `test-result-reads-and-explanations.R:503–504` | Standalone `Period:` with two ISO instants. | Compare the joined `intraday \| DONE` header with both endpoints to the second and one UTC label. | Both exact UTC instants and the independent closed-trades count of one. |
+
+The six affected topics passed in 283.65 seconds with debug enabled in
+R 4.6.1 and the Windows UTF-8 locale. Verification used the existing
+candidate library with the corrected focused print method loaded from the
+worktree. The first run inherited a locale Windows rejected and reported
+seven warnings in the encoding witness. The UTF-8 rerun finished at 13:55:35
+local time.
+
+| Topic | Passed |
+| --- | ---: |
+| Completion and valuation disclosure | 919 |
+| Corporate actions and valuation | 190 |
+| Persistence completion evidence | 183 |
+| Plan and result disclosure | 113 |
+| Result reads and explanations | 863 |
+| Standard metrics | 90 |
+| Total | 2,358 |
+
+The rerun recorded zero failures, errors, skips and warnings. The diff
+against the first correction changes only the nine assertion groups and
+this audit entry.

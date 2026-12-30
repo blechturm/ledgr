@@ -507,8 +507,11 @@ test_that("the print headline states an intraday period in full UTC instants and
     header <- paste(trimws(lines[seq_len(count - 1L)]), collapse = " ")
     expect_match(header, "2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC$", fixed = FALSE)
   }
-  expect_identical(sub("^Period:\\s+", "", grep("^Period:", printed, value = TRUE)),
-    "2020-01-01T09:30:00Z to 2020-01-01T12:30:00Z")
+  count <- grep("cash refusals (insufficient_cash)", printed, fixed = TRUE)
+  header <- printed[seq_len(count - 1L)]
+  if (identical(header[[1L]], "intraday")) header[[1L]] <- "intraday |"
+  expect_identical(paste(trimws(header), collapse = " "),
+    "intraday | DONE 2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC")
   expect_identical(sub("^Closed Trades:\\s+", "", grep("^Closed Trades:", printed, value = TRUE)), "1")
 })
 

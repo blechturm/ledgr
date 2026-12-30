@@ -104,7 +104,8 @@ test_that("incomplete terminal evidence reopens and repeats unchanged without re
       missing <- summary(bt, what = "completion")
       expect_false(missing$completion_evidence_available)
       expect_identical(missing$insufficient_cash_count, NA_integer_)
-      expect_output(print(missing), "not available")
+      expect_identical(capture.output(print(missing)),
+        c("INCOMPLETE | Performance: unavailable", "unavailable cash refusals (insufficient_cash)"))
     }
     refusal <- if (grepl("run_diagnostics", sql, fixed = TRUE)) "ledgr_diagnostic_corrupt" else "ledgr_run_terminal_evidence_invalid"
     expect_error(ledgr::ledgr_run(exp, run_id = "prefix"), class = refusal)
