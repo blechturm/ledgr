@@ -6,6 +6,9 @@
 # [ ] Verify clean detached 1c07054f8, reviewed working driver and declaration checkout, frozen bundle and external checker hashes.
 # [ ] Run -Precheck in shared mode, read the CSV, then pass its SHA-256 via -PrecheckSha256.
 # [ ] Launch once with idle host and fresh scratch. Verify restoration and return any invalidity to the maintainer.
+# powershell -NoProfile -ExecutionPolicy Bypass -File run-aa.ps1 1c07054f8 "<checkout>" "<registry.csv>" "<declaration-checkout>" -Precheck
+# powershell -NoProfile -ExecutionPolicy Bypass -File run-aa.ps1 1c07054f8 "<checkout>" "<registry.csv>" "<declaration-checkout>" -PrecheckSha256 "<reviewed-sha256>"
+# Witnesses used stub executables and a plan state file, with sandbox restrictions lifted for stub process-tree stops, leaving the real runner, real plan change and real checkers unexercised by this driver.
 param(
     [Parameter(Mandatory=$true)][string]$Base, [Parameter(Mandatory=$true)][string]$Repo,
     [Parameter(Mandatory=$true)][string]$Inputs, [Parameter(Mandatory=$true)][string]$Declaration,
@@ -13,16 +16,13 @@ param(
     [switch]$Test, [string]$TestPlanFile, [string]$TestR, [string]$TestRecord, [string]$TestFault
 )
 $ErrorActionPreference = 'Stop'
-$slotMinutes = 90
-$captureMinutes = 2
-$runnerMinutes = 85
+$slotMinutes, $captureMinutes, $runnerMinutes = 90, 2, 85
 $accepted = '1c07054f87229dcc99bc8fdce5f94f2b55b6da3a'
 $records = 'E:/ledgr-tmp/ws3-ws9-cut64-base'
 $r = 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe'
 $status = [ordered]@{ stage="started"; test_mode=[bool]$Test; started_utc=[datetime]::UtcNow.ToString('o'); runner_started=$false
-    runner_exit=$null; plan_before=$null; plan_after=$null; exit_code=$null; finished_utc=$null }
-$errors = @()
-$restoreErrors = @()
+    runner_exit=$null; runner_descendants_remaining=@(); plan_before=$null; plan_after=$null; exit_code=$null; finished_utc=$null }
+$errors, $restoreErrors = @(), @()
 function Report($label) { if ($Test) { "TEST_MODE_ONLY $label" } else { $label } }
 function Invoke-Checked($exe, $arguments) {
     $application = (Get-Command $exe -CommandType Application | Select-Object -First 1).Source
@@ -39,10 +39,7 @@ function Write-Plan($plan, [switch]$Restore) {
     if (!$Test) {
         $p = Start-Process powercfg.exe "/setactive $plan" -PassThru -WindowStyle Hidden
         $null = $p.Handle
-        if (!$p.WaitForExit(10000)) {
-            $p.Kill()
-            throw 'Plan write timeout.'
-        }
+        if (!$p.WaitForExit(10000)) { $p.Kill(); throw 'Plan write timeout.' }
         if ($p.ExitCode -ne 0) { throw 'Plan write failed.' }
     }
     elseif (!$Restore -and $TestFault -eq 'activation') { return }
@@ -58,15 +55,28 @@ function Start-R($arguments, $step) {
         -RedirectStandardOutput "$temp/$step.out" -RedirectStandardError "$temp/$step.err"
 }
 function Stop-RTree($process) {
+    if ($TestFault -eq 'survivor') { $process.Kill(); $null = $process.WaitForExit(1000); return }
     $killer = Start-Process taskkill.exe "/F /T /PID $($process.Id)" -PassThru -WindowStyle Hidden
     $null = $killer.Handle
     if (!$killer.WaitForExit(10000) -or $killer.ExitCode -ne 0 -or !$process.WaitForExit(1000)) { throw 'Process tree stop failed.' }
 }
+function Update-Descendants($known) {
+    foreach ($row in (Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate | Sort-Object CreationDate)) {
+        $parent = $known[[int]$row.ParentProcessId]
+        if (!$parent -or $known.ContainsKey([int]$row.ProcessId)) { continue }
+        $birth = $row.CreationDate.ToUniversalTime().Ticks
+        if ($birth + 9 -lt $parent.StartTime.ToUniversalTime().Ticks -or ($parent.HasExited -and $birth -gt $parent.ExitTime.ToUniversalTime().Ticks)) { continue }
+        $child = Get-Process -Id $row.ProcessId -ErrorAction SilentlyContinue
+        if (!$child) { continue }
+        try { $null = $child.Handle } catch { if ($child.HasExited) { continue } else { throw } }
+        if ([Math]::Abs($child.StartTime.ToUniversalTime().Ticks - $birth) -lt 10) { $known[$child.Id] = $child }
+    }
+}
 function Invoke-R($arguments, $step, $clock, $limit) {
     $process = Start-R $arguments $step
     $null = $process.Handle
-    if (!$clock) { $process.WaitForExit() }
-    elseif (!$process.WaitForExit([int][Math]::Max(0, $limit - $clock.ElapsedMilliseconds))) {
+    $wait = if ($clock) { [int][Math]::Max(0, $limit - $clock.ElapsedMilliseconds) } else { -1 }
+    if (!$process.WaitForExit($wait)) {
         Stop-RTree $process
         throw "$step deadline expired."
     }
@@ -110,19 +120,17 @@ try {
         $r = (Get-Item -LiteralPath $TestR).FullName
         if ($r -ne "$testRoot\aa-deadline-stub.exe" -or (Get-FileHash -LiteralPath $r).Hash -ne '3B7783F7826F6487F5040C91967015F5D42E83BED7DD56092FCF366DA2287FE3') { throw 'Expected the test stub.' }
     }
+    $timing, $declare, $labelCheck = "$Repo/dev/bench/timing", "$Declaration/dev/audit/ws3_ws9/night/declare.R", "$Declaration/dev/audit/ws3_ws9/cut43_gate/record_labels.R"
+    $protocol, $gateCheck = "$timing/protocols/cut43-diagnostic-records-1", "$Repo/dev/bench/v0_2_3_cut43_diagnostic_records/timing/gates.R"
+    foreach ($file in @($Inputs, $declare, $labelCheck, $gateCheck, "$timing/check.R")) {
+        if (!(Test-Path -LiteralPath $file -PathType Leaf)) { throw "Required calibration file missing: $file" }
+    }
     $sha = Invoke-Checked git @('-C', $Repo, 'rev-parse', '--verify', "${Base}^{commit}")
     if ($sha -cne $accepted -or (Invoke-Checked git @('-C', $Repo, 'rev-parse', 'HEAD')) -cne $accepted) { throw 'Expected the accepted base.' }
     $null = & git -C $Repo symbolic-ref --quiet HEAD
     if ($LASTEXITCODE -ne 1 -or (Invoke-Checked git @('-C', $Repo, 'status', '--porcelain', '--untracked-files=all'))) { throw 'Expected a clean detached harness checkout.' }
-    $timing = "$Repo/dev/bench/timing"
-    $protocol = "$timing/protocols/cut43-diagnostic-records-1"
-    $declare = "$Declaration/dev/audit/ws3_ws9/night/declare.R"
-    $labelCheck = "$Declaration/dev/audit/ws3_ws9/cut43_gate/record_labels.R"
-    $out = "$records/aa"
-    $obs = "$records/aa-observations"
-    $temp = "$records/aa-tmp"
-    $capture = "$records/aa-declaration.csv"
-    $precheckCsv = "$records/aa-precheck.csv"
+    $out, $obs, $temp = "$records/aa", "$records/aa-observations", "$records/aa-tmp"
+    $capture, $precheckCsv = "$records/aa-declaration.csv", "$records/aa-precheck.csv"
     foreach ($path in @($out, $capture, "$records/aa-labels.csv", "$records/aa-status.json")) {
         if (Test-Path -LiteralPath $path) { throw 'Calibration record or sidecar already exists.' }
     }
@@ -136,8 +144,7 @@ try {
         $proof = [IO.File]::OpenRead($precheckCsv)
         if ((Get-FileHash -InputStream $proof).Hash -ne $PrecheckSha256) { throw 'Precheck digest mismatch.' }
     }
-    $oldPlan = Read-Plan
-    $self = [Diagnostics.Process]::GetCurrentProcess()
+    $oldPlan, $self = (Read-Plan), [Diagnostics.Process]::GetCurrentProcess()
     $oldAffinity = if ($Test) { '65535' } else { $self.ProcessorAffinity }
     $env:CUT43_INPUTS, $env:CUT43_OBSERVATIONS = $Inputs, $obs
     $env:R_LIBS_USER = '<home>/AppData/Local/R/win-library/4.6'
@@ -147,8 +154,7 @@ try {
     $captureArgs = @('--vanilla', $declare, $env:R_LIBS_USER, $Inputs, $Repo, $sha, $sha)
     if ($Precheck) {
         [IO.Directory]::CreateDirectory($records) | Out-Null
-        $temp = $records
-        $env:LEDGR_DECLARE_COMMAND = 'precheck'
+        $temp, $env:LEDGR_DECLARE_COMMAND = $records, 'precheck'
         Invoke-R ($captureArgs + @($precheckCsv, "$oldPlan", "$oldAffinity", 'cut64-base-aa', $out, 'precheck')) 'precheck'
         Report "PRECHECK_SHA256 $((Get-FileHash -LiteralPath $precheckCsv).Hash)"
         exit 0
@@ -157,13 +163,13 @@ try {
     $status.plan_before = $oldPlan
     $handRestore = "powercfg.exe /setactive $oldPlan then powercfg.exe /getactivescheme"
     if (!$Test) { Report "PLAN_SAVED $oldPlan RESTORE IT BY HAND: $handRestore" }
-    [IO.Directory]::CreateDirectory($obs) | Out-Null
-    [IO.Directory]::CreateDirectory($temp) | Out-Null
+    foreach ($path in @($obs, $temp)) { [IO.Directory]::CreateDirectory($path) | Out-Null }
     $env:TMPDIR = $env:TEMP = $env:TMP = $temp
     $statusPath = "$records/aa-status.json"
     Save-Status
     $runnerArgs = @('--vanilla', "$timing/runner.R", "--protocol=$protocol", "--base=$sha", "--candidate=$sha", '--label=cut64-base-aa', "--out=$out")
-    $runnerLimit = if ($TestFault -eq 'runner-timeout') { 2500 } elseif ($TestFault -eq 'deadline') { 0 } else { [Math]::Min($runnerMinutes, $slotMinutes) * 60000 }
+    Get-CimInstance Win32_Process -Filter "ProcessId=$PID" | Out-Null
+    $runnerLimit = if ($TestFault -in 'runner-timeout','survivor') { 2500 } elseif ($TestFault -eq 'deadline') { 0 } else { [Math]::Min($runnerMinutes, $slotMinutes) * 60000 }
     try {
         $registered = '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
         Write-Plan $registered
@@ -179,19 +185,27 @@ try {
         $runner = Start-R $runnerArgs 'runner'
         $status.runner_started = $true
         $null = $runner.Handle
-        $timedOut = !$runner.WaitForExit([int][Math]::Max(0, $runnerLimit - $slot.ElapsedMilliseconds))
+        $known = @{ ($runner.Id) = $runner }
+        do {
+            try { Update-Descendants $known } catch { $errors += $_; $trackingFailed = $true }
+            $exited = $runner.WaitForExit([int][Math]::Max(0, [Math]::Min(50, $runnerLimit - $slot.ElapsedMilliseconds)))
+        } until ($exited -or $slot.ElapsedMilliseconds -ge $runnerLimit)
+        $timedOut = !$exited
         if ($timedOut) {
-            Stop-RTree $runner
-            $treeStopped = $true
+            try { Stop-RTree $runner; $stopSucceeded = $true } finally {
+                $status.runner_descendants_remaining = @($known.Values | Where-Object { $_.Id -ne $runner.Id -and !$_.HasExited } |
+                    Select-Object Id, @{Name='CreationTimeUtc'; Expression={$_.StartTime.ToUniversalTime().ToString('o')}})
+                $treeStopped = $stopSucceeded -and !$trackingFailed -and !$status.runner_descendants_remaining.Count
+            }
         } else { $status.runner_exit = $runner.ExitCode }
     } catch { $errors += $_ } finally {
         try { Write-Plan $oldPlan -Restore } catch { $restoreErrors += $_ }
         try {
             if (!$Test) { $self.ProcessorAffinity = $oldAffinity }
             elseif ($TestFault -eq 'affinity') { throw 'Injected affinity restore failure.' }
-        } catch {
-            $restoreErrors += "AFFINITY_NOT_RESTORED: $_"
-        }
+            $restoredAffinity = if (!$Test) { $self.ProcessorAffinity } elseif ($TestFault -eq 'affinity-readback') { 0 } else { $oldAffinity }
+            if ($restoredAffinity -ne $oldAffinity) { throw 'Restored affinity differs.' }
+        } catch { $restoreErrors += "AFFINITY_NOT_RESTORED: $_" }
         try {
             $status.plan_after = Read-Plan
             if ($status.plan_after -ne $oldPlan) { throw 'Restored plan differs.' }
@@ -210,6 +224,7 @@ if (!$Test -and !$restoreErrors -and $status.plan_after) { Report "PLAN_RESTORED
 if (!$status.runner_started) { Report 'WINDOW_NOT_RUN' }
 elseif ($timedOut) {
     $reason = if ($treeStopped) { 'RUNNER_DEADLINE_TREE_STOPPED' } else { 'RUNNER_DEADLINE_TREE_STOP_FAILED' }
+    Report "RUNNER_DESCENDANTS_REMAINING $($status.runner_descendants_remaining.Count)"
     Report "WINDOW_INVALID $reason RETURN_TO_MAINTAINER_NO_RETRY"
 }
 elseif ($restoreErrors -or $errors -or $status.runner_exit -ne 0) { Report 'WINDOW_INVALID' }
@@ -224,12 +239,9 @@ elseif (!$restoreErrors) {
         if ([IO.Path]::GetFullPath($cap.out) -ne $sessionFile.Directory.Parent.FullName -or [IO.Path]::GetFullPath($cap.attempt) -ne $sessionFile.Directory.FullName -or
             $cap.out_basename -cne $sessionFile.Directory.Parent.Name -or $cap.out_basename -cne $session.label -or $sessionFile.Directory.Name -cne "attempt-$($session.attempt)" -or
             $cliLabel -cne "--label=$($cap.cli_label)") { throw 'Declaration does not match the calibration attempt.' }
-        $code = 4
-        Invoke-R @('--vanilla', "$timing/check.R", "--protocol=$protocol", "--record=$out/attempt-1", '--aa') 'shared'
-        $code = 5
-        Invoke-R @('--vanilla', "$Repo/dev/bench/v0_2_3_cut43_diagnostic_records/timing/gates.R", "$out/attempt-1", $obs) 'gates'
-        $code = 6
-        Invoke-R @('--vanilla', $labelCheck, "$out/attempt-1/raw.csv", "$out/attempt-1/raw.csv", "$records/aa-labels.csv") 'labels'
+        $code = 4; Invoke-R @('--vanilla', "$timing/check.R", "--protocol=$protocol", "--record=$out/attempt-1", '--aa') 'shared'
+        $code = 5; Invoke-R @('--vanilla', $gateCheck, "$out/attempt-1", $obs) 'gates'
+        $code = 6; Invoke-R @('--vanilla', $labelCheck, "$out/attempt-1/raw.csv", "$out/attempt-1/raw.csv", "$records/aa-labels.csv") 'labels'
         if (Select-String -Quiet -LiteralPath "$temp/labels.out" -Pattern 'LABELS_DIFFER') { throw 'LABELS_DIFFER' }
         $code = 0
     } catch {
