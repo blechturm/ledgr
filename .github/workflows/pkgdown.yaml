@@ -1,68 +1,66 @@
 name: pkgdown
-
 on:
   workflow_dispatch:
-  push:
-    branches: [main]
-
+  workflow_call:
+    inputs:
+      certify: {type: boolean, default: false}
+permissions: {contents: read, actions: read}
 env:
   FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: true
-
-permissions:
-  contents: read
-  pages: write
-  id-token: write
-
-concurrency:
-  group: pages
-  cancel-in-progress: false
-
+defaults: {run: {shell: bash}}
 jobs:
   build:
+    name: Build site
     runs-on: ubuntu-latest
-
     steps:
       - uses: actions/checkout@v4
-
+        with: {persist-credentials: false}
       - uses: r-lib/actions/setup-r@v2
-        with:
-          use-public-rspm: true
-
+        with: {use-public-rspm: true}
       - uses: r-lib/actions/setup-pandoc@v2
-
       - uses: quarto-dev/quarto-actions/setup@v2
-
       - uses: r-lib/actions/setup-r-dependencies@v2
         with:
-          extra-packages: |
-            any::pkgdown
-            any::knitr
-            any::quarto
-            any::rmarkdown
-            any::ggplot2
-            any::gridExtra
-            any::DT
-            any::htmltools
           needs: website
-
-      - name: Build pkgdown site
+          extra-packages: any::pkgdown, any::knitr, any::quarto, any::rmarkdown, any::ggplot2, any::gridExtra, any::DT, any::htmltools
+      - name: Download G0 archive
+        if: inputs.certify
+        uses: actions/download-artifact@v4
+        with: {name: cert-g0, path: g0}
+      - name: Verify G0 archive
+        if: inputs.certify
+        working-directory: g0
         run: |
-          Rscript -e "pkgdown::build_site(new_process = FALSE)"
-
-      - uses: actions/configure-pages@v5
-
-      - uses: actions/upload-pages-artifact@v3
+          test "$(git rev-parse HEAD)" = "$GITHUB_SHA"
+          sha256sum ledgr_*.tar.gz | cmp tarball.sha256 -
+      - name: Check documentation freshness
+        if: inputs.certify
+        run: Rscript --vanilla tools/render-vignettes-gfm.R --check --all
+      - name: Build pkgdown site
+        env: {CERTIFY: "${{ inputs.certify }}"}
+        run: |
+          if [ "$CERTIFY" = true ]; then R CMD INSTALL g0/ledgr_*.tar.gz; fi
+          Rscript --vanilla -e 'pkgdown::build_site(new_process = FALSE, install = Sys.getenv("CERTIFY") != "true")'
+      - name: Identify and pack site
+        working-directory: docs
+        run: |
+          test -f index.html
+          test -z "$(find . ! -type d ! -type f -print -quit)"
+          LC_ALL=C find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1 > ../site.sha256
+          tar --hard-dereference -cf ../site.tar .
+      - name: Record R session
+        if: always() && inputs.certify
+        run: Rscript --vanilla -e 'sessionInfo()' > sessionInfo.txt
+      - name: Upload job evidence
+        if: always() && inputs.certify
+        uses: actions/upload-artifact@v4
         with:
-          path: docs
-
-  deploy:
-    needs: build
-    if: github.ref == 'refs/heads/main'
-    runs-on: ubuntu-latest
-    environment:
-      name: github-pages
-      url: ${{ steps.deployment.outputs.page_url }}
-
-    steps:
-      - id: deployment
-        uses: actions/deploy-pages@v4
+          name: cert-job-${{ github.run_attempt }}-site
+          path: "sessionInfo.txt\nsite.sha256"
+          if-no-files-found: error
+      - name: Upload site
+        uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.certify && 'cert-site' || 'pkgdown-site' }}
+          path: site.tar
+          if-no-files-found: error
