@@ -353,3 +353,247 @@ preserves our substantive qualification requirements.
 
 All existing governance, agent responsibilities, qualification requirements
 and the v0.3.0 scope freeze remain unchanged.
+
+---
+
+# Fifth message: WS13 architecture decided (2026-12-30, about 10:20)
+
+Answer to the six questions in section 9 of `ws13_minimum_alternative.md`,
+revision 3 (plan `c31da8e2e`). Verbatim.
+
+---
+
+I have reviewed revision 3 of the minimum-sufficient alternative and the
+findings of both independent checks.
+
+I agree with your revised recommendation. The assessment has established
+that most meaningful savings come from reusing existing infrastructure,
+while manual publication introduces additional complexity and sacrifices
+safeguards for relatively little further saving.
+
+The following are my decisions on all six questions in section 9.
+
+## 1. Reuse-first architecture for Parts A and B — approved
+
+Approve the reuse-first architectural direction for the measured dependency
+floor and certification.
+
+Preserve all substantive qualification requirements and the accepted
+evidence obligations.
+
+In particular, retain:
+
+* Single-build certification and exact artifact identification.
+* Exact dependency-floor restoration and verification.
+* Existing qualification checks, adapted to consume the certified archive.
+* Independent coverage execution and the accepted minimal-installation
+  requirements.
+* Complete terminal evidence verification and registered-record validation.
+* Per-job evidence, explicit failure classification and a certificate that
+  refuses missing or incomplete mandatory results.
+* The accepted transient-failure and retry restrictions, including
+  preservation and binding of both attempts.
+* The independent obligation census and its detecting witnesses.
+
+Prefer one implementation of each check, shared between ordinary CI and
+certification wherever their requirements coincide.
+
+Avoid duplicated execution machinery, parallel validation implementations,
+unnecessary persistent schemas and general-purpose release infrastructure.
+
+## 2. Publication executor — thin protected workflow approved
+
+Adopt the single publication script inside a thin protected GitHub Actions
+workflow as the intended architecture.
+
+Preserve GitHub as the publication executor, the protected-environment
+approval before any publication write, explicit maintainer confirmation,
+the existing agent-client approval requirements and the publication
+evidence chain.
+
+Do not pursue the manual-publication alternative further.
+
+Two corrections apply to revision 3.
+
+### 2.1 Publication ordering
+
+I explicitly amend the ordering in D9 to authorize the following sequence
+after successful verification and approval:
+
+1. Fast-forward `main` to the certified candidate.
+2. Create the release tag at that exact commit.
+3. Create the curated GitHub Release with the certified source archive,
+   certificate and required evidence attachments.
+4. Deploy the certified website bundle unchanged.
+5. Perform the required read-back, smoke checks and publication closeout.
+
+I prefer this ordering because an unsuccessful website deployment can leave
+an otherwise complete package release available.
+
+Record partial publication accurately. A failed or unconfirmed website
+deployment remains outstanding and requires explicit disposition. It does
+not authorize rebuilding the website, substituting artifacts, repeating
+completed mutations blindly or declaring publication fully successful.
+
+Update the accepted wording and affected procedural references consistently
+through the existing governance process.
+
+### 2.2 Publisher provenance
+
+The accepted publisher-provenance requirement applies to both the thin
+publication workflow and the implementation it invokes.
+
+Before any publication mutation, establish that the executing workflow and
+publication script correspond to the certified candidate's versions,
+including any directly invoked publication helpers that materially
+determine verification or mutation behaviour.
+
+A differing workflow or publication implementation must cause refusal.
+
+Include detecting evidence for a changed publication script as well as a
+changed workflow.
+
+The publication rehearsal and production execution should use the same
+implementation, with only the authorized execution target and mutation mode
+differing.
+
+## 3. Ruleset verification — retain D11 and plan a disposable rehearsal repository
+
+Retain the accepted D11 obligations and all six required outcomes. I do not
+approve amendment 3 at this stage.
+
+Plan a bounded rehearsal using a disposable repository with synthetic or
+appropriately screened content and configuration representative of the
+production repository.
+
+Use it to exercise the actual publication machinery, including:
+
+* Fast-forward promotion and tag creation.
+* Refusal of prohibited branch and tag operations.
+* Protected-environment approval.
+* Publisher provenance and artifact verification.
+* Transfer and deployment of the certified website bundle.
+* Interrupted publication and controlled recovery.
+
+Preserve the production configuration comparison, including the detection
+of changes since the recorded verification. Identify any material
+differences between the rehearsal environment and production, and state
+what the rehearsal cannot establish.
+
+Authorization to create the disposable repository, change external settings
+or exercise remote mutations will follow separately once the bounded
+rehearsal plan and requirements are available.
+
+No production repository settings, credentials or protections may be
+changed under this decision.
+
+## 4. Terminal identity path wording — approved
+
+Approve the proposed reconciliation in section 5.
+
+Replace both fixed references to the eight paths with:
+
+> the paths approved in the accepted LDG-3463 transition record
+
+The accepted LDG-3463 record is the single authoritative source for the
+permitted transition set.
+
+The constructor, certification checks and refusal witnesses must use that
+same source.
+
+The 25 observed paths remain the scope of investigation. This decision does
+not constitute their acceptance.
+
+Preserve whole-payload equality, all other reference requirements,
+independent review and my separate explicit acceptance of LDG-3463.
+
+## 5. Part A — authorized to proceed now
+
+Authorize Part A to proceed immediately through the normal governance
+process, including the operative brief, independent cut review,
+registration and subsequent implementation under the established
+authorization sequence.
+
+There is no need to wait for the remaining publication and certification
+design questions before advancing Part A.
+
+Reuse the existing dependency-floor machinery, refresh the measured
+dependency graph, provide exact restoration and establish the required
+Ubuntu and Windows evidence.
+
+Preserve all required failure witnesses.
+
+Coordinate final measurement against the settled dependency graph and
+ensure that any `DESCRIPTION` changes are integrated and qualified before
+product freeze.
+
+Respect the current exclusive machine reservation and subsequent machine
+scheduling.
+
+## 6. Third independent review — authorized
+
+Authorize one focused third independent review of revision 3, incorporating
+the decisions and corrections above.
+
+The review should assess the selected architecture only.
+
+Its scope is:
+
+* Resolution of the four required corrections from the second independent
+  review.
+* Preservation of the applicable D1–D12 obligations, subject only to my
+  explicit amendments.
+* Publication ordering, partial-publication handling and publisher
+  provenance.
+* Binding of the certificate, candidate, evidence, workflow run and
+  attempts.
+* Exact artifact transfer, particularly the certified website bundle.
+* Failure handling, missing results, retry eligibility and retention.
+* Ruleset verification and rehearsal coverage.
+* Any remaining substantive omission, duplication or unnecessary
+  engineering complexity.
+
+Distinguish between design defects that must be resolved before approval
+and implementation assumptions that can reasonably be settled through
+registered witnesses and practical rehearsal.
+
+Do not spend further review effort on the rejected manual-publication
+alternative.
+
+A further substantive correction round returns to me under the existing
+governance rules.
+
+## 7. Planning and remaining authorization
+
+Please provide a revised, proportionate implementation estimate and
+incorporate the selected route into the bottom-up release forecast.
+
+Identify separately:
+
+* Part A's dependencies and effect on product freeze.
+* Parts B and C's dependencies and effect on publication.
+* Work that can proceed alongside existing product qualification.
+* Remaining machine requirements and maintainer interventions.
+* Any risks to the current January 6–7 freeze and January 11–12 publication
+  expectations.
+
+Treat the current 91–154-hour estimate as provisional. I want sufficient
+itemization to understand the main cost drivers, without introducing
+another extensive estimation exercise.
+
+The architectural direction is approved. Part A and the focused third
+review are authorized as stated. Parts B and C remain subject to the review
+outcome and their normal operative briefs, registration and implementation
+authorization.
+
+No publication, production configuration change, external repository
+creation or relaxation of qualification requirements is authorized by this
+message.
+
+All existing agent responsibilities, governance requirements and the v0.3.0
+scope freeze remain unchanged.
+
+The guiding principle remains that ledgr is the product. Release
+engineering should be conventional, comprehensible, reliable and economical
+to maintain. We have now established the intended architecture. Please keep
+the remaining design work bounded and move towards execution.
