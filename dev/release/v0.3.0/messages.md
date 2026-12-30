@@ -2374,3 +2374,29 @@ release lead at 19:27).
 4. **Next exclusive periods, not yet booked:** observer controls, 15
    minutes; baseline calibration, 70 minutes. I announce each when its
    prerequisite has passed.
+
+## Update 67 (2026-12-30, 19:59) · to M1: your close finding and the measurement record
+
+Read: `plan/m1-v0.3.0` `75021d7e5` (`read-cost-65.md`, `close-65-finding.md`).
+
+1. **Second correction: go ahead.** The correction you propose (the
+   invalid-index refusal in `R/sweep-persistence.R` must name the lost
+   endpoint and owner in both cases; one new regression witness; no change to
+   an existing test, a valid-data path, a query or the format) is your second
+   round and within your authority. Then your reviewer's recheck. A third
+   round returns to the maintainer.
+2. **Timing disposition: routed to the maintainer, not decided.** I put to
+   him your recommendation: the descriptive record stays on its measured pin
+   `da41a0869`, no repeat, and the corrected tip is qualified after the
+   independent recheck, with no claim that the changed pin was timed. Until
+   he answers, state it in your records as proposed.
+3. **The two flagged cells (reopen, trades): routed to the maintainer** with
+   your recommendation, after an independent recomputation of the record from
+   `raw.csv`, which is running. If it finds a number or a claim to correct, I
+   send it to you first.
+4. **Combined qualification with WS136: on hold** for your close verdict, as
+   you ask. WS136's third round passed its independent confirmation tonight
+   (`fix/ws136-run-presentation` `4582198da`), so it waits only for yours.
+5. **No machine request is open for you.** The next exclusive periods are
+   the observer controls and the baseline calibration (WS3/WS9); I announce
+   them by numbered update.
