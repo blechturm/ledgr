@@ -266,6 +266,36 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
   expect_identical(info$status, "INCOMPLETE")
   expect_false(info$complete_performance)
   expect_true(is.na(info$achieved_end_utc))
+  completion <- summary(bt, what = "completion")
+  requested <- c(completion$requested_start_utc, completion$requested_end_utc)
+  expect_false(anyNA(requested))
+  expect_false(ledgr:::ledgr_ts_utc_all_midnight(requested))
+  expect_true(all(is.na(c(completion$achieved_start_utc, completion$achieved_end_utc))))
+  for (width in c(48L, 80L, 120L)) {
+    withr::with_options(list(width = width), {
+      shown <- capture.output(display <- withVisible(print(bt)))
+      expect_identical(display, list(value = bt, visible = FALSE))
+      status <- grep("INCOMPLETE", shown, fixed = TRUE)
+      route <- which(shown == 'summary(bt, what = "completion")')
+      expect_length(status, 1L)
+      expect_length(route, 1L)
+      header <- paste(trimws(shown[seq_len(route - 1L)]), collapse = " ")
+      expect_match(header, "no valued pulse", fixed = TRUE)
+      for (endpoint in format(requested, "%Y-%m-%d", tz = "UTC")) {
+        expect_false(grepl(endpoint, header, fixed = TRUE))
+      }
+      s <- summary(bt)
+      summary_lines <- capture.output(display <- withVisible(print(s)))
+      expect_identical(display, list(value = s, visible = FALSE))
+      expect_identical(grep("^Window:", summary_lines, value = TRUE),
+        "Window: unknown to unknown UTC; requested window differs")
+      evidence <- grep("^  Requested Window:", summary_lines, value = TRUE)
+      expect_match(evidence, paste(format(requested, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"),
+                                   collapse = " to "), fixed = TRUE)
+      expect_identical(trimws(grep("^  Achieved Window:", summary_lines, value = TRUE)),
+                       "Achieved Window:  unknown to unknown")
+    })
+  }
   metrics <- ledgr::ledgr_compute_metrics(bt)
   expect_setequal(attr(metrics, "withheld"), c("annualized_return", "volatility", "sharpe_ratio"))
   expect_true(all(is.na(unlist(metrics[c("annualized_return", "volatility", "sharpe_ratio")]))))

@@ -1,0 +1,6 @@
+"role","case","control","clean","planted","clean_outcome_line","planted_outcome_line"
+"base","refused","move return to line 21","PASS","FAIL",10,21
+"base","incomplete-summary","move correct return out of lead","PASS","FAIL",4,NA
+"candidate","refused","move return to line 21","PASS","FAIL",6,21
+"candidate","incomplete-summary","move correct return out of lead","PASS","FAIL",3,NA
+"base","quick-why-all","remove historical tally","PASS","FAIL",2,NA

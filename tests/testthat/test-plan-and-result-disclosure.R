@@ -75,6 +75,13 @@ test_that("results disclose assumed session knowledge and mark defaults by value
   on.exit(close(two), add = TRUE)
   expect_false(summary(two, what = "valuation")$max_sessions_default)
   expect_output(print(two), "valuation stale-mark horizon 2 sessions (declared)", fixed = TRUE)
+  for (width in c(48L, 80L, 120L)) {
+    for (case in list(list(bt, "5 sessions (default)"), list(two, "2 sessions (declared)"))) {
+      shown <- withr::with_options(list(width = width), capture.output(print(case[[1L]])))
+      entry <- shown[seq.int(grep("^Point in time:", shown), grep("^History policy:", shown) - 1L)]
+      expect_match(paste(trimws(entry), collapse = " "), paste("valuation stale-mark horizon", case[[2L]]), fixed = TRUE)
+    }
+  }
 })
 
 test_that("results name a membership universe and show no assumption label when every applied fact is evidenced", {
@@ -87,6 +94,22 @@ test_that("results name a membership universe and show no assumption label when 
     v <- summary(bt, what = "valuation")
     printed <- utils::capture.output(print(bt))
     summarized <- utils::capture.output(summary(bt))
+    for (width in c(48L, 80L, 120L)) {
+      wrapped <- withr::with_options(list(width = width), utils::capture.output(print(bt)))
+      at <- grep("^Point in time:", wrapped)
+      expect_length(at, 1L)
+      until <- grep("^History policy:", wrapped)
+      expect_length(until, 1L)
+      entry <- wrapped[seq.int(at, until - 1L)]
+      expect_true(all(startsWith(entry[-1L], "  ")))
+      universe_label <- if (is.character(universe)) {
+        "fixed basket (the snapshot's membership facts are not applied)"
+      } else {
+        "membership rule 'U'"
+      }
+      expect_identical(paste(trimws(entry), collapse = " "),
+        paste0("Point in time: ", universe_label, "; valuation stale-mark horizon 5 sessions (default)"))
+    }
     close(bt)
     if (is.character(universe)) {
       expect_identical(v[c("universe_kind", "universe_id")], list(universe_kind = "fixed", universe_id = NA_character_))
@@ -141,6 +164,13 @@ test_that("outer schedules disclose decision and skip counts while inner due que
   # Two declared dates are due, including the terminal callback.
   expect_output(print(bt), "Decision pulses: 2; scheduled skips: 2", fixed = TRUE)
   expect_output(print(bt), "Strategy schedule: explicit dates (2)", fixed = TRUE)
+  for (width in c(48L, 80L, 120L)) {
+    shown <- withr::with_options(list(width = width), utils::capture.output(print(bt)))
+    expect_identical(grep("^(Strategy schedule:|Decision pulses:)", shown, value = TRUE),
+      c("Strategy schedule: explicit dates (2)", "Decision pulses: 2; scheduled skips: 2"))
+    expect_lt(which(startsWith(shown, "Economic events:")), which(startsWith(shown, "Strategy schedule:")))
+    expect_lt(which(startsWith(shown, "Decision pulses:")), which(startsWith(shown, "Metric Calendar:")))
+  }
   expect_output(print(summary(bt)), "Decision pulses: 2; scheduled skips: 2", fixed = TRUE)
   expect_output(print(summary(bt)), "Strategy schedule: explicit dates (2)", fixed = TRUE)
   expect_output(print(ledgr::ledgr_run_info(snapshot, bt$run_id)), "Strategy schedule:", fixed = TRUE)

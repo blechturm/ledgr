@@ -480,10 +480,10 @@ ledgr_result_assumption_warning <- function(valuation, corporate) {
   c("WARNING: this result relies on declared valuation or terminal assumptions.", report$details)
 }
 
-ledgr_print_result_assumption_warning <- function(valuation, corporate) {
+ledgr_print_result_assumption_warning <- function(valuation, corporate, width) {
   lines <- ledgr_result_assumption_warning(valuation, corporate)
   if (length(lines) == 0L) return(invisible(lines))
-  cat(lines, sep = "\n")
+  cat(c(ledgr_wrap_text(lines[[1L]], indent = "  ", width = width), lines[-1L]), sep = "\n")
   cat("\n")
   invisible(lines)
 }

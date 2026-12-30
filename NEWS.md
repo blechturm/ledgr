@@ -106,6 +106,10 @@
   target when they differ. Histories and column selections keep their fields at
   narrow widths.
 - Snapshot and pulse prints show readable UTC bounds and instants.
+- The backtest overview leads with status and valued period, highlights cash
+  refusals, and shows held and sealed corporate-action refusal counts.
+- The summary leads with status and return basis. Focused completion aligns
+  the requested and achieved periods and separates valuation and execution times.
 - Transformed history frames print a bounded table when invalid, and history helpers raise `ledgr_invalid_history_result`.
 - `ledgr_run_promotion_context()` signals `ledgr_run_not_found` for unknown, foreign-snapshot and orphaned IDs.
 

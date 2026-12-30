@@ -500,6 +500,13 @@ test_that("the print headline states an intraday period in full UTC instants and
   bt <- ledgr::ledgr_run(exp, run_id = "intraday")
   on.exit(close(bt), add = TRUE)
   printed <- utils::capture.output(print(bt))
+  for (width in c(48L, 80L, 120L)) {
+    lines <- withr::with_options(list(width = width), utils::capture.output(print(bt)))
+    count <- which(grepl("cash refusals (insufficient_cash)", lines, fixed = TRUE))
+    expect_length(count, 1L)
+    header <- paste(trimws(lines[seq_len(count - 1L)]), collapse = " ")
+    expect_match(header, "2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC$", fixed = FALSE)
+  }
   expect_identical(sub("^Period:\\s+", "", grep("^Period:", printed, value = TRUE)),
     "2020-01-01T09:30:00Z to 2020-01-01T12:30:00Z")
   expect_identical(sub("^Closed Trades:\\s+", "", grep("^Closed Trades:", printed, value = TRUE)), "1")
@@ -807,12 +814,31 @@ test_that("a saved summary prints offline and unchanged after its store is renam
   before <- capture.output(print(s))
   saved <- tempfile(fileext = ".rds")
   saveRDS(s, saved)
+  completion <- summary(bt, what = "completion")
+  completion_before <- capture.output(print(completion))
+  saved_completion <- tempfile(fileext = ".rds")
+  saveRDS(completion, saved_completion)
   close(bt)
   moved <- tempfile(fileext = ".duckdb")
   expect_true(file.rename(bt$db_path, moved))
   expect_error(summary(bt), class = "ledgr_store_rebuild_required")
   expect_identical(capture.output(print(s)), before)
   expect_identical(capture.output(print(readRDS(saved))), before)
+  calls <- 0L
+  with_mocked_bindings({
+    for (case in list(list(s, before), list(readRDS(saved), before),
+                      list(completion, completion_before), list(readRDS(saved_completion), completion_before))) {
+      shown <- capture.output(printed <- withVisible(print(case[[1L]])))
+      expect_identical(shown, case[[2L]])
+      expect_identical(printed, list(value = case[[1L]], visible = FALSE))
+    }
+    expect_identical(calls, 0L)
+    expect_error(summary(bt), class = "forbidden_read")
+    expect_identical(calls, 1L)
+  }, ledgr_backtest_read_connection = function(...) {
+    calls <<- calls + 1L
+    rlang::abort("printing must not open the store", class = "forbidden_read")
+  }, .package = "ledgr")
   expect_false(file.exists(bt$db_path))
   expect_true(file.rename(moved, bt$db_path))
 })

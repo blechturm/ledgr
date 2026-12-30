@@ -266,6 +266,242 @@ test_that("both first screens lead with the run status and show each contracted 
   expect_lt(headline, min(grep("^(Sizing coverage|Final actual invested exposure|Metric Calendar)", printed)))
 })
 
+test_that("the overview keeps the valued period, stop and cash evidence in their own entries", {
+  id <- 'Buy "this instrument" with a deliberately long identifier'
+  instruments <- c("AAA", id)
+  prices <- stats::setNames(list(c(10, 10, NA, 10), rep(20000, 4)), instruments)
+  snapshot <- availability_snapshot(prices)
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
+    targets <- ctx$hold()
+    targets[[params$id]] <- 1
+    targets
+  }, opening = ledgr::ledgr_opening(10000, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+  valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"),
+  cost_model = ledgr::ledgr_cost_zero())
+  run_id <- strrep("r", 64L)
+  bt <- ledgr::ledgr_run(exp, params = list(id = id), run_id = run_id)
+  on.exit(close(bt), add = TRUE)
+  completion <- summary(bt, what = "completion")
+  overview <- summary(bt)
+  diagnostics <- ledgr::ledgr_results(bt, "diagnostics")
+  refused <- diagnostics[diagnostics$stage == "execution" & diagnostics$outcome == "no_fill" &
+                           diagnostics$reason_code == "insufficient_cash", ]
+  expect_gt(nrow(refused), 0L)
+  first <- refused[order(refused$decision_ts_utc, refused$diagnostic_seq)[1L], ]
+  expect_identical(first$instrument_id, id)
+  expected <- ledgr::ledgr_run_explain(bt, first$instrument_id, first$decision_ts_utc)
+
+  for (width in c(48L, 80L, 120L)) {
+    withr::with_options(list(width = width), {
+      for (object in list(bt, overview, completion)) {
+        shown <- capture.output(display <- withVisible(print(object)))
+        expect_identical(display, list(value = object, visible = FALSE))
+        expect_identical(class(display$value), class(object))
+        expect_identical(grep("cash refusals (insufficient_cash)", shown, fixed = TRUE, value = TRUE),
+                         sprintf("%d cash refusals (insufficient_cash)", nrow(refused)))
+        at <- grep("^First cash refusal:", shown)
+        route <- which(shown == 'See ledgr_results(bt, "diagnostics").')
+        expect_length(at, 1L)
+        expect_length(route, 1L)
+        if (inherits(object, "ledgr_backtest_summary")) {
+          end <- which(startsWith(shown, "Economic events:"))
+          expect_length(end, 1L)
+          expect_lte(end, 8L)
+          expect_true(all(nzchar(shown[seq_len(end)])))
+          expect_lte(max(nchar(shown[seq_len(end)])), 80L)
+          expect_identical(at, end + 2L)
+        }
+        call_lines <- shown[seq.int(at, route - 1L)]
+        call <- sub("^First cash refusal: ", "", paste(call_lines, collapse = "\n"))
+        expect_identical(eval(parse(text = call)), expected)
+      }
+
+      shown <- capture.output(print(bt))
+      status <- grep("^INCOMPLETE \\(valuation_horizon_exhausted\\)", shown)
+      expect_length(status, 1L)
+      expect_identical(paste0(shown[seq_len(status - 1L)], collapse = ""), run_id)
+      route <- which(shown == 'summary(bt, what = "completion")')
+      expect_length(route, 1L)
+      period <- paste(trimws(shown[seq.int(status, route - 1L)]), collapse = " ")
+      expect_identical(period, paste("INCOMPLETE (valuation_horizon_exhausted)",
+        "2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC"))
+      expect_identical(eval(parse(text = shown[[route]])), completion)
+      expect_match(shown[[route + 1L]], "cash refusals (insufficient_cash)", fixed = TRUE)
+      expect_identical(sum(grepl("valuation_horizon_exhausted", shown, fixed = TRUE)), 1L)
+      expect_match(grep("^Opening Cash:", shown, value = TRUE), "$10,000.00", fixed = TRUE)
+      labels <- c("Economic events:", "Price basis:", "Valuation: STOPPED", "Point in time:",
+                  "History policy:", "Execution Clock:", "Sizing coverage", "Metric Calendar:")
+      positions <- vapply(labels, function(label) which(startsWith(shown, label)), integer(1))
+      expect_true(all(diff(positions) > 0L))
+      valuation <- paste(trimws(shown[seq.int(positions[[3L]], positions[[4L]] - 1L)]), collapse = " ")
+      expect_match(valuation, "2020-01-03T16:00:00Z (AAA)", fixed = TRUE)
+      expect_false(any(grepl("^(Strategy schedule:|Decision pulses:|WARNING:)", shown)))
+      long <- shown[nchar(shown, type = "width") > width]
+      expect_true(all(trimws(long) == paste0(encodeString(id, quote = '"'), ",")))
+    })
+  }
+})
+
+test_that("status formatting uses the equity bounds even when completion gives other bounds", {
+  time <- as.POSIXct(paste0("2020-01-0", 1:6, " 09:30:07"), tz = "UTC")
+  headline <- list(start_ts_utc = time[1L], end_ts_utc = time[2L])
+  completion <- list(completion_evidence_available = TRUE, completion_status = "INCOMPLETE",
+    stop_reason = "recorded_stop", achieved_start_utc = time[3L], achieved_end_utc = time[4L],
+    requested_start_utc = time[5L], requested_end_utc = time[6L])
+  line <- ledgr:::ledgr_backtest_overview_header("bounds", headline, completion, 120L)
+  expect_identical(line,
+    "bounds | INCOMPLETE (recorded_stop) 2020-01-01 09:30:07 to 2020-01-02 09:30:07 UTC")
+})
+
+test_that("a clean overview shows DONE and zero cash refusals without routes", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) ctx$hold())
+  for (width in c(48L, 80L, 120L)) {
+    withr::with_options(list(width = width), {
+      shown <- capture.output(display <- withVisible(print(bt)))
+      expect_identical(display, list(value = bt, visible = FALSE))
+      expect_identical(shown[[1L]], "result | DONE 2020-01-01 to 2020-01-03 UTC")
+      expect_identical(shown[[2L]], "0 cash refusals (insufficient_cash)")
+      expect_false(any(grepl('WARNING:|summary\\(bt, what =|ledgr_run_explain\\(|ledgr_results\\(bt,|History policy:', shown)))
+      for (object in list(summary(bt), summary(bt, what = "completion"))) {
+        output <- capture.output(display <- withVisible(print(object)))
+        expect_identical(display, list(value = object, visible = FALSE))
+        expect_identical(grep("cash refusals (insufficient_cash)", output, fixed = TRUE, value = TRUE),
+                         "0 cash refusals (insufficient_cash)")
+        expect_false(any(grepl("WARNING:|ledgr_(run_explain|results)\\(", output)))
+        if (inherits(object, "ledgr_run_completion")) {
+          expect_match(grep("^Exposure Basis:", output, value = TRUE), "not applicable$")
+        }
+      }
+    })
+  }
+})
+
+test_that("a summary lead keeps the stop, compact window, return basis and withheld metrics together", {
+  snapshot <- availability_snapshot(list(AAA = c(10, 10, NA, 10), CLOCK = rep(1, 4)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    cost_model = ledgr::ledgr_cost_zero(), valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"))
+  id <- strrep("x", 64L)
+  bt <- ledgr::ledgr_run(exp, run_id = id)
+  on.exit(close(bt), add = TRUE)
+  overview <- summary(bt)
+  co <- summary(bt, what = "completion")
+  expect_identical(co$achieved_start_utc, co$requested_start_utc)
+  expect_lt(as.numeric(co$achieved_end_utc), as.numeric(co$requested_end_utc))
+  expect_false(is.na(co$last_fully_valued_ts_utc))
+  expect_true(is.na(co$last_executed_ts_utc))
+
+  for (width in c(48L, 80L, 120L)) {
+    withr::with_options(list(width = width), {
+      shown <- capture.output(display <- withVisible(print(overview)))
+      expect_identical(display, list(value = overview, visible = FALSE))
+      end <- grep("^Economic events:", shown)
+      expect_length(end, 1L)
+      lead <- shown[seq_len(end)]
+      expect_lte(length(lead), 8L)
+      expect_true(all(nzchar(lead)))
+      expect_lte(max(nchar(lead)), 80L)
+      expect_match(lead[1L], "^x+\\.\\.\\. \\| INCOMPLETE \\(valuation_horizon_exhausted\\)$")
+      expect_identical(shown[end + 1L], "")
+      expect_identical(shown[end + 2L], paste("Run ID:", id))
+      expect_identical(lead[2L],
+        "Window: 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC; requested window differs")
+      expect_identical(grep("^Total Return:", lead, value = TRUE), "Total Return: 0.00% (achieved prefix)")
+      expect_identical(grep("^Withheld:", lead, value = TRUE),
+        "Withheld: annualized_return, volatility, sharpe_ratio")
+      expect_identical(sum(grepl("withheld (achieved window is shorter than requested)", shown, fixed = TRUE)), 3L)
+      expect_identical(sum(grepl("valuation_horizon_exhausted", shown, fixed = TRUE)), 1L)
+      evidence <- shown[seq.int(which(shown == "Completion Evidence:"), length(shown))]
+      for (key in c("requested", "achieved")) {
+        bounds <- c(co[[paste0(key, "_start_utc")]], co[[paste0(key, "_end_utc")]])
+        expected <- paste(format(bounds, "%Y-%m-%dT%H:%M:%SZ", tz = "UTC"), collapse = " to ")
+        label <- paste0(tools::toTitleCase(key), " Window:")
+        expect_identical(trimws(sub(paste0(".*", label), "", grep(label, evidence, value = TRUE, fixed = TRUE))),
+                         expected)
+      }
+
+      focused <- capture.output(display <- withVisible(print(co)))
+      expect_identical(display, list(value = co, visible = FALSE))
+      expect_identical(focused[1:2], c("INCOMPLETE | Performance: incomplete", "0 cash refusals (insufficient_cash)"))
+      stamp <- function(field) format(co[[field]], "%Y-%m-%d %H:%M:%S", tz = "UTC")
+      if (width == 48L) {
+        for (pair in c("start", "end")) {
+          row <- if (pair == "start") "From" else "Through"
+          fields <- c(paste0("requested_", pair, "_utc"), paste0("achieved_", pair, "_utc"))
+          expect_identical(sub(paste0("^", row, " +"), "", grep(paste0("^", row, " "), focused, value = TRUE)),
+                           paste(vapply(fields, stamp, ""), collapse = " "))
+        }
+      } else {
+        for (window in c("requested", "achieved")) {
+          label <- tools::toTitleCase(window)
+          fields <- paste0(window, c("_start_utc", "_end_utc"))
+          expect_identical(sub(paste0("^", label, " +"), "", grep(paste0("^", label, " "), focused, value = TRUE)),
+                           paste(vapply(fields, stamp, ""), collapse = " "))
+        }
+      }
+      expect_match(grep("^Last Fully Valued:", focused, value = TRUE), stamp("last_fully_valued_ts_utc"), fixed = TRUE)
+      expect_match(grep("^Last Executed:", focused, value = TRUE), "unknown$")
+      expect_match(grep("^Stop Reason:", focused, value = TRUE), "valuation_horizon_exhausted$")
+      expect_match(grep("^Affected IDs:", focused, value = TRUE), "AAA$")
+      expect_match(grep("^Exposure Basis:", focused, value = TRUE), "last_accepted_close_gross$")
+      expect_lte(max(nchar(focused, type = "width")), width)
+      expect_false(any(grepl("ledgr_(run_explain|results)\\(", focused)))
+    })
+  }
+
+  zero <- co
+  zero$affected_exposure <- 0
+  unknown <- co
+  unknown$affected_exposure <- NA_real_
+  for (case in list(list(zero, "0"), list(unknown, "unknown"))) {
+    shown <- capture.output(print(case[[1L]]))
+    expect_identical(sub("^Affected Exposure: +", "", grep("^Affected Exposure:", shown, value = TRUE)), case[[2L]])
+  }
+
+})
+
+test_that("the warning names both assumptions before the return and keeps declaring arguments below the lead", {
+  snapshot <- availability_snapshot(list(AAA = c(10, NA, NA, NA, NA), CLOCK = rep(1, 5)),
+    families = list(availability_terminal("AAA", day = 4L)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "freeze"),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp, run_id = "assumptions")
+  on.exit(close(bt), add = TRUE)
+  for (width in c(48L, 80L, 120L)) {
+    withr::with_options(list(width = width), {
+      printed <- capture.output(print(bt))
+      first_detail <- grep('exhausted = "freeze"', printed, fixed = TRUE)
+      headline <- printed[seq_len(first_detail - 1L)]
+      expect_identical(paste(trimws(headline), collapse = " "),
+                       "WARNING: this result relies on declared valuation or terminal assumptions.")
+      expect_lte(max(nchar(headline, type = "width")), width)
+      expect_length(grep("^WARNING:", printed), 1L)
+      expect_lt(first_detail, grep("^Opening Cash:", printed))
+      expect_lt(grep("frozen_terminal_position", printed, fixed = TRUE), grep("^Opening Cash:", printed))
+      shown <- capture.output(print(summary(bt)))
+      end <- which(startsWith(shown, "Economic events:"))
+      lead <- shown[seq_len(end)]
+      expect_lte(length(lead), 8L)
+      expect_true(all(nzchar(lead)))
+      expect_lte(max(nchar(lead)), 80L)
+      warning <- grep("^WARNING:", shown)
+      expect_length(warning, 1L)
+      expect_lt(warning, grep("^Total Return:", shown))
+      expect_match(shown[warning], "frozen marks, assumed terminal outcomes", fixed = TRUE)
+      expect_identical(shown[end + 2L], "Assumption details:")
+      metrics <- grep("^Performance Metrics:", shown)
+      pre_metrics <- shown[seq.int(end + 1L, metrics - 1L)]
+      expect_true(any(grepl('exhausted = "freeze"', pre_metrics, fixed = TRUE)))
+      expect_true(any(grepl("frozen_terminal_position", pre_metrics, fixed = TRUE)))
+    })
+  }
+})
+
 test_that("without completion evidence both prints show the recorded status and an unavailable cash count", {
   snapshot <- availability_snapshot(list(AAA = c(10, 11, 12, 13)))
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
@@ -284,6 +520,17 @@ test_that("without completion evidence both prints show the recorded status and 
   expect_identical(completion$insufficient_cash_count, NA_integer_)
   s <- summary(bt)
   expect_identical(s$completion, completion)
+  focused <- capture.output(display <- withVisible(print(completion)))
+  expect_identical(display, list(value = completion, visible = FALSE))
+  expect_identical(focused, c("DONE | Performance: unavailable", "unavailable cash refusals (insufficient_cash)"))
+  for (object in list(bt, s)) {
+    shown <- capture.output(display <- withVisible(print(object)))
+    expect_identical(display, list(value = object, visible = FALSE))
+    expect_true(any(grepl("^(unevidenced \\| )?DONE \\(completion evidence unavailable\\)", head(shown, 2L))))
+    expect_identical(grep("cash refusals (insufficient_cash)", shown, fixed = TRUE, value = TRUE),
+                     "unavailable cash refusals (insufficient_cash)")
+    expect_false(any(grepl("ledgr_(run_explain|results)\\(", shown)))
+  }
   for (shown in list(capture.output(print(bt)), capture.output(print(s)))) {
     expect_identical(sub("^Status:\\s+", "", grep("^Status:", shown, value = TRUE)),
       "DONE (completion evidence unavailable)")
