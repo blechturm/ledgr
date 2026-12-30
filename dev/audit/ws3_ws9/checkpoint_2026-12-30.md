@@ -108,3 +108,25 @@ The maintainer decided the morning checkpoint at about 09:15
 - **Prepared, not started:** `night/codex_task_prep_21.md`, the protocol
   review's corrections to `ws3-integrated-1` with the two-arm label
   prerequisite the maintainer asked for.
+
+## Midday of 2026-12-30: the second gate session
+
+The maintainer's second message (about 09:58, plan `e4799e3e8`) closed the
+correction without implementation, set one-time acceptance ceilings for
+candidate `1c07054f8` (later history 1.24, first history 1.16; protocol,
+gate script and the 1.05 limits unchanged) and authorized the exercise and
+one window on that candidate.
+
+- **Ran once, 10:25 to 11:54. The record is valid.**
+  [cut43_gate/session_2/README.md](cut43_gate/session_2/README.md),
+  `70acf1a7b`. Exercise passed; window: runner 0, shared checker pass on ten
+  cells, labels equal on both arms, host clear, Balanced restored.
+- **The gate script prints MISS on later history (1.174) and first history
+  (1.130), PASS on the other eight rows, and exits 1.** Both ratios are
+  inside the ceilings. The verdicts stay as printed.
+- Handed back to the release lead for the maintainer's decision on Cut 64.
+  This record does not close the cut.
+- The two Codex sessions stopped for the window (parity comparisons 1 and
+  2, tooling inventory) were resumed at about 12:20 and confirmed started.
+- Owed after acceptance: a new A/A calibration on the accepted Cut 64
+  commit, in the campaign budget, first night, with its own go-ahead.
