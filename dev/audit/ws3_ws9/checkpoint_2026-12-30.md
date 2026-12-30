@@ -74,3 +74,37 @@ Role: checkpoint for the release lead and the maintainer. Records are under
 - The consolidated campaign budget, after the inventory.
 - The protocol-review corrections to `ws3-integrated-1` and the calibration
   noise-margin proposal.
+
+## Afternoon of 2026-12-30
+
+The maintainer decided the morning checkpoint at about 09:15
+(`dev/release/v0.3.0/maintainer_decisions_2026-12-30.md` on
+`plan/release-v0.3.0`): decisions 1, 2, 3 and 5 approved, 4 open.
+
+- **Decision 1, the bounded LDG-3458 correction: sized, insufficient, not
+  built.** [cut43_gate/correction_sizing.md](cut43_gate/correction_sizing.md):
+  in the gate's history read the held flags repeat on 31% of pulses and
+  the positions on none, and the code already reuses the member part.
+  Every R-side idea together saves 0.04 to 0.06 s of a 0.30 to 0.36 s
+  check; later history would stay near 1.18. The release lead reran the
+  replay, reproduced it and returned the findings to the maintainer. My
+  morning estimate of what the wider rework would save was wrong by a
+  factor of about four.
+- **Decision 2:** the registry correction is recorded as a second file
+  beside the unchanged original
+  ([cut43_gate/label_defect.md](cut43_gate/label_defect.md), "Authorized
+  on 2026-12-30"). The two-cell exercise and the window were authorized
+  to follow the correction, its review and the requalification; with no
+  correction they wait for his new disposition.
+- **Decision 5, the four direct parity comparisons:** brief
+  `night/codex_task_prep_20.md`; Codex runs comparisons 1 and 2. Parity
+  tasks 18 and 19 and the union census are in the table
+  (`185c183f`, `d6a21c42`, `3364111d`).
+- **Lost time:** the tooling inventory (task 16) did not run for eight
+  hours and the parity run for two: the Codex command line waited on an
+  open standard input. Both relaunched with it closed and confirmed
+  started. The inventory moves to this evening at the earliest, the
+  budget table to 2026-12-31.
+- **Prepared, not started:** `night/codex_task_prep_21.md`, the protocol
+  review's corrections to `ws3-integrated-1` with the two-arm label
+  prerequisite the maintainer asked for.
