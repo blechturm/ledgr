@@ -12,8 +12,10 @@
 #' supply. It never recovers the saved strategy.
 #'
 #' A saved subset keeps the full candidate-to-feature mapping, including
-#' settings used only by omitted candidates. Reopening returns the saved
-#' results in original `candidate_row` order. Review the entire grid before
+#' settings used only by omitted candidates. Only the selected owners'
+#' observations are saved. Reopening checks membership, achieved endpoints
+#' and recorded sequences before returning results in original `candidate_row`
+#' order. Review the entire grid before
 #' sharing a file, even if you saved only a subset.
 #'
 #' Cost and risk plans are R records. Inspect them with `ledgr_sweep_info()`.
@@ -103,6 +105,7 @@ ledgr_sweep_open <- function(snapshot, sweep_id) {
     parent <- ledgr_sweep_bound_records(opened$con, parent)
     inputs <- ledgr_read_sweep_inputs(opened$con, parent)
     candidates <- ledgr_sweep_fetch_candidates(opened$con, sweep_id)
+    ledgr_evaluation_eligible(candidates, ledgr_sweep_invalid_completion)
     returns <- ledgr_sweep_fetch_returns(opened$con, sweep_id, candidates)
     trades <- ledgr_sweep_fetch_trades(opened$con, sweep_id, candidates)
     ledgr_sweep_reconstruct(parent, candidates, returns, trades, inputs)
@@ -437,7 +440,7 @@ ledgr_sweep_fetch_returns <- function(con, sweep_id, candidates) {
     ledgr_sql(con, "
     SELECT r.*, c.candidate_id, c.status
     FROM {run}sweep_returns r
-    INNER JOIN {run}sweep_candidates c
+    LEFT JOIN {run}sweep_candidates c
       ON r.sweep_id = c.sweep_id
      AND r.candidate_row = c.candidate_row
     WHERE r.sweep_id = ?
@@ -447,6 +450,19 @@ ledgr_sweep_fetch_returns <- function(con, sweep_id, candidates) {
   )
   if (nrow(returns) == 0L) {
     return(ledgr_sweep_empty_returns(include_sweep_id = TRUE))
+  }
+  if (anyNA(returns$candidate_id) ||
+      !identical(returns$pulse_index, sequence(rle(returns$candidate_row)$lengths))) {
+    # Only on a broken sequence, distinguish a proved endpoint loss from
+    # ambiguous index damage. Never fill gaps or infer a calendar.
+    pulse <- returns$pulse_index
+    if (!anyNA(returns$candidate_id) && is.integer(pulse) && !anyNA(pulse) && all(pulse > 0L) &&
+        !any(diff(returns$candidate_row) == 0L & diff(pulse) <= 0L)) {
+      attr(candidates, "sweep_id") <- sweep_id
+      owner <- ledgr_sweep_observation_owners(candidates, returns, ledgr_sweep_stored_error, stored = TRUE)
+      ledgr_sweep_history(candidates, returns, owner, ledgr_sweep_stored_error, stored = TRUE)
+    }
+    ledgr_sweep_stored_error("Saved returns need a saved owner and consecutive pulse indexes starting at one.")
   }
   tibble::tibble(
     sweep_id = as.character(returns$sweep_id),
@@ -465,7 +481,7 @@ ledgr_sweep_fetch_trades <- function(con, sweep_id, candidates) {
     ledgr_sql(con, "
     SELECT t.*, c.candidate_id
     FROM {run}sweep_trades t
-    INNER JOIN {run}sweep_candidates c
+    LEFT JOIN {run}sweep_candidates c
       ON t.sweep_id = c.sweep_id
      AND t.candidate_row = c.candidate_row
     WHERE t.sweep_id = ?
@@ -520,7 +536,6 @@ ledgr_sweep_strategy_record <- function(parent) {
 }
 
 ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs) {
-  ledgr_check_evaluation_completion(candidates, ledgr_sweep_invalid_completion)
   invalid <- function() ledgr_parameter_invalid("sweep", "Inconsistent saved candidate evidence.")
   record <- ledgr_sweep_strategy_record(parent)
   execution_assumptions <- record$assumptions
@@ -636,8 +651,16 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs)
   attr(out, "sweep_retention") <- retain
   attr(out, "execution_assumptions") <- execution_assumptions
   attr(out, "evaluation_scope") <- "exploratory"
-  if (retain$returns == "completed") attr(out, "sweep_returns") <- returns else if (nrow(returns)) invalid()
-  if (retain$trades == "closed") attr(out, "sweep_trades") <- trades else if (nrow(trades)) invalid()
+  if (retain$returns == "completed") {
+    owner <- ledgr_sweep_observation_owners(out, returns, ledgr_sweep_stored_error, stored = TRUE)
+    ledgr_sweep_history(out, returns, owner, ledgr_sweep_stored_error, stored = TRUE)
+    attr(out, "sweep_returns") <- returns
+  } else if (nrow(returns)) ledgr_sweep_stored_error("Unexpected history with retention disabled.")
+  if (retain$trades == "closed") {
+    owner <- ledgr_sweep_observation_owners(out, trades, ledgr_sweep_stored_error, stored = TRUE)
+    ledgr_sweep_closed_trades(out, trades, owner, ledgr_sweep_stored_error, stored = TRUE)
+    attr(out, "sweep_trades") <- trades
+  } else if (nrow(trades)) ledgr_sweep_stored_error("Unexpected trades with retention disabled.")
   attr(out, "saved_sweep") <- list(
     saved = TRUE,
     created_at_utc = as.POSIXct(parent$created_at_utc[[1]], tz = "UTC"),
