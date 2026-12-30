@@ -79,10 +79,18 @@ Use the same private local `CUT33_INPUTS` registry as Cut 57, with columns
 rebuilt stores from the same declared inputs, an expected root and a shared
 source digest/name. No store path or vendor record enters args or work.
 Before EVERY calibration and comparison window, in a separate process, run
-`Rscript --vanilla dev/audit/ws3_ws9/night/measure/verified-open-preflight.R <registry.csv>`.
+`Rscript --vanilla dev/audit/ws3_ws9/night/measure/verified-open-preflight.R --protocol=<same directory passed to runner.R> <registry.csv>`.
 It checks sealed headers against registered roots, recomputes every digest and
 requires both schemas' digest for each fixture to agree. Failure blocks the window;
-freeze those stores and the registry through both windows. The slot checks registry
+freeze those stores and the registry through both windows. The slot requires
+receipt `<registry.csv>.verified-open.rds` before any clock: it binds the registry's
+path and SHA-256, verified content digests, normalized protocol directory and the
+SHA-256 of all four protocol files. Missing, invalid, registry-mismatched or
+protocol-mismatched receipts refuse with the named `verified_open_preflight_*`
+reason. The runner's frozen copy must match those hashes and its session's
+protocol_source must resolve to that registered directory. A receipt is written
+only after successful recomputation; rerun preflight before each window.
+The slot checks registry
 parity before timing and its own root after timing, and returns
 `fixture:source:content_digest` outside the clock. There is no slot-time digest scan.
 The exact common-content v1 rule and exclusions are in

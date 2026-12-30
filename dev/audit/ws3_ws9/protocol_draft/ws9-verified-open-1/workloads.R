@@ -55,6 +55,47 @@ verified_open_check_inputs <- function(inputs, recompute = FALSE) {
   invisible(TRUE)
 }
 
+verified_open_protocol_digests <- function(protocol) {
+  files <- c("matrix.csv", "thresholds.csv", "protocol.md", "workloads.R")
+  stats::setNames(vapply(file.path(protocol, files), function(p) digest::digest(file = p, algo = "sha256"), ""), files)
+}
+
+verified_open_receipt_content <- function(inputs) {
+  x <- inputs[order(inputs$schema, inputs$fixture), c("schema", "fixture", "root", "content_digest")]
+  rownames(x) <- NULL
+  x
+}
+
+verified_open_require_receipt <- function(registry, inputs, protocol) {
+  refuse <- function(reason) stop(structure(list(message = paste0(reason, ": run verified-open-preflight.R on this registry and protocol"),
+    call = NULL), class = c(reason, "error", "condition")))
+  path <- paste0(registry, ".verified-open.rds")
+  if (!file.exists(path)) refuse("verified_open_preflight_missing")
+  receipt <- tryCatch(readRDS(path), error = function(e) NULL)
+  if (!is.list(receipt) || !identical(receipt$version, 1L)) refuse("verified_open_preflight_invalid")
+  registry <- normalizePath(registry, winslash = "/", mustWork = TRUE)
+  if (!identical(receipt$registry, registry) ||
+      !identical(receipt$registry_digest, digest::digest(file = registry, algo = "sha256")) ||
+      !identical(receipt$content, verified_open_receipt_content(inputs))) refuse("verified_open_preflight_registry_mismatch")
+  if (length(protocol) != 1L || !dir.exists(protocol)) refuse("verified_open_preflight_protocol_mismatch")
+  protocol <- normalizePath(protocol, winslash = "/", mustWork = TRUE)
+  # runner.R executes a frozen protocol beside session.csv. Bind that copy
+  # to the registered source directory recorded by the shared runner as well.
+  source <- protocol
+  if (!identical(protocol, receipt$protocol)) {
+    session_file <- file.path(dirname(protocol), "session.csv")
+    if (basename(protocol) != "protocol" || !file.exists(session_file)) refuse("verified_open_preflight_protocol_mismatch")
+    session <- read.csv(session_file, colClasses = "character")
+    source <- session$value[session$key == "protocol_source"]
+    if (length(source) != 1L || !dir.exists(source)) refuse("verified_open_preflight_protocol_mismatch")
+    source <- normalizePath(source, winslash = "/", mustWork = TRUE)
+  }
+  hashes <- tryCatch(verified_open_protocol_digests(protocol), error = function(e) NULL)
+  if (!identical(source, receipt$protocol) || !identical(hashes, receipt$protocol_digests))
+    refuse("verified_open_preflight_protocol_mismatch")
+  invisible(TRUE)
+}
+
 cut33_momentum <- function(ctx, params) {
   score <- ledgr::ledgr_signal_return(ctx, 252L)
   selected <- ledgr::ledgr_select_top(score, n = params$n, within = ctx$buyable)
@@ -69,6 +110,8 @@ cut33_snapshot <- function(args, work_dir) {
   ns <- asNamespace("ledgr")
   schema <- get("ledgr_experiment_store_schema_version", envir = ns)
   inputs <- utils::read.csv(Sys.getenv("CUT33_INPUTS"), stringsAsFactors = FALSE)
+  protocol <- sub("^--protocol=", "", grep("^--protocol=", commandArgs(TRUE), value = TRUE))
+  verified_open_require_receipt(Sys.getenv("CUT33_INPUTS"), inputs, protocol)
   verified_open_check_inputs(inputs)
   input <- inputs[inputs$schema == schema & inputs$fixture == args$fixture, , drop = FALSE]
   if (nrow(input) != 1L || !file.exists(input$path) ||
