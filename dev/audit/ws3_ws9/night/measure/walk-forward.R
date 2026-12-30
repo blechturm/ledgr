@@ -5,7 +5,7 @@
 # check LIB OUTPUT UNUSED SCRATCH REPORT keeps one damaged output per check.
 source("dev/audit/ws3_ws9/night/measure/reconstruction-peak.R")
 p28_wf_input <- function(input, n) {
-  if (input != "synthetic") return(readRDS(input))
+  if (input != "synthetic") return(measure_read_rds(input))
   x <- c(10:13, rep(14, 4), 15, 14.75, 16, 17)
   bars <- data.frame(instrument_id = "A001", ts_utc = as.POSIXct("2020-01-01", tz = "UTC") +
     16 * 3600 + 86400 * (seq_along(x) - 1L), open = x, high = x, low = x, close = x, volume = 100)
@@ -144,7 +144,7 @@ p28_wf_run <- function(input, n, scratch) {
 p28_wf_main <- function(a) {
   stopifnot(length(a) == 6L); p28_start(a[[2L]], a[[5L]])
   if (a[[1L]] == "check") {
-    x <- readRDS(a[[3L]]); p28_wf_check(x)
+    x <- measure_read_rds(a[[3L]]); p28_wf_check(x)
     fields <- c("build", "input_digest", "seconds", "n", "reopened_folds", "reopened_scores", "reopened_grid",
       "reopened_candidate", "repeat_promotion", "reopened_promotion", "repeat_promoted", "reopened_tests", "gap_class")
     report <- p28_faults(x, p28_wf_check, fields, file.path(a[[5L]], "planted"))
@@ -174,7 +174,7 @@ p28_wf_main <- function(a) {
   m$answers <- paste0(a[[6L]], ".answers.rds"); saveRDS(m[keys], m$answers)
   m[keys] <- NULL; p28_manifest_check(m); saveRDS(m, paste0(a[[6L]], ".input.rds"))
   m$experiment <- count_experiment; saveRDS(m, paste0(a[[6L]], ".counts.rds"))
-  stopifnot(identical(names(readRDS(m$answers)), keys), is.function(readRDS(paste0(a[[6L]], ".counts.rds"))$experiment)); p28_manifest_check(readRDS(paste0(a[[6L]], ".input.rds")))
+  stopifnot(identical(names(measure_read_rds(m$answers)), keys), is.function(measure_read_rds(paste0(a[[6L]], ".counts.rds"))$experiment)); p28_manifest_check(measure_read_rds(paste0(a[[6L]], ".input.rds")))
   measure_publish(x, a[[6L]]) # Only after all output and manifest checks succeed.
 }
 if (sys.nframe() == 0L) p28_wf_main(commandArgs(TRUE))

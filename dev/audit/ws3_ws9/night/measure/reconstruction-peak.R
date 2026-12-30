@@ -59,7 +59,7 @@ p28_reconstruction <- function(m, workflow, scratch) {
     observed <- p28_clock(function() ledgr_state_reconstruct(m$run_id, con))
     peak <- p28_peak() # in the live worker, before any oracle/result materialisation
     raw <- observed$value
-    m <- c(m[setdiff(names(m), "answers")], readRDS(m$answers)[c("overview", "metrics", "tables", "history", "reference")])
+    m <- c(m[setdiff(names(m), "answers")], measure_read_rds(m$answers)[c("overview", "metrics", "tables", "history", "reference")])
     eq <- p28_expected(m, "equity")
     answer <- list(equity = p28_reconstructed_equity(raw$equity_curve), positions = raw$positions)
     expected <- list(equity = p28_reconstructed_equity(eq), positions = p28_terminal_positions(
@@ -122,7 +122,7 @@ p28_pnl_reference <- function(e, equity) {
 p28_reconstruction_main <- function(a) {
   stopifnot(length(a) == 6L); p28_start(a[[2L]], a[[5L]])
   if (a[[1L]] == "check") {
-    x <- readRDS(a[[3L]]); p28_reconstruction_check(x)
+    x <- measure_read_rds(a[[3L]]); p28_reconstruction_check(x)
     rows <- p28_faults(x, p28_reconstruction_check,
       c("answer", "expected", "output_rows", "output_bytes", "peak", "seconds", "build", "input_digest",
         if (x$workflow == "reconstruct") c("cash", "pnl", "positions")),
@@ -130,7 +130,7 @@ p28_reconstruction_main <- function(a) {
     write.csv(rows, a[[6L]], row.names = FALSE); return(invisible(NULL))
   }
   stopifnot(a[[1L]] == "run", a[[4L]] %in% c("reconstruct", "cold"), !file.exists(a[[6L]]))
-  x <- p28_reconstruction(readRDS(a[[3L]]), a[[4L]], a[[5L]])
+  x <- p28_reconstruction(measure_read_rds(a[[3L]]), a[[4L]], a[[5L]])
   p28_reconstruction_check(x)
   p28_csv(data.frame(workflow = x$workflow, seconds = x$seconds,
     peak_wset = x$peak[[1L]], peak_pagefile = x$peak[[2L]], output_rows = x$output_rows,

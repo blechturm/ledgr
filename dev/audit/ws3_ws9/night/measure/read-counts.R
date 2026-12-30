@@ -80,7 +80,7 @@ p28_counts <- function(m, surface, scratch) {
   # No timing is collected in this process. Two DBI boundary levels are kept
   # separately rather than added together as an invented statement total.
   if (surface %in% p28_surfaces) expected <- p28_expected(m, surface) else {
-    refs <- readRDS(m$answers); expected <- refs$reference[[surface]]
+    refs <- measure_read_rds(m$answers); expected <- refs$reference[[surface]]
     if (is.null(expected)) stop("Input lacks independently prepared public reference: ", surface)
   }
   if (surface == "session") {
@@ -102,13 +102,13 @@ p28_counts <- function(m, surface, scratch) {
 p28_counts_main <- function(a) {
   stopifnot(length(a) == 6L); p28_start(a[[2L]], a[[5L]])
   if (a[[1L]] == "check") {
-    x <- readRDS(a[[3L]]); p28_count_check(x)
+    x <- measure_read_rds(a[[3L]]); p28_count_check(x)
     rows <- p28_faults(x, p28_count_check, c("value", "expected", "used_rows", "counts", "statements", "build", "input_digest", "proofs", "decoded_rows"),
       file.path(a[[5L]], "planted"))
     write.csv(rows, a[[6L]], row.names = FALSE); return(invisible(NULL))
   }
   stopifnot(a[[1L]] == "run", !file.exists(a[[6L]]))
-  x <- p28_counts(readRDS(a[[3L]]), a[[4L]], a[[5L]])
+  x <- p28_counts(measure_read_rds(a[[3L]]), a[[4L]], a[[5L]])
   p28_count_check(x)
   p28_csv(x$statements, paste0(a[[6L]], ".csv"))
   p28_csv(data.frame(operation = names(x$counts), calls = as.integer(x$counts), used_rows = x$used_rows,

@@ -27,7 +27,7 @@ p28_kind <- function(x) {
   if (!is.character(x) || length(x) != 1L || is.na(x) || !x %in% c("trading", "stopped", "noaction", "heldout"))
     stop("A single declared kind is required: trading, stopped, noaction or heldout") }
 p28_csv <- function(x, path) {
-  write.csv(x, path, row.names = FALSE); y <- read.csv(path, check.names = FALSE)
+  write.csv(x, path, row.names = FALSE); y <- measure_read(path, read.csv(path, check.names = FALSE))
   stopifnot(file_test("-f", path), identical(dim(x), dim(y)), identical(names(x), names(y)))
 }
 p28_history_axis <- function(d, instrument) d$ts_utc[d$stage == "decision" & d$instrument_id == instrument]
@@ -52,7 +52,7 @@ p28_read <- function(bt, surface, m) {
   ledgr_results(bt, surface)
 }
 p28_expected <- function(m, surface) {
-  if (!is.null(m$answers)) m <- c(m[setdiff(names(m), "answers")], readRDS(m$answers)[c("overview", "metrics", "tables", "history", "reference")])
+  if (!is.null(m$answers)) m <- c(m[setdiff(names(m), "answers")], measure_read_rds(m$answers)[c("overview", "metrics", "tables", "history", "reference")])
   p28_equal(m$history$ts_utc, p28_history_axis(m$tables$diagnostics, m$instrument), "history decision coverage")
   if (surface == "overview") return(m$overview)
   if (surface %in% c("completion", "valuation", "actions", "sizing")) return(m$overview[[surface]])
@@ -159,7 +159,7 @@ p28_lifecycle <- function(input, scratch) {
   path <- file.path(scratch, "lifecycle.duckdb")
   if (file.exists(path)) stop("A new lifecycle store is required")
   prepared <- p28_clock(function() {
-    data <- readRDS(input)
+    data <- measure_read_rds(input)
     s <- if (!is.null(data$snapshot)) data$snapshot(path) else
       ledgr_snapshot_from_df(data$bars, db_path = path, snapshot_id = "lifecycle", price_basis = "split_adjusted")
     ledgr_snapshot_close(s)
@@ -199,7 +199,7 @@ p28_main <- function(a) {
     measure_publish(x$value, a[[6L]]); cat("BUILD seconds", x$seconds, "\n"); return(invisible(NULL))
   }
   if (mode == "check") {
-    x <- readRDS(a[[3L]])
+    x <- measure_read_rds(a[[3L]])
     checker <- if (!is.null(x$live)) p28_lifecycle_check else p28_check
     checker(x)
     fields <- if (!is.null(x$live)) c("reopened", "seconds", "build", "input_digest", "axis") else
@@ -215,12 +215,12 @@ p28_main <- function(a) {
     return(invisible(NULL))
   }
   stopifnot(mode == "read", a[[4L]] %in% p28_surfaces, !file.exists(a[[6L]]))
-  m <- readRDS(a[[3L]]); p28_manifest_check(m); h <- p28_copy(m, a[[5L]])
+  m <- measure_read_rds(a[[3L]]); p28_manifest_check(m); h <- p28_copy(m, a[[5L]])
   on.exit(ledgr_snapshot_close(h$snapshot), add = TRUE); on.exit(close(h$bt), add = TRUE)
   cold <- p28_clock(function() p28_read(h$bt, a[[4L]], m))
   peak <- p28_peak() # before the repeat, oracle loading or comparison
   again <- p28_clock(function() p28_read(h$bt, a[[4L]], m))
-  m <- c(m[setdiff(names(m), "answers")], readRDS(m$answers)[c("overview", "metrics", "tables", "history", "reference")])
+  m <- c(m[setdiff(names(m), "answers")], measure_read_rds(m$answers)[c("overview", "metrics", "tables", "history", "reference")])
   x <- list(surface = a[[4L]], kind = m$kind, input_digest = m$input_digest, build = m$build,
     seconds = c(cold = cold$seconds, repeated = again$seconds), cold_peak = peak,
     cold = cold$value, repeat_value = again$value, expected = p28_expected(m, a[[4L]]))

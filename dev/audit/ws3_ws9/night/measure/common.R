@@ -53,7 +53,7 @@ measure_worker <- function(script, args, lib, commit, duckdb, temp, result,
     error_on_status = FALSE, timeout = 1000 * (60 * max_minutes + 10))
   wall <- as.numeric(Sys.time()) - started
   list(status = child$status, wall_seconds = wall, result_file = result,
-       result = if (file.exists(result)) readRDS(result) else NULL)
+       result = if (file.exists(result)) measure_read_rds(result) else NULL)
 }
 
 # Summary is descriptive. Keeping orders as groups discloses carry-over rather
@@ -82,9 +82,28 @@ measure_complete <- function(expected, directory) {
   if (length(extra)) stop("Unexpected result: ", paste(extra, collapse = ", "))
   paths <- file.path(directory, expected$file)
   if (any(!file_test("-f", paths))) stop("Expected result is not a regular file")
-  for (path in paths) tryCatch(readRDS(path), error = function(e)
-    stop(errorCondition(paste0("Unreadable result file: ", basename(path)), class = "measure_unreadable_result")))
+  for (path in paths) measure_read_rds(path)
   invisible(paths)
+}
+
+measure_read <- function(path, value) {
+  refuse <- function(c) stop(errorCondition(
+    paste0("Unreadable result file: ", basename(path), " (", conditionMessage(c), ")"),
+    class = "measure_unreadable_result"))
+  tryCatch(tryCatch(force(value), error = refuse), warning = refuse)
+}
+
+measure_read_rds <- function(path) {
+  read <- function() {
+    if (!identical(readBin(path, "raw", n = 2L), as.raw(c(31, 139)))) return(readRDS(path))
+    con <- gzfile(path, "rb")
+    on.exit(close(con))
+    value <- readRDS(con)
+    # Reading the object alone can stop before gzip validates its footer.
+    while (length(readBin(con, "raw", n = 65536L))) {}
+    value
+  }
+  measure_read(path, read())
 }
 
 # Same-directory temporary serialization is never an inventory-visible result.
@@ -93,7 +112,7 @@ measure_publish <- function(value, path) {
   tmp <- tempfile(pattern = paste0(".", basename(path), "-"), tmpdir = dirname(path), fileext = ".tmp")
   on.exit(unlink(tmp), add = TRUE)
   saveRDS(value, tmp)
-  readRDS(tmp)
+  measure_read_rds(tmp)
   if (file.exists(path) || !file.rename(tmp, path)) stop("Result publication failed: ", path)
   invisible(path)
 }
