@@ -12534,7 +12534,8 @@ cuts:
   - id: 64
     name: "One transition for performance and membership evidence"
     cut: "2026-12-29"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-30 by the maintainer (\"Cut 64 is accepted.\"), accepting WS126 (LDG-3448, LDG-3449) and WS132 (LDG-3458) on candidate 1c07054f8. Qualification: combined run q11 qualified ab5e0794 (Windows and Linux checks OK, debug comparison identical); the sole later commit, 1c07054f8, adds the close reviewer's confirmation to the audit record and changes no product or test code, and the maintainer accepted q11's applicability to it. Cut 43 gates against the calibrated base a4813f38: the first window of 2026-12-30 is an invalid attempt (the arms' work labels differed) and stays recorded as invalid; the second session is valid ([record](https://github.com/blechturm/ledgr/blob/2c8fb6ae9/dev/release/v0.3.0/cut43_gate_session_2_2026-12-30.md), [owner's record](https://github.com/blechturm/ledgr/blob/70acf1a7b/dev/audit/ws3_ws9/cut43_gate/session_2/README.md)). The gate script printed PASS on eight gates and MISS on gate 5 (later history 1.174 against 1.05) and gate 7 (first history 1.130 against 1.05) and exited 1; those verdicts stand as printed. Separate one-time maintainer disposition for this candidate, as the cost of the mandatory membership proof: gate 5 accepted against a ceiling of 1.24 and gate 7 against 1.16; all other gate results stand as measured. A bounded LDG-3458 history-read correction was authorized, sized and closed without implementation ([findings](https://github.com/blechturm/ledgr/blob/faf90ade5/dev/release/v0.3.0/ldg3458_correction_findings.md)); moving the proof into the hold-generating statement is parked as Horizon H147 without commitment. Observations kept in the evidence: later decision read 0.882 s against 1.00 s; three ungated cells slower by 0.7 to 1.4 percent; validation raises the unscheduled run's peak by 221 MiB. From here on the accepted Cut 64 commit is the performance base for later cuts, with the original 1.05 history-read limits; the historical baseline and the cumulative regression evidence are kept, and the A/A calibration on the new base is owed in the campaign under its own authorization. Integrated by merge e3dce41ca. Owed afterwards: WS135's explanation evidence repeat, Cut 68's integrated revalidation and the parity comparison on the integrated candidate."
     workstreams: [126, 132]
     accepted: >-
       Maintainer approved the joint [proposal](https://github.com/blechturm/ledgr/blob/80151a712/dev/audit/m1/cut64.md)
@@ -14776,15 +14777,19 @@ workstreams:
   - id: 126
     name: "Consistent performance admissibility and the coordinated format transition"
     cut: 64
-    status: "pending"
+    status: "complete"
+    accepted: "2026-12-30: the maintainer accepted Cut 64 (\"Cut 64 is accepted.\") on candidate 1c07054f8 with the valid second Cut 43 gate session; see the cut's closed line."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "Independent technical review after LDG-3448; separate Type 1 close across LDG-3448 and LDG-3449 on the final joint pin", reason: "Withheld rates in sweep and training, strict validation of persisted and supplied evidence, and one format marker with reviewed fixtures. Review emphasis: no second metrics calculation, row-wise validation or extra SQL."}
+    close_review: "Independent Type 1 reviews by M1's reviewer: LDG-3448 technical PASS on fix/m1-ws126 at 9a8a4017; LDG-3449 PASS on the joint pin 7bdc7dc8 ([handoff](https://github.com/blechturm/ledgr/blob/c2d451601/dev/audit/m1/handoff-3449.md)): store schema 136 to 137, diagnostic codec rule 3 to 4, golden fixtures amended from the reviewed catalogue delta, earlier stores refuse. Combined qualifications q10 on 7bdc7dc8 and q11 on ab5e0794, both clean."
   - id: 132
     name: "Ordered membership correspondence in the diagnostic trace"
     cut: 64
-    status: "pending"
+    status: "complete"
+    accepted: "2026-12-30: the maintainer accepted Cut 64 (\"Cut 64 is accepted.\") on candidate 1c07054f8 with the valid second Cut 43 gate session; see the cut's closed line."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "Independent implementation review after LDG-3458; independent Type 1 close on the integrated membership delta of the joint pin", reason: "Capture at the strategy boundary, commit-time proof, every reconstructing statement, the R view and recovery, with removal controls including equal-width substitution. Review emphasis (maintainer): complexity and maintainability of the diagnostic decoder; no duplication, speculative abstraction or unrelated refactoring."}
+    close_review: "PASS_AFTER_PATCHES at 7bdc7dc8 (independent clean-context Claude on Fable, Type 1 close; [close_review.md](../../../dev/audit/ws132/close_review.md)). Finding 1 (a test case for three refusals) and finding 2 (NEWS and contract wording) applied. Finding 3 (a first row with a negative sequence must refuse; two product lines in R/diagnostic-decoder.R) applied by the maintainer's decision with a permanent regression witness. Patches confirmed PASS by the same reviewer at ab5e0794. Implementation review in three rounds by independent reviewers (CHANGES_REQUIRED twice, then PASS with advisories; [implementation_review.md](../../../dev/audit/ws132/implementation_review.md)), under the maintainer's five conditions for one consistent read."
   - id: 127
     name: "Qualified retained exports"
     cut: 65
@@ -30204,7 +30209,7 @@ tickets:
   - id: "LDG-3448"
     title: "Consistent performance admissibility and strict validation of persisted and supplied evidence"
     workstream: 126
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "L"
     dependencies: []
@@ -30216,7 +30221,7 @@ tickets:
   - id: "LDG-3458"
     title: "Ordered membership correspondence: capture, verification and recovery"
     workstream: 132
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "L"
     dependencies: ["LDG-3456", "LDG-3459"]
@@ -30228,7 +30233,7 @@ tickets:
   - id: "LDG-3449"
     title: "Coordinated current-format transition, fixtures and integrated evidence"
     workstream: 126
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3448", "LDG-3458"]
