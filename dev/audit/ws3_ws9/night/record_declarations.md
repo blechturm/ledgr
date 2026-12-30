@@ -1,5 +1,5 @@
 ## A. Baseline calibration on 1c07054f8
-Owner and signer: the WS3/WS9 technical owner (the WS3/WS9 agent role).
+Prepared by the WS3/WS9 technical owner (an agent session). Max Thomasberger is the maintainer and acceptance signer at the WS3/WS9 close.
 Claim: A measures the same-build noise of the registered Cut 43 cells on accepted baseline `1c07054f8` on this host.
 Reuse: across candidate commits for later gates against that unchanged base; A supplies noise and the screen, never the denominator. A candidate change cannot void A because no candidate code enters A; use for B still requires matched baseline, protocol, inputs, work and comparable host/runtime conditions.
 Establish applicability before exclusive machine time; capture before the runner using its resolved R, toolchain, dependency search path and registry. No reuse or machine booking is granted here.
@@ -11,23 +11,31 @@ Declared invalidation set:
 - Four protocol files, strategy, wrapper, cells, requests and clocks: `protocol.R:9`, frozen at `runner.R:153-157`; protocol `workloads.R:1-82,140-165` defines strategy, wrapper and requests.
 - Driver, `gates.R`, `record_labels.R` and any other consumed helper/resource/fixture outside the frozen bundle: owner retains each named file and its SHA-256 (`Get-FileHash -Algorithm SHA256 <file>`) with the close evidence; no unlisted dependency is cleared.
 - Registry bytes and stores' sealed roots: `declare.R` saves registry SHA-256 and store size/time; protocol `workloads.R:15-32` verifies sealed roots; `protocol.md:188-195` defines the registry.
-- R, compiler's own --version output, CC/CFLAGS/CXX/CXXFLAGS, user Makevars presence/hashes, library inventory and actually loaded namespace versions/paths: `declare.R` reads base DESCRIPTION Imports via git show, loads them using the declared library first and records any fallback locations; `runner.R:180,182-183` also records R and its base Imports lookup.
+- R, compiler's own --version output, CC/CFLAGS/CXX/CXXFLAGS, user Makevars presence/hashes, library inventory and loaded namespace versions and paths are recorded by `declare.R`. It reads base DESCRIPTION Imports via git show and records which of the two allowed libraries supplied each import. Packages loaded from R's own library are identified by the R version together with their recorded package versions.
 - Host, power and affinity: `declare.R` records hostname and driver-sampled strings; `runner.R:179-181,200-202`, `measure.R:32-39` sample controls; driver:59-61 sets High performance and `0xFFFF`.
 - Threads/debug: driver:47-50 sets debug 0 and OMP/OpenBLAS/MKL threads 1; `declare.R` observes these variables and DuckDB's in-memory effective threads; protocol `workloads.R:117,126-127,172,202` sets debug false and serial sweep.
-- Archive attributes: `declare.R` records each root `.gitattributes` blob or absence and Git-resolved local `info/attributes` presence/SHA-256, without refusing on their presence or contents.
+- Archive attributes: `declare.R` records every committed `.gitattributes` blob for each arm and the paths, presence and SHA-256 of local, global and system attribute files, without refusing on their presence or contents.
 
 Limits for the maintainer, applying to both records:
-The independent checker finds the native-binary limit honest and acceptable for the fixed-baseline claim only if the maintainer accepts it explicitly; that acceptance is requested, not assumed.
+Max Thomasberger's Seventeenth message, section 4 (2026-12-30), verbatim:
+> I explicitly accept the disclosed limitation that the frozen harness does not record a digest of the compiled native binary actually loaded, specifically for the fixed-baseline A/A calibration on `1c07054f8`.
+>
+> Retain all other applicable provenance, environment, source identity, dependency, input, protocol and D5 requirements.
+>
+> Record the limitation explicitly. This acceptance does not establish binary identity or grant general evidence reuse across other builds.
+>
+> Complete the outstanding declaration corrections and independent confirmation before measurement.
+For B, acceptance of the native-binary limit remains requested. The decision applies only to A.
 The native binary loaded in the window is not hashed; anything set inside a slot process after launch is unobserved by pre-window capture, including subsequent dependency/control changes. Store physical layout is identified only by size and modification time; sealed roots are verified by the workload.
-The runner exports Git archives (`runner.R:121`, install at :124; overlay archive at :138): stored tree IDs bind commit contents, not delivered archive contents. Commit or local attributes with export-ignore/export-subst can change the installed build unnoticed by the harness; recording attributes is evidence, not proof of their archive effects. R CMD config reports configured flags; Makevars may override them.
+The runner exports Git archives (`runner.R:121`, install at :124; overlay archive at :138): stored tree IDs bind commit contents, not delivered archive contents. Committed, local, global or system attributes with export-ignore/export-subst can change the installed build unnoticed by the harness; recording attributes is evidence, not proof of their archive effects. R CMD config reports configured flags; Makevars may override them.
 Reproduce: `powershell -NoProfile -ExecutionPolicy Bypass -File E:/ledgr-tmp/ws3-ws9-cut64-base/run-aa.ps1 1c07054f8 <clean-baseline-checkout> <registry.csv>`, with declared dependencies and registered host settings.
-Capture: `Rscript --vanilla dev/audit/ws3_ws9/night/declare.R <dependency-library> <registry.csv> <git-directory> <base> <candidate> <output.csv> <exact-command> <power-plan> <affinity> <label> <out>`; both A commits are `1c07054f8`.
-The CSV holds store paths, command paths and the host name (also loaded-library/configuration paths); screen it before any extract is committed. Keep dependencies unchanged through the window. The owner holds the label directory exclusively and verifies the runner reserved the captured attempt folder; capture predicts the next number using the runner's rule, without reserving it.
+Capture: `Rscript --vanilla dev/audit/ws3_ws9/night/declare.R <dependency-library> <registry.csv> <git-directory> <base> <candidate> <output.csv> <power-plan> <affinity> <label> <out>`; both A commits are `1c07054f8`. Pass the exact command through `LEDGR_DECLARE_COMMAND`.
+The CSV holds store paths, command paths and the host name (also loaded-library/configuration paths); screen it for those details and attempt paths before any extract is committed. Keep dependencies unchanged through the window. The owner holds the label directory exclusively and verifies the runner reserved the captured attempt folder; capture predicts the next number using the runner's rule, without reserving it.
 Add these three lines after driver:63, before its runner call at :64; substitute the reviewed declaration checkout outside the clean baseline checkout. The command records the executable and argument string passed to Start-Process.
 ```powershell
 $DeclarationScript = '<declaration-checkout>/dev/audit/ws3_ws9/night/declare.R'; $GitDir = git -C $Repo rev-parse --absolute-git-dir
-$exactCommand = '"' + $r + '" ' + ($runnerArgs -join ' '); $label = ($runnerArgs | Where-Object { $_ -like '--label=*' }) -replace '^--label=', ''
-& $r --vanilla $DeclarationScript $env:R_LIBS_USER $Inputs $GitDir $sha $sha "$records/aa-declaration.csv" $exactCommand (powercfg.exe /getactivescheme) ([string]$self.ProcessorAffinity) $label $out; if ($LASTEXITCODE -ne 0) { throw 'Declaration capture failed.' }
+$env:LEDGR_DECLARE_COMMAND = '"' + $r + '" ' + ($runnerArgs -join ' '); $label = ($runnerArgs | Where-Object { $_ -like '--label=*' }) -replace '^--label=', ''
+& $r --vanilla $DeclarationScript $env:R_LIBS_USER $Inputs $GitDir $sha $sha "$records/aa-declaration.csv" (powercfg.exe /getactivescheme) ([string]$self.ProcessorAffinity) $label $out; if ($LASTEXITCODE -ne 0) { throw 'Declaration capture failed.' }
 ```
 Checkers: `check.R --protocol=<protocol> --record=<attempt> --aa` checks frozen text, plan, slot completeness/order, arm path/stamp, host controls and work equality; it neither recomputes product IDs nor validates the capture CSV. `dev/bench/v0_2_3_cut43_diagnostic_records/timing/gates.R` checks sidecars, measures, foreign R, base SHA, labels, requests/counts and noise screens. `dev/audit/ws3_ws9/cut43_gate/record_labels.R` prints mismatch without a failing exit status.
 Replace driver:76-79 with these exact lines; A's label check compares all slots/arms with its own per-cell labels. A later gate compares with A instead. Keep printed misses distinct from maintainer decisions.
@@ -36,10 +44,25 @@ Replace driver:76-79 with these exact lines; A's label check compares all slots/
 & $r --vanilla $gates "$out/attempt-1" $obs; if ($LASTEXITCODE -ne 0) { throw 'Cut 43 gates failed.' }
 $labels = & $r --vanilla '<declaration-checkout>/dev/audit/ws3_ws9/cut43_gate/record_labels.R' "$out/attempt-1/raw.csv" "$out/attempt-1/raw.csv" "$records/aa-labels.csv"; $labelExit = $LASTEXITCODE; $labels; if ($labelExit -ne 0 -or @($labels | Select-String 'LABELS_DIFFER').Count) { throw 'Work labels failed.' }
 ```
-At the WS3/WS9 workstream close, this technical owner writes A's disposition into existing `release_evidence`, choosing `reuse`, `rerun` or `not_applicable` with a reason and dependency/checker comparison; the maintainer accepts it. G9 still validates committed records. An undeclared dependency means rerun; if applicability cannot be established, repeat A as applicable: estimated 70 machine minutes.
+At the WS3/WS9 workstream close, this technical owner writes A's disposition into existing `release_evidence`, choosing `reuse`, `rerun` or `not_applicable` with a reason and dependency/checker comparison; Max Thomasberger accepts it. G9 still validates committed records. An undeclared dependency means rerun; if applicability cannot be established, repeat A as applicable: estimated 70 machine minutes.
+
+Before calibration:
+- Checker wiring needs Max Thomasberger's decision and independent confirmation of the wired driver. The quoted lines are the proposed change.
+- Dependency evidence needs his adequacy decision. The resolved launch uses the driver's dependency library and R's own library, which supplies codetools.
+- Archive evidence needs his separate adequacy decision. Capture inventories attribute sources. The technical owner reviews effective export rules before the window.
+- Signer is Max Thomasberger. The technical owner prepares both records and writes their close dispositions.
+- Clean baseline checkout is checked by the driver against 1c07054f8.
+- Resolved launch command is captured before the start. The coordinator verifies it against the actual launch and attempt.
+- Registered host is checked by the coordinator. The driver sets the plan and affinity and the capture records host and controls.
+- Inputs are supplied by the coordinator. Capture records registry and store identities and the workload verifies sealed roots.
+- Frozen checkers are verified by the technical owner using the frozen bundle and pinned external checker copies.
+- M1 hand-back is confirmed by the coordinator before the window.
+- Availability after audio work is confirmed by the maintainer's evening message, subject to coordination. The coordinator confirms the slot.
+- Isolation is checked by the driver at launch and by the harness during the run. The coordinator keeps the full window exclusive.
+- Restoration is handled in the driver's finally block. The coordinator verifies the original power plan and affinity were restored.
 
 ## B. Later Cut 43 gate window
-Owner and signer: the WS3/WS9 technical owner (the WS3/WS9 agent role).
+Prepared by the WS3/WS9 technical owner (an agent session). Max Thomasberger is the maintainer and acceptance signer at the WS3/WS9 close.
 Claim: B measures the registered Cut 43 validation and read gates for base `1c07054f8` against the candidate actually measured, using A's applicable noise screen.
 Reuse: from the measured candidate commit to a later commit only under the full path review below and the accepted close disposition; the base remains fixed. Establish applicability before booking exclusive machine time.
 Declared invalidation set:
@@ -58,6 +81,5 @@ git --git-dir=$GitDir diff --name-status -M $Measured $Later --
 Check every old and new path reported, including dev/, .Rbuildignore, .gitattributes and paths .Rbuildignore matches. Drop none. Every path voids B unless cleared by name with a reason in the close disposition (for example a help page no measured code reads). No class is exempt. An undeclared dependency means rerun. Also compare environment, inputs and local attributes even if no source paths changed.
 Reproduce: `Rscript --vanilla dev/bench/timing/runner.R --protocol=dev/bench/timing/protocols/cut43-diagnostic-records-1 --base=1c07054f8 --candidate=<measured-full-SHA> --label=<gate-label> --out=<new-label-folder>` with A's driver controls and resolved CUT43_INPUTS/CUT43_OBSERVATIONS. Capture first with the actual candidate, label, out and resolved launch string; retain and check its matching attempt folder.
 Checkers: `check.R --protocol=<protocol> --record=<attempt>` checks record/arm/host/order/work integrity and protocol sentinels; `gates.R <attempt> <observations> <A-attempt> <A-observations>` adds both windows' sidecar/measure/request/count checks, host rule, A/A screen and substantive gate verdicts; `record_labels.R` compares to A with the fail-on-mismatch handling above.
-At the WS3/WS9 workstream close, this technical owner writes B's disposition into existing `release_evidence`, choosing `reuse`, `rerun` or `not_applicable` with a reason, all named path clearances and other dependency/checker comparisons; the maintainer accepts it. G9 remains required. If reuse cannot be established, repeat B as applicable: estimated 70 machine minutes; repeat A separately only if its own applicability fails.
+At the WS3/WS9 workstream close, this technical owner writes B's disposition into existing `release_evidence`, choosing `reuse`, `rerun` or `not_applicable` with a reason, all named path clearances and other dependency/checker comparisons; Max Thomasberger accepts it. G9 remains required. If reuse cannot be established, repeat B as applicable: estimated 70 machine minutes; repeat A separately only if its own applicability fails.
 Could not determine publicly: the future candidate, resolved local registry/library/launch, future captured environment or eventual close disposition.
-Explicit maintainer acceptance of the stated limits and capture wiring is still requested; none is assumed here.
