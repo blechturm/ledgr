@@ -283,3 +283,41 @@ Owed and unchanged (patch 4): confirmation on the settled tree and the
 qualification of its archive on both platforms, with source commit, archive
 digest and native results; the form of that archive follows the
 maintainer's answer to the review's question.
+
+## Maintainer's disposition of the close review's question (2026-12-30, about 19:00)
+
+Verbatim, from the "Seventeenth message" in
+`dev/release/v0.3.0/maintainer_decisions_2026-12-30.md` on the plan branch
+(`d1cb9fb39`):
+
+> Retain the existing Windows and Ubuntu runs as development evidence,
+> including their two archive-related warnings.
+>
+> For the already owed settled-tree qualification, require a representative
+> archive built with vignettes, with the same archive qualified on both
+> platforms under the accepted floor protocol.
+>
+> Apply the remaining required review corrections. Preserve the
+> final-candidate floor qualification and existing certification
+> requirements.
+>
+> Avoid an additional intermediate archive repetition solely to replace the
+> current development evidence.
+
+What follows for this workstream:
+
+- The runs recorded above on `328df2cdb` are development evidence. They are
+  not repeated.
+- Still owed, as the review's required patch 4: on the settled tree (after
+  Cut 65, WS136 and the lint cut are integrated), confirm the graph against
+  the settled dependency metadata, build ONE archive with vignettes, and
+  qualify that same archive on Windows and on Ubuntu with R 4.6.0 under the
+  floor protocol, recording source commit, archive digest and native
+  results. The Ubuntu run is booked by a numbered update beforehand, and the
+  second driver stops when the verification before the checks fails
+  (advised patch 1).
+- Unchanged: the Windows floor proof on the final candidate and the hosted
+  Ubuntu floor gate in certification.
+
+WS137 stays open until the settled-tree qualification is recorded and
+confirmed.
