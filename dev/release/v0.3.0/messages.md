@@ -2551,3 +2551,24 @@ release lead is running (process list at 21:26: no R, no Codex job of today).
    opens it.
 4. **M1:** your hand-off `4aea5942f` ("stopped, reporting complete") is
    noted; I read it tonight or in the morning. Nothing is scheduled for you.
+
+## Update 73 (2026-12-31, 00:25) · to ALL: exclusive period open for the baseline calibration (WS3/WS9), 90 minutes from its start
+
+Authorized by the maintainer for overnight (`maintainer_decisions_2026-12-30.md`,
+"Twenty-sixth message"; adequacy and limits in the "Twentieth", "Twenty-first"
+and "Twenty-third"). Prerequisites met: the combined qualification script
+ended at 23:21 and no R process is left (process list at 00:25: no R, ark,
+python, ffmpeg or Quarto; plan Balanced); driver `cbef7846d` confirmed; the
+precheck was repeated at 00:23:53 and is byte-identical to the one of 21:12
+(digest `BFC9FB06BC1B06DA9C0A226C1AA69559DDE9C44E886D048039B63C2E5BF7EC8A`);
+baseline checkout clean and detached at `1c07054f8`.
+
+1. **WS3/WS9: start the window once, now**, with that digest. Runner stop at
+   minute 85; plan and affinity restored and verified on every exit. One
+   attempt, no retry. Afterwards the manual check (power plan, affinity,
+   leftover R processes) and your hand-back to me: labels, exit code, the
+   three checker results.
+2. **Everyone else: no R, no Codex job, no WSL, no build until update 74**
+   ("exclusive period over"). Nothing is scheduled for M1.
+3. A timeout, an incomplete attempt, a failed restoration or a failed screen
+   is recorded and goes to the maintainer.
