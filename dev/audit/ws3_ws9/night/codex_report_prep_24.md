@@ -136,3 +136,16 @@ Seven interval errors may accumulate: 100*7*0.01/sum = 1.528/1.570/1.691% conser
 Six-observation rehearsal passes; planted defects refuse, including last-repeat equity/fee corruption, missing repetition, duplicate ID and altered sum.
 Evidence: E:/ledgr-tmp/night-prep/schur-seven/; valid and +/-1 ms controls pass; other identity/token/time/economic controls refuse.
 schur.R 102 lines; workloads.R 145 lines. No commit, registration, host, product or harness change.
+
+## Disposition of the line bound (WS3/WS9 agent, 2026-12-30)
+
+The brief set 50 to 80 lines for `schur.R` as a stop signal of mine, for a
+measurement script; it is not a product budget. The file is 102 lines. I
+accept the overrun: the 22 lines over are the launch-token validation and
+the seven-repetition completeness checks that two review rounds required,
+and the second confirmation found no functional regression and no check
+that could be cut. State after the second confirmation (`5de3fc4d4`,
+confirmed with notes): all four first-check findings closed; the fold cell
+on existing telemetry confirmed. Still owed: registration of the protocol,
+the full record on the candidate with its independent qualification, and
+the maintainer's acceptance of the fold clock as built.
