@@ -1012,6 +1012,107 @@ governance, review obligations and qualification requirements are unchanged.
 Verbatim instruction: `dev/release/v0.3.0/maintainer_decisions_2026-12-30.md`
 on `plan/release-v0.3.0`, "Twenty-fifth message".
 
+**Extension (maintainer, 2026-12-30, later the same day).** The adversarial
+review process stays; the aim is to correct a systematic bias towards
+accumulating defensive complexity. Guiding principles to preserve:
+
+> Be adversarial about the guarantees. Be sceptical about the safeguards.
+> Validate at the boundaries and trust established invariants within them.
+> Require additional complexity to earn its place.
+
+- **Two objectives in the existing review brief**, weighted by component and
+  risk. *Correctness adversary*: violations of substantive guarantees;
+  economic correctness, research integrity, causality, reproducibility;
+  credible failure paths and unsupported assumptions; the strength and
+  sensitivity of qualification evidence; whether safeguards detect what they
+  claim to prevent. *Simplicity adversary*: unnecessary defensive
+  programming and redundant validation; necessity and proportionality of
+  proposed safeguards; repeated computation, reconstruction and
+  verification; whether existing boundaries already establish the
+  invariants; opportunities to remove code, simplify representations and
+  reduce maintenance; complexity introduced by earlier correction rounds,
+  the reviewer's own recommendations included. A demonstrated opportunity to
+  remove unnecessary production code counts as much as a defect that needs
+  more code.
+- **Dialectical review.** The outcome sought is the best justified
+  engineering solution. Implementing agents assess findings and remedies
+  critically and may answer with evidence, alternatives or a reasoned
+  recommendation to keep existing behaviour. Legitimate resolutions:
+  correcting a demonstrated defect; simplifying the implementation;
+  strengthening an existing trust boundary; removing redundant protection;
+  adding a regression test or development-only assertion; documenting an
+  unsupported use; accepting a residual limit under the existing decision
+  authority; rejecting a finding on substantive grounds; confirming that no
+  change is warranted. Counts of findings, corrections or added safeguards
+  do not measure review quality. Reviewer independence and the escalation
+  and acceptance authorities are preserved.
+- **Trust boundaries and invariant ownership**, as a standing architectural
+  principle to develop: validate at trust boundaries; preserve established
+  invariants within an operation; revalidate when the underlying evidence
+  can credibly have changed. For an important invariant, design and review
+  establish its owning component, where it is first established, the scope
+  and lifetime of the guarantee, which operations can invalidate it, and
+  where renewed validation is necessary. Boundaries include public API
+  inputs, external data, user-supplied callbacks, strategy admission,
+  mutable objects, persistence, reconstruction, database transactions,
+  worker boundaries and externally supplied research evidence. Inside a
+  controlled execution path internal helpers ordinarily rely on upstream
+  guarantees; calling another internal function is not by itself a trust
+  boundary. Account for R's mutable environments, external pointers,
+  user-modifiable returned objects and method dispatch. No validation-state
+  machinery, extra object hierarchies or general caching framework: clear
+  ownership, suitably structured representations and plain internal
+  contracts.
+- **Simplest adequate remedy** for a finding, as considerations and not a
+  mandatory sequence: make the invalid state unrepresentable through a
+  simpler design; establish the invariant at an existing boundary; reuse an
+  invariant established upstream; add a regression test or development-only
+  assertion with existing facilities; document an unsupported use or an
+  accepted limit; add production runtime validation where its necessity is
+  demonstrated. Expensive consistency assertions that mainly guard against
+  internal programming mistakes are candidates for the existing debug
+  facilities. Substantive economic guarantees, public input validation and
+  integrity requirements stay effective in production. Particular scrutiny
+  for safeguards inside the economic fold, per-pulse and per-instrument
+  operations, candidate loops and frequently repeated inspection paths.
+- **Deletion test**, extending the existing removal controls and applied
+  selectively: in an isolated scratch copy, remove a suspected redundant
+  check and establish whether tests and relevant qualification witnesses
+  still pass, whether invalid inputs are still refused, whether an upstream
+  boundary owns the guarantee, whether a supported path can reach the code
+  with the invariant violated, what removal gains, and whether any
+  substantive behaviour or accepted guarantee would be lost. Passing tests
+  alone do not establish redundancy; contracts and execution paths must
+  support the conclusion. Not a gate, not a mutation-testing programme, not
+  owed for every validation. Production deletions go through the normal
+  governance process.
+- **Continuous simplification.** Avoiding unnecessary complexity is a
+  standing responsibility of implementation and review, so that feature
+  releases do not accumulate overhead that later needs a cleanup release.
+  Local simplification within the scope of a change; no deletion quotas,
+  line-count targets or unrelated cleanup obligations.
+- **Initial candidates for the post-publication assessment**, as hypotheses
+  only, some inherited from earlier versions: coupling between sweep-review
+  presentation consistency and candidate selection; strategy preflight
+  complexity and possibly excessive restrictions on ordinary R programming;
+  duplicate reconstruction of strategy-state declarations; overlapping
+  candidate seed and provenance validation; overlapping retained-history
+  validation and downstream panel projection; repeated business-objective
+  criterion validation inside candidate loops; repeated walk-forward fold
+  validation during identity construction. None is an accepted defect, an
+  instruction to remove a safeguard or a commitment. Prioritise by likely
+  benefit, architectural significance, risk and cost of verification.
+- **The amendment itself stays proportionate.** No additional mandatory
+  review rounds, permanent agent roles, separate simplicity review,
+  qualification gates or extensive reporting; no dedicated tooling without
+  a demonstrated need and separate approval. The principles go into the
+  existing review briefs, engineering guidance and decision process as
+  economically as possible.
+
+Unchanged by this extension: v0.3.0 scope, qualification requirements,
+governance, accepted decisions and schedule; the assessment remains after
+publication. Verbatim: the same file, "Twenty-seventh message".
+
 <a id="decision-preview"></a>
 ##### Preview one portfolio decision
 
