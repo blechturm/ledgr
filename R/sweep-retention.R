@@ -1068,14 +1068,14 @@ ledgr_sweep_observation_owners <- function(x, rows, invalid, stored = FALSE) {
   owner
 }
 
-ledgr_sweep_missing_history <- function(ids, invalid) {
-  invalid(sprintf("Missing promised return history or achieved endpoint for %s.", paste(ids, collapse = ", ")),
+ledgr_sweep_missing_history <- function(ids, invalid, detail = "return collection") {
+  invalid(sprintf("Missing promised %s.", paste(paste0(detail, " for ", ids), collapse = ", ")),
           "ledgr_sweep_returns_candidate_not_completed", "missing_promised_evidence", ids)
 }
 
 # Validate all owners in the supplied view, including the first observation.
 # Stored rows arrive in owner and pulse order. No common calendar is implied.
-ledgr_sweep_history <- function(x, rows, owner, invalid, stored = FALSE) {
+ledgr_sweep_history <- function(x, rows, owner, invalid, stored = FALSE, check_request = NULL) {
   time <- rows[["ts_utc"]]
   status <- rows[["status"]]
   ret <- rows[["period_return"]]
@@ -1100,12 +1100,22 @@ ledgr_sweep_history <- function(x, rows, owner, invalid, stored = FALSE) {
   if (length(at) > 1L && any(diff(groups) == 0L & diff(as.numeric(time)[at]) <= 0)) {
     invalid("Retained history requires distinct, increasing timestamps per owner.")
   }
-  missing <- counts == 0L & x$status != "FAILED" & !is.na(start)
-  missing[have] <- time[at[first]] != start[have] | time[at[last]] != end[have]
-  if (any(missing)) ledgr_sweep_missing_history(x$candidate_id[missing], invalid)
-  bad <- !is.na(ret[at[first]]) | is.nan(ret[at[first]])
+  # A lost first row may expose a non-missing return. Only test structural
+  # NA where the recorded first instant is actually present.
+  starts <- time[at[first]] == start[have]
+  ends <- time[at[last]] == end[have]
+  bad <- starts & (!is.na(ret[at[first]]) | is.nan(ret[at[first]]))
   if (any(bad)) invalid("The first retained return for each candidate must be NA.",
                         "ledgr_sweep_returns_first_row_invalid", candidate_ids = x$candidate_id[have[bad]])
+  if (!is.null(check_request)) check_request()
+  missing <- counts == 0L & x$status != "FAILED" & !is.na(start)
+  if (any(missing) || !all(starts & ends)) {
+    detail <- rep.int("achieved start and end", nrow(x))
+    detail[have[starts]] <- "achieved end"
+    detail[have[ends]] <- "achieved start"
+    missing[have] <- !starts | !ends
+    ledgr_sweep_missing_history(x$candidate_id[missing], invalid, detail[missing])
+  }
   at
 }
 
@@ -1136,9 +1146,8 @@ ledgr_sweep_returns_resolve <- function(x, candidates = NULL, wide = FALSE, comp
   } else ledgr_sweep_retained_error
   if (!panel) ledgr_evaluation_eligible(x, function() invalid("Inconsistent candidate completion evidence."))
   rows <- attr(x, "sweep_returns", exact = TRUE)
-  if (is.null(rows)) ledgr_sweep_missing_history(ids, invalid)
-  owner <- ledgr_sweep_observation_owners(x, rows, invalid)
-  if (wide || panel || !is.null(requested)) {
+  check <- function() {
+    if (!wide && !panel && is.null(requested)) return(invisible(NULL))
     target <- requested %||% ids
     state <- x$status[match(target, ids)]
     excluded <- if (panel) target[!target %in% completed] else if (wide) {
@@ -1158,7 +1167,15 @@ ledgr_sweep_returns_resolve <- function(x, candidates = NULL, wide = FALSE, comp
                    excluded_candidate_ids = excluded)
     }
   }
-  at <- ledgr_sweep_history(x, rows, owner, invalid)
+  if (is.null(rows)) {
+    check()
+    ledgr_sweep_missing_history(ids, invalid)
+  }
+  owner <- ledgr_sweep_observation_owners(x, rows, invalid)
+  # Panels retain their own selection precedence. Public exports check
+  # contradictions before eligibility and missing observations after it.
+  if (panel) check()
+  at <- ledgr_sweep_history(x, rows, owner, invalid, check_request = if (!panel) check)
   if (!is.null(requested) && !identical(requested, ids)) {
     rank <- match(ids, requested)
     at <- at[order(rank[owner[at]], na.last = NA, method = "radix")]
@@ -1171,12 +1188,12 @@ ledgr_sweep_returns_public_columns <- function(returns) {
   tibble::as_tibble(returns[, columns, drop = FALSE])
 }
 
-ledgr_sweep_missing_trades <- function(ids, invalid) {
-  invalid(sprintf("Missing promised closed trades for %s.", paste(ids, collapse = ", ")),
+ledgr_sweep_missing_trades <- function(ids, invalid, detail = "closed trade collection") {
+  invalid(sprintf("Missing promised %s.", paste(paste0(detail, " for ", ids), collapse = ", ")),
           "ledgr_sweep_trades_candidate_not_retained", "missing_promised_evidence", ids)
 }
 
-ledgr_sweep_closed_trades <- function(x, rows, owner, invalid, stored = FALSE) {
+ledgr_sweep_closed_trades <- function(x, rows, owner, invalid, stored = FALSE, check_request = NULL) {
   expected <- x[["n_trades"]]
   failed <- x$status == "FAILED"
   seq <- rows[["trade_seq"]]
@@ -1193,12 +1210,24 @@ ledgr_sweep_closed_trades <- function(x, rows, owner, invalid, stored = FALSE) {
       any(rows$status != x$status[owner], na.rm = TRUE))) invalid("Contradictory closed-trade status.")
   at <- if (stored) seq_along(owner) else order(owner, seq, na.last = NA, method = "radix")
   counts <- tabulate(owner, nrow(x))
-  if (any(counts[failed] != 0L) || any(counts > expected, na.rm = TRUE) ||
-      !identical(seq[at], sequence(counts))) {
+  # Strictly increasing values in [1, expected] prove a complete sequence
+  # at equal count. A shorter sequence can be missing any position.
+  groups <- owner[at]
+  values <- seq[at]
+  if (any(counts[failed] != 0L) || any(values > expected[groups]) ||
+      (length(at) > 1L && any(diff(groups) == 0L & diff(values) <= 0L))) {
     invalid("Retained trades need one closed trade per sequence number starting at one for each owner.")
   }
+  if (!is.null(check_request)) check_request()
   missing <- !failed & counts < expected
-  if (any(missing)) ledgr_sweep_missing_trades(x$candidate_id[missing], invalid)
+  if (any(missing)) {
+    position <- sequence(counts)
+    gaps <- which(values != position)
+    first <- counts + 1L
+    gap <- gaps[!duplicated(groups[gaps])]
+    first[groups[gap]] <- position[gap]
+    ledgr_sweep_missing_trades(x$candidate_id[missing], invalid, paste("trade sequence", first[missing]))
+  }
   at
 }
 
@@ -1226,14 +1255,19 @@ ledgr_sweep_trades_resolve <- function(x, candidates = NULL, completed = NULL) {
     })
   }
   rows <- attr(x, "sweep_trades", exact = TRUE)
-  if (is.null(rows)) ledgr_sweep_missing_trades(ids, ledgr_sweep_retained_error)
-  owner <- ledgr_sweep_observation_owners(x, rows, ledgr_sweep_retained_error)
-  failed <- requested[x$status[match(requested, ids)] == "FAILED"]
-  if (length(failed)) {
-    rlang::abort(sprintf("Failed candidates have no trade evidence: %s.", paste(failed, collapse = ", ")),
-                 class = c("ledgr_sweep_trades_candidate_not_completed", "ledgr_invalid_args"))
+  check <- function() {
+    failed <- requested[x$status[match(requested, ids)] == "FAILED"]
+    if (length(failed)) {
+      rlang::abort(sprintf("Failed candidates have no trade evidence: %s.", paste(failed, collapse = ", ")),
+                   class = c("ledgr_sweep_trades_candidate_not_completed", "ledgr_invalid_args"))
+    }
   }
-  at <- ledgr_sweep_closed_trades(x, rows, owner, ledgr_sweep_retained_error)
+  if (is.null(rows)) {
+    check()
+    ledgr_sweep_missing_trades(ids, ledgr_sweep_retained_error)
+  }
+  owner <- ledgr_sweep_observation_owners(x, rows, ledgr_sweep_retained_error)
+  at <- ledgr_sweep_closed_trades(x, rows, owner, ledgr_sweep_retained_error, check_request = check)
   if (is.null(requested)) {
     if (any(!completed)) {
       excluded <- ids[!completed]

@@ -169,6 +169,19 @@ test_that("wide populations are explicit and long histories keep their achieved 
   bad <- x
   attr(bad, "sweep_returns")$status <- NULL
   expect_error(ledgr::ledgr_sweep_returns(bad), class = "ledgr_invalid_args")
+
+  err <- expect_error(ledgr::ledgr_sweep_returns_wide(bad), class = "ledgr_invalid_args")
+  expect_identical(err$reason, "corrupt_evidence")
+  attr(bad, "sweep_returns") <- NULL
+  err <- expect_error(ledgr::ledgr_sweep_returns_wide(bad), class = "ledgr_sweep_returns_candidate_not_completed")
+  expect_identical(err$excluded_candidate_ids, ids[2])
+
+  # Reject stale rates before reporting a second fault in the child records.
+  ledgr::ledgr_sweep_save(x, s, "mixed")
+  con <- ledgr:::get_connection(s)
+  DBI::dbExecute(con, "UPDATE sweep_candidates SET sharpe_ratio = 1 WHERE candidate_row = 2")
+  DBI::dbExecute(con, "UPDATE sweep_returns SET pulse_index = 9 WHERE candidate_row = 2 AND pulse_index = 1")
+  expect_error(ledgr::ledgr_sweep_open(s, "mixed"), class = "ledgr_sweep_invalid_completion")
 })
 
 # LDG-3450: ID-only subsetting and inner joins could silently discard a damaged owner.
@@ -190,6 +203,10 @@ test_that("a subset can drop proved observations only and stored histories canno
   attr(short, "sweep_returns") <- attr(x, "sweep_returns")[-4, ]
   err <- expect_error(ledgr::ledgr_sweep_returns(short), class = "ledgr_sweep_returns_candidate_not_completed")
   expect_identical(err$reason, "missing_promised_evidence")
+  expect_match(conditionMessage(err), "achieved end")
+  attr(short, "sweep_returns") <- attr(x, "sweep_returns")[-1, ]
+  err <- expect_error(ledgr::ledgr_sweep_returns(short), class = "ledgr_sweep_returns_candidate_not_completed")
+  expect_match(conditionMessage(err), "achieved start")
   con <- ledgr:::get_connection(s)
   ledgr::ledgr_sweep_save(x[1, ], s, "part")
   DBI::dbExecute(con, "UPDATE sweep_returns SET candidate_row = 2 WHERE sweep_id = 'part' AND pulse_index = 4")
@@ -303,6 +320,14 @@ test_that("trade pools disclose exclusions and a saved subset cannot carry anoth
   warning <- expect_warning(none <- ledgr::ledgr_sweep_trades(x[2, ]), class = "ledgr_sweep_trades_excluded")
   expect_identical(warning$excluded_candidate_ids, ids[2])
   expect_identical(none, pool)
+  bad <- x
+  attr(bad, "sweep_trades")$trade_seq <- 0L
+  err <- expect_error(ledgr::ledgr_sweep_trades(bad, ids[3]), class = "ledgr_invalid_args")
+  expect_identical(err$reason, "corrupt_evidence")
+  attr(bad, "sweep_trades") <- NULL
+  expect_error(ledgr::ledgr_sweep_trades(bad, ids[3]), class = "ledgr_sweep_trades_candidate_not_completed")
+  err <- expect_error(ledgr::ledgr_sweep_trades(bad, ids[1]), class = "ledgr_sweep_trades_candidate_not_retained")
+  expect_match(conditionMessage(err), "collection")
   win <- ledgr::ledgr_sweep_trades(x, ids[2])
   expect_identical(win$realized_pnl, 1)
   expect_identical(win$status, "INCOMPLETE")
@@ -339,9 +364,18 @@ test_that("closed trade counts require exactly one of each sequence number", {
   attr(missing, "sweep_trades") <- trades[1, ]
   err <- expect_error(ledgr::ledgr_sweep_trades(missing), class = "ledgr_sweep_trades_candidate_not_retained")
   expect_identical(err$reason, "missing_promised_evidence")
+  expect_match(conditionMessage(err), "trade sequence 2")
+  attr(missing, "sweep_trades") <- trades[2, ]
+  err <- expect_error(ledgr::ledgr_sweep_trades(missing), class = "ledgr_sweep_trades_candidate_not_retained")
+  expect_identical(err$reason, "missing_promised_evidence")
+  expect_match(conditionMessage(err), "trade sequence 1")
   ledgr::ledgr_sweep_save(x, s, "trades")
   con <- ledgr:::get_connection(s)
-  DBI::dbExecute(con, "UPDATE sweep_trades SET trade_seq = 3 WHERE trade_seq = 2")
+  ledgr::ledgr_sweep_save(x, s, "head")
+  DBI::dbExecute(con, "DELETE FROM sweep_trades WHERE sweep_id = 'head' AND trade_seq = 1")
+  err <- expect_error(ledgr::ledgr_sweep_open(s, "head"), class = "ledgr_sweep_schema_incompatible")
+  expect_identical(err$reason, "missing_promised_evidence")
+  DBI::dbExecute(con, "UPDATE sweep_trades SET trade_seq = 3 WHERE sweep_id = 'trades' AND trade_seq = 2")
   expect_error(ledgr::ledgr_sweep_open(s, "trades"), class = "ledgr_sweep_schema_incompatible")
   DBI::dbExecute(con, "DELETE FROM sweep_trades WHERE trade_seq = 3")
   err <- expect_error(ledgr::ledgr_sweep_open(s, "trades"), class = "ledgr_sweep_schema_incompatible")

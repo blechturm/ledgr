@@ -105,6 +105,7 @@ ledgr_sweep_open <- function(snapshot, sweep_id) {
     parent <- ledgr_sweep_bound_records(opened$con, parent)
     inputs <- ledgr_read_sweep_inputs(opened$con, parent)
     candidates <- ledgr_sweep_fetch_candidates(opened$con, sweep_id)
+    ledgr_evaluation_eligible(candidates, ledgr_sweep_invalid_completion)
     returns <- ledgr_sweep_fetch_returns(opened$con, sweep_id, candidates)
     trades <- ledgr_sweep_fetch_trades(opened$con, sweep_id, candidates)
     ledgr_sweep_reconstruct(parent, candidates, returns, trades, inputs)
@@ -526,7 +527,6 @@ ledgr_sweep_strategy_record <- function(parent) {
 }
 
 ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs) {
-  ledgr_evaluation_eligible(candidates, ledgr_sweep_invalid_completion)
   invalid <- function() ledgr_parameter_invalid("sweep", "Inconsistent saved candidate evidence.")
   record <- ledgr_sweep_strategy_record(parent)
   execution_assumptions <- record$assumptions
