@@ -13,18 +13,18 @@ agreement: the 24 changed training scores in section 1 are exact conditional
 replays with training events assumed from fixed targets; their historical
 fill order remains unverified, and 3,225 integrated endpoints per reader
 field in section 4 are unavailable. The evidence files are local. The
-independent check (check 7, `parity_check7_codex.md`) recomputed the 139
+independent check (check 7, `origin/plan/release-v0.3.0:dev/release/v0.3.0/parity_check7.md`) recomputed the 139
 values and the six seeds and found the result to hold with limits; its
 four corrections are applied in this revision.
 
-The subsequent independent check, `parity_check7_codex.md`, reports HOLDS WITH LIMITS. Its execution evidence and corrections are recorded below.
+The subsequent independent check, `origin/plan/release-v0.3.0:dev/release/v0.3.0/parity_check7.md`, reports HOLDS WITH LIMITS. Its execution evidence and corrections are recorded below.
 
 ## 1. Walk-forward arithmetic
 
 The [replay](pin_parity_31_walk.R) extends `pin_exact_replay.R` in memory. It loads no ledgr namespace. It reads the [139 frozen differences](E:/ledgr-tmp/pin-port-all/prep23/review-2/walk/downstream.csv) only for keys and endpoint checks.
 Both arms use the fixture bars, cash 5,000, a 10 bps spread, a fixed fee of 1 and a 5 bps notional fee. The pin rounds at import and booking. The fee uses the transformed price before booking.
 The test ledger gives two buys. The checked test opening and cost chain produce fold 1's closing cash and lot basis. Fold 2's opening uses that cash and each lot's total basis divided by quantity. Its opening positions have no new fee. Decision marks price exposure. The 0.4 weight cap never binds. These checks cover 115 changed test fields, including 12 test scores.
-Training retained scores without ledgers. The 24 changed scores from four training runs are exact conditional replays. The event model assumes buys of 2 and 1 or 6 and 3 at the second open of each recorded training window. `parity_check7_codex.md` reversed the assumed fill order for fold 2 small and still matched all 139 values on both builds. Historical training events and their order remain unverified.
+Training retained scores without ledgers. The 24 changed scores from four training runs are exact conditional replays. The event model assumes buys of 2 and 1 or 6 and 3 at the second open of each recorded training window. `origin/plan/release-v0.3.0:dev/release/v0.3.0/parity_check7.md` reversed the assumed fill order for fold 2 small and still matched all 139 values on both builds. Historical training events and their order remain unverified.
 Sources are `7f65733f:dev/lean_core/parity/loop_workloads_slice5.R:287-310`, `loop_workloads_slice2.R:38-39`, `R/fold-engine.R:1571-1582` and `R/walk-forward.R:1229-1232`.
 
 | Pin against integrated | Agree | Both missing | Attributed | Unavailable | Untested | Not reproduced |
@@ -49,7 +49,7 @@ Each build regenerated four training and two test seeds. The checks use each bui
 [Pin fields](E:/ledgr-tmp/pin-port-all/prep31/2/pin/fields.csv) and [integrated fields](E:/ledgr-tmp/pin-port-all/prep31/2/integrated/fields.csv) each reproduced 54/54. A seed increased by one failed both [pin](E:/ledgr-tmp/pin-port-all/prep31/2/pin/guard.csv) and [integrated](E:/ledgr-tmp/pin-port-all/prep31/2/integrated/guard.csv) checks.
 The pin uses the unseeded candidate key. Cut 52 LDG-3378, `36d210b87`, switched to parameter coordinates (tickets.yml lines 25843–25846). Cut 54 LDG-3394/3398, `b41c7aeea`, uses the two admitted fingerprints with fold and role (lines 26892 and 27143–27149).
 This replaces the provisional seed attribution. All 233 comparison 3 differences have evidence within the stated limits, including the 24 conditional training replays. Task 31's statement that the strategy draws no randomness rested on source inspection (`7f65733f:dev/lean_core/parity/loop_workloads_slice5.R:291-296`).
-As execution evidence, `parity_check7_codex.md` reports separate master-seed 3 versus 4 runs on each build. All six draws changed while all 54 score values, both winners, ten test equity rows and four ledger rows per build were preserved. These are the checker's runs; they were not repeated for this correction.
+As execution evidence, `origin/plan/release-v0.3.0:dev/release/v0.3.0/parity_check7.md` reports separate master-seed 3 versus 4 runs on each build. All six draws changed while all 54 score values, both winners, ten test equity rows and four ledger rows per build were preserved. These are the checker's runs; they were not repeated for this correction.
 
 ## 3. K83 diagnostic leaves
 
