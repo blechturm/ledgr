@@ -48,9 +48,12 @@ Checkers: `check.R --protocol=<protocol> --record=<attempt> --aa` checks frozen 
 At the WS3/WS9 workstream close, this technical owner writes A's disposition into existing `release_evidence`, choosing `reuse`, `rerun` or `not_applicable` with a reason and dependency/checker comparison; Max Thomasberger accepts it. G9 still validates committed records. An undeclared dependency means rerun; if applicability cannot be established, repeat A as applicable: estimated 70 machine minutes.
 
 Before calibration:
-- Checker wiring in `run-aa.ps1:227-238` needs Max Thomasberger's decision and independent confirmation.
-- Dependency evidence needs his adequacy decision. The resolved launch uses the driver's dependency library and R's own library, which supplies codetools.
-- Archive evidence needs his separate adequacy decision. The technical owner reviews the archive and substitution evidence before the window.
+- Max Thomasberger accepted all four points specifically for the fixed-baseline A/A calibration on `1c07054f8` (`origin/plan/release-v0.3.0:dev/release/v0.3.0/maintainer_decisions_2026-12-30.md`, Twentieth message, §1 “Calibration adequacy”). None of these acceptances applies to the gate window in B.
+- Checker wiring accepted. “Retain all three post-run checks and their failure propagation.” The outstanding driver correction and independent confirmation still apply before measurement.
+- Dependency evidence accepted. “Accept the pre-window dependency versions and resolved library locations, with the disclosed limitation that actual loading inside every timed process is not independently observed.” The resolved launch uses the driver's dependency library and R's own library, which supplies codetools.
+- Archive evidence accepted. “Accept the pre-window archive-against-tree verification, recorded Git and attribute identities and associated checks, with the disclosed limitation that the frozen runner's own archive contents are not independently observed.” The technical owner reviews the archive and substitution evidence before the window.
+- Capture placement accepted. “Accept declaration capture inside the exclusive period before installation and outside the measured slots.”
+- Operating requirement. “Dependencies, libraries, Git configuration, relevant attributes and other controlled inputs must remain unchanged throughout the window.”
 - Signer is Max Thomasberger. The technical owner prepares both records and writes their close dispositions.
 - Clean baseline checkout is checked by the driver against 1c07054f8.
 - Resolved launch command is captured before the start. The coordinator verifies it against the actual launch and attempt.
