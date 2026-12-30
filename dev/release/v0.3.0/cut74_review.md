@@ -80,3 +80,12 @@ Unverified by this read-only review are hosted trigger and attempt behavior, art
 
 **Type 1 — CHANGES_REQUIRED.**  
 **Type 2 — CHANGES_REQUIRED.**
+---
+
+<!-- Second focused confirmation, of the proposal's closing amendments. Fresh Codex session, read-only, 2026-12-30. Verbatim. Type 1 PASS, Type 2 PASS. -->
+
+**Nightly G3 — findings 1 and 14 resolved.** D4 requires G3 on each candidate and on the production nightly schedule. The disposable default-branch dispatch exercises the same floor job before cut close. The first clock-triggered production run verifies the schedule during release closeout. A missing or failing G3 goes to the maintainer. `<home>/ledgr-wt/int-v030/inst/design/rfc/rfc_release_candidate_ci_evidence_v0_2_3_synthesis.md:141`
+
+**Effective ruleset — finding 12 resolved.** The amendment names the publication workflow token and requires a complete read, including inherited rules and bypass actors, that matches the recorded configuration before any write. An incomplete read blocks publication. The owner may later authorize a read-only credential for that check. D11 and §5 item 5 still require the six-outcome record at setup and after any ruleset change. `<home>/ledgr-wt/int-v030/inst/design/rfc/rfc_release_candidate_ci_evidence_v0_2_3_synthesis.md:332`
+
+**Type 1 — PASS. Type 2 — PASS.**
