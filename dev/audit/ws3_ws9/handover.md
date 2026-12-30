@@ -5,6 +5,53 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
+## State at 21:10, 2026-12-30 (newest; supersedes everything below where they differ)
+
+**Codex resource policy until the reset on January 6, 02:48 Vienna**
+(maintainer's twenty-second message, plan `0115ad10f`; `coordination.md`
+item 13): at most three concurrently active Codex sessions across the whole
+release, assigned by the release coordinator (one standing slot is
+WS3/WS9's); a shared daily budget in percentage points of the weekly
+allowance; launch nothing without a slot; narrow briefs, one file where
+possible, witnesses for the named finding only; do not move execution work
+back to Claude. Model policy as in the sixteenth message.
+
+No Codex session of WS3/WS9 is active.
+
+| Piece | Tip | State |
+| --- | --- | --- |
+| Short books | `prep/ws3-short-books` `2689655d2` | closed |
+| Dispatcher, first/forced/warm opening | `prep/ws9-v2-common` `5ab286e6b` | closed |
+| Grids | `prep/ws3-grids` `dbb6430aa` | closed with a stated limit |
+| Verified opening | `prep/ws9-verified-open` `055dd76c0` | closed; procedure: a fresh preflight before every authorized attempt, no automatic retry |
+| Cut 56 port | `prep/ws3-cut56-digest` `3b552e05b` | closed without a fourth round; window wiring owed (pre-window archive check per build) |
+| Reads, walk-forward, reconstruction | `prep/ws3-reads-wf` `0a28bd0df` | fifth and last round in confirmation |
+| Outside-input drivers | `prep/ws3-external-input` `040b01814` | third and last round; confirmation booked for December 31; no real input before it passes; their whole output tree is private and no agent reads it, only the aggregate file and console labels |
+| Budget paper | audit `aba3c4846` | sound; goes to the maintainer with the freeze paper |
+| Parity, task 34 | audit `d6194603c` | confirmed: 363 of 499 columns attributed (35 conditional), 116 compound columns open, 20 unavailable; both original union sweeps refused at admission (Cut 52); posting-order and seed changes are owned (Cut 57, Cut 54) and need a compatibility disclosure |
+| Record reuse | audit `09f71441d` (`night/record_reuse_table.md`, `record_declarations.md`, `declare.R`) | table confirmed; calibration declaration accepted by the maintainer with limits, for calibration A only |
+| Representativeness | campaign `0eff54940` | closed; Horizon text installed under H007 on integration `3a828915a` |
+| Calibration driver | audit `7ddca2181`, `cut43_gate/run-aa.ps1` | NOT to be run: it samples the process table every 50 ms while the runner lives; the change (one enumeration at the minute-85 stop only) waits for the maintainer |
+| Observer control driver | audit `0e5b41e6e`, `night/run-controls.ps1` | one narrowed change (rows with unreadable fields) waits for the maintainer |
+
+The working copy of the calibration driver on the scratch volume is older
+than the committed one: regenerate it from the committed file (replace
+`<home>`) before any run.
+
+Calibration, when its driver is confirmed: slot of 90 minutes by the
+coordinator's numbered update; first `-Precheck` in shared mode, read the
+CSV, give the coordinator its digest; then the window run with
+`-PrecheckSha256`; a timeout, incomplete attempt or failed restoration is
+recorded and referred, no retry. Observer controls: 15 minutes, own
+numbered update, after its driver confirms.
+
+Queue, each needing a slot: the observer driver's change if authorized;
+night-sheet wiring for the closed steps (after the reads and outside-input
+confirmations); merges of confirmed branches by hand. Parked unless
+commissioned: the 116 compound parity columns; the two uncommissioned
+parity groups. Still mine and unwritten: the operator's private
+preparation script.
+
 ## State at 15:45, 2026-12-30: paused, host with the maintainer
 
 The maintainer took the host for audio work for a few hours. Nothing of
