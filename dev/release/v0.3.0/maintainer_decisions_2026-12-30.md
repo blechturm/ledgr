@@ -715,3 +715,101 @@ existing records. In particular, distinguish productive execution time,
 hosted waiting time, review turnaround and maintainer handoffs.
 
 Please proceed accordingly.
+
+---
+
+# Seventh message: three points for the focused third review (2026-12-30, about 11:15)
+
+Verbatim.
+
+---
+
+Please include the following three points in the already authorized focused
+third review before freezing the WS13 interface contract.
+
+## 1. Terminal evidence path reconciliation
+
+The accepted certification amendment and the draft interface contract
+currently specify different evidence directories:
+
+- Accepted amendment: "dev/release/v0.3.0/certification/terminal/"
+- Interface contract: "dev/release_evidence/terminal/"
+
+Please reconcile these explicitly.
+
+I prefer the version-independent location proposed in the interface
+contract for reusable release infrastructure, provided it preserves the
+candidate-parented evidence commit, restricted diff, write-once semantics,
+retention, provenance and all existing verification requirements.
+
+If adopting that location requires a formal amendment, bring it to me for
+disposition. Ensure that the implementation, contract, checker, fixtures
+and playbook ultimately refer to one authoritative location.
+
+## 2. Protected publication job and approval sequencing
+
+The selected architecture describes verification inside the protected
+publication job before the approval wait.
+
+Please verify this against GitHub Actions' actual execution semantics.
+Environment protection rules must pass before the protected job is sent to
+a runner.
+
+My preferred sequence is:
+
+1. I review the certification record.
+2. I approve the protected publication job.
+3. The publication script verifies the certificate, artifacts, provenance,
+   repository state, rulesets and deployment eligibility against the
+   current state.
+4. Only after every verification succeeds may the authorized publication
+   mutations begin.
+
+This preserves the approval boundary and ensures that verification occurs
+immediately before publication.
+
+Avoid introducing an additional workflow stage solely to perform
+pre-approval verification unless an existing binding requirement makes one
+necessary.
+
+## 3. Retry eligibility and native failure evidence
+
+Please check the interface contract against D7 and D8 explicitly.
+
+Ensure that:
+
+- Retry eligibility is established and recorded before the retry.
+- Only the accepted transient failure classes qualify.
+- Deterministic failures cannot be retried.
+- A repeated transient failure blocks certification.
+- Both attempts remain bound to the same candidate and certified artifact,
+  with their evidence retained.
+- Missing runner or job evidence cannot silently produce a successful
+  certificate.
+- The per-job evidence and certificate preserve or unambiguously reference
+  the smallest useful native failure block alongside the native log
+  references, as required by D7.
+
+A maximum attempt count alone is insufficient to establish retry
+eligibility.
+
+Retain the existing prohibition on a separate log parser or duplicate
+evidence store.
+
+## Review scope and sequencing
+
+These are additional attention points within the existing focused third
+review. They do not authorize a separate review cycle or a broader
+redesign.
+
+Please resolve ordinary implementation and interface corrections within
+the existing authority. Return any substantive design departure, required
+amendment or unresolved material finding to me.
+
+Freeze the interface contract once the review is satisfactory and the
+relevant corrections have been incorporated. Then proceed with the
+previously authorized bounded scaffolding and parallel execution plan.
+
+All existing governance, agent responsibilities, qualification
+requirements, publication safeguards and scope restrictions remain
+unchanged.

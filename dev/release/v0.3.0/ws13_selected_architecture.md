@@ -72,10 +72,25 @@ publication names one by run ID and attempt.
    of D1 and D7 in code (no separate schema file), writes
    `certificate.json` with a schema version and the status table with S's
    failure classes, and fails on anything missing or incomplete.
-9. **Retry (D8).** GitHub's "re-run failed jobs", once. The transient
-   class is recorded before the rerun. G10 binds both attempts and refuses
-   a rerun without that record, a retried deterministic failure and a
-   second occurrence.
+9. **Retry (D8).** GitHub's "re-run failed jobs", once, and only after a
+   retry declaration: a small commit on `retry/<name>`, with the candidate
+   as its only parent, that names the run, the failed job, the declared
+   transient class (runner loss; network or mirror failure; an accepted
+   native-abort signature) and who declared it. G10 in the second attempt
+   requires that declaration to predate the attempt, the class to be one
+   of the accepted ones, and the first attempt's own record and native
+   failure block to be consistent with it: a product or test failure in
+   the first attempt cannot be retried. A failure in the second attempt
+   blocks certification; a third attempt is refused. Both attempts' job
+   lists, records and native references are bound in the certificate, on
+   the same candidate and the same G0 tarball. A maximum attempt count
+   alone establishes nothing.
+9a. **Native failure evidence (D7).** Each record carries the smallest
+   failing block the owning tool exposes, copied from that tool's own
+   output (testthat's failure summary, the `R CMD check` log's failing
+   section, lintr's findings, the checker's refusal line), and the link to
+   the native log. Nothing parses logs after the fact, and no second
+   evidence store is kept.
 10. **Census.** The independent inventory of both workflows, the playbook
     and the release-gates contract, and its set comparison with the
     literal census, run at the cut as S section 5 item 1 requires, with one
@@ -98,7 +113,19 @@ reviewer is the maintainer, and one call of the script. Rehearsal and
 production run the same script and workflow; only the target repository
 and the mutation mode differ.
 
-**Before the approval wait, changing nothing,** the script establishes:
+**Sequence** (S D9 as accepted: "After approval it" downloads and
+verifies). GitHub evaluates an environment's protection rules before the
+job is sent to a runner, so nothing inside the protected job can run
+before the approval. There is no separate pre-approval stage.
+
+1. The maintainer reads the certification record (the certificate and its
+   status table).
+2. The maintainer dispatches `publish.yaml` and approves the protected job.
+3. The script verifies everything below against the state at that moment.
+4. Only when every verification has succeeded do the mutations begin.
+
+**After approval and before any write, changing nothing,** the script
+establishes:
 
 1. the run is this repository's certification workflow at the candidate
    SHA, the named attempt succeeded and G10 passed;
@@ -118,7 +145,7 @@ and the mutation mode differ.
 
 All refs are read and written by full name.
 
-**After the maintainer's approval, in this order** (D9 as amended):
+**Then the mutations, in this order** (D9 as amended):
 
 1. fast-forward `refs/heads/main` to the candidate;
 2. create `refs/tags/vX.Y.Z` at that commit;

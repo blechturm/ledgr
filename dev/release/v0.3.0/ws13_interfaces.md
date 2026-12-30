@@ -64,9 +64,20 @@ Every consumer recomputes the SHA-256 of what it downloaded and stops on a
 difference. The hash in `site.sha256` is over `site.tar`, the archive that
 is deployed.
 
-The terminal evidence lives in the evidence commit under
-`dev/release_evidence/terminal/`, with `manifest.csv` (path, SHA-256) for
-every file. That directory is the declared evidence path.
+**The declared evidence path: one authoritative location, not yet
+settled.** The accepted amendment names
+`dev/release/v0.3.0/certification/terminal/` (its Section 2.3, "What G9
+receives"). The first draft of this contract wrote
+`dev/release_evidence/terminal/` without saying that it departed from the
+accepted text. A version-independent location needs the maintainer's
+formal amendment of that sentence. Until he has disposed of it, sessions
+read the location from one constant, `EVIDENCE_PATH`, defined once in
+`tools/release-records.R` and used by the workflow, the checker, the
+fixtures and the playbook text; no other file spells the directory out.
+Whatever the location, the rest of Section 2.3 is unchanged: the evidence
+commit's only parent is the candidate; its diff touches only that path; it
+holds `clone-1/`, `clone-2/` and `manifest.csv` (path, SHA-256 for every
+file); the ref is written once and retained.
 
 ## 4. The per-job record (`record.json`)
 
@@ -84,7 +95,14 @@ with `if: always()`.
 | `environment` | `runner_image`, `os`, `r_version`, `packages` (name, version, source), `compiler`, `quarto`, `pandoc` where used |
 | `outcome` | One of `pass`, `fail_product`, `fail_test`, `fail_infrastructure`, `unavailable`, `advisory_miss`, `authorized_exception`, `skipped_conditional` |
 | `reason` | Required for the last three outcomes and for `unavailable` |
+| `failure_block` | Required for every failing outcome: the smallest failing block the owning tool exposes, copied from that tool's own output file or summary (testthat's failure summary, the failing section of the `R CMD check` log, lintr's findings, a checker's refusal line), with the name of the file it was copied from. Not produced by parsing logs afterwards |
+| `log_url` | The native log of the job |
 | `run_id`, `run_attempt`, `job_name`, `started_at`, `duration_s` | |
+
+The artifact of a record carries the attempt in its name
+(`gate-record-<gate>-<leg>-a<attempt>`), so a rerun never overwrites the
+first attempt's record. The records are the only store; the certificate
+embeds them and links the native logs.
 
 `tools/release-gates.csv`: `gate, leg, class, owner, conditional, job_name`.
 It is the list G10 checks the records against.
@@ -106,10 +124,35 @@ It is the list G10 checks the records against.
 | `gates` | Every record of section 4 |
 | `registered_records` | Each record's ID, owner, action, checker and outcome |
 
-G10 fails, and writes no eligible certificate, when a listed job has no
-record, a record lacks a required field, an outcome is a failure or
-`unavailable`, a rerun has no declared class, or the attempt number
-exceeds two.
+**Retry declaration (D8).** Before "re-run failed jobs", a commit is
+pushed to `retry/<name>` (same `<name>` as `cert/<name>`), with the
+candidate as its only parent, adding one file `retry.json`: `run_id`, the
+failed `job_name`, `declared_class` (`runner_loss`, `network_or_mirror`,
+or `native_abort` with the accepted signature it matched), `declared_by`,
+`declared_at`. Its push time must precede the start of the second attempt.
+
+**G10 writes an eligible certificate only when all of this holds:**
+
+- every job in `tools/release-gates.csv` has a record in the attempt that
+  counts for it, or is a conditional gate with a recorded reason; a job
+  GitHub lists without a record is `fail_infrastructure` or `unavailable`,
+  never a pass;
+- every record has every required field, and no outcome is a failure or
+  `unavailable`;
+- the attempt number is one; or it is two, and a retry declaration exists
+  that predates it, names a job that failed in the first attempt, carries
+  an accepted class, and is consistent with that job's first-attempt
+  record and failure block (a `fail_product` or `fail_test` record cannot
+  be retried; a `native_abort` must show the accepted signature in its
+  failure block);
+- nothing failed in the second attempt (a repeated transient failure
+  blocks), and there is no third attempt;
+- both attempts ran on the same candidate commit and the same
+  `g0-tarball` hash.
+
+The certificate's `attempts` holds, for each attempt, the job list with
+conclusions and log links and that attempt's records. `retry` holds the
+declaration and the commit that carries it.
 
 ## 6. The floor's commands (session A to B1)
 
@@ -138,6 +181,13 @@ The publication record (`publication-record.json`): certificate run and
 attempt, candidate, version, the provenance blob hashes it compared, the
 inventory before, one entry per step with request, status, time and
 result, what is outstanding, the inventory after, the read-back.
+
+**Order inside the protected job.** GitHub holds the job until the
+environment's reviewer approves; nothing in it runs earlier. So: the
+maintainer reads the certificate, dispatches and approves; the script then
+verifies certificate, artifacts, provenance, repository state, ruleset and
+deployment eligibility against the state at that moment; only after every
+check has passed does it write. There is no pre-approval stage.
 
 Provenance set, compared by blob hash with the candidate commit before any
 write: `publish.yaml`, `tools/publish.sh`, `pkgdown.yaml`, and every file
