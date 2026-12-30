@@ -180,7 +180,7 @@ jobs:
           path: |
             sessionInfo.txt
             ${{ env.JOB_RECORD }}
-            ${{ failure() && env.CHECK_DIRECTORY || '' }}
+            ${{ job.status == 'failure' && env.CHECK_DIRECTORY || '' }}
           if-no-files-found: error
 
   lint-format:
