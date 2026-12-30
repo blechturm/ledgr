@@ -1,0 +1,53 @@
+started=2026-12-30T14:20:53+01:00
+R version 4.6.0 (2026-04-24) -- "Because it was There"
+Ubuntu 24.04.4 LTS
+locale=LC_COLLATE="C.UTF-8"
+nproc=24
+system_packages_missing=[ ]
+ubuntu-clone exit=0, seconds=7
+commit=328df2cdbf0a5dae72341f0f905ced33584c162e
+ubuntu-restore exit=3, seconds=182
+manifest_sha256_before=ad997660ced7fa8cc0a61ce0f4f13c4fbe19611a9539f021a355544204435b4c
+manifest_sha256_after=ad997660ced7fa8cc0a61ce0f4f13c4fbe19611a9539f021a355544204435b4c
+library_entries=21
+STOP restore failed
+using C compiler: ‘x86_64-linux-gnu-gcc (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0’
+using C++ compiler: ‘x86_64-linux-gnu-g++ (Ubuntu 13.3.0-6ubuntu2~24.04.2) 13.3.0’
+x86_64-linux-gnu-g++ -std=gnu++20 -I"/usr/share/R/include" -DNDEBUG -Ilib/     -DR_NO_REMAP -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-cbKgDj/r-base-4.6.0=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-cbKgDj/r-base-4.6.0=/usr/src/r-base-4.6.0-2.2404.0 -Wdate-time -D_FORTIFY_SOURCE=3   -c fastmap.cpp -o fastmap.o
+x86_64-linux-gnu-gcc -std=gnu2x -I"/usr/share/R/include" -DNDEBUG -Ilib/      -fpic  -g -O2 -fno-omit-frame-pointer -mno-omit-leaf-frame-pointer -ffile-prefix-map=/build/r-base-cbKgDj/r-base-4.6.0=. -fstack-protector-strong -fstack-clash-protection -Wformat -Werror=format-security -fcf-protection -fdebug-prefix-map=/build/r-base-cbKgDj/r-base-4.6.0=/usr/src/r-base-4.6.0-2.2404.0 -Wdate-time -D_FORTIFY_SOURCE=3  -c init.c -o init.o
+x86_64-linux-gnu-g++ -std=gnu++20 -shared -L/usr/lib/R/lib -Wl,-Bsymbolic-functions -flto=auto -ffat-lto-objects -Wl,-z,relro -o fastmap.so fastmap.o init.o -L/usr/lib/R/lib -lR
+installing to <wslhome>/ws137-floor-328df2cdb/lib/00LOCK-fastmap/00new/fastmap/libs
+** R
+** byte-compile and prepare package for lazy loading
+** help
+*** installing help indices
+** building package indices
+** testing if installed package can be loaded from temporary location
+** checking absolute paths in shared objects and dynamic libraries
+** testing if installed package can be loaded from final location
+** testing if installed package keeps a record of temporary installation path
+* DONE (fastmap)
+* installing *source* package ‘fs’ ...
+** this is package ‘fs’ version ‘2.1.0’
+** package ‘fs’ successfully unpacked and MD5 sums checked
+** using staged installation
+Package libuv was not found in the pkg-config search path.
+Perhaps you should add the directory containing `libuv.pc'
+to the PKG_CONFIG_PATH environment variable
+Package 'libuv', required by 'virtual:world', not found
+Using PKG_CFLAGS=
+Using PKG_LIBS=-luv
+--------------------------- [CONFIGURE] --------------------------------
+Configuration failed because libuv was not found. Try installing:
+ * deb: libuv1-dev (Debian, Ubuntu, etc)
+ * rpm: libuv-devel (Fedora, EPEL)
+ * brew: libuv (OSX)
+Alternatively set environment variable USE_BUNDLED_LIBUV=1 to build a static
+version of libuv that is included with this package.
+-------------------------- [ERROR MESSAGE] ---------------------------
+<stdin>:1:10: fatal error: uv.h: No such file or directory
+compilation terminated.
+--------------------------------------------------------------------
+ERROR: configuration failed for package ‘fs’
+* removing ‘<wslhome>/ws137-floor-328df2cdb/lib/fs’
+FLOOR_INSTALL_FAILED fs 2.1.0

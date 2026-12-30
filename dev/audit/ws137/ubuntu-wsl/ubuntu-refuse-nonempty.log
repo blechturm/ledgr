@@ -1,0 +1,4 @@
+Error in setup_library(lib, clean = TRUE) : 
+  --restore requires an empty library: <wslhome>/ws137-floor-328df2cdb-a2/lib-wrong
+Calls: quit -> restore_library -> setup_library
+Execution halted

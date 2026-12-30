@@ -185,3 +185,52 @@ for the archive built with `--no-build-vignettes`. The testthat run reported
 The raw runner CSV, check output and step logs are under `<step>/checks`.
 The [redacted transcript](windows-archive-checks-step4.log) records the
 library probe, versions, native check status, and README output.
+
+## Ubuntu under WSL with R 4.6.0 (release lead, 2026-12-30)
+
+Run by the release lead; Codex sessions cannot use WSL. Distribution Ubuntu
+24.04.4 LTS, R 4.6.0, in shared mode with four make jobs. Evidence, with home
+paths redacted, in `dev/audit/ws137/ubuntu-wsl/`; the two driver scripts are
+beside it. The full compile log of the restore stays local; its summary lists
+every package installed.
+
+- **Source.** A clean clone of `fix/ws137-measured-floor` at `328df2cdb`
+  with LF line endings, inside the WSL file system.
+- **Attempt 1 stopped, attempt 2 is the record.** Attempt 1 stopped at
+  `fs 2.1.0` because the system library `libuv1-dev` was absent
+  (`FLOOR_INSTALL_FAILED fs 2.1.0`); no floor was involved. I installed that
+  one system package with `apt-get` and started again with an empty library.
+  `attempt-1/driver_a.log` keeps the first attempt.
+- **Restore and verify.** `build_library.R --restore` into an empty library:
+  exit 0, 107 packages from source in 1,241 s. `verify.R`: `VERIFY_OK`,
+  107 manifest packages, 107 installed. The manifest's SHA-256 is identical
+  before and after the restore and at the end of the run
+  (`ad997660ced7fa8cc0a61ce0f4f13c4fbe19611a9539f021a355544204435b4c`). The
+  clone has no changes afterwards.
+- **Wrong version.** `cpp11 0.5.4` installed over `0.5.5` in a copy of the
+  library: `verify.R` exits 1, `VERIFY_FAIL differences=1`, the one row is
+  `cpp11 0.5.5 0.5.4 version`.
+- **Unavailable source.** A manifest copy with one planted source address
+  (one changed row), restored into a library created empty: exit 2,
+  `FLOOR_UNAVAILABLE cpp11 0.5.5 <planted address>`, zero library entries,
+  nothing substituted; `verify.R` on that library exits 1 with 107 missing.
+- **Refusals of the restore mode.** With `--snapshot`, with `--resolve-only`
+  and into a non-empty library: exit 1 each, nothing installed.
+- **Floor checks on the archive built once on Windows.** The same archive as
+  the Windows step (`ledgr_0.3.0.tar.gz`, SHA-256
+  `08c7691eb93463384c27f8038e056e5eec372eaf36beb4da9542042cf4f5aa2c`,
+  compared before use), locale `en_US.UTF-8`, against a copy of the verified
+  library: library paths are the floor library and R's base library only;
+  install exit 0; `R CMD check --no-manual --no-build-vignettes` exit 0,
+  `Status: 2 WARNINGs` in 2,061 s; README cold start exit 0;
+  `FLOOR_CHECKS_OK`. Both warnings are the ones the Windows check reports:
+  the archive was built without vignettes, so `inst/doc` is absent
+  ("Files in the 'vignettes' directory but no files in 'inst/doc'",
+  "Package vignettes without corresponding single PDF/HTML"). Whether an
+  archive built without vignettes is the right subject for this proof is a
+  question for the Type 1 close.
+
+Not done here: confirmation of the graph against the settled dependency
+metadata on the integrated tree after Cut 65, WS136 and the lint cut; the
+hosted Ubuntu G3 in certification; the Windows floor proof on the final
+candidate.
