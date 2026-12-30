@@ -42,11 +42,15 @@ jobs:
   # for main, a release tag, a pull request or the nightly schedule.
   plan:
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     outputs:
       run: ${{ steps.tier.outputs.run }}
       tier: ${{ steps.tier.outputs.tier }}
       matrix: ${{ steps.tier.outputs.matrix }}
     steps:
+      - name: Mark development run
+        if: startsWith(github.ref, 'refs/heads/cert/scratch-')
+        run: echo 'Development run - publication ineligible' >> "$GITHUB_STEP_SUMMARY"
       - uses: actions/checkout@v4
         with:
           fetch-depth: 0
@@ -130,6 +134,7 @@ jobs:
     name: G0 build
     if: inputs.tier == 'certify'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env: {JOB_RECORD: 'g0/*.sha*'}
     steps:
       - &checkout
@@ -183,6 +188,7 @@ jobs:
     needs: [plan, cert-build]
     if: "!cancelled() && needs.plan.outputs.run == 'true' && (inputs.tier != 'certify' || needs.cert-build.result == 'success')"
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     env: {JOB_RECORD: lint-artifacts}
     steps:
       - *checkout
@@ -427,6 +433,7 @@ jobs:
     needs: cert-build
     if: inputs.tier == 'certify'
     runs-on: ubuntu-latest
+    timeout-minutes: 60
     env: {JOB_RECORD: terminal.json}
     steps:
       - *checkout
@@ -454,7 +461,11 @@ jobs:
     needs: [plan, cert-build, lint-format, R-CMD-check, R-CMD-check-minimal, cert-site, cert-terminal]
     if: always() && inputs.tier == 'certify'
     runs-on: ubuntu-latest
+    timeout-minutes: 20
     steps:
+      - name: Mark development run
+        if: startsWith(github.ref, 'refs/heads/cert/scratch-')
+        run: echo 'Development run - publication ineligible' >> "$GITHUB_STEP_SUMMARY"
       - *checkout
       - *setup-r
       - uses: r-lib/actions/setup-r-dependencies@v2
@@ -469,7 +480,7 @@ jobs:
           mkdir -p bundle
           trap 'cat bundle/summary.md >> "$GITHUB_STEP_SUMMARY"' EXIT
           title='# Certification'
-          [[ "$GITHUB_REF" != refs/heads/cert/scratch-* ]] || title='DEVELOPMENT RUN, NOT RELEASE EVIDENCE'
+          [[ "$GITHUB_REF" != refs/heads/cert/scratch-* ]] || title='Development run - publication ineligible'
           printf '%s\n\n' "$title" > bundle/summary.md
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=all&per_page=100" > bundle/jobs.json
           # Keep native failure logs in the bundle and the full check directories in the job artifacts.

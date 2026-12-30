@@ -15,6 +15,7 @@ permissions: {contents: read, actions: read, pages: read}
 defaults: {run: {shell: bash}}
 jobs:
   publish:
+    if: startsWith(github.ref, 'refs/heads/cert/v')
     runs-on: ubuntu-latest
     environment: release-publication
     env:
@@ -71,10 +72,9 @@ jobs:
           test -z "$(find . ! -type d ! -type f -print -quit)"
           LC_ALL=C find . -type f -print0 | LC_ALL=C sort -z | xargs -0 sha256sum | sha256sum | cut -d' ' -f1 | grep -Fx "$SITE_SHA"
       - name: Verify evidence parent and effective rules
-        env: {GH_TOKEN: "${{ secrets.WS13_SETTINGS_READ_TOKEN }}"}
         run: |
-          test -n "$GH_TOKEN"
           gh api "$API/git/commits/$EVIDENCE" | jq -e '.sha == env.EVIDENCE and [.parents[].sha] == [env.CANDIDATE]' >/dev/null
+          trap 'echo "::error::Incomplete ruleset read with the automatic GitHub token. Publication stopped." >&2' ERR
           gh api --paginate --slurp "$API/rulesets?includes_parents=true" | jq -er '
             [.[][]] | if length > 0 and all(.[]; (.id | type) == "number") then .[].id else error("Incomplete ruleset list") end' > publication/rulesets
           while read -r id; do
@@ -83,15 +83,16 @@ jobs:
               {id,name,target,source_type,source,enforcement,bypass_actors,conditions,rules}'
           done < publication/rulesets > publication/rules.jsonl
           gh api --paginate --slurp "$API/rules/branches/main" | jq '[.[][]] | sort_by(.ruleset_id,.type)' > publication/main-rules.json
-          case "$(gh api "$API/branches/main" | jq -r '.protection.enabled')" in
+          protection=$(gh api "$API/branches/main" | jq -r '.protection.enabled')
+          case "$protection" in
             true) gh api "$API/branches/main/protection" | jq -e 'select(has("url")) | walk(if type == "object" then del(.url) else . end)' ;;
             false) echo null ;;
-            *) exit 1 ;;
+            *) false ;;
           esac > publication/main-protection.json
           jq -sS '{main_rules:.[0],main_protection:.[1],rulesets:(.[2:] | sort_by(.id))}' publication/{main-rules.json,main-protection.json,rules.jsonl} > publication/effective-rules.json
+          trap - ERR
           printf '%s  %s\n' "$RULESET_SHA" publication/effective-rules.json | sha256sum -c
       - name: Verify destination refs and Pages admission
-        env: {GH_TOKEN: "${{ secrets.WS13_SETTINGS_READ_TOKEN }}"}
         run: |
           main=$(gh api "$API/git/ref/heads/main" --jq .object.sha)
           git merge-base --is-ancestor "$main" "$CANDIDATE"

@@ -1,4 +1,5 @@
 name: Certification
+run-name: ${{ startsWith(github.ref, 'refs/heads/cert/scratch-') && format('Development run - publication ineligible ({0})', github.ref_name) || 'Certification' }}
 
 on:
   push:
