@@ -1883,3 +1883,253 @@ requirements remain unchanged.
 Please incorporate this into the existing coordination instructions and
 continuity handovers, acknowledge briefly and continue the authorized
 release work.
+
+---
+
+# The maintainer's eight-section message to WS3/WS9 (2026-12-30, before 15:10), confirmed to the release lead at about 19:00
+
+Sent by the maintainer to WS3/WS9 directly. WS3/WS9 relayed the text to the
+release lead at about 15:12; the maintainer confirmed the complete message to
+the release lead at about 19:00 ("Seventeenth message" below) and asked for
+it to be installed here. Text as relayed by WS3/WS9, which verifies this
+record against its own copy.
+
+---
+
+I have reviewed the latest campaign preparation status, parity results, remaining investigation estimates and verified-opening attribution.
+
+Please record the following decisions and proceed accordingly.
+
+1. Third correction rounds — authorized
+
+I authorize one bounded third correction round for each of the following:
+
+- Dispatcher and first/forced/warm opening.
+- Reads, walk-forward and reconstruction.
+- Grids.
+- Short books.
+- Verified opening.
+- Campaign budget paper.
+
+I accept the coordinator's proposed principle for determining which findings require correction.
+
+Correct findings that could arise through ordinary execution, including:
+
+- Incorrect measurements, meaningless timings and false passes.
+- Stale evidence, unintended receipt reuse and accidental cross-run contamination.
+- Interrupted or incomplete executions.
+- Incorrect workload identity, economic comparisons or attribution.
+- Failures that existing tools, scripts or authorized operating procedures can produce.
+- Violations of accepted methodology, qualification requirements or binding evidence rules.
+
+Deliberately hand-edited records and hypothetical misuse outside the authorized execution procedure may be documented as limitations where their detection is not explicitly required and their omission does not compromise substantive qualification.
+
+This distinction does not relax any accepted corruption-detection, provenance, refusal or evidence-integrity requirement.
+
+Retain independent confirmation of the corrections. Focus confirmations on the outstanding findings, their detecting witnesses and any affected behaviour. Avoid reopening previously settled questions without new evidence.
+
+A fourth correction round, a material design change or any proposed relaxation of an accepted obligation returns to me.
+
+2. Verified opening — retain the historical methodology
+
+Retain the traced clock used by Cut 57 for methodological continuity.
+
+I accept the attribution of the principal large-cell slowdown to Cut 57's rule-6 hash projection. The original measurements and disposition already establish that this architectural change carried a cost.
+
+For the definitive comparison:
+
+- The large 800,000-fact cell remains report-only, as originally specified.
+- Preserve the existing tiny-cell limits, calibration requirements and private-cell obligations.
+- Preserve the existing conditions for referring a one-thread loss or other applicable miss to me.
+- Report the measured results and actual verdicts without reinterpretation.
+- Distinguish the previously accepted cost from evidence of any additional regression where the evidence permits that distinction.
+
+This is not a blanket acceptance of future regressions. Any new material regression or binding miss returns for disposition.
+
+No additional product optimization or instrumentation is authorized by this decision.
+
+3. Memory observer — synthetic qualification authorized
+
+I authorize one 15-minute exclusive machine slot for the memory observer's synthetic controls.
+
+The coordinator should schedule it around M1's measurement, the baseline calibration and my use of the host, under the existing exclusive-period safeguards.
+
+Retain the prescribed host checks, power-plan handling, observer controls and evidence requirements.
+
+If the controls fail, report the finding before committing H1 to a campaign night. Its placement on night 1 or the reserve night remains part of tomorrow's consolidated budget decision.
+
+4. Cut 56 — two additional provenance differences accepted
+
+I extend my previous labels-only disposition to the two independently attributed provenance differences:
+
+- The snapshot hash change arising from Cut 57's transition from snapshot rule 5 to rule 6.
+- The feature-engine fingerprint change arising from the implementation fingerprint of the bound feature helpers.
+
+Accept the exact verified, build-specific values as pinned expectations. Do not ignore these fields generally or permit arbitrary provenance differences.
+
+Retain:
+
+- The historical baseline and original evidence.
+- The previously approved candidate-label disposition.
+- Exact economic, seed, ordering and deterministic schema comparisons.
+- The unchanged walk-forward digest expectation.
+- The common useful-work comparison across both arms.
+- Both existing 1.000 performance bounds.
+- Refusal of any further unexplained deterministic difference.
+
+The installed-file provenance question remains subject to its ongoing technical qualification.
+
+5. Parity — commission the next two groups
+
+I accept the results of the five targeted investigations within the independently confirmed evidence boundaries, including the stated limitations on historical training fills and conditional score reconstruction.
+
+I authorize the following additional investigations.
+
+A. The 499 residual whole-column attributions
+
+Proceed with the proposed investigation of the remaining observed differences, reusing existing replay evidence, keyed comparisons, reader checks and attributed results.
+
+Prioritize substantive economic differences, decision boundaries, ordering, retained evidence and researcher-visible behaviour.
+
+Distinguish confirmed attribution, unresolved observed differences and unavailable evidence explicitly.
+
+B. The two original union sweeps
+
+Proceed with the original "witness_prefix_reads_sweep" and "witness_sweep" investigations, including the minimum necessary standalone admission work.
+
+Use the original recipes and inputs wherever admissible. Preserve the existing digest and comparison requirements.
+
+If an original strategy is refused, document the refusal and its owner. A refusal establishes admission behaviour only. The existing precompute substitution does not establish original-sweep execution parity.
+
+Remaining groups
+
+Do not yet commission the full investigations of:
+
+- Internal assertions and unported recipes.
+- Missing endpoints, deltas and worker evidence.
+
+These remain open for subsequent risk-based disposition. Retain the existing pricing and coverage limitations.
+
+The applicable release-candidate comparison remains mandatory. No parity relaxation or general acceptance of historical coverage gaps is granted.
+
+6. Record reuse — resolve applicability before measurement
+
+The campaign will potentially measure a different commit from the eventual certified candidate. We should establish evidence applicability before consuming exclusive machine time wherever cross-commit reuse is intended.
+
+Please complete the corrected record-reuse assessment under D5, including the separately authorized Cut 43 baseline calibration.
+
+For each applicable record, establish:
+
+- Named ownership.
+- The declared invalidation set.
+- Source commit, environment and reproduction command.
+- Relevant product, dependency, harness, protocol and input identities.
+- The applicable corruption-detecting checker.
+- The required disposition at workstream close.
+- The consequence and estimated repeat cost if reuse cannot be established.
+
+Use existing manifests, hashes, checkers and registration mechanisms wherever sufficient.
+
+Do not assume that documentation-only or workflow-only changes automatically preserve evidence. Equally, avoid unnecessary recomputation where the accepted requirements permit demonstrated reuse.
+
+Bring any remaining ambiguity to me before relying on the affected record across commits. I am not commissioning generalized evidence-management infrastructure.
+
+7. Tomorrow's consolidated campaign decision
+
+Continue preparing the corrected budget and amendment paper as planned.
+
+Retain the pending decisions concerning H1 placement, the noise margin, the Schur fold clock, dispatch attribution, reconstruction workspace and the final campaign budget.
+
+The earlier direction concerning deferral of detailed optimization investigations to Horizon stands. Any amendment of an accepted obligation still requires my explicit approval.
+
+Neither campaign night is authorized by this message.
+
+8. Proportionality and execution
+
+I want both of you to exercise particular judgement about the complexity of the remaining campaign machinery.
+
+Ledgr is the product. The qualification machinery exists to establish confidence in the product.
+
+We need reliable, reproducible measurements that satisfy the accepted obligations. We do not need a general-purpose benchmarking framework, evidence-management platform or defensive infrastructure for every conceivable misuse.
+
+Prefer reuse, narrowly scoped corrections, existing tooling and documented operating procedures wherever these provide the required assurance.
+
+Continue parallel preparation where dependencies and machine restrictions permit. Preserve the revised Claude consumption targets.
+
+All existing governance arrangements, agent responsibilities, independent review requirements, substantive qualification obligations, performance gates, privacy restrictions and the product scope freeze remain unchanged.
+
+Please record these decisions and proceed. Bring me the consolidated campaign paper and the bounded freeze-versus-tooling assessment when ready, with their actual implications for the earliest credible publication date.
+
+---
+
+# Seventeenth message to the release lead: confirmation, WS136, Cut 73, correction rounds, calibration provenance, evening availability (2026-12-30, about 19:00)
+
+Verbatim.
+
+---
+
+I confirm the complete eight-section message previously communicated to WS3/WS9 concerning campaign corrections, verified opening, memory observer controls, Cut 56 provenance, parity commissioning, record reuse, the consolidated campaign amendment and proportionality.
+
+Please obtain the verbatim text already received by WS3/WS9 and install it in the authoritative maintainer record.
+
+The following additional decisions apply.
+
+### 1. WS136
+
+I separately authorize one bounded third correction round addressing the outstanding assertion weaknesses identified in the independent confirmation.
+
+Keep this test-only, preserve the existing fixtures and substantive evidence assertions, and obtain focused independent confirmation.
+
+No further product change or fourth correction round is authorized by this decision.
+
+### 2. Cut 73 dependency-floor qualification
+
+Retain the existing Windows and Ubuntu runs as development evidence, including their two archive-related warnings.
+
+For the already owed settled-tree qualification, require a representative archive built with vignettes, with the same archive qualified on both platforms under the accepted floor protocol.
+
+Apply the remaining required review corrections. Preserve the final-candidate floor qualification and existing certification requirements.
+
+Avoid an additional intermediate archive repetition solely to replace the current development evidence.
+
+### 3. Campaign correction rounds
+
+I authorize:
+
+- One bounded fourth correction round for reads, addressing the warning/refusal issue.
+- One bounded third correction round for the Cut 56 port, addressing archive membership against the expected commit tree.
+- One bounded fourth correction round for verified opening, implementing the proposed file-based receipt approach.
+
+Retain the existing content checks, attempt binding, refusal of stale or unrelated receipts and independent confirmation.
+
+File metadata may support unchanged-file checks but does not independently establish content identity.
+
+The proportionality principle in my eight-section message continues to apply. Further rounds require my disposition.
+
+### 4. Calibration provenance
+
+I explicitly accept the disclosed limitation that the frozen harness does not record a digest of the compiled native binary actually loaded, specifically for the fixed-baseline A/A calibration on `1c07054f8`.
+
+Retain all other applicable provenance, environment, source identity, dependency, input, protocol and D5 requirements.
+
+Record the limitation explicitly. This acceptance does not establish binary identity or grant general evidence reuse across other builds.
+
+Complete the outstanding declaration corrections and independent confirmation before measurement.
+
+### 5. Evening machine availability
+
+My audio work is complete. The host remains available for the following operations, subject to your numbered coordination updates and the existing exclusive-period safeguards:
+
+1. M1's current measurement slot and hand-back.
+2. The memory observer's 15-minute synthetic controls, after its driver passes independent review.
+3. The previously authorized 70-minute baseline calibration, once its declarations and prerequisites are satisfactory.
+
+You may schedule these sequentially this evening or overnight when ready. Do not waive prerequisites to fit the available time.
+
+Retain the existing host checks, power-plan restoration, affinity safeguards, attempt limits and stop conditions. No automatic retry is authorized.
+
+Please flag promptly if M1 requires manual reactivation.
+
+All existing governance arrangements, agent responsibilities, scope restrictions and substantive qualification requirements remain unchanged.
+
+Please record and proceed.
