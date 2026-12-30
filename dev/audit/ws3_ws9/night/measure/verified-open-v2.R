@@ -21,7 +21,7 @@ if (a[1] == "worker") {
   phase <- ""; sql <- list(); clocks <- list(); roots <- character(); closed <- 0
   now <- function() if (order == "trace") 0 else as.numeric(Sys.time())
   close_snapshot <- function(s) {
-    force(s); t <- now(); ledgr_snapshot_close(s); closed <<- closed + (now() - t)
+    force(s); t <- now(); ledgr_snapshot_close(s); closed <<- closed + measure_elapsed(t, now(), order != "trace")
   }
   open_snapshot <- function() {
     s <- ledgr_snapshot_open(path, fixture, verify = TRUE)
@@ -46,15 +46,15 @@ if (a[1] == "worker") {
       book$holdings <- aggregate(position_delta ~ instrument_id, book$ledger, sum)
     }
     if (phase == "forced") for (i in seq_len(20L)) close_snapshot(open_snapshot())
-    seconds <- now() - t
-    if (phase == "warm") { t <- now(); close(bt); closed <- closed + (now() - t); close_snapshot(s) }
+    seconds <- measure_elapsed(t, now(), order != "trace")
+    if (phase == "warm") { t <- now(); close(bt); closed <- closed + measure_elapsed(t, now(), order != "trace"); close_snapshot(s) }
     clocks[[phase]] <- data.frame(fixture, process = Sys.getpid(), order, repetition, clock = phase,
       seconds, per_reopen = if (phase == "forced") seconds / 20 else NA_real_,
-      close_seconds = closed - before_close, build_commit = commit, duckdb_version = duckdb)
+      close_seconds = if (phase == "first") NA_real_ else closed - before_close, build_commit = commit, duckdb_version = duckdb)
   }
   if (order == "trace") untrace("dbGetQuery", where = asNamespace("DBI"))
   saveRDS(list(fixture = fixture, order = order, repetition = repetition, roots = roots, book = book,
-    rows = if (order != "trace") do.call(rbind, clocks) else NULL, sql = sql, worker_wall = now() - started), result)
+    rows = if (order != "trace") do.call(rbind, clocks) else NULL, sql = sql, worker_wall = measure_elapsed(started, now(), order != "trace")), result)
   quit()
 }
 if (a[1] == "parent") {
@@ -96,7 +96,7 @@ for (fixture in unique(jobs$fixture)) {
 }
 rows <- do.call(rbind, lapply(observations, "[[", "rows"))
 stopifnot(nrow(rows) == 54L, all(rows$build_commit == commit), all(rows$duckdb_version == duckdb),
-  all(is.finite(rows$close_seconds)), all(rows$close_seconds >= 0), length(unique(rows$process)) == 18L)
+  with(rows, all(ifelse(clock == "first", is.na(close_seconds), is.finite(close_seconds) & close_seconds > 0))), length(unique(rows$process)) == 18L)
 summary <- measure_summary(rows, c("fixture", "order", "clock"))
 if (a[1] == "parent") {
   write.csv(rows, file.path(out, "clocks.csv"), row.names = FALSE)

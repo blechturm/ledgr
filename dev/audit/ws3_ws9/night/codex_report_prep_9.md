@@ -75,3 +75,6 @@ Worked on top of `98f0ecb4b`. All four cases reproduced before edits; evidence:
 - Completeness: reproduced `only.rds/` accepted; fixed regular-file validation;
   the same directory now refuses. No existing checks were removed.
 One whole post-fix rehearsal completed; check and both original refusals passed.
+Clock rollback follow-up on `abe31b46f`: reproduced -0.005 s; rollback and equal-end probes now refuse `measure_invalid_observation`, reason `clock_end_not_later` (`E:/ledgr-tmp/night-prep/v2/rollback/{before,after}.log`).
+Every measured interval requires end > start; unmeasured first-close and trace durations are NA; common/V2 remain within bounds at 94/110 lines.
+Valid dispatcher/V2 worker passed (`rollback/valid-single.log`); all 20 full-run clock checks passed, but the unchanged PID-uniqueness check refused reused PID 75292, leaving the full check blocked.
