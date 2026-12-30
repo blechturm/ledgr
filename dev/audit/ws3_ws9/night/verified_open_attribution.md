@@ -3,18 +3,27 @@
 Reviewer's note (WS3/WS9, 2026-12-30). I accept the attribution: one commit
 on the path changes the hash queries, and the profile puts the growth
 there. Context the text below does not give: the base `be7c1d87` is the
-commit before Cut 57's switch to snapshot rule 6, so this step compares
-the old rule with the new one by design. Cut 57's own record
+comparator from before Cut 57's switch to snapshot rule 6 (the grandparent
+of `e8287b3bd`), so this step compares the old rule with the new one by
+design. Cut 57 already recorded the slowdown of this cell: 0.627 against
+1.141 s, 508 ms paired, with a same-build difference of 17.8 ms, and
+LDG-3425 closed by exception (`dev/bench/cut57/README.md` lines 485 to 513,
+`ws113_optimization.md` lines 163 to 167; found by the independent check,
+`vo_attribution_check_codex.md`). The corrected Cut 57 build never had a
+full installed comparison. Cut 57's own record
 (`dev/bench/cut57/README.md`, "Verification") gives the 800,000-fact cell
 no limit ("large facts ... report separately"); its limits are on the two
 tiny cells (5 ms noise, 10 ms loss) and on the default private cell, which
 must save more time than the same-build noise, with a one-thread loss
 reported for disposition. Cut 57's first installed comparison missed those
 and the maintainer accepted the cut's disposition
-(`ws113_optimization.md`, "Cut disposition"). So the growth seen here is
-no new regression and by itself no gate miss; whether the night's
-comparison misses is decided by the tiny and private cells. I have not
-re-read Cut 57's own numbers for this cell.
+(`ws113_optimization.md`, "Cut disposition"). So the growth seen here was already on record and the night's large cell
+is report-only; a one-thread loss on the private cell still triggers a
+disposition, and the tiny cells keep their limits. These observations
+cannot establish that later changes added no further regression. The
+times below are DBI wall times on a shared host: the other phases showed
+little change relative to the block-query increase; no exclusive DuckDB
+time and no scaling curve is claimed.
 
 The added cost is in DuckDB's lifetime block-hash queries, introduced by Cut 57's native rule-6 switch, `e8287b3bd` (WS111, LDG-3420/3421), chiefly LDG-3421's wider hash projection. Connection opening, range planning and R bookkeeping do not explain the growth.
 All numbers below are single-machine, untimed observations on a shared host, not timing claims or gate evidence. Seconds are medians of five independent fresh processes per build and mode; nested phase rows must not be added together.
