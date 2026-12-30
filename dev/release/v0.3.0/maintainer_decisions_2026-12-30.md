@@ -1530,3 +1530,59 @@ figures periodically.
 The objective is sustained development without capacity-related
 interruptions, while retaining the January 4–5 freeze objective wherever
 supported by the actual remaining work.
+
+---
+
+# Fourteenth message: WS136, the superseded presentation expectations (2026-12-30, about 13:36)
+
+Answer to "Do you approve replacing the 39 superseded layout expectations in
+those four test files as the close reviewer lists them, keeping every
+evidence assertion?" Verbatim.
+
+---
+
+I approve the replacement of the 39 superseded presentation expectations
+and resolution of the associated follow-on error in the four existing test
+files, as classified in the independent WS136 close review at `6ae696a2e`.
+
+This authorization is confined to adapting existing presentation assertions
+to the accepted Cut 72 layout.
+
+Preserve all substantive evidence assertions, including:
+
+* Exact completion status, stop codes and refusal counts.
+* Valuation instants, requested and achieved endpoints, pulse and holding
+  disclosures.
+* Explicit distinctions between unavailable, missing, zero, unknown and
+  inapplicable evidence.
+* Typed missing values and all corruption refusals.
+* Exact fixed-basket and membership disclosures.
+* Executable completion and explanation routes, including wrapped commands.
+* Correct first affected instrument, decision timestamp, execution outcome
+  and reason.
+* Live and reopened result parity.
+* The independent closed-trades assertion.
+
+Where the accepted presentation spans multiple physical lines, compare the
+reconstructed logical entry or command. Preserve ordering, adjacency,
+uniqueness and width requirements wherever contracted.
+
+Do not weaken assertions to generic substring checks, suppress failures or
+remove semantic coverage.
+
+I agree with the bounded correction to the focused completion
+affected-instrument list under the existing correction round. Preserve the
+complete identifiers without truncation, verify lossless reconstruction and
+terminal-width compliance, and include the proposed detecting witness.
+
+The associated NEWS and help wording corrections may proceed as proposed.
+
+Complete the affected topic checks and independent confirmation of the
+corrections. Retain the integrated qualification with Cut 65, the
+applicable replay and read-path evidence, scratch rendering and my visual
+acceptance before formal closure.
+
+This disposition does not itself close WS136 or Cut 72.
+
+All existing governance, scope and qualification requirements remain
+unchanged.
