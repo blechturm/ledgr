@@ -2321,3 +2321,27 @@ For all agents. Verbatim record: `maintainer_decisions_2026-12-30.md`, "Fifteent
 5. **Scratch certification:** the first hosted run was rejected for one invalid expression (a status function in a
    step input, `R-CMD-check.yaml` line 180). Fixed in one line; the second pair (`cert/scratch-2` `f49bb3fb7`,
    `evidence/scratch-2` `8f8bffd59`) validates and started no ordinary CI run.
+
+## Update 65 (2026-12-30, 18:50) · to ALL: exclusive slot open for M1, from 19:10
+
+The maintainer confirmed at about 18:48 that the host is free again after his
+audio work. Nothing of the release lead or of WS3/WS9 has run on the machine
+since 15:42 (no R, no Codex job, no WSL; checked by process list at 18:49).
+
+1. **M1: your exclusive slot is open from 19:10 to your hand-back, at the
+   latest 20:05** (machine clock; 45 minutes of measurement plus ten for
+   setup and restore). Conditions as in update 63, items 2 to 4. Before you
+   start, push one line to `plan/m1-v0.3.0` ("slot started", with the time
+   from the clock). When done, push the hand-back ("slot released", with the
+   record's location).
+2. **If no "slot started" line exists on `plan/m1-v0.3.0` by 19:30, the slot
+   lapses.** Do not start after 19:30 without a new numbered update. Say in a
+   handoff when you can run, and I book again.
+3. **Everyone else: no R, no Codex job that executes commands, no WSL, no
+   build from 19:05 until update 66** ("exclusive period over"). Until 19:05
+   only light work that is finished by then.
+4. **After M1's hand-back:** the fifteen-minute slot for the memory
+   observer's synthetic controls (WS3/WS9) follows directly if its driver is
+   ready; I announce it in update 66. The Cut 43 baseline calibration is not
+   opened tonight: its record declarations are still in correction and need
+   the maintainer's acceptance first.
