@@ -30,61 +30,62 @@ short_build <- function() {
       "5bec69a3e7e5846789bbb221d46d12dae865450d")) stop("short books: unqualified build")
   build
 }
-short_check <- function(x, mode = x$mode) {
+short_check <- function(x, mode = x[["mode", exact = TRUE]]) {
   plain_numeric <- function(value, n) typeof(value) %in% c("integer", "double") &&
     is.null(attributes(value)) && length(value) == n
-  stopifnot(length(mode) == 1L, mode %in% c("clock", "reset", "counts", "profile"), identical(x$mode, mode),
-    identical(x$timed, mode %in% c("clock", "reset")), mode != "reset" || x$reset, mode != "clock" || !x$reset)
-  stopifnot(x$n >= 2L, length(x$books) == x$n, identical(x$clocks$book, seq_len(x$n)),
-    x$build %in% c("7539be452ad15f5ee39e408d14c25f83aa58389b", "5bec69a3e7e5846789bbb221d46d12dae865450d"),
-    identical(x$clocks$segment, 1L + as.integer(x$reset & seq_len(x$n) >= 51L)),
-    identical(x$axis, sort(unique(as.double(x$bars$ts_utc)))),
-    identical(x$input_digest, ws3_input_digest(x$bars)), x$default_threads == 24L,
-    x$duckdb == "2.0.0", x$TTR == "0.24.4", !x$debug_requested,
-    identical(x$numeric_threads, stats::setNames(rep("1", 5L), ws3_thread_vars)),
-    identical(x$rng, c("Mersenne-Twister", "Inversion", "Rejection")))
-  if (x$flat) {
-    work <- vapply(x$books, function(b) {
-      stopifnot(nrow(b$fills) == 0L, identical(as.double(b$equity$ts_utc), x$axis),
-        all(is.finite(b$equity$equity)), all(b$equity$equity == 1e7), b$final_equity == 1e7)
-      paste("flat 0", ws3_equity_digest(b, x$axis))
+  stopifnot(length(mode) == 1L, mode %in% c("clock", "reset", "counts", "profile"), identical(x[["mode", exact = TRUE]], mode),
+    identical(x[["timed", exact = TRUE]], mode %in% c("clock", "reset")), mode != "reset" || x[["reset", exact = TRUE]], mode != "clock" || !x[["reset", exact = TRUE]])
+  stopifnot(x[["n", exact = TRUE]] >= 2L, length(x[["books", exact = TRUE]]) == x[["n", exact = TRUE]], identical(x[["clocks", exact = TRUE]][["book", exact = TRUE]], seq_len(x[["n", exact = TRUE]])),
+    x[["build", exact = TRUE]] %in% c("7539be452ad15f5ee39e408d14c25f83aa58389b", "5bec69a3e7e5846789bbb221d46d12dae865450d"),
+    identical(x[["clocks", exact = TRUE]][["segment", exact = TRUE]], 1L + as.integer(x[["reset", exact = TRUE]] & seq_len(x[["n", exact = TRUE]]) >= 51L)),
+    identical(x[["axis", exact = TRUE]], sort(unique(as.double(x[["bars", exact = TRUE]][["ts_utc", exact = TRUE]])))),
+    identical(x[["input_digest", exact = TRUE]], ws3_input_digest(x[["bars", exact = TRUE]])), x[["default_threads", exact = TRUE]] == 24L,
+    x[["duckdb", exact = TRUE]] == "2.0.0", x[["TTR", exact = TRUE]] == "0.24.4", !x[["debug_requested", exact = TRUE]],
+    identical(x[["numeric_threads", exact = TRUE]], stats::setNames(rep("1", 5L), ws3_thread_vars)),
+    identical(x[["rng", exact = TRUE]], c("Mersenne-Twister", "Inversion", "Rejection")))
+  if (x[["flat", exact = TRUE]]) {
+    work <- vapply(x[["books", exact = TRUE]], function(b) {
+      stopifnot(nrow(b[["fills", exact = TRUE]]) == 0L, identical(as.double(b[["equity", exact = TRUE]][["ts_utc", exact = TRUE]]), x[["axis", exact = TRUE]]),
+        all(is.finite(b[["equity", exact = TRUE]][["equity", exact = TRUE]])), all(b[["equity", exact = TRUE]][["equity", exact = TRUE]] == 1e7), b[["final_equity", exact = TRUE]] == 1e7)
+      paste("flat 0", ws3_equity_digest(b, x[["axis", exact = TRUE]]))
     }, "")
-  } else work <- vapply(x$books, ws3_work, "", axis = x$axis)
+  } else work <- vapply(x[["books", exact = TRUE]], ws3_work, "", axis = x[["axis", exact = TRUE]])
   if (length(unique(work)) != 1L) stop("short books: economic work differs between books")
-  stopifnot(length(x$persisted) == x$n)
-  for (i in seq_len(x$n)) {
-    p <- x$persisted[[i]]; start <- if (x$reset && i >= 51L) 51L else 1L
-    stopifnot(identical(p$before, sprintf("book_%03d", if (i == start) integer() else seq.int(start, i - 1L))),
-      identical(p$after, sprintf("book_%03d", seq.int(start, i))),
-      identical(names(p$rows), c("runs", "equity_curve", "ledger_events")),
-      p$rows[["runs"]] == 1, p$rows[["equity_curve"]] == nrow(x$books[[i]]$equity),
-      p$rows[["ledger_events"]] == nrow(x$books[[i]]$fills),
-      all(is.finite(p$rows)), all(p$rows >= 0))
+  stopifnot(length(x[["persisted", exact = TRUE]]) == x[["n", exact = TRUE]])
+  for (i in seq_len(x[["n", exact = TRUE]])) {
+    p <- x[["persisted", exact = TRUE]][[i]]; start <- if (x[["reset", exact = TRUE]] && i >= 51L) 51L else 1L
+    stopifnot(identical(p[["before", exact = TRUE]], sprintf("book_%03d", if (i == start) integer() else seq.int(start, i - 1L))),
+      identical(p[["after", exact = TRUE]], sprintf("book_%03d", seq.int(start, i))),
+      identical(names(p[["rows", exact = TRUE]]), c("runs", "equity_curve", "ledger_events")),
+      p[["rows", exact = TRUE]][["runs"]] == 1, p[["rows", exact = TRUE]][["equity_curve"]] == nrow(x[["books", exact = TRUE]][[i]][["equity", exact = TRUE]]),
+      p[["rows", exact = TRUE]][["ledger_events"]] == nrow(x[["books", exact = TRUE]][[i]][["fills", exact = TRUE]]),
+      all(is.finite(p[["rows", exact = TRUE]])), all(p[["rows", exact = TRUE]] >= 0))
   }
-  stopifnot(length(x$stores) == if (x$reset) 2L else 1L,
-    !anyDuplicated(vapply(x$stores, `[[`, "", "path")))
-  for (s in x$stores) stopifnot(identical(s$before_create, FALSE), sum(names(s) == "runs") == 1L,
+  stopifnot(length(x[["stores", exact = TRUE]]) == if (x[["reset", exact = TRUE]]) 2L else 1L,
+    !anyDuplicated(vapply(x[["stores", exact = TRUE]], `[[`, "", "path")))
+  for (s in x[["stores", exact = TRUE]]) stopifnot(identical(s[["before_create", exact = TRUE]], FALSE), sum(names(s) == "runs") == 1L,
     identical(s[["runs", exact = TRUE]], character()),
-    identical(s$path, s$actual), file_test("-f", s$path))
-  rows <- vapply(x$persisted, function(p) paste(p$rows, collapse = "/"), "")
+    identical(s[["path", exact = TRUE]], s[["actual", exact = TRUE]]), file_test("-f", s[["path", exact = TRUE]]))
+  rows <- vapply(x[["persisted", exact = TRUE]], function(p) paste(p[["rows", exact = TRUE]], collapse = "/"), "")
   if (length(unique(rows)) != 1L) stop("short books: persisted rows differ")
   work <- paste(work, "persisted", rows)
-  expected <- paste("books", x$n, work[[1L]], x$input_digest)
-  if (!identical(work, x$clocks$work) || !identical(x$work, expected)) stop("short books: work label differs")
-  stopifnot(sum(names(x$clocks) == "seconds") == 1L, plain_numeric(x$clocks[["seconds", exact = TRUE]], x$n),
-    identical(names(x$seconds), "series"), plain_numeric(unname(x$seconds), 1L), plain_numeric(x$reset_seconds, 1L))
-  if (x$timed && (any(!is.finite(x$clocks$seconds) | x$clocks$seconds < 0) ||
-      !identical(x$seconds[["series"]], sum(x$clocks$seconds)) ||
-      !is.finite(x$reset_seconds) || x$reset_seconds < 0)) stop("short books: invalid clock")
-  if (!x$timed) stopifnot(all(is.na(x$clocks$seconds)), all(is.na(x$seconds)), is.na(x$reset_seconds))
-  if (!is.null(x$audit)) {
-    stopifnot(identical(vapply(x$audit$storage, `[[`, 0L, "book"), c(0L, c(10L, 50L, 100L)[c(10L, 50L, 100L) <= x$n])),
-      nrow(x$audit$commits) > 0L, all(x$audit$counts$x > 0L),
-      all(c("dbConnect", "dbDisconnect", "dbGetQuery", "dbAppendTable") %in% x$audit$counts$fn))
-    for (s in x$audit$storage) stopifnot(is.finite(s$bytes), s$bytes > 0, is.finite(s$wal_bytes), s$wal_bytes >= 0,
-      !anyDuplicated(s$rows$table), all(c("main.runs", "main.snapshot_bars", "main.ledger_events", "main.equity_curve") %in% s$rows$table),
-      all(is.finite(s$rows$rows)), all(s$rows$rows >= 0), nrow(s$blocks) == 1L,
-      s$blocks$total_blocks == s$blocks$used_blocks + s$blocks$free_blocks)
+  expected <- paste("books", x[["n", exact = TRUE]], work[[1L]], x[["input_digest", exact = TRUE]])
+  if (!identical(work, x[["clocks", exact = TRUE]][["work", exact = TRUE]]) || !identical(x[["work", exact = TRUE]], expected)) stop("short books: work label differs")
+  stopifnot(sum(names(x[["clocks", exact = TRUE]]) == "seconds") == 1L, plain_numeric(x[["clocks", exact = TRUE]][["seconds", exact = TRUE]], x[["n", exact = TRUE]]),
+    sum(names(x) == "seconds") == 1L,
+    identical(names(x[["seconds", exact = TRUE]]), "series"), plain_numeric(unname(x[["seconds", exact = TRUE]]), 1L), plain_numeric(x[["reset_seconds", exact = TRUE]], 1L))
+  if (x[["timed", exact = TRUE]] && (any(!is.finite(x[["clocks", exact = TRUE]][["seconds", exact = TRUE]]) | x[["clocks", exact = TRUE]][["seconds", exact = TRUE]] <= 0) ||
+      !identical(x[["seconds", exact = TRUE]][["series"]], sum(x[["clocks", exact = TRUE]][["seconds", exact = TRUE]])) ||
+      !is.finite(x[["reset_seconds", exact = TRUE]]) || if (x[["reset", exact = TRUE]]) x[["reset_seconds", exact = TRUE]] <= 0 else x[["reset_seconds", exact = TRUE]] < 0)) stop("short books: invalid clock")
+  if (!x[["timed", exact = TRUE]]) stopifnot(all(is.na(x[["clocks", exact = TRUE]][["seconds", exact = TRUE]])), all(is.na(x[["seconds", exact = TRUE]])), is.na(x[["reset_seconds", exact = TRUE]]))
+  if (!is.null(x[["audit", exact = TRUE]])) {
+    stopifnot(identical(vapply(x[["audit", exact = TRUE]][["storage", exact = TRUE]], `[[`, 0L, "book"), c(0L, c(10L, 50L, 100L)[c(10L, 50L, 100L) <= x[["n", exact = TRUE]]])),
+      nrow(x[["audit", exact = TRUE]][["commits", exact = TRUE]]) > 0L, all(x[["audit", exact = TRUE]][["counts", exact = TRUE]][["x", exact = TRUE]] > 0L),
+      all(c("dbConnect", "dbDisconnect", "dbGetQuery", "dbAppendTable") %in% x[["audit", exact = TRUE]][["counts", exact = TRUE]][["fn", exact = TRUE]]))
+    for (s in x[["audit", exact = TRUE]][["storage", exact = TRUE]]) stopifnot(is.finite(s[["bytes", exact = TRUE]]), s[["bytes", exact = TRUE]] > 0, is.finite(s[["wal_bytes", exact = TRUE]]), s[["wal_bytes", exact = TRUE]] >= 0,
+      !anyDuplicated(s[["rows", exact = TRUE]][["table", exact = TRUE]]), all(c("main.runs", "main.snapshot_bars", "main.ledger_events", "main.equity_curve") %in% s[["rows", exact = TRUE]][["table", exact = TRUE]]),
+      all(is.finite(s[["rows", exact = TRUE]][["rows", exact = TRUE]])), all(s[["rows", exact = TRUE]][["rows", exact = TRUE]] >= 0), nrow(s[["blocks", exact = TRUE]]) == 1L,
+      s[["blocks", exact = TRUE]][["total_blocks", exact = TRUE]] == s[["blocks", exact = TRUE]][["used_blocks", exact = TRUE]] + s[["blocks", exact = TRUE]][["free_blocks", exact = TRUE]])
   }
   invisible(x)
 }
@@ -181,22 +182,22 @@ short_books <- function(args, work_dir) {
 # Lowest DBI SQL layer, with explicit transaction state per connection. Keep
 # autocommit writes too; their raw SQL/owner is the boundary's address.
 short_boundaries <- function(calls) {
-  sql <- calls[calls$fn == "dbSendQuery" & calls$edge == "exit" & calls$phase != "storage" & nzchar(calls$owner) &
-    !grepl(":memory:", calls$connection, fixed = TRUE), ]
+  sql <- calls[calls[["fn", exact = TRUE]] == "dbSendQuery" & calls[["edge", exact = TRUE]] == "exit" & calls[["phase", exact = TRUE]] != "storage" & nzchar(calls[["owner", exact = TRUE]]) &
+    !grepl(":memory:", calls[["connection", exact = TRUE]], fixed = TRUE), ]
   active <- new.env(parent = emptyenv()); kind <- rep(NA_character_, nrow(sql))
   for (i in seq_len(nrow(sql))) {
-    key <- sql$connection[[i]]; text <- toupper(trimws(sql$statement[[i]]))
+    key <- sql[["connection", exact = TRUE]][[i]]; text <- toupper(trimws(sql[["statement", exact = TRUE]][[i]]))
     if (!nzchar(key)) stop("Cannot identify SQL connection for commit inventory")
     if (grepl("^BEGIN", text)) assign(key, TRUE, active)
     if (grepl("^COMMIT", text)) {
       kind[[i]] <- "explicit transaction commit"; assign(key, FALSE, active)
     } else if (grepl("^(INSERT|UPDATE|DELETE|CREATE|ALTER|DROP|TRUNCATE|COPY)\\b", text) &&
-        !isTRUE(get0(key, active, inherits = FALSE)) && !grepl("ledgr_current_schema_catalogue", sql$owner[[i]]))
+        !isTRUE(get0(key, active, inherits = FALSE)) && !grepl("ledgr_current_schema_catalogue", sql[["owner", exact = TRUE]][[i]]))
       kind[[i]] <- "autocommit SQL write"
     if (grepl("^ROLLBACK", text)) assign(key, FALSE, active)
   }
   result <- sql[!is.na(kind), ]; result$boundary <- kind[!is.na(kind)]
-  result$scope <- ifelse(grepl("CREATE TEMP|temp[.]|temp_fills_", result$statement, ignore.case = TRUE), "temporary", "durable")
+  result$scope <- ifelse(grepl("CREATE TEMP|temp[.]|temp_fills_", result[["statement", exact = TRUE]], ignore.case = TRUE), "temporary", "durable")
   result
 }
 
@@ -204,24 +205,24 @@ short_boundaries <- function(calls) {
 short_audit_check <- function(x, calls) {
   short_check(x)
   expected <- short_boundaries(calls)
-  stopifnot(identical(x$audit$commits[names(expected)], expected), identical(x$audit$counts, short_counts(calls)))
+  stopifnot(identical(x[["audit", exact = TRUE]][["commits", exact = TRUE]][names(expected)], expected), identical(x[["audit", exact = TRUE]][["counts", exact = TRUE]], short_counts(calls)))
   invisible(x)
 }
 short_counts <- function(calls) {
-  entries <- calls[calls$edge == "entry" & calls$phase != "storage" & nzchar(calls$owner), ]
-  entries$marker <- grepl("^(SELECT|WITH|PRAGMA)", trimws(entries$statement), ignore.case = TRUE) &
-    grepl("schema_metadata|schema_version", entries$statement, ignore.case = TRUE)
-  entries$checkpoint <- grepl("^CHECKPOINT", trimws(entries$statement), ignore.case = TRUE)
-  entries$diagnostic <- grepl("diagnostic", entries$owner); entries$feature <- grepl("feature", entries$owner)
+  entries <- calls[calls[["edge", exact = TRUE]] == "entry" & calls[["phase", exact = TRUE]] != "storage" & nzchar(calls[["owner", exact = TRUE]]), ]
+  entries$marker <- grepl("^(SELECT|WITH|PRAGMA)", trimws(entries[["statement", exact = TRUE]]), ignore.case = TRUE) &
+    grepl("schema_metadata|schema_version", entries[["statement", exact = TRUE]], ignore.case = TRUE)
+  entries$checkpoint <- grepl("^CHECKPOINT", trimws(entries[["statement", exact = TRUE]]), ignore.case = TRUE)
+  entries$diagnostic <- grepl("diagnostic", entries[["owner", exact = TRUE]]); entries$feature <- grepl("feature", entries[["owner", exact = TRUE]])
   aggregate(rep(1L, nrow(entries)), entries[c("book", "phase", "fn", "table", "marker", "checkpoint", "diagnostic", "feature")], sum)
 }
 short_observation_check <- function(x, mode, path) {
   short_check(x, mode)
-  if (!identical(!is.null(x$audit), mode == "counts")) stop("Observation mode and audit payload differ")
+  if (!identical(!is.null(x[["audit", exact = TRUE]]), mode == "counts")) stop("Observation mode and audit payload differ")
   suffix <- switch(mode, profile = c("_Rprof.out", "_profile.csv"),
     counts = c("_calls.csv", "_counts.csv", "_commits.csv", "_storage.csv"), character())
   files <- vapply(suffix, function(s) sub("[.]rds$", s, path), "")
-  if (any(!file_test("-f", files)) || any(file.info(files)$size <= 0)) stop("Missing required observation artifacts")
+  if (any(!file_test("-f", files)) || any(file.info(files)[["size", exact = TRUE]] <= 0)) stop("Missing required observation artifacts")
   if (mode == "profile") {
     summaryRprof(files[[1L]])
     stopifnot(all(c("fun", "total.time", "self.time") %in% names(utils::read.csv(files[[2L]]))))
@@ -236,9 +237,9 @@ short_observation_check <- function(x, mode, path) {
 }
 short_summary <- function(x) {
   short_check(x)
-  if (!x$timed) return(data.frame(window = "untimed", n = x$n, median_ms = NA_real_, minimum_ms = NA_real_, maximum_ms = NA_real_, iqr_ms = NA_real_, sd_ms = NA_real_))
+  if (!x[["timed", exact = TRUE]]) return(data.frame(window = "untimed", n = x[["n", exact = TRUE]], median_ms = NA_real_, minimum_ms = NA_real_, maximum_ms = NA_real_, iqr_ms = NA_real_, sd_ms = NA_real_))
   do.call(rbind, lapply(list(early = 1:10, late = 91:100), function(i) {
-    i <- i[i <= x$n]; z <- 1000 * x$clocks$seconds[i]
+    i <- i[i <= x[["n", exact = TRUE]]]; z <- 1000 * x[["clocks", exact = TRUE]][["seconds", exact = TRUE]][i]
     if (!length(z)) return(data.frame(window = "late", n = 0L, median_ms = NA_real_, minimum_ms = NA_real_, maximum_ms = NA_real_, iqr_ms = NA_real_, sd_ms = NA_real_))
     data.frame(window = if (i[[1L]] == 1L) "early" else "late", n = length(z), median_ms = median(z), minimum_ms = min(z), maximum_ms = max(z),
       iqr_ms = IQR(z), sd_ms = stats::sd(z))
