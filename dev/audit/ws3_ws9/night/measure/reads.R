@@ -1,0 +1,232 @@
+# Part 28; one invocation is one process. Run from the checkout root.
+# Rscript reads.R build LIB SHAPE KIND SCRATCH MANIFEST
+# Rscript reads.R read LIB MANIFEST SURFACE SCRATCH OUTPUT
+# Rscript reads.R check LIB OUTPUT UNUSED SCRATCH REPORT
+# SHAPE is NxM; KIND is trading, noaction or stopped. Private MANIFEST has
+# db_path, snapshot_id, run_id, root, build, input_digest, axis, universe,
+# instrument, point, points and an answers sidecar from p28_oracle() below.
+# No OS cache flush: cold means first public reader in a fresh R process.
+# Manifest answer tables are separate: workers read them only after the cold
+# completion peak and repeated clock. Startup never retains the full oracle.
+# lifecycle LIB INPUT UNUSED SCRATCH OUTPUT accepts RDS list(bars, grid,
+# experiment = function(snapshot), params). Its adapter must use public APIs.
+source("dev/audit/ws3_ws9/night/measure/common.R")
+source("dev/audit/ws3_ws9/protocol_draft/ws3-integrated-1/workloads.R")
+source("dev/audit/cut58/ws114/fixtures.R")
+p28_start <- function(lib, scratch) {
+  .libPaths(c(lib, file.path(dirname(lib), "lib-duckdb-2.0.0"), .libPaths()))
+  measure_build(lib, "5bec69a3e7e5846789bbb221d46d12dae865450d", "2.0.0")
+  stopifnot(identical(as.character(utils::packageVersion("TTR")), "0.24.4"))
+  Sys.setenv(LEDGR_INTERNAL_DEBUG = "0")
+  options(ledgr.debug = FALSE)
+  suppressPackageStartupMessages(library(ledgr))
+  stopifnot(requireNamespace("ps", quietly = TRUE), requireNamespace("digest", quietly = TRUE))
+  measure_scratch(scratch)
+}
+p28_peak <- function() {
+  x <- ps::ps_memory_info()[c("peak_wset", "peak_pagefile")]
+  stopifnot(length(x) == 2L, all(is.finite(x)), all(x > 0))
+  x
+}
+p28_equal <- function(x, y, label) {
+  if (!identical(x, y)) stop("Part28 mismatch: ", label)
+  invisible(TRUE)
+}
+p28_clock <- function(f) {
+  t <- proc.time()[["elapsed"]]; value <- f()
+  list(value = value, seconds = proc.time()[["elapsed"]] - t)
+}
+p28_copy <- function(m, scratch) {
+  path <- file.path(scratch, "reader.duckdb")
+  if (file.exists(path) || !file.copy(m$db_path, path)) stop("A new store copy is required")
+  # Synthetic inputs are co-located run/snapshot stores. External private
+  # bindings must remain available, sealed and unchanged at their recorded path.
+  s <- ledgr_snapshot_open(path, m$snapshot_id, verify = TRUE)
+  p28_equal(ledgr_snapshot_info(s)$snapshot_hash[[1L]], m$root, "input sealed root")
+  list(snapshot = s, bt = ledgr_run_open(s, m$run_id), path = path)
+}
+p28_surfaces <- c("overview", "completion", "valuation", "actions", "sizing",
+                  "diagnostics", "point", "history", "successive", "fills", "equity", "ledger")
+p28_read <- function(bt, surface, m) {
+  if (surface %in% c("overview", "completion", "valuation", "actions", "sizing"))
+    return(summary(bt, what = surface))
+  if (surface == "point") return(ledgr_run_explain(bt, m$instrument, m$point))
+  if (surface == "history") return(ledgr_run_explain(bt, m$instrument))
+  if (surface == "successive") return(lapply(m$points, function(t) ledgr_run_explain(bt, m$instrument, t)))
+  ledgr_results(bt, surface)
+}
+p28_expected <- function(m, surface) {
+  if (!is.null(m$answers)) m <- modifyList(m, readRDS(m$answers))
+  if (surface == "overview") return(m$overview)
+  if (surface %in% c("completion", "valuation", "actions", "sizing")) return(m$overview[[surface]])
+  # A point is the corresponding ordered row of the complete public history.
+  if (surface == "point") return(m$history[m$history$ts_utc == m$point, , drop = FALSE])
+  if (surface == "history") return(m$history)
+  if (surface == "successive") return(lapply(m$points, function(t) m$history[m$history$ts_utc == t, , drop = FALSE]))
+  m$tables[[surface]]
+}
+p28_oracle <- function(s, bt, bars, kind, input_digest) {
+  tables <- lapply(c("fills", "equity", "ledger", "diagnostics", "returns", "trades"),
+                   function(k) ledgr_results(bt, k))
+  names(tables) <- c("fills", "equity", "ledger", "diagnostics", "returns", "trades")
+  overview <- summary(bt)
+  metrics <- ledgr_compute_metrics(bt)
+  p28_equal(overview$metrics, metrics, "overview metrics with attributes")
+  instrument <- sort(unique(bars$instrument_id), method = "radix")[[1L]]
+  history <- ledgr_run_explain(bt, instrument)
+  stopifnot(nrow(history) > 0L)
+  axis <- sort(unique(as.double(bars$ts_utc)))
+  m <- list(db_path = bt$db_path, snapshot_id = ledgr_snapshot_info(s)$snapshot_id[[1L]],
+    run_id = bt$run_id, axis = axis, universe = sort(unique(bars$instrument_id), method = "radix"), instrument = instrument, point = history$ts_utc[[1L]],
+    points = head(history$ts_utc, 3L), overview = overview, metrics = metrics,
+    tables = tables, history = history, input_digest = input_digest, kind = kind,
+    root = ledgr_snapshot_info(s)$snapshot_hash[[1L]], build = "5bec69a3e7e5846789bbb221d46d12dae865450d",
+    reference = list(list = ledgr_run_list(s), info = ledgr_run_info(s, bt$run_id)))
+  if (kind == "trading") ws3_work(list(fills = as.data.frame(tables$fills),
+    equity = as.data.frame(tables$equity), final_equity = tail(tables$equity$equity, 1L)), axis)
+  if (kind == "noaction") stopifnot(nrow(tables$fills) == 0L, all(history$execution_outcome == "no_action"))
+  if (kind == "stopped") stopifnot(overview$completion$status == "INCOMPLETE")
+  m
+}
+p28_build <- function(shape, kind, scratch) {
+  stopifnot(kind %in% c("trading", "noaction", "stopped"))
+  path <- file.path(scratch, "source.duckdb")
+  if (file.exists(path)) stop("Build requires a new store")
+  bars <- ws3_bars(shape)
+  if (kind == "stopped") {
+    prices <- list(AAA = c(10, 12, 14, NA, 20, 18, 16, 11, 9, 8))
+    s <- ws114_snapshot(prices, path, "input")
+    bars <- ws114_constant_bars(prices); bars$ts_utc <- bars$ts_utc + 16 * 3600
+    bars <- bars[!is.na(bars$close), ]
+    ex <- ledgr_experiment(s, function(ctx, params) ctx$hold(),
+      opening = ledgr_opening(100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+      valuation_policy = ledgr_valuation_stale(0, exhausted = "refuse"), cost_model = ledgr_cost_zero())
+  } else {
+    s <- ledgr_snapshot_from_df(bars, db_path = path, snapshot_id = "input", price_basis = "split_adjusted")
+    features <- ledgr_feature_map(fast = ledgr_ind_ttr("SMA", input = "close", id = "fast", n = 5L),
+      slow = ledgr_ind_ttr("SMA", input = "close", id = "slow", n = 10L))
+    strategy <- if (kind == "trading") ws3_transition else function(ctx, params) ctx$hold()
+    ex <- ledgr_experiment(s, strategy, features = features, opening = ledgr_opening(1e7),
+      asset_state = list(above = FALSE, usable = FALSE), cost_model = ledgr_cost_zero(), risk_chain = ledgr_risk_none())
+  }
+  ledgr_snapshot_close(s)
+  s <- ledgr_snapshot_open(path, "input", verify = TRUE)
+  on.exit(ledgr_snapshot_close(s), add = TRUE)
+  bt <- ledgr_run(ex, run_id = "read_book")
+  on.exit(close(bt), add = TRUE)
+  p28_oracle(s, bt, bars, kind, ws3_input_digest(bars))
+}
+p28_check <- function(x) {
+  stopifnot(x$surface %in% p28_surfaces, is.character(x$input_digest), nzchar(x$input_digest),
+    identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"),
+    length(x$seconds) == 2L, all(is.finite(x$seconds)), all(x$seconds >= 0),
+    all(is.finite(x$cold_peak)), all(x$cold_peak > 0))
+  p28_equal(x$cold, x$expected, "cold/full public projection")
+  p28_equal(x$repeat_value, x$cold, "repeat/cold")
+}
+p28_faults <- function(x, checker, fields, out) {
+  dir.create(out, recursive = TRUE, showWarnings = FALSE)
+  rows <- lapply(fields, function(field) {
+    bad <- x; if (!is.null(bad[[field]])) bad[[field]] <- structure(bad[[field]], planted_defect = TRUE)
+    if (field %in% c("seconds", "cold_peak", "peak")) bad[[field]][[1L]] <- NA_real_
+    if (field == "build") bad[[field]] <- "wrong-build"
+    if (field == "input_digest") bad[[field]] <- ""
+    if (field == "statements") bad[[field]] <- data.frame(surface = x$surface,
+      operation = "planted-operation", statement = "", returned_rows = 0L)
+    if (field == "surface") bad[[field]] <- "unknown-surface"
+    if (field == "n") bad[[field]] <- -1L
+    if (field == "proofs" || field == "decoded_rows") bad[[field]] <- 0L
+    if (field == "cash") bad$raw_answer$cash$cash[[1L]] <- bad$raw_answer$cash$cash[[1L]] + 1
+    if (field == "pnl") bad$raw_answer$pnl$realized_pnl[[1L]] <- bad$raw_answer$pnl$realized_pnl[[1L]] + 1
+    if (field == "positions") bad$raw_answer$positions$qty[[1L]] <- bad$raw_answer$positions$qty[[1L]] + 1
+    saveRDS(bad, file.path(out, paste0(field, ".rds")))
+    err <- tryCatch({ checker(bad); NULL }, error = identity)
+    if (is.null(err)) stop("Planted defect accepted: ", field)
+    data.frame(field = field, refused = TRUE, message = conditionMessage(err))
+  })
+  do.call(rbind, rows)
+}
+p28_lifecycle_check <- function(x) {
+  stopifnot(identical(names(x$seconds), c("preparation", "feature_probe", "durable_results", "reopening")),
+    all(is.finite(x$seconds)), all(x$seconds >= 0), nzchar(x$input_digest),
+    identical(x$build, "5bec69a3e7e5846789bbb221d46d12dae865450d"))
+  p28_equal(x$live, x$reopened, "lifecycle persisted results")
+  book <- x$live$tables
+  ws3_work(list(fills = as.data.frame(book$fills), equity = as.data.frame(book$equity),
+    final_equity = tail(book$equity$equity, 1L)), x$axis)
+}
+p28_lifecycle <- function(input, scratch) {
+  path <- file.path(scratch, "lifecycle.duckdb")
+  if (file.exists(path)) stop("A new lifecycle store is required")
+  prepared <- p28_clock(function() {
+    data <- readRDS(input)
+    s <- if (!is.null(data$snapshot)) data$snapshot(path) else
+      ledgr_snapshot_from_df(data$bars, db_path = path, snapshot_id = "lifecycle", price_basis = "split_adjusted")
+    ledgr_snapshot_close(s)
+    list(data = data, s = ledgr_snapshot_open(path, "lifecycle", verify = TRUE))
+  })
+  data <- prepared$value$data; s <- prepared$value$s
+  on.exit(ledgr_snapshot_close(s), add = TRUE)
+  features <- p28_clock(function() {
+    ex <- data$experiment(s)
+    list(ex = ex, payload = ledgr_precompute_features(ex, data$grid))
+  })
+  # ledgr_run() has no precomputed_features argument: this separate public
+  # probe cannot isolate or replace the durable run's internal feature phase.
+  read_all <- function(b) list(summary = summary(b), tables = setNames(lapply(
+    c("fills", "equity", "ledger", "diagnostics", "trades", "returns"), function(k) ledgr_results(b, k)),
+    c("fills", "equity", "ledger", "diagnostics", "trades", "returns")))
+  durable <- p28_clock(function() {
+    b <- ledgr_run(features$value$ex, params = data$params, run_id = "lifecycle")
+    on.exit(close(b)); read_all(b)
+  })
+  ledgr_snapshot_close(s)
+  reopened <- p28_clock(function() {
+    s <- ledgr_snapshot_open(path, "lifecycle", verify = TRUE); on.exit(ledgr_snapshot_close(s))
+    b <- ledgr_run_open(s, "lifecycle"); on.exit(close(b), add = TRUE); read_all(b)
+  })
+  list(live = durable$value, reopened = reopened$value, axis = sort(unique(as.double(data$bars$ts_utc))),
+    input_digest = ws3_input_digest(data$bars), build = "5bec69a3e7e5846789bbb221d46d12dae865450d",
+    seconds = c(preparation = prepared$seconds, feature_probe = features$seconds,
+      durable_results = durable$seconds, reopening = reopened$seconds))
+}
+p28_main <- function(a) {
+  stopifnot(length(a) == 6L)
+  mode <- a[[1L]]; p28_start(a[[2L]], a[[5L]])
+  if (mode == "build") {
+    x <- p28_clock(function() p28_build(a[[3L]], a[[4L]], a[[5L]]))
+    keys <- c("overview", "metrics", "tables", "history", "reference")
+    answers <- paste0(a[[6L]], ".answers.rds"); saveRDS(x$value[keys], answers)
+    x$value[keys] <- NULL; x$value$answers <- answers
+    saveRDS(x$value, a[[6L]]); cat("BUILD seconds", x$seconds, "\n"); return(invisible(NULL))
+  }
+  if (mode == "check") {
+    x <- readRDS(a[[3L]])
+    checker <- if (!is.null(x$live)) p28_lifecycle_check else p28_check
+    checker(x)
+    fields <- if (!is.null(x$live)) c("reopened", "seconds", "build", "input_digest", "axis") else
+      c("cold", "repeat_value", "expected", "seconds", "cold_peak", "build", "input_digest", "surface")
+    rows <- p28_faults(x, checker, fields,
+                       file.path(a[[5L]], "planted"))
+    write.csv(rows, a[[6L]], row.names = FALSE); return(invisible(NULL))
+  }
+  if (mode == "lifecycle") {
+    x <- p28_lifecycle(a[[3L]], a[[5L]]); saveRDS(x, a[[6L]]); p28_lifecycle_check(x)
+    write.csv(data.frame(clock = names(x$seconds), seconds = unname(x$seconds)), paste0(a[[6L]], ".csv"), row.names = FALSE)
+    return(invisible(NULL))
+  }
+  stopifnot(mode == "read", a[[4L]] %in% p28_surfaces, !file.exists(a[[6L]]))
+  m <- readRDS(a[[3L]]); h <- p28_copy(m, a[[5L]])
+  on.exit(ledgr_snapshot_close(h$snapshot), add = TRUE); on.exit(close(h$bt), add = TRUE)
+  cold <- p28_clock(function() p28_read(h$bt, a[[4L]], m))
+  peak <- p28_peak() # before the repeat, oracle loading or comparison
+  again <- p28_clock(function() p28_read(h$bt, a[[4L]], m))
+  x <- list(surface = a[[4L]], input_digest = m$input_digest, build = m$build,
+    seconds = c(cold = cold$seconds, repeated = again$seconds), cold_peak = peak,
+    cold = cold$value, repeat_value = again$value, expected = p28_expected(m, a[[4L]]))
+  saveRDS(x, a[[6L]]); p28_check(x)
+  write.csv(data.frame(surface = x$surface, cold = x$seconds[[1L]], repeated = x$seconds[[2L]],
+    peak_wset = peak[[1L]], peak_pagefile = peak[[2L]], rows = if (is.data.frame(x$cold)) nrow(x$cold) else length(x$cold),
+    output_bytes = as.numeric(object.size(x$cold)), store_bytes = file.size(h$path)), paste0(a[[6L]], ".csv"), row.names = FALSE)
+}
+if (sys.nframe() == 0L) p28_main(commandArgs(TRUE))
