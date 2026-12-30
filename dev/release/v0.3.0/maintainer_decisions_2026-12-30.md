@@ -2833,3 +2833,195 @@ Bring the reads driver's proposed sixth round and the resource-based forecast wi
 The existing Codex budget, concurrency limits and Claude conservation instructions remain in force.
 
 All substantive qualification requirements, governance, agent responsibilities and acceptance authorities remain unchanged.
+
+---
+
+# Twenty-seventh message to the release lead: extension of the proportionality direction for the v0.3.1 process review (2026-12-30, about 22:30)
+
+Verbatim.
+
+---
+
+Coordinator,
+
+Please extend my previous instruction concerning proportionality and defensive programming in the v0.3.1 process review with the following considerations.
+
+I remain strongly committed to our adversarial development and independent review process. It has repeatedly uncovered substantive defects that ordinary implementation, testing and qualification would have missed.
+
+The objective is to preserve that strength while correcting a systematic bias towards accumulating defensive complexity.
+
+1. Dual adversarial objectives
+
+Consider establishing two equally legitimate objectives for existing independent reviews.
+
+Correctness adversary
+
+- Identify violations of substantive guarantees.
+- Challenge economic correctness, research integrity, causality and reproducibility.
+- Identify credible failure paths and unsupported assumptions.
+- Challenge the strength and sensitivity of qualification evidence.
+- Establish whether existing safeguards detect the failures they claim to prevent.
+
+Simplicity adversary
+
+- Identify unnecessary defensive programming and redundant validation.
+- Challenge the necessity and proportionality of proposed safeguards.
+- Identify repeated computation, reconstruction and verification.
+- Determine whether existing boundaries already establish the required invariants.
+- Identify opportunities to remove code, simplify representations and reduce maintenance obligations.
+- Challenge complexity introduced by previous correction rounds, including the reviewer's own recommendations where applicable.
+
+Both objectives should form part of the existing review brief, with their relative emphasis informed by the component and its risks.
+
+A demonstrated opportunity to remove unnecessary production code should be considered as valuable a review contribution as identifying a defect requiring additional code.
+
+2. Strengthen the dialectical review process
+
+The desired outcome of adversarial review is the best justified engineering solution.
+
+Implementing agents should critically assess review findings and their proposed remedies. They should be encouraged to present evidence-based counterarguments, alternative solutions and reasoned recommendations to retain existing behaviour.
+
+Legitimate resolutions include:
+
+- Correcting a demonstrated defect.
+- Simplifying the implementation.
+- Strengthening an existing trust boundary.
+- Removing redundant protection.
+- Adding a regression test or development-only assertion.
+- Documenting an unsupported use.
+- Accepting a residual limitation under the existing decision authority.
+- Rejecting a finding on substantive grounds.
+- Confirming that no change is warranted.
+
+Finding counts, correction counts and additional safeguards are not measures of review quality.
+
+Preserve reviewer independence and existing escalation and acceptance authorities.
+
+3. Trust boundaries and invariant ownership
+
+Develop the following as a standing architectural principle for ledgr:
+
+Validate at trust boundaries. Preserve established invariants within an operation. Revalidate when the underlying evidence can credibly have changed.
+
+For important invariants, the design and review should establish:
+
+- Which component owns the invariant.
+- Where it is initially established.
+- The scope and lifetime of that guarantee.
+- Which operations can invalidate it.
+- Where renewed validation is necessary.
+
+Relevant trust boundaries include public API inputs, external data, user-supplied callbacks, strategy admission, mutable objects, persistence, reconstruction, database transactions, worker boundaries and externally supplied research evidence.
+
+Within a controlled execution path, internal helpers should ordinarily rely on guarantees established upstream.
+
+Calling another internal function does not, by itself, constitute a new trust boundary.
+
+Explicitly account for R's mutable environments, external pointers, user-modifiable returned objects, method dispatch and other genuine opportunities for established assumptions to become invalid.
+
+Avoid introducing elaborate validation-state machinery, additional object hierarchies or a general caching framework to implement this principle. Prefer clear ownership, appropriately structured representations and straightforward internal contracts.
+
+4. Burden of justification for additional production safeguards
+
+When addressing a finding, consider the simplest adequate remedy, including:
+
+1. Making the invalid state unrepresentable through a simpler design.
+2. Establishing the invariant at an existing boundary.
+3. Reusing an invariant already established upstream.
+4. Adding a regression test or development-only assertion using existing facilities.
+5. Documenting an unsupported use or explicitly accepted limitation.
+6. Adding production runtime validation where its necessity is demonstrated.
+
+This is a set of engineering considerations, not a mandatory sequential procedure.
+
+Expensive consistency assertions that primarily protect against internal programming mistakes should be considered for the existing debug and development facilities where appropriate.
+
+Substantive economic guarantees, public input validation and integrity requirements must remain effective in ordinary production execution.
+
+Particular scrutiny should apply to safeguards introduced inside the economic fold, per-pulse operations, per-instrument operations, candidate loops and frequently repeated inspection paths.
+
+5. The deletion test
+
+Extend the existing concept of removal controls to include targeted deletion tests for suspected redundant safeguards.
+
+Where justified, a reviewer or implementing agent may experimentally remove a check or defensive mechanism in an isolated scratch copy and establish:
+
+- Whether existing tests and relevant qualification witnesses still pass.
+- Whether relevant invalid inputs continue to be refused.
+- Whether an upstream boundary already owns the guarantee.
+- Whether any supported execution path can reach the affected code with the invariant violated.
+- Whether removal simplifies the implementation, improves performance or reduces maintenance obligations.
+- Whether any substantive behaviour or accepted guarantee would be lost.
+
+Passing tests alone does not establish redundancy. The conclusion must also be supported by examination of the relevant contracts and execution paths.
+
+Use existing fixtures, controls and measurements wherever possible.
+
+Deletion tests should be a selectively applied review technique. They are not a new mandatory qualification gate, an exhaustive mutation-testing programme or a requirement to demonstrate redundancy for every existing validation.
+
+Actual production deletions remain subject to the normal governance process.
+
+6. Continuous simplification
+
+Consider making the avoidance of unnecessary complexity a standing responsibility of implementation and review.
+
+I would like to avoid a recurring development pattern in which feature releases accumulate defensive overhead that subsequently requires a major architectural cleanup and optimization release.
+
+The work undertaken during v0.3.0 to eliminate repeated computation, redundant validation and unnecessary reconstruction should inform the engineering conventions of subsequent versions.
+
+Prefer continuous, local simplification within the affected scope of a change.
+
+Do not introduce arbitrary deletion quotas, mandatory reductions in line counts or unrelated cleanup obligations.
+
+7. Examples for the post-publication assessment
+
+The previously requested targeted assessment may use the following as initial investigation candidates:
+
+- Coupling between sweep-review presentation consistency and candidate selection.
+- Strategy preflight complexity and potentially excessive restrictions on ordinary R programming.
+- Duplicate reconstruction of strategy-state declarations.
+- Overlapping candidate seed and provenance validation.
+- Overlapping retained-history validation and downstream panel projection.
+- Repeated business-objective criterion validation inside candidate loops.
+- Repeated walk-forward fold validation during identity construction.
+
+These are hypotheses for investigation, including some inherited from earlier versions. They are not accepted defects, instructions to remove safeguards or commitments to implementation.
+
+Prioritise opportunities according to likely benefit, architectural significance, risk and cost of verification.
+
+8. Process overhead and implementation constraints
+
+The amendment should itself follow the proportionality principle.
+
+- No additional mandatory review rounds.
+- No additional permanent agent roles.
+- No separate mandatory simplicity review.
+- No new qualification gates.
+- No new extensive reporting requirements.
+- No dedicated tooling or infrastructure without a demonstrated need and separate approval.
+
+Integrate these principles into the existing review briefs, engineering guidance and decision process as economically as possible.
+
+The objective is better engineering judgement within the existing governance structure.
+
+9. Scope and timing
+
+Incorporate this instruction into the existing v0.3.1 process-review record alongside my earlier proportionality instruction.
+
+The targeted assessment remains scheduled for after v0.3.0 publication.
+
+No change to the v0.3.0 scope, qualification requirements, governance, agent responsibilities, accepted decisions or release schedule is authorized by this instruction.
+
+No immediate investigation, implementation or additional agent session is requested.
+
+The guiding principles I would like the process review to preserve are:
+
+Be adversarial about the guarantees.
+
+Be sceptical about the safeguards.
+
+Validate at the boundaries and trust established invariants within them.
+
+Require additional complexity to earn its place.
+
+Please record this direction. A brief acknowledgement is sufficient.
