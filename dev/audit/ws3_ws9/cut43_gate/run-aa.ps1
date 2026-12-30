@@ -9,6 +9,7 @@
 # powershell -NoProfile -ExecutionPolicy Bypass -File run-aa.ps1 1c07054f8 "<checkout>" "<registry.csv>" "<declaration-checkout>" -Precheck
 # powershell -NoProfile -ExecutionPolicy Bypass -File run-aa.ps1 1c07054f8 "<checkout>" "<registry.csv>" "<declaration-checkout>" -PrecheckSha256 "<reviewed-sha256>"
 # Witnesses used stub executables and a plan state file, with sandbox restrictions lifted for stub process-tree stops, leaving the real runner, real plan change and real checkers unexercised by this driver.
+# Descendants whose intermediate parent had already exited before the single enumeration are not detected, so the check is not an exhaustive process-tree detection.
 param(
     [Parameter(Mandatory=$true)][string]$Base, [Parameter(Mandatory=$true)][string]$Repo,
     [Parameter(Mandatory=$true)][string]$Inputs, [Parameter(Mandatory=$true)][string]$Declaration,
@@ -21,7 +22,8 @@ $accepted = '1c07054f87229dcc99bc8fdce5f94f2b55b6da3a'
 $records = 'E:/ledgr-tmp/ws3-ws9-cut64-base'
 $r = 'C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe'
 $status = [ordered]@{ stage="started"; test_mode=[bool]$Test; started_utc=[datetime]::UtcNow.ToString('o'); runner_started=$false
-    runner_exit=$null; runner_descendants_remaining=@(); plan_before=$null; plan_after=$null; exit_code=$null; finished_utc=$null }
+    runner_exit=$null; runner_descendants_remaining=@(); runner_descendants_enumerated=0; runner_enumeration_incomplete=$false
+    runner_verification_incomplete=$false; plan_before=$null; plan_after=$null; exit_code=$null; finished_utc=$null }
 $errors, $restoreErrors = @(), @()
 function Report($label) { if ($Test) { "TEST_MODE_ONLY $label" } else { $label } }
 function Invoke-Checked($exe, $arguments) {
@@ -59,18 +61,6 @@ function Stop-RTree($process) {
     $killer = Start-Process taskkill.exe "/F /T /PID $($process.Id)" -PassThru -WindowStyle Hidden
     $null = $killer.Handle
     if (!$killer.WaitForExit(10000) -or $killer.ExitCode -ne 0 -or !$process.WaitForExit(1000)) { throw 'Process tree stop failed.' }
-}
-function Update-Descendants($known) {
-    foreach ($row in (Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate | Sort-Object CreationDate)) {
-        $parent = $known[[int]$row.ParentProcessId]
-        if (!$parent -or $known.ContainsKey([int]$row.ProcessId)) { continue }
-        $birth = $row.CreationDate.ToUniversalTime().Ticks
-        if ($birth + 9 -lt $parent.StartTime.ToUniversalTime().Ticks -or ($parent.HasExited -and $birth -gt $parent.ExitTime.ToUniversalTime().Ticks)) { continue }
-        $child = Get-Process -Id $row.ProcessId -ErrorAction SilentlyContinue
-        if (!$child) { continue }
-        try { $null = $child.Handle } catch { if ($child.HasExited) { continue } else { throw } }
-        if ([Math]::Abs($child.StartTime.ToUniversalTime().Ticks - $birth) -lt 10) { $known[$child.Id] = $child }
-    }
 }
 function Invoke-R($arguments, $step, $clock, $limit) {
     $process = Start-R $arguments $step
@@ -185,17 +175,46 @@ try {
         $runner = Start-R $runnerArgs 'runner'
         $status.runner_started = $true
         $null = $runner.Handle
-        $known = @{ ($runner.Id) = $runner }
-        do {
-            try { Update-Descendants $known } catch { $errors += $_; $trackingFailed = $true }
-            $exited = $runner.WaitForExit([int][Math]::Max(0, [Math]::Min(50, $runnerLimit - $slot.ElapsedMilliseconds)))
-        } until ($exited -or $slot.ElapsedMilliseconds -ge $runnerLimit)
-        $timedOut = !$exited
+        $timedOut = !$runner.WaitForExit([int][Math]::Max(0, $runnerLimit - $slot.ElapsedMilliseconds))
         if ($timedOut) {
-            try { Stop-RTree $runner; $stopSucceeded = $true } finally {
-                $status.runner_descendants_remaining = @($known.Values | Where-Object { $_.Id -ne $runner.Id -and !$_.HasExited } |
-                    Select-Object Id, @{Name='CreationTimeUtc'; Expression={$_.StartTime.ToUniversalTime().ToString('o')}})
-                $treeStopped = $stopSucceeded -and !$trackingFailed -and !$status.runner_descendants_remaining.Count
+            $known = [Collections.Generic.List[object]]::new()
+            try {
+                if ($runner.HasExited) { throw 'Runner exited before timeout enumeration.' }
+                if ($Test) { $enumerations++ }
+                $rows = Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate
+                $root = $rows | Where-Object ProcessId -eq $runner.Id
+                if (!$root.CreationDate -or [Math]::Abs($root.CreationDate.ToUniversalTime().Ticks - $runner.StartTime.ToUniversalTime().Ticks) -ge 10) {
+                    throw 'Runner identity missing from timeout enumeration.'
+                }
+                $byParent = $rows | Group-Object ParentProcessId -AsHashTable
+                $known.Add($root)
+                for ($i = 0; $i -lt $known.Count; $i++) {
+                    $parent = $known[$i]
+                    foreach ($child in $byParent[$parent.ProcessId]) {
+                        if ($child.ProcessId -eq $runner.Id) { continue }
+                        if (!$child.CreationDate) { $status.runner_enumeration_incomplete = $true; continue }
+                        if ($child.CreationDate -ge $parent.CreationDate) { $known.Add($child) }
+                    }
+                }
+            } catch { $errors += $_; $status.runner_enumeration_incomplete = $true }
+            $status.runner_descendants_enumerated = [Math]::Max(0, $known.Count - 1)
+            if ($Test) { $status.runner_descendant_ids = @($known | Select-Object -Skip 1 -ExpandProperty ProcessId) }
+            try {
+                if ($runner.HasExited) { throw 'Runner exited before timeout tree stop.' }
+                Stop-RTree $runner
+                $stopSucceeded = $true
+            } finally {
+                $status.runner_descendants_remaining = @(foreach ($child in ($known | Select-Object -Skip 1)) {
+                    $process = $null
+                    try {
+                        try { $process = [Diagnostics.Process]::GetProcessById($child.ProcessId) } catch [ArgumentException] { continue }
+                        $birth = $child.CreationDate.ToUniversalTime()
+                        if (!$process.HasExited -and [Math]::Abs($process.StartTime.ToUniversalTime().Ticks - $birth.Ticks) -lt 10) {
+                            [pscustomobject]@{ Id = $child.ProcessId; CreationTimeUtc = $process.StartTime.ToUniversalTime().ToString('o') }
+                        }
+                    } catch { $errors += $_; $status.runner_verification_incomplete = $true }
+                    finally { if ($process) { $process.Dispose() } }
+                })
             }
         } else { $status.runner_exit = $runner.ExitCode }
     } catch { $errors += $_ } finally {
@@ -221,9 +240,12 @@ if ($restoreErrors) {
     $code = 3
 }
 if (!$Test -and !$restoreErrors -and $status.plan_after) { Report "PLAN_RESTORED $($status.plan_after)" }
+if ($Test -and $status.runner_started) { Report "RUNNER_ENUMERATIONS $([int]$enumerations)" }
 if (!$status.runner_started) { Report 'WINDOW_NOT_RUN' }
 elseif ($timedOut) {
-    $reason = if ($treeStopped) { 'RUNNER_DEADLINE_TREE_STOPPED' } else { 'RUNNER_DEADLINE_TREE_STOP_FAILED' }
+    $reason = if ($status.runner_descendants_remaining.Count) { 'RUNNER_DEADLINE_KNOWN_DESCENDANTS_REMAIN' }
+        elseif (!$stopSucceeded -or $status.runner_enumeration_incomplete -or $status.runner_verification_incomplete) { 'RUNNER_DEADLINE_KNOWN_DESCENDANTS_UNCERTAIN' }
+        else { 'RUNNER_DEADLINE_KNOWN_DESCENDANTS_GONE' }
     Report "RUNNER_DESCENDANTS_REMAINING $($status.runner_descendants_remaining.Count)"
     Report "WINDOW_INVALID $reason RETURN_TO_MAINTAINER_NO_RETRY"
 }
@@ -255,6 +277,10 @@ try { if ($statusPath) {
         elseif (!$code) { 'completed' } elseif ($code -ge 4 -or $status.runner_exit -gt 0) { 'not_passed' } else { 'failed' }
     $status.exit_code, $status.finished_utc = $code, [datetime]::UtcNow.ToString('o')
     if ($errors -or $restoreErrors) { ($restoreErrors + $errors) | Out-File -LiteralPath "$records/aa-driver.log" -Encoding UTF8 }
+    if ($timedOut) {
+        [pscustomobject]$status | Select-Object runner_descendants_enumerated, runner_descendants_remaining, runner_enumeration_incomplete, runner_verification_incomplete |
+            ConvertTo-Json | Out-File -LiteralPath "$records/aa-driver.log" -Encoding UTF8 -Append
+    }
     Save-Status
 } } catch { Report 'STATUS_WRITE_FAILED'; if (!$code) { $code = 2 } }
 if ($proof) { $proof.Dispose() }
