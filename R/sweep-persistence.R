@@ -453,6 +453,15 @@ ledgr_sweep_fetch_returns <- function(con, sweep_id, candidates) {
   }
   if (anyNA(returns$candidate_id) ||
       !identical(returns$pulse_index, sequence(rle(returns$candidate_row)$lengths))) {
+    # Only on a broken sequence, distinguish a proved endpoint loss from
+    # ambiguous index damage. Never fill gaps or infer a calendar.
+    pulse <- returns$pulse_index
+    if (!anyNA(returns$candidate_id) && is.integer(pulse) && !anyNA(pulse) && all(pulse > 0L) &&
+        !any(diff(returns$candidate_row) == 0L & diff(pulse) <= 0L)) {
+      attr(candidates, "sweep_id") <- sweep_id
+      owner <- ledgr_sweep_observation_owners(candidates, returns, ledgr_sweep_stored_error, stored = TRUE)
+      ledgr_sweep_history(candidates, returns, owner, ledgr_sweep_stored_error, stored = TRUE)
+    }
     ledgr_sweep_stored_error("Saved returns need a saved owner and consecutive pulse indexes starting at one.")
   }
   tibble::tibble(

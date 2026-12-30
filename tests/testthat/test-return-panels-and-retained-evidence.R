@@ -397,3 +397,24 @@ test_that("optional xts projection preserves candidate names as external evidenc
   expect_equal(as.numeric(external), c(0, 0.001), tolerance = 1e-12)
   expect_identical(attr(external, "ledgr_external_evidence")$package, "xts")
 })
+
+# LDG-3450: a saved pulse gap hid a provably missing first observation.
+test_that("a missing achieved start identifies the saved owner while index damage remains corruption", {
+  s <- ledgr::ledgr_snapshot_from_df(constant_bars(list(A = 10:13)))
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  exp <- ledgr::ledgr_experiment(s, function(ctx, params) c(A = params$q),
+    opening = ledgr::ledgr_opening(100), cost_model = ledgr::ledgr_cost_zero())
+  x <- ledgr::ledgr_sweep(exp, data.frame(q = 1:2), retain = ledgr::ledgr_sweep_retention("completed"))
+  ledgr::ledgr_sweep_save(x, s, "gap")
+  con <- ledgr:::get_connection(s)
+  DBI::dbExecute(con, "UPDATE sweep_returns SET pulse_index = pulse_index + 4 WHERE candidate_row = 2")
+  err <- expect_error(ledgr::ledgr_sweep_open(s, "gap"), class = "ledgr_sweep_schema_incompatible")
+  expect_identical(err$reason, "corrupt_evidence")
+  DBI::dbExecute(con, "UPDATE sweep_returns SET pulse_index = pulse_index - 4 WHERE candidate_row = 2")
+  DBI::dbExecute(con, "DELETE FROM sweep_returns WHERE candidate_row = 2 AND pulse_index = 1")
+  err <- expect_error(ledgr::ledgr_sweep_open(s, "gap"), class = "ledgr_sweep_schema_incompatible")
+  expect_s3_class(err, "ledgr_invalid_store")
+  expect_identical(err$reason, "missing_promised_evidence")
+  expect_identical(err$candidate_ids, x$candidate_id[2])
+  expect_match(conditionMessage(err), "achieved start")
+})
