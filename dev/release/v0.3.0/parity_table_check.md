@@ -320,3 +320,73 @@ The repair establishes literal quantity parity within its stated witness scope a
 - Does two-fold selection need exact pin parity, in which case can the existing private fold-list constructor supply the recorded windows for comparing scores, winners and test-run rows?
 - Are full two-worker traces required, in which case can the existing worker sink be observed for the named fields and compared with actual pin worker records where available?
 - Which unread values must be discharged through a read-only keyed comparison of the stored pin and current tables?
+
+
+---
+
+## Fifth check: the six corrections (2026-12-30, about 05:40)
+
+Subject: `audit/ws3-ws9-v0.3.0` at `185c183f`
+(`dev/audit/ws3_ws9/parity/repair_check_answer.md` and the corrected
+`maintainer_table.md`). Independent check by a Codex session commissioned
+by the release lead; prompt in the release lead's scratch files. Verbatim
+below.
+
+**Release lead's reading.** The six corrections hold. Four further
+corrections are owed, none of them a behavioural difference: (1) state the
+overlapping counts (134 price cells repeated from the inventory; 1,624
+physical cells repeated across four diagnostics and projection pairs);
+(2) name K3 and K4 as inherited reader projections owned by LDG-302, with
+the comparison that would close them; (3) link the 109 position-delta and
+113 fill-quantity differences to their exact conditional rows under Cut 44,
+and state the scope of the four `dense_risk_features` repeats; (4) make the
+substitution counter ignore a row that already differed before the
+substitution (six direct flags). Outstanding coverage stands at 39 of 118
+kinds. The guard gaps the check names in the scripts had no effect on the
+recorded counts; they are to be closed or stated.
+
+### Verbatim
+
+HOLD WITH FURTHER CORRECTIONS — disclose overlapping counts, identify K3/K4 as inherited reader projections, and link the delta and quantity attributions to their exact witnesses. Fix the substitution counter so a pre-existing difference cannot earn a new flag.
+
+1. **Identity.** I reran the union script and identity join. The script regenerates the current arm and reads the pin value from an earlier digest-gated rerun. I separately extracted each arm’s own fingerprints and ran both installed builds’ hash rules. All six inputs on each arm were empty unions, and all 12 results matched their respective endpoints. The join reproduced 650 pin matches, 603 current matches and 47 port effects. K115/K117/K118 are in class 5. K85/K116 claim typed comparisons, with parameter changes kept as port effects. `pin_identity_replay_compare.py:149,180,220` and `maintainer_table.md:298,300,310,413`.
+
+2. **K83 and K3/K4.** I decoded the captures and independently got 52 price, two target and two post-risk target differences. The shared nested detail numerics also compared equal. All 56 differences stay in class 5. Class 4 mentions the shape owner without crediting those leaves. For K3/K4, historical LDG-302 explicitly owns both reader columns, and `R/backtest-results.R:288` computes both on the pin and current builds. The audit compares pin storage with a current reader projection. I found no v0.3.0 cut introducing either column. `v0_1_2_tickets.md:938`, `pin_port_all.R:196,279` and `maintainer_table.md:379,397`.
+
+3. **Test locations.** I checked all 20 files, titles, line references and bodies across the ten groups. All exist and support the stated scope. The known-basis opening test, disposition and dividend component tests, and state tests leave the private unknown-basis override, combined drain prefix and recorded in-flight sweep prefix open, as the table indicates. I did not run the suite. `maintainer_table.md:497`.
+
+4. **Script review.** Count sources are `pin_port_inventory.R:14`, `pin_port_attention.py:165,374,385`, `pin_owed_surfaces.R:20`, `pin_exact_replay.R:343,435` and `pin_check_report.py:34,66,103,132,134,141,195,259`. The direct numeric comparisons use literal equality. Eight-decimal rounding and FIFO tolerances are inside the conditional calculations. I found these guard gaps:
+   - `pin_exact_replay.R:13,343` can classify two parse failures as both missing. Its price census at lines 415–424 walks pin keys and skips absent tables. I found no one-sided price rows in the baseline census.
+   - `pin_port_attention.py:44,72,137` can overwrite duplicate grid mappings, omit current-only run IDs and filter the discrete population before counting. `pin_port_bounds.py:134` pairs duplicate base keys by occurrence order. The baseline had no duplicate raw grids or current-only committed ledger IDs.
+   - `pin_check_report.py:86` can assemble a port witness across sources and line 88 credits a capture by count and standing. The 53 credited port records each had a single coherent source. `pin_owed_surfaces.R:14` can turn an absent fingerprint input into an empty vector. Both arms supplied the fingerprint fields in these six cases.
+
+5. **`position_delta`.** A fresh raw inventory and join reproduced 198,486 of 199,089 compared, with 198,377 equal and 109 different. The fresh capture comparison reproduced 1,987 equal, 113 different and 37 unavailable. All 603 unavailable recorded events are in class 5, including 52 workloads with recorded events and zero comparisons. Both event-1 delta-only substitutions flagged exactly one row. The 109 differences join to exact conditional K31 results under Cut 44. The other four repeat both endpoints of events 6 and 8 for `dense_risk_features/tight` on two committed candidate witnesses. The table should state that link and scope. `maintainer_table.md:153,183,495`.
+
+6. **Supplementary kinds.** All twelve are in class 5. The corrected table grants no closure from the earlier bounds or K26’s eight-decimal agreement. `maintainer_table.md:161,384`.
+
+7. **Discrete count.** The fresh run reproduced 128 of 46,458. Cut 54 / LDG-3398’s recorded seed-branch evidence covers 15. The other 113 are quantity-only differences across six workloads. Of those, 109 join to exact conditional K30/K44 rows and four repeat the `dense_risk_features` witness values above. Cut 44 explicitly requires tracing changed quantities through price, cash and sizing feedback. LDG-3353 owns the lot re-sum, whose separate effect these rows do not establish. `pin_port_attention.md:17`, `tickets.yml:13041` and `maintainer_table.md:155,169,182,192`.
+
+8. **Direct before replay.** Fresh replay files matched byte for byte. I independently checked 3,602 direct numeric pairs, 286 direct text pairs, 9,696 differing inventory pairs and 1,061 both-missing rows, totaling 14,645 occurrences. The 24 direct prices and 2,709 differing prices also reproduce. The price census repeats **134** inventory cells: 81 K49 and 53 K51. Within the inventory, four diagnostics/projection pairs repeat **1,624** physical cells: 872 direct and 752 conditional. State these as overlapping counts. `pin_exact_replay.R:410,414` and `maintainer_table.md:161,165`.
+
+9. **Class counts.** The table has 8 / 36 / 8 / 27 / 39 kinds and 92 / 63 / 5 / 0 / 75 workloads, with one inventory home each. `row_homes.csv` covers only 36 kinds and 63 workloads. All 14,645 occurrence keys have one row there. It assigns class 2 to the 1,061 both-missing rows, whose standing explicitly gives them no arithmetic credit.
+
+10. **Substitutions.** The fresh run reproduced all 44 flags and all four lookup refusals. Both risk arms had zero charged fills. Neither cost-chain arm had an eligible two-lot close. Six direct fill `+1` flags were already different at baseline, across both arms of combo, risk and batch. Their replay flags independently catch all six substitutions. The pin cost-chain fill case genuinely needs its direct flag. `pin_replay_injections.R:44,91,136,153`.
+
+11. **Priced options.** All four state the proposed adapter, run scope, expected evidence and effort ranges. The ranges have a scope basis and remain unmeasured estimates. The section recommends no relaxation. `maintainer_table.md:526`.
+
+12. **Closure.** The overstated credit I found is the overlapping counts and the six pre-existing direct flags above. I did not rerun historical product workloads or re-establish historical library byte identity. Scratch copies changed only the output-path guards needed for the authorized reruns.
+
+13. **Local paths.** I searched all eight changed committed files and found no home-directory path. The detached checkout remained clean at `185c183f`.
+
+**For the maintainer**
+
+The evidence establishes literal agreement for the keyed values that compare equal. It also reproduces many differences with exact arithmetic given the captured event sequence and stated inputs. The identity join reconciles its inventoried leaves, with 47 current port effects recorded separately. Release-wide parity remains open for unread values, unavailable events and actual worker traces, unported assertions and the joint Cut 64 build.
+
+- For the twelve supplementary kinds added to class 5, should the remaining prices, cash deltas and targets be closed by keyed endpoint comparisons first, followed by exact field rules only for the residual differences?
+- For K115/K117/K118, should grid-row alignment be supplemented by regenerating each build’s labels from its own original inputs and joining the retained returns and trades?
+- For K3/K4, should the inherited LDG-302 projections be closed by comparing both readers on keyed recorded equity, deriving the pin columns from stored equity where necessary?
+- For K83, should the 56 differing leaves be closed by tracing the 52 prices to their input bars and the four targets to their recorded decisions under each rule?
+- For the 603 unavailable deltas and remaining internal assertions, which original keys still need focused witnesses, given the direct comparisons and the current tests on related fixtures?
+- Should durable recovery and two-fold selection be closed by reusing the publication fault and private fold-list constructor with the recorded fixtures?
+- Which actual two-worker and unread stored fields should be closed through the existing worker sink and read-only keyed table access, where pin records exist?
+- Which witnesses survive the joint Cut 64 change, and which need repeating under the existing invalidation rules?
