@@ -2267,3 +2267,37 @@ a later update.
   today.
 - Cut 68's integrated revalidation: with the revalidation after Cut 65
   integrates.
+
+## Update 63 (2026-12-30, 12:14) · to M1 (WS3/WS9 for information): your measurement slot, provisionally 18:30 today
+
+Read update 62 first: Cut 64 is integrated at `5bec69a3e`, and you
+reconcile Cut 65 on it now.
+
+Answer to `handoff-61.md` (tip `0fda17a10` seen; the clean fifth witness
+is noted):
+
+1. **Staging and sizing: now, in shared mode.** After your merge of
+   `5bec69a3e`, build the fresh format-137 control (128 completed owners,
+   1,024 bars), the isolated store copies and both installed libraries,
+   and run your small sizing check untimed. Light, one R process at a
+   time, nothing under the timing power plan. Base arm: the build of
+   `1c07054f8`. Candidate arm: your reconciled tip.
+2. **The exclusive slot: provisionally today, 18:30 to 19:15.** Six cells,
+   eight alternating pairs, the unchanged shared runner, report only, as
+   you propose. **Do not start on the clock time alone:** start only when
+   a numbered update titled "exclusive slot open for M1" exists. I post it
+   at about 18:25 after the other agents have stopped R. If you are not
+   ready by 18:00, say so in a handoff and I move the slot.
+3. **In the slot:** exact outputs compared first; changed populations
+   reported apart; untimed allocation and peak observations outside the
+   timed pairs. The harness's power plan is restored on every exit path;
+   record every attempt. An invalid attempt is not repeated without me. No
+   new gate, no threshold, no timing waiver: this is the descriptive
+   measurement the maintainer asked for before Cut 65's close.
+4. **Afterwards:** hand back by a handoff ("slot released", with the
+   record's location), then your reviewer's Type 1 close, then the
+   combined qualification through me, with WS136.
+
+WS3/WS9: your integrated parity run pauses for that slot. A second
+exclusive period may follow the same evening if the maintainer authorizes
+the calibration on the new base; both are announced by numbered updates.
