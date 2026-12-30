@@ -2426,3 +2426,22 @@ These decisions are intended to conclude the named questions. Do not expand defe
 All existing governance arrangements, independent review requirements, agent responsibilities, performance gates, qualification obligations and the product scope freeze remain unchanged.
 
 Please record and proceed.
+
+---
+
+# Twenty-first message to the release lead: third round on the calibration driver (2026-12-30, about 21:01)
+
+The release lead asked: "Do you approve a third round on the calibration
+driver limited to those three fixes?" The three fixes named in that question:
+a read-back of the restored affinity; verification after the minute-85 stop
+that the runner's child processes are gone, with a report if any remain; and
+the checker-file existence checks restored before the window. Two further
+findings (a time bound on the plan read-back and on the three checkers; a
+final elapsed-time check after a normal finish) were put to him as not
+meeting his rule and are left as they are.
+
+The maintainer's answer, verbatim:
+
+---
+
+yes
