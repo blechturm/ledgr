@@ -445,3 +445,41 @@ WS3/WS9; not independently checked:
 No count in the table changed. For the maintainer this belongs to
 outstanding coverage: 47 recorded union hashes uncompared, two of them
 non-empty.
+
+## Independent repeat of the ten non-empty union hashes (2026-12-30, 09:56)
+
+Commissioned by the release lead under the maintainer's decision 5 of
+2026-12-30. A fresh Codex session, with its own replay script and scratch
+folder (`E:/ledgr-tmp/union-repeat/`), on the audit branch at `3a7233fff`.
+Result: **HOLDS WITH LIMITS.**
+
+- **Established by running.** All ten recorded occurrences
+  (`fe_bar_native` four, `fe_declared` four, `dense_risk_features` two)
+  were read from the pin's recorded outcomes without loading ledgr. The pin
+  build reproduces all ten recorded values. The current build reproduces
+  all ten current values. Each worker count was run separately; the `_w2`
+  runs returned worker staging evidence.
+- **Same union on both arms.** The declared feature identifiers match on
+  every row (17 features for the two feature workloads, one for
+  `dense_risk_features`; two identifiers carry a parameter suffix that
+  differs by build). The fingerprints differ on every row, and so does the
+  final hash rule: the current build hashes a record with a domain and a
+  version. So both the fingerprint rule and the union-hash rule changed
+  between the builds; the declared features did not.
+- **The rule on each arm.** Each build's installed `ledgr_feature_set_hash()`
+  called directly on the sweep's union returns the recorded hash (20 of 20).
+- **The comparison can fail.** One RSI window changed from 5 to 6 in a
+  scratch copy changes the hash on both arms.
+- **Read, not run.** The owner's comparison scripts compare regenerated
+  values with recorded ones, not a value with itself. One limit in them:
+  the earlier replay ran one-worker sweeps only and mapped each `_w2` row
+  to the one-worker result. The independent run closes that for these ten.
+- **Limit of the repeat.** The pin source tree lacks
+  `loop_workloads_features.R`; the checker recovered the recipe and corpus
+  from the recording commit `e3751521` and verified them byte for byte
+  before use. The owner's pipeline itself was not rerun.
+
+Unchanged and still open, as the maintainer asked to keep visible: the 47
+recorded union hashes outside the identity inventory are not compared; two
+of them are non-empty (`witness_prefix_reads_sweep`, `witness_sweep`, one
+shared value).
