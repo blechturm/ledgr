@@ -1,7 +1,7 @@
 # API name | mandatory steps separated by semicolons
 Certify / plan|Decide tier
 Certify / G0 build|Pin candidate and evidence;Build source archive;Upload G0 archive;Record R session;Upload job evidence
-Certify / Lint (formatting, blocking)|Verify G0 archive;Run formatting lint;Record R session;Upload job evidence
+Certify / Lint (formatting, blocking)|Verify G0 archive;Run formatting lint;Summarize formatting lint;Record R session;Upload job evidence
 Certify / R-CMD-check (ubuntu-debug-on)|Install a collation locale (Linux);Show a collation order that differs from C;Run README cold-start check;Run R CMD check;Compare debug off and on
 Certify / R-CMD-check (ubuntu-debug-off)|Install a collation locale (Linux);Show a collation order that differs from C;Run README cold-start check;Run R CMD check;Compare debug off and on
 Certify / R-CMD-check (ubuntu-r-floor)|Install a collation locale (Linux);Show a collation order that differs from C;Run README cold-start check;Run R CMD check;Compare debug off and on

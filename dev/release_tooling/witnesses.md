@@ -25,3 +25,27 @@ disposable-repository rehearsal covers protected approval, the agent-client
 boundary, publisher and artifact refusals, all six ruleset outcomes, actual
 promotion through site deployment, interruption and recovery, timings and
 unchanged production state. The current publisher only previews.
+
+## Second scratch run (cert/scratch-2, run 52757298424)
+
+| Job | Failing step | Class | Cause |
+| --- | --- | --- | --- |
+| G9 terminal evidence | Verify terminal evidence | Expected on a scratch run | Synthetic transport passed and the LDG-3463 guard refused qualification. |
+| Lint | Run formatting lint | Tooling defect | The relative output path breaks when lint switches to the extracted source tree. |
+| Lint | Summarize formatting lint | Tooling defect | The summary propagates the lint step's failure. |
+| Windows as CRAN | Verify G0 archive | Tooling defect | The checksum line differs at the platform-specific mode marker. |
+| Measured floor | Run measured floor checks | True finding about the tree | The candidate lacks the Cut 73 exact-restore interface. |
+| G7 site | Check documentation freshness | Tooling defect | The render loaded the checkout and required `decor` for native registration. |
+| Ubuntu R floor | Run README cold-start check | Tooling defect | README setup loads the checkout after the archive installs. |
+| Ubuntu debug off | Run README cold-start check | Tooling defect | README setup loads the checkout after the archive installs. |
+| Ubuntu debug on | Run README cold-start check | Tooling defect | README setup loads the checkout after the archive installs. |
+| G10 final | Verify census and write summary | Expected on a scratch run | Mandatory jobs failed and site and terminal proof were absent. |
+
+The run carried the development label and was ineligible for publication. The
+job tokens had read-only Actions, Contents and Metadata permissions. G9 verified
+candidate `f49bb3fb7` paired with evidence `8f8bffd59`. No publication write was
+attempted. The scratch branches produced one certification run and zero ordinary
+CI runs.
+
+The measured floor waits for Cut 73. G9 waits for LDG-3463. The lint result
+remains unknown until the path fix runs.

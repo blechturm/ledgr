@@ -204,7 +204,10 @@ jobs:
         working-directory: g0
         run: |
           test "$(git rev-parse HEAD)" = "$CANDIDATE"
-          sha256sum ledgr_*.tar.gz | cmp tarball.sha256 -
+          test -s ledgr_*.tar.gz
+          test -s tarball.sha256
+          digest=$(sha256sum -b ledgr_*.tar.gz | cut -c1-64)
+          test "$digest" = "$(cut -c1-64 tarball.sha256)"
           printf 'ARCHIVE=g0/%s\n' ledgr_*.tar.gz >> "$GITHUB_ENV"
 
       - uses: r-lib/actions/setup-r@v2
@@ -227,7 +230,7 @@ jobs:
             cp .lintr g0/ledgr/
             root=g0/ledgr commit=working-tree
           fi
-          Rscript --vanilla tools/run-advisory-lint.R "--root=$root" --output=lint-artifacts "--source-commit=$commit" --fail-on-findings=true
+          Rscript --vanilla tools/run-advisory-lint.R "--root=$root" "--output=$GITHUB_WORKSPACE/lint-artifacts" "--source-commit=$commit" --fail-on-findings=true
 
       - name: Summarize formatting lint
         if: always()
@@ -485,7 +488,7 @@ jobs:
           gh api "repos/$GITHUB_REPOSITORY/actions/runs/$GITHUB_RUN_ID/jobs?filter=all&per_page=100" > bundle/jobs.json
           # Keep native failure logs in the bundle and the full check directories in the job artifacts.
           find bundle -type f -path '*/ledgr.Rcheck/*' ! -name 00check.log ! -name 00install.out ! -name '*.Rout.fail' -delete
-          Rscript --vanilla dev/release_tooling/finalize.R >> bundle/summary.md
+          Rscript --vanilla dev/release_tooling/finalize.R | tee -a bundle/summary.md
       - name: Upload certification evidence
         if: always()
         uses: actions/upload-artifact@v4

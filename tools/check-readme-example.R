@@ -64,6 +64,7 @@ env <- new.env(parent = globalenv())
 output <- tempfile("README-", fileext = ".md")
 
 message("Executing README.Rmd chunks under installed-package semantics.")
+knitr::opts_knit$set(root.dir = check_lib)
 knitr::knit(input = readme, output = output, quiet = TRUE, envir = env)
 
 if (!exists("bt", envir = env, inherits = FALSE)) {
