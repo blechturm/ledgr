@@ -1,0 +1,3 @@
+"request","pulses","headers","axis_median","positions_length","held_median","axis_same","member_same","held_same","positions_same","whole_view_same","header_same","member_lists","distinct_header_digests","flag_names_are_the_axis_vector"
+"one",6229,6229,502,645,10,5777,5777,1939,0,0,5777,450,450,TRUE
+"other",7213,7213,500,645,10,6631,6631,2360,252,221,6631,580,580,TRUE
