@@ -50,9 +50,24 @@ Role: checkpoint for the release lead and the maintainer. Records are under
 
 ## Running now
 
-- Parity task 18 (the six corrections to the parity table) and the
-  reuse-first tooling inventory (task 16), both with Codex since about
-  03:00. Neither is reviewed yet; nothing from them goes on unreviewed.
+- The reuse-first tooling inventory (task 16), with Codex. Not reviewed
+  yet; nothing from it goes on unreviewed.
+
+## Parity table (completed after the first version of this file)
+
+- The six corrections of the repair check are in
+  `parity/maintainer_table.md`, with `parity/repair_check_answer.md`
+  (`185c183f`), sent for the independent check.
+- Outstanding coverage grew from 21 to 39 kinds: twelve supplementary
+  numeric kinds, three candidate-label kinds, two without an established
+  owner and one with open numeric attribution moved there, because no
+  direct comparison or exact rule supports them. Class counts in kinds:
+  8 direct, 36 conditional arithmetic, 8 identity, 27 structural, 39
+  outstanding.
+- For the maintainer: the table's last section prices four options
+  (recovery after durable completion, the recorded two-fold selection, full
+  two-worker traces, unread stored values) and asks which assertions remain
+  release obligations.
 
 ## Still owed, unchanged
 
