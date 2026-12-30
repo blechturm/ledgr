@@ -38,12 +38,51 @@ Cut 64 and not in the format step (LDG-3449).
 Both are history reads (gates 5 and 7). The decision read is slower by
 0.19 s but inside its gate (0.871 s against 1.00 s).
 
-With both R checks switched off the candidate's later history read is
-2.99 s against 2.79 s on the base and 2.90 s on integration. A repair that
-removed the whole per-pulse R cost would therefore leave the later-history
-ratio at roughly 1.03 to 1.07 against a limit of 1.05, under noise of about
-0.1 s. **A repair of the R check alone may not bring gate 5 inside.** The
-first-history gate has more room (the same remainder on 3.2 s).
+**Corrected at 03:30.** The first version of this section compared the
+switch-off run (2.99 s) with the base's fresh-process median (2.79 s) and
+gave a ratio of 1.03 to 1.07. WS3/WS9 pointed out that the switch-off reads
+are repeated in one process and are not comparable with fresh-process
+medians. That comparison is withdrawn.
+
+What the data support: the R check is about 0.4 s of the 0.5 to 0.6 s
+increase, and about 0.1 s (plus or minus about 0.1 s) is not separated.
+After a complete removal of the per-pulse cost the later-history ratio
+would read somewhere between about 1.00 and 1.07 against a limit of 1.05.
+**This diagnostic cannot say whether a repair of the R check alone brings
+gate 5 inside.** The first-history gate has more room (the same remainder
+on 3.2 s).
+
+## The decision read is not open
+
+The stored-row answer was removed because the accepted design requires the
+proof on that read: "A point verifies the complete prefix at the requested
+header, including a point served from stored decision rows"
+(`rfc_membership_authority_evidence_correspondence_v0_3_0_synthesis.md`,
+MA3; checked in the candidate tree). Restoring it would need MA3 changed.
+The gates do not need it: the decision read is under absolute limits and
+inside them. The WS132 handoff had disclosed the 0.2 s.
+
+## The history check and its measurement gap
+
+The per-pulse R check comes from review round 1, finding 1, enlarged by
+round 2's flag checks. WS3/WS9 measured the history read against the Cut 69
+build once, before round 1 (later 1.06, first 1.10, "the two 1.05 history
+gates are at risk"), and afterwards compared WS132 builds only with each
+other. WS3/WS9 records that omission as its own. The release lead did not
+ask for a base comparison after rounds 1 and 2 either.
+
+## The label defect
+
+WS3/WS9's note `label_defect.md` (`c46c4a67`): the work label's text lives
+in its local store registry, not in the frozen protocol. Proposed
+correction: one source text per sealed snapshot whatever the store schema.
+It rests on reading the two stores as one work (equal snapshot root, 29 of
+29 content digests equal); that reading is the maintainer's. Dry run: ten
+cells on the candidate with the corrected registry, 10 of 10 labels equal
+the A/A record's. A pass through the shared runner and checker was not
+possible as preparation: the runner needs the timing power plan, and the
+checker needs all eight pairs. It would take about twelve minutes on two
+cells and needs the maintainer's word for the plan.
 
 ## Constraint on any repair
 
