@@ -352,7 +352,7 @@ The structural fields retained here have named owners; ownership alone never est
 | --- | --- | --- |
 | All 47 attribute sets | +candidate_seed_contract, pulse_seed_contract, sweep_definitions; -seed_contract | Cut 54 / LDG-3398 |
 | All 47 attribute sets | +strategy_identity, strategy_source | Cut 52 / LDG-3377; Cut 55 typed component identity |
-| All 47 attribute sets | +strategy_record, reproducibility_level, cost_plan, risk_plan; -cost_plan_json, risk_plan_json | Cut 55 / LDG-3409 |
+| All 47 attribute sets | +strategy_record, reproducibility_level, cost_plan, risk_plan; -cost_plan_json, risk_plan_json | Cut 55 / LDG-3409, tickets.yml line 27780 |
 | candidate_features, 14 to 17 columns | +definition_links, candidate_row, feature_params_hash, alias_identity_map; -alias_map_json | LDG-3398 definition links / typed parameter fingerprints; LDG-3395 candidate row; LDG-3409 native alias identity. Full named-field evidence in pin_port_attention_owners.csv, not inferred from version alone. |
 | Provenance v2 to v5 | +strategy_identity, alias_map, alias_identity_map, candidate_seed_contract, pulse_seed_contract, params_hash, feature_params_hash, cost_plan, risk_plan; -alias_map_json, seed_contract, cost_plan_json, risk_plan_json | Cut 52 / LDG-3377; Cut 54 / LDG-3398; Cut 55 / LDG-3404 and LDG-3409. Changed identity leaves checked separately in class 3. |
 
@@ -416,13 +416,13 @@ No identity or fact-reference occurrence remains withheld by the locator gate. R
 | K13 | `equity_curve.` | Original 30 rows unchanged. Comparison 1 inventories all fields: 10 original rows remain unavailable on the current side; 20 restart rows agree, now including stored P&L. |
 | K14 | `ledger_events.` | Original 28 rows unchanged. Comparison 1 inventories all fields: 18 original rows remain unavailable on the current side; 10 restart rows give 120 value agreements and 190 paired absences. |
 | K15 | `run_diagnostics.` | Original 159 rows unchanged. Comparison 1 inventories all fields: 69 original rows remain unavailable on the current side; 90 restart rows give 1,452 value agreements and 348 paired absences. Native/JSON one-sided fields stay unavailable. |
-| K18 | `ledger_events.price` | [Preparation 34](whole_columns.md) confirms all 50 inventoried ledger-price column differences with the existing two-sided Cut 44 LDG-3346/3347 event-price replay (tickets.yml lines 22926?22936 and 23011?23022). Conditional on the recorded event inputs. |
+| K18 | `ledger_events.price` | [Preparation 34](whole_columns.md) confirms all 50 inventoried ledger-price column differences with the existing two-sided Cut 44 LDG-3346/3347 event-price replay (tickets.yml lines 22926 to 22936 and 23011 to 23022). Conditional on the recorded event inputs. |
 | K19 | `ledger_events.cash_delta` | Not established; no earlier bound credited. Some rows have scoped price/replay witnesses, but no complete field-specific direct or exact-rule comparison is established for this kind. |
 | K20 | `run_diagnostics.price` | Not established; no earlier bound credited. Some rows have scoped price/replay witnesses, but no complete field-specific direct or exact-rule comparison is established for this kind. |
-| K21 | `fills.price` | [Preparation 34](whole_columns.md) confirms all 50 inventoried fill-price column differences with the existing two-sided Cut 44 LDG-3346/3347 event-price replay (tickets.yml lines 22926?22936 and 23011?23022). Conditional on the recorded event inputs. |
-| K23 | `trades.price` | [Preparation 34](whole_columns.md) confirms all 27 inventoried trade-price column differences with the existing two-sided Cut 44 LDG-3346/3347 event-price replay (tickets.yml lines 22926?22936 and 23011?23022). Conditional on the recorded event inputs. |
-| K26 | `ledger_events.cash_delta` | Not established; no earlier bound credited. K26: agreement after rounding to eight decimals does not establish cash_delta arithmetic. |
-| K28 | `run_diagnostics, instrument decisions by time and instrument.price` | Not established; no earlier bound credited. Some rows have scoped price/replay witnesses, but no complete field-specific direct or exact-rule comparison is established for this kind. |
+| K21 | `fills.price` | [Preparation 34](whole_columns.md) confirms all 50 inventoried fill-price column differences with the existing two-sided Cut 44 LDG-3346/3347 event-price replay (tickets.yml lines 22926 to 22936 and 23011 to 23022). Conditional on the recorded event inputs. |
+| K23 | `trades.price` | [Preparation 34](whole_columns.md) confirms all 27 inventoried trade-price column differences with the existing two-sided Cut 44 LDG-3346/3347 event-price replay (tickets.yml lines 22926 to 22936 and 23011 to 23022). Conditional on the recorded event inputs. |
+| K26 | `ledger_events.cash_delta` | [Preparation 34 second pass](whole_columns.md#second-pass) reproduces both sides of both columns from own quantities, price rules and recorded fees. Cut 44 LDG-3346/3347, tickets.yml lines 22926-22936 and 23011-23022. |
+| K28 | `run_diagnostics, instrument decisions by time and instrument.price` | [Preparation 34 second pass](whole_columns.md#second-pass) reproduces every differing key in all 48 columns using each build's own input-close rule. Cut 44 LDG-3346, tickets.yml lines 22926-22936. |
 | K29 | `reader_refusal.` | Current-only reader refusal, no omitted pin value established |
 | K32 | `run_diagnostics.target` | Not established; no earlier bound credited. Some rows have scoped price/replay witnesses, but no complete field-specific direct or exact-rule comparison is established for this kind. |
 | K34 | `run_diagnostics.target_before_risk` | Not established; no earlier bound credited. Some rows have scoped price/replay witnesses, but no complete field-specific direct or exact-rule comparison is established for this kind. |
@@ -669,7 +669,7 @@ The 716 generated label occurrences move K115/K117/K118 from outstanding coverag
 | Scope | Observed differences or untested work | Evidence unavailable |
 | --- | --- | --- |
 | Walk-forward selection | All 233 differences have attribution within the stated limits. The 24 changed training scores remain conditional on assumed events; historical training fill order is unverified. | 530 walk-forward fields, including implicit storage and completion endpoints. |
-| Port | Preparation 34 processed all 499 residual columns in priority order, confirmed 176 and stopped at 303 unresolved observed differences. The [complete list](whole_columns.md) remains open. | Twenty shifted columns lack the failed-strategy diagnostic key in the retained public-reader capture. |
+| Port | [Preparation 34 second pass](whole_columns.md#second-pass) confirms 355 of 499 columns in total, leaves 124 unresolved and retains 20 unavailable. All requested kinds were reached. | The 20 comparisons pair pin storage with an integrated completed-run reader capture. The check record reports both builds stored the diagnostic and both openers refused. |
 | Stored and reader evidence | Both K3/K4 rules were checked. Missing live-reader endpoints remain outside the comparison. | Missing stored endpoints, 595 original deltas and the identity of the writer of the retained `failures` and `s2_cost_chain` stores. |
 | Unions | [Preparation 34](union_sweeps.md) ran both original pin sweeps and reproduced all 23 table digests. Both unchanged strategies are refused at integrated admission under Cut 52 LDG-3377. Original-sweep execution parity remains untested. | The other 45 current unions remain unavailable. |
 | Workers | Whether tracing affected scheduling, evaluation order or transient private state. | 46,146 pin worker fields. |
@@ -680,7 +680,7 @@ The four remaining groups comprise observed differences with incomplete attribut
 
 ### After preparation 34
 
-The commissioned [original union sweeps](union_sweeps.md) ended with two integrated admission refusals for the captured `kept` environment, owned by Cut 52 WS86 LDG-3377, 36d210b87 (tickets.yml lines 25692?25709). Both original pin sweeps reproduced their full retained digests. No original integrated sweep or prefix observer ran. No equality credit follows from these refusals.
+The commissioned [original union sweeps](union_sweeps.md) ended with two integrated admission refusals for the captured `kept` environment. The pin scanner missed `kept` in the original strategy, and its implementation separately allowed resolved mutable objects at Tier 2. The stricter integrated contract explicitly refuses implicit captured data (contracts.md lines 2832 to 2841), with the binding rule in 0e07ad5a9 and activation in 36d210b87, Cut 52 WS86 LDG-3377 (tickets.yml lines 25692 to 25709). This is a contracted compatibility change. A present-day expression requires a rewritten recipe and earns no original-execution credit. Both original pin sweeps reproduced their full retained digests. No original integrated sweep or prefix observer ran. See `origin/plan/release-v0.3.0:dev/release/v0.3.0/parity_check8.md`.
 
 The [499-column first pass](whole_columns.md) matched existing witnesses in the required priority and then stopped because 303 columns remained unresolved. It confirmed 176 attributions and recorded 20 unavailable public-reader columns. No independent agreement is credited to a missing side. The earlier 499 count is the input inventory, now partitioned below.
 
@@ -704,6 +704,38 @@ K18, K21 and K23 move from class 5 to class 2 because every differing event in t
 
 The taxonomy still has 118 kinds and 235 workload homes. The 303 unresolved columns comprise K19 (52), K20 (50), K28 (48), K79 (47), K82 (47), K83 (22), K32/K34 (11 each), K38/K40 (six each), K26 (two) and K46 (one). [Each key and up to three examples](E:/ledgr-tmp/pin-port-all/prep34/columns/verified/unresolved.csv) remain recorded in the first-pass evidence.
 
-The 20 unavailable columns share diagnostic key `a0-failures-bad/1`, which is absent from the retained public-reader output. Earlier stored-row checks are a separate surface. They do not create the missing reader row. K83's 56 numeric witnesses do not close its 22 whole-payload differences. The typed comparison retained 31 encoded differences whose historical codec lengths were invalid after capture sanitization. Those differences remain unresolved.
+The 20 unavailable comparisons pair pin storage with an integrated completed-run reader capture that skipped diagnostics when its opener refused, including key `a0-failures-bad/1`. In the fresh runs reported in `origin/plan/release-v0.3.0:dev/release/v0.3.0/parity_check8.md`, both builds stored this failed-strategy diagnostic row, and both openers returned `ledgr_run_not_complete`. The retained comparisons lack comparable endpoints; this capture asymmetry does not establish a product difference in row retention. K83's 56 numeric witnesses do not close its 22 whole-payload differences. The typed comparison retained 31 encoded differences whose historical codec lengths were invalid after capture sanitization. Those differences remain unresolved.
 
 The stop precludes deeper investigation in this run. Internal assertions and unported recipes, missing endpoints, deltas and worker evidence were not commissioned or started. The release-candidate comparison remains mandatory. All earlier preparation files keep their historical scope.
+
+
+### After preparation 34, second pass
+
+The maintainer lifted the first-pass threshold. The [second pass](whole_columns.md#second-pass) reached all 303 previously unmatched columns by kind, in the commissioned order. It adds 179 confirmations, increasing 176 to 355 and reducing 303 unresolved to 124. Twenty first-pass unavailable columns remain unchanged. No valid numeric field replay failed to reproduce a side.
+
+| Second-pass population | Confirmed attribution | Unresolved observed difference | Unavailable evidence |
+| --- | ---: | ---: | ---: |
+| K19 and K26 cash delta | 52 | 2 | 0 |
+| K20 and K28 prices | 97 | 1 | 0 |
+| K32/K34/K38/K40 targets | 30 | 4 | 0 |
+| K46 ledger price | 0 | 1 | 0 |
+| K79 and K82 typed members | 0 | 94 | 0 |
+| K83 whole payloads | 0 | 22 | 0 |
+| Second pass, 303 columns | 179 | 124 | 0 |
+| All 499 columns | 355 | 124 | 20 |
+
+The [numeric checks](E:/ledgr-tmp/pin-port-all/prep34/second/report-verified/numeric_cells.csv) retain 27,094 literal reproductions and 48 side checks with no rebuilt rule. Arithmetic is conditional on each side's recorded quantity, fee, equity, holdings and authored inputs. K26 and K28 now have complete differing-key coverage under Cut 44 LDG-3346/3347 (tickets.yml lines 22926-22936 and 23011-23022). They move from class 5 to class 2. Other partially closed kinds keep their homes. No workload changes home.
+
+| Class | Before second pass, kinds / workloads | After, kinds / workloads |
+| --- | ---: | ---: |
+| 1. Independently compared economic events | 19 / 94 | 19 / 94 |
+| 2. Conditional arithmetic | 39 / 63 | 41 / 63 |
+| 3. Identity reconciliation | 11 / 5 | 11 / 5 |
+| 4. Structural differences | 27 / 0 | 27 / 0 |
+| 5. Outstanding coverage | 22 / 73 | 20 / 73 |
+
+The taxonomy retains 118 kinds and 235 workload homes. The eight unresolved numeric columns are the two K19 ordering cases, tight_cash K20, four dense_risk_features target columns and the s4_acq_held K46 ordering case. The [124-column list and examples](whole_columns.md#second-pass) also cover 47 K79, 47 K82 and 22 K83 columns. The original 31 invalid encoded differences remain unresolved after retained-RDS recovery attempts. Confirming individual typed or diagnostic leaves did not close the whole records.
+
+Two K32 harness defects, an omitted equity attachment and fall-through into the price handler, were corrected within the kind. The invalid price-to-target comparisons are superseded by the valid target run. The report retains the attempts and their times. Twelve planted field or member changes were detected. No valid numeric failure triggered the new stop rule.
+
+Earlier first-pass and preparation 31 results retain their stated limits, including the conditional training-event reconstruction. The union admission results are unchanged. No internal-assertion campaign, missing-endpoint discovery, delta recovery or worker capture was started. Release-candidate comparison remains mandatory.
