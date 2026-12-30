@@ -64,7 +64,7 @@ and expectation, walk expectation, common useful work and all thresholds,
 and "the refusal of any further unexplained difference". His required
 limitation is quoted here:
 
-> this fixture primarily qualifies the assembly workload and provides limited independent economic assurance because none of its candidates closes a trade.
+> Record explicitly that this fixture primarily qualifies the assembly workload and provides limited independent economic assurance because none of its candidates closes a trade.
 
 Source ledger (paths relative to the repository):
 - dev/bench/timing/protocols/cut56-assembly/workloads.R lines 2-13 are copied
@@ -1091,3 +1091,122 @@ no historical file or external reference is read at run time.
 1000,1000,1000,"strategy_68e377dc90a2",2084449444,"1003",0
 <!-- /base-sweep.csv -->
 ```
+
+## First correction round
+
+Before either cell's clock, verify every installed package file against the
+provisioning manifest root below, including loader, lazy-load database/index
+and DLL. Markers must agree with that root. Independently construct three
+grid labels and require historical strategy_ plus 12 hex digits on the base,
+or Cut 58 c plus seven hex digits on the candidate. Both cells use both checks.
+Capture a manifest only from the trusted pinned install at provisioning:
+`Rscript --vanilla dev/audit/ws3_ws9/tools/cut56_manifest.R <library> <full-commit> <new-output.csv>`.
+Freeze SHA-256 of its unnamed file/sha256 column list (R serialization v2) below and retain
+the per-file CSV with provisioning evidence. Do not generate an expectation
+from the library under test during execution. These rehearsal roots were
+captured from the supplied installs; they do not prove their original provisioning.
+A fresh shared-runner install must match the pinned bytes or refuse; qualify
+and freeze its provisioning manifest before registration. No harness change.
+Standalone loaded-library preflight: `Rscript --vanilla dev/audit/ws3_ws9/tools/cut56_preflight.R <library> <protocol-folder>`.
+
+The full sweep reference hashes every deterministic column, every column's
+schema/attributes (including timing-column schema), and the result attributes.
+Values of t_engine, t_results and t_fills_extract alone are timing exclusions.
+The sweep_id attribute is nondeterministic: R/sweep.R ledgr_generate_sweep_id
+binds PID, counter and wall time, so it is excluded from deterministic equality.
+Only named, pinned provenance differences are normalized:
+- candidate_id and candidate_features$candidate_label: the same approved Cut 58
+  LDG-3437 label vector, still validated by the unchanged four-vector digest.
+- provenance$snapshot_hash and attribute snapshot_hash: snapshot rule 5 to 6,
+  Cut 57 LDG-3421, e8287b3bd; exact roots pinned in assembly_normal, with every
+  provenance record required to remain ledgr_provenance_v5. This is identity
+  provenance, not permission to change any economic or seed value.
+- attribute feature_engine_version: Cut 22 decision 5's code fingerprint,
+  R/features-engine.R ledgr_feature_engine_version hashes the explicitly bound
+  preparation/identity helpers' bodies and formals. The two exact observed
+  fingerprints are pinned; changing bound helper code changes this provenance.
+All other schema, columns, nested parameters, provenance and deterministic
+attributes must match the frozen base. No additional real difference was found.
+The result summary/sidecar pairs its workload-check verdict with the full
+maintainer limitation. It is not a shared-checker gate verdict.
+
+Common work additionally binds the actual bars (instruments, dates and prices)
+and a label-independent specification of grids, full parameters, master input
+seeds, train/test windows, opening and costs. The same specification supplies
+the grids, seeds and windows actually passed to the public calls. Its frozen
+fingerprint is checked before either clock. Instrument/date/seed drift refuses.
+Historical expectations, matrix, thresholds and bounds are unchanged.
+
+```csv
+<!-- install-roots -->
+"build","root"
+"ed259ed09d3a11afc1d09ec6399ad7e741a5df32","d159ea2c6511467f7c2960094571bb2e01466cb75ba6561db97530b51bb98afb"
+"5bec69a3e7e5846789bbb221d46d12dae865450d","a1009f7997b0f30bb5a787bbfde438d673b597bcd412b603b7e183cedfaeb574"
+<!-- /install-roots -->
+```
+
+```csv
+<!-- whole-sweep -->
+"field","sha256"
+"candidate_id","34a9436294cf2e1644f56b42f930e49a3fe0875becf3d9d2a38dc56ea92e3637"
+"candidate_row","34934b11db51d9c0af1329a081f533185191ab4c39bca695753726fcd462770c"
+"status","37e83ac316cf8260528f26ec52cb9d7dcb40854a3a6ab31b15691993839148d0"
+"completion_evidence_available","16c73dd59c9c9bb507a3cfe3584a832641fe5ef21d521ff536f24c95708aa868"
+"completion_status","37e83ac316cf8260528f26ec52cb9d7dcb40854a3a6ab31b15691993839148d0"
+"requested_start_utc","fc38ca077f4c713c1bd93c24741918ddbf734e1f56e6d96dd76b109f0ad1ab3a"
+"requested_end_utc","7bd10c33270de28f47e8b4b76a2b85b29122d4aad8d733ccbf8c503d885bdc65"
+"achieved_start_utc","fc38ca077f4c713c1bd93c24741918ddbf734e1f56e6d96dd76b109f0ad1ab3a"
+"achieved_end_utc","7bd10c33270de28f47e8b4b76a2b85b29122d4aad8d733ccbf8c503d885bdc65"
+"stop_reason","fb86e46f141ec50c495766bf07f650b7dfa89c10241f10360a2bb5c893619432"
+"last_fully_valued_ts_utc","7bd10c33270de28f47e8b4b76a2b85b29122d4aad8d733ccbf8c503d885bdc65"
+"last_executed_ts_utc","a2e3afda9d9e530ccddc47b67ce8fe122638ca7f44c294f3caafd2162ef359ad"
+"complete_performance","16c73dd59c9c9bb507a3cfe3584a832641fe5ef21d521ff536f24c95708aa868"
+"affected_instrument_ids","b56719dda25b7f4f2f021a02932698cfee1dc995cc50cc50689f3ec9177be3bb"
+"affected_exposure","91176379537de6479de98fe140843a08fe8a1d4605ab4290a774e8838cdfd80d"
+"affected_exposure_ts_utc","d9eb4cefa470bbf92c628aca71564d37c1df97081777bae08284a415065e8478"
+"affected_exposure_basis","fb86e46f141ec50c495766bf07f650b7dfa89c10241f10360a2bb5c893619432"
+"assumptions_available","16c73dd59c9c9bb507a3cfe3584a832641fe5ef21d521ff536f24c95708aa868"
+"valuation_state","72ce1e8bcfd2de52ce37cfaf2a4ad339a7245b85557e52ffbf11a1c70ecf8693"
+"frozen_instrument_sessions","b5ba4ca77dccd97aac74bbc718c40dc139e3fed1807e7d3c97f1833ca7608d68"
+"max_frozen_equity_weight","2223231bbcface01dae644b0100d8a3195283b1cc27177afc424681cf8ce74ad"
+"frozen_at_end_value","2223231bbcface01dae644b0100d8a3195283b1cc27177afc424681cf8ce74ad"
+"assumed_terminal_outcomes","b5ba4ca77dccd97aac74bbc718c40dc139e3fed1807e7d3c97f1833ca7608d68"
+"final_equity","991c58167e9dd77cc87147c6eb8cccd7c06ff1b47ff5cd378dc9d955d50fc88b"
+"total_return","61f4d8f925cbf5d6a86f371d7440c532e70860917520813d117c1665b7cee1ac"
+"annualized_return","981abd448e6cdd9f3a339bb283d34f7c26bd6575066dc02fc161235f7e784cb4"
+"volatility","45b3ca8a43db83d6b8de709b3083ae0e054f50e47ae5b2695a27f240a0ae62ba"
+"sharpe_ratio","aa3daaf8984141aacb74943ef9e5003eeff7d7db14987a2b1b9fc1a7679b7d47"
+"max_drawdown","2223231bbcface01dae644b0100d8a3195283b1cc27177afc424681cf8ce74ad"
+"n_trades","b5ba4ca77dccd97aac74bbc718c40dc139e3fed1807e7d3c97f1833ca7608d68"
+"win_rate","91176379537de6479de98fe140843a08fe8a1d4605ab4290a774e8838cdfd80d"
+"avg_trade","91176379537de6479de98fe140843a08fe8a1d4605ab4290a774e8838cdfd80d"
+"time_in_market","02d499a851b093bcdffcfafd91c805731914cd9a2456aedfa4c43430782af60a"
+"execution_seed","ffd70399e6a65cae52b0ffc601b4ccc0b8b9e4c6143fbd984439f256338b1e65"
+"error_class","fb86e46f141ec50c495766bf07f650b7dfa89c10241f10360a2bb5c893619432"
+"error_msg","fb86e46f141ec50c495766bf07f650b7dfa89c10241f10360a2bb5c893619432"
+"params","293be906b025a811274f3b99ab9081b664ec5e9a43036b73b1e00fd77c275d61"
+"feature_params","3e7289131de5b708bbdfc41b5d0c84df146f4764494bb3abdeedc67584498a67"
+"warnings","3e7289131de5b708bbdfc41b5d0c84df146f4764494bb3abdeedc67584498a67"
+"diagnostics","5b8f1da5ecf64d05f1a1a8a79cc2f456906014ca268c8d1e8b5ebf01d8e7598b"
+"feature_fingerprints","b56719dda25b7f4f2f021a02932698cfee1dc995cc50cc50689f3ec9177be3bb"
+"risk_chain_hash","9cdca3042c4c093455ec990b8f95dc0d0263965266e3dca59b279c7c91690b69"
+"provenance","9e583fb5ea817d8e73c7f5dc8c7da6abca3969086644c022b2b1caeff512df56"
+"schema","45b4ac38bbe9f687ce0d938e2d02e8020c6a591d87da135ddaf031a5ec8f6a1e"
+"attributes","0512c5863e4b86c0ffa05fa4238db3cd34f7875dbc5863451ff3deb6910e6b67"
+<!-- /whole-sweep -->
+```
+
+```csv
+<!-- input-roots -->
+"kind","root"
+"sweep","1920bfd5cfdefe7c1e4274c91cb0af51d8073b3118309fdb899684f733bda56f"
+"walk","4506917546f8d47bca320a5700f51d8d6ebc01bff68161e7174d1212905391b4"
+<!-- /input-roots -->
+```
+
+Result summary after the shared checker (retain both outputs):
+`Rscript --vanilla dev/audit/ws3_ws9/tools/cut56_summary.R <sidecar-directory>`.
+It refuses a missing or altered full limitation, and prints it beside its
+workload-check PASS. The shared checker's gate verdict remains authoritative.
+The earlier source ledger describes the initial draft; correction 1 changes
+argument plumbing to the input specification and adds the preflight/full checks.

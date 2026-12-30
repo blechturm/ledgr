@@ -24,6 +24,70 @@ assembly_expectation <- function(build) {
   if (!build %in% names(map)) stop("no expectation for build")
   unname(map[[build]])
 }
+
+assembly_hash <- function(x) digest::digest(x, algo = "sha256", serializeVersion = 2L)
+assembly_block <- function(name) {
+  lines <- readLines(file.path(dirname(assembly_source), "protocol.md"))
+  paste(lines[seq.int(match(paste0("<!-- ", name, " -->"), lines) + 1L,
+    match(paste0("<!-- /", name, " -->"), lines) - 1L)], collapse = "\n")
+}
+assembly_manifest <- function(lib) {
+  package <- file.path(lib, "ledgr")
+  files <- sort(list.files(package, recursive = TRUE, all.files = TRUE), method = "radix")
+  files <- files[!dir.exists(file.path(package, files))]
+  data.frame(file = files, sha256 = unname(vapply(file.path(package, files),
+    digest::digest, "", algo = "sha256", file = TRUE)))
+}
+assembly_preflight <- function(build) {
+  lib <- dirname(getNamespaceInfo(asNamespace("ledgr"), "path"))
+  refs <- utils::read.csv(text = assembly_block("install-roots"), stringsAsFactors = FALSE)
+  root <- assembly_hash(unname(as.list(assembly_manifest(lib))))
+  stopifnot(identical(root, refs$root[refs$build == build]))
+  assembly_labels(build)
+  root
+}
+assembly_labels <- function(build) {
+  grid <- ledgr_strategy_grid(n = 1:3)
+  labels <- grid$labels
+  pattern <- if (assembly_expectation(build) == "historical") "^strategy_[0-9a-f]{12}$" else "^c[0-9a-f]{7}$"
+  stopifnot(length(labels) == 3L, all(grepl(pattern, labels)))
+  invisible(labels)
+}
+assembly_inputs <- function(kind) {
+  list(kind = kind, seed = if (kind == "sweep") 12L else 42L,
+    strategy = if (kind == "sweep") data.frame(n = 1:1000) else data.frame(k = 1:500),
+    features = if (kind == "walk") data.frame(n = 3:2) else NULL,
+    windows = if (kind == "walk") c("2020-01-01", "2020-01-12T23:59:59Z", "4 days", "4 days") else NULL,
+    opening = 1000, costs = "zero", quantity = if (kind == "sweep") "n modulo 3" else "one above SMA")
+}
+assembly_fingerprint <- function(s, inputs) assembly_hash(list(inputs, attr(s, "assembly_bars")))
+assembly_normal <- function(v, build) {
+  historical <- assembly_expectation(build) == "historical"
+  root <- if (historical) "0aa84b16e92067f423ab72243da59d5b97eb7d04006eae1ec381a70a8689a5bc" else
+    "a3b0345713cb0730cb3850bd3dc31b31ee2d7dbdd3f8ebce0f9c292496b631c4"
+  engine <- if (historical) "b0d3b4d750cb9df76a6000770d101638973ac49edce7438bfdc005de02c4b122" else
+    "feeb7db59739d7d56ecc00c227252aa9e586b8f60747d170beae0a348b3bef00"
+  stopifnot(identical(attr(v, "snapshot_hash"), root), identical(attr(v, "feature_engine_version"), engine),
+    all(vapply(v$provenance, function(p) identical(p$snapshot_hash, root) &&
+      identical(p$provenance_version, "ledgr_provenance_v5"), logical(1))))
+  attrs <- attributes(v)
+  stopifnot(identical(attrs$candidate_features$candidate_label, v$candidate_id))
+  attrs$candidate_features$candidate_label <- assembly_reference$candidate_id
+  attrs$snapshot_hash <- "snapshot-rule-5-or-6"; attrs$feature_engine_version <- "bound-feature-code"
+  attrs$sweep_id <- NULL # Generated from PID, counter and wall time; not deterministic.
+  cols <- as.list(v)
+  schema <- lapply(cols, function(x) list(typeof(x), class(x), attributes(x)))
+  cols$candidate_id <- assembly_reference$candidate_id
+  cols$provenance <- lapply(cols$provenance, function(p) { p$snapshot_hash <- "snapshot-rule-5-or-6"; p })
+  cols[c("t_engine", "t_results", "t_fills_extract")] <- NULL
+  c(lapply(cols, assembly_hash), list(schema = assembly_hash(schema), attributes = assembly_hash(attrs)))
+}
+assembly_whole <- function(v, build) {
+  expected <- utils::read.csv(text = assembly_block("whole-sweep"), stringsAsFactors = FALSE)
+  actual <- unlist(assembly_normal(v, build))
+  stopifnot(identical(names(actual), expected$field), identical(unname(actual), expected$sha256))
+}
+
 # Same two public workflows for timing and the separate installed checks.
 assembly_snapshot <- function(kind, path) {
   walk <- kind == "walk"
@@ -35,17 +99,20 @@ assembly_snapshot <- function(kind, path) {
   s <- ledgr_snapshot_from_df(bars, data.frame(instrument_id = id),
     snapshot_id = if (walk) "case" else "shape", db_path = path, price_basis = "split_adjusted")
   ledgr_snapshot_close(s)
-  ledgr_snapshot_open(path, verify = TRUE)
+  s <- ledgr_snapshot_open(path, verify = TRUE)
+  attr(s, "assembly_bars") <- bars
+  s
 }
 
 assembly_run <- function(s, kind) {
+  inputs <- assembly_inputs(kind)
   if (kind == "sweep") {
     ex <- ledgr_experiment(s, function(ctx, params) {
       t <- ctx$flat()
       t[] <- params$n %% 3
       t
     }, opening = ledgr_opening(1000), cost_model = ledgr_cost_zero())
-    return(ledgr_sweep(ex, ledgr_strategy_grid(n = seq_len(1000L)), seed = 12L))
+    return(ledgr_sweep(ex, ledgr_strategy_grid(n = inputs$strategy$n), seed = inputs$seed))
   }
   ex <- ledgr_experiment(s, function(ctx, params) {
     t <- ctx$flat()
@@ -53,10 +120,10 @@ assembly_run <- function(s, kind) {
     t
   }, features = ledgr_feature_map(average = ledgr_ind_sma(ledgr_param("n"))),
   opening = ledgr_opening(1000), cost_model = ledgr_cost_zero())
-  g <- ledgr_grid_cross(strategy = data.frame(k = seq_len(500L)), features = ledgr_feature_grid(n = 3:2))
-  f <- ledgr_folds_rolling("2020-01-01", "2020-01-12T23:59:59Z",
-    train_window = "4 days", test_window = "4 days")
-  wf <- ledgr_walk_forward(ex, g, f, ledgr_rule_argmax("sharpe_ratio"), seed = 42L)
+  g <- ledgr_grid_cross(strategy = inputs$strategy, features = ledgr_feature_grid(n = inputs$features$n))
+  f <- ledgr_folds_rolling(inputs$windows[1], inputs$windows[2],
+    train_window = inputs$windows[3], test_window = inputs$windows[4])
+  wf <- ledgr_walk_forward(ex, g, f, ledgr_rule_argmax("sharpe_ratio"), seed = inputs$seed)
   invisible(lapply(Filter(function(x) inherits(x, "ledgr_backtest"), wf$test_runs), close))
   wf
 }
@@ -67,6 +134,7 @@ assembly_check <- function(v, kind, build) {
     stopifnot(nrow(v) == 1000L, ncol(v) == 46L, all(v$status == "DONE"),
       identical(v$candidate_row, 1:1000),
       identical(v$final_equity, 1000 + (1:1000 %% 3) * 3))
+    assembly_whole(v, build)
     facts <- list(v$candidate_id, v$execution_seed, v$final_equity, v$n_trades)
     observed <- data.frame(position = seq_len(nrow(v)), candidate_row = v$candidate_row,
       strategy_n = vapply(v$params, function(p) p$n, integer(1L)), candidate_id = v$candidate_id,
@@ -106,18 +174,24 @@ assembly_check <- function(v, kind, build) {
 
 assembly <- function(args, work_dir) {
   kind <- args$kind; build <- assembly_build(); assembly_expectation(build)
+  manifest <- assembly_preflight(build)
   stopifnot(kind %in% c("sweep", "walk"), Sys.getenv("LEDGR_INTERNAL_DEBUG") != "1")
   s <- assembly_snapshot(kind, file.path(work_dir, "book.duckdb"))
   on.exit(ledgr_snapshot_close(s))
+  fingerprint <- assembly_fingerprint(s, assembly_inputs(kind))
+  input_refs <- utils::read.csv(text = assembly_block("input-roots"), stringsAsFactors = FALSE)
+  stopifnot(identical(fingerprint, input_refs$root[input_refs$kind == kind]))
   start <- as.numeric(Sys.time())
   v <- assembly_run(s, kind)
   elapsed <- as.numeric(Sys.time()) - start
   checked <- assembly_check(v, kind, build)
+  checked$work <- paste(checked$work, fingerprint)
   sidecar <- Sys.getenv("WS3_SIDECAR")
   if (!nzchar(sidecar) || !dir.exists(sidecar)) stop("WS3_SIDECAR must name an existing evidence directory")
   row <- data.frame(pid = Sys.getpid(), kind = kind, build = build, warm = elapsed,
     actual_digest = checked$actual_digest, expected_digest = checked$expected_digest,
-    expectation = checked$expectation, work = checked$work)
+    expectation = checked$expectation, manifest = manifest, inputs = fingerprint, work = checked$work,
+    verdict = "PASS (workload checks only)", limitation = "Record explicitly that this fixture primarily qualifies the assembly workload and provides limited independent economic assurance because none of its candidates closes a trade.")
   utils::write.csv(row, file.path(sidecar, sprintf("slot_%d.csv", Sys.getpid())), row.names = FALSE)
   list(seconds = c(warm = elapsed), work = checked$work)
 }
