@@ -72,3 +72,11 @@ On merge `9e4aad784` (helper change `87721f63b`), renewed the exact-byte pin to 
 Ran one untimed two-book counts rehearsal per arm, serially: both complete work strings and each book's work are unchanged from `check3/` and equal across arms; companion checker passes both observations with NA-only clocks.
 All 92 retained planted cases, 28 invalid-type cases, six economic-series cases and six first-check cases refuse again. Raw grouped-count and manifest checks were replayed; no performance verdict.
 Evidence: `E:/ledgr-tmp/night-prep/26/check4/` (scripts, work strings, manifests, refusals). Only this report and the pin changed; shared helper untouched, path restrictions observed, no commit. Final lines: workload 236, companion 146, protocol 65, matrix 2, thresholds 2, report 74.
+
+## Second correction round
+On `e063fcce6`, reproduced all three reported passes before editing; retained scripts, copies and `before.csv`/`after.csv` in `E:/ledgr-tmp/night-prep/26/round2/`.
+4. Missing seconds with integer-zero total now refuses. Require exactly one plain numeric seconds entry per book and scalar numeric series/reset clocks. Ten cases refuse: original plus short/long, character/logical/factor/list/matrix vectors and duplicate/partial field names; complete integer-zero vectors still pass.
+5. Deleted reset run list now refuses. Require one exact `runs` field identical to `character()`. Six cases refuse: missing, empty numeric/list, populated character, duplicate field and partial field name; clean explicit empty character lists pass.
+6. Exported CSV table-name change now refuses. Compare the entire CSV schema and grouped rows against recomputation from raw calls. Seven cases refuse: original plus missing/duplicate rows, changed count/phase, missing/extra columns; clean exports pass.
+Fresh two-book timed rehearsals pass on both builds with identical per-book and complete work strings, unchanged from `check3/`; companion manifest check passes both. Retained clean counts, profile and 51-book reset controls also pass. All 23 targeted mutations refuse.
+Changed only these validations and this report; path restrictions observed, one own R process at a time, no commit. Final lines: workload 246 (86 above 160, checks retained), companion 146, protocol 65, matrix 2, thresholds 2, report 82.

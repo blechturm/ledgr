@@ -31,6 +31,8 @@ short_build <- function() {
   build
 }
 short_check <- function(x, mode = x$mode) {
+  plain_numeric <- function(value, n) typeof(value) %in% c("integer", "double") &&
+    is.null(attributes(value)) && length(value) == n
   stopifnot(length(mode) == 1L, mode %in% c("clock", "reset", "counts", "profile"), identical(x$mode, mode),
     identical(x$timed, mode %in% c("clock", "reset")), mode != "reset" || x$reset, mode != "clock" || !x$reset)
   stopifnot(x$n >= 2L, length(x$books) == x$n, identical(x$clocks$book, seq_len(x$n)),
@@ -61,13 +63,16 @@ short_check <- function(x, mode = x$mode) {
   }
   stopifnot(length(x$stores) == if (x$reset) 2L else 1L,
     !anyDuplicated(vapply(x$stores, `[[`, "", "path")))
-  for (s in x$stores) stopifnot(identical(s$before_create, FALSE), length(s$runs) == 0L,
+  for (s in x$stores) stopifnot(identical(s$before_create, FALSE), sum(names(s) == "runs") == 1L,
+    identical(s[["runs", exact = TRUE]], character()),
     identical(s$path, s$actual), file_test("-f", s$path))
   rows <- vapply(x$persisted, function(p) paste(p$rows, collapse = "/"), "")
   if (length(unique(rows)) != 1L) stop("short books: persisted rows differ")
   work <- paste(work, "persisted", rows)
   expected <- paste("books", x$n, work[[1L]], x$input_digest)
   if (!identical(work, x$clocks$work) || !identical(x$work, expected)) stop("short books: work label differs")
+  stopifnot(sum(names(x$clocks) == "seconds") == 1L, plain_numeric(x$clocks[["seconds", exact = TRUE]], x$n),
+    identical(names(x$seconds), "series"), plain_numeric(unname(x$seconds), 1L), plain_numeric(x$reset_seconds, 1L))
   if (x$timed && (any(!is.finite(x$clocks$seconds) | x$clocks$seconds < 0) ||
       !identical(x$seconds[["series"]], sum(x$clocks$seconds)) ||
       !is.finite(x$reset_seconds) || x$reset_seconds < 0)) stop("short books: invalid clock")
@@ -221,7 +226,12 @@ short_observation_check <- function(x, mode, path) {
     summaryRprof(files[[1L]])
     stopifnot(all(c("fun", "total.time", "self.time") %in% names(utils::read.csv(files[[2L]]))))
   }
-  if (mode == "counts") short_audit_check(x, utils::read.csv(files[[1L]], stringsAsFactors = FALSE))
+  if (mode == "counts") {
+    calls <- utils::read.csv(files[[1L]], stringsAsFactors = FALSE)
+    short_audit_check(x, calls)
+    exported <- utils::read.csv(files[[2L]], stringsAsFactors = FALSE, check.names = FALSE)
+    if (!identical(exported, short_counts(calls))) stop("Exported counts CSV differs from raw-call groups")
+  }
   invisible(x)
 }
 short_summary <- function(x) {
