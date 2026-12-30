@@ -34,6 +34,14 @@ measure_scratch <- function(path) {
   path
 }
 
+measure_elapsed <- function(start, end = as.numeric(Sys.time()), timed = TRUE) {
+  if (!timed) return(NA_real_)
+  if (length(start) != 1L || length(end) != 1L || !is.finite(start) || !is.finite(end) || end <= start)
+    stop(structure(list(message = "Invalid observation: clock_end_not_later", call = NULL,
+      reason = "clock_end_not_later"), class = c("measure_invalid_observation", "error", "condition")))
+  end - start
+}
+
 measure_worker <- function(script, args, lib, commit, duckdb, temp, result,
                            max_minutes = 2, max_gib = 2, min_free_gib = 1) {
   measure_build(lib, commit, duckdb)
@@ -51,7 +59,7 @@ measure_worker <- function(script, args, lib, commit, duckdb, temp, result,
             TMPDIR = temp, TMP = temp, TEMP = temp),
     stdout = paste0(result, ".stdout.log"), stderr = paste0(result, ".stderr.log"),
     error_on_status = FALSE, timeout = 1000 * (60 * max_minutes + 10))
-  wall <- as.numeric(Sys.time()) - started
+  wall <- measure_elapsed(started)
   list(status = child$status, wall_seconds = wall, result_file = result,
        result = if (file.exists(result)) readRDS(result) else NULL)
 }
@@ -60,7 +68,7 @@ measure_worker <- function(script, args, lib, commit, duckdb, temp, result,
 # than treating later clocks as independent of the clocks preceding them.
 measure_summary <- function(rows, groups) {
   stopifnot(all(c(groups, "seconds") %in% names(rows)), nrow(rows) > 0L)
-  if (any(!is.finite(rows$seconds) | rows$seconds < 0)) stop("Invalid clock seconds")
+  if (any(!is.finite(rows$seconds) | rows$seconds <= 0)) stop("Invalid observation: clock_end_not_later")
   parts <- split(rows, interaction(rows[groups], drop = TRUE))
   do.call(rbind, lapply(parts, function(x) {
     cbind(x[1L, groups, drop = FALSE], n = nrow(x), median = median(x$seconds),
