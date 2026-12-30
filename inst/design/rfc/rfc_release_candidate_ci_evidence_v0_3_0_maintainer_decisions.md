@@ -37,6 +37,53 @@ remains the authoritative certificate. Conditions:
 No publication, credential or remote-protection change is authorized by this
 acceptance.
 
+## Amendments of 2026-12-30 (maintainer)
+
+Decided by the maintainer on 2026-12-30
+([record](https://github.com/blechturm/ledgr/blob/7268c2b69/dev/release/v0.3.0/maintainer_decisions_2026-12-30.md),
+"Fifth message"). They bind the tooling cut (T7) and amend the clauses
+named. Acceptance does not claim implementation.
+
+1. **Terminal identity paths (Section 2.3, reference rules).** Both fixed
+   references to "the eight paths" now read "the paths approved in the
+   accepted LDG-3463 transition record". That record is the single
+   authoritative source for the permitted transition set. The constructor,
+   the certification checks and the refusal witnesses use that same
+   source. The 25 paths observed in the LDG-3462 diagnostic run remain
+   the scope of investigation; this amendment does not accept them.
+   Whole-payload equality, every other reference rule, the independent
+   review and the maintainer's separate acceptance of LDG-3463 stand.
+2. **Publication order (synthesis D9, steps 5 to 9).** After successful
+   verification and approval the publication workflow: fast-forwards
+   `main` to the certified candidate; creates the release tag at that
+   commit; creates the curated GitHub Release with the certified source
+   archive, the certificate and the required evidence attachments;
+   deploys the certified website bundle unchanged; performs the read-back,
+   the smoke checks and the publication closeout. The Release now
+   precedes the site deployment, so that a failed deployment leaves a
+   complete package release. Partial publication is recorded accurately.
+   A failed or unconfirmed website deployment stays outstanding and needs
+   an explicit disposition; it authorizes no rebuild of the website, no
+   substituted artifact, no blind repetition of a completed mutation and
+   no statement that publication fully succeeded.
+3. **Publisher provenance (synthesis D9, workflow provenance).** The
+   requirement covers the publication workflow and the implementation it
+   invokes: the publication script and any directly invoked helper that
+   materially determines verification or mutation behaviour. Before any
+   publication mutation each must be shown to be the certified
+   candidate's version; a difference refuses. The detecting evidence
+   includes a changed script as well as a changed workflow. Rehearsal and
+   production use the same implementation; only the authorized target and
+   the mutation mode differ.
+4. **Executor and ruleset.** Publication stays one protected
+   `workflow_dispatch` workflow (D9, D10), which calls one publication
+   script. D11 and its six outcomes stand unamended; a bounded rehearsal
+   on a disposable repository is planned, and its creation needs the
+   maintainer's separate authorization.
+
+The playbook and the release-gates contract are amended by the
+implementation cut, as the synthesis's Section 4 provides, not here.
+
 ---
 
 
@@ -172,8 +219,8 @@ G9.
 - The comparison target is the original pin plus the dated LDG-3463
   transition record, and only that. The maintainer accepts the record
   separately; it binds the original pin's path, commit and blob, the
-  reviewed strategy change, the exact integrated build and the eight
-  approved paths.
+  reviewed strategy change, the exact integrated build and the paths
+  approved in the accepted LDG-3463 transition record.
 - One read-only target constructor, defined once in the long-window suite,
   builds the target in the fixture child, in the standalone checker and in
   G9. No copy may diverge.
@@ -182,7 +229,8 @@ G9.
     names);
   - a missing edit, an additional edit or an out-of-scope path;
   - an old value that does not match the original pin;
-  - an altered original value anywhere outside the eight paths.
+  - an altered original value anywhere outside the paths approved in the
+    accepted LDG-3463 transition record.
 - The comparison is exact over the whole payload. Any economic, snapshot or
   output difference fails, and no transition absorbs it.
 - `--accept` keeps refusing on this pin. A run that prints

@@ -43,10 +43,35 @@ The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
 records H110–H125. The [December 27 supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-27) covers H144–H145.
-H126–H143 and H146 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
+H126–H143, H146 and H147 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
 The dated ML4T links illustrate that engine’s approach.
 
 ## Open
+
+<a id="h147"></a>
+### 2026-12-30 [optimization] Membership proof inside the hold-generating statement
+
+A history explanation now proves every decision pulse's ordered members
+against its committed header in R, once per pulse. On 25 years of daily
+pulses with about 500 instruments that costs about 0.3 to 0.4 s of a 2.7 s
+read (2.2 s before Cut 64). Reworking the R check cannot recover it: the
+parts that repeat are already reused, and held flags and positions change
+on most pulses ([sizing](https://github.com/blechturm/ledgr/blob/c305a6485/dev/audit/ws3_ws9/cut43_gate/correction_sizing.md),
+[findings](https://github.com/blechturm/ledgr/blob/faf90ade5/dev/release/v0.3.0/ldg3458_correction_findings.md)).
+
+Could the proof move into the database statement that already generates
+and proves the holds, so that the view publishes what that statement
+proved instead of proving it again per pulse? It would change where the
+proof sits, so it is a design question for the membership correspondence
+decisions, not an optimization inside them. What would the statement have
+to return for the view's axis, member and held flags to need no second
+check? Does one consistent read still hold?
+
+Parked by the maintainer on 2026-12-30 as a future performance
+investigation when he closed the bounded LDG-3458 correction without
+implementation and accepted the cost for Cut 64
+([record](https://github.com/blechturm/ledgr/blob/e4799e3e8/dev/release/v0.3.0/maintainer_decisions_2026-12-30.md)).
+No implementation commitment and no v0.3.0 scope.
 
 <a id="h146"></a>
 ### 2026-12-29 [infrastructure] Sustainable agent-assisted development for one maintainer
