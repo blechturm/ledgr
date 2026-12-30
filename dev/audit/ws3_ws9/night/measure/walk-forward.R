@@ -175,6 +175,6 @@ p28_wf_main <- function(a) {
   m[keys] <- NULL; p28_manifest_check(m); saveRDS(m, paste0(a[[6L]], ".input.rds"))
   m$experiment <- count_experiment; saveRDS(m, paste0(a[[6L]], ".counts.rds"))
   stopifnot(identical(names(readRDS(m$answers)), keys), is.function(readRDS(paste0(a[[6L]], ".counts.rds"))$experiment)); p28_manifest_check(readRDS(paste0(a[[6L]], ".input.rds")))
-  saveRDS(x, a[[6L]]) # Only after all output and manifest checks succeed.
+  measure_publish(x, a[[6L]]) # Only after all output and manifest checks succeed.
 }
 if (sys.nframe() == 0L) p28_wf_main(commandArgs(TRUE))

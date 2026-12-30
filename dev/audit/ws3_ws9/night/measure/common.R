@@ -82,5 +82,18 @@ measure_complete <- function(expected, directory) {
   if (length(extra)) stop("Unexpected result: ", paste(extra, collapse = ", "))
   paths <- file.path(directory, expected$file)
   if (any(!file_test("-f", paths))) stop("Expected result is not a regular file")
+  for (path in paths) tryCatch(readRDS(path), error = function(e)
+    stop(errorCondition(paste0("Unreadable result file: ", basename(path)), class = "measure_unreadable_result")))
   invisible(paths)
+}
+
+# Same-directory temporary serialization is never an inventory-visible result.
+measure_publish <- function(value, path) {
+  if (file.exists(path)) stop("Result already exists: ", path)
+  tmp <- tempfile(pattern = paste0(".", basename(path), "-"), tmpdir = dirname(path), fileext = ".tmp")
+  on.exit(unlink(tmp), add = TRUE)
+  saveRDS(value, tmp)
+  readRDS(tmp)
+  if (file.exists(path) || !file.rename(tmp, path)) stop("Result publication failed: ", path)
+  invisible(path)
 }

@@ -59,7 +59,7 @@ p28_reconstruction <- function(m, workflow, scratch) {
     observed <- p28_clock(function() ledgr_state_reconstruct(m$run_id, con))
     peak <- p28_peak() # in the live worker, before any oracle/result materialisation
     raw <- observed$value
-    m <- modifyList(m, readRDS(m$answers)); m$answers <- NULL
+    m <- c(m[setdiff(names(m), "answers")], readRDS(m$answers)[c("overview", "metrics", "tables", "history", "reference")])
     eq <- p28_expected(m, "equity")
     answer <- list(equity = p28_reconstructed_equity(raw$equity_curve), positions = raw$positions)
     expected <- list(equity = p28_reconstructed_equity(eq), positions = p28_terminal_positions(
@@ -94,7 +94,7 @@ p28_reconstruction <- function(m, workflow, scratch) {
 }
 p28_fill_reference <- function(e, opening = list(positions = numeric(), cost_basis = numeric())) {
   # Independent complete-lot arithmetic; ordered scalar scan preserves binary operation order.
-  stopifnot(all(e$fee == 0), all(e$side %in% c("BUY", "SELL")), !anyDuplicated(opening$carried$lots$instrument_id))
+  stopifnot(all(is.finite(e$fee)), all(e$fee >= 0), all(e$side %in% c("BUY", "SELL")), !anyDuplicated(opening$carried$lots$instrument_id))
   ids <- union(names(opening$positions), unique(e$instrument_id)); q <- p <- cost <- numeric(length(ids)); total <- r <- comp <- 0
   if (length(opening$positions)) { k <- match(names(opening$positions), ids); q[k] <- opening$positions; p[k] <- opening$cost_basis; cost[k] <- q[k] * p[k]; for (v in cost) total <- total + v }
   delta <- basis <- realized <- numeric(nrow(e))
@@ -108,7 +108,7 @@ p28_fill_reference <- function(e, opening = list(positions = numeric(), cost_bas
       delta[j] <- 0 + ((e$price[j] - p[k]) * 1) * e$qty[j]; q[k] <- q[k] - e$qty[j]
       cost[k] <- old + (0 + -1 * (e$qty[j] * p[k])); if (q[k] == 0) cost[k] <- 0
     }
-    total <- total - old + cost[k]; y <- delta[j] - comp; t <- r + y; comp <- (t - r) - y; r <- t
+    total <- total - old + cost[k]; y <- (delta[j] - e$fee[j]) - comp; t <- r + y; comp <- (t - r) - y; r <- t
     basis[j] <- total; realized[j] <- r
   }
   e$realized_pnl <- delta
@@ -135,6 +135,6 @@ p28_reconstruction_main <- function(a) {
   p28_csv(data.frame(workflow = x$workflow, seconds = x$seconds,
     peak_wset = x$peak[[1L]], peak_pagefile = x$peak[[2L]], output_rows = x$output_rows,
     output_bytes = x$output_bytes, store_bytes = x$store_bytes), paste0(a[[6L]], ".csv"))
-  saveRDS(x, a[[6L]])
+  measure_publish(x, a[[6L]])
 }
 if (sys.nframe() == 0L) p28_reconstruction_main(commandArgs(TRUE))

@@ -52,7 +52,7 @@ p28_read <- function(bt, surface, m) {
   ledgr_results(bt, surface)
 }
 p28_expected <- function(m, surface) {
-  if (!is.null(m$answers)) m <- modifyList(m, readRDS(m$answers))
+  if (!is.null(m$answers)) m <- c(m[setdiff(names(m), "answers")], readRDS(m$answers)[c("overview", "metrics", "tables", "history", "reference")])
   p28_equal(m$history$ts_utc, p28_history_axis(m$tables$diagnostics, m$instrument), "history decision coverage")
   if (surface == "overview") return(m$overview)
   if (surface %in% c("completion", "valuation", "actions", "sizing")) return(m$overview[[surface]])
@@ -196,7 +196,7 @@ p28_main <- function(a) {
     keys <- c("overview", "metrics", "tables", "history", "reference")
     answers <- paste0(a[[6L]], ".answers.rds"); saveRDS(x$value[keys], answers)
     x$value[keys] <- NULL; x$value$answers <- answers
-    saveRDS(x$value, a[[6L]]); cat("BUILD seconds", x$seconds, "\n"); return(invisible(NULL))
+    measure_publish(x$value, a[[6L]]); cat("BUILD seconds", x$seconds, "\n"); return(invisible(NULL))
   }
   if (mode == "check") {
     x <- readRDS(a[[3L]])
@@ -211,7 +211,7 @@ p28_main <- function(a) {
   if (mode == "lifecycle") {
     x <- p28_lifecycle(a[[3L]], a[[5L]]); p28_lifecycle_check(x)
     p28_csv(data.frame(clock = names(x$seconds), seconds = unname(x$seconds)), paste0(a[[6L]], ".csv"))
-    saveRDS(x, a[[6L]])
+    measure_publish(x, a[[6L]])
     return(invisible(NULL))
   }
   stopifnot(mode == "read", a[[4L]] %in% p28_surfaces, !file.exists(a[[6L]]))
@@ -220,7 +220,7 @@ p28_main <- function(a) {
   cold <- p28_clock(function() p28_read(h$bt, a[[4L]], m))
   peak <- p28_peak() # before the repeat, oracle loading or comparison
   again <- p28_clock(function() p28_read(h$bt, a[[4L]], m))
-  m <- modifyList(m, readRDS(m$answers)); m$answers <- NULL
+  m <- c(m[setdiff(names(m), "answers")], readRDS(m$answers)[c("overview", "metrics", "tables", "history", "reference")])
   x <- list(surface = a[[4L]], kind = m$kind, input_digest = m$input_digest, build = m$build,
     seconds = c(cold = cold$seconds, repeated = again$seconds), cold_peak = peak,
     cold = cold$value, repeat_value = again$value, expected = p28_expected(m, a[[4L]]))
@@ -235,6 +235,6 @@ p28_main <- function(a) {
     peak_wset = peak[[1L]], peak_pagefile = peak[[2L]], rows = if (is.data.frame(x$cold)) nrow(x$cold) else length(x$cold),
     output_bytes = as.numeric(object.size(x$cold)), store_bytes = file.size(h$path))
   if (!is.null(x$control_clocks)) { names(row)[2L] <- names(x$control_clocks)[2L]; row$terminal_validation_opening <- h$terminal_validation_opening }
-  p28_csv(row, paste0(a[[6L]], ".csv")); saveRDS(x, a[[6L]])
+  p28_csv(row, paste0(a[[6L]], ".csv")); measure_publish(x, a[[6L]])
 }
 if (sys.nframe() == 0L) p28_main(commandArgs(TRUE))

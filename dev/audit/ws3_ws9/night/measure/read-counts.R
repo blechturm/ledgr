@@ -113,6 +113,6 @@ p28_counts_main <- function(a) {
   p28_csv(x$statements, paste0(a[[6L]], ".csv"))
   p28_csv(data.frame(operation = names(x$counts), calls = as.integer(x$counts), used_rows = x$used_rows,
     proofs = x$proofs, decoded_rows = x$decoded_rows), paste0(a[[6L]], ".totals.csv"))
-  saveRDS(x, a[[6L]])
+  measure_publish(x, a[[6L]])
 }
 if (sys.nframe() == 0L) p28_counts_main(commandArgs(TRUE))
