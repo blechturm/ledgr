@@ -37,3 +37,22 @@ HOLDS WITH LIMITS
 4. **Substance.** Correct the consolidated classification of the 523 observed column differences. Share admission and record discovery across the overlapping estimates, and scope release claims to verified keys until the mandatory release-candidate comparison.
 
 Audit outputs stayed in the scratch workspace. The excluded paths were not opened.
+---
+
+## Focused confirmation of the four corrections (audit `553c1a8ca`, same checker, 2026-12-30)
+
+CONFIRMED WITH NOTES
+
+1. **Walk-forward resolved.** I counted 139 reproduced fields per build: 24 conditional training scores and 115 checked test fields (39 equity, 4 ledger, 60 reconciliation, 12 scores). Historical training fills and their order remain unverified.
+2. **Seed evidence partly resolved, citation only.** Check 7 confirms that seeds 3 and 4 changed all six draws per build while preserving 54 scores, two winners, ten test equity rows and four ledger rows. The audit cites `parity_check7_codex.md`. The supplied record is `parity_check7.md`.
+3. **Column closure resolved.** I matched all 24 label columns to 716 keyed occurrences on each build. Only those columns closed. The same 523 − 24 = 499 keys remain on both builds: 316 numeric, 141 compound, 20 shifted diagnostics and all 22 K83 payloads.
+4. **Classification and pricing resolved.** The 523 are observed differences. Shared admission and discovery are charged once, under assertions and recipes. Claims apply to verified keys or assertions, and release-candidate comparison remains mandatory.
+
+The diff contains no other substantive changes. It gives no agreement credit to either unresolved differences or historical coverage gaps. All six requested attributes are present across the maintainer’s table and its linked pricing notes.
+
+| Group | Smallest sufficient investigation | Prep / run | Reusable evidence | Incremental assurance | Release claim | Classification |
+|---|---|---|---|---|---|---|
+| 499 columns | Compare residual keys and typed members | 7–12 h / 20–60 min | Prior replay, K83 traces | Explain differences or list residue | Attribution at verified port keys | Unresolved observed differences |
+| Assertions and recipes | One original fixture per missing assertion, disposition blocked recipes | 18–32 h / 60–180 min | Assertion map, path checks, recipe list | Witness, contract change or explicit gap | Failure, recovery, state and scheduling at witnessed assertions | Historical gaps, with changed refusals tracked separately |
+| Endpoints, deltas and workers | Read recovered keys, join adjacent positions, probe worker-record recovery | 6–12 h / 25–85 min | Key inventories, recovery joins, public traces | Verify recovered values and actual worker records | Stored economics, position changes and worker parity at verified keys | Historical coverage limits |
+| Two union sweeps | Run admitted originals, compare members, hashes and keyed outputs | 1–2 h / 3–10 min | Census, pin checks, integrated members | Observe features actually consumed | Consumed unions, hashes and output parity at verified keys | Execution coverage gap, with precompute differences already attributed |
