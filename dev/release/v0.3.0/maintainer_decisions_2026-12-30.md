@@ -2136,13 +2136,14 @@ Please record and proceed.
 
 ---
 
-# The maintainer's representativeness request to WS3/WS9 (2026-12-30, about 15:16): relayed, NOT yet confirmed to the release lead
+# The maintainer's representativeness request to WS3/WS9 (2026-12-30, about 15:16), confirmed to the release lead at about 19:03
 
 Sent by the maintainer to WS3/WS9 directly. Text as relayed by WS3/WS9 to the
-release lead at about 19:00. The maintainer's confirmation of 19:00 covers
-the eight-section message only. WS3/WS9 acts on this request as its direct
-recipient; the release lead installs nothing in `horizon.md` on its strength
-until the maintainer confirms it.
+release lead at about 19:00. The maintainer confirmed it to the release lead
+at about 19:03 ("confirmed", in answer to the question whether he confirms
+the request as WS3/WS9 received it). The addition to Horizon entry H007 is
+installed on integration once the assessment's text has passed its
+independent check.
 
 ---
 
