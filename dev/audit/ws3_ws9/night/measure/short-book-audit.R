@@ -9,15 +9,14 @@ write_csv <- function(x, suffix) utils::write.csv(x, file.path(out, paste0(opt("
 if (mode %in% c("check", "negative")) {
   if (mode == "check") {
     expected <- utils::read.csv(opt("expected"), stringsAsFactors = FALSE)
-    stopifnot(all(c("build", "n", "reset", "flat", "exit_status") %in% names(expected)), all(expected$exit_status == 0L))
+    stopifnot(all(c("mode", "build", "n", "reset", "flat", "exit_status") %in% names(expected)), all(expected$exit_status == 0L))
     paths <- measure_complete(expected, out)
     xs <- lapply(paths, readRDS)
     for (i in seq_along(xs)) {
-      short_check(xs[[i]])
+      short_observation_check(xs[[i]], expected$mode[[i]], paths[[i]])
       stopifnot(identical(xs[[i]]$build, expected$build[[i]]), xs[[i]]$n == expected$n[[i]],
         xs[[i]]$reset == expected$reset[[i]], xs[[i]]$flat == expected$flat[[i]])
-      if (expected$cell[[i]] == "counts" && is.null(xs[[i]]$audit)) stop("Missing audit outputs")
-      if (!is.null(xs[[i]]$audit)) short_audit_check(xs[[i]], utils::read.csv(sub("[.]rds$", "_calls.csv", paths[[i]]), stringsAsFactors = FALSE))
+      if (expected$mode[[i]] == "counts" && is.null(xs[[i]]$audit)) stop("Missing audit outputs")
     }
     groups <- split(xs, vapply(xs, function(x) paste(x$n, x$flat), ""))
     for (group in groups) if (length(unique(vapply(group, `[[`, "", "work"))) != 1L)
@@ -112,7 +111,7 @@ if (mode %in% c("check", "negative")) {
       bytes = file.size(store), wal_bytes = if (file.exists(paste0(store, ".wal"))) file.size(paste0(store, ".wal")) else 0)
   }
   args <- list(n = opt("n", "100"), reset = if (mode == "reset") "yes" else opt("reset", "no"),
-    prices = opt("prices", "ordinary"), label = label, untimed = mode %in% c("counts", "profile"))
+    prices = opt("prices", "ordinary"), label = label, mode = mode)
   profile <- file.path(out, paste0(label, "_Rprof.out"))
   if (mode == "profile") Rprof(profile, interval = 0.01)
   x <- tryCatch(short_series(args, work, observe), finally = {
@@ -126,12 +125,7 @@ if (mode %in% c("check", "negative")) {
   })
   if (mode == "profile") { p <- summaryRprof(profile)$by.total; write_csv(cbind(fun = rownames(p), p), "_profile.csv") }
   if (mode == "counts") {
-    calls <- do.call(rbind, state$calls); entries <- calls[calls$edge == "entry" & calls$phase != "storage" & nzchar(calls$owner), ]
-    entries$marker <- grepl("^(SELECT|WITH|PRAGMA)", trimws(entries$statement), ignore.case = TRUE) &
-      grepl("schema_metadata|schema_version", entries$statement, ignore.case = TRUE)
-    entries$checkpoint <- grepl("^CHECKPOINT", trimws(entries$statement), ignore.case = TRUE)
-    entries$diagnostic <- grepl("diagnostic", entries$owner); entries$feature <- grepl("feature", entries$owner)
-    counts <- aggregate(rep(1L, nrow(entries)), entries[c("book", "phase", "fn", "table", "marker", "checkpoint", "diagnostic", "feature")], sum)
+    calls <- do.call(rbind, state$calls); counts <- short_counts(calls)
     write_csv(counts, "_counts.csv")
     commits <- short_boundaries(calls)
     commits$before_public <- "No exact public stop inside this call; process termination is unsynchronised"
@@ -147,5 +141,6 @@ if (mode %in% c("check", "negative")) {
     saveRDS(x, file.path(out, paste0(label, ".rds"))); short_audit_check(x, calls)
   }
   if (x$timed) write_csv(short_summary(x), "_summary.csv")
+  short_observation_check(x, mode, file.path(out, paste0(label, ".rds")))
   cat("PREPARATION ONLY", label, mode, x$n, x$work, "\n")
 }

@@ -31,6 +31,11 @@ all clocks: complete ordered equity axis, finite terminal equity, positive fills
 lossless economic fill digest and equal work across all books and arms. Series
 and reset work strings must agree. Early 1-10 and late 91-100 summaries retain
 median/min/max/IQR/SD in ms/book; reset effects have only within-series meaning.
+Outside each book clock, retain before/after run IDs and canonical persisted
+counts for runs, equity_curve and ledger_events; exactly the intended run must
+appear, with rows matching its public equity/fills. Counts join the work string.
+Before books 1 and 51, retain the intended/actual store path, absence before
+creation and zero-run state. Reset requires a distinct, newly created file.
 
 The companion takes library/commit/pin/output/label arguments. Counts and profiles
 are separate fresh processes with no book clocks; audit SQL is SELECT/PRAGMA only.
@@ -43,14 +48,18 @@ No fault injection: every boundary states whether public interruption is reachab
 Separate Rprof passes give samples, not additive exclusive phase wall times.
 Use ordinary and flat prices; the flat control deliberately has zero fills.
 
-`--mode=check --expected=<csv>` requires cell,repetition,file,build,n,reset,flat,exit_status;
+`--mode=check --expected=<csv>` requires cell,repetition,file,mode,build,n,reset,flat,exit_status;
 every RDS in the output directory must be listed. Keep defect copies elsewhere.
+Mode is clock/reset/counts/profile, independently specified by the manifest.
+Untimed records must have only NA clocks. Counts/profile require their regular,
+nonempty companion artifacts; counts reconcile every group against raw calls.
 `--mode=negative --input=<rds>` retains mutations and the actual refusals.
 The companion is invoked serially from the shell: common.R's build/scratch and
 completeness helpers are reused; its R guard/supervisor would violate one-own-R.
 
-OPEN: four-file harness freezing omits the sourced current campaign helper file.
-`WS3_HELPERS` may name a copy, but that alone does not qualify its immutability.
-Resolve this dependency-freezing seam before a formal window; do not copy helpers
-or change the shared harness here. The default-connection thread check cannot
-certify ledgr's actual held connection or its private runtime debug flag.
+The frozen workload pins the helper's SHA-256. It reads raw bytes once, refuses
+any digest difference, and parses/evaluates those same bytes. WS3_HELPERS may
+select a byte-identical copy only. A shared-helper merge requires a reviewed pin
+update and requalification. Actual held-connection threads/private runtime debug
+remain undisclosed. Commit interruption and exclusive phase/transaction/checkpoint
+experiments are proposed for deferral; no further observation pass is prepared.
