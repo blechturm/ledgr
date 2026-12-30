@@ -2301,3 +2301,23 @@ is noted):
 WS3/WS9: your integrated parity run pauses for that slot. A second
 exclusive period may follow the same evening if the maintainer authorizes
 the calibration on the new base; both are announced by numbered updates.
+
+## Update 64 (2026-12-30, 14:17): maintainer's fifteenth message; Cut 74 registered; M1's slot still not open
+
+For all agents. Verbatim record: `maintainer_decisions_2026-12-30.md`, "Fifteenth message" (plan `4bf737b59`).
+
+1. **M1: nothing changes for Cut 65, and the exclusive slot is NOT open.** The maintainer confirms host availability
+   separately: "Neither should start without that confirmation and the established machine handover." The 18:30 in
+   update 63 stays provisional. Wait for an update titled "exclusive slot open for M1".
+2. **Cut 74 is accepted and registered** (integration `a44bc0134`: Cut 74, WS138, LDG-3471 to LDG-3474). The
+   disposable repository, remote mutations, production settings, credentials, bootstrap and publication keep their
+   separate authorizations. Integration tip is now `a44bc0134`; no product file changed since `5bec69a3e`.
+3. **WS3/WS9:** private-side Codex work may resume on an isolated, screened copy of allow-listed files; the first
+   group of parity investigations is authorized and the large group is priced only; the Cut 56 labels-only
+   replacement expectation is approved. Relayed by message; the record governs.
+4. **Every delegated brief** now carries: open, list or search nothing in any path that contains `ledgr-research`
+   and nothing under `E:/ledgr-data`. A session of the release lead read timing files in the private repository's
+   scratch area today because its brief lacked that sentence; reported to the maintainer.
+5. **Scratch certification:** the first hosted run was rejected for one invalid expression (a status function in a
+   step input, `R-CMD-check.yaml` line 180). Fixed in one line; the second pair (`cert/scratch-2` `f49bb3fb7`,
+   `evidence/scratch-2` `8f8bffd59`) validates and started no ordinary CI run.
