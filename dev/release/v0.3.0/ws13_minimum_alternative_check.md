@@ -92,3 +92,51 @@ Source check against the integrated tree at `4f49cac15`. **M** is `ws13_minimum_
 3. Rewrite each amendment against the full accepted text. Preserve a mechanically verified publication path or state precisely which approval, provenance and integrity guarantees the manual path gives up.
 4. Specify exact-asset Pages transfer, release verification, partial-write recovery and the real rehearsal controls. Remove the rebuild fallback. State what the ruleset probes actually prove.
 5. Reprice the corrected scope and forecast from itemized work and independent review. Identify the live GitHub and client assumptions that still need proof.
+---
+
+<!--
+Focused re-check of revision 2 (plan f8f275e93). Fresh Codex session, read-only, 2026-12-30.
+Verbatim below. Verdict NOT SOUND, four required corrections.
+Disposition: revision 3 of the document, section 10. Revision 3 is not re-checked.
+-->
+
+NOT SOUND
+
+M is `ws13_minimum_alternative.md` under `<home>/ledgr-wt/release-lead/dev/release/v0.3.0/`. S and A are the RFCs named at M:15–18, under `<home>/ledgr-wt/int-v030/`. Line references below use those names.
+
+1. First check’s five corrections (`ws13_minimum_alternative_check.md:90–94`)
+
+- **1. Partly resolved.** Screening, write-once retention through closeout, separate local and hosted evidence, and LDG-3463 authority are covered. The publisher checks that the certificate names the evidence. It must refuse incomplete terminal bindings and verify the exact pack it attaches. M:102–125,301–308. A:21–35,255–265.
+- **2. Partly resolved.** The independent census, nightly G3 alongside the current matrix, complete G11 and conditional CRAN evidence stand. The remaining problems are failure records, authorized skips and retry enforcement. M:40–48,63–75,95–106.
+- **3. Partly resolved.** The script now verifies and writes in one invocation. The amendments still overclaim which provenance, checks and rehearsal evidence survive. M:122–141,164–257.
+- **4. Partly resolved.** The rebuild fallback is gone, read-back is specified, and the probe limitation is disclosed. Exact Pages transfer, safe recovery from partial writes and the executable rehearsal controls remain open. M:81,131–141,223–257,349–353.
+- **5. Partly resolved.** The estimates rose and live assumptions are named. The revised work still lacks an itemized basis, and the elapsed-day ranges have no stated staffing or dependency basis. M:265–289,340–358.
+
+2. Section 4’s four amendments
+
+- **1. D9.** Mostly fair. S requires the workflow file to exist on the default branch and allows dispatch from an admitted ref. M says it must run on the default branch. “Every check and every write … in one process” is false. Pages runs separately, the Release now precedes Pages, and resumption changes the new-tag check. A self-check cannot catch a script edited to bypass it or establish that the local `gh` is trustworthy. The amendment also needs to cover the approved-workflow requirements in S:44–47,287,313–317 and A:154,330–331,361. M:165–194. S:213–254.
+- **2. D10.** Fair on the reviewer and prompt rules. The accepted witness also shows the maintainer’s confirmation releasing a pending job. The GitHub pause is explicitly lost. Describe the equivalent local witness for stopping, confirmed continuation and failure with the rule removed. M:197–214. S:258–274,337–341.
+- **3. D11.** Fair, and the loss of direct observations is disclosed. The probes must show refusals caused by the intended rules and the live comparison must use the final configuration after any temporary probe targeting is removed. A new disposable repository is one way to get the evidence. M:218–235. S:282–288,332–336,370–372.
+- **4. D12.** Incomplete summary. S also exercises provenance and Pages-policy checks and requires identical production inventories. “Everything” except the two named losses overstates what the dry run does. The proposed post-deployment SHA check cannot provide a pre-mutation witness, and the dry-run exit does not itself enforce the after-inventory or fail on missing measurements or requests. M:129–138,238–257. S:290–299,344–353.
+
+3. Section 3C against D9 and the requested witnesses
+
+- **Steps 1–3.** Artifact retrieval, run checks and hard tarball/site hashes are covered in outline. Bind the downloaded certificate itself to the verified repository, workflow, run, attempt, candidate and version, and refuse missing terminal fields. M:120–125. S:79–90,215–220. A:255–265.
+- **Steps 4–6.** The fast-forward and create operations are covered. An existing tag at the right SHA does not establish that this publication created it. Recovery needs a durable link to the interrupted run and rules for a partially populated Release. Full names are specified for writes; S also requires them for reads. M:126–141. S:221–224,231–233.
+- **Steps 7–9.** Specify the Pages dispatch ref and verify eligibility and candidate workflow provenance before writes. The deploying run must verify and re-upload the unchanged payload before deploying. Curation, durable tarball and certificate attachments, and closeout URLs and hashes are covered. M:81,131–138,179–182. S:225–229,235–254. `pkgdown.yaml:52–68`.
+- **§5 items 2, 3, 5 and 8.** Item 2 calls for altered certificate digests; M plants altered payloads. Item 3 is covered. Item 5 keeps the live mismatch refusal and explicitly substitutes probe evidence for direct observations. Item 8 still needs exercised provenance and policy checks, the exact Pages mutation trace, enforced inventory equality, and refusal on missing measurements or requests. M:223–250. S:327–336,344–353.
+
+4. **D1 and D4 are adequate in outline.** Multiple certificates, run selection, clean jobs, manifests and separate coverage are compatible with the retained clauses. **D7** requires native failure blocks and log links, which the stated per-job record cannot supply. A last step alone cannot report a lost runner. G10 must distinguish that from an authorized conditional skip with a recorded reason. **D8** permits native reruns, but G10 can only reject them after they start. Require a recorded eligibility decision before rerun, bind outcomes to both attempts, and explicitly block a repeated transient. The other stop rules stand. M:65–75,92–106. S:79–92,125–142,188–211. A:147. `release_ci_playbook.md:457–468`.
+
+5. The hours, totals and line counts agree with the sources. The workflow counts assume a choice about shared YAML. The **Amendments** row should say **none** for the draft and for size i as specified, with **3** conditional in either if probe evidence replaces the accepted proof. The minimum route needs **1–4 plus §6** as presented. The 55–88 agent hours are plausible toward the upper end if reuse and Pages transfer work. The lower end is optimistic given the shared lanes, G9/G10 and publication proof. M:262–289. `ws13_tooling_proposal.md:24,73,113,119–150`. `ws13_tooling_simplification.md:129–147`. `ws13_tooling_sizing.md:106–120`.
+
+6. **Sufficient.** The 25 paths are the widened review scope, and LDG-3463 is pending. The separately accepted record supplies the approved set for the constructor and G9. Whole-payload equality and the other reference rules stand. The second A reference says “outside the eight paths.” M:293–308. A:165–189,228–232. `tickets.yml:30105–30115`. `identity_rehearsal_cut64.md:20–26,35–41`.
+
+7. Beyond the specific overclaims above, “All, identical” is false for publication evidence, and “the site stays at the previous version” is too strong if deployment succeeds but confirmation or read-back fails. The claimed 8–15 hours of extra savings also needs a basis: the displayed ranges differ by 3–9 agent hours or 7–18 total hours at their endpoints. M:25–33,186–189,265–280.
+
+Corrections required before maintainer review
+
+1. Bind the publisher to the selected certificate and complete terminal evidence. Specify the pre-write Pages checks, unchanged transfer in the deploying run, and recovery tied to the interrupted publication.
+2. Correct the four amendment summaries and cross-references. State the actual approval, provenance, ordering and ruleset-proof changes, and make the promised rehearsal controls executable.
+3. Give G10 the native failure evidence, reasoned skip records and attempt binding it needs. Put retry eligibility before the rerun.
+4. Correct the comparison rows and the second A quotation. Reconcile the savings with an itemized estimate and either substantiate the elapsed forecast or leave it open.
