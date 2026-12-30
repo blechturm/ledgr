@@ -110,3 +110,57 @@ CHANGES_REQUIRED
 4. **Product documentation.** The product diff changes only roxygen and `man/print.ledgr_backtest.Rd`. The Rd parsed, and the real stopped overview printed `Valuation: STOPPED` with the holding count and UTC pulse.
 
 5. **Topic counts.** One debug-on R 4.6.1 run recorded 987 completion, 190 corporate actions, 183 persistence, 119 plan, 864 result reads, and 90 standard metrics passes. It had zero failed expectations or skips and one error with an accompanying warning because my scratch copy omitted a CSV fixture. With the unchanged fixture in place, the isolated case passed both checks, accounting for the remaining expectation and bringing verified coverage to 2,434. The worktree stayed clean.
+---
+
+<!-- Third focused confirmation, of correction round 3 at 96bc95ba8. Fresh Codex session (Astra, high), 2026-12-30. Verbatim, local home prefix redacted. PASS: test-only, all 401 fewer expectations accounted for with no evidence weakening, the seven earlier false accepts and 37 further controls rejected, 2,033 expectations pass. -->
+
+PASS
+
+**1. Test-only scope**  
+Confirmed branch `fix/ws136-run-presentation`, HEAD `96bc95ba8`. The full range from `0583a4a37` changes exactly five files.
+
+- `tests/testthat/test-completion-and-valuation-disclosure.R` (C)
+- `tests/testthat/test-plan-and-result-disclosure.R` (A)
+- `tests/testthat/test-result-reads-and-explanations.R` (R)
+- `dev/audit/ws136/implementation.md`
+- `dev/audit/ws136/close_review.md` (intervening confirmation commit `7134d5b25`)
+
+The three tests account for +1,245/−214. No product, fixture, helper or setup changes. Worktree untouched.
+
+**2. Evidence preservation**  
+All 401 fewer expectations are accounted for. Completion −375, plan −22, result reads −4. No substantive evidence weakening found.
+
+- **G1 · C188.** Preserves `first-screen`, INCOMPLETE, `valuation_horizon_exhausted`, January 1–2 achieved and January 1–4 requested UTC windows, achieved-prefix return, three withheld metrics and NOT SUPPLIED economics. Exact block subsumes lead bounds, placement and window ordering.
+- **G2 · C188.** Preserves two `insufficient_cash` refusals, BBB explanation, STOPPED valuation and AAA at `2020-01-03T16:00:00Z`. Exact block subsumes adjacency and uniqueness.
+- **G3 · C275–307.** Preserves ID, incomplete status, stop code, valued UTC period, callable completion route, two refusals and one unmarked AAA holding at the stop pulse. Route evaluation remains direct. Exact block subsumes wrapping and ordering.
+- **G4 · C321,451,899.** Preserves fixture-derived frozen and restored IDs, DONE, frozen and assumed-terminal warning, `freeze`, `frozen_terminal_position`, January 1–3 DONE period, clipped incomplete status, compact window, 0.00% prefix return and three withholding explanations. Independent window comparisons remain. Exact blocks subsume warning placement, route absence and ID uniqueness.
+- **G5 · C1035–1047,1203–1207.** Preserves `unevidenced`, persisted DONE, unavailable evidence and cash count, January 1–4 UTC period and absent routes. Typed UTC and integer missing values and completion equality remain direct. Exact blocks subsume header indentation, width and count placement.
+- **G6 · C496–753,1230–1235,1562–1597.** Preserves long run ID, $10,000 opening cash, stop code, valued period, AAA pulse, refusal count, quoted instrument and decision time. Live/reopened diagnostics parity, counts 1/0/4/2/2/0, primary and secondary reasons, affected IDs, statuses, typed missing values, first refusal and executable explanation outcome/reason remain asserted. Exact blocks subsume call placement, indentation and absent routes.
+- **G7 · `test-persistence-completion-evidence.R:107`.** Unchanged exact print. INCOMPLETE, unavailable count, typed missing values, reopened evidence and corruption refusal classes remain direct. No layout assertion removed.
+- **G8 · A98–215.** Preserves fixed-basket qualification, membership rule `U`, default five-session horizon, universe kind/ID, membership declaration and absence of assumptions. Exact blocks subsume continuation, ordering and width checks.
+- **G9 · R503–560.** Preserves `intraday`, DONE, 09:30–12:30 UTC, zero cash refusals and independently asserted one closed trade. Exact blocks subsume header position, uniqueness and wrapping.
+
+**Count provenance:** C334–335 previously formatted `nrow(refused)`. C525,605,697 now contain literal two, **independently enforced** by C496 requiring `nrow(refused) == 2L`. I tested row counts zero through four. Only two passed. All nine altered printed counts failed. This preserves the comparison's substantive guarantee.
+
+**3. Expected blocks**  
+Written inline. No snapshots, product-generated expectations or extraction of expected values from printed output. Dynamic inputs come from fixture IDs, expected instrument IDs, independently selected diagnostic rows and UTC times.
+
+**4. Seven previous false accepts**  
+All seven real-output baselines passed and all seven substitutions failed against the current assertions.
+
+- C275 merged 87-column status, C451 named completion route on DONE, C899 indented duplicate ID.
+- C1203 appended duplicate header and leading status space, C1207 cash count moved below metrics.
+- R559 seven cash refusals instead of zero at 80 columns.
+
+**5. Independent controls**  
+All 27 new controls failed, three per group, covering adjacent-line swaps, earlier wrapping, extra blank lines, tabs and correct blocks at incorrect widths. Ten additional controls failed, including `FAILED` at 48 columns and nine altered long-witness counts. **44/44 rejected, 44/44 real baselines passed.** [Control ledger](E:/ledgr-tmp/ws136/confirm3/controls.csv)
+
+**6. Width coverage**  
+G1–3 80. G4 first screens 80 and long summary 48/80/120. G5 overview and summary 48/80/120, focused width-independent. G6 six live/reopened cases 80 and long witness 48/80/120. G7 width-independent. G8–9 48/80/120.  
+G6 replaces ambient width with 80. G8 removes a redundant ambient print. No previously explicit contracted width was lost. Verified six-line summary leads of at most 80 columns.
+
+**7. Six-topic run**  
+One serial debug-on R 4.6.1 UTF-8 run using the committed scratch export and existing candidate DLL. Completion 612, corporate actions 190, persistence 183, plan 97, result reads 861, standard metrics 90.  
+**80 cases, 2,033 passes, zero failures, errors, warnings or skips.**
+
+No remaining substantive evidence weakening or demonstrated residual layout false accept. No patches applied.
