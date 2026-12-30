@@ -2133,3 +2133,90 @@ Please flag promptly if M1 requires manual reactivation.
 All existing governance arrangements, agent responsibilities, scope restrictions and substantive qualification requirements remain unchanged.
 
 Please record and proceed.
+
+---
+
+# The maintainer's representativeness request to WS3/WS9 (2026-12-30, about 15:16): relayed, NOT yet confirmed to the release lead
+
+Sent by the maintainer to WS3/WS9 directly. Text as relayed by WS3/WS9 to the
+release lead at about 19:00. The maintainer's confirmation of 19:00 covers
+the eight-section message only. WS3/WS9 acts on this request as its direct
+recipient; the release lead installs nothing in `horizon.md` on its strength
+until the maintainer confirms it.
+
+---
+
+I have reviewed the verified-opening attribution and the original Cut 57 lifetime-width experiments.
+
+The approximately 82% regression on the 800K lifetime fixture warrants understanding in the context of actual research workloads.
+
+The original controlled experiments are particularly informative. Sparse lifetime projections showed a substantial regression, while matched populated evidence showed approximately unchanged execution time and lower peak memory consumption under the native representation.
+
+I would like to establish how representative either case is of our actual Sharadar-backed snapshots.
+
+1. Bounded representativeness assessment
+
+WS3/WS9 should prepare a short assessment covering:
+
+- The number and relative proportion of lifetime facts in our existing Sharadar-backed snapshots.
+- The population density of the twelve civil-time fields and five provenance fields introduced by the native representation, including which fields are consistently absent.
+- How closely the actual evidence resembles the sparse, matched and wide cases in the Cut 57 experiments.
+- Whether similar width-related costs are plausible for other substantial native evidence tables, particularly membership and trading-status facts.
+- The observed contribution of lifetime verification to total verified-opening time on representative real-data snapshots, wherever existing measurements allow that attribution.
+- The practical frequency with which a researcher would incur the verification cost during ordinary snapshot reopening, repeated runs, sweeps and walk-forward research.
+
+Please distinguish measured results, supported inferences and remaining unknowns.
+
+The central question is whether the synthetic 800K regression indicates a material cost for our intended research workflows, and under which data characteristics that cost becomes significant.
+
+2. Evidence and execution boundaries
+
+Reuse existing evidence wherever possible, particularly:
+
+- The original Cut 57 installed comparisons and lifetime-width experiments.
+- The recent verified-opening attribution.
+- Existing private snapshot inventories, aggregate profiles and measurement records.
+- Evidence already being produced by the approved definitive campaign.
+
+If the existing evidence is insufficient, a small aggregate-only inspection of existing private snapshots may be performed by the authorized private-side operator in a coordinated shared slot, subject to all existing data-handling restrictions.
+
+No new timing window, store rebuild, data import, product instrumentation or additional benchmark campaign is authorized by this request.
+
+If a conclusion requires further measurement, identify the smallest useful additional investigation and leave it uncommissioned.
+
+This assessment should run alongside existing work without displacing campaign preparation or affecting the release critical path.
+
+3. Horizon — native snapshot verification optimization
+
+Please record the optimization opportunity in Horizon, extending an existing suitable entry where possible.
+
+The entry should capture:
+
+- The sparse native-evidence verification regression observed in Cut 57.
+- The distinction between sparse and equivalently populated evidence.
+- The concentration of the additional cost in DuckDB's ordered block construction and encoding of wide native rows.
+- The previously identified candidate of numbering narrow keys and establishing block membership before retrieving the wide payload.
+- The observed memory/time trade-off from reducing physical batch sizes.
+- The outcome of the Sharadar representativeness assessment when available.
+
+Any future optimization must preserve:
+
+- Exact rule-6 hash bytes and snapshot identity.
+- Complete verification coverage, including missing-value semantics.
+- Deterministic ordering and block boundaries.
+- All existing corruption refusals and trust guarantees.
+- Bounded memory behaviour and representative real-data qualification.
+
+Treat the proposed implementation as an investigation candidate. Other approaches remain open if supported by profiling.
+
+Prioritization should follow demonstrated researcher impact and the characteristics of real datasets. No commitment to v0.3.1 or any subsequent release is made.
+
+4. Release scope
+
+The accepted Cut 57 disposition stands. The definitive campaign's existing verified-opening measurements, thresholds, reporting and referral obligations remain unchanged.
+
+This is a bounded assessment and a Horizon record only. I am not reopening Cut 57 or authorizing another optimization cut for v0.3.0.
+
+If the assessment reveals a previously unidentified material regression affecting representative research workloads, bring it to me for separate disposition.
+
+All existing governance arrangements, agent responsibilities, privacy restrictions, qualification requirements and the scope freeze remain unchanged.
