@@ -2,9 +2,12 @@
 
 ## Owner's answer (WS3/WS9, 2026-12-30)
 
-On the evidence so far: no, not for the Sharadar-backed stores we have. The
-slowdown is real where a store holds very many native evidence rows. Ours
-holds few.
+Corrected after the independent check (2026-12-30). What the evidence
+supports is narrower than my first version said: for the one
+Sharadar-backed store inspected, and for the one real fixture Cut 57
+measured, the whole verified open grew by about 54 ms on about 3.5 s. That
+does not look material for that store. It is not a verdict on every store
+we hold, and I withdraw the row-count threshold I implied.
 
 **Measured today** (one read-only, counts-only pass over the rule-6
 long-window Sharadar-backed store used for the Cut 43 gate; script
@@ -21,32 +24,38 @@ membership, `effective_to` is absent in every row.
 
 **What follows.**
 
-- Shape: the real evidence is the *sparse* case of the Cut 57 experiments
-  for the twelve civil-time fields (all absent), with two or three of the
-  five provenance fields filled. That is the case that showed the width
-  penalty, so the penalty per row applies to our data.
-- Size: it applies to 829 lifetime rows, against 800,000 in the synthetic
-  cell. Cut 57 measured the isolated lifetime call on the real fixture at
-  about 14 ms on either format. Membership is the only wide table of any
-  size: Cut 57 measured it at 319 ms before and 336 ms after (880 and
-  1,019 ms on one thread).
-- Whole open: on the real fixture Cut 57 measured 3.465 s before and
-  3.527 s after, a paired loss of 54 ms, under 2 percent. That is a
-  measurement of the first native build; the corrected build never had a
-  full installed comparison, which night 1 supplies.
-- Frequency: a verified recomputation runs once per process and store on
-  the first read that needs content, and on every explicit
-  `verify = TRUE`. Repeated runs, sweep workers, walk-forward folds and
-  promotion reuse the proof. So a researcher pays it once per session.
+- Shape: this store's evidence is sparse in civil time (all twelve fields
+  absent) with partly populated provenance. It matches none of the three
+  Cut 57 controls exactly, and the synthetic per-row penalty cannot be
+  carried over to it.
+- Which tables matter: rule 6 widened all three evidence rows, lifetime
+  from 9 to 24 hashed fields, membership from 10 to 25, trading status
+  from 12 to 26. With 829 lifetime rows and 290,811 membership rows, it is
+  membership that carries the rows here. Cut 57 measured the isolated
+  membership call at 319 ms before and 336 ms after (880 and 1,019 ms on
+  one thread), and the isolated lifetime call at about 14 ms on either
+  format.
+- Whole open: on fixture W1 at default threads Cut 57 measured 3.465 s
+  before and 3.527 s after, a paired loss of 54.0 ms with a same-build
+  noise of 15.6 ms. That is the cost of the whole switch on the first
+  native build. No part of it is verified as belonging to a section. The
+  corrected build never had a full installed comparison; night 1 supplies
+  it.
+- Frequency (from contracts and code, not measured): a recomputation runs
+  on the first content use per snapshot in a new session, and on each
+  forced verification. Repeated runs, walk-forward folds and promotion
+  reuse the proof; sweep workers use staged inputs from the verified
+  parent.
 
-**When it would become material** (inference): a store with hundreds of
-thousands of lifetime or trading-status facts or more, sparse in the new
-fields, verified cold often or on little memory. Nothing we hold looks
-like that today; a future fundamentals or daily-status source could.
+**When it would become material** (inference only): many wide evidence
+rows of any of the three kinds, sparse in the new fields, opened cold
+often or with little memory. I give no row count for that; the evidence
+does not support one.
 
 **Still unknown:** the same counts for any other private store (only one
-rule-6 store was inspected); the lifetime share inside a real cold open on
-the current build; how wide the encoded text is. The smallest further
+rule-6 store was inspected); the share of lifetime or membership
+verification inside a real cold open on the current build; how wide the
+encoded text is; any store with trading-status facts. The smallest further
 steps are listed at the end and are not commissioned.
 
 The sections below are the first pass from public records, written by
