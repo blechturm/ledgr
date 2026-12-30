@@ -52,6 +52,7 @@ Before calibration:
 - Checker wiring accepted. “Retain all three post-run checks and their failure propagation.” The outstanding driver correction and independent confirmation still apply before measurement.
 - Dependency evidence accepted. “Accept the pre-window dependency versions and resolved library locations, with the disclosed limitation that actual loading inside every timed process is not independently observed.” The resolved launch uses the driver's dependency library and R's own library, which supplies codetools.
 - Archive evidence accepted. “Accept the pre-window archive-against-tree verification, recorded Git and attribute identities and associated checks, with the disclosed limitation that the frozen runner's own archive contents are not independently observed.” The technical owner reviews the archive and substitution evidence before the window.
+- Bound on all four, in his words: "They do not establish independently verified binary identity or general applicability to other comparisons."
 - Capture placement accepted. “Accept declaration capture inside the exclusive period before installation and outside the measured slots.”
 - Operating requirement. “Dependencies, libraries, Git configuration, relevant attributes and other controlled inputs must remain unchanged throughout the window.”
 - Signer is Max Thomasberger. The technical owner prepares both records and writes their close dispositions.
