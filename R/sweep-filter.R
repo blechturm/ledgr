@@ -30,7 +30,8 @@ ledgr_sweep_filter_schema_version <- 1L
 ledgr_sweep_filter <- function(sweep_results, objective) {
   completed_mask <- ledgr_sweep_filter_validate_sweep(sweep_results)
   objective <- ledgr_business_objective_validate(objective)
-  completed <- sweep_results[completed_mask, , drop = FALSE]
+  # Subset scalar inputs only. The requested evidence is scoped once below.
+  completed <- tibble::as_tibble(sweep_results)[completed_mask, , drop = FALSE]
   if (nrow(completed) == 0L) {
     rlang::abort(
       "`sweep_results` has no completed candidates to evaluate.",
@@ -180,7 +181,7 @@ ledgr_sweep_filter_context <- function(sweep, completed, completed_mask, criteri
 
   needs_trades <- criterion_ids %in% c("even_trades", "even_profit", "stable_runs")
   trades <- if (any(needs_trades)) {
-    ledgr_sweep_trades(sweep, candidates = as.character(completed$candidate_id))
+    ledgr_sweep_trades_resolve(sweep, completed$candidate_id, completed = completed_mask)
   } else {
     NULL
   }

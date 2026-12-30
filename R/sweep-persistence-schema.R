@@ -198,7 +198,9 @@ ledgr_sweep_storage_trade_rows <- function(sweep,
                                            sweep_id = attr(sweep, "sweep_id", exact = TRUE)) {
   ledgr_sweep_storage_assert_sweep(sweep)
   trades <- attr(sweep, "sweep_trades", exact = TRUE)
-  if (is.null(trades) || nrow(trades) == 0L) {
+  retain <- attr(sweep, "sweep_retention", exact = TRUE)
+  if (retain$trades == "none") {
+    if (!is.null(trades)) ledgr_sweep_retained_error("Unexpected trades with retention disabled.")
     return(tibble::tibble(
       sweep_id = character(),
       candidate_row = integer(),
@@ -208,15 +210,16 @@ ledgr_sweep_storage_trade_rows <- function(sweep,
       win_loss = character()
     ))
   }
-  trades <- tibble::as_tibble(trades)
-  trades <- trades[order(as.integer(trades$candidate_row), as.integer(trades$trade_seq)), , drop = FALSE]
+  if (is.null(trades)) ledgr_sweep_missing_trades(sweep$candidate_id, ledgr_sweep_retained_error)
+  owner <- ledgr_sweep_observation_owners(sweep, trades, ledgr_sweep_retained_error)
+  at <- ledgr_sweep_closed_trades(sweep, trades, owner, ledgr_sweep_retained_error)
   tibble::tibble(
-    sweep_id = rep(as.character(sweep_id), nrow(trades)),
-    candidate_row = as.integer(trades$candidate_row),
-    trade_seq = as.integer(trades$trade_seq),
-    close_ts_utc = as.POSIXct(trades$close_ts_utc, tz = "UTC"),
-    realized_pnl = as.numeric(trades$realized_pnl),
-    win_loss = as.character(trades$win_loss)
+    sweep_id = rep(as.character(sweep_id), length(at)),
+    candidate_row = trades$candidate_row[at],
+    trade_seq = trades$trade_seq[at],
+    close_ts_utc = trades$close_ts_utc[at],
+    realized_pnl = trades$realized_pnl[at],
+    win_loss = trades$win_loss[at]
   )
 }
 

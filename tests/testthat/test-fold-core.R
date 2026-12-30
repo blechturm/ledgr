@@ -259,7 +259,12 @@ test_that("an error inside the fold reaches the caller and leaves no published r
   expect_identical(sweep$status, "FAILED")
   expect_match(sweep$error_msg, "strategy failed on day 4", fixed = TRUE)
   expect_identical(sweep$final_equity, NA_real_)
-  expect_identical(c(nrow(ledgr::ledgr_sweep_returns(sweep)), nrow(ledgr::ledgr_sweep_trades(sweep))), c(0L, 0L))
+  warning <- expect_warning(trades <- ledgr::ledgr_sweep_trades(sweep), class = "ledgr_sweep_trades_excluded")
+  expect_identical(warning$excluded_candidate_ids, "one")
+  expect_identical(c(nrow(ledgr::ledgr_sweep_returns(sweep)), nrow(trades)), c(0L, 0L))
+  expect_identical(trades$status, character())
+  expect_identical(trades$trade_seq, integer())
+  expect_error(ledgr::ledgr_sweep_trades(sweep, "one"), class = "ledgr_sweep_trades_candidate_not_completed")
 })
 
 test_that("the strategy sees decision-time values only, and the fill takes the next open it could not see", {

@@ -12,8 +12,10 @@
 #' supply. It never recovers the saved strategy.
 #'
 #' A saved subset keeps the full candidate-to-feature mapping, including
-#' settings used only by omitted candidates. Reopening returns the saved
-#' results in original `candidate_row` order. Review the entire grid before
+#' settings used only by omitted candidates. Only the selected owners'
+#' observations are saved. Reopening checks membership, achieved endpoints
+#' and recorded sequences before returning results in original `candidate_row`
+#' order. Review the entire grid before
 #' sharing a file, even if you saved only a subset.
 #'
 #' Cost and risk plans are R records. Inspect them with `ledgr_sweep_info()`.
@@ -469,7 +471,7 @@ ledgr_sweep_fetch_trades <- function(con, sweep_id, candidates) {
     ledgr_sql(con, "
     SELECT t.*, c.candidate_id
     FROM {run}sweep_trades t
-    INNER JOIN {run}sweep_candidates c
+    LEFT JOIN {run}sweep_candidates c
       ON t.sweep_id = c.sweep_id
      AND t.candidate_row = c.candidate_row
     WHERE t.sweep_id = ?
@@ -645,7 +647,11 @@ ledgr_sweep_reconstruct <- function(parent, candidates, returns, trades, inputs)
     ledgr_sweep_history(out, returns, owner, ledgr_sweep_stored_error, stored = TRUE)
     attr(out, "sweep_returns") <- returns
   } else if (nrow(returns)) ledgr_sweep_stored_error("Unexpected history with retention disabled.")
-  if (retain$trades == "closed") attr(out, "sweep_trades") <- trades else if (nrow(trades)) invalid()
+  if (retain$trades == "closed") {
+    owner <- ledgr_sweep_observation_owners(out, trades, ledgr_sweep_stored_error, stored = TRUE)
+    ledgr_sweep_closed_trades(out, trades, owner, ledgr_sweep_stored_error, stored = TRUE)
+    attr(out, "sweep_trades") <- trades
+  } else if (nrow(trades)) ledgr_sweep_stored_error("Unexpected trades with retention disabled.")
   attr(out, "saved_sweep") <- list(
     saved = TRUE,
     created_at_utc = as.POSIXct(parent$created_at_utc[[1]], tz = "UTC"),
