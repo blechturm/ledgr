@@ -12,8 +12,9 @@ second pass by kind (cash deltas, diagnostic and decision prices, targets,
 then typed members, then the K83 payloads). At that point the count was
 176 attributed, 303 observed and not attributed, 20 unavailable. The
 second pass and its independent check (check 9) have since returned; the
-section below holds the current count. Of the 363 confirmed columns, 34
-are conditional witnesses: their arithmetic is consistent given each
+section below holds the current count. Of the 363 confirmed columns, 35
+are conditional witnesses (34 from the second pass and the `tight_cash`
+diagnostic-price column): their arithmetic is consistent given each
 side's recorded operands, which is weaker than an independent attribution
 of cause.
 
