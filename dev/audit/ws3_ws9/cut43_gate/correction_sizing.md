@@ -183,6 +183,57 @@ would take about 2.65 s (3.6 s) with all of the above built.
    Each is a design change; the third he excluded, compiled code needs
    his named decision, and I have priced none of them.
 
+## If the cost is accepted: mechanics, numbers, afterwards
+
+Answers to the release lead's three questions. Proposals here have no
+standing.
+
+**Where the limits live.** One vector,
+`dev/bench/v0_2_3_cut43_diagnostic_records/timing/gates.R:36`; later
+history is its sixth value and first history its eighth. The protocol
+states the same numbers in its table (`protocol.md:126-133`) and says a
+miss returns with no widened limit. The shared checker compares
+`matrix.csv`, `thresholds.csv`, `workloads.R` and `protocol.md` byte for
+byte with the copy in each record and refuses another protocol label. So
+an edit in the protocol folder, or a new label, makes the existing A/A
+calibration record unusable and costs a new calibration window of about
+70 minutes. `gates.R` is not among the files the checker verifies.
+
+- Changing nothing: run the window with the frozen script. Gates 5 and 7
+  print MISS, the other six are judged as frozen, and the miss returns to
+  the maintainer with the record, as the protocol says. His record states
+  the limits he accepts.
+- Changing two numbers at `gates.R:36`, authorized and dated: the script
+  then prints PASS. The protocol's table would disagree with it, and the
+  A/A screen, which is half the limit's margin (`gates.R:58`), would
+  loosen for those gates unless kept apart.
+
+**A/A spread of the two history ratios.** Two records of eight pairs:
+this window's calibration, 1.000 and 0.988; Cut 43's original, 1.0155 and
+1.0009. Largest deviation from one: later 0.016, first 0.012.
+
+| Form | Later history | First history |
+| --- | ---: | ---: |
+| Informational ratio plus the spread | 1.22 | 1.15 |
+| Plus twice the spread | 1.24 | 1.16 |
+| Seconds on the candidate arm, plus the spread | 2.75 s | 3.75 s |
+| Seconds, plus twice the spread | 2.80 s | 3.80 s |
+
+One spread leaves about 1.5% above a value observed once, and the A/A
+deviation is one draw of the same noise: a second window could miss such
+a limit by noise alone. The two existing absolute gates sit a third to a
+half above what was measured when they were set.
+
+**The base afterwards.** The protocol names no base commit. Tied to
+`a4813f38` are the A/A calibration record and the window driver's
+arguments. A later cut's history gate against `a4813f38` would start 20%
+up, so later cuts need the accepted Cut 64 commit as base: an installed
+library of it, the schema 137 store as the base arm's registry row (both
+arms then read one store) and a new A/A calibration record, about 70
+minutes exclusive under the timing plan. The limits could then stay as
+frozen, 1.05 included. The campaign plan names `a4813f38` only as context
+(`campaign_minimum.md:186`), not as an arm.
+
 ## Files
 
 - `sizing_replay.R`, `sizing_parts.R`: the two probes, with usage lines.
