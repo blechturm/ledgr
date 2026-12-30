@@ -1113,6 +1113,45 @@ Unchanged by this extension: v0.3.0 scope, qualification requirements,
 governance, accepted decisions and schedule; the assessment remains after
 publication. Verbatim: the same file, "Twenty-seventh message".
 
+<a id="validation-hot-loops"></a>
+**Repeated work in hot loops (2026-12-31).** Within the same bounded
+assessment after v0.3.0 publication, consider these performance questions
+in order. They come from reading `9d0d5e9cf`. Savings remain unmeasured.
+
+1. **Schedules.** In `sweep.R` and `strategy-schedule.R`, can candidates
+   share calendar preparation within a window and compile each distinct
+   resolved schedule once? Can a fixed rule reuse its validated declaration
+   and hash? For mixed cadences, check the cost of parsing and normalising
+   explicit dates on every pulse before the compiled schedule lookup.
+   Use [H117](horizon.md#h117). The historical Cut 21 timing of 30 ms for
+   7,213 sessions measured one compilation. Recheck its relevance today.
+2. **Execution specifications.** Trace `ledgr_validate_execution_spec()`
+   from construction to fold entry on the direct sweep path. Can one check
+   cover both calls, including strategy-state reconstruction and defaults?
+3. **Walk-forward identity.** Can both keys share the checked payload and
+   the same result when the seed is absent? Establish what stays fixed
+   across folds and what depends on the window, parameters or seed.
+4. **Business objectives.** In `ledgr_sweep_filter()`, can each criterion
+   be checked and prepared once per call while evaluating each candidate's
+   evidence separately? See [H110](horizon.md#h110) for this and item 3.
+5. **Signals and sizing.** Trace target validation from the signal wrapper
+   to the fold. Preserve standalone behaviour and the callback boundary.
+   Can sizing reuse instrument positions found while checking names?
+   See [H127](horizon.md#h127).
+6. **Secondary opportunities.** Where profiles or a straightforward
+   deletion warrant it, examine duplicate explicit instrument lookups in
+   history requests and repeated compilation of a fixed cost plan per
+   candidate. Keep parameter-dependent risk resolution separate.
+
+Use existing workloads and evidence to prioritise the shortlist. Apply
+the deletion test above selectively. Check what can invalidate a result
+before reuse, especially across callbacks, workers and store reads. Keep
+economic results, identity bytes, diagnostics, membership proof and
+contracted refusals intact. Where measurements are warranted, compare
+elapsed time and allocations alongside complexity. Prefer a simple
+deletion over a cache for a marginal gain. Larger ideas stay in Horizon.
+This adds no campaign, review round or implementation commitment.
+
 <a id="decision-preview"></a>
 ##### Preview one portfolio decision
 
