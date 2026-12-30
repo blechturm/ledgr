@@ -499,10 +499,66 @@ test_that("the print headline states an intraday period in full UTC instants and
   }, opening = ledgr::ledgr_opening(cash = 100), cost_model = ledgr::ledgr_cost_zero())
   bt <- ledgr::ledgr_run(exp, run_id = "intraday")
   on.exit(close(bt), add = TRUE)
-  printed <- utils::capture.output(print(bt))
-  expect_identical(sub("^Period:\\s+", "", grep("^Period:", printed, value = TRUE)),
-    "2020-01-01T09:30:00Z to 2020-01-01T12:30:00Z")
-  expect_identical(sub("^Closed Trades:\\s+", "", grep("^Closed Trades:", printed, value = TRUE)), "1")
+  for (width in c(48L, 80L, 120L)) {
+    expected <- c(
+      if (width == 48L) {
+        c(
+          "intraday",
+          "DONE 2020-01-01 09:30:00 to 2020-01-01 12:30:00",
+          "  UTC"
+        )
+      } else {
+        "intraday | DONE 2020-01-01 09:30:00 to 2020-01-01 12:30:00 UTC"
+      },
+      "0 cash refusals (insufficient_cash)",
+      "",
+      "Opening Cash: $100.00",
+      "Final Equity: $102.00",
+      "Total Return: 2.00%",
+      "Max Drawdown: 0.00%",
+      "Closed Trades: 1",
+      "",
+      if (width == 48L) {
+        c(
+          "Economic events: NOT SUPPLIED - returns may omit",
+          "  distributions",
+          "Price basis: UNDECLARED - distribution double",
+          "  counting cannot be ruled out"
+        )
+      } else {
+        c(
+          "Economic events: NOT SUPPLIED - returns may omit distributions",
+          "Price basis: UNDECLARED - distribution double counting cannot be ruled out"
+        )
+      },
+      "",
+      "Execution Clock: bar_native",
+      "Sizing coverage (pooled): N/A",
+      "Final actual invested exposure: 0.00%",
+      switch(as.character(width),
+        "48" = c(
+          "Sizing intent coverage: unavailable (raw",
+          "  quantity targets)",
+          "Metric Calendar: US equity daily (default) (252",
+          "  days/year * 1 bars/day = 252 bars/year)"
+        ),
+        "80" = c(
+          "Sizing intent coverage: unavailable (raw quantity targets)",
+          "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252",
+          "  bars/year)"
+        ),
+        "120" = c(
+          "Sizing intent coverage: unavailable (raw quantity targets)",
+          "Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252 bars/year)"
+        )
+      ),
+      "",
+      "Use summary(bt) for metrics and evidence"
+    )
+    lines <- withr::with_options(list(width = width), utils::capture.output(print(bt)))
+    expect_identical(lines, expected)
+    expect_identical(sub("^Closed Trades:\\s+", "", grep("^Closed Trades:", lines, value = TRUE)), "1")
+  }
 })
 
 # Routed by LDG-3305: durable completed-result reads need no snapshot content trust.
@@ -807,12 +863,31 @@ test_that("a saved summary prints offline and unchanged after its store is renam
   before <- capture.output(print(s))
   saved <- tempfile(fileext = ".rds")
   saveRDS(s, saved)
+  completion <- summary(bt, what = "completion")
+  completion_before <- capture.output(print(completion))
+  saved_completion <- tempfile(fileext = ".rds")
+  saveRDS(completion, saved_completion)
   close(bt)
   moved <- tempfile(fileext = ".duckdb")
   expect_true(file.rename(bt$db_path, moved))
   expect_error(summary(bt), class = "ledgr_store_rebuild_required")
   expect_identical(capture.output(print(s)), before)
   expect_identical(capture.output(print(readRDS(saved))), before)
+  calls <- 0L
+  with_mocked_bindings({
+    for (case in list(list(s, before), list(readRDS(saved), before),
+                      list(completion, completion_before), list(readRDS(saved_completion), completion_before))) {
+      shown <- capture.output(printed <- withVisible(print(case[[1L]])))
+      expect_identical(shown, case[[2L]])
+      expect_identical(printed, list(value = case[[1L]], visible = FALSE))
+    }
+    expect_identical(calls, 0L)
+    expect_error(summary(bt), class = "forbidden_read")
+    expect_identical(calls, 1L)
+  }, ledgr_backtest_read_connection = function(...) {
+    calls <<- calls + 1L
+    rlang::abort("printing must not open the store", class = "forbidden_read")
+  }, .package = "ledgr")
   expect_false(file.exists(bt$db_path))
   expect_true(file.rename(moved, bt$db_path))
 })

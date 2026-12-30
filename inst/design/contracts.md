@@ -1695,10 +1695,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   corporate-action facts apply to every run, so `equity_corporate_actions`
   is among them, with reason `knowledge_assume_effective`, whenever its
   family holds a knowledge time filled known-when-effective (Cut 17
-  LDG-3085). `print()` of a result
-  shows one `Point in time:` line and `summary()` lists the same fields with
-  the valuation evidence. A run whose applied facts are all evidenced shows no
-  assumption label (Cut 12 LDG-3010).
+  LDG-3085). `print()` of a result shows one `Point in time:` entry, which may
+  continue on indented lines at the console width, and `summary()` lists the
+  same fields with the valuation evidence. A run whose applied facts are all
+  evidenced shows no assumption label (Cut 12 LDG-3010).
 - The valuation horizon is disclosed under its name: `print()` reads
   `valuation stale-mark horizon N sessions`, `summary()` reads
   `Stale-mark horizon`, and the plan and the experiment print a `Valuation:`

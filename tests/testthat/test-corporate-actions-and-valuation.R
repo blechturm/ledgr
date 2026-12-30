@@ -71,6 +71,21 @@ test_that("held refused facts count as unsupported while unheld facts only count
     expect_identical(report$corporate_action_fidelity, "unsupported")
     expect_identical(report$refusal_counts, c(basis_unverified = 1L))
     expect_identical(report$sealed_refusal_counts, c(basis_unverified = 2L))
+    for (width in c(48L, 80L, 120L)) {
+      withr::with_options(list(width = width), {
+        overview <- capture.output(printed <- withVisible(print(bt)))
+        expect_identical(printed, list(value = bt, visible = FALSE))
+        expect_s3_class(printed$value, "ledgr_backtest")
+        for (entry in list(c("Refusal reasons:", "refusal_counts"),
+                           c("Sealed refusal reasons:", "sealed_refusal_counts"))) {
+          found <- which(overview == entry[[1L]])
+          expect_length(found, 1L)
+          counts <- report[[entry[[2L]]]]
+          expect_identical(overview[found + seq_along(counts)],
+                           sprintf("  %s: %d", names(counts), counts))
+        }
+      })
+    }
     expect_identical(report$refusal_entitled_quantity, c(basis_unverified = 2))
     expect_identical(report$choice_counts[["unsupported_quantity.refuse"]], 0L)
     if (strict) {
