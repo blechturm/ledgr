@@ -1,0 +1,15 @@
+"role","case","owner","reproduced","gate","evidence_ends"
+"candidate","flat-why","LDG-3465 explanation print",TRUE,"",NA
+"candidate","flat-focused","LDG-3465 explanation print",TRUE,"",NA
+"candidate","held-why","LDG-3465 explanation print",TRUE,"",NA
+"candidate","held-focused","LDG-3465 explanation print",TRUE,"",NA
+"candidate","refused-why","LDG-3465 explanation print",TRUE,"PASS",4
+"candidate","one-decision","LDG-3465 explanation print",TRUE,"PASS",1
+"candidate","refused-focused","LDG-3465 explanation print",TRUE,"",NA
+"candidate","snapshot","LDG-3466 snapshot and pulse context",TRUE,"",NA
+"candidate","snapshot-summary","LDG-3466 snapshot and pulse context",TRUE,"",NA
+"candidate","after-summary","LDG-3466 snapshot and pulse context",TRUE,"",NA
+"candidate","pulse","LDG-3466 snapshot and pulse context",TRUE,"",NA
+"candidate","quick-why-all","LDG-3465 explanation print",TRUE,"PASS",2
+"candidate","quick-why","LDG-3465 explanation print",TRUE,"PASS",1
+"candidate","quick-why-mixed","LDG-3465 explanation print",TRUE,"PASS",4

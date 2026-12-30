@@ -1,0 +1,2 @@
+Schema 137: clean explanation returned one row and invoked the R view proof once.
+Changed one header digest. The same explanation refused with ledgr_diagnostic_corrupt at the changed pulse in the reconstructing SQL, before the R view proof.
