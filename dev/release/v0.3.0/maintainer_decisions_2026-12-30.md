@@ -356,7 +356,7 @@ and the v0.3.0 scope freeze remain unchanged.
 
 ---
 
-# Fifth message: WS13 architecture decided (2026-12-30, about 10:20)
+# Fifth message: WS13 architecture decided (2026-12-30, about 10:27)
 
 Answer to the six questions in section 9 of `ws13_minimum_alternative.md`,
 revision 3 (plan `c31da8e2e`). Verbatim.
