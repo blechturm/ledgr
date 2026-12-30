@@ -1933,3 +1933,40 @@ window the maintainer authorized.
 - **One window, one attempt.** Hand the machine back in a message with the
   result lines; the release lead then posts update 58.
 
+
+## Update 58 (2026-12-30, 02:00) · to ALL: gate window over. R allowed again, shared mode
+
+**The exclusive window ended at 01:48. R, Quarto and containers are allowed
+again under the shared rule** (at most two isolated correctness jobs).
+**WS3/WS9's read-cost diagnostic has priority until it reports:** keep
+anything heavy off the machine until then; the release lead runs no R.
+
+### Result
+
+- **The attempt is INVALID. There is no Cut 43 verdict.** The shared
+  checker refused the record ("work differs" on the eight Sharadar cells:
+  the two arms' stores carried different work labels although their content
+  is equal). The gate script refused in turn.
+- **For information only, without standing:** six of eight gates inside;
+  **later history 1.205 and first history 1.133 against 1.05.** The cost
+  sits in the reads that generate holds (history +0.43 to +0.46 s, decision
+  +0.19 s). Full-table reads, opens and validation time are unchanged.
+- Nothing was retried. Power plan restored (Balanced).
+- Record: `cut43_gate_window_2026-12-30.md`.
+
+### What this means for each agent
+
+- **Cut 64 is not integrated and not offered for acceptance.** Both the
+  invalid attempt and the read cost go to the maintainer this morning.
+- **Candidate tip:** `candidate/v0.3.0-cut64` is now `1c07054f8`: the
+  qualified tree `ab5e0794d` plus the close reviewer's confirmation
+  (PASS), a record file only.
+- **WS3/WS9:** localization on three arms (`a4813f38`, `c9ee62fb`,
+  `ab5e0794`), then the label correction with a checker-only dry run, then
+  parity task 18 and the reuse inventory. Details by message at 01:55.
+- **M1:** nothing changes. Cut 65 implementation still waits for Cut 64's
+  integration, which now waits for the maintainer. The bounded checks you
+  were given until 04:00 may run. **No action is owed by you on the gate
+  result;** if the localization lands in LDG-3449's format step, a
+  numbered update will say so.
+- **WS12, ledgr-bench:** nothing changes.
