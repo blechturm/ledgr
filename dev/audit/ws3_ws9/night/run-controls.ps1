@@ -4,6 +4,8 @@
 # private parent in E:/ledgr-tmp. Any sibling controls-status.json bars a retry.
 # Killing PowerShell or closing its window can leave the registered plan active with no automatic restore.
 # Run powercfg.exe /setactive <saved-GUID> then powercfg.exe /getactivescheme and compare the GUID.
+# The final survivor check recognizes recorded parents, the checked Python interpreter and executables under the R installation.
+# A survivor whose parent was never sampled and whose executable is outside that set is undetected.
 param(
     [Parameter(Mandatory=$true)][string]$Source, [Parameter(Mandatory=$true)][string]$Record,
     [string]$Python, [switch]$DryRun, [switch]$Test, [string]$TestPlanFile, [string]$TestFault, [int]$TestWorkMs = 870000
@@ -69,7 +71,7 @@ function Sample-Tree {
 }
 $status = [ordered]@{ stage='started'; started_utc=[datetime]::UtcNow.ToString('o'); qualification_utc=$null; test_mode=[bool]$Test
     finished_utc=$null; exit_code=$null; driver_exit_code=$null; plan_before=$null; plan_after=$null; tree_stopped=$null
-    python_executable=$null; python_version=$null; python_bits=$null }
+    python_executable=$null; python_version=$null; python_bits=$null; python_sha256=$null; surviving_processes=@() }
 $failure, $restoreErrors = @(), @()
 try {
     if (!$Test -and ($PSBoundParameters.Keys -like 'Test*')) { throw 'Test arguments in real mode.' }
@@ -107,6 +109,7 @@ try {
     $status.python_executable, $status.python_version, $status.python_bits = $probe.TrimEnd() -split '\r?\n'
     Save-Status
     if ($status.python_version -cne '3.13.2' -or $status.python_bits -ne '64') { throw 'Requires 64-bit Python 3.13.2.' }
+    $status.python_sha256 = (Get-FileHash -LiteralPath $status.python_executable -Algorithm SHA256).Hash
     if (!$Test -and (Get-Process | Where-Object ProcessName -Match '^(Rscript|Rterm|R|Rgui|ark|quarto|deno)$')) { throw 'Host process screen refused.' }
     if (!$Test -and (Invoke-Checked docker.exe 'ps -q' $workEnd).Trim()) { throw 'A container is running.' }
     $frozen = "$Record/source"
@@ -130,9 +133,11 @@ try {
     Write-Plan '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
     if ((Read-Plan $workEnd) -ne '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c') { throw 'Activation failed.' }
     if ($TestFault -eq 'earlier') { throw 'Injected launch exception.' }
-    if (!$Test) { $self.ProcessorAffinity = [IntPtr]0xFFFF }
+    if (!$Test) { $self.ProcessorAffinity = [IntPtr]0xFFFF; $self.Refresh() }
+    if (!$Test -and $self.ProcessorAffinity -ne [IntPtr]0xFFFF) { $restoreErrors += 'Set affinity differs.'; throw $restoreErrors[-1] }
     if (!(Time-Left $workEnd)) { throw 'Setup deadline reached.' }
-    $arguments = "-B `"$env:H1_OBSERVER/qualify.py`" `"C:/Program Files/R/R-4.6.1/bin/x64/Rscript.exe`""
+    $rRoot = 'C:\Program Files\R\R-4.6.1\'
+    $arguments = "-B `"$env:H1_OBSERVER/qualify.py`" `"$($rRoot.Replace('\', '/'))bin/x64/Rscript.exe`""
     $status.qualification_utc = [datetime]::UtcNow.ToString('o')
     $child = Start-Process -FilePath $status.python_executable -ArgumentList $arguments -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput "$Record/qualification.out" -RedirectStandardError "$Record/qualification.err"
@@ -147,7 +152,7 @@ try {
         try { Write-Plan $status.plan_before -Restore }
         catch { $restoreErrors += $_ }
         try {
-            if (!$Test) { $self.ProcessorAffinity = $oldAffinity }
+            if (!$Test) { $self.ProcessorAffinity = $oldAffinity; $self.Refresh(); if ($self.ProcessorAffinity -ne $oldAffinity) { throw 'Restored affinity differs.' } }
             elseif ($TestFault -eq 'affinity') { throw 'Injected affinity failure.' }
         } catch { $restoreErrors += $_ }
         try {
@@ -168,6 +173,15 @@ try {
             $status.tree_stopped = $child.HasExited -and !($owned.Values | Where-Object { !$_.HasExited })
             if ($TestFault -eq 'cleanup') { throw 'Injected cleanup exception.' }
         } catch { $failure += $_ }
+        try { $launch = $child.StartTime.ToUniversalTime()
+            $status.surviving_processes = @(foreach ($row in (Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate,Name,ExecutablePath)) {
+                if ($row.ProcessId -eq $PID -or !$row.CreationDate -or $row.CreationDate.ToUniversalTime() -lt $launch) { continue }
+                $parent = $owned[[int]$row.ParentProcessId]
+                if (($parent -and $row.CreationDate.ToUniversalTime() -gt $parent.StartTime.ToUniversalTime()) -or
+                    $row.ExecutablePath -eq $status.python_executable -or ($row.ExecutablePath -and $row.ExecutablePath.StartsWith($rRoot, [StringComparison]::OrdinalIgnoreCase))) {
+                    [ordered]@{ id=$row.ProcessId; parent_id=$row.ParentProcessId; creation_utc=$row.CreationDate.ToUniversalTime().ToString('o'); executable_name=$row.Name } }
+            }); if ($status.surviving_processes.Count) { $status.tree_stopped = $false }
+        } catch { $status.tree_stopped = $false; $failure += $_ }
     }
 }
 try { if ($statusPath) {
@@ -177,6 +191,7 @@ try { if ($statusPath) {
         $status.driver_exit_code = if ($status.stage -eq 'completed') { 0 } else { 2 }
         $status.finished_utc = [datetime]::UtcNow.ToString('o')
         if ($failure -or $restoreErrors) { ($restoreErrors + $failure) | Out-File -LiteralPath "$Record/driver.log" -Encoding UTF8 }
+        if ($status.surviving_processes.Count) { $status.surviving_processes | ForEach-Object { ConvertTo-Json -InputObject $_ -Compress } | Add-Content -LiteralPath "$Record/driver.log" -Encoding UTF8 }
         Save-Status
 } } catch { $failure += $_ }
 $outcome = if ($restoreErrors) { 'CONTROLS_RESTORE_FAILED' }
