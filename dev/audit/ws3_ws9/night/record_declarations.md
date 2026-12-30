@@ -12,8 +12,8 @@ Declared invalidation set:
 - Driver, `gates.R`, `record_labels.R` and any other consumed helper/resource/fixture outside the frozen bundle: owner retains each named file and its SHA-256 (`Get-FileHash -Algorithm SHA256 <file>`) with the close evidence; no unlisted dependency is cleared.
 - Registry bytes and stores' sealed roots: `declare.R` saves registry SHA-256 and store size/time; protocol `workloads.R:15-32` verifies sealed roots; `protocol.md:188-195` defines the registry.
 - R, compiler's own --version output, CC/CFLAGS/CXX/CXXFLAGS, user Makevars presence/hashes, library inventory and loaded namespace versions and paths are recorded by `declare.R`. It reads base DESCRIPTION Imports via git show and records which of the two allowed libraries supplied each import. Packages loaded from R's own library are identified by the R version together with their recorded package versions.
-- Host, power and affinity: `declare.R` records hostname and driver-sampled strings; `runner.R:179-181,200-202`, `measure.R:32-39` sample controls; driver:59-61 sets High performance and `0xFFFF`.
-- Threads/debug: driver:47-50 sets debug 0 and OMP/OpenBLAS/MKL threads 1; `declare.R` observes these variables and DuckDB's in-memory effective threads; protocol `workloads.R:117,126-127,172,202` sets debug false and serial sweep.
+- Host, power and affinity: `declare.R` records hostname and driver-sampled strings; `runner.R:179-181,200-202`, `measure.R:32-39` sample controls; `run-aa.ps1:168-171` sets High performance and `0xFFFF`.
+- Threads/debug: `run-aa.ps1:144-145` sets debug 0 and OMP/OpenBLAS/MKL threads 1; `declare.R` observes these variables and DuckDB's in-memory effective threads; protocol `workloads.R:117,126-127,172,202` sets debug false and serial sweep.
 - Archive attributes: `declare.R` records every committed `.gitattributes` blob for each arm and the paths, presence and SHA-256 of local, global and system attribute files, when Git reports those paths. Different versions of a direct import in the two allowed libraries cause capture to refuse by package name.
 
 Limits for the maintainer, applying to both records:
@@ -28,7 +28,7 @@ Max Thomasberger's Seventeenth message, section 4 (2026-12-30), verbatim:
 For B, acceptance of the native-binary limit remains requested. The decision applies only to A.
 The native binary loaded in the window is not hashed; anything set inside a slot process after launch is unobserved by pre-window capture, including subsequent dependency/control changes. Store physical layout is identified only by size and modification time; sealed roots are verified by the workload.
 The runner exports Git archives (`runner.R:121`, install at :124; overlay archive at :138): stored tree IDs bind commit contents, not delivered archive contents. The precheck uses `git -C <checkout>` like the runner, records the checkout, Git executable and version, exports both ZIP archives, records tree and archive file counts and refuses any path difference. Window capture skips export, verifies those Git inputs, commits and attribute identities against the precheck CSV and records its SHA-256. For export-subst review, capture records whether each tree contains the literal `$Format:` marker and records matching attribute lines from the tree and available local, global and system files. R CMD config reports configured flags; Makevars may override them.
-Reproduce: `powershell -NoProfile -ExecutionPolicy Bypass -File <working-calibration-driver> 1c07054f8 <clean-baseline-checkout> <registry.csv> <declaration-checkout>`, with declared dependencies and registered host settings.
+Reproduce with declared dependencies and registered host settings. Run `powershell -NoProfile -ExecutionPolicy Bypass -File <working-calibration-driver> 1c07054f8 <clean-baseline-checkout> <registry.csv> <declaration-checkout> -Precheck` in shared mode. Read `aa-precheck.csv`, then run `powershell -NoProfile -ExecutionPolicy Bypass -File <working-calibration-driver> 1c07054f8 <clean-baseline-checkout> <registry.csv> <declaration-checkout> -PrecheckSha256 <reviewed-sha256>` in the booked window.
 Capture: `Rscript --vanilla dev/audit/ws3_ws9/night/declare.R <dependency-library> <registry.csv> <checkout> <base> <candidate> <output.csv> <power-plan> <affinity> <label> <out> <mode> [precheck.csv]`. Both A commits are `1c07054f8`. Use `precheck` before the window, then `window` with the precheck CSV and the exact runner command in `LEDGR_DECLARE_COMMAND`.
 The CSV holds store paths, command paths and the host name (also loaded-library/configuration paths); screen it for those details and attempt paths before any extract is committed. Keep dependencies unchanged through the window. The owner holds the label directory exclusively and verifies the runner reserved the captured attempt folder; capture predicts the next number using the runner's rule, without reserving it.
 The capture stores `cli_label=cut64-base-aa`, `out` and `out_basename=aa`. At runner.R:168 the attempt's `session.csv` records `label=aa` and `attempt=1`. It has no keys for the CLI label or output path.
@@ -44,16 +44,11 @@ if ([IO.Path]::GetFullPath($cap.out) -ne $sessionFile.Directory.Parent.FullName 
     $cliLabel -cne "--label=$($cap.cli_label)") { throw 'Declaration does not match the calibration attempt.' }
 ```
 Checkers: `check.R --protocol=<protocol> --record=<attempt> --aa` checks frozen text, plan, slot completeness/order, arm path/stamp, host controls and work equality; it neither recomputes product IDs nor validates the capture CSV. `dev/bench/v0_2_3_cut43_diagnostic_records/timing/gates.R` checks sidecars, measures, foreign R, base SHA, labels, requests/counts and noise screens. `dev/audit/ws3_ws9/cut43_gate/record_labels.R` prints mismatch without a failing exit status.
-Replace driver:76-79 with these exact lines; A's label check compares all slots/arms with its own per-cell labels. A later gate compares with A instead. Keep printed misses distinct from maintainer decisions.
-```powershell
-& $r --vanilla "$timing/check.R" "--protocol=$protocol" "--record=$out/attempt-1" --aa; if ($LASTEXITCODE -ne 0) { throw 'Shared checker failed.' }
-& $r --vanilla $gates "$out/attempt-1" $obs; if ($LASTEXITCODE -ne 0) { throw 'Cut 43 gates failed.' }
-$labels = & $r --vanilla '<declaration-checkout>/dev/audit/ws3_ws9/cut43_gate/record_labels.R' "$out/attempt-1/raw.csv" "$out/attempt-1/raw.csv" "$records/aa-labels.csv"; $labelExit = $LASTEXITCODE; $labels; if ($labelExit -ne 0 -or @($labels | Select-String 'LABELS_DIFFER').Count) { throw 'Work labels failed.' }
-```
+`run-aa.ps1:227-238` runs the three checkers and reports each refusal. A's label check compares all slots and arms with its own per-cell labels. A later gate compares with A instead. Keep printed misses distinct from maintainer decisions.
 At the WS3/WS9 workstream close, this technical owner writes A's disposition into existing `release_evidence`, choosing `reuse`, `rerun` or `not_applicable` with a reason and dependency/checker comparison; Max Thomasberger accepts it. G9 still validates committed records. An undeclared dependency means rerun; if applicability cannot be established, repeat A as applicable: estimated 70 machine minutes.
 
 Before calibration:
-- Checker wiring needs Max Thomasberger's decision and independent confirmation of the wired driver. The quoted lines are the proposed change.
+- Checker wiring in `run-aa.ps1:227-238` needs Max Thomasberger's decision and independent confirmation.
 - Dependency evidence needs his adequacy decision. The resolved launch uses the driver's dependency library and R's own library, which supplies codetools.
 - Archive evidence needs his separate adequacy decision. The technical owner reviews the archive and substitution evidence before the window.
 - Signer is Max Thomasberger. The technical owner prepares both records and writes their close dispositions.
@@ -78,7 +73,7 @@ Declared invalidation set:
 - Driver, external checkers and any consumed helper/resource/fixture: same named-file retention and SHA-256 requirement as A, recorded by the owner at close.
 - Registry bytes and stores' sealed roots: `declare.R` records registry SHA-256 and store size/time; protocol `workloads.R:15-32` verifies roots; `protocol.md:188-195` defines registry rows. A must remain applicable.
 - R, compiler output/configured flags, user Makevars presence/hashes and actual loaded dependency versions/paths: `declare.R`, using base DESCRIPTION Imports and the declared search path; R/base Imports lookup also at `runner.R:180,182-183`.
-- Host, power/affinity, observed thread/debug variables and effective pre-window DuckDB threads: `declare.R`, `runner.R:179-181,200-202`, `measure.R:32-39`; preserve driver:47-50,59-61 and protocol `workloads.R:117,126-127,172,202`. The limits are listed once under A.
+- Host, power/affinity, observed thread/debug variables and effective pre-window DuckDB threads: `declare.R`, `runner.R:179-181,200-202`, `measure.R:32-39`; preserve `run-aa.ps1:144-145,168-171` and protocol `workloads.R:117,126-127,172,202`. The limits are listed once under A.
 
 For later-commit use, list every changed path, with both sides of renames, using this exact command with resolved commits and Git directory:
 ```powershell
