@@ -1,0 +1,33 @@
+WINDOW_START 2026-12-30T00:37:36.4592664+01:00 plan_before=381b4222-f694-41f0-9685-ff5bb260df2e base=a4813f3826ec36591aa4c90080b26240b98c0907 candidate=ab5e0794d7b4c2c675eeb001d78019e1ae79ecc5
+RUNNER_EXIT 0
+PLAN_RESTORED 381b4222-f694-41f0-9685-ff5bb260df2e 2026-12-30T01:48:18.9254738+01:00
+ACTIVE_PLAN_NOW Power Scheme GUID: 381b4222-f694-41f0-9685-ff5bb260df2e  (Balanced)
+Cells (ratio = median candidate / median base; PASS when ratio <= bound):
+                          cell clock bound n_candidate n_base median_candidate median_base     ratio verdict
+             run_sharadar_long   run  1000           8      8        10.986095  10.9239706 1.0056870    PASS
+            run_sharadar_short   run  1000           8      8         7.507127   7.4801854 1.0036018    PASS
+                     run_dense   run  1000           8      8         1.477139   1.4625145 1.0099995    PASS
+          sweep_sharadar_short sweep  1000           8      8         8.084688   7.9294226 1.0195809    PASS
+                   sweep_dense sweep  1000           8      8         2.166216   2.1677265 0.9993034    PASS
+ run_sharadar_long_unscheduled   run  1000           8      8        23.755525  23.4994565 1.0108968    PASS
+         read_full_unscheduled first  1000           8      8         3.008008   2.9853505 1.0075896    PASS
+      read_history_unscheduled first  1000           8      8         3.665165   3.2349489 1.1329901    PASS
+        read_point_unscheduled first  1000           8      8         1.577246   1.3905709 1.1342436    PASS
+           read_full_scheduled first  1000           8      8         0.757010   0.7422041 1.0199486    PASS
+
+CHECK FAIL (8): work differs 8
+  work differs: run_sharadar_long work sharadar:long:sharadar-b5f06b03-long / sharadar:long:sharadar-ab5e0794-long
+  work differs: run_sharadar_short work sharadar:short:sharadar-b5f06b03-long / sharadar:short:sharadar-ab5e0794-long
+  work differs: sweep_sharadar_short work sharadar:short:sharadar-b5f06b03-long / sharadar:short:sharadar-ab5e0794-long
+  work differs: run_sharadar_long_unscheduled work sharadar:long:sharadar-b5f06b03-long:unscheduled / sharadar:long:sharadar-ab5e0794-long:unscheduled
+  work differs: read_full_unscheduled work sharadar:long:sharadar-b5f06b03-long:unscheduled:full / sharadar:long:sharadar-ab5e0794-long:unscheduled:full
+  work differs: read_history_unscheduled work sharadar:long:sharadar-b5f06b03-long:unscheduled:history / sharadar:long:sharadar-ab5e0794-long:unscheduled:history
+  work differs: read_point_unscheduled work sharadar:long:sharadar-b5f06b03-long:unscheduled:point / sharadar:long:sharadar-ab5e0794-long:unscheduled:point
+  work differs: read_full_scheduled work sharadar:long:sharadar-b5f06b03-long:full / sharadar:long:sharadar-ab5e0794-long:full
+SHARED_CHECKER_EXIT 1
+Error in read_window(args[[1L]], args[[2L]], aa) : 
+  Shared timing checker refused the record
+Execution halted
+CUT43_GATES_EXIT 1
+
+[exited with code 0]
