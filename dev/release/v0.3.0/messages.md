@@ -2198,3 +2198,72 @@ work beside them.
 - **WS12, ledgr-bench:** nothing changes.
 - **Release lead's jobs now running:** WS136's implementation (Codex, light
   topic runs) and two read-only Codex sessions.
+
+## Update 62 (2026-12-30, 12:07) · to ALL: Cut 64 accepted and integrated. New integration baseline `5bec69a3e`
+
+**The maintainer accepted Cut 64** (verbatim: `maintainer_decisions_2026-12-30.md`,
+"Ninth message"). It is merged into `integration/v0.3.0` at `e3dce41ca`
+and closed in the register at `5bec69a3e`: Cut 64, WS126, WS132, LDG-3448,
+LDG-3449 and LDG-3458. Store schema 137 and diagnostic codec rule 4 are
+now the integrated format. Earlier stores refuse.
+
+- The integrated product, tests and help **equal the candidate
+  `1c07054f8`**. Integration adds only records: the register, Horizon
+  H147 and the certification amendments.
+- Gate record: two history gates print MISS against 1.05 and stay so,
+  with his separate one-time disposition (1.174 against 1.24; 1.130
+  against 1.16). No correction, no repeat window.
+- **Performance base from now on: the build of `1c07054f8`,** with the
+  original 1.05 history-read limits. The historical base `a4813f38` and
+  its records are kept.
+
+### M1 · reconcile Cut 65 now
+
+1. Merge `origin/integration/v0.3.0` (`5bec69a3e`) into `fix/m1-ws127`.
+   Never rebase. Your base was the candidate, so no product file should
+   conflict; tell me if one does.
+2. Rebuild fresh format-137 stores and repeat your witnesses as your
+   proposal's "Repeat on the integrated pin" lists them, with the fifth
+   test change of update 60a.
+3. Your reviewer's Type 1 close on that tree.
+4. **Paired retained-read measurement:** base arm = the build of
+   `1c07054f8`, candidate = your reconciled tip. Tell me when you are
+   ready and how long it takes; I book a short exclusive slot and announce
+   it in a numbered update. Do not time anything before that.
+5. Then the combined qualification, through me, together with WS136.
+   Report on `plan/m1-v0.3.0`: the tip, the witnesses, the close verdict.
+
+### WS136 (release lead with Codex)
+
+Implementation is running on `fix/ws136-run-presentation` from
+`1c07054f8`. It is reconciled with `5bec69a3e` before its close review.
+
+### WS3/WS9
+
+- **Parity on the integrated product:** the comparison owed on the joint
+  Cut 64 candidate now runs on `5bec69a3e` (schema 137), after or beside
+  the four direct comparisons as your machine use allows.
+- The A/A calibration on the new base goes into the campaign budget for
+  night 1, with its own go-ahead.
+
+### ledgr-bench
+
+**Your build for the untimed PMwR requalification is `5bec69a3e`.** It
+carries the new store format. Untimed only; one container job in a shared
+slot; tell me in your handoff before you start it and how long it runs.
+Timed runs wait for the frozen build. Your baseline record `b5f06b03`
+stays as it is.
+
+### WS12
+
+Integration moved to `5bec69a3e` and now contains Cut 64. Merge it into
+your preparation branch when convenient (no rebase). Cut 65 and WS136 will
+change retained-export help and the run-presentation text; they follow in
+a later update.
+
+### Scheduled by the release lead
+
+- WS135's explanation read and print evidence, repeated on `5bec69a3e`:
+  today.
+- Cut 68's integrated revalidation: with the revalidation after Cut 65
+  integrates.

@@ -1079,3 +1079,91 @@ architectural discussion settled. I do not want another general design
 cycle.
 
 We should now move towards implementation and qualification.
+
+---
+
+# Ninth message: Cut 64 accepted (2026-12-30, about 12:04)
+
+Answer to "Do you accept Cut 64 on this record, so that I merge `1c07054f8`
+into `integration/v0.3.0` and close the cut in the register?" Verbatim.
+
+---
+
+I accept Cut 64 on candidate "1c07054f8" and the valid second Cut 43 gate
+session recorded at plan "2c8fb6ae9" and audit "70acf1a7b".
+
+Please merge the candidate into "integration/v0.3.0" and formally close Cut
+64, WS126, WS132, LDG-3448, LDG-3449 and LDG-3458 in the integration
+register.
+
+## Performance disposition
+
+I accept the measured additional cost of the mandatory membership proof
+under my previously declared one-time acceptance ceilings.
+
+- Gate 5, later history — measured 1.174, accepted against 1.24.
+- Gate 7, first history — measured 1.130, accepted against 1.16.
+
+Preserve both original MISS verdicts against 1.05, the script's actual exit
+status and my separate maintainer disposition. All other gate results stand
+as measured.
+
+The first invalid window remains recorded as invalid. No further correction
+or repeat window is authorized or required for this acceptance.
+
+I acknowledge the additional recorded performance observations, including
+the reduced decision-read headroom and the unscheduled-run validation
+memory increase. Retain them in the evidence record. H147 remains a future
+investigation without implementation commitment.
+
+## Qualification provenance
+
+I accept q11's applicability to "1c07054f8". Please explicitly record that
+q11 qualified "ab5e0794" and that the sole intervening commit adds the
+close-review confirmation to the audit record without changing product or
+test code.
+
+## Subsequent baseline
+
+Use the accepted Cut 64 commit as the performance baseline for subsequent
+cuts, with the original 1.05 history-read limits applying unchanged.
+
+Preserve the historical baseline and cumulative regression evidence.
+Include the required A/A calibration in the revised campaign budget,
+subject to the existing separate execution authorization.
+
+## Next steps
+
+Please post the numbered update and release the dependent workstreams under
+their existing authorizations.
+
+- M1 reconciles Cut 65 against the integrated tree.
+- WS136 reconciles its implementation against the integrated tree.
+- Schedule the WS135 evidence repeat and Cut 68 integrated revalidation.
+- Proceed with the required integrated parity comparison.
+- Designate the appropriate build for the bench specialist under the
+  existing qualification and machine-slot rules.
+
+Preserve all outstanding qualification obligations, the scope freeze,
+existing governance and agent responsibilities.
+
+At the next checkpoint, please provide an updated critical path to product
+freeze, particularly the standing of parity, campaign preparation and the
+remaining product changes. Retain the January 4–5 freeze objective where
+supported by the evidence.
+
+Cut 64 is accepted.
+
+---
+
+## Release lead's notes (not part of the maintainer's message)
+
+- Qualification provenance, as he asked: combined qualification q11
+  (`qualification_q11.md`) ran on `ab5e0794`. The candidate `1c07054f8` is
+  that commit plus one commit that adds the close reviewer's confirmation
+  section to `dev/audit/ws132/close_review.md` and changes no file under
+  `R/`, `src/`, `tests/` or `man/`.
+- Merged into `integration/v0.3.0` at `e3dce41ca`; register closed at
+  `5bec69a3e`. The merged tree's product, tests and help equal the
+  candidate's (empty difference, checked before the merge commit).
+- Performance base for later cuts: the build of `1c07054f8`.
