@@ -234,3 +234,52 @@ Not done here: confirmation of the graph against the settled dependency
 metadata on the integrated tree after Cut 65, WS136 and the lint cut; the
 hosted Ubuntu G3 in certification; the Windows floor proof on the final
 candidate.
+
+## After the Type 1 close review (release lead, 2026-12-30)
+
+The independent close review is `dev/audit/ws137/close_review.md`: verdict
+NEEDS_TYPE_2 on one input question (which archive is the subject of the
+local check), with three patches that can be made now and one that is owed
+on the settled tree. This section makes patches 1 to 3.
+
+- **Patch 1.** The two home paths in `closeout.md` (lines 28 and 106) are
+  redacted to `<home>/`.
+- **Patch 2, manifest digest.** The committed manifest has LF line endings
+  and SHA-256
+  `ad997660ced7fa8cc0a61ce0f4f13c4fbe19611a9539f021a355544204435b4c`; that is
+  the value the Ubuntu logs record. The Windows worktree checks the file out
+  with CRLF line endings (`.gitattributes`: `* text=auto`), and the Windows
+  logs therefore record
+  `0783288c4714caf8f96d83ad48fec3f306097650e71f3b8a32855e214b8ddeee`. The
+  reviewer converted only the 108 line endings and reproduced the Windows
+  value exactly: the two digests name the same content. Each platform's
+  claim "unchanged by restore" compares that platform's own value before and
+  after.
+- **Patch 2, constraints.** The coherence record evaluates the version
+  constraints of the snapshot's package index (215 constraints, all true).
+  The installed metadata of codetools, lattice and MASS lists lower R minima
+  than their index rows; both sets are satisfied by R 4.6.0.
+- **Patch 3, Ubuntu tools.** Ubuntu 24.04.4 LTS under WSL, R 4.6.0,
+  gcc 13.3.0, Pandoc 3.1.3; the Quarto command-line tool is absent there.
+  The check did not rebuild vignette outputs (`--no-build-vignettes`; the
+  check log shows "checking re-building of vignette outputs ... SKIPPED"),
+  and the archive was built once on Windows (Quarto 1.6.42, Pandoc 3.4).
+- **Patch 3, the slot.** The maintainer's decision names "a booked shared
+  slot". What the record shows: the machine was in shared mode under update
+  61 of `dev/release/v0.3.0/messages.md` (plan branch); the release lead
+  announced the run to the WS3/WS9 owner by direct message at 14:22 ("the
+  Ubuntu half of the dependency-floor proof is compiling 107 packages under
+  WSL with four make jobs until about 15:30, shared mode, plus one Windows
+  package check"), and the owner answered that nothing of its was timed. No
+  numbered update booked the slot beforehand, and the Windows check of the
+  same workstream ran at the same time. No exclusive period was open and no
+  timing claim rests on either run. Whether that meets "booked" is put to
+  the maintainer together with the review's question.
+- **Advised patch 1** (the second Ubuntu driver should stop when the
+  verification before the checks fails) is taken for the next run; the
+  committed driver is the record of what ran, and that verification exited 0.
+
+Owed and unchanged (patch 4): confirmation on the settled tree and the
+qualification of its archive on both platforms, with source commit, archive
+digest and native results; the form of that archive follows the
+maintainer's answer to the review's question.
