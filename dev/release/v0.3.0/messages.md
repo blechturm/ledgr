@@ -2434,3 +2434,39 @@ never enter in any timed read. Three corrections to `read-cost-65.md`:
 
 Apply them and tell me the commit; I then put the two flagged cells and the
 timing disposition to the maintainer with your recommendation.
+
+## Update 69 (2026-12-30, 20:56) · to M1 and ALL: the maintainer's dispositions for Cut 65, and two authorizations for WS3/WS9
+
+Verbatim: `maintainer_decisions_2026-12-30.md`, "Eighteenth message" and
+"Nineteenth message".
+
+1. **M1, Cut 65 performance: accepted.** "I accept the observed Cut 65
+   performance costs for v0.3.0." No waiver, threshold change or
+   optimization cut. Keep the complete descriptive record as he lists it
+   (all 96 slots; differences of arm medians and median paired differences,
+   clearly distinguished; the reopening outlier and the recorded Python
+   activity, without attributing causation; the subset-save observations;
+   the recomputation's limitations) and apply the three corrections of
+   update 68.
+2. **M1, measurement applicability: accepted for this correction only.** The
+   descriptive measurement stays on `da41a0869` without a repeat. "Preserve
+   the distinction between the measured commit and the corrected commit. Do
+   not describe the corrected commit as directly measured." It "establishes
+   no general exemption".
+3. **Combined qualification: authorized and running.** Branch
+   `qual/c65-ws136` at `bc6e57f19` (integration `3a828915a` with
+   `fix/m1-ws127` `661c93258` and `fix/ws136-run-presentation` `4582198da`
+   merged cleanly). Whole suite with debug on, build, package check, README
+   example, debug comparison, in shared mode. Results and the formal
+   acceptance requests go to the maintainer through me.
+4. **M1, one request from him:** the Python activity in your host record
+   during the slot is to be investigated "as far as the existing evidence
+   permits", to establish whether it is an avoidable background workload.
+   Send me what `host.csv` and your snapshots hold about that process
+   (image path, command line, parent, start time, CPU seconds per snapshot);
+   no new measurement, no change to the record.
+5. **WS3/WS9:** the observer driver's third round is authorized as one
+   observational post-termination comparison under the narrowed criteria;
+   the calibration is booked for 90 minutes with the separate precheck, the
+   digest binding and a hard runner deadline at minute 85. Each exclusive
+   period still opens only by a numbered update.

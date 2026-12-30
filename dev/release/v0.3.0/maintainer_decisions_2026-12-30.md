@@ -2221,3 +2221,116 @@ This is a bounded assessment and a Horizon record only. I am not reopening Cut 5
 If the assessment reveals a previously unidentified material regression affecting representative research workloads, bring it to me for separate disposition.
 
 All existing governance arrangements, agent responsibilities, privacy restrictions, qualification requirements and the scope freeze remain unchanged.
+
+---
+
+# Eighteenth message to the release lead: Cut 65 performance disposition, measurement applicability, combined qualification, host activity (2026-12-30, about 20:55)
+
+Verbatim.
+
+---
+
+I have reviewed the Cut 65 measurement record, its independent recomputation, the second correction and the independent close confirmation.
+
+1. Performance disposition
+
+I accept the observed Cut 65 performance costs for v0.3.0.
+
+In particular, I accept the measured increases in warm sweep reopening and trade extraction, including the additional allocation and memory observations, given the strengthened evidence-integrity guarantees and the absolute costs involved.
+
+Retain the complete descriptive record, including:
+
+* All 96 measured slots and the original observations.
+* Both differences of arm medians and median paired differences, clearly distinguished.
+* The reopening outlier and the recorded Python activity, without attributing causation.
+* The subset-save observations and increased allocations.
+* The limitations identified by the independent recomputation.
+
+Apply the reporting corrections requested in update 68.
+
+No performance waiver, threshold amendment or additional optimization cut is required.
+
+Please retain the increased reopening allocation volume as a potential future optimization observation in Horizon, preferably under an existing relevant entry.
+
+2. Measurement applicability
+
+I accept retention of the original descriptive measurement on `da41a0869` without a repeat.
+
+The production correction at `661c93258` is confined to an existing refusal branch for damaged evidence. The independent recheck and timing assessment establish that valid stores do not enter that branch during the measured operations.
+
+Preserve the distinction between the measured commit and the corrected commit. Do not describe the corrected commit as directly measured.
+
+This disposition is specific to this correction and establishes no general exemption from requalification or measurement applicability requirements.
+
+3. Combined qualification
+
+I acknowledge the independent close confirmation of the corrected Cut 65 implementation and authorize the coordinator to proceed with combined qualification of Cut 65 and WS136 on the reconciled integrated candidate.
+
+Retain all existing qualification requirements, including the complete applicable test suite, debug comparison, platform checks, installed controls, evidence requirements and independent review obligations.
+
+The outstanding integrated revalidations remain mandatory at their prescribed points.
+
+Bring the combined qualification results and formal cut-acceptance requests to me through the existing process.
+
+4. Host activity
+
+Before the definitive campaign nights, please investigate the recorded Python activity during the Cut 65 session as far as the existing evidence permits.
+
+Establish whether it represents an avoidable background workload that should be suspended during future exclusive periods.
+
+Do not expand the measurement record retroactively or initiate another timing attempt on this account.
+
+All existing governance arrangements, agent responsibilities, scope restrictions and substantive qualification gates remain unchanged.
+
+Please record and proceed.
+
+---
+
+# Nineteenth message to the release lead: observer driver third round, 90-minute calibration booking (2026-12-30, about 20:55)
+
+Verbatim. Sent together with the eighteenth.
+
+---
+
+I approve both proposals.
+
+1. Observer driver — bounded third correction round
+
+I authorize the single additional post-termination comparison under the narrowed criteria you propose.
+
+Invalidate the attempt if a surviving process created after qualification launch is either:
+
+* A child of a recorded descendant, including a recorded descendant that has already exited.
+* Executing the checked Python interpreter or an executable under the relevant R installation.
+
+Retain the existing process-identity safeguards and account for PID reuse where applicable.
+
+The additional survivor check is observational only. It must not terminate processes discovered through that comparison. Existing cleanup of positively identified, driver-owned workers remains in force.
+
+Document the residual limitation concerning descendants of unsampled parents outside the recognized executable set.
+
+I accept that limitation. Do not expand this into generalized Windows process tracking or introduce additional monitoring infrastructure.
+
+Obtain focused independent confirmation, including the existing restoration and failure-path requirements.
+
+2. Baseline calibration — 90-minute booking approved
+
+I authorize extending the exclusive booking for the previously approved baseline calibration on `1c07054f8` to 90 minutes.
+
+I approve the proposed operational changes:
+
+* A separate, non-mutating precheck.
+* Digest binding between the reviewed precheck output and the file actually consumed by the window.
+* Refusal of missing, changed or mismatched precheck evidence.
+* A hard runner deadline at minute 85, reserving five minutes for termination, restoration and verification.
+* Restoration and verification of the original power plan and affinity on every supported exit path.
+
+A timeout, incomplete attempt or failed restoration must be recorded and referred to me. No automatic retry is authorized.
+
+The existing calibration protocol, frozen harness, declared provenance limitations, qualification requirements and D5 obligations remain unchanged.
+
+Proceed with the observer controls and calibration in separately announced exclusive periods once their respective prerequisites and independent confirmations are satisfactory.
+
+The host remains available tonight and overnight as previously communicated.
+
+Please keep both corrections narrowly scoped and proceed without further administrative expansion.
