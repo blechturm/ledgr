@@ -12,7 +12,7 @@ ROOT = BASE / "prep34/second"
 out = Path(sys.argv[1])
 assert out.resolve().parent == ROOT
 prior = read(ROOT / "report-verified/numeric_cells.csv")
-posting = "Cut 57 WS111 e8287b3bd LDG-3417/3419/3422 tickets.yml:28220-28228,28409-28412,28584-28588; contracts.md:1445-1450; cut57_design.md:110-132"
+posting = "Cut 57 WS111 e8287b3bd LDG-3417/3419/3422 integration tickets.yml:28699,28873,29036; contracts.md:1445-1450; cut57_design.md:110-132"
 seed_owner = "Cut 54 b41c7aeea LDG-3394/3398 tickets.yml:27127-27147; contracts.md native parameter identity"
 price_owner = "Cut 44 LDG-3346/3347 tickets.yml:22926-22936,23011-23022"
 ids = {"10", "11", "13", "14", "272", "273", "274", "284"}
@@ -80,7 +80,7 @@ for arm in ("oracle","now"):
             refused = cash + delta < 0
             assert refused == (row["reason_code"]=="insufficient_cash")
             if refused:
-                rejections[arm,row["diagnostic_seq"]] = price
+                rejections[arm,row["diagnostic_seq"]] = (price, bar["open"], bar["ts_utc"])
             else:
                 cash += delta
                 positions[instrument] = plan[instrument]
@@ -91,14 +91,20 @@ for r in prior:
         continue
     arm = "oracle" if r["arm"]=="pin" else "now"
     rid,key,*_ = r["key"].split(";")
+    raw,bar_time,location="","",""
     if r["id"] in {"272","273","274"}:
         w=r["case"].split("/")[0]
         _,price,cash=blocks[w,arm][key]
         value = price if r["kind"]=="K46" else cash
         owner,rule=posting,"entitlement block sorted by fact ID or parent, then recorded posting arithmetic"
     elif r["id"]=="284":
-        value = rejections[arm,key] if (arm,key) in rejections else float(r["replayed"])
-        owner,rule="","authored orders and affordability scan, or original matched price witness"
+        if (arm,key) in rejections:
+            value,raw,bar_time=rejections[arm,key]
+            location=("7f65733f:R/snapshot_adapters.R:123-127; R/cost-model.R:415-432" if arm=="oracle"
+                      else "5bec69a3e:R/snapshot_adapters.R:127-129,153-156; R/cost-model.R:401-416")
+        else:
+            value=float(r["replayed"])
+        owner,rule=price_owner,"session open under own import and booking rule, conditional on recorded rejection key"
     elif rid.endswith("-loose"):
         seed = int(next(x["execution_seed"] for x in dense[arm]["sweep_w1"]["sweep"] if x["candidate_id"]=="loose"))
         derived = (1478138463310 if arm=="oracle" else 1789470331) % 2147483647 + 1
@@ -114,7 +120,7 @@ for r in prior:
         owner,rule=price_owner,"existing exact own-equity risk-cap replay"
     assert value==float(r["expected"]), (r["id"],r["key"],r["arm"])
     results.append(dict(id=r["id"],kind=r["kind"],case=r["case"],key=r["key"],arm=r["arm"],field=r["field"],
-                        expected=r["expected"],replayed=repr(value),state="reproduced",owner=owner,rule=rule))
+                        expected=r["expected"],replayed=repr(value),state="reproduced",owner=owner,rule=rule,raw_open=raw,bar_time=bar_time,rule_location=location))
 assert len(results)==146
 out.mkdir()
 write(out/"cells.csv",results,list(results[0]))

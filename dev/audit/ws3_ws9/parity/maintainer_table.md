@@ -418,7 +418,7 @@ No identity or fact-reference occurrence remains withheld by the locator gate. R
 | K15 | `run_diagnostics.` | Original 159 rows unchanged. Comparison 1 inventories all fields: 69 original rows remain unavailable on the current side; 90 restart rows give 1,452 value agreements and 348 paired absences. Native/JSON one-sided fields stay unavailable. |
 | K18 | `ledger_events.price` | [Preparation 34](whole_columns.md) confirms all 50 inventoried ledger-price column differences with the existing two-sided Cut 44 LDG-3346/3347 event-price replay (tickets.yml lines 22926 to 22936 and 23011 to 23022). Conditional on the recorded event inputs. |
 | K19 | `ledger_events.cash_delta` | Reproduced all 52 residual cash-delta columns. Fifty use Cut 44 arithmetic, including six conditional on differing quantities or fees. Cut 57 posting order owns the other two. [Preparation 34 correction](whole_columns.md#second-pass). |
-| K20 | `run_diagnostics.price` | 49 columns reproduce under Cut 44. The four insufficient-cash rejections in the remaining tight_cash column replay on both builds, and that column remains open for lack of a named owner. [Preparation 34 correction](whole_columns.md#second-pass). |
+| K20 | `run_diagnostics.price` | All 50 columns reproduce under Cut 44. The four tight_cash rejection prices reproduce from the recorded open under each build rule. That price witness is conditional on the recorded rejection keys. |
 | K21 | `fills.price` | [Preparation 34](whole_columns.md) confirms all 50 inventoried fill-price column differences with the existing two-sided Cut 44 LDG-3346/3347 event-price replay (tickets.yml lines 22926 to 22936 and 23011 to 23022). Conditional on the recorded event inputs. |
 | K23 | `trades.price` | [Preparation 34](whole_columns.md) confirms all 27 inventoried trade-price column differences with the existing two-sided Cut 44 LDG-3346/3347 event-price replay (tickets.yml lines 22926 to 22936 and 23011 to 23022). Conditional on the recorded event inputs. |
 | K26 | `ledger_events.cash_delta` | [Preparation 34 second pass](whole_columns.md#second-pass) reproduces both sides of both columns from own quantities, price rules and recorded fees. Cut 44 LDG-3346/3347, tickets.yml lines 22926-22936 and 23011-23022. |
@@ -669,7 +669,7 @@ The 716 generated label occurrences move K115/K117/K118 from outstanding coverag
 | Scope | Observed differences or untested work | Evidence unavailable |
 | --- | --- | --- |
 | Walk-forward selection | All 233 differences have attribution within the stated limits. The 24 changed training scores remain conditional on assumed events; historical training fill order is unverified. | 530 walk-forward fields, including implicit storage and completion endpoints. |
-| Port | [Preparation 34 second pass](whole_columns.md#second-pass) confirms 362 of 499 columns in total, leaves 117 unresolved and retains 20 unavailable. All requested kinds were reached. | The 20 comparisons pair pin storage with an integrated completed-run reader capture. The check record reports both builds stored the diagnostic and both openers refused. |
+| Port | [Preparation 34 second pass](whole_columns.md#second-pass) confirms 363 of 499 columns, including 34 conditional witnesses that consume differing non-price operands and the conditional tight_cash price witness. It leaves 116 unresolved and retains 20 unavailable. All requested kinds were reached. | The 20 comparisons pair pin storage with an integrated completed-run reader capture. The check record reports both builds stored the diagnostic and both openers refused. |
 | Stored and reader evidence | Both K3/K4 rules were checked. Missing live-reader endpoints remain outside the comparison. | Missing stored endpoints, 595 original deltas and the identity of the writer of the retained `failures` and `s2_cost_chain` stores. |
 | Unions | [Preparation 34](union_sweeps.md) ran both original pin sweeps and reproduced all 23 table digests. Both unchanged strategies are refused at integrated admission under Cut 52 LDG-3377. Original-sweep execution parity remains untested. | The other 45 current unions remain unavailable. |
 | Workers | Whether tracing affected scheduling, evaluation order or transient private state. | 46,146 pin worker fields. |
@@ -711,29 +711,29 @@ The stop precludes deeper investigation in this run. Internal assertions and unp
 
 ### After preparation 34, second pass
 
-The second pass reached all 303 previously unmatched columns. Check 9's correction adds seven confirmed columns to the original 179. Of the original 179, 34 consume differing non-price operands and supply conditional arithmetic witnesses, with 36 when counting attached but unused equity. See the [second-pass report](whole_columns.md#second-pass) and [operand joins](E:/ledgr-tmp/parity-check-9/inputs.csv).
+The second pass reached all 303 previously unmatched columns. Check 9's correction adds eight confirmed columns to the original 179. Of the original 179, 34 consume differing non-price operands and supply conditional arithmetic witnesses, with 36 when counting attached but unused equity. See the [second-pass report](whole_columns.md#second-pass) and [operand joins](E:/ledgr-tmp/parity-check-9/inputs.csv).
 
 | Second-pass population | Confirmed attribution | Unresolved observed difference | Unavailable evidence |
 | --- | ---: | ---: | ---: |
 | K19 and K26 cash delta | 54 | 0 | 0 |
-| K20 and K28 prices | 97 | 1 | 0 |
+| K20 and K28 prices | 98 | 0 | 0 |
 | K32/K34/K38/K40 targets | 34 | 0 | 0 |
 | K46 ledger price | 1 | 0 | 0 |
 | K79 and K82 typed members | 0 | 94 | 0 |
 | K83 whole payloads | 0 | 22 | 0 |
-| Second pass, 303 columns | 186 | 117 | 0 |
-| All 499 columns | 362 | 117 | 20 |
+| Second pass, 303 columns | 187 | 116 | 0 |
+| All 499 columns | 363 | 116 | 20 |
 
-The [corrected numeric evidence](E:/ledgr-tmp/pin-port-all/prep34/second/report-corrected/numeric_cells.csv) reproduces 27,142 side values. The named Cut 57 posting-order and Cut 54 seed changes merit explicit compatibility disclosure. K20 `tight_cash/run` remains open because check 9 names no owner for its four insufficient-cash rejections, although both sides reproduce. The 20 unavailable reader comparisons retain their historical scope.
+The [corrected numeric evidence](E:/ledgr-tmp/pin-port-all/prep34/second/report-notes/numeric_cells.csv) reproduces 27,142 side values. The named Cut 57 posting-order and Cut 54 seed changes merit explicit compatibility disclosure. K20 `tight_cash/run` closes under Cut 44 LDG-3346/3347 with a conditional price witness for the four insufficient-cash rejections. The 20 unavailable reader comparisons retain their historical scope.
 
 | Class | Before second pass, kinds / workloads | After correction, kinds / workloads |
 | --- | ---: | ---: |
 | 1. Independently compared economic events | 19 / 94 | 19 / 94 |
-| 2. Conditional arithmetic | 39 / 63 | 46 / 63 |
+| 2. Conditional arithmetic | 39 / 63 | 47 / 63 |
 | 3. Identity reconciliation | 11 / 5 | 11 / 5 |
 | 4. Structural differences | 27 / 0 | 28 / 0 |
-| 5. Outstanding coverage | 22 / 73 | 14 / 73 |
+| 5. Outstanding coverage | 22 / 73 | 13 / 73 |
 
-K26, K28 and K32/K34/K38/K40 move to class 2 with the scoped arithmetic and authored branch witnesses. K46 moves to class 4 because its final unmatched column is explained by the contracted posting order. K19 moves to class 2 for the arithmetic witnesses and records its two posting-order columns separately. The taxonomy retains 118 kinds and 235 workload homes.
+K20, K26, K28 and K32/K34/K38/K40 move to class 2 with the scoped arithmetic and authored branch witnesses. K46 moves to class 4 because its final unmatched column is explained by the contracted posting order. K19 moves to class 2 for the arithmetic witnesses and records its two posting-order columns separately. The taxonomy retains 118 kinds and 235 workload homes.
 
-K79 has 260 of 1,760 members attributed, K82 has 1,469 of 3,488 and K83 has 56 of 312. All 116 compound columns retain residue. The 171 attributed K82 order members have ordered witnesses. LDG-3409 is cited at tickets.yml line 27780 in the regenerated K81 and typed member rows. The [corrected report](E:/ledgr-tmp/pin-port-all/prep34/second/report-corrected/columns.csv) labels historical unresolved counts separately. Release-candidate comparison remains mandatory.
+K79 has 260 of 1,760 members attributed, K82 has 1,469 of 3,488 and K83 has 56 of 312. All 116 compound columns retain residue. The 171 attributed K82 order members have ordered witnesses. For 20 worker-path members, the local order witness uses retained captures together with check 9's independent verification. LDG-3409 is cited at tickets.yml line 27780 in the regenerated K81 and typed member rows. The [corrected report](E:/ledgr-tmp/pin-port-all/prep34/second/report-notes/columns.csv) labels historical unresolved counts separately. Release-candidate comparison remains mandatory.
