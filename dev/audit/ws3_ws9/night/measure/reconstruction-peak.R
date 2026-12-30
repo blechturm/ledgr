@@ -53,7 +53,10 @@ p28_reconstruction <- function(m, workflow, scratch) {
   p28_manifest_check(m)
   path <- file.path(scratch, "peak.duckdb")
   s <- measure_copy(m, path)
-  tryCatch(p28_payload(p28_experiment(m, s), m, read.csv(m$grid)), finally = ledgr_snapshot_close(s))
+  tryCatch({
+    p28_run_universe(ledgr_run_info(s, m$run_id)$config, m$universe)
+    p28_payload(p28_experiment(m, s), m, read.csv(m$grid))
+  }, finally = ledgr_snapshot_close(s))
   if (workflow == "reconstruct") {
     refs <- readRDS(m$answers)
     if (length(refs$reference$info$config$opening$positions)) stop("reference_flat_opening_required")

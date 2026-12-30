@@ -59,8 +59,14 @@ p28_count_check <- function(x) {
 p28_counts <- function(m, surface, scratch) {
   h <- p28_copy(m, scratch, timed = FALSE)
   on.exit(ledgr_snapshot_close(h$snapshot), add = TRUE); on.exit(close(h$bt), add = TRUE)
-  if (surface == "promotion") { b <- ledgr_run_open(h$snapshot, m$promotion_run_id); on.exit(close(b), add = TRUE) }
-  if (surface == "promotion_id") ex <- readRDS(m$experiment)(h$snapshot, m$universe)
+  if (surface == "promotion") {
+    b <- ledgr_run_open(h$snapshot, m$promotion_run_id); on.exit(close(b), add = TRUE)
+    p28_run_universe(b$config, m$universe)
+  }
+  if (surface == "promotion_id") {
+    p28_run_universe(ledgr_run_info(h$snapshot, m$promotion_run_id)$config, m$universe)
+    ex <- readRDS(m$experiment)(h$snapshot, m$universe)
+  }
   # Opening is disclosed separately, outside this reader-only inventory.
   p28_count_log$rows <- list(); p28_count_log$surface <- surface
   p28_count_trace(); on.exit(p28_count_untrace(), add = TRUE)

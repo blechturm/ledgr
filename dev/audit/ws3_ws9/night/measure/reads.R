@@ -32,6 +32,9 @@ p28_experiment <- function(m, s) {
   if (!inherits(ex, "ledgr_experiment") || !identical(ex$snapshot, s)) stop("descriptor_experiment")
   ex
 }
+p28_run_universe <- function(config, universe) {
+  if (!identical(config$universe$instrument_ids, universe)) stop("descriptor_universe")
+}
 p28_payload <- function(ex, m, grid) {
   if (!identical(ex$universe, m$universe)) stop("descriptor_universe")
   f <- ledgr_precompute_features(ex, grid); axis <- as.double(f$projection$pulses_posix)
@@ -75,6 +78,7 @@ p28_copy <- function(m, scratch, timed = TRUE) {
   s <- measure_copy(m, path)
   ex <- p28_experiment(m, s); p28_payload(ex, m, read.csv(m$grid))
   opening <- if (timed) p28_clock(function() ledgr_run_open(s, m$run_id)) else list(value = ledgr_run_open(s, m$run_id), seconds = NULL)
+  p28_run_universe(opening$value$config, m$universe)
   list(snapshot = s, bt = opening$value, path = path, terminal_validation_opening = opening$seconds)
 }
 p28_surfaces <- c("overview", "completion", "valuation", "actions", "sizing",
@@ -218,12 +222,13 @@ p28_lifecycle <- function(input, scratch) {
   durable <- p28_clock(function() {
     grid <- read.csv(data$grid); if (nrow(grid) != 1L) stop("lifecycle_single_row_required")
     b <- ledgr_run(features$value$ex, params = as.list(grid[1, , drop = FALSE]), run_id = "lifecycle")
-    on.exit(close(b)); read_all(b)
+    on.exit(close(b)); p28_run_universe(b$config, data$universe); read_all(b)
   })
   ledgr_snapshot_close(s)
   reopened <- p28_clock(function() {
     s <- ledgr_snapshot_open(path, data$snapshot_id, verify = TRUE); on.exit(ledgr_snapshot_close(s))
-    b <- ledgr_run_open(s, "lifecycle"); on.exit(close(b), add = TRUE); read_all(b)
+    b <- ledgr_run_open(s, "lifecycle"); on.exit(close(b), add = TRUE)
+    p28_run_universe(b$config, data$universe); read_all(b)
   })
   list(live = durable$value, reopened = reopened$value, axis = data$axis,
     input_digest = data$input_digest, build = p28_commit(),

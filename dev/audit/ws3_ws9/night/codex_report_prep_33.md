@@ -45,3 +45,10 @@ Changed factory, seed, same-size grid and alternate genuine durable run/answers 
 Reran the first-round console witness cases using fresh paths and a fresh bound phase reference. Live launcher/worker grid schedule, read schedule and direct read passed. Across 72 captured consoles no planted identifiers, dates or paths appeared. The warning, error, failing subprocess and killed-worker details stayed in logs. The five initially absent schedule output directories received their logs internally. Synthetic grid plans and default walk-forward work matched.
 
 Second-round output and capture scripts are under `E:/ledgr-tmp/night-prep/33/second/`. This round adds 92 lines and deletes 41 relative to b6176e948. The whole task adds 508 and deletes 105 relative to ee63f6d06.
+
+## Third correction round
+Reads and counts check the ordered durable configuration, including lifecycle and promotion reads. Reconstruction checks it before replay. Walk-forward checks recorded held-out and promotion runs. Grid and phase already compare with the sweep result's recorded universe.
+The subset, reversed order and same-size substitution all passed before the fix. Each now refuses with `descriptor_universe`; the valid two-instrument input passes reads, counts and cold reconstruction.
+Direct grid and phase checks reproduced sibling logs. Direct and scheduled checks now place logs inside the designated directory even when it starts absent.
+Round-two binding controls and synthetic grid/default walk-forward work passed again. Searches found zero planted matches across 64 captured consoles. Rehearsal files are under `E:/ledgr-tmp/night-prep/33/third/`.
+This round adds 35 lines and deletes 12, including this report entry. Real private inputs remain blocked pending satisfactory independent confirmation.

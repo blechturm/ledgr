@@ -94,8 +94,9 @@ measure_launch <- function(main, a, script, output_at) {
   label <- "REFUSE driver_error"
   tryCatch(suppressWarnings({
     out <- measure_output(a[output_at])
-    if (a[1] %in% c("schedule", "schedule-check", "dispatch", "profile", "startup", "plan") && !dir.exists(out)) dir.create(out)
-    if (a[1] %in% c("schedule", "schedule-check", "dispatch", "profile", "startup", "plan") && !dir.exists(out)) stop("driver_error")
+    directory_mode <- a[1] %in% c("schedule", "schedule-check", "dispatch", "profile", "startup", "plan") ||
+      (basename(script) %in% c("grids.R", "grid-phases.R") && a[1] %in% c("check", "faults"))
+    if (directory_mode && !dir.exists(out) && !dir.create(out)) stop("driver_error")
     prefix <- if (dir.exists(out)) file.path(out, "driver") else out
     logs <- vapply(paste0(prefix, c(".console.log", ".error.log")), measure_output, "")
     child <- processx::run(file.path(R.home("bin"), "Rscript"), c("--vanilla", script, a),

@@ -89,7 +89,8 @@ p28_wf_check <- function(x) {
   }
   stopifnot(identical(x$gap_class, "ledgr_walk_forward_gapped_carry"))
 }
-p28_wf_economics <- function(bt) {
+p28_wf_economics <- function(bt, universe) {
+  p28_run_universe(bt$config, universe)
   list(run_id = bt$run_id, seed = bt$config$engine$seed, metrics = ledgr_compute_metrics(bt),
     fills = ledgr_results(bt, "fills"), trades = ledgr_results(bt, "trades"), equity = ledgr_results(bt, "equity"), ledger = ledgr_results(bt, "ledger"))
 }
@@ -136,25 +137,25 @@ p28_wf_run <- function(input, n, scratch) {
   on.exit(lapply(w$test_runs, function(bt) if (inherits(bt, "ledgr_backtest")) close(bt)), add = TRUE)
   if (any(!vapply(w$test_runs, inherits, TRUE, "ledgr_backtest"))) stop("reference_test_handle_unavailable")
   trade_reference <- lapply(w$test_runs, p28_trade_reference)
-  tests <- lapply(w$test_runs, p28_wf_economics)
+  tests <- lapply(w$test_runs, p28_wf_economics, universe = data$universe)
   view <- ledgr_walk_forward_open(s, w$session_id)
   grid <- ledgr_walk_forward_grid(s, w$session_id)
   extract <- p28_clock(function() ledgr_candidate(view, fold_seq = 1L))
   candidate <- extract$value
   promotion <- p28_clock(function() ledgr_promote(ex, candidate, run_id = "promoted", note = "prep28"))
   bt <- promotion$value; on.exit(close(bt), add = TRUE)
-  context <- ledgr_promotion_context(bt); economics <- p28_wf_economics(bt)
+  context <- ledgr_promotion_context(bt); economics <- p28_wf_economics(bt, data$universe)
   close_first <- p28_clock(function() close(bt))
   # Reuse the identical candidate, including its whole reviewed selection_view.
   again <- p28_clock(function() ledgr_promote(ex, candidate, run_id = "promoted", note = "prep28"))
   bt2 <- again$value; on.exit(close(bt2), add = TRUE)
-  repeat_context <- ledgr_promotion_context(bt2); repeat_economics <- p28_wf_economics(bt2)
+  repeat_context <- ledgr_promotion_context(bt2); repeat_economics <- p28_wf_economics(bt2, data$universe)
   close(bt2)
   ledgr_snapshot_close(s)
   s <- ledgr_snapshot_open(path, data$snapshot_id, verify = TRUE)
   restored <- ledgr_walk_forward_open(s, w$session_id)
   read_tests <- lapply(restored$test_runs, function(id) {
-    b <- ledgr_run_open(s, id); on.exit(close(b)); p28_wf_economics(b)
+    b <- ledgr_run_open(s, id); on.exit(close(b)); p28_wf_economics(b, data$universe)
   })
   b <- ledgr_run_open(s, "promoted"); reopened_context <- ledgr_promotion_context(b); close(b)
   # Public carry policy rejects gaps; no fault injection in package code.
