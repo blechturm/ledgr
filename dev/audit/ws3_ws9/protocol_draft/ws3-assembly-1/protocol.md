@@ -1283,6 +1283,12 @@ preflight equality.
 ## Maintainer closure and pre-window check
 
 > I accept the current provisioning approach supplemented by the archive-against-commit verification already developed for the calibration, applied to each relevant build before measurement.
+>
+> Record precisely what has been verified and the remaining limitation concerning the frozen runner's separate installation.
+>
+> Preserve the accepted provenance pins, economic comparisons, work identity, historical evidence and performance bounds.
+>
+> No fourth correction round is authorized or required for this question.
 
 Source: `git show origin/plan/release-v0.3.0:dev/release/v0.3.0/maintainer_decisions_2026-12-30.md`,
 Twentieth message, section 4. The maintainer closed the draft without a
@@ -1304,8 +1310,8 @@ install verification reproduced the same manifest. The exclusions are
 `help/ledgr.rdb`, `help/ledgr.rdx`, `help/paths.rds`, `libs/x64/ledgr.dll`,
 `Meta/package.rds`, `R/ledgr.rdb` and `R/ledgr.rdx`. Both cells independently
 probe generated labels outside the clock. The base must generate
-`strategy_` plus twelve hex digits, and the candidate must generate
-`c` plus seven hex digits.
+`strategy_` plus twelve lowercase hex digits, and the candidate must generate
+`c` plus seven lowercase hex digits.
 
 | Expectation | Base `ed259ed0` | Candidate `5bec69a3e` |
 | --- | --- | --- |
