@@ -17,12 +17,12 @@ Obligation 6, register obligation — `dev/audit/ws3_ws9/obligations.md:29`:
 Obligation 7, register obligation — `dev/audit/ws3_ws9/obligations.md:30`:
 > Cut 53 short runs: flat and ordinary prices under controlled load; registration, certification and engine fingerprinting per book (about 96, 71 and 29 ms on an instrumented candidate)
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:660–668`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:671–679`:
 > Profile separately from uninstrumented timings. Compare early and late
 > books and repeat with a fresh store in a warm process to distinguish
 > store growth from warm-up. Attribute the **difference between versions**
 > as well as total time per book.
-> 
+>
 > - Time store open and checks, history preparation, registration and
 >   resume, P1–P5, terminal publication, result reads and close. Count
 >   queries and appends. Measure transactions and checkpoints separately
@@ -78,7 +78,7 @@ Obligation 13, register “Needed” wording — `dev/audit/ws3_ws9/obligations.
 Obligation 17, register obligation — `dev/audit/ws3_ws9/obligations.md:45`:
 > Cut 53 preparation and storage: the once-per-run feature record (build 0.26 ms, append 9.42 ms), `packageVersion()` calls (17 to 24 per run)
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:982–987`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:993–998`:
 >   this decision alone. Use [WS3's short runs](#short-run-costs) to
 >   assess repeated metadata reads, schema discovery on small appends,
 >   transactions and checkpoints as the store grows. Identify which
@@ -86,7 +86,7 @@ Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_pla
 >   With WS3, measure [temporary table costs and repeated feature
 >   preparation](#outside-fold-costs) in the existing run and grid profiles.
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1032–1043`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1043–1054`:
 > - **Cut 53 preparation and storage (WS9a).** Use the [WS3 profile](#cut-53-short-runs)
 >   to test whether repeated setup can be reduced without changing identity,
 >   certification, registration or refusal behavior. Next isolate the
@@ -137,7 +137,7 @@ Obligation 13, register obligation — `dev/audit/ws3_ws9/obligations.md:41`:
 Obligation 13, register “Needed” wording — `dev/audit/ws3_ws9/obligations.md:41`:
 > Elapsed and scaling per operation; interruption checks before calling anything avoidable
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:673–676`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:684–687`:
 > - Identify repeated work within each phase. Count it as avoidable only
 >   where the same evidence and guarantees can be preserved. Report
 >   overlaps and unresolved costs explicitly. A phase total or a repeated
@@ -177,7 +177,7 @@ Obligation 5, register obligation — `dev/audit/ws3_ws9/obligations.md:28`:
 Obligation 22, register obligation — `dev/audit/ws3_ws9/obligations.md:50`:
 > Retained panel assembly; residual fold time (5.15 to 5.67 s per 1,000 candidates, exploratory)
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:587–592`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:598–603`:
 > - On representative cells of those grids, profile one worker to separate
 >   sweep preparation, candidate initialisation, P1 market and valuation
 >   work, context construction, strategy calls, portfolio transitions and
@@ -185,7 +185,7 @@ Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_pla
 >   done once, once per distinct input and once per candidate. Use phase
 >   clocks and operation counts alongside uninstrumented wall times.
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1120–1131`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1131–1142`:
 > - **Residual fold time (WS9a with WS3).** Keep this open independently
 >   of assembly. On the short standalone sweep, the instrumented total
 >   inside [ledgr_execute_fold](../../../R/sweep.R#L1812) rose from 5.15
@@ -249,7 +249,7 @@ Obligation 26, register obligation — `dev/audit/ws3_ws9/obligations.md:59`:
 Obligation 4, register obligation — `dev/audit/ws3_ws9/obligations.md:27`:
 > Grid of 10, 100 and 1,000 candidates at 1, 2 and 4 workers on one prepared experiment; dispatch, computation, collection and retained output apart
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1165–1174`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1176–1185`:
 > - Separate worker start-up across folds (H9, daemon reuse), replication
 >   of immutable inputs at staging (H1) and dispatch per job. If dispatch
 >   has no material effect on WS3 wall time, record that finding and skip
@@ -295,7 +295,7 @@ Obligation 27, register obligation — `dev/audit/ws3_ws9/obligations.md:60`:
 Obligation 25, register obligation — `dev/audit/ws3_ws9/obligations.md:58`:
 > Staged-copy referral and the shared-memory feasibility comparison at 2, 4 and where feasible 8 workers
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1026–1031`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1037–1042`:
 > - **Action and feature transport (WS9b).** Measure unused native action
 >   columns in the execution projection and actual serialized bytes with
 >   captures, alongside the Cut 57 staged referral. Distinguish shared
@@ -332,7 +332,7 @@ No section-6 trigger consumes exact wire-byte or action-access counters (checked
 Obligation 26, register obligation — `dev/audit/ws3_ws9/obligations.md:59`:
 > Separate worker start-up, replication and dispatch; job sizes 1, 4, 16, 64 only if dispatch is material
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1165–1183`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1176–1194`:
 > - Separate worker start-up across folds (H9, daemon reuse), replication
 >   of immutable inputs at staging (H1) and dispatch per job. If dispatch
 >   has no material effect on WS3 wall time, record that finding and skip
@@ -387,7 +387,7 @@ Obligation 19, register obligation — `dev/audit/ws3_ws9/obligations.md:47`:
 Obligation 19, register “Needed” wording — `dev/audit/ws3_ws9/obligations.md:47`:
 > Cold and repeated time, proofs, rows decoded against used, peak
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1073–1078`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1084–1089`:
 >   Verify identical answers and corruption refusals before narrowing any
 >   route. Teach reuse of one opened value. WS11b owns API overlap.
 >   A point at a million decisions decoded two rows for one answer but still
@@ -437,7 +437,7 @@ Obligation 19, register obligation — `dev/audit/ws3_ws9/obligations.md:47`:
 Obligation 19, register “Needed” wording — `dev/audit/ws3_ws9/obligations.md:47`:
 > Cold and repeated time, proofs, rows decoded against used, peak
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1066–1074`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1077–1085`:
 > - **Inspection and publication costs (WS9a).** Use the [Cut 55 baseline and
 >   replay](../../../dev/spikes/inspection_cost/observations/notes.md) with
 >   [WS3](#ws3-integrated-ledgr-performance-and-parity-x4). At 1,000 candidates
@@ -485,12 +485,12 @@ Obligation 3, register obligation — `dev/audit/ws3_ws9/obligations.md:26`:
 Obligation 8, register obligation — `dev/audit/ws3_ws9/obligations.md:31`:
 > Work outside the fold: small fill results; feature cells calculated against distinct cells across overlapping training windows
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:622–624`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:633–635`:
 > **WS3 and WS9a · Work outside the fold stages.** Use the existing
 > profiles and the [M1 lifecycle findings](#m1-run-lifecycle). Report
 > counts and elapsed time separately for each question.
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:633–641`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:644–652`:
 > - **Feature preparation.** Across overlapping walk-forward training
 >   windows, compare total [feature cells calculated](../../../R/history-features.R)
 >   with distinct cells by definition, instrument and time. Separate work
@@ -550,7 +550,7 @@ Obligation 24, register obligation — `dev/audit/ws3_ws9/obligations.md:57`:
 Obligation 20, register obligation — `dev/audit/ws3_ws9/obligations.md:48`:
 > Inspection memory and scaling; D3 on long single-name and broad runs; publication across sessions, folds and grid widths
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1059–1065`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1070–1076`:
 > - **WS9b.** On the WS3 workloads measure phase peaks for the parent and
 >   concurrent workers, including private commit and working set. Verify
 >   chunk-bounded result reconstruction, large cold reads, worker parity,
@@ -559,7 +559,7 @@ Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_pla
 >   [paired H1 gate and shared-memory trigger](../contracts.md#contract-verification-release-gates)
 >   where required. A four-worker measurement alone does not extend support.
 
-Macro-plan governing passage — `inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1079–1087`:
+Macro-plan governing passage — `integration/v0.3.0:inst/design/ledgr_v0_2_3_spec_packet/macro_plan.md:1090–1098`:
 > - **Inspection memory and scaling (WS9a).** Record cold and repeated time,
 >   retained heap, transient allocations, process peaks and used versus free
 >   DuckDB blocks separately. Check D3 on long single-name and broad runs.
@@ -612,4 +612,113 @@ Defers nothing. No obligation, earlier decision or reinstatement trigger is prop
 ## Other comparisons and cold coverage; obligations 3, 4, 6, 15, 18, 19 and 21
 
 Defers nothing. No obligation, earlier decision or reinstatement trigger is proposed for amendment in this row.
+
+
+
+## Operative proposals after the independent check
+
+These are proposed replacement texts, not accepted changes. Select the dispatch package and the workspace option independently. All unrelated wording remains in force. Macro-plan locations below refer to `integration/v0.3.0`, whose line numbers differ from this older checkout; the quotations above have been relocated by matching their source lines.
+
+<a id="dispatch-replacement"></a>
+### Dispatch package: Q4, Q16 and separate start-up/staging evidence
+
+**Existing — maintainer_decisions_campaign_revision4.md (origin planning branch):74–77**
+
+> - **Dispatch.** [Q4, Q16] Measure dispatch independently of start-up and
+>   staging. Obtain independent confirmation at both worker settings if the
+>   initial evidence is insufficient. Materiality remains my judgement. No new
+>   numerical threshold or dispatcher change is authorized.
+
+**Replace that dispatch clarification and Q4/Q16's isolated-measurement/confirmation settings with:**
+> For v0.3.0, retain end-to-end worker scaling, representative profiles, parent and concurrent-worker memory, worker/RNG parity and practical guidance. First use existing telemetry to separate start-up, staging and dispatch where it credibly can. If dedicated instrumentation would be needed, defer exact isolated dispatch, daemon-ready timestamps, per-worker replication acknowledgements, detailed first/later-job chronology and internal submission/collection timestamps. Also defer the separately booked initial start-up and staging phase observations and their independent confirmation where those observations cannot be obtained without that instrumentation. Record each unavailable component as unresolved. End-to-end public workflow totals do not substitute for separate start-up, staging or dispatch evidence. No immateriality finding, batching saving, default change or automatic negative M5 decision follows. If retained evidence independently establishes material dispatch cost, return it for disposition and obtain independent confirmation at both worker settings if needed; its cost must be booked. Preserve the existing job-size eligibility rule, including width 64 only where enough jobs remain. Detailed job-size research with unestablished materiality moves to the existing parked sweep-architecture RFC.
+
+**Existing — measurement_decisions.md:266–268**
+
+> The refit of one process at two workers and one at four uses two launches/six minutes. It measures first against later jobs inside each process and supplies only one independent start-up and staging observation per worker setting. Those are different kinds of evidence. Under Q4 the maintainer must decide whether they support the dispatch-materiality decision; the owner does not settle that by fitting J's total.
+>
+> Options: review the initial observations and their attribution before deciding adequacy (+0 launches/minutes beyond the booked night-2 allowance); or independently repeat both settings with the same production route, frozen experiment/job sequence and phase boundaries. One confirmation of each is a priced option of +2 launches/about six exclusive minutes on reserve, extrapolated from `M:92`, subject to rehearsal. It supplies two independent observations per setting, not a five-process baseline or a new numerical materiality test. More repetitions and M5 itself remain unpriced until specified. Owner recommendation: return the adequacy choice under Q4; book confirmation if the initial evidence cannot support the decision. No confirmation is silently included in J's ten launches or its 372-minute recommended night.
+
+**Replace the Q16 initial/confirmation allocation in those sentences with:**
+> The separate two-setting start-up/staging and isolated-dispatch observations are deferred only under the accepted dispatch package above. Remove the six-minute initial allowance only if that explicit broader deferral is accepted. Remove the six-minute reserve confirmation only if it would otherwise be needed and the same deferral is accepted. If separate observations remain required, retain the original six-minute booking provisionally and qualify/price the observations; the current public profiles do not discharge them. Independent confirmation required for an otherwise established material dispatch finding remains owed and is separately priced.
+
+**Existing — integration/v0.3.0:macro_plan.md:595**
+
+> Record dispatch, computation, collection and retained output separately.
+
+**Replace only the phase-separation sentence with:**
+> Record computation and retained output separately using existing public clocks and evidence. Separate dispatch and collection where existing credible telemetry permits; disclose unresolved components. Apply the accepted dispatch package to dedicated phase observations, without treating their absence as evidence of immateriality.
+
+**Existing — integration/v0.3.0:macro_plan.md:1176–1185**
+
+> - Separate worker start-up across folds (H9, daemon reuse), replication
+>   of immutable inputs at staging (H1) and dispatch per job. If dispatch
+>   has no material effect on WS3 wall time, record that finding and skip
+>   the job-size comparison.
+> - Where dispatch is material, compare the current one-candidate job with
+>   4 and 16 candidates per `mirai` job. Include 64 only where enough jobs
+>   remain to use the workers. Hold the grid, worker count, staging and
+>   retention fixed. Within each job call the existing candidate evaluator
+>   sequentially, with one live fold per worker. Keep strategy-first order
+>   and avoid forced garbage collection per job.
+
+**Replace those start-up/dispatch and job-size sentences with:**
+> Separate worker start-up, immutable-input staging and dispatch using existing credible evidence where available. If dedicated instrumentation is required, apply the accepted dispatch package, explicitly mark missing components unresolved and defer the separate initial observations and confirmation only under that package. If retained evidence independently establishes material dispatch cost, return it to the maintainer; obtain sufficient independent confirmation at both worker settings before relying on it. Where a job-size comparison is then authorized, compare one candidate per job with 4 and 16, and include 64 only where enough jobs remain to use the workers. Hold grid, workers, staging and retention fixed and preserve candidate-local execution and defaults.
+
+<a id="workspace-replacement"></a>
+### Separately selectable workspace option: Q11 and obligation 24
+
+**Existing — integration/v0.3.0:macro_plan.md:1070–1076**
+
+> - **WS9b.** On the WS3 workloads measure phase peaks for the parent and
+>   concurrent workers, including private commit and working set. Verify
+>   chunk-bounded result reconstruction, large cold reads, worker parity,
+>   RNG equivalence and the supported worker envelope. Record admissible
+>   counts, workload sizes, limits and practical worker guidance. Apply the
+>   [paired H1 gate and shared-memory trigger](../contracts.md#contract-verification-release-gates)
+>   where required. A four-worker measurement alone does not extend support.
+
+**Replace the sentence beginning “Verify chunk-bounded result reconstruction” with:**
+> Verify reconstruction correctness and large cold reads at two realistic sizes, worker parity, RNG equivalence and the supported worker envelope. Record output sizes and lifetime process peaks separately from any workspace interpretation. Independent proof that reconstruction workspace is chunk-bounded is not required for v0.3.0 under this option, and the release must withhold that stronger claim.
+
+**Existing — dev/audit/ws3_ws9/obligations.md:57, obligation 24:**
+> Phase peaks for parent and concurrent workers; chunk-bounded reconstruction; large cold reads; worker parity; RNG equivalence; the supported worker envelope and guidance
+**Replace that register wording with:**
+> Phase peaks for parent and concurrent workers; two-size reconstruction correctness, lifetime process peaks and retained output sizes without an independently demonstrated chunk-workspace bound; large cold reads; worker parity; RNG equivalence; the supported worker envelope and guidance
+
+**Existing — measurement_decisions.md (Q11):214–216**
+
+> Confirm x two means two fresh processes per workflow, hence four launches, rather than two processes shared across workflows. Select the rebuilt long-window ledger and public reconstruction/large-cold-read routes, with exact durable-answer checks and lifetime OS peaks honestly labelled. One size cannot establish a chunk bound.
+>
+> Options: add a second ledger size with the same content pattern, chunk setting, both workflows and repetitions, and require separate phase/workspace evidence at each size separating retained output growth from reconstruction memory. Record output rows/bytes and phase boundaries with live memory or another qualified workspace measure; do not infer workspace from a difference of lifetime peaks. Inspect native as well as R-side allocation; prescribe other evidence distinguishing output growth from reconstruction workspace; or explicitly except the bound claim. For the second-size option only, reuse the accepted design: **four extra launches/about 20 minutes**, night 2 or reserve, from `M:92`. This allowance is not a measured memory law; size/runtime must be rehearsed. A larger size can cost more. Other evidence is unpriced until specified; an exception is +0/0 and must identify the lost conclusion. **Owner recommendation:** confirm four base launches and add the second-size design, with actual size/phase evidence reviewed before claiming a bound. Lifetime peaks alone do not prove one.
+
+**Replace Q11's separate workspace requirement, leaving its two-workflow/two-size/repetition booking intact, with:**
+> Retain two fresh processes per workflow at each of two realistic ledger sizes, with the same pattern and chunk setting, exact independent durable-answer checks, output rows/bytes and lifetime OS peaks honestly labelled. Separate native and R workspace observation and an independent chunk-bound determination are not required under this option. Do not infer workspace bounds from lifetime peaks and do not claim a bounded workspace. Correctness, atomicity, refusals, recovery, native memory limits and resource disclosure remain unchanged.
+
+**Earlier acceptance touched:** maintainer_decisions_campaign_revision4.md:99–102 accepts Q11 reconstruction evidence as submitted. Amend that acceptance only by the separately selected text above; the other accepted recommendations remain intact.
+
+### Q7 remains operative outside each named deferral
+
+> Any still-required figure that cannot be obtained returns to the maintainer with its obligation, exact gap, smallest remedy and price. Reporting its absence leaves the obligation outstanding. This includes fixed snapshot-opening setup versus hash work, proof integrity/corruption refusals, material-regression explanation at a useful resolution, native observer/census and overlap, effective thread/debug disclosure, and any retained separate start-up/staging or confirmation requirement. No blanket instrumentation waiver or silent qualification reduction follows.
+
+### Trigger-by-trigger survival after the amendment
+
+| Trigger and controlling source | Can it still be evaluated? |
+| --- | --- |
+| A/A on three cells — campaign_minimum.md:169: “A B ratio for a cell outside the A/A lies between 0.90 and 1.10, or one arm's spread in such a cell exceeds 5%” | Yes: retained ratios, spreads, path-change review, behaviour prerequisite or explicit maintainer decision survive; no trigger is waived. |
+| The matched grid at 100 x 756 — campaign_minimum.md:170: “B's `grid_12x90_n100` or `sweeps_12x90_n100` ratio is above 1.0” | Yes: retained ratios, spreads, path-change review, behaviour prerequisite or explicit maintainer decision survive; no trigger is waived. |
+| The second 100-candidate Sharadar run — campaign_minimum.md:171: “At the same worker count, the 100-candidate time per candidate differs from the 10-candidate median by more than 10%” | Yes: retained ratios, spreads, path-change review, behaviour prerequisite or explicit maintainer decision survive; no trigger is waived. |
+| Sharadar 1,000 candidates on one and two workers — campaign_minimum.md:172: “The four-worker run fails, or its time per candidate exceeds the scaled 100-candidate four-worker figure by more than 20%. The scale is measured, not assumed: the 10-candidate cell is run on both windows at four workers, and the ratio of its two per-candidate times scales the 100-candidate figure. Unexpected memory growth or a worker failure is investigated before the record is accepted” | Yes: retained ratios, spreads, path-change review, behaviour prerequisite or explicit maintainer decision survive; no trigger is waived. |
+| Walk-forward variants (anchored windows, carry against independent openings, extraction at 10 and 1,000) — campaign_minimum.md:173: “G2's walk-forward cell, which reruns the Cut 56 comparison like for like, gives a ratio above 0.85 (0.754 recorded), or a later cut changes the study assembly path” | Yes: retained ratios, spreads, path-change review, behaviour prerequisite or explicit maintainer decision survive; no trigger is waived. |
+| Timings of readers R3 to R7 — campaign_minimum.md:174: “A statement count on the rebuilt candidate differs from Cut 58's closeout beyond the statements Cuts 64 and 70 add by design, or a cut after the count changes a reader's path, or a claim about read speed is wanted” | Yes: preserve all three predicates—unexplained SQL recount beyond designed changes, later reader-path change, and a read-speed claim. Missing qualified counts leave the first unresolved, never false. |
+| The direct driver (V4) — campaign_minimum.md:175: “Obligation 16's own condition: the behaviour comparison holds first” | Yes: retained ratios, spreads, path-change review, behaviour prerequisite or explicit maintainer decision survive; no trigger is waived. |
+| The memory sampler beside timed runs — campaign_minimum.md:176: “Its neutrality check fails: then M3 runs in its own memory window” | Yes: either neutrality OR compatibility failure invokes separate worker-memory fallback; preserve both checks. |
+| An eight-worker measurement — campaign_minimum.md:177: “A separate maintainer decision, after feasibility is recorded” | Yes: retained ratios, spreads, path-change review, behaviour prerequisite or explicit maintainer decision survive; no trigger is waived. |
+| Dispatch materiality and Q16 confirmation — accepted decisions:74–77; macro plan:1176–1185 | The usual isolated decision/confirmation cannot be made from unavailable measurements. An independently established material finding can still be acted on and must be confirmed sufficiently. No absence-of-bottleneck claim follows. |
+| Schur repeat/referral — accepted decisions:30–45 | Yes: full repeat whenever an initial ratio exceeds 1.00; confirmation is variation-aware across two valid records; ambiguity and every confirmed regression return for disposition. |
+| H110/H117 material findings | Retained evidence can still trigger referral/research; deferred counters cannot establish the absence of a bottleneck. |
+| Workspace option | It relinquishes the bound determination itself; lifetime peaks cannot evaluate it. Two-size correctness/resource evidence remains. |
+
+### Requirement classes after splitting the original fourteen rows
+
+The budget and working record split mixed rows without double-counting block costs: transaction/scaling investigation versus conditional feature/version optimization; retained residual-fold investigation versus exhaustive future detail; present transport counters versus future savings; representative feature qualification versus deeper reuse; five numerical H1 gates versus observer/overlap/parity/sampler qualification; opening/growth bounds versus other qualification and investigative follow-ups. Exhaustive commit-removal safety experiments are conditional optimization research. PMwR obligation 10 retains all four non-gating rows; direct-driver obligation 16/Q12 remains pending, not authorized or waived.
 
