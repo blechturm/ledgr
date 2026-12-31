@@ -78,3 +78,7 @@ released on push.
 > Corporate actions: some knowledge times were assumed from event dates.
 
 Update 86 · 31 Dec 2026 · Floating slot 15:42–15:47 CET, released on push.
+
+## Update 87 · Data limitations
+
+Floating slot in use from 2026-12-31 16:20 +01:00 for wording and passage inventory only.
