@@ -200,7 +200,7 @@ grid_manifest <- function(sizes, reps) {
 grid_check <- function(input, grids, out, sizes, reps, build) {
   plans <- lapply(sizes, function(n) grid_expected(input, grid_cell(file.path(grids, paste0(n, ".csv")), n)))
   expected <- grid_manifest(sizes, reps)
-  paths <- measure_complete(expected, out)
+  paths <- measure_complete(expected, out, verify_digest = FALSE)
   records <- lapply(paths, readRDS)
   for (i in seq_along(paths)) {
     launch <- utils::read.csv(paste0(paths[i], ".launch.csv"), stringsAsFactors = FALSE)

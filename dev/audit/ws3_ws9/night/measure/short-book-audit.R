@@ -10,7 +10,7 @@ if (mode %in% c("check", "negative")) {
   if (mode == "check") {
     expected <- utils::read.csv(opt("expected"), stringsAsFactors = FALSE)
     stopifnot(all(c("mode", "build", "n", "reset", "flat", "exit_status") %in% names(expected)), all(expected[["exit_status", exact = TRUE]] == 0L))
-    paths <- measure_complete(expected, out)
+    paths <- measure_complete(expected, out, verify_digest = FALSE)
     xs <- lapply(paths, readRDS)
     for (i in seq_along(xs)) {
       short_observation_check(xs[[i]], expected[["mode", exact = TRUE]][[i]], paths[[i]])

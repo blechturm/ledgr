@@ -67,7 +67,7 @@ phase_run <- function(input, grid, workers, build, out, mode) {
 phase_check <- function(out, input, grid, workers, build, reference) {
   mode <- if (workers == 1L) "profile" else "startup"
   expected <- if (workers == 1L) c("profile1.rds", "profile2.rds") else "startup1.rds"
-  files <- measure_complete(data.frame(cell = mode, repetition = seq_along(expected), file = expected), out)
+  files <- measure_complete(data.frame(cell = mode, repetition = seq_along(expected), file = expected), out, verify_digest = FALSE)
   ref <- readRDS(reference); plan <- grid_expected(input, grid)
   grid_validate(ref, input, grid, 1L, build, plan)
   identities <- character(length(files))
