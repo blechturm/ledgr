@@ -453,6 +453,9 @@ expected-session and terminal masks across the panel, then reuse immutable
 inputs by index without changing point-in-time availability, bounded
 history or indicator values? See [H117](#h117) for reuse across books.
 
+**2026-12-31.** Across overlapping windows, how many computed feature cells,
+masks and segments are distinct, and how many are repeats?
+
 <a id="h125"></a>
 ### 2026-12-22 [research] Explaining differences between fresh strategy runs
 
@@ -643,6 +646,8 @@ book could prepare more cheaply before considering reuse across books.
 the first against later jobs each cost? v0.3.0 measures workers end to end
 only, so the dispatch cost is unresolved rather than small. Would jobs of
 4 or 16 candidates recover it without losing memory or idle time?
+Which exact shares of sweep and fold time belong to context, strategy
+calls ([H127](#h127)) and diagnostics, and which could books share?
 
 <a id="h116"></a>
 ### 2026-12-22 [ux] Additional teaching plots
@@ -744,6 +749,10 @@ During [run preparation](#h007), which verified store metadata can a
 helper receive directly while the same consistent read remains valid?
 Where must a change of connection, transaction or source invalidate it?
 Keep this question separate from the filter experiment above.
+
+**2026-12-31.** How often do readers hit the proof cache, call the decoder
+and use the rows they decode, and what do seed derivation and linked proofs
+cost in promotion? v0.3.0 keeps user-facing timings and statement counts.
 
 <a id="h109"></a>
 ### 2026-12-21 [research] External feedback and university teaching
@@ -1159,6 +1168,9 @@ we actually hold, what does one synchronous cross-section cost through
 `mizu` and `pymizu`? Would isolation or sharing a fitted model across
 workers justify a companion adapter? Keep transport out of the strategy
 definition. The sweep comparison cannot answer this question.
+
+**2026-12-31.** How many bytes does a sweep really send to its workers, and
+which action columns do they read? v0.3.0 records staged object sizes only.
 
 <details>
 <summary>Original note (H092)</summary>
@@ -1748,6 +1760,13 @@ and storage design here. See [H114](#h114) for publication and
 [H117](#h117) for shared preparation across candidates. Within one book,
 how much time goes to [feature preparation](#h126) and how much to
 [reconstructing accounting results](#h128)?
+
+**2026-12-31.** What do registration, diagnostic setup and validation,
+certification, transactions, checkpoints and saving features each cost,
+and how do they grow with the store? How does a run behave when stopped on
+either side of every internal commit? v0.3.0 keeps representative profiles
+and its recovery checks, which show neither that an operation is removable
+nor what removing it would save.
 
 **2026-12-30.** Could numbering narrow keys and establishing block membership
 before retrieving wide payloads reduce verified-open cost for sparse native

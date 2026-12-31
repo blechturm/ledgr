@@ -542,6 +542,8 @@ Pin the RNG kind wherever ledgr seeds; restore the caller's RNG with
 
 ### WS3. Integrated ledgr performance and parity (X4)
 
+[Revision 69](#revision-69-attribution) defers detailed internal attribution.
+
 Include [verified snapshot opening with WS9a](#verified-open-follow-up)
 on the retained product. Preserve the Cut 57 comparison limits and exceptions.
 Use the same WS3 and WS9a profiles to [distinguish shared preparation
@@ -978,6 +980,8 @@ freezes behavior (synthesis Section 6).
   private Sharadar reference.
 
 ### WS9. Memory and worker budgets (C5, H9, H11; C3 RFC)
+
+[Revision 69](#revision-69-attribution) defers detailed internal attribution.
 
 Recheck the [Cut 53 run heap increases](../../../dev/feature_parity/evidence/ldg3390/README.md)
 under the integrated process and worker budget. Include the native and
@@ -3969,7 +3973,7 @@ or an additional execution mode. These remain outside this release.
 
 The maintainer decided the campaign's budget questions. Sources: the
 [decision record](https://github.com/blechturm/ledgr/blob/plan/release-v0.3.0/dev/release/v0.3.0/maintainer_decisions_2026-12-31.md)
-(thirty-second and thirty-third messages), the
+(thirty-second to thirty-fourth messages), the
 [budget paper](https://github.com/blechturm/ledgr/blob/637519b0a/dev/audit/ws3_ws9/night/budget_2026-12-31.md)
 and its [amendment texts](https://github.com/blechturm/ledgr/blob/637519b0a/dev/audit/ws3_ws9/night/budget_amendment_references.md).
 No binding gate or threshold changes, and no campaign night is authorized.
@@ -3994,6 +3998,31 @@ reconstruction checks, large cold reads, lifetime process peaks and
 retained output sizes stay. Independent proof that reconstruction
 workspace is bounded by chunks is not required for v0.3.0, and the release
 makes no such claim. The question moves to [Horizon](../horizon.md#h128).
+
+<a id="revision-69-attribution"></a>
+**Internal attribution** ([WS3](#ws3-integrated-ledgr-performance-and-parity-x4)
+and [WS9](#ws9-memory-and-worker-budgets-c5-h9-h11-c3-rfc)). These detailed
+investigations are not required for v0.3.0 and move to Horizon:
+
+- exact timings inside short books, transactions, checkpoints and feature
+  persistence, and interruption experiments around every internal commit
+  ([H007](../horizon.md#h007));
+- fine-grained sweep and fold phases ([H117](../horizon.md#h117));
+- exact transport bytes to workers and use of single action columns
+  ([H092](../horizon.md#h092));
+- internal reader, proof-cache, decoder and promotion measurements
+  ([H110](../horizon.md#h110));
+- exact repeated feature work across overlapping windows
+  ([H126](../horizon.md#h126)).
+
+Representative profiles, existing feasible operation counts, all
+performance and memory gates, economic correctness, worker parity,
+user-facing timings and every durability, interruption, recovery, retry
+and refusal requirement stay. Material regressions are still explained and
+returned for disposition. A deferred item that a correctness finding or a
+substantive qualification requirement needs goes back to the maintainer
+with the exact gap and the smallest credible remedy. No conclusion follows
+about possible savings or about removing internal operations safely.
 
 **Noise in ungated cells.** For calibrated, ungated cells with a baseline
 median of at least 1.5 s, the margin is twice the absolute deviation of
