@@ -1,5 +1,11 @@
 # WS12 · Editorial preparation and release lead handoff
 
+## Updates 75 and 76 · WS136 scratch render
+
+**Floating Codex slot in use from 2026-12-31 12:14 +01:00.** WS12 is checking the
+installed presentation at 4582198da in the q12 combination bc6e57f19.
+Single articles only. The remaining vignette refresh stays paused.
+
 ## Update 53 · integrated preparation
 
 **Lead — ready for the next reconciliation.** Merged integration
