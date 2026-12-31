@@ -43,10 +43,42 @@ The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
 records H110–H125. The [December 27 supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-27) covers H144–H145.
-H126–H143 and H146–H148 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
+H126–H143 and H146–H149 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
 The dated ML4T links illustrate that engine’s approach.
 
 ## Open
+
+<a id="h149"></a>
+### 2026-12-31 [research] Which economic events matter for an instrument?
+
+When may ledgr say that missing economic events matter for a result, or that
+they do not? The warnings in v0.3.0 assumed an equity backtest: a bitcoin run
+was told about missing dividends. The wording became asset-neutral, because
+nothing recorded today settles the question (maintainer, 2026-12-31).
+
+- **Three states.** Evidence was supplied; evidence was not supplied; evidence
+  is explicitly established as inapplicable. Today only the first two can be
+  recorded. Who may state the third, and on what evidence?
+- **Relevance.** How do asset class, research objective and economic events
+  relate? A price-return study and a total-return claim need different events
+  for the same instrument.
+- **Event families.** Equity distributions, ETF distributions, crypto events
+  such as staking rewards, forks and token migrations, bond coupons, and
+  other effects specific to an asset.
+- **Mixed universes.** Applicability per instrument rather than per run. An
+  asset class the researcher declared must stay distinct from a default:
+  `asset_class` in the instrument table is `"EQUITY"` when nobody states it.
+- **Consequences.** What enters run identity for reproducibility, what each
+  display discloses, and which total-return claims remain allowed?
+
+Do not infer applicability from ticker symbols, metric calendars or defaulted
+asset classifications.
+
+Related: [accounting-critical economic events](#h064) owns the event types and
+their accounting, and the
+[spot-crypto readiness probe](rfc/README.md#spot-crypto-readiness) is the
+first user outside equities. This item belongs to future multi-asset support.
+It carries no implementation commitment.
 
 <a id="h148"></a>
 ### 2026-12-31 [ux] Result presentation and read efficiency
