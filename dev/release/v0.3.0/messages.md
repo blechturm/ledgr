@@ -2870,3 +2870,31 @@ The first draft is the maintainer's. **Needed by 17:15 today**, together
 with any page passage that names `Last Fully Valued` or `Last Executed`. The
 floating slot is yours. The consolidated render follows on the commit I will
 name; all work stops by 21:00.
+
+## Update 89 (2026-12-31, 17:56) · to WS12: commit for the consolidated WS136 render
+
+1. **Render against `36e892cf4`** on `fix/ws136-amendment`. The independent
+   reviewer passed it. It holds all six refinements with your wording. It is
+   not merged.
+2. The review led to three sentences you have not seen. Check them first and
+   answer in `ws136_editorial.md`. If one is wrong, stop and tell me before
+   rendering:
+
+   | Recorded state | Sentence |
+   | --- | --- |
+   | no corporate-action facts, run stopped at a held terminal event (overview, summary) | No other economic events were supplied. |
+   | corporate actions supplied, none affected a holding (overview, summary) | Corporate actions supplied. None affected a held instrument. |
+   | no corporate-action facts (focused actions view only) | No corporate-action facts were supplied. |
+
+   Reason: after a bankruptcy stop, `No economic events were supplied.`
+   contradicted the stop shown above it. The focused view covers corporate
+   actions only and does not know the stop.
+3. Render the same five pages and the four console cases as last time, plus
+   these console cases: one and two cash refusals; a run with credited cash
+   and an undeclared price basis; a bankruptcy stop; an incomplete run in the
+   completion view at 48 and 80 columns.
+4. Deliver the folder and at most ten places to look at, for the
+   maintainer's final visual acceptance. No merge and no production render.
+5. The floating slot is yours. **All work stops by 21:00.** If the render
+   cannot start by about 20:00, do items 1 and 2 only and render tomorrow
+   after 09:00.
