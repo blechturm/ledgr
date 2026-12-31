@@ -289,3 +289,27 @@ economic events were supplied.` The `none` state had corporate actions, so it
 names them. The two test points and the focused-actions reminder are accepted.
 The skipped equality check on reopening a completed run existed before and is
 outside this work.
+
+## Confirmation of the terminal-stop correction
+
+Subject: `0b1f758e5`. Same reviewer. Verbatim.
+
+CHANGES_REQUIRED
+
+1. **Partially closed.** Overview and summary correctly distinguish both bankruptcy cases at 48, 80 and 120 columns. The unrelated-dividend wording is accurate in all three views. The maintainer’s original sentence remains elsewhere.
+- **BLOCK — `R/corporate-action-results.R:622`** — Focused actions still says “No economic events were supplied” after a recorded bankruptcy stop without corporate-action facts. Pass the already-read completion stop to the wording helper and assert the focused headline.
+
+2. **Closed.** Moving the assumed-family notice above its heading caused six failures. All 33 clean expectations passed.
+
+3. **BLOCK — `expectation_changes.md:21`** — “Every terminal stop” incorrectly includes the unheld-dividend case. Restrict that claim to stops without corporate-action facts and state the alternative wording. All 15 affected tests have rows. No other materially misleading row found.
+
+4. No additional substantive defect or lost check found. The focused-actions interpretation reminder is restored.
+
+**Not checked** — Full suite and unrelated behavior. Checkout unchanged.
+
+### Disposition by the release lead
+
+Both points accepted. The focused view covers corporate actions only and does
+not carry the stop, so it says `No corporate-action facts were supplied.` This
+is true for every run and needs no new returned field. The table row now names
+the wording of each display.

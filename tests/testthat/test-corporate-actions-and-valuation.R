@@ -151,7 +151,8 @@ test_that("absent unheld and represented facts have distinct economic event head
   for (object in list(absent, summary(absent), summary(absent, what = "actions"))) {
     lines <- capture.output(print(object))
     expect_false(any(grepl("dividends?|distributions?", lines, ignore.case = TRUE)))
-    expect_true("No economic events were supplied." %in% trimws(lines))
+    expect_true((if (inherits(object, "ledgr_corporate_action_summary")) "No corporate-action facts were supplied." else
+      "No economic events were supplied.") %in% trimws(lines))
     expect_true("Price adjustments are unknown." %in% trimws(lines))
     expect_length(grep("Check whether your price data", lines, fixed = TRUE), 1L)
   }

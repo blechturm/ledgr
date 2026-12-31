@@ -59,8 +59,8 @@ the close-review corrections, maintainer messages 41 and 42, and the final wordi
 | snapshot-off-session-bars | 29 | 0 |
 | standard-metrics | 86 | 0 |
 | units-price-basis-and-universe | 38 | 0 |
-| valuation-and-terminal-outcomes | 253 | 0 |
-| **Total** | **2795** | **0** |
+| valuation-and-terminal-outcomes | 257 | 0 |
+| **Total** | **2799** | **0** |
 
 All three [round 3 control plants](output/round3-controls.txt) failed.
 The precision of balances from $1 trillion is a known limit: they print

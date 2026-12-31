@@ -619,7 +619,7 @@ ledgr_unknown_price_adjustment_lines <- function(actions) {
 ledgr_corporate_action_headline <- function(summary) {
   switch(
     summary$corporate_action_fidelity,
-    not_supplied = ledgr_no_economic_events_line(),
+    not_supplied = "No corporate-action facts were supplied.",
     none = "Economic events: NONE - supplied corporate actions did not affect held instruments",
     modeled = "Economic events: MODELED - configured settlement conventions were exercised",
     unsupported = ledgr_corporate_action_unsupported_line

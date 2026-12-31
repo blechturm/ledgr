@@ -10,7 +10,7 @@
 | test-completion-and-valuation-disclosure.R | without completion evidence both prints show the recorded status and an unavailable cash count | The exact financial blocks separate the data limitations and align missing labels. The old economic-event line is dropped. |
 | test-completion-and-valuation-disclosure.R | cash refusals count primary execution reasons on live and reopened runs | The blocks check singular and plural plus the new focused completion rows, and the mixed run checks execution against the actual fill. The old plural-for-one, redundant last-valued and code-only rows are dropped. |
 | test-completion-and-valuation-disclosure.R | financial missing labels share the percentage endpoint at supported widths (new) | Checks all three labels and the qualification against the percentage endpoint at 48, 80 and 120 columns, with a large amount and integer count. No prior check is removed. |
-| test-corporate-actions-and-valuation.R | absent unheld and represented facts have distinct economic event headlines | Checks the neutral absence line and reminder, the narrower corporate-action wording for unheld facts, and the declared-basis case without a reminder. The former missing-event and generic none headlines are dropped. |
+| test-corporate-actions-and-valuation.R | absent unheld and represented facts have distinct economic event headlines | Checks the neutral absence line in both financial displays, its corporate-action form in focused actions and the reminder, the narrower corporate-action wording for unheld facts, and the declared-basis case without a reminder. The former missing-event and generic none headlines are dropped. |
 | test-corporate-actions-and-valuation.R | undeclared adjustments warn about double counting only for credited corporate cash (new) | Checks unknown adjustments and one interpretation reminder in each view, with the double-counting notice only for positive credited cash. No prior check is removed. |
 | test-persistence-completion-evidence.R | a stop on the first pulse persists typed empty equity without an invented valuation | The financial and completion blocks reflect the new layouts. Both missing endpoint fields are checked on the value in place of the old redundant print row. |
 | test-plan-and-result-disclosure.R | results disclose assumed session knowledge and mark defaults by value | Checks that Data limitations precedes the assumed-family notice. The notice is no longer expected at the left margin. |
@@ -18,7 +18,7 @@
 | test-result-reads-and-explanations.R | the print headline states an intraday period in full UTC instants and the closed-trade count | The unchanged metrics and timestamps are compared alongside the new limitations block. The distribution-specific warnings are dropped. |
 | test-units-price-basis-and-universe.R | fixed baskets ignore membership and an undeclared basis stays distinct from a declared basis | Checks that the assumed default is not reported as unknown in the summary. No prior check is removed. |
 | test-units-price-basis-and-universe.R | a bar-native experiment runs with an undeclared basis and shows it as undeclared | Checks the unknown-adjustments wording in the overview. The former undeclared-basis warning text is dropped. |
-| test-valuation-and-terminal-outcomes.R | unlabeled inactivity and an unavailable terminal mark stop before any terminal transaction | Checks both financial displays at a held terminal stop with and without an unheld dividend, including the recorded stop, fidelity and focused-actions reminder. Every terminal stop, also one recorded only in the completion record, says that no other economic events were supplied. No prior check is removed. |
+| test-valuation-and-terminal-outcomes.R | unlabeled inactivity and an unavailable terminal mark stop before any terminal transaction | Checks both financial displays at a held terminal stop with and without an unheld dividend, including the recorded stop, fidelity and focused-actions reminder. Without corporate-action facts the financial displays say that no other economic events were supplied and focused actions says that no corporate-action facts were supplied. With the unheld dividend all three say that no held instrument was affected. No prior check is removed. |
 
 ## Approved table at c038ad440
 
@@ -3755,7 +3755,7 @@ index 24cfe8cad..d9540bd80 100644
 +  }
 +})
 diff --git a/tests/testthat/test-corporate-actions-and-valuation.R b/tests/testthat/test-corporate-actions-and-valuation.R
-index d99d353b5..0afb551c7 100644
+index d99d353b5..e08ebb3e9 100644
 --- a/tests/testthat/test-corporate-actions-and-valuation.R
 +++ b/tests/testthat/test-corporate-actions-and-valuation.R
 @@ -69,6 +69,7 @@ test_that("held refused facts count as unsupported while unheld facts only count
@@ -3811,7 +3811,7 @@ index d99d353b5..0afb551c7 100644
      expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 4))
      close(bt)
      ledgr::ledgr_snapshot_close(snapshot)
-@@ -135,7 +148,13 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
+@@ -135,7 +148,14 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
  test_that("absent unheld and represented facts have distinct economic event headlines", {
    absent <- result_backtest(list(A = rep(10, 4)), function(ctx, params) ctx$flat())
    expect_identical(summary(absent, what = "actions")$corporate_action_fidelity, "not_supplied")
@@ -3819,14 +3819,15 @@ index d99d353b5..0afb551c7 100644
 +  for (object in list(absent, summary(absent), summary(absent, what = "actions"))) {
 +    lines <- capture.output(print(object))
 +    expect_false(any(grepl("dividends?|distributions?", lines, ignore.case = TRUE)))
-+    expect_true("No economic events were supplied." %in% trimws(lines))
++    expect_true((if (inherits(object, "ledgr_corporate_action_summary")) "No corporate-action facts were supplied." else
++      "No economic events were supplied.") %in% trimws(lines))
 +    expect_true("Price adjustments are unknown." %in% trimws(lines))
 +    expect_length(grep("Check whether your price data", lines, fixed = TRUE), 1L)
 +  }
    fact <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("dividend", "A", 0.5))
    snapshot <- availability_snapshot(list(A = rep(10, 4)), families = list(fact),
      venue_id = "XNYS", knowledge_time = NULL)
-@@ -148,8 +167,20 @@ test_that("absent unheld and represented facts have distinct economic event head
+@@ -148,8 +168,20 @@ test_that("absent unheld and represented facts have distinct economic event head
      report <- summary(bt, what = "actions")
      expect_identical(report$corporate_action_fidelity, if (qty == 0) "none" else "modeled")
      expect_identical(report$gross_cash_posted, qty * 0.5)
@@ -3848,7 +3849,7 @@ index d99d353b5..0afb551c7 100644
      close(bt)
    }
  })
-@@ -182,7 +213,8 @@ test_that("frozen valuation discloses carried exposure and the worthless endpoin
+@@ -182,7 +214,8 @@ test_that("frozen valuation discloses carried exposure and the worthless endpoin
    text <- capture.output(print(bt))
    warning <- grep("[Ww]arning|[Aa]ssumption", text)
    expect_true(length(warning) > 0L)
@@ -3858,7 +3859,7 @@ index d99d353b5..0afb551c7 100644
  })
 
  test_that("valuation refusal discloses stopped time and holdings without an assumption warning", {
-@@ -198,9 +230,11 @@ test_that("valuation refusal discloses stopped time and holdings without an assu
+@@ -198,9 +231,11 @@ test_that("valuation refusal discloses stopped time and holdings without an assu
    expect_identical(report$valuation_stop_reason, "valuation_horizon_exhausted")
    expect_identical(report$valuation_stop_ts_utc, as.POSIXct("2020-01-03 16:00:00", tz = "UTC"))
    expect_identical(report$valuation_stop_instruments, "A")
@@ -3872,7 +3873,7 @@ index d99d353b5..0afb551c7 100644
    }
    expect_length(ledgr:::ledgr_result_assumption_warning(report, summary(bt, what = "actions")), 0L)
  })
-@@ -261,6 +295,8 @@ test_that("cash refusal stops at the effective pulse without posting the dividen
+@@ -261,6 +296,8 @@ test_that("cash refusal stops at the effective pulse without posting the dividen
      completion <- summary(bt, what = "completion")
      expect_identical(completion$completion_status, "INCOMPLETE")
      expect_identical(completion$stop_reason, "corporate_action_cash_refused")
@@ -3881,7 +3882,7 @@ index d99d353b5..0afb551c7 100644
      expect_identical(completion$affected_instrument_ids, "A")
      expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$pulse_count, 2L)
      expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(120, 120))
-@@ -317,7 +353,9 @@ test_that("terminal mark refusal prints only STOPPED and assumed terminals warn
+@@ -317,7 +354,9 @@ test_that("terminal mark refusal prints only STOPPED and assumed terminals warn
      for (printer in list(print, summary)) {
        output <- capture.output(printer(bt))
        if (missing) {
@@ -3892,7 +3893,7 @@ index d99d353b5..0afb551c7 100644
          expect_false(any(grepl("Valuation: (CURRENT|STALE|FROZEN)", output)))
        } else {
          warning <- grep("[Ww]arning|[Aa]ssumption", output)
-@@ -348,10 +386,14 @@ test_that("clean and settlement-only results do not warn and bar-native output o
+@@ -348,10 +387,14 @@ test_that("clean and settlement-only results do not warn and bar-native output o
      expect_length(ledgr:::ledgr_result_assumption_warning(report, corporate), 0L)
      for (printer in list(print, summary)) {
        output <- capture.output(printer(bt))
@@ -3908,7 +3909,7 @@ index d99d353b5..0afb551c7 100644
        expect_identical(corporate$terminal_outcomes$assumption, "evidence")
        expect_identical(corporate$choice_counts[["cash_posting.effective_close"]], 0L)
      }
-@@ -407,3 +449,76 @@ test_that("the economic key orders credits before a cash-sensitive decision", {
+@@ -407,3 +450,76 @@ test_that("the economic key orders credits before a cash-sensitive decision", {
    expect_identical(tail(equity$cash, 1), (1 + .01) + .12)
    expect_identical(ledgr::ledgr_state_reconstruct(bt$run_id, ledgr:::get_connection(s))$equity_curve$cash, equity$cash)
  })
@@ -4602,7 +4603,7 @@ index 8b037d464..7a1dad2e0 100644
  })
 
 diff --git a/tests/testthat/test-valuation-and-terminal-outcomes.R b/tests/testthat/test-valuation-and-terminal-outcomes.R
-index bc9732ea5..d355faf2e 100644
+index bc9732ea5..a01c9b62e 100644
 --- a/tests/testthat/test-valuation-and-terminal-outcomes.R
 +++ b/tests/testthat/test-valuation-and-terminal-outcomes.R
 @@ -43,6 +43,8 @@ test_that("one refused member of a terminal group stops the whole group before a
@@ -4666,7 +4667,7 @@ index bc9732ea5..d355faf2e 100644
      on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
      exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
        opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
-@@ -364,6 +387,18 @@ test_that("unlabeled inactivity and an unavailable terminal mark stop before any
+@@ -364,6 +387,20 @@ test_that("unlabeled inactivity and an unavailable terminal mark stop before any
      expect_identical(completion$completion_status, "INCOMPLETE")
      expect_identical(completion$stop_reason,
        if (is.na(label) || label == "") "terminal_settlement_unsupported" else "terminal_mark_unavailable")
@@ -4675,6 +4676,8 @@ index bc9732ea5..d355faf2e 100644
 +    recorded_valuation_stop <- if (identical(label, "bankruptcy")) completion$stop_reason else NA_character_
 +    expect_identical(financial$valuation$valuation_stop_reason, recorded_valuation_stop)
 +    focused <- capture.output(print(financial$actions))
++    expect_true((if (supplied) "Economic events: NONE - supplied corporate actions did not affect held instruments" else
++      "No corporate-action facts were supplied.") %in% focused)
 +    expect_length(grep("Check whether your price data", focused, fixed = TRUE), if (supplied) 0L else 1L)
 +    for (object in list(bt, financial)) {
 +      shown <- paste(trimws(capture.output(print(object))), collapse = " ")

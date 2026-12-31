@@ -392,6 +392,8 @@ test_that("unlabeled inactivity and an unavailable terminal mark stop before any
     recorded_valuation_stop <- if (identical(label, "bankruptcy")) completion$stop_reason else NA_character_
     expect_identical(financial$valuation$valuation_stop_reason, recorded_valuation_stop)
     focused <- capture.output(print(financial$actions))
+    expect_true((if (supplied) "Economic events: NONE - supplied corporate actions did not affect held instruments" else
+      "No corporate-action facts were supplied.") %in% focused)
     expect_length(grep("Check whether your price data", focused, fixed = TRUE), if (supplied) 0L else 1L)
     for (object in list(bt, financial)) {
       shown <- paste(trimws(capture.output(print(object))), collapse = " ")
