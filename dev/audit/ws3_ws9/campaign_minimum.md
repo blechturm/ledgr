@@ -93,6 +93,13 @@ bench.
 | K | M9: the handwritten rule on two builds, 32 slots; the composed rule, 10 processes | 42 | 12 |
 | L PMwR | The stored PMwR block; fresh ledgr timing on the frozen build; one same-session control of about 25 minutes that stores nothing | 24, bench | 40 to 65, bench |
 
+**G, which row carries the operator-held largest run (owner's note,
+2026-12-31).** Row G books R1 (summary and focused reads, cold and repeated,
+x five) without saying which night row carries the reads on the
+operator-held largest run. They are in the night row `reads_private` (five
+surfaces, five repetitions each), as the confirmed reads draft lists them;
+the public sizes are in `reads`. The table above is unchanged.
+
 **H, the six-cell protocol (accepted by the maintainer, 2026-12-29).** The
 Cut 57 protocol's gates are on four cells: both tiny fixtures (same-build
 paired difference at most 5 ms, paired slowdown at most 10 ms), Sharadar at
