@@ -958,3 +958,17 @@ No changes to corporate-action ingestion semantics, settlement, economic calcula
 I support the other thirteen accepted findings and their correction. Please retain all existing qualification requirements and repeat the planned print measurements after restoring the required integrity checks.
 
 The release schedule and tonight's exclusive windows remain unchanged.
+
+## Short decisions on WS136 (15:39)
+
+1. About 14:55, on a third correction round: the maintainer dismissed the
+   precision of balances from $1 trillion ("one trillion? [...] think elon is
+   gonna use our package?") and approved a smaller round with "yes": tests,
+   expectation table and records only, no package code. The display above
+   $1 trillion is a known limit.
+2. About 15:35, on this question: "Do you approve the 39 test changes in the
+   table for WS136, together with the reviewer's one-line test fix?" Answer:
+   "yes". Applied at `c038ad440`.
+
+Still with the maintainer: visual acceptance of the revised render, before
+the merge into integration.

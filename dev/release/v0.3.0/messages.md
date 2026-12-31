@@ -2771,29 +2771,37 @@ The later opportunities go to one Horizon entry for v0.3.1.
 
 ## Update 85 (2026-12-31, 14:32) · to WS12: one more sentence for WS136
 
-
-
 Source: `maintainer_decisions_2026-12-31.md`, fortieth message. Plain
-
 price-bar runs will also disclose assumed knowledge times of corporate
-
 actions, once, in the overview and the financial summary. The maintainer's
-
 draft: "Corporate actions: some knowledge times were assumed from event
-
 dates."
 
-
-
 Please check it against the terms in `ws136_editorial.md` and the help of
-
 the corporate-action constructor, and answer with one final sentence in
-
 that file. It must state the recorded assumption only, without suggesting
-
 that a look-ahead happened. The floating slot is yours for this. Declared-
-
 session runs already show their assumed families; the wording should fit
-
 beside that line. The scratch render follows when I name the commit.
 
+## Update 86 (2026-12-31, 15:39) · to WS12: the WS136 commit for the scratch render
+
+1. **Render against `c038ad440`** on `fix/ws136-amendment`. The independent
+   review is closed on it and the maintainer approved the changed test
+   expectations. It is not merged into integration.
+2. First answer update 85: the sentence on assumed knowledge times. The
+   build already prints the maintainer's draft, and the review found it
+   accurate. Keep it unless a term is wrong. If you need a change, stop
+   there and send it to me, because the expected displays change with it.
+3. Then the revised scratch render, same scope as the last one: the pages
+   that print `print(bt)`, `summary(bt)` or `summary(bt, what = ...)`,
+   executed, no stored output. Say which pages show a different output than
+   before and whether the text around them still fits. Known since the last
+   render: `summary(bt, what = "actions")` now has a proper print method.
+4. Deliver for the maintainer's visual acceptance: the folder of the render
+   and a list of at most ten places to look at. No merge and no production
+   render.
+5. The floating slot is yours for this. **All work stops by 21:00**; the host
+   must be free of R, Quarto and rendering for tonight's windows. If the
+   render cannot finish by then, stop at a clean point and continue
+   tomorrow after 09:00.
