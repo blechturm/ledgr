@@ -1,8 +1,8 @@
 # Adapted from dev/bench/cut57/check-pairs.R; differences in night/codex_report_prep_1.md.
-# Usage: Rscript <this script> <attempt> <observations> <full candidate commit> [<A/A attempt>]
+# Usage: Rscript <this script> <attempt> <full candidate commit> [<A/A attempt>]
 status <- tryCatch(local({
 args <- commandArgs(trailingOnly = TRUE)
-stopifnot(length(args) %in% c(3L, 4L), grepl("^[0-9a-f]{40}$", args[[3L]]))
+stopifnot(length(args) %in% c(2L, 3L), grepl("^[0-9a-f]{40}$", args[[2L]]))
 here <- dirname(sub("^--file=", "", grep("^--file=", commandArgs(FALSE), value = TRUE)[[1L]]))
 harness <- normalizePath(file.path(here, "..", "..", "..", "bench", "timing"), winslash = "/")
 protocol <- file.path(harness, "protocols", "ws9-verified-open-1")
@@ -10,8 +10,8 @@ source(file.path(harness, "host.R"))
 source(file.path(harness, "protocol.R"))
 source(file.path(harness, "check.R"))
 
-attempt <- basename(normalizePath(args[[1L]], winslash = "/"))
 checked <- function(dir, aa) {
+  attempt <- basename(normalizePath(dir, winslash = "/", mustWork = TRUE))
   session <- timing_read_kv(file.path(dir, "session.csv"))
   stopifnot(identical(paste0("attempt-", session$attempt), attempt),
             identical(session$label, if (aa) "calibration" else "comparison"))
@@ -26,7 +26,7 @@ paired <- function(rows) {
   d$diff_ms <- 1000 * (d$seconds.candidate - d$seconds.base)
   d
 }
-aa <- length(args) == 3L
+aa <- length(args) == 2L
 r <- checked(args[[1L]], aa = aa)
 matrix <- read.csv(file.path(protocol, "matrix.csv"))
 stopifnot(setequal(matrix$cell, unique(r$cell)), nrow(matrix) == 6L, all(matrix$pairs == 12L),
@@ -34,9 +34,9 @@ stopifnot(setequal(matrix$cell, unique(r$cell)), nrow(matrix) == 6L, all(matrix$
             c("tiny_bars", "tiny_facts", "sharadar_default", "sharadar_one", "sharadar_four", "large_facts")),
           identical(unique(r$ledgr_commit[r$arm == "base"]), "be7c1d873846ff886f0a34719b5d038ce62e952c"),
           identical(unique(r$ledgr_commit[r$arm == "candidate"]),
-                    if (aa) unique(r$ledgr_commit[r$arm == "base"]) else args[[3L]]))
+                    if (aa) unique(r$ledgr_commit[r$arm == "base"]) else args[[2L]]))
 d <- paired(r)
-calibration <- if (aa) r else checked(args[[4L]], aa = TRUE)
+calibration <- if (aa) r else checked(args[[3L]], aa = TRUE)
 if (!aa) {
   baseline <- unique(r$ledgr_commit[r$arm == "base"])
   stopifnot(identical(unique(calibration$ledgr_commit), baseline))
@@ -45,9 +45,13 @@ if (!aa) {
 }
 noise <- paired(calibration)
 noise <- tapply(abs(noise$diff_ms), noise$cell, median)
-records <- lapply(file.path(args[[2L]], paste0(r$slot, ".csv")), read.csv)
+records <- lapply(file.path(args[[1L]], "observations", paste0(r$slot, ".csv")), read.csv)
 obs <- do.call(rbind, records)
+stopifnot(all(c("attempt", "label", "attempt_ordinal") %in% names(obs)))
 stopifnot(identical(obs$slot, r$slot), identical(obs$cell, r$cell),
+          all(obs$attempt == normalizePath(args[[1L]], winslash = "/")),
+          all(obs$label == if (aa) "calibration" else "comparison"),
+          all(obs$attempt_ordinal == sub("^attempt-", "", basename(args[[1L]]))),
           identical(obs$arm, r$arm), all(is.finite(obs$peak_bytes)), all(obs$peak_bytes > 0),
           all(obs$threads[r$cell == "sharadar_one"] == 1L),
           all(obs$threads[r$cell == "sharadar_four"] == 4L))

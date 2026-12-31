@@ -1,16 +1,16 @@
 # Parity evidence in the maintainer's five classes
 
-Role: preparation 19 correction, 2026-12-30; preparations 17 and 18 retain their stated scope. Pin `7f65733f`; compared installed build `40343f75`. No acceptability judgement. The joint Cut 64 comparison remains owed.
+Role: preparations 20, 22 and 23, 2026-12-30. The original table below describes comparisons 1 and 2. See [the integrated results](#on-the-integrated-build-5bec69a3e) for the later counts. Preparations 17 to 19 retain their stated scope except for the explicit updates below. Pin `7f65733f`; compared installed build `40343f75`. No acceptability judgement. The [integrated comparison](integrated_comparison.md) is complete. Its changes are listed separately below.
 
 Each original kind and workload has exactly one reporting home below. A home states the evidence available, not complete equality of that workload. Other sections may cite its witnesses or its outstanding fields; these are not additional classifications. The original 118-kind taxonomy is preserved. Earlier result files are historical and are superseded only to the extent explicitly stated here.
 
 | Class | Kinds | Workloads |
 | --- | ---: | ---: |
-| 1. Independently compared economic events | 8 | 92 |
+| 1. Independently compared economic events | 18 | 93 |
 | 2. Arithmetic conditional on those events | 36 | 63 |
 | 3. Identity reconciliation | 8 | 5 |
 | 4. Structural differences | 27 | 0 |
-| 5. Outstanding coverage | 39 | 75 |
+| 5. Outstanding coverage | 29 | 74 |
 
 Retained preparation 17 outputs live under `E:/ledgr-tmp/pin-port-all/prep17/`. Scripts contain usage lines; run one R parent at a time. Pin and current product sessions remain separate. The audit replay loads no ledgr namespace; its row loops expose the existing arithmetic order and add no execution engine. No product code, tests or design files changed.
 
@@ -20,7 +20,7 @@ For locator gates, first run `pin_owed_facts.R --locations` with read-only outco
 
 Preparation 18 outputs: `E:/ledgr-tmp/pin-port-all/prep18/`. Reproduce with the scripts' usage lines: inventory `--deltas`, attention `--direct` and `--delta-injections`, exact replay, identity comparison `--union-inputs`, surfaces `--unions`, identity comparison with `union_checks.csv`, then this report's `--repair` mode. `replay-complete/` is the final replay; earlier prep18 attempts are diagnostic only.
 
-Original kinds keep one reporting home; mixed class 2 kinds cite their directly equal leaves in class 1. `row_homes.csv` assigns each of the 14,645 inventoried occurrences exactly one evidence class. No direct leaf is counted as conditional arithmetic. No new pin or product workload was run; prior whole-outcome digest gates remain unchanged.
+Original kinds keep one reporting home; mixed class 2 kinds cite their directly equal leaves in class 1. `row_homes.csv` assigns each of the 14,645 inventoried occurrences exactly one evidence class. No direct leaf is counted as conditional arithmetic. Preparation 18 ran no new pin or product workload. Prior whole-outcome digest gates remain unchanged.
 
 Preparation 19 outputs: `E:/ledgr-tmp/pin-port-all/prep19/`. Preparation 18 is read-only. The keyed overlap lists and delta/quantity joins were regenerated from its evidence. Guard reruns and substitutions use fresh folders here. No historical product workload or K3/K4 reader comparison was run.
 
@@ -34,13 +34,15 @@ The existing discrete comparator now includes fill quantity with instrument, sid
 
 K53 is homed in class 2 as a mixed kind: 286 nonempty recorded/current reason strings compare directly equal; 62 differing history strings are rebuilt from bars under each rule; 42 empty pairs are both missing. None of the 328 former copy checks is now credited merely for copying. [Fresh endpoints and reason standings](E:/ledgr-tmp/pin-port-all/prep18/replay-complete/exact_rows.csv).
 
-Restart evidence remains: same strategy, empty params, run ID and seed 21 on both attempts, FAILED then DONE. The authorized caller-scoped withRestarts/findRestart marker replaces only the refused option trigger. Shared second-attempt equity 20, ledger 10, diagnostics 90, fills eight, trades two and metrics 18 compare equal. Failed-attempt raw rows and projection-only P&L remain unread. See `E:/ledgr-tmp/pin-port-all/prep13/restart/` and `restart-full-port/`; [strategy reproducibility](../../../../inst/design/contracts.md#contract-strategy-reproducibility), [recovery](../../../../inst/design/contracts.md#contract-persistence-telemetry-and-recovery).
+Restart evidence remains: same strategy, empty params, run ID and seed 21 on both attempts, FAILED then DONE. The authorized caller-scoped withRestarts/findRestart marker replaces only the refused option trigger. Shared second-attempt equity 20, ledger 10, diagnostics 90, fills eight, trades two and metrics 18 compare equal. Preparation 20 additionally reads both final restart stores read-only: 20 realized and 20 unrealized P&L values compare equal. Failed-attempt raw rows remain unavailable. See `E:/ledgr-tmp/pin-port-all/prep13/restart/`, `restart-full-port/` and [direct comparison 1](direct_comparisons.md#1-previously-unread-stored-values); [strategy reproducibility](../../../../inst/design/contracts.md#contract-strategy-reproducibility), [recovery](../../../../inst/design/contracts.md#contract-persistence-telemetry-and-recovery).
 
-| Quantity surface, all 235 workloads | Recorded/captured row occurrences | Compared | Equal | Different | Both missing | Not available on one side |
+| Quantity surface after comparison 2, all 235 workloads | Recorded/captured row occurrences | Compared | Equal | Different | Both missing | Not available on one side |
 | --- | ---: | ---: | ---: | ---: | ---: | ---: |
-| ledger_fill_quantity | 199675 | 199274 | 199161 | 113 | 0 | 401 |
-| fill_quantity | 199621 | 199274 | 199161 | 113 | 0 | 347 |
-| opening_quantity | 146 | 83 | 83 | 0 | 0 | 63 |
+| ledger_fill_quantity | 199675 | 199280 | 199167 | 113 | 0 | 395 |
+| fill_quantity | 199621 | 199277 | 199164 | 113 | 0 | 344 |
+| opening_quantity | 146 | 85 | 85 | 0 | 0 | 61 |
+
+The historical [quantity inventory](pin_quantity_comparison.csv) left 401 ledger fill, 347 fill-reader and 63 opening quantities unavailable. [Comparison 2](E:/ledgr-tmp/pin-port-all/prep20/review-1/recovery/keyed_values.csv) adds six, three and two agreements respectively for `s5_recover_completion`. Compared and equal counts rise by those amounts. No historical file changed.
 
 These are separate surfaces, with repeated path/witness observations: ledger and reader rows must not be added as distinct economic fills. Genuine missing cells in the opening side field (27 captured pairs) are labelled both missing, not equal. Unavailable rows include recorded memory traces, unported recipes and refused public readers; their quantity counts do not close those gaps.
 
@@ -50,10 +52,20 @@ These are separate surfaces, with repeated path/witness observations: ledger and
 | K56 | `ledger_events.affected_marked_exposure` | Keyed economic permutation, Cut 57 / LDG-3426; earlier exact economic-key reconciliation |
 | K57 | `ledger_events.realized_model_pnl` | Keyed economic permutation, Cut 57 / LDG-3426; earlier exact economic-key reconciliation |
 | K58 | `ledger_events.gross_cash_per_parent_unit` | Keyed economic permutation, Cut 57 / LDG-3426; earlier exact economic-key reconciliation |
-| K59 | `fills.` | Restart shared successful-attempt values directly compared in prep13/restart; failed raw attempt remains outside this comparison |
-| K60 | `trades.` | Restart shared successful-attempt values directly compared in prep13/restart; failed raw attempt remains outside this comparison |
-| K61 | `metrics.` | Restart shared successful-attempt values directly compared in prep13/restart; failed raw attempt remains outside this comparison |
+| K59 | `fills.` | Comparison 1 confirms 88 shared final restart cells. No failed raw attempt credited. |
+| K60 | `trades.` | Comparison 1 confirms 22 shared final restart cells. No failed raw attempt credited. |
+| K61 | `metrics.` | Comparison 1 finds 54 value agreements and 18 paired absences on final restarts. No failed raw attempt credited. |
 | K62 | `run_conditions.` | Restart shared successful-attempt values directly compared in prep13/restart; failed raw attempt remains outside this comparison |
+| K96 | `run_diagnostics.` | The omitted failed-strategy key `a0-failures-bad/1` occurs once per side. Ten shared values agree and ten fields are missing on both sides. Two pin JSON and 15 current typed fields lack counterparts. |
+| K97 | `run_diagnostics.run_id` | Literal agreement on the same K96 row. |
+| K98 | `run_diagnostics.diagnostic_seq` | Literal agreement on the same K96 row. |
+| K99 | `run_diagnostics.ts_utc` | Literal agreement on the same K96 row. |
+| K100 | `run_diagnostics.instrument_id` | Literal agreement on the same K96 row. |
+| K101 | `run_diagnostics.stage` | Literal agreement on the same K96 row. |
+| K102 | `run_diagnostics.outcome` | Literal agreement on the same K96 row. |
+| K103 | `run_diagnostics.reason_code` | Literal agreement on the same K96 row. |
+| K104 | `run_diagnostics.mark_source` | Literal agreement on the same K96 row. |
+| K106 | `run_diagnostics.decision_ts_utc` | Literal agreement on the same K96 row. |
 
 | Workload (single reporting home) | Compared scope / limitation |
 | --- | --- |
@@ -138,6 +150,7 @@ These are separate surfaces, with repeated path/witness observations: ledger and
 | `s5_compiled_availability` | Public port comparison; projections and unread values remain limited as recorded below |
 | `s5_compiled_durable` | Public port comparison; projections and unread values remain limited as recorded below |
 | `s5_compiled_event_kinds` | Public port comparison; projections and unread values remain limited as recorded below |
+| `s5_recover_completion` | [Comparison 2](direct_comparisons.md#2-recovery-after-durable-completion) gives 206 value agreements and 46 paired absences across both attempts. Current recovery makes zero strategy calls and preserves ledger and completion rows. |
 | `s5_restart_opening` | Public port comparison; projections and unread values remain limited as recorded below |
 | `s5_restart_plain` | Public port comparison; projections and unread values remain limited as recorded below |
 | `s5_workers_backstop` | Public port comparison; projections and unread values remain limited as recorded below |
@@ -156,7 +169,7 @@ Ledger position_delta is now compared for every captured ledger event, not only 
 
 The 113 additional discrete differences are fill quantities in dense_risk_features (6), s2_risk_chain (2), s2_sizing_batch (30), s2_sizing_combo (37), s2_sizing_risk (37), s3_stale_reduction (1). The 15 seed-branch differences remain Cut 54 / LDG-3398. Cut 44 requires changed quantities to be traced through price, cash and sizing feedback ([tickets.yml:13041](../../../../inst/design/ledgr_v0_2_3_spec_packet/tickets.yml#L13041)); the price owners are LDG-3346 and LDG-3347. These rows do not establish LDG-3353's separate lot re-sum effect.
 
-The original recorded ledger has 199,089 deltas: 198,486 compared, 198,377 equal, 109 different and 603 unavailable. The [K31 join](E:/ledgr-tmp/pin-port-all/prep19/position_delta_K31_join.csv) links all 109 original differences to their exact conditional rows, plus four witness repeats. The [K30/K44 join](E:/ledgr-tmp/pin-port-all/prep19/fill_quantity_K30_K44_join.csv) links all 113 discrete quantity differences to both kinds: 226 join rows, 109 original events and four repeats per kind. Both recorded and current endpoints match at every join. The four repeats are events 6 and 8 for `dense_risk_features/tight` on `sweep_w1` and `sweep_w2`. They are two committed candidate witnesses, not actual worker traces. Each repeats the endpoints of the original committed run.
+Preparation 19 reports 199,089 deltas: 198,486 compared, 198,377 equal, 109 different and 603 unavailable. After [eight recovery agreements](E:/ledgr-tmp/pin-port-all/prep20/review-1/recovery/delta_coverage.csv), the same 199,089 deltas give 198,494 compared, 198,385 equal, 109 different and 595 unavailable. The [K31 join](E:/ledgr-tmp/pin-port-all/prep19/position_delta_K31_join.csv) links all 109 original differences to their exact conditional rows, plus four witness repeats. The [K30/K44 join](E:/ledgr-tmp/pin-port-all/prep19/fill_quantity_K30_K44_join.csv) links all 113 discrete quantity differences to both kinds: 226 join rows, 109 original events and four repeats per kind. Both recorded and current endpoints match at every join. The four repeats are events 6 and 8 for `dense_risk_features/tight` on `sweep_w1` and `sweep_w2`. They are two committed candidate witnesses, not actual worker traces. Each repeats the endpoints of the original committed run.
 
 ## 2. Arithmetic conditional on those events
 
@@ -234,11 +247,11 @@ These are overlapping case counts, not counts of flagged cells. Only the require
 | --- | --- |
 | `dense_cost` | Conditional arithmetic rows; direct event counts and all missing sides are in pin_quantity_comparison.csv |
 | `dense_risk_features` | Conditional arithmetic rows; direct event counts and all missing sides are in pin_quantity_comparison.csv |
-| `failures` | Conditional arithmetic rows; direct event counts and all missing sides are in pin_quantity_comparison.csv |
+| `failures` | Conditional arithmetic rows. Comparison 1 adds four agreements per P&L field and the failed diagnostic in K96-K108. |
 | `fe_bar_native` | Conditional arithmetic rows; direct event counts and all missing sides are in pin_quantity_comparison.csv |
 | `fe_declared` | Conditional arithmetic rows; direct event counts and all missing sides are in pin_quantity_comparison.csv |
 | `final_pulse_trades` | Conditional arithmetic rows; direct event counts and all missing sides are in pin_quantity_comparison.csv |
-| `s2_cost_chain` | Conditional arithmetic rows; direct event counts and all missing sides are in pin_quantity_comparison.csv |
+| `s2_cost_chain` | Conditional arithmetic rows. Comparison 1 reads 300 values per P&L field. The 281 realized and 289 unrealized differences match the Cut 44 rules on both sides. |
 | `s2_cost_spread` | Conditional arithmetic rows; direct event counts and all missing sides are in pin_quantity_comparison.csv |
 | `s2_risk_chain` | Conditional arithmetic rows; direct event counts and all missing sides are in pin_quantity_comparison.csv |
 | `s2_risk_long_only` | Conditional arithmetic rows; direct event counts and all missing sides are in pin_quantity_comparison.csv |
@@ -379,30 +392,30 @@ K3/K4 ownership is not established, so both move to class 5. K83's shape owner d
 
 ## 5. Outstanding coverage
 
-**Recorded by the pin, not compared:** K1/K2 each omit 5,017 P&L values (4,997 original plus 20 restart values); K13/K14/K15 still omit 10/18/69 original rows respectively. K96-K108 all refer to the same one failed strategy diagnostic row, not 13 distinct rows. The 14 healthy diagnostics were compared. K29 is current-only; K109 has no decision rows on either side; K110 is a tag lookup on an unregistered run. None closes missing pin values. [Original field/path omissions](E:/ledgr-tmp/pin-port-all/prep13/inventory-complete/omissions.csv).
+K1/K2 each retain 4,693 unavailable current values out of 5,017. The port omitted 4,997, plus 20 final restart values. Comparison 1 reached 324 per field. K13/K14/K15 still lack 10/18/69 original rows on the current side. The one failed-strategy diagnostic is now keyed in class 1 alongside the earlier evidence for 14 healthy diagnostics. K29 is current-only; K109 has no decision rows on either side; K110 is a tag lookup on an unregistered run. None closes missing pin values. [Original field/path omissions](E:/ledgr-tmp/pin-port-all/prep13/inventory-complete/omissions.csv); [new keyed evidence and type inventory](direct_comparisons.md#1-previously-unread-stored-values).
 
 The 1,239 excluded table/path entries are 1,065 durable metadata/completion/diagnostic-pair/coverage/summary/provenance/telemetry/promotion entries and 174 memory-state/event/diagnostic/completion/equity/fill probe entries. Counts are inventories, not implied comparisons. Five crossover reruns on 40343f75 compare 480 shared columns; 50 raw table instances and 30 old-only/30 current-only column instances stay outside equality. Failed/incomplete raw data remain outside public-reader coverage.
 
 | Public path / remaining witness | Obstruction / exact remaining scope |
 | --- | --- |
-| Recovery after durable completion | The recorded s5_recover_completion replaces private ledgr_run_finalize() after durable completion. No exported fault argument/callback reaches that point. Strategy-stage failure is earlier and is not a cover. |
-| Two-fold walk-forward selection | Both exported list makers impose a one-second training/test boundary gap; both recorded folds require 86,400 seconds. Single ledgr_fold() objects match, but the explicit fold-list constructor is not exported. Recorded test spans are three and five days. No substitute windows compared. |
-| 63 engine-internal workloads | 0 covered, 17 partly covered, 46 uncovered. Each original row names its public behavior, any compared public witness and all remaining assertions in [internal_workload_map.csv](internal_workload_map.csv). None is called ported. |
-| Full actual two-worker traces | fe_bar_native and fe_declared implicit_w2/reuse_w2, s5_workers_sizing, s5_workers_missing, witness_sweep_workers: no exported reader returns actual worker complete ledger/events, all fills/open FIFO lots, cash/position equity decomposition or all-pulse decision/risk/sizing/valuation marks and holdings. Sweep readers return retained net equity/returns, closed trades and selected diagnostic rows. Both arms' expanded traces are committed witnesses, not actual worker observations. |
+| Recovery after durable completion | Comparison 2 is complete using the authorized existing publication fault and recorded fixture. Both attempts together give 206 value agreements and 46 paired absences. Current recovery makes zero strategy calls; ledger and completion rows are unchanged. This workload now has its reporting home in class 1. |
+| Two-fold walk-forward selection | [Comparison 3](direct_comparisons.md#3-recorded-two-fold-selection) used the authorized constructor on 5bec69a3e. Both recorded windows ran with the 86,400-second gap. Both winners were large. The other three walk-forward workloads remain outside that comparison. |
+| 63 engine-internal workloads | The [historical map](internal_workload_map.csv) has 0 covered, 17 partly covered and 46 uncovered. Recovery moved that to 1/17/45 on 40343f75. The integrated rerun retained recovery and comparison 3 adds the recorded selection assertion, giving 2/17/44. No additional assertion is credited to comparison 4. |
+| Full actual two-worker traces | [Comparison 4](direct_comparisons.md#4-full-two-worker-traces) instrumented three private functions with `trace()` on both workers of 5bec69a3e and on 40343f75 for attribution. At `ledgr_sweep_run_candidate` exit it read summary fills and equity and the handler environment's event buffer. At `ledgr_fold_reconciliation_check` it read live lots, balances and decisions through `sys.frames()`. At `ledgr_memory_diagnostic_keep` it copied the unfiltered block. On 5bec69a3e the [public outputs with and without tracing](E:/ledgr-tmp/pin-port-all/prep23/review-1/public/counts.csv) gave 2,582 matching values, 102 paired absences and no differences. Only 191 retained closes and 48 diagnostic rows have pin counterparts. The pin lacks the other worker fields. Committed candidates supply no worker evidence. |
 | Other unported workloads | Ten mutable-environment strategies are refused by admission; two retired controls have no established portable equivalent. |
-| Joint Cut 64 build | This task uses installed 40343f75. Joint-candidate parity and all applicable qualifications remain owed. |
+| Joint Cut 64 build | [Preparation 22](integrated_comparison.md) compared 5bec69a3e against the pin and 40343f75. Qualification remains separate. |
 
-No identity or fact-reference occurrence remains withheld by the locator gate. All unread stored values, unavailable actual worker traces, unported recipes/internal assertions and the joint-build comparison remain withheld as parity evidence. Constructor and reader limitations are witnessed under `E:/ledgr-tmp/pin-port-all/prep15/paths-final/` and `surfaces/`; no new engine, private current hook or admission workaround was introduced.
+No identity or fact-reference occurrence remains withheld by the locator gate. Remaining unread stored values, unavailable actual worker traces, and unported recipes/internal assertions remain withheld as parity evidence. Constructor and reader limitations are witnessed under `E:/ledgr-tmp/pin-port-all/prep15/paths-final/` and `surfaces/`. Comparison 2 reused the authorized publication fault.
 
 | Kind | Original table / field | Standing / owner |
 | --- | --- | --- |
-| K1 | `equity_curve.realized_pnl` | Recorded by pin, not compared: 5,017 values (4,997 original plus 20 restart values) |
-| K2 | `equity_curve.unrealized_pnl` | Recorded by pin, not compared: 5,017 values (4,997 original plus 20 restart values) |
-| K3 | `equity_curve.running_max` | Inherited LDG-302 reader projection. Pin storage is compared with a current reader projection. Closure needs both readers on keyed recorded equity; not run. See the owner and reader paths below. |
-| K4 | `equity_curve.drawdown` | Inherited LDG-302 reader projection. Pin storage is compared with a current reader projection. Closure needs both readers on keyed recorded equity; not run. See the owner and reader paths below. |
-| K13 | `equity_curve.` | 10 of original 30 equity rows unread; 20 restart shared rows compared |
-| K14 | `ledger_events.` | 18 of original 28 ledger rows unread; 10 restart rows compared |
-| K15 | `run_diagnostics.` | 69 of original 159 diagnostic rows unread; 90 restart shared rows compared |
+| K1 | `equity_curve.realized_pnl` | Of 5,017 values, 43 agree, 281 differ under Cut 44 (LDG-3346/3347, `tickets.yml:13041`) and 4,693 are unavailable. Current tables or keys are missing for 3,225 and the field is absent for 1,468. |
+| K2 | `equity_curve.unrealized_pnl` | Of 5,017 values, 35 agree, 289 differ under Cut 44 (LDG-3346/3347, `tickets.yml:13041`) and 4,693 are unavailable. Current tables or keys are missing for 3,225 and the field is absent for 1,468. |
+| K3 | `equity_curve.running_max` | Inherited LDG-302 reader projection. Comparison 1 covers stored equity inputs only. 454 agree, 1,338 differ under Cut 44 (LDG-3346/3347, `tickets.yml:13041`) and 3,225 lack current records. Both-reader comparison remains unrun. |
+| K4 | `equity_curve.drawdown` | Inherited LDG-302 reader projection. Comparison 1 covers stored equity inputs only. 454 agree, 1,338 differ under Cut 44 (LDG-3346/3347, `tickets.yml:13041`) and 3,225 lack current records. Both-reader comparison remains unrun. |
+| K13 | `equity_curve.` | Original 30 rows unchanged. Comparison 1 inventories all fields: 10 original rows remain unavailable on the current side; 20 restart rows agree, now including stored P&L. |
+| K14 | `ledger_events.` | Original 28 rows unchanged. Comparison 1 inventories all fields: 18 original rows remain unavailable on the current side; 10 restart rows give 120 value agreements and 190 paired absences. |
+| K15 | `run_diagnostics.` | Original 159 rows unchanged. Comparison 1 inventories all fields: 69 original rows remain unavailable on the current side; 90 restart rows give 1,452 value agreements and 348 paired absences. Native/JSON one-sided fields stay unavailable. |
 | K18 | `ledger_events.price` | Not established; no earlier bound credited. Some rows have scoped price/replay witnesses, but no complete field-specific direct or exact-rule comparison is established for this kind. |
 | K19 | `ledger_events.cash_delta` | Not established; no earlier bound credited. Some rows have scoped price/replay witnesses, but no complete field-specific direct or exact-rule comparison is established for this kind. |
 | K20 | `run_diagnostics.price` | Not established; no earlier bound credited. Some rows have scoped price/replay witnesses, but no complete field-specific direct or exact-rule comparison is established for this kind. |
@@ -416,20 +429,10 @@ No identity or fact-reference occurrence remains withheld by the locator gate. A
 | K38 | `run_diagnostics, instrument decisions by time and instrument.target` | Not established; no earlier bound credited. Some rows have scoped price/replay witnesses, but no complete field-specific direct or exact-rule comparison is established for this kind. |
 | K40 | `run_diagnostics, instrument decisions by time and instrument.target_before_risk` | Not established; no earlier bound credited. Some rows have scoped price/replay witnesses, but no complete field-specific direct or exact-rule comparison is established for this kind. |
 | K46 | `ledger_events.price` | Not established; no earlier bound credited. Some rows have scoped price/replay witnesses, but no complete field-specific direct or exact-rule comparison is established for this kind. |
-| K83 | `sweep.diagnostics` | Cut 55 / LDG-3406 owns shape only. Fresh literal payload comparison finds 52 differing price and four differing target leaves; their exact numeric attribution stays open. K83_payload_leaves.csv. |
-| K96 | `run_diagnostics.` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
-| K97 | `run_diagnostics.run_id` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
-| K98 | `run_diagnostics.diagnostic_seq` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
-| K99 | `run_diagnostics.ts_utc` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
-| K100 | `run_diagnostics.instrument_id` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
-| K101 | `run_diagnostics.stage` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
-| K102 | `run_diagnostics.outcome` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
-| K103 | `run_diagnostics.reason_code` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
-| K104 | `run_diagnostics.mark_source` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
-| K105 | `run_diagnostics.mark_age` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
-| K106 | `run_diagnostics.decision_ts_utc` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
-| K107 | `run_diagnostics.execution_ts_utc` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
-| K108 | `run_diagnostics.event_seq` | Same one failed strategy row recorded by pin, not compared: a0-failures-bad/diagnostic_seq=1; these 13 kinds overlap |
+| K83 | `sweep.diagnostics` | LDG-3406 owns shape. Of the original 52 differing prices and four target leaves, [comparison 4](E:/ledgr-tmp/pin-port-all/prep23/4/comparison/price_sources.csv) attributes 26 worker prices to Cut 44 LDG-3346 (checkout tickets lines 22926-22936). The other 26 prices and four targets remain open. |
+| K105 | `run_diagnostics.mark_age` | Both sides missing on the K96 row, absence only. |
+| K107 | `run_diagnostics.execution_ts_utc` | Both sides missing on the K96 row, absence only. |
+| K108 | `run_diagnostics.event_seq` | Both sides missing on the K96 row, absence only. |
 | K109 | `run_diagnostics, instrument decisions by time and instrument.` | No decisions on either side; absence only |
 | K110 | `run_tags.` | Tag lookup on an unregistered run; no pin value established |
 | K115 | `sweep.candidate_id` | Candidate labels aligned by candidate_row only; not regenerated. Cut 58 / LDG-3437 is a cited label owner, not a regeneration witness. |
@@ -490,7 +493,6 @@ No identity or fact-reference occurrence remains withheld by the locator gate. A
 | `s5_compiled_lots` | Rebinds ledgr_run_compiled_spot_fifo_batch to observe native dispatch; no public observation point |
 | `s5_compiled_missing_native` | Rebinds the private native dispatch function to NULL |
 | `s5_compiled_overflow` | Rebinds ledgr_run_compiled_spot_fifo_batch to observe native dispatch; no public observation point |
-| `s5_recover_completion` | Rebinds the internal fold seat to alter or observe execution |
 | `s5_reopen_incomplete` | Rebinds the internal fold seat to alter or observe execution |
 | `s5_restart_running` | The recorded max_pulses field has no exported argument |
 | `s5_walk_forward_costs` | Requires the unexported explicit fold-list constructor with the recorded windows |
@@ -514,15 +516,15 @@ No identity or fact-reference occurrence remains withheld by the locator gate. A
 | `witness_walk_forward` | Requires the unexported explicit fold-list constructor with the recorded windows |
 | `witness_zero_pulses` | Rebinds the internal fold seat to alter or observe execution |
 
-Preparation 18 adds 18 unresolved kinds: the twelve supplementary numeric kinds; K115/K117/K118 label regeneration; K3/K4 reader comparisons; and K83 numeric attribution. All 56 K83 differing leaves are now literally compared, but no exact-rule attribution is claimed. `ledger_delta_records.csv` also leaves 603 original recorded ledger/memory-event deltas unavailable; zero recorded rows in a workload is an observed count, not a comparison of an absent current path.
+Preparation 18 adds 18 unresolved kinds: the twelve supplementary numeric kinds; K115/K117/K118 label regeneration; K3/K4 reader comparisons; and K83 numeric attribution. All 56 K83 differing leaves were literally compared. Comparison 4 later attributes 26 on 5bec69a3e. Its `ledger_delta_records.csv` leaves 603 original recorded ledger/memory-event deltas unavailable. Comparison 2 establishes eight agreements for recovery (four per attempt), leaving 595. The historical 603 count and file are unchanged; zero recorded rows in a workload earns no comparison credit.
 
-Feature unions outside the identity inventory: the pin recorded 94 feature_union_hash occurrences in 80 workloads (`pin_union_census.R`, a read-only census of the recorded outcomes; [keyed list](E:/ledgr-tmp/pin-port-all/prep19/union_census.csv)). The identity inventory holds 47 of them in 35 workloads. The other 47, in 45 workloads with no port, are not compared: 45 are the pin's hash of an empty union and two are non-empty, in `witness_prefix_reads_sweep` and `witness_sweep` (one shared value). The six regenerated here were rebuilt from the original grid's feature precompute, without the repaired strategy. The same route may serve those two, since a union hash is taken over the features the sweep's candidates declare. That route was not tried on them, so whether they can be regenerated is not established.
+The [census](E:/ledgr-tmp/pin-port-all/prep20/review-1/unions/census.csv) retains 94 occurrences in 80 workloads, including 47 in the identity inventory. [Outside the inventory](E:/ledgr-tmp/pin-port-all/prep20/review-1/unions/union_values.csv), of 47 recorded unions in 45 workloads, the product supplied two current unions through public precompute. Both differ at member and hash level. The other 45 were empty on the pin. The current empty-set control differs under Cut 55, LDG-3404, but current emptiness is unobserved because those recipes did not run. LDG-3404 (`tickets.yml:27534-27536`) requires ?Change component producers with hash consumers, including prepared and composed strategies, captures, signal wrappers, alias mappings, indicator and precompute evidence, candidate and session keys,? with XDR v2 at line 27529. LDG-3397:27049-27055 covers indicator parameters. The separate producers are `40343f75:R/indicator.R:277-303` and `R/precompute-features.R:687-695`.
 
 Historical [LDG-302](../../../../inst/design/ledgr_v0_1_2_spec_packet/v0_1_2_tickets.md#L938) owns both K3/K4 reader columns. `R/backtest-results.R` computes `running_max = cummax(equity)` and `drawdown = equity / running_max - 1` on both pin and current builds ([current reader](../../../../R/backtest-results.R#L288)). The audit reads pin storage and calls the current reader ([pin_port_all.R:196](pin_port_all.R#L196), [pin storage:279](pin_port_all.R#L279)). No v0.3.0 cut introducing either column was found. Both stay in class 5. The comparison that would close them is both readers on keyed recorded equity, deriving the pin columns from stored equity where needed. It was not run.
 
-### Current tests for the 46 uncovered engine-internal workloads
+### Current tests for the 46 historically uncovered engine-internal workloads
 
-Attributed to section 5 of the independent check at `origin/plan/release-v0.3.0:dev/release/v0.3.0/parity_table_check.md` (check of `137a942e`). The grouped counts and remaining gaps below are its assessment, not new pin-port coverage. Every test title and path was confirmed in this checkout (`current_test_locations.csv`); this task did not rerun them. The 63-row map remains 0 full, 17 partial and 46 uncovered. Passing-current-test statements are attributed to the check on 40343f75 and use other fixtures.
+Attributed to section 5 of the independent check at `origin/plan/release-v0.3.0:dev/release/v0.3.0/parity_table_check.md` (check of `137a942e`). The grouped counts and remaining gaps below are its historical assessment. Every test title and path was confirmed in this checkout (`current_test_locations.csv`); this task did not rerun them. The historical 63-row map remains 0 full, 17 partial and 46 uncovered. Comparison 2 adds the recovery witness, giving an explicit current overlay of 1 full, 17 partial and 45 uncovered. Passing-current-test statements are attributed to the check on 40343f75 and use other fixtures.
 
 | Behaviour | Confirmed current tests | Check evidence and remaining gap |
 | --- | --- | --- |
@@ -531,9 +533,9 @@ Attributed to section 5 of the independent check at `origin/plan/release-v0.3.0:
 | Capacity and append wrappers (23) | [test-event-staging-and-parallel-sweeps.R:111](../../../../tests/testthat/test-event-staging-and-parallel-sweeps.R#L111), [test-event-staging-and-parallel-sweeps.R:50](../../../../tests/testthat/test-event-staging-and-parallel-sweeps.R#L50) | Event-staging tests cover capacity refusal and ordered transfer. Legacy wrapper routes and exact prefixes remain open. |
 | Disposition/dividend before stop and drain order (3) | [test-fold-accounting.R:621](../../../../tests/testthat/test-fold-accounting.R#L621), [test-corporate-actions-and-valuation.R:235](../../../../tests/testthat/test-corporate-actions-and-valuation.R#L235) | Accounting and corporate-action tests cover the component behaviours. Exact combined prefixes remain open. |
 | Compiled accounting (5) | [test-compiled-accounting.R:94](../../../../tests/testthat/test-compiled-accounting.R#L94), [test-compiled-accounting.R:124](../../../../tests/testthat/test-compiled-accounting.R#L124), [test-fold-accounting.R:819](../../../../tests/testthat/test-fold-accounting.R#L819) | The check reports the missing-native fixture test ran on 40343f75; multi-lot and overflow tests cover related behaviour. Exact capacity prefixes, overflow shape and dispatch counts remain open. |
-| Recovery and incomplete reopen (2) | [test-persistence-telemetry-and-recovery.R:38](../../../../tests/testthat/test-persistence-telemetry-and-recovery.R#L38), [test-persistence-completion-evidence.R:41](../../../../tests/testthat/test-persistence-completion-evidence.R#L41), [test-persistence-completion-evidence.R:129](../../../../tests/testthat/test-persistence-completion-evidence.R#L129) | The check reports both have no-refold test evidence. A faithful comparison with the recorded workload is still absent. |
+| Recovery and incomplete reopen (2) | [test-persistence-telemetry-and-recovery.R:38](../../../../tests/testthat/test-persistence-telemetry-and-recovery.R#L38), [test-persistence-completion-evidence.R:41](../../../../tests/testthat/test-persistence-completion-evidence.R#L41), [test-persistence-completion-evidence.R:129](../../../../tests/testthat/test-persistence-completion-evidence.R#L129) | The check reports both have no-refold test evidence. Comparison 2 now supplies the recorded recovery witness. Same-ID incomplete reopen remains outside this comparison. |
 | Forced prefixes and RUNNING replacement (2) | [test-persistence-fold-evidence.R:277](../../../../tests/testthat/test-persistence-fold-evidence.R#L277) | Empty RUNNING replacement is covered. Forced nonempty prefixes remain open. |
-| Walk-forward selection (4) | [test-selection-status-and-eligibility.R:245](../../../../tests/testthat/test-selection-status-and-eligibility.R#L245), [test-walk-forward-fold-lifecycle.R:915](../../../../tests/testthat/test-walk-forward-fold-lifecycle.R#L915) | The check reports current selection tests ran. Recorded windows and worker dispatch remain open. |
+| Walk-forward selection (4) | [test-selection-status-and-eligibility.R:245](../../../../tests/testthat/test-selection-status-and-eligibility.R#L245), [test-walk-forward-fold-lifecycle.R:915](../../../../tests/testthat/test-walk-forward-fold-lifecycle.R#L915) | Comparison 3 supplies the recorded s5_walk_forward_costs windows, selection and test runs. The other three fixtures, including walk-forward worker dispatch, remain open. |
 | Sweep prefix and state refusal (2) | [test-context-planes-and-strategy-state.R:4](../../../../tests/testthat/test-context-planes-and-strategy-state.R#L4), [test-context-planes-and-strategy-state.R:78](../../../../tests/testthat/test-context-planes-and-strategy-state.R#L78) | State tests cover typed refusal and candidate isolation. The recorded in-flight combinations remain open. |
 | Zero pulses (1) | [test-fold-core.R:13](../../../../tests/testthat/test-fold-core.R#L13) | Opening-state preservation and absent completion are covered. Full return hashes remain open. |
 
@@ -551,7 +553,7 @@ These address the fifth check's script findings. The check found no effect on th
 | `pin_port_attention.py:137`: discrete population is filtered before counting | Stated limit. The 46,458 checks cover the 64 price-affected workloads selected from 87 captures. This is not a census of every discrete field. Widening that population would change the comparison's scope. The rerun retains 128 differences: 15 seed branches and 113 quantities. |
 | `pin_port_bounds.py:134`: duplicate base keys pair by occurrence order | Stated limit. This older comparison pairs repeated base keys by row order. A base key alone need not identify a physical row; choosing another key needs field-specific work. The check found no duplicate raw grids or current-only committed ledger IDs in the baseline. That fact does not prove all base keys unique. The 12 supplementary kinds remain in class 5; no old bound closes them. |
 | `pin_check_report.py:86`: port witness could mix sources | Closed. `PinAuditWitnessError` refuses a full witness assembled across sources. All 53 credited port records have a single coherent source. The evidence-only report rerun leaves all delta counts unchanged. |
-| `pin_check_report.py:88`: capture credit uses row count and standing | Stated limit. This report does not independently join the capture's keys to all original recorded keys. Closing that needs the stored-table route below. Its baseline capture is 1,987 equal, 113 different and 37 unavailable; the report retains 603 unavailable original events. The 109 differing original keys are separately joined to K31 in preparation 19. |
+| `pin_check_report.py:88`: capture credit uses row count and standing | Stated limit. This report does not independently join the capture's keys to all original recorded keys. Closing that needs the stored-table route below. Its baseline capture is 1,987 equal, 113 different and 37 unavailable; the historical report retains 603 unavailable original events. Comparison 2 independently supplies eight of these, leaving 595. The 109 differing original keys are separately joined to K31 in preparation 19. |
 | `pin_owed_surfaces.R:14`: absent fingerprint input could become an empty vector | Closed. `pin_audit_fingerprint_input` refuses absent, null or invalid fingerprint input. Both arms supplied the fields in all six baseline cases. The current union rerun still matches all six; it does not rerun pin workloads. |
 
 `--repair-evidence` reruns the report's evidence calculations in a fresh scratch input copy. It writes no table or earlier answer section. Guard probes and the unchanged-output comparisons are under `E:/ledgr-tmp/pin-port-all/prep19/`.
@@ -566,14 +568,14 @@ Attributed to the fifth check's “For the maintainer” list at `origin/plan/re
 | For K115/K117/K118, should grid-row alignment be supplemented by regenerating each build’s labels from its own original inputs and joining the retained returns and trades? | No corresponding priced option. |
 | For K3/K4, should the inherited LDG-302 projections be closed by comparing both readers on keyed recorded equity, deriving the pin columns from stored equity where necessary? | Unread stored values covers stored equity access. The two-reader comparison has no separate price here. |
 | For K83, should the 56 differing leaves be closed by tracing the 52 prices to their input bars and the four targets to their recorded decisions under each rule? | No corresponding priced option for rule tracing. |
-| For the 603 unavailable deltas and remaining internal assertions, which original keys still need focused witnesses, given the direct comparisons and the current tests on related fixtures? | Unread stored values covers existing stored fields. Focused witnesses have no general price here. |
-| Should durable recovery and two-fold selection be closed by reusing the publication fault and private fold-list constructor with the recorded fixtures? | Recovery after durable completion; Recorded two-fold selection. |
-| Which actual two-worker and unread stored fields should be closed through the existing worker sink and read-only keyed table access, where pin records exist? | Full two-worker traces; Unread stored values. |
-| Which witnesses survive the joint Cut 64 change, and which need repeating under the existing invalidation rules? | No corresponding priced option. |
+| For the originally 603 unavailable deltas and remaining internal assertions, which original keys still need focused witnesses? Comparison 2 closes eight recovery deltas; 595 remain. | Unread stored values covers existing stored fields. Focused witnesses have no general price here. |
+| Should durable recovery and two-fold selection be closed by reusing the publication fault and private fold-list constructor with the recorded fixtures? | Comparisons 2 and 3 supplied both witnesses. See the integrated results below. |
+| Which actual two-worker and unread stored fields should be closed through the existing worker sink and read-only keyed table access, where pin records exist? | Comparisons 1 and 4 reached the listed fields. Missing pin worker records remain unavailable. |
+| Which witnesses survive the joint Cut 64 change, and which need repeating under the existing invalidation rules? | [Preparation 22](integrated_comparison.md) records the reruns. Applicability of comparisons 3 and 4 to the later release candidate remains to be assessed. |
 
 The former locator-exclusion question is discharged by literal-location reruns. No relaxation, acceptance of remaining gaps or supported recommendation is implied. Earlier result files other than this table and the appended preparation 19 answer were left unchanged; no commit, push, branch or Git-configuration change was made.
 
-The four options below are planning estimates, not measured durations or authorized implementations. None was built or run in preparations 18 or 19. The maintainer decides which assertions remain release obligations. Each would retain the pin digest condition and use separate pin/current sessions, one R parent at a time.
+The four options below retain preparation 18's planning estimates, not measured durations. None was built or run in preparations 18 or 19. Section 5 of the maintainer's 2026-12-30 decision authorizes all four. Preparation 20 ran the first two. Preparation 23 ran the other two under section 2 of the eleventh message. The pin digest condition, separate libraries/sessions and one-R-parent rule remain.
 
 | Option | What would be written | What would be run | Rough price |
 | --- | --- | --- | --- |
@@ -581,3 +583,70 @@ The four options below are planning estimates, not measured durations or authori
 | Recorded two-fold selection | A thin adapter calling the existing private fold-list constructor with the recorded 24-hour gap and unequal two-fold windows; keyed scores, winners and test-run rows | Exact recorded folds and candidates, with the original seed and parameters, on pin/current in separate sessions | 1-2 hours to prepare/review; 10-30 minutes serial execution |
 | Full two-worker traces | A worker-sink observation adapter limited to ledger events, all fills/lots, cash/position equity decomposition and all-pulse diagnostics; keyed comparison with actual pin worker records where available | The five named priority workloads with two workers; the parent recipe may launch its prescribed workers | 2-4 hours to prepare/review; 15-45 minutes execution; absent actual pin traces stay unavailable |
 | Unread stored values | A read-only table/key/field inventory and comparator, with type and missing-side records; no persistent writes | Stored pin/current tables for the recorded P&L values, failed-attempt/failed-strategy rows and other fields omitted by the port | 2-4 hours to prepare/review; 10-30 minutes serial reads, subject to store availability |
+
+## After the direct comparisons
+
+Comparisons 1 and 2 ran on installed 40343f75. The before and after counts here are for those two comparisons only. Preparations 22 and 23 follow below. [Methods, counts by kind/workload and keyed evidence](direct_comparisons.md). No possible behavioural difference appeared.
+
+| Evidence class | Kinds before / after | Workloads before / after |
+| --- | ---: | ---: |
+| 1. Independently compared economic events | 8 / 18 | 92 / 93 |
+| 2. Arithmetic conditional on those events | 36 / 36 | 63 / 63 |
+| 3. Identity reconciliation | 8 / 8 | 5 / 5 |
+| 4. Structural differences | 27 / 27 | 0 / 0 |
+| 5. Outstanding coverage | 39 / 29 | 75 / 74 |
+
+K96-K104 and K106 move to class 1. The ten kinds concern ten fields of one failed-strategy diagnostic row. K96 records its presence. K105, K107 and K108 remain in class 5 for absence only. Only `s5_recover_completion` changes workload home, from class 5 to class 1. The 118 kinds and 235 workloads are preserved. Internal coverage moves from 0/17/46 to 1/17/45 covered, partial and uncovered.
+
+| Comparison by distinct key and field | Value agreements | Both missing | Attributed differences | Unavailable | Untested |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| 1. Stored values and 47 union keys | 2,358 | 566 | 1,910 | 15,179 | 0 |
+| 2. Durable recovery | 206 | 46 | 0 | 0 | 0 |
+
+The draft included paired absences in agreements. The corrected tables separate them. Before removing overlaps, [comparison 1](E:/ledgr-tmp/pin-port-all/prep20/review-1/stored/state_counts.csv) has 2,881 value agreements, 569 paired absences, 3,248 attributed differences, 18,404 unavailable and zero untested.
+
+Of 47 recorded unions in 45 workloads, the product supplied two current unions through public precompute. Both differ at member and hash level. The other 45 were empty on the pin. The current empty-set control differs under Cut 55, LDG-3404, but current emptiness is unobserved because those recipes did not run. The pin and current checks use the same declarations for `witness_prefix_reads_sweep` and `witness_sweep`. They substitute `hold` without executing either sweep. See `40343f75:R/sweep.R:399,425,2158-2164` and [comparison 1](direct_comparisons.md#1-previously-unread-stored-values).
+
+Comparison 1 reached 324 of 5,017 values per P&L field. The retained `failures` and `s2_cost_chain` stores lack commit IDs. All ledger columns and five equity columns match the `40343f75` captures. This binds values only. I found no preparation 6 log identifying the writer of these folders. The 570 P&L and 1,338 equity differences have keyed Cut 44 witnesses (LDG-3346/3347, `tickets.yml:13041`). The 10/18/69 unread K13/K14/K15 rows still lack current records, including failed restart rows. Comparison 2 adds 11 quantity agreements and [eight position delta agreements](E:/ledgr-tmp/pin-port-all/prep20/review-1/recovery/delta_coverage.csv) within the 206 agreements. This leaves 595 of the original 603 unavailable deltas.
+
+Remaining unpriced work includes the K3/K4 two-reader comparison, exact residual rules and missing endpoints for the twelve supplementary kinds, K115/K117/K118 label regeneration and tracing the 52 prices and four targets in K83. Focused witnesses remain due for outstanding internal assertions and 595 unavailable deltas. The 45 unobserved current unions, missing endpoints, unported recipes and joint Cut 64 qualification still need separate work. This was the position after preparation 20. The integrated results below update the K83 and internal coverage figures.
+
+## On the integrated build 5bec69a3e
+
+The [integrated comparison](integrated_comparison.md) found a change of behaviour against the pin. Cut 61, WS123, LDG-3444 (1305acead, integrated tickets lines 29985-29995) opens [four previously refused runs](E:/ledgr-tmp/pin-port-all/prep22/opened/refusals.csv). No other refusal changed. Cut 64, LDG-3448 (line 30218) withholds 16 previously differing rates. No possible behavioural difference remains.
+
+| Class | 40343f75 kinds / workloads | 5bec69a3e kinds / workloads |
+| --- | ---: | ---: |
+| 1. Independently compared economic events | 18 / 93 | 19 / 93 |
+| 2. Arithmetic conditional on those events | 36 / 63 | 36 / 63 |
+| 3. Identity reconciliation | 8 / 5 | 8 / 5 |
+| 4. Structural differences | 27 / 0 | 27 / 0 |
+| 5. Outstanding coverage | 29 / 74 | 28 / 74 |
+
+The table above records preparation 22 before comparisons 3 and 4. Only K13 moves to class 1 for row presence on the integrated build. All 30 keys now have current rows. The added ten supply 50 matching values. Their 20 missing current P&L fields and 20 missing pin projections remain unavailable. Missing K14/K15 rows fall from 18/69 to 12/20. The 118 kinds and 235 workload homes are preserved.
+The [new reader comparison](E:/ledgr-tmp/pin-port-all/prep22/opened/reader_values.csv) has 1,241 value agreements, 386 paired absences and 440 unavailable pin fields. These overlap comparison 1. Its distinct stored and union counts are 3,243 agreements, 897 paired absences, 1,910 attributed differences and 14,081 unavailable. Comparison 2 retains 206 agreements and 46 paired absences. Neither has untested keys within its inventory.
+All earlier tables retain their original scope. [Separate counts by workload and kind](E:/ledgr-tmp/pin-port-all/prep22/state_counts.csv) include both comparisons and both builds. The [reviewed pin port columns](integrated_comparison.md#results) supersede the historical port attribution counts. Partial price evidence leaves 129 columns open and complete reason replay closes four. Each build has 523 columns without full attribution. Integrated qualification remains a separate decision.
+
+### After all four direct comparisons
+
+[Comparison 3](direct_comparisons.md#3-recorded-two-fold-selection) ran on 5bec69a3e. Applicability to the later release candidate remains to be assessed. Both folds selected `large`. All 54 score values were reached. Six agree, 12 are missing on both sides and 36 differ without downstream replay. Including score metadata and test rows gives 1,554 value agreements, 762 paired absences, 233 differences, 530 unavailable and zero untested. The review splits the original 233 below.
+
+| Comparison 3 | Seeds (Cut 54) | Prices reproduced on both arms (Cut 44) | Downstream replayed | Downstream not replayed |
+| --- | ---: | ---: | ---: | ---: |
+| [Differences](E:/ledgr-tmp/pin-port-all/prep23/review-1/walk/state_counts.csv) | 54 | 40 | 0 | 139 |
+
+[All 40 price roots](E:/ledgr-tmp/pin-port-all/prep23/review-1/prices/prices.csv) reproduced exactly under LDG-3346/3347. The changed seeds cannot affect this strategy because it holds positions and sets A and B from fixed quantities without drawing randomness (`7f65733f:dev/lean_core/parity/loop_workloads_slice5.R:291-296`), and this comparison did not regenerate the seed rule. The 139 downstream fields include all 36 differing metrics. The existing replay lacks this opening, cost setup and fold carry.
+[Comparison 4](direct_comparisons.md#4-full-two-worker-traces) ran on 5bec69a3e. Applicability to the later release candidate remains to be assessed. Across 14 candidates there were 1,132 value agreements, 176 paired absences, 205 attributed differences, 46,146 unavailable pin fields and zero untested.
+All attributed differences in comparisons 3 and 4 were already present on 40343f75. No possible behavioural difference appeared.
+
+| Class | Before 3 and 4, kinds / workloads | After 3 and 4, kinds / workloads |
+| --- | ---: | ---: |
+| 1. Independently compared economic events | 19 / 93 | 19 / 94 |
+| 2. Arithmetic conditional on those events | 36 / 63 | 36 / 63 |
+| 3. Identity reconciliation | 8 / 5 | 8 / 5 |
+| 4. Structural differences | 27 / 0 | 27 / 0 |
+| 5. Outstanding coverage | 28 / 74 | 28 / 73 |
+
+Only `s5_walk_forward_costs` moves from class 5 to class 1. Its earlier listing describes 40343f75 before the authorized adapter. The five worker workload homes stand. K83 stays in class 5. There are still 118 kinds and 235 workloads.
+Of 47 unions outside the identity inventory, the two non-empty public precompute results differ under LDG-3404. The other 45 current unions remain unobserved.
+Remaining unpriced work includes exact replay of the 139 downstream walk-forward fields, K3/K4 reader comparisons, the twelve supplementary kinds, K115/K117/K118 labels, 26 K83 prices and four targets, 595 unavailable original deltas, remaining internal assertions, missing endpoints and unported recipes. Missing pin worker records remain unavailable. These results return to the maintainer before any expansion.

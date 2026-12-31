@@ -12,11 +12,9 @@ fresh-process pairs per cell, six cells, 144 slots per window. Both tiny
 fixtures, Sharadar at default/one/four threads and 800,000 ordinary facts
 retain Cut 57's inputs, workload, clock, args and pair count.
 
-`workloads.R` is byte-identical to
-`dev/bench/timing/protocols/cut57-snapshot/workloads.R`; nothing differs.
-This includes unused warm-cycle and growth branches. Preserving the file
-does not certify its compatibility with the eventual candidate: the night
-preparation report records the read-only compatibility findings.
+`workloads.R` retains Cut 57's timed region and unused warm-cycle and growth
+branches. The common-content registry validation and digest in the work label
+are untimed additions after the first independent check; qualification is still required.
 
 ## Arms and labels, in order
 
@@ -39,6 +37,10 @@ as Cut 57. Explicit one/four-thread slots set only their selected connection;
 default slots do not set threads. The opener return trace records actual
 threads; the close trace records Windows `ps::ps_memory_info()` peak_wset
 before disconnect. Both traces and their overhead remain in both arms.
+The cold clock includes the open, the thread query and the peak sample under
+the two traced functions on both arms. This preserves like-for-like comparison
+with the Cut 57 record and its 5 ms and 10 ms limits, and is an explicit exception
+to the campaign rule against timing instrumented runs.
 
 ## Retained rules
 
@@ -73,11 +75,46 @@ replacement dense cold-open measurement.
 ## Inputs and companion
 
 Use the same private local `CUT33_INPUTS` registry as Cut 57, with columns
-`schema,fixture,path,id,root,source,universe`. Each arm has separately sealed,
+`schema,fixture,path,id,root,source,universe,content_digest`. Each arm has separately sealed,
 rebuilt stores from the same declared inputs, an expected root and a shared
 source digest/name. No store path or vendor record enters args or work.
-`CUT33_OBSERVATIONS` is a new empty sidecar directory per window, containing
-one slot CSV with effective threads and OS peak bytes. Verify input mapping
+The maintainer's [Twentieth message, verified opening](https://github.com/blechturm/ledgr/blob/plan/release-v0.3.0/dev/release/v0.3.0/maintainer_decisions_2026-12-30.md) (2026-12-30) states:
+
+> Require a fresh preflight before every authorized calibration or comparison attempt, including any subsequently authorized repeat.
+
+Run verified-open-preflight.R fresh for each such attempt by absolute path with the runner's absolute
+--protocol and --out arguments, the same --label, and the absolute registry
+path. The output folder basename must equal the label recorded by the runner.
+Preflight verifies sealed headers and recomputes the content digests for both
+formats. It prints the absolute path of a version-4 receipt. Pass that exact
+path to the runner through CUT33_RECEIPT and the registry through CUT33_INPUTS.
+Preflight leaves the receipt in the output folder. After the runner returns,
+copy that exact receipt into the reserved attempt folder as `preflight-receipt.rds`,
+including for failed or interrupted attempts once their reservation is known.
+Keep the existing attempt-specific sidecar checks.
+The receipt binds the registry path and SHA-256, the protocol directory and
+four file hashes, the output folder and label, and each store's verified
+content digest, absolute path, byte size and modification time.
+
+Before any clock the slot derives the output folder from the parent of the
+attempt directory in --protocol=<attempt>/protocol. It checks the label in
+adjacent session.csv and resolves the recorded protocol source against the
+checkout recorded by preflight. It checks the registry SHA-256 and stats
+every store without reading store content. The tool would accept an existing valid
+receipt in the same output folder with unchanged files. The procedure requires
+a fresh preflight for an authorized repeat. "No automatic retry is
+authorized." (maintainer, twentieth message). A store edit that
+preserves size and modification time is invisible to this slot check.
+Preflight's digest verification establishes content identity. The verified
+open still checks its own root and returns the digest-bearing label outside
+the clock.
+The exact common-content v1 rule and exclusions are in
+`dev/audit/ws3_ws9/night/measure/verified-open-content-rule.md`; this is content
+parity of the listed fields, not equivalence of format-specific provenance.
+Sidecars are written to `<attempt>/observations/`, with attempt path, label,
+ordinal, slot, effective threads and OS peak bytes; the pair checker derives
+that directory and refuses cross-attempt rows. No free sidecar path is accepted.
+Verify input mapping
 and economics separately before comparison. Benchmark stores are not sinks.
 
 `dev/bench/v0_2_3_cut33_snapshot/run-growth.R` remains separate and unchanged:
@@ -86,3 +123,7 @@ fresh verified opens, three observations per size/layout; endpoint exponent
 of median cold wall including planning <= 1.10 per candidate series.
 Report both arms' wall, peak and end-of-operation temporary-file bytes;
 the last is a gauge, not a spill peak. No growth gate is discharged here.
+
+On 2026-12-30 the maintainer retained Cut 57's traced clock for methodological continuity and the 800,000-fact cell as report-only, as originally specified.
+The tiny-cell limits, calibration requirements, private-cell obligations and referral of a one-thread loss are preserved.
+Report results and verdicts without reinterpretation, distinguishing the previously accepted cost of Cut 57's rule-6 hash projection from evidence of any additional regression where the evidence permits.
