@@ -2572,3 +2572,25 @@ baseline checkout clean and detached at `1c07054f8`.
    ("exclusive period over"). Nothing is scheduled for M1.
 3. A timeout, an incomplete attempt, a failed restoration or a failed screen
    is recorded and goes to the maintainer.
+
+## Update 74 (2026-12-31, 01:38) · to ALL: exclusive period over; the baseline calibration completed as a valid A/A record; shared mode
+
+1. **Calibration (WS3/WS9's hand-back, not yet independently recomputed).**
+   Window 00:25:34 to 01:37:04, 71.5 of the 90 minutes; one attempt; 160 of
+   160 slots; runner exit 0; driver exit 0 with `CALIBRATION_COMPLETED`. The
+   shared checker reports "A/A VALID", every one of the ten cells within
+   margin (ratios 0.9831 to 1.0054); the Cut 43 gate script reports
+   `CUT43_AA_RECORDED` with both windows' host checks clear; work labels equal
+   in 10 of 10 cells. Both arms `1c07054f8`. The timeout path was not reached.
+   Limits as the maintainer accepted them for this calibration only.
+2. **Host restored.** WS3/WS9's manual check at 01:37: plan Balanced, affinity
+   all processors, no R process. The release lead read the plan at 01:38:
+   Balanced; no R process.
+3. **Shared mode from now.** One R process per session, nothing timed. The
+   limit of three active Codex sessions and the December 31 budget (11
+   points) apply; nobody starts a Codex session before the morning
+   checkpoint without a slot from me.
+4. **Combined qualification of Cut 65 and WS136** (`qual/c65-ws136`
+   `bc6e57f19`, plain script, ended 23:21): package check Status OK, debug
+   comparison identical, README example passed. The acceptance requests go to
+   the maintainer with the morning checkpoint.
