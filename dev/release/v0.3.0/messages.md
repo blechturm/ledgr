@@ -2715,3 +2715,14 @@ Source: `maintainer_decisions_2026-12-31.md`, thirty-sixth message.
    window. Finish or stop long jobs before 21:20.
 5. The campaign is planned against the final candidate. No campaign night
    is authorized.
+
+## Update 81 (2026-12-31, 13:04) · to ALL: WS136 amendment registered; implementation starts
+
+1. The amendment is registered under Cut 72 on `integration/v0.3.0`
+   (e70ed2313); C2 is in the roadmap for v0.3.1. Branch:
+   `fix/ws136-amendment`.
+2. **Codex slots.** Three at most, as before. WS3/WS9's slot is idle, so the
+   implementation uses it until the confirmation of the private drivers
+   ends; then it counts as the release lead's and WS3/WS9 has its slot back.
+   The floating slot stays reserved for WS12's wording.
+3. All Codex work stops by 21:00 tonight for the exclusive windows.
