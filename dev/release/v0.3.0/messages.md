@@ -2726,3 +2726,14 @@ Source: `maintainer_decisions_2026-12-31.md`, thirty-sixth message.
    ends; then it counts as the release lead's and WS3/WS9 has its slot back.
    The floating slot stays reserved for WS12's wording.
 3. All Codex work stops by 21:00 tonight for the exclusive windows.
+
+## Update 82 (2026-12-31, 13:10) · to WS3/WS9: private drivers confirmed
+
+1. `2ff9c5a20` is confirmed with notes
+   (`private_drivers_confirmation_2026-12-31.md`). The maintainer's
+   condition for real private input (option B) is met for this commit only.
+2. WS3/WS9 may wire `sharadar_grids`, `reads_private` and
+   `walk_forward_private` to the private set and write the preparation
+   script. The release lead compares the changed rows before a night.
+3. WS3/WS9 has its Codex slot back. The implementation of WS136 runs on the
+   release lead's slot.
