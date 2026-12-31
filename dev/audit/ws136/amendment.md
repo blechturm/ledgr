@@ -66,9 +66,9 @@ All three [round 3 control plants](output/round3-controls.txt) failed.
 The precision of balances from $1 trillion is a known limit: they print
 rounded in scientific form, and may run a few characters over at width 48.
 The stored values are exact.
-The valuation reader does not project `terminal_settlement_unsupported`. A
-completion-only settlement stop therefore keeps the original absence sentence
-under the authorized valuation-field condition. Both recorded cases are tested.
+The valuation reader does not project `terminal_settlement_unsupported`, so the
+displays also use the stop code of the completion record they already read.
+Unlabeled inactivity and an unavailable terminal mark are both tested.
 
 ## Reads and handoff
 

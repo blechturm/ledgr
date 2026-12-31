@@ -18,7 +18,7 @@
 | test-result-reads-and-explanations.R | the print headline states an intraday period in full UTC instants and the closed-trade count | The unchanged metrics and timestamps are compared alongside the new limitations block. The distribution-specific warnings are dropped. |
 | test-units-price-basis-and-universe.R | fixed baskets ignore membership and an undeclared basis stays distinct from a declared basis | Checks that the assumed default is not reported as unknown in the summary. No prior check is removed. |
 | test-units-price-basis-and-universe.R | a bar-native experiment runs with an undeclared basis and shows it as undeclared | Checks the unknown-adjustments wording in the overview. The former undeclared-basis warning text is dropped. |
-| test-valuation-and-terminal-outcomes.R | unlabeled inactivity and an unavailable terminal mark stop before any terminal transaction | Checks both financial displays at a held terminal stop with and without an unheld dividend, including the recorded stop, fidelity and focused-actions reminder. It distinguishes a completion-only stop from a stop recorded in valuation. No prior check is removed. |
+| test-valuation-and-terminal-outcomes.R | unlabeled inactivity and an unavailable terminal mark stop before any terminal transaction | Checks both financial displays at a held terminal stop with and without an unheld dividend, including the recorded stop, fidelity and focused-actions reminder. Every terminal stop, also one recorded only in the completion record, says that no other economic events were supplied. No prior check is removed. |
 
 ## Approved table at c038ad440
 
@@ -73,7 +73,7 @@ The diff records the fixture, reader, and all test changes against 76a44fc49.
 ~~~diff
 diff --git a/tests/testthat/fixtures/result-displays/PROVENANCE.md b/tests/testthat/fixtures/result-displays/PROVENANCE.md
 new file mode 100644
-index 0000000000000000000000000000000000000000..958ea0067282e306c373762b6166a0eeb6799626
+index 000000000..958ea0067
 --- /dev/null
 +++ b/tests/testthat/fixtures/result-displays/PROVENANCE.md
 @@ -0,0 +1,19 @@
@@ -98,7 +98,7 @@ index 0000000000000000000000000000000000000000..958ea0067282e306c373762b6166a0ee
 +whole output.
 diff --git a/tests/testthat/fixtures/result-displays/displays.txt b/tests/testthat/fixtures/result-displays/displays.txt
 new file mode 100644
-index 0000000000000000000000000000000000000000..2fc869afaf605cf1133aee0321357fbfb0c18312
+index 000000000..2fc869afa
 --- /dev/null
 +++ b/tests/testthat/fixtures/result-displays/displays.txt
 @@ -0,0 +1,2086 @@
@@ -2189,7 +2189,7 @@ index 0000000000000000000000000000000000000000..2fc869afaf605cf1133aee0321357fbf
 +No other economic events were supplied.
 +@@ end
 diff --git a/tests/testthat/helper-data.R b/tests/testthat/helper-data.R
-index a4a32df45e3bebc5acc8c4f66964ab111a07c615..c5db8aaac169ad7c5f700ea941c47c7754d8108b 100644
+index a4a32df45..c5db8aaac 100644
 --- a/tests/testthat/helper-data.R
 +++ b/tests/testthat/helper-data.R
 @@ -357,3 +357,11 @@ basis_book <- function(geometry, absent_sale_bar = FALSE) {
@@ -2205,7 +2205,7 @@ index a4a32df45e3bebc5acc8c4f66964ab111a07c615..c5db8aaac169ad7c5f700ea941c47c77
 +  lines[seq.int(start + 1L, start + end - 1L)]
 +}
 diff --git a/tests/testthat/test-completion-and-valuation-disclosure.R b/tests/testthat/test-completion-and-valuation-disclosure.R
-index 24cfe8cad867edd55ba697990c2881e9638db04d..d9540bd80a59ad3b51a84a5e6f79dc655dea8aa4 100644
+index 24cfe8cad..d9540bd80 100644
 --- a/tests/testthat/test-completion-and-valuation-disclosure.R
 +++ b/tests/testthat/test-completion-and-valuation-disclosure.R
 @@ -89,15 +89,10 @@ test_that("run info, reopened summaries and comparisons disclose timing conventi
@@ -3755,7 +3755,7 @@ index 24cfe8cad867edd55ba697990c2881e9638db04d..d9540bd80a59ad3b51a84a5e6f79dc65
 +  }
 +})
 diff --git a/tests/testthat/test-corporate-actions-and-valuation.R b/tests/testthat/test-corporate-actions-and-valuation.R
-index d99d353b5ee1010c9d43137e6ef93ee0fbbbc7c1..0afb551c7242eec7b7b2c1dd0c09e4e8e8eb1cc7 100644
+index d99d353b5..0afb551c7 100644
 --- a/tests/testthat/test-corporate-actions-and-valuation.R
 +++ b/tests/testthat/test-corporate-actions-and-valuation.R
 @@ -69,6 +69,7 @@ test_that("held refused facts count as unsupported while unheld facts only count
@@ -3986,7 +3986,7 @@ index d99d353b5ee1010c9d43137e6ef93ee0fbbbc7c1..0afb551c7242eec7b7b2c1dd0c09e4e8
 +  }
 +})
 diff --git a/tests/testthat/test-persistence-completion-evidence.R b/tests/testthat/test-persistence-completion-evidence.R
-index 277d79f6293b300c179eb70b17e3199a917640f3..a617ece630b7dba1ab813f8a71fe3f737bc2bc66 100644
+index 277d79f62..a617ece63 100644
 --- a/tests/testthat/test-persistence-completion-evidence.R
 +++ b/tests/testthat/test-persistence-completion-evidence.R
 @@ -105,7 +105,8 @@ test_that("incomplete terminal evidence reopens and repeats unchanged without re
@@ -4087,7 +4087,7 @@ index 277d79f6293b300c179eb70b17e3199a917640f3..a617ece630b7dba1ab813f8a71fe3f73
 +  }
 +})
 diff --git a/tests/testthat/test-plan-and-result-disclosure.R b/tests/testthat/test-plan-and-result-disclosure.R
-index 58dbbacbb65e5e726652c1274e647a38e56c34bb..6698c2dcfd46472525cf8cd289323d2a3bad794d 100644
+index 58dbbacbb..6698c2dcf 100644
 --- a/tests/testthat/test-plan-and-result-disclosure.R
 +++ b/tests/testthat/test-plan-and-result-disclosure.R
 @@ -60,11 +60,8 @@ test_that("results disclose assumed session knowledge and mark defaults by value
@@ -4361,7 +4361,7 @@ index 58dbbacbb65e5e726652c1274e647a38e56c34bb..6698c2dcfd46472525cf8cd289323d2a
      schedule <- ledgr::ledgr_schedule_dates(params$dates)
      # Querying twice cannot consume a schedule event.
 diff --git a/tests/testthat/test-result-reads-and-explanations.R b/tests/testthat/test-result-reads-and-explanations.R
-index accbd1f30b1dbcfde40bbc6a6742d8ef23ee6278..dca866e9248cbc1d58dcbd8ae012464e703a95bb 100644
+index accbd1f30..dca866e92 100644
 --- a/tests/testthat/test-result-reads-and-explanations.R
 +++ b/tests/testthat/test-result-reads-and-explanations.R
 @@ -500,64 +500,62 @@ test_that("the print headline states an intraday period in full UTC instants and
@@ -4550,7 +4550,7 @@ index accbd1f30b1dbcfde40bbc6a6742d8ef23ee6278..dca866e9248cbc1d58dcbd8ae012464e
      expect_identical(calls, 0L)
      expect_error(summary(bt), class = "forbidden_read")
 diff --git a/tests/testthat/test-standard-metrics.R b/tests/testthat/test-standard-metrics.R
-index b45b70b112692757697c48304e971f7627b96003..95958d7c1b5b27e2573d930ac05109a210428226 100644
+index b45b70b11..95958d7c1 100644
 --- a/tests/testthat/test-standard-metrics.R
 +++ b/tests/testthat/test-standard-metrics.R
 @@ -83,7 +83,7 @@ test_that("annualized return needs two equity rows, a valid cadence and a nonzer
@@ -4581,7 +4581,7 @@ index b45b70b112692757697c48304e971f7627b96003..95958d7c1b5b27e2573d930ac05109a2
    }
  })
 diff --git a/tests/testthat/test-units-price-basis-and-universe.R b/tests/testthat/test-units-price-basis-and-universe.R
-index 8b037d4644755d1d3d76d8a7077029e3e3681181..7a1dad2e0104c47120eb059b99fd4929d9a41199 100644
+index 8b037d464..7a1dad2e0 100644
 --- a/tests/testthat/test-units-price-basis-and-universe.R
 +++ b/tests/testthat/test-units-price-basis-and-universe.R
 @@ -24,6 +24,7 @@ test_that("fixed baskets ignore membership and an undeclared basis stays distinc
@@ -4602,7 +4602,7 @@ index 8b037d4644755d1d3d76d8a7077029e3e3681181..7a1dad2e0104c47120eb059b99fd4929
  })
 
 diff --git a/tests/testthat/test-valuation-and-terminal-outcomes.R b/tests/testthat/test-valuation-and-terminal-outcomes.R
-index bc9732ea502a6a783ffdab5e39d31a6ff1c3d5df..71d095c2511f95bb6aafa9fbed837a9b420c43b3 100644
+index bc9732ea5..d355faf2e 100644
 --- a/tests/testthat/test-valuation-and-terminal-outcomes.R
 +++ b/tests/testthat/test-valuation-and-terminal-outcomes.R
 @@ -43,6 +43,8 @@ test_that("one refused member of a terminal group stops the whole group before a
@@ -4666,7 +4666,7 @@ index bc9732ea502a6a783ffdab5e39d31a6ff1c3d5df..71d095c2511f95bb6aafa9fbed837a9b
      on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
      exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
        opening = ledgr::ledgr_opening(cash = 100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
-@@ -364,6 +387,23 @@ test_that("unlabeled inactivity and an unavailable terminal mark stop before any
+@@ -364,6 +387,18 @@ test_that("unlabeled inactivity and an unavailable terminal mark stop before any
      expect_identical(completion$completion_status, "INCOMPLETE")
      expect_identical(completion$stop_reason,
        if (is.na(label) || label == "") "terminal_settlement_unsupported" else "terminal_mark_unavailable")
@@ -4678,14 +4678,9 @@ index bc9732ea502a6a783ffdab5e39d31a6ff1c3d5df..71d095c2511f95bb6aafa9fbed837a9b
 +    expect_length(grep("Check whether your price data", focused, fixed = TRUE), if (supplied) 0L else 1L)
 +    for (object in list(bt, financial)) {
 +      shown <- paste(trimws(capture.output(print(object))), collapse = " ")
-+      if (is.na(recorded_valuation_stop)) {
-+        expect_match(shown, "No economic events were supplied.", fixed = TRUE)
-+        expect_false(grepl("No other economic events were supplied.", shown, fixed = TRUE))
-+      } else {
-+        key <- if (supplied) "terminal-unheld-economic-disclosure" else "terminal-no-actions-economic-disclosure"
-+        expect_match(shown, ws136_display(key)[[1L]], fixed = TRUE)
-+        expect_false(grepl("No economic events were supplied.", shown, fixed = TRUE))
-+      }
++      key <- if (supplied) "terminal-unheld-economic-disclosure" else "terminal-no-actions-economic-disclosure"
++      expect_match(shown, ws136_display(key)[[1L]], fixed = TRUE)
++      expect_false(grepl("No economic events were supplied.", shown, fixed = TRUE))
 +    }
      ledger <- ledgr::ledgr_results(bt, "ledger")
      expect_false(any(ledger$event_type == "DISPOSITION"))

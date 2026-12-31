@@ -395,14 +395,9 @@ test_that("unlabeled inactivity and an unavailable terminal mark stop before any
     expect_length(grep("Check whether your price data", focused, fixed = TRUE), if (supplied) 0L else 1L)
     for (object in list(bt, financial)) {
       shown <- paste(trimws(capture.output(print(object))), collapse = " ")
-      if (is.na(recorded_valuation_stop)) {
-        expect_match(shown, "No economic events were supplied.", fixed = TRUE)
-        expect_false(grepl("No other economic events were supplied.", shown, fixed = TRUE))
-      } else {
-        key <- if (supplied) "terminal-unheld-economic-disclosure" else "terminal-no-actions-economic-disclosure"
-        expect_match(shown, ws136_display(key)[[1L]], fixed = TRUE)
-        expect_false(grepl("No economic events were supplied.", shown, fixed = TRUE))
-      }
+      key <- if (supplied) "terminal-unheld-economic-disclosure" else "terminal-no-actions-economic-disclosure"
+      expect_match(shown, ws136_display(key)[[1L]], fixed = TRUE)
+      expect_false(grepl("No economic events were supplied.", shown, fixed = TRUE))
     }
     ledger <- ledgr::ledgr_results(bt, "ledger")
     expect_false(any(ledger$event_type == "DISPOSITION"))

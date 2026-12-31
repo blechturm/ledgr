@@ -654,7 +654,7 @@ print.ledgr_backtest <- function(x, ...) {
     "", ledgr_financial_rows(c("Closed Trades" = headline$n_trades), "count"),
     if (length(warnings)) c("", warnings),
     ledgr_cash_refusal_routes(completion, width),
-    ledgr_result_data_limitations(valuation, corporate_actions, width), "",
+    ledgr_result_data_limitations(completion, valuation, corporate_actions, width), "",
     if (!identical(completion$completion_status, "DONE")) {
       ledgr_wrap_text('Use summary(bt, what = "completion") for details.', indent = "  ", width = width)
     } else "Use summary(bt) for metrics and evidence."
@@ -1082,11 +1082,11 @@ ledgr_result_economic_lines <- function(actions) {
       ledgr_price_basis_display(actions$price_basis, actions$price_basis_default)))
 }
 
-ledgr_result_data_limitations <- function(valuation, actions, width) {
+ledgr_result_data_limitations <- function(completion, valuation, actions, width) {
   supplied <- !identical(actions$corporate_action_fidelity, "not_supplied")
   adjustments <- ledgr_unknown_price_adjustment_lines(actions)
   basis <- ledgr_point_in_time_basis(valuation)
-  terminal_stop <- any(valuation$valuation_stop_reason %in%
+  terminal_stop <- any(c(completion$stop_reason, valuation$valuation_stop_reason) %in%
     c("terminal_mark_unavailable", "terminal_settlement_unsupported"))
   lines <- c(if (!supplied) ledgr_no_economic_events_line(terminal_stop), adjustments,
     if (identical(valuation$valuation_state, "not_applicable")) ledgr_corporate_action_knowledge_line(actions),
@@ -1178,7 +1178,7 @@ print.ledgr_backtest_summary <- function(x, ...) {
     ), indent = "    ", width = width), sep = "\n")
   }
   cat(c(ledgr_cash_refusal_hint(completion, width),
-    ledgr_result_data_limitations(valuation, corporate_actions, width), "", "Further details:",
+    ledgr_result_data_limitations(completion, valuation, corporate_actions, width), "", "Further details:",
     '  summary(bt, what = "completion")',
     if (!identical(valuation$valuation_state, "not_applicable")) ledgr_wrap_text(
       '  summary(bt, what = "valuation") - prices and history policy', indent = "    ", width = width),
