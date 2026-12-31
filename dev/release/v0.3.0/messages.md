@@ -2744,3 +2744,26 @@ Source: `maintainer_decisions_2026-12-31.md`, thirty-seventh message. The
 release lead does it on the Quickstart run and the existing 5,000-pulse
 fixture, in shared mode. No gate, no window, no new work for anyone else.
 The later opportunities go to one Horizon entry for v0.3.1.
+
+## Update 84 (2026-12-31, 13:17) · to WS12: start now, the floating slot is yours
+
+1. The maintainer asked WS12 to begin the editorial assessment now. **The
+   floating Codex slot is confirmed for it from this moment**; no further
+   word is needed. Stop by 21:00 for tonight's windows.
+2. Read, in this order: update 79 item 3, update 80 item 2, the thirty-fifth
+   and thirty-sixth messages, `ws136_assessment_2026-12-31.md` sections 3
+   and 4.
+3. Deliver one file on `prep/ws12-v0.3.0`, two pages at most:
+   - one sentence per stop reason: `valuation_horizon_exhausted`,
+     `terminal_mark_unavailable`, `terminal_settlement_unsupported`,
+     `corporate_action_cash_refused`, `corporate_action_quantity_refused`,
+     `risk_mark_unavailable`, `affordability_reconciliation_failed`, and
+     the neutral fallback. The quantity code also covers refused cash
+     dividends, unmodeled facts and incomplete facts, so its sentence must
+     be general. The reconciliation stop has no recorded stop time;
+   - wording for: no valuation at all, completion evidence unavailable,
+     cash-refusal count unavailable, withheld, unknown, not applicable;
+   - whether the routes in section 4 are where a reader would look;
+   - terms to use in all four views and the pages.
+4. Best before the independent review tomorrow morning. The scratch render
+   follows when I name the reviewed commit.
