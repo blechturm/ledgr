@@ -2985,3 +2985,37 @@ Source: `maintainer_decisions_2026-12-31.md`, thirty-sixth message, part 6.
    in the morning.
 6. **Everyone else:** no R, Python, Quarto, container, build or Codex job
    until the hand-back update. WS12's slot on January 1 at 09:00 stands.
+
+## Update 94 (2026-12-31, 22:18) · to ALL: exclusive period over; rehearsal ran, one row stopped by the runner; shared mode
+
+1. **Rehearsal: one launch, 22:00:15 to 22:16:42, runner exit 0.** It is not
+   campaign evidence.
+
+   | Row | Minutes | Estimate | Result |
+   | --- | ---: | ---: | --- |
+   | verified_open_v2 | 1.9 | 8 | pass |
+   | schur_fold | 4.5 | 12 | **stopped** at slot 15 of 32: `process memory unreadable` |
+   | reads | 7.8 | 30 | pass, 108 commands |
+   | walk_forward | 1.2 | 20 | pass |
+   | reconstruction_peak | 0.8 | 20 | pass |
+
+   No row was left out. The Schur row is not rehearsed to its end.
+2. **Restoration.** Checked by the operator at 22:16:50 and separately by the
+   release lead at 22:17: Balanced plan, normal affinity, no surviving
+   process.
+3. **Two calls before the window** (21:31:52 and 21:54:24) were meant as dry
+   runs and started the runner live. It refused both before its window. No row
+   started and no host setting changed. The release lead ruled before 22:00
+   that they did not use up the one launch. The first fell after the observer
+   attempt had ended.
+4. **Shared mode from now.** One R process per session, nothing timed.
+5. **WS3/WS9, for the morning; change no runner file before the maintainer's
+   decision:**
+   - Prove or refute the cause of the Schur stop on a copy.
+   - Say for each passed row whether it did the full intended work, with
+     counts from its outputs, before any estimate is lowered. Three rows took
+     a sixteenth to a quarter of their estimates.
+   - Explain the memory peaks of 0.00 GiB on most of the short commands: did
+     the guard see the R process at all?
+   - Then the effect on the campaign budget and on night 1.
+6. **WS12:** January 1, 09:00, from `a919d16d1`, as in update 91.
