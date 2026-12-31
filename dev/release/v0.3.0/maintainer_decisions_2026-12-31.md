@@ -93,3 +93,40 @@ The existing Codex budget, three-session concurrency limit, slot allocation, mod
 All existing agent responsibilities, decision rights, independent review requirements, correction-round authorization rules, private-data restrictions, qualification obligations and scope-freeze provisions remain unchanged.
 
 This is a resource-allocation adjustment only. Please incorporate it into the existing coordination record without creating additional reporting machinery.
+
+# Thirtieth message to the release lead: fourth correction round on the operator-held-input drivers (2026-12-31, about 11:03)
+
+I authorize the bounded fourth correction round as proposed.
+
+The universe-definition mismatch represents a credible risk to the economic validity of the campaign. An otherwise successful measurement on the wrong universe would constitute invalid evidence.
+
+Authorized scope
+
+- Introduce one shared universe-definition check, called by both the walk-forward and private-grids drivers before any measurement clock starts.
+- Verify both the instrument list and the membership rule against the independently prepared reference run.
+- Refuse real inputs without the required reference run.
+- Preserve the existing separation between reference-run preparation and the input being verified.
+
+Include focused witnesses demonstrating that:
+
+- The intended study definition passes.
+- An identical instrument list with the membership rule removed is refused.
+- An identical instrument list with a materially different membership rule is refused.
+
+Use one Sol implementation session and one independent Sol confirmation, within the existing Codex budget and slot allocation. Keep the night-sheet wiring allocation intact.
+
+Leave the opening-clock finding disposition unchanged.
+
+This is an appropriate application of validation at a trust boundary. Do not extend the correction into repeated downstream validation, additional infrastructure or unrelated hardening.
+
+All existing qualification requirements, private-data restrictions, governance and scope-freeze provisions remain unchanged. Any further correction round returns to me under the existing rules.
+
+**Release lead's note.** The proposal answered here: the third confirmation
+at `040b01814` was NOT CONFIRMED (no leak in 103 consoles; the walk-forward
+driver compared the declared instrument list with runs executed from the
+same declaration). With a membership rule, an experiment's instrument list
+is every instrument of the snapshot and the rule is recorded apart from it,
+so a check of the list alone passes a dropped rule. The grids driver has
+the same gap by the release lead's own reading; the checker did not report
+it. The opening-clock finding (the read path starts its opening clock
+before the universe check, refuses all the same) stays as it is.
