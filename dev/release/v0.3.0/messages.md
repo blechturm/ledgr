@@ -2669,3 +2669,25 @@ Source: `maintainer_decisions_2026-12-31.md`, thirty-fourth message.
    rehearsal tonight; it needs the maintainer's separate approval.
 3. The observer attempt is prepared but not open. It opens only with a
    numbered update after the maintainer confirms the host.
+
+## Update 79 (2026-12-31, 12:54) · to WS12 and ALL: WS136 is on hold; one assessment
+
+Source: `maintainer_decisions_2026-12-31.md`, thirty-fifth message.
+
+1. **WS136 is not accepted.** The maintainer requests changes to the
+   console displays. Its merge and the close of Cut 72 wait. Nothing beyond
+   the accepted WS136 scope is implemented before his next decision.
+2. The release lead writes the one consolidated assessment of packages A
+   (presentation), B (overview) and C (summary), including code, contracts,
+   tests, performance and forecast.
+3. **WS12: editorial input only, at most two pages on your branch, today.**
+   Take his mockups as the target. Give (a) wording for each stop reason
+   and evidence state in his section 3, including runs with no portfolio
+   valuation; (b) for package C, where a reader would look for each detail
+   that leaves `summary(bt)`; (c) which of your drafted pages quote the
+   changed blocks. Use the existing gallery. No render, no product edit.
+   The floating slot is yours for this; announce start and stop.
+4. WS12 holds the production refresh of the affected pages. A new scratch
+   render follows only if the implementation changes.
+5. The final candidate for the campaign waits for this decision. All other
+   night 1 preparation continues.

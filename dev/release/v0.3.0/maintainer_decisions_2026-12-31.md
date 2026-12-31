@@ -272,3 +272,354 @@ No conclusion about achievable optimization savings or the safety of removing in
 Please consolidate the deferred investigations into existing Horizon entries wherever appropriate. No additional v0.3.0 instrumentation or administrative workstream is requested.
 I acknowledge the successful observer trial and the explanation of its short duration. Proceed with preparations for the authorized exclusive qualification attempt. I will confirm host availability separately.
 Prioritize night 1 readiness and prepare the proposed partial rehearsal for tonight. Preserve the existing authorization requirements for the rehearsal and campaign nights, all governance rules, resource budgets and the scope freeze.
+
+# Thirty-fifth message to the release lead and WS12: WS136 editorial review, changes requested (2026-12-31, about 12:55)
+
+Verbatim; its section headings are one level lower here.
+
+Coordinator and WS12,
+
+I have completed my editorial review of the WS136 scratch render, including the overview, focused completion, full summary and exceptional cases.
+
+**My disposition is CHANGES REQUESTED. I am withholding visual acceptance of WS136 pending a bounded implementation assessment.**
+
+The current implementation is a substantial improvement, and several elements should be retained. However, the visual review has identified meaningful usability issues that I would like us to address before publication wherever proportionate.
+
+Please hold WS136 integration and closure for now. Independent release work may continue under the existing coordination rules.
+
+### 1. Overall design direction
+
+The organising principle should be progressive disclosure. Each view serves a distinct research purpose.
+
+| View | Research question |
+|---|---|
+| `print(bt)` | How did my strategy perform, and should I be concerned? |
+| `summary(bt)` | What are the financial and statistical characteristics of the result? |
+| `summary(bt, what = "completion")` | Did the backtest cover the requested period, and what interrupted it? |
+| Focused technical summaries | How were the results produced, and which assumptions and policies applied? |
+| `ledgr_results()` | Where can I access the underlying research data? |
+
+The package should remain unusually transparent without requiring researchers to read a technical audit report after every backtest.
+
+The layouts below express my preferred direction. They are editorial mockups. All values, labels and availability states must remain grounded in actual product semantics.
+
+### 2. Default print
+
+The current overview still contains too much routine technical information while omitting two of the most frequently consulted financial metrics, annualized return and Sharpe ratio.
+
+### Completed run
+
+```text
+first_run | DONE
+2018-01-01 to 2022-10-28 UTC
+
+Initial Equity      $10,000.00
+Final Equity        $18,764.75
+
+Total Return             87.65%
+Annualized Return        13.43%
+Max Drawdown             -7.08%
+Sharpe Ratio              1.92
+
+Closed Trades           728
+
+16 cash refusals (insufficient_cash)
+Economic events not supplied. Returns may omit distributions.
+Price basis undeclared. Distributions may be counted twice.
+
+First cash refusal:
+  ledgr_run_explain(bt, "DEMO_08", "2020-04-22")
+
+Use summary(bt) for metrics and evidence.
+```
+
+### Incomplete run
+
+```text
+held-stopped | INCOMPLETE
+
+Requested    2020-01-01 to 2020-01-04 UTC
+Valued       2020-01-01 to 2020-01-02 UTC
+
+Valuation stopped on 2020-01-03.
+No permissible price for AAA (valuation_horizon_exhausted).
+
+Performance through last valuation
+
+Initial Equity         $120.00
+Final Equity           $120.00
+
+Total Return              0.00%
+Annualized Return      withheld
+Max Drawdown              0.00%
+Sharpe Ratio           withheld
+
+Closed Trades             0
+
+Annualized metrics withheld because the run stopped early.
+Economic events not supplied. Returns may omit distributions.
+
+Use summary(bt, what = "completion") for details.
+```
+
+### Design decisions
+
+- Retain the run ID and completion status at the beginning, subject to existing mandatory warning precedence.
+- Group capital, performance and activity using whitespace.
+- Align decimal points. Integer counts align at their implied decimal position, leaving fractional positions empty.
+- Use two decimal places for headline percentages and Sharpe, appropriate currency precision, and integer formatting for counts.
+- Preserve full numerical precision in stored and programmatically accessible results.
+- Retain material warnings, economic disclosures and actionable diagnostic routes.
+- Suppress routine zero-count warnings where the distinction between zero and unavailable remains unambiguous.
+- Move routine execution, sizing and calendar configuration details out of the default print.
+
+The proposed initial-equity presentation deserves particular attention. One existing capture shows opening cash of $100, final equity of $120 and a total return of 0%. The calculation is correct because the portfolio already owns $20 of securities. The presentation invites an incorrect interpretation.
+
+Establish the correct initial-equity basis before changing the label or value. Preserve access to opening cash and existing opening positions.
+
+Annualized return and Sharpe must use the existing metric calculations and admissibility rules. Assess whether they can be obtained without material additional reads, recomputation or performance cost.
+
+### 3. Focused completion
+
+The requested-versus-achieved table is one of the strongest improvements in WS136. Retain the underlying design.
+
+However, I found `Performance: complete`, `Performance: incomplete` and `Performance: unavailable` confusing. Even as the maintainer, I had to investigate what the field was communicating.
+
+The requested and valued windows already convey most of that information. Exceptional circumstances should be explained directly.
+
+### Completed run
+
+```text
+first_run | DONE
+
+UTC          From          Through
+Requested    2018-01-01    2022-10-28
+Valued       2018-01-01    2022-10-28
+
+Last Fully Valued    2022-10-28
+Last Executed        2022-10-27
+
+16 cash refusals (insufficient_cash)
+
+First cash refusal:
+  ledgr_run_explain(bt, "DEMO_08", "2020-04-22")
+
+See ledgr_results(bt, "diagnostics") for details.
+```
+
+### Incomplete run
+
+```text
+held-stopped | INCOMPLETE
+
+UTC          From                   Through
+Requested    2020-01-01 16:00:00    2020-01-04 16:00:00
+Valued       2020-01-01 16:00:00    2020-01-02 16:00:00
+
+Last Fully Valued    2020-01-02 16:00:00
+Last Executed        unknown
+
+Valuation stopped
+  Time               2020-01-03 16:00:00 UTC
+  Reason             valuation_horizon_exhausted
+  Affected IDs       AAA
+  Affected Exposure  $20.00
+  Exposure Basis     Last accepted close (gross)
+
+Annualized return, volatility and Sharpe ratio withheld.
+
+See ledgr_results(bt, "diagnostics") for details.
+```
+
+### Completion evidence unavailable
+
+```text
+run_id | DONE
+
+Completion evidence unavailable.
+Coverage of the requested period cannot be verified.
+```
+
+Preserve the distinction between successful execution, complete valuation coverage, incomplete valuation coverage and unavailable evidence.
+
+Further expectations:
+
+- Remove redundant empty stop-related fields on completed runs.
+- Preserve meaningful intraday timestamps and exact endpoints.
+- Retain machine-readable reason codes alongside understandable explanations.
+- Replace “achieved prefix” with researcher-facing wording wherever semantically accurate.
+- Explain explicitly when no portfolio valuation was possible.
+- Preserve all existing distinctions between zero, unavailable, unknown and withheld.
+- Establish whether `Valued` accurately describes every existing achieved-window case before adopting it.
+
+### 4. Full summary
+
+I would like `summary(bt)` to become a compact financial and statistical report, with technical evidence available through focused views.
+
+### Completed run
+
+```text
+first_run | DONE
+2018-01-01 to 2022-10-28 UTC
+
+Performance
+  Initial Equity              $10,000.00
+  Final Equity                $18,764.75
+
+  Total Return                    87.65%
+  Annualized Return               13.43%
+  Max Drawdown                    -7.08%
+
+Risk
+  Annualized Volatility            6.67%
+  Sharpe Ratio                     1.923
+  Risk-Free Rate                   0.00%
+
+Trading
+  Closed Trades                  728
+  Win Rate                        31.73%
+  Average Trade                   $9.13
+
+Exposure
+  Time in Market                  98.41%
+  Final Invested Exposure         98.60%
+
+Annualization: 252 periods/year (US equity daily)
+
+Warnings
+  16 cash refusals (insufficient_cash)
+  Economic events not supplied. Returns may omit distributions.
+  Price basis undeclared. Distributions may be counted twice.
+
+First cash refusal:
+  ledgr_run_explain(bt, "DEMO_08", "2020-04-22")
+
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "actions")
+  ledgr_results(bt, "diagnostics")
+```
+
+### Incomplete run
+
+```text
+held-stopped | INCOMPLETE
+
+Requested    2020-01-01 to 2020-01-04 UTC
+Valued       2020-01-01 to 2020-01-02 UTC
+
+Valuation stopped on 2020-01-03.
+No permissible price for AAA (valuation_horizon_exhausted).
+
+Performance through last valuation
+  Initial Equity                 $120.00
+  Final Equity                   $120.00
+
+  Total Return                      0.00%
+  Annualized Return             withheld
+  Max Drawdown                      0.00%
+
+Risk
+  Annualized Volatility         withheld
+  Sharpe Ratio                  withheld
+  Risk-Free Rate                    0.00%
+
+Trading
+  Closed Trades                    0
+  Win Rate                      unavailable
+  Average Trade                 unavailable
+
+Exposure
+  Time in Market                 100.00%
+  Final Invested Exposure         16.67%
+
+Annualization: 252 periods/year (US equity daily)
+
+Warnings
+  Annualized metrics withheld because the run stopped early.
+  Economic events not supplied. Returns may omit distributions.
+
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation")
+  summary(bt, what = "actions")
+  ledgr_results(bt, "diagnostics")
+```
+
+The summary should avoid unnecessary repetition and retain sufficient information to interpret financial results correctly. Mandatory assumption warnings and material limitations must remain prominent, including those required before any reported return.
+
+I would like the following technical details moved into appropriate focused views wherever existing interfaces permit:
+
+- Execution conventions and fill timing.
+- Quantity increments and rounding.
+- Sizing coverage and detailed sizing evidence.
+- Detailed valuation and history policies.
+- Detailed completion evidence.
+- Corporate-action policy records.
+
+**No existing evidence may become inaccessible.** Establish where every displaced item remains available and how a researcher discovers it. If this requires a new public interface or a substantial architectural change, identify that separately for my decision.
+
+### 5. Requested bounded assessment
+
+Coordinator, please coordinate one focused implementation assessment with WS12's editorial input.
+
+Group the assessment into three independently decidable packages.
+
+**A. Presentation and terminology**
+
+- Numerical formatting and decimal alignment.
+- Semantic grouping.
+- Clearer wording and removal of redundant display elements.
+- Focused completion refinements.
+
+**B. Financial overview**
+
+- Initial equity and its correct calculation basis.
+- Annualized return and Sharpe ratio.
+- Simplification of the default print while retaining required disclosures.
+
+**C. Financial summary and technical evidence**
+
+- Restructuring `summary(bt)`.
+- Relocating technical evidence through existing interfaces.
+- Identifying any genuinely missing focused access routes.
+
+For each package, provide:
+
+1. What can be accomplished by changing presentation alone.
+2. Any additional reads, calculations, public interfaces or changes to returned objects required.
+3. The affected contracts, acceptance lines and existing test expectations, with proposed amendments.
+4. The performance implications and whether previous qualification or campaign evidence would be affected.
+5. The smallest sufficient implementation, estimated effort, review and qualification requirements, and effect on the critical path.
+6. Your recommendation for v0.3.0 versus v0.3.1.
+
+My preference is to implement A and B in v0.3.0 where technically proportionate, and as much of C as can be achieved cleanly using existing infrastructure.
+
+Please assess the actual cost before recommending deferral.
+
+### 6. Scope and qualification boundaries
+
+This message authorizes the assessment. Implementation beyond the accepted WS136 scope requires my subsequent disposition.
+
+All substantive qualification requirements remain unchanged.
+
+In particular:
+
+- Preserve economic semantics, metric calculations, annualization rules and performance admissibility.
+- Preserve all material disclosures, evidence accessibility, refusal behaviour and diagnostic discoverability.
+- Preserve offline printing, live-versus-reopened consistency, supported terminal widths and replay requirements.
+- Preserve all existing performance gates, independent review requirements and combined qualification.
+- Identify any previous evidence whose applicability would need reconsideration.
+- Bring changes to existing test expectations to me through the established process.
+- Retain the existing division of responsibilities between product implementation, coordination and WS12.
+- No new formatting framework, mandatory dependency, configurable precision system or unrelated cleanup.
+
+Additional statistics such as turnover, profit factor and average winning and losing trades are future product questions. Terminal styling and optional colour can also wait for v0.3.1 or later.
+
+Please keep the assessment proportionate to a console presentation refinement, reuse the existing gallery and evidence wherever possible, and respect the current Codex budget and concurrency limits.
+
+WS12 should hold the affected production documentation refresh until the presentation is settled. A revised scratch render will be needed for my visual acceptance if the implementation changes.
+
+**The objective is to publish a coherent, researcher-friendly console experience with v0.3.0 while retaining ledgr's full standard of correctness and auditability.**
+
+Please return one consolidated assessment with a recommended implementation boundary and the resulting release forecast.
