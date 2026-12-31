@@ -189,3 +189,7 @@ fields for a completed run.
 
 Update 88 · 31 Dec 2026 · Floating slot 16:54–16:56 CET, released on push.
 Source review only. The consolidated render awaits the lead’s commit.
+
+## Update 89 · Consolidated review
+
+Floating slot in use from 2026-12-31 17:58 +01:00 for sentence review and conditional scratch render at 36e892cf4.
