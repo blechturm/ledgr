@@ -215,6 +215,19 @@ Confirm x two means two fresh processes per workflow, hence four launches, rathe
 
 Options: add a second ledger size with the same content pattern, chunk setting, both workflows and repetitions, and require separate phase/workspace evidence at each size separating retained output growth from reconstruction memory. Record output rows/bytes and phase boundaries with live memory or another qualified workspace measure; do not infer workspace from a difference of lifetime peaks. Inspect native as well as R-side allocation; prescribe other evidence distinguishing output growth from reconstruction workspace; or explicitly except the bound claim. For the second-size option only, reuse the accepted design: **four extra launches/about 20 minutes**, night 2 or reserve, from `M:92`. This allowance is not a measured memory law; size/runtime must be rehearsed. A larger size can cost more. Other evidence is unpriced until specified; an exception is +0/0 and must identify the lost conclusion. **Owner recommendation:** confirm four base launches and add the second-size design, with actual size/phase evidence reviewed before claiming a bound. Lifetime peaks alone do not prove one.
 
+**Amendment, 2026-12-31 (maintainer's thirty-third message, decision 4;
+verbatim on the plan branch).** Q11's separate workspace requirement is
+replaced by: Retain two fresh processes per workflow at each of two
+realistic ledger sizes, with the same pattern and chunk setting, exact
+independent durable-answer checks, output rows/bytes and lifetime OS peaks
+honestly labelled. Separate native and R workspace observation and an
+independent chunk-bound determination are not required under this option.
+Do not infer workspace bounds from lifetime peaks and do not claim a
+bounded workspace. Correctness, atomicity, refusals, recovery, native
+memory limits and resource disclosure remain unchanged. The two-workflow,
+two-size and repetition booking above stays. The question whether
+reconstruction workspace is chunk-bounded is kept in Horizon.
+
 ### Q12. V3, V5 and conditional V4: owners and commands
 
 Source: "Create-and-seal (V3) is recorded while the stores are rebuilt after Cut 64; mixed-store allocation (V5) is counts. The direct driver (V4) stays conditional, as obligation 16 is" (`M:90`); "Behaviour comparison first, then cost over the full caller lifecycle" (`O:44`).
