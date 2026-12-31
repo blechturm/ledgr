@@ -1,5 +1,34 @@
 # WS12 · Installed example evidence
 
+## WS136 consolidated scratch render
+
+**Update 89.** Installed [36e892cf4](https://github.com/blechturm/ledgr/commit/36e892cf437857e98743ca97c4b6df42b9dfd9a0)
+from archived product inputs in a fresh private library. Windows x64,
+R 4.6.1, Quarto 1.6.42, pkgdown 2.2.1, Pandoc 3.4. Five serial renders
+loaded that namespace. All 51 visible chunks matched the parsed sources.
+No stored output or substitutions. Compared with `c038ad440`.
+
+| Review points | What changed or merits a look |
+| --- | --- |
+| 1–3 · Quickstart and Reading a Run | The overview and financial summary separate Data limitations from cash refusals. No double-counting warning without a credit. The completion table ends on 28 October 2022. Last Execution is the 27th. Both saved reports still matched after closure. The first refusal call worked. |
+| 4 · Experiment Store | Reopened completion matches the live print. Keep the distinction between the first refusal and the later DEMO_01 example. |
+| 5 · Why a Target Can Differ from a Fill | BBB now has “1 cash refusal” and no fill. Separate two- and three-session runs verify singular and plural in all three views. |
+| 6 · Inspect a Held-Out Result | Valued through 30 April, last fill 18 April. The test ID and interpretation still fit. |
+| 7–8 · Early stops | The same incomplete report fits 80 and 48 columns. Plain reason, code, affected holding and exposure remain distinct. The first-pulse stop separates unavailable equity from withheld metrics. |
+| 9 · Dividends | A $2 credit on an undeclared series triggers the conditional warning in all three relevant views. Compare the declared series, assumed knowledge time and one held versus two sealed refusals. |
+| 10 · Bankruptcy | The stop on AAA remains visible without contradicting the absence of corporate-action facts. Adding an unheld dividend changes the disclosure while preserving the stop. |
+
+For the editorial pass, change “near the top” to “below Closed Trades”
+in Reading a Run and use the [completion wording](ws136_editorial.md#update-88--completion-view).
+The other investigations still fit. The review includes `cases89.R`
+adapted from [the reviewed fixtures](https://github.com/blechturm/ledgr/blob/36e892cf4/dev/audit/ws136/capture.R).
+
+Matched all 31 index blocks to fresh output. Checked section targets,
+local assets, desktop and narrow Edge layouts and all 70 ZIP entries.
+Wide output scrolls horizontally. Onward links to Portfolio Targets
+and What a Comparison Establishes are outside the five-page preview.
+ZIP SHA-256 `e5b77a017b2baf127419742d02ff8693ad9a2bdd636b198e1cb43839a11a15fb`.
+
 ## WS136 revised scratch render
 
 **Update 86.** Fresh serial install of [c038ad440](https://github.com/blechturm/ledgr/commit/c038ad440251351d204a44935aaf191377ecf680)

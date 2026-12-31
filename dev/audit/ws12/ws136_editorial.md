@@ -192,7 +192,8 @@ Source review only. The consolidated render awaits the lead’s commit.
 
 ## Update 89 · Consolidated review
 
-Floating slot in use from 2026-12-31 17:58 +01:00 for sentence review and conditional scratch render at 36e892cf4.
+Floating slot 17:58–18:04 CET on 31 December, released on push.
+[Consolidated render](evidence.md#ws136-consolidated-scratch-render) ready for review.
 
 Accept the three sentences on `36e892cf4` for their recorded states.
 The [financial views](https://github.com/blechturm/ledgr/blob/36e892cf4/R/backtest-results.R#L1076-L1097)

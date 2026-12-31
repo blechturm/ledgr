@@ -1,5 +1,21 @@
 # WS12 · Editorial preparation and release lead handoff
 
+## Update 89 · consolidated WS136 visual review
+
+**Ready for final visual acceptance.** Open
+`<home>/ledgr-wt/ws12-ws136-36e892cf4/index.html` or extract the
+adjacent ZIP. The index has ten review points. See 5 for one and two
+cash refusals, 7–8 for incomplete runs, 9 for a $2 credit with unknown
+adjustments and 10 for bankruptcy with and without an unheld dividend.
+
+The [three sentences](ws136_editorial.md#update-89--consolidated-review)
+fit their recorded states. The [fresh outputs](evidence.md#ws136-consolidated-scratch-render)
+resolve the singular count flagged below. No new visual blocker found.
+No merge, production refresh or article changes. Visual acceptance
+remains with the maintainer and qualification with the lead.
+
+Floating slot 17:58–18:04 CET on 31 December, released on push.
+
 ## Update 86 · revised WS136 visual review
 
 **Ready for maintainer review.** Open
