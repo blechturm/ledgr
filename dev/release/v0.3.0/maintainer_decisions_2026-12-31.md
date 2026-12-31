@@ -972,3 +972,70 @@ The release schedule and tonight's exclusive windows remain unchanged.
 
 Still with the maintainer: visual acceptance of the revised render, before
 the merge into integration.
+
+## Forty-first message to the release lead: three presentation refinements for WS136, Horizon item on applicability (16:15)
+
+The revised WS136 presentation is a substantial improvement. I am satisfied with the overall layout, financial information, hierarchy and treatment of incomplete results.
+I would like three bounded refinements before final visual acceptance.
+1. Asset-neutral warnings
+The current warnings implicitly assume an equity backtest. A researcher backtesting Bitcoin, for example, should not routinely be warned about missing dividends.
+Please distinguish execution outcomes from limitations of the supplied data. Use asset-neutral language wherever the recorded evidence does not establish that a specific economic event is relevant.
+For missing economic-event data and an undeclared price basis, my preferred wording is:
+
+```
+Data limitations
+  No economic events were supplied.
+  Price adjustments are unknown.
+
+  Check whether your price data captures all relevant
+  economic events before interpreting returns.
+```
+
+Where corporate-action evidence is actually supplied, retain specific disclosures about its treatment, including any applicable risk of double counting.
+Preserve all substantive disclosures, including the distinction between declared, assumed and undeclared price bases. Preserve the visibility and prominence of material valuation and terminal assumptions.
+WS12 should refine the wording against the actual recorded semantics and ensure consistency across the overview, financial summary, focused views and affected documentation.
+2. Right alignment of missing values
+Right-align `withheld`, `unavailable` and `N/A` consistently with the numerical values in the financial overview and summary.
+For example:
+
+```
+Opening Cash           $100.00
+Initial Equity         $120.00
+Final Equity           $120.00
+
+Total Return              0.00%
+Annualized Return      withheld
+Max Drawdown              0.00%
+Sharpe Ratio           withheld
+
+Closed Trades             0
+```
+
+Preserve the semantic distinction between these three labels. Existing explanatory qualifications must remain available. Retain the agreed treatment of integer counts.
+3. Singular cash-refusal count
+Correct the defect WS12 identified.
+
+```
+1 cash refusal (insufficient_cash)
+2 cash refusals (insufficient_cash)
+```
+
+Keep the existing treatment of zero and unavailable counts, the technical reason code and the diagnostic routes.
+4. Horizon — economic-event applicability
+Please record a separate Horizon item for the broader architectural question of economic-event applicability, linked to future multi-asset support.
+The investigation should consider:
+
+* The distinction between evidence that was supplied, evidence that was not supplied and evidence explicitly established as inapplicable.
+* The relationship between asset class, research objective and relevant economic events.
+* Equity distributions, ETF distributions, crypto-specific events, bond coupons and other asset-specific economic effects.
+* Mixed-asset universes and the distinction between explicitly declared and defaulted asset classifications.
+* The implications for reproducibility, disclosure and total-return claims.
+
+Do not infer applicability from ticker symbols, metric calendars or defaulted asset classifications.
+This is Horizon work only, without an implementation commitment.
+Scope and qualification
+I authorize the three bounded presentation refinements above within WS136.
+No changes to economic calculations, accounting, storage, public API, evidence semantics or asset-class modeling. No new classification or validation machinery.
+Preserve all existing qualification requirements, governance, review responsibilities and test-disposition rules. Keep the correction and its confirmation proportionate to the actual changes.
+Once confirmed, WS12 should prepare the revised scratch render for my final visual acceptance. The remaining layout decisions stand.
+WS136 remains unmerged pending that acceptance. All other v0.3.0 scope restrictions remain unchanged.

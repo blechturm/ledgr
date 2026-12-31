@@ -2805,3 +2805,38 @@ beside that line. The scratch render follows when I name the commit.
    must be free of R, Quarto and rendering for tonight's windows. If the
    render cannot finish by then, stop at a clean point and continue
    tomorrow after 09:00.
+
+## Update 87 (2026-12-31, 16:15) · to WS12: wording of the data limitations, then the render again
+
+Source: `maintainer_decisions_2026-12-31.md`, forty-first message. Three
+refinements inside WS136: asset-neutral warnings, right-aligned missing
+values, singular cash refusal. Your three points of 15:47 are taken.
+
+1. **Check this wording against what ledgr records** and answer in
+   `ws136_editorial.md`, one final sentence per row:
+
+   | Recorded state | Draft |
+   | --- | --- |
+   | no corporate-action facts in the snapshot | No economic events were supplied. |
+   | price basis undeclared | Price adjustments are unknown. |
+   | basis undeclared and corporate-action cash was posted | If prices already include the credited cash, returns count it twice. |
+   | either of the first two | Check whether your price data captures all relevant economic events before interpreting returns. |
+
+   - They stand under the heading `Data limitations`, apart from outcomes of
+     the run (cash refusals, unsupported effects, refused settlements, stale
+     or frozen prices). The two assumption lines (`Corporate actions: some
+     knowledge times ...` and `Assumption-backed facts: ...`) move under the
+     same heading. The prominent assumption block above the returns stays.
+   - The first, second and fourth sentence are the maintainer's. The third
+     is mine. Today the double-counting warning appears for every undeclared
+     basis. In the draft it needs posted cash, since nothing can be counted
+     twice without it. Say if you see a case where that is wrong.
+   - A declared or assumed basis keeps its present line.
+   - The focused actions print uses the same sentences.
+2. The implementation starts now with the draft; every sentence stands in one
+   place. Your answer goes in before the independent confirmation. **It is
+   needed by 17:15 today.** Without it the render moves to tomorrow.
+3. List the page passages that need the new terms for the editorial pass
+   (at least `corporate-action-cash.qmd` lines 44 to 48). No page edits now.
+4. The revised render follows on the commit I will name. The floating slot is
+   yours for items 1 and 3. All work stops by 21:00.
