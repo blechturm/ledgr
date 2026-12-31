@@ -1039,3 +1039,72 @@ No changes to economic calculations, accounting, storage, public API, evidence s
 Preserve all existing qualification requirements, governance, review responsibilities and test-disposition rules. Keep the correction and its confirmation proportionate to the actual changes.
 Once confirmed, WS12 should prepare the revised scratch render for my final visual acceptance. The remaining layout decisions stand.
 WS136 remains unmerged pending that acceptance. All other v0.3.0 scope restrictions remain unchanged.
+
+## Forty-second message to the release lead: three refinements of the focused completion view (16:45)
+
+Following my review of the focused completion view and its underlying implementation, I authorize three additional presentation refinements within WS136.
+1. Remove the redundant Last Fully Valued line
+The implementation in `R/availability-economics.R` assigns `achieved_end_utc` and `last_fully_valued_ts_utc` from the same variable. The terminal evidence validator in `R/run-finalize.R` explicitly requires their equality.
+The Valued Through column therefore already communicates this information.
+Remove the separate Last Fully Valued line from the focused completion print. Retain both underlying fields, their validation and their public accessibility unchanged.
+2. Improve execution disclosure
+Rename `Last Executed` to `Last Execution`.
+The fold core initializes the execution timestamp as missing and advances it only when actual fills occur. The completion record already distinguishes available from unavailable evidence.
+Use the following display semantics.
+
+* Available completion evidence and a recorded execution timestamp — display the timestamp.
+* Available completion evidence and a missing execution timestamp — display `none recorded`.
+* Unavailable completion evidence — retain the existing explicit evidence-unavailable disclosure.
+
+No additional database queries, ledger reconstruction or validation machinery are authorized for this distinction.
+3. Explain stop reasons in plain language
+The focused completion view should explain the recorded stop reason alongside its technical reason code.
+Reuse the existing reason-specific wording and translation logic from the overview wherever possible. Avoid introducing a second independent mapping of stop reasons.
+Retain the precise technical code for programmatic investigation and documentation.
+Target presentation
+Completed run:
+
+```
+intraday | DONE
+
+UTC         From                  Through
+Requested   2020-01-01 09:30:07   2020-01-01 12:30:07
+Valued      2020-01-01 09:30:07   2020-01-01 12:30:07
+
+Last Execution     2020-01-01 12:30:07
+
+See ledgr_results(bt, "diagnostics") for details.
+```
+
+Incomplete run:
+
+```
+held-stopped | INCOMPLETE
+
+UTC         From                  Through
+Requested   2020-01-01 16:00:00   2020-01-04 16:00:00
+Valued      2020-01-01 16:00:00   2020-01-02 16:00:00
+
+Last Execution     none recorded
+
+Valuation stopped
+  Time               2020-01-03 16:00:00 UTC
+  Reason             No permissible price available
+  Reason Code        valuation_horizon_exhausted
+  Affected IDs       AAA
+  Affected Exposure  $20.00
+  Exposure Basis     Last accepted close (gross)
+
+Annualized return, volatility and Sharpe ratio withheld.
+
+See ledgr_results(bt, "diagnostics") for details.
+```
+
+Apply the same principles to first-pulse stops, other stop reasons, cash refusals, unavailable evidence and narrow terminal widths. WS12 should ensure the wording accurately reflects each recorded condition.
+Scope and qualification
+Please consolidate these refinements with the previously authorized warning, alignment and singular-count corrections wherever practical.
+Preserve all existing qualification requirements, governance, independent review requirements and test-disposition rules. Retain every substantive evidence assertion, even where a redundant display assertion moves or disappears.
+No changes to economic semantics, accounting, storage, public API, completion evidence or validation requirements.
+Keep implementation and confirmation proportionate to the affected presentation paths. Avoid additional discretionary review rounds unless a concrete material finding warrants one.
+WS12 should include these changes in the next consolidated scratch render for my visual acceptance.
+WS136 remains unmerged pending that acceptance. All other v0.3.0 scope restrictions remain unchanged.

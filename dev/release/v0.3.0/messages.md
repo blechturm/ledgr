@@ -2840,3 +2840,33 @@ values, singular cash refusal. Your three points of 15:47 are taken.
    (at least `corporate-action-cash.qmd` lines 44 to 48). No page edits now.
 4. The revised render follows on the commit I will name. The floating slot is
    yours for items 1 and 3. All work stops by 21:00.
+
+## Update 88 (2026-12-31, 16:45) · to WS12: short stop reasons for the completion view
+
+Source: `maintainer_decisions_2026-12-31.md`, forty-second message. Your
+data limitation sentences of 16:23 are in, with "may" and the credit
+condition. Thank you.
+
+`summary(bt, what = "completion")` changes: no `Last Fully Valued` line,
+`Last Execution` with `none recorded` when no fill occurred, and a plain
+`Reason` above a separate `Reason Code`. The affected IDs have their own
+line, so the reason needs a form without them. Both forms stand in the one
+existing mapping. Please check each draft against its recorded condition and
+answer in `ws136_editorial.md`:
+
+| Code | With IDs (yours, unchanged) | Draft without IDs |
+| --- | --- | --- |
+| `valuation_horizon_exhausted` | No permissible price for ... | No permissible price available |
+| `terminal_mark_unavailable` | The price needed to settle ... was unavailable | The price needed for settlement was unavailable |
+| `terminal_settlement_unsupported` | No supported settlement applied to ... | No supported settlement applied |
+| `corporate_action_cash_refused` | The corporate-action policy blocked a cash settlement for ... | The corporate-action policy blocked a cash settlement |
+| `corporate_action_quantity_refused` | The corporate-action policy blocked an action on ... | The corporate-action policy blocked an action |
+| `risk_mark_unavailable` | Risk checks found no permitted price for a new or larger position in ... | Risk checks found no permitted price for a new or larger position |
+| `affordability_reconciliation_failed` | unchanged | same sentence |
+| other or future code | The run stopped before completion | same sentence |
+| no code recorded | | not recorded |
+
+The first draft is the maintainer's. **Needed by 17:15 today**, together
+with any page passage that names `Last Fully Valued` or `Last Executed`. The
+floating slot is yours. The consolidated render follows on the commit I will
+name; all work stops by 21:00.
