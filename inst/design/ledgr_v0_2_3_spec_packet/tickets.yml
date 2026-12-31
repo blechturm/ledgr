@@ -12530,7 +12530,17 @@ cuts:
       to the close review.
     authority: "Maintainer console presentation decisions, 2026-12-29 (plan/release-v0.3.0 maintainer_decisions_2026-12-29.md)."
     sequencing: "Independent workstreams. WS135 after registration, coordinating with WS132's hunks in R/availability-results.R and repeating its read and print evidence after Cut 64. WS136 from the integrated Cut 64 semantics, reconciled on Cut 65's tree, after WS135's close review. Both accepted before freeze. Renders ride WS12's single re-render."
-    identity: "Printed text of six print methods only. No value, class, column, read, identity, persistence or format change."
+    amendment: >-
+      Maintainer, 2026-12-31 (thirty-fifth and thirty-sixth messages, plan/release-v0.3.0
+      maintainer_decisions_2026-12-31.md): WS136 visual acceptance withheld, then packages A, B and C1 of the
+      [assessment](https://github.com/blechturm/ledgr/blob/b9f6786f8/dev/release/v0.3.0/ws136_assessment_2026-12-31.md)
+      approved as one bounded amendment. A: formatting, terminology, grouping and focused completion. B: initial
+      equity, annualized return and Sharpe ratio in the overview, routine configuration removed. C1: summary(bt) as a
+      financial report with displaced evidence in the existing focused views and a two-line execution block kept.
+      C2, summary(bt, what = "execution"), is deferred to v0.3.1. Exact changes of existing test expectations go to
+      the maintainer before merge; visual acceptance and the combined qualification are outstanding. D2 option b is
+      superseded for the full summary's completion section only; the run-info print stays.
+    identity: "Printed text of the print methods, plus run_id in the ledgr_run_completion value and one capital component (opening cash, initial and final equity) in the ledgr_backtest_summary value. No export, argument, selector, metric, admissibility, stored identity, persistence or format change."
   - id: 64
     name: "One transition for performance and membership evidence"
     cut: "2026-12-29"
@@ -30249,6 +30259,8 @@ tickets:
     acceptance:
       - "Self-identifying headline; warning, long-ID block, complete status line and the completion route immediately after it; grouped financial, execution and data sections on Cut 64 semantics; cash refusals once with both routes for positive counts and a copyable first-refusal call; both corporate-action refusal counts shown when facts were refused, with a witness that fails on today's overview; every existing disclosure kept; Point in time as one entry with indented continuation."
       - "Witnesses and planted faults as in the proposal, including the parsed refusal call against the independently selected diagnostic; role-aware Cut 58 replay; affected-cell review on the measurement matrix including R1."
+      - "Amendment 2026-12-31 (B), superseding the conflicting parts above: initial equity is portfolio equity at the first recorded valuation, the denominator of total return, documented so; opening cash shown when it differs; annualized return and Sharpe equal ledgr_compute_metrics() for the same arguments, with its admissibility and calendar warning; routine sizing, schedule, calendar, current valuation and clean point-in-time lines leave the overview; stale or frozen marks, assumed knowledge times and every other material limitation stay; zero cash refusals silent, unavailable explicit; assumption warning before any return."
+      - "Descriptive before-and-after print cost of overview and full summary on the existing fixture; no gate."
   - id: "LDG-3468"
     title: "Summary opening and focused completion presentation"
     workstream: 136
@@ -30260,6 +30272,8 @@ tickets:
     acceptance:
       - "Summary opening aligned with the overview within the eight-line, 80-column lead, ID-only clipping on the status line and the contracted window and withheld fallbacks for empty and nonempty intraday prefixes (round 3 F2); focused completion with aligned requested and achieved periods, separate last valuation and execution times, stop reasons and exposure evidence; zero, unavailable, unknown and inapplicable kept distinct."
       - "Witnesses and planted faults as in the proposal, including the first-pulse requested-window fixture and achieved-bound substitution at the formatting seam; replay expectations of round 3 F5; offline printing; integrated qualification on the Cut 64 candidate."
+      - "Amendment 2026-12-31 (A, C1), superseding the conflicting parts above: focused completion headed by run and status, Requested and Valued windows, stop block worded by the recorded reason with a neutral fallback, no empty stop fields on a completed run, missing evidence stated plainly; summary(bt) grouped as Performance, Risk, Trading, Exposure, Execution, Warnings and routes; every displaced item keeps a printed route."
+      - "Witnesses: opening positions; one stop per category; no valuation; zero against unavailable; metric equality; 48, 80 and 120 columns; live, reopened and offline."
   - id: "LDG-3448"
     title: "Consistent performance admissibility and strict validation of persisted and supplied evidence"
     workstream: 126
