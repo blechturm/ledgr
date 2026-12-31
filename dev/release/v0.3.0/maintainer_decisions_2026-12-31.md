@@ -886,3 +886,47 @@ This is a Horizon investigation candidate, without an implementation commitment.
 - No change to agent responsibilities, concurrency limits or the existing resource budget.
 
 Please consolidate the findings into the existing WS136 profiling report. If the replay cost is immaterial, that is a useful result in itself and sufficient reason to leave the implementation alone for this release.
+
+# Thirty-ninth message to the release lead: closed-trade count deferred, H148 direction (2026-12-31, about 13:32)
+
+Verbatim.
+
+I accept your recommendation to defer the closed-trade count optimization to v0.3.1.
+
+The profiling exercise has established a meaningful optimization opportunity. Approximately 250 ms of a 390 ms print on the fill-heavy fixture is sufficient evidence to justify prioritizing further investigation.
+
+For v0.3.0
+
+- Retain the existing canonical accounting replay and all integrity checks.
+- Do not introduce the sell-count shortcut or another economic counting algorithm.
+- Complete WS136 as authorized, including the before-and-after measurements.
+- No further feasibility investigation or correction round is required for this question.
+
+For H148 and v0.3.1
+
+Please prioritize fold-derived aggregate trade statistics within H148 as the preferred architectural direction for investigation.
+
+The canonical accounting kernel already establishes closing quantities and realized closing P&L during execution. Investigate retaining the minimal authoritative aggregates needed to serve closed-trade counts, win rates and average trade values across all four identified result surfaces.
+
+This approach aligns with our compute-once principle and should remain applicable as we extend the accounting model to support short selling and other transaction types.
+
+The sell-count shortcut is useful feasibility evidence under today's restrictions, but I do not want to introduce an additional economic rule whose correctness depends on the absence of short positions.
+
+One clarification for the investigation record
+
+Your finding of 260 rather than 213 closed trades with fractional quantities is important. Please distinguish explicitly between:
+
+1. Reconstructing the position before each fill by cumulatively summing recorded position changes.
+2. Reading the existing "position_before" values recorded in explicit and compact execution diagnostics.
+
+My original hypothesis concerned the second approach.
+
+If the experiment tested only cumulative reconstruction, please record the fractional-rounding counterexample against that approach specifically. Leave the direct use of recorded positions as an unverified alternative. If both were tested, record their respective outcomes.
+
+No additional experiment is requested now. This clarification is to prevent a future investigation from treating an untested alternative as disproven.
+
+Please retain the distinction between planner-recorded positions and authoritative applied lot quantities in the Horizon assessment.
+
+H148 remains an investigation candidate for v0.3.1, without an implementation commitment. All existing qualification requirements, governance, resource limits and the v0.3.0 scope freeze remain unchanged.
+
+Proceed with WS136 and the existing release schedule.
