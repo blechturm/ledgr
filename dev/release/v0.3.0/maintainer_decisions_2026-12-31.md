@@ -154,3 +154,51 @@ Please incorporate the commit into the existing planning record and continue the
 
 **Release lead's note.** Done: `integration/v0.3.0` fast-forwarded to
 `e83798207`, the maintainer's own commit, unchanged.
+
+# Thirty-second message to the release lead: private drivers, observer driver, budget decision 3, Cut 65 (2026-12-31, about 12:12)
+
+Decisions 1–4 approved, with the following dispositions.
+
+1. Private drivers — option B approved.
+
+Retain the two driver sets side by side for v0.3.0. Authorize one bounded Sol implementation round incorporating the five previously authorized corrections into the private set, followed by one independent confirmation. Preserve the universe-definition check and all existing private-data safeguards.
+
+Leave broader consolidation to the v0.3.x benchmark infrastructure initiative.
+
+2. Observer driver — approved.
+
+I accept the simplified driver at "54c909196" as it stands, including its documented residual detection limitation and the operator's manual post-run check.
+
+Authorize WS3/WS9 to conduct one trial of the qualification program and the proposed 15-minute exclusive observer control attempt, subject to the existing host, restoration and evidence conditions. Any failure returns to me before another attempt.
+
+I will confirm the host availability separately.
+
+3. Campaign budget — decision 3 approved.
+
+Accept the proposed deferral of dedicated isolated worker-phase measurements and the associated optimization investigations to Horizon.
+
+Remove the six-minute startup allocation from night 2, provided the retained grid measurements cover the required end-to-end worker evidence. If the existing end-to-end startup observation remains necessary, retain that observation and adjust the booking accordingly.
+
+Preserve worker scaling, economic and RNG equivalence, concurrent memory evidence, overlap, staged-copy measurement and its existing referral rule, supported worker guidance and all applicable materiality investigations and confirmation requirements.
+
+An unmeasured dispatch cost remains unresolved. No conclusion of immateriality or change to dispatcher defaults follows.
+
+Retain the existing provisional campaign allowances and the approximately 60 minutes of apparent headroom until the representative rehearsal establishes the actual costs. Neither campaign night is authorized by this decision.
+
+4. Cut 65 — accepted.
+
+I accept Cut 65 at "661c93258", covering WS127, LDG-3450 and LDG-3451, on the independent review and combined q12 qualification record.
+
+Retain the original performance record and my previous cost disposition. Proceed with integration and formal closure in the register. Complete the previously owed integrated revalidations as scheduled.
+
+WS136 remains subject to its separate visual acceptance.
+
+All existing governance, substantive qualification requirements, scope restrictions and resource budgets remain unchanged except for the expressly approved measurement deferrals above.
+
+**Release lead's note on decision 1.** The five rounds missing from the
+private set at `6e6f9ed68`, checked by ancestry: grids third round
+(`c2a996ea5`), dispatcher third round (`5ab286e6b`), reads family third,
+fourth and fifth rounds (`6873bf9f4`, `8edc50d14`, `0a28bd0df`). Each of
+their findings is ported or stated as not applicable with its reason; no
+measurement clock moves; all private rows, the grids included, wait for
+the confirmation.

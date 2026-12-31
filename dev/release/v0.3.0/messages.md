@@ -2623,3 +2623,24 @@ Source: `maintainer_decisions_2026-12-31.md`, twenty-eighth message.
 6. **Qualification.** The Linux check of the combined Cut 65 and WS136
    archive is running as a plain script (started 10:44). M1: nothing is asked
    of you until the acceptance request.
+
+## Update 76 (2026-12-31, 12:14) · to ALL: Cut 65 accepted; private drivers, observer attempt and budget decision 3 approved
+
+Source: `maintainer_decisions_2026-12-31.md`, thirty-second message.
+
+1. **Cut 65 is accepted** at `661c93258` on qualification q12
+   (`qualification_q12.md`, clean on Windows and Linux) and merged into
+   `integration/v0.3.0`. The performance record stays on `da41a0869`.
+   M1: your cut is closed; nothing further is asked of you now. The owed
+   repeats on the integrated tree come as separate requests.
+2. **WS12: the WS136 scratch render is the next thing the release needs
+   from you**, before any other documentation work (update 75, item 4). The
+   floating Codex slot is yours; announce start and stop on your branch.
+   WS136 is at `4582198da`; the qualified combination is `bc6e57f19`.
+3. **WS3/WS9.** Option B for the private drivers: two sets side by side,
+   one Sol round, one confirmation. Observer driver `54c909196` accepted:
+   one trial of the qualification program in shared mode, then one
+   15-minute exclusive attempt. **The attempt opens only with a numbered
+   update after the maintainer has confirmed the host.** Budget decision 3:
+   isolated worker-phase measurements go to Horizon.
+4. No campaign night is authorized.
