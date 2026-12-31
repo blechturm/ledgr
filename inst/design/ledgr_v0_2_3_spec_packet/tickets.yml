@@ -12556,7 +12556,8 @@ cuts:
   - id: 65
     name: "Qualified retained exports"
     cut: "2026-12-30"
-    status: "open"
+    status: "closed"
+    closed: "2026-12-31 by the maintainer (\"I accept Cut 65 at 661c93258, covering WS127, LDG-3450 and LDG-3451\"), on the independent close review and [combined qualification q12](https://github.com/blechturm/ledgr/blob/b2c7d5d6e/dev/release/v0.3.0/qualification_q12.md): Cut 65 with WS136 at bc6e57f19, Windows and Linux checks OK on one archive, debug comparison identical, README example passed. Merged at 304332bcf before WS136; that tree differs from the qualified one only by WS136 files and planning text, and the three test files Cut 65 changed pass on it installed, debug on. Performance: the paired record stays attached to da41a0869 and does not describe the corrected commit as directly measured; the maintainer accepted reopening at 1.114 and trades at 1.382 of the base on 2026-12-30 ([record](https://github.com/blechturm/ledgr/blob/2c4e73328/dev/release/v0.3.0/maintainer_decisions_2026-12-30.md), eighteenth message). Owed after close: the repeat on the integrated pin named in the proposal, with the integrated revalidations."
     workstreams: [127]
     accepted: >-
       Maintainer approved the [proposal](https://github.com/blechturm/ledgr/blob/cb9d68e56/dev/audit/m1/cut65.md) on 2026-12-29, subject to the
@@ -14832,7 +14833,9 @@ workstreams:
   - id: 127
     name: "Qualified retained exports"
     cut: 65
-    status: "pending"
+    status: "complete"
+    accepted: "2026-12-31: the maintainer accepted Cut 65 at 661c93258; see the cut's closed line."
+    close_review: "PASS_AFTER_PATCHES at 661c93258, second round, no further edit (independent Type 1 close by M1's reviewer; [recheck](https://github.com/blechturm/ledgr/blob/1e5854715/dev/audit/m1/close-review-65.md))."
     requires_review_acceptance: true
     review: {mode: "Type 1", point: "Independent implementation review after LDG-3451; one independent Type 1 close across LDG-3450 and LDG-3451 on the tree reconciled with integrated Cut 64", reason: "Ownership checked on both keys and source before narrowing at subset, export, save and open; completed-only default pools with classed disclosure; unavailable retention, missing promised evidence, legitimate empty results and corrupt evidence kept apart. Review emphasis (maintainer): grouped validation and reuse of the admitted population within one operation; no added persistent queries, per-candidate scans, redundant admission passes or unnecessary reconstruction."}
   - id: 137
@@ -30296,7 +30299,7 @@ tickets:
   - id: "LDG-3450"
     title: "Qualify retained histories and refuse ambiguous wide requests"
     workstream: 127
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3449"]
@@ -30308,7 +30311,7 @@ tickets:
   - id: "LDG-3451"
     title: "Separate the completed trade pool from deliberate trade access"
     workstream: 127
-    status: "pending"
+    status: "complete"
     priority: "P0"
     effort: "M"
     dependencies: ["LDG-3450"]
