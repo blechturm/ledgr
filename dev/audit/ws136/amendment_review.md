@@ -217,3 +217,32 @@ expectation table and records. No package code changes.
   The stored values are exact.
 - The two test findings, the four table rows and the other two notes are
   accepted for the round.
+
+## Confirmation of round 3
+
+Subject: `cf1222058`. Same reviewer. Verbatim.
+
+CHANGES_REQUIRED
+
+**1. Scope** — Confirmed. No changes under `R/`, `man/`, `NAMESPACE`, `inst/` or the display fixture. Only three tests and four audit records changed.
+
+**2. Original planted outputs** — All caught. The three clean witnesses passed 103 expectations.
+- Invented assumption-backed notice in financial summary — two failures.
+- Both declarations below opening cash at width 120 — two failures.
+- Duplicate bar-native notice — one failure independently in each financial display.
+
+**3. Expectation table** — All 39 rows accounted for. The 4,252-line inline diff matches Git apart from trailing whitespace.
+- Rows 29, 41 and 44 accurately describe the corrections.
+- Row 14 omits the newly lost ordering protection described below. No other materially misleading row found.
+
+**4. New blocking defect**
+- `tests/testthat/test-completion-and-valuation-disclosure.R:450` — Moving both declarations above the warning, leaving “see below” pointing to empty assumption details, passes all 44 expectations. Round 2 caught it.
+- Smallest fix — Search `shown[seq.int(details + 1L, opening_cash - 1L)]`. Verified in scratch that all 44 clean expectations pass and both misplaced versions fail.
+
+**Notes** — The recorded mutation count is corrected to 17.
+**Not checked** — Anything outside the requested round. Checkout unchanged.
+
+### Disposition
+
+Open. The one-line test correction goes to the maintainer with the expectation
+table.
