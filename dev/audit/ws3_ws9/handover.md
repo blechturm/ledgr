@@ -5,7 +5,40 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 13:07, 2026-12-31 (newest of all)
+## State at 22:17, 2026-12-31 (newest of all)
+
+Both of tonight's windows are USED. Do not rerun either.
+
+- Observer control attempt (update 92): PASSED on its one attempt,
+  21:30:23 to 21:30:30. `CONTROLS_COMPLETED`, driver exit 0, qualification
+  exit 0, `SYNTHETIC PASS 24`, no survivor, plan and affinity restored.
+  Record `E:/ledgr-tmp/h1-controls-2/run-1` (keep unchanged). This opens
+  the H1 complete memory command (still owed).
+- Rehearsal (update 93, never evidence): one launch, 22:00:15 to 22:16:42,
+  runner exit 0, report
+  `E:/ledgr-tmp/night-prep/rehearsal-2026-12-31/run-1`. Real minutes
+  against estimate: verified_open_v2 1.9 / 8 pass; schur_fold stopped at
+  4.5 / 12 (slot 15 of 32, exit 9, "STOPPED: process memory unreadable");
+  reads 7.8 / 30 pass (108 commands); walk_forward 1.2 / 20 pass;
+  reconstruction_peak 0.8 / 20 pass. Total 16.5 against 90. Overhead 16
+  seconds in all. No row unreached. Host restored (checked by hand).
+- Two runner findings, nothing changed tonight, both need a decision:
+  1. Guard race (`night.R` line 253): a child that exits between the
+     process listing and its memory reading stops the row. Reading not yet
+     proven; the stop fell on a slot boundary. Every harness row with many
+     short processes runs this risk on a binding night.
+  2. `night.R` ignores an unknown argument. My launcher
+     (scratchpad `rehearsal-launch.ps1`) joined `--dry-run,--now=...` into
+     one argument, so two intended dry runs (21:31:52, 21:54:24) ran live.
+     The closed-hours rule refused both before the window (reports
+     `dry-launcher-1`, `dry-launcher-2`). Also: the runner exits 0 when a
+     row is guard-stopped; the verdict is only in `steps.csv`.
+- Owed in the morning: rehearsal findings and the budget effect for the
+  coordinator (the estimates of the three script rows are three to
+  twenty times the real time; the Schur row projects to about 8.5 minutes,
+  a projection from 15 slots).
+
+## State at 13:07, 2026-12-31 (superseded where the section above differs)
 
 TONIGHT, both approved by the maintainer (thirty-sixth message, plan
 `2933bd9c4`); each starts only after the coordinator's numbered update is
