@@ -43,10 +43,52 @@ The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
 records H110–H125. The [December 27 supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-27) covers H144–H145.
-H126–H143, H146 and H147 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
+H126–H143 and H146–H148 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
 The dated ML4T links illustrate that engine’s approach.
 
 ## Open
+
+<a id="h148"></a>
+### 2026-12-31 [ux] Result presentation and read efficiency
+
+Where does the time of a routine `print(bt)` go, and which of it repeats
+work already done? A first breakdown on the version before the Cut 72
+amendment (shared machine, approximate, repeated calls):
+
+| Part of `print(bt)` | Quickstart run | 5,000 pulses, 9,997 fills |
+| --- | ---: | ---: |
+| Total | about 130 ms | about 390 ms |
+| Accounting replay for the closed-trade count | 2 ms | 252 ms |
+| Opening the store and checking the run | 48 ms | 44 ms |
+| Reading the run's metric settings | 25 ms | 23 ms |
+| Headline equity query and ledger-event read | 7 ms | 26 ms |
+| Diagnostics, completion, actions, sizing | 35 ms | 33 ms |
+| Formatting | 6 ms | 6 ms |
+
+The first call in a fresh R process took about 280 and 660 ms. Printing an
+already computed summary took 1 to 3 ms.
+
+- **Closed-trade count.** The replay rebuilds all accounting for one
+  number. Could an authoritative result from execution be reused, with
+  exact semantics for partial closures, reversals, opening positions and
+  corporate actions?
+- **Shared equity retrieval.** Can headline metrics, valuation evidence,
+  sizing evidence and financial metrics share one read? One read of 5,000
+  rows took about 2 ms, so the gain may be small.
+- **Diagnostic retrieval.** What does it cost to establish diagnostic
+  coverage and the refusal counts for a routine overview, and when can
+  valid evidence be reused without weakening an integrity guarantee?
+- **Lightweight presentation.** Could the overview follow the materialized
+  summary, which computes once and prints offline? Settle invalidation,
+  reopened stores, consistency and memory cost before any proposal.
+- **Latency users feel.** Should the consolidated benchmark infrastructure
+  include common interactive result operations?
+
+Weigh these by measured cost, researcher impact and maintenance burden,
+next to the [v0.3.1 review](ledgr_roadmap.md#safeguard-proportionality) of redundant
+defensive programming and repeated work. Recorded at the maintainer's
+request of 2026-12-31 as investigation candidates. No implementation
+commitment and no v0.3.0 scope.
 
 <a id="h147"></a>
 ### 2026-12-30 [optimization] Membership proof inside the hold-generating statement
