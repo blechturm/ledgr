@@ -2,9 +2,14 @@
 
 ## Updates 75 and 76 · WS136 scratch render
 
-**Floating Codex slot in use from 2026-12-31 12:14 +01:00.** WS12 is checking the
-installed presentation at 4582198da in the q12 combination bc6e57f19.
-Single articles only. The remaining vignette refresh stays paused.
+**Floating Codex slot released on this push (2026-12-31 12:20 +01:00).**
+Start notice `4c603f6d9` at 12:14 CET. The
+[rendered output and checks](evidence.md#ws136-visual-review) are
+ready for maintainer visual acceptance on q12 `bc6e57f19` with
+WS136 `4582198da`. Open
+`<home>/ledgr-wt/ws12-ws136-bc6e57f19/index.html` or the adjacent ZIP.
+No product change requested. The remaining vignette refresh is queued
+separately. The update 53 notes below describe the earlier baseline.
 
 ## Update 53 · integrated preparation
 

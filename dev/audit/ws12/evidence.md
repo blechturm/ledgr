@@ -1,5 +1,166 @@
 # WS12 · Installed example evidence
 
+## WS136 visual review
+
+**Ready for maintainer review.** Open
+`<home>/ledgr-wt/ws12-ws136-bc6e57f19/index.html` or extract the
+adjacent ZIP. The index quotes the three rendered blocks below and
+links to the two unmodified pkgdown pages. The stopped-run and
+corporate-action examples in the index come from the lead's
+[existing captures](https://github.com/blechturm/ledgr/tree/4582198da/dev/audit/ws136/output).
+They are separate from this scratch run.
+
+- Installed the checksum-verified q12 archive in a fresh private library.
+  [bc6e57f19](https://github.com/blechturm/ledgr/commit/bc6e57f198f735b9d87be63d3b4fb69dfdcd53f0)
+  contains WS136 `4582198da` and Cut 65 `661c93258`.
+  Archive SHA-256 `7fe9df4d075be507878fc4ca674938b5cd0b1a1d09125c4ccddaccdd87e35ec6`.
+  Windows x64, R 4.6.1, pkgdown 2.2.1, Quarto 1.6.42, Pandoc 3.4.
+- Rendered the unchanged drafts from `ba31a685e` outside the checkout,
+  one article per process. Both Quarto loads confirmed the private
+  namespace. All 7 + 16 visible chunks matched their rendered expressions.
+  No gallery hooks or output replacements. Both articles and installed
+  help retained the explanation discovery route.
+- The two overviews matched. Compared all three blocks to separate
+  80-column console output, printing the saved summary and focused
+  completion after closing both handles. Verified the first refusal
+  call returns `insufficient_cash` for DEMO_08. The tutorial's DEMO_01
+  example is a later refusal. The full report retains its embedded
+  completion section. Only the focused display pairs the dates.
+- Checked desktop and narrow Edge views. The status and refusal count
+  are immediately visible. Long lines need horizontal scrolling on
+  narrow screens. The overview opens with the run ID and status.
+  The stopped-run controls retain “achieved prefix”. Review these
+  choices against the earlier editorial proposal.
+- Checked the local section links, source links, assets, index blocks
+  and all 51 ZIP entries. Experiment Store is outside this two-page
+  preview. No site build, shipping refresh or new qualification.
+  ZIP SHA-256 `2af982697b2a9b0c8568096b52fc93ba0783448534f52002a6bb1d3e79795f53`.
+
+<details>
+<summary>Quickstart · backtest overview</summary>
+
+```text
+first_run | DONE 2018-01-01 to 2022-10-28 UTC
+16 cash refusals (insufficient_cash)
+
+Opening Cash: $10,000.00
+Final Equity: $18,764.75
+Total Return: 87.65%
+Max Drawdown: -7.08%
+Closed Trades: 728
+First cash refusal: ledgr_run_explain(bt, "DEMO_08", "2020-04-22")
+See ledgr_results(bt, "diagnostics").
+
+Economic events: NOT SUPPLIED - returns may omit distributions
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+
+Execution Clock: bar_native
+Sizing coverage (pooled): N/A
+Final actual invested exposure: 98.60%
+Sizing intent coverage: unavailable (raw quantity targets)
+Metric Calendar: US equity daily (default) (252 days/year * 1 bars/day = 252
+  bars/year)
+
+Use summary(bt) for metrics and evidence
+```
+
+</details>
+
+<details>
+<summary>Reading a Run · focused completion</summary>
+
+```text
+DONE | Performance: complete
+16 cash refusals (insufficient_cash)
+
+UTC       From       Through
+Requested 2018-01-01 2022-10-28
+Achieved  2018-01-01 2022-10-28
+Last Fully Valued: 2022-10-28
+Last Executed:     2022-10-27
+
+Stop Reason:       none
+Affected IDs:      none recorded
+Affected Exposure: not applicable
+Exposure Basis:    not applicable
+First cash refusal: ledgr_run_explain(bt, "DEMO_08", "2020-04-22")
+See ledgr_results(bt, "diagnostics").
+```
+
+</details>
+
+<details>
+<summary>Reading a Run · full summary</summary>
+
+```text
+first_run | DONE
+Window: 2018-01-01 to 2022-10-28 UTC, as requested
+Total Return: 87.65% (requested window)
+16 cash refusals (insufficient_cash)
+Economic events: NOT SUPPLIED - returns may omit distributions
+
+First cash refusal: ledgr_run_explain(bt, "DEMO_08", "2020-04-22")
+See ledgr_results(bt, "diagnostics").
+
+Performance Metrics:
+  Total Return:        87.65%
+  Annualized Return:   13.43%
+  Max Drawdown:        -7.08%
+
+Risk Metrics:
+  Risk-Free Rate:      0.00% annual
+  Annualization:       252 periods/year (US equity daily (default))
+  Volatility (annual): 6.67%
+  Sharpe Ratio:        1.923
+
+Trade Statistics:
+  Closed Trades:       728
+  Win Rate:            31.73%
+  Avg Trade:           $9.13
+
+Exposure:
+  Time in Market:      98.41%
+
+Sizing Evidence:
+  Decision clock:                    accepted decision mark
+  Currency:                          USD
+  Aggregation:                       exposure-weighted across priced sizing rows
+  Evidenced decisions (may overlap): 0
+  Decisions with unavailable intent: 1260
+  Decisions with no sizing instruction: 0
+  Rounded-to-zero instructions:      0
+  Coverage (pooled):                 N/A
+  Coverage (minimum decision):       N/A
+  Coverage (last decision):          N/A
+  Final actual invested exposure:    98.60% (final valued pulse)
+  Decision-exposure diagnostics (cross-decision sums; not portfolio exposure or P&L):
+    Requested value:                 NA
+    Post-guard pre-floor value:       NA
+    Rounded value:                   NA
+    Rounding difference:             NA
+
+Execution Evidence:
+  Execution Clock:      bar_native
+  Fill Timing:         dense_bar_timestamp
+  Quantity steps: whole units (default).
+  Steps govern the sizing verbs; raw and risk targets stay literal.
+
+Completion Evidence:
+  Status:           DONE
+  Requested Window: 2018-01-01T00:00:00Z to 2022-10-28T00:00:00Z
+  Achieved Window:  2018-01-01T00:00:00Z to 2022-10-28T00:00:00Z
+  Last Fully Valued: 2022-10-28T00:00:00Z
+  Last Executed:    2022-10-27T00:00:00Z
+  Performance:       complete
+  Affected IDs:      none recorded
+
+Corporate-Action Evidence:
+Price basis: UNDECLARED - distribution double counting cannot be ruled out
+  Full policy record: summary(bt, what = "actions")
+```
+
+</details>
+
 ## Integrated preparation
 
 **Update 53.** Installed [integration c9ee62fb](https://github.com/blechturm/ledgr/commit/c9ee62fbe31f4be3b9e9f16ded5c301e78d7ecb0)
