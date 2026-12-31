@@ -872,6 +872,15 @@ Keep ordinary promotion separate. These are investigations alongside
 operation is committed. See the [inspection](horizon.md#h141) and
 [reproduction](horizon.md#h125) questions.
 
+<a id="execution-summary"></a>
+**Execution conventions view (maintainer, 2026-12-31).** Add
+`summary(bt, what = "execution")`, a focused view of the execution clock,
+fill timing, quantity steps, decision schedule and metric calendar. The
+values already sit in `summary(bt)`; the selector is new public interface.
+Until then the financial summary keeps a two-line execution block. Deferred
+from the [Cut 72 amendment](https://github.com/blechturm/ledgr/blob/b9f6786f8/dev/release/v0.3.0/ws136_assessment_2026-12-31.md)
+as package C2.
+
 <a id="complexity-checks"></a>
 ##### Automated complexity and dependency checks in v0.3.1
 
