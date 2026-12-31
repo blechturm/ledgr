@@ -153,6 +153,7 @@ test_that("absent unheld and represented facts have distinct economic event head
     expect_false(any(grepl("dividends?|distributions?", lines, ignore.case = TRUE)))
     expect_true("No economic events were supplied." %in% trimws(lines))
     expect_true("Price adjustments are unknown." %in% trimws(lines))
+    expect_length(grep("Check whether your price data", lines, fixed = TRUE), 1L)
   }
   fact <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("dividend", "A", 0.5))
   snapshot <- availability_snapshot(list(A = rep(10, 4)), families = list(fact),
@@ -166,12 +167,16 @@ test_that("absent unheld and represented facts have distinct economic event head
     report <- summary(bt, what = "actions")
     expect_identical(report$corporate_action_fidelity, if (qty == 0) "none" else "modeled")
     expect_identical(report$gross_cash_posted, qty * 0.5)
-    expect_true(any(grepl(if (qty == 0) "Economic events supplied." else "Economic events modeled.",
+    focused <- capture.output(print(report))
+    if (qty == 0) expect_true(
+      "Economic events: NONE - supplied corporate actions did not affect held instruments" %in% focused)
+    expect_length(grep("Check whether your price data", focused, fixed = TRUE), 0L)
+    expect_true(any(grepl(if (qty == 0) "Corporate actions supplied. None affected a held instrument." else "Economic events modeled.",
       capture.output(print(bt)), fixed = TRUE)))
     financial <- capture.output(print(summary(bt)))
     annualization <- grep("^Annualization:", financial)
     expect_identical(financial[(annualization + 1L):(annualization + 2L)], c(
-      if (qty == 0) "Economic events supplied. No held instruments were affected." else
+      if (qty == 0) "Corporate actions supplied. None affected a held instrument." else
         "Economic events modeled. Configured settlement conventions were exercised.",
       "Price basis split_adjusted (declared)."))
     expect_false(any(c("Warnings", "Data limitations") %in% financial))
@@ -510,6 +515,7 @@ test_that("undeclared adjustments warn about double counting only for credited c
     for (object in list(bt, financial, financial$actions)) {
       lines <- trimws(capture.output(print(object)))
       expect_true("Price adjustments are unknown." %in% lines)
+      expect_length(grep("Check whether your price data", lines, fixed = TRUE), 1L)
       expect_false("No economic events were supplied." %in% lines)
       expect_identical("If prices already include the credited cash, returns may count it twice." %in% lines,
         quantity != 0)

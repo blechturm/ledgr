@@ -85,7 +85,7 @@ test_that("results disclose assumed session knowledge and mark defaults by value
       through <- at - 2L + match("", shown[at:length(shown)])
       expect_identical(paste(trimws(shown[at:through]), collapse = " "),
         "Assumption-backed facts: sessions (knowledge assumed effective)")
-      expect_true("Data limitations" %in% shown)
+      expect_lt(match("Data limitations", shown), at)
     }
   }
 })

@@ -249,3 +249,43 @@ reviewer's one-line test correction together on 2026-12-31. The line is applied
 as written. The release lead reran the topic file (645 checks pass) and planted
 both wrong orders on copies: details below opening cash and details above the
 warning each fail six checks.
+
+## Confirmation of the six presentation refinements
+
+Subject: `33881dbbf`, authority: forty-first and forty-second messages. Same reviewer. Verbatim.
+
+CHANGES_REQUIRED
+
+**1. Data limitations — one blocking wording issue.**
+- `R/corporate-action-results.R:606,620`, `R/backtest-results.R:1078,1089` — A supplied bankruptcy fact stopped settlement of a held position, yet both displays said no economic events were supplied. With an unrelated unheld dividend they said no held instruments were affected. Reproduced both contradictions against the previous version too. Qualify these statements as referring to corporate-action facts.
+- An unheld lifetime fact alone does not establish an omitted portfolio effect. The narrower wording also resolves that ambiguity.
+- The other tested states retained their substantive disclosures. Declared, assumed-default and undeclared bases remained distinct. Knowledge assumptions appeared once in each applicable financial display.
+- No hidden double-counting risk found from requiring positive credited cash. Zero postings, refusals and unheld facts add no cash. Mixed unsupported facts with a positive credit still trigger the warning.
+
+**2. Labels — PASS.** All 258 missing-label occurrences across 20 cases and three widths ended at the percentage column. Qualifications remained visible. Numerical rows without missing values matched the base.
+
+**3. Refusals — PASS.** Singular, plural, silent zero and explicit unavailable counts worked. Codes and diagnostic routes remain.
+
+**4. Completion — PASS.** Last Execution matched the fill timestamp, showed `none recorded` without fills and disappeared without completion evidence. Both wording forms share one mapping. Seven known codes, unknown and missing codes passed, including width 48 and offline printing. Both valuation fields remain accessible and validated.
+
+**5. Tests — four original plants caught.**
+- Suppressed credited-cash warning, shifted N/A, plural for one refusal and substituted risk reason code all failed their witnesses. Clean controls passed 612 expectations.
+- **BLOCK — `expectation_changes.md:16`** claims the assumed-family notice is checked inside Data limitations. Moving it above the heading passed all 33 expectations. Assert heading-before-notice ordering in `test-plan-and-result-disclosure.R:83–88`.
+- `expectation_changes.md:7–8` attributes focused completion blocks to the first-screen test. They belong to the quoted-refusal test. Move that description and record its added endpoint assertions.
+- All 14 affected test cases have table rows. No substantive economic or persistence assertion disappeared.
+
+**6. Scope — PASS.** No calculation, accounting, storage, API, evidence, validation or additional-read change found. Updated help, contract and NEWS agree with the implementation.
+
+**Notes** — Focused actions omits WS12 update 87’s final interpretation reminder. Both financial displays include it. The existing DONE reopen path skips terminal equality validation, whereas direct validation and incomplete reopen reject either damaged timestamp.
+
+**Not checked** — Full suite, platform qualification and final visual acceptance. Checkout unchanged.
+
+### Disposition by the release lead
+
+Accepted, with a narrower fix for the wording. The maintainer chose `No economic
+events were supplied.` because it is asset-neutral, so it stays wherever it is
+true. Only a run that stopped at a recorded terminal event says `No other
+economic events were supplied.` The `none` state had corporate actions, so it
+names them. The two test points and the focused-actions reminder are accepted.
+The skipped equality check on reopening a completed run existed before and is
+outside this work.

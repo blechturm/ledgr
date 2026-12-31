@@ -178,6 +178,10 @@ if (args[[2L]] == "base") {
   membership <- "results name a membership universe"
   settlement <- "clean and settlement-only results"
   refused <- "held refused facts count as unsupported"
+  red("assumed-family notice before Data limitations", plan, assumed, "ledgr_result_data_limitations",
+      c('c("", "Data limitations", ledgr_wrap_text(', 'indent = "  ", width = width))'),
+      c('c("", ledgr_wrap_text(', 'indent = "  ", width = width), "", "Data limitations")'),
+      "Data limitations")
   red("nine-session price carry", plan, assumed, "ledgr_print_valuation_summary",
       "      rows$value,", '      sub("^5 sessions$", "9 sessions", rows$value),', "9 sessions")
   red("FROZEN instead of CURRENT", plan, membership, "ledgr_valuation_headline",

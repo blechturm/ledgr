@@ -253,6 +253,16 @@ FAIL read attempted by print.ledgr_run_completion (2 failures/errors)
   Differences:
     `actual`: 7
   `expected`: 1
+FAIL assumed-family notice before Data limitations (6 failures/errors)
+  Expected `match("Data limitations", shown)` < `at`.
+  Actual comparison: 24 >= 17
+  Difference: 7 >= 0
+  Expected `match("Data limitations", shown)` < `at`.
+  Actual comparison: 22 >= 17
+  Difference: 5 >= 0
+  Expected `match("Data limitations", shown)` < `at`.
+  Actual comparison: 21 >= 17
+  Difference: 4 >= 0
 FAIL nine-session price carry (8 failures/errors)
   Expected `capture.output(print(v))` to be identical to `ws136_display("valuation-assumed")`.
   Differences:

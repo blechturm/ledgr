@@ -2079,4 +2079,8 @@ History Policy:
   Price carry:                 5 sessions (default)
   Output carry:                off (default)
   Segment limit:               4 per fact, at least 16 (default)
+@@ terminal-unheld-economic-disclosure
+Corporate actions supplied. None affected a held instrument.
+@@ terminal-no-actions-economic-disclosure
+No other economic events were supplied.
 @@ end

@@ -1255,6 +1255,8 @@ Corporate-Action Evidence:
 Economic events: MODELED - configured settlement conventions were exercised
 Price adjustments are unknown.
 If prices already include the credited cash, returns may count it twice.
+Check whether your price data captures all relevant economic events before
+interpreting returns.
 Corporate actions: some knowledge times were assumed from event dates.
   Setting cash_amount:               gross
   Identity cash_amount:              ledgr.corporate_action.cash_amount.gross.v001
@@ -1289,6 +1291,263 @@ Corporate actions: some knowledge times were assumed from event dates.
   Late arrivals:               0
   Affected marked exposure:    20
   Gross cash posted:           2
+  Modeled terminal proceeds:   0
+  Positions disposed:          0
+  Realized model P&L:          0
+  Unsupported facts:           0
+
+## Held terminal stop without action facts
+
+print(bt)
+terminal-no-actions | INCOMPLETE
+
+Requested    2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+Valued       2020-01-01 16:00:00 to 2020-01-01 16:00:00 UTC
+
+Valuation stopped on 2020-01-02 16:00:00.
+The price needed to settle AAA was unavailable (terminal_mark_unavailable).
+
+Performance through last valuation
+
+Opening Cash           $100.00
+Initial Equity         $120.00
+Final Equity           $120.00
+
+Total Return              0.00%
+Annualized Return      withheld
+Max Drawdown              0.00%
+Sharpe Ratio           withheld
+
+Closed Trades             0
+
+Annualized metrics withheld because the run is incomplete.
+Price basis split_adjusted (declared).
+
+Data limitations
+  No other economic events were supplied.
+
+  Check whether your price data captures all relevant economic events before
+  interpreting returns.
+
+Use summary(bt, what = "completion") for details.
+
+print(summary(bt))
+terminal-no-actions | INCOMPLETE
+
+Requested    2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+Valued       2020-01-01 16:00:00 to 2020-01-01 16:00:00 UTC
+
+Valuation stopped on 2020-01-02 16:00:00.
+The price needed to settle AAA was unavailable (terminal_mark_unavailable).
+
+Performance through last valuation
+  Opening Cash                 $100.00
+  Initial Equity               $120.00
+  Final Equity                 $120.00
+
+  Total Return                    0.00%
+  Annualized Return            withheld
+  Max Drawdown                    0.00%
+
+Risk
+  Annualized Volatility        withheld
+  Sharpe Ratio                 withheld
+  Risk-Free Rate                  0.00%
+
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
+
+Exposure
+  Time in Market                100.00%
+  Final Invested Exposure        16.67%
+
+Execution
+  Execution Clock: declared_sessions
+  Quantity steps: whole units (default).
+
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
+
+Warnings
+  Annualized metrics withheld because the run is incomplete.
+
+Data limitations
+  No other economic events were supplied.
+
+  Check whether your price data captures all relevant economic events before
+  interpreting returns.
+
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation") - prices and history policy
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
+
+print(summary(bt, what = "completion"))
+terminal-no-actions | INCOMPLETE
+
+UTC         From                  Through
+Requested   2020-01-01 16:00:00   2020-01-04 16:00:00
+Valued      2020-01-01 16:00:00   2020-01-01 16:00:00
+
+Last Execution     none recorded
+
+Valuation stopped
+  Time               2020-01-02 16:00:00 UTC
+  Reason             The price needed for settlement was unavailable
+  Reason Code        terminal_mark_unavailable
+  Affected IDs       AAA
+  Affected Exposure  $20.00
+  Exposure Basis     Last accepted close (gross)
+
+Annualized return, volatility and Sharpe ratio withheld.
+
+See ledgr_results(bt, "diagnostics") for details.
+
+## Held terminal stop with an unheld dividend
+
+print(bt)
+terminal-unheld-dividend | INCOMPLETE
+
+Requested    2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+Valued       2020-01-01 16:00:00 to 2020-01-01 16:00:00 UTC
+
+Valuation stopped on 2020-01-02 16:00:00.
+The price needed to settle AAA was unavailable (terminal_mark_unavailable).
+
+Performance through last valuation
+
+Opening Cash           $100.00
+Initial Equity         $120.00
+Final Equity           $120.00
+
+Total Return              0.00%
+Annualized Return      withheld
+Max Drawdown              0.00%
+Sharpe Ratio           withheld
+
+Closed Trades             0
+
+Annualized metrics withheld because the run is incomplete.
+Corporate actions supplied. None affected a held instrument.
+Price basis split_adjusted (declared).
+
+Use summary(bt, what = "completion") for details.
+
+print(summary(bt))
+terminal-unheld-dividend | INCOMPLETE
+
+Requested    2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC
+Valued       2020-01-01 16:00:00 to 2020-01-01 16:00:00 UTC
+
+Valuation stopped on 2020-01-02 16:00:00.
+The price needed to settle AAA was unavailable (terminal_mark_unavailable).
+
+Performance through last valuation
+  Opening Cash                 $100.00
+  Initial Equity               $120.00
+  Final Equity                 $120.00
+
+  Total Return                    0.00%
+  Annualized Return            withheld
+  Max Drawdown                    0.00%
+
+Risk
+  Annualized Volatility        withheld
+  Sharpe Ratio                 withheld
+  Risk-Free Rate                  0.00%
+
+Trading
+  Closed Trades                   0
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
+
+Exposure
+  Time in Market                100.00%
+  Final Invested Exposure        16.67%
+
+Execution
+  Execution Clock: declared_sessions
+  Quantity steps: whole units (default).
+
+Annualization: 252 periods/year (US equity daily, default)
+Corporate actions supplied. None affected a held instrument.
+Price basis split_adjusted (declared).
+
+Warnings
+  Annualized metrics withheld because the run is incomplete.
+
+Further details:
+  summary(bt, what = "completion")
+  summary(bt, what = "valuation") - prices and history policy
+  summary(bt, what = "actions")
+  summary(bt, what = "sizing")
+  ledgr_results(bt, "diagnostics")
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
+
+print(summary(bt, what = "completion"))
+terminal-unheld-dividend | INCOMPLETE
+
+UTC         From                  Through
+Requested   2020-01-01 16:00:00   2020-01-04 16:00:00
+Valued      2020-01-01 16:00:00   2020-01-01 16:00:00
+
+Last Execution     none recorded
+
+Valuation stopped
+  Time               2020-01-02 16:00:00 UTC
+  Reason             The price needed for settlement was unavailable
+  Reason Code        terminal_mark_unavailable
+  Affected IDs       AAA
+  Affected Exposure  $20.00
+  Exposure Basis     Last accepted close (gross)
+
+Annualized return, volatility and Sharpe ratio withheld.
+
+See ledgr_results(bt, "diagnostics") for details.
+
+print(summary(bt, what = "actions"))
+
+Corporate-Action Evidence:
+Economic events: NONE - supplied corporate actions did not affect held instruments
+Price basis: split_adjusted (declared)
+  Setting cash_amount:               gross
+  Identity cash_amount:              ledgr.corporate_action.cash_amount.gross.v001
+  Setting cash_posting:              effective_close
+  Identity cash_posting:             ledgr.corporate_action.cash_posting.effective_close.v001
+  Setting held_terminal_position:    last_permissible
+  Identity held_terminal_position:   ledgr.corporate_action.held_terminal_position.last_permissible.v002
+  Setting unsupported_quantity:      report_only
+  Identity unsupported_quantity:     ledgr.corporate_action.unsupported_quantity.report_only.v002
+  Setting frozen_terminal_position:  write_off
+  Identity frozen_terminal_position: ledgr.corporate_action.frozen_terminal_position.write_off.v001
+  Exercised choices:
+    cash_amount.gross: 0
+    cash_amount.refuse: 0
+    cash_posting.effective_close: 0
+    cash_posting.next_open: 0
+    cash_posting.refuse: 0
+    held_terminal_position.last_permissible: 0
+    held_terminal_position.last_mark: 0
+    held_terminal_position.haircut: 0
+    held_terminal_position.write_off: 0
+    held_terminal_position.refuse: 0
+    unsupported_quantity.report_only: 0
+    unsupported_quantity.refuse: 0
+    frozen_terminal_position.write_off: 0
+    frozen_terminal_position.last_mark: 0
+    frozen_terminal_position.refuse: 0
+  Refusal reasons:
+    none declared: 0
+  Sealed refusal reasons:
+    none declared: 0
+  Late arrivals:               0
+  Affected marked exposure:    0
+  Gross cash posted:           0
   Modeled terminal proceeds:   0
   Positions disposed:          0
   Realized model P&L:          0

@@ -154,6 +154,20 @@ capture_cases <- function(out) {
     availability_snapshot(list(AAA = rep(10, 4)), families = list(assumed), sessions = NULL, price_basis = NULL),
     "assumed-dividend", opening = held), show_actions = TRUE)
 
+  unheld_dividend <- ledgr_facts_equity_corporate_actions(data.frame(
+    fact_id = "unheld-dividend", subtype = "ordinary_cash_dividend", parent_instrument_id = "CLOCK",
+    entitlement_time = at, effective_time = at, knowledge_time = at - 86400,
+    complete = TRUE, provenance_tier = "snapshot_bound", gross_cash_per_parent_unit = 1,
+    gross_cash_validated = TRUE, source = "capture"))
+  for (supplied in c(FALSE, TRUE)) {
+    families <- c(list(availability_terminal("AAA", label = "bankruptcy")),
+      if (supplied) list(unheld_dividend))
+    show(if (supplied) "Held terminal stop with an unheld dividend" else "Held terminal stop without action facts",
+      open(availability_snapshot(list(AAA = c(10, NA, NA, 12), CLOCK = rep(1, 4)), families = families),
+        if (supplied) "terminal-unheld-dividend" else "terminal-no-actions",
+        opening = held, valuation_policy = refuse), show_actions = supplied)
+  }
+
   snapshot <- availability_snapshot()
   unavailable <- open(snapshot, "unavailable")
   stopifnot(DBI::dbExecute(ledgr:::get_connection(snapshot),

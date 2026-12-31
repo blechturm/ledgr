@@ -603,7 +603,10 @@ ledgr_corporate_action_knowledge_line <- function(summary) {
   }
 }
 
-ledgr_no_economic_events_line <- "No economic events were supplied."
+ledgr_no_economic_events_line <- function(terminal_stop = FALSE) {
+  if (terminal_stop) "No other economic events were supplied." else "No economic events were supplied."
+}
+ledgr_price_data_reminder <- "Check whether your price data captures all relevant economic events before interpreting returns."
 
 ledgr_unknown_price_adjustment_lines <- function(actions) {
   if (!identical(actions$price_basis, "undeclared")) return(NULL)
@@ -616,8 +619,8 @@ ledgr_unknown_price_adjustment_lines <- function(actions) {
 ledgr_corporate_action_headline <- function(summary) {
   switch(
     summary$corporate_action_fidelity,
-    not_supplied = ledgr_no_economic_events_line,
-    none = "Economic events: NONE - supplied facts did not affect held instruments",
+    not_supplied = ledgr_no_economic_events_line(),
+    none = "Economic events: NONE - supplied corporate actions did not affect held instruments",
     modeled = "Economic events: MODELED - configured settlement conventions were exercised",
     unsupported = ledgr_corporate_action_unsupported_line
   )
@@ -641,6 +644,10 @@ ledgr_corporate_action_value <- function(value) {
 ledgr_print_corporate_action_summary <- function(summary, fidelity = TRUE) {
   cat("\nCorporate-Action Evidence:\n")
   ledgr_print_corporate_action_headline(summary, fidelity = fidelity)
+  if (identical(summary$corporate_action_fidelity, "not_supplied") ||
+      identical(summary$price_basis, "undeclared")) {
+    cat(ledgr_wrap_text(ledgr_price_data_reminder, width = ledgr_display_width()), sep = "\n")
+  }
   knowledge <- ledgr_corporate_action_knowledge_line(summary)
   if (length(knowledge)) cat(knowledge, "\n", sep = "")
   for (field in names(summary$selected_settings)) {

@@ -2,13 +2,13 @@
 
 Packages A, B and C1 cover the financial overview, financial summary and
 focused completion. The current displays include the WS12 text and
-the close-review corrections and maintainer messages 41 and 42.
+the close-review corrections, maintainer messages 41 and 42, and the final wording disposition.
 
 | File | Correction |
 | --- | --- |
 | `R/backtest-results.R` | Shows Data limitations after run outcomes and aligns missing labels with percentages. Shares one mapping for stop wording with and without IDs. |
 | `R/availability-results.R` | Prints Valued Through, Last Execution, Reason and Reason Code in focused completion and uses singular or plural cash-refusal counts. |
-| `R/corporate-action-results.R` | Shares absent-event and unknown-adjustments wording with the financial prints. The focused print retains the full outcome and assumption record. |
+| `R/corporate-action-results.R` | Shares absent-event wording, unknown-adjustments wording and the price-data reminder with the financial prints. |
 | `R/sizing-evidence.R` | Restores the raw-quantity-target explanation in the focused sizing print. |
 | Contracts, three R documentation sources and their affected help pages, NEWS | Aligns the disclosure routes with the public displays. |
 | Topic tests, `helper-data.R`, `fixtures/result-displays/` | Pin moved evidence as exact blocks. [Expectation changes](expectation_changes.md) compares the whole amendment against 76a44fc49. |
@@ -39,39 +39,39 @@ the close-review corrections and maintainer messages 41 and 42.
   notice. An affected ID with a comma is quoted.
 - The two-pulse finite return prints `1.37e+309%` at width 48, and large
   currency values stay within the financial block.
-- Absent facts use neutral wording. Undeclared prices warn about double counting
-  only with cash posted. Declared or assumed bases retain their wording, and
-  a declared-session assumption appears once in the limitations block.
+- Both financial views distinguish terminal stops with absent action facts
+  from stops with an unheld dividend. Focused actions shares the price-data
+  reminder. The assumed-family notice is checked after its heading.
 - At 48, 80 and 120 columns, missing labels align with percentages and focused
   completion wraps Reason in its value column and keeps Reason Code unbroken.
   The tests cover seven codes, future and missing codes, first-pulse stops and fills.
-- The 28 candidate gallery checks pass. Four planted gallery variants fail.
-- `verify.R` passes nine clean cases and detects 20 planted faults, including wrong
-  reason text, missing code and a misleading execution row on unavailable evidence.
+- The 32 candidate gallery checks pass. Four planted gallery variants fail.
+- `verify.R` passes nine clean cases and detects 21 planted faults. Moving the
+  assumed-family notice above its heading failed all six ordering checks.
 
 | Debug-on R 4.6.1 topic | Pass | Fail |
 | --- | ---: | ---: |
 | completion-and-valuation-disclosure | 858 | 0 |
-| corporate-actions-and-valuation | 270 | 0 |
+| corporate-actions-and-valuation | 282 | 0 |
 | persistence-completion-evidence | 239 | 0 |
 | plan-and-result-disclosure | 120 | 0 |
 | result-reads-and-explanations | 890 | 0 |
 | snapshot-off-session-bars | 29 | 0 |
 | standard-metrics | 86 | 0 |
 | units-price-basis-and-universe | 38 | 0 |
-| valuation-and-terminal-outcomes | 220 | 0 |
-| **Total** | **2750** | **0** |
+| valuation-and-terminal-outcomes | 253 | 0 |
+| **Total** | **2795** | **0** |
 
-The value-column refinement reran the completion and persistence topics. The other seven counts are from the preceding full topic run.
 All three [round 3 control plants](output/round3-controls.txt) failed.
 The precision of balances from $1 trillion is a known limit: they print
 rounded in scientific form, and may run a few characters over at width 48.
 The stored values are exact.
-The approved cash notice also appears for a $2 credit included in the first
-valuation, where measured return was zero. The absent-event line can appear
-with an unheld terminal lifetime fact because it tracks corporate-action fidelity.
+The valuation reader does not project `terminal_settlement_unsupported`. A
+completion-only settlement stop therefore keeps the original absence sentence
+under the authorized valuation-field condition. Both recorded cases are tested.
 
 ## Reads and handoff
+
 The overview keeps one ordered equity query for returns and drawdown. Its
 schedule integrity read runs only on scheduled runs. Its diagnostic summary
 integrity read runs only when completion and valuation would both skip it.
@@ -85,6 +85,6 @@ continue using their family notice, and focused actions shows the recorded
 assumption on either clock. Witnesses cover assumed, evidenced, audit-only
 and absent facts, including live, reopened and offline printing.
 
-The completion refinement adds 21 lines in R after the preceding 55, including
-roxygen, with no change to reads or returned fields. Verification used the installed library with the final
-renderers sourced over it and debug on. Timing remains with the release lead.
+The wording correction adds 15 lines in R with no change to reads or returned
+fields. Verification used the installed package with debug on. Timing remains
+with the release lead.

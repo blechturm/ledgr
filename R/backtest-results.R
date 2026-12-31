@@ -1075,7 +1075,7 @@ ledgr_print_capital <- function(capital, indent = "") {
 
 ledgr_result_economic_lines <- function(actions) {
   c(switch(actions$corporate_action_fidelity,
-      none = "Economic events supplied. No held instruments were affected.",
+      none = "Corporate actions supplied. None affected a held instrument.",
       modeled = "Economic events modeled. Configured settlement conventions were exercised.",
       unsupported = ledgr_corporate_action_unsupported_line),
     if (!identical(actions$price_basis, "undeclared")) sprintf("Price basis %s.",
@@ -1086,11 +1086,12 @@ ledgr_result_data_limitations <- function(valuation, actions, width) {
   supplied <- !identical(actions$corporate_action_fidelity, "not_supplied")
   adjustments <- ledgr_unknown_price_adjustment_lines(actions)
   basis <- ledgr_point_in_time_basis(valuation)
-  lines <- c(if (!supplied) ledgr_no_economic_events_line, adjustments,
+  terminal_stop <- any(valuation$valuation_stop_reason %in%
+    c("terminal_mark_unavailable", "terminal_settlement_unsupported"))
+  lines <- c(if (!supplied) ledgr_no_economic_events_line(terminal_stop), adjustments,
     if (identical(valuation$valuation_state, "not_applicable")) ledgr_corporate_action_knowledge_line(actions),
     if (!is.null(basis$assumed)) paste("Assumption-backed facts:", basis$assumed),
-    if (!supplied || length(adjustments)) c("",
-      "Check whether your price data captures all relevant economic events before interpreting returns."))
+    if (!supplied || length(adjustments)) c("", ledgr_price_data_reminder))
   if (length(lines)) {
     c("", "Data limitations", ledgr_wrap_text(ifelse(nzchar(lines), paste0("  ", lines), ""),
       indent = "  ", width = width))
