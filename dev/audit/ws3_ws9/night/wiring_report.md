@@ -48,7 +48,7 @@ Evidence for this round is in E:/ledgr-tmp/night-prep/38/.
 | 4 | Requalify the Cut 56 replacement-build pin and expected fingerprints/digests in protocol_draft/ws3-assembly-1/workloads.R:23,54 and its protocol reference material. Preserve accepted fields, economics and bounds. Set cut56-base-library and cut56-candidate-library to the pinned provisioned installs, cut56-dependency-library and R_LIBS to the declaration's dependency library. The row creates the one-row registry from the reviewed base-sweep reference and checks both archives and installs. | Yes, confirmed protocol expectations and evidence. Separate authorized work | | |
 | 5 | Set cut43-inputs (CUT43_INPUTS) to the qualified rebuilt registry and check paired work labels. Set cut43-aa-record to E:/ledgr-tmp/ws3-ws9-cut64-base/aa/attempt-1 and cut43-aa-observations to E:/ledgr-tmp/ws3-ws9-cut64-base/aa-observations from the valid 2026-12-31 A/A on 1c07054f87229dcc99bc8fdce5f94f2b55b6da3a. Independently confirm the binding, digests and validity remain applicable. night1.csv:2 passes them as arguments 3 and 4 to gates.R:255-256. | Settings and evidence | | |
 | 6 | Set cut33-inputs to the qualified V1 registry and freeze verified stores. Use fresh preflight on every authorized calibration/comparison attempt. Comparison needs accepted calibration. Set v2-duckdb to the qualified V2 version, short-base-library to the v0.2.2 install, duckdb-2.0.0-lib to the dependency pin with TTR 0.24.4 for reads and short books. For short books set LEDGR_INTERNAL_DEBUG=0 and OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS and BLIS_NUM_THREADS to 1. | Settings and evidence | | |
-| 7 | Resolve h1_record (observer controls and approved attempt), sampler_neutrality (observer and unsampled range), synthetic_grids_remaining (qualified private profiles and sampler disposition), worker_startup_remaining (dedicated phases disposition and retained materiality evidence), sharadar_grids (operator-held inputs/oracles), reads_private (real registry/oracle) and walk_forward_private (26-fold driver/input/oracle). Account for accepted additions and deferred work in scope_table.md and supply an authorized executable sheet with every placeholder resolved. | Pending rows need qualified commands or recorded scope disposition | | |
+| 7 | Resolve h1_record (observer controls and approved attempt), sampler_neutrality (observer and unsampled range), synthetic_grids_remaining (qualified private profiles and sampler disposition), worker_startup_remaining (dedicated phases disposition and retained materiality evidence), sharadar_grids, reads_private and walk_forward_private (qualify and supply the operator descriptors in Private rows). Account for accepted additions and deferred work in scope_table.md and supply an authorized executable sheet with every placeholder resolved. | Pending rows need qualified commands or recorded scope disposition | | |
 | 8 | Obtain the specific night go-ahead. Supply --plan and fresh E: --report, verify mains, Balanced at entry, min-free-gib (default 8) and min-disk-gib (default 20), no foreign R, and disabled sleep/updates. Finish the untimed two-arm label comparisons against calibration before the window. | Operator settings and qualification | | |
 | 9 | In the morning, inspect steps.csv and not_reached.csv even when exit status is zero. Inspect restore status, failed steps and per-command/attempt records. Replay shared checkers and obtain disposition before any retry. For every published observation from reads, reconstruction_peak and walk_forward, run its reads.R, reconstruction-peak.R or walk-forward.R with arguments check LIB OUTPUT unused FRESH_SCRATCH CHECK_REPORT. Require each replay's digest verification and workload checks to pass before accepting those three rows. | Existing check modes and reports | | |
 
@@ -68,3 +68,55 @@ host unchanged. Harness stages still require their own host admission.
 | cut43_gate | The row needs the operator-held qualified Cut 43 input registry. |
 | verified_open_calibration | The registered ws9-verified-open-1 protocol is absent. |
 | verified_open_comparison | The registered ws9-verified-open-1 protocol is absent. |
+
+## Private rows
+
+All three rows use the frozen private drivers. Set `<candidate>` to the
+commit recorded by `SOURCE_COMMIT.txt` in `<candidate-library>` and
+`<duckdb-2.0.0-lib>` to the pinned dependency library, including TTR
+0.24.4. Use a fresh private E: report directory. The inventory helper
+writes the drivers' expected CSV before measurements start. The existing
+sheet estimates and outer limits still apply.
+
+| Row | Commands by driver and mode | Operator descriptors |
+| --- | --- | --- |
+| sharadar_grids | 1 inventory, 1 grids schedule, 1 grids schedule-check, 1 aggregate-33. The 24 guarded runs are 10 candidates x 1/2/4 workers x five on the regular window, five at 10/four on the five-year window, three single 100-candidate runs at 1/2/4, and one 1,000/four on the five-year window. | `<grid-descriptor>` and `<grid-descriptor-5y>` each name an RDS list with `input` (the frozen sealed-store descriptor, including the independent run ID) and `grids` (a named character vector of qualified CSV paths). Use names `10` and `100` for the regular window, `10` and `1000` for the five-year window. The helper materializes the driver's descriptor and inventory in the private tree. |
+| reads_private | 1 descriptor inventory, 1 reads schedule, 1 reads schedule-check. Five guarded lifecycle runs and five fresh runs for each of the R1 surfaces (overview, completion, valuation, actions and sizing). Each R1 run includes its repeat. | `<reads-descriptor>` names the sealed lifecycle descriptor with a one-row parameter grid. `<reads-largest-descriptor>` names the descriptor for the largest durable run with its independent answers and reader selectors. Section 4, G (campaign_minimum.md:89) specifies R1 and its repetitions. The task 40 owner disposition assigns this run and the five surfaces listed in codex_report_prep_28.md:32 to this row. |
+| walk_forward_private | 1 inventory, 1 walk-forward schedule, 1 walk-forward schedule-check, 1 aggregate-33. Two guarded runs. | `<walk-descriptor>` names the sealed study descriptor with the full grid, 26 qualified folds, gap control, and study seed and selection rule. |
+
+Each guarded launch is booked at 24 GiB. The inventory gives grid workers up to 10
+minutes for ten candidates and 30 for the larger slots, reads workers up
+to 10 minutes, and walk-forward workers up to 15 minutes. The night runner
+enforces each row's overall limit. Grid uses the frozen driver's booked
+file names, work evidence and parity checks. Grid and walk-forward expose
+only the aggregate CSV and fixed console labels to agents. Reads exposes
+only each run's clock CSV and fixed console labels. Result files and all
+other files in the reads output tree are private.
+
+The stand-ins came from prepare_private.R and its synthetic variants, using
+three instruments and 24 bars per instrument. The reads fixture used one
+parameter row for lifecycle and synthetic durable-run oracles for R1. The
+walk-forward fixture used one candidate, three folds, zero fees and a gap
+control. The grid fixture used the same short synthetic seal for both
+window slots.
+
+| Synthetic row trial | Outcome |
+| --- | --- |
+| reads_private | Exit 0 in 95.5 s. All three commands exited 0, covering five lifecycle and 25 R1 observations. |
+| walk_forward_private | Exit 0 in 46.0 s. All four commands exited 0, and the aggregate reports both observations passed. |
+| sharadar_grids | Exit 0 in 147.9 s. All four commands exited 0. The aggregate passed all eight cells and all 24 observations, including the 1,000-candidate slot. |
+
+The initial grid launcher exited 1 before any command under the C locale.
+Under Windows UTF-8 the first grid chain then exited 2 in 72.1 s at
+schedule (driver exit 1), after the 20 ten-candidate observations. The
+60-minute inner guard caused a Windows polling timeout overflow. The full
+trial above used the corrected 30-minute guard and a fresh report folder.
+
+night_selftest.R --dry-run exited 0 in 185.3 s. The night2.csv dry-run
+exited 0 in 31.6 s with simulated host admission and all three private
+steps at dry_run_pass. All runs were serial and together took under 15
+minutes. Trial evidence is under E:/ledgr-tmp/night-prep/40. No grid slot
+was omitted. The actual private windows, durable run and 26-fold study
+were outside this synthetic rehearsal.
+
+Owner's notes on the private rows (2026-12-31). (1) The inner time limit of a guarded private launch cannot exceed 35 minutes: common.R passes its backstop timeout to processx::run in milliseconds where that function takes seconds, so the backstop is a thousand times too long and overflows on Windows above 35 minutes (the session met this at 60 and wired 30). The same line is in the public set, where limits stay at two minutes and nothing overflows. Consequences: the backstop never fires in either set and the time limit rests on tools/guarded_run.R and on the night runner's row limit; a private slot that needs more than 30 minutes would be stopped. Not changed: the private set is frozen at 2ff9c5a20. The private rehearsal has to show whether the 100-candidate and 1,000-candidate slots fit; if not, a one-token correction goes to the maintainer. (2) reads carries 25 and reads_private 15 of the 40 G minutes; the five minutes for the 25 reads on the operator-held largest run are the owner's provisional share of R1. (3) The private counts driver writes a statements table; it is not an aggregate and stays unopened. (4) Morning step for reads_private: read only the per-run clock files, and only through night/read_private_clocks.R <report>/reads_private, which prints a file only when its columns are exactly the expected timing columns; the result files, logs and launch files stay unopened; on a failure only the fixed label and exit status are read.

@@ -27,24 +27,24 @@ Decision 3 is in force. The maintainer approved the non-workspace deferrals of t
 | D G4 synthetic profile | synthetic_grids, two one-worker profile processes at 100 candidates plus reference check. | M:86, measurement_decisions.md:111 |
 | D G4 private profile | synthetic_grids_remaining, two planned one-worker processes at 10 candidates. Operator input and qualification pending. | M:86, measurement_decisions.md:111, C:51-54 |
 | D G4 dedicated phase instrumentation | Decision 3 defers dedicated experiments. Representative public/private profiles stay. | P:39-46, Amd:1008-1013 |
-| E G3 10 candidates, 1/2/4 workers | sharadar_grids PENDING, five each. | M:87 |
-| E G3 five-year 10, four workers | sharadar_grids PENDING, five. | M:87 |
-| E G3 100, 1/2/4 workers | sharadar_grids PENDING, one per setting, labelled single observations. | M:87 |
-| E G3 five-year 1000, four workers | sharadar_grids PENDING, one. E totals 24 processes. | M:87 |
+| E G3 10 candidates, 1/2/4 workers | sharadar_grids, five each. | M:87 |
+| E G3 five-year 10, four workers | sharadar_grids, five. | M:87 |
+| E G3 100, 1/2/4 workers | sharadar_grids, one per setting, labelled single observations. | M:87 |
+| E G3 five-year 1000, four workers | sharadar_grids, one. E totals 24 processes. | M:87 |
 | F fresh synthetic rolling | walk_forward, 5 combined commands at 100 candidates. | M:88 |
-| F private 26-fold study | walk_forward_private PENDING, two. | M:88 |
+| F private 26-fold study | walk_forward_private, two guarded observations from the qualified 26-fold descriptor. | M:88 |
 | F extraction, promotion, repeated promotion | walk_forward, same 5 commands combine all three with rolling. Section 4 prices 5 separate launches, 12 F launches total with private. | M:88 |
-| G R1 cold and repeated summary/focused | reads, 75 commands across three public sizes, five selectors and five reps. Full inventory/price still Q17. | M:89, B:61 |
+| G R1 cold and repeated summary/focused | reads, 75 commands across three public sizes. reads_private adds the five selectors x five on the operator-held largest run per the task 40 owner disposition. Full inventory/price still Q17. | M:89, B:61 |
 | G R2 stopped runs | reads, 8 commands. | M:89,143 |
 | G R2 no-action decisions | reads, 8 commands. | M:89,143 |
 | G R2 completed-run full diagnostics | Five extra synthetic commands removed. Completed real interval belongs to cut43_gate. | M:89,185 |
 | G R2 completed-run point | Five extra synthetic commands removed. Completed real interval belongs to cut43_gate. | M:89,185 |
 | G R2 completed-run history | Five extra synthetic commands removed. Completed real interval belongs to cut43_gate. | M:89,185 |
 | G R2 successive points | Wired in the reads row: five timed commands on the 200x1000 input, restored on 2026-12-31 after the confirmation (they had been removed with the extra diagnostics in the first correction round). The daytime successive SQL command below stays. | M:89,185, measurement_matrix.md:180 |
-| G real cold preparation | reads_private PENDING, five real lifecycle observations. | M:89,143 |
-| G real feature preparation | reads_private PENDING, same five. Exact in-run split optional only with sufficient independent preparation evidence. | M:89, P:39-46 |
-| G real durable run through results | reads_private PENDING, same five. | M:89 |
-| G real reopening | reads_private PENDING, same five. | M:89 |
+| G real cold preparation | reads_private, five real lifecycle observations. | M:89,143 |
+| G real feature preparation | reads_private, same five. Exact in-run split optional only with sufficient independent preparation evidence. | M:89, P:39-46 |
+| G real durable run through results | reads_private, same five. | M:89 |
+| G real reopening | reads_private, same five. | M:89 |
 | G warm fill-heavy | reads, five commands also capture cold read. With six builds and one inventory, trimmed chain totals 103. | M:89 |
 | G original process allocation | 19 timed processes and five daytime count processes. The public command inventory and independent cold price still need retained-build qualification. | M:89, B:61,69 |
 | G R1-R7 statement counts | Daytime, five-process original price; 14 moved public commands below. Match Cut 58 with designed Cut 64/70 deltas. | M:89,174,188, B:69 |
@@ -87,7 +87,7 @@ Decision 3 is in force. The maintainer approved the non-workspace deferrals of t
 | L PMwR stored block | Separate benchmark record, four non-gating rows. | M:94, P:179-180 |
 | L fresh ledgr on frozen build | Separate benchmark plan. Stored PMwR comparison plus 24 benchmark processes as booked. | M:94, P:179-180 |
 | L same-session control | Separate benchmark plan, about 25 minutes, no stored result. | M:94 |
-| Worker result parity | D wired in synthetic_grids. E PENDING. Compare exact results across 1/2/4. | M:123-126 |
+| Worker result parity | D wired in synthetic_grids. E checked by sharadar_grids across all booked matching work. Separate five-year parity remains in Q9. | M:123-126 |
 | RNG equivalence | Daytime retained-candidate qualification suite. | M:123-126 |
 | Historical signal setup/promotion, accepted Q5 | Reserve 64 slots, 7.2 minutes overhead plus unknown workload. Separate daytime connection profiles and script verification. MISSING reviewed command. | B:59, P:177-178 |
 | Remaining cold-reader inventory, accepted Q17 | Staged reserve, 125 total summary launches vs initial five. Independent inventory, price and other diagnostic work still due. | B:61, P:162-164 |
