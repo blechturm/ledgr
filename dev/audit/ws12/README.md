@@ -1,5 +1,24 @@
 # WS12 · Editorial preparation and release lead handoff
 
+## Update 86 · revised WS136 visual review
+
+**Ready for maintainer review.** Open
+`<home>/ledgr-wt/ws12-ws136-c038ad440/index.html` or extract the
+adjacent ZIP. The index links ten places to inspect. The
+[render checks](evidence.md#ws136-revised-scratch-render) cover five
+changed articles and four small console cases. Update 85 retained
+[the sentence](ws136_editorial.md) verbatim.
+
+**Lead — one wording defect.** [The rotation](execution-semantics.qmd#can-a-completed-run-contain-a-refusal)
+prints `1 cash refusals (insufficient_cash)` for BBB. The count is
+right. [The shared line](https://github.com/blechturm/ledgr/blob/c038ad440/R/availability-results.R#L242-L248)
+uses the plural for every positive count. Recommend singular for one.
+Left the output unchanged. WS12 will replace “near the top” in Reading
+a Run at the editorial pass. No merge or production refresh.
+
+Floating slot released on push at 15:47 CET on 31 December.
+Visual acceptance and qualification remain with the maintainer and lead.
+
 ## Updates 75 and 76 · WS136 scratch render
 
 **Floating Codex slot released on this push (2026-12-31 12:20 +01:00).**

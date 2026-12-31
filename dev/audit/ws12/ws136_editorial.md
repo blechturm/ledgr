@@ -77,5 +77,4 @@ released on push.
 
 > Corporate actions: some knowledge times were assumed from event dates.
 
-Update 86 · Floating slot in use from 2026-12-31 15:42 +01:00 for the revised
-scratch render on c038ad440.
+Update 86 · 31 Dec 2026 · Floating slot 15:42–15:47 CET, released on push.

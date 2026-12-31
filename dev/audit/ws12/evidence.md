@@ -1,5 +1,38 @@
 # WS12 · Installed example evidence
 
+## WS136 revised scratch render
+
+**Update 86.** Fresh serial install of [c038ad440](https://github.com/blechturm/ledgr/commit/c038ad440251351d204a44935aaf191377ecf680)
+from the archived product inputs below, outside the checkout.
+Windows x64, R 4.6.1, Quarto 1.6.42, pkgdown 2.2.1, Pandoc 3.4.
+Each of five independent renders loaded the private namespace.
+All 51 visible chunks matched the parsed source. No saved output,
+printer substitution, site build or shipping edits.
+
+| Pages in the review | Changed output and fit |
+| --- | --- |
+| 1 · Quickstart | Overview now leads with equity, annualized return and Sharpe alongside return and drawdown. DONE and 16 cash refusals still support the opening question. |
+| 2–3 · Reading a Run | New overview, requested/valued completion and financial summary. Replace “Start with the status and cash warning near the top” with “Check the status first, then look below Closed Trades for cash refusals.” The arithmetic, first-refusal route, saved report and focused reads still fit. |
+| 4 · Experiment Store | Reopened completion matches the live report exactly. The first refusal is still distinct from the colleague’s later example. |
+| 5 · Why a Target Can Differ from a Fill | Intraday completion preserves seconds and identifies BBB. The explanation fits. The printed singular count needs “1 cash refusal”. |
+| 6 · Inspect a Held-Out Result | Completion identifies the selected test and its March–April dates. No zero-count warning. The fill discussion still fits. |
+| 7–8 · Early stops | The opening position explains $100 cash versus $120 initial equity and 0% return. A first-pulse stop shows unavailable equity and withheld annualized measures separately. |
+| 9–10 · Corporate actions | The assumed-time disclosure appears once in each of the overview, financial summary and focused actions print. The held and sealed refusal counts are one and two. |
+
+Compared the first two pages with the earlier q12 render and the other
+three with the prior unsubstituted console preview. The latter also
+show WS135’s vertical explanations. The earlier outputs served only as
+comparisons. The first refusal call worked. The overview matched a
+separate live print and both saved reports matched after closure.
+
+The five drafts mention the actions call in prose only. Cases 7–10
+use freshly executed public calls adapted from [the reviewed fixtures](https://github.com/blechturm/ledgr/blob/c038ad440/dev/audit/ws136/capture.R).
+Their source is in the review folder. Checked all 14 index blocks,
+desktop and narrow Edge views, section links, source links and ZIP
+contents. Portfolio Targets and What a Comparison Establishes are
+outside this five-page preview. Long output can scroll horizontally.
+ZIP SHA-256 `6edac957fef3d1a90f8de51bed620e07ccde907223aa1aa01f5f89b7b016841c`.
+
 ## WS136 visual review
 
 **Ready for maintainer review.** Open
