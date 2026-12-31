@@ -81,4 +81,51 @@ Update 86 · 31 Dec 2026 · Floating slot 15:42–15:47 CET, released on push.
 
 ## Update 87 · Data limitations
 
-Floating slot in use from 2026-12-31 16:20 +01:00 for wording and passage inventory only.
+Use the same sentences in the overview, financial summary and focused
+actions report. Show the last sentence once if either of the first two
+applies.
+
+| Recorded state | Final wording |
+| --- | --- |
+| Economic-event fidelity `not_supplied` | No economic events were supplied. |
+| Run price basis `undeclared` | Price adjustments are unknown. |
+| Undeclared basis and positive corporate-action cash credited | If prices already include the credited cash, returns may count it twice. |
+| Either of the first two | Check whether your price data captures all relevant economic events before interpreting returns. |
+
+**For the lead.** I agree with requiring a credit. Use `gross_cash_posted > 0`
+in the supported long-only model. A [validated zero](https://github.com/blechturm/ledgr/blob/c038ad440/R/availability-facts.R#L540-L545)
+can generate a [posting](https://github.com/blechturm/ledgr/blob/c038ad440/R/corporate-action-settlement.R#L494-L514)
+without adding cash. A refusal alone posts nothing, but an
+[unsupported effect can coexist with a credit](https://github.com/blechturm/ledgr/blob/c038ad440/tests/testthat/test-corporate-actions-and-valuation.R#L99-L108).
+“May” preserves the distinction between an overlapping payment and
+a demonstrated effect on the measured return.
+
+Keep the first line tied to [fidelity](https://github.com/blechturm/ledgr/blob/c038ad440/R/corporate-action-results.R#L552-L568).
+An absent corporate-action family alone can coexist with a modeled
+lifetime disposition. Keep declared and assumed-default basis labels
+distinct. Check the run’s basis, since a missing snapshot declaration
+can yield an assumed default. Keep the two knowledge-time disclosures
+under Data limitations, the prominent assumption warning ahead of
+returns, and outcomes separate.
+
+**Passages for the editorial pass** (line numbers at `c038ad440`,
+drafts at `bbde589c2`).
+
+- `vignettes/corporate-action-cash.qmd` 43–52 and 124–135. Replace
+  the two-line footer claim. Use `summary(research_run, what = "actions")`
+  for policy identities, choices and gross cash. Retain the dividend
+  explanation for this evidenced case.
+- `vignettes/corporate-action-adapter-authoring.qmd` 64–67, 83–86 and
+  `vignettes/missing-data-and-sessions.qmd` 317–322. Separate assumed
+  knowledge from assumed price basis. Execution refuses a declared
+  distribution-adjusted series. An undeclared series can still run.
+- `README.Rmd` 169–176, `vignettes/quickstart.qmd` 125–128 and
+  [shared copy](shared-copy.md) 48–51. Remove fixed line positions and
+  the demo’s double-counting claim. No cash was credited there.
+- Draft [Quickstart](quickstart.qmd) 171–175 and [Reading a Run](metrics-and-accounting.qmd)
+  62, 351–353. Use Data limitations and the asset-neutral check.
+  Point to refusals below Closed Trades and to focused actions for
+  evidence of an actual credit.
+
+Update 87 · 31 Dec 2026 · Floating slot 16:20–16:23 CET, released on push.
+Source review only. The next scratch render awaits the lead’s commit.
