@@ -1,0 +1,11 @@
+# Rscript --vanilla cut56_preflight.R <library> <protocol-folder>
+a <- commandArgs(TRUE)
+stopifnot(length(a) == 2L)
+suppressPackageStartupMessages(library(ledgr, lib.loc = a[[1L]]))
+loaded <- normalizePath(getNamespaceInfo(asNamespace("ledgr"), "path"), winslash = "/")
+requested <- normalizePath(file.path(a[[1L]], "ledgr"), winslash = "/", mustWork = TRUE)
+if (!identical(tolower(loaded), tolower(requested))) stop("loaded namespace differs from requested library")
+e <- new.env()
+sys.source(file.path(a[[2L]], "workloads.R"), e)
+root <- e$assembly_preflight(e$assembly_build())
+cat("PASS installed-package preflight", e$assembly_build(), root, "\n")
