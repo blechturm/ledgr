@@ -2,17 +2,27 @@
 
 ## Update 89 · consolidated WS136 visual review
 
-**Ready for final visual acceptance.** Open
-`<home>/ledgr-wt/ws12-ws136-36e892cf4/index.html` or extract the
-adjacent ZIP. The index has ten review points. See 5 for one and two
-cash refusals, 7–8 for incomplete runs, 9 for a $2 credit with unknown
-adjustments and 10 for bankruptcy with and without an unheld dividend.
+**Final visual acceptance granted on 31 December 2026.** The maintainer
+accepted all ten review points on [WS136 at 36e892cf4](https://github.com/blechturm/ledgr/commit/36e892cf437857e98743ca97c4b6df42b9dfd9a0)
+against the [consolidated review and evidence at 2e2bc4541](https://github.com/blechturm/ledgr/blob/2e2bc4541fa9fe7c925afa31f1ac062a4936ee22/dev/audit/ws12/evidence.md#ws136-consolidated-scratch-render).
+This covers the financial overview and summary, focused completion,
+narrow layouts, missing-value alignment, stop reasons, cash refusals
+and economic-event disclosures. No further visual round requested.
 
-The [three sentences](ws136_editorial.md#update-89--consolidated-review)
-fit their recorded states. The [fresh outputs](evidence.md#ws136-consolidated-scratch-render)
-resolve the singular count flagged below. No new visual blocker found.
-No merge, production refresh or article changes. Visual acceptance
-remains with the maintainer and qualification with the lead.
+The release lead owns qualification, integration and closure of WS136
+and Cut 72, including the integrated checks and release of dependent
+work. Existing review, test and evidence obligations, scope freeze,
+resource budget and deferred work stand.
+
+**WS12 next.** Once the lead assigns the slot, apply the
+[article adjustments](ws136_editorial.md#update-87--data-limitations).
+In Reading a Run, locate cash refusals below Closed Trades and use the
+[completion labels](ws136_editorial.md#update-88--completion-view).
+Regenerate affected examples from the designated installed integration
+build. Keep production rendering in the release sequence.
+
+Local review at `<home>/ledgr-wt/ws12-ws136-36e892cf4/index.html`
+and the adjacent ZIP.
 
 Floating slot 17:58–18:04 CET on 31 December, released on push.
 
