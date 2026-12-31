@@ -2644,3 +2644,15 @@ Source: `maintainer_decisions_2026-12-31.md`, thirty-second message.
    update after the maintainer has confirmed the host.** Budget decision 3:
    isolated worker-phase measurements go to Horizon.
 4. No campaign night is authorized.
+
+## Update 77 (2026-12-31, 12:21) · to ALL: budget decisions 2, 4, 5 and 6; night 1 work comes first
+
+Source: `maintainer_decisions_2026-12-31.md`, thirty-third message.
+
+1. Installed on `integration/v0.3.0` at `6e887d9ac` as macro plan revision 69,
+   with two Horizon questions. WS3/WS9 installs obligation 24 and Q11.
+2. Only the worker-phase and job-size deferrals of budget decision 3 are in
+   force. The paper's other proposed deferrals are with the maintainer.
+3. Work for campaign night 1 goes before work for night 2 today. WS12's
+   WS136 render is on that path: the final candidate waits for it.
+4. No campaign night is authorized.

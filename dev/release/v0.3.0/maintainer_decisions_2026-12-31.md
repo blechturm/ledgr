@@ -202,3 +202,54 @@ fourth and fifth rounds (`6873bf9f4`, `8edc50d14`, `0a28bd0df`). Each of
 their findings is ported or stated as not applicable with its reason; no
 measurement clock moves; all private rows, the grids included, wait for
 the confirmation.
+
+# Thirty-third message to the release lead: budget decisions 2, 4, 5 and 6, Cut 65 clarification (2026-12-31, about 12:19)
+
+I approve budget decisions 2, 4, 5 and 6 as follows.
+
+**2. Private memory record**
+
+Keep the private memory record in night 1, conditional on successful observer qualification, valid registration and satisfaction of all existing prerequisites before the night's authorization.
+
+Otherwise move it to the reserve night. Retain all five binding memory limits and existing fallback requirements.
+
+**4. Reconstruction workspace**
+
+Approve the proposed amendment to the macro plan, obligation 24 and Q11.
+
+Retain both realistic ledger sizes, both workflows, repetitions, exact reconstruction checks, large cold reads, lifetime process memory peaks and retained output sizes.
+
+Defer independent proof of chunk-bounded reconstruction workspace. Make no bounded-workspace claim for v0.3.0 and preserve this question in Horizon for future investigation.
+
+**5. Noise margin**
+
+Approve option B, with one reporting clarification.
+
+Use twice the absolute deviation of that night's same-build calibration ratio from unity, with a minimum margin of 2.1%, exclusively for calibrated, ungated cells whose baseline median is at least 1.5 seconds.
+
+Report the measured ratio, spread and applied margin. Use wording such as “difference within the measurement resolution” rather than an unqualified “no difference”.
+
+This convention establishes no statistical equivalence. Preserve calibration validity checks, reinstatement rules and all existing binding thresholds. Shorter and uncalibrated cells retain numerical reporting without a no-difference conclusion.
+
+**6. Schur comparison**
+
+Approve the fold-only `t_engine` clock as proposed. Retain the separate full-run measurement, disclose the clock's resolution and its distinction from the historical wrapper, and preserve the complete economic qualification, confirmation and referral requirements.
+
+**Cut 65 clarification**
+
+Retain the integrated functional revalidation specified in the proposal. My previous acceptance of the original descriptive performance measurement without a correction-related repeat remains in force. Please distinguish these obligations in the register and flag any separate requirement for another performance measurement.
+
+**Standing conditions**
+
+These decisions settle the remaining four budget questions. Preserve the existing provisional allowances pending representative rehearsal and confirmation of reserve capacity. Neither campaign night is authorized by this message.
+
+All other qualification requirements, governance, resource limits and scope restrictions remain unchanged.
+
+**Release lead's notes.** The Cut 65 proposal names no further performance
+measurement: "Repeat on the integrated pin" is functional, and its one
+paired performance record was due before close and is accepted. The
+register says so now. On decision 3 of the thirty-second message: the
+release lead had described it as the worker start-up measurements only,
+while the paper's decision 3 also proposes deferring other internal
+attribution. Only the worker-phase and job-size deferrals are installed;
+the others are back with the maintainer.
