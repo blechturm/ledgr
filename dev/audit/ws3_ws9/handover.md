@@ -5,7 +5,23 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 22:00, 2026-12-30 (newest of all)
+## State at 01:40, 2026-12-31 (newest of all)
+
+- Calibration: DONE. One attempt in the exclusive period of updates 73
+  and 74, 00:25:34 to 01:37:04, valid, driver exit 0, host restored and
+  checked by hand. Record `night/baseline_calibration_2026-12-31.md`
+  (`2c61d20b0`); raw record local in `E:/ledgr-tmp/ws3-ws9-cut64-base/`,
+  keep unchanged. Owed before any use as a baseline: the coordinator's
+  independent recomputation from `raw.csv` (morning, Sol). The 70 minutes
+  stay off night 1 (budget paper text changed).
+- Observer driver: authorized by the twenty-sixth message (remove the
+  sampling, single bounded wait, guarded inspection after the end,
+  real-process exercise in shared mode, focused confirmation, then one new
+  15-minute attempt in a separate record location). Needs a Codex slot
+  from the coordinator at the morning checkpoint (Sol medium, mine).
+- No Codex session active; none before the morning checkpoint.
+
+## State at 22:00, 2026-12-30 (superseded where the section above differs)
 
 - Observer controls: one attempt made 21:32, INVALID through a driver
   defect (sampler crashed on a real process after two seconds); plan
