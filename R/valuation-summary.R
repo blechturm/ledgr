@@ -483,7 +483,8 @@ ledgr_result_assumption_warning <- function(valuation, corporate) {
 ledgr_print_result_assumption_warning <- function(valuation, corporate, width) {
   lines <- ledgr_result_assumption_warning(valuation, corporate)
   if (length(lines) == 0L) return(invisible(lines))
-  cat(ledgr_wrap_text(lines, indent = "  ", width = width), sep = "\n")
+  cat(c(ledgr_wrap_text(lines[[1L]], indent = "  ", width = width),
+    ledgr_wrap_text(lines[-1L], indent = "      ", width = width)), sep = "\n")
   cat("\n")
   invisible(lines)
 }

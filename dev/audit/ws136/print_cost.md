@@ -1,7 +1,8 @@
 # Cost of print(bt) and summary(bt)
 
 Descriptive, 2026-12-31, shared machine. No gate and no target. "Before" is
-the qualified build `bc6e57f19`. "After" follows with the amendment.
+the qualified build `bc6e57f19`, "after" is the first complete amendment,
+`f47ae4923`; the later follow-up changed printed text only.
 Script: `print_cost.R`. Two workloads: the Quickstart run, and 5,000 pulses
 with 20 instruments and 9,997 fills.
 
@@ -34,6 +35,36 @@ with 20 instruments and 9,997 fills.
 - The print already shares one connection; holding it longer saved nothing.
 - Neither run has valuation evidence or an outer schedule, so those reads
   are not priced here.
+
+## Before and after
+
+Four fresh processes per version and workload, alternating; medians in ms,
+range of the repeated calls in brackets. Other work ran on the machine.
+
+| Repeated call | Quickstart before | Quickstart after | 5,000 pulses before | 5,000 pulses after |
+| --- | ---: | ---: | ---: | ---: |
+| `print(bt)` | 114 (109-126) | 109 (103-129) | 382 (369-389) | 365 (340-372) |
+| `summary(bt)` | 137 (123-146) | 150 (136-160) | 387 (361-403) | 380 (365-396) |
+| Reprinting a summary | 1 | 1 | 1 | 2 |
+
+| First call in a new process | Quickstart before | Quickstart after | 5,000 pulses before | 5,000 pulses after |
+| --- | ---: | ---: | ---: | ---: |
+| `print(bt)` | 274 | 282 | 639 | 585 |
+| `summary(bt)` | 272 | 265 | 603 | 628 |
+
+- **No material regression.** The overview gains two metrics and is not
+  slower. First calls rest on two processes per cell and vary more.
+- **Equity data is reused.** One ordered read now serves the capital,
+  return, drawdown, annualized return and Sharpe. The two new metrics take
+  0.1 to 0.3 ms.
+- **Removed lines removed their reads.** The sizing, currency, exposure and
+  schedule reads are gone from the overview: 23 queries instead of 26.
+- **The summary gains one small query** for initial and final equity.
+  Quickstart shows about 13 ms more, with overlapping ranges. The same two
+  values could come from the equity the metrics already read; that needs a
+  change to the metric function's return and is left alone.
+- **What remains** is opening and checking the store, the metric settings
+  and, on fill-heavy runs, the accounting replay. See Horizon H148.
 
 ## Closed-trade count without replay (feasibility only)
 

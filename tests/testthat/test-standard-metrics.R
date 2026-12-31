@@ -101,7 +101,8 @@ test_that("the default calendar marker shows on plan, experiment and summary out
     for (surface in names(outputs)) {
       line <- marked(outputs[[surface]], lines[[surface]])
       expect_length(line, 1L)
-      expect_identical(grepl("US equity daily (default)", line, fixed = TRUE), is.null(context), label = surface)
+      marker <- if (surface == "summary") "US equity daily, default" else "US equity daily (default)"
+      expect_identical(grepl(marker, line, fixed = TRUE), is.null(context), label = surface)
     }
   }
 })

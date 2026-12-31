@@ -2,9 +2,9 @@ PASS the overview keeps the valued period (62 expectations)
 PASS status formatting uses the equity bounds (2 expectations)
 PASS a clean overview shows DONE (33 expectations)
 PASS a summary lead keeps the stop (48 expectations)
-PASS the warning names both assumptions (33 expectations)
+PASS the warning names both assumptions (35 expectations)
 PASS without completion evidence both prints (21 expectations)
-PASS a stop on the first pulse (76 expectations)
+PASS a stop on the first pulse (85 expectations)
 PASS held refused facts count as unsupported (62 expectations)
 PASS a saved summary prints offline (33 expectations)
 FAIL cash count duplicated (9 failures/errors)
@@ -15,19 +15,19 @@ FAIL cash count duplicated (9 failures/errors)
     "  stopped early."
     "2 cash refusals (insufficient_cash)"
   - "2 cash refusals (insufficient_cash)"
-    "Economic events: NOT SUPPLIED - returns may omit"
-    "  distributions"
-    "Price basis: split_adjusted (declared)"
+    "Economic events not supplied. Returns may omit"
+    "  distributions."
+    "Price basis split_adjusted (declared)."
   Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
-  actual[45:51] vs expected[45:50]
+  actual[48:54] vs expected[48:53]
     "  Annualized metrics withheld because the run"
     "  stopped early."
     "  2 cash refusals (insufficient_cash)"
   - "  2 cash refusals (insufficient_cash)"
-    "  Economic events: NOT SUPPLIED - returns may"
-    "  omit distributions"
-    "  Price basis: split_adjusted (declared)"
+    "  Economic events not supplied. Returns may omit"
+    "  distributions."
+    ""
   Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
   actual[20:26] vs expected[20:25]
@@ -45,19 +45,19 @@ FAIL cash count duplicated (9 failures/errors)
     "Annualized metrics withheld because the run stopped early."
     "2 cash refusals (insufficient_cash)"
   - "2 cash refusals (insufficient_cash)"
-    "Economic events: NOT SUPPLIED - returns may omit distributions"
-    "Price basis: split_adjusted (declared)"
+    "Economic events not supplied. Returns may omit distributions."
+    "Price basis split_adjusted (declared)."
     ""
   Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
-  actual[38:44] vs expected[38:43]
+  actual[39:45] vs expected[39:44]
     "Warnings"
     "  Annualized metrics withheld because the run stopped early."
     "  2 cash refusals (insufficient_cash)"
   - "  2 cash refusals (insufficient_cash)"
-    "  Economic events: NOT SUPPLIED - returns may omit distributions"
-    "  Price basis: split_adjusted (declared)"
+    "  Economic events not supplied. Returns may omit distributions."
     ""
+    "First cash refusal:"
   Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
   actual[17:23] vs expected[17:22]
@@ -115,14 +115,14 @@ FAIL requested and valued through times swapped (5 failures/errors)
   Differences:
   `actual`:   "2020-01-02 16:00:00 2020-01-04 16:00:00"
   `expected`: "2020-01-04 16:00:00 2020-01-02 16:00:00"
-  Expected `sub(...)` to be identical to `paste(vapply(fields, stamp, ""), collapse = " ")`.
+  Expected `sub(...)` to be identical to `paste(vapply(fields, stamp, ""), collapse = "   ")`.
   Differences:
-  `actual`:   "2020-01-01 16:00:00 2020-01-02 16:00:00"
-  `expected`: "2020-01-01 16:00:00 2020-01-04 16:00:00"
-  Expected `sub(...)` to be identical to `paste(vapply(fields, stamp, ""), collapse = " ")`.
+  `actual`:   "2020-01-01 16:00:00   2020-01-02 16:00:00"
+  `expected`: "2020-01-01 16:00:00   2020-01-04 16:00:00"
+  Expected `sub(...)` to be identical to `paste(vapply(fields, stamp, ""), collapse = "   ")`.
   Differences:
-  `actual`:   "2020-01-01 16:00:00 2020-01-04 16:00:00"
-  `expected`: "2020-01-01 16:00:00 2020-01-02 16:00:00"
+  `actual`:   "2020-01-01 16:00:00   2020-01-04 16:00:00"
+  `expected`: "2020-01-01 16:00:00   2020-01-02 16:00:00"
 FAIL read attempted by print.ledgr_backtest_summary (2 failures/errors)
   Expected `calls` to be identical to 0L.
   Differences:

@@ -111,9 +111,9 @@ test_that("results name a membership universe and show no assumption label when 
         "",
         "Closed Trades             0",
         "",
-        "Economic events: NOT SUPPLIED - returns may omit",
-        "  distributions",
-        "Price basis: split_adjusted (declared)",
+        "Economic events not supplied. Returns may omit",
+        "  distributions.",
+        "Price basis split_adjusted (declared).",
         "",
         "Use summary(bt) for metrics and evidence."
       ) else c(
@@ -129,8 +129,8 @@ test_that("results name a membership universe and show no assumption label when 
         "",
         "Closed Trades             0",
         "",
-        "Economic events: NOT SUPPLIED - returns may omit distributions",
-        "Price basis: split_adjusted (declared)",
+        "Economic events not supplied. Returns may omit distributions.",
+        "Price basis split_adjusted (declared).",
         "",
         "Use summary(bt) for metrics and evidence."
       ))

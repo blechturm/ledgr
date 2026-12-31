@@ -1,7 +1,295 @@
 # WS136 amended test expectations
+
+## WS12 follow-up
+
+| File | Test | Change | Non-text assertions changed |
+| --- | --- | --- | --- |
+| test-completion-and-valuation-disclosure.R | a summary lead keeps the stop, compact window, return basis and withheld metrics together | The completion table uses wider gaps and the aligned Affected IDs label, with the original endpoints still compared. | none |
+| test-completion-and-valuation-disclosure.R | both first screens lead with the run status and show each contracted disclosure once | The exact fixture reflects the economic sentences, grouping, no-trade text and annotated routes. | none |
+| test-completion-and-valuation-disclosure.R | cash refusals count primary execution reasons on live and reopened runs | The exact fixture adopts the new editorial presentation while retaining positive and zero refusal coverage. | none |
+| test-completion-and-valuation-disclosure.R | focused completion wraps affected IDs without losing them | The decoder finds the new Affected IDs label and still reconstructs every ID. | none |
+| test-completion-and-valuation-disclosure.R | status formatting uses the equity bounds even when completion gives other bounds | The fallback uses the approved incomplete-run sentence. | none |
+| test-completion-and-valuation-disclosure.R | the overview keeps the valued period, stop and cash evidence in their own entries | The three exact fixture blocks reflect the new wording, table spacing and routes. | none |
+| test-completion-and-valuation-disclosure.R | the warning names both assumptions before the return and keeps declaring arguments below the lead | The wrapped terminal detail is checked for deeper indentation. | none |
+| test-completion-and-valuation-disclosure.R | without completion evidence both prints show the recorded status and an unavailable cash count | The focused display and exact financial transcripts use the new unavailable-count sentence. | none |
+| test-corporate-actions-and-valuation.R | absent unheld and represented facts have distinct economic event headlines | The financial displays use sentence-case economic disclosures, and the summary checks the Annualization placement and absence of an empty Warnings block. | none |
+| test-corporate-actions-and-valuation.R | cash refusal stops at the effective pulse without posting the dividend | The display assertion uses the new cash-settlement wording. | none |
+| test-corporate-actions-and-valuation.R | held refused facts count as unsupported while unheld facts only count as sealed refusals | The summary matches sentence-case unsupported events and the approved quantity-refusal text. | none |
+| test-corporate-actions-and-valuation.R | terminal mark refusal prints only STOPPED and assumed terminals warn before metrics | The stop sentence names the price needed for settlement. | none |
+| test-persistence-completion-evidence.R | a stop on the first pulse persists typed empty equity without an invented valuation | The no-valuation case also checks that no prefix heading is printed. | none |
+| test-persistence-completion-evidence.R | a stopped intraday rotation reopens on the sealed bar axis without repairing a damaged prefix | The reconciliation stop gives the approved tolerance sentence and explicit unrecorded time. | none |
+| test-persistence-completion-evidence.R | incomplete terminal evidence reopens and repeats unchanged without replay | The focused missing-count wording changes. | none |
+| test-plan-and-result-disclosure.R | results name a membership universe and show no assumption label when every applied fact is evidenced | The exact overview transcript uses the new economic and price-basis sentences. | none |
+| test-result-reads-and-explanations.R | the print headline states an intraday period in full UTC instants and the closed-trade count | The exact intraday overview uses the new economic and undeclared-price-basis sentences. | none |
+| test-standard-metrics.R | the default calendar marker shows on plan, experiment and summary output through reopen | The summary expects the flat default annualization label while plan and experiment retain their marker. | none |
+| test-units-price-basis-and-universe.R | a bar-native experiment runs with an undeclared basis and shows it as undeclared | The overview assertion uses the new undeclared-price-basis sentence. | none |
+| test-valuation-and-terminal-outcomes.R | an increased long target without a permissible risk mark stops a counted pulse before execution | The risk stop sentence identifies the new or larger position and its missing permissible price. | none |
+| test-valuation-and-terminal-outcomes.R | one refused member of a terminal group stops the whole group before any disposal | The unsupported settlement sentence names the affected ID. | none |
+
+The [updated exact fixture](../../../tests/testthat/fixtures/result-displays/displays.txt) still compares
+whole display blocks at the existing widths. Below are the inline assertion changes.
+
+### test-completion-and-valuation-disclosure.R: status formatting uses the equity bounds even when completion gives other bounds (prior line 278)
+
+~~~diff
+@@ -9,3 +9,3 @@
+
+       "Valued       2020-01-01 09:30:07 to 2020-01-02 09:30:07 UTC"))
+-  expect_identical(ledgr:::ledgr_result_stop(completion, ""), list(heading = "Run stopped", sentence = "Run stopped"))
++  expect_identical(ledgr:::ledgr_result_stop(completion, ""), list(heading = "Run stopped", sentence = "The run stopped before completion"))
+ })
+~~~
+
+### test-completion-and-valuation-disclosure.R: a summary lead keeps the stop, compact window, return basis and withheld metrics together (prior line 312)
+
+~~~diff
+@@ -37,3 +37,3 @@
+
+           expect_identical(sub(paste0("^", label, " +"), "", grep(paste0("^", label, " "), focused, value = TRUE)),
+-                           paste(vapply(fields, stamp, ""), collapse = " "))
++                           paste(vapply(fields, stamp, ""), collapse = "   "))
+         }
+@@ -43,3 +43,3 @@
+
+       expect_match(grep("^  Reason ", focused, value = TRUE), "valuation_horizon_exhausted$")
+-      expect_match(grep("^  Affected IDs:", focused, value = TRUE), "AAA$")
++      expect_match(grep("^  Affected IDs", focused, value = TRUE), "AAA$")
+       basis <- grep("^  Exposure Basis", focused)
+~~~
+
+### test-completion-and-valuation-disclosure.R: focused completion wraps affected IDs without losing them (prior line 375)
+
+~~~diff
+@@ -19,6 +19,6 @@
+
+       shown <- withr::with_options(list(width = width), capture.output(print(completion)))
+-      at <- grep("^  Affected IDs:", shown)
++      at <- grep("^  Affected IDs", shown)
+       end <- grep("^  Affected Exposure", shown)
+       entry <- shown[seq.int(at, end - 1L)]
+-      entry[[1L]] <- sub("^  Affected IDs:", "", entry[[1L]])
++      entry[[1L]] <- sub("^  Affected IDs", "", entry[[1L]])
+       recovered <- strsplit(paste0(sub("^ +", "", entry), collapse = ""), ", *")[[1L]]
+~~~
+
+### test-completion-and-valuation-disclosure.R: the warning names both assumptions before the return and keeps declaring arguments below the lead (prior line 407)
+
+~~~diff
+@@ -20,2 +20,4 @@
+
+       expect_lt(first_detail, grep("^Total Return ", printed))
++      terminal <- grep("^    AAA .*default: assumed worthless", printed)
++      if (width <= 80L) expect_match(printed[terminal + 1L], "^ {6}[^ ]")
+       expect_lt(grep("frozen_terminal_position", printed, fixed = TRUE), grep("^Total Return ", printed))
+~~~
+
+### test-completion-and-valuation-disclosure.R: without completion evidence both prints show the recorded status and an unavailable cash count (prior line 444)
+
+~~~diff
+@@ -21,3 +21,3 @@
+
+   expect_identical(focused, c("unevidenced | DONE", "", "Completion evidence unavailable.",
+-    "Coverage of the requested period cannot be verified.", "unavailable cash refusals (insufficient_cash)"))
++    "Coverage of the requested period cannot be verified.", "Cash refusal count unavailable."))
+   for (width in c(48L, 80L, 120L)) {
+~~~
+
+### test-corporate-actions-and-valuation.R: held refused facts count as unsupported while unheld facts only count as sealed refusals (prior line 50)
+
+~~~diff
+@@ -44,3 +44,3 @@
+
+       expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
+-        "The policy refused a corporate action on A (corporate_action_quantity_refused).", fixed = TRUE)
++        "The corporate-action policy blocked an action on A (corporate_action_quantity_refused).", fixed = TRUE)
+       expect_identical(report$choice_counts[["unsupported_quantity.report_only"]], 0L)
+@@ -57,3 +57,3 @@
+
+     printed <- capture.output(summary(bt))
+-    expect_true(any(grepl("Economic events: UNSUPPORTED", printed, fixed = TRUE)))
++    expect_true(any(grepl("Economic events unsupported.", printed, fixed = TRUE)))
+     # Both counts are shown: held at entitlement (1) and every sealed refusal (2).
+~~~
+
+### test-corporate-actions-and-valuation.R: absent unheld and represented facts have distinct economic event headlines (prior line 137)
+
+~~~diff
+@@ -3,3 +3,3 @@
+
+   expect_identical(summary(absent, what = "actions")$corporate_action_fidelity, "not_supplied")
+-  expect_true(any(grepl("Economic events: NOT SUPPLIED", capture.output(print(absent)), fixed = TRUE)))
++  expect_true(any(grepl("Economic events not supplied.", capture.output(print(absent)), fixed = TRUE)))
+   fact <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("dividend", "A", 0.5))
+@@ -16,4 +16,11 @@
+
+     expect_identical(report$gross_cash_posted, qty * 0.5)
+-    expect_true(any(grepl(if (qty == 0) "Economic events: NONE" else "Economic events: MODELED",
++    expect_true(any(grepl(if (qty == 0) "Economic events supplied." else "Economic events modeled.",
+       capture.output(print(bt)), fixed = TRUE)))
++    financial <- capture.output(print(summary(bt)))
++    annualization <- grep("^Annualization:", financial)
++    expect_identical(financial[(annualization + 1L):(annualization + 2L)], c(
++      if (qty == 0) "Economic events supplied. No held instruments were affected." else
++        "Economic events modeled. Configured settlement conventions were exercised.",
++      "Price basis split_adjusted (declared)."))
++    expect_false("Warnings" %in% financial)
+     close(bt)
+~~~
+
+### test-corporate-actions-and-valuation.R: cash refusal stops at the effective pulse without posting the dividend (prior line 255)
+
+~~~diff
+@@ -15,3 +15,3 @@
+
+     expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
+-      "The policy refused a corporate-action cash settlement for", fixed = TRUE)
++      "The corporate-action policy blocked a cash settlement for", fixed = TRUE)
+     expect_identical(completion$affected_instrument_ids, "A")
+~~~
+
+### test-corporate-actions-and-valuation.R: terminal mark refusal prints only STOPPED and assumed terminals warn before metrics (prior line 304)
+
+~~~diff
+@@ -25,3 +25,3 @@
+
+         expect_match(paste(trimws(output), collapse = " "),
+-          "The terminal outcome of A needs a permissible price (terminal_mark_unavailable).", fixed = TRUE)
++          "The price needed to settle A was unavailable (terminal_mark_unavailable).", fixed = TRUE)
+         expect_false(any(grepl("Valuation: (CURRENT|STALE|FROZEN)", output)))
+~~~
+
+### test-persistence-completion-evidence.R: incomplete terminal evidence reopens and repeats unchanged without replay (prior line 65)
+
+~~~diff
+@@ -44,3 +44,3 @@
+
+         c("prefix | INCOMPLETE", "", "Completion evidence unavailable.",
+-          "Coverage of the requested period cannot be verified.", "unavailable cash refusals (insufficient_cash)"))
++          "Coverage of the requested period cannot be verified.", "Cash refusal count unavailable."))
+     }
+~~~
+
+### test-persistence-completion-evidence.R: a stopped intraday rotation reopens on the sealed bar axis without repairing a damaged prefix (prior line 223)
+
+~~~diff
+@@ -16,4 +16,5 @@
+
+   expect_identical(completion$stop_reason, "affordability_reconciliation_failed")
++  expect_match(grep("^  Time ", capture.output(print(completion)), value = TRUE), "not recorded$")
+   expect_identical(ledgr:::ledgr_result_stop_block(completion, 120L),
+-    c("", "Recorded cash did not reconcile. No stop time is recorded (affordability_reconciliation_failed)."))
++    c("", "Recorded cash differed from the expected balance by more than allowed (affordability_reconciliation_failed).", "Time not recorded."))
+   expect_identical(completion$achieved_end_utc, times[2])
+~~~
+
+### test-persistence-completion-evidence.R: a stop on the first pulse persists typed empty equity without an invented valuation (prior line 256)
+
+~~~diff
+@@ -39,2 +39,3 @@
+
+         expect_length(grep("^Valued ", lines), 0L)
++        expect_false("Performance through last valuation" %in% lines)
+         requested_text <- paste(trimws(lines), collapse = " ")
+~~~
+
+### test-plan-and-result-disclosure.R: results name a membership universe and show no assumption label when every applied fact is evidenced (prior line 88)
+
+~~~diff
+@@ -26,5 +26,5 @@
+
+         "",
+-        "Economic events: NOT SUPPLIED - returns may omit",
+-        "  distributions",
+-        "Price basis: split_adjusted (declared)",
++        "Economic events not supplied. Returns may omit",
++        "  distributions.",
++        "Price basis split_adjusted (declared).",
+         "",
+@@ -44,4 +44,4 @@
+
+         "",
+-        "Economic events: NOT SUPPLIED - returns may omit distributions",
+-        "Price basis: split_adjusted (declared)",
++        "Economic events not supplied. Returns may omit distributions.",
++        "Price basis split_adjusted (declared).",
+         "",
+~~~
+
+### test-result-reads-and-explanations.R: the print headline states an intraday period in full UTC instants and the closed-trade count (prior line 491)
+
+~~~diff
+@@ -26,6 +26,6 @@
+
+       "",
+-      "Economic events: NOT SUPPLIED - returns may omit",
+-      "  distributions",
+-      "Price basis: UNDECLARED - distribution double",
+-      "  counting cannot be ruled out",
++      "Economic events not supplied. Returns may omit",
++      "  distributions.",
++      "Price basis undeclared. Distributions may be",
++      "  counted twice.",
+       "",
+@@ -46,4 +46,4 @@
+
+       "",
+-      "Economic events: NOT SUPPLIED - returns may omit distributions",
+-      "Price basis: UNDECLARED - distribution double counting cannot be ruled out",
++      "Economic events not supplied. Returns may omit distributions.",
++      "Price basis undeclared. Distributions may be counted twice.",
+       "",
+~~~
+
+### test-standard-metrics.R: the default calendar marker shows on plan, experiment and summary output through reopen (prior line 86)
+
+~~~diff
+@@ -18,3 +18,4 @@
+
+       expect_length(line, 1L)
+-      expect_identical(grepl("US equity daily (default)", line, fixed = TRUE), is.null(context), label = surface)
++      marker <- if (surface == "summary") "US equity daily, default" else "US equity daily (default)"
++      expect_identical(grepl(marker, line, fixed = TRUE), is.null(context), label = surface)
+     }
+~~~
+
+### test-units-price-basis-and-universe.R: a bar-native experiment runs with an undeclared basis and shows it as undeclared (prior line 40)
+
+~~~diff
+@@ -14,3 +14,3 @@
+
+   expect_false(corporate$price_basis_default)
+-  expect_true(any(startsWith(utils::capture.output(print(bt)), "Price basis: UNDECLARED")))
++  expect_true(any(startsWith(utils::capture.output(print(bt)), "Price basis undeclared.")))
+   expect_false(any(grepl("assumed default", utils::capture.output(print(bt)), fixed = TRUE)))
+~~~
+
+### test-valuation-and-terminal-outcomes.R: one refused member of a terminal group stops the whole group before any disposal (prior line 30)
+
+~~~diff
+@@ -17,3 +17,3 @@
+
+   expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
+-    "Terminal settlement could not proceed for B (terminal_settlement_unsupported).", fixed = TRUE)
++    "No supported settlement applied to B (terminal_settlement_unsupported).", fixed = TRUE)
+   ledger <- ledgr::ledgr_results(bt, "ledger")
+~~~
+
+### test-valuation-and-terminal-outcomes.R: an increased long target without a permissible risk mark stops a counted pulse before execution (prior line 113)
+
+~~~diff
+@@ -15,3 +15,3 @@
+
+   expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
+-    "needs a permissible price (risk_mark_unavailable).", fixed = TRUE)
++    "Risk checks found no permitted price for a new or larger position in AAA (risk_mark_unavailable).", fixed = TRUE)
+   expect_identical(completion$affected_instrument_ids, "AAA")
+~~~
+
+## Initial amendment review
+
 Old line numbers are from the WS136 checkout at the start of this amendment.
 Minus lines are the old text and plus lines are the replacement. Exact console
-vectors extracted into the [display fixture](../../../tests/testthat/fixtures/ws136-displays.txt)
+vectors extracted into the [display fixture](../../../tests/testthat/fixtures/result-displays/displays.txt)
 are still compared as full vectors, including blank lines and continuations.
 The fixture's case headers match the keys used by the replacement assertions.
 These changes are for maintainer disposition before merge.

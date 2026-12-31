@@ -1,5 +1,5 @@
 ws136_display <- function(case) {
-  lines <- readLines(test_path("fixtures", "ws136-displays.txt"), encoding = "UTF-8")
+  lines <- readLines(test_path("fixtures", "result-displays", "displays.txt"), encoding = "UTF-8")
   start <- match(paste("@@", case), lines)
   stopifnot(!is.na(start))
   end <- match(TRUE, startsWith(lines[(start + 1L):length(lines)], "@@ "))
@@ -284,7 +284,7 @@ test_that("status formatting uses the equity bounds even when completion gives o
   expect_identical(ledgr:::ledgr_result_window(completion, headline$start_ts_utc, headline$end_ts_utc, 120L),
     c("", "Requested    2020-01-05 09:30:07 to 2020-01-06 09:30:07 UTC",
       "Valued       2020-01-01 09:30:07 to 2020-01-02 09:30:07 UTC"))
-  expect_identical(ledgr:::ledgr_result_stop(completion, ""), list(heading = "Run stopped", sentence = "Run stopped"))
+  expect_identical(ledgr:::ledgr_result_stop(completion, ""), list(heading = "Run stopped", sentence = "The run stopped before completion"))
 })
 
 test_that("a clean overview shows DONE and zero cash refusals without routes", {
@@ -346,13 +346,13 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
           label <- if (window == "achieved") "Valued" else "Requested"
           fields <- paste0(window, c("_start_utc", "_end_utc"))
           expect_identical(sub(paste0("^", label, " +"), "", grep(paste0("^", label, " "), focused, value = TRUE)),
-                           paste(vapply(fields, stamp, ""), collapse = " "))
+                           paste(vapply(fields, stamp, ""), collapse = "   "))
         }
       }
       expect_match(grep("^Last Fully Valued ", focused, value = TRUE), stamp("last_fully_valued_ts_utc"), fixed = TRUE)
       expect_match(grep("^Last Executed ", focused, value = TRUE), "unknown$")
       expect_match(grep("^  Reason ", focused, value = TRUE), "valuation_horizon_exhausted$")
-      expect_match(grep("^  Affected IDs:", focused, value = TRUE), "AAA$")
+      expect_match(grep("^  Affected IDs", focused, value = TRUE), "AAA$")
       basis <- grep("^  Exposure Basis", focused)
       expect_match(paste(trimws(focused[basis:(basis + 1L)]), collapse = " "), "Last accepted close (gross)", fixed = TRUE)
       expect_lte(max(nchar(focused, type = "width")), width)
@@ -391,10 +391,10 @@ test_that("focused completion wraps affected IDs without losing them", {
 
     for (width in c(48L, 80L, 120L)) {
       shown <- withr::with_options(list(width = width), capture.output(print(completion)))
-      at <- grep("^  Affected IDs:", shown)
+      at <- grep("^  Affected IDs", shown)
       end <- grep("^  Affected Exposure", shown)
       entry <- shown[seq.int(at, end - 1L)]
-      entry[[1L]] <- sub("^  Affected IDs:", "", entry[[1L]])
+      entry[[1L]] <- sub("^  Affected IDs", "", entry[[1L]])
       recovered <- strsplit(paste0(sub("^ +", "", entry), collapse = ""), ", *")[[1L]]
       expect_identical(recovered, completion$affected_instrument_ids)
       expect_lte(max(nchar(shown, type = "width")), width)
@@ -424,6 +424,8 @@ test_that("the warning names both assumptions before the return and keeps declar
       expect_lte(max(nchar(headline, type = "width")), width)
       expect_length(grep("^WARNING:", printed), 1L)
       expect_lt(first_detail, grep("^Total Return ", printed))
+      terminal <- grep("^    AAA .*default: assumed worthless", printed)
+      if (width <= 80L) expect_match(printed[terminal + 1L], "^ {6}[^ ]")
       expect_lt(grep("frozen_terminal_position", printed, fixed = TRUE), grep("^Total Return ", printed))
       shown <- capture.output(print(summary(bt)))
       warning <- grep("^WARNING:", shown)
@@ -462,7 +464,7 @@ test_that("without completion evidence both prints show the recorded status and 
   focused <- capture.output(display <- withVisible(print(completion)))
   expect_identical(display, list(value = completion, visible = FALSE))
   expect_identical(focused, c("unevidenced | DONE", "", "Completion evidence unavailable.",
-    "Coverage of the requested period cannot be verified.", "unavailable cash refusals (insufficient_cash)"))
+    "Coverage of the requested period cannot be verified.", "Cash refusal count unavailable."))
   for (width in c(48L, 80L, 120L)) {
     expected_overview <- ws136_display(paste0("missing-overview-", width))
     expected_summary <- ws136_display(paste0("missing-summary-", width))

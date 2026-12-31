@@ -44,7 +44,7 @@ test_that("one refused member of a terminal group stops the whole group before a
   expect_identical(completion$completion_status, "INCOMPLETE")
   expect_identical(completion$stop_reason, "terminal_settlement_unsupported")
   expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
-    "Terminal settlement could not proceed for B (terminal_settlement_unsupported).", fixed = TRUE)
+    "No supported settlement applied to B (terminal_settlement_unsupported).", fixed = TRUE)
   ledger <- ledgr::ledgr_results(bt, "ledger")
   expect_identical(ledger$event_type, c("CASHFLOW", "CASHFLOW"))
   expect_identical(ledger$position_delta, c(2, 3))
@@ -125,7 +125,7 @@ test_that("an increased long target without a permissible risk mark stops a coun
   expect_identical(completion$completion_status, "INCOMPLETE")
   expect_identical(completion$stop_reason, "risk_mark_unavailable")
   expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
-    "needs a permissible price (risk_mark_unavailable).", fixed = TRUE)
+    "Risk checks found no permitted price for a new or larger position in AAA (risk_mark_unavailable).", fixed = TRUE)
   expect_identical(completion$affected_instrument_ids, "AAA")
   expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$pulse_count, 2L)
   expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(100, 100))

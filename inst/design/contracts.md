@@ -3869,7 +3869,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   otherwise attributed selector reads as its bare string.
 - The overview and summary lead with the run ID and recorded status, then
   the valued period or the requested and valued windows when they differ.
-  When no portfolio valuation was possible, they say so. Any required
+  When no portfolio valuation was possible, they say so and omit the prefix
+  heading. Any required
   assumption warning and its declaring arguments precede the returns.
   Without completion evidence they report the recorded status and explain
   that coverage cannot be verified. Metric admissibility is unchanged.
@@ -4035,7 +4036,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   `print(bt)`, `summary(bt)` and printed completion disclose the count
   once when positive and direct those cases to the
   diagnostics and to an executable `ledgr_run_explain()` call keyed by the
-  first counted row. Zero is silent. Keep unavailable evidence explicit. Cash refusals leave
+  first counted row. Zero is silent. A missing count prints `Cash refusal count unavailable.`
+  Cash refusals leave
   window completion, stop evidence and affected IDs unchanged. Run info,
   metrics and inventory do not acquire the count.
 - `ledgr_run_info()` and `summary()` project existing terminal completion
@@ -4087,8 +4089,12 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 
 <a id="contract-result-corporate-actions"></a>
 ### Corporate Actions And Valuation
-- Public run and summary output labels the four existing fidelity states as
-  `Economic events: NOT SUPPLIED`, `NONE`, `MODELED`, or `UNSUPPORTED`.
+- The overview and financial summary describe the four existing economic-event
+  fidelity states in sentences. The financial summary puts modeled events,
+  supplied events with no effect on held instruments, and a declared price
+  basis below annualization. It puts economic limits under Warnings when
+  present. The focused actions print labels the four states `NOT SUPPLIED`,
+  `NONE`, `MODELED`, and `UNSUPPORTED`.
   This asset-neutral headline does not rename the
   `ledgr_corporate_action_summary` value or claim support for token, derivative,
   funding, tax, or other new event families (Cut 20 LDG-3108).

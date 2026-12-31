@@ -1,18 +1,17 @@
 # WS136 amendment: Cut 72
 
-Packages A, B and C1 implement the maintainer's messages 35 and 36 and the
-release lead's follow-up. Execution, records, metric kernels and admissibility
-rules are unchanged.
+The WS12 follow-up applies the approved stop sentences, economic disclosures,
+warnings layout, completion spacing, metric labels and annotated routes to A,
+B and C1. The roadmap carries the proposed C2 selector.
 
 | File | Change |
 | --- | --- |
-| `R/availability-results.R` | Focused completion adds `run_id`, shows requested and valued coverage, and reports the stop, exposure and cash refusals from its own value. |
-| `R/backtest-results.R` | Overview adds initial equity, annualized return and Sharpe. Summary adds `capital` and groups metrics, execution and warnings. Both use the shared stop wording and financial rows. |
-| `R/valuation-summary.R` | Wraps declaring arguments and the warning to console width. |
+| `R/availability-results.R` | Widens the completion table gaps, aligns Affected IDs, and makes unrecorded times and unavailable counts explicit. |
+| `R/backtest-results.R` | Applies the stop and economic sentences, omits the empty-prefix heading, and revises summary warnings, trading labels, annualization and routes. |
+| `R/valuation-summary.R` | Indents continuations more deeply than the first line of the overview assumption detail. |
 | `inst/design/contracts.md` | Updates result reads, completion and valuation disclosure, and point-in-time disclosure. |
 | `man/print.ledgr_backtest.Rd`, `man/summary.ledgr_backtest.Rd`, `man/ledgr_run_completion.Rd`, `NEWS.md` | Describes the three displays, initial equity and the returned fields. |
-| `inst/design/horizon.md` | Records the proposed C2 execution selector for v0.3.1. |
-| Topic tests and `tests/testthat/fixtures/ws136-displays.txt` | Keep exact whole-block comparisons and add witnesses. [Expectation changes](expectation_changes.md) maps the old and new assertions. |
+| Topic tests and `tests/testthat/fixtures/result-displays/displays.txt` | Keep exact whole-block comparisons and add witnesses. [Expectation changes](expectation_changes.md) maps the old and new assertions. |
 | `gallery_replay.R`, `capture.R`, `verify.R`, `output/` | Update candidate replay for the amended groups, refresh captures and run controls. |
 
 ## Displaced item, where it is printed now
@@ -47,24 +46,24 @@ rules are unchanged.
 | Gallery | 24 candidate view checks passed. Moving the return out of its performance block failed as intended. The quoted refusal argument is the only capture line exceeding the 48-column width. |
 | Fault controls | 9 clean witnesses passed. All 8 planted faults were detected. |
 
-Debug-on R 4.6.1 topic results (one installation with the final R source
-loaded over the installed namespace for the last verification pass).
+Debug-on R 4.6.1 results from the installed follow-up package.
 
 | Topic file (without `test-` and `.R`) | Pass | Fail |
 | --- | ---: | ---: |
-| completion-and-valuation-disclosure | 593 | 0 |
-| corporate-actions-and-valuation | 198 | 0 |
-| persistence-completion-evidence | 208 | 0 |
+| completion-and-valuation-disclosure | 595 | 0 |
+| corporate-actions-and-valuation | 202 | 0 |
+| persistence-completion-evidence | 218 | 0 |
 | plan-and-result-disclosure | 96 | 0 |
 | result-reads-and-explanations | 890 | 0 |
 | snapshot-off-session-bars | 29 | 0 |
 | standard-metrics | 86 | 0 |
+| units-price-basis-and-universe | 37 | 0 |
 | valuation-and-terminal-outcomes | 216 | 0 |
-| **Total** | **2316** | **0** |
+| **Total** | **2369** | **0** |
 
 ## Production and handoff
 
-The `R/` diff adds 253 lines and removes 345 lines (-92 net), with roxygen.
+The WS12 follow-up adds 59 lines and removes 31 in `R/` (+28 net), with roxygen.
 One ordered equity query replaces the overview's aggregate headline query.
 It supplies the default annualized return and Sharpe without a second
 equity query or fill extraction. The existing context and ledger queries
@@ -73,10 +72,11 @@ the sizing diagnostic summary, currency and latest-exposure reads, and the
 conditional schedule read. It keeps valuation and action reads for material
 disclosures. The full summary adds a single equity-bounds query for capital.
 
-The mixed terminal-stop group can include a missing mark alongside a refused
-settlement, so its wording states that settlement could not proceed. Prior
-stale marks remain visible when a later valuation stops. The focused run-info
-route retains the exact schedule counts and fill-timing evidence.
+The fold uses the affordability code for a finite cash difference outside the
+allowed tolerance and has no recorded stop time. A terminal batch can mix
+refused and unpriceable settlements. None applied to the affected IDs. The
+quantity-policy code also covers refused dividends and incomplete or unmodeled
+facts. Prior stale marks remain visible when a later valuation stops.
 
 Independent review, maintainer disposition of the expectations and visual
 acceptance, representative timing by the release lead, and combined

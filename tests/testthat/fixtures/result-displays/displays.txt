@@ -23,8 +23,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                100.00%
@@ -34,24 +34,24 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
   Annualized metrics withheld because the run stopped early.
   2 cash refusals (insufficient_cash)
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit distributions.
 
 First cash refusal:
   ledgr_run_explain(bt, "BBB", "2020-01-01 16:00:00")
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ first-overview
 first-screen | INCOMPLETE
 
@@ -76,8 +76,8 @@ Closed Trades             0
 
 Annualized metrics withheld because the run stopped early.
 2 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
-Price basis: split_adjusted (declared)
+Economic events not supplied. Returns may omit distributions.
+Price basis split_adjusted (declared).
 
 First cash refusal:
   ledgr_run_explain(bt, "BBB", "2020-01-01 16:00:00")
@@ -114,9 +114,9 @@ Closed Trades             0
 Annualized metrics withheld because the run
   stopped early.
 2 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit
-  distributions
-Price basis: split_adjusted (declared)
+Economic events not supplied. Returns may omit
+  distributions.
+Price basis split_adjusted (declared).
 
 First cash refusal:
   ledgr_run_explain(bt,
@@ -156,8 +156,10 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no
+    closed trades)
+  Average Trade             unavailable (no
+    closed trades)
 
 Exposure
   Time in Market                100.00%
@@ -167,16 +169,16 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily
-  (default))
+Annualization: 252 periods/year (US equity
+  daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
   Annualized metrics withheld because the run
   stopped early.
   2 cash refusals (insufficient_cash)
-  Economic events: NOT SUPPLIED - returns may
-  omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit
+  distributions.
 
 First cash refusal:
   ledgr_run_explain(bt,
@@ -185,11 +187,13 @@ First cash refusal:
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and
+    history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill
+    timing and schedule
 @@ quoted-completion-48
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr... | INCOMPLETE
 Run ID: rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr
@@ -205,7 +209,7 @@ Last Executed      unknown
 Valuation stopped
   Time               2020-01-03 16:00:00 UTC
   Reason             valuation_horizon_exhausted
-  Affected IDs:      AAA
+  Affected IDs       AAA
   Affected Exposure  $20.00
   Exposure Basis     Last accepted close (gross)
 
@@ -251,8 +255,10 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no
+    closed trades)
+  Average Trade             unavailable (no
+    closed trades)
 
 Exposure
   Time in Market                100.00%
@@ -262,23 +268,25 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily
-  (default))
+Annualization: 252 periods/year (US equity
+  daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
   Annualized metrics withheld because the run
   stopped early.
-  Economic events: NOT SUPPLIED - returns may
-  omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit
+  distributions.
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and
+    history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill
+    timing and schedule
 @@ missing-overview-48
 unevidenced | DONE
 
@@ -298,10 +306,10 @@ Sharpe Ratio             18.33
 
 Closed Trades             0
 
-unavailable cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit
-  distributions
-Price basis: split_adjusted (declared)
+Cash refusal count unavailable.
+Economic events not supplied. Returns may omit
+  distributions.
+Price basis split_adjusted (declared).
 
 Use summary(bt) for metrics and evidence.
 @@ missing-summary-48
@@ -326,8 +334,10 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no
+    closed trades)
+  Average Trade             unavailable (no
+    closed trades)
 
 Exposure
   Time in Market                 75.00%
@@ -337,22 +347,24 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily
-  (default))
+Annualization: 252 periods/year (US equity
+  daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
-  unavailable cash refusals (insufficient_cash)
-  Economic events: NOT SUPPLIED - returns may
-  omit distributions
-  Price basis: split_adjusted (declared)
+  Cash refusal count unavailable.
+  Economic events not supplied. Returns may omit
+  distributions.
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and
+    history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill
+    timing and schedule
 @@ quoted-overview-80
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr | INCOMPLETE
 
@@ -377,8 +389,8 @@ Closed Trades             0
 
 Annualized metrics withheld because the run stopped early.
 2 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
-Price basis: split_adjusted (declared)
+Economic events not supplied. Returns may omit distributions.
+Price basis split_adjusted (declared).
 
 First cash refusal:
   ledgr_run_explain(bt,
@@ -412,8 +424,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                100.00%
@@ -423,13 +435,13 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
   Annualized metrics withheld because the run stopped early.
   2 cash refusals (insufficient_cash)
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit distributions.
 
 First cash refusal:
   ledgr_run_explain(bt,
@@ -438,17 +450,17 @@ First cash refusal:
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ quoted-completion-80
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr | INCOMPLETE
 
-UTC       From                Through
-Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
-Valued    2020-01-01 16:00:00 2020-01-02 16:00:00
+UTC         From                  Through
+Requested   2020-01-01 16:00:00   2020-01-04 16:00:00
+Valued      2020-01-01 16:00:00   2020-01-02 16:00:00
 
 Last Fully Valued  2020-01-02 16:00:00
 Last Executed      unknown
@@ -456,7 +468,7 @@ Last Executed      unknown
 Valuation stopped
   Time               2020-01-03 16:00:00 UTC
   Reason             valuation_horizon_exhausted
-  Affected IDs:      AAA
+  Affected IDs       AAA
   Affected Exposure  $20.00
   Exposure Basis     Last accepted close (gross)
 
@@ -495,8 +507,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                100.00%
@@ -506,20 +518,20 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
   Annualized metrics withheld because the run stopped early.
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit distributions.
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ missing-overview-80
 unevidenced | DONE
 
@@ -537,9 +549,9 @@ Sharpe Ratio             18.33
 
 Closed Trades             0
 
-unavailable cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
-Price basis: split_adjusted (declared)
+Cash refusal count unavailable.
+Economic events not supplied. Returns may omit distributions.
+Price basis split_adjusted (declared).
 
 Use summary(bt) for metrics and evidence.
 @@ missing-summary-80
@@ -563,8 +575,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                 75.00%
@@ -574,20 +586,20 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
-  unavailable cash refusals (insufficient_cash)
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Cash refusal count unavailable.
+  Economic events not supplied. Returns may omit distributions.
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ quoted-overview-120
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr | INCOMPLETE
 
@@ -612,8 +624,8 @@ Closed Trades             0
 
 Annualized metrics withheld because the run stopped early.
 2 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
-Price basis: split_adjusted (declared)
+Economic events not supplied. Returns may omit distributions.
+Price basis split_adjusted (declared).
 
 First cash refusal:
   ledgr_run_explain(bt, "Buy \"this instrument\" with a deliberately long identifier", "2020-01-01 16:00:00")
@@ -645,8 +657,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                100.00%
@@ -656,30 +668,30 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
   Annualized metrics withheld because the run stopped early.
   2 cash refusals (insufficient_cash)
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit distributions.
 
 First cash refusal:
   ledgr_run_explain(bt, "Buy \"this instrument\" with a deliberately long identifier", "2020-01-01 16:00:00")
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ quoted-completion-120
 rrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrrr | INCOMPLETE
 
-UTC       From                Through
-Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
-Valued    2020-01-01 16:00:00 2020-01-02 16:00:00
+UTC         From                  Through
+Requested   2020-01-01 16:00:00   2020-01-04 16:00:00
+Valued      2020-01-01 16:00:00   2020-01-02 16:00:00
 
 Last Fully Valued  2020-01-02 16:00:00
 Last Executed      unknown
@@ -687,7 +699,7 @@ Last Executed      unknown
 Valuation stopped
   Time               2020-01-03 16:00:00 UTC
   Reason             valuation_horizon_exhausted
-  Affected IDs:      AAA
+  Affected IDs       AAA
   Affected Exposure  $20.00
   Exposure Basis     Last accepted close (gross)
 
@@ -724,8 +736,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                100.00%
@@ -735,20 +747,20 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
   Annualized metrics withheld because the run stopped early.
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit distributions.
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ missing-overview-120
 unevidenced | DONE
 
@@ -766,9 +778,9 @@ Sharpe Ratio             18.33
 
 Closed Trades             0
 
-unavailable cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
-Price basis: split_adjusted (declared)
+Cash refusal count unavailable.
+Economic events not supplied. Returns may omit distributions.
+Price basis split_adjusted (declared).
 
 Use summary(bt) for metrics and evidence.
 @@ missing-summary-120
@@ -792,8 +804,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                 75.00%
@@ -803,20 +815,20 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
-  unavailable cash refusals (insufficient_cash)
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Cash refusal count unavailable.
+  Economic events not supplied. Returns may omit distributions.
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ fee-overview
 fee | DONE
 2020-01-01 16:00:00 to 2020-01-02 16:00:00 UTC
@@ -832,8 +844,8 @@ Sharpe Ratio            N/A
 Closed Trades             0
 
 1 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
-Price basis: split_adjusted (declared)
+Economic events not supplied. Returns may omit distributions.
+Price basis split_adjusted (declared).
 
 First cash refusal:
   ledgr_run_explain(bt, "AAA", "2020-01-01 16:00:00")
@@ -859,8 +871,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                  0.00%
@@ -870,29 +882,29 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
   1 cash refusals (insufficient_cash)
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit distributions.
 
 First cash refusal:
   ledgr_run_explain(bt, "AAA", "2020-01-01 16:00:00")
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ fee-completion
 fee | DONE
 
-UTC       From                Through
-Requested 2020-01-01 16:00:00 2020-01-02 16:00:00
-Valued    2020-01-01 16:00:00 2020-01-02 16:00:00
+UTC         From                  Through
+Requested   2020-01-01 16:00:00   2020-01-02 16:00:00
+Valued      2020-01-01 16:00:00   2020-01-02 16:00:00
 
 Last Fully Valued  2020-01-02 16:00:00
 Last Executed      unknown
@@ -917,8 +929,8 @@ Sharpe Ratio            N/A
 
 Closed Trades             0
 
-Economic events: NOT SUPPLIED - returns may omit distributions
-Price basis: split_adjusted (declared)
+Economic events not supplied. Returns may omit distributions.
+Price basis split_adjusted (declared).
 
 Use summary(bt) for metrics and evidence.
 @@ halt-summary
@@ -940,8 +952,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                  0.00%
@@ -951,25 +963,25 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit distributions.
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ halt-completion
 halt | DONE
 
-UTC       From                Through
-Requested 2020-01-01 16:00:00 2020-01-02 16:00:00
-Valued    2020-01-01 16:00:00 2020-01-02 16:00:00
+UTC         From                  Through
+Requested   2020-01-01 16:00:00   2020-01-02 16:00:00
+Valued      2020-01-01 16:00:00   2020-01-02 16:00:00
 
 Last Fully Valued  2020-01-02 16:00:00
 Last Executed      unknown
@@ -989,8 +1001,8 @@ Sharpe Ratio            N/A
 
 Closed Trades             0
 
-Economic events: NOT SUPPLIED - returns may omit distributions
-Price basis: split_adjusted (declared)
+Economic events not supplied. Returns may omit distributions.
+Price basis split_adjusted (declared).
 
 Use summary(bt) for metrics and evidence.
 @@ hold-summary
@@ -1012,8 +1024,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                  0.00%
@@ -1023,25 +1035,25 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit distributions.
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ hold-completion
 hold | DONE
 
-UTC       From                Through
-Requested 2020-01-01 16:00:00 2020-01-03 16:00:00
-Valued    2020-01-01 16:00:00 2020-01-03 16:00:00
+UTC         From                  Through
+Requested   2020-01-01 16:00:00   2020-01-03 16:00:00
+Valued      2020-01-01 16:00:00   2020-01-03 16:00:00
 
 Last Fully Valued  2020-01-03 16:00:00
 Last Executed      unknown
@@ -1062,8 +1074,8 @@ Sharpe Ratio            N/A
 Closed Trades             0
 
 2 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
-Price basis: split_adjusted (declared)
+Economic events not supplied. Returns may omit distributions.
+Price basis split_adjusted (declared).
 
 First cash refusal:
   ledgr_run_explain(bt, "BBB", "2020-01-01 16:00:00")
@@ -1089,8 +1101,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                 66.67%
@@ -1100,29 +1112,29 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
   2 cash refusals (insufficient_cash)
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit distributions.
 
 First cash refusal:
   ledgr_run_explain(bt, "BBB", "2020-01-01 16:00:00")
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ mixed-completion
 mixed | DONE
 
-UTC       From                Through
-Requested 2020-01-01 16:00:00 2020-01-03 16:00:00
-Valued    2020-01-01 16:00:00 2020-01-03 16:00:00
+UTC         From                  Through
+Requested   2020-01-01 16:00:00   2020-01-03 16:00:00
+Valued      2020-01-01 16:00:00   2020-01-03 16:00:00
 
 Last Fully Valued  2020-01-03 16:00:00
 Last Executed      2020-01-02 09:30:00
@@ -1148,8 +1160,8 @@ Sharpe Ratio            N/A
 Closed Trades             0
 
 4 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
-Price basis: split_adjusted (declared)
+Economic events not supplied. Returns may omit distributions.
+Price basis split_adjusted (declared).
 
 First cash refusal:
   ledgr_run_explain(bt, "AAA", "2020-01-01 16:00:00")
@@ -1175,8 +1187,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                  0.00%
@@ -1186,29 +1198,29 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
   4 cash refusals (insufficient_cash)
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit distributions.
 
 First cash refusal:
   ledgr_run_explain(bt, "AAA", "2020-01-01 16:00:00")
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ repeated-completion
 repeated | DONE
 
-UTC       From                Through
-Requested 2020-01-01 16:00:00 2020-01-03 16:00:00
-Valued    2020-01-01 16:00:00 2020-01-03 16:00:00
+UTC         From                  Through
+Requested   2020-01-01 16:00:00   2020-01-03 16:00:00
+Valued      2020-01-01 16:00:00   2020-01-03 16:00:00
 
 Last Fully Valued  2020-01-03 16:00:00
 Last Executed      unknown
@@ -1243,8 +1255,8 @@ Closed Trades             0
 
 Annualized metrics withheld because the run stopped early.
 2 cash refusals (insufficient_cash)
-Economic events: NOT SUPPLIED - returns may omit distributions
-Price basis: split_adjusted (declared)
+Economic events not supplied. Returns may omit distributions.
+Price basis split_adjusted (declared).
 
 First cash refusal:
   ledgr_run_explain(bt, "BBB", "2020-01-01 16:00:00")
@@ -1276,8 +1288,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                100.00%
@@ -1287,30 +1299,30 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Price basis split_adjusted (declared).
 
 Warnings
   Annualized metrics withheld because the run stopped early.
   2 cash refusals (insufficient_cash)
-  Economic events: NOT SUPPLIED - returns may omit distributions
-  Price basis: split_adjusted (declared)
+  Economic events not supplied. Returns may omit distributions.
 
 First cash refusal:
   ledgr_run_explain(bt, "BBB", "2020-01-01 16:00:00")
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ stop-completion
 stop | INCOMPLETE
 
-UTC       From                Through
-Requested 2020-01-01 16:00:00 2020-01-04 16:00:00
-Valued    2020-01-01 16:00:00 2020-01-02 16:00:00
+UTC         From                  Through
+Requested   2020-01-01 16:00:00   2020-01-04 16:00:00
+Valued      2020-01-01 16:00:00   2020-01-02 16:00:00
 
 Last Fully Valued  2020-01-02 16:00:00
 Last Executed      unknown
@@ -1318,7 +1330,7 @@ Last Executed      unknown
 Valuation stopped
   Time               2020-01-03 16:00:00 UTC
   Reason             valuation_horizon_exhausted
-  Affected IDs:      AAA
+  Affected IDs       AAA
   Affected Exposure  $20.00
   Exposure Basis     Last accepted close (gross)
 
@@ -1357,8 +1369,8 @@ Risk
 
 Trading
   Closed Trades                   0
-  Win Rate                  unavailable
-  Average Trade             unavailable
+  Win Rate                  unavailable (no closed trades)
+  Average Trade             unavailable (no closed trades)
 
 Exposure
   Time in Market                 60.00%
@@ -1368,21 +1380,21 @@ Execution
   Execution Clock: declared_sessions
   Quantity steps: whole units (default).
 
-Annualization: 252 periods/year (US equity daily (default))
+Annualization: 252 periods/year (US equity daily, default)
+Economic events modeled. Configured settlement conventions were exercised.
+Price basis split_adjusted (declared).
 
 Warnings
-  Economic events: MODELED - configured settlement conventions were exercised
-  Price basis: split_adjusted (declared)
   Valuation: FROZEN - 1 holding frozen (longest 2 sessions, max 20 or 16.67% of
   equity)
 
 Further details:
   summary(bt, what = "completion")
-  summary(bt, what = "valuation")
+  summary(bt, what = "valuation") - prices and history policy
   summary(bt, what = "actions")
   summary(bt, what = "sizing")
   ledgr_results(bt, "diagnostics")
-  ledgr_run_info() for fill timing and schedules
+  ledgr_run_info(snapshot, bt$run_id) - fill timing and schedule
 @@ first-done
 result | DONE
 2020-01-01 to 2020-01-03 UTC
@@ -1397,8 +1409,8 @@ Sharpe Ratio             11.22
 
 Closed Trades             0
 
-Economic events: NOT SUPPLIED - returns may omit distributions
-Price basis: UNDECLARED - distribution double counting cannot be ruled out
+Economic events not supplied. Returns may omit distributions.
+Price basis undeclared. Distributions may be counted twice.
 
 Use summary(bt) for metrics and evidence.
 @@ end

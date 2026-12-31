@@ -43,7 +43,7 @@ are \code{NA_character_} and a missing UTC time when the count is \code{0L} or
 unavailable. The print offers \code{ledgr_run_explain()} with both keys and
 returns \code{x} invisibly. The print shows requested and valued periods, the
 last valuation and execution, and any recorded stop. Zero cash refusals
-are silent and unavailable counts are explicit.
+are silent. A missing count prints \verb{Cash refusal count unavailable.}
 }
 
 \seealso{

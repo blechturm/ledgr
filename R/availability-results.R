@@ -156,7 +156,7 @@ ledgr_run_completion_info_many <- function(con, run_ids) {
 #' unavailable. The print offers `ledgr_run_explain()` with both keys and
 #' returns `x` invisibly. The print shows requested and valued periods, the
 #' last valuation and execution, and any recorded stop. Zero cash refusals
-#' are silent and unavailable counts are explicit.
+#' are silent. A missing count prints `Cash refusal count unavailable.`
 #' @seealso [summary.ledgr_backtest()]
 #' @name ledgr_run_completion
 NULL
@@ -242,7 +242,8 @@ ledgr_cash_refusal_hint <- function(completion, width) {
 ledgr_cash_refusal_line <- function(completion) {
   count <- completion$insufficient_cash_count
   if (isTRUE(count == 0L)) return(NULL)
-  paste(if (is.na(count)) "unavailable" else ledgr_display_quantity(count),
+  if (is.na(count)) return("Cash refusal count unavailable.")
+  paste(ledgr_display_quantity(count),
         "cash refusals (insufficient_cash)")
 }
 
@@ -252,7 +253,7 @@ ledgr_cash_refusal_routes <- function(completion, width) {
 }
 
 ledgr_focused_affected_ids <- function(ids, width) {
-  label <- "Affected IDs:"
+  label <- "Affected IDs"
   ids <- ids[!is.na(ids) & nzchar(ids)]
   if (!length(ids)) ids <- "none recorded"
   quoted <- grepl('[,"\\\\]|[[:cntrl:]]|^ | $', ids)
@@ -319,9 +320,10 @@ print.ledgr_run_completion <- function(x, ...) {
   labels[is.na(instants)] <- "unknown"
   date_width <- max(7L, ledgr_text_width(labels[1:4]))
   if (11L + 2L * date_width <= width) {
+    gap <- if (15L + 2L * date_width <= width) "   " else " "
     windows <- paste(ledgr_pad_text(c("UTC", "Requested", "Valued"), 9L),
       ledgr_pad_text(c("From", labels[1L], labels[3L]), date_width),
-      c("Through", labels[2L], labels[4L]), sep = " ")
+      c("Through", labels[2L], labels[4L]), sep = gap)
   } else if (9L + 2L * date_width <= width) {
     windows <- paste(ledgr_pad_text(c("UTC", "From", "Through"), 7L),
       ledgr_pad_text(c("Requested", labels[1L], labels[2L]), date_width),
@@ -345,7 +347,7 @@ print.ledgr_run_completion <- function(x, ...) {
     at <- x$affected_exposure_ts_utc
     basis <- x$affected_exposure_basis
     cat(c("", stop$heading %||% "Run stopped",
-      entry("Time", if (is.na(at)) "unknown (no stop time recorded)" else paste(ledgr_display_time(at), "UTC"), "  "),
+      entry("Time", if (is.na(at)) "not recorded" else paste(ledgr_display_time(at), "UTC"), "  "),
       entry("Reason", if (is.na(x$stop_reason)) "unknown" else x$stop_reason, "  "),
       paste0("  ", ledgr_focused_affected_ids(x$affected_instrument_ids, width - 2L)),
       entry("Affected Exposure", if (is.finite(x$affected_exposure)) {

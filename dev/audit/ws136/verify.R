@@ -141,8 +141,8 @@ if (args[[2L]] == "base") {
   green(reads, offline)
 
   red("cash count duplicated", presentation, overview, "ledgr_cash_refusal_line",
-      c('  paste(if (is.na(count))', '"cash refusals (insufficient_cash)")'),
-      c('  rep(paste(if (is.na(count))', '"cash refusals (insufficient_cash)"), 2L)'),
+      c('  paste(ledgr_display_quantity(count),', '"cash refusals (insufficient_cash)")'),
+      c('  rep(paste(ledgr_display_quantity(count),', '"cash refusals (insufficient_cash)"), 2L)'),
       "cash refusals (insufficient_cash)")
   red("quoted instrument broken across lines", presentation, overview, "ledgr_cash_refusal_hint",
       "line <- paste(first, instrument, time)",

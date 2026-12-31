@@ -115,7 +115,7 @@ risk-free rate converted to a per-period return;
 }
 
 If there are no closed trade rows, Closed Trades is zero and win rate and
-average trade are printed as not available. If registered features cannot
+average trade print as unavailable (no closed trades). If registered features cannot
 become usable because an instrument has fewer bars than the feature contract
 requires, the summary prints a compact Warmup Diagnostics section naming the
 feature ID, instrument ID, required bars, and available bars.

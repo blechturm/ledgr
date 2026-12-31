@@ -106,7 +106,7 @@ test_that("incomplete terminal evidence reopens and repeats unchanged without re
       expect_identical(missing$insufficient_cash_count, NA_integer_)
       expect_identical(capture.output(print(missing)),
         c("prefix | INCOMPLETE", "", "Completion evidence unavailable.",
-          "Coverage of the requested period cannot be verified.", "unavailable cash refusals (insufficient_cash)"))
+          "Coverage of the requested period cannot be verified.", "Cash refusal count unavailable."))
     }
     refusal <- if (grepl("run_diagnostics", sql, fixed = TRUE)) "ledgr_diagnostic_corrupt" else "ledgr_run_terminal_evidence_invalid"
     expect_error(ledgr::ledgr_run(exp, run_id = "prefix"), class = refusal)
@@ -236,8 +236,9 @@ test_that("a stopped intraday rotation reopens on the sealed bar axis without re
   on.exit(close(bt), add = TRUE)
   completion <- summary(bt, what = "completion")
   expect_identical(completion$stop_reason, "affordability_reconciliation_failed")
+  expect_match(grep("^  Time ", capture.output(print(completion)), value = TRUE), "not recorded$")
   expect_identical(ledgr:::ledgr_result_stop_block(completion, 120L),
-    c("", "Recorded cash did not reconcile. No stop time is recorded (affordability_reconciliation_failed)."))
+    c("", "Recorded cash differed from the expected balance by more than allowed (affordability_reconciliation_failed).", "Time not recorded."))
   expect_identical(completion$achieved_end_utc, times[2])
   expect_identical(ledgr::ledgr_results(bt, "equity")$ts_utc, times[1:2])
   opened <- ledgr::ledgr_run_open(snapshot, "rotate")
@@ -292,6 +293,7 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
         expect_identical(grep("^No portfolio valuation was possible[.]$", lines, value = TRUE),
           "No portfolio valuation was possible.")
         expect_length(grep("^Valued ", lines), 0L)
+        expect_false("Performance through last valuation" %in% lines)
         requested_text <- paste(trimws(lines), collapse = " ")
         for (endpoint in format(requested, "%Y-%m-%d %H:%M:%S", tz = "UTC")) {
           expect_match(requested_text, endpoint, fixed = TRUE)

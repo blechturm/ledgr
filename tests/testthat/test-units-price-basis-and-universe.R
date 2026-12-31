@@ -51,7 +51,7 @@ test_that("a bar-native experiment runs with an undeclared basis and shows it as
   # Not the assumed split-adjusted default of an availability-aware run.
   expect_identical(corporate$price_basis, "undeclared")
   expect_false(corporate$price_basis_default)
-  expect_true(any(startsWith(utils::capture.output(print(bt)), "Price basis: UNDECLARED")))
+  expect_true(any(startsWith(utils::capture.output(print(bt)), "Price basis undeclared.")))
   expect_false(any(grepl("assumed default", utils::capture.output(print(bt)), fixed = TRUE)))
 })
 

@@ -91,7 +91,7 @@ test_that("held refused facts count as unsupported while unheld facts only count
     if (strict) {
       expect_identical(summary(bt, what = "completion")$stop_reason, "corporate_action_quantity_refused")
       expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
-        "The policy refused a corporate action on A (corporate_action_quantity_refused).", fixed = TRUE)
+        "The corporate-action policy blocked an action on A (corporate_action_quantity_refused).", fixed = TRUE)
       expect_identical(report$choice_counts[["unsupported_quantity.report_only"]], 0L)
       expect_identical(ledgr::ledgr_run_info(source, bt$run_id)$pulse_count, 2L)
       d <- ledgr::ledgr_results(bt, "diagnostics")
@@ -104,7 +104,7 @@ test_that("held refused facts count as unsupported while unheld facts only count
       expect_identical(report$choice_counts[["unsupported_quantity.report_only"]], 1L)
     }
     printed <- capture.output(summary(bt))
-    expect_true(any(grepl("Economic events: UNSUPPORTED", printed, fixed = TRUE)))
+    expect_true(any(grepl("Economic events unsupported.", printed, fixed = TRUE)))
     # Both counts are shown: held at entitlement (1) and every sealed refusal (2).
     expect_true(any(grepl("basis_unverified: 1", printed, fixed = TRUE)))
     expect_true(any(grepl("basis_unverified: 2", printed, fixed = TRUE)))
@@ -137,7 +137,7 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
 test_that("absent unheld and represented facts have distinct economic event headlines", {
   absent <- result_backtest(list(A = rep(10, 4)), function(ctx, params) ctx$flat())
   expect_identical(summary(absent, what = "actions")$corporate_action_fidelity, "not_supplied")
-  expect_true(any(grepl("Economic events: NOT SUPPLIED", capture.output(print(absent)), fixed = TRUE)))
+  expect_true(any(grepl("Economic events not supplied.", capture.output(print(absent)), fixed = TRUE)))
   fact <- ledgr::ledgr_facts_equity_corporate_actions(result_cash_fact("dividend", "A", 0.5))
   snapshot <- availability_snapshot(list(A = rep(10, 4)), families = list(fact),
     venue_id = "XNYS", knowledge_time = NULL)
@@ -150,8 +150,15 @@ test_that("absent unheld and represented facts have distinct economic event head
     report <- summary(bt, what = "actions")
     expect_identical(report$corporate_action_fidelity, if (qty == 0) "none" else "modeled")
     expect_identical(report$gross_cash_posted, qty * 0.5)
-    expect_true(any(grepl(if (qty == 0) "Economic events: NONE" else "Economic events: MODELED",
+    expect_true(any(grepl(if (qty == 0) "Economic events supplied." else "Economic events modeled.",
       capture.output(print(bt)), fixed = TRUE)))
+    financial <- capture.output(print(summary(bt)))
+    annualization <- grep("^Annualization:", financial)
+    expect_identical(financial[(annualization + 1L):(annualization + 2L)], c(
+      if (qty == 0) "Economic events supplied. No held instruments were affected." else
+        "Economic events modeled. Configured settlement conventions were exercised.",
+      "Price basis split_adjusted (declared)."))
+    expect_false("Warnings" %in% financial)
     close(bt)
   }
 })
@@ -267,7 +274,7 @@ test_that("cash refusal stops at the effective pulse without posting the dividen
     expect_identical(completion$completion_status, "INCOMPLETE")
     expect_identical(completion$stop_reason, "corporate_action_cash_refused")
     expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
-      "The policy refused a corporate-action cash settlement for", fixed = TRUE)
+      "The corporate-action policy blocked a cash settlement for", fixed = TRUE)
     expect_identical(completion$affected_instrument_ids, "A")
     expect_identical(ledgr::ledgr_run_info(snapshot, bt$run_id)$pulse_count, 2L)
     expect_identical(ledgr::ledgr_results(bt, "equity")$equity, c(120, 120))
@@ -326,7 +333,7 @@ test_that("terminal mark refusal prints only STOPPED and assumed terminals warn 
       if (missing) {
         expect_length(grep("^Valuation stopped on 2020-01-02 16:00:00[.]$", output), 1L)
         expect_match(paste(trimws(output), collapse = " "),
-          "The terminal outcome of A needs a permissible price (terminal_mark_unavailable).", fixed = TRUE)
+          "The price needed to settle A was unavailable (terminal_mark_unavailable).", fixed = TRUE)
         expect_false(any(grepl("Valuation: (CURRENT|STALE|FROZEN)", output)))
       } else {
         warning <- grep("[Ww]arning|[Aa]ssumption", output)
