@@ -4362,8 +4362,16 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   walk-forward identity. Optional package projections such as `xts` are
   external evidence only and must remain `Suggests`-only with no `NAMESPACE`
   imports.
-- Retained return rows carry their candidate terminal status. Achieved
-  `INCOMPLETE` prefixes may remain visible as explicitly incomplete evidence,
+- Retained observations must match the source sweep, original candidate row
+  and ID before narrowing. A filtered view may inherit rows for proved
+  omitted owners. Save only member observations, preserving the full input
+  map. Reject stored orphans and inconsistent evidence before projection.
+  Missing promised evidence carries `reason = "missing_promised_evidence"`.
+- Long returns carry each owner's terminal status, including on the structural
+  first missing return. Each history spans the recorded achieved endpoints
+  with distinct increasing timestamps and consecutive saved pulse indexes
+  starting at one. A stop before valuation supplies a typed empty prefix.
+  `INCOMPLETE` prefixes remain visible as explicitly incomplete evidence,
   but complete-panel projections, selection, candidate extraction, and
   promotion exclude or reject them even through `allow_failed` paths.
   Candidate extraction fails with `ledgr_incomplete_sweep_candidate`, and
@@ -4378,7 +4386,11 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   marks the fold and session `PARTIAL`, preserves the achieved evidence, and
   ends a carry-state chain without constructing a later opening state or fold.
   Candidate and session identity formats remain unchanged.
-- `ledgr_sweep_returns_wide()` reserves `ts_utc` as its structural timestamp
+- Wide returns and equity require a nonempty population of distinct completed
+  IDs. The default requests the entire supplied view. Refuse ineligible
+  populations with ordered `excluded_candidate_ids`. Preserve the first-seen
+  timestamp union and gaps among completed series without inferring dates.
+  `ledgr_sweep_returns_wide()` reserves `ts_utc` as its structural timestamp
   column. A candidate ID equal to `ts_utc` or beginning with
   `..ledgr_candidate_` is represented by that prefix followed by the lowercase
   hexadecimal form of its UTF-8 bytes. The column name is intrinsically
@@ -4394,7 +4406,13 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   identifiers. Saved-sweep reopen must never reconstruct retained trade
   evidence from fills; consumers that require trade evidence must fail closed
   with retained-trade condition classes when the evidence is unretained or
-  missing. Retained trade evidence is not execution, candidate, run, config, or
+  missing. Require sequences from one through each recorded trade count.
+  Default to completed candidates. Warn once with `ledgr_sweep_trades_excluded`
+  and `excluded_candidate_ids` in view order when excluding any owner, even
+  if none qualify. Named requests permit completed and incomplete owners.
+  Reject named failures. Public trades append character `status` from the
+  validated owner, including the typed zero-trade schema.
+  Retained trade evidence is not execution, candidate, run, config, or
   walk-forward identity.
 
 <a id="contract-result-validation-diagnostics"></a>

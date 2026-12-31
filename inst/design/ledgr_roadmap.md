@@ -704,6 +704,37 @@ authority or release prerequisite. This amendment adds no work,
 qualification requirement or release gate to v0.3.0 and authorises no
 compilation work or new runtime dependency.
 
+<a id="benchmark-consolidation"></a>
+### Benchmark consolidation across v0.3.x
+
+**Maintainer decision, 2026-12-31.** From v0.3.1, develop a representative
+workload alongside each substantial new research capability. Ask what
+result a researcher should get, what time and memory it costs, and which
+existing workloads could regress. Extend an existing case where it already
+exercises the behaviour. Editorial changes need no dedicated benchmark.
+
+Keep the [three uses of ledgr-bench](https://github.com/blechturm/ledgr-bench/blob/06fb7c9ff5ac8fe58b3fcce43a66fdbae2d26ea7/DESIGN.md#what-this-repository-is-for)
+together in Docker. Stable synthetic workloads support comparisons across
+releases, capability baselines and comparisons with peers that support
+the same task. Keep targeted regression checks, internal profiling and
+platform-specific qualification in ledgr. Keep licensed inputs and private
+studies in ledgr-research. Share public fixtures, expected results and
+measurement utilities where the work, clocks and evidence requirements
+agree. Keep Linux process memory and Windows worker memory distinct.
+
+Run small cases during development, affected regressions at integration
+and the applicable suite on the release build. Preserve the distinction
+between development timings and publishable results. Existing qualification,
+evidence reuse and publication rules stand. This adds no release gate and
+changes no v0.3.0 scope or obligations.
+
+Start with [one PIT workload](#pit-benchmark). From [v0.3.2](#equity-continuity),
+carry it forward and apply the same approach to corporate actions, checking
+recipient holdings and cash before timing. Retire a superseded script once
+its replacement covers the required evidence and historical results remain
+reproducible. Use actual preparation time, reruns and maintenance effort
+to decide which recurring steps merit automation.
+
 ### v0.3.x · Quantitative equity research
 
 Build on v0.3.0's inspectable, portable daily equity experiments. Follow
@@ -776,6 +807,27 @@ Link to the exact timing rules in help. For indicators, use the generated
 catalogue for reference and teach one representative recipe per task.
 Check whether readers can find a supported form without reading a long
 catalogue in a tutorial.
+
+<a id="pit-benchmark"></a>
+##### First reusable capability benchmark in v0.3.1
+
+Bound the [consolidation work](#benchmark-consolidation) to one synthetic
+workload. Reuse the filing amendment in the value-plus-momentum example.
+Check the value and rank before and after the amendment, then reopen the
+run and verify that the earlier decision still uses the original filing.
+Establish the expected answers independently of the timed implementation.
+
+Review only the v0.3.0 campaign components needed for this case. Record
+which existing Docker and package checks cover it and any remaining gap.
+Adapt the minimum needed to run it through the public API. Rehearse the
+complete command early, including setup and checks. Record elapsed time,
+memory, launch count and the command needed to repeat it. Use the first
+release measurement as the baseline for later versions.
+
+Stop there for v0.3.1. PIT research remains primary. If the case exposes
+a need for shared infrastructure beyond a bounded adaptation, bring that
+gap back for prioritisation. Leave wholesale migration, a new runner and
+general reporting automation outside this release.
 
 <a id="research-read-followups"></a>
 ##### Research workflows to revisit in v0.3.1
@@ -935,6 +987,273 @@ Changing an accepted governance rule needs its own maintainer disposition
 under the applicable process. The current v0.3.0 process is unchanged. The
 broader question of sustainable agent-assisted development stays a
 non-binding [Horizon note](horizon.md#h146).
+
+<a id="safeguard-proportionality"></a>
+**Proportionality of safeguards (maintainer, 2026-12-30).** Part of the
+development-process review above. Through v0.3.0, technically valid but
+practically irrelevant findings repeatedly led to disproportionate
+defensive implementation, added complexity, performance overhead and
+repeated correction rounds. Independent review found many genuine defects
+and stays; the process must also protect maintainability, simplicity and
+proportion. The review develops a proposed amendment to the review and
+implementation guidance on this principle:
+
+> The complexity of a safeguard should be proportionate to the credibility,
+> likelihood and consequences of the failure it prevents, accounting for the
+> safeguards already present and the costs introduced by the remedy itself.
+
+Correctness, maintainability, performance and simplicity are all engineering
+objectives. A theoretically possible failure does not by itself justify
+preventive implementation.
+
+- **Classes of finding.** Consider distinguishing: silent economic
+  corruption, incorrect research results, look-ahead bias and violations of
+  substantive product guarantees; plausible mistakes in ordinary supported
+  use; credible operational failures such as interruption, incomplete
+  persistence and resource exhaustion; unsupported use, deliberate misuse
+  and manipulation of internal details; speculative or contrived
+  combinations of failures. The class informs the disposition. Economic
+  correctness, research integrity, persistence integrity and contracted
+  guarantees keep strict treatment, and constructed cases stay valuable
+  where they expose credible defects in them. Unsupported use and
+  speculative scenarios are generally candidates for a documented limit, an
+  explicit API boundary or accepted residual risk, unless the consequences
+  justify more.
+- **What a blocking finding establishes.** Consider requiring, where
+  applicable: a credible route to the failure; its practical consequences
+  and likely exposure; why existing safeguards are insufficient; the
+  relation to the supported contract or accepted requirement; and the
+  proportionality of the proposed remedy.
+- **What reviewers also look for.** Unnecessary defensive programming;
+  duplicate or redundant validation; repeated verification of invariants
+  already established at an appropriate boundary; excessive exception
+  handling and fallback paths; protection against explicitly unsupported
+  use; safeguards that add more operational risk than they remove;
+  opportunities to simplify or remove code while preserving substantive
+  guarantees. A reasoned recommendation to change nothing, remove code or
+  accept a residual limit is a valued review outcome. Implementing agents
+  are encouraged to challenge a disproportionate finding with evidence
+  instead of implementing every suggested safeguard.
+- **Assurance by component.** Assess whether the process distinguishes
+  enough between the economic fold and research semantics; persistence,
+  identity and evidence integrity; public API behaviour and usability;
+  internal implementation details; development utilities and temporary
+  operational tooling; release and measurement machinery. A temporary
+  qualification launcher should not attract the defensive engineering of the
+  economic fold.
+- **Targeted assessment after v0.3.0 publication.** One bounded,
+  assessment-only review of unnecessary defensive programming accumulated
+  during v0.3.0, as an input to v0.3.1 planning. It is not commissioned
+  before publication. Priorities: redundant validation across execution,
+  persistence and inspection boundaries; defensive checks on frequently
+  executed paths; protection against unsupported manipulation of internal
+  objects; overlapping integrity checks and repeated reconstruction;
+  disproportionate operational and release tooling; complexity introduced
+  through successive review and correction rounds. For each material
+  opportunity: the existing protection, the credible failure it addresses,
+  the consequences of simplifying, the approximate maintenance or
+  performance benefit, and the evidence that would show simplification is
+  safe. The product is a prioritised shortlist, not a catalogue of stylistic
+  points. It reuses existing review and performance evidence, adds no
+  machinery and stays small.
+
+The assessment authorizes no implementation; any change needs separate
+consideration under the normal governance process. No closed cut is reopened
+and no accepted v0.3.0 decision is reassessed. The v0.3.0 scope freeze,
+governance, review obligations and qualification requirements are unchanged.
+Verbatim instruction: `dev/release/v0.3.0/maintainer_decisions_2026-12-30.md`
+on `plan/release-v0.3.0`, "Twenty-fifth message".
+
+**Extension (maintainer, 2026-12-30, later the same day).** The adversarial
+review process stays; the aim is to correct a systematic bias towards
+accumulating defensive complexity. Guiding principles to preserve:
+
+> Be adversarial about the guarantees. Be sceptical about the safeguards.
+> Validate at the boundaries and trust established invariants within them.
+> Require additional complexity to earn its place.
+
+- **Two objectives in the existing review brief**, weighted by component and
+  risk. *Correctness adversary*: violations of substantive guarantees;
+  economic correctness, research integrity, causality, reproducibility;
+  credible failure paths and unsupported assumptions; the strength and
+  sensitivity of qualification evidence; whether safeguards detect what they
+  claim to prevent. *Simplicity adversary*: unnecessary defensive
+  programming and redundant validation; necessity and proportionality of
+  proposed safeguards; repeated computation, reconstruction and
+  verification; whether existing boundaries already establish the
+  invariants; opportunities to remove code, simplify representations and
+  reduce maintenance; complexity introduced by earlier correction rounds,
+  the reviewer's own recommendations included. A demonstrated opportunity to
+  remove unnecessary production code counts as much as a defect that needs
+  more code.
+- **Dialectical review.** The outcome sought is the best justified
+  engineering solution. Implementing agents assess findings and remedies
+  critically and may answer with evidence, alternatives or a reasoned
+  recommendation to keep existing behaviour. Legitimate resolutions:
+  correcting a demonstrated defect; simplifying the implementation;
+  strengthening an existing trust boundary; removing redundant protection;
+  adding a regression test or development-only assertion; documenting an
+  unsupported use; accepting a residual limit under the existing decision
+  authority; rejecting a finding on substantive grounds; confirming that no
+  change is warranted. Counts of findings, corrections or added safeguards
+  do not measure review quality. Reviewer independence and the escalation
+  and acceptance authorities are preserved.
+- **Trust boundaries and invariant ownership**, as a standing architectural
+  principle to develop: validate at trust boundaries; preserve established
+  invariants within an operation; revalidate when the underlying evidence
+  can credibly have changed. For an important invariant, design and review
+  establish its owning component, where it is first established, the scope
+  and lifetime of the guarantee, which operations can invalidate it, and
+  where renewed validation is necessary. Boundaries include public API
+  inputs, external data, user-supplied callbacks, strategy admission,
+  mutable objects, persistence, reconstruction, database transactions,
+  worker boundaries and externally supplied research evidence. Inside a
+  controlled execution path internal helpers ordinarily rely on upstream
+  guarantees; calling another internal function is not by itself a trust
+  boundary. Account for R's mutable environments, external pointers,
+  user-modifiable returned objects and method dispatch. No validation-state
+  machinery, extra object hierarchies or general caching framework: clear
+  ownership, suitably structured representations and plain internal
+  contracts.
+- **Simplest adequate remedy** for a finding, as considerations and not a
+  mandatory sequence: make the invalid state unrepresentable through a
+  simpler design; establish the invariant at an existing boundary; reuse an
+  invariant established upstream; add a regression test or development-only
+  assertion with existing facilities; document an unsupported use or an
+  accepted limit; add production runtime validation where its necessity is
+  demonstrated. Expensive consistency assertions that mainly guard against
+  internal programming mistakes are candidates for the existing debug
+  facilities. Substantive economic guarantees, public input validation and
+  integrity requirements stay effective in production. Particular scrutiny
+  for safeguards inside the economic fold, per-pulse and per-instrument
+  operations, candidate loops and frequently repeated inspection paths.
+- **Deletion test**, extending the existing removal controls and applied
+  selectively: in an isolated scratch copy, remove a suspected redundant
+  check and establish whether tests and relevant qualification witnesses
+  still pass, whether invalid inputs are still refused, whether an upstream
+  boundary owns the guarantee, whether a supported path can reach the code
+  with the invariant violated, what removal gains, and whether any
+  substantive behaviour or accepted guarantee would be lost. Passing tests
+  alone do not establish redundancy; contracts and execution paths must
+  support the conclusion. Not a gate, not a mutation-testing programme, not
+  owed for every validation. Production deletions go through the normal
+  governance process.
+- **Continuous simplification.** Avoiding unnecessary complexity is a
+  standing responsibility of implementation and review, so that feature
+  releases do not accumulate overhead that later needs a cleanup release.
+  Local simplification within the scope of a change; no deletion quotas,
+  line-count targets or unrelated cleanup obligations.
+- **Initial candidates for the post-publication assessment**, as hypotheses
+  only, some inherited from earlier versions: coupling between sweep-review
+  presentation consistency and candidate selection; strategy preflight
+  complexity and possibly excessive restrictions on ordinary R programming;
+  duplicate reconstruction of strategy-state declarations; overlapping
+  candidate seed and provenance validation; overlapping retained-history
+  validation and downstream panel projection; repeated business-objective
+  criterion validation inside candidate loops; repeated walk-forward fold
+  validation during identity construction. None is an accepted defect, an
+  instruction to remove a safeguard or a commitment. Prioritise by likely
+  benefit, architectural significance, risk and cost of verification.
+- **The amendment itself stays proportionate.** No additional mandatory
+  review rounds, permanent agent roles, separate simplicity review,
+  qualification gates or extensive reporting; no dedicated tooling without
+  a demonstrated need and separate approval. The principles go into the
+  existing review briefs, engineering guidance and decision process as
+  economically as possible.
+
+Unchanged by this extension: v0.3.0 scope, qualification requirements,
+governance, accepted decisions and schedule; the assessment remains after
+publication. Verbatim: the same file, "Twenty-seventh message".
+
+<a id="review-convergence"></a>
+**When has review converged? (2026-12-31).** Consider this stopping rule
+for *discretionary* inquiry in the v0.3.1 process review. A Hegelian
+reading of [dialectic](https://plato.stanford.edu/entries/hegel-dialectics/)
+inspires the approach. Let a concrete contradiction expose an assumption
+in the design. Preserve what survives the challenge. Challenge the remedy
+in turn. A valid objection can still lead to a harmful fix.
+
+Peirce's [account of doubt](https://peirce.org/writings/p107.html) and
+his economy of research (Collected Papers 7.139–140) suggest asking which
+uncertainty is worth reducing next. [Mayo's severe testing][review-severity]
+asks how readily a relevant error could have escaped.
+[Rational metareasoning][review-value] asks what another computation could
+change. [Assurance cases][review-case] identify challenges to a claim,
+its evidence or the inference between them.
+
+> What could another investigation teach us that would change the
+> decision, and how would it discover that information?
+
+- **Correctness.** Can we explain why the evidence would expose material
+  violations of each guarantee? Address credible counterexamples and
+  gaps in the evidence. A missed one-unit error in a parity comparison
+  warrants investigation even after thousands of successful comparisons.
+  An unmet obligation remains open if time or resources run out.
+- **Architecture.** Does the remedy improve the system as a whole?
+  Apply the deletion test selectively. Stop simplifying when further
+  removal would weaken a guarantee or save too little to justify the
+  change. A monitor that could disturb a timing run gives reason to
+  reconsider the monitor while retaining the timeout and restoration.
+- **Epistemic convergence.** What credible doubt remains? Prefer a
+  different way to test it, such as a hand calculation or a planted
+  fault. Weigh the likely gain against review, requalification,
+  maintenance, new failure risks and work displaced. A fresh reader can
+  share the same blind spot.
+
+Once required evidence and reviews are complete, stop discretionary work
+when no unresolved credible challenge is likely to change the decision
+and the best further inquiry no longer justifies its cost. Only the
+existing decision authority can accept a residual risk. Reopen for new
+evidence, a changed assumption or an edit that invalidates prior evidence.
+
+Try the question above at the existing escalation after two correction
+rounds. A few sentences in the usual handoff suffice. No new round,
+round cap, score, role or gate. All governance, independent review,
+qualification, escalation and acceptance requirements remain in force.
+This proposal leaves v0.3.0 scope and timing unchanged.
+
+[review-severity]: https://errorstatistics.com/wp-content/uploads/2021/02/mayo1997_article_severetestsarguingfromerrorand.pdf
+[review-value]: https://arxiv.org/abs/1408.2048
+[review-case]: https://www.csl.sri.com/~rushby/papers/confidence22.pdf#page=52
+
+<a id="validation-hot-loops"></a>
+**Repeated work in hot loops (2026-12-31).** Within the same bounded
+assessment after v0.3.0 publication, consider these performance questions
+in order. They come from reading `9d0d5e9cf`. Savings remain unmeasured.
+
+1. **Schedules.** In `sweep.R` and `strategy-schedule.R`, can candidates
+   share calendar preparation within a window and compile each distinct
+   resolved schedule once? Can a fixed rule reuse its validated declaration
+   and hash? For mixed cadences, check the cost of parsing and normalising
+   explicit dates on every pulse before the compiled schedule lookup.
+   Use [H117](horizon.md#h117). The historical Cut 21 timing of 30 ms for
+   7,213 sessions measured one compilation. Recheck its relevance today.
+2. **Execution specifications.** Trace `ledgr_validate_execution_spec()`
+   from construction to fold entry on the direct sweep path. Can one check
+   cover both calls, including strategy-state reconstruction and defaults?
+3. **Walk-forward identity.** Can both keys share the checked payload and
+   the same result when the seed is absent? Establish what stays fixed
+   across folds and what depends on the window, parameters or seed.
+4. **Business objectives.** In `ledgr_sweep_filter()`, can each criterion
+   be checked and prepared once per call while evaluating each candidate's
+   evidence separately? See [H110](horizon.md#h110) for this and item 3.
+5. **Signals and sizing.** Trace target validation from the signal wrapper
+   to the fold. Preserve standalone behaviour and the callback boundary.
+   Can sizing reuse instrument positions found while checking names?
+   See [H127](horizon.md#h127).
+6. **Secondary opportunities.** Where profiles or a straightforward
+   deletion warrant it, examine duplicate explicit instrument lookups in
+   history requests and repeated compilation of a fixed cost plan per
+   candidate. Keep parameter-dependent risk resolution separate.
+
+Use existing workloads and evidence to prioritise the shortlist. Apply
+the deletion test above selectively. Check what can invalidate a result
+before reuse, especially across callbacks, workers and store reads. Keep
+economic results, identity bytes, diagnostics, membership proof and
+contracted refusals intact. Where measurements are warranted, compare
+elapsed time and allocations alongside complexity. Prefer a simple
+deletion over a cache for a marginal gain. Larger ideas stay in Horizon.
+This adds no campaign, review round or implementation commitment.
 
 <a id="decision-preview"></a>
 ##### Preview one portfolio decision

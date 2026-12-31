@@ -344,10 +344,17 @@ test_that("a portable sweep keeps unresolved, empty, omitted and shared definiti
   expect_false("grid_json" %in% DBI::dbListFields(con, "sweeps"))
   expect_false(any(c("params_json", "feature_params_json") %in% DBI::dbListFields(con, "sweep_candidates")))
   retained <- ledgr::ledgr_sweep_open(copy, "empty")
-  for (read in list(ledgr::ledgr_sweep_returns, ledgr::ledgr_sweep_trades)) {
-    expect_identical(nrow(read(retained)), 0L)
-    expect_identical(read(retained), read(empty))
-  }
+  expect_identical(nrow(ledgr::ledgr_sweep_returns(retained)), 0L)
+  expect_identical(ledgr::ledgr_sweep_returns(retained), ledgr::ledgr_sweep_returns(empty))
+  # LDG-3451: even an empty trade pool must disclose the failed owner.
+  saved_warning <- expect_warning(saved_trades <- ledgr::ledgr_sweep_trades(retained),
+    class = "ledgr_sweep_trades_excluded")
+  expect_identical(saved_warning$excluded_candidate_ids, empty$candidate_id)
+  expect_identical(nrow(saved_trades), 0L)
+  live_warning <- expect_warning(live_trades <- ledgr::ledgr_sweep_trades(empty),
+    class = "ledgr_sweep_trades_excluded")
+  expect_identical(live_warning$excluded_candidate_ids, empty$candidate_id)
+  expect_identical(saved_trades, live_trades)
   for (id in names(saved)) {
     v <- saved[[id]]
     y <- ledgr::ledgr_sweep_open(copy, id)

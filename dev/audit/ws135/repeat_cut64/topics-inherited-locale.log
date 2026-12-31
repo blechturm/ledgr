@@ -1,0 +1,33 @@
+During startup - Warning messages:
+1: Setting LC_COLLATE=C.UTF-8 failed 
+2: Setting LC_CTYPE=C.UTF-8 failed 
+3: Setting LC_MONETARY=C.UTF-8 failed 
+4: Setting LC_TIME=C.UTF-8 failed 
+context-inspection: ..............................................................................................................................
+result-reads-and-explanations: ...........................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................................WWW.WW.WW.
+snapshot-identity-and-verification: ...............................................................................................................................................................................................................................................................................................................................................................
+snapshot-point-in-time-facts: .................................................................................................................................................................................................................................................................
+
+== Warnings ====================================================================
+1. a copied reconciliation binds the text of the run ID across encoding marks ('test-result-reads-and-explanations.R:1119:3') - unable to translate 'pr<U+00FC>f' to native encoding
+
+2. a copied reconciliation binds the text of the run ID across encoding marks ('test-result-reads-and-explanations.R:1120:3') - unable to translate 'pr<U+00FC>f' to native encoding
+
+3. a copied reconciliation binds the text of the run ID across encoding marks ('test-result-reads-and-explanations.R:1120:3') - unable to translate 'pr<U+00FC>f' to native encoding
+
+4. a copied reconciliation binds the text of the run ID across encoding marks ('test-result-reads-and-explanations.R:1129:5') - unable to translate 'pr<U+00FC>f' to native encoding
+
+5. a copied reconciliation binds the text of the run ID across encoding marks ('test-result-reads-and-explanations.R:1129:5') - unable to translate 'pr<U+00FC>f' to native encoding
+
+6. a copied reconciliation binds the text of the run ID across encoding marks ('test-result-reads-and-explanations.R:1129:5') - unable to translate 'pr<U+00FC>f' to native encoding
+
+7. a copied reconciliation binds the text of the run ID across encoding marks ('test-result-reads-and-explanations.R:1129:5') - unable to translate 'pr<U+00FC>f' to native encoding
+
+== DONE ========================================================================
+                                      file passed failed skipped warning error
+                 test-context-inspection.R    126      0       0       0     0
+      test-result-reads-and-explanations.R    846      0       0       7     0
+ test-snapshot-identity-and-verification.R    351      0       0       0     0
+       test-snapshot-point-in-time-facts.R    257      0       0       0     0
+ passed  failed skipped warning   error 
+   1580       0       0       7       0 

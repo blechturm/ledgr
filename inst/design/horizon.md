@@ -43,10 +43,35 @@ The original classification covers H001–H100. The
 [supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-21)
 records H101–H109. The [next supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-22)
 records H110–H125. The [December 27 supplement](ledgr_v0_2_3_spec_packet/horizon_open_classification.md#supplement-2026-12-27) covers H144–H145.
-H126–H143 and H146 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
+H126–H143, H146 and H147 await [v0.3.1 reconciliation](ledgr_roadmap.md#governance-consolidation).
 The dated ML4T links illustrate that engine’s approach.
 
 ## Open
+
+<a id="h147"></a>
+### 2026-12-30 [optimization] Membership proof inside the hold-generating statement
+
+A history explanation now proves every decision pulse's ordered members
+against its committed header in R, once per pulse. On 25 years of daily
+pulses with about 500 instruments that costs about 0.3 to 0.4 s of a 2.7 s
+read (2.2 s before Cut 64). Reworking the R check cannot recover it: the
+parts that repeat are already reused, and held flags and positions change
+on most pulses ([sizing](https://github.com/blechturm/ledgr/blob/c305a6485/dev/audit/ws3_ws9/cut43_gate/correction_sizing.md),
+[findings](https://github.com/blechturm/ledgr/blob/faf90ade5/dev/release/v0.3.0/ldg3458_correction_findings.md)).
+
+Could the proof move into the database statement that already generates
+and proves the holds, so that the view publishes what that statement
+proved instead of proving it again per pulse? It would change where the
+proof sits, so it is a design question for the membership correspondence
+decisions, not an optimization inside them. What would the statement have
+to return for the view's axis, member and held flags to need no second
+check? Does one consistent read still hold?
+
+Parked by the maintainer on 2026-12-30 as a future performance
+investigation when he closed the bounded LDG-3458 correction without
+implementation and accepted the cost for Cut 64
+([record](https://github.com/blechturm/ledgr/blob/e4799e3e8/dev/release/v0.3.0/maintainer_decisions_2026-12-30.md)).
+No implementation commitment and no v0.3.0 scope.
 
 <a id="h146"></a>
 ### 2026-12-29 [infrastructure] Sustainable agent-assisted development for one maintainer
@@ -70,6 +95,15 @@ This note is non-binding and separate from the scheduled
 with [governance consolidation](ledgr_roadmap.md#governance-consolidation),
 [complexity containment](ledgr_roadmap.md#complexity-containment),
 [H144](#h144) and [H145](#h145).
+
+**Added by the maintainer on 2026-12-30, for the v0.3.1 governance review.**
+Detailed performance attribution should become a release requirement where
+necessary to establish correctness, evaluate a binding gate, explain a
+material regression or support a specific public performance claim. Further
+optimization research should remain in Horizon until a concrete engineering
+decision requires it. This does not change the current governance process.
+([record](https://github.com/blechturm/ledgr/blob/582413fd9/dev/release/v0.3.0/maintainer_instruction_campaign_deferrals.md),
+section 9.)
 
 <a id="h145"></a>
 ### 2026-12-27 [infrastructure] When does a changed citation mislead a reviewer?
@@ -392,6 +426,11 @@ one operation while preserving independent integrity checks, exact
 answers and refusals? How would retaining additional facts affect
 publication time, store size and peak memory?
 
+**2026-12-31.** Does reconstruction workspace stay bounded by the chunk
+size as a ledger grows? v0.3.0 measures lifetime process peaks and output
+sizes at two ledger sizes, which cannot separate workspace from retained
+output. An answer needs native and R workspace observed on its own.
+
 <a id="h127"></a>
 ### 2026-12-23 [execution] Pulse context and strategy calls
 
@@ -413,6 +452,9 @@ allocation? Could a single book prepare
 expected-session and terminal masks across the panel, then reuse immutable
 inputs by index without changing point-in-time availability, bounded
 history or indicator values? See [H117](#h117) for reuse across books.
+
+**2026-12-31.** Across overlapping windows, how many computed feature cells,
+masks and segments are distinct, and how many are repeats?
 
 <a id="h125"></a>
 ### 2026-12-22 [research] Explaining differences between fresh strategy runs
@@ -600,6 +642,13 @@ assess batching. [H007](#h007) covers repeated independent calls and
 the extra evidence a durable book retains. [H126](#h126) asks what one
 book could prepare more cheaply before considering reuse across books.
 
+**2026-12-31.** What do worker start-up, staging of inputs, dispatch, and
+the first against later jobs each cost? v0.3.0 measures workers end to end
+only, so the dispatch cost is unresolved rather than small. Would jobs of
+4 or 16 candidates recover it without losing memory or idle time?
+Which exact shares of sweep and fold time belong to context, strategy
+calls ([H127](#h127)) and diagnostics, and which could books share?
+
 <a id="h116"></a>
 ### 2026-12-22 [ux] Additional teaching plots
 
@@ -700,6 +749,10 @@ During [run preparation](#h007), which verified store metadata can a
 helper receive directly while the same consistent read remains valid?
 Where must a change of connection, transaction or source invalidate it?
 Keep this question separate from the filter experiment above.
+
+**2026-12-31.** How often do readers hit the proof cache, call the decoder
+and use the rows they decode, and what do seed derivation and linked proofs
+cost in promotion? v0.3.0 keeps user-facing timings and statement counts.
 
 <a id="h109"></a>
 ### 2026-12-21 [research] External feedback and university teaching
@@ -1115,6 +1168,9 @@ we actually hold, what does one synchronous cross-section cost through
 `mizu` and `pymizu`? Would isolation or sharing a fitted model across
 workers justify a companion adapter? Keep transport out of the strategy
 definition. The sweep comparison cannot answer this question.
+
+**2026-12-31.** How many bytes does a sweep really send to its workers, and
+which action columns do they read? v0.3.0 records staged object sizes only.
 
 <details>
 <summary>Original note (H092)</summary>
@@ -1704,6 +1760,92 @@ and storage design here. See [H114](#h114) for publication and
 [H117](#h117) for shared preparation across candidates. Within one book,
 how much time goes to [feature preparation](#h126) and how much to
 [reconstructing accounting results](#h128)?
+
+**2026-12-31.** What do registration, diagnostic setup and validation,
+certification, transactions, checkpoints and saving features each cost,
+and how do they grow with the store? How does a run behave when stopped on
+either side of every internal commit? v0.3.0 keeps representative profiles
+and its recovery checks, which show neither that an operation is removable
+nor what removing it would save.
+
+**2026-12-30.** Could numbering narrow keys and establishing block membership
+before retrieving wide payloads reduce verified-open cost for sparse native
+evidence while preserving exact rule-6 verification?
+
+Cut 57's switch to snapshot rule 6 widened the hashed
+evidence rows (lifetime 9 to 24 fields, membership 10 to 25, trading
+status 12 to 26). In a one-thread synthetic section control with
+800,000 sparse lifetime rows in key order, the section
+rose from 0.675 s and 475 MiB to 1.103 s and 707 MiB; with equivalently
+populated evidence it was almost equal in time (1.306 against 1.311 s)
+and lower in peak memory (920 against 755 MiB). Sparse and equivalently
+populated evidence are two different comparisons, not one regression
+(`dev/bench/cut57/README.md` lines 637 to 670).
+
+A separate synthetic block-query profile at default threads places
+the added time in
+DuckDB's ordered block construction and encoding of the wide rows, not in
+boundary planning; which operator inside it is not established
+(`dev/audit/ws3_ws9/night/verified_open_attribution.md` lines 38 to 39 and 49 to 59, on
+`origin/prep/ws9-verified-open` at `7d5d6514ea1b`).
+
+Candidate, for investigation only: number the narrow keys and establish
+block membership first, then retrieve the wide payload
+(`dev/bench/cut57/README.md` lines 674 to 677; `ws113_optimization.md`
+lines 51 to 62). Other approaches stay open if profiling supports them.
+In the one-thread matched native key-order control, smaller physical batches
+of 400,000, 200,000 and 100,000
+rows gave 755, 556 and 447 MiB at 1.311, 1.536 and 1.873 s
+(`dev/bench/cut57/README.md` lines 672 to 677).
+
+Real data so far (WS3/WS9, 2026-12-30, one rule-6 long-window
+Sharadar-backed store, counts only): 829 lifetime rows, 290,811
+membership rows, no trading-status rows; sparse in civil time, with
+partly populated provenance.
+
+Separately, on Cut 57's historical W1 fixture at default
+threads, installed verified open went from 3.465 s on `be7c1d87` to 3.527 s on
+`e9b46a70`, a paired loss of 54.0 ms with 15.6 ms same-build noise; no
+part of that is verified as belonging to a section, and the corrected
+build has no full installed comparison in that record. Real-store section shares,
+current-build materiality and generalizability remain open
+(`dev/audit/ws3_ws9/night/verified_open_representativeness.md`).
+
+> Prioritization should follow demonstrated researcher impact and the characteristics of real datasets. No commitment to v0.3.1 or any subsequent release is made.
+
+Maintainer request, section 3, `origin/plan/release-v0.3.0:dev/release/v0.3.0/maintainer_decisions_2026-12-30.md`.
+
+Any optimization must preserve: exact rule-6 hash bytes and snapshot
+identity; complete verification coverage, including missing-value
+semantics; deterministic ordering and block boundaries; all existing
+corruption refusals and trust guarantees; bounded memory behaviour and
+qualification on representative real data.
+
+**2026-12-30.** Could `ledgr_sweep_open()` allocate less in R when validating
+retained child records, while preserving every fail-closed check?
+
+Cut 65 compared base `1c07054f8` with candidate `da41a0869` on a format-137
+control with 128 owners, 1,024 daily marks, 131,072 history rows and 34,048
+trades. Medians of batch averages, in ms/call, rose from 187.98 to 209.32
+for warm reopen (candidate/base ratio of medians 1.114) and from 2.59 to
+3.57 for all trades (1.382). Both were slower in 8/8 pairs. Reopen's median
+paired ratio was 1.090. Single-call Rprofmem counts rose from 5,007 to 5,314
+and recorded volume from 16.9 to 47.8 MiB (+30.9 MiB), excluding native
+allocations and page markers. Process working-set high-water before/after
+was 207.5/217.1 MiB on base and 225.5/253.0 MiB on candidate, including
+setup and opening. Memory was sampled once per arm and cell, outside paired
+timing.
+
+One attempt of eight pairs per cell was descriptive, with no release gate.
+Reopen pair 6 (204.34 to 423.24 ms/call) stayed in the sample. The host
+recorded non-R activity, including 170.859 CPU-seconds for `python.exe`
+between those arms' pre-slot snapshots. The outlier's cause, individual
+check costs and scaling remain unknown. `661c93258` was unmeasured.
+
+Any optimization must preserve the fail-closed checks: reopen validates the
+returned owners, endpoints, sequences and counts; the trades path checks
+admission, associations, counts and sequence and appends owner status.
+No release, ticket or commitment.
 
 <details>
 <summary>Original note (H007)</summary>

@@ -1,0 +1,67 @@
+== Daily snapshot with thousands separators ==
+prices | Snapshot
+  2018-01-01 to 2022-10-28 UTC
+  12,600 bars across 10 instruments
+
+  Hash rule: 6 (verified in this process)
+  Database: <temporary file>
+  Connection: Closed (opens on demand)
+
+== Daily, verified and open ==
+snapshot-0123456789-abcdefghij-ABCDEFGHI
+| Snapshot
+  2020-01-01 to 2020-01-03 UTC
+  3 bars across 1 instrument
+
+  Hash rule: 6 (verified in this process)
+  Database: <temporary file>
+  Connection: Open
+
+== Daily, verified and closed ==
+snapshot-0123456789-abcdefghij-ABCDEFGHI
+| Snapshot
+  2020-01-01 to 2020-01-03 UTC
+  3 bars across 1 instrument
+
+  Hash rule: 6 (verified in this process)
+  Database: <temporary file>
+  Connection: Closed (opens on demand)
+
+== Daily, unverified in this process ==
+snapshot-0123456789-abcdefghij-ABCDEFGHI
+| Snapshot
+  2020-01-01 to 2020-01-03 UTC
+  3 bars across 1 instrument
+
+  Hash rule: 6 (not verified in this process)
+  Database: <temporary file>
+  Connection: Closed (opens on demand)
+
+== Intraday bounds with seconds ==
+intraday | Snapshot
+  2020-01-01 14:30:05 to 2020-01-03 21:00:05 UTC
+  3 bars across 1 instrument
+
+  Hash rule: 6 (verified in this process)
+  Database: <temporary file>
+  Connection: Closed (opens on demand)
+
+== Missing typed metadata ==
+intraday | Snapshot
+  unknown to unknown UTC
+  unknown bars across unknown instruments
+
+  Hash rule: 6 (verified in this process)
+  Database: <temporary file>
+  Connection: Closed (opens on demand)
+
+== Declared facts and quarantine counts ==
+with-quarantine | Snapshot
+  2020-01-01 16:00:00 to 2020-01-03 16:00:00 UTC
+  2 bars across 1 instrument
+  Fact families: 2
+  Quarantined: 1
+
+  Hash rule: 6 (verified in this process)
+  Database: <temporary file>
+  Connection: Closed (opens on demand)
