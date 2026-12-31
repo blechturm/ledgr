@@ -28,6 +28,13 @@ measure_input <- function(path, extra = c("folds", "gap_folds", "seed", "rule", 
   m
 }
 
+measure_universe <- function(ex, input) {
+  if (!input$outside && is.null(input$run_id)) return(invisible(NULL))
+  config <- ledgr::ledgr_run_info(ex$snapshot, input$run_id)$config
+  if (!identical(ex$universe, config$universe$instrument_ids) ||
+      !identical(unclass(ex$universe_rule), config$availability$universe_rule)) stop("descriptor_universe")
+}
+
 measure_copy <- function(m, path) {
   path <- measure_output(path)
   if (file.exists(path) || !file.copy(m$db_path, path)) stop("fresh_copy_required")

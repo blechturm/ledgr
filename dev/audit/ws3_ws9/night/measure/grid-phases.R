@@ -45,6 +45,7 @@ phase_run <- function(input, grid, workers, build, out, mode, binding) {
   grid_destination(grid, workers, out)
   if (nrow(grid) > 100L || file.exists(out)) stop("Large profile or existing result")
   if (mode == "profile") {
+    grid_qualify_universe(input)
     utils::Rprof(paste0(out, ".Rprof"), interval = 0.01)
     on.exit(utils::Rprof(NULL), add = TRUE)
     p <- grid_prepare(input, grid)

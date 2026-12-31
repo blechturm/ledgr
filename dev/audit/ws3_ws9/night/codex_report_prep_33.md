@@ -8,6 +8,8 @@ Use absolute output and scratch paths outside every Git repository, with an exis
 
 Prepare the sealed store externally. The RDS descriptor holds `db_path`, `snapshot_id`, verified `root`, ordered `universe`, ordered numeric UTC `axis`, `input_digest`, `experiment`, `grid` and `outside`. Use `outside=TRUE` for real inputs. `experiment` points to a trusted RDS factory `(snapshot, universe)` that returns a public `ledgr_experiment()` without ingestion or measurement logic. `grid` points to the ordered candidate CSV. The work uses fresh verified copies.
 
+For real grid and walk-forward inputs, supply the independently prepared reference run's `run_id` in the same sealed store. The operator prepares that run from the study's own definition, independently of the descriptor, and synthetic inputs may omit it.
+
 Walk-forward also uses `folds`, `gap_folds`, optional `seed` (default 42) and optional `rule` (default annualized return argmax). Real readers use durable `run_id`, `kind`, an independent `answers` sidecar and the applicable `instrument`, `point`, `points`, `session_id` or `promotion_run_id`. Lifecycle takes one grid row. The stopped fixture declares all ten session pulses, including the missing observation. Its available-bar digest is preserved.
 
 From the checkout root, use `Rscript --vanilla dev/audit/ws3_ws9/night/measure/<DRIVER> schedule <LIB> <DEPS> <COMMIT> <INPUT.rds> <EXPECTED.csv> <OUT>` and repeat with `schedule-check`.
@@ -52,3 +54,14 @@ The subset, reversed order and same-size substitution all passed before the fix.
 Direct grid and phase checks reproduced sibling logs. Direct and scheduled checks now place logs inside the designated directory even when it starts absent.
 Round-two binding controls and synthetic grid/default walk-forward work passed again. Searches found zero planted matches across 64 captured consoles. Rehearsal files are under `E:/ledgr-tmp/night-prep/33/third/`.
 This round adds 35 lines and deletes 12, including this report entry. Real private inputs remain blocked pending satisfactory independent confirmation.
+
+## Fourth correction round
+
+The installed build keeps every snapshot instrument in a membership experiment and records the rule separately.
+Walk-forward qualification and each grid, startup and profile observation compare the factory's ordered instruments and plain membership rule with the reference configuration on a fresh verified copy.
+Grid and startup qualify before the original preparation clock. Profile qualifies before sampling. Evidence checks omit qualification.
+Both launchers accepted the removed rule, alternate scope and missing reference at `040b01814`. All three now refuse.
+Grid traces put verified opening, snapshot info, experiment construction and feature precomputation inside the original clock. Refusals preceded it and showed only `REFUSE driver_error`.
+The intended definition and its evidence passed grid, walk-forward, startup and profile. Startup and profile refused the removed rule.
+Existing synthetic inputs without a reference passed with matching candidate work, fold selections and trade evidence.
+Drivers add 20 lines and remove none. Including this report, the round adds 33 lines and removes none against `040b01814`.

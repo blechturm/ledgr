@@ -120,6 +120,7 @@ p28_wf_run <- function(input, n, scratch) {
   qualify <- function() {
     s <- measure_copy(data, file.path(scratch, "qualification.duckdb")); on.exit(ledgr_snapshot_close(s))
     ex <- p28_wf_ex(s, data); p28_payload(ex, data, data$grid)
+    measure_universe(ex, data)
     fees <- Filter(function(step) identical(step$stage, "fee_adder"), ex$cost_plan$steps)
     if (any(vapply(fees, function(step) any(unlist(step$args) != 0), TRUE))) stop("reference_zero_fees_required")
     if (any(ex$opening$positions < 0)) stop("reference_long_only_required")

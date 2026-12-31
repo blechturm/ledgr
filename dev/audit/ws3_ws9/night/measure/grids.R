@@ -115,6 +115,16 @@ grid_init <- function(input, grids, scratch) {
     utils::write.csv(data.frame(n = rep(c(8L, 10L, 12L), length.out = n), candidate = seq_len(n)), path, row.names = FALSE)
   }
 }
+grid_qualify_universe <- function(input) {
+  if (!input$outside && is.null(input$run_id)) return(invisible(NULL))
+  s <- measure_copy(input, tempfile("grid-qualification-", tmpdir = getOption("measure.scratch", tempdir()), fileext = ".duckdb"))
+  on.exit(ledgr::ledgr_snapshot_close(s))
+  factory <- readRDS(input$experiment)
+  if (!is.function(factory)) stop("descriptor_experiment")
+  exp <- factory(s, input$universe)
+  if (!inherits(exp, "ledgr_experiment") || !identical(exp$snapshot, s)) stop("descriptor_experiment")
+  measure_universe(exp, input)
+}
 grid_prepare <- function(input, grid) {
   s <- measure_copy(input, tempfile("grid-", tmpdir = getOption("measure.scratch", tempdir()), fileext = ".duckdb"))
   ok <- FALSE
@@ -140,6 +150,7 @@ grid_sweep <- function(prepared, grid, workers) {
     seed = 420L, stop_on_error = TRUE, workers = workers)
 }
 grid_observe <- function(input, grid, workers, build) {
+  grid_qualify_universe(input)
   t <- grid_clock(); p <- grid_prepare(input, grid); preparation <- grid_clock() - t
   on.exit(ledgr::ledgr_snapshot_close(p$snapshot))
   declaration <- grid_declaration(p$experiment)
