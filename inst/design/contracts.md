@@ -4704,8 +4704,9 @@ Accepted change pending:
   At minimum this gate runs package tests and `R CMD check` under Linux; docs
   and pkgdown changes also require a local pkgdown build where practical.
 - Release-ticket execution should follow `inst/design/release_ci_playbook.md`.
-  Main-branch CI and tag-triggered CI are separate gates; a release tag is not
-  valid until the tag workflow is green.
+  A release tag is valid when it names the candidate of a completed successful
+  certification run with a successful G10 and was created by the approved
+  publication workflow.
 - Changes to causal-history preparation, worker transport or fold memory
   require the paired H1 resource check on the registered Sharadar workload
   and Windows host. For each of a full-history `ledgr_run()` and a

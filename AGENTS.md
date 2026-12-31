@@ -135,7 +135,7 @@ library fallback, cleans stale compiled `src/` artifacts, then runs pkgdown.
 & "C:\Program Files\R\R-4.6.1\bin\x64\Rscript.exe" dev/build-site.R          # full build into docs/
 ```
 
-The live site redeploys from the `pkgdown` workflow on push to `main`.
+The approved publication workflow deploys the certified site to Pages.
 
 ## Ticket Workflow
 

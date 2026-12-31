@@ -39,119 +39,207 @@ release ready because a similar run passed elsewhere.
 
 ## CI Tiers
 
-`R-CMD-check.yaml` tiers its work instead of running the full matrix on every
-push. A `plan` job decides, and its step summary names the event, the ref, the
-tier, and whether the run was skipped.
+The ordinary check workflow uses a planner. A quick push stops after planning
+only when the diff is usable, nonempty and entirely under `inst/design/` or
+`docs/`. Read the plan before waiting for check jobs.
 
-| Event | Tier | What runs |
+| Event | Tier | Checks |
 | --- | --- | --- |
-| Branch push touching code | quick | Ubuntu with R release and the minimal-dependency job |
-| Branch push touching only `inst/design/**` or `docs/**` | none | plan only; check jobs do not run |
-| Push to `main`, tag `v*`, any pull request, nightly 04:17 UTC | full | Ubuntu (R release and the declared R floor), Windows with `R CMD check --as-cran`, minimal-dependency check and coverage on Ubuntu R release |
-| `workflow_dispatch` | chosen | the `tier` input, defaulting to full |
+| Ordinary branch push | Quick | Ubuntu R release and the minimal dependency check, unless the planner skips them |
+| Main push, pull request or nightly at 04:17 UTC | Full | Ubuntu R release and the declared R floor, Windows `--as-cran`, minimal dependencies and Ubuntu coverage |
+| Ordinary manual dispatch | Quick or full | Full by default |
+| Paired cert push or certification dispatch | Certification | The gates below for one candidate SHA |
 
-Each package-check job runs the whole ordinary suite. The platform matrix
-runs the README cold-start check and compares outputs and refusals with
-internal debug off and on in fresh processes. The Ubuntu minimal-dependency
-job checks the package with hard dependencies and direct test/check
-dependencies, with unrelated suggested packages absent. This is not a
-separate test profile. See [running the suite](../../tests/README.md#running-the-suite).
+Ordinary runs may cancel superseded runs on the same ref, except on main.
+The release workflow excludes cert refs, evidence refs and tags from ordinary
+push CI. Certification has no path filter and does not cancel in progress.
+Nightly also requires G3 from its own verified build. The schedule runs on the
+default branch. Manual pkgdown builds are read-only and return a site artifact.
 
-Three consequences for the release gate:
+| Gate | Owner | Class | Required result |
+| --- | --- | --- | --- |
+| G0 | LDG-3471, source build | Blocking | Check out the candidate and build once with normal vignettes. Record original artifact ID and SHA-256. Every consumer verifies the bytes before use. |
+| G1 | LDG-3471, lint | Blocking | Existing configuration and tool versions, with `--fail-on-findings=true`. |
+| G2 | LDG-3471, Ubuntu checks | Blocking | Pass acceptance before package check. Use the whole suite in both debug modes for acceptance. Run separate Ubuntu R release package checks with debug on and off, setting `LEDGR_INTERNAL_DEBUG` before each check. Keep the declared R floor with current dependencies, README cold start and installed debug comparison. |
+| G3 | Cut 73 owns the floor, LDG-3471 owns CI | Blocking | On Ubuntu R 4.6.0 restore and verify the exact committed manifest, including `check_only`. Block on an unavailable source or any manifest difference. Install from the verified archive, run `R CMD check --no-manual --no-build-vignettes`, then run README cold start from that archive. |
+| G4 | LDG-3471, Windows check | Blocking | Run `--as-cran` and installed debug comparison. Use the library made by `R CMD check` for comparisons on both Linux and Windows. G2, G3 and G4 must show a collation order that differs from C. |
+| G6 | LDG-3471, coverage | Blocking execution and report. Advisory percentage. | Run coverage once in a clean job from the unpacked verified archive. Report the percentage and least-covered files. Review results below 80% or with a large drop. |
+| G7 | LDG-3471, certification site | Blocking | Run `tools/render-vignettes-gfm.R --check --all` and build pkgdown once. Record the digest of the complete, unambiguously encoded and deterministically ordered list of relative paths and file hashes, including dotfiles. |
+| G9 | LDG-3472 and registered record owners | Blocking | Verify the two-clone terminal pack and each applicable registered record. |
+| G10 | LDG-3471, final verdict | Blocking | Always reconcile complete native job and step reads, `needs` and committed expectations. Require a completed successful run and successful G10. |
+| G11 | LDG-3471, minimal dependency check | Blocking | On uncached Ubuntu R release, enumerate all visible libraries and refuse Suggests outside the recursive hard dependencies of ledgr, testthat and named check tools. Run `R CMD check --no-manual --no-build-vignettes --ignore-vignettes` with `_R_CHECK_FORCE_SUGGESTS_=false`. The TTR-free native-record copy case must run and stay out of the skip report. |
 
-- **Quick CI does not prove the full tier.** A green branch run means the
-  Ubuntu package and minimal-dependency checks passed. Windows, the R floor and coverage
-  are not exercised until the branch reaches `main`, opens a pull request, or
-  gets a dispatched full run. Do not treat a quick run as the merge gate for a
-  release branch.
-- **A design- or site-only push can stop after planning.** That is not a stuck queue. Read the
-  `plan` job summary before waiting on a run that will never appear.
-- **Cancelled branch runs are expected.** Concurrency supersedes an in-flight
-  run when the same branch is pushed again. `main` and release tags are never
-  cancelled.
+G5 and G8 are retired. For archive acceptance, inspect actual commands and
+digest traces for every G2, G3, G4 and G11 leg, the regular README cold start,
+both floor installs and the floor check, and G6 extraction and working directory.
+Read `README.Rmd` from the exact checkout. A checkout install, missing trace
+or second certification source build fails review.
 
-Record test time without a local or hosted test-time gate; check CRAN check
-time before submission. Existing product performance obligations are separate.
-Report coverage with an 80% review target, not a pass/fail threshold. Test
-failures, including actual failures during coverage, are not waived by this.
-
-The nightly schedule fires only from the default branch, so a release branch
-gets no nightly coverage of its own. The tiering is deliberately asymmetric
-about risk: every failure class recorded above was an ubuntu failure class, and
-ubuntu still runs on every code push, while windows is the platform the
-maintainer and the agents already develop on locally.
-
-The pkgdown site is no longer built inside `R-CMD-check`; `pkgdown.yaml` owns it
-on `main`. The local pkgdown build in the release order below is therefore the
-first place a documentation break surfaces.
+For G10, inspect jobs in the attempts that ran them. Refuse missing, failed,
+cancelled or improperly skipped mandatory results. Allow only listed
+conditional skips with a verified false predicate and recorded reason. Mandatory
+checks use `fail-fast: false` for matrices and no `continue-on-error`. Keep
+native job and attempt IDs, conclusions, links, commands, durations,
+environments, toolchains, dependency versions and sources, hashes and the
+smallest useful failure block. Upload evidence on failure when the runner can
+finish it. Record test time and governance reporting as advisory. Check CRAN
+check time only when submitting to CRAN.
 
 ## Release Order
 
-1. Finish the release ticket on the release branch.
-2. Run the local gates before merge:
-   - the whole suite with debug on before load, as in
-     [running the suite](../../tests/README.md#running-the-suite);
-   - README cold-start under installed-package semantics:
-     `Rscript --vanilla tools/check-readme-example.R`;
-   - `R CMD check --no-manual --no-build-vignettes`;
-   - `Rscript tools/render-vignettes-gfm.R --check --all`, which re-renders
-     every article into a temporary directory and fails if a committed `.md`
-     render is stale; the documentation-contract pins read those renders;
-   - `tools/check-coverage.R` when coverage behavior changed;
-   - pkgdown build when documentation, vignettes, or pkgdown changed.
-   Use release-gate timeouts, not short exploratory command timeouts. Full
-   package tests can legitimately run for more than seven minutes on Windows,
-   and full Quarto/pkgdown documentation renders can exceed two minutes. Start
-   release-gate commands with a timeout budget large enough for the expected
-   gate, for example 15 minutes for full `testthat::test_local()` and at least
-   7 minutes for a full Quarto render. If a command times out while printing
-   normal passing progress, rerun it once with the release-gate timeout before
-   treating the result as a failure. Record both the timeout and the successful
-   rerun in the release-ticket closeout notes.
-   The README cold-start check is cheap relative to the rest of the release
-   gate and catches installed-package example drift that ordinary source tests,
-   vignette renders, and `R CMD check --no-build-vignettes` can miss. Run it
-   unconditionally during the final release gate, and rerun it after any README,
-   public quick-start, required-argument, or installed-package-semantics change.
-3. Verify agent-facing release context:
-   - `AGENTS.md` names the current active spec packet and tickets;
-   - `AGENTS.md` does not point agents at a completed packet as the active
-     source of truth;
-   - `AGENTS.md` keeps the one-execution-path/fold-core invariant aligned with
-     `inst/design/contracts.md`;
-   - `inst/design/README.md`, when present, lists any new, moved, or
-     retired design files and keeps the current-cycle pointer accurate;
-   - any cycle-specific instructions that will become stale after release are
-     either updated during the release gate or explicitly scheduled as the first
-     prep task for the next cycle.
-4. Run the local WSL/Ubuntu gate for any change touching executable R code,
-   DuckDB persistence, snapshots, file paths, time zones, vignettes, pkgdown, or
-   CI.
-5. Push the branch and wait for branch CI. The quick tier runs the Ubuntu
-   package and minimal-dependency checks when applicable.
-6. Dispatch the full tier on the release branch and wait for it, so Windows,
-   the declared R floor and coverage are exercised before the merge rather
-   than after it:
+### Release checklist
 
-   ```sh
-   gh workflow run R-CMD-check.yaml --repo blechturm/ledgr \
-     --ref <release-branch> -f tier=full
-   ```
+- [ ] Confirm the accepted release sequence and required cuts are integrated.
+  Verify Cut 71 close for LDG-3461, LDG-3462 and LDG-3464, and the separately
+  reviewed and maintainer-accepted LDG-3463 transition and shared read-only
+  constructor. Keep the original pin and historical control immutable.
+- [ ] Require Cut 73's qualified independent close for LDG-3469/3470.
+  Restore with `build_library.R --restore --manifest=<committed-manifest> --lib=<fresh-library>`,
+  verify with `verify.R --manifest=<committed-manifest> --lib=<fresh-library>`,
+  then run `run_floor_checks.R --root=<checkout> --tarball=<G0-archive> --lib=<fresh-library> --out=<fresh-logs>`.
+  Keep final-candidate local Windows floor proof and hosted Ubuntu G3 proof.
+  Obtain fresh qualification if the floor inputs change.
+- [ ] Require the lint cleanup and green G1, WS12 close, a clean early site
+  check and accepted frozen WS3/WS9 records. Repeat the integrated script and
+  export scan after Cuts 65 and 68.
+- [ ] Align `release/v0.3.0`, DESCRIPTION, NEWS and routing documents. Check
+  that AGENTS.md names the active packet and tickets, keeps the single fold
+  core aligned with the contracts, and routes away from completed packets.
+  Check that the design index covers new, moved and retired design documents
+  and points to the current cycle. Update expiring instructions or schedule
+  them as the first prep task of the next cycle.
+- [ ] Run the local acceptance suite in both debug modes before package check.
+  Set debug before loading ledgr. Build the package, run
+  `R CMD check --no-manual --no-build-vignettes`, and compare debug modes on
+  the installed package. Run `Rscript --vanilla tools/check-readme-example.R`,
+  `Rscript tools/render-vignettes-gfm.R --check --all`, coverage and pkgdown.
+  Rerun README cold start after changes to README, public quick-start,
+  required arguments or installed behavior. Use release timeouts, for
+  example 15 minutes for the full suite and at least 7 for Quarto. If normal
+  passing progress hits a short local timeout, rerun once with a release
+  timeout and record both results.
+- [ ] Run the local WSL/Ubuntu gate when triggered by the release-gates
+  contract. Keep the Linux suite and package check, and the narrow DuckDB
+  and documentation checks when triggered.
+- [ ] Confirm the standing Sharadar carried-bars disclosure and its
+  documentation-contract test. Resolve triggered records and complete the
+  exact-candidate two-clone terminal proof below.
+- [ ] Complete the independent second-machine handoff with the installed
+  candidate, a clean session and the public example, without the sender's
+  paths or scripts. Verify the macro plan's inspection and explicit rerun.
+  A failure returns to the owning cut and voids the candidate.
+- [ ] Complete the disposable rehearsal separately. Bring the authorized,
+  reviewed workflow-only bootstrap into candidate ancestry before freezing.
+  It installs the publisher and removes the old Pages trigger and deployment.
+  Keep the January 4 to 5 product freeze objective and its current definition.
+  The tooling completion date remains open pending bounded assessment.
+- [ ] Certify only after candidate readiness passes. Include reviewed tooling
+  in the candidate SHA. Any later SHA change requires fresh certification
+  and candidate-bound proof, including terminal qualification. Carry forward
+  registered records only under D5.
+- [ ] Record the successful run and G10 in the
+  [qualification record](ledgr_v0_2_3_spec_packet/qualification_record_template.md).
+  Obtain explicit maintainer approval for production publication and follow
+  the publication and read-back steps below.
+- [ ] If submitting to CRAN, check CRAN check time and submit the exact G0
+  bytes to win-builder for release, devel and oldrel. Wait for the mailed
+  results before CRAN submission.
 
-7. Merge to `main` only after both the branch run and the dispatched full run
-   are green.
-8. Wait for `main` CI to be green on both workflows.
-9. Move the release tag only after `main` is green.
-10. Wait for the tag-triggered CI. The tag is not release-valid until its own CI
-    is green.
-11. Create or update the GitHub Release for the existing tag and mark it
-    latest. Do this only after tag CI is green. Do not recreate or force-push the
-    tag just to update release notes.
-12. For a release that goes to CRAN, check it on CRAN's own Windows machines
-    through win-builder before submitting: `devtools::check_win_release()`,
-    `devtools::check_win_devel()` and `devtools::check_win_oldrelease()`, and
-    wait for their mailed results. CI's windows job approximates CRAN's check;
-    win-builder is CRAN's check.
+### Candidate and terminal evidence
+
+Use matching write-once `refs/heads/cert/v0.3.0-<n>` and
+`refs/heads/evidence/v0.3.0-<n>`, or the matching `cert/scratch-<case>-<n>`
+and `evidence/scratch-<case>-<n>` branches. Push evidence first. On cert push,
+resolve the paired evidence SHA once. On dispatch, both SHAs must match the
+selected cert ref, candidate checkout and paired evidence ref. Refuse missing
+or mispaired inputs. Scratch runs are development evidence only. Use screened
+synthetic or authorized inputs, read-only Actions and contents permissions, and
+no persisted checkout credentials.
+
+In two fresh clones of the exact candidate, use separate checkout paths and
+separate fresh output directories outside the checkouts. In each, run
+`run_release.R --release terminal <clone> <out>`, then
+`check_terminal_record.R <out>/terminal_release.json --repo=<clone> --self-test`.
+Capture stdout, stderr and both exit codes. Require zero exits and markers
+`LEDGR_TERMINAL_RELEASE_OK` and `LWREG_TERMINAL_CHECK_OK`. Refuse `--accept`
+and `LEDGR_TERMINAL_PIN_UPDATED`. Keep the local proof of clean inputs, native
+files, loaded library, interruption, rollback and economic assertions. The
+whole payloads must agree exactly.
+
+Put the complete outputs, including `terminal_release.json`, `build.json`,
+`build.log` and captures, under `dev/release_evidence/terminal/clone-1/` and
+`clone-2/`. Screen paths, files and logs before hashing or pushing. Cover
+every payload and capture file in `manifest.csv`. Use one write-once,
+additions-only evidence commit with the candidate as its sole parent.
+
+G9 verifies the parent, scope, complete manifest, immutable pin and accepted
+transition blobs, candidate SHA and version, distinct paths, commands, exits
+and markers. Use the shared LDG-3463 read-only constructor in the fixture,
+standalone checker and G9. For each clone require `check_provenance()` to
+pass and `check_terminal()` to return no errors. Compare whole payloads.
+G10 and publication must bind both SHAs, all evidence file hashes including
+the manifest, both compilers and native output digests, both blobs and every
+G9 outcome. Missing or mismatched bindings block.
+
+### Registered records
+
+| Record | Owning review | Trigger and proof |
+| --- | --- | --- |
+| H1 revision 3 | WS3/WS9 frozen-build review | History preparation, worker transport or fold memory changes. Check the screened paired Windows Sharadar record against the local observer output and measurement rules. Require five raw-byte median limits, parity, staging referral and read-side evidence. |
+| Installed rule 5 | Snapshot installed-gate review | Encoder, verifier, engine or declared inputs change. Use matched installed tiny/default and one-thread evidence, original verdict and any separate disposition. Use the owning Cut 33 or Cut 57 `check-pairs.R`. Refer one-thread losses to the maintainer. |
+| Rule-4 golden roots | Snapshot and causal-history review, with release lead currency check | Golden inputs, encoding or engine change. Check the Cut 16 WS40 Sydney/New York corpus and Windows and hosted Ubuntu proof against the pins and platform outputs. Keep the encoder's separate platform pins. |
+| Sharadar | WS3/WS9 or owning real-data review | Declared input, workload or affected path changes. Use screened aggregate continuity, scale or WS4b proof and the corresponding `check_record.R` or `check_realdata_accepted_differences.R`. Keep source data local. |
+| Triggered WSL | Affected ticket's owning review | The contract or playbook triggers Linux checks. Check the committed proof against local logs and the exact source SHA. |
+
+Require current accepted proof or rerun. Missing, stale or corrupted applicable
+proof blocks. Where there is no hosted checker, use the independent owning
+review and record the checked proof and verdict. Stop for maintainer disposition
+if the owner cannot validate it. Record the owner, invalidation set, source SHA,
+environment, reproduction, checker or local proof and disposition. Put D5
+`rerun`, `reuse` or `not_applicable` in the owning workstream's
+`release_evidence`. Give reasons for reuse and non-applicability. Undeclared
+dependencies require rerun.
+
+### Rehearsal checklist
+
+- [ ] Obtain separate authorization for the reviewed bootstrap and for the disposable repository and its
+  bounded writes. Screen contents and record material differences from
+  production and what they leave unproven. Retain the non-public dry run and
+  compare production refs, Releases and Pages deployments before and after.
+- [ ] Prove D11 at setup and again on change. Allow a fast-forward of main and
+  creation of a new `v*` tag. Refuse force-push and deletion of main, and
+  update and deletion of an existing `v*` tag. Main has no required status
+  check. Record the effective configuration. Test the publisher's workflow
+  token for complete reads of inherited rules and bypass actors. An incomplete
+  read stops publication. The maintainer decides whether a read-only credential
+  is needed for that call.
+- [ ] Prove bootstrap discovery, exact selected-ref publisher provenance,
+  fast-forward eligibility and absence of old Pages deployment. Verify Pages
+  policy admits the actual eligible dispatch ref. Fast-forwarding main leaves
+  that ref unchanged.
+- [ ] Show the protected job waiting before its first step. Require the
+  maintainer as reviewer, with self-approval allowed. Record G10 review and
+  explicit approval. In Claude Code and Codex prove confirmation for approval,
+  tag push and Release creation under auto mode and allowlists. Removing
+  each applicable ask rule must fail its witness.
+- [ ] Use the real publisher and real certification input. Show refusal without
+  writes for scratch, unsuccessful and foreign runs, changed workflow and
+  changed helper separately, altered archive or site, dropped Pages dotfile,
+  mismatched evidence parent, missing G10 terminal binding, changed or incomplete
+  ruleset, non-fast-forward main, an existing tag and denied Pages admission.
+- [ ] On the disposable default branch, manually dispatch the nightly entry.
+  Show G3 restores, verifies and checks as in certification.
+- [ ] Prove ordered writes and interrupt after the Release exists and before
+  Pages succeeds. Show the always-run record of completed writes and outstanding
+  deployment. Read back the refs and assets. After explicit maintainer
+  disposition, complete only the outstanding deployment with certified
+  contents. Verify deployment and protection against repeated writes. Install
+  the released archive in a clean library and run the candidate README example.
+- [ ] Read back the Markdown, bundle and complete terminal attachment without
+  Actions logs or artifacts. Reconstruct the run, identities, outcomes and
+  dispositions. Retain diagnostics from a planted gate failure. Record remote
+  critical path, total and attended time, queues, cold and warm setup, Windows
+  check and artifact transfer. Every exercise and measurement is required.
 
 ## Design Index Maintenance
 
@@ -251,59 +339,45 @@ in its closeout note.
 
 ## Tag Handling
 
-Use tags deliberately. A tag push is a release candidate, not a proof of
-release readiness.
-
-```sh
-git rev-parse HEAD
-git rev-parse vX.Y.Z
-git tag -f vX.Y.Z <green-main-commit>
-git push --force origin vX.Y.Z
-```
-
-After pushing the tag, check the tag run directly:
-
-```sh
-gh run list --repo blechturm/ledgr --limit 8
-gh run view <run-id> --repo blechturm/ledgr
-```
-
-Avoid open-ended polling. Prefer periodic status checks, or use
-`gh run watch <run-id> --exit-status` only when you are prepared to wait through
-the whole run.
+A release tag is valid when it names the candidate of a completed successful
+certification run with successful G10 and the approved publication workflow
+created it. The publisher requires the release tag to be absent before any
+write. Existing release tags cannot be updated or deleted.
 
 ## GitHub Release Entry
 
-The GitHub Releases page is separate from git tags. Creating or editing a
-GitHub Release for an existing tag does not push code and does not trigger the
-current ledgr CI workflows, because the workflows listen to `push`,
-`pull_request`, `schedule`, and `workflow_dispatch`, not `release`.
+After approval and before any write, the protected publisher verifies the
+reviewed bootstrap on the default branch and in candidate ancestry. Require
+`github.workflow_ref` to equal
+`<repository>/.github/workflows/publish.yaml@<eligible-full-dispatch-ref>`
+and `github.workflow_sha`, checkout and every directly invoked helper to
+match the candidate SHA. Verify the repository, certification workflow, eligible
+cert ref, head SHA, completed successful named attempt and its successful G10.
+Verify the evidence commit's sole parent. Compare the archive, complete site
+identity and terminal bindings with the reviewed qualification and run evidence.
+Verify the actual Pages package, including dotfiles. Compare the complete
+effective ruleset with the recorded configuration. Require a fast-forward of
+main, an absent release tag and Pages admission for the actual dispatch ref.
+Any incomplete or failed check blocks publication.
 
-After tag CI is green, create or update the release entry from the existing
-tag:
+After preflight, fast-forward main, create the tag at the candidate SHA, create
+the curated Release, then deploy the certified site. The coordinator screens
+and supplies the archive, Markdown qualification record and evidence
+attachments. The publisher attaches them, including the complete screened
+terminal pack. Keep the evidence ref through closeout. Curate the notes around
+the user-facing theme, the most important compatibility note and any headline
+measurement or migration point. Keep full detail in NEWS and the closeout.
 
-```sh
-gh release create vX.Y.Z \
-  --repo blechturm/ledgr \
-  --title "vX.Y.Z Short Release Title" \
-  --notes "Short release summary." \
-  --latest
-```
+Read back the exact refs, Release assets and Pages deployment against the
+certified identities. Install the released archive in a clean library and run
+the candidate README example. An always-run step records completed writes and
+outstanding work. A failed or unconfirmed deployment stays outstanding until
+explicit maintainer disposition. Recovery uses certified assets and completes
+only the outstanding actions. The normal publisher still refuses an existing
+tag.
 
-If the release entry already exists, update it instead:
-
-```sh
-gh release edit vX.Y.Z \
-  --repo blechturm/ledgr \
-  --title "vX.Y.Z Short Release Title" \
-  --notes "Short release summary." \
-  --latest
-```
-
-Prefer curated release notes over dumping the whole `NEWS.md` file. The release
-notes should name the user-facing theme, the most important compatibility note,
-and any headline measurement or migration point. Leave full detail in `NEWS.md`
-and the release-ticket completion notes.
+At release closeout, read and record the first scheduled run on the production
+default branch. Refer a missing or failing G3 to the maintainer.
 
 ## Ubuntu and DuckDB Triage
 
@@ -348,9 +422,8 @@ If the ticket touched executable documentation or pkgdown-sensitive examples,
 also run the narrow documentation path that owns the changed example, or a local
 pkgdown build when the example owner is not obvious.
 
-This local Linux gate is early warning only. It does not replace branch CI,
-`main` CI, or tag-triggered CI. A local WSL pass is useful evidence; it is not a
-release certificate.
+Use the local Linux result as early evidence alongside hosted CI and
+certification.
 
 ### Release-Gate Debugging Guardrails
 
@@ -443,48 +516,51 @@ speculative fixes while the root cause is still uncertain.
 
 ## Coverage Triage
 
-Coverage reruns tests under instrumentation. Its percentage is reported;
-below 80% or a large drop raises a review question, not a failing build.
-For v0.1.7.2, Ubuntu occasionally aborted in native code during
-this coverage run even when:
+Run coverage once per job. Review a result below 80% or a large drop.
+Missing output, execution failure and test failure block certification.
 
-- README cold-start passed;
-- acceptance tests passed;
-- `R CMD check` passed;
-- pkgdown passed;
-- local Ubuntu coverage passed.
+### Retry checklist
 
-Coverage runs only on the full tier's ubuntu leg, so a coverage failure is a
-`main`, tag, pull-request, nightly, or dispatched-full signal, never a quick
-branch run. The CI coverage step should run one coverage collection attempt per
-workflow job. If a coverage-only native abort or instrumentation read failure
-happens after README, acceptance tests, `R CMD check`, and pkgdown have passed,
-rerun
-the failed job once and record the evidence. Do not hide three expensive
-coverage attempts inside one CI job by default; that makes failures slower and
-less legible.
-
-If the rerun fails too, treat the execution failure as a release blocker and
-inspect the log. A low reported percentage is not that failure.
+- [ ] Before the one native **Re-run failed jobs**, record the run, attempt,
+  affected job, failure class, original evidence and time.
+- [ ] Confirm runner loss, network or mirror failure, or an accepted native-abort
+  signature. Through the first rehearsal retain the coverage-only exception
+  for a native abort or instrumentation read failure. Require green README
+  cold start, acceptance suite, package check and pkgdown, and keep the original
+  failure evidence.
+- [ ] Refuse product or test failures and ambiguity without maintainer
+  disposition. A passing rerun cannot establish first-failure eligibility.
+- [ ] Require the same candidate, evidence input and original G0 artifact ID
+  and SHA-256 for both attempts. Refuse unavailable or changed original bytes.
+- [ ] Preserve both attempts and their dispositions. G10 checks retained
+  results in their original attempt and rerun results in the new attempt.
+  A second failure blocks release.
 
 ## What Counts as Green
 
-A release tag is ready only when all of the following are true:
+Candidate readiness, triggered local and registered evidence, and the
+disposable rehearsal must pass. Require both a completed successful
+certification run and successful G10 for the exact candidate. Record product,
+test and infrastructure failures, unavailable environments, advisory misses
+and authorized exceptions separately. Explain each scoped skip and failure
+disposition. Ordinary superseded runs and planned docs-only skips are expected.
 
-- local Windows or primary development checks passed;
-- local WSL/Ubuntu gate passed when the ticket touched OS-sensitive behavior;
-- `AGENTS.md` points to the active design context for the release or the next
-  prep cycle, and does not contain stale active-cycle instructions;
-- `inst/design/README.md`, when present, reflects all design-document additions,
-  moves, removals, and current-cycle context;
-- the dispatched full-tier run on the release branch is green, or the branch
-  reached `main` through a pull request whose run was full tier;
-- `main` `R-CMD-check` workflow is green, which is always the full tier;
-- `main` pkgdown workflow is green;
-- tag `R-CMD-check` workflow is green;
-- no failed run remains unexplained as a real package failure. Cancelled branch
-  runs and skipped docs-only pushes are not failures.
+### Independent census and close
 
-Old failed runs can remain in the GitHub history. They are acceptable only when
-a newer run on the same intended release commit or tag is green and the failure
-mode is understood.
+Inventory affected workflow jobs, step IDs, matrices, dependencies and
+conditions, playbook prerequisite IDs and stable contract clauses from their
+sources before reading the mapping. Reconcile ordinary, nightly, certification,
+publication and pkgdown workflows with the gate table. Map every obligation to
+an owner or explicit retirement. On a scratch copy, omit Windows debug
+comparison and require the census to find it even with a green workflow.
+Retain the independent inventory and finding in `dev/audit/ws138/census_review.md`
+with `witnesses.md` and `rehearsal.md`.
+
+Independent Type 1 close checks the integrated SHA, actual runs and attempts,
+gate and evidence bindings, current settings, readiness and authorized
+rehearsal. Reject missing census rows, bindings, rehearsal exercises or
+measurements, and obsolete force-tag or tag-CI instructions. The maintainer
+writes each operative brief and names its mode. Keep LDG-3463 acceptance
+separate. Return `NEEDS_TYPE_2` for a design concern and refer a third
+correction to the maintainer. Record verdicts, dispositions and ratios.
+Ratios are advisory.
