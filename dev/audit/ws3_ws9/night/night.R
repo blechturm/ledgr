@@ -222,6 +222,7 @@ night_main <- function(args) {
     dir.create(obs, recursive = TRUE, showWarnings = FALSE)
     env <- c("current", TMPDIR = scratch, TMP = scratch, TEMP = scratch,
       CUT33_OBSERVATIONS = obs, CUT43_OBSERVATIONS = obs, WS3_SIDECAR = obs)
+    if (row$step == "schur_fold") env[["WS9_SCHUR_OBSERVATIONS"]] <- obs
     for (name in c("cut33-inputs", "cut43-inputs")) if (!is.null(settings[[name]]))
       env[[if (name == "cut33-inputs") "CUT33_INPUTS" else "CUT43_INPUTS"]] <- settings[[name]]
     if (row$library == "duckdb-2.0.0") {
@@ -301,6 +302,7 @@ night_main <- function(args) {
   tryCatch({
     plan <- read.csv(value("plan"), stringsAsFactors = FALSE, check.names = FALSE, fileEncoding = "UTF-8-BOM")
     fields <- c("step", "campaign", "command", "library", "estimate_min", "limit_min", "limit_gib", "kind", "gate")
+    if ("comment" %in% names(plan)) plan$comment <- NULL
     if (!identical(names(plan), fields) || !nrow(plan) || anyNA(plan) || anyDuplicated(plan$step) ||
         any(!grepl("^[A-Za-z0-9_-]+$", plan$step)) || any(!nzchar(plan$campaign)) ||
         any(!plan$library %in% c("host", "duckdb-2.0.0")) || any(!plan$kind %in% c("script", "harness")) ||

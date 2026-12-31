@@ -93,4 +93,36 @@ extra <- tryCatch({
 }, error = function(e) paste("FAIL", conditionMessage(e)))
 cat("checker_parser_and_draft: ", extra, "\n", sep = "")
 if (extra != "PASS") failures <- c(failures, "checker_parser_and_draft")
+reads_order <- tryCatch({
+  dir <- file.path(root, "reads_inventory_failure")
+  rows <- read.csv("dev/audit/ws3_ws9/night/night2.csv", stringsAsFactors = FALSE, fileEncoding = "UTF-8-BOM")
+  keep <- c("reads", "reconstruction_peak", "reads_private", "walk_forward", "walk_forward_private")
+  rows <- rows[match(keep, rows$step), ]
+  chain <- strsplit(rows$command[[1L]], " && ", fixed = TRUE)[[1L]]
+  commands <- lapply(chain, night_tokens)
+  scripts <- vapply(commands, function(tokens) basename(tokens[[2L]]), "")
+  inventory <- which(scripts == "reads_inventory.R")
+  stopifnot(length(inventory) == 1L, inventory > 1L, all(scripts[seq_len(inventory - 1L)] == "reads.R"),
+    all(vapply(commands[seq_len(inventory - 1L)], function(tokens) tokens[[3L]] == "build", TRUE)),
+    identical(unique(scripts[-seq_len(inventory)]), c("reads.R", "read-counts.R")),
+    !grepl("reads_inventory.R", rows$command[[2L]], fixed = TRUE))
+  sheet <- file.path(root, "reads_fixture.csv")
+  write.csv(rows, sheet, row.names = FALSE)
+  result <- night_main(c("--dry-run", paste0("--plan=", sheet), paste0("--report=", dir),
+    "--simulate=host_check:pass,reads:fail", "--now=2026-12-29T22:00:00"))
+  steps <- read.csv(file.path(dir, "steps.csv"), stringsAsFactors = FALSE)
+  stopifnot(identical(result, 0L), steps$verdict[[2L]] == "skipped",
+    steps$reason[[2L]] == "campaign stopped: reads workload_fail", steps$verdict[[4L]] == "dry_run_pass")
+  for (p in c("reads_inventory.R", "verified_open_window.R"))
+    invisible(parse(file = file.path("dev/audit/ws3_ws9/night", p)))
+  original <- read.csv("dev/audit/ws3_ws9/night/night1.csv", stringsAsFactors = FALSE, fileEncoding = "UTF-8-BOM")
+  for (cmd in original$command[original$step %in% c("b_aa", "b_compare")]) {
+    tokens <- lapply(strsplit(cmd, " && ", fixed = TRUE)[[1L]], night_tokens)
+    stopifnot(length(tokens) == 2L, all(vapply(tokens, function(x) x[[1L]] == night_rscript &&
+      file.exists(x[[2L]]), TRUE)))
+  }
+  "PASS"
+}, error = function(e) paste("FAIL", conditionMessage(e)))
+cat("reads_inventory_failure_and_sheet_parse: ", reads_order, "\n", sep = "")
+if (reads_order != "PASS") failures <- c(failures, "reads_inventory_failure_and_sheet_parse")
 quit(save = "no", status = if (length(failures)) 1L else 0L)
