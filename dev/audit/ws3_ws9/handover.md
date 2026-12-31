@@ -50,6 +50,19 @@ Done since 12:35:
 - Final candidate moves (display changes for WS136): night 1 more likely
   January 4.
 
+Added 13:33: the private set is confirmed at `2ff9c5a20` (frozen; any
+change needs the maintainer). The three private rows are wired to it
+(campaign `3731fffed`, report section "Private rows"); night 2 sums to
+334. Private reads results are read only through
+`night/read_private_clocks.R` (screened clock files); the counts
+statements table is never opened. Finding, not changed: the guarded
+launch's backstop timeout is given in milliseconds to a function that
+takes seconds; inner limits above 35 minutes fail on Windows, large
+private slots are booked at 30; a real slot over 30 minutes would be
+stopped (price at the private rehearsal; a one-token fix would be the
+maintainer's). Rehearsal sheets for a late start are on the rehearsal
+branch (`c9672da45`).
+
 Owed tomorrow, shared mode: the verified-opening registry (protocol's
 columns with content digest, both arms; public cells via
 `dev/bench/cut57/build-public.R` once per build; candidate-format stores
