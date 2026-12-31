@@ -249,7 +249,7 @@ test_that("outer schedules disclose decision and skip counts while inner due que
   decisions <- ledgr::ledgr_results(gated, "diagnostics")
   decisions <- decisions[decisions$stage == "decision", ]
   expect_equal(decisions$target, c(0, 1, 0, 1), tolerance = 0)
-  printed <- utils::capture.output(print(gated))
+  printed <- utils::capture.output(print(ledgr::ledgr_run_info(snapshot, gated$run_id)))
   expect_false(any(grepl("Strategy schedule:|Decision pulses:", printed)))
   expect_error(ledgr::ledgr_schedule_due(list(), rule), "strategy context", class = "ledgr_invalid_strategy_schedule")
 })

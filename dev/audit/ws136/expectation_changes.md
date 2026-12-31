@@ -1,5 +1,20 @@
 # WS136 amended test expectations
 
+## Correction after the first qualification of the merge
+
+The combined qualification of `1f6825de9` failed on Windows and Linux with the
+same nine failures from five test lines. The displays had moved or reworded
+these lines as approved. No value was wrong and no contracted disclosure was
+missing. An independent reviewer passed the first three rows' changes and
+proposed the last. The maintainer approved the changes on 2026-12-31.
+
+| File | Test | What changed and what is no longer checked |
+| --- | --- | --- |
+| test-persistence-run-discovery.R | an incomplete drawdown retains prefix metrics and prints completion before identity | Expects the Valued line with its correct end in place of the word "achieved". |
+| test-strategy-outputs.R | sizing coverage pools unequal decisions and promotion discloses native final exposure, in the summary | Expects "Final Invested Exposure" at 40.00%. |
+| test-strategy-outputs.R | the same test, moved evidence | Expects pooled coverage at 92.86%, final exposure at 40.00% and the decision-exposure diagnostics in the focused sizing print. They are no longer expected in the overview or the summary. |
+| test-plan-and-result-disclosure.R | outer schedules disclose decision and skip counts while inner due queries leave callbacks on every pulse | Checks the absence of schedule lines in the run information, where scheduled runs print them. In the overview the check could no longer fail. |
+
 ## Changes since the approval
 
 | File | Test | What changed and what is no longer checked |
