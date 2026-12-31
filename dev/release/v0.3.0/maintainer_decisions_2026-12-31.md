@@ -1108,3 +1108,9 @@ No changes to economic semantics, accounting, storage, public API, completion ev
 Keep implementation and confirmation proportionate to the affected presentation paths. Avoid additional discretionary review rounds unless a concrete material finding warrants one.
 WS12 should include these changes in the next consolidated scratch render for my visual acceptance.
 WS136 remains unmerged pending that acceptance. All other v0.3.0 scope restrictions remain unchanged.
+
+## Short decision on the second WS136 test table (17:57)
+
+Question: "Do you approve the 15 test changes in the table 'Changes since the
+approval' for WS136?" Answer: "approved". State: `36e892cf4`. The final visual
+acceptance is still with the maintainer.
