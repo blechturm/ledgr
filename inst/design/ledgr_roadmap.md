@@ -704,6 +704,37 @@ authority or release prerequisite. This amendment adds no work,
 qualification requirement or release gate to v0.3.0 and authorises no
 compilation work or new runtime dependency.
 
+<a id="benchmark-consolidation"></a>
+### Benchmark consolidation across v0.3.x
+
+**Maintainer decision, 2026-12-31.** From v0.3.1, develop a representative
+workload alongside each substantial new research capability. Ask what
+result a researcher should get, what time and memory it costs, and which
+existing workloads could regress. Extend an existing case where it already
+exercises the behaviour. Editorial changes need no dedicated benchmark.
+
+Keep the [three uses of ledgr-bench](https://github.com/blechturm/ledgr-bench/blob/06fb7c9ff5ac8fe58b3fcce43a66fdbae2d26ea7/DESIGN.md#what-this-repository-is-for)
+together in Docker. Stable synthetic workloads support comparisons across
+releases, capability baselines and comparisons with peers that support
+the same task. Keep targeted regression checks, internal profiling and
+platform-specific qualification in ledgr. Keep licensed inputs and private
+studies in ledgr-research. Share public fixtures, expected results and
+measurement utilities where the work, clocks and evidence requirements
+agree. Keep Linux process memory and Windows worker memory distinct.
+
+Run small cases during development, affected regressions at integration
+and the applicable suite on the release build. Preserve the distinction
+between development timings and publishable results. Existing qualification,
+evidence reuse and publication rules stand. This adds no release gate and
+changes no v0.3.0 scope or obligations.
+
+Start with [one PIT workload](#pit-benchmark). From [v0.3.2](#equity-continuity),
+carry it forward and apply the same approach to corporate actions, checking
+recipient holdings and cash before timing. Retire a superseded script once
+its replacement covers the required evidence and historical results remain
+reproducible. Use actual preparation time, reruns and maintenance effort
+to decide which recurring steps merit automation.
+
 ### v0.3.x · Quantitative equity research
 
 Build on v0.3.0's inspectable, portable daily equity experiments. Follow
@@ -776,6 +807,27 @@ Link to the exact timing rules in help. For indicators, use the generated
 catalogue for reference and teach one representative recipe per task.
 Check whether readers can find a supported form without reading a long
 catalogue in a tutorial.
+
+<a id="pit-benchmark"></a>
+##### First reusable capability benchmark in v0.3.1
+
+Bound the [consolidation work](#benchmark-consolidation) to one synthetic
+workload. Reuse the filing amendment in the value-plus-momentum example.
+Check the value and rank before and after the amendment, then reopen the
+run and verify that the earlier decision still uses the original filing.
+Establish the expected answers independently of the timed implementation.
+
+Review only the v0.3.0 campaign components needed for this case. Record
+which existing Docker and package checks cover it and any remaining gap.
+Adapt the minimum needed to run it through the public API. Rehearse the
+complete command early, including setup and checks. Record elapsed time,
+memory, launch count and the command needed to repeat it. Use the first
+release measurement as the baseline for later versions.
+
+Stop there for v0.3.1. PIT research remains primary. If the case exposes
+a need for shared infrastructure beyond a bounded adaptation, bring that
+gap back for prioritisation. Leave wholesale migration, a new runner and
+general reporting automation outside this release.
 
 <a id="research-read-followups"></a>
 ##### Research workflows to revisit in v0.3.1
