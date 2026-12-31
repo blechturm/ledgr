@@ -5,7 +5,60 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 12:35, 2026-12-31 (newest of all)
+## State at 13:07, 2026-12-31 (newest of all)
+
+TONIGHT, both approved by the maintainer (thirty-sixth message, plan
+`2933bd9c4`); each starts only after the coordinator's numbered update is
+read on the plan branch; quiet from 21:20; ready check with the
+coordinator at 21:20 (observer source hashes, process list, plan, disk).
+
+1. 21:30 to 21:45, observer control attempt, ONE attempt. Command in the
+   12:35 section below. Before: no R, Rterm, ark, Quarto, deno process, no
+   container. After: plan, a fresh process's affinity, Python/R/ping
+   processes, status file; hand back label and exit code. Any failure goes
+   to the maintainer.
+2. 22:00, rehearsal (never evidence), worktree `ws3-ws9-rehearsal`, branch
+   `rehearsal/ws3-ws9-2026-12-31` at `c9672da45`. Launch line, settings,
+   stops and the start-time table are in
+   `night/rehearsal_2026-12-31.md`: full sheet if launched by 22:00, four
+   rows by 22:40, three rows by 23:20, later no launch; must end by 01:00;
+   never kill the runner. Launch directly from the checkout root with no R
+   parent; report folder new, below `E:/ledgr-tmp/night-prep`. Record per
+   row: real elapsed time against estimate, overhead between rows, the arm
+   installs inside the Schur row; afterwards restoration proof,
+   `steps.csv`, and what it means for the budget (the maintainer asked for
+   elapsed time, preparation overhead, remaining gaps, budget reading).
+
+Done since 12:35:
+- Wiring confirmed by the coordinator (`1e13208e7`); five successive-point
+  reads restored (`c35709da1`, 108 commands, whole row 5.2 min).
+- Registration: three night-1 protocols copied unchanged to
+  `dev/bench/timing/protocols` (`15538bc42`), confirmed, merged into the
+  campaign branch (`142035746`, pre-launch line `24d30044e`). Drafts and
+  registered copies must stay equal (four drivers read the drafts).
+- Private round (option B) delivered at `2ff9c5a20`
+  (`night/measure_private/`, `night/private_port_report.md`); the
+  coordinator's confirmation is running; do not touch those files or wire
+  the private rows before it reports.
+- Comparator's private store in the old format: BUILT and checked,
+  `ledgr-v0.3.0-long-be7c1d87-1` under the private adapter folder (schema
+  134; content equal to the reference on 25 keys; note beside the store).
+  Libraries: `E:/ledgr-tmp/night-prep/libs/lib-be7c1d87` and
+  `ws3-ws9-env/lib-research-be7c1d87-preport` (adapter from before the
+  port; the ported adapter does not run on that build). Scripts in my
+  scratchpad: `install_adapter.R`, `build_base_long.R`.
+- Final candidate moves (display changes for WS136): night 1 more likely
+  January 4.
+
+Owed tomorrow, shared mode: the verified-opening registry (protocol's
+columns with content digest, both arms; public cells via
+`dev/bench/cut57/build-public.R` once per build; candidate-format stores
+after the final commit) and one standalone preflight to price it; the
+smallest way and price for the R6 and R7 daytime counts; wiring of the
+three private rows and my preparation script after the private set is
+confirmed; the rehearsal findings for the next checkpoint.
+
+## State at 12:35, 2026-12-31 (superseded where the section above differs)
 
 - Maintainer decisions today (plan branch, thirtieth to thirty-fourth
   messages): option B for the private drivers; observer driver accepted at
