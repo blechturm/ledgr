@@ -193,3 +193,19 @@ Source review only. The consolidated render awaits the lead’s commit.
 ## Update 89 · Consolidated review
 
 Floating slot in use from 2026-12-31 17:58 +01:00 for sentence review and conditional scratch render at 36e892cf4.
+
+Accept the three sentences on `36e892cf4` for their recorded states.
+The [financial views](https://github.com/blechturm/ledgr/blob/36e892cf4/R/backtest-results.R#L1076-L1097)
+use both the run’s stop and its [event classification](https://github.com/blechturm/ledgr/blob/36e892cf4/R/corporate-action-results.R#L552-L566).
+
+- “No other economic events were supplied.” With `not_supplied` and
+  either terminal stop, “other” preserves the held terminal event
+  already reported. Read this within the run’s economic-event report.
+  It cannot establish the completeness of the vendor’s history.
+- “Corporate actions supplied. None affected a held instrument.”
+  With `none`, this limits the claim to corporate actions. The
+  [unheld dividend](https://github.com/blechturm/ledgr/blob/36e892cf4/tests/testthat/test-valuation-and-terminal-outcomes.R#L366-L406)
+  can coexist with a bankruptcy stop on a different instrument.
+- “No corporate-action facts were supplied.” With `not_supplied` in
+  focused actions, the claim concerns that fact family alone. It
+  needs no inference about the cause of the stop.
