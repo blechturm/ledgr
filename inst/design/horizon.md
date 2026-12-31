@@ -84,6 +84,29 @@ already computed summary took 1 to 3 ms.
 - **Latency users feel.** Should the consolidated benchmark infrastructure
   include common interactive result operations?
 
+**Fold-derived aggregate trade statistics.** A sweep candidate already
+keeps what the fold computed for each fill: closing quantity, opening
+quantity and realized closing P&L. An ordinary durable run stores its
+ledger events without those aggregates, so every later reader replays the
+accounting. Could the canonical fold retain a small authoritative set for
+durable runs too?
+
+- Number of closing fills.
+- Number of profitable closing fills.
+- Aggregate gross realized P&L of closing fills.
+
+They could serve closed-trade counts, win rates and average trade values in
+`print(bt)`, `summary(bt)`, `ledgr_compute_metrics(bt)` and
+`ledgr_run_compare()`. Examine the existing `run_diagnostic_summary`
+mechanism as a precedent, and whether an existing persistence or
+finalization step can carry them. Consider numerical equivalence,
+interrupted runs, recovery, reconstruction, reopened stores, transaction
+consistency, evidence integrity, execution overhead and any storage-format
+change. The ledger and the canonical accounting semantics stay
+authoritative: no second accounting implementation and no independently
+maintained economic authority. On the 9,997-fill run above the replay is
+about 250 ms of a 390 ms print, and the summary and metrics repeat it.
+
 Weigh these by measured cost, researcher impact and maintenance burden,
 next to the [v0.3.1 review](ledgr_roadmap.md#safeguard-proportionality) of redundant
 defensive programming and repeated work. Recorded at the maintainer's
