@@ -1,18 +1,18 @@
 PASS the overview keeps the valued period (62 expectations)
 PASS status formatting uses the equity bounds (2 expectations)
 PASS a clean overview shows DONE (33 expectations)
-PASS a summary lead keeps the stop (48 expectations)
+PASS a summary lead keeps the stop (51 expectations)
 PASS the warning names both assumptions (35 expectations)
 PASS without completion evidence both prints (21 expectations)
-PASS a stop on the first pulse (85 expectations)
-PASS held refused facts count as unsupported (62 expectations)
+PASS a stop on the first pulse (91 expectations)
+PASS held refused facts count as unsupported (66 expectations)
 PASS a saved summary prints offline (33 expectations)
 FAIL cash count duplicated (9 failures/errors)
   Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
   actual[27:33] vs expected[27:32]
-    "Annualized metrics withheld because the run"
-    "  stopped early."
+    "Annualized metrics withheld because the run is"
+    "  incomplete."
     "2 cash refusals (insufficient_cash)"
   - "2 cash refusals (insufficient_cash)"
     "Economic events not supplied. Returns may omit"
@@ -21,8 +21,8 @@ FAIL cash count duplicated (9 failures/errors)
   Expected `shown` to be identical to `expected_output[[i]]`.
   Differences:
   actual[48:54] vs expected[48:53]
-    "  Annualized metrics withheld because the run"
-    "  stopped early."
+    "  Annualized metrics withheld because the run is"
+    "  incomplete."
     "  2 cash refusals (insufficient_cash)"
   - "  2 cash refusals (insufficient_cash)"
     "  Economic events not supplied. Returns may omit"
@@ -42,7 +42,7 @@ FAIL cash count duplicated (9 failures/errors)
   Differences:
   actual[21:27] vs expected[21:26]
     ""
-    "Annualized metrics withheld because the run stopped early."
+    "Annualized metrics withheld because the run is incomplete."
     "2 cash refusals (insufficient_cash)"
   - "2 cash refusals (insufficient_cash)"
     "Economic events not supplied. Returns may omit distributions."
@@ -52,7 +52,7 @@ FAIL cash count duplicated (9 failures/errors)
   Differences:
   actual[39:45] vs expected[39:44]
     "Warnings"
-    "  Annualized metrics withheld because the run stopped early."
+    "  Annualized metrics withheld because the run is incomplete."
     "  2 cash refusals (insufficient_cash)"
   - "  2 cash refusals (insufficient_cash)"
     "  Economic events not supplied. Returns may omit distributions."
@@ -106,15 +106,61 @@ FAIL zero counted as a warning (9 failures/errors)
   Actual length: 1.
   Expected `grep("cash refusals (insufficient_cash)", output, fixed = TRUE)` to have length 0.
   Actual length: 1.
-FAIL last valuation printed as last execution (3 failures/errors)
+FAIL last valuation printed as last execution (6 failures/errors)
+  Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
+  Differences:
+  actual[7:13] vs expected[7:13]
+    "Through 2020-01-04 16:00:00 2020-01-02 16:00:00"
+    ""
+    "Last Fully Valued  2020-01-02 16:00:00"
+  - "Last Executed      2020-01-02 16:00:00"
+  + "Last Executed      unknown"
+    ""
+    "Valuation stopped"
+    "  Time               2020-01-03 16:00:00 UTC"
   Expected `grep("^Last Executed ", focused, value = TRUE)` to match regexp "unknown$".
   Actual text:
   x | Last Executed      2020-01-02 16:00:00
-FAIL requested and valued through times swapped (5 failures/errors)
+  Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
+  Differences:
+  actual[5:11] vs expected[5:11]
+    "Valued      2020-01-01 16:00:00   2020-01-02 16:00:00"
+    ""
+    "Last Fully Valued  2020-01-02 16:00:00"
+  - "Last Executed      2020-01-02 16:00:00"
+  + "Last Executed      unknown"
+    ""
+    "Valuation stopped"
+    "  Time               2020-01-03 16:00:00 UTC"
+FAIL requested and valued through times swapped (8 failures/errors)
+  Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
+  Differences:
+  actual[4:10] vs expected[4:10]
+    ""
+    "UTC     Requested           Valued"
+    "From    2020-01-01 16:00:00 2020-01-01 16:00:00"
+  - "Through 2020-01-02 16:00:00 2020-01-04 16:00:00"
+  + "Through 2020-01-04 16:00:00 2020-01-02 16:00:00"
+    ""
+    "Last Fully Valued  2020-01-02 16:00:00"
+    "Last Executed      unknown"
   Expected `sub(...)` to be identical to `paste(vapply(fields, stamp, ""), collapse = " ")`.
   Differences:
   `actual`:   "2020-01-02 16:00:00 2020-01-04 16:00:00"
   `expected`: "2020-01-04 16:00:00 2020-01-02 16:00:00"
+  Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
+  Differences:
+  actual[1:8] vs expected[1:8]
+    "xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx | INCOMPLETE"
+    ""
+    "UTC         From                  Through"
+  - "Requested   2020-01-01 16:00:00   2020-01-02 16:00:00"
+  + "Requested   2020-01-01 16:00:00   2020-01-04 16:00:00"
+  - "Valued      2020-01-01 16:00:00   2020-01-04 16:00:00"
+  + "Valued      2020-01-01 16:00:00   2020-01-02 16:00:00"
+    ""
+    "Last Fully Valued  2020-01-02 16:00:00"
+    "Last Executed      unknown"
   Expected `sub(...)` to be identical to `paste(vapply(fields, stamp, ""), collapse = "   ")`.
   Differences:
   `actual`:   "2020-01-01 16:00:00   2020-01-02 16:00:00"
@@ -141,3 +187,141 @@ FAIL read attempted by print.ledgr_run_completion (2 failures/errors)
   Differences:
     `actual`: 7
   `expected`: 1
+FAIL nine-session price carry (2 failures/errors)
+  Expected `capture.output(print(v))` to be identical to `ws136_display("valuation-assumed")`.
+  Differences:
+  actual[14:19] vs expected[14:19]
+    "  Return if frozen worthless:  not applicable"
+    ""
+    "History Policy:"
+  - "  Price carry:                 9 sessions (default)"
+  + "  Price carry:                 5 sessions (default)"
+    "  Output carry:                off (default)"
+    "  Segment limit:               4 per fact, at least 16 (default)"
+  Expected `capture.output(print(summary(two, what = "valuation")))` to be identical to `ws136_display("valuation-declared")`.
+  Differences:
+  actual[14:19] vs expected[14:19]
+    "  Return if frozen worthless:  not applicable"
+    ""
+    "History Policy:"
+  - "  Price carry:                 9 sessions (default)"
+  + "  Price carry:                 5 sessions (default)"
+    "  Output carry:                off (default)"
+    "  Segment limit:               4 per fact, at least 16 (default)"
+FAIL FROZEN instead of CURRENT (2 failures/errors)
+  Expected `summarized` to be identical to `ws136_display(paste0("valuation-", run_id))`.
+  Differences:
+  actual[1:6] vs expected[1:6]
+    ""
+    "Valuation Evidence:"
+  - "Valuation: FROZEN - every held mark was a current close"
+  + "Valuation: CURRENT - every held mark was a current close"
+    "  Universe:                    membership rule 'U'"
+    "  Stale-mark horizon:          5 sessions (default)"
+    "  Exhausted marks:             freeze"
+  Expected `summarized` to be identical to `ws136_display(paste0("valuation-", run_id))`.
+  Differences:
+  actual[1:6] vs expected[1:6]
+    ""
+    "Valuation Evidence:"
+  - "Valuation: FROZEN - every held mark was a current close"
+  + "Valuation: CURRENT - every held mark was a current close"
+    "  Universe:                    fixed basket (the snapshot's membership facts are not applied)"
+    "  Stale-mark horizon:          5 sessions (default)"
+    "  Exhausted marks:             freeze"
+FAIL missing price-carry label (2 failures/errors)
+  Expected `capture.output(print(v))` to be identical to `ws136_display("valuation-assumed")`.
+  Differences:
+  actual[14:19] vs expected[14:19]
+    "  Return if frozen worthless:  not applicable"
+    ""
+    "History Policy:"
+  - "  :                            5 sessions (default)"
+  + "  Price carry:                 5 sessions (default)"
+    "  Output carry:                off (default)"
+    "  Segment limit:               4 per fact, at least 16 (default)"
+  Expected `capture.output(print(summary(two, what = "valuation")))` to be identical to `ws136_display("valuation-declared")`.
+  Differences:
+  actual[14:19] vs expected[14:19]
+    "  Return if frozen worthless:  not applicable"
+    ""
+    "History Policy:"
+  - "  :                            5 sessions (default)"
+  + "  Price carry:                 5 sessions (default)"
+    "  Output carry:                off (default)"
+    "  Segment limit:               4 per fact, at least 16 (default)"
+FAIL invented assumed-worthless warning (3 failures/errors)
+  Expected `grep(...)` to be identical to `character()`.
+  Differences:
+  `actual`:   "  assumed worthless."
+  `expected`:
+FAIL Valued instead of Requested at width 48 (1 failures/errors)
+  Expected `focused` to be identical to `ws136_display(paste0("first-pulse-completion-", width))`.
+  Differences:
+  actual[1:6] vs expected[1:6]
+    "no-valued-pulse | INCOMPLETE"
+    ""
+  - "UTC     Valued"
+  + "UTC     Requested"
+    "From    2020-01-01 16:00:00"
+    "Through 2020-01-04 16:00:00"
+    "No portfolio valuation was possible."
+FAIL Observed instead of Requested in summary (3 failures/errors)
+  Expected `summary_lines` to be identical to `ws136_display(paste0("first-pulse-summary-", width))`.
+  Differences:
+  actual[1:6] vs expected[1:6]
+    "no-valued-pulse | INCOMPLETE"
+    ""
+  - "Observed     2020-01-01 16:00:00 to 2020-01-04"
+  + "Requested    2020-01-01 16:00:00 to 2020-01-04"
+    "  16:00:00 UTC"
+    "No portfolio valuation was possible."
+    ""
+  Expected `summary_lines` to be identical to `ws136_display(paste0("first-pulse-summary-", width))`.
+  Differences:
+  actual[1:6] vs expected[1:6]
+    "no-valued-pulse | INCOMPLETE"
+    ""
+  - "Observed     2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC"
+  + "Requested    2020-01-01 16:00:00 to 2020-01-04 16:00:00 UTC"
+    "No portfolio valuation was possible."
+    ""
+    "Valuation stopped on 2020-01-01 16:00:00."
+FAIL held heading instead of sealed heading (2 failures/errors)
+  Expected `capture.output(print(report))` to be identical to `ws136_display(paste0("actions-refused-", strict))`.
+  Differences:
+  actual[30:36] vs expected[30:36]
+    "    frozen_terminal_position.refuse: 0"
+    "  Refusal reasons:"
+    "    basis_unverified: 1 (entitled quantity 2)"
+  - "  Refusal reasons:"
+  + "  Sealed refusal reasons:"
+    "    basis_unverified: 2"
+    "  Late arrivals:               0"
+    "  Affected marked exposure:    20"
+  Expected `capture.output(print(report))` to be identical to `ws136_display(paste0("actions-refused-", strict))`.
+  Differences:
+  actual[30:36] vs expected[30:36]
+    "    frozen_terminal_position.refuse: 0"
+    "  Refusal reasons:"
+    "    basis_unverified: 1 (entitled quantity 2)"
+  - "  Refusal reasons:"
+  + "  Sealed refusal reasons:"
+    "    basis_unverified: 2"
+    "  Late arrivals:               0"
+    "  Affected marked exposure:    0"
+FAIL incorrect exposure-basis suffix at width 120 (2 failures/errors)
+  Expected `focused` to be identical to `ws136_display(paste0("held-focused-", width))`.
+  Differences:
+  actual[12:18] vs expected[12:18]
+    "  Reason             valuation_horizon_exhausted"
+    "  Affected IDs       AAA"
+    "  Affected Exposure  $20.00"
+  - "  Exposure Basis     Last accepted close (net)"
+  + "  Exposure Basis     Last accepted close (gross)"
+    ""
+    "Annualized return, volatility and Sharpe ratio withheld."
+    ""
+  Expected `paste(trimws(focused[basis:(basis + 1L)]), collapse = " ")` to match string "Last accepted close (gross)".
+  Actual text:
+  x | Exposure Basis     Last accepted close (net)

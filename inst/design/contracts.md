@@ -1585,8 +1585,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   under `ledgr_valuation_stale()`; that policy is the same record, with the
   same config identity, as declaring it explicitly. A defaulted policy never
   activates the declared-session clock: a fact-free snapshot stays
-  bar-native. `ledgr_experiment_plan()`, `summary(bt, what = "valuation")`, `summary()`
-  and `print()` of a result mark a horizon of 5 sessions as the default; the
+  bar-native. `ledgr_experiment_plan()` and `summary(bt, what = "valuation")`
+  mark a horizon of 5 sessions as the default; the
   marker follows the value, as for every plan assumption (Cut 12 LDG-3014).
 - On declared-session entry points a Date is a venue civil-session label,
   not UTC midnight. Opening, run, sweep, window and fold starts resolve to the
@@ -1663,10 +1663,10 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 Accepted change pending: [inspection and reporting](decisions.md#inspection-reporting-api).
 - A scheduled experiment plan exposes the canonical declaration as
   `strategy_schedule`. Experiment and plan printing use exactly
-  `Strategy schedule: <label>`. Scheduled run information, backtest printing
-  and summary printing use the same line and additionally print exactly
-  `Decision pulses: <n>; scheduled skips: <n>`. Unscheduled result printing
-  omits both lines and does not read schedule evidence from the store.
+  `Strategy schedule: <label>`. Scheduled run information prints the same line and additionally prints
+  `Decision pulses: <n>; scheduled skips: <n>`. The overview validates any
+  declared schedule. Unscheduled result printing does not read schedule
+  evidence from the store.
 - Public scheduling is declared as `schedule =` on `ledgr_experiment()`.
   Omitting it means every executable pulse. `ledgr_schedule_due(ctx, schedule)`
   is a pure query over the same compiled parent axis and is available only
@@ -2801,7 +2801,7 @@ Run, sweep and promotion owners are live. Intermediate stores remain disposable.
   strategies instead emit one `sizing_intent_unavailable` notice per run.
 - D8 coverage belongs only to durable committed runs. A sweep candidate's
   memory sink retains no sizing row and makes no coverage claim; a promoted
-  candidate reports it after durable execution. Summary and print report
+  candidate reports it after durable execution. The focused sizing print reports
   exposure-weighted pooled, minimum-decision and last-decision coverage with
   the decision clock and currency, alongside native final actual invested
   exposure. Cross-decision quantity/value sums are diagnostics, never
@@ -4095,9 +4095,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
   basis below annualization. It puts economic limits under Warnings when
   present. The focused actions print labels the four states `NOT SUPPLIED`,
   `NONE`, `MODELED`, and `UNSUPPORTED`.
-  This asset-neutral headline does not rename the
-  `ledgr_corporate_action_summary` value or claim support for token, derivative,
-  funding, tax, or other new event families (Cut 20 LDG-3108).
+  The focused actions print renders the full policy record and terminal
+  outcomes. These disclosures cover the modeled event families (Cut 20 LDG-3108).
 - Terminal outcomes extend `summary(bt, what = "actions")` and
   `corporate_action_fidelity`; there is no separate terminal headline. Its
   `terminal_outcomes` table lists every scheduled and lifetime `DISPOSITION`
@@ -4276,8 +4275,8 @@ Accepted change pending: [inspection and reporting](decisions.md#inspection-repo
 
 - Omitting the calendar from any public metric-context constructor keeps the
   US-equity daily convention and marks its stored, hash-excluded display label
-  `(default)`. Experiment plans and experiment, run, and summary output carry
-  that marker through durable reopen. Explicit US-equity and crypto calendars
+  `(default)`. Experiment plans, experiments and the financial summary
+  disclose that default. The financial summary carries it through durable reopen. Explicit US-equity and crypto calendars
   remain unmarked; labels never alter metric values or identity (Cut 20
   LDG-3107).
 - Public standard metrics use the equity rows returned by

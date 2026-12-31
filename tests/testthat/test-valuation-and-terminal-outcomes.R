@@ -115,15 +115,24 @@ test_that("an increased long target without a permissible risk mark stops a coun
   on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
   exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) {
     target <- ctx$hold()
-    if (ctx$ts_utc == "2020-01-02T16:00:00Z") target[["AAA"]] <- 2
+    if (ctx$ts_utc == params$at) target[["AAA"]] <- 2
     target
   }, opening = ledgr::ledgr_opening(cash = 100), risk_chain = ledgr::ledgr_risk_max_weight(0.5),
     cost_model = ledgr::ledgr_cost_zero())
-  bt <- ledgr::ledgr_run(exp)
+  bt <- ledgr::ledgr_run(exp, params = list(at = "2020-01-02T16:00:00Z"))
   on.exit(close(bt), add = TRUE)
   completion <- summary(bt, what = "completion")
   expect_identical(completion$completion_status, "INCOMPLETE")
   expect_identical(completion$stop_reason, "risk_mark_unavailable")
+  final <- ledgr::ledgr_run(exp, params = list(at = "2020-01-04T16:00:00Z"))
+  on.exit(close(final), add = TRUE)
+  at_end <- summary(final, what = "completion")
+  expect_identical(at_end$stop_reason, "risk_mark_unavailable")
+  expect_identical(at_end$achieved_end_utc, at_end$requested_end_utc)
+  for (object in list(final, summary(final))) {
+    expect_match(paste(trimws(capture.output(print(object))), collapse = " "),
+      "Annualized metrics withheld because the run is incomplete.", fixed = TRUE)
+  }
   expect_match(paste(trimws(capture.output(print(bt))), collapse = " "),
     "Risk checks found no permitted price for a new or larger position in AAA (risk_mark_unavailable).", fixed = TRUE)
   expect_identical(completion$affected_instrument_ids, "AAA")

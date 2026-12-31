@@ -252,12 +252,16 @@ ledgr_cash_refusal_routes <- function(completion, width) {
   c(ledgr_cash_refusal_hint(completion, width), 'See ledgr_results(bt, "diagnostics").')
 }
 
+ledgr_result_id_labels <- function(ids) {
+  quoted <- grepl('[,"\\\\]|[[:cntrl:]]|^ | $', ids)
+  ids[quoted] <- encodeString(ids[quoted], quote = '"')
+  ids
+}
+
 ledgr_focused_affected_ids <- function(ids, width) {
   label <- "Affected IDs"
   ids <- ids[!is.na(ids) & nzchar(ids)]
-  if (!length(ids)) ids <- "none recorded"
-  quoted <- grepl('[,"\\\\]|[[:cntrl:]]|^ | $', ids)
-  ids[quoted] <- encodeString(ids[quoted], quote = '"')
+  ids <- if (length(ids)) ledgr_result_id_labels(ids) else "none recorded"
   tokens <- paste0(ids, c(rep(",", length(ids) - 1L), ""))
   sizes <- ledgr_text_width(tokens)
   if (nchar(label) + sum(sizes + 1L) <= width) {

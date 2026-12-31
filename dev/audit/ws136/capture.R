@@ -13,7 +13,7 @@ capture_cases <- function(out) {
   definitions <- parse(file.path("dev", "audit", "cut58", "ws119", "gallery_replay.R"))
   for (definition in definitions) {
     if (is.call(definition) && identical(definition[[1L]], as.name("<-")) &&
-        as.character(definition[[2L]]) %in% c("ws119_run_screen", "ws119_first_screen")) {
+        as.character(definition[[2L]]) %in% c("ws119_coverage", "ws119_run_screen", "ws119_first_screen")) {
       eval(definition, replay)
     }
   }
@@ -35,7 +35,7 @@ capture_cases <- function(out) {
           summary_view <- view == "summary"
           assumptions <- ledgr:::ledgr_result_assumption_report(overview$valuation, overview$actions)
           expected <- list(run_id = bt$run_id, status = completion$completion_status,
-            summary_view = summary_view, refusals = if (is.na(completion$insufficient_cash_count)) 0L else
+            summary_view = summary_view, coverage = replay$ws119_coverage(completion), refusals = if (is.na(completion$insufficient_cash_count)) 0L else
               completion$insufficient_cash_count,
             outcome = paste("Total Return:", if (is.finite(overview$metrics$total_return)) {
               sprintf("%.2f%%", overview$metrics$total_return * 100)
@@ -50,12 +50,25 @@ capture_cases <- function(out) {
           layout <- views[[view]]
           gate <- replay$ws119_first_screen(layout, expected, role = "candidate")
           gates[[length(gates) + 1L]] <<- cbind(role = "candidate", case = case, view = view, gate)
+          if (identical(case, "Stopped prefix, long run ID and quoted refusal instrument") && summary_view) {
+            cash <- grep("cash refusals", layout, fixed = TRUE)
+            planted <- append(layout[-cash], layout[cash], after = match("Further details:", layout) - 1L)
+            moved <- replay$ws119_first_screen(planted, expected, role = "candidate")
+            controls[[length(controls) + 1L]] <<- data.frame(role = "candidate", case = case,
+              control = "move cash count below its explanation", clean = gate$gate, planted = moved$gate)
+          }
           if (identical(case, "Held-only stopped prefix, no execution") && summary_view) {
             planted <- append(layout[-gate$outcome_line], layout[gate$outcome_line],
               after = match("", layout))
-            moved <- replay$ws119_first_screen(planted, expected, role = "candidate")
-            controls[[length(controls) + 1L]] <<- data.frame(role = "candidate", case = case,
-              control = "move return before its performance block", clean = gate$gate, planted = moved$gate)
+            probes <- list("move return before its performance block" = planted,
+              "remove prefix heading and coverage" = layout[!grepl("^(Performance through|Requested |Valued )", layout)],
+              "move status below return" = append(layout[-gate$status_line], layout[gate$status_line],
+                after = gate$outcome_line))
+            for (name in names(probes)) {
+              moved <- replay$ws119_first_screen(probes[[name]], expected, role = "candidate")
+              controls[[length(controls) + 1L]] <<- data.frame(role = "candidate", case = case,
+                control = name, clean = gate$gate, planted = moved$gate)
+            }
           }
         }
       }

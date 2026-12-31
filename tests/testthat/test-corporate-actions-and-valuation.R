@@ -69,6 +69,7 @@ test_that("held refused facts count as unsupported while unheld facts only count
     on.exit(close(bt), add = TRUE)
     report <- summary(bt, what = "actions")
     expect_identical(report$corporate_action_fidelity, "unsupported")
+    expect_identical(capture.output(print(report)), ws136_display(paste0("actions-refused-", strict)))
     expect_identical(report$refusal_counts, c(basis_unverified = 1L))
     expect_identical(report$sealed_refusal_counts, c(basis_unverified = 2L))
     for (width in c(48L, 80L, 120L)) {
@@ -99,12 +100,16 @@ test_that("held refused facts count as unsupported while unheld facts only count
     } else {
       expect_identical(report$unsupported_facts, 1L)
       expect_identical(report$gross_cash_posted, 1)
+      for (object in list(bt, summary(bt))) {
+        expect_match(paste(trimws(capture.output(print(object))), collapse = " "),
+          "Economic events partly unsupported. Some supplied effects were not represented.", fixed = TRUE)
+      }
       expect_identical(report$choice_counts[["cash_amount.gross"]], 1L)
       expect_identical(report$choice_counts[["cash_posting.effective_close"]], 1L)
       expect_identical(report$choice_counts[["unsupported_quantity.report_only"]], 1L)
     }
     printed <- capture.output(summary(bt))
-    expect_true(any(grepl("Economic events unsupported.", printed, fixed = TRUE)))
+    expect_true(any(grepl("Economic events partly unsupported.", printed, fixed = TRUE)))
     # Both counts are shown: held at entitlement (1) and every sealed refusal (2).
     expect_true(any(grepl("basis_unverified: 1", printed, fixed = TRUE)))
     expect_true(any(grepl("basis_unverified: 2", printed, fixed = TRUE)))
@@ -128,6 +133,10 @@ test_that("unsupported subtypes and missing effective clocks disclose unrepresen
     expect_identical(report$unsupported_facts, 1L)
     expect_identical(report$corporate_action_fidelity, "unsupported")
     expect_identical(report$gross_cash_posted, 0)
+    for (object in list(bt, summary(bt))) {
+      expect_match(paste(trimws(capture.output(print(object))), collapse = " "),
+        "Economic events partly unsupported. Some supplied effects were not represented.", fixed = TRUE)
+    }
     expect_identical(ledgr::ledgr_results(bt, "equity")$equity, rep(120, 4))
     close(bt)
     ledgr::ledgr_snapshot_close(snapshot)
@@ -364,10 +373,14 @@ test_that("clean and settlement-only results do not warn and bar-native output o
     expect_length(ledgr:::ledgr_result_assumption_warning(report, corporate), 0L)
     for (printer in list(print, summary)) {
       output <- capture.output(printer(bt))
-      expect_false(any(grepl("^WARNING:|Assumption details:", output)))
+      expect_identical(grep("^WARNING:|Assumption details:|assumed worthless", output, ignore.case = TRUE, value = TRUE), character())
       if (kind == "bar_native") expect_false(any(grepl("[Vv]aluation", output)))
     }
     if (kind == "settlement") {
+      printed_actions <- capture.output(printed <- withVisible(print(corporate)))
+      expect_identical(printed_actions, ws136_display("actions-settlement"))
+      expect_identical(printed, list(value = corporate, visible = FALSE))
+      expect_false(any(grepl("assumed worthless|assumption-backed", printed_actions)))
       expect_identical(corporate$terminal_outcomes$assumption, "evidence")
       expect_identical(corporate$choice_counts[["cash_posting.effective_close"]], 0L)
     }

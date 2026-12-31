@@ -1,11 +1,3 @@
-ws136_display <- function(case) {
-  lines <- readLines(test_path("fixtures", "result-displays", "displays.txt"), encoding = "UTF-8")
-  start <- match(paste("@@", case), lines)
-  stopifnot(!is.na(start))
-  end <- match(TRUE, startsWith(lines[(start + 1L):length(lines)], "@@ "))
-  lines[seq.int(start + 1L, start + end - 1L)]
-}
-
 # contracts.md#contract-result-completion-and-valuation, and the comparison
 # clause of contracts.md#contract-persistence-run-discovery (no execution mode)
 # Stored DONE selection, economic execution times and print-only formatting.
@@ -330,6 +322,7 @@ test_that("a summary lead keeps the stop, compact window, return basis and withh
       expect_identical(display, list(value = overview, visible = FALSE))
       expect_identical(shown, ws136_display(paste0("held-summary-", width)))
       focused <- capture.output(display <- withVisible(print(co)))
+      expect_identical(focused, ws136_display(paste0("held-focused-", width)))
       expect_identical(display, list(value = co, visible = FALSE))
       expect_identical(focused[1L], shown[1L])
       expect_identical(co$run_id, bt$run_id)
@@ -566,4 +559,64 @@ test_that("cash refusals count primary execution reasons on live and reopened ru
   check(availability_snapshot(list(AAA = c(10, 100)), families = list(status)),
     function(ctx, params) if (ctx$ts_utc == "2020-01-01T16:00:00Z") c(AAA = 4) else ctx$hold(),
     character(), "halt")
+})
+
+test_that("a missing bar-native completion still validates the diagnostic summary", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12)), function(ctx, params) c(AAA = 1))
+  on.exit(close(bt))
+  con <- disposable_connection(bt$db_path)
+  DBI::dbExecute(con, "DELETE FROM run_completion")
+  DBI::dbExecute(con, "DELETE FROM run_diagnostic_summary")
+  expect_error(print(bt), class = "ledgr_diagnostic_corrupt")
+})
+
+test_that("financial displays preserve missing equity and share ordered drawdown", {
+  bt <- result_backtest(list(AAA = c(10, 11, 12, 13, 14)), function(ctx, params) c(AAA = 1))
+  on.exit(close(bt))
+  con <- disposable_connection(bt$db_path)
+  times <- ledgr::ledgr_results(bt, "equity")$ts_utc
+  set_equity <- function(values) DBI::dbExecute(con,
+    "UPDATE equity_curve SET equity = ? WHERE ts_utc = ?", params = list(values, times))
+  set_equity(c(NA_real_, 111, 109, 110, NA_real_))
+  expect_warning(report <- summary(bt), "no non-missing arguments to min")
+  expect_identical(report$capital[c("initial_equity", "final_equity")],
+    list(initial_equity = NA_real_, final_equity = NA_real_))
+  expect_warning(shown <- capture.output(print(bt)), "no non-missing arguments to min")
+  expect_identical(gsub(" +", " ", grep("^(Initial|Final) Equity", shown, value = TRUE)),
+    c("Initial Equity unavailable", "Final Equity unavailable"))
+  set_equity(c(110, NA_real_, 109, 110, 112))
+  expect_identical(ledgr::ledgr_compute_metrics(bt)$max_drawdown, 0)
+  expect_output(print(bt), "Max Drawdown +0[.]00%")
+})
+
+test_that("finite values that exceed fixed display width use scientific notation", {
+  rendered <- withr::with_options(list(width = 48L),
+    ledgr:::ledgr_financial_rows(c("Annualized Return" = 1.371183e307,
+      "Max Drawdown" = -0.5, "Average Trade" = 1e200), c("%", "%", "$"), "  "))
+  expect_match(rendered[[1L]], "1.37e+309%", fixed = TRUE)
+  expect_match(rendered[[2L]], "-50.00%", fixed = TRUE)
+  expect_match(rendered[[3L]], "$1.00e+200", fixed = TRUE)
+  expect_true(all(nzchar(rendered) & nchar(rendered) <= 48L))
+  snapshot <- ledgr::ledgr_snapshot_from_df(constant_bars(list(AAA = c(1, 16.55))))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(0, positions = c(AAA = 1), cost_basis = c(AAA = 1)),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE, after = FALSE)
+  expect_true(is.finite(ledgr::ledgr_compute_metrics(bt)$annualized_return))
+  for (object in list(bt, summary(bt))) {
+    shown <- withr::with_options(list(width = 48L), capture.output(print(object)))
+    expect_match(grep("Annualized Return", shown, value = TRUE), "1.37e+309%", fixed = TRUE)
+    expect_lte(max(nchar(shown, type = "width")), 48L)
+    expect_false(any(!nzchar(shown[-1L]) & !nzchar(shown[-length(shown)])))
+  }
+})
+
+test_that("the financial stop sentence quotes a comma inside one affected ID", {
+  completion <- list(stop_reason = "valuation_horizon_exhausted",
+    affected_instrument_ids = c("A, B", "C"),
+    affected_exposure_ts_utc = as.POSIXct("2020-01-03", tz = "UTC"))
+  expect_true('No permissible price for "A, B", C (valuation_horizon_exhausted).' %in%
+    ledgr:::ledgr_result_stop_block(completion, 120L))
 })

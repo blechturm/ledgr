@@ -289,6 +289,8 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
       summary_lines <- capture.output(display <- withVisible(print(s)))
       expect_identical(display, list(value = s, visible = FALSE))
       focused <- capture.output(print(completion))
+      expect_identical(focused, ws136_display(paste0("first-pulse-completion-", width)))
+      expect_identical(summary_lines, ws136_display(paste0("first-pulse-summary-", width)))
       for (lines in list(shown, summary_lines, focused)) {
         expect_identical(grep("^No portfolio valuation was possible[.]$", lines, value = TRUE),
           "No portfolio valuation was possible.")
@@ -322,4 +324,23 @@ test_that("a stop on the first pulse persists typed empty equity without an inve
   expect_identical(state$cash, empty[c("ts_utc", "cash")])
   expect_identical(state$pnl, empty[c("ts_utc", "realized_pnl", "unrealized_pnl")])
   expect_identical(ledgr::ledgr_results(bt, "equity"), equity)
+})
+
+test_that("missing completion retains the valuation stop from existing mark evidence", {
+  snapshot <- availability_snapshot(list(AAA = c(10, 10, NA_real_, 10), CLOCK = rep(1, 4)))
+  on.exit(ledgr::ledgr_snapshot_close(snapshot), add = TRUE)
+  exp <- ledgr::ledgr_experiment(snapshot, function(ctx, params) ctx$hold(),
+    opening = ledgr::ledgr_opening(100, positions = c(AAA = 2), cost_basis = c(AAA = 10)),
+    valuation_policy = ledgr::ledgr_valuation_stale(0, exhausted = "refuse"),
+    cost_model = ledgr::ledgr_cost_zero())
+  bt <- ledgr::ledgr_run(exp)
+  on.exit(close(bt), add = TRUE)
+  DBI::dbExecute(ledgr:::get_connection(snapshot), "DELETE FROM run_completion")
+  expect_length(summary(bt)$withheld, 0L)
+  for (object in list(bt, summary(bt))) {
+    shown <- capture.output(print(object))
+    expect_true("Completion evidence unavailable." %in% shown)
+    expect_true("Valuation stopped on 2020-01-03 16:00:00." %in% shown)
+    expect_true("No permissible price for AAA (valuation_horizon_exhausted)." %in% shown)
+  }
 })

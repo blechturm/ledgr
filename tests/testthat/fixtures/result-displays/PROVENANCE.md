@@ -12,3 +12,8 @@ Expected text of `print(bt)`, `summary(bt)` and
   `dev/audit/ws136/expectation_changes.md`.
 - **Update:** a change is a reviewed text difference with its authority.
   Never overwrite the file with current output to make a test pass.
+
+The correction-round fixture also pins focused valuation, sizing and actions,
+the held-prefix completion display, and first-pulse summary and completion at
+48, 80 and 120 columns. The inputs come from the topic cases that compare each
+whole output.

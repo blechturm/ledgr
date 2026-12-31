@@ -34,7 +34,7 @@ stopped <- function() {
 
 ns <- asNamespace("ledgr")
 with_fault <- function(name, from, to, code) {
-  source_files <- file.path("R", c("backtest-results.R", "availability-results.R", "valuation-summary.R"))
+  source_files <- file.path("R", c("backtest-results.R", "availability-results.R", "valuation-summary.R", "corporate-action-results.R"))
   renderers <- new.env(parent = ns)
   for (file in source_files) {
     entries <- parse(file, keep.source = TRUE)
@@ -66,8 +66,9 @@ test_dir <- file.path("tests", "testthat")
 scratch <- tempfile("ws136-cases-")
 dir.create(scratch)
 stopifnot(all(file.copy(list.files(test_dir, "^helper.*\\.R$", full.names = TRUE), scratch)))
-dir.create(file.path(scratch, "fixtures"))
-stopifnot(file.copy(file.path(test_dir, "fixtures", "ws136-displays.txt"), file.path(scratch, "fixtures")))
+fixtures <- file.path("fixtures", "result-displays")
+dir.create(file.path(scratch, fixtures), recursive = TRUE)
+stopifnot(file.copy(file.path(test_dir, fixtures, "displays.txt"), file.path(scratch, fixtures)))
 presentation <- "completion-and-valuation-disclosure"
 persistence <- "persistence-completion-evidence"
 actions <- "corporate-actions-and-valuation"
@@ -163,5 +164,34 @@ if (args[[2L]] == "base") {
         "function(x, ...) {\n  tryCatch(ledgr_backtest_read_connection(x), error = function(e) NULL)",
         "calls")
   }
+  plan <- "plan-and-result-disclosure"
+  assumed <- "results disclose assumed session"
+  membership <- "results name a membership universe"
+  settlement <- "clean and settlement-only results"
+  refused <- "held refused facts count as unsupported"
+  red("nine-session price carry", plan, assumed, "ledgr_print_valuation_summary",
+      "      rows$value,", '      sub("^5 sessions$", "9 sessions", rows$value),', "9 sessions")
+  red("FROZEN instead of CURRENT", plan, membership, "ledgr_valuation_headline",
+      "Valuation: CURRENT - every held mark was a current close",
+      "Valuation: FROZEN - every held mark was a current close", "FROZEN")
+  red("missing price-carry label", plan, assumed, "ledgr_print_valuation_summary",
+      "  if (!is.null(rows)) {", '  if (!is.null(rows)) {\n    rows$label[rows$setting == "history.price_carry"] <- ""',
+      "Price carry")
+  red("invented assumed-worthless warning", actions, settlement, "print.ledgr_backtest_summary",
+      '    if (length(warnings) || nrow(x$warmup) || x$off_session_bars > 0L) c("", "Warnings", warnings)',
+      '    c("", "Warnings", "  assumed worthless.", warnings)', "assumed worthless")
+  red("Valued instead of Requested at width 48", persistence, first_pulse, "print.ledgr_run_completion",
+      'ledgr_pad_text(c("Requested", labels[1L], labels[2L])',
+      'ledgr_pad_text(c("Valued", labels[1L], labels[2L])', "Valued")
+  red("Observed instead of Requested in summary", persistence, first_pulse, "print.ledgr_backtest_summary",
+      "ledgr_result_window(completion, completion$achieved_start_utc, completion$achieved_end_utc, width)",
+      'sub("^Requested ", "Observed  ", ledgr_result_window(completion, completion$achieved_start_utc, completion$achieved_end_utc, width))',
+      "Observed")
+  red("held heading instead of sealed heading", actions, refused, "ledgr_print_corporate_action_summary",
+      "  Sealed refusal reasons:", "  Refusal reasons:", "Sealed refusal reasons")
+  red("incorrect exposure-basis suffix at width 120", presentation, lead, "print.ledgr_run_completion",
+      '"Last accepted close (gross)"',
+      'if (width == 120L) "Last accepted close (net)" else "Last accepted close (gross)"',
+      "Last accepted close (net)")
   stopifnot(!any(startsWith(readLines(log), "UNVERIFIED ")))
 }

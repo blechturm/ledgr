@@ -337,7 +337,9 @@
 - A run can finish with `DONE` even when the account could not fund a
   purchase. Print and summary now show the number of fills refused primarily
   for `insufficient_cash`. Read it with
-  `ledgr_run_completion(bt)$insufficient_cash_count`.
+  `summary(bt, what = "completion")$insufficient_cash_count`.
+- Printing `summary(bt, what = "actions")` shows the full policy record,
+  including each terminal outcome, proceeds and label.
 - The run list prints its achieved-prefix footer only when the listed
   runs include a status of `INCOMPLETE`, even if that row is beyond the
   display limit.

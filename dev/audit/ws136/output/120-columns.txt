@@ -405,7 +405,7 @@ Sharpe Ratio        withheld
 
 Closed Trades             0
 
-Annualized metrics withheld because the run stopped early.
+Annualized metrics withheld because the run is incomplete.
 2 cash refusals (insufficient_cash)
 Economic events not supplied. Returns may omit distributions.
 Price basis split_adjusted (declared).
@@ -456,7 +456,7 @@ Annualization: 252 periods/year (US equity daily, default)
 Price basis split_adjusted (declared).
 
 Warnings
-  Annualized metrics withheld because the run stopped early.
+  Annualized metrics withheld because the run is incomplete.
   2 cash refusals (insufficient_cash)
   Economic events not supplied. Returns may omit distributions.
 
@@ -521,7 +521,7 @@ Sharpe Ratio        withheld
 
 Closed Trades             0
 
-Annualized metrics withheld because the run stopped early.
+Annualized metrics withheld because the run is incomplete.
 Economic events not supplied. Returns may omit distributions.
 Price basis split_adjusted (declared).
 
@@ -567,7 +567,7 @@ Annualization: 252 periods/year (US equity daily, default)
 Price basis split_adjusted (declared).
 
 Warnings
-  Annualized metrics withheld because the run stopped early.
+  Annualized metrics withheld because the run is incomplete.
   Economic events not supplied. Returns may omit distributions.
 
 Further details:
@@ -621,7 +621,7 @@ Sharpe Ratio        withheld
 
 Closed Trades             0
 
-Annualized metrics withheld because the run stopped early.
+Annualized metrics withheld because the run is incomplete.
 Economic events not supplied. Returns may omit distributions.
 Price basis split_adjusted (declared).
 
@@ -667,7 +667,7 @@ Annualization: 252 periods/year (US equity daily, default)
 Price basis split_adjusted (declared).
 
 Warnings
-  Annualized metrics withheld because the run stopped early.
+  Annualized metrics withheld because the run is incomplete.
   Economic events not supplied. Returns may omit distributions.
 
 Further details:
@@ -904,7 +904,7 @@ Sharpe Ratio            N/A
 
 Closed Trades             0
 
-Economic events unsupported. Supplied effects were not represented.
+Economic events partly unsupported. Some supplied effects were not represented.
 Price basis split_adjusted (declared).
 Refusal reasons:
   basis_unverified: 1
@@ -948,7 +948,7 @@ Annualization: 252 periods/year (US equity daily, default)
 Price basis split_adjusted (declared).
 
 Warnings
-  Economic events unsupported. Supplied effects were not represented.
+  Economic events partly unsupported. Some supplied effects were not represented.
   Refusal reasons:
     basis_unverified: 1
   Sealed refusal reasons:

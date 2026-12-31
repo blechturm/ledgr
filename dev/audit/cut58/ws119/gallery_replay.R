@@ -94,6 +94,7 @@ ws119_expect_case <- function(kind, value, frame = NULL) {
     kinds <- c(if (isTRUE(valuation$frozen_instrument_sessions > 0L)) "frozen marks",
                if (any(terminal$assumption != "evidence", na.rm = TRUE)) "assumed terminal outcomes")
     list(id = encodeString(bt$run_id), status = status, prefix = prefix,
+         coverage = ws119_coverage(info),
          basis = if (!available) "persisted equity; completion evidence unavailable" else if (prefix)
            "achieved prefix" else "requested window",
          metrics = ledgr_compute_metrics(bt), kinds = kinds,
@@ -109,7 +110,7 @@ ws119_expect_case <- function(kind, value, frame = NULL) {
       outcome = if (summary_view) paste("Total Return:", if (is.finite(total)) pct(total) else "N/A") else
         paste(if (f$prefix) "Total Return (achieved prefix):" else "Total Return:",
               if (is.na(total)) "unavailable" else pct(total)),
-      basis = f$basis,
+      basis = f$basis, coverage = f$coverage,
       refusals = f$refusals,
       warnings = c(
         if (length(f$kinds)) {
@@ -247,6 +248,22 @@ ws119_explanation_screen <- function(text, expected, role) {
 # 2026-12-30, Cut 72 LDG-3467/3468. The base keeps its Status and return
 # entries. The candidate binds the status to its run ID and, for every
 # summary, the return to its performance block.
+ws119_coverage <- function(info) {
+  if (!isTRUE(info$completion_evidence_available)) {
+    return(list(lines = c("Completion evidence unavailable.",
+      "Coverage of the requested period cannot be verified."), prefix = FALSE))
+  }
+  period <- function(from, through) {
+    paste(paste(ledgr:::ledgr_display_time(c(from, through)), collapse = " to "), "UTC")
+  }
+  requested <- period(info$requested_start_utc, info$requested_end_utc)
+  valued <- !anyNA(c(info$achieved_start_utc, info$achieved_end_utc))
+  actual <- if (valued) period(info$achieved_start_utc, info$achieved_end_utc)
+  lines <- if (identical(requested, actual)) actual else c(paste("Requested", requested),
+    if (valued) paste("Valued", actual) else "No portfolio valuation was possible.")
+  list(lines = lines, prefix = valued && isFALSE(info$complete_performance))
+}
+
 ws119_run_screen <- function(text, expected, role) {
   summary_view <- isTRUE(expected$summary_view)
   status <- expected$status
@@ -272,13 +289,26 @@ ws119_run_screen <- function(text, expected, role) {
     if (summary_view && (length(performance) != 1L || length(boundary) != 1L ||
         length(oc) != 1L || oc <= performance || oc >= boundary)) oc <- integer()
     if (!summary_view && (length(boundary) != 1L || length(oc) != 1L || oc >= boundary)) oc <- integer()
+    if (length(st) != 1L || length(oc) != 1L || st >= oc) oc <- integer()
+    if (length(oc)) {
+      before_return <- paste(entries[seq.int(st, oc)], collapse = " ")
+      covered <- all(vapply(expected$coverage$lines, grepl, logical(1), x = before_return, fixed = TRUE))
+      heading <- any(entries[seq.int(st, oc)] == "Performance through last valuation")
+      if (!covered || !identical(heading, expected$coverage$prefix)) oc <- integer()
+    }
     warnings <- as.character(expected$warnings)
-    warnings[startsWith(warnings, "Withheld:")] <- "Annualized metrics withheld because the run stopped early."
+    warnings[startsWith(warnings, "Withheld:")] <- "Annualized metrics withheld because the run is incomplete."
     if (expected$refusals > 0L) warnings <- c(warnings, sprintf("%d cash refusals (insufficient_cash)", expected$refusals))
     wn <- vapply(warnings, function(line) {
       at <- which(entries == line)
-      if (length(at) == 1L && length(oc) == 1L &&
-          (if (startsWith(line, "WARNING:")) at < oc else at > oc)) at else NA_integer_
+      if (length(at) != 1L || length(oc) != 1L) return(NA_integer_)
+      if (startsWith(line, "WARNING:")) return(if (at < oc) at else NA_integer_)
+      if (grepl("cash refusals", line, fixed = TRUE)) {
+        call <- match("First cash refusal:", entries)
+        start <- if (summary_view) match("Warnings", entries) else boundary
+        if (!isTRUE(at > start && at < call)) return(NA_integer_)
+      }
+      if (at > oc) at else NA_integer_
     }, integer(1))
     return(list(status = header, outcome = shown, warnings = warnings, st = st, oc = oc, wn = wn))
   }

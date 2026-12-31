@@ -710,12 +710,11 @@ ledgr_print_corporate_action_summary <- function(summary, fidelity = TRUE) {
   invisible(summary)
 }
 
-ledgr_print_corporate_action_summary_compact <- function(summary, fidelity = TRUE) {
-  if (!identical(summary$corporate_action_fidelity, "not_supplied")) {
-    return(ledgr_print_corporate_action_summary(summary, fidelity = fidelity))
-  }
-  cat("\nCorporate-Action Evidence:\n")
-  ledgr_print_corporate_action_headline(summary, fidelity = fidelity)
-  cat("  Full policy record: summary(bt, what = \"actions\")\n")
-  invisible(summary)
+#' @rdname ledgr_corporate_action_summary
+#' @param x A focused corporate-action summary.
+#' @param ... Unused.
+#' @export
+print.ledgr_corporate_action_summary <- function(x, ...) {
+  ledgr_print_corporate_action_summary(x)
+  invisible(x)
 }
