@@ -129,3 +129,7 @@ drafts at `bbde589c2`).
 
 Update 87 · 31 Dec 2026 · Floating slot 16:20–16:23 CET, released on push.
 Source review only. The next scratch render awaits the lead’s commit.
+
+## Update 88 · Completion view
+
+Floating slot in use from 2026-12-31 16:54 +01:00 for short reasons and passage inventory only.
