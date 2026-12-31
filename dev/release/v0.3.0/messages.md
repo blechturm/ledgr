@@ -2767,3 +2767,33 @@ The later opportunities go to one Horizon entry for v0.3.1.
    - terms to use in all four views and the pages.
 4. Best before the independent review tomorrow morning. The scratch render
    follows when I name the reviewed commit.
+
+
+## Update 85 (2026-12-31, 14:32) · to WS12: one more sentence for WS136
+
+
+
+Source: `maintainer_decisions_2026-12-31.md`, fortieth message. Plain
+
+price-bar runs will also disclose assumed knowledge times of corporate
+
+actions, once, in the overview and the financial summary. The maintainer's
+
+draft: "Corporate actions: some knowledge times were assumed from event
+
+dates."
+
+
+
+Please check it against the terms in `ws136_editorial.md` and the help of
+
+the corporate-action constructor, and answer with one final sentence in
+
+that file. It must state the recorded assumption only, without suggesting
+
+that a look-ahead happened. The floating slot is yours for this. Declared-
+
+session runs already show their assumed families; the wording should fit
+
+beside that line. The scratch render follows when I name the commit.
+

@@ -930,3 +930,31 @@ Please retain the distinction between planner-recorded positions and authoritati
 H148 remains an investigation candidate for v0.3.1, without an implementation commitment. All existing qualification requirements, governance, resource limits and the v0.3.0 scope freeze remain unchanged.
 
 Proceed with WS136 and the existing release schedule.
+
+# Fortieth message to the release lead: corporate-action knowledge-time disclosure on price-bar runs included in WS136 (2026-12-31, about 14:32)
+
+Verbatim.
+
+Please include the missing corporate-action knowledge-time disclosure for plain price-bar runs in v0.3.0 as a bounded extension of WS136.
+
+Although this is an inherited omission, it concerns a substantive point-in-time research assumption. Researchers should receive consistent disclosure regardless of the execution calendar.
+
+Use the existing recorded assumption provenance and reuse the established disclosure mechanism wherever possible.
+
+Suggested wording:
+
+Corporate actions: some knowledge times were assumed from event dates.
+
+Please refine this with WS12 for accuracy and consistency with the existing terminology.
+
+The disclosure should appear in both the default overview and financial summary when applicable. It should accurately describe the recorded assumption without implying that an actual look-ahead violation or economic impact has been established.
+
+Preserve evidenced knowledge times and distinguish genuinely missing or audit-only evidence from assumed knowledge times. Avoid duplicate warnings on declared-session runs.
+
+Include positive and negative witnesses within the existing correction and confirmation work, and update the relevant help text.
+
+No changes to corporate-action ingestion semantics, settlement, economic calculations, stored formats or admissibility rules are authorized. If the disclosure requires substantially broader machinery than anticipated, return to me before proceeding.
+
+I support the other thirteen accepted findings and their correction. Please retain all existing qualification requirements and repeat the planned print measurements after restoring the required integrity checks.
+
+The release schedule and tonight's exclusive windows remain unchanged.
