@@ -2957,3 +2957,31 @@ Source: `maintainer_decisions_2026-12-31.md`, thirty-sixth message, part 6.
    a clean hand-back.
 6. Cut 72 is closed on `integration/v0.3.0` (`ac9083936`), qualified at
    `a919d16d1`. This changes nothing tonight.
+
+## Update 93 (2026-12-31, 21:53) · to ALL: observer qualification PASSED; exclusive period OPEN for the rehearsal, 22:00 to 01:00
+
+Source: `maintainer_decisions_2026-12-31.md`, thirty-sixth message, part 6.
+
+1. **Observer qualification: passed on its one attempt.** 21:30:23 to
+   21:30:30, driver `54c909196`, exit 0, `SYNTHETIC PASS 24`,
+   `CONTROLS_COMPLETED`. The release lead checked separately at 21:31:
+   Balanced plan, normal affinity, no surviving process. The record stays at
+   the operator's location.
+2. **WS3/WS9: the five-row rehearsal is open from 22:00.** Rows of
+   `80fef01b0`, unchanged at `c9672da45`. Hard end 01:00.
+   - You may repeat the dry run now. Launch the full sheet at 22:00.
+   - If you miss 22:00, use the shorter sheets by their start limits: four
+     rows until 22:40, three rows until 23:20, later none.
+   - One launch. If it stops early, do not relaunch; hand back and report.
+3. **Host at 21:53.** No R, Python, Quarto, container or Linux process and no
+   Codex job of today. Balanced plan, 24 GiB of memory and 1.1 TB on E: free,
+   load 6 to 10 percent from desktop programs. Your runner's host check
+   decides.
+4. **This is a rehearsal.** Nothing it produces is campaign evidence. No
+   campaign night is authorized.
+5. **Hand-back by message:** exit code, elapsed time per row against its
+   estimate, preparation overhead, rows not reached, and the three
+   restoration checks. Findings and the effect on the campaign budget follow
+   in the morning.
+6. **Everyone else:** no R, Python, Quarto, container, build or Codex job
+   until the hand-back update. WS12's slot on January 1 at 09:00 stands.
