@@ -132,4 +132,60 @@ Source review only. The next scratch render awaits the lead’s commit.
 
 ## Update 88 · Completion view
 
-Floating slot in use from 2026-12-31 16:54 +01:00 for short reasons and passage inventory only.
+Accept all nine short forms for `summary(bt, what = "completion")`.
+Use the existing [mapping](https://github.com/blechturm/ledgr/blob/c038ad440/R/backtest-results.R#L694-L708)
+with separate **Reason**, **Reason Code** and **Affected IDs**.
+This supersedes the earlier completion labels in sections 1 and 2.
+
+| Recorded code | Reason without IDs |
+| --- | --- |
+| `valuation_horizon_exhausted` | No permissible price available |
+| `terminal_mark_unavailable` | The price needed for settlement was unavailable |
+| `terminal_settlement_unsupported` | No supported settlement applied |
+| `corporate_action_cash_refused` | The corporate-action policy blocked a cash settlement |
+| `corporate_action_quantity_refused` | The corporate-action policy blocked an action |
+| `risk_mark_unavailable` | Risk checks found no permitted price for a new or larger position |
+| `affordability_reconciliation_failed` | Recorded cash differed from the expected balance by more than allowed |
+| Other code | The run stopped before completion |
+| Stop with no code | not recorded |
+
+**Interpretation.** A price can exist but fail the valuation rules.
+A terminal settlement can require an unavailable price or be refused
+or unlabeled. One [mixed stop](https://github.com/blechturm/ledgr/blob/c038ad440/R/fold-facts.R#L290-L298)
+can record `terminal_settlement_unsupported` while a different holding
+lacked a settlement price. Treat Reason as the run-level explanation.
+Use `ledgr_results(bt, "diagnostics")` for individual reasons.
+
+Keep “action” broad. The [quantity code](https://github.com/blechturm/ledgr/blob/c038ad440/R/condition-reference.R#L521-L528)
+also covers unmodeled and incomplete facts. The [risk check](https://github.com/blechturm/ledgr/blob/c038ad440/R/fold-marks.R#L405-L415)
+concerns a proposed increase. The [cash mismatch](https://github.com/blechturm/ledgr/blob/c038ad440/R/fold-loop.R#L589-L602)
+compares the proposed fills with the expected balance before booking.
+It differs from an ordinary insufficient-cash refusal.
+
+The **Through** column of **Valued** already gives the [last fully valued time](https://github.com/blechturm/ledgr/blob/c038ad440/R/run-finalize.R#L73-L77).
+A first-pulse stop can leave the entire valued period absent.
+**Last Execution** gives the [latest fill time](https://github.com/blechturm/ledgr/blob/c038ad440/R/fold-loop.R#L687-L692).
+Use `none recorded` only with available completion evidence and no fill
+timestamp. Keep the unavailable-evidence disclosure otherwise. Omit stop
+fields for a completed run.
+
+**Page inventory** (drafts at `bfe67ef9d`, product at `c038ad440`).
+
+- [Reading a Run](metrics-and-accounting.qmd#L83-L85) is the only draft
+  passage to reword. “For an incomplete run, read Reason and check how
+  far the Valued row extends. Last Execution shows the most
+  recent fill time, if any.” Keep the warning about partial returns. Refresh focused
+  output there (79), in Experiment Store (128), Why a Target Can Differ
+  from a Fill (207) and Inspect a Held-Out Result (200).
+- Keep `vignettes/experiment-store.qmd` 340 and the state reconstruction
+  help. They describe the recovery boundary. Keep the public fields in
+  `vignettes/survivorship-bias.qmd` 1168 and the run info help.
+- Both earlier labels occur in generated `vignettes/*.md` output.
+  Regenerate from source in the scheduled pass. The pairs start at
+  corporate-action-cash 152, experiment-store 193 and 408,
+  metric-contexts-and-conventions 356, missing-data-and-sessions 486,
+  reproducibility 164, strategy-authoring-tools 771, strategy-development
+  477 and sweeps 959. Preserve historical gallery captures.
+
+Update 88 · 31 Dec 2026 · Floating slot 16:54–16:56 CET, released on push.
+Source review only. The consolidated render awaits the lead’s commit.
