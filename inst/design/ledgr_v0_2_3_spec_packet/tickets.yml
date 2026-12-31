@@ -12622,6 +12622,12 @@ cuts:
       Type 2 PASS. Agent-drafted brief.
     authority: "WS13 T7, both 2026-12-30 amendments in the [maintainer decisions](../rfc/rfc_release_candidate_ci_evidence_v0_3_0_maintainer_decisions.md), and the release CI playbook."
     sequencing: "Register witnesses first. Scratch preparation and drafting may overlap. Integrate after registration. Census and close follow integration and authorized rehearsal."
+    amendment: >-
+      Maintainer, 2026-12-31: six amendments on the independently checked [reassessment](https://github.com/blechturm/ledgr/blob/4619b01db/dev/release/v0.3.0/cut74_reassessment_2026-12-31.md),
+      items 12 to 17 of the [certification amendment](../rfc/rfc_release_candidate_ci_evidence_v0_3_0_maintainer_decisions.md). They govern where the accepted
+      proposal differs: check job, protected release job and protected website job with one check script; refusals on saved records;
+      complete ruleset read by the coordinator before approval; interruption by a rejected website approval and native re-run.
+      Rehearsal counts: 6 dispatches, 3 approvals and 1 rejection, 2 native re-runs; ceilings 9, 5 and 3.
     identity: "Binds the candidate SHA, exact G0 tarball, site contents and terminal evidence. No durable identity or stored-format change."
   - id: 75
     name: "Clear the blocking formatting lint gate"
@@ -30411,7 +30417,7 @@ tickets:
     dependencies: ["LDG-3471", "LDG-3472"]
     scope: "LDG-3473 in the accepted Cut 74 proposal: protected publisher, reviewed bootstrap, manual site-only pkgdown and disposable rehearsal. Owner actions stay with the maintainer under their separate authorizations."
     acceptance:
-      - "The real publisher refuses every named preflight defect before writes; an incomplete read of the effective ruleset stops publication (closing amendment 2)."
+      - "The production check script refuses every named preflight defect, on saved records, hosted or live as the amended evidence map assigns (items 12 to 14); it runs before approval and again after approval, before the first write; an incomplete read of the ruleset parts visible to the workflow token stops publication."
       - "Rehearsal proves protected approval, ordered writes, durable attachments, exact read-back, installed smoke and controlled recovery."
   - id: "LDG-3474"
     title: "Document and independently reconcile the release gates"
