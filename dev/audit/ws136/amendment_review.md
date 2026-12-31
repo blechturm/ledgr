@@ -313,3 +313,18 @@ Both points accepted. The focused view covers corporate actions only and does
 not carry the stop, so it says `No corporate-action facts were supplied.` This
 is true for every run and needs no new returned field. The table row now names
 the wording of each display.
+
+## Final confirmation
+
+Subject: `36e892cf4`. Same reviewer. Verbatim.
+
+PASS
+1. Both bankruptcy cases display truthful wording in overview, summary and focused actions at 48, 80 and 120 columns.
+2. Both revised expectation-table rows accurately describe their tests. All 80 targeted expectations passed.
+3. No new defect or lost substantive check found in `0b1f758e5..36e892cf4`.
+Both open points are closed. Checkout unchanged.
+
+### Disposition
+
+Closed. The maintainer approved the 15 rows of "Changes since the approval" on
+2026-12-31. The final visual acceptance is still open.
