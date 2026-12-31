@@ -2898,3 +2898,27 @@ name; all work stops by 21:00.
 5. The floating slot is yours. **All work stops by 21:00.** If the render
    cannot start by about 20:00, do items 1 and 2 only and render tomorrow
    after 09:00.
+
+## Update 90 (2026-12-31, 18:12) · to ALL: WS136 accepted and merged
+
+Source: `maintainer_decisions_2026-12-31.md`, forty-third message.
+
+1. **WS136 is in `integration/v0.3.0` at `1f6825de9`.** Its package content
+   equals the accepted `36e892cf4`. The combined qualification on Windows
+   and Linux runs now and ends before 21:00. Cut 72 closes when it passes.
+2. **WS12:** the slot for the documentation and vignette refresh opens on
+   **January 1 at 09:00**. Today's Codex allowance is largely used and the
+   machine is busy until the windows. Work on `prep/ws12-v0.3.0`:
+   - build from `integration/v0.3.0` at `1f6825de9`. The lint cleanup that
+     follows changes no output and no line you quote from the product, so
+     you need not wait for it;
+   - your page inventories of updates 87 and 88, the change "near the top"
+     to "below Closed Trades", and the stale vignettes;
+   - genuine output only. No production render before the freeze sequence.
+   Announce start and stop on your branch.
+3. **Lint cleanup:** its prerequisite is met. The release lead recounts on
+   `1f6825de9`, registers the cut as approved on December 29 (option A, two
+   commits) and prepares the first commit.
+4. **WS3/WS9:** no change to tonight. Nothing you use tonight depends on
+   this merge. The final candidate for the campaign follows the lint
+   cleanup, as planned.

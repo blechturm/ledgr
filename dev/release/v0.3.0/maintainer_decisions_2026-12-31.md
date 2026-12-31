@@ -1114,3 +1114,25 @@ WS136 remains unmerged pending that acceptance. All other v0.3.0 scope restricti
 Question: "Do you approve the 15 test changes in the table 'Changes since the
 approval' for WS136?" Answer: "approved". State: `36e892cf4`. The final visual
 acceptance is still with the maintainer.
+
+## Forty-third message to the release lead and WS12: final visual acceptance of WS136 (18:12)
+
+I give final visual acceptance of WS136 on `36e892cf4`, based on the consolidated review and evidence published by WS12 at `2e2bc4541`.
+The revised presentation meets my expectations across all ten review points. I explicitly accept the financial overview and summary, focused completion view, narrow-terminal layouts, missing-value alignment, stop-reason descriptions, cash-refusal wording and economic-event disclosures.
+Thank you both. The additional refinement was worthwhile, particularly given that this is the first interaction many researchers will have with ledgr.
+Coordinator
+Proceed with the remaining qualification, integration and closure of WS136 and Cut 72 through the established process.
+
+* Preserve all existing qualification requirements, independent reviews, evidence obligations and test-disposition rules.
+* Record my final visual acceptance against the reviewed commit.
+* Verify the integrated result through the existing qualification process.
+* Retain all previously agreed Horizon items and deferred v0.3.1 work.
+* Release dependent work, including the lint cleanup, as soon as its existing prerequisites are satisfied.
+
+No further discretionary presentation refinements or review rounds are requested. Any newly discovered substantive defect remains subject to existing governance.
+WS12
+The consolidated visual review is accepted. Resume the remaining authorized documentation and vignette refresh when the coordinator releases the relevant slot.
+Incorporate the identified editorial adjustments, preserve genuine package output and regenerate affected examples from the appropriate integrated build. Production rendering remains subject to the established release sequence.
+Scope and governance
+This acceptance closes the outstanding maintainer visual decision. It does not waive any technical qualification, authorize unrelated product changes or alter the scope freeze, resource budget or agent responsibilities.
+Please record this decision and proceed.
