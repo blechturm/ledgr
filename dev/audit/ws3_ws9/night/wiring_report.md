@@ -1,112 +1,70 @@
 # Night sheet wiring
 
-Both nights still require maintainer authorization. Use a fresh E: report path.
-The sheet figures are provisional. Each pair of rows split from one original
-row divides that row's minutes between them, so night 2 sums to the booked
-340 minutes: D 94 and 4, G 30 and 10 by the frozen parts; start-up 3 and 3
-and F 20 and 10 are the owner's provisional splits, because the frozen text
-gives no parts. Limits are twice the estimates, as before.
+Both nights still require maintainer authorization. Night 1 is 302/604 and
+night 2 is 334/668 provisional estimate/cap minutes, with 24 GiB per row.
+The two additions outside the 334 are compatibility (12) and the realistic
+second peak size (20). Pending splits share the existing allowances. The two start-up rows were removed on 2026-12-31 under budget decision 3 (reason in scope_table.md, row "J M4 startup totals"); findings 4 and 6 below describe the sheet before that removal.
 
-| Original row | Disposition and source | Allowance or outstanding scope |
-| --- | --- | --- |
-| cut43_gate | Wired, existing harness | Base updated to 1c07054f87229dcc99bc8fdce5f94f2b55b6da3a. |
-| h1_record | PENDING | The H1 memory observer is unqualified on this host. |
-| schur_fold | Wired, Schur draft and driver | 32 paired slots and 10 composed processes. Fold-clock disposition is open. |
-| verified_open_calibration | Wired, verified-opening draft, preflight and pair checker | Fresh preflight inside the row. Its overhead is unpriced in the 27-minute estimate. |
-| verified_open_comparison | Wired, same drivers | Fresh preflight and successful calibration prerequisite. Same unpriced overhead. |
-| verified_open_v2 | Wired, dispatcher and V2 parent/check | 14 main processes plus 4 controls and 2 traces. The 8-minute allowance was for 14 main launches. |
-| b_aa | Existing command, parsed | 26/52 minutes and 24 GiB. |
-| b_compare | Existing command, parsed | 87/174 minutes and 24 GiB. |
-| short_book_split | Wired, short-book draft and companion | 16 paired clocks plus four resets and companion check. Separate audit/profile work remains unpriced beyond 30 minutes. |
-| sampler_neutrality | PENDING | The sampler is unqualified on this host. |
-| synthetic_grids | Wired, grids, public phase profiles and Cut 56 | 45 grid slots, 32 assembly slots and two public profiles. synthetic_grids_remaining awaits the private profile pair, isolated phase instrumentation and qualified sampling. |
-| worker_startup | Wired, grid-phases | Two end-to-end startup observations at two and four workers. worker_startup_remaining awaits isolated daemon, replication, dispatch and first/later job clocks. |
-| reads | Public wired, reads and read counts. reads_private PENDING | Private largest-run and lifecycle drivers await confirmation. The 137-command chain exceeds the documented 19-process scope of the 40-minute allowance. |
-| walk_forward | Public wired, walk-forward. walk_forward_private PENDING | Operator-held 26-fold driver awaits confirmation. |
-| sharadar_grids | PENDING | Operator-held-input grid driver awaits confirmation. |
-| reconstruction_peak | Wired, reconstruction-peak | The draft two-size recipe adds four processes to the four-process/20-minute allowance. |
+## First correction round
 
-## Merged rehearsals
-
-Both original diffs add the dispatcher rule that timed clocks must advance.
-V2 adds process creation times, keeps traces untimed and records first close
-as NA. Commit 487901819 restores readability-only inventory checks for short
-books, grids and startup. Reads still requires digests on validated manifests.
-
-| Driver | Smallest public rehearsal or self-test |
+| Finding | Disposition |
 | --- | --- |
-| common dispatcher / verified-open-v2 | Parent and checker passed. 14 main, 4 controls and 2 trace processes. |
-| verified opening | Pair, version-4 receipt and content self-tests passed. The older receipt self-test failed at moved_protocol because it still calls the superseded signature. The input builder's 800,000-row shape was excluded. Standalone preflight passed with an absolute script path on the public tiny registry. A relative launch refused as designed. |
-| short-book-audit | Both saved two-book observations passed the companion after the inventory fix. |
-| grids | All 15 saved ten-candidate observations passed the final grid inventory. |
-| grid-phases | The saved two-worker startup passed against its one-worker reference. |
-| reads | 12x90 build, inventory, overview cold/repeated and checker passed. |
-| read-counts | 12x90 point count and checker passed. |
-| reconstruction-peak | 12x90 reconstruction and cold ledger checks passed. |
-| walk-forward | One public 100-candidate rolling/extraction/promotion and check passed. |
-| Schur | One fresh run/fold process per case passed the six-observation economics checker. |
-| Cut 56 | Provisioned candidate preflight passed. The full historical field driver uses 1,000 candidates and stayed outside the small-shape rehearsal. |
+| 1 | Live preflight still refuses PENDING rows and absent registered folders. See the launch list. |
+| 2 | Both V1 rows pass dev/bench/timing/protocols/ws9-verified-open-1 to the adapter and shared checker. The adapter forwards it to preflight and runner, and the pair checker resolves the same folder. Missing registration is intentional. |
+| 3 | Cut 43 uses the required new base and needs the matching 2026-12-31 A/A record and observations. |
+| 4 | The owner's exact four-command startup trial passed. worker_startup depends on the grid input, 10.csv and checked one-worker reference that synthetic_grids leaves in the same report folder. The row stays unchanged. |
+| 5 | The retained-candidate requalification below is outstanding for the frozen reads-family pins and Cut 56 references. |
+| 6 | Startup shares campaign D, so a later G4 or Cut 56 failure can skip startup even after G1 passed. |
+| 7 | A shared-runner host failure can be reported as campaign invalidity, and a script row can skip the shared diagnostic checker after runner failure. |
+| 8 | See scope_table.md. The reads row drops 14 daytime counts and 20 extra timed diagnostics. Reconstruction moves after F and E because campaign G retains the failure state across intervening rows (campaign_minimum.md:259, night.R:342,370). |
+| 9 | An interrupted V1 attempt can leave the receipt beside the attempt and require the documented manual copy. |
 
-The continuation night_selftest.R passed all 16 cases, including inventory failure and B parsing.
-Reads inventory accepted a complete manifest and refused a missing digest. The continuation reused saved outputs for its three driver checks. Logs are in E:/ledgr-tmp/night-prep/36/.
+## Evidence
 
-## Owner's end-to-end trials (2026-12-31)
+Prior checks retained: V2 parent/check passed (14 main, four controls, two
+traces), Schur economics passed on six observations, and short-book/grid/startup
+checks passed on saved outputs after the inventory fix. Verified-opening pair,
+v4 receipt and content tests passed. The older receipt test still uses the
+superseded signature. The earlier Cut 56 provisioned-candidate check passed.
+The owner's earlier synthetic trials completed 137 reads-chain commands in
+6.3 minutes, eight reconstruction commands in 0.6 minutes and five combined
+rolling/extraction/promotion commands in 1.3 minutes.
+The public peak pair sizes exercise accepted Q11 scope. Realistic sizes and
+their qualification remain owed. The five F commands combine workflows the
+booking prices separately. V2 controls, traces and V1 fresh preflights still
+need retained-build pricing. Rehearsal wall times are planning evidence.
 
-Run by the campaign owner outside any delegated session, as plain scripts
-in shared mode on synthetic inputs: each row's whole command chain from
-`night2.csv`, with the environment the sheet runner gives a step, on the
-pinned `5bec69a3` library. No power plan, affinity or guard. Wall times are
-planning figures only, not measurements.
+The corrected shared-mode reads trial on 5bec69a3 passed all 103 commands in 4.9 minutes. The first trial exposed a quoting error in its last command. The corrected trial used a BOM-free copy of the exact sheet command.
+The self-test passed all 16 cases. Both sheet dry-runs exited zero. Night 1 preflight reported the missing registered protocol as intended.
+Evidence for this round is in E:/ledgr-tmp/night-prep/38/.
 
-| Row | Commands | Result | Wall time |
-| --- | ---: | --- | ---: |
-| reads | 137 (6 builds, 1 inventory, 116 reads, 14 counts) | all exit 0 | 6.3 min |
-| reconstruction_peak | 8 | all exit 0 | 0.6 min |
-| walk_forward (public) | 5 | all exit 0 | 1.3 min |
+## Before a live run
 
-Each observation validates itself before it publishes its result. The
-separate checker replay with digest verification (`reads.R check` and its
-siblings) is not part of these three rows; it is a shared-mode step after
-the night, over the night's report.
+| Order | Change or check | Confirmed code affected | Who | How long |
+| --- | --- | --- | --- | --- |
+| 1 | Approve the retained full commit and independent reuse/invalidation dispositions. Set candidate and install candidate-library with a matching SOURCE_COMMIT.txt. Approve cold inventory and price, reserve fit, Schur clock and B noise/reinstatement rules. | Settings and review | | |
+| 2 | Register dev/bench/timing/protocols/ws9-verified-open-1 for night1.csv:5-6 and dev/bench/timing/protocols/ws3-integrated-1 for :8-9. Set aa-shape-cell=run_10x7200 after approval. Verify the existing registered Cut 43 folder for :2. Independently qualify the Schur, short-book and Cut 56 draft protocols as named in their rows and bind their reviewed sources. | Registration and qualification. No driver edits in this round | | |
+| 3 | For night2.csv reads, walk_forward and reconstruction_peak set reads-library to the retained install after requalifying the hard-coded build identities in measure/reads.R:8,79,124,152,187, read-counts.R:48, reconstruction-peak.R:19 and walk-forward.R:41,128. Regenerate qualified manifest digests, references and independent answers. | Yes, frozen drivers and evidence. Separate authorized work | | |
+| 4 | Requalify the Cut 56 replacement-build pin and expected fingerprints/digests in protocol_draft/ws3-assembly-1/workloads.R:23,54 and its protocol reference material. Preserve accepted fields, economics and bounds. Set cut56-base-library and cut56-candidate-library to the pinned provisioned installs, cut56-dependency-library and R_LIBS to the declaration's dependency library. The row creates the one-row registry from the reviewed base-sweep reference and checks both archives and installs. | Yes, confirmed protocol expectations and evidence. Separate authorized work | | |
+| 5 | Set cut43-inputs (CUT43_INPUTS) to the qualified rebuilt registry and check paired work labels. Set cut43-aa-record to E:/ledgr-tmp/ws3-ws9-cut64-base/aa/attempt-1 and cut43-aa-observations to E:/ledgr-tmp/ws3-ws9-cut64-base/aa-observations from the valid 2026-12-31 A/A on 1c07054f87229dcc99bc8fdce5f94f2b55b6da3a. Independently confirm the binding, digests and validity remain applicable. night1.csv:2 passes them as arguments 3 and 4 to gates.R:255-256. | Settings and evidence | | |
+| 6 | Set cut33-inputs to the qualified V1 registry and freeze verified stores. Use fresh preflight on every authorized calibration/comparison attempt. Comparison needs accepted calibration. Set v2-duckdb to the qualified V2 version, short-base-library to the v0.2.2 install, duckdb-2.0.0-lib to the dependency pin with TTR 0.24.4 for reads and short books. For short books set LEDGR_INTERNAL_DEBUG=0 and OMP_NUM_THREADS, OPENBLAS_NUM_THREADS, MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS and BLIS_NUM_THREADS to 1. | Settings and evidence | | |
+| 7 | Resolve h1_record (observer controls and approved attempt), sampler_neutrality (observer and unsampled range), synthetic_grids_remaining (qualified private profiles and sampler disposition), worker_startup_remaining (dedicated phases disposition and retained materiality evidence), sharadar_grids (operator-held inputs/oracles), reads_private (real registry/oracle) and walk_forward_private (26-fold driver/input/oracle). Account for accepted additions and deferred work in scope_table.md and supply an authorized executable sheet with every placeholder resolved. | Pending rows need qualified commands or recorded scope disposition | | |
+| 8 | Obtain the specific night go-ahead. Supply --plan and fresh E: --report, verify mains, Balanced at entry, min-free-gib (default 8) and min-disk-gib (default 20), no foreign R, and disabled sleep/updates. Finish the untimed two-arm label comparisons against calibration before the window. | Operator settings and qualification | | |
+| 9 | In the morning, inspect steps.csv and not_reached.csv even when exit status is zero. Inspect restore status, failed steps and per-command/attempt records. Replay shared checkers and obtain disposition before any retry. For every published observation from reads, reconstruction_peak and walk_forward, run its reads.R, reconstruction-peak.R or walk-forward.R with arguments check LIB OUTPUT unused FRESH_SCRATCH CHECK_REPORT. Require each replay's digest verification and workload checks to pass before accepting those three rows. | Existing check modes and reports | | |
 
-Never run end to end as the sheet runs them: `cut43_gate`, `schur_fold`,
-both verified-opening rows, `verified_open_v2`, `b_aa`, `b_compare`,
-`short_book_split`, `synthetic_grids`, `worker_startup`. They need retained
-builds, registered protocol folders or many paired slots; their pieces were
-rehearsed at the smallest shape only (table above). None of the wired rows
-has run under the sheet runner outside dry-run.
+## Trial starts for the owner
 
-## Operations and maintainer decisions
+Use a fresh E: report path with night_row_trial.R. The launcher leaves the
+host unchanged. Harness stages still require their own host admission.
 
-The night2.csv reads comment describes the limitation. An interrupted manifest
-build can leave an RDS without its digest. Inventory refuses that state. All
-builds precede one inventory, then reads, counts and reconstruction in order.
-The chain stops on failure and campaign G blocks downstream reconstruction.
-Keep the validated manifests and digests unchanged. Held-out session-reader
-counts still lack manifests with digests.
-
-V2/Schur use candidate-library and V2 uses v2-duckdb. Reads uses reads-library
-for 5bec69a3 and duckdb-2.0.0-lib. Each V1 uses qualified cut33-inputs and fresh
-preflight, including a repeat. The adapter passes the receipt to the runner
-and copies it into the reserved attempt on return. After interruption, retain
-that receipt as the verified-opening protocol specifies.
-
-Short books use short-base-library, candidate-library and duckdb-2.0.0-lib.
-Set LEDGR_INTERNAL_DEBUG=0 and OMP_NUM_THREADS, OPENBLAS_NUM_THREADS,
-MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS and BLIS_NUM_THREADS to 1. Paired slot
-IDs and the four planned resets supply the companion manifest.
-Grid slots through 100 use dispatch. The 15 large slots use grids.R run with
-booked and record child exit and wall time under the night guard. Startup
-shares D and its checked G1 reference. Pending splits share the allowances.
-For Cut 56, set R_LIBS to the declared cut56-dependency-library and supply
-the provisioned cut56-base-library and cut56-candidate-library. The row creates
-a one-row base-sweep registry and declares both archives, then runs the two
-installed-library preflights, the shared runner and both checkers. The shared
-runner installs separately from the provisioned libraries. In that archive
-declaration the power plan (High performance) and the affinity mask (0xFFFF)
-are constants passed by the wiring helper: declared, not observed. The
-observed plan and affinity of the window are in the harness session record.
-
-Open decisions include Schur fold-clock attribution, retained-build and
-protocol qualification, reader/peak budget refit, observer qualification,
-missing phase instrumentation and confirmation of operator-held drivers.
+| Row | Settings or blocker |
+| --- | --- |
+| schur_fold | candidate=5bec69a3e7e5846789bbb221d46d12dae865450d candidate-library=<home>/ledgr-wt/ws3-ws9-env/lib-5bec69a3. For the plain trial set WS9_SCHUR_OBSERVATIONS to the trial's report/schur_fold/observations directory path. The launcher creates it. |
+| verified_open_v2 | candidate=5bec69a3e7e5846789bbb221d46d12dae865450d candidate-library=<home>/ledgr-wt/ws3-ws9-env/lib-5bec69a3 v2-duckdb=2.0.1. |
+| short_book_split | candidate=5bec69a3e7e5846789bbb221d46d12dae865450d candidate-library=<home>/ledgr-wt/ws3-ws9-env/lib-5bec69a3 short-base-library=<home>/ledgr-wt/ws3-ws9-env/lib-v0.2.2 duckdb-2.0.0-lib=<home>/ledgr-wt/ws3-ws9-env/lib-duckdb-2.0.0. Use the thread/debug settings above. |
+| synthetic_grids | The whole row needs the qualified provisioned Cut 56 build pair. |
+| b_aa | The registered ws3-integrated-1 protocol is absent. |
+| b_compare | The registered ws3-integrated-1 protocol is absent. |
+| cut43_gate | The row needs the operator-held qualified Cut 43 input registry. |
+| verified_open_calibration | The registered ws9-verified-open-1 protocol is absent. |
+| verified_open_comparison | The registered ws9-verified-open-1 protocol is absent. |

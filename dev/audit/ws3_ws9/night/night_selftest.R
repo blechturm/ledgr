@@ -97,22 +97,24 @@ reads_order <- tryCatch({
   dir <- file.path(root, "reads_inventory_failure")
   rows <- read.csv("dev/audit/ws3_ws9/night/night2.csv", stringsAsFactors = FALSE, fileEncoding = "UTF-8-BOM")
   keep <- c("reads", "reconstruction_peak", "reads_private", "walk_forward", "walk_forward_private")
-  rows <- rows[match(keep, rows$step), ]
+  rows <- rows[rows$step %in% keep, ]
+  peak <- match("reconstruction_peak", rows$step); walk <- match("walk_forward", rows$step)
+  stopifnot(peak > walk)
   chain <- strsplit(rows$command[[1L]], " && ", fixed = TRUE)[[1L]]
   commands <- lapply(chain, night_tokens)
   scripts <- vapply(commands, function(tokens) basename(tokens[[2L]]), "")
   inventory <- which(scripts == "reads_inventory.R")
   stopifnot(length(inventory) == 1L, inventory > 1L, all(scripts[seq_len(inventory - 1L)] == "reads.R"),
     all(vapply(commands[seq_len(inventory - 1L)], function(tokens) tokens[[3L]] == "build", TRUE)),
-    identical(unique(scripts[-seq_len(inventory)]), c("reads.R", "read-counts.R")),
-    !grepl("reads_inventory.R", rows$command[[2L]], fixed = TRUE))
+    identical(unique(scripts[-seq_len(inventory)]), "reads.R"),
+    !grepl("reads_inventory.R", rows$command[[peak]], fixed = TRUE))
   sheet <- file.path(root, "reads_fixture.csv")
   write.csv(rows, sheet, row.names = FALSE)
   result <- night_main(c("--dry-run", paste0("--plan=", sheet), paste0("--report=", dir),
     "--simulate=host_check:pass,reads:fail", "--now=2026-12-29T22:00:00"))
   steps <- read.csv(file.path(dir, "steps.csv"), stringsAsFactors = FALSE)
-  stopifnot(identical(result, 0L), steps$verdict[[2L]] == "skipped",
-    steps$reason[[2L]] == "campaign stopped: reads workload_fail", steps$verdict[[4L]] == "dry_run_pass")
+  stopifnot(identical(result, 0L), steps$verdict[[peak]] == "skipped",
+    steps$reason[[peak]] == "campaign stopped: reads workload_fail", steps$verdict[[walk]] == "dry_run_pass")
   for (p in c("reads_inventory.R", "verified_open_window.R"))
     invisible(parse(file = file.path("dev/audit/ws3_ws9/night", p)))
   original <- read.csv("dev/audit/ws3_ws9/night/night1.csv", stringsAsFactors = FALSE, fileEncoding = "UTF-8-BOM")
