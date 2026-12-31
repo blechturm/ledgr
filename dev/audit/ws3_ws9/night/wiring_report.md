@@ -14,10 +14,10 @@ allowance. Dry-run totals count both rows.
 | verified_open_v2 | Wired, dispatcher and V2 parent/check | 14 main processes plus 4 controls and 2 traces. The 8-minute allowance was for 14 main launches. |
 | b_aa | Existing command, parsed | 26/52 minutes and 24 GiB. |
 | b_compare | Existing command, parsed | 87/174 minutes and 24 GiB. |
-| short_book_split | PENDING, short-book checker | Merged inventory requires digests from writers that save bare RDS files. Audit/profile work is unpriced beyond 30 minutes. |
+| short_book_split | Wired, short-book draft and companion | 16 paired clocks plus four resets and companion check. Separate audit/profile work remains unpriced beyond 30 minutes. |
 | sampler_neutrality | PENDING | The sampler is unqualified on this host. |
-| synthetic_grids | PENDING, grids/grid phases and Cut 56 | Grid digest failure. Thousand-candidate slots lack a documented booked guard. Cut 56 archive declaration is absent here. |
-| worker_startup | PENDING, grid-phases | Startup result lacks the digest required by the checker. Isolated replication and first/later job clocks remain unimplemented. |
+| synthetic_grids | Wired, grids, public phase profiles and Cut 56 | 45 grid slots, 32 assembly slots and two public profiles. synthetic_grids_remaining awaits the private profile pair, isolated phase instrumentation and qualified sampling. |
+| worker_startup | Wired, grid-phases | Two end-to-end startup observations at two and four workers. worker_startup_remaining awaits isolated daemon, replication, dispatch and first/later job clocks. |
 | reads | Public wired, reads and read counts. reads_private PENDING | Private largest-run and lifecycle drivers await confirmation. The 137-command chain exceeds the documented 19-process scope of the 40-minute allowance. |
 | walk_forward | Public wired, walk-forward. walk_forward_private PENDING | Operator-held 26-fold driver awaits confirmation. |
 | sharadar_grids | PENDING | Operator-held-input grid driver awaits confirmation. |
@@ -25,19 +25,18 @@ allowance. Dry-run totals count both rows.
 
 ## Merged rehearsals
 
-Both requested diffs add the dispatcher rule that timed clocks must advance.
-Zero summaries previously accepted by common.R now refuse, and short-book/grid
-checks inherit the reads branch's digest requirement without corresponding writer
-changes. V2 adds process creation times, preserves untimed traces, reports first
-close as NA, and keeps a readability-only inventory for its existing output.
+Both original diffs add the dispatcher rule that timed clocks must advance.
+V2 adds process creation times, keeps traces untimed and records first close
+as NA. Commit 487901819 restores readability-only inventory checks for short
+books, grids and startup. Reads still requires digests on validated manifests.
 
 | Driver | Smallest public rehearsal or self-test |
 | --- | --- |
 | common dispatcher / verified-open-v2 | Parent and checker passed. 14 main, 4 controls and 2 trace processes. |
 | verified opening | Pair, version-4 receipt and content self-tests passed. The older receipt self-test failed at moved_protocol because it still calls the superseded signature. The input builder's 800,000-row shape was excluded. Standalone preflight passed with an absolute script path on the public tiny registry. A relative launch refused as designed. |
-| short-book-audit | Two-book clocks passed on both arms with identical work. Companion check failed for missing base.rds digest. |
-| grids | All 15 ten-candidate observations ran. Dispatch failed at final inventory for missing n10_w1_r1.rds digest. |
-| grid-phases | The two-worker startup ran. Its reference checker failed for missing startup1.rds digest. |
+| short-book-audit | Both saved two-book observations passed the companion after the inventory fix. |
+| grids | All 15 saved ten-candidate observations passed the final grid inventory. |
+| grid-phases | The saved two-worker startup passed against its one-worker reference. |
 | reads | 12x90 build, inventory, overview cold/repeated and checker passed. |
 | read-counts | 12x90 point count and checker passed. |
 | reconstruction-peak | 12x90 reconstruction and cold ledger checks passed. |
@@ -45,34 +44,37 @@ close as NA, and keeps a readability-only inventory for its existing output.
 | Schur | One fresh run/fold process per case passed the six-observation economics checker. |
 | Cut 56 | Provisioned candidate preflight passed. The full historical field driver uses 1,000 candidates and stayed outside the small-shape rehearsal. |
 
-night_selftest.R passed, including the inventory failure and B command parsing.
-The real inventory check accepted a complete manifest and refused a missing digest. Logs are in E:/ledgr-tmp/night-prep/36/.
+The continuation night_selftest.R passed all 16 cases, including inventory failure and B parsing.
+Reads inventory accepted a complete manifest and refused a missing digest. The continuation reused saved outputs for its three driver checks. Logs are in E:/ledgr-tmp/night-prep/36/.
 
 ## Operations and maintainer decisions
 
-The reads and reconstruction rows share campaign G. The reads comment in
-night2.csv states the limitation. An interrupted manifest build can leave an RDS
-without its digest. Inventory refuses that state. All builds precede one inventory,
-then reads, counts and reconstruction in order. A failed stage stops the row
-chain and campaign G. Keep each validated manifest and digest unchanged through
-reconstruction. The runner's nine-field schema now accepts an optional comment.
-It also supplies Schur's existing observation environment. Held-out session-reader
-counts remain pending because the walk-forward input/counts manifests lack digests.
+The night2.csv reads comment describes the limitation. An interrupted manifest
+build can leave an RDS without its digest. Inventory refuses that state. All
+builds precede one inventory, then reads, counts and reconstruction in order.
+The chain stops on failure and campaign G blocks downstream reconstruction.
+Keep the validated manifests and digests unchanged. Held-out session-reader
+counts still lack manifests with digests.
 
-Use candidate-library for the installed V2/Schur build, v2-duckdb for its verified
-DuckDB version, reads-library for the pinned 5bec69a3 install, duckdb-2.0.0-lib for
-its dependency library and cut33-inputs for the qualified registry. Each authorized V1
-execution needs a fresh preflight, including a repeat. The adapter passes the
-exact receipt to the runner and copies it into the reserved attempt on return.
-For interruption after reservation, retain that receipt as protocol.md describes.
+V2/Schur use candidate-library and V2 uses v2-duckdb. Reads uses reads-library
+for 5bec69a3 and duckdb-2.0.0-lib. Each V1 uses qualified cut33-inputs and fresh
+preflight, including a repeat. The adapter passes the receipt to the runner
+and copies it into the reserved attempt on return. After interruption, retain
+that receipt as the verified-opening protocol specifies.
 
-For Cut 56, supply the documented archive declaration before measuring either
-build. Use its one-row path registry pointing to night/cut56_fields/base-sweep.csv,
-run archive/commit checks for ed259ed0 and the candidate, then run
-cut56_preflight.R for each provisioned library against protocol_draft/ws3-assembly-1.
-The frozen runner installs separately.
+Short books use short-base-library, candidate-library and duckdb-2.0.0-lib.
+Set LEDGR_INTERNAL_DEBUG=0 and OMP_NUM_THREADS, OPENBLAS_NUM_THREADS,
+MKL_NUM_THREADS, VECLIB_MAXIMUM_THREADS and BLIS_NUM_THREADS to 1. Paired slot
+IDs and the four planned resets supply the companion manifest.
+Grid slots through 100 use dispatch. The 15 large slots use grids.R run with
+booked and record child exit and wall time under the night guard. Startup
+shares D and its checked G1 reference. Pending splits share the allowances.
+For Cut 56, set R_LIBS to the declared cut56-dependency-library and supply
+the provisioned cut56-base-library and cut56-candidate-library. The row creates
+a one-row base-sweep registry and declares both archives, then runs the two
+installed-library preflights, the shared runner and both checkers. The shared
+runner installs separately from the provisioned libraries.
 
-Decisions still needed are Schur's historical-vs-sweep fold-clock attribution,
-qualified retained builds and protocols, short/grid publication and grid guard
-resolution, Cut 56 declaration availability, reader/peak budget refit, observer
-qualification and confirmation of operator-held drivers.
+Open decisions include Schur fold-clock attribution, retained-build and
+protocol qualification, reader/peak budget refit, observer qualification,
+missing phase instrumentation and confirmation of operator-held drivers.
