@@ -1,15 +1,14 @@
-# One 15-minute synthetic-controls slot. The host screen covers R, the editor
-# kernel, Quarto and containers only. Exclusivity otherwise rests on the
-# release coordinator's numbered update. Use sibling record folders under one
-# private parent in E:/ledgr-tmp. Any sibling controls-status.json bars a retry.
+# One 15-minute slot. The host screen covers R, the editor kernel, Quarto and containers only.
+# Exclusivity otherwise rests on the coordinator's numbered update. Use sibling records under
+# one private parent in E:/ledgr-tmp. Any sibling controls-status.json bars a retry.
 # Killing PowerShell or closing its window can leave the registered plan active with no automatic restore.
 # Run powercfg.exe /setactive <saved-GUID> then powercfg.exe /getactivescheme and compare the GUID.
-# The final survivor check recognizes recorded parents, the checked Python interpreter and executables under the R installation.
-# A survivor whose parent was never sampled and whose executable is outside that set is undetected.
+# Descendants were recorded every 50 ms. Now only the launched process handle is held during the run.
+# A survivor outside the checked Python and R executable paths is undetected if its parent has ended
+# (for example ping.exe below an ended R worker). The operator checks manually after the run.
 param(
     [Parameter(Mandatory=$true)][string]$Source, [Parameter(Mandatory=$true)][string]$Record,
-    [string]$Python, [switch]$DryRun, [switch]$Test, [string]$TestPlanFile, [string]$TestFault, [int]$TestWorkMs = 870000
-)
+    [string]$Python, [switch]$DryRun, [switch]$Test, [string]$TestPlanFile, [string]$TestFault, [int]$TestWorkMs = 870000)
 $clock = [Diagnostics.Stopwatch]::StartNew()
 $workEnd = if ($Test) { $TestWorkMs } else { 870000 }
 $deadline = $workEnd + 30000
@@ -23,10 +22,7 @@ function Invoke-Checked($exe, $arguments, $end) {
     $process = [Diagnostics.Process]::Start($info)
     try {
         $allowance = if ($null -eq $end) { 10000 } else { Time-Left $end }
-        if (!$process.WaitForExit($allowance)) {
-            $process.Kill()
-            throw "Command timed out: $exe"
-        }
+        if (!$process.WaitForExit($allowance)) { $process.Kill(); throw "Command timed out: $exe" }
         if ($process.ExitCode -ne 0) { throw "$exe exited $($process.ExitCode): $($process.StandardError.ReadToEnd())" }
         $process.StandardOutput.ReadToEnd()
     } finally { $process.Dispose() }
@@ -56,23 +52,10 @@ function Assert-TestPlan {
             (Test-Path -LiteralPath "$($dir.FullName)/HEAD")) { throw 'Unsafe state location.' }
     }
 }
-# Retain handles for observed descendants. A pinned process cannot lose its PID to reuse.
-function Sample-Tree {
-    foreach ($row in (Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate,Name | Sort-Object CreationDate)) {
-        $parent = $owned[[int]$row.ParentProcessId]
-        if (!$parent -or $owned.ContainsKey([int]$row.ProcessId)) { continue }
-        $birth = $row.CreationDate.ToUniversalTime().Ticks
-        if ($birth + 9 -lt $parent.StartTime.ToUniversalTime().Ticks -or ($parent.HasExited -and $birth -gt $parent.ExitTime.ToUniversalTime().Ticks)) { continue }
-        $proc = Get-Process -Id $row.ProcessId -ErrorAction SilentlyContinue
-        if (!$proc) { continue }
-        try { $null = $proc.Handle } catch { if ($proc.HasExited) { continue } else { throw } }
-        if ([Math]::Abs($proc.StartTime.ToUniversalTime().Ticks - $birth) -lt 10) { $owned[$proc.Id] = $proc }
-    }
-}
 $status = [ordered]@{ stage='started'; started_utc=[datetime]::UtcNow.ToString('o'); qualification_utc=$null; test_mode=[bool]$Test
     finished_utc=$null; exit_code=$null; driver_exit_code=$null; plan_before=$null; plan_after=$null; tree_stopped=$null
     python_executable=$null; python_version=$null; python_bits=$null; python_sha256=$null; surviving_processes=@() }
-$failure, $restoreErrors = @(), @()
+$failure, $restoreErrors, $uncertain, $stops = @(), @(), @(), @()
 try {
     if (!$Test -and ($PSBoundParameters.Keys -like 'Test*')) { throw 'Test arguments in real mode.' }
     if ($Record -notmatch '^[Ee]:[/\\]' -or $Record.Substring(2) -match '[:]|[. ](?:[/\\]|$)') { throw 'Absolute private record path required.' }
@@ -85,7 +68,7 @@ try {
             ((Test-Path -LiteralPath "$($dir.FullName)/HEAD") -and (Test-Path -LiteralPath "$($dir.FullName)/objects") -and (Test-Path -LiteralPath "$($dir.FullName)/refs"))) { throw 'Record path crosses a repository or reparse point.' }
     }
     $scriptFile = Get-Item -LiteralPath "$Source/h1/rev3/qualify.py"
-    $stubHash = 'B96A02C3828CC5C0968562491375AE5E93763221D66CB6C555CC8FD894573BCB'
+    $stubHash = '2CD979FEE704B3886209A4C52A4F10A5B6DD686E077E6C421A6418478576BCC8'
     if ($Test) { Assert-TestPlan }
     if ($Test -ne $scriptFile.FullName.StartsWith("$testRoot\", [StringComparison]::OrdinalIgnoreCase) -or
         $Test -ne ((Get-FileHash -LiteralPath $scriptFile.FullName).Hash -eq $stubHash)) { throw 'Wrong qualification fixture.' }
@@ -94,15 +77,11 @@ try {
         $_.FullName -ne $Record -and (Test-Path -LiteralPath "$($_.FullName)/controls-status.json")
     } }
     if ((Test-Path -LiteralPath (Split-Path $Record)) -and (& $siblingStatus)) { throw 'Sibling controls record exists.' }
-    if ($DryRun) {
-        "$(if ($Test) { 'TEST_MODE_ONLY ' })DRY_RUN"
-        exit 0
-    }
+    if ($DryRun) { "$(if ($Test) { 'TEST_MODE_ONLY ' })DRY_RUN"; exit 0 }
     $status.plan_before = Read-Plan $workEnd
     if (!$Test) { "PLAN_SAVED $($status.plan_before) powercfg.exe /setactive $($status.plan_before) then powercfg.exe /getactivescheme" }
     New-Item -ItemType Directory -Path $Record | Out-Null
-    $statusPath = "$Record/controls-status.json"
-    Save-Status
+    $statusPath = "$Record/controls-status.json"; Save-Status
     if (& $siblingStatus) { throw 'Sibling controls record exists.' }
     if (!$Python) { $Python = (Get-Command python -CommandType Application | Select-Object -First 1 -ExpandProperty Source) }
     $probe = Invoke-Checked $Python '-I -c "import sys,struct; print(sys.executable); print(sys.version.split()[0]); print(8*struct.calcsize(chr(80)))"' $workEnd
@@ -124,11 +103,9 @@ try {
     }
     $env:H1_OBSERVER = "$frozen/h1/rev3"
     $env:TMPDIR = $env:TEMP = $env:TMP = [IO.Directory]::CreateDirectory("$Record/tmp").FullName
-    $env:PYTHONDONTWRITEBYTECODE = '1'
-    $env:LC_ALL = 'English_United States.utf8'
+    $env:PYTHONDONTWRITEBYTECODE = '1'; $env:LC_ALL = 'English_United States.utf8'
     $self = [Diagnostics.Process]::GetCurrentProcess()
     if (!$Test) { $oldAffinity = $self.ProcessorAffinity }
-    $owned = @{}
     $switchAttempted = $true
     Write-Plan '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c'
     if ((Read-Plan $workEnd) -ne '8c5e7fda-e8bf-4a96-9a85-a6e23a8c635c') { throw 'Activation failed.' }
@@ -141,65 +118,88 @@ try {
     $status.qualification_utc = [datetime]::UtcNow.ToString('o')
     $child = Start-Process -FilePath $status.python_executable -ArgumentList $arguments -WindowStyle Hidden -PassThru `
         -RedirectStandardOutput "$Record/qualification.out" -RedirectStandardError "$Record/qualification.err"
-    $owned[$child.Id] = $child
     $null = $child.Handle
-    do { Sample-Tree } until ($child.WaitForExit([Math]::Min(50, (Time-Left $workEnd))) -or !(Time-Left $workEnd))
+    $exited = $child.WaitForExit((Time-Left $workEnd))
     if ($TestFault -eq 'deadline') { $deadline = 0 }
-    if ($child.HasExited) { $status.exit_code = $child.ExitCode }
-    else { $status.exit_code = -2 }
+    $status.exit_code = if ($exited) { $child.ExitCode } else { -2 }
 } catch { $failure += $_ } finally {
     if ($switchAttempted) {
-        try { Write-Plan $status.plan_before -Restore }
-        catch { $restoreErrors += $_ }
+        try { Write-Plan $status.plan_before -Restore } catch { $restoreErrors += $_ }
         try {
             if (!$Test) { $self.ProcessorAffinity = $oldAffinity; $self.Refresh(); if ($self.ProcessorAffinity -ne $oldAffinity) { throw 'Restored affinity differs.' } }
             elseif ($TestFault -eq 'affinity') { throw 'Injected affinity failure.' }
         } catch { $restoreErrors += $_ }
-        try {
-            $status.plan_after = Read-Plan ($clock.ElapsedMilliseconds + 10000)
+        try { $status.plan_after = Read-Plan ($clock.ElapsedMilliseconds + 10000)
             if ($status.plan_after -ne $status.plan_before) { throw 'Restored plan differs.' }
         } catch { $restoreErrors += $_ }
     }
     if ($child) {
-        $status.tree_stopped = $false
-        try { Sample-Tree } catch { $failure += $_ }
-        foreach ($worker in @($child) + @($owned.Values | Where-Object Id -ne $child.Id)) {
-            if ($worker.HasExited) { continue }
-            if ($status.exit_code -ne -2) { $failure += 'Qualification left workers.' }
-            try { $worker.Kill() } catch { $failure += $_ }
+        $births, $pending, $workers = @{}, [Collections.Generic.Queue[int]]::new(), @($child)
+        try { $births[$child.Id] = $child.StartTime.ToUniversalTime() } catch { $failure += $_ }
+        try { $pending.Enqueue($child.Id)
+            $rows = Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate,Name,ExecutablePath |
+                Group-Object ParentProcessId -AsHashTable -AsString
+            while ($pending.Count) { $parentId = $pending.Dequeue()
+                foreach ($row in $rows[[string]$parentId]) {
+                    $id = [int]$row.ProcessId
+                    if ($births.ContainsKey($id) -or $id -eq $child.Id) { continue }
+                    if (!$row.CreationDate -or !$row.ExecutablePath -or !$births[$parentId]) { $uncertain += "Uncertain process $id (parent $parentId)."; continue }
+                    $born = $row.CreationDate.ToUniversalTime()
+                    if ($born -lt $births[$parentId]) { continue }
+                    $births[$id] = $born; $pending.Enqueue($id)
+                    if (!($worker = Get-Process -Id $id -ErrorAction SilentlyContinue)) { continue }
+                    try { $null = $worker.Handle # Pin the PID before comparing CIM's microsecond timestamp.
+                        if ([Math]::Abs($worker.StartTime.ToUniversalTime().Ticks - $births[$id].Ticks) -lt 10) { $workers += $worker; continue }
+                    } catch { $uncertain += "Could not verify start time for process $id (parent $parentId)." }
+                    $worker.Dispose()
+                }
+            }
+        } catch { $failure += $_ }
+        [array]::Reverse($workers); $status.tree_stopped = $true
+        foreach ($worker in $workers) {
+            try { if ($worker.HasExited) { continue }
+                if ($status.exit_code -ne -2) { $leftWorkers = $true }
+                $name = $worker.ProcessName; $worker.Kill()
+                $stops += "Stopped owned process $($worker.Id) ($name)."
+            } catch { $failure += $_ }
         }
-        try {
-            foreach ($worker in $owned.Values) { $null = $worker.WaitForExit(1000) }
-            $status.tree_stopped = $child.HasExited -and !($owned.Values | Where-Object { !$_.HasExited })
+        try { $stopEnd = [Math]::Min($deadline, $clock.ElapsedMilliseconds + 1000)
+            foreach ($worker in $workers) { if (!$worker.HasExited -and !$worker.WaitForExit((Time-Left $stopEnd))) { $status.tree_stopped = $false } }
             if ($TestFault -eq 'cleanup') { throw 'Injected cleanup exception.' }
         } catch { $failure += $_ }
-        try { $launch = $child.StartTime.ToUniversalTime()
-            $status.surviving_processes = @(foreach ($row in (Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate,Name,ExecutablePath)) {
-                if ($row.ProcessId -eq $PID -or !$row.CreationDate -or $row.CreationDate.ToUniversalTime() -lt $launch) { continue }
-                $parent = $owned[[int]$row.ParentProcessId]
-                if (($parent -and $row.CreationDate.ToUniversalTime() -gt $parent.StartTime.ToUniversalTime()) -or
-                    $row.ExecutablePath -eq $status.python_executable -or ($row.ExecutablePath -and $row.ExecutablePath.StartsWith($rRoot, [StringComparison]::OrdinalIgnoreCase))) {
-                    [ordered]@{ id=$row.ProcessId; parent_id=$row.ParentProcessId; creation_utc=$row.CreationDate.ToUniversalTime().ToString('o'); executable_name=$row.Name } }
-            }); if ($status.surviving_processes.Count) { $status.tree_stopped = $false }
+        try { $status.surviving_processes = @(foreach ($row in (Get-CimInstance Win32_Process -Property ProcessId,ParentProcessId,CreationDate,Name,ExecutablePath)) {
+                $parentId = [int]$row.ParentProcessId
+                if (!$row.CreationDate -or !$row.ExecutablePath) {
+                    if ($births.ContainsKey($parentId)) { $uncertain += "Uncertain survivor $($row.ProcessId) (parent $parentId)." }; continue
+                }
+                $born = $row.CreationDate.ToUniversalTime()
+                if ($row.ProcessId -eq $PID -or !$births[$child.Id] -or $born -lt $births[$child.Id]) { continue }
+                if (($births[$parentId] -and $born -ge $births[$parentId]) -or $row.ExecutablePath -eq $status.python_executable -or
+                    $row.ExecutablePath.StartsWith($rRoot, [StringComparison]::OrdinalIgnoreCase)) {
+                    [ordered]@{ id=$row.ProcessId; parent_id=$parentId; creation_utc=$born.ToString('o'); executable_name=$row.Name }
+                }
+            })
+            if ($status.surviving_processes.Count) { $status.tree_stopped = $false }
         } catch { $status.tree_stopped = $false; $failure += $_ }
+        try { foreach ($worker in $workers) { $worker.Dispose() } } catch { $failure += $_ }
     }
 }
 try { if ($statusPath) {
-        $status.stage = if ($restoreErrors) { 'restore_failed' } elseif ($failure -or $status.tree_stopped -eq $false) { 'failed' }
+        $status.stage = if ($restoreErrors) { 'restore_failed' } elseif ($failure -or $uncertain -or $leftWorkers -or $status.tree_stopped -eq $false) { 'failed' }
             elseif ($status.exit_code -eq -2 -or !(Time-Left $deadline)) { 'timed_out' }
             elseif ($status.exit_code -ne 0) { 'not_passed' } else { 'completed' }
         $status.driver_exit_code = if ($status.stage -eq 'completed') { 0 } else { 2 }
         $status.finished_utc = [datetime]::UtcNow.ToString('o')
-        if ($failure -or $restoreErrors) { ($restoreErrors + $failure) | Out-File -LiteralPath "$Record/driver.log" -Encoding UTF8 }
+        if ($failure -or $restoreErrors -or $uncertain -or $stops) { ($restoreErrors + $failure + $uncertain + $stops) | Out-File -LiteralPath "$Record/driver.log" -Encoding UTF8 }
         if ($status.surviving_processes.Count) { $status.surviving_processes | ForEach-Object { ConvertTo-Json -InputObject $_ -Compress } | Add-Content -LiteralPath "$Record/driver.log" -Encoding UTF8 }
         Save-Status
 } } catch { $failure += $_ }
 $outcome = if ($restoreErrors) { 'CONTROLS_RESTORE_FAILED' }
-    elseif ($status.tree_stopped -eq $false) { 'CONTROLS_TREE_REMAINS' }
+    elseif ($uncertain) { 'CONTROLS_TREE_UNCERTAIN' }
+    elseif ($leftWorkers -or $status.tree_stopped -eq $false) { 'CONTROLS_TREE_REMAINS' }
     elseif ($status.stage -eq 'timed_out') { 'CONTROLS_TIMEOUT' }
     elseif ($failure) { 'CONTROLS_FAILED' }
     elseif ($status.exit_code -ne 0) { 'CONTROLS_NOT_PASSED' }
 if ($Test) { "TEST_MODE_ONLY $(if ($outcome) { $outcome } else { 'PASSED' })" }
-elseif ($outcome) { $outcome }
-else { 'PLAN_RESTORED', 'CONTROLS_COMPLETED' }
+elseif ($outcome) { $outcome } else { 'PLAN_RESTORED', 'CONTROLS_COMPLETED' }
 exit $(if ($outcome) { 2 } else { 0 })
