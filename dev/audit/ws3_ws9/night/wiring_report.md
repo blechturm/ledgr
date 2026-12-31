@@ -1,8 +1,11 @@
 # Night sheet wiring
 
 Both nights still require maintainer authorization. Use a fresh E: report path.
-The sheet figures are provisional. Each public/private pair shares its original
-allowance. Dry-run totals count both rows.
+The sheet figures are provisional. Each pair of rows split from one original
+row divides that row's minutes between them, so night 2 sums to the booked
+340 minutes: D 94 and 4, G 30 and 10 by the frozen parts; start-up 3 and 3
+and F 20 and 10 are the owner's provisional splits, because the frozen text
+gives no parts. Limits are twice the estimates, as before.
 
 | Original row | Disposition and source | Allowance or outstanding scope |
 | --- | --- | --- |
@@ -47,6 +50,32 @@ books, grids and startup. Reads still requires digests on validated manifests.
 The continuation night_selftest.R passed all 16 cases, including inventory failure and B parsing.
 Reads inventory accepted a complete manifest and refused a missing digest. The continuation reused saved outputs for its three driver checks. Logs are in E:/ledgr-tmp/night-prep/36/.
 
+## Owner's end-to-end trials (2026-12-31)
+
+Run by the campaign owner outside any delegated session, as plain scripts
+in shared mode on synthetic inputs: each row's whole command chain from
+`night2.csv`, with the environment the sheet runner gives a step, on the
+pinned `5bec69a3` library. No power plan, affinity or guard. Wall times are
+planning figures only, not measurements.
+
+| Row | Commands | Result | Wall time |
+| --- | ---: | --- | ---: |
+| reads | 137 (6 builds, 1 inventory, 116 reads, 14 counts) | all exit 0 | 6.3 min |
+| reconstruction_peak | 8 | all exit 0 | 0.6 min |
+| walk_forward (public) | 5 | all exit 0 | 1.3 min |
+
+Each observation validates itself before it publishes its result. The
+separate checker replay with digest verification (`reads.R check` and its
+siblings) is not part of these three rows; it is a shared-mode step after
+the night, over the night's report.
+
+Never run end to end as the sheet runs them: `cut43_gate`, `schur_fold`,
+both verified-opening rows, `verified_open_v2`, `b_aa`, `b_compare`,
+`short_book_split`, `synthetic_grids`, `worker_startup`. They need retained
+builds, registered protocol folders or many paired slots; their pieces were
+rehearsed at the smallest shape only (table above). None of the wired rows
+has run under the sheet runner outside dry-run.
+
 ## Operations and maintainer decisions
 
 The night2.csv reads comment describes the limitation. An interrupted manifest
@@ -73,7 +102,10 @@ For Cut 56, set R_LIBS to the declared cut56-dependency-library and supply
 the provisioned cut56-base-library and cut56-candidate-library. The row creates
 a one-row base-sweep registry and declares both archives, then runs the two
 installed-library preflights, the shared runner and both checkers. The shared
-runner installs separately from the provisioned libraries.
+runner installs separately from the provisioned libraries. In that archive
+declaration the power plan (High performance) and the affinity mask (0xFFFF)
+are constants passed by the wiring helper: declared, not observed. The
+observed plan and affinity of the window are in the harness session record.
 
 Open decisions include Schur fold-clock attribution, retained-build and
 protocol qualification, reader/peak budget refit, observer qualification,
