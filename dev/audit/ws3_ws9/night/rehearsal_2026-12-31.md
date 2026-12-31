@@ -28,6 +28,23 @@ its own format does not exist; the protocol's cells cannot be reduced
 without an edit), the Cut 43 gate row, the version comparison, every
 night-2 harness row, every pending row.
 
+## Which sheet, by start time
+
+Approved window: 22:00 to 01:00 at the latest (maintainer's thirty-sixth
+message). The operator does not stop the runner inside a row, so the sheet
+is chosen before the launch such that the sum of the row maxima ends by
+01:00. Rows are dropped from the end only; nothing is added or reordered.
+
+| Launch no later than | Sheet | Rows | Estimate / maximum min |
+| --- | --- | --- | --- |
+| 22:00 | `rehearsal_2026-12-31.csv` | all five | 90 / 180 |
+| 22:40 | `rehearsal_2026-12-31_4rows.csv` | without `reconstruction_peak` | 70 / 140 |
+| 23:20 | `rehearsal_2026-12-31_3rows.csv` | without `reconstruction_peak` and `walk_forward` | 50 / 100 |
+
+Later than 23:20: no launch. The two shorter files are the first five and
+four lines of the full file, byte for byte; each dry-ran clean with the
+settings below and a simulated 22:30 start.
+
 ## Launch
 
 From the root of this checkout, directly, with no R process as parent
