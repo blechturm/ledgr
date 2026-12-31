@@ -253,3 +253,22 @@ release lead had described it as the worker start-up measurements only,
 while the paper's decision 3 also proposes deferring other internal
 attribution. Only the worker-phase and job-size deferrals are installed;
 the others are back with the maintainer.
+
+# Thirty-fourth message to the release lead: remaining deferrals of budget decision 3, observer attempt, night 1 priority (2026-12-31, about 12:23)
+
+I approve the remaining non-workspace deferrals under budget decision 3 as proposed in the consolidated amendment.
+Move the following detailed investigations to Horizon:
+
+* Exact internal short-book, transaction, checkpoint and feature-persistence timings.
+* Exhaustive interruption experiments around every individual internal commit boundary.
+* Fine-grained sweep and fold phase attribution.
+* Exact worker transport bytes and individual action-column usage.
+* Detailed internal reader, proof-cache, decoder and promotion measurements.
+* Exact repeated feature-work accounting across overlapping windows.
+
+Preserve representative profiles, existing feasible operation counts, all binding performance and memory gates, economic correctness, worker parity, user-facing timings, and all existing durability, interruption, recovery, retry and refusal requirements.
+Retain the obligation to explain and disposition material regressions. Where a deferred investigation becomes necessary to resolve an actual correctness finding or establish a substantive qualification requirement, bring it back to me with the specific evidence gap and smallest credible remedy.
+No conclusion about achievable optimization savings or the safety of removing internal operations follows from these deferrals.
+Please consolidate the deferred investigations into existing Horizon entries wherever appropriate. No additional v0.3.0 instrumentation or administrative workstream is requested.
+I acknowledge the successful observer trial and the explanation of its short duration. Proceed with preparations for the authorized exclusive qualification attempt. I will confirm host availability separately.
+Prioritize night 1 readiness and prepare the proposed partial rehearsal for tonight. Preserve the existing authorization requirements for the rehearsal and campaign nights, all governance rules, resource budgets and the scope freeze.

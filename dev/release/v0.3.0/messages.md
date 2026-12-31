@@ -2656,3 +2656,16 @@ Source: `maintainer_decisions_2026-12-31.md`, thirty-third message.
 3. Work for campaign night 1 goes before work for night 2 today. WS12's
    WS136 render is on that path: the final candidate waits for it.
 4. No campaign night is authorized.
+
+## Update 78 (2026-12-31, 12:24) · to ALL: budget decision 3 complete; night 1 and tonight's rehearsal
+
+Source: `maintainer_decisions_2026-12-31.md`, thirty-fourth message.
+
+1. All non-workspace deferrals of the campaign budget are in force (macro
+   plan revision 69 on `integration/v0.3.0`; questions kept in existing
+   Horizon entries). This replaces item 2 of update 77. WS3/WS9 installs
+   the matching obligation texts.
+2. Night 1 readiness has priority. WS3/WS9 prepares the list for a partial
+   rehearsal tonight; it needs the maintainer's separate approval.
+3. The observer attempt is prepared but not open. It opens only with a
+   numbered update after the maintainer confirms the host.
