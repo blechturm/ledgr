@@ -33,10 +33,16 @@ Both of tonight's windows are USED. Do not rerun either.
      The closed-hours rule refused both before the window (reports
      `dry-launcher-1`, `dry-launcher-2`). Also: the runner exits 0 when a
      row is guard-stopped; the verdict is only in `steps.csv`.
-- Owed in the morning: rehearsal findings and the budget effect for the
-  coordinator (the estimates of the three script rows are three to
-  twenty times the real time; the Schur row projects to about 8.5 minutes,
-  a projection from 15 slots).
+- Findings delivered 22:28 (`55eb897f5`):
+  `night/rehearsal_findings_2026-12-31.md` and the probe
+  `night/guard_probe.R`. The false stop is proven as a mechanism; the
+  listing costs 4.4 s of kernel time per sample; three corrections (A
+  cheap listing, B drop ended processes, C refuse unknown arguments) are
+  proposed, NOT implemented. The coordinator takes one request to the
+  maintainer. Change no runner file before his decision. My
+  recommendation: no binding night on the present runner.
+- A dry run counts only if `actions.csv` says "dry-run". Launch a night
+  with the line from the sheet document, not with the scratch launcher.
 
 ## State at 13:07, 2026-12-31 (superseded where the section above differs)
 
