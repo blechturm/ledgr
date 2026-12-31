@@ -155,6 +155,8 @@ test_that("results name a membership universe and show no assumption label when 
     expect_identical(v$assumption_backed_families, character())
     expect_identical(v$assumption_reasons, character())
     expect_false(any(grepl("assumption-backed", summarized, ignore.case = TRUE)))
+    financial <- capture.output(print(summary(bt)))
+    expect_identical(grep("assumption-backed", financial, ignore.case = TRUE, value = TRUE), character())
   }
 })
 

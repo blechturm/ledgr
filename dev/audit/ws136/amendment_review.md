@@ -209,4 +209,11 @@ CHANGES_REQUIRED
 
 ### Disposition
 
-Open. A third correction round needs the maintainer.
+The maintainer approved a third round on 2026-12-31, limited to tests, the
+expectation table and records. No package code changes.
+
+- The precision of balances from $1 trillion is a known limit: they print
+  rounded in scientific form, and may run a few characters over at width 48.
+  The stored values are exact.
+- The two test findings, the four table rows and the other two notes are
+  accepted for the round.

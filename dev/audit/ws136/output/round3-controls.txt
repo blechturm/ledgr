@@ -1,0 +1,18 @@
+PASS results name a membership universe (34 expectations)
+PASS the warning names both assumptions (44 expectations)
+PASS corporate-action knowledge assumptions follow (25 expectations)
+FAIL invented assumption notice in financial summary (2 failures/errors)
+  Expected `grep("assumption-backed", financial, ignore.case = TRUE, value = TRUE)` to be identical to `character()`.
+  Differences:
+  `actual`:   "  Assumption-backed facts: sessions (knowledge assumed effective)"
+  `expected`:
+FAIL both summary declarations below opening cash (6 failures/errors)
+  Expected `declarations` to match string "exhausted = \"freeze\"".
+  Actual text:
+  x | assumptions | DONE 2020-01-01 16:00:00 to 2020-01-05 16:00:00 UTC WARNING: assumption-backed: frozen marks, assumed terminal outcomes; see below. Assumption details:  Performance
+  Expected `declarations` to match string "frozen_terminal_position = \"write_off\"".
+  Actual text:
+  x | assumptions | DONE 2020-01-01 16:00:00 to 2020-01-05 16:00:00 UTC WARNING: assumption-backed: frozen marks, assumed terminal outcomes; see below. Assumption details:  Performance
+FAIL duplicated bar-native notice in both financial displays (2 failures/errors)
+  Expected `mentions` to have length 1.
+  Actual length: 2.

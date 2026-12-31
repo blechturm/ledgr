@@ -44,7 +44,7 @@ both close-review corrections, including the approved bar-native disclosure.
   unavailable raw-target intent.
 - The 26 candidate gallery checks pass. Four planted gallery variants fail,
   including removed coverage, late status and displaced cash warnings.
-- `verify.R` passes nine clean cases and detects 16 planted faults. All eight
+- `verify.R` passes nine clean cases and detects 17 planted faults. All eight
   formerly missed mutations are recorded in [the witness log](output/witnesses.txt).
 
 | Debug-on R 4.6.1 topic | Pass | Fail |
@@ -59,6 +59,14 @@ both close-review corrections, including the approved bar-native disclosure.
 | units-price-basis-and-universe | 37 | 0 |
 | valuation-and-terminal-outcomes | 220 | 0 |
 | **Total** | **2494** | **0** |
+
+Round 3 reran the three changed topics with debug on. Completion and valuation
+disclosure passed 645, corporate actions and valuation passed 238, and
+plan and result disclosure passed 114. All three [round 3 control plants](output/round3-controls.txt) failed.
+
+The precision of balances from $1 trillion is a known limit: they print
+rounded in scientific form, and may run a few characters over at width 48.
+The stored values are exact.
 
 ## Reads and handoff
 

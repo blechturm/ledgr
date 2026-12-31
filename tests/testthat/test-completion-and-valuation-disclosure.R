@@ -442,13 +442,14 @@ test_that("the warning names both assumptions before the return and keeps declar
       returns <- grep("^  Total Return ", shown)
       expect_length(warning, 1L)
       expect_lt(warning, details)
-      expect_lt(details, grep("^  Opening Cash ", shown))
+      opening_cash <- grep("^  Opening Cash ", shown)
+      expect_lt(details, opening_cash)
       expect_lt(details, returns)
       expect_match(paste(trimws(shown[warning:(details - 1L)]), collapse = " "),
         "frozen marks, assumed terminal outcomes", fixed = TRUE)
-      pre_metrics <- shown[seq.int(details + 1L, returns - 1L)]
-      expect_true(grepl('exhausted = "freeze"', paste(trimws(pre_metrics), collapse = " "), fixed = TRUE))
-      expect_match(paste(trimws(pre_metrics), collapse = " "), 'frozen_terminal_position = "write_off"', fixed = TRUE)
+      declarations <- paste(trimws(shown[seq_len(opening_cash - 1L)]), collapse = " ")
+      expect_match(declarations, 'exhausted = "freeze"', fixed = TRUE)
+      expect_match(declarations, 'frozen_terminal_position = "write_off"', fixed = TRUE)
     })
   }
 })

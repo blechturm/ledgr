@@ -465,7 +465,8 @@ test_that("corporate-action knowledge assumptions follow the sealed header throu
     expect_identical(focused$knowledge_assumed, kind %in% c("assumed", "declared"))
     expect_identical(grepl(notice, show(focused), fixed = TRUE), focused$knowledge_assumed)
     for (lines in c(shown, show(financial))) {
-      expect_identical(grepl(notice, lines, fixed = TRUE), kind == "assumed")
+      mentions <- regmatches(lines, gregexpr(notice, lines, fixed = TRUE))[[1L]]
+      expect_length(mentions, if (kind == "assumed") 1L else 0L)
       if (kind == "declared") {
         expect_length(regmatches(lines, gregexpr("equity_corporate_actions (knowledge assumed effective)", lines,
           fixed = TRUE))[[1L]], 1L)
