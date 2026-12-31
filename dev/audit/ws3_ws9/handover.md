@@ -5,7 +5,46 @@ no role transfer. Kept current at checkpoints and material state changes.
 `<home>` stands for the user's home folder; worktrees are under
 `<home>/ledgr-wt/`.
 
-## State at 01:40, 2026-12-31 (newest of all)
+## State at 11:55, 2026-12-31 (newest of all)
+
+- Calibration record: recomputed independently by the coordinator, holds
+  with limits (plan `e5b4b81e5`). Done.
+- Observer driver: simplified at `54c909196` (single wait, guarded
+  inspection after the end); my real-process exercise passed 13 variants
+  (`night/observer_driver_simplification.md`). Coordinator's confirmation:
+  sound after corrections, two findings it recommends leaving; waits for
+  the maintainer, as does my question whether I may run `qualify.py` once
+  untimed in shared mode (its duration against the 870-second deadline is
+  unknown; it never ran to its end on this host). No attempt before both.
+- Campaign branch `audit/ws3-ws9-campaign` at `ac213f4a0`: seven closed
+  preparation branches merged by hand; merged-helper defect resolved
+  (`487901819`, three inventories pass `verify_digest = FALSE`); public
+  rows wired (briefs 36, `night/wiring_report.md`); night 2 sums to 340;
+  my end-to-end trials of the three script rows passed (reads 137
+  commands 6.3 min, reconstruction 0.6, walk-forward 1.3; outputs
+  `E:/ledgr-tmp/night-prep/trial-reads-1/`, runner in my scratchpad
+  `row_trial.R`). Coordinator's independent check of the public sheet is
+  running: leave sheet and drivers unchanged until it reports. Owed after
+  it: one sentence in the report that the morning report must not mark
+  the three script rows accepted before the checker replay has passed.
+- Operator-held-input drivers (`prep/ws3-external-input`, `6e6f9ed68`,
+  fourth round confirmed): NOT mergeable as confirmed. The set lacks five
+  later rounds of its sources (`c2a996ea5`, `5ab286e6b`, `6873bf9f4`,
+  `8edc50d14`, `0a28bd0df`) and differs on input contract and timed work
+  (`night/merge_report_37.md`; partial merge saved in
+  `E:/ledgr-tmp/night-prep/37/partial-merge/`). With the maintainer:
+  option B (private set in its own folder, each later-round finding ported
+  or stated as not applicable, no clock moves). All private rows pending;
+  no real input. Preparation script (mine, unwritten): both private
+  descriptors need `run_id`; the reference run is launched from the
+  study's own universe definition (a membership rule), a membership-
+  universe run, zero cost model.
+- Budget correction: `night/budget_correction_2026-12-31.md` (no booked
+  figure changes; three rows far below, four items unpriced).
+- No Codex session active. Sessions today: observer `01a2cb84-…`, wiring
+  `01a2cb8d-…` (resumed once), merge `01a2cbaa-…`.
+
+## State at 01:40, 2026-12-31 (superseded where the section above differs)
 
 - Calibration: DONE. One attempt in the exclusive period of updates 73
   and 74, 00:25:34 to 01:37:04, valid, driver exit 0, host restored and
